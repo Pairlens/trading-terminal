@@ -17,6 +17,7 @@ import {
   listCommunityDirs,
   validateCommunityPlugin,
 } from '../src/community'
+import { checkCommunityRoot } from '../src/community-policy'
 
 const MAINTAINERS = ['juanignaciomolina']
 const RESERVED_NAMESPACES = ['pairlens']
@@ -25,12 +26,23 @@ const args = process.argv.slice(2).filter((a) => a.length > 0)
 const dirs = args.length > 0 ? args : await listCommunityDirs()
 const prAuthor = process.env.PR_AUTHOR?.toLowerCase()
 
-if (dirs.length === 0) {
-  console.log('No community plugin submissions to validate.')
-  process.exit(0)
+let failed = false
+
+// The community folder itself, whatever the PR touched: a stray entry there
+// (a node_modules, a bunfig.toml) would steer the build of every plugin.
+const rootErrors = await checkCommunityRoot(
+  new URL('../community/', import.meta.url).pathname,
+)
+if (rootErrors.length > 0) {
+  failed = true
+  console.error('✗ community/')
+  for (const error of rootErrors) console.error(`    - ${error}`)
 }
 
-let failed = false
+if (dirs.length === 0) {
+  console.log('No community plugin submissions to validate.')
+  process.exit(failed ? 1 : 0)
+}
 
 for (const dir of dirs) {
   const result = await validateCommunityPlugin(dir)
@@ -51,7 +63,7 @@ for (const dir of dirs) {
 
   if (errors.length === 0) {
     try {
-      const size = await buildCommunityModule(dir)
+      const size = await buildCommunityModule({ ...result, errors })
       console.log(`✓ ${dir} — valid, built (${size} bytes)`)
       continue
     } catch (err) {

@@ -1,6 +1,6 @@
 # Community plugins
 
-Publish a Pairlens plugin by opening a **pull request that adds a folder to this directory**. No accounts, no upload API — the PR is the submission, the merge is the release.
+Publish a Pairlens plugin by opening a **pull request against [Pairlens/trading-terminal](https://github.com/Pairlens/trading-terminal) that adds a folder to this directory** (`apps/registry/community/`). No accounts, no upload API, no separate plugin repo: the PR is the submission, the merge is the release. Fork the repo, add your folder, open the PR.
 
 ## How it works
 
@@ -15,8 +15,13 @@ Publish a Pairlens plugin by opening a **pull request that adds a folder to this
 community/<plugin-id>/
   manifest.json   # standard plugin manifest (id, capabilities, network, config…)
   store.json      # store metadata (see below)
-  src/index.ts    # module entry — must export `manifest` and `createPlugin`
+  tsconfig.json   # optional
+  README.md       # optional
+  src/index.ts    # module entry; must export `manifest` and `createPlugin`
+  src/…           # more .ts, .json, .md or .txt files
 ```
+
+Nothing else is accepted in the folder: no `package.json`, no `node_modules`, no symlinks, no dotfiles.
 
 See [`pairlens-aurora-theme/`](./pairlens-aurora-theme) for a working reference submission, or [`pairlens-example-indicators/`](./pairlens-example-indicators) for a data-capability reference that ships Python chart indicators (`chart:indicator`).
 
@@ -36,7 +41,8 @@ See [`pairlens-aurora-theme/`](./pairlens-aurora-theme) for a working reference 
 - **Naming**: the folder name is the plugin id, and the id must start with `<githubUser>-` (e.g. `janedoe-volume-profile`). CI verifies the PR author owns the namespace. The `pairlens` namespace is reserved for maintainers.
 - **Capabilities**: `trading:orders` and `trading:balances` are **not allowed** in the community tier. Everything else (market data, AI providers, themes, workflow steps…) is fair game. Note that plugins contributing React UI (panels, status-bar items) require full trust, which community plugins never get — so they cannot be installed; keep community plugins sandbox-compatible.
 - **Sandbox contract**: your module runs in a Web Worker. No DOM, no bare imports of host modules (`react`, `@pairlens/plugin-sdk`) at runtime, and network access only to the hosts declared in `manifest.network.hosts`.
-- **Self-contained source**: `src/` must build standalone with `bun build` (the validator runs exactly what the registry runs). Keep it dependency-free or type-only.
+- **Imports**: values come only from files inside your folder. `import type` from any `@pairlens/*` package is fine, since types are erased. No `require`, no `import.meta`, no dynamic `import()`, and no import attributes (`with { ... }`): a Bun macro would run code on the registry while it builds your plugin, so the source is parsed and refused before it is ever built.
+- **Self-contained source**: `src/` must build standalone with `bun build` (the validator runs exactly what the registry runs) into one module with no imports left in it.
 - **License**: by submitting you agree your plugin is published under the repo's license (FSL-1.1-Apache-2.0, see [LICENSE.md](../../../LICENSE.md)) and that the [CLA](../../../CLA/individual-cla.md) covers your submission.
 - **Size**: built bundle ≤ 512 KB.
 - **Updates**: bump `version` in `manifest.json` in a new PR. Delisting is a PR that removes the folder (maintainers may delist at any time).
