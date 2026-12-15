@@ -19,6 +19,7 @@ import type { PostHog } from 'posthog-js'
 import { createSyncedSetting } from '@/lib/settings/synced-setting'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { isStandalone } from '@/lib/platform'
+import { createAnalyticsLifecycle } from '@/lib/analytics-lifecycle'
 
 export const ANALYTICS_ENABLED_KEY = 'analytics-enabled'
 export const ANALYTICS_ENABLED_DEFAULT = false
@@ -42,20 +43,6 @@ export function isAnalyticsConfigured(): boolean {
   return Boolean(import.meta.env.VITE_POSTHOG_KEY)
 }
 
-let client: PostHog | null = null
-let loading = false
-
-// Events fired after opt-in but before the dynamically-imported posthog-js
-// finishes loading (e.g. `onboarding_completed` right after the consent
-// step, or early pageload events). Flushed on init, capped so a failed load
-// can't grow it unbounded. Never holds events without consent.
-const PRE_INIT_QUEUE_MAX = 50
-let preInitQueue: Array<[string, Record<string, unknown> | undefined]> = []
-
-// Super properties registered before the client loads (e.g. the app language
-// applied during onboarding). Merged into every event once capture starts.
-let pendingSuperProps: Record<string, unknown> = {}
-
 /** The UI language persisted by use-language.ts / read by lib/i18n.ts. */
 function storedAppLanguage(): string {
   try {
@@ -67,135 +54,81 @@ function storedAppLanguage(): string {
   return typeof navigator !== 'undefined' ? navigator.language : 'unknown'
 }
 
-async function start(): Promise<void> {
-  const key = import.meta.env.VITE_POSTHOG_KEY
-  if (!key || loading) return
-  if (client) {
-    client.opt_in_capturing()
-    return
-  }
-  loading = true
-  try {
+const lifecycle = createAnalyticsLifecycle<PostHog>({
+  hasConsent: () => isAnalyticsConfigured() && analyticsSetting.get() === true,
+  load: async () => {
     const { posthog } = await import('posthog-js')
-    posthog.init(key, {
-      // EU ingest by default — see the note in the marketing site's
-      // analytics.ts: the project is on PostHog Cloud EU and the Privacy
-      // Policy commits to analytics data staying in the EEA.
-      api_host: import.meta.env.VITE_POSTHOG_HOST || 'https://eu.i.posthog.com',
-      defaults: '2026-06-25',
-      // The Tauri webview origin is tauri://localhost, so the defaults'
-      // localhost heuristic would flag every desktop user as internal/test
-      // traffic. Platform is registered as a super property instead.
-      internal_or_test_user_hostname: null,
-      // TanStack Router navigates via the History API.
-      capture_pageview: 'history_change',
-      capture_pageleave: true,
-      capture_exceptions: true,
-      // A trading terminal renders balances, orders, and API-key forms —
-      // never harvest the DOM wholesale.
-      autocapture: false,
-      disable_session_recording: true,
-      persistence: 'localStorage',
-    })
-    posthog.register({
-      platform: isStandalone ? 'desktop' : 'web',
-      app_language: storedAppLanguage(),
-      ...pendingSuperProps,
-    })
-    pendingSuperProps = {}
-    // App version on every event — release adoption + regression
-    // attribution. Desktop resolves the real bundle version async; web dev
-    // builds are just 'web'.
-    if (isStandalone) {
-      void import('@tauri-apps/api/app')
-        .then((app) => app.getVersion())
-        .then((version) => posthog.register({ app_version: version }))
-        .catch(() => posthog.register({ app_version: 'desktop-unknown' }))
-    } else {
-      posthog.register({ app_version: 'web' })
+    return (loaded) => {
+      const key = import.meta.env.VITE_POSTHOG_KEY
+      if (!key) return
+      posthog.init(key, {
+        // EU ingest by default; see the privacy policy and marketing SDK.
+        api_host:
+          import.meta.env.VITE_POSTHOG_HOST || 'https://eu.i.posthog.com',
+        defaults: '2026-06-25',
+        // The Tauri webview is tauri://localhost, not an internal/test user.
+        internal_or_test_user_hostname: null,
+        capture_pageview: 'history_change',
+        capture_pageleave: true,
+        capture_exceptions: true,
+        // A trading terminal renders balances, orders, and API-key forms.
+        autocapture: false,
+        disable_session_recording: true,
+        persistence: 'localStorage',
+        opt_out_capturing_by_default: true,
+        before_send: (event) => (lifecycle.canCapture() ? event : null),
+        // The SDK calls this before its automatic pageview.
+        loaded: () => loaded(posthog),
+      })
+      if (isStandalone) {
+        void import('@tauri-apps/api/app')
+          .then((app) => app.getVersion())
+          .then((version) => lifecycle.register({ app_version: version }))
+          .catch(() => undefined)
+      }
     }
-    // Record explicit consent in PostHog's own store — a timestamped $opt_in
-    // event plus granted status — so the durable consent record lives with
-    // the analytics data. Also recovers from a stale opt-out persisted by a
-    // previous session.
-    if (posthog.get_explicit_consent_status() !== 'granted') {
-      posthog.opt_in_capturing()
-    }
-    client = posthog
-    const queued = preInitQueue
-    preInitQueue = []
-    for (const [name, properties] of queued) posthog.capture(name, properties)
-  } finally {
-    loading = false
-  }
-}
+  },
+})
 
-/**
- * Mount once from the root shell. Starts capture if the user already opted
- * in, and follows every later change of the setting (settings toggle,
- * onboarding, other windows) — enable starts/resumes, disable stops.
- */
+let initialized = false
+
+/** Start once from the app shell and follow later consent changes. */
 export function initAnalytics(): void {
-  if (!isAnalyticsConfigured()) return
-  if (analyticsSetting.get()) void start()
-  analyticsSetting.subscribe((enabled) => {
-    if (enabled) void start()
-    else if (!client) {
-      // Consent revoked before the client ever loaded — drop the buffer.
-      preInitQueue = []
-    } else {
-      // Drop the device-side identity first — revoking consent also forgets
-      // the local distinct_id, so re-opting-in starts fresh — then persist
-      // the denial. This order matters: reset() also clears PostHog's
-      // consent record, so opting out must come after.
-      client.reset()
-      client.opt_out_capturing()
-    }
+  if (!isAnalyticsConfigured() || initialized) return
+  initialized = true
+  lifecycle.register({
+    platform: isStandalone ? 'desktop' : 'web',
+    app_language: storedAppLanguage(),
+    app_version: isStandalone ? 'desktop-unknown' : 'web',
   })
+  analyticsSetting.subscribe((enabled) => {
+    if (enabled === true) void lifecycle.start()
+    else lifecycle.stop()
+  })
+  void lifecycle.start()
 }
 
 /**
- * The live PostHog client, or null when analytics is unconfigured, declined,
- * or still loading. Starts the client on demand when consent is already
- * granted.
- *
- * Almost nothing should need this — events go through `track()`. The one
- * caller is the in-app feedback survey, which has to read survey definitions
- * off PostHog's own API (`getSurveys`). Treat null as "no survey today" and
- * degrade, never as a reason to bypass the consent gate.
+ * The in-app survey needs the live SDK to fetch its definition.
+ * No usable client means no survey, never a consent bypass.
  */
-export async function getPostHogClient(): Promise<PostHog | null> {
-  if (!isAnalyticsConfigured() || !analyticsSetting.get()) return null
-  // A load already in flight makes start() a no-op; the caller retries.
-  if (!client) await start()
-  if (!client || client.has_opted_out_capturing()) return null
-  return client
+export function getPostHogClient(): Promise<PostHog | null> {
+  return lifecycle.getClient()
 }
 
 /**
- * Tie events to the signed-in user; pass null on sign-out. Identified by the
- * opaque account id only — email (PII) stays in the App Server DB, where the
- * id can be joined back when genuinely needed.
+ * Observe the opaque account id, not email or other account data.
+ * null is a confirmed local session or sign-out; undefined is pending auth.
  */
-export function identifyAnalyticsUser(userId: string | null): void {
-  if (!client || client.has_opted_out_capturing()) return
-  if (userId) client.identify(userId)
-  else client.reset()
+export function identifyAnalyticsUser(userId: string | null | undefined): void {
+  lifecycle.setIdentity(userId)
 }
 
-/**
- * Register super properties attached to every subsequent event (e.g.
- * `app_language`). Safe before init — buffered and applied when capture
- * starts; a no-op forever if the user never opts in.
- */
+/** Register device/app properties, never account or financial data. */
 export function registerAnalyticsProperties(
   props: Record<string, unknown>,
 ): void {
-  if (client) {
-    if (!client.has_opted_out_capturing()) client.register(props)
-    return
-  }
-  pendingSuperProps = { ...pendingSuperProps, ...props }
+  lifecycle.register(props)
 }
 
 /**
@@ -211,13 +144,5 @@ export function captureEvent(
   name: string,
   properties?: Record<string, unknown>,
 ): void {
-  if (client) {
-    if (!client.has_opted_out_capturing()) client.capture(name, properties)
-    return
-  }
-  // Client not ready — buffer only when consent is already granted and this
-  // build actually ships a key, so the queue never outlives a "no".
-  if (!isAnalyticsConfigured() || !analyticsSetting.get()) return
-  if (preInitQueue.length >= PRE_INIT_QUEUE_MAX) return
-  preInitQueue.push([name, properties])
+  lifecycle.capture(name, properties)
 }
