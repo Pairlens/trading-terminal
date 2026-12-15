@@ -3,7 +3,7 @@
 // Initialize plugin runtime globals before any plugin module loads
 import '@/lib/plugin-runtime-globals'
 
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import {
@@ -20,7 +20,13 @@ import { TooltipProvider } from '@pairlens/ui/components/ui/tooltip'
 import appCssUrl from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import {
+  identifyAnalyticsUser,
+  initAnalytics,
+  isAnalyticsConfigured,
+} from '@/lib/analytics'
 import { isStandalone } from '@/lib/platform'
+import { useOptimisticSession } from '@/lib/session'
 import { initChunkRecovery } from '@/lib/lazy-chunk'
 import { attachNavHistory } from '@/lib/nav-history'
 import { RouteError } from '@/components/route-error'
@@ -266,6 +272,20 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   shellComponent: RootDocument,
 })
 
+// Both onboarding and the terminal need the same consent-gated identity.
+function AnalyticsSessionBridge() {
+  const { session, isCheckingSession, error } = useOptimisticSession()
+  const userId =
+    session?.user?.id ?? (isCheckingSession || error ? undefined : null)
+
+  useLayoutEffect(() => {
+    initAnalytics()
+    identifyAnalyticsUser(userId)
+  }, [userId])
+
+  return null
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation()
   const router = useRouter()
@@ -317,8 +337,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       // New-deploy refresh prompt (browsers only; no-op in dev).
       void import('@/lib/web-updater').then((m) => m.initWebUpdater())
     }
-    // Opt-in analytics (no-op until the user consents; inert without a key).
-    void import('@/lib/analytics').then((m) => m.initAnalytics())
     // Idle / periodic / wake lock triggers. Inert until a password is set.
     void import('@/lib/security/lock-manager').then((m) => m.initLockManager())
   }, [])
@@ -417,7 +435,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 (`deleteNodes: ['ssr', 'server', 'headers']`). Gating here does,
                 because both sides then render the same nothing by
                 construction, redirect or no redirect. */}
-            <ClientOnly>{children}</ClientOnly>
+            <ClientOnly>
+              {isAnalyticsConfigured() && <AnalyticsSessionBridge />}
+              {children}
+            </ClientOnly>
           </TooltipProvider>
           {/* Renders ON TOP of the routed children, never instead of them:
               closeSplashScreen() only fires when _terminal mounts, so a lock

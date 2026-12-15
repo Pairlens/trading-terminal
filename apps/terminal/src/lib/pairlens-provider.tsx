@@ -819,13 +819,6 @@ export function PairlensProvider({
     void coordinator.setSession(session?.user?.id ?? null)
   }, [session?.user?.id])
 
-  // Tie opt-in analytics to the signed-in identity (reset on sign-out).
-  useEffect(() => {
-    void import('@/lib/analytics').then((m) =>
-      m.identifyAnalyticsUser(sessionRef.current?.user?.id ?? null),
-    )
-  }, [session?.user?.id])
-
   // The App Server rejected our credentials (401) and `handleUnauthorized` signed
   // the user out — surface a notice so they know to re-authenticate.
   useEffect(() => {
