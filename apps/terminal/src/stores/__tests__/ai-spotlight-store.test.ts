@@ -1,6 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  spyOn,
+} from 'bun:test'
 
 import {
   SPOTLIGHT_DURATION_MS,
@@ -19,12 +27,22 @@ const target = (id: string) => ({
 
 const isLit = (id: string) => store().request?.targetId === id
 
+// Fake timers for every test. The expiry is a real `setTimeout`, and
+// sleeping past it on a loaded CI runner is a race; advancing a fake
+// clock is not. Bun's fake clock drives `Date.now()` too, so the
+// `expiresAt` the store stamps and the timer that retires it move
+// together.
 beforeEach(() => {
+  jest.useFakeTimers()
   useAiSpotlightStore.setState({ targets: {}, request: null })
 })
 
 afterEach(() => {
+  // Clear while the fake clock is still installed, so the pending fake
+  // timer is the one cancelled; then hand the real clock back to the
+  // rest of the suite.
   store().clear()
+  jest.useRealTimers()
 })
 
 describe('targets', () => {
@@ -87,24 +105,53 @@ describe('highlight', () => {
     expect(store().request?.expiresAt ?? 0).toBeGreaterThan(first)
   })
 
-  it('retires itself once the window has passed', async () => {
+  it('retires itself once the window has passed', () => {
     store().registerTarget('a', target('pane:chart'))
     store().highlight('pane:chart', { durationMs: 30 })
+
+    jest.advanceTimersByTime(29)
     expect(isLit('pane:chart')).toBe(true)
 
-    await Bun.sleep(80)
+    jest.advanceTimersByTime(1)
     expect(store().request).toBeNull()
   })
 
-  it('does not let a lapsing timer retire the request that replaced it', async () => {
+  it('retires on its own timer even when the wall clock reads short of it', () => {
+    // What actually turned main red on 2026-12-15. The test had slept
+    // 82ms, so the 30ms timer had fired, yet the request was still up:
+    // the store only retired it once `Date.now()` had reached
+    // `expiresAt`, and the runner's wall clock read a moment short.
+    // Timers run on a monotonic clock and `Date.now()` on the wall
+    // clock, which NTP steps. A miss there was never retried, so the
+    // glow stayed up for good.
+    store().registerTarget('a', target('pane:chart'))
+    store().highlight('pane:chart', { durationMs: 30 })
+    const expiresAt = store().request?.expiresAt ?? 0
+
+    const wallClock = spyOn(Date, 'now').mockReturnValue(expiresAt - 1)
+    try {
+      jest.advanceTimersByTime(30)
+    } finally {
+      wallClock.mockRestore()
+    }
+
+    expect(store().request).toBeNull()
+  })
+
+  it('does not let a lapsing timer retire the request that replaced it', () => {
     store().registerTarget('a', target('pane:chart'))
     store().registerTarget('b', target('pane:orderbook'))
 
     store().highlight('pane:chart', { durationMs: 30 })
     store().highlight('pane:orderbook', { durationMs: 400 })
 
-    await Bun.sleep(80)
+    // Past the first request's window, well inside the second's.
+    jest.advanceTimersByTime(80)
     expect(isLit('pane:orderbook')).toBe(true)
+
+    // And the replacement still retires on its own schedule.
+    jest.advanceTimersByTime(320)
+    expect(store().request).toBeNull()
   })
 })
 
@@ -120,9 +167,13 @@ describe('pending requests', () => {
     expect(isLit('shell')).toBe(true)
   })
 
-  it('lapses rather than waiting forever for a target that never arrives', async () => {
+  it('lapses rather than waiting forever for a target that never arrives', () => {
     requestPendingSpotlight('pane:never-mounts', 30)
-    await Bun.sleep(80)
+
+    jest.advanceTimersByTime(29)
+    expect(isLit('pane:never-mounts')).toBe(true)
+
+    jest.advanceTimersByTime(1)
     expect(store().request).toBeNull()
   })
 })
