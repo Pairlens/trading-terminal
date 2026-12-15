@@ -27,12 +27,29 @@ jobs:
         run: bun install --frozen-lockfile --ignore-scripts
       - name: Determine changed submissions
         id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          dirs=$(git diff --name-only ${{ github.event.pull_request.base.sha }}...HEAD -- apps/registry/community/ \
-            | awk -F/ 'NF > 3 { print $4 }' | sort -u | tr '\n' ' ')
+          # A submission is a folder: a file directly under community/ (the
+          # README) is not one, and a folder the PR removed is a delisting.
+          dirs=$(git diff --name-only "$BASE_SHA"...HEAD -- apps/registry/community/ \
+            | awk -F/ 'NF > 4 { print $4 }' | sort -u \
+            | while read -r dir; do
+                if [ -d "apps/registry/community/$dir" ]; then echo "$dir"; fi
+              done | tr '\n' ' ')
           echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
-          echo "Changed submissions: $dirs"
+          echo "Changed submissions: ${dirs:-none}"
       - name: Validate and build
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: bun apps/registry/scripts/validate-community.ts ${{ steps.changed.outputs.dirs }}
+          DIRS: ${{ steps.changed.outputs.dirs }}
+        # The names come from the PR's file paths, so they reach the shell
+        # through the environment, never through expression interpolation.
+        # Odd names are refused by the validator's community folder check.
+        run: |
+          set -f
+          if [ -z "$DIRS" ]; then
+            bun apps/registry/scripts/validate-community.ts --root-only
+          else
+            bun apps/registry/scripts/validate-community.ts $DIRS
+          fi
