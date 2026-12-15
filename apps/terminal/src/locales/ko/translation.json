@@ -754,7 +754,8 @@
       "continue": "계속",
       "accept": "동의하고 계속",
       "enter": "Pairlens 시작하기",
-      "selectHint": "계속하려면 옵션을 선택하세요"
+      "selectHint": "계속하려면 옵션을 선택하세요",
+      "skip": "투어 건너뛰기"
     },
     "welcome": {
       "eyebrow": "환영합니다",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "수집하는 항목과 절대 다루지 않는 항목은 <privacy>개인정보 처리방침</privacy>에 안내되어 있습니다.",
     "checkoutConsent": "구독하면 <terms>이용약관</terms>에 동의하는 것입니다."
   },
+  "tradingGate": {
+    "eyebrow": "거래하기 전에",
+    "step": "{{total}}단계 중 {{current}}단계",
+    "why": "둘러볼 때는 묻지 않습니다. 첫 계정 연결이나 첫 주문 전에 한 번만 답하면 됩니다.",
+    "suggested": "이 기기의 설정을 바탕으로 제안했습니다. 확인하거나 다른 국가를 선택하세요.",
+    "notNow": "나중에",
+    "required": "거래하기 전에 국가와 확인 사항을 확인하세요."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "시작하기",
+      "tour": "환영 투어 둘러보기",
+      "connect": "첫 계정 연결하기",
+      "signIn": "로그인하고 동기화와 어시스턴트 사용하기"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "이 페어의 섹터가 없습니다",
     "emptyBody": "{{pair}}은(는) 선별된 섹터 카탈로그에 없어 비교할 동종 자산이 없습니다.",
@@ -1740,7 +1757,8 @@
       "notSet": "설정 안 함 (글로벌)",
       "empty": "국가를 찾을 수 없습니다",
       "hintPrefix": "거래소 커넥터가 다음에 맞는 지역 엔드포인트를 사용합니다:",
-      "hintExample": "예를 들어 OKX는 미국/호주 사용자는 us.okx.com으로, EU 사용자는 eea.okx.com으로 라우팅합니다."
+      "hintExample": "예를 들어 OKX는 미국/호주 사용자는 us.okx.com으로, EU 사용자는 eea.okx.com으로 라우팅합니다.",
+      "tradingNote": "국가를 설정하지 않아도 모든 것을 둘러볼 수 있습니다. 계정을 연결하거나 주문할 때 먼저 국가를 묻습니다."
     },
     "risk": {
       "lockBanner": "리스크 한도 초과로 주문이 잠겼습니다.",

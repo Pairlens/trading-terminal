@@ -60,6 +60,9 @@ export type TradeFailReason =
   /** The credential vault was sealed — distinct from `auth`, which means the
    * venue rejected a key we could actually read. */
   | 'vault-sealed'
+  /** The profile was not Trading-ready (no declared country, or the
+   * acknowledgments not accepted at the current version). */
+  | 'setup-required'
   | 'unknown'
 
 /** Shared shape of the trade-funnel events. Deliberately excludes the pair
@@ -697,7 +700,36 @@ export interface AnalyticsEvents {
   }
 
   // ── Lifecycle & personalization ───────────────────────────────────
+  /** The optional Welcome tour was finished. */
   onboarding_completed: Record<string, never>
+  /**
+   * A tour step came on screen. The tour's funnel: consent is asked on the
+   * first screen now, so drop-off between steps is finally visible. `step`
+   * is our own step id.
+   */
+  onboarding_step_viewed: { step: string }
+  /** The tour was left from `step` for the live terminal. */
+  onboarding_skipped: { step: string }
+  /**
+   * A Get started checklist item was opened. Which first moves a new profile
+   * makes, and whether the checklist earns its corner.
+   */
+  get_started_item_opened: { item: 'tour' | 'connect' | 'sign_in' }
+
+  // ── Before you trade gate ─────────────────────────────────────────
+  // The two confirmations that make a profile Trading-ready (a declared
+  // country and the acknowledgments). None of these carries the country or
+  // which venue was being connected: the gate's own funnel only.
+  /**
+   * The gate opened. `connect` = a first account or wallet; `order` = an
+   * order, swap, LP add or bridge from a profile that is not ready (a Terms
+   * bump, a cleared country, or a profile that declined its country).
+   */
+  trading_gate_shown: { trigger: 'connect' | 'order' }
+  trading_gate_step_completed: { step: 'country' | 'terms' }
+  trading_gate_completed: { trigger: 'connect' | 'order' }
+  /** Closed on `step` without finishing. Nothing was saved or sent. */
+  trading_gate_abandoned: { step: 'country' | 'terms' }
   /** Sign-in funnel: OTP email requested → signed_in (OTP verified). */
   otp_requested: Record<string, never>
   signed_in: Record<string, never>

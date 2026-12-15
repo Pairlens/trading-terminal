@@ -30,6 +30,7 @@ import type { LpWriteAction, LpWriteResult } from '@/lib/dex/lp-types'
 import { useDexConnectors } from '@/hooks/use-swap-route'
 import { getCountrySetting } from '@/lib/region-settings'
 import { requireUnlockForTrade } from '@/lib/security/lock-store'
+import { requestTradingSetup } from '@/lib/trading-readiness'
 import { track } from '@/lib/analytics-events'
 
 export type LpWriteSubmission = {
@@ -55,7 +56,8 @@ export type LpWriteState =
   | {
       status: 'blocked'
       action: LpWriteAction
-      reason: 'locked' | 'no-connector'
+      /** `setup`: the person closed the "Before you trade" gate. */
+      reason: 'locked' | 'no-connector' | 'setup'
     }
   | { status: 'settled'; action: LpWriteAction; result: LpWriteResult }
 
@@ -77,6 +79,13 @@ export function useLpWrite(): LpWriteController {
       const plugin = connectors.get(market)
       if (!plugin) {
         setState({ status: 'blocked', action, reason: 'no-connector' })
+        return
+      }
+      // Adding liquidity puts new money at risk, so it needs a Trading-ready
+      // profile like any order. Collecting fees and withdrawing do not: they
+      // are the liquidity equivalent of a close, and closes are never gated.
+      if (action === 'lp-increase' && !(await requestTradingSetup('order'))) {
+        setState({ status: 'blocked', action, reason: 'setup' })
         return
       }
       const allowed = await requireUnlockForTrade()

@@ -46,6 +46,7 @@ import {
 import { DEX_CHAINS, dexChain, explorerTxUrl } from '@/lib/dex/chain-catalog'
 import { bridgeRefusalKey, isBridgeRefusal } from '@/lib/dex/bridge-types'
 import { executeBridgeTransfer } from '@/lib/dex/bridge-execution'
+import { isTradingSetupRequired } from '@/lib/trading-readiness'
 import { splitPairKey } from '@/lib/dex/pair-legs'
 import { formatAmount, formatCompactUsd } from '@/lib/format-price'
 import { useWalletsStore } from '@/stores/wallets-store'
@@ -205,7 +206,11 @@ function RouteBridgePaneInner({
       }
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : t('routeBridge.sendFailed'),
+        isTradingSetupRequired(err)
+          ? t('tradingGate.required')
+          : err instanceof Error
+            ? err.message
+            : t('routeBridge.sendFailed'),
       )
     } finally {
       setSending(false)

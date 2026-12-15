@@ -11,6 +11,7 @@ import { useOptimisticSession } from './session'
 import { PaneContext, usePanePair, usePaneWallet } from './layout/pane-context'
 import { usePaneRegistry } from './layout/pane-registry'
 import { useServiceRegistry } from './service-registry-context'
+import { assertTradingReady, isPluginTradingWrite } from './trading-readiness'
 import type {
   NotifyOptions,
   PluginHostServices,
@@ -67,10 +68,14 @@ export function PluginHostProvider({
     // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
   }, [pluginManager, pluginStateVersion])
 
-  // Execute a capability through the plugin manager
+  // Execute a capability through the plugin manager. A plugin's own trading
+  // write meets the same readiness rule as the terminal's: a profile that is
+  // not Trading-ready sends no new order and no bridge, closes excepted.
   const executeCapability = useCallback(
-    (capability: CapabilityId, params: Record<string, unknown>) =>
-      pluginManager.execute(capability, params),
+    (capability: CapabilityId, params: Record<string, unknown>) => {
+      if (isPluginTradingWrite(capability, params)) assertTradingReady()
+      return pluginManager.execute(capability, params)
+    },
     [pluginManager],
   )
 

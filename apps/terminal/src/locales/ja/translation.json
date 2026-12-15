@@ -754,7 +754,8 @@
       "continue": "続ける",
       "accept": "同意して続ける",
       "enter": "Pairlensを開く",
-      "selectHint": "続けるにはオプションを選択してください"
+      "selectHint": "続けるにはオプションを選択してください",
+      "skip": "ツアーをスキップ"
     },
     "welcome": {
       "eyebrow": "ようこそ",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "収集する情報と、決して扱わない情報は<privacy>プライバシーポリシー</privacy>に記載しています。",
     "checkoutConsent": "ご登録いただくことで、<terms>利用規約</terms>に同意したことになります。"
   },
+  "tradingGate": {
+    "eyebrow": "取引を始める前に",
+    "step": "ステップ {{current}}/{{total}}",
+    "why": "閲覧だけなら不要です。最初のアカウント接続または注文の前に一度だけ回答します。",
+    "suggested": "このデバイスの設定から推定しました。確認するか、別の国を選んでください。",
+    "notNow": "後で",
+    "required": "取引の前に、国と確認事項を確定してください。"
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "はじめに",
+      "tour": "ウェルカムツアーを見る",
+      "connect": "最初のアカウントを接続",
+      "signIn": "サインインして同期とアシスタントを使う"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "このペアのセクターがありません",
     "emptyBody": "{{pair}} は厳選セクターカタログに含まれていないため、比較対象がありません。",
@@ -1740,7 +1757,8 @@
       "notSet": "未設定（グローバル）",
       "empty": "該当する国が見つかりません",
       "hintPrefix": "取引所コネクタは、以下に適した地域エンドポイントを使用します：",
-      "hintExample": "例えば、OKXは米国/オーストラリアのユーザーをus.okx.comに、EUのユーザーをeea.okx.comにルーティングします。"
+      "hintExample": "例えば、OKXは米国/オーストラリアのユーザーをus.okx.comに、EUのユーザーをeea.okx.comにルーティングします。",
+      "tradingNote": "国を設定しなくてもすべて閲覧できます。アカウントの接続や注文の際に、先に国を確認します。"
     },
     "risk": {
       "lockBanner": "リスク上限の違反により注文がロックされています。",

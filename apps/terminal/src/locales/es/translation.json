@@ -754,7 +754,8 @@
       "continue": "Continuar",
       "accept": "Aceptar y continuar",
       "enter": "Entrar en Pairlens",
-      "selectHint": "Selecciona una opción para continuar"
+      "selectHint": "Selecciona una opción para continuar",
+      "skip": "Saltar el recorrido"
     },
     "welcome": {
       "eyebrow": "Bienvenido",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "Lo que recopilamos, y lo que nunca tocamos, se detalla en nuestra <privacy>Política de Privacidad</privacy>.",
     "checkoutConsent": "Al suscribirte, aceptas nuestros <terms>Términos y Condiciones</terms>."
   },
+  "tradingGate": {
+    "eyebrow": "Antes de operar",
+    "step": "Paso {{current}} de {{total}}",
+    "why": "Para explorar nunca te lo pedimos. Lo respondes una vez, antes de tu primera cuenta u orden.",
+    "suggested": "Sugerido según la configuración de este dispositivo. Confírmalo o elige otro.",
+    "notNow": "Ahora no",
+    "required": "Confirma tu país y las declaraciones antes de operar."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Primeros pasos",
+      "tour": "Hacer el recorrido de bienvenida",
+      "connect": "Conecta tu primera cuenta",
+      "signIn": "Inicia sesión para sincronizar y usar el asistente"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Sin sector para este par",
     "emptyBody": "{{pair}} no está en el catálogo de sectores curado, así que no hay pares comparables.",
@@ -1740,7 +1757,8 @@
       "notSet": "Sin definir (Global)",
       "empty": "No se encontraron países",
       "hintPrefix": "Los conectores usarán los endpoints regionales apropiados para",
-      "hintExample": "Por ejemplo, OKX dirige a los usuarios de EE. UU./Australia a us.okx.com y a los de la UE a eea.okx.com."
+      "hintExample": "Por ejemplo, OKX dirige a los usuarios de EE. UU./Australia a us.okx.com y a los de la UE a eea.okx.com.",
+      "tradingNote": "Sin país puedes explorarlo todo. Al conectar una cuenta o enviar una orden te lo pediremos primero."
     },
     "risk": {
       "lockBanner": "Las órdenes están bloqueadas por incumplimiento de un límite de riesgo.",

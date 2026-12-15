@@ -1045,12 +1045,16 @@ function WriteStatus({
         <p className="text-[12px] font-medium">
           {state.reason === 'locked'
             ? t('manageLiquidity.lockedTitle')
-            : t('manageLiquidity.noConnectorTitle')}
+            : state.reason === 'setup'
+              ? t('tradingGate.eyebrow')
+              : t('manageLiquidity.noConnectorTitle')}
         </p>
         <p className="max-w-[220px] text-[10.5px] leading-relaxed text-muted-foreground">
           {state.reason === 'locked'
             ? t('manageLiquidity.lockedBody')
-            : t('manageLiquidity.noConnectorBody')}
+            : state.reason === 'setup'
+              ? t('tradingGate.required')
+              : t('manageLiquidity.noConnectorBody')}
         </p>
         <Button
           className="h-7 text-[11.5px]"

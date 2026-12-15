@@ -10,6 +10,7 @@
  *   bun apps/cli/src/index.ts ticker --market okx --pair BTC-USDT --watch
  *   bun apps/cli/src/index.ts orderbook --market okx --pair BTC-USDT --levels 10
  *   bun apps/cli/src/index.ts signals --market okx --pair BTC-USDT --timeframe 1h
+ *   bun apps/cli/src/index.ts setup
  *   bun apps/cli/src/index.ts order --market okx --pair BTC-USDT --side buy --size 0.001 --mode paper
  */
 
@@ -18,6 +19,7 @@ import { ticker } from './commands/ticker'
 import { orderbook } from './commands/orderbook'
 import { signals } from './commands/signals'
 import { order } from './commands/order'
+import { setup } from './commands/setup'
 import { getAvailableMarkets } from './connector'
 
 function parseArgs(argv: Array<string>): {
@@ -64,13 +66,18 @@ Commands:
   ticker      Get current price (or stream with --watch)
   orderbook   Get order book snapshot (or stream with --watch)
   signals     Compute trading signals from historical data
-  order       Place a trade order
+  setup       Declare your country and accept the acknowledgments (once, before any order)
+  order       Place a trade order (paper or live; needs setup first)
   markets     List available market connectors
 
 Common flags:
   --market    Exchange (okx, binance, bybit)     [default: okx]
   --pair      Trading pair (e.g. BTC-USDT)       [required]
-  --country   ISO country code (e.g. US, DE)     [default: ""]
+  --country   ISO country code (e.g. US, DE)     [default: "", order: your declared country]
+
+Setup flags:
+  --country   Skip the country question
+  --status    Print what is on file, as JSON
 
 Examples:
   bun apps/cli/src/index.ts candles --market okx --pair BTC-USDT --timeframe 1h --limit 100
@@ -78,6 +85,7 @@ Examples:
   bun apps/cli/src/index.ts ticker --market okx --pair ETH-USDT --watch
   bun apps/cli/src/index.ts orderbook --market binance --pair BTC-USDT --levels 20
   bun apps/cli/src/index.ts signals --market okx --pair SOL-USDT --timeframe 4h
+  bun apps/cli/src/index.ts setup
   bun apps/cli/src/index.ts order --market okx --pair BTC-USDT --side buy --size 0.001 --mode paper
 `
 
@@ -130,10 +138,16 @@ async function main() {
         size: flag(f, 'size'),
         price: f['price'],
         mode: flag(f, 'mode', 'paper') as 'paper' | 'live',
-        country: flag(f, 'country', ''),
+        country: f['country'],
         apiKey: flag(f, 'api-key', process.env.OKX_API_KEY ?? ''),
         apiSecret: flag(f, 'api-secret', process.env.OKX_API_SECRET ?? ''),
         passphrase: flag(f, 'passphrase', process.env.OKX_PASSPHRASE ?? ''),
+      })
+
+    case 'setup':
+      return setup({
+        country: f['country'],
+        status: f['status'] === 'true',
       })
 
     case 'markets':

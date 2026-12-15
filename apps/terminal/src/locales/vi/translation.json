@@ -754,7 +754,8 @@
       "continue": "Tiếp tục",
       "accept": "Đồng ý & tiếp tục",
       "enter": "Vào Pairlens",
-      "selectHint": "Chọn một tùy chọn để tiếp tục"
+      "selectHint": "Chọn một tùy chọn để tiếp tục",
+      "skip": "Bỏ qua phần giới thiệu"
     },
     "welcome": {
       "eyebrow": "Chào mừng",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "Những gì chúng tôi thu thập, và những gì chúng tôi không bao giờ chạm tới, được nêu trong <privacy>Chính sách bảo mật</privacy>.",
     "checkoutConsent": "Khi đăng ký, bạn đồng ý với <terms>Điều khoản và Điều kiện</terms> của chúng tôi."
   },
+  "tradingGate": {
+    "eyebrow": "Trước khi giao dịch",
+    "step": "Bước {{current}}/{{total}}",
+    "why": "Duyệt xem không bao giờ yêu cầu điều này. Bạn chỉ trả lời một lần, trước tài khoản hoặc lệnh đầu tiên.",
+    "suggested": "Được gợi ý từ cài đặt của thiết bị này. Xác nhận hoặc chọn quốc gia khác.",
+    "notNow": "Để sau",
+    "required": "Xác nhận quốc gia và các mục cam kết trước khi giao dịch."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Bắt đầu",
+      "tour": "Xem phần giới thiệu chào mừng",
+      "connect": "Kết nối tài khoản đầu tiên",
+      "signIn": "Đăng nhập để đồng bộ và dùng trợ lý"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Cặp này không thuộc nhóm ngành nào",
     "emptyBody": "{{pair}} không có trong danh mục nhóm ngành đã tuyển chọn, nên không có gì để so sánh.",
@@ -1740,7 +1757,8 @@
       "notSet": "Chưa đặt (Toàn cầu)",
       "empty": "Không tìm thấy quốc gia nào",
       "hintPrefix": "Các connector sàn giao dịch sẽ dùng endpoint khu vực phù hợp cho",
-      "hintExample": "Ví dụ: OKX định tuyến người dùng Mỹ/Úc đến us.okx.com và người dùng EU đến eea.okx.com."
+      "hintExample": "Ví dụ: OKX định tuyến người dùng Mỹ/Úc đến us.okx.com và người dùng EU đến eea.okx.com.",
+      "tradingNote": "Khi chưa đặt quốc gia, bạn vẫn duyệt được mọi thứ. Kết nối tài khoản hoặc đặt lệnh sẽ hỏi quốc gia trước."
     },
     "risk": {
       "lockBanner": "Lệnh bị khóa do vi phạm giới hạn rủi ro.",

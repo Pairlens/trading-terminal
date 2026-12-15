@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import { deleteCredential, getCredential, saveCredential } from '@/lib/keychain'
 import { isVaultSealed } from '@/lib/security/vault/vault-errors'
 import { assertCanAddCredential } from '@/lib/security/vault/vault-policy'
+import { assertTradingReady } from '@/lib/trading-readiness'
 
 export type ExchangeCredential = {
   id: string
@@ -395,6 +396,11 @@ export const useCredentialsStore = create<CredentialsState>((set, get) => ({
   addCredential: async (cred) => {
     // Enforced here rather than at the call site so every future writer —
     // copilot, onboarding, a workspace template — is gated by construction.
+    // Readiness first, then the vault: the person declares a country and
+    // accepts the acknowledgments before being asked to protect a key, and a
+    // profile that is not Trading-ready never holds one at all. Paper and
+    // data-only keys included: one rule for every stored credential.
+    assertTradingReady()
     await assertCanAddCredential()
     const id = generateId()
     const entry: ExchangeCredential = {

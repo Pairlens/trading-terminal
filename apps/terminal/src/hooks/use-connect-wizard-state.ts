@@ -46,6 +46,10 @@ import {
   isVaultSealed,
 } from '@/lib/security/vault/vault-errors'
 import { mustEnrollFirst } from '@/lib/security/vault/vault-policy'
+import {
+  isTradingSetupRequired,
+  requestTradingSetup,
+} from '@/lib/trading-readiness'
 
 export type ConnectFeedback = {
   type: 'error' | 'success'
@@ -139,16 +143,22 @@ export function useConnectWizardState({
   }, [load, loadWallets])
 
   /**
-   * Run `action`, or open enrollment first when this device requires a vault
-   * and does not have one.
+   * Run `action` once both gates in front of a credential are passed: the
+   * "Before you trade" gate (a declared country and the acknowledgments),
+   * then vault enrollment when this device requires a vault and has none.
    *
-   * Proactive: the user meets the "set up a way to unlock" step before typing
-   * an API key, not after. The submit handlers keep their own reactive catch
-   * as a safety net for any path that skips this.
+   * Proactive: the user meets both before typing an API key, not after. The
+   * submit handlers keep their own reactive catch as a safety net for any
+   * path that skips this. `gateBusy` stays up while the trading gate is open,
+   * which is what keeps the mobile connect overlay from reading "no dialog
+   * open" as "the flow is finished" and popping itself under the gate.
    */
   const withVault = useCallback(async (action: () => void) => {
     setGateBusy(true)
     try {
+      // Resolves true at once for a Trading-ready profile. Closing the gate
+      // abandons the connect: nothing is saved without it.
+      if (!(await requestTradingSetup('connect'))) return
       if (await mustEnrollFirst()) {
         pendingAction.current = action
         setEnrollOpen(true)
@@ -352,6 +362,14 @@ export function useConnectWizardState({
         setShowForm(false)
         onConnected?.()
       } catch (error) {
+        // The reactive half of the readiness gate (a Terms bump or a cleared
+        // country since the wizard opened). The filled-in form survives it.
+        if (isTradingSetupRequired(error)) {
+          void requestTradingSetup('connect').then((completed) => {
+            if (completed) void handleSubmit(event)
+          })
+          return
+        }
         if (isVaultEnrollmentRequired(error)) {
           pendingAction.current = () => void handleSubmit(event)
           setEnrollOpen(true)
@@ -434,9 +452,15 @@ export function useConnectWizardState({
           setCryptoChain(null)
           onConnected?.()
         } catch (error) {
-          // The reactive half of the gate. Anything that reaches `addWallet`
-          // without going through `withVault` lands here rather than showing the
-          // user a raw error for a state they can simply fix.
+          // The reactive half of both gates. Anything that reaches
+          // `addWallet` without going through `withVault` lands here rather
+          // than showing the user a raw error for a state they can simply fix.
+          if (isTradingSetupRequired(error)) {
+            void requestTradingSetup('connect').then((completed) => {
+              if (completed) void handleAddCryptoWallet(event)
+            })
+            return
+          }
           if (isVaultEnrollmentRequired(error)) {
             pendingAction.current = () => void handleAddCryptoWallet(event)
             setEnrollOpen(true)

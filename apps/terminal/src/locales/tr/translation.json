@@ -754,7 +754,8 @@
       "continue": "Devam et",
       "accept": "Kabul et ve devam et",
       "enter": "Pairlens'e gir",
-      "selectHint": "Devam etmek için bir seçenek seç"
+      "selectHint": "Devam etmek için bir seçenek seç",
+      "skip": "Turu atla"
     },
     "welcome": {
       "eyebrow": "Hoş geldin",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "Neleri topladığımız ve nelere hiç dokunmadığımız <privacy>Gizlilik Politikamızda</privacy> yazıyor.",
     "checkoutConsent": "Abone olarak <terms>Şartlar ve Koşullarımızı</terms> kabul etmiş olursun."
   },
+  "tradingGate": {
+    "eyebrow": "İşlem yapmadan önce",
+    "step": "Adım {{current}}/{{total}}",
+    "why": "Göz atarken bu hiç sorulmaz. İlk hesabından veya emrinden önce bir kez yanıtlarsın.",
+    "suggested": "Bu cihazın ayarlarına göre önerildi. Onayla veya başka bir ülke seç.",
+    "notNow": "Şimdi değil",
+    "required": "İşlem yapmadan önce ülkeni ve onayları teyit et."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Başlarken",
+      "tour": "Hoş geldin turuna katıl",
+      "connect": "İlk hesabını bağla",
+      "signIn": "Senkronizasyon ve asistan için oturum aç"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Bu parite için sektör yok",
     "emptyBody": "{{pair}} seçilmiş sektör kataloğunda yer almıyor, bu yüzden karşılaştırılacak benzer yok.",
@@ -1740,7 +1757,8 @@
       "notSet": "Ayarlanmadı (Genel)",
       "empty": "Ülke bulunamadı",
       "hintPrefix": "Borsa bağlayıcıları şunun için uygun bölgesel uç noktaları kullanacak:",
-      "hintExample": "Örneğin OKX, ABD/AU kullanıcılarını us.okx.com'a, AB kullanıcılarını eea.okx.com'a yönlendirir."
+      "hintExample": "Örneğin OKX, ABD/AU kullanıcılarını us.okx.com'a, AB kullanıcılarını eea.okx.com'a yönlendirir.",
+      "tradingNote": "Ülke seçmeden her şeye göz atabilirsin. Hesap bağlarken veya emir verirken önce ülken sorulur."
     },
     "risk": {
       "lockBanner": "Bir risk sınırı ihlali nedeniyle emirler kilitlendi.",

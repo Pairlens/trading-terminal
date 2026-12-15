@@ -71,6 +71,23 @@ mock.module('@/lib/security/vault/vault-policy', () => ({
 const { useCredentialsStore, CREDENTIALS_INDEX_KEY } =
   await import('@/stores/credentials-store')
 const { useWalletsStore } = await import('@/stores/wallets-store')
+const { TradingSetupRequiredError } = await import('@/lib/trading-readiness')
+const { COUNTRY_KEY } = await import('@/lib/region-settings')
+const { LEGAL_ACK_KEY, LEGAL_VERSION } = await import('@/lib/onboarding-state')
+
+/** A Trading-ready profile: a declared country and current acknowledgments. */
+function makeTradingReady(): void {
+  localStorage.setItem(COUNTRY_KEY, 'ES')
+  localStorage.setItem(
+    LEGAL_ACK_KEY,
+    JSON.stringify({ version: LEGAL_VERSION, at: '2026-12-15T10:00:00.000Z' }),
+  )
+}
+
+function makeExplorer(): void {
+  localStorage.removeItem(COUNTRY_KEY)
+  localStorage.removeItem(LEGAL_ACK_KEY)
+}
 
 function resetStores(): void {
   useCredentialsStore.setState({
@@ -93,10 +110,12 @@ beforeEach(() => {
   saveFailure = null
   getCredentialImpl = async () => null
   resetStores()
+  makeTradingReady()
 })
 
 afterEach(() => {
   resetStores()
+  makeExplorer()
 })
 
 describe('credentials store: sealed is not empty', () => {
@@ -432,5 +451,64 @@ describe('the enrollment gate lives in the stores', () => {
       apiSecret: 's',
     })
     expect(saved.map((s) => s.key)).toContain(CREDENTIALS_INDEX_KEY)
+  })
+})
+
+describe('the trading gate comes before the vault', () => {
+  test('an Explorer profile cannot add a credential, vault or not', async () => {
+    makeExplorer()
+    mustEnroll = false
+    await expect(
+      useCredentialsStore.getState().addCredential({
+        market: 'okx',
+        label: 'OKX',
+        mode: 'paper',
+        apiKey: 'k',
+        apiSecret: 's',
+      }),
+    ).rejects.toBeInstanceOf(TradingSetupRequiredError)
+    expect(saved).toEqual([])
+  })
+
+  test('or a wallet', async () => {
+    makeExplorer()
+    await expect(
+      useWalletsStore
+        .getState()
+        .addWallet(
+          { chain: 'solana', address: 'So1...', label: 'Main' },
+          'secret',
+        ),
+    ).rejects.toBeInstanceOf(TradingSetupRequiredError)
+    expect(saved).toEqual([])
+  })
+
+  test('the gate is asked before enrollment, so setup is the first screen', async () => {
+    makeExplorer()
+    mustEnroll = true
+    await expect(
+      useCredentialsStore.getState().addCredential({
+        market: 'okx',
+        label: 'OKX',
+        mode: 'live',
+        apiKey: 'k',
+        apiSecret: 's',
+      }),
+    ).rejects.toBeInstanceOf(TradingSetupRequiredError)
+  })
+
+  test('"prefer not to say" is not Trading-ready', async () => {
+    makeTradingReady()
+    localStorage.setItem(COUNTRY_KEY, '')
+    await expect(
+      useCredentialsStore.getState().addCredential({
+        market: 'okx',
+        label: 'OKX',
+        mode: 'live',
+        apiKey: 'k',
+        apiSecret: 's',
+      }),
+    ).rejects.toBeInstanceOf(TradingSetupRequiredError)
+    expect(saved).toEqual([])
   })
 })

@@ -754,7 +754,8 @@
       "continue": "繼續",
       "accept": "同意並繼續",
       "enter": "進入 Pairlens",
-      "selectHint": "請選擇一個選項以繼續"
+      "selectHint": "請選擇一個選項以繼續",
+      "skip": "略過導覽"
     },
     "welcome": {
       "eyebrow": "歡迎",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "我們收集哪些資訊、絕不碰觸哪些資訊，詳見<privacy>隱私權政策</privacy>。",
     "checkoutConsent": "訂閱即表示你同意我們的<terms>服務條款</terms>。"
   },
+  "tradingGate": {
+    "eyebrow": "交易之前",
+    "step": "第 {{current}}/{{total}} 步",
+    "why": "瀏覽時不會詢問。只需在連結第一個帳戶或下第一筆訂單前回答一次。",
+    "suggested": "根據此裝置的設定推薦。請確認或選擇其他國家。",
+    "notNow": "暫不",
+    "required": "交易前請確認你的國家和各項聲明。"
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "開始使用",
+      "tour": "參加歡迎導覽",
+      "connect": "連結你的第一個帳戶",
+      "signIn": "登入以同步並使用助理"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "該交易對沒有板塊",
     "emptyBody": "{{pair}} 不在精選板塊目錄中，因此沒有可比較的同類資產。",
@@ -1740,7 +1757,8 @@
       "notSet": "未設定（全球）",
       "empty": "找不到國家",
       "hintPrefix": "交易所連接器將使用適用於",
-      "hintExample": "舉例來說，OKX 會將美國/澳洲使用者路由至 us.okx.com，歐盟使用者則路由至 eea.okx.com。"
+      "hintExample": "舉例來說，OKX 會將美國/澳洲使用者路由至 us.okx.com，歐盟使用者則路由至 eea.okx.com。",
+      "tradingNote": "未設定國家時可以瀏覽所有內容。連結帳戶或下單時會先詢問國家。"
     },
     "risk": {
       "lockBanner": "因觸發風險限額，訂單已被鎖定。",

@@ -366,9 +366,16 @@ function autoFocusSearch(): boolean {
 export function CountryPicker({
   value,
   onSelect,
+  allowDecline = true,
 }: {
   value: string | undefined
   onSelect: (code: string) => void
+  /**
+   * Offer "Prefer not to say". The trading gate turns it off: declining is a
+   * fine way to browse and no way to trade, so the one place that exists to
+   * make a profile Trading-ready does not offer it.
+   */
+  allowDecline?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const [query, setQuery] = useState('')
@@ -392,9 +399,13 @@ export function CountryPicker({
   const results = useMemo(() => {
     if (!q) {
       const byCode = new Map(localized.map((c) => [c.code, c]))
-      return POPULAR_COUNTRY_CODES.map((code) => byCode.get(code)!).filter(
-        Boolean,
-      )
+      // A preselected country outside the popular list (a suggestion from
+      // this device's time zone, say) leads it, or the selection would be
+      // invisible until the person searched for it.
+      const popular: ReadonlyArray<string> = POPULAR_COUNTRY_CODES
+      const codes =
+        value && !popular.includes(value) ? [value, ...popular] : popular
+      return codes.map((code) => byCode.get(code)!).filter(Boolean)
     }
     return localized
       .filter(
@@ -404,7 +415,7 @@ export function CountryPicker({
           c.code.toLowerCase().startsWith(q),
       )
       .sort((a, b) => a.name.localeCompare(b.name, i18n.language))
-  }, [q, localized, i18n.language])
+  }, [q, localized, i18n.language, value])
 
   const rowClass = cn(
     'relative flex w-full cursor-pointer items-center gap-3 rounded-[13px] border border-border bg-card px-[15px] py-[11px] text-left text-foreground transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(.22,1,.36,1)]',
@@ -461,7 +472,7 @@ export function CountryPicker({
       {/* The decline option sits OUTSIDE the scroll region: an escape hatch
           buried below the fold reads as "answering is mandatory", which is
           the opposite of the local-only story this step tells. */}
-      {!q && (
+      {!q && allowDecline && (
         <button
           type="button"
           onClick={() => {

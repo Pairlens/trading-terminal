@@ -9,7 +9,8 @@
       "continue": "Continue",
       "accept": "Accept & continue",
       "enter": "Enter Pairlens",
-      "selectHint": "Select an option to continue"
+      "selectHint": "Select an option to continue",
+      "skip": "Skip tour"
     },
     "welcome": {
       "eyebrow": "Welcome",
@@ -399,6 +400,22 @@
     "analyticsNote": "What we collect, and what we never touch, is set out in our <privacy>Privacy Policy</privacy>.",
     "checkoutConsent": "By subscribing you agree to our <terms>Terms & Conditions</terms>."
   },
+  "tradingGate": {
+    "eyebrow": "Before you trade",
+    "step": "Step {{current}} of {{total}}",
+    "why": "Browsing never asks for this. You answer once, before your first account or order.",
+    "suggested": "Suggested from this device's settings. Confirm it or pick another.",
+    "notNow": "Not now",
+    "required": "Confirm your country and the acknowledgments before trading."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Get started",
+      "tour": "Take the Welcome tour",
+      "connect": "Connect your first account",
+      "signIn": "Sign in for sync and the assistant"
+    }
+  },
   "settings": {
     "title": "Settings",
     "description": "Update your profile settings and preferences.",
@@ -677,7 +694,8 @@
       "notSet": "Not set (Global)",
       "empty": "No countries found",
       "hintPrefix": "Exchange connectors will use regional endpoints appropriate for",
-      "hintExample": "For example, OKX routes US/AU users to us.okx.com and EU users to eea.okx.com."
+      "hintExample": "For example, OKX routes US/AU users to us.okx.com and EU users to eea.okx.com.",
+      "tradingNote": "With no country set you can browse everything. Connecting an account or placing an order asks for one first."
     },
     "risk": {
       "lockBanner": "Orders are locked due to a risk limit breach.",

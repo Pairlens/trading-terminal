@@ -14,7 +14,13 @@ import { StreamThrottle } from '@pairlens/market-engine'
 import { feedEventTs, latencyMonitor } from '@pairlens/market-engine/latency'
 import { TIMEFRAMES, isTimeframe } from '@pairlens/shared/timeframe'
 import { usePairlens } from './pairlens-provider'
-import { getCountrySetting } from './region-settings'
+import { getCountrySetting, useCountrySetting } from './region-settings'
+import {
+  assertTradingReady,
+  ensureTradingReady,
+  isTradingReady,
+  isTradingSetupRequired,
+} from './trading-readiness'
 import { streamHealth } from './stream-health'
 import { setIndicatorHistorySource } from './indicators/request-data'
 import { setBotOrderSource } from './bots/bot-order-source'
@@ -180,6 +186,7 @@ export function orderFailReason(err: unknown): TradeFailReason {
   // failure. Filing it under `auth` would read in the funnel as "the venue
   // rejected their key", which is a completely different product problem.
   if (isVaultSealed(err)) return 'vault-sealed'
+  if (isTradingSetupRequired(err)) return 'setup-required'
   const message = err instanceof Error ? err.message : String(err)
   const m = message.toLowerCase()
   if (m.includes('risk limit') || m.includes('locked')) return 'guardrail'
@@ -712,6 +719,10 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   const credentials = useCredentialsStore((s) => s.credentials)
   const credentialsLoaded = useCredentialsStore((s) => s.loaded)
   const loadCredentials = useCredentialsStore((s) => s.load)
+  // Part of every slot's signature: a connector judges orders against the
+  // country it was initialized with (`tradeGeoCheck`), so a change in
+  // Settings has to re-provision open slots rather than wait for a reload.
+  const country = useCountrySetting()
 
   useEffect(() => {
     loadCredentials()
@@ -724,7 +735,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
 
     /** Everything the connector reads at initialize that decides routing. */
     const signatureOf = (cred: (typeof credentials)[number]) =>
-      `${cred.market}|${cred.mode}|${cred.entity ?? ''}|${cred.apiKey}`
+      `${cred.market}|${cred.mode}|${cred.entity ?? ''}|${cred.apiKey}|${country}`
 
     // Deprovision removed credentials. The balance clear is by credential
     // rather than by scope: every venue this key reached goes with it, and the
@@ -826,7 +837,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
         // credential's calls to its home entity instead of by country.
         entity: cred.entity ?? '',
         mode: cred.mode,
-        country: getCountrySetting(),
+        country,
       })
         .then(() => {
           // A teardown that landed while `initialize` was in flight — a second
@@ -979,6 +990,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   }, [
     credentials,
     credentialsLoaded,
+    country,
     pluginsReady,
     pluginManager,
     pluginStateVersion,
@@ -1689,6 +1701,16 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       const analytics = orderAnalyticsProps(params)
       track('trade_submitted', analytics)
       try {
+        // ── Readiness guard ──
+        // First of all: a profile that has not declared a country and
+        // accepted the acknowledgments sends nothing, attended or not (the bot
+        // runtime and deferred orders come through here too). A reduce-only
+        // order is a close, and closes are never gated: a Terms bump must not
+        // freeze anyone inside a position.
+        if (params['reduceOnly'] !== true) {
+          assertTradingReady(i18n.t('tradingGate.required'))
+        }
+
         // ── Vault guard ──
         // Before the risk guards, because this is not a policy decision — the
         // credential that signs this order is ciphertext we cannot open. It
@@ -1850,6 +1872,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
    */
   const placeOrder = useCallback(
     async (params: Record<string, unknown>): Promise<OrderResult> => {
+      // Attended, so the gate can be ASKED rather than just enforced: the
+      // order continues once the person finishes it. Walking away throws the
+      // same typed error the guard below would.
+      if (params['reduceOnly'] !== true && !isTradingReady()) {
+        await ensureTradingReady('order', i18n.t('tradingGate.required'))
+      }
       // A sealed vault also resolves `requireUnlockForTrade` to false, but
       // "your order was cancelled" is the wrong explanation for it — let the
       // guarded path below throw the sealed error, which says what to do.

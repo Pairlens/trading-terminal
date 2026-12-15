@@ -6,11 +6,10 @@ export type StepKind =
   | 'story'
   | 'choice'
   | 'theme'
-  | 'legal'
   | 'connect'
   | 'summary'
 
-export type ChoiceLayout = 'grid' | 'rows' | 'country'
+export type ChoiceLayout = 'grid' | 'rows'
 
 export type PointIcon = 'layers' | 'waypoints' | 'chart' | 'workflow' | 'check'
 
@@ -19,11 +18,11 @@ export type SpotlightStep = {
   id: string
   kind: StepKind
   /** For choice steps — which selections field it writes. */
-  field?: 'language' | 'country' | 'currency' | 'analytics'
+  field?: 'language' | 'currency'
   layout?: ChoiceLayout
   /** Story steps drift the orb horizontally for asymmetry. */
   orbLeft?: string
-  /** Layout overrides (legal step sits tiny/high). */
+  /** Layout overrides (the welcome lockup shrinks the orb inline). */
   orbTop?: string
   orbScale?: number
   stageTop?: string
@@ -35,6 +34,12 @@ export type SpotlightStep = {
   chips?: Array<string>
 }
 
+/**
+ * The optional Welcome tour. It used to be mandatory and also asked the
+ * country, the acknowledgments and analytics consent; those moved to where
+ * they matter (the "Before you trade" gate at the first account, and the
+ * first-run consent card), so the tour asks nothing that gates anything.
+ */
 export const STEPS: Array<SpotlightStep> = [
   // Language leads (Apple-style hello screen) so the rest of the flow —
   // and the terminal itself — render in the user's language from the start.
@@ -56,9 +61,6 @@ export const STEPS: Array<SpotlightStep> = [
     orbLeft: '39%',
     points: ['layers', 'waypoints', 'chart'],
   },
-  { id: 'country', kind: 'choice', field: 'country', layout: 'country' },
-  // Routing pays off the country question it follows: the region just chosen
-  // is what curates venues and geo-aware order routing.
   {
     id: 'routing',
     kind: 'story',
@@ -81,27 +83,16 @@ export const STEPS: Array<SpotlightStep> = [
     orbLeft: '59%',
     points: ['layers', 'check', 'check'],
   },
-  // The trust block: privacy story → legal acknowledgment → analytics
-  // consent → account. One narrative beat, answered in one stretch.
+  // The trust block: privacy story → account. One narrative beat.
   {
     id: 'privacy',
     kind: 'story',
     pointsH: true,
     points: ['check', 'check', 'check'],
   },
-  {
-    id: 'legal',
-    kind: 'legal',
-    orbTop: '9%',
-    orbScale: 0.28,
-    stageTop: '18%',
-  },
-  { id: 'analytics', kind: 'choice', field: 'analytics', layout: 'rows' },
   { id: 'account', kind: 'connect' },
   { id: 'summary', kind: 'summary' },
 ]
-
-export const LEGAL_ITEM_COUNT = 8
 
 /** Orb + stage position presets by step type (from the design handoff). */
 export const LAYOUT_PRESETS = {

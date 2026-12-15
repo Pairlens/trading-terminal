@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 4
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 4 min read
 ---
 
@@ -51,6 +51,10 @@ to production.
 
 The ticket shows a **PAPER** badge on the submit button whenever the selected
 account is a practice one.
+
+A paper key goes through the same one-time **Before you trade** step as a live
+one (your country and the acknowledgments), because it uses the same connect
+flow and the same order path.
 
 ## 2. Bot paper mode
 
