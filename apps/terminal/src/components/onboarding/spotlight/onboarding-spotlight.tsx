@@ -24,8 +24,6 @@ import './spotlight.css'
 
 import {
   AutoAdvanceHint,
-  CountryPicker,
-  LegalCard,
   OptionGrid,
   OptionRows,
   RotatingGreeting,
@@ -43,7 +41,6 @@ import { useOnboardingThemes } from './onboarding-themes'
 import {
   LAYOUT_PRESETS,
   LAYOUT_PRESETS_PORTRAIT,
-  LEGAL_ITEM_COUNT,
   ORB_COLORS,
   STEPS,
   layoutTypeOf,
@@ -60,10 +57,8 @@ import type { StorySceneId } from './story-scenes'
 // gate that picks the portrait layout presets (see the barrel's contract).
 import { useViewportMode } from '@/mobile'
 import { useNeedsTitlebar } from '@/components/tauri-drag-region'
-import { LegalNotice } from '@/components/legal-links'
 import { countryFlag, countryName } from '@/lib/countries'
 import {
-  markLegalAcknowledged,
   markOnboardingComplete,
   saveOnboardingSelections,
 } from '@/lib/onboarding-state'
@@ -75,7 +70,7 @@ import {
 import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
 import { analyticsSetting } from '@/lib/analytics'
 import { track } from '@/lib/analytics-events'
-import { setCountrySetting } from '@/lib/region-settings'
+import { getCountryState } from '@/lib/region-settings'
 import { emitWrite } from '@/lib/sync/sync-channel'
 import { warmTerminalRoutes } from '@/lib/warm-terminal'
 import { lazyChunk } from '@/lib/lazy-chunk'
@@ -99,7 +94,6 @@ function isStorySceneId(id: string): id is StorySceneId {
 const EASE = 'cubic-bezier(.22,1,.36,1)'
 const AUTO_ADVANCE_MS = 460
 const PULSE_MS = 900
-const FLIP_DELAY_MS = 430
 const SPLASH_MS = 1900
 
 // Story-step choreography: the orb opens big while the title reveals word by
@@ -120,7 +114,6 @@ const ORB_LOCKUP_WIDTH = 64
 type Timers = {
   advance?: ReturnType<typeof setTimeout>
   pulse?: ReturnType<typeof setTimeout>
-  flip?: ReturnType<typeof setTimeout>
   splash?: ReturnType<typeof setTimeout>
   story?: ReturnType<typeof setTimeout>
 }
@@ -141,8 +134,6 @@ export function OnboardingSpotlight() {
     language: i18n.language,
     theme: 'dark',
   })
-  const [legalAccepted, setLegalAccepted] = useState<Array<number>>([])
-  const [legalPage, setLegalPage] = useState<0 | 1>(0)
   const [accountView, setAccountView] = useState<AccountView>('benefits')
   const [launched, setLaunched] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -154,7 +145,6 @@ export function OnboardingSpotlight() {
   const lockupRef = useRef<HTMLSpanElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const auroraRef = useRef<HTMLDivElement>(null)
-  const legalCardRef = useRef<HTMLDivElement>(null)
   const prevIndexRef = useRef(0)
   const timersRef = useRef<Timers>({})
 
@@ -175,7 +165,6 @@ export function OnboardingSpotlight() {
     return () => {
       clearTimeout(timers.advance)
       clearTimeout(timers.pulse)
-      clearTimeout(timers.flip)
       clearTimeout(timers.splash)
     }
   }, [])
@@ -298,12 +287,6 @@ export function OnboardingSpotlight() {
     if (aurora && !reduceMotion) {
       aurora.style.transform = `translate(${stepIndex * -14}px, ${stepIndex * 10}px)`
     }
-    // Re-entering the legal step lands on the page the user was working on.
-    if (STEPS[stepIndex].kind === 'legal') {
-      const firstSetDone = [0, 1, 2, 3].every((k) => legalAccepted.includes(k))
-      setLegalPage(firstSetDone ? 1 : 0)
-      setAccountView('benefits')
-    }
     // Story choreography: hero orb + word-by-word title first, then the orb
     // retreats and the vignette takes the stage.
     clearTimeout(timersRef.current.story)
@@ -357,6 +340,19 @@ export function OnboardingSpotlight() {
 
   // ── Navigation + selection ────────────────────────────────────────
 
+  // Step by step, now that consent is asked on the first screen rather than
+  // at step 12: the tour finally has a funnel, from the people who opted in.
+  useEffect(() => {
+    track('onboarding_step_viewed', { step: STEPS[stepIndex].id })
+  }, [stepIndex])
+
+  // The tour is optional: one tap leaves it for the live terminal, from any
+  // step. Leaving is not finishing, so the Get started checklist keeps it.
+  const skip = useCallback(() => {
+    track('onboarding_skipped', { step: STEPS[stepIndex].id })
+    void navigate({ to: '/', replace: true })
+  }, [navigate, stepIndex])
+
   const go = useCallback((delta: number) => {
     setStepIndex((current) =>
       Math.max(0, Math.min(STEPS.length - 1, current + delta)),
@@ -370,12 +366,11 @@ export function OnboardingSpotlight() {
   }, [go, pulse])
 
   const pickSingle = useCallback(
-    (field: 'language' | 'country' | 'currency' | 'analytics') =>
-      (value: string) => {
-        setSelections((prev) => ({ ...prev, [field]: value }))
-        if (field === 'language') applyLanguage(value)
-        scheduleAdvance()
-      },
+    (field: 'language' | 'currency') => (value: string) => {
+      setSelections((prev) => ({ ...prev, [field]: value }))
+      if (field === 'language') applyLanguage(value)
+      scheduleAdvance()
+    },
     [scheduleAdvance],
   )
 
@@ -406,68 +401,14 @@ export function OnboardingSpotlight() {
     [pulse, selectTheme],
   )
 
-  // ── Legal flip card ───────────────────────────────────────────────
-
-  const flipTo = useCallback(
-    (page: 0 | 1) => {
-      const card = legalCardRef.current
-      if (!card || reduceMotion) {
-        setLegalPage(page)
-        return
-      }
-      const half = card.animate(
-        [
-          { opacity: 1, transform: 'rotateY(0deg)' },
-          { opacity: 0, transform: 'rotateY(62deg)' },
-        ],
-        { duration: 210, easing: 'cubic-bezier(.5,0,.9,.4)' },
-      )
-      half.onfinish = () => {
-        card.style.opacity = '0'
-        setLegalPage(page)
-        requestAnimationFrame(() => {
-          const next = legalCardRef.current
-          if (!next) return
-          next.style.opacity = ''
-          next.animate(
-            [
-              { opacity: 0, transform: 'rotateY(-62deg)' },
-              { opacity: 1, transform: 'rotateY(0deg)' },
-            ],
-            { duration: 290, easing: 'cubic-bezier(.2,.7,.3,1)' },
-          )
-        })
-      }
-    },
-    [reduceMotion],
-  )
-
-  const toggleLegal = useCallback(
-    (index: number) => {
-      setLegalAccepted((prev) => {
-        const next = prev.includes(index)
-          ? prev.filter((i) => i !== index)
-          : [...prev, index]
-        if (
-          legalPage === 0 &&
-          [0, 1, 2, 3].every((k) => next.includes(k)) &&
-          !prev.includes(index)
-        ) {
-          clearTimeout(timersRef.current.flip)
-          timersRef.current.flip = setTimeout(() => flipTo(1), FLIP_DELAY_MS)
-        }
-        return next
-      })
-    },
-    [flipTo, legalPage],
-  )
-
   // ── Finish ────────────────────────────────────────────────────────
 
   const finish = useCallback(() => {
     const sel = selections
-    // Exact ISO code — same source of truth the settings dialog edits.
-    if (sel.country !== undefined) setCountrySetting(sel.country)
+    // The tour writes only what it asks: language, currency, theme. It no
+    // longer touches the country, the acknowledgments or analytics consent;
+    // the trading gate and the first-run card own those, and writing them
+    // here would overwrite a real answer with a default.
     if (sel.currency) {
       try {
         localStorage.setItem(
@@ -479,13 +420,8 @@ export function OnboardingSpotlight() {
       }
       emitWrite(DISPLAY_CURRENCY_KEY, sel.currency)
     }
-    // Explicit opt-in only — an unanswered step keeps analytics off.
-    analyticsSetting.set(sel.analytics === 'enabled')
     saveOnboardingSelections(sel)
-    markLegalAcknowledged()
     markOnboardingComplete()
-    // Queued by the analytics layer until the just-granted consent finishes
-    // loading PostHog; dropped entirely if consent was declined.
     track('onboarding_completed')
     pulse()
     setLaunched(true)
@@ -527,14 +463,6 @@ export function OnboardingSpotlight() {
           selected: selections.currency === currency.code,
           onSelect: () => pickSingle('currency')(currency.code),
         }))
-      case 'analytics':
-        return (['enabled', 'disabled'] as const).map((value) => ({
-          value,
-          label: t(`onboarding.analytics.options.${value}.label`),
-          sub: t(`onboarding.analytics.options.${value}.sub`),
-          selected: selections.analytics === value,
-          onSelect: () => pickSingle('analytics')(value),
-        }))
       default:
         return []
     }
@@ -545,6 +473,10 @@ export function OnboardingSpotlight() {
     const language = SUPPORTED_LANGUAGES.find(
       (l) => l.code === selections.language,
     )?.nativeName
+    // Country and analytics are no longer asked here; the summary reports
+    // what the device already holds, from the gate and the consent card.
+    const country = getCountryState()
+    const analytics = analyticsSetting.get()
     return [
       {
         label: t('onboarding.summary.labels.language'),
@@ -553,9 +485,9 @@ export function OnboardingSpotlight() {
       {
         label: t('onboarding.summary.labels.country'),
         value: summaryValue(
-          selections.country
-            ? `${countryFlag(selections.country)} ${countryName(selections.country, i18n.language)}`
-            : selections.country === ''
+          country.kind === 'declared'
+            ? `${countryFlag(country.code)} ${countryName(country.code, i18n.language)}`
+            : country.kind === 'declined'
               ? t('onboarding.country.global')
               : null,
         ),
@@ -576,26 +508,12 @@ export function OnboardingSpotlight() {
       },
       {
         label: t('onboarding.summary.labels.analytics'),
-        value: t(
-          `onboarding.analytics.${selections.analytics === 'enabled' ? 'on' : 'off'}`,
-        ),
+        value: t(`onboarding.analytics.${analytics ? 'on' : 'off'}`),
       },
     ]
   }, [step.kind, selections, themes, activeThemeId, t, i18n.language])
 
-  const legalItems = useMemo(
-    () =>
-      Array.from({ length: LEGAL_ITEM_COUNT }, (_, i) =>
-        t(`onboarding.legal.items.${i}`),
-      ),
-    [t],
-  )
-
-  const legalComplete = legalAccepted.length === LEGAL_ITEM_COUNT
-
-  const showContinue =
-    step.kind === 'story' || step.kind === 'theme' || step.kind === 'legal'
-  const continueDisabled = step.kind === 'legal' && !legalComplete
+  const showContinue = step.kind === 'story' || step.kind === 'theme'
 
   const handleBack = useCallback(() => {
     if (step.kind === 'connect' && accountView !== 'benefits') {
@@ -678,13 +596,24 @@ export function OnboardingSpotlight() {
           </span>
           {/* Keyed remount + CSS fade: survives arbitrarily fast stepping,
               unlike exit-orchestrated crossfades. */}
-          <span
-            key={stepLabel}
-            className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground"
-            style={{ animation: 'pl-onb-label .35s ease-out both' }}
-          >
-            {stepLabel}
-          </span>
+          <div className="flex items-center gap-4">
+            <span
+              key={stepLabel}
+              className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground"
+              style={{ animation: 'pl-onb-label .35s ease-out both' }}
+            >
+              {stepLabel}
+            </span>
+            {!launched && (
+              <Button
+                className="h-7 px-2.5 text-xs"
+                onClick={skip}
+                variant="ghost"
+              >
+                {t('onboarding.nav.skip')}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -804,23 +733,12 @@ export function OnboardingSpotlight() {
                 reduceMotion={reduceMotion}
                 storyPhase={storyPhase}
                 options={options}
-                country={selections.country}
-                onPickCountry={pickSingle('country')}
                 theme={selections.theme}
                 onPickTheme={pickTheme}
                 themes={themes}
                 activeThemeId={activeThemeId}
                 isDark={resolvedTheme !== 'light'}
                 onPickPalette={pickPalette}
-                legalCardRef={legalCardRef}
-                legalItems={legalItems}
-                legalAccepted={legalAccepted}
-                legalPage={legalPage}
-                onToggleLegal={toggleLegal}
-                onLegalFirstSet={() => {
-                  clearTimeout(timersRef.current.flip)
-                  flipTo(0)
-                }}
                 accountView={accountView}
                 onAccountViewChange={setAccountView}
                 onAdvance={() => go(1)}
@@ -841,14 +759,8 @@ export function OnboardingSpotlight() {
                   </Button>
                 )}
                 {showContinue && (
-                  <Button
-                    size="lg"
-                    disabled={continueDisabled}
-                    onClick={() => go(1)}
-                  >
-                    {step.kind === 'legal'
-                      ? t('onboarding.nav.accept')
-                      : t('onboarding.nav.continue')}
+                  <Button size="lg" onClick={() => go(1)}>
+                    {t('onboarding.nav.continue')}
                   </Button>
                 )}
                 {step.kind === 'summary' && (
@@ -908,20 +820,12 @@ function StepBody({
   reduceMotion,
   storyPhase,
   options,
-  country,
-  onPickCountry,
   theme,
   onPickTheme,
   themes,
   activeThemeId,
   isDark,
   onPickPalette,
-  legalCardRef,
-  legalItems,
-  legalAccepted,
-  legalPage,
-  onToggleLegal,
-  onLegalFirstSet,
   accountView,
   onAccountViewChange,
   onAdvance,
@@ -931,20 +835,12 @@ function StepBody({
   reduceMotion: boolean
   storyPhase: 'hero' | 'media'
   options: Array<RenderOption>
-  country: string | undefined
-  onPickCountry: (code: string) => void
   theme: ColorMode
   onPickTheme: (theme: ColorMode) => void
   themes: Array<OnboardingThemeOption>
   activeThemeId: string | null
   isDark: boolean
   onPickPalette: (id: string | null) => void
-  legalCardRef: React.RefObject<HTMLDivElement | null>
-  legalItems: Array<string>
-  legalAccepted: Array<number>
-  legalPage: 0 | 1
-  onToggleLegal: (index: number) => void
-  onLegalFirstSet: () => void
   accountView: AccountView
   onAccountViewChange: (view: AccountView) => void
   onAdvance: () => void
@@ -1006,19 +902,12 @@ function StepBody({
   if (step.kind === 'choice') {
     return (
       <div className="mt-0.5 flex w-full flex-col items-center gap-3">
-        {step.layout === 'country' ? (
-          <CountryPicker value={country} onSelect={onPickCountry} />
-        ) : step.layout === 'rows' ? (
+        {step.layout === 'rows' ? (
           <OptionRows options={options} />
         ) : (
           <OptionGrid options={options} />
         )}
-        {step.field === 'analytics' && (
-          <LegalNotice kind="analytics" className="text-center" />
-        )}
-        {/* The country step carries its own fine print (the local-only
-            note); stacking the advance hint under it reads as clutter. */}
-        {step.layout !== 'country' && <AutoAdvanceHint />}
+        <AutoAdvanceHint />
       </div>
     )
   }
@@ -1034,19 +923,6 @@ function StepBody({
           onPick={onPickPalette}
         />
       </div>
-    )
-  }
-
-  if (step.kind === 'legal') {
-    return (
-      <LegalCard
-        cardRef={legalCardRef}
-        items={legalItems}
-        accepted={legalAccepted}
-        page={legalPage}
-        onToggle={onToggleLegal}
-        onFirstSet={onLegalFirstSet}
-      />
     )
   }
 

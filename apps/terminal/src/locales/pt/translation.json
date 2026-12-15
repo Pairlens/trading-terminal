@@ -754,7 +754,8 @@
       "continue": "Continuar",
       "accept": "Aceitar e continuar",
       "enter": "Entrar no Pairlens",
-      "selectHint": "Selecione uma opção para continuar"
+      "selectHint": "Selecione uma opção para continuar",
+      "skip": "Pular o tour"
     },
     "welcome": {
       "eyebrow": "Bem-vindo",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "O que coletamos, e o que nunca tocamos, está descrito na nossa <privacy>Política de Privacidade</privacy>.",
     "checkoutConsent": "Ao assinar, você concorda com nossos <terms>Termos e Condições</terms>."
   },
+  "tradingGate": {
+    "eyebrow": "Antes de negociar",
+    "step": "Passo {{current}} de {{total}}",
+    "why": "Para explorar, isso nunca é pedido. Você responde uma vez, antes da sua primeira conta ou ordem.",
+    "suggested": "Sugerido pelas configurações deste dispositivo. Confirme ou escolha outro.",
+    "notNow": "Agora não",
+    "required": "Confirme seu país e as declarações antes de negociar."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Primeiros passos",
+      "tour": "Fazer o tour de boas-vindas",
+      "connect": "Conecte sua primeira conta",
+      "signIn": "Entre para sincronizar e usar o assistente"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Sem setor para este par",
     "emptyBody": "{{pair}} não está no catálogo de setores curado, então não há comparáveis.",
@@ -1740,7 +1757,8 @@
       "notSet": "Não definido (Global)",
       "empty": "Nenhum país encontrado",
       "hintPrefix": "Os conectores de exchange usarão endpoints regionais apropriados para",
-      "hintExample": "Por exemplo, a OKX roteia usuários dos EUA/Austrália para us.okx.com e usuários da UE para eea.okx.com."
+      "hintExample": "Por exemplo, a OKX roteia usuários dos EUA/Austrália para us.okx.com e usuários da UE para eea.okx.com.",
+      "tradingNote": "Sem país definido, você pode explorar tudo. Conectar uma conta ou enviar uma ordem pede o país primeiro."
     },
     "risk": {
       "lockBanner": "As ordens estão bloqueadas devido a uma violação de limite de risco.",

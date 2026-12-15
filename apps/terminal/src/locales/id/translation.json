@@ -754,7 +754,8 @@
       "continue": "Lanjutkan",
       "accept": "Terima & lanjutkan",
       "enter": "Masuk ke Pairlens",
-      "selectHint": "Pilih opsi untuk melanjutkan"
+      "selectHint": "Pilih opsi untuk melanjutkan",
+      "skip": "Lewati tur"
     },
     "welcome": {
       "eyebrow": "Selamat datang",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "Apa yang kami kumpulkan, dan apa yang tidak pernah kami sentuh, dijelaskan dalam <privacy>Kebijakan Privasi</privacy> kami.",
     "checkoutConsent": "Dengan berlangganan, Anda menyetujui <terms>Syarat & Ketentuan</terms> kami."
   },
+  "tradingGate": {
+    "eyebrow": "Sebelum Anda trading",
+    "step": "Langkah {{current}} dari {{total}}",
+    "why": "Menjelajah tidak pernah memerlukan ini. Anda menjawabnya sekali, sebelum akun atau order pertama Anda.",
+    "suggested": "Disarankan dari pengaturan perangkat ini. Konfirmasi atau pilih negara lain.",
+    "notNow": "Nanti saja",
+    "required": "Konfirmasi negara Anda dan pernyataan sebelum trading."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Mulai",
+      "tour": "Ikuti tur sambutan",
+      "connect": "Hubungkan akun pertama Anda",
+      "signIn": "Masuk untuk sinkronisasi dan asisten"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Tidak ada sektor untuk pasangan ini",
     "emptyBody": "{{pair}} tidak ada di katalog sektor pilihan, jadi tidak ada pembanding.",
@@ -1740,7 +1757,8 @@
       "notSet": "Tidak diatur (Global)",
       "empty": "Tidak ada negara ditemukan",
       "hintPrefix": "Connector exchange akan menggunakan endpoint regional yang sesuai untuk",
-      "hintExample": "Misalnya, OKX merutekan pengguna AS/AU ke us.okx.com dan pengguna UE ke eea.okx.com."
+      "hintExample": "Misalnya, OKX merutekan pengguna AS/AU ke us.okx.com dan pengguna UE ke eea.okx.com.",
+      "tradingNote": "Tanpa negara, Anda tetap bisa menjelajahi semuanya. Menghubungkan akun atau menempatkan order akan memintanya terlebih dahulu."
     },
     "risk": {
       "lockBanner": "Order terkunci karena pelanggaran batas risiko.",

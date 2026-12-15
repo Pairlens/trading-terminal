@@ -47,6 +47,7 @@ describe('CLI', () => {
     expect(result).toContain('orderbook')
     expect(result).toContain('signals')
     expect(result).toContain('order')
+    expect(result).toContain('setup')
     expect(result).toContain('markets')
   })
 

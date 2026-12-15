@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 26 AUG 2026
+updated: 15 DEC 2026
 readTime: 8 min read
 ---
 
@@ -176,17 +176,23 @@ re-enrolled. This is why Touch ID can never be your only way in.
 
 Work down this list.
 
-1. **Risk guardrails.** Check the Risk panel. If it reads Limit hit, Buys
+1. **Before you trade.** If a sheet asks for your country and the
+   acknowledgments, that is the one-time step every device goes through before
+   its first order or account. An order you did not place by hand (a bot, a
+   workflow, a plugin) cannot open that sheet, so it fails with "Confirm your
+   country and the acknowledgments before trading." until you finish it once.
+   Clearing your country in [settings](/docs/settings#country) brings it back
+2. **Risk guardrails.** Check the Risk panel. If it reads Limit hit, Buys
    Locked, or Orders Locked, the cap you configured is doing its job. See
    [risk guardrails](/docs/risk-guardrails)
-2. **Press and hold.** The default submit gesture is a hold, and live orders
+3. **Press and hold.** The default submit gesture is a hold, and live orders
    hold longer than paper. Switch it to a single click in
    [settings](/docs/settings#risk-management)
-3. **The lock.** If you enabled lock-before-order, an order prompts for your
+4. **The lock.** If you enabled lock-before-order, an order prompts for your
    password first
-4. **API key permissions.** A read-only key streams data happily and rejects
+5. **API key permissions.** A read-only key streams data happily and rejects
    every order. Check the key's trade permission on the venue
-5. **The venue rejected it.** Minimum notional, tick size, and lot size are
+6. **The venue rejected it.** Minimum notional, tick size, and lot size are
    venue rules. The rejection message comes straight from the venue
 
 ## Paper trading behaves oddly

@@ -7,6 +7,7 @@ import { deleteCredential, getCredential, saveCredential } from '@/lib/keychain'
 import i18n from '@/lib/i18n'
 import { isVaultSealed } from '@/lib/security/vault/vault-errors'
 import { assertCanAddCredential } from '@/lib/security/vault/vault-policy'
+import { assertTradingReady } from '@/lib/trading-readiness'
 
 export type CryptoWallet = {
   id: string
@@ -215,6 +216,8 @@ export const useWalletsStore = create<WalletsState>((set, get) => ({
   },
 
   addWallet: async (wallet, privateKey) => {
+    // Same order as `addCredential`: readiness, then the vault.
+    assertTradingReady()
     await assertCanAddCredential()
     const id = generateId()
     const entry: CryptoWallet = {

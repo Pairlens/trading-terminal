@@ -37,7 +37,7 @@ import {
   isSectionTourPending,
 } from '@/components/onboarding/use-section-tour'
 import { assetClassIcon } from '@/lib/asset-class/icons'
-import { isOnboardingComplete } from '@/lib/onboarding-state'
+import { useFirstRunSettled } from '@/lib/first-run'
 import { track } from '@/lib/analytics-events'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
@@ -79,18 +79,19 @@ export function EquitiesConnectDialog({
     [markets],
   )
   const gate = useMarketCredentialGate(venue?.value ?? '')
+  const firstRunSettled = useFirstRunSettled()
 
-  // The onboarding and tour flags are read straight off localStorage rather
-  // than subscribed to. Both are written by surfaces that cover this one
-  // while they are up, so by the time this board is being read they have
-  // settled, and the state that does move (`seen`) is the reactive one.
+  // The tour flags are read straight off localStorage rather than subscribed
+  // to: they are written by surfaces that cover this one while they are up.
+  // The first-run card is subscribed, because it does NOT cover the board: it
+  // sits in a corner while the board is live behind it.
   const open =
     Boolean(venue) &&
     shouldShowEquitiesConnectPrompt({
       section,
       gate: gate.state,
       seen,
-      onboardingDone: isOnboardingComplete(),
+      firstRunSettled,
       tourPending: isSectionTourPending('pairs'),
       tipsDisabled: areSectionTipsDisabled(),
     })

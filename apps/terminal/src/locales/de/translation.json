@@ -754,7 +754,8 @@
       "continue": "Weiter",
       "accept": "Akzeptieren & weiter",
       "enter": "Pairlens öffnen",
-      "selectHint": "Wähle eine Option, um fortzufahren"
+      "selectHint": "Wähle eine Option, um fortzufahren",
+      "skip": "Tour überspringen"
     },
     "welcome": {
       "eyebrow": "Willkommen",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "Was wir erfassen und was wir nie anfassen, steht in unserer <privacy>Datenschutzerklärung</privacy>.",
     "checkoutConsent": "Mit dem Abschluss eines Abos stimmst du unseren <terms>Nutzungsbedingungen</terms> zu."
   },
+  "tradingGate": {
+    "eyebrow": "Bevor du handelst",
+    "step": "Schritt {{current}} von {{total}}",
+    "why": "Beim Stöbern fragen wir nie danach. Du antwortest einmal, vor deinem ersten Konto oder deiner ersten Order.",
+    "suggested": "Vorgeschlagen anhand der Einstellungen dieses Geräts. Bestätige es oder wähle ein anderes Land.",
+    "notNow": "Nicht jetzt",
+    "required": "Bestätige vor dem Handel dein Land und die Hinweise."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Erste Schritte",
+      "tour": "Willkommenstour starten",
+      "connect": "Verbinde dein erstes Konto",
+      "signIn": "Anmelden für Sync und den Assistenten"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Kein Sektor für dieses Paar",
     "emptyBody": "{{pair}} steht nicht im kuratierten Sektorkatalog, es gibt also keine Vergleichswerte.",
@@ -1740,7 +1757,8 @@
       "notSet": "Nicht festgelegt (Global)",
       "empty": "Keine Länder gefunden",
       "hintPrefix": "Exchange-Connectors verwenden regionale Endpunkte, die geeignet sind für",
-      "hintExample": "Zum Beispiel routet OKX US-/AU-Nutzer zu us.okx.com und EU-Nutzer zu eea.okx.com."
+      "hintExample": "Zum Beispiel routet OKX US-/AU-Nutzer zu us.okx.com und EU-Nutzer zu eea.okx.com.",
+      "tradingNote": "Ohne Land kannst du alles ansehen. Beim Verbinden eines Kontos oder vor einer Order wirst du zuerst danach gefragt."
     },
     "risk": {
       "lockBanner": "Orders sind aufgrund einer Risikolimit-Überschreitung gesperrt.",

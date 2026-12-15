@@ -754,7 +754,8 @@
       "continue": "Continuer",
       "accept": "Accepter et continuer",
       "enter": "Entrer dans Pairlens",
-      "selectHint": "Sélectionnez une option pour continuer"
+      "selectHint": "Sélectionnez une option pour continuer",
+      "skip": "Passer la visite"
     },
     "welcome": {
       "eyebrow": "Bienvenue",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "Ce que nous collectons, et ce que nous ne touchons jamais, est détaillé dans notre <privacy>Politique de confidentialité</privacy>.",
     "checkoutConsent": "En vous abonnant, vous acceptez nos <terms>Conditions générales</terms>."
   },
+  "tradingGate": {
+    "eyebrow": "Avant de trader",
+    "step": "Étape {{current}} sur {{total}}",
+    "why": "La navigation ne le demande jamais. Vous répondez une seule fois, avant votre premier compte ou votre premier ordre.",
+    "suggested": "Suggéré d'après les réglages de cet appareil. Confirmez-le ou choisissez-en un autre.",
+    "notNow": "Pas maintenant",
+    "required": "Confirmez votre pays et les déclarations avant de trader."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Pour commencer",
+      "tour": "Faire la visite de bienvenue",
+      "connect": "Connectez votre premier compte",
+      "signIn": "Connectez-vous pour la synchro et l'assistant"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Aucun secteur pour cette paire",
     "emptyBody": "{{pair}} n'est pas dans le catalogue de secteurs, il n'y a donc aucun comparable.",
@@ -1740,7 +1757,8 @@
       "notSet": "Non défini (Global)",
       "empty": "Aucun pays trouvé",
       "hintPrefix": "Les connecteurs d’exchange utiliseront les points de terminaison régionaux adaptés pour",
-      "hintExample": "Par exemple, OKX achemine les utilisateurs US/AU vers us.okx.com et les utilisateurs européens vers eea.okx.com."
+      "hintExample": "Par exemple, OKX achemine les utilisateurs US/AU vers us.okx.com et les utilisateurs européens vers eea.okx.com.",
+      "tradingNote": "Sans pays défini, vous pouvez tout parcourir. Connecter un compte ou passer un ordre vous le demandera d’abord."
     },
     "risk": {
       "lockBanner": "Les ordres sont verrouillés suite à un dépassement de limite de risque.",

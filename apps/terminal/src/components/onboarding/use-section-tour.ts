@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 
 import type { SectionTourId } from './section-tours'
-import { ONBOARDING_KEY } from '@/lib/onboarding-state'
+import { isFirstRunSettled, useFirstRunSettled } from '@/lib/first-run'
 
 /** Per-section "seen" map: `{ notifications: true, charts: true }`. */
 export const SECTION_TOURS_SEEN_KEY = 'pairlens:section-tours-seen'
@@ -30,19 +30,23 @@ export function areSectionTipsDisabled(): boolean {
  * of the tour's modal.
  */
 export function isSectionTourPending(sectionId: SectionTourId): boolean {
-  const onboardingDone = localStorage.getItem(ONBOARDING_KEY) === '1'
-  return onboardingDone && !areSectionTipsDisabled() && !readSeen()[sectionId]
+  return (
+    isFirstRunSettled() && !areSectionTipsDisabled() && !readSeen()[sectionId]
+  )
 }
 
 /**
  * Drives the first-open tutorial for a single section.
  *
- * A tour shows only after the global welcome wizard is complete, the user
- * hasn't opted out of tips, and this section hasn't been seen yet.
+ * A tour shows on a section's first visit once the first-run consent card is
+ * answered (two overlays never stack), unless the user opted out of tips. It
+ * no longer waits for the Welcome tour, which is optional now.
  */
 export function useSectionTour(sectionId: SectionTourId) {
   // Bump to force a re-evaluation of localStorage after a write.
   const [, bump] = useState(0)
+  // Subscribed so answering the consent card brings the tour in right away.
+  useFirstRunSettled()
 
   const showTour = isSectionTourPending(sectionId)
 

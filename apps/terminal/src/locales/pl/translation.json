@@ -806,7 +806,8 @@
       "continue": "Dalej",
       "accept": "Akceptuję i kontynuuję",
       "enter": "Wejdź do Pairlens",
-      "selectHint": "Wybierz opcję, aby kontynuować"
+      "selectHint": "Wybierz opcję, aby kontynuować",
+      "skip": "Pomiń przewodnik"
     },
     "welcome": {
       "eyebrow": "Witamy",
@@ -1477,6 +1478,22 @@
     "analyticsNote": "Co zbieramy i czego nigdy nie dotykamy, opisuje nasza <privacy>Polityka prywatności</privacy>.",
     "checkoutConsent": "Wykupując subskrypcję, akceptujesz nasz <terms>Regulamin</terms>."
   },
+  "tradingGate": {
+    "eyebrow": "Zanim zaczniesz handlować",
+    "step": "Krok {{current}} z {{total}}",
+    "why": "Przeglądanie nigdy tego nie wymaga. Odpowiadasz raz, przed pierwszym kontem lub zleceniem.",
+    "suggested": "Sugestia na podstawie ustawień tego urządzenia. Potwierdź ją lub wybierz inny kraj.",
+    "notNow": "Nie teraz",
+    "required": "Przed handlem potwierdź swój kraj i oświadczenia."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Pierwsze kroki",
+      "tour": "Przejdź powitalny przewodnik",
+      "connect": "Połącz swoje pierwsze konto",
+      "signIn": "Zaloguj się, by korzystać z synchronizacji i asystenta"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Brak sektora dla tej pary",
     "emptyBody": "{{pair}} nie ma w wyselekcjonowanym katalogu sektorów, więc nie ma z czym jej porównać.",
@@ -1806,7 +1823,8 @@
       "notSet": "Nie ustawiono (Globalny)",
       "empty": "Nie znaleziono krajów",
       "hintPrefix": "Konektory giełd użyją punktów końcowych regionu odpowiednich dla",
-      "hintExample": "Na przykład OKX kieruje użytkowników z USA/Australii do us.okx.com, a użytkowników z UE do eea.okx.com."
+      "hintExample": "Na przykład OKX kieruje użytkowników z USA/Australii do us.okx.com, a użytkowników z UE do eea.okx.com.",
+      "tradingNote": "Bez ustawionego kraju możesz przeglądać wszystko. Połączenie konta lub złożenie zlecenia najpierw o niego zapyta."
     },
     "risk": {
       "lockBanner": "Zlecenia są zablokowane z powodu przekroczenia limitu ryzyka.",

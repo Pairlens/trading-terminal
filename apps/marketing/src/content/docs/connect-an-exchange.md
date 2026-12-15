@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 1
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 6 min read
 ---
 
@@ -43,6 +43,12 @@ wallet. See [prediction markets](/docs/prediction-markets).
 ## The wizard
 
 Open **Accounts** in the left nav and hit **Connect Account**.
+
+The first account on a device starts with a short **Before you trade** step:
+the country you trade from, then eight acknowledgments, with the full
+[Terms & Conditions](https://pairlens.finance/terms) linked beside them. It
+applies to every key, paper and data-only included, and it only happens once.
+Close it and nothing is saved; the wizard simply waits until you finish it.
 
 1. **Pick the venue.** Only venues with an installed connector appear. If yours
    is missing, install its plugin first.
@@ -108,7 +114,8 @@ at startup.
 
 ## Regional endpoints
 
-Set your country in **Settings → Country**. Exchanges route users to different
+Your first connect sets your country, and **Settings → Country** changes it
+later. Exchanges route users to different
 servers by region, and some are unavailable in some countries entirely. OKX
 sends US and Australian users to one address and EU users to another, for
 example.

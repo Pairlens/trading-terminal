@@ -119,7 +119,8 @@ export async function resetAndErase(): Promise<void> {
   clearLockState()
 
   // 3. Everything else this app owns in localStorage — settings, layouts,
-  //    chat, order journal, the onboarding flag.
+  //    chat, order journal, the tour flag, and the country and acknowledgment
+  //    records, so the profile is an Explorer again.
   try {
     const keys: Array<string> = []
     for (let i = 0; i < localStorage.length; i++) {
@@ -144,7 +145,7 @@ export async function resetAndErase(): Promise<void> {
   //    Posted after the wipe so nothing they flush lands on top of it.
   postLock({ type: 'reset', at: Date.now() })
 
-  // 6. Back to the front door. `_terminal` sees no onboarding flag and
-  //    redirects to /onboarding — fresh-install state.
+  // 6. Back to the front door, in fresh-install state: the terminal opens
+  //    as an Explorer and the first-run card asks its question again.
   window.location.replace('/')
 }

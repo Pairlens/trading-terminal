@@ -21,6 +21,7 @@ import type { BridgeExecutionResult } from '@/lib/dex/bridge-types'
 import { transferFromExecution } from '@/lib/dex/bridge-types'
 import { useBridgeTransfersStore } from '@/lib/dex/bridge-transfers-store'
 import { getCountrySetting } from '@/lib/region-settings'
+import { ensureTradingReady } from '@/lib/trading-readiness'
 import { track } from '@/lib/analytics-events'
 
 export type BridgeExecutionRequest = {
@@ -41,6 +42,10 @@ export async function executeBridgeTransfer(
   if (!plugin) {
     return { success: false, error: 'No bridge connector is installed.' }
   }
+  // A bridge moves real funds, so it needs a Trading-ready profile like any
+  // order. Throws `TradingSetupRequiredError` when the person closes the
+  // gate; the pane turns that into its own words.
+  await ensureTradingReady('order')
 
   const result = (await plugin.execute({
     capability: 'trading:bridge',

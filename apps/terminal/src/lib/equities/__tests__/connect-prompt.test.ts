@@ -8,7 +8,7 @@ const ELIGIBLE = {
   section: 'stocks',
   gate: 'missing',
   seen: false,
-  onboardingDone: true,
+  firstRunSettled: true,
   tourPending: false,
   tipsDisabled: false,
 } as const
@@ -51,9 +51,9 @@ describe('shouldShowEquitiesConnectPrompt', () => {
     )
   })
 
-  test('waits out onboarding and the section tour, and respects the opt-out', () => {
+  test('waits out the first-run card and the section tour, and respects the opt-out', () => {
     expect(
-      shouldShowEquitiesConnectPrompt({ ...ELIGIBLE, onboardingDone: false }),
+      shouldShowEquitiesConnectPrompt({ ...ELIGIBLE, firstRunSettled: false }),
     ).toBe(false)
     expect(
       shouldShowEquitiesConnectPrompt({ ...ELIGIBLE, tourPending: true }),

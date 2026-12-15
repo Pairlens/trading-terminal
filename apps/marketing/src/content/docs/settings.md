@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 11 min read
 ---
 
@@ -114,6 +114,23 @@ endpoint. This matters more than it looks: OKX sends US and Australian users to
 `us.okx.com` and EU users to `eea.okx.com`, and some venues are unavailable in
 some regions entirely. Setting it correctly is the difference between a
 connector working and a connector timing out for reasons nobody can see.
+
+**Browsing never needs it. Trading does.** With no country set you can use
+every chart, book and board. The first time you connect an account or place an
+order, a short **Before you trade** step asks for it, prefilled from this
+device's time zone or language when it can tell. The suggestion is only a
+starting point: nothing is saved until you confirm it, and your IP address is
+never looked up.
+
+**Not set** keeps browsing working and does not unlock trading. Venue location
+rules read an empty country as "no restriction applies", so new orders and new
+accounts need a real one. Clearing your country later pauses new orders and new
+accounts until you pick one again. Cancelling orders and closing positions
+always work.
+
+The same step records the eight acknowledgments you accept, with their version
+and the time. Like your country, that record stays on this device. If the
+acknowledgments change, the terminal asks again before your next new order.
 
 ## Currency
 
@@ -326,7 +343,9 @@ browser or OS language on first run and you can override it here.
 
 ## Privacy
 
-**Usage analytics.** Off unless you turn it on. When enabled, it shares
+**Usage analytics.** Off unless you turn it on. A small card asks on first
+launch; closing it without answering counts as no, and it asks once more on a
+later launch, then never again. When enabled, it shares
 anonymous usage data and crash reports. Never your trades, API keys, or
 balances. The setting applies to this device only, and turning it off stops
 collection immediately. Builds without an analytics key configured collect

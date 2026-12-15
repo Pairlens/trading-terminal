@@ -754,7 +754,8 @@
       "continue": "Continua",
       "accept": "Accetta e continua",
       "enter": "Entra in Pairlens",
-      "selectHint": "Seleziona un'opzione per continuare"
+      "selectHint": "Seleziona un'opzione per continuare",
+      "skip": "Salta il tour"
     },
     "welcome": {
       "eyebrow": "Benvenuto",
@@ -1411,6 +1412,22 @@
     "analyticsNote": "Cosa raccogliamo, e cosa non tocchiamo mai, è spiegato nella nostra <privacy>Informativa sulla privacy</privacy>.",
     "checkoutConsent": "Abbonandoti, accetti i nostri <terms>Termini e Condizioni</terms>."
   },
+  "tradingGate": {
+    "eyebrow": "Prima di fare trading",
+    "step": "Passo {{current}} di {{total}}",
+    "why": "Per esplorare non ti viene mai chiesto. Rispondi una volta, prima del tuo primo account o ordine.",
+    "suggested": "Suggerito dalle impostazioni di questo dispositivo. Confermalo o scegline un altro.",
+    "notNow": "Non ora",
+    "required": "Conferma il tuo paese e le dichiarazioni prima di fare trading."
+  },
+  "firstRun": {
+    "getStarted": {
+      "title": "Per iniziare",
+      "tour": "Fai il tour di benvenuto",
+      "connect": "Collega il tuo primo account",
+      "signIn": "Accedi per la sincronizzazione e l'assistente"
+    }
+  },
   "sectorPeers": {
     "emptyTitle": "Nessun settore per questa coppia",
     "emptyBody": "{{pair}} non è nel catalogo settori curato, quindi non ci sono termini di paragone.",
@@ -1740,7 +1757,8 @@
       "notSet": "Non impostato (Globale)",
       "empty": "Nessun paese trovato",
       "hintPrefix": "I connettori exchange useranno endpoint regionali appropriati per",
-      "hintExample": "Ad esempio, OKX instrada gli utenti USA/AU verso us.okx.com e gli utenti UE verso eea.okx.com."
+      "hintExample": "Ad esempio, OKX instrada gli utenti USA/AU verso us.okx.com e gli utenti UE verso eea.okx.com.",
+      "tradingNote": "Senza un paese puoi esplorare tutto. Collegare un account o inviare un ordine te lo chiederà prima."
     },
     "risk": {
       "lockBanner": "Gli ordini sono bloccati a causa del superamento di un limite di rischio.",

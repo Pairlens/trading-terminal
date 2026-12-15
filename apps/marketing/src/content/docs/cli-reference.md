@@ -4,8 +4,8 @@ description: Candles, tickers, order books, signals, and orders from the command
 group: builders
 order: 3
 eyebrow: For builders
-updated: 15 AUG 2026
-readTime: 4 min read
+updated: 15 DEC 2026
+readTime: 5 min read
 ---
 
 The Pairlens CLI is a Bun program for headless market interaction. It uses the
@@ -26,7 +26,9 @@ bun apps/cli/src/index.ts help
 
 `--country` matters for the same reason it matters in the terminal: several
 venues serve different endpoints by region, and some refuse requests from
-certain countries.
+certain countries. Market data commands take it as given. `order` uses the
+country you declared in `setup` instead, and refuses a `--country` that names
+a different one.
 
 ## Commands
 
@@ -78,9 +80,32 @@ bun apps/cli/src/index.ts signals --market okx --pair SOL-USDT --timeframe 4h
 
 `--timeframe` defaults to `1h` and `--lookback` to `20` candles.
 
+### setup
+
+Asks what the terminal asks before your first trade: the country you trade
+from, then each of the eight acknowledgments, with a link to the
+[Terms & Conditions](https://pairlens.finance/terms). Answer `y` to each one.
+Any other answer stops it and saves nothing. There is no "prefer not to say":
+an empty country switches every venue's location rules off, so trading needs a
+real one.
+
+```bash
+bun apps/cli/src/index.ts setup
+bun apps/cli/src/index.ts setup --country ES   # skip the country question
+bun apps/cli/src/index.ts setup --status       # what is on file, as JSON
+```
+
+It reads answers line by line, so it works typed or piped. The record lives in
+`~/.config/pairlens/cli.json` (or under `$XDG_CONFIG_HOME`), readable by you
+only, and is never sent anywhere. `PAIRLENS_CLI_CONFIG` points it at another
+file. Run `setup` again to change your country, or after the acknowledgments
+change.
+
 ### order
 
-Place an order in paper or live mode.
+Place an order in paper or live mode. Every order, paper included, needs
+`setup` first; until then `order` exits with `setup-required` before it
+contacts any venue.
 
 ```bash
 bun apps/cli/src/index.ts order --market okx --pair BTC-USDT --side buy --size 0.001 --mode paper

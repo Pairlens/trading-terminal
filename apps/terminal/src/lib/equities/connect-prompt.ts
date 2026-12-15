@@ -36,7 +36,7 @@ export function shouldShowEquitiesConnectPrompt({
   section,
   gate,
   seen,
-  onboardingDone,
+  firstRunSettled,
   tourPending,
   tipsDisabled,
 }: {
@@ -51,7 +51,12 @@ export function shouldShowEquitiesConnectPrompt({
    */
   gate: CredentialGateState
   seen: boolean
-  onboardingDone: boolean
+  /**
+   * The first-run consent card has been answered (or set aside). The
+   * terminal opens straight onto a live board now, with no tour in front of
+   * it, so this is the overlay to wait out instead of the old onboarding.
+   */
+  firstRunSettled: boolean
   /**
    * Discovery's own first-open tour is still owed. Two modals on one paint is
    * the reason the desktop nudge waits the tour out too.
@@ -63,6 +68,6 @@ export function shouldShowEquitiesConnectPrompt({
   if (section !== EQUITIES_CONNECT_PROMPT_SECTION) return false
   if (gate !== 'missing') return false
   if (seen || tipsDisabled) return false
-  if (!onboardingDone) return false
+  if (!firstRunSettled) return false
   return !tourPending
 }

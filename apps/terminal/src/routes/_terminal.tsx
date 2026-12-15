@@ -5,7 +5,6 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Outlet,
   createFileRoute,
-  redirect,
   useLocation,
   useNavigate,
 } from '@tanstack/react-router'
@@ -107,7 +106,8 @@ import {
 } from '@/lib/assistant-core/placement'
 import { toggleAssistantFrom } from '@/stores/assistant-store'
 import { SectionTour } from '@/components/onboarding/section-tour'
-import { isOnboardingComplete } from '@/lib/onboarding-state'
+import { TradingGateHost } from '@/components/trading-gate/trading-gate'
+import { FirstRunCard } from '@/components/first-run/first-run-card'
 import {
   PairAvatar,
   PairSymbol,
@@ -152,13 +152,11 @@ import { DesktopDownloadDialog } from '@/components/feedback/desktop-download-di
 import UserSettingsDialog from '@/components/user-settings-dialog'
 import { MobileTerminalRoot, useViewportMode } from '@/mobile'
 
+// No onboarding redirect: anyone can open the terminal and explore it. What
+// used to be mandatory moved to the two things that guard money (a declared
+// country and the acknowledgments), asked by the "Before you trade" gate at
+// the first account or order. See lib/trading-readiness.ts.
 export const Route = createFileRoute('/_terminal')({
-  beforeLoad: () => {
-    // First run: the dedicated /onboarding page gates the terminal shell.
-    if (typeof window !== 'undefined' && !isOnboardingComplete()) {
-      throw redirect({ to: '/onboarding' })
-    }
-  },
   component: TerminalLayout,
 })
 
@@ -415,6 +413,11 @@ function TerminalLayout() {
                 <IdleGuard />
                 <ShortcutHintListener />
                 <GeoRestrictionDialog />
+                {/* Above the shell branch, like the dialog above it, so the
+                    phone and the desktop share one gate and one first-run
+                    card, and a resize never drops a gate mid-answer. */}
+                <TradingGateHost />
+                <FirstRunCard />
                 {/* Above the shell branch so the phone gets growth prompts
                     too; the engine inside decides if/when anything shows. */}
                 <GrowthPromptHost />

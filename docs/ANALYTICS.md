@@ -25,24 +25,26 @@ Every event addition goes through these checks:
    list prices, never user-transacted amounts.
 5. No AI content: prompts, replies, research reports, Python source, and
    tracebacks are never captured. Tool names, model ids, and counts are fine.
-6. Client capture is consent-gated (off by default, opt-in during onboarding
-   or Settings → Privacy). Server events are business-lifecycle records keyed
+6. Client capture is consent-gated (off by default, opt-in from the
+   first-launch card or Settings → Privacy; the card asks everyone, tour or
+   not). Server events are business-lifecycle records keyed
    by account id. Builds without a PostHog key are fully inert.
 
 ## Client events (terminal, consent-gated)
 
-| Domain                | Events                                                                                                                                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trading funnel        | `trade_submitted` / `trade_executed` / `trade_failed` (venue, venue_kind, side, order_type, mode, source), `order_cancelled`, `trade_proposal_decided`                                                                |
-| Market exploration    | `pair_opened`, `watchlist_changed`, `geo_restriction_shown`, `command_palette_opened`                                                                                                                                 |
-| Chart core loop       | `timeframe_changed`, `chart_type_changed`, `drawing_tool_selected`                                                                                                                                                    |
-| AI copilot            | `copilot_message_sent` (provider, model, persona), `copilot_tool_used`, `copilot_run_completed`, `research_run_completed`, `ai_provider_selected`, `ai_billing_gate_shown`                                            |
-| Indicators            | `indicator_added` / `indicator_removed` (kept-vs-discarded), `python_indicator_run` / `_saved` / `_exported`                                                                                                          |
-| Settings              | `settings_section_viewed`, `risk_setting_changed` (setting name only), `region_changed`, `theme_changed`, `language_changed`                                                                                          |
-| Plugins & connections | `plugin_page_viewed` → `plugin_installed` (store funnel), `plugin_uninstalled`, `plugin_toggled`, `venue_connected` / `_disconnected`, `wallet_connected` (chain only)                                                |
-| Workspaces & panels   | `layout_snapshot`, `panel_dwell` (on-screen seconds per pane type), `panel_focused` / `_added` / `_removed`, `preset_applied`, `workspace_opened` / `_created` / `_deleted`, `workspace_template_viewed` → `_applied` |
-| Workflows & alerts    | `workflow_saved`, `workflow_run_completed`, `alert_created`, `alert_triggered`, `alert_delivery` (per-channel ok)                                                                                                     |
-| Growth & revenue      | `onboarding_completed`, `otp_requested`, `signed_in` / `signed_out`, `affiliate_link_clicked`                                                                                                                         |
+| Domain                | Events                                                                                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trading funnel        | `trade_submitted` / `trade_executed` / `trade_failed` (venue, venue_kind, side, order_type, mode, source), `order_cancelled`, `trade_proposal_decided`                                                                                                              |
+| Market exploration    | `pair_opened`, `watchlist_changed`, `geo_restriction_shown`, `command_palette_opened`                                                                                                                                                                               |
+| Chart core loop       | `timeframe_changed`, `chart_type_changed`, `drawing_tool_selected`                                                                                                                                                                                                  |
+| AI copilot            | `copilot_message_sent` (provider, model, persona), `copilot_tool_used`, `copilot_run_completed`, `research_run_completed`, `ai_provider_selected`, `ai_billing_gate_shown`                                                                                          |
+| Indicators            | `indicator_added` / `indicator_removed` (kept-vs-discarded), `python_indicator_run` / `_saved` / `_exported`                                                                                                                                                        |
+| Settings              | `settings_section_viewed`, `risk_setting_changed` (setting name only), `region_changed`, `theme_changed`, `language_changed`                                                                                                                                        |
+| Plugins & connections | `plugin_page_viewed` → `plugin_installed` (store funnel), `plugin_uninstalled`, `plugin_toggled`, `venue_connected` / `_disconnected`, `wallet_connected` (chain only)                                                                                              |
+| Workspaces & panels   | `layout_snapshot`, `panel_dwell` (on-screen seconds per pane type), `panel_focused` / `_added` / `_removed`, `preset_applied`, `workspace_opened` / `_created` / `_deleted`, `workspace_template_viewed` → `_applied`                                               |
+| Workflows & alerts    | `workflow_saved`, `workflow_run_completed`, `alert_created`, `alert_triggered`, `alert_delivery` (per-channel ok)                                                                                                                                                   |
+| Onboarding & gate     | `onboarding_step_viewed` / `onboarding_skipped` / `onboarding_completed` (optional Welcome tour), `get_started_item_opened`, `trading_gate_shown` → `trading_gate_step_completed` → `trading_gate_completed` / `trading_gate_abandoned` (trigger: connect or order) |
+| Growth & revenue      | `otp_requested`, `signed_in` / `signed_out`, `affiliate_link_clicked`                                                                                                                                                                                               |
 
 Super properties on every event: `platform` (desktop/web), `app_version`,
 `app_language`. Person properties: `intelligence_plan` (set server-side),

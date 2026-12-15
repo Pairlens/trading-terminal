@@ -1153,6 +1153,14 @@ export function RegionSection() {
             )}
           </p>
         )}
+        {/* "Not set" browses fine and trades nowhere: clearing a declared
+            country makes the next new order or account ask for one again,
+            while cancels and closes keep working. */}
+        {!country && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            {t('settings.region.tradingNote')}
+          </p>
+        )}
       </section>
     </div>
   )

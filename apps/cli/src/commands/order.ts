@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { createConnector } from '../connector'
+import { checkOrderSetup, readCliSetup } from '../cli-config'
 import type { OrderResult } from '@pairlens/market-engine/types'
 
 export async function order(args: {
@@ -11,12 +12,22 @@ export async function order(args: {
   size: string
   price?: string
   mode: 'paper' | 'live'
-  country: string
+  /** Optional; must match the declared country when given. */
+  country?: string
   apiKey: string
   apiSecret: string
   passphrase: string
 }): Promise<void> {
-  const manager = await createConnector(args.market, args.country, args.mode)
+  // Same rule as the terminal: no order, paper or live, before `setup`.
+  const check = checkOrderSetup(readCliSetup(), args.country)
+  if (!check.ok) {
+    console.error(
+      JSON.stringify({ status: 'setup-required', error: check.error }, null, 2),
+    )
+    process.exit(1)
+  }
+
+  const manager = await createConnector(args.market, check.country, args.mode)
 
   // Re-activate with credentials
   const connectorId = `${args.market}-market-connector`
