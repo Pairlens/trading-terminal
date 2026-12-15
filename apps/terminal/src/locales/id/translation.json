@@ -2540,6 +2540,10 @@
     "toolFailed": "Tool gagal"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} candle",
+      "bars_other": "{{count}} candle"
+    },
     "contextMenu": {
       "addIndicator": "Tambah Indikator...",
       "horizontalLineAt": "Garis Horizontal di {{price}}",

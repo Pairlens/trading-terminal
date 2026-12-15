@@ -2540,6 +2540,10 @@
     "toolFailed": "A ferramenta falhou"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} candle",
+      "bars_other": "{{count}} candles"
+    },
     "contextMenu": {
       "addIndicator": "Adicionar Indicador...",
       "horizontalLineAt": "Linha Horizontal em {{price}}",

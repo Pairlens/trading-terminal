@@ -2616,6 +2616,12 @@
     "toolFailed": "Narzędzie zawiodło"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} świeca",
+      "bars_few": "{{count}} świece",
+      "bars_many": "{{count}} świec",
+      "bars_other": "{{count}} świecy"
+    },
     "contextMenu": {
       "addIndicator": "Dodaj wskaźnik...",
       "horizontalLineAt": "Linia pozioma na {{price}}",

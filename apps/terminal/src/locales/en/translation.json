@@ -1423,6 +1423,10 @@
     "toolFailed": "Tool failed"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} bar",
+      "bars_other": "{{count}} bars"
+    },
     "contextMenu": {
       "addIndicator": "Add Indicator...",
       "horizontalLineAt": "Horizontal Line at {{price}}",

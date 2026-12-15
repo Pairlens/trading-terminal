@@ -2616,6 +2616,12 @@
     "toolFailed": "Инструмент не сработал"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} свеча",
+      "bars_few": "{{count}} свечи",
+      "bars_many": "{{count}} свечей",
+      "bars_other": "{{count}} свечи"
+    },
     "contextMenu": {
       "addIndicator": "Добавить индикатор...",
       "horizontalLineAt": "Горизонтальная линия на {{price}}",

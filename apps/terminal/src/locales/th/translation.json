@@ -2540,6 +2540,10 @@
     "toolFailed": "เครื่องมือทำงานล้มเหลว"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} แท่ง",
+      "bars_other": "{{count}} แท่ง"
+    },
     "contextMenu": {
       "addIndicator": "เพิ่มอินดิเคเตอร์...",
       "horizontalLineAt": "เส้นแนวนอนที่ {{price}}",

@@ -2540,6 +2540,10 @@
     "toolFailed": "ツールが失敗しました"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} 本",
+      "bars_other": "{{count}} 本"
+    },
     "contextMenu": {
       "addIndicator": "インジケーターを追加...",
       "horizontalLineAt": "{{price}}に水平線",
