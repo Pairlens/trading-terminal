@@ -15,6 +15,7 @@
 import { describe, expect, it } from 'bun:test'
 import { sleep, waitFor } from '../../test-utils/async'
 import { CcxtStreamHub } from '../watch-driver'
+import { upbitCcxtVenue } from '../venues/upbit'
 import type { ExchangeHostLike } from '../watch-driver'
 import type { CcxtExchangeLike, CcxtOhlcvRow, CcxtVenueConfig } from '../types'
 import type { Candle } from '@pairlens/shared/types'
@@ -306,6 +307,66 @@ const OHLCV_ROW: CcxtOhlcvRow = [1_700_000_000_000, 100, 110, 95, 105, 12]
 // ── Tests ────────────────────────────────────────────────────────────────
 
 describe('CcxtStreamHub — subscription lifecycle', () => {
+  it('lets an Upbit ticker and book request fresh snapshots after their last listener leaves', async () => {
+    const { hub, host } = makeHub({ venue: upbitCcxtVenue })
+    const publicWatches = {
+      'ticker:BTC/USDT': { type: 'ticker', codes: ['USDT-BTC'] },
+      'orderbook:BTC/USDT': { type: 'orderbook', codes: ['USDT-BTC'] },
+      'ticker:ETH/USDT': { type: 'ticker', codes: ['USDT-ETH'] },
+    }
+    const aliases = {
+      upbitPublicSubscriptions: publicWatches,
+      'ticker:BTC/USDT': true,
+      'orderbook:BTC/USDT': true,
+      'ticker:ETH/USDT': true,
+    }
+
+    try {
+      const ticker = { channel: 'ticker', pair: 'BTC-USDT' } as const
+      const book = { channel: 'orderbook', pair: 'BTC-USDT' } as const
+      const detachFirst = hub.acquire(ticker, '', () => {})
+      const detachLast = hub.acquire(ticker, '', () => {})
+      const detachBook = hub.acquire(book, '', () => {})
+      const detachOther = hub.acquire(
+        { ...ticker, pair: 'ETH-USDT' },
+        '',
+        () => {},
+      )
+      const exchange = await host.current()
+      Object.assign(exchange, {
+        clients: { public: { subscriptions: aliases } },
+      })
+      await waitFor(() => exchange.calls.length === 3)
+
+      detachFirst()
+      expect(aliases['ticker:BTC/USDT']).toBe(true)
+      detachLast()
+      detachBook()
+
+      expect(aliases['ticker:BTC/USDT']).toBeUndefined()
+      expect(aliases['orderbook:BTC/USDT']).toBeUndefined()
+      expect(aliases['ticker:ETH/USDT']).toBe(true)
+      expect(Object.keys(aliases.upbitPublicSubscriptions)).toEqual([
+        'ticker:BTC/USDT',
+        'orderbook:BTC/USDT',
+        'ticker:ETH/USDT',
+      ])
+
+      const detachTickerAgain = hub.acquire(ticker, '', () => {})
+      const detachBookAgain = hub.acquire(book, '', () => {})
+      await waitFor(() => exchange.calls.length === 5)
+      expect(exchange.calls.slice(-2)).toEqual([
+        'ticker:BTC/USDT',
+        'book:BTC/USDT',
+      ])
+      detachTickerAgain()
+      detachBookAgain()
+      detachOther()
+    } finally {
+      await hub.destroy()
+    }
+  })
+
   it('starts one watch loop per key and delivers parsed candles', async () => {
     const { hub, host } = makeHub()
     const seen: Array<unknown> = []
