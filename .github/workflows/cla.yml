@@ -13,11 +13,16 @@ on:
 # sign CLA/corporate-cla.md out-of-band and their designated employees are
 # added to the allowlist.
 #
-# Two things outside this file make it actually enforce:
+# Three things outside this file make it actually enforce:
 #   1. The `cla-signatures` branch must exist and must stay unprotected — the
 #      action writes the signature file but does not create the branch.
 #   2. The `cla` check is a required status check on main (main-protection
 #      ruleset), so an unsigned PR cannot be merged.
+#   3. The "Allow CLA Assistant events" Actions policy (Settings > Actions >
+#      Policies) must stay active and scoped to this file. GitHub blocks
+#      pull_request_target on public repos by default; without the policy
+#      every PR run ends in startup_failure and `cla` never reports. Allowing
+#      the event is safe only while this workflow never checks out PR code.
 #
 # The action is pinned by commit SHA: this workflow runs on
 # pull_request_target with write permissions, so a mutable tag would be a
