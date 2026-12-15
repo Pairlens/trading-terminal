@@ -4,7 +4,7 @@
 //
 // TanStack Router emits the assets of every route the current URL matched:
 // a `<link rel="modulepreload">` per script chunk, and a
-// `<link rel="stylesheet" type="text/css">` per style chunk. Under SSR that is
+// `<link rel="stylesheet" data-precedence="default">` per style chunk. Under SSR that is
 // right, because each response carries the assets for the page it is. In SPA
 // mode there is ONE `_shell.html`, prerendered at `spa.maskPath` (default `/`)
 // and then served for every URL (see `vercel.json`, and the Tauri bundle,
@@ -47,10 +47,9 @@ const CLIENT_DIR = new URL('../dist/client/', import.meta.url)
 const SHELL = new URL('_shell.html', CLIENT_DIR)
 
 const PRELOAD_LINK = /<link rel="modulepreload"[^>]*>/g
-/** Route stylesheets carry `type`; the app's own, from `head()`, does not. */
-const ROUTE_STYLESHEET_LINK =
-  /<link rel="stylesheet"[^>]*type="text\/css"[^>]*>/g
-const APP_STYLESHEET_LINK = /<link rel="stylesheet" href="([^"]+)"\s*\/>/
+// React now hoists the app and route stylesheets with the same precedence.
+// Keep the original links and their order, and add only missing chunks.
+const STYLESHEET_LINK = /<link rel="stylesheet" href="([^"]+)"[^>]*>/g
 
 const html = readFileSync(SHELL, 'utf8')
 
@@ -64,7 +63,12 @@ if (preloads === 0) {
   )
 }
 
-const appSheet = html.match(APP_STYLESHEET_LINK)
+const sheets = [...html.matchAll(STYLESHEET_LINK)]
+// The root route imports styles.css?url. Recognize Vite's hashed output
+// rather than mistaking a route stylesheet for the app's Tailwind entry.
+const appSheet = sheets.find(([, href]) =>
+  /\/styles(?:-[^"/]+)?\.css$/.test(href),
+)
 if (!appSheet) {
   // Without it every page paints unstyled, and the union below has no anchor
   // and no way to work out where the assets live.
@@ -72,25 +76,29 @@ if (!appSheet) {
     '[shell] no app stylesheet link found in the prerendered shell',
   )
 }
-const [appSheetTag, appSheetHref] = appSheet as unknown as [string, string]
+const appSheetHref = appSheet[1]
+const linked = new Set(sheets.map(([, href]) => href))
 const assetDir = appSheetHref.slice(0, appSheetHref.lastIndexOf('/'))
 
 const styleChunks = readdirSync(new URL(`.${assetDir}/`, CLIENT_DIR))
   .filter((file) => file.endsWith('.css'))
   .map((file) => `${assetDir}/${file}`)
-  .filter((href) => href !== appSheetHref)
+  .filter((href) => !linked.has(href))
   .sort()
 
 const union = styleChunks
-  .map((href) => `<link rel="stylesheet" href="${href}" type="text/css"/>`)
+  .map(
+    (href) =>
+      `<link rel="stylesheet" href="${href}" data-precedence="default"/>`,
+  )
   .join('')
 
+const lastSheet = sheets[sheets.length - 1][0]
 const fixed = html
   .replace(PRELOAD_LINK, '')
-  .replace(ROUTE_STYLESHEET_LINK, '')
-  .replace(appSheetTag, appSheetTag + union)
+  .replace(lastSheet, lastSheet + union)
 
 writeFileSync(SHELL, fixed)
 console.log(
-  `[shell] dropped ${preloads} baked modulepreload links, linked ${styleChunks.length} style chunks`,
+  `[shell] dropped ${preloads} baked modulepreload links, linked ${styleChunks.length} additional style chunks`,
 )

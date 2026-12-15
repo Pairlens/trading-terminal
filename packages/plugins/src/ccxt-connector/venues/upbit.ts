@@ -44,7 +44,11 @@ import { withDerivedCandles } from '../derived-candle-plugin'
 import { withPercentChange24h } from '../upbit-change-percent'
 import { resolveUpbitHost } from './upbit-regions'
 import type { LiveCandleSource } from '../derived-candle-plugin'
-import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
+import type {
+  CcxtExchangeCtor,
+  CcxtExchangeLike,
+  CcxtVenueConfig,
+} from '../types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type { Timeframe } from '@pairlens/shared/types'
 import type {
@@ -133,6 +137,20 @@ export const upbitCcxtVenue: CcxtVenueConfig = {
     // as on Gate and Bitfinex — liveness lives with the hub's inbound-silence
     // watchdog.
     streaming: { keepAlive: 0 },
+  },
+  onOrphanedWatchRelease: (exchange, channel, symbol) => {
+    if (channel !== 'ticker' && channel !== 'orderbook') return
+    const { clients } = exchange as CcxtExchangeLike & {
+      clients?: Record<string, { subscriptions?: Record<string, unknown> }>
+    }
+    for (const { subscriptions } of Object.values(clients ?? {})) {
+      if (!subscriptions?.['upbitPublicSubscriptions']) continue
+      // CCXT will resend its cumulative public subscription list when the
+      // alias is missing. Keep that list intact: Upbit replaces subscriptions
+      // on each request. Clear only the released channel's deduplication
+      // marker so its next local listener can get a fresh snapshot.
+      delete subscriptions[`${channel}:${symbol}`]
+    }
   },
   // Upbit pushes a full ~15-level book on every tick and ignores the depth
   // argument entirely.

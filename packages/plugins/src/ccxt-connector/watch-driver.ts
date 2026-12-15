@@ -1056,6 +1056,11 @@ export class CcxtStreamHub {
               ? () => exchange.unWatchTrades?.(sub.symbol)
               : null
     if (!call) {
+      this.opts.venue.onOrphanedWatchRelease?.(
+        exchange,
+        sub.channel,
+        sub.symbol,
+      )
       this.noteOrphanedChannel()
       return
     }

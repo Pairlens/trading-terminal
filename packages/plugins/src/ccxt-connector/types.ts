@@ -11,6 +11,7 @@
  */
 
 import type { CexCredentials, CexSlot } from '../cex-connector'
+import type { WatchChannel } from './watch-driver'
 
 /** A ccxt unified OHLCV row: [ts, open, high, low, close, volume]. */
 export type CcxtOhlcvRow = Array<number | string | undefined>
@@ -469,6 +470,15 @@ export type CcxtVenueConfig = {
    * leaves its price header dead forever, even on BTC-USD.
    */
   suppressUnwatch?: boolean
+  /**
+   * Prepare a channel without wire unsubscribe for a future local acquire.
+   * The remote subscription stays open and is still counted as an orphan.
+   */
+  onOrphanedWatchRelease?: (
+    exchange: CcxtExchangeLike,
+    channel: WatchChannel,
+    symbol: string,
+  ) => void
   /**
    * Depth passed to `watchOrderBook`. Venue-specific enums apply (see the
    * venue matrix §1g) — an unsupported value throws at runtime on some venues.

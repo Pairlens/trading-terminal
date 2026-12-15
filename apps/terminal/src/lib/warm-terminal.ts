@@ -31,7 +31,7 @@ export function warmTerminalRoutes(router: AnyRouter): void {
 
   const run = () => {
     for (const id of TERMINAL_ROUTE_IDS) {
-      const route = router.looseRoutesById[id]
+      const route = router.routesById[id]
       if (route) void router.loadRouteChunk(route)
     }
   }
