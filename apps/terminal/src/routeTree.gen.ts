@@ -9,31 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as ChartTestRouteImport } from './routes/chart-test'
 import { Route as TerminalRouteImport } from './routes/_terminal'
+import { Route as ChartTestRouteImport } from './routes/chart-test'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TerminalIndexRouteImport } from './routes/_terminal/index'
-import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
-import { Route as TerminalWorkspaceStoreRouteImport } from './routes/_terminal/workspace-store'
-import { Route as TerminalWorkflowsRouteImport } from './routes/_terminal/workflows'
-import { Route as TerminalPluginsRouteImport } from './routes/_terminal/plugins'
-import { Route as TerminalNotificationsRouteImport } from './routes/_terminal/notifications'
-import { Route as TerminalIndicatorsRouteImport } from './routes/_terminal/indicators'
-import { Route as TerminalBotsRouteImport } from './routes/_terminal/bots'
 import { Route as TerminalAccountsRouteImport } from './routes/_terminal/accounts'
-import { Route as TerminalWorkspaceWorkspaceIdRouteImport } from './routes/_terminal/workspace/$workspaceId'
+import { Route as TerminalBotsRouteImport } from './routes/_terminal/bots'
+import { Route as TerminalIndicatorsRouteImport } from './routes/_terminal/indicators'
+import { Route as TerminalNotificationsRouteImport } from './routes/_terminal/notifications'
+import { Route as TerminalPluginsRouteImport } from './routes/_terminal/plugins'
+import { Route as TerminalWorkflowsRouteImport } from './routes/_terminal/workflows'
+import { Route as TerminalWorkspaceStoreRouteImport } from './routes/_terminal/workspace-store'
+import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as TerminalPairPairRouteImport } from './routes/_terminal/pair/$pair'
+import { Route as TerminalWorkspaceWorkspaceIdRouteImport } from './routes/_terminal/workspace/$workspaceId'
 import { Route as TerminalClsMarketIdRouteImport } from './routes/_terminal/$cls/$market/$id'
 
-const SignInRoute = SignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const TerminalRoute = TerminalRouteImport.update({
+  id: '/_terminal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChartTestRoute = ChartTestRouteImport.update({
@@ -41,8 +35,14 @@ const ChartTestRoute = ChartTestRouteImport.update({
   path: '/chart-test',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TerminalRoute = TerminalRouteImport.update({
-  id: '/_terminal',
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TerminalIndexRoute = TerminalIndexRouteImport.update({
@@ -50,34 +50,9 @@ const TerminalIndexRoute = TerminalIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TerminalRoute,
 } as any)
-const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
-  id: '/checkout/success',
-  path: '/checkout/success',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TerminalWorkspaceStoreRoute = TerminalWorkspaceStoreRouteImport.update({
-  id: '/workspace-store',
-  path: '/workspace-store',
-  getParentRoute: () => TerminalRoute,
-} as any)
-const TerminalWorkflowsRoute = TerminalWorkflowsRouteImport.update({
-  id: '/workflows',
-  path: '/workflows',
-  getParentRoute: () => TerminalRoute,
-} as any)
-const TerminalPluginsRoute = TerminalPluginsRouteImport.update({
-  id: '/plugins',
-  path: '/plugins',
-  getParentRoute: () => TerminalRoute,
-} as any)
-const TerminalNotificationsRoute = TerminalNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => TerminalRoute,
-} as any)
-const TerminalIndicatorsRoute = TerminalIndicatorsRouteImport.update({
-  id: '/indicators',
-  path: '/indicators',
+const TerminalAccountsRoute = TerminalAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
   getParentRoute: () => TerminalRoute,
 } as any)
 const TerminalBotsRoute = TerminalBotsRouteImport.update({
@@ -85,9 +60,39 @@ const TerminalBotsRoute = TerminalBotsRouteImport.update({
   path: '/bots',
   getParentRoute: () => TerminalRoute,
 } as any)
-const TerminalAccountsRoute = TerminalAccountsRouteImport.update({
-  id: '/accounts',
-  path: '/accounts',
+const TerminalIndicatorsRoute = TerminalIndicatorsRouteImport.update({
+  id: '/indicators',
+  path: '/indicators',
+  getParentRoute: () => TerminalRoute,
+} as any)
+const TerminalNotificationsRoute = TerminalNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => TerminalRoute,
+} as any)
+const TerminalPluginsRoute = TerminalPluginsRouteImport.update({
+  id: '/plugins',
+  path: '/plugins',
+  getParentRoute: () => TerminalRoute,
+} as any)
+const TerminalWorkflowsRoute = TerminalWorkflowsRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
+  getParentRoute: () => TerminalRoute,
+} as any)
+const TerminalWorkspaceStoreRoute = TerminalWorkspaceStoreRouteImport.update({
+  id: '/workspace-store',
+  path: '/workspace-store',
+  getParentRoute: () => TerminalRoute,
+} as any)
+const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
+  id: '/checkout/success',
+  path: '/checkout/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminalPairPairRoute = TerminalPairPairRouteImport.update({
+  id: '/pair/$pair',
+  path: '/pair/$pair',
   getParentRoute: () => TerminalRoute,
 } as any)
 const TerminalWorkspaceWorkspaceIdRoute =
@@ -96,11 +101,6 @@ const TerminalWorkspaceWorkspaceIdRoute =
     path: '/workspace/$workspaceId',
     getParentRoute: () => TerminalRoute,
   } as any)
-const TerminalPairPairRoute = TerminalPairPairRouteImport.update({
-  id: '/pair/$pair',
-  path: '/pair/$pair',
-  getParentRoute: () => TerminalRoute,
-} as any)
 const TerminalClsMarketIdRoute = TerminalClsMarketIdRouteImport.update({
   id: '/$cls/$market/$id',
   path: '/$cls/$market/$id',
@@ -225,18 +225,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sign-in': {
-      id: '/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
+    '/_terminal': {
+      id: '/_terminal'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof TerminalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chart-test': {
@@ -246,11 +239,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChartTestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_terminal': {
-      id: '/_terminal'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof TerminalRouteImport
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_terminal/': {
@@ -260,46 +260,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TerminalIndexRouteImport
       parentRoute: typeof TerminalRoute
     }
-    '/checkout/success': {
-      id: '/checkout/success'
-      path: '/checkout/success'
-      fullPath: '/checkout/success'
-      preLoaderRoute: typeof CheckoutSuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_terminal/workspace-store': {
-      id: '/_terminal/workspace-store'
-      path: '/workspace-store'
-      fullPath: '/workspace-store'
-      preLoaderRoute: typeof TerminalWorkspaceStoreRouteImport
-      parentRoute: typeof TerminalRoute
-    }
-    '/_terminal/workflows': {
-      id: '/_terminal/workflows'
-      path: '/workflows'
-      fullPath: '/workflows'
-      preLoaderRoute: typeof TerminalWorkflowsRouteImport
-      parentRoute: typeof TerminalRoute
-    }
-    '/_terminal/plugins': {
-      id: '/_terminal/plugins'
-      path: '/plugins'
-      fullPath: '/plugins'
-      preLoaderRoute: typeof TerminalPluginsRouteImport
-      parentRoute: typeof TerminalRoute
-    }
-    '/_terminal/notifications': {
-      id: '/_terminal/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof TerminalNotificationsRouteImport
-      parentRoute: typeof TerminalRoute
-    }
-    '/_terminal/indicators': {
-      id: '/_terminal/indicators'
-      path: '/indicators'
-      fullPath: '/indicators'
-      preLoaderRoute: typeof TerminalIndicatorsRouteImport
+    '/_terminal/accounts': {
+      id: '/_terminal/accounts'
+      path: '/accounts'
+      fullPath: '/accounts'
+      preLoaderRoute: typeof TerminalAccountsRouteImport
       parentRoute: typeof TerminalRoute
     }
     '/_terminal/bots': {
@@ -309,11 +274,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TerminalBotsRouteImport
       parentRoute: typeof TerminalRoute
     }
-    '/_terminal/accounts': {
-      id: '/_terminal/accounts'
-      path: '/accounts'
-      fullPath: '/accounts'
-      preLoaderRoute: typeof TerminalAccountsRouteImport
+    '/_terminal/indicators': {
+      id: '/_terminal/indicators'
+      path: '/indicators'
+      fullPath: '/indicators'
+      preLoaderRoute: typeof TerminalIndicatorsRouteImport
+      parentRoute: typeof TerminalRoute
+    }
+    '/_terminal/notifications': {
+      id: '/_terminal/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof TerminalNotificationsRouteImport
+      parentRoute: typeof TerminalRoute
+    }
+    '/_terminal/plugins': {
+      id: '/_terminal/plugins'
+      path: '/plugins'
+      fullPath: '/plugins'
+      preLoaderRoute: typeof TerminalPluginsRouteImport
+      parentRoute: typeof TerminalRoute
+    }
+    '/_terminal/workflows': {
+      id: '/_terminal/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof TerminalWorkflowsRouteImport
+      parentRoute: typeof TerminalRoute
+    }
+    '/_terminal/workspace-store': {
+      id: '/_terminal/workspace-store'
+      path: '/workspace-store'
+      fullPath: '/workspace-store'
+      preLoaderRoute: typeof TerminalWorkspaceStoreRouteImport
+      parentRoute: typeof TerminalRoute
+    }
+    '/checkout/success': {
+      id: '/checkout/success'
+      path: '/checkout/success'
+      fullPath: '/checkout/success'
+      preLoaderRoute: typeof CheckoutSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_terminal/pair/$pair': {
+      id: '/_terminal/pair/$pair'
+      path: '/pair/$pair'
+      fullPath: '/pair/$pair'
+      preLoaderRoute: typeof TerminalPairPairRouteImport
       parentRoute: typeof TerminalRoute
     }
     '/_terminal/workspace/$workspaceId': {
@@ -321,13 +328,6 @@ declare module '@tanstack/react-router' {
       path: '/workspace/$workspaceId'
       fullPath: '/workspace/$workspaceId'
       preLoaderRoute: typeof TerminalWorkspaceWorkspaceIdRouteImport
-      parentRoute: typeof TerminalRoute
-    }
-    '/_terminal/pair/$pair': {
-      id: '/_terminal/pair/$pair'
-      path: '/pair/$pair'
-      fullPath: '/pair/$pair'
-      preLoaderRoute: typeof TerminalPairPairRouteImport
       parentRoute: typeof TerminalRoute
     }
     '/_terminal/$cls/$market/$id': {
