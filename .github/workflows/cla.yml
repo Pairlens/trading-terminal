@@ -13,6 +13,17 @@ on:
 # sign CLA/corporate-cla.md out-of-band and their designated employees are
 # added to the allowlist.
 #
+# Coding agents are allowlisted too, because they cannot sign anything:
+# `claude` is the GitHub user that commits authored as Claude Code
+# (noreply@anthropic.com) resolve to, `claude[bot]` is the Claude GitHub
+# App, and `codex` / `chatgpt-codex-connector[bot]` are the Codex
+# equivalents. The trade-off is deliberate: a contributor whose commits are
+# authored by one of these identities skips the CLA, so a maintainer has to
+# know who drove that work before merging it.
+#
+# Allowlist changes only apply once they are on main: pull_request_target
+# runs this file from the base branch, never from the PR.
+#
 # Three things outside this file make it actually enforce:
 #   1. The `cla-signatures` branch must exist and must stay unprotected — the
 #      action writes the signature file but does not create the branch.
@@ -46,7 +57,7 @@ jobs:
           path-to-signatures: 'signatures/version1/cla.json'
           path-to-document: 'https://github.com/Pairlens/trading-terminal/blob/main/CLA/individual-cla.md'
           branch: 'cla-signatures'
-          allowlist: juanignaciomolina,dependabot[bot],github-actions[bot],claude[bot]
+          allowlist: juanignaciomolina,dependabot[bot],github-actions[bot],claude,claude[bot],codex,chatgpt-codex-connector[bot]
           custom-pr-sign-comment: 'I have read the CLA Document and I hereby sign the CLA'
           custom-notsigned-prcomment: >
             Thanks for the contribution! Before we can merge this, we need you
