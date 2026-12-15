@@ -16,7 +16,7 @@ type AnalyticsClient = Pick<
 >
 
 type Identity = string | null | undefined
-type Event = [string, Record<string, unknown> | undefined]
+type Event = [string, Record<string, unknown> | undefined, Date]
 
 const QUEUE_LIMIT = 50
 
@@ -34,6 +34,12 @@ export function createAnalyticsLifecycle<TClient extends AnalyticsClient>({
   // Only an in-memory view of the auth state. undefined is unresolved;
   // null means auth has resolved and the device is being used locally.
   let identity: Identity
+  // The last identity auth actually answered with. Stays put while a later
+  // check is pending, so the queue can tell a resumed session from a new one.
+  let settled: Identity
+  // Events that cannot be sent yet: the SDK is still loading, or auth has not
+  // answered. Held with their own clock, because a slow session check can
+  // sit here for a while and the flush must not restamp them.
   let queue: Array<Event> = []
   let superProps: Record<string, unknown> = {}
 
@@ -62,8 +68,8 @@ export function createAnalyticsLifecycle<TClient extends AnalyticsClient>({
     active = !sdk.has_opted_out_capturing()
     const pending = queue
     queue = []
-    for (const [name, properties] of pending) {
-      if (active && canCapture()) sdk.capture(name, properties)
+    for (const [name, properties, timestamp] of pending) {
+      if (active && canCapture()) sdk.capture(name, properties, { timestamp })
     }
   }
 
@@ -109,8 +115,13 @@ export function createAnalyticsLifecycle<TClient extends AnalyticsClient>({
   function setIdentity(next: Identity): void {
     if (identity === next) return
     identity = next
-    queue = []
     active = false
+    // Pending again: hold what is queued until auth answers.
+    if (next === undefined) return
+    // What was queued while the check was pending belongs to whoever it
+    // resolved to. Nothing crosses from one resolved session into another.
+    if (settled !== undefined && settled !== next) queue = []
+    settled = next
     void start()
   }
 
@@ -122,14 +133,17 @@ export function createAnalyticsLifecycle<TClient extends AnalyticsClient>({
   }
 
   function capture(name: string, properties?: Record<string, unknown>): void {
-    if (!canCapture()) return
-    if (client) {
+    if (!hasConsent()) return
+    if (client && identity !== undefined) {
       if (active && !client.has_opted_out_capturing()) {
         client.capture(name, properties)
       }
-    } else if (queue.length < QUEUE_LIMIT) {
-      queue.push([name, properties])
+      return
     }
+    // Every cold start mounts the terminal before the session check returns,
+    // so dropping here would lose the first events of each session. Capped so
+    // an App Server that never answers cannot grow it unbounded.
+    if (queue.length < QUEUE_LIMIT) queue.push([name, properties, new Date()])
   }
 
   function register(props: Record<string, unknown>): void {

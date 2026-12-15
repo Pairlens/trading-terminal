@@ -16,9 +16,16 @@ function setup(persistedUser?: string, granted = false) {
   let user = persistedUser
   let capturing = granted
   const calls: Array<string> = []
+  // The timestamp each capture was sent with; undefined means "now".
+  const stamps: Array<Date | undefined> = []
   const sdk = {
-    capture: (name: string) => {
+    capture: (
+      name: string,
+      _properties?: Record<string, unknown>,
+      options?: { timestamp?: Date },
+    ) => {
       calls.push(`capture:${name}:${user ?? 'local'}`)
+      stamps.push(options?.timestamp)
       return undefined
     },
     get_explicit_consent_status: () =>
@@ -57,6 +64,7 @@ function setup(persistedUser?: string, granted = false) {
   })
   return {
     calls,
+    stamps,
     lifecycle,
     enable: () => {
       consent = true
@@ -170,10 +178,11 @@ describe('analytics consent and SDK startup', () => {
 })
 
 describe('analytics session boundaries', () => {
-  test('waits for known auth state and respects a local guest', async () => {
+  test('holds events while auth is pending and sends them as the resolved guest', async () => {
     const { lifecycle, calls, enable, resolveImport } = setup()
     await enable()
-    lifecycle.capture('while unresolved')
+    // The terminal mounts before the session check returns.
+    lifecycle.capture('workspace_opened')
     expect(calls).toEqual([])
     lifecycle.setIdentity(null)
     lifecycle.capture('onboarding_completed')
@@ -183,8 +192,137 @@ describe('analytics session boundaries', () => {
       'load',
       'init',
       'opt-in',
+      'capture:workspace_opened:local',
       'capture:onboarding_completed:local',
     ])
+  })
+
+  test('identifies before sending what was held during a signed-in cold start', async () => {
+    const { lifecycle, calls, enable, resolveImport } = setup()
+    const starting = enable()
+    lifecycle.capture('workspace_opened')
+    lifecycle.setIdentity('account')
+    resolveImport()
+    await starting
+    expect(await lifecycle.getClient()).not.toBeNull()
+    expect(calls).toEqual([
+      'load',
+      'init',
+      'identify:account',
+      'opt-in',
+      'capture:workspace_opened:account',
+    ])
+  })
+
+  test('never holds an event without consent, pending auth or not', async () => {
+    const { lifecycle, calls, enable, resolveImport } = setup()
+    lifecycle.capture('before consent')
+    const starting = enable()
+    lifecycle.setIdentity(null)
+    resolveImport()
+    await starting
+    expect(await lifecycle.getClient()).not.toBeNull()
+    expect(calls).toEqual(['load', 'init', 'opt-in'])
+  })
+
+  test('revocation drops what was held while auth was pending', async () => {
+    const { lifecycle, calls, enable, disable, resolveImport } = setup()
+    await enable()
+    lifecycle.capture('discard')
+    disable()
+    const resuming = enable()
+    lifecycle.setIdentity(null)
+    resolveImport()
+    await resuming
+    expect(await lifecycle.getClient()).not.toBeNull()
+    expect(calls).toEqual(['load', 'init', 'opt-in'])
+  })
+
+  test('a session recheck during import does not wipe the queue', async () => {
+    const { lifecycle, calls, enable, resolveImport } = setup()
+    lifecycle.setIdentity(null)
+    const starting = enable()
+    lifecycle.capture('workspace_opened')
+    // A signed-out session reads as pending again on every refetch.
+    lifecycle.setIdentity(undefined)
+    lifecycle.capture('layout_snapshot')
+    lifecycle.setIdentity(null)
+    resolveImport()
+    await starting
+    expect(await lifecycle.getClient()).not.toBeNull()
+    expect(calls).toEqual([
+      'load',
+      'init',
+      'opt-in',
+      'capture:workspace_opened:local',
+      'capture:layout_snapshot:local',
+    ])
+  })
+
+  test('holds events across a recheck that resolves to the same session', async () => {
+    const { lifecycle, calls, enable, resolveImport } = setup()
+    lifecycle.setIdentity('account')
+    const starting = enable()
+    resolveImport()
+    await starting
+    lifecycle.setIdentity(undefined)
+    lifecycle.capture('held')
+    expect(await lifecycle.getClient()).toBeNull()
+    expect(calls.slice(4)).toEqual([])
+    lifecycle.setIdentity('account')
+    lifecycle.capture('live')
+    // Same account: no reset, no second identify, no second consent event.
+    expect(calls.slice(4)).toEqual([
+      'capture:held:account',
+      'capture:live:account',
+    ])
+  })
+
+  test('drops held events when a recheck resolves to a different session', async () => {
+    const { lifecycle, calls, enable, resolveImport } = setup()
+    lifecycle.setIdentity('old')
+    const starting = enable()
+    resolveImport()
+    await starting
+    lifecycle.setIdentity(undefined)
+    lifecycle.capture('discard')
+    lifecycle.setIdentity('current')
+    lifecycle.capture('keep')
+    expect(calls.slice(4)).toEqual([
+      'reset:true',
+      'identify:current',
+      'resume',
+      'capture:keep:current',
+    ])
+  })
+
+  test('sends a held event with the time it happened, not the flush time', async () => {
+    const { lifecycle, stamps, enable, resolveImport } = setup()
+    await enable()
+    const before = Date.now()
+    lifecycle.capture('held')
+    const after = Date.now()
+    lifecycle.setIdentity(null)
+    resolveImport()
+    expect(await lifecycle.getClient()).not.toBeNull()
+    lifecycle.capture('live')
+    expect(stamps).toHaveLength(2)
+    expect(stamps[0]?.getTime()).toBeGreaterThanOrEqual(before)
+    expect(stamps[0]?.getTime()).toBeLessThanOrEqual(after)
+    expect(stamps[1]).toBeUndefined()
+  })
+
+  test('caps what it holds while auth never answers', async () => {
+    const { lifecycle, calls, enable, resolveImport } = setup()
+    await enable()
+    for (let i = 0; i < 60; i++) lifecycle.capture(`event-${i}`)
+    lifecycle.setIdentity(null)
+    resolveImport()
+    expect(await lifecycle.getClient()).not.toBeNull()
+    const sent = calls.filter((call) => call.startsWith('capture:'))
+    expect(sent).toHaveLength(50)
+    expect(sent[0]).toBe('capture:event-0:local')
+    expect(sent[49]).toBe('capture:event-49:local')
   })
 
   test('drops the previous account queue when accounts switch during import', async () => {
