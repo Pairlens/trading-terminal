@@ -78,7 +78,7 @@ const lifecycle = createAnalyticsLifecycle<PostHog>({
         opt_out_capturing_by_default: true,
         before_send: (event) => (lifecycle.canCapture() ? event : null),
         // The SDK calls this before its automatic pageview.
-        loaded,
+        loaded: () => loaded(posthog),
       })
       if (isStandalone) {
         void import('@tauri-apps/api/app')
