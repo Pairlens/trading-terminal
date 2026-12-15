@@ -4,7 +4,7 @@ description: How the plugin registry distributes third-party connectors, AI prov
 group: builders
 order: 6
 eyebrow: For builders
-updated: 17 AUG 2026
+updated: 15 DEC 2026
 readTime: 2 min read
 ---
 
@@ -31,6 +31,12 @@ terminal verifies against pinned keys before loading.
 namespace ownership, build, size cap), and the registry builds and signs it
 itself with a separate community key. Community plugins are badged as such and
 run permanently sandboxed, which is what lets them be installed with one click.
+
+Building a submission never runs it. The registry parses the source with the
+TypeScript compiler before handing it to the bundler and refuses anything that
+could run code or read files at build time, then builds in a child process
+with an empty environment and scans the single output module before signing
+it.
 
 Community submissions cannot declare `trading:*` capabilities, `trading:bridge`
 included. A plugin that needs to place orders or move funds across chains takes

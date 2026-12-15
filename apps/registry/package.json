@@ -16,12 +16,13 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@pairlens/plugins": "workspace:*",
     "@pairlens/shared": "workspace:*",
-    "@pairlens/plugins": "workspace:*"
+    "es-module-lexer": "^2.3.0",
+    "typescript": "^5.9.3"
   },
   "devDependencies": {
     "@types/node": "^22.19.11",
-    "bun-types": "^1.3.9",
-    "typescript": "^5.9.3"
+    "bun-types": "^1.3.9"
   }
 }

@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 3
 eyebrow: For builders
-updated: 17 AUG 2026
+updated: 15 DEC 2026
 readTime: 3 min read
 ---
 
@@ -40,15 +40,29 @@ granting before they trust it.
 ## Or submit to the community tier
 
 If your plugin does not need to place trades, the lower-friction route is a
-pull request adding your source under
+pull request against
+[Pairlens/trading-terminal](https://github.com/Pairlens/trading-terminal)
+adding your source as a folder under
 [`apps/registry/community/`](https://github.com/Pairlens/trading-terminal/tree/main/apps/registry/community).
-CI validates the submission and the registry builds and signs it itself, so
-there is no key for you to manage. Community plugins cannot declare `trading:*`
-capabilities (`trading:bridge` included) or `rpc:solana`, which would hand them
-a node URL carrying the user's API key, and they always run sandboxed.
+There is no separate plugin repo and no upload: the PR is the submission and
+the merge is the release. CI validates the submission and the registry builds
+and signs it itself, so there is no key for you to manage. Community plugins
+cannot declare `trading:*` capabilities (`trading:bridge` included) or
+`rpc:solana`, which would hand them a node URL carrying the user's API key, and
+they always run sandboxed.
 
 This is the right path for indicators, panels, themes, and read-only data
 sources.
+
+The registry parses your source before it builds it. Values come only from
+files in your own folder (`import type` from `@pairlens/*` is fine), with no
+`require`, no dynamic `import()` and no import attributes, and the build has
+to come out as one module with nothing left to import. Check a submission
+locally with the same script CI runs:
+
+```bash
+bun apps/registry/scripts/validate-community.ts <your-plugin-id>
+```
 
 Like any pull request to the terminal repo, a community submission needs a
 signed Contributor License Agreement before it can be merged. The bot comments

@@ -5,8 +5,14 @@
  * Validate (and build) community plugin submissions. Used by the
  * community-plugins CI workflow on PRs and runnable locally:
  *
- *   bun apps/registry/scripts/validate-community.ts            # all submissions
- *   bun apps/registry/scripts/validate-community.ts <dir> ...  # specific ones
+ *   bun apps/registry/scripts/validate-community.ts              # all submissions
+ *   bun apps/registry/scripts/validate-community.ts <dir> ...    # specific ones
+ *   bun apps/registry/scripts/validate-community.ts --root-only  # folder only
+ *
+ * The community folder itself is checked on every run. CI passes the
+ * submissions a PR changed, or --root-only when it changed none (a README
+ * edit, a delisting), so it never re-validates other people's plugins
+ * against the PR author's namespace.
  *
  * With PR_AUTHOR set (CI), additionally enforces that each validated plugin's
  * githubUser namespace is owned by the PR author. Maintainers may touch any
@@ -17,20 +23,40 @@ import {
   listCommunityDirs,
   validateCommunityPlugin,
 } from '../src/community'
+import { checkCommunityRoot } from '../src/community-policy'
 
 const MAINTAINERS = ['juanignaciomolina']
 const RESERVED_NAMESPACES = ['pairlens']
 
-const args = process.argv.slice(2).filter((a) => a.length > 0)
-const dirs = args.length > 0 ? args : await listCommunityDirs()
+const ROOT_ONLY = '--root-only'
+const rootOnly = process.argv.includes(ROOT_ONLY)
+const args = process.argv
+  .slice(2)
+  .filter((a) => a.length > 0 && a !== ROOT_ONLY)
+const dirs = rootOnly ? [] : args.length > 0 ? args : await listCommunityDirs()
 const prAuthor = process.env.PR_AUTHOR?.toLowerCase()
 
-if (dirs.length === 0) {
-  console.log('No community plugin submissions to validate.')
-  process.exit(0)
+let failed = false
+
+// The community folder itself, whatever the PR touched: a stray entry there
+// (a node_modules, a bunfig.toml) would steer the build of every plugin.
+const rootErrors = await checkCommunityRoot(
+  new URL('../community/', import.meta.url).pathname,
+)
+if (rootErrors.length > 0) {
+  failed = true
+  console.error('✗ community/')
+  for (const error of rootErrors) console.error(`    - ${error}`)
 }
 
-let failed = false
+if (dirs.length === 0) {
+  console.log(
+    rootOnly
+      ? 'No submissions to validate; checked the community folder only.'
+      : 'No community plugin submissions to validate.',
+  )
+  process.exit(failed ? 1 : 0)
+}
 
 for (const dir of dirs) {
   const result = await validateCommunityPlugin(dir)
@@ -51,7 +77,7 @@ for (const dir of dirs) {
 
   if (errors.length === 0) {
     try {
-      const size = await buildCommunityModule(dir)
+      const size = await buildCommunityModule({ ...result, errors })
       console.log(`✓ ${dir} — valid, built (${size} bytes)`)
       continue
     } catch (err) {

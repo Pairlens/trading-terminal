@@ -4,7 +4,7 @@ description: Seven security guarantees, each with the mechanism that enforces it
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 6 min read
 ---
 
@@ -68,6 +68,16 @@ per-plugin grant a user makes, never a default.
 Community-tier plugins are clamped to the sandbox permanently. A community
 plugin that requests main-app privileges is refused at install rather than
 presented as a choice.
+
+**Build integrity.** The registry builds community source itself, and the
+build cannot run that source. It is parsed with the TypeScript compiler first:
+no import attributes (a bundler macro would execute at build time), no
+`require`, no value imports from outside the submission folder, and no
+`package.json`, nested `tsconfig.json` or symlinks that could steer
+resolution. The bundler then runs in a child process with an empty
+environment, so the signing keys are not in reach, and the registry refuses
+any bundle that still imports something at run time. See
+`apps/registry/src/community-policy.ts`.
 
 The Python indicator runtime carries the same guard with a fixed allowlist
 instead of a manifest-derived one. See [Python execution](#python-execution).
