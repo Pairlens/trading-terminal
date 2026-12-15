@@ -68,10 +68,12 @@ import {
   getInstallableEntries,
   getLedger,
   getLedgerEntry,
+  isRemotePanelEntry,
   saveLedger,
   seedBootstrap,
   upsertLedgerEntry,
 } from '@/lib/plugins/plugin-ledger'
+import { remotePanelsFor } from '@/components/remote-ui/remote-panel-factory'
 import {
   listLocalPluginIds,
   readLocalPlugin,
@@ -982,7 +984,19 @@ export function PairlensProvider({
                 | Record<string, LazyExoticComponent<ComponentType>>
                 | undefined) ??
               {}
-            registry.registerPluginPanes(plugin.manifest.id, panels, components)
+            // Remote panels render from the plugin's sandbox. Only the ones
+            // the user approved are registered, and their entries replace
+            // the manifest's so a React component of the same id (from a
+            // full-trust module) can never stand in for one.
+            const remote = remotePanelsFor(plugin)
+            const remoteIds = new Set(
+              panels.filter(isRemotePanelEntry).map((p) => p.id),
+            )
+            registry.registerPluginPanes(
+              plugin.manifest.id,
+              [...panels.filter((p) => !remoteIds.has(p.id)), ...remote.panels],
+              { ...components, ...remote.components },
+            )
           }
         } catch (err) {
           console.warn(

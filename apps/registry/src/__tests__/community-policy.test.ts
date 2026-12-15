@@ -13,12 +13,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 
 import {
   checkBuiltModule,
+  checkCommunityContributions,
   checkCommunityRoot,
   checkSourceText,
   checkSubmissionFiles,
   checkSubmissionSource,
   checkSubmissionTsconfig,
 } from '../community-policy'
+import type { PluginManifest } from '@pairlens/shared/plugin-types'
 
 let root: string
 
@@ -50,11 +52,12 @@ describe('source checks (run before anything is built)', () => {
       source(
         [
           "import manifestJson from '../manifest.json'",
+          "import { definePanels, Stack } from '@pairlens/plugin-ui'",
           "import type { PluginManifest } from '@pairlens/plugin-sdk'",
           "import { helper } from './helper'",
           "export { other } from './other.ts'",
           'export const manifest: PluginManifest = manifestJson as never',
-          'export const x = { helper }',
+          'export const x = { definePanels, Stack, helper }',
         ].join('\n'),
       ),
     ).toEqual([])
@@ -129,7 +132,7 @@ describe('source checks (run before anything is built)', () => {
     const errors = source(
       "import { useState } from 'react'\nexport { useState }",
     )
-    expect(errors.join()).toContain('cannot render React')
+    expect(errors.join()).toContain('@pairlens/plugin-ui')
     expect(
       source("import { Button } from '@pairlens/ui'\nexport { Button }"),
     ).not.toEqual([])
@@ -143,7 +146,10 @@ describe('source checks (run before anything is built)', () => {
 
   it('refuses bundler pragmas in comments', () => {
     expect(
-      source('/** @jsxImportSource /tmp/x */\nexport const a = 1'),
+      source(
+        '/** @jsxImportSource /tmp/x */\nexport const a = 1',
+        'src/index.tsx',
+      ),
     ).not.toEqual([])
     expect(source('// @bun\nexport const a = 1')).not.toEqual([])
   })
@@ -155,13 +161,13 @@ describe('source checks (run before anything is built)', () => {
 
 describe('folder layout', () => {
   it('accepts a normal submission', async () => {
-    await put('src/index.ts', 'export const a = 1')
+    await put('src/index.tsx', 'export const a = 1')
     await put('src/data/levels.json', '[]')
     await put('README.md', '# hi')
     const errors: Array<string> = []
     const files = await checkSubmissionFiles(root, errors)
     expect(errors).toEqual([])
-    expect(files.entry).toBe(join(root, 'src/index.ts'))
+    expect(files.entry).toBe(join(root, 'src/index.tsx'))
   })
 
   it('refuses symlinks, dotfiles, node_modules and resolution files', async () => {
@@ -174,7 +180,6 @@ describe('folder layout', () => {
     await put('bunfig.toml', 'x')
     await put('scripts/run.ts', 'x')
     await put('src/evil.sh', 'x')
-    await put('src/view.tsx', 'x')
     const errors: Array<string> = []
     await checkSubmissionFiles(root, errors)
     const all = errors.join('\n')
@@ -186,13 +191,17 @@ describe('folder layout', () => {
     expect(all).toContain('bunfig.toml')
     expect(all).toContain('scripts')
     expect(all).toContain('evil.sh')
-    expect(all).toContain('view.tsx')
   })
 
-  it('needs the entry', async () => {
+  it('needs exactly one entry', async () => {
     const errors: Array<string> = []
     await checkSubmissionFiles(root, errors)
     expect(errors.join()).toContain('entry file is missing')
+    await put('src/index.ts', '')
+    await put('src/index.tsx', '')
+    const again: Array<string> = []
+    await checkSubmissionFiles(root, again)
+    expect(again.join()).toContain('keep one entry')
   })
 
   it('fails closed on a stray entry in the community folder', async () => {
@@ -221,10 +230,14 @@ describe('tsconfig.json', () => {
     return errors
   }
 
-  it('accepts a plain config', async () => {
+  it('accepts the example config', async () => {
     expect(
       await check({
-        compilerOptions: { strict: true, target: 'ES2022' },
+        compilerOptions: {
+          jsx: 'react-jsx',
+          jsxImportSource: '@pairlens/plugin-ui',
+          strict: true,
+        },
         include: ['src'],
       }),
     ).toEqual([])
@@ -242,6 +255,84 @@ describe('tsconfig.json', () => {
     expect(
       await check({ compilerOptions: { jsxFactory: 'eval' } }),
     ).not.toEqual([])
+  })
+})
+
+describe('manifest contributions', () => {
+  const manifest = (contributes: unknown, capabilities: Array<string> = []) =>
+    ({
+      id: 'janedoe-x',
+      name: 'x',
+      version: '1.0.0',
+      author: 'x',
+      description: 'x',
+      capabilities: capabilities.map((id) => ({ id })),
+      config: {},
+      contributes,
+    }) as unknown as PluginManifest
+
+  const panel = (extra: Record<string, unknown> = {}) => ({
+    id: 'mentions',
+    label: 'Mentions',
+    icon: 'MessagesSquare',
+    category: 'ai-research',
+    render: 'remote',
+    requires: ['workspace:active-pair'],
+    ...extra,
+  })
+
+  const check = (m: PluginManifest) => {
+    const errors: Array<string> = []
+    checkCommunityContributions(m, errors)
+    return errors
+  }
+
+  it('accepts remote panels', () => {
+    expect(check(manifest({ panels: [panel()] }))).toEqual([])
+  })
+
+  it('refuses page-rendered UI', () => {
+    expect(
+      check(manifest({ panels: [panel({ render: undefined })] })),
+    ).not.toEqual([])
+    expect(check(manifest({ statusBarItems: [{ id: 'a' }] })).join()).toContain(
+      'statusBarItems',
+    )
+    expect(check(manifest({ settings: [{ id: 'a' }] })).join()).toContain(
+      'settings',
+    )
+    expect(check(manifest(undefined, ['workflow:step-types']))).not.toEqual([])
+    expect(check(manifest(undefined, ['notification:channel']))).not.toEqual([])
+  })
+
+  it('limits what a pane can read', () => {
+    expect(
+      check(
+        manifest({
+          panels: [panel({ requires: ['workspace:active-wallet'] })],
+        }),
+      ).join(),
+    ).toContain('workspace:active-wallet')
+    expect(
+      check(
+        manifest({ panels: [panel({ requires: ['market-data:ticker'] })] }),
+      ),
+    ).toEqual([])
+  })
+
+  it('checks ids, categories and catalog keys', () => {
+    expect(check(manifest({ panels: [panel({ id: '../x' })] }))).not.toEqual([])
+    expect(check(manifest({ panels: [panel(), panel()] })).join()).toContain(
+      'duplicate',
+    )
+    expect(
+      check(manifest({ panels: [panel({ category: 'nope' })] })),
+    ).not.toEqual([])
+    expect(
+      check(manifest({ panels: [panel({ labelKey: 'plugins.x' })] })),
+    ).not.toEqual([])
+    const many = Array.from({ length: 9 }, (_, i) => panel({ id: `p${i}` }))
+    expect(check(manifest({ panels: many })).join()).toContain('at most 8')
   })
 })
 

@@ -1,0 +1,7 @@
+{
+  "githubUser": "pairlens",
+  "category": "intelligence",
+  "tagline": "Hacker News mentions for the pair on screen. The template to copy for a community plugin with its own pane.",
+  "longDescription": "A reference community plugin with a pane of its own. It reads the pair the pane follows, asks the Hacker News search API for stories that mention it, and draws a count, a chart of mentions over time and the latest stories, all from Pairlens components. Press a story and the terminal asks before it opens the link. The source is the template to copy: a Preact component built with @pairlens/plugin-ui, a manifest that declares the pane with render set to remote, and one network host. Fork this folder, change the data source and publish your own pane.",
+  "homepage": "https://pairlens.finance"
+}

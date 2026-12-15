@@ -6,7 +6,7 @@ parent: plugin-sdk
 order: 3
 eyebrow: For builders
 updated: 15 DEC 2026
-readTime: 3 min read
+readTime: 4 min read
 ---
 
 Once your plugin passes conformance, publish it so it shows up in the in-app
@@ -51,14 +51,18 @@ cannot declare `trading:*` capabilities (`trading:bridge` included) or
 `rpc:solana`, which would hand them a node URL carrying the user's API key, and
 they always run sandboxed.
 
-This is the right path for indicators, panels, themes, and read-only data
-sources.
+This is the right path for indicators, themes, read-only data sources, and
+panes. A community pane is a remote panel: you write it with
+`@pairlens/plugin-ui`, it renders inside the sandbox, and the terminal draws it
+from its own components. See [build a plugin pane](/docs/build-a-plugin-pane).
+A React panel runs on the page and needs full trust, so it takes the
+self-published path.
 
-The registry parses your source before it builds it. Values come only from
-files in your own folder (`import type` from `@pairlens/*` is fine), with no
-`require`, no dynamic `import()` and no import attributes, and the build has
-to come out as one module with nothing left to import. Check a submission
-locally with the same script CI runs:
+The registry parses your source before it builds it. Imports reach only
+`@pairlens/plugin-ui` and files in your own folder, with no `require`, no
+dynamic `import()` and no import attributes, and the build has to come out as
+one module with nothing left to import. Check a submission locally with the
+same script CI runs:
 
 ```bash
 bun apps/registry/scripts/validate-community.ts <your-plugin-id>

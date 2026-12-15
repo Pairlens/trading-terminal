@@ -44,6 +44,29 @@ export type PluginLedgerEntry = {
   tombstoned?: boolean
   /** Execution trust; absent = 'sandboxed' for non-bootstrap plugins. */
   trust?: PluginTrustLevel
+  /**
+   * What the user agreed to when they installed (or last reviewed) a
+   * community plugin, or any plugin with remote panels. An update that asks
+   * for more runs with this subset until the user approves the rest. See
+   * `plugin-consent.ts`.
+   */
+  consent?: PluginConsent
+}
+
+/** The permissions a plugin asks for, in the terms the install sheet shows. */
+export type PluginPermissions = {
+  /** Network hosts from `manifest.network.hosts`. */
+  hosts: Array<string>
+  /** Ids of panels declared `render: 'remote'`. */
+  panels: Array<string>
+  /** Workspace context those panels read, e.g. `workspace:active-pair`. */
+  context: Array<string>
+}
+
+export type PluginConsent = PluginPermissions & {
+  /** The version the user approved. */
+  version: string
+  approvedAt: number
 }
 
 export type PluginLedger = Record<string, PluginLedgerEntry>
@@ -95,10 +118,23 @@ export function upsertLedgerEntry(
     tombstoned: entry.tombstoned ?? false,
     // Trust survives reinstalls/updates unless explicitly changed.
     trust: entry.trust ?? prev?.trust,
+    // So does consent: an update never widens it by itself.
+    consent: entry.consent ?? prev?.consent,
   }
   ledger[entry.pluginId] = merged
   saveLedger(ledger)
   return merged
+}
+
+export function setLedgerConsent(
+  pluginId: string,
+  consent: PluginConsent,
+): void {
+  const ledger = getLedger()
+  const entry = ledger[pluginId]
+  if (!entry) return
+  entry.consent = consent
+  saveLedger(ledger)
 }
 
 export function setLedgerEnabled(pluginId: string, enabled: boolean): void {
@@ -201,6 +237,12 @@ const MAIN_REALM_CAPABILITIES = new Set([
  * (panels / status-bar items / settings pages) or a capability that renders
  * components. Such plugins require an explicit full-trust grant; they cannot be
  * sandboxed (workers have no DOM, React, or host import map).
+ *
+ * The one exception is a panel declared `render: 'remote'`: it renders inside
+ * the sandbox worker with `@pairlens/plugin-ui` and the terminal draws it from
+ * a closed element list, so no plugin code reaches the page. A plugin whose
+ * panels are ALL remote stays sandboxed. One React panel among them still
+ * needs full trust, because that one runs on the page.
  */
 export function pluginRequiresFullTrust(manifest: {
   contributes?: {
@@ -211,12 +253,20 @@ export function pluginRequiresFullTrust(manifest: {
   capabilities?: Array<{ id: string }>
 }): boolean {
   const c = manifest.contributes
-  if (c?.panels?.length || c?.statusBarItems?.length || c?.settings?.length) {
-    return true
-  }
+  if (c?.statusBarItems?.length || c?.settings?.length) return true
+  if (c?.panels?.some((panel) => !isRemotePanelEntry(panel))) return true
   return (
     manifest.capabilities?.some((cap) => MAIN_REALM_CAPABILITIES.has(cap.id)) ??
     false
+  )
+}
+
+/** A manifest panel entry that renders from the sandbox (remote UI). */
+export function isRemotePanelEntry(panel: unknown): boolean {
+  return (
+    typeof panel === 'object' &&
+    panel !== null &&
+    (panel as { render?: unknown }).render === 'remote'
   )
 }
 

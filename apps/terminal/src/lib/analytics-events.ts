@@ -358,6 +358,36 @@ export interface AnalyticsEvents {
   plugin_installed: { plugin_id: string }
   plugin_uninstalled: { plugin_id: string }
   plugin_toggled: { plugin_id: string; enabled: boolean }
+  /**
+   * The install sheet for a community plugin, or any plugin with its own
+   * panes, was answered. Says whether the warning costs installs, and how
+   * many of those plugins bring UI.
+   */
+  plugin_install_consent: {
+    plugin_id: string
+    outcome: 'approved' | 'declined'
+    community: boolean
+    remote_panels: number
+  }
+  /** An update asked for more access and the user answered the review. */
+  plugin_permissions_reviewed: {
+    plugin_id: string
+    outcome: 'approved' | 'declined'
+  }
+  /**
+   * A plugin pane was stopped by the terminal. `reason` is the budget or
+   * contract it broke; a rising count for one plugin is a broken plugin.
+   */
+  plugin_panel_faulted: {
+    plugin_id: string
+    reason:
+      | 'invalid'
+      | 'too-busy'
+      | 'too-large'
+      | 'unresponsive'
+      | 'crashed'
+      | 'stopped'
+  }
   /** Exchange API credentials saved locally. Venue id only — never keys. */
   venue_connected: { venue: string }
   venue_disconnected: { venue: string }

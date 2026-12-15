@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "{{family}}のプラグインをすべて有効または無効にする",
-    "familyToggleFailed": "一部の{{family}}プラグインを変更できませんでした"
+    "familyToggleFailed": "一部の{{family}}プラグインを変更できませんでした",
+    "installConsent": {
+      "title": "{{name}} をインストールしますか？",
+      "reviewTitle": "{{name}} が追加のアクセスを求めています",
+      "reviewDescription": "アップデートが以下のアクセスを求めています。許可するまで、プラグインは以前に承認した範囲で動作します。",
+      "community": "{{user}} によるコミュニティプラグインです。Pairlens が公開ソースからビルドしましたが、その動作は誰も監査していません。",
+      "publisher": "発行元：{{author}}",
+      "panes": "追加するペイン",
+      "sees": "見られる情報",
+      "seesPair": "各ペインが追従しているペア",
+      "seesNothing": "ターミナルの情報は見られません",
+      "connects": "接続先",
+      "connectsNone": "ネットワークアクセスなし",
+      "cannot": "できないこと",
+      "cannotBody": "API キーやウォレットの読み取り、注文、残高やポジションの閲覧、ページ上でのコード実行はできません。ペインは Pairlens が自身のコンポーネントで描画します。",
+      "install": "インストール",
+      "allow": "許可",
+      "mismatch": "{{name}} は承認した範囲を超えるアクセスを求めたため、インストールされませんでした。もう一度インストールして新しい要求を確認してください。"
+    },
+    "permissionsReview": {
+      "badge": "要確認",
+      "button": "アクセスを確認",
+      "approvedToast": "アクセスを許可しました。適用するには再起動してください。"
+    }
+  },
+  "remotePanel": {
+    "badge": "プラグイン",
+    "retry": "再試行",
+    "stoppedTitle": "{{name}} が停止しました",
+    "reason": {
+      "invalid": "ターミナルが許可していないものを描画しようとしました。",
+      "too-busy": "ターミナルが許可するより速く更新しました。",
+      "too-large": "ターミナルが許可するより多くのデータを一度に送りました。",
+      "unresponsive": "応答しなくなりました。",
+      "crashed": "エラーが発生しました。",
+      "stopped": "プラグインは実行されていません。"
+    },
+    "openLink": {
+      "title": "このリンクを開きますか？",
+      "description": "{{name}} がブラウザで {{host}} のページを開こうとしています。",
+      "open": "開く"
+    }
   },
   "search": {
     "placeholder": "何でも検索...",

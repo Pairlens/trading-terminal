@@ -5,7 +5,7 @@ group: institutions
 order: 2
 eyebrow: For institutions
 updated: 15 DEC 2026
-readTime: 6 min read
+readTime: 7 min read
 ---
 
 Pairlens is designed so the sensitive parts of a trading setup, keys and order
@@ -67,16 +67,33 @@ per-plugin grant a user makes, never a default.
 
 Community-tier plugins are clamped to the sandbox permanently. A community
 plugin that requests main-app privileges is refused at install rather than
-presented as a choice.
+presented as a choice. Their code also loads under a stricter policy: `eval`,
+the `Function` constructors, string timers and blob URLs are locked before the
+module runs, and the terminal refuses to load the module unless the worker
+confirms the locks hold. Dynamic `import()` is syntax and cannot be locked, so
+the registry refuses any bundle that still contains one.
+
+**Plugin panes.** A community plugin can bring panes without leaving the
+sandbox. The pane renders in the worker with `@pairlens/plugin-ui` and streams
+a tree of elements to the terminal, which validates every element, property
+and URL against a closed schema and draws it with host components. Commit
+rate, size, node count and depth are budgeted, a heartbeat catches a hung
+worker, and actions such as opening a link need a recent user gesture and a
+confirmation that shows the domain.
+
+**Consent.** The user approves a community plugin's hosts, panes and context
+at install. The sandbox enforces the intersection of what the manifest
+declares and what the user approved, so an update that asks for more runs
+inside the old grant until the user reviews it.
 
 **Build integrity.** The registry builds community source itself, and the
 build cannot run that source. It is parsed with the TypeScript compiler first:
 no import attributes (a bundler macro would execute at build time), no
-`require`, no value imports from outside the submission folder, and no
-`package.json`, nested `tsconfig.json` or symlinks that could steer
-resolution. The bundler then runs in a child process with an empty
-environment, so the signing keys are not in reach, and the registry refuses
-any bundle that still imports something at run time. See
+`require`, no value imports from outside the submission folder other than
+`@pairlens/plugin-ui`, and no `package.json`, nested `tsconfig.json` or
+symlinks that could steer resolution. The bundler then runs in a child process
+with an empty environment, so the signing keys are not in reach, and the
+registry refuses any bundle that still imports something at run time. See
 `apps/registry/src/community-policy.ts`.
 
 The Python indicator runtime carries the same guard with a fixed allowlist

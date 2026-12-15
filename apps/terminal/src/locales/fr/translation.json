@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "Activer ou désactiver tous les plugins {{family}}",
-    "familyToggleFailed": "Certains plugins {{family}} n’ont pas pu être modifiés"
+    "familyToggleFailed": "Certains plugins {{family}} n’ont pas pu être modifiés",
+    "installConsent": {
+      "title": "Installer {{name}} ?",
+      "reviewTitle": "{{name}} demande plus d'accès",
+      "reviewDescription": "Une mise à jour demande l'accès ci-dessous. Tant que vous ne l'autorisez pas, le plugin continue avec ce que vous aviez approuvé.",
+      "community": "Un plugin communautaire de {{user}}. Pairlens l'a compilé à partir d'un code public, mais personne n'a audité ce qu'il fait.",
+      "publisher": "Publié par {{author}}.",
+      "panes": "Ajoute des panneaux",
+      "sees": "Peut voir",
+      "seesPair": "La paire suivie par chacun de ses panneaux",
+      "seesNothing": "Rien de votre terminal",
+      "connects": "Peut se connecter à",
+      "connectsNone": "Aucun accès réseau",
+      "cannot": "Ne peut pas",
+      "cannotBody": "Lire vos clés API ou vos wallets, passer des ordres, voir vos soldes ou vos positions, ni exécuter du code sur la page. Pairlens dessine ses panneaux avec ses propres composants.",
+      "install": "Installer",
+      "allow": "Autoriser",
+      "mismatch": "{{name}} demande plus que ce que vous avez approuvé, il n'a donc pas été installé. Installez-le à nouveau pour examiner la nouvelle demande."
+    },
+    "permissionsReview": {
+      "badge": "À examiner",
+      "button": "Examiner l'accès",
+      "approvedToast": "Accès autorisé. Redémarrez pour l'appliquer."
+    }
+  },
+  "remotePanel": {
+    "badge": "Plugin",
+    "retry": "Réessayer",
+    "stoppedTitle": "{{name}} s'est arrêté",
+    "reason": {
+      "invalid": "Il a tenté d'afficher quelque chose que le terminal n'autorise pas.",
+      "too-busy": "Il s'est mis à jour plus vite que le terminal ne l'autorise.",
+      "too-large": "Il a envoyé plus de données d'un coup que le terminal ne l'autorise.",
+      "unresponsive": "Il ne répond plus.",
+      "crashed": "Il a rencontré une erreur.",
+      "stopped": "Le plugin ne tourne plus."
+    },
+    "openLink": {
+      "title": "Ouvrir ce lien ?",
+      "description": "{{name}} veut ouvrir une page de {{host}} dans votre navigateur.",
+      "open": "Ouvrir"
+    }
   },
   "search": {
     "placeholder": "Rechercher quelque chose...",

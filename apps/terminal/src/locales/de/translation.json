@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "Alle {{family}}-Plugins aktivieren oder deaktivieren",
-    "familyToggleFailed": "Einige {{family}}-Plugins konnten nicht geändert werden"
+    "familyToggleFailed": "Einige {{family}}-Plugins konnten nicht geändert werden",
+    "installConsent": {
+      "title": "{{name}} installieren?",
+      "reviewTitle": "{{name}} möchte mehr Zugriff",
+      "reviewDescription": "Ein Update fragt nach dem Zugriff unten. Bis du ihn erlaubst, läuft das Plugin mit dem weiter, was du vorher freigegeben hast.",
+      "community": "Ein Community-Plugin von {{user}}. Pairlens hat es aus öffentlichem Quellcode gebaut, aber niemand hat geprüft, was es tut.",
+      "publisher": "Veröffentlicht von {{author}}.",
+      "panes": "Fügt Panels hinzu",
+      "sees": "Kann sehen",
+      "seesPair": "Das Paar, dem jedes seiner Panels folgt",
+      "seesNothing": "Nichts aus deinem Terminal",
+      "connects": "Kann sich verbinden mit",
+      "connectsNone": "Kein Netzwerkzugriff",
+      "cannot": "Kann nicht",
+      "cannotBody": "Deine API-Schlüssel oder Wallets lesen, Orders platzieren, deine Guthaben oder Positionen sehen oder Code auf der Seite ausführen. Pairlens zeichnet seine Panels mit eigenen Komponenten.",
+      "install": "Installieren",
+      "allow": "Erlauben",
+      "mismatch": "{{name}} fragt nach mehr, als du freigegeben hast, deshalb wurde es nicht installiert. Installiere es erneut, um die neue Anfrage zu prüfen."
+    },
+    "permissionsReview": {
+      "badge": "Prüfung nötig",
+      "button": "Zugriff prüfen",
+      "approvedToast": "Zugriff erlaubt. Starte neu, um ihn zu übernehmen."
+    }
+  },
+  "remotePanel": {
+    "badge": "Plugin",
+    "retry": "Erneut versuchen",
+    "stoppedTitle": "{{name}} wurde angehalten",
+    "reason": {
+      "invalid": "Es wollte etwas zeichnen, das das Terminal nicht erlaubt.",
+      "too-busy": "Es hat sich schneller aktualisiert, als das Terminal erlaubt.",
+      "too-large": "Es hat auf einmal mehr Daten gesendet, als das Terminal erlaubt.",
+      "unresponsive": "Es reagiert nicht mehr.",
+      "crashed": "Es ist auf einen Fehler gestoßen.",
+      "stopped": "Das Plugin läuft nicht mehr."
+    },
+    "openLink": {
+      "title": "Diesen Link öffnen?",
+      "description": "{{name}} möchte eine Seite auf {{host}} in deinem Browser öffnen.",
+      "open": "Öffnen"
+    }
   },
   "search": {
     "placeholder": "Alles durchsuchen...",

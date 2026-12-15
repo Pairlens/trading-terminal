@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What a community submission may contain, what its source may import, and
- * what the built bundle may still reference.
+ * What a community submission may contain, what its source may import, what
+ * its manifest may contribute, and what the built bundle may still reference.
  *
  * Two places run untrusted community code, and this file guards both.
  *
@@ -14,20 +14,26 @@
  *    built until the source passes a parse with the TypeScript compiler (a
  *    parser that executes nothing): no import attributes at all, no
  *    `require`, no `import.meta`, no dynamic `import()`, and every import
- *    either relative and inside the submission folder or type-only. The
- *    folder itself may only hold a short list of file kinds: no symlinks, no
- *    `package.json` or nested `tsconfig.json` whose fields would steer
- *    resolution, no dotfiles, no `node_modules`.
+ *    either relative and inside the submission folder or one of a short list
+ *    of packages. The folder itself may only hold a short list of file kinds:
+ *    no symlinks, no `package.json` or nested `tsconfig.json` whose fields
+ *    would steer resolution, no dotfiles, no `node_modules`.
  *
  * 2. The user's terminal, at run time. The built bundle must be one module
  *    with no imports of any kind left in it, because a sandboxed plugin that
- *    can `import()` a URL loads code nobody reviewed, and module loading does
- *    not go through the worker's network allowlist.
+ *    can `import()` a URL can load code nobody reviewed. The terminal locks
+ *    `eval` and `Function` before a community module runs; this scan is the
+ *    other half, since `import()` is syntax and cannot be locked.
  */
 import { lstat, readFile, readdir } from 'node:fs/promises'
+import { brotliCompressSync } from 'node:zlib'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { init as initLexer, parse as lexModule } from 'es-module-lexer'
 import ts from 'typescript'
+import { REMOTE_UI_LIMITS } from '@pairlens/plugin-ui/schema'
+import { VALID_CAPABILITY_IDS } from '@pairlens/shared/plugin-manifest-schema'
+import { PANE_CATEGORY_DEFINITIONS } from '@pairlens/shared/pane-categories'
+import type { PluginManifest } from '@pairlens/shared/plugin-types'
 
 // ── Folder layout ───────────────────────────────────────────────────
 
@@ -45,7 +51,7 @@ const ROOT_FILES = new Set([
 const SOURCE_DIR = 'src'
 
 /** Extensions allowed under `src/`. */
-const SOURCE_EXTENSIONS = new Set(['.ts', '.json', '.md', '.txt'])
+const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.json', '.md', '.txt'])
 
 /** File names that steer module resolution, refused wherever they appear. */
 const RESOLUTION_FILES = new Set([
@@ -91,7 +97,7 @@ export async function checkCommunityRoot(
 export type SubmissionFiles = {
   /** Source files to parse, absolute paths. */
   code: Array<string>
-  /** The entry, `src/index.ts`, absolute. */
+  /** The entry, `src/index.ts` or `src/index.tsx`, absolute. */
   entry: string | null
 }
 
@@ -162,7 +168,7 @@ export async function checkSubmissionFiles(
         )
         continue
       }
-      if (ext === '.ts') code.push(path)
+      if (ext === '.ts' || ext === '.tsx') code.push(path)
     }
   }
 
@@ -182,21 +188,27 @@ export async function checkSubmissionFiles(
     )
   }
 
-  const entry = join(root, SOURCE_DIR, 'index.ts')
-  if (!code.includes(entry)) {
-    errors.push('src/index.ts entry file is missing')
-    return { code, entry: null }
+  const entries = ['index.ts', 'index.tsx']
+    .map((name) => join(root, SOURCE_DIR, name))
+    .filter((path) => code.includes(path))
+  if (entries.length === 0) {
+    errors.push('src/index.ts (or src/index.tsx) entry file is missing')
+  } else if (entries.length > 1) {
+    errors.push('keep one entry: src/index.ts or src/index.tsx, not both')
   }
-  return { code, entry }
+  return { code, entry: entries.length === 1 ? entries[0] : null }
 }
 
 // ── tsconfig.json ───────────────────────────────────────────────────
 
+/** The only JSX source a community plugin builds against. */
+export const COMMUNITY_JSX_IMPORT_SOURCE = '@pairlens/plugin-ui'
+
 /**
  * Compiler options a submission's tsconfig may set. Everything that steers
  * module resolution (`paths`, `baseUrl`, `rootDirs`, `extends`, ...) or names
- * a JSX factory or import source is refused: the bundler honors those, so they
- * would let a submission point an allowed import somewhere else.
+ * a JSX factory is refused: the bundler honors those, so they would let a
+ * submission point an allowed import somewhere else.
  */
 const TSCONFIG_COMPILER_OPTIONS = new Set([
   'target',
@@ -204,6 +216,8 @@ const TSCONFIG_COMPILER_OPTIONS = new Set([
   'moduleResolution',
   'lib',
   'types',
+  'jsx',
+  'jsxImportSource',
   'strict',
   'skipLibCheck',
   'noEmit',
@@ -248,30 +262,47 @@ export async function checkSubmissionTsconfig(
     errors.push('tsconfig.json: "compilerOptions" must be an object')
     return
   }
-  for (const key of Object.keys(options)) {
+  for (const [key, value] of Object.entries(options)) {
     if (!TSCONFIG_COMPILER_OPTIONS.has(key)) {
       errors.push(`tsconfig.json: compilerOptions.${key} is not allowed`)
+    } else if (
+      key === 'jsxImportSource' &&
+      value !== COMMUNITY_JSX_IMPORT_SOURCE
+    ) {
+      errors.push(
+        `tsconfig.json: compilerOptions.jsxImportSource must be "${COMMUNITY_JSX_IMPORT_SOURCE}"`,
+      )
+    } else if (
+      key === 'jsx' &&
+      typeof value === 'string' &&
+      !['react-jsx', 'react-jsxdev'].includes(value.toLowerCase())
+    ) {
+      errors.push('tsconfig.json: compilerOptions.jsx must be "react-jsx"')
     }
   }
 }
 
 // ── Source ──────────────────────────────────────────────────────────
 
-/**
- * Packages a community plugin may import values from. None yet: a community
- * plugin is its own source plus type-only imports.
- */
-export const COMMUNITY_VALUE_PACKAGES: ReadonlyArray<string> = []
+/** Packages a community plugin may import values from. */
+export const COMMUNITY_VALUE_PACKAGES: ReadonlyArray<string> = [
+  '@pairlens/plugin-ui',
+]
 
 /** Type-only imports are erased before bundling; Pairlens types are fine. */
 const TYPE_PACKAGE_RE = /^@pairlens\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/
 
-const RELATIVE_EXTENSIONS = new Set(['', '.ts', '.js', '.json', '.txt'])
+const RELATIVE_EXTENSIONS = new Set(['', '.ts', '.tsx', '.js', '.json', '.txt'])
 
 /** Suggestions for the imports authors reach for first. */
 const IMPORT_HINTS: Record<string, string> = {
-  react: 'community plugins run in a worker and cannot render React',
-  '@pairlens/ui': 'host components are not importable from the sandbox',
+  react:
+    'build panes with @pairlens/plugin-ui, which brings its own JSX runtime',
+  'react/jsx-runtime':
+    'set "jsxImportSource": "@pairlens/plugin-ui" in tsconfig.json',
+  preact: 'import hooks and components from @pairlens/plugin-ui',
+  '@pairlens/ui':
+    'host components are not importable; use the components in @pairlens/plugin-ui',
   '@pairlens/plugin-sdk': 'use `import type` for SDK types',
 }
 
@@ -293,7 +324,7 @@ function checkSpecifier(
       return `"${spec}": imports must stay inside the submission folder`
     }
     if (!RELATIVE_EXTENSIONS.has(extname(target))) {
-      return `"${spec}": only .ts, .json and .txt files can be imported`
+      return `"${spec}": only .ts, .tsx, .json and .txt files can be imported`
     }
     return null
   }
@@ -315,12 +346,13 @@ export function checkSourceText(
   errors: Array<string>,
 ): void {
   const rel = relative(root, file)
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   const source = ts.createSourceFile(
     file,
     text,
     ts.ScriptTarget.Latest,
     true,
-    ts.ScriptKind.TS,
+    kind,
   )
   const report = (node: ts.Node, message: string) => {
     const { line } = source.getLineAndCharacterOfPosition(node.getStart())
@@ -342,7 +374,9 @@ export function checkSourceText(
 
   // Bundler directives that live in comments.
   if (/@jsx(?:ImportSource|Runtime|Frag)?\b/.test(text)) {
-    errors.push(`${rel}: @jsx pragmas are not allowed`)
+    errors.push(
+      `${rel}: @jsx pragmas are not allowed; set jsxImportSource in tsconfig.json`,
+    )
   }
   if (/\/\/\s*@bun\b/.test(text)) {
     errors.push(`${rel}: the // @bun pragma is not allowed`)
@@ -411,7 +445,114 @@ export async function checkSubmissionSource(
   }
 }
 
+// ── Manifest contributions ──────────────────────────────────────────
+
+/**
+ * Capabilities whose consumers render the plugin's own components on the
+ * page. They need full trust, which a community plugin never gets, so a
+ * submission declaring one would list fine and then fail to install.
+ */
+export const COMMUNITY_MAIN_REALM_CAPABILITIES: ReadonlyArray<string> = [
+  'workflow:step-types',
+  'notification:channel',
+]
+
+/** The workspace context a remote panel may ask for. */
+export const REMOTE_PANEL_CONTEXT: ReadonlyArray<string> = [
+  'workspace:active-pair',
+]
+
+export const MAX_COMMUNITY_PANELS = 8
+const PANEL_ID_RE = /^[A-Za-z0-9._-]{1,64}$/
+
+/** True when the manifest brings remote panels. */
+export function hasRemotePanels(manifest: PluginManifest): boolean {
+  return (manifest.contributes?.panels?.length ?? 0) > 0
+}
+
+/**
+ * What a community manifest may contribute. Panels must be remote panels
+ * (they render in the sandbox from Pairlens components); anything that would
+ * put plugin code on the page is refused here, with a reason, instead of
+ * being listed and then failing at install.
+ */
+export function checkCommunityContributions(
+  manifest: PluginManifest,
+  errors: Array<string>,
+): void {
+  for (const cap of manifest.capabilities) {
+    if (COMMUNITY_MAIN_REALM_CAPABILITIES.includes(cap.id)) {
+      errors.push(
+        `capability "${cap.id}" renders on the page and needs full trust, which community plugins never get`,
+      )
+    }
+  }
+  const contributes = manifest.contributes
+  if (!contributes) return
+  if (contributes.statusBarItems?.length) {
+    errors.push(
+      'contributes.statusBarItems is not available to community plugins; use a remote panel',
+    )
+  }
+  if (contributes.settings?.length) {
+    errors.push(
+      'contributes.settings is not available to community plugins; use manifest config fields',
+    )
+  }
+
+  const panels = contributes.panels ?? []
+  if (panels.length > MAX_COMMUNITY_PANELS) {
+    errors.push(
+      `at most ${MAX_COMMUNITY_PANELS} panels per community plugin (found ${panels.length})`,
+    )
+  }
+  const categories = PANE_CATEGORY_DEFINITIONS.map((c) => c.id)
+  const seen = new Set<string>()
+  panels.forEach((panel, i) => {
+    const where = `contributes.panels[${i}]`
+    if ((panel as { render?: unknown }).render !== 'remote') {
+      errors.push(
+        `${where}: community panels must set "render": "remote" and be built with @pairlens/plugin-ui`,
+      )
+    }
+    if (typeof panel.id !== 'string' || !PANEL_ID_RE.test(panel.id)) {
+      errors.push(
+        `${where}: "id" must be 1 to 64 letters, digits, ".", "_" or "-"`,
+      )
+    } else if (seen.has(panel.id)) {
+      errors.push(`${where}: duplicate panel id "${panel.id}"`)
+    } else {
+      seen.add(panel.id)
+    }
+    if (panel.labelKey !== undefined || panel.descriptionKey !== undefined) {
+      errors.push(
+        `${where}: labelKey and descriptionKey are for bundled plugins; put translations in "label" and "description"`,
+      )
+    }
+    if (!categories.includes(panel.category)) {
+      errors.push(
+        `${where}: "category" must be one of ${categories.join(', ')}`,
+      )
+    }
+    for (const req of panel.requires ?? []) {
+      if (REMOTE_PANEL_CONTEXT.includes(req)) continue
+      if (req.startsWith('workspace:')) {
+        errors.push(
+          `${where}: "${req}" is not available to plugin panes (only ${REMOTE_PANEL_CONTEXT.join(', ')})`,
+        )
+      } else if (
+        !(VALID_CAPABILITY_IDS as ReadonlyArray<string>).includes(req)
+      ) {
+        errors.push(`${where}: unknown requirement "${req}"`)
+      }
+    }
+  })
+}
+
 // ── Built bundle ────────────────────────────────────────────────────
+
+/** Compressed size cap for a plugin that brings panes. */
+export const MAX_REMOTE_UI_BROTLI_BYTES = REMOTE_UI_LIMITS.maxBundleBrotliBytes
 
 /**
  * Check the bytes the registry is about to sign. They must be one module
@@ -445,4 +586,9 @@ export async function checkBuiltModule(
       )
     }
   }
+}
+
+/** Brotli size of a built bundle, as the user's download sees it. */
+export function brotliSize(code: string | Uint8Array): number {
+  return brotliCompressSync(code).length
 }

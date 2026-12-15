@@ -6,6 +6,7 @@ import {
   Columns3,
   GripVertical,
   Link2,
+  PlugZap,
   Unlink,
   Variable,
   X,
@@ -34,6 +35,7 @@ import {
   useOptionalWorkspaceVariables,
   useWorkspaceVariables,
 } from '@/lib/layout/workspace-variables-context'
+import { localizedText } from '@/lib/plugin-text'
 
 type LayoutPaneWrapperProps = {
   paneId: string
@@ -112,7 +114,11 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
   const boundWalletVar = pane?.bindings?.['active-wallet']
   const boundTimeframeVar = pane?.bindings?.['active-timeframe']
 
-  const paneLabel = def ? t(def.labelKey) : paneType
+  // Third-party panes carry their name inline (they cannot add a catalog
+  // key), so the key falls back to it rather than printing itself.
+  const paneLabel = def
+    ? t(def.labelKey, { defaultValue: localizedText(def.label) ?? paneType })
+    : paneType
 
   return (
     <div
@@ -142,6 +148,12 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
             >
               {paneLabel}
             </span>
+            {def?.remote && (
+              <PaneHeaderBadge>
+                <PlugZap className="size-2.5" />
+                {t('remotePanel.badge')}
+              </PaneHeaderBadge>
+            )}
             {/* Variable binding badge */}
             {boundVar && (
               <PaneHeaderBadge>

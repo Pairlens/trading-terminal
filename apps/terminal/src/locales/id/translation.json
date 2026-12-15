@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "Aktifkan atau nonaktifkan semua plugin {{family}}",
-    "familyToggleFailed": "Beberapa plugin {{family}} tidak dapat diubah"
+    "familyToggleFailed": "Beberapa plugin {{family}} tidak dapat diubah",
+    "installConsent": {
+      "title": "Pasang {{name}}?",
+      "reviewTitle": "{{name}} meminta akses lebih",
+      "reviewDescription": "Sebuah pembaruan meminta akses di bawah. Sampai Anda mengizinkannya, plugin tetap berjalan dengan akses yang Anda setujui sebelumnya.",
+      "community": "Plugin komunitas dari {{user}}. Pairlens membangunnya dari kode sumber publik, tetapi belum ada yang mengaudit apa yang dilakukannya.",
+      "publisher": "Diterbitkan oleh {{author}}.",
+      "panes": "Menambahkan panel",
+      "sees": "Dapat melihat",
+      "seesPair": "Pair yang diikuti setiap panelnya",
+      "seesNothing": "Tidak ada apa pun dari terminal Anda",
+      "connects": "Dapat terhubung ke",
+      "connectsNone": "Tanpa akses jaringan",
+      "cannot": "Tidak dapat",
+      "cannotBody": "Membaca API key atau wallet Anda, memasang order, melihat saldo atau posisi Anda, atau menjalankan kode di halaman. Pairlens menggambar panelnya dengan komponen Pairlens sendiri.",
+      "install": "Pasang",
+      "allow": "Izinkan",
+      "mismatch": "{{name}} meminta lebih dari yang Anda setujui, jadi tidak dipasang. Pasang lagi untuk meninjau permintaan barunya."
+    },
+    "permissionsReview": {
+      "badge": "Perlu ditinjau",
+      "button": "Tinjau akses",
+      "approvedToast": "Akses diizinkan. Mulai ulang untuk menerapkannya."
+    }
+  },
+  "remotePanel": {
+    "badge": "Plugin",
+    "retry": "Coba lagi",
+    "stoppedTitle": "{{name}} berhenti",
+    "reason": {
+      "invalid": "Plugin mencoba menampilkan sesuatu yang tidak diizinkan terminal.",
+      "too-busy": "Plugin memperbarui lebih cepat dari yang diizinkan terminal.",
+      "too-large": "Plugin mengirim lebih banyak data sekaligus dari yang diizinkan terminal.",
+      "unresponsive": "Plugin berhenti merespons.",
+      "crashed": "Plugin mengalami error.",
+      "stopped": "Plugin tidak lagi berjalan."
+    },
+    "openLink": {
+      "title": "Buka tautan ini?",
+      "description": "{{name}} ingin membuka halaman di {{host}} pada browser Anda.",
+      "open": "Buka"
+    }
   },
   "search": {
     "placeholder": "Cari apa saja...",

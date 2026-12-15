@@ -98,6 +98,7 @@ export class DynamicPaneRegistry {
         requires: panel.requires,
         requiredAccessLevel: panel.requiredAccessLevel,
         requiresDesktop: panel.requiresDesktop,
+        remote: panel.render === 'remote' ? true : undefined,
       }
 
       this.entries.set(typeKey, { definition, component, pluginId })

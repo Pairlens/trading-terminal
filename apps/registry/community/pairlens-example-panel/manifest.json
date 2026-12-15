@@ -1,0 +1,29 @@
+{
+  "id": "pairlens-example-panel",
+  "name": "Mentions Example",
+  "version": "0.1.0",
+  "author": "Pairlens",
+  "description": "A working template for community plugins with a pane of their own: Hacker News stories that mention the pair you are looking at",
+  "homepage": "https://pairlens.finance",
+  "icon": "MessagesSquare",
+  "capabilities": [],
+  "config": {},
+  "network": { "hosts": ["hn.algolia.com"] },
+  "contributes": {
+    "panels": [
+      {
+        "id": "mentions",
+        "render": "remote",
+        "label": { "en": "HN mentions", "es": "Menciones en HN" },
+        "description": {
+          "en": "Hacker News stories that mention the pair you are looking at",
+          "es": "Historias de Hacker News que mencionan el par que estás mirando"
+        },
+        "icon": "MessagesSquare",
+        "category": "ai-research",
+        "requires": ["workspace:active-pair"],
+        "minHeight": 240
+      }
+    ]
+  }
+}

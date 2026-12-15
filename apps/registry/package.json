@@ -16,6 +16,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@pairlens/plugin-ui": "workspace:*",
     "@pairlens/plugins": "workspace:*",
     "@pairlens/shared": "workspace:*",
     "es-module-lexer": "^2.3.0",

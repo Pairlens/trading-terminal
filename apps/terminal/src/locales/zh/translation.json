@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "启用或停用所有{{family}}插件",
-    "familyToggleFailed": "部分{{family}}插件无法更改"
+    "familyToggleFailed": "部分{{family}}插件无法更改",
+    "installConsent": {
+      "title": "安装 {{name}}？",
+      "reviewTitle": "{{name}} 请求更多访问权限",
+      "reviewDescription": "一项更新请求以下访问权限。在你允许之前，插件会继续按你之前批准的范围运行。",
+      "community": "来自 {{user}} 的社区插件。Pairlens 用公开源码构建了它，但没有人审计过它的行为。",
+      "publisher": "发布者：{{author}}",
+      "panes": "添加面板",
+      "sees": "可以看到",
+      "seesPair": "它的每个面板所跟随的交易对",
+      "seesNothing": "看不到终端里的任何内容",
+      "connects": "可以连接到",
+      "connectsNone": "无网络访问",
+      "cannot": "不能",
+      "cannotBody": "读取你的 API 密钥或钱包、下单、查看余额或持仓，或在页面上运行代码。它的面板由 Pairlens 用自己的组件绘制。",
+      "install": "安装",
+      "allow": "允许",
+      "mismatch": "{{name}} 请求的权限超出了你的批准范围，因此没有安装。重新安装即可查看新的请求。"
+    },
+    "permissionsReview": {
+      "badge": "需要审核",
+      "button": "审核访问权限",
+      "approvedToast": "已允许访问。重启以应用。"
+    }
+  },
+  "remotePanel": {
+    "badge": "插件",
+    "retry": "重试",
+    "stoppedTitle": "{{name}} 已停止",
+    "reason": {
+      "invalid": "它试图绘制终端不允许的内容。",
+      "too-busy": "它的更新频率超过了终端的限制。",
+      "too-large": "它一次发送的数据超过了终端的限制。",
+      "unresponsive": "它已停止响应。",
+      "crashed": "它遇到了错误。",
+      "stopped": "插件已不再运行。"
+    },
+    "openLink": {
+      "title": "打开此链接？",
+      "description": "{{name}} 想在浏览器中打开 {{host}} 上的页面。",
+      "open": "打开"
+    }
   },
   "search": {
     "placeholder": "搜索任意内容……",

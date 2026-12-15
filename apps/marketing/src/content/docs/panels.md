@@ -5,7 +5,7 @@ group: traders
 parent: workspaces
 order: 1
 eyebrow: For traders
-updated: 26 AUG 2026
+updated: 15 DEC 2026
 readTime: 12 min read
 ---
 
@@ -321,3 +321,9 @@ order books for four venues side by side.
 Any installed plugin can contribute panels through the plugin system, and they
 appear in the add-panel dialog next to the built-ins with their own category.
 See [plugins](/docs/plugins-for-traders).
+
+Panes from community plugins carry a small **Plugin** badge in their header.
+They look like the rest because the terminal draws them itself, from its own
+components, while the plugin's code stays in its sandbox. If one misbehaves
+(it stops responding, or updates faster than the terminal allows), the pane
+stops and offers a retry instead of slowing the board down.

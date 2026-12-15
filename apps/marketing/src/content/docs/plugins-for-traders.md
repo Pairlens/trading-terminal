@@ -4,7 +4,7 @@ description: Add exchanges, AI providers, panels, indicators and themes, or remo
 group: traders
 order: 9
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 7 min read
 ---
 
@@ -147,9 +147,17 @@ core panels, the first-party AI providers.
 **Community.** Submitted by the community and reviewed lightly. The source
 lives in the Pairlens repo, CI validates it, and the registry builds and signs
 it itself. Community plugins **always** run in the sandbox: they can reach only
-the network hosts they declare, and can never read your exchange keys, touch
-your wallets, or place a trade. A community plugin that asks for full access is
-refused rather than presented as a choice.
+the network hosts they declare and you approve, and can never read your
+exchange keys, touch your wallets, or place a trade. A community plugin that
+asks for full access is refused rather than presented as a choice.
+
+Before a community plugin installs, a sheet shows who published it, the panes
+it adds, whether those panes can see the pair you are looking at, and every
+host it can reach. Its panes carry a small **Plugin** badge in their header,
+and the terminal draws them from its own components, so they cannot run code
+on the page. If an update asks for more, it keeps running with what you
+approved before and shows **Needs review** in the Installed tab until you
+allow the rest.
 
 **Third-party.** Published to the registry by a developer with their own
 signing key. Installs sandboxed by default. Full access is an explicit grant

@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "Bật hoặc tắt tất cả plugin {{family}}",
-    "familyToggleFailed": "Không thể thay đổi một số plugin {{family}}"
+    "familyToggleFailed": "Không thể thay đổi một số plugin {{family}}",
+    "installConsent": {
+      "title": "Cài đặt {{name}}?",
+      "reviewTitle": "{{name}} yêu cầu thêm quyền truy cập",
+      "reviewDescription": "Một bản cập nhật yêu cầu quyền truy cập bên dưới. Cho đến khi bạn cho phép, plugin vẫn chạy với những gì bạn đã duyệt trước đó.",
+      "community": "Plugin cộng đồng của {{user}}. Pairlens đã build nó từ mã nguồn công khai, nhưng chưa ai kiểm tra những gì nó làm.",
+      "publisher": "Phát hành bởi {{author}}.",
+      "panes": "Thêm panel",
+      "sees": "Có thể thấy",
+      "seesPair": "Cặp mà mỗi panel của nó đang theo dõi",
+      "seesNothing": "Không gì từ terminal của bạn",
+      "connects": "Có thể kết nối tới",
+      "connectsNone": "Không truy cập mạng",
+      "cannot": "Không thể",
+      "cannotBody": "Đọc API key hoặc ví của bạn, đặt lệnh, xem số dư hoặc vị thế của bạn, hay chạy mã trên trang. Pairlens vẽ các panel của nó bằng component của chính Pairlens.",
+      "install": "Cài đặt",
+      "allow": "Cho phép",
+      "mismatch": "{{name}} yêu cầu nhiều hơn những gì bạn đã duyệt nên chưa được cài. Hãy cài lại để xem xét yêu cầu mới."
+    },
+    "permissionsReview": {
+      "badge": "Cần xem xét",
+      "button": "Xem xét quyền truy cập",
+      "approvedToast": "Đã cho phép truy cập. Khởi động lại để áp dụng."
+    }
+  },
+  "remotePanel": {
+    "badge": "Plugin",
+    "retry": "Thử lại",
+    "stoppedTitle": "{{name}} đã dừng",
+    "reason": {
+      "invalid": "Nó cố vẽ thứ mà terminal không cho phép.",
+      "too-busy": "Nó cập nhật nhanh hơn mức terminal cho phép.",
+      "too-large": "Nó gửi một lần nhiều dữ liệu hơn mức terminal cho phép.",
+      "unresponsive": "Nó đã ngừng phản hồi.",
+      "crashed": "Nó gặp lỗi.",
+      "stopped": "Plugin không còn chạy nữa."
+    },
+    "openLink": {
+      "title": "Mở liên kết này?",
+      "description": "{{name}} muốn mở một trang trên {{host}} trong trình duyệt của bạn.",
+      "open": "Mở"
+    }
   },
   "search": {
     "placeholder": "Tìm bất cứ gì...",

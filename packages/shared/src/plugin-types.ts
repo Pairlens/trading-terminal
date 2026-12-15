@@ -372,6 +372,20 @@ export type ContributedPanel = {
    * in place of pretending to work.
    */
   requiresDesktop?: boolean
+  /**
+   * How the panel is drawn.
+   *
+   * Omitted: the plugin ships React components through
+   * `getContributedComponents`. That code runs in the terminal's own realm,
+   * so the plugin needs full trust.
+   *
+   * `'remote'`: the plugin renders with `@pairlens/plugin-ui` inside its
+   * sandbox worker and the terminal draws the result with its own
+   * components, from a closed list of elements. No plugin code runs on the
+   * page, so the plugin stays sandboxed. The only kind a community plugin
+   * may declare.
+   */
+  render?: 'remote'
 }
 
 // ── Workspace contributions ─────────────────────────────────────────
