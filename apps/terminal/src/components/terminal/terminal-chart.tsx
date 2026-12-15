@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
 import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
 import { ChartHud } from './chart-hud'
 import { ChartIndicatorsBar } from './chart-indicators-bar'
@@ -25,6 +25,7 @@ import {
   formatPredictionChartPrice,
 } from '@/lib/format-price'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
+import { useChartQuickMeasure } from '@/hooks/use-chart-quick-measure'
 import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
 
 const noop = () => undefined
@@ -89,6 +90,18 @@ export const TerminalChart = memo(function TerminalChart({
   onChartReady,
 }: TerminalChartProps) {
   const theme = usePairlensChartTheme()
+
+  // Shift+drag measures without arming the Measure tool, and leaves nothing
+  // behind on release. Off while a drawing tool is in hand.
+  const containerRef = useRef<HTMLDivElement>(null)
+  useChartQuickMeasure({
+    containerRef,
+    chartRef,
+    enabled: activeTool === null || activeTool === 'select',
+    magnet: crosshairMode === 'magnet',
+    timeframe,
+    predictionPrices,
+  })
 
   // Compute baseline config from first bar's close price
   const baselineConfig = useMemo(() => {
@@ -163,7 +176,10 @@ export const TerminalChart = memo(function TerminalChart({
   )
 
   return (
-    <div className="relative min-h-0 flex-1 overflow-hidden bg-background">
+    <div
+      ref={containerRef}
+      className="relative min-h-0 flex-1 overflow-hidden bg-background"
+    >
       <FastFinancialChart
         ref={chartRef}
         series={series}

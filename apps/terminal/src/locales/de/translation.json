@@ -2540,6 +2540,10 @@
     "toolFailed": "Tool fehlgeschlagen"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} Kerze",
+      "bars_other": "{{count}} Kerzen"
+    },
     "contextMenu": {
       "addIndicator": "Indikator hinzufügen...",
       "horizontalLineAt": "Horizontale Linie bei {{price}}",

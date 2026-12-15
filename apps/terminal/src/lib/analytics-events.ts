@@ -161,6 +161,11 @@ export interface AnalyticsEvents {
    * says whether the per-class default was accepted or rejected. */
   chart_type_changed: { chart_type: string; asset_class: string }
   drawing_tool_selected: { tool: string }
+  /** A Shift+drag quick measure finished on the desktop chart. Fires once per
+   * measurement that actually moved, never for a plain Shift+click. Carries
+   * nothing: the question is whether the gesture is found at all, next to
+   * `drawing_tool_selected` with `tool: 'measure'`. */
+  chart_quick_measure_used: Record<string, never>
   /** Chart bars were exported to CSV. Shape of the export only — never the
    * instrument, the row count, or anything priced. */
   chart_data_exported: {

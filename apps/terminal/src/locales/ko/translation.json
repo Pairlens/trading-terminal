@@ -2540,6 +2540,10 @@
     "toolFailed": "도구 실행 실패"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "봉 {{count}}개",
+      "bars_other": "봉 {{count}}개"
+    },
     "contextMenu": {
       "addIndicator": "지표 추가...",
       "horizontalLineAt": "{{price}}에 수평선",

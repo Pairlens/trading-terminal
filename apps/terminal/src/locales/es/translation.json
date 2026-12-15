@@ -2540,6 +2540,10 @@
     "toolFailed": "La herramienta falló"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} vela",
+      "bars_other": "{{count}} velas"
+    },
     "contextMenu": {
       "addIndicator": "Agregar indicador...",
       "horizontalLineAt": "Línea horizontal en {{price}}",

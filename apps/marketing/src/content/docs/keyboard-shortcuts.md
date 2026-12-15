@@ -4,7 +4,7 @@ description: Every shortcut in the terminal, on macOS, Windows and Linux, plus t
 group: reference
 order: 3
 eyebrow: Reference
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 3 min read
 ---
 
@@ -81,6 +81,7 @@ it.
 | <kbd>⇧⌘Z</kbd>                            | Redo                                                       |
 | <kbd>Delete</kbd> or <kbd>Backspace</kbd> | Delete the selected drawing                                |
 | <kbd>Esc</kbd>                            | Exit fullscreen, close the picker, or drop the active tool |
+| <kbd>⇧</kbd> + drag                       | Quick measure, gone when you let go                        |
 
 ## Drawing tools
 

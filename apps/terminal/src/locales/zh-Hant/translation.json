@@ -2540,6 +2540,10 @@
     "toolFailed": "工具執行失敗"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} 根K線",
+      "bars_other": "{{count}} 根K線"
+    },
     "contextMenu": {
       "addIndicator": "新增指標…",
       "horizontalLineAt": "在 {{price}} 加上水平線",

@@ -2540,6 +2540,10 @@
     "toolFailed": "Échec de l’outil"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} bougie",
+      "bars_other": "{{count}} bougies"
+    },
     "contextMenu": {
       "addIndicator": "Ajouter un indicateur...",
       "horizontalLineAt": "Ligne horizontale à {{price}}",

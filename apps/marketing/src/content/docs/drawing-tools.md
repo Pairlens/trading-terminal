@@ -5,7 +5,7 @@ group: traders
 parent: chart-panel
 order: 1
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 6 min read
 ---
 
@@ -47,6 +47,12 @@ have any money on the line.
 
 **Measure.** Drag across anything to get the move in price and percent, plus how
 much time it took.
+
+For a quick reading you do not need the tool at all. Hold <kbd>Shift</kbd> and
+drag across the chart: you get the move in price and percent, the number of bars
+and the time between them. Let go and it is gone. Nothing is saved and nothing
+lands on undo. It works whenever no drawing tool is armed, and <kbd>Esc</kbd>
+drops it mid-drag.
 
 **Fibonacci Retracement.** Drag from a swing low to a swing high and it draws
 horizontal levels at 38.2%, 50% and 61.8% of the move. Plenty of traders watch

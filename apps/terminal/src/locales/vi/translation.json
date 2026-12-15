@@ -2540,6 +2540,10 @@
     "toolFailed": "Công cụ thất bại"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} nến",
+      "bars_other": "{{count}} nến"
+    },
     "contextMenu": {
       "addIndicator": "Thêm chỉ báo...",
       "horizontalLineAt": "Đường ngang tại {{price}}",

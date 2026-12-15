@@ -2540,6 +2540,10 @@
     "toolFailed": "Araç başarısız oldu"
   },
   "chart": {
+    "quickMeasure": {
+      "bars_one": "{{count}} mum",
+      "bars_other": "{{count}} mum"
+    },
     "contextMenu": {
       "addIndicator": "Gösterge Ekle...",
       "horizontalLineAt": "{{price}} Seviyesinde Yatay Çizgi",
