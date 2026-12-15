@@ -112,15 +112,27 @@ export const useAiSpotlightStore = create<AiSpotlightStore>((set, get) => ({
     if (!options?.pending && !mounted) return false
 
     if (expiryTimer) clearTimeout(expiryTimer)
-    set({ request: { targetId, expiresAt: Date.now() + durationMs } })
+    const request: SpotlightRequest = {
+      targetId,
+      expiresAt: Date.now() + durationMs,
+    }
+    set({ request })
 
     expiryTimer = setTimeout(() => {
       expiryTimer = null
-      // Guard against retiring a newer request: `highlight` called again
-      // inside the window replaces the timer, but a slow timer that
-      // already fired must not clear what came after it.
-      const current = get().request
-      if (current && current.expiresAt <= Date.now()) set({ request: null })
+      // Retire the request this timer was armed for, and nothing else.
+      // `highlight` called again inside the window replaces the timer,
+      // and a newer request is a different object, so an older timer
+      // can never clear what came after it.
+      //
+      // Identity, not the clock. Comparing `expiresAt` to `Date.now()`
+      // here trusted two clocks to agree: timers run on a monotonic
+      // clock, `Date.now()` on the wall clock, and NTP steps the wall
+      // clock. When the timer fired a moment before the wall clock
+      // caught up, the check failed, nothing re-armed it, and the glow
+      // never retired (a pending one would then light a page minutes
+      // later). A CI runner hit exactly that on 2026-12-15.
+      if (get().request === request) set({ request: null })
     }, durationMs)
 
     return true

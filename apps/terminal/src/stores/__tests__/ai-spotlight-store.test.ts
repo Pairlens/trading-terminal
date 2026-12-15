@@ -1,6 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { afterEach, beforeEach, describe, expect, it, jest } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  spyOn,
+} from 'bun:test'
 
 import {
   SPOTLIGHT_DURATION_MS,
@@ -105,6 +113,28 @@ describe('highlight', () => {
     expect(isLit('pane:chart')).toBe(true)
 
     jest.advanceTimersByTime(1)
+    expect(store().request).toBeNull()
+  })
+
+  it('retires on its own timer even when the wall clock reads short of it', () => {
+    // What actually turned main red on 2026-12-15. The test had slept
+    // 82ms, so the 30ms timer had fired, yet the request was still up:
+    // the store only retired it once `Date.now()` had reached
+    // `expiresAt`, and the runner's wall clock read a moment short.
+    // Timers run on a monotonic clock and `Date.now()` on the wall
+    // clock, which NTP steps. A miss there was never retried, so the
+    // glow stayed up for good.
+    store().registerTarget('a', target('pane:chart'))
+    store().highlight('pane:chart', { durationMs: 30 })
+    const expiresAt = store().request?.expiresAt ?? 0
+
+    const wallClock = spyOn(Date, 'now').mockReturnValue(expiresAt - 1)
+    try {
+      jest.advanceTimersByTime(30)
+    } finally {
+      wallClock.mockRestore()
+    }
+
     expect(store().request).toBeNull()
   })
 
