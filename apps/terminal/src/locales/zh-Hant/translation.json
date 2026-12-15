@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "啟用或停用所有{{family}}外掛",
-    "familyToggleFailed": "部分{{family}}外掛無法變更"
+    "familyToggleFailed": "部分{{family}}外掛無法變更",
+    "installConsent": {
+      "title": "安裝 {{name}}？",
+      "reviewTitle": "{{name}} 要求更多存取權限",
+      "reviewDescription": "一項更新要求以下存取權限。在你允許之前，外掛會繼續依你先前核准的範圍執行。",
+      "community": "來自 {{user}} 的社群外掛。Pairlens 用公開原始碼建置了它，但沒有人稽核過它的行為。",
+      "publisher": "發布者：{{author}}",
+      "panes": "新增面板",
+      "sees": "可以看到",
+      "seesPair": "它的每個面板所追蹤的交易對",
+      "seesNothing": "看不到終端機裡的任何內容",
+      "connects": "可以連線到",
+      "connectsNone": "無網路存取",
+      "cannot": "不能",
+      "cannotBody": "讀取你的 API 金鑰或錢包、下單、查看餘額或部位，或在頁面上執行程式碼。它的面板由 Pairlens 用自己的元件繪製。",
+      "install": "安裝",
+      "allow": "允許",
+      "mismatch": "{{name}} 要求的權限超出你的核准範圍，因此沒有安裝。重新安裝即可檢視新的要求。"
+    },
+    "permissionsReview": {
+      "badge": "需要審核",
+      "button": "審核存取權限",
+      "approvedToast": "已允許存取。重新啟動以套用。"
+    }
+  },
+  "remotePanel": {
+    "badge": "外掛",
+    "retry": "重試",
+    "stoppedTitle": "{{name}} 已停止",
+    "reason": {
+      "invalid": "它試圖繪製終端機不允許的內容。",
+      "too-busy": "它的更新頻率超過了終端機的限制。",
+      "too-large": "它一次傳送的資料超過了終端機的限制。",
+      "unresponsive": "它已停止回應。",
+      "crashed": "它發生了錯誤。",
+      "stopped": "外掛已不再執行。"
+    },
+    "openLink": {
+      "title": "開啟此連結？",
+      "description": "{{name}} 想在瀏覽器中開啟 {{host}} 上的頁面。",
+      "open": "開啟"
+    }
   },
   "search": {
     "placeholder": "搜尋任何內容…",

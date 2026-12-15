@@ -4479,7 +4479,48 @@
       }
     },
     "familyToggleAria": "Włącz lub wyłącz wszystkie wtyczki {{family}}",
-    "familyToggleFailed": "Nie udało się zmienić niektórych wtyczek {{family}}"
+    "familyToggleFailed": "Nie udało się zmienić niektórych wtyczek {{family}}",
+    "installConsent": {
+      "title": "Zainstalować {{name}}?",
+      "reviewTitle": "{{name}} prosi o większy dostęp",
+      "reviewDescription": "Aktualizacja prosi o dostęp opisany poniżej. Dopóki go nie zezwolisz, wtyczka działa z tym, co zatwierdziłeś wcześniej.",
+      "community": "Wtyczka społeczności od {{user}}. Pairlens zbudował ją z publicznego kodu źródłowego, ale nikt nie sprawdził, co robi.",
+      "publisher": "Wydawca: {{author}}.",
+      "panes": "Dodaje panele",
+      "sees": "Widzi",
+      "seesPair": "Parę, którą śledzi każdy z jej paneli",
+      "seesNothing": "Nic z twojego terminala",
+      "connects": "Może łączyć się z",
+      "connectsNone": "Brak dostępu do sieci",
+      "cannot": "Nie może",
+      "cannotBody": "Odczytać twoich kluczy API ani portfeli, składać zleceń, widzieć sald ani pozycji, ani uruchamiać kodu na stronie. Pairlens rysuje jej panele własnymi komponentami.",
+      "install": "Zainstaluj",
+      "allow": "Zezwól",
+      "mismatch": "{{name}} prosi o więcej, niż zatwierdziłeś, więc nie została zainstalowana. Zainstaluj ją ponownie, aby przejrzeć nową prośbę."
+    },
+    "permissionsReview": {
+      "badge": "Wymaga przeglądu",
+      "button": "Przejrzyj dostęp",
+      "approvedToast": "Dostęp przyznany. Uruchom ponownie, aby go zastosować."
+    }
+  },
+  "remotePanel": {
+    "badge": "Wtyczka",
+    "retry": "Spróbuj ponownie",
+    "stoppedTitle": "{{name}} zatrzymała się",
+    "reason": {
+      "invalid": "Próbowała narysować coś, na co terminal nie pozwala.",
+      "too-busy": "Aktualizowała się szybciej, niż pozwala terminal.",
+      "too-large": "Wysłała naraz więcej danych, niż pozwala terminal.",
+      "unresponsive": "Przestała odpowiadać.",
+      "crashed": "Napotkała błąd.",
+      "stopped": "Wtyczka już nie działa."
+    },
+    "openLink": {
+      "title": "Otworzyć ten link?",
+      "description": "{{name}} chce otworzyć stronę w {{host}} w twojej przeglądarce.",
+      "open": "Otwórz"
+    }
   },
   "search": {
     "placeholder": "Szukaj czegokolwiek...",

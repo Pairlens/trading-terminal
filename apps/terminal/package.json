@@ -40,6 +40,7 @@
     "@pairlens/persistence": "workspace:*",
     "@pairlens/plugin-sdk": "workspace:*",
     "@pairlens/plugin-system": "workspace:*",
+    "@pairlens/plugin-ui": "workspace:*",
     "@pairlens/plugins": "workspace:*",
     "@pairlens/shared": "workspace:*",
     "@pairlens/strategy-engine": "workspace:*",

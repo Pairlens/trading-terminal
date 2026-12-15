@@ -51,6 +51,7 @@ import { cn } from '@pairlens/ui'
 import { ConfirmUninstallDialog } from './confirm-uninstall-dialog'
 import { useFullTrustConsent } from './full-trust-consent'
 import { useNetworkConsent } from './network-consent'
+import { usePluginInstallConsent } from './plugin-install-consent'
 import { useRegistrySettings } from './use-registry-settings'
 import { PluginDetailDialog } from './plugin-detail-dialog'
 import { PluginIcon } from './plugin-icon'
@@ -84,14 +85,24 @@ import { buildActivationConfig } from '@/lib/plugins/official-config'
 import {
   clearTombstonesAndRemoteEntries,
   getLedger,
+  getLedgerEntry,
   getPluginTrust,
   pluginRequiresFullTrust,
   removeFromLedger,
   setLedgerConfig,
+  setLedgerConsent,
   setLedgerEnabled,
   setPluginTrust,
   upsertLedgerEntry,
 } from '@/lib/plugins/plugin-ledger'
+import {
+  consentFor,
+  isEmptyPermissions,
+  permissionsBeyond,
+  permissionsOf,
+  remotePanelLabels,
+} from '@/lib/plugins/plugin-consent'
+import { getRemoteUi } from '@/lib/plugins/sandbox/sandboxed-plugin'
 import {
   hasLocalPluginStore,
   openLocalPluginsDir,
@@ -118,7 +129,11 @@ import {
   getAvailableUpdates,
   removeUpdateForPlugin,
 } from '@/stores/plugin-updates-store'
-import { pluginDescription, pluginTitle } from '@/lib/plugin-text'
+import {
+  localizedText,
+  pluginDescription,
+  pluginTitle,
+} from '@/lib/plugin-text'
 
 function getContributedPanelCount(plugin: PluginInstance): number {
   return plugin.manifest.contributes?.panels?.length ?? 0
@@ -1463,7 +1478,46 @@ function InstalledPluginRow({
   // UI-contributing plugins can ONLY run at full trust — never offer to
   // sandbox them (that would break them and leave no way back from this row).
   const requiresFullTrust = pluginRequiresFullTrust(plugin.manifest)
+  // Remote panes render from the sandbox; at full trust the plugin would
+  // load on the page instead and its panes would have nothing to draw from.
+  const wanted = permissionsOf(plugin.manifest)
+  const hasRemotePanels = wanted.panels.length > 0
   const { requestFullTrust, dialog: rowTrustDialog } = useFullTrustConsent()
+  const { requestInstallConsent, dialog: reviewDialog } =
+    usePluginInstallConsent()
+  // An update that asks for more than the user approved keeps running with
+  // the old grant. This row is where the rest is approved.
+  const [consent, setConsent] = useState(
+    () => getLedgerEntry(plugin.manifest.id)?.consent,
+  )
+  const pendingAccess = consent ? permissionsBeyond(consent, wanted) : null
+  const needsReview =
+    pendingAccess !== null && !isEmptyPermissions(pendingAccess)
+  const onReview = async () => {
+    if (!pendingAccess) return
+    const ok = await requestInstallConsent({
+      name: pluginTitle(plugin.manifest),
+      author: plugin.manifest.author,
+      community: getRemoteUi(plugin)?.hardened ?? false,
+      permissions: pendingAccess,
+      panelLabels: remotePanelLabels(plugin.manifest, (v) => localizedText(v)),
+      mode: 'review',
+    })
+    track('plugin_permissions_reviewed', {
+      plugin_id: plugin.manifest.id,
+      outcome: ok ? 'approved' : 'declined',
+    })
+    if (!ok) return
+    const next = consentFor(wanted, plugin.manifest.version)
+    setLedgerConsent(plugin.manifest.id, next)
+    setConsent(next)
+    toast.info(t('pluginStore.permissionsReview.approvedToast'), {
+      action: {
+        label: t('pluginStore.restartNow'),
+        onClick: () => window.location.reload(),
+      },
+    })
+  }
   const [trust, setTrust] = useState<PluginTrustLevel>(() =>
     getPluginTrust(plugin.manifest.id),
   )
@@ -1565,12 +1619,34 @@ function InstalledPluginRow({
               {configHint}
             </Badge>
           )}
+          {needsReview && (
+            <Badge
+              variant="outline"
+              className="h-4 gap-1 border-amber-500/30 bg-amber-500/10 px-1 py-0 text-[9px] text-amber-700 dark:text-amber-400"
+            >
+              <ShieldAlert className="size-2.5" />
+              {t('pluginStore.permissionsReview.badge')}
+            </Badge>
+          )}
         </div>
         <p className="truncate text-xs text-muted-foreground">
           {pluginDescription(plugin.manifest)}
         </p>
       </div>
       <div className="flex items-center gap-2">
+        {needsReview && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 gap-1 text-xs"
+            disabled={busy}
+            onClick={() => void onReview()}
+          >
+            <ShieldAlert className="size-3" />
+            {t('pluginStore.permissionsReview.button')}
+          </Button>
+        )}
+        {reviewDialog}
         {update && (
           <Button
             size="sm"
@@ -1585,7 +1661,7 @@ function InstalledPluginRow({
         )}
         {/* Trust toggle — only for plugins that CAN run sandboxed. UI plugins
             require full trust and must not be downgraded from this row. */}
-        {!isBootstrap && !requiresFullTrust && (
+        {!isBootstrap && !requiresFullTrust && !hasRemotePanels && (
           <Button
             size="icon-xs"
             variant="ghost"

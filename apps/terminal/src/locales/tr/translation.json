@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "Tüm {{family}} eklentilerini etkinleştir veya devre dışı bırak",
-    "familyToggleFailed": "Bazı {{family}} eklentileri değiştirilemedi"
+    "familyToggleFailed": "Bazı {{family}} eklentileri değiştirilemedi",
+    "installConsent": {
+      "title": "{{name}} yüklensin mi?",
+      "reviewTitle": "{{name}} daha fazla erişim istiyor",
+      "reviewDescription": "Bir güncelleme aşağıdaki erişimi istiyor. Siz izin verene kadar eklenti, daha önce onayladıklarınızla çalışmaya devam eder.",
+      "community": "{{user}} tarafından bir topluluk eklentisi. Pairlens onu açık kaynak koddan derledi, ancak ne yaptığını kimse denetlemedi.",
+      "publisher": "Yayıncı: {{author}}.",
+      "panes": "Pano ekler",
+      "sees": "Görebilir",
+      "seesPair": "Her panosunun takip ettiği parite",
+      "seesNothing": "Terminalinizden hiçbir şey",
+      "connects": "Bağlanabilir",
+      "connectsNone": "Ağ erişimi yok",
+      "cannot": "Yapamaz",
+      "cannotBody": "API anahtarlarınızı veya cüzdanlarınızı okuyamaz, emir veremez, bakiyelerinizi veya pozisyonlarınızı göremez, sayfada kod çalıştıramaz. Pairlens panolarını kendi bileşenleriyle çizer.",
+      "install": "Yükle",
+      "allow": "İzin ver",
+      "mismatch": "{{name}} onayladığınızdan fazlasını istiyor, bu yüzden yüklenmedi. Yeni isteği incelemek için tekrar yükleyin."
+    },
+    "permissionsReview": {
+      "badge": "İnceleme gerekli",
+      "button": "Erişimi incele",
+      "approvedToast": "Erişime izin verildi. Uygulamak için yeniden başlatın."
+    }
+  },
+  "remotePanel": {
+    "badge": "Eklenti",
+    "retry": "Tekrar dene",
+    "stoppedTitle": "{{name}} durdu",
+    "reason": {
+      "invalid": "Terminalin izin vermediği bir şey çizmeye çalıştı.",
+      "too-busy": "Terminalin izin verdiğinden daha hızlı güncellendi.",
+      "too-large": "Terminalin izin verdiğinden daha fazla veriyi tek seferde gönderdi.",
+      "unresponsive": "Yanıt vermeyi bıraktı.",
+      "crashed": "Bir hatayla karşılaştı.",
+      "stopped": "Eklenti artık çalışmıyor."
+    },
+    "openLink": {
+      "title": "Bu bağlantı açılsın mı?",
+      "description": "{{name}}, tarayıcınızda {{host}} üzerinde bir sayfa açmak istiyor.",
+      "open": "Aç"
+    }
   },
   "search": {
     "placeholder": "Herhangi bir şey ara...",

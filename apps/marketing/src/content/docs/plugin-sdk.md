@@ -4,7 +4,7 @@ description: Extend Pairlens with capability-based plugins for connectors, AI pr
 group: builders
 order: 1
 eyebrow: For builders
-updated: 17 AUG 2026
+updated: 15 DEC 2026
 readTime: 4 min read
 ---
 
@@ -45,7 +45,10 @@ the best plugin for each requested capability at runtime.
 | `workspace-store:catalog`      | A source of workspace templates                                   |
 
 Plugins also contribute **panels** through the manifest's `contributes` block,
-which is how a plugin adds a tile to the workspace grid, and **workspaces**,
+which is how a plugin adds a tile to the workspace grid (a React panel needs
+full trust; a sandboxed or community plugin declares `"render": "remote"` and
+builds it with `@pairlens/plugin-ui`, see
+[build a plugin pane](/docs/build-a-plugin-pane)), and **workspaces**,
 which is how a plugin ships whole ready-made layouts. A contributed workspace
 appears in the Workspace Store, and if it declares `routeMenu` it also appears
 in the Workspaces menu of the pair or Discovery route it targets. Both leave

@@ -14,6 +14,7 @@
     "apps/*/src/**/*.ts",
     "apps/*/src/**/*.tsx",
     "apps/registry/community/*/src/**/*.ts",
+    "apps/registry/community/*/src/**/*.tsx",
     "apps/*/*.config.ts",
     "apps/*/*.config.js",
     "packages/*/src/**/*.ts",

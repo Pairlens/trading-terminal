@@ -1,0 +1,122 @@
+# Mentions Example: a community plugin with its own pane
+
+This folder is the template for a community plugin that brings a pane. It shows Hacker News stories that mention the pair the pane follows: a count, a chart of mentions over time and the latest stories. Press a story and the terminal asks before it opens the link.
+
+Copy the folder, rename it to `<your-github-user>-<name>`, and change the data source. Everything below is what you need to know to get it through review and onto users' boards.
+
+## How a plugin pane works
+
+Your pane never runs on the page. It is a Preact component that runs in your plugin's sandbox worker, built only from the components in `@pairlens/plugin-ui`. Each render produces a small tree of Pairlens elements (`pl-stack`, `pl-table`, `pl-button` and so on), which is streamed to the terminal. The terminal checks every element and every property against a closed list, then draws it with its own design system.
+
+What that buys you and your users:
+
+- **It looks native.** Your pane uses the same type, spacing, tables and controls as every other pane, in all 18 themes and both colour modes, with no CSS of your own.
+- **It cannot reach the page.** No DOM, no script tags, no iframes, no styles. A property the terminal does not know is dropped. A tree that breaks the rules stops the pane, not the terminal.
+- **It stays small.** The runtime is about 23 KB compressed and the cap is 64 KB, so there is room for your code and none for a UI framework of your own.
+
+## The three files that matter
+
+**`manifest.json`** declares the pane. `render` must be `"remote"`:
+
+```json
+"contributes": {
+  "panels": [
+    {
+      "id": "mentions",
+      "render": "remote",
+      "label": { "en": "HN mentions", "es": "Menciones en HN" },
+      "icon": "MessagesSquare",
+      "category": "ai-research",
+      "requires": ["workspace:active-pair"]
+    }
+  ]
+}
+```
+
+`requires: ["workspace:active-pair"]` is how the pane learns which pair it follows. Leave it out and the pane gets no pair. The install sheet tells the user about it either way. `category` is one of `discovery`, `charting`, `trading` or `ai-research`. Labels carry their own translations, since a community plugin cannot add entries to the terminal's catalog.
+
+**`tsconfig.json`** points JSX at the plugin runtime:
+
+```json
+"jsx": "react-jsx",
+"jsxImportSource": "@pairlens/plugin-ui"
+```
+
+**`src/index.tsx`** maps each pane id to a component:
+
+```tsx
+import { definePanels } from '@pairlens/plugin-ui'
+
+export function createPlugin() {
+  return {
+    manifest: manifestJson,
+    status: 'installed' as const,
+    config: {},
+    execute: async () => null,
+    ui: definePanels({ mentions: MentionsPanel }),
+  }
+}
+```
+
+## Writing the component
+
+Import everything from `@pairlens/plugin-ui`: components, hooks (`useState`, `useEffect`, `useMemo`, ...) and the Pairlens hooks below. You cannot import React, `@pairlens/ui` or any other package at run time.
+
+| Hook                 | What it gives you                                                    |
+| -------------------- | -------------------------------------------------------------------- |
+| `usePanePair()`      | The pair the pane follows (`key`, `base`, `quote`, `venue`), or null |
+| `useThemeMode()`     | `light` or `dark`. Colours always come from the terminal             |
+| `useLocale()`        | The terminal's language, for `Intl` formatting and your own strings  |
+| `usePluginConfig()`  | Your manifest `config` values, as the user saved them                |
+| `useActions()`       | `openPair(pair)`, `openUrl(url)` and `notify(message)`               |
+| `useAsync(fn, deps)` | Runs an async function, drops stale results, gives you `reload`      |
+
+### Components
+
+| Group      | Components                                                              |
+| ---------- | ----------------------------------------------------------------------- |
+| Layout     | `Stack`, `Row`, `Grid`, `Separator`                                     |
+| Text       | `Text`, `SectionHeader`, `Footnote`, `HeaderMetric`                     |
+| Data       | `Stat`, `Badge`, `Progress`, `KeyValues`, `Table`, `Chart`, `Sparkline` |
+| Controls   | `Button`, `SegmentedControl`, `Select`, `Switch`, `TextField`           |
+| States     | `Empty`, `ErrorBanner`, `Skeleton`, `Spinner`                           |
+| Navigation | `Link`, `PairLink`                                                      |
+
+Callbacks keep their usual names (`onPress`, `onChange`, `onRowPress`). `Table` takes up to 500 rows, `Chart` up to 1,000 points. `TextField` has no password mode on purpose: a plugin pane never asks for a secret.
+
+### Actions need a user action
+
+`openPair`, `openUrl` and `notify` only go through within 1.5 seconds of a press, one per press, and at most 10 a minute. `openUrl` takes https links only, and the terminal shows the user the domain before it opens anything. A pane cannot navigate the terminal on its own.
+
+### Network
+
+`fetch` reaches only the hosts in `manifest.network.hosts`, and only the ones the user approved at install. Treat every response as untrusted input, the way `src/hn.ts` does.
+
+### Budgets
+
+A pane that breaks these is stopped and shows the user a retry button:
+
+- 2,000 nodes and 32 levels of nesting in one pane, 4,000 characters per text node
+- 30 updates a second sustained (bursts of 60), 256 KB per update
+- the worker must answer a heartbeat every 5 seconds
+
+The runtime batches renders for you, so an ordinary component never comes near the update budget. A `setInterval` that re-renders 100 times a second does.
+
+## What the user sees
+
+Installing a plugin with a pane shows a sheet that names the panes, says whether they can see the pair you are looking at, lists every host the plugin can reach, and says what it cannot do. Each pane carries a small Plugin badge in its header.
+
+When an update asks for more (a new host, a new pane, the pair), it still installs, but it runs inside what the user approved before. The Installed tab marks the plugin as needing review, and the extra access starts only once the user allows it.
+
+## Checks before you open the PR
+
+```bash
+bun apps/registry/scripts/validate-community.ts <your-plugin-id>
+```
+
+That runs exactly what CI and the registry run. On top of the community rules in [`../README.md`](../README.md), a plugin with panes must:
+
+- declare every pane with `"render": "remote"` (at most 8 panes)
+- import values only from `@pairlens/plugin-ui` and from files in its own folder
+- build to one module with no imports left in it, at most 64 KB compressed
+- contribute no status bar items, settings pages, workflow steps or notification channels

@@ -301,8 +301,13 @@ export function validateManifest(input: unknown): ManifestValidationResult {
   if (contributes !== undefined) {
     if (!isPlainObject(contributes)) {
       warnings.push('"contributes" is not an object and will be ignored')
-    } else if (contributes['workspaces'] !== undefined) {
-      checkContributedWorkspaces(contributes['workspaces'], warnings)
+    } else {
+      if (contributes['workspaces'] !== undefined) {
+        checkContributedWorkspaces(contributes['workspaces'], warnings)
+      }
+      if (contributes['panels'] !== undefined) {
+        checkContributedPanels(contributes['panels'], warnings)
+      }
     }
   }
 
@@ -313,6 +318,35 @@ export function validateManifest(input: unknown): ManifestValidationResult {
     errors: [],
     warnings,
   }
+}
+
+// ── contributes.panels ──────────────────────────────────────────────
+
+/** Values `ContributedPanel.render` may take. Omitted means React panels. */
+export const PANEL_RENDER_KINDS: ReadonlyArray<string> = ['remote']
+
+/**
+ * Warn about a `render` kind this host does not know. An unknown kind is
+ * treated as a React panel, which needs full trust, so a sandboxed plugin
+ * that sets it gets no pane rather than a broken one.
+ */
+function checkContributedPanels(input: unknown, warnings: Array<string>): void {
+  if (!Array.isArray(input)) {
+    warnings.push('"contributes.panels" is not an array and will be ignored')
+    return
+  }
+  input.forEach((entry, i) => {
+    if (!isPlainObject(entry)) return
+    const render = entry['render']
+    if (
+      render !== undefined &&
+      !PANEL_RENDER_KINDS.includes(render as string)
+    ) {
+      warnings.push(
+        `contributes.panels[${i}].render must be "remote" when present`,
+      )
+    }
+  })
 }
 
 // ── contributes.workspaces ──────────────────────────────────────────

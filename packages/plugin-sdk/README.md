@@ -64,3 +64,7 @@ as CSS custom properties (`var(--background)`, `var(--foreground)`,
 
 See `examples/dev-starter-plugin` for a minimal working plugin and
 `examples/dev-sync-plugin` for cross-panel communication via the Service Registry.
+Both are full-trust plugins: their panels run on the page. A community plugin
+is always sandboxed, so its panes are built with `@pairlens/plugin-ui` instead
+and drawn by the terminal. Start from
+`apps/registry/community/pairlens-example-panel` for that.

@@ -5,7 +5,7 @@ group: builders
 order: 6
 eyebrow: For builders
 updated: 15 DEC 2026
-readTime: 2 min read
+readTime: 3 min read
 ---
 
 The registry is where third-party plugins live. The in-app Plugin Store reads
@@ -30,7 +30,11 @@ terminal verifies against pinned keys before loading.
 `apps/registry/community/`. CI validates it (schema, capability policy,
 namespace ownership, build, size cap), and the registry builds and signs it
 itself with a separate community key. Community plugins are badged as such and
-run permanently sandboxed, which is what lets them be installed with one click.
+run permanently sandboxed, which is what lets them be installed with no trust
+grant: the user reviews an install sheet listing what the plugin can see and
+reach, and that is the whole decision. A community plugin can bring panes as
+remote panels, drawn by the terminal from its own components (see
+[build a plugin pane](/docs/build-a-plugin-pane)).
 
 Building a submission never runs it. The registry parses the source with the
 TypeScript compiler before handing it to the bundler and refuses anything that

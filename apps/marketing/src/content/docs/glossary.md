@@ -4,7 +4,7 @@ description: 'Two lists: the words Pairlens uses in a particular way, and the or
 group: reference
 order: 1
 eyebrow: Reference
-updated: 22 AUG 2026
+updated: 15 DEC 2026
 readTime: 9 min read
 ---
 
@@ -78,6 +78,11 @@ data key. See [settings](/docs/settings#credential-vault).
 
 **Proposal.** An order the assistant has prepared but not placed. It renders as a
 confirm card and goes through the normal guarded order path once you approve it.
+
+**Remote panel.** A pane a sandboxed plugin brings without running on the page.
+The plugin renders it in its worker with `@pairlens/plugin-ui`, and the terminal
+draws it from its own components. This is how community plugins add panes. See
+[build a plugin pane](/docs/build-a-plugin-pane).
 
 **Sandbox.** The isolated worker a third-party plugin runs in, with an explicit
 network allowlist. Community-signed plugins are always clamped to it.

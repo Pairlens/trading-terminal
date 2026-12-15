@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from '@pairlens/ui/components/ui/alert'
 import { StoreCanvas, StoreShelf } from '../store/store-shell'
 import { ConfirmUninstallDialog } from './confirm-uninstall-dialog'
 import { useFullTrustConsent } from './full-trust-consent'
+import { usePluginInstallConsent } from './plugin-install-consent'
 import { useNetworkConsent } from './network-consent'
 import { useRegistrySettings } from './use-registry-settings'
 import { SpotlightHero } from './featured-hero-card'
@@ -31,11 +32,15 @@ import type {
 import type { FormEvent } from 'react'
 import type { PluginManifest } from '@pairlens/plugin-system'
 import type { PluginStateResponse } from '@/lib/api'
-import type { PluginTrustLevel } from '@/lib/plugins/plugin-ledger'
+import type {
+  PluginPermissions,
+  PluginTrustLevel,
+} from '@/lib/plugins/plugin-ledger'
 import { track } from '@/lib/analytics-events'
 import { authClient } from '@/lib/auth-client'
 import { api, queryKeys } from '@/lib/api'
 import {
+  removeFromLedger,
   setLedgerConfig,
   setLedgerEnabled,
   upsertLedgerEntry,
@@ -60,6 +65,14 @@ import {
   requestAndApplyNetworkConsent,
 } from '@/lib/plugins/network-grants'
 import { isCommunityEntry } from '@/lib/plugins/community-tier'
+import {
+  consentFor,
+  isEmptyPermissions,
+  needsInstallConsent,
+  permissionsBeyond,
+  permissionsOf,
+  remotePanelLabels,
+} from '@/lib/plugins/plugin-consent'
 import { isFamilyExcluded } from '@/lib/plugins/plugin-families'
 import {
   PluginFullTrustRequiredError,
@@ -67,7 +80,11 @@ import {
 } from '@/lib/plugins/plugin-module-loader'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { useThemePluginContext } from '@/hooks/use-theme-plugin'
-import { pluginDescription, pluginTitle } from '@/lib/plugin-text'
+import {
+  localizedText,
+  pluginDescription,
+  pluginTitle,
+} from '@/lib/plugin-text'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -108,6 +125,8 @@ export function PluginStore({
   // sending the user to Settings → Appearance.
   const { activeThemeId, selectTheme } = useThemePluginContext()
   const { requestFullTrust, dialog: fullTrustDialog } = useFullTrustConsent()
+  const { requestInstallConsent, dialog: installConsentDialog } =
+    usePluginInstallConsent()
   const { requestNetworkConsent, dialog: networkConsentDialog } =
     useNetworkConsent()
 
@@ -298,12 +317,41 @@ export function PluginStore({
     try {
       const loader = moduleLoaderRef.current!
 
+      // Community plugins, and any plugin with its own panes, show the
+      // install sheet BEFORE their code is downloaded. What the user
+      // approves is recorded and is all the plugin gets: the sandbox only
+      // reaches approved hosts and only approved panes mount.
+      const community = isCommunityEntry(entry)
+      let approved: PluginPermissions | undefined
+      if (needsInstallConsent(entry.manifest, community)) {
+        const wanted = permissionsOf(entry.manifest)
+        const ok = await requestInstallConsent({
+          name: pluginTitle(entry.manifest),
+          author: entry.manifest.author,
+          githubUser: entry.githubUser,
+          community,
+          permissions: wanted,
+          panelLabels: remotePanelLabels(entry.manifest, (v) =>
+            localizedText(v),
+          ),
+          mode: 'install',
+        })
+        track('plugin_install_consent', {
+          plugin_id: id,
+          outcome: ok ? 'approved' : 'declined',
+          community,
+          remote_panels: wanted.panels.length,
+        })
+        if (!ok) return
+        approved = wanted
+      }
+
       // Try sandboxed (default). If the plugin needs the main realm (UI
       // contributions), ask for explicit full-trust consent and retry.
       let trust: PluginTrustLevel = 'sandboxed'
       let pluginModule
       try {
-        pluginModule = await loader.fetchAndCache(entry)
+        pluginModule = await loader.fetchAndCache(entry, undefined, approved)
       } catch (err) {
         if (!(err instanceof PluginFullTrustRequiredError)) throw err
         // Community plugins are permanently sandbox-only — never offer the
@@ -334,29 +382,37 @@ export function PluginStore({
       }
 
       if (pluginModule.manifest.id !== entry.manifest.id) {
+        pluginModule.dispose?.()
         await loader.evict(entry.manifest.id)
         throw new Error(
           `Plugin ID mismatch: registry says "${entry.manifest.id}" but module declares "${pluginModule.manifest.id}"`,
         )
       }
 
-      // Install into PluginManager
-      await pluginManager.installPlugin(
-        pluginModule.manifest,
-        pluginModule.factory,
-      )
+      // The module's own manifest is what runs. If it asks for more than the
+      // listing the user just approved, nothing is installed.
+      if (
+        approved &&
+        !isEmptyPermissions(
+          permissionsBeyond(approved, permissionsOf(pluginModule.manifest)),
+        )
+      ) {
+        pluginModule.dispose?.()
+        await loader.evict(entry.manifest.id)
+        throw new Error(
+          t('pluginStore.installConsent.mismatch', {
+            name: pluginTitle(entry.manifest),
+          }),
+        )
+      }
 
-      // Activate
+      // Record in the local ledger (survives reload; works signed-out).
+      // Written before activation: the pane registration that activation
+      // triggers reads the recorded consent to decide which panes mount.
       const config = getConfigDraft(
         pluginModule.manifest.id,
         pluginModule.manifest,
       )
-      await pluginManager.activatePlugin(
-        pluginModule.manifest.id,
-        buildActivationConfig(pluginModule.manifest.id, config),
-      )
-
-      // Record in the local ledger (survives reload; works signed-out)
       upsertLedgerEntry({
         pluginId: pluginModule.manifest.id,
         source: 'registry',
@@ -364,7 +420,24 @@ export function PluginStore({
         config,
         version: pluginModule.manifest.version,
         trust,
+        consent: approved
+          ? consentFor(approved, pluginModule.manifest.version)
+          : undefined,
       })
+
+      try {
+        await pluginManager.installPlugin(
+          pluginModule.manifest,
+          pluginModule.factory,
+        )
+        await pluginManager.activatePlugin(
+          pluginModule.manifest.id,
+          buildActivationConfig(pluginModule.manifest.id, config),
+        )
+      } catch (err) {
+        removeFromLedger(pluginModule.manifest.id)
+        throw err
+      }
       track('plugin_installed', { plugin_id: pluginModule.manifest.id })
 
       // Persist to App Server (when signed in)
@@ -1056,6 +1129,7 @@ export function PluginStore({
       />
 
       {fullTrustDialog}
+      {installConsentDialog}
       {networkConsentDialog}
     </div>
   )

@@ -3392,7 +3392,48 @@
       }
     },
     "familyToggleAria": "Enable or disable all {{family}} plugins",
-    "familyToggleFailed": "Some {{family}} plugins could not be changed"
+    "familyToggleFailed": "Some {{family}} plugins could not be changed",
+    "installConsent": {
+      "title": "Install {{name}}?",
+      "reviewTitle": "{{name}} asks for more access",
+      "reviewDescription": "An update asks for the access below. Until you allow it, the plugin keeps running with what you approved before.",
+      "community": "A community plugin by {{user}}. Pairlens built it from public source, but nobody has audited what it does.",
+      "publisher": "Published by {{author}}.",
+      "panes": "Adds panes",
+      "sees": "Can see",
+      "seesPair": "The pair each of its panes follows",
+      "seesNothing": "Nothing from your terminal",
+      "connects": "Can connect to",
+      "connectsNone": "No network access",
+      "cannot": "Cannot",
+      "cannotBody": "Read your API keys or wallets, place orders, see your balances or positions, or run code on the page. Pairlens draws its panes from its own components.",
+      "install": "Install",
+      "allow": "Allow",
+      "mismatch": "{{name}} asks for more than you approved, so it was not installed. Install it again to review the new request."
+    },
+    "permissionsReview": {
+      "badge": "Needs review",
+      "button": "Review access",
+      "approvedToast": "Access allowed. Restart to apply it."
+    }
+  },
+  "remotePanel": {
+    "badge": "Plugin",
+    "retry": "Try again",
+    "stoppedTitle": "{{name}} stopped",
+    "reason": {
+      "invalid": "It tried to draw something the terminal does not allow.",
+      "too-busy": "It updated faster than the terminal allows.",
+      "too-large": "It sent more data at once than the terminal allows.",
+      "unresponsive": "It stopped responding.",
+      "crashed": "It ran into an error.",
+      "stopped": "The plugin is no longer running."
+    },
+    "openLink": {
+      "title": "Open this link?",
+      "description": "{{name}} wants to open a page on {{host}} in your browser.",
+      "open": "Open"
+    }
   },
   "search": {
     "placeholder": "Search anything...",

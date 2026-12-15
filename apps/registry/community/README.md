@@ -7,7 +7,7 @@ Publish a Pairlens plugin by opening a **pull request against [Pairlens/trading-
 1. Your plugin's **source** lives here, in the open. Reviewers (and users) see exactly what ships.
 2. On every PR, CI validates the submission: manifest schema, store metadata, capability policy, namespace ownership, and that the source builds under the size cap.
 3. When merged, the official registry **builds your source itself** at startup and signs the resulting bundle with the Pairlens **community key**. The registry never serves bytes it didn't build from this directory.
-4. Terminals install community plugins with one click, badged **Community** — and run them **permanently sandboxed**: a Web Worker with a network allowlist from your manifest. Community plugins can never read credentials, touch other plugins' data, or place trades, and the full-trust grant is never offered.
+4. Terminals install community plugins after the user approves an install sheet that lists what the plugin can see and reach, badged **Community**, and run them **permanently sandboxed**: a Web Worker with a network allowlist from your manifest, and no `eval`, `Function` or remote `import()`. Community plugins can never read credentials, touch other plugins' data, or place trades, and the full-trust grant is never offered.
 
 ## Submission layout
 
@@ -15,15 +15,19 @@ Publish a Pairlens plugin by opening a **pull request against [Pairlens/trading-
 community/<plugin-id>/
   manifest.json   # standard plugin manifest (id, capabilities, network, config…)
   store.json      # store metadata (see below)
-  tsconfig.json   # optional
+  tsconfig.json   # optional; only needed for JSX (see the pane example)
   README.md       # optional
-  src/index.ts    # module entry; must export `manifest` and `createPlugin`
-  src/…           # more .ts, .json, .md or .txt files
+  src/index.ts    # module entry (or src/index.tsx); must export `manifest` and `createPlugin`
+  src/…           # more .ts, .tsx, .json, .md or .txt files
 ```
 
 Nothing else is accepted in the folder: no `package.json`, no `node_modules`, no symlinks, no dotfiles.
 
-See [`pairlens-aurora-theme/`](./pairlens-aurora-theme) for a working reference submission, or [`pairlens-example-indicators/`](./pairlens-example-indicators) for a data-capability reference that ships Python chart indicators (`chart:indicator`).
+Reference submissions to copy:
+
+- [`pairlens-example-panel/`](./pairlens-example-panel): **a plugin with its own pane.** Start here if your plugin shows something. Its README covers the components, hooks, budgets and what the user sees.
+- [`pairlens-aurora-theme/`](./pairlens-aurora-theme): a theme.
+- [`pairlens-example-indicators/`](./pairlens-example-indicators): a data capability that ships Python chart indicators (`chart:indicator`).
 
 ### store.json
 
@@ -39,12 +43,13 @@ See [`pairlens-aurora-theme/`](./pairlens-aurora-theme) for a working reference 
 ## Rules
 
 - **Naming**: the folder name is the plugin id, and the id must start with `<githubUser>-` (e.g. `janedoe-volume-profile`). CI verifies the PR author owns the namespace. The `pairlens` namespace is reserved for maintainers.
-- **Capabilities**: `trading:orders` and `trading:balances` are **not allowed** in the community tier. Everything else (market data, AI providers, themes, workflow steps…) is fair game. Note that plugins contributing React UI (panels, status-bar items) require full trust, which community plugins never get — so they cannot be installed; keep community plugins sandbox-compatible.
-- **Sandbox contract**: your module runs in a Web Worker. No DOM, no bare imports of host modules (`react`, `@pairlens/plugin-sdk`) at runtime, and network access only to the hosts declared in `manifest.network.hosts`.
-- **Imports**: values come only from files inside your folder. `import type` from any `@pairlens/*` package is fine, since types are erased. No `require`, no `import.meta`, no dynamic `import()`, and no import attributes (`with { ... }`): a Bun macro would run code on the registry while it builds your plugin, so the source is parsed and refused before it is ever built.
+- **Capabilities**: `trading:*` (orders, balances, positions, bridge) and `rpc:solana` are **not allowed** in the community tier. `workflow:step-types` and `notification:channel` are refused too, because their consumers render your components on the page. Market data, AI providers, themes, indicators and the rest are fair game.
+- **Panes**: yes, as **remote panels**. Declare each one with `"render": "remote"` and build it with `@pairlens/plugin-ui` (see [`pairlens-example-panel/`](./pairlens-example-panel)). React panels, status bar items and settings pages run on the page and need full trust, so they are refused here. At most 8 panes, and a pane can ask for one piece of context: `workspace:active-pair`.
+- **Sandbox contract**: your module runs in a Web Worker. No DOM, no `eval` or `new Function`, no imports of anything at run time, and network access only to the hosts declared in `manifest.network.hosts` that the user approved at install.
+- **Imports**: values come only from `@pairlens/plugin-ui` and from files inside your folder. `import type` from any `@pairlens/*` package is fine, since types are erased. No `require`, no `import.meta`, no dynamic `import()`, and no import attributes (`with { ... }`): a Bun macro would run code on the registry while it builds your plugin, so the source is parsed and refused before it is ever built.
 - **Self-contained source**: `src/` must build standalone with `bun build` (the validator runs exactly what the registry runs) into one module with no imports left in it.
 - **License**: by submitting you agree your plugin is published under the repo's license (FSL-1.1-Apache-2.0, see [LICENSE.md](../../../LICENSE.md)) and that the [CLA](../../../CLA/individual-cla.md) covers your submission.
-- **Size**: built bundle ≤ 512 KB.
+- **Size**: built bundle ≤ 512 KB. A plugin with panes must also be ≤ 64 KB compressed (brotli), runtime included.
 - **Updates**: bump `version` in `manifest.json` in a new PR. Delisting is a PR that removes the folder (maintainers may delist at any time).
 
 Validate locally before opening the PR:
@@ -55,10 +60,10 @@ bun apps/registry/scripts/validate-community.ts <your-plugin-id>
 
 ## What review does (and doesn't) promise
 
-Maintainer review is a light skim for obvious problems — it is **not a security audit**. The real protections are structural: the sandbox, the network allowlist, the capability policy, and the fact that the registry only serves code built from the source in this folder. Users see a "Community" badge and this exact caveat before installing.
+Maintainer review is a light skim for obvious problems. It is **not a security audit**. The real protections are structural: the sandbox, the network allowlist, the capability policy, the closed list of components a pane is drawn from, and the fact that the registry only serves code built from the source in this folder. Users see a "Community" badge, the plugin's GitHub user, and everything it can see and reach before installing. An update that asks for more runs inside the old grant until the user approves the rest.
 
-Found a malicious or broken submission? Open an issue or email the maintainer — delisting is a revert away.
+Found a malicious or broken submission? Open an issue or email the maintainer: delisting is a revert away.
 
 ## Want more than the community tier allows?
 
-Trading capabilities, full-trust UI plugins, or private distribution are all supported through **self-hosted registries** with your own publisher key — see [`apps/registry/README.md`](../README.md). Users explicitly trust your key, and your plugins get the same rights as any official one.
+Trading capabilities, full-trust UI plugins, or private distribution are all supported through **self-hosted registries** with your own publisher key; see [`apps/registry/README.md`](../README.md). Users explicitly trust your key, and your plugins get the same rights as any official one.

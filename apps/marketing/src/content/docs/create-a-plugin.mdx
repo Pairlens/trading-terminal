@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 1
 eyebrow: For builders
-updated: 26 AUG 2026
+updated: 15 DEC 2026
 readTime: 4 min read
 ---
 
@@ -37,7 +37,10 @@ What you implement depends on what you declared:
   [`MarketAdapter`](/docs/marketadapter-api) interface
 - An AI provider exposes `getLanguageModel()`
 - A theme provides `theme:override`
-- A panel exports a React component named in `contributes.panels`. Give the
+- A panel exports a React component named in `contributes.panels`. That
+  panel runs on the page, so it needs full trust; for a plugin that stays
+  sandboxed (every community plugin), see
+  [build a plugin pane](/docs/build-a-plugin-pane). Give the
   entry a `preview` alongside its `icon` and the add-panel dialog draws your
   panel's shape before anyone adds it: `chart`, `lines`, `book`, `depth`,
   `tape`, `table`, `cards`, `tokens`, `feed`, `agenda`, `stats`, `ticket`,

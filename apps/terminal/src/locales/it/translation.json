@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "Abilita o disabilita tutti i plugin {{family}}",
-    "familyToggleFailed": "Alcuni plugin {{family}} non sono stati modificati"
+    "familyToggleFailed": "Alcuni plugin {{family}} non sono stati modificati",
+    "installConsent": {
+      "title": "Installare {{name}}?",
+      "reviewTitle": "{{name}} chiede più accesso",
+      "reviewDescription": "Un aggiornamento chiede l'accesso qui sotto. Finché non lo consenti, il plugin continua con ciò che avevi approvato.",
+      "community": "Un plugin della community di {{user}}. Pairlens l'ha compilato da codice pubblico, ma nessuno ha verificato cosa fa.",
+      "publisher": "Pubblicato da {{author}}.",
+      "panes": "Aggiunge pannelli",
+      "sees": "Può vedere",
+      "seesPair": "La coppia seguita da ciascuno dei suoi pannelli",
+      "seesNothing": "Niente del tuo terminale",
+      "connects": "Può connettersi a",
+      "connectsNone": "Nessun accesso alla rete",
+      "cannot": "Non può",
+      "cannotBody": "Leggere le tue chiavi API o i tuoi wallet, inserire ordini, vedere saldi o posizioni, né eseguire codice nella pagina. Pairlens disegna i suoi pannelli con i propri componenti.",
+      "install": "Installa",
+      "allow": "Consenti",
+      "mismatch": "{{name}} chiede più di quanto hai approvato, quindi non è stato installato. Installalo di nuovo per esaminare la nuova richiesta."
+    },
+    "permissionsReview": {
+      "badge": "Da verificare",
+      "button": "Verifica accesso",
+      "approvedToast": "Accesso consentito. Riavvia per applicarlo."
+    }
+  },
+  "remotePanel": {
+    "badge": "Plugin",
+    "retry": "Riprova",
+    "stoppedTitle": "{{name}} si è fermato",
+    "reason": {
+      "invalid": "Ha provato a disegnare qualcosa che il terminale non consente.",
+      "too-busy": "Si è aggiornato più velocemente di quanto il terminale consenta.",
+      "too-large": "Ha inviato più dati in una volta di quanti il terminale ne consenta.",
+      "unresponsive": "Ha smesso di rispondere.",
+      "crashed": "Ha incontrato un errore.",
+      "stopped": "Il plugin non è più in esecuzione."
+    },
+    "openLink": {
+      "title": "Aprire questo link?",
+      "description": "{{name}} vuole aprire una pagina di {{host}} nel tuo browser.",
+      "open": "Apri"
+    }
   },
   "search": {
     "placeholder": "Cerca qualsiasi cosa...",

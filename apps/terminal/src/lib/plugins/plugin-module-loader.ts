@@ -9,10 +9,16 @@ import {
 import { publisherKeyTier } from '@pairlens/shared/publisher-keys'
 
 import { getPinnedPublisherKeys } from './pinned-publisher-keys'
-import { getPluginTrust } from './plugin-ledger'
+import { consentFor, permissionsOf } from './plugin-consent'
+import {
+  getLedgerEntry,
+  getPluginTrust,
+  setLedgerConsent,
+} from './plugin-ledger'
 import { loadPluginInSandbox } from './sandbox/sandboxed-plugin'
 import { SANDBOX_IMPORT_ERROR_HINT } from './sandbox/protocol'
-import type { PluginTrustLevel } from './plugin-ledger'
+import type { PluginPermissions, PluginTrustLevel } from './plugin-ledger'
+import type { SandboxLoadPolicy } from './sandbox/protocol'
 import type { PluginSignature } from '@pairlens/shared/plugin-signing'
 import type {
   PluginInstallSource,
@@ -44,6 +50,8 @@ export type PluginModule = {
   manifest: PluginManifest
   factory: PluginFactory
   getContributedComponents?: () => Record<string, unknown>
+  /** Sandboxed modules: stop the worker when the module is not installed. */
+  dispose?: () => void
 }
 
 // ── Version Info ────────────────────────────────────────────────────
@@ -95,6 +103,26 @@ function clampTrustForKey(
   return publisherKeyTier(publisherKeyId) === 'community' ? 'sandboxed' : trust
 }
 
+/**
+ * How tightly to load a sandboxed module. Community-signed code always loads
+ * hardened (no string-to-code paths), keyed off the key that VERIFIED the
+ * bytes. Any plugin with a recorded consent is held to the hosts the user
+ * approved, so an update that adds a host cannot use it before review.
+ */
+function sandboxPolicyFor(
+  pluginId: string,
+  publisherKeyId: string | undefined,
+  consent?: PluginPermissions,
+): SandboxLoadPolicy {
+  const granted = consent ?? getLedgerEntry(pluginId)?.consent
+  return {
+    hardened: publisherKeyId
+      ? publisherKeyTier(publisherKeyId) === 'community'
+      : false,
+    consentedHosts: granted?.hosts,
+  }
+}
+
 // ── Module Loader ───────────────────────────────────────────────────
 
 export class PluginModuleLoader {
@@ -126,6 +154,8 @@ export class PluginModuleLoader {
   async fetchAndCache(
     entry: RegistryPluginEntry,
     trust?: PluginTrustLevel,
+    /** What the user just approved on the install sheet, if it was shown. */
+    consent?: PluginPermissions,
   ): Promise<PluginModule> {
     if (!entry.moduleUrl) {
       throw new Error(
@@ -175,6 +205,18 @@ export class PluginModuleLoader {
       styleText,
     })
 
+    // A stylesheet is injected into the page itself, outside any sandbox. The
+    // registry never builds one for a community plugin, so one arriving here
+    // is refused rather than applied.
+    if (
+      styleText &&
+      publisherKeyTier(signature.publisherKeyId) === 'community'
+    ) {
+      throw new Error(
+        `Community plugin '${entry.manifest.id}' carries a stylesheet, which community plugins cannot ship`,
+      )
+    }
+
     // Cache the module text (non-fatal — plugin still works for this session if cache fails)
     try {
       const db = await this.getDb()
@@ -222,6 +264,11 @@ export class PluginModuleLoader {
       // the caller (or a tampered ledger) asked for. The tier comes from the
       // key that actually VERIFIED the bytes, not registry display metadata.
       trust: clampTrustForKey(signature.publisherKeyId, trust),
+      policy: sandboxPolicyFor(
+        entry.manifest.id,
+        signature.publisherKeyId,
+        consent,
+      ),
     })
   }
 
@@ -422,6 +469,7 @@ export class PluginModuleLoader {
         }
       }
 
+      const publisherKeyId = meta?.signature?.publisherKeyId
       const mod = await this.evaluateModule(moduleText, {
         pluginId,
         expected: meta
@@ -429,10 +477,23 @@ export class PluginModuleLoader {
           : undefined,
         // Same community clamp as fetchAndCache — the cached signature was
         // re-verified above, so its key id is authoritative for this load.
-        trust: meta?.signature
-          ? clampTrustForKey(meta.signature.publisherKeyId, trust)
-          : trust,
+        trust: publisherKeyId ? clampTrustForKey(publisherKeyId, trust) : trust,
+        policy: sandboxPolicyFor(pluginId, publisherKeyId),
       })
+      // A community plugin installed before install consent existed has no
+      // record. Take what it runs with today as the baseline, so the next
+      // update that asks for more is held for review like any other.
+      if (
+        publisherKeyId &&
+        publisherKeyTier(publisherKeyId) === 'community' &&
+        getLedgerEntry(pluginId) &&
+        !getLedgerEntry(pluginId)?.consent
+      ) {
+        setLedgerConsent(
+          pluginId,
+          consentFor(permissionsOf(mod.manifest), mod.manifest.version),
+        )
+      }
       if (styleText) this.injectStyle(pluginId, styleText)
       return mod
     } catch (err) {
@@ -564,6 +625,8 @@ export class PluginModuleLoader {
       expected?: { id: string; version: string }
       /** Explicit trust override; when omitted, resolved from the ledger. */
       trust?: PluginTrustLevel
+      /** Sandbox tightening for this load (hardening, consented hosts). */
+      policy?: SandboxLoadPolicy
     },
   ): Promise<PluginModule> {
     const trust =
@@ -571,8 +634,16 @@ export class PluginModuleLoader {
       (opts?.pluginId ? getPluginTrust(opts.pluginId) : 'sandboxed')
     if (trust === 'sandboxed') {
       try {
-        const sandboxed = await loadPluginInSandbox(moduleText, opts?.expected)
-        return { manifest: sandboxed.manifest, factory: sandboxed.factory }
+        const sandboxed = await loadPluginInSandbox(
+          moduleText,
+          opts?.expected,
+          opts?.policy,
+        )
+        return {
+          manifest: sandboxed.manifest,
+          factory: sandboxed.factory,
+          dispose: sandboxed.dispose,
+        }
       } catch (err) {
         // A bare-import failure means the plugin needs the main realm — surface
         // a typed error so the installer can offer an explicit full-trust grant.

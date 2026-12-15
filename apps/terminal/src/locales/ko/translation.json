@@ -4381,7 +4381,48 @@
       }
     },
     "familyToggleAria": "{{family}} 플러그인 전체 사용 또는 사용 안 함",
-    "familyToggleFailed": "일부 {{family}} 플러그인을 변경하지 못했습니다"
+    "familyToggleFailed": "일부 {{family}} 플러그인을 변경하지 못했습니다",
+    "installConsent": {
+      "title": "{{name}}을(를) 설치할까요?",
+      "reviewTitle": "{{name}}이(가) 더 많은 접근 권한을 요청합니다",
+      "reviewDescription": "업데이트가 아래 접근 권한을 요청합니다. 허용할 때까지 플러그인은 이전에 승인한 범위로 계속 실행됩니다.",
+      "community": "{{user}}의 커뮤니티 플러그인입니다. Pairlens가 공개 소스로 빌드했지만, 무엇을 하는지는 아무도 감사하지 않았습니다.",
+      "publisher": "게시자: {{author}}",
+      "panes": "추가하는 패널",
+      "sees": "볼 수 있는 정보",
+      "seesPair": "각 패널이 따라가는 페어",
+      "seesNothing": "터미널의 정보는 볼 수 없음",
+      "connects": "연결 가능한 곳",
+      "connectsNone": "네트워크 접근 없음",
+      "cannot": "할 수 없는 일",
+      "cannotBody": "API 키나 지갑 읽기, 주문하기, 잔고나 포지션 보기, 페이지에서 코드 실행하기. 패널은 Pairlens가 자체 컴포넌트로 그립니다.",
+      "install": "설치",
+      "allow": "허용",
+      "mismatch": "{{name}}이(가) 승인한 범위보다 더 많은 것을 요청해 설치되지 않았습니다. 다시 설치해 새 요청을 검토하세요."
+    },
+    "permissionsReview": {
+      "badge": "검토 필요",
+      "button": "접근 권한 검토",
+      "approvedToast": "접근을 허용했습니다. 적용하려면 재시작하세요."
+    }
+  },
+  "remotePanel": {
+    "badge": "플러그인",
+    "retry": "다시 시도",
+    "stoppedTitle": "{{name}}이(가) 중지되었습니다",
+    "reason": {
+      "invalid": "터미널이 허용하지 않는 것을 그리려고 했습니다.",
+      "too-busy": "터미널이 허용하는 것보다 빠르게 업데이트했습니다.",
+      "too-large": "터미널이 허용하는 것보다 많은 데이터를 한 번에 보냈습니다.",
+      "unresponsive": "응답이 없습니다.",
+      "crashed": "오류가 발생했습니다.",
+      "stopped": "플러그인이 더 이상 실행되지 않습니다."
+    },
+    "openLink": {
+      "title": "이 링크를 열까요?",
+      "description": "{{name}}이(가) 브라우저에서 {{host}}의 페이지를 열려고 합니다.",
+      "open": "열기"
+    }
   },
   "search": {
     "placeholder": "무엇이든 검색...",

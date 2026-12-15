@@ -192,38 +192,59 @@ export function installNetworkGuard(
   }
 
   // ── WebSocket / EventSource ───────────────────────────────────────
-  // These take their URL in the constructor, so we guard by subclassing. This
-  // stops direct use (`new WebSocket('wss://evil')`) and yields a clear error,
-  // but — unlike fetch/XHR above — it is NOT bypass-proof: a hostile plugin can
-  // recover the native constructor via Object.getPrototypeOf(WebSocket) in a
-  // shared realm. That is acceptable because the ENFORCING network boundary is
-  // the CSP `connect-src` (browser-enforced at the network layer, no JS trick
-  // bypasses it), which ships on desktop. This guard is defense-in-depth and
-  // provides actionable errors.
-  const RealWebSocket = scope.WebSocket
-  if (RealWebSocket) {
-    const GuardedWebSocket = class WebSocket extends RealWebSocket {
-      constructor(url: string | URL, protocols?: string | Array<string>) {
-        const raw = typeof url === 'string' ? url : url.href
-        if (!isUrlAllowed(raw, allowlist.hosts)) deny(raw)
-        super(url, protocols)
+  // These take their URL in the constructor. A subclass would leave the
+  // native constructor one `Object.getPrototypeOf(WebSocket)` away, so the
+  // guard is a plain function that shares the native prototype instead, and
+  // the prototype's own `constructor` is pinned to it. Every route back to
+  // the native constructor (the global, `instance.constructor`, the
+  // prototype's `constructor`, the function's own [[Prototype]]) now lands
+  // on the guard. On desktop the CSP `connect-src` is a second, outer
+  // boundary; on the hosted web terminal this guard is the only one.
+  const guardUrlConstructor = (key: 'WebSocket' | 'EventSource'): void => {
+    const Real = (scope as unknown as Record<string, unknown>)[key] as
+      | (new (...args: Array<unknown>) => object)
+      | undefined
+    if (typeof Real !== 'function') return
+    const Guarded = function (
+      this: unknown,
+      url: string | URL,
+      ...rest: Array<unknown>
+    ): object {
+      if (!new.target) {
+        throw new TypeError(
+          `Failed to construct '${key}': Please use the 'new' operator`,
+        )
       }
+      const raw = typeof url === 'string' ? url : String(url)
+      if (!isUrlAllowed(raw, allowlist.hosts)) deny(raw)
+      return Reflect.construct(Real, [url, ...rest], new.target) as object
     }
-    hardDefine(scope, 'WebSocket', GuardedWebSocket)
-  }
-
-  const RealEventSource = (scope as { EventSource?: typeof EventSource })
-    .EventSource
-  if (RealEventSource) {
-    const GuardedEventSource = class EventSource extends RealEventSource {
-      constructor(url: string | URL, init?: EventSourceInit) {
-        const raw = typeof url === 'string' ? url : url.href
-        if (!isUrlAllowed(raw, allowlist.hosts)) deny(raw)
-        super(url, init)
+    for (const prop of Object.getOwnPropertyNames(Real)) {
+      if (prop === 'prototype' || prop === 'length' || prop === 'name') {
+        continue
       }
+      const descriptor = Object.getOwnPropertyDescriptor(Real, prop)
+      if (descriptor) Object.defineProperty(Guarded, prop, descriptor)
     }
-    hardDefine(scope, 'EventSource', GuardedEventSource)
+    Object.defineProperty(Guarded, 'name', { value: key })
+    Object.defineProperty(Guarded, 'prototype', {
+      value: Real.prototype,
+      writable: false,
+      configurable: false,
+      enumerable: false,
+    })
+    // Only the native prototype's OWN `constructor`: hardDefine walks the
+    // chain and would rewrite EventTarget's and Object's as well.
+    Object.defineProperty(Real.prototype, 'constructor', {
+      value: Guarded,
+      writable: false,
+      configurable: false,
+      enumerable: false,
+    })
+    hardDefine(scope, key, Guarded)
   }
+  guardUrlConstructor('WebSocket')
+  guardUrlConstructor('EventSource')
 
   // ── Remove ambient storage & escape hatches ───────────────────────
   for (const key of BLOCKED_GLOBALS) {

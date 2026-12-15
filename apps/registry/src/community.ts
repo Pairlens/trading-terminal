@@ -36,12 +36,16 @@ import { validateManifest } from '@pairlens/shared/plugin-manifest-schema'
 
 import { CATALOG, CATEGORIES } from './catalog'
 import {
+  MAX_REMOTE_UI_BROTLI_BYTES,
   SUBMISSION_DIR_RE,
+  brotliSize,
   checkBuiltModule,
+  checkCommunityContributions,
   checkCommunityRoot,
   checkSubmissionFiles,
   checkSubmissionSource,
   checkSubmissionTsconfig,
+  hasRemotePanels,
 } from './community-policy'
 import type { PluginManifest } from '@pairlens/shared/plugin-types'
 import type { RegistryPluginEntry } from '@pairlens/shared/registry-types'
@@ -105,7 +109,7 @@ export type CommunityValidationResult = {
   errors: Array<string>
   manifest: PluginManifest | null
   store: CommunityStoreMeta | null
-  /** The entry file, absolute: `src/index.ts`. */
+  /** The entry file, absolute: `src/index.ts` or `src/index.tsx`. */
   entry: string | null
 }
 
@@ -239,6 +243,9 @@ export async function validateCommunityPlugin(
     }
   }
 
+  // Panes must be remote panes; nothing may put plugin code on the page.
+  checkCommunityContributions(manifest, errors)
+
   // Never shadow a first-party catalog entry.
   if (CATALOG.some((entry) => entry.manifest.id === manifest.id)) {
     errors.push(`id "${manifest.id}" collides with an official catalog entry`)
@@ -330,6 +337,14 @@ export async function buildCommunityModule(
       problems.push(
         `built module is ${size} bytes, over the ${MAX_COMMUNITY_MODULE_BYTES}-byte community cap`,
       )
+    }
+    if (hasRemotePanels(manifest)) {
+      const compressed = brotliSize(code)
+      if (compressed > MAX_REMOTE_UI_BROTLI_BYTES) {
+        problems.push(
+          `a plugin with panes must be at most ${MAX_REMOTE_UI_BROTLI_BYTES} bytes compressed (brotli); this one is ${compressed}`,
+        )
+      }
     }
     if (problems.length > 0) {
       throw new Error(`'${dir}':\n  - ${problems.join('\n  - ')}`)
