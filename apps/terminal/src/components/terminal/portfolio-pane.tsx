@@ -81,7 +81,7 @@ export function PortfolioPane() {
       {/* Donut chart */}
       <div className="flex items-center justify-center py-3">
         <div className="relative">
-          <PieChart width={160} height={160}>
+          <PieChart accessibilityLayer={false} width={160} height={160}>
             <Pie
               data={chartData}
               dataKey="chartValue"
