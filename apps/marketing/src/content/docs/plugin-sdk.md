@@ -93,6 +93,9 @@ distribution. See [publish to the registry](/docs/publish-to-registry).
   the checks and the pull request, from fork to Plugin Store.
 - **[Community plugin security](/docs/community-plugin-security).** The seven
   checks between a pull request and a pane, and what they mean for your code.
+- **[How plugin panes are sandboxed](/docs/plugin-pane-security).** The Remote
+  DOM design from a security point of view: what crosses the worker boundary
+  and how the terminal checks it.
 - **[Agent interfaces](/docs/agent-interfaces).** Every way an AI agent can
   drive the terminal, and where the trading boundary sits.
 

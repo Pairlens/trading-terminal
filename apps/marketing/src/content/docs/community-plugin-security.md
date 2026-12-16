@@ -179,6 +179,9 @@ own receiver parses every record field by field before anything is drawn:
 
 Source: `apps/terminal/src/lib/plugins/remote-ui/` and
 `packages/plugin-ui/src/schema.ts`.
+[How plugin panes are sandboxed](/docs/plugin-pane-security) goes through this
+step in depth: why panes render in the worker, every message that crosses the
+boundary, and what the receiver does with each one.
 
 ## 7. Update consent
 
@@ -224,4 +227,5 @@ not in a public issue.
 
 - [Submit a community plugin](/docs/submit-a-community-plugin)
 - [Build a plugin pane](/docs/build-a-plugin-pane)
+- [How plugin panes are sandboxed](/docs/plugin-pane-security)
 - [Security model](/docs/security-model)

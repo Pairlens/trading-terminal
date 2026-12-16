@@ -87,7 +87,8 @@ confirm card and goes through the normal guarded order path once you approve it.
 **Remote panel.** A pane a sandboxed plugin brings without running on the page.
 The plugin renders it in its worker with `@pairlens/plugin-ui`, and the terminal
 draws it from its own components. This is how community plugins add panes. See
-[build a plugin pane](/docs/build-a-plugin-pane).
+[build a plugin pane](/docs/build-a-plugin-pane) and
+[how plugin panes are sandboxed](/docs/plugin-pane-security).
 
 **Sandbox.** The isolated worker a third-party plugin runs in, with an explicit
 network allowlist. Community-signed plugins are always clamped to it. See

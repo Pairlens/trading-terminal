@@ -2,7 +2,7 @@
 
 This folder is the template for a community plugin that brings a pane. It shows Hacker News stories that mention the pair the pane follows: a count, a chart of mentions over time and the latest stories. Press a story and the terminal asks before it opens the link.
 
-Copy the folder, rename it to `<your-github-user>-<name>`, and change the data source. Everything below is what you need to know to get it through review and onto users' boards. The public docs cover the same ground at more length: [build a plugin pane](https://pairlens.finance/docs/build-a-plugin-pane), [submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin) and [community plugin security](https://pairlens.finance/docs/community-plugin-security).
+Copy the folder, rename it to `<your-github-user>-<name>`, and change the data source. Everything below is what you need to know to get it through review and onto users' boards. The public docs cover the same ground at more length: [build a plugin pane](https://pairlens.finance/docs/build-a-plugin-pane), [submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin), [community plugin security](https://pairlens.finance/docs/community-plugin-security) and, for the security design of panes in depth, [how plugin panes are sandboxed](https://pairlens.finance/docs/plugin-pane-security).
 
 ## How a plugin pane works
 

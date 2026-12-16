@@ -79,7 +79,9 @@ a tree of elements to the terminal, which validates every element, property
 and URL against a closed schema and draws it with host components. Commit
 rate, size, node count and depth are budgeted, a heartbeat catches a hung
 worker, and actions such as opening a link need a recent user gesture and a
-confirmation that shows the domain.
+confirmation that shows the domain. See
+[how plugin panes are sandboxed](/docs/plugin-pane-security) for the full
+design.
 
 **Consent.** The user approves a community plugin's hosts, panes and context
 at install. The sandbox enforces the intersection of what the manifest

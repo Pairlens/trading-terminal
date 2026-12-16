@@ -7,6 +7,7 @@ The public docs carry the full guide, and this file is the short version of it:
 - [Submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin): the folder, `store.json`, the checks on your PR, updates and delisting.
 - [Build a plugin pane](https://pairlens.finance/docs/build-a-plugin-pane): components, hooks and budgets for a plugin with its own pane.
 - [Community plugin security](https://pairlens.finance/docs/community-plugin-security): every check between your PR and a user's screen, and what each one means for your code.
+- [How plugin panes are sandboxed](https://pairlens.finance/docs/plugin-pane-security): the Remote DOM design from a security point of view, message by message.
 
 ## How it works
 

@@ -34,7 +34,9 @@ What that rules out is the point:
 - **No reach.** The pane sees what the user approved and nothing else: the
   pair it follows (if you ask), the theme mode and the language.
 
-[Community plugin security](/docs/community-plugin-security) walks through
+[How plugin panes are sandboxed](/docs/plugin-pane-security) explains this
+design from a security point of view, message by message, and
+[community plugin security](/docs/community-plugin-security) walks through
 every check between your pull request and the pane on a user's board.
 
 ## Start from the example
