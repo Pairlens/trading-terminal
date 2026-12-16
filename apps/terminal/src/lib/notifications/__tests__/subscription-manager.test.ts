@@ -49,7 +49,7 @@ globalThis.localStorage = {
   get length() {
     return backing.size
   },
-} as Storage
+}
 
 // The headless runner reaches into Pyodide; here we only care that the manager
 // invokes it on a close, with the filters the rules asked for.

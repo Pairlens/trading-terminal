@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 'use client'
 
-import * as React from 'react'
-
 import { cn } from '../../lib/utils'
+import type * as React from 'react'
 
 function Label({ className, ...props }: React.ComponentProps<'label'>) {
   return (

@@ -1348,7 +1348,7 @@ export function PairlensProvider({
               recordPendingFullTrust({
                 pluginId: entry.pluginId,
                 version: entry.version,
-                source: entry.source as 'registry' | 'url' | 'local',
+                source: entry.source,
               })
             } else {
               // Module missing/invalid — skip; user can reinstall

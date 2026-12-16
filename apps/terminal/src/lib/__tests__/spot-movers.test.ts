@@ -71,7 +71,7 @@ describe('rankMovers', () => {
       '24h',
     )
     expect(rows.map((r) => r.symbol)).toEqual(['WORSE', 'DOWN'])
-    expect(rows[0]!.changePct).toBe(-20)
+    expect(rows[0].changePct).toBe(-20)
   })
 
   test('the window changes what is ranked', () => {
@@ -84,7 +84,7 @@ describe('rankMovers', () => {
       '1h',
     )
     expect(rows.map((r) => r.symbol)).toEqual(['HOUR', 'DAY'])
-    expect(rows[0]!.changePct).toBe(9)
+    expect(rows[0].changePct).toBe(9)
   })
 
   test('ties break on symbol so a re-rank never shuffles rows', () => {
@@ -109,11 +109,11 @@ describe('rankMovers', () => {
       'unusual',
       '24h',
     )
-    expect(rows[0]!.symbol).toBe('BUSY')
+    expect(rows[0].symbol).toBe('BUSY')
     // Median turnover is NORMAL's 0.1, so BUSY trades nine times as much of
     // itself as the typical coin did.
-    expect(rows[0]!.turnoverMultiple).toBeCloseTo(9, 10)
-    expect(rows[1]!.turnoverMultiple).toBeCloseTo(1, 10)
+    expect(rows[0].turnoverMultiple).toBeCloseTo(9, 10)
+    expect(rows[1].turnoverMultiple).toBeCloseTo(1, 10)
   })
 
   test('a coin with no price is never ranked', () => {
@@ -178,7 +178,7 @@ describe('rankEquityMovers', () => {
   })
 
   test('carries no volume or turnover it does not have', () => {
-    const row = rankEquityMovers(tape, 'gainers')[0]!
+    const row = rankEquityMovers(tape, 'gainers')[0]
     expect(row.volume24h).toBeNull()
     expect(row.turnoverMultiple).toBeNull()
   })
@@ -210,7 +210,7 @@ describe('rankEquityMovers', () => {
   })
 
   test('the value rides along on every tab, not just its own', () => {
-    const row = rankEquityMovers(traded, 'gainers')[0]!
+    const row = rankEquityMovers(traded, 'gainers')[0]
     expect(row.symbol).toBe('WMT')
     expect(row.volume24h).toBe(2_100_000_000)
   })

@@ -525,14 +525,14 @@ export function buildMarketTools(deps: CopilotToolDeps) {
           let page: unknown
           try {
             page = await deps.pluginManager.execute(
-              'market-data:discovery:search' as never,
+              'market-data:discovery:search',
               { query: args.query },
             )
           } catch {
-            page = await deps.pluginManager.execute(
-              'market-data:discovery' as never,
-              { q: args.query, limit: 25 },
-            )
+            page = await deps.pluginManager.execute('market-data:discovery', {
+              q: args.query,
+              limit: 25,
+            })
           }
           const items =
             (page as { items?: Array<Record<string, unknown>> })?.items ?? []

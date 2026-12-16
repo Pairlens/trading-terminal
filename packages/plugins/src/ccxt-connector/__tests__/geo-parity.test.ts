@@ -865,7 +865,7 @@ function kucoinSeed(): CcxtExchangeLike {
 const KUCOIN: Harness = {
   name: 'kucoin',
   venue: kucoinCcxtVenue,
-  seed: () => kucoinSeed() as unknown as FakeExchange,
+  seed: () => kucoinSeed(),
   read: (exchange) => {
     const api = exchange.urls['api'] as Record<string, unknown>
     return {

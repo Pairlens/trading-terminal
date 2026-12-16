@@ -393,7 +393,7 @@ function GhostChart() {
       </svg>
 
       {/* The chip that carries the reference price, empty. It rides a wrapper
-          rather than taking the positioning itself: `.shimmer` declares
+          rather than taking the positioning itself: `.skeleton-shimmer` declares
           `position: relative` unlayered, and an unlayered rule beats anything
           in `@layer utilities` — an `absolute` straight on the block is
           silently ignored and it stays where the flow put it. */}

@@ -122,7 +122,7 @@ async function run(
 ): Promise<Record<string, unknown>> {
   const action = actions.get(name)
   if (!action) throw new Error(`no action ${name}`)
-  return (await action.execute(args as never)) as Record<string, unknown>
+  return (await action.execute(args)) as Record<string, unknown>
 }
 
 const ONE_COLUMN = { columns: [{ cells: [{ panes: ['chart'] }] }] }

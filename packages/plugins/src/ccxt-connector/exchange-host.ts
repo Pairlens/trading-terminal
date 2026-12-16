@@ -351,7 +351,7 @@ export class CcxtExchangeHost {
         // subscribe burst measured (~15 bars); a venue can override either.
         tradesLimit: 200,
         OHLCVLimit: 60,
-        ...((venue.options?.['options'] as Record<string, unknown>) ?? {}),
+        ...(venue.options?.['options'] ?? {}),
       },
     })
 

@@ -219,7 +219,7 @@ function normalizeServerInstruments(raw: Array<Instrument>): Array<Instrument> {
     // The union types `kind` as always-present; the wire row may not have it.
     if ((inst as { kind?: string }).kind) return inst
     const kind = inst.assetClass === 'stocks' ? 'equity' : 'cex-pair'
-    return { ...inst, kind } as Instrument
+    return { ...inst, kind }
   })
 }
 

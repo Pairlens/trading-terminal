@@ -50,7 +50,7 @@ const fakeChart = (
     pair: 'PEPE-USDT',
     timeframe: '1h',
     chartActions: {} as ChartServiceHandle['chartActions'],
-    getSnapshot: () => ({ indicators: active }) as CopilotChartSnapshot,
+    getSnapshot: () => ({ indicators: active }),
   }) as ChartServiceHandle
 
 const run = (

@@ -33,7 +33,7 @@ globalThis.localStorage = {
   get length() {
     return backing.size
   },
-} as Storage
+}
 
 const { NOTIFICATION_TEMPLATES, applyNotificationTemplate, TEMPLATE_PAIR } =
   await import('../notification-templates')

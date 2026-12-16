@@ -296,12 +296,12 @@ describe('refresh retries after a load that throws before it awaits', () => {
     const state = { calls: 0, markets: undefined as unknown }
     const exchange = {
       setMarkets: () => undefined,
-      loadMarkets: (() => {
+      loadMarkets: () => {
         state.calls++
         if (state.calls <= failures) throw new Error('451 restricted')
         state.markets = { 'BTC/USDT:USDT': {} }
         return Promise.resolve(state.markets)
-      }) as unknown as CcxtExchangeLike['loadMarkets'],
+      },
       get markets() {
         return state.markets as Record<string, unknown> | undefined
       },

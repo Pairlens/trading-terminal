@@ -225,7 +225,7 @@ export function AddPaneDialog({
       keyboardAt.current = Date.now()
       const at = current ? visible.indexOf(current) : -1
       const next = Math.min(Math.max(at + delta, 0), visible.length - 1)
-      setSelected(visible[next]!.type)
+      setSelected(visible[next].type)
     },
     [current, visible],
   )

@@ -299,14 +299,12 @@ function AssistantConversationInner({
     sessionsRef.current = new AssistantChatSessions({
       debounceMs: PERSIST_DEBOUNCE_MS,
       persist: (id, messages) => {
-        useAssistantConversationsStore
-          .getState()
-          .setMessages(id, messages as Array<UIMessage>)
+        useAssistantConversationsStore.getState().setMessages(id, messages)
       },
       onReady: (id, chat) => {
         const text = queuedByIdRef.current.get(id)
         if (!text) return
-        const thread = chat.messages as Array<UIMessage>
+        const thread = chat.messages
         if (hasParkedToolCall(thread) || findPendingQuestion(thread)) return
         queuedByIdRef.current.delete(id)
         setQueuedEpoch((n) => n + 1)
@@ -366,10 +364,10 @@ function AssistantConversationInner({
     stop,
     error,
     regenerate,
-    addToolResult,
+    addToolOutput,
   } = useChat({
     chat,
-    experimental_throttle: STREAM_THROTTLE_MS,
+    throttle: STREAM_THROTTLE_MS,
   })
 
   // Ids only, sorted: the index is ordered by updatedAt, and a background
@@ -459,13 +457,13 @@ function AssistantConversationInner({
 
   const answerQuestion = useCallback(
     (toolCallId: string, answer: string) => {
-      addToolResult({
+      addToolOutput({
         tool: 'ask_user',
         toolCallId,
         output: { answer },
-      } as Parameters<typeof addToolResult>[0])
+      })
     },
-    [addToolResult],
+    [addToolOutput],
   )
 
   /**
@@ -717,21 +715,21 @@ function AssistantConversationInner({
                 tool.toolName,
                 tool.input,
               )
-              addToolResult({
+              addToolOutput({
                 tool: tool.toolName,
                 toolCallId,
                 output: { approved: true, result },
-              } as Parameters<typeof addToolResult>[0])
+              })
             }}
             onDecline={() =>
-              addToolResult({
+              addToolOutput({
                 tool: tool.toolName,
                 toolCallId,
                 output: {
                   declined: true,
                   reason: 'The user declined this action.',
                 },
-              } as Parameters<typeof addToolResult>[0])
+              })
             }
           />
         )
@@ -739,7 +737,7 @@ function AssistantConversationInner({
 
       return null
     },
-    [answerQuestion, addToolResult, t],
+    [answerQuestion, addToolOutput, t],
   )
   // Stable identity for the list: a new callback every token would defeat
   // CopilotChatMessage's memo and re-parse every historical answer.

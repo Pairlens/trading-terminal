@@ -76,7 +76,7 @@ function timeTickFormat(span: number): (ts: number) => string {
 }
 
 /** Recharts hands the tooltip its raw rows; only the x value is wanted here. */
-type TooltipRows = Array<{ payload?: Record<string, unknown> }>
+type TooltipRows = ReadonlyArray<{ payload?: Record<string, unknown> }>
 
 function pointLabel(rows: TooltipRows, key: string, withTime: boolean): string {
   const raw = rows[0]?.payload?.[key]
@@ -149,7 +149,11 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
         height="h-40"
       >
         <ChartContainer config={pnlConfig} className="aspect-auto size-full">
-          <AreaChart data={series} margin={{ top: 6, right: 8, bottom: 0 }}>
+          <AreaChart
+            accessibilityLayer={false}
+            data={series}
+            margin={{ top: 6, right: 8, bottom: 0 }}
+          >
             <defs>
               <linearGradient id="bot-pnl-fill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={pnlColor} stopOpacity={0.35} />
@@ -184,7 +188,7 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
               content={
                 <ChartTooltipContent
                   labelFormatter={(_label, rows) =>
-                    pointLabel(rows as TooltipRows, 'ts', true)
+                    pointLabel(rows, 'ts', true)
                   }
                   formatter={(value) => (
                     <span className="font-mono tabular-nums">
@@ -219,7 +223,11 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
             config={volumeConfig}
             className="aspect-auto size-full"
           >
-            <AreaChart data={series} margin={{ top: 6, right: 8, bottom: 0 }}>
+            <AreaChart
+              accessibilityLayer={false}
+              data={series}
+              margin={{ top: 6, right: 8, bottom: 0 }}
+            >
               <CartesianGrid vertical={false} strokeDasharray="2 4" />
               <XAxis
                 dataKey="ts"
@@ -244,7 +252,7 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
                 content={
                   <ChartTooltipContent
                     labelFormatter={(_label, rows) =>
-                      pointLabel(rows as TooltipRows, 'ts', true)
+                      pointLabel(rows, 'ts', true)
                     }
                     formatter={(value) => (
                       <span className="font-mono tabular-nums">
@@ -279,7 +287,11 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
             config={tradesConfig}
             className="aspect-auto size-full"
           >
-            <BarChart data={days} margin={{ top: 6, right: 8, bottom: 0 }}>
+            <BarChart
+              accessibilityLayer={false}
+              data={days}
+              margin={{ top: 6, right: 8, bottom: 0 }}
+            >
               <CartesianGrid vertical={false} strokeDasharray="2 4" />
               <XAxis
                 dataKey="day"
@@ -304,7 +316,7 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
                 content={
                   <ChartTooltipContent
                     labelFormatter={(_label, rows) =>
-                      pointLabel(rows as TooltipRows, 'day', false)
+                      pointLabel(rows, 'day', false)
                     }
                     // Formatted rather than left to the default: the default
                     // row drops falsy values, so a quiet day would pop a

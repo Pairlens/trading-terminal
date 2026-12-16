@@ -172,19 +172,19 @@ describe('the shipped multi-chart presets', () => {
     for (const id of MULTI) {
       const preset = presets[id]
       expect(preset).toBeDefined()
-      const chartPanes = panes(preset!.layout).filter((p) => p.type === 'chart')
+      const chartPanes = panes(preset.layout).filter((p) => p.type === 'chart')
       const bound = new Set(
         chartPanes.map((p) => p.bindings?.['active-pair']).filter(Boolean),
       )
       expect(bound.size).toBe(chartPanes.length)
-      expect(preset!.variables?.length).toBe(chartPanes.length)
+      expect(preset.variables?.length).toBe(chartPanes.length)
     }
   })
 
   test('open on a different instrument per chart', () => {
     const presets = routePresets('pair', 'spot')
     for (const id of MULTI) {
-      const preset = presets[id]!
+      const preset = presets[id]
       const out = materializePerPaneChartPairs(
         preset.layout,
         preset.variables,

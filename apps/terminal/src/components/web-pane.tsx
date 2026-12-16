@@ -226,7 +226,7 @@ function useTauriWebview(
           if (destroyed) return
           const msg =
             e && typeof e === 'object' && 'payload' in e
-              ? String((e as { payload: unknown }).payload)
+              ? String(e.payload)
               : 'Webview creation failed'
           console.warn('[web-pane] Tauri webview error:', msg)
           onError(msg)

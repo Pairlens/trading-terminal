@@ -57,7 +57,7 @@ function walletVenue(probe: Probe) {
             used: { USDC: 0 },
           }
         }
-      } as unknown as PredictionExchangeCtor,
+      },
   }
 }
 

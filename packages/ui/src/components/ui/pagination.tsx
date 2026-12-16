@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import * as React from 'react'
 
 import {
   ChevronLeftIcon,
@@ -9,6 +8,7 @@ import {
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { Button } from './button'
+import type * as React from 'react'
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   return (

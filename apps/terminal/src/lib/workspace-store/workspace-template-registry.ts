@@ -117,7 +117,7 @@ export type ContributionSource = {
 
 function contextOf(entry: ContributedWorkspace): TemplateContext {
   const context = entry.context ?? 'standalone'
-  return CONTEXTS.has(context) ? (context as TemplateContext) : 'standalone'
+  return CONTEXTS.has(context) ? context : 'standalone'
 }
 
 /**

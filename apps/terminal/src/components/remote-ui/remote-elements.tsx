@@ -60,7 +60,7 @@ const num = (v: unknown): number | undefined =>
 const bool = (v: unknown): boolean => v === true
 const callbackId = (v: unknown): string | undefined =>
   typeof v === 'object' && v !== null && 'callbackId' in v
-    ? String((v as { callbackId: unknown }).callbackId)
+    ? String(v.callbackId)
     : undefined
 
 const TONE_TEXT: Record<string, string> = {

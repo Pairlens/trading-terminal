@@ -8,7 +8,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LiveChart } from './LiveChart'
 import { TickStream, formatPrice, makeBars } from './chart-kit'
 import { usePageSkin } from './use-page-skin'
-import type { CSSProperties } from 'react'
 import type { ChartConfig, LiveTick } from './chart-kit'
 
 const SERIES_ID = 'BTC-USD'
@@ -71,7 +70,7 @@ export function QuickStartChart() {
   return (
     <div
       data-chart-root
-      style={skin.vars as CSSProperties}
+      style={skin.vars}
       className="flex flex-col border-t border-border bg-card min-[721px]:border-t-0 min-[721px]:border-l"
     >
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">

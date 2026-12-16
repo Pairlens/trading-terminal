@@ -26,10 +26,7 @@ import { createCexFuturesConnectorManifest } from '../manifest'
 import { toFuturesSymbol } from '../futures-symbols'
 import { binanceFuturesCcxtVenue } from '../venues/binance-futures'
 import type { ExchangeHostLike } from '../../ccxt-connector/watch-driver'
-import type {
-  CcxtExchangeCtor,
-  CcxtExchangeLike,
-} from '../../ccxt-connector/types'
+import type { CcxtExchangeLike } from '../../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../futures-types'
 import type { NormalizedOrderUpdate } from '@pairlens/market-engine/types'
 
@@ -173,8 +170,7 @@ const FAKE_PERP_VENUE: CcxtFuturesVenueConfig = {
   defaultMode: 'live',
   maxLeverage: 20,
   maxHistoryLimit: 100,
-  loadExchangeClass: async () =>
-    FakePrivateExchange as unknown as CcxtExchangeCtor,
+  loadExchangeClass: async () => FakePrivateExchange,
 }
 
 describe('futures private stream', () => {

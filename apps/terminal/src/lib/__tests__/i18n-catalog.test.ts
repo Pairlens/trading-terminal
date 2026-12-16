@@ -332,7 +332,7 @@ describe('i18n composed strings', () => {
       for (const key of PARAGRAPHS) {
         const paragraph = flat.get(key)
         expect(paragraph).toBeTruthy()
-        expect(paragraph).toContain(clause!)
+        expect(paragraph).toContain(clause)
       }
     })
   }

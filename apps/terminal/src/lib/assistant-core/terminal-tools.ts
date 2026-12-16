@@ -17,7 +17,6 @@ import {
   normalizeInstrumentClass,
   normalizeInstrumentId,
 } from '@pairlens/shared/market-ref'
-import type { Candle } from '@pairlens/shared/types'
 
 import type { AssistantDeps } from './tool-deps'
 import type { TerminalPageId } from '@/lib/routing/pages'
@@ -283,7 +282,7 @@ export function buildResearchTools(deps: AssistantDeps) {
           const oldestFirst = toOldestFirst(dailyCandles)
           const signals =
             oldestFirst.length >= 39
-              ? [computeSignals(oldestFirst as Array<Candle>)].filter(Boolean)
+              ? [computeSignals(oldestFirst)].filter(Boolean)
               : []
 
           const { report, sources } = await runResearch({

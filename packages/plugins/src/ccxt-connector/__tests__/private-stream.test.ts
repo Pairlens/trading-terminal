@@ -21,7 +21,7 @@ import {
 import { createCcxtConnectorPlugin } from '../index'
 import { CcxtPrivateStream } from '../private-stream'
 import { createCexConnectorManifest } from '../../cex-connector'
-import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
+import type { CcxtVenueConfig } from '../types'
 import type {
   NormalizedBalance,
   NormalizedOrderUpdate,
@@ -186,7 +186,7 @@ function fakeVenue(overrides: Partial<CcxtVenueConfig> = {}): CcxtVenueConfig {
       { key: 'apiSecret', required: true },
     ],
     defaultMode: 'live',
-    loadExchangeClass: async () => FakeExchange as unknown as CcxtExchangeCtor,
+    loadExchangeClass: async () => FakeExchange,
     maxHistoryLimit: 100,
     ...overrides,
   }
@@ -522,7 +522,7 @@ describe('the shell wraps balances in the {type:"balance"} envelope', () => {
     }
     const releaseBalances = plugin.subscribe!(
       {
-        capability: 'trading:balances' as never,
+        capability: 'trading:balances',
         params: { credentialId: 'cred-1' },
         context,
       },
@@ -530,7 +530,7 @@ describe('the shell wraps balances in the {type:"balance"} envelope', () => {
     )
     const releaseOrders = plugin.subscribe!(
       {
-        capability: 'trading:orders' as never,
+        capability: 'trading:orders',
         params: { credentialId: 'cred-1' },
         context,
       },
@@ -577,7 +577,7 @@ describe('paper mode on a venue with no sandbox', () => {
       country: '',
     })
     const result = (await plugin.execute({
-      capability: 'trading:orders' as never,
+      capability: 'trading:orders',
       params: {
         action: 'place',
         pair: 'BTC-USDT',

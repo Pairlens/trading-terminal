@@ -11,7 +11,7 @@
 // Actions marked `needsApproval` are handed to the model WITHOUT an
 // `execute`. The AI SDK leaves those calls in `input-available`, the
 // chat renders an approval card, and the card runs the action and
-// reports back with `addToolResult`.
+// reports back with `addToolOutput`.
 
 import { tool } from 'ai'
 import type { ToolSet } from 'ai'
@@ -75,7 +75,7 @@ export async function runSurfaceAction(
     }
   }
   try {
-    const result = await action.execute(args as never)
+    const result = await action.execute(args)
     return result ?? { ok: true }
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) }

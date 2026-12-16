@@ -172,7 +172,7 @@ export class PredictionExchangeHost {
         // copies everything out on delivery, so that depth is pure retained
         // memory. No OHLCV cap — neither venue streams candles.
         tradesLimit: 200,
-        ...((venue.options?.['options'] as Record<string, unknown>) ?? {}),
+        ...(venue.options?.['options'] ?? {}),
       },
     })
 

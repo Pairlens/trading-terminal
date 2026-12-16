@@ -251,6 +251,7 @@ export default memo(function MobileProbabilityChart({
         {series.state === 'ready' ? (
           <ResponsiveContainer height="100%" width="100%">
             <ComposedChart
+              accessibilityLayer={false}
               data={bands ? bands.rows : rows}
               margin={{ top: 4, right: 2, bottom: 0, left: 0 }}
             >

@@ -49,7 +49,7 @@ export function useSystemNotificationPermission(): {
     // precondition.
     if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
       navigator.permissions
-        .query({ name: 'notifications' as PermissionName })
+        .query({ name: 'notifications' })
         .then((result) => {
           if (cancelled) return
           status = result

@@ -134,7 +134,7 @@ export function UpDownLiveChart({
         {geometry?.referenceY !== null && geometry !== null ? (
           <span
             className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-sm bg-muted/80 px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground"
-            style={{ top: `${(geometry.referenceY! / VIEW_H) * 100}%` }}
+            style={{ top: `${(geometry.referenceY / VIEW_H) * 100}%` }}
           >
             {referenceExact ? '' : '≈'}
             {reference === undefined ? '' : formatPrice(reference)}
@@ -149,7 +149,7 @@ export function UpDownLiveChart({
           <span
             className="pointer-events-none absolute left-full size-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
-              top: `${(geometry.lastY! / VIEW_H) * 100}%`,
+              top: `${(geometry.lastY / VIEW_H) * 100}%`,
               background: tone,
               boxShadow: `0 0 0 3px color-mix(in oklch, ${tone} 22%, transparent)`,
             }}

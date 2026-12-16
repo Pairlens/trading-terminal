@@ -32,7 +32,7 @@ if (typeof globalThis.localStorage === 'undefined') {
     get length() {
       return backing.size
     },
-  } as Storage
+  }
 }
 
 // ── Python is mocked: the real runtime needs a browser and a Pyodide worker ──

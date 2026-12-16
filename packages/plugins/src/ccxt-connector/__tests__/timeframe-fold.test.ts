@@ -92,7 +92,7 @@ describe('bitget 2h history folds from 1h', () => {
       )
       openPlugins.push(plugin)
       const candles = (await plugin.execute({
-        capability: 'market-data:history' as never,
+        capability: 'market-data:history',
         params: { pair: 'BTC-USDT', timeframe: '2h', limit: 2 },
         context: {
           pair: 'BTC-USDT',

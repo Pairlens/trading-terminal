@@ -97,7 +97,7 @@ type CarriesWsUrls = { carriedWsUrls?: Set<string> }
 export function captureKucoinWsUrls(exchange: CcxtExchangeLike): unknown {
   const urls = exchange.options['urls']
   if (!urls || typeof urls !== 'object') return null
-  if (Object.keys(urls as Record<string, unknown>).length === 0) return null
+  if (Object.keys(urls).length === 0) return null
   return {
     urls: urls as Record<string, unknown>,
     capturedAt: Date.now(),
@@ -211,5 +211,5 @@ export function withKucoinQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
     }
   }
 
-  return KucoinBridge as unknown as CcxtExchangeCtor
+  return KucoinBridge
 }

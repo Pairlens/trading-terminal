@@ -49,13 +49,13 @@ export function Shimmer({
       aria-hidden
       className={cn(
         'block rounded-sm',
-        still ? 'bg-muted' : 'shimmer',
+        still ? 'bg-muted' : 'skeleton-shimmer',
         className,
       )}
       style={
         {
           ...style,
-          ...(still ? {} : { '--shimmer-delay': `${delayIndex * 60}ms` }),
+          ...(still ? {} : { '--skeleton-delay': `${delayIndex * 60}ms` }),
         } as React.CSSProperties
       }
     />

@@ -11,7 +11,12 @@
 // gating is re-read at every step: the user can navigate mid-run, and
 // the assistant should notice.
 
-import { convertToModelMessages, stepCountIs, streamText } from 'ai'
+import {
+  convertToModelMessages,
+  isStepCount,
+  streamText,
+  toUIMessageStream,
+} from 'ai'
 
 import { buildAssistantSystemPrompt } from './assistant-brain'
 import {
@@ -85,7 +90,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       persona,
       model:
         typeof model === 'object' && 'modelId' in model
-          ? String((model as { modelId: unknown }).modelId)
+          ? String(model.modelId)
           : String(model),
     })
 
@@ -94,7 +99,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
 
     const result = streamText({
       model: model as LanguageModel,
-      system: buildAssistantSystemPrompt({
+      instructions: buildAssistantSystemPrompt({
         persona,
         screen: buildScreenContextBlock(deps.registry),
         surfaceActions: buildSurfaceActionBlock(deps.registry),
@@ -114,8 +119,8 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
           CHART_TOOLS,
         ),
       }),
-      stopWhen: stepCountIs(MAX_STEPS),
-      onStepFinish: (step) => {
+      stopWhen: isStepCount(MAX_STEPS),
+      onStepEnd: (step) => {
         for (const call of step.toolCalls) {
           track('assistant_tool_used', { tool: call.toolName })
         }
@@ -123,14 +128,35 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       abortSignal: options.abortSignal,
     })
 
-    return result.toUIMessageStream({
+    return toUIMessageStream({
+      stream: result.stream,
+      tools,
       onError: (error) =>
         error instanceof Error ? error.message : String(error),
-    }) as ReadableStream<UIMessageChunk>
+    }).pipeThrough(withoutProviderParts())
   }
 
   reconnectToStream: ChatTransport<UIMessage>['reconnectToStream'] = async () =>
     null
+}
+
+/**
+ * AI SDK 7 forwards provider-only `custom` parts into the UI stream:
+ * Anthropic sends one per step carrying its message id and raw usage.
+ * Nothing here renders them, the providers ignore them when the history
+ * goes back out, and every one kept would be persisted and synced with
+ * its thread. So they stop at the transport, and a stored conversation
+ * keeps the shape it had under AI SDK 6.
+ */
+export function withoutProviderParts(): TransformStream<
+  UIMessageChunk,
+  UIMessageChunk
+> {
+  return new TransformStream({
+    transform(chunk, controller) {
+      if (chunk.type !== 'custom') controller.enqueue(chunk)
+    },
+  })
 }
 
 /**

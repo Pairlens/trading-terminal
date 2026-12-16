@@ -51,30 +51,30 @@ const drawingToolMap: Record<
     type: 'hline',
     price: p.price,
     visible: true,
-    color: (p.color as string) ?? DEFAULT_COLOR,
-    lineWidth: (p.lineWidth as number) ?? DEFAULT_LINE_WIDTH,
+    color: p.color ?? DEFAULT_COLOR,
+    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_vertical_line: (p) => ({
     type: 'vline',
     ts: p.ts,
     visible: true,
-    color: (p.color as string) ?? DEFAULT_COLOR,
-    lineWidth: (p.lineWidth as number) ?? DEFAULT_LINE_WIDTH,
+    color: p.color ?? DEFAULT_COLOR,
+    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_trendline: (p) => ({
     type: 'line',
     points: [p.start, p.end],
     extend: p.extend,
     visible: true,
-    color: (p.color as string) ?? DEFAULT_COLOR,
-    lineWidth: (p.lineWidth as number) ?? DEFAULT_LINE_WIDTH,
+    color: p.color ?? DEFAULT_COLOR,
+    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_rectangle: (p) => ({
     type: 'rectangle',
     points: [p.start, p.end],
     visible: true,
-    color: (p.color as string) ?? '#ffb02040',
-    lineWidth: (p.lineWidth as number) ?? DEFAULT_LINE_WIDTH,
+    color: p.color ?? '#ffb02040',
+    lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_circle: (p, chart) => {
     const center = p.center as { ts: number; price: number }
@@ -92,8 +92,8 @@ const drawingToolMap: Record<
       type: 'circle',
       points: [center, edge],
       visible: true,
-      color: (p.color as string) ?? DEFAULT_COLOR,
-      lineWidth: (p.lineWidth as number) ?? DEFAULT_LINE_WIDTH,
+      color: p.color ?? DEFAULT_COLOR,
+      lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
     }
   },
   draw_fibonacci: (p) => ({
@@ -101,7 +101,7 @@ const drawingToolMap: Record<
     points: [p.start, p.end],
     levels: p.levels,
     visible: true,
-    color: (p.color as string) ?? DEFAULT_COLOR,
+    color: p.color ?? DEFAULT_COLOR,
     lineWidth: DEFAULT_LINE_WIDTH,
   }),
   annotate_chart: (p) => ({
@@ -110,7 +110,7 @@ const drawingToolMap: Record<
     content: p.text,
     fontSize: p.fontSize,
     visible: true,
-    color: (p.color as string) ?? DEFAULT_COLOR,
+    color: p.color ?? DEFAULT_COLOR,
     lineWidth: 1,
   }),
   draw_stop_loss: (p) => ({
@@ -243,7 +243,7 @@ export function executeClientTool(
     }
     if (toolName === 'set_timeframe') {
       const tf = p.timeframe ? normalizeTimeframe(String(p.timeframe)) : null
-      if (tf) actions?.setTimeframe(tf as never)
+      if (tf) actions?.setTimeframe(tf)
       return
     }
     if (toolName === 'switch_pair') {
@@ -326,8 +326,7 @@ export function executeClientTool(
       const shot = chart?.executeCommand({
         type: 'takeScreenshot',
         payload: p,
-      } as Parameters<FastFinancialChartRef['executeCommand']>[0]) as
-        { ok?: boolean; result?: { dataUrl?: string } } | undefined
+      }) as { ok?: boolean; result?: { dataUrl?: string } } | undefined
       const dataUrl = shot?.result?.dataUrl
       if (dataUrl && ctx.toolCallId) putScreenshot(ctx.toolCallId, dataUrl)
       return
@@ -355,7 +354,7 @@ function isValueSnapshot(
 }
 
 function toIndicatorPoint(point: IndicatorValuePoint): CopilotIndicatorPoint {
-  return point as CopilotIndicatorPoint
+  return point
 }
 
 /** Extract a compact chart snapshot for the copilot's chart-query tools. */
@@ -379,7 +378,7 @@ export function buildChartSnapshot(
       return {
         id: ind.id,
         type: String(ind.type),
-        params: ind.params as Record<string, unknown> | undefined,
+        params: ind.params,
         latest: values[values.length - 1] ?? null,
         values,
       }
@@ -419,9 +418,8 @@ export function toMarketDataHandle(
     availableMarkets: md.availableMarkets.map((m) => ({
       marketId: m.marketId,
       displayName: m.displayName,
-      assetClasses: m.assetClasses as unknown as Array<string> | undefined,
-      supportedTimeframes: m.supportedTimeframes as unknown as
-        Array<string> | undefined,
+      assetClasses: m.assetClasses,
+      supportedTimeframes: m.supportedTimeframes,
       capabilities: md.getCapabilities(m.marketId),
     })),
     getTimeframes: md.getTimeframes,

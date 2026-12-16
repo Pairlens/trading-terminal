@@ -20,7 +20,7 @@ function manifest(over: Partial<PluginManifest> = {}): PluginManifest {
     capabilities: [],
     config: {},
     ...over,
-  } as PluginManifest
+  }
 }
 
 describe('family table', () => {

@@ -104,7 +104,7 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
   const rows = useMemo<Array<LadderRow>>(() => {
     return connected.map((chain, index) => {
       const result = results[index]
-      const quote = (result?.data ?? null) as SwapRouteQuote | null
+      const quote = result?.data ?? null
       const gasUsd = quote?.gasUsd ?? null
       // Gas is priced in USD and the output in tokens, so it converts through
       // the quote's own execution price before it can be subtracted.

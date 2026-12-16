@@ -15,6 +15,6 @@ export function useStreamHealth(): StreamHealth {
     streamHealth.getSnapshot,
     // No streams exist during SSR/prerender, and `idle` renders identically to
     // the plugin status alone — so hydration can't mismatch.
-    () => 'idle' as StreamHealth,
+    () => 'idle',
   )
 }

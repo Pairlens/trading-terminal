@@ -265,7 +265,7 @@ export function instrumentToPairEntry(inst: Instrument): PairEntry {
     base: inst.base,
     quote: inst.quote,
     assetClass: inst.assetClass,
-    categories: inst.categories as Array<PairCategory>,
+    categories: inst.categories,
     rank: inst.rank,
     featured: inst.featured,
     ...(inst.kind === 'token'

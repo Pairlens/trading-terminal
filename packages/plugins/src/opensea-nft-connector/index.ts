@@ -397,13 +397,13 @@ export function createOpenSeaNftPlugin(
           type: readString(p['type']) === 'limit' ? 'limit' : 'market',
           size: readNumber(p['size']) ?? 1,
           ...(readNumber(p['price']) !== undefined
-            ? { price: readNumber(p['price']) as number }
+            ? { price: readNumber(p['price']) }
             : {}),
           ...(readString(p['tokenId'])
-            ? { tokenId: readString(p['tokenId']) as string }
+            ? { tokenId: readString(p['tokenId']) }
             : {}),
           ...(readString(p['clientOrderId'])
-            ? { clientOrderId: readString(p['clientOrderId']) as string }
+            ? { clientOrderId: readString(p['clientOrderId']) }
             : {}),
         },
       )

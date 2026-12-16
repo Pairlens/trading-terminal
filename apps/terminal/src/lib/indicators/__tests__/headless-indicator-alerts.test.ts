@@ -32,7 +32,7 @@ globalThis.localStorage = {
   get length() {
     return backing.size
   },
-} as Storage
+}
 
 // Every specifier here is the '@/' one the subject itself uses, and that
 // matters more than tidiness. This suite works by writing to module singletons

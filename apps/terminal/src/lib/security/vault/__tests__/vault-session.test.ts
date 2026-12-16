@@ -150,7 +150,7 @@ describe('the record', () => {
 
     // Cached: deleting the backing store does not un-enroll a loaded vault.
     storage.removeItem(RECORD_KEY)
-    expect(await ensureVaultLoaded()).toBe(loaded!)
+    expect(await ensureVaultLoaded()).toBe(loaded)
   })
 
   test('an absent or unreadable record reads as unenrolled', async () => {
@@ -164,7 +164,7 @@ describe('the record', () => {
   test('concurrent loads share one read', async () => {
     storage.setItem(RECORD_KEY, JSON.stringify(record))
     const [a, b] = await Promise.all([ensureVaultLoaded(), ensureVaultLoaded()])
-    expect(a).toBe(b!)
+    expect(a).toBe(b)
   })
 
   test('setVaultRecord updates the UI mirror', async () => {

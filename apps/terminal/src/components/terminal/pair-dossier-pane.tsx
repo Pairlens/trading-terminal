@@ -230,14 +230,14 @@ function PairDossierPaneInner({
             <p className="text-[10.5px] leading-relaxed text-muted-foreground">
               {bars.length > 1
                 ? t('pairDossier.sizingNote', {
-                    tight: labelFor(bars[0]!.market),
-                    tightBps: bars[0]!.bps.toFixed(1),
-                    wide: labelFor(bars[bars.length - 1]!.market),
-                    wideBps: bars[bars.length - 1]!.bps.toFixed(1),
+                    tight: labelFor(bars[0].market),
+                    tightBps: bars[0].bps.toFixed(1),
+                    wide: labelFor(bars[bars.length - 1].market),
+                    wideBps: bars[bars.length - 1].bps.toFixed(1),
                   })
                 : t('pairDossier.sizingNoteSingle', {
-                    venue: labelFor(bars[0]!.market),
-                    bps: bars[0]!.bps.toFixed(1),
+                    venue: labelFor(bars[0].market),
+                    bps: bars[0].bps.toFixed(1),
                   })}
             </p>
           </>

@@ -80,7 +80,7 @@ export function discoverSuites(): Array<Suite> {
   })) {
     const path = `packages/plugins/src/${rel.replaceAll('\\', '/')}`
     const segments = rel.replaceAll('\\', '/').split('/')
-    const head = segments[0]!
+    const head = segments[0]
 
     if (head === '__tests__') {
       // Shared cross-connector suites, plus the opt-in live suites.
@@ -88,7 +88,7 @@ export function discoverSuites(): Array<Suite> {
         push(contracts, 'live (opt-in)', path)
         continue
       }
-      const base = segments[segments.length - 1]!.replace(/\.test\.ts$/, '')
+      const base = segments[segments.length - 1].replace(/\.test\.ts$/, '')
       push(contracts, CONTRACT_LABELS[base] ?? base, path)
       continue
     }
@@ -419,7 +419,7 @@ export type ConformanceReport = {
 export async function runConformanceGate(): Promise<ConformanceReport> {
   const suites = discoverSuites()
   const statuses = new Map<string, SuiteStatus>(
-    suites.map((s) => [s.label, 'pending' as SuiteStatus]),
+    suites.map((s) => [s.label, 'pending']),
   )
   const results = new Map<string, SuiteResult>()
   const startedAt = Date.now()

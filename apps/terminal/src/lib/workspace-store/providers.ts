@@ -72,7 +72,7 @@ function extractDtos(result: unknown): Array<CommunityWorkspaceDto> {
   const list = Array.isArray(result)
     ? result
     : result && typeof result === 'object' && 'templates' in result
-      ? (result as { templates: unknown }).templates
+      ? result.templates
       : null
   if (!Array.isArray(list)) return []
   return list.filter(

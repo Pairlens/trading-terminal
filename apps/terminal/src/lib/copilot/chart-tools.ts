@@ -71,7 +71,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
         type: z.string().describe(INDICATOR_HINT),
         period: z.number().optional(),
         params: z
-          .record(z.union([z.string(), z.number(), z.boolean()]))
+          .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
           .optional()
           .describe(
             'Override specific inputs by key. Anything omitted keeps its default.',
@@ -96,7 +96,7 @@ export function buildChartTools(deps: CopilotToolDeps) {
         'Update an existing indicator’s params, color, or visibility.',
       inputSchema: z.object({
         id: z.string(),
-        params: z.record(z.unknown()).optional(),
+        params: z.record(z.string(), z.unknown()).optional(),
         color: z.string().optional(),
         visible: z.boolean().optional(),
       }),

@@ -40,7 +40,7 @@ globals.localStorage = {
   get length() {
     return backing.size
   },
-} as Storage
+}
 afterAll(() => {
   if (hadStorage) globals.localStorage = priorStorage
   else delete globals.localStorage

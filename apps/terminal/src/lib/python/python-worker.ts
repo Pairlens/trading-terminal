@@ -86,7 +86,7 @@ const PYTHON_RUNTIME_HOSTS: ReadonlyArray<string> = Object.freeze(
 // Before `loadPyodide`, and before any Python is evaluated: a guard installed
 // afterwards is a guard the first script can race.
 installNetworkGuard(
-  self as unknown as typeof globalThis,
+  self,
   { hosts: PYTHON_RUNTIME_HOSTS },
   'Python indicators may only reach the package registries the runtime ' +
     'installs from. There is no way to widen this from a script.',

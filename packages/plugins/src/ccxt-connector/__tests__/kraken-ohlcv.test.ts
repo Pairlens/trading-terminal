@@ -12,7 +12,7 @@
 
 import { describe, expect, it } from 'bun:test'
 import { KRAKEN_MAX_OHLCV, installKrakenOhlcvGuard } from '../kraken-ohlcv'
-import type { CcxtExchangeLike, CcxtOhlcvRow } from '../types'
+import type { CcxtOhlcvRow } from '../types'
 
 const SYMBOL = 'BTC/USD'
 const WS_URL = 'wss://ws.kraken.com/v2'
@@ -34,9 +34,9 @@ class FakeKraken {
   readonly id = 'kraken'
   readonly has: Record<string, unknown> = {}
   readonly timeframes: Record<string, string> = {
-    '1m': '1' as unknown as string,
-    '15m': '15' as unknown as string,
-    '1h': '60' as unknown as string,
+    '1m': '1',
+    '15m': '15',
+    '1h': '60',
   }
   readonly urls: Record<string, unknown> = {
     api: { ws: { publicV2: WS_URL } },
@@ -148,7 +148,7 @@ function guarded(options?: {
   sleep?: (ms: number) => Promise<void>
 }): FakeKraken {
   const fake = new FakeKraken()
-  installKrakenOhlcvGuard(fake as unknown as CcxtExchangeLike, {
+  installKrakenOhlcvGuard(fake, {
     ...(options?.now ? { now: options.now } : {}),
     sleep: options?.sleep ?? (async () => {}),
     takeoverCooldownMs: 10_000,
@@ -330,7 +330,7 @@ describe('kraken fetchOHLCV: the limit slices from the wrong end', () => {
 describe('kraken guard installation', () => {
   it('is idempotent — a second install must not double-wrap', async () => {
     const ex = guarded()
-    installKrakenOhlcvGuard(ex as unknown as CcxtExchangeLike)
+    installKrakenOhlcvGuard(ex)
     ex.deliver('1h', [row(1_700_000_000_000)])
     const rows = await ex.watchOHLCV(SYMBOL, '1h')
     expect(rows).toHaveLength(1)

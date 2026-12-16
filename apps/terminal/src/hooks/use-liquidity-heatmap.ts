@@ -93,8 +93,8 @@ export function useLiquidityHeatmapData(
       (a, b) => a.price - b.price,
     )
     const totalLiq = allLevels.reduce((s, l) => s + l.size * l.price, 0)
-    let dataLow = allLevels[0]!.price
-    let dataHigh = allLevels[allLevels.length - 1]!.price
+    let dataLow = allLevels[0].price
+    let dataHigh = allLevels[allLevels.length - 1].price
     const threshold = totalLiq * 0.025
 
     let cumLiq = 0
@@ -107,9 +107,9 @@ export function useLiquidityHeatmapData(
     }
     cumLiq = 0
     for (let i = allLevels.length - 1; i >= 0; i--) {
-      cumLiq += allLevels[i]!.size * allLevels[i]!.price
+      cumLiq += allLevels[i].size * allLevels[i].price
       if (cumLiq >= threshold) {
-        dataHigh = allLevels[i]!.price
+        dataHigh = allLevels[i].price
         break
       }
     }
