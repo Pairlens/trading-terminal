@@ -27,9 +27,9 @@
  * - **No trigger orders at all** — no stop, no stop-limit, no stop-market, no
  *   `createTriggerOrder`. The manifest omits `triggerOrders`, matching the
  *   native and the venue.
- * - **ccxt reports the 24 h change as a fraction here**, unlike every other
- *   venue, so the ticker and the bulk snapshot are scaled to percent on the
- *   way out — see `../upbit-change-percent.ts` for the measurement.
+ * - **The 24 h change is Upbit's own number** (`signed_change_rate`, against
+ *   the previous close), not the one ccxt 4.5.97 derives from `opening_price`.
+ *   See `patchUpbit` below.
  * - **120 s idle disconnect** with no client ping and no heartbeat responder,
  *   which is precisely the case ccxt cannot see in a browser (its ping loop
  *   degrades to `lastPong = now`). The silence budget is set below the venue's
@@ -41,7 +41,6 @@ import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../derived-candle-plugin'
-import { withPercentChange24h } from '../upbit-change-percent'
 import { resolveUpbitHost } from './upbit-regions'
 import type { LiveCandleSource } from '../derived-candle-plugin'
 import type {
@@ -108,6 +107,73 @@ export const UPBIT_HISTORY_FOLD: Partial<Record<string, Timeframe>> = {
   '2h': '1h',
 }
 
+/**
+ * Ambient class so the subclass below can `override` a method (see the same
+ * note on `CryptocomPatchable` in `./cryptocom`). Type position only.
+ */
+declare class UpbitPatchable {
+  parseTicker(ticker: unknown, market?: unknown): Record<string, unknown>
+}
+
+type UpbitPatchableCtor = new (
+  config: Record<string, unknown>,
+) => UpbitPatchable
+
+/**
+ * Put Upbit's own 24 h change back on a parsed ticker.
+ *
+ * Up to ccxt 4.5.71 `parseTicker` passed `signed_change_rate` through as
+ * `percentage` (a fraction, so the connector scaled it by 100). 4.5.97 leaves
+ * `percentage` and `change` undefined and lets `safeTicker` derive both from
+ * `opening_price`. Correctly scaled now, but a different number: Upbit
+ * measures the day's change against `prev_closing_price`, which is what its
+ * own app shows and what this connector showed before the bump. On a thin
+ * pair the two bases part. Measured on `sg-api.upbit.com`, 2026-12-16, BTC-SGD:
+ * opening 58,052, previous close 58,175, last 56,941. ccxt said -1.91%, Upbit
+ * said -2.12%.
+ *
+ * `toPrecision(12)` keeps `rate * 100` from shipping binary noise
+ * (`-0.0212118608 * 100` is not `-2.12118608` in floating point). A row
+ * without a finite `signed_change_rate` keeps ccxt's derived values.
+ */
+export function withUpbitDayChange(
+  parsed: Record<string, unknown>,
+  raw: unknown,
+): Record<string, unknown> {
+  if (!raw || typeof raw !== 'object') return parsed
+  const row = raw as Record<string, unknown>
+  const rate = finiteField(row['signed_change_rate'])
+  if (rate === null) return parsed
+  const change = finiteField(row['signed_change_price'])
+  return {
+    ...parsed,
+    percentage: Number.parseFloat((rate * 100).toPrecision(12)),
+    ...(change === null ? {} : { change }),
+  }
+}
+
+function finiteField(value: unknown): number | null {
+  if (value === undefined || value === null || value === '') return null
+  const n = Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+/**
+ * The Upbit Pro class with `withUpbitDayChange` applied. One override covers
+ * every ticker surface: REST `fetchTicker`/`fetchTickers` and the WS
+ * `handleTicker` (`pro/upbit.js`) all go through `parseTicker`.
+ */
+export function patchUpbit(Base: UpbitPatchableCtor): UpbitPatchableCtor {
+  return class PatchedUpbit extends Base {
+    override parseTicker(
+      ticker: unknown,
+      market?: unknown,
+    ): Record<string, unknown> {
+      return withUpbitDayChange(super.parseTicker(ticker, market), ticker)
+    }
+  }
+}
+
 /** Every timeframe comes off the trade tape — `watchOHLCV` only does `1s`. */
 export function upbitLiveSource(): LiveCandleSource {
   return { kind: 'trades' }
@@ -128,7 +194,8 @@ export const upbitCcxtVenue: CcxtVenueConfig = {
   marketBuyRequiresPrice: true,
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/pro/upbit.js')
-    return (module.default ?? module) as unknown as CcxtExchangeCtor
+    const Base = (module.default ?? module) as unknown as UpbitPatchableCtor
+    return patchUpbit(Base) as unknown as CcxtExchangeCtor
   },
   options: {
     // No app-level ping and no pong handler, so ccxt's keepalive degrades to
@@ -194,7 +261,7 @@ export function createUpbitMarketConnectorPlugin(
   manifest: PluginManifest,
 ): PluginInstance {
   const base = createCcxtConnectorPlugin(upbitCcxtVenue, manifest)
-  return withDerivedCandles(withPercentChange24h(base), {
+  return withDerivedCandles(base, {
     historyFold: UPBIT_HISTORY_FOLD,
     liveSource: upbitLiveSource,
   })

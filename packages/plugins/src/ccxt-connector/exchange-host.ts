@@ -21,9 +21,13 @@
  *    the instance is then discarded regardless.
  * 3. **Liveness has to be observed here.** ccxt's ping loop degrades to
  *    `this.lastPong = now` in a browser, so its stall detector can never fire.
- *    Wrapping `handleMessage` before the first client is constructed (ccxt
- *    binds it once, per client) gives the driver a true raw-inbound signal —
- *    including the pong frames that would otherwise be invisible.
+ *    Wrapping the socket's entry point before the first client is
+ *    constructed (ccxt binds it once, per client) gives the driver a true
+ *    raw-inbound signal, including the pong frames that would otherwise be
+ *    invisible. That entry point is `routeMessage` since ccxt 4.5.97, which
+ *    hands text, array and binary frames to their own handlers and only
+ *    objects to `handleMessage`: wrapping `handleMessage` alone would miss
+ *    every Bitfinex frame and the OKX, Bitget and MEXC pongs.
  *
  * REST goes through `restFetch`, which is structurally a WHATWG `fetch` and is
  * exactly what ccxt's `fetchImplementation` seam wants: desktop routes absolute
@@ -237,6 +241,36 @@ function isUsableApiUrls(value: unknown): boolean {
   return Object.keys(value).length > 0
 }
 
+/**
+ * Count every raw frame the socket delivers, before ccxt parses it.
+ *
+ * Wraps `routeMessage`, the entry point ccxt binds per client since 4.5.97,
+ * and falls back to `handleMessage` on a class that predates it. Exported for
+ * the prediction runtime, which observes its sockets the same way.
+ */
+export function wrapInboundEntry(
+  exchange: {
+    routeMessage?: (client: unknown, message: unknown) => unknown
+    handleMessage?: (client: unknown, message: unknown) => unknown
+  },
+  onInbound: () => void,
+): void {
+  const key =
+    typeof exchange.routeMessage === 'function'
+      ? 'routeMessage'
+      : typeof exchange.handleMessage === 'function'
+        ? 'handleMessage'
+        : null
+  if (key === null) return
+  const original = (
+    exchange[key] as (client: unknown, message: unknown) => unknown
+  ).bind(exchange)
+  exchange[key] = (client: unknown, message: unknown) => {
+    onInbound()
+    return original(client, message)
+  }
+}
+
 export class CcxtExchangeHost {
   private instance: CcxtExchangeLike | null = null
   private building: Promise<CcxtExchangeLike> | null = null
@@ -351,6 +385,11 @@ export class CcxtExchangeHost {
         // subscribe burst measured (~15 bars); a venue can override either.
         tradesLimit: 200,
         OHLCVLimit: 60,
+        // ccxt 4.5.97 delays every redial of a URL with its own exponential
+        // backoff (up to 60 s). The watch driver already paces reconnects and
+        // resets on wake; stacked, the two would double every wait. A zero
+        // ceiling keeps ccxt dialing immediately, as it did up to 4.5.71.
+        ws: { backoff: { max: 0 } },
         ...(venue.options?.['options'] ?? {}),
       },
     })
@@ -404,13 +443,7 @@ export class CcxtExchangeHost {
     // Bound once per client at client construction — wrapping after the first
     // socket opens would miss that socket's traffic entirely.
     const onInbound = this.opts.onInbound
-    if (onInbound && typeof exchange.handleMessage === 'function') {
-      const original = exchange.handleMessage.bind(exchange)
-      exchange.handleMessage = (client: unknown, message: unknown) => {
-        onInbound()
-        return original(client, message)
-      }
-    }
+    if (onInbound) wrapInboundEntry(exchange, onInbound)
 
     this.instance = exchange
     this.instanceCountry = this.country

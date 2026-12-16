@@ -11,9 +11,10 @@
  * - **Three OHLCV defects, all patched at the class** (see `../kraken-ohlcv.ts`
  *   for the full reasoning). `watchOHLCV`'s message hash omits the timeframe,
  *   so two timeframes on one symbol collide and the second silently receives
- *   the first's candles; the WS candle cache is stored NEWEST-FIRST while the
- *   return value is its tail, so a live subscription hands back the oldest bar
- *   it holds and the forming bar never moves; and `fetchOHLCV`'s `limit` is
+ *   the first's candles; the WS candle cache was stored NEWEST-FIRST while the
+ *   return value is its tail, so a live subscription handed back the oldest
+ *   bar it held and the forming bar never moved (fixed upstream in 4.5.97, the
+ *   guard stays); and `fetchOHLCV`'s `limit` is
  *   applied client-side from the FRONT of Kraken's fixed 720-bar response, so
  *   asking for 300 returns the oldest 300 — a snapshot ending hundreds of bars
  *   in the past. `withKrakenOhlcvGuard` wraps the constructor so no instance
@@ -23,10 +24,10 @@
  *   `until - limit × barWidth`, which is what lets pan-left work at all — the
  *   native connector cannot page and reports exhaustion after its first
  *   window.
- * - **Values arrive as strings over WS and numbers over REST**
- *   (`pro/kraken.js:637-644` builds the candle with `safeString`). The shared
- *   parser coerces with `Number()` rather than trusting `typeof`, so this
- *   needs nothing here — it is asserted in the parser suite instead of being
+ * - **Candle values have arrived as strings over WS** (ccxt 4.5.71 built the
+ *   candle with `safeString`; 4.5.97 uses `safeNumber`). The shared parser
+ *   coerces with `Number()` rather than trusting `typeof`, so either shape
+ *   needs nothing here: it is asserted in the parser suite instead of being
  *   re-fixed per venue.
  * - **Orderbook depth is an enum**: 10, 25, 100, 500 or 1000, and anything
  *   else throws `NotSupported`. 100 matches the native's `BOOK_DEPTH`. The
@@ -34,7 +35,7 @@
  *   because the exchange's own checksum was unreliable, and re-enabling it
  *   would rebuild the book on the exchange's bug rather than ours.
  * - **App-level ping every 6 s with a real `handlePong`**, the most aggressive
- *   in the fleet, so pong frames reach the wrapped `handleMessage` and the
+ *   in the fleet, so pong frames reach the wrapped `routeMessage` and the
  *   silence watchdog has a guaranteed inbound heartbeat. 3 × 6 s floors at the
  *   session's 45 s.
  * - **`rateLimit: 1000 ms`** — one REST request per second, the slowest of the

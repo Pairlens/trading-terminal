@@ -22,7 +22,7 @@
  *   the key `'0'` holding a string, no branch matches, and `loadMarkets`
  *   returns ZERO markets. The override below is load-bearing, not tidiness.
  * - **`size` and `from`/`to` are mutually exclusive on the old kline
- *   endpoint.** ccxt 4.5.71 defaults spot `fetchOHLCV` to
+ *   endpoint.** ccxt (4.5.71 through 4.5.97) defaults spot `fetchOHLCV` to
  *   `useHistoricalEndpointForSpot: true`, i.e. `/market/history/candles`,
  *   which is the one endpoint that honours `from`/`to` alongside `size`
  *   (capped at 1000, versus 2000 on the endpoint that ignores the window). So

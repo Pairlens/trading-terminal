@@ -17,7 +17,7 @@ import {
   coinbaseLiveSource,
   coinbaseMarketConnectorManifest,
 } from '../venues/coinbase'
-import { invertTradeSides } from '../coinbase-trade-side'
+import { parseCcxtTrade } from '../parser'
 
 describe('coinbase manifest parity', () => {
   const manifest = coinbaseMarketConnectorManifest
@@ -95,26 +95,57 @@ describe('coinbase market ids', () => {
 })
 
 describe('coinbase trade side', () => {
-  it('inverts the maker side into the aggressor', () => {
-    const frame = {
-      type: 'update',
-      trades: [
-        { id: '1', price: 100, size: 1, side: 'buy', ts: 1 },
-        { id: '2', price: 100, size: 1, side: 'sell', ts: 2 },
-      ],
-    }
-    expect(invertTradeSides(frame)).toEqual({
-      type: 'update',
-      trades: [
-        { id: '1', price: 100, size: 1, side: 'sell', ts: 1 },
-        { id: '2', price: 100, size: 1, side: 'buy', ts: 2 },
-      ],
+  /**
+   * Coinbase names the MAKER's side on `market_trades` (measured: 11.9%
+   * agreement with the aggressor as sent, 88.1% inverted). Up to ccxt 4.5.71
+   * the connector flipped it; since 4.5.97 ccxt's `parseTrade` flips a public
+   * trade itself, so the connector's flip came off. This runs ccxt's own
+   * parser so a bump that changes it again fails here rather than on the tape.
+   */
+  type TradeParser = {
+    parseTrade: (trade: unknown, market?: unknown) => Record<string, unknown>
+  }
+  const MARKET = { id: 'BTC-USD', symbol: 'BTC/USD', base: 'BTC', quote: 'USD' }
+
+  async function parser(): Promise<TradeParser> {
+    const Exchange =
+      (await coinbaseCcxtVenue.loadExchangeClass()) as unknown as new (
+        config: Record<string, unknown>,
+      ) => TradeParser
+    return new Exchange({})
+  }
+
+  it('reports the aggressor on a public print', async () => {
+    const exchange = await parser()
+    const frame = (side: string) => ({
+      trade_id: '1',
+      product_id: 'BTC-USD',
+      price: '100000.00',
+      size: '0.01',
+      side,
+      time: '2026-12-16T10:00:00.000000Z',
     })
+    // A resting BUY was hit, so the aggressor sold, and the other way round.
+    expect(exchange.parseTrade(frame('BUY'), MARKET)['side']).toBe('sell')
+    expect(exchange.parseTrade(frame('SELL'), MARKET)['side']).toBe('buy')
+    expect(
+      parseCcxtTrade(exchange.parseTrade(frame('BUY'), MARKET))?.side,
+    ).toBe('sell')
   })
 
-  it('leaves a frame that carries no trades untouched', () => {
-    const frame = { type: 'snapshot', candles: [] }
-    expect(invertTradeSides(frame)).toBe(frame)
-    expect(invertTradeSides(null)).toBeNull()
+  it("leaves the user's own fills alone", async () => {
+    // A fill carries order_id: its side is the user's order, not the maker's.
+    const exchange = await parser()
+    const fill = {
+      entry_id: 'e1',
+      trade_id: '1',
+      order_id: 'o1',
+      product_id: 'BTC-USD',
+      price: '100000.00',
+      size: '0.01',
+      side: 'BUY',
+      trade_time: '2026-12-16T10:00:00.000000Z',
+    }
+    expect(exchange.parseTrade(fill, MARKET)['side']).toBe('buy')
   })
 })

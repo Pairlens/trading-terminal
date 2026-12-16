@@ -8,9 +8,13 @@
  * rejects every pending future, deletes the client from `exchange.clients`, and
  * stops — `WsClient.connect()` is guarded by `startedConnecting`, so a client
  * instance never reconnects itself. The next `watch*` call simply builds a new
- * client. That makes the consumer loop the reconnect mechanism, and ccxt's own
- * `backoffDelay` is hardcoded to 0 (`Exchange.js:1425` — "todo"), so a naive
- * loop hammers a down venue as fast as the event loop allows.
+ * client. That makes the consumer loop the reconnect mechanism. Up to ccxt
+ * 4.5.71 its own `backoffDelay` was hardcoded to 0, so a naive loop hammered a
+ * down venue as fast as the event loop allowed. 4.5.97 added a per-URL
+ * exponential backoff of its own, and the exchange host turns it off
+ * (`options.ws.backoff.max = 0`): stacked under this loop's delay it would
+ * double every wait and could hold a wake recovery behind a ccxt timer, so
+ * this file stays the one reconnect policy.
  *
  * So this file reproduces `ReconnectingWsSession`'s policy on top of the loop,
  * knob for knob, because that policy is what the terminal's reconnect behavior
@@ -444,7 +448,7 @@ export class CcxtStreamHub {
           // Kraken guard parks a losing timeframe with `sleep(); return []`,
           // and letting that empty tick refresh the clock would keep the
           // silence watchdog satisfied forever. Real frames already feed the
-          // clock through the host's `handleMessage` wrap regardless.
+          // clock through the host's inbound wrap regardless.
           this.noteInbound()
           this.deliver(sub, payload)
         }

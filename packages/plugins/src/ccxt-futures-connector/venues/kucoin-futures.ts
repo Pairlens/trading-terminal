@@ -32,10 +32,12 @@
  *   it, both below: the ticker seed is routed at `contracts/{symbol}`, the one
  *   endpoint that publishes the daily stats, and `patchKucoinFuturesTicker`
  *   carries the last known set forward across every stats-less frame after it.
- * - **`priceChgPct` is a FRACTION.** ccxt scales KuCoin's spot `changeRate` by
- *   100 and hands the contract parser's `priceChgPct` straight through
- *   (`kucoin.js` `parseContractTicker`), so an unpatched 24 h change here reads
- *   100× low. Same defect and same repair as the Crypto.com venue patch.
+ * - **`priceChgPct` is a FRACTION.** Up to ccxt 4.5.71 the contract parser
+ *   handed it straight through as `percentage`, 100× low, and the patch below
+ *   scaled it. Since 4.5.97 `parseContractTicker` derives the percent from
+ *   `priceChg` and the last price (or scales `priceChgPct` itself when either
+ *   is missing), so the scaling came off: keeping it would report 100× HIGH on
+ *   the fallback path. The venue suite runs ccxt's own parser to pin it.
  * - **200 bars per OHLCV call.** `fetchContractOHLCV` hard-caps at 200 and pages
  *   by time, which is a quarter of the spot venue's page.
  * - **`3m` and `6h` are not KuCoin futures intervals** (its swap granularity map
@@ -141,26 +143,6 @@ function carriesDailyStats(raw: Record<string, unknown>): boolean {
 }
 
 /**
- * Scale `priceChgPct` from a fraction to a percent, on the RAW payload.
- *
- * Before `safeTicker` sees it, like the Crypto.com patch and for the same
- * reason: `safeTicker` derives `open` from `last` and `percentage`, so patching
- * the parsed output would fix the number and leave a silently wrong open price
- * behind it. `toPrecision(12)` because `0.0447 * 100` is `4.470000000000001` in
- * binary floating point, and that value would ship into a UI label.
- */
-function scaleKucoinFuturesChangeToPercent(
-  raw: Record<string, unknown>,
-): Record<string, unknown> {
-  const change = raw['priceChgPct']
-  if (change === undefined || change === null || change === '') return raw
-  const asNumber = Number(change)
-  if (!Number.isFinite(asNumber)) return raw
-  const percent = Number.parseFloat((asNumber * 100).toPrecision(12))
-  return { ...raw, priceChgPct: String(percent) }
-}
-
-/**
  * A KuCoin Futures class whose ticker keeps the venue's 24 h statistics.
  *
  * The stats arrive on ONE endpoint (`contracts/{symbol}`, which the ticker seed
@@ -191,10 +173,7 @@ export function patchKucoinFuturesTicker(
       }
       const raw = ticker as Record<string, unknown>
       const hasStats = carriesDailyStats(raw)
-      const parsed = super.parseTicker(
-        hasStats ? scaleKucoinFuturesChangeToPercent(raw) : raw,
-        market,
-      )
+      const parsed = super.parseTicker(raw, market)
       const symbol = parsed['symbol']
       if (typeof symbol !== 'string' || !symbol) return parsed
 

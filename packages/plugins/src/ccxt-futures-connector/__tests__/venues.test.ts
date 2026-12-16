@@ -11,7 +11,7 @@
  * can be observed from a passing unit test of the runtime.
  */
 
-import { describe, expect, it } from 'bun:test'
+import { beforeAll, describe, expect, it } from 'bun:test'
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import { pluginFamilyOf } from '@pairlens/shared/plugin-families'
 import { parseCcxtTicker } from '../../ccxt-connector/parser'
@@ -35,7 +35,6 @@ import {
   fetchKucoinFuturesSeedTicker,
   kucoinFuturesCcxtVenue,
   kucoinFuturesMarketConnectorManifest,
-  patchKucoinFuturesTicker,
 } from '../venues/kucoin-futures'
 import {
   KRAKEN_FUTURES_ADAPTER_INFO,
@@ -410,7 +409,7 @@ describe('kraken-futures candle source', () => {
 
 describe('kucoin-futures ticker', () => {
   /**
-   * `contracts/{symbol}` — the one endpoint that publishes the daily
+   * `contracts/{symbol}`, the one endpoint that publishes the daily
    * statistics. `priceChgPct` is a FRACTION here, exactly as in ccxt's own
    * doc comment (`priceChgPct: 0.0447` against `priceChg: 2878.7`).
    */
@@ -437,47 +436,57 @@ describe('kucoin-futures ticker', () => {
     bestBidPrice: '67199.0',
     bestAskPrice: '67201.0',
     bestAskSize: 284,
-    // Nanoseconds, as the venue sends them — a string because the literal
+    // Nanoseconds, as the venue sends them: a string because the literal
     // loses precision as a JS number, which is the venue's problem not ours.
     ts: '1553846081210004941',
   }
 
+  const MARKET = {
+    id: 'XBTUSDTM',
+    symbol: 'BTC/USDT:USDT',
+    base: 'BTC',
+    quote: 'USDT',
+    settle: 'USDT',
+    type: 'swap',
+    swap: true,
+    contract: true,
+    linear: true,
+  }
+
   /**
-   * ccxt's `parseContractTicker`, reduced to the fields this patch touches.
-   * Absent keys come back `undefined`, which is what `safeString` produces and
-   * what the shared normalizer then floors at 0.
+   * The venue's real class, exactly as the connector builds it: ccxt's own
+   * `parseContractTicker` with this file's patches on top. A ccxt bump that
+   * changes how the contract change is reported fails here, not on a chart.
    */
-  class FakeKucoinFutures {
-    constructor(_config: Record<string, unknown>) {}
-    parseTicker(ticker: unknown, _market?: unknown): Record<string, unknown> {
-      const raw = (ticker ?? {}) as Record<string, unknown>
-      return {
-        symbol: 'BTC/USDT:USDT',
-        last: raw['price'] ?? raw['lastTradePrice'],
-        high: raw['highPrice'],
-        low: raw['lowPrice'],
-        baseVolume: raw['volumeOf24h'],
-        quoteVolume: raw['turnoverOf24h'],
-        change: raw['priceChg'],
-        percentage:
-          raw['priceChgPct'] === undefined
-            ? undefined
-            : Number(raw['priceChgPct']),
-      }
+  type TickerParser = {
+    parseTicker: (ticker: unknown, market?: unknown) => Record<string, unknown>
+  }
+  let Venue: new (config: Record<string, unknown>) => TickerParser
+  beforeAll(async () => {
+    Venue =
+      (await kucoinFuturesCcxtVenue.loadExchangeClass()) as unknown as typeof Venue
+  })
+
+  function patched() {
+    const exchange = new Venue({})
+    return {
+      parseTicker: (raw: unknown) => exchange.parseTicker(raw, MARKET),
     }
   }
 
-  function patched() {
-    const Patched = patchKucoinFuturesTicker(FakeKucoinFutures)
-    return new Patched({})
-  }
-
-  it('scales priceChgPct from a fraction to the percent the app expects', () => {
-    // ccxt multiplies KuCoin's SPOT changeRate by 100 and passes the contract
-    // parser's priceChgPct straight through — unpatched, 4.47% reads +0.04%.
+  it('reports the 24 h change as a percent, never the raw fraction', () => {
+    // ccxt derives it from priceChg against the open it implies
+    // (last - priceChg): 2878.7 / 64313.1 = 4.476%. The raw field would read
+    // +0.04%, and scaling it on top of ccxt's own math would read +447%.
     const parsed = patched().parseTicker(CONTRACT_ROW)
-    expect(parsed['percentage']).toBe(4.47)
-    expect(parseCcxtTicker(parsed).change24h).toBeCloseTo(4.47, 6)
+    expect(Number(parsed['percentage'])).toBeCloseTo(4.476, 3)
+    expect(parseCcxtTicker(parsed).change24h).toBeCloseTo(4.476, 3)
+  })
+
+  it('scales priceChgPct only when the change cannot be derived', () => {
+    const { priceChg: _dropped, ...withoutChange } = CONTRACT_ROW
+    const parsed = patched().parseTicker(withoutChange)
+    expect(Number(parsed['percentage'])).toBeCloseTo(4.47, 6)
   })
 
   it('carries the daily stats forward across a stats-less WS frame', () => {
@@ -490,7 +499,7 @@ describe('kucoin-futures ticker', () => {
     expect(live.high24h).toBe(67737.3)
     expect(live.low24h).toBe(64041.6)
     expect(live.volume24h).toBe(9998.54)
-    expect(live.change24h).toBeCloseTo(4.47, 6)
+    expect(live.change24h).toBeCloseTo(4.476, 3)
   })
 
   it('reports zeros only while nothing has ever published the stats', () => {

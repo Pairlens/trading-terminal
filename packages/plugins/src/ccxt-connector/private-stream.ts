@@ -417,7 +417,8 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
    * Armed only once a real socket is in play. A private feed is quiet by
    * nature — an idle account produces no order events — so the budget is the
    * venue's own keep-alive derivation, and the pong frames ccxt exchanges count
-   * as inbound because `handleMessage` is wrapped upstream of the parser.
+   * as inbound because the socket's entry point is wrapped upstream of the
+   * parser.
    */
   private startLiveness(): void {
     if (this.livenessTimer) return

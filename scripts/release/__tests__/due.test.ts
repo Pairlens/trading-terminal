@@ -36,7 +36,7 @@ describe('shipsInInstaller', () => {
       'apps/desktop/src-tauri/src/main.rs',
       'packages/plugins/src/ccxt-connector/venues/okx.ts',
       'packages/ui/src/button.tsx',
-      'patches/ccxt@4.5.71.patch',
+      'patches/ccxt@4.5.97.patch',
       'package.json',
       'bun.lock',
       'turbo.json',

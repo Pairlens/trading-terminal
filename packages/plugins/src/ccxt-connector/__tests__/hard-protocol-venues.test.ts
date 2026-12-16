@@ -198,7 +198,7 @@ describe('liveness budgets', () => {
     // session's 45 s minimum.
     expect(krakenCcxtVenue.livenessTimeoutMs).toEqual(45_000)
     // HTX answers server pings, Bitfinex sends `hb` every ~15 s — both reach
-    // the host's wrapped handleMessage even though ccxt itself ignores them.
+    // the host's wrapped routeMessage even though ccxt itself ignores them.
     expect(htxCcxtVenue.livenessTimeoutMs).toEqual(60_000)
     expect(bitfinexCcxtVenue.livenessTimeoutMs).toEqual(60_000)
   })

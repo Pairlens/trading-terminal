@@ -52,6 +52,8 @@ export type PredictionExchangeLike = {
     init?: RequestInit,
   ) => Promise<Response>
   setSandboxMode?: (enabled: boolean) => void
+  /** The socket's entry point since ccxt 4.5.97 (see the spot bridge's type). */
+  routeMessage?: (client: unknown, message: unknown) => unknown
   handleMessage?: (client: unknown, message: unknown) => unknown
   close: (closedByUser?: boolean) => Promise<unknown>
 

@@ -298,8 +298,9 @@ function ohlcvCache(
  * frozen for up to a full timeframe — an hour on the 1h chart — while
  * `update` frames keep arriving and keep saying nothing.
  *
- * Reading the tail off a sorted copy is correct whichever order the cache is
- * in, so this stays right if upstream ever fixes the traversal. The copy is
+ * ccxt 4.5.97 walks the frame forwards, so the cache now lands ascending. The
+ * sorted copy stays anyway: it is correct whichever order the cache is in, so
+ * a regression upstream cannot freeze the live bar again. The copy is
  * bounded by `options.OHLCVLimit` (1000) and the array is nearly sorted, which
  * is the cheap case for the engine's sort.
  */

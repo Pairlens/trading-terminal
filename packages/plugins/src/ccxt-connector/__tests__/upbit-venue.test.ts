@@ -18,12 +18,10 @@ import {
   resolveUpbitHost,
   resolveUpbitQuoteCurrencies,
 } from '../venues/upbit-regions'
-import { scaleSnapshotChange, scaleTickerChange } from '../upbit-change-percent'
-import { fromCcxtSymbol, toCcxtSymbol } from '../parser'
+import { fromCcxtSymbol, parseCcxtTicker, toCcxtSymbol } from '../parser'
 import { assertTickerConformant } from '../../test-utils/conformance'
 import { PUBLIC_CTX } from './url-context'
 import type { CcxtExchangeLike } from '../types'
-import type { TickerSnapshot } from '@pairlens/market-engine/types'
 
 describe('upbit manifest parity', () => {
   const manifest = upbitMarketConnectorManifest
@@ -115,44 +113,88 @@ describe('upbit candles', () => {
   })
 })
 
-describe('upbit 24h change is a rate until we scale it', () => {
-  it('turns the streamed fraction into a percent', () => {
-    // Measured live: 0.0166674566 for a +1.67% move.
-    const ticker: TickerSnapshot = {
-      last: 64352,
-      bid: 64350,
-      ask: 64355,
-      high24h: 64535,
-      low24h: 63000,
-      volume24h: 12,
-      change24h: 0.0166674566,
-      ts: Date.now(),
-    }
-    const scaled = scaleTickerChange({ type: 'ticker', ticker }) as {
-      ticker: TickerSnapshot
-    }
-    expect(scaled.ticker.change24h).toBeCloseTo(1.66674566, 6)
-    assertTickerConformant(scaled.ticker, 'upbit ticker')
+describe('upbit 24h change', () => {
+  /**
+   * Ticker rows as Upbit sends them on REST and WS. `signed_change_rate` is a
+   * FRACTION measured against `prev_closing_price`: -0.0016 means -0.16%. Up
+   * to ccxt 4.5.71 it came through as `percentage` and the connector scaled
+   * it; 4.5.97 derives `percentage` from `opening_price` instead, which is a
+   * different number whenever the day opened away from the previous close.
+   * The venue class puts Upbit's own figure back. These run ccxt's real
+   * parser through the patched class, so a bump that changes either side
+   * fails here rather than on the watchlist.
+   */
+  const ROW = {
+    market: 'SGD-BTC',
+    trade_timestamp: 1765880000000,
+    opening_price: 83507,
+    high_price: 83900,
+    low_price: 83000,
+    trade_price: 83370,
+    prev_closing_price: 83507,
+    signed_change_price: -137,
+    signed_change_rate: -0.001640581,
+    acc_trade_volume_24h: 1.5,
+    acc_trade_price_24h: 125000,
+  }
+  /** Measured on sg-api.upbit.com, 2026-12-16: the open and the close part. */
+  const GAPPED_ROW = {
+    market: 'SGD-BTC',
+    trade_timestamp: 1797427000000,
+    opening_price: 58052,
+    high_price: 58300,
+    low_price: 56800,
+    trade_price: 56941,
+    prev_closing_price: 58175,
+    signed_change_price: -1234,
+    signed_change_rate: -0.0212118608,
+    acc_trade_volume_24h: 0.86,
+    acc_trade_price_24h: 48950.88692627,
+  }
+  const market = {
+    id: 'SGD-BTC',
+    symbol: 'BTC/SGD',
+    base: 'BTC',
+    quote: 'SGD',
+  }
+
+  async function parse(row: unknown): Promise<Record<string, unknown>> {
+    const Exchange =
+      (await upbitCcxtVenue.loadExchangeClass()) as unknown as new (
+        config: Record<string, unknown>,
+      ) => {
+        parseTicker: (
+          ticker: unknown,
+          market?: unknown,
+        ) => Record<string, unknown>
+      }
+    return new Exchange({}).parseTicker(row, market)
+  }
+
+  it('comes out as a percent, so nothing scales it again', async () => {
+    const parsed = await parse(ROW)
+    expect(Number(parsed['percentage'])).toBe(-0.1640581)
+    const ticker = parseCcxtTicker(parsed)
+    expect(ticker.change24h).toBe(-0.1640581)
+    assertTickerConformant(ticker, 'upbit ticker')
   })
 
-  it('scales every row of the bulk snapshot', () => {
-    const snapshot = {
-      market: 'upbit',
-      ts: 1,
-      tickers: [
-        { symbol: 'BTC-SGD', price: 83370, change24h: -0.001640581 },
-        { symbol: 'ETH-SGD', price: 2400, change24h: -0.0239934933 },
-      ],
-    }
-    const scaled = scaleSnapshotChange(snapshot) as typeof snapshot
-    expect(scaled.tickers[0]?.change24h).toBeCloseTo(-0.1640581, 6)
-    expect(scaled.tickers[1]?.change24h).toBeCloseTo(-2.39934933, 6)
-    expect(scaled.market).toBe('upbit')
+  it("reports Upbit's change against the previous close, not ccxt's against the open", async () => {
+    const parsed = await parse(GAPPED_ROW)
+    // ccxt alone: (56941 - 58052) / 58052 = -1.9138%. Upbit's app: -2.1212%.
+    expect(Number(parsed['percentage'])).toBe(-2.12118608)
+    expect(Number(parsed['change'])).toBe(-1234)
+    expect(Number(parsed['open'])).toBe(58052)
+    expect(parseCcxtTicker(parsed).change24h).toBe(-2.12118608)
   })
 
-  it('leaves a payload it does not recognise alone', () => {
-    const frame = { type: 'ticker' }
-    expect(scaleTickerChange(frame)).toBe(frame)
-    expect(scaleSnapshotChange(null)).toBeNull()
+  it("keeps ccxt's derived change when the row carries no rate", async () => {
+    const {
+      signed_change_rate: _rate,
+      signed_change_price: _price,
+      ...bare
+    } = GAPPED_ROW
+    const parsed = await parse(bare)
+    expect(Number(parsed['percentage'])).toBeCloseTo(-1.91380142, 6)
   })
 })

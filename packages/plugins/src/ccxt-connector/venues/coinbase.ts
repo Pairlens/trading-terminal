@@ -7,11 +7,11 @@
  * exported triple. Coinbase is the awkward one of the fleet, and every quirk
  * below is load-bearing.
  *
- * - **There is no candle channel.** Not "ccxt does not enable it" — there is no
- *   `handleOHLCV` in `pro/coinbase.js` and no `candles` entry in its handler
- *   table at all. Candles are therefore built from `market_trades` by the
- *   shared aggregator, seeded and repaired from REST. See
- *   `../trade-candle-aggregator.ts`.
+ * - **There is no usable candle channel.** ccxt 4.5.97 added `watchOHLCV` on
+ *   the venue's `candles` channel, but that channel is 5m only and every other
+ *   timeframe throws `NotSupported`. Candles are therefore built from
+ *   `market_trades` by the shared aggregator, seeded and repaired from REST.
+ *   See `../trade-candle-aggregator.ts`.
  * - **No 4h and no 1w granularity either**, REST or WS: the enum stops at
  *   `ONE_MINUTE … TWO_HOUR, SIX_HOUR, ONE_DAY`. Both are folded from the
  *   timeframe below (4h from 1h, 1w from 1d) for history; live bars come off
@@ -23,9 +23,12 @@
  *   screen — so the window is sized here, from the timeframe and the limit.
  * - **`side` on the tape is the MAKER's.** The native connector inverts it
  *   (`coinbase-market-connector/parser.ts:133-158`, measured at 11% agreement
- *   over 282 prints), ccxt passes the venue's field through unchanged, and the
- *   measurement was repeated against ccxt's unified trades before this file
- *   turned the inversion back on — see `../coinbase-trade-side.ts`.
+ *   over 282 prints, 88% once inverted). Up to ccxt 4.5.71 the unified trade
+ *   passed the venue's field through and this file flipped it back. Since
+ *   4.5.97 ccxt's `parseTrade` flips a public trade (no `order_id`, `entry_id`
+ *   or `resource`) itself, so the flip here came off: keeping it would hand
+ *   the tape the maker's side again. The coinbase venue suite runs ccxt's own
+ *   parser to pin it.
  * - **requiresDesktop**, as before: `api.coinbase.com` sends no
  *   `Access-Control-Allow-Origin` and there is no WS history to fall back on,
  *   so a production browser build refuses rather than drawing a dead chart. In
@@ -40,7 +43,6 @@ import { isDevProxyAvailable } from '@pairlens/market-engine/platform'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../derived-candle-plugin'
-import { withAggressorTradeSides } from '../coinbase-trade-side'
 import type { LiveCandleSource } from '../derived-candle-plugin'
 import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
@@ -227,7 +229,7 @@ export function createCoinbaseMarketConnectorPlugin(
   manifest: PluginManifest,
 ): PluginInstance {
   const base = createCcxtConnectorPlugin(coinbaseCcxtVenue, manifest)
-  return withDerivedCandles(withAggressorTradeSides(base), {
+  return withDerivedCandles(base, {
     historyFold: COINBASE_HISTORY_FOLD,
     liveSource: coinbaseLiveSource,
   })

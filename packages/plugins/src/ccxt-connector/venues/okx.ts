@@ -41,7 +41,7 @@
  *   ccxt only switches to `HistoryCandles` when `since` is given, and pan-left
  *   passes `until`, so the paged read asks for it explicitly.
  * - App-level ping every 18 s with a real `handlePong`, so pong frames reach
- *   the wrapped `handleMessage` and the silence watchdog has a guaranteed
+ *   the wrapped `routeMessage` and the silence watchdog has a guaranteed
  *   inbound heartbeat: 3 × 18 s, floored at the session's 45 s.
  */
 

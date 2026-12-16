@@ -34,7 +34,7 @@
  *   paging was tuned against that page size. Widening it is a follow-up, not a
  *   parity change.
  * - App-level ping every 18 s with a real `handlePong`, so pong frames reach
- *   the wrapped `handleMessage` and the silence watchdog has a guaranteed
+ *   the wrapped `routeMessage` and the silence watchdog has a guaranteed
  *   inbound heartbeat even on a pair that never prints.
  */
 

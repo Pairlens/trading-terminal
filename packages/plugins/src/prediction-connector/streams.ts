@@ -470,7 +470,8 @@ export class PredictionStreamHub {
   /**
    * Raw inbound frame observed on this venue's socket.
    *
-   * Wired from the host's `handleMessage` wrap, so it counts EVERY frame —
+   * Wired from the host's inbound wrap (`routeMessage`, the socket's entry
+   * point since ccxt 4.5.97), so it counts EVERY frame —
    * including the PONGs Polymarket answers its own 10 s text PING with, which
    * are invisible at the `watch*` level. That distinction is the whole point:
    * a market can legitimately go a minute without a ticker update, and a
