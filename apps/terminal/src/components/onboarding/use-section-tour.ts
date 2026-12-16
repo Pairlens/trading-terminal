@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import type { SectionTourId } from './section-tours'
 import { isFirstRunSettled, useFirstRunSettled } from '@/lib/first-run'
@@ -17,6 +17,30 @@ function readSeen(): Record<string, boolean> {
   } catch {
     return {}
   }
+}
+
+/** Every mounted tour, so one retired from outside its own card leaves at once. */
+const listeners = new Set<() => void>()
+
+function notify(): void {
+  for (const listener of listeners) listener()
+}
+
+function writeSeen(sectionId: SectionTourId): void {
+  const next = { ...readSeen(), [sectionId]: true }
+  localStorage.setItem(SECTION_TOURS_SEEN_KEY, JSON.stringify(next))
+  notify()
+}
+
+/**
+ * Retire a section's tour without showing it, for a caller that sends the
+ * visitor straight into the flow the tour introduces. The deep links into the
+ * Accounts connect flow use it: the tip would otherwise open on top of the
+ * connect dialog, and under that modal dialog it could not be clicked away.
+ */
+export function markSectionTourSeen(sectionId: SectionTourId): void {
+  if (readSeen()[sectionId]) return
+  writeSeen(sectionId)
 }
 
 /** Global "no first-visit tips" opt-out. */
@@ -48,17 +72,21 @@ export function useSectionTour(sectionId: SectionTourId) {
   // Subscribed so answering the consent card brings the tour in right away.
   useFirstRunSettled()
 
+  useEffect(() => {
+    const listener = () => bump((v) => v + 1)
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
+  }, [])
+
   const showTour = isSectionTourPending(sectionId)
 
-  const completeTour = useCallback(() => {
-    const next = { ...readSeen(), [sectionId]: true }
-    localStorage.setItem(SECTION_TOURS_SEEN_KEY, JSON.stringify(next))
-    bump((v) => v + 1)
-  }, [sectionId])
+  const completeTour = useCallback(() => writeSeen(sectionId), [sectionId])
 
   const skipAll = useCallback(() => {
     localStorage.setItem(SECTION_TOURS_DISABLED_KEY, '1')
-    bump((v) => v + 1)
+    notify()
   }, [])
 
   return { showTour, completeTour, skipAll }

@@ -134,10 +134,13 @@ function GetStartedCard() {
     }
   }, [allDone])
 
+  // Each row lands where its step is done, not next to it: Connect opens the
+  // account-type picker itself rather than the page around it.
   const open = (item: GetStartedItem) => {
     track('get_started_item_opened', { item })
     if (item === 'tour') void navigate({ to: '/onboarding' })
-    else if (item === 'connect') void navigate({ to: '/accounts' })
+    else if (item === 'connect')
+      void navigate({ to: '/accounts', search: { add: true } })
     else void navigate({ to: '/sign-in' })
   }
 

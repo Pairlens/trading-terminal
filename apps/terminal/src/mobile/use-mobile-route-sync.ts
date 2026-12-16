@@ -31,7 +31,7 @@
  * together in the address, already agreeing.
  */
 import { useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
@@ -46,6 +46,7 @@ import {
   consumePairAdoptionSuppression,
   decidePairAddress,
 } from './lib/mobile-history'
+import { isShellPath } from './lib/shell-path'
 import { getInitialViewportMode } from './use-viewport-mode'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import { track } from '@/lib/analytics-events'
@@ -73,6 +74,7 @@ export function marketRefFromPath(pathname: string): MarketRef | null {
 export function useMobileRouteSync(): void {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const router = useRouter()
   const location = useLocation()
   const { focusedInstrument, focusedClass, focusedVenue } = useMobileFocus()
   const {
@@ -85,7 +87,8 @@ export function useMobileRouteSync(): void {
 
   const pathname = location.pathname
   const search = location.search as
-    { connect?: unknown; connectChain?: unknown; o?: unknown } | undefined
+    | { connect?: unknown; connectChain?: unknown; add?: unknown; o?: unknown }
+    | undefined
   const connectMarket =
     typeof search?.connect === 'string' ? search.connect : undefined
   // The desktop connect gate emits `?connectChain=` for DEX venues and
@@ -93,6 +96,9 @@ export function useMobileRouteSync(): void {
   // shared wallet link into a bare Settings screen.
   const connectChain =
     typeof search?.connectChain === 'string' ? search.connectChain : undefined
+  // `?add=true` starts the connect flow at the account-type picker, with no
+  // venue chosen yet. The Get started card's Connect row sends it.
+  const connectStart = search?.add === true
 
   // One redirect per visit to a non-canonical path. Without the guard the
   // effect re-runs on the focus change it just caused and toasts twice.
@@ -122,6 +128,10 @@ export function useMobileRouteSync(): void {
   const canonicalPath = marketRefToPath(canonical)
 
   useEffect(() => {
+    // On the way out of the shell: the page replacing it owns the address
+    // now, and this hook unmounts with the shell a moment later.
+    if (!isShellPath(router, pathname)) return
+
     // Which side moved since the last reconciliation. Read BEFORE anything
     // returns, so a run that has nothing to do still records the address it
     // saw.
@@ -202,7 +212,9 @@ export function useMobileRouteSync(): void {
         ? ({ kind: 'connect', chain: connectChain } as const)
         : connectMarket
           ? ({ kind: 'connect', market: connectMarket } as const)
-          : null
+          : connectStart
+            ? ({ kind: 'connect' } as const)
+            : null
       void goCanonical().then(() => {
         pushOverlay({ kind: 'settings', section: 'accounts' })
         // `@tanstack/history` batches every entry queued in one microtask into
@@ -235,6 +247,7 @@ export function useMobileRouteSync(): void {
     canonicalPath,
     connectChain,
     connectMarket,
+    connectStart,
     focusedInstrument,
     focusedClass,
     focusedVenue,
@@ -245,6 +258,7 @@ export function useMobileRouteSync(): void {
     setFocusedVenue,
     setActiveTab,
     pushOverlay,
+    router,
     t,
   ])
 
