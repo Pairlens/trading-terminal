@@ -102,11 +102,11 @@ export function WalletSelector({ market }: WalletSelectorProps) {
   // Auto-select when exactly one item for this market
   useEffect(() => {
     if (!loaded) return
-    if (items.length === 1 && activeWallet?.walletId !== items[0]!.id) {
+    if (items.length === 1 && activeWallet?.walletId !== items[0].id) {
       setActiveWallet({
-        walletId: items[0]!.id,
+        walletId: items[0].id,
         market,
-        type: items[0]!.type,
+        type: items[0].type,
       })
     }
   }, [loaded, items.length, market]) // deps intentionally coarse: item/wallet identities omitted to avoid re-running per store update

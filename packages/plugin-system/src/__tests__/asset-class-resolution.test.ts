@@ -41,7 +41,7 @@ function plugin(
     ],
     config: {},
     ...(opts.assetClass ? { metadata: { assetClass: opts.assetClass } } : {}),
-  } as PluginManifest
+  }
 
   return {
     manifest,

@@ -162,7 +162,7 @@ export function useOmniSearchResults(
         .slice(0, 8)
         .map((pair): PairResult => ({
           type: 'pair',
-          pair: pair!,
+          pair: pair,
           isWatched: true,
         }))
       const browse = [...recent, ...watched]

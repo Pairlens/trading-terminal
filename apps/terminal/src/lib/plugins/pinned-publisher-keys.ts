@@ -37,7 +37,7 @@ export function getPinnedPublisherKeys(): Record<string, string> {
     keys[DEV_COMMUNITY_PUBLISHER_KEY_ID] = DEV_COMMUNITY_PUBLISHER_PUBLIC_KEY
   }
 
-  const extra = import.meta.env.VITE_EXTRA_PUBLISHER_KEYS as string | undefined
+  const extra = import.meta.env.VITE_EXTRA_PUBLISHER_KEYS
   if (extra) {
     for (const part of extra.split(',')) {
       const idx = part.indexOf(':')

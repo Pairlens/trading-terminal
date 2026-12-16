@@ -66,17 +66,18 @@ const makeBars = (count: number): Array<ChartBar> =>
     volume: 1,
   }))
 
-const request = (over: Partial<Parameters<typeof computeBotOutputs>[0]> = {}) =>
-  ({
-    botId: 'bot-1',
-    source: 'meta = 1',
-    modules: [],
-    bars: makeBars(10),
-    params: { length: 14 },
-    pair: 'BTC-USDT',
-    timeframe: '1h',
-    ...over,
-  }) as Parameters<typeof computeBotOutputs>[0]
+const request = (
+  over: Partial<Parameters<typeof computeBotOutputs>[0]> = {},
+) => ({
+  botId: 'bot-1',
+  source: 'meta = 1',
+  modules: [],
+  bars: makeBars(10),
+  params: { length: 14 },
+  pair: 'BTC-USDT',
+  timeframe: '1h',
+  ...over,
+})
 
 afterEach(() => {
   resetBotPythonState()

@@ -163,7 +163,7 @@ export function MobileTerminalRoot() {
   const marketCreds = credentials.filter((c) => c.market === defaultMarket)
   const initialWallet =
     marketCreds.length === 1
-      ? { walletId: marketCreds[0]!.id, market: defaultMarket }
+      ? { walletId: marketCreds[0].id, market: defaultMarket }
       : null
 
   return (

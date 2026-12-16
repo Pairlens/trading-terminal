@@ -156,7 +156,7 @@ export async function signTypedPayload(
       payload.primaryType,
       payload.message,
     ),
-  } as unknown as Parameters<typeof account.signTypedData>[0])
+  })
 }
 
 /**

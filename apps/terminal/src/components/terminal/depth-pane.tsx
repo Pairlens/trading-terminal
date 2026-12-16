@@ -129,13 +129,13 @@ function DepthPaneInner({
   const trimmedOrderbook = useMemo(() => {
     if (!book?.bids.length || !book?.asks.length) return book
 
-    const bestBid = book.bids[0]!.price
-    const bestAsk = book.asks[0]!.price
+    const bestBid = book.bids[0].price
+    const bestAsk = book.asks[0].price
     const mid = (bestBid + bestAsk) / 2
 
     // Compute price range of each side
-    const bidRange = bestBid - book.bids[book.bids.length - 1]!.price
-    const askRange = book.asks[book.asks.length - 1]!.price - bestAsk
+    const bidRange = bestBid - book.bids[book.bids.length - 1].price
+    const askRange = book.asks[book.asks.length - 1].price - bestAsk
 
     // Use the smaller side's range so the chart stays balanced,
     // capped at 2% of mid-price to prevent stale deep levels from

@@ -198,7 +198,7 @@ class FakeHost implements ExchangeHostLike {
   seedTicker: Record<string, unknown> | null = null
 
   peek(): CcxtExchangeLike | null {
-    return this.instance as unknown as CcxtExchangeLike | null
+    return this.instance
   }
 
   setCountry(): boolean {

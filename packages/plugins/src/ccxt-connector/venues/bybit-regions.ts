@@ -119,7 +119,7 @@ export function clampBybitBookDepth(requested?: number): number {
   for (const depth of BYBIT_SPOT_BOOK_DEPTHS) {
     if (requested <= depth) return depth
   }
-  return BYBIT_SPOT_BOOK_DEPTHS[BYBIT_SPOT_BOOK_DEPTHS.length - 1] as number
+  return BYBIT_SPOT_BOOK_DEPTHS[BYBIT_SPOT_BOOK_DEPTHS.length - 1]
 }
 
 type UrlTable = Record<string, unknown>
@@ -155,7 +155,7 @@ export function applyBybitCcxtUrls(
   const test = exchange.urls['test']
   if (test && typeof test === 'object') {
     exchange.urls['api'] = {
-      ...((exchange.urls['api'] as UrlTable | undefined) ?? {}),
+      ...(exchange.urls['api'] ?? {}),
       ...(test as UrlTable),
     }
   }

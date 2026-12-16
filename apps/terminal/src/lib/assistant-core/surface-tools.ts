@@ -75,7 +75,7 @@ export async function runSurfaceAction(
     }
   }
   try {
-    const result = await action.execute(args as never)
+    const result = await action.execute(args)
     return result ?? { ok: true }
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) }

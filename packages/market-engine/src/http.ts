@@ -58,10 +58,10 @@ function isAbsoluteHttpUrl(input: string | URL | Request): boolean {
  */
 export const restFetch: FetchLike = async (input, init) => {
   if (!isTauriRuntime() || !isAbsoluteHttpUrl(input)) {
-    return globalThis.fetch(input as RequestInfo, init)
+    return globalThis.fetch(input, init)
   }
   tauriFetch ??= loadTauriFetch()
   const viaRust = await tauriFetch
-  if (!viaRust) return globalThis.fetch(input as RequestInfo, init)
+  if (!viaRust) return globalThis.fetch(input, init)
   return viaRust(input, init)
 }

@@ -462,7 +462,7 @@ function TradesPaneInner({
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
         <div style={{ paddingTop, paddingBottom }}>
           {virtualItems.map((virtualRow) => {
-            const trade = rows[virtualRow.index]!
+            const trade = rows[virtualRow.index]
             return (
               <TradeRow
                 key={trade.id}

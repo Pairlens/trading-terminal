@@ -142,9 +142,9 @@ describe('venueSpreadBars', () => {
       quote('binance', 318.41, 318.47),
     ])
     expect(bars.map((b) => b.market)).toEqual(['binance', 'kraken'])
-    expect(bars[0]!.width).toBe(1)
-    expect(bars[1]!.width).toBeCloseTo(bars[0]!.bps / bars[1]!.bps, 10)
-    expect(bars[1]!.bps).toBeGreaterThan(bars[0]!.bps)
+    expect(bars[0].width).toBe(1)
+    expect(bars[1].width).toBeCloseTo(bars[0].bps / bars[1].bps, 10)
+    expect(bars[1].bps).toBeGreaterThan(bars[0].bps)
   })
 
   test('a venue without a real book contributes no bar', () => {

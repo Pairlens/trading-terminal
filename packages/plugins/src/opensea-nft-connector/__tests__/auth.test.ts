@@ -33,7 +33,7 @@ function memoryStorage(): Storage {
     key: (i: number) => Array.from(map.keys())[i] ?? null,
     removeItem: (k: string) => void map.delete(k),
     setItem: (k: string, v: string) => void map.set(k, v),
-  } as Storage
+  }
 }
 
 function installStorage(): Storage {

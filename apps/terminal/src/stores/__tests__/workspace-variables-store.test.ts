@@ -27,7 +27,7 @@ if (typeof globalThis.localStorage === 'undefined') {
     get length() {
       return backing.size
     },
-  } as Storage
+  }
 }
 
 const STORAGE_PREFIX = 'pairlens:workspace-vars:'

@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import * as React from 'react'
 import { Input as InputPrimitive } from '@base-ui/react/input'
 
 import { cn } from '../../lib/utils'
+import type * as React from 'react'
 
 function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
   return (

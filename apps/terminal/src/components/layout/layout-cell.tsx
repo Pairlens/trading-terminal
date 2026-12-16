@@ -57,7 +57,7 @@ export function LayoutCell({ cell, dropZone, fitContent }: LayoutCellProps) {
   }
 
   if (cell.panes.length === 1) {
-    const pane = cell.panes[0]!
+    const pane = cell.panes[0]
     const isCompact = registry.getDefinition(pane.type)?.compact === true
     return (
       <div ref={setNodeRef} className={cn('relative', !fitContent && 'h-full')}>

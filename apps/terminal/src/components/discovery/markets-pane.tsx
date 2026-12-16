@@ -745,7 +745,7 @@ export function MarketsPane() {
                       </tr>
                     )}
                     {virtualItems.map((virtualRow) => {
-                      const pair = sortedPairs[virtualRow.index]!
+                      const pair = sortedPairs[virtualRow.index]
                       return (
                         <PairTableRow
                           key={pair.symbol}
@@ -1000,9 +1000,7 @@ const PairTableRow = memo(function PairTableRow({
   const { t } = useTranslation()
   const categoryLabels = CATEGORIES.filter(
     (c) =>
-      c.id !== 'all' &&
-      c.id !== 'watchlists' &&
-      pair.categories.includes(c.id as PairCategory),
+      c.id !== 'all' && c.id !== 'watchlists' && pair.categories.includes(c.id),
   )
 
   return (
@@ -1105,9 +1103,7 @@ const PairCard = memo(function PairCard({
   const { t } = useTranslation()
   const categoryLabels = CATEGORIES.filter(
     (c) =>
-      c.id !== 'all' &&
-      c.id !== 'watchlists' &&
-      pair.categories.includes(c.id as PairCategory),
+      c.id !== 'all' && c.id !== 'watchlists' && pair.categories.includes(c.id),
   )
 
   return (

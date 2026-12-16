@@ -328,7 +328,7 @@ class CcxtFuturesVenueRuntime {
     // requests and ccxt keeps per-instance endpoint caches that survive close().
     if (this.host.setCountry(country)) await this.host.close()
     const lease = await this.host.acquire()
-    return lease.exchange as CcxtFuturesExchangeLike
+    return lease.exchange
   }
 
   /**

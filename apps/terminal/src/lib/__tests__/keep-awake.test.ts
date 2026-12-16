@@ -27,7 +27,7 @@ if (typeof globalThis.localStorage === 'undefined') {
     get length() {
       return backing.size
     },
-  } as Storage
+  }
 }
 
 /** Fresh module per test: the preference caches its first read in a module. */

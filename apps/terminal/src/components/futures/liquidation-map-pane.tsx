@@ -53,7 +53,6 @@ import type {
   FastFinancialChartRef,
   PriceLine,
   PrimitivePaneRenderContext,
-  Timeframe,
 } from '@pairlens/fast-financial-charts/types'
 import type { Candle } from '@pairlens/shared/types'
 import type {
@@ -759,7 +758,7 @@ function LiquidationMapChart({
           series={series}
           snapshotThrottleMs={120}
           theme={theme}
-          timeframe={timeframe as Timeframe}
+          timeframe={timeframe}
           timeScale={timeScale}
         />
         {emptyWindow && (

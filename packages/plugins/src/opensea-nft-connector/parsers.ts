@@ -145,7 +145,7 @@ const CHAIN_BY_VENUE_SLUG: Record<string, NftChain> = Object.fromEntries(
     slug,
     chain as NftChain,
   ]),
-) as Record<string, NftChain>
+)
 
 /** OpenSea's chain slug back to ours. Undefined for a chain we do not address. */
 export function chainFromVenue(value: unknown): NftChain | undefined {

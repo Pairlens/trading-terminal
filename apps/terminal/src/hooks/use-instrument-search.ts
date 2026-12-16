@@ -247,7 +247,7 @@ export function useInstrumentSearch(query: string) {
               },
             })) as InstrumentPage
           } catch {
-            return { items: [], total: 0, hasMore: false } as InstrumentPage
+            return { items: [], total: 0, hasMore: false }
           }
         })
 

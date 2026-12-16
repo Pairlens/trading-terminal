@@ -243,7 +243,7 @@ describe('pruneFilters and activeFilterCount', () => {
       minMcap: 1_000,
       maxMcap: undefined,
       minHolders: Number.NaN,
-    } as never)
+    })
     expect(pruned).toEqual({ minMcap: 1_000 })
     expect(activeFilterCount(pruned)).toBe(1)
     expect(activeFilterCount(undefined)).toBe(0)

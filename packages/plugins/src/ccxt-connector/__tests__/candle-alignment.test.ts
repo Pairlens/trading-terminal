@@ -86,7 +86,7 @@ async function fetchHistory(
   })
   openPlugins.push(plugin)
   await plugin.execute({
-    capability: 'market-data:history' as never,
+    capability: 'market-data:history',
     params: { pair: 'BTC-USDT', timeframe, limit: 100 },
     context: {
       pair: 'BTC-USDT',

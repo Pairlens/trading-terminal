@@ -32,7 +32,7 @@ if (typeof globalThis.localStorage === 'undefined') {
     get length() {
       return backing.size
     },
-  } as Storage
+  }
 }
 
 /**
@@ -62,12 +62,11 @@ function withStorageLimit(limitBytes: number, body: () => void): void {
 
 const store = () => useAssistantConversationsStore.getState()
 
-const message = (text: string): UIMessage =>
-  ({
-    id: `m-${text}`,
-    role: 'user',
-    parts: [{ type: 'text', text }],
-  }) as UIMessage
+const message = (text: string): UIMessage => ({
+  id: `m-${text}`,
+  role: 'user',
+  parts: [{ type: 'text', text }],
+})
 
 beforeEach(() => {
   localStorage.clear()

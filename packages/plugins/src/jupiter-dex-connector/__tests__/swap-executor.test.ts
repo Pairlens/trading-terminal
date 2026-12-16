@@ -231,7 +231,7 @@ describe('executeSwap — refuses to sign foreign transactions', () => {
     const getPrivateKey = mock(async () => null)
 
     const res = await executeSwap(
-      QUOTE_JSON as JupiterQuote,
+      QUOTE_JSON,
       wallet.publicKey.toBase58(),
       getPrivateKey,
       'http://localhost:0',
@@ -250,7 +250,7 @@ describe('executeSwap — refuses to sign foreign transactions', () => {
       },
     ])
     const res = await executeSwap(
-      QUOTE_JSON as JupiterQuote,
+      QUOTE_JSON,
       wallet.publicKey.toBase58(),
       async () => null,
       'http://localhost:0',
@@ -262,7 +262,7 @@ describe('executeSwap — refuses to sign foreign transactions', () => {
   it('rejects a response with no transaction at all', async () => {
     stubFetchRoutes([{ match: 'swap/v1/swap', json: {} }])
     const res = await executeSwap(
-      QUOTE_JSON as JupiterQuote,
+      QUOTE_JSON,
       Keypair.generate().publicKey.toBase58(),
       async () => null,
       'http://localhost:0',
@@ -282,7 +282,7 @@ describe('executeSwap — refuses to sign foreign transactions', () => {
     const getPrivateKey = mock(async () => null)
 
     const res = await executeSwap(
-      QUOTE_JSON as JupiterQuote,
+      QUOTE_JSON,
       wallet.publicKey.toBase58(),
       getPrivateKey,
       'http://localhost:0',
@@ -375,7 +375,7 @@ describe('executeSwap — lanes', () => {
       },
     ])
     const res = await executeSwap(
-      QUOTE_JSON as JupiterQuote,
+      QUOTE_JSON,
       wallet.publicKey.toBase58(),
       async () => bs58.encode(wallet.secretKey),
       'http://localhost:0',
@@ -405,7 +405,7 @@ describe('executeSwap — lanes', () => {
     const wallet = Keypair.generate()
     const { calls } = stubFetchRoutes([])
     const res = await executeSwap(
-      QUOTE_JSON as JupiterQuote,
+      QUOTE_JSON,
       wallet.publicKey.toBase58(),
       async () => null,
       'http://localhost:0',
@@ -425,7 +425,7 @@ describe('executeSwap — lanes', () => {
       },
     ])
     await executeSwap(
-      QUOTE_JSON as JupiterQuote,
+      QUOTE_JSON,
       wallet.publicKey.toBase58(),
       async () => null,
       'http://localhost:0',

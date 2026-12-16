@@ -451,7 +451,7 @@ export async function fetchLpPositions(opts: {
         // the pinned address, and the pane would blame the wallet for it.
         return
       }
-      const count = Number(balance.result as bigint)
+      const count = Number(balance.result)
       if (!Number.isFinite(count) || count <= 0) return
       if (
         factory?.status !== 'success' ||
@@ -694,7 +694,7 @@ export async function fetchLpPositions(opts: {
             ],
             account: owner,
           })
-          const [amount0, amount1] = result as readonly [bigint, bigint]
+          const [amount0, amount1] = result
           return { amount0, amount1 }
         } catch {
           // The simulation is a courtesy read; a node that refuses it must not

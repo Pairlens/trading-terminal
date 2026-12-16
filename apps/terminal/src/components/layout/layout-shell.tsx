@@ -368,7 +368,7 @@ function LayoutGrid() {
   const activeDropZone = activeDrag ? dropZone : null
 
   if (layout.columns.length === 1) {
-    const col = layout.columns[0]!
+    const col = layout.columns[0]
     return (
       <DndContext
         sensors={sensors}
@@ -421,7 +421,7 @@ function LayoutGrid() {
             )
             // Skip dispatch if sizes haven't changed
             const changed = widths.some(
-              (w, i) => Math.abs(w - layout.columns[i]!.widthPercent) > 0.01,
+              (w, i) => Math.abs(w - layout.columns[i].widthPercent) > 0.01,
             )
             if (changed) dispatch({ type: 'RESIZE_COLUMNS', widths })
           }}

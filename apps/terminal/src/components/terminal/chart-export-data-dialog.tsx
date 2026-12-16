@@ -261,7 +261,7 @@ export function ChartExportDataDialog({
             </Label>
             <Select
               value={range}
-              onValueChange={(next) => next && setRange(next as ExportRange)}
+              onValueChange={(next) => next && setRange(next)}
             >
               <SelectTrigger
                 id="chart-export-range"
@@ -295,9 +295,7 @@ export function ChartExportDataDialog({
             </Label>
             <Select
               value={timeFormat}
-              onValueChange={(next) =>
-                next && setTimeFormat(next as ChartCsvTimeFormat)
-              }
+              onValueChange={(next) => next && setTimeFormat(next)}
             >
               <SelectTrigger
                 id="chart-export-time-format"

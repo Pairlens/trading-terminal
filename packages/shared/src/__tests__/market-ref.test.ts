@@ -48,7 +48,7 @@ describe('class normalization absorbs three vocabularies', () => {
   test("the drifted 'crypto' spelling resolves to the same class", () => {
     expect(normalizeInstrumentClass('crypto')).toBe('spot')
     expect(normalizeInstrumentClass('crypto')).toBe(
-      normalizeInstrumentClass('crypto-spot')!,
+      normalizeInstrumentClass('crypto-spot'),
     )
   })
 

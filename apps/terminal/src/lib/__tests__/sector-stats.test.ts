@@ -45,10 +45,10 @@ describe('summarizeSectors', () => {
       '24h',
     )
     expect(sectors).toHaveLength(1)
-    expect(sectors[0]!.changePct).toBeCloseTo(8, 10)
-    expect(sectors[0]!.members).toBe(2)
-    expect(sectors[0]!.advancing).toBe(1)
-    expect(sectors[0]!.declining).toBe(1)
+    expect(sectors[0].changePct).toBeCloseTo(8, 10)
+    expect(sectors[0].members).toBe(2)
+    expect(sectors[0].advancing).toBe(1)
+    expect(sectors[0].declining).toBe(1)
   })
 
   test('only members the snapshot priced are counted', () => {
@@ -60,8 +60,8 @@ describe('summarizeSectors', () => {
       ]),
       '24h',
     )
-    expect(sectors[0]!.members).toBe(2)
-    expect(sectors[0]!.changePct).toBeCloseTo(-1.5, 10)
+    expect(sectors[0].members).toBe(2)
+    expect(sectors[0].changePct).toBeCloseTo(-1.5, 10)
   })
 
   test('a sector the snapshot cannot price at all is dropped', () => {
@@ -86,8 +86,8 @@ describe('summarizeSectors', () => {
       ]),
       '24h',
     )
-    expect(sectors[0]!.leader).toEqual({ symbol: 'PEPE', changePct: 12 })
-    expect(sectors[0]!.laggard).toEqual({ symbol: 'WIF', changePct: -9 })
+    expect(sectors[0].leader).toEqual({ symbol: 'PEPE', changePct: 12 })
+    expect(sectors[0].laggard).toEqual({ symbol: 'WIF', changePct: -9 })
   })
 
   test('the 7d window ranks a different sector first', () => {
@@ -99,8 +99,8 @@ describe('summarizeSectors', () => {
       coin({ symbol: 'TAO', percentChange24h: 5, percentChange7d: 1 }),
       coin({ symbol: 'SOL', percentChange24h: 1, percentChange7d: 20 }),
     ])
-    expect(summarizeSectors(members, coins, '24h')[0]!.category).toBe('ai')
-    expect(summarizeSectors(members, coins, '7d')[0]!.category).toBe('layer1')
+    expect(summarizeSectors(members, coins, '24h')[0].category).toBe('ai')
+    expect(summarizeSectors(members, coins, '7d')[0].category).toBe('layer1')
   })
 
   test('the trend line ends at 1 and reconstructs the week behind it', () => {
@@ -116,7 +116,7 @@ describe('summarizeSectors', () => {
       ]),
       '24h',
     )
-    const line = sectors[0]!.trajectory
+    const line = sectors[0].trajectory
     expect(line).toHaveLength(4)
     expect(line[3]).toBe(1)
     // Doubled over the week, so a week ago it was half of today.
@@ -133,7 +133,7 @@ describe('summarizeSectors', () => {
       snapshot([coin({ symbol: 'RUG', percentChange7d: -100 })]),
       '24h',
     )
-    for (const point of sectors[0]!.trajectory) {
+    for (const point of sectors[0].trajectory) {
       expect(Number.isFinite(point)).toBe(true)
     }
   })
@@ -166,9 +166,9 @@ describe('summarizeSectors', () => {
       ]),
       '24h',
     )
-    expect(sectors[0]!.split).toBe(true)
+    expect(sectors[0].split).toBe(true)
     // The extremes are still known — the caption chooses not to name them.
-    expect(sectors[0]!.leader).not.toBeNull()
+    expect(sectors[0].leader).not.toBeNull()
   })
 
   test('a sector with a side is not split', () => {
@@ -181,7 +181,7 @@ describe('summarizeSectors', () => {
       ]),
       '24h',
     )
-    expect(sectors[0]!.split).toBe(false)
+    expect(sectors[0].split).toBe(false)
   })
 })
 

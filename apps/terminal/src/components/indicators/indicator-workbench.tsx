@@ -1035,9 +1035,7 @@ export function IndicatorWorkbench({
                     />
                     <Select
                       value={timeframe}
-                      onValueChange={(tf) =>
-                        tf && setTimeframe(tf as Timeframe)
-                      }
+                      onValueChange={(tf) => tf && setTimeframe(tf)}
                     >
                       <SelectTrigger
                         size="sm"

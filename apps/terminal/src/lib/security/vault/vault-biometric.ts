@@ -99,10 +99,7 @@ async function bridge(): Promise<
   <T>(command: string, args?: Record<string, unknown>) => Promise<T>
 > {
   const { invoke } = await import('@tauri-apps/api/core')
-  return invoke as <T>(
-    command: string,
-    args?: Record<string, unknown>,
-  ) => Promise<T>
+  return invoke
 }
 
 export const tauriBiometricPort: BiometricPort = {

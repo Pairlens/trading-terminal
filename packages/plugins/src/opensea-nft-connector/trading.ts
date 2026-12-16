@@ -748,6 +748,11 @@ async function encodeFulfilment(
 
   let encoded: `0x${string}`
   try {
+    // The cast is needed: the plan's name and args are runtime-checked
+    // strings and unknowns, and the cast picks the non-generic signature.
+    // The lint rule reads the argument's contextual type and calls it
+    // redundant, but removing it fails typecheck.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     encoded = bundle.viem.encodeFunctionData({
       abi: SEAPORT_FULFILL_ABI,
       functionName: planned.plan.functionName,

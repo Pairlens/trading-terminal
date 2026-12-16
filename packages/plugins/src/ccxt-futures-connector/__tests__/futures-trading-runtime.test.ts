@@ -284,7 +284,7 @@ describe('cancelOrder', () => {
         calls.push(args)
         return {}
       },
-    } as Partial<CcxtFuturesExchangeLike>)
+    })
     const r = runtime(exchange)
     await r.cancelOrder('7', 'BTC-USDT-USDT', slot())
     await r.cancelOrder('8', 'BTC-USDT-USDT', slot(), { trigger: true })

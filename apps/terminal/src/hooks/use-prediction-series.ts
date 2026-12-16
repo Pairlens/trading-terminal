@@ -271,7 +271,7 @@ export function usePredictionSeries(
 
     picked.forEach((runner, index) => {
       const result = results[index]
-      const candles = (result?.data ?? []) as Array<Candle>
+      const candles = result?.data ?? []
       const points = candles
         .map((candle) => ({ ts: candle.ts, close: candle.close }))
         .filter((p) => Number.isFinite(p.ts) && Number.isFinite(p.close))
