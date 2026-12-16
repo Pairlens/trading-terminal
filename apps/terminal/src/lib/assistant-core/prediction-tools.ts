@@ -197,9 +197,7 @@ export function buildPredictionTools(deps: AssistantDeps): ToolSet {
         const onScreen = eventOnScreen()
         const wantedEvent = eventId?.trim() || (onScreen?.eventId ?? '')
         const wantedVenue = (
-          venue ??
-          (eventId?.trim() ? '' : (onScreen?.venue ?? '')) ??
-          ''
+          venue ?? (eventId?.trim() ? '' : (onScreen?.venue ?? ''))
         ).toLowerCase()
 
         if (wantedEvent === '') {

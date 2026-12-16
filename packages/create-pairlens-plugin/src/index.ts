@@ -163,7 +163,7 @@ const pkgJson =
         '@types/react': '^19.0.0',
         fflate: '^0.8.3',
         react: '^19.0.0',
-        typescript: '^5.9.3',
+        typescript: '^6.0.3',
       },
     },
     null,

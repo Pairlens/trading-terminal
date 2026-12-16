@@ -20,7 +20,7 @@
     "@pairlens/plugins": "workspace:*",
     "@pairlens/shared": "workspace:*",
     "es-module-lexer": "^3.0.6",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
