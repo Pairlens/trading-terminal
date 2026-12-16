@@ -42,9 +42,8 @@ simulated against the chain before your key is fetched. See
 The resolver picks the best plugin for each requested capability at runtime.
 
 **Community plugin.** A plugin submitted as source by pull request to the
-Pairlens repo, put through an automated AI security review, then built and
-signed by the registry with the community key. Always sandboxed, never able to
-trade, badged **Community** in the store. See
+Pairlens repo, then built and signed by the registry with the community key.
+Always sandboxed, never able to trade, badged **Community** in the store. See
 [submit a community plugin](/docs/submit-a-community-plugin).
 
 **Connector.** A plugin that talks to a venue: streams its data and routes its

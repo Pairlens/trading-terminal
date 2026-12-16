@@ -1,20 +1,19 @@
 ---
 title: Community plugin security
-description: Anyone can submit a community plugin, and no review is an audit, so safety has to be structural. The AI review on every pull request, the seven checks between a pull request and a pane, and what each one means for the code you write.
+description: Anyone can submit a community plugin and review is a skim, so safety has to be structural. The seven checks between a pull request and a pane, and what each one means for the code you write.
 group: builders
 parent: plugin-sdk
 order: 6
 eyebrow: For builders
 updated: 16 DEC 2026
-readTime: 9 min read
+readTime: 8 min read
 ---
 
-Anyone with a GitHub account can submit a community plugin. Every submission
-goes through an automated AI security review and a maintainer's read, and its
-code stays public on GitHub for anyone to review. None of that is an audit, so
-nothing about a user's safety rests on review. It rests on seven checks between
-your pull request and the user's screen, each written on the assumption that
-the one before it missed something.
+Anyone with a GitHub account can submit a community plugin, and the review it
+gets is a maintainer's skim, not an audit. So nothing about a user's safety
+rests on that review. It rests on seven checks between your pull request and the
+user's screen, each written on the assumption that the one before it missed
+something.
 
 This page walks that path in order: what each step stops, where it lives in the
 source, and what it means for the code you write. The
@@ -32,35 +31,6 @@ Whatever its source says, a community plugin cannot:
 - navigate the terminal or open a link unless the user just pressed something
   in its pane
 - widen its own access in an update
-
-## The review on your pull request
-
-Every pull request that touches a community plugin folder gets an automated
-security review. The **Community AI review** check sends the folder, and the
-diff the pull request makes to it, to Claude. The model looks for data leaving
-the user's machine that the listing does not explain, attempts to get around
-the sandbox or the build checks, UI that impersonates an exchange or asks for
-keys or seed phrases, a listing the code does not back up, and resource abuse.
-It posts a verdict (pass, concerns or block) and its findings as a comment on
-the pull request, and the check goes red on a block. A maintainer reads that
-comment and the source before merging.
-
-The review is built to read hostile code. It runs from the base branch, so a
-pull request cannot change what the review does. Nothing from the pull request
-is checked out, installed or run: the files are read through the GitHub API
-and handed to the model as text, between delimiters the files cannot forge.
-The model gets no tools, so text written to talk to it can at most bend its
-verdict, never reach a secret, and the model is told to report any such text as
-a high severity finding.
-
-Bending the verdict is the risk that remains, which is why the review sits in
-front of the seven checks below and not in place of any of them. Source:
-`.github/workflows/community-ai-review.yml` and
-`apps/registry/scripts/ai-review-community.ts`.
-
-**For your code.** Ship readable source. Minified, encoded or obfuscated code
-is one of the things the review is told to flag, and so is a comment addressed
-to the reviewer.
 
 ## The path, step by step
 
@@ -131,9 +101,9 @@ its listing, so one plugin cannot pass itself off as another.
 Before a community plugin's code runs, the terminal shows a sheet: who
 submitted it, the panes it adds, whether those panes can see the pair the user
 is looking at, every host it can reach, and what it cannot do. The sheet says
-that it comes from an outside developer, that it went through an automated AI
-security review, that its code is public on GitHub, and that an automated
-review is not a full audit.
+that it comes from an outside developer, that it passed automated checks before
+it was published, that its code is public on GitHub, and that nobody has
+audited it line by line.
 The user's answer is recorded with the plugin.
 
 The module the terminal then downloads must not ask for more than the listing
@@ -240,9 +210,7 @@ with it, so these are worth knowing:
 - **Delisting is not a kill switch.** Removing a plugin from the registry stops
   new installs and updates. Copies already installed keep running in their
   sandbox until each user uninstalls them.
-- **Review is not an audit.** The AI review and the maintainer's read catch the
-  obvious. A careful attacker can write code that looks harmless to both, which
-  is why neither is what keeps users safe.
+- **Review is a skim.** It catches the obvious. It is not what keeps users safe.
 
 ## Report a plugin
 

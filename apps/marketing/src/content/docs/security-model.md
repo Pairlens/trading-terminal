@@ -102,9 +102,8 @@ registry refuses any bundle that still imports something at run time. See
 it does with what it is given: the pair a pane follows and the plugin's own
 settings can go to any host the user approved for it. Delisting a plugin stops
 new installs and updates, but copies already installed keep running in their
-sandbox until the user removes them. Every submission gets an automated AI
-security review and a maintainer's read before it merges. Neither is an audit,
-and none of the guarantees above depend on them.
+sandbox until the user removes them. Maintainer review of a submission is a
+skim, not an audit, and none of the guarantees above depend on it.
 [Community plugin security](/docs/community-plugin-security) walks the whole
 path from pull request to pane.
 
