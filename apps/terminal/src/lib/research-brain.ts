@@ -392,7 +392,7 @@ async function streamReport(
   let streamErr: unknown = null
   const result = streamText({
     model,
-    system,
+    instructions: system,
     prompt,
     abortSignal: opts.abortSignal,
     onError: ({ error }) => {

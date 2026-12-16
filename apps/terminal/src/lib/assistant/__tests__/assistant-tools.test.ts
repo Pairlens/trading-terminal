@@ -12,7 +12,7 @@ import type {
   AssistantWorkbenchBridge,
 } from '../assistant-tools'
 import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
-import type { ToolCallOptions } from 'ai'
+import type { ToolExecutionOptions } from 'ai'
 import { formatToolLabel } from '@/lib/copilot/tool-labels'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { useBotRunsStore } from '@/stores/bot-runs-store'
@@ -22,7 +22,7 @@ import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 const callOpts = {
   toolCallId: 't1',
   messages: [],
-} as unknown as ToolCallOptions
+} as unknown as ToolExecutionOptions
 
 function indicatorMeta(id: string): CustomIndicatorMeta {
   return {
@@ -110,7 +110,7 @@ describe('create_bot', () => {
   test('creates a paper, disabled bot — never anything else', async () => {
     const scriptId = seedScript(strategyMeta('s1'))
     const tools = buildAssistantTools(makeDeps())
-    const result = (await tools.create_bot.execute!(
+    const result = (await tools.create_bot.execute(
       {
         scriptId,
         market: 'okx',
@@ -133,7 +133,7 @@ describe('create_bot', () => {
     const draftId = seedScript(null, 'Draft')
     const tools = buildAssistantTools(makeDeps())
 
-    const forIndicator = (await tools.create_bot.execute!(
+    const forIndicator = (await tools.create_bot.execute(
       {
         scriptId: indicatorId,
         market: 'okx',
@@ -144,7 +144,7 @@ describe('create_bot', () => {
     )) as { error?: string }
     expect(forIndicator.error).toContain('strategy')
 
-    const forDraft = (await tools.create_bot.execute!(
+    const forDraft = (await tools.create_bot.execute(
       { scriptId: draftId, market: 'okx', pair: 'BTC-USDT', timeframe: '1h' },
       callOpts,
     )) as { error?: string }
@@ -163,7 +163,7 @@ describe('create_bot', () => {
         }),
       }),
     )
-    const result = (await tools.create_bot.execute!(
+    const result = (await tools.create_bot.execute(
       { scriptId, market: 'nope', pair: 'BTC-USDT', timeframe: '1h' },
       callOpts,
     )) as { error?: string }
@@ -200,7 +200,7 @@ describe('update_bot', () => {
       params: { length: 14 },
     })
     const tools = buildAssistantTools(makeDeps())
-    const result = (await tools.update_bot.execute!(
+    const result = (await tools.update_bot.execute(
       {
         botId,
         name: 'Tighter',
@@ -228,7 +228,7 @@ describe('script tools', () => {
       runPreview: (id) => selected.push(`preview:${id}`),
     })
     const tools = buildAssistantTools(makeDeps({ getWorkbench: () => bridge }))
-    const result = (await tools.create_script.execute!(
+    const result = (await tools.create_script.execute(
       { name: 'AI Indicator', source: 'meta = ...' },
       callOpts,
     )) as { scriptId: string; kind: string }
@@ -258,7 +258,7 @@ describe('script tools', () => {
           }),
       }),
     )
-    const result = (await tools.create_script.execute!(
+    const result = (await tools.create_script.execute(
       { name: 'Broken', source: 'x' },
       callOpts,
     )) as { scriptId: string; error?: string; traceback?: string }
@@ -423,7 +423,7 @@ describe('set_preview_target', () => {
           makeBridge({ setPreviewTarget: (patch) => patches.push(patch) }),
       }),
     )
-    const result = (await tools.set_preview_target.execute!(
+    const result = (await tools.set_preview_target.execute(
       { market: 'binance', pair: 'sol-usdt', timeframe: '4h', bars: 1000 },
       callOpts,
     )) as { target?: Record<string, unknown>; error?: string }
@@ -448,13 +448,13 @@ describe('set_preview_target', () => {
       }),
     )
 
-    const venue = (await tools.set_preview_target.execute!(
+    const venue = (await tools.set_preview_target.execute(
       { market: 'nope' },
       callOpts,
     )) as { error?: string }
     expect(venue.error).toContain('binance')
 
-    const timeframe = (await tools.set_preview_target.execute!(
+    const timeframe = (await tools.set_preview_target.execute(
       { timeframe: '5m' },
       callOpts,
     )) as { error?: string }
@@ -463,7 +463,7 @@ describe('set_preview_target', () => {
 
   test('says so when there is no workbench to point', async () => {
     const tools = buildAssistantTools(makeDeps({ surface: 'bots' }))
-    const result = (await tools.set_preview_target.execute!(
+    const result = (await tools.set_preview_target.execute(
       { timeframe: '4h' },
       callOpts,
     )) as { error?: string }
@@ -479,7 +479,7 @@ describe('handoff_to_builder', () => {
       makeDeps({ surface: 'bots', navigate: (route) => routes.push(route) }),
     )
 
-    const result = (await tools.handoff_to_builder.execute!(
+    const result = (await tools.handoff_to_builder.execute(
       {
         target: 'indicators',
         message: 'Add a volume filter to this strategy.',
@@ -504,7 +504,7 @@ describe('handoff_to_builder', () => {
     const tools = buildAssistantTools(
       makeDeps({ navigate: (route) => routes.push(route) }),
     )
-    const result = (await tools.handoff_to_builder.execute!(
+    const result = (await tools.handoff_to_builder.execute(
       { target: 'indicators', message: 'go' },
       callOpts,
     )) as { error?: string }

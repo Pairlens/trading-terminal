@@ -366,10 +366,10 @@ function AssistantConversationInner({
     stop,
     error,
     regenerate,
-    addToolResult,
+    addToolOutput,
   } = useChat({
     chat,
-    experimental_throttle: STREAM_THROTTLE_MS,
+    throttle: STREAM_THROTTLE_MS,
   })
 
   // Ids only, sorted: the index is ordered by updatedAt, and a background
@@ -459,13 +459,13 @@ function AssistantConversationInner({
 
   const answerQuestion = useCallback(
     (toolCallId: string, answer: string) => {
-      addToolResult({
+      addToolOutput({
         tool: 'ask_user',
         toolCallId,
         output: { answer },
-      } as Parameters<typeof addToolResult>[0])
+      } as Parameters<typeof addToolOutput>[0])
     },
-    [addToolResult],
+    [addToolOutput],
   )
 
   /**
@@ -717,21 +717,21 @@ function AssistantConversationInner({
                 tool.toolName,
                 tool.input,
               )
-              addToolResult({
+              addToolOutput({
                 tool: tool.toolName,
                 toolCallId,
                 output: { approved: true, result },
-              } as Parameters<typeof addToolResult>[0])
+              } as Parameters<typeof addToolOutput>[0])
             }}
             onDecline={() =>
-              addToolResult({
+              addToolOutput({
                 tool: tool.toolName,
                 toolCallId,
                 output: {
                   declined: true,
                   reason: 'The user declined this action.',
                 },
-              } as Parameters<typeof addToolResult>[0])
+              } as Parameters<typeof addToolOutput>[0])
             }
           />
         )
@@ -739,7 +739,7 @@ function AssistantConversationInner({
 
       return null
     },
-    [answerQuestion, addToolResult, t],
+    [answerQuestion, addToolOutput, t],
   )
   // Stable identity for the list: a new callback every token would defeat
   // CopilotChatMessage's memo and re-parse every historical answer.

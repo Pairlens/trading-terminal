@@ -12,7 +12,7 @@ import {
 import { AUTOMATION_TOOL_LABELS } from '../automation-tool-labels'
 import { layoutGraph, onExternalGraphWrite } from '../graph-apply'
 import type { AutomationToolDeps } from '../automation-tools'
-import type { ToolCallOptions } from 'ai'
+import type { ToolExecutionOptions } from 'ai'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { useNotificationStore } from '@/stores/notification-store'
 import { useWorkflowStore } from '@/stores/workflow-store'
@@ -20,7 +20,7 @@ import { useWorkflowStore } from '@/stores/workflow-store'
 const callOpts = {
   toolCallId: 't1',
   messages: [],
-} as unknown as ToolCallOptions
+} as unknown as ToolExecutionOptions
 
 function makeDeps(
   overrides: Partial<AutomationToolDeps> = {},
@@ -99,7 +99,7 @@ describe('layoutGraph', () => {
 describe('get_step_reference', () => {
   test('reports the real config keys, not just the display labels', async () => {
     const tools = buildAutomationTools(makeDeps())
-    const result = (await tools.get_step_reference.execute!({}, callOpts)) as {
+    const result = (await tools.get_step_reference.execute({}, callOpts)) as {
       steps: Array<{
         type: string
         defaults: Record<string, unknown>
@@ -124,7 +124,7 @@ describe('get_step_reference', () => {
 
   test('a graph built from the reference validates as-is', async () => {
     const tools = buildAutomationTools(makeDeps())
-    const reference = (await tools.get_step_reference.execute!(
+    const reference = (await tools.get_step_reference.execute(
       {},
       callOpts,
     )) as { steps: Array<{ type: string; defaults: Record<string, unknown> }> }
@@ -167,10 +167,9 @@ describe('get_step_reference', () => {
       [makeDeps({ surface: 'notifications' }), CORE_NOTIFICATION_STEPS],
     ] as const) {
       const tools = buildAutomationTools(deps)
-      const result = (await tools.get_step_reference.execute!(
-        {},
-        callOpts,
-      )) as { steps: Array<{ type: string; config: Array<unknown> }> }
+      const result = (await tools.get_step_reference.execute({}, callOpts)) as {
+        steps: Array<{ type: string; config: Array<unknown> }>
+      }
       const described = new Map(
         result.steps.map((step) => [step.type, step.config.length]),
       )
@@ -462,7 +461,7 @@ describe('shared tools', () => {
     const tools = buildAutomationTools(
       makeDeps({ surface: 'notifications', navigate: (r) => routes.push(r) }),
     )
-    const result = (await tools.handoff_to_builder.execute!(
+    const result = (await tools.handoff_to_builder.execute(
       { target: 'workflows', message: 'Bracket the entry this alert watches.' },
       callOpts,
     )) as { handedOff?: string }

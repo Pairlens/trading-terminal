@@ -59,7 +59,7 @@ export async function generateConversationTitle(
     try {
       const result = await generateText({
         model: model as LanguageModel,
-        system: TITLE_PROMPT,
+        instructions: TITLE_PROMPT,
         prompt: seed,
         // Six words plus whatever preamble a small model insists on.
         maxOutputTokens: 32,
