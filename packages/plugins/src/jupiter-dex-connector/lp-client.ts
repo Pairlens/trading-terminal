@@ -53,6 +53,7 @@
  * presented as live is a lie about money.
  */
 import bs58 from 'bs58'
+import { utf8Bytes } from '../lib/base64'
 
 import {
   descaleAmount,
@@ -507,6 +508,12 @@ export async function fetchSolanaLpPositions(opts: {
       mint: string
       address: InstanceType<typeof PublicKey>
     }> = []
+    // web3.js 3 derives on WebCrypto, so each PDA is a promise; they are
+    // independent, so derive them together rather than one hash at a time.
+    const positionSeed = utf8Bytes(POSITION_PDA_SEED)
+    const derivations: Array<
+      Promise<{ mint: string; address: InstanceType<typeof PublicKey> }>
+    > = []
     for (const mint of inspected) {
       let mintKey: InstanceType<typeof PublicKey>
       try {
@@ -518,13 +525,15 @@ export async function fetchSolanaLpPositions(opts: {
         ORCA_WHIRLPOOL_PROGRAM_ID,
         RAYDIUM_CLMM_PROGRAM_ID,
       ]) {
-        const [pda] = PublicKey.findProgramAddressSync(
-          [Buffer.from(POSITION_PDA_SEED), mintKey.toBuffer()],
-          new PublicKey(programId),
+        derivations.push(
+          PublicKey.findProgramAddress(
+            [positionSeed, mintKey.toBytes()],
+            new PublicKey(programId),
+          ).then(([pda]) => ({ mint, address: pda })),
         )
-        candidates.push({ mint, address: pda })
       }
     }
+    candidates.push(...(await Promise.all(derivations)))
 
     // ── 3. Which of them exist ──
     const raws: Array<RawSolanaLpPosition> = []
@@ -634,11 +643,11 @@ export async function fetchSolanaLpPositions(opts: {
       })
       const keys: Record<'lower' | 'upper', string> = { lower: '', upper: '' }
       for (const side of ['lower', 'upper'] as const) {
-        const [pda] = PublicKey.findProgramAddressSync(
+        const [pda] = await PublicKey.findProgramAddress(
           [
-            Buffer.from(TICK_ARRAY_PDA_SEED),
-            poolKey.toBuffer(),
-            Buffer.from(tickArrayStartSeed(raw.protocol, starts[side])),
+            utf8Bytes(TICK_ARRAY_PDA_SEED),
+            poolKey.toBytes(),
+            tickArrayStartSeed(raw.protocol, starts[side]),
           ],
           new PublicKey(PROTOCOL_PROGRAM[raw.protocol]),
         )

@@ -154,11 +154,16 @@ export const OPTION_NONE = Uint8Array.from([0])
 // keeps the module pure and, more usefully, keeps the whole ~200 KB of web3 out
 // of any bundle that only reads positions.
 
-/** `findProgramAddressSync`, injected. Returns a base58 address. */
+/**
+ * `PublicKey.findProgramAddress`, injected. Resolves to a base58 address.
+ *
+ * Async because web3.js 3 hashes on WebCrypto and dropped the sync variant,
+ * so every helper below that derives an address returns a promise too.
+ */
 export type DeriveAddress = (
   seeds: Array<Uint8Array>,
   programId: string,
-) => string
+) => Promise<string>
 
 /** Raw 32 bytes of a base58 address, injected for the same reason. */
 export type DecodeAddress = (address: string) => Uint8Array
@@ -168,7 +173,7 @@ export function positionPda(
   decode: DecodeAddress,
   protocol: SolanaLpProtocol,
   positionMint: string,
-): string {
+): Promise<string> {
   return derive(
     [new TextEncoder().encode(POSITION_PDA_SEED), decode(positionMint)],
     protocol === 'orca-whirlpool'
@@ -191,7 +196,7 @@ export function raydiumProtocolPositionPda(
   derive: DeriveAddress,
   decode: DecodeAddress,
   opts: { pool: string; tickLower: number; tickUpper: number },
-): string {
+): Promise<string> {
   return derive(
     [
       new TextEncoder().encode(POSITION_PDA_SEED),
@@ -212,7 +217,7 @@ export function tickArrayPda(
     tick: number
     tickSpacing: number
   },
-): string {
+): Promise<string> {
   const perArray =
     opts.protocol === 'orca-whirlpool'
       ? ORCA_TICKS_PER_ARRAY
@@ -245,7 +250,7 @@ export function associatedTokenAddress(
   derive: DeriveAddress,
   decode: DecodeAddress,
   opts: { owner: string; mint: string; tokenProgram: string },
-): string {
+): Promise<string> {
   return derive(
     [decode(opts.owner), decode(opts.tokenProgram), decode(opts.mint)],
     ASSOCIATED_TOKEN_PROGRAM_ID,

@@ -417,17 +417,21 @@ export async function executeSolanaLpWrite(
     } = await import('@solana/web3.js')
     const bs58 = (await import('bs58')).default
 
-    const derive: DeriveAddress = (seeds, programId) =>
-      PublicKey.findProgramAddressSync(
-        seeds.map((seed) => Buffer.from(seed)),
-        new PublicKey(programId),
+    const derive: DeriveAddress = async (seeds, programId) =>
+      (
+        await PublicKey.findProgramAddress(seeds, new PublicKey(programId))
       )[0].toBase58()
     const decode: DecodeAddress = (address) => new PublicKey(address).toBytes()
 
     const connection = new Connection(request.rpcUrl, 'confirmed')
 
     // ── 4: the position, at the PDA derived under the NAMED program ──
-    const positionAddress = positionPda(derive, decode, protocol, positionMint)
+    const positionAddress = await positionPda(
+      derive,
+      decode,
+      protocol,
+      positionMint,
+    )
     const [positionInfo] = await connection.getMultipleAccountsInfo([
       new PublicKey(positionAddress),
     ])
@@ -534,7 +538,7 @@ export async function executeSolanaLpWrite(
     // the token program the mint itself declares. That one read is both the
     // ownership proof and the source of the token-program account the
     // instruction needs, so the two cannot disagree.
-    const positionTokenAccount = associatedTokenAddress(derive, decode, {
+    const positionTokenAccount = await associatedTokenAddress(derive, decode, {
       owner: wallet,
       mint: positionMint,
       tokenProgram: positionTokenProgram,
@@ -584,12 +588,12 @@ export async function executeSolanaLpWrite(
     const decimals0 = pool.decimals0 ?? new Uint8Array(mint0Info.data)[44]
     const decimals1 = pool.decimals1 ?? new Uint8Array(mint1Info.data)[44]
 
-    const ownerAccount0 = associatedTokenAddress(derive, decode, {
+    const ownerAccount0 = await associatedTokenAddress(derive, decode, {
       owner: wallet,
       mint: pool.mint0,
       tokenProgram: tokenProgram0,
     })
-    const ownerAccount1 = associatedTokenAddress(derive, decode, {
+    const ownerAccount1 = await associatedTokenAddress(derive, decode, {
       owner: wallet,
       mint: pool.mint1,
       tokenProgram: tokenProgram1,
@@ -646,9 +650,9 @@ export async function executeSolanaLpWrite(
     // ── 7: the key, and only now ──
     const privateKey = await request.getPrivateKey()
     if (!privateKey) return fail('Wallet private key not found')
-    let keypair: ReturnType<typeof Keypair.fromSecretKey>
+    let keypair: Awaited<ReturnType<typeof Keypair.fromSecretKey>>
     try {
-      keypair = Keypair.fromSecretKey(bs58.decode(privateKey))
+      keypair = await Keypair.fromSecretKey(bs58.decode(privateKey))
     } catch {
       return fail('Wallet private key could not be read')
     }
@@ -657,13 +661,13 @@ export async function executeSolanaLpWrite(
     }
 
     // ── The instructions ──
-    const tickArrayLower = tickArrayPda(derive, decode, {
+    const tickArrayLower = await tickArrayPda(derive, decode, {
       protocol,
       pool: poolAddress,
       tick: tickLower,
       tickSpacing: pool.tickSpacing,
     })
-    const tickArrayUpper = tickArrayPda(derive, decode, {
+    const tickArrayUpper = await tickArrayPda(derive, decode, {
       protocol,
       pool: poolAddress,
       tick: tickUpper,
@@ -740,7 +744,7 @@ export async function executeSolanaLpWrite(
         nftOwner: wallet,
         nftAccount: positionTokenAccount,
         personalPosition: positionAddress,
-        protocolPosition: raydiumProtocolPositionPda(derive, decode, {
+        protocolPosition: await raydiumProtocolPositionPda(derive, decode, {
           pool: poolAddress,
           tickLower,
           tickUpper,
@@ -786,7 +790,7 @@ export async function executeSolanaLpWrite(
             isSigner: key.isSigner,
             isWritable: key.isWritable,
           })),
-          data: Buffer.from(instruction.data),
+          data: Uint8Array.from(instruction.data),
         }),
     )
 
@@ -811,10 +815,12 @@ export async function executeSolanaLpWrite(
       return fail(simulationRefusal(simulation.value.logs))
     }
 
-    transaction.sign([keypair])
+    await transaction.sign([keypair], {
+      lastValidBlockHeight: latest.lastValidBlockHeight,
+    })
     const signature = await connection.sendRawTransaction(
       transaction.serialize(),
-      { skipPreflight: false, maxRetries: 3 },
+      { skipPreflight: false, maxRetries: 3n },
     )
 
     // Past this point the transaction is on the network, so every exit keeps

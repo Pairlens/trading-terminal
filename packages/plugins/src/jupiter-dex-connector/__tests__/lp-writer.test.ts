@@ -80,15 +80,20 @@ function mintBytes(decimals: number): Uint8Array {
   return data
 }
 
-function ata(owner: string, mint: string, tokenProgram: string): string {
-  return PublicKey.findProgramAddressSync(
+async function ata(
+  owner: string,
+  mint: string,
+  tokenProgram: string,
+): Promise<string> {
+  const [address] = await PublicKey.findProgramAddress(
     [
       new PublicKey(owner).toBytes(),
       new PublicKey(tokenProgram).toBytes(),
       new PublicKey(mint).toBytes(),
-    ].map((bytes) => Buffer.from(bytes)),
+    ],
     new PublicKey(ATA_PROGRAM),
-  )[0].toBase58()
+  )
+  return address.toBase58()
 }
 
 type StubAccount = { data: Uint8Array; owner: string }
@@ -126,11 +131,12 @@ class FakeConnection {
       const account = chainState.accounts[key.toBase58()]
       if (!account) return null
       return {
-        data: Buffer.from(account.data),
+        data: Uint8Array.from(account.data),
         owner: new PublicKey(account.owner),
         executable: false,
-        lamports: 1_000_000,
-        rentEpoch: 0,
+        lamports: 1_000_000n,
+        rentEpoch: 0n,
+        space: BigInt(account.data.length),
       }
     })
   }
@@ -139,7 +145,7 @@ class FakeConnection {
     rpcCalls.push('getLatestBlockhash')
     return {
       blockhash: '11111111111111111111111111111112',
-      lastValidBlockHeight: 100,
+      lastValidBlockHeight: 100n,
     }
   }
 
@@ -188,8 +194,11 @@ function stubChain(chain: Chain): void {
 }
 
 /** A wallet that really does hold the fixture position, as far as the stub knows. */
-function healthyChain(wallet: string, overrides: Partial<Chain> = {}): Chain {
-  const positionAta = ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
+async function healthyChain(
+  wallet: string,
+  overrides: Partial<Chain> = {},
+): Promise<Chain> {
+  const positionAta = await ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
   return {
     accounts: {
       [POSITION_ADDRESS]: {
@@ -222,8 +231,8 @@ let wallet: string
 let keyCalls: number
 let getPrivateKey: () => Promise<string | null>
 
-beforeEach(() => {
-  keypair = Keypair.generate()
+beforeEach(async () => {
+  keypair = await Keypair.generate()
   wallet = keypair.publicKey.toBase58()
   keyCalls = 0
   getPrivateKey = async () => {
@@ -402,7 +411,7 @@ describe('pure validation', () => {
 
 describe('refusals happen before the key is fetched', () => {
   test('an unknown program is refused without any chain read', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ manager: TOKEN_PROGRAM_ID }),
     )
@@ -413,7 +422,7 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('a non-base58 position mint is refused', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ tokenId: '0xdeadbeef' }),
     )
@@ -423,7 +432,7 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('an EVM wallet address is refused', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ walletAddress: '0x' + 'a'.repeat(40) }),
     )
@@ -432,7 +441,7 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('slippage above the cap is refused', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ action: 'lp-decrease', liquidityPct: 50, slippageBps: 9_000 }),
     )
@@ -442,7 +451,7 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('a fractional removal percentage is refused', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ action: 'lp-decrease', liquidityPct: 12.5 }),
     )
@@ -451,7 +460,7 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('an increase with nothing to add is refused', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({
         action: 'lp-increase',
@@ -464,7 +473,7 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('a position that does not exist is refused', async () => {
-    const chain = healthyChain(wallet)
+    const chain = await healthyChain(wallet)
     chain.accounts[POSITION_ADDRESS] = null
     stubChain(chain)
     const result = await executeSolanaLpWrite(request())
@@ -474,7 +483,7 @@ describe('refusals happen before the key is fetched', () => {
 
   test('an NFT the wallet does not hold is refused', async () => {
     // No associated token account at all: the position belongs to somebody else.
-    const chain = healthyChain(wallet)
+    const chain = await healthyChain(wallet)
     for (const key of Object.keys(chain.accounts)) {
       if (
         key !== POSITION_ADDRESS &&
@@ -496,7 +505,7 @@ describe('refusals happen before the key is fetched', () => {
     // The mint says classic SPL Token, so the classic ATA is what gets checked;
     // the Token-2022 account the wallet actually has is not consulted, and the
     // request is refused rather than signed against a mismatched program.
-    const chain = healthyChain(wallet)
+    const chain = await healthyChain(wallet)
     chain.accounts[POSITION_MINT] = {
       data: mintBytes(0),
       owner: TOKEN_PROGRAM_ID,
@@ -509,8 +518,8 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('an NFT balance that is not exactly one is refused', async () => {
-    const chain = healthyChain(wallet)
-    const key = ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
+    const chain = await healthyChain(wallet)
+    const key = await ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
     chain.accounts[key] = {
       data: tokenAccountBytes({
         mint: POSITION_MINT,
@@ -526,12 +535,12 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('a token account owned by somebody else is refused', async () => {
-    const chain = healthyChain(wallet)
-    const key = ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
+    const chain = await healthyChain(wallet)
+    const key = await ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
     chain.accounts[key] = {
       data: tokenAccountBytes({
         mint: POSITION_MINT,
-        owner: Keypair.generate().publicKey.toBase58(),
+        owner: (await Keypair.generate()).publicKey.toBase58(),
         amount: 1n,
       }),
       owner: TOKEN_2022_PROGRAM_ID,
@@ -543,8 +552,8 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('a token account holding a different mint is refused', async () => {
-    const chain = healthyChain(wallet)
-    const key = ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
+    const chain = await healthyChain(wallet)
+    const key = await ata(wallet, POSITION_MINT, TOKEN_2022_PROGRAM_ID)
     chain.accounts[key] = {
       data: tokenAccountBytes({ mint: USDC, owner: wallet, amount: 1n }),
       owner: TOKEN_2022_PROGRAM_ID,
@@ -556,7 +565,7 @@ describe('refusals happen before the key is fetched', () => {
   })
 
   test('unreadable pool token mints are refused', async () => {
-    const chain = healthyChain(wallet)
+    const chain = await healthyChain(wallet)
     chain.accounts[USDC] = null
     stubChain(chain)
     const result = await executeSolanaLpWrite(request())
@@ -569,8 +578,8 @@ describe('refusals happen before the key is fetched', () => {
 
 describe('the key, and what happens after it', () => {
   test('a key that derives to a different wallet is refused', async () => {
-    stubChain(healthyChain(wallet))
-    const stranger = Keypair.generate()
+    stubChain(await healthyChain(wallet))
+    const stranger = await Keypair.generate()
     let calls = 0
     const result = await executeSolanaLpWrite(
       request({
@@ -587,7 +596,7 @@ describe('the key, and what happens after it', () => {
   })
 
   test('a missing key is reported, and nothing is sent', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ getPrivateKey: async () => null }),
     )
@@ -597,7 +606,7 @@ describe('the key, and what happens after it', () => {
 
   test('a failing simulation is a refusal that reports the program log', async () => {
     stubChain(
-      healthyChain(wallet, {
+      await healthyChain(wallet, {
         simulateErr: { InstructionError: [1, { Custom: 6016 }] },
         simulateLogs: [
           'Program log: Instruction: CollectFeesV2',
@@ -616,7 +625,7 @@ describe('the key, and what happens after it', () => {
   })
 
   test('simulation is mandatory and precedes the send', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     await executeSolanaLpWrite(request())
     const simulateAt = rpcCalls.indexOf('simulateTransaction')
     const sendAt = rpcCalls.indexOf('sendTransaction')
@@ -625,9 +634,9 @@ describe('the key, and what happens after it', () => {
   })
 
   test('a position with no liquidity cannot be decreased', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     // The fixture position holds liquidity, so zero it out.
-    const chain = healthyChain(wallet)
+    const chain = await healthyChain(wallet)
     const emptied = new Uint8Array(
       fixtureBytes(ORCA_FEE_REPLAY_FIXTURE.position),
     )
@@ -645,7 +654,7 @@ describe('the key, and what happens after it', () => {
   })
 
   test('a result always names the action and the position', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ manager: TOKEN_PROGRAM_ID }),
     )
@@ -678,7 +687,7 @@ const DISC = {
 
 describe('the transaction the writer assembles', () => {
   test('an Orca collect settles the fees before claiming them', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(request())
     expect(result.success).toBe(true)
     expect(result.txHash).toBe(SIGNATURE)
@@ -700,7 +709,7 @@ describe('the transaction the writer assembles', () => {
   })
 
   test('an Orca decrease burns and then sweeps, atomically', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({ action: 'lp-decrease', liquidityPct: 25 }),
     )
@@ -714,7 +723,7 @@ describe('the transaction the writer assembles', () => {
   })
 
   test('an Orca increase is one instruction and no collect', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     const result = await executeSolanaLpWrite(
       request({
         action: 'lp-increase',
@@ -730,10 +739,10 @@ describe('the transaction the writer assembles', () => {
   })
 
   test('the fee payer is the wallet, and the transaction is signed', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     await executeSolanaLpWrite(request())
     expect(sentTransaction).not.toBeNull()
-    expect(sentTransaction!.message.staticAccountKeys[0].toBase58()).toBe(
+    expect(sentTransaction!.message.staticAccountKeys[0].toString()).toBe(
       wallet,
     )
     // A non-zero first signature: the writer signed rather than sending a shell.
@@ -741,7 +750,7 @@ describe('the transaction the writer assembles', () => {
   })
 
   test('the removal minimums are a floor below the position value', async () => {
-    stubChain(healthyChain(wallet))
+    stubChain(await healthyChain(wallet))
     await executeSolanaLpWrite(
       request({ action: 'lp-decrease', liquidityPct: 100, slippageBps: 50 }),
     )
@@ -774,8 +783,8 @@ describe('Raydium writes', () => {
   const RAY_POSITION = '61w9LnqxwJeakEnviTFb3nr4Gjd6Y3SM17h7w6w8ta1R'
   const RAY_POOL = '3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv'
 
-  function raydiumChain(owner: string): Chain {
-    const positionAta = ata(owner, RAY_MINT, TOKEN_2022_PROGRAM_ID)
+  async function raydiumChain(owner: string): Promise<Chain> {
+    const positionAta = await ata(owner, RAY_MINT, TOKEN_2022_PROGRAM_ID)
     return {
       accounts: {
         [RAY_POSITION]: {
@@ -814,7 +823,7 @@ describe('Raydium writes', () => {
   }
 
   test('a collect is a decrease that burns nothing', async () => {
-    stubChain(raydiumChain(wallet))
+    stubChain(await raydiumChain(wallet))
     const result = await executeSolanaLpWrite(raydiumRequest())
     expect(result.success).toBe(true)
     const instructions = assembled()
@@ -832,7 +841,7 @@ describe('Raydium writes', () => {
   })
 
   test('a decrease burns the requested slice', async () => {
-    stubChain(raydiumChain(wallet))
+    stubChain(await raydiumChain(wallet))
     const result = await executeSolanaLpWrite(
       raydiumRequest({ action: 'lp-decrease', liquidityPct: 50 }),
     )
@@ -848,7 +857,7 @@ describe('Raydium writes', () => {
   })
 
   test('an increase uses the 15-account context, not the 16-account one', async () => {
-    stubChain(raydiumChain(wallet))
+    stubChain(await raydiumChain(wallet))
     const result = await executeSolanaLpWrite(
       raydiumRequest({
         action: 'lp-increase',
@@ -865,7 +874,7 @@ describe('Raydium writes', () => {
   test('an Orca program id cannot be used to sign a Raydium position', async () => {
     // The position PDA is derived under the NAMED program, so naming the wrong
     // one looks for an account that is not there.
-    stubChain(raydiumChain(wallet))
+    stubChain(await raydiumChain(wallet))
     const result = await executeSolanaLpWrite(
       raydiumRequest({ manager: ORCA_WHIRLPOOL_PROGRAM_ID }),
     )

@@ -48,7 +48,7 @@
     "@pairlens/workflow-engine": "workspace:*",
     "@radix-ui/react-use-controllable-state": "^1.3.3",
     "@remotion/player": "4.0.484",
-    "@solana/web3.js": "^1.99.0",
+    "@solana/web3.js": "^3.2.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-devtools": "^0.10.15",
     "@tanstack/react-query": "^5.108.7",
