@@ -1,8 +1,8 @@
 diff --git a/js/src/base/ws/Client.js b/js/src/base/ws/Client.js
-index 9cf97fe7322b2245afeac00ef729f834f76ea703..72e537ecb12ecda6b71ec4a14d2ca7f45046dcf3 100644
+index 201c71c..0043fc4 100644
 --- a/js/src/base/ws/Client.js
 +++ b/js/src/base/ws/Client.js
-@@ -293,6 +293,18 @@ export default class Client {
+@@ -303,6 +303,19 @@ export default class Client {
          let arrayBuffer;
          try {
              if (typeof message !== 'string') {
@@ -14,14 +14,15 @@ index 9cf97fe7322b2245afeac00ef729f834f76ea703..72e537ecb12ecda6b71ec4a14d2ca7f4
 +                // the decompressBinary path stringified to "[object ArrayBuffer]"
 +                // (Upbit's binary JSON). Normalizing to Uint8Array keeps every
 +                // downstream branch working in browsers, bun and node alike
-+                // (Buffer is a Uint8Array subclass).
++                // (Buffer is a Uint8Array subclass). Upstream (4.5.97) normalizes
++                // only the plain-binary branch, which this makes redundant.
 +                if (message instanceof ArrayBuffer) {
 +                    message = new Uint8Array(message);
 +                }
                  if (this.gunzip || this.inflate) {
                      arrayBuffer = new Uint8Array(message.buffer.slice(message.byteOffset, message.byteOffset + message.byteLength));
                      if (this.gunzip) {
-@@ -305,7 +317,9 @@ export default class Client {
+@@ -315,7 +328,9 @@ export default class Client {
                  }
                  else {
                      if (this.decompressBinary) {
@@ -30,10 +31,10 @@ index 9cf97fe7322b2245afeac00ef729f834f76ea703..72e537ecb12ecda6b71ec4a14d2ca7f4
 +                            ? message.toString()
 +                            : utf8.encode(new Uint8Array(message.buffer.slice(message.byteOffset, message.byteOffset + message.byteLength)));
                      }
-                 }
-             }
+                     else if (message instanceof ArrayBuffer) {
+                         // browsers deliver binary frames as an ArrayBuffer (binaryType = 'arraybuffer'),
 diff --git a/package.json b/package.json
-index 0ad39aff74652cede311a265b2eb5d5b7403ac9d..0ba99c79ddd188662f4af1ac886fd54dd9805008 100644
+index 208d1fa..720ce3c 100644
 --- a/package.json
 +++ b/package.json
 @@ -15,6 +15,12 @@
@@ -49,10 +50,10 @@ index 0ad39aff74652cede311a265b2eb5d5b7403ac9d..0ba99c79ddd188662f4af1ac886fd54d
      }
    },
    "engines": {
-@@ -401,7 +407,8 @@
+@@ -450,7 +456,8 @@
      "@scure/base": "2.2.0",
      "@scure/starknet": "2.2.0",
-     "undici": "7.29.0",
+     "undici": "7.30.2",
 -    "ws": "8.21.0"
 +    "ws": "8.21.0",
 +    "fflate": "^0.8.2"

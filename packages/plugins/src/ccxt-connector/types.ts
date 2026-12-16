@@ -82,7 +82,14 @@ export type CcxtExchangeLike = {
   tickers?: Record<string, CcxtTickerLike> | undefined
   hostname?: string
   fetchImplementation?: unknown
-  /** Bound once per client by ccxt — wrap it BEFORE the first socket opens. */
+  /**
+   * The socket's entry point since ccxt 4.5.97: it dispatches a text frame to
+   * `handleTextMessage`, an array to `handleListMessage`, bytes to
+   * `handleBinaryMessage` and only an object to `handleMessage`. Bound once per
+   * client, so wrap it BEFORE the first socket opens.
+   */
+  routeMessage?: (client: unknown, message: unknown) => void
+  /** The entry point up to ccxt 4.5.71; now only reached by object frames. */
   handleMessage?: (client: unknown, message: unknown) => void
 
   setMarkets: (markets: Array<CcxtMarketSeed | unknown>) => unknown
@@ -460,7 +467,7 @@ export type CcxtVenueConfig = {
    *
    * Exists for Coinbase, whose ccxt unsubscribe path is broken in a way
    * that poisons the whole instance (verified live on ccxt 4.5.71,
-   * 2026-08-14): `unSubscribe` sets `options.unSubscriptionPending` and
+   * 2026-08-14; the ack condition is unchanged in 4.5.97): `unSubscribe` sets `options.unSubscriptionPending` and
    * awaits an ack that `handleSubscriptionStatus` only matches when the
    * post-unsubscribe subscription list comes back EMPTY — never true while
    * any other channel is live. The flag wedges true (every later unWatch

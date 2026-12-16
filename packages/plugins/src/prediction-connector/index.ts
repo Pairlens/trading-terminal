@@ -126,7 +126,7 @@ export function createPredictionConnectorPlugin(
   // signs opportunistically the moment credentials are present.
   //
   // Declared before the hub so `onInbound` can reach it: the host wraps ccxt's
-  // `handleMessage` once, at client construction, and that wrap is the only
+  // socket entry point once, at client construction, and that wrap is the only
   // place a raw frame (a market update OR a keepalive pong) is observable. It
   // is what the hub's liveness watchdog measures against.
   // The two reference each other — the hub drives the host, and the host

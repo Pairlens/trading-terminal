@@ -15,7 +15,8 @@
  * So the policy is: venues without an app-level ping turn the timer OFF
  * (liveness belongs to the hub's inbound-silence watchdog); venues with one
  * keep ccxt's default, because the ping itself is load-bearing. This table is
- * derived from the pinned ccxt 4.5.71 pro classes — re-derive it on a bump.
+ * derived from the pinned ccxt pro classes (re-derived on 4.5.97, unchanged
+ * from 4.5.71). Re-derive it on every bump.
  */
 
 import { describe, expect, it } from 'bun:test'

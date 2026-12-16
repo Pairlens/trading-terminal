@@ -15,7 +15,7 @@
  *   is CORS-exempt, so nothing here is desktop-gated.
  * - **The socket has no protocol ping.** It needs a text `"PING"` every 10 s
  *   and replies `"PONG"`; ccxt's class already declares that as
- *   `streaming.keepAlive`, and the host's `handleMessage` wrap counts the PONG
+ *   `streaming.keepAlive`, and the host's `routeMessage` wrap counts the PONG
  *   as inbound, so the silence watchdog sees a healthy socket rather than a
  *   stalled one.
  * - **Orders are signed by an EOA, not by an API key.** ccxt can authenticate

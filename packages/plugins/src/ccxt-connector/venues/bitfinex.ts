@@ -58,7 +58,7 @@
  *   by `olderThan`.
  * - **No client ping**, and ccxt explicitly skips the per-channel `hb` frames
  *   (`pro/bitfinex.js:1281`) rather than treating them as liveness. They still
- *   reach the host's wrapped `handleMessage`, which sits at the socket's entry
+ *   reach the host's wrapped `routeMessage`, which sits at the socket's entry
  *   point and counts every frame before ccxt decides to ignore it — so the
  *   silence watchdog does have a heartbeat here, roughly every 15 s.
  * - **No `watchTickers`** — irrelevant, the bridge subscribes per symbol and

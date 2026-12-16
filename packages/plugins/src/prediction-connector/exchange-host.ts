@@ -21,7 +21,10 @@
  */
 
 import { restFetch } from '@pairlens/market-engine/http'
-import { withGeoClassification } from '../ccxt-connector/exchange-host'
+import {
+  withGeoClassification,
+  wrapInboundEntry,
+} from '../ccxt-connector/exchange-host'
 import type {
   PredictionCredentialSet,
   PredictionExchangeLike,
@@ -172,6 +175,11 @@ export class PredictionExchangeHost {
         // copies everything out on delivery, so that depth is pure retained
         // memory. No OHLCV cap — neither venue streams candles.
         tradesLimit: 200,
+        // ccxt 4.5.97 delays every redial of a URL with its own exponential
+        // backoff (up to 60 s). The stream loop already backs off on failure;
+        // stacked, the two would double every wait. A zero ceiling keeps ccxt
+        // dialing immediately, as it did up to 4.5.71.
+        ws: { backoff: { max: 0 } },
         ...(venue.options?.['options'] ?? {}),
       },
     })
@@ -190,14 +198,10 @@ export class PredictionExchangeHost {
 
     // Bound once per client at client construction — wrapping after the first
     // socket opens would miss that socket's traffic entirely.
+    // `routeMessage` since ccxt 4.5.97: Polymarket's text PONG and its list
+    // frames never reach `handleMessage` any more.
     const onInbound = this.opts.onInbound
-    if (onInbound && typeof exchange.handleMessage === 'function') {
-      const original = exchange.handleMessage.bind(exchange)
-      exchange.handleMessage = (client: unknown, message: unknown) => {
-        onInbound()
-        return original(client, message)
-      }
-    }
+    if (onInbound) wrapInboundEntry(exchange, onInbound)
 
     this.instance = exchange
     this.instanceCountry = this.country

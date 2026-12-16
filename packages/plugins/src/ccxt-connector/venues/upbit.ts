@@ -27,9 +27,12 @@
  * - **No trigger orders at all** — no stop, no stop-limit, no stop-market, no
  *   `createTriggerOrder`. The manifest omits `triggerOrders`, matching the
  *   native and the venue.
- * - **ccxt reports the 24 h change as a fraction here**, unlike every other
- *   venue, so the ticker and the bulk snapshot are scaled to percent on the
- *   way out — see `../upbit-change-percent.ts` for the measurement.
+ * - **The 24 h change is a percent, like every other venue.** Up to ccxt
+ *   4.5.71 `parseTicker` passed `signed_change_rate` (a fraction) through as
+ *   `percentage`, and this file scaled it by 100 on the way out. 4.5.97 leaves
+ *   `percentage` to `safeTicker`, which derives it from `opening_price` and the
+ *   last price, so the scaling came off with that bump. The upbit venue suite
+ *   runs ccxt's own parser to pin it.
  * - **120 s idle disconnect** with no client ping and no heartbeat responder,
  *   which is precisely the case ccxt cannot see in a browser (its ping loop
  *   degrades to `lastPong = now`). The silence budget is set below the venue's
@@ -41,7 +44,6 @@ import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../derived-candle-plugin'
-import { withPercentChange24h } from '../upbit-change-percent'
 import { resolveUpbitHost } from './upbit-regions'
 import type { LiveCandleSource } from '../derived-candle-plugin'
 import type {
@@ -194,7 +196,7 @@ export function createUpbitMarketConnectorPlugin(
   manifest: PluginManifest,
 ): PluginInstance {
   const base = createCcxtConnectorPlugin(upbitCcxtVenue, manifest)
-  return withDerivedCandles(withPercentChange24h(base), {
+  return withDerivedCandles(base, {
     historyFold: UPBIT_HISTORY_FOLD,
     liveSource: upbitLiveSource,
   })
