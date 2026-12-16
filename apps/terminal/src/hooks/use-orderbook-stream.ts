@@ -20,11 +20,7 @@ export type OrderBookSnapshot = {
 }
 
 export type OrderbookStreamStatus =
-  | 'idle'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'error'
+  'idle' | 'connecting' | 'connected' | 'reconnecting' | 'error'
 
 type UseOrderbookStreamOptions = {
   market: string

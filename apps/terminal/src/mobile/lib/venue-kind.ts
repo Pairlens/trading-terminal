@@ -17,12 +17,7 @@ import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 
 export type VenueKind =
-  | 'cex'
-  | 'dex'
-  | 'equities'
-  | 'prediction'
-  | 'futures'
-  | 'nft'
+  'cex' | 'dex' | 'equities' | 'prediction' | 'futures' | 'nft'
 
 /**
  * The instrument class a kind trades, which is what the phone paints it with.

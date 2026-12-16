@@ -82,14 +82,12 @@ export function PaneContextProvider({
 
   // Read override from layout state
   const override = pane?.overrides?.['active-pair'] as
-    | ActivePairState
-    | undefined
+    ActivePairState | undefined
 
   // Read variable binding from layout state, then resolve from Zustand store
   const boundVarName = pane?.bindings?.['active-pair']
   const varValue = useWorkspaceVarValue(boundVarName) as
-    | ActivePairState
-    | undefined
+    ActivePairState | undefined
 
   // Resolve the human-readable label for the bound variable
   const boundVarLabel = useMemo(() => {
@@ -116,12 +114,10 @@ export function PaneContextProvider({
 
   // ── Wallet resolution (parallels pair) ─────────────────────────────
   const walletOverride = pane?.overrides?.['active-wallet'] as
-    | ActiveWalletState
-    | undefined
+    ActiveWalletState | undefined
   const boundWalletVarName = pane?.bindings?.['active-wallet']
   const walletVarValue = useWorkspaceVarValue(boundWalletVarName) as
-    | ActiveWalletState
-    | undefined
+    ActiveWalletState | undefined
 
   const { resolvedWallet, walletSource } = useMemo(() => {
     if (walletOverride?.walletId && walletOverride?.market) {
@@ -144,12 +140,10 @@ export function PaneContextProvider({
 
   // ── Timeframe resolution ────────────────────────────────────────────
   const timeframeOverride = pane?.overrides?.['active-timeframe'] as
-    | string
-    | undefined
+    string | undefined
   const boundTimeframeVarName = pane?.bindings?.['active-timeframe']
   const timeframeVarValue = useWorkspaceVarValue(boundTimeframeVarName) as
-    | string
-    | undefined
+    string | undefined
 
   const resolvedTimeframe = useMemo(() => {
     if (timeframeOverride) return timeframeOverride

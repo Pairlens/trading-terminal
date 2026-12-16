@@ -1058,8 +1058,7 @@ export function PairlensProvider({
                     comp as ComponentType<{ className?: string }>
                 } else {
                   stepComponents[key] = comp as
-                    | LazyExoticComponent<ComponentType>
-                    | ComponentType
+                    LazyExoticComponent<ComponentType> | ComponentType
                 }
               }
 
@@ -1134,8 +1133,7 @@ export function PairlensProvider({
               for (const [key, comp] of Object.entries(allComponents)) {
                 if (!key.endsWith(':icon')) {
                   stepComponents[key] = comp as
-                    | LazyExoticComponent<ComponentType>
-                    | ComponentType
+                    LazyExoticComponent<ComponentType> | ComponentType
                 }
               }
 

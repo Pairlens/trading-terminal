@@ -20,10 +20,7 @@ export type HandleDef = {
 }
 
 export type WorkflowStepConfigFieldType =
-  | 'number'
-  | 'select'
-  | 'slider'
-  | 'toggle'
+  'number' | 'select' | 'slider' | 'toggle'
 
 export type WorkflowStepConfigField = {
   key: string

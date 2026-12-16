@@ -72,11 +72,7 @@ export type PluginCandle = {
 }
 
 export type CandleStreamStatus =
-  | 'idle'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'error'
+  'idle' | 'connecting' | 'connected' | 'reconnecting' | 'error'
 
 type UseCandleStreamOptions = {
   market: string

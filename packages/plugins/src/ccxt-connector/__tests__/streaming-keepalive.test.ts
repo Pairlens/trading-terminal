@@ -37,8 +37,7 @@ import type { CcxtVenueConfig } from '../types'
 
 function keepAlive(venue: CcxtVenueConfig): unknown {
   const streaming = venue.options?.['streaming'] as
-    | Record<string, unknown>
-    | undefined
+    Record<string, unknown> | undefined
   return streaming?.['keepAlive']
 }
 

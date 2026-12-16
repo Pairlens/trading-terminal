@@ -38,12 +38,7 @@ export type RemotePanelStatus =
   | { state: 'faulted'; reason: RemotePanelFaultReason; detail: string }
 
 export type RemotePanelFaultReason =
-  | 'invalid'
-  | 'too-busy'
-  | 'too-large'
-  | 'unresponsive'
-  | 'crashed'
-  | 'stopped'
+  'invalid' | 'too-busy' | 'too-large' | 'unresponsive' | 'crashed' | 'stopped'
 
 export type RemotePanelSnapshot = {
   status: RemotePanelStatus

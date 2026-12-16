@@ -20,11 +20,7 @@ export type TickerSnapshot = {
 }
 
 export type TickerStreamStatus =
-  | 'idle'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'error'
+  'idle' | 'connecting' | 'connected' | 'reconnecting' | 'error'
 
 type UseTickerStreamOptions = {
   market: string

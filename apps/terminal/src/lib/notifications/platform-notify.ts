@@ -34,10 +34,7 @@ const NOTIFICATION_ICON = '/logo192.png'
  * pointless (WKWebView, an insecure context, an old browser).
  */
 export type SystemNotificationPermission =
-  | 'granted'
-  | 'prompt'
-  | 'denied'
-  | 'unsupported'
+  'granted' | 'prompt' | 'denied' | 'unsupported'
 
 function fromBrowserPermission(
   permission: NotificationPermission,

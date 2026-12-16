@@ -25,12 +25,7 @@ import { onLockMessage, postLock } from './lock-channel'
  * reason leaves them running.
  */
 export type LockReason =
-  | 'startup'
-  | 'idle'
-  | 'periodic'
-  | 'wake'
-  | 'manual'
-  | 'hard'
+  'startup' | 'idle' | 'periodic' | 'wake' | 'manual' | 'hard'
 
 export type LockTriggers = {
   onStartup: boolean

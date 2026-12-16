@@ -131,10 +131,7 @@ export type UserPluginPin = {
 // Access control types
 
 export type CapabilityAccessStatus =
-  | 'granted'
-  | 'auth-required'
-  | 'upgrade-required'
-  | 'unavailable'
+  'granted' | 'auth-required' | 'upgrade-required' | 'unavailable'
 
 export type CapabilityAccessResult = {
   status: CapabilityAccessStatus

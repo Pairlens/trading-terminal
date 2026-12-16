@@ -33,8 +33,7 @@ export type VenueConstraints = {
  * places nothing either way.
  */
 export type SizingResult =
-  | { quantity: number }
-  | { quantity: 0; reason: string }
+  { quantity: number } | { quantity: 0; reason: string }
 
 function refuse(reason: string): SizingResult {
   return { quantity: 0, reason }

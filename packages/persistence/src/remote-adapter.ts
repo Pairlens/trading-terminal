@@ -49,10 +49,7 @@ type WsWatchlistsUpdated = {
 }
 
 type WsMessage =
-  | WsUserConfigUpdated
-  | WsRiskStateUpdated
-  | WsSignalNew
-  | WsWatchlistsUpdated
+  WsUserConfigUpdated | WsRiskStateUpdated | WsSignalNew | WsWatchlistsUpdated
 
 type WsListener = (msg: WsMessage) => void
 

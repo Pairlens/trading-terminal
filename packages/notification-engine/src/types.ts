@@ -48,11 +48,7 @@ export type NotificationEdgeDSL = {
 // Schema-driven configuration for step types.
 
 export type ConfigFieldType =
-  | 'number'
-  | 'string'
-  | 'select'
-  | 'slider'
-  | 'toggle'
+  'number' | 'string' | 'select' | 'slider' | 'toggle'
 
 export type ConfigField = {
   key: string

@@ -76,12 +76,7 @@ const SILENCE_AFTER_MS = 15_000
 const MAX_BOOK_FALLBACKS = 4
 
 export type VenueQuoteStatus =
-  | 'pending'
-  | 'live'
-  | 'stale'
-  | 'unlisted'
-  | 'no-data'
-  | 'desktop-only'
+  'pending' | 'live' | 'stale' | 'unlisted' | 'no-data' | 'desktop-only'
 
 export type VenueQuote = VenuePrice & {
   status: VenueQuoteStatus

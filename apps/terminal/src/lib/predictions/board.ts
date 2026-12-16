@@ -30,11 +30,7 @@ export type BoardEvent = {
 
 /** The orderings the board can honestly offer. */
 export type BoardSort =
-  | 'trending'
-  | 'new'
-  | 'endingSoon'
-  | 'volume'
-  | 'biggestMove'
+  'trending' | 'new' | 'endingSoon' | 'volume' | 'biggestMove'
 
 export const BOARD_SORTS: Array<BoardSort> = [
   'trending',

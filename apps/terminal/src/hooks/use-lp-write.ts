@@ -97,9 +97,7 @@ export function useLpWrite(): LpWriteController {
       setState({ status: 'submitting', action })
       track('lp_action_submitted', {
         action: action.replace(/^lp-/, '') as
-          | 'collect'
-          | 'decrease'
-          | 'increase',
+          'collect' | 'decrease' | 'increase',
         chain: market,
       })
       try {

@@ -120,8 +120,7 @@ function toDesiredEdges(
  * choice but to guess key names off the display labels.
  */
 type AnyStepDefinition =
-  | WorkflowStepTypeDefinition
-  | NotificationStepTypeDefinition
+  WorkflowStepTypeDefinition | NotificationStepTypeDefinition
 
 /** What the model needs about a step type: what it is and what it takes. */
 function describeStepType(def: AnyStepDefinition) {

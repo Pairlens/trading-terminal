@@ -145,13 +145,11 @@ export function useOmniSearchResults(
         .map((ref) => pairEntryForRef(ref, pairsBySymbol))
         .filter((p): p is PairEntry => p !== null)
         .slice(0, 8)
-        .map(
-          (pair): PairResult => ({
-            type: 'pair',
-            pair,
-            isWatched: isEntryWatched(pair, watchedRefs),
-          }),
-        )
+        .map((pair): PairResult => ({
+          type: 'pair',
+          pair,
+          isWatched: isEntryWatched(pair, watchedRefs),
+        }))
       const recentIds = new Set(recent.map((r) => r.pair.symbol))
       // From the refs, not the symbol set: a token is stored by address, so
       // a symbol-keyed lookup would drop it out of this section entirely.
@@ -162,13 +160,11 @@ export function useOmniSearchResults(
         .filter((p): p is PairEntry => p !== null)
         .filter((p) => !recentIds.has(p.symbol))
         .slice(0, 8)
-        .map(
-          (pair): PairResult => ({
-            type: 'pair',
-            pair: pair!,
-            isWatched: true,
-          }),
-        )
+        .map((pair): PairResult => ({
+          type: 'pair',
+          pair: pair!,
+          isWatched: true,
+        }))
       const browse = [...recent, ...watched]
       if (browse.length > 0) return { items: browse, isFallback: false }
 
@@ -191,13 +187,11 @@ export function useOmniSearchResults(
           if (af !== bf) return af - bf
           return a.rank - b.rank
         })
-        .map(
-          (pair): PairResult => ({
-            type: 'pair',
-            pair,
-            isWatched: isEntryWatched(pair, watchedRefs),
-          }),
-        )
+        .map((pair): PairResult => ({
+          type: 'pair',
+          pair,
+          isWatched: isEntryWatched(pair, watchedRefs),
+        }))
       return { items, isFallback: false }
     }
 
@@ -217,13 +211,11 @@ export function useOmniSearchResults(
           return a.rank - b.rank
         })
         .slice(0, 20)
-        .map(
-          (pair): PairResult => ({
-            type: 'pair',
-            pair,
-            isWatched: isEntryWatched(pair, watchedRefs),
-          }),
-        )
+        .map((pair): PairResult => ({
+          type: 'pair',
+          pair,
+          isWatched: isEntryWatched(pair, watchedRefs),
+        }))
       return { items, isFallback: false }
     }
 

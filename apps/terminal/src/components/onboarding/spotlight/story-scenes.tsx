@@ -703,11 +703,7 @@ const StoryWorkspaces: FC = () => {
 // ── Registry ────────────────────────────────────────────────────────
 
 export type StorySceneId =
-  | 'oneTerminal'
-  | 'privacy'
-  | 'routing'
-  | 'copilot'
-  | 'workspaces'
+  'oneTerminal' | 'privacy' | 'routing' | 'copilot' | 'workspaces'
 
 export const STORY_SCENES: Record<
   StorySceneId,

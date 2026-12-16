@@ -704,8 +704,7 @@ function AssistantConversationInner({
       if (gated?.needsApproval && tool.toolCallId) {
         const toolCallId = tool.toolCallId
         const output = tool.output as
-          | { approved?: boolean; declined?: boolean }
-          | undefined
+          { approved?: boolean; declined?: boolean } | undefined
         return (
           <AssistantApprovalCard
             title={humanizeToolName(tool.toolName)}

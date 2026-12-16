@@ -39,11 +39,7 @@ export type PythonComputeResult = {
 }
 
 export type PythonRuntimeStatus =
-  | 'idle'
-  | 'booting'
-  | 'ready'
-  | 'installing'
-  | 'error'
+  'idle' | 'booting' | 'ready' | 'installing' | 'error'
 
 /** Error raised for failures inside script code; carries the Python traceback. */
 export class PythonScriptError extends Error {

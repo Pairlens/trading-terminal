@@ -96,9 +96,7 @@ export type BiometricProtector = {
 }
 
 export type VaultProtector =
-  | PasswordProtector
-  | PasskeyProtector
-  | BiometricProtector
+  PasswordProtector | PasskeyProtector | BiometricProtector
 
 export type VaultRecordState = 'ready' | 'migrating'
 

@@ -311,8 +311,7 @@ export function elementSpec(name: RemoteElementName): ElementSpec {
 export type CallbackRef = { callbackId: string }
 
 export type PropCheck =
-  | { ok: true; value: unknown }
-  | { ok: false; reason: string }
+  { ok: true; value: unknown } | { ok: false; reason: string }
 
 const KEY_PATTERN = /^[A-Za-z0-9_]{1,32}$/
 const CALLBACK_ID_PATTERN = /^[A-Za-z0-9:._-]{1,64}$/

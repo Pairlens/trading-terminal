@@ -2,12 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 
 export type StepKind =
-  | 'welcome'
-  | 'story'
-  | 'choice'
-  | 'theme'
-  | 'connect'
-  | 'summary'
+  'welcome' | 'story' | 'choice' | 'theme' | 'connect' | 'summary'
 
 export type ChoiceLayout = 'grid' | 'rows'
 

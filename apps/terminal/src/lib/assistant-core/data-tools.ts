@@ -509,9 +509,10 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
                 // would resolve pools somewhere else entirely.
                 { action: 'new-pools', market },
               )) as PoolListingResponse | null
-              return (response?.pools ?? []).map(
-                (pool): NewPoolRow => ({ market, pool }),
-              )
+              return (response?.pools ?? []).map((pool): NewPoolRow => ({
+                market,
+                pool,
+              }))
             }),
           )
           const refused: Array<string> = []
@@ -631,8 +632,7 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
         }
 
         let answer:
-          | LiquidationClustersResponse
-          | LiquidationsUnavailableResponse
+          LiquidationClustersResponse | LiquidationsUnavailableResponse
         try {
           answer = (await provider.execute({
             capability: 'market-data:liquidations',

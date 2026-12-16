@@ -1,12 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 export type InstrumentCategory =
-  | 'layer1'
-  | 'defi'
-  | 'meme'
-  | 'ai'
-  | 'gaming'
-  | 'infrastructure'
+  'layer1' | 'defi' | 'meme' | 'ai' | 'gaming' | 'infrastructure'
 
 /**
  * Instrument identity is a discriminated union — one arm per asset class the
@@ -985,11 +980,7 @@ export type FundingHistoryResponse = {
 
 /** Which pool read an execute call is asking for. */
 export type PoolStatsAction =
-  | 'stats'
-  | 'trades'
-  | 'pools'
-  | 'new-pools'
-  | 'networks'
+  'stats' | 'trades' | 'pools' | 'new-pools' | 'networks'
 
 /** Buy/sell counts over a window, as the provider reports them. */
 export type PoolTradeCounts = {

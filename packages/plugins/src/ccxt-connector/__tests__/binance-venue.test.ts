@@ -14,8 +14,7 @@ describe('binance venue options', () => {
   // burst limit is unreachable. This test pins the ABSENCE of the override.
   it('leaves stream sharding at the ccxt default — a low cap trips the 1008 message limit', () => {
     const options = binanceCcxtVenue.options?.['options'] as
-      | Record<string, unknown>
-      | undefined
+      Record<string, unknown> | undefined
     expect(options?.['streamLimits']).toBeUndefined()
     expect(options?.['subscriptionLimitByStream']).toBeUndefined()
   })

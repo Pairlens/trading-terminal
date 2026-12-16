@@ -192,11 +192,9 @@ function LayoutGrid() {
     }
 
     const activeData = active.data.current as
-      | { type?: string; cellId?: string }
-      | undefined
+      { type?: string; cellId?: string } | undefined
     const overData = over.data.current as
-      | { cellId?: string; type?: string }
-      | undefined
+      { cellId?: string; type?: string } | undefined
 
     // If hovering over a sortable tab, suppress cell drop indicators
     // (sortable handles its own visual shift feedback)
@@ -257,14 +255,12 @@ function LayoutGrid() {
       if (!over) return
 
       const activeData = active.data.current as
-        | (DragData & { type?: string; cellId?: string })
-        | undefined
+        (DragData & { type?: string; cellId?: string }) | undefined
       const paneId = activeData?.paneId
       if (!paneId) return
 
       const overData = over.data.current as
-        | { cellId?: string; type?: string; paneId?: string }
-        | undefined
+        { cellId?: string; type?: string; paneId?: string } | undefined
 
       // Tab reorder within the same cell
       if (

@@ -109,11 +109,7 @@ export type MenuSubmenu = {
 }
 
 export type MenuNode =
-  | MenuChoice
-  | MenuToggle
-  | MenuCommand
-  | MenuSeparator
-  | MenuSubmenu
+  MenuChoice | MenuToggle | MenuCommand | MenuSeparator | MenuSubmenu
 
 export type MenuModel = {
   /** Inserted into the app (first) submenu, just below "About". */

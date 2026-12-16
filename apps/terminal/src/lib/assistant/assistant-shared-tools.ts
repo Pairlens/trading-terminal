@@ -18,10 +18,7 @@ import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 
 /** Every builder page the assistant can work on. */
 export type AssistantSurface =
-  | 'indicators'
-  | 'bots'
-  | 'workflows'
-  | 'notifications'
+  'indicators' | 'bots' | 'workflows' | 'notifications'
 
 /** What the shared tools need from whichever tool set is hosting them. */
 export type AssistantSharedDeps = {

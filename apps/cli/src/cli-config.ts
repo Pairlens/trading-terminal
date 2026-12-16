@@ -102,8 +102,7 @@ export function countryNameOf(input: string): string | null {
 }
 
 export type OrderSetupCheck =
-  | { ok: true; country: string }
-  | { ok: false; error: string }
+  { ok: true; country: string } | { ok: false; error: string }
 
 /**
  * May this machine place an order, and from which country? The declared

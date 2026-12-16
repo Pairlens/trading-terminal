@@ -10,11 +10,7 @@ import { normalizePairKey } from '@/lib/pairs'
 export type { Trade }
 
 export type TradesStreamStatus =
-  | 'idle'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'unsupported'
+  'idle' | 'connecting' | 'connected' | 'reconnecting' | 'unsupported'
 
 /** Prints retained for the tape. Deeper than any pane renders at once. */
 const MAX_TRADES = 200

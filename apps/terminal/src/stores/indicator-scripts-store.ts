@@ -88,11 +88,7 @@ export function scriptFileSource(
 
 /** What produced a snapshot — drives both coalescing and the UI label. */
 export type IndicatorVersionKind =
-  | 'save'
-  | 'add'
-  | 'rename'
-  | 'delete'
-  | 'restore'
+  'save' | 'add' | 'rename' | 'delete' | 'restore'
 
 /**
  * One point in a script's past: every file exactly as it looked right before

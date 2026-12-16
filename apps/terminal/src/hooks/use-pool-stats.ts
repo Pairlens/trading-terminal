@@ -611,9 +611,10 @@ export function useNewPools(
             // discovery tab is whatever pair happens to be charted.
             { action: 'new-pools', market },
           )) as PoolListingResponse | null
-          return (response?.pools ?? []).map(
-            (pool): NewPoolRow => ({ market, pool }),
-          )
+          return (response?.pools ?? []).map((pool): NewPoolRow => ({
+            market,
+            pool,
+          }))
         }),
       )
       const rows: Array<NewPoolRow> = []

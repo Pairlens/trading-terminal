@@ -39,12 +39,7 @@ export type MoverWindow = '1h' | '24h' | '7d'
  * the App Server's first-seen stamps and the on-chain new-pools listing.
  */
 export type MoverTab =
-  | 'gainers'
-  | 'losers'
-  | 'volume'
-  | 'volatility'
-  | 'unusual'
-  | 'newListings'
+  'gainers' | 'losers' | 'volume' | 'volatility' | 'unusual' | 'newListings'
 
 export type MoverRow = {
   /** Base symbol for a crypto row ('TAO'), bare ticker for a stock ('AAPL'). */

@@ -56,8 +56,7 @@ const NO_CLUSTERS: LiquidationClustersResult = {
 }
 
 type ClustersAnswer =
-  | LiquidationClustersResponse
-  | LiquidationsUnavailableResponse
+  LiquidationClustersResponse | LiquidationsUnavailableResponse
 
 function isUnavailable(
   answer: ClustersAnswer,
