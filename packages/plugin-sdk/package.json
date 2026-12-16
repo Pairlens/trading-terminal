@@ -30,6 +30,6 @@
   "devDependencies": {
     "@tanstack/react-query": "^5.0.0",
     "@types/react": "^19.3.4",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }
