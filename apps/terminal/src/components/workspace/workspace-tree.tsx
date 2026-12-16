@@ -100,23 +100,19 @@ function buildTree(
   const childFolders = folders
     .filter((f) => f.parentId === parentId)
     .sort((a, b) => a.order - b.order)
-    .map(
-      (folder): TreeNode => ({
-        type: 'folder',
-        folder,
-        children: buildTree(folders, workspaces, folder.id),
-      }),
-    )
+    .map((folder): TreeNode => ({
+      type: 'folder',
+      folder,
+      children: buildTree(folders, workspaces, folder.id),
+    }))
 
   const childWorkspaces = workspaces
     .filter((ws) => (ws.folderId ?? null) === parentId)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    .map(
-      (workspace): TreeNode => ({
-        type: 'workspace',
-        workspace,
-      }),
-    )
+    .map((workspace): TreeNode => ({
+      type: 'workspace',
+      workspace,
+    }))
 
   return [...childFolders, ...childWorkspaces]
 }

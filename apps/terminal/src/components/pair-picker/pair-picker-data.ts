@@ -42,13 +42,7 @@ import {
 } from '@/stores/token-directory-store'
 
 export type AssetClassFilter =
-  | 'all'
-  | 'crypto'
-  | 'stocks'
-  | 'prediction'
-  | 'crypto-perp'
-  | 'dex'
-  | 'nft'
+  'all' | 'crypto' | 'stocks' | 'prediction' | 'crypto-perp' | 'dex' | 'nft'
 
 export interface AssetClassTab {
   id: AssetClassFilter
@@ -169,12 +163,7 @@ export function crossClassPairFor(
 }
 
 export type PairCategory =
-  | 'layer1'
-  | 'defi'
-  | 'meme'
-  | 'ai'
-  | 'gaming'
-  | 'infrastructure'
+  'layer1' | 'defi' | 'meme' | 'ai' | 'gaming' | 'infrastructure'
 
 export type Regime = 'Trend' | 'Range' | 'High Volatility' | 'Balanced' | 'Chop'
 

@@ -277,11 +277,7 @@ export function getExpiryStatus(cred: ExchangeCredential): {
  * cannot open. `sealed` has to be its own state, everywhere it is read.
  */
 export type CredentialsStatus =
-  | 'idle'
-  | 'loading'
-  | 'ready'
-  | 'sealed'
-  | 'error'
+  'idle' | 'loading' | 'ready' | 'sealed' | 'error'
 
 type CredentialsState = {
   credentials: Array<ExchangeCredential>

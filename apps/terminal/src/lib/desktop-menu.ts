@@ -17,11 +17,7 @@ import { subscribeKeybindings } from '@/lib/keybindings/store'
 // `@tauri-apps/api/menu` doesn't export the item union as a named type, so we
 // mirror the shape its append/insert/items APIs use.
 type MenuElement =
-  | SubmenuType
-  | MenuItem
-  | PredefinedMenuItem
-  | CheckMenuItem
-  | IconMenuItem
+  SubmenuType | MenuItem | PredefinedMenuItem | CheckMenuItem | IconMenuItem
 
 /**
  * Enrich the desktop (Tauri) app menu so the OS menubar mirrors the actions

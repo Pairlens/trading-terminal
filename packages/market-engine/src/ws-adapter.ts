@@ -118,9 +118,7 @@ export function mapTauriWsMessage(msg: unknown): TauriWsEvent {
       return { kind: 'ignore' }
     case 'Close': {
       const frame = m.data as
-        | { code?: number; reason?: string }
-        | null
-        | undefined
+        { code?: number; reason?: string } | null | undefined
       return {
         kind: 'close',
         code: frame?.code ?? 1000,

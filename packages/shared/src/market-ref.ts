@@ -39,13 +39,7 @@
  * impact. One class would have forced one page shape onto both.
  */
 export type InstrumentClass =
-  | 'spot'
-  | 'perp'
-  | 'dex'
-  | 'memecoin'
-  | 'stocks'
-  | 'prediction'
-  | 'nft'
+  'spot' | 'perp' | 'dex' | 'memecoin' | 'stocks' | 'prediction' | 'nft'
 
 export const INSTRUMENT_CLASSES: ReadonlyArray<InstrumentClass> = [
   'spot',

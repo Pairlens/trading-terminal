@@ -180,8 +180,7 @@ export function withKucoinQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
       isFuturesMethod: boolean,
     ): Promise<void> {
       const cache = this.options['urls'] as
-        | Record<string, Promise<string | undefined> | undefined>
-        | undefined
+        Record<string, Promise<string | undefined> | undefined> | undefined
       if (!cache) return
       const connectId =
         (privateChannel ? 'private' : 'public') +

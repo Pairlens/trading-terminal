@@ -39,11 +39,7 @@ export type AssistantOpenSource = 'orb' | 'shortcut' | 'palette'
  * prediction basket (one submission fans out to one order per leg), or a
  * launchpad column's quick buy. */
 export type TradeSource =
-  | 'trade_panel'
-  | 'copilot'
-  | 'workflow'
-  | 'basket'
-  | 'memecoin_board'
+  'trade_panel' | 'copilot' | 'workflow' | 'basket' | 'memecoin_board'
 
 /** Which lane a DEX swap was sent through. Names our own control, never an
  * amount: the tip and the fee cap stay out. */

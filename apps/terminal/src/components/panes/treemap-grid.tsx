@@ -296,14 +296,12 @@ export function TreemapGrid<T>({
   // `index`, which is a post-sort position and does not index `data`.
   const tiles = useMemo(
     () =>
-      data.map(
-        (item): TileDatum<T> => ({
-          size: sizeOf(item),
-          tileKey: keyOf(item),
-          tint: tintFor(item),
-          item,
-        }),
-      ),
+      data.map((item): TileDatum<T> => ({
+        size: sizeOf(item),
+        tileKey: keyOf(item),
+        tint: tintFor(item),
+        item,
+      })),
     [data, sizeOf, keyOf, tintFor],
   )
 

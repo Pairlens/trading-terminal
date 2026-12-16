@@ -20,12 +20,7 @@
 export type KeybindingScope = 'global' | 'chart'
 
 export type KeybindingCategoryId =
-  | 'general'
-  | 'navigation'
-  | 'workspace'
-  | 'chart'
-  | 'timeframe'
-  | 'drawing'
+  'general' | 'navigation' | 'workspace' | 'chart' | 'timeframe' | 'drawing'
 
 export type KeybindingCommand = {
   id: string
@@ -290,22 +285,18 @@ export const KEYBINDING_COMMANDS: Array<KeybindingCommand> = [
   },
 
   // ── Timeframes + drawing tools (generated) ─────────────────────────
-  ...TIMEFRAME_COMMANDS.map(
-    ({ value, labelKey }): KeybindingCommand => ({
-      id: timeframeCommandId(value),
-      categoryId: 'timeframe',
-      scope: 'chart',
-      labelKey,
-    }),
-  ),
-  ...DRAWING_TOOL_COMMANDS.map(
-    ({ tool, labelKey }): KeybindingCommand => ({
-      id: drawingToolCommandId(tool),
-      categoryId: 'drawing',
-      scope: 'chart',
-      labelKey,
-    }),
-  ),
+  ...TIMEFRAME_COMMANDS.map(({ value, labelKey }): KeybindingCommand => ({
+    id: timeframeCommandId(value),
+    categoryId: 'timeframe',
+    scope: 'chart',
+    labelKey,
+  })),
+  ...DRAWING_TOOL_COMMANDS.map(({ tool, labelKey }): KeybindingCommand => ({
+    id: drawingToolCommandId(tool),
+    categoryId: 'drawing',
+    scope: 'chart',
+    labelKey,
+  })),
 ]
 
 export const KEYBINDING_COMMANDS_BY_ID = new Map(

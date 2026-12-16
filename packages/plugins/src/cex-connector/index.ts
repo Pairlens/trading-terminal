@@ -98,15 +98,13 @@ export function createCexConnectorManifest(
     homepage: 'https://pairlens.finance',
     icon: opts.icon,
     capabilities: [
-      ...STANDARD_CEX_CAPABILITIES.map(
-        (cap): PluginCapabilityDeclaration => ({
-          id: cap.id,
-          singleton: false,
-          markets: [opts.marketId],
-          priority: 1,
-          streaming: cap.streaming,
-        }),
-      ),
+      ...STANDARD_CEX_CAPABILITIES.map((cap): PluginCapabilityDeclaration => ({
+        id: cap.id,
+        singleton: false,
+        markets: [opts.marketId],
+        priority: 1,
+        streaming: cap.streaming,
+      })),
       ...(opts.tickerSnapshot
         ? [
             {
@@ -403,8 +401,7 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
       }
 
       const rawTrigger = p['trigger'] as
-        | { triggerPrice?: unknown; triggerType?: unknown }
-        | undefined
+        { triggerPrice?: unknown; triggerType?: unknown } | undefined
       const triggerType: 'tp' | 'sl' | undefined =
         rawTrigger?.triggerType === 'tp' || rawTrigger?.triggerType === 'sl'
           ? rawTrigger.triggerType

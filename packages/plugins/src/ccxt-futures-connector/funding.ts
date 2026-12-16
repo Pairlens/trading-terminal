@@ -132,9 +132,7 @@ export type FundingHistoryRequest = {
 }
 
 export type FundingRequest =
-  | FundingRatesRequest
-  | OpenInterestRequest
-  | FundingHistoryRequest
+  FundingRatesRequest | OpenInterestRequest | FundingHistoryRequest
 
 /** Parse an execute payload into a request, or explain what it is missing. */
 export function parseFundingRequest(

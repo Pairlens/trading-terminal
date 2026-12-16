@@ -14,12 +14,7 @@ import type {
 } from './types'
 
 export type AssetClass =
-  | 'crypto-spot'
-  | 'crypto-perp'
-  | 'stocks'
-  | 'prediction'
-  | 'dex'
-  | 'nft'
+  'crypto-spot' | 'crypto-perp' | 'stocks' | 'prediction' | 'dex' | 'nft'
 
 export type WalletChain = 'solana' | 'ethereum' | 'bitcoin'
 

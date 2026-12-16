@@ -44,13 +44,11 @@ function layoutOf(
             id: 'cell-1',
             activeTabIndex: 0,
             heightPercent: 100,
-            panes: panes.map(
-              (p, i): PaneInstance => ({
-                id: `pane-${i}`,
-                type: p.type,
-                ...(p.bindings ? { bindings: p.bindings } : {}),
-              }),
-            ),
+            panes: panes.map((p, i): PaneInstance => ({
+              id: `pane-${i}`,
+              type: p.type,
+              ...(p.bindings ? { bindings: p.bindings } : {}),
+            })),
           },
         ],
       },

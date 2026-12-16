@@ -317,11 +317,7 @@ export type CustomIndicatorDescriptor = {
 }
 
 export type PluginConfigFieldType =
-  | 'string'
-  | 'secret'
-  | 'number'
-  | 'boolean'
-  | 'select'
+  'string' | 'secret' | 'number' | 'boolean' | 'select'
 
 export type PluginConfigField = {
   type: PluginConfigFieldType
@@ -584,7 +580,4 @@ export type PluginManifest = {
 
 // Permission declarations (informational — not enforced at runtime)
 export type PluginPermission =
-  | 'network'
-  | 'market-data'
-  | 'credentials'
-  | 'storage'
+  'network' | 'market-data' | 'credentials' | 'storage'

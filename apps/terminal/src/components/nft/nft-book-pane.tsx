@@ -59,8 +59,7 @@ import { formatRelativeTime } from '@/lib/format-time'
 const MAX_RUNGS = 12
 
 export type NftBookSelection =
-  | { side: 'ask'; listing: NftListing }
-  | { side: 'bid'; offer: NftOffer }
+  { side: 'ask'; listing: NftListing } | { side: 'bid'; offer: NftOffer }
 
 /**
  * `onSelect` is optional on purpose. The board mounts this pane by id and hands

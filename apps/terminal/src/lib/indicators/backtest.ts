@@ -48,12 +48,7 @@ export type BacktestSignals = {
  * the position that ran out of data rather than out of reasons.
  */
 export type BacktestExitReason =
-  | 'signal'
-  | 'stop-loss'
-  | 'take-profit'
-  | 'trailing-stop'
-  | 'max-bars'
-  | 'open'
+  'signal' | 'stop-loss' | 'take-profit' | 'trailing-stop' | 'max-bars' | 'open'
 
 /**
  * One round trip through the market. Still-open at the end of data is

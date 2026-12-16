@@ -189,11 +189,7 @@ export type GuardVerdict =
       allowed: false
       /** Machine-readable, for the event log and the UI badge. */
       code:
-        | 'daily-loss'
-        | 'trade-cap'
-        | 'position-cap'
-        | 'cooldown'
-        | 'loss-streak'
+        'daily-loss' | 'trade-cap' | 'position-cap' | 'cooldown' | 'loss-streak'
       /** Human-readable detail, already interpolated. */
       detail: string
       /** True when the bot should stop rather than skip this one signal. */

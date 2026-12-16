@@ -327,8 +327,7 @@ export function executeClientTool(
         type: 'takeScreenshot',
         payload: p,
       } as Parameters<FastFinancialChartRef['executeCommand']>[0]) as
-        | { ok?: boolean; result?: { dataUrl?: string } }
-        | undefined
+        { ok?: boolean; result?: { dataUrl?: string } } | undefined
       const dataUrl = shot?.result?.dataUrl
       if (dataUrl && ctx.toolCallId) putScreenshot(ctx.toolCallId, dataUrl)
       return
@@ -422,8 +421,7 @@ export function toMarketDataHandle(
       displayName: m.displayName,
       assetClasses: m.assetClasses as unknown as Array<string> | undefined,
       supportedTimeframes: m.supportedTimeframes as unknown as
-        | Array<string>
-        | undefined,
+        Array<string> | undefined,
       capabilities: md.getCapabilities(m.marketId),
     })),
     getTimeframes: md.getTimeframes,

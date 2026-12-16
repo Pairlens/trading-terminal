@@ -148,11 +148,7 @@ function push(map: Map<string, Array<string>>, key: string, value: string) {
 // ---------------------------------------------------------------------------
 
 export type SuiteStatus =
-  | 'pending'
-  | 'running'
-  | 'passed'
-  | 'failed'
-  | 'skipped'
+  'pending' | 'running' | 'passed' | 'failed' | 'skipped'
 
 export type SuiteResult = {
   suite: Suite

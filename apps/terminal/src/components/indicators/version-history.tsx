@@ -61,8 +61,7 @@ type VersionHistoryDialogProps = {
 
 /** A rendered diff row: either a line, or a collapsed run of unchanged ones. */
 type DiffRow =
-  | { kind: 'line'; line: DiffLine }
-  | { kind: 'gap'; key: string; count: number }
+  { kind: 'line'; line: DiffLine } | { kind: 'gap'; key: string; count: number }
 
 type FileDiff = {
   path: string

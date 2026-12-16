@@ -107,8 +107,7 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
   const boundVar = pane?.bindings?.['active-pair']
   const hasOverride = Boolean(pane?.overrides?.['active-pair'])
   const overridePair = pane?.overrides?.['active-pair'] as
-    | { pairKey: string }
-    | undefined
+    { pairKey: string } | undefined
   const requiresPair = def?.requires?.includes('workspace:active-pair')
   const requiresWallet = def?.requires?.includes('workspace:active-wallet')
   const boundWalletVar = pane?.bindings?.['active-wallet']

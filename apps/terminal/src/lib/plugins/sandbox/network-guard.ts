@@ -202,8 +202,7 @@ export function installNetworkGuard(
   // boundary; on the hosted web terminal this guard is the only one.
   const guardUrlConstructor = (key: 'WebSocket' | 'EventSource'): void => {
     const Real = (scope as unknown as Record<string, unknown>)[key] as
-      | (new (...args: Array<unknown>) => object)
-      | undefined
+      (new (...args: Array<unknown>) => object) | undefined
     if (typeof Real !== 'function') return
     const Guarded = function (
       this: unknown,

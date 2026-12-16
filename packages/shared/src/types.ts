@@ -7,17 +7,7 @@ export type Regime = 'trend' | 'chop'
 export type SignalDecision = 'pending' | 'approved' | 'blocked' | 'watch'
 
 export type Timeframe =
-  | '1m'
-  | '5m'
-  | '15m'
-  | '30m'
-  | '1h'
-  | '2h'
-  | '4h'
-  | '1d'
-  | '3d'
-  | '1w'
-  | '1M'
+  '1m' | '5m' | '15m' | '30m' | '1h' | '2h' | '4h' | '1d' | '3d' | '1w' | '1M'
 
 export interface Candle {
   ts: number

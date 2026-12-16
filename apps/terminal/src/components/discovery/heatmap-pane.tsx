@@ -275,15 +275,13 @@ export function HeatmapPane() {
 
   const treemapData = useMemo(
     () =>
-      items.map(
-        (item: HeatmapItem): TreemapEntry => ({
-          symbol: item.symbol,
-          name: item.name,
-          size: item.marketCap,
-          color: getChangeColor(item.percentChange24h),
-          item,
-        }),
-      ),
+      items.map((item: HeatmapItem): TreemapEntry => ({
+        symbol: item.symbol,
+        name: item.name,
+        size: item.marketCap,
+        color: getChangeColor(item.percentChange24h),
+        item,
+      })),
     [items],
   )
 

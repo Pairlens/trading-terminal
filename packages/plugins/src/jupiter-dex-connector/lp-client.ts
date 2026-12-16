@@ -686,8 +686,7 @@ export async function fetchSolanaLpPositions(opts: {
       }
       chunk.forEach((mint, index) => {
         const data = parsed[index]?.data as
-          | { parsed?: { info?: { decimals?: number } } }
-          | undefined
+          { parsed?: { info?: { decimals?: number } } } | undefined
         const decimals = data?.parsed?.info?.decimals
         tokens.set(mint, {
           address: mint,

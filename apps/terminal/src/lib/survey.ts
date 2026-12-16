@@ -42,11 +42,7 @@ export const FEEDBACK_SURVEY_ID = '019fc7e7-ffca-0000-6dc2-63377ce59f25'
 export const FEEDBACK_SURVEY_NAME = 'Terminal in-app feedback'
 
 export type SurveyQuestionType =
-  | 'rating'
-  | 'multiple_choice'
-  | 'single_choice'
-  | 'open'
-  | 'link'
+  'rating' | 'multiple_choice' | 'single_choice' | 'open' | 'link'
 
 /** The subset of PostHog's question shape this dialog knows how to draw. */
 export type FeedbackSurveyQuestion = {

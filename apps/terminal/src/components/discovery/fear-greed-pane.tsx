@@ -70,13 +70,11 @@ export function FearGreedPane() {
 
   const chartData = useMemo(() => {
     if (!historical?.length) return []
-    return [...historical].reverse().map(
-      (p): ChartPoint => ({
-        date: formatDate(p.timestamp),
-        value: p.value,
-        classification: p.valueClassification,
-      }),
-    )
+    return [...historical].reverse().map((p): ChartPoint => ({
+      date: formatDate(p.timestamp),
+      value: p.value,
+      classification: p.valueClassification,
+    }))
   }, [historical])
 
   // Three states, and the header strip each of them used to draw is now the

@@ -85,8 +85,7 @@ export function useMobileRouteSync(): void {
 
   const pathname = location.pathname
   const search = location.search as
-    | { connect?: unknown; connectChain?: unknown; o?: unknown }
-    | undefined
+    { connect?: unknown; connectChain?: unknown; o?: unknown } | undefined
   const connectMarket =
     typeof search?.connect === 'string' ? search.connect : undefined
   // The desktop connect gate emits `?connectChain=` for DEX venues and

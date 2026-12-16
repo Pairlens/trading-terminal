@@ -86,12 +86,7 @@ export function nftMarketplaceLabelKey(marketplace: NftMarketplace): string {
  * an empty pane.
  */
 export type NftPanePhase =
-  | 'unsupported'
-  | 'needsKey'
-  | 'loading'
-  | 'failed'
-  | 'empty'
-  | 'ready'
+  'unsupported' | 'needsKey' | 'loading' | 'failed' | 'empty' | 'ready'
 
 export function nftPanePhase(
   status: NftQueryState,

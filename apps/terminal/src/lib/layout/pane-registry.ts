@@ -78,8 +78,7 @@ export class DynamicPaneRegistry {
       const typeKey = paneTypeKey(pluginId, panel.id)
 
       const component = components[panel.id] as
-        | LazyExoticComponent<ComponentType>
-        | undefined
+        LazyExoticComponent<ComponentType> | undefined
       if (!component) continue
 
       const definition: PaneDefinition = {

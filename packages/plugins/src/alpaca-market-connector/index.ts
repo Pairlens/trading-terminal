@@ -261,8 +261,7 @@ export function createAlpacaMarketConnectorPlugin(
       }
 
       const rawTrigger = p['trigger'] as
-        | { triggerPrice?: unknown; triggerType?: unknown }
-        | undefined
+        { triggerPrice?: unknown; triggerType?: unknown } | undefined
       const triggerType: 'tp' | 'sl' | undefined =
         rawTrigger?.triggerType === 'tp' || rawTrigger?.triggerType === 'sl'
           ? rawTrigger.triggerType

@@ -29,12 +29,7 @@
 
 /** Chains an NFT surface can address. The slug is also the URL's venue segment. */
 export type NftChain =
-  | 'ethereum'
-  | 'solana'
-  | 'base'
-  | 'polygon'
-  | 'arbitrum'
-  | 'optimism'
+  'ethereum' | 'solana' | 'base' | 'polygon' | 'arbitrum' | 'optimism'
 
 export const NFT_CHAINS: ReadonlyArray<NftChain> = [
   'ethereum',
@@ -55,13 +50,7 @@ export function isNftChain(value: string): value is NftChain {
  * order time, never part of what the asset IS.
  */
 export type NftMarketplace =
-  | 'opensea'
-  | 'blur'
-  | 'magiceden'
-  | 'looksrare'
-  | 'x2y2'
-  | 'tensor'
-  | 'unknown'
+  'opensea' | 'blur' | 'magiceden' | 'looksrare' | 'x2y2' | 'tensor' | 'unknown'
 
 /**
  * A collection's headline state. The row a rankings table draws, and the header
@@ -321,11 +310,7 @@ export type NftReadAction =
 
 /** Ranking axis for the `collections` action. */
 export type NftCollectionSort =
-  | 'volume24h'
-  | 'floorChange24h'
-  | 'sales24h'
-  | 'marketCap'
-  | 'newest'
+  'volume24h' | 'floorChange24h' | 'sales24h' | 'marketCap' | 'newest'
 
 export type NftCollectionsResult = {
   collections: Array<NftCollectionSummary>

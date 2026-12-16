@@ -34,8 +34,7 @@ function VariableSummary({ template }: { template: WorkspaceTemplate }) {
   const parts = template.variables.map((v) => {
     if (v.type === 'pair') {
       const val = v.defaultValue as
-        | { pairKey?: string; market?: string }
-        | undefined
+        { pairKey?: string; market?: string } | undefined
       return val?.pairKey
         ? t('workspaceStore.opensOn', {
             defaultValue: 'Opens on {{pair}} · {{market}}',
