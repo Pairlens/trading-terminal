@@ -82,7 +82,7 @@
     "posthog-js": "^1.462.0",
     "pyodide": "^314.0.8",
     "react": "^19.3.1",
-    "react-day-picker": "^9.13.2",
+    "react-day-picker": "^10.0.3",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-markdown": "^10.1.0",
