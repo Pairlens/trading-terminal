@@ -563,7 +563,7 @@ export async function checkBuiltModule(
   code: string,
   errors: Array<string>,
 ): Promise<void> {
-  await initLexer
+  await initLexer()
   let imports
   try {
     ;[imports] = lexModule(code)
@@ -573,13 +573,17 @@ export async function checkBuiltModule(
     )
     return
   }
+  // Every record is a refusal, whatever its kind. `typeOnly` is not an
+  // exemption: the bundle is JavaScript, so a record the lexer reads as a
+  // TypeScript type import is still something that could load at run time.
   for (const imp of imports) {
-    if (imp.d === -2) {
+    if (imp.type === 'import-meta') {
       errors.push('built bundle uses import.meta')
-    } else if (imp.d > -1) {
+    } else if (imp.type === 'dynamic') {
       errors.push('built bundle contains a dynamic import()')
     } else {
-      const name = imp.n ?? code.slice(imp.s, imp.e)
+      // 'static' and 'reexport-star' (`export * from`) both name a module.
+      const name = imp.specifier
       const hint = IMPORT_HINTS[name]
       errors.push(
         `built bundle still imports "${name}" at run time${hint ? ` (${hint})` : ''}`,
