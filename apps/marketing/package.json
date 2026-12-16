@@ -18,8 +18,8 @@
     "test": "echo \"No tests yet for marketing scaffold\""
   },
   "dependencies": {
-    "@astrojs/mdx": "^7.0.8",
-    "@astrojs/react": "^6.0.6",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.10",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
