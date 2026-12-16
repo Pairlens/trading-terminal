@@ -206,7 +206,7 @@ async function bundleFixture(): Promise<string> {
   if (!result.success) {
     throw new Error(result.logs.map((l) => String(l)).join('\n'))
   }
-  return await result.outputs[0]!.text()
+  return await result.outputs[0].text()
 }
 
 const context = {

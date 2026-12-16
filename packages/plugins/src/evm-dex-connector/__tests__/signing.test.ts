@@ -108,7 +108,7 @@ describe('signTypedPayload — EIP-712 signature recovery', () => {
         ORDER_PAYLOAD.message,
       ),
       signature,
-    } as Parameters<typeof recoverTypedDataAddress>[0])
+    })
 
     expect(recovered).toBe(TEST_ADDRESS)
   })
@@ -127,7 +127,7 @@ describe('signTypedPayload — EIP-712 signature recovery', () => {
         CANCEL_PAYLOAD.message,
       ),
       signature,
-    } as Parameters<typeof recoverTypedDataAddress>[0])
+    })
 
     expect(recovered).toBe(TEST_ADDRESS)
   })
@@ -154,7 +154,7 @@ describe('signTypedPayload — EIP-712 signature recovery', () => {
         ORDER_PAYLOAD.message,
       ),
       signature,
-    } as Parameters<typeof recoverTypedDataAddress>[0])
+    })
 
     expect(recovered).not.toBe(TEST_ADDRESS)
   })

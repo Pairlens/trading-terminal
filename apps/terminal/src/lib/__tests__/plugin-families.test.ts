@@ -50,7 +50,7 @@ function manifest(over: Partial<PluginManifest> = {}): PluginManifest {
     capabilities: [],
     config: {},
     ...over,
-  } as PluginManifest
+  }
 }
 
 describe('VITE_PAIRLENS_DISABLED_FAMILIES parsing', () => {

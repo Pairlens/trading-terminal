@@ -435,7 +435,7 @@ export function useConnectWizardState({
             })
           await addCryptoWallet(
             {
-              chain: cryptoChain as 'solana' | 'ethereum' | 'bitcoin',
+              chain: cryptoChain,
               address,
               label,
             },

@@ -138,7 +138,7 @@ export function clampBitgetBookDepth(requested?: number): number {
   for (const depth of BITGET_BOOK_DEPTHS) {
     if (requested <= depth) return depth
   }
-  return BITGET_BOOK_DEPTHS[BITGET_BOOK_DEPTHS.length - 1] as number
+  return BITGET_BOOK_DEPTHS[BITGET_BOOK_DEPTHS.length - 1]
 }
 
 /**

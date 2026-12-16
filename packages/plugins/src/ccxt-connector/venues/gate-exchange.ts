@@ -30,10 +30,8 @@
 
 import type { CcxtExchangeCtor, CcxtExchangeLike } from '../types'
 
-type GateBaseCtor = new (config: Record<string, unknown>) => CcxtExchangeLike
-
 export function withGateQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
-  class GateBridge extends (Base as GateBaseCtor) {
+  class GateBridge extends Base {
     override fetchTickers = async (
       symbols?: Array<string>,
       params: Record<string, unknown> = {},
@@ -42,5 +40,5 @@ export function withGateQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
     }
   }
 
-  return GateBridge as unknown as CcxtExchangeCtor
+  return GateBridge
 }

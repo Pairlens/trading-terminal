@@ -36,11 +36,20 @@ export default [
     // The tanstack preset uses `project: true` (nearest-tsconfig lookup),
     // which can't parse files outside any package tsconfig `include` —
     // scripts, config files, and test files (tests are excluded from the
-    // package tsconfigs). tsconfig.eslint.json covers the whole repo for
-    // linting purposes only.
+    // package tsconfigs). tsconfig.eslint.json covers the repo for linting
+    // purposes only, except the two apps that import through `@/`: one
+    // program can map `@/*` to only one `src`, and both apps have a
+    // `@/lib/legal`. Each gets its own lint tsconfig with its own alias,
+    // and a file is checked by the first program here that includes it.
+    // Without that, every `@/` import read as an error type, and the
+    // type-aware rules judged the terminal blind.
     languageOptions: {
       parserOptions: {
-        project: './tsconfig.eslint.json',
+        project: [
+          './tsconfig.eslint.json',
+          './apps/terminal/tsconfig.eslint.json',
+          './apps/marketing/tsconfig.eslint.json',
+        ],
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -59,7 +68,21 @@ export default [
     },
   },
   {
+    settings: {
+      // @tanstack/eslint-config 0.5 classifies `@/` imports as "internal",
+      // which sorts them above parent, sibling and type imports. This repo
+      // has always kept them last, and adopting the new order would reorder
+      // imports in 606 files (1,313 findings) for no behavioural reason. A
+      // pattern that matches nothing restores the previous grouping.
+      'import-x/internal-regex': '^(?!)',
+    },
     rules: {
+      // Deliberately off: since ESLint 10 this reports the name of a function
+      // expression anywhere inside a variable's initializer, so every
+      // `const Row = memo(function Row(...))` is a "shadow". That idiom is
+      // how memoized components keep their name in React DevTools, and it
+      // was all 92 findings when the rule changed: none were real shadows.
+      'no-shadow': 'off',
       // Deliberately off: exchange/aggregator data is typed optimistically,
       // and in a real-money terminal the "unnecessary" runtime guards this
       // rule wants removed are intentional defense in depth.

@@ -30,7 +30,7 @@ const call = (tool: unknown, args: unknown) =>
     tool as {
       execute: (a: unknown, o: unknown) => Promise<Record<string, unknown>>
     }
-  ).execute(args, { toolCallId: 't', messages: [] } as never)
+  ).execute(args, { toolCallId: 't', messages: [] })
 
 describe('resolveTarget', () => {
   test('takes the instrument on screen when the model names none', () => {

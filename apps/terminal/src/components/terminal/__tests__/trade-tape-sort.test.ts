@@ -20,7 +20,7 @@ function print(partial: Partial<Trade> = {}): Trade {
     side: 'buy',
     ts: 1_700_000_000_000,
     ...partial,
-  } as Trade
+  }
 }
 
 /** The tape as the stream hook hands it over: newest print first. */

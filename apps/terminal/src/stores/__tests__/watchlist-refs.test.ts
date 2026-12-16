@@ -33,7 +33,7 @@ if (typeof globalThis.localStorage === 'undefined') {
     get length() {
       return backing.size
     },
-  } as Storage
+  }
 }
 
 const PEPE_BASE = '0x532f27101965dd16442e59d40670faf5ebb142e4'

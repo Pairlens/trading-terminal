@@ -197,10 +197,8 @@ export function showLiveWorkflowToast(workflowName: string): {
     () => (
       <LiveWorkflowToast
         workflowName={workflowName}
-        resultRef={resultsRef as React.RefObject<Array<StepExecutionResult>>}
-        finalResultRef={
-          finalRef as React.RefObject<WorkflowExecutionResult | null>
-        }
+        resultRef={resultsRef}
+        finalResultRef={finalRef}
       />
     ),
     { duration: Infinity, id: `workflow-${Date.now()}` },

@@ -30,7 +30,7 @@ function isFitCell(
   defs: Record<string, PaneDefinition>,
 ): boolean {
   return (
-    cell.panes.length === 1 && defs[cell.panes[0]!.type]?.fitContent === true
+    cell.panes.length === 1 && defs[cell.panes[0].type]?.fitContent === true
   )
 }
 
@@ -84,7 +84,7 @@ export const LayoutColumn = memo(function LayoutColumn({
   const defs = registry.getDefinitions()
 
   if (column.cells.length === 1) {
-    const cell = column.cells[0]!
+    const cell = column.cells[0]
     return (
       <div className={COLUMN_SURFACE}>
         <div className="min-h-0 flex-1">
@@ -108,7 +108,7 @@ export const LayoutColumn = memo(function LayoutColumn({
               (cell) => sizes[cell.id] ?? cell.heightPercent,
             )
             const changed = heights.some(
-              (h, i) => Math.abs(h - column.cells[i]!.heightPercent) > 0.01,
+              (h, i) => Math.abs(h - column.cells[i].heightPercent) > 0.01,
             )
             if (changed) {
               dispatch({
@@ -164,7 +164,7 @@ export const LayoutColumn = memo(function LayoutColumn({
 
         // Single flex cell — no need for ResizablePanelGroup
         if (group.cells.length === 1) {
-          const cell = group.cells[0]!
+          const cell = group.cells[0]
           return (
             <Fragment key={cell.id}>
               {gi > 0 && <PaneRule />}
@@ -177,7 +177,7 @@ export const LayoutColumn = memo(function LayoutColumn({
 
         // Multiple flex cells — resizable
         return (
-          <Fragment key={group.cells[0]!.id}>
+          <Fragment key={group.cells[0].id}>
             {gi > 0 && <PaneRule />}
             <ResizablePanelGroup
               className="min-h-0 flex-1"
@@ -189,7 +189,7 @@ export const LayoutColumn = memo(function LayoutColumn({
                     : (sizes[cell.id] ?? cell.heightPercent),
                 )
                 const changed = heights.some(
-                  (h, i) => Math.abs(h - column.cells[i]!.heightPercent) > 0.01,
+                  (h, i) => Math.abs(h - column.cells[i].heightPercent) > 0.01,
                 )
                 if (changed) {
                   dispatch({

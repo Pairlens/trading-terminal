@@ -7,7 +7,6 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { LiveChart } from './LiveChart'
 import { TONE, TickStream, formatPrice, makeBars } from './chart-kit'
 import { usePageSkin } from './use-page-skin'
-import type { CSSProperties } from 'react'
 import type {
   ChartType,
   Timeframe,
@@ -128,7 +127,7 @@ function GalleryCard({ entry }: { entry: GalleryEntry }) {
     <div
       data-chart-root
       data-skin-radius
-      style={skin.vars as CSSProperties}
+      style={skin.vars}
       className="overflow-hidden rounded-[18px] border border-border bg-card"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-[11px]">

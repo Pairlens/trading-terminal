@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 'use client'
 
-import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 
 import { XIcon } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { ReleaseSheetFocusTraps } from '../../lib/use-release-sheet-focus-traps'
 import { Button } from './button'
+import type * as React from 'react'
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />

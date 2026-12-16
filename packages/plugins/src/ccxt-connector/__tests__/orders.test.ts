@@ -124,7 +124,7 @@ function stubFetch(options: StubOptions = {}): {
       url,
       method: String(init?.method ?? 'GET'),
       body: typeof init?.body === 'string' ? init.body : '',
-      headers: new Headers((init?.headers as HeadersInit) ?? {}),
+      headers: new Headers(init?.headers ?? {}),
     })
     if (options.throwOn && url.includes(options.throwOn)) {
       throw new TypeError('socket hang up')
@@ -197,7 +197,7 @@ async function place(
   country = '',
 ) {
   return (await plugin.execute({
-    capability: 'trading:orders' as never,
+    capability: 'trading:orders',
     params: { action: 'place', pair: 'BTC-USDT', ...params },
     context: context(country),
   })) as { success: boolean; orderId?: string; error?: string }
@@ -666,7 +666,7 @@ describe('ws order placement', () => {
     })
     const plugin = await wsPlugin(venue)
     const result = (await plugin.execute({
-      capability: 'trading:orders' as never,
+      capability: 'trading:orders',
       params: { action: 'cancel', orderId: 'oid-1', pair: 'BTC-USDT' },
       context: context(),
     })) as { success: boolean }
@@ -1107,7 +1107,7 @@ describe('binance through the spec hooks', () => {
       await place(plugin, { side: 'buy', type: 'market', size: '0.001' })
 
       const listed = (await plugin.execute({
-        capability: 'trading:orders' as never,
+        capability: 'trading:orders',
         params: { action: 'list', pair: 'BTC-USDT' },
         context: context(),
       })) as { open: Array<never>; history: Array<never> }
@@ -1150,7 +1150,7 @@ describe('binance through the spec hooks', () => {
         ),
       )
       const balances = (await plugin.execute({
-        capability: 'trading:balances' as never,
+        capability: 'trading:balances',
         params: {},
         context: context(),
       })) as Array<never>
@@ -1272,7 +1272,7 @@ describe('okx through the spec hooks', () => {
         }),
       )
       const result = (await plugin.execute({
-        capability: 'trading:orders' as never,
+        capability: 'trading:orders',
         params: {
           action: 'cancel',
           orderId: '888',

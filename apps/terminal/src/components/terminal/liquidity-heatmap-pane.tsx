@@ -208,7 +208,7 @@ function renderHeatmapPrimitive(
     const subColW = barW / count
 
     for (let s = 0; s < count; s++) {
-      const sample = samples[sampleStart + s]!
+      const sample = samples[sampleStart + s]
       const subX = barX + s * subColW
 
       drawBins(ctx, sample, coords, logMax, subX, subColW)

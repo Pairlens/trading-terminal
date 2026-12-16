@@ -35,7 +35,7 @@ globalThis.localStorage = {
   get length() {
     return backing.size
   },
-} as Storage
+}
 
 const { SyncCoordinator } = await import('../sync-coordinator')
 const { SYNC_DOMAIN_IDS } = await import('../sync-domains')

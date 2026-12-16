@@ -289,7 +289,7 @@ describe('script tools', () => {
       },
     })
     const tools = buildAssistantTools(makeDeps({ getWorkbench: () => bridge }))
-    const result = (await tools.update_script.execute!(
+    const result = (await tools.update_script.execute(
       { source: 'meta = better' },
       callOpts,
     )) as { scriptId?: string; error?: string }
@@ -305,7 +305,7 @@ describe('script tools', () => {
 
   test('update_script without a target explains itself', async () => {
     const tools = buildAssistantTools(makeDeps())
-    const result = (await tools.update_script.execute!(
+    const result = (await tools.update_script.execute(
       { source: 'meta = ...' },
       callOpts,
     )) as { error?: string }
@@ -371,7 +371,7 @@ describe('delete_file', () => {
       }),
     )
 
-    const result = (await tools.delete_file.execute!(
+    const result = (await tools.delete_file.execute(
       { path: 'helpers.py' },
       callOpts,
     )) as { deleted?: string; error?: string }
@@ -393,13 +393,13 @@ describe('delete_file', () => {
       }),
     )
 
-    const entry = (await tools.delete_file.execute!(
+    const entry = (await tools.delete_file.execute(
       { path: 'main.py' },
       callOpts,
     )) as { error?: string }
     expect(entry.error).toContain('main.py')
 
-    const missing = (await tools.delete_file.execute!(
+    const missing = (await tools.delete_file.execute(
       { path: 'nope.py' },
       callOpts,
     )) as { error?: string }

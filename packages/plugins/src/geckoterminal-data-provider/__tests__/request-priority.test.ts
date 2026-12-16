@@ -70,10 +70,10 @@ beforeEach(() => {
   clearPoolCache()
   // Admission is instant here: what is under test is the argument, and a real
   // 1.2s spacing would make this suite spend ten seconds proving a mapping.
-  geckoLimiter.acquire = ((priority: RequestPriority = 'normal') => {
+  geckoLimiter.acquire = (priority: RequestPriority = 'normal') => {
     asked.push(priority)
     return Promise.resolve()
-  }) as typeof geckoLimiter.acquire
+  }
   globalThis.fetch = mock(
     async (url: unknown) =>
       new Response(

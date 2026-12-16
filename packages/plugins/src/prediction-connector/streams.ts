@@ -525,7 +525,7 @@ export class PredictionStreamHub {
     return Promise.race([work, guard]).finally(() => {
       settled = true
       if (timer !== undefined) clearTimeout(timer)
-    }) as Promise<T>
+    })
   }
 
   private livenessTimeoutMs(): number {

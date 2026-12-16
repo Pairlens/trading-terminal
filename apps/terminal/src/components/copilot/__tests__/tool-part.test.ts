@@ -76,7 +76,7 @@ describe('asToolPart', () => {
   })
 
   test('returns null for non-tool parts (text, step-start, data-*)', () => {
-    expect(asToolPart({ type: 'text', text: 'hi' } as Part)).toBeNull()
+    expect(asToolPart({ type: 'text', text: 'hi' })).toBeNull()
     expect(asToolPart({ type: 'step-start' } as unknown as Part)).toBeNull()
     expect(
       asToolPart({ type: 'data-weather', data: {} } as unknown as Part),

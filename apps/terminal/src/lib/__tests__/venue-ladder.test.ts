@@ -81,7 +81,7 @@ describe('buildVenueLadder', () => {
       'buy',
     )
     expect(rows.map((r) => r.market)).toEqual(['binance', 'okx', 'kraken'])
-    expect(rows[0]!.isBest).toBe(true)
+    expect(rows[0].isBest).toBe(true)
     expect(rows.filter((r) => r.isBest)).toHaveLength(1)
   })
 
@@ -94,8 +94,8 @@ describe('buildVenueLadder', () => {
       ],
       'sell',
     )
-    expect(rows[0]!.market).toBe('thin')
-    expect(rows[0]!.isBest).toBe(true)
+    expect(rows[0].market).toBe('thin')
+    expect(rows[0].isBest).toBe(true)
   })
 
   test('a stale quote renders but never ranks', () => {
@@ -124,15 +124,15 @@ describe('buildVenueLadder', () => {
     )
     expect(rows.find((r) => r.market === 'gecko')!.ranked).toBe(false)
     expect(rows.find((r) => r.market === 'gecko')!.spreadBps).toBeNull()
-    expect(rows[0]!.market).toBe('binance')
+    expect(rows[0].market).toBe('binance')
     // One real book left: nothing to be best against.
-    expect(rows[0]!.isBest).toBe(false)
+    expect(rows[0].isBest).toBe(false)
   })
 
   test('best of one is not a comparison', () => {
     const rows = buildVenueLadder([quote('binance', 100, 100.1)], 'buy')
-    expect(rows[0]!.ranked).toBe(true)
-    expect(rows[0]!.isBest).toBe(false)
+    expect(rows[0].ranked).toBe(true)
+    expect(rows[0].isBest).toBe(false)
   })
 
   test('settled answers sink below the venues still connecting', () => {

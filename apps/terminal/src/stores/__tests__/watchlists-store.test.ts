@@ -29,7 +29,7 @@ if (typeof globalThis.localStorage === 'undefined') {
     get length() {
       return backing.size
     },
-  } as Storage
+  }
 }
 
 function createFakePersistence(seed?: Record<string, WatchlistsState>) {

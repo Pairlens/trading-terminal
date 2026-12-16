@@ -102,7 +102,7 @@ export function WatchlistPane() {
   const renameList = useWatchlistsStore((s) => s.renameList)
 
   const lists = state.lists
-  const activeList = lists.find((l) => l.id === state.activeListId) ?? lists[0]!
+  const activeList = lists.find((l) => l.id === state.activeListId) ?? lists[0]
 
   // Sort symbols for the query key so reordering doesn't trigger a refetch
   // The catalog is symbol-keyed, so it is asked for display ids rather than

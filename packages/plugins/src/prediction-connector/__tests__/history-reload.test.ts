@@ -140,7 +140,7 @@ function venueClass(
       }
       return rows
     }
-  } as unknown as PredictionExchangeCtor
+  }
 }
 
 function ctx(pair: string, timeframe: string, market: string) {

@@ -90,7 +90,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       persona,
       model:
         typeof model === 'object' && 'modelId' in model
-          ? String((model as { modelId: unknown }).modelId)
+          ? String(model.modelId)
           : String(model),
     })
 

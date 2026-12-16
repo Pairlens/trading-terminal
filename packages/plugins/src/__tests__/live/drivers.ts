@@ -88,11 +88,11 @@ function pluginClient(
 
   return {
     subscribeCandles: (pair, _tf, country, cb) =>
-      subscribe('market-data:candles', pair, country, cb as never),
+      subscribe('market-data:candles', pair, country, cb),
     subscribeTicker: (pair, country, cb) =>
-      subscribe('market-data:ticker', pair, country, cb as never),
+      subscribe('market-data:ticker', pair, country, cb),
     subscribeOrderbook: (pair, country, cb) =>
-      subscribe('market-data:orderbook', pair, country, cb as never),
+      subscribe('market-data:orderbook', pair, country, cb),
     // The harness tears down between checks; the plugin's own destroy closes
     // the ccxt client and every socket under it.
     destroy: () => void plugin.destroy?.(),

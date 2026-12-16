@@ -79,7 +79,7 @@ let cached: Set<PluginFamilyId> | null = null
 export function excludedPluginFamilies(): ReadonlySet<PluginFamilyId> {
   if (!cached) {
     cached = parseDisabledFamilies(
-      import.meta.env.VITE_PAIRLENS_DISABLED_FAMILIES as string | undefined,
+      import.meta.env.VITE_PAIRLENS_DISABLED_FAMILIES,
     )
   }
   return cached

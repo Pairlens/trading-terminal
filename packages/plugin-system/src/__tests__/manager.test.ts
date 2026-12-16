@@ -690,7 +690,7 @@ describe('PluginManager', () => {
       await manager.activatePlugin('lc-test', {})
 
       expect(onActivated).toHaveBeenCalledTimes(1)
-      const arg = onActivated.mock.calls[0]![0]
+      const arg = onActivated.mock.calls[0][0]
       expect(arg.manifest.id).toBe('lc-test')
       expect(arg.status).toBe('active')
     })
@@ -707,7 +707,7 @@ describe('PluginManager', () => {
       await manager.deactivatePlugin('lc-deact')
 
       expect(onDeactivated).toHaveBeenCalledTimes(1)
-      expect(onDeactivated.mock.calls[0]![0]).toBe('lc-deact')
+      expect(onDeactivated.mock.calls[0][0]).toBe('lc-deact')
     })
 
     it('calls onUninstalled when a plugin is uninstalled', async () => {
@@ -721,7 +721,7 @@ describe('PluginManager', () => {
       await manager.uninstallPlugin('lc-uninst')
 
       expect(onUninstalled).toHaveBeenCalledTimes(1)
-      expect(onUninstalled.mock.calls[0]![0]).toBe('lc-uninst')
+      expect(onUninstalled.mock.calls[0][0]).toBe('lc-uninst')
     })
 
     it('does not call removed listeners', async () => {

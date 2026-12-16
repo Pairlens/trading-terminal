@@ -225,21 +225,11 @@ const PREFETCH: Array<() => Promise<unknown>> = [
 /** `requestIdleCallback`, with the timeout every Safari release still needs. */
 function onIdle(run: () => void): () => void {
   if (typeof window === 'undefined') return () => {}
-  const idle = (
-    window as typeof window & {
-      requestIdleCallback?: (
-        cb: () => void,
-        opts?: { timeout: number },
-      ) => number
-      cancelIdleCallback?: (handle: number) => void
-    }
-  ).requestIdleCallback
+  const idle = window.requestIdleCallback
   if (typeof idle === 'function') {
     const handle = idle(run, { timeout: 3000 })
     return () => {
-      ;(
-        window as typeof window & { cancelIdleCallback?: (h: number) => void }
-      ).cancelIdleCallback?.(handle)
+      window.cancelIdleCallback?.(handle)
     }
   }
   const timer = window.setTimeout(run, 1500)

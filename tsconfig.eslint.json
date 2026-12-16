@@ -23,9 +23,5 @@
     "examples/*/src/**/*.ts",
     "examples/*/src/**/*.tsx"
   ],
-  "exclude": [
-    "**/node_modules",
-    "**/dist",
-    "apps/terminal/src/routeTree.gen.ts"
-  ]
+  "exclude": ["**/node_modules", "**/dist", "apps/terminal", "apps/marketing"]
 }

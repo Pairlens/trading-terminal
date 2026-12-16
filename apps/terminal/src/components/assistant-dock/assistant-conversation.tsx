@@ -299,14 +299,12 @@ function AssistantConversationInner({
     sessionsRef.current = new AssistantChatSessions({
       debounceMs: PERSIST_DEBOUNCE_MS,
       persist: (id, messages) => {
-        useAssistantConversationsStore
-          .getState()
-          .setMessages(id, messages as Array<UIMessage>)
+        useAssistantConversationsStore.getState().setMessages(id, messages)
       },
       onReady: (id, chat) => {
         const text = queuedByIdRef.current.get(id)
         if (!text) return
-        const thread = chat.messages as Array<UIMessage>
+        const thread = chat.messages
         if (hasParkedToolCall(thread) || findPendingQuestion(thread)) return
         queuedByIdRef.current.delete(id)
         setQueuedEpoch((n) => n + 1)
@@ -463,7 +461,7 @@ function AssistantConversationInner({
         tool: 'ask_user',
         toolCallId,
         output: { answer },
-      } as Parameters<typeof addToolOutput>[0])
+      })
     },
     [addToolOutput],
   )
@@ -721,7 +719,7 @@ function AssistantConversationInner({
                 tool: tool.toolName,
                 toolCallId,
                 output: { approved: true, result },
-              } as Parameters<typeof addToolOutput>[0])
+              })
             }}
             onDecline={() =>
               addToolOutput({
@@ -731,7 +729,7 @@ function AssistantConversationInner({
                   declined: true,
                   reason: 'The user declined this action.',
                 },
-              } as Parameters<typeof addToolOutput>[0])
+              })
             }
           />
         )

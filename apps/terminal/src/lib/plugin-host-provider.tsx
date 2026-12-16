@@ -61,9 +61,7 @@ export function PluginHostProvider({
   // subscription tier as returned by the entitlements endpoint. This correctly
   // gives us the user's tier without a dedicated tier API.
   const userTier = useMemo(() => {
-    const access = pluginManager.getCapabilityAccess(
-      'market-data:discovery' as CapabilityId,
-    )
+    const access = pluginManager.getCapabilityAccess('market-data:discovery')
     return access.currentAccessLevel ?? null
     // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
   }, [pluginManager, pluginStateVersion])

@@ -92,7 +92,7 @@ export function usePriceImpactTiers(
 
   return sizes.map((usd, index) => {
     const result = results[index]
-    const quote = (result?.data ?? null) as SwapRouteQuote | null
+    const quote = result?.data ?? null
     return {
       usd,
       // The aggregator's own figure first; the mid comparison only as the

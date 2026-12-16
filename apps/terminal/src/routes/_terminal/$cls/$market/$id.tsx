@@ -185,7 +185,7 @@ function ChartTerminalPage() {
   const marketCreds = credentials.filter((c) => c.market === ref.market)
   const initialWallet =
     marketCreds.length === 1
-      ? { walletId: marketCreds[0]!.id, market: ref.market }
+      ? { walletId: marketCreds[0].id, market: ref.market }
       : null
 
   // A prediction pair is an EVENT, and an event has no single book to stream:

@@ -282,5 +282,5 @@ export function withMexcQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
     }
   }
 
-  return MexcBridge as unknown as CcxtExchangeCtor
+  return MexcBridge
 }

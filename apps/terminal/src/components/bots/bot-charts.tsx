@@ -188,7 +188,7 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
               content={
                 <ChartTooltipContent
                   labelFormatter={(_label, rows) =>
-                    pointLabel(rows as TooltipRows, 'ts', true)
+                    pointLabel(rows, 'ts', true)
                   }
                   formatter={(value) => (
                     <span className="font-mono tabular-nums">
@@ -252,7 +252,7 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
                 content={
                   <ChartTooltipContent
                     labelFormatter={(_label, rows) =>
-                      pointLabel(rows as TooltipRows, 'ts', true)
+                      pointLabel(rows, 'ts', true)
                     }
                     formatter={(value) => (
                       <span className="font-mono tabular-nums">
@@ -316,7 +316,7 @@ export const BotCharts = memo(function BotCharts({ trades }: BotChartsProps) {
                 content={
                   <ChartTooltipContent
                     labelFormatter={(_label, rows) =>
-                      pointLabel(rows as TooltipRows, 'day', false)
+                      pointLabel(rows, 'day', false)
                     }
                     // Formatted rather than left to the default: the default
                     // row drops falsy values, so a quiet day would pop a

@@ -867,7 +867,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
 
           pluginManager.setContext({
             market: venueMarket,
-            mode: cred.mode as 'paper' | 'live',
+            mode: cred.mode,
             country: getCountrySetting(),
           })
 
@@ -879,11 +879,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               (data) => {
                 const order = data as NormalizedOrderUpdate
                 if (!order?.orderId) return
-                recordOrderEvent(
-                  order,
-                  venueMarket,
-                  cred.mode as 'paper' | 'live',
-                )
+                recordOrderEvent(order, venueMarket, cred.mode)
 
                 // Feed realized PnL from this fill into the daily-loss guard.
                 // Only live-stream fills are counted — REST history backfill is
@@ -923,11 +919,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               ]
               for (const order of orders) {
                 if (!order.orderId) continue
-                recordOrderEvent(
-                  order,
-                  venueMarket,
-                  cred.mode as 'paper' | 'live',
-                )
+                recordOrderEvent(order, venueMarket, cred.mode)
               }
             })
             .catch((err) =>
