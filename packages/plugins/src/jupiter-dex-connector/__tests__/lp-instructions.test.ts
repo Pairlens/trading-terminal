@@ -46,10 +46,9 @@ import {
 } from '../lp-layouts'
 import type { DecodeAddress, DeriveAddress } from '../lp-instructions'
 
-const derive: DeriveAddress = (seeds, programId) =>
-  PublicKey.findProgramAddressSync(
-    seeds.map((seed) => Buffer.from(seed)),
-    new PublicKey(programId),
+const derive: DeriveAddress = async (seeds, programId) =>
+  (
+    await PublicKey.findProgramAddress(seeds, new PublicKey(programId))
   )[0].toBase58()
 const decode: DecodeAddress = (address) => new PublicKey(address).toBytes()
 
@@ -131,10 +130,10 @@ describe('argument encoding', () => {
 })
 
 describe('address derivation, against live mainnet accounts', () => {
-  test('Orca position PDA', () => {
+  test('Orca position PDA', async () => {
     // The position account this repo's fee fixture was captured from.
     expect(
-      positionPda(
+      await positionPda(
         derive,
         decode,
         'orca-whirlpool',
@@ -143,9 +142,9 @@ describe('address derivation, against live mainnet accounts', () => {
     ).toBe('EgbNG2x3Lu377grW5pLd9856xJZxsRC9yD9hmJwUoPv')
   })
 
-  test('Raydium position PDA: same seeds, different program', () => {
+  test('Raydium position PDA: same seeds, different program', async () => {
     expect(
-      positionPda(
+      await positionPda(
         derive,
         decode,
         'raydium-clmm',
@@ -154,9 +153,9 @@ describe('address derivation, against live mainnet accounts', () => {
     ).toBe('61w9LnqxwJeakEnviTFb3nr4Gjd6Y3SM17h7w6w8ta1R')
   })
 
-  test('Orca tick array: seeded with the decimal STRING of the start index', () => {
+  test('Orca tick array: seeded with the decimal STRING of the start index', async () => {
     expect(
-      tickArrayPda(derive, decode, {
+      await tickArrayPda(derive, decode, {
         protocol: 'orca-whirlpool',
         pool: 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE',
         tick: -25836,
@@ -165,7 +164,7 @@ describe('address derivation, against live mainnet accounts', () => {
     ).toBe('ChxrcGgr1UNLhgE6bge26EQRwDzbv9Q6co5ea12no6JP')
   })
 
-  test('Raydium tick arrays: seeded with BIG-endian bytes', () => {
+  test('Raydium tick arrays: seeded with BIG-endian bytes', async () => {
     // Both addresses appear as tick_array_lower / tick_array_upper in a real
     // Raydium increase_liquidity_v2 on this pool.
     const args = {
@@ -173,20 +172,20 @@ describe('address derivation, against live mainnet accounts', () => {
       pool: '3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv',
       tickSpacing: 1,
     }
-    expect(tickArrayPda(derive, decode, { ...args, tick: -25890 })).toBe(
+    expect(await tickArrayPda(derive, decode, { ...args, tick: -25890 })).toBe(
       'EpZdFLNpsAqfa9ZXmjbMpbsdTjcdwGvK7iJxbwAExTMH',
     )
-    expect(tickArrayPda(derive, decode, { ...args, tick: -25729 })).toBe(
+    expect(await tickArrayPda(derive, decode, { ...args, tick: -25729 })).toBe(
       '12EagwvkiBz5wiRaPZg2rViGSuZF344ff4FiTAfE79z2',
     )
   })
 
-  test('Raydium protocol position: seeded with LITTLE-endian bytes', () => {
+  test('Raydium protocol position: seeded with LITTLE-endian bytes', async () => {
     // The opposite byte order from the tick array above, in the same program.
     // This address is the `protocol_position` of a real mainnet increase; the
     // big-endian derivation produces an account that does not exist.
     expect(
-      raydiumProtocolPositionPda(derive, decode, {
+      await raydiumProtocolPositionPda(derive, decode, {
         pool: '3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv',
         tickLower: -25890,
         tickUpper: -25729,
@@ -194,10 +193,10 @@ describe('address derivation, against live mainnet accounts', () => {
     ).toBe('J1fHMWLTDfNSYfwpH9gBc9DESHqfWhSRu4dL1tQaVJ7W')
   })
 
-  test('associated token address, and the token program is part of the seed', () => {
+  test('associated token address, and the token program is part of the seed', async () => {
     // A live USDC account of a large mainnet wallet.
     expect(
-      associatedTokenAddress(derive, decode, {
+      await associatedTokenAddress(derive, decode, {
         owner: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',
         mint: USDC,
         tokenProgram: TOKEN_PROGRAM_ID,
@@ -207,7 +206,7 @@ describe('address derivation, against live mainnet accounts', () => {
     // Same owner, same mint, Token-2022: a DIFFERENT address, which is why the
     // program has to come from the mint rather than be assumed.
     expect(
-      associatedTokenAddress(derive, decode, {
+      await associatedTokenAddress(derive, decode, {
         owner: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',
         mint: USDC,
         tokenProgram: TOKEN_2022_PROGRAM_ID,
@@ -215,12 +214,12 @@ describe('address derivation, against live mainnet accounts', () => {
     ).not.toBe('FGETo8T8wMcN2wCjav8VK6eh3dLk63evNDPxzLSJra8B')
   })
 
-  test('the position NFT of a real Orca position is at its canonical ATA', () => {
+  test('the position NFT of a real Orca position is at its canonical ATA', async () => {
     // The ownership proof in `lp-writer` requires exactly this, so it is worth
     // pinning: `position_token_account` in a real mainnet collect_fees_v2 is the
     // holder's Token-2022 associated account for the position mint.
     expect(
-      associatedTokenAddress(derive, decode, {
+      await associatedTokenAddress(derive, decode, {
         owner: '7k5WLRVYcMCg6LFXLrhFs8656HWyQkfi9UjmDbnniQdh',
         mint: '5DM3KSAsJQi63gP7Y2cS1zMKCjmp4F7NhMUrvPQNcyEd',
         tokenProgram: TOKEN_2022_PROGRAM_ID,

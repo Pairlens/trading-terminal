@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 import {
   Keypair,
+  PublicKey,
   SystemProgram,
   TransactionMessage,
   VersionedTransaction,
@@ -16,10 +17,33 @@ import {
   validateQuote,
   validateSwapExecution,
 } from '../swap-executor'
+import { bytesToBase64 } from '../../lib/base64'
 import { clearTokenCache } from '../token-registry'
 import type { JupiterQuote } from '../types'
+import type { Blockhash } from '@solana/web3.js'
 
 const SOL_MINT = 'So11111111111111111111111111111111111111112'
+
+/** A random address, for slots that only need to be some other key. */
+function dummyKey(): PublicKey {
+  return new PublicKey(crypto.getRandomValues(new Uint8Array(32)))
+}
+
+/** An unsigned v0 transfer, base64, shaped like a Jupiter swap response. */
+function buildUnsignedBase64(payer: Keypair): string {
+  const message = new TransactionMessage({
+    payerKey: payer.publicKey,
+    recentBlockhash: dummyKey().toBase58() as string as Blockhash,
+    instructions: [
+      SystemProgram.transfer({
+        fromPubkey: payer.publicKey,
+        toPubkey: dummyKey(),
+        lamports: 1_000n,
+      }),
+    ],
+  }).compileToV0Message()
+  return bytesToBase64(new VersionedTransaction(message).serialize())
+}
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 
 type Captured = { url: string; body: unknown }
@@ -202,26 +226,9 @@ describe('validateQuote — anchors the quote to the user request', () => {
 })
 
 describe('executeSwap — refuses to sign foreign transactions', () => {
-  function buildUnsignedBase64(payer: Keypair): string {
-    const message = new TransactionMessage({
-      payerKey: payer.publicKey,
-      recentBlockhash: payer.publicKey.toBase58(),
-      instructions: [
-        SystemProgram.transfer({
-          fromPubkey: payer.publicKey,
-          toPubkey: Keypair.generate().publicKey,
-          lamports: 1_000,
-        }),
-      ],
-    }).compileToV0Message()
-    return Buffer.from(new VersionedTransaction(message).serialize()).toString(
-      'base64',
-    )
-  }
-
   it('rejects a transaction whose fee payer is not the wallet', async () => {
-    const wallet = Keypair.generate()
-    const attacker = Keypair.generate()
+    const wallet = await Keypair.generate()
+    const attacker = await Keypair.generate()
     stubFetchRoutes([
       {
         match: 'swap/v1/swap',
@@ -242,7 +249,7 @@ describe('executeSwap — refuses to sign foreign transactions', () => {
   })
 
   it('rejects an unparseable transaction payload', async () => {
-    const wallet = Keypair.generate()
+    const wallet = await Keypair.generate()
     stubFetchRoutes([
       {
         match: 'swap/v1/swap',
@@ -263,7 +270,7 @@ describe('executeSwap — refuses to sign foreign transactions', () => {
     stubFetchRoutes([{ match: 'swap/v1/swap', json: {} }])
     const res = await executeSwap(
       QUOTE_JSON,
-      Keypair.generate().publicKey.toBase58(),
+      (await Keypair.generate()).publicKey.toBase58(),
       async () => null,
       'http://localhost:0',
     )
@@ -272,7 +279,7 @@ describe('executeSwap — refuses to sign foreign transactions', () => {
   })
 
   it('proceeds to key retrieval once the transaction passes the checks', async () => {
-    const wallet = Keypair.generate()
+    const wallet = await Keypair.generate()
     stubFetchRoutes([
       {
         match: 'swap/v1/swap',
@@ -344,25 +351,8 @@ describe('swap execution options', () => {
 })
 
 describe('executeSwap — lanes', () => {
-  function buildUnsignedBase64(payer: Keypair): string {
-    const message = new TransactionMessage({
-      payerKey: payer.publicKey,
-      recentBlockhash: payer.publicKey.toBase58(),
-      instructions: [
-        SystemProgram.transfer({
-          fromPubkey: payer.publicKey,
-          toPubkey: Keypair.generate().publicKey,
-          lamports: 1_000,
-        }),
-      ],
-    }).compileToV0Message()
-    return Buffer.from(new VersionedTransaction(message).serialize()).toString(
-      'base64',
-    )
-  }
-
   it('builds the swap with the tip and refuses to fall back on the secure lane', async () => {
-    const wallet = Keypair.generate()
+    const wallet = await Keypair.generate()
     const { calls } = stubFetchRoutes([
       {
         match: 'swap/v1/swap',
@@ -402,7 +392,7 @@ describe('executeSwap — lanes', () => {
   })
 
   it('refuses a tipped lane before any request when the tip is missing', async () => {
-    const wallet = Keypair.generate()
+    const wallet = await Keypair.generate()
     const { calls } = stubFetchRoutes([])
     const res = await executeSwap(
       QUOTE_JSON,
@@ -417,7 +407,7 @@ describe('executeSwap — lanes', () => {
   })
 
   it('sends the priority level shape on the public lane', async () => {
-    const wallet = Keypair.generate()
+    const wallet = await Keypair.generate()
     const { calls } = stubFetchRoutes([
       {
         match: 'swap/v1/swap',

@@ -135,7 +135,12 @@ export async function deriveSolanaAddress(
 ): Promise<string> {
   const { Keypair } = await import('@solana/web3.js')
   const bs58 = await import('bs58')
-  const keypair = Keypair.fromSecretKey(bs58.default.decode(privateKeyBase58))
+  // web3.js 3 imports the key into WebCrypto Ed25519, so this is async and
+  // also checks that the 32-byte public half really belongs to the private
+  // half (a mismatched 64-byte key throws instead of yielding a wrong address).
+  const keypair = await Keypair.fromSecretKey(
+    bs58.default.decode(privateKeyBase58),
+  )
   return keypair.publicKey.toBase58()
 }
 

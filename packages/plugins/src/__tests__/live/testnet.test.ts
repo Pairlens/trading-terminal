@@ -41,12 +41,14 @@ import {
 } from '@solana/web3.js'
 import bs58 from 'bs58'
 
+import { bytesToBase64 } from '../../lib/base64'
 import { signBase64Transaction } from '../../jupiter-dex-connector/tx-signer'
 import { fetchBalances as fetchSolanaBalances } from '../../jupiter-dex-connector/balance-client'
 import { fetchBalances as fetchEvmBalances } from '../../evm-dex-connector/balance-client'
 import { ERC20_ABI } from '../../evm-dex-connector/swap-executor'
 import { getViemChain } from '../../evm-dex-connector/chains'
 import type { EvmChainConfig } from '../../evm-dex-connector/chains'
+import type { Blockhash } from '@solana/web3.js'
 
 const LIVE = process.env['PAIRLENS_LIVE_TESTNET'] === '1'
 
@@ -78,8 +80,8 @@ const SEPOLIA_CHAIN: EvmChainConfig = {
 /** Build the unsigned base64 v0 transaction shape the Jupiter APIs return. */
 function buildUnsignedTransfer(
   payer: Keypair,
-  recentBlockhash: string,
-  lamports: number,
+  recentBlockhash: Blockhash,
+  lamports: bigint,
 ): string {
   const message = new TransactionMessage({
     payerKey: payer.publicKey,
@@ -92,9 +94,7 @@ function buildUnsignedTransfer(
       }),
     ],
   }).compileToV0Message()
-  return Buffer.from(new VersionedTransaction(message).serialize()).toString(
-    'base64',
-  )
+  return bytesToBase64(new VersionedTransaction(message).serialize())
 }
 
 describe.skipIf(!LIVE)('testnet machinery verification', () => {
@@ -102,10 +102,10 @@ describe.skipIf(!LIVE)('testnet machinery verification', () => {
   describe('Solana devnet', () => {
     it('devnet accepts our signatures (simulateTransaction sigVerify)', async () => {
       const conn = new Connection(DEVNET_RPC, 'confirmed')
-      const payer = Keypair.generate()
+      const payer = await Keypair.generate()
       const { blockhash } = await conn.getLatestBlockhash()
 
-      const unsigned = buildUnsignedTransfer(payer, blockhash, 1_000)
+      const unsigned = buildUnsignedTransfer(payer, blockhash, 1_000n)
       const { tx } = await signBase64Transaction(
         unsigned,
         bs58.encode(payer.secretKey),
@@ -127,7 +127,7 @@ describe.skipIf(!LIVE)('testnet machinery verification', () => {
     }, 30_000)
 
     it('SPL balance machinery runs against the devnet RPC', async () => {
-      const address = Keypair.generate().publicKey.toBase58()
+      const address = (await Keypair.generate()).publicKey.toBase58()
       const balances = await fetchSolanaBalances(address, DEVNET_RPC)
       // Fresh account: native SOL entry present at zero, no token accounts
       expect(balances.length).toBeGreaterThanOrEqual(1)
@@ -142,9 +142,9 @@ describe.skipIf(!LIVE)('testnet machinery verification', () => {
       const envKey = process.env['PAIRLENS_TESTNET_SOLANA_KEY']
       let payer: Keypair
       if (envKey) {
-        payer = Keypair.fromSecretKey(bs58.decode(envKey))
+        payer = await Keypair.fromSecretKey(bs58.decode(envKey))
       } else {
-        payer = Keypair.generate()
+        payer = await Keypair.generate()
         try {
           const sig = await conn.requestAirdrop(
             payer.publicKey,
@@ -161,7 +161,7 @@ describe.skipIf(!LIVE)('testnet machinery verification', () => {
       }
 
       const balance = await conn.getBalance(payer.publicKey)
-      if (balance < 10_000) {
+      if (balance < 10_000n) {
         console.warn('  ⚠ devnet key has no SOL — funded e2e skipped')
         return
       }
@@ -170,14 +170,14 @@ describe.skipIf(!LIVE)('testnet machinery verification', () => {
       // sign → sendRawTransaction → confirmTransaction
       const { blockhash, lastValidBlockHeight } =
         await conn.getLatestBlockhash()
-      const unsigned = buildUnsignedTransfer(payer, blockhash, 1_000)
+      const unsigned = buildUnsignedTransfer(payer, blockhash, 1_000n)
       const { tx } = await signBase64Transaction(
         unsigned,
         bs58.encode(payer.secretKey),
       )
       const signature = await conn.sendRawTransaction(tx.serialize(), {
         skipPreflight: false,
-        maxRetries: 3,
+        maxRetries: 3n,
       })
       const confirmation = await conn.confirmTransaction(
         { signature, blockhash, lastValidBlockHeight },

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { base64ToBytes } from '../lib/base64'
 import { resolvePairMints } from './token-registry'
 import type { JupiterQuote } from './types'
 import type { SwapExecution } from '@pairlens/market-engine/types'
@@ -273,7 +274,7 @@ export async function executeSwap(
     let unsigned
     try {
       unsigned = VersionedTransaction.deserialize(
-        Buffer.from(swapTransaction, 'base64'),
+        base64ToBytes(swapTransaction),
       )
     } catch {
       return {
@@ -313,7 +314,7 @@ export async function executeSwap(
     if (mev === 'off') {
       signature = await connection.sendRawTransaction(tx.serialize(), {
         skipPreflight: false,
-        maxRetries: 3,
+        maxRetries: 3n,
       })
     } else if (mev === 'reduced') {
       try {
@@ -326,7 +327,7 @@ export async function executeSwap(
         )
         signature = await connection.sendRawTransaction(tx.serialize(), {
           skipPreflight: false,
-          maxRetries: 3,
+          maxRetries: 3n,
         })
       }
     } else {

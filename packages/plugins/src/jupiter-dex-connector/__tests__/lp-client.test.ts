@@ -59,26 +59,26 @@ describe('position PDA derivation', () => {
   // computation instead of a program-account scan. If either ever changes,
   // every position silently disappears — so it is asserted against the real
   // pair of (mint, account) captured from mainnet.
-  test('Orca: PDA(["position", mint]) is the account the fixture came from', () => {
-    const [pda] = PublicKey.findProgramAddressSync(
+  test('Orca: PDA(["position", mint]) is the account the fixture came from', async () => {
+    const [pda] = await PublicKey.findProgramAddress(
       [
-        Buffer.from(POSITION_PDA_SEED),
-        new PublicKey(ORCA_POSITION_MINT).toBuffer(),
+        new TextEncoder().encode(POSITION_PDA_SEED),
+        new PublicKey(ORCA_POSITION_MINT).toBytes(),
       ],
       new PublicKey(ORCA_WHIRLPOOL_PROGRAM_ID),
     )
-    expect(pda.toBase58()).toBe(ORCA_POSITION_FIXTURE.address)
+    expect(pda.toString()).toBe(ORCA_POSITION_FIXTURE.address)
   })
 
-  test('Raydium: same seeds, its own program', () => {
-    const [pda] = PublicKey.findProgramAddressSync(
+  test('Raydium: same seeds, its own program', async () => {
+    const [pda] = await PublicKey.findProgramAddress(
       [
-        Buffer.from(POSITION_PDA_SEED),
-        new PublicKey(RAYDIUM_POSITION_MINT).toBuffer(),
+        new TextEncoder().encode(POSITION_PDA_SEED),
+        new PublicKey(RAYDIUM_POSITION_MINT).toBytes(),
       ],
       new PublicKey(RAYDIUM_CLMM_PROGRAM_ID),
     )
-    expect(pda.toBase58()).toBe(RAYDIUM_POSITION_FIXTURE.address)
+    expect(pda.toString()).toBe(RAYDIUM_POSITION_FIXTURE.address)
   })
 })
 

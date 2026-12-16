@@ -24,6 +24,7 @@ import {
 } from '@solana/web3.js'
 import bs58 from 'bs58'
 
+import { bytesToBase64 } from '../../lib/base64'
 import {
   LAMPORT_HEADROOM,
   SYSTEM_PROGRAM_ID,
@@ -41,10 +42,16 @@ import type {
   WalletStateSnapshot,
 } from '../solana-executor'
 import type { LifiRoute } from '../quote-client'
+import type { Blockhash } from '@solana/web3.js'
 
 const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 const MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+
+/** A random address, for slots that only need to be some other key. */
+function dummyKey(): PublicKey {
+  return new PublicKey(crypto.getRandomValues(new Uint8Array(32)))
+}
 
 function hexOf(base58: string): string {
   let out = ''
@@ -84,7 +91,7 @@ function tokenAccountBytes(opts: {
 }
 
 describe('decodeTokenAccount', () => {
-  const owner = Keypair.generate().publicKey.toBase58()
+  const owner = dummyKey().toBase58()
 
   it('reads mint, owner and amount off the fixed offsets', () => {
     const view = decodeTokenAccount(
@@ -98,7 +105,7 @@ describe('decodeTokenAccount', () => {
   })
 
   it('reads the optional delegate and close authority when set', () => {
-    const delegate = Keypair.generate().publicKey.toBase58()
+    const delegate = dummyKey().toBase58()
     const view = decodeTokenAccount(
       tokenAccountBytes({
         mint: USDC_MINT,
@@ -122,8 +129,8 @@ describe('decodeTokenAccount', () => {
 // ── pure: the transaction shape ──────────────────────────────────────
 
 describe('validateSolanaTransactionShape', () => {
-  const wallet = Keypair.generate().publicKey.toBase58()
-  const other = Keypair.generate().publicKey.toBase58()
+  const wallet = dummyKey().toBase58()
+  const other = dummyKey().toBase58()
 
   function shape(signers: Array<{ address: string | null; signed: boolean }>) {
     return {
@@ -226,7 +233,7 @@ describe('validateSolanaTransactionShape', () => {
 
 // ── pure: the balance deltas ─────────────────────────────────────────
 
-const WALLET_HEX = hexOf(Keypair.generate().publicKey.toBase58())
+const WALLET_HEX = hexOf(dummyKey().toBase58())
 
 function token(over: Partial<TokenAccountView> = {}): TokenAccountView {
   return {
@@ -383,7 +390,7 @@ describe('checkSimulatedDeltas — SPL sends', () => {
 })
 
 describe('checkSimulatedDeltas — custody', () => {
-  const stranger = hexOf(Keypair.generate().publicKey.toBase58())
+  const stranger = hexOf(dummyKey().toBase58())
 
   it('refuses a token account that changed owner', () => {
     const result = deltas({
@@ -440,6 +447,14 @@ describe('simulationFailureMessage', () => {
     expect(message).toContain('custom program error')
     expect(message).toContain('Nothing was sent')
   })
+
+  it('survives the bigint integers web3.js 3 reads off the RPC', () => {
+    const message = simulationFailureMessage(
+      { InstructionError: [2n, { Custom: 6001n }] },
+      [],
+    )
+    expect(message).toContain('"Custom":6001')
+  })
 })
 
 // ── the whole path, against a faked RPC ──────────────────────────────
@@ -485,7 +500,7 @@ function fakeRpc(state: FakeState): SolanaRpcFacade {
             return {
               lamports: post.lamports,
               owner: post.owner.toBase58(),
-              data: [Buffer.from(post.data).toString('base64'), 'base64'],
+              data: [bytesToBase64(post.data), 'base64'],
             }
           }),
         },
@@ -496,7 +511,7 @@ function fakeRpc(state: FakeState): SolanaRpcFacade {
       return 'signature-base58'
     },
     async getLatestBlockhash() {
-      return { blockhash: SYSTEM_PROGRAM_ID, lastValidBlockHeight: 1 }
+      return { blockhash: SYSTEM_PROGRAM_ID, lastValidBlockHeight: 1n }
     },
     async confirmTransaction() {
       return { value: { err: null } }
@@ -534,12 +549,12 @@ function buildTx(opts: {
   ]
   const message = new TransactionMessage({
     payerKey: opts.payer,
-    recentBlockhash: SYSTEM_PROGRAM_ID,
+    recentBlockhash: SYSTEM_PROGRAM_ID as Blockhash,
     instructions: [
       new TransactionInstruction({
         keys,
         programId: new PublicKey(MEMO_PROGRAM),
-        data: Buffer.from('bridge'),
+        data: new TextEncoder().encode('bridge'),
       }),
     ],
   }).compileToV0Message()
@@ -569,7 +584,7 @@ function route(
     },
     tx: {
       kind: 'svm',
-      serializedTransaction: Buffer.from(tx.serialize()).toString('base64'),
+      serializedTransaction: bytesToBase64(tx.serialize()),
     },
     approvalAddress: null,
     fromToken: {
@@ -583,8 +598,8 @@ function route(
   }
 }
 
-function harness(over: Partial<FakeState> = {}) {
-  const wallet = Keypair.generate()
+async function harness(over: Partial<FakeState> = {}) {
+  const wallet = await Keypair.generate()
   const address = wallet.publicKey.toBase58()
   const state: FakeState = {
     calls: [],
@@ -614,7 +629,7 @@ function harness(over: Partial<FakeState> = {}) {
 
 describe('runSolanaBridgeTransfer', () => {
   it('signs and sends a transfer whose dry run adds up', async () => {
-    const h = harness()
+    const h = await harness()
     const result = await runSolanaBridgeTransfer({
       route: route(buildTx({ payer: h.wallet.publicKey })),
       walletAddress: h.address,
@@ -631,7 +646,7 @@ describe('runSolanaBridgeTransfer', () => {
   it('fetches the key only after the dry run has passed', async () => {
     // The ordering IS the guarantee. A refusal that fires after the key was
     // fetched has already handed a compromised response the thing it wanted.
-    const h = harness()
+    const h = await harness()
     await runSolanaBridgeTransfer({
       route: route(buildTx({ payer: h.wallet.publicKey })),
       walletAddress: h.address,
@@ -645,8 +660,8 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses a foreign fee payer without touching the network', async () => {
-    const h = harness()
-    const stranger = Keypair.generate()
+    const h = await harness()
+    const stranger = await Keypair.generate()
     const result = await runSolanaBridgeTransfer({
       route: route(buildTx({ payer: stranger.publicKey })),
       walletAddress: h.address,
@@ -661,12 +676,12 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses a co-signer who has not signed the transaction yet', async () => {
-    const h = harness()
+    const h = await harness()
     const result = await runSolanaBridgeTransfer({
       route: route(
         buildTx({
           payer: h.wallet.publicKey,
-          extraSigner: Keypair.generate().publicKey,
+          extraSigner: dummyKey(),
         }),
       ),
       walletAddress: h.address,
@@ -682,13 +697,13 @@ describe('runSolanaBridgeTransfer', () => {
 
   it('signs alongside a co-signer who already committed', async () => {
     // Exactly the Mayan shape: two required signers, theirs already filled in.
-    const h = harness()
-    const cosigner = Keypair.generate()
+    const h = await harness()
+    const cosigner = await Keypair.generate()
     const tx = buildTx({
       payer: h.wallet.publicKey,
       extraSigner: cosigner.publicKey,
     })
-    tx.sign([cosigner])
+    await tx.sign([cosigner])
     const result = await runSolanaBridgeTransfer({
       route: route(tx),
       walletAddress: h.address,
@@ -701,7 +716,9 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses when the dry run fails, and says what the chain said', async () => {
-    const h = harness({ simulateErr: { InstructionError: [1, 'Custom'] } })
+    const h = await harness({
+      simulateErr: { InstructionError: [1, 'Custom'] },
+    })
     const result = await runSolanaBridgeTransfer({
       route: route(buildTx({ payer: h.wallet.publicKey })),
       walletAddress: h.address,
@@ -717,7 +734,7 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses when the dry run says the wallet loses too much', async () => {
-    const h = harness()
+    const h = await harness()
     h.state.postAccounts.set(
       h.address,
       account({ lamports: 1, owner: SYSTEM_PROGRAM_ID }),
@@ -736,8 +753,8 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses one of your token accounts under an unpinned token program', async () => {
-    const h = harness()
-    const ata = Keypair.generate().publicKey
+    const h = await harness()
+    const ata = dummyKey()
     h.state.preAccounts.set(
       ata.toBase58(),
       account({
@@ -764,8 +781,8 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses a private key that derives to a different account', async () => {
-    const h = harness()
-    const stranger = Keypair.generate()
+    const h = await harness()
+    const stranger = await Keypair.generate()
     const result = await runSolanaBridgeTransfer({
       route: route(buildTx({ payer: h.wallet.publicKey })),
       walletAddress: h.address,
@@ -779,7 +796,7 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses an EVM route handed to the Solana executor', async () => {
-    const h = harness()
+    const h = await harness()
     const evmRoute = route(buildTx({ payer: h.wallet.publicKey }), {
       tx: { kind: 'evm', to: '0x1', data: '0x2', value: null, chainId: 1 },
     })
@@ -795,7 +812,7 @@ describe('runSolanaBridgeTransfer', () => {
   })
 
   it('refuses an unparseable transaction', async () => {
-    const h = harness()
+    const h = await harness()
     const bad = route(buildTx({ payer: h.wallet.publicKey }), {
       tx: { kind: 'svm', serializedTransaction: 'AAAA' },
     })

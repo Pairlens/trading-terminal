@@ -50,11 +50,13 @@
  * transaction that lands in a different state can behave differently. The bound
  * is on the transfer's own accounts, not on the whole cluster.
  */
+import { base64ToBytes } from '../lib/base64'
 import { isNativeToken } from './quote-client'
 import type { LifiRoute } from './quote-client'
 import type { BridgeExecutionResult } from '@pairlens/shared/instrument-types'
 import type {
   AddressLookupTableAccount,
+  Blockhash,
   PublicKey,
   VersionedTransaction,
 } from '@solana/web3.js'
@@ -368,20 +370,28 @@ export function simulationFailureMessage(
   logs: Array<string> | null | undefined,
 ): string {
   const tail = (logs ?? []).slice(-3).join(' | ')
-  const reason = typeof err === 'string' ? err : JSON.stringify(err)
+  // web3.js 3 reads RPC integers as bigint, and JSON.stringify throws on one,
+  // which would replace the program's reason with a serializer error.
+  const reason =
+    typeof err === 'string'
+      ? err
+      : JSON.stringify(err, (_key, value: unknown) =>
+          typeof value === 'bigint' ? Number(value) : value,
+        )
   return `The transfer failed a dry run on Solana (${reason})${tail ? `: ${tail}` : ''}. Nothing was sent.`
 }
 
 /** An account as the RPC reports it. Structural, so a fake is a plain object. */
 export type RpcAccountInfo = {
-  lamports: number
+  /** A bigint from web3.js 3; fakes may still pass a number. */
+  lamports: number | bigint
   data: Uint8Array
   owner: { toBase58: () => string }
 }
 
 /** The simulated account state, in either encoding web3.js may hand back. */
 export type RpcSimulatedAccount = {
-  lamports: number
+  lamports: number | bigint
   owner: unknown
   data: Array<string> | Uint8Array
 } | null
@@ -418,17 +428,17 @@ export type SolanaRpcFacade = {
   }>
   sendRawTransaction: (
     raw: Uint8Array,
-    opts: { skipPreflight: boolean; maxRetries: number },
+    opts: { skipPreflight: boolean; maxRetries: bigint },
   ) => Promise<string>
   getLatestBlockhash: () => Promise<{
     blockhash: string
-    lastValidBlockHeight: number
+    lastValidBlockHeight: bigint
   }>
   confirmTransaction: (
     strategy: {
       signature: string
       blockhash: string
-      lastValidBlockHeight: number
+      lastValidBlockHeight: bigint
     },
     commitment: 'confirmed',
   ) => Promise<{ value: { err: unknown } }>
@@ -464,8 +474,13 @@ export async function executeSolanaBridgeTransfer(
           connection.simulateTransaction(tx, config),
         sendRawTransaction: (raw, o) => connection.sendRawTransaction(raw, o),
         getLatestBlockhash: () => connection.getLatestBlockhash(),
+        // The blockhash came from this same connection's getLatestBlockhash,
+        // so restoring web3.js's Blockhash brand here is a known-true cast.
         confirmTransaction: (strategy, commitment) =>
-          connection.confirmTransaction(strategy, commitment),
+          connection.confirmTransaction(
+            { ...strategy, blockhash: strategy.blockhash as Blockhash },
+            commitment,
+          ),
       },
     })
   } catch (err) {
@@ -501,7 +516,7 @@ export async function runSolanaBridgeTransfer(
     let tx
     try {
       tx = VersionedTransaction.deserialize(
-        Buffer.from(route.tx.serializedTransaction, 'base64'),
+        base64ToBytes(route.tx.serializedTransaction),
       )
     } catch {
       return {
@@ -529,8 +544,11 @@ export async function runSolanaBridgeTransfer(
     // Resolve every account the transaction can write to, address tables
     // included. An unresolvable table is a refusal: an account list we cannot
     // enumerate is a transaction we cannot bound.
+    // A v1 message (SIMD-0385) cannot carry address tables at all.
+    const lookups =
+      'addressTableLookups' in tx.message ? tx.message.addressTableLookups : []
     const lookupAccounts = []
-    for (const lookup of tx.message.addressTableLookups) {
+    for (const lookup of lookups) {
       const table = await rpc.getAddressLookupTable(lookup.accountKey)
       if (!table.value) {
         return {
@@ -642,7 +660,7 @@ export async function runSolanaBridgeTransfer(
       }
       if (!account) continue
       const raw = Array.isArray(account.data)
-        ? Buffer.from(account.data[0], 'base64')
+        ? base64ToBytes(account.data[0])
         : account.data
       const decoded = decodeTokenAccount(raw)
       if (decoded) post.tokens.set(address, decoded)
@@ -673,8 +691,8 @@ export async function runSolanaBridgeTransfer(
     const bs58 = await import('bs58')
     let derived: string
     try {
-      derived = Keypair.fromSecretKey(
-        bs58.default.decode(privateKey),
+      derived = (
+        await Keypair.fromSecretKey(bs58.default.decode(privateKey))
       ).publicKey.toBase58()
     } catch {
       return { success: false, error: 'Wallet private key is unreadable' }
@@ -692,7 +710,7 @@ export async function runSolanaBridgeTransfer(
 
     const signature = await rpc.sendRawTransaction(signed.tx.serialize(), {
       skipPreflight: false,
-      maxRetries: 3,
+      maxRetries: 3n,
     })
     const latest = await rpc.getLatestBlockhash()
     const confirmation = await rpc.confirmTransaction(

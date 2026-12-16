@@ -18,14 +18,18 @@ export async function fetchBalances(
     const connection = new Connection(rpcUrl, 'confirmed')
     const pubkey = new PublicKey(walletAddress)
 
-    // Fetch SOL balance
-    const solBalance = await connection.getBalance(pubkey)
+    // Fetch SOL balance. web3.js 3 returns lamports as a bigint; any real
+    // balance fits a double exactly (2^53 lamports is ~9 million SOL), and
+    // the string is what leaves this function anyway.
+    const sol = (
+      Number(await connection.getBalance(pubkey)) / LAMPORTS_PER_SOL
+    ).toFixed(9)
     const balances: Array<NormalizedBalance> = [
       {
         currency: 'SOL',
-        available: (solBalance / LAMPORTS_PER_SOL).toFixed(9),
+        available: sol,
         frozen: '0',
-        total: (solBalance / LAMPORTS_PER_SOL).toFixed(9),
+        total: sol,
       },
     ]
 
