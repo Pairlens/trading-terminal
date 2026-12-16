@@ -12,7 +12,7 @@ The public docs carry the full guide, and this file is the short version of it:
 ## How it works
 
 1. Your plugin's **source** lives here, in the open. Reviewers (and users) see exactly what ships.
-2. On every PR, CI validates the submission: manifest schema, store metadata, capability policy, namespace ownership, and that the source builds under the size cap.
+2. On every PR, CI validates the submission: manifest schema, store metadata, capability policy, namespace ownership, and that the source builds under the size cap. A second check, **Community AI review**, sends the folder to Claude for a security review and posts the verdict and findings as a comment on the PR.
 3. When merged, the official registry **builds your source itself** at startup and signs the resulting bundle with the Pairlens **community key**. The registry never serves bytes it didn't build from this directory.
 4. Terminals install community plugins after the user approves an install sheet that lists what the plugin can see and reach, badged **Community**, and run them **permanently sandboxed**: a Web Worker with a network allowlist from your manifest, and no `eval`, `Function` or remote `import()`. Community plugins can never read credentials, touch other plugins' data, or place trades, and the full-trust grant is never offered.
 
@@ -74,7 +74,7 @@ bunx eslint apps/registry/community/<your-plugin-id>
 
 ## What review does (and doesn't) promise
 
-Maintainer review is a light skim for obvious problems. It is **not a security audit**. The real protections are structural: the sandbox, the network allowlist, the capability policy, the closed list of components a pane is drawn from, and the fact that the registry only serves code built from the source in this folder. Users see a "Community" badge, the plugin's GitHub user, and everything it can see and reach before installing. An update that asks for more runs inside the old grant until the user approves the rest.
+Every submission gets an automated AI security review and a maintainer's read, and its code stays public here for anyone to review. Neither review is **a security audit**: a careful attacker can write code that looks harmless to both. The real protections are structural: the sandbox, the network allowlist, the capability policy, the closed list of components a pane is drawn from, and the fact that the registry only serves code built from the source in this folder. Users see a "Community" badge, the plugin's GitHub user, and everything it can see and reach before installing. An update that asks for more runs inside the old grant until the user approves the rest.
 
 Found a plugin that misbehaves inside the sandbox (misleading data, a listing that lies)? [Open an issue](https://github.com/Pairlens/trading-terminal/issues): delisting is a revert away. Found one that gets out of the sandbox (reads something it should not, reaches a host nobody approved, runs code on the page)? That is a vulnerability in Pairlens: report it privately through [GitHub Security Advisories](https://github.com/Pairlens/trading-terminal/security/advisories/new), not in a public issue.
 

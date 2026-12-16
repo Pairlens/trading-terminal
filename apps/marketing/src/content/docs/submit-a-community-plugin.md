@@ -168,11 +168,16 @@ The full list of capability ids is on the [Plugin SDK](/docs/plugin-sdk) page.
    CI does. Prettier and ESLint run because your folder is part of the repo,
    and the repo's CI checks every file in it.
 
-5. **Open the pull request** from your fork against `main`. Three checks
+5. **Open the pull request** from your fork against `main`. Four checks
    matter:
    - **Community plugins** validates and builds the folders your PR changed,
      and checks the namespace: the `githubUser` in `store.json` must be the
      account that opened the PR.
+   - **Community AI review** sends the folders your PR changed to Claude for a
+     security review and posts the result as a comment on the PR: a verdict
+     (pass, concerns or block) and any findings, each with a file and a line.
+     It goes red on a block, or when it cannot finish, for example on a folder
+     with more than 600 KB of source. Fix what it finds or answer it in the PR.
    - **CI** runs the repo's format, lint, type and test checks.
    - **cla** waits for the Contributor License Agreement. On your first PR the
      bot comments with a one-line instruction, you post it once, and the check
@@ -183,12 +188,13 @@ The full list of capability ids is on the [Plugin SDK](/docs/plugin-sdk) page.
    On a first contribution, GitHub may hold the checks until a maintainer
    approves the run.
 
-6. **Review.** A maintainer skims the source for obvious problems: a listing
-   that misdescribes the plugin, hosts that have nothing to do with what it
-   claims to do, code plainly trying to get around the rules. It is not a
-   security audit, and nothing depends on it being one. The protections are
-   structural, and [community plugin security](/docs/community-plugin-security)
-   walks through each one.
+6. **Review.** A maintainer reads the AI review's findings and the source,
+   looking for obvious problems: a listing that misdescribes the plugin, hosts
+   that have nothing to do with what it claims to do, code plainly trying to
+   get around the rules. Neither review is a security audit, and nothing
+   depends on either being one. The protections are structural, and
+   [community plugin security](/docs/community-plugin-security) walks through
+   each one.
 7. **Merge.** That is the release. The next time the official registry deploys,
    it builds your folder from source, signs the result with the community key,
    and lists it in the Plugin Store with a **Community** badge, your GitHub
