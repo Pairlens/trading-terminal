@@ -4,7 +4,7 @@ description: Seven security guarantees, each with the mechanism that enforces it
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 15 DEC 2026
+updated: 16 DEC 2026
 readTime: 7 min read
 ---
 
@@ -95,6 +95,15 @@ symlinks that could steer resolution. The bundler then runs in a child process
 with an empty environment, so the signing keys are not in reach, and the
 registry refuses any bundle that still imports something at run time. See
 `apps/registry/src/community-policy.ts`.
+
+**Residual risk.** Structure bounds what a community plugin can reach, not what
+it does with what it is given: the pair a pane follows and the plugin's own
+settings can go to any host the user approved for it. Delisting a plugin stops
+new installs and updates, but copies already installed keep running in their
+sandbox until the user removes them. Maintainer review of a submission is a
+skim, not an audit, and none of the guarantees above depend on it.
+[Community plugin security](/docs/community-plugin-security) walks the whole
+path from pull request to pane.
 
 The Python indicator runtime carries the same guard with a fixed allowlist
 instead of a manifest-derived one. See [Python execution](#python-execution).
@@ -191,3 +200,5 @@ does not run it has nothing unpublished in its trust boundary.
 - [How Pairlens works](/docs/architecture)
 - [Publish to the registry](/docs/publish-to-registry) for the publisher side
   of the trust model
+- [Community plugin security](/docs/community-plugin-security) for the
+  community tier, check by check

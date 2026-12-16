@@ -5,12 +5,19 @@ group: builders
 parent: plugin-sdk
 order: 1
 eyebrow: For builders
-updated: 15 DEC 2026
+updated: 16 DEC 2026
 readTime: 4 min read
 ---
 
 import { CodeTabs } from '@/components/docs/mdx/CodeTabs.tsx'
 import Callout from '@/components/docs/mdx/Callout.astro'
+
+<Callout type="note">
+  Building for the community tier? Skip the scaffold: it sets up a React panel
+  for the self-published path, which community plugins cannot use. Copy one of
+  the reference folders instead, as [submit a community
+  plugin](/docs/submit-a-community-plugin) describes.
+</Callout>
 
 ## Scaffold
 
@@ -104,3 +111,5 @@ plugin people uninstall.
 
 - [MarketAdapter API](/docs/marketadapter-api) if you are adding a venue
 - [Publish to the registry](/docs/publish-to-registry) when it is ready to ship
+- [Submit a community plugin](/docs/submit-a-community-plugin) to ship through
+  the community tier instead

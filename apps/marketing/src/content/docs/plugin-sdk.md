@@ -4,8 +4,8 @@ description: Extend Pairlens with capability-based plugins for connectors, AI pr
 group: builders
 order: 1
 eyebrow: For builders
-updated: 15 DEC 2026
-readTime: 4 min read
+updated: 16 DEC 2026
+readTime: 5 min read
 ---
 
 Everything pluggable in Pairlens goes through the same capability-based plugin
@@ -68,12 +68,31 @@ so your bundle stays small and the WebGL chart engine is never duplicated:
 - `@pairlens/ui` (the design system, imported from the package root)
 - `@pairlens/fast-financial-charts` and `@pairlens/fast-financial-charts/react`
 
+## Two ways to ship
+
+**The community tier.** Open a pull request that adds your source to the
+Pairlens repo. The registry builds it, signs it and lists it in every
+terminal's Plugin Store. No key to manage, no upload. Community plugins always
+run in the sandbox, can bring panes, and can never trade. Start at
+[submit a community plugin](/docs/submit-a-community-plugin).
+
+**Self-published.** Sign packages with your own key and serve them from your own
+registry. This is the path for trading connectors, React panels and private
+distribution. See [publish to the registry](/docs/publish-to-registry).
+
 ## In this section
 
 - **[Create a plugin](/docs/create-a-plugin).** Scaffold and run one locally.
 - **[MarketAdapter API](/docs/marketadapter-api).** The interface every
   connector implements.
-- **[Publish to the registry](/docs/publish-to-registry).** Sign and ship.
+- **[Publish to the registry](/docs/publish-to-registry).** Sign and ship with
+  your own key.
+- **[Build a plugin pane](/docs/build-a-plugin-pane).** Give a sandboxed plugin
+  a pane of its own, drawn by the terminal.
+- **[Submit a community plugin](/docs/submit-a-community-plugin).** The folder,
+  the checks and the pull request, from fork to Plugin Store.
+- **[Community plugin security](/docs/community-plugin-security).** The seven
+  checks between a pull request and a pane, and what they mean for your code.
 - **[Agent interfaces](/docs/agent-interfaces).** Every way an AI agent can
   drive the terminal, and where the trading boundary sits.
 
@@ -82,4 +101,7 @@ so your bundle stays small and the WebGL chart engine is never duplicated:
 Non-bootstrap plugins run in a Worker sandbox with a network allowlist derived
 from the hosts they declare. Packages are Ed25519-signed against pinned keys,
 and full trust is an explicit grant a user makes per plugin, never the default.
-See the [security model](/docs/security-model).
+Community-signed packages never get that grant at all. See the
+[security model](/docs/security-model), and
+[community plugin security](/docs/community-plugin-security) for the community
+tier step by step.

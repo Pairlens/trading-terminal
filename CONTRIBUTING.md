@@ -101,4 +101,7 @@ Use a scope when the change is clearly bounded (`terminal`, `desktop`, `plugins`
 
 ## Building a plugin?
 
-You don't need to fork the terminal — plugins (connectors, themes, AI providers) can be developed against the SDK and published to the registry. Start with `bun run create:plugin` and see `packages/plugin-sdk/` and the `examples/` workspace.
+There are two ways to ship one, and only one of them goes through this repo.
+
+- **Community plugin.** Open a pull request that adds your source as a folder under [`apps/registry/community/`](apps/registry/community/README.md). The registry builds and signs it, and it lands in every terminal's Plugin Store. It always runs sandboxed, can bring its own panes, and can never trade. The CLA above applies to it like any other PR. Guide: [Submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin).
+- **Self-published plugin.** No fork needed: build against the SDK, sign with your own key and serve it from your own registry. This is the path for trading connectors and full-trust UI. Start with `bun run create:plugin`, and see `packages/plugin-sdk/`, the `examples/` workspace and [`apps/registry/README.md`](apps/registry/README.md).

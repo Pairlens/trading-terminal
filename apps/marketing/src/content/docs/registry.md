@@ -4,7 +4,7 @@ description: How the plugin registry distributes third-party connectors, AI prov
 group: builders
 order: 6
 eyebrow: For builders
-updated: 15 DEC 2026
+updated: 16 DEC 2026
 readTime: 3 min read
 ---
 
@@ -34,13 +34,15 @@ run permanently sandboxed, which is what lets them be installed with no trust
 grant: the user reviews an install sheet listing what the plugin can see and
 reach, and that is the whole decision. A community plugin can bring panes as
 remote panels, drawn by the terminal from its own components (see
-[build a plugin pane](/docs/build-a-plugin-pane)).
+[build a plugin pane](/docs/build-a-plugin-pane)). The step-by-step is in
+[submit a community plugin](/docs/submit-a-community-plugin).
 
 Building a submission never runs it. The registry parses the source with the
 TypeScript compiler before handing it to the bundler and refuses anything that
 could run code or read files at build time, then builds in a child process
 with an empty environment and scans the single output module before signing
-it.
+it. [Community plugin security](/docs/community-plugin-security) covers that
+build and every check after it, up to the pane on the user's screen.
 
 Community submissions cannot declare `trading:*` capabilities, `trading:bridge`
 included. A plugin that needs to place orders or move funds across chains takes

@@ -2,7 +2,7 @@
 
 This folder is the template for a community plugin that brings a pane. It shows Hacker News stories that mention the pair the pane follows: a count, a chart of mentions over time and the latest stories. Press a story and the terminal asks before it opens the link.
 
-Copy the folder, rename it to `<your-github-user>-<name>`, and change the data source. Everything below is what you need to know to get it through review and onto users' boards.
+Copy the folder, rename it to `<your-github-user>-<name>`, and change the data source. Everything below is what you need to know to get it through review and onto users' boards. The public docs cover the same ground at more length: [build a plugin pane](https://pairlens.finance/docs/build-a-plugin-pane), [submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin) and [community plugin security](https://pairlens.finance/docs/community-plugin-security).
 
 ## How a plugin pane works
 
@@ -90,7 +90,7 @@ Callbacks keep their usual names (`onPress`, `onChange`, `onRowPress`). `Table` 
 
 ### Network
 
-`fetch` reaches only the hosts in `manifest.network.hosts`, and only the ones the user approved at install. Treat every response as untrusted input, the way `src/hn.ts` does.
+`fetch` reaches only the hosts in `manifest.network.hosts`, and only the ones the user approved at install. There is no proxy, so the API has to answer cross-origin requests, and module top-level code gets no network at all: fetch from the component, with `useAsync`. Treat every response as untrusted input, the way `src/hn.ts` does.
 
 ### Budgets
 
@@ -111,10 +111,13 @@ When an update asks for more (a new host, a new pane, the pair), it still instal
 ## Checks before you open the PR
 
 ```bash
+export PR_AUTHOR=<your-github-user>
 bun apps/registry/scripts/validate-community.ts <your-plugin-id>
+bunx prettier --write apps/registry/community/<your-plugin-id>
+bunx eslint apps/registry/community/<your-plugin-id>
 ```
 
-That runs exactly what CI and the registry run. On top of the community rules in [`../README.md`](../README.md), a plugin with panes must:
+The validator runs exactly what CI and the registry run, and the repo's CI also runs Prettier and ESLint over your folder. On top of the community rules in [`../README.md`](../README.md), a plugin with panes must:
 
 - declare every pane with `"render": "remote"` (at most 8 panes)
 - import values only from `@pairlens/plugin-ui` and from files in its own folder

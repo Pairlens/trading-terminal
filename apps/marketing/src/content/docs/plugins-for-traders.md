@@ -4,7 +4,7 @@ description: Add exchanges, AI providers, panels, indicators and themes, or remo
 group: traders
 order: 9
 eyebrow: For traders
-updated: 15 DEC 2026
+updated: 16 DEC 2026
 readTime: 7 min read
 ---
 
@@ -158,6 +158,13 @@ and the terminal draws them from its own components, so they cannot run code
 on the page. If an update asks for more, it keeps running with what you
 approved before and shows **Needs review** in the Installed tab until you
 allow the rest.
+
+The sandbox decides what a plugin can reach, not what it does with what you
+give it. A pane that can see your pair can send that pair to the hosts you
+approved, and its numbers are only as good as its source. If one misbehaves,
+[open an issue](https://github.com/Pairlens/trading-terminal/issues) and it can
+be delisted. [Community plugin security](/docs/community-plugin-security) has
+the full picture.
 
 **Third-party.** Published to the registry by a developer with their own
 signing key. Installs sandboxed by default. Full access is an explicit grant

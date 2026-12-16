@@ -4,7 +4,7 @@ description: 'Two lists: the words Pairlens uses in a particular way, and the or
 group: reference
 order: 1
 eyebrow: Reference
-updated: 15 DEC 2026
+updated: 16 DEC 2026
 readTime: 9 min read
 ---
 
@@ -40,6 +40,11 @@ simulated against the chain before your key is fetched. See
 **Capability.** What a plugin declares it provides, such as
 `market-data:candles`, `trading:orders`, `ai:inference`, or `theme:override`.
 The resolver picks the best plugin for each requested capability at runtime.
+
+**Community plugin.** A plugin submitted as source by pull request to the
+Pairlens repo, then built and signed by the registry with the community key.
+Always sandboxed, never able to trade, badged **Community** in the store. See
+[submit a community plugin](/docs/submit-a-community-plugin).
 
 **Connector.** A plugin that talks to a venue: streams its data and routes its
 orders, directly from your machine. See [connectors](/docs/connectors).
@@ -85,7 +90,8 @@ draws it from its own components. This is how community plugins add panes. See
 [build a plugin pane](/docs/build-a-plugin-pane).
 
 **Sandbox.** The isolated worker a third-party plugin runs in, with an explicit
-network allowlist. Community-signed plugins are always clamped to it.
+network allowlist. Community-signed plugins are always clamped to it. See
+[community plugin security](/docs/community-plugin-security).
 
 **Signal.** The output of the deterministic strategy engine: breakout, EMA
 pullback, or mean reversion, plus a regime. Computed on demand from the candle
