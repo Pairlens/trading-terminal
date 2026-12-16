@@ -299,6 +299,7 @@ function PredictionChartBody({
             config={config}
           >
             <ComposedChart
+              accessibilityLayer={false}
               data={bands ? bands.rows : rows}
               margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
             >

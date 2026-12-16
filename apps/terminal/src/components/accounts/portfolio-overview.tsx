@@ -72,7 +72,7 @@ export function PortfolioOverview({
             regions of one card and the gap does the work. */}
         <div className="flex flex-col items-center justify-center border-b border-(--pane-rule) p-6 lg:border-b-0">
           <div className="relative">
-            <PieChart width={200} height={200}>
+            <PieChart accessibilityLayer={false} width={200} height={200}>
               <Pie
                 data={chartData}
                 dataKey="chartValue"

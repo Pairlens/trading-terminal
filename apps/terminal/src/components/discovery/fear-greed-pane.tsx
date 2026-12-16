@@ -199,7 +199,7 @@ function FearGreedChart({
   return (
     <div ref={containerRef} className="min-h-0 flex-1">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={chartData}>
+        <AreaChart accessibilityLayer={false} data={chartData}>
           <defs>
             <linearGradient id="fgGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.3} />
