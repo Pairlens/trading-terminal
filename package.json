@@ -48,14 +48,27 @@
   },
   "devDependencies": {
     "@tanstack/eslint-config": "^0.3.4",
-    "eslint": "^9.39.2",
+    "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "prettier": "^3.8.1",
-    "turbo": "^2.8.13",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.15",
     "typescript": "^5.9.3"
   },
   "dependencies": {
     "@pairlens/fast-financial-charts": "^2.2.0"
+  },
+  "overrides": {
+    "typescript-eslint": "8.56.1",
+    "@typescript-eslint/eslint-plugin": "8.56.1",
+    "@typescript-eslint/parser": "8.56.1",
+    "@typescript-eslint/project-service": "8.56.1",
+    "@typescript-eslint/scope-manager": "8.56.1",
+    "@typescript-eslint/tsconfig-utils": "8.56.1",
+    "@typescript-eslint/type-utils": "8.56.1",
+    "@typescript-eslint/types": "8.56.1",
+    "@typescript-eslint/typescript-estree": "8.56.1",
+    "@typescript-eslint/utils": "8.56.1",
+    "@typescript-eslint/visitor-keys": "8.56.1"
   },
   "patchedDependencies": {
     "ccxt@4.5.71": "patches/ccxt@4.5.71.patch"

@@ -364,7 +364,7 @@ export function NotificationCanvas() {
   }, [pushSnapshot])
 
   const onNodeDragStop = useCallback(
-    (_: React.MouseEvent, node: Node) => {
+    (_: unknown, node: Node) => {
       storeUpdateStepPosition(node.id, node.position)
       syncStepsToStore()
     },

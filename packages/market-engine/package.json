@@ -41,8 +41,8 @@
   },
   "dependencies": {
     "@pairlens/shared": "workspace:*",
-    "@tauri-apps/plugin-http": "^2.5.9",
-    "@tauri-apps/plugin-websocket": "^2.2.0"
+    "@tauri-apps/plugin-http": "^2.10.0",
+    "@tauri-apps/plugin-websocket": "^2.5.1"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -18,7 +18,7 @@
     "test": "echo \"No tests for create-pairlens-plugin yet\""
   },
   "devDependencies": {
-    "@types/node": "^22.19.11",
+    "@types/node": "^22.20.8",
     "typescript": "^5.9.3"
   }
 }
