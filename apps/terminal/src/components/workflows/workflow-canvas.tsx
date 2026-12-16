@@ -603,12 +603,13 @@ export function WorkflowCanvas() {
             onDragOver={onDragOver}
             onDrop={onDrop}
             fitView
-            fitViewOptions={{ maxZoom: 1, padding: 0.3 }}
+            // xyflow 12's padding: 0.3, which gave each side 0.3 / 2.6 of the view.
+            fitViewOptions={{ maxZoom: 1, padding: '11.5%' }}
             snapToGrid
             snapGrid={[16, 16]}
             connectionRadius={20}
             deleteKeyCode="Backspace"
-            colorMode={colorMode}
+            forceColorMode={colorMode}
             proOptions={{ hideAttribution: true }}
             defaultEdgeOptions={{
               animated: true,
