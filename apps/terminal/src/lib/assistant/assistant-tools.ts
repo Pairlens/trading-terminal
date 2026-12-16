@@ -572,7 +572,7 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
         timeframe: timeframeSchema.optional(),
         bars: z.number().int().min(100).max(2000).optional(),
         params: z
-          .record(z.unknown())
+          .record(z.string(), z.unknown())
           .optional()
           .describe('Overrides for the declared inputs; defaults otherwise'),
       }),
@@ -839,7 +839,7 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
         timeframe: timeframeSchema,
         name: z.string().min(1).max(80).optional(),
         params: z
-          .record(z.unknown())
+          .record(z.string(), z.unknown())
           .optional()
           .describe('Overrides for the declared inputs; defaults otherwise'),
         sizing: sizingSchema.optional(),
@@ -909,7 +909,7 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
       inputSchema: z.object({
         botId: z.string(),
         name: z.string().min(1).max(80).optional(),
-        params: z.record(z.unknown()).optional(),
+        params: z.record(z.string(), z.unknown()).optional(),
         sizing: sizingSchema.optional(),
         guards: guardsSchema.optional(),
       }),

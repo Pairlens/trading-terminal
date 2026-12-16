@@ -24,8 +24,13 @@ import type { z } from 'zod'
  * workbenches); the registry resolves the collision in favour of the
  * higher-priority surface, so the tool always lands on the one the
  * user is actually looking at.
+ *
+ * The default `ZodType<any>` is on purpose. Surfaces publish actions with
+ * different schemas in one erased array, which needs `execute` to accept
+ * whatever its schema infers. zod 3's bare `ZodType` defaulted its output
+ * to `any`; zod 4's is `unknown`, and no concrete action would fit.
  */
-export type AssistantAction<TSchema extends z.ZodType = z.ZodType> = {
+export type AssistantAction<TSchema extends z.ZodType = z.ZodType<any>> = {
   name: string
   /** Model-facing description. Say what it does and when to use it. */
   description: string

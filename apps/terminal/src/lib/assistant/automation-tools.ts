@@ -75,7 +75,7 @@ const stepSchema = z.object({
     ),
   type: z.string().min(1).describe('A type id from get_step_reference'),
   data: z
-    .record(z.unknown())
+    .record(z.string(), z.unknown())
     .optional()
     .describe('Config values, keyed as get_step_reference lists them'),
 })
@@ -396,7 +396,11 @@ const channelsSchema = z
   })
   .describe('Where the alert is delivered. Defaults are in-app plus OS.')
 
-const simpleAlertSchema = z.discriminatedUnion('kind', [
+// A plain union, not z.discriminatedUnion: zod 4 writes a discriminated
+// union to JSON Schema as `oneOf`, and the model has always been handed
+// `anyOf` here (the form OpenAI's documented schema subset supports). The
+// inferred type is the same tagged union either way.
+const simpleAlertSchema = z.union([
   z.object({
     kind: z.literal('price-level'),
     direction: z.enum(['above', 'below']),
