@@ -656,7 +656,7 @@ function UnavailableState({ reason }: { reason: FundamentalsUnavailable }) {
  * A skeleton row is a clock, a title and an agency chip on the same grid the
  * rows land on, so the pane does not visibly re-lay itself the moment the
  * window arrives. The sweep is staggered down the list rather than pulsed in
- * lockstep, which is the shared `.shimmer` contract.
+ * lockstep, which is the shared `.skeleton-shimmer` contract.
  */
 function LoadingRows() {
   return (
@@ -668,23 +668,23 @@ function LoadingRows() {
         >
           <span
             aria-hidden
-            className="shimmer h-2.5 w-9 shrink-0 rounded-sm"
-            style={{ '--shimmer-delay': `${i * 60}ms` } as React.CSSProperties}
+            className="skeleton-shimmer h-2.5 w-9 shrink-0 rounded-sm"
+            style={{ '--skeleton-delay': `${i * 60}ms` } as React.CSSProperties}
           />
           <span
             aria-hidden
-            className="shimmer h-2.5 rounded-sm"
+            className="skeleton-shimmer h-2.5 rounded-sm"
             style={
               {
-                '--shimmer-delay': `${i * 60}ms`,
+                '--skeleton-delay': `${i * 60}ms`,
                 width: `${52 + ((i * 13) % 34)}%`,
               } as React.CSSProperties
             }
           />
           <span
             aria-hidden
-            className="shimmer ml-auto h-3 w-10 shrink-0 rounded-md"
-            style={{ '--shimmer-delay': `${i * 60}ms` } as React.CSSProperties}
+            className="skeleton-shimmer ml-auto h-3 w-10 shrink-0 rounded-md"
+            style={{ '--skeleton-delay': `${i * 60}ms` } as React.CSSProperties}
           />
         </div>
       ))}
