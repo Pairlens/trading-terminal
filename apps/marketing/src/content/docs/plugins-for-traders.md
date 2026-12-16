@@ -144,8 +144,8 @@ This is the part worth reading before you install something.
 **Bundled.** Ships with Pairlens, runs with full access. The connectors, the
 core panels, the first-party AI providers.
 
-**Community.** Submitted by the community and reviewed lightly. The source
-lives in the Pairlens repo, CI validates it, and the registry builds and signs
+**Community.** Built by outside developers and reviewed lightly. The source is
+public in the Pairlens repo on GitHub for anyone to review, CI validates it, and the registry builds and signs
 it itself. Community plugins **always** run in the sandbox: they can reach only
 the network hosts they declare and you approve, and can never read your
 exchange keys, touch your wallets, or place a trade. A community plugin that

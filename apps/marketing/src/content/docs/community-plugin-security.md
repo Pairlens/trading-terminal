@@ -101,7 +101,9 @@ its listing, so one plugin cannot pass itself off as another.
 Before a community plugin's code runs, the terminal shows a sheet: who
 submitted it, the panes it adds, whether those panes can see the pair the user
 is looking at, every host it can reach, and what it cannot do. The sheet says
-plainly that Pairlens built it from public source and nobody has audited it.
+that it comes from an outside developer, that it passed automated checks before
+it was published, that its code is public on GitHub, and that nobody has
+audited it line by line.
 The user's answer is recorded with the plugin.
 
 The module the terminal then downloads must not ask for more than the listing
