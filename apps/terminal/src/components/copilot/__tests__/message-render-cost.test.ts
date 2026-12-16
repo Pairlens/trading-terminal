@@ -60,9 +60,7 @@ describe('historical turns do not re-parse on a streaming token', () => {
   test('useChat is throttled so tokens do not commit at token rate', () => {
     // Markdown of the live answer still costs per commit. Throttling to
     // a frame or two keeps the stream readable without a parse per token.
-    expect(CONVERSATION_SOURCE).toMatch(
-      /experimental_throttle:\s*STREAM_THROTTLE_MS/,
-    )
+    expect(CONVERSATION_SOURCE).toMatch(/\bthrottle:\s*STREAM_THROTTLE_MS/)
     expect(CONVERSATION_SOURCE).toMatch(/const STREAM_THROTTLE_MS = \d+/)
   })
 

@@ -79,8 +79,8 @@
     "./prediction-connector/polymarket": "./src/prediction-connector/venues/polymarket.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.148",
-    "@ai-sdk/openai-compatible": "^2.0.96",
+    "@ai-sdk/anthropic": "^4.0.121",
+    "@ai-sdk/openai-compatible": "^3.0.106",
     "@pairlens/market-engine": "workspace:*",
     "@pairlens/plugin-system": "workspace:*",
     "@pairlens/shared": "workspace:*",
