@@ -7,9 +7,8 @@ import { defineConfig } from 'vite'
 import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
-import viteTsConfigPaths from 'vite-tsconfig-paths'
 import tailwindcss from '@tailwindcss/vite'
-import { copyPyodideAssets } from './scripts/copy-pyodide'
+import { copyPyodideAssets } from './scripts/copy-pyodide.ts'
 import type { Plugin } from 'vite'
 
 const terminalPort = Number.parseInt(process.env.TERMINAL_PORT ?? '', 10)
@@ -89,9 +88,9 @@ function versionManifest(): Plugin {
 
 // Module-level attribution for the client chunks, written to
 // dist/chunk-report.json when PAIRLENS_CHUNK_REPORT is set. Chunk NAMES lie
-// about their contents: Rollup names a shared chunk after one arbitrary module
-// in it, so a 780 KB chunk of plugin machinery can be called `legacy` after a
-// 40-line symbol helper. This reports what is actually inside.
+// about their contents: the bundler names a shared chunk after one arbitrary
+// module in it, so a 780 KB chunk of plugin machinery can be called `legacy`
+// after a 40-line symbol helper. This reports what is actually inside.
 function chunkReport(): Plugin {
   return {
     name: 'pairlens:chunk-report',
@@ -120,12 +119,17 @@ function chunkReport(): Plugin {
 
 const config = defineConfig({
   resolve: {
+    // Vite 8 resolves tsconfig `paths` itself, so the vite-tsconfig-paths
+    // plugin is gone. Each importer uses its nearest tsconfig, which is what
+    // keeps `@/` meaning apps/terminal/src here and packages/ui/src inside
+    // the UI package.
+    tsconfigPaths: true,
     alias: {
       // ccxt support in the browser build. WsClient.js imports 'ws' at module
       // level but only dereferences it under Node — browsers use
       // self.WebSocket — so 'ws' maps to a shim exporting the native
       // WebSocket. undici is reached only through lazy imports on Node-only
-      // paths; an empty shim keeps Rollup satisfied without shipping it.
+      // paths; an empty shim keeps Rolldown satisfied without shipping it.
       // protobufjs is NOT shimmed: MEXC's WS frames are protobuf and the real
       // module (a dependency of @pairlens/plugins) must load in the browser.
       // node:zlib/node:http stay on Vite's built-in browser-external handling
@@ -281,8 +285,8 @@ const config = defineConfig({
     // bundle. Build workers as ES modules, inlined into a single chunk so
     // `?worker&inline` still yields one self-contained blob.
     format: 'es',
-    rollupOptions: {
-      output: { inlineDynamicImports: true },
+    rolldownOptions: {
+      output: { codeSplitting: false },
     },
   },
   plugins: [
@@ -295,10 +299,6 @@ const config = defineConfig({
         // cross-worktree EADDRINUSE; falls back to 42070 for the main checkout.
         port: Number.parseInt(process.env.TSS_DEVTOOLS_PORT ?? '', 10) || 42070,
       },
-    }),
-    // this is the plugin that enables path aliases
-    viteTsConfigPaths({
-      projects: ['./tsconfig.json', '../../packages/ui/tsconfig.json'],
     }),
     tailwindcss(),
     tanstackStart({

@@ -3,7 +3,7 @@
 import { useTranslation } from 'react-i18next'
 import './lib/i18n'
 import { createRouter } from '@tanstack/react-router'
-import { routerWithQueryClient } from '@tanstack/react-router-with-query'
+import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
@@ -49,5 +49,10 @@ export const getRouter = () => {
     },
   })
 
-  return routerWithQueryClient(router, queryClient)
+  // Wraps the app in a QueryClientProvider and wires dehydration plus
+  // redirect handling. Successor to `routerWithQueryClient` from the
+  // abandoned @tanstack/react-router-with-query package.
+  setupRouterSsrQueryIntegration({ router, queryClient })
+
+  return router
 }
