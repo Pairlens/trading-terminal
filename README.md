@@ -87,7 +87,7 @@ Bundled on a fresh install. All 17 crypto venues support both market data and tr
 | AI web search      | Tavily, Exa (bring your own key)                                                                                  |
 | Themes             | 18 bundled theme plugins                                                                                          |
 
-Anyone can build a connector by implementing `MarketAdapter` and publishing it to the plugin registry. See `packages/plugin-sdk/` and `bun run create:plugin`.
+Anyone can build a connector by implementing `MarketAdapter` and publishing it to the plugin registry. See `packages/plugin-sdk/` and `bun run create:plugin`. Panes, indicators, themes and read-only data sources can also go straight into the official Plugin Store as [community plugins](apps/registry/community/README.md): one pull request, built and signed by the registry, always sandboxed.
 
 ## Architecture
 

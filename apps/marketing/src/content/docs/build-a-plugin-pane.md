@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 4
 eyebrow: For builders
-updated: 15 DEC 2026
+updated: 16 DEC 2026
 readTime: 5 min read
 ---
 
@@ -33,6 +33,11 @@ What that rules out is the point:
   need for one.
 - **No reach.** The pane sees what the user approved and nothing else: the
   pair it follows (if you ask), the theme mode and the language.
+
+[How plugin panes are sandboxed](/docs/plugin-pane-security) explains this
+design from a security point of view, message by message, and
+[community plugin security](/docs/community-plugin-security) walks through
+every check between your pull request and the pane on a user's board.
 
 ## Start from the example
 
@@ -104,7 +109,9 @@ presses something in your pane: one action per press, ten a minute. A link
 opens in the browser after the terminal shows the user its domain.
 
 **Network.** `fetch` reaches the hosts in `network.hosts` that the user
-approved at install, and nothing else.
+approved at install, and nothing else. There is no proxy, so the API has to
+answer cross-origin requests, and module top-level code gets no network at all:
+fetch from the component, with `useAsync`.
 
 ## Budgets
 
@@ -124,7 +131,7 @@ update budget.
 
 ## Publish it
 
-Open a pull request against
+A pane ships through the community tier: a pull request against
 [Pairlens/trading-terminal](https://github.com/Pairlens/trading-terminal) that
 adds your folder under `apps/registry/community/`. Run the same check CI runs
 first:
@@ -133,10 +140,13 @@ first:
 bun apps/registry/scripts/validate-community.ts <your-plugin-id>
 ```
 
-On top of the [community rules](/docs/publish-to-registry#or-submit-to-the-community-tier),
-a plugin with panes imports values only from `@pairlens/plugin-ui` and its own
-files, builds to one module with no imports left in it, and contributes no
-status bar items, settings pages, workflow steps or notification channels.
+On top of the community rules, a plugin with panes imports values only from
+`@pairlens/plugin-ui` and its own files, builds to one module with no imports
+left in it, and contributes no status bar items, settings pages, workflow steps
+or notification channels.
+[Submit a community plugin](/docs/submit-a-community-plugin) has the rest: the
+folder layout, `store.json`, the checks on the pull request, and how updates
+and delisting work.
 
 ## What users see
 

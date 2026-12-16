@@ -2,6 +2,13 @@
 
 Publish a Pairlens plugin by opening a **pull request against [Pairlens/trading-terminal](https://github.com/Pairlens/trading-terminal) that adds a folder to this directory** (`apps/registry/community/`). No accounts, no upload API, no separate plugin repo: the PR is the submission, the merge is the release. Fork the repo, add your folder, open the PR.
 
+The public docs carry the full guide, and this file is the short version of it:
+
+- [Submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin): the folder, `store.json`, the checks on your PR, updates and delisting.
+- [Build a plugin pane](https://pairlens.finance/docs/build-a-plugin-pane): components, hooks and budgets for a plugin with its own pane.
+- [Community plugin security](https://pairlens.finance/docs/community-plugin-security): every check between your PR and a user's screen, and what each one means for your code.
+- [How plugin panes are sandboxed](https://pairlens.finance/docs/plugin-pane-security): the Remote DOM design from a security point of view, message by message.
+
 ## How it works
 
 1. Your plugin's **source** lives here, in the open. Reviewers (and users) see exactly what ships.
@@ -17,11 +24,12 @@ community/<plugin-id>/
   store.json      # store metadata (see below)
   tsconfig.json   # optional; only needed for JSX (see the pane example)
   README.md       # optional
+  LICENSE         # optional (or LICENSE.md)
   src/index.ts    # module entry (or src/index.tsx); must export `manifest` and `createPlugin`
   src/…           # more .ts, .tsx, .json, .md or .txt files
 ```
 
-Nothing else is accepted in the folder: no `package.json`, no `node_modules`, no symlinks, no dotfiles.
+Nothing else is accepted in the folder: no `package.json`, no `node_modules`, no symlinks, no dotfiles, and no folder at the top other than `src`. At most 200 files and 2 MB, nested at most 8 levels deep. Export the manifest you import from `manifest.json` rather than a copy: the terminal refuses to install a module that declares more than its listing.
 
 Reference submissions to copy:
 
@@ -47,22 +55,28 @@ Reference submissions to copy:
 - **Panes**: yes, as **remote panels**. Declare each one with `"render": "remote"` and build it with `@pairlens/plugin-ui` (see [`pairlens-example-panel/`](./pairlens-example-panel)). React panels, status bar items and settings pages run on the page and need full trust, so they are refused here. At most 8 panes, and a pane can ask for one piece of context: `workspace:active-pair`.
 - **Sandbox contract**: your module runs in a Web Worker. No DOM, no `eval` or `new Function`, no imports of anything at run time, and network access only to the hosts declared in `manifest.network.hosts` that the user approved at install.
 - **Imports**: values come only from `@pairlens/plugin-ui` and from files inside your folder. `import type` from any `@pairlens/*` package is fine, since types are erased. No `require`, no `import.meta`, no dynamic `import()`, and no import attributes (`with { ... }`): a Bun macro would run code on the registry while it builds your plugin, so the source is parsed and refused before it is ever built.
+- **tsconfig.json**: only `compilerOptions`, `include` and `exclude`, and only compiler options that cannot change where an import resolves (`paths`, `baseUrl` and `extends` are refused). `jsxImportSource` must be `@pairlens/plugin-ui`.
 - **Self-contained source**: `src/` must build standalone with `bun build` (the validator runs exactly what the registry runs) into one module with no imports left in it.
+- **Repo checks**: your folder is part of the repo, so the repo's CI runs Prettier and ESLint over it too.
 - **License**: by submitting you agree your plugin is published under the repo's license (FSL-1.1-Apache-2.0, see [LICENSE.md](../../../LICENSE.md)) and that the [CLA](../../../CLA/individual-cla.md) covers your submission.
 - **Size**: built bundle ≤ 512 KB. A plugin with panes must also be ≤ 64 KB compressed (brotli), runtime included.
-- **Updates**: bump `version` in `manifest.json` in a new PR. Delisting is a PR that removes the folder (maintainers may delist at any time).
+- **Updates**: bump `version` in `manifest.json` in a new PR. An update that asks for more (a host, a pane, the pair) installs but runs inside the user's old grant until they approve the rest in the Installed tab.
+- **Delisting**: a PR that removes the folder (maintainers may delist at any time). Delisting stops new installs and updates; copies already installed keep running in their sandbox until each user uninstalls them.
 
-Validate locally before opening the PR:
+Run what CI runs before opening the PR (`PR_AUTHOR` makes the validator check your namespace the way CI does):
 
 ```bash
+export PR_AUTHOR=<your-github-user>
 bun apps/registry/scripts/validate-community.ts <your-plugin-id>
+bunx prettier --write apps/registry/community/<your-plugin-id>
+bunx eslint apps/registry/community/<your-plugin-id>
 ```
 
 ## What review does (and doesn't) promise
 
 Maintainer review is a light skim for obvious problems. It is **not a security audit**. The real protections are structural: the sandbox, the network allowlist, the capability policy, the closed list of components a pane is drawn from, and the fact that the registry only serves code built from the source in this folder. Users see a "Community" badge, the plugin's GitHub user, and everything it can see and reach before installing. An update that asks for more runs inside the old grant until the user approves the rest.
 
-Found a malicious or broken submission? Open an issue or email the maintainer: delisting is a revert away.
+Found a plugin that misbehaves inside the sandbox (misleading data, a listing that lies)? [Open an issue](https://github.com/Pairlens/trading-terminal/issues): delisting is a revert away. Found one that gets out of the sandbox (reads something it should not, reaches a host nobody approved, runs code on the page)? That is a vulnerability in Pairlens: report it privately through [GitHub Security Advisories](https://github.com/Pairlens/trading-terminal/security/advisories/new), not in a public issue.
 
 ## Want more than the community tier allows?
 

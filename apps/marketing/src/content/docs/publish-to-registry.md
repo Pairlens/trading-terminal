@@ -5,8 +5,8 @@ group: builders
 parent: plugin-sdk
 order: 3
 eyebrow: For builders
-updated: 15 DEC 2026
-readTime: 4 min read
+updated: 16 DEC 2026
+readTime: 3 min read
 ---
 
 Once your plugin passes conformance, publish it so it shows up in the in-app
@@ -46,38 +46,28 @@ adding your source as a folder under
 [`apps/registry/community/`](https://github.com/Pairlens/trading-terminal/tree/main/apps/registry/community).
 There is no separate plugin repo and no upload: the PR is the submission and
 the merge is the release. CI validates the submission and the registry builds
-and signs it itself, so there is no key for you to manage. Community plugins
-cannot declare `trading:*` capabilities (`trading:bridge` included) or
-`rpc:solana`, which would hand them a node URL carrying the user's API key, and
-they always run sandboxed.
+and signs it itself, so there is no key for you to manage.
 
-This is the right path for indicators, themes, read-only data sources, and
-panes. A community pane is a remote panel: you write it with
-`@pairlens/plugin-ui`, it renders inside the sandbox, and the terminal draws it
-from its own components. See [build a plugin pane](/docs/build-a-plugin-pane).
-A React panel runs on the page and needs full trust, so it takes the
-self-published path.
+Community plugins always run sandboxed, and some capabilities are off limits.
+`trading:*` is refused, `trading:bridge` included. So is `rpc:solana`, which
+would hand the plugin a node URL carrying the user's API key, and so are
+`workflow:step-types` and `notification:channel`, whose consumers draw the
+plugin's components on the page.
 
-The registry parses your source before it builds it. Imports reach only
-`@pairlens/plugin-ui` and files in your own folder, with no `require`, no
-dynamic `import()` and no import attributes, and the build has to come out as
-one module with nothing left to import. Check a submission locally with the
-same script CI runs:
+Community plugins can bring panes as remote panels: you write them with
+`@pairlens/plugin-ui` and the terminal draws them from its own components (see
+[build a plugin pane](/docs/build-a-plugin-pane)). A React panel runs on the
+page and needs full trust, so it takes the self-published path.
 
-```bash
-bun apps/registry/scripts/validate-community.ts <your-plugin-id>
-```
-
-Like any pull request to the terminal repo, a community submission needs a
-signed Contributor License Agreement before it can be merged. The bot comments
-on your first PR with a one-line instruction, you post it once, and the `cla`
-check goes green. The
-[contributing guide](https://github.com/Pairlens/trading-terminal/blob/main/CONTRIBUTING.md#contributor-license-agreement)
-has the details, including the corporate route if your employer owns your work.
+[Submit a community plugin](/docs/submit-a-community-plugin) has the folder
+layout, `store.json`, the checks a pull request runs, the CLA, and how updates
+and delisting work.
 
 ## Trust model
 
 Non-bootstrap plugins install sandboxed. Full trust, meaning unrestricted
 network and elevated APIs, is an explicit grant a user makes per plugin, never
-the default. See the [security model](/docs/security-model) for how each layer
-is enforced.
+the default, and never offered to a community-signed package. See the
+[security model](/docs/security-model) for how each layer is enforced, and
+[community plugin security](/docs/community-plugin-security) for the community
+tier from pull request to pane.

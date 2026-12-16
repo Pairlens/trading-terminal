@@ -5,7 +5,7 @@ group: traders
 parent: python-scripts
 order: 1
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 16 DEC 2026
 readTime: 9 min read
 ---
 
@@ -304,10 +304,11 @@ community tier: open a pull request that adds a folder under
 [`apps/registry/community/`](https://github.com/Pairlens/trading-terminal/tree/main/apps/registry/community)
 in the Pairlens repo. CI validates the submission, and once merged the registry
 builds your source itself and signs it with the community key. Community
-plugins install with one click, badged **Community**, and run permanently
-sandboxed. See the `pairlens-example-indicators` folder there for a reference
-submission, and [publish to the registry](/docs/publish-to-registry) for the
-full trust model.
+plugins install from the store after a sheet that shows what they can reach,
+badged **Community**, and run permanently sandboxed. Start from the
+`pairlens-example-indicators` folder there, and follow
+[submit a community plugin](/docs/submit-a-community-plugin) for the folder
+layout, the checks and the pull request.
 
 ## Limits and troubleshooting
 
