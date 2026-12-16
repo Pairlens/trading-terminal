@@ -64,7 +64,7 @@
     "@tauri-apps/plugin-shell": "^2.6.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
     "@tauri-apps/plugin-websocket": "^2.5.1",
-    "@xyflow/react": "^12.12.1",
+    "@xyflow/react": "^13.1.0",
     "ai": "^6.0.348",
     "better-auth": "1.4.9",
     "bs58": "^6.0.0",

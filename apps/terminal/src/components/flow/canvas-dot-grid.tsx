@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { Background, BackgroundVariant, useStore } from '@xyflow/react'
+import { Background, BackgroundVariant, useViewportStore } from '@xyflow/react'
 
 /**
  * The builder canvases' dot grid, at the same weight however far you zoom out.
@@ -35,7 +35,7 @@ export function CanvasDotGrid({
   color: string
   gap?: number
 }) {
-  const zoom = useStore((s) => s.transform[2])
+  const zoom = useViewportStore((s) => s.transform[2])
 
   return (
     <Background
