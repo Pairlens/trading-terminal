@@ -90,7 +90,7 @@
     "recharts": "^3.11.3",
     "remark-gfm": "^4.0.1",
     "remotion": "4.0.484",
-    "shadcn": "^3.8.5",
+    "shadcn": "^4.24.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
