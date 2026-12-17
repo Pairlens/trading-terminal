@@ -26,8 +26,8 @@ Every event addition goes through these checks:
 5. No AI content: prompts, replies, research reports, Python source, and
    tracebacks are never captured. Tool names, model ids, and counts are fine.
 6. Client capture is consent-gated (off by default, opt-in from the
-   first-launch card or Settings → Privacy; the card asks everyone, tour or
-   not). Server events are business-lifecycle records keyed
+   first-launch dialog or Settings → Privacy; the dialog asks everyone, tour
+   or not, and blocks the terminal until it gets a yes or a no). Server events are business-lifecycle records keyed
    by account id. Builds without a PostHog key are fully inert.
 
 ## Client events (terminal, consent-gated)

@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 15 DEC 2026
+updated: 17 DEC 2026
 readTime: 11 min read
 ---
 
@@ -343,9 +343,9 @@ browser or OS language on first run and you can override it here.
 
 ## Privacy
 
-**Usage analytics.** Off unless you turn it on. A small card asks on first
-launch; closing it without answering counts as no, and it asks once more on a
-later launch, then never again. When enabled, it shares
+**Usage analytics.** Off unless you turn it on. On first launch a dialog asks
+before anything else, and the terminal waits for a yes or a no. Neither answer
+is the default. When enabled, it shares
 anonymous usage data and crash reports. Never your trades, API keys, or
 balances. The setting applies to this device only, and turning it off stops
 collection immediately. Builds without an analytics key configured collect

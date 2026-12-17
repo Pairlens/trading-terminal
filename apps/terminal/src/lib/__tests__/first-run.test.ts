@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The first-launch card: the analytics question for everyone who has not
+ * The first launch: a blocking analytics question for everyone who has not
  * answered, then a Get started checklist for a profile that is genuinely new.
  */
 import { beforeEach, describe, expect, test } from 'bun:test'
@@ -12,27 +12,24 @@ installBrowserGlobals()
 
 const {
   answerConsent,
-  dismissConsent,
   dismissGetStarted,
   hasAnalyticsAnswer,
-  isConsentCardDue,
+  isConsentDue,
   isFirstRunSettled,
   isGetStartedDismissed,
   isNewProfile,
-  resetFirstRunSessionForTests,
 } = await import('@/lib/first-run')
 const { analyticsSetting } = await import('@/lib/analytics')
 const { ONBOARDING_KEY } = await import('@/lib/onboarding-state')
 
 beforeEach(() => {
   localStorage.clear()
-  resetFirstRunSessionForTests()
 })
 
-describe('the consent card', () => {
+describe('the consent dialog', () => {
   test('is due on a fresh profile and holds section tours back', () => {
     expect(hasAnalyticsAnswer()).toBe(false)
-    expect(isConsentCardDue()).toBe(true)
+    expect(isConsentDue()).toBe(true)
     expect(isFirstRunSettled()).toBe(false)
   })
 
@@ -40,27 +37,29 @@ describe('the consent card', () => {
     answerConsent(false)
     expect(hasAnalyticsAnswer()).toBe(true)
     expect(analyticsSetting.get()).toBe(false)
-    expect(isConsentCardDue()).toBe(false)
+    expect(isConsentDue()).toBe(false)
     expect(isFirstRunSettled()).toBe(true)
   })
 
   test('an answer from the old onboarding counts, so upgrades never see it', () => {
     localStorage.setItem('pairlens:analytics-enabled', 'true')
-    expect(isConsentCardDue()).toBe(false)
+    expect(isConsentDue()).toBe(false)
   })
 
-  test('a close hides it for the session and asks once more, then stops', () => {
-    dismissConsent()
-    expect(isConsentCardDue()).toBe(false)
+  test('only an answer retires it, on this launch and every later one', () => {
+    // It blocks, so there is no close to count. A profile that closed the
+    // old corner card is asked again, because closing was never an answer.
+    localStorage.setItem(
+      'pairlens:analytics-consent-prompt',
+      JSON.stringify({ dismissals: 2 }),
+    )
+    expect(isConsentDue()).toBe(true)
+    expect(isFirstRunSettled()).toBe(false)
 
-    resetFirstRunSessionForTests() // next launch
-    expect(isConsentCardDue()).toBe(true)
-    dismissConsent()
-
-    resetFirstRunSessionForTests() // the launch after
-    expect(isConsentCardDue()).toBe(false)
-    // Closing is not consent: nothing was written for the setting.
-    expect(hasAnalyticsAnswer()).toBe(false)
+    answerConsent(true)
+    expect(analyticsSetting.get()).toBe(true)
+    expect(isConsentDue()).toBe(false)
+    expect(isFirstRunSettled()).toBe(true)
   })
 })
 

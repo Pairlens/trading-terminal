@@ -1,22 +1,31 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The one card a first launch shows, drawn over a terminal that is already
- * live: the analytics question first, then a short Get started checklist.
+ * What a first launch draws over a terminal that is already live: the
+ * analytics question first, then a short Get started checklist.
  *
- * Non-blocking by decision. The terminal behind it works the whole time; the
- * card waits in a corner (above the tab bar on a phone). Yes and No carry
- * equal weight, the Spanish regulator's reading of a fair first layer.
+ * The question BLOCKS: a centered dialog over a dimmed, blurred terminal,
+ * the same gate the marketing site uses, with no close button. It was a
+ * corner card for one release, and people left it open, which also held
+ * back every section tour (they wait for it). Yes and No still carry equal
+ * weight, the Spanish regulator's reading of a fair first layer. The
+ * checklist after it stays a corner card (above the tab bar on a phone).
  *
  * Mounted once above both shells in `routes/_terminal.tsx`, so the phone gets
- * it without the mobile tree importing anything.
+ * both without the mobile tree importing anything.
  */
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { Check, X } from 'lucide-react'
 
-import { Button } from '@pairlens/ui/components/ui/button'
+import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@pairlens/ui/components/ui/alert-dialog'
 import { cn } from '@pairlens/ui/lib/utils'
 
 import { LegalNotice } from '@/components/legal-links'
@@ -25,10 +34,9 @@ import { hasAppServer } from '@/lib/auth-client'
 import { useOptimisticSession } from '@/lib/session'
 import {
   answerConsent,
-  dismissConsent,
   dismissGetStarted,
   isNewProfile,
-  useConsentCardDue,
+  useConsentDue,
   useGetStartedDismissed,
 } from '@/lib/first-run'
 import { isOnboardingComplete } from '@/lib/onboarding-state'
@@ -38,15 +46,31 @@ import { useWalletsStore } from '@/stores/wallets-store'
 type GetStartedItem = 'tour' | 'connect' | 'sign_in'
 
 /**
- * Corner on the desktop, above the tab bar on the phone. z-48 puts it over the
- * phone's sheets (40) and timeframe popover (45), which are open on a first
- * launch, and under the tab bar (50) and every dialog.
+ * The checklist: corner on the desktop, above the tab bar on the phone. z-48
+ * puts it over the phone's sheets (40) and timeframe popover (45), which are
+ * open on a first launch, and under the tab bar (50) and every dialog.
  */
 const CARD_FRAME =
   'fixed z-[48] w-auto max-w-[360px] rounded-[14px] border border-border bg-card p-4 text-card-foreground shadow-[0_24px_60px_-30px_rgba(0,0,0,.7)] inset-x-3 bottom-[calc(var(--pl-tabbar-total,0px)+8px)] md:inset-x-auto md:bottom-10 md:left-[72px] md:w-[340px]'
 
+/**
+ * Above everything a first launch can have open: the phone's overlays (60)
+ * and a section tour (9998), which waits for this answer anyway. The scrim is
+ * darker than a plain dialog's because it is a gate, and the blur steps up on
+ * the desktop only: the marketing site measured a full-screen blur holding
+ * iOS Safari on a black screen, so the phone keeps the shared dialog's light
+ * one.
+ */
+const CONSENT_OVERLAY =
+  'z-[9999] bg-black/60 md:supports-backdrop-filter:backdrop-blur-sm'
+const CONSENT_POPUP =
+  'z-[9999] gap-0 rounded-[18px] border border-border bg-card p-6 text-card-foreground ring-0 shadow-[0_26px_60px_-34px_rgba(0,0,0,.85)] data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-[520px] sm:p-8'
+/** Equal weight by rule: both choices are the same tile, only the words differ. */
+const CONSENT_CHOICE =
+  'flex flex-col items-start gap-0.5 rounded-xl border border-border px-4 py-3 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+
 export function FirstRunCard() {
-  const consentDue = useConsentCardDue()
+  const consentDue = useConsentDue()
   const dismissed = useGetStartedDismissed()
   // Decided at mount: a profile that finished the old onboarding or the tour
   // is not new, and finishing the tour mid-session must not pop a checklist.
@@ -59,51 +83,57 @@ export function FirstRunCard() {
 
 function ConsentCard() {
   const { t } = useTranslation()
+  const popupRef = useRef<HTMLDivElement>(null)
+  const choices = [
+    { enabled: true, option: 'enabled' },
+    { enabled: false, option: 'disabled' },
+  ] as const
   return (
-    <section
-      aria-labelledby="first-run-consent-title"
-      className={CARD_FRAME}
-      role="dialog"
-    >
-      <button
-        aria-label={t('common.dismiss')}
-        className="absolute right-2.5 top-2.5 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
-        onClick={dismissConsent}
-        type="button"
+    // Controlled open with no way to change it but an answer: Escape and a
+    // press on the scrim do nothing, and there is deliberately no close.
+    <AlertDialog open onOpenChange={() => {}}>
+      <AlertDialogContent
+        className={CONSENT_POPUP}
+        // Focus the dialog itself, not the first answer: a ring on Yes the
+        // moment the page loads would be a nudge. Not `false` either, which
+        // leaves focus wherever it was (inside a phone sheet, or the page)
+        // and lets Tab walk out of a dialog that is meant to hold it.
+        initialFocus={popupRef}
+        overlayClassName={CONSENT_OVERLAY}
+        ref={popupRef}
       >
-        <X className="size-4" />
-      </button>
-      <h2
-        className="pr-6 text-[14px] font-semibold"
-        id="first-run-consent-title"
-      >
-        {t('onboarding.analytics.title')}
-      </h2>
-      <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-        {t('onboarding.analytics.sub')}
-      </p>
-      {/* Stacked, not side by side: the labels run long in most locales and
-          two equal full-width buttons keep the answers equally weighted. */}
-      <div className="mt-3 flex flex-col gap-2">
-        <Button
-          className="h-auto min-h-8 w-full whitespace-normal py-1.5"
-          onClick={() => answerConsent(true)}
-          size="sm"
-          variant="outline"
-        >
-          {t('onboarding.analytics.options.enabled.label')}
-        </Button>
-        <Button
-          className="h-auto min-h-8 w-full whitespace-normal py-1.5"
-          onClick={() => answerConsent(false)}
-          size="sm"
-          variant="outline"
-        >
-          {t('onboarding.analytics.options.disabled.label')}
-        </Button>
-      </div>
-      <LegalNotice className="mt-2.5" kind="analytics" />
-    </section>
+        <div className="flex items-center gap-2">
+          <AiOrb size="18px" />
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-primary">
+            {t('onboarding.analytics.status')}
+          </span>
+        </div>
+        <AlertDialogTitle className="mt-3 text-balance font-serif text-[24px] font-semibold leading-[1.12] tracking-[-0.02em] text-foreground">
+          {t('onboarding.analytics.title')}
+        </AlertDialogTitle>
+        <AlertDialogDescription className="mt-2.5 text-pretty text-[13.5px] leading-relaxed text-muted-foreground">
+          {t('onboarding.analytics.sub')}
+        </AlertDialogDescription>
+        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          {choices.map(({ enabled, option }) => (
+            <button
+              className={CONSENT_CHOICE}
+              key={option}
+              onClick={() => answerConsent(enabled)}
+              type="button"
+            >
+              <span className="text-[13.5px] font-semibold text-foreground">
+                {t(`onboarding.analytics.options.${option}.label`)}
+              </span>
+              <span className="text-[12px] leading-snug text-muted-foreground">
+                {t(`onboarding.analytics.options.${option}.sub`)}
+              </span>
+            </button>
+          ))}
+        </div>
+        <LegalNotice className="mt-4" kind="analytics" />
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 
