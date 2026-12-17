@@ -117,6 +117,78 @@ function chunkReport(): Plugin {
   }
 }
 
+// Chunks and assets are named by content hash alone, never by module.
+//
+// Rolldown names a shared chunk after a module inside it, and Vite 8 started
+// splitting `lib/analytics-events.ts` into its own `analytics-events-<hash>.js`.
+// Content blockers (Dia's built-in one, uBlock lists, Brave shields) refuse any
+// first-party script whose path says "analytics", "track", "stats", "ads"...
+// The entry imports that chunk statically, so the whole module graph failed to
+// load and the terminal painted nothing at all: a black page with one
+// ERR_BLOCKED_BY_CONTENT_BLOCKER line in the console. A deny-list of words
+// cannot keep up with every filter list, so no file name carries a module name.
+// The hash is base36 (0-9a-z) for the same reason: base64 hashes carry `-` and
+// `_`, and a name ending in `-ad` is one generic filter rule away from the
+// same black page.
+//
+// Two names stay. Entries (`index-<hash>.js`), and the app stylesheet, which
+// scripts/fix-spa-shell.ts finds by its `styles-` prefix. "index" and "styles"
+// are on every site, so no filter list can afford to block them.
+//
+// Asset names and the hash alphabet apply to EVERY environment, not just the
+// client: the shell is rendered by the server build, which resolves
+// `styles.css?url` with its own output options. Name it differently there and
+// the shell links a stylesheet the client never emitted.
+const KEPT_ASSET_NAMES = new Set(['styles.css'])
+
+function blockerSafeFileNames(): Plugin {
+  return {
+    name: 'pairlens:blocker-safe-file-names',
+    apply: 'build',
+    configEnvironment(name) {
+      return {
+        build: {
+          rolldownOptions: {
+            output: {
+              hashCharacters: 'base36',
+              assetFileNames: (asset) =>
+                asset.names.some((n) => KEPT_ASSET_NAMES.has(n))
+                  ? 'assets/[name]-[hash][extname]'
+                  : 'assets/[hash][extname]',
+              // Server chunks never reach a browser; leave their names alone.
+              ...(name === 'client' && { chunkFileNames: 'assets/[hash].js' }),
+            },
+          },
+        },
+      }
+    },
+    // Fail the build rather than ship a named chunk again: a later output
+    // option (ours or a framework plugin's) could quietly bring names back.
+    generateBundle(_options, bundle) {
+      if (this.environment.name !== 'client') return
+      const named = Object.values(bundle).flatMap((output) => {
+        if (output.type === 'chunk' && output.isEntry) return []
+        const names = output.type === 'chunk' ? [output.name] : output.names
+        if (names.some((n) => KEPT_ASSET_NAMES.has(n))) return []
+        const base = output.fileName.split('/').pop() ?? ''
+        const stem = base.slice(0, base.indexOf('.'))
+        const carriesName = names.some((n) => {
+          const label = n.split('/').pop()?.split('.')[0] ?? ''
+          return label.length >= 4 && stem.includes(label)
+        })
+        return carriesName ? [output.fileName] : []
+      })
+      if (named.length > 0) {
+        const shown = named.slice(0, 10).join(', ')
+        const more = named.length > 10 ? ` and ${named.length - 10} more` : ''
+        this.error(
+          `Client output named after its module, which content blockers can refuse: ${shown}${more}`,
+        )
+      }
+    },
+  }
+}
+
 const config = defineConfig({
   resolve: {
     // Vite 8 resolves tsconfig `paths` itself, so the vite-tsconfig-paths
@@ -291,6 +363,7 @@ const config = defineConfig({
   },
   plugins: [
     pyodideAssets(),
+    blockerSafeFileNames(),
     chunkReport(),
     versionManifest(),
     devtools({
