@@ -52,6 +52,7 @@ import {
   HEADER_TITLE,
 } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { markSectionTourSeen } from '@/components/onboarding/use-section-tour'
 import { PageHeader } from '@/components/page-header'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
@@ -266,21 +267,40 @@ export function AccountsPage() {
   // Deep link — /accounts?connect=<market> or ?connectChain=<chain> opens that
   // venue's connect flow directly. The trade ticket's connect gate sends users
   // here, so they land in the form for the venue they were looking at instead
-  // of having to find it again. Consumed once and stripped from the URL: a
-  // refresh or a back-nav shouldn't reopen a dialog the user just closed.
-  const { connect: connectMarket, connectChain } = useSearch({
+  // of having to find it again. `?add=true` opens the type picker instead (the
+  // Get started card, which has no venue in mind). Consumed once and stripped
+  // from the URL: a refresh or a back-nav shouldn't reopen a dialog the user
+  // just closed.
+  const {
+    connect: connectMarket,
+    connectChain,
+    add: connectStart,
+  } = useSearch({
     from: '/_terminal/accounts',
   })
   const navigate = useNavigate()
   const deepLinkConsumed = useRef(false)
   useEffect(() => {
     if (deepLinkConsumed.current) return
-    if (!connectMarket && !connectChain) return
+    if (!connectMarket && !connectChain && !connectStart) return
     deepLinkConsumed.current = true
+    // The visitor came to connect, which is what the Accounts tip introduces.
+    // Left pending, it opens over the connect dialog and, under that modal,
+    // cannot be clicked away.
+    markSectionTourSeen('accounts')
     void navigate({ to: '/accounts', search: {}, replace: true })
     if (connectChain) openForChain(connectChain)
     else if (connectMarket) openForMarket(connectMarket)
-  }, [connectMarket, connectChain, navigate, openForChain, openForMarket])
+    else openTypePicker()
+  }, [
+    connectMarket,
+    connectChain,
+    connectStart,
+    navigate,
+    openForChain,
+    openForMarket,
+    openTypePicker,
+  ])
 
   const handleRemoveCryptoWallet = async (id: string) => {
     setIsBusy(true)
