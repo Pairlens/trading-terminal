@@ -89,11 +89,11 @@ function hostFor(code: string): string {
   return 'www.okx.com'
 }
 
-/** All OKX WS endpoints are on :8443 — not overridable without rewriting the URL. */
+/** Use the default WSS port (443) for both live and demo. CCXT appends the channel path. */
 function wsFor(code: string): string {
-  if (US_COUNTRIES.has(code)) return 'wss://wsus.okx.com:8443/ws/v5'
-  if (EU_COUNTRIES.has(code)) return 'wss://wseea.okx.com:8443/ws/v5'
-  return 'wss://ws.okx.com:8443/ws/v5'
+  if (US_COUNTRIES.has(code)) return 'wss://wsus.okx.com/ws/v5'
+  if (EU_COUNTRIES.has(code)) return 'wss://wseea.okx.com/ws/v5'
+  return 'wss://ws.okx.com/ws/v5'
 }
 
 /**
@@ -140,9 +140,9 @@ export function resolveOkxTradingCountry(
  */
 export function okxPaperWs(country: string): string {
   const code = country.toUpperCase()
-  if (US_COUNTRIES.has(code)) return 'wss://wsuspap.okx.com:8443/ws/v5'
-  if (EU_COUNTRIES.has(code)) return 'wss://wseeapap.okx.com:8443/ws/v5'
-  return 'wss://wspap.okx.com:8443/ws/v5'
+  if (US_COUNTRIES.has(code)) return 'wss://wsuspap.okx.com/ws/v5'
+  if (EU_COUNTRIES.has(code)) return 'wss://wseeapap.okx.com/ws/v5'
+  return 'wss://wspap.okx.com/ws/v5'
 }
 
 /**
