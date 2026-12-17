@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { beforeEach, describe, expect, it } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 
 import {
   MAX_CONVERSATIONS,
@@ -13,13 +13,11 @@ import {
 
 import type { UIMessage } from 'ai'
 
-// A localStorage of our own only when the process has none. Other suites in
-// this app install one first, so the setup below never assumes it owns the
-// object: it clears through whatever is there and patches `setItem` in place
-// for the one test that needs a full disk.
-const backing = new Map<string, string>()
-if (typeof globalThis.localStorage === 'undefined') {
-  globalThis.localStorage = {
+// Other suites can leave a partial storage stub in the same Bun process.
+// Quota accounting needs both length and key() to count existing threads.
+function createStorage(): Storage {
+  const backing = new Map<string, string>()
+  return {
     getItem: (k: string) => backing.get(k) ?? null,
     setItem: (k: string, v: string) => {
       backing.set(k, String(v))
@@ -68,14 +66,29 @@ const message = (text: string): UIMessage => ({
   parts: [{ type: 'text', text }],
 })
 
+let previousStorage: PropertyDescriptor | undefined
+
 beforeEach(() => {
-  localStorage.clear()
+  previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    writable: true,
+    value: createStorage(),
+  })
   useAssistantConversationsStore.setState({
     conversations: [],
     activeId: null,
     threads: {},
     loaded: false,
   })
+})
+
+afterEach(() => {
+  if (previousStorage) {
+    Object.defineProperty(globalThis, 'localStorage', previousStorage)
+  } else {
+    Reflect.deleteProperty(globalThis, 'localStorage')
+  }
 })
 
 describe('lifecycle', () => {
