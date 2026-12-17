@@ -127,7 +127,13 @@ jobs:
         run: |
           set -euo pipefail
           SHA=$(git rev-parse HEAD)
-          RUNS=$(gh api "repos/$REPO/commits/$SHA/check-runs" --jq '.check_runs')
+          RUNS=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '.check_runs')
+          # This job is itself a check run on HEAD, and it is still running
+          # while it asks. Counting it made the guard block every run from
+          # its first day ("still running: decide"), so nothing was ever cut.
+          # A run's jobs all link to /actions/runs/<its id>/, so drop those.
+          RUNS=$(jq --arg own "/actions/runs/$GITHUB_RUN_ID/" \
+            '[.[] | select((.details_url // "") | contains($own) | not)]' <<< "$RUNS")
           FAILED=$(jq -r '[.[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name] | join(", ")' <<< "$RUNS")
           BUSY=$(jq -r '[.[] | select(.status != "completed") | .name] | join(", ")' <<< "$RUNS")
           BLOCK=""

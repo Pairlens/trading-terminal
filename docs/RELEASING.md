@@ -92,7 +92,16 @@ compromised download host alone cannot ship malicious updates.
    the profile pins the signing certificate: after rotating the Developer ID
    cert (step 2), regenerate the profile too.
 
-4. _(Optional)_ **Windows code signing** (SmartScreen reputation): Azure
+4. **Let Auto Release push its version commit.** The daily job commits the
+   bump straight to main as `github-actions[bot]`, and the `main-protection`
+   ruleset refuses any push that skips a pull request or its required checks.
+   Settings → Rules → Rulesets → `main-protection` → Bypass list → add
+   **GitHub Actions** (always allow). The job still refuses to tag unless the
+   checks on main's HEAD are green, and the commit it pushes only touches the
+   four version files. Without the bypass, "Bump, tag and push" fails with a
+   repository rule violation and nothing is released.
+
+5. _(Optional)_ **Windows code signing** (SmartScreen reputation): Azure
    Trusted Signing or an EV certificate — see the Tauri docs when ready; not
    wired into the workflow yet.
 
@@ -237,7 +246,15 @@ names.
   baseline tag, how many unreleased commits it counted, how many of those ship
   inside the app, and the age of the oldest one. The usual answers are an
   unpublished draft, checks that are not green on main, or a week that has not
-  passed yet.
+  passed yet. Until December 2026 the CI guard also counted the job's own
+  `decide` run as "still running", so it skipped every day; it now ignores
+  the jobs of its own run.
+- **"Bump, tag and push" fails with a repository rule violation.** GitHub
+  Actions is not on the `main-protection` bypass list (one-time setup, step 4).
+- **macOS build fails at notarization with HTTP 403, "A required agreement is
+  missing or has expired".** Apple published a new developer agreement. The
+  account holder accepts it at developer.apple.com/account, then re-run the
+  failed jobs. Nothing else needs to change.
 - **Auto Release cut a tag but no installers built.** The build runs as a
   called workflow inside the same Auto Release run, not as a separate Release
   run. Look for the `release / build` jobs there.
