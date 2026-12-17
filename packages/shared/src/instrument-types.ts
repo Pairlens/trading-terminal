@@ -470,7 +470,11 @@ export type InstrumentsIndexSnapshot = {
   schemaVersion: number
   /** Epoch ms the blob was compiled. */
   builtAt: number
-  /** ccxt version the sweeper ran — pinned to the client's (4.5.71). */
+  /**
+   * Expected ccxt package version for this sweep. The App Server stamps it
+   * at compile time. Retained listings may come from an earlier sweep.
+   * Clients check schemaVersion for compatibility.
+   */
   ccxtVersion: string
   venues: Array<VenueSweepHealth>
   pairs: Array<SnapshotPairRow>
