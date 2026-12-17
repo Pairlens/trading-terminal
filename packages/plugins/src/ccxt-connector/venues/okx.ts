@@ -8,8 +8,8 @@
  *
  * Venue specifics the bridge has to encode:
  *
- * - **Regional routing is not a `hostname` option.** ccxt's `urls.api.ws` is
- *   the hardcoded literal `wss://ws.okx.com:8443/ws/v5` with no `{hostname}`
+ * - **Regional routing is not a `hostname` option.** CCXT 4.5.97 sets
+ *   `urls.api.ws` to `wss://ws.okx.com:443/ws/v5` with no `{hostname}`
  *   placeholder, so `hostname` moves REST only. ccxt ships `okxus`/`myokx`
  *   subclasses for the regional hosts, but taking them would mean three deep
  *   imports and three chunks for one venue — `getUrl()` re-reads
@@ -192,7 +192,7 @@ export const okxCcxtVenue: CcxtVenueConfig = {
   },
   // Runs after `setSandboxMode`, which replaces the whole `urls.api` subtree
   // with `urls.test` — and OKX's is `{ rest: 'https://{hostname}', ws:
-  // 'wss://wspap.okx.com:8443/ws/v5' }`. So BOTH halves of `applyUrls` are
+  // 'wss://wspap.okx.com:443/ws/v5' }`. So BOTH halves of `applyUrls` are
   // gone by this point:
   //
   //  - the socket is the GLOBAL demo host, but demo keys are regional — an

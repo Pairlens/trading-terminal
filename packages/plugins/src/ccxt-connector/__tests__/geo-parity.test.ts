@@ -40,7 +40,11 @@ import {
   isPlatformRestrictedError,
 } from '@pairlens/market-engine/errors'
 
-import { enableCcxtSandbox, withGeoClassification } from '../exchange-host'
+import {
+  CcxtExchangeHost,
+  enableCcxtSandbox,
+  withGeoClassification,
+} from '../exchange-host'
 import { binanceCcxtVenue } from '../venues/binance'
 import { bitfinexCcxtVenue } from '../venues/bitfinex'
 import { bitgetCcxtVenue } from '../venues/bitget'
@@ -80,6 +84,7 @@ import type {
   PluginExecuteParams,
   PluginInstance,
 } from '@pairlens/plugin-system/types'
+import type Okx from 'ccxt/js/src/pro/okx.js'
 
 // ---------------------------------------------------------------------------
 // Environment
@@ -473,10 +478,13 @@ const OKX: Harness = {
   seed: () =>
     fake(
       {
-        api: { rest: 'https://{hostname}' },
+        api: {
+          rest: 'https://{hostname}',
+          ws: 'wss://ws.okx.com:443/ws/v5',
+        },
         test: {
           rest: 'https://{hostname}',
-          ws: 'wss://wspap.okx.com:8443/ws/v5',
+          ws: 'wss://wspap.okx.com:443/ws/v5',
         },
       },
       'www.okx.com',
@@ -488,7 +496,7 @@ const OKX: Harness = {
     return {
       rest: implode(api['rest'], hostname),
       hostname,
-      // `getUrl()` appends the access suffix to `urls.api.ws` per subscribe.
+      // Probe paths only. The real CCXT tests below also check the demo query.
       wsPublic: `${ws}/public`,
       wsBusiness: `${ws}/business`,
       wsPrivate: `${ws}/private`,
@@ -497,6 +505,73 @@ const OKX: Harness = {
 }
 
 describe('okx host routing', () => {
+  // Exercise the real sandbox switch and CCXT's channel selection without
+  // connecting. Explicit entities differ from the user's country. AU
+  // exercises automatic US routing when there is no override.
+  describe('CCXT Pro socket URLs on desktop', () => {
+    const regions = [
+      // country, entity, REST hostname, live WS host, demo WS host
+      ['ES', 'us', 'us.okx.com', 'wsus.okx.com', 'wsuspap.okx.com'],
+      ['US', 'eea', 'eea.okx.com', 'wseea.okx.com', 'wseeapap.okx.com'],
+      ['DE', 'global', 'www.okx.com', 'ws.okx.com', 'wspap.okx.com'],
+      ['AU', '', 'us.okx.com', 'wsus.okx.com', 'wsuspap.okx.com'],
+    ] as const
+
+    for (const venue of [okxCcxtVenue, okxFuturesCcxtVenue]) {
+      for (const [country, entity, hostname, live, demo] of regions) {
+        for (const paper of [false, true]) {
+          it(`${venue.marketId}/${country} entity=${entity || 'auto'} ${paper ? 'demo' : 'live'} keeps every channel on regional WSS 443`, async () => {
+            asDesktop()
+            const host = new CcxtExchangeHost({
+              venue,
+              credentials: {
+                apiKey: 'fixture',
+                secret: 'fixture',
+                password: 'fixture',
+              },
+              entity,
+              paper,
+            })
+            try {
+              host.setCountry(country)
+              const { exchange } = await host.acquire()
+              const okx = exchange as unknown as Okx
+              const base = `wss://${paper ? demo : live}/ws/v5`
+              const suffix = paper ? '?brokerId=9999' : ''
+              expect(host.paperActive).toBe(paper)
+              expect(exchange.hostname).toBe(hostname)
+              expect(exchange.urls['api']).toMatchObject({
+                rest: `https://${hostname}`,
+                ws: base,
+              })
+              const simulated = okx.headers['x-simulated-trading']
+              if (paper) expect(simulated).toBe('1')
+              else expect(simulated).toBeUndefined()
+              expect(okx.getUrl('tickers')).toBe(`${base}/public${suffix}`)
+              expect(okx.getUrl('books')).toBe(`${base}/public${suffix}`)
+              expect(okx.getUrl('candle1m')).toBe(`${base}/business${suffix}`)
+              expect(okx.getUrl('orders-algo', 'private')).toBe(
+                `${base}/business${suffix}`,
+              )
+              for (const channel of [
+                'users',
+                'account',
+                'orders',
+                'positions',
+              ]) {
+                expect(okx.getUrl(channel, 'private')).toBe(
+                  `${base}/private${suffix}`,
+                )
+              }
+            } finally {
+              await host.destroy()
+            }
+          })
+        }
+      }
+    }
+  })
+
   const CASES: Array<[Country, string, string, string]> = [
     // country, rest origin, ws host, hostname
     ['US', 'https://us.okx.com', 'wsus.okx.com', 'us.okx.com'],
@@ -514,9 +589,9 @@ describe('okx host routing', () => {
       const expected = {
         rest,
         hostname,
-        wsPublic: `wss://${wsHost}:8443/ws/v5/public`,
-        wsBusiness: `wss://${wsHost}:8443/ws/v5/business`,
-        wsPrivate: `wss://${wsHost}:8443/ws/v5/private`,
+        wsPublic: `wss://${wsHost}/ws/v5/public`,
+        wsBusiness: `wss://${wsHost}/ws/v5/business`,
+        wsPrivate: `wss://${wsHost}/ws/v5/private`,
       }
       expect(route(OKX, country, PUBLIC_CTX)).toEqual(expected)
       expect(route(OKX, country, AUTHED_CTX)).toEqual(expected)
@@ -563,7 +638,7 @@ describe('okx host routing', () => {
         // them — a regional socket is correct in every build.
         for (const ctx of [PUBLIC_CTX, AUTHED_CTX]) {
           expect(route(OKX, country, ctx)['wsPublic']).toBe(
-            `wss://${wsHost}:8443/ws/v5/public`,
+            `wss://${wsHost}/ws/v5/public`,
           )
         }
       })
@@ -592,11 +667,11 @@ describe('okx host routing', () => {
    */
   describe('paper (demo trading)', () => {
     const PAPER_CASES: Array<[Country, string, string]> = [
-      ['US', 'https://us.okx.com', 'wss://wsuspap.okx.com:8443/ws/v5'],
-      ['DE', 'https://eea.okx.com', 'wss://wseeapap.okx.com:8443/ws/v5'],
-      ['ES', 'https://eea.okx.com', 'wss://wseeapap.okx.com:8443/ws/v5'],
-      ['SG', 'https://www.okx.com', 'wss://wspap.okx.com:8443/ws/v5'],
-      ['', 'https://www.okx.com', 'wss://wspap.okx.com:8443/ws/v5'],
+      ['US', 'https://us.okx.com', 'wss://wsuspap.okx.com/ws/v5'],
+      ['DE', 'https://eea.okx.com', 'wss://wseeapap.okx.com/ws/v5'],
+      ['ES', 'https://eea.okx.com', 'wss://wseeapap.okx.com/ws/v5'],
+      ['SG', 'https://www.okx.com', 'wss://wspap.okx.com/ws/v5'],
+      ['', 'https://www.okx.com', 'wss://wspap.okx.com/ws/v5'],
     ]
 
     for (const [country, rest, ws] of PAPER_CASES) {
@@ -605,6 +680,8 @@ describe('okx host routing', () => {
         const probe = route(OKX, country, AUTHED_PAPER_CTX)
         expect(probe['paperActive']).toBe('true')
         expect(probe['rest']).toBe(rest)
+        expect(probe['wsPublic']).toBe(`${ws}/public`)
+        expect(probe['wsBusiness']).toBe(`${ws}/business`)
         expect(probe['wsPrivate']).toBe(`${ws}/private`)
       })
     }
@@ -640,7 +717,7 @@ describe('okx host routing', () => {
         asHeadless()
         const probe = route(OKX, country, { ...AUTHED_CTX, entity })
         expect(probe['rest']).toBe(rest)
-        expect(probe['wsPrivate']).toBe(`wss://${wsHost}:8443/ws/v5/private`)
+        expect(probe['wsPrivate']).toBe(`wss://${wsHost}/ws/v5/private`)
       })
     }
 
@@ -652,9 +729,7 @@ describe('okx host routing', () => {
       const probe = route(OKX, 'KR', { ...AUTHED_PAPER_CTX, entity: 'eea' })
       expect(probe['paperActive']).toBe('true')
       expect(probe['rest']).toBe('https://eea.okx.com')
-      expect(probe['wsPrivate']).toBe(
-        'wss://wseeapap.okx.com:8443/ws/v5/private',
-      )
+      expect(probe['wsPrivate']).toBe('wss://wseeapap.okx.com/ws/v5/private')
     })
 
     it('okx entity=eea: no CORS fallback for an authed browser instance', () => {
@@ -1742,7 +1817,7 @@ describe('futures venues: geo parity with their spot siblings', () => {
     })
     expect(probe['paperActive']).toBe('true')
     expect(probe['rest']).toBe('https://eea.okx.com')
-    expect(probe['wsPrivate']).toBe('wss://wseeapap.okx.com:8443/ws/v5/private')
+    expect(probe['wsPrivate']).toBe('wss://wseeapap.okx.com/ws/v5/private')
   })
 
   for (const country of ['DE', 'SG', 'US', ''] as const) {
