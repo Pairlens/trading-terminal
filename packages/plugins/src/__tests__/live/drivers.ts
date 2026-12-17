@@ -94,8 +94,11 @@ function pluginClient(
     subscribeOrderbook: (pair, country, cb) =>
       subscribe('market-data:orderbook', pair, country, cb),
     // The harness tears down between checks; the plugin's own destroy closes
-    // the ccxt client and every socket under it.
-    destroy: () => void plugin.destroy?.(),
+    // the ccxt client and every socket under it, and it is awaited so that
+    // work lands inside this venue's test rather than the next one's.
+    destroy: async () => {
+      await plugin.destroy?.()
+    },
   }
 }
 
@@ -156,6 +159,14 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
   ),
   driver('gate', createGateMarketConnectorPlugin, gateMarketConnectorManifest),
   driver('htx', createHtxMarketConnectorPlugin, htxMarketConnectorManifest),
+  // Upbit stays on the default host and pair on purpose. Its forming bar
+  // reads IDLE most nights, and no other choice fixes that: every Upbit
+  // Global market is thin (measured 2026-12-17: Singapore lists 13 markets
+  // and its BTC-USDT had not traded in eight days; the busiest market in any
+  // of the three regions, Indonesia's USDT-IDR, traded in 14 of the last 120
+  // minutes). Unlike Kraken below, there is no liquid pair to move to, so the
+  // row tests what a user gets by default and lets the idle probe say why
+  // nothing formed.
   driver(
     'upbit',
     createUpbitMarketConnectorPlugin,
