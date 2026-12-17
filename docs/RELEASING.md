@@ -93,13 +93,25 @@ compromised download host alone cannot ship malicious updates.
    cert (step 2), regenerate the profile too.
 
 4. **Let Auto Release push its version commit.** The daily job commits the
-   bump straight to main as `github-actions[bot]`, and the `main-protection`
-   ruleset refuses any push that skips a pull request or its required checks.
-   Settings → Rules → Rulesets → `main-protection` → Bypass list → add
-   **GitHub Actions** (always allow). The job still refuses to tag unless the
-   checks on main's HEAD are green, and the commit it pushes only touches the
-   four version files. Without the bypass, "Bump, tag and push" fails with a
-   repository rule violation and nothing is released.
+   bump straight to main, and the `main-protection` ruleset refuses any push
+   that skips a pull request or its required checks. `GITHUB_TOKEN` cannot go
+   on a ruleset's bypass list, so the job pushes that commit with a write
+   deploy key that can (the tag still goes with `GITHUB_TOKEN`, so the Release
+   workflow is not started twice). From a machine signed in to `gh`:
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "pairlens auto-release" -f ~/pairlens-release-key
+   gh repo deploy-key add ~/pairlens-release-key.pub -R Pairlens/trading-terminal \
+     --allow-write --title "Auto Release"
+   gh secret set RELEASE_DEPLOY_KEY -R Pairlens/trading-terminal < ~/pairlens-release-key
+   rm ~/pairlens-release-key ~/pairlens-release-key.pub
+   ```
+
+   Then Settings, Rules, Rulesets, `main-protection`, Bypass list, Add bypass,
+   **Deploy keys**, Always allow, Save changes. The job still refuses to tag
+   unless the checks on main's HEAD are green, and the commit it pushes only
+   touches the four version files. Without the key or the bypass, "Bump, tag
+   and push" fails with a repository rule violation and nothing is released.
 
 5. _(Optional)_ **Windows code signing** (SmartScreen reputation): Azure
    Trusted Signing or an EV certificate — see the Tauri docs when ready; not
@@ -249,8 +261,9 @@ names.
   passed yet. Until December 2026 the CI guard also counted the job's own
   `decide` run as "still running", so it skipped every day; it now ignores
   the jobs of its own run.
-- **"Bump, tag and push" fails with a repository rule violation.** GitHub
-  Actions is not on the `main-protection` bypass list (one-time setup, step 4).
+- **"Bump, tag and push" fails with a repository rule violation.** The
+  `RELEASE_DEPLOY_KEY` secret is missing, or deploy keys are not on the
+  `main-protection` bypass list (one-time setup, step 4).
 - **macOS build fails at notarization with HTTP 403, "A required agreement is
   missing or has expired".** Apple published a new developer agreement. The
   account holder accepts it at developer.apple.com/account, then re-run the

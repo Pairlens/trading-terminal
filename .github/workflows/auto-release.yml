@@ -50,7 +50,8 @@ on:
         default: false
 
 # Everything else drops to none the moment this block exists: `contents` writes
-# the bump commit and the tag, `checks` reads whether CI passed on HEAD.
+# the tag, `checks` reads whether CI passed on HEAD. The bump commit goes to
+# main with the RELEASE_DEPLOY_KEY deploy key instead (see the checkout below).
 permissions:
   contents: write
   checks: read
@@ -81,6 +82,11 @@ jobs:
           # and every tag.
           ref: main
           fetch-depth: 0
+          # main-protection refuses any push that skips a pull request, and
+          # GITHUB_TOKEN cannot go on a ruleset's bypass list. A write deploy
+          # key can, so the version commit is pushed as that key over SSH.
+          # Setup: docs/RELEASING.md, one-time setup step 4.
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -171,12 +177,19 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # The explicit version, not the bump kind: the tag this job reports
           # and the version the commit writes can then never disagree.
-          bun scripts/release.ts "$NEXT_VERSION" --push
+          bun scripts/release.ts "$NEXT_VERSION"
           ACTUAL=$(git describe --tags --exact-match HEAD)
           if [ "$ACTUAL" != "$TAG" ]; then
             echo "Expected to tag $TAG but HEAD is $ACTUAL"
             exit 1
           fi
+          # The commit first, as the deploy key on main's bypass list. If main
+          # moved or the key is missing this fails, and nothing is tagged.
+          git push origin HEAD:refs/heads/main
+          # Then the tag, with GITHUB_TOKEN. A push as the deploy key would
+          # also fire release.yml's own `push: tags` trigger, and the
+          # installers would build twice, racing the `release` job below.
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "refs/tags/$TAG"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "### Cut \`$TAG\` — installers are building" >> "$GITHUB_STEP_SUMMARY"
 
