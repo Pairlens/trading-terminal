@@ -100,6 +100,8 @@ jobs:
             echo "does. Read the matrix below before assuming ours is at fault:"
             echo "a row that fails every check is usually reachability, and a"
             echo "row that passes some and fails others is usually drift."
+            echo "An IDLE cell is neither: the venue did not trade during the"
+            echo "window, so there was nothing to check. It never fails the job."
             echo
             echo "Run: $RUN_URL"
             echo

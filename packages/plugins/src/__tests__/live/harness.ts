@@ -20,12 +20,14 @@ import {
   validateOrderbookSide,
   validateTicker,
 } from '@pairlens/market-engine/validation'
+import { timeframeToMs } from '@pairlens/shared'
 import type {
   Candle,
   CandleUpdate,
   OrderbookUpdate,
   TickerUpdate,
 } from '@pairlens/market-engine/types'
+import type { Timeframe } from '@pairlens/shared/types'
 
 // ── Driver contract ──────────────────────────────────────────────────
 // Connectors expose a WsClient class + standalone REST fns rather than a
@@ -49,7 +51,12 @@ export type WsClientLike = {
     country: string,
     cb: (u: OrderbookUpdate) => void,
   ) => () => void
-  destroy: () => void
+  /**
+   * Awaited by every caller. A destroy that is fired and forgotten leaves the
+   * venue's sockets and ccxt's timers running into the NEXT connector's test,
+   * where whatever they throw is charged to a venue that did nothing.
+   */
+  destroy: () => Promise<void>
 }
 
 export type LiveDriver = {
@@ -67,7 +74,17 @@ export type LiveDriver = {
   ) => Promise<Array<Candle>>
 }
 
-export type CheckResult = { ok: boolean; info: string }
+export type CheckResult = {
+  ok: boolean
+  info: string
+  /**
+   * The venue gave the check nothing to look at: no trade landed in the
+   * window, so no bar could form. Not a failure, because the connector did
+   * nothing wrong, and not a PASS either, because nothing was proven. The
+   * matrix prints it as IDLE so the two can never be confused.
+   */
+  idle?: boolean
+}
 
 export type ConnectorResults = {
   name: string
@@ -85,9 +102,18 @@ const BOOK_TIMEOUT = 20_000
 // Forming-bar detection needs a couple of same-bucket ticks. BTC on 1m is
 // liquid enough that this lands within seconds; the ceiling guards a stall.
 const CANDLE_TIMEOUT = 40_000
+// How far the runner's clock may disagree with the venue's before a bar is
+// misread. A bar only counts as forming while it has more than this left to
+// run, so a close-only connector delivering the bar that just ended cannot
+// pass on a runner whose clock is a little slow.
+const CLOCK_SKEW_MS = 2_000
+// Bars asked of the venue when the stream proved nothing, to tell a market
+// that did not trade from a stream that did not deliver.
+const IDLE_PROBE_BARS = 5
 
 const pass = (info: string): CheckResult => ({ ok: true, info })
 const failed = (info: string): CheckResult => ({ ok: false, info })
+const idle = (info: string): CheckResult => ({ ok: true, idle: true, info })
 
 function errMsg(e: unknown): string {
   if (e instanceof Error) return e.message
@@ -195,42 +221,101 @@ async function checkOrderbook(
   return pass(`bid=${bestBid} ask=${bestAsk}`)
 }
 
+export type CandleCheckOptions = {
+  /** How long to wait for the snapshot and a forming bar. */
+  timeoutMs?: number
+  /** The clock bars are judged open or closed against. */
+  now?: () => number
+}
+
+/**
+ * True while `candle` is the bar the clock is in.
+ *
+ * Bucket width comes from the timeframe, and the skew allowance only ever
+ * narrows the window, so a bar that has just closed reads as closed even on a
+ * runner a little behind the venue.
+ */
+export function isOpenBar(
+  candle: Candle,
+  widthMs: number,
+  nowMs: number,
+): boolean {
+  return (
+    candle.ts - CLOCK_SKEW_MS <= nowMs &&
+    nowMs < candle.ts + widthMs - CLOCK_SKEW_MS
+  )
+}
+
+const barTime = (ts: number): string =>
+  `${new Date(ts).toISOString().slice(0, 16)}Z`
+
 /**
  * Verify the candle stream both backfills a snapshot AND streams a live
- * forming-bar update — a same-bucket re-emission of the latest candle. A
- * connector that only emits on candle close (or with a mis-aligned/seconds ts)
- * fails the forming check, which is exactly the "indicators move but the price
- * chart is frozen" symptom.
+ * forming-bar update: the bar the clock is in, delivered and then delivered
+ * again as it moves. A connector that only emits on candle close (or with a
+ * mis-aligned/seconds ts) fails the forming check, which is exactly the
+ * "indicators move but the price chart is frozen" symptom.
+ *
+ * It waits for BOTH. The two race: the snapshot is a REST read and the
+ * updates are a socket, and on Kraken and Bitfinex the socket regularly
+ * wins. A check that stopped at the first forming bar reported "no snapshot"
+ * for a snapshot that was half a second away, which is most of the red this
+ * job has ever shown for those two.
  */
-async function checkCandles(
+export async function checkCandles(
   client: WsClientLike,
   d: LiveDriver,
+  opts: CandleCheckOptions = {},
 ): Promise<{ snapshot: CheckResult; forming: CheckResult }> {
+  const timeoutMs = opts.timeoutMs ?? CANDLE_TIMEOUT
+  const clock = opts.now ?? Date.now
+  const widthMs = timeframeToMs(d.timeframe as Timeframe)
   let snapshotCandle: Candle | null = null
   let formingCandle: Candle | null = null
-  let anyUpdate = false
-  // ts → number of times we've seen a candle for that bucket. Seeing the same
-  // bucket ≥2× means the bar is updating in place (forming).
-  const seen = new Map<number, number>()
+  let futureCandle: { candle: Candle; at: number } | null = null
+  let updates = 0
+  // The newest bar the stream delivered by either route. When nothing forms,
+  // this is what the venue's own REST bars are held against.
+  let newestStreamed: number | null = null
+  // Open bucket ts → times it was delivered while still open. Twice means the
+  // bar is moving in place, and only an update can take it there.
+  const openSeen = new Map<number, number>()
+
+  const noteStreamed = (candles: Array<Candle>) => {
+    for (const c of candles) {
+      if (newestStreamed === null || c.ts > newestStreamed) {
+        newestStreamed = c.ts
+      }
+    }
+  }
 
   await collect<CandleUpdate>(
     (cb) => client.subscribeCandles(d.pair, d.timeframe, d.country, cb),
     (u) => {
       if (!u?.candles?.length) return false
+      const now = clock()
       const last = u.candles[u.candles.length - 1]
+      noteStreamed(u.candles)
       if (u.type === 'snapshot') {
         snapshotCandle = last
-        seen.set(last.ts, (seen.get(last.ts) ?? 0) + 1)
-        return false
+        if (isOpenBar(last, widthMs, now)) {
+          openSeen.set(last.ts, (openSeen.get(last.ts) ?? 0) + 1)
+        }
+      } else {
+        // type === 'update'
+        updates++
+        if (futureCandle === null && last.ts > now + CLOCK_SKEW_MS) {
+          futureCandle = { candle: last, at: now }
+        }
+        if (isOpenBar(last, widthMs, now)) {
+          const n = (openSeen.get(last.ts) ?? 0) + 1
+          openSeen.set(last.ts, n)
+          if (n >= 2 && formingCandle === null) formingCandle = last
+        }
       }
-      // type === 'update'
-      anyUpdate = true
-      const n = (seen.get(last.ts) ?? 0) + 1
-      seen.set(last.ts, n)
-      if (n >= 2) formingCandle = last
-      return formingCandle != null
+      return snapshotCandle !== null && formingCandle !== null
     },
-    CANDLE_TIMEOUT,
+    timeoutMs,
   )
 
   const snapshot: CheckResult = snapshotCandle
@@ -239,24 +324,90 @@ async function checkCandles(
       : failed(
           `invalid snapshot candle: ${validateCandle(snapshotCandle).errors[0]}`,
         )
-    : failed('no snapshot within timeout')
+    : failed(`no snapshot within ${timeoutMs / 1000}s`)
 
   let forming: CheckResult
-  if (formingCandle) {
+  if (futureCandle) {
+    const { candle, at } = futureCandle as { candle: Candle; at: number }
+    forming = failed(
+      `update carried a bar that starts in the future (ts ${barTime(candle.ts)}, ` +
+        `received ${new Date(at).toISOString()}): mis-aligned ts?`,
+    )
+  } else if (formingCandle) {
     forming = validateCandle(formingCandle).ok
       ? pass(`forming ts=${(formingCandle as Candle).ts}`)
       : failed(
           `invalid forming candle: ${validateCandle(formingCandle).errors[0]}`,
         )
-  } else if (anyUpdate) {
-    forming = failed(
-      'emits updates but no forming-bar (close-only / mis-aligned ts?)',
-    )
   } else {
-    forming = failed('no candle updates within timeout')
+    forming = await explainNoFormingBar(d, updates, newestStreamed, timeoutMs)
   }
 
   return { snapshot, forming }
+}
+
+/**
+ * Nothing formed in the window. Either the stream is broken, or the market
+ * gave it nothing to deliver, and the two look identical from the socket. The
+ * venue's own REST bars tell them apart: if it traded in a bar newer than
+ * anything the stream delivered, the stream missed it. If not, there was
+ * nothing to miss.
+ *
+ * That distinction is the whole of Upbit's row. Every Upbit Global market is
+ * too thin for a 40 s window (measured 2026-12-17: Singapore's BTC-USDT had
+ * not traded in eight days, and the busiest market across all three regions
+ * traded in 14 of the last 120 minutes), so a check that demanded a moving
+ * bar failed every night on a connector that was working.
+ */
+async function explainNoFormingBar(
+  d: LiveDriver,
+  updates: number,
+  newestStreamed: number | null,
+  windowMs: number,
+): Promise<CheckResult> {
+  let bars: Array<Candle>
+  try {
+    bars = await d.fetchHistory(d.pair, d.timeframe, IDLE_PROBE_BARS, d.country)
+  } catch (e) {
+    return failed(
+      `no forming bar, and REST could not be read to tell an idle market ` +
+        `from a dead stream: ${errMsg(e)}`,
+    )
+  }
+
+  let newestTraded: number | null = null
+  for (const bar of bars) {
+    if (bar.volume > 0 && (newestTraded === null || bar.ts > newestTraded)) {
+      newestTraded = bar.ts
+    }
+  }
+
+  if (
+    newestTraded !== null &&
+    (newestStreamed === null || newestTraded > newestStreamed)
+  ) {
+    return failed(
+      `the venue traded in the ${barTime(newestTraded)} bar but the stream ` +
+        `never delivered it` +
+        (updates > 0
+          ? ' (updates arrived: close-only or mis-aligned ts?)'
+          : ''),
+    )
+  }
+
+  const level =
+    newestTraded === null
+      ? 'no traded bar'
+      : `newest traded bar ${barTime(newestTraded)}`
+  if (updates === 0) {
+    return idle(
+      `no trades in ${windowMs / 1000}s (${level}), so no bar could form`,
+    )
+  }
+  return idle(
+    `${updates} update(s) but no bar moved twice while open: too thin to ` +
+      `observe (${level}, the stream has it)`,
+  )
 }
 
 /** Run every check for one connector and return a populated results row. */
@@ -272,7 +423,7 @@ export async function runConnectorChecks(
   try {
     tickerStream = await checkTicker(tickerClient, d)
   } finally {
-    tickerClient.destroy()
+    await tickerClient.destroy()
   }
 
   const bookClient = d.makeClient()
@@ -280,7 +431,7 @@ export async function runConnectorChecks(
   try {
     orderbookStream = await checkOrderbook(bookClient, d)
   } finally {
-    bookClient.destroy()
+    await bookClient.destroy()
   }
 
   const candleClient = d.makeClient()
@@ -291,7 +442,7 @@ export async function runConnectorChecks(
     candleSnapshot = r.snapshot
     candleFormingUpdate = r.forming
   } finally {
-    candleClient.destroy()
+    await candleClient.destroy()
   }
 
   return {
@@ -324,21 +475,28 @@ export function formatMatrix(rows: Array<ConnectorResults>): string {
   for (const r of rows) {
     const cells = CHECK_COLUMNS.map((c) => {
       const res = r[c.key] as CheckResult
-      return (res.ok ? 'PASS' : 'FAIL').padEnd(12)
+      return (res.ok ? (res.idle ? 'IDLE' : 'PASS') : 'FAIL').padEnd(12)
     }).join('')
     lines.push(r.name.padEnd(nameW) + '  ' + cells)
   }
 
-  // Detail lines for any failures so the nightly log explains itself.
+  // Detail lines for any failures so the nightly log explains itself, and
+  // for every IDLE cell, because "nothing to observe" is a claim about the
+  // venue that a reader should be able to check.
   const failures: Array<string> = []
+  const idles: Array<string> = []
   for (const r of rows) {
     for (const c of CHECK_COLUMNS) {
       const res = r[c.key] as CheckResult
       if (!res.ok) failures.push(`  ✗ ${r.name} / ${c.label}: ${res.info}`)
+      else if (res.idle) idles.push(`  ~ ${r.name} / ${c.label}: ${res.info}`)
     }
   }
   if (failures.length) {
     lines.push('', 'failures:', ...failures)
+  }
+  if (idles.length) {
+    lines.push('', 'idle (not observable, not failed):', ...idles)
   }
 
   return lines.join('\n')

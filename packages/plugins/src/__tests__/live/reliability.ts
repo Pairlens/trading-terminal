@@ -123,7 +123,7 @@ export async function runReliabilityCheck(
       await delay(SWITCH_AWAY_MS)
     }
   } finally {
-    client.destroy()
+    await client.destroy()
   }
 
   const failedCycles = perCycle
