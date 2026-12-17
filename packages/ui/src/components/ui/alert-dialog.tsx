@@ -41,15 +41,18 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
   className,
+  overlayClassName,
   size = 'default',
   children,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
+  /** Restyles the backdrop, e.g. a darker scrim for a dialog that gates the screen. */
+  overlayClassName?: string
   size?: 'default' | 'sm'
 }) {
   return (
     <AlertDialogPortal>
-      <AlertDialogOverlay />
+      <AlertDialogOverlay className={overlayClassName} />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         data-size={size}
