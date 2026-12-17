@@ -15,6 +15,7 @@
     "build:app": "vite build && bun run scripts/fix-spa-shell.ts",
     "preview": "bun ../../scripts/env/with-worktree-env.ts -- vite preview",
     "test": "bun test src/",
+    "test:e2e": "playwright test",
     "typecheck": "bun ../../scripts/env/with-worktree-env.ts -- tsc --noEmit",
     "format": "prettier --write ."
   },
@@ -101,6 +102,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.62.1",
     "@tanstack/devtools-vite": "^0.8.7",
     "@tanstack/eslint-config": "^0.5.0",
     "@types/node": "^22.20.8",

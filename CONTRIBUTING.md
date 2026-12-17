@@ -74,7 +74,24 @@ bun run format      # Prettier (auto-fixes)
 bun run test        # all tests pass
 ```
 
-CI runs the same checks plus a production build, so passing locally means a green PR.
+CI also builds the production bundles and runs the terminal smoke tests on
+Chromium and WebKit. Run them locally from the repository root.
+
+```bash
+bun install --frozen-lockfile
+VITE_APP_SERVER_URL=http://127.0.0.1:4173 bun run build:terminal
+cd apps/terminal
+bunx --no-install playwright install --with-deps --only-shell chromium webkit
+bun run test:e2e
+```
+
+The loopback URL enables the Sign in row at build time. Playwright serves
+`dist/client/_shell.html` on that port and reuses the bundle on every run.
+Rebuild after changing the app. Each test starts with a fresh profile,
+declines analytics and blocks external traffic. Session and email code
+responses are simulated. No App Server, exchange keys or inbox are needed.
+On failure, look in `apps/terminal/test-results/` or the `terminal-smoke`
+CI artifact for screenshots and traces.
 
 Two git hooks are wired automatically by `bun install` via `.githooks/`: a pre-commit hook that checks staged files for the license header (see [License headers](#license-headers) below), and a pre-push hook that runs the format check and lint, so CI-failing pushes are rejected locally first. In an emergency you can bypass them with `git commit --no-verify` / `git push --no-verify`.
 

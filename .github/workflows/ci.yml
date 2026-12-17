@@ -48,7 +48,25 @@ jobs:
           # The terminal build needs ~4 GB of JS heap — above Node's default
           # old-space cap derived from the 7 GB runner.
           NODE_OPTIONS: --max-old-space-size=6144
+          # Enable the Sign in row at build time. Playwright handles auth locally.
+          VITE_APP_SERVER_URL: http://127.0.0.1:4173
         run: bunx turbo run build --filter='!@pairlens/desktop' --concurrency=1
+      - name: Install Playwright browsers
+        working-directory: apps/terminal
+        run: bunx --no-install playwright install --with-deps --only-shell chromium webkit
+      - name: Smoke test the built terminal (Chromium and WebKit)
+        id: smoke
+        working-directory: apps/terminal
+        timeout-minutes: 5
+        run: bun run test:e2e
+      - name: Upload browser failure traces
+        if: failure() && steps.smoke.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminal-smoke
+          path: apps/terminal/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Desktop (Tauri) Rust gate — cargo check + clippy (-D warnings) on the
   # src-tauri crate. Blocking; cargo artifacts are cached so it stays fast.
