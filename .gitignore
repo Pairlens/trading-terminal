@@ -54,3 +54,6 @@ apps/terminal/public/_pyodide/
 # web build can poll for newer deploys, never committed
 apps/terminal/public/version.json
 design_handoff_pairlens_mobile/
+
+# Playwright failure traces and screenshots
+/apps/terminal/test-results/
