@@ -4,7 +4,7 @@ description: Optional, and only for when the indicator you want does not exist. 
 group: traders
 order: 5
 eyebrow: For traders
-updated: 1 SEP 2026
+updated: 18 DEC 2026
 readTime: 6 min read
 ---
 
@@ -115,13 +115,11 @@ twice. A finished indicator goes the other way just as easily: ask for it on a
 pair and the assistant opens that chart and adds the script by name, in the
 pane the script declares and with the defaults its inputs carry.
 
-The assistant uses whatever AI provider the terminal resolves: Pairlens
-Intelligence when you are signed in with a plan, or any bring-your-own-key
-provider (Groq, OpenAI, DeepSeek, Anthropic, OpenRouter) from the Plugins page. The
-whole loop runs in the terminal. Your prompt and the open script go to the
-provider you chose (through the Pairlens inference proxy when that provider is
-Pairlens Intelligence, which only forwards the request and streams the
-response), and the tools it calls execute on your machine.
+The assistant runs on the AI you connected: an OpenRouter sign-in, an API key
+(OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek), or a local model. See
+[Connect your AI](/docs/ai-providers). The whole loop runs in the terminal. Your
+prompt and the open script go straight to that provider, with no Pairlens
+server in between, and the tools it calls execute on your machine.
 
 ## Multiple files
 

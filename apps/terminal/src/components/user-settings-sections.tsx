@@ -99,7 +99,8 @@ import {
   useIntelligenceCheckout,
 } from '@/hooks/use-billing'
 import { CreditPackButtons } from '@/components/billing/intelligence-upsell'
-import { AiProvidersSettingsCard } from '@/components/ai-provider-connect'
+import { AiSettingsCard } from '@/components/ai/ai-settings-card'
+import { hostedAiEnabled } from '@/lib/hosted-ai'
 import { LegalLinksRow, LegalNotice } from '@/components/legal-links'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import {
@@ -1941,6 +1942,10 @@ export function AiSection() {
 
   return (
     <div className="max-w-4xl space-y-5">
+      {/* First, because it is the first thing the assistant needs: with no
+          provider connected nothing below this card does anything. */}
+      <AiSettingsCard />
+
       {/* Placement is a desktop question. The phone renders none of the
           three surfaces, so on a phone this control would sit there
           doing nothing. `useIsMobile` is right here even though the
@@ -2014,27 +2019,69 @@ export function AiSection() {
           ))}
         </RadioGroup>
       </section>
+
+      {hostedAiEnabled() ? null : <LegacyPlanCard />}
     </div>
   )
 }
 
+/**
+ * The way out for an account that still pays for the hosted plan.
+ *
+ * A build that sells no hosted AI has no billing page (see
+ * `HOSTED_AI_ONLY_SECTIONS`), and without this card a subscriber from before
+ * the change would have no route to the Stripe portal from inside the app.
+ * Renders nothing for everyone else: signed out, free, or complimentary.
+ */
+function LegacyPlanCard() {
+  const { t } = useTranslation()
+  const billing = useBillingState()
+  const portal = useBillingPortal()
+  const state = billing.data
+
+  if (!state?.billingEnabled || !state.plan || state.complimentary) return null
+
+  return (
+    <section className="rounded-xl border p-4" data-testid="legacy-plan-card">
+      <h3 className="font-medium">
+        {t('aiConnect.legacyPlan.title', {
+          plan: INTELLIGENCE_PLANS[state.plan].label,
+        })}
+      </h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {t('aiConnect.legacyPlan.body')}
+      </p>
+      <Button
+        size="sm"
+        variant="outline"
+        className="mt-4 gap-1.5"
+        disabled={portal.isPending}
+        onClick={() =>
+          portal.mutate(undefined, {
+            onError: () => toast.error(t('settings.billing.portalFailed')),
+          })
+        }
+      >
+        <ExternalLink className="size-3.5" />
+        {t('settings.billing.manage')}
+      </Button>
+    </section>
+  )
+}
+
 // ---------------------------------------------------------------------------
-// Intelligence (billing) — the Pairlens Intelligence subscription
+// Intelligence (billing): the hosted plan, in deployments that sell one
 // ---------------------------------------------------------------------------
 
 const PLAN_ORDER: Array<IntelligencePlanId> = ['pro', 'max']
 
 /**
- * Hosted plan first, own keys underneath — the same two paths the AI gates
- * offer, in the one place a user comes back to after the gates are gone.
+ * Only reachable with `VITE_PAIRLENS_HOSTED_AI` on. Connecting your own
+ * provider lives in the Assistant section in every build, so this page is
+ * the plan and nothing else.
  */
 export function IntelligenceSection() {
-  return (
-    <div className="space-y-4">
-      <IntelligenceBillingBody />
-      <AiProvidersSettingsCard />
-    </div>
-  )
+  return <IntelligenceBillingBody />
 }
 
 function IntelligenceBillingBody() {

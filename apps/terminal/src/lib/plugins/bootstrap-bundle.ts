@@ -17,6 +17,7 @@ import {
 } from '@pairlens/plugins/pairlens-core'
 import {
   createPairlensIntelligencePlugin,
+  pairlensIntelligenceHostedAiManifest,
   pairlensIntelligenceManifest,
 } from '@pairlens/plugins/pairlens-intelligence'
 import {
@@ -206,9 +207,11 @@ import {
   createEmeraldMatrixPlugin,
   createExaSearchPlugin,
   createEyeComfortPlugin,
+  createGeminiInferencePlugin,
   createGroqInferencePlugin,
   createHighContrastPlugin,
   createInfraredPlugin,
+  createLocalInferencePlugin,
   createMidnightEmberPlugin,
   createNightCityPlugin,
   createOpenaiInferencePlugin,
@@ -218,6 +221,7 @@ import {
   createSakuraBloomPlugin,
   createTavilySearchPlugin,
   createTerminalClassicPlugin,
+  createXaiInferencePlugin,
   createZenTradingPlugin,
   cryptoGoldManifest,
   cyberpunkNeonManifest,
@@ -227,9 +231,11 @@ import {
   emeraldMatrixManifest,
   exaSearchManifest,
   eyeComfortManifest,
+  geminiInferenceManifest,
   groqInferenceManifest,
   highContrastManifest,
   infraredManifest,
+  localInferenceManifest,
   midnightEmberManifest,
   nightCityManifest,
   openaiInferenceManifest,
@@ -239,10 +245,12 @@ import {
   sakuraBloomManifest,
   tavilySearchManifest,
   terminalClassicManifest,
+  xaiInferenceManifest,
   zenTradingManifest,
 } from '@pairlens/plugins/all'
 import type { PluginFactory, PluginManifest } from '@pairlens/plugin-system'
 
+import { hostedAiEnabled } from '@/lib/hosted-ai'
 import {
   communityStoreManifest,
   createCommunityStorePlugin,
@@ -260,8 +268,12 @@ export type BootstrapPlugin = {
 /** First-party plugins that define core terminal panels. */
 export const BOOTSTRAP_CORE_PLUGINS: Array<BootstrapPlugin> = [
   { manifest: pairlensCoreManifest, factory: createPairlensCorePlugin },
+  // Pairlens Cloud data (discovery, logos, news, liquidations). It carries the
+  // hosted AI capabilities only in a build that opted in; see `lib/hosted-ai`.
   {
-    manifest: pairlensIntelligenceManifest,
+    manifest: hostedAiEnabled()
+      ? pairlensIntelligenceHostedAiManifest
+      : pairlensIntelligenceManifest,
     factory: createPairlensIntelligencePlugin,
   },
   // The first-party workspace store, provided through the plugin capability.
@@ -310,6 +322,10 @@ export const BOOTSTRAP_INFERENCE_PLUGINS: Array<BootstrapPlugin> = [
     manifest: openrouterInferenceManifest,
     factory: createOpenrouterInferencePlugin,
   },
+  { manifest: xaiInferenceManifest, factory: createXaiInferencePlugin },
+  { manifest: geminiInferenceManifest, factory: createGeminiInferencePlugin },
+  // A model on the user's own machine, or any OpenAI-compatible server.
+  { manifest: localInferenceManifest, factory: createLocalInferencePlugin },
 ]
 
 /** AI web-search provider plugins (BYOK grounding for research). */

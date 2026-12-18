@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 4 SEP 2026
+updated: 18 DEC 2026
 readTime: 13 min read
 ---
 
@@ -72,8 +72,8 @@ chat as a collapsible card that keeps the per-section presentation: verdict
 badge, sparkline with levels, trade-setup card, source cards. It takes tens of
 seconds and costs accordingly. See [research reports](/docs/research-reports).
 
-`web_search` needs an `ai:web-search` provider (Tavily or Exa with your own key,
-or hosted Intelligence). Whatever it finds is attributed: an answer built on a
+`web_search` needs an `ai:web-search` provider: Tavily or Exa, with your own
+key. Whatever it finds is attributed: an answer built on a
 search carries a source count under it that opens into the list of pages. The
 rest of this family reads from the App Server and is unavailable in
 [standalone mode](/docs/self-hosting#standalone-mode).

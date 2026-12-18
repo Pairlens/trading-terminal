@@ -41,10 +41,14 @@ import { authClient } from '@/lib/auth-client'
 import { api, queryKeys } from '@/lib/api'
 import {
   removeFromLedger,
-  setLedgerConfig,
   setLedgerEnabled,
   upsertLedgerEntry,
 } from '@/lib/plugins/plugin-ledger'
+import { registerSecretFields } from '@/lib/plugins/plugin-secret-fields'
+import {
+  persistPluginConfig,
+  withStoredSecrets,
+} from '@/lib/plugins/plugin-secrets'
 import { buildActivationConfig } from '@/lib/plugins/official-config'
 import {
   findOfferableBundledManifest,
@@ -246,7 +250,9 @@ export function PluginStore({
     manifest: PluginManifest,
   ): Record<string, unknown> => {
     if (configDrafts[pluginId]) return configDrafts[pluginId]
-    const saved = statesMap[pluginId]?.config ?? {}
+    // Secret fields are not in the saved state: they come from the secret
+    // store, so the form shows the key the plugin is actually running with.
+    const saved = withStoredSecrets(pluginId, statesMap[pluginId]?.config ?? {})
     const draft: Record<string, unknown> = {}
     for (const [key, field] of Object.entries(manifest.config)) {
       draft[key] =
@@ -413,6 +419,9 @@ export function PluginStore({
         pluginModule.manifest.id,
         pluginModule.manifest,
       )
+      // Not in the manager yet, so say which fields are secret before the
+      // ledger write that has to leave them out.
+      registerSecretFields(pluginModule.manifest)
       upsertLedgerEntry({
         pluginId: pluginModule.manifest.id,
         source: 'registry',
@@ -549,7 +558,7 @@ export function PluginStore({
             buildActivationConfig(manifest.id, config),
           )
           setLedgerEnabled(manifest.id, true)
-          setLedgerConfig(manifest.id, config)
+          await persistPluginConfig(manifest.id, config)
           track('plugin_toggled', { plugin_id: manifest.id, enabled: true })
           saveStateMutation.mutate({
             pluginId: manifest.id,
@@ -683,7 +692,7 @@ export function PluginStore({
           buildActivationConfig(manifest.id, config),
         )
         setLedgerEnabled(manifest.id, true)
-        setLedgerConfig(manifest.id, config)
+        await persistPluginConfig(manifest.id, config)
         track('plugin_toggled', { plugin_id: manifest.id, enabled: true })
         saveStateMutation.mutate({
           pluginId: manifest.id,
@@ -759,7 +768,7 @@ export function PluginStore({
         buildActivationConfig(manifest.id, config),
       )
       setLedgerEnabled(manifest.id, true)
-      setLedgerConfig(manifest.id, config)
+      await persistPluginConfig(manifest.id, config)
       track('plugin_toggled', { plugin_id: manifest.id, enabled: true })
       saveStateMutation.mutate({
         pluginId: manifest.id,

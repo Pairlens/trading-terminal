@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/intelligence",
+      "destination": "/ai",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/venues/(.*)",

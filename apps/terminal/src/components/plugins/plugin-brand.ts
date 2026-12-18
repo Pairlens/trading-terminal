@@ -129,6 +129,9 @@ const BRANDS: Record<string, BrandSeed> = {
   'deepseek-inference': { mono: 'DS', tint: '#4d6bfe', fg: '#ffffff' },
   'anthropic-inference': { mono: 'AN', tint: '#d4a27f', fg: '#201509' },
   'openrouter-inference': { mono: 'OR', tint: '#6467f2', fg: '#ffffff' },
+  'xai-inference': { mono: 'XAI', tint: '#0b0b0c', fg: '#ffffff' },
+  'gemini-inference': { mono: 'GEM', tint: '#4285f4', fg: '#ffffff' },
+  'local-inference': { mono: 'LOC', tint: '#475569', fg: '#ffffff' },
   'jupiter-dex-connector': { mono: 'JUP', tint: '#22c55e', fg: '#04140a' },
   'geckoterminal-data-provider': {
     mono: 'GKO',

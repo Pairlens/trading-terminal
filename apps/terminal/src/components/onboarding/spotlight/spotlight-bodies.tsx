@@ -25,6 +25,7 @@ import { WorkflowIcon } from '@pairlens/ui/components/ui/workflow'
 import type { ComponentType } from 'react'
 import type { PointIcon } from './spotlight-steps'
 import type { ColorMode } from '@/lib/settings/color-mode'
+import { hostedAiEnabled } from '@/lib/hosted-ai'
 import {
   COUNTRIES,
   POPULAR_COUNTRY_CODES,
@@ -834,11 +835,14 @@ export function LegalCard({
 
 export function AccountBenefits() {
   const { t } = useTranslation()
+  // The AI row is an account benefit only where a deployment hosts the AI.
+  // In the stock build the assistant runs on the user's own provider, signed
+  // in or not, so listing it here would be selling an account on a lie.
   const rows = [
-    { Icon: Sparkles, id: 'ai' },
-    { Icon: WorkflowIcon, id: 'sync' },
-    { Icon: WaypointsIcon, id: 'community' },
-  ] as const
+    ...(hostedAiEnabled() ? [{ Icon: Sparkles, id: 'ai' } as const] : []),
+    { Icon: WorkflowIcon, id: 'sync' } as const,
+    { Icon: WaypointsIcon, id: 'community' } as const,
+  ]
   return (
     <div className="flex flex-col gap-3 rounded-[14px] border border-border bg-card p-4">
       {rows.map(({ Icon, id }) => (

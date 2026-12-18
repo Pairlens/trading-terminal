@@ -2,24 +2,51 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
+import type { AiConnectSurface } from '@/lib/analytics-events'
+
 /**
- * Open state for the bring-your-own-key AI setup wizard.
+ * Open state for the "connect your AI" dialog.
  *
  * It lives in a store rather than inside the button that opens it because the
- * wizard outlives its own trigger: connecting a model provider grants
- * `ai:inference`, the AI gate re-resolves to 'granted', and the gate — button
- * and all — unmounts. Held locally, that took the still-open dialog with it
- * and the optional web-search step could never be reached. Mounted once in
- * `_terminal.tsx` above the shell branch, it survives the swap.
+ * dialog outlives its own trigger: connecting a model provider grants
+ * `ai:inference`, the connect card in the assistant goes away, and a locally
+ * held dialog would go with it before the optional web-search step was ever
+ * seen. Mounted once in `_terminal.tsx` above the shell branch, it survives.
+ *
+ * `target` is where the dialog opens. The connect card's three buttons each
+ * land one step in (the OpenRouter sign-in, the key list, the local server
+ * form), so the tap that says "I have an API key" is not followed by a screen
+ * asking the same question again.
  */
+export type AiSetupTarget = 'home' | 'openrouter' | 'keys' | 'local' | 'search'
+
+type AiSetupOpenOptions = {
+  target?: AiSetupTarget
+  /** Where the request came from. Analytics only. */
+  surface?: AiConnectSurface
+}
+
 type AiSetupStore = {
   isOpen: boolean
-  open: () => void
+  target: AiSetupTarget
+  surface: AiConnectSurface
+  /** Bumped on every open, so re-opening on the same target still resets. */
+  openCount: number
+  open: (options?: AiSetupOpenOptions) => void
   setOpen: (isOpen: boolean) => void
 }
 
 export const useAiSetupStore = create<AiSetupStore>((set) => ({
   isOpen: false,
-  open: () => set({ isOpen: true }),
+  target: 'home',
+  surface: 'settings',
+  openCount: 0,
+  open: (options) =>
+    set((state) => ({
+      isOpen: true,
+      target: options?.target ?? 'home',
+      surface: options?.surface ?? 'settings',
+      openCount: state.openCount + 1,
+    })),
   setOpen: (isOpen) => set({ isOpen }),
 }))

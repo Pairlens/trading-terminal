@@ -21,6 +21,7 @@ import type { PluginModuleLoader } from '@/lib/plugins/plugin-module-loader'
 import { api } from '@/lib/api'
 import { track } from '@/lib/analytics-events'
 import { removeFromLedger } from '@/lib/plugins/plugin-ledger'
+import { deletePluginSecrets } from '@/lib/plugins/plugin-secrets'
 import { revokeNetworkGrant } from '@/lib/plugins/network-grants'
 import { releaseThemeIfActive } from '@/lib/plugins/theme-handoff'
 
@@ -75,6 +76,11 @@ export async function uninstallPluginEverywhere({
   // A theme cannot be removed while it paints the terminal: the style tag and
   // its cached CSS outlive the plugin.
   releaseThemeIfActive(pluginId)
+
+  // Its stored keys go with it, and they go first: the manifest that names
+  // the secret fields is still installed at this point. A reinstall asks for
+  // the key again, which is what "uninstall" should mean for a credential.
+  await deletePluginSecrets(pluginId)
 
   const installed = manager
     .getInstalledPlugins()

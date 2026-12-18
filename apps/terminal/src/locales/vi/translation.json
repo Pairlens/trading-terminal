@@ -912,7 +912,7 @@
     "account": {
       "status": "Bước cuối cùng",
       "title": "Đồng bộ hóa?",
-      "sub": "Tùy chọn: mọi thứ bạn vừa thấy đều hoạt động mà không cần tài khoản. Tài khoản bổ sung trợ lý AI được lưu trữ sẵn và đồng bộ đa thiết bị. Khóa của bạn luôn ở lại trên máy này.",
+      "sub": "Tùy chọn: mọi thứ bạn vừa thấy đều hoạt động mà không cần tài khoản. Tài khoản bổ sung đồng bộ đa thiết bị và không gian làm việc cộng đồng. Khóa của bạn luôn ở lại trên máy này.",
       "benefits": {
         "ai": {
           "title": "Trợ lý AI & nghiên cứu",
@@ -1593,7 +1593,7 @@
         },
         "plugins": {
           "title": "Plugin",
-          "description": "Những plugin bạn đã bật, cài đặt của chúng và các nhà cung cấp bạn ghim. Cài đặt bao gồm cả khoá API bạn nhập trong phần cài đặt của chính plugin đó, ví dụ khoá của nhà cung cấp AI. Khoá API sàn và bí mật ví không bao giờ nằm trong đó, chúng ở lại trong keychain của bạn. Nhà cung cấp đã ghim chỉ được giữ trong tài khoản, nên khi tắt mục này chúng chỉ tồn tại đến khi bạn đóng ứng dụng."
+          "description": "Những plugin bạn đã bật, cài đặt của chúng và các nhà cung cấp bạn ghim. Khoá API không bao giờ nằm trong đó, kể cả khoá của nhà cung cấp AI: chúng ở lại trên từng thiết bị, nên thiết bị mới sẽ hỏi lại. Nhà cung cấp đã ghim chỉ được giữ trong tài khoản, nên khi tắt mục này chúng chỉ tồn tại đến khi bạn đóng ứng dụng."
         },
         "assistant": {
           "title": "Cuộc trò chuyện với trợ lý",
@@ -2439,9 +2439,6 @@
     "authRequiredTitle": "Đăng nhập để dùng trợ lý",
     "authRequiredDescription": "Trợ lý chạy trên Pairlens Intelligence, hoặc bằng khóa nhà cung cấp của riêng bạn.",
     "upgradeRequiredDescription": "Thêm Intelligence vào gói của bạn, hoặc kết nối khóa nhà cung cấp của riêng bạn.",
-    "unavailableTitle": "Trợ lý không khả dụng",
-    "unavailableDescription": "Chưa có nhà cung cấp AI nào được bật. Hãy kết nối một cái để bắt đầu.",
-    "goToPlugins": "Mở Plugin Store",
     "suggest": {
       "chart": "Phân tích biểu đồ {{pair}}",
       "predictionEvent": "Phân tích sự kiện này",
@@ -4080,8 +4077,8 @@
         "description": "Terminal giao dịch cốt lõi: biểu đồ, sổ lệnh, vào lệnh, khám phá thị trường và danh sách theo dõi"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "Suy luận AI, khám phá tài sản, nguồn tin tức và thông tin thị trường, vận hành bởi backend của Pairlens"
+        "title": "Pairlens Cloud",
+        "description": "Khám phá công cụ giao dịch, tìm kiếm, logo mã, nguồn tin tức và dữ liệu thanh lý do Pairlens Cloud cung cấp."
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4350,6 +4347,18 @@
       "memecoin-data-provider": {
         "title": "Nguồn dữ liệu memecoin",
         "description": "Token launchpad từ các nguồn công khai không cần khóa: mint mới và tiến độ đường cong bonding từ Jupiter, memecoin vốn hóa lớn từ CoinGecko. Không API key và không có máy chủ nào của chúng tôi: mỗi yêu cầu được tính vào chính trình duyệt đã gửi nó."
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "Các mô hình Grok qua API của xAI, dùng khóa của chính bạn. Yêu cầu đi thẳng từ thiết bị này tới xAI."
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Các mô hình Gemini qua Gemini API, dùng khóa của chính bạn từ Google AI Studio (có gói miễn phí). Yêu cầu đi thẳng từ thiết bị này tới Google."
+      },
+      "local-inference": {
+        "title": "Mô hình cục bộ hoặc tùy chỉnh",
+        "description": "Một mô hình chạy trên chính máy của bạn (Ollama, LM Studio) hoặc bất kỳ máy chủ nào tương thích OpenAI. Không có gì rời khỏi thiết bị trừ khi địa chỉ bạn đặt trỏ đi nơi khác."
       }
     },
     "families": {
@@ -4358,8 +4367,8 @@
         "description": "Bản thân terminal: biểu đồ, sổ lệnh, đặt lệnh và công cụ không gian làm việc."
       },
       "intelligence": {
-        "label": "Trí tuệ",
-        "description": "AI lưu trữ đám mây, tìm kiếm công cụ, tin tức và thông tin thị trường."
+        "label": "Pairlens Cloud",
+        "description": "Khám phá công cụ giao dịch, tìm kiếm, logo, tin tức và dữ liệu thanh lý."
       },
       "cexSpot": {
         "label": "Sàn crypto",
@@ -4379,7 +4388,7 @@
       },
       "aiByok": {
         "label": "Nhà cung cấp AI",
-        "description": "Mô hình ngôn ngữ và tìm kiếm web dùng khóa của bạn."
+        "description": "Mô hình ngôn ngữ và tìm kiếm web bằng tài khoản của chính bạn: một khóa API, đăng nhập OpenRouter hoặc một mô hình cục bộ."
       },
       "themes": {
         "label": "Giao diện",
@@ -5895,23 +5904,13 @@
     "managePlugin": "Quản lý plugin"
   },
   "aiProviders": {
-    "title": "Thiết lập AI của riêng bạn",
-    "description": "Kết nối khóa bạn đã có. Mọi yêu cầu đi thẳng từ thiết bị này đến nhà cung cấp bạn chọn.",
-    "useOwnKey": "Thiết lập AI của riêng bạn",
     "connect": "Kết nối",
     "connected": "Đã kết nối",
     "connectedToast": "Đã kết nối {{provider}}. AI đã sẵn sàng.",
     "getKey": "Lấy khóa",
-    "keyStorageNote": "Khóa của bạn nằm trên thiết bị này và chỉ được gửi tới nhà cung cấp đó. Pairlens không bao giờ nhận nó.",
     "noneInstalled": "Chưa cài plugin nhà cung cấp nào cho bước này. Thêm một plugin từ trang Plugin.",
-    "stepModel": "Mô hình AI",
     "stepSearch": "Tìm kiếm web",
-    "required": "bắt buộc",
-    "optional": "tùy chọn",
-    "modelHint": "Nhà cung cấp viết ra câu trả lời. Chọn một và dán khóa của họ.",
     "searchHint": "Tùy chọn. Neo phần nghiên cứu và câu trả lời vào nguồn web trực tiếp. AI vẫn hoạt động khi không có.",
-    "done": "Xong",
-    "notConnected": "chưa kết nối",
     "manage": "Quản lý nhà cung cấp"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "Đóng hình ảnh"
     },
     "sortBy": "Sắp xếp theo"
+  },
+  "aiConnect": {
+    "title": "Kết nối AI của bạn",
+    "description": "Trợ lý chạy trên tài khoản AI bạn đã có. Yêu cầu đi thẳng từ thiết bị này tới nhà cung cấp bạn chọn, và Pairlens không thu phí gì cho việc đó.",
+    "openrouter": {
+      "title": "Đăng nhập bằng OpenRouter",
+      "description": "Một lần đăng nhập cho hàng trăm mô hình từ các phòng thí nghiệm lớn. Không cần sao chép khóa.",
+      "waitingTitle": "Hoàn tất trong tab OpenRouter",
+      "waitingBody": "Chấp thuận yêu cầu ở đó và cửa sổ này sẽ tự tiếp tục.",
+      "blocked": "Trình duyệt đã chặn tab mới. Mở OpenRouter bằng nút bên dưới.",
+      "reopen": "Mở OpenRouter",
+      "pasteBody": "OpenRouter đã mở trong trình duyệt của bạn. Chấp thuận yêu cầu, sao chép mã hiển thị rồi dán vào đây.",
+      "codeLabel": "Mã từ OpenRouter",
+      "expired": "Lần đăng nhập đó đã hết hạn. Mỗi mã có hiệu lực mười phút và chỉ dùng được một lần. Hãy bắt đầu lại.",
+      "failed": "OpenRouter chưa hoàn tất đăng nhập. Thử lại hoặc dán một khóa API."
+    },
+    "key": {
+      "title": "Dán khóa API",
+      "description": "OpenAI, Anthropic, Google Gemini, xAI (Grok), Groq, DeepSeek hoặc OpenRouter."
+    },
+    "keysDescription": "Chọn một nhà cung cấp và dán khóa của họ. Khóa được kiểm tra trước khi lưu.",
+    "local": {
+      "title": "Dùng mô hình cục bộ hoặc tùy chỉnh",
+      "description": "Ollama, LM Studio hoặc bất kỳ máy chủ nào tương thích OpenAI. Với mô hình cục bộ, không có gì rời khỏi máy của bạn.",
+      "guide": "Hướng dẫn thiết lập"
+    },
+    "answering": "Đang trả lời",
+    "use": "Dùng",
+    "edit": "Sửa",
+    "searchConnected": "Tìm kiếm web: {{provider}}",
+    "searchAdd": "Thêm tìm kiếm web",
+    "subscriptionHint": "Tôi có dùng được gói ChatGPT, Claude hay Grok của mình không?",
+    "freeTier": "Gói miễn phí",
+    "storage": {
+      "keychain": "Được lưu trong keychain của máy tính này và chỉ gửi tới {{provider}}. Pairlens không bao giờ nhận nó.",
+      "vault": "Được lưu ở dạng mã hóa trong kho của bạn trên thiết bị này và chỉ gửi tới {{provider}}. Pairlens không bao giờ nhận nó.",
+      "device": "Được lưu trong trình duyệt này mà không mã hóa và chỉ gửi tới {{provider}}. Pairlens không bao giờ nhận nó.",
+      "local": "Được lưu trên thiết bị này. Yêu cầu chỉ đi tới địa chỉ ở trên.",
+      "protect": "Bảo vệ bằng kho"
+    },
+    "vaultLocked": "Kho của bạn đang khóa, nên không thể đọc hay thay khóa đã lưu.",
+    "error": {
+      "badUrl": "Nhập địa chỉ đầy đủ bắt đầu bằng http:// hoặc https://.",
+      "desktopHttp": "Ứng dụng máy tính chỉ truy cập được địa chỉ http:// không mã hóa trên chính máy này. Hãy dùng địa chỉ https:// cho máy khác.",
+      "desktopReload": "Đã cho phép truy cập {{host}}. Khởi động lại Pairlens để có hiệu lực rồi kết nối lại.",
+      "rejected": "{{provider}} không chấp nhận khóa đó. Kiểm tra xem khóa đã được sao chép đầy đủ và còn hoạt động không.",
+      "rejectedDetail": "{{provider}} không chấp nhận khóa đó: {{detail}}",
+      "unreachable": "Địa chỉ đó không phản hồi. Kiểm tra xem máy chủ có đang chạy và địa chỉ có đúng không.",
+      "unreachableBrowser": "Trình duyệt không truy cập được địa chỉ đó. Kiểm tra xem máy chủ có đang chạy và có cho phép yêu cầu từ {{origin}} không.",
+      "noModels": "Máy chủ có phản hồi nhưng không liệt kê mô hình nào. Hãy tải một mô hình hoặc nhập tên mô hình."
+    },
+    "card": {
+      "title": "Kết nối một AI để nhận câu trả lời",
+      "body": "Câu hỏi của bạn được giữ lại và gửi đi ngay khi có AI được kết nối. Pairlens không chạy AI riêng và không thu phí cho việc này.",
+      "privacy": "Yêu cầu đi thẳng từ thiết bị này tới nhà cung cấp của bạn.",
+      "lockedTitle": "Khóa AI của bạn đang bị khóa",
+      "lockedBody": "Khóa của nhà cung cấp AI nằm trong kho của bạn. Mở khóa kho để tiếp tục."
+    },
+    "waiting": "Đang chờ AI",
+    "emptyHint": "Chưa có AI nào được kết nối.",
+    "chip": {
+      "none": "Kết nối AI",
+      "label": "Nhà cung cấp AI: {{provider}}",
+      "switch": "Đổi AI"
+    },
+    "providerError": {
+      "auth": "{{provider}} đã từ chối khóa của bạn. Khóa có thể đã bị thu hồi, nhập sai hoặc hết hạn.",
+      "quota": "Tài khoản {{provider}} của bạn đã hết tín dụng hoặc vượt giới hạn. Nạp thêm ở đó hoặc chuyển sang AI khác.",
+      "rateLimit": "{{provider}} đang giới hạn tốc độ yêu cầu của tài khoản bạn. Chờ một lát rồi thử lại, hoặc chuyển sang AI khác.",
+      "model": "{{provider}} không cung cấp mô hình đã đặt. Chọn mô hình khác trong phần cài đặt của nó.",
+      "network": "Không kết nối được tới {{provider}}. Kiểm tra kết nối của bạn hoặc xem máy chủ có đang chạy không.",
+      "fix": "Sửa cài đặt",
+      "yourProvider": "Nhà cung cấp AI của bạn"
+    },
+    "settings": {
+      "title": "AI của bạn",
+      "description": "Trợ lý, nghiên cứu và mọi tính năng AI khác chạy trên nhà cung cấp bạn kết nối ở đây. Yêu cầu đi thẳng từ thiết bị này tới đó, và Pairlens không thu phí cho AI.",
+      "unprotected": "Khóa AI đang được lưu trong trình duyệt này mà không mã hóa. Bất kỳ ai mở được hồ sơ trình duyệt này đều đọc được chúng."
+    },
+    "callback": {
+      "working": "Đang hoàn tất đăng nhập...",
+      "done": "Đã kết nối OpenRouter",
+      "doneBody": "Bạn có thể đóng tab này và quay lại Pairlens.",
+      "invalid": "Liên kết đăng nhập này không còn hiệu lực",
+      "invalidBody": "Liên kết đã hết hạn, đã được dùng hoặc được bắt đầu ở trình duyệt khác. Quay lại Pairlens và bắt đầu đăng nhập lại.",
+      "back": "Mở Pairlens"
+    },
+    "legacyPlan": {
+      "title": "Gói {{plan}} của bạn vẫn đang hoạt động",
+      "body": "Trợ lý giờ chạy trên AI bạn kết nối ở trên, và Pairlens không còn chạy AI thay bạn nữa. Bạn có thể hủy gói này trong cổng thanh toán."
+    }
   }
 }

@@ -3,6 +3,7 @@
 import { tool } from 'ai'
 import { z } from 'zod'
 import { api } from '../api'
+import { NO_WEB_SEARCH_MESSAGE } from '../ai/messages'
 import type { CopilotToolDeps } from './tool-deps'
 
 // ---------------------------------------------------------------------------
@@ -220,8 +221,7 @@ export function buildContextTools(deps: CopilotToolDeps) {
         if (!provider) {
           return {
             results: [],
-            error:
-              'No web-search provider is enabled (sign in for Pairlens Intelligence, or enable a search plugin).',
+            error: NO_WEB_SEARCH_MESSAGE,
           }
         }
         try {

@@ -43,6 +43,11 @@ import type {
 } from 'ai'
 import { SDK_GUIDE_CORE } from '@/lib/assistant/sdk-guide'
 import { track } from '@/lib/analytics-events'
+import {
+  NO_AI_PROVIDER_MESSAGE,
+  NO_TOOL_MODEL_MESSAGE,
+} from '@/lib/ai/messages'
+import { resolveAiProvider } from '@/lib/ai/preferred-provider'
 
 /**
  * Higher than the copilot's old 16. One turn now legitimately spans
@@ -65,11 +70,9 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
 
   sendMessages: ChatTransport<UIMessage>['sendMessages'] = async (options) => {
     const deps = this.opts.getDeps()
-    const provider = deps.pluginManager.getPluginForCapability('ai:inference')
+    const provider = resolveAiProvider(deps.pluginManager)
     if (!provider) {
-      throw new Error(
-        'No AI provider is enabled. Enable one on the Plugins page.',
-      )
+      throw new Error(NO_AI_PROVIDER_MESSAGE)
     }
 
     // Awaited: the bundled providers load their AI SDK on first use rather
@@ -79,9 +82,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       // No silent text-only degradation. An assistant that can see the
       // terminal but cannot act in it would narrate work it never did,
       // which is worse than saying plainly that it needs a real model.
-      throw new Error(
-        'The active AI provider does not expose a model the assistant can drive tools with. Pick Pairlens Intelligence or a bring-your-own-key provider on the Plugins page.',
-      )
+      throw new Error(NO_TOOL_MODEL_MESSAGE)
     }
 
     const persona = this.opts.getPersona()

@@ -1,0 +1,922 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { Image } from 'astro:assets'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import FaqAccordion from '@/components/marketing/intelligence/FaqAccordion.astro'
+import OsDownloadLink from '@/components/marketing/intelligence/OsDownloadLink.astro'
+import bustImage from '@/assets/intelligence-bust.png'
+import appleIcon from '@/components/marketing/os/apple.svg?raw'
+import windowsIcon from '@/components/marketing/os/windows.svg?raw'
+import linuxIcon from '@/components/marketing/os/linux.svg?raw'
+import { SITE } from '@/lib/site'
+
+// This page replaced /intelligence, which sold a hosted AI plan. Pairlens no
+// longer sells inference: the assistant runs on an AI the reader already has.
+// Vendor names are plain text on purpose (no logos): several of them forbid
+// marks that could read as a partnership.
+
+const title = 'Bring your own AI: the Pairlens assistant runs on your model'
+const description =
+  'The Pairlens assistant is free and runs on an AI you already have: sign in with OpenRouter, paste a key from OpenAI, Anthropic, Google, xAI, Groq or DeepSeek, or point it at a model on your own machine. Pairlens sells no inference and sits in no request.'
+
+/** The day the per-vendor answers below were last checked against each
+ * vendor's own terms. Bump it whenever a row changes. */
+const CHECKED = '18 December 2026'
+
+const HERO_STATS = [
+  { stat: '$0', label: 'to Pairlens for AI' },
+  { stat: '8', label: 'ways to connect' },
+  { stat: '0', label: 'Pairlens servers in a request' },
+]
+
+const FEATURES = [
+  {
+    accent: 'var(--pl-green)',
+    stat: '$0',
+    statLabel: 'to Pairlens',
+    title: 'Nothing to buy from us',
+    body: 'The assistant, research reports and every other AI feature are free. You pay your provider what it charges, or nothing at all on a free tier or a local model.',
+  },
+  {
+    accent: 'var(--pl-iris)',
+    stat: '0',
+    statLabel: 'servers in between',
+    title: 'Straight to your provider',
+    body: 'A request leaves your device and lands at the provider you picked. No Pairlens server relays it, logs it or meters it.',
+  },
+  {
+    accent: 'var(--chart-1)',
+    stat: '1',
+    statLabel: 'sign-in',
+    title: 'Connected in a minute',
+    body: 'Sign in with OpenRouter and the key arrives by itself. Or paste one from OpenAI, Anthropic, Google, xAI, Groq or DeepSeek. It is checked before it is saved.',
+  },
+  {
+    accent: 'var(--chart-4)',
+    stat: 'Local',
+    statLabel: 'if you want',
+    title: 'Or keep it on your machine',
+    body: 'Point the assistant at Ollama, LM Studio or any OpenAI-compatible server. With a local model, nothing leaves the computer.',
+  },
+  {
+    accent: 'var(--chart-5)',
+    stat: 'Ask',
+    statLabel: 'first',
+    title: 'No wall in front of the chat',
+    body: 'Type the question before you connect anything. It waits in the thread while you pick an AI, then sends itself.',
+  },
+  {
+    accent: 'var(--pl-iris)',
+    stat: 'Yours',
+    statLabel: 'to switch',
+    title: 'Change models whenever',
+    body: 'The assistant shows which AI is answering. Switch provider from the same chip, and a provider that is out of credit says so by name.',
+  },
+]
+
+type Route = {
+  have: string
+  detail: string
+  status: 'Yes' | 'Not yet' | 'No'
+  how: string
+  cost: string
+}
+
+const STATUS_COLOR: Record<Route['status'], string> = {
+  Yes: 'var(--pl-green)',
+  'Not yet': 'var(--chart-4)',
+  No: 'var(--muted-foreground)',
+}
+
+/** One row per thing a reader might already pay for, most asked first. */
+const ROUTES: ReadonlyArray<Route> = [
+  {
+    have: 'ChatGPT',
+    detail: 'Plus or Pro plan',
+    status: 'Not yet',
+    how: 'OpenAI has a ChatGPT sign-in for other apps, and bringing it to the desktop app is on our list. Today, use an OpenAI API key instead.',
+    cost: 'An API key is billed by usage, separately from the plan',
+  },
+  {
+    have: 'Claude',
+    detail: 'Pro or Max plan',
+    status: 'No',
+    how: 'Anthropic does not allow signing in to a Claude plan from another app. An Anthropic API key works.',
+    cost: 'An API key is billed by usage, separately from the plan',
+  },
+  {
+    have: 'Grok',
+    detail: 'SuperGrok or X Premium',
+    status: 'Not yet',
+    how: 'xAI has published no terms for using a Grok plan in other apps. Until it does, use an xAI API key.',
+    cost: 'An API key is billed by usage, separately from the plan',
+  },
+  {
+    have: 'Gemini',
+    detail: 'Google AI Pro or Ultra',
+    status: 'No',
+    how: 'Those plans cover Google’s own apps. The Gemini API is separate, and a key from Google AI Studio works.',
+    cost: 'The Gemini API has a free tier',
+  },
+  {
+    have: 'OpenRouter',
+    detail: 'Any account',
+    status: 'Yes',
+    how: 'One sign-in and no key to copy. It reaches hundreds of models from every major lab, so it also covers GPT, Claude, Grok and Gemini.',
+    cost: 'Pay as you go, with free models in the catalog',
+  },
+  {
+    have: 'An API key',
+    detail: 'OpenAI, Anthropic, Google, xAI, Groq, DeepSeek',
+    status: 'Yes',
+    how: 'Paste it once. It lives in the OS keychain on desktop, or in your encrypted vault in a browser, and is sent only to that provider.',
+    cost: 'Whatever the provider charges. Groq and Gemini have free tiers',
+  },
+  {
+    have: 'A local model',
+    detail: 'Ollama, LM Studio, any OpenAI-compatible server',
+    status: 'Yes',
+    how: 'Give the assistant the server’s address and it reads the model list itself. Easiest in the desktop app. A browser tab works when the server allows the page’s origin.',
+    cost: 'Free. It runs on your hardware',
+  },
+]
+
+const KEY_HOMES = [
+  {
+    where: 'Desktop app',
+    title: 'The OS keychain',
+    body: 'macOS Keychain, Windows Credential Manager or the Linux Secret Service. The same store that holds your exchange keys.',
+  },
+  {
+    where: 'Browser, with a vault',
+    title: 'Encrypted on this device',
+    body: 'AES-256-GCM under your vault password, passkey or Touch ID. A locked vault means a locked key.',
+  },
+  {
+    where: 'Browser, no vault yet',
+    title: 'Saved in the browser, and it says so',
+    body: 'An AI key can be saved before you set up a vault, without encryption. The terminal tells you plainly and offers the vault in one tap.',
+  },
+]
+
+const FAQ = [
+  {
+    q: 'Can I use my ChatGPT subscription?',
+    a: 'Not yet. OpenAI offers a ChatGPT sign-in to other apps and adding it to the desktop app is on our list. Today the route to GPT models is an OpenAI API key, which OpenAI bills by usage and separately from a ChatGPT plan, or an OpenRouter sign-in.',
+  },
+  {
+    q: 'Can I use my Claude subscription?',
+    a: 'No. Anthropic does not allow signing in to a Claude plan from another app, so there is nothing for us to build there. An Anthropic API key works, and so does OpenRouter.',
+  },
+  {
+    q: 'Can I use my Grok subscription?',
+    a: 'Not yet. xAI has published no terms for using a Grok plan in other apps. An xAI API key works today.',
+  },
+  {
+    q: 'Is there a free way to use the assistant?',
+    a: 'Yes, several. The Gemini API and Groq both have free tiers, OpenRouter lists free models, and a local model through Ollama or LM Studio costs nothing but your own hardware. Free tiers are rate limited, which is fine for asking questions and thin for long research runs.',
+  },
+  {
+    q: 'What can Pairlens see?',
+    a: 'Not your prompts, not the answers and not your key. Requests go from your device to your provider with no Pairlens server in between. If you opted in to anonymous usage data, we see that a provider was connected and which one, never what was asked.',
+  },
+  {
+    q: 'How does Pairlens make money, then?',
+    a: 'Not from AI and not from your trades. When someone opens a new exchange account through Pairlens, the exchange pays us a referral fee. There is no inference to buy and no commission on trades.',
+  },
+  {
+    q: 'What happened to Pairlens Intelligence?',
+    a: 'It was a paid plan that ran the assistant on models we hosted. We stopped selling it: the assistant now runs on your own AI, for free. If you still have a plan, you can cancel it under Settings, Assistant.',
+  },
+]
+
+const OS_ALTS = [
+  { key: 'mac', label: 'macOS', icon: appleIcon },
+  { key: 'win', label: 'Windows', icon: windowsIcon },
+  { key: 'linux', label: 'Linux', icon: linuxIcon },
+]
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+]
+---
+
+<SiteLayout title={title} description={description} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main>
+    <!-- Hero: marble arrival; the bust sits flush on the marble boundary -->
+    <section class="pl-marble relative overflow-clip">
+      <div
+        class="relative z-[1] mx-auto max-w-[1264px] px-8 pt-[130px] max-[720px]:px-5 max-[720px]:pt-28"
+      >
+        <div class="hero-grid">
+          <div class="pb-20 max-[1000px]:pb-10">
+            <p
+              data-reveal
+              class="pl-eyebrow m-0"
+              style="color: var(--ml-muted);"
+            >
+              Your AI · Free
+            </p>
+            <h1
+              data-reveal
+              style="--reveal-delay: 70ms; font-size: clamp(44px, 5.9vw, 76px); letter-spacing: -0.042em; color: var(--ml-fg);"
+              class="mt-[26px] max-w-[13ch] font-serif font-semibold leading-[0.94]"
+            >
+              Bring your<br /><span class="pl-spectrum-text">own AI.</span>
+            </h1>
+            <p
+              data-reveal
+              style="--reveal-delay: 140ms; color: var(--ml-muted);"
+              class="mt-[30px] max-w-[48ch] text-pretty text-[18px] leading-[1.62]"
+            >
+              One assistant for the whole terminal, and you choose the model
+              behind it: an account you already have, an API key, or a model on
+              your own machine. Pairlens sells no inference and sits in no
+              request.
+            </p>
+            <div
+              data-reveal
+              style="--reveal-delay: 210ms;"
+              class="mt-9 flex items-center gap-3 max-[620px]:flex-wrap"
+            >
+              <a
+                href="#subscriptions"
+                class="pl-ring inline-flex h-[52px] items-center whitespace-nowrap rounded-xl px-6 text-[15.5px] font-semibold"
+                style="background: var(--ml-fg); color: var(--ml-bg);"
+              >
+                Can I use my subscription?
+              </a>
+              <OsDownloadLink
+                class="inline-flex h-[52px] items-center gap-[10px] whitespace-nowrap rounded-xl border px-[22px] text-[15.5px] font-semibold"
+                style="border-color: var(--ml-border); background: color-mix(in oklch, var(--ml-card) 70%, transparent); color: var(--ml-fg);"
+              />
+            </div>
+            <div
+              data-reveal
+              style="--reveal-delay: 280ms; border-color: var(--ml-border);"
+              class="mt-10 flex items-stretch gap-7 border-t pt-[22px]"
+            >
+              {
+                HERO_STATS.map((s) => (
+                  <div>
+                    <p
+                      class="m-0 font-serif text-[26px] font-semibold"
+                      style="letter-spacing: -0.028em; color: var(--ml-fg);"
+                    >
+                      {s.stat}
+                    </p>
+                    <p
+                      class="mt-[3px] font-mono text-[10px] font-semibold uppercase"
+                      style="letter-spacing: 0.16em; color: color-mix(in oklch, var(--ml-fg) 45%, transparent);"
+                    >
+                      {s.label}
+                    </p>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="hero-bust" data-reveal style="--reveal-delay: 260ms">
+            <Image
+              src={bustImage}
+              alt="A marble bust in a laurel crown wearing sunglasses with prism-lit lenses, one finger raised to its temple"
+              widths={[24, 448, 896]}
+              sizes="(max-width: 720px) 1px, (max-width: 1000px) 300px, 448px"
+              format="webp"
+              quality={80}
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why bring your own -->
+    <section
+      class="border-t px-8 py-[104px] max-[720px]:px-5"
+      style="background: var(--pl-band); border-color: color-mix(in oklch, var(--border) 60%, transparent);"
+    >
+      <div class="mx-auto max-w-[1200px]">
+        <div class="band-head">
+          <div>
+            <p data-reveal class="pl-eyebrow m-0 text-primary">
+              Why bring your own
+            </p>
+            <h2
+              data-reveal
+              style="--reveal-delay: 70ms;"
+              class="hd-46 mt-5 max-w-[20ch] font-serif font-semibold leading-[1.04] tracking-[-0.03em] text-foreground"
+            >
+              The model is yours. <br />So is the bill.
+            </h2>
+          </div>
+          <p
+            data-reveal
+            style="--reveal-delay: 140ms;"
+            class="mb-1.5 max-w-[40ch] text-[15px] leading-[1.7] text-muted-foreground"
+          >
+            You already pay for an AI, or run one. The terminal should use it
+            instead of selling you a second one.
+          </p>
+        </div>
+        <div
+          class="mt-11 grid grid-cols-2 gap-x-[72px] max-[720px]:grid-cols-1"
+        >
+          {
+            FEATURES.map((f) => (
+              <article
+                data-reveal
+                class="grid grid-cols-[128px_minmax(0,1fr)] items-baseline gap-6 border-t border-border py-[26px] max-[720px]:grid-cols-1 max-[720px]:gap-x-0 max-[720px]:gap-y-1.5"
+              >
+                <div>
+                  <p
+                    class="m-0 font-serif text-[30px] font-semibold"
+                    style={`letter-spacing: -0.032em; color: ${f.accent};`}
+                  >
+                    {f.stat}
+                  </p>
+                  <p
+                    class="mt-[3px] font-mono text-[9.5px] font-semibold uppercase"
+                    style="letter-spacing: 0.16em; color: color-mix(in oklch, var(--muted-foreground) 72%, transparent);"
+                  >
+                    {f.statLabel}
+                  </p>
+                </div>
+                <div>
+                  <h3 class="m-0 text-[17px] font-semibold text-foreground">
+                    {f.title}
+                  </h3>
+                  <p class="mt-2 text-pretty text-[14.5px] leading-[1.68] text-muted-foreground">
+                    {f.body}
+                  </p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Can I use my subscription? -->
+    <section
+      id="subscriptions"
+      class="scroll-mt-[110px] bg-background px-8 py-[104px] max-[720px]:px-5"
+    >
+      <div class="mx-auto max-w-[1200px]">
+        <div class="max-w-[760px]">
+          <p class="pl-eyebrow m-0 text-primary">What works today</p>
+          <h2
+            class="hd-48 mt-5 font-serif font-semibold leading-[1.04] tracking-[-0.03em] text-foreground"
+          >
+            Can I use my subscription?
+          </h2>
+          <p
+            class="mt-[18px] max-w-[66ch] text-pretty text-[16px] leading-[1.7] text-muted-foreground"
+          >
+            A straight answer for each one. A chat subscription and an API
+            account are two different products at most vendors, and only some
+            vendors let a plan sign in to another app.
+          </p>
+        </div>
+
+        <div
+          data-reveal
+          class="mt-12 overflow-hidden rounded-[22px] border border-border bg-card"
+        >
+          <div
+            class="route-row border-b border-border px-[30px] py-4 max-[860px]:hidden"
+          >
+            {
+              ['What you have', 'Works today', 'How'].map((h) => (
+                <p
+                  class="m-0 font-mono text-[10px] font-semibold uppercase"
+                  style="letter-spacing: 0.16em; color: color-mix(in oklch, var(--muted-foreground) 75%, transparent);"
+                >
+                  {h}
+                </p>
+              ))
+            }
+          </div>
+          {
+            ROUTES.map((r, i) => (
+              <article
+                class:list={[
+                  'route-row px-[30px] py-[22px] max-[720px]:px-5',
+                  i > 0 && 'border-t border-border',
+                ]}
+              >
+                <div>
+                  <h3 class="m-0 font-serif text-[20px] font-semibold tracking-[-0.02em] text-foreground">
+                    {r.have}
+                  </h3>
+                  <p class="mt-1 text-[13px] text-muted-foreground">
+                    {r.detail}
+                  </p>
+                </div>
+                <p class="m-0">
+                  <span
+                    class="inline-flex rounded-full px-[10px] py-[4px] font-mono text-[10px] font-bold uppercase tracking-[0.1em]"
+                    style={`color: ${STATUS_COLOR[r.status]}; background: color-mix(in oklch, ${STATUS_COLOR[r.status]} 16%, transparent);`}
+                  >
+                    {r.status}
+                  </span>
+                </p>
+                <div>
+                  <p class="m-0 text-pretty text-[14.5px] leading-[1.65] text-foreground">
+                    {r.how}
+                  </p>
+                  <p class="mt-1.5 text-[13px] leading-[1.6] text-muted-foreground">
+                    {r.cost}.
+                  </p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <p
+          class="mt-4 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em]"
+          style="color: color-mix(in oklch, var(--muted-foreground) 75%, transparent);"
+        >
+          Checked {CHECKED}. Vendor terms change, and this table changes with
+          them.
+        </p>
+        <p class="mt-5 text-[14.5px] text-muted-foreground">
+          Setup steps for every route are in the docs:{' '}
+          <a
+            href="/docs/use-your-ai-subscription"
+            class="text-foreground underline decoration-foreground/30 underline-offset-[3px] hover:decoration-foreground"
+            >Use your AI subscription</a
+          >{' '}
+          and{' '}
+          <a
+            href="/docs/ai-providers"
+            class="text-foreground underline decoration-foreground/30 underline-offset-[3px] hover:decoration-foreground"
+            >Connect your AI</a
+          >.
+        </p>
+      </div>
+    </section>
+
+    <!-- How a request travels, and where the key lives -->
+    <section
+      id="privacy"
+      class="scroll-mt-[110px] border-t px-8 py-[104px] max-[720px]:px-5"
+      style="background: var(--pl-band); border-color: color-mix(in oklch, var(--border) 60%, transparent);"
+    >
+      <div class="mx-auto max-w-[1200px]">
+        <div class="max-w-[760px]">
+          <p data-reveal class="pl-eyebrow m-0 text-primary">
+            How a request travels
+          </p>
+          <h2
+            data-reveal
+            style="--reveal-delay: 70ms;"
+            class="hd-46 mt-5 font-serif font-semibold leading-[1.04] tracking-[-0.03em] text-foreground"
+          >
+            Two stops. We are not one of them.
+          </h2>
+          <p
+            data-reveal
+            style="--reveal-delay: 140ms;"
+            class="mt-[18px] max-w-[62ch] text-pretty text-[16px] leading-[1.7] text-muted-foreground"
+          >
+            The assistant’s whole loop runs on your device: it reads the chart,
+            picks its tools and builds the request there. The only thing that
+            leaves is the request to the model, and it goes to the provider you
+            connected.
+          </p>
+        </div>
+
+        <div data-reveal class="path mt-11">
+          <div class="rounded-[18px] border border-border bg-card p-6">
+            <p
+              class="m-0 font-mono text-[10px] font-bold uppercase tracking-[0.14em]"
+              style="color: var(--pl-green);"
+            >
+              Stop one
+            </p>
+            <h3 class="m-0 mt-2 font-serif text-[21px] font-semibold tracking-[-0.02em] text-foreground">
+              Your device
+            </h3>
+            <p class="mt-2 text-[14px] leading-[1.6] text-muted-foreground">
+              The terminal, the assistant’s tools, your market data and your
+              key.
+            </p>
+          </div>
+          <div aria-hidden="true" class="path-wire"></div>
+          <div class="rounded-[18px] border border-border bg-card p-6">
+            <p
+              class="m-0 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-primary"
+            >
+              Stop two
+            </p>
+            <h3 class="m-0 mt-2 font-serif text-[21px] font-semibold tracking-[-0.02em] text-foreground">
+              Your AI provider
+            </h3>
+            <p class="mt-2 text-[14px] leading-[1.6] text-muted-foreground">
+              OpenRouter, OpenAI, Anthropic, Google, xAI, Groq, DeepSeek, or a
+              server on your own machine.
+            </p>
+          </div>
+        </div>
+        <p
+          data-reveal
+          class="mt-4 text-[14px] leading-[1.6] text-muted-foreground"
+        >
+          Not on the way: a Pairlens server. There is no proxy to trust, no
+          usage meter and no copy of the conversation on our side.
+        </p>
+
+        <h3
+          data-reveal
+          class="mt-16 font-serif text-[26px] font-semibold tracking-[-0.024em] text-foreground"
+        >
+          Where your key lives
+        </h3>
+        <div
+          class="mt-6 grid grid-cols-3 gap-5 max-[1000px]:grid-cols-1"
+        >
+          {
+            KEY_HOMES.map((k) => (
+              <article
+                data-reveal
+                class="rounded-[18px] border border-border bg-card p-6"
+              >
+                <p
+                  class="m-0 font-mono text-[10px] font-bold uppercase tracking-[0.14em]"
+                  style="color: color-mix(in oklch, var(--muted-foreground) 80%, transparent);"
+                >
+                  {k.where}
+                </p>
+                <h4 class="m-0 mt-2 text-[17px] font-semibold text-foreground">
+                  {k.title}
+                </h4>
+                <p class="mt-2 text-pretty text-[14px] leading-[1.65] text-muted-foreground">
+                  {k.body}
+                </p>
+              </article>
+            ))
+          }
+        </div>
+        <p
+          data-reveal
+          class="mt-4 text-[14px] leading-[1.6] text-muted-foreground"
+        >
+          In every case the key stays on the device it was typed on. It is not
+          part of cloud sync, so a second device asks for it again.
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section
+      id="faq"
+      class="scroll-mt-[110px] bg-background px-8 py-[104px] max-[720px]:px-5"
+    >
+      <div class="mx-auto max-w-[820px]">
+        <p data-reveal class="pl-eyebrow m-0 text-primary">FAQ</p>
+        <h2
+          data-reveal
+          style="--reveal-delay: 70ms;"
+          class="hd-44 mt-5 font-serif font-semibold leading-[1.04] tracking-[-0.03em] text-foreground"
+        >
+          Questions, answered straight.
+        </h2>
+        <div data-reveal style="--reveal-delay: 140ms;" class="mt-[34px]">
+          <FaqAccordion items={FAQ} />
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section
+      class="relative overflow-clip border-t px-8 pb-[104px] pt-24 max-[720px]:px-5"
+      style="background: var(--pl-band); border-color: color-mix(in oklch, var(--border) 60%, transparent);"
+    >
+      <div
+        aria-hidden="true"
+        class="pl-glow pointer-events-none absolute left-1/2 top-[-60px] -ml-[410px] h-[420px] w-[820px] rounded-full opacity-[0.45]"
+        style="filter: blur(104px); background: radial-gradient(closest-side, color-mix(in oklch, var(--primary) 24%, transparent), transparent);"
+      >
+      </div>
+      <div
+        class="relative mx-auto flex max-w-[720px] flex-col items-center text-center"
+      >
+        <h2
+          data-reveal
+          class="hd-48 m-0 font-serif font-semibold leading-[1.04] tracking-[-0.03em] text-foreground"
+        >
+          Your desk, <span class="pl-spectrum-text">your model.</span>
+        </h2>
+        <p
+          data-reveal
+          style="--reveal-delay: 70ms;"
+          class="mt-[18px] max-w-[54ch] text-[16.5px] leading-[1.7] text-muted-foreground"
+        >
+          Open the terminal, ask the assistant something, and connect the AI
+          you already use when it asks. Nothing to buy from Pairlens, and your
+          exchange credentials never leave your machine.
+        </p>
+        <div
+          data-reveal
+          style="--reveal-delay: 140ms;"
+          class="mt-[34px] flex items-center justify-center gap-3 max-[620px]:flex-wrap"
+        >
+          <a
+            href={SITE.launchUrl}
+            data-launch-terminal="ai"
+            class="pl-ring inline-flex h-[52px] items-center gap-[11px] whitespace-nowrap rounded-xl bg-primary px-6 text-[15.5px] font-semibold text-primary-foreground"
+          >
+            Launch the terminal
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="size-[18px]"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6"></path>
+            </svg>
+          </a>
+          <OsDownloadLink
+            class="inline-flex h-[52px] items-center gap-[11px] whitespace-nowrap rounded-xl border border-border bg-background/40 px-6 text-[15.5px] font-semibold text-foreground transition-colors hover:bg-muted"
+          />
+        </div>
+        <p
+          data-reveal
+          style="--reveal-delay: 170ms;"
+          class="mt-4 text-[14px] text-muted-foreground"
+        >
+          New here? <a
+            href="/docs/quickstart"
+            class="text-foreground underline decoration-foreground/30 underline-offset-[3px] hover:decoration-foreground"
+            >Read the quickstart</a
+          >.
+        </p>
+        <div
+          data-reveal
+          style="--reveal-delay: 200ms;"
+          class="mt-6 flex flex-wrap items-center justify-center gap-3"
+        >
+          <span
+            class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em]"
+            style="color: color-mix(in oklch, var(--muted-foreground) 70%, transparent);"
+          >
+            Also available for
+          </span>
+          {
+            OS_ALTS.map((o) => (
+              <a
+                href="/install"
+                data-os-alt={o.key}
+                class="os-alt inline-flex h-11 items-center gap-[9px] rounded-lg border border-border bg-card px-4 text-[14.5px] font-semibold text-foreground"
+              >
+                <span class="os-alt-glyph" set:html={o.icon} />
+                {o.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+
+  <script is:inline>
+    ;(() => {
+      // Lead with the visitor's own platform; the other two stay one click away.
+      function detect() {
+        const ua = navigator.userAgent || ''
+        const plat =
+          (navigator.userAgentData && navigator.userAgentData.platform) ||
+          navigator.platform ||
+          ''
+        // Phones and tablets can't install the terminal; the link already
+        // points at /install, whose carry-on card explains the story. Modern
+        // iPads report as Macintosh but expose multi-touch.
+        if (
+          (navigator.userAgentData && navigator.userAgentData.mobile) ||
+          /android|iphone|ipod|ipad/i.test(ua) ||
+          (/mac/i.test(plat) && navigator.maxTouchPoints > 1)
+        ) {
+          return 'mobile'
+        }
+        if (/win/i.test(plat) || /windows/i.test(ua)) return 'win'
+        if (/linux|x11|cros/i.test(plat) || /linux|x11|cros/i.test(ua))
+          return 'linux'
+        return 'mac'
+      }
+
+      function apply() {
+        const os = detect()
+        for (const el of document.querySelectorAll('[data-os-face]')) {
+          el.classList.toggle('is-on', el.getAttribute('data-os-face') === os)
+        }
+        for (const el of document.querySelectorAll('[data-os-alt]')) {
+          el.classList.toggle('is-off', el.getAttribute('data-os-alt') === os)
+        }
+      }
+
+      apply()
+      if (!window.__plOsSwitchBound) {
+        window.__plOsSwitchBound = true
+        document.addEventListener('astro:page-load', apply)
+      }
+    })()
+  </script>
+
+  <style>
+    /* Hero: copy against a bust that stands on the marble boundary. Stacks
+       before the 300px minimum of the art column starts squeezing the copy. */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 448px);
+      gap: clamp(40px, 5vw, 72px);
+      align-items: end;
+    }
+    .hero-bust {
+      align-self: end;
+      filter: drop-shadow(26px 34px 52px rgba(60, 50, 30, 0.34));
+    }
+    /* The bust is rendered by <Image>, so it never carries the scope hash. */
+    .hero-bust :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    @media (max-width: 1000px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+      .hero-bust {
+        width: min(300px, 56%);
+        justify-self: end;
+      }
+    }
+    /* On a phone the bust has no boundary to stand on: it just floats under
+       the copy, so it steps off entirely. The <Image> sizes attribute serves
+       a 24px rendition at this width, so the hidden eager image is free. */
+    @media (max-width: 720px) {
+      .hero-bust {
+        display: none;
+      }
+    }
+
+    .band-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 56px;
+    }
+    @media (max-width: 860px) {
+      .band-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+    }
+
+    /* Display type steps down with the shared breakpoint spec. */
+    .hd-46 {
+      font-size: 46px;
+    }
+    .hd-48 {
+      font-size: 48px;
+    }
+    .hd-44 {
+      font-size: 44px;
+    }
+    @media (max-width: 860px) {
+      .hd-46 {
+        font-size: 33px;
+      }
+      .hd-48 {
+        font-size: 34px;
+      }
+      .hd-44 {
+        font-size: 32px;
+      }
+    }
+    @media (max-width: 480px) {
+      .hd-46,
+      .hd-48,
+      .hd-44 {
+        font-size: 30px;
+      }
+    }
+
+    .os-alt {
+      transition:
+        transform 0.2s var(--ease-out),
+        border-color 0.2s ease;
+    }
+    .os-alt.is-off {
+      display: none;
+    }
+    .os-alt-glyph {
+      display: inline-flex;
+    }
+    .os-alt-glyph :global(svg) {
+      width: 16px;
+      height: 16px;
+    }
+    @media (hover: hover) {
+      .os-alt:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in oklch, var(--foreground) 28%, var(--border));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .os-alt {
+        transition: none;
+      }
+      .os-alt:hover {
+        transform: none;
+      }
+    }
+
+    /* The "can I use my subscription" table. Three columns on a desk, one
+       stacked card per route on a phone. */
+    .route-row {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) 112px minmax(0, 1.5fr);
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .route-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+    }
+
+    /* How a request travels: two stops and the one that is not on the way. */
+    .path {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0;
+    }
+    .path-wire {
+      align-self: center;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--pl-green) 70%, transparent),
+        color-mix(in oklch, var(--primary) 70%, transparent)
+      );
+      position: relative;
+    }
+    .path-wire::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 7px;
+      height: 7px;
+      border-top: 1px solid var(--primary);
+      border-right: 1px solid var(--primary);
+      transform: rotate(45deg);
+    }
+    @media (max-width: 720px) {
+      .path {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      .path-wire {
+        width: 1px;
+        height: 28px;
+        justify-self: center;
+        background: linear-gradient(
+          180deg,
+          color-mix(in oklch, var(--pl-green) 70%, transparent),
+          color-mix(in oklch, var(--primary) 70%, transparent)
+        );
+      }
+      .path-wire::after {
+        right: -3px;
+        top: auto;
+        bottom: 0;
+        transform: rotate(135deg);
+      }
+    }
+  </style>
+</SiteLayout>

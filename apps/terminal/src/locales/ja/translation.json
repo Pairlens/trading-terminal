@@ -912,7 +912,7 @@
     "account": {
       "status": "最後にもう1つ",
       "title": "同期しますか？",
-      "sub": "任意項目です。これまでの機能はアカウントなしでも利用できます。アカウントを作成するとホスト型AIアシスタントとクロスデバイス同期が使えます。鍵は常にこのマシンに保存されます。",
+      "sub": "任意項目です。これまでの機能はアカウントなしでも利用できます。アカウントを作成するとクロスデバイス同期とコミュニティワークスペースが使えます。鍵は常にこのマシンに保存されます。",
       "benefits": {
         "ai": {
           "title": "AIアシスタント＆リサーチ",
@@ -1593,7 +1593,7 @@
         },
         "plugins": {
           "title": "プラグイン",
-          "description": "有効にしているプラグイン、その設定、固定したプロバイダー。設定には、AI プロバイダーのキーなど、プラグインの設定画面に入力した API キーも含まれます。取引所の API キーやウォレットの秘密情報は決して含まれず、キーチェーンに残ります。固定したプロバイダーはアカウントにしか残らないため、オフの間はアプリを終了するまでしか保持されません。"
+          "description": "有効にしているプラグイン、その設定、固定したプロバイダー。API キーは決して含まれず、AI プロバイダーのキーも同様です。キーは各端末に残るため、新しい端末ではもう一度入力が必要です。固定したプロバイダーはアカウントにしか残らないため、オフの間はアプリを終了するまでしか保持されません。"
         },
         "assistant": {
           "title": "アシスタントの会話",
@@ -2439,9 +2439,6 @@
     "authRequiredTitle": "サインインしてアシスタントを使う",
     "authRequiredDescription": "アシスタントは Pairlens Intelligence、またはご自身のプロバイダーキーで動作します。",
     "upgradeRequiredDescription": "プランに Intelligence を追加するか、ご自身のプロバイダーキーを接続してください。",
-    "unavailableTitle": "アシスタントを利用できません",
-    "unavailableDescription": "有効なAIプロバイダーがありません。接続すると使えるようになります。",
-    "goToPlugins": "プラグインストアを開く",
     "suggest": {
       "chart": "{{pair}} のチャートを分析して",
       "predictionEvent": "このイベントを分析",
@@ -4080,8 +4077,8 @@
         "description": "コアトレーディングターミナル：チャート、オーダーブック、エントリー、マーケットディスカバリー、ウォッチリスト"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "Pairlensバックエンドが提供するAI推論、銘柄ディスカバリー、ニュースフィード、マーケットインテリジェンス"
+        "title": "Pairlens Cloud",
+        "description": "Pairlens Cloudが提供する銘柄ディスカバリー、検索、シンボルロゴ、ニュースフィード、清算データ。"
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4350,6 +4347,18 @@
       "memecoin-data-provider": {
         "title": "ミームコインフィード",
         "description": "キー不要の公開ソースから取る Launchpad トークン。新規ミントとボンディングカーブの進捗は Jupiter から、大型ミームコインは CoinGecko から。API key も当社のサーバーも不要で、リクエストはすべて発行したブラウザ側で計上されます。"
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "自分のキーでxAI API経由のGrokモデルを利用します。リクエストはこの端末からxAIへ直接送られます。"
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Google AI Studioで取得した自分のキーで、Gemini API経由のGeminiモデルを利用します（無料枠あり）。リクエストはこの端末からGoogleへ直接送られます。"
+      },
+      "local-inference": {
+        "title": "ローカルまたはカスタムモデル",
+        "description": "自分のマシンで動くモデル（Ollama、LM Studio）、またはOpenAI互換の任意のサーバー。設定したアドレスが外部を指していない限り、何も端末の外に出ません。"
       }
     },
     "families": {
@@ -4358,8 +4367,8 @@
         "description": "ターミナル本体：チャート、板情報、発注、ワークスペースツール。"
       },
       "intelligence": {
-        "label": "インテリジェンス",
-        "description": "ホスト型 AI、銘柄検索、ニュース、マーケットインテリジェンス。"
+        "label": "Pairlens Cloud",
+        "description": "銘柄ディスカバリー、検索、ロゴ、ニュース、清算データ。"
       },
       "cexSpot": {
         "label": "暗号資産取引所",
@@ -4379,7 +4388,7 @@
       },
       "aiByok": {
         "label": "AI プロバイダー",
-        "description": "自分の API キーで使う言語モデルとウェブ検索。"
+        "description": "自分のアカウントで使う言語モデルとウェブ検索: APIキー、OpenRouterサインイン、またはローカルモデル。"
       },
       "themes": {
         "label": "テーマ",
@@ -5895,23 +5904,13 @@
     "managePlugin": "プラグインを管理"
   },
   "aiProviders": {
-    "title": "自分のAIを設定する",
-    "description": "すでにお持ちのキーを接続します。リクエストはこの端末から選んだプロバイダーへ直接送信されます。",
-    "useOwnKey": "自分のAIを設定する",
     "connect": "接続",
     "connected": "接続済み",
     "connectedToast": "{{provider}} を接続しました。AIを利用できます。",
     "getKey": "キーを取得",
-    "keyStorageNote": "キーはこの端末に保存され、そのプロバイダーにのみ送信されます。Pairlensがキーを受け取ることはありません。",
     "noneInstalled": "このステップに使えるプロバイダーのプラグインがありません。プラグインのページから追加してください。",
-    "stepModel": "AIモデル",
     "stepSearch": "ウェブ検索",
-    "required": "必須",
-    "optional": "任意",
-    "modelHint": "回答を生成するプロバイダーです。1つ選んでキーを貼り付けてください。",
     "searchHint": "任意です。リサーチや回答をライブのウェブソースに基づかせます。なくてもAIは動作します。",
-    "done": "完了",
-    "notConnected": "未接続",
     "manage": "プロバイダーを管理"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "画像を閉じる"
     },
     "sortBy": "並べ替え"
+  },
+  "aiConnect": {
+    "title": "自分のAIを接続",
+    "description": "アシスタントは、すでにお持ちのAIアカウントで動きます。リクエストはこの端末から選んだプロバイダーへ直接送られ、Pairlensは料金を一切いただきません。",
+    "openrouter": {
+      "title": "OpenRouterでサインイン",
+      "description": "一度のサインインで主要ラボの数百のモデルを利用できます。キーのコピーは不要です。",
+      "waitingTitle": "OpenRouterのタブで完了してください",
+      "waitingBody": "そちらでリクエストを承認すると、このウィンドウが自動的に続きを行います。",
+      "blocked": "ブラウザが新しいタブをブロックしました。下のボタンでOpenRouterを開いてください。",
+      "reopen": "OpenRouterを開く",
+      "pasteBody": "ブラウザでOpenRouterが開きました。リクエストを承認し、表示されたコードをコピーしてここに貼り付けてください。",
+      "codeLabel": "OpenRouterのコード",
+      "expired": "このサインインは期限切れです。コードの有効期限は10分で、一度しか使えません。最初からやり直してください。",
+      "failed": "OpenRouterでサインインが完了しませんでした。もう一度試すか、APIキーを貼り付けてください。"
+    },
+    "key": {
+      "title": "APIキーを貼り付ける",
+      "description": "OpenAI、Anthropic、Google Gemini、xAI（Grok）、Groq、DeepSeek、OpenRouter。"
+    },
+    "keysDescription": "プロバイダーを選んでキーを貼り付けます。キーは保存前に確認されます。",
+    "local": {
+      "title": "ローカルまたはカスタムモデルを使う",
+      "description": "Ollama、LM Studio、またはOpenAI互換の任意のサーバー。ローカルモデルなら、何もマシンの外に出ません。",
+      "guide": "セットアップガイド"
+    },
+    "answering": "回答中",
+    "use": "使う",
+    "edit": "編集",
+    "searchConnected": "ウェブ検索: {{provider}}",
+    "searchAdd": "ウェブ検索を追加",
+    "subscriptionHint": "ChatGPT、Claude、Grokのサブスクリプションは使えますか？",
+    "freeTier": "無料枠あり",
+    "storage": {
+      "keychain": "このコンピューターのキーチェーンに保存され、{{provider}} にのみ送信されます。Pairlensが受け取ることはありません。",
+      "vault": "この端末の保管庫に暗号化して保存され、{{provider}} にのみ送信されます。Pairlensが受け取ることはありません。",
+      "device": "このブラウザに暗号化なしで保存され、{{provider}} にのみ送信されます。Pairlensが受け取ることはありません。",
+      "local": "この端末に保存されます。リクエストは上のアドレスにのみ送られます。",
+      "protect": "保管庫で保護する"
+    },
+    "vaultLocked": "保管庫がロックされているため、保存済みのキーを読み取ることも置き換えることもできません。",
+    "error": {
+      "badUrl": "http:// または https:// で始まる完全なアドレスを入力してください。",
+      "desktopHttp": "デスクトップアプリが暗号化なしの http:// アドレスに接続できるのは、このコンピューター上だけです。別のマシンには https:// アドレスを使ってください。",
+      "desktopReload": "{{host}} へのアクセスを許可しました。反映するにはPairlensを再起動し、もう一度接続してください。",
+      "rejected": "{{provider}} はこのキーを受け付けませんでした。全体がコピーされているか、まだ有効かを確認してください。",
+      "rejectedDetail": "{{provider}} はこのキーを受け付けませんでした: {{detail}}",
+      "unreachable": "このアドレスから応答がありません。サーバーが動いているか、アドレスが正しいかを確認してください。",
+      "unreachableBrowser": "ブラウザからこのアドレスに接続できませんでした。サーバーが動いているか、{{origin}} からのリクエストを許可しているかを確認してください。",
+      "noModels": "サーバーは応答しましたが、モデルが一覧にありません。モデルを読み込むか、モデル名を入力してください。"
+    },
+    "card": {
+      "title": "回答を得るにはAIを接続してください",
+      "body": "質問は保持され、AIが接続され次第送信されます。Pairlensは独自のAIを運用しておらず、これに料金はかかりません。",
+      "privacy": "リクエストはこの端末からプロバイダーへ直接送られます。",
+      "lockedTitle": "AIキーがロックされています",
+      "lockedBody": "AIプロバイダーのキーは保管庫にあります。続けるには解錠してください。"
+    },
+    "waiting": "AIの接続待ち",
+    "emptyHint": "まだAIが接続されていません。",
+    "chip": {
+      "none": "AIを接続",
+      "label": "AIプロバイダー: {{provider}}",
+      "switch": "AIを切り替える"
+    },
+    "providerError": {
+      "auth": "{{provider}} がキーを拒否しました。失効、入力ミス、期限切れの可能性があります。",
+      "quota": "{{provider}} アカウントのクレジットが尽きたか、上限を超えました。そちらでチャージするか、別のAIに切り替えてください。",
+      "rateLimit": "{{provider}} がアカウントのリクエスト頻度を制限しています。少し待って再試行するか、別のAIに切り替えてください。",
+      "model": "{{provider}} は設定されたモデルを提供していません。設定で別のモデルを選んでください。",
+      "network": "{{provider}} に接続できませんでした。接続状況、またはサーバーが動いているかを確認してください。",
+      "fix": "設定を修正",
+      "yourProvider": "お使いのAIプロバイダー"
+    },
+    "settings": {
+      "title": "あなたのAI",
+      "description": "アシスタント、リサーチ、その他すべてのAI機能は、ここで接続したプロバイダーで動きます。リクエストはこの端末からそこへ直接送られ、PairlensはAIに料金をいただきません。",
+      "unprotected": "AIキーはこのブラウザに暗号化なしで保存されています。このブラウザプロファイルを開ける人なら誰でも読み取れます。"
+    },
+    "callback": {
+      "working": "サインインを完了しています...",
+      "done": "OpenRouterを接続しました",
+      "doneBody": "このタブを閉じてPairlensに戻れます。",
+      "invalid": "このサインインリンクは無効になりました",
+      "invalidBody": "期限切れか、すでに使用済みか、別のブラウザで開始されたものです。Pairlensに戻ってサインインをやり直してください。",
+      "back": "Pairlensを開く"
+    },
+    "legacyPlan": {
+      "title": "{{plan}} プランはまだ有効です",
+      "body": "アシスタントは上で接続したAIで動くようになり、PairlensがAIを代わりに運用することはなくなりました。このプランは請求ポータルで解約できます。"
+    }
   }
 }

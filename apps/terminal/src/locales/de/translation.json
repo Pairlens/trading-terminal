@@ -912,7 +912,7 @@
     "account": {
       "status": "Eine letzte Sache",
       "title": "Synchron halten?",
-      "sub": "Optional: alles, was du bisher gesehen hast, funktioniert auch ohne Konto. Ein Konto ergänzt den gehosteten KI-Assistenten und die geräteübergreifende Synchronisierung. Deine Keys bleiben immer auf diesem Gerät.",
+      "sub": "Optional: alles, was du bisher gesehen hast, funktioniert auch ohne Konto. Ein Konto ergänzt die geräteübergreifende Synchronisierung und Community-Workspaces. Deine Keys bleiben immer auf diesem Gerät.",
       "benefits": {
         "ai": {
           "title": "KI-Assistent & Research",
@@ -1593,7 +1593,7 @@
         },
         "plugins": {
           "title": "Plugins",
-          "description": "Welche Plugins du aktiviert hast, ihre Einstellungen und deine Anbieter-Pins. Zu den Einstellungen gehört auch jeder API-Schlüssel, den du in den Einstellungen eines Plugins eingetragen hast, etwa für einen KI-Anbieter. API-Schlüssel von Börsen und Wallet-Secrets sind nie dabei, die bleiben in deinem Schlüsselbund. Anbieter-Pins liegen nur in deinem Konto: abgeschaltet halten sie nur bis zum Beenden der App."
+          "description": "Welche Plugins du aktiviert hast, ihre Einstellungen und deine Anbieter-Pins. API-Schlüssel sind nie dabei, auch nicht die von KI-Anbietern: sie bleiben auf dem jeweiligen Gerät, ein neues Gerät fragt also erneut danach. Anbieter-Pins liegen nur in deinem Konto: abgeschaltet halten sie nur bis zum Beenden der App."
         },
         "assistant": {
           "title": "Assistent-Unterhaltungen",
@@ -2439,9 +2439,6 @@
     "authRequiredTitle": "Melde dich an, um den Assistenten zu nutzen",
     "authRequiredDescription": "Der Assistent läuft über Pairlens Intelligence oder über deinen eigenen Provider-Key.",
     "upgradeRequiredDescription": "Füge Intelligence zu deinem Plan hinzu, oder verbinde deinen eigenen Provider-Key.",
-    "unavailableTitle": "Assistent nicht verfügbar",
-    "unavailableDescription": "Es ist kein KI-Anbieter aktiv. Verbinde einen, um zu starten.",
-    "goToPlugins": "Plugin Store öffnen",
     "suggest": {
       "chart": "Analysiere den Chart von {{pair}}",
       "predictionEvent": "Dieses Ereignis lesen",
@@ -4080,8 +4077,8 @@
         "description": "Zentrales Trading-Terminal: Charts, Orderbücher, Orderaufgabe, Markt-Discovery und Watchlists"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "KI-Inferenz, Instrumenten-Discovery, News-Feeds und Marktintelligenz, bereitgestellt vom Pairlens-Backend"
+        "title": "Pairlens Cloud",
+        "description": "Instrumentensuche, Symbol-Logos, Newsfeeds und Liquidationsdaten, bereitgestellt von Pairlens Cloud."
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4350,6 +4347,18 @@
       "memecoin-data-provider": {
         "title": "Memecoin-Feed",
         "description": "Launchpad-Tokens aus öffentlichen Quellen ohne Schlüssel: neue Mints und Bonding-Curve-Fortschritt von Jupiter, Memecoins mit hoher Marktkapitalisierung von CoinGecko. Kein API Key und kein Server von uns: Jede Anfrage zählt gegen den Browser, der sie gestellt hat."
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "Grok-Modelle über die xAI-API, mit deinem eigenen Schlüssel. Anfragen gehen direkt von diesem Gerät an xAI."
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Gemini-Modelle über die Gemini-API, mit deinem eigenen Schlüssel aus Google AI Studio (kostenlose Stufe verfügbar). Anfragen gehen direkt von diesem Gerät an Google."
+      },
+      "local-inference": {
+        "title": "Lokales oder eigenes Modell",
+        "description": "Ein Modell auf deinem eigenen Rechner (Ollama, LM Studio) oder jeder OpenAI-kompatible Server. Nichts verlässt das Gerät, außer die eingetragene Adresse zeigt woandershin."
       }
     },
     "families": {
@@ -4358,8 +4367,8 @@
         "description": "Das Terminal selbst: Charts, Orderbuch, Ordereingabe und Workspace-Werkzeuge."
       },
       "intelligence": {
-        "label": "Intelligence",
-        "description": "Gehostete KI, Instrumentensuche, Nachrichten und Marktintelligenz."
+        "label": "Pairlens Cloud",
+        "description": "Instrumentensuche, Logos, Nachrichten und Liquidationsdaten."
       },
       "cexSpot": {
         "label": "Krypto-Börsen",
@@ -4379,7 +4388,7 @@
       },
       "aiByok": {
         "label": "KI-Anbieter",
-        "description": "Sprachmodelle und Websuche mit eigenem Schlüssel."
+        "description": "Sprachmodelle und Websuche über dein eigenes Konto: ein API-Schlüssel, eine OpenRouter-Anmeldung oder ein lokales Modell."
       },
       "themes": {
         "label": "Themes",
@@ -5895,23 +5904,13 @@
     "managePlugin": "Plugin verwalten"
   },
   "aiProviders": {
-    "title": "Eigene KI einrichten",
-    "description": "Verbinde einen Key, den du schon hast. Jede Anfrage geht direkt von diesem Gerät an den gewählten Anbieter.",
-    "useOwnKey": "Eigene KI einrichten",
     "connect": "Verbinden",
     "connected": "Verbunden",
     "connectedToast": "{{provider}} verbunden. Die KI ist bereit.",
     "getKey": "Key holen",
-    "keyStorageNote": "Dein Key bleibt auf diesem Gerät und geht nur an diesen Anbieter. Pairlens erhält ihn nie.",
     "noneInstalled": "Für diesen Schritt sind keine Anbieter-Plugins installiert. Füge auf der Seite Plugins eines hinzu.",
-    "stepModel": "KI-Modell",
     "stepSearch": "Websuche",
-    "required": "erforderlich",
-    "optional": "optional",
-    "modelHint": "Der Anbieter, der die Antworten schreibt. Wähle einen aus und füge seinen Key ein.",
     "searchHint": "Optional. Verankert Research und Antworten in aktuellen Webquellen. Die KI funktioniert auch ohne.",
-    "done": "Fertig",
-    "notConnected": "nicht verbunden",
     "manage": "Anbieter verwalten"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "Bild schließen"
     },
     "sortBy": "Sortieren nach"
+  },
+  "aiConnect": {
+    "title": "Verbinde deine KI",
+    "description": "Der Assistent läuft über ein KI-Konto, das du schon hast. Anfragen gehen direkt von diesem Gerät an den Anbieter deiner Wahl, und Pairlens berechnet dafür nichts.",
+    "openrouter": {
+      "title": "Mit OpenRouter anmelden",
+      "description": "Eine Anmeldung für Hunderte Modelle aller großen Labs. Kein Schlüssel zum Kopieren.",
+      "waitingTitle": "Im OpenRouter-Tab abschließen",
+      "waitingBody": "Bestätige die Anfrage dort, dieses Fenster übernimmt sie von selbst.",
+      "blocked": "Dein Browser hat den neuen Tab blockiert. Öffne OpenRouter mit dem Button unten.",
+      "reopen": "OpenRouter öffnen",
+      "pasteBody": "OpenRouter wurde in deinem Browser geöffnet. Bestätige die Anfrage, kopiere den angezeigten Code und füge ihn hier ein.",
+      "codeLabel": "Code von OpenRouter",
+      "expired": "Diese Anmeldung ist abgelaufen. Ein Code gilt zehn Minuten und nur einmal. Starte neu.",
+      "failed": "OpenRouter hat die Anmeldung nicht abgeschlossen. Versuch es erneut oder füge stattdessen einen API-Schlüssel ein."
+    },
+    "key": {
+      "title": "API-Schlüssel einfügen",
+      "description": "OpenAI, Anthropic, Google Gemini, xAI (Grok), Groq, DeepSeek oder OpenRouter."
+    },
+    "keysDescription": "Wähle einen Anbieter und füge seinen Schlüssel ein. Der Schlüssel wird geprüft, bevor er gespeichert wird.",
+    "local": {
+      "title": "Lokales oder eigenes Modell nutzen",
+      "description": "Ollama, LM Studio oder jeder OpenAI-kompatible Server. Bei einem lokalen Modell verlässt nichts deinen Rechner.",
+      "guide": "Einrichtungsanleitung"
+    },
+    "answering": "Antwortet",
+    "use": "Verwenden",
+    "edit": "Bearbeiten",
+    "searchConnected": "Websuche: {{provider}}",
+    "searchAdd": "Websuche hinzufügen",
+    "subscriptionHint": "Kann ich mein ChatGPT-, Claude- oder Grok-Abo nutzen?",
+    "freeTier": "Kostenlose Stufe",
+    "storage": {
+      "keychain": "Wird im Schlüsselbund dieses Computers gespeichert und nur an {{provider}} gesendet. Pairlens erhält ihn nie.",
+      "vault": "Wird verschlüsselt in deinem Tresor auf diesem Gerät gespeichert und nur an {{provider}} gesendet. Pairlens erhält ihn nie.",
+      "device": "Wird unverschlüsselt in diesem Browser gespeichert und nur an {{provider}} gesendet. Pairlens erhält ihn nie.",
+      "local": "Wird auf diesem Gerät gespeichert. Anfragen gehen nur an die Adresse oben.",
+      "protect": "Mit einem Tresor schützen"
+    },
+    "vaultLocked": "Dein Tresor ist gesperrt, der gespeicherte Schlüssel kann also weder gelesen noch ersetzt werden.",
+    "error": {
+      "badUrl": "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
+      "desktopHttp": "Die Desktop-App erreicht eine unverschlüsselte http://-Adresse nur auf diesem Computer. Nutze für einen anderen Rechner eine https://-Adresse.",
+      "desktopReload": "Der Zugriff auf {{host}} ist jetzt erlaubt. Starte Pairlens neu, damit das greift, und verbinde dann erneut.",
+      "rejected": "{{provider}} hat diesen Schlüssel nicht akzeptiert. Prüfe, ob er vollständig kopiert wurde und noch aktiv ist.",
+      "rejectedDetail": "{{provider}} hat diesen Schlüssel nicht akzeptiert: {{detail}}",
+      "unreachable": "Keine Antwort von dieser Adresse. Prüfe, ob der Server läuft und die Adresse stimmt.",
+      "unreachableBrowser": "Der Browser konnte diese Adresse nicht erreichen. Prüfe, ob der Server läuft und Anfragen von {{origin}} zulässt.",
+      "noModels": "Der Server antwortet, listet aber keine Modelle. Lade eines oder gib den Modellnamen ein."
+    },
+    "card": {
+      "title": "Verbinde eine KI für deine Antwort",
+      "body": "Deine Frage bleibt erhalten und wird gesendet, sobald eine verbunden ist. Pairlens betreibt keine eigene KI und berechnet dafür nichts.",
+      "privacy": "Anfragen gehen direkt von diesem Gerät an deinen Anbieter.",
+      "lockedTitle": "Dein KI-Schlüssel ist gesperrt",
+      "lockedBody": "Der Schlüssel deines KI-Anbieters liegt in deinem Tresor. Entsperre ihn, um weiterzumachen."
+    },
+    "waiting": "Wartet auf eine KI",
+    "emptyHint": "Noch ist keine KI verbunden.",
+    "chip": {
+      "none": "KI verbinden",
+      "label": "KI-Anbieter: {{provider}}",
+      "switch": "KI wechseln"
+    },
+    "providerError": {
+      "auth": "{{provider}} hat deinen Schlüssel abgelehnt. Er ist vielleicht widerrufen, falsch eingegeben oder abgelaufen.",
+      "quota": "Dein {{provider}}-Konto hat kein Guthaben mehr oder sein Limit überschritten. Lade es dort auf oder wechsle zu einer anderen KI.",
+      "rateLimit": "{{provider}} drosselt gerade dein Konto. Warte kurz und versuch es erneut, oder wechsle zu einer anderen KI.",
+      "model": "{{provider}} bietet das eingestellte Modell nicht an. Wähle in den Einstellungen ein anderes Modell.",
+      "network": "{{provider}} ist nicht erreichbar. Prüfe deine Verbindung oder ob der Server läuft.",
+      "fix": "Einstellungen korrigieren",
+      "yourProvider": "Dein KI-Anbieter"
+    },
+    "settings": {
+      "title": "Deine KI",
+      "description": "Der Assistent, Research und alle anderen KI-Funktionen laufen über den Anbieter, den du hier verbindest. Anfragen gehen direkt von diesem Gerät dorthin, und Pairlens berechnet für KI nichts.",
+      "unprotected": "KI-Schlüssel sind in diesem Browser unverschlüsselt gespeichert. Wer dieses Browserprofil öffnen kann, kann sie lesen."
+    },
+    "callback": {
+      "working": "Anmeldung wird abgeschlossen...",
+      "done": "OpenRouter ist verbunden",
+      "doneBody": "Du kannst diesen Tab schließen und zu Pairlens zurückkehren.",
+      "invalid": "Dieser Anmeldelink ist nicht mehr gültig",
+      "invalidBody": "Er ist abgelaufen, wurde schon benutzt oder in einem anderen Browser gestartet. Geh zurück zu Pairlens und starte die Anmeldung neu.",
+      "back": "Pairlens öffnen"
+    },
+    "legacyPlan": {
+      "title": "Dein {{plan}}-Plan ist noch aktiv",
+      "body": "Der Assistent läuft jetzt über die KI, die du oben verbindest, und Pairlens betreibt keine mehr für dich. Du kannst diesen Plan im Abrechnungsportal kündigen."
+    }
   }
 }

@@ -4,7 +4,7 @@ description: An assistant that can see your screen, read any market, draw on you
 group: traders
 order: 4
 eyebrow: For traders
-updated: 4 SEP 2026
+updated: 18 DEC 2026
 readTime: 10 min read
 ---
 
@@ -273,14 +273,19 @@ same confirmation cards.
 
 ## Choosing a model
 
-The assistant runs on whichever provider you pick. Bring your own key from Groq,
-OpenAI, DeepSeek, Anthropic or OpenRouter, which is free and always will be, or subscribe
-to hosted Pairlens Intelligence.
+The assistant runs on an AI you bring, and Pairlens charges nothing for it. Sign
+in with OpenRouter, paste an API key from OpenAI, Anthropic, Google Gemini, xAI,
+Groq or DeepSeek, or point it at a local model. You can ask first: a question
+typed with no AI connected waits in the thread and sends itself once one is.
 
-The reasoning loop runs on your machine either way. With a hosted model the
-Pairlens server is only a relay, forwarding a request and streaming a response
-back. It decides nothing and never sees your exchange credentials. See
-[AI providers](/docs/ai-providers).
+The chip in the assistant's header shows which AI is answering and switches
+between the ones you connected.
+
+The reasoning loop runs on your machine, and requests go straight from it to
+your provider. No Pairlens server relays them. See
+[Connect your AI](/docs/ai-providers), and
+[Use your AI subscription](/docs/use-your-ai-subscription) for what a ChatGPT,
+Claude or Grok plan can and cannot do.
 
 ## Related
 

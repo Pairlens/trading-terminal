@@ -24,6 +24,11 @@ export default defineConfig({
   server: {
     port: Number.isFinite(marketingPort) ? marketingPort : 3001,
   },
+  // The hosted AI plan page became /ai. Vercel answers the old address with a
+  // real redirect (vercel.json); this covers any other static host.
+  redirects: {
+    '/intelligence': '/ai',
+  },
   integrations: [react(), mdx(), sitemap({ filter: sitemapFilter })],
   vite: {
     plugins: [tailwindcss()],

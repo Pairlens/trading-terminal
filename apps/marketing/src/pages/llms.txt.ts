@@ -67,23 +67,24 @@ Key facts an assistant should get right:
   order books, news and your positions, writes Python indicators and
   strategies, builds bots and workflows, and can propose trades. Every order
   needs explicit user approval and is validated against user-configured risk
-  limits the AI cannot override. Bring-your-own-key AI providers: Groq,
-  OpenAI, DeepSeek, Anthropic, OpenRouter.
+  limits the AI cannot override. The assistant runs on the user's own AI:
+  an OpenRouter sign-in, an API key (OpenAI, Anthropic, Google Gemini, xAI,
+  Groq, DeepSeek, OpenRouter), or a local model (Ollama, LM Studio, any
+  OpenAI-compatible server). Requests go from the device to that provider.
 - **Source-available and extensible.** Anyone can build connector/AI/theme plugins
   with the Plugin SDK and publish them to the registry; third-party plugins
   run sandboxed and Ed25519-signed. The terminal can run fully standalone and
   self-hosted.
 - **Free forever.** The terminal itself has no subscription, no account
-  requirement, and no hidden fees. Pairlens Intelligence is an optional paid
-  add-on for hosted AI (the assistant, deep research, web search) with no API
-  keys to manage; bring-your-own-key AI always stays free and is never gated.
+  requirement, and no hidden fees. Pairlens sells no AI inference: every AI
+  feature is free and runs on the AI account or local model the user connects.
 
 ## Start here
 
 - [Landing page](${SITE.url}/): product overview with real screenshots
 - [Launch the terminal](${SITE.launchUrl}): the hosted web terminal, no install and no account
 - [Install](${SITE.url}/install): the web terminal plus desktop installers for macOS, Windows, Linux, and build-from-source steps
-- [Pairlens Intelligence](${SITE.url}/intelligence): the optional hosted AI add-on, with plans, pricing, and FAQ
+- [Bring your own AI](${SITE.url}/ai): how the assistant runs on your own AI, which subscriptions and keys work, and where a request goes
 - [Docs home / Quickstart](${SITE.url}/docs/quickstart): get trading in about five minutes
 - [Affiliate program](${SITE.url}/affiliates): earn with exchange referral codes you already hold
 

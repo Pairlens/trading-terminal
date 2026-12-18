@@ -36,7 +36,7 @@ export type PageArea =
   | 'landing'
   | 'install'
   | 'charts'
-  | 'intelligence'
+  | 'ai'
   | 'affiliates'
   | 'licensing'
   | 'docs'
@@ -118,8 +118,6 @@ export interface MarketingAnalyticsEvents {
   /** An FAQ disclosure was opened (never the close). `question` is our own
    * copy, truncated — it is the label, not a search. */
   faq_opened: { question: string }
-  /** A pricing plan CTA on /intelligence. */
-  pricing_plan_cta_clicked: { plan: string }
 
   // ── /charts, the developer-facing product page ────────────────────
   /** The live chart skinner was used. `control` is the group
@@ -150,7 +148,9 @@ export function pageArea(pathname: string): PageArea {
   if (pathname.startsWith('/docs')) return 'docs'
   if (pathname.startsWith('/install')) return 'install'
   if (pathname.startsWith('/charts')) return 'charts'
-  if (pathname.startsWith('/intelligence')) return 'intelligence'
+  // `/intelligence` is the old address of the same page; it redirects.
+  if (pathname === '/ai' || pathname.startsWith('/ai/')) return 'ai'
+  if (pathname.startsWith('/intelligence')) return 'ai'
   if (pathname.startsWith('/affiliates')) return 'affiliates'
   if (pathname.startsWith('/licensing')) return 'licensing'
   if (pathname.startsWith('/privacy') || pathname.startsWith('/terms')) {
@@ -340,14 +340,6 @@ function onActivate(target: Element) {
     if (faq.getAttribute('aria-expanded') !== 'true') {
       track('faq_opened', { question: trim(faq.textContent, 90) })
     }
-    return
-  }
-
-  const plan = target.closest<HTMLElement>('[data-plan-cta]')
-  if (plan) {
-    track('pricing_plan_cta_clicked', {
-      plan: plan.dataset.planCta || 'unknown',
-    })
     return
   }
 

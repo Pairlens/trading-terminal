@@ -29,6 +29,16 @@ import { recordGrowthSignal } from '@/lib/growth/engagement'
  */
 export type VaultProtectorKind = 'password' | 'passkey' | 'biometric'
 
+/** How an AI provider's credential arrived. */
+export type AiConnectMethod = 'key' | 'oauth' | 'local'
+
+/** Where the connect prompt was met. Names our own surfaces only. */
+export type AiConnectSurface = 'dock' | 'mobile' | 'settings' | 'header'
+
+/** Our own reading of why a provider refused a request. */
+export type AiProviderErrorKind =
+  'auth' | 'quota' | 'rate-limit' | 'model' | 'network' | 'unknown'
+
 /** Coarse trading mode — never mixes with amounts. */
 export type TradeMode = 'paper' | 'live'
 
@@ -285,10 +295,46 @@ export interface AnalyticsEvents {
   assistant_sync_choice: { enabled: boolean; surface: 'dock' | 'mobile' }
   /** User pinned a provider plugin for a capability ('auto' = unpinned). */
   ai_provider_selected: { capability: string; plugin_id: string }
-  /** A bring-your-own-key AI provider (model or web search) was activated
-   * from an AI gate — the other half of the funnel `ai_billing_gate_shown`
-   * measures. */
-  ai_provider_connected: { plugin_id: string; capability: string }
+  /** An AI provider (model or web search) was activated. `method` says how
+   * the credential arrived: a pasted key, the OpenRouter sign-in, or a local
+   * server with none. The end of the connect funnel that
+   * `ai_connect_prompt_shown` opens. */
+  ai_provider_connected: {
+    plugin_id: string
+    capability: string
+    method?: AiConnectMethod
+  }
+  /** Someone with no AI connected met the "connect your AI" prompt. `trigger`
+   * is what they did to get there: sent a message, tapped a starter, arrived
+   * from a "Build with AI" button, or opened it themselves from the empty
+   * screen, the header chip or Settings. The top of the funnel: divided into
+   * `ai_provider_connected` it says whether asking first and connecting second
+   * converts. The question text is never sent. */
+  ai_connect_prompt_shown: {
+    surface: AiConnectSurface
+    trigger: 'message' | 'starter' | 'seed' | 'manual'
+  }
+  /** A way of connecting was picked on that prompt. Answers which door people
+   * actually use, which decides the order they are listed in. `plugin_id`
+   * only once a specific provider is chosen. */
+  ai_connect_option_selected: {
+    option: 'openrouter' | 'key' | 'local' | 'search'
+    plugin_id?: string
+    surface: AiConnectSurface
+  }
+  /** The connect dialog was closed without a provider being connected.
+   * `last_step` is how far they got, so a wall of key forms abandoned at
+   * `provider` reads differently from people who never left `home`. */
+  ai_connect_abandoned: {
+    last_step: 'home' | 'keys' | 'provider' | 'openrouter' | 'search'
+  }
+  /** The first answer after connecting finished streaming. The moment the
+   * whole flow exists for. `seconds_since_prompt` is the wall-clock from the
+   * prompt to this answer, bucketed by the caller to whole seconds. */
+  ai_first_answer: { plugin_id: string; seconds_since_prompt: number }
+  /** A provider error was shown with a named cause instead of the generic
+   * retry strip. `kind` is our own classification, never the vendor text. */
+  ai_provider_error_shown: { plugin_id: string; kind: AiProviderErrorKind }
   /** A typed billing gate (402) was shown — subscription required or
    * credits exhausted. Key funnel signal for Intelligence. */
   ai_billing_gate_shown: { code: string }

@@ -64,6 +64,7 @@ import { Button } from '@pairlens/ui/components/ui/button'
 
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { AssistantConversation } from '@/components/assistant-dock/assistant-conversation'
+import { AiProviderChip } from '@/components/ai/ai-provider-chip'
 import {
   AssistantConversationList,
   AssistantDeleteConversationDialog,
@@ -114,7 +115,7 @@ export default memo(function MobileAssistantPanel() {
         }}
       />
 
-      <AssistantConversation />
+      <AssistantConversation surface="mobile" />
 
       {/* Over the panel, not beside it. Absolute rather than a second sheet:
           the panel is already inside a vaul sheet and vaul does not stack, so
@@ -157,6 +158,10 @@ function ThreadControls({
   const { t } = useTranslation()
   return (
     <div className="flex h-8 shrink-0 items-center justify-end gap-1 px-2">
+      {/* Left of the strip, pushed away from the thread controls: it answers
+          "which AI is this?" and is the phone's only way back into the
+          connect dialog once a provider works. */}
+      <AiProviderChip surface="mobile" className="mr-auto" />
       <Button
         variant="ghost"
         size="sm"

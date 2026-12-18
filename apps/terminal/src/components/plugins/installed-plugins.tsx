@@ -89,12 +89,16 @@ import {
   getPluginTrust,
   pluginRequiresFullTrust,
   removeFromLedger,
-  setLedgerConfig,
   setLedgerConsent,
   setLedgerEnabled,
   setPluginTrust,
   upsertLedgerEntry,
 } from '@/lib/plugins/plugin-ledger'
+import {
+  deletePluginSecrets,
+  persistPluginConfig,
+  withStoredSecrets,
+} from '@/lib/plugins/plugin-secrets'
 import {
   consentFor,
   isEmptyPermissions,
@@ -375,6 +379,8 @@ export function InstalledPlugins() {
       for (const plugin of installed) {
         if (BOOTSTRAP_PLUGIN_IDS.has(plugin.manifest.id)) continue
         try {
+          // Before the manager forgets the manifest that names the fields.
+          await deletePluginSecrets(plugin.manifest.id)
           await pluginManager.uninstallPlugin(plugin.manifest.id)
           await loader.evict(plugin.manifest.id)
           api.removePluginState(plugin.manifest.id).catch(() => {})
@@ -713,7 +719,12 @@ export function InstalledPlugins() {
   const getConfigDraft = useCallback(
     (pluginId: string, manifest: PluginManifest): Record<string, unknown> => {
       if (configDrafts[pluginId]) return configDrafts[pluginId]
-      const saved = statesMap[pluginId]?.config ?? {}
+      // Secret fields are not in the saved state: they come from the secret
+      // store, so the form shows the key the plugin is actually running with.
+      const saved = withStoredSecrets(
+        pluginId,
+        statesMap[pluginId]?.config ?? {},
+      )
       const draft: Record<string, unknown> = {}
       for (const [key, field] of Object.entries(manifest.config)) {
         draft[key] =
@@ -754,7 +765,7 @@ export function InstalledPlugins() {
             buildActivationConfig(manifest.id, config),
           )
           setLedgerEnabled(manifest.id, true)
-          setLedgerConfig(manifest.id, config)
+          await persistPluginConfig(manifest.id, config)
           saveStateMutation.mutate({
             pluginId: manifest.id,
             enabled: true,
@@ -821,7 +832,7 @@ export function InstalledPlugins() {
           buildActivationConfig(manifest.id, config),
         )
         setLedgerEnabled(manifest.id, true)
-        setLedgerConfig(manifest.id, config)
+        await persistPluginConfig(manifest.id, config)
         saveStateMutation.mutate({
           pluginId: manifest.id,
           enabled: true,

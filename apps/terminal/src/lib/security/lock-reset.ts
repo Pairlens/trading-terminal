@@ -28,6 +28,7 @@ import { postLock } from './lock-channel'
 import { LOCK_BIOMETRIC_KEY, LOCK_VERIFIER_KEY, VAULT_RECORD_KEY } from './keys'
 import { clearUiMirror } from './vault/vault-storage'
 import { deleteCredential, getCredential } from '@/lib/keychain'
+import { PLUGIN_SECRETS_INDEX_KEY } from '@/lib/plugins/plugin-secret-fields'
 import { CREDENTIALS_INDEX_KEY } from '@/stores/credentials-store'
 import { WALLETS_INDEX_KEY } from '@/stores/wallets-store'
 
@@ -75,6 +76,11 @@ export async function resetAndErase(): Promise<void> {
     await forget(`wallet:${id}`)
     await forget(`wallet:${id}:secret`)
   }
+
+  // Plugin secrets (AI provider keys). On desktop these are OS keychain
+  // entries that step 3's localStorage sweep cannot reach.
+  for (const slot of await readIds(PLUGIN_SECRETS_INDEX_KEY)) await forget(slot)
+  await forget(PLUGIN_SECRETS_INDEX_KEY)
 
   await forget(CREDENTIALS_INDEX_KEY)
   await forget(WALLETS_INDEX_KEY)

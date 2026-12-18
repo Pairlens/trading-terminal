@@ -18,6 +18,7 @@ import { generateText } from 'ai'
 import type { LanguageModel } from 'ai'
 import type { PluginManager } from '@pairlens/plugin-system'
 import { normalizeTitle } from '@/stores/assistant-conversations-store'
+import { resolveAiProvider } from '@/lib/ai/preferred-provider'
 
 /**
  * Short on purpose. A title is a label, not a summary, and a model given
@@ -50,7 +51,7 @@ export async function generateConversationTitle(
   if (!seed) return null
 
   try {
-    const provider = pluginManager.getPluginForCapability('ai:inference')
+    const provider = resolveAiProvider(pluginManager)
     const model = await provider?.getLanguageModel?.('chat')
     if (!model) return null
 

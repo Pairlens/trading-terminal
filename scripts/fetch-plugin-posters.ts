@@ -70,6 +70,10 @@ const DOMAINS: Record<string, string> = {
   'deepseek-inference': 'deepseek.com',
   'anthropic-inference': 'anthropic.com',
   'openrouter-inference': 'openrouter.ai',
+  // grok.com rather than x.ai: the product mark is what people recognize, and
+  // x.ai's own favicon is the parent company's.
+  'xai-inference': 'grok.com',
+  'gemini-inference': 'gemini.google.com',
   'jupiter-dex-connector': 'jup.ag',
   'ethereum-dex-connector': 'ethereum.org',
   'base-dex-connector': 'base.org',
@@ -195,6 +199,8 @@ const CHAIN_MARKS: Record<string, string> = {
 const LOCAL_POSTERS: Record<string, string> = {
   'pairlens-core': '/logo512.png',
   'pairlens-intelligence': '/logo512.png',
+  // Not a brand: whatever the user runs on their own machine.
+  'local-inference': '/logo512.png',
   'pairlens-predictions': '/logo512.png',
   'pairlens-cex-futures': '/logo512.png',
   'pairlens-dex': '/logo512.png',

@@ -185,7 +185,26 @@ export {
   createOpenrouterInferencePlugin,
 } from './openrouter-inference/index.ts'
 export {
+  xaiInferenceManifest,
+  createXaiInferencePlugin,
+} from './xai-inference/index.ts'
+export {
+  geminiInferenceManifest,
+  createGeminiInferencePlugin,
+} from './gemini-inference/index.ts'
+export {
+  localInferenceManifest,
+  createLocalInferencePlugin,
+  LOCAL_INFERENCE_DEFAULT_URL,
+} from './local-inference/index.ts'
+export {
+  normalizeBaseUrl,
+  isHttpUrl,
+} from './lib/openai-compatible-provider.ts'
+export {
   pairlensIntelligenceManifest,
+  pairlensIntelligenceHostedAiManifest,
+  HOSTED_AI_CAPABILITIES,
   createPairlensIntelligencePlugin,
 } from './pairlens-intelligence/index.ts'
 export {

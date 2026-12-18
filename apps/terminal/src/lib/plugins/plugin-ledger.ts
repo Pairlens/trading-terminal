@@ -19,7 +19,16 @@
  * The ledger persists locally (works fully signed-out). `enabled` + `config` are
  * additionally synced to the App Server when signed in; `source` / `version` /
  * `tombstoned` are local-only metadata.
+ *
+ * `config` never holds a secret. This is plain localStorage and it is synced,
+ * so a field a manifest declares `type: 'secret'` (an AI provider key, a
+ * search key) is stripped on every config write here and lives in
+ * `plugin-secrets.ts` instead. Callers save a config through
+ * `persistPluginConfig`, which routes the secrets before it calls
+ * `setLedgerConfig`; the strip below is the backstop for a call site that
+ * forgets, and it fails safe: a forgotten secret is dropped, never stored.
  */
+import { stripSecretConfig } from './plugin-secret-fields'
 
 export type PluginSourceKind = 'bootstrap' | 'registry' | 'url' | 'local'
 
@@ -113,7 +122,9 @@ export function upsertLedgerEntry(
     source: entry.source,
     version: entry.version,
     enabled: entry.enabled ?? prev?.enabled ?? true,
-    config: entry.config ?? prev?.config ?? {},
+    config: entry.config
+      ? stripSecretConfig(entry.pluginId, entry.config)
+      : (prev?.config ?? {}),
     // An explicit upsert (install) clears any prior tombstone unless told otherwise.
     tombstoned: entry.tombstoned ?? false,
     // Trust survives reinstalls/updates unless explicitly changed.
@@ -152,7 +163,7 @@ export function setLedgerConfig(
   const ledger = getLedger()
   const entry = ledger[pluginId]
   if (!entry) return
-  entry.config = config
+  entry.config = stripSecretConfig(pluginId, config)
   saveLedger(ledger)
 }
 

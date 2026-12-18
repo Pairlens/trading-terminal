@@ -21,7 +21,7 @@ export const CLAUSES = [
   {
     n: 'II',
     title: 'It costs nothing, at any company size.',
-    body: 'No tiers, no seat counts, no paid features hidden in the code. The only paid thing we offer is the optional hosted Intelligence subscription, which is a convenience and never a gate.',
+    body: 'No tiers, no seat counts, no paid features hidden in the code. Nothing in it is for sale: the AI assistant runs on your own AI account, so there is no inference to buy from us either.',
     cite: 'No fee provision exists in the licence at all.',
   },
   {
@@ -41,7 +41,7 @@ export const CLAUSES = [
 export const FAQ = [
   {
     q: 'Is Pairlens free?',
-    a: 'Yes. The terminal costs nothing, for individuals and companies alike. There are no license tiers, no seat counts, and no paid features hidden in the code. The only paid thing we offer is the optional hosted Intelligence subscription, which is a convenience, never a gate.',
+    a: 'Yes. The terminal costs nothing, for individuals and companies alike. There are no license tiers, no seat counts, and no paid features hidden in the code. The AI assistant runs on an AI account you already have, so there is no inference to buy from us either.',
   },
   {
     q: 'Is Pairlens open source?',

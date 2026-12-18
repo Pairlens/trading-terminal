@@ -36,6 +36,7 @@ import { useThemePluginContext } from '@/hooks/use-theme-plugin'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { toggleFullscreen } from '@/lib/fullscreen'
+import { hostedAiEnabled } from '@/lib/hosted-ai'
 import { getLockConfig } from '@/lib/security/lock-config'
 import { lockNow } from '@/lib/security/lock-store'
 import { isStandalone, openTerminalWindow } from '@/lib/platform'
@@ -579,18 +580,22 @@ export function useOmniSearchResults(
         keywords: ['account', 'avatar', 'name'],
       },
       {
-        id: 'billing',
-        nameKey: 'settings.nav.billing',
+        id: 'ai',
+        nameKey: 'settings.nav.ai',
         icon: 'Sparkles',
         keywords: [
-          'billing',
-          'subscription',
-          'plan',
-          'upgrade',
-          'credits',
-          'usage',
-          'pro',
-          'max',
+          'ai',
+          'assistant',
+          'provider',
+          'model',
+          'api key',
+          'openai',
+          'anthropic',
+          'gemini',
+          'grok',
+          'openrouter',
+          'ollama',
+          'local',
         ],
       },
       {
@@ -648,6 +653,24 @@ export function useOmniSearchResults(
         keywords: ['locale', 'translation', 'idioma'],
       },
     ]
+    // The hosted plan's billing page, only where a deployment sells one.
+    if (hostedAiEnabled()) {
+      settingsSections.push({
+        id: 'billing',
+        nameKey: 'settings.nav.billing',
+        icon: 'Sparkles',
+        keywords: [
+          'billing',
+          'subscription',
+          'plan',
+          'upgrade',
+          'credits',
+          'usage',
+          'pro',
+          'max',
+        ],
+      })
+    }
     // Only meaningful when there is an account to sync with — a standalone
     // build has no App Server and hides the section entirely.
     if (hasAppServer) {

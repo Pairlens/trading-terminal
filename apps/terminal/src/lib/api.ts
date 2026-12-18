@@ -30,6 +30,10 @@ import {
 } from '@/lib/auth-client'
 import { isDomainSyncEnabled } from '@/lib/sync/sync-preferences'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
+import {
+  hasSecretValues,
+  stripSecretConfig,
+} from '@/lib/plugins/plugin-secret-fields'
 
 // ---------------------------------------------------------------------------
 // Base URLs
@@ -233,6 +237,34 @@ function localPluginStates(): Array<PluginStateResponse> {
     enabled: entry.enabled,
     config: entry.config,
   }))
+}
+
+function putPluginState(
+  state: PluginStateResponse,
+): Promise<PluginStateResponse> {
+  return fetchApi<PluginStateResponse>(
+    `/api/plugins/${encodeURIComponent(state.pluginId)}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(state),
+    },
+  )
+}
+
+/**
+ * Drop secret fields from a plugin state the server returned and, when it
+ * carried one, overwrite the server's row with the clean copy. Fire and
+ * forget: the caller gets the clean state either way, and a failed rewrite is
+ * retried by the next read.
+ */
+function scrubPluginState(state: PluginStateResponse): PluginStateResponse {
+  const config = stripSecretConfig(state.pluginId, state.config)
+  if (config === state.config) return state
+  const clean = { ...state, config }
+  if (hasSecretValues(state.pluginId, state.config)) {
+    putPluginState(clean).catch(() => {})
+  }
+  return clean
 }
 
 export type PluginPinResponse = {
@@ -469,29 +501,32 @@ export const api = {
   // enable toggle, the Configure dialog's form, the market-connector list),
   // so an empty array would activate a configured plugin with `{}`, render
   // blank fields over a real config, and write that blank back on submit.
+  //
+  // A secret config field (an AI provider key) never crosses this boundary in
+  // either direction. Builds before the secret store uploaded them inside
+  // `config`, so a row read back may still carry one: it is dropped here, and
+  // the row is rewritten without it so the server stops holding the copy.
   getPluginStates: () =>
     isDomainSyncEnabled('plugins')
-      ? fetchApi<Array<PluginStateResponse>>('/api/plugins')
+      ? fetchApi<Array<PluginStateResponse>>('/api/plugins').then((states) =>
+          states.map(scrubPluginState),
+        )
       : Promise.resolve<Array<PluginStateResponse>>(localPluginStates()),
 
   setPluginState: (data: {
     pluginId: string
     enabled: boolean
     config: Record<string, unknown>
-  }) =>
-    isDomainSyncEnabled('plugins')
-      ? fetchApi<PluginStateResponse>(
-          `/api/plugins/${encodeURIComponent(data.pluginId)}`,
-          {
-            method: 'PUT',
-            body: JSON.stringify(data),
-          },
-        )
-      : Promise.resolve<PluginStateResponse>({
-          pluginId: data.pluginId,
-          enabled: data.enabled,
-          config: data.config,
-        }),
+  }) => {
+    const safe = {
+      pluginId: data.pluginId,
+      enabled: data.enabled,
+      config: stripSecretConfig(data.pluginId, data.config),
+    }
+    return isDomainSyncEnabled('plugins')
+      ? putPluginState(safe)
+      : Promise.resolve<PluginStateResponse>(safe)
+  },
 
   removePluginState: (pluginId: string) =>
     isDomainSyncEnabled('plugins')

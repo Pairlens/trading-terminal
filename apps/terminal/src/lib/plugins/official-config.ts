@@ -20,6 +20,7 @@
  */
 import { appServerUrl, getSessionToken } from '@/lib/api'
 import { deepSearchSetting } from '@/lib/instruments/deep-search-setting'
+import { withStoredSecrets } from '@/lib/plugins/plugin-secrets'
 
 /** Plugins that receive the host App Server URL + auth token at activation. */
 const OFFICIAL_BACKEND_PLUGIN_IDS = new Set<string>([
@@ -41,17 +42,23 @@ export async function fetchAuthToken(): Promise<string> {
  * base config can still override `appServerUrl` (e.g. a user-pointed custom
  * backend); `authToken` and `discoverySearchAllowed` are re-applied after the
  * base spread, because a persisted config must never clobber the auth accessor
- * or the privacy gate. For all other plugins the base config is returned
- * unchanged.
+ * or the privacy gate.
+ *
+ * For every plugin it also fills in the secret fields (an AI provider key, a
+ * search key) from the secret store. Those are not in the ledger or in what
+ * the server returns, so a config read from either arrives without them; a
+ * config straight from a form carries the field and is used as typed. See
+ * `withStoredSecrets`.
  */
 export function buildActivationConfig(
   pluginId: string,
   baseConfig: Record<string, unknown> = {},
 ): Record<string, unknown> {
-  if (!OFFICIAL_BACKEND_PLUGIN_IDS.has(pluginId)) return baseConfig
+  const config = withStoredSecrets(pluginId, baseConfig)
+  if (!OFFICIAL_BACKEND_PLUGIN_IDS.has(pluginId)) return config
   return {
     appServerUrl,
-    ...baseConfig,
+    ...config,
     authToken: fetchAuthToken,
     // A live getter, so a settings flip applies to the very next request
     // without re-activating the plugin.

@@ -22,6 +22,7 @@ import { Route as TerminalPluginsRouteImport } from './routes/_terminal/plugins'
 import { Route as TerminalWorkflowsRouteImport } from './routes/_terminal/workflows'
 import { Route as TerminalWorkspaceStoreRouteImport } from './routes/_terminal/workspace-store'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
+import { Route as ConnectOpenrouterRouteImport } from './routes/connect.openrouter'
 import { Route as TerminalPairPairRouteImport } from './routes/_terminal/pair/$pair'
 import { Route as TerminalWorkspaceWorkspaceIdRouteImport } from './routes/_terminal/workspace/$workspaceId'
 import { Route as TerminalClsMarketIdRouteImport } from './routes/_terminal/$cls/$market/$id'
@@ -90,6 +91,11 @@ const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
   path: '/checkout/success',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConnectOpenrouterRoute = ConnectOpenrouterRouteImport.update({
+  id: '/connect/openrouter',
+  path: '/connect/openrouter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TerminalPairPairRoute = TerminalPairPairRouteImport.update({
   id: '/pair/$pair',
   path: '/pair/$pair',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/workflows': typeof TerminalWorkflowsRoute
   '/workspace-store': typeof TerminalWorkspaceStoreRoute
   '/checkout/success': typeof CheckoutSuccessRoute
+  '/connect/openrouter': typeof ConnectOpenrouterRoute
   '/pair/$pair': typeof TerminalPairPairRoute
   '/workspace/$workspaceId': typeof TerminalWorkspaceWorkspaceIdRoute
   '/$cls/$market/$id': typeof TerminalClsMarketIdRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/workflows': typeof TerminalWorkflowsRoute
   '/workspace-store': typeof TerminalWorkspaceStoreRoute
   '/checkout/success': typeof CheckoutSuccessRoute
+  '/connect/openrouter': typeof ConnectOpenrouterRoute
   '/': typeof TerminalIndexRoute
   '/pair/$pair': typeof TerminalPairPairRoute
   '/workspace/$workspaceId': typeof TerminalWorkspaceWorkspaceIdRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/_terminal/workflows': typeof TerminalWorkflowsRoute
   '/_terminal/workspace-store': typeof TerminalWorkspaceStoreRoute
   '/checkout/success': typeof CheckoutSuccessRoute
+  '/connect/openrouter': typeof ConnectOpenrouterRoute
   '/_terminal/': typeof TerminalIndexRoute
   '/_terminal/pair/$pair': typeof TerminalPairPairRoute
   '/_terminal/workspace/$workspaceId': typeof TerminalWorkspaceWorkspaceIdRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/workflows'
     | '/workspace-store'
     | '/checkout/success'
+    | '/connect/openrouter'
     | '/pair/$pair'
     | '/workspace/$workspaceId'
     | '/$cls/$market/$id'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/workflows'
     | '/workspace-store'
     | '/checkout/success'
+    | '/connect/openrouter'
     | '/'
     | '/pair/$pair'
     | '/workspace/$workspaceId'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/_terminal/workflows'
     | '/_terminal/workspace-store'
     | '/checkout/success'
+    | '/connect/openrouter'
     | '/_terminal/'
     | '/_terminal/pair/$pair'
     | '/_terminal/workspace/$workspaceId'
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   SignInRoute: typeof SignInRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
+  ConnectOpenrouterRoute: typeof ConnectOpenrouterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/connect/openrouter': {
+      id: '/connect/openrouter'
+      path: '/connect/openrouter'
+      fullPath: '/connect/openrouter'
+      preLoaderRoute: typeof ConnectOpenrouterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_terminal/pair/$pair': {
       id: '/_terminal/pair/$pair'
       path: '/pair/$pair'
@@ -378,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   SignInRoute: SignInRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
+  ConnectOpenrouterRoute: ConnectOpenrouterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
