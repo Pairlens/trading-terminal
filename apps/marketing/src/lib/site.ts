@@ -6,7 +6,7 @@
 export const SITE = {
   name: 'Pairlens',
   tagline:
-    'The local-first AI trading terminal. Your keys. Your machine. Your rules.',
+    'The local-first AI trading terminal. Your keys. Your machine. Your AI. Your rules.',
   description:
     'A free, source-available, AI-native trading terminal. Run it in your browser or install it on your desktop, and trade crypto and stocks on 15+ exchanges, brokers and DEXs. Your keys, any venue, any country. No middleman, no lock-in.',
   url: 'https://pairlens.finance',
@@ -24,7 +24,7 @@ export const SITE = {
 /** Marketing top-nav (landing / docs chrome). */
 export const NAV = [
   { label: 'Features', href: '/#features' },
-  { label: 'Intelligence', href: '/intelligence' },
+  { label: 'Your AI', href: '/ai' },
   { label: 'Charts', href: '/charts' },
   { label: 'Licensing', href: '/licensing' },
   // Deep-link straight to the quickstart: /docs is a static meta-refresh
@@ -50,7 +50,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Download for desktop', href: '/install' },
       { label: 'Terminal', href: '/#features' },
       { label: 'AI assistant', href: '/#features' },
-      { label: 'Intelligence', href: '/intelligence' },
+      { label: 'Your AI', href: '/ai' },
       { label: 'Workflows', href: '/docs/build-a-workflow' },
       { label: 'Connectors', href: '/docs/connectors' },
     ],

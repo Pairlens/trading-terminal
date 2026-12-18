@@ -31,6 +31,12 @@ interface ImportMetaEnv {
   readonly VITE_POSTHOG_KEY?: string
   /** PostHog ingest host, defaults to https://us.i.posthog.com. */
   readonly VITE_POSTHOG_HOST?: string
+  /**
+   * `1` brings back hosted inference (plan buttons, billing section, the
+   * hosted `ai:inference` fallback). Off by default: read it through
+   * `@/lib/hosted-ai`, never directly.
+   */
+  readonly VITE_PAIRLENS_HOSTED_AI?: string
 }
 
 declare module 'meshline' {

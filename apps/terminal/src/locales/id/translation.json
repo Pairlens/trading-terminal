@@ -912,7 +912,7 @@
     "account": {
       "status": "Satu hal terakhir",
       "title": "Sinkronkan?",
-      "sub": "Opsional: semua yang telah Anda lihat berfungsi tanpa akun. Akun menambahkan asisten AI terkelola dan sinkronisasi lintas perangkat. Kunci Anda selalu tetap di perangkat ini.",
+      "sub": "Opsional: semua yang telah Anda lihat berfungsi tanpa akun. Akun menambahkan sinkronisasi lintas perangkat dan ruang kerja komunitas. Kunci Anda selalu tetap di perangkat ini.",
       "benefits": {
         "ai": {
           "title": "Asisten AI & riset",
@@ -1593,7 +1593,7 @@
         },
         "plugins": {
           "title": "Plugin",
-          "description": "Plugin mana yang kamu aktifkan, pengaturannya, dan penyedia yang kamu sematkan. Pengaturan termasuk kunci API apa pun yang kamu isikan di setelan sebuah plugin, misalnya kunci penyedia AI. Kunci API bursa dan rahasia dompet tidak pernah ikut, semuanya tetap di keychain-mu. Penyedia yang disematkan hanya disimpan di akunmu, jadi saat ini dimatikan mereka bertahan sampai aplikasi ditutup."
+          "description": "Plugin mana yang kamu aktifkan, pengaturannya, dan penyedia yang kamu sematkan. Kunci API tidak pernah ikut, termasuk kunci penyedia AI: semuanya tetap di tiap perangkat, jadi perangkat baru akan memintanya lagi. Penyedia yang disematkan hanya disimpan di akunmu, jadi saat ini dimatikan mereka bertahan sampai aplikasi ditutup."
         },
         "assistant": {
           "title": "Percakapan asisten",
@@ -2439,9 +2439,6 @@
     "authRequiredTitle": "Masuk untuk memakai asisten",
     "authRequiredDescription": "Asisten berjalan di Pairlens Intelligence, atau dengan kunci penyedia Anda sendiri.",
     "upgradeRequiredDescription": "Tambahkan Intelligence ke paket Anda, atau hubungkan kunci penyedia Anda sendiri.",
-    "unavailableTitle": "Asisten tidak tersedia",
-    "unavailableDescription": "Belum ada penyedia AI yang aktif. Hubungkan satu untuk mulai.",
-    "goToPlugins": "Buka Plugin Store",
     "suggest": {
       "chart": "Analisis chart {{pair}}",
       "predictionEvent": "Analisis acara ini",
@@ -4080,8 +4077,8 @@
         "description": "Terminal trading inti: chart, order book, entry trade, penemuan market, dan watchlist"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "Inferensi AI, penemuan instrumen, feed berita, dan intelijen market yang didukung oleh backend Pairlens"
+        "title": "Pairlens Cloud",
+        "description": "Penemuan instrumen, pencarian, logo simbol, umpan berita, dan data likuidasi yang disajikan oleh Pairlens Cloud."
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4350,6 +4347,18 @@
       "memecoin-data-provider": {
         "title": "Feed Memecoin",
         "description": "Token launchpad dari sumber publik tanpa kunci: mint baru dan progres bonding curve dari Jupiter, memecoin berkapitalisasi besar dari CoinGecko. Tanpa API key dan tanpa server milik kami: setiap permintaan dihitung pada browser yang mengirimnya."
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "Model Grok melalui API xAI, dengan kunci Anda sendiri. Permintaan dikirim langsung dari perangkat ini ke xAI."
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Model Gemini melalui Gemini API, dengan kunci Anda sendiri dari Google AI Studio (tersedia paket gratis). Permintaan dikirim langsung dari perangkat ini ke Google."
+      },
+      "local-inference": {
+        "title": "Model lokal atau kustom",
+        "description": "Model yang berjalan di mesin Anda sendiri (Ollama, LM Studio) atau server apa pun yang kompatibel dengan OpenAI. Tidak ada yang keluar dari perangkat kecuali alamat yang Anda atur mengarah ke tempat lain."
       }
     },
     "families": {
@@ -4358,8 +4367,8 @@
         "description": "Terminal itu sendiri: grafik, order book, entri order, dan alat ruang kerja."
       },
       "intelligence": {
-        "label": "Inteligensi",
-        "description": "AI terkelola, penemuan instrumen, berita, dan inteligensi pasar."
+        "label": "Pairlens Cloud",
+        "description": "Penemuan instrumen, pencarian, logo, berita, dan data likuidasi."
       },
       "cexSpot": {
         "label": "Bursa Kripto",
@@ -4379,7 +4388,7 @@
       },
       "aiByok": {
         "label": "Penyedia AI",
-        "description": "Model bahasa dan pencarian web dengan kunci Anda sendiri."
+        "description": "Model bahasa dan pencarian web dengan akun Anda sendiri: kunci API, masuk dengan OpenRouter, atau model lokal."
       },
       "themes": {
         "label": "Tema",
@@ -5895,23 +5904,13 @@
     "managePlugin": "Kelola Plugin"
   },
   "aiProviders": {
-    "title": "Siapkan AI Anda sendiri",
-    "description": "Hubungkan kunci yang sudah Anda miliki. Setiap permintaan dikirim langsung dari perangkat ini ke penyedia yang Anda pilih.",
-    "useOwnKey": "Siapkan AI Anda sendiri",
     "connect": "Hubungkan",
     "connected": "Terhubung",
     "connectedToast": "{{provider}} terhubung. AI siap digunakan.",
     "getKey": "Dapatkan kunci",
-    "keyStorageNote": "Kunci Anda tetap di perangkat ini dan hanya dikirim ke penyedia tersebut. Pairlens tidak pernah menerimanya.",
     "noneInstalled": "Belum ada plugin penyedia untuk langkah ini. Tambahkan satu dari halaman Plugin.",
-    "stepModel": "Model AI",
     "stepSearch": "Pencarian web",
-    "required": "wajib",
-    "optional": "opsional",
-    "modelHint": "Penyedia yang menulis jawabannya. Pilih satu lalu tempel kuncinya.",
     "searchHint": "Opsional. Mendasarkan riset dan jawaban pada sumber web langsung. AI tetap bekerja tanpanya.",
-    "done": "Selesai",
-    "notConnected": "belum terhubung",
     "manage": "Kelola penyedia"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "Tutup gambar"
     },
     "sortBy": "Urutkan menurut"
+  },
+  "aiConnect": {
+    "title": "Hubungkan AI Anda",
+    "description": "Asisten berjalan dengan akun AI yang sudah Anda miliki. Permintaan dikirim langsung dari perangkat ini ke penyedia yang Anda pilih, dan Pairlens tidak memungut biaya apa pun.",
+    "openrouter": {
+      "title": "Masuk dengan OpenRouter",
+      "description": "Satu kali masuk untuk ratusan model dari lab-lab besar. Tidak ada kunci yang perlu disalin.",
+      "waitingTitle": "Selesaikan di tab OpenRouter",
+      "waitingBody": "Setujui permintaan di sana dan jendela ini akan melanjutkan sendiri.",
+      "blocked": "Browser Anda memblokir tab baru. Buka OpenRouter dengan tombol di bawah.",
+      "reopen": "Buka OpenRouter",
+      "pasteBody": "OpenRouter terbuka di browser Anda. Setujui permintaan, salin kode yang ditampilkan, lalu tempel di sini.",
+      "codeLabel": "Kode dari OpenRouter",
+      "expired": "Proses masuk itu sudah kedaluwarsa. Kode berlaku sepuluh menit dan hanya bisa dipakai sekali. Mulai lagi.",
+      "failed": "OpenRouter tidak menyelesaikan proses masuk. Coba lagi, atau tempel kunci API."
+    },
+    "key": {
+      "title": "Tempel kunci API",
+      "description": "OpenAI, Anthropic, Google Gemini, xAI (Grok), Groq, DeepSeek, atau OpenRouter."
+    },
+    "keysDescription": "Pilih penyedia dan tempel kuncinya. Kunci diperiksa sebelum disimpan.",
+    "local": {
+      "title": "Gunakan model lokal atau kustom",
+      "description": "Ollama, LM Studio, atau server apa pun yang kompatibel dengan OpenAI. Dengan model lokal, tidak ada yang keluar dari mesin Anda.",
+      "guide": "Panduan penyiapan"
+    },
+    "answering": "Menjawab",
+    "use": "Gunakan",
+    "edit": "Ubah",
+    "searchConnected": "Pencarian web: {{provider}}",
+    "searchAdd": "Tambahkan pencarian web",
+    "subscriptionHint": "Bisakah saya memakai langganan ChatGPT, Claude, atau Grok?",
+    "freeTier": "Paket gratis",
+    "storage": {
+      "keychain": "Disimpan di keychain komputer ini dan hanya dikirim ke {{provider}}. Pairlens tidak pernah menerimanya.",
+      "vault": "Disimpan terenkripsi di brankas Anda di perangkat ini dan hanya dikirim ke {{provider}}. Pairlens tidak pernah menerimanya.",
+      "device": "Disimpan di browser ini tanpa enkripsi dan hanya dikirim ke {{provider}}. Pairlens tidak pernah menerimanya.",
+      "local": "Disimpan di perangkat ini. Permintaan hanya dikirim ke alamat di atas.",
+      "protect": "Lindungi dengan brankas"
+    },
+    "vaultLocked": "Brankas Anda terkunci, jadi kunci yang tersimpan tidak bisa dibaca atau diganti.",
+    "error": {
+      "badUrl": "Masukkan alamat lengkap yang diawali http:// atau https://.",
+      "desktopHttp": "Aplikasi desktop hanya menjangkau alamat http:// tanpa enkripsi di komputer ini. Gunakan alamat https:// untuk mesin lain.",
+      "desktopReload": "Akses ke {{host}} sekarang diizinkan. Mulai ulang Pairlens agar berlaku, lalu hubungkan lagi.",
+      "rejected": "{{provider}} tidak menerima kunci itu. Periksa apakah kunci disalin utuh dan masih aktif.",
+      "rejectedDetail": "{{provider}} tidak menerima kunci itu: {{detail}}",
+      "unreachable": "Tidak ada jawaban dari alamat itu. Periksa apakah server berjalan dan alamatnya benar.",
+      "unreachableBrowser": "Browser tidak bisa menjangkau alamat itu. Periksa apakah server berjalan dan mengizinkan permintaan dari {{origin}}.",
+      "noModels": "Server menjawab tetapi tidak mencantumkan model. Muat satu model, atau ketik nama modelnya."
+    },
+    "card": {
+      "title": "Hubungkan AI untuk mendapatkan jawaban",
+      "body": "Pertanyaan Anda disimpan dan dikirim begitu ada AI yang terhubung. Pairlens tidak menjalankan AI sendiri dan tidak memungut biaya untuk ini.",
+      "privacy": "Permintaan dikirim langsung dari perangkat ini ke penyedia Anda.",
+      "lockedTitle": "Kunci AI Anda terkunci",
+      "lockedBody": "Kunci penyedia AI Anda ada di brankas. Buka kuncinya untuk melanjutkan."
+    },
+    "waiting": "Menunggu AI",
+    "emptyHint": "Belum ada AI yang terhubung.",
+    "chip": {
+      "none": "Hubungkan AI",
+      "label": "Penyedia AI: {{provider}}",
+      "switch": "Ganti AI"
+    },
+    "providerError": {
+      "auth": "{{provider}} menolak kunci Anda. Mungkin kunci dicabut, salah ketik, atau kedaluwarsa.",
+      "quota": "Akun {{provider}} Anda kehabisan kredit atau melewati batasnya. Isi ulang di sana, atau ganti ke AI lain.",
+      "rateLimit": "{{provider}} sedang membatasi laju permintaan akun Anda. Tunggu sebentar lalu coba lagi, atau ganti ke AI lain.",
+      "model": "{{provider}} tidak menyediakan model yang diatur. Pilih model lain di pengaturannya.",
+      "network": "Tidak bisa menjangkau {{provider}}. Periksa koneksi Anda, atau apakah server berjalan.",
+      "fix": "Perbaiki pengaturan",
+      "yourProvider": "Penyedia AI Anda"
+    },
+    "settings": {
+      "title": "AI Anda",
+      "description": "Asisten, riset, dan semua fitur AI lainnya berjalan dengan penyedia yang Anda hubungkan di sini. Permintaan dikirim langsung dari perangkat ini ke penyedia itu, dan Pairlens tidak memungut biaya untuk AI.",
+      "unprotected": "Kunci AI disimpan di browser ini tanpa enkripsi. Siapa pun yang bisa membuka profil browser ini bisa membacanya."
+    },
+    "callback": {
+      "working": "Menyelesaikan proses masuk...",
+      "done": "OpenRouter terhubung",
+      "doneBody": "Anda bisa menutup tab ini dan kembali ke Pairlens.",
+      "invalid": "Tautan masuk ini sudah tidak berlaku",
+      "invalidBody": "Tautan sudah kedaluwarsa, sudah dipakai, atau dimulai di browser lain. Kembali ke Pairlens dan mulai proses masuk lagi.",
+      "back": "Buka Pairlens"
+    },
+    "legacyPlan": {
+      "title": "Paket {{plan}} Anda masih aktif",
+      "body": "Asisten sekarang berjalan dengan AI yang Anda hubungkan di atas, dan Pairlens tidak lagi menjalankannya untuk Anda. Anda bisa membatalkan paket ini di portal penagihan."
+    }
   }
 }

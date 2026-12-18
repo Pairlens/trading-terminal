@@ -5,7 +5,7 @@ group: traders
 parent: ai-copilot
 order: 1
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 18 DEC 2026
 readTime: 5 min read
 ---
 
@@ -82,9 +82,9 @@ delete.
 ## What it costs
 
 Research is the most expensive thing the AI does: a long generation plus web
-searches. On hosted Intelligence it draws from the same credit budget as
-everything else, with each web search costing a flat amount on top of the tokens.
-On your own provider key, it costs whatever your provider charges.
+searches. It runs on the AI you connected, so it costs whatever that provider
+charges, and nothing on a local model. Free tiers are rate limited and can stall
+partway through a long report.
 
 Ask for one per asset per session, not one per idle moment.
 

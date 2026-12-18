@@ -472,7 +472,9 @@ describe('every way out is covered', () => {
 
   test('no component writes a config to the ledger directly', () => {
     for (const path of [
-      'components/ai-provider-connect.tsx',
+      'components/ai/ai-connect-dialog.tsx',
+      'components/ai/use-ai-connect.ts',
+      'lib/ai/connect-provider.ts',
       'components/plugins/installed-plugins.tsx',
       'components/plugins/plugin-store.tsx',
       'components/plugins/market-connectors.tsx',

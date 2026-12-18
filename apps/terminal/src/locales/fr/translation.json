@@ -912,7 +912,7 @@
     "account": {
       "status": "Une dernière chose",
       "title": "Rester synchronisé ?",
-      "sub": "Facultatif : tout ce que vous avez vu fonctionne sans compte. Un compte ajoute l'assistant IA hébergé et la synchronisation multi-appareils. Vos clés restent toujours sur cette machine.",
+      "sub": "Facultatif : tout ce que vous avez vu fonctionne sans compte. Un compte ajoute la synchronisation multi-appareils et les espaces de travail communautaires. Vos clés restent toujours sur cette machine.",
       "benefits": {
         "ai": {
           "title": "Assistant IA et recherche",
@@ -1593,7 +1593,7 @@
         },
         "plugins": {
           "title": "Plugins",
-          "description": "Les plugins que vous avez activés, leurs réglages et vos fournisseurs épinglés. Les réglages incluent toute clé API saisie dans les paramètres d'un plugin, par exemple celle d'un fournisseur d'IA. Les clés API d'exchange et les secrets de wallet n'en font jamais partie, ils restent dans votre trousseau. Les fournisseurs épinglés ne sont conservés que dans votre compte : désactivé, ils ne durent que jusqu'à la fermeture de l'application."
+          "description": "Les plugins que vous avez activés, leurs réglages et vos fournisseurs épinglés. Les clés API n'en font jamais partie, celles des fournisseurs d'IA non plus : elles restent sur chaque appareil, un nouvel appareil vous les redemande donc. Les fournisseurs épinglés ne sont conservés que dans votre compte : désactivé, ils ne durent que jusqu'à la fermeture de l'application."
         },
         "assistant": {
           "title": "Conversations de l’assistant",
@@ -2439,9 +2439,6 @@
     "authRequiredTitle": "Connectez-vous pour utiliser l’assistant",
     "authRequiredDescription": "L’assistant fonctionne avec Pairlens Intelligence, ou avec votre propre clé de fournisseur.",
     "upgradeRequiredDescription": "Ajoutez Intelligence à votre forfait, ou connectez votre propre clé de fournisseur.",
-    "unavailableTitle": "Assistant indisponible",
-    "unavailableDescription": "Aucun fournisseur d’IA n’est activé. Connectez-en un pour commencer.",
-    "goToPlugins": "Ouvrir le Plugin Store",
     "suggest": {
       "chart": "Analyse le graphique de {{pair}}",
       "predictionEvent": "Analyser cet événement",
@@ -4080,8 +4077,8 @@
         "description": "Terminal de trading central : graphiques, carnets d'ordres, saisie d'ordres, découverte de marché et listes de suivi"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "Inférence IA, découverte d'instruments, flux d'actualités et intelligence de marché, propulsés par le backend de Pairlens"
+        "title": "Pairlens Cloud",
+        "description": "Découverte d'instruments, recherche, logos de symboles, flux d'actualités et données de liquidations fournis par Pairlens Cloud."
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4350,6 +4347,18 @@
       "memecoin-data-provider": {
         "title": "Flux memecoins",
         "description": "Tokens de launchpad depuis des sources publiques sans clé : nouveaux mints et progression de la courbe de bonding via Jupiter, memecoins à grosse capitalisation via CoinGecko. Pas de clé API et aucun serveur à nous : chaque requête est comptée sur le navigateur qui l’a émise."
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "Les modèles Grok via l'API xAI, avec votre propre clé. Les requêtes vont directement de cet appareil à xAI."
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Les modèles Gemini via l'API Gemini, avec votre propre clé Google AI Studio (offre gratuite disponible). Les requêtes vont directement de cet appareil à Google."
+      },
+      "local-inference": {
+        "title": "Modèle local ou personnalisé",
+        "description": "Un modèle qui tourne sur votre propre machine (Ollama, LM Studio) ou tout serveur compatible OpenAI. Rien ne quitte l'appareil, sauf si l'adresse indiquée pointe ailleurs."
       }
     },
     "families": {
@@ -4358,8 +4367,8 @@
         "description": "Le terminal lui-même : graphiques, carnet d'ordres, saisie d'ordres et outils d'espace de travail."
       },
       "intelligence": {
-        "label": "Intelligence",
-        "description": "IA hébergée, découverte d'instruments, actualités et intelligence de marché."
+        "label": "Pairlens Cloud",
+        "description": "Découverte d'instruments, recherche, logos, actualités et données de liquidations."
       },
       "cexSpot": {
         "label": "Exchanges crypto",
@@ -4379,7 +4388,7 @@
       },
       "aiByok": {
         "label": "Fournisseurs d'IA",
-        "description": "Modèles de langage et recherche web avec votre propre clé."
+        "description": "Modèles de langage et recherche web avec votre propre compte : une clé API, une connexion OpenRouter ou un modèle local."
       },
       "themes": {
         "label": "Thèmes",
@@ -5895,23 +5904,13 @@
     "managePlugin": "Gérer le plugin"
   },
   "aiProviders": {
-    "title": "Configurer votre propre IA",
-    "description": "Connectez une clé que vous avez déjà. Chaque requête part directement de cet appareil vers le fournisseur choisi.",
-    "useOwnKey": "Configurer votre propre IA",
     "connect": "Connecter",
     "connected": "Connecté",
     "connectedToast": "{{provider}} connecté. L'IA est prête.",
     "getKey": "Obtenir une clé",
-    "keyStorageNote": "Votre clé reste sur cet appareil et n'est envoyée qu'à ce fournisseur. Pairlens ne la reçoit jamais.",
     "noneInstalled": "Aucun plugin de fournisseur n'est installé pour cette étape. Ajoutez-en un depuis la page Plugins.",
-    "stepModel": "Modèle IA",
     "stepSearch": "Recherche web",
-    "required": "requis",
-    "optional": "facultatif",
-    "modelHint": "Le fournisseur qui rédige les réponses. Choisissez-en un et collez sa clé.",
     "searchHint": "Facultatif. Ancre le research et les réponses dans des sources web en direct. L'IA fonctionne sans.",
-    "done": "Terminé",
-    "notConnected": "non connecté",
     "manage": "Gérer les fournisseurs"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "Fermer l'image"
     },
     "sortBy": "Trier par"
+  },
+  "aiConnect": {
+    "title": "Connectez votre IA",
+    "description": "L'assistant fonctionne avec un compte d'IA que vous avez déjà. Les requêtes vont directement de cet appareil au fournisseur de votre choix, et Pairlens ne facture rien pour cela.",
+    "openrouter": {
+      "title": "Se connecter avec OpenRouter",
+      "description": "Une seule connexion pour des centaines de modèles des principaux laboratoires. Aucune clé à copier.",
+      "waitingTitle": "Terminez dans l'onglet OpenRouter",
+      "waitingBody": "Approuvez la demande là-bas, cette fenêtre la récupère toute seule.",
+      "blocked": "Votre navigateur a bloqué le nouvel onglet. Ouvrez OpenRouter avec le bouton ci-dessous.",
+      "reopen": "Ouvrir OpenRouter",
+      "pasteBody": "OpenRouter s'est ouvert dans votre navigateur. Approuvez la demande, copiez le code affiché et collez-le ici.",
+      "codeLabel": "Code d'OpenRouter",
+      "expired": "Cette connexion a expiré. Un code dure dix minutes et ne sert qu'une fois. Recommencez.",
+      "failed": "OpenRouter n'a pas terminé la connexion. Réessayez, ou collez plutôt une clé API."
+    },
+    "key": {
+      "title": "Coller une clé API",
+      "description": "OpenAI, Anthropic, Google Gemini, xAI (Grok), Groq, DeepSeek ou OpenRouter."
+    },
+    "keysDescription": "Choisissez un fournisseur et collez sa clé. La clé est vérifiée avant d'être enregistrée.",
+    "local": {
+      "title": "Utiliser un modèle local ou personnalisé",
+      "description": "Ollama, LM Studio ou tout serveur compatible OpenAI. Avec un modèle local, rien ne quitte votre machine.",
+      "guide": "Guide d'installation"
+    },
+    "answering": "Répond",
+    "use": "Utiliser",
+    "edit": "Modifier",
+    "searchConnected": "Recherche web : {{provider}}",
+    "searchAdd": "Ajouter la recherche web",
+    "subscriptionHint": "Puis-je utiliser mon abonnement ChatGPT, Claude ou Grok ?",
+    "freeTier": "Offre gratuite",
+    "storage": {
+      "keychain": "Enregistrée dans le trousseau de cet ordinateur et envoyée uniquement à {{provider}}. Pairlens ne la reçoit jamais.",
+      "vault": "Enregistrée chiffrée dans votre coffre sur cet appareil et envoyée uniquement à {{provider}}. Pairlens ne la reçoit jamais.",
+      "device": "Enregistrée dans ce navigateur sans chiffrement et envoyée uniquement à {{provider}}. Pairlens ne la reçoit jamais.",
+      "local": "Enregistré sur cet appareil. Les requêtes ne vont qu'à l'adresse ci-dessus.",
+      "protect": "La protéger avec un coffre"
+    },
+    "vaultLocked": "Votre coffre est verrouillé, la clé enregistrée ne peut donc être ni lue ni remplacée.",
+    "error": {
+      "badUrl": "Saisissez une adresse complète qui commence par http:// ou https://.",
+      "desktopHttp": "L'application de bureau n'atteint une adresse http:// non chiffrée que sur cet ordinateur. Utilisez une adresse https:// pour une autre machine.",
+      "desktopReload": "L'accès à {{host}} est maintenant autorisé. Redémarrez Pairlens pour qu'il prenne effet, puis reconnectez.",
+      "rejected": "{{provider}} n'a pas accepté cette clé. Vérifiez qu'elle a été copiée en entier et qu'elle est toujours active.",
+      "rejectedDetail": "{{provider}} n'a pas accepté cette clé : {{detail}}",
+      "unreachable": "Aucune réponse de cette adresse. Vérifiez que le serveur tourne et que l'adresse est correcte.",
+      "unreachableBrowser": "Le navigateur n'a pas pu joindre cette adresse. Vérifiez que le serveur tourne et qu'il accepte les requêtes de {{origin}}.",
+      "noModels": "Le serveur répond mais ne liste aucun modèle. Chargez-en un, ou saisissez le nom du modèle."
+    },
+    "card": {
+      "title": "Connectez une IA pour obtenir votre réponse",
+      "body": "Votre question est conservée et envoyée dès qu'une IA est connectée. Pairlens ne fait tourner aucune IA et ne facture rien pour cela.",
+      "privacy": "Les requêtes vont directement de cet appareil à votre fournisseur.",
+      "lockedTitle": "Votre clé d'IA est verrouillée",
+      "lockedBody": "La clé de votre fournisseur d'IA est dans votre coffre. Déverrouillez-le pour continuer."
+    },
+    "waiting": "En attente d'une IA",
+    "emptyHint": "Aucune IA n'est encore connectée.",
+    "chip": {
+      "none": "Connecter une IA",
+      "label": "Fournisseur d'IA : {{provider}}",
+      "switch": "Changer d'IA"
+    },
+    "providerError": {
+      "auth": "{{provider}} a refusé votre clé. Elle est peut-être révoquée, mal saisie ou expirée.",
+      "quota": "Votre compte {{provider}} n'a plus de crédit ou a dépassé sa limite. Rechargez-le là-bas, ou passez à une autre IA.",
+      "rateLimit": "{{provider}} limite le débit de votre compte. Patientez un instant et réessayez, ou passez à une autre IA.",
+      "model": "{{provider}} ne propose pas le modèle configuré. Choisissez-en un autre dans ses réglages.",
+      "network": "Impossible de joindre {{provider}}. Vérifiez votre connexion, ou que le serveur tourne.",
+      "fix": "Corriger les réglages",
+      "yourProvider": "Votre fournisseur d'IA"
+    },
+    "settings": {
+      "title": "Votre IA",
+      "description": "L'assistant, la recherche et toutes les autres fonctions d'IA fonctionnent avec le fournisseur que vous connectez ici. Les requêtes vont directement de cet appareil vers lui, et Pairlens ne facture rien pour l'IA.",
+      "unprotected": "Les clés d'IA sont enregistrées dans ce navigateur sans chiffrement. Toute personne pouvant ouvrir ce profil de navigateur peut les lire."
+    },
+    "callback": {
+      "working": "Finalisation de la connexion...",
+      "done": "OpenRouter est connecté",
+      "doneBody": "Vous pouvez fermer cet onglet et revenir à Pairlens.",
+      "invalid": "Ce lien de connexion n'est plus valide",
+      "invalidBody": "Il a expiré, a déjà servi, ou a été lancé dans un autre navigateur. Revenez à Pairlens et relancez la connexion.",
+      "back": "Ouvrir Pairlens"
+    },
+    "legacyPlan": {
+      "title": "Votre offre {{plan}} est toujours active",
+      "body": "L'assistant fonctionne désormais avec l'IA que vous connectez ci-dessus, et Pairlens n'en fait plus tourner pour vous. Vous pouvez résilier cette offre dans le portail de facturation."
+    }
   }
 }

@@ -30,6 +30,7 @@ export const BUNDLED_POSTERS: Record<string, string> = {
   'exa-search': '/posters/exa-search.png',
   'gate-market-connector': '/posters/gate-market-connector.png',
   'geckoterminal-data-provider': '/posters/geckoterminal-data-provider.png',
+  'gemini-inference': '/posters/gemini-inference.png',
   'groq-inference': '/posters/groq-inference.png',
   'helius-rpc-provider': '/posters/helius-rpc-provider.png',
   'htx-market-connector': '/posters/htx-market-connector.png',
@@ -40,6 +41,7 @@ export const BUNDLED_POSTERS: Record<string, string> = {
   'kucoin-futures-market-connector': '/posters/kucoin-market-connector.png',
   'kucoin-market-connector': '/posters/kucoin-market-connector.png',
   'lifi-bridge-connector': '/posters/lifi-bridge-connector.png',
+  'local-inference': '/logo512.png',
   'memecoin-data-provider': '/logo512.png',
   'mexc-market-connector': '/posters/mexc-market-connector.png',
   'okx-futures-market-connector': '/posters/okx-market-connector.png',
@@ -60,4 +62,5 @@ export const BUNDLED_POSTERS: Record<string, string> = {
   'tavily-search': '/posters/tavily-search.png',
   'upbit-market-connector': '/posters/upbit-market-connector.png',
   'user-indicators': '/logo512.png',
+  'xai-inference': '/posters/xai-inference.png',
 }

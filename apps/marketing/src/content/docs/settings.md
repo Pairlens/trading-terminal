@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 17 DEC 2026
+updated: 18 DEC 2026
 readTime: 11 min read
 ---
 
@@ -22,8 +22,19 @@ Display name and profile image, when you are signed in. Purely cosmetic.
 
 ## Assistant
 
-Where the assistant waits while you work, and how it talks. What powers it is
-the next section down.
+Which AI powers the assistant, where it waits while you work, and how it talks.
+
+**Your AI.** The card at the top of the section names the provider the assistant is
+running on and its model. **Connect your AI** (or **Manage providers**) opens
+the same dialog the assistant uses: sign in with OpenRouter, paste an API key,
+or point it at a local model. **Add web search** connects Tavily or Exa.
+
+In a browser profile with no vault, the card warns that AI keys are saved
+without encryption and offers **Protect it with a vault**. See
+[Connect your AI](/docs/ai-providers).
+
+Pairlens no longer sells a hosted AI plan, so there is no Intelligence section.
+An account that still has a plan sees it here, with a link to the billing portal.
 
 **Placement.** Three choices. **Sidebar**, the default, docks the orb in the left
 nav rail with your other tools, where the suggestion flies out on hover or
@@ -43,12 +54,6 @@ place it can be set.
 The persona rides the **Settings and preferences** sync domain below. The
 placement and wherever you dragged the window do not: they describe this screen,
 so every device keeps its own.
-
-## Intelligence
-
-Your hosted AI subscription: current plan, credits used against granted, reset
-date, checkout, credit packs, and the billing portal. See
-[AI providers](/docs/ai-providers).
 
 ## Cloud Sync
 
@@ -92,11 +97,13 @@ them and nothing is uploaded. See
 **One of them has no local store.** The trade journal only ever lives in your
 account, so off there means not recorded anywhere rather than recorded locally.
 
-**Plugin settings include plugin API keys.** An AI provider key you typed into a
-plugin's own settings travels with the Plugins domain. Exchange API keys and
-wallet secrets never do, in any domain, with any switch on: they are on the
-blocklist alongside the terminal lock, and the App Server has no schema to put
-them in. See [Security](#security) and the
+**Plugin settings never include keys.** The Plugins domain carries which
+plugins are installed and their ordinary settings, such as the model you chose.
+An AI provider key, or any other secret field of a plugin, stays on the device
+it was typed on, so a second device asks for it again. Exchange API keys and
+wallet secrets never sync either, in any domain, with any switch on: they are on
+the blocklist alongside the terminal lock, and the App Server has no schema to
+put them in. See [Security](#security) and the
 [security model](/docs/security-model).
 
 The switches themselves are never synced. They describe what this device sends,
@@ -366,7 +373,7 @@ were never on our servers: they stay in the OS keychain on desktop or the
 encrypted vault in a browser.
 
 **Delete account.** Permanently erases your account and everything synced to
-it, and cancels any active Intelligence subscription at the same time. You type
+it, and cancels any plan still active on it at the same time. You type
 your email address to confirm. There is no undo and no recovery.
 
 Data that never left the device is untouched by deletion. Remove it by signing

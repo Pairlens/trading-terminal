@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { streamText } from 'ai'
 import { summarizeCandles } from './copilot/tool-deps'
+import { NO_AI_PROVIDER_MESSAGE } from './ai/messages'
+import { resolveAiProvider } from './ai/preferred-provider'
 import type { LanguageModel } from 'ai'
 import type { CopilotCandle } from './copilot/tool-deps'
 import type { PluginInstance, PluginManager } from '@pairlens/plugin-system'
@@ -323,11 +325,9 @@ export async function runResearch(
 ): Promise<{ report: string; sources: Array<ResearchSource> }> {
   const { market, pair, marketData, pluginManager, abortSignal } = opts
 
-  const inferenceProvider = pluginManager.getPluginForCapability('ai:inference')
+  const inferenceProvider = resolveAiProvider(pluginManager)
   if (!inferenceProvider) {
-    throw new Error(
-      'No AI provider is enabled. Enable one on the Plugins page.',
-    )
+    throw new Error(NO_AI_PROVIDER_MESSAGE)
   }
 
   // Phase 1: web search — optional. Signed-out BYOK users have no

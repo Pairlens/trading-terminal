@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 15 DEC 2026
+updated: 18 DEC 2026
 readTime: 8 min read
 ---
 
@@ -131,7 +131,7 @@ blank.
 | ------------------------ | ------------------------------------------------------------------------- |
 | Needs an active pair     | Pick one, or bind the [workspace variable](/docs/workspaces#variables)    |
 | Needs a wallet           | [Connect an account](/docs/connect-an-exchange) and select it             |
-| Needs an AI provider     | Add a key or subscribe. See [AI providers](/docs/ai-providers)            |
+| Needs an AI provider     | Connect one. See [Connect your AI](/docs/ai-providers)                    |
 | Desktop only             | The Web panel takes a native window. See [desktop app](/docs/desktop-app) |
 | Not listed on this venue | The pair is real, this venue does not carry it. Switch venue              |
 

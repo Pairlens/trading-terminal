@@ -48,6 +48,7 @@ import type { AssistantRunStatus } from '@/lib/assistant-core/run-status'
 import { useKeybindingLabel } from '@/hooks/use-keybindings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { PersonaMenu } from '@/components/copilot/persona-menu'
+import { AiProviderChip } from '@/components/ai/ai-provider-chip'
 import {
   ASSISTANT_WINDOW_ANCHOR,
   useAssistantPlacement,
@@ -163,6 +164,10 @@ export function AssistantDock() {
                     </TooltipContent>
                   </Tooltip>
                 ) : null}
+                {/* Which AI answers, one glance away, and the way to change
+                    it. The conversation is the assistant's; the model behind
+                    it is the user's own account, so it is named here. */}
+                <AiProviderChip surface="header" />
                 <PersonaMenu persona={persona} onPersonaChange={setPersona} />
                 {/* Was a one-click eraser that emptied the only thread there
                     was. Now there are many and they are kept, so it deletes
@@ -200,6 +205,7 @@ export function AssistantDock() {
           >
             <AssistantConversation
               persona={persona}
+              surface="dock"
               onStatusChange={handleStatusChange}
             />
           </AssistantChatWindow>

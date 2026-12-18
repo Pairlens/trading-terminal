@@ -4,7 +4,7 @@ description: Where your prices come from, where your keys and data live, and why
 group: get-started
 order: 6
 eyebrow: Get started
-updated: 22 AUG 2026
+updated: 18 DEC 2026
 readTime: 5 min read
 ---
 
@@ -61,11 +61,11 @@ calculation over price history you already have, with no network access at all.
 inside the terminal on your machine, never on a server. See
 [Python scripts](/docs/python-scripts).
 
-**The App Server (optional).** A small backend that does four things: email
-sign-in, syncing your layouts between devices, relaying AI requests if you use
-hosted Intelligence rather than your own key, and serving reference data no
+**The App Server (optional).** A small backend that does three things: email
+sign-in, syncing your layouts between devices, and serving reference data no
 exchange publishes about itself, such as news, earnings and economic calendars,
-insider filings and aggregated liquidation data.
+insider filings and aggregated liquidation data. AI is not one of them: the
+assistant talks to the [AI you connected](/docs/ai-providers) directly.
 
 It never stores exchange credentials, and it never connects to an exchange on
 your behalf. Every price you trade against reaches you from the venue directly.

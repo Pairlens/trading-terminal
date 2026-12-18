@@ -18,12 +18,14 @@ import {
   earthTonesManifest,
   emeraldMatrixManifest,
   gateMarketConnectorManifest,
+  geminiInferenceManifest,
   groqInferenceManifest,
   htxMarketConnectorManifest,
   infraredManifest,
   kalshiMarketConnectorManifest,
   krakenMarketConnectorManifest,
   kucoinMarketConnectorManifest,
+  localInferenceManifest,
   mexcMarketConnectorManifest,
   midnightEmberManifest,
   okxMarketConnectorManifest,
@@ -36,6 +38,7 @@ import {
   sakuraBloomManifest,
   terminalClassicManifest,
   upbitMarketConnectorManifest,
+  xaiInferenceManifest,
 } from '@pairlens/plugins/all'
 
 import type {
@@ -122,15 +125,15 @@ export const CATALOG: Array<RegistryPluginEntry> = [
   {
     manifest: pairlensIntelligenceManifest,
     category: 'intelligence',
-    tagline: 'AI co-pilot, news, discovery, and market insights by Pairlens',
+    tagline: 'Discovery, search, logos, news and liquidation data',
     longDescription:
-      'The Pairlens Intelligence plugin provides AI-powered trade analysis, instrument discovery, real-time news feeds, fear & greed index, top coins rankings, and market heatmaps — all powered by the Pairlens backend. No API keys required.',
+      'Pairlens Cloud serves the market data no single exchange publishes: the cross-venue instrument index and search, symbol logos, news feeds, the fear and greed index, top coins, heatmaps, and aggregated liquidation buckets for Binance Futures and Bybit. It carries no AI. The assistant runs on the provider you connect yourself.',
     featured: true,
     featuredImage:
       'https://images.unsplash.com/photo-1617751585781-cd7ea2023587?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    featuredTitle: 'AI-powered market intelligence',
+    featuredTitle: 'Market data across every venue',
     featuredText:
-      'AI co-pilot analysis, real-time news, instrument discovery, and market insights — all built-in with zero configuration.',
+      'Instrument discovery, news, logos and liquidation maps, built in with zero configuration. Bring your own AI for the assistant.',
     bundled: true,
   },
   {
@@ -169,6 +172,30 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     tagline: 'AI inference via Anthropic Claude models',
     longDescription:
       "Connect to Anthropic's Claude model family for AI co-pilot analysis. Supports Claude Sonnet, Opus, and Haiku variants. Requires an Anthropic API key. Known for nuanced reasoning and careful risk assessment in trading contexts.",
+    bundled: true,
+  },
+  {
+    manifest: xaiInferenceManifest,
+    category: 'ai',
+    tagline: 'Grok models through the xAI API',
+    longDescription:
+      'Connect the assistant to Grok with your own xAI API key. Defaults to grok-4.7; set any xAI model id in the provider settings. Requests go straight from your device to xAI, billed to your xAI account.',
+    bundled: true,
+  },
+  {
+    manifest: geminiInferenceManifest,
+    category: 'ai',
+    tagline: 'Gemini models with a Google AI Studio key',
+    longDescription:
+      'Connect the assistant to Gemini with your own key from Google AI Studio, which has a free tier. Defaults to gemini-3.8-flash; set any Gemini model id in the provider settings. Requests go straight from your device to Google.',
+    bundled: true,
+  },
+  {
+    manifest: localInferenceManifest,
+    category: 'ai',
+    tagline: 'A model on your own machine, or any OpenAI-compatible server',
+    longDescription:
+      'Point the assistant at Ollama, LM Studio, llama.cpp, vLLM or any server that speaks the OpenAI chat completions API. No key needed for a local server, and nothing leaves your device unless the address you set points elsewhere. Works out of the box in the desktop app; in a browser the server has to allow the site origin.',
     bundled: true,
   },
   // --- Exchange connectors ---

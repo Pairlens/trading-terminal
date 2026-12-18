@@ -964,7 +964,7 @@
     "account": {
       "status": "Ostatnia rzecz",
       "title": "Zsynchronizować?",
-      "sub": "Opcjonalnie: wszystko, co widziałeś/aś, działa bez konta. Konto dodaje hostowanego asystenta AI i synchronizację między urządzeniami. Twoje klucze zawsze pozostają na tym urządzeniu.",
+      "sub": "Opcjonalnie: wszystko, co widziałeś/aś, działa bez konta. Konto dodaje synchronizację między urządzeniami i obszary robocze społeczności. Twoje klucze zawsze pozostają na tym urządzeniu.",
       "benefits": {
         "ai": {
           "title": "Asystent AI i research",
@@ -1659,7 +1659,7 @@
         },
         "plugins": {
           "title": "Wtyczki",
-          "description": "Które wtyczki masz włączone, ich ustawienia i przypięci dostawcy. Ustawienia obejmują też każdy klucz API wpisany w ustawieniach wtyczki, na przykład dostawcy AI. Klucze API giełd i sekrety portfeli nigdy się tu nie znajdą: zostają w Twoim pęku kluczy. Przypięci dostawcy są zapisywani tylko na koncie, więc przy wyłączonej opcji przetrwają do zamknięcia aplikacji."
+          "description": "Które wtyczki masz włączone, ich ustawienia i przypięci dostawcy. Klucze API nigdy się tu nie znajdą, także klucze dostawców AI: zostają na każdym urządzeniu, więc nowe urządzenie poprosi o nie ponownie. Przypięci dostawcy są zapisywani tylko na koncie, więc przy wyłączonej opcji przetrwają do zamknięcia aplikacji."
         },
         "assistant": {
           "title": "Rozmowy z asystentem",
@@ -2515,9 +2515,6 @@
     "authRequiredTitle": "Zaloguj się, aby korzystać z asystenta",
     "authRequiredDescription": "Asystent działa na Pairlens Intelligence albo na twoim własnym kluczu dostawcy.",
     "upgradeRequiredDescription": "Dodaj Intelligence do swojego planu albo podłącz własny klucz dostawcy.",
-    "unavailableTitle": "Asystent niedostępny",
-    "unavailableDescription": "Żaden dostawca AI nie jest włączony. Podłącz jednego, aby zacząć.",
-    "goToPlugins": "Otwórz Plugin Store",
     "suggest": {
       "chart": "Przeanalizuj wykres {{pair}}",
       "predictionEvent": "Przeanalizuj to wydarzenie",
@@ -4178,8 +4175,8 @@
         "description": "Główny terminal handlowy: wykresy, arkusze zleceń, składanie zleceń, odkrywanie rynków i listy obserwowanych"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "Wnioskowanie AI, wykrywanie instrumentów, kanały wiadomości i analiza rynku napędzane przez backend Pairlens"
+        "title": "Pairlens Cloud",
+        "description": "Wyszukiwanie instrumentów, logo symboli, kanały wiadomości i dane o likwidacjach dostarczane przez Pairlens Cloud."
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4448,6 +4445,18 @@
       "memecoin-data-provider": {
         "title": "Kanał memecoinów",
         "description": "Tokeny z launchpadów z publicznych źródeł bez kluczy: nowe minty i postęp krzywej bondingu z Jupiter, memecoiny o dużej kapitalizacji z CoinGecko. Bez API key i bez naszego serwera: każde zapytanie liczy się przeglądarce, która je wysłała."
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "Modele Grok przez API xAI, z własnym kluczem. Zapytania idą prosto z tego urządzenia do xAI."
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Modele Gemini przez API Gemini, z własnym kluczem z Google AI Studio (dostępny darmowy plan). Zapytania idą prosto z tego urządzenia do Google."
+      },
+      "local-inference": {
+        "title": "Model lokalny lub własny",
+        "description": "Model działający na Twoim komputerze (Ollama, LM Studio) albo dowolny serwer zgodny z OpenAI. Nic nie opuszcza urządzenia, chyba że podany adres wskazuje gdzie indziej."
       }
     },
     "families": {
@@ -4456,8 +4465,8 @@
         "description": "Sam terminal: wykresy, arkusz zleceń, składanie zleceń i narzędzia obszaru roboczego."
       },
       "intelligence": {
-        "label": "Analityka",
-        "description": "AI w chmurze, wyszukiwanie instrumentów, wiadomości i analityka rynku."
+        "label": "Pairlens Cloud",
+        "description": "Wyszukiwanie instrumentów, logo, wiadomości i dane o likwidacjach."
       },
       "cexSpot": {
         "label": "Giełdy krypto",
@@ -4477,7 +4486,7 @@
       },
       "aiByok": {
         "label": "Dostawcy AI",
-        "description": "Modele językowe i wyszukiwanie w sieci z własnym kluczem."
+        "description": "Modele językowe i wyszukiwanie w sieci na własnym koncie: klucz API, logowanie przez OpenRouter albo model lokalny."
       },
       "themes": {
         "label": "Motywy",
@@ -6011,23 +6020,13 @@
     "managePlugin": "Zarządzaj wtyczką"
   },
   "aiProviders": {
-    "title": "Skonfiguruj własną AI",
-    "description": "Podłącz klucz, który już masz. Każde zapytanie idzie prosto z tego urządzenia do wybranego dostawcy.",
-    "useOwnKey": "Skonfiguruj własną AI",
     "connect": "Połącz",
     "connected": "Połączono",
     "connectedToast": "Połączono {{provider}}. AI jest gotowa.",
     "getKey": "Zdobądź klucz",
-    "keyStorageNote": "Twój klucz zostaje na tym urządzeniu i trafia tylko do tego dostawcy. Pairlens nigdy go nie otrzymuje.",
     "noneInstalled": "Do tego kroku nie zainstalowano żadnych wtyczek dostawców. Dodaj jedną na stronie Wtyczki.",
-    "stepModel": "Model AI",
     "stepSearch": "Wyszukiwanie w sieci",
-    "required": "wymagane",
-    "optional": "opcjonalne",
-    "modelHint": "Dostawca, który pisze odpowiedzi. Wybierz jednego i wklej jego klucz.",
     "searchHint": "Opcjonalne. Osadza research i odpowiedzi w aktualnych źródłach z sieci. AI działa też bez tego.",
-    "done": "Gotowe",
-    "notConnected": "niepołączone",
     "manage": "Zarządzaj dostawcami"
   },
   "geoRestriction": {
@@ -7268,5 +7267,96 @@
       "closeImage": "Zamknij obraz"
     },
     "sortBy": "Sortuj według"
+  },
+  "aiConnect": {
+    "title": "Podłącz swoje AI",
+    "description": "Asystent działa na koncie AI, które już masz. Zapytania idą prosto z tego urządzenia do wybranego dostawcy, a Pairlens nic za to nie pobiera.",
+    "openrouter": {
+      "title": "Zaloguj się przez OpenRouter",
+      "description": "Jedno logowanie do setek modeli największych laboratoriów. Bez kopiowania klucza.",
+      "waitingTitle": "Dokończ w karcie OpenRouter",
+      "waitingBody": "Zatwierdź tam prośbę, a to okno samo ją przejmie.",
+      "blocked": "Przeglądarka zablokowała nową kartę. Otwórz OpenRouter przyciskiem poniżej.",
+      "reopen": "Otwórz OpenRouter",
+      "pasteBody": "OpenRouter otworzył się w przeglądarce. Zatwierdź prośbę, skopiuj pokazany kod i wklej go tutaj.",
+      "codeLabel": "Kod z OpenRouter",
+      "expired": "To logowanie wygasło. Kod jest ważny dziesięć minut i działa raz. Zacznij od nowa.",
+      "failed": "OpenRouter nie dokończył logowania. Spróbuj ponownie albo wklej klucz API."
+    },
+    "key": {
+      "title": "Wklej klucz API",
+      "description": "OpenAI, Anthropic, Google Gemini, xAI (Grok), Groq, DeepSeek lub OpenRouter."
+    },
+    "keysDescription": "Wybierz dostawcę i wklej jego klucz. Klucz jest sprawdzany przed zapisaniem.",
+    "local": {
+      "title": "Użyj modelu lokalnego lub własnego",
+      "description": "Ollama, LM Studio albo dowolny serwer zgodny z OpenAI. Przy modelu lokalnym nic nie opuszcza Twojego komputera.",
+      "guide": "Instrukcja konfiguracji"
+    },
+    "answering": "Odpowiada",
+    "use": "Użyj",
+    "edit": "Edytuj",
+    "searchConnected": "Wyszukiwanie w sieci: {{provider}}",
+    "searchAdd": "Dodaj wyszukiwanie w sieci",
+    "subscriptionHint": "Czy mogę użyć subskrypcji ChatGPT, Claude lub Grok?",
+    "freeTier": "Darmowy plan",
+    "storage": {
+      "keychain": "Zapisany w pęku kluczy tego komputera i wysyłany tylko do {{provider}}. Pairlens nigdy go nie otrzymuje.",
+      "vault": "Zapisany w postaci zaszyfrowanej w Twoim sejfie na tym urządzeniu i wysyłany tylko do {{provider}}. Pairlens nigdy go nie otrzymuje.",
+      "device": "Zapisany w tej przeglądarce bez szyfrowania i wysyłany tylko do {{provider}}. Pairlens nigdy go nie otrzymuje.",
+      "local": "Zapisane na tym urządzeniu. Zapytania idą tylko pod adres powyżej.",
+      "protect": "Zabezpiecz go sejfem"
+    },
+    "vaultLocked": "Twój sejf jest zablokowany, więc zapisanego klucza nie da się odczytać ani zastąpić.",
+    "error": {
+      "badUrl": "Wpisz pełny adres zaczynający się od http:// lub https://.",
+      "desktopHttp": "Aplikacja desktopowa łączy się z nieszyfrowanym adresem http:// tylko na tym komputerze. Dla innej maszyny użyj adresu https://.",
+      "desktopReload": "Dostęp do {{host}} jest już dozwolony. Uruchom Pairlens ponownie, żeby zadziałał, i połącz jeszcze raz.",
+      "rejected": "{{provider}} nie przyjął tego klucza. Sprawdź, czy został skopiowany w całości i czy jest nadal aktywny.",
+      "rejectedDetail": "{{provider}} nie przyjął tego klucza: {{detail}}",
+      "unreachable": "Brak odpowiedzi spod tego adresu. Sprawdź, czy serwer działa i czy adres jest poprawny.",
+      "unreachableBrowser": "Przeglądarka nie mogła połączyć się z tym adresem. Sprawdź, czy serwer działa i czy przyjmuje zapytania z {{origin}}.",
+      "noModels": "Serwer odpowiada, ale nie podaje żadnych modeli. Załaduj model albo wpisz jego nazwę."
+    },
+    "card": {
+      "title": "Podłącz AI, żeby dostać odpowiedź",
+      "body": "Twoje pytanie zostaje i zostanie wysłane, gdy tylko podłączysz AI. Pairlens nie prowadzi własnego AI i nic za to nie pobiera.",
+      "privacy": "Zapytania idą prosto z tego urządzenia do Twojego dostawcy.",
+      "lockedTitle": "Twój klucz AI jest zablokowany",
+      "lockedBody": "Klucz Twojego dostawcy AI jest w sejfie. Odblokuj go, żeby kontynuować."
+    },
+    "waiting": "Czeka na AI",
+    "emptyHint": "Żadne AI nie jest jeszcze podłączone.",
+    "chip": {
+      "none": "Podłącz AI",
+      "label": "Dostawca AI: {{provider}}",
+      "switch": "Zmień AI"
+    },
+    "providerError": {
+      "auth": "{{provider}} odrzucił Twój klucz. Mógł zostać unieważniony, błędnie wpisany albo wygasnąć.",
+      "quota": "Na Twoim koncie {{provider}} skończyły się środki albo przekroczono limit. Doładuj je tam albo przełącz się na inne AI.",
+      "rateLimit": "{{provider}} ogranicza liczbę zapytań z Twojego konta. Odczekaj chwilę i spróbuj ponownie albo przełącz się na inne AI.",
+      "model": "{{provider}} nie oferuje ustawionego modelu. Wybierz inny model w jego ustawieniach.",
+      "network": "Nie udało się połączyć z {{provider}}. Sprawdź połączenie albo czy serwer działa.",
+      "fix": "Popraw ustawienia",
+      "yourProvider": "Twój dostawca AI"
+    },
+    "settings": {
+      "title": "Twoje AI",
+      "description": "Asystent, research i wszystkie pozostałe funkcje AI działają na dostawcy, którego tu podłączysz. Zapytania idą prosto z tego urządzenia do niego, a Pairlens nic za AI nie pobiera.",
+      "unprotected": "Klucze AI są zapisane w tej przeglądarce bez szyfrowania. Każdy, kto może otworzyć ten profil przeglądarki, może je odczytać."
+    },
+    "callback": {
+      "working": "Kończenie logowania...",
+      "done": "OpenRouter jest podłączony",
+      "doneBody": "Możesz zamknąć tę kartę i wrócić do Pairlens.",
+      "invalid": "Ten link logowania jest już nieważny",
+      "invalidBody": "Wygasł, został już użyty albo logowanie zaczęto w innej przeglądarce. Wróć do Pairlens i zacznij logowanie od nowa.",
+      "back": "Otwórz Pairlens"
+    },
+    "legacyPlan": {
+      "title": "Twój plan {{plan}} jest nadal aktywny",
+      "body": "Asystent działa teraz na AI, które podłączysz powyżej, a Pairlens nie prowadzi go już za Ciebie. Możesz anulować ten plan w portalu rozliczeń."
+    }
   }
 }

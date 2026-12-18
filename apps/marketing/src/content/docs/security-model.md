@@ -4,7 +4,7 @@ description: Seven security guarantees, each with the mechanism that enforces it
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 16 DEC 2026
+updated: 18 DEC 2026
 readTime: 7 min read
 ---
 
@@ -150,9 +150,13 @@ nowhere else. Credentials never sync, under any switch.
 The complete list is what the account data export returns, which is itself a
 useful audit artifact: it is the definition of what is held.
 
-AI features work in standalone mode through bring-your-own-key provider
-plugins, with inference calls going directly from the terminal to the provider
-you chose.
+AI features run on a provider the user connects, in standalone mode and
+everywhere else, with inference calls going directly from the terminal to that
+provider. AI provider keys are stored like exchange keys (OS keychain on
+desktop, the vault in a browser) and are never synced. The one difference: a
+browser profile with no vault yet may hold an AI key unencrypted, which the
+terminal states where the key is entered. See
+[Connect your AI](/docs/ai-providers#where-the-key-is-kept).
 
 ## Python execution
 

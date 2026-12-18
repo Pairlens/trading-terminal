@@ -167,7 +167,7 @@
     "account": {
       "status": "One last thing",
       "title": "Keep it in sync?",
-      "sub": "Optional: everything you've seen works without one. An account adds the hosted AI assistant and cross-device sync. Your keys always stay on this machine.",
+      "sub": "Optional: everything you've seen works without one. An account adds cross-device sync and community workspaces. Your keys always stay on this machine.",
       "benefits": {
         "ai": {
           "title": "AI assistant & research",
@@ -530,7 +530,7 @@
         },
         "plugins": {
           "title": "Plugins",
-          "description": "Which plugins you have enabled, their settings and your provider pins. Settings include any API key you typed into a plugin's own settings, such as an AI provider key. Exchange API keys and wallet secrets are never included, they stay in your keychain. Provider pins are only kept in your account, so with this off they last until you quit the app."
+          "description": "Which plugins you have enabled, their settings and your provider pins. API keys are never included, AI provider keys too: they stay on each device, so a new device asks for them again. Provider pins are only kept in your account, so with this off they last until you quit the app."
         },
         "assistant": {
           "title": "Assistant conversations",
@@ -1322,9 +1322,6 @@
     "authRequiredTitle": "Sign in to use the assistant",
     "authRequiredDescription": "The assistant runs on Pairlens Intelligence, or on your own provider key.",
     "upgradeRequiredDescription": "Add Intelligence to your plan, or connect your own provider key.",
-    "unavailableTitle": "Assistant unavailable",
-    "unavailableDescription": "No AI provider is enabled. Connect one to start.",
-    "goToPlugins": "Open the Plugin Store",
     "suggest": {
       "chart": "Analyze the chart of {{pair}}",
       "predictionEvent": "Read this event",
@@ -3079,8 +3076,8 @@
         "description": "Core trading terminal: charts, order books, trade entry, market discovery, and watchlists"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "AI inference, instrument discovery, news feeds, and market intelligence powered by the Pairlens backend"
+        "title": "Pairlens Cloud",
+        "description": "Instrument discovery, search, symbol logos, news feeds and liquidation data served by Pairlens Cloud."
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -3361,6 +3358,18 @@
       "memecoin-data-provider": {
         "title": "Memecoin Feed",
         "description": "Launchpad tokens from keyless public sources: new mints and bonding-curve progress from Jupiter, large-cap memecoins from CoinGecko. No API key and no server of ours: every request is metered against the browser that made it."
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "Grok models through the xAI API, with your own key. Requests go straight from this device to xAI."
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Gemini models through the Gemini API, with your own key from Google AI Studio (free tier available). Requests go straight from this device to Google."
+      },
+      "local-inference": {
+        "title": "Local or custom model",
+        "description": "A model running on your own machine (Ollama, LM Studio) or any OpenAI-compatible server. Nothing leaves the device unless the address you set points elsewhere."
       }
     },
     "families": {
@@ -3369,8 +3378,8 @@
         "description": "The terminal itself: charts, order book, trade entry, and workspace tools."
       },
       "intelligence": {
-        "label": "Intelligence",
-        "description": "Hosted AI, instrument discovery, news, and market intelligence."
+        "label": "Pairlens Cloud",
+        "description": "Instrument discovery, search, logos, news and liquidation data."
       },
       "cexSpot": {
         "label": "Crypto Exchanges",
@@ -3390,7 +3399,7 @@
       },
       "aiByok": {
         "label": "AI Providers",
-        "description": "Bring-your-own-key language models and web search."
+        "description": "Language models and web search on your own account: an API key, an OpenRouter sign-in, or a local model."
       },
       "themes": {
         "label": "Themes",
@@ -4906,23 +4915,13 @@
     "managePlugin": "Manage Plugin"
   },
   "aiProviders": {
-    "title": "Set up your own AI",
-    "description": "Connect a key you already have. Every request goes straight from this device to the provider you pick.",
-    "useOwnKey": "Set up your own AI",
     "connect": "Connect",
     "connected": "Connected",
     "connectedToast": "{{provider}} connected. AI is ready.",
     "getKey": "Get a key",
-    "keyStorageNote": "Your key stays on this device and is sent only to this provider. Pairlens never receives it.",
     "noneInstalled": "No provider plugins are installed for this step. Add one from the Plugins page.",
-    "stepModel": "AI model",
     "stepSearch": "Web search",
-    "required": "required",
-    "optional": "optional",
-    "modelHint": "The provider that writes the answers. Pick one and paste its key.",
     "searchHint": "Optional. Grounds research and answers in live web sources. The AI works without it.",
-    "done": "Done",
-    "notConnected": "not connected",
     "manage": "Manage providers"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "Close the image"
     },
     "sortBy": "Sort by"
+  },
+  "aiConnect": {
+    "title": "Connect your AI",
+    "description": "The assistant runs on an AI account you already have. Requests go straight from this device to the provider you pick, and Pairlens charges nothing for it.",
+    "openrouter": {
+      "title": "Sign in with OpenRouter",
+      "description": "One sign-in for hundreds of models from every major lab. No key to copy.",
+      "waitingTitle": "Finish in the OpenRouter tab",
+      "waitingBody": "Approve the request there and this window picks it up by itself.",
+      "blocked": "Your browser blocked the new tab. Open OpenRouter with the button below.",
+      "reopen": "Open OpenRouter",
+      "pasteBody": "OpenRouter opened in your browser. Approve the request, copy the code it shows, and paste it here.",
+      "codeLabel": "Code from OpenRouter",
+      "expired": "That sign-in expired. A code lasts ten minutes and works once. Start again.",
+      "failed": "OpenRouter did not finish the sign-in. Try again, or paste an API key instead."
+    },
+    "key": {
+      "title": "Paste an API key",
+      "description": "OpenAI, Anthropic, Google Gemini, xAI (Grok), Groq, DeepSeek or OpenRouter."
+    },
+    "keysDescription": "Pick a provider and paste its key. The key is checked before it is saved.",
+    "local": {
+      "title": "Use a local or custom model",
+      "description": "Ollama, LM Studio, or any OpenAI-compatible server. With a local model, nothing leaves your machine.",
+      "guide": "Setup guide"
+    },
+    "answering": "Answering",
+    "use": "Use",
+    "edit": "Edit",
+    "searchConnected": "Web search: {{provider}}",
+    "searchAdd": "Add web search",
+    "subscriptionHint": "Can I use my ChatGPT, Claude or Grok subscription?",
+    "freeTier": "Free tier",
+    "storage": {
+      "keychain": "Stored in this computer's keychain and sent only to {{provider}}. Pairlens never receives it.",
+      "vault": "Stored encrypted in your vault on this device and sent only to {{provider}}. Pairlens never receives it.",
+      "device": "Saved in this browser without encryption and sent only to {{provider}}. Pairlens never receives it.",
+      "local": "Saved on this device. Requests go only to the address above.",
+      "protect": "Protect it with a vault"
+    },
+    "vaultLocked": "Your vault is locked, so the saved key cannot be read or replaced.",
+    "error": {
+      "badUrl": "Enter a full address that starts with http:// or https://.",
+      "desktopHttp": "The desktop app reaches a plain http:// address only on this computer. Use an https:// address for another machine.",
+      "desktopReload": "Access to {{host}} is now allowed. Restart Pairlens for it to take effect, then connect again.",
+      "rejected": "{{provider}} did not accept that key. Check that it was copied whole and is still active.",
+      "rejectedDetail": "{{provider}} did not accept that key: {{detail}}",
+      "unreachable": "No answer from that address. Check that the server is running and the address is right.",
+      "unreachableBrowser": "The browser could not reach that address. Check that the server is running and allows requests from {{origin}}.",
+      "noModels": "The server answered but lists no models. Load one, or type the model name."
+    },
+    "card": {
+      "title": "Connect an AI to get your answer",
+      "body": "Your question is kept and sent the moment one is connected. Pairlens runs no AI of its own and charges nothing for this.",
+      "privacy": "Requests go straight from this device to your provider.",
+      "lockedTitle": "Your AI key is locked",
+      "lockedBody": "The key for your AI provider is in your vault. Unlock it to carry on."
+    },
+    "waiting": "Waiting for an AI",
+    "emptyHint": "No AI is connected yet.",
+    "chip": {
+      "none": "Connect AI",
+      "label": "AI provider: {{provider}}",
+      "switch": "Switch AI"
+    },
+    "providerError": {
+      "auth": "{{provider}} rejected your key. It may be revoked, mistyped or expired.",
+      "quota": "Your {{provider}} account is out of credit or over its limit. Top it up there, or switch to another AI.",
+      "rateLimit": "{{provider}} is rate limiting your account. Wait a moment and retry, or switch to another AI.",
+      "model": "{{provider}} does not offer the model set for it. Pick another model in its settings.",
+      "network": "Could not reach {{provider}}. Check your connection, or that the server is running.",
+      "fix": "Fix settings",
+      "yourProvider": "Your AI provider"
+    },
+    "settings": {
+      "title": "Your AI",
+      "description": "The assistant, research and every other AI feature run on the provider you connect here. Requests go straight from this device to it, and Pairlens charges nothing for AI.",
+      "unprotected": "AI keys are saved in this browser without encryption. Anyone who can open this browser profile can read them."
+    },
+    "callback": {
+      "working": "Finishing the sign-in...",
+      "done": "OpenRouter is connected",
+      "doneBody": "You can close this tab and go back to Pairlens.",
+      "invalid": "This sign-in link is no longer valid",
+      "invalidBody": "It expired, was already used, or was started in another browser. Go back to Pairlens and start the sign-in again.",
+      "back": "Open Pairlens"
+    },
+    "legacyPlan": {
+      "title": "Your {{plan}} plan is still active",
+      "body": "The assistant now runs on the AI you connect above, and Pairlens no longer runs one for you. You can cancel this plan in the billing portal."
+    }
   }
 }

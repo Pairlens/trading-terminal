@@ -24,6 +24,8 @@ function isBridgeBlocked(key: string): boolean {
   if (key === 'theme.cachedCss') return true
   // Plugin secrets (AI provider keys) in a browser with no vault.
   if (key === 'plugin-secrets') return true
+  // The OpenRouter sign-in's PKCE record: it has its own channel.
+  if (key === 'openrouter-oauth') return true
   // The terminal lock has its own cross-window channel; keeping its keys off
   // this one means a hydrate event can never move lock state.
   if (key.startsWith('security.')) return true

@@ -912,7 +912,7 @@
     "account": {
       "status": "Son bir şey",
       "title": "Senkronize tutalım mı?",
-      "sub": "İsteğe bağlı: şimdiye kadar gördüğün her şey hesap olmadan da çalışır. Bir hesap, barındırılan yapay zekâ asistanını ve cihazlar arası senkronizasyonu ekler. Anahtarların her zaman bu makinede kalır.",
+      "sub": "İsteğe bağlı: şimdiye kadar gördüğün her şey hesap olmadan da çalışır. Bir hesap, cihazlar arası senkronizasyonu ve topluluk çalışma alanlarını ekler. Anahtarların her zaman bu makinede kalır.",
       "benefits": {
         "ai": {
           "title": "Yapay zekâ asistanı ve araştırma",
@@ -1593,7 +1593,7 @@
         },
         "plugins": {
           "title": "Eklentiler",
-          "description": "Hangi eklentileri açtığın, ayarları ve sabitlediğin sağlayıcılar. Ayarlara, bir eklentinin kendi ayarlarına girdiğin API anahtarları da dahildir; örneğin bir yapay zekâ sağlayıcısının anahtarı. Borsa API anahtarları ve cüzdan sırları buna asla dahil değildir, anahtar zincirinde kalır. Sabitlenen sağlayıcılar yalnızca hesabında tutulur; bu kapalıyken uygulamayı kapatana kadar geçerli olurlar."
+          "description": "Hangi eklentileri açtığın, ayarları ve sabitlediğin sağlayıcılar. API anahtarları buna asla dahil değildir, yapay zekâ sağlayıcılarının anahtarları da: her cihazda kalırlar, bu yüzden yeni bir cihaz onları yeniden ister. Sabitlenen sağlayıcılar yalnızca hesabında tutulur; bu kapalıyken uygulamayı kapatana kadar geçerli olurlar."
         },
         "assistant": {
           "title": "Asistan sohbetleri",
@@ -2439,9 +2439,6 @@
     "authRequiredTitle": "Asistanı kullanmak için giriş yap",
     "authRequiredDescription": "Asistan Pairlens Intelligence üzerinde ya da kendi sağlayıcı anahtarınla çalışır.",
     "upgradeRequiredDescription": "Planına Intelligence ekle ya da kendi sağlayıcı anahtarını bağla.",
-    "unavailableTitle": "Asistan kullanılamıyor",
-    "unavailableDescription": "Etkin bir yapay zekâ sağlayıcısı yok. Başlamak için bir tane bağla.",
-    "goToPlugins": "Eklenti Mağazası'nı aç",
     "suggest": {
       "chart": "{{pair}} grafiğini analiz et",
       "predictionEvent": "Bu olayı incele",
@@ -4080,8 +4077,8 @@
         "description": "Ana işlem terminali: grafikler, emir defterleri, işlem girişi, piyasa keşfi ve izleme listeleri"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "Pairlens altyapısının sunduğu AI çıkarımı, enstrüman keşfi, haber akışları ve piyasa istihbaratı"
+        "title": "Pairlens Cloud",
+        "description": "Pairlens Cloud tarafından sunulan enstrüman keşfi, arama, sembol logoları, haber akışları ve likidasyon verileri."
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4350,6 +4347,18 @@
       "memecoin-data-provider": {
         "title": "Memecoin Akışı",
         "description": "Anahtarsız açık kaynaklardan launchpad tokenları: yeni mintler ve bonding eğrisi ilerlemesi Jupiter'dan, yüksek piyasa değerli memecoinler CoinGecko'dan. API key yok, bize ait sunucu da yok: her istek onu gönderen tarayıcının hesabına yazılır."
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "Kendi anahtarınla xAI API üzerinden Grok modelleri. İstekler bu cihazdan doğrudan xAI'a gider."
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "Google AI Studio'dan aldığın kendi anahtarınla Gemini API üzerinden Gemini modelleri (ücretsiz katman var). İstekler bu cihazdan doğrudan Google'a gider."
+      },
+      "local-inference": {
+        "title": "Yerel veya özel model",
+        "description": "Kendi makinende çalışan bir model (Ollama, LM Studio) veya OpenAI uyumlu herhangi bir sunucu. Girdiğin adres başka bir yeri göstermediği sürece cihazdan hiçbir şey çıkmaz."
       }
     },
     "families": {
@@ -4358,8 +4367,8 @@
         "description": "Terminalin kendisi: grafikler, emir defteri, emir girişi ve çalışma alanı araçları."
       },
       "intelligence": {
-        "label": "Zeka",
-        "description": "Bulut tabanlı yapay zeka, enstrüman keşfi, haberler ve piyasa istihbaratı."
+        "label": "Pairlens Cloud",
+        "description": "Enstrüman keşfi, arama, logolar, haberler ve likidasyon verileri."
       },
       "cexSpot": {
         "label": "Kripto Borsaları",
@@ -4379,7 +4388,7 @@
       },
       "aiByok": {
         "label": "Yapay Zeka Sağlayıcıları",
-        "description": "Kendi anahtarınızla dil modelleri ve web araması."
+        "description": "Kendi hesabınla dil modelleri ve web araması: bir API anahtarı, OpenRouter girişi veya yerel bir model."
       },
       "themes": {
         "label": "Temalar",
@@ -5895,23 +5904,13 @@
     "managePlugin": "Eklentiyi Yönet"
   },
   "aiProviders": {
-    "title": "Kendi yapay zekânı kur",
-    "description": "Zaten sahip olduğun bir anahtarı bağla. Her istek bu cihazdan doğrudan seçtiğin sağlayıcıya gider.",
-    "useOwnKey": "Kendi yapay zekânı kur",
     "connect": "Bağla",
     "connected": "Bağlı",
     "connectedToast": "{{provider}} bağlandı. Yapay zekâ hazır.",
     "getKey": "Anahtar al",
-    "keyStorageNote": "Anahtarın bu cihazda kalır ve yalnızca o sağlayıcıya gönderilir. Pairlens anahtarını asla almaz.",
     "noneInstalled": "Bu adım için yüklü sağlayıcı eklentisi yok. Eklentiler sayfasından bir tane ekle.",
-    "stepModel": "Yapay zekâ modeli",
     "stepSearch": "Web araması",
-    "required": "gerekli",
-    "optional": "isteğe bağlı",
-    "modelHint": "Yanıtları yazan sağlayıcı. Birini seç ve anahtarını yapıştır.",
     "searchHint": "İsteğe bağlı. Research'ü ve yanıtları canlı web kaynaklarına dayandırır. Yapay zekâ onsuz da çalışır.",
-    "done": "Bitti",
-    "notConnected": "bağlı değil",
     "manage": "Sağlayıcıları yönet"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "Görseli kapat"
     },
     "sortBy": "Sırala"
+  },
+  "aiConnect": {
+    "title": "Yapay zekânı bağla",
+    "description": "Asistan, zaten sahip olduğun bir yapay zekâ hesabıyla çalışır. İstekler bu cihazdan doğrudan seçtiğin sağlayıcıya gider ve Pairlens bunun için hiçbir ücret almaz.",
+    "openrouter": {
+      "title": "OpenRouter ile giriş yap",
+      "description": "Büyük laboratuvarların yüzlerce modeli için tek giriş. Kopyalanacak anahtar yok.",
+      "waitingTitle": "OpenRouter sekmesinde tamamla",
+      "waitingBody": "İsteği orada onayla, bu pencere kendiliğinden devam eder.",
+      "blocked": "Tarayıcın yeni sekmeyi engelledi. OpenRouter'ı aşağıdaki düğmeyle aç.",
+      "reopen": "OpenRouter'ı aç",
+      "pasteBody": "OpenRouter tarayıcında açıldı. İsteği onayla, gösterilen kodu kopyala ve buraya yapıştır.",
+      "codeLabel": "OpenRouter kodu",
+      "expired": "Bu girişin süresi doldu. Bir kod on dakika geçerlidir ve bir kez çalışır. Baştan başla.",
+      "failed": "OpenRouter girişi tamamlamadı. Yeniden dene ya da bunun yerine bir API anahtarı yapıştır."
+    },
+    "key": {
+      "title": "API anahtarı yapıştır",
+      "description": "OpenAI, Anthropic, Google Gemini, xAI (Grok), Groq, DeepSeek veya OpenRouter."
+    },
+    "keysDescription": "Bir sağlayıcı seç ve anahtarını yapıştır. Anahtar kaydedilmeden önce kontrol edilir.",
+    "local": {
+      "title": "Yerel veya özel bir model kullan",
+      "description": "Ollama, LM Studio veya OpenAI uyumlu herhangi bir sunucu. Yerel modelde hiçbir şey makinenden çıkmaz.",
+      "guide": "Kurulum kılavuzu"
+    },
+    "answering": "Yanıtlıyor",
+    "use": "Kullan",
+    "edit": "Düzenle",
+    "searchConnected": "Web araması: {{provider}}",
+    "searchAdd": "Web araması ekle",
+    "subscriptionHint": "ChatGPT, Claude veya Grok aboneliğimi kullanabilir miyim?",
+    "freeTier": "Ücretsiz katman",
+    "storage": {
+      "keychain": "Bu bilgisayarın anahtar zincirinde saklanır ve yalnızca {{provider}} sağlayıcısına gönderilir. Pairlens onu asla almaz.",
+      "vault": "Bu cihazdaki kasanda şifreli saklanır ve yalnızca {{provider}} sağlayıcısına gönderilir. Pairlens onu asla almaz.",
+      "device": "Bu tarayıcıda şifrelenmeden saklanır ve yalnızca {{provider}} sağlayıcısına gönderilir. Pairlens onu asla almaz.",
+      "local": "Bu cihazda saklanır. İstekler yalnızca yukarıdaki adrese gider.",
+      "protect": "Kasayla koru"
+    },
+    "vaultLocked": "Kasan kilitli, bu yüzden kayıtlı anahtar okunamıyor ve değiştirilemiyor.",
+    "error": {
+      "badUrl": "http:// veya https:// ile başlayan tam bir adres gir.",
+      "desktopHttp": "Masaüstü uygulaması şifresiz bir http:// adresine yalnızca bu bilgisayarda ulaşır. Başka bir makine için https:// adresi kullan.",
+      "desktopReload": "{{host}} için erişim artık açık. Geçerli olması için Pairlens'i yeniden başlat, sonra tekrar bağlan.",
+      "rejected": "{{provider}} bu anahtarı kabul etmedi. Eksiksiz kopyalandığını ve hâlâ etkin olduğunu kontrol et.",
+      "rejectedDetail": "{{provider}} bu anahtarı kabul etmedi: {{detail}}",
+      "unreachable": "Bu adresten yanıt yok. Sunucunun çalıştığını ve adresin doğru olduğunu kontrol et.",
+      "unreachableBrowser": "Tarayıcı bu adrese ulaşamadı. Sunucunun çalıştığını ve {{origin}} kaynağından gelen isteklere izin verdiğini kontrol et.",
+      "noModels": "Sunucu yanıt veriyor ama hiç model listelemiyor. Bir model yükle ya da model adını yaz."
+    },
+    "card": {
+      "title": "Yanıtını almak için bir yapay zekâ bağla",
+      "body": "Sorun saklanır ve biri bağlandığı anda gönderilir. Pairlens kendi yapay zekâsını çalıştırmaz ve bunun için ücret almaz.",
+      "privacy": "İstekler bu cihazdan doğrudan sağlayıcına gider.",
+      "lockedTitle": "Yapay zekâ anahtarın kilitli",
+      "lockedBody": "Yapay zekâ sağlayıcının anahtarı kasanda. Devam etmek için kilidini aç."
+    },
+    "waiting": "Yapay zekâ bekleniyor",
+    "emptyHint": "Henüz bağlı bir yapay zekâ yok.",
+    "chip": {
+      "none": "Yapay zekâ bağla",
+      "label": "Yapay zekâ sağlayıcısı: {{provider}}",
+      "switch": "Yapay zekâyı değiştir"
+    },
+    "providerError": {
+      "auth": "{{provider}} anahtarını reddetti. İptal edilmiş, yanlış yazılmış veya süresi dolmuş olabilir.",
+      "quota": "{{provider}} hesabının kredisi bitti ya da limiti aşıldı. Orada yükleme yap ya da başka bir yapay zekâya geç.",
+      "rateLimit": "{{provider}} hesabının istek hızını sınırlıyor. Biraz bekleyip yeniden dene ya da başka bir yapay zekâya geç.",
+      "model": "{{provider}} ayarlı modeli sunmuyor. Ayarlarından başka bir model seç.",
+      "network": "{{provider}} sağlayıcısına ulaşılamadı. Bağlantını ya da sunucunun çalıştığını kontrol et.",
+      "fix": "Ayarları düzelt",
+      "yourProvider": "Yapay zekâ sağlayıcın"
+    },
+    "settings": {
+      "title": "Yapay zekân",
+      "description": "Asistan, araştırma ve diğer tüm yapay zekâ özellikleri burada bağladığın sağlayıcıyla çalışır. İstekler bu cihazdan doğrudan ona gider ve Pairlens yapay zekâ için ücret almaz.",
+      "unprotected": "Yapay zekâ anahtarları bu tarayıcıda şifrelenmeden saklanıyor. Bu tarayıcı profilini açabilen herkes onları okuyabilir."
+    },
+    "callback": {
+      "working": "Giriş tamamlanıyor...",
+      "done": "OpenRouter bağlandı",
+      "doneBody": "Bu sekmeyi kapatıp Pairlens'e dönebilirsin.",
+      "invalid": "Bu giriş bağlantısı artık geçerli değil",
+      "invalidBody": "Süresi doldu, zaten kullanıldı ya da başka bir tarayıcıda başlatıldı. Pairlens'e dön ve girişi yeniden başlat.",
+      "back": "Pairlens'i aç"
+    },
+    "legacyPlan": {
+      "title": "{{plan}} planın hâlâ etkin",
+      "body": "Asistan artık yukarıda bağladığın yapay zekâyla çalışıyor ve Pairlens senin için bir tane çalıştırmıyor. Bu planı faturalandırma portalından iptal edebilirsin."
+    }
   }
 }

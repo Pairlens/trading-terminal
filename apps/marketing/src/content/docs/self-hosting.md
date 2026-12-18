@@ -4,7 +4,7 @@ description: For teams evaluating Pairlens. No credential custody to review, not
 group: institutions
 order: 1
 eyebrow: For institutions
-updated: 1 SEP 2026
+updated: 18 DEC 2026
 readTime: 7 min read
 ---
 
@@ -48,8 +48,8 @@ machine that runs it.
 
 ## Standalone mode
 
-The optional App Server (Pairlens Cloud) provides sign-in, cross-device sync, a
-hosted AI proxy, and the reference feeds no venue publishes about itself: news,
+The optional App Server (Pairlens Cloud) provides sign-in, cross-device sync,
+and the reference feeds no venue publishes about itself: news,
 the economic and IPO calendars, insider filings, new listings, and the
 aggregated liquidation clusters the futures risk board draws. None of it is
 required. Build with `VITE_APP_SERVER_URL` explicitly empty, or set
@@ -57,10 +57,20 @@ required. Build with `VITE_APP_SERVER_URL` explicitly empty, or set
 panels hidden, and all persistence local to the machine. The panes that read
 those feeds say the build has no server rather than reading as an empty week.
 
-AI features still work in standalone mode: bring your own provider key (Groq,
-OpenAI, DeepSeek, Anthropic, OpenRouter for inference; Tavily or Exa for search) through
-the AI plugins, and inference calls go directly from the terminal to your
-chosen provider. See [AI providers](/docs/ai-providers).
+AI features work the same in standalone mode, because they never depended on a
+server. Each user connects their own AI (an OpenRouter sign-in, an API key from
+OpenAI, Anthropic, Google Gemini, xAI, Groq or DeepSeek, or a model on a local
+or internal server; Tavily or Exa for search), and inference calls go directly
+from the terminal to that provider. For a desk that must keep prompts inside the
+perimeter, the local or custom model route points at any OpenAI-compatible
+endpoint you run. See [Connect your AI](/docs/ai-providers).
+
+**Hosted AI is off unless you turn it on.** The terminal can also send AI
+requests through an App Server's inference proxy, gated by account and plan.
+Stock builds do not: the bundled Pairlens Cloud plugin declares no AI
+capability. A deployment that runs its own App Server with that proxy can build
+with `VITE_PAIRLENS_HOSTED_AI=1` to bring the hosted route, its sign-in gate and
+its plan screens back.
 
 ## Excluding plugin families
 
@@ -99,7 +109,8 @@ boot.
 VITE_PAIRLENS_DISABLED_FAMILIES=predictions,dex
 ```
 
-Two limits are deliberate. Core and Intelligence cannot be excluded, and asking
+Two limits are deliberate. Core and Pairlens Cloud (family ids `core` and
+`intelligence`) cannot be excluded, and asking
 for them logs a warning and is ignored, because the shell does not boot without
 them. And exclusion applies only to the plugins we ship: a third-party plugin
 that happens to share a family is never uninstalled by a deployment switch,

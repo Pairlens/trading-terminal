@@ -79,6 +79,9 @@ const BLOCKLIST = new Set([
   'desktop.closeBehavior',
   'cloud-sync',
   'plugin-secrets',
+  // The OpenRouter sign-in's short-lived PKCE record (lib/ai/openrouter-oauth).
+  // Raw localStorage as well, and listed for the same reason.
+  'openrouter-oauth',
 ])
 
 export function isBlocked(key: string): boolean {

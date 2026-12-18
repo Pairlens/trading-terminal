@@ -23,42 +23,58 @@ import type { WebSearchResponse } from '@pairlens/shared/plugin-types'
 /** App Server backend for plugin features (logos, instrument discovery, AI) */
 const PAIRLENS_APP_SERVER_URL = 'https://plugins.pairlens.finance'
 
+/**
+ * The two hosted AI capabilities, kept apart from the manifest so a deployment
+ * has to opt in to them (see `pairlensIntelligenceHostedAiManifest`).
+ *
+ * Hosted AI is the paid add-on: signed-in users start at 'free' (no hosted AI);
+ * an active subscription grants 'intelligence' via /api/entitlements. Priority
+ * 90 keeps it a fallback even when present, so any provider the user connected
+ * themselves (priority 10) answers first.
+ */
+export const HOSTED_AI_CAPABILITIES: PluginManifest['capabilities'] = [
+  {
+    id: 'ai:inference',
+    singleton: false,
+    markets: ['*'],
+    priority: 90,
+    streaming: false,
+    requiresAuth: true,
+    requiredAccessLevel: 'intelligence',
+  },
+  {
+    id: 'ai:web-search',
+    singleton: false,
+    markets: ['*'],
+    priority: 90,
+    streaming: false,
+    requiresAuth: true,
+    requiredAccessLevel: 'intelligence',
+  },
+]
+
+/**
+ * The default manifest: Pairlens Cloud data (discovery, search, logos, news
+ * panels, liquidation buckets) and NO AI. The assistant runs on the AI the
+ * user connects, so a stock build declares no hosted `ai:inference` at all and
+ * the resolver can never route a question to the App Server.
+ */
 export const pairlensIntelligenceManifest: PluginManifest = {
+  // The id is persisted in ledgers, layouts and server plugin state, so it
+  // stays even though the product name moved on.
   id: 'pairlens-intelligence',
-  name: 'Pairlens Intelligence',
+  name: 'Pairlens Cloud',
   version: '0.1.0',
   author: 'Pairlens',
   description:
-    'AI inference, instrument discovery, news feeds, and market intelligence powered by the Pairlens backend',
+    'Instrument discovery, search, symbol logos, news feeds and liquidation data served by Pairlens Cloud.',
   homepage: 'https://pairlens.finance',
   // Served from the terminal bundle, not pairlens.finance: a first-party
   // plugin's mark must render offline, on the desktop app, and inside the
   // desktop CSP without reaching for the marketing site.
   icon: '/logo512.png',
-  // Hosted AI is the paid Pairlens Intelligence add-on: signed-in users start
-  // at 'free' (no hosted AI); an active subscription grants 'intelligence'
-  // via /api/entitlements. BYOK AI provider plugins are never gated.
-  accessLevels: ['free', 'intelligence'],
   metadata: { family: 'intelligence' },
   capabilities: [
-    {
-      id: 'ai:inference',
-      singleton: false,
-      markets: ['*'],
-      priority: 90,
-      streaming: false,
-      requiresAuth: true,
-      requiredAccessLevel: 'intelligence',
-    },
-    {
-      id: 'ai:web-search',
-      singleton: false,
-      markets: ['*'],
-      priority: 90,
-      streaming: false,
-      requiresAuth: true,
-      requiredAccessLevel: 'intelligence',
-    },
     {
       id: 'market-data:discovery',
       singleton: false,
@@ -207,6 +223,21 @@ export const pairlensIntelligenceManifest: PluginManifest = {
       },
     ],
   },
+}
+
+/**
+ * The opt-in variant for a deployment that still sells hosted inference
+ * (`VITE_PAIRLENS_HOSTED_AI=1` in the terminal). Same plugin id and factory,
+ * so nothing persisted changes when the flag flips: only the two AI
+ * capabilities and the access ladder that gates them come back.
+ */
+export const pairlensIntelligenceHostedAiManifest: PluginManifest = {
+  ...pairlensIntelligenceManifest,
+  accessLevels: ['free', 'intelligence'],
+  capabilities: [
+    ...HOSTED_AI_CAPABILITIES,
+    ...pairlensIntelligenceManifest.capabilities,
+  ],
 }
 
 /**

@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 
 import { hasAppServer } from '@/lib/auth-client'
+import { hostedAiEnabled } from '@/lib/hosted-ai'
 import { isStandalone } from '@/lib/platform'
 
 /**
@@ -54,9 +55,9 @@ export const PROFILE_NAV_ITEM = {
  */
 export const SETTINGS_NAV_GROUPS = [
   [
-    // Assistant sits above Intelligence on purpose: one configures where the
-    // assistant lives and how it talks, the next what powers it. Read top to
-    // bottom they are the same subject twice.
+    // Assistant is where the AI gets connected, placed and given its voice.
+    // Intelligence is the hosted plan's billing page and only exists in a
+    // deployment that sells one (see HOSTED_AI_ONLY_SECTIONS).
     { id: 'ai', nameKey: 'settings.nav.ai', icon: Orbit },
     { id: 'billing', nameKey: 'settings.nav.billing', icon: Sparkles },
     { id: 'cloud-sync', nameKey: 'settings.nav.cloudSync', icon: Cloud },
@@ -101,9 +102,16 @@ const DESKTOP_ONLY_SECTIONS = new Set<string>(['desktop'])
 /** Sections that only mean anything when there is an account to sync with. */
 const APP_SERVER_ONLY_SECTIONS = new Set<string>(['cloud-sync'])
 
+/**
+ * Sections that belong to the hosted AI plan. The stock build sells no
+ * inference, so a billing page there would be a price list for nothing.
+ */
+const HOSTED_AI_ONLY_SECTIONS = new Set<string>(['billing'])
+
 export const isSectionVisible = (id: string) =>
   (isStandalone || !DESKTOP_ONLY_SECTIONS.has(id)) &&
-  (hasAppServer || !APP_SERVER_ONLY_SECTIONS.has(id))
+  (hasAppServer || !APP_SERVER_ONLY_SECTIONS.has(id)) &&
+  (hostedAiEnabled() || !HOSTED_AI_ONLY_SECTIONS.has(id))
 
 /**
  * What the sidebar actually renders, and what a deep link may resolve to. An

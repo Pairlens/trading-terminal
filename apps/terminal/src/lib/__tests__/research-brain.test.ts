@@ -9,6 +9,7 @@ import {
   parseWebSearchResponse,
   runResearch,
 } from '../research-brain'
+import { NO_AI_PROVIDER_MESSAGE } from '../ai/messages'
 import type { ResearchMarketData, WebSearchResult } from '../research-brain'
 import type { PluginInstance, PluginManager } from '@pairlens/plugin-system'
 
@@ -325,7 +326,7 @@ describe('runResearch', () => {
         marketData,
         pluginManager: fakeManager({}),
       }),
-    ).rejects.toThrow('No AI provider')
+    ).rejects.toThrow(NO_AI_PROVIDER_MESSAGE)
   })
 
   test('surfaces an empty report as an error', async () => {

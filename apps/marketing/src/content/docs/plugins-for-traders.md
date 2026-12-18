@@ -4,7 +4,7 @@ description: Add exchanges, AI providers, panels, indicators and themes, or remo
 group: traders
 order: 9
 eyebrow: For traders
-updated: 16 DEC 2026
+updated: 18 DEC 2026
 readTime: 7 min read
 ---
 
@@ -103,19 +103,19 @@ that way rather than listing sixty-odd entries alphabetically.
 | Family                 | What is in it                                                                                                         |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **Core**               | The terminal itself: charts, order book, trade entry, workspaces                                                      |
-| **Intelligence**       | Hosted AI, instrument discovery, news, market intelligence                                                            |
+| **Pairlens Cloud**     | Instrument discovery, search, symbol logos, news feeds and liquidation data                                           |
 | **Crypto Exchanges**   | The 14 centralized spot venues                                                                                        |
 | **Crypto Futures**     | Binance, KuCoin and Kraken perpetuals, the positions panel, the perps desk, Coinglass Liquidations                    |
 | **On-Chain DEX**       | Swap venues, the LI.FI bridge, the Solana RPC provider, DEX data providers, and Pairlens DEX for the on-chain layouts |
 | **Memecoins**          | The keyless launchpad feed and Pairlens Memecoins for the four-column board and the memecoin layouts                  |
 | **Equities**           | Alpaca, and Pairlens Equities for the stock layouts                                                                   |
 | **Prediction Markets** | Kalshi, Polymarket, the event panels, the prediction layouts                                                          |
-| **AI Providers**       | Bring-your-own-key models and web search                                                                              |
+| **AI Providers**       | The model providers you can connect, the local model option, and web search                                           |
 | **Themes**             | The eighteen bundled themes                                                                                           |
 
 Each group carries one switch that enables or disables everything inside it, so
 turning off an asset class you never trade is one click rather than fourteen.
-Core and Intelligence carry no switch, because the terminal does not run
+Core and Pairlens Cloud carry no switch, because the terminal does not run
 without them.
 
 Families are grouping and policy only. Nothing about a plugin's id, its

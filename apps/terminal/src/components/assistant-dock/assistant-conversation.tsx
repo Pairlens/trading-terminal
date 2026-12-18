@@ -25,27 +25,20 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { Chat, useChat } from '@ai-sdk/react'
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai'
 import {
   ArrowDown,
   ArrowUpRight,
-  Brain,
   Clock,
+  Plug,
   RefreshCw,
   Sparkles,
 } from 'lucide-react'
 
 import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
 import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@pairlens/ui/components/ui/empty'
 import { parseBillingErrorCode } from '@pairlens/shared/billing-types'
 
 import {
@@ -54,6 +47,10 @@ import {
 } from './assistant-research-card'
 import { AssistantApprovalCard } from './assistant-approval-card'
 import type { UIMessage } from 'ai'
+import type {
+  AiConnectSurface,
+  AiProviderErrorKind,
+} from '@/lib/analytics-events'
 import type { AssistantRunStatus } from '@/lib/assistant-core/run-status'
 import type { AssistantPersona } from '@/lib/assistant-core/assistant-brain'
 import type {
@@ -64,6 +61,13 @@ import type {
 import i18n from '@/lib/i18n'
 import { track } from '@/lib/analytics-events'
 import { useCapabilityAccess } from '@/hooks/use-capability-access'
+import { hostedAiEnabled } from '@/lib/hosted-ai'
+import { classifyProviderError } from '@/lib/ai/provider-error'
+import { resolveAiProvider } from '@/lib/ai/preferred-provider'
+import { useLocalized } from '@/lib/plugin-text'
+import { useAiSetupStore } from '@/stores/ai-setup-store'
+import { AiConnectCard } from '@/components/ai/ai-connect-card'
+import { useActiveAiProvider } from '@/components/ai/use-ai-connect'
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
@@ -79,7 +83,6 @@ import {
   BillingErrorNotice,
   IntelligenceUpgradePrompt,
 } from '@/components/billing/intelligence-upsell'
-import { ConnectAiProviderButton } from '@/components/ai-provider-connect'
 import { CopilotChatMessage } from '@/components/copilot/copilot-chat-message'
 import { CopilotInput } from '@/components/copilot/copilot-input'
 import { asToolPart } from '@/components/copilot/tool-part'
@@ -136,9 +139,27 @@ export type AssistantConversationProps = {
    * mobile tab, which has no header, still gets the user's choice.
    */
   persona?: AssistantPersona
+  /** Which shell mounted this. Analytics only. */
+  surface?: Extract<AiConnectSurface, 'dock' | 'mobile'>
 }
 
+/**
+ * The conversation is always live. With no AI connected the composer and the
+ * starters still work: a question is kept in the thread as a waiting turn
+ * with the connect card under it, and it is sent by itself once a provider
+ * connects. There is no gate in front of the chat any more, because a wall
+ * that says "set something up first" is where people used to leave.
+ *
+ * The one exception is a deployment that opted back in to hosted AI
+ * (`lib/hosted-ai`). There the account and plan gates of the hosted plugin
+ * still apply, exactly as they did, with the connect button as the way round.
+ */
 export function AssistantConversation(props: AssistantConversationProps) {
+  if (hostedAiEnabled()) return <HostedAiGate {...props} />
+  return <AssistantConversationHost {...props} />
+}
+
+function HostedAiGate(props: AssistantConversationProps) {
   const { t } = useTranslation()
   const access = useCapabilityAccess('ai:inference')
 
@@ -148,7 +169,7 @@ export function AssistantConversation(props: AssistantConversationProps) {
         title={t('assistantDock.authRequiredTitle')}
         description={t('assistantDock.authRequiredDescription')}
         primaryNote={t('capabilityGate.intelligenceNote')}
-        alternative={<ConnectAiProviderButton />}
+        alternative={<ConnectAiButton surface={props.surface ?? 'dock'} />}
       />
     )
   }
@@ -157,38 +178,8 @@ export function AssistantConversation(props: AssistantConversationProps) {
     return (
       <IntelligenceUpgradePrompt
         description={t('assistantDock.upgradeRequiredDescription')}
-        alternative={<ConnectAiProviderButton />}
+        alternative={<ConnectAiButton surface={props.surface ?? 'dock'} />}
       />
-    )
-  }
-
-  if (access.status !== 'granted') {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">
-        <Empty className="max-w-xs">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Brain className="size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{t('assistantDock.unavailableTitle')}</EmptyTitle>
-            <EmptyDescription>
-              {t('assistantDock.unavailableDescription')}
-            </EmptyDescription>
-          </EmptyHeader>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <ConnectAiProviderButton />
-            <Button
-              variant="ghost"
-              size="sm"
-              nativeButton={false}
-              render={<Link to="/plugins" />}
-            >
-              <Brain className="size-3.5" />
-              {t('assistantDock.goToPlugins')}
-            </Button>
-          </div>
-        </Empty>
-      </div>
     )
   }
 
@@ -226,10 +217,26 @@ function AssistantConversationHost(props: AssistantConversationProps) {
 function AssistantConversationInner({
   onStatusChange,
   persona: personaProp,
+  surface = 'dock',
   conversationId,
 }: AssistantConversationProps & { conversationId: string }) {
   const { t } = useTranslation()
+  const { pluginTitle } = useLocalized()
   const navigate = useNavigate()
+
+  // ── Is there an AI to ask ─────────────────────────────────────────
+  //
+  // Read through the same access check the resolver uses, so "connected"
+  // here and "a provider resolves" in the transport cannot disagree. Kept in
+  // a ref as well: the send paths below are closed over by the Chat and by
+  // timers, and must see the value as it is when they run.
+  const aiConnected = useCapabilityAccess('ai:inference').status === 'granted'
+  const aiConnectedRef = useRef(aiConnected)
+  aiConnectedRef.current = aiConnected
+  const activeProvider = useActiveAiProvider()
+  const openAiSetup = useAiSetupStore((state) => state.open)
+  /** When the connect prompt was first met, for `ai_first_answer`. */
+  const promptAtRef = useRef<number | null>(null)
   const resolveMarketRef = useMarketRefWithPreferred()
   const marketData = useMarketData()
   const marketDataRef = useRef(marketData)
@@ -245,7 +252,9 @@ function AssistantConversationInner({
   // schedule_check timers. The dock outlives navigation, so unlike the
   // old pane-bound copilot a scheduled follow-up actually survives the
   // user walking to another page.
-  const handleSendRef = useRef<(text: string) => void>(() => {})
+  const handleSendRef = useRef<
+    (text: string, origin?: 'message' | 'starter' | 'seed') => void
+  >(() => {})
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
   useEffect(() => {
     const timers = timersRef.current
@@ -304,6 +313,9 @@ function AssistantConversationInner({
       onReady: (id, chat) => {
         const text = queuedByIdRef.current.get(id)
         if (!text) return
+        // Held for want of an AI, not for a run to finish: it leaves when
+        // one connects, through the flush effect below.
+        if (!aiConnectedRef.current) return
         const thread = chat.messages
         if (hasParkedToolCall(thread) || findPendingQuestion(thread)) return
         queuedByIdRef.current.delete(id)
@@ -343,12 +355,23 @@ function AssistantConversationInner({
               },
             )
           },
-          onFinish: () => {
+          onFinish: ({ isError, isAbort }) => {
             const stats = runStatsRef.current.get(id)
             track('assistant_run_completed', {
               outcome: 'success',
               tool_calls: stats?.tools ?? 0,
               duration_ms: stats?.start ? Date.now() - stats.start : 0,
+            })
+            // The first answer after meeting the connect prompt: the moment
+            // the whole "ask first, connect second" flow exists for.
+            const promptAt = promptAtRef.current
+            if (promptAt === null || isError || isAbort) return
+            promptAtRef.current = null
+            const provider = resolveAiProvider(depsRef.current.pluginManager)
+            if (!provider) return
+            track('ai_first_answer', {
+              plugin_id: provider.manifest.id,
+              seconds_since_prompt: Math.round((Date.now() - promptAt) / 1000),
             })
           },
         }),
@@ -508,7 +531,18 @@ function AssistantConversationInner({
   )
 
   const handleSend = useCallback(
-    (text: string) => {
+    (text: string, origin: 'message' | 'starter' | 'seed' = 'message') => {
+      // No AI connected: keep the question in the thread and show the
+      // connect card under it. It is sent by itself once a provider
+      // connects. A second message replaces the first rather than queueing
+      // behind it, because here it is a rephrasing, not a follow-up.
+      if (!aiConnectedRef.current) {
+        if (promptAtRef.current === null) promptAtRef.current = Date.now()
+        track('ai_connect_prompt_shown', { surface, trigger: origin })
+        jumpToLatest()
+        setQueued(text)
+        return
+      }
       // A typed message while a question is open answers it. Sending a
       // fresh turn instead would leave the tool call dangling, and a
       // conversation with a dangling call cannot be continued at all.
@@ -517,7 +551,11 @@ function AssistantConversationInner({
         answerQuestion(pendingQuestion.toolCallId, text)
         return
       }
-      if (status !== 'ready') {
+      // A failed run is over, not in flight. Queueing behind it parked the
+      // message for good (nothing flushes from `error`), and with a
+      // provider of the user's own a failed run is an ordinary event: a
+      // revoked key, an empty balance. The next message just goes.
+      if (status !== 'ready' && status !== 'error') {
         track('assistant_message_queued')
         // The queued turn renders at the end of the thread. Parking the
         // view above it would show nothing for the message they just
@@ -528,19 +566,30 @@ function AssistantConversationInner({
       }
       send(text)
     },
-    [send, status, pendingQuestion, answerQuestion, jumpToLatest, setQueued],
+    [
+      send,
+      status,
+      pendingQuestion,
+      answerQuestion,
+      jumpToLatest,
+      setQueued,
+      surface,
+    ],
   )
   handleSendRef.current = handleSend
 
   // Flush when the run is genuinely over, not merely idle. A parked
   // approval or question also reads as `ready`, and sending there would
   // strand the tool call the run is waiting on.
+  // A run that failed is over too: a message queued behind it goes once,
+  // rather than sitting under an error that only Retry could clear.
   const parked = pendingQuestion !== null || hasParkedToolCall(messages)
+  const runOver = status === 'ready' || status === 'error'
   useEffect(() => {
-    if (queued === null || status !== 'ready' || parked) return
+    if (queued === null || !runOver || parked || !aiConnected) return
     setQueued(null)
     send(queued)
-  }, [queued, status, parked, send])
+  }, [queued, runOver, parked, send, aiConnected, setQueued])
 
   // A surface asked the assistant something. Consumed once. A seed that
   // does not send lands in the composer instead, so a "Build with AI"
@@ -556,7 +605,7 @@ function AssistantConversationInner({
     const taken = consumeSeed()
     if (!taken || !taken.prompt.trim()) return
     if (taken.send) {
-      handleSend(taken.prompt)
+      handleSend(taken.prompt, 'seed')
       return
     }
     setComposerSeed((previous) => ({
@@ -768,6 +817,11 @@ function AssistantConversationInner({
   }, [chart, t])
 
   const billingErrorCode = parseBillingErrorCode(error?.message)
+  // Whose refusal is it. With the user's own provider the useful errors are
+  // the provider's, and "try again" is the wrong advice for most of them.
+  const providerErrorKind: AiProviderErrorKind | null =
+    error && !billingErrorCode ? classifyProviderError(error) : null
+  const providerName = activeProvider ? pluginTitle(activeProvider) : null
   const trackedErrorRef = useRef<unknown>(null)
   useEffect(() => {
     if (!error || trackedErrorRef.current === error) return
@@ -778,6 +832,14 @@ function AssistantConversationInner({
       tool_calls: stats?.tools ?? 0,
       duration_ms: stats?.start ? Date.now() - stats.start : 0,
     })
+    const provider = resolveAiProvider(depsRef.current.pluginManager)
+    const kind = classifyProviderError(error)
+    if (provider && kind !== 'unknown') {
+      track('ai_provider_error_shown', {
+        plugin_id: provider.manifest.id,
+        kind,
+      })
+    }
   }, [error, conversationId])
 
   return (
@@ -790,11 +852,18 @@ function AssistantConversationInner({
         // they were only ever shown on an empty thread anyway, and there
         // they are an invitation rather than another strip of chrome.
         quickActions={quickActions}
-        onQuickAction={handleSend}
+        onQuickAction={(text) => handleSend(text, 'starter')}
         starterContext={chart ? 'chart' : 'global'}
         queued={queued}
         jumpSignal={jumpSignal}
         onRegenerate={status === 'ready' ? handleRegenerate : undefined}
+        aiConnected={aiConnected}
+        surface={surface}
+        onConnect={() => {
+          if (promptAtRef.current === null) promptAtRef.current = Date.now()
+          track('ai_connect_prompt_shown', { surface, trigger: 'manual' })
+          openAiSetup({ target: 'home', surface })
+        }}
       />
       {error ? (
         <div className="shrink-0 px-3 pb-1">
@@ -802,20 +871,47 @@ function AssistantConversationInner({
             <BillingErrorNotice code={billingErrorCode} />
           ) : (
             // A failed run used to be a dead end: the prompt was gone and
-            // the only way forward was to type it again.
-            <div className="text-destructive bg-destructive/10 flex items-center gap-2 rounded-[10px] px-3 py-2 text-xs">
-              <span className="min-w-0 flex-1">
-                {t('assistantDock.genericError')}
+            // the only way forward was to type it again. Now it names the
+            // cause when the provider gave one, and puts the fix beside it.
+            <div
+              className="text-destructive bg-destructive/10 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] px-3 py-2 text-xs"
+              data-testid="assistant-error"
+              data-error-kind={providerErrorKind ?? undefined}
+            >
+              <span className="min-w-0 flex-1 basis-40">
+                {providerErrorKind && providerErrorKind !== 'unknown'
+                  ? providerErrorText(
+                      providerErrorKind,
+                      providerName ?? t('aiConnect.providerError.yourProvider'),
+                      t,
+                    )
+                  : t('assistantDock.genericError')}
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:text-destructive h-6 shrink-0 gap-1 rounded-[6px] px-2 text-[11px]"
-                onClick={handleRegenerate}
-              >
-                <RefreshCw className="size-3" />
-                {t('copilot.retry')}
-              </Button>
+              <div className="flex shrink-0 items-center gap-1">
+                {providerErrorKind && providerErrorKind !== 'unknown' ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive h-6 shrink-0 gap-1 rounded-[6px] px-2 text-[11px]"
+                    onClick={() => openAiSetup({ target: 'home', surface })}
+                  >
+                    <Plug className="size-3" />
+                    {providerErrorKind === 'auth' ||
+                    providerErrorKind === 'model'
+                      ? t('aiConnect.providerError.fix')
+                      : t('aiConnect.chip.switch')}
+                  </Button>
+                ) : null}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive hover:text-destructive h-6 shrink-0 gap-1 rounded-[6px] px-2 text-[11px]"
+                  onClick={handleRegenerate}
+                >
+                  <RefreshCw className="size-3" />
+                  {t('copilot.retry')}
+                </Button>
+              </div>
             </div>
           )}
         </div>
@@ -824,7 +920,9 @@ function AssistantConversationInner({
         onSend={handleSend}
         status={status}
         onStop={stop}
-        queued={queued !== null}
+        // A question held for want of an AI can be replaced by a rephrasing,
+        // so the composer only refuses a second message during a real run.
+        queued={queued !== null && aiConnected}
         seedText={composerSeed.text}
         seedSignal={composerSeed.signal}
         placeholder={
@@ -849,6 +947,9 @@ function AssistantMessageList({
   queued,
   jumpSignal,
   onRegenerate,
+  aiConnected,
+  surface,
+  onConnect,
 }: {
   messages: Array<UIMessage>
   status: string
@@ -862,6 +963,11 @@ function AssistantMessageList({
    * they had scrolled to. */
   jumpSignal: number
   onRegenerate?: () => void
+  /** False while no provider resolves: the list then carries the connect card. */
+  aiConnected: boolean
+  surface: Extract<AiConnectSurface, 'dock' | 'mobile'>
+  /** Open the connect dialog from the empty screen's hint. */
+  onConnect: () => void
 }) {
   const { t } = useTranslation()
   const isStreaming = status === 'streaming' || status === 'submitted'
@@ -884,7 +990,9 @@ function AssistantMessageList({
     scrollToBottom()
   }, [jumpSignal, scrollToBottom])
 
-  if (messages.length === 0) {
+  // A question held for want of an AI is a thread of one: it must be on
+  // screen, with the card under it, not hidden behind the empty state.
+  if (messages.length === 0 && queued === null) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-5 py-6 text-center">
         <AiOrb size="46px" animationDuration={22} state="idle" />
@@ -926,6 +1034,24 @@ function AssistantMessageList({
             </button>
           ))}
         </div>
+        {/* Nothing is locked: the starters and the composer work, and the
+            question is kept while the AI is connected. This line only says
+            what will happen, and offers the same door without typing. */}
+        {!aiConnected ? (
+          <p
+            className="text-muted-foreground max-w-[320px] text-[11px] leading-relaxed"
+            data-testid="ai-empty-hint"
+          >
+            {t('aiConnect.emptyHint')}{' '}
+            <button
+              type="button"
+              onClick={onConnect}
+              className="text-foreground underline underline-offset-2"
+            >
+              {t('aiConnect.title')}
+            </button>
+          </p>
+        ) : null}
       </div>
     )
   }
@@ -956,7 +1082,12 @@ function AssistantMessageList({
               }
             />
           ))}
-          {queued !== null ? <QueuedTurn text={queued} /> : null}
+          {queued !== null ? (
+            <QueuedTurn text={queued} waitingForAi={!aiConnected} />
+          ) : null}
+          {!aiConnected ? (
+            <AiConnectCard surface={surface} hasQuestion={queued !== null} />
+          ) : null}
           {isStreaming ? <TypingIndicator /> : null}
         </div>
       </div>
@@ -966,7 +1097,7 @@ function AssistantMessageList({
           says which of the two situations you are in: the thread simply
           moved on without you, or something new is waiting down there. The
           second reads louder because it is the one worth interrupting for. */}
-      {!isPinned && messages.length > 0 ? (
+      {!isPinned && (messages.length > 0 || queued !== null) ? (
         <button
           type="button"
           onClick={() => scrollToBottom()}
@@ -993,7 +1124,14 @@ function AssistantMessageList({
  * real turn that has not left yet, so it looks like one and says plainly
  * that it is waiting.
  */
-function QueuedTurn({ text }: { text: string }) {
+function QueuedTurn({
+  text,
+  waitingForAi,
+}: {
+  text: string
+  /** Held because no AI is connected, not because a run is in flight. */
+  waitingForAi: boolean
+}) {
   const { t } = useTranslation()
   return (
     <div className="flex min-w-0 flex-col items-end gap-1">
@@ -1002,7 +1140,7 @@ function QueuedTurn({ text }: { text: string }) {
       </div>
       <p className="text-muted-foreground flex items-center gap-1 text-[10px]">
         <Clock className="size-2.5" />
-        {t('copilot.queued')}
+        {waitingForAi ? t('aiConnect.waiting') : t('copilot.queued')}
       </p>
     </div>
   )
@@ -1025,6 +1163,50 @@ function TypingIndicator() {
       ))}
     </div>
   )
+}
+
+/** The hosted-AI gates' way round: connect your own instead. */
+function ConnectAiButton({
+  surface,
+}: {
+  surface: Extract<AiConnectSurface, 'dock' | 'mobile'>
+}) {
+  const { t } = useTranslation()
+  const open = useAiSetupStore((state) => state.open)
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => open({ target: 'home', surface })}
+    >
+      <Plug className="size-3.5" />
+      {t('aiConnect.title')}
+    </Button>
+  )
+}
+
+/**
+ * One sentence per kind, as whole literals so the i18n audit can see them.
+ * `unknown` never reaches here: it keeps the generic line.
+ */
+function providerErrorText(
+  kind: Exclude<AiProviderErrorKind, 'unknown'>,
+  provider: string,
+  t: (key: string, values?: Record<string, unknown>) => string,
+): string {
+  switch (kind) {
+    case 'auth':
+      return t('aiConnect.providerError.auth', { provider })
+    case 'quota':
+      return t('aiConnect.providerError.quota', { provider })
+    case 'rate-limit':
+      return t('aiConnect.providerError.rateLimit', { provider })
+    case 'model':
+      return t('aiConnect.providerError.model', { provider })
+    case 'network':
+      return t('aiConnect.providerError.network', { provider })
+  }
 }
 
 /** Every text part of a message, joined. What a title is written from. */

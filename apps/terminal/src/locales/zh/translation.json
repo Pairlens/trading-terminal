@@ -912,7 +912,7 @@
     "account": {
       "status": "最后一步",
       "title": "保持同步？",
-      "sub": "可选：前面你看到的一切无需账户即可使用。账户会带来托管 AI 助手和跨设备同步。你的密钥始终留在这台设备上。",
+      "sub": "可选：前面你看到的一切无需账户即可使用。账户会带来跨设备同步和社区工作区。你的密钥始终留在这台设备上。",
       "benefits": {
         "ai": {
           "title": "AI 助手与研究",
@@ -1593,7 +1593,7 @@
         },
         "plugins": {
           "title": "插件",
-          "description": "你启用了哪些插件、它们的设置以及你固定的服务商。设置也包括你在插件自己的设置里填过的 API 密钥，比如 AI 服务商的密钥。交易所 API 密钥和钱包密钥永远不包含在内，它们留在你的钥匙串里。固定的服务商只保存在账号里，关掉后它们只在应用退出前有效。"
+          "description": "你启用了哪些插件、它们的设置以及你固定的服务商。API 密钥永远不包含在内，AI 服务商的密钥也一样：它们留在各自的设备上，所以新设备会再次向你索要。固定的服务商只保存在账号里，关掉后它们只在应用退出前有效。"
         },
         "assistant": {
           "title": "助手对话",
@@ -2439,9 +2439,6 @@
     "authRequiredTitle": "登录后使用助手",
     "authRequiredDescription": "助手运行在 Pairlens Intelligence 上，也可以使用你自己的服务商密钥。",
     "upgradeRequiredDescription": "把 Intelligence 加入你的套餐，或连接你自己的服务商密钥。",
-    "unavailableTitle": "助手不可用",
-    "unavailableDescription": "没有启用任何 AI 提供方。连接一个即可开始。",
-    "goToPlugins": "打开插件商店",
     "suggest": {
       "chart": "分析 {{pair}} 的图表",
       "predictionEvent": "分析此事件",
@@ -4080,8 +4077,8 @@
         "description": "核心交易终端：图表、订单簿、开仓、市场发现和自选列表"
       },
       "pairlens-intelligence": {
-        "title": "Pairlens Intelligence",
-        "description": "由 Pairlens 后端提供支持的 AI 推理、标的发现、资讯流和市场情报"
+        "title": "Pairlens Cloud",
+        "description": "由 Pairlens Cloud 提供的标的发现、搜索、代码图标、新闻源和清算数据。"
       },
       "pairlens-community": {
         "title": "Pairlens Community",
@@ -4350,6 +4347,18 @@
       "memecoin-data-provider": {
         "title": "迷因币数据源",
         "description": "来自免密钥公开数据源的 Launchpad 代币：新铸造与绑定曲线进度来自 Jupiter，大市值迷因币来自 CoinGecko。不需要 API key，也不经过我们的服务器：每一次请求都计在发起它的浏览器上。"
+      },
+      "xai-inference": {
+        "title": "xAI (Grok)",
+        "description": "用你自己的密钥通过 xAI API 使用 Grok 模型。请求从这台设备直接发往 xAI。"
+      },
+      "gemini-inference": {
+        "title": "Google Gemini",
+        "description": "用你在 Google AI Studio 获取的密钥通过 Gemini API 使用 Gemini 模型（有免费额度）。请求从这台设备直接发往 Google。"
+      },
+      "local-inference": {
+        "title": "本地或自定义模型",
+        "description": "在你自己机器上运行的模型（Ollama、LM Studio），或任何兼容 OpenAI 的服务器。除非你设置的地址指向别处，否则没有任何数据离开设备。"
       }
     },
     "families": {
@@ -4358,8 +4367,8 @@
         "description": "终端本身：图表、订单簿、下单和工作区工具。"
       },
       "intelligence": {
-        "label": "智能",
-        "description": "托管 AI、标的发现、新闻和市场情报。"
+        "label": "Pairlens Cloud",
+        "description": "标的发现、搜索、图标、新闻和清算数据。"
       },
       "cexSpot": {
         "label": "加密货币交易所",
@@ -4379,7 +4388,7 @@
       },
       "aiByok": {
         "label": "AI 提供方",
-        "description": "自带密钥的语言模型与网页搜索。"
+        "description": "用你自己的账号使用语言模型与网页搜索：API 密钥、OpenRouter 登录或本地模型。"
       },
       "themes": {
         "label": "主题",
@@ -5895,23 +5904,13 @@
     "managePlugin": "管理插件"
   },
   "aiProviders": {
-    "title": "配置你自己的 AI",
-    "description": "连接你已有的密钥。每次请求都会从这台设备直接发往你选择的服务商。",
-    "useOwnKey": "配置你自己的 AI",
     "connect": "连接",
     "connected": "已连接",
     "connectedToast": "已连接 {{provider}}。AI 已就绪。",
     "getKey": "获取密钥",
-    "keyStorageNote": "你的密钥保存在这台设备上，只会发送给该服务商。Pairlens 永远不会收到它。",
     "noneInstalled": "此步骤尚未安装服务商插件。可在插件页面添加。",
-    "stepModel": "AI 模型",
     "stepSearch": "网页搜索",
-    "required": "必需",
-    "optional": "可选",
-    "modelHint": "负责生成回答的服务商。选择一个并粘贴密钥。",
     "searchHint": "可选。让研究报告和回答基于实时网络来源。没有它 AI 也能工作。",
-    "done": "完成",
-    "notConnected": "未连接",
     "manage": "管理服务商"
   },
   "geoRestriction": {
@@ -7118,5 +7117,96 @@
       "closeImage": "关闭图片"
     },
     "sortBy": "排序方式"
+  },
+  "aiConnect": {
+    "title": "连接你自己的 AI",
+    "description": "助手使用你已有的 AI 账号运行。请求从这台设备直接发往你选择的服务商，Pairlens 不为此收取任何费用。",
+    "openrouter": {
+      "title": "用 OpenRouter 登录",
+      "description": "一次登录即可使用各大实验室的数百个模型。无需复制密钥。",
+      "waitingTitle": "在 OpenRouter 标签页中完成",
+      "waitingBody": "在那里批准请求，这个窗口会自动继续。",
+      "blocked": "浏览器拦截了新标签页。请用下面的按钮打开 OpenRouter。",
+      "reopen": "打开 OpenRouter",
+      "pasteBody": "OpenRouter 已在浏览器中打开。批准请求，复制它显示的代码，然后粘贴到这里。",
+      "codeLabel": "OpenRouter 的代码",
+      "expired": "这次登录已过期。代码有效期十分钟，且只能用一次。请重新开始。",
+      "failed": "OpenRouter 没有完成登录。请重试，或改为粘贴 API 密钥。"
+    },
+    "key": {
+      "title": "粘贴 API 密钥",
+      "description": "OpenAI、Anthropic、Google Gemini、xAI (Grok)、Groq、DeepSeek 或 OpenRouter。"
+    },
+    "keysDescription": "选择一个服务商并粘贴它的密钥。密钥会在保存前验证。",
+    "local": {
+      "title": "使用本地或自定义模型",
+      "description": "Ollama、LM Studio 或任何兼容 OpenAI 的服务器。使用本地模型时，没有任何数据离开你的机器。",
+      "guide": "设置指南"
+    },
+    "answering": "正在使用",
+    "use": "使用",
+    "edit": "编辑",
+    "searchConnected": "网页搜索：{{provider}}",
+    "searchAdd": "添加网页搜索",
+    "subscriptionHint": "我能用自己的 ChatGPT、Claude 或 Grok 订阅吗？",
+    "freeTier": "有免费额度",
+    "storage": {
+      "keychain": "保存在这台电脑的钥匙串里，只会发送给 {{provider}}。Pairlens 永远不会收到它。",
+      "vault": "加密保存在这台设备上你的保险库里，只会发送给 {{provider}}。Pairlens 永远不会收到它。",
+      "device": "未加密地保存在这个浏览器里，只会发送给 {{provider}}。Pairlens 永远不会收到它。",
+      "local": "保存在这台设备上。请求只会发往上面的地址。",
+      "protect": "用保险库保护它"
+    },
+    "vaultLocked": "你的保险库已锁定，所以无法读取或替换已保存的密钥。",
+    "error": {
+      "badUrl": "请输入以 http:// 或 https:// 开头的完整地址。",
+      "desktopHttp": "桌面应用只能访问这台电脑上的未加密 http:// 地址。访问其他机器请使用 https:// 地址。",
+      "desktopReload": "现已允许访问 {{host}}。重启 Pairlens 使其生效，然后再连接一次。",
+      "rejected": "{{provider}} 没有接受这个密钥。请检查它是否完整复制、是否仍然有效。",
+      "rejectedDetail": "{{provider}} 没有接受这个密钥：{{detail}}",
+      "unreachable": "这个地址没有响应。请检查服务器是否在运行、地址是否正确。",
+      "unreachableBrowser": "浏览器无法访问这个地址。请检查服务器是否在运行，并且允许来自 {{origin}} 的请求。",
+      "noModels": "服务器有响应，但没有列出任何模型。请加载一个模型，或输入模型名称。"
+    },
+    "card": {
+      "title": "连接一个 AI 来获得回答",
+      "body": "你的问题已保留，一旦连接上 AI 就会发送。Pairlens 不运行自己的 AI，也不为此收费。",
+      "privacy": "请求从这台设备直接发往你的服务商。",
+      "lockedTitle": "你的 AI 密钥已锁定",
+      "lockedBody": "你的 AI 服务商密钥在保险库里。解锁后即可继续。"
+    },
+    "waiting": "等待连接 AI",
+    "emptyHint": "还没有连接任何 AI。",
+    "chip": {
+      "none": "连接 AI",
+      "label": "AI 服务商：{{provider}}",
+      "switch": "切换 AI"
+    },
+    "providerError": {
+      "auth": "{{provider}} 拒绝了你的密钥。它可能已被撤销、输入有误或已过期。",
+      "quota": "你的 {{provider}} 账号余额用完或超出了限额。请到那边充值，或切换到其他 AI。",
+      "rateLimit": "{{provider}} 正在限制你账号的请求频率。稍等片刻再重试，或切换到其他 AI。",
+      "model": "{{provider}} 不提供当前设置的模型。请在它的设置里选择其他模型。",
+      "network": "无法连接 {{provider}}。请检查你的网络，或服务器是否在运行。",
+      "fix": "修正设置",
+      "yourProvider": "你的 AI 服务商"
+    },
+    "settings": {
+      "title": "你的 AI",
+      "description": "助手、研究以及其他所有 AI 功能都使用你在这里连接的服务商运行。请求从这台设备直接发往它，Pairlens 不为 AI 收取任何费用。",
+      "unprotected": "AI 密钥未加密地保存在这个浏览器里。任何能打开这个浏览器配置文件的人都能读取它们。"
+    },
+    "callback": {
+      "working": "正在完成登录...",
+      "done": "OpenRouter 已连接",
+      "doneBody": "你可以关闭这个标签页并回到 Pairlens。",
+      "invalid": "这个登录链接已失效",
+      "invalidBody": "它已过期、已被使用，或是在另一个浏览器中发起的。请回到 Pairlens 重新开始登录。",
+      "back": "打开 Pairlens"
+    },
+    "legacyPlan": {
+      "title": "你的 {{plan}} 套餐仍然有效",
+      "body": "助手现在使用你在上面连接的 AI 运行，Pairlens 不再为你运行 AI。你可以在账单门户中取消这个套餐。"
+    }
   }
 }

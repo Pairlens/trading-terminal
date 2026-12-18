@@ -21,6 +21,22 @@ import {
   createOpenrouterInferencePlugin,
   openrouterInferenceManifest,
 } from '../openrouter-inference'
+import {
+  createXaiInferencePlugin,
+  xaiInferenceManifest,
+} from '../xai-inference'
+import {
+  createGeminiInferencePlugin,
+  geminiInferenceManifest,
+} from '../gemini-inference'
+import {
+  createLocalInferencePlugin,
+  localInferenceManifest,
+} from '../local-inference'
+import type {
+  PluginInstance,
+  PluginManifest,
+} from '@pairlens/plugin-system/types'
 
 // The bundled inference plugins are all statically imported by the terminal's
 // bootstrap bundle, so an AI SDK imported at their module level lands in the
@@ -34,7 +50,13 @@ import {
 // and it would break silently, because `await` on a plain value works and the
 // bundle regression only shows up in a build.
 
-const PROVIDERS = [
+const PROVIDERS: Array<{
+  name: string
+  create: (manifest: PluginManifest) => PluginInstance
+  manifest: PluginManifest
+  /** What `initialize` is given. Defaults to a key, which is all most need. */
+  config?: Record<string, unknown>
+}> = [
   {
     name: 'anthropic',
     create: createAnthropicInferencePlugin,
@@ -60,13 +82,30 @@ const PROVIDERS = [
     create: createOpenrouterInferencePlugin,
     manifest: openrouterInferenceManifest,
   },
+  {
+    name: 'xai',
+    create: createXaiInferencePlugin,
+    manifest: xaiInferenceManifest,
+  },
+  {
+    name: 'gemini',
+    create: createGeminiInferencePlugin,
+    manifest: geminiInferenceManifest,
+  },
+  {
+    // No key and no default model: the address and the model are the config.
+    name: 'local',
+    create: createLocalInferencePlugin,
+    manifest: localInferenceManifest,
+    config: { baseUrl: 'http://localhost:11434/v1', model: 'llama3.2' },
+  },
 ]
 
 describe('bundled inference plugins load their AI SDK lazily', () => {
-  for (const { name, create, manifest } of PROVIDERS) {
+  for (const { name, create, manifest, config } of PROVIDERS) {
     test(`${name}: getLanguageModel is async and resolves to a model`, async () => {
       const plugin = create(manifest)
-      await plugin.initialize?.({ apiKey: 'test-key-not-used' })
+      await plugin.initialize?.(config ?? { apiKey: 'test-key-not-used' })
 
       const pending = plugin.getLanguageModel?.()
       expect(pending).toBeInstanceOf(Promise)
