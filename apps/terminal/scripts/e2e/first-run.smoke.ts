@@ -146,7 +146,7 @@ test.describe('phone', () => {
     page,
   }) => {
     await checklist(page)
-      .getByText(/^Sign in for sync/)
+      .getByText(/^Sign in to sync/)
       .tap()
     await page.getByPlaceholder('you@example.com').fill(email)
     await expect(page).toHaveURL('/sign-in')
