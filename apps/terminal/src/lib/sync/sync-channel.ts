@@ -22,6 +22,8 @@ const hydrateListeners = new Set<Listener>()
 // backends, and the cached theme CSS is large and re-derived per window.
 function isBridgeBlocked(key: string): boolean {
   if (key === 'theme.cachedCss') return true
+  // Plugin secrets (AI provider keys) in a browser with no vault.
+  if (key === 'plugin-secrets') return true
   // The terminal lock has its own cross-window channel; keeping its keys off
   // this one means a hydrate event can never move lock state.
   if (key.startsWith('security.')) return true

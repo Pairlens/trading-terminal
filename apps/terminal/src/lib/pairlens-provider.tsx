@@ -75,6 +75,16 @@ import {
 } from '@/lib/plugins/plugin-ledger'
 import { remotePanelsFor } from '@/components/remote-ui/remote-panel-factory'
 import {
+  registerSecretFields,
+  secretFieldsOf,
+  setSecretManifestLookup,
+  stripSecretConfig,
+} from '@/lib/plugins/plugin-secret-fields'
+import {
+  settlePluginSecrets,
+  startPluginSecretsSync,
+} from '@/lib/plugins/plugin-secrets'
+import {
   listLocalPluginIds,
   readLocalPlugin,
 } from '@/lib/plugins/local-plugin-store'
@@ -1214,6 +1224,61 @@ export function PairlensProvider({
         .catch(() => {})
     })
 
+    // ── Secret config fields ──────────────────────────────────────
+    // Which fields are secret has to be known before anything writes the
+    // ledger or talks to the server, so the bundled manifests are registered
+    // here and run-time plugins are looked up in the manager as they install.
+    for (const { manifest } of BOOTSTRAP_PLUGINS) registerSecretFields(manifest)
+    setSecretManifestLookup(
+      (pluginId) =>
+        manager.getInstalledPlugins().find((p) => p.manifest.id === pluginId)
+          ?.manifest,
+    )
+
+    /**
+     * Activate the enabled plugins that could not start because their key was
+     * unreadable: the vault was sealed at boot, or the key was only just moved
+     * out of the ledger. Idempotent, and a no-op for everything already up.
+     */
+    const activateWaitingForSecrets = async () => {
+      let changed = false
+      for (const entry of getInstallableEntries()) {
+        if (!entry.enabled || secretFieldsOf(entry.pluginId).size === 0) {
+          continue
+        }
+        const plugin = manager
+          .getInstalledPlugins()
+          .find((p) => p.manifest.id === entry.pluginId)
+        if (!plugin || plugin.status === 'active') continue
+        try {
+          await manager.activatePlugin(
+            entry.pluginId,
+            buildActivationConfig(entry.pluginId, entry.config),
+          )
+          changed = true
+        } catch {
+          // Still missing its key, or the key was refused. Stays off.
+        }
+        if (destroyed) return
+      }
+      if (changed) notifyPluginStateChange()
+    }
+    // One at a time, and never alongside boot's own activation loop: two
+    // passes over the same plugin would initialize it twice.
+    let bootFinished = false
+    let waitingPass: Promise<void> = Promise.resolve()
+    const queueWaitingPass = (): Promise<void> => {
+      waitingPass = waitingPass.then(
+        activateWaitingForSecrets,
+        activateWaitingForSecrets,
+      )
+      return waitingPass
+    }
+    const stopSecretsSync = startPluginSecretsSync(() => {
+      if (destroyed || !bootFinished) return
+      void queueWaitingPass()
+    })
+
     const setup = async () => {
       if (activatedRef.current) return
 
@@ -1364,6 +1429,16 @@ export function PairlensProvider({
 
       if (destroyed) return
 
+      // ── 1d. Plugin secrets ────────────────────────────────────────
+      // Read the stored keys into memory, and move any that an older build
+      // left in the ledger (plain text, synced) into the keychain or the
+      // vault. Before the server merge below, so a ledger copy is rescued
+      // rather than overwritten, and before any activation, so a plugin
+      // starts with its key. Never throws: a sealed vault is picked up by
+      // `startPluginSecretsSync` when it opens.
+      await settlePluginSecrets()
+      if (destroyed) return
+
       // ── 2. Fetch saved states, pins, entitlements (parallel) ──────
       const isSignedIn = !!sessionRef.current
       const emptyStates = [] as Array<{
@@ -1408,7 +1483,14 @@ export function PairlensProvider({
           const entry = ledger[s.pluginId]
           if (!entry || entry.tombstoned) continue
           entry.enabled = s.enabled
-          entry.config = s.config
+          // The server's copy never carries a secret (`api.getPluginStates`
+          // drops them) and must not erase one the ledger is still holding
+          // for a sealed vault, so those fields survive the assignment.
+          const kept: Record<string, unknown> = {}
+          for (const field of secretFieldsOf(s.pluginId)) {
+            if (field in entry.config) kept[field] = entry.config[field]
+          }
+          entry.config = { ...stripSecretConfig(s.pluginId, s.config), ...kept }
         }
         saveLedger(ledger)
       }
@@ -1434,8 +1516,10 @@ export function PairlensProvider({
         const e = ledgerSnapshot[id]
         return !!e && !e.tombstoned && e.enabled
       }
+      // Every activation below goes through `buildActivationConfig`, which is
+      // also what fills in the plugin's stored secrets.
       const cfgOf = (id: string): Record<string, unknown> =>
-        ledgerSnapshot[id]?.config ?? {}
+        buildActivationConfig(id, ledgerSnapshot[id]?.config ?? {})
 
       // Boot activates through the same `buildActivationConfig` as every other
       // path (toggles, config saves, bundled reinstall), so a plugin brought
@@ -1443,10 +1527,7 @@ export function PairlensProvider({
       // pairlens-core
       if (isEnabled('pairlens-core')) {
         try {
-          await manager.activatePlugin(
-            'pairlens-core',
-            buildActivationConfig('pairlens-core', cfgOf('pairlens-core')),
-          )
+          await manager.activatePlugin('pairlens-core', cfgOf('pairlens-core'))
         } catch {
           // Activation failed — leave installed
         }
@@ -1458,10 +1539,7 @@ export function PairlensProvider({
         try {
           await manager.activatePlugin(
             'pairlens-intelligence',
-            buildActivationConfig(
-              'pairlens-intelligence',
-              cfgOf('pairlens-intelligence'),
-            ),
+            cfgOf('pairlens-intelligence'),
           )
         } catch {
           // Activation failed — leave installed
@@ -1474,10 +1552,7 @@ export function PairlensProvider({
         try {
           await manager.activatePlugin(
             'pairlens-community',
-            buildActivationConfig(
-              'pairlens-community',
-              cfgOf('pairlens-community'),
-            ),
+            cfgOf('pairlens-community'),
           )
         } catch {
           // Activation failed — leave installed
@@ -1544,10 +1619,14 @@ export function PairlensProvider({
         // Skip plugins that aren't actually installed into the manager
         const installed = manager
           .getInstalledPlugins()
-          .some((p) => p.manifest.id === entry.pluginId)
+          .find((p) => p.manifest.id === entry.pluginId)
         if (!installed) continue
+        if (installed.status === 'active') continue
         try {
-          await manager.activatePlugin(entry.pluginId, entry.config)
+          await manager.activatePlugin(
+            entry.pluginId,
+            buildActivationConfig(entry.pluginId, entry.config),
+          )
         } catch (err) {
           // Plugin activation failed — skip, don't block boot
           console.warn(
@@ -1561,6 +1640,13 @@ export function PairlensProvider({
       // derived UI (theme picker, capability pins) sees plugins activated here
       // (e.g. registry-installed themes restored from cache).
       notifyPluginStateChange()
+
+      // The vault may have opened while the loop above was running, in which
+      // case the secrets path stood down (boot was not finished) and a plugin
+      // it would have started is still off.
+      bootFinished = true
+      await queueWaitingPass()
+      if (destroyed) return
 
       // ── 10. Start background update scheduler ────────────────────
       if (!destroyed) {
@@ -1646,6 +1732,8 @@ export function PairlensProvider({
       destroyed = true
       activatedRef.current = false
       manager.removeLifecycleListener(lifecycleListener)
+      stopSecretsSync()
+      setSecretManifestLookup(null)
       stopScriptsSub()
       stopUpdateScheduler?.()
       stopLeaderSub?.()

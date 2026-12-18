@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { getLedgerEntry } from './plugin-ledger'
+import { withStoredSecrets } from './plugin-secrets'
 import type { PluginManifest } from '@pairlens/plugin-system'
 import i18n from '@/lib/i18n'
 import { localizedText } from '@/lib/plugin-text'
 
 /**
- * Required config fields (declared in the manifest) that have no value in the
- * device ledger. A plugin with unmet required config cannot activate — e.g.
+ * Required config fields (declared in the manifest) that have no value on
+ * this device: neither in the ledger nor, for a secret field, in the secret
+ * store. A plugin with unmet required config cannot activate — e.g.
  * BYOK inference plugins without an API key — and the UI should say so
  * instead of showing a bare "disabled".
  */
@@ -16,7 +18,10 @@ export function missingRequiredConfig(manifest: PluginManifest): Array<{
   label: string
   secret: boolean
 }> {
-  const config = getLedgerEntry(manifest.id)?.config ?? {}
+  const config = withStoredSecrets(
+    manifest.id,
+    getLedgerEntry(manifest.id)?.config ?? {},
+  )
   const missing: Array<{ key: string; label: string; secret: boolean }> = []
   for (const [key, field] of Object.entries(manifest.config)) {
     if (!field.required) continue

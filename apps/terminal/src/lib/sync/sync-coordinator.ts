@@ -34,6 +34,7 @@ import type { SyncDomainId } from './sync-domains'
 import { handleUnauthorized } from '@/lib/api'
 import { APP_SERVER_CREDENTIALS } from '@/lib/auth-client'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
+import { stripSecretConfig } from '@/lib/plugins/plugin-secret-fields'
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error'
 
@@ -555,7 +556,9 @@ export class SyncCoordinator {
             body: JSON.stringify({
               pluginId: entry.pluginId,
               enabled: entry.enabled,
-              config: entry.config,
+              // The ledger holds no secrets, but an entry written by an
+              // older build may until its migration runs. Never upload one.
+              config: stripSecretConfig(entry.pluginId, entry.config),
             }),
           }),
         ),

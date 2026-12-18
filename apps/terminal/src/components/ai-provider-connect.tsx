@@ -66,11 +66,11 @@ import { useAiSetupStore } from '@/stores/ai-setup-store'
 import { useLocalized } from '@/lib/plugin-text'
 import { buildActivationConfig } from '@/lib/plugins/official-config'
 import { isByokProvider } from '@/lib/plugins/byok-providers'
+import { getLedgerEntry, setLedgerEnabled } from '@/lib/plugins/plugin-ledger'
 import {
-  getLedgerEntry,
-  setLedgerConfig,
-  setLedgerEnabled,
-} from '@/lib/plugins/plugin-ledger'
+  persistPluginConfig,
+  withStoredSecrets,
+} from '@/lib/plugins/plugin-secrets'
 
 /**
  * Where each bundled provider mints keys. A manifest only carries `homepage`
@@ -165,7 +165,11 @@ export function AiProviderConnectDialog({
   const modelConnected = models.some((p) => p.connected)
 
   const openProvider = useCallback((provider: ByokProvider) => {
-    const saved = getLedgerEntry(provider.manifest.id)?.config ?? {}
+    // The key is not in the ledger: it comes from the secret store.
+    const saved = withStoredSecrets(
+      provider.manifest.id,
+      getLedgerEntry(provider.manifest.id)?.config ?? {},
+    )
     const next: Record<string, unknown> = {}
     for (const [key, field] of Object.entries(provider.manifest.config)) {
       next[key] =
@@ -226,7 +230,14 @@ export function AiProviderConnectDialog({
       const config: Record<string, unknown> = {}
       for (const [key, field] of Object.entries(manifest.config)) {
         const value = draft[key]
-        if (!field.required && typeof value === 'string' && !value.trim()) {
+        // A secret stays in the config even when blank: that is what tells
+        // activation and the secret store "no key" rather than "the old one".
+        if (
+          !field.required &&
+          field.type !== 'secret' &&
+          typeof value === 'string' &&
+          !value.trim()
+        ) {
           continue
         }
         config[key] = value
@@ -245,11 +256,13 @@ export function AiProviderConnectDialog({
           buildActivationConfig(manifest.id, config),
         )
         setLedgerEnabled(manifest.id, true)
-        setLedgerConfig(manifest.id, config)
+        // The key goes to the keychain or the vault; only the rest is written
+        // to the ledger and offered to sync.
+        const synced = await persistPluginConfig(manifest.id, config)
         saveStateMutation.mutate({
           pluginId: manifest.id,
           enabled: true,
-          config,
+          config: synced,
         })
         notifyPluginStateChange()
         track('ai_provider_connected', {

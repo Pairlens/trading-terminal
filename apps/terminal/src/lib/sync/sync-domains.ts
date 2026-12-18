@@ -70,11 +70,15 @@ export function isTier1(key: string): boolean {
 // localStorage (Rust owns it; the key only rides the cross-window bus).
 // cloud-sync is the per-domain toggle record itself: it decides what this
 // device sends, so it has to stay a decision this device makes.
+// plugin-secrets is where a browser with no vault keeps AI provider keys
+// (lib/plugins/plugin-secrets.ts). It is written straight to localStorage and
+// never rides this bus; it is listed so a refactor cannot change that quietly.
 const BLOCKLIST = new Set([
   'theme.cachedCss',
   'custom-publisher-keys',
   'desktop.closeBehavior',
   'cloud-sync',
+  'plugin-secrets',
 ])
 
 export function isBlocked(key: string): boolean {

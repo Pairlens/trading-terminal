@@ -7,7 +7,8 @@
  * Browser: a localStorage scan for `enc.v2` values, which is exact.
  *
  * Desktop: there is no `keychain_list` command (see apps/desktop/src-tauri),
- * so the only honest answer comes from the credential and wallet indexes —
+ * so the only honest answer comes from the credential, wallet and plugin-secret
+ * indexes —
  * which are themselves vaulted, and therefore only readable while the vault
  * is unlocked. That is not a weakness of this check: removing a protector
  * already requires an unlocked vault, so the two rules hold each other up.
@@ -17,6 +18,10 @@
 import { CIPHER_V2 } from './vault-crypto'
 import { isStandalone } from '@/lib/platform'
 import { KEYCHAIN_STORAGE_PREFIX, getCredential } from '@/lib/keychain'
+import {
+  PLUGIN_SECRETS_INDEX_KEY,
+  parsePluginSecretIndex,
+} from '@/lib/plugins/plugin-secret-fields'
 
 /** Reads a slot as plaintext, or null when it is not there. */
 export type PlainReader = (key: string) => Promise<string | null>
@@ -61,6 +66,13 @@ export async function listIndexedKeys(
     keys.push(`wallet:${id}`)
     keys.push(`wallet:${id}:secret`)
   }
+
+  // Plugin secrets (AI provider keys and the like). The index already holds
+  // full slot keys. Without this, turning the desktop vault on would leave
+  // them as plaintext in the keychain under a switch that says "protected".
+  const secretIndex = await read(PLUGIN_SECRETS_INDEX_KEY)
+  if (secretIndex !== null) keys.push(PLUGIN_SECRETS_INDEX_KEY)
+  keys.push(...parsePluginSecretIndex(secretIndex))
   return keys
 }
 
@@ -100,5 +112,6 @@ export async function hasVaultedValues(): Promise<boolean> {
     import('@/stores/wallets-store'),
   ])
   if (await indexHasEntries(CREDENTIALS_INDEX_KEY)) return true
-  return await indexHasEntries(WALLETS_INDEX_KEY)
+  if (await indexHasEntries(WALLETS_INDEX_KEY)) return true
+  return await indexHasEntries(PLUGIN_SECRETS_INDEX_KEY)
 }
