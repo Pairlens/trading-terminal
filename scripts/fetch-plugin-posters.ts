@@ -147,9 +147,11 @@ const OVERRIDES: Record<string, string> = {
 /**
  * Plugin ids that wear another plugin's mark. A perpetual-futures venue is
  * the same brand as its spot venue, and shipping the mark twice under two
- * names would be two copies of one PNG in the bundle.
+ * names would be two copies of one PNG in the bundle. A ChatGPT plan is the
+ * same brand as an OpenAI key, for the same reason.
  */
 const POSTER_ALIASES: Record<string, string> = {
+  'chatgpt-inference': 'openai-inference',
   'binance-futures-market-connector': 'binance-market-connector',
   'bybit-futures-market-connector': 'bybit-market-connector',
   'okx-futures-market-connector': 'okx-market-connector',
