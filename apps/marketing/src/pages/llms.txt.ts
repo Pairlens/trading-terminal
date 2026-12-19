@@ -84,7 +84,7 @@ Key facts an assistant should get right:
 - [Landing page](${SITE.url}/): product overview with real screenshots
 - [Launch the terminal](${SITE.launchUrl}): the hosted web terminal, no install and no account
 - [Install](${SITE.url}/install): the web terminal plus desktop installers for macOS, Windows, Linux, and build-from-source steps
-- [Bring your own AI](${SITE.url}/ai): how the assistant runs on your own AI, which subscriptions and keys work, and where a request goes
+- [Your AI](${SITE.url}/ai): what the assistant does, with example asks, and which AI providers work with an API key, a sign-in or a local model
 - [Docs home / Quickstart](${SITE.url}/docs/quickstart): get trading in about five minutes
 - [Affiliate program](${SITE.url}/affiliates): earn with exchange referral codes you already hold
 
