@@ -32,6 +32,7 @@ import {
   ArrowDown,
   ArrowUpRight,
   Clock,
+  Gauge,
   Plug,
   RefreshCw,
   Sparkles,
@@ -68,6 +69,7 @@ import { useLocalized } from '@/lib/plugin-text'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
 import { AiConnectCard } from '@/components/ai/ai-connect-card'
 import { useActiveAiProvider } from '@/components/ai/use-ai-connect'
+import { openChatGptUsage } from '@/components/ai/use-chatgpt'
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
@@ -888,18 +890,38 @@ function AssistantConversationInner({
                   : t('assistantDock.genericError')}
               </span>
               <div className="flex shrink-0 items-center gap-1">
+                {providerErrorKind === 'plan-limit' ? (
+                  <Button
+                    size="sm"
+                    className="h-6 shrink-0 gap-1 rounded-[6px] px-2 text-[11px]"
+                    onClick={openChatGptUsage}
+                  >
+                    <Gauge className="size-3" />
+                    {t('aiConnect.chatgpt.manageUsage')}
+                  </Button>
+                ) : null}
                 {providerErrorKind && providerErrorKind !== 'unknown' ? (
                   <Button
                     variant="ghost"
                     size="sm"
                     className="text-destructive hover:text-destructive h-6 shrink-0 gap-1 rounded-[6px] px-2 text-[11px]"
-                    onClick={() => openAiSetup({ target: 'home', surface })}
+                    onClick={() =>
+                      openAiSetup({
+                        target:
+                          providerErrorKind === 'signed-out'
+                            ? 'chatgpt'
+                            : 'home',
+                        surface,
+                      })
+                    }
                   >
                     <Plug className="size-3" />
-                    {providerErrorKind === 'auth' ||
-                    providerErrorKind === 'model'
-                      ? t('aiConnect.providerError.fix')
-                      : t('aiConnect.chip.switch')}
+                    {providerErrorKind === 'signed-out'
+                      ? t('aiConnect.providerError.signIn')
+                      : providerErrorKind === 'auth' ||
+                          providerErrorKind === 'model'
+                        ? t('aiConnect.providerError.fix')
+                        : t('aiConnect.chip.switch')}
                   </Button>
                 ) : null}
                 <Button
@@ -1206,6 +1228,12 @@ function providerErrorText(
       return t('aiConnect.providerError.model', { provider })
     case 'network':
       return t('aiConnect.providerError.network', { provider })
+    case 'plan-limit':
+      return t('aiConnect.providerError.planLimit', { provider })
+    case 'plan-ineligible':
+      return t('aiConnect.providerError.planIneligible', { provider })
+    case 'signed-out':
+      return t('aiConnect.providerError.signedOut', { provider })
   }
 }
 

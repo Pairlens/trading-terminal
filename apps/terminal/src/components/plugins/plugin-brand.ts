@@ -125,6 +125,7 @@ const BRANDS: Record<string, BrandSeed> = {
   'cryptocom-market-connector': { mono: 'CRO', tint: '#0a2c6b', fg: '#ffffff' },
   'bitfinex-market-connector': { mono: 'BFX', tint: '#16b157', fg: '#052015' },
   'upbit-market-connector': { mono: 'UP', tint: '#093687', fg: '#ffffff' },
+  'chatgpt-inference': { mono: 'GPT', tint: '#0d0d0d', fg: '#ffffff' },
   'openai-inference': { mono: 'AI', tint: '#10a37f', fg: '#ffffff' },
   'deepseek-inference': { mono: 'DS', tint: '#4d6bfe', fg: '#ffffff' },
   'anthropic-inference': { mono: 'AN', tint: '#d4a27f', fg: '#201509' },

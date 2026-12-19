@@ -9,6 +9,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindo
 mod awake;
 mod biometric;
 mod csp;
+mod oauth_loopback;
 mod tray;
 mod window_behavior;
 
@@ -632,7 +633,10 @@ pub fn run() {
             window_behavior::close_behavior_get,
             window_behavior::close_behavior_set,
             window_behavior::app_quit,
-            tray::tray_set_labels
+            tray::tray_set_labels,
+            oauth_loopback::oauth_loopback_start,
+            oauth_loopback::oauth_loopback_wait,
+            oauth_loopback::oauth_loopback_cancel
         ])
         .setup(|app| {
             // Before the first window exists: the close behavior has to be in

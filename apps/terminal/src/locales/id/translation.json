@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "Hubungkan AI Anda",
     "description": "Asisten berjalan dengan akun AI yang sudah Anda miliki. Permintaan dikirim langsung dari perangkat ini ke penyedia yang Anda pilih, dan Pairlens tidak memungut biaya apa pun.",
+    "chatgpt": {
+      "title": "Lanjutkan dengan ChatGPT",
+      "description": "Gunakan paket ChatGPT yang sudah Anda miliki. Tanpa kunci untuk disalin dan tanpa tagihan API.",
+      "intro": "Masuk di OpenAI, lalu paket ChatGPT Anda menjawab di asisten, riset, dan semua fitur AI lainnya.",
+      "waitingTitle": "Selesaikan di browser Anda",
+      "waitingBody": "Masuk ke ChatGPT dan izinkan penggunaan paket di sana. Jendela ini akan melanjutkan sendiri.",
+      "reopen": "Buka halaman lagi",
+      "finishing": "Memeriksa proses masuk...",
+      "otherAccount": "Gunakan akun lain",
+      "account": "Masuk sebagai {{email}}",
+      "accountUnknown": "Sudah masuk ke ChatGPT",
+      "usingPlan": "Menggunakan paket ChatGPT",
+      "manageUsage": "Kelola penggunaan",
+      "model": "Model",
+      "modelsFailed": "Model Anda tidak dapat dimuat. Model saat ini tetap digunakan.",
+      "signOut": "Keluar",
+      "signOutUnconfirmed": "Sudah keluar di perangkat ini, tetapi OpenAI belum mengonfirmasinya. Anda dapat menghapus Pairlens di pengaturan ChatGPT.",
+      "storage": "Data masuk Anda disimpan di keychain komputer ini dan hanya dikirim ke OpenAI. Pairlens tidak pernah menerimanya.",
+      "noticeTitle": "Anda menggunakan paket ChatGPT Anda",
+      "noticeBody": "Permintaan yang memenuhi syarat dari Pairlens kini dihitung dalam paket ChatGPT Anda. Anda dapat melihat dan mengelolanya di pengaturan ChatGPT.",
+      "noticeDone": "Mengerti",
+      "signedOut": "Sesi ChatGPT Anda telah berakhir. Masuk lagi untuk terus menggunakan paket Anda.",
+      "turnOnPlan": "Aktifkan penggunaan paket",
+      "page": {
+        "doneTitle": "Anda dapat kembali ke Pairlens",
+        "doneBody": "ChatGPT telah mengirim jawabannya ke Pairlens. Anda dapat menutup tab ini.",
+        "stoppedTitle": "Proses masuk belum selesai",
+        "stoppedBody": "Kembali ke Pairlens dan coba lagi. Anda dapat menutup tab ini."
+      },
+      "error": {
+        "declined": "Proses masuk dibatalkan di OpenAI. Tidak ada yang terhubung.",
+        "planOff": "Anda sudah masuk, tetapi penggunaan paket nonaktif untuk Pairlens. Aktifkan, atau tempel kunci API.",
+        "ineligible": "Akun ChatGPT ini tidak dapat menggunakan paketnya di aplikasi lain. Beberapa paket dan ruang kerja tidak mengizinkannya. Coba akun lain, atau tempel kunci API.",
+        "differentAccount": "Itu bukan akun ChatGPT yang terhubung dengan perangkat ini. Coba lagi dengan akun tersebut, atau beralih ke akun lain.",
+        "timeout": "Proses masuk terlalu lama dan ditutup. Mulai lagi.",
+        "network": "Tidak dapat menjangkau OpenAI. Periksa koneksi Anda dan coba lagi.",
+        "failed": "OpenAI tidak menyelesaikan proses masuk. Coba lagi, atau tempel kunci API."
+      }
+    },
     "openrouter": {
       "title": "Masuk dengan OpenRouter",
       "description": "Satu kali masuk untuk ratusan model dari lab-lab besar. Tidak ada kunci yang perlu disalin.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "Pencarian web: {{provider}}",
     "searchAdd": "Tambahkan pencarian web",
     "subscriptionHint": "Bisakah saya memakai langganan ChatGPT, Claude, atau Grok?",
+    "subscriptionHintDesktop": "Bisakah saya menggunakan langganan Claude atau Grok saya?",
     "freeTier": "Paket gratis",
     "storage": {
       "keychain": "Disimpan di keychain komputer ini dan hanya dikirim ke {{provider}}. Pairlens tidak pernah menerimanya.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} sedang membatasi laju permintaan akun Anda. Tunggu sebentar lalu coba lagi, atau ganti ke AI lain.",
       "model": "{{provider}} tidak menyediakan model yang diatur. Pilih model lain di pengaturannya.",
       "network": "Tidak bisa menjangkau {{provider}}. Periksa koneksi Anda, atau apakah server berjalan.",
+      "planLimit": "Batas penggunaan {{provider}} tercapai. Kelola penggunaan Anda di sana, atau beralih ke AI lain.",
+      "planIneligible": "Akun {{provider}} ini tidak dapat menggunakan paketnya di Pairlens. Beralih ke AI lain, atau tempel kunci API.",
+      "signedOut": "Sesi {{provider}} Anda telah berakhir. Masuk lagi untuk melanjutkan.",
+      "signIn": "Masuk",
       "fix": "Perbaiki pengaturan",
       "yourProvider": "Penyedia AI Anda"
     },

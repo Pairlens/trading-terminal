@@ -7,6 +7,8 @@
  * with AI" button run on a provider the user brings, and this dialog is where
  * they bring it. It is organized by what a person HAS rather than by plugin:
  *
+ *   - A ChatGPT plan, in the desktop app: a sign-in at OpenAI, and requests
+ *     count against the plan (`chatgpt-view.tsx`).
  *   - An OpenRouter account, or five minutes to make one: one sign-in, no key
  *     to copy, and free models to start on.
  *   - An API key from OpenAI, Anthropic, Google, xAI, Groq or DeepSeek.
@@ -51,6 +53,8 @@ import {
 } from '@pairlens/ui/components/ui/dialog'
 import { Input } from '@pairlens/ui/components/ui/input'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
+import { ChatGptView } from './chatgpt-view'
+import { planNoticeSeen, useStartChatGptSignIn } from './use-chatgpt'
 import {
   resetOpenRouterSignIn,
   startOpenRouterSignIn,
@@ -86,10 +90,15 @@ import {
   isDesktopNetworkGoverned,
 } from '@/lib/plugins/network-grants'
 import { useVaultState } from '@/lib/security/vault/vault-session'
+import {
+  cancelChatGptSignIn,
+  useChatGptSignInState,
+} from '@/lib/ai/chatgpt-sign-in'
 import { connectAiProvider } from '@/lib/ai/connect-provider'
 import { setPreferredAiProvider } from '@/lib/ai/preferred-provider'
 import {
   AI_PROVIDER_INFO,
+  CHATGPT_PLUGIN_ID,
   LOCAL_PLUGIN_ID,
   OPENROUTER_PLUGIN_ID,
   cleanBaseUrl,
@@ -112,10 +121,12 @@ type View =
   | { kind: 'home' }
   | { kind: 'keys' }
   | { kind: 'search' }
+  | { kind: 'chatgpt' }
   | { kind: 'openrouter' }
   | { kind: 'provider'; id: string; capability: ByokCapability }
 
-type AbandonStep = 'home' | 'keys' | 'provider' | 'openrouter' | 'search'
+type AbandonStep =
+  'home' | 'keys' | 'provider' | 'chatgpt' | 'openrouter' | 'search'
 
 function viewFor(target: AiSetupTarget): View {
   switch (target) {
@@ -123,6 +134,8 @@ function viewFor(target: AiSetupTarget): View {
       return { kind: 'keys' }
     case 'search':
       return { kind: 'search' }
+    case 'chatgpt':
+      return { kind: 'chatgpt' }
     case 'openrouter':
       return { kind: 'openrouter' }
     case 'local':
@@ -247,6 +260,24 @@ export function AiConnectDialog({
     }, [close]),
   )
 
+  const chatgpt = useChatGptSignInState()
+  const startChatGpt = useStartChatGptSignIn()
+  const openSetup = useAiSetupStore((s) => s.open)
+  // The sign-in ends in the browser, so it can end with this dialog closed.
+  // The first time, the user is still owed the notice about their plan.
+  useEffect(() => {
+    if (chatgpt.phase !== 'connected') return
+    connectedRef.current = true
+    if (planNoticeSeen()) {
+      cancelChatGptSignIn()
+      close()
+    } else if (open) {
+      setView({ kind: 'chatgpt' })
+    } else {
+      openSetup({ target: 'chatgpt', surface })
+    }
+  }, [chatgpt.phase, open, close, openSetup, surface])
+
   const providerOf = useCallback(
     (id: string, capability: ByokCapability): AiProviderRow | null =>
       (capability === 'ai:inference' ? models : searches).find(
@@ -289,6 +320,7 @@ export function AiConnectDialog({
     // Opened ON the sign-in means a button already started it, inside its own
     // click (the consent tab has to be opened there). Leave it running.
     if (next.kind !== 'openrouter') resetOpenRouterSignIn()
+    if (next.kind !== 'chatgpt') cancelChatGptSignIn()
     if (next.kind === 'provider') {
       const row = providerOfRef.current(next.id, next.capability)
       if (row) showProviderRef.current(row, next.capability)
@@ -303,6 +335,7 @@ export function AiConnectDialog({
     setError(null)
     setDraft({})
     resetOpenRouterSignIn()
+    cancelChatGptSignIn()
     setView({ kind: 'home' })
   }, [])
 
@@ -331,7 +364,10 @@ export function AiConnectDialog({
   )
 
   const choose = useCallback(
-    (option: 'openrouter' | 'key' | 'local' | 'search', pluginId?: string) => {
+    (
+      option: 'chatgpt' | 'openrouter' | 'key' | 'local' | 'search',
+      pluginId?: string,
+    ) => {
       track('ai_connect_option_selected', {
         option,
         surface,
@@ -529,9 +565,12 @@ export function AiConnectDialog({
     [pluginManager, notifyPluginStateChange, queryClient, goHome],
   )
 
-  const keyProviders = models.filter(
-    (p) => AI_PROVIDER_INFO[p.manifest.id]?.local !== true,
-  )
+  const keyProviders = models.filter((p) => {
+    const info = AI_PROVIDER_INFO[p.manifest.id]
+    return info?.local !== true && info?.signIn !== true
+  })
+  const chatgptProvider =
+    models.find((p) => p.manifest.id === CHATGPT_PLUGIN_ID) ?? null
   const localProvider =
     models.find((p) => p.manifest.id === LOCAL_PLUGIN_ID) ?? null
   const openRouterInstalled = models.some(
@@ -556,6 +595,9 @@ export function AiConnectDialog({
   } else if (view.kind === 'search') {
     title = t('aiProviders.stepSearch')
     description = t('aiProviders.searchHint')
+  } else if (view.kind === 'chatgpt') {
+    title = 'ChatGPT'
+    description = t('aiConnect.chatgpt.description')
   } else if (view.kind === 'openrouter') {
     title = t('aiConnect.openrouter.title')
     description = t('aiConnect.openrouter.description')
@@ -608,6 +650,19 @@ export function AiConnectDialog({
           {view.kind === 'home' && (
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
+                {chatgptProvider && (
+                  <ChoiceRow
+                    testId="ai-connect-chatgpt"
+                    mark={<ProviderMark manifest={chatgptProvider.manifest} />}
+                    title={t('aiConnect.chatgpt.title')}
+                    description={t('aiConnect.chatgpt.description')}
+                    onClick={() => {
+                      choose('chatgpt', CHATGPT_PLUGIN_ID)
+                      if (!chatgptProvider.connected) void startChatGpt()
+                      setView({ kind: 'chatgpt' })
+                    }}
+                  />
+                )}
                 {openRouterInstalled && (
                   <ChoiceRow
                     testId="ai-connect-openrouter"
@@ -712,7 +767,11 @@ export function AiConnectDialog({
                           variant="ghost"
                           size="sm"
                           className="h-7 px-2 text-xs"
-                          onClick={() => showProvider(row, 'ai:inference')}
+                          onClick={() =>
+                            row.manifest.id === CHATGPT_PLUGIN_ID
+                              ? setView({ kind: 'chatgpt' })
+                              : showProvider(row, 'ai:inference')
+                          }
                         >
                           {t('aiConnect.edit')}
                         </Button>
@@ -753,7 +812,9 @@ export function AiConnectDialog({
               >
                 <ExternalLink className="size-3.5 shrink-0" />
                 <span className="min-w-0 flex-1">
-                  {t('aiConnect.subscriptionHint')}
+                  {chatgptProvider
+                    ? t('aiConnect.subscriptionHintDesktop')
+                    : t('aiConnect.subscriptionHint')}
                 </span>
               </button>
             </div>
@@ -768,6 +829,19 @@ export function AiConnectDialog({
                 choose(view.kind === 'keys' ? 'key' : 'search', row.manifest.id)
                 showProvider(row, capability)
               }}
+            />
+          )}
+
+          {view.kind === 'chatgpt' && chatgptProvider && (
+            <ChatGptView
+              manifest={chatgptProvider.manifest}
+              connected={chatgptProvider.connected}
+              onUseKey={() => {
+                cancelChatGptSignIn()
+                setView({ kind: 'keys' })
+              }}
+              onDone={close}
+              onDisconnect={disconnect}
             />
           )}
 

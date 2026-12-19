@@ -37,7 +37,18 @@ export type AiConnectSurface = 'dock' | 'mobile' | 'settings' | 'header'
 
 /** Our own reading of why a provider refused a request. */
 export type AiProviderErrorKind =
-  'auth' | 'quota' | 'rate-limit' | 'model' | 'network' | 'unknown'
+  | 'auth'
+  | 'quota'
+  | 'rate-limit'
+  | 'model'
+  | 'network'
+  /** A ChatGPT plan, or this app's share of it, is used up for now. */
+  | 'plan-limit'
+  /** The ChatGPT account may not use its plan in other apps. */
+  | 'plan-ineligible'
+  /** The stored sign-in has ended. Only signing in again helps. */
+  | 'signed-out'
+  | 'unknown'
 
 /** Coarse trading mode — never mixes with amounts. */
 export type TradeMode = 'paper' | 'live'
@@ -296,8 +307,8 @@ export interface AnalyticsEvents {
   /** User pinned a provider plugin for a capability ('auto' = unpinned). */
   ai_provider_selected: { capability: string; plugin_id: string }
   /** An AI provider (model or web search) was activated. `method` says how
-   * the credential arrived: a pasted key, the OpenRouter sign-in, or a local
-   * server with none. The end of the connect funnel that
+   * the credential arrived: a pasted key, a sign-in (OpenRouter, ChatGPT), or
+   * a local server with none. The end of the connect funnel that
    * `ai_connect_prompt_shown` opens. */
   ai_provider_connected: {
     plugin_id: string
@@ -318,7 +329,7 @@ export interface AnalyticsEvents {
    * actually use, which decides the order they are listed in. `plugin_id`
    * only once a specific provider is chosen. */
   ai_connect_option_selected: {
-    option: 'openrouter' | 'key' | 'local' | 'search'
+    option: 'chatgpt' | 'openrouter' | 'key' | 'local' | 'search'
     plugin_id?: string
     surface: AiConnectSurface
   }
@@ -326,7 +337,23 @@ export interface AnalyticsEvents {
    * `last_step` is how far they got, so a wall of key forms abandoned at
    * `provider` reads differently from people who never left `home`. */
   ai_connect_abandoned: {
-    last_step: 'home' | 'keys' | 'provider' | 'openrouter' | 'search'
+    last_step:
+      'home' | 'keys' | 'provider' | 'chatgpt' | 'openrouter' | 'search'
+  }
+  /** A browser sign-in came back without connecting anything. Tells a user
+   * who said no (`declined`, `plan-off`) from a flow that broke (`failed`,
+   * `network`, `timeout`), which are opposite problems. Never the account. */
+  ai_sign_in_failed: {
+    plugin_id: string
+    reason:
+      | 'declined'
+      | 'plan-off'
+      | 'ineligible'
+      | 'different-account'
+      | 'timeout'
+      | 'network'
+      | 'signed-out'
+      | 'failed'
   }
   /** The first answer after connecting finished streaming. The moment the
    * whole flow exists for. `seconds_since_prompt` is the wall-clock from the

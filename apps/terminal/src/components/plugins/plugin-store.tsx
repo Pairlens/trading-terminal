@@ -39,6 +39,7 @@ import type {
 import { track } from '@/lib/analytics-events'
 import { authClient } from '@/lib/auth-client'
 import { api, queryKeys } from '@/lib/api'
+import { editableConfigFields } from '@/lib/plugins/config-requirements'
 import {
   removeFromLedger,
   setLedgerEnabled,
@@ -243,7 +244,7 @@ export function PluginStore({
   )
 
   const hasRequiredConfig = (manifest: PluginManifest) =>
-    Object.values(manifest.config).some((f) => f.required)
+    editableConfigFields(manifest).some(([, field]) => field.required)
 
   const getConfigDraft = (
     pluginId: string,
@@ -254,7 +255,7 @@ export function PluginStore({
     // store, so the form shows the key the plugin is actually running with.
     const saved = withStoredSecrets(pluginId, statesMap[pluginId]?.config ?? {})
     const draft: Record<string, unknown> = {}
-    for (const [key, field] of Object.entries(manifest.config)) {
+    for (const [key, field] of editableConfigFields(manifest)) {
       draft[key] =
         saved[key] ?? field.default ?? (field.type === 'boolean' ? false : '')
     }
@@ -270,7 +271,7 @@ export function PluginStore({
   const needsConfigInput = (manifest: PluginManifest): boolean => {
     if (!hasRequiredConfig(manifest)) return false
     const draft = getConfigDraft(manifest.id, manifest)
-    return Object.entries(manifest.config).some(
+    return editableConfigFields(manifest).some(
       ([key, field]) => field.required && !draft[key],
     )
   }
@@ -751,7 +752,7 @@ export function PluginStore({
     try {
       const config = getConfigDraft(manifest.id, manifest)
 
-      for (const [key, field] of Object.entries(manifest.config)) {
+      for (const [key, field] of editableConfigFields(manifest)) {
         if (field.required && !config[key]) {
           setPluginFeedback(manifest.id, 'error', `${field.label} is required`)
           setBusyPluginId(null)

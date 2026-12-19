@@ -1,12 +1,12 @@
 ---
 title: Connect your AI
-description: The assistant is free and runs on an AI you bring. Sign in with OpenRouter, paste an API key, or point it at a model on your own machine. Setup, costs, and where the key is kept.
+description: The assistant is free and runs on an AI you bring. Use your ChatGPT plan, sign in with OpenRouter, paste an API key, or point it at a model on your own machine. Setup, costs, and where the key is kept.
 group: traders
 parent: ai-copilot
 order: 2
 eyebrow: For traders
-updated: 18 DEC 2026
-readTime: 6 min read
+updated: 19 DEC 2026
+readTime: 7 min read
 ---
 
 Pairlens does not sell AI. The assistant, research reports and every other AI
@@ -14,27 +14,54 @@ feature run on a model you bring, and they cost nothing on our side. Requests go
 from your device straight to the provider you picked. No Pairlens server is in
 the path.
 
-There are three ways to connect one. Pick whichever matches what you already
+There are four ways to connect one. Pick whichever matches what you already
 have.
 
 | You have                                   | Use                         | Takes     |
 | ------------------------------------------ | --------------------------- | --------- |
+| A ChatGPT plan, and the desktop app        | Continue with ChatGPT       | A minute  |
 | Nothing yet, or an OpenRouter account      | Sign in with OpenRouter     | One click |
 | An API key from a model provider           | Paste an API key            | A minute  |
 | Ollama, LM Studio or your own model server | Use a local or custom model | A minute  |
 
-Wondering about a ChatGPT, Claude or Grok plan? That has its own page:
+Wondering about a Claude, Grok or Gemini plan? That has its own page:
 [Use your AI subscription](/docs/use-your-ai-subscription).
 
 ## Ask first, connect second
 
 You do not have to set anything up before you open the assistant. Type a
 question. With no AI connected it stays in the thread, marked **Waiting for an
-AI**, with the three choices under it. Connect one and the question sends
+AI**, with the choices under it. Connect one and the question sends
 itself.
 
 The same dialog opens from **Settings → Assistant → Connect your AI**, and from
 the chip in the assistant's header.
+
+## Continue with ChatGPT
+
+Desktop app only. Your ChatGPT plan answers, and there is no key and no separate
+API bill.
+
+1. Choose **Continue with ChatGPT**. Your browser opens OpenAI's page.
+2. Sign in and allow plan usage for Pairlens.
+3. Come back. The terminal connects by itself and picks a model.
+
+Your password and any verification code stay between you and OpenAI. The terminal
+never sees them.
+
+**Change the model.** Open the dialog and press **Edit** beside ChatGPT. The list
+is the one OpenAI offers your account.
+
+**See what you use.** OpenAI sets the limits, and they are shared with your other
+apps that use the plan. **Manage usage**, in the same dialog and in the menu of
+the assistant's header chip, opens that page in your ChatGPT settings.
+
+**Sign out.** **Sign out** in the dialog ends the session at OpenAI and deletes it
+from this computer. **Use a different account** replaces it.
+
+If you signed in but left plan usage off, the dialog says so and offers to turn it
+on. Some accounts and workspaces cannot use a plan in other apps. That is
+OpenAI's decision, and an API key still works.
 
 ## Sign in with OpenRouter
 
@@ -77,7 +104,7 @@ on your first question.
 model id that provider offers.
 
 A chat subscription is not an API account. A ChatGPT or Claude plan does not
-include API usage, so a key is billed separately. See
+include API usage, so a key is billed separately, even next to a ChatGPT sign-in. See
 [Use your AI subscription](/docs/use-your-ai-subscription).
 
 ## Use a local or custom model
@@ -135,6 +162,10 @@ A failed answer names the reason instead of a generic error:
 - **Out of credit or over a limit.** Top up at the provider, or **Switch AI**.
 - **Rate limited.** Wait a moment and retry, or switch.
 - **Unknown model.** The model id set for that provider does not exist there.
+- **Usage limit reached.** Your ChatGPT plan has no room left for now. **Manage
+  usage** opens your ChatGPT settings.
+- **Sign-in ended.** A ChatGPT sign-in expired or was removed in ChatGPT. Sign in
+  again and carry on.
 - **Unreachable.** Your connection, or a local server that is not running.
 
 ## Where the key is kept
@@ -147,6 +178,9 @@ A failed answer names the reason instead of a generic error:
 
 In the last case **Protect it with a vault** moves the key into an encrypted
 vault in one step.
+
+A ChatGPT sign-in is kept in the OS keychain too. It is renewed as you use it, and
+its short-lived access token is never written to disk.
 
 An AI key never leaves the device it was typed on. It is not part of
 [cloud sync](/docs/settings#cloud-sync), so a second device asks for it again.

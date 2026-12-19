@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "내 AI 연결하기",
     "description": "어시스턴트는 이미 가지고 있는 AI 계정으로 작동합니다. 요청은 이 기기에서 선택한 제공자에게 직접 전송되며, Pairlens는 이에 대해 아무 비용도 받지 않습니다.",
+    "chatgpt": {
+      "title": "ChatGPT로 계속하기",
+      "description": "이미 사용 중인 ChatGPT 요금제를 쓰세요. 복사할 키도, API 청구서도 없습니다.",
+      "intro": "OpenAI에서 로그인하면 어시스턴트, 리서치와 그 밖의 모든 AI 기능에 ChatGPT 요금제가 답합니다.",
+      "waitingTitle": "브라우저에서 완료하세요",
+      "waitingBody": "ChatGPT에 로그인하고 요금제 사용을 허용하세요. 이 창은 알아서 이어집니다.",
+      "reopen": "페이지 다시 열기",
+      "finishing": "로그인 확인 중...",
+      "otherAccount": "다른 계정 사용",
+      "account": "{{email}}(으)로 로그인됨",
+      "accountUnknown": "ChatGPT에 로그인됨",
+      "usingPlan": "ChatGPT 요금제 사용 중",
+      "manageUsage": "사용량 관리",
+      "model": "모델",
+      "modelsFailed": "모델을 불러오지 못했습니다. 현재 모델을 계속 사용합니다.",
+      "signOut": "로그아웃",
+      "signOutUnconfirmed": "이 기기에서는 로그아웃했지만 OpenAI의 확인을 받지 못했습니다. ChatGPT 설정에서 Pairlens를 제거할 수 있습니다.",
+      "storage": "로그인 정보는 이 컴퓨터의 키체인에 보관되며 OpenAI에만 전송됩니다. Pairlens는 절대 받지 않습니다.",
+      "noticeTitle": "내 ChatGPT 요금제를 사용하고 있습니다",
+      "noticeBody": "이제 Pairlens의 대상 요청은 ChatGPT 요금제 사용량에 포함됩니다. ChatGPT 설정에서 사용량을 확인하고 관리할 수 있습니다.",
+      "noticeDone": "확인",
+      "signedOut": "ChatGPT 로그인이 만료되었습니다. 요금제를 계속 사용하려면 다시 로그인하세요.",
+      "turnOnPlan": "요금제 사용 켜기",
+      "page": {
+        "doneTitle": "Pairlens로 돌아가셔도 됩니다",
+        "doneBody": "ChatGPT가 Pairlens에 응답을 보냈습니다. 이 탭은 닫아도 됩니다.",
+        "stoppedTitle": "로그인이 완료되지 않았습니다",
+        "stoppedBody": "Pairlens로 돌아가 다시 시도하세요. 이 탭은 닫아도 됩니다."
+      },
+      "error": {
+        "declined": "OpenAI에서 로그인이 취소되었습니다. 연결된 것은 없습니다.",
+        "planOff": "로그인했지만 Pairlens의 요금제 사용이 꺼져 있습니다. 켜거나 API 키를 붙여넣으세요.",
+        "ineligible": "이 ChatGPT 계정은 다른 앱에서 요금제를 사용할 수 없습니다. 일부 요금제와 워크스페이스는 이를 허용하지 않습니다. 다른 계정을 쓰거나 API 키를 붙여넣으세요.",
+        "differentAccount": "이 기기에 연결되어 있던 ChatGPT 계정이 아닙니다. 그 계정으로 다시 시도하거나 다른 계정으로 전환하세요.",
+        "timeout": "로그인이 너무 오래 걸려 종료되었습니다. 다시 시작하세요.",
+        "network": "OpenAI에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+        "failed": "OpenAI가 로그인을 완료하지 못했습니다. 다시 시도하거나 API 키를 붙여넣으세요."
+      }
+    },
     "openrouter": {
       "title": "OpenRouter로 로그인",
       "description": "한 번의 로그인으로 주요 연구소의 수백 개 모델을 사용합니다. 복사할 키가 없습니다.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "웹 검색: {{provider}}",
     "searchAdd": "웹 검색 추가",
     "subscriptionHint": "ChatGPT, Claude, Grok 구독을 사용할 수 있나요?",
+    "subscriptionHintDesktop": "Claude나 Grok 구독을 사용할 수 있나요?",
     "freeTier": "무료 등급",
     "storage": {
       "keychain": "이 컴퓨터의 키체인에 저장되며 {{provider}}에만 전송됩니다. Pairlens는 키를 받지 않습니다.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}}에서 계정의 요청 속도를 제한하고 있습니다. 잠시 기다린 뒤 다시 시도하거나 다른 AI로 전환하세요.",
       "model": "{{provider}}에서 설정된 모델을 제공하지 않습니다. 설정에서 다른 모델을 선택하세요.",
       "network": "{{provider}}에 연결할 수 없습니다. 연결 상태나 서버가 실행 중인지 확인하세요.",
+      "planLimit": "{{provider}} 사용 한도에 도달했습니다. 사용량을 관리하거나 다른 AI로 전환하세요.",
+      "planIneligible": "이 {{provider}} 계정은 Pairlens에서 요금제를 사용할 수 없습니다. 다른 AI로 전환하거나 API 키를 붙여넣으세요.",
+      "signedOut": "{{provider}} 로그인이 만료되었습니다. 계속하려면 다시 로그인하세요.",
+      "signIn": "로그인",
       "fix": "설정 수정",
       "yourProvider": "사용 중인 AI 제공자"
     },

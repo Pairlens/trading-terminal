@@ -198,6 +198,10 @@ export {
   LOCAL_INFERENCE_DEFAULT_URL,
 } from './local-inference/index.ts'
 export {
+  chatgptInferenceManifest,
+  createChatgptInferencePlugin,
+} from './chatgpt-inference/index.ts'
+export {
   normalizeBaseUrl,
   isHttpUrl,
 } from './lib/openai-compatible-provider.ts'

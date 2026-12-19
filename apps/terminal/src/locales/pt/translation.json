@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "Conecte sua IA",
     "description": "O assistente funciona com uma conta de IA que você já tem. As requisições vão direto deste dispositivo para o provedor que você escolher, e a Pairlens não cobra nada por isso.",
+    "chatgpt": {
+      "title": "Continuar com o ChatGPT",
+      "description": "Use o plano do ChatGPT que você já tem. Sem chave para copiar e sem fatura de API.",
+      "intro": "Entre na OpenAI e o seu plano do ChatGPT responde no assistente, na pesquisa e em todos os outros recursos de IA.",
+      "waitingTitle": "Conclua no navegador",
+      "waitingBody": "Entre no ChatGPT e permita lá o uso do plano. Esta janela continua sozinha.",
+      "reopen": "Abrir a página de novo",
+      "finishing": "Verificando o acesso...",
+      "otherAccount": "Usar outra conta",
+      "account": "Conectado como {{email}}",
+      "accountUnknown": "Conectado ao ChatGPT",
+      "usingPlan": "Usando o plano do ChatGPT",
+      "manageUsage": "Gerenciar uso",
+      "model": "Modelo",
+      "modelsFailed": "Não foi possível carregar seus modelos. O atual continua em uso.",
+      "signOut": "Sair",
+      "signOutUnconfirmed": "Você saiu neste dispositivo, mas a OpenAI não confirmou. Você pode remover o Pairlens nas configurações do ChatGPT.",
+      "storage": "Seu acesso fica no chaveiro deste computador e é enviado somente à OpenAI. O Pairlens nunca o recebe.",
+      "noticeTitle": "Você está usando seu plano do ChatGPT",
+      "noticeBody": "As solicitações qualificadas do Pairlens agora contam no seu plano do ChatGPT. Você pode ver e gerenciar esse uso nas configurações do ChatGPT.",
+      "noticeDone": "Entendi",
+      "signedOut": "Seu acesso ao ChatGPT terminou. Entre de novo para continuar usando seu plano.",
+      "turnOnPlan": "Ativar o uso do plano",
+      "page": {
+        "doneTitle": "Você pode voltar ao Pairlens",
+        "doneBody": "O ChatGPT enviou a resposta ao Pairlens. Você pode fechar esta aba.",
+        "stoppedTitle": "O acesso não foi concluído",
+        "stoppedBody": "Volte ao Pairlens e tente de novo. Você pode fechar esta aba."
+      },
+      "error": {
+        "declined": "O acesso foi cancelado na OpenAI. Nada foi conectado.",
+        "planOff": "Você entrou, mas o uso do plano está desativado para o Pairlens. Ative-o ou cole uma chave de API.",
+        "ineligible": "Esta conta do ChatGPT não pode usar seu plano em outros apps. Alguns planos e espaços de trabalho não permitem. Tente outra conta ou cole uma chave de API.",
+        "differentAccount": "Essa não é a conta do ChatGPT à qual este dispositivo estava conectado. Tente com ela ou mude para outra conta.",
+        "timeout": "O acesso demorou demais e foi encerrado. Comece de novo.",
+        "network": "Não foi possível acessar a OpenAI. Verifique sua conexão e tente de novo.",
+        "failed": "A OpenAI não concluiu o acesso. Tente de novo ou cole uma chave de API."
+      }
+    },
     "openrouter": {
       "title": "Entrar com OpenRouter",
       "description": "Um único login para centenas de modelos dos principais laboratórios. Nenhuma chave para copiar.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "Busca na web: {{provider}}",
     "searchAdd": "Adicionar busca na web",
     "subscriptionHint": "Posso usar minha assinatura do ChatGPT, Claude ou Grok?",
+    "subscriptionHintDesktop": "Posso usar minha assinatura do Claude ou do Grok?",
     "freeTier": "Plano gratuito",
     "storage": {
       "keychain": "Fica guardada no chaveiro deste computador e é enviada apenas para {{provider}}. A Pairlens nunca a recebe.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} está limitando as requisições da sua conta. Espere um momento e tente de novo, ou troque para outra IA.",
       "model": "{{provider}} não oferece o modelo configurado. Escolha outro modelo nas configurações dele.",
       "network": "Não foi possível alcançar {{provider}}. Confira sua conexão ou se o servidor está rodando.",
+      "planLimit": "Limite de uso atingido no {{provider}}. Gerencie seu uso lá ou mude para outra IA.",
+      "planIneligible": "Esta conta do {{provider}} não pode usar seu plano no Pairlens. Mude para outra IA ou cole uma chave de API.",
+      "signedOut": "Seu acesso ao {{provider}} terminou. Entre de novo para continuar.",
+      "signIn": "Entrar",
       "fix": "Corrigir configurações",
       "yourProvider": "Seu provedor de IA"
     },

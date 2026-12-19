@@ -12,7 +12,7 @@
  * opens, reachable before a question has been typed.
  */
 import { useTranslation } from 'react-i18next'
-import { Check, ChevronDown, Plug, Settings2 } from 'lucide-react'
+import { Check, ChevronDown, Gauge, Plug, Settings2 } from 'lucide-react'
 
 import {
   DropdownMenu,
@@ -25,6 +25,7 @@ import {
 } from '@pairlens/ui/components/ui/dropdown-menu'
 import { cn } from '@pairlens/ui'
 
+import { openChatGptUsage } from './use-chatgpt'
 import {
   useActiveAiProvider,
   useAiProviders,
@@ -35,6 +36,7 @@ import { PluginBrandTile } from '@/components/plugins/plugin-icon'
 import { track } from '@/lib/analytics-events'
 import { useLocalized } from '@/lib/plugin-text'
 import { setPreferredAiProvider } from '@/lib/ai/preferred-provider'
+import { CHATGPT_PLUGIN_ID } from '@/lib/ai/provider-catalog'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
 
 const CHIP =
@@ -130,6 +132,20 @@ export function AiProviderChip({
             )
           })}
         </DropdownMenuGroup>
+        {active.id === CHATGPT_PLUGIN_ID ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                {t('aiConnect.chatgpt.usingPlan')}
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={openChatGptUsage}>
+                <Gauge className="size-3.5" />
+                {t('aiConnect.chatgpt.manageUsage')}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => open({ target: 'home', surface })}>
           <Settings2 className="size-3.5" />

@@ -13,12 +13,13 @@ import type { AiConnectSurface } from '@/lib/analytics-events'
  * held dialog would go with it before the optional web-search step was ever
  * seen. Mounted once in `_terminal.tsx` above the shell branch, it survives.
  *
- * `target` is where the dialog opens. The connect card's three buttons each
- * land one step in (the OpenRouter sign-in, the key list, the local server
+ * `target` is where the dialog opens. The connect card's buttons each land one
+ * step in (the ChatGPT or OpenRouter sign-in, the key list, the local server
  * form), so the tap that says "I have an API key" is not followed by a screen
  * asking the same question again.
  */
-export type AiSetupTarget = 'home' | 'openrouter' | 'keys' | 'local' | 'search'
+export type AiSetupTarget =
+  'home' | 'chatgpt' | 'openrouter' | 'keys' | 'local' | 'search'
 
 type AiSetupOpenOptions = {
   target?: AiSetupTarget

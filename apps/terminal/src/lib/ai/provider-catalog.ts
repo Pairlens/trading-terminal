@@ -24,6 +24,8 @@ export type AiProviderInfo = {
   freeTier?: boolean
   /** A server the user runs themselves: no key page, different copy. */
   local?: boolean
+  /** Connected by signing in, so it has a screen of its own and no key form. */
+  signIn?: boolean
   probe?: AiProviderProbe
 }
 
@@ -95,6 +97,7 @@ export const AI_PROVIDER_INFO: Record<string, AiProviderInfo> = {
       headers: bearer,
     },
   },
+  'chatgpt-inference': { signIn: true },
   'tavily-search': { keyUrl: 'https://app.tavily.com/home' },
   'exa-search': { keyUrl: 'https://dashboard.exa.ai/api-keys' },
 }
@@ -105,6 +108,7 @@ export const AI_PROVIDER_INFO: Record<string, AiProviderInfo> = {
  * named keeps its installed order after these.
  */
 const KEY_PROVIDER_ORDER = [
+  'chatgpt-inference',
   'openai-inference',
   'anthropic-inference',
   'gemini-inference',
@@ -121,3 +125,5 @@ export function providerRank(pluginId: string): number {
 
 export const OPENROUTER_PLUGIN_ID = 'openrouter-inference'
 export const LOCAL_PLUGIN_ID = 'local-inference'
+/** Desktop only: a browser build never installs it. */
+export const CHATGPT_PLUGIN_ID = 'chatgpt-inference'

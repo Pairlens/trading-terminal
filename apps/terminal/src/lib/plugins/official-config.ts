@@ -18,6 +18,8 @@
  * gate until the next reload. `buildActivationConfig` is now the single place
  * that assembles it, boot included, so every activation path is identical.
  */
+import { chatGptAccessToken } from '@/lib/ai/chatgpt-session'
+import { CHATGPT_PLUGIN_ID } from '@/lib/ai/provider-catalog'
 import { appServerUrl, getSessionToken } from '@/lib/api'
 import { deepSearchSetting } from '@/lib/instruments/deep-search-setting'
 import { withStoredSecrets } from '@/lib/plugins/plugin-secrets'
@@ -49,12 +51,20 @@ export async function fetchAuthToken(): Promise<string> {
  * the server returns, so a config read from either arrives without them; a
  * config straight from a form carries the field and is used as typed. See
  * `withStoredSecrets`.
+ *
+ * ChatGPT is the exception: what is stored is a refresh token that works once,
+ * so the plugin gets a function that answers with a live access token and
+ * never the stored session. Signed out, it gets neither and refuses to start.
  */
 export function buildActivationConfig(
   pluginId: string,
   baseConfig: Record<string, unknown> = {},
 ): Record<string, unknown> {
   const config = withStoredSecrets(pluginId, baseConfig)
+  if (pluginId === CHATGPT_PLUGIN_ID) {
+    const { session, ...rest } = config
+    return session ? { ...rest, accessToken: chatGptAccessToken } : rest
+  }
   if (!OFFICIAL_BACKEND_PLUGIN_IDS.has(pluginId)) return config
   return {
     appServerUrl,

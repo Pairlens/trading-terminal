@@ -9,8 +9,8 @@
  * point: a person who has already typed what they want has a reason to finish
  * the setup, and never has to type it again.
  *
- * No account and no price anywhere on it. The three buttons are three things
- * a person might already have; each opens the dialog one step in.
+ * No account and no price anywhere on it. The buttons are the things a person
+ * might already have; each opens the dialog one step in.
  *
  * The other state is a key that IS saved but sits in a sealed vault. That is
  * not "no AI", so the card says so and offers the unlock instead.
@@ -21,12 +21,14 @@ import { Cpu, KeyRound, LockKeyhole } from 'lucide-react'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 
+import { useStartChatGptSignIn } from './use-chatgpt'
 import { startOpenRouterSignIn, useAiProviders } from './use-ai-connect'
 import type { AiConnectSurface } from '@/lib/analytics-events'
 import { PluginBrandTile } from '@/components/plugins/plugin-icon'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import { track } from '@/lib/analytics-events'
 import {
+  CHATGPT_PLUGIN_ID,
   LOCAL_PLUGIN_ID,
   OPENROUTER_PLUGIN_ID,
 } from '@/lib/ai/provider-catalog'
@@ -48,6 +50,7 @@ export function AiConnectCard({
   const open = useAiSetupStore((s) => s.open)
   const models = useAiProviders('ai:inference')
   const [unlockOpen, setUnlockOpen] = useState(false)
+  const startChatGpt = useStartChatGptSignIn()
   // Re-read when the secret store settles: a sealed vault is the one case
   // where a key exists and nothing is connected.
   usePluginSecretsVersion()
@@ -80,7 +83,10 @@ export function AiConnectCard({
     )
   }
 
-  const pick = (option: 'openrouter' | 'key' | 'local', pluginId?: string) => {
+  const pick = (
+    option: 'chatgpt' | 'openrouter' | 'key' | 'local',
+    pluginId?: string,
+  ) => {
     track('ai_connect_option_selected', {
       option,
       surface,
@@ -103,9 +109,33 @@ export function AiConnectCard({
       </div>
 
       <div className="flex flex-col gap-1.5">
+        {has(CHATGPT_PLUGIN_ID) && (
+          <Button
+            size="sm"
+            className="justify-start gap-2 bg-black text-white hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85"
+            data-testid="ai-card-chatgpt"
+            data-oai-siwc-button
+            onClick={() => {
+              pick('chatgpt', CHATGPT_PLUGIN_ID)
+              void startChatGpt()
+              open({ target: 'chatgpt', surface })
+            }}
+          >
+            <PluginBrandTile
+              id={CHATGPT_PLUGIN_ID}
+              name="ChatGPT"
+              src="/posters/openai-inference.png"
+              size={18}
+              iconSize={14}
+              className="rounded-[4px]"
+            />
+            {t('aiConnect.chatgpt.title')}
+          </Button>
+        )}
         {has(OPENROUTER_PLUGIN_ID) && (
           <Button
             size="sm"
+            variant={has(CHATGPT_PLUGIN_ID) ? 'outline' : 'default'}
             className="justify-start gap-2"
             data-testid="ai-card-openrouter"
             onClick={() => {

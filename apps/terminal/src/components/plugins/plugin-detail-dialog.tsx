@@ -21,6 +21,7 @@ import { PluginIcon } from './plugin-icon'
 import type { RegistryPluginEntry } from '@pairlens/shared/registry-types'
 import type { PluginManifest } from '@pairlens/plugin-system'
 import type { FormEvent } from 'react'
+import { editableConfigFields } from '@/lib/plugins/config-requirements'
 import { ConfigFieldInput } from '@/components/config-field-input'
 import {
   localizedText,
@@ -64,7 +65,7 @@ function getCapabilityDomains(
 function getVisibleConfigFields(manifest: PluginManifest) {
   const isAutoManaged = manifest.id === 'pairlens-intelligence'
 
-  return Object.entries(manifest.config).filter(([key]) => {
+  return editableConfigFields(manifest).filter(([key]) => {
     if (isAutoManaged && (key === 'serverUrl' || key === 'authToken'))
       return false
     return true

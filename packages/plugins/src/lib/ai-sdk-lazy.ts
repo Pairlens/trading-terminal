@@ -22,13 +22,16 @@
 // naming these costs no edge in the module graph. A value import here would
 // undo the whole file.
 import type { createAnthropic } from '@ai-sdk/anthropic'
+import type { createOpenAI } from '@ai-sdk/openai'
 import type { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 
 type CreateOpenAiCompatible = typeof createOpenAICompatible
 type CreateAnthropic = typeof createAnthropic
+type CreateOpenAi = typeof createOpenAI
 
 let openAiCompatible: Promise<CreateOpenAiCompatible> | null = null
 let anthropic: Promise<CreateAnthropic> | null = null
+let openAi: Promise<CreateOpenAi> | null = null
 
 /** Cached across calls and across plugins: five of the six share this one. */
 export function loadOpenAiCompatible(): Promise<CreateOpenAiCompatible> {
@@ -41,4 +44,10 @@ export function loadOpenAiCompatible(): Promise<CreateOpenAiCompatible> {
 export function loadAnthropic(): Promise<CreateAnthropic> {
   anthropic ??= import('@ai-sdk/anthropic').then((m) => m.createAnthropic)
   return anthropic
+}
+
+/** The Responses API, which only the ChatGPT plan provider speaks. */
+export function loadOpenAi(): Promise<CreateOpenAi> {
+  openAi ??= import('@ai-sdk/openai').then((m) => m.createOpenAI)
+  return openAi
 }

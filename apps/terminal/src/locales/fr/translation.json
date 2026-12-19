@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "Connectez votre IA",
     "description": "L'assistant fonctionne avec un compte d'IA que vous avez déjà. Les requêtes vont directement de cet appareil au fournisseur de votre choix, et Pairlens ne facture rien pour cela.",
+    "chatgpt": {
+      "title": "Continuer avec ChatGPT",
+      "description": "Utilisez le forfait ChatGPT que vous avez déjà. Aucune clé à copier, aucune facture d'API.",
+      "intro": "Connectez-vous chez OpenAI et votre forfait ChatGPT répond dans l'assistant, la recherche et toutes les autres fonctions d'IA.",
+      "waitingTitle": "Terminez dans votre navigateur",
+      "waitingBody": "Connectez-vous à ChatGPT et autorisez-y l'utilisation du forfait. Cette fenêtre prend le relais toute seule.",
+      "reopen": "Rouvrir la page",
+      "finishing": "Vérification de la connexion...",
+      "otherAccount": "Utiliser un autre compte",
+      "account": "Connecté en tant que {{email}}",
+      "accountUnknown": "Connecté à ChatGPT",
+      "usingPlan": "Forfait ChatGPT utilisé",
+      "manageUsage": "Gérer l'utilisation",
+      "model": "Modèle",
+      "modelsFailed": "Impossible de charger vos modèles. Le modèle actuel reste utilisé.",
+      "signOut": "Se déconnecter",
+      "signOutUnconfirmed": "Déconnecté sur cet appareil, mais OpenAI ne l'a pas confirmé. Vous pouvez retirer Pairlens dans les réglages de ChatGPT.",
+      "storage": "Votre connexion est conservée dans le trousseau de cet ordinateur et envoyée uniquement à OpenAI. Pairlens ne la reçoit jamais.",
+      "noticeTitle": "Vous utilisez votre forfait ChatGPT",
+      "noticeBody": "Les requêtes éligibles de Pairlens sont désormais décomptées de votre forfait ChatGPT. Vous pouvez consulter et gérer cette utilisation dans les réglages de ChatGPT.",
+      "noticeDone": "Compris",
+      "signedOut": "Votre connexion ChatGPT a pris fin. Reconnectez-vous pour continuer à utiliser votre forfait.",
+      "turnOnPlan": "Activer l'utilisation du forfait",
+      "page": {
+        "doneTitle": "Vous pouvez revenir à Pairlens",
+        "doneBody": "ChatGPT a envoyé sa réponse à Pairlens. Vous pouvez fermer cet onglet.",
+        "stoppedTitle": "La connexion n'a pas abouti",
+        "stoppedBody": "Revenez à Pairlens et réessayez. Vous pouvez fermer cet onglet."
+      },
+      "error": {
+        "declined": "La connexion a été annulée chez OpenAI. Rien n'a été connecté.",
+        "planOff": "Vous êtes connecté, mais l'utilisation du forfait est désactivée pour Pairlens. Activez-la ou collez une clé API.",
+        "ineligible": "Ce compte ChatGPT ne peut pas utiliser son forfait dans d'autres applications. Certains forfaits et espaces de travail ne le permettent pas. Essayez un autre compte ou collez une clé API.",
+        "differentAccount": "Ce n'est pas le compte ChatGPT auquel cet appareil était connecté. Réessayez avec celui-ci ou passez à un autre compte.",
+        "timeout": "La connexion a pris trop de temps et a été fermée. Recommencez.",
+        "network": "Impossible de joindre OpenAI. Vérifiez votre connexion et réessayez.",
+        "failed": "OpenAI n'a pas terminé la connexion. Réessayez ou collez une clé API."
+      }
+    },
     "openrouter": {
       "title": "Se connecter avec OpenRouter",
       "description": "Une seule connexion pour des centaines de modèles des principaux laboratoires. Aucune clé à copier.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "Recherche web : {{provider}}",
     "searchAdd": "Ajouter la recherche web",
     "subscriptionHint": "Puis-je utiliser mon abonnement ChatGPT, Claude ou Grok ?",
+    "subscriptionHintDesktop": "Puis-je utiliser mon abonnement Claude ou Grok ?",
     "freeTier": "Offre gratuite",
     "storage": {
       "keychain": "Enregistrée dans le trousseau de cet ordinateur et envoyée uniquement à {{provider}}. Pairlens ne la reçoit jamais.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} limite le débit de votre compte. Patientez un instant et réessayez, ou passez à une autre IA.",
       "model": "{{provider}} ne propose pas le modèle configuré. Choisissez-en un autre dans ses réglages.",
       "network": "Impossible de joindre {{provider}}. Vérifiez votre connexion, ou que le serveur tourne.",
+      "planLimit": "Limite d'utilisation atteinte pour {{provider}}. Gérez votre utilisation sur place ou changez d'IA.",
+      "planIneligible": "Ce compte {{provider}} ne peut pas utiliser son forfait dans Pairlens. Changez d'IA ou collez une clé API.",
+      "signedOut": "Votre connexion {{provider}} a pris fin. Reconnectez-vous pour continuer.",
+      "signIn": "Se connecter",
       "fix": "Corriger les réglages",
       "yourProvider": "Votre fournisseur d'IA"
     },

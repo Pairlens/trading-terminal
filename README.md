@@ -73,19 +73,19 @@ Prefer fully offline? `PAIRLENS_STANDALONE=1 bun run dev` turns off every cloud 
 
 Bundled on a fresh install. All 17 crypto venues support both market data and trading:
 
-| Type               | Connectors                                                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Crypto exchanges   | OKX, Binance, ByBit, Coinbase, Kraken, KuCoin, Gate, Bitget, MEXC, HTX, Crypto.com, Bitfinex, Upbit, Bitvavo      |
-| Perpetual futures  | Binance Futures, ByBit Futures, OKX Futures, KuCoin Futures (desktop app only), Kraken Futures (desktop app only) |
-| US equities broker | Alpaca                                                                                                            |
-| Prediction markets | Kalshi (desktop app only), Polymarket                                                                             |
-| NFT marketplaces   | OpenSea (reads on 6 chains, orders signed on Ethereum and Base; bring your own free key)                          |
-| DEX trading        | Jupiter (Solana), EVM DEX connector (Ethereum, Base, Arbitrum, BSC, Polygon)                                      |
-| DEX market data    | GeckoTerminal, DexPaprika                                                                                         |
-| NFT market data    | CoinGecko NFT (keyless fallback: floor, volume, supply, holders)                                                  |
-| AI inference       | OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter (key or sign-in), local or custom model         |
-| AI web search      | Tavily, Exa (bring your own key)                                                                                  |
-| Themes             | 18 bundled theme plugins                                                                                          |
+| Type               | Connectors                                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Crypto exchanges   | OKX, Binance, ByBit, Coinbase, Kraken, KuCoin, Gate, Bitget, MEXC, HTX, Crypto.com, Bitfinex, Upbit, Bitvavo                      |
+| Perpetual futures  | Binance Futures, ByBit Futures, OKX Futures, KuCoin Futures (desktop app only), Kraken Futures (desktop app only)                 |
+| US equities broker | Alpaca                                                                                                                            |
+| Prediction markets | Kalshi (desktop app only), Polymarket                                                                                             |
+| NFT marketplaces   | OpenSea (reads on 6 chains, orders signed on Ethereum and Base; bring your own free key)                                          |
+| DEX trading        | Jupiter (Solana), EVM DEX connector (Ethereum, Base, Arbitrum, BSC, Polygon)                                                      |
+| DEX market data    | GeckoTerminal, DexPaprika                                                                                                         |
+| NFT market data    | CoinGecko NFT (keyless fallback: floor, volume, supply, holders)                                                                  |
+| AI inference       | OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter (key or sign-in), ChatGPT plan (desktop), local or custom model |
+| AI web search      | Tavily, Exa (bring your own key)                                                                                                  |
+| Themes             | 18 bundled theme plugins                                                                                                          |
 
 Anyone can build a connector by implementing `MarketAdapter` and publishing it to the plugin registry. See `packages/plugin-sdk/` and `bun run create:plugin`. Panes, indicators, themes and read-only data sources can also go straight into the official Plugin Store as [community plugins](apps/registry/community/README.md): one pull request, built and signed by the registry, always sandboxed.
 
@@ -106,7 +106,7 @@ ALSO
 - **Terminal** (`apps/terminal/`): TanStack Start SPA (React 19). Market data streams directly from exchanges via market connector plugins; there is no intermediate market-data server. One codebase serves the desktop pane grid, the hosted web terminal, and the mobile shell.
 - **Market connector plugins** (`packages/plugins/`): each connector implements the `MarketAdapter` interface and owns its exchange WebSocket/REST connections, candle buffers, and order routing.
 - **Strategy engine** (`packages/strategy-engine/`): pure TypeScript signal math (EMA, ATR, breakout, pullback, mean reversion, regime detection), computed on demand by the terminal and CLI. No I/O.
-- **AI assistant**: the agentic loop runs entirely client-side in the terminal, mounted above the routed content so one conversation spans every page (113 tools: market and chart control, portfolio reads, Python scripts and backtests, bots, workflows and alerts, deep research, confirm-gated trading). Mounted surfaces publish their own context and actions, so its abilities grow with what is on screen. Inference goes through provider plugins the user connects (an OpenRouter sign-in, an API key, or a local OpenAI-compatible server), straight from the device to that provider.
+- **AI assistant**: the agentic loop runs entirely client-side in the terminal, mounted above the routed content so one conversation spans every page (113 tools: market and chart control, portfolio reads, Python scripts and backtests, bots, workflows and alerts, deep research, confirm-gated trading). Mounted surfaces publish their own context and actions, so its abilities grow with what is on screen. Inference goes through provider plugins the user connects (a ChatGPT plan on desktop, an OpenRouter sign-in, an API key, or a local OpenAI-compatible server), straight from the device to that provider.
 - **Charts**: [Fast Financial Charts](https://github.com/Pairlens/fast-financial-charts), a standalone MIT-licensed WebGL2 charting engine (own repo), consumed by the terminal as the `@pairlens/fast-financial-charts` dependency. React bindings ship under `@pairlens/fast-financial-charts/react`.
 - **CLI** (`apps/cli/`): headless access to the same connectors and strategy engine.
 - **Plugin registry** (`apps/registry/`): distribution point for third-party plugins built with `packages/plugin-sdk/`.

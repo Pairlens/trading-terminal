@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "连接你自己的 AI",
     "description": "助手使用你已有的 AI 账号运行。请求从这台设备直接发往你选择的服务商，Pairlens 不为此收取任何费用。",
+    "chatgpt": {
+      "title": "使用 ChatGPT 继续",
+      "description": "使用你已有的 ChatGPT 套餐。无需复制密钥，也没有 API 账单。",
+      "intro": "在 OpenAI 登录后，你的 ChatGPT 套餐将为助手、研究和其他所有 AI 功能作答。",
+      "waitingTitle": "在浏览器中完成",
+      "waitingBody": "登录 ChatGPT 并在那里允许使用套餐。此窗口会自动继续。",
+      "reopen": "再次打开页面",
+      "finishing": "正在检查登录...",
+      "otherAccount": "使用其他账户",
+      "account": "已登录：{{email}}",
+      "accountUnknown": "已登录 ChatGPT",
+      "usingPlan": "正在使用 ChatGPT 套餐",
+      "manageUsage": "管理用量",
+      "model": "模型",
+      "modelsFailed": "无法加载你的模型。继续使用当前模型。",
+      "signOut": "退出登录",
+      "signOutUnconfirmed": "已在此设备上退出登录，但 OpenAI 未确认。你可以在 ChatGPT 设置中移除 Pairlens。",
+      "storage": "你的登录信息保存在这台电脑的钥匙串中，只会发送给 OpenAI。Pairlens 永远不会收到它。",
+      "noticeTitle": "你正在使用自己的 ChatGPT 套餐",
+      "noticeBody": "来自 Pairlens 的符合条件的请求现在会计入你的 ChatGPT 套餐。你可以在 ChatGPT 设置中查看和管理用量。",
+      "noticeDone": "知道了",
+      "signedOut": "你的 ChatGPT 登录已结束。请重新登录以继续使用套餐。",
+      "turnOnPlan": "开启套餐使用",
+      "page": {
+        "doneTitle": "可以返回 Pairlens 了",
+        "doneBody": "ChatGPT 已将结果发送给 Pairlens。你可以关闭此标签页。",
+        "stoppedTitle": "登录未完成",
+        "stoppedBody": "请返回 Pairlens 重试。你可以关闭此标签页。"
+      },
+      "error": {
+        "declined": "登录已在 OpenAI 取消。没有建立任何连接。",
+        "planOff": "你已登录，但 Pairlens 的套餐使用处于关闭状态。请开启，或改为粘贴 API 密钥。",
+        "ineligible": "此 ChatGPT 账户无法在其他应用中使用套餐。部分套餐和工作区不允许这样做。请换一个账户，或粘贴 API 密钥。",
+        "differentAccount": "这不是此设备之前连接的 ChatGPT 账户。请用原账户重试，或切换到其他账户。",
+        "timeout": "登录耗时过长，已关闭。请重新开始。",
+        "network": "无法连接 OpenAI。请检查网络后重试。",
+        "failed": "OpenAI 未完成登录。请重试，或改为粘贴 API 密钥。"
+      }
+    },
     "openrouter": {
       "title": "用 OpenRouter 登录",
       "description": "一次登录即可使用各大实验室的数百个模型。无需复制密钥。",
@@ -7149,6 +7188,7 @@
     "searchConnected": "网页搜索：{{provider}}",
     "searchAdd": "添加网页搜索",
     "subscriptionHint": "我能用自己的 ChatGPT、Claude 或 Grok 订阅吗？",
+    "subscriptionHintDesktop": "我可以使用 Claude 或 Grok 订阅吗？",
     "freeTier": "有免费额度",
     "storage": {
       "keychain": "保存在这台电脑的钥匙串里，只会发送给 {{provider}}。Pairlens 永远不会收到它。",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} 正在限制你账号的请求频率。稍等片刻再重试，或切换到其他 AI。",
       "model": "{{provider}} 不提供当前设置的模型。请在它的设置里选择其他模型。",
       "network": "无法连接 {{provider}}。请检查你的网络，或服务器是否在运行。",
+      "planLimit": "{{provider}} 已达到用量上限。请在那里管理用量，或切换到其他 AI。",
+      "planIneligible": "此 {{provider}} 账户无法在 Pairlens 中使用套餐。请切换到其他 AI，或粘贴 API 密钥。",
+      "signedOut": "你的 {{provider}} 登录已结束。请重新登录以继续。",
+      "signIn": "登录",
       "fix": "修正设置",
       "yourProvider": "你的 AI 服务商"
     },

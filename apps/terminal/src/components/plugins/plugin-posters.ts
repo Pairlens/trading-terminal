@@ -19,6 +19,7 @@ export const BUNDLED_POSTERS: Record<string, string> = {
   'bsc-dex-connector': '/posters/bsc-dex-connector.png',
   'bybit-futures-market-connector': '/posters/bybit-market-connector.png',
   'bybit-market-connector': '/posters/bybit-market-connector.png',
+  'chatgpt-inference': '/posters/openai-inference.png',
   'coinbase-market-connector': '/posters/coinbase-market-connector.png',
   'coingecko-nft-provider': '/posters/coingecko-nft-provider.png',
   'coinglass-liquidations': '/posters/coinglass-liquidations.png',

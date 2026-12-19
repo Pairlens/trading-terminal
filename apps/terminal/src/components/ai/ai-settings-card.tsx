@@ -22,6 +22,7 @@ import { Plug, ShieldAlert } from 'lucide-react'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 
+import { openChatGptUsage, useChatGptAccount } from './use-chatgpt'
 import {
   useActiveAiProvider,
   useAiProviders,
@@ -31,6 +32,7 @@ import { PluginBrandTile } from '@/components/plugins/plugin-icon'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { track } from '@/lib/analytics-events'
 import { useLocalized } from '@/lib/plugin-text'
+import { CHATGPT_PLUGIN_ID } from '@/lib/ai/provider-catalog'
 import {
   unprotectedSecretCount,
   usePluginSecretTier,
@@ -44,6 +46,8 @@ export function AiSettingsCard() {
   const open = useAiSetupStore((s) => s.open)
   const active = useActiveAiProvider()
   const model = useConfiguredModel(active)
+  const account = useChatGptAccount()
+  const onPlan = active?.id === CHATGPT_PLUGIN_ID
   const search = useAiProviders('ai:web-search').find((p) => p.connected)
   const tier = usePluginSecretTier()
   // Re-read the count whenever a secret is written, moved or deleted.
@@ -77,7 +81,24 @@ export function AiSettingsCard() {
             <div className="text-muted-foreground truncate text-xs">
               {model || t('aiConnect.answering')}
             </div>
+            {onPlan ? (
+              <div className="text-muted-foreground truncate text-xs">
+                {account?.email
+                  ? t('aiConnect.chatgpt.account', { email: account.email })
+                  : t('aiConnect.chatgpt.usingPlan')}
+              </div>
+            ) : null}
           </div>
+          {onPlan ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={openChatGptUsage}
+            >
+              {t('aiConnect.chatgpt.manageUsage')}
+            </Button>
+          ) : null}
         </div>
       ) : null}
 

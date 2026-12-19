@@ -41,6 +41,7 @@ import type { PluginManifest } from '@pairlens/plugin-system'
 import type { FormEvent } from 'react'
 import { ConfigFieldInput } from '@/components/config-field-input'
 import { getPaneIcon } from '@/lib/layout/pane-icons'
+import { editableConfigFields } from '@/lib/plugins/config-requirements'
 import { isCommunityEntry } from '@/lib/plugins/community-tier'
 import { hostsFromManifest } from '@/lib/plugins/network-grants'
 import {
@@ -71,7 +72,7 @@ function formatSize(bytes?: number): string | null {
 
 function getVisibleConfigFields(manifest: PluginManifest) {
   const isAutoManaged = manifest.id === 'pairlens-intelligence'
-  return Object.entries(manifest.config).filter(([key]) => {
+  return editableConfigFields(manifest).filter(([key]) => {
     if (isAutoManaged && (key === 'serverUrl' || key === 'authToken'))
       return false
     return true

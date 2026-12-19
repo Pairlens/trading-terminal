@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "自分のAIを接続",
     "description": "アシスタントは、すでにお持ちのAIアカウントで動きます。リクエストはこの端末から選んだプロバイダーへ直接送られ、Pairlensは料金を一切いただきません。",
+    "chatgpt": {
+      "title": "ChatGPT で続ける",
+      "description": "お持ちの ChatGPT プランを利用できます。キーのコピーも API の請求もありません。",
+      "intro": "OpenAI でサインインすると、アシスタント、リサーチ、その他すべての AI 機能に ChatGPT プランが応答します。",
+      "waitingTitle": "ブラウザで完了してください",
+      "waitingBody": "ChatGPT にサインインし、プランの利用を許可してください。この画面は自動で進みます。",
+      "reopen": "ページをもう一度開く",
+      "finishing": "サインインを確認しています...",
+      "otherAccount": "別のアカウントを使う",
+      "account": "{{email}} でサインイン中",
+      "accountUnknown": "ChatGPT にサインイン中",
+      "usingPlan": "ChatGPT プランを利用中",
+      "manageUsage": "利用状況を管理",
+      "model": "モデル",
+      "modelsFailed": "モデルを読み込めませんでした。現在のモデルを引き続き使用します。",
+      "signOut": "サインアウト",
+      "signOutUnconfirmed": "この端末ではサインアウトしましたが、OpenAI の確認が取れませんでした。ChatGPT の設定から Pairlens を削除できます。",
+      "storage": "サインイン情報はこのコンピューターのキーチェーンに保存され、OpenAI にのみ送信されます。Pairlens が受け取ることはありません。",
+      "noticeTitle": "ChatGPT プランを利用しています",
+      "noticeBody": "Pairlens からの対象リクエストは ChatGPT プランの利用分として数えられます。利用状況は ChatGPT の設定で確認、管理できます。",
+      "noticeDone": "OK",
+      "signedOut": "ChatGPT のサインインが終了しました。プランを使い続けるには、もう一度サインインしてください。",
+      "turnOnPlan": "プランの利用を有効にする",
+      "page": {
+        "doneTitle": "Pairlens に戻れます",
+        "doneBody": "ChatGPT からの応答が Pairlens に届きました。このタブは閉じてかまいません。",
+        "stoppedTitle": "サインインは完了していません",
+        "stoppedBody": "Pairlens に戻ってもう一度お試しください。このタブは閉じてかまいません。"
+      },
+      "error": {
+        "declined": "OpenAI 側でサインインがキャンセルされました。何も接続されていません。",
+        "planOff": "サインインしましたが、Pairlens でのプラン利用がオフです。有効にするか、API キーを貼り付けてください。",
+        "ineligible": "この ChatGPT アカウントは、他のアプリでプランを利用できません。プランやワークスペースによっては許可されていません。別のアカウントを試すか、API キーを貼り付けてください。",
+        "differentAccount": "この端末に接続していた ChatGPT アカウントではありません。元のアカウントでやり直すか、別のアカウントに切り替えてください。",
+        "timeout": "サインインに時間がかかりすぎたため終了しました。もう一度始めてください。",
+        "network": "OpenAI に接続できませんでした。接続を確認して、もう一度お試しください。",
+        "failed": "OpenAI がサインインを完了しませんでした。もう一度試すか、API キーを貼り付けてください。"
+      }
+    },
     "openrouter": {
       "title": "OpenRouterでサインイン",
       "description": "一度のサインインで主要ラボの数百のモデルを利用できます。キーのコピーは不要です。",
@@ -7149,6 +7188,7 @@
     "searchConnected": "ウェブ検索: {{provider}}",
     "searchAdd": "ウェブ検索を追加",
     "subscriptionHint": "ChatGPT、Claude、Grokのサブスクリプションは使えますか？",
+    "subscriptionHintDesktop": "Claude や Grok のサブスクリプションは使えますか？",
     "freeTier": "無料枠あり",
     "storage": {
       "keychain": "このコンピューターのキーチェーンに保存され、{{provider}} にのみ送信されます。Pairlensが受け取ることはありません。",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} がアカウントのリクエスト頻度を制限しています。少し待って再試行するか、別のAIに切り替えてください。",
       "model": "{{provider}} は設定されたモデルを提供していません。設定で別のモデルを選んでください。",
       "network": "{{provider}} に接続できませんでした。接続状況、またはサーバーが動いているかを確認してください。",
+      "planLimit": "{{provider}} の利用上限に達しました。利用状況を管理するか、別の AI に切り替えてください。",
+      "planIneligible": "この {{provider}} アカウントは Pairlens でプランを利用できません。別の AI に切り替えるか、API キーを貼り付けてください。",
+      "signedOut": "{{provider}} のサインインが終了しました。続けるには、もう一度サインインしてください。",
+      "signIn": "サインイン",
       "fix": "設定を修正",
       "yourProvider": "お使いのAIプロバイダー"
     },

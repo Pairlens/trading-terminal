@@ -7271,6 +7271,45 @@
   "aiConnect": {
     "title": "Podłącz swoje AI",
     "description": "Asystent działa na koncie AI, które już masz. Zapytania idą prosto z tego urządzenia do wybranego dostawcy, a Pairlens nic za to nie pobiera.",
+    "chatgpt": {
+      "title": "Kontynuuj z ChatGPT",
+      "description": "Użyj planu ChatGPT, który już masz. Bez kopiowania klucza i bez rachunku za API.",
+      "intro": "Zaloguj się w OpenAI, a Twój plan ChatGPT odpowie w asystencie, analizach i każdej innej funkcji AI.",
+      "waitingTitle": "Dokończ w przeglądarce",
+      "waitingBody": "Zaloguj się do ChatGPT i zezwól tam na użycie planu. To okno samo przejmie resztę.",
+      "reopen": "Otwórz stronę ponownie",
+      "finishing": "Sprawdzanie logowania...",
+      "otherAccount": "Użyj innego konta",
+      "account": "Zalogowano jako {{email}}",
+      "accountUnknown": "Zalogowano do ChatGPT",
+      "usingPlan": "Używany jest plan ChatGPT",
+      "manageUsage": "Zarządzaj użyciem",
+      "model": "Model",
+      "modelsFailed": "Nie udało się wczytać modeli. Bieżący pozostaje w użyciu.",
+      "signOut": "Wyloguj się",
+      "signOutUnconfirmed": "Wylogowano na tym urządzeniu, ale OpenAI tego nie potwierdziło. Pairlens możesz usunąć w ustawieniach ChatGPT.",
+      "storage": "Dane logowania są w pęku kluczy tego komputera i trafiają tylko do OpenAI. Pairlens nigdy ich nie otrzymuje.",
+      "noticeTitle": "Używasz swojego planu ChatGPT",
+      "noticeBody": "Kwalifikujące się zapytania z Pairlens są teraz wliczane do Twojego planu ChatGPT. To użycie sprawdzisz i zmienisz w ustawieniach ChatGPT.",
+      "noticeDone": "Rozumiem",
+      "signedOut": "Sesja ChatGPT się zakończyła. Zaloguj się ponownie, aby dalej używać planu.",
+      "turnOnPlan": "Włącz użycie planu",
+      "page": {
+        "doneTitle": "Możesz wrócić do Pairlens",
+        "doneBody": "ChatGPT przesłał odpowiedź do Pairlens. Możesz zamknąć tę kartę.",
+        "stoppedTitle": "Logowanie nie zostało ukończone",
+        "stoppedBody": "Wróć do Pairlens i spróbuj ponownie. Możesz zamknąć tę kartę."
+      },
+      "error": {
+        "declined": "Logowanie anulowano w OpenAI. Niczego nie połączono.",
+        "planOff": "Zalogowano, ale użycie planu jest wyłączone dla Pairlens. Włącz je albo wklej klucz API.",
+        "ineligible": "To konto ChatGPT nie może używać planu w innych aplikacjach. Niektóre plany i obszary robocze na to nie pozwalają. Spróbuj innego konta albo wklej klucz API.",
+        "differentAccount": "To nie jest konto ChatGPT, z którym to urządzenie było połączone. Spróbuj z tamtym albo przełącz się na inne konto.",
+        "timeout": "Logowanie trwało zbyt długo i zostało zamknięte. Zacznij od nowa.",
+        "network": "Nie można połączyć się z OpenAI. Sprawdź połączenie i spróbuj ponownie.",
+        "failed": "OpenAI nie ukończyło logowania. Spróbuj ponownie albo wklej klucz API."
+      }
+    },
     "openrouter": {
       "title": "Zaloguj się przez OpenRouter",
       "description": "Jedno logowanie do setek modeli największych laboratoriów. Bez kopiowania klucza.",
@@ -7299,6 +7338,7 @@
     "searchConnected": "Wyszukiwanie w sieci: {{provider}}",
     "searchAdd": "Dodaj wyszukiwanie w sieci",
     "subscriptionHint": "Czy mogę użyć subskrypcji ChatGPT, Claude lub Grok?",
+    "subscriptionHintDesktop": "Czy mogę użyć subskrypcji Claude lub Grok?",
     "freeTier": "Darmowy plan",
     "storage": {
       "keychain": "Zapisany w pęku kluczy tego komputera i wysyłany tylko do {{provider}}. Pairlens nigdy go nie otrzymuje.",
@@ -7338,6 +7378,10 @@
       "rateLimit": "{{provider}} ogranicza liczbę zapytań z Twojego konta. Odczekaj chwilę i spróbuj ponownie albo przełącz się na inne AI.",
       "model": "{{provider}} nie oferuje ustawionego modelu. Wybierz inny model w jego ustawieniach.",
       "network": "Nie udało się połączyć z {{provider}}. Sprawdź połączenie albo czy serwer działa.",
+      "planLimit": "Osiągnięto limit użycia {{provider}}. Zarządzaj użyciem w usłudze albo przełącz się na inną AI.",
+      "planIneligible": "To konto {{provider}} nie może używać planu w Pairlens. Przełącz się na inną AI albo wklej klucz API.",
+      "signedOut": "Sesja {{provider}} się zakończyła. Zaloguj się ponownie, aby kontynuować.",
+      "signIn": "Zaloguj się",
       "fix": "Popraw ustawienia",
       "yourProvider": "Twój dostawca AI"
     },
