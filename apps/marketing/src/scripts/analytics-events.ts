@@ -314,7 +314,9 @@ function onActivate(target: Element) {
     return
   }
 
-  const slot = target.closest<HTMLElement>('[data-slot]')
+  // Scoped to the panel: every @pairlens/ui component carries `data-slot` too,
+  // so a bare match counts clicks in the docs search and the affiliate form.
+  const slot = target.closest<HTMLElement>('[data-desk] [data-slot]')
   if (slot) {
     track('desk_slot_changed', { slot: slot.dataset.slot ?? 'unknown' })
     return
