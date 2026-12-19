@@ -4,7 +4,7 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 09 SEP 2026
+updated: 19 DEC 2026
 readTime: 9 min read
 ---
 
@@ -111,6 +111,15 @@ keyboard, and 25/50/75/Max shortcuts. Order types your exchange does not offer
 are shown greyed out rather than hidden, so you learn what is missing instead of
 wondering. The limit price starts at the live market price, which is usually
 where you want it.
+
+**For US stocks, the broker's clock and calendar set the order types.** Outside
+regular hours the sheet switches to Limit and disables Market and Stop. A note
+explains whether the market is closed or in an extended session. If the session
+changes during a hold, review the ticket and confirm again.
+
+**Extended hours** defaults to on during pre-market and after-hours. Tap it to
+change the setting for this limit order. Switching symbols or venues, leaving
+Limit or closing the sheet clears your choice. See [US equities](/docs/equities).
 
 **Your limit price shows on the chart** as a dashed line with a draggable tag.
 Move the line and the number changes; type a number and the line moves. It is an

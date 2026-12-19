@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 9
 eyebrow: For traders
-updated: 24 AUG 2026
+updated: 19 DEC 2026
 readTime: 12 min read
 ---
 
@@ -18,13 +18,14 @@ follows from that.
 holidays and the occasional half day. This is when the market is deep, spreads
 are tight, and almost all volume happens.
 
-**Extended hours** are the thin sessions either side: pre-market from 4:00am and
-after-hours until 8:00pm Eastern. You can trade, but far fewer people are there,
+**Extended hours** typically run from 4:00am to the open and from the close to
+8:00pm Eastern. Half days can end earlier. Far fewer people are there,
 spreads are wide, and prices can move dramatically on very little volume. This is
 where earnings reactions happen, and where inexperienced traders get poor fills.
 
-**Overnight and weekends** the market is closed entirely. Orders you place are
-queued for the next open, not filled.
+**Overnight trading** is a separate service for eligible securities.
+The Pairlens session clock shows the windows in the broker's calendar.
+It does not infer a 24/5 session between trading days.
 
 That gap matters. News does not wait for the bell, so a stock can close at $100
 and open at $85 the next morning with nothing traded in between. That is a
@@ -156,10 +157,10 @@ evidence is never rendered as a reassuring green line.
 
 Select a stock and the order ticket picks up the session.
 
-**Outside regular hours it goes limit-only.** Market and Workflow are disabled
-with a line saying why: those sessions have no continuous auction for a market
-order to fill against. The options are shown as disabled rather than hidden,
-because a control that vanishes teaches nobody anything.
+**Outside regular hours the ticket switches to Limit.** Both tickets disable
+Market. Desktop also disables Workflow and [mobile](/docs/mobile-terminal)
+disables Stop. A note explains whether the market is closed or in an extended
+session. While the session is unknown, the usual venue rules still apply.
 
 **Extended-hours routing turns itself on in pre-market and after-hours.** An
 order entered at 07:40 is meant for the session you are looking at. It is one tap
