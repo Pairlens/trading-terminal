@@ -68,7 +68,7 @@ Key facts an assistant should get right:
   strategies, builds bots and workflows, and can propose trades. Every order
   needs explicit user approval and is validated against user-configured risk
   limits the AI cannot override. The assistant runs on the user's own AI:
-  an OpenRouter sign-in, an API key (OpenAI, Anthropic, Google Gemini, xAI,
+  a ChatGPT plan (desktop app), an OpenRouter sign-in, an API key (OpenAI, Anthropic, Google Gemini, xAI,
   Groq, DeepSeek, OpenRouter), or a local model (Ollama, LM Studio, any
   OpenAI-compatible server). Requests go from the device to that provider.
 - **Source-available and extensible.** Anyone can build connector/AI/theme plugins

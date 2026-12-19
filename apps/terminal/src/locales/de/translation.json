@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "Verbinde deine KI",
     "description": "Der Assistent läuft über ein KI-Konto, das du schon hast. Anfragen gehen direkt von diesem Gerät an den Anbieter deiner Wahl, und Pairlens berechnet dafür nichts.",
+    "chatgpt": {
+      "title": "Mit ChatGPT fortfahren",
+      "description": "Nutze deinen vorhandenen ChatGPT-Tarif. Kein Schlüssel zum Kopieren, keine API-Rechnung.",
+      "intro": "Melde dich bei OpenAI an, und dein ChatGPT-Tarif antwortet im Assistenten, in der Recherche und in jeder anderen KI-Funktion.",
+      "waitingTitle": "Im Browser abschließen",
+      "waitingBody": "Melde dich bei ChatGPT an und erlaube dort die Tarifnutzung. Dieses Fenster übernimmt den Rest.",
+      "reopen": "Seite erneut öffnen",
+      "finishing": "Anmeldung wird geprüft...",
+      "otherAccount": "Anderes Konto verwenden",
+      "account": "Angemeldet als {{email}}",
+      "accountUnknown": "Bei ChatGPT angemeldet",
+      "usingPlan": "ChatGPT-Tarif wird genutzt",
+      "manageUsage": "Nutzung verwalten",
+      "model": "Modell",
+      "modelsFailed": "Deine Modelle konnten nicht geladen werden. Das aktuelle bleibt in Gebrauch.",
+      "signOut": "Abmelden",
+      "signOutUnconfirmed": "Auf diesem Gerät abgemeldet, aber OpenAI hat es nicht bestätigt. Du kannst Pairlens in den ChatGPT-Einstellungen entfernen.",
+      "storage": "Deine Anmeldung liegt im Schlüsselbund dieses Computers und geht nur an OpenAI. Pairlens erhält sie nie.",
+      "noticeTitle": "Du nutzt deinen ChatGPT-Tarif",
+      "noticeBody": "Zulässige Anfragen aus Pairlens zählen jetzt zu deinem ChatGPT-Tarif. Du kannst diese Nutzung in den ChatGPT-Einstellungen ansehen und verwalten.",
+      "noticeDone": "Verstanden",
+      "signedOut": "Deine ChatGPT-Anmeldung ist beendet. Melde dich erneut an, um deinen Tarif weiter zu nutzen.",
+      "turnOnPlan": "Tarifnutzung einschalten",
+      "page": {
+        "doneTitle": "Du kannst zu Pairlens zurückkehren",
+        "doneBody": "ChatGPT hat seine Antwort an Pairlens gesendet. Du kannst diesen Tab schließen.",
+        "stoppedTitle": "Die Anmeldung wurde nicht abgeschlossen",
+        "stoppedBody": "Geh zurück zu Pairlens und versuche es erneut. Du kannst diesen Tab schließen."
+      },
+      "error": {
+        "declined": "Die Anmeldung wurde bei OpenAI abgebrochen. Es wurde nichts verbunden.",
+        "planOff": "Du bist angemeldet, aber die Tarifnutzung ist für Pairlens ausgeschaltet. Schalte sie ein oder füge einen API-Schlüssel ein.",
+        "ineligible": "Dieses ChatGPT-Konto kann seinen Tarif nicht in anderen Apps nutzen. Manche Tarife und Arbeitsbereiche erlauben es nicht. Versuche ein anderes Konto oder füge einen API-Schlüssel ein.",
+        "differentAccount": "Das ist nicht das ChatGPT-Konto, mit dem dieses Gerät verbunden war. Versuche es mit jenem oder wechsle zu einem anderen Konto.",
+        "timeout": "Die Anmeldung hat zu lange gedauert und wurde beendet. Starte sie neu.",
+        "network": "OpenAI ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+        "failed": "OpenAI hat die Anmeldung nicht abgeschlossen. Versuche es erneut oder füge einen API-Schlüssel ein."
+      }
+    },
     "openrouter": {
       "title": "Mit OpenRouter anmelden",
       "description": "Eine Anmeldung für Hunderte Modelle aller großen Labs. Kein Schlüssel zum Kopieren.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "Websuche: {{provider}}",
     "searchAdd": "Websuche hinzufügen",
     "subscriptionHint": "Kann ich mein ChatGPT-, Claude- oder Grok-Abo nutzen?",
+    "subscriptionHintDesktop": "Kann ich mein Claude- oder Grok-Abo nutzen?",
     "freeTier": "Kostenlose Stufe",
     "storage": {
       "keychain": "Wird im Schlüsselbund dieses Computers gespeichert und nur an {{provider}} gesendet. Pairlens erhält ihn nie.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} drosselt gerade dein Konto. Warte kurz und versuch es erneut, oder wechsle zu einer anderen KI.",
       "model": "{{provider}} bietet das eingestellte Modell nicht an. Wähle in den Einstellungen ein anderes Modell.",
       "network": "{{provider}} ist nicht erreichbar. Prüfe deine Verbindung oder ob der Server läuft.",
+      "planLimit": "Nutzungslimit bei {{provider}} erreicht. Verwalte deine Nutzung dort oder wechsle zu einer anderen KI.",
+      "planIneligible": "Dieses {{provider}}-Konto kann seinen Tarif nicht in Pairlens nutzen. Wechsle zu einer anderen KI oder füge einen API-Schlüssel ein.",
+      "signedOut": "Deine Anmeldung bei {{provider}} ist beendet. Melde dich erneut an, um fortzufahren.",
+      "signIn": "Anmelden",
       "fix": "Einstellungen korrigieren",
       "yourProvider": "Dein KI-Anbieter"
     },

@@ -23,6 +23,8 @@
     {
       "identifier": "http:default",
       "allow": [
+        { "url": "https://auth.openai.com/api/accounts/oauth/*" },
+        { "url": "https://auth.openai.com/.well-known/jwks.json" },
         { "url": "https://*.okx.com/*" },
         { "url": "https://*.binance.com/*" },
         { "url": "https://*.binance.us/*" },

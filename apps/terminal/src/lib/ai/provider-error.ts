@@ -51,9 +51,27 @@ const MODEL =
 const NETWORK =
   /failed to fetch|networkerror|load failed|fetch failed|network request failed|econnrefused|enotfound|timed? ?out|err_connection/i
 
+/**
+ * ChatGPT plan usage names its refusals. These come before everything else:
+ * the same statuses mean a bad key or an empty balance on an API key, and the
+ * fix for a plan is neither.
+ */
+const PLAN_CODES: Array<[RegExp, AiProviderErrorKind]> = [
+  [/\bchatgpt_signed_out\b/, 'signed-out'],
+  [/\bsubscription_sharing_invalid_user\b/, 'signed-out'],
+  [/\bsubscription_sharing_usage_limit_exceeded\b/, 'plan-limit'],
+  [
+    /\b(?:subscription_sharing_user_not_eligible|chatpass_v2_\w+)\b/,
+    'plan-ineligible',
+  ],
+  [/\bsubscription_sharing_us(?:age|er)_unavailable\b/, 'rate-limit'],
+]
+
 export function classifyProviderError(error: unknown): AiProviderErrorKind {
   const status = statusOf(error)
   const text = textOf(error)
+
+  for (const [pattern, kind] of PLAN_CODES) if (pattern.test(text)) return kind
 
   // Text first for the two that share status codes: OpenAI answers both an
   // empty balance and a rate limit with 429, and a retired model is a 404 or

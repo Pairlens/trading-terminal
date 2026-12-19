@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 18 DEC 2026
+updated: 19 DEC 2026
 readTime: 11 min read
 ---
 
@@ -26,8 +26,9 @@ Which AI powers the assistant, where it waits while you work, and how it talks.
 
 **Your AI.** The card at the top of the section names the provider the assistant is
 running on and its model. **Connect your AI** (or **Manage providers**) opens
-the same dialog the assistant uses: sign in with OpenRouter, paste an API key,
-or point it at a local model. **Add web search** connects Tavily or Exa.
+the same dialog the assistant uses: continue with ChatGPT (desktop app), sign in
+with OpenRouter, paste an API key, or point it at a local model. On a ChatGPT
+plan the card also shows the account and a **Manage usage** link. **Add web search** connects Tavily or Exa.
 
 In a browser profile with no vault, the card warns that AI keys are saved
 without encryption and offers **Protect it with a vault**. See

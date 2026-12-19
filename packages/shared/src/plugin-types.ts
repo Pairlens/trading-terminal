@@ -325,6 +325,11 @@ export type PluginConfigField = {
   required?: boolean
   default?: unknown
   options?: Array<string> // for 'select' type
+  /**
+   * Written by the terminal (a sign-in), never typed. No settings form shows
+   * it, and saving a form leaves the stored value alone.
+   */
+  managed?: boolean
 }
 
 // UI panel contribution declared in plugin manifest

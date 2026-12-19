@@ -195,10 +195,12 @@ import {
   arcticBlueManifest,
   boomergManifest,
   burntOrangeManifest,
+  chatgptInferenceManifest,
   createAnthropicInferencePlugin,
   createArcticBluePlugin,
   createBoomergPlugin,
   createBurntOrangePlugin,
+  createChatgptInferencePlugin,
   createCryptoGoldPlugin,
   createCyberpunkNeonPlugin,
   createDeepseekInferencePlugin,
@@ -251,6 +253,7 @@ import {
 import type { PluginFactory, PluginManifest } from '@pairlens/plugin-system'
 
 import { hostedAiEnabled } from '@/lib/hosted-ai'
+import { isStandalone } from '@/lib/platform'
 import {
   communityStoreManifest,
   createCommunityStorePlugin,
@@ -306,6 +309,16 @@ export const BOOTSTRAP_CORE_PLUGINS: Array<BootstrapPlugin> = [
   { manifest: pairlensEquitiesManifest, factory: createPairlensEquitiesPlugin },
 ]
 
+/**
+ * ChatGPT, on the user's own plan. Desktop only, and absent from a browser
+ * build rather than switched off in it: the sign-in returns to an address on
+ * this machine, so a tab could list it and never connect it.
+ */
+export const CHATGPT_BOOTSTRAP_PLUGIN: BootstrapPlugin = {
+  manifest: chatgptInferenceManifest,
+  factory: createChatgptInferencePlugin,
+}
+
 /** AI inference provider plugins. */
 export const BOOTSTRAP_INFERENCE_PLUGINS: Array<BootstrapPlugin> = [
   { manifest: groqInferenceManifest, factory: createGroqInferencePlugin },
@@ -326,6 +339,7 @@ export const BOOTSTRAP_INFERENCE_PLUGINS: Array<BootstrapPlugin> = [
   { manifest: geminiInferenceManifest, factory: createGeminiInferencePlugin },
   // A model on the user's own machine, or any OpenAI-compatible server.
   { manifest: localInferenceManifest, factory: createLocalInferencePlugin },
+  ...(isStandalone ? [CHATGPT_BOOTSTRAP_PLUGIN] : []),
 ]
 
 /** AI web-search provider plugins (BYOK grounding for research). */

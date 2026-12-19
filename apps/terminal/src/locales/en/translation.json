@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "Connect your AI",
     "description": "The assistant runs on an AI account you already have. Requests go straight from this device to the provider you pick, and Pairlens charges nothing for it.",
+    "chatgpt": {
+      "title": "Continue with ChatGPT",
+      "description": "Use the ChatGPT plan you already have. No key to copy and no API bill.",
+      "intro": "Sign in at OpenAI, and your ChatGPT plan answers in the assistant, research and every other AI feature here.",
+      "waitingTitle": "Finish in your browser",
+      "waitingBody": "Sign in to ChatGPT and allow plan usage there. This window picks it up by itself.",
+      "reopen": "Open the page again",
+      "finishing": "Checking the sign-in...",
+      "otherAccount": "Use a different account",
+      "account": "Signed in as {{email}}",
+      "accountUnknown": "Signed in to ChatGPT",
+      "usingPlan": "Using ChatGPT plan",
+      "manageUsage": "Manage usage",
+      "model": "Model",
+      "modelsFailed": "Could not load your models. The current one stays in use.",
+      "signOut": "Sign out",
+      "signOutUnconfirmed": "Signed out on this device, but OpenAI did not confirm it. You can remove Pairlens in your ChatGPT settings.",
+      "storage": "Your sign-in is kept in this computer's keychain and sent only to OpenAI. Pairlens never receives it.",
+      "noticeTitle": "You're using your ChatGPT plan",
+      "noticeBody": "Eligible requests from Pairlens now count against your ChatGPT plan. You can see and manage that usage in your ChatGPT settings.",
+      "noticeDone": "Got it",
+      "signedOut": "Your ChatGPT sign-in has ended. Sign in again to keep using your plan.",
+      "turnOnPlan": "Turn on plan usage",
+      "page": {
+        "doneTitle": "You can go back to Pairlens",
+        "doneBody": "ChatGPT sent its answer to Pairlens. You can close this tab.",
+        "stoppedTitle": "The sign-in did not finish",
+        "stoppedBody": "Go back to Pairlens and try again. You can close this tab."
+      },
+      "error": {
+        "declined": "The sign-in was cancelled at OpenAI. Nothing was connected.",
+        "planOff": "You signed in, but plan usage is off for Pairlens. Turn it on, or paste an API key instead.",
+        "ineligible": "This ChatGPT account cannot use its plan in other apps. Some plans and workspaces do not allow it. Try another account, or paste an API key.",
+        "differentAccount": "That is not the ChatGPT account this device was connected to. Try again with that one, or switch to a different account.",
+        "timeout": "The sign-in took too long and was closed. Start again.",
+        "network": "Could not reach OpenAI. Check your connection and try again.",
+        "failed": "OpenAI did not finish the sign-in. Try again, or paste an API key instead."
+      }
+    },
     "openrouter": {
       "title": "Sign in with OpenRouter",
       "description": "One sign-in for hundreds of models from every major lab. No key to copy.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "Web search: {{provider}}",
     "searchAdd": "Add web search",
     "subscriptionHint": "Can I use my ChatGPT, Claude or Grok subscription?",
+    "subscriptionHintDesktop": "Can I use my Claude or Grok subscription?",
     "freeTier": "Free tier",
     "storage": {
       "keychain": "Stored in this computer's keychain and sent only to {{provider}}. Pairlens never receives it.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} is rate limiting your account. Wait a moment and retry, or switch to another AI.",
       "model": "{{provider}} does not offer the model set for it. Pick another model in its settings.",
       "network": "Could not reach {{provider}}. Check your connection, or that the server is running.",
+      "planLimit": "Usage limit reached for {{provider}}. Manage your usage there, or switch to another AI.",
+      "planIneligible": "This {{provider}} account cannot use its plan in Pairlens. Switch to another AI, or paste an API key.",
+      "signedOut": "Your {{provider}} sign-in has ended. Sign in again to carry on.",
+      "signIn": "Sign in",
       "fix": "Fix settings",
       "yourProvider": "Your AI provider"
     },

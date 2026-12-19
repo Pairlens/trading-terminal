@@ -17,7 +17,7 @@
 /** The part of a manifest this module reads. */
 export type SecretManifest = {
   id: string
-  config?: Record<string, { type: string }>
+  config?: Record<string, { type: string; managed?: boolean }>
 }
 
 /** Keychain slot holding the list of every stored plugin secret. */
@@ -70,6 +70,8 @@ export function parsePluginSecretIndex(raw: string | null): Array<string> {
 // ── Which fields are secret ─────────────────────────────────────────
 
 const declared = new Map<string, ReadonlySet<string>>()
+/** The secrets a form never carries: see `managed` on a config field. */
+const managed = new Map<string, ReadonlySet<string>>()
 let lookup: ((pluginId: string) => SecretManifest | undefined) | null = null
 
 const NONE: ReadonlySet<string> = new Set()
@@ -84,7 +86,12 @@ function secretKeysOf(manifest: SecretManifest): ReadonlySet<string> {
 
 /** Record a manifest's secret fields. Bundled manifests are registered at boot. */
 export function registerSecretFields(manifest: SecretManifest): void {
-  declared.set(manifest.id, secretKeysOf(manifest))
+  const keys = secretKeysOf(manifest)
+  declared.set(manifest.id, keys)
+  managed.set(
+    manifest.id,
+    new Set([...keys].filter((key) => manifest.config?.[key]?.managed)),
+  )
 }
 
 /**
@@ -100,11 +107,7 @@ export function setSecretManifestLookup(
 /** The secret config keys of one plugin. Empty when the plugin is unknown. */
 export function secretFieldsOf(pluginId: string): ReadonlySet<string> {
   const live = lookup?.(pluginId)
-  if (live) {
-    const keys = secretKeysOf(live)
-    declared.set(pluginId, keys)
-    return keys
-  }
+  if (live) registerSecretFields(live)
   return declared.get(pluginId) ?? NONE
 }
 
@@ -121,7 +124,9 @@ function secretValue(value: unknown): string | null {
  * and the secrets that may not.
  *
  * `secrets` carries every declared secret field: a string to store, or null
- * when the config holds no value for it (cleared, or never set).
+ * when the config holds no value for it (cleared, or never set). A managed
+ * field the config does not mention is in neither part: no form shows one, so
+ * its absence says nothing, and saving a model name must not sign anyone out.
  */
 export function splitSecretConfig(
   pluginId: string,
@@ -133,7 +138,10 @@ export function splitSecretConfig(
   const fields = secretFieldsOf(pluginId)
   const plain: Record<string, unknown> = {}
   const secrets: Record<string, string | null> = {}
-  for (const field of fields) secrets[field] = null
+  const unmentioned = managed.get(pluginId) ?? NONE
+  for (const field of fields) {
+    if (field in config || !unmentioned.has(field)) secrets[field] = null
+  }
   for (const [key, value] of Object.entries(config)) {
     if (fields.has(key)) secrets[key] = secretValue(value)
     else plain[key] = value
@@ -177,5 +185,6 @@ export function hasSecretValues(
 /** @internal Test hook: forget every registered manifest and the lookup. */
 export function __resetSecretFieldsForTests(): void {
   declared.clear()
+  managed.clear()
   lookup = null
 }

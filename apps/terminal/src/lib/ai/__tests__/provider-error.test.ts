@@ -99,6 +99,28 @@ describe('classifyProviderError', () => {
     )
   })
 
+  test('a ChatGPT plan refusal is named by its code, not its status', () => {
+    const plan = (status: number, code: string) =>
+      classifyProviderError(apiError(status, code))
+    expect(plan(429, 'subscription_sharing_usage_limit_exceeded')).toBe(
+      'plan-limit',
+    )
+    expect(plan(403, 'subscription_sharing_user_not_eligible')).toBe(
+      'plan-ineligible',
+    )
+    expect(plan(403, 'chatpass_v2_scope_not_authorized')).toBe(
+      'plan-ineligible',
+    )
+    expect(plan(503, 'subscription_sharing_usage_unavailable')).toBe(
+      'rate-limit',
+    )
+    expect(
+      classifyProviderError(
+        new Error('chatgpt_signed_out: sign in to ChatGPT again'),
+      ),
+    ).toBe('signed-out')
+  })
+
   test('anything it cannot read is unknown, not a guess', () => {
     expect(classifyProviderError(new Error('boom'))).toBe('unknown')
     expect(classifyProviderError(null)).toBe('unknown')

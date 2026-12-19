@@ -30,6 +30,10 @@ import {
   geminiInferenceManifest,
 } from '../gemini-inference'
 import {
+  chatgptInferenceManifest,
+  createChatgptInferencePlugin,
+} from '../chatgpt-inference'
+import {
   createLocalInferencePlugin,
   localInferenceManifest,
 } from '../local-inference'
@@ -98,6 +102,13 @@ const PROVIDERS: Array<{
     create: createLocalInferencePlugin,
     manifest: localInferenceManifest,
     config: { baseUrl: 'http://localhost:11434/v1', model: 'llama3.2' },
+  },
+  {
+    // A sign-in rather than a key: the host hands over a token source.
+    name: 'chatgpt',
+    create: createChatgptInferencePlugin,
+    manifest: chatgptInferenceManifest,
+    config: { accessToken: async () => 'token', model: 'gpt-test' },
   },
 ]
 

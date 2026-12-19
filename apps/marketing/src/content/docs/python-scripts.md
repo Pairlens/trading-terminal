@@ -4,7 +4,7 @@ description: Optional, and only for when the indicator you want does not exist. 
 group: traders
 order: 5
 eyebrow: For traders
-updated: 18 DEC 2026
+updated: 19 DEC 2026
 readTime: 6 min read
 ---
 
@@ -115,7 +115,8 @@ twice. A finished indicator goes the other way just as easily: ask for it on a
 pair and the assistant opens that chart and adds the script by name, in the
 pane the script declares and with the defaults its inputs carry.
 
-The assistant runs on the AI you connected: an OpenRouter sign-in, an API key
+The assistant runs on the AI you connected: a ChatGPT plan (desktop app), an
+OpenRouter sign-in, an API key
 (OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek), or a local model. See
 [Connect your AI](/docs/ai-providers). The whole loop runs in the terminal. Your
 prompt and the open script go straight to that provider, with no Pairlens

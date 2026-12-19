@@ -5,20 +5,20 @@ group: traders
 parent: ai-copilot
 order: 3
 eyebrow: For traders
-updated: 18 DEC 2026
-readTime: 4 min read
+updated: 19 DEC 2026
+readTime: 5 min read
 ---
 
 The short version: a chat subscription and an API account are different
 products at most AI companies, and only some companies let a plan sign in to
 another app. Here is where each one stands, and what works in Pairlens today.
 
-Checked on 18 December 2026. These rules belong to the vendors and they change.
+Checked on 19 December 2026. These rules belong to the vendors and they change.
 When one does, this page changes with it.
 
 | You pay for            | Can the plan power Pairlens? | What works today                      |
 | ---------------------- | ---------------------------- | ------------------------------------- |
-| ChatGPT Plus or Pro    | Not yet                      | An OpenAI API key, or OpenRouter      |
+| ChatGPT                | Yes, in the desktop app      | Continue with ChatGPT                 |
 | Claude Pro or Max      | No                           | An Anthropic API key, or OpenRouter   |
 | SuperGrok or X Premium | Not yet                      | An xAI API key, or OpenRouter         |
 | Google AI Pro or Ultra | No                           | A Gemini API key (it has a free tier) |
@@ -29,11 +29,23 @@ Setup for every route in the right-hand column is in
 
 ## ChatGPT
 
-**Not yet.** OpenAI offers a ChatGPT sign-in to other apps, which lets a Plus or
-Pro plan cover the usage. Pairlens does not have it yet. Adding it to the
-desktop app is on our list.
+**Yes, in the desktop app.** Choose **Continue with ChatGPT**, sign in at OpenAI
+in your own browser, and allow plan usage. The assistant, research and every
+other AI feature then run on your plan. There is no key to copy, and Pairlens
+charges nothing for it. The steps are in
+[Connect your AI](/docs/ai-providers#continue-with-chatgpt).
 
-Until then, GPT models work through an OpenAI API key. OpenAI bills API usage
+Three things to know first:
+
+- **OpenAI sets the limits.** Usage in Pairlens counts toward the same limits as
+  your other apps that use the plan. See it and manage it under
+  [ChatGPT settings, Usage](https://chatgpt.com/settings/usage).
+- **OpenAI decides who qualifies.** Some accounts and workspaces cannot use a
+  plan in other apps. If yours is one, the terminal says so.
+- **It needs the desktop app.** The sign-in comes back to an address on your own
+  computer, which a browser tab cannot receive.
+
+In a browser, GPT models work through an OpenAI API key. OpenAI bills API usage
 separately from a ChatGPT plan, so this is a second, pay-as-you-go balance at
 platform.openai.com. For ordinary questions on a small model it comes to cents.
 

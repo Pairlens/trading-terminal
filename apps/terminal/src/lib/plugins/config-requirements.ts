@@ -2,9 +2,20 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { getLedgerEntry } from './plugin-ledger'
 import { withStoredSecrets } from './plugin-secrets'
-import type { PluginManifest } from '@pairlens/plugin-system'
+import type { PluginConfigField, PluginManifest } from '@pairlens/plugin-system'
 import i18n from '@/lib/i18n'
 import { localizedText } from '@/lib/plugin-text'
+
+/**
+ * The config fields a settings form may show. A managed field is written by
+ * the terminal itself (a sign-in), so a form that drew it would offer a
+ * password box for something nobody can type.
+ */
+export function editableConfigFields(
+  manifest: PluginManifest,
+): Array<[string, PluginConfigField]> {
+  return Object.entries(manifest.config).filter(([, field]) => !field.managed)
+}
 
 /**
  * Required config fields (declared in the manifest) that have no value on
@@ -30,7 +41,8 @@ export function missingRequiredConfig(manifest: PluginManifest): Array<{
       missing.push({
         key,
         label: localizedText(field.label) ?? key,
-        secret: field.type === 'secret',
+        // A missing sign-in is setup to finish, not a key to paste.
+        secret: field.type === 'secret' && !field.managed,
       })
     }
   }

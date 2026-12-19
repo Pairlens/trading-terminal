@@ -4,7 +4,7 @@ description: An assistant that can see your screen, read any market, draw on you
 group: traders
 order: 4
 eyebrow: For traders
-updated: 18 DEC 2026
+updated: 19 DEC 2026
 readTime: 10 min read
 ---
 
@@ -273,9 +273,10 @@ same confirmation cards.
 
 ## Choosing a model
 
-The assistant runs on an AI you bring, and Pairlens charges nothing for it. Sign
-in with OpenRouter, paste an API key from OpenAI, Anthropic, Google Gemini, xAI,
-Groq or DeepSeek, or point it at a local model. You can ask first: a question
+The assistant runs on an AI you bring, and Pairlens charges nothing for it. Use
+your ChatGPT plan in the desktop app, sign in with OpenRouter, paste an API key
+from OpenAI, Anthropic, Google Gemini, xAI, Groq or DeepSeek, or point it at a
+local model. You can ask first: a question
 typed with no AI connected waits in the thread and sends itself once one is.
 
 The chip in the assistant's header shows which AI is answering and switches

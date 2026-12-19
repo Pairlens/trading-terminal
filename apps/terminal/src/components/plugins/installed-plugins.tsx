@@ -70,7 +70,10 @@ import type {
 import type { PendingTrustEntry } from '@/stores/plugin-pending-trust-store'
 import type { PluginUpdateInfo } from '@/stores/plugin-updates-store'
 import { track } from '@/lib/analytics-events'
-import { missingConfigHint } from '@/lib/plugins/config-requirements'
+import {
+  editableConfigFields,
+  missingConfigHint,
+} from '@/lib/plugins/config-requirements'
 import { api, queryKeys } from '@/lib/api'
 import { authClient } from '@/lib/auth-client'
 import { usePairlens } from '@/lib/pairlens-provider'
@@ -726,7 +729,7 @@ export function InstalledPlugins() {
         statesMap[pluginId]?.config ?? {},
       )
       const draft: Record<string, unknown> = {}
-      for (const [key, field] of Object.entries(manifest.config)) {
+      for (const [key, field] of editableConfigFields(manifest)) {
         draft[key] =
           saved[key] ?? field.default ?? (field.type === 'boolean' ? false : '')
       }
@@ -807,7 +810,7 @@ export function InstalledPlugins() {
       setBusyId(manifest.id)
       try {
         const config = getConfigDraft(manifest.id, manifest)
-        for (const [key, field] of Object.entries(manifest.config)) {
+        for (const [key, field] of editableConfigFields(manifest)) {
           if (field.required && !config[key]) {
             setConfigFeedback((prev) => ({
               ...prev,
@@ -1479,7 +1482,7 @@ function InstalledPluginRow({
     url: t('pluginStore.sourceUrl'),
     local: t('pluginStore.sourceLocal'),
   }
-  const hasConfig = Object.keys(plugin.manifest.config).length > 0
+  const hasConfig = editableConfigFields(plugin.manifest).length > 0
   const isActive = plugin.status === 'active'
   const configHint = isActive ? null : missingConfigHint(plugin.manifest)
 

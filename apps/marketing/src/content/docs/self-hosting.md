@@ -4,7 +4,7 @@ description: For teams evaluating Pairlens. No credential custody to review, not
 group: institutions
 order: 1
 eyebrow: For institutions
-updated: 18 DEC 2026
+updated: 19 DEC 2026
 readTime: 7 min read
 ---
 
@@ -58,7 +58,8 @@ panels hidden, and all persistence local to the machine. The panes that read
 those feeds say the build has no server rather than reading as an empty week.
 
 AI features work the same in standalone mode, because they never depended on a
-server. Each user connects their own AI (an OpenRouter sign-in, an API key from
+server. Each user connects their own AI (a ChatGPT plan in the desktop app, an
+OpenRouter sign-in, an API key from
 OpenAI, Anthropic, Google Gemini, xAI, Groq or DeepSeek, or a model on a local
 or internal server; Tavily or Exa for search), and inference calls go directly
 from the terminal to that provider. For a desk that must keep prompts inside the

@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "Kết nối AI của bạn",
     "description": "Trợ lý chạy trên tài khoản AI bạn đã có. Yêu cầu đi thẳng từ thiết bị này tới nhà cung cấp bạn chọn, và Pairlens không thu phí gì cho việc đó.",
+    "chatgpt": {
+      "title": "Tiếp tục với ChatGPT",
+      "description": "Dùng gói ChatGPT bạn đã có. Không cần sao chép khóa và không có hóa đơn API.",
+      "intro": "Đăng nhập tại OpenAI, rồi gói ChatGPT của bạn sẽ trả lời trong trợ lý, nghiên cứu và mọi tính năng AI khác.",
+      "waitingTitle": "Hoàn tất trong trình duyệt",
+      "waitingBody": "Đăng nhập ChatGPT và cho phép dùng gói tại đó. Cửa sổ này sẽ tự tiếp tục.",
+      "reopen": "Mở lại trang",
+      "finishing": "Đang kiểm tra đăng nhập...",
+      "otherAccount": "Dùng tài khoản khác",
+      "account": "Đã đăng nhập bằng {{email}}",
+      "accountUnknown": "Đã đăng nhập ChatGPT",
+      "usingPlan": "Đang dùng gói ChatGPT",
+      "manageUsage": "Quản lý mức sử dụng",
+      "model": "Mô hình",
+      "modelsFailed": "Không tải được danh sách mô hình. Mô hình hiện tại vẫn được dùng.",
+      "signOut": "Đăng xuất",
+      "signOutUnconfirmed": "Đã đăng xuất trên thiết bị này, nhưng OpenAI chưa xác nhận. Bạn có thể gỡ Pairlens trong cài đặt ChatGPT.",
+      "storage": "Thông tin đăng nhập được lưu trong chuỗi khóa của máy tính này và chỉ gửi tới OpenAI. Pairlens không bao giờ nhận được.",
+      "noticeTitle": "Bạn đang dùng gói ChatGPT của mình",
+      "noticeBody": "Các yêu cầu đủ điều kiện từ Pairlens giờ được tính vào gói ChatGPT của bạn. Bạn có thể xem và quản lý trong cài đặt ChatGPT.",
+      "noticeDone": "Đã hiểu",
+      "signedOut": "Phiên đăng nhập ChatGPT đã kết thúc. Đăng nhập lại để tiếp tục dùng gói của bạn.",
+      "turnOnPlan": "Bật sử dụng gói",
+      "page": {
+        "doneTitle": "Bạn có thể quay lại Pairlens",
+        "doneBody": "ChatGPT đã gửi phản hồi tới Pairlens. Bạn có thể đóng thẻ này.",
+        "stoppedTitle": "Đăng nhập chưa hoàn tất",
+        "stoppedBody": "Quay lại Pairlens và thử lại. Bạn có thể đóng thẻ này."
+      },
+      "error": {
+        "declined": "Việc đăng nhập đã bị hủy tại OpenAI. Chưa có gì được kết nối.",
+        "planOff": "Bạn đã đăng nhập, nhưng việc dùng gói đang tắt cho Pairlens. Hãy bật lên, hoặc dán khóa API.",
+        "ineligible": "Tài khoản ChatGPT này không thể dùng gói trong ứng dụng khác. Một số gói và không gian làm việc không cho phép. Hãy thử tài khoản khác, hoặc dán khóa API.",
+        "differentAccount": "Đó không phải tài khoản ChatGPT đã kết nối với thiết bị này. Hãy thử lại với tài khoản đó, hoặc chuyển sang tài khoản khác.",
+        "timeout": "Đăng nhập mất quá nhiều thời gian và đã bị đóng. Hãy bắt đầu lại.",
+        "network": "Không thể kết nối tới OpenAI. Kiểm tra kết nối và thử lại.",
+        "failed": "OpenAI chưa hoàn tất đăng nhập. Hãy thử lại, hoặc dán khóa API."
+      }
+    },
     "openrouter": {
       "title": "Đăng nhập bằng OpenRouter",
       "description": "Một lần đăng nhập cho hàng trăm mô hình từ các phòng thí nghiệm lớn. Không cần sao chép khóa.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "Tìm kiếm web: {{provider}}",
     "searchAdd": "Thêm tìm kiếm web",
     "subscriptionHint": "Tôi có dùng được gói ChatGPT, Claude hay Grok của mình không?",
+    "subscriptionHintDesktop": "Tôi có thể dùng gói đăng ký Claude hoặc Grok không?",
     "freeTier": "Gói miễn phí",
     "storage": {
       "keychain": "Được lưu trong keychain của máy tính này và chỉ gửi tới {{provider}}. Pairlens không bao giờ nhận nó.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} đang giới hạn tốc độ yêu cầu của tài khoản bạn. Chờ một lát rồi thử lại, hoặc chuyển sang AI khác.",
       "model": "{{provider}} không cung cấp mô hình đã đặt. Chọn mô hình khác trong phần cài đặt của nó.",
       "network": "Không kết nối được tới {{provider}}. Kiểm tra kết nối của bạn hoặc xem máy chủ có đang chạy không.",
+      "planLimit": "Đã đạt giới hạn sử dụng của {{provider}}. Quản lý mức sử dụng tại đó, hoặc chuyển sang AI khác.",
+      "planIneligible": "Tài khoản {{provider}} này không thể dùng gói trong Pairlens. Chuyển sang AI khác, hoặc dán khóa API.",
+      "signedOut": "Phiên đăng nhập {{provider}} đã kết thúc. Đăng nhập lại để tiếp tục.",
+      "signIn": "Đăng nhập",
       "fix": "Sửa cài đặt",
       "yourProvider": "Nhà cung cấp AI của bạn"
     },

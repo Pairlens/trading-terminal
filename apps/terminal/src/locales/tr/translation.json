@@ -7121,6 +7121,45 @@
   "aiConnect": {
     "title": "Yapay zekânı bağla",
     "description": "Asistan, zaten sahip olduğun bir yapay zekâ hesabıyla çalışır. İstekler bu cihazdan doğrudan seçtiğin sağlayıcıya gider ve Pairlens bunun için hiçbir ücret almaz.",
+    "chatgpt": {
+      "title": "ChatGPT ile devam et",
+      "description": "Zaten sahip olduğun ChatGPT planını kullan. Kopyalanacak anahtar ve API faturası yok.",
+      "intro": "OpenAI'de oturum aç; asistanda, araştırmada ve diğer tüm yapay zeka özelliklerinde ChatGPT planın yanıt versin.",
+      "waitingTitle": "Tarayıcında tamamla",
+      "waitingBody": "ChatGPT'de oturum aç ve orada plan kullanımına izin ver. Bu pencere gerisini kendisi halleder.",
+      "reopen": "Sayfayı yeniden aç",
+      "finishing": "Oturum kontrol ediliyor...",
+      "otherAccount": "Farklı bir hesap kullan",
+      "account": "{{email}} olarak oturum açıldı",
+      "accountUnknown": "ChatGPT'de oturum açıldı",
+      "usingPlan": "ChatGPT planı kullanılıyor",
+      "manageUsage": "Kullanımı yönet",
+      "model": "Model",
+      "modelsFailed": "Modellerin yüklenemedi. Mevcut model kullanılmaya devam ediyor.",
+      "signOut": "Oturumu kapat",
+      "signOutUnconfirmed": "Bu cihazda oturum kapatıldı, ancak OpenAI bunu onaylamadı. Pairlens'i ChatGPT ayarlarından kaldırabilirsin.",
+      "storage": "Oturumun bu bilgisayarın anahtar zincirinde saklanır ve yalnızca OpenAI'ye gönderilir. Pairlens onu asla almaz.",
+      "noticeTitle": "ChatGPT planını kullanıyorsun",
+      "noticeBody": "Pairlens'ten gelen uygun istekler artık ChatGPT planından düşülür. Bu kullanımı ChatGPT ayarlarından görebilir ve yönetebilirsin.",
+      "noticeDone": "Anladım",
+      "signedOut": "ChatGPT oturumun sona erdi. Planını kullanmaya devam etmek için yeniden oturum aç.",
+      "turnOnPlan": "Plan kullanımını aç",
+      "page": {
+        "doneTitle": "Pairlens'e dönebilirsin",
+        "doneBody": "ChatGPT yanıtını Pairlens'e gönderdi. Bu sekmeyi kapatabilirsin.",
+        "stoppedTitle": "Oturum açma tamamlanmadı",
+        "stoppedBody": "Pairlens'e dönüp yeniden dene. Bu sekmeyi kapatabilirsin."
+      },
+      "error": {
+        "declined": "Oturum açma OpenAI'de iptal edildi. Hiçbir şey bağlanmadı.",
+        "planOff": "Oturum açtın, ancak Pairlens için plan kullanımı kapalı. Aç ya da bunun yerine bir API anahtarı yapıştır.",
+        "ineligible": "Bu ChatGPT hesabı planını başka uygulamalarda kullanamıyor. Bazı planlar ve çalışma alanları buna izin vermez. Başka bir hesap dene ya da bir API anahtarı yapıştır.",
+        "differentAccount": "Bu, cihazın bağlı olduğu ChatGPT hesabı değil. O hesapla yeniden dene ya da farklı bir hesaba geç.",
+        "timeout": "Oturum açma çok uzun sürdü ve kapatıldı. Yeniden başla.",
+        "network": "OpenAI'ye ulaşılamadı. Bağlantını kontrol edip yeniden dene.",
+        "failed": "OpenAI oturum açmayı tamamlamadı. Yeniden dene ya da bir API anahtarı yapıştır."
+      }
+    },
     "openrouter": {
       "title": "OpenRouter ile giriş yap",
       "description": "Büyük laboratuvarların yüzlerce modeli için tek giriş. Kopyalanacak anahtar yok.",
@@ -7149,6 +7188,7 @@
     "searchConnected": "Web araması: {{provider}}",
     "searchAdd": "Web araması ekle",
     "subscriptionHint": "ChatGPT, Claude veya Grok aboneliğimi kullanabilir miyim?",
+    "subscriptionHintDesktop": "Claude veya Grok aboneliğimi kullanabilir miyim?",
     "freeTier": "Ücretsiz katman",
     "storage": {
       "keychain": "Bu bilgisayarın anahtar zincirinde saklanır ve yalnızca {{provider}} sağlayıcısına gönderilir. Pairlens onu asla almaz.",
@@ -7188,6 +7228,10 @@
       "rateLimit": "{{provider}} hesabının istek hızını sınırlıyor. Biraz bekleyip yeniden dene ya da başka bir yapay zekâya geç.",
       "model": "{{provider}} ayarlı modeli sunmuyor. Ayarlarından başka bir model seç.",
       "network": "{{provider}} sağlayıcısına ulaşılamadı. Bağlantını ya da sunucunun çalıştığını kontrol et.",
+      "planLimit": "{{provider}} kullanım sınırına ulaşıldı. Kullanımını orada yönet ya da başka bir yapay zekaya geç.",
+      "planIneligible": "Bu {{provider}} hesabı planını Pairlens'te kullanamıyor. Başka bir yapay zekaya geç ya da bir API anahtarı yapıştır.",
+      "signedOut": "{{provider}} oturumun sona erdi. Devam etmek için yeniden oturum aç.",
+      "signIn": "Oturum aç",
       "fix": "Ayarları düzelt",
       "yourProvider": "Yapay zekâ sağlayıcın"
     },

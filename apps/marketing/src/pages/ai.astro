@@ -22,7 +22,7 @@ import { SITE } from '@/lib/site'
 
 const title = 'The Pairlens AI assistant, on the AI you already use'
 const description =
-  'Connect OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter or a local model, and the Pairlens assistant reads your charts, draws your levels, researches with sources, writes Python, backtests and drafts trades you approve. Free, with no Pairlens server in between.'
+  'Connect your ChatGPT plan (desktop app), OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter or a local model, and the Pairlens assistant reads your charts, draws your levels, researches with sources, writes Python, backtests and drafts trades you approve. Free, with no Pairlens server in between.'
 
 /** The day the per-vendor answers in the table were last checked against
  * each vendor's own terms. Bump it whenever a row changes. */
@@ -252,6 +252,12 @@ const GUARANTEES = [
 
 const WAYS = [
   {
+    accent: 'var(--pl-cyan)',
+    tag: 'Desktop app',
+    title: 'Continue with ChatGPT',
+    body: 'Sign in at OpenAI and your ChatGPT plan answers. No key, no separate API bill, and OpenAI shows you what Pairlens uses.',
+  },
+  {
     accent: 'var(--pl-iris)',
     tag: 'One click',
     title: 'Sign in with OpenRouter',
@@ -294,11 +300,15 @@ const PROVIDERS: ReadonlyArray<Provider> = [
     models: 'GPT',
     key: SUPPORTED,
     plan: {
-      tone: 'soon',
-      label: 'Planned',
-      note: 'ChatGPT Plus and Pro sign-in, in the desktop app',
+      tone: 'yes',
+      label: 'Sign in',
+      note: 'With ChatGPT, in the desktop app',
     },
-    cost: PAY_PER_USE,
+    cost: {
+      tone: 'plain',
+      label: 'Pay per use',
+      note: 'Or part of your ChatGPT plan',
+    },
   },
   {
     id: 'anthropic',
@@ -417,11 +427,11 @@ const PRIVATE_FACTS = [
 const FAQ = [
   {
     q: 'Which AI should I start with?',
-    a: 'For the shortest setup, sign in with OpenRouter: one click reaches GPT, Claude, Gemini, Grok and hundreds of open models. To start free, take a Gemini or Groq key. To keep everything on your machine, run a model in Ollama or LM Studio. You can connect several and switch from the assistant’s header at any time.',
+    a: 'If you pay for ChatGPT, start there: in the desktop app, choose Continue with ChatGPT and sign in. Otherwise the shortest setup is OpenRouter: one click reaches GPT, Claude, Gemini, Grok and hundreds of open models. To start free, take a Gemini or Groq key. To keep everything on your machine, run a model in Ollama or LM Studio. You can connect several and switch from the assistant’s header at any time.',
   },
   {
     q: 'Can I use my ChatGPT, Claude or Grok subscription?',
-    a: 'Their models, yes: GPT, Claude and Grok all work today with an API key from OpenAI, Anthropic or xAI, or through one OpenRouter sign-in. The chat plans themselves are a separate product. Signing in with a ChatGPT plan is planned for the desktop app. Anthropic does not let Claude plans sign in to other apps, and xAI has not published terms for Grok plans yet.',
+    a: 'Your ChatGPT plan, yes, in the desktop app: choose Continue with ChatGPT and sign in at OpenAI. OpenAI sets the limits and decides which accounts qualify. Claude and Grok plans, not today: Anthropic does not let Claude plans sign in to other apps, and xAI has not published terms for Grok plans yet. The models themselves all work, in the browser too, with an API key from OpenAI, Anthropic or xAI, or through one OpenRouter sign-in.',
   },
   {
     q: 'Is there a free way to use the assistant?',
@@ -495,7 +505,8 @@ const jsonLd = [
             >
               Connect the model you already use and it gets the whole terminal.
               It reads your charts, draws your levels, researches with sources,
-              writes your Python and drafts the order for you to approve. Free,
+              writes your Python and drafts the order for you to approve. In the
+              desktop app your ChatGPT plan is enough: sign in, no API key. Free,
               and no Pairlens server sits in between.
             </p>
             <div
@@ -946,7 +957,7 @@ const jsonLd = [
       </div>
     </section>
 
-    <!-- Works with: three ways in, then the compatibility table -->
+    <!-- Works with: four ways in, then the compatibility table -->
     <section
       id="compatibility"
       class="scroll-mt-[110px] border-t px-8 py-[104px] max-[720px]:px-5"
@@ -1913,10 +1924,15 @@ const jsonLd = [
     /* ── Works with ───────────────────────────────────────────────── */
     .ways {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 20px;
     }
-    @media (max-width: 1000px) {
+    @media (max-width: 1100px) {
+      .ways {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
       .ways {
         grid-template-columns: minmax(0, 1fr);
       }

@@ -3,8 +3,8 @@
 /**
  * Turning an AI provider on, in one place.
  *
- * A pasted key, the OpenRouter sign-in and a local server all end the same
- * way, and all three used to be (or would have become) their own copy of it:
+ * A pasted key, a sign-in (OpenRouter, ChatGPT) and a local server all end the
+ * same way, and each used to be (or would have become) its own copy of it:
  * activate the plugin, enable it in the device ledger, put the secret in the
  * secret store and everything else in the ledger, tell the App Server what is
  * left, and make this provider the one that answers.
@@ -33,14 +33,15 @@ export type ConnectAiProviderInput = {
   method: AiConnectMethod
 }
 
-export async function connectAiProvider(
-  host: {
-    pluginManager: PluginManager
-    notifyPluginStateChange: () => void
-  },
-  { manifest, config, capability, method }: ConnectAiProviderInput,
+/**
+ * Run a provider on this config and remember it: the part of connecting that
+ * also serves a later change, such as another model.
+ */
+export async function applyAiProviderConfig(
+  pluginManager: PluginManager,
+  manifest: PluginManifest,
+  config: Record<string, unknown>,
 ): Promise<void> {
-  const { pluginManager } = host
   const id = manifest.id
 
   // Re-activation is a deactivate/activate pair: `initialize` is what reads
@@ -61,6 +62,17 @@ export async function connectAiProvider(
     .catch(() => {
       // Offline or signed out: the device ledger already has it.
     })
+}
+
+export async function connectAiProvider(
+  host: {
+    pluginManager: PluginManager
+    notifyPluginStateChange: () => void
+  },
+  { manifest, config, capability, method }: ConnectAiProviderInput,
+): Promise<void> {
+  const id = manifest.id
+  await applyAiProviderConfig(host.pluginManager, manifest, config)
 
   // Someone who connects a second model means to use it.
   if (capability === 'ai:inference') setPreferredAiProvider(id)
