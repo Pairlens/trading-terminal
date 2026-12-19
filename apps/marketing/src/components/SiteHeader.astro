@@ -71,7 +71,7 @@ const stars = await getRepoStars()
       <!-- No glyph on this one, unlike the Download button beside it: "Launch"
            is already the motion verb, the filled pill already reads as the
            primary action, and a third mark in a 40px pill that also carries
-           six nav items and a star count is where it starts to look busy. -->
+           five nav items and a star count is where it starts to look busy. -->
       <a href={SITE.launchUrl} class="pl-hdr-cta" data-launch-terminal="header">
         Launch Terminal
         <span class="pl-hdr-cta-tag">FREE</span>
@@ -224,7 +224,7 @@ const stars = await getRepoStars()
     box-shadow: 0 16px 38px -18px oklch(0.24 0.012 66 / 0.42);
   }
 
-  /* Six nav items will happily squeeze the logo and the CTA into two lines
+  /* Five nav items will happily squeeze the logo and the CTA into two lines
      unless every child refuses to shrink. */
   .pl-hdr-pill > * {
     flex: none;
@@ -418,10 +418,10 @@ const stars = await getRepoStars()
     color: var(--ml-muted);
   }
 
-  /* The six-item nav is the first thing to go; its trailing divider goes with
+  /* The five-item nav is the first thing to go; its trailing divider goes with
      it so the pill keeps a single rule between the brand and the actions. The
      menu button takes its place. */
-  /* Six nav items, a star count and two buttons stop fitting here — the
+  /* Five nav items, a star count and two buttons stop fitting here — the
      download button drops to its glyph before anything else has to move. */
   @media (max-width: 1140px) {
     .pl-hdr-dl {

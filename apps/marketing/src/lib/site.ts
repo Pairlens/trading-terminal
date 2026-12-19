@@ -30,16 +30,14 @@ export const NAV = [
   // Deep-link straight to the quickstart: /docs is a static meta-refresh
   // redirect page, and routing through it flashes a blank page mid-navigation.
   { label: 'Docs', href: '/docs/quickstart' },
-  { label: 'Affiliates', href: '/affiliates' },
 ] as const
 
-/** The 56px app/docs header nav (Documentation · Guides · SDK · API · Affiliates). */
+/** The 56px app/docs header nav (Documentation · Guides · SDK · API). */
 export const APP_NAV = [
   { label: 'Documentation', href: '/docs/quickstart', key: 'documentation' },
   { label: 'Guides', href: '/docs/trading', key: 'guides' },
   { label: 'SDK', href: '/docs/plugin-sdk', key: 'sdk' },
   { label: 'API', href: '/docs/cli-reference', key: 'api' },
-  { label: 'Affiliates', href: '/affiliates', key: 'affiliates' },
 ] as const
 
 export const FOOTER_COLUMNS = [
@@ -72,6 +70,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Docs', href: '/docs/quickstart' },
       { label: 'Registry', href: '/docs/registry' },
       { label: 'Changelog', href: `${SITE.repo}/releases` },
+      { label: 'Affiliates', href: '/affiliates' },
       { label: 'llms.txt (for AI agents)', href: '/llms.txt' },
     ],
   },
