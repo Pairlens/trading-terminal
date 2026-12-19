@@ -40,6 +40,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
+import { equityTicketPolicy } from '../lib/equity-ticket'
 import { useOrderDraftStore } from '../lib/order-draft-store'
 import { PRESS } from '../primitives/press'
 import { predictionIdentity } from '../lib/prediction-identity'
@@ -90,6 +91,7 @@ import {
   subscribeBalances,
 } from '@/stores/balances-store'
 import { upsertOrderEvent } from '@/stores/order-events-store'
+import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useSwapPresets } from '@/hooks/use-swap-presets'
 import { swapExecutionOf } from '@/lib/trading/swap-presets'
@@ -454,22 +456,45 @@ export default memo(function MobileTradePanel() {
   // disabled, and the draft is coerced so a stale 'market' cannot submit.
   const limitOnly = isPrediction && marketInfo?.limitOnly === true
 
+  const sessionPhase = useEquitySessionPhase(isEquities)
+  const [extendedHoursChoice, setExtendedHoursChoice] = useState<
+    boolean | null
+  >(null)
+  const {
+    outsideRegularHours,
+    needsLimit,
+    extendedHoursEligible,
+    extendedHours,
+  } = equityTicketPolicy({
+    isEquities,
+    sessionPhase,
+    orderType,
+    extendedHoursChoice,
+  })
+
   useEffect(() => {
+    // A stale Stop must go straight to Limit, even without trigger support.
+    if (outsideRegularHours) {
+      if (needsLimit) setOrderType('limit')
+      return
+    }
     if (limitOnly && orderType !== 'limit') setOrderType('limit')
     if (orderType === 'limit' && !supportsLimit) setOrderType('market')
     if (orderType === 'stop' && !supportsStop) setOrderType('market')
-  }, [orderType, limitOnly, supportsLimit, supportsStop, setOrderType])
+  }, [
+    orderType,
+    limitOnly,
+    outsideRegularHours,
+    needsLimit,
+    supportsLimit,
+    supportsStop,
+    setOrderType,
+  ])
 
-  // ── Extended hours (equities) ──
-  // Stocks trade on a session clock; outside it a limit order queues for the
-  // next open unless it is explicitly routed to the pre-market/after-hours
-  // book. Local state, never persisted: those sessions are thin enough that
-  // the choice should be made per order, not inherited from last night.
-  const [extendedHours, setExtendedHours] = useState(false)
-  const extendedHoursEligible = isEquities && orderType === 'limit'
+  // The choice belongs to this limit ticket, never to the persisted draft.
   useEffect(() => {
-    if (!extendedHoursEligible && extendedHours) setExtendedHours(false)
-  }, [extendedHoursEligible, extendedHours])
+    setExtendedHoursChoice(null)
+  }, [focusedVenue, focusedPair, extendedHoursEligible])
 
   // ── Leverage + reduce-only (perps) ──
   // Local state and never persisted, for the same reason extended hours is
@@ -697,6 +722,7 @@ export default memo(function MobileTradePanel() {
     !submitting &&
     sizeNumber > 0 &&
     predictionSizeOk &&
+    !needsLimit &&
     (orderType === 'market' ||
       (isPrediction ? predictionLimitPrice !== null : typedPrice > 0)) &&
     !riskBlocks
@@ -921,6 +947,8 @@ export default memo(function MobileTradePanel() {
     usesWallet,
     selectedWallet,
     selectedCred,
+    extendedHours,
+    extendedHoursEligible,
     orderType,
     limitPrice,
     stopPrice,
@@ -1064,6 +1092,7 @@ export default memo(function MobileTradePanel() {
         {!limitOnly && (
           <SegmentButton
             active={orderType === 'market'}
+            disabled={outsideRegularHours}
             label={t('terminal.trade.orderTypeMarket')}
             onPress={() => handleOrderType('market')}
           />
@@ -1071,12 +1100,25 @@ export default memo(function MobileTradePanel() {
         {!isPrediction && (
           <SegmentButton
             active={orderType === 'stop'}
-            disabled={!supportsStop}
+            disabled={!supportsStop || outsideRegularHours}
             label={t('mobile.trade.orderTypeStop')}
             onPress={() => handleOrderType('stop')}
           />
         )}
       </div>
+
+      {outsideRegularHours && (
+        <p
+          role="status"
+          className="text-[12px] leading-snug text-[var(--chart-4)]"
+        >
+          {t(
+            sessionPhase === 'closed'
+              ? 'session.ticketClosedNote'
+              : 'session.ticketExtendedNote',
+          )}
+        </p>
+      )}
 
       {/* Fields */}
       {orderType !== 'market' ? (
@@ -1244,7 +1286,7 @@ export default memo(function MobileTradePanel() {
           )}
           onClick={() => {
             haptic('selection')
-            setExtendedHours(!extendedHours)
+            setExtendedHoursChoice(!extendedHours)
           }}
           type="button"
           {...PRESS}
@@ -1404,7 +1446,9 @@ export default memo(function MobileTradePanel() {
         />
       ) : null}
 
+      {/* Cancel a pending hold if the session changes the terms of the order. */}
       <TradeSlideConfirm
+        key={isEquities ? sessionPhase : null}
         busy={submitting}
         busyLabel={t('terminal.trade.submitting')}
         disabled={!canSubmit}

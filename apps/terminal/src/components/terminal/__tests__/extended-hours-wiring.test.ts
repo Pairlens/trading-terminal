@@ -37,14 +37,15 @@ const TICKETS = [
   ['mobile', 'mobile/panels/trade-panel.tsx'],
 ] as const
 
-describe.each(TICKETS)('%s ticket — extended-hours wiring', (_name, path) => {
+describe.each(TICKETS)('%s ticket — extended-hours wiring', (name, path) => {
   const src = read(path)
+  const policy = name === 'mobile' ? read('mobile/lib/equity-ticket.ts') : src
 
   test('eligibility is equities AND a limit order', () => {
     expect(src).toContain(
       "marketInfo?.assetClasses?.includes('stocks') === true",
     )
-    expect(src).toMatch(
+    expect(policy).toMatch(
       /extendedHoursEligible\s*=\s*isEquities && orderType === 'limit'/,
     )
   })
@@ -60,6 +61,12 @@ describe.each(TICKETS)('%s ticket — extended-hours wiring', (_name, path) => {
   })
 
   test('the toggle clears itself when eligibility is lost', () => {
+    if (name === 'mobile') {
+      expect(src).toMatch(
+        /setExtendedHoursChoice\(null\)\s*}, \[focusedVenue, focusedPair, extendedHoursEligible\]/,
+      )
+      return
+    }
     expect(src).toMatch(
       /if \(!extendedHoursEligible && extendedHours\) setExtendedHours\(false\)/,
     )
@@ -67,7 +74,11 @@ describe.each(TICKETS)('%s ticket — extended-hours wiring', (_name, path) => {
 
   test('the toggle is not persisted across orders', () => {
     // usePersistedState would carry a thin-session choice into tomorrow.
-    expect(src).toContain('const [extendedHours, setExtendedHours] = useState')
+    expect(src).toContain(
+      name === 'mobile'
+        ? 'const [extendedHoursChoice, setExtendedHoursChoice] = useState'
+        : 'const [extendedHours, setExtendedHours] = useState',
+    )
     expect(src).not.toMatch(/usePersistedState[^\n]*extendedHours/i)
     expect(src).not.toMatch(/trade:extendedHours/)
   })
@@ -75,10 +86,62 @@ describe.each(TICKETS)('%s ticket — extended-hours wiring', (_name, path) => {
   test('the control is only rendered when eligible', () => {
     expect(src).toMatch(/\{extendedHoursEligible \?|\{extendedHoursEligible &&/)
   })
+
+  test('the broker supplies the session only for stocks', () => {
+    expect(src).toContain('useEquitySessionPhase(isEquities)')
+    expect(src + policy).not.toMatch(/09:30|16:00|getHours\(|America\/New_York/)
+  })
+
+  test('the session note explains why order types are disabled', () => {
+    expect(src).toMatch(/\{outsideRegularHours &&/)
+    expect(src.replace(/\s+/g, ' ')).toContain(
+      "sessionPhase === 'closed' ? 'session.ticketClosedNote' : 'session.ticketExtendedNote'",
+    )
+  })
+})
+
+describe('mobile ticket outside regular hours', () => {
+  const src = read('mobile/panels/trade-panel.tsx')
+  const flat = src.replace(/\s+/g, ' ')
+
+  test('the policy drives both segments and the shared chart draft', () => {
+    expect(flat).toMatch(
+      /equityTicketPolicy\(\{ isEquities, sessionPhase, orderType, extendedHoursChoice,? \}\)/,
+    )
+    expect(flat).toContain(
+      "active={orderType === 'market'} disabled={outsideRegularHours}",
+    )
+    expect(flat).toContain(
+      "active={orderType === 'stop'} disabled={!supportsStop || outsideRegularHours}",
+    )
+    expect(flat).toContain(
+      "if (outsideRegularHours) { if (needsLimit) setOrderType('limit') return",
+    )
+  })
+
+  test('a stale draft cannot submit before the effect or finish a hold across sessions', () => {
+    const gate = /const canSubmit\s*=([\s\S]*?)\n\n/.exec(src)?.[1]
+    expect(gate).toContain('!needsLimit &&')
+    expect(flat).toContain('if (!canSubmit) return')
+    expect(flat).toContain(
+      '<TradeSlideConfirm key={isEquities ? sessionPhase : null}',
+    )
+  })
+
+  test('the submit callback follows the displayed routing choice', () => {
+    expect(src).toContain('setExtendedHoursChoice(!extendedHours)')
+    const deps =
+      /const handleSubmit = useCallback\([\s\S]*?\n\s*\}, \[([^\]]+)\]/.exec(
+        src,
+      )?.[1]
+    expect(deps).toMatch(/\bextendedHours,/)
+    expect(deps).toMatch(/\bextendedHoursEligible,/)
+  })
 })
 
 /**
- * Out-of-hours behaviour, desktop ticket only.
+ * Desktop-specific controls and local state. Mobile policy cases exercise
+ * the same broker calendar in mobile/__tests__/equity-ticket.test.ts.
  *
  * Extended hours stopped being a label the day the ticket started refusing
  * market orders on its own. Three things make that honest, and all three are
@@ -96,13 +159,6 @@ describe('desktop ticket — out-of-hours coercion', () => {
   const src = read('components/terminal/trade-entry-panel.tsx')
   /** Whitespace-normalized, so a prettier line break cannot fail an assertion. */
   const flat = src.replace(/\s+/g, ' ')
-
-  test('the session comes from the broker calendar, not a hardcoded clock', () => {
-    // Gated on the asset class, so a crypto route does not poll a broker for
-    // its trading calendar every thirty seconds.
-    expect(src).toContain('useEquitySessionPhase(isEquities)')
-    expect(src).not.toMatch(/09:30|16:00|getHours\(|America\/New_York/)
-  })
 
   test('an unknown phase is not treated as closed', () => {
     expect(flat).toContain(

@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 2
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 19 DEC 2026
 readTime: 9 min read
 ---
 
@@ -113,14 +113,12 @@ chain supports them, do not need it. See [DEX and wallets](/docs/dex-trading).
 
 Stocks trade on a schedule, so the ticket behaves differently on Alpaca.
 
-Orders placed outside market hours are accepted and queued for the next open
-rather than filled on the spot. They appear in Positions as live orders in the
-meantime, so a Friday evening order sits until Monday morning. Market holidays
-and half days come from the broker's own calendar, so they are correct.
+The broker's calendar accounts for holidays and early closes. When the market
+is closed, a limit order can wait for the next eligible session.
 
-**Outside regular hours the ticket goes limit-only.** Market and Workflow are
-disabled with a line saying why: those sessions have no continuous auction for a
-market order to fill against.
+**Outside regular hours the ticket switches to Limit.** The desktop ticket
+disables Market and Workflow. The phone disables Market and Stop. Both explain
+the restriction below the order types.
 
 To trade the pre-market or after-hours session instead of waiting for the open,
 leave **Extended hours** on. It turns itself on during those sessions and is one
