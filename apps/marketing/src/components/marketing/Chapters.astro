@@ -1,0 +1,867 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// "Here it is at work": five chapters, each one thing a trader does in
+// Pairlens with the clip that shows it. The clips used to sit in a horizontal
+// rail that almost nobody scrolled, so everything here is on the vertical
+// path. Below 768px (the hero's own breakpoint) each clip switches to a
+// portrait cut, the two extra clips fold into rows, and the chapter bar
+// becomes a bottom tab bar. Behaviour lives in scripts/chapters.ts and
+// scripts/clips.ts.
+import { Image } from 'astro:assets'
+import Clip from '@/components/marketing/Clip.astro'
+import tradingWide from '@/assets/clips/trading-wide.jpg'
+import tradingTall from '@/assets/clips/trading-tall.jpg'
+import workspacesWide from '@/assets/clips/workspaces-wide.jpg'
+import workspacesTall from '@/assets/clips/workspaces-tall.jpg'
+import omnisearchWide from '@/assets/clips/omnisearch-wide.jpg'
+import omnisearchTall from '@/assets/clips/omnisearch-tall.jpg'
+import omnisearchThumb from '@/assets/clips/omnisearch-thumb.jpg'
+import embeddedWide from '@/assets/clips/embedded-wide.jpg'
+import embeddedTall from '@/assets/clips/embedded-tall.jpg'
+import indicatorsWide from '@/assets/clips/indicators-wide.jpg'
+import indicatorsTall from '@/assets/clips/indicators-tall.jpg'
+import workflowsWide from '@/assets/clips/workflows-wide.jpg'
+import workflowsTall from '@/assets/clips/workflows-tall.jpg'
+import pluginsWide from '@/assets/clips/plugins-wide.jpg'
+import pluginsTall from '@/assets/clips/plugins-tall.jpg'
+import priceAlert from '@/assets/clips/price-alert.jpg'
+
+const CHAPTERS = [
+  { id: 'ask', name: 'Ask', accent: 'var(--pl-magenta)' },
+  { id: 'arrange', name: 'Arrange', accent: 'var(--pl-amber)' },
+  { id: 'write', name: 'Write', accent: 'var(--pl-green)' },
+  { id: 'automate', name: 'Automate', accent: 'var(--pl-orange)' },
+  { id: 'extend', name: 'Extend', accent: 'var(--pl-iris)' },
+] as const
+
+const FULL = '(max-width: 1264px) calc(100vw - 64px), 1200px'
+
+const EXTRAS = [
+  {
+    id: 'omnisearch',
+    title: '⌘K finds everything',
+    wide: 'Pairs, plugins, commands and settings, one keystroke from anywhere.',
+    phone: 'Pairs, plugins, commands and settings, one keystroke away.',
+    label:
+      'Pressing Command K, typing btc usdt, and landing on the Bitcoin chart',
+    poster: omnisearchWide,
+    phonePoster: omnisearchTall,
+    thumb: omnisearchThumb,
+  },
+  {
+    id: 'embedded',
+    title: 'The web, docked beside your chart',
+    wide: 'Pin any site as a panel inside a workspace. Stop alt-tabbing mid-trade.',
+    phone: 'Pin any site as a panel. Stop alt-tabbing mid-trade.',
+    label: 'A web page is pinned as a panel beside the Bitcoin chart',
+    poster: embeddedWide,
+    phonePoster: embeddedTall,
+    thumb: embeddedTall,
+  },
+]
+---
+
+<section
+  id="features"
+  class="chapters"
+  data-chapters
+  aria-labelledby="features-title"
+>
+  <div class="inner">
+    <div class="intro">
+      <h2 id="features-title" data-reveal>
+        <span class="pl-spectrum-text">Pairlens</span> is a free trading terminal.
+        Here it is at work.
+      </h2>
+      <p class="intro-note pl-phone-only">
+        Filmed on the desktop app. The chart, the assistant and your accounts
+        work on this phone too.
+      </p>
+      <nav class="intro-nav" data-chapter-intro aria-label="What you can do">
+        {
+          CHAPTERS.map((c) => (
+            <a
+              href={`#${c.id}`}
+              data-chapter-link={c.id}
+              data-chapter-from="intro"
+              style={`--accent: ${c.accent}`}
+            >
+              {c.name}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <section
+      id="ask"
+      class="chapter"
+      data-chapter="ask"
+      tabindex="-1"
+      aria-labelledby="ask-title"
+      style="--accent: var(--pl-magenta)"
+    >
+      <div class="head">
+        <h3 id="ask-title" data-reveal>
+          <em>Ask your AI</em>, and it happens on your chart.
+        </h3>
+        <div class="copy" data-reveal data-reveal-delay="70">
+          <p>
+            One sentence, six indicators on the chart. The assistant <span
+              class="pl-wide-only">sits in a dock over every screen and</span
+            > sees what you are looking at. Ask it to mark a level, explain a candle,
+            or <span class="pl-wide-only"
+              >execute inside the guardrails you set.</span
+            ><span class="pl-phone-only"
+              >prepare an order for you to confirm.</span
+            >
+          </p>
+          <a href="/ai">Bring the AI you already have</a>
+        </div>
+      </div>
+      <div class="media">
+        <Clip
+          clip="trading-wide"
+          phoneClip="trading-tall"
+          title="Ask your AI"
+          label="The assistant is asked to add RSI, MACD, Bollinger and other useful indicators, and draws all of them on an XRP-USDC chart"
+          poster={tradingWide}
+          phonePoster={tradingTall}
+          sizes={FULL}
+        />
+      </div>
+    </section>
+
+    <section
+      id="arrange"
+      class="chapter"
+      data-chapter="arrange"
+      tabindex="-1"
+      aria-labelledby="arrange-title"
+      style="--accent: var(--pl-amber)"
+    >
+      <div class="head">
+        <h3 id="arrange-title" data-reveal>
+          <em>Arrange</em> the desk the way you think.
+        </h3>
+        <div class="copy" data-reveal data-reveal-delay="70">
+          <p class="pl-wide-only">
+            Drag panels into the layout you want, pop them onto a second
+            monitor, pick from 18 themes, and save the whole desk as a
+            workspace. Every workspace is a file you can duplicate or move to
+            another machine.
+          </p>
+          <p class="pl-phone-only">
+            Drag panels into place, pop them onto a second monitor, pick from 18
+            themes, and save the whole desk as a workspace file you can move to
+            another machine.
+          </p>
+        </div>
+      </div>
+      <div class="media">
+        <Clip
+          clip="workspaces-wide"
+          phoneClip="workspaces-tall"
+          title="Arrange the desk"
+          label="A market heatmap is added to the desk, dragged into place, and the whole terminal switches to a violet theme"
+          poster={workspacesWide}
+          phonePoster={workspacesTall}
+          sizes={FULL}
+        />
+      </div>
+      <div class="extras">
+        {
+          EXTRAS.map((extra) => (
+            <div class="extra" data-extra={extra.id}>
+              <div class="extra-row">
+                <span class="extra-thumb" aria-hidden="true">
+                  <Image
+                    src={extra.thumb}
+                    alt=""
+                    width={144}
+                    height={180}
+                    fit="cover"
+                    format="webp"
+                    quality={80}
+                    loading="lazy"
+                  />
+                  <span class="extra-glyph">
+                    <svg class="glyph-play" viewBox="0 0 24 24">
+                      <path
+                        fill="currentColor"
+                        d="M7 4.6c0-1 1.1-1.6 2-1.1l11 7.4c.8.5.8 1.7 0 2.2L9 20.5c-.9.5-2-.1-2-1.1z"
+                      />
+                    </svg>
+                    <svg class="glyph-close" viewBox="0 0 24 24">
+                      <path
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        d="M5 12h14"
+                      />
+                    </svg>
+                  </span>
+                </span>
+                <div class="extra-text">
+                  <h4>{extra.title}</h4>
+                  <p>
+                    <span class="pl-wide-only">{extra.wide}</span>
+                    <span class="pl-phone-only">{extra.phone}</span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="extra-toggle"
+                  data-extra-toggle
+                  aria-expanded="false"
+                  aria-controls={`extra-${extra.id}`}
+                  aria-label={`Clip: ${extra.title}`}
+                />
+              </div>
+              <div class="extra-clip" id={`extra-${extra.id}`}>
+                <Clip
+                  clip={`${extra.id}-wide`}
+                  phoneClip={`${extra.id}-tall`}
+                  title={extra.title}
+                  label={extra.label}
+                  poster={extra.poster}
+                  phonePoster={extra.phonePoster}
+                  sizes="(max-width: 972px) calc(100vw - 64px), (max-width: 1264px) 46vw, 588px"
+                />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section
+      id="write"
+      class="chapter chapter--side"
+      data-chapter="write"
+      tabindex="-1"
+      aria-labelledby="write-title"
+      style="--accent: var(--pl-green)"
+    >
+      <div class="head">
+        <h3 id="write-title" data-reveal><em>Write</em> it in real Python.</h3>
+        <div class="copy" data-reveal data-reveal-delay="70">
+          <p>
+            numpy, pandas and the pairlens.ta library, running against live
+            candles. The code in the editor is the code that paints on the
+            chart. <span class="pl-wide-only"
+              >Export it as a plugin, or leave it running as a bot.</span
+            >
+          </p>
+          <a href="/docs/custom-python-indicators">Write your first indicator</a
+          >
+        </div>
+      </div>
+      <div class="media">
+        <Clip
+          clip="indicators-wide"
+          phoneClip="indicators-tall"
+          title="Write an indicator"
+          label="A SuperTrend indicator is edited in Python and its buy and sell markers appear on the live chart"
+          poster={indicatorsWide}
+          phonePoster={indicatorsTall}
+          sizes="(max-width: 1010px) calc(100vw - 64px), (max-width: 1264px) 66vw, 814px"
+        />
+      </div>
+    </section>
+
+    <section
+      id="automate"
+      class="chapter"
+      data-chapter="automate"
+      tabindex="-1"
+      aria-labelledby="automate-title"
+      style="--accent: var(--pl-orange)"
+    >
+      <div class="head">
+        <h3 id="automate-title" data-reveal>
+          <em>Automate</em> the exit before you enter.
+        </h3>
+        <div class="copy" data-reveal data-reveal-delay="70">
+          <p>
+            Wire three take profits and a stop loss to one order. The same input
+            always produces the same order, even while you are away. <span
+              class="pl-wide-only"
+              >No model sits in the loop unless you put one there.</span
+            >
+          </p>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="media">
+          <Clip
+            clip="workflows-wide"
+            phoneClip="workflows-tall"
+            title="Automate the exit"
+            label="A workflow that scales out of a position in three take profits, with a stop loss being connected"
+            poster={workflowsWide}
+            phonePoster={workflowsTall}
+            sizes="(max-width: 910px) calc(100vw - 64px), (max-width: 1264px) 62vw, 776px"
+          />
+        </div>
+        <div class="alert">
+          <Image
+            src={priceAlert}
+            alt="A price alert set to fire when Bitcoin trades above 83,705"
+            widths={[420, 840]}
+            sizes="(max-width: 767px) 44vw, (max-width: 910px) calc(100vw - 64px), 400px"
+            format="webp"
+            quality={82}
+            loading="lazy"
+          />
+          <div class="alert-text">
+            <h4>Alerts that never blink</h4>
+            <p>
+              <span class="pl-wide-only"
+                >Levels, fills, signals and closes, routed to toasts, OS
+                notifications or webhooks.</span
+              >
+              <span class="pl-phone-only"
+                >Levels, fills, signals and closes, sent to toasts, your OS or a
+                webhook.</span
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="extend"
+      class="chapter"
+      data-chapter="extend"
+      tabindex="-1"
+      aria-labelledby="extend-title"
+      style="--accent: var(--pl-iris)"
+    >
+      <div class="head">
+        <h3 id="extend-title" data-reveal>
+          <em>Extend</em> it to the next market.
+        </h3>
+        <div class="copy" data-reveal data-reveal-delay="70">
+          <p>
+            Install the Kalshi connector and the prediction desk fills in, no
+            restart. Venues, brains, assets and themes all work this way, and
+            each one ships with its source.
+          </p>
+        </div>
+      </div>
+      <div class="media">
+        <Clip
+          clip="plugins-wide"
+          phoneClip="plugins-tall"
+          title="Extend it to the next market"
+          label="The plugin store: the Kalshi connector is installed and the prediction markets board opens with live events"
+          poster={pluginsWide}
+          phonePoster={pluginsTall}
+          sizes={FULL}
+        />
+      </div>
+    </section>
+  </div>
+
+  <div class="dock">
+    <nav class="bar" data-chapter-bar aria-label="Chapters">
+      {
+        CHAPTERS.map((c) => (
+          <a
+            href={`#${c.id}`}
+            data-chapter-link={c.id}
+            data-chapter-from="bar"
+            style={`--accent: ${c.accent}`}
+          >
+            {c.name}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</section>
+
+<script>
+  import '@/scripts/clips.ts'
+  import '@/scripts/chapters.ts'
+</script>
+
+<style>
+  /* No overflow on this section: it is the containing block the sticky
+     chapter bar travels in. */
+  .chapters {
+    --soft: color-mix(in oklch, var(--foreground) 24%, var(--muted-foreground));
+    --gap: clamp(96px, 10vw, 144px);
+    position: relative;
+    background: #000;
+  }
+  .inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    margin: 0 auto;
+    max-width: 1264px;
+    padding: 96px clamp(20px, 4vw, 32px) 120px;
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px 64px;
+    margin-bottom: calc(var(--gap) * -0.4);
+  }
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  h2 {
+    flex: 1 1 560px;
+    max-width: 19ch;
+    font-size: clamp(36px, 4.4vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .intro-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 26px;
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .intro-nav a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--accent);
+  }
+  .intro-nav a:hover {
+    color: var(--foreground);
+  }
+
+  .chapter {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    scroll-margin-top: 88px;
+    outline: none;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 18px 64px;
+  }
+  h3 {
+    flex: 1 1 440px;
+    max-width: 20ch;
+    font-size: clamp(30px, 3.2vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  h3 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .copy {
+    flex: 1 1 440px;
+    max-width: 54ch;
+  }
+  .copy p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.68;
+    text-wrap: pretty;
+    color: var(--soft);
+  }
+  .copy a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in oklch,
+      var(--foreground) 34%,
+      transparent
+    );
+    text-underline-offset: 5px;
+  }
+  .copy a:hover {
+    text-decoration-color: var(--foreground);
+  }
+  .media {
+    min-width: 0;
+  }
+  h4 {
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  h4 + p {
+    margin: 8px 0 0;
+    font-size: 16px;
+    line-height: 1.65;
+    text-wrap: pretty;
+    color: var(--soft);
+  }
+
+  .extras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    gap: 40px 24px;
+    margin-top: -16px;
+  }
+  .extra {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .extra-clip {
+    order: -1;
+  }
+  .extra-thumb,
+  .extra-toggle {
+    display: none;
+  }
+
+  .chapter--side {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 36px 56px;
+    scroll-margin-top: 120px;
+  }
+  .chapter--side .head {
+    flex: 1 1 330px;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .chapter--side h3,
+  .chapter--side .copy {
+    flex: none;
+    max-width: 54ch;
+  }
+  .chapter--side .media {
+    flex: 999 1 560px;
+  }
+
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .pair .media {
+    flex: 2 1 520px;
+  }
+  .alert {
+    display: flex;
+    flex: 1 1 300px;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .alert img {
+    display: block;
+    flex: 1 1 220px;
+    width: 100%;
+    min-height: 220px;
+    object-fit: cover;
+    object-position: 50% 48%;
+    border-bottom: 1px solid var(--border);
+  }
+  .alert-text {
+    padding: 22px 26px 26px;
+  }
+
+  /* Zero-height strip that sticks to the bottom of the screen for as long as
+     the chapters are on it, with the bar standing on top. */
+  .dock {
+    position: sticky;
+    bottom: 20px;
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    height: 0;
+    margin: 0 auto;
+    max-width: 1264px;
+    padding: 0 clamp(20px, 4vw, 32px);
+  }
+  .bar {
+    display: flex;
+    gap: 2px;
+    visibility: hidden;
+    border: 1px solid color-mix(in oklch, var(--foreground) 18%, var(--card));
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--card) 94%, transparent);
+    padding: 4px 12px;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.22s var(--ease-out),
+      transform 0.22s var(--ease-out),
+      visibility 0.22s;
+  }
+  .bar.is-shown {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .bar a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--soft);
+    transition: color 0.18s var(--ease-out);
+  }
+  .bar a:hover {
+    color: var(--foreground);
+  }
+  .bar a[aria-current] {
+    color: var(--accent);
+  }
+
+  a:focus-visible {
+    border-radius: 8px;
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 767px) {
+    .chapters {
+      --gap: 76px;
+      scroll-margin-top: 24px;
+    }
+    .inner {
+      max-width: 520px;
+      padding: 60px 20px 88px;
+    }
+    .intro {
+      display: block;
+      margin-bottom: -28px;
+    }
+    h2 {
+      max-width: none;
+      font-size: 38px;
+      line-height: 1.05;
+    }
+    .intro-note,
+    .copy p {
+      font-size: 16.5px;
+      line-height: 1.62;
+    }
+    .intro-note {
+      margin: 18px 0 0;
+      text-wrap: pretty;
+      color: var(--soft);
+    }
+    .intro-nav {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 0;
+      margin-top: 18px;
+      font-size: 17px;
+    }
+
+    /* Heading, clip, then the words: the clip is the argument and it has to
+       be on the first screen of its chapter. */
+    .chapter,
+    .chapter--side {
+      flex-flow: column nowrap;
+      align-items: stretch;
+      gap: 22px;
+      scroll-margin-top: 84px;
+    }
+    .head,
+    .pair {
+      display: contents;
+    }
+    .media {
+      order: 1;
+      margin: 0 -10px;
+    }
+    .copy {
+      order: 2;
+    }
+    .extras,
+    .alert {
+      order: 3;
+    }
+    h3,
+    .copy,
+    .pair .media,
+    .chapter--side .media {
+      flex: none;
+      max-width: none;
+    }
+    h3 {
+      font-size: 31px;
+    }
+    h4 {
+      font-size: 19px;
+      line-height: 1.22;
+    }
+    h4 + p {
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .extras {
+      display: block;
+      margin-top: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .extra {
+      display: block;
+      border-top: 1px solid var(--border);
+    }
+    .extra-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+    }
+    .extra-thumb {
+      position: relative;
+      display: block;
+      flex: none;
+      overflow: hidden;
+      width: 72px;
+      height: 90px;
+      border: 1px solid color-mix(in oklch, var(--foreground) 18%, var(--card));
+      border-radius: 10px;
+    }
+    .extra-thumb :global(img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .extra-glyph {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin: auto;
+      border-radius: 50%;
+      background: color-mix(in oklch, var(--background) 82%, transparent);
+      color: var(--foreground);
+    }
+    .extra-glyph svg {
+      width: 12px;
+      height: 12px;
+    }
+    .glyph-close,
+    .extra.is-open .glyph-play {
+      display: none;
+    }
+    .extra.is-open .glyph-close {
+      display: block;
+    }
+    /* The whole row is the target; the words stay a real heading. */
+    .extra-toggle {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .extra-toggle:focus-visible {
+      border-radius: 8px;
+      outline: 2px solid var(--primary);
+    }
+    .extra-clip {
+      display: none;
+      margin: 4px -10px 20px;
+    }
+    .extra.is-open .extra-clip {
+      display: block;
+    }
+
+    .alert {
+      flex: none;
+      flex-direction: row-reverse;
+      align-items: stretch;
+    }
+    .alert img {
+      flex: 0 0 44%;
+      width: 44%;
+      height: auto;
+      min-height: 150px;
+      object-position: 24% 50%;
+      border-bottom: 0;
+      border-left: 1px solid var(--border);
+    }
+    .alert-text {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 20px 14px 20px 18px;
+    }
+
+    .dock {
+      bottom: 0;
+      max-width: none;
+      padding: 0;
+    }
+    .bar {
+      flex: 1;
+      justify-content: space-between;
+      gap: 0;
+      border-width: 1px 0 0;
+      border-color: var(--border);
+      border-radius: 0;
+      background: color-mix(in oklch, var(--background) 96%, transparent);
+      font-size: 15.5px;
+    }
+    .bar a {
+      min-height: 48px;
+      padding: 0 8px;
+    }
+  }
+
+  /* Five words do not fit a 320px screen at full size. */
+  @media (max-width: 360px) {
+    .bar {
+      padding: 4px 8px;
+      font-size: 14px;
+    }
+    .bar a {
+      padding: 0 5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .bar a {
+      transition: none;
+    }
+  }
+</style>

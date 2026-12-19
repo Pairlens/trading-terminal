@@ -108,6 +108,20 @@
   background-repeat: no-repeat, repeat;
 }
 
+/* Copy that differs between a computer and a phone. 767px is the breakpoint
+   the hero swaps its calls to action at and the terminal swaps its shell at,
+   so the words always match the product the visitor would open. */
+@media (max-width: 767px) {
+  .pl-wide-only {
+    display: none !important;
+  }
+}
+@media (min-width: 768px) {
+  .pl-phone-only {
+    display: none !important;
+  }
+}
+
 /* Registered angle for the animated conic CTA ring */
 @property --pl-ang {
   syntax: '<angle>';
