@@ -1,15 +1,11 @@
 ---
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// "The terminal": the MacBook shot rising out of the black hero ground into
-// graphite, the launch/download row directly under it, and the full venue
-// marquee. Parallax and the scroll-lit filter come from scripts/landing-fx.ts
-// through [data-par] / [data-alive]; the per-OS download face is swapped by
-// the inline script in pages/index.astro.
-import { Image } from 'astro:assets'
+// The launch/download row that closes the showcase, and the full venue
+// marquee. The per-OS download face is swapped by the inline script in
+// pages/index.astro.
 import { downloadAsset, SITE, VENUES } from '@/lib/site'
 import { VenueIcon } from '@/components/marketing/VenueIcon'
-import laptopShot from '@/assets/mbp-hands-soft.png'
 import appleIcon from '@/components/marketing/os/apple.svg?raw'
 import windowsIcon from '@/components/marketing/os/windows.svg?raw'
 import linuxIcon from '@/components/marketing/os/linux.svg?raw'
@@ -22,18 +18,6 @@ const releases = downloadAsset('Pairlens-macOS-AppleSilicon.dmg')
 ---
 
 <section class="terminal">
-  <div class="laptop" data-alive data-par="30">
-    <Image
-      src={laptopShot}
-      alt="Two hands holding a MacBook Pro running the Pairlens trading terminal: a BTC-USDT candlestick chart with EMA overlays, an order book, and the AI assistant suggesting indicators beside them"
-      widths={[640, 960, 1280, 1500, 2400, 3000]}
-      sizes="(max-width: 720px) 67vw, (max-width: 1548px) 100vw, 1500px"
-      format="webp"
-      quality={86}
-      loading="lazy"
-    />
-  </div>
-
   <div class="cta-wrap">
     <div class="cta-row" data-reveal>
       <a
@@ -108,35 +92,13 @@ const releases = downloadAsset('Pairlens-macOS-AppleSilicon.dmg')
     position: relative;
     overflow: hidden;
     background: linear-gradient(180deg, #000 0%, #000 34%, var(--background) 64%);
-    padding: 0 0 68px;
+    padding: 88px 0 68px;
     border-bottom: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
-  }
-
-  .laptop {
-    margin: 0 auto;
-    max-width: 1500px;
-    padding: 0 24px;
-    pointer-events: none;
-    translate: 0 var(--par-y, 0px);
-  }
-  .laptop :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: brightness(calc(0.6 + 0.4 * var(--alive, 1)))
-      saturate(calc(0.5 + 0.5 * var(--alive, 1)));
-    -webkit-mask-image: linear-gradient(
-      180deg,
-      #000 0,
-      #000 74%,
-      rgb(0 0 0 / 0) 92%
-    );
-    mask-image: linear-gradient(180deg, #000 0, #000 74%, rgb(0 0 0 / 0) 92%);
   }
 
   .cta-wrap {
     position: relative;
-    margin: -8px auto 0;
+    margin: 0 auto;
     max-width: 1200px;
     padding: 0 32px;
   }
@@ -297,6 +259,9 @@ const releases = downloadAsset('Pairlens-macOS-AppleSilicon.dmg')
   }
 
   @media (max-width: 720px) {
+    .terminal {
+      padding-top: 68px;
+    }
     .cta-wrap {
       padding: 0 20px;
     }
@@ -305,12 +270,6 @@ const releases = downloadAsset('Pairlens-macOS-AppleSilicon.dmg')
     }
     .marquee-label {
       padding: 0 20px;
-    }
-    /* The scroll-lit filter is flattened on touch devices by landing-fx; drop
-       it at the CSS level too so the phone GPU never pays for a masked
-       full-width brightness pass that changes nothing. */
-    .laptop :global(img) {
-      filter: none;
     }
   }
 </style>

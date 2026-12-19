@@ -5,9 +5,10 @@ import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
 import ZeusHero from '@/components/marketing/ZeusHero.astro'
+import Chapters from '@/components/marketing/Chapters.astro'
+import PhoneTerminal from '@/components/marketing/PhoneTerminal.astro'
 import TerminalShowcase from '@/components/marketing/TerminalShowcase.astro'
 import Principles from '@/components/marketing/Principles.astro'
-import FeatureIndex from '@/components/marketing/FeatureIndex.astro'
 import DeskBuilder from '@/components/marketing/DeskBuilder.astro'
 import DownloadCTA from '@/components/marketing/DownloadCTA.astro'
 import { SITE } from '@/lib/site'
@@ -106,7 +107,8 @@ const jsonLd = [
       })()
     </script>
 
-    <FeatureIndex />
+    <Chapters />
+    <PhoneTerminal />
     <TerminalShowcase />
     <Principles />
     <DeskBuilder />

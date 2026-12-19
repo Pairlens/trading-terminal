@@ -1,14 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// Landing choreography CSS can't express on its own, driven by one
-// rAF-throttled scroll listener:
-//  1. Parallax — `[data-par="N"]` gets `--par-y` from its viewport progress.
-//     Elements apply it with the `translate` property, never `transform`, so
-//     it composes with the reveal animation instead of fighting it.
-//  2. Scroll-lit imagery — `[data-alive]` gets `--alive` 0→1, which feeds the
-//     brightness/saturate filter on the hero laptop as it rises into view.
+// Landing parallax, driven by one rAF-throttled scroll listener:
+// `[data-par="N"]` gets `--par-y` from its viewport progress. Elements apply
+// it with the `translate` property, never `transform`, so it composes with the
+// reveal animation instead of fighting it.
 // Idempotent, re-armed on Astro view-transition navigations, and flattened
-// under prefers-reduced-motion (no parallax, imagery lit from the start).
+// under prefers-reduced-motion.
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n)
 
@@ -27,12 +24,6 @@ function paint() {
       '--par-y',
       `${((progress - 0.5) * amount).toFixed(2)}px`,
     )
-  }
-
-  for (const el of document.querySelectorAll<HTMLElement>('[data-alive]')) {
-    const rect = el.getBoundingClientRect()
-    const lit = clamp01((vh * 0.96 - rect.top) / (vh * 0.5))
-    el.style.setProperty('--alive', lit.toFixed(3))
   }
 }
 
@@ -54,9 +45,6 @@ function flatten() {
   release()
   for (const el of document.querySelectorAll<HTMLElement>('[data-par]')) {
     el.style.removeProperty('--par-y')
-  }
-  for (const el of document.querySelectorAll<HTMLElement>('[data-alive]')) {
-    el.style.setProperty('--alive', '1')
   }
 }
 

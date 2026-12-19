@@ -72,7 +72,7 @@ below rides that posture, so declining costs no measurement.
 | The two doors       | `terminal_launched` (surface), `download_clicked` (os, surface), `download_retried`, `download_flow_restarted`, `command_copied`, `install_page_shared` |
 | Chrome & navigation | `nav_clicked` (location, label, href), `outbound_link_clicked` (domain), `mobile_nav_opened`, `docs_drawer_opened`, `cookie_consent_decided`            |
 | Reading depth       | `scroll_depth_reached` (25 / 50 / 75 / 100, once per page)                                                                                              |
-| Landing engagement  | `feature_opened` (feature, card-vs-phrase), `feature_stepped`, `desk_slot_changed`                                                                      |
+| Landing engagement  | `chapter_viewed` (chapter, once per page), `chapter_jumped` (chapter, intro-vs-bar), `clip_opened` (phone rows), `desk_slot_changed`                    |
 | Consideration       | `faq_opened` (question)                                                                                                                                 |
 | /charts             | `chart_skin_changed` (control, value), `code_example_viewed`                                                                                            |
 | Docs                | `docs_search_opened` (hotkey-vs-button) → `docs_search_selected` (page-vs-action)                                                                       |

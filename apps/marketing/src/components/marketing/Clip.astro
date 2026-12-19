@@ -1,0 +1,214 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// One muted, looping product clip. The server renders only the poster, which
+// shows the clip's outcome rather than its first frame and carries the alt
+// text, so the page reads the same with no JavaScript, under reduced motion
+// and while a clip is still loading. scripts/clips.ts attaches the sources,
+// plays the clip while it is on screen and drives the pause button.
+//
+// Files live in public/screens as `<stem>.webm` (AV1) and `<stem>.mp4`
+// (H.264). `/screens/` is cached for a day by vercel.json, so a re-cut clip
+// needs a new file name or returning visitors keep the old one.
+import type { ImageMetadata } from 'astro'
+import { getImage } from 'astro:assets'
+
+interface Props {
+  /** File stem under /screens, e.g. `trading-wide`. */
+  clip: string
+  /** Portrait cut served to phones instead. */
+  phoneClip?: string
+  /** What happens in the clip. Alt text of the poster. */
+  label: string
+  /** Short name read out on the pause button. */
+  title: string
+  poster: ImageMetadata
+  phonePoster?: ImageMetadata
+  /** Rendered width above the phone breakpoint, as an img `sizes` value. */
+  sizes: string
+  /** Screen of the phone mockup: no frame, and the button sits under it. */
+  bare?: boolean
+}
+
+const {
+  clip,
+  phoneClip,
+  label,
+  title,
+  poster,
+  phonePoster,
+  sizes,
+  bare = false,
+} = Astro.props
+
+const widths = [480, 800, 1200, 1600].filter((w) => w <= poster.width)
+const wide = await getImage({
+  src: poster,
+  format: 'webp',
+  quality: 82,
+  widths: bare ? [324, 648] : widths,
+})
+const tall = phonePoster
+  ? await getImage({
+      src: phonePoster,
+      format: 'webp',
+      quality: 82,
+      widths: [480, 768],
+    })
+  : undefined
+---
+
+<div
+  class:list={['clip', { 'clip--bare': bare }]}
+  data-clip={`/screens/${clip}`}
+  data-clip-phone={phoneClip && `/screens/${phoneClip}`}
+  data-clip-title={title}
+>
+  <picture>
+    {
+      tall && (
+        <source
+          media="(max-width: 767px)"
+          srcset={tall.srcSet.attribute}
+          sizes="calc(100vw - 20px)"
+          width={phonePoster!.width}
+          height={phonePoster!.height}
+        />
+      )
+    }
+    <img
+      src={wide.src}
+      srcset={wide.srcSet.attribute}
+      sizes={sizes}
+      width={poster.width}
+      height={poster.height}
+      alt={label}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <video
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    disableRemotePlayback
+    preload="none"
+    aria-hidden="true"
+    tabindex="-1"></video>
+  <button type="button" data-clip-toggle hidden>
+    <svg
+      class="icon-play"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path
+        d="M7 4.6c0-1 1.1-1.6 2-1.1l11 7.4c.8.5.8 1.7 0 2.2L9 20.5c-.9.5-2-.1-2-1.1z"
+      ></path>
+    </svg>
+    <svg
+      class="icon-pause"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <rect x="5" y="4" width="5" height="16" rx="1.4"></rect>
+      <rect x="14" y="4" width="5" height="16" rx="1.4"></rect>
+    </svg>
+  </button>
+</div>
+
+<style>
+  .clip {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1600 / 1002;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .clip img,
+  .clip video {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Invisible until the first frame is on screen, so the poster hands over
+     to the clip instead of flashing the empty video box. */
+  .clip video {
+    opacity: 0;
+    transition: opacity 0.25s var(--ease-out);
+  }
+  .clip[data-live] video {
+    opacity: 1;
+  }
+
+  .clip button {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid color-mix(in oklch, var(--foreground) 22%, transparent);
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--background) 78%, transparent);
+    color: var(--foreground);
+    cursor: pointer;
+    transition: background 0.18s var(--ease-out);
+  }
+  .clip button[hidden] {
+    display: none;
+  }
+  .clip button:hover {
+    background: var(--background);
+  }
+  .clip button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+  .clip svg {
+    width: 16px;
+    height: 16px;
+  }
+  .icon-pause,
+  .clip[data-playing] .icon-play {
+    display: none;
+  }
+  .clip[data-playing] .icon-pause {
+    display: block;
+  }
+
+  .clip--bare {
+    aspect-ratio: 780 / 1696;
+    overflow: visible;
+    border: 0;
+    border-radius: 35px;
+  }
+  .clip--bare img,
+  .clip--bare video {
+    border-radius: 35px;
+  }
+  .clip--bare button {
+    right: calc(50% - 22px);
+    bottom: -69px;
+  }
+
+  @media (max-width: 767px) {
+    .clip:not(.clip--bare) {
+      aspect-ratio: 4 / 5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .clip video {
+      transition: none;
+    }
+  }
+</style>

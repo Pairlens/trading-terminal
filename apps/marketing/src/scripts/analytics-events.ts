@@ -22,12 +22,12 @@
 //   changes what is stored, only what is measured.
 //
 // Instrumentation style: ONE delegated activation listener reading data
-// attributes that already exist in the markup (`data-card`, `data-skin`,
+// attributes that already exist in the markup (`data-slot`, `data-skin`,
 // `data-acc-toggle`, ...). The site's interactive bits are a mix of Astro
 // `is:inline` scripts, module scripts and React islands, and delegation is the
 // only hook that reaches all three without a script import per component.
-// Islands that own their own state (the docs command palette, the affiliate
-// flow) import `track` directly instead.
+// Code that owns its own state (the docs command palette, the affiliate flow,
+// the landing's chapters) imports `track` directly instead.
 
 import { captureEvent, registerProperties } from '@/scripts/analytics'
 
@@ -106,11 +106,15 @@ export interface MarketingAnalyticsEvents {
   scroll_depth_reached: { depth: 25 | 50 | 75 | 100 }
 
   // ── Landing engagement ────────────────────────────────────────────
-  /** The feature dialog was opened. `source` separates the card rail from
-   * the inline phrases in the paragraph above it. */
-  feature_opened: { feature: string; source: 'card' | 'phrase' | 'rail' }
-  /** The feature rail or dialog was stepped through. */
-  feature_stepped: { direction: 'next' | 'prev' }
+  /** A showcase chapter held the reading position for a second. Once per
+   * chapter per page load, so the five counts side by side are the drop-off
+   * through the section. `chapter` is our own section id. */
+  chapter_viewed: { chapter: string }
+  /** A chapter was picked from a list instead of scrolled to. `source` is the
+   * list under the section heading or the bar that follows the reader. */
+  chapter_jumped: { chapter: string; source: 'intro' | 'bar' }
+  /** Phone only: one of the folded clips was opened. */
+  clip_opened: { clip: string }
   /** A slot in the "build your desk" panel was cycled. */
   desk_slot_changed: { slot: string }
 
@@ -250,8 +254,8 @@ function downloadOs(anchor: Element): string {
   )
 }
 
-/** One entry point for pointer clicks and keyboard activation, because the
- *  landing's feature cards are `role="button"` divs, not real buttons. */
+/** Everything instrumented here is a real link or button, so a keyboard
+ *  activation arrives as a click too and one listener covers both. */
 function onActivate(target: Element) {
   const launch = target.closest('a[data-launch-terminal]')
   if (launch) {
@@ -300,29 +304,13 @@ function onActivate(target: Element) {
     return
   }
 
-  const card = target.closest<HTMLElement>('[data-card]')
-  if (card) {
-    track('feature_opened', {
-      feature: trim(card.dataset.name, 40),
-      source: 'card',
+  // Before the generic anchor branch, which would report it as `nav_clicked`.
+  const chapter = target.closest<HTMLElement>('[data-chapter-link]')
+  if (chapter) {
+    track('chapter_jumped', {
+      chapter: chapter.dataset.chapterLink ?? 'unknown',
+      source: chapter.dataset.chapterFrom === 'bar' ? 'bar' : 'intro',
     })
-    return
-  }
-  const phrase = target.closest<HTMLElement>('[data-phrase]')
-  if (phrase) {
-    // `data-phrase` is the rail index; the name rides alongside it.
-    track('feature_opened', {
-      feature: trim(phrase.dataset.name, 40),
-      source: 'phrase',
-    })
-    return
-  }
-  if (target.closest('[data-rail-next]')) {
-    track('feature_stepped', { direction: 'next' })
-    return
-  }
-  if (target.closest('[data-rail-prev]')) {
-    track('feature_stepped', { direction: 'prev' })
     return
   }
 
@@ -410,14 +398,6 @@ if (typeof window !== 'undefined' && !window.__plMarketingAnalyticsBound) {
 
   document.addEventListener('click', (event) => {
     if (event.target instanceof Element) onActivate(event.target)
-  })
-  // `role="button"` elements (the feature cards and phrases) are activated
-  // with Enter/Space, and those never surface as clicks.
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    const target = event.target
-    if (!(target instanceof Element)) return
-    if (target.matches('[data-card], [data-phrase]')) onActivate(target)
   })
 
   window.addEventListener(
