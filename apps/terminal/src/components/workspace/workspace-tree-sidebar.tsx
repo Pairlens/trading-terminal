@@ -28,6 +28,7 @@ import { CreateWorkspaceDialog } from '@/components/workspace/create-workspace-d
 import { EditWorkspaceDialog } from '@/components/workspace/edit-workspace-dialog'
 import { WorkspaceTree } from '@/components/workspace/workspace-tree'
 import { ShareWorkspaceDialog } from '@/components/workspace-store/share-workspace-dialog'
+import { escapeHtml } from '@/lib/escape-html'
 
 export function WorkspaceTreeSidebar() {
   const { t } = useTranslation()
@@ -297,9 +298,12 @@ export function WorkspaceTreeSidebar() {
                 t('workspace.folder.deleteDescription')
               ) : (
                 <span
+                  // The translation carries <strong> markup, so it renders as
+                  // HTML; the name is user-controlled (synced, shared, or
+                  // copied from a community workspace) and must be escaped.
                   dangerouslySetInnerHTML={{
                     __html: t('workspace.deleteDescription', {
-                      name: deleteTarget?.name,
+                      name: escapeHtml(deleteTarget?.name ?? ''),
                     }),
                   }}
                 />
