@@ -81,6 +81,8 @@ The load-bearing property: **the registry never decides what is trusted**. It on
 | `GET /api/plugins/:id/module`   | yes  | Download the plugin module (302 or local file) |
 | `GET /static/modules/:file.js`  | yes  | Locally-served module artifacts                |
 
+The API is read-only. Every route also answers `HEAD` and the CORS preflight (`OPTIONS`); any other method gets `405 Method Not Allowed` with an `Allow` header, on every path.
+
 ## Running your own registry
 
 Self-hosting is supported and encouraged — for a company distributing internal plugins, a community mirror, or local development.
