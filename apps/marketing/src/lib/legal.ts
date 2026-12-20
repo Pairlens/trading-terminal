@@ -93,7 +93,7 @@ export const LEGAL_DOCS = {
   privacy: {
     href: '/privacy',
     label: 'Privacy Policy',
-    updated: '31 July 2026',
+    updated: '20 December 2026',
     /** Editorial estimate shown in the facts rail. Legal prose reads slowly. */
     readMinutes: 12,
   },
@@ -186,6 +186,14 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     location: 'United States',
     safeguard: 'Standard Contractual Clauses',
     href: 'https://resend.com/legal/privacy-policy',
+  },
+  {
+    name: 'Cloudflare, Inc.',
+    purpose:
+      'Turnstile, the security check that runs before a sign-in code is emailed. It reads your IP address and browser signals to tell a person from a script, and tells us only whether the check passed.',
+    location: 'United States, global edge network',
+    safeguard: 'Standard Contractual Clauses, EU-US Data Privacy Framework',
+    href: 'https://www.cloudflare.com/privacypolicy/',
   },
   {
     name: 'PostHog Inc.',

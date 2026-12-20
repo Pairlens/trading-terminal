@@ -2357,7 +2357,17 @@
     "codeRequired": "请输入验证码",
     "emailRequired": "请输入邮箱",
     "dialogDescription": "登录以使用此功能",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "安全检查",
+      "required": "现在登录需要进行安全检查，但此版本的 Pairlens 无法运行。请更新 Pairlens 后重试。",
+      "rejected": "未通过安全检查。请重试。",
+      "blocked": "安全检查无法加载。如果你使用了内容拦截器，请允许 challenges.cloudflare.com 后重试。",
+      "closed": "安全检查在完成前被关闭。请重试。",
+      "failed": "安全检查未完成。请重试。",
+      "timeout": "安全检查超时。请重试。",
+      "unsupported": "此浏览器无法运行安全检查。请换用其他浏览器或桌面应用。"
+    }
   },
   "idle": {
     "title": "会话已暂停",

@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  Pairlens security check bridge.
+
+  Where a sign-in security check is solved when the page asking for it cannot
+  run Cloudflare Turnstile itself: the desktop app (its pages are
+  tauri://localhost) and localhost dev. Turnstile only runs on a hostname the
+  widget lists, and this is that hostname. Logic in turnstile-bridge.js; the
+  CSP and framing headers are in vercel.json. See
+  src/lib/sign-in-check/config.ts.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Security check</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1a1714;
+        --muted: #6b655e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: rgb(10, 8, 6);
+          --fg: #ece8e3;
+          --muted: #9a948d;
+        }
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+        --bg: #ffffff;
+        --fg: #1a1714;
+        --muted: #6b655e;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: rgb(10, 8, 6);
+        --fg: #ece8e3;
+        --muted: #9a948d;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+      }
+      main {
+        box-sizing: border-box;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 24px;
+        text-align: center;
+      }
+      .brand {
+        margin: 0;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        margin: 4px 0 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      #sub {
+        margin: 0 0 8px;
+        max-width: 34ch;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      #widget {
+        min-height: 65px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">Pairlens</p>
+      <h1 id="title">Security check</h1>
+      <p id="sub">
+        Making sure a person, not a script, is asking for a sign-in code. This
+        window closes by itself.
+      </p>
+      <div id="widget"></div>
+    </main>
+    <script src="/turnstile-bridge.js"></script>
+  </body>
+</html>

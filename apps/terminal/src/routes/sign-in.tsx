@@ -93,6 +93,7 @@ function SignInPage() {
         onVerify={flow.onVerify}
         onBack={flow.onBack}
         onResend={flow.onResend}
+        checkSlot={flow.checkSlot}
       />
 
       {/* Seam blend — melts the statue panel's black into the form side's

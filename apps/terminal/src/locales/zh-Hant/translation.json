@@ -2357,7 +2357,17 @@
     "codeRequired": "請輸入驗證碼",
     "emailRequired": "請輸入電子郵件",
     "dialogDescription": "登入以使用此功能",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "安全檢查",
+      "required": "現在登入需要進行安全檢查，但此版本的 Pairlens 無法執行。請更新 Pairlens 後再試一次。",
+      "rejected": "未通過安全檢查。請再試一次。",
+      "blocked": "安全檢查無法載入。如果你使用了內容阻擋器，請允許 challenges.cloudflare.com 後再試一次。",
+      "closed": "安全檢查在完成前被關閉。請再試一次。",
+      "failed": "安全檢查未完成。請再試一次。",
+      "timeout": "安全檢查逾時。請再試一次。",
+      "unsupported": "此瀏覽器無法執行安全檢查。請改用其他瀏覽器或桌面應用程式。"
+    }
   },
   "idle": {
     "title": "工作階段已暫停",

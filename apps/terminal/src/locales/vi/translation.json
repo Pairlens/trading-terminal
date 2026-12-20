@@ -2357,7 +2357,17 @@
     "codeRequired": "Cần nhập mã",
     "emailRequired": "Cần nhập email",
     "dialogDescription": "Đăng nhập để sử dụng tính năng này",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Kiểm tra bảo mật",
+      "required": "Đăng nhập giờ cần một bước kiểm tra bảo mật mà phiên bản Pairlens này không chạy được. Hãy cập nhật Pairlens rồi thử lại.",
+      "rejected": "Bạn chưa vượt qua bước kiểm tra bảo mật. Hãy thử lại.",
+      "blocked": "Không tải được bước kiểm tra bảo mật. Nếu bạn dùng trình chặn nội dung, hãy cho phép challenges.cloudflare.com rồi thử lại.",
+      "closed": "Bước kiểm tra bảo mật đã bị đóng trước khi hoàn tất. Hãy thử lại.",
+      "failed": "Bước kiểm tra bảo mật chưa hoàn tất. Hãy thử lại.",
+      "timeout": "Bước kiểm tra bảo mật mất quá nhiều thời gian. Hãy thử lại.",
+      "unsupported": "Trình duyệt này không chạy được bước kiểm tra bảo mật. Hãy thử trình duyệt khác hoặc ứng dụng máy tính."
+    }
   },
   "idle": {
     "title": "Phiên đã tạm dừng",

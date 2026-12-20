@@ -10,6 +10,7 @@ mod awake;
 mod biometric;
 mod csp;
 mod oauth_loopback;
+mod security_check;
 mod tray;
 mod window_behavior;
 
@@ -590,7 +591,7 @@ pub fn run() {
                     tauri_plugin_window_state::StateFlags::all()
                         - tauri_plugin_window_state::StateFlags::VISIBLE,
                 )
-                .with_denylist(&["splashscreen"])
+                .with_denylist(&["splashscreen", security_check::WINDOW_LABEL])
                 .build(),
         )
         // "When the last window closes": hide it and keep running, or let the
@@ -636,7 +637,8 @@ pub fn run() {
             tray::tray_set_labels,
             oauth_loopback::oauth_loopback_start,
             oauth_loopback::oauth_loopback_wait,
-            oauth_loopback::oauth_loopback_cancel
+            oauth_loopback::oauth_loopback_cancel,
+            security_check::security_check
         ])
         .setup(|app| {
             // Before the first window exists: the close behavior has to be in

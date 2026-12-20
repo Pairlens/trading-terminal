@@ -2357,7 +2357,17 @@
     "codeRequired": "코드를 입력하세요",
     "emailRequired": "이메일을 입력하세요",
     "dialogDescription": "이 기능을 이용하려면 로그인하세요",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "보안 확인",
+      "required": "이제 로그인하려면 보안 확인이 필요하지만 이 버전의 Pairlens에서는 실행할 수 없습니다. Pairlens를 업데이트한 뒤 다시 시도해 주세요.",
+      "rejected": "보안 확인을 통과하지 못했습니다. 다시 시도해 주세요.",
+      "blocked": "보안 확인을 불러오지 못했습니다. 콘텐츠 차단기를 사용 중이라면 challenges.cloudflare.com을 허용한 뒤 다시 시도해 주세요.",
+      "closed": "보안 확인이 끝나기 전에 닫혔습니다. 다시 시도해 주세요.",
+      "failed": "보안 확인이 완료되지 않았습니다. 다시 시도해 주세요.",
+      "timeout": "보안 확인 시간이 초과되었습니다. 다시 시도해 주세요.",
+      "unsupported": "이 브라우저에서는 보안 확인을 실행할 수 없습니다. 다른 브라우저나 데스크톱 앱을 이용해 주세요."
+    }
   },
   "idle": {
     "title": "세션 일시 중지",

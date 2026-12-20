@@ -116,6 +116,7 @@ export function SignInDialog({ children }: SignInDialogProps) {
               onBack={flow.onBack}
               onResend={flow.onResend}
               onSkip={() => setOpen(false)}
+              checkSlot={flow.checkSlot}
             />
             {/* Seam blend — melts the statue band into the form's background.
                 Outside the scene's `dark` scope so it targets the actual

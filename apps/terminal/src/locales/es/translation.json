@@ -2357,7 +2357,17 @@
     "codeRequired": "El código es obligatorio",
     "emailRequired": "El correo electrónico es obligatorio",
     "dialogDescription": "Inicia sesión para acceder a esta función",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Verificación de seguridad",
+      "required": "Iniciar sesión ahora requiere una verificación de seguridad que esta versión de Pairlens no puede ejecutar. Actualiza Pairlens e inténtalo de nuevo.",
+      "rejected": "La verificación de seguridad no se superó. Inténtalo de nuevo.",
+      "blocked": "No se pudo cargar la verificación de seguridad. Si usas un bloqueador de contenido, permite challenges.cloudflare.com e inténtalo de nuevo.",
+      "closed": "Se cerró la verificación de seguridad antes de terminar. Inténtalo de nuevo.",
+      "failed": "La verificación de seguridad no terminó. Inténtalo de nuevo.",
+      "timeout": "La verificación de seguridad tardó demasiado. Inténtalo de nuevo.",
+      "unsupported": "Este navegador no puede ejecutar la verificación de seguridad. Prueba con otro navegador o con la app de escritorio."
+    }
   },
   "idle": {
     "title": "Sesión pausada",
