@@ -4912,6 +4912,8 @@
       "submit": "分享到商店",
       "success": "“{{name}}”已分享到商店。",
       "error": "无法分享工作区",
+      "tooNewTitle": "你的账户太新，暂时无法分享",
+      "tooNewBody": "为防止商店出现垃圾内容，新账户无法立即分享。你可以从 {{date}} 起分享。",
       "noProvider": "没有可发布到的商店",
       "nameRequired": "请起一个名字",
       "remove": "从商店中移除",

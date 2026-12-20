@@ -36,7 +36,7 @@ import type {
 } from '@/lib/layout/types'
 import { SignInDialog } from '@/components/sign-in-dialog'
 import { WORKSPACE_ICONS } from '@/components/workspace/workspace-icons'
-import { queryKeys } from '@/lib/api'
+import { AccountTooNewError, queryKeys } from '@/lib/api'
 import { useWorkspaceStoreRegistry } from '@/lib/workspace-store/use-workspace-templates'
 import { useOptimisticSession } from '@/lib/session'
 import {
@@ -104,7 +104,7 @@ function TogglePills<T extends string>({
 }
 
 export function ShareWorkspaceDialog({ open, onOpenChange, workspace }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { session } = useOptimisticSession()
   const queryClient = useQueryClient()
   const registry = useWorkspaceStoreRegistry()
@@ -225,6 +225,36 @@ export function ShareWorkspaceDialog({ open, onOpenChange, workspace }: Props) {
       onOpenChange(false)
     },
     onError: (e) => {
+      // The store refuses accounts younger than its minimum age (anti-spam).
+      // Say when sharing opens instead of the generic failure.
+      if (e instanceof AccountTooNewError) {
+        toast.error(
+          t(
+            'workspaceStore.share.tooNewTitle',
+            'Your account is too new to share yet',
+          ),
+          {
+            description:
+              e.availableAt != null
+                ? t('workspaceStore.share.tooNewBody', {
+                    defaultValue:
+                      'To keep spam out of the store, new accounts can’t share right away. You can share from {{date}}.',
+                    date: new Date(e.availableAt).toLocaleString(
+                      i18n.language,
+                      {
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'short',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                      },
+                    ),
+                  })
+                : e.message,
+          },
+        )
+        return
+      }
       toast.error(
         t('workspaceStore.share.error', 'Could not share workspace'),
         {

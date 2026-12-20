@@ -4912,6 +4912,8 @@
       "submit": "Partager sur le store",
       "success": "« {{name}} » partagé sur le store.",
       "error": "Impossible de partager l’espace de travail",
+      "tooNewTitle": "Votre compte est encore trop récent pour partager",
+      "tooNewBody": "Pour protéger le store du spam, les nouveaux comptes ne peuvent pas partager tout de suite. Vous pourrez partager à partir du {{date}}.",
       "noProvider": "Aucun store disponible pour publier",
       "nameRequired": "Donnez-lui un nom",
       "remove": "Retirer du store",

@@ -4912,6 +4912,8 @@
       "submit": "Compartilhar na loja",
       "success": "“{{name}}” compartilhado na loja.",
       "error": "Não foi possível compartilhar o workspace",
+      "tooNewTitle": "Sua conta ainda é nova demais para compartilhar",
+      "tooNewBody": "Para manter a loja livre de spam, contas novas não podem compartilhar logo de cara. Você poderá compartilhar a partir de {{date}}.",
       "noProvider": "Nenhuma loja disponível para publicação",
       "nameRequired": "Dê um nome a ele",
       "remove": "Remover da loja",

@@ -4912,6 +4912,8 @@
       "submit": "Condividi nello store",
       "success": "\"{{name}}\" condiviso nello store.",
       "error": "Impossibile condividere lo spazio di lavoro",
+      "tooNewTitle": "Il tuo account è ancora troppo recente per condividere",
+      "tooNewBody": "Per tenere lo store libero dallo spam, i nuovi account non possono condividere subito. Potrai condividere da {{date}}.",
       "noProvider": "Nessuno store disponibile per la pubblicazione",
       "nameRequired": "Dagli un nome",
       "remove": "Rimuovi dallo store",

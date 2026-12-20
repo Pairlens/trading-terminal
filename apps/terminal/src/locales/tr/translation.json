@@ -4912,6 +4912,8 @@
       "submit": "Mağazaya paylaş",
       "success": "\"{{name}}\" mağazaya paylaşıldı.",
       "error": "Çalışma alanı paylaşılamadı",
+      "tooNewTitle": "Hesabın paylaşım için henüz çok yeni",
+      "tooNewBody": "Mağazayı spamden korumak için yeni hesaplar hemen paylaşım yapamaz. {{date}} itibarıyla paylaşabilirsin.",
       "noProvider": "Yayınlanacak bir mağaza yok",
       "nameRequired": "Bir ad ver",
       "remove": "Mağazadan kaldır",
