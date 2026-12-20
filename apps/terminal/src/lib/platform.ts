@@ -72,12 +72,36 @@ async function reportWindowFailure(err: unknown): Promise<void> {
 }
 
 /**
+ * The schemes `openExternalUrl` hands on. Several of its URLs are not
+ * constants (Stripe checkout and portal links from the App Server, OAuth
+ * sign-in URLs, links a sandboxed plugin pane asks for), and in a browser
+ * `window.open('javascript:...')` runs script in a window that shares this
+ * origin. The desktop shell plugin already validates `open` against its own
+ * http/https/mailto/tel pattern; this keeps the browser build to the same
+ * rule and refuses before anything leaves the app.
+ */
+const EXTERNAL_URL_SCHEMES = new Set(['https:', 'http:', 'mailto:'])
+
+/** Whether `openExternalUrl` will open this URL. */
+export function isOpenableExternalUrl(url: string): boolean {
+  try {
+    return EXTERNAL_URL_SCHEMES.has(new URL(url).protocol)
+  } catch {
+    return false
+  }
+}
+
+/**
  * Open a URL in the user's default system browser. Used for flows that must
  * NOT run inside the app webview — Stripe checkout / billing portal pages
  * (payment forms belong in a real browser session). In the browser build
- * this is a plain new tab.
+ * this is a plain new tab. Anything but an http(s) or mailto URL is refused
+ * with an error, which every caller already reports.
  */
 export async function openExternalUrl(url: string): Promise<void> {
+  if (!isOpenableExternalUrl(url)) {
+    throw new Error('Refused to open a link that is not a web address')
+  }
   if (isStandalone) {
     const { open } = await import('@tauri-apps/plugin-shell')
     await open(url)
