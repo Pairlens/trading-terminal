@@ -1240,7 +1240,17 @@
     "codeRequired": "Code is required",
     "emailRequired": "Email is required",
     "dialogDescription": "Sign in to access this feature",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Security check",
+      "required": "Sign-in now needs a security check this version of Pairlens can't run. Update Pairlens and try again.",
+      "rejected": "The security check didn't pass. Try again.",
+      "blocked": "The security check couldn't load. If you use a content blocker, allow challenges.cloudflare.com and try again.",
+      "closed": "The security check was closed before it finished. Try again.",
+      "failed": "The security check didn't finish. Try again.",
+      "timeout": "The security check timed out. Try again.",
+      "unsupported": "This browser can't run the security check. Try another browser or the desktop app."
+    }
   },
   "idle": {
     "title": "Session Paused",

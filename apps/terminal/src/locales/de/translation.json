@@ -2357,7 +2357,17 @@
     "codeRequired": "Code ist erforderlich",
     "emailRequired": "E-Mail ist erforderlich",
     "dialogDescription": "Melde dich an, um auf diese Funktion zuzugreifen",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Sicherheitsprüfung",
+      "required": "Die Anmeldung erfordert jetzt eine Sicherheitsprüfung, die diese Pairlens-Version nicht ausführen kann. Aktualisiere Pairlens und versuche es erneut.",
+      "rejected": "Die Sicherheitsprüfung war nicht erfolgreich. Versuche es erneut.",
+      "blocked": "Die Sicherheitsprüfung konnte nicht geladen werden. Wenn du einen Inhaltsblocker nutzt, erlaube challenges.cloudflare.com und versuche es erneut.",
+      "closed": "Die Sicherheitsprüfung wurde geschlossen, bevor sie fertig war. Versuche es erneut.",
+      "failed": "Die Sicherheitsprüfung wurde nicht abgeschlossen. Versuche es erneut.",
+      "timeout": "Die Sicherheitsprüfung hat zu lange gedauert. Versuche es erneut.",
+      "unsupported": "Dieser Browser kann die Sicherheitsprüfung nicht ausführen. Nutze einen anderen Browser oder die Desktop-App."
+    }
   },
   "idle": {
     "title": "Sitzung pausiert",

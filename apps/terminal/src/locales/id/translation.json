@@ -2357,7 +2357,17 @@
     "codeRequired": "Kode wajib diisi",
     "emailRequired": "Email wajib diisi",
     "dialogDescription": "Masuk untuk mengakses fitur ini",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Pemeriksaan keamanan",
+      "required": "Masuk kini memerlukan pemeriksaan keamanan yang tidak dapat dijalankan versi Pairlens ini. Perbarui Pairlens lalu coba lagi.",
+      "rejected": "Pemeriksaan keamanan tidak lolos. Coba lagi.",
+      "blocked": "Pemeriksaan keamanan gagal dimuat. Jika Anda memakai pemblokir konten, izinkan challenges.cloudflare.com lalu coba lagi.",
+      "closed": "Pemeriksaan keamanan ditutup sebelum selesai. Coba lagi.",
+      "failed": "Pemeriksaan keamanan tidak selesai. Coba lagi.",
+      "timeout": "Pemeriksaan keamanan terlalu lama. Coba lagi.",
+      "unsupported": "Browser ini tidak dapat menjalankan pemeriksaan keamanan. Coba browser lain atau aplikasi desktop."
+    }
   },
   "idle": {
     "title": "Sesi Dijeda",

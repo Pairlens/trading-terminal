@@ -2357,7 +2357,17 @@
     "codeRequired": "Kod gerekli",
     "emailRequired": "E-posta gerekli",
     "dialogDescription": "Bu özelliğe erişmek için giriş yap",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Güvenlik kontrolü",
+      "required": "Giriş artık bu Pairlens sürümünün çalıştıramadığı bir güvenlik kontrolü gerektiriyor. Pairlens'i güncelle ve tekrar dene.",
+      "rejected": "Güvenlik kontrolü geçilemedi. Tekrar dene.",
+      "blocked": "Güvenlik kontrolü yüklenemedi. İçerik engelleyici kullanıyorsan challenges.cloudflare.com adresine izin ver ve tekrar dene.",
+      "closed": "Güvenlik kontrolü bitmeden kapatıldı. Tekrar dene.",
+      "failed": "Güvenlik kontrolü tamamlanmadı. Tekrar dene.",
+      "timeout": "Güvenlik kontrolü çok uzun sürdü. Tekrar dene.",
+      "unsupported": "Bu tarayıcı güvenlik kontrolünü çalıştıramıyor. Başka bir tarayıcı ya da masaüstü uygulamasını dene."
+    }
   },
   "idle": {
     "title": "Oturum Duraklatıldı",

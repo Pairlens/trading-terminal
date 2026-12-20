@@ -20,6 +20,10 @@
 //   not the person.
 
 import type { LockReason } from '@/lib/security/lock-config'
+import type {
+  SignInCheckFailure,
+  SignInCheckMode,
+} from '@/lib/sign-in-check/config'
 import { captureEvent } from '@/lib/analytics'
 import { recordGrowthSignal } from '@/lib/growth/engagement'
 
@@ -801,6 +805,16 @@ export interface AnalyticsEvents {
   trading_gate_abandoned: { step: 'country' | 'terms' }
   /** Sign-in funnel: OTP email requested → signed_in (OTP verified). */
   otp_requested: Record<string, never>
+  /**
+   * The security check before a code send produced no token, so the send went
+   * without one. `reason` is why, `mode` which way this build runs the check
+   * (inline, the desktop window, the dev popup). How often real people land
+   * here decides when the App Server can start refusing tokenless sends.
+   */
+  sign_in_check_failed: {
+    reason: SignInCheckFailure
+    mode: SignInCheckMode
+  }
   signed_in: Record<string, never>
   signed_out: Record<string, never>
   theme_changed: { theme: string }

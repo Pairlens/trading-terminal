@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 18 DEC 2026
+updated: 20 DEC 2026
 readTime: 8 min read
 ---
 
@@ -152,6 +152,14 @@ the App Server URL is usually wrong or unreachable. Check it under
 [self-hosting](/docs/self-hosting).
 
 OTP codes are emailed. Check spam before assuming the send failed.
+
+**A security check runs before each code is sent.** It is Cloudflare Turnstile,
+and it is there because scripts once used the sign-in form to burn through the
+day's email allowance. In the browser it runs inside the sign-in form and only
+asks for a click when Cloudflare is unsure. The desktop app opens a small
+Security check window that closes by itself. If the check cannot load, a content
+blocker is the usual cause: allow `challenges.cloudflare.com` and try again. A
+desktop app too old to run the check is told to update.
 
 ## The vault will not open
 

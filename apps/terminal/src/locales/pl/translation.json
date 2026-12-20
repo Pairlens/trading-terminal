@@ -2431,7 +2431,17 @@
     "codeRequired": "Kod jest wymagany",
     "emailRequired": "E-mail jest wymagany",
     "dialogDescription": "Zaloguj się, aby uzyskać dostęp do tej funkcji",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Kontrola bezpieczeństwa",
+      "required": "Logowanie wymaga teraz kontroli bezpieczeństwa, której ta wersja Pairlens nie obsługuje. Zaktualizuj Pairlens i spróbuj ponownie.",
+      "rejected": "Kontrola bezpieczeństwa nie powiodła się. Spróbuj ponownie.",
+      "blocked": "Nie udało się wczytać kontroli bezpieczeństwa. Jeśli używasz blokera treści, zezwól na challenges.cloudflare.com i spróbuj ponownie.",
+      "closed": "Kontrola bezpieczeństwa została zamknięta przed zakończeniem. Spróbuj ponownie.",
+      "failed": "Kontrola bezpieczeństwa nie została ukończona. Spróbuj ponownie.",
+      "timeout": "Kontrola bezpieczeństwa trwała zbyt długo. Spróbuj ponownie.",
+      "unsupported": "Ta przeglądarka nie obsługuje kontroli bezpieczeństwa. Użyj innej przeglądarki lub aplikacji na komputer."
+    }
   },
   "idle": {
     "title": "Sesja wstrzymana",

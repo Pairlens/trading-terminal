@@ -2357,7 +2357,17 @@
     "codeRequired": "Il codice è obbligatorio",
     "emailRequired": "L'email è obbligatoria",
     "dialogDescription": "Accedi per utilizzare questa funzione",
-    "emailPlaceholder": "you@example.com"
+    "emailPlaceholder": "you@example.com",
+    "check": {
+      "windowTitle": "Controllo di sicurezza",
+      "required": "Ora l’accesso richiede un controllo di sicurezza che questa versione di Pairlens non può eseguire. Aggiorna Pairlens e riprova.",
+      "rejected": "Il controllo di sicurezza non è stato superato. Riprova.",
+      "blocked": "Non è stato possibile caricare il controllo di sicurezza. Se usi un blocco contenuti, consenti challenges.cloudflare.com e riprova.",
+      "closed": "Il controllo di sicurezza è stato chiuso prima di finire. Riprova.",
+      "failed": "Il controllo di sicurezza non è stato completato. Riprova.",
+      "timeout": "Il controllo di sicurezza ha impiegato troppo tempo. Riprova.",
+      "unsupported": "Questo browser non può eseguire il controllo di sicurezza. Prova un altro browser o l’app desktop."
+    }
   },
   "idle": {
     "title": "Sessione in pausa",

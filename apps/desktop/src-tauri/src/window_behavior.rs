@@ -34,6 +34,13 @@ const PREFS_FILE: &str = "desktop-prefs.json";
 /// The splash window is never a "terminal window" for any of the counting below.
 const SPLASH_LABEL: &str = "splashscreen";
 
+/// Windows that are not terminal windows: the boot splash and the sign-in
+/// security check. They never count toward "the last window", are never
+/// hidden into the background, and their closing is just a close.
+fn is_auxiliary(label: &str) -> bool {
+    label == SPLASH_LABEL || label == crate::security_check::WINDOW_LABEL
+}
+
 /// Emitted to the webview when its window is hidden (`true`) or shown again
 /// (`false`). A hidden window has, by construction, no user activity and no
 /// visible UI — consumers use this to stop pretending otherwise (the idle
@@ -196,7 +203,7 @@ fn is_hidden(label: &str) -> bool {
 fn visible_window_count(app: &AppHandle) -> usize {
     app.windows()
         .keys()
-        .filter(|label| label.as_str() != SPLASH_LABEL && !is_hidden(label.as_str()))
+        .filter(|label| !is_auxiliary(label.as_str()) && !is_hidden(label.as_str()))
         .count()
 }
 
@@ -204,14 +211,14 @@ fn visible_window_count(app: &AppHandle) -> usize {
 fn other_window_count(app: &AppHandle, label: &str) -> usize {
     app.windows()
         .keys()
-        .filter(|l| l.as_str() != SPLASH_LABEL && l.as_str() != label)
+        .filter(|l| !is_auxiliary(l.as_str()) && l.as_str() != label)
         .count()
 }
 
 /// Intercept a window close in background mode: hide the last visible window
 /// instead of destroying it, so everything running inside it keeps running.
 pub fn handle_close_requested(window: &Window, api: &CloseRequestApi) {
-    if window.label() == SPLASH_LABEL {
+    if is_auxiliary(window.label()) {
         return;
     }
     // A deliberate quit (tray → Quit, Ctrl+Q, the settings button) always wins.
@@ -299,7 +306,7 @@ fn hide_into_background(window: &Window) {
 /// be held for the life of the process, keeping the machine awake for bots that
 /// no longer exist.
 pub fn handle_destroyed(window: &Window) {
-    if window.label() == SPLASH_LABEL {
+    if is_auxiliary(window.label()) {
         return;
     }
     // Labels are reused (`terminal-2` is handed out again once it is free), so

@@ -37,6 +37,14 @@ interface ImportMetaEnv {
    * `@/lib/hosted-ai`, never directly.
    */
   readonly VITE_PAIRLENS_HOSTED_AI?: string
+  /**
+   * Cloudflare Turnstile site key for the sign-in security check. Unset: the
+   * Pairlens Cloud key when the App Server is Pairlens Cloud, otherwise no
+   * check. Empty: no check. Read through `@/lib/sign-in-check/config`.
+   */
+  readonly VITE_TURNSTILE_SITE_KEY?: string
+  /** Where out-of-page checks are solved. Defaults to the hosted terminal. */
+  readonly VITE_TURNSTILE_BRIDGE_URL?: string
 }
 
 declare module 'meshline' {

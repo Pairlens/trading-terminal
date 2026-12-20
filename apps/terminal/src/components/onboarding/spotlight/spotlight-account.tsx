@@ -16,7 +16,9 @@ import {
 
 import { AccountBenefits } from './spotlight-bodies'
 import { useResendTimer } from '@/hooks/use-resend-timer'
+import { useSignInCheck } from '@/hooks/use-sign-in-check'
 import { authClient, hasAppServer } from '@/lib/auth-client'
+import { sendSignInCode } from '@/lib/sign-in-check/send-code'
 import { useOptimisticSession } from '@/lib/session'
 
 const OTP_LENGTH = 6
@@ -39,6 +41,7 @@ export function AccountStep({
   const { t } = useTranslation()
   const { session } = useOptimisticSession()
   const { secondsLeft, startTimer } = useResendTimer()
+  const check = useSignInCheck()
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
   const [otpSentTo, setOtpSentTo] = useState<string | null>(null)
@@ -57,14 +60,7 @@ export function AccountStep({
       const value = email.trim()
       if (!value)
         throw new Error(t('signIn.emailRequired', 'Email is required'))
-      const result = await authClient.emailOtp.sendVerificationOtp({
-        email: value,
-        type: 'sign-in',
-      })
-      if (result.error)
-        throw new Error(
-          result.error.message ?? t('onboarding.account.otpSendFailed'),
-        )
+      await sendSignInCode(value, check, t('onboarding.account.otpSendFailed'))
       return value
     },
     onSuccess: (value) => {
@@ -260,6 +256,10 @@ export function AccountStep({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* The security check outlives the email and code views so it can
+          solve ahead of the first send and again for a resend. */}
+      {view !== 'benefits' && check.slot}
     </div>
   )
 }

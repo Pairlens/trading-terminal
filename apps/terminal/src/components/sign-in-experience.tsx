@@ -17,6 +17,7 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from '@pairlens/ui/components/ui/input-otp'
+import type { ReactNode } from 'react'
 
 import { LegalNotice } from '@/components/legal-links'
 import { shouldAutoFocusFields } from '@/components/sign-in-focus'
@@ -68,6 +69,12 @@ type SignInExperienceProps = {
   variant?: 'page' | 'dialog'
   /** Dialog only — dismisses instead of the page's "continue without" Link. */
   onSkip?: () => void
+  /**
+   * The security check's inline widget (`useSignInCheck().slot`). Rendered
+   * outside the phase transitions so one widget serves the first send and
+   * every resend. Invisible unless Cloudflare asks for a click.
+   */
+  checkSlot?: ReactNode
 }
 
 /**
@@ -93,6 +100,7 @@ export function SignInExperience({
   onResend,
   variant = 'page',
   onSkip,
+  checkSlot,
 }: SignInExperienceProps) {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion() ?? false
@@ -461,6 +469,7 @@ export function SignInExperience({
                 <motion.div key="success" {...bodyVariants} className="h-10" />
               )}
             </AnimatePresence>
+            {phase !== 'success' && checkSlot}
           </div>
         </div>
       </div>

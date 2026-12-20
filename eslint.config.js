@@ -14,6 +14,10 @@ export default [
       'apps/terminal/public/_sdk/**',
       // Pyodide runtime assets staged by apps/terminal/scripts/copy-pyodide.ts
       'apps/terminal/public/_pyodide/**',
+      // Plain browser script served as-is next to turnstile.html (no build
+      // step, outside every tsconfig); tested by
+      // src/lib/sign-in-check/__tests__/bridge.test.ts.
+      'apps/terminal/public/turnstile-bridge.js',
       'apps/registry/static/**',
       'apps/desktop/src-tauri/target/**',
       'apps/desktop/src-tauri/gen/**',

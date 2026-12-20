@@ -4,7 +4,7 @@ description: For teams evaluating Pairlens. No credential custody to review, not
 group: institutions
 order: 1
 eyebrow: For institutions
-updated: 19 DEC 2026
+updated: 20 DEC 2026
 readTime: 7 min read
 ---
 
@@ -153,12 +153,14 @@ credentials.
 
 Everything that shapes a deployment is set when you build the terminal:
 
-| Variable                          | What it does                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------ |
-| `VITE_APP_SERVER_URL`             | The App Server to talk to. Explicitly empty means standalone                         |
-| `VITE_REGISTRY_URL`               | The plugin registry terminals install from                                           |
-| `VITE_PAIRLENS_DISABLED_FAMILIES` | Comma-separated plugin families this build refuses to ship                           |
-| `PAIRLENS_STANDALONE`             | Set to `1` in dev for a fully offline terminal: no auth, no cloud panels, local only |
+| Variable                          | What it does                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `VITE_APP_SERVER_URL`             | The App Server to talk to. Explicitly empty means standalone                                                         |
+| `VITE_REGISTRY_URL`               | The plugin registry terminals install from                                                                           |
+| `VITE_PAIRLENS_DISABLED_FAMILIES` | Comma-separated plugin families this build refuses to ship                                                           |
+| `PAIRLENS_STANDALONE`             | Set to `1` in dev for a fully offline terminal: no auth, no cloud panels, local only                                 |
+| `VITE_TURNSTILE_SITE_KEY`         | Cloudflare Turnstile site key for the sign-in security check. Unset: on only against Pairlens Cloud. Empty: off      |
+| `VITE_TURNSTILE_BRIDGE_URL`       | The page that solves the check for desktop and localhost builds. Defaults to the hosted terminal's `/turnstile.html` |
 
 ## Where to look next
 

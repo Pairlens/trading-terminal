@@ -6,7 +6,8 @@ import { track } from '@/lib/analytics-events'
 
 import { appServerHost, authClient } from '@/lib/auth-client'
 import { useResendTimer } from '@/hooks/use-resend-timer'
-import i18n from '@/lib/i18n'
+import { useSignInCheck } from '@/hooks/use-sign-in-check'
+import { sendSignInCode } from '@/lib/sign-in-check/send-code'
 
 const OTP_LENGTH = 6
 
@@ -39,6 +40,7 @@ type UseSignInFlowOptions = {
  */
 export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
   const { secondsLeft, startTimer } = useResendTimer()
+  const check = useSignInCheck()
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
   const [otpSentTo, setOtpSentTo] = useState<string | null>(null)
@@ -53,20 +55,7 @@ export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
         throw new Error('Email is required')
       }
 
-      // Tell the App Server which language to write the email in. The
-      // browser's own Accept-Language is the wrong answer on its own: someone
-      // running the terminal in Japanese on an English-locale machine should
-      // get a Japanese code. Accept-Language is CORS-safelisted, so overriding
-      // it costs no preflight.
-      const result = await authClient.emailOtp.sendVerificationOtp(
-        { email: value, type: 'sign-in' },
-        { headers: { 'Accept-Language': i18n.language } },
-      )
-
-      if (result.error) {
-        throw new Error(result.error.message ?? 'Failed to send OTP')
-      }
-
+      await sendSignInCode(value, check)
       return value
     },
     onSuccess: (value) => {
@@ -139,6 +128,8 @@ export function useSignInFlow({ onSignedIn }: UseSignInFlowOptions = {}) {
     email,
     otp,
     otpSentTo,
+    /** The inline security check; mount it for the whole flow. */
+    checkSlot: check.slot,
     errorMessage: signIn.isError
       ? describeAuthError(signIn.error, 'Failed to sign in')
       : sendOtp.isError
