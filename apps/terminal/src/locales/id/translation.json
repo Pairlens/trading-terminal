@@ -4912,6 +4912,8 @@
       "submit": "Bagikan ke store",
       "success": "“{{name}}” dibagikan ke store.",
       "error": "Tidak dapat membagikan ruang kerja",
+      "tooNewTitle": "Akunmu masih terlalu baru untuk berbagi",
+      "tooNewBody": "Agar store bebas spam, akun baru tidak bisa langsung berbagi. Kamu bisa berbagi mulai {{date}}.",
       "noProvider": "Tidak ada store yang tersedia untuk dipublikasikan",
       "nameRequired": "Beri nama",
       "remove": "Hapus dari store",

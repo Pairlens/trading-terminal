@@ -4912,6 +4912,8 @@
       "submit": "Compartir en la tienda",
       "success": "«{{name}}» compartido en la tienda.",
       "error": "No se pudo compartir el espacio",
+      "tooNewTitle": "Tu cuenta aún es demasiado nueva para compartir",
+      "tooNewBody": "Para mantener la tienda libre de spam, las cuentas nuevas no pueden compartir de inmediato. Podrás compartir desde {{date}}.",
       "noProvider": "No hay ninguna tienda disponible para publicar",
       "nameRequired": "Ponle un nombre",
       "remove": "Quitar de la tienda",

@@ -460,6 +460,70 @@ async function fetchFundamentals<T>(path: string): Promise<T> {
 }
 
 // ---------------------------------------------------------------------------
+// Community workspace publishing
+//
+// The App Server refuses to publish from an account younger than its minimum
+// age (48 hours by default) with a 403 carrying `code: 'ACCOUNT_TOO_NEW'` and
+// the instant the account may publish. `fetchApi` would flatten that into
+// "API error: 403", so the submit call reads the body and hands the share
+// dialog the date to show instead.
+// ---------------------------------------------------------------------------
+
+/** The account is too new to publish to the Workspace Store yet. */
+export class AccountTooNewError extends Error {
+  /** When the account may publish, epoch ms, or null if the server sent none. */
+  readonly availableAt: number | null
+
+  constructor(message: string, availableAt: number | null) {
+    super(message)
+    this.name = 'AccountTooNewError'
+    this.availableAt = availableAt
+  }
+}
+
+type PublishRefusalBody = {
+  code?: unknown
+  message?: unknown
+  availableAt?: unknown
+}
+
+/** Reads an ACCOUNT_TOO_NEW refusal, or null for any other failure. */
+export function accountTooNewFromBody(
+  status: number,
+  body: unknown,
+): AccountTooNewError | null {
+  if (status !== 403 || !body || typeof body !== 'object') return null
+  const { code, message, availableAt } = body as PublishRefusalBody
+  if (code !== 'ACCOUNT_TOO_NEW') return null
+  return new AccountTooNewError(
+    typeof message === 'string' && message
+      ? message
+      : 'This account is too new to share workspaces yet.',
+    typeof availableAt === 'number' && Number.isFinite(availableAt)
+      ? availableAt
+      : null,
+  )
+}
+
+async function submitCommunityWorkspaceRequest(
+  input: CommunityWorkspaceSubmitInput,
+): Promise<CommunityWorkspaceDto> {
+  const response = await authFetch(`${appServerUrl}/api/community-workspaces`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null)
+    throw (
+      accountTooNewFromBody(response.status, body) ??
+      new Error(`API error: ${response.status} ${response.statusText}`)
+    )
+  }
+  return response.json() as Promise<CommunityWorkspaceDto>
+}
+
+// ---------------------------------------------------------------------------
 // API functions — routed to App Server
 // ---------------------------------------------------------------------------
 
@@ -820,11 +884,9 @@ export const api = {
     )
   },
 
+  /** Throws `AccountTooNewError` when the account cannot publish yet. */
   submitCommunityWorkspace: (input: CommunityWorkspaceSubmitInput) =>
-    fetchApi<CommunityWorkspaceDto>('/api/community-workspaces', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    }),
+    submitCommunityWorkspaceRequest(input),
 
   deleteCommunityWorkspace: (id: string) =>
     fetchApi<{ ok: boolean }>(

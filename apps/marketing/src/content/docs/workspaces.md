@@ -4,7 +4,7 @@ description: Build layouts that suit how you trade, bind panels to variables so 
 group: traders
 order: 8
 eyebrow: For traders
-updated: 9 SEP 2026
+updated: 20 DEC 2026
 readTime: 14 min read
 ---
 
@@ -335,8 +335,9 @@ shipped by one of its plugins), **Community** (shared by other traders), and
 
 Built something good? **Share to store** publishes a workspace as a template
 others can browse and copy. Give it a name, a one-line hook, a description,
-tags, and an icon. Sharing needs a signed-in account, and you can remove a
-template from the store later.
+tags, and an icon. Sharing needs a signed-in account at least 48 hours old,
+which keeps throwaway spam accounts out of the store. A newer account is told
+the date it can share from. You can remove a template from the store later.
 
 Sharing publishes the layout, not your data. No credentials, no positions, no
 chart history.

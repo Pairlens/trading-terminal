@@ -5016,6 +5016,8 @@
       "submit": "Udostępnij w sklepie",
       "success": "„{{name}}” udostępniono w sklepie.",
       "error": "Nie udało się udostępnić obszaru roboczego",
+      "tooNewTitle": "Twoje konto jest jeszcze za nowe, by udostępniać",
+      "tooNewBody": "Aby chronić sklep przed spamem, nowe konta nie mogą od razu udostępniać. Udostępnianie będzie możliwe od {{date}}.",
       "noProvider": "Brak dostępnego sklepu do publikacji",
       "nameRequired": "Nadaj nazwę",
       "remove": "Usuń ze sklepu",

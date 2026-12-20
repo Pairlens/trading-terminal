@@ -3923,6 +3923,8 @@
       "submit": "Share to store",
       "success": "“{{name}}” shared to the store.",
       "error": "Could not share workspace",
+      "tooNewTitle": "Your account is too new to share yet",
+      "tooNewBody": "To keep spam out of the store, new accounts can’t share right away. You can share from {{date}}.",
       "noProvider": "No store is available to publish to",
       "nameRequired": "Give it a name",
       "remove": "Remove from store",

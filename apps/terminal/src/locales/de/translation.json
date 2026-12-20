@@ -4912,6 +4912,8 @@
       "submit": "Im Store teilen",
       "success": "„{{name}}“ im Store geteilt.",
       "error": "Workspace konnte nicht geteilt werden",
+      "tooNewTitle": "Dein Konto ist noch zu neu zum Teilen",
+      "tooNewBody": "Damit der Store frei von Spam bleibt, können neue Konten nicht sofort teilen. Du kannst ab {{date}} teilen.",
       "noProvider": "Kein Store zum Veröffentlichen verfügbar",
       "nameRequired": "Gib ihm einen Namen",
       "remove": "Aus dem Store entfernen",

@@ -4912,6 +4912,8 @@
       "submit": "Chia sẻ lên store",
       "success": "\"{{name}}\" đã được chia sẻ lên store.",
       "error": "Không thể chia sẻ không gian làm việc",
+      "tooNewTitle": "Tài khoản của bạn còn quá mới để chia sẻ",
+      "tooNewBody": "Để giữ store không có spam, tài khoản mới chưa thể chia sẻ ngay. Bạn có thể chia sẻ từ {{date}}.",
       "noProvider": "Không có store nào khả dụng để xuất bản",
       "nameRequired": "Đặt cho nó một cái tên",
       "remove": "Xóa khỏi store",
