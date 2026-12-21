@@ -1,7 +1,7 @@
 # Starts Pairlens.exe the way a user does (no automation flags), waits, and
 # reports whether a visible main window came up. Leaves its window list,
 # screenshot and stderr in -OutDir. Exits 1 when the app died or showed no
-# main window, which is how v0.2.0 to v0.8.0 failed on every Windows machine.
+# main window, which is how every release from v0.2.0 to v0.8.0 behaved.
 param(
   [Parameter(Mandatory = $true)][string]$Exe,
   [Parameter(Mandatory = $true)][string]$OutDir,

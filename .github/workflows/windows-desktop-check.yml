@@ -2,8 +2,8 @@
 # "Security check" window work in WebView2.
 #
 # Nobody on the team has a Windows machine and CI builds the desktop crate on
-# Linux only, which is how v0.2.0 to v0.8.0 shipped an app that panicked on
-# launch on every Windows machine (see WEBVIEW2_ARGS in
+# Linux only, which is how v0.2.0 to v0.8.0 shipped an app that never showed
+# a window on any Windows machine (see WEBVIEW2_ARGS in
 # apps/desktop/src-tauri/src/lib.rs). This job builds the app on a Windows
 # runner (or installs a published release when `tag` is given), launches it
 # once as a user would, then drives the Security check window
@@ -120,18 +120,7 @@ jobs:
 
       - name: Drive the security check window
         shell: pwsh
-        env:
-          # How WebView2 hosts are automated: Playwright attaches over CDP.
-          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
-        run: |
-          $app = Start-Process -FilePath $env:PAIRLENS_EXE -PassThru `
-            -RedirectStandardOutput "$env:OUT_DIR\driven-stdout.txt" `
-            -RedirectStandardError "$env:OUT_DIR\driven-stderr.txt"
-          node apps\desktop\scripts\windows-check\security-check.cjs
-          $code = $LASTEXITCODE
-          Stop-Process -Name Pairlens -Force -ErrorAction SilentlyContinue
-          Get-Content "$env:OUT_DIR\driven-stderr.txt" -ErrorAction SilentlyContinue
-          exit $code
+        run: apps\desktop\scripts\windows-check\drive.ps1 -Exe $env:PAIRLENS_EXE -OutDir $env:OUT_DIR
 
       - name: Upload screenshots and results
         if: always()
@@ -140,23 +129,3 @@ jobs:
           name: windows-security-check
           path: security-check-out
           retention-days: 14
-
-  # Temporary: which published releases launch on Windows at all.
-  releases:
-    runs-on: windows-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        tag: [v0.1.4, v0.2.0, v0.7.0]
-    steps:
-      - uses: actions/checkout@v6
-      - name: Install and launch ${{ matrix.tag }}
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download ${{ matrix.tag }} --repo $env:GITHUB_REPOSITORY --pattern '*_x64-setup.exe' --dir "$env:RUNNER_TEMP\installer"
-          $setup = Get-ChildItem "$env:RUNNER_TEMP\installer\*_x64-setup.exe" | Select-Object -First 1
-          Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
-          apps\desktop\scripts\windows-check\launch.ps1 -Exe "$env:LOCALAPPDATA\Pairlens\Pairlens.exe" -OutDir "$env:RUNNER_TEMP\out"

@@ -36,8 +36,8 @@ const WINDOW_BG: tauri::window::Color = tauri::window::Color(10, 8, 6, 255);
 /// refuses to create a webview whose arguments differ from the ones that
 /// process started with (HRESULT 0x8007139F). From v0.2.0 to v0.8.0 the
 /// splash screen came from tauri.conf.json with Tauri's defaults, so the main
-/// window built in `setup` was refused and the app panicked on launch on
-/// every Windows machine. That is why the splash is built in Rust
+/// window built in `setup` was refused and no Windows machine ever saw a
+/// window (v0.2.0 hung invisible; v0.7.0 and v0.8.0 panicked). That is why the splash is built in Rust
 /// (`build_splashscreen`), and why the web pane passes the same string from
 /// `apps/terminal/src/lib/webview2-args.ts` (kept equal by
 /// `apps/terminal/src/lib/__tests__/webview2-args.test.ts`). A new window or

@@ -4,8 +4,9 @@
  * On Windows every webview of the desktop app must be created with the same
  * WebView2 arguments, or WebView2 refuses it (HRESULT 0x8007139F). From
  * v0.2.0 to v0.8.0 the splash screen was built by Tauri from tauri.conf.json
- * with default arguments, the main window with ours, and the app panicked on
- * launch on every Windows machine. Nobody on the team runs Windows and CI
+ * with default arguments, the main window with ours, and no Windows machine
+ * ever saw a window (v0.2.0 hung invisible; v0.7.0 and v0.8.0 panicked).
+ * Nobody on the team runs Windows and CI
  * only builds the desktop crate on Linux, so these source checks are what
  * stands between a new window and the same crash.
  */
