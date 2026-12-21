@@ -6,7 +6,9 @@
 # a window on any Windows machine (see WEBVIEW2_ARGS in
 # apps/desktop/src-tauri/src/lib.rs). This job builds the app on a Windows
 # runner, launches it once as a user would, then drives the Security check
-# window (src-tauri/src/security_check.rs) with Cloudflare's test site keys
+# window (src-tauri/src/security_check.rs): once on the production site key
+# with nothing attached to it (a datacenter runner gets the checkbox, which is
+# never ticked), then with Cloudflare's test site keys
 # (apps/desktop/scripts/windows-check/). Screenshots and results.json are
 # uploaded as the `windows-security-check` artifact. It never sends a sign-in
 # code. Dispatched with a `tag`, it installs that published release instead
@@ -27,11 +29,9 @@ on:
       - apps/desktop/scripts/windows-check/**
       - apps/terminal/public/turnstile*
       - apps/terminal/src/lib/sign-in-check/**
+      - apps/terminal/src/components/web-pane.tsx
       - apps/terminal/src/lib/webview2-args.ts
       - .github/workflows/windows-desktop-check.yml
-  push:
-    branches:
-      - claude/project-thread-b3uy3p
 
 concurrency:
   group: windows-desktop-check-${{ github.ref }}
