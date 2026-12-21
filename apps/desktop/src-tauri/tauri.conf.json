@@ -14,6 +14,7 @@
     "windows": [
       {
         "label": "splashscreen",
+        "create": false,
         "url": "/splashscreen.html",
         "width": 480,
         "height": 320,

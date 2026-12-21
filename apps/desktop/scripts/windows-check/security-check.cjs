@@ -5,7 +5,7 @@
 /**
  * Drives the desktop app's "Security check" window on Windows (WebView2).
  *
- * Run by .github/workflows/windows-security-check.yml against an installed
+ * Run by .github/workflows/windows-desktop-check.yml against an installed
  * Pairlens.exe that was started with
  * WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222, which
  * is how WebView2 hosts are automated (Playwright attaches over CDP). From the
