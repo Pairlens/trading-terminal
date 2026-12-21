@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { CATEGORIES } from './catalog'
 import { fullCatalog } from './community'
-import { isAuthenticated } from './auth'
+import { authenticate } from './auth'
 import { allowRequest } from './rate-limit'
 import { withSignature } from './signing'
 import type {
@@ -42,6 +42,35 @@ function unauthorized(message = 'Authentication required'): Response {
 
 function tooManyRequests(): Response {
   return json({ error: 'Rate limit exceeded' }, 429)
+}
+
+/**
+ * The registry has spent its budget of session checks for now (see auth.ts).
+ * 503, not 401: the terminal reads 401 as "sign in", and the user is signed in.
+ */
+function busy(): Response {
+  return new Response(
+    JSON.stringify({
+      error: 'Too many sign-in checks right now. Try again in a minute.',
+    }),
+    {
+      status: 503,
+      headers: {
+        'Content-Type': 'application/json',
+        'Retry-After': '60',
+        ...CORS_HEADERS,
+      },
+    },
+  )
+}
+
+/** Runs the auth gate; null means the request may proceed. */
+async function gate(req: Request): Promise<Response | null> {
+  if (!allowRequest(req)) return tooManyRequests()
+  const verdict = await authenticate(req)
+  if (verdict === 'busy') return busy()
+  if (verdict !== 'ok') return unauthorized()
+  return null
 }
 
 /**
@@ -165,8 +194,8 @@ export async function handleRequest(req: Request): Promise<Response> {
   // GET /api/plugins/:id/module — requires auth
   const moduleMatch = pathname.match(/^\/api\/plugins\/([^/]+)\/module$/)
   if (moduleMatch) {
-    if (!allowRequest(req)) return tooManyRequests()
-    if (!(await isAuthenticated(req))) return unauthorized()
+    const refused = await gate(req)
+    if (refused) return refused
     const id = moduleMatch[1]
     const plugin = fullCatalog().find((entry) => entry.manifest.id === id)
     if (!plugin) return notFound(`Plugin "${id}" not found`)
@@ -204,8 +233,8 @@ export async function handleRequest(req: Request): Promise<Response> {
     /^\/static\/modules\/((?:community\/)?[^/]+\.js)$/,
   )
   if (staticMatch) {
-    if (!allowRequest(req)) return tooManyRequests()
-    if (!(await isAuthenticated(req))) return unauthorized()
+    const refused = await gate(req)
+    if (refused) return refused
     const filename = staticMatch[1]
     const filePath = new URL(`../static/modules/${filename}`, import.meta.url)
     try {

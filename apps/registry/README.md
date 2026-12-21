@@ -10,7 +10,7 @@ The security model deliberately places **zero trust in the registry itself**:
 - **Read-only by design.** There is no publish/upload endpoint and no database. The catalog is compiled into the binary from `src/catalog.ts`; module files are static assets signed at startup from the actual bytes served, so the catalog can never drift from what's on disk.
 - **Community plugins are source-in-repo.** Third parties publish by PR-ing source into `community/` (see [community/README.md](./community/README.md)). At startup the registry validates, **builds the source itself**, and signs the result with a separate community key. Terminals pin that key as a distinct tier and run anything it signs permanently sandboxed (no full-trust grant, no trading capabilities). Community plugins can bring panes, as remote panels the terminal draws from its own components.
 - **Building community source cannot run it.** `bun build` would run a macro from the source it bundles, with the registry's signing keys in reach, and copy any file it can read into the output. So the source is parsed with the TypeScript compiler and checked before it is built (no import attributes, no `require`, no value imports from outside the submission folder other than `@pairlens/plugin-ui`, no `package.json` or symlinks), the build runs in a child process with an empty environment and macros off, and the single output module is scanned for leftover imports before it is signed. See `src/community-policy.ts`.
-- **Auth fails closed.** Download endpoints require a Bearer token: either a static service token (`REGISTRY_API_TOKENS`, constant-time compared) or a live user session verified against the App Server. Any error, timeout, or missing config denies access.
+- **Auth fails closed.** Download endpoints require a Bearer token: either a static service token (`REGISTRY_API_TOKENS`, constant-time compared) or a live user session verified against the App Server. Any error, timeout, or missing config denies access. Session checks are rationed: a token that cannot be a session token is refused without one, each client IP gets `REGISTRY_RATE_LIMIT` gated requests a minute, and the whole process shares `REGISTRY_VERIFY_BUDGET` App Server checks a minute (20 times that an hour), so a token spray from many hosts cannot push the registry over the App Server's own per-IP limits. Past that budget, a user verified in the last 30 minutes keeps downloading and anyone else gets a 503 with `Retry-After`.
 - **Sandboxed at install.** Independently of the registry, non-bootstrap plugins run in a worker sandbox with a network allowlist; full trust is an explicit user grant.
 
 The committed key in `keys/dev-publisher.key` is the **development** publisher key. It is intentionally public: it lets any local registry sign its catalog during development. Production terminal builds never trust it (`import.meta.env.DEV` gate) — production publishers are pinned via `OFFICIAL_PUBLISHER_KEYS`.
@@ -132,16 +132,18 @@ The auth column below is only meaningful if you also run an App Server for sessi
 
 ### Environment variables
 
-| Variable                            | Purpose                                                                                                                                       |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PORT` / `REGISTRY_PORT`            | HTTP port (default 3005)                                                                                                                      |
-| `REGISTRY_SIGNING_KEY`              | base64 PKCS#8 Ed25519 private key used to sign locally-served modules                                                                         |
-| `REGISTRY_SIGNING_KEY_FILE`         | Path to a file containing the above (falls back to the committed dev key)                                                                     |
-| `REGISTRY_SIGNING_KEY_ID`           | Key id served as `publisherKeyId` (must match a key pinned in the terminal)                                                                   |
-| `REGISTRY_COMMUNITY_SIGNING_KEY`    | Private key for community-tier entries (same format; falls back via `REGISTRY_COMMUNITY_SIGNING_KEY_FILE` to the committed dev community key) |
-| `REGISTRY_COMMUNITY_SIGNING_KEY_ID` | Key id for community signatures (production: `pairlens-community-2026`)                                                                       |
-| `APP_SERVER_URL`                    | App Server used to verify user session tokens for downloads (default `http://localhost:4046`)                                                 |
-| `REGISTRY_SHARED_SECRET`            | Shared secret sent to the App Server's internal verify endpoint (set it on both services)                                                     |
-| `REGISTRY_API_TOKENS`               | Comma-separated static Bearer tokens for CI / service accounts                                                                                |
+| Variable                            | Purpose                                                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT` / `REGISTRY_PORT`            | HTTP port (default 3005)                                                                                                                         |
+| `REGISTRY_SIGNING_KEY`              | base64 PKCS#8 Ed25519 private key used to sign locally-served modules                                                                            |
+| `REGISTRY_SIGNING_KEY_FILE`         | Path to a file containing the above (falls back to the committed dev key)                                                                        |
+| `REGISTRY_SIGNING_KEY_ID`           | Key id served as `publisherKeyId` (must match a key pinned in the terminal)                                                                      |
+| `REGISTRY_COMMUNITY_SIGNING_KEY`    | Private key for community-tier entries (same format; falls back via `REGISTRY_COMMUNITY_SIGNING_KEY_FILE` to the committed dev community key)    |
+| `REGISTRY_COMMUNITY_SIGNING_KEY_ID` | Key id for community signatures (production: `pairlens-community-2026`)                                                                          |
+| `APP_SERVER_URL`                    | App Server used to verify user session tokens for downloads (default `http://localhost:4046`)                                                    |
+| `REGISTRY_SHARED_SECRET`            | Shared secret sent to the App Server's internal verify endpoint (set it on both services)                                                        |
+| `REGISTRY_API_TOKENS`               | Comma-separated static Bearer tokens for CI / service accounts                                                                                   |
+| `REGISTRY_RATE_LIMIT`               | Gated download requests per client IP per minute (default 120)                                                                                   |
+| `REGISTRY_VERIFY_BUDGET`            | App Server session checks per minute for the whole process, 20 times that per hour (default 60; keep it under the App Server's per-IP API limit) |
 
 Without a signing key, locally-served plugins are served **unsigned** and terminals will refuse to install them — the failure mode is always "no install", never "unsigned install".
