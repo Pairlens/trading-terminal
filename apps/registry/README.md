@@ -132,18 +132,19 @@ The auth column below is only meaningful if you also run an App Server for sessi
 
 ### Environment variables
 
-| Variable                            | Purpose                                                                                                                                          |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PORT` / `REGISTRY_PORT`            | HTTP port (default 3005)                                                                                                                         |
-| `REGISTRY_SIGNING_KEY`              | base64 PKCS#8 Ed25519 private key used to sign locally-served modules                                                                            |
-| `REGISTRY_SIGNING_KEY_FILE`         | Path to a file containing the above (falls back to the committed dev key)                                                                        |
-| `REGISTRY_SIGNING_KEY_ID`           | Key id served as `publisherKeyId` (must match a key pinned in the terminal)                                                                      |
-| `REGISTRY_COMMUNITY_SIGNING_KEY`    | Private key for community-tier entries (same format; falls back via `REGISTRY_COMMUNITY_SIGNING_KEY_FILE` to the committed dev community key)    |
-| `REGISTRY_COMMUNITY_SIGNING_KEY_ID` | Key id for community signatures (production: `pairlens-community-2026`)                                                                          |
-| `APP_SERVER_URL`                    | App Server used to verify user session tokens for downloads (default `http://localhost:4046`)                                                    |
-| `REGISTRY_SHARED_SECRET`            | Shared secret sent to the App Server's internal verify endpoint (set it on both services)                                                        |
-| `REGISTRY_API_TOKENS`               | Comma-separated static Bearer tokens for CI / service accounts                                                                                   |
-| `REGISTRY_RATE_LIMIT`               | Gated download requests per client IP per minute (default 120)                                                                                   |
-| `REGISTRY_VERIFY_BUDGET`            | App Server session checks per minute for the whole process, 20 times that per hour (default 60; keep it under the App Server's per-IP API limit) |
+| Variable                            | Purpose                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT` / `REGISTRY_PORT`            | HTTP port (default 3005)                                                                                                                                                                    |
+| `REGISTRY_SIGNING_KEY`              | base64 PKCS#8 Ed25519 private key used to sign locally-served modules                                                                                                                       |
+| `REGISTRY_SIGNING_KEY_FILE`         | Path to a file containing the above (falls back to the committed dev key)                                                                                                                   |
+| `REGISTRY_SIGNING_KEY_ID`           | Key id served as `publisherKeyId` (must match a key pinned in the terminal)                                                                                                                 |
+| `REGISTRY_COMMUNITY_SIGNING_KEY`    | Private key for community-tier entries (same format; falls back via `REGISTRY_COMMUNITY_SIGNING_KEY_FILE` to the committed dev community key)                                               |
+| `REGISTRY_COMMUNITY_SIGNING_KEY_ID` | Key id for community signatures (production: `pairlens-community-2026`)                                                                                                                     |
+| `APP_SERVER_URL`                    | App Server used to verify user session tokens for downloads (default `http://localhost:4046`)                                                                                               |
+| `REGISTRY_SHARED_SECRET`            | Shared secret sent to the App Server's internal verify endpoint (set it on both services)                                                                                                   |
+| `REGISTRY_API_TOKENS`               | Comma-separated static Bearer tokens for CI / service accounts                                                                                                                              |
+| `REGISTRY_RATE_LIMIT`               | Gated download requests per client IP per minute (default 120)                                                                                                                              |
+| `REGISTRY_VERIFY_BUDGET`            | App Server session checks per minute for the whole process, 20 times that per hour (default 60; keep it under the App Server's per-IP API limit)                                            |
+| `TRUSTED_EDGE`                      | `cloudflare` when the registry sits behind Cloudflare's proxy: the per-IP limit keys on `CF-Connecting-IP`, read only from Cloudflare's own ranges. Unset = the first `X-Forwarded-For` hop |
 
 Without a signing key, locally-served plugins are served **unsigned** and terminals will refuse to install them — the failure mode is always "no install", never "unsigned install".
