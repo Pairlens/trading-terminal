@@ -5,11 +5,9 @@
 /**
  * Drives the desktop app's "Security check" window on Windows (WebView2).
  *
- * Run by .github/workflows/windows-desktop-check.yml against an installed
- * Pairlens.exe that was started with
- * WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222, which
- * is how WebView2 hosts are automated (Playwright attaches over CDP). From the
- * main window it invokes the same `security_check` command the sign-in form
+ * Run by .github/workflows/windows-desktop-check.yml against a check build of
+ * Pairlens.exe whose WebView2 arguments carry --remote-debugging-port=9222
+ * (see drive.ps1), so Playwright can attach over CDP. From the main window it invokes the same `security_check` command the sign-in form
  * does (`lib/sign-in-check/remote-check.ts`), then watches the native window
  * (apps/desktop/src-tauri/src/security_check.rs) open on the production
  * bridge page and close again.

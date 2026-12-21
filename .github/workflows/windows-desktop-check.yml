@@ -5,12 +5,12 @@
 # Linux only, which is how v0.2.0 to v0.8.0 shipped an app that never showed
 # a window on any Windows machine (see WEBVIEW2_ARGS in
 # apps/desktop/src-tauri/src/lib.rs). This job builds the app on a Windows
-# runner (or installs a published release when `tag` is given), launches it
-# once as a user would, then drives the Security check window
-# (src-tauri/src/security_check.rs) with Cloudflare's test site keys
+# runner, launches it once as a user would, then drives the Security check
+# window (src-tauri/src/security_check.rs) with Cloudflare's test site keys
 # (apps/desktop/scripts/windows-check/). Screenshots and results.json are
 # uploaded as the `windows-security-check` artifact. It never sends a sign-in
-# code.
+# code. Dispatched with a `tag`, it installs that published release instead
+# and only checks that it launches (a release cannot be driven).
 
 name: Windows desktop check
 
@@ -76,8 +76,11 @@ jobs:
         with:
           workspaces: apps/desktop/src-tauri
 
-      # A debug build without installers: the same webviews, arguments and
-      # windows as a release, in a fraction of the compile time.
+      # A debug build without installers: the same webviews and windows as a
+      # release, in a fraction of the compile time. WebView2's own automation
+      # hooks never reach this app's browser process, so the check build
+      # appends --remote-debugging-port=9222 to WEBVIEW2_ARGS, in the Rust
+      # const and its TS copy alike, so every webview still matches.
       - name: Build the app
         if: env.TAG == ''
         shell: pwsh
@@ -85,6 +88,13 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
           VITE_APP_SERVER_URL: https://api.pairlens.finance
         run: |
+          foreach ($file in 'apps/desktop/src-tauri/src/lib.rs', 'apps/terminal/src/lib/webview2-args.ts') {
+            $text = Get-Content -Raw $file
+            $patched = $text -replace "occluded-windows(['""])", 'occluded-windows --remote-debugging-port=9222$1'
+            if ($patched -eq $text) { throw "WEBVIEW2 args not found in $file" }
+            Set-Content -NoNewline -Path $file -Value $patched
+          }
+          Select-String -Path apps/desktop/src-tauri/src/lib.rs, apps/terminal/src/lib/webview2-args.ts -Pattern 'remote-debugging-port'
           bun install --frozen-lockfile
           Push-Location apps/desktop
           bunx tauri build --debug --no-bundle
@@ -109,16 +119,19 @@ jobs:
         run: apps\desktop\scripts\windows-check\launch.ps1 -Exe $env:PAIRLENS_EXE -OutDir $env:OUT_DIR
 
       - uses: actions/setup-node@v6
+        if: env.TAG == ''
         with:
           node-version: 22
 
       - name: Install playwright-core
+        if: env.TAG == ''
         shell: pwsh
         run: |
           npm install --prefix "$env:RUNNER_TEMP\pw" --no-save --no-audit --no-fund playwright-core@1
           "PLAYWRIGHT_MODULE=$env:RUNNER_TEMP\pw\node_modules\playwright-core" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
       - name: Drive the security check window
+        if: env.TAG == ''
         shell: pwsh
         run: apps\desktop\scripts\windows-check\drive.ps1 -Exe $env:PAIRLENS_EXE -OutDir $env:OUT_DIR
 
