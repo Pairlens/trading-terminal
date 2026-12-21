@@ -62,48 +62,56 @@ export function clearStoredAuthToken(): void {
   window.localStorage.removeItem(AUTH_TOKEN_KEY)
 }
 
+const createAppServerAuthClient = () =>
+  createAuthClient({
+    baseURL: getAuthBaseURL(),
+    plugins: [emailOTPClient()],
+    fetchOptions: {
+      credentials: APP_SERVER_CREDENTIALS,
+      auth: {
+        type: 'Bearer',
+        token: getStoredAuthToken,
+      },
+      onSuccess: (ctx) => {
+        const token = ctx.response.headers.get('set-auth-token')
+        if (token) {
+          window.localStorage.setItem(AUTH_TOKEN_KEY, token)
+        }
+        // Signing out invalidates the session server-side — drop the dead
+        // token so we don't keep presenting it.
+        if (ctx.response.url.includes('/sign-out')) {
+          clearStoredAuthToken()
+        }
+      },
+    },
+  })
+
+/**
+ * The client's type, taken from the real call rather than spelled out. Under
+ * better-auth 1.7 a hand-written `createAuthClient<{ plugins: [...] }>` type
+ * on the export resolved to the bare options type, which has no `emailOtp`.
+ */
+type AppServerAuthClient = ReturnType<typeof createAppServerAuthClient>
+
 // When no App Server is configured, export a no-op stub so nothing crashes
 // trying to call createAuthClient with a relative URL.
-function createStubAuthClient() {
+function createStubAuthClient(): AppServerAuthClient {
   const noop = () => Promise.resolve({ data: null, error: null })
   return {
     useSession: () => ({
       data: null,
       isPending: false,
+      isRefetching: false,
       error: null,
+      refetch: () => Promise.resolve(),
     }),
     getSession: noop,
     signOut: noop,
     signIn: { emailOtp: noop },
     emailOtp: { sendVerificationOtp: noop },
-  } as unknown as ReturnType<
-    typeof createAuthClient<{ plugins: [ReturnType<typeof emailOTPClient>] }>
-  >
+  } as unknown as AppServerAuthClient
 }
 
-export const authClient: ReturnType<
-  typeof createAuthClient<{ plugins: [ReturnType<typeof emailOTPClient>] }>
-> = hasAppServer
-  ? createAuthClient({
-      baseURL: getAuthBaseURL(),
-      plugins: [emailOTPClient()],
-      fetchOptions: {
-        credentials: APP_SERVER_CREDENTIALS,
-        auth: {
-          type: 'Bearer',
-          token: getStoredAuthToken,
-        },
-        onSuccess: (ctx) => {
-          const token = ctx.response.headers.get('set-auth-token')
-          if (token) {
-            window.localStorage.setItem(AUTH_TOKEN_KEY, token)
-          }
-          // Signing out invalidates the session server-side — drop the dead
-          // token so we don't keep presenting it.
-          if (ctx.response.url.includes('/sign-out')) {
-            clearStoredAuthToken()
-          }
-        },
-      },
-    })
+export const authClient: AppServerAuthClient = hasAppServer
+  ? createAppServerAuthClient()
   : createStubAuthClient()
