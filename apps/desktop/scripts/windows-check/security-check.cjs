@@ -7,20 +7,32 @@
  *
  * Run by .github/workflows/windows-desktop-check.yml against a check build of
  * Pairlens.exe whose WebView2 arguments carry --remote-debugging-port=9222
- * (see drive.ps1), so Playwright can attach over CDP. From the main window it invokes the same `security_check` command the sign-in form
- * does (`lib/sign-in-check/remote-check.ts`), then watches the native window
- * (apps/desktop/src-tauri/src/security_check.rs) open on the production
- * bridge page and close again.
+ * (see drive.ps1). From the main window it invokes the same `security_check`
+ * command the sign-in form does (`lib/sign-in-check/remote-check.ts`), then
+ * watches the native window (apps/desktop/src-tauri/src/security_check.rs)
+ * open on the production bridge page and close again.
  *
- * Cloudflare's documented test site keys make every outcome reproducible
- * without solving anything: one always passes, one always fails, one always
- * asks for a click. The click case is never clicked: the window is closed
- * the way a user closes it, with WM_CLOSE. The real site key runs last, only
- * to record what Turnstile shows a Windows runner; its token, if any, is
- * dropped. Nothing here sends a sign-in code.
+ * Two phases:
+ *
+ * 1. The real site key, with nothing attached to the check window. Turnstile
+ *    notices a debugger on its own page and then never finishes verifying, so
+ *    this phase starts the check over a bare CDP socket to the main page,
+ *    closes that socket, and watches the window from outside (window list and
+ *    screenshots). It records what Turnstile does for a Windows runner on a
+ *    datacenter IP; whether that is a pass or a click is Cloudflare's call, so
+ *    only a window that fails to open or close fails the run. Only the token's
+ *    length is kept.
+ * 2. Cloudflare's documented test site keys, with Playwright attached: one
+ *    always passes, one always fails, one always asks for a click. The click
+ *    is never made: that window is closed the way a user closes it, with
+ *    WM_CLOSE.
+ *
+ * Nothing here sends a sign-in code.
  */
 
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
+// The `ws` client sends no Origin header, which a CDP endpoint would refuse.
+const WebSocket = require(process.env.WS_MODULE || 'ws')
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -73,6 +85,136 @@ function appWindows() {
 
 function postClose() {
   return Number(ps('close', WINDOW_TITLE))
+}
+
+function securityWindowOpen() {
+  return appWindows().some(
+    (window) => window.title === WINDOW_TITLE && window.visible,
+  )
+}
+
+/** The main window's CDP target, once its page can invoke commands. */
+async function rawMainTarget() {
+  const deadline = Date.now() + 120_000
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${CDP_URL}/json/list`)
+      const targets = await response.json()
+      for (const target of targets) {
+        if (target.type !== 'page') continue
+        if (!/^https?:\/\/tauri\.localhost\//.test(target.url)) continue
+        if (target.url.includes('splashscreen')) continue
+        const ready = await rawEvaluate(
+          target.webSocketDebuggerUrl,
+          "typeof window.__TAURI_INTERNALS__?.invoke === 'function'",
+        ).catch(() => false)
+        if (ready) return target
+      }
+    } catch {
+      // Not up yet.
+    }
+    await sleep(500)
+  }
+  throw new Error('main window never came up')
+}
+
+/**
+ * One Runtime.evaluate over its own socket, closed straight after. No domain
+ * is enabled, and no other target is touched.
+ */
+function rawEvaluate(webSocketUrl, expression) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(webSocketUrl)
+    const timer = setTimeout(() => {
+      socket.close()
+      reject(new Error('CDP evaluate timed out'))
+    }, 10_000)
+    socket.onerror = () => {
+      clearTimeout(timer)
+      reject(new Error('CDP socket error'))
+    }
+    socket.onopen = () =>
+      socket.send(
+        JSON.stringify({
+          id: 1,
+          method: 'Runtime.evaluate',
+          params: { expression, returnByValue: true },
+        }),
+      )
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data))
+      if (message.id !== 1) return
+      clearTimeout(timer)
+      socket.close()
+      resolve(message.result?.result?.value)
+    }
+  })
+}
+
+/** Phase 1: the real site key, with no client attached to the check window. */
+async function runUnattachedRealKey() {
+  const record = { name: '0-real-site-key-unattached', siteKey: REAL_SITE_KEY }
+  log(`case ${record.name}: start`)
+  const main = await rawMainTarget()
+  await rawEvaluate(
+    main.webSocketDebuggerUrl,
+    `window.__pairlensCheck = null;
+     window.__TAURI_INTERNALS__
+       .invoke('security_check', {
+         siteKey: ${JSON.stringify(REAL_SITE_KEY)},
+         theme: 'dark',
+         language: 'en',
+         title: 'Security check',
+       })
+       .then(
+         (token) => { window.__pairlensCheck = { passed: true, tokenLength: token.length } },
+         (error) => { window.__pairlensCheck = { error: String(error) } },
+       );
+     'started'`,
+  )
+  const started = Date.now()
+  let openedMs = null
+  let closedMs = null
+  const shotsAt = [3_000, 10_000, 30_000, 55_000]
+  while (Date.now() - started < 60_000) {
+    const open = securityWindowOpen()
+    if (open && openedMs === null) openedMs = Date.now() - started
+    if (!open && openedMs !== null) {
+      closedMs = Date.now() - started
+      break
+    }
+    if (shotsAt.length && Date.now() - started >= shotsAt[0]) {
+      screenshot(`${record.name}-${Math.round(shotsAt.shift() / 1000)}s`)
+    }
+    await sleep(500)
+  }
+  if (closedMs === null && openedMs !== null) {
+    record.closedWithWmClose = postClose()
+    const deadline = Date.now() + 15_000
+    while (securityWindowOpen() && Date.now() < deadline) await sleep(250)
+    closedMs = securityWindowOpen() ? null : Date.now() - started
+  }
+  await sleep(1000)
+  record.windowOpenedMs = openedMs
+  record.windowClosedMs = closedMs
+  record.result = JSON.parse(
+    (await rawEvaluate(
+      main.webSocketDebuggerUrl,
+      'JSON.stringify(window.__pairlensCheck)',
+    )) ?? 'null',
+  )
+  record.turnstile = record.result?.passed
+    ? 'passed without a click'
+    : record.closedWithWmClose
+      ? 'still verifying or asking for a click after 60 s'
+      : `ended with ${record.result?.error ?? 'no answer'}`
+  record.pass =
+    openedMs !== null &&
+    closedMs !== null &&
+    (record.result?.passed === true ||
+      ['closed', 'failed', 'timeout'].includes(record.result?.error))
+  log(`case ${record.name}:`, record.turnstile, record.pass ? 'PASS' : 'FAIL')
+  return record
 }
 
 async function connect() {
@@ -298,23 +440,12 @@ const CASES = [
       r.result.error === 'closed' &&
       r.secondCheckWhileOpen?.error === 'busy',
   },
-  {
-    // Informational: whether Cloudflare asks a datacenter runner for a click
-    // is Cloudflare's call. Either way the window must open and close cleanly.
-    name: '4-real-site-key',
-    siteKey: REAL_SITE_KEY,
-    theme: 'dark',
-    language: 'en',
-    captureAtMs: 8_000,
-    observeMs: 25_000,
-    expect: (r) =>
-      opened(r) &&
-      ((typeof r.result.token === 'string' && r.result.token.length > 20) ||
-        r.result.error === 'closed'),
-  },
 ]
 
 async function main() {
+  // Before Playwright attaches to anything.
+  const unattached = await runUnattachedRealKey()
+
   const browser = await connect()
   log('connected', browser.version())
   const mainPage = await findMainPage(browser)
@@ -346,7 +477,7 @@ async function main() {
   log('environment', JSON.stringify(environment))
   screenshot('0-app')
 
-  const results = []
+  const results = [unattached]
   for (const spec of CASES) {
     results.push(await runCase(browser, mainPage, spec))
   }

@@ -123,12 +123,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install playwright-core
+      - name: Install playwright-core and ws
         if: env.TAG == ''
         shell: pwsh
         run: |
-          npm install --prefix "$env:RUNNER_TEMP\pw" --no-save --no-audit --no-fund playwright-core@1
+          npm install --prefix "$env:RUNNER_TEMP\pw" --no-save --no-audit --no-fund playwright-core@1 ws@8
           "PLAYWRIGHT_MODULE=$env:RUNNER_TEMP\pw\node_modules\playwright-core" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "WS_MODULE=$env:RUNNER_TEMP\pw\node_modules\ws" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
       - name: Drive the security check window
         if: env.TAG == ''
