@@ -162,11 +162,31 @@ export function clientIpOf(
 }
 
 /**
+ * The key a client is counted under: an IPv4 address as it is, an IPv6
+ * address as its /64 (`2001:db8:1:2::/64`).
+ *
+ * Cloudflare answers on IPv6, so since the registry went behind it
+ * (2026-12-21) IPv6 visitors arrive as themselves. One subscriber, phone or
+ * VPS holds a whole /64; counting the exact address would let one client
+ * step to the next address forever, and fill `windows` until every new
+ * visitor is refused. The App Server keys IPv6 the same way.
+ */
+export function clientBucket(raw: string): string {
+  const ip = normalizeIp(raw)
+  const words = ipv6Words(ip)
+  if (!words) return ip
+  const prefix = words.slice(0, 4).map((w) => w.toString(16))
+  // Drop trailing zero words so the key reads like the address it covers.
+  while (prefix.length > 0 && prefix[prefix.length - 1] === '0') prefix.pop()
+  return `${prefix.join(':')}::/64`
+}
+
+/**
  * Returns true when the request is within the per-IP budget; false when it
  * should be rejected with 429.
  */
 export function allowRequest(req: Request, now = Date.now()): boolean {
-  const ip = clientIpOf(req)
+  const ip = clientBucket(clientIpOf(req))
   const entry = windows.get(ip)
 
   if (!entry || now - entry.windowStart >= WINDOW_MS) {

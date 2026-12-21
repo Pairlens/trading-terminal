@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test } from 'bun:test'
 
 import {
   allowRequest,
+  clientBucket,
   clientIpOf,
   isCloudflareIp,
   resetRateLimiter,
@@ -111,10 +112,34 @@ describe('allowRequest', () => {
     expect(allowRequest(reqFrom('198.51.100.4'), now)).toBe(true)
   })
 
+  test('counts an IPv6 client per /64, not per address', () => {
+    const now = 1_000_000
+    for (let i = 0; i < 120; i++) {
+      allowRequest(reqFrom(`2a01:4f8:c17:1::${(i + 1).toString(16)}`), now)
+    }
+    expect(allowRequest(reqFrom('2a01:4f8:c17:1:ffff::1'), now)).toBe(false)
+    expect(allowRequest(reqFrom('2a01:4f8:c17:2::1'), now)).toBe(true)
+  })
+
   test('resets after the window elapses', () => {
     const now = 1_000_000
     for (let i = 0; i < 121; i++) allowRequest(reqFrom('198.51.100.5'), now)
     expect(allowRequest(reqFrom('198.51.100.5'), now)).toBe(false)
     expect(allowRequest(reqFrom('198.51.100.5'), now + 60_001)).toBe(true)
+  })
+})
+
+describe('clientBucket', () => {
+  test('an IPv6 address becomes its /64, an IPv4 address stays itself', () => {
+    expect(clientBucket('2600:1702:63f0:dbb0:d01f:412a:6f30:cf31')).toBe(
+      '2600:1702:63f0:dbb0::/64',
+    )
+    expect(clientBucket('2600:1702:63F0:DBB0::1')).toBe(
+      '2600:1702:63f0:dbb0::/64',
+    )
+    expect(clientBucket('2001:db8::42')).toBe('2001:db8::/64')
+    expect(clientBucket('2001:db8:0:5::1')).toBe('2001:db8:0:5::/64')
+    expect(clientBucket('198.51.100.7')).toBe('198.51.100.7')
+    expect(clientBucket('unknown')).toBe('unknown')
   })
 })
