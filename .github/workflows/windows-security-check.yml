@@ -1,0 +1,134 @@
+# Windows check of the desktop sign-in "Security check" window.
+#
+# The window (apps/desktop/src-tauri/src/security_check.rs) runs Cloudflare
+# Turnstile in a native WebView2 window and reads the token from the bridge
+# page's last navigation. Nobody on the team has a Windows machine, so this
+# installs a published release on a Windows runner and drives that window
+# with Cloudflare's test site keys (apps/desktop/scripts/windows-check/).
+# Screenshots and results.json are uploaded as the `windows-security-check`
+# artifact.
+#
+# Run it from the Actions tab after a release that touches sign-in or the
+# desktop shell. It never sends a sign-in code.
+
+name: Windows security check
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to install (blank = latest published release)'
+        required: false
+        default: ''
+  push:
+    branches:
+      - claude/project-thread-b3uy3p
+    paths:
+      - .github/workflows/windows-security-check.yml
+      - apps/desktop/scripts/windows-check/**
+
+permissions:
+  contents: read
+
+jobs:
+  security-check:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      OUT_DIR: ${{ github.workspace }}\security-check-out
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download the installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:OUT_DIR | Out-Null
+          $tag = $env:TAG
+          if (-not $tag) { $tag = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName }
+          Write-Output "Installing $tag"
+          gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*_x64-setup.exe' --dir "$env:RUNNER_TEMP\installer"
+          "TAG=$tag" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\installer\*_x64-setup.exe" | Select-Object -First 1
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
+          $exe = @("$env:LOCALAPPDATA\Pairlens\Pairlens.exe", "$env:ProgramFiles\Pairlens\Pairlens.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) {
+            Get-ChildItem -Recurse -Filter Pairlens.exe -Path $env:LOCALAPPDATA, $env:ProgramFiles -ErrorAction SilentlyContinue | Format-List FullName
+            throw 'Pairlens.exe not found after install'
+          }
+          Write-Output "Installed at $exe"
+          "PAIRLENS_EXE=$exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          $runtime = Get-ItemProperty -ErrorAction SilentlyContinue `
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', `
+            'HKCU:\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' |
+            Select-Object -First 1 -ExpandProperty pv
+          Write-Output "WebView2 runtime $runtime"
+          (Get-CimInstance Win32_OperatingSystem).Caption
+
+      # First launch exactly as a user starts it, with no automation flags:
+      # does the main window come up, and with which WebView2 arguments?
+      - name: Plain launch
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath $env:PAIRLENS_EXE -PassThru `
+            -RedirectStandardOutput "$env:OUT_DIR\plain-stdout.txt" `
+            -RedirectStandardError "$env:OUT_DIR\plain-stderr.txt"
+          Start-Sleep -Seconds 35
+          $win = 'apps\desktop\scripts\windows-check\win.ps1'
+          $windows = & $win windows Pairlens
+          $windows | Out-File -Encoding utf8 "$env:OUT_DIR\plain-windows.json"
+          Write-Output "Windows: $windows"
+          & $win screenshot "$env:OUT_DIR\plain-launch.png" | Out-Null
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" |
+            Where-Object { $_.CommandLine -notmatch '--type=' } |
+            ForEach-Object { $_.CommandLine } |
+            Tee-Object -FilePath "$env:OUT_DIR\plain-webview2-browser.txt"
+          Write-Output "Exited: $($app.HasExited)"
+          Stop-Process -Name Pairlens -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          Stop-Process -Name msedgewebview2 -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          Get-Content "$env:OUT_DIR\plain-stderr.txt" -ErrorAction SilentlyContinue
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install playwright-core
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP\pw" --no-save --no-audit --no-fund playwright-core@1
+          "PLAYWRIGHT_MODULE=$env:RUNNER_TEMP\pw\node_modules\playwright-core" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Drive the security check window
+        shell: pwsh
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+        run: |
+          $app = Start-Process -FilePath $env:PAIRLENS_EXE -PassThru `
+            -RedirectStandardOutput "$env:OUT_DIR\driven-stdout.txt" `
+            -RedirectStandardError "$env:OUT_DIR\driven-stderr.txt"
+          node apps\desktop\scripts\windows-check\security-check.cjs
+          $code = $LASTEXITCODE
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" |
+            Where-Object { $_.CommandLine -notmatch '--type=' } |
+            ForEach-Object { $_.CommandLine } |
+            Tee-Object -FilePath "$env:OUT_DIR\driven-webview2-browser.txt"
+          Stop-Process -Name Pairlens -Force -ErrorAction SilentlyContinue
+          Get-Content "$env:OUT_DIR\driven-stderr.txt" -ErrorAction SilentlyContinue
+          exit $code
+
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows-security-check
+          path: security-check-out
+          retention-days: 14
