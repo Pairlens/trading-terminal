@@ -12,6 +12,10 @@ AI-native trading terminal for crypto spot, perpetual futures, on-chain tokens, 
 
 **This repo is the public, source-available side of Pairlens — everything needed to run it.** It is licensed FSL-1.1-Apache-2.0 (each release converts to Apache 2.0 after two years; the external `@pairlens/fast-financial-charts` repo stays MIT). The one component whose source is not (yet) published is the App Server: a small optional backend for sign-in, cross-device sync, and a hosted AI proxy, developed in a separate private repo with plans to publish it. The terminal works fully standalone without it — auth is lean-in, persistence is local by default, and AI runs on the user's own provider (hosted AI is switched off in stock builds).
 
+## Security incidents
+
+If Pairlens is under attack (hostile traffic on the App Server, the plugin registry or the Vercel-hosted terminal and marketing site), open `SECURITY-PLAYBOOK.md` at the root of the private App Server repository first. It holds the rules of engagement (contain first, harden after), the attack switches, the standing approvals, the attack dashboard and the 15 minute watchdog. Incident details stay in that private repo, not here: this repository is public.
+
 ## Commands
 
 ```bash
