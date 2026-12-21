@@ -15,6 +15,13 @@
  * Client IP: Railway (and most proxies) set `x-forwarded-for`; the first hop
  * is the client. Falls back to a shared bucket when no IP is derivable, which
  * only matters when running directly exposed without a proxy.
+ *
+ * Behind Cloudflare (`TRUSTED_EDGE=cloudflare`) the first hop is a Cloudflare
+ * server that many visitors share, and the visitor arrives in
+ * `CF-Connecting-IP`, which Cloudflare sets on every request it proxies and
+ * overwrites when a client sends its own. Anyone can send that header straight
+ * to Railway, so it is read only when the first hop is inside Cloudflare's
+ * published ranges; any other request is keyed on its first hop as before.
  */
 
 const WINDOW_MS = 60_000
@@ -29,13 +36,129 @@ const LIMIT = (() => {
 type Window = { count: number; windowStart: number }
 const windows = new Map<string, Window>()
 
-export function clientIpOf(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for')
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim()
-    if (first) return first
+export type TrustedEdge = 'off' | 'cloudflare'
+
+/** `TRUSTED_EDGE=cloudflare` turns it on; anything else is off. */
+export function trustedEdgeFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): TrustedEdge {
+  return env.TRUSTED_EDGE?.trim().toLowerCase() === 'cloudflare'
+    ? 'cloudflare'
+    : 'off'
+}
+
+const TRUSTED_EDGE = trustedEdgeFromEnv()
+
+/** Cloudflare's proxy ranges, https://www.cloudflare.com/ips (2026-12-21). */
+export const CLOUDFLARE_RANGES = [
+  '173.245.48.0/20',
+  '103.21.244.0/22',
+  '103.22.200.0/22',
+  '103.31.4.0/22',
+  '141.101.64.0/18',
+  '108.162.192.0/18',
+  '190.93.240.0/20',
+  '188.114.96.0/20',
+  '197.234.240.0/22',
+  '198.41.128.0/17',
+  '162.158.0.0/15',
+  '104.16.0.0/13',
+  '104.24.0.0/14',
+  '172.64.0.0/13',
+  '131.0.72.0/22',
+  '2400:cb00::/32',
+  '2606:4700::/32',
+  '2803:f800::/32',
+  '2405:b500::/32',
+  '2405:8100::/32',
+  '2a06:98c0::/29',
+  '2c0f:f248::/32',
+]
+
+const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/
+
+function ipv4ToInt(ip: string): number | null {
+  const m = IPV4.exec(ip)
+  if (!m) return null
+  const parts = m.slice(1).map(Number)
+  if (parts.some((p) => p > 255)) return null
+  return (
+    ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0
+  )
+}
+
+/** The eight 16-bit words of an IPv6 address, or null. */
+function ipv6Words(ip: string): Array<number> | null {
+  if (!ip.includes(':') || !/^[0-9a-f:]+$/.test(ip)) return null
+  const halves = ip.split('::')
+  if (halves.length > 2) return null
+  const head = halves[0] ? halves[0].split(':') : []
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(':') : []
+  const missing = 8 - head.length - tail.length
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return null
+  const words = [...head, ...Array<string>(missing).fill('0'), ...tail]
+  if (words.some((w) => w.length === 0 || w.length > 4)) return null
+  return words.map((w) => parseInt(w, 16))
+}
+
+/** Lowercases and strips brackets, an IPv4-mapped prefix and an IPv4 port. */
+function normalizeIp(raw: string): string {
+  let ip = raw.trim().toLowerCase()
+  if (ip.startsWith('[')) ip = ip.slice(1, ip.indexOf(']'))
+  if (ip.startsWith('::ffff:') && IPV4.test(ip.slice(7))) ip = ip.slice(7)
+  const v4WithPort = /^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/.exec(ip)
+  if (v4WithPort) ip = v4WithPort[1]!
+  return ip
+}
+
+function inRange(ip: string, range: string): boolean {
+  const [base = '', bitsRaw] = range.split('/')
+  const bits = Number(bitsRaw)
+  if (range.includes(':')) {
+    const a = ipv6Words(ip)
+    const b = ipv6Words(base)
+    if (!a || !b || !Number.isInteger(bits) || bits < 0 || bits > 128) {
+      return false
+    }
+    for (let i = 0; i < 8; i++) {
+      const take = Math.min(16, Math.max(0, bits - i * 16))
+      if (take === 0) return true
+      const mask = (0xffff << (16 - take)) & 0xffff
+      if ((a[i] & mask) !== (b[i] & mask)) return false
+    }
+    return true
   }
-  return 'unknown'
+  const ipInt = ipv4ToInt(ip)
+  const baseInt = ipv4ToInt(base)
+  if (ipInt === null || baseInt === null) return false
+  if (!Number.isInteger(bits) || bits < 0 || bits > 32) return false
+  if (bits === 0) return true
+  const mask = (~0 << (32 - bits)) >>> 0
+  return (ipInt & mask) === (baseInt & mask)
+}
+
+export function isCloudflareIp(raw: string): boolean {
+  const ip = normalizeIp(raw)
+  return CLOUDFLARE_RANGES.some((range) => inRange(ip, range))
+}
+
+function isIp(ip: string): boolean {
+  return ipv4ToInt(ip) !== null || ipv6Words(ip) !== null
+}
+
+export function clientIpOf(
+  req: Request,
+  edge: TrustedEdge = TRUSTED_EDGE,
+): string {
+  const forwarded = req.headers.get('x-forwarded-for')
+  const first = forwarded?.split(',')[0]?.trim()
+  if (!first) return 'unknown'
+  if (edge !== 'cloudflare' || !isCloudflareIp(first)) return first
+  // Through Cloudflare. Cloudflare always sends the header, so a request
+  // without a usable one shares a bucket rather than being keyed on the
+  // Cloudflare server every visitor behind it shares.
+  const visitor = normalizeIp(req.headers.get('cf-connecting-ip') ?? '')
+  return isIp(visitor) ? visitor : 'unknown'
 }
 
 /**
