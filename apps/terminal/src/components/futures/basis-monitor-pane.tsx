@@ -177,7 +177,7 @@ function BasisRowView({
             className="absolute h-full rounded-full"
             style={{
               width: `${width}%`,
-              background: positive ? 'var(--chart-2)' : 'var(--destructive)',
+              background: positive ? 'var(--up)' : 'var(--down)',
               ...(positive ? { left: '50%' } : { right: '50%' }),
             }}
           />

@@ -5,9 +5,10 @@
  *
  * The order book, the trades tape and the order ticket paint with `--up` and
  * `--down`, which the base stylesheet points at the theme's `--chart-2` and
- * `--destructive`. Nothing in the type system says so, and three themes used
- * `--chart-2` for a red or a brown: Night City painted both sides of the book
- * in the same crimson, on the ticket's Buy button too.
+ * `--destructive` unless the theme sets its own. Nothing in the type system
+ * says so, and three themes used `--chart-2` for a red or a brown: Night City
+ * painted both sides of the book in the same crimson, on the ticket's Buy
+ * button too.
  */
 import { describe, expect, test } from 'bun:test'
 
@@ -30,9 +31,16 @@ function oklab(value: string | undefined): [number, number, number] {
   return [l, c * Math.cos(hue), c * Math.sin(hue)]
 }
 
+/** Follows the one level of `var(--x)` a theme may use to point at itself. */
+function resolve(vars: ThemeVariableMap, name: string): string | undefined {
+  const value = vars[name]
+  const alias = /^var\((--[\w-]+)\)$/.exec(value ?? '')
+  return alias ? vars[alias[1]] : value
+}
+
 function distance(vars: ThemeVariableMap): number {
-  const up = oklab(vars['--up'] ?? vars['--chart-2'])
-  const down = oklab(vars['--down'] ?? vars['--destructive'])
+  const up = oklab(resolve(vars, '--up') ?? vars['--chart-2'])
+  const down = oklab(resolve(vars, '--down') ?? vars['--destructive'])
   return Math.hypot(up[0] - down[0], up[1] - down[1], up[2] - down[2])
 }
 
