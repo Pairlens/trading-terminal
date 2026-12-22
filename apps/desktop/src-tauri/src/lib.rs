@@ -30,6 +30,18 @@ const WINDOW_BG: tauri::window::Color = tauri::window::Color(10, 8, 6, 255);
 /// The `--disable-features=` group is **Tauri's own default** and is repeated
 /// deliberately: setting `additional_browser_args` replaces the defaults rather
 /// than appending to them, so omitting it would silently turn those back on.
+///
+/// **Every webview in the process must be created with exactly these
+/// arguments.** WebView2 runs one browser process per user data folder, and it
+/// refuses to create a webview whose arguments differ from the ones that
+/// process started with (HRESULT 0x8007139F). From v0.2.0 to v0.8.0 the
+/// splash screen came from tauri.conf.json with Tauri's defaults, so the main
+/// window built in `setup` was refused and no Windows machine ever saw a
+/// window (v0.2.0 hung invisible; v0.7.0 and v0.8.0 panicked). That is why the splash is built in Rust
+/// (`build_splashscreen`), and why the web pane passes the same string from
+/// `apps/terminal/src/lib/webview2-args.ts` (kept equal by
+/// `apps/terminal/src/lib/__tests__/webview2-args.test.ts`). A new window or
+/// webview, from Rust or JS, needs them too.
 #[cfg(target_os = "windows")]
 const WEBVIEW2_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
 
@@ -72,6 +84,33 @@ fn spawn_show_watchdog(window: WebviewWindow, slow_boot: bool) {
             }
         }
     });
+}
+
+/// Build the splash screen from its `tauri.conf.json` entry.
+///
+/// The entry says `"create": false` so Tauri does not build it with default
+/// WebView2 arguments; see `WEBVIEW2_ARGS` for why that crashed the app on
+/// Windows. Built here, first, it starts the browser process with the same
+/// arguments every later webview uses.
+fn build_splashscreen(app: &AppHandle) -> tauri::Result<()> {
+    let Some(config) = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|window| window.label == "splashscreen")
+        .cloned()
+    else {
+        return Ok(());
+    };
+    #[allow(unused_mut)]
+    let mut builder = WebviewWindowBuilder::from_config(app, &config)?;
+    #[cfg(target_os = "windows")]
+    {
+        builder = builder.additional_browser_args(WEBVIEW2_ARGS);
+    }
+    builder.build()?;
+    Ok(())
 }
 
 /// Build the app's main window.
@@ -645,6 +684,10 @@ pub fn run() {
             // force from the very first frame, and it is read from a window
             // callback that has no way to ask the frontend.
             window_behavior::load(app.handle());
+
+            // Before the main window, as Tauri itself would have: the splash
+            // is on screen while the main window boots behind it.
+            build_splashscreen(app.handle())?;
 
             // The main window is built in Rust (not in tauri.conf.json) so the
             // dynamic-CSP hook can attach to its served document — a config-defined

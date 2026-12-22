@@ -18,10 +18,12 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import type { WebviewOptions } from '@tauri-apps/api/webview'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
 import { isStandalone } from '@/lib/platform'
 import { usePaneContext } from '@/lib/layout/pane-context'
 import { useLayout } from '@/lib/layout/context'
+import { WEBVIEW2_BROWSER_ARGS } from '@/lib/webview2-args'
 
 function findPaneOverride(
   layout: {
@@ -199,7 +201,10 @@ function useTauriWebview(
         const rect = container.getBoundingClientRect()
         const appWindow = getCurrentWindow()
 
-        const webview = new Webview(appWindow, label, {
+        // `additionalBrowserArgs` is not in the JS typings, but Tauri reads
+        // the options as a window config, which has it. Without it WebView2
+        // refuses this webview on Windows (see lib/webview2-args.ts).
+        const options: WebviewOptions & { additionalBrowserArgs: string } = {
           url,
           x: rect.left,
           y: rect.top,
@@ -207,7 +212,13 @@ function useTauriWebview(
           height: rect.height,
           focus: true,
           acceptFirstMouse: true,
-        }) as unknown as TauriWebview
+          additionalBrowserArgs: WEBVIEW2_BROWSER_ARGS,
+        }
+        const webview = new Webview(
+          appWindow,
+          label,
+          options,
+        ) as unknown as TauriWebview
 
         if (destroyed) {
           webview.close().catch(() => {})
