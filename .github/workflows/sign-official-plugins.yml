@@ -1,0 +1,84 @@
+name: Sign official plugins
+
+# Signs the official plugins the registry serves from its own disk
+# (apps/registry/src/official-modules.ts) whenever a change to one lands on
+# main, and commits apps/registry/signatures/official.json. The registry
+# serves those signatures and needs no official private key of its own.
+#
+# One-time setup, by a repository admin:
+#   1. Settings > Environments > New environment "plugin-signing".
+#      Deployment branches and tags: "Selected branches and tags", add main.
+#      No other branch, and so no pull request, can read its secrets.
+#   2. In that environment, secret OFFICIAL_SIGNING_KEY: the base64 PKCS#8
+#      private key whose public half is pinned as 'pairlens-official-2026' in
+#      packages/shared/src/publisher-keys.ts.
+#   3. ssh-keygen -t ed25519 -N '' -C plugin-signing -f plugin-signing
+#      Settings > Deploy keys > Add: plugin-signing.pub, "Allow write access".
+#      In the environment, secret SIGNING_DEPLOY_KEY: the private file.
+#      main requires pull requests and deploy keys are on its ruleset's bypass
+#      list, which is how this job commits straight to main. Delete both files.
+#   4. Actions > Sign official plugins > Run workflow, once, on main.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/registry/static/modules/*.js'
+      - 'apps/registry/static/modules/*.css'
+      - 'apps/registry/src/official-modules.ts'
+      - 'apps/registry/src/committed-signatures.ts'
+      - 'apps/registry/scripts/sign-official.ts'
+      - 'packages/shared/src/plugin-signing.ts'
+      - 'packages/shared/src/publisher-keys.ts'
+      - '.github/workflows/sign-official-plugins.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time, none cancelled: each signs the main it checks out.
+concurrency:
+  group: sign-official-plugins
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    environment: plugin-signing
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          ssh-key: ${{ secrets.SIGNING_DEPLOY_KEY }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.8
+
+      # No `bun install`: the script imports only this repo's own
+      # dependency-free files, so no third-party package runs next to the key.
+      # It also checks every signature against the pinned public key, so a
+      # wrong secret fails here instead of committing useless signatures.
+      - name: Sign
+        env:
+          OFFICIAL_SIGNING_KEY: ${{ secrets.OFFICIAL_SIGNING_KEY }}
+        run: bun apps/registry/scripts/sign-official.ts
+
+      - name: Commit the signatures to main
+        run: |
+          git add apps/registry/signatures
+          if git diff --cached --quiet; then
+            echo "Signatures already current"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore(registry): sign official plugins at ${GITHUB_SHA::7}"
+          # Only this job writes the signatures, so a rebase over a commit
+          # that landed meanwhile cannot conflict. If that commit changed a
+          # module, it queued its own run, which re-signs after this one.
+          git push origin HEAD:main || {
+            git pull --rebase origin main
+            git push origin HEAD:main
+          }
