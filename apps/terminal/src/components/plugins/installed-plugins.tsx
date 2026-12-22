@@ -75,7 +75,6 @@ import {
   missingConfigHint,
 } from '@/lib/plugins/config-requirements'
 import { api, queryKeys } from '@/lib/api'
-import { authClient } from '@/lib/auth-client'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { useThemePluginContext } from '@/hooks/use-theme-plugin'
 import { orderForBulkToggle } from '@/lib/plugins/family-toggle-order'
@@ -193,10 +192,6 @@ export function InstalledPlugins() {
     moduleLoaderRef.current = new PluginModuleLoader(effectiveUrl)
   }
   moduleLoaderRef.current.setRegistryUrl(effectiveUrl)
-  moduleLoaderRef.current.setAuthTokenProvider(async () => {
-    const session = await authClient.getSession()
-    return session.data?.session?.token ?? ''
-  })
 
   const plugins = useMemo(
     () => pluginManager.getInstalledPlugins(),

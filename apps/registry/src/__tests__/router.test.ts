@@ -51,3 +51,32 @@ describe('handleRequest methods', () => {
     expect(res.headers.get('access-control-allow-methods')).toBe('GET, OPTIONS')
   })
 })
+
+describe('module downloads', () => {
+  test('need no account, and ignore a token an older terminal sends', async () => {
+    for (const path of [
+      '/api/plugins/dev-starter/module',
+      '/static/modules/dev-starter.js',
+    ]) {
+      const anonymous = await handleRequest(req('GET', path))
+      expect(anonymous.status).toBe(200)
+      expect(anonymous.headers.get('content-type')).toBe(
+        'application/javascript',
+      )
+
+      const withToken = await handleRequest(
+        new Request(`http://registry.local${path}`, {
+          headers: { authorization: 'Bearer not-a-session' },
+        }),
+      )
+      expect(withToken.status).toBe(200)
+    }
+  })
+
+  test('the preflight still allows the Authorization header', async () => {
+    const res = await handleRequest(req('OPTIONS', '/static/modules/x.js'))
+    expect(res.headers.get('access-control-allow-headers')).toContain(
+      'Authorization',
+    )
+  })
+})

@@ -125,9 +125,14 @@ function sandboxPolicyFor(
 
 // ── Module Loader ───────────────────────────────────────────────────
 
+/**
+ * Downloads carry no credentials. Registry modules are public, signed bytes
+ * (verified below against keys pinned in the app), and the same loader
+ * fetches manual installs from any URL the user pastes, so a session token
+ * attached here would go to whatever host that URL names.
+ */
 export class PluginModuleLoader {
   private registryUrl: string
-  private authTokenFn: (() => Promise<string>) | null = null
   private dbPromise: Promise<IDBDatabase> | null = null
 
   constructor(registryUrl: string) {
@@ -136,17 +141,6 @@ export class PluginModuleLoader {
 
   setRegistryUrl(url: string): void {
     this.registryUrl = url
-  }
-
-  setAuthTokenProvider(fn: (() => Promise<string>) | null): void {
-    this.authTokenFn = fn
-  }
-
-  private async getAuthHeaders(): Promise<Record<string, string>> {
-    if (!this.authTokenFn) return {}
-    const token = await this.authTokenFn()
-    if (!token) return {}
-    return { Authorization: `Bearer ${token}` }
   }
 
   // ── Fetch & Cache ───────────────────────────────────────────────
@@ -168,13 +162,7 @@ export class PluginModuleLoader {
       ? entry.moduleUrl
       : `${this.registryUrl}${entry.moduleUrl}`
 
-    const authHeaders = await this.getAuthHeaders()
-    const response = await fetch(moduleUrl, { headers: authHeaders })
-    if (response.status === 401) {
-      throw new Error(
-        'Authentication required to download plugins. Please sign in.',
-      )
-    }
+    const response = await fetch(moduleUrl)
     if (!response.ok) {
       throw new Error(
         `Failed to fetch plugin module: ${response.status} ${response.statusText}`,
@@ -323,8 +311,7 @@ export class PluginModuleLoader {
     url: string,
     trust?: PluginTrustLevel,
   ): Promise<PluginModule> {
-    const authHeaders = await this.getAuthHeaders()
-    const response = await fetch(url, { headers: authHeaders })
+    const response = await fetch(url)
     if (!response.ok) {
       throw new Error(
         `Failed to fetch plugin: ${response.status} ${response.statusText}`,
@@ -733,8 +720,7 @@ export class PluginModuleLoader {
     const resolvedUrl = styleUrl.startsWith('http')
       ? styleUrl
       : `${this.registryUrl}${styleUrl}`
-    const authHeaders = await this.getAuthHeaders()
-    const response = await fetch(resolvedUrl, { headers: authHeaders })
+    const response = await fetch(resolvedUrl)
     if (!response.ok) return null
 
     const cssText = await response.text()

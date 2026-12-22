@@ -37,7 +37,6 @@ import type {
   PluginTrustLevel,
 } from '@/lib/plugins/plugin-ledger'
 import { track } from '@/lib/analytics-events'
-import { authClient } from '@/lib/auth-client'
 import { api, queryKeys } from '@/lib/api'
 import { editableConfigFields } from '@/lib/plugins/config-requirements'
 import {
@@ -148,10 +147,6 @@ export function PluginStore({
     moduleLoaderRef.current = new PluginModuleLoader(effectiveUrl)
   }
   moduleLoaderRef.current.setRegistryUrl(effectiveUrl)
-  moduleLoaderRef.current.setAuthTokenProvider(async () => {
-    const session = await authClient.getSession()
-    return session.data?.session?.token ?? ''
-  })
 
   // Registry data
   const [categoryFilter, setCategoryFilter] = useState<string | undefined>(

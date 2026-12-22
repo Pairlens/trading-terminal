@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { CATEGORIES } from './catalog'
 import { fullCatalog } from './community'
-import { authenticate } from './auth'
 import { allowRequest } from './rate-limit'
 import { withSignature } from './signing'
 import type {
@@ -22,6 +21,9 @@ import type {
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  // Authorization stays allowed on the preflight: terminals up to v0.9.0 send
+  // a session token with every download, and refusing the header would fail
+  // their downloads in CORS. The registry ignores it.
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 }
 
@@ -36,41 +38,18 @@ function notFound(message = 'Not found'): Response {
   return json({ error: message }, 404)
 }
 
-function unauthorized(message = 'Authentication required'): Response {
-  return json({ error: message }, 401)
-}
-
 function tooManyRequests(): Response {
   return json({ error: 'Rate limit exceeded' }, 429)
 }
 
 /**
- * The registry has spent its budget of session checks for now (see auth.ts).
- * 503, not 401: the terminal reads 401 as "sign in", and the user is signed in.
+ * The per-IP limit on module downloads; null means the request may proceed.
+ * Downloads need no account: every module is public, signed bytes the
+ * terminal verifies against keys pinned in the app, and the terminal works
+ * without signing in.
  */
-function busy(): Response {
-  return new Response(
-    JSON.stringify({
-      error: 'Too many sign-in checks right now. Try again in a minute.',
-    }),
-    {
-      status: 503,
-      headers: {
-        'Content-Type': 'application/json',
-        'Retry-After': '60',
-        ...CORS_HEADERS,
-      },
-    },
-  )
-}
-
-/** Runs the auth gate; null means the request may proceed. */
-async function gate(req: Request): Promise<Response | null> {
-  if (!allowRequest(req)) return tooManyRequests()
-  const verdict = await authenticate(req)
-  if (verdict === 'busy') return busy()
-  if (verdict !== 'ok') return unauthorized()
-  return null
+function limitDownload(req: Request): Response | null {
+  return allowRequest(req) ? null : tooManyRequests()
 }
 
 /**
@@ -189,12 +168,12 @@ export async function handleRequest(req: Request): Promise<Response> {
     return json(body)
   }
 
-  // ── Auth-gated endpoints (login required to download) ───────────
+  // ── Module downloads (public, limited per IP) ───────────────────
 
-  // GET /api/plugins/:id/module — requires auth
+  // GET /api/plugins/:id/module
   const moduleMatch = pathname.match(/^\/api\/plugins\/([^/]+)\/module$/)
   if (moduleMatch) {
-    const refused = await gate(req)
+    const refused = limitDownload(req)
     if (refused) return refused
     const id = moduleMatch[1]
     const plugin = fullCatalog().find((entry) => entry.manifest.id === id)
@@ -226,14 +205,14 @@ export async function handleRequest(req: Request): Promise<Response> {
     return Response.redirect(plugin.moduleUrl, 302)
   }
 
-  // GET /static/modules/:filename — requires auth. Community bundles live in
-  // the community/ subfolder; the capture group forbids any other separator,
-  // so path traversal cannot escape static/modules/.
+  // GET /static/modules/:filename. Community bundles live in the community/
+  // subfolder; the capture group forbids any other separator, so path
+  // traversal cannot escape static/modules/.
   const staticMatch = pathname.match(
     /^\/static\/modules\/((?:community\/)?[^/]+\.js)$/,
   )
   if (staticMatch) {
-    const refused = await gate(req)
+    const refused = limitDownload(req)
     if (refused) return refused
     const filename = staticMatch[1]
     const filePath = new URL(`../static/modules/${filename}`, import.meta.url)

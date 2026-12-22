@@ -14,8 +14,10 @@
 
 /** Production publisher keys. Add new keys here as publishers are onboarded. */
 export const OFFICIAL_PUBLISHER_KEYS: Readonly<Record<string, string>> = {
-  // Pairlens' own publishing key. The private half lives only in the official
-  // registry's deployment environment (REGISTRY_SIGNING_KEY) — never in git.
+  // Pairlens' own publishing key. The private half lives only in the
+  // "plugin-signing" GitHub environment, readable by the "Sign official
+  // plugins" workflow on main alone; the registry serves the signatures it
+  // commits. Never in git, never on a server.
   'pairlens-official-2026': 'N4uEJoOX27yDpcdKcNcZBV+J+C+3VW/mEdzDk93TAHo=',
 }
 
