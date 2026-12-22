@@ -341,7 +341,7 @@ export const BUILD_FROM_SOURCE = {
   steps: [
     { cmd: `git clone ${SITE.repo}`, note: 'Clone the monorepo' },
     {
-      cmd: 'cd pairlens && bun install',
+      cmd: 'cd trading-terminal && bun install',
       note: 'Install workspace dependencies',
     },
     {

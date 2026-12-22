@@ -101,11 +101,12 @@ const DOMAINS: Record<string, string> = {
  * CoinGecko exchange art, Trust Wallet chain logos, project logo CDNs.
  */
 const OVERRIDES: Record<string, string> = {
-  // Verified GitHub org avatars. OpenSea's site sits behind bot protection and
-  // CoinGecko's apple-touch-icon is below MIN_EDGE, so neither reaches a mark
-  // large enough through the normal chain.
-  'opensea-nft-connector':
-    'https://avatars.githubusercontent.com/ProjectOpenSea?s=512',
+  // OpenSea's own app icon. Pinned to it rather than to the GitHub org avatar
+  // this used to read: that org has no avatar set, so GitHub answers its grey
+  // Octocat placeholder with a 200 and the store wore it as OpenSea's logo.
+  'opensea-nft-connector': 'https://opensea.io/apple-touch-icon.png',
+  // Verified GitHub org avatar. CoinGecko's apple-touch-icon is below MIN_EDGE,
+  // so it never reaches a mark large enough through the normal chain.
   'coingecko-nft-provider':
     'https://avatars.githubusercontent.com/coingecko?s=512',
   // crypto.com's own favicon is a tiny mark upscaled; the Cronos chain logo

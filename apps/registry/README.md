@@ -96,7 +96,7 @@ bun apps/registry/src/index.ts
 There is no build step — the registry runs straight from TypeScript source on [Bun](https://bun.sh) ≥ 1.3. In production:
 
 ```bash
-git clone https://github.com/Pairlens/trading-terminal.git && cd pairlens
+git clone https://github.com/Pairlens/trading-terminal.git && cd trading-terminal
 bun install --ignore-scripts          # skips dev-only postinstall helpers
 PORT=3005 REGISTRY_SIGNING_KEY=... bun apps/registry/src/index.ts
 ```

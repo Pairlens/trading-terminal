@@ -31,8 +31,10 @@ const theme: ThemeDefinition = {
     '--border': 'oklch(0.85 0.01 90)',
     '--input': 'oklch(0.85 0.01 90)',
     '--ring': 'oklch(0.80 0.18 95)',
-    '--chart-1': 'oklch(0.80 0.18 95)',
-    '--chart-2': 'oklch(0.55 0.20 15)',
+    '--chart-1': 'oklch(0.55 0.20 15)',
+    // Rising price, buys and bids. The brass of the light candles, because the
+    // neon yellow is unreadable on paper.
+    '--chart-2': 'oklch(0.59 0.12 97)',
     '--chart-3': 'oklch(0.60 0.15 195)',
     '--chart-4': 'oklch(0.50 0.01 90)',
     '--chart-5': 'oklch(0.70 0.10 60)',
@@ -71,8 +73,8 @@ const theme: ThemeDefinition = {
     '--border': 'oklch(0.24 0.02 250)',
     '--input': 'oklch(0.22 0.02 250)',
     '--ring': 'oklch(0.88 0.18 95)',
-    '--chart-1': 'oklch(0.88 0.18 95)',
-    '--chart-2': 'oklch(0.60 0.22 15)',
+    '--chart-1': 'oklch(0.60 0.22 15)',
+    '--chart-2': 'oklch(0.88 0.18 95)',
     '--chart-3': 'oklch(0.65 0.15 195)',
     '--chart-4': 'oklch(0.50 0.02 250)',
     '--chart-5': 'oklch(0.75 0.12 60)',
