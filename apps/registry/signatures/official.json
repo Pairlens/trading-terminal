@@ -1,0 +1,16 @@
+{
+  "dev-starter": {
+    "version": "0.1.0",
+    "moduleHash": "55ce96b33b948e594b4cd77dd891850d1c40ace0eeb391f51c57d1afedb2766f",
+    "styleHash": null,
+    "publisherKeyId": "pairlens-official-2026",
+    "signature": "kvbdcerSFIIyfpCOSwrt8kvy68eplPRo/Dw9cx/8UBMx3PQ1BORKJIHs0MgJIq0ggyXuD4tiW5fOjC7MEMmHBw=="
+  },
+  "dev-sync": {
+    "version": "0.1.0",
+    "moduleHash": "0913053e5cb26fdb365d6988eb0e89af68ef25d50594b607cb8ba116a702c3df",
+    "styleHash": null,
+    "publisherKeyId": "pairlens-official-2026",
+    "signature": "8G6vLLFpbXQHTrdDhouBAXPK19KdpbR5ljOU95dJiVGzObOQG73KfvaGNOxIGGmNq4NtBSk356LT7M6/X+uIAw=="
+  }
+}
