@@ -220,7 +220,7 @@ export function ratePercent(value: number, digits = 4): string {
 export function rateTint(annualized: number): string {
   const intensity = Math.min(Math.abs(annualized) / 0.6, 1)
   const alpha = (6 + intensity * 26).toFixed(0)
-  const colour = annualized >= 0 ? 'var(--chart-2)' : 'var(--destructive)'
+  const colour = annualized >= 0 ? 'var(--up)' : 'var(--down)'
   return `color-mix(in oklch, ${colour} ${alpha}%, transparent)`
 }
 

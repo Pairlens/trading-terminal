@@ -4,7 +4,7 @@ description: Open the terminal, find a market, read the chart, and place your fi
 group: get-started
 order: 2
 eyebrow: Get started
-updated: 17 DEC 2026
+updated: 22 DEC 2026
 readTime: 5 min read
 ---
 
@@ -145,18 +145,14 @@ just want to trade.
   tabs={[
     {
       label: 'bun',
-      code: '$ git clone https://github.com/Pairlens/trading-terminal\n$ cd pairlens\n$ bun install',
-    },
-    {
-      label: 'npm',
-      code: '$ git clone https://github.com/Pairlens/trading-terminal\n$ cd pairlens\n$ npm install',
+      code: '$ git clone https://github.com/Pairlens/trading-terminal\n$ cd trading-terminal\n$ bun install',
     },
   ]}
 />
 
 <Callout type="tip">
-  The maintainers use Bun and commit a `bun.lock`. `bun install` is the fastest
-  path and the one CI runs against.
+  Install with Bun, not npm. The packages in this repo link to each other with
+  Bun workspaces, and `npm install` stops with an `EUNSUPPORTEDPROTOCOL` error.
 </Callout>
 
 `bun run dev` boots the terminal in your browser on `http://localhost:3000`;

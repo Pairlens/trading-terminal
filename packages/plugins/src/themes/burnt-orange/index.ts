@@ -33,6 +33,11 @@ const theme: ThemeDefinition = {
     '--ring': 'oklch(0.58 0.18 45)',
     '--chart-1': 'oklch(0.58 0.18 45)',
     '--chart-2': 'oklch(0.55 0.15 265)',
+    // Orange up, indigo down, like the candles. Both are spelled out because
+    // the default down colour is the red of `--destructive`, which sits too
+    // close to orange to carry the other side of an order book.
+    '--up': 'var(--chart-1)',
+    '--down': 'var(--chart-2)',
     '--chart-3': 'oklch(0.62 0.16 145)',
     '--chart-4': 'oklch(0.65 0.12 25)',
     '--chart-5': 'oklch(0.50 0.08 70)',
@@ -73,6 +78,8 @@ const theme: ThemeDefinition = {
     '--ring': 'oklch(0.68 0.18 45)',
     '--chart-1': 'oklch(0.68 0.18 45)',
     '--chart-2': 'oklch(0.60 0.15 265)',
+    '--up': 'var(--chart-1)',
+    '--down': 'var(--chart-2)',
     '--chart-3': 'oklch(0.68 0.16 145)',
     '--chart-4': 'oklch(0.70 0.12 25)',
     '--chart-5': 'oklch(0.55 0.06 70)',

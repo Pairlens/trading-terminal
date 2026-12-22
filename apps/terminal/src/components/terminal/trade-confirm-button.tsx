@@ -4,6 +4,7 @@ import { cn } from '@pairlens/ui'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
 import type { ReactNode } from 'react'
 import { useHoldConfirm } from '@/hooks/use-trade-confirm'
+import { tradeButtonInk } from '@/lib/trade-button-ink'
 
 type TradeConfirmButtonProps = {
   /** Button face content (label + any badges). */
@@ -49,7 +50,6 @@ export function TradeConfirmButton({
   })
 
   const token = side === 'buy' ? '--up' : '--down'
-  const ink = side === 'buy' ? 'oklch(22% .05 150)' : 'oklch(22% .05 25)'
 
   return (
     <div>
@@ -65,7 +65,7 @@ export function TradeConfirmButton({
         )}
         style={{
           backgroundColor: `var(${token})`,
-          color: ink,
+          color: tradeButtonInk(token),
           boxShadow: `0 6px 20px -8px color-mix(in oklch, var(${token}) 55%, transparent)`,
         }}
       >

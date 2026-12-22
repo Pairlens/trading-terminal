@@ -1,5 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * CSS variables a theme repaints. Two of them carry meaning, not just mood:
+ * `--up` is the colour of a rising price, a buy and a bid, and `--down` of a
+ * falling price, a sell and an ask. A theme that sets neither gets
+ * `--chart-2` and `--destructive`. The two have to be told apart at a glance,
+ * which `__tests__/buy-sell-colours.test.ts` checks for every bundled theme.
+ */
 export type ThemeVariableMap = Record<string, string>
 
 /** Concrete colors for the WebGL chart — the engine reads hex, not CSS vars. */

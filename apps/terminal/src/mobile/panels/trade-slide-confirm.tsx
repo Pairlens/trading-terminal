@@ -11,8 +11,8 @@
  * bar looks like the design and behaves like the rest of the product: press,
  * the fill runs left to right, release early and nothing happens.
  *
- * The ink colour follows `TradeConfirmButton`'s precedent: a dark oklch on the
- * up/down token, which stays legible whichever theme the tokens resolve to.
+ * The ink is `TradeConfirmButton`'s, derived from the up/down token, so the
+ * label stays legible whichever theme the tokens resolve to.
  */
 import { memo, useCallback } from 'react'
 import { Lock } from 'lucide-react'
@@ -21,6 +21,7 @@ import { cn } from '@pairlens/ui'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
 import { haptic } from '@/lib/haptics'
 import { useHoldConfirm } from '@/hooks/use-trade-confirm'
+import { tradeButtonInk } from '@/lib/trade-button-ink'
 
 export type TradeSlideConfirmProps = {
   side: 'buy' | 'sell'
@@ -63,11 +64,6 @@ export const TradeSlideConfirm = memo(function TradeSlideConfirm({
   })
 
   const token = side === 'buy' ? '--up' : '--down'
-  // Ink derived from the fill instead of a fixed dark green/red: `--up` and
-  // `--down` are `--chart-2`/`--destructive`, which every theme repaints. A
-  // heavy mix toward black keeps the label dark on any of them — buy/sell
-  // fills are saturated mid-to-bright by convention, in light themes too.
-  const ink = `color-mix(in oklab, var(${token}) 20%, black)`
 
   return (
     <div>
@@ -81,7 +77,7 @@ export const TradeSlideConfirm = memo(function TradeSlideConfirm({
         {...controlProps}
         style={{
           backgroundColor: `var(${token})`,
-          color: ink,
+          color: tradeButtonInk(token),
           boxShadow: `0 8px 24px -10px color-mix(in oklch, var(${token}) 65%, transparent)`,
         }}
       >
