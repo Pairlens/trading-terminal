@@ -1,16 +1,14 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Per-IP fixed-window rate limiter for the auth-gated download endpoints.
+ * Per-IP fixed-window rate limiter for the module download endpoints.
  *
- * Purpose: cap the cost of token-spray attacks. Every unknown Bearer token on
- * a gated endpoint costs a session-verification round trip to the App Server
- * and a verdict-cache entry — limiting per client IP bounds both.
+ * Purpose: bound what one client can pull. Downloads are public (the modules
+ * are signed, and the terminal verifies them against pinned keys), so this
+ * is the only per-client control on them.
  *
  * In-memory and per-process by design (the registry is a single instance; a
- * restart resetting counters is fine). Fails open only in the sense that a
- * brand-new window admits traffic again — verification itself still fails
- * closed in auth.ts.
+ * restart resetting counters is fine).
  *
  * Client IP: Railway (and most proxies) set `x-forwarded-for`; the first hop
  * is the client. Falls back to a shared bucket when no IP is derivable, which

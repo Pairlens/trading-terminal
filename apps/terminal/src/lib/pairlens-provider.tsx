@@ -781,11 +781,6 @@ type PairlensProviderProps = {
   children: React.ReactNode
 }
 
-async function fetchAuthToken(): Promise<string> {
-  const token = await getSessionToken()
-  return typeof token === 'string' ? token : ''
-}
-
 // Default Registry URL — used for background update checks
 const DEFAULT_REGISTRY_URL = 'https://registry.pairlens.finance'
 
@@ -1321,7 +1316,6 @@ export function PairlensProvider({
       if (staged.length > 0) {
         const registryUrl = getRegistryUrl()
         const loader = new PluginModuleLoader(registryUrl)
-        loader.setAuthTokenProvider(fetchAuthToken)
 
         for (const update of staged) {
           try {
@@ -1385,7 +1379,6 @@ export function PairlensProvider({
       {
         const registryUrl = getRegistryUrl()
         const loader = new PluginModuleLoader(registryUrl)
-        loader.setAuthTokenProvider(fetchAuthToken)
         for (const entry of getInstallableEntries()) {
           if (entry.source === 'bootstrap') continue
           const already = manager
@@ -1858,7 +1851,6 @@ async function runUpdateCheck(manager: PluginManager): Promise<void> {
 
   const registryUrl = getRegistryUrl()
   const loader = new PluginModuleLoader(registryUrl)
-  loader.setAuthTokenProvider(fetchAuthToken)
 
   const installed = manager.getInstalledPlugins()
   const foundUpdates: Array<PluginUpdateInfo> = []
