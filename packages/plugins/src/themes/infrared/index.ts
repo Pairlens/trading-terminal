@@ -31,7 +31,8 @@ const theme: ThemeDefinition = {
     '--input': 'oklch(0.91 0.008 10)',
     '--ring': 'oklch(0.55 0.22 15)',
     '--chart-1': 'oklch(0.55 0.22 15)',
-    '--chart-2': 'oklch(0.65 0.10 350)',
+    // Rising price, buys and bids: the graphite of the light candles.
+    '--chart-2': 'oklch(0.35 0.03 9)',
     '--chart-3': 'oklch(0.52 0.015 10)',
     '--chart-4': 'oklch(0.72 0.01 10)',
     '--chart-5': 'oklch(0.90 0.006 10)',
@@ -71,7 +72,7 @@ const theme: ThemeDefinition = {
     '--input': 'oklch(0.26 0.025 10)',
     '--ring': 'oklch(0.65 0.20 15)',
     '--chart-1': 'oklch(0.65 0.20 15)',
-    '--chart-2': 'oklch(0.60 0.12 350)',
+    '--chart-2': 'oklch(0.93 0 0)',
     '--chart-3': 'oklch(0.55 0.015 8)',
     '--chart-4': 'oklch(0.38 0.02 10)',
     '--chart-5': 'oklch(0.26 0.02 10)',
