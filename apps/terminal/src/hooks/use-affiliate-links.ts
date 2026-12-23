@@ -8,7 +8,12 @@ import type {
   ResolvedAffiliateLink,
 } from '@pairlens/shared/affiliates'
 import { appServerUrl } from '@/lib/api'
-import { getReferralCode } from '@/lib/referral'
+import { isStandalone } from '@/lib/platform'
+import {
+  getReferralCode,
+  handsOffSignUps,
+  signUpHandOffUrl,
+} from '@/lib/referral'
 
 // ---------------------------------------------------------------------------
 // Venue signup links, resolved at runtime by the App Server so referral URLs
@@ -21,8 +26,12 @@ import { getReferralCode } from '@/lib/referral'
 //   2. Last-known-good response persisted in localStorage (offline starts
 //      keep the most recently served links instead of regressing)
 //   3. Baked-in untagged public signup pages (first run, nothing cached)
+//
+// The desktop app asks for none of this. It opens a page of the hosted terminal
+// that does, in the browser that knows the affiliate (see lib/referral.ts).
 // ---------------------------------------------------------------------------
 
+const HANDS_OFF = handsOffSignUps({ isDesktop: isStandalone, appServerUrl })
 const REFETCH_INTERVAL_MS = 60 * 60 * 1000
 const CACHE_KEY = 'pairlens.affiliate-links'
 
@@ -82,6 +91,7 @@ export function useAffiliateLinks(): {
   const { data } = useQuery({
     queryKey: ['affiliate-links', ref],
     queryFn: () => fetchAffiliateLinks(ref),
+    enabled: !HANDS_OFF,
     // Show the last-known-good links immediately while (re)fetching
     placeholderData: () => readCachedLinks(ref) ?? undefined,
     staleTime: REFETCH_INTERVAL_MS,
@@ -95,6 +105,10 @@ export function useAffiliateLinks(): {
     data?.links ?? readCachedLinks(ref)?.links ?? defaultAffiliateLinks()
   return {
     links,
-    getSignupUrl: (venue: string) => links[venue]?.url ?? null,
+    getSignupUrl: (venue: string) => {
+      const link = links[venue]
+      if (!link) return null
+      return HANDS_OFF ? signUpHandOffUrl(venue) : link.url
+    },
   }
 }
