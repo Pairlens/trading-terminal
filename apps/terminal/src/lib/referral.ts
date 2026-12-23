@@ -9,9 +9,12 @@
 // URLs are honored for the venues they claimed. Purely additive: no code →
 // Pairlens' own links → untagged defaults.
 //
+// Somebody who signs in takes the code along: their account keeps the first one
+// it hears of, and hands it to their other devices (hooks/use-affiliate.ts).
+//
 // The desktop app never sees such a link: it is opened in a browser, which
 // keeps the code in storage of its own. But a venue's sign-up page opens in
-// that same browser, so the desktop app does not need the code. It opens
+// that same browser, so without an account it can still count. The app opens
 // `public/go.html` on the hosted terminal, the origin that holds the code, and
 // that page resolves the link and moves on to the venue. The app never depends
 // on that page: while it does not answer, sign-ups go straight to the venue.
@@ -68,6 +71,11 @@ export function handsOffSignUps(build: {
 /** What such a build opens instead of the venue's own page. */
 export function signUpHandOffUrl(venue: string): string {
   return `${HOSTED_TERMINAL}/go.html?venue=${encodeURIComponent(venue)}`
+}
+
+/** The affiliate's link for the terminal at `origin`, or the bare terminal. */
+export function terminalLink(origin: string, ref: string | null): string {
+  return ref ? `${origin}/?ref=${encodeURIComponent(ref)}` : origin
 }
 
 /**

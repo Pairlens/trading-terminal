@@ -6583,7 +6583,9 @@
         "title": "Más de una ventana",
         "body": "Saca un mercado a su propia ventana y ponla en un segundo monitor."
       },
-      "where": "Abre terminal.pairlens.finance en tu equipo y todo lo de arriba queda a una ventana de distancia. También hay app de escritorio, para macOS, Windows y Linux, y es la que desbloquea las últimas cuatro."
+      "where": "Abre terminal.pairlens.finance en tu equipo y todo lo de arriba queda a una ventana de distancia. También hay app de escritorio, para macOS, Windows y Linux, y es la que desbloquea las últimas cuatro.",
+      "continue": "Seguir en tu equipo",
+      "linkCopied": "Enlace copiado. Ábrelo en tu equipo."
     },
     "accounts": {
       "permissionsLabel": "Permisos",

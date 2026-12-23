@@ -734,6 +734,12 @@ export interface AnalyticsEvents {
     asset: string
   }
   /**
+   * Phone only: somebody sent the terminal's address to their computer. Says
+   * whether the phone is a way in to the full terminal. The marketing site's
+   * `install_page_shared` is the same step from the install page.
+   */
+  desktop_invite_shared: { method: 'native_share' | 'copy_link' }
+  /**
    * Browser build only: the one-time notice on a page whose feature needs the
    * app to be running (`surface` is `notifications` or `bots`). `shown` fires
    * once per surface per device, so the pair is a conversion rate, not a

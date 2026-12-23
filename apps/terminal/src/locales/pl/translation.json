@@ -6709,7 +6709,9 @@
         "title": "Więcej niż jedno okno",
         "body": "Wyciągnij rynek do własnego okna i przenieś go na drugi ekran."
       },
-      "where": "Otwórz terminal.pairlens.finance na komputerze, a wszystko powyżej dzieli od Ciebie jedno okno. Jest też aplikacja na komputer (dla macOS, Windows i Linux) i to ona odblokowuje te ostatnie cztery."
+      "where": "Otwórz terminal.pairlens.finance na komputerze, a wszystko powyżej dzieli od Ciebie jedno okno. Jest też aplikacja na komputer (dla macOS, Windows i Linux) i to ona odblokowuje te ostatnie cztery.",
+      "continue": "Kontynuuj na komputerze",
+      "linkCopied": "Link skopiowany. Otwórz go na komputerze."
     },
     "accounts": {
       "permissionsLabel": "Uprawnienia",

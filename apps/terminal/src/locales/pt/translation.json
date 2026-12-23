@@ -6583,7 +6583,9 @@
         "title": "Mais de uma janela",
         "body": "Puxe um mercado para uma janela só dele e coloque em um segundo monitor."
       },
-      "where": "Abra terminal.pairlens.finance no seu computador e tudo acima fica a uma janela de distância. Também existe um app de desktop, para macOS, Windows e Linux, e é ele que libera as últimas quatro."
+      "where": "Abra terminal.pairlens.finance no seu computador e tudo acima fica a uma janela de distância. Também existe um app de desktop, para macOS, Windows e Linux, e é ele que libera as últimas quatro.",
+      "continue": "Continuar no seu computador",
+      "linkCopied": "Link copiado. Abra-o no seu computador."
     },
     "accounts": {
       "permissionsLabel": "Permissões",

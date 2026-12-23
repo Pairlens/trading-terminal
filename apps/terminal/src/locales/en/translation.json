@@ -5956,7 +5956,9 @@
         "title": "More than one window",
         "body": "Pull a market out into a window of its own and put it on a second screen."
       },
-      "where": "Open terminal.pairlens.finance on your computer and everything above is one window away. There is a desktop app too, for macOS, Windows and Linux, and it is the one that unlocks the last four."
+      "where": "Open terminal.pairlens.finance on your computer and everything above is one window away. There is a desktop app too, for macOS, Windows and Linux, and it is the one that unlocks the last four.",
+      "continue": "Continue on your computer",
+      "linkCopied": "Link copied. Open it on your computer."
     },
     "accounts": {
       "permissionsLabel": "Permissions",

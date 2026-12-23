@@ -4,6 +4,7 @@
 import '@/lib/plugin-runtime-globals'
 
 import { useEffect, useLayoutEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import {
@@ -291,6 +292,20 @@ function AnalyticsSessionBridge() {
   return null
 }
 
+function AffiliateBridge() {
+  const { session } = useOptimisticSession()
+  const userId = session?.user.id
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    void import('@/hooks/use-affiliate').then((m) =>
+      m.rememberAffiliate(OPENED_AT, userId, queryClient),
+    )
+  }, [userId, queryClient])
+
+  return null
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation()
   const router = useRouter()
@@ -363,11 +378,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     i18n.on('languageChanged', push)
     return () => i18n.off('languageChanged', push)
   }, [i18n])
-
-  // First-touch affiliate referral attribution (?ref=<code>)
-  useEffect(() => {
-    void import('@/lib/referral').then((m) => m.captureReferral(OPENED_AT))
-  }, [])
 
   return (
     <html lang={i18n.language} suppressHydrationWarning>
@@ -442,6 +452,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 construction, redirect or no redirect. */}
             <ClientOnly>
               {isAnalyticsConfigured() && <AnalyticsSessionBridge />}
+              <AffiliateBridge />
               {children}
             </ClientOnly>
           </TooltipProvider>

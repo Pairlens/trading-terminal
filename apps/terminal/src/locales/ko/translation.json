@@ -6583,7 +6583,9 @@
         "title": "창은 하나로 끝이 아닙니다",
         "body": "마켓 하나를 별도 창으로 떼어내 두 번째 모니터에 올려 두세요."
       },
-      "where": "컴퓨터에서 terminal.pairlens.finance를 열면 위의 모든 것이 창 하나 거리에 있습니다. macOS, Windows, Linux용 데스크톱 앱도 있고, 마지막 네 가지를 열어 주는 것은 그쪽입니다."
+      "where": "컴퓨터에서 terminal.pairlens.finance를 열면 위의 모든 것이 창 하나 거리에 있습니다. macOS, Windows, Linux용 데스크톱 앱도 있고, 마지막 네 가지를 열어 주는 것은 그쪽입니다.",
+      "continue": "컴퓨터에서 계속하기",
+      "linkCopied": "링크를 복사했습니다. 컴퓨터에서 여세요."
     },
     "accounts": {
       "permissionsLabel": "권한",

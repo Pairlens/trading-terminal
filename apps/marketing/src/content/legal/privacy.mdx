@@ -78,6 +78,7 @@ Creating a Pairlens account gives us:
 - **Session records**: an opaque session token, its expiry, and the IP address and browser or app user agent that created it. We keep these to keep you signed in and to let you and us spot a session that should not exist.
 - **Timestamps** for creation and last update.
 - **Your affiliate link**, if you claim one: its name, your tier, and the referral codes you gave us for each venue. The name is public, because it is in the link, and so are the venue codes behind it.
+- **The affiliate you came through**, if you opened one's link: which affiliate, and when your account first heard of it. It lets the link count on your other devices. We do not tell the affiliate who you are.
 
 We do not ask for your name, your address, your date of birth, your phone
 number, or any identity documents, because we are not a regulated financial
@@ -236,6 +237,7 @@ blocked.
 name in the link. When you go to a venue's sign-up page, we use it to look up
 the affiliate's referral code for that venue. The desktop app opens those pages
 through your browser, by way of terminal.pairlens.finance, for the same reason.
+If you sign in, your account keeps the affiliate too (section 4.1).
 
 ## 8. Who else touches your data
 
@@ -324,8 +326,8 @@ under Settings, then Privacy:
 
 - **Export your data** writes a JSON file containing everything our servers
   hold for your account: your profile, workspaces, chart layouts, AI
-  conversations, trade journal, workflows, alerts, plugin settings and billing
-  history. That covers access and portability, on your own schedule.
+  conversations, trade journal, workflows, alerts, plugin settings, billing
+  history and the affiliate you came through. That covers access and portability, on your own schedule.
 - **Delete account** erases your account and everything synced to it, straight
   away. That includes your product-analytics profile and its events, if you
   ever turned analytics on. You confirm by typing your email address, and any

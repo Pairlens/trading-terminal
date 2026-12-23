@@ -35,13 +35,19 @@ import {
   Globe,
   KeyRound,
   LayoutGrid,
+  Share,
   Workflow,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { FullScreenOverlay } from '../primitives/full-screen-overlay'
+import { PRESS } from '../primitives/press'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useAffiliate } from '@/hooks/use-affiliate'
+import { track } from '@/lib/analytics-events'
+import { terminalLink } from '@/lib/referral'
 
 type Entry = { id: string; icon: LucideIcon; title: string; body: string }
 
@@ -125,9 +131,12 @@ export const DesktopExperienceBody = memo(function DesktopExperienceBody() {
         <Feature entry={entry} key={entry.id} />
       ))}
 
-      <p className="mt-7 rounded-xl border border-border/70 px-3.5 py-3 text-[12.5px] leading-relaxed text-muted-foreground">
-        {t('mobile.desktopInvite.where')}
-      </p>
+      <div className="mt-7 rounded-xl border border-border/70 p-3.5">
+        <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          {t('mobile.desktopInvite.where')}
+        </p>
+        <ContinueOnComputer />
+      </div>
     </div>
   )
 })
@@ -148,6 +157,43 @@ export default memo(function DesktopExperienceScreen({
     </FullScreenOverlay>
   )
 })
+
+/**
+ * Sends the terminal's address to somebody's own computer, through whatever
+ * they already use for that. It carries their affiliate, whose link was opened
+ * on the phone and would otherwise not count over there.
+ */
+function ContinueOnComputer() {
+  const { t } = useTranslation()
+  const url = terminalLink(window.location.origin, useAffiliate())
+
+  const send = async () => {
+    if (typeof navigator.share === 'function') {
+      track('desktop_invite_shared', { method: 'native_share' })
+      // Closing the share sheet rejects. There is nothing to repair.
+      await navigator.share({ title: 'Pairlens', url }).catch(() => {})
+      return
+    }
+    track('desktop_invite_shared', { method: 'copy_link' })
+    await navigator.clipboard.writeText(url).then(
+      () => toast.success(t('mobile.desktopInvite.linkCopied')),
+      // Nothing left but to show it.
+      () => toast(url),
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => void send()}
+      className="pl-press mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-semibold text-primary-foreground"
+      {...PRESS}
+    >
+      <Share className="size-[17px]" />
+      {t('mobile.desktopInvite.continue')}
+    </button>
+  )
+}
 
 function GroupLabel({ children }: { children: ReactNode }) {
   return (
