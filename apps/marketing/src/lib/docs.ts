@@ -1,17 +1,18 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { SITE } from './site'
+import type { Field } from '@pairlens/design-system/classes'
 import type { CollectionEntry } from 'astro:content'
 
 export type Doc = CollectionEntry<'docs'>
 
 export const GROUPS = [
-  { key: 'get-started', label: 'Get started' },
-  { key: 'traders', label: 'For traders' },
-  { key: 'builders', label: 'For builders' },
-  { key: 'institutions', label: 'For institutions' },
-  { key: 'reference', label: 'Reference' },
-] as const
+  { key: 'get-started', label: 'Get started', hue: 'cyan' },
+  { key: 'traders', label: 'For traders', hue: 'gold' },
+  { key: 'builders', label: 'For builders', hue: 'iris' },
+  { key: 'institutions', label: 'For institutions', hue: 'magenta' },
+  { key: 'reference', label: 'Reference', hue: 'green' },
+] as const satisfies ReadonlyArray<{ key: string; label: string; hue: Field }>
 
 export type NavNode = {
   id: string
@@ -23,6 +24,7 @@ export type NavNode = {
 export type NavGroup = {
   key: string
   label: string
+  hue: Field
   items: Array<NavNode>
 }
 
@@ -48,11 +50,11 @@ export function buildDocsNav(docs: Array<Doc>): Array<NavGroup> {
           children: [],
         })),
     }))
-    return { key: g.key, label: g.label, items }
+    return { ...g, items }
   }).filter((g) => g.items.length > 0)
 }
 
-/** Flat, ordered list of docs for prev/next pager + command palette. */
+/** Every page in the order of the sidebar, for the pager and the search. */
 export function flattenDocs(docs: Array<Doc>): Array<Doc> {
   const nav = buildDocsNav(docs)
   const byId = new Map(docs.map((d) => [d.id, d]))
@@ -74,37 +76,56 @@ export function groupLabel(key?: string): string {
   return GROUPS.find((g) => g.key === key)?.label ?? 'Docs'
 }
 
-/** The doc that owns `id` as a nested child — the breadcrumb middle. */
-export function parentNode(
-  nav: Array<NavGroup>,
-  id: string,
-): NavNode | undefined {
-  for (const group of nav) {
-    for (const item of group.items) {
-      if (item.children.some((c) => c.id === id)) return item
-    }
-  }
-  return undefined
-}
-
 /**
- * Where the group segment of a breadcrumb points. A group has no page of its
- * own, so it resolves to its first doc — which is written as that section's
- * opener, and is where the sidebar would send you anyway.
- */
-export function groupHref(
-  nav: Array<NavGroup>,
-  key?: string,
-): string | undefined {
-  return nav.find((g) => g.key === key)?.items[0]?.href
-}
-
-/**
- * "Edit on GitHub" target. `filePath` carries the real extension (.md / .mdx),
+ * Where "Edit this page on GitHub" goes. `filePath` carries the real extension (.md / .mdx),
  * which the id alone does not; it is relative to this Astro project, so the
  * monorepo prefix goes back on.
  */
 export function docEditUrl(doc: Doc): string {
   const path = doc.filePath ?? `src/content/docs/${doc.id}.md`
-  return `${SITE.repo}/blob/main/apps/marketing/${path}`
+  return `${SITE.repo}/edit/main/apps/marketing/${path}`
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
+/** "22 DEC 2026", as the files write it, said in full. */
+export function longDate(updated: string): string {
+  const [day, short, year] = updated.split(' ')
+  const month = MONTHS.find((name) =>
+    name.toUpperCase().startsWith(short.toUpperCase()),
+  )
+  return `${Number(day)} ${month} ${year}`
+}
+
+const COUNTED = [
+  'Zero',
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+]
+
+/** "5 min read", as the files write it, said in full. */
+export function readingTime(readTime: string): string {
+  const minutes = Number.parseInt(readTime, 10)
+  return `${COUNTED[minutes] ?? minutes} ${minutes === 1 ? 'minute' : 'minutes'} to read`
 }

@@ -20,19 +20,23 @@ const NO_CORS = ['dexpaprika-data-provider']
 
 const shipped = new Map<string, Manifest>()
 
-// Imported by path at run time: the page must never pull in the terminal, and
-// neither must this app's type check.
-beforeAll(async () => {
-  const bundle = await import(
-    join(MARKETING, '../terminal/src/lib/plugins/bootstrap-bundle.ts')
+// Asked in a process of its own, inside the terminal: `@/` means that app's
+// files there and this app's files here.
+beforeAll(() => {
+  const { stdout, stderr, exitCode } = Bun.spawnSync(
+    [
+      process.execPath,
+      '--eval',
+      `const bundle = await import('./src/lib/plugins/bootstrap-bundle.ts')
+      // The ChatGPT plugin is only in the list of a desktop build.
+      const plugins = [...bundle.BOOTSTRAP_PLUGINS, bundle.CHATGPT_BOOTSTRAP_PLUGIN]
+      console.log(JSON.stringify(plugins.map(({ manifest }) => manifest)))`,
+    ],
+    { cwd: join(MARKETING, '../terminal') },
   )
-  // The ChatGPT plugin is only in the list of a desktop build.
-  for (const { manifest } of [
-    ...bundle.BOOTSTRAP_PLUGINS,
-    bundle.CHATGPT_BOOTSTRAP_PLUGIN,
-  ]) {
-    shipped.set(manifest.id, manifest)
-  }
+  if (exitCode !== 0) throw new Error(stderr.toString())
+  const manifests: Array<Manifest> = JSON.parse(stdout.toString())
+  for (const manifest of manifests) shipped.set(manifest.id, manifest)
 })
 
 describe('the plugins on /plugins', () => {

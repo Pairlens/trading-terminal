@@ -144,7 +144,7 @@ export interface MarketingAnalyticsEvents {
   code_example_viewed: { example: string }
 
   // ── Docs ──────────────────────────────────────────────────────────
-  docs_search_opened: { trigger: 'hotkey' | 'button' }
+  docs_search_opened: { trigger: 'hotkey' | 'field' }
   /** A result was opened from the docs search. */
   docs_search_selected: { target: string }
   /** The prompt at the top of the docs was handed to an agent, or copied.
