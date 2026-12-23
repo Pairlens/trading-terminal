@@ -140,24 +140,26 @@ export function createDexpaprikaDataProviderPlugin(
       const network = networkForMarket(context.market)
       const key = `${network}:${pair}:${timeframe}`
 
-      // Initial snapshot
-      fetchOhlcv(pair, timeframe, 500, network).then((candles) => {
-        if (candles.length > 0) {
-          callback({ type: 'snapshot', candles } satisfies CandleUpdate)
+      const push = async (type: 'snapshot' | 'update', limit: number) => {
+        try {
+          const candles = await fetchOhlcv(pair, timeframe, limit, network)
+          if (candles.length > 0) {
+            callback({ type, candles } satisfies CandleUpdate)
+          }
+        } catch {
+          // A subscription has nowhere to report a refusal or a throttle.
         }
-      })
+      }
+
+      // Initial snapshot
+      void push('snapshot', 500)
 
       // Clear any existing poller for this key to prevent leaks
       const existing = candlePollers.get(key)
       if (existing) clearInterval(existing)
 
       // Poll for updates every 15s
-      const timer = setInterval(async () => {
-        const candles = await fetchOhlcv(pair, timeframe, 2, network)
-        if (candles.length > 0) {
-          callback({ type: 'update', candles } satisfies CandleUpdate)
-        }
-      }, 15_000)
+      const timer = setInterval(() => void push('update', 2), 15_000)
 
       candlePollers.set(key, timer)
 

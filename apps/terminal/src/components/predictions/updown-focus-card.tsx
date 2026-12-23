@@ -67,9 +67,8 @@ const AXIS_TICKS = 4
 export function UpDownFocusCard({ row, now }: { row: UpDownRow; now: number }) {
   const { t } = useTranslation()
   const select = usePredictionSelect()
-  const spotVenue = useUpDownSpotVenue()
-
   const pair = row.meta.spotPair
+  const spotVenue = useUpDownSpotVenue(pair)
   const { ticker } = useTickerStream({
     market: spotVenue.market,
     pairKey: pair,

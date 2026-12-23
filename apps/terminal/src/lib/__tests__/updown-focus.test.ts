@@ -48,7 +48,7 @@ function row(
     event: { id: 'e1', market: 'kalshi', title: 'BTC up', markets: [] },
     meta: {
       asset: over.asset ?? 'BTC',
-      spotPair: `${over.asset ?? 'BTC'}-USDT`,
+      spotPair: `${over.asset ?? 'BTC'}-USD`,
       settlementSource: 'CF Benchmarks',
       horizon: over.horizon ?? '15m',
       opensMs: over.opensMs ?? closesMs - 15 * 60_000,

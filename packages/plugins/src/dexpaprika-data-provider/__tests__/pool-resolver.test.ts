@@ -50,14 +50,14 @@ describe('resolvePool — majors fast path (symbol scan)', () => {
   it('matches the deepest pool by token symbols', async () => {
     const { calls } = stubFetchRoutes([
       {
-        match: '/networks/solana/pools?',
+        match: '/networks/solana/pools/search?',
         json: {
-          pools: [
+          results: [
             {
               id: 'pool-sol-usdc',
               chain: 'solana',
               dex_name: 'Raydium',
-              volume_usd: 1000,
+              volume_usd_24h: 1000,
               tokens: [{ symbol: 'SOL' }, { symbol: 'USDC' }],
             },
           ],
@@ -68,6 +68,15 @@ describe('resolvePool — majors fast path (symbol scan)', () => {
     const pool = await resolvePool('SOL-USDC', 'solana')
     expect(pool?.id).toBe('pool-sol-usdc')
     expect(calls).toHaveLength(1)
+    // An unknown parameter is a 400 on this API and a missing symbol matches
+    // nothing, so the exact spelling is the contract.
+    expect(Object.fromEntries(new URL(calls[0].url).searchParams)).toEqual({
+      order_by: 'volume_usd_24h',
+      sort: 'desc',
+      detailed: 'true',
+      limit: '100',
+      liquidity_usd_min: '10000',
+    })
   })
 })
 
@@ -76,21 +85,21 @@ describe('resolvePool — address-based long-tail path', () => {
     const address = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
     const { calls } = stubFetchRoutes([
       {
-        match: `/networks/base/tokens/${address}/pools`,
+        match: `token_address=${address}`,
         json: {
-          pools: [
+          results: [
             {
               id: 'pool-brett-weth',
               chain: 'base',
               dex_name: 'Uniswap',
-              volume_usd: 900,
+              volume_usd_24h: 900,
               tokens: [{ symbol: 'BRETT' }, { symbol: 'WETH' }],
             },
             {
               id: 'pool-brett-usdc',
               chain: 'base',
               dex_name: 'Aerodrome',
-              volume_usd: 500,
+              volume_usd_24h: 500,
               tokens: [{ symbol: 'BRETT' }, { symbol: 'USDC' }],
             },
           ],
@@ -102,7 +111,7 @@ describe('resolvePool — address-based long-tail path', () => {
     // Prefers the pool quoted in the requested currency over the deepest one
     expect(pool?.id).toBe('pool-brett-usdc')
     // Address bases skip the top-pools symbol scan entirely
-    expect(calls.every((c) => c.url.includes(`/tokens/${address}/pools`))).toBe(
+    expect(calls.every((c) => c.url.includes(`token_address=${address}`))).toBe(
       true,
     )
   })
@@ -117,13 +126,13 @@ describe('resolvePool — address-based long-tail path', () => {
 
     const { calls } = stubFetchRoutes([
       {
-        match: '/networks/base/tokens/0xccc1/pools',
+        match: 'token_address=0xccc1',
         json: {
-          pools: [
+          results: [
             {
               id: 'pool-pinned',
               chain: 'base',
-              volume_usd: 100,
+              volume_usd_24h: 100,
               tokens: [{ symbol: 'BRETT' }, { symbol: 'USDC' }],
             },
           ],
@@ -134,14 +143,15 @@ describe('resolvePool — address-based long-tail path', () => {
     const pool = await resolvePool('BRETT-USDC', 'base')
     expect(pool?.id).toBe('pool-pinned')
     expect(calls).toHaveLength(1)
-    expect(calls[0].url).toContain('/tokens/0xccc1/pools')
+    expect(calls[0].url).toContain('/networks/base/pools/search?')
+    expect(calls[0].url).toContain('token_address=0xccc1')
   })
 
   it('falls back to network-filtered search for unpinned symbols', async () => {
     const { calls } = stubFetchRoutes([
       {
-        match: '/networks/base/pools?',
-        json: { pools: [] }, // symbol scan misses
+        match: 'liquidity_usd_min',
+        json: { results: [] }, // symbol scan misses
       },
       {
         match: '/search?query=TOSHI',
@@ -153,13 +163,13 @@ describe('resolvePool — address-based long-tail path', () => {
         },
       },
       {
-        match: '/networks/base/tokens/0xtoshi/pools',
+        match: 'token_address=0xtoshi',
         json: {
-          pools: [
+          results: [
             {
               id: 'pool-toshi',
               chain: 'base',
-              volume_usd: 50,
+              volume_usd_24h: 50,
               tokens: [{ symbol: 'TOSHI' }, { symbol: 'WETH' }],
             },
           ],

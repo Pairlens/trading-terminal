@@ -742,7 +742,7 @@
       "oddsStale": "賠率已過期"
     },
     "oddsStaleTooltip": "該平台的賠率尚未重新整理，與即時價格比較得出的 edge 沒有意義。",
-    "referenceApproxTooltip": "依 {{source}} 結算。≈ 表示該參考價讀自包含平台一分鐘結算成交價的那個小時。"
+    "referenceApproxTooltip": "依 {{source}} 結算。≈ 表示視窗開啟時從現貨價格讀取的估算值，在平台公布其自身數值之前顯示。"
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "每日虧損上限、交易筆數、部位規模和緊急停止開關，就在交易發生的地方直接編輯",
     "categories": "所有事件分類均附帶即時合約數量，一鍵即可縮小看板範圍",
     "eventBoard": "以卡片形式展示進行中的事件市場：問題、以美分計價的 Yes 和 No、成交量與結算時間",
-    "cryptoUpDown": "Kalshi 與 Polymarket 上循環開出的 BTC、ETH、SOL 漲跌視窗，依其結算所用的現貨市場定價",
+    "cryptoUpDown": "Kalshi 與 Polymarket 上循環開出的 BTC、ETH、SOL 漲跌視窗，依即時現貨價格定價",
     "oddsMovers": "今天機率變動最大的合約，變動幅度以點數表示",
     "resolvingSoon": "按結算時間而非成交量排序，展示最接近結算的合約",
     "eventHeader": "問題內容、結算的時間與方式，以及市場當前定價的機率",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "加密漲跌",
-        "tagline": "每個未結算視窗，都對著它結算所用的價格。",
+        "tagline": "每個未結算視窗，都對著即時現貨價格。",
         "description": "把兩家平台循環開出的加密合約放進一張表：Kalshi 在五個幣種上開十五分鐘視窗，Polymarket 在四個幣種上開小時與日視窗。每一列都帶著結算基準、即時現貨、兩者之間的距離，以及近期已實現波動率下的無漂移擴散從剩餘時間得出的機率，讓賠率有了可比對象。",
         "menuLabel": "加密漲跌"
       },

@@ -2459,7 +2459,7 @@
     "riskControls": "Your daily loss cap, trade count, position size and kill switch, editable where the trade happens",
     "categories": "Every event category with a live contract count, so the board narrows in one click",
     "eventBoard": "Live event markets as cards: the question, Yes and No in cents, volume, and when it resolves",
-    "cryptoUpDown": "The recurring BTC, ETH and SOL up-or-down windows on Kalshi and Polymarket, priced against the spot market they settle on",
+    "cryptoUpDown": "The recurring BTC, ETH and SOL up-or-down windows on Kalshi and Polymarket, priced against live spot",
     "oddsMovers": "The contracts whose probability moved most today, with the move stated in points",
     "resolvingSoon": "Contracts closest to settlement, sorted by the clock rather than by volume",
     "eventHeader": "The question, when and how it resolves, and the probability the market is paying right now",
@@ -4198,7 +4198,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Crypto Up/Down",
-        "tagline": "Every open window, against the tape it settles on.",
+        "tagline": "Every open window, against the live spot price.",
         "description": "The recurring crypto contracts on both venues in one table: Kalshi opens a fifteen-minute window on five assets, Polymarket an hourly and a daily one on four. Each row carries the settlement reference, live spot, the distance between them and what a driftless diffusion at recent realized volatility makes of the time remaining, so the odds have something to be compared against.",
         "menuLabel": "Crypto Up/Down"
       },
@@ -6151,7 +6151,7 @@
       "oddsStale": "odds are stale"
     },
     "oddsStaleTooltip": "The venue's odds have not refreshed, so the edge against a live price would be meaningless.",
-    "referenceApproxTooltip": "Settles on {{source}}. The ≈ marks a reference read from the hour containing the venue's one-minute settlement print."
+    "referenceApproxTooltip": "Settles on {{source}}. The ≈ marks an estimate read from spot as the window opened, shown until the venue publishes its own number."
   },
   "resolvingSoon": {
     "resolves": "Resolves {{when}}",

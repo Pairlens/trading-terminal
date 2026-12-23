@@ -37,14 +37,14 @@ const HOUR = 60 * 60_000
 function meta(over: Partial<PredictionUpDown> = {}): PredictionUpDown {
   return {
     asset: 'BTC',
-    spotPair: 'BTC-USDT',
-    settlementSource: 'Binance BTC/USDT',
+    spotPair: 'BTC-USD',
+    settlementSource: 'Chainlink BTC/USD 60s TWAP',
     horizon: 'hourly',
     opensMs: 1_000 * HOUR,
     closesMs: 1_001 * HOUR,
     referenceBasis: 'candle-open',
     referenceTimeframe: '1h',
-    referenceExact: true,
+    referenceExact: false,
     marketId: 'mkt',
     up: { pairKey: 'up', label: 'Up', price: 0.6 },
     down: { pairKey: 'down', label: 'Down', price: 0.4 },
@@ -296,7 +296,7 @@ describe('priceRow', () => {
 
   it('reads the reference off the bar that opens the window', () => {
     // opensMs is exactly the 1000-hour bar; nothing else will do, because the
-    // contract settles on THAT candle's open.
+    // estimate stands in for a price taken at that instant.
     const priced = priceRow(rowFor(), 100, candles, 'ready')
     expect(priced.referenceState).toBe('candle')
     expect(priced.reference).toBeCloseTo(candles[47].open, 9)
@@ -433,12 +433,12 @@ describe('spotPairsOf', () => {
         event('b', { horizon: 'daily', closesMs: now + 120_000 }),
         event('c', {
           asset: 'ETH',
-          spotPair: 'ETH-USDT',
+          spotPair: 'ETH-USD',
           closesMs: now + 180_000,
         }),
       ]),
       now,
     )
-    expect(spotPairsOf(rows)).toEqual(['BTC-USDT', 'ETH-USDT'])
+    expect(spotPairsOf(rows)).toEqual(['BTC-USD', 'ETH-USD'])
   })
 })

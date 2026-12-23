@@ -794,7 +794,7 @@
       "oddsStale": "kursy nieaktualne"
     },
     "oddsStaleTooltip": "Kursy giełdy nie odświeżyły się, więc edge wobec ceny na żywo nie miałby znaczenia.",
-    "referenceApproxTooltip": "Rozliczane na {{source}}. Znak ≈ oznacza odniesienie odczytane z godziny zawierającej jednominutowy wydruk rozliczeniowy giełdy."
+    "referenceApproxTooltip": "Rozliczane na {{source}}. Znak ≈ oznacza szacunek odczytany z ceny spot w chwili otwarcia okna, pokazywany, dopóki giełda nie opublikuje własnej wartości."
   },
   "onboarding": {
     "phase": {
@@ -3669,7 +3669,7 @@
     "riskControls": "Twój dzienny limit strat, licznik transakcji, wielkość pozycji i kill switch, edytowalne tam, gdzie zawierana jest transakcja",
     "categories": "Każda kategoria wydarzeń z liczbą aktywnych kontraktów, więc tablica zawęża się jednym kliknięciem",
     "eventBoard": "Żywe rynki zdarzeń jako karty: pytanie, Tak i Nie w centach, wolumen oraz termin rozliczenia",
-    "cryptoUpDown": "Cykliczne okna w górę lub w dół dla BTC, ETH i SOL na Kalshi i Polymarket, wyceniane względem rynku spot, na którym się rozliczają",
+    "cryptoUpDown": "Cykliczne okna w górę lub w dół dla BTC, ETH i SOL na Kalshi i Polymarket, wyceniane względem bieżącej ceny spot",
     "oddsMovers": "Kontrakty, których prawdopodobieństwo zmieniło się najbardziej dzisiaj, ze zmianą podaną w punktach",
     "resolvingSoon": "Kontrakty najbliższe rozliczeniu, posortowane według czasu, a nie wolumenu",
     "eventHeader": "Pytanie, kiedy i jak się rozstrzyga, oraz prawdopodobieństwo, jakie rynek wycenia właśnie teraz",
@@ -5293,7 +5293,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Krypto W górę/W dół",
-        "tagline": "Każde otwarte okno, względem kursu, na którym się rozlicza.",
+        "tagline": "Każde otwarte okno, względem bieżącej ceny spot.",
         "description": "Cykliczne kontrakty kryptowalutowe obu giełd w jednej tabeli: Kalshi otwiera piętnastominutowe okno na pięciu aktywach, Polymarket godzinowe i dzienne na czterech. Każdy wiersz zawiera odniesienie rozliczeniowe, kurs spot na żywo, odległość między nimi oraz to, co z pozostałego czasu wynika z dyfuzji bez dryfu przy ostatniej zrealizowanej zmienności, dzięki czemu kursy mają do czego być porównane.",
         "menuLabel": "Krypto W górę/W dół"
       },

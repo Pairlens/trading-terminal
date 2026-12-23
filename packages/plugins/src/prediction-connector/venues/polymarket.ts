@@ -108,6 +108,38 @@ export const polymarketMarketConnectorManifest: PluginManifest =
     marketOrders: 'native',
   })
 
+/** Longest the page is held before the parse lets a frame through. */
+const PARSE_SLICE_MS = 8
+
+/**
+ * Gamma events through ccxt's own parsers, registered as they go.
+ *
+ * In slices, because the board repeats this every minute beside a live chart.
+ * A hundred events carry two thousand markets, which took ccxt 400 ms in one
+ * piece: long enough for a price to visibly stop moving.
+ */
+async function parseRawEvents(
+  exchange: PredictionExchangeLike,
+  raw: Array<Record<string, unknown>>,
+): Promise<Array<Record<string, unknown>>> {
+  exchange.markets ??= exchange.createSafeDictionary?.() ?? {}
+  const events: Array<Record<string, unknown>> = []
+  let sliceStart = performance.now()
+  for (const rawEvent of raw) {
+    if (performance.now() - sliceStart > PARSE_SLICE_MS) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      sliceStart = performance.now()
+    }
+    for (const market of exchange.parseEventToMarkets!(rawEvent)) {
+      const handle = market['market']
+      if (typeof handle === 'string') exchange.markets[handle] = market
+    }
+    events.push(exchange.parseEvent!(rawEvent))
+  }
+  exchange.populateOutcomes?.()
+  return events
+}
+
 /**
  * The events browser's cold open.
  *
@@ -132,12 +164,10 @@ export async function browsePolymarketEvents(
   limit: number,
 ): Promise<Array<Record<string, unknown>>> {
   const list = exchange.fetchRawEventsList
-  const parseMarkets = exchange.parseEventToMarkets
-  const parseEvent = exchange.parseEvent
   if (
     typeof list !== 'function' ||
-    typeof parseMarkets !== 'function' ||
-    typeof parseEvent !== 'function'
+    typeof exchange.parseEventToMarkets !== 'function' ||
+    typeof exchange.parseEvent !== 'function'
   ) {
     throw new Error('Polymarket does not publish a browsable event listing')
   }
@@ -147,19 +177,7 @@ export async function browsePolymarketEvents(
     status: 'active',
     sort: 'volume',
   })
-  if (!exchange.markets) {
-    exchange.markets = exchange.createSafeDictionary?.() ?? {}
-  }
-  const events: Array<Record<string, unknown>> = []
-  for (const rawEvent of raw) {
-    for (const market of parseMarkets.call(exchange, rawEvent)) {
-      const handle = market['market']
-      if (typeof handle === 'string') exchange.markets[handle] = market
-    }
-    events.push(parseEvent.call(exchange, rawEvent))
-  }
-  exchange.populateOutcomes?.()
-  return events
+  return parseRawEvents(exchange, raw)
 }
 
 /**
@@ -169,49 +187,47 @@ export async function browsePolymarketEvents(
  * not derivable from the asset — 'btc' and 'eth' are abbreviated, 'solana' and
  * 'xrp' are not — which is the whole reason the slate is declared.
  *
- * Both horizons settle on Binance, and the venue's rules name the candle
- * rather than a price:
+ * Both horizons settle on Chainlink's 60-second average of the asset in US
+ * dollars: Up when the average at the close is at or above the one at the open
+ * (confirmed on all eight series, 2026-12-23). They used to settle on Binance
+ * candles, so the source written here is only the fallback for a market that
+ * does not state its own.
  *
- *  - **Hourly** resolves Up when the CLOSE of the BTC/USDT 1-hour candle
- *    beginning at the titled hour is at or above its OPEN. The open of that
- *    candle is the reference exactly, so a terminal holding the same feed can
- *    state the distance to it without qualification.
- *  - **Daily** compares the 1-MINUTE closes at noon ET on two consecutive
- *    days. The hour that begins at noon ET contains the reference minute but
- *    is not it, so the row is marked inexact and the pane says so.
+ * The opening average is published as `priceToBeat` about two minutes into an
+ * hourly window, and that number is exact. The candle declared below covers the
+ * time before it: spot at the open, close to the average and not it, which is
+ * why it is never marked exact.
+ *
+ * `spotPair` is quoted in USD because the contract is. Over sixty windows that
+ * day Binance's BTC/USDT ran 12 basis points above the published reference and
+ * Kraken's BTC/USD 0.1, so a USDT price beside it would have shown every flat
+ * window as Up.
  */
 const POLYMARKET_UPDOWN_SERIES: Array<UpDownSeriesSpec> = (
   [
-    ['BTC', 'btc', 'BTC-USDT'],
-    ['ETH', 'eth', 'ETH-USDT'],
-    ['SOL', 'solana', 'SOL-USDT'],
-    ['XRP', 'xrp', 'XRP-USDT'],
+    ['BTC', 'btc'],
+    ['ETH', 'eth'],
+    ['SOL', 'solana'],
+    ['XRP', 'xrp'],
   ] as const
-).flatMap(([asset, slug, spotPair]) => [
-  {
+).flatMap(([asset, slug]) =>
+  (
+    [
+      ['hourly', 60 * 60_000],
+      ['daily', 24 * 60 * 60_000],
+    ] as const
+  ).map(([horizon, windowMs]) => ({
     asset,
-    spotPair,
-    horizon: 'hourly' as const,
-    settlementSource: `Binance ${spotPair.replace('-', '/')}`,
-    scope: { series_slug: `${slug}-up-or-down-hourly` },
-    windowMs: 60 * 60_000,
+    spotPair: `${asset}-USD`,
+    horizon,
+    settlementSource: `Chainlink ${asset}/USD 60s TWAP`,
+    scope: { series_slug: `${slug}-up-or-down-${horizon}` },
+    windowMs,
     referenceBasis: 'candle-open' as const,
-    referenceTimeframe: '1h',
-    referenceExact: true,
-  },
-  {
-    asset,
-    spotPair,
-    horizon: 'daily' as const,
-    settlementSource: `Binance ${spotPair.replace('-', '/')}`,
-    scope: { series_slug: `${slug}-up-or-down-daily` },
-    windowMs: 24 * 60 * 60_000,
-    referenceBasis: 'candle-open' as const,
-    // The hour containing the venue's one-minute reference. See above.
     referenceTimeframe: '1h',
     referenceExact: false,
-  },
-])
+  })),
+)
 
 /**
  * One up/down series, through the venue's own listing endpoint.
@@ -221,10 +237,11 @@ const POLYMARKET_UPDOWN_SERIES: Array<UpDownSeriesSpec> = (
  * asked for — with `series_slug` riding along in the params gamma forwards
  * verbatim.
  *
- * Ordering stays the listing default (24 h volume) rather than newest. The
- * window that is TRADING is the busiest one by a wide margin, so volume puts
- * it on the first page; ordering by start date would return the furthest-out
- * placeholders and leave the live contract off the board entirely.
+ * Ordered by end date from now on, so the first row is the window that is
+ * trading. The listing default is volume, which finds the busy window except
+ * just after the hour, when the new one has none yet: on 2026-12-23 XRP's sat
+ * behind tomorrow's placeholders until six minutes past, and the board showed
+ * one of those.
  */
 export async function fetchPolymarketUpDownSeries(
   exchange: PredictionExchangeLike,
@@ -232,12 +249,10 @@ export async function fetchPolymarketUpDownSeries(
   limit: number,
 ): Promise<Array<Record<string, unknown>>> {
   const list = exchange.fetchRawEventsList
-  const parseMarkets = exchange.parseEventToMarkets
-  const parseEvent = exchange.parseEvent
   if (
     typeof list !== 'function' ||
-    typeof parseMarkets !== 'function' ||
-    typeof parseEvent !== 'function'
+    typeof exchange.parseEventToMarkets !== 'function' ||
+    typeof exchange.parseEvent !== 'function'
   ) {
     return []
   }
@@ -246,20 +261,11 @@ export async function fetchPolymarketUpDownSeries(
     ...spec.scope,
     limit,
     status: 'active',
+    order: 'endDate',
+    ascending: true,
+    end_date_min: new Date().toISOString(),
   })
-  if (!exchange.markets) {
-    exchange.markets = exchange.createSafeDictionary?.() ?? {}
-  }
-  const events: Array<Record<string, unknown>> = []
-  for (const rawEvent of raw) {
-    for (const market of parseMarkets.call(exchange, rawEvent)) {
-      const handle = market['market']
-      if (typeof handle === 'string') exchange.markets[handle] = market
-    }
-    events.push(parseEvent.call(exchange, rawEvent))
-  }
-  exchange.populateOutcomes?.()
-  return events
+  return parseRawEvents(exchange, raw)
 }
 
 /**
@@ -309,8 +315,21 @@ export function fromDataApiHistory(response: unknown): {
   }
 }
 
+/** The oldest a gamma answer may be when it reaches a trader. */
+const GAMMA_MAX_AGE_MS = 30_000
+
 /**
- * Point ccxt's price-history call at the route that still answers.
+ * Two transport repairs: a price-history route that still answers, and listings
+ * that are not five minutes old.
+ *
+ * **Listings.** Gamma marks its answers cacheable for five minutes, and both the
+ * browser and the CDN in front of gamma hold it to that. Repeating an address
+ * returned odds up to 280 seconds old on a first request (2026-12-23), and
+ * nothing in the answer says so. The clock goes into the address instead, which
+ * gamma ignores and both caches key on. In steps rather than to the
+ * millisecond, so everyone asking within the same step still shares one answer.
+ *
+ * **Price history.** Point ccxt's call at the route that still answers.
  *
  * Polymarket removed `clob.polymarket.com/prices-history` on 2026-12-11: it
  * answers 410 with no CORS header, which a browser reports as a network
@@ -332,6 +351,20 @@ export function patchPolymarket(
   Base: PolymarketPatchableCtor,
 ): PolymarketPatchableCtor {
   return class PatchedPolymarket extends Base {
+    override request(
+      path: string,
+      api: Array<string>,
+      method: string,
+      params: Record<string, unknown>,
+      config: Record<string, unknown>,
+    ): Promise<unknown> {
+      const fresh =
+        api[0] === 'gamma' && method === 'GET'
+          ? { ...params, _: Math.floor(Date.now() / GAMMA_MAX_AGE_MS) }
+          : params
+      return super.request(path, api, method, fresh, config)
+    }
+
     override async clobPublicGetPricesHistory(
       params: Record<string, unknown> = {},
     ): Promise<unknown> {
