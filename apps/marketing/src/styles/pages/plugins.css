@@ -91,8 +91,13 @@
       visibility: hidden;
       pointer-events: auto;
       cursor: grab;
+      -webkit-user-select: none;
       user-select: none;
       -webkit-user-drag: none;
+      /* Holding a logo must not open the phone's menu for a picture. */
+      -webkit-touch-callout: none;
+      /* Up and down scrolls the page, sideways throws the logo. */
+      touch-action: pan-y pinch-zoom;
       will-change: transform;
     }
     .plug-pile[data-open] > img {

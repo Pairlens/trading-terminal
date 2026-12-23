@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The box tipped out: every logo falls into the first screen and piles up. They
-// can be thrown, a fast pointer pushes them aside, and scrolling rattles them.
+// can be thrown, a fast mouse pushes them aside, and scrolling rattles them.
 // The logos are ordinary images that this file moves; it draws nothing itself,
 // and the loop stops as soon as the last one lies still.
 import type Matter from 'matter-js'
@@ -12,6 +12,16 @@ const INTRODUCTIONS = 3
 /** As wide as the content of a page gets. On a wider screen they fall in the
  * middle and roll outwards, or 76 logos would be one thin row. */
 const WIDEST_DROP = 1440
+/** How far sideways a finger goes before it holds the logo under it. */
+const SIDEWAYS = 8
+/** As fast as a logo leaves the hand, or it would be thrown through a wall. */
+const FASTEST = 34
+/** A sweep across the pile: the speed in px/ms that gives all of its force, the
+ * most force, and how far it reaches to the sides and up. All but the first are
+ * in logos. On a phone the pile is packed tight, so a finger also has to move
+ * what lies on top, or nothing under it could go anywhere. */
+const BY_MOUSE = { full: 4, most: 0.16, wide: 1.25, high: 1.25 }
+const BY_FINGER = { full: 1.6, most: 0.26, wide: 1.5, high: 6 }
 
 export interface Pile {
   shake: () => void
@@ -186,35 +196,83 @@ export function tipOut(
   )
   box.addEventListener(
     'pointerout',
-    () => {
-      if (!held && left === 0) say(-1)
+    ({ pointerType }) => {
+      // A finger that lets go is not one that lost interest.
+      if (!held && left === 0 && pointerType !== 'touch') say(-1)
     },
     { signal },
   )
+  const hush = (n: number) => {
+    clearTimeout(timer)
+    timer = window.setTimeout(() => named === n && say(-1), 1800)
+  }
   box.addEventListener(
     'pointerdown',
     (event) => {
       const n = logoAt(event)
-      if (n < 0) return
+      if (n < 0 || held) return
       interrupt()
       say(n)
-      // A finger scrolls the page, so a touched logo only hops.
       if (event.pointerType === 'touch') {
         hop(n)
-        timer = window.setTimeout(() => named === n && say(-1), 1800)
+        hush(n)
+        reach(n, event)
         return
       }
       event.preventDefault()
-      grab(n, pointAt(event))
+      grab(n, event)
     },
     { signal },
   )
 
-  const grab = (n: number, at: Point) => {
+  /** Follows one mouse or finger until it lets go, wherever it goes. */
+  const track = (
+    { pointerId }: PointerEvent,
+    moved: (event: PointerEvent) => void,
+    ended: (event: PointerEvent) => void,
+  ) => {
+    const over = new AbortController()
+    const until = { signal: AbortSignal.any([signal, over.signal]) }
+    const end = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) return
+      over.abort()
+      ended(event)
+    }
+    window.addEventListener(
+      'pointermove',
+      (event) => event.pointerId === pointerId && moved(event),
+      until,
+    )
+    window.addEventListener('pointerup', end, until)
+    window.addEventListener('pointercancel', end, until)
+    return () => over.abort()
+  }
+
+  // A finger that goes up or down scrolls the page (`touch-action` in the
+  // styles), and the browser cancels it here. One that goes sideways has come
+  // for the logo.
+  const reach = (n: number, start: PointerEvent) => {
+    const stop = track(
+      start,
+      (event) => {
+        const across = Math.abs(event.clientX - start.clientX)
+        const along = Math.abs(event.clientY - start.clientY)
+        if (across < SIDEWAYS || across < along) return
+        stop()
+        if (held) return
+        interrupt()
+        say(n)
+        grab(n, event)
+      },
+      () => {},
+    )
+  }
+
+  const grab = (n: number, start: PointerEvent) => {
     const body = bodies[n]
     bodies.forEach((it) => Sleeping.set(it, false))
     const hand = Constraint.create({
-      pointA: at,
+      pointA: pointAt(start),
       bodyB: body,
       pointB: { x: 0, y: 0 },
       length: 0,
@@ -226,56 +284,58 @@ export function tipOut(
     box.toggleAttribute('data-held', true)
     run()
 
+    const byFinger = start.pointerType === 'touch'
     const inside = (value: number, room: number) =>
       Math.max(size / 2, Math.min(room - size / 2, value))
-    const gone = new AbortController()
-    const until = { signal: AbortSignal.any([signal, gone.signal]) }
-    const drop = () => {
-      gone.abort()
-      Composite.remove(engine.world, hand)
-      held = null
-      box.toggleAttribute('data-held', false)
-      const speed = Math.hypot(body.velocity.x, body.velocity.y)
-      if (speed > 34) {
-        const { x, y } = body.velocity
-        Body.setVelocity(body, { x: (x * 34) / speed, y: (y * 34) / speed })
-      }
-    }
-    window.addEventListener(
-      'pointermove',
+    track(
+      start,
       (event) => {
         const { x, y } = pointAt(event)
         hand.pointA = { x: inside(x, width), y: inside(y, height) }
+        if (byFinger) sweep(event)
       },
-      until,
+      (event) => {
+        Composite.remove(engine.world, hand)
+        held = null
+        box.toggleAttribute('data-held', false)
+        // A swipe is over before the logo is up to speed, so a finger gives it
+        // its own.
+        const { x, y } = byFinger ? pace(event) : body.velocity
+        const speed = Math.hypot(x, y)
+        const most = Math.min(1, FASTEST / (speed || 1))
+        Body.setVelocity(body, { x: x * most, y: y * most })
+        if (byFinger) hush(n)
+      },
     )
-    window.addEventListener('pointerup', drop, until)
-    window.addEventListener('pointercancel', drop, until)
   }
 
   // A fast pass pushes aside whatever is under it.
-  let was: (Point & { time: number }) | null = null
-  const brush = (event: PointerEvent) => {
-    if (event.pointerType === 'touch' || held) return
+  let was: (Point & { time: number; vx: number; vy: number }) | null = null
+  const sweep = (event: PointerEvent) => {
     const to = pointAt(event)
     const time = event.timeStamp
     const from = was
-    was = { ...to, time }
-    if (!from || time === from.time || time - from.time > 80) return
-    const vx = (to.x - from.x) / (time - from.time)
-    const vy = (to.y - from.y) / (time - from.time)
+    const since = from ? time - from.time : Infinity
+    if (since === 0) return
+    was = { ...to, time, vx: 0, vy: 0 }
+    if (!from || since > 80) return
+    const vx = (was.vx = (to.x - from.x) / since)
+    const vy = (was.vy = (to.y - from.y) / since)
     const speed = Math.hypot(vx, vy)
     if (speed < 0.9) return
-    const force = Math.min(1, speed / 4) * size * 0.16
-    const reach = size * 1.25
+    const { full, most, wide, high } =
+      event.pointerType === 'touch' ? BY_FINGER : BY_MOUSE
+    const force = Math.min(1, speed / full) * size * most
     let hit = false
     for (const body of bodies) {
+      if (body === held?.bodyB) continue
       const dx = body.position.x - to.x
       const dy = body.position.y - to.y
       const away = Math.hypot(dx, dy)
-      if (away >= reach) continue
+      const near = Math.hypot(dx / wide, dy / (dy < 0 ? high : wide)) / size
+      if (near >= 1) continue
       hit = true
-      const close = 1 - away / reach
+      const close = 1 - near
       const lift = force * (0.4 + close)
       const side = (vx / speed) * 0.8 + (dx / (away || 1)) * 0.5
       const up = (vy / speed) * 0.5 + (dy / (away || 1)) * 0.4 - 0.55
@@ -289,6 +349,18 @@ export function tipOut(
       )
     }
     if (hit) run()
+  }
+  /** How fast the last sweep was when it ended, in what a body moves by. */
+  const pace = ({ timeStamp }: PointerEvent): Point =>
+    was && timeStamp - was.time < 80
+      ? {
+          x: was.vx * STEP_MS,
+          // A little up, or it would only run into its neighbour.
+          y: (was.vy - Math.abs(was.vx) * 0.4) * STEP_MS,
+        }
+      : { x: 0, y: 0 }
+  const brush = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch' && !held) sweep(event)
   }
   box.parentElement?.addEventListener('pointermove', brush, {
     passive: true,
