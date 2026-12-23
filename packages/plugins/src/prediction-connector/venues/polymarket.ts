@@ -10,6 +10,9 @@
  *   exist as a channel at all. So candles are seeded from `fetchOHLCV` (which
  *   ccxt buckets client-side out of the price-history tape) and carried forward
  *   by aggregating the trade stream, with a periodic REST reconcile.
+ * - **Price history lives on the data host, not the CLOB.** Polymarket retired
+ *   the CLOB route on 2026-12-11 and ccxt still calls it, so the class is
+ *   patched on load. See `patchPolymarket` below.
  * - **Browser-capable.** gamma, clob and data all answer
  *   `access-control-allow-origin: *` (measured 2026-08-15), and a WS handshake
  *   is CORS-exempt, so nothing here is desktop-gated.
@@ -259,15 +262,102 @@ export async function fetchPolymarketUpDownSeries(
   return events
 }
 
+/**
+ * Ambient class so the subclass below can `override` a method (same shape as
+ * `UpbitPatchable` in the spot bridge). Type position only.
+ */
+declare class PolymarketPatchable {
+  clobPublicGetPricesHistory(params?: Record<string, unknown>): Promise<unknown>
+  request(
+    path: string,
+    api: Array<string>,
+    method: string,
+    params: Record<string, unknown>,
+    config: Record<string, unknown>,
+  ): Promise<unknown>
+}
+
+type PolymarketPatchableCtor = new (
+  config: Record<string, unknown>,
+) => PolymarketPatchable
+
+/** ccxt's CLOB price-history request, as the data host's v2 route spells it. */
+export function toDataApiHistoryQuery(
+  params: Record<string, unknown>,
+): Record<string, unknown> {
+  const { market, fidelity, startTs, endTs, ...rest } = params
+  return {
+    token_id: market,
+    start: startTs,
+    end: endTs,
+    // `fidelity` is minutes, `bucket_seconds` is seconds.
+    bucket_seconds: Number(fidelity) * 60,
+    ...rest,
+  }
+}
+
+/** The v2 answer, as the `{history: [{t, p}]}` ccxt's bucketing reads. */
+export function fromDataApiHistory(response: unknown): {
+  history: Array<{ t: unknown; p: unknown }>
+} {
+  const data = (response as { data?: unknown } | null | undefined)?.data
+  const points = Array.isArray(data)
+    ? (data as Array<{ timestamp?: unknown; price?: unknown }>)
+    : []
+  return {
+    history: points.map((point) => ({ t: point.timestamp, p: point.price })),
+  }
+}
+
+/**
+ * Point ccxt's price-history call at the route that still answers.
+ *
+ * Polymarket removed `clob.polymarket.com/prices-history` on 2026-12-11: it
+ * answers 410 with no CORS header, which a browser reports as a network
+ * failure. ccxt's `fetchOHLCV` still calls it (4.5.97, 4.5.98 and master as of
+ * 2026-12-23), and it is the first call behind every Polymarket candle, so
+ * every chart on the venue came up empty.
+ *
+ * Only the transport is replaced. The window ccxt works out carries over
+ * unchanged, because the new route has the same 15-day cap on an explicit
+ * window, and so does its client-side bucketing: the series ends on the latest
+ * tick rather than on a bucket boundary, which is what fills the forming bar.
+ * One page is always enough, since a page holds 10,000 points and we ask for
+ * one point per bar.
+ *
+ * Harmless once ccxt moves to the new route itself: the method overridden here
+ * is then never called, and this can be deleted.
+ */
+export function patchPolymarket(
+  Base: PolymarketPatchableCtor,
+): PolymarketPatchableCtor {
+  return class PatchedPolymarket extends Base {
+    override async clobPublicGetPricesHistory(
+      params: Record<string, unknown> = {},
+    ): Promise<unknown> {
+      const response = await this.request(
+        'v2/prices-history',
+        ['data', 'public'],
+        'GET',
+        toDataApiHistoryQuery(params),
+        { cost: 1 },
+      )
+      return fromDataApiHistory(response)
+    }
+  }
+}
+
 export const polymarketPredictionVenue: PredictionVenueConfig = {
   exchangeId: 'polymarket',
   marketId: 'polymarket',
   displayName: 'Polymarket',
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/prediction/polymarket.js')
+    const Base = (module.default ??
+      module) as unknown as PolymarketPatchableCtor
     return patchPolymarketPositions(
-      (module.default ?? module) as unknown as PredictionExchangeCtor,
-    )
+      patchPolymarket(Base),
+    ) as unknown as PredictionExchangeCtor
   },
   timeframes: [...POLYMARKET_TIMEFRAMES],
   collateral: 'USDC',
