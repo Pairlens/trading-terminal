@@ -230,7 +230,7 @@ function LadderRowView({
 
   if (!quote) {
     return (
-      <tr className="border-b border-border/40 text-xs opacity-55">
+      <tr className="text-xs opacity-55">
         <td className="py-1.5 pr-3">
           <span className="flex items-center gap-1.5">
             <img src={row.iconUrl} alt="" className="size-4 rounded-full" />
@@ -253,9 +253,7 @@ function LadderRowView({
       : null
 
   return (
-    <tr
-      className={cn('border-b border-border/40 text-xs', isBest && 'bg-up/8')}
-    >
+    <tr className={cn('text-xs', isBest && 'bg-up/8')}>
       <td className="py-1.5 pr-3">
         <span className="flex items-center gap-1.5">
           <img src={row.iconUrl} alt="" className="size-4 rounded-full" />
@@ -281,7 +279,7 @@ function LadderRowView({
         </span>
         <span
           className={cn(
-            'block text-[10px]',
+            'block text-[11px]',
             isBest ? 'text-up' : 'text-muted-foreground',
           )}
         >

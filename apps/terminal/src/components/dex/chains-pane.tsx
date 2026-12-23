@@ -231,7 +231,7 @@ function ChainRow({
         )}
       </div>
 
-      <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+      <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
         <span className="flex min-w-0 truncate">
           {reserveUsd !== null ? (
             t('dexChains.liquidityValue', {
@@ -262,12 +262,12 @@ function ChainRow({
 
   if (!row.connected) {
     return (
-      <div className="border-b border-border/40 px-1.5 py-2.5 opacity-55">
+      <div className="px-1.5 py-2.5 opacity-55">
         {body}
         <Link
           to="/plugins"
           search={{ manage: row.connectorPluginId }}
-          className="mt-2 inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+          className="mt-2 inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <Plus className="size-3" />
           {t('dexChains.installConnector')}
@@ -282,7 +282,7 @@ function ChainRow({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'w-full border-b border-border/40 px-1.5 py-2.5 text-left transition-colors hover:bg-well',
+        'w-full px-1.5 py-2.5 text-left transition-colors hover:bg-well',
         // The accent bar eats its own 2px back out of the left pad so the
         // selected row's text stays on the same column as every other row's.
         selected && 'border-l-2 border-l-primary bg-primary/10 pl-1',

@@ -302,7 +302,7 @@ export function OmniSearchPalette({
               key={group.category}
               heading={group.label}
               className={cn(
-                '**:[[cmdk-group-heading]]:font-mono **:[[cmdk-group-heading]]:text-[10px] **:[[cmdk-group-heading]]:font-normal **:[[cmdk-group-heading]]:uppercase **:[[cmdk-group-heading]]:tracking-[.14em]',
+                '**:[[cmdk-group-heading]]:font-mono **:[[cmdk-group-heading]]:text-[11px] **:[[cmdk-group-heading]]:font-normal **:[[cmdk-group-heading]]:uppercase **:[[cmdk-group-heading]]:tracking-[.14em]',
                 // Dim pair rows while a fresh server search is in flight so
                 // held-over results from the previous query read as stale.
                 group.category === 'pairs' &&

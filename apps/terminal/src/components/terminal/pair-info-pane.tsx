@@ -160,12 +160,12 @@ function PairInfoPaneInner({ pairKey }: { pairKey: string }) {
       {/* Header */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold">{overview.name}</span>
-        <Badge variant="outline" className="text-[10px] uppercase">
+        <Badge variant="outline" className="text-[11px]">
           {overview.ticker}
         </Badge>
         <Badge
           variant={overview.active ? 'secondary' : 'destructive'}
-          className="text-[10px]"
+          className="text-[11px]"
         >
           {overview.active ? t('pairInfo.active') : t('pairInfo.delisted')}
         </Badge>
@@ -183,7 +183,7 @@ function PairInfoPaneInner({ pairKey }: { pairKey: string }) {
         <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5">
           {facts.map((fact) => (
             <div key={fact.label} className="flex items-baseline gap-1.5">
-              <span className="text-[11px] text-muted-foreground/70">
+              <span className="text-[11px] text-muted-foreground">
                 {fact.label}
               </span>
               <span className="text-xs font-medium">{fact.value}</span>
@@ -199,7 +199,7 @@ function PairInfoPaneInner({ pairKey }: { pairKey: string }) {
             <Badge
               key={tag}
               variant="outline"
-              className="text-[10px] font-normal text-muted-foreground"
+              className="text-[11px] font-normal text-muted-foreground"
             >
               {tag}
             </Badge>

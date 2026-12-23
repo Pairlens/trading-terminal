@@ -127,7 +127,7 @@ export function MobileTerminalRoot() {
     if (!pluginsReady) {
       return (
         <div className="flex h-svh items-center justify-center bg-background">
-          <Loader2 className="size-6 animate-spin text-muted-foreground/60" />
+          <Loader2 className="size-6 animate-spin text-muted-foreground" />
         </div>
       )
     }

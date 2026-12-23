@@ -126,13 +126,13 @@ export function PluginDetailDialog({
             <div className="min-w-0 flex-1">
               <DialogTitle className="flex items-center gap-2">
                 <span className="truncate">{pluginTitle(manifest)}</span>
-                <span className="shrink-0 text-xs font-normal text-muted-foreground/50">
+                <span className="shrink-0 text-xs font-normal text-muted-foreground">
                   v{manifest.version}
                 </span>
                 {platformBadge && (
                   <Badge
                     variant="outline"
-                    className="shrink-0 text-[10px] text-muted-foreground"
+                    className="shrink-0 text-[11px] text-muted-foreground"
                   >
                     {platformBadge}
                   </Badge>
@@ -180,7 +180,7 @@ export function PluginDetailDialog({
             <Badge
               key={domain}
               variant="secondary"
-              className="text-[10px] font-normal"
+              className="text-[11px] font-normal"
             >
               {domain}
             </Badge>
@@ -201,7 +201,7 @@ export function PluginDetailDialog({
                   <Badge
                     key={panel.id}
                     variant="outline"
-                    className="text-[10px] font-normal"
+                    className="text-[11px] font-normal"
                   >
                     {panel.labelKey
                       ? t(panel.labelKey)
@@ -223,7 +223,7 @@ export function PluginDetailDialog({
                 <Badge
                   key={perm}
                   variant="outline"
-                  className="text-[10px] font-normal"
+                  className="text-[11px] font-normal"
                 >
                   {perm}
                 </Badge>
@@ -241,7 +241,7 @@ export function PluginDetailDialog({
             <p className="text-xs font-medium text-muted-foreground">
               {t('pluginStore.configuration')}
               {hasSavedConfig && (
-                <span className="ml-1.5 inline-block size-1.5 rounded-full bg-emerald-500" />
+                <span className="ml-1.5 inline-block size-1.5 rounded-full bg-up" />
               )}
             </p>
             {configFields.map(([key, field]) => (
@@ -282,7 +282,7 @@ export function PluginDetailDialog({
                 platformBadge
                   ? 'text-muted-foreground'
                   : active
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-up'
                     : 'text-muted-foreground',
               )}
             >

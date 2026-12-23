@@ -161,10 +161,7 @@ export function OddsMoversSkeleton({
   return (
     <div>
       {Array.from({ length: rows }, (_, index) => (
-        <div
-          className="flex flex-col gap-1.5 border-b border-border/40 px-1.5 py-1.5 last:border-0"
-          key={index}
-        >
+        <div className="flex flex-col gap-1.5 px-1.5 py-1.5" key={index}>
           <div className="space-y-1">
             <Shimmer className="h-3 w-full" delayIndex={index} />
             <Shimmer
@@ -205,10 +202,7 @@ export function ResolvingSoonSkeleton({
   return (
     <div>
       {Array.from({ length: rows }, (_, index) => (
-        <div
-          className="flex items-center gap-2.5 border-b border-border/40 px-1.5 py-1.5 last:border-0"
-          key={index}
-        >
+        <div className="flex items-center gap-2.5 px-1.5 py-1.5" key={index}>
           <Shimmer
             className="size-3.5 shrink-0 rounded-full"
             delayIndex={index}

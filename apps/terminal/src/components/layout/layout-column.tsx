@@ -73,7 +73,7 @@ function groupCells(
  * tabular content that would otherwise refuse to shrink.
  */
 const COLUMN_SURFACE =
-  'flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] bg-card p-3'
+  'flex h-full min-w-0 flex-col overflow-hidden rounded-board bg-card p-3'
 
 export const LayoutColumn = memo(function LayoutColumn({
   column,

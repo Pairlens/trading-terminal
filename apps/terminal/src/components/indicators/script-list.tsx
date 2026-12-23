@@ -256,7 +256,7 @@ export function ScriptList({
               />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate">{t('assistant.buildWithAi')}</span>
-                <span className="truncate text-[10px] text-muted-foreground">
+                <span className="truncate text-[11px] text-muted-foreground">
                   {t('assistant.buildWithAiHint')}
                 </span>
               </span>
@@ -303,7 +303,7 @@ export function ScriptList({
                       )}
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate">{example.name}</span>
-                        <span className="truncate text-[10px] text-muted-foreground">
+                        <span className="truncate text-[11px] text-muted-foreground">
                           {example.hint}
                         </span>
                       </span>
@@ -340,7 +340,7 @@ export function ScriptList({
                   that decides what the script can DO — only a strategy can be
                   deployed as a bot, and there was previously nothing on screen
                   that said which kind you were looking at. */}
-              <div className="truncate text-[10px] text-muted-foreground">
+              <div className="truncate text-[11px] text-muted-foreground">
                 {!script.meta
                   ? t('indicatorsPage.kindDraft')
                   : script.meta.strategy
@@ -465,16 +465,16 @@ export function ScriptList({
                 <li key={bot.id} className="flex items-center gap-2">
                   <Bot className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="truncate">{bot.name}</span>
-                  <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+                  <span className="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">
                     {bot.pair} · {bot.timeframe}
                   </span>
                   {bot.mode === 'live' && (
-                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-destructive">
+                    <span className="shrink-0 text-[11px] text-destructive">
                       {t('botsPage.modeLive')}
                     </span>
                   )}
                   {bot.enabled && (
-                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-amber-500">
+                    <span className="shrink-0 text-[11px] text-caution">
                       {t('botsPage.statusRunning')}
                     </span>
                   )}

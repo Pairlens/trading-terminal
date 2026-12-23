@@ -529,7 +529,7 @@ const Legend = memo(function Legend({
         </span>
       ) : null}
       {hiddenRunners > 0 ? (
-        <span className="flex h-[26px] shrink-0 items-center px-1 text-[10px] text-muted-foreground">
+        <span className="flex h-[26px] shrink-0 items-center px-1 text-[11px] text-muted-foreground">
           {t('predictionChart.capped', { count: hiddenRunners })}
         </span>
       ) : null}
@@ -574,7 +574,7 @@ const Spans = memo(function Spans({
           className={cn(
             // 34px tall with a ±5px expanded hit area: 44px without the chips
             // overlapping each other, the same trick the timeframe grid uses.
-            'pl-press relative flex h-[34px] min-w-[38px] items-center justify-center rounded-[10px] font-mono text-[12px] font-semibold after:absolute after:inset-[-5px] after:content-[""]',
+            'pl-press relative flex h-[34px] min-w-[38px] items-center justify-center rounded-chip font-mono text-[12px] font-semibold after:absolute after:inset-[-5px] after:content-[""]',
             win.id === windowId
               ? 'bg-foreground text-background'
               : 'pl-ring-chart text-[color:var(--pl-chart-fg)]',
@@ -587,7 +587,7 @@ const Spans = memo(function Spans({
         </button>
       ))}
       {stackable ? (
-        <div className="pl-ring-chart ml-auto flex items-center gap-0.5 rounded-[10px] p-[2px]">
+        <div className="pl-ring-chart ml-auto flex items-center gap-0.5 rounded-chip p-[2px]">
           {PREDICTION_CHART_VIEWS.map((option) => (
             <button
               key={option.id}
@@ -672,7 +672,7 @@ function TouchReadout({
   return (
     <div className="pl-glass rounded-xl px-2.5 py-1.5 text-[11px]">
       {typeof ts === 'number' ? (
-        <p className="mb-1 font-mono text-[9.5px] text-muted-foreground">
+        <p className="mb-1 font-mono text-[11px] text-muted-foreground">
           {formatTooltipTime(ts, spanMs)}
         </p>
       ) : null}
@@ -711,7 +711,7 @@ function TouchReadout({
         </div>
       ) : null}
       {all.length > rows.length ? (
-        <p className="mt-1 text-[9.5px] text-muted-foreground">
+        <p className="mt-1 text-[11px] text-muted-foreground">
           {t('predictionChart.tooltipCapped', {
             count: all.length - rows.length,
           })}

@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 
+import { TicketRow } from './ticket/ticket-parts'
 import {
   FundingCountdown,
   ratePercent,
@@ -68,23 +69,23 @@ export function FundingEntryRow({
   const longsPay = entry.fundingRate >= 0
 
   return (
-    <div className="flex flex-col gap-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-      <div className="flex items-center justify-between gap-2">
-        <span className="uppercase tracking-[.16em]">
-          {t('terminal.trade.fundingAtEntry')}
-        </span>
+    <>
+      <TicketRow label={t('terminal.trade.fundingAtEntry')}>
         <span className={cn(longsPay ? 'text-down' : 'text-up')}>
           {ratePercent(entry.fundingRate)}
         </span>
-      </div>
-      <div className="flex items-center justify-between gap-2 text-[9.5px]">
-        <span>
-          {longsPay
+      </TicketRow>
+      <TicketRow
+        label={
+          longsPay
             ? t('terminal.trade.fundingLongsPay')
-            : t('terminal.trade.fundingShortsPay')}
+            : t('terminal.trade.fundingShortsPay')
+        }
+      >
+        <span className="font-normal text-muted-foreground">
+          <FundingCountdown toMs={entry.nextFundingMs ?? null} />
         </span>
-        <FundingCountdown toMs={entry.nextFundingMs ?? null} />
-      </div>
-    </div>
+      </TicketRow>
+    </>
   )
 }

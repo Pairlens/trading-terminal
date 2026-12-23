@@ -173,9 +173,9 @@ const STACK_BELOW_PX = 304
 /** The two lines of text: 16px of headline, 14px of detail under it. */
 const ROW_MAIN = 'text-[12px] leading-[16px]'
 const ROW_SUB =
-  'block min-h-[14px] truncate text-[10.5px] leading-[14px] text-muted-foreground'
+  'block min-h-[14px] truncate text-[11px] leading-[14px] text-muted-foreground'
 /** The stacked row's detail lines get a touch more air. */
-const ROW_DETAIL = 'text-[10.5px] leading-[16px] text-muted-foreground'
+const ROW_DETAIL = 'text-[11px] leading-[16px] text-muted-foreground'
 
 /** Stable identity for the three columns that never measure turnover. */
 const EMPTY_TURNOVER: ReadonlyMap<string, number> = new Map()
@@ -527,7 +527,7 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
                 onClick={() => setAmountOpen(true)}
                 title={t('memecoins.quickBuy.amountTitle')}
                 aria-label={t('memecoins.quickBuy.amountTitle')}
-                className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-well px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+                className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-well px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <Zap className="size-2.5 shrink-0" aria-hidden />
                 {quickBuySol}
@@ -594,7 +594,7 @@ function SortChip({
       title={title}
       aria-pressed={active}
       className={cn(
-        'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[.1em] outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
+        'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
         active
           ? 'text-foreground'
           : 'bg-well text-muted-foreground hover:text-foreground',
@@ -660,7 +660,7 @@ function FilterButton({
       title={label}
       aria-label={label}
       className={cn(
-        'inline-flex items-center gap-1 rounded-sm px-1 py-0.5 font-mono text-[10px] leading-none outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
+        'inline-flex items-center gap-1 rounded-sm px-1 py-0.5 font-mono text-[11px] leading-none outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
         count > 0 ? 'text-asset-memecoin-text' : 'text-muted-foreground',
       )}
     >
@@ -898,7 +898,7 @@ function LaunchpadRow({
   // $310M is enormous for a $500M coin and a quiet day for a $14B one.
   const flowFigure =
     stage === 'legendary' ? (
-      <span className="inline-flex items-center justify-end gap-1 text-[10.5px] leading-[14px] text-muted-foreground">
+      <span className="inline-flex items-center justify-end gap-1 text-[11px] leading-[14px] text-muted-foreground">
         <span>{formatMcap(flow ? flow.volumeUsd : null)}</span>
         {turnoverMultiple !== null ? (
           <span
@@ -987,7 +987,7 @@ function LaunchpadRow({
         <span className="flex min-w-0 items-center gap-2">
           {linkedHeadline}
           {stage !== 'graduating' ? (
-            <span className="shrink-0 text-[10.5px] text-muted-foreground">
+            <span className="shrink-0 text-[11px] text-muted-foreground">
               {metric}
             </span>
           ) : null}
@@ -1002,7 +1002,7 @@ function LaunchpadRow({
           >
             {subline}
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
             {holders}
             {socials}
           </span>
@@ -1063,7 +1063,7 @@ function QuickBuyButton({
         // A square bolt on a stacked row, the bolt plus its amount on a wide
         // one: the amount is already in the sort bar, and a narrow column
         // spends its width on the ticker.
-        'relative inline-flex h-7 select-none items-center justify-center gap-0.5 overflow-hidden rounded-md font-mono text-[10.5px] tabular-nums outline-none transition-[opacity,color] focus-visible:ring-1 focus-visible:ring-ring',
+        'relative inline-flex h-7 select-none items-center justify-center gap-0.5 overflow-hidden rounded-md font-mono text-[11px] tabular-nums outline-none transition-[opacity,color] focus-visible:ring-1 focus-visible:ring-ring',
         wide ? 'w-[54px]' : 'w-7',
         'bg-up/10 text-up opacity-60 hover:opacity-100 group-hover/row:opacity-100',
         busy && 'opacity-100',

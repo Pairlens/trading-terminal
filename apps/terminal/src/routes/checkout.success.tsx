@@ -71,7 +71,7 @@ function CheckoutSuccessPage() {
           </span>
         </div>
 
-        <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
+        <p className="text-xs font-medium text-muted-foreground">
           {t('routes.checkoutSuccess.paymentComplete')}
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">

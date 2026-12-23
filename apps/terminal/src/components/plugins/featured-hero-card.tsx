@@ -138,7 +138,7 @@ export function SpotlightHero({
           className="mb-5"
         />
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-primary">
+          <span className="font-mono text-[11px] font-semibold text-primary">
             {t('pluginStore.spotlight', 'Spotlight')}
           </span>
           <span className="size-[5px] rounded-full bg-primary" />

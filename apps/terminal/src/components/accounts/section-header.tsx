@@ -24,12 +24,12 @@ export function SectionHeader({
         <div className="flex items-baseline gap-2.5">
           <SectionEyebrow>{title}</SectionEyebrow>
           {count > 0 && (
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground/60">
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
               {count}
             </span>
           )}
         </div>
-        <p className="mt-1.5 max-w-[62ch] text-xs leading-relaxed text-muted-foreground/80">
+        <p className="mt-1.5 max-w-[62ch] text-xs leading-relaxed text-muted-foreground">
           {description}
         </p>
       </div>

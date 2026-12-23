@@ -113,7 +113,7 @@ function NftItemsInner({
                 className="aspect-square size-auto w-full rounded-lg"
                 imageUrl={item.imageUrl}
               />
-              <div className="mt-1 flex items-baseline justify-between gap-1 font-mono text-[10.5px] tabular-nums">
+              <div className="mt-1 flex items-baseline justify-between gap-1 font-mono text-[11px] tabular-nums">
                 <span className="truncate" title={item.name}>
                   {formatTokenId(item.tokenId)}
                 </span>
@@ -125,7 +125,7 @@ function NftItemsInner({
               </div>
               <div
                 className={cn(
-                  'truncate font-mono text-[10.5px] tabular-nums',
+                  'truncate font-mono text-[11px] tabular-nums',
                   item.listPrice != null
                     ? 'text-down'
                     : 'text-muted-foreground',

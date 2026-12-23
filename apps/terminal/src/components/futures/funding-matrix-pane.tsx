@@ -319,7 +319,7 @@ function VenueHeader({
         'group flex flex-col items-center gap-1 px-1 pb-1 transition-colors',
         PANE_COLUMN_HEADER,
         pending
-          ? 'cursor-default text-muted-foreground/70'
+          ? 'cursor-default text-muted-foreground'
           : 'hover:text-foreground',
         sorted && !pending && 'text-foreground',
       )}

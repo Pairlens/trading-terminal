@@ -4,8 +4,8 @@ import { useEffect } from 'react'
 import { ChevronDown, Wallet } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@pairlens/ui'
 
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +38,8 @@ import { useWalletsStore } from '@/stores/wallets-store'
 
 type WalletSelectorProps = {
   market: string
+  /** Where it stands: a chip on the ground, a well on a column. */
+  className?: string
 }
 
 /**
@@ -52,7 +54,7 @@ export const CHAIN_NAME: Record<WalletChain, string> = {
   bitcoin: 'Bitcoin',
 }
 
-export function WalletSelector({ market }: WalletSelectorProps) {
+export function WalletSelector({ market, className }: WalletSelectorProps) {
   const { t } = useTranslation()
   const { activeWallet, setActiveWallet } = useActiveWallet()
   const credentials = useCredentialsStore((s) => s.credentials)
@@ -146,9 +148,11 @@ export function WalletSelector({ market }: WalletSelectorProps) {
     return (
       <Tooltip>
         <TooltipTrigger
-          render={<Link to="/accounts" className={HEADER_CHIP_MUTED} />}
+          render={
+            <Link to="/accounts" className={cn(HEADER_CHIP_MUTED, className)} />
+          }
         >
-          <Wallet className="size-3" />
+          <Wallet className="size-[15px]" />
           {isDex
             ? t('terminal.wallet.connectWallet')
             : t('terminal.wallet.connectAccount')}
@@ -160,22 +164,20 @@ export function WalletSelector({ market }: WalletSelectorProps) {
 
   const selected = items.find((i) => i.id === activeWallet?.walletId)
 
-  const modeBadge = (mode: string) =>
-    mode === 'live' ? (
-      <Badge
-        variant="outline"
-        className="h-4 border-red-500/30 bg-red-500/10 px-1 text-[9px] text-red-700 dark:text-red-300"
-      >
-        {t('terminal.modeLive', { defaultValue: 'LIVE' })}
-      </Badge>
-    ) : (
-      <Badge
-        variant="outline"
-        className="h-4 border-amber-500/30 bg-amber-500/10 px-1 text-[9px] text-amber-700 dark:text-amber-300"
-      >
-        {t('terminal.modePaper', { defaultValue: 'PAPER' })}
-      </Badge>
-    )
+  // Paper money is cream, the colour of every action in the terminal that
+  // moves none. Live is green, like every one that does.
+  const modeBadge = (mode: string) => (
+    <span
+      className={cn(
+        'inline-flex h-[18px] items-center rounded-[5px] px-1.5 text-[11px] font-semibold',
+        mode === 'live'
+          ? 'bg-up-wash text-up'
+          : 'bg-solid text-solid-foreground',
+      )}
+    >
+      {mode === 'live' ? t('terminal.modeLive') : t('terminal.modePaper')}
+    </span>
+  )
 
   return (
     <DropdownMenu>
@@ -183,14 +185,16 @@ export function WalletSelector({ market }: WalletSelectorProps) {
         <TooltipTrigger
           render={
             <DropdownMenuTrigger
-              render={<button type="button" className={HEADER_CHIP} />}
+              render={
+                <button type="button" className={cn(HEADER_CHIP, className)} />
+              }
             />
           }
         >
-          <Wallet className="size-3" />
+          <Wallet className="size-[15px]" />
           {selected ? (
             <>
-              <span className="max-w-20 truncate">{selected.label}</span>
+              <span className="max-w-28 truncate">{selected.label}</span>
               {'mode' in selected && selected.mode
                 ? modeBadge(selected.mode)
                 : null}
@@ -202,7 +206,7 @@ export function WalletSelector({ market }: WalletSelectorProps) {
                 : t('terminal.wallet.selectAccount')}
             </span>
           )}
-          <ChevronDown className="size-3 text-muted-foreground/55" />
+          <ChevronDown className="size-[13px] text-muted-foreground" />
         </TooltipTrigger>
         <TooltipContent>
           {selected
@@ -243,7 +247,7 @@ export function WalletSelector({ market }: WalletSelectorProps) {
                 {'mode' in item && item.mode ? (
                   modeBadge(item.mode)
                 ) : (
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="font-mono text-[11px] text-muted-foreground">
                     {item.sublabel}
                   </span>
                 )}

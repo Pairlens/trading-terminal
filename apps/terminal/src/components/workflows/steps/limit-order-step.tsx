@@ -70,10 +70,10 @@ export function LimitOrderStep({ id, data }: NodeProps) {
       <div className="mt-2 space-y-1.5">
         {/* Side */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('workflows.steps.sideLabel')}
           </div>
-          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[9px]">
+          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[11px]">
             {sideOptions.map((opt) => (
               <button
                 key={opt.value}
@@ -94,13 +94,13 @@ export function LimitOrderStep({ id, data }: NodeProps) {
 
         {/* Size */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('workflows.steps.sizeLabel')}
           </div>
           <div className="mt-0.5 flex items-center gap-1">
             <input
               type="number"
-              className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+              className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
               value={size}
               onChange={(e) =>
                 handleChange('size', parseFloat(e.target.value) || 0)
@@ -109,7 +109,7 @@ export function LimitOrderStep({ id, data }: NodeProps) {
             <button
               type="button"
               className={cn(
-                'nodrag nopan nowheel h-6 shrink-0 rounded border border-border px-1.5 text-[9px] font-medium transition-colors',
+                'nodrag nopan nowheel h-6 shrink-0 rounded border border-border px-1.5 text-[11px] font-medium transition-colors',
                 sizeMode === 'percent'
                   ? 'bg-accent text-accent-foreground'
                   : 'text-muted-foreground hover:text-foreground',
@@ -130,10 +130,10 @@ export function LimitOrderStep({ id, data }: NodeProps) {
 
         {/* Price Mode */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('workflows.steps.priceLabel')}
           </div>
-          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[9px]">
+          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[11px]">
             {priceModeOptions.map((opt) => (
               <button
                 key={opt.value}
@@ -154,12 +154,12 @@ export function LimitOrderStep({ id, data }: NodeProps) {
 
         {/* Price Value */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('workflows.steps.limitOrder.priceValueLabel')}
           </div>
           <input
             type="number"
-            className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+            className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
             value={priceValue}
             onChange={(e) =>
               handleChange('priceValue', parseFloat(e.target.value) || 0)

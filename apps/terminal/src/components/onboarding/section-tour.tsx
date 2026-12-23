@@ -103,7 +103,7 @@ export function SectionTour({ sectionId }: { sectionId: SectionTourId }) {
         <div className="flex flex-col items-center gap-2.5 px-7 pb-6 pt-5 text-center">
           <div className="flex items-center gap-2">
             <AiOrb size="18px" />
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-primary">
+            <span className="font-mono text-[11px] text-primary">
               {t(tour.eyebrowKey)}
             </span>
           </div>

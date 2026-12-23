@@ -154,7 +154,7 @@ export function AssistantChatWindow({
       // board rather than sitting in it, but it is the same kind of object,
       // and reading as one is what stops it looking like a component from
       // another product parked on top.
-      className="ai-glass ai-aura text-card-foreground relative flex h-[min(660px,calc(100svh-7.5rem))] w-[616px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[14px]"
+      className="ai-glass ai-aura text-card-foreground relative flex h-[min(660px,calc(100svh-7.5rem))] w-[616px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-board"
     >
       {/* Light on the top edge, masked to nothing at both ends so it reads as
           a highlight and not a progress bar. */}
@@ -201,7 +201,7 @@ export function AssistantChatWindow({
           <Button
             variant="ghost"
             size="icon"
-            className="text-muted-foreground hover:text-foreground size-[26px] rounded-[10px]"
+            className="text-muted-foreground hover:text-foreground size-[26px] rounded-chip"
             onClick={onClose}
             aria-label={closeLabel}
           >

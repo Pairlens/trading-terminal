@@ -112,21 +112,21 @@ function TransferRow({ transfer }: { transfer: BridgeTransfer }) {
     transfer.updatedAt - transfer.startedAt > transfer.etaSeconds * 3_000
 
   return (
-    <div className="border-b border-border/40 py-2">
+    <div className="py-2">
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate font-mono text-xs [font-variant-numeric:tabular-nums]">
           {`${formatAmount(transfer.amount)} ${transfer.symbol}`}
         </span>
         <span
           className={cn(
-            'shrink-0 font-mono text-[10px] [font-variant-numeric:tabular-nums]',
+            'shrink-0 font-mono text-[11px] [font-variant-numeric:tabular-nums]',
             overdue ? 'text-[var(--chart-4)]' : 'text-muted-foreground',
           )}
         >
           {elapsed}
         </span>
       </div>
-      <div className="mt-0.5 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+      <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
         <span className="truncate">
           {t('inFlight.route', {
             from: from?.displayName ?? transfer.fromMarket,
@@ -135,7 +135,7 @@ function TransferRow({ transfer }: { transfer: BridgeTransfer }) {
         </span>
         <StatusChip transfer={transfer} />
       </div>
-      <div className="mt-1 flex items-center gap-2 text-[10px]">
+      <div className="mt-1 flex items-center gap-2 text-[11px]">
         {sourceUrl ? (
           <a
             href={sourceUrl}

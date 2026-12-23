@@ -140,7 +140,7 @@ export function ArmLiveDialog({
               </div>
             </div>
 
-            <p className="flex gap-2 text-xs text-amber-500">
+            <p className="flex gap-2 text-xs text-caution">
               <MonitorSmartphone className="mt-px size-3.5 shrink-0" />
               {t('botsPage.armMachineCaveat')}
             </p>
@@ -163,8 +163,8 @@ export function ArmLiveDialog({
             </div>
           </div>
         ) : sealed ? (
-          <div className="grid gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-            <p className="flex gap-2 text-xs text-amber-500">
+          <div className="grid gap-3 rounded-lg border border-transparent bg-well p-3">
+            <p className="flex gap-2 text-xs text-caution">
               <LockKeyhole className="mt-px size-3.5 shrink-0" />
               {t('security.vault.sealed')}
             </p>
@@ -177,8 +177,8 @@ export function ArmLiveDialog({
             </Button>
           </div>
         ) : (
-          <div className="grid gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-            <p className="flex gap-2 text-xs text-amber-500">
+          <div className="grid gap-3 rounded-lg border border-transparent bg-well p-3">
+            <p className="flex gap-2 text-xs text-caution">
               <TriangleAlert className="mt-px size-3.5 shrink-0" />
               {t('botsPage.armNoCredential', { venue: venueLabel })}
             </p>

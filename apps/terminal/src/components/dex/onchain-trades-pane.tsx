@@ -216,7 +216,7 @@ function TradeRow({ trade, market }: { trade: PoolTrade; market: string }) {
     <div
       className={cn(
         GRID,
-        'items-center border-b border-border/40 py-[3px] font-mono text-[11px] [font-variant-numeric:tabular-nums]',
+        'items-center py-[3px] font-mono text-[11px] [font-variant-numeric:tabular-nums]',
         buy ? 'bg-up/5' : 'bg-down/5',
       )}
     >

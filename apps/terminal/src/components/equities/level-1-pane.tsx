@@ -164,7 +164,7 @@ function Level1PaneInner({ pairKey }: { pairKey: string }) {
 
       {range && (
         <div>
-          <div className="mb-1 flex justify-between text-[10px] text-muted-foreground">
+          <div className="mb-1 flex justify-between text-[11px] text-muted-foreground">
             <span className="font-mono tabular-nums">
               {formatPrice(range.low)}
             </span>
@@ -189,7 +189,7 @@ function Level1PaneInner({ pairKey }: { pairKey: string }) {
       <Row label={t('level1.feed')}>{venue.label}</Row>
 
       {/* The honest footnote, not a fake second level. */}
-      <p className="text-[10px] leading-snug text-muted-foreground/80">
+      <p className="text-[11px] leading-snug text-muted-foreground">
         {t('level1.depthNote')}
       </p>
     </div>
@@ -230,7 +230,7 @@ function TradingStatusRow({ status }: { status: TradingStatus }) {
         ) : (
           <span
             className={cn(
-              'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide',
+              'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium',
               status.state === 'halted'
                 ? 'bg-destructive/15 text-destructive'
                 : 'bg-[color-mix(in_oklch,var(--chart-4)_20%,transparent)] text-[var(--chart-4)]',
@@ -244,7 +244,7 @@ function TradingStatusRow({ status }: { status: TradingStatus }) {
         )}
       </div>
       {(status.reason || since) && (
-        <p className="text-[10px] leading-snug text-muted-foreground">
+        <p className="text-[11px] leading-snug text-muted-foreground">
           {status.reason}
           {status.reason && since ? ' · ' : ''}
           {since && t('level1.statusSince', { time: since })}
@@ -272,7 +272,7 @@ function QuoteCard({
         side === 'bid' ? 'bg-up/10' : 'bg-down/10',
       )}
     >
-      <p className="truncate text-[10px] text-muted-foreground">
+      <p className="truncate text-[11px] text-muted-foreground">
         {label}
         {size !== undefined && (
           <span className="ml-1 font-mono tabular-nums">
@@ -301,7 +301,7 @@ function Row({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
       <span>{label}</span>
       <span className={cn('truncate text-foreground', PANE_TABLE_BODY)}>
         {children}

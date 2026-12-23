@@ -175,7 +175,7 @@ export function CopilotPlaceOrderCard({
       <div className="mb-2 flex items-center gap-2">
         <span
           className={cn(
-            'rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide',
+            'rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold',
             isBuy ? 'bg-up/15 text-up' : 'bg-down/15 text-down',
           )}
         >
@@ -241,7 +241,7 @@ export function CopilotPlaceOrderCard({
             )}
           </div>
           {autoApproved && (
-            <div className="mt-1.5 flex items-center justify-between text-[10px] text-muted-foreground">
+            <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Zap className="size-3 text-primary" />
                 {t('copilot.autoApprovedNote', {
@@ -292,12 +292,12 @@ export function CopilotPlaceOrderCard({
             ))}
           </div>
           {mode === 'live' && (
-            <p className="flex items-center gap-1 text-[10px] text-amber-500">
+            <p className="flex items-center gap-1 text-[11px] text-caution">
               <AlertTriangle className="size-3" />
               {t('copilot.liveOrderWarning')}
             </p>
           )}
-          <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground">
+          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
             <Checkbox
               checked={dontAskAgain}
               onCheckedChange={(v) => setDontAskAgain(v === true)}
@@ -345,7 +345,7 @@ export function CopilotPlaceOrderCard({
             </Button>
           </div>
           {confirmGesture === 'hold' && state === 'idle' && (
-            <p className="text-center text-[10px] text-muted-foreground">
+            <p className="text-center text-[11px] text-muted-foreground">
               {t('copilot.holdToConfirm')}
             </p>
           )}

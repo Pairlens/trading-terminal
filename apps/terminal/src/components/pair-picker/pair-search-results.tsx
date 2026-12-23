@@ -202,7 +202,7 @@ function ResultSection({
 }) {
   return (
     <div>
-      <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">
+      <div className="px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
         {label}
       </div>
       {children}
@@ -255,7 +255,7 @@ const PairResultItem = memo(function PairResultItem({
           </span>
         </span>
         {isWatched && (
-          <Star className="mt-0.5 size-3 shrink-0 fill-amber-400 text-amber-400" />
+          <Star className="mt-0.5 size-3 shrink-0 fill-caution text-caution" />
         )}
       </button>
     )
@@ -285,7 +285,7 @@ const PairResultItem = memo(function PairResultItem({
       <TokenIdentityBadge entry={pair} />
       <VenueBadge symbol={pair.symbol} />
       {isWatched && (
-        <Star className="ml-auto size-3 fill-amber-400 text-amber-400" />
+        <Star className="ml-auto size-3 fill-caution text-caution" />
       )}
     </button>
   )

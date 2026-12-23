@@ -166,7 +166,7 @@ export function CategoriesPane() {
               {result?.desktopOnly && <DesktopOnlyBadge />}
               {!result?.desktopOnly && result?.error && (
                 <Badge
-                  className="h-4 shrink-0 px-1.5 text-[10px] text-amber-600 dark:text-amber-400"
+                  className="h-4 shrink-0 px-1.5 text-[11px] text-caution"
                   variant="outline"
                 >
                   {t('predictionCategories.venueError')}
@@ -215,7 +215,7 @@ function CategoryRow({
       ) : (
         <span
           className={cn(
-            'shrink-0 font-mono text-[10px] tabular-nums',
+            'shrink-0 font-mono text-[11px] tabular-nums',
             active ? 'text-primary-foreground/80' : 'text-muted-foreground',
           )}
         >

@@ -41,10 +41,10 @@ export function DiffPanel({ open, onOpenChange, diff }: DiffPanelProps) {
           {diff.addedSteps.map((n) => (
             <div
               key={n.id}
-              className="flex items-center gap-2 rounded bg-emerald-500/10 px-2 py-1 text-xs"
+              className="flex items-center gap-2 rounded bg-up-wash px-2 py-1 text-xs"
             >
-              <Plus className="size-3 text-emerald-500" />
-              <span className="text-emerald-700 dark:text-emerald-400">
+              <Plus className="size-3 text-up" />
+              <span className="text-up">
                 {t('notifications.builder.diff.addedStep', { type: n.type })}
               </span>
             </div>
@@ -54,10 +54,10 @@ export function DiffPanel({ open, onOpenChange, diff }: DiffPanelProps) {
           {diff.removedSteps.map((n) => (
             <div
               key={n.id}
-              className="flex items-center gap-2 rounded bg-red-500/10 px-2 py-1 text-xs"
+              className="flex items-center gap-2 rounded bg-down-wash px-2 py-1 text-xs"
             >
-              <Minus className="size-3 text-red-500" />
-              <span className="text-red-700 dark:text-red-400">
+              <Minus className="size-3 text-down" />
+              <span className="text-down">
                 {t('notifications.builder.diff.removedStep', { type: n.type })}
               </span>
             </div>
@@ -67,10 +67,10 @@ export function DiffPanel({ open, onOpenChange, diff }: DiffPanelProps) {
           {diff.modifiedSteps.map(({ before }) => (
             <div
               key={before.id}
-              className="flex items-center gap-2 rounded bg-amber-500/10 px-2 py-1 text-xs"
+              className="flex items-center gap-2 rounded bg-well px-2 py-1 text-xs"
             >
-              <Pencil className="size-3 text-amber-500" />
-              <span className="text-amber-700 dark:text-amber-400">
+              <Pencil className="size-3 text-caution" />
+              <span className="text-caution">
                 {t('notifications.builder.diff.modifiedStep', {
                   type: before.type,
                 })}
@@ -82,10 +82,10 @@ export function DiffPanel({ open, onOpenChange, diff }: DiffPanelProps) {
           {diff.addedEdges.map((e) => (
             <div
               key={e.id}
-              className="flex items-center gap-2 rounded bg-emerald-500/10 px-2 py-1 text-xs"
+              className="flex items-center gap-2 rounded bg-up-wash px-2 py-1 text-xs"
             >
-              <Cable className="size-3 text-emerald-500" />
-              <span className="text-emerald-700 dark:text-emerald-400">
+              <Cable className="size-3 text-up" />
+              <span className="text-up">
                 {t('notifications.builder.diff.addedConnection')}
               </span>
             </div>
@@ -95,10 +95,10 @@ export function DiffPanel({ open, onOpenChange, diff }: DiffPanelProps) {
           {diff.removedEdges.map((e) => (
             <div
               key={e.id}
-              className="flex items-center gap-2 rounded bg-red-500/10 px-2 py-1 text-xs"
+              className="flex items-center gap-2 rounded bg-down-wash px-2 py-1 text-xs"
             >
-              <Cable className="size-3 text-red-500" />
-              <span className="text-red-700 dark:text-red-400">
+              <Cable className="size-3 text-down" />
+              <span className="text-down">
                 {t('notifications.builder.diff.removedConnection')}
               </span>
             </div>

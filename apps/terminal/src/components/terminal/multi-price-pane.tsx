@@ -167,7 +167,7 @@ function MultiPricePaneInner({
         <Tooltip>
           <TooltipTrigger
             render={
-              <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground" />
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground" />
             }
           >
             {summary.pricedCount}/{quotes.length}
@@ -187,7 +187,7 @@ function MultiPricePaneInner({
                 render={
                   <Badge
                     variant="outline"
-                    className="h-4 gap-1 px-1.5 font-mono text-[10px] tabular-nums"
+                    className="h-4 gap-1 px-1.5 font-mono text-[11px] tabular-nums"
                   />
                 }
               >
@@ -249,7 +249,7 @@ function MultiPricePaneInner({
             render={
               <div
                 className={cn(
-                  'flex items-center gap-1.5 px-1.5 py-1 font-mono text-[10px] tabular-nums',
+                  'flex items-center gap-1.5 px-1.5 py-1 font-mono text-[11px] tabular-nums',
                   arb.edgePct > 0
                     ? '[background-color:color-mix(in_oklch,var(--up)_10%,transparent)]'
                     : 'text-muted-foreground',
@@ -345,7 +345,7 @@ function MultiPricePaneInner({
       <Tooltip>
         <TooltipTrigger
           render={
-            <div className="flex shrink-0 items-center gap-1.5 pt-1.5 text-[10px] text-muted-foreground" />
+            <div className="flex shrink-0 items-center gap-1.5 pt-1.5 text-[11px] text-muted-foreground" />
           }
         >
           <Info className="size-3 shrink-0" />
@@ -492,12 +492,12 @@ const VenueRow = memo(function VenueRow({
           {label}
         </span>
         {isBest && (
-          <span className="shrink-0 rounded-sm bg-up/15 px-1 text-[9px] font-medium uppercase leading-[14px] tracking-wide text-up">
+          <span className="shrink-0 rounded-sm bg-up/15 px-1 text-[11px] font-medium leading-[14px] text-up">
             {t('multiPrice.best')}
           </span>
         )}
         {isWorst && !isBest && (
-          <span className="shrink-0 rounded-sm bg-down/15 px-1 text-[9px] font-medium uppercase leading-[14px] tracking-wide text-down">
+          <span className="shrink-0 rounded-sm bg-down/15 px-1 text-[11px] font-medium leading-[14px] text-down">
             {t('multiPrice.high')}
           </span>
         )}
@@ -506,7 +506,7 @@ const VenueRow = memo(function VenueRow({
             down to "B…", and the name is what the row is for. The price
             column carries no such claim either way, so nothing is lost. */}
         {quote.status === 'stale' && (
-          <span className="hidden shrink-0 text-[9px] uppercase tracking-wide text-muted-foreground/60 @min-[20rem]/pane:inline">
+          <span className="hidden shrink-0 text-[11px] text-muted-foreground @min-[20rem]/pane:inline">
             {t('multiPrice.stale')}
           </span>
         )}
@@ -514,7 +514,7 @@ const VenueRow = memo(function VenueRow({
             socket is real but not live, and the pane must not imply
             otherwise. */}
         {quote.fromSnapshot && quote.last !== null && (
-          <span className="hidden shrink-0 text-[9px] uppercase tracking-wide text-muted-foreground/60 @min-[20rem]/pane:inline">
+          <span className="hidden shrink-0 text-[11px] text-muted-foreground @min-[20rem]/pane:inline">
             {t('multiPrice.delayed')}
           </span>
         )}
@@ -582,7 +582,7 @@ function VenueBlank({ status }: { status: VenueQuote['status'] }) {
 
   if (status === 'desktop-only') {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-normal text-muted-foreground">
+      <span className="inline-flex items-center gap-1 text-[11px] font-normal text-muted-foreground">
         <Monitor className="size-2.5" />
         {t('multiPrice.desktop')}
       </span>
@@ -590,14 +590,14 @@ function VenueBlank({ status }: { status: VenueQuote['status'] }) {
   }
   if (status === 'unlisted') {
     return (
-      <span className="text-[10px] font-normal text-muted-foreground/70">
+      <span className="text-[11px] font-normal text-muted-foreground">
         {t('multiPrice.notListed')}
       </span>
     )
   }
   if (status === 'no-data') {
     return (
-      <span className="text-[10px] font-normal text-muted-foreground/70">
+      <span className="text-[11px] font-normal text-muted-foreground">
         {t('multiPrice.quiet')}
       </span>
     )

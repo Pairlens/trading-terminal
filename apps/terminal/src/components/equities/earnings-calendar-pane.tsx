@@ -194,7 +194,7 @@ function EarningsView({
           variant="outline"
         >
           {SCOPES.map((id) => (
-            <ToggleGroupItem className="h-6 text-[10px]" key={id} value={id}>
+            <ToggleGroupItem className="h-6 text-[11px]" key={id} value={id}>
               {t(`earningsCalendar.scopes.${id}`)}
             </ToggleGroupItem>
           ))}
@@ -378,7 +378,7 @@ function SlotBanner({ count, slot }: { count: number; slot: EarningsSlot }) {
       className={cn(
         'flex items-baseline gap-2 px-1.5 pb-0.5 pt-2',
         PANE_COLUMN_HEADER,
-        'font-normal tracking-[.1em] text-muted-foreground/70',
+        'font-normal tracking-[.1em] text-muted-foreground',
       )}
     >
       {t(`earningsCalendar.slots.${slot}`)}
@@ -432,11 +432,9 @@ function DayHeader({ date, count }: { date: string; count: number }) {
     >
       {label}
       {label !== stamp && (
-        <span className="tracking-normal text-muted-foreground/70">
-          {stamp}
-        </span>
+        <span className="tracking-normal text-muted-foreground">{stamp}</span>
       )}
-      <span className="ml-auto tabular-nums tracking-normal text-muted-foreground/70">
+      <span className="ml-auto tabular-nums tracking-normal text-muted-foreground">
         {count}
       </span>
     </p>
@@ -483,7 +481,7 @@ function EarningsRow({
     <Link
       {...chartLinkProps(target)}
       className={cn(
-        'border-b border-border/40 px-1.5 py-1.5 text-[12px] last:border-0 hover:bg-accent/40',
+        'px-1.5 py-1.5 text-[12px] hover:bg-accent/40',
         EARNINGS_GRID,
       )}
     >
@@ -491,7 +489,7 @@ function EarningsRow({
         {logoUrl ? (
           <img alt="" className="size-6 shrink-0 rounded-full" src={logoUrl} />
         ) : (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-well text-[9px] text-muted-foreground">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-well text-[11px] text-muted-foreground">
             {entry.symbol.slice(0, 2)}
           </span>
         )}
@@ -501,7 +499,7 @@ function EarningsRow({
           </span>
           {subtitle && (
             <span
-              className="block truncate text-[10px] text-muted-foreground"
+              className="block truncate text-[11px] text-muted-foreground"
               title={
                 entry.fiscalDateEnding
                   ? t('earningsCalendar.periodEnded', {
@@ -529,7 +527,7 @@ function EarningsRow({
         {/* No estimate is a stated absence, never a zero: the street publishes
             consensus for the names it covers and nothing for the rest. */}
         {estimate ?? (
-          <span className="text-[10px] text-muted-foreground/60">
+          <span className="text-[11px] text-muted-foreground">
             {t('earningsCalendar.noEstimate')}
           </span>
         )}
@@ -572,7 +570,7 @@ function IpoRow({ entry }: { entry: IpoCalendarEntry }) {
   )
 
   return (
-    <tr className="border-b border-border/40 last:border-0">
+    <tr>
       <td className="py-1.5 pr-3 font-mono text-[11.5px] font-medium">
         {entry.symbol}
       </td>
@@ -586,7 +584,7 @@ function IpoRow({ entry }: { entry: IpoCalendarEntry }) {
         {/* Most of a forward calendar has not priced. That is a stated
             absence, never a $0.00 range. */}
         {range.kind === 'unknown' ? (
-          <span className="text-[10px] text-muted-foreground/60">
+          <span className="text-[11px] text-muted-foreground">
             {t('earningsCalendar.ipo.priceTbd')}
           </span>
         ) : range.kind === 'single' ? (

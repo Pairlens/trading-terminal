@@ -149,10 +149,7 @@ export function OpenInterestSkeleton({
   return (
     <div>
       {Array.from({ length: rows }, (_, index) => (
-        <div
-          className="border-b border-border/40 px-1.5 py-2 last:border-0"
-          key={index}
-        >
+        <div className="px-1.5 py-2" key={index}>
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate font-mono text-[11px] font-semibold text-muted-foreground">
               {bases[index] ?? (
@@ -188,10 +185,7 @@ export function FundingExtremesSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <div>
       {Array.from({ length: rows }, (_, index) => (
-        <div
-          className="flex items-center gap-2.5 border-b border-border/40 px-1.5 py-2 last:border-0"
-          key={index}
-        >
+        <div className="flex items-center gap-2.5 px-1.5 py-2" key={index}>
           <Shimmer
             className="size-4 shrink-0 rounded-full"
             delayIndex={index}

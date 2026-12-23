@@ -24,11 +24,11 @@ import { stepTypeLabelById } from '@/lib/registry-labels'
 function StatusIcon({ status }: { status: StepExecutionResult['status'] }) {
   switch (status) {
     case 'executed':
-      return <CircleCheck className="size-3.5 text-emerald-500" />
+      return <CircleCheck className="size-3.5 text-up" />
     case 'skipped':
       return <CircleMinus className="size-3.5 text-muted-foreground" />
     case 'failed':
-      return <CircleX className="size-3.5 text-red-500" />
+      return <CircleX className="size-3.5 text-down" />
     default:
       return <Circle className="size-3.5 text-muted-foreground" />
   }
@@ -88,12 +88,12 @@ function LiveWorkflowToast({
   const borderColor = isRunning
     ? 'border-primary/30'
     : finalResult?.status === 'completed'
-      ? 'border-emerald-500/30'
+      ? 'border-transparent'
       : finalResult?.status === 'partial'
-        ? 'border-amber-500/30'
+        ? 'border-transparent'
         : finalResult?.status === 'cancelled'
           ? 'border-border'
-          : 'border-red-500/30'
+          : 'border-transparent'
 
   return (
     <motion.div
@@ -123,7 +123,7 @@ function LiveWorkflowToast({
                 {stepTypeLabelById(t, 'workflows', r.stepType, r.stepLabel)}
               </span>
               <span
-                className={`text-[10px] ${
+                className={`text-[11px] ${
                   r.status === 'executed'
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : r.status === 'failed'
@@ -135,7 +135,7 @@ function LiveWorkflowToast({
               </span>
             </div>
             {r.status === 'failed' && r.error && (
-              <p className="ml-5.5 text-[10px] text-red-500">{r.error}</p>
+              <p className="ml-5.5 text-[11px] text-down">{r.error}</p>
             )}
           </motion.div>
         ))}
@@ -149,9 +149,9 @@ function LiveWorkflowToast({
           transition={{ delay: 0.2 }}
           className="mt-2 border-t border-border pt-2"
         >
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {executed > 0 && (
-              <span className="text-emerald-600 dark:text-emerald-400">
+              <span className="text-up">
                 {t('workflows.execution.summaryExecuted', { count: executed })}
               </span>
             )}
@@ -166,7 +166,7 @@ function LiveWorkflowToast({
             {failed > 0 && (
               <>
                 {(executed > 0 || skipped > 0) && <span> · </span>}
-                <span className="text-red-600 dark:text-red-400">
+                <span className="text-down">
                   {t('workflows.execution.summaryFailed', { count: failed })}
                 </span>
               </>

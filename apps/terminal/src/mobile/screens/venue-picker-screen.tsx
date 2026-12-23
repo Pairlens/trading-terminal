@@ -272,7 +272,7 @@ export default memo(function VenuePickerScreen({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="px-4 pb-1 pt-3.5 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+    <h3 className="px-4 pb-1 pt-3.5 text-[11px] font-semibold leading-none text-muted-foreground">
       {children}
     </h3>
   )
@@ -348,7 +348,7 @@ function VenueTags({
 
 function VenueMark({ venue }: { venue: MarketOption }) {
   return (
-    <span className="pl-venue-mark text-[10px]">
+    <span className="pl-venue-mark text-[11px]">
       {venue.iconUrl ? (
         <img alt="" className="size-full object-cover" src={venue.iconUrl} />
       ) : (
@@ -439,7 +439,7 @@ function VenueListingMark({
       {status === 'checking' ? (
         <Loader2
           aria-hidden
-          className="size-3.5 animate-spin text-muted-foreground/70"
+          className="size-3.5 animate-spin text-muted-foreground"
         />
       ) : status === 'listed' ? (
         <Check aria-hidden className="size-3.5 text-up" />

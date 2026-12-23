@@ -5,7 +5,7 @@ import {
   BarChart3,
   Camera,
   CandlestickChart,
-  Clock,
+  ChevronDown,
   Copy,
   Crosshair,
   Download,
@@ -20,7 +20,7 @@ import {
   Minimize2,
   Percent,
   Scaling,
-  Sparkles,
+  SquareFunction,
   TrendingUp,
 } from 'lucide-react'
 
@@ -28,7 +28,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { Button } from '@pairlens/ui/components/ui/button'
+import { cn } from '@pairlens/ui'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import {
   Menubar,
@@ -54,6 +54,7 @@ import type {
   CrosshairMode,
   PriceScaleMode,
 } from '@pairlens/fast-financial-charts/types'
+import { PICK, PICK_ICON, PICK_ON } from '@/components/chrome/picks'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
 import { CompareMenu } from '@/components/terminal/compare-symbol-menu'
@@ -63,10 +64,7 @@ import {
   useKeybindingLabel,
   useKeybindingsVersion,
 } from '@/hooks/use-keybindings'
-import {
-  getCommandLabel,
-  getTimeframeShortcutSummary,
-} from '@/lib/keybindings/store'
+import { getCommandLabel } from '@/lib/keybindings/store'
 import { timeframeCommandId } from '@/lib/keybindings/commands'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 import {
@@ -146,6 +144,9 @@ export const TIMEFRAME_OPTIONS: Array<TimeframeOption> = [
     longKey: 'chart.timeframes.1M',
   },
 ]
+
+/** The six worth a click of their own. The rest are one menu away. */
+const QUICK_TIMEFRAMES = new Set(['1m', '5m', '15m', '1h', '4h', '1d'])
 
 /**
  * The subset of the list a venue can actually draw.
@@ -389,7 +390,6 @@ export function ChartToolbar() {
   // Re-render on rebind so every shortcut label below stays truthful.
   useKeybindingsVersion()
   const indicatorsShortcut = useKeybindingLabel('chart.indicators')
-  const timeframeSummary = getTimeframeShortcutSummary()
 
   const activeChartOption =
     CHART_TYPE_OPTIONS.find((o) => o.value === chartType) ??
@@ -401,22 +401,49 @@ export function ChartToolbar() {
     PRICE_SCALE_MODE_OPTIONS.find((o) => o.value === priceScaleMode) ??
     PRICE_SCALE_MODE_OPTIONS[0]
 
+  const active = TIMEFRAME_OPTIONS.find((o) => o.value === timeframe)
+  const quick = timeframeOptions.filter((o) => QUICK_TIMEFRAMES.has(o.value))
+  const isQuick = quick.some((o) => o.value === timeframe)
+
   return (
-    <div className="flex items-center gap-1 py-0.5">
-      {/* What this chart is of, leading the controls that shape it — and on a
-          multi-chart board, the only place a pane's own symbol can be set. */}
+    // Never wraps and never scrolls the page: on a quarter-width chart the
+    // labels go first, then the row itself scrolls.
+    <div className="no-scrollbar mb-1.5 flex h-8 shrink-0 items-center gap-0.5 overflow-x-auto">
+      {/* What this chart is of, when it is not what the page is of: on a
+          multi-chart board this is the only place a pane's own symbol can be
+          set. */}
       <ChartSymbolChip />
-      <Menubar className="h-6 border-none bg-transparent p-0">
+      <div className="flex gap-0.5 @max-[640px]/pane:hidden">
+        {quick.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={cn(PICK, option.value === timeframe && PICK_ON)}
+            aria-pressed={option.value === timeframe}
+            title={t(option.longKey)}
+            onClick={() => setTimeframe(option.value)}
+          >
+            {option.short}
+          </button>
+        ))}
+      </div>
+      <Menubar className="flex h-auto gap-0.5 rounded-none border-0 bg-transparent p-0">
         {/* Timeframe */}
         <MenubarMenu>
           <Tooltip>
             <TooltipTrigger
-              render={<MenubarTrigger className="gap-1 font-mono text-xs" />}
+              render={
+                <MenubarTrigger
+                  className={cn(PICK, 'px-2', !isQuick && PICK_ON)}
+                />
+              }
             >
-              <Clock className="size-3.5" />
-              {TIMEFRAME_OPTIONS.find((o) => o.value === timeframe)?.short ??
-                timeframe}
-              <ShortcutHint keys={timeframeSummary} />
+              {/* On a wide pane the row already names the interval, so the
+                  menu is only the way to the other five. */}
+              <span className={cn(isQuick && '@min-[640px]/pane:hidden')}>
+                {active?.short ?? timeframe}
+              </span>
+              <ChevronDown className="size-[13px]" />
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.timeframe')}</TooltipContent>
           </Tooltip>
@@ -448,11 +475,11 @@ export function ChartToolbar() {
         {/* Chart type */}
         <MenubarMenu>
           <Tooltip>
-            <TooltipTrigger
-              render={<MenubarTrigger className="gap-1 text-xs" />}
-            >
-              <activeChartOption.icon className="size-3.5" />
-              {t(activeChartOption.labelKey)}
+            <TooltipTrigger render={<MenubarTrigger className={PICK} />}>
+              <activeChartOption.icon className="size-4" />
+              <span className="max-w-32 truncate @max-[560px]/pane:hidden">
+                {t(activeChartOption.labelKey)}
+              </span>
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.chartType')}</TooltipContent>
           </Tooltip>
@@ -499,15 +526,82 @@ export function ChartToolbar() {
             </MenubarRadioGroup>
           </MenubarContent>
         </MenubarMenu>
+      </Menubar>
 
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              className={PICK}
+              onClick={() => setIndicatorPaletteOpen(true)}
+            />
+          }
+        >
+          <SquareFunction className="size-4" />
+          <span className="@max-[560px]/pane:hidden">
+            {t('chart.toolbar.indicators')}
+          </span>
+          <ShortcutHint keys={indicatorsShortcut} />
+        </TooltipTrigger>
+        <TooltipContent>
+          {t('chart.toolbar.addIndicator')}{' '}
+          {indicatorsShortcut ? <Kbd>{indicatorsShortcut}</Kbd> : null}
+        </TooltipContent>
+      </Tooltip>
+
+      <Menubar className="flex h-auto gap-0.5 rounded-none border-0 bg-transparent p-0">
+        <CompareMenu />
+      </Menubar>
+
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              className={cn(PICK, replayActive && PICK_ON)}
+              aria-pressed={replayActive}
+              onClick={() => (replayActive ? exitReplay() : startReplay())}
+            />
+          }
+        >
+          <History className="size-4" />
+          <span className="@max-[760px]/pane:hidden">
+            {t('chart.replay.title')}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{t('chart.replay.tooltip')}</TooltipContent>
+      </Tooltip>
+
+      <span className="flex-1" />
+
+      {/* How the chart is drawn, and ways to take it with you. Icons only:
+          each is set once and left alone. */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              className={cn(PICK_ICON, showBidAsk && PICK_ON)}
+              aria-label={t('chart.toolbar.bidAsk')}
+              aria-pressed={showBidAsk}
+              onClick={() => setShowBidAsk(!showBidAsk)}
+            />
+          }
+        >
+          <Equal />
+        </TooltipTrigger>
+        <TooltipContent>{t('chart.toolbar.bidAskTooltip')}</TooltipContent>
+      </Tooltip>
+      <Menubar className="flex h-auto gap-0.5 rounded-none border-0 bg-transparent p-0">
         {/* Crosshair */}
         <MenubarMenu>
           <Tooltip>
             <TooltipTrigger
-              render={<MenubarTrigger className="gap-1 text-xs" />}
+              aria-label={t('chart.toolbar.crosshairMode')}
+              render={<MenubarTrigger className={PICK_ICON} />}
             >
-              <activeCrosshairOption.icon className="size-3.5" />
-              {t(activeCrosshairOption.labelKey)}
+              <activeCrosshairOption.icon />
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.crosshairMode')}</TooltipContent>
           </Tooltip>
@@ -534,9 +628,12 @@ export function ChartToolbar() {
         <MenubarMenu>
           <Tooltip>
             <TooltipTrigger
-              render={<MenubarTrigger className="gap-1 text-xs" />}
+              render={
+                <MenubarTrigger
+                  className={cn(PICK, 'px-2 font-mono text-xs')}
+                />
+              }
             >
-              <activePriceScaleOption.icon className="size-3.5" />
               {activePriceScaleOption.shortLabel}
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.priceScale')}</TooltipContent>
@@ -568,16 +665,14 @@ export function ChartToolbar() {
           </MenubarContent>
         </MenubarMenu>
 
-        {/* Compare symbols */}
-        <CompareMenu />
-
         {/* Screenshot */}
         <MenubarMenu>
           <Tooltip>
             <TooltipTrigger
-              render={<MenubarTrigger className="gap-1 text-xs" />}
+              aria-label={t('chart.toolbar.screenshot')}
+              render={<MenubarTrigger className={PICK_ICON} />}
             >
-              <Camera className="size-3.5" />
+              <Camera />
             </TooltipTrigger>
             <TooltipContent>{t('chart.toolbar.screenshot')}</TooltipContent>
           </Tooltip>
@@ -597,24 +692,43 @@ export function ChartToolbar() {
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
-
-      {/* Export chart data (CSV) — one click to the dialog rather than a
-          one-item menu next to the screenshot's. */}
       <Tooltip>
         <TooltipTrigger
           render={
-            <Button
-              size="sm"
-              variant="ghost"
-              className="size-6 p-0"
+            <button
+              type="button"
+              className={PICK_ICON}
               aria-label={t('chart.toolbar.exportData')}
               onClick={() => setExportDataOpen(true)}
             />
           }
         >
-          <FileSpreadsheet className="size-3.5" />
+          <FileSpreadsheet />
         </TooltipTrigger>
         <TooltipContent>{t('chart.toolbar.exportData')}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              className={PICK_ICON}
+              aria-label={
+                isFullscreen
+                  ? t('chart.toolbar.exitFullscreen')
+                  : t('chart.toolbar.fullscreen')
+              }
+              onClick={() => setIsFullscreen(!isFullscreen)}
+            />
+          }
+        >
+          {isFullscreen ? <Minimize2 /> : <Maximize2 />}
+        </TooltipTrigger>
+        <TooltipContent>
+          {isFullscreen
+            ? t('chart.toolbar.exitFullscreen')
+            : t('chart.toolbar.fullscreen')}
+        </TooltipContent>
       </Tooltip>
 
       <ChartExportDataDialog
@@ -625,95 +739,6 @@ export function ChartToolbar() {
         market={market}
         timeframe={timeframe}
       />
-
-      {/* Indicators button */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-6 gap-1 text-xs"
-              onClick={() => setIndicatorPaletteOpen(true)}
-            />
-          }
-        >
-          <Sparkles className="size-3.5" />
-          {t('chart.toolbar.indicators')}
-          <ShortcutHint keys={indicatorsShortcut} />
-        </TooltipTrigger>
-        <TooltipContent>
-          {t('chart.toolbar.addIndicator')}{' '}
-          {indicatorsShortcut ? (
-            <Kbd className="ml-1.5">{indicatorsShortcut}</Kbd>
-          ) : null}
-        </TooltipContent>
-      </Tooltip>
-
-      {/* Bar replay toggle */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              size="sm"
-              variant={replayActive ? 'secondary' : 'ghost'}
-              className="h-6 gap-1 text-xs"
-              aria-pressed={replayActive}
-              onClick={() => (replayActive ? exitReplay() : startReplay())}
-            />
-          }
-        >
-          <History className="size-3.5" />
-          {t('chart.replay.title')}
-        </TooltipTrigger>
-        <TooltipContent>{t('chart.replay.tooltip')}</TooltipContent>
-      </Tooltip>
-
-      {/* Bid/Ask quote lines toggle (TradingView "Bid and Ask") */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              size="sm"
-              variant={showBidAsk ? 'secondary' : 'ghost'}
-              className="h-6 gap-1 text-xs"
-              aria-pressed={showBidAsk}
-              onClick={() => setShowBidAsk(!showBidAsk)}
-            />
-          }
-        >
-          <Equal className="size-3.5" />
-          {t('chart.toolbar.bidAsk')}
-        </TooltipTrigger>
-        <TooltipContent>{t('chart.toolbar.bidAskTooltip')}</TooltipContent>
-      </Tooltip>
-
-      <div className="flex-1" />
-
-      {/* Fullscreen toggle */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              size="sm"
-              variant="ghost"
-              className="size-6 p-0"
-              onClick={() => setIsFullscreen(!isFullscreen)}
-            />
-          }
-        >
-          {isFullscreen ? (
-            <Minimize2 className="size-3.5" />
-          ) : (
-            <Maximize2 className="size-3.5" />
-          )}
-        </TooltipTrigger>
-        <TooltipContent>
-          {isFullscreen
-            ? t('chart.toolbar.exitFullscreen')
-            : t('chart.toolbar.fullscreen')}
-        </TooltipContent>
-      </Tooltip>
     </div>
   )
 }

@@ -518,7 +518,7 @@ export function MarketsPane() {
       <section ref={scrollContainerRef} className="flex-1 overflow-auto">
         {showLoader ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Loader2 className="mb-3 size-6 animate-spin text-muted-foreground/60" />
+            <Loader2 className="mb-3 size-6 animate-spin text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               {t('markets.loading')}
             </p>
@@ -795,7 +795,7 @@ export function MarketsPane() {
             <div ref={sentinelRef} className="h-1" />
             {isFetchingNextPage && (
               <div className="flex justify-center py-4">
-                <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+                <Loader2 className="size-5 animate-spin text-muted-foreground" />
               </div>
             )}
           </>
@@ -870,7 +870,7 @@ function MarketsRail({
             {t('markets.searchPairs', { count: total })}
           </span>
           {searchShortcut ? (
-            <Kbd className="shrink-0 text-[9.5px]">{searchShortcut}</Kbd>
+            <Kbd className="shrink-0 text-[11px]">{searchShortcut}</Kbd>
           ) : null}
         </button>
 
@@ -884,7 +884,7 @@ function MarketsRail({
               aria-pressed={activeCategory === cat.id}
               onClick={() => onCategoryChange(cat.id)}
               className={cn(
-                'shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-medium transition-colors',
+                'shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors',
                 activeCategory === cat.id
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-well hover:bg-accent/50',
@@ -899,7 +899,7 @@ function MarketsRail({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <div className="flex items-center justify-center py-10">
-            <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+            <Loader2 className="size-5 animate-spin text-muted-foreground" />
           </div>
         ) : rows.length === 0 ? (
           <div className="py-10 text-center">
@@ -956,7 +956,7 @@ const PairRailRow = memo(function PairRailRow({
 }) {
   return (
     <Link
-      className="flex items-center gap-2 border-b border-border/40 px-1.5 py-1.5 transition-colors hover:bg-accent/40"
+      className="flex items-center gap-2 px-1.5 py-1.5 transition-colors hover:bg-accent/40"
       {...chartLinkProps(entryToMarketRef(pair, market))}
       onClick={() => onNavigate(pair)}
     >
@@ -965,7 +965,7 @@ const PairRailRow = memo(function PairRailRow({
         quote={pair.quote}
         assetClass={pair.assetClass}
         size="sm"
-        className="size-[18px] text-[8px]"
+        className="size-[18px] text-[11px]"
       />
       <div className="min-w-0 flex-1">
         <PairSymbol
@@ -973,7 +973,7 @@ const PairRailRow = memo(function PairRailRow({
           assetClass={pair.assetClass}
           className="block truncate text-[11.5px]"
         />
-        <p className="truncate text-[10px] text-muted-foreground">
+        <p className="truncate text-[11px] text-muted-foreground">
           {pair.name}
         </p>
       </div>
@@ -1019,9 +1019,7 @@ const PairTableRow = memo(function PairTableRow({
           <Star
             className={cn(
               'size-3.5',
-              isWatched
-                ? 'fill-amber-400 text-amber-400'
-                : 'text-muted-foreground',
+              isWatched ? 'fill-caution text-caution' : 'text-muted-foreground',
             )}
           />
         </Button>
@@ -1067,7 +1065,7 @@ const PairTableRow = memo(function PairTableRow({
       <TableCell className="hidden @min-[40rem]/pane:table-cell">
         <div className="flex flex-wrap gap-1">
           {categoryLabels.map((cat) => (
-            <Badge key={cat.id} variant="secondary" className="text-[10px]">
+            <Badge key={cat.id} variant="secondary" className="text-[11px]">
               {t(`markets.category.${cat.id}`, cat.label)}
             </Badge>
           ))}
@@ -1142,7 +1140,7 @@ const PairCard = memo(function PairCard({
         />
         <div className="mt-1.5 flex flex-wrap gap-1">
           {categoryLabels.map((cat) => (
-            <Badge key={cat.id} variant="secondary" className="text-[10px]">
+            <Badge key={cat.id} variant="secondary" className="text-[11px]">
               {t(`markets.category.${cat.id}`, cat.label)}
             </Badge>
           ))}
@@ -1161,9 +1159,7 @@ const PairCard = memo(function PairCard({
           <Star
             className={cn(
               'size-3.5',
-              isWatched
-                ? 'fill-amber-400 text-amber-400'
-                : 'text-muted-foreground',
+              isWatched ? 'fill-caution text-caution' : 'text-muted-foreground',
             )}
           />
         </Button>

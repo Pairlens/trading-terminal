@@ -36,13 +36,13 @@ export function VaultSealedBanner() {
 
   return (
     <>
-      <div className="flex items-start gap-3 border-b border-amber-500/25 bg-amber-500/10 px-4 py-2.5">
-        <LockKeyhole className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+      <div className="flex items-start gap-3 border-b border-transparent bg-well px-4 py-2.5">
+        <LockKeyhole className="mt-0.5 size-4 shrink-0 text-caution" />
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-amber-900 dark:text-amber-100">
+          <p className="text-[13px] font-medium text-caution">
             {t('security.vault.sealedBanner', { count: parked.length })}
           </p>
-          <p className="text-xs leading-relaxed text-amber-800/80 dark:text-amber-200/80">
+          <p className="text-xs leading-relaxed text-caution">
             {t('security.vault.botsPausedBody')}
           </p>
         </div>
@@ -52,7 +52,7 @@ export function VaultSealedBanner() {
         <button
           type="button"
           aria-label={t('common.dismiss', 'Dismiss')}
-          className="text-amber-700/70 transition-colors hover:text-amber-900 dark:text-amber-300/70 dark:hover:text-amber-100"
+          className="text-caution transition-colors hover:text-caution"
           onClick={dismiss}
         >
           <X className="size-3.5" />

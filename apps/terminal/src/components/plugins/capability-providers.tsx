@@ -330,10 +330,10 @@ export function CapabilityProviders() {
       <div className="space-y-6">
         {rows.map((domain) => (
           <section key={domain.id}>
-            <h3 className="mb-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <h3 className="mb-2 px-1 text-xs font-medium text-muted-foreground">
               {capabilityDomainLabel(t, domain)}
             </h3>
-            <div className="divide-y divide-(--pane-rule) overflow-hidden rounded-[14px] bg-card">
+            <div className="divide-y divide-(--pane-rule) overflow-hidden rounded-board bg-card">
               {domain.capabilities.map((row) => (
                 <CapabilityRowView
                   key={row.meta.id}
@@ -403,7 +403,7 @@ function CapabilityRowView({
             </div>
           ) : activeCount === 0 ? (
             <div className="flex items-center gap-2.5">
-              <span className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+              <span className="flex items-center gap-1.5 text-xs text-caution">
                 <CircleAlert className="size-3.5" />
                 {providers.every((p) => p.inactiveHint !== null)
                   ? providers.length === 1
@@ -436,26 +436,26 @@ function CapabilityRowView({
           )}
 
           {pinned && pinnedActive && (
-            <span className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400">
+            <span className="flex items-center gap-1 text-[11px] text-up">
               <Pin className="size-2.5 fill-current" />
               {t('pluginStore.pinnedActiveNote')}
             </span>
           )}
           {pinned && !pinnedActive && (
-            <span className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400">
+            <span className="flex items-center gap-1 text-[11px] text-caution">
               <CircleAlert className="size-2.5" />
               {t('pluginStore.pinnedInactiveNote')}
             </span>
           )}
           {!pinned && row.autoChain.length > 1 && (
-            <span className="max-w-72 truncate text-[10px] text-muted-foreground">
+            <span className="max-w-72 truncate text-[11px] text-muted-foreground">
               {t('pluginStore.autoOrderLabel', {
                 chain: formatChain(row.autoChain, t),
               })}
             </span>
           )}
           {!pinned && row.autoName === null && activeCount > 0 && (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               {t('pluginStore.resolvedPerMarket')}
             </span>
           )}
@@ -468,7 +468,7 @@ function CapabilityRowView({
             <ChevronRight className="size-3.5 transition-transform group-data-[panel-open]:rotate-90" />
             {t('pluginStore.marketOverrides')}
             {row.marketPinCount > 0 && (
-              <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">
+              <Badge variant="secondary" className="h-4 px-1.5 text-[11px]">
                 {t('pluginStore.pinnedCountBadge', {
                   count: row.marketPinCount,
                 })}
@@ -482,10 +482,10 @@ function CapabilityRowView({
                   key={marketRow.market}
                   className="flex items-center justify-between gap-3 px-2 py-1"
                 >
-                  <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide">
+                  <span className="flex items-center gap-1.5 text-xs font-medium">
                     {marketRow.market}
                     {marketRow.pinnedId !== null && (
-                      <Pin className="size-2.5 fill-current text-emerald-500" />
+                      <Pin className="size-2.5 fill-current text-up" />
                     )}
                   </span>
                   <ProviderSelect

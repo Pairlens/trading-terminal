@@ -141,7 +141,7 @@ export function TokenImageLightbox({
                 >
                   <span className="truncate">{token.symbol}</span>
                   {token.launchpad ? (
-                    <span className="shrink-0 rounded-md bg-well px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
+                    <span className="shrink-0 rounded-md bg-well px-1.5 py-0.5 font-mono text-[11px] font-normal text-muted-foreground">
                       {token.launchpad}
                     </span>
                   ) : null}
@@ -185,7 +185,7 @@ export function TokenImageLightbox({
             </motion.div>
 
             <p
-              className="mt-3 break-all font-mono text-[10.5px] leading-snug text-muted-foreground"
+              className="mt-3 break-all font-mono text-[11px] leading-snug text-muted-foreground"
               title={token.address}
             >
               {token.address}

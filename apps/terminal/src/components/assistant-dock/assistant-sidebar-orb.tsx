@@ -1,31 +1,25 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// ── The orb, docked in the nav rail ──────────────────────────────────
+// ── The assistant, on the nav rail ───────────────────────────────────
 //
-// The quiet placement. The rail is 60px wide, so the suggestion cannot
-// sit beside the orb the way it does when floating: it flies out to the
-// right instead, on hover, on keyboard focus, or unprompted whenever
-// the assistant is actually working.
+// A solid iris bubble, third from the top. The rail is 60px wide, so its line
+// cannot sit beside it the way it does in the other two placements: it flies
+// out to the right instead, on hover, on keyboard focus, or unprompted
+// whenever the assistant is actually working.
 //
-// That last case is the point of the whole component. Docked here the
-// orb is easy to forget, so a run in progress has to announce itself
-// without being asked, at least until the window is open. Open, the
-// window is the thing doing the reporting.
-//
-// Open, this orb also detaches: it opens into a ring and quiets down,
-// so the rail reads as the socket the assistant came out of rather than
-// a second copy of the one in the panel header.
+// That last case is the point of the whole component. A mark this small is
+// easy to forget, so a run in progress has to announce itself without being
+// asked, at least until the window is open. Open, the window does the
+// reporting.
 
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
-import { ShimmeringText } from '@pairlens/ui/components/ui/shimmering-text'
-import {
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@pairlens/ui/components/ui/sidebar'
-import { RAIL_ITEM, RAIL_ITEM_SLOT } from '@/components/chrome/rail-chrome'
+import { cn } from '@pairlens/ui'
+import { Kbd } from '@pairlens/ui/components/ui/kbd'
+
+import { AssistantMark } from './assistant-mark'
+import { RAIL_ITEM } from '@/components/chrome/rail-chrome'
 import { ShortcutHint } from '@/components/shortcut-hints'
 import { useKeybindingLabel } from '@/hooks/use-keybindings'
 import { useAssistantPlacement } from '@/lib/assistant-core/placement'
@@ -83,76 +77,67 @@ export function AssistantSidebarOrb({
   shortcut,
   onClick,
 }: AssistantSidebarOrbProps) {
-  const { t } = useTranslation()
-
   // A run only announces itself out here while the window is away. Open, the
   // window is anchored right beside this rail and already carries the status,
   // so an unprompted flyout would be the same sentence twice, one of them
-  // under the panel.
+  // under the window.
   const announceBusy = busy && !open
 
-  // The one rail item whose spine is not a section hue: open means the
-  // assistant is in the window, and the AI speaks in the magic palette
-  // wherever it appears.
   return (
-    <SidebarMenuItem
-      className={`group/assistant ${RAIL_ITEM_SLOT} [--rail-spine:var(--magic-1)]`}
-    >
-      <SidebarMenuButton
+    <div className="group/assistant relative">
+      <button
+        type="button"
         data-assistant-orb=""
         aria-label={open ? closeLabel : openLabel}
         aria-expanded={open}
         className={RAIL_ITEM}
-        isActive={open}
         onClick={onClick}
-        type="button"
       >
-        {/* Marked for the chat window's transform origin: the panel flies
-            out of the glyph, not out of the rail button around it. */}
-        <span data-assistant-orb-core="" className="flex">
-          <AiOrb
-            size="20px"
-            animationDuration={15}
-            // Open means the AI is in the window, not in the rail: the orb
-            // hollows out and quiets down rather than mirroring the one in
-            // the panel header.
-            state={open ? 'detached' : busy ? 'thinking' : 'idle'}
-          />
+        {/* Marked for the chat window's transform origin: the window grows out
+            of the bubble, not out of the button around it. While it is out,
+            the rail keeps the bubble faded: this is where it goes back to. */}
+        <span
+          data-assistant-orb-core=""
+          className={cn(
+            'flex transition-[opacity,transform] duration-200',
+            open
+              ? 'scale-90 opacity-35'
+              : 'group-hover/assistant:scale-110 motion-reduce:transform-none',
+          )}
+        >
+          <AssistantMark busy={busy && !open} />
         </span>
-        <span className="sr-only">{t('assistantDock.title')}</span>
-        {/* Every other item in the rail advertises its chord on hold-⌘; the
-            orb was the one that did not, which is most of why the shortcut
-            read as missing. */}
         <ShortcutHint keys={shortcut ?? ''} />
-      </SidebarMenuButton>
+      </button>
 
-      {/* Flies out over the content rather than widening the rail, which
-          would reflow every pane behind it. Never interactive: this is a
-          label, and the click target is the orb itself. */}
+      {/* Flies out over the content rather than widening the rail, which would
+          reflow every pane behind it. Never interactive: this is a line it
+          says, and the click target is the bubble itself. */}
       <AnimatePresence>
-        {label ? (
+        {label && !open ? (
           <motion.div
             aria-hidden
-            initial={{ opacity: 0, x: -4 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -4 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-            className={
-              announceBusy
-                ? 'pointer-events-none absolute top-1/2 left-[calc(100%+0.5rem)] z-50 -translate-y-1/2'
-                : 'pointer-events-none absolute top-1/2 left-[calc(100%+0.5rem)] z-50 hidden -translate-y-1/2 group-hover/assistant:block group-focus-within/assistant:block'
-            }
+            initial={{ opacity: 0, x: -6, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -6, scale: 0.96 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className={cn(
+              'pointer-events-none absolute top-1/2 left-11 z-50 origin-left -translate-y-1/2',
+              !announceBusy &&
+                'hidden group-focus-within/assistant:block group-hover/assistant:block',
+            )}
           >
-            <span className="ai-glass-pill text-muted-foreground block max-w-[26ch] truncate rounded-[10px] px-2.5 py-1 text-xs">
-              {announceBusy ? (
-                <ShimmeringText text={label} duration={1.6} />
-              ) : (
-                label
-              )}
+            <span className="flex h-[34px] items-center gap-2.5 rounded-[17px_17px_17px_5px] bg-field-iris pr-3 pl-3.5 text-[13px] font-semibold whitespace-nowrap text-ink shadow-lg">
+              <span className="max-w-[34ch] truncate">{label}</span>
+              {shortcut && !announceBusy ? (
+                <Kbd className="[&>kbd]:bg-ink [&>kbd]:text-white [&>kbd]:shadow-[0_2px_0_rgb(20_17_13/0.42)]">
+                  {shortcut}
+                </Kbd>
+              ) : null}
             </span>
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </SidebarMenuItem>
+    </div>
   )
 }

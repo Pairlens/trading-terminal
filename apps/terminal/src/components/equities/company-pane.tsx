@@ -114,14 +114,14 @@ function CompanyPaneInner({ pairKey }: { pairKey: string }) {
           <img alt="" className="size-6 shrink-0 rounded-full" src={logoUrl} />
         ) : (
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-well">
-            <Building2 className="size-3.5 text-muted-foreground/70" />
+            <Building2 className="size-3.5 text-muted-foreground" />
           </span>
         )}
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-[12.5px] font-semibold">
             {ticker}
             {mic && (
-              <Badge className="font-mono text-[10px]" variant="outline">
+              <Badge className="font-mono text-[11px]" variant="outline">
                 {mic}
               </Badge>
             )}
@@ -370,7 +370,7 @@ function FundamentalsGrid({
           <div className="mt-1">
             {f.analystTargetPrice !== null && (
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[11px] text-muted-foreground">
                   {t('company.targetPrice')}
                 </span>
                 <span className={cn('font-semibold', PANE_TABLE_BODY)}>
@@ -400,7 +400,7 @@ function FundamentalsGrid({
                     }}
                   />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[10px]">
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[11px]">
                   <span className="text-up">
                     {t('company.analystBuy', { count: consensus.buy })}
                   </span>
@@ -450,7 +450,7 @@ function NextCatalyst({
     <section className="flex items-center gap-2.5 rounded-lg bg-well px-2.5 py-2">
       <CalendarClock className="size-4 shrink-0 text-[var(--chart-4)]" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-[11px] text-muted-foreground">
           {t('company.nextReport')}
         </p>
         <p className="truncate text-xs font-medium">
@@ -462,7 +462,7 @@ function NextCatalyst({
       </div>
       {estimate && (
         <div className="shrink-0 text-right">
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t('company.consensusEps')}
           </p>
           <p className={cn('font-semibold', PANE_TABLE_BODY)}>{estimate}</p>
@@ -486,7 +486,7 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
 function Stat({ label, value, tone }: StatSpec) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-[10px] text-muted-foreground">{label}</p>
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
       <p
         className={cn(
           'mt-0.5 font-semibold',

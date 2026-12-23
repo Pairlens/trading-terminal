@@ -60,7 +60,7 @@ export function VenueBadge({
 
   if (!label) return null
   return (
-    <span className="shrink-0 rounded-sm bg-well px-1.5 py-px font-mono text-[10px] leading-4 text-muted-foreground">
+    <span className="shrink-0 rounded-sm bg-well px-1.5 py-px font-mono text-[11px] leading-4 text-muted-foreground">
       {label}
     </span>
   )

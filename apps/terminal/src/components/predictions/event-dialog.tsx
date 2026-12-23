@@ -91,7 +91,7 @@ export function EventDialog({
                 {event.title}
               </DialogTitle>
               <DialogDescription className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="rounded bg-well px-1.5 py-0.5 font-medium uppercase tracking-wide">
+                <span className="rounded bg-well px-1.5 py-0.5 font-medium">
                   {venueLabel}
                 </span>
                 {event.category && (
@@ -106,7 +106,7 @@ export function EventDialog({
           <dl className="flex flex-wrap gap-x-5 gap-y-1">
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col">
-                <dt className="text-[10px] uppercase tracking-[.12em] text-muted-foreground">
+                <dt className="text-[11px] text-muted-foreground">
                   {stat.label}
                 </dt>
                 <dd className="font-mono text-xs tabular-nums">{stat.value}</dd>
@@ -138,7 +138,7 @@ export function EventDialog({
                       {market.title}
                     </p>
                     {market.volume !== undefined && market.volume > 0 && (
-                      <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground">
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
                         {formatCompactUsd(market.volume)}
                       </span>
                     )}

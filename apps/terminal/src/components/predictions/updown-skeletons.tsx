@@ -122,7 +122,7 @@ export function UpDownBoardSkeleton({ rows = GHOST_ROWS }: { rows?: number }) {
       </thead>
       <tbody>
         {Array.from({ length: rows }, (_, index) => (
-          <tr className="border-b border-border/40 last:border-0" key={index}>
+          <tr key={index}>
             <td className="py-1.5 pr-3">
               <div className="flex items-center gap-1.5">
                 <Shimmer className="h-3 w-9" delayIndex={index} />
@@ -187,9 +187,7 @@ function StatGhost({
 }) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
+      <p className="font-mono text-[11px] text-muted-foreground">{label}</p>
       <Shimmer className="my-[3px] h-4 w-[88px]" delayIndex={delayIndex} />
       <Shimmer className="h-2.5 w-16" delayIndex={delayIndex} />
     </div>
@@ -206,7 +204,7 @@ function CountdownGhost() {
   const { t } = useTranslation()
   return (
     <div className="w-[104px] shrink-0">
-      <p className="text-right font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+      <p className="text-right font-mono text-[11px] text-muted-foreground">
         {t('cryptoUpDown.focus.closesIn')}
       </p>
       <Shimmer className="my-[3px] ml-auto h-4 w-14" />

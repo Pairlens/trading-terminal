@@ -78,7 +78,7 @@ export default memo(function DrawingToolsPanel({
     <div className="px-4 pt-1">
       {sections.map((section) => (
         <section className="mb-2.5" key={section.labelKey}>
-          <p className="px-0.5 pb-2 text-[9.5px] font-semibold uppercase tracking-[.09em] text-muted-foreground">
+          <p className="px-0.5 pb-2 text-[11px] font-semibold text-muted-foreground">
             {t(section.labelKey)}
           </p>
           <div className="grid grid-cols-4 gap-[7px]">
@@ -129,7 +129,7 @@ const ToolTile = memo(function ToolTile({
       {glyph ? <Glyph name={glyph} size={20} /> : <Icon className="size-5" />}
       <span
         className={cn(
-          'text-center text-[10px] font-medium leading-tight',
+          'text-center text-[11px] font-medium leading-tight',
           selected ? 'text-foreground' : 'text-muted-foreground',
         )}
       >

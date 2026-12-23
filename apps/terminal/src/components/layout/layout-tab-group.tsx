@@ -26,6 +26,7 @@ import {
   ContextMenuTrigger,
 } from '@pairlens/ui/components/ui/context-menu'
 
+import { PICK } from '../chrome/picks'
 import { LayoutPaneWrapper } from './layout-pane-wrapper'
 import type { LayoutCell, PaneInstance } from '@/lib/layout/types'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
@@ -38,10 +39,10 @@ type LayoutTabGroupProps = {
 /**
  * Several panes sharing one slot, and one header row for all of them.
  *
- * The tabs ARE the title: the active one wears the pane-title style and its
- * siblings sit a step quieter beside it, so a stacked cell and a lone pane
- * read as the same 20px row. No underline, no pill, no rule beneath — the
- * board's only line is the one between two stacked cells.
+ * The tabs ARE the title, and they are picks: the open one is a raised step,
+ * its siblings are quiet words beside it. A row that offers a choice should
+ * look like every other row that does, and this one is 28px for the same
+ * reason they are: it is something you press.
  */
 export function LayoutTabGroup({ cell }: LayoutTabGroupProps) {
   const { dispatch } = useLayout()
@@ -62,14 +63,14 @@ export function LayoutTabGroup({ cell }: LayoutTabGroupProps) {
       }}
       className="group/pane flex h-full flex-col gap-0"
     >
-      <div className="flex h-5 shrink-0 items-center gap-3">
+      <div className="flex h-7 shrink-0 items-center gap-2">
         <SortableContext
           items={cell.panes.map((p) => p.id)}
           strategy={horizontalListSortingStrategy}
         >
           <TabsList
             variant="line"
-            className="h-5 min-w-0 gap-3 rounded-none p-0"
+            className="no-scrollbar h-7 min-w-0 justify-start gap-0.5 overflow-x-auto rounded-none bg-transparent p-0"
           >
             {cell.panes.map((pane) => (
               <SortableTab key={pane.id} pane={pane} cellId={cell.id} />
@@ -187,13 +188,10 @@ function SortableTab({ pane, cellId }: { pane: PaneInstance; cellId: string }) {
             ref={setNodeRef}
             value={pane.id}
             className={cn(
-              'h-5 min-w-0 flex-none cursor-grab rounded-none border-0 px-0 py-0 select-none active:cursor-grabbing',
-              'text-[11.5px] leading-none font-normal text-muted-foreground',
-              'data-active:bg-transparent data-active:text-[12.5px] data-active:font-medium data-active:tracking-[-0.005em] data-active:text-foreground',
-              'dark:data-active:border-transparent dark:data-active:bg-transparent',
-              // The line variant's underline: the tabs already say which one
-              // is active by weight and colour, and a rule under the row is
-              // exactly what this board is removing.
+              PICK,
+              'flex-none cursor-grab border-0 active:cursor-grabbing',
+              'data-active:bg-raised data-active:text-foreground dark:data-active:bg-raised',
+              // The line variant's underline.
               'after:hidden',
             )}
             style={style}

@@ -284,21 +284,21 @@ export function PluginProductPage({
               />
             )}
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+              <span className="font-mono text-[11px] font-semibold text-primary">
                 {categoryLabel(entry.category)}
               </span>
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-[11px]">
                 {tier}
               </Badge>
               {community && (
-                <Badge variant="outline" className="text-[10px] text-primary">
+                <Badge variant="outline" className="text-[11px] text-primary">
                   {t('pluginStore.communityBadge', 'Community')}
                 </Badge>
               )}
               {platformBadge && (
                 <Badge
                   variant="outline"
-                  className="text-[10px] text-muted-foreground"
+                  className="text-[11px] text-muted-foreground"
                 >
                   {platformBadge}
                 </Badge>
@@ -310,7 +310,7 @@ export function PluginProductPage({
             <p className="mt-3.5 max-w-[52ch] text-base leading-[1.6] text-muted-foreground">
               {pluginDescription(manifest) || tagline}
             </p>
-            <p className="mt-4 font-mono text-xs text-muted-foreground/80">
+            <p className="mt-4 font-mono text-xs text-muted-foreground">
               {manifest.author}
               <span className="mx-2 text-border">/</span>v{manifest.version}
               {size && (
@@ -377,7 +377,7 @@ export function PluginProductPage({
                 {screenshots.slice(0, 3).map((src) => (
                   <div
                     key={src}
-                    className="min-w-0 flex-1 overflow-hidden rounded-[14px]"
+                    className="min-w-0 flex-1 overflow-hidden rounded-board"
                   >
                     <img
                       src={src}
@@ -395,7 +395,7 @@ export function PluginProductPage({
             <section className="mt-10">
               <SectionEyebrow>
                 {t('pluginStore.panels', 'Included panels')}
-                <span className="ml-2 font-mono text-[11px] normal-case tracking-normal text-muted-foreground/60">
+                <span className="ml-2 font-mono text-[11px] normal-case tracking-normal text-muted-foreground">
                   {panels.length}
                 </span>
               </SectionEyebrow>
@@ -405,7 +405,7 @@ export function PluginProductPage({
                   return (
                     <span
                       key={panel.id}
-                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-well px-2.5 py-1.5 text-xs text-foreground/90"
+                      className="inline-flex items-center gap-1.5 rounded-chip bg-well px-2.5 py-1.5 text-xs text-foreground/90"
                       title={
                         panel.descriptionKey
                           ? t(
@@ -448,7 +448,7 @@ export function PluginProductPage({
                 {swatches.map((color, i) => (
                   <div key={i} className="min-w-0 flex-1">
                     <div
-                      className="h-[88px] rounded-[14px]"
+                      className="h-[88px] rounded-board"
                       style={{ backgroundColor: color }}
                     />
                     <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">
@@ -471,7 +471,7 @@ export function PluginProductPage({
               </SectionEyebrow>
               <form
                 onSubmit={onConfigSubmit}
-                className="mt-3 max-w-xl space-y-4 rounded-[14px] bg-well p-5"
+                className="mt-3 max-w-xl space-y-4 rounded-board bg-well p-5"
               >
                 {configFields.map(([key, field]) => (
                   <ConfigFieldInput
@@ -513,7 +513,7 @@ export function PluginProductPage({
                   {capabilities.map((cap) => (
                     <span
                       key={cap}
-                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-well px-2.5 py-1 font-mono text-[11.5px] text-foreground/90"
+                      className="inline-flex items-center gap-1.5 rounded-chip bg-well px-2.5 py-1 font-mono text-[11.5px] text-foreground/90"
                     >
                       <span className="size-1 rounded-full bg-primary" />
                       {cap}
@@ -531,7 +531,7 @@ export function PluginProductPage({
                   {permissions.map((perm) => (
                     <span
                       key={perm}
-                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-well px-2.5 py-1 font-mono text-[11.5px] text-foreground/90"
+                      className="inline-flex items-center gap-1.5 rounded-chip bg-well px-2.5 py-1 font-mono text-[11.5px] text-foreground/90"
                     >
                       <span className="size-1 rounded-full bg-primary" />
                       {perm}
@@ -549,7 +549,7 @@ export function PluginProductPage({
                   {hosts.map((host) => (
                     <div
                       key={host}
-                      className="flex items-center gap-2.5 rounded-[10px] bg-well px-3 py-2"
+                      className="flex items-center gap-2.5 rounded-chip bg-well px-3 py-2"
                     >
                       <Globe className="size-3.5 text-muted-foreground" />
                       <span className="font-mono text-xs text-foreground/90">
@@ -635,7 +635,7 @@ export function PluginProductPage({
             <SectionEyebrow>
               {t('pluginStore.detailsHeading', 'Details')}
             </SectionEyebrow>
-            <div className="mt-3 divide-y divide-(--pane-rule) overflow-hidden rounded-[14px] bg-well">
+            <div className="mt-3 divide-y divide-(--pane-rule) overflow-hidden rounded-board bg-well">
               <DetailsRow
                 label={t('pluginStore.author', 'Author')}
                 value={manifest.author}

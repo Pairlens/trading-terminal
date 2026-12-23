@@ -33,7 +33,7 @@ import { assetClassIcon } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 
 const SIZES = {
-  xs: 'h-4 gap-1 rounded-[5px] px-1.5 text-[10px]',
+  xs: 'h-4 gap-1 rounded-[5px] px-1.5 text-[11px]',
   sm: 'h-5 gap-1 rounded-md px-2 text-[11px]',
 } as const
 
@@ -124,10 +124,7 @@ export function AssetClassBadge({
               the class it qualifies. */}
           <span
             aria-hidden
-            className={cn(
-              'font-medium',
-              collapsible ? WIDE_ONLY : undefined,
-            )}
+            className={cn('font-medium', collapsible ? WIDE_ONLY : undefined)}
           >
             {detail}
           </span>

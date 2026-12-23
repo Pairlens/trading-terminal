@@ -23,7 +23,7 @@ export function TakeProfitStep({ id, data }: NodeProps) {
   return (
     <div
       className={cn(
-        'w-[210px] rounded-lg border border-green-500/40 bg-card px-3 py-2.5',
+        'w-[210px] rounded-lg border border-transparent bg-card px-3 py-2.5',
         'shadow-sm shadow-green-500/10',
       )}
     >
@@ -34,8 +34,8 @@ export function TakeProfitStep({ id, data }: NodeProps) {
       />
 
       <div className="flex items-center gap-2">
-        <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-green-500/15">
-          <TrendingUp className="size-3.5 text-green-400" />
+        <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-up-wash">
+          <TrendingUp className="size-3.5 text-up" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate text-xs font-semibold text-foreground">
@@ -47,16 +47,16 @@ export function TakeProfitStep({ id, data }: NodeProps) {
       <div className="mt-2 space-y-1.5">
         {/* Trigger mode */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('workflows.steps.triggerWhenPrice')}
           </div>
-          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[9px]">
+          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[11px]">
             <button
               type="button"
               className={cn(
                 'flex-1 px-1.5 py-0.5 transition-colors',
                 triggerMode === 'percent'
-                  ? 'bg-green-500/15 text-green-400'
+                  ? 'bg-up-wash text-up'
                   : 'text-muted-foreground hover:text-foreground',
               )}
               onClick={() => handleChange('triggerMode', 'percent')}
@@ -68,7 +68,7 @@ export function TakeProfitStep({ id, data }: NodeProps) {
               className={cn(
                 'flex-1 px-1.5 py-0.5 transition-colors',
                 triggerMode === 'absolute'
-                  ? 'bg-green-500/15 text-green-400'
+                  ? 'bg-up-wash text-up'
                   : 'text-muted-foreground hover:text-foreground',
               )}
               onClick={() => handleChange('triggerMode', 'absolute')}
@@ -80,25 +80,25 @@ export function TakeProfitStep({ id, data }: NodeProps) {
 
         {/* Trigger value */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {triggerMode === 'percent'
               ? t('workflows.steps.takeProfit.gainPercent')
               : t('workflows.steps.priceLevel')}
           </div>
           <div className="mt-0.5 flex items-center gap-1">
             {triggerMode === 'percent' && (
-              <span className="text-[10px] text-green-400">+</span>
+              <span className="text-[11px] text-up">+</span>
             )}
             <input
               type="number"
-              className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+              className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
               value={triggerValue}
               onChange={(e) =>
                 handleChange('triggerValue', parseFloat(e.target.value) || 0)
               }
             />
             {triggerMode === 'percent' && (
-              <span className="text-[10px] text-muted-foreground">%</span>
+              <span className="text-[11px] text-muted-foreground">%</span>
             )}
           </div>
         </div>
@@ -106,10 +106,10 @@ export function TakeProfitStep({ id, data }: NodeProps) {
         {/* Close % */}
         <div>
           <div className="flex items-center justify-between">
-            <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="text-[11px] font-medium text-muted-foreground">
               {t('workflows.steps.side.sell')}
             </div>
-            <div className="font-mono text-[10px] font-medium text-green-400">
+            <div className="font-mono text-[11px] font-medium text-up">
               {sizePercent}%
             </div>
           </div>

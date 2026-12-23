@@ -91,7 +91,7 @@ export function KeepAwakeToggle({
       <span
         className={cn(
           'text-muted-foreground',
-          compact ? 'text-[10px] leading-snug' : 'text-xs',
+          compact ? 'text-[11px] leading-snug' : 'text-xs',
         )}
       >
         {hint}

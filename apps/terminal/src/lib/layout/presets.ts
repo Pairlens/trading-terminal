@@ -14,17 +14,17 @@ import type { TerminalLayout } from './types'
  * clicking: which venue fills this cheapest. The book below it then shows the
  * depth on the one they picked.
  *
- * The data strip opens on Trades rather than Positions. A fresh terminal has
- * no positions to show, so the first tab was an empty state on every install;
- * the tape is live the moment the chart is, and it reads as the natural
- * companion to the candles above it.
+ * Positions is the first tab of the data strip, because once you hold something
+ * it is the one you look for, but the strip OPENS on Trades. A fresh terminal
+ * has no positions to show, so opening on them was an empty state on every
+ * install; the tape is live the moment the chart is.
  */
 export const PRESET_DEFAULT: TerminalLayout = {
   version: 1,
   columns: [
     {
       id: 'col-left',
-      widthPercent: 79,
+      widthPercent: 76.6,
       cells: [
         {
           id: 'cell-chart',
@@ -35,10 +35,10 @@ export const PRESET_DEFAULT: TerminalLayout = {
         {
           id: 'cell-bottom',
           heightPercent: 24,
-          activeTabIndex: 0,
+          activeTabIndex: 1,
           panes: [
-            { id: 'pane-trades', type: 'trades' },
             { id: 'pane-positions', type: 'positions' },
+            { id: 'pane-trades', type: 'trades' },
             { id: 'pane-data-log', type: 'data-log' },
             { id: 'pane-depth', type: 'depth' },
             { id: 'pane-pair-info', type: 'pair-info' },
@@ -54,7 +54,7 @@ export const PRESET_DEFAULT: TerminalLayout = {
     },
     {
       id: 'col-market',
-      widthPercent: 21,
+      widthPercent: 23.4,
       cells: [
         {
           id: 'cell-venue-ladder',

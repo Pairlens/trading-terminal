@@ -20,7 +20,7 @@ export function BottomPanelPlaceholder({
       <div className="text-center">
         <Icon className="mx-auto mb-2 size-8 text-muted-foreground/40" />
         <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        <p className="mt-1 text-xs text-muted-foreground/60">
+        <p className="mt-1 text-xs text-muted-foreground">
           {description ?? t('common.comingSoon')}
         </p>
       </div>

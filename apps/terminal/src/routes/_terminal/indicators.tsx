@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { SquareFunction } from 'lucide-react'
 import { Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { HEADER_TITLE } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { PageTab } from '@/components/chrome/page-tab'
 import {
   MasterDetailSkeleton,
   PendingAfter,
@@ -39,7 +40,9 @@ function IndicatorsPage() {
   return (
     <main className={PAGE_FRAME}>
       <PageHeader>
-        <h1 className={HEADER_TITLE}>{t('nav.indicators')}</h1>
+        <PageTab section="indicators" icon={SquareFunction}>
+          {t('nav.indicators')}
+        </PageTab>
       </PageHeader>
 
       <Suspense

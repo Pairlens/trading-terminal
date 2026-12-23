@@ -148,7 +148,7 @@ export function RiskControlsPane() {
           <Label className="text-[11px] font-medium">
             {t('riskControls.resetWindow')}
           </Label>
-          <p className="truncate text-[10px] text-muted-foreground">
+          <p className="truncate text-[11px] text-muted-foreground">
             {t('riskControls.resetIn', {
               time: formatRemaining(windowStart, resetInterval),
             })}
@@ -193,7 +193,7 @@ export function RiskControlsPane() {
             />
             {t('riskControls.killSwitch')}
           </p>
-          <p className="truncate text-[10px] text-muted-foreground">
+          <p className="truncate text-[11px] text-muted-foreground">
             {t('riskControls.killSwitchHint')}
           </p>
         </div>
@@ -266,14 +266,14 @@ function LimitRow({
             value={draft}
           />
           {suffix && (
-            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
               {suffix}
             </span>
           )}
         </div>
       </div>
       <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="truncate text-[10px] text-muted-foreground">
+        <span className="truncate text-[11px] text-muted-foreground">
           {value > 0
             ? (used ?? t('riskControls.perOrder'))
             : t('riskControls.off')}
@@ -285,7 +285,7 @@ function LimitRow({
           onValueChange={(next) => onAction(next as BreachAction)}
           value={action}
         >
-          <SelectTrigger className="h-6 w-[112px] shrink-0 text-[10px]">
+          <SelectTrigger className="h-6 w-[112px] shrink-0 text-[11px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

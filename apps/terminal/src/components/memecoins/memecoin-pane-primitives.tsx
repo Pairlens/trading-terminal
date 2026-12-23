@@ -209,7 +209,7 @@ const FLOW_TRACK = 'flex h-1.5 w-6 shrink-0 overflow-hidden rounded-full'
  * Four characters at 10px mono, which is what `formatFlowCount` is capped to.
  */
 const FLOW_COUNT =
-  'hidden w-[26px] text-[10px] leading-none @min-[16rem]/pane:block'
+  'hidden w-[26px] text-[11px] leading-none @min-[16rem]/pane:block'
 
 /**
  * The curve cell's exact width, so a skeleton can claim it.
@@ -329,7 +329,7 @@ export function SocialLink({
       title={label}
       aria-label={label}
       className={cn(
-        'rounded-md text-muted-foreground/70 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring group-hover/row:text-muted-foreground',
+        'rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring group-hover/row:text-muted-foreground',
         large
           ? 'inline-flex size-7 items-center justify-center bg-well'
           : 'p-0.5',

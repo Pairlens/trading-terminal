@@ -106,7 +106,7 @@ export function DesktopSection() {
         )}
 
         {(trayMissing || refused) && (
-          <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+          <p className="mt-2 flex items-start gap-1.5 text-xs text-caution">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
             <span>{t('settings.desktop.closeBehavior.trayUnavailable')}</span>
           </p>

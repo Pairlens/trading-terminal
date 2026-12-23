@@ -123,11 +123,11 @@ const TAPE_VALUE_HEADER = 'hidden @min-[24rem]/pane:flex justify-end'
 
 /**
  * Row height in pixels, and the one number the virtualizer is not allowed to
- * guess wrong: `h-5` on the row is the same 20px as `py-[1px]` around an
- * 18px line box, stated twice so that changing one without the other is a
- * visible jump rather than a silent drift in the scroll geometry.
+ * guess wrong: it is the row's own `h-[22px]`, stated twice so that changing
+ * one without the other is a visible jump rather than a silent drift in the
+ * scroll geometry.
  */
-const TAPE_ROW_HEIGHT = 20
+const TAPE_ROW_HEIGHT = 22
 
 /** Rows kept mounted past each edge of the viewport. ~240px of runway. */
 const TAPE_OVERSCAN = 12
@@ -153,11 +153,11 @@ function TradeSide({ side, label }: { side: Trade['side']; label: string }) {
     <span
       title={label}
       className={cn(
-        'relative z-10 flex items-center gap-0.5 overflow-hidden',
+        'relative z-10 flex items-center gap-1 overflow-hidden pl-1 font-sans text-[13px]',
         isBuy ? 'text-up' : 'text-down',
       )}
     >
-      <Arrow className="size-2.5 shrink-0" aria-hidden="true" />
+      <Arrow className="size-3 shrink-0" aria-hidden="true" />
       <span className="sr-only @min-[17rem]/pane:not-sr-only">{label}</span>
     </span>
   )
@@ -181,15 +181,21 @@ const TradeRow = memo(
     return (
       <div
         className={cn(
-          'relative h-5 items-center py-[1px] font-mono text-[11px] leading-[18px]',
+          'relative h-[22px] items-center font-mono text-xs leading-[22px]',
           TAPE_GRID,
         )}
       >
-        {/* Unlike the book, the tint spans the whole row: there is no
-            cumulative axis here, so nothing competes for the row's width. */}
+        {/* How big the print was, as a length from the left edge and nothing
+            more. The whole row used to be tinted, so a quiet run of sells
+            painted a solid red wall over a tape that was saying very little. */}
         <div
-          className="absolute inset-0"
-          style={{ backgroundColor: magnitudeFillColor(direction, intensity) }}
+          className="absolute inset-y-px left-0 rounded-[4px]"
+          style={{
+            backgroundColor: magnitudeFillColor(direction, 0.2),
+            // Squared, which undoes the ramp's square root: a length is read
+            // as an amount, so twice the size has to be twice as long.
+            width: `${Math.round(intensity * intensity * 100)}%`,
+          }}
         />
         <TradeSide
           side={trade.side}
@@ -391,7 +397,7 @@ function TradesPaneInner({
             ? t('terminal.status.noTradesFeedOn', { venue: venue.label })
             : t('terminal.status.noTradesFeedHere')}
         </span>
-        <span className="text-[10px] text-muted-foreground/70">
+        <span className="text-[11px] text-muted-foreground">
           {t('terminal.status.noTradesFeed')}
         </span>
       </div>

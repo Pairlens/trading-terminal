@@ -298,9 +298,7 @@ export default memo(function PnlScreen({
           }
           onPress={openRiskSettings}
           title={t('mobile.pnl.riskSettings')}
-          trailing={
-            <ChevronRight className="size-4 text-muted-foreground/70" />
-          }
+          trailing={<ChevronRight className="size-4 text-muted-foreground" />}
         />
 
         <SectionLabel
@@ -429,7 +427,7 @@ function SectionLabel({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-6">
-      <h3 className="text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+      <h3 className="text-[11px] font-semibold leading-none text-muted-foreground">
         {children}
       </h3>
       {action ? (

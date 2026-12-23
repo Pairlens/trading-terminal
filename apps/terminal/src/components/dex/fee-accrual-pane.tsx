@@ -131,7 +131,7 @@ function FeeAccrualPaneInner({
       {/* The total, per token. Two lines at most: past that the table below is
           the readable form and a stacked list of ten symbols is not. */}
       <div className="shrink-0 pb-3">
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-[11px] text-muted-foreground">
           {t('feeAccrual.claimableLabel')}
         </p>
         {totals.length === 0 ? (
@@ -146,7 +146,7 @@ function FeeAccrualPaneInner({
                 className="font-mono text-[15px] font-semibold text-up [font-variant-numeric:tabular-nums]"
               >
                 {formatAmount(total.amount)}
-                <span className="ml-1 text-[10.5px] font-normal text-muted-foreground">
+                <span className="ml-1 text-[11px] font-normal text-muted-foreground">
                   {total.symbol}
                 </span>
               </span>
@@ -200,7 +200,7 @@ function FeeRow({
     (view.quoteFees !== null && view.quoteFees > 0)
 
   return (
-    <tr className="border-b border-border/40 text-xs">
+    <tr className="text-xs">
       <td className="py-1.5 pr-3">
         <span className="flex items-center gap-1.5">
           <span className="min-w-0 truncate">
@@ -208,7 +208,7 @@ function FeeRow({
           </span>
           <RangeBadge inRange={entry.inRange} compact />
         </span>
-        <span className="block truncate text-[10px] text-muted-foreground">
+        <span className="block truncate text-[11px] text-muted-foreground">
           {[entry.dexName, chain?.displayName].filter(Boolean).join(' · ')}
         </span>
       </td>
@@ -217,7 +217,7 @@ function FeeRow({
       </td>
       <td className="py-1.5 text-right font-mono [font-variant-numeric:tabular-nums]">
         {view.baseFees === null && view.quoteFees === null ? (
-          <span className="text-[10.5px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {t('feeAccrual.notRead')}
           </span>
         ) : (
@@ -229,7 +229,7 @@ function FeeRow({
             </span>
             <span
               className={cn(
-                'block text-[10.5px]',
+                'block text-[11px]',
                 hasFees ? 'text-up' : 'text-muted-foreground',
               )}
             >
@@ -241,7 +241,7 @@ function FeeRow({
                 replays fee growth: it means this position's boundary ticks
                 could not be read, so only the settled amount is known. */}
             {entry.feesAsOf === 'last-touch' ? (
-              <span className="block text-[9.5px] font-normal text-muted-foreground">
+              <span className="block text-[11px] font-normal text-muted-foreground">
                 {t('feeAccrual.lastTouch')}
               </span>
             ) : null}

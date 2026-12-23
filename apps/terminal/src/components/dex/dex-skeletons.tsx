@@ -42,7 +42,7 @@ export function PacedNote({
   return (
     <p
       className={cn(
-        'mt-1.5 text-center text-[10px] leading-relaxed text-muted-foreground transition-opacity duration-500',
+        'mt-1.5 text-center text-[11px] leading-relaxed text-muted-foreground transition-opacity duration-500',
         show ? 'opacity-100' : 'opacity-0',
       )}
     >
@@ -148,7 +148,7 @@ export function LiquidityFlowSkeleton({ poolName }: { poolName?: string }) {
         <div className="w-px shrink-0 self-stretch bg-(--pane-rule)" />
 
         <div className="flex w-[42%] min-w-0 shrink-0 flex-col gap-2">
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t('liquidityFlow.biggestLabel')}
           </p>
           {[0, 1, 2, 3].map((row) => (

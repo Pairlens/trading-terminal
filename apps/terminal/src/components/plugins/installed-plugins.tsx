@@ -1055,15 +1055,15 @@ export function InstalledPlugins() {
       {/* Plugins that can't load sandboxed and need an explicit full-trust
           grant to run (e.g. installed before the sandbox model). */}
       {pendingTrust.length > 0 && (
-        <div className="mb-4 space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-amber-500">
+        <div className="mb-4 space-y-2 rounded-lg border border-transparent bg-well p-3">
+          <div className="flex items-center gap-2 text-sm font-medium text-caution">
             <ShieldAlert className="size-4" />
             {t('pluginStore.needsFullTrustToRun')}
           </div>
           {pendingTrust.map((entry) => (
             <div
               key={entry.pluginId}
-              className="flex items-center justify-between gap-3 rounded-[10px] bg-card px-3 py-2"
+              className="flex items-center justify-between gap-3 rounded-chip bg-card px-3 py-2"
             >
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium">
@@ -1077,7 +1077,7 @@ export function InstalledPlugins() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 gap-1 text-xs text-amber-500 hover:text-amber-400"
+                  className="h-7 gap-1 text-xs text-caution hover:text-caution"
                   disabled={busyId === entry.pluginId}
                   onClick={() => void handleGrantPendingTrust(entry)}
                 >
@@ -1296,13 +1296,13 @@ export function InstalledPlugins() {
           </DialogHeader>
 
           {/* Security warning */}
-          <div className="flex gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-400" />
+          <div className="flex gap-2.5 rounded-lg border border-transparent bg-well p-3 text-xs text-caution">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-caution" />
             <div>
-              <p className="font-semibold text-amber-300">
+              <p className="font-semibold text-caution">
                 {t('pluginStore.unverifiedPluginTitle')}
               </p>
-              <p className="mt-0.5 text-amber-200/80">
+              <p className="mt-0.5 text-caution">
                 {t('pluginStore.unverifiedPluginBody')}
               </p>
             </div>
@@ -1417,12 +1417,12 @@ function PluginGroup({
     <section className="mb-6">
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-[11px] font-semibold text-muted-foreground">
             {label}{' '}
-            <span className="text-muted-foreground/50">({plugins.length})</span>
+            <span className="text-muted-foreground">({plugins.length})</span>
           </h3>
           {description && (
-            <p className="mt-0.5 text-xs text-muted-foreground/70">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {description}
             </p>
           )}
@@ -1438,7 +1438,7 @@ function PluginGroup({
       </div>
       {/* One card holding a list of rows, not a stack of bordered cards:
           the hairline between two rows is the only line on the board. */}
-      <div className="divide-y divide-(--pane-rule) overflow-hidden rounded-[14px] bg-card">
+      <div className="divide-y divide-(--pane-rule) overflow-hidden rounded-board bg-card">
         {plugins.map(children)}
       </div>
     </section>
@@ -1570,12 +1570,12 @@ function InstalledPluginRow({
           <span className="text-sm font-medium">
             {pluginTitle(plugin.manifest)}
           </span>
-          <span className="text-[10px] text-muted-foreground/50">
+          <span className="text-[11px] text-muted-foreground">
             v{plugin.manifest.version}
           </span>
           <Badge
             variant="outline"
-            className="h-4 px-1 py-0 text-[9px] text-muted-foreground"
+            className="h-4 px-1 py-0 text-[11px] text-muted-foreground"
           >
             {SOURCE_LABELS[source]}
           </Badge>
@@ -1583,8 +1583,8 @@ function InstalledPluginRow({
             <Badge
               variant="outline"
               className={cn(
-                'h-4 gap-1 px-1 py-0 text-[9px]',
-                trust === 'full' ? 'text-amber-500' : 'text-muted-foreground',
+                'h-4 gap-1 px-1 py-0 text-[11px]',
+                trust === 'full' ? 'text-caution' : 'text-muted-foreground',
               )}
               title={
                 requiresFullTrust
@@ -1607,14 +1607,17 @@ function InstalledPluginRow({
           {update && (
             <Badge
               variant="secondary"
-              className="h-4 gap-0.5 px-1 py-0 text-[9px] font-semibold text-primary"
+              className="h-4 gap-0.5 px-1 py-0 text-[11px] font-semibold text-primary"
             >
               <ArrowUpCircle className="size-2.5" />
               {update.latestVersion}
             </Badge>
           )}
           {panelCount > 0 && (
-            <Badge variant="outline" className="h-4 gap-1 px-1 py-0 text-[9px]">
+            <Badge
+              variant="outline"
+              className="h-4 gap-1 px-1 py-0 text-[11px]"
+            >
               <Puzzle className="size-2.5" />
               {t('pluginStore.panelCount', { count: panelCount })}
             </Badge>
@@ -1622,7 +1625,7 @@ function InstalledPluginRow({
           {configHint && (
             <Badge
               variant="outline"
-              className="h-4 gap-1 border-amber-500/30 bg-amber-500/10 px-1 py-0 text-[9px] text-amber-700 dark:text-amber-400"
+              className="h-4 gap-1 border-transparent bg-well px-1 py-0 text-[11px] text-caution"
             >
               <KeyRound className="size-2.5" />
               {configHint}
@@ -1631,7 +1634,7 @@ function InstalledPluginRow({
           {needsReview && (
             <Badge
               variant="outline"
-              className="h-4 gap-1 border-amber-500/30 bg-amber-500/10 px-1 py-0 text-[9px] text-amber-700 dark:text-amber-400"
+              className="h-4 gap-1 border-transparent bg-well px-1 py-0 text-[11px] text-caution"
             >
               <ShieldAlert className="size-2.5" />
               {t('pluginStore.permissionsReview.badge')}
@@ -1676,7 +1679,7 @@ function InstalledPluginRow({
             variant="ghost"
             className={cn(
               'size-7 text-muted-foreground hover:text-foreground',
-              trust === 'full' && 'text-amber-500 hover:text-amber-400',
+              trust === 'full' && 'text-caution hover:text-caution',
             )}
             onClick={() =>
               void onSetTrust(trust === 'full' ? 'sandboxed' : 'full')

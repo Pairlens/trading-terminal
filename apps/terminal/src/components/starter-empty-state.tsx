@@ -163,7 +163,7 @@ export function StarterEmptyState({
             >
               <Icon className="size-[18px]" />
             </EmptyMedia>
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-primary">
+            <span className="font-mono text-[11px] text-primary">
               {eyebrow}
             </span>
             <EmptyTitle className="text-balance font-display text-[23px] font-semibold leading-[1.14] tracking-[-0.02em]">
@@ -179,7 +179,7 @@ export function StarterEmptyState({
 
             <div className="flex w-full items-center gap-3">
               <span className="h-px flex-1 bg-(--pane-rule)" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <span className="font-mono text-[11px] text-muted-foreground">
                 {shelfHeading}
               </span>
               <span className="h-px flex-1 bg-(--pane-rule)" />
@@ -201,7 +201,7 @@ export function StarterEmptyState({
               <>
                 <div className="mt-2 flex w-full items-center gap-3">
                   <span className="h-px flex-1 bg-(--pane-rule)" />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <span className="font-mono text-[11px] text-muted-foreground">
                     {secondaryLabel}
                   </span>
                   <span className="h-px flex-1 bg-(--pane-rule)" />
@@ -275,7 +275,7 @@ function TemplateCard({
       className={cn(
         // A well on the column's card, not a card on a card: the fill is the
         // edge here, the same way a trade ticket's fields are wells.
-        'h-full items-start rounded-[10px] bg-well text-left transition-colors',
+        'h-full items-start rounded-chip bg-well text-left transition-colors',
         inert
           ? 'cursor-default opacity-60'
           : 'cursor-pointer hover:bg-primary/[0.07]',
@@ -302,7 +302,7 @@ function TemplateCard({
           {template.chips.map((chip) => (
             <span
               key={chip}
-              className="rounded bg-background/60 px-1.5 py-px font-mono text-[9.5px] uppercase tracking-wide text-muted-foreground"
+              className="rounded bg-background/60 px-1.5 py-px font-mono text-[11px] text-muted-foreground"
             >
               {chip}
             </span>

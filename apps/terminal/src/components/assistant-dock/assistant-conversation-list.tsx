@@ -223,7 +223,7 @@ export function AssistantConversationList({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-full justify-start gap-2 rounded-[10px] px-2 text-xs"
+            className="h-8 w-full justify-start gap-2 rounded-chip px-2 text-xs"
             onClick={startNew}
           >
             <Plus className="size-3.5 shrink-0" />
@@ -288,7 +288,7 @@ export function AssistantConversationList({
           to a docs page. It tracks the switch, because a line claiming
           device-only while the account is holding a copy would be the one
           piece of copy in the app it is worst to get wrong. */}
-      <p className="text-muted-foreground/70 flex shrink-0 items-center gap-1.5 px-3 py-2 text-[10px] leading-tight">
+      <p className="text-muted-foreground flex shrink-0 items-center gap-1.5 px-3 py-2 text-[11px] leading-tight">
         {syncing ? (
           <Cloud className="size-3 shrink-0" />
         ) : (
@@ -350,7 +350,7 @@ function ConversationRow({
         <ConversationTitleField
           initial={conversation.title ?? ''}
           placeholder={placeholder}
-          className={`text-foreground bg-well ring-ring/50 w-full rounded-[10px] px-2 ${rowHeight} text-xs ring-1 outline-none`}
+          className={`text-foreground bg-well ring-ring/50 w-full rounded-chip px-2 ${rowHeight} text-xs ring-1 outline-none`}
           label={t('assistantDock.conversations.nameLabel')}
           onCommit={onCommitEdit}
           onCancel={onCancelEdit}
@@ -375,7 +375,7 @@ function ConversationRow({
             onSelect()
           }}
           onDoubleClick={onStartEdit}
-          className={`ai-row text-muted-foreground hover:text-foreground aria-[current]:text-foreground flex w-full items-center gap-2 rounded-[10px] px-2 ${rowHeight} pr-7 text-left text-xs`}
+          className={`ai-row text-muted-foreground hover:text-foreground aria-[current]:text-foreground flex w-full items-center gap-2 rounded-chip px-2 ${rowHeight} pr-7 text-left text-xs`}
         >
           <span className="min-w-0 flex-1 truncate">
             {conversation.title ?? placeholder}

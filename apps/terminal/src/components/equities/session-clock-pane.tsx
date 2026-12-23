@@ -61,7 +61,7 @@ export function SessionClockPane() {
       <div className="flex h-full items-center gap-2">
         {isPending ? (
           <>
-            <Loader2 className="size-3.5 animate-spin text-muted-foreground/60" />
+            <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
             <span className="text-[11px] text-muted-foreground">
               {t('session.loading')}
             </span>
@@ -102,7 +102,7 @@ export function SessionClockPane() {
           />
           {/* Exchange time, spelled out: the bar is drawn in the venue's
               hours and the reader may well be in another zone. */}
-          <p className="shrink-0 text-right font-mono text-[10px] tabular-nums text-muted-foreground">
+          <p className="shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
             {formatExchangeTime(nowMs, timeZone)}{' '}
             {exchangeZoneLabel(nowMs, timeZone)}
             <span className="block font-sans">

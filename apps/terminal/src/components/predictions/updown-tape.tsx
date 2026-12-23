@@ -56,12 +56,12 @@ export function UpDownTape({
 
   return (
     <div className="flex min-h-0 flex-col">
-      <p className="shrink-0 pb-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+      <p className="shrink-0 pb-1 font-mono text-[11px] text-muted-foreground">
         {t('cryptoUpDown.focus.tapeLabel', { venue: venueLabel })}
       </p>
 
       {flow.buyShare === null ? (
-        <p className="font-mono text-[10px] text-muted-foreground/70">
+        <p className="font-mono text-[11px] text-muted-foreground">
           {t('cryptoUpDown.focus.tapeWaiting')}
         </p>
       ) : (
@@ -77,7 +77,7 @@ export function UpDownTape({
               />
               <span className="flex-1 bg-down" />
             </div>
-            <div className="mt-0.5 flex justify-between font-mono text-[9px] tabular-nums">
+            <div className="mt-0.5 flex justify-between font-mono text-[11px] tabular-nums">
               <span className="text-up">
                 {t('cryptoUpDown.focus.flowBought', {
                   value: formatCompactUsd(flow.buyUsd),
@@ -110,7 +110,7 @@ function TapeRow({ trade, maxUsd }: { trade: Trade; maxUsd: number }) {
   return (
     <div
       className={cn(
-        'relative flex items-center gap-1.5 overflow-hidden rounded-sm px-1 py-px font-mono text-[10px] tabular-nums',
+        'relative flex items-center gap-1.5 overflow-hidden rounded-sm px-1 py-px font-mono text-[11px] tabular-nums',
         'animate-in fade-in slide-in-from-right-2 duration-300',
         buy ? 'text-up' : 'text-down',
       )}

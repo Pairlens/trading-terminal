@@ -23,12 +23,9 @@
  */
 import { useTranslation } from 'react-i18next'
 
-import type { PredictionPayout } from '@/lib/predictions/ticket-math'
-import { formatPredictionPrice } from '@/lib/format-price'
-import {
-  formatCollateral,
-  predictionPayout,
-} from '@/lib/predictions/ticket-math'
+import { cn } from '@pairlens/ui'
+
+import { predictionPayout } from '@/lib/predictions/ticket-math'
 
 export type PredictionOrderSummaryProps = {
   /** Contract count the order would send, derived from the amount field. */
@@ -38,6 +35,8 @@ export type PredictionOrderSummaryProps = {
   side: 'buy' | 'sell'
   /** The outcome as the venue names it; blank on an unpinned cold link. */
   outcomeLabel: string
+  /** What the venue settles in: "USDC". */
+  collateral: string
 }
 
 export function PredictionOrderSummary({
@@ -45,119 +44,58 @@ export function PredictionOrderSummary({
   price,
   side,
   outcomeLabel,
+  collateral,
 }: PredictionOrderSummaryProps) {
   const { t } = useTranslation()
   const payout = predictionPayout({ contracts, price, side })
   const outcome = outcomeLabel || t('terminal.trade.thisOutcome')
+  if (!payout) return null
+  const wins = t('terminal.trade.ifWins', { outcome })
+  const loses = t('terminal.trade.ifDoesNotWin', { outcome })
 
   return (
-    <>
-      {payout && <PayoutCard outcome={outcome} payout={payout} side={side} />}
-      <div className="flex flex-col gap-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-        <Row
-          label={t('terminal.trade.avgFillPrice')}
-          value={price === null ? '—' : formatPredictionPrice(price)}
-        />
-        <Row
-          label={t('terminal.trade.maxPayout')}
-          tone="up"
-          value={payout === null ? '—' : formatCollateral(payout.payout)}
-        />
-        {/* A dash, not a stale figure: an unusable price has no worst case,
-            and the last valid one would read as this order's. */}
-        <Row
-          label={t('terminal.trade.maxLoss')}
-          tone="down"
-          value={payout === null ? '—' : formatCollateral(payout.stake)}
-        />
-      </div>
-    </>
-  )
-}
-
-function PayoutCard({
-  payout,
-  outcome,
-  side,
-}: {
-  payout: PredictionPayout
-  outcome: string
-  side: 'buy' | 'sell'
-}) {
-  const { t } = useTranslation()
-  // The bar is the order in one shape: what it costs against what it returns.
-  const costPercent = Math.min(100, (payout.stake / payout.payout) * 100)
-
-  return (
-    <div
-      className="flex flex-col gap-1.5 rounded-xl px-2.5 py-2"
-      style={{
-        background: 'color-mix(in oklch, var(--up) 10%, transparent)',
-        boxShadow:
-          'inset 0 0 0 1px color-mix(in oklch, var(--up) 26%, transparent)',
-      }}
-    >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
-          {side === 'buy'
-            ? t('terminal.trade.ifWins', { outcome })
-            : t('terminal.trade.ifDoesNotWin', { outcome })}
-        </span>
-        <span className="shrink-0 font-mono text-[17px] font-semibold tabular-nums text-up">
-          {formatCollateral(payout.payout)}
-        </span>
-      </div>
-
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-well">
-        <span
-          className="bg-muted-foreground/50"
-          style={{ width: `${costPercent}%` }}
-        />
-        <span className="flex-1 bg-up" />
-      </div>
-
-      <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-        <span>
-          {t('terminal.trade.stakeLine', {
-            amount: formatCollateral(payout.stake),
-          })}
-        </span>
-        <span className="truncate">
-          {t('terminal.trade.profitLine', {
-            amount: formatCollateral(payout.profit),
-            roi: `+${(payout.roi * 100).toFixed(0)}%`,
-          })}
-        </span>
-      </div>
+    <div className="grid grid-cols-2 gap-1.5">
+      <Outcome
+        label={side === 'buy' ? wins : loses}
+        amount={`+${payout.profit.toFixed(2)}`}
+        note={t('terminal.trade.amountBack', {
+          amount: `${payout.payout.toFixed(2)} ${collateral}`,
+        })}
+        tone="up"
+      />
+      <Outcome
+        label={side === 'buy' ? loses : wins}
+        amount={`-${payout.stake.toFixed(2)}`}
+        note={t('terminal.trade.thatIsMaxLoss')}
+        tone="down"
+      />
     </div>
   )
 }
 
-function Row({
+function Outcome({
   label,
-  value,
+  amount,
+  note,
   tone,
 }: {
   label: string
-  value: string
-  tone?: 'up' | 'down'
+  amount: string
+  note: string
+  tone: 'up' | 'down'
 }) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="uppercase tracking-[.16em]">{label}</span>
-      <span
-        className={
-          value === '—'
-            ? 'text-foreground'
-            : tone === 'up'
-              ? 'text-up'
-              : tone === 'down'
-                ? 'text-down'
-                : 'text-foreground'
-        }
+    <div className="min-w-0 rounded-[12px] bg-well px-3 py-2.5 text-xs text-muted-foreground">
+      <span className="line-clamp-2 leading-snug">{label}</span>
+      <b
+        className={cn(
+          'block truncate font-display text-2xl leading-[1.15] font-semibold tracking-[-0.035em] tabular-nums',
+          tone === 'up' ? 'text-up' : 'text-down',
+        )}
       >
-        {value}
-      </span>
+        {amount}
+      </b>
+      <span className="block leading-snug">{note}</span>
     </div>
   )
 }

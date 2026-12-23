@@ -190,7 +190,7 @@ export default memo(function IndicatorsPanel({ query }: IndicatorsPanelProps) {
  */
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <p className="sticky top-0 z-10 bg-[color:var(--pl-surface)] px-4 pb-1.5 pt-3 text-[9.5px] font-semibold uppercase tracking-[.09em] text-muted-foreground">
+    <p className="sticky top-0 z-10 bg-[color:var(--pl-surface)] px-4 pb-1.5 pt-3 text-[11px] font-semibold text-muted-foreground">
       {children}
     </p>
   )

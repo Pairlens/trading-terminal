@@ -28,7 +28,7 @@ export function DesktopOnlyBadge({ className }: { className?: string }) {
   return (
     <Badge
       className={cn(
-        'h-4 shrink-0 gap-1 px-1.5 text-[10px] text-muted-foreground',
+        'h-4 shrink-0 gap-1 px-1.5 text-[11px] text-muted-foreground',
         className,
       )}
       variant="outline"

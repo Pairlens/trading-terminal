@@ -701,7 +701,7 @@ function ProbabilityTooltip({
   return (
     <div className="rounded-lg border bg-popover px-2.5 py-1.5 text-[11px] shadow-md">
       {typeof ts === 'number' && (
-        <p className="mb-1 font-mono text-[10px] text-muted-foreground">
+        <p className="mb-1 font-mono text-[11px] text-muted-foreground">
           {formatTooltipTime(ts, spanMs)}
         </p>
       )}
@@ -784,7 +784,7 @@ function Footer({
             <button
               key={win.id}
               className={cn(
-                'rounded px-1.5 py-0.5 text-[10.5px] font-medium transition-colors',
+                'rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors',
                 win.id === windowId
                   ? 'bg-primary/10 text-primary'
                   : 'text-muted-foreground hover:text-foreground',
@@ -803,7 +803,7 @@ function Footer({
                 key={option.id}
                 aria-pressed={option.id === view}
                 className={cn(
-                  'rounded-[3px] px-1.5 py-0.5 text-[10.5px] font-medium transition-colors',
+                  'rounded-[3px] px-1.5 py-0.5 text-[11px] font-medium transition-colors',
                   option.id === view
                     ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground hover:text-foreground',
@@ -817,7 +817,7 @@ function Footer({
           </div>
         )}
       </div>
-      <p className="truncate text-[10px] text-muted-foreground">
+      <p className="truncate text-[11px] text-muted-foreground">
         {hiddenRunners > 0 &&
           t('predictionChart.capped', { count: hiddenRunners })}
         {hiddenRunners > 0 && stride > 1 && ' · '}

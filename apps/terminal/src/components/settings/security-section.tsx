@@ -139,7 +139,7 @@ export function SecuritySection() {
 
         {enabled && <BiometricUnlockRow />}
 
-        <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+        <p className="mt-3 flex items-start gap-1.5 text-xs text-caution">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
           <span>{t('settings.security.noRecoveryWarning')}</span>
         </p>
@@ -543,7 +543,7 @@ function VaultCard() {
           because the record is already on disk. */}
       {vault.migrating && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <p className="min-w-0 flex-1 text-xs text-amber-600 dark:text-amber-400">
+          <p className="min-w-0 flex-1 text-xs text-caution">
             {t('settings.security.vaultMigrationFailed')}
           </p>
           <Button
@@ -698,7 +698,7 @@ function VaultCard() {
 
       <VaultCeiling className="mt-4 space-y-2 rounded-lg bg-well p-3" />
 
-      <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+      <p className="mt-3 flex items-start gap-1.5 text-xs text-caution">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
         <span>{t('settings.security.vaultNoRecovery')}</span>
       </p>
@@ -961,7 +961,7 @@ function HardLockRow() {
           {t('settings.security.hardLockButton')}
         </Button>
       </div>
-      <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+      <p className="mt-3 flex items-start gap-1.5 text-xs text-caution">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
         <span>{t('settings.security.hardLockWarning')}</span>
       </p>
@@ -988,7 +988,7 @@ export function HardLockConfirmDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ShieldOff className="size-4 text-amber-600 dark:text-amber-400" />
+            <ShieldOff className="size-4 text-caution" />
             {t('settings.security.hardLockConfirmTitle')}
           </DialogTitle>
           <DialogDescription>

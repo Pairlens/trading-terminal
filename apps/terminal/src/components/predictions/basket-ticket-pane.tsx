@@ -41,7 +41,7 @@ import type { PredictionEventContext } from '@/hooks/use-prediction-event'
 import type { PredictionRunner } from '@/lib/predictions/race'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
-import { TradeConfirmButton } from '@/components/terminal/trade-confirm-button'
+import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { usePanePair } from '@/lib/layout/pane-context'
 import { usePredictionEventContext } from '@/hooks/use-prediction-event'
 import { useMarketData } from '@/lib/market-data-provider'
@@ -172,8 +172,8 @@ function Basket({ context }: { context: PredictionEventContext }) {
     (leg) => (math.contracts[leg.pairKey] ?? 0) > 0,
   )
 
-  const submit = async () => {
-    if (!account || placeable.length === 0 || submitting) return
+  const submit = async (): Promise<boolean> => {
+    if (!account || placeable.length === 0 || submitting) return false
     setSubmitting(true)
     const placed: Array<string> = []
     try {
@@ -200,13 +200,14 @@ function Basket({ context }: { context: PredictionEventContext }) {
               reason: result.error ?? t('common.unknownError'),
             }),
           })
-          return
+          return false
         }
         placed.push(leg.pairKey)
       }
       toast.success(t('basketTicket.placedTitle', { count: placed.length }), {
         description: t('basketTicket.placedBody'),
       })
+      return true
     } catch (err) {
       toast.error(t('basketTicket.failedTitle'), { description: String(err) })
     } finally {
@@ -217,6 +218,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
       else for (const pairKey of placed) removeLeg(pairKey)
       setSubmitting(false)
     }
+    return false
   }
 
   const totalStake = math.totalStake
@@ -248,7 +250,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
               >
                 {leg.label}
               </span>
-              <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground">
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
                 {price === null ? '—' : formatPredictionPrice(price)}
               </span>
               <Input
@@ -338,20 +340,20 @@ function Basket({ context }: { context: PredictionEventContext }) {
       </dl>
 
       {math.unusable.length > 0 && (
-        <p className="text-[10px] leading-snug text-muted-foreground">
+        <p className="text-[11px] leading-snug text-muted-foreground">
           {t('basketTicket.unusable', { count: math.unusable.length })}
         </p>
       )}
 
-      <TradeConfirmButton
-        busy={submitting}
-        busyLabel={t('basketTicket.placing')}
+      <OrderButton
         disabled={placeable.length === 0 || !account}
         holdMs={tradeHoldMs(true)}
         hint={t('basketTicket.hint')}
         label={t('basketTicket.place', { count: placeable.length })}
-        onConfirm={() => void submit()}
-        side="buy"
+        onConfirm={submit}
+        sentLabel={t('terminal.trade.sentTo', { venue: 'Kalshi' })}
+        tone="buy"
+        waitLabel={t('basketTicket.placing')}
       />
     </div>
   )

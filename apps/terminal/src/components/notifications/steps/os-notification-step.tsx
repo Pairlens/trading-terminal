@@ -42,7 +42,7 @@ export function OsNotificationStep({ id, data }: NodeProps) {
         </div>
         <Badge
           variant="outline"
-          className="border-blue-500/30 text-[10px] text-blue-400"
+          className="border-blue-500/30 text-[11px] text-blue-400"
         >
           {t('notifications.builder.category.channel')}
         </Badge>
@@ -51,13 +51,13 @@ export function OsNotificationStep({ id, data }: NodeProps) {
       <div className="mt-2">
         {/* Sound toggle */}
         <div className="flex items-center justify-between">
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('notifications.builder.steps.osNotification.sound')}
           </div>
           <button
             type="button"
             className={cn(
-              'nodrag nopan nowheel flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] transition-colors',
+              'nodrag nopan nowheel flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] transition-colors',
               sound
                 ? 'bg-blue-500/15 text-blue-400'
                 : 'bg-well text-muted-foreground',

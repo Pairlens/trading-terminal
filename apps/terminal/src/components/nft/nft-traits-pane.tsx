@@ -161,7 +161,7 @@ function NftTraitsInner({
                 </div>
                 <div className="text-right text-muted-foreground">
                   <div>{formatNftCount(trait.count)}</div>
-                  <div className="text-[9.5px]">
+                  <div className="text-[11px]">
                     {trait.rarity != null
                       ? `${(trait.rarity * 100).toFixed(1)}%`
                       : NFT_NO_VALUE}

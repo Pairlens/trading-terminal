@@ -525,7 +525,7 @@ export function MobileSurface() {
 function PanelFallback() {
   return (
     <div className="flex h-full items-center justify-center py-12">
-      <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+      <Loader2 className="size-5 animate-spin text-muted-foreground" />
     </div>
   )
 }
@@ -580,7 +580,7 @@ const OverlayHost = memo(function OverlayHost({
 function OverlayFallback() {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center">
-      <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+      <Loader2 className="size-5 animate-spin text-muted-foreground" />
     </div>
   )
 }

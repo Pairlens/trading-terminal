@@ -151,16 +151,16 @@ export function ExchangeAccountCard({
         />
         <span
           className={cn(
-            'absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] backdrop-blur-sm',
+            'absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold backdrop-blur-sm',
             isLive
-              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-              : 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300',
+              ? 'border-transparent bg-up-wash text-up'
+              : 'border-transparent bg-well text-caution',
           )}
         >
           <span
             className={cn(
               'size-1.5 rounded-full',
-              isLive ? 'bg-emerald-500' : 'bg-amber-500',
+              isLive ? 'bg-up' : 'bg-caution',
             )}
           />
           {credential.mode}
@@ -192,8 +192,8 @@ export function ExchangeAccountCard({
           )}
         </div>
 
-        <div className="mt-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          <ShieldCheck className="size-3 text-emerald-600 dark:text-emerald-400" />
+        <div className="mt-3 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+          <ShieldCheck className="size-3 text-up" />
           {t('accounts.localBadge')}
           <span className="text-border">·</span>
           {credential.createdAt > 0
@@ -212,7 +212,7 @@ export function ExchangeAccountCard({
           <div className="mt-3 space-y-1.5">
             <label
               htmlFor={`cred-entity-${credential.id}`}
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground"
+              className="font-mono text-[11px] text-muted-foreground"
             >
               {entitySchema.label}
             </label>
@@ -257,8 +257,8 @@ export function ExchangeAccountCard({
             className={cn(
               'mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-[11px]',
               expiry.expired
-                ? 'bg-red-500/10 text-red-700 dark:text-red-400'
-                : 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+                ? 'bg-down-wash text-down'
+                : 'bg-well text-caution',
             )}
           >
             <AlertTriangle className="mt-0.5 size-3 shrink-0" />
@@ -283,10 +283,10 @@ export function ExchangeAccountCard({
             <span
               className={cn(
                 'size-2 rounded-full',
-                isLive ? 'bg-emerald-500' : 'bg-amber-400',
+                isLive ? 'bg-up' : 'bg-caution',
               )}
             />
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="font-mono text-[11px] text-muted-foreground">
               {t('common.active')}
             </span>
           </div>
@@ -356,7 +356,7 @@ export function CryptoWalletCard({
             {brand.mono}
           </span>
         )}
-        <span className="absolute right-3 top-3 rounded-full bg-card/80 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground backdrop-blur-sm">
+        <span className="absolute right-3 top-3 rounded-full bg-card/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground backdrop-blur-sm">
           {schema?.label ?? wallet.chain}
         </span>
       </div>
@@ -370,8 +370,8 @@ export function CryptoWalletCard({
           {wallet.address}
         </p>
 
-        <div className="mt-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          <ShieldCheck className="size-3 text-emerald-600 dark:text-emerald-400" />
+        <div className="mt-3 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+          <ShieldCheck className="size-3 text-up" />
           {t('accounts.localBadge')}
           <span className="text-border">·</span>
           {new Date(wallet.createdAt).toLocaleDateString(undefined, {

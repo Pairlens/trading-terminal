@@ -185,7 +185,7 @@ export function LaunchpadFilterDialog({
                 if (event.key === 'Enter') commit()
               }}
             />
-            <p className="text-[10.5px] leading-snug text-muted-foreground/70">
+            <p className="text-[11px] leading-snug text-muted-foreground">
               {t('memecoins.filters.keywordsHint', { max: MAX_KEYWORDS })}
             </p>
           </div>
@@ -228,7 +228,7 @@ export function LaunchpadFilterDialog({
                   )
                 })}
               </div>
-              <p className="text-[10.5px] leading-snug text-muted-foreground/70">
+              <p className="text-[11px] leading-snug text-muted-foreground">
                 {t('memecoins.filters.launchpadsHint')}
               </p>
             </div>

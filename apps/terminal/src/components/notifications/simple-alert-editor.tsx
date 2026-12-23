@@ -228,7 +228,7 @@ function PairsRow({
 
   return (
     <div>
-      <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="mb-1 text-[11px] font-medium text-muted-foreground">
         {t('notifications.simple.watching')}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -236,12 +236,12 @@ function PairsRow({
           <span
             key={binding.id}
             // A well, not a card: this sits ON the column's card already.
-            className="group flex items-center gap-1.5 rounded-[10px] bg-well px-2 py-1 font-mono text-xs"
+            className="group flex items-center gap-1.5 rounded-chip bg-well px-2 py-1 font-mono text-xs"
           >
             {binding.pair}
             <span className="text-muted-foreground">{binding.market}</span>
             {index === 0 && price != null && price > 0 && (
-              <span className="text-muted-foreground/80">
+              <span className="text-muted-foreground">
                 {price.toLocaleString(undefined, { maximumFractionDigits: 8 })}
               </span>
             )}
@@ -292,9 +292,7 @@ function PairsRow({
       </div>
 
       {bindings.length === 0 && (
-        <p
-          className={cn('mt-1 text-[11px] text-amber-600 dark:text-amber-400')}
-        >
+        <p className={cn('mt-1 text-[11px] text-caution')}>
           {t('notifications.builder.sidebar.noBindings')}
         </p>
       )}

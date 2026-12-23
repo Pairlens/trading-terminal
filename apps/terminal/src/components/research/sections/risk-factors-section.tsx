@@ -15,10 +15,10 @@ export function RiskFactorsSection({
   sources: Array<SourceInfo>
 }) {
   return (
-    <div className="rounded-r-lg border-l-2 border-amber-500/60 bg-amber-500/5 py-3 pr-3 pl-3">
+    <div className="rounded-r-lg border-l-2 border-transparent bg-well py-3 pr-3 pl-3">
       <h3
         id={section.slug}
-        className="mb-3 flex items-center gap-1.5 scroll-mt-4 text-[13px] font-bold uppercase tracking-wider text-amber-400"
+        className="mb-3 flex items-center gap-1.5 scroll-mt-4 text-[13px] font-bold text-caution"
       >
         <AlertTriangle className="size-3.5" />
         {section.heading}

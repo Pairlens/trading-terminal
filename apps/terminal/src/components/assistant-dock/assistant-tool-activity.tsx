@@ -54,7 +54,7 @@ export function AssistantToolActivity({
   }
 
   return (
-    <div className="ai-tile w-full min-w-0 rounded-[10px]">
+    <div className="ai-tile w-full min-w-0 rounded-chip">
       <button
         type="button"
         aria-expanded={open}
@@ -149,7 +149,7 @@ function ToolRow({
 
   const rowClass = cn(
     'flex w-full min-w-0 items-center gap-1.5 px-2.5 py-1 text-left text-[11px]',
-    nested ? 'rounded-[8px]' : 'rounded-[10px]',
+    nested ? 'rounded-pick' : 'rounded-chip',
     isError
       ? 'border-down/40 text-down bg-down/10 border'
       : nested
@@ -194,10 +194,10 @@ function ToolRow({
 function Detail({ label, body }: { label: string; body: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-muted-foreground mb-0.5 text-[10px] font-medium tracking-wide uppercase">
+      <p className="text-muted-foreground mb-0.5 text-[11px] font-medium">
         {label}
       </p>
-      <pre className="max-h-48 overflow-auto rounded-[8px] bg-[var(--ai-inset-strong)] p-2 font-mono text-[10px] leading-relaxed">
+      <pre className="max-h-48 overflow-auto rounded-pick bg-[var(--ai-inset-strong)] p-2 font-mono text-[11px] leading-relaxed">
         {body}
       </pre>
     </div>

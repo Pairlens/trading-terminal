@@ -1,0 +1,299 @@
+diff --git a/dist/cjs/core/render/canvas2d/grid-pass.js b/dist/cjs/core/render/canvas2d/grid-pass.js
+index 505b4fa9359d8bbd4d74514af1ef2b16a50cc2c7..dc5283b14b4f0fc1d1d337e91cd222b88fcb55ac 100644
+--- a/dist/cjs/core/render/canvas2d/grid-pass.js
++++ b/dist/cjs/core/render/canvas2d/grid-pass.js
+@@ -1,21 +1,6 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.renderGridPass = void 0;
+-/** #rgb / #rrggbb → `rgba(r,g,b,a)`; passes through anything already non-hex. */
+-const withAlpha = (color, alpha) => {
+-    if (color[0] !== '#')
+-        return color;
+-    let hex = color.slice(1);
+-    if (hex.length === 3) {
+-        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+-    }
+-    if (hex.length !== 6)
+-        return color;
+-    const r = parseInt(hex.slice(0, 2), 16);
+-    const g = parseInt(hex.slice(2, 4), 16);
+-    const b = parseInt(hex.slice(4, 6), 16);
+-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+-};
+ /**
+  * Renders the background fill and grid lines on a dedicated canvas layer
+  * that sits BEHIND the WebGL price data (z-index 5 vs WebGL z-index 10).
+@@ -35,29 +20,19 @@ const renderGridPass = (input) => {
+     // Base background (covers entire canvas including axis areas)
+     ctx.fillStyle = theme.background;
+     ctx.fillRect(0, 0, width, height);
+-    // Warm Precision depth — a soft accent glow off the top-right corner and a
+-    // gentle bottom vignette so the tape reads as lit graphite, not a flat void.
+-    // Confined to the chart area (not the axis strips). Both are whisper-subtle.
+-    const glow = ctx.createRadialGradient(chartWidth * 0.86, chartHeight * -0.08, 0, chartWidth * 0.86, chartHeight * -0.08, Math.max(chartWidth, chartHeight) * 0.9);
+-    glow.addColorStop(0, withAlpha(theme.selection, 0.1));
+-    glow.addColorStop(1, withAlpha(theme.selection, 0));
+-    ctx.fillStyle = glow;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+-    const vignette = ctx.createLinearGradient(0, chartHeight * 0.72, 0, chartHeight);
+-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.07)');
+-    ctx.fillStyle = vignette;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+     // Grid lines (chart area only, not axis areas)
+     ctx.strokeStyle = theme.grid;
+     ctx.lineWidth = 1;
+-    for (let row = 0; row <= gridRows; row += 1) {
++    for (let row = 1; row < gridRows; row += 1) {
+         const y = (row / gridRows) * chartHeight;
+         ctx.beginPath();
+         ctx.moveTo(0, y);
+         ctx.lineTo(chartWidth, y);
+         ctx.stroke();
+     }
++    // No columns asked for: price lines only.
++    if (gridColumns === 0)
++        return;
+     const ticks = input.timeTicks;
+     if (ticks && ticks.length > 0) {
+         for (const tick of ticks) {
+diff --git a/dist/cjs/core/render/canvas2d/text-overlay-pass.js b/dist/cjs/core/render/canvas2d/text-overlay-pass.js
+index 7d8720c2578c4e8c0301a2cc92821cb0afa55210..5f66393e3cfd63a9f05f72dddc3b621dcdde0688 100644
+--- a/dist/cjs/core/render/canvas2d/text-overlay-pass.js
++++ b/dist/cjs/core/render/canvas2d/text-overlay-pass.js
+@@ -186,7 +186,9 @@ const renderTextOverlayPass = (input) => {
+             // Axis label
+             if (priceAxisVisible && priceLine.axisLabelVisible !== false) {
+                 ctx.fillStyle = priceLine.color;
+-                ctx.fillRect(chartWidth + 1, y - 8, priceAxisWidth - 2, 16);
++                ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+                 ctx.fillStyle = theme.axisBackground;
+                 ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+                 ctx.textAlign = 'right';
+@@ -209,17 +211,19 @@ const renderTextOverlayPass = (input) => {
+         ctx.stroke();
+     }
+     // Time axis border (horizontal separator between chart and time axis)
+-    ctx.strokeStyle = theme.grid;
+-    ctx.beginPath();
+-    ctx.moveTo(0, chartHeight);
+-    ctx.lineTo(chartWidth, chartHeight);
+-    ctx.stroke();
++    if (theme.layout.gridColumns > 0) {
++        ctx.strokeStyle = theme.grid;
++        ctx.beginPath();
++        ctx.moveTo(0, chartHeight);
++        ctx.lineTo(chartWidth, chartHeight);
++        ctx.stroke();
++    }
+     // ── Price axis labels ──
+     if (priceAxisVisible && ps?.ticksVisible !== false) {
+         ctx.fillStyle = theme.axisText;
+         ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+         ctx.textAlign = 'right';
+-        for (let tick = 0; tick <= gridRows; tick += 1) {
++        for (let tick = 1; tick < gridRows; tick += 1) {
+             const ratio = tick / gridRows;
+             const y = ratio * chartHeight;
+             // Compute the display-space price from the Y position
+@@ -240,7 +244,9 @@ const renderTextOverlayPass = (input) => {
+             if (!resolved)
+                 continue;
+             ctx.fillStyle = color;
+-            ctx.fillRect(chartWidth + 1, resolved.y - 8, priceAxisWidth - 2, 16);
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, resolved.y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+             ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+@@ -257,8 +263,10 @@ const renderTextOverlayPass = (input) => {
+         const lastCloseYLC = (0, scales_js_1.valueToYScaled)(lastCloseDisplayLC, yRange, chartHeight, mode);
+         if (lastCloseYLC >= 0 && lastCloseYLC <= chartHeight) {
+             ctx.fillStyle = lastCloseColor;
+-            ctx.fillRect(chartWidth + 1, lastCloseYLC - 8, priceAxisWidth - 2, 16);
+-            ctx.fillStyle = '#ffffff';
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, lastCloseYLC - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
++            ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+             ctx.fillText(formatPrice(lastCloseDisplayLC, precision, mode, customPriceFmt), width - 6, lastCloseYLC + 4);
+diff --git a/dist/cjs/core/render/canvas2d/ui-overlay-pass.js b/dist/cjs/core/render/canvas2d/ui-overlay-pass.js
+index db50edd565cb010ca924659129d95de06d2943c8..f551bab3937659de6b32e562dc10f7f5861b48e1 100644
+--- a/dist/cjs/core/render/canvas2d/ui-overlay-pass.js
++++ b/dist/cjs/core/render/canvas2d/ui-overlay-pass.js
+@@ -97,7 +97,9 @@ const renderUiOverlayPass = (input) => {
+         const crossPrice = (0, scales_js_1.yToValueScaled)(input.crosshair.y, input.range, chartHeight, mode);
+         input.ctx.fillStyle =
+             horzLine?.labelBackgroundColor ?? `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(chartWidth + 1, input.crosshair.y - 8, priceAxisW - 2, 16);
++        input.ctx.beginPath();
++        input.ctx.roundRect(chartWidth + 1, input.crosshair.y - 10, priceAxisW - 2, 20, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.font = `${input.theme.fontSizeAxis}px ${input.theme.fontFamilyMono}`;
+         input.ctx.textAlign = 'right';
+@@ -127,7 +129,9 @@ const renderUiOverlayPass = (input) => {
+         input.ctx.font = `${Math.max(8, input.theme.fontSizeAxis - 1)}px ${input.theme.fontFamilyMono}`;
+         const labelWidth = input.ctx.measureText(label).width + 8;
+         input.ctx.fillStyle = `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2);
++        input.ctx.beginPath();
++        input.ctx.roundRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.textAlign = 'center';
+         input.ctx.fillText(label, input.crosshair.x, input.height - 6);
+diff --git a/dist/esm/core/render/canvas2d/grid-pass.js b/dist/esm/core/render/canvas2d/grid-pass.js
+index 813fb2e0d74214b4c62025b7791ba1f3dceddf6b..0f6d6dc3d08ac6c2732214bfa8c34d96a5119908 100644
+--- a/dist/esm/core/render/canvas2d/grid-pass.js
++++ b/dist/esm/core/render/canvas2d/grid-pass.js
+@@ -1,18 +1,3 @@
+-/** #rgb / #rrggbb → `rgba(r,g,b,a)`; passes through anything already non-hex. */
+-const withAlpha = (color, alpha) => {
+-    if (color[0] !== '#')
+-        return color;
+-    let hex = color.slice(1);
+-    if (hex.length === 3) {
+-        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+-    }
+-    if (hex.length !== 6)
+-        return color;
+-    const r = parseInt(hex.slice(0, 2), 16);
+-    const g = parseInt(hex.slice(2, 4), 16);
+-    const b = parseInt(hex.slice(4, 6), 16);
+-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+-};
+ /**
+  * Renders the background fill and grid lines on a dedicated canvas layer
+  * that sits BEHIND the WebGL price data (z-index 5 vs WebGL z-index 10).
+@@ -32,29 +17,19 @@ export const renderGridPass = (input) => {
+     // Base background (covers entire canvas including axis areas)
+     ctx.fillStyle = theme.background;
+     ctx.fillRect(0, 0, width, height);
+-    // Warm Precision depth — a soft accent glow off the top-right corner and a
+-    // gentle bottom vignette so the tape reads as lit graphite, not a flat void.
+-    // Confined to the chart area (not the axis strips). Both are whisper-subtle.
+-    const glow = ctx.createRadialGradient(chartWidth * 0.86, chartHeight * -0.08, 0, chartWidth * 0.86, chartHeight * -0.08, Math.max(chartWidth, chartHeight) * 0.9);
+-    glow.addColorStop(0, withAlpha(theme.selection, 0.1));
+-    glow.addColorStop(1, withAlpha(theme.selection, 0));
+-    ctx.fillStyle = glow;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+-    const vignette = ctx.createLinearGradient(0, chartHeight * 0.72, 0, chartHeight);
+-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.07)');
+-    ctx.fillStyle = vignette;
+-    ctx.fillRect(0, 0, chartWidth, chartHeight);
+     // Grid lines (chart area only, not axis areas)
+     ctx.strokeStyle = theme.grid;
+     ctx.lineWidth = 1;
+-    for (let row = 0; row <= gridRows; row += 1) {
++    for (let row = 1; row < gridRows; row += 1) {
+         const y = (row / gridRows) * chartHeight;
+         ctx.beginPath();
+         ctx.moveTo(0, y);
+         ctx.lineTo(chartWidth, y);
+         ctx.stroke();
+     }
++    // No columns asked for: price lines only.
++    if (gridColumns === 0)
++        return;
+     const ticks = input.timeTicks;
+     if (ticks && ticks.length > 0) {
+         for (const tick of ticks) {
+diff --git a/dist/esm/core/render/canvas2d/text-overlay-pass.js b/dist/esm/core/render/canvas2d/text-overlay-pass.js
+index 2ad8eb4c7dca9b8e66280655a0c9c6b4a5ad1282..523b6ec68398e22ed21a8e6d351c84bdce38f8ac 100644
+--- a/dist/esm/core/render/canvas2d/text-overlay-pass.js
++++ b/dist/esm/core/render/canvas2d/text-overlay-pass.js
+@@ -182,7 +182,9 @@ export const renderTextOverlayPass = (input) => {
+             // Axis label
+             if (priceAxisVisible && priceLine.axisLabelVisible !== false) {
+                 ctx.fillStyle = priceLine.color;
+-                ctx.fillRect(chartWidth + 1, y - 8, priceAxisWidth - 2, 16);
++                ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+                 ctx.fillStyle = theme.axisBackground;
+                 ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+                 ctx.textAlign = 'right';
+@@ -205,17 +207,19 @@ export const renderTextOverlayPass = (input) => {
+         ctx.stroke();
+     }
+     // Time axis border (horizontal separator between chart and time axis)
+-    ctx.strokeStyle = theme.grid;
+-    ctx.beginPath();
+-    ctx.moveTo(0, chartHeight);
+-    ctx.lineTo(chartWidth, chartHeight);
+-    ctx.stroke();
++    if (theme.layout.gridColumns > 0) {
++        ctx.strokeStyle = theme.grid;
++        ctx.beginPath();
++        ctx.moveTo(0, chartHeight);
++        ctx.lineTo(chartWidth, chartHeight);
++        ctx.stroke();
++    }
+     // ── Price axis labels ──
+     if (priceAxisVisible && ps?.ticksVisible !== false) {
+         ctx.fillStyle = theme.axisText;
+         ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+         ctx.textAlign = 'right';
+-        for (let tick = 0; tick <= gridRows; tick += 1) {
++        for (let tick = 1; tick < gridRows; tick += 1) {
+             const ratio = tick / gridRows;
+             const y = ratio * chartHeight;
+             // Compute the display-space price from the Y position
+@@ -236,7 +240,9 @@ export const renderTextOverlayPass = (input) => {
+             if (!resolved)
+                 continue;
+             ctx.fillStyle = color;
+-            ctx.fillRect(chartWidth + 1, resolved.y - 8, priceAxisWidth - 2, 16);
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, resolved.y - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
+             ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+@@ -253,8 +259,10 @@ export const renderTextOverlayPass = (input) => {
+         const lastCloseYLC = valueToYScaled(lastCloseDisplayLC, yRange, chartHeight, mode);
+         if (lastCloseYLC >= 0 && lastCloseYLC <= chartHeight) {
+             ctx.fillStyle = lastCloseColor;
+-            ctx.fillRect(chartWidth + 1, lastCloseYLC - 8, priceAxisWidth - 2, 16);
+-            ctx.fillStyle = '#ffffff';
++            ctx.beginPath();
++            ctx.roundRect(chartWidth + 1, lastCloseYLC - 10, priceAxisWidth - 2, 20, 5);
++            ctx.fill();
++            ctx.fillStyle = theme.axisBackground;
+             ctx.font = `${theme.fontSizeAxis}px ${theme.fontFamilyMono}`;
+             ctx.textAlign = 'right';
+             ctx.fillText(formatPrice(lastCloseDisplayLC, precision, mode, customPriceFmt), width - 6, lastCloseYLC + 4);
+diff --git a/dist/esm/core/render/canvas2d/ui-overlay-pass.js b/dist/esm/core/render/canvas2d/ui-overlay-pass.js
+index dfea34ddebba57ece0738fb35424f1d96c6b2018..b126b62aa1385385a734922fdb4dc377e7a2f4d6 100644
+--- a/dist/esm/core/render/canvas2d/ui-overlay-pass.js
++++ b/dist/esm/core/render/canvas2d/ui-overlay-pass.js
+@@ -94,7 +94,9 @@ export const renderUiOverlayPass = (input) => {
+         const crossPrice = yToValueScaled(input.crosshair.y, input.range, chartHeight, mode);
+         input.ctx.fillStyle =
+             horzLine?.labelBackgroundColor ?? `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(chartWidth + 1, input.crosshair.y - 8, priceAxisW - 2, 16);
++        input.ctx.beginPath();
++        input.ctx.roundRect(chartWidth + 1, input.crosshair.y - 10, priceAxisW - 2, 20, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.font = `${input.theme.fontSizeAxis}px ${input.theme.fontFamilyMono}`;
+         input.ctx.textAlign = 'right';
+@@ -124,7 +126,9 @@ export const renderUiOverlayPass = (input) => {
+         input.ctx.font = `${Math.max(8, input.theme.fontSizeAxis - 1)}px ${input.theme.fontFamilyMono}`;
+         const labelWidth = input.ctx.measureText(label).width + 8;
+         input.ctx.fillStyle = `${input.theme.crosshair}cc`;
+-        input.ctx.fillRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2);
++        input.ctx.beginPath();
++        input.ctx.roundRect(input.crosshair.x - labelWidth / 2, chartHeight + 1, labelWidth, timeAxisH - 2, 5);
++        input.ctx.fill();
+         input.ctx.fillStyle = input.theme.hudText;
+         input.ctx.textAlign = 'center';
+         input.ctx.fillText(label, input.crosshair.x, input.height - 6);

@@ -599,7 +599,7 @@ export function OnboardingSpotlight() {
           <div className="flex items-center gap-4">
             <span
               key={stepLabel}
-              className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground"
+              className="font-mono text-[11px] text-muted-foreground"
               style={{ animation: 'pl-onb-label .35s ease-out both' }}
             >
               {stepLabel}
@@ -658,7 +658,7 @@ export function OnboardingSpotlight() {
         >
           {launched ? (
             <>
-              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
+              <span className="font-mono text-[11px] text-primary">
                 {t('onboarding.splash.eyebrow')}
               </span>
               <h2 className="text-balance font-display text-[46px] font-semibold leading-[1.03] tracking-[-0.02em]">
@@ -674,7 +674,7 @@ export function OnboardingSpotlight() {
                   hero + headline carry the moment on their own. */}
               {step.kind === 'welcome' ? null : isNarrative ||
                 step.kind === 'summary' ? (
-                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
+                <span className="font-mono text-[11px] text-primary">
                   {t(`onboarding.${step.id}.eyebrow`)}
                 </span>
               ) : (

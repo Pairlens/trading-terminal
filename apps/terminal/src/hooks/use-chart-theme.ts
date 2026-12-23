@@ -101,11 +101,14 @@ export function usePairlensChartTheme(
       fontSizeAxis: 11,
       fontSizeHud: 12,
       indicator: {
-        volume: {
-          up: o?.volumeUp ?? (isDark ? '#40c78644' : '#008c5344'),
-          down: o?.volumeDown ?? (isDark ? '#e94f5544' : '#cc263144'),
-        },
+        // Grey, in every theme. Volume says how much, not which way: the bar
+        // above it already did, and two rows of red and green say it twice.
+        volume: isDark
+          ? { up: '#edebe726', down: '#edebe726' }
+          : { up: '#231e191f', down: '#231e191f' },
       },
+      // Price lines only. Time reads off the axis.
+      layout: { gridColumns: 0 },
     }
   }, [resolvedTheme, activeChartOverrides, surface])
 }

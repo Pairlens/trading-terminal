@@ -124,7 +124,9 @@ describe('the brand colours, which no theme may touch', () => {
 
   test('are not set by any bundled theme', () => {
     const brand = Object.keys(root).filter((name) =>
-      /^--(field|ink|white|cream|paper|iris-deep|code|asset|section|solid)/.test(name),
+      /^--(field|ink|white|cream|paper|iris-deep|code|asset|section|solid)/.test(
+        name,
+      ),
     )
     for (const theme of themes) {
       const set = Object.keys({ ...theme.light, ...theme.dark })

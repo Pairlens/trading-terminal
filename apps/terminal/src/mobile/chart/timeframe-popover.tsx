@@ -47,7 +47,7 @@ const PRESS_SLOP_PX = 10
  * 8px inset would do (and the last sibling would then win the overlap).
  */
 const CELL =
-  'relative flex h-[38px] items-center justify-center rounded-[10px] font-mono text-[12.5px] font-semibold select-none [-webkit-touch-callout:none] after:absolute after:inset-[-3px] after:content-[""]'
+  'relative flex h-[38px] items-center justify-center rounded-chip font-mono text-[12.5px] font-semibold select-none [-webkit-touch-callout:none] after:absolute after:inset-[-3px] after:content-[""]'
 
 export default memo(function TimeframePopoverChip() {
   const { t } = useTranslation()
@@ -132,7 +132,7 @@ export default memo(function TimeframePopoverChip() {
         aria-haspopup="true"
         aria-label={t('chart.toolbar.timeframe')}
         className={cn(
-          'pl-press flex h-9 items-center gap-1 rounded-[10px] pl-[11px] pr-[7px] font-mono text-[13.5px] font-semibold',
+          'pl-press flex h-9 items-center gap-1 rounded-chip pl-[11px] pr-[7px] font-mono text-[13.5px] font-semibold',
           // At rest the chip is chrome floating on the bare plot, so it takes
           // its ink and its ring from the CHART's palette, not the UI's — a
           // theme is free to give the chart a background the UI never wears,
@@ -176,7 +176,7 @@ export default memo(function TimeframePopoverChip() {
                 drawn only when it has something in it. */}
             {pinnedOptions.length > 0 ? (
               <>
-                <p className="px-1 pb-2 pt-[3px] text-[9.5px] font-semibold uppercase tracking-[.09em] text-muted-foreground">
+                <p className="px-1 pb-2 pt-[3px] text-[11px] font-semibold text-muted-foreground">
                   {t('mobile.chart.pinned')}
                 </p>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -205,7 +205,7 @@ export default memo(function TimeframePopoverChip() {
               <>
                 <p
                   className={cn(
-                    'px-1 pb-2 text-[9.5px] font-semibold uppercase tracking-[.09em] text-muted-foreground',
+                    'px-1 pb-2 text-[11px] font-semibold text-muted-foreground',
                     pinnedOptions.length > 0 ? 'pt-[14px]' : 'pt-[3px]',
                   )}
                 >

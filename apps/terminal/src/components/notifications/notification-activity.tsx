@@ -18,9 +18,9 @@ import { formatRelativeTime } from '@/lib/format-time'
 
 export const SEVERITY_DOT: Record<NotificationLogEntry['severity'], string> = {
   info: 'bg-sky-500',
-  success: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  error: 'bg-red-500',
+  success: 'bg-up',
+  warning: 'bg-caution',
+  error: 'bg-down',
 }
 
 /**
@@ -58,7 +58,7 @@ export function NotificationActivityRow({
         <span className="min-w-0 flex-1 truncate text-xs font-medium">
           {entry.title}
         </span>
-        <span className="shrink-0 text-[9px] text-muted-foreground">
+        <span className="shrink-0 text-[11px] text-muted-foreground">
           {formatRelativeTime(entry.timestamp)}
         </span>
       </div>
@@ -72,14 +72,14 @@ export function NotificationActivityRow({
       </p>
       <div className="mt-0.5 flex flex-wrap items-center gap-1 pl-3">
         {!compact && (
-          <span className="text-[9px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {entry.ruleName} · {entry.channels.join(', ')}
           </span>
         )}
         {failures.map((failure) => (
           <span
             key={failure.channel}
-            className="rounded bg-red-500/10 px-1 text-[9px] text-red-600 dark:text-red-400"
+            className="rounded bg-down-wash px-1 text-[11px] text-down"
             title={failure.error}
           >
             {t('notifications.builder.sidebar.channelFailed', {

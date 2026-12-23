@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { WebviewOptions } from '@tauri-apps/api/webview'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
+import { NoticeWindow } from '@/components/panes/pane-notice'
 import { isStandalone } from '@/lib/platform'
 import { usePaneContext } from '@/lib/layout/pane-context'
 import { useLayout } from '@/lib/layout/context'
@@ -291,6 +292,7 @@ export function WebPane() {
   if (!isStandalone) {
     return (
       <PaneDesktopOnly
+        art={<NoticeWindow />}
         titleKey="webPane.desktopOnlyTitle"
         descriptionKey="webPane.desktopOnlyDescription"
       />

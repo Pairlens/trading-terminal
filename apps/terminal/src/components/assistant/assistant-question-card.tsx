@@ -89,7 +89,7 @@ export function AssistantQuestionCard({
               ))}
             </div>
           )}
-          <p className="mt-1.5 text-[10.5px] text-muted-foreground">
+          <p className="mt-1.5 text-[11px] text-muted-foreground">
             {options.length > 0
               ? t('assistant.questionHint')
               : t('assistant.questionHintOpen')}

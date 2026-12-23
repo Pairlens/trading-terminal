@@ -150,7 +150,7 @@ export default memo(function FearGreedScreen({
             </div>
 
             <FearGreedScale className="mt-4 h-2" value={latest.value} />
-            <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
+            <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground">
               <span>{t('fearGreed.extremeFear')}</span>
               <span>{t('fearGreed.extremeGreed')}</span>
             </div>
@@ -216,7 +216,7 @@ export default memo(function FearGreedScreen({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="px-4 pb-2 pt-6 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+    <h3 className="px-4 pb-2 pt-6 text-[11px] font-semibold leading-none text-muted-foreground">
       {children}
     </h3>
   )
@@ -414,7 +414,7 @@ const FearGreedHistory = memo(function FearGreedHistory({
         ) : null}
       </div>
 
-      <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
+      <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground">
         <span>{points[0]?.label}</span>
         <span>{points[points.length - 1]?.label}</span>
       </div>

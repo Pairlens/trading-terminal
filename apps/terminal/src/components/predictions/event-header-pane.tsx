@@ -89,10 +89,7 @@ export function EventHeaderPane() {
           </h2>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {context.event?.category && (
-              <Badge
-                className="h-[18px] px-2 text-[10.5px]"
-                variant="secondary"
-              >
+              <Badge className="h-[18px] px-2 text-[11px]" variant="secondary">
                 {predictionCategoryLabel(t, context.event.category)}
               </Badge>
             )}
@@ -215,7 +212,7 @@ function RulesChip({ context }: { context: PredictionEventContext }) {
   return (
     <Popover>
       <PopoverTrigger
-        className="inline-flex h-[18px] items-center gap-1 rounded-md bg-well px-2 text-[10.5px] text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex h-[18px] items-center gap-1 rounded-md bg-well px-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
         type="button"
       >
         <FileText className="size-3 opacity-70" />
@@ -224,7 +221,7 @@ function RulesChip({ context }: { context: PredictionEventContext }) {
       <PopoverContent align="start" className="w-96 p-0">
         <div className="px-3 pb-1 pt-2">
           <p className="text-xs font-medium">{t('eventHeader.rulesTitle')}</p>
-          <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
             {t('eventHeader.rulesSource', { venue: context.venueLabel })}
           </p>
         </div>
@@ -364,7 +361,7 @@ function RaceReading({ context }: { context: PredictionEventContext }) {
         )}
       </div>
 
-      <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
         {over
           ? t('eventHeader.overroundOver', { percent: edgePercent.toFixed(1) })
           : t('eventHeader.overroundUnder', {

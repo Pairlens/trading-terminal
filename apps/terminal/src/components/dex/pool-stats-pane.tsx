@@ -203,13 +203,13 @@ function PoolStatsPaneInner({
         {/* Impact, one quote per size. Hidden below the width where the bars
             would be shorter than their own labels. */}
         <div className="hidden w-[236px] shrink-0 flex-col gap-1.5 py-1.5 @min-[34rem]/poolstats:flex">
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t('poolStats.impactLabel')}
           </p>
           {tiers.map((tier) => (
             <ImpactRow key={tier.usd} tier={tier} />
           ))}
-          <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
             {t('poolStats.impactNote')}
           </p>
         </div>
@@ -279,7 +279,7 @@ function ImpactRow({ tier }: { tier: ImpactTierRow }) {
       </div>
       <span
         className={cn(
-          'w-12 shrink-0 text-right font-mono text-[10.5px] [font-variant-numeric:tabular-nums]',
+          'w-12 shrink-0 text-right font-mono text-[11px] [font-variant-numeric:tabular-nums]',
           level === 'high' && 'text-down',
           level === 'moderate' && 'text-[var(--chart-4)]',
         )}

@@ -1,11 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { Fragment, useEffect, useState } from 'react'
-import { Activity, TrendingDown, TrendingUp } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { Activity, TrendingUp } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import { Separator } from '@pairlens/ui/components/ui/separator'
 import {
   Tooltip,
   TooltipContent,
@@ -21,14 +19,11 @@ type IntelligenceStripProps = {
 
 const HISTORY_LIMIT = 5
 
-const STRATEGY_LABELS: Record<SignalPayload['strategy'], string> = {
-  breakout: 'Breakout',
-  ema_pullback: 'EMA Pullback',
-  mean_reversion: 'Mean Reversion',
+const STRATEGY_KEYS: Record<SignalPayload['strategy'], string> = {
+  breakout: 'intelligence.strategy.breakout',
+  ema_pullback: 'intelligence.strategy.emaPullback',
+  mean_reversion: 'intelligence.strategy.meanReversion',
 }
-
-const strategyLabel = (s: SignalPayload) =>
-  STRATEGY_LABELS[s.strategy] ?? s.strategy.replace(/_/g, ' ')
 
 /** Coarse re-render tick so relative ages don't go stale between bar closes. */
 function useMinuteTick(enabled: boolean) {
@@ -40,123 +35,88 @@ function useMinuteTick(enabled: boolean) {
   }, [enabled])
 }
 
-/** LONG/SHORT chip on the --up/--down tokens, matching order/side chips. */
-function DirectionChip({ signal }: { signal: SignalPayload }) {
+/** Long or Short, in the shade that direction has everywhere else. */
+function Direction({ signal }: { signal: SignalPayload }) {
+  const { t } = useTranslation()
   const isLong = signal.direction === 'long'
   return (
-    <span
-      className={cn(
-        'flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide',
-        isLong ? 'bg-up/15 text-up' : 'bg-down/15 text-down',
-      )}
-    >
-      {isLong ? (
-        <TrendingUp className="size-3" />
-      ) : (
-        <TrendingDown className="size-3" />
-      )}
-      {isLong ? 'LONG' : 'SHORT'}
-    </span>
+    <b className={cn('font-medium', isLong ? 'text-up' : 'text-down')}>
+      {isLong ? t('intelligence.long') : t('intelligence.short')}
+    </b>
   )
 }
 
+/**
+ * The chart's closing line: what kind of market this is, and the last thing the
+ * strategies said about it.
+ *
+ * A sentence, not a row of badges. Nothing on it is a button, so nothing on it
+ * should look like one.
+ */
 export function IntelligenceStrip({ scan }: IntelligenceStripProps) {
   const { t } = useTranslation()
 
   const latest = scan?.signals[0] ?? null
   useMinuteTick(latest !== null && !latest.active)
 
+  const RegimeIcon = scan?.regime === 'trend' ? TrendingUp : Activity
+
   return (
-    // The chart's closing line, not a footer: no rule above it, just the
-    // 6px of air that separates it from the canvas.
-    <div className="mt-1.5 flex h-6 shrink-0 items-center gap-2.5">
+    <div className="mt-2 flex h-[30px] shrink-0 items-center gap-2 overflow-hidden text-[13px] whitespace-nowrap text-muted-foreground">
+      <RegimeIcon className="size-4 shrink-0" />
       {!scan ? (
-        <span className="text-[11px] text-muted-foreground">
-          {t('intelligence.analyzing')}
-        </span>
+        <span>{t('intelligence.analyzing')}</span>
       ) : (
         <>
           {/* Regime — always known once enough candles are buffered */}
           {scan.regime !== null && (
-            <>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  {t('intelligence.regime')}
-                </span>
-                <Badge variant="outline" className="gap-1 text-[11px]">
-                  {scan.regime === 'trend' ? (
-                    <TrendingUp className="size-3" />
-                  ) : (
-                    <Activity className="size-3" />
-                  )}
-                  {scan.regime === 'trend'
-                    ? t('intelligence.trending')
-                    : t('intelligence.choppy')}
-                </Badge>
-              </div>
-
-              <Separator orientation="vertical" className="self-stretch" />
-            </>
+            <span className="mr-3 shrink-0">
+              {t('intelligence.regime')}{' '}
+              <b className="font-medium text-foreground">
+                {scan.regime === 'trend'
+                  ? t('intelligence.trending')
+                  : t('intelligence.choppy')}
+              </b>
+            </span>
           )}
 
           {!latest ? (
-            <span className="text-[11px] text-muted-foreground">
+            <span className="truncate">
               {t('intelligence.noRecentSignals', { bars: scan.scannedBars })}
             </span>
           ) : (
             <Tooltip>
-              <TooltipTrigger
-                render={<div className="flex min-w-0 items-center gap-2.5" />}
-              >
-                <div className="flex shrink-0 items-center gap-2">
-                  <DirectionChip signal={latest.signal} />
-                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                    {(latest.signal.confidence * 100).toFixed(0)}%
-                  </span>
-                </div>
-
-                <p className="min-w-0 truncate text-xs text-muted-foreground">
-                  {strategyLabel(latest.signal)}
-                </p>
-
-                {latest.active ? (
-                  <span
-                    className={cn(
-                      'flex shrink-0 items-center gap-1.5 text-[11px] font-medium',
-                      latest.signal.direction === 'long'
-                        ? 'text-up'
-                        : 'text-down',
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        'live-dot size-1.5 rounded-full',
-                        latest.signal.direction === 'long'
-                          ? 'bg-up'
-                          : 'bg-down',
-                      )}
-                    />
-                    {t('intelligence.live')}
-                  </span>
-                ) : (
-                  <span className="shrink-0 text-[11px] text-muted-foreground/70">
-                    {formatRelativeTime(latest.firstTs)}
-                  </span>
-                )}
+              <TooltipTrigger render={<span className="min-w-0 truncate" />}>
+                <Trans
+                  components={{
+                    side: <Direction signal={latest.signal} />,
+                  }}
+                  i18nKey={
+                    latest.active
+                      ? 'intelligence.signalNow'
+                      : 'intelligence.signalPast'
+                  }
+                  t={t}
+                  values={{
+                    ago: formatRelativeTime(latest.firstTs),
+                    confidence: (latest.signal.confidence * 100).toFixed(0),
+                    strategy: t(STRATEGY_KEYS[latest.signal.strategy]),
+                  }}
+                />
               </TooltipTrigger>
-              <TooltipContent side="top" align="start" className="px-3 py-2">
-                <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide opacity-60">
+              <TooltipContent side="top" align="start" className="px-3 py-2.5">
+                <p className="mb-1.5 text-xs text-muted-foreground">
                   {t('intelligence.recentSignals')}
                 </p>
-                <div className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-2.5 gap-y-1">
+                <div className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-3 gap-y-1 text-[13px]">
                   {scan.signals.slice(0, HISTORY_LIMIT).map((s) => (
                     <Fragment key={`${s.signal.strategy}-${s.firstTs}`}>
-                      <DirectionChip signal={s.signal} />
-                      <span className="text-xs">{strategyLabel(s.signal)}</span>
-                      <span className="font-mono text-xs tabular-nums opacity-70">
+                      <Direction signal={s.signal} />
+                      <span>{t(STRATEGY_KEYS[s.signal.strategy])}</span>
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
                         {(s.signal.confidence * 100).toFixed(0)}%
                       </span>
-                      <span className="text-right text-xs opacity-70">
+                      <span className="text-right text-muted-foreground">
                         {s.active
                           ? t('intelligence.live')
                           : formatRelativeTime(s.firstTs)}

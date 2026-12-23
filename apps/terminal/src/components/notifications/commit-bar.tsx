@@ -109,7 +109,7 @@ export function CommitBar({ hasCycles, onBeforeCommit }: CommitBarProps) {
           {hasCycles && (
             <Badge
               variant="outline"
-              className="h-5 border-red-500/30 bg-red-500/10 px-1.5 text-[10px] text-red-600 dark:text-red-400"
+              className="h-5 border-transparent bg-down-wash px-1.5 text-[11px] text-down"
             >
               <AlertTriangle className="mr-1 size-3" />
               {t('notifications.builder.commitBar.cycleDetected')}
@@ -121,7 +121,7 @@ export function CommitBar({ hasCycles, onBeforeCommit }: CommitBarProps) {
                 render={
                   <Badge
                     variant="outline"
-                    className="h-5 cursor-default border-amber-500/30 bg-amber-500/10 px-1.5 text-[10px] text-amber-600 dark:text-amber-400"
+                    className="h-5 cursor-default border-transparent bg-well px-1.5 text-[11px] text-caution"
                   >
                     <AlertTriangle className="mr-1 size-3" />
                     {t('notifications.builder.commitBar.issueCount', {
@@ -149,7 +149,7 @@ export function CommitBar({ hasCycles, onBeforeCommit }: CommitBarProps) {
           {hasChanges ? (
             <Badge
               variant="outline"
-              className="h-5 border-amber-500/30 bg-amber-500/10 px-1.5 text-[10px] text-amber-600 dark:text-amber-400"
+              className="h-5 border-transparent bg-well px-1.5 text-[11px] text-caution"
             >
               {t('notifications.builder.commitBar.pendingChangeCount', {
                 count: changeCount,

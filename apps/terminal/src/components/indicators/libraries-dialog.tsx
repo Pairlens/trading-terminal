@@ -199,7 +199,7 @@ export function LibrariesDialog({
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="bg-background/95 text-muted-foreground sticky top-0 z-10 px-4 py-1.5 text-[11px] font-medium tracking-wider uppercase backdrop-blur-sm">
+    <h3 className="bg-background/95 text-muted-foreground sticky top-0 z-10 px-4 py-1.5 text-[11px] font-medium backdrop-blur-sm">
       {children}
     </h3>
   )
@@ -216,7 +216,7 @@ function SourceBadge({ source }: { source: CuratedLibrary['source'] }) {
   return (
     <Badge
       variant={source === 'preloaded' ? 'default' : 'secondary'}
-      className="shrink-0 text-[10px]"
+      className="shrink-0 text-[11px]"
     >
       {label}
     </Badge>

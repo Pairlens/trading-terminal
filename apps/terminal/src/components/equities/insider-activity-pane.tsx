@@ -89,7 +89,7 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
               sells: summary.sells,
             })}
             {summary.spanDays !== null && (
-              <span className="text-muted-foreground/70">
+              <span className="text-muted-foreground">
                 {' · '}
                 {t('insiderActivity.span', { count: summary.spanDays })}
               </span>
@@ -161,7 +161,7 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
   const value = insiderValue(transaction.shares, transaction.sharePrice)
 
   return (
-    <tr className="border-b border-border/40 align-top last:border-0 hover:bg-accent/40">
+    <tr className="align-top hover:bg-accent/40">
       <td className="whitespace-nowrap py-1.5 pr-3 font-mono text-[11px] tabular-nums text-muted-foreground">
         {formatResolutionDate(`${transaction.date}T00:00:00Z`)}
       </td>
@@ -169,7 +169,7 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
         <p className="flex items-center gap-1.5">
           <span
             className={cn(
-              'shrink-0 rounded px-1 py-px text-[9.5px] font-medium uppercase tracking-wide',
+              'shrink-0 rounded px-1 py-px text-[11px] font-medium',
               isBuy ? 'bg-up/15 text-up' : 'bg-down/15 text-down',
             )}
           >
@@ -178,7 +178,7 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
           <span className="truncate text-[11.5px]">{transaction.name}</span>
         </p>
         {transaction.title && (
-          <p className="truncate text-[11px] text-muted-foreground/80">
+          <p className="truncate text-[11px] text-muted-foreground">
             {transaction.title}
           </p>
         )}
@@ -193,11 +193,11 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
       <td
         className={cn(
           'whitespace-nowrap text-right font-mono text-[11px] tabular-nums',
-          value === null && 'text-muted-foreground/60',
+          value === null && 'text-muted-foreground',
         )}
       >
         {value === null ? (
-          <span className="text-[10px]">{t('insiderActivity.noValue')}</span>
+          <span className="text-[11px]">{t('insiderActivity.noValue')}</span>
         ) : (
           // USD is not a guess: these are SEC Form 4 filings, and the wire
           // carries no currency because there is only one.

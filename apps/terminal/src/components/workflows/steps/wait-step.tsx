@@ -50,14 +50,14 @@ export function WaitStep({ id, data }: NodeProps) {
 
       <div className="mt-2 space-y-1.5">
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('workflows.steps.wait.durationLabel')}
           </div>
           <div className="mt-0.5 flex items-center gap-1">
             <input
               type="number"
               min={1}
-              className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+              className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
               value={duration}
               onChange={(e) =>
                 handleChange(
@@ -66,7 +66,7 @@ export function WaitStep({ id, data }: NodeProps) {
                 )
               }
             />
-            <div className="nodrag nopan nowheel flex shrink-0 overflow-hidden rounded border border-border text-[9px]">
+            <div className="nodrag nopan nowheel flex shrink-0 overflow-hidden rounded border border-border text-[11px]">
               {unitOptions.map((opt) => (
                 <button
                   key={opt.value}

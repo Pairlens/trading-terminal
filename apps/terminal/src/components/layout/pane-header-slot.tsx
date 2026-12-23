@@ -17,7 +17,8 @@
  */
 import { createContext, useContext } from 'react'
 import { createPortal } from 'react-dom'
-import type { ReactNode } from 'react'
+import { cn } from '@pairlens/ui'
+import type { HTMLAttributes, ReactNode } from 'react'
 
 const PaneHeaderSlotContext = createContext<HTMLElement | null>(null)
 
@@ -41,9 +42,45 @@ export function PaneHeaderSlot({ children }: { children: ReactNode }) {
 export function PaneHeaderMetric({ children }: { children: ReactNode }) {
   return (
     <PaneHeaderSlot>
-      <span className="truncate font-mono text-[10px] tabular-nums text-muted-foreground">
+      <span className="truncate font-mono text-[11px] tabular-nums text-muted-foreground">
         {children}
       </span>
     </PaneHeaderSlot>
   )
+}
+
+/**
+ * The title itself, for a pane that has something better to say than its name.
+ *
+ * A pane the shell lists as titling itself gets the whole left side of its
+ * header row, at whatever height it needs, with the close button and the grip
+ * still drawn by the shell at the end. In a stacked cell the row belongs to the
+ * tabs, so the pane keeps its title and draws it inline, on top of its content.
+ */
+const PaneTitleSlotContext = createContext<PaneTitle>({ el: null, grab: {} })
+
+type PaneTitle = {
+  el: HTMLElement | null
+  /** What makes a node a drag handle for this pane. */
+  grab: HTMLAttributes<HTMLElement>
+}
+
+export const PaneTitleSlotProvider = PaneTitleSlotContext.Provider
+
+export function usePaneGrab(): HTMLAttributes<HTMLElement> {
+  return useContext(PaneTitleSlotContext).grab
+}
+
+export function PaneTitleSlot({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  const { el } = useContext(PaneTitleSlotContext)
+  const title = (
+    <div className={cn('w-full min-w-0', className)}>{children}</div>
+  )
+  return el ? createPortal(title, el) : title
 }

@@ -12,17 +12,8 @@ import {
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { motion } from 'motion/react'
-import {
-  AlertTriangle,
-  ArrowDownRight,
-  ArrowUpRight,
-  MapPin,
-  Settings2,
-  Timer,
-} from 'lucide-react'
+import { AlertTriangle, MapPin, Settings2, X } from 'lucide-react'
 import { cn } from '@pairlens/ui'
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Dialog,
@@ -32,19 +23,36 @@ import {
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
 import { Input } from '@pairlens/ui/components/ui/input'
-import { Slider } from '@pairlens/ui/components/ui/slider'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@pairlens/ui/components/ui/select'
 import { Switch } from '@pairlens/ui/components/ui/switch'
-import { Tabs, TabsList, TabsTrigger } from '@pairlens/ui/components/ui/tabs'
 import { executeWorkflow } from '@pairlens/workflow-engine/executor'
 import { checkWorkflowMarketCompat } from '@pairlens/workflow-engine/market-compat'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
-import { TradeConfirmButton } from './trade-confirm-button'
+import { OrderButton } from './order-button/order-button'
+import { OrderReceipt } from './ticket/order-receipt'
+import {
+  AmountWell,
+  PriceWell,
+  QuickPick,
+  QuickRow,
+  SideKeys,
+  StoppedSlip,
+  TicketRow,
+  UseBar,
+} from './ticket/ticket-parts'
 import { SwapExecutionControls } from './swap-execution-controls'
 import { TradeConnectGate } from './trade-connect-gate'
 import { FundingEntryRow } from './funding-entry-row'
 import { PredictionOrderSummary } from './prediction-payout-card'
 import { CHAIN_NAME } from './wallet-selector'
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
+import type { OrderReceiptData } from './ticket/order-receipt'
 
 import type { OrderExecutor } from '@pairlens/workflow-engine/types'
 import type { BalanceRecord } from '@/stores/balances-store'
@@ -56,11 +64,7 @@ import { swapExecutionOf } from '@/lib/trading/swap-presets'
 import { splitPairAssets } from '@/lib/pairs'
 import { tokenTicker } from '@/lib/dex/token-label'
 import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
-import {
-  formatAmount,
-  formatPredictionPrice,
-  formatPrice,
-} from '@/lib/format-price'
+import { formatPredictionPrice, formatPrice } from '@/lib/format-price'
 import { useContractSize } from '@/lib/futures/contract-size'
 import {
   balanceScopeFor,
@@ -90,7 +94,8 @@ import {
   usePredictionDirectoryStore,
   usePredictionOutcome,
 } from '@/stores/prediction-directory-store'
-import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
 
 import { useMarketData } from '@/lib/market-data-provider'
 import {
@@ -102,6 +107,7 @@ import { useRiskConfigStore } from '@/stores/risk-config-store'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
 import {
   evaluatePositionSize,
+  lowerToLimit,
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
 import { usePaneWallet } from '@/lib/layout/pane-context'
@@ -131,141 +137,7 @@ import i18n from '@/lib/i18n'
 import { stepCompatReason, stepTypeLabelById } from '@/lib/registry-labels'
 import { chartLinkProps } from '@/lib/market-ref/link'
 
-// ── Trade toast ───────────────────────────────────────────────────────
-
-type TradeToastProps = {
-  side: 'buy' | 'sell'
-  orderType: 'market' | 'limit'
-  size: string
-  sizeAsset: string
-  pairKey: string
-  market: string
-  price?: string
-}
-
-function TradeToast({
-  side,
-  orderType,
-  size,
-  sizeAsset,
-  pairKey,
-  market,
-  price,
-}: TradeToastProps) {
-  const { t } = useTranslation()
-  const isBuy = side === 'buy'
-  const isLimit = orderType === 'limit'
-  const Icon = isLimit ? Timer : isBuy ? ArrowUpRight : ArrowDownRight
-  const base = pairKey.split('-')[0] ?? ''
-  const quote = pairKey.split('-')[1] ?? ''
-  const accentVar = isBuy ? '--up' : '--down'
-
-  const formattedSize = (() => {
-    const n = Number(size)
-    if (!Number.isFinite(n)) return size
-    if (n >= 1_000)
-      return n.toLocaleString(undefined, { maximumFractionDigits: 2 })
-    if (Number.isInteger(n)) return n.toLocaleString()
-    if (n >= 1) return n.toFixed(4).replace(/\.?0+$/, '')
-    if (n > 0) return n.toPrecision(4).replace(/\.?0+$/, '')
-    return size
-  })()
-
-  return (
-    <motion.div
-      initial={{ scale: 0.85, opacity: 0, y: 10 }}
-      animate={{ scale: 1, opacity: 1, y: 0 }}
-      transition={{ type: 'spring', bounce: 0.4, duration: 0.6 }}
-      className="flex w-80 items-center gap-3 rounded-xl border bg-popover px-4 py-3 text-popover-foreground shadow-lg"
-      style={{
-        borderColor: `color-mix(in oklch, var(${accentVar}) 40%, transparent)`,
-      }}
-    >
-      {/* Pair logo */}
-      <motion.div
-        initial={{ scale: 0, rotate: -20 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{ delay: 0.1, type: 'spring', bounce: 0.5 }}
-        className="shrink-0"
-      >
-        <PairLogo base={base} quote={quote} size="sm" />
-      </motion.div>
-
-      {/* Left: pair identity + action */}
-      <div className="min-w-0 flex-1">
-        <motion.div
-          initial={{ x: -8, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.15 }}
-          className="flex items-center gap-1.5"
-        >
-          <Icon className="size-3.5" style={{ color: `var(${accentVar})` }} />
-          <span
-            className="text-xs font-bold uppercase tracking-wide"
-            style={{ color: `var(${accentVar})` }}
-          >
-            {isLimit
-              ? isBuy
-                ? t('terminal.trade.limitBuy')
-                : t('terminal.trade.limitSell')
-              : isBuy
-                ? t('terminal.trade.bought')
-                : t('terminal.trade.sold')}
-          </span>
-        </motion.div>
-
-        <motion.div
-          initial={{ x: -8, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ delay: 0.25 }}
-          className="mt-0.5 flex min-w-0 items-center gap-1.5"
-        >
-          <PairSymbol symbol={pairKey} className="min-w-0 text-xs" />
-          <span className="shrink-0 rounded bg-well px-1 py-0.5 text-[9px] font-medium uppercase text-muted-foreground">
-            {market}
-          </span>
-        </motion.div>
-
-        {isLimit && price && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.7 }}
-            transition={{ delay: 0.35 }}
-            className="mt-0.5 font-mono text-[10px] text-muted-foreground"
-          >
-            @ {price} {quote}
-          </motion.p>
-        )}
-      </div>
-
-      {/* Right: amount */}
-      <motion.div
-        initial={{ opacity: 0, x: 8 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.2 }}
-        className="shrink-0 text-right"
-      >
-        <p className="font-mono text-base font-bold leading-tight">
-          {formattedSize}
-        </p>
-        <p className="font-mono text-[10px] text-muted-foreground">
-          {sizeAsset}
-        </p>
-      </motion.div>
-    </motion.div>
-  )
-}
-
-function showTradeToast(opts: TradeToastProps) {
-  toast.custom(
-    (id) => (
-      <div onClick={() => toast.dismiss(id)} className="cursor-pointer">
-        <TradeToast {...opts} />
-      </div>
-    ),
-    { duration: 5000 },
-  )
-}
+const SELL_SHARES = [25, 50, 75, 100] as const
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -287,6 +159,14 @@ function computeSellSize(available: string, pct: number): string {
   const n = parseFloat(available) * (pct / 100)
   if (!Number.isFinite(n) || n <= 0) return ''
   return n.toFixed(8).replace(/\.?0+$/, '')
+}
+
+/** An amount as a ticket says it: grouped, and never rounded into a lie. */
+function formatTicketAmount(value: number, decimals = 8): string {
+  return value.toLocaleString(undefined, {
+    minimumFractionDigits: decimals === 2 ? 2 : 0,
+    maximumFractionDigits: decimals,
+  })
 }
 
 function formatAvailable(v: string): string {
@@ -428,11 +308,12 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   )
   const [size, setSize] = useState('')
   const [limitPrice, setLimitPrice] = useState('')
-  const [sellPct, setSellPct] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [presetsConfigOpen, setPresetsConfigOpen] = useState(false)
   const [regionHintDismissed, setRegionHintDismissed] = useState(false)
   const [unlockOpen, setUnlockOpen] = useState(false)
+  const [receipt, setReceipt] = useState<OrderReceiptData | null>(null)
+  const amountRef = useRef<HTMLInputElement>(null)
 
   const [, setAssetClassMap] = usePersistedState<Record<string, string>>(
     'pair-picker.assetClassMap',
@@ -787,10 +668,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // repaint. `TicketPriceSampler` is the bounded fix: it subscribes to the
   // per-tick contexts itself and wakes this form at most once a second.
   //
-  // Mounted only where a figure actually moves on its own — a market order. A
-  // limit ticket prices off the field the user typed.
+  // Mounted only where a figure actually moves on its own, which is any order
+  // that takes the market's price. A limit ticket prices off the field the
+  // user typed.
   const [priceSample, setPriceSample] = useState<TicketPriceSample | null>(null)
-  const samplingPrice = (isPerp || isPrediction) && orderType === 'market'
+  const samplingPrice = orderType !== 'limit'
   // Identity-stable when nothing moved, so a quiet book does not re-render the
   // fields being typed into once a second.
   const handlePriceSample = useCallback((sample: TicketPriceSample) => {
@@ -890,6 +772,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         selectedWorkflowId !== null &&
         workflowCompatIssues.length === 0))
 
+  // Something that can sign is picked. Without it the ticket has no mode to
+  // wear, and cream would read as "this is paper" about an order nobody can
+  // place.
+  const hasAccount = Boolean(usesWallet ? selectedWallet : selectedCred)
+
   // Live funds (DEX swaps are always on-chain; CEX honors the credential mode)
   // get a longer hold + an explicit "funds commit" note.
   const isLiveOrder = usesWallet || selectedCred?.mode === 'live'
@@ -900,29 +787,116 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   const [confirmMode] = useTradeConfirmMode()
   const submitHint = useMemo(() => {
     const hold = confirmMode === 'hold'
-    if (orderType === 'workflow') {
-      return hold
-        ? t('terminal.trade.holdToRun')
-        : t('terminal.trade.clickToRun')
+    const gesture =
+      orderType === 'workflow'
+        ? t(hold ? 'terminal.trade.holdToRun' : 'terminal.trade.clickToRun')
+        : t(hold ? 'terminal.trade.holdToPlace' : 'terminal.trade.clickToPlace')
+    return t('terminal.trade.gestureAndMoney', {
+      gesture,
+      money: isLiveOrder
+        ? t('terminal.trade.realMoneyOn', { venue: exchangeLabel })
+        : t('terminal.trade.noRealMoney'),
+    })
+  }, [confirmMode, orderType, isLiveOrder, exchangeLabel, t])
+
+  // ── What the amount means ──
+  const typedAmount = Number(size)
+  const hasAmount = Number.isFinite(typedAmount) && typedAmount > 0
+  const referencePrice =
+    orderType === 'limit' && !isPrediction
+      ? Number(limitPrice) || null
+      : (priceSample?.last ?? pricesRef.current.latestPrice ?? null)
+  /** The same amount said in the other leg, under the one being typed. */
+  const otherLeg = (() => {
+    if (!hasAmount) return null
+    if (isPrediction) {
+      return contracts >= 1
+        ? t('terminal.trade.contractCount', {
+            count: contracts,
+            formatted: contracts.toLocaleString(),
+          })
+        : null
     }
-    if (isLiveOrder) {
-      return hold
-        ? t('terminal.trade.holdToConfirmLive')
-        : t('terminal.trade.clickToConfirmLive')
+    if (isPerp) {
+      return perpBaseEquivalent !== null
+        ? `${formatTicketAmount(perpBaseEquivalent)} ${baseLabel}`
+        : perpNotionalValue !== null
+          ? `${formatTicketAmount(perpNotionalValue, 2)} ${quoteAsset}`
+          : null
     }
-    return hold
-      ? t('terminal.trade.holdToPlace')
-      : t('terminal.trade.clickToPlace')
-  }, [confirmMode, orderType, isLiveOrder, t])
+    if (referencePrice === null) return null
+    return sizeCcy === 'quote'
+      ? `${formatTicketAmount(typedAmount / referencePrice)} ${baseLabel}`
+      : `${formatTicketAmount(typedAmount * referencePrice, 2)} ${quoteAsset}`
+  })()
+
+  // ── The user's own limit, read before the order is ──
+  //
+  // The guard on the order path is the one that counts. This is the same sum
+  // done live, so the ticket can show how much of the limit an order takes and
+  // stop asking for a press it already knows will be refused.
+  const maxPositionSize = useRiskConfigStore((s) => s.maxPositionSize)
+  const positionSizeAction = useRiskConfigStore((s) => s.positionSizeAction)
+  const limitApplies =
+    !usesWallet &&
+    selectedCred !== undefined &&
+    maxPositionSize > 0 &&
+    positionSizeAction !== 'off' &&
+    totalValueUsd > 0
+  const notionalUsd =
+    limitApplies && hasAmount
+      ? orderNotionalUsd(
+          {
+            pair: pairKey,
+            size: isPrediction ? contracts : typedAmount,
+            quoteDenominated: !isPrediction && !isPerp && sizeCcy === 'quote',
+            price: isPrediction ? predictionPrice : referencePrice,
+            ...(isPerp && contractSizeKnown ? { contractSize } : {}),
+          },
+          priceUsd,
+        )
+      : null
+  const verdict = evaluatePositionSize(
+    notionalUsd,
+    totalValueUsd,
+    maxPositionSize,
+  )
+  const stoppedByLimit =
+    limitApplies &&
+    orderType !== 'workflow' &&
+    verdict.exceeds &&
+    (positionSizeAction === 'block_all' ||
+      (positionSizeAction === 'block_buys' && side === 'buy'))
+  // The most the limit allows, in whatever the amount field is counting. An
+  // order's worth scales with its size, so it is the same share of both.
+  const mostAllowed = stoppedByLimit
+    ? lowerToLimit({
+        amount: typedAmount,
+        ratioPct: verdict.ratioPct,
+        limitPct: maxPositionSize,
+        // Venues count contracts whole; money and coins divide.
+        decimals: isPerp ? 0 : isPrediction || sizeCcy === 'quote' ? 2 : 6,
+      })
+    : null
+
+  // Selling a balance uses up the balance, not the limit.
+  const heldBase = Number(availableBase)
+  const sellingBalance =
+    side === 'sell' && !isPrediction && !isPerp && heldBase > 0
+  const sellingBase = !hasAmount
+    ? 0
+    : sizeCcy === 'base'
+      ? typedAmount
+      : referencePrice
+        ? typedAmount / referencePrice
+        : 0
 
   const handleSideChange = (newSide: 'buy' | 'sell') => {
     setSide(newSide)
-    setSellPct(0)
   }
 
-  const handleSellPctChange = (pct: number) => {
-    setSellPct(pct)
-    setSize(computeSellSize(availableBase, pct))
+  const handleSellShare = (percent: number) => {
+    setSize(computeSellSize(availableBase, percent))
     setSizeCcy('base')
   }
 
@@ -948,8 +922,55 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     )
   }
 
-  const handleSubmit = async () => {
-    if (!canSubmit) return
+  /**
+   * What a placed order leaves behind. The receipt waits in a ref until the
+   * button has finished saying so, because clearing the amount under a button
+   * that is still playing its finish would blank the thing being confirmed.
+   */
+  const receiptRef = useRef<OrderReceiptData | null>(null)
+  const pairOnScreen = `${market}:${pairKey}`
+  const pairRef = useRef<string | null>(pairOnScreen)
+  pairRef.current = pairOnScreen
+  useEffect(() => {
+    pairRef.current = pairOnScreen
+    return () => {
+      pairRef.current = null
+    }
+  }, [pairOnScreen])
+  useEffect(() => setReceipt(null), [pairOnScreen])
+
+  const placed = (data: OrderReceiptData): true => {
+    receiptRef.current = data
+    if (pairRef.current !== pairOnScreen) {
+      // The reader moved on while the venue was answering. There is no ticket
+      // left to print on, and an order nobody confirms reads as lost.
+      toast.success(t('terminal.trade.sentTo', { venue: exchangeLabel }), {
+        description: `${data.side === 'buy' ? t('terminal.trade.buy') : t('terminal.trade.sell')} ${data.amount ?? ''} ${data.unit}`,
+      })
+    }
+    return true
+  }
+
+  const handleDone = () => {
+    setReceipt(receiptRef.current)
+    receiptRef.current = null
+    setSize('')
+  }
+
+  const handleNewOrder = (from: 'pointer' | 'keyboard') => {
+    setReceipt(null)
+    // Tearing the receipt off from the keyboard lands in the amount, which is
+    // where the next order starts.
+    if (from === 'keyboard') {
+      requestAnimationFrame(() =>
+        amountRef.current?.focus({ preventScroll: true }),
+      )
+    }
+  }
+
+  /** Sends the order. Resolves true only when the venue took it. */
+  const handleSubmit = async (): Promise<boolean> => {
+    if (!canSubmit) return false
 
     // ── Prediction path: contracts at a probability price ──
     //
@@ -957,11 +978,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     // tests and its orders are contracts, not swaps.
     if (isPrediction) {
       const account = usesWallet ? selectedWallet : selectedCred
-      if (!account) return
+      if (!account) return false
       const priceDollars = predictionLimitPrice
       // Belt and braces behind the disabled button: an out-of-range field
       // must never reach the venue as a clamped worst-case price.
-      if (orderType === 'limit' && priceDollars === null) return
+      if (orderType === 'limit' && priceDollars === null) return false
       setSubmitting(true)
       try {
         const result = await placeOrder({
@@ -981,20 +1002,18 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           credentialId: account.id,
         })
         if (result.success) {
-          showTradeToast({
+          return placed({
+            orderId: result.orderId,
             side,
-            orderType: orderType === 'limit' ? 'limit' : 'market',
-            // What was sent, not what was typed: the toast is the receipt.
-            size: String(contracts),
-            sizeAsset: t('terminal.trade.contracts'),
-            pairKey,
-            market,
-            price:
-              orderType === 'limit' && priceDollars !== null
-                ? formatPredictionPrice(priceDollars)
-                : undefined,
+            kind: orderType === 'limit' ? 'limit' : 'market',
+            // What was sent, not what was typed.
+            amount: contracts,
+            unit: outcomeLabel || t('terminal.trade.contracts').toLowerCase(),
+            price: predictionPrice,
+            quote: collateral.currency,
+            venue: exchangeLabel,
+            formatPrice: formatPredictionPrice,
           })
-          setSize('')
         } else {
           toast.error(t('terminal.trade.orderRejected'), {
             description: result.error ?? t('common.unknownError'),
@@ -1007,7 +1026,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       } finally {
         setSubmitting(false)
       }
-      return
+      return false
     }
 
     // ── Workflow path: an entry ladder or an exit plan, on an exchange
@@ -1017,9 +1036,9 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     // wallet where the exchange executor carries the credential. ──
     if (orderType === 'workflow') {
       const account = usesWallet ? selectedWallet : selectedCred
-      if (!account) return
+      if (!account) return false
       const workflow = wfWorkflows.find((w) => w.id === selectedWorkflowId)
-      if (!workflow) return
+      if (!workflow) return false
       const runMode: 'paper' | 'live' = usesWallet
         ? 'live'
         : (selectedCred?.mode ?? 'paper')
@@ -1038,7 +1057,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                 )
                 .join(' · '),
             })
-            return
+            return false
           }
         }
 
@@ -1051,7 +1070,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         const allowed = await requireUnlockForTrade()
         if (!allowed) {
           toast.error(i18n.t('security.lock.orderCancelled'))
-          return
+          return false
         }
 
         // What every order in the run carries: the credential on an exchange,
@@ -1222,9 +1241,10 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           mode: runMode,
           result,
         })
-        setSize('')
-        setSellPct(0)
         if (usesWallet) refreshWalletBalances(market, account.id, pairKey)
+        // The run has its own message with every step in it, so the ticket
+        // prints no receipt: it just goes back to being a ticket.
+        return result.status === 'completed'
       } catch (err) {
         toast.error(t('terminal.trade.orderFailed'), {
           description: String(err),
@@ -1232,12 +1252,12 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       } finally {
         setSubmitting(false)
       }
-      return
+      return false
     }
 
     // ── DEX path: on-chain swap / resting limit order from a wallet ──
     if (isDex) {
-      if (!selectedWallet) return
+      if (!selectedWallet) return false
       setSubmitting(true)
       try {
         if (orderType === 'limit') {
@@ -1276,24 +1296,23 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               feeCcy: '',
               ts: Date.now(),
             })
-            showTradeToast({
-              side,
-              orderType: 'limit',
-              size,
-              sizeAsset,
-              pairKey,
-              market,
-              price: limitPrice,
-            })
-            setSize('')
-            setSellPct(0)
             refreshWalletBalances(market, selectedWallet.id, pairKey)
+            return placed({
+              orderId: result.orderId,
+              side,
+              kind: 'limit',
+              amount: Number(baseSize),
+              unit: baseLabel,
+              price: Number(limitPrice),
+              quote: quoteAsset,
+              venue: exchangeLabel,
+            })
           } else {
             toast.error(t('terminal.trade.limitOrderFailed'), {
               description: result.error ?? 'Unknown error',
             })
           }
-          return
+          return false
         }
 
         // DEX connectors interpret market-swap size as the INPUT-token
@@ -1347,17 +1366,17 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             feeCcy: '',
             ts: Date.now(),
           })
-          showTradeToast({
-            side,
-            orderType: 'market',
-            size,
-            sizeAsset,
-            pairKey,
-            market,
-          })
-          setSize('')
-          setSellPct(0)
           refreshWalletBalances(market, selectedWallet.id, pairKey)
+          return placed({
+            orderId: result.orderId,
+            side,
+            kind: 'market',
+            amount: baseFill > 0 ? baseFill : null,
+            unit: baseLabel,
+            price: fillPrice > 0 ? fillPrice : null,
+            quote: quoteAsset,
+            venue: exchangeLabel,
+          })
         } else {
           toast.error(t('terminal.trade.swapFailed'), {
             description: result.error ?? t('common.unknownError'),
@@ -1370,10 +1389,10 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       } finally {
         setSubmitting(false)
       }
-      return
+      return false
     }
 
-    if (!selectedCred) return
+    if (!selectedCred) return false
     setSubmitting(true)
     try {
       // ── maxPositionSize guard (single order as a % of portfolio) ──
@@ -1407,12 +1426,18 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             (risk.positionSizeAction === 'block_buys' && side === 'buy')
           if (blocks) {
             toast.error(t('terminal.trade.orderBlocked'), {
-              description: `Position is ${ratioPct.toFixed(1)}% of portfolio, over your ${risk.maxPositionSize}% max. Adjust in Settings › Risk.`,
+              description: t('common.positionSizeExceeded', {
+                ratioPct: ratioPct.toFixed(1),
+                maxPositionSize: risk.maxPositionSize,
+              }),
             })
-            return
+            return false
           }
           toast.warning(
-            `Large position: ${ratioPct.toFixed(1)}% of portfolio (max ${risk.maxPositionSize}%)`,
+            t('terminal.trade.largePosition', {
+              ratioPct: ratioPct.toFixed(1),
+              maxPositionSize: risk.maxPositionSize,
+            }),
           )
         }
       }
@@ -1460,17 +1485,29 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       })
 
       if (result.success) {
-        showTradeToast({
+        const price =
+          orderType === 'limit'
+            ? Number(limitPrice)
+            : (pricesRef.current.latestPrice ?? null)
+        const typed = Number(size)
+        return placed({
+          orderId: result.orderId,
           side,
-          orderType,
-          size,
-          sizeAsset,
-          pairKey,
-          market,
-          price: orderType === 'limit' ? limitPrice : undefined,
+          kind: orderType === 'limit' ? 'limit' : 'market',
+          amount:
+            isPerp || sizeCcy === 'base'
+              ? typed
+              : price !== null && price > 0
+                ? typed / price
+                : null,
+          unit: isPerp
+            ? t('terminal.trade.contracts').toLowerCase()
+            : baseLabel,
+          ...(isPerp ? { contractSize } : {}),
+          price,
+          quote: quoteAsset,
+          venue: exchangeLabel,
         })
-        setSize('')
-        setSellPct(0)
       } else {
         toast.error(t('terminal.trade.orderRejected'), {
           description: result.error ?? 'Unknown error',
@@ -1483,128 +1520,182 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     } finally {
       setSubmitting(false)
     }
+    return false
   }
 
-  const modeBadge = usesWallet ? (
-    <Badge
-      variant="outline"
-      className="h-4 border-primary/30 bg-primary/10 px-1.5 font-mono text-[10px] tracking-[.08em] text-primary"
+  // What the order does, on the button. Leverage rides along because it is the
+  // difference between losing the margin and losing a tenth of it.
+  const buttonAsset = isPrediction
+    ? outcomeLabel || t('terminal.trade.contracts')
+    : isPerp && leverage > 1 && leverageDirty
+      ? `${baseLabel} ${leverage}x`
+      : baseLabel
+  const buttonLabel =
+    orderType === 'workflow'
+      ? t('terminal.trade.runWorkflow')
+      : isLiveOrder || !hasAccount
+        ? t(
+            side === 'buy'
+              ? 'terminal.trade.buyAsset'
+              : 'terminal.trade.sellAsset',
+            { asset: buttonAsset },
+          )
+        : t(
+            side === 'buy'
+              ? 'terminal.trade.buyOnPaper'
+              : 'terminal.trade.sellOnPaper',
+            { asset: buttonAsset },
+          )
+
+  const orderTypes = [
+    { value: 'market' as const, label: t('terminal.trade.orderTypeMarket') },
+    { value: 'limit' as const, label: t('terminal.trade.orderTypeLimit') },
+    ...(isPrediction
+      ? []
+      : [{ value: 'workflow' as const, label: t('terminal.trade.workflow') }]),
+  ]
+
+  const editPresets = (
+    <button
+      type="button"
+      aria-label={t('terminal.trade.presetsTitle', {
+        quote: isPrediction ? collateral.currency : quoteAsset,
+      })}
+      title={t('terminal.trade.presetsTitle', {
+        quote: isPrediction ? collateral.currency : quoteAsset,
+      })}
+      className="flex h-7 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+      onClick={() => setPresetsConfigOpen(true)}
     >
-      ON-CHAIN
-    </Badge>
-  ) : selectedCred?.mode === 'paper' ? (
-    <Badge
-      variant="outline"
-      className="h-4 border-amber-500/30 bg-amber-500/10 px-1.5 font-mono text-[10px] tracking-[.08em] text-amber-700 dark:text-amber-300"
-    >
-      {t('terminal.modePaper', { defaultValue: 'PAPER' })}
-    </Badge>
-  ) : null
+      <Settings2 className="size-3.5" />
+    </button>
+  )
 
   const body = (
     <div className="flex shrink-0 flex-col">
-      <div className="flex flex-col gap-2.5 py-2.5">
+      <PaneHeaderSlot>
+        {hasAccount
+          ? isLiveOrder
+            ? t('accounts.live')
+            : t('accounts.paper')
+          : null}
+      </PaneHeaderSlot>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 pt-2 pb-1">
         {/* Wallet status. The "nothing connected here" case belongs to the
             connect gate below — what's left is a vault that can't be read, and
             an account that exists but hasn't been picked for this pane. */}
         {(usesWallet ? walletsSealed : credentialsSealed) ? (
-          <button
-            type="button"
-            className="text-center text-xs text-amber-600 hover:underline dark:text-amber-400"
-            onClick={() => setUnlockOpen(true)}
-          >
-            {i18n.t('security.vault.sealed')}{' '}
-            {i18n.t('security.vault.sealedBannerAction')} →
-          </button>
+          <TicketNote tone="caution">
+            <button
+              type="button"
+              className="cursor-pointer text-left underline-offset-2 hover:underline"
+              onClick={() => setUnlockOpen(true)}
+            >
+              {i18n.t('security.vault.sealed')}{' '}
+              <span className="font-semibold">
+                {i18n.t('security.vault.sealedBannerAction')}
+              </span>
+            </button>
+          </TicketNote>
         ) : usesWallet ? (
           walletsLoaded &&
           !selectedWallet &&
           chainWallets.length > 0 && (
-            <Link
-              to="/accounts"
-              className="text-center text-xs text-muted-foreground hover:text-foreground"
-            >
-              {`${t('terminal.wallet.selectWalletTopBar')} →`}
-            </Link>
+            <TicketNote>
+              <Link
+                to="/accounts"
+                className="underline-offset-2 hover:underline"
+              >
+                {t('terminal.wallet.selectWalletTopBar')}
+              </Link>
+            </TicketNote>
           )
         ) : (
           loaded &&
           !selectedCred &&
           marketCreds.length > 0 && (
-            <Link
-              to="/accounts"
-              className="text-center text-xs text-muted-foreground hover:text-foreground"
-            >
-              {`${t('terminal.wallet.selectAccountTopBar')} →`}
-            </Link>
+            <TicketNote>
+              <Link
+                to="/accounts"
+                className="underline-offset-2 hover:underline"
+              >
+                {t('terminal.wallet.selectAccountTopBar')}
+              </Link>
+            </TicketNote>
           )
         )}
 
         <VaultUnlockDialog open={unlockOpen} onOpenChange={setUnlockOpen} />
 
         {showRegionHint && (
-          <div className="flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-400">
-            <MapPin className="mt-0.5 size-3 shrink-0" />
-            <span>
-              {t('terminal.trade.regionDefaulting')}{' '}
-              <button
-                type="button"
-                className="underline"
-                onClick={() => useSettingsDialogStore.getState().open('region')}
-              >
-                {t('terminal.trade.setRegion')}
-              </button>
-            </span>
+          <TicketNote
+            tone="caution"
+            icon={<MapPin className="size-3.5" />}
+            onDismiss={() => setRegionHintDismissed(true)}
+          >
+            {t('terminal.trade.regionDefaulting')}{' '}
             <button
               type="button"
-              className="ml-auto shrink-0 opacity-70 hover:opacity-100"
-              onClick={() => setRegionHintDismissed(true)}
+              className="cursor-pointer font-semibold underline underline-offset-2"
+              onClick={() => useSettingsDialogStore.getState().open('region')}
             >
-              ✕
+              {t('terminal.trade.setRegion')}
             </button>
-          </div>
+          </TicketNote>
         )}
 
         {/* What this ticket is actually betting on. The pair key says
             KXBTCD-26AUG15-T53; the question is the only readable identity. */}
         {isPrediction && (
-          <div className="flex flex-col gap-1.5 rounded-lg bg-well px-2.5 py-2">
-            <p className="text-xs font-medium leading-snug">{question}</p>
-            <div className="flex items-center justify-between gap-2">
-              {sibling ? (
-                <div className="flex min-w-0 flex-1 gap-1 rounded-lg bg-secondary p-1">
-                  <span className="flex-1 truncate rounded-md bg-background py-1 text-center text-xs font-semibold">
-                    {outcomeLabel || t('terminal.trade.thisOutcome')}
-                  </span>
-                  <button
-                    className="flex-1 truncate rounded-md py-1 text-center text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
-                    onClick={handleSwitchOutcome}
-                    type="button"
-                  >
-                    {sibling.label}
-                  </button>
-                </div>
-              ) : outcomeLabel ? (
-                <Badge
-                  className="h-4 min-w-0 px-1.5 font-mono text-[10px] tracking-[.08em]"
-                  variant="outline"
-                >
-                  <span className="truncate">{outcomeLabel}</span>
-                </Badge>
-              ) : (
-                <span />
-              )}
-              {/* When the collateral comes back. A 68¢ price a month out and
-                  the same price an hour out are different bets, and the pair
-                  key carries neither date. */}
-              {resolvesAt !== undefined && (
-                <span className="shrink-0 text-[10.5px] text-muted-foreground">
-                  {t('terminal.trade.resolvesOn', {
-                    date: formatResolutionDate(resolvesAt),
-                  })}
+          <div className="pb-0.5">
+            <p className="font-display text-[17px] leading-[1.12] font-semibold tracking-[-0.03em] text-balance">
+              {question}
+            </p>
+            {/* When the collateral comes back. A 68¢ price a month out and
+                the same price an hour out are different bets, and the pair
+                key carries neither date. */}
+            {resolvesAt !== undefined && (
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                {t('terminal.trade.resolvesOn', {
+                  date: formatResolutionDate(resolvesAt),
+                })}
+              </p>
+            )}
+          </div>
+        )}
+        {isPrediction && (outcomeLabel || sibling) && (
+          <div className="grid gap-1.5">
+            <span className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+              <span className="shrink-0">
+                {t('terminal.trade.thisOutcome')}
+              </span>
+              {!sibling && (
+                <span className="truncate font-medium text-foreground">
+                  {outcomeLabel}
                 </span>
               )}
-            </div>
+            </span>
+            {sibling && (
+              <div className="grid grid-cols-2 gap-1.5">
+                <span className="flex h-9 min-w-0 items-center justify-between gap-2 rounded-chip bg-raised px-3 text-sm font-semibold">
+                  <span className="truncate">
+                    {outcomeLabel || t('terminal.trade.thisOutcome')}
+                  </span>
+                  {predictionPrice !== null && (
+                    <span className="font-mono text-[13px] font-medium tabular-nums">
+                      {formatPredictionPrice(predictionPrice)}
+                    </span>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSwitchOutcome}
+                  className="flex h-9 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-chip bg-well px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                >
+                  <span className="truncate">{sibling.label}</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -1613,97 +1704,40 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             reach, where there is no field to list. */}
         {isPrediction && <OutcomeSwitch market={market} pairKey={pairKey} />}
 
-        {/* Buy / Sell toggle */}
-        <div className="flex gap-1 rounded-lg bg-well p-1">
-          <button
-            type="button"
-            className={cn(
-              'flex-1 rounded-md py-1.5 text-sm font-semibold transition-colors',
-              side === 'buy'
-                ? 'text-up'
-                : 'bg-transparent text-muted-foreground hover:text-foreground',
-            )}
-            style={
-              side === 'buy'
-                ? {
-                    backgroundColor:
-                      'color-mix(in oklch, var(--up) 18%, transparent)',
-                    boxShadow:
-                      'inset 0 0 0 1px color-mix(in oklch, var(--up) 40%, transparent)',
-                  }
-                : undefined
-            }
-            onClick={() => handleSideChange('buy')}
-          >
-            {t('terminal.trade.buy')}
-          </button>
-          <button
-            type="button"
-            className={cn(
-              'flex-1 rounded-md py-1.5 text-sm font-semibold transition-colors',
-              side === 'sell'
-                ? 'text-down'
-                : 'bg-transparent text-muted-foreground hover:text-foreground',
-            )}
-            style={
-              side === 'sell'
-                ? {
-                    backgroundColor:
-                      'color-mix(in oklch, var(--down) 18%, transparent)',
-                    boxShadow:
-                      'inset 0 0 0 1px color-mix(in oklch, var(--down) 40%, transparent)',
-                  }
-                : undefined
-            }
-            onClick={() => handleSideChange('sell')}
-          >
-            {t('terminal.trade.sell')}
-          </button>
-        </div>
+        <SideKeys
+          side={side}
+          onChange={handleSideChange}
+          buyLabel={t('terminal.trade.buy')}
+          sellLabel={t('terminal.trade.sell')}
+          paper={hasAccount && !isLiveOrder}
+        />
 
-        {/* Order type tabs — Market + Limit + Workflow. A DEX venue gets the
-            row only when it rests orders, which is also what a workflow's
-            take-profit leg needs; a prediction venue gets no workflow at all. */}
+        {/* Order type. A DEX venue gets the row only when it rests orders,
+            which is also what a workflow's take-profit leg needs; a prediction
+            venue gets no workflow at all. */}
         {(!isDex || dexSupportsLimit) && !limitOnly && (
-          <Tabs
-            value={orderType}
-            onValueChange={(v) =>
-              setOrderType(v as 'market' | 'limit' | 'workflow')
-            }
-          >
-            <TabsList className="h-6 w-full rounded-lg bg-well">
-              {/* Disabled rather than hidden outside regular hours: the choice
-                  exists, the session is what removed it, and a control that
-                  vanishes teaches nobody that. */}
-              <TabsTrigger
-                value="market"
-                disabled={outsideRegularHours}
-                className="flex-1 rounded-md text-[11px]"
+          <div className="flex gap-0.5" role="group">
+            {orderTypes.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={orderType === value}
+                // Disabled rather than hidden outside regular hours: the
+                // choice exists, the session is what removed it, and a control
+                // that vanishes teaches nobody that.
+                disabled={outsideRegularHours && value !== 'limit'}
+                className={cn(PICK, orderType === value && PICK_ON)}
+                onClick={() => setOrderType(value)}
               >
-                {t('terminal.trade.orderTypeMarket')}
-              </TabsTrigger>
-              <TabsTrigger
-                value="limit"
-                className="flex-1 rounded-md text-[11px]"
-              >
-                {t('terminal.trade.orderTypeLimit')}
-              </TabsTrigger>
-              {!isPrediction && (
-                <TabsTrigger
-                  value="workflow"
-                  disabled={outsideRegularHours}
-                  className="flex-1 rounded-md text-[11px]"
-                >
-                  {t('terminal.trade.workflow')}
-                </TabsTrigger>
-              )}
-            </TabsList>
-          </Tabs>
+                {label}
+              </button>
+            ))}
+          </div>
         )}
 
         {/* Why the choice is gone. One line, under the control it explains. */}
         {outsideRegularHours && sessionPhase !== null && (
-          <p className="text-[10.5px] leading-snug text-[var(--chart-4)]">
+          <p className="text-xs leading-snug text-caution">
             {t(
               sessionPhase === 'closed'
                 ? 'session.ticketClosedNote'
@@ -1712,73 +1746,178 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           </p>
         )}
 
-        {/* Workflow selector */}
-        {orderType === 'workflow' && (
-          <div className="space-y-1">
-            <span className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground">
-              {t('terminal.trade.workflow')}
-            </span>
-            {wfWorkflows.length === 0 ? (
+        {/* Which plan the ticket runs. */}
+        {orderType === 'workflow' &&
+          (wfWorkflows.length === 0 ? (
+            <Link
+              to="/workflows"
+              className="flex h-11 items-center justify-center rounded-[12px] bg-well px-3 text-[13px] font-semibold hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+            >
+              {t('terminal.trade.createFirstWorkflow')}
+            </Link>
+          ) : (
+            <div className="grid gap-1.5">
+              <Select
+                value={selectedWorkflowId}
+                onValueChange={(value) => setSelectedWorkflowId(value)}
+                items={wfWorkflows.map((wf) => ({
+                  value: wf.id,
+                  label: wf.name,
+                }))}
+              >
+                <SelectTrigger
+                  className="h-11 w-full rounded-[12px]"
+                  aria-label={t('terminal.trade.selectWorkflow')}
+                >
+                  <SelectValue
+                    placeholder={t('terminal.trade.selectWorkflow')}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {wfWorkflows.map((wf) => (
+                    <SelectItem key={wf.id} value={wf.id}>
+                      {wf.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {workflowCompatIssues.length > 0 && (
+                <TicketNote
+                  tone="caution"
+                  icon={<AlertTriangle className="size-3.5" />}
+                >
+                  <span className="font-semibold">
+                    {t('terminal.trade.notSupportedOn', {
+                      venue: marketInfo?.displayName ?? market,
+                    })}
+                  </span>
+                  <ul className="mt-1 grid gap-1">
+                    {workflowCompatIssues.map((issue) => (
+                      <li key={issue.stepId}>
+                        {stepTypeLabelById(
+                          t,
+                          'workflows',
+                          issue.stepType,
+                          issue.stepLabel,
+                        )}
+                        {': '}
+                        {stepCompatReason(
+                          t,
+                          'workflows',
+                          issue.stepType,
+                          issue.reason,
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </TicketNote>
+              )}
               <Link
                 to="/workflows"
-                className="block text-center text-xs text-muted-foreground hover:text-foreground"
+                className="justify-self-start text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
               >
-                {t('terminal.trade.createFirstWorkflow')} →
+                {t('terminal.trade.editWorkflows')}
               </Link>
-            ) : (
+            </div>
+          ))}
+
+        {orderType === 'limit' && (
+          <LimitPriceField
+            cents={isPrediction}
+            invalid={predictionPriceInvalid}
+            onChange={setLimitPrice}
+            pairKey={pairKey}
+            pricesRef={pricesRef}
+            side={side}
+            unit={isPrediction ? '¢' : quoteAsset}
+            value={limitPrice}
+          />
+        )}
+
+        {/* The amount. A prediction ticket takes DOLLARS and says underneath
+            what they buy: traders decide in money, both venues settle in
+            contracts, and the count is the conversion stated rather than left
+            to be done in the head. No base/quote switch on a contract ticket:
+            there is no second leg to denominate in. */}
+        <AmountWell
+          inputRef={amountRef}
+          label={
+            isPerp ? t('terminal.trade.contracts') : t('terminal.trade.amount')
+          }
+          available={t('terminal.trade.available', {
+            amount: availableDisplay,
+          })}
+          value={size}
+          onChange={setSize}
+          unit={
+            isPerp
+              ? t('terminal.trade.contracts')
+              : isPrediction
+                ? collateral.currency
+                : sizeAsset
+          }
+          onToggleUnit={
+            isPrediction || isPerp
+              ? undefined
+              : () => setSizeCcy((c) => (c === 'base' ? 'quote' : 'base'))
+          }
+          toggleLabel={t('terminal.trade.switchUnit')}
+          below={otherLeg}
+        />
+
+        {/* Stake presets, in collateral. Max is the whole balance, floored to
+            cents so it can never ask for more than the account holds. */}
+        {isPrediction ? (
+          <QuickRow
+            label={t('terminal.trade.presetsTitle', {
+              quote: collateral.currency,
+            })}
+            values={predictionPresets}
+            active={(p) => size === String(p)}
+            onPick={(p) => setSize(String(p))}
+            render={(p) => p.toLocaleString()}
+            trailing={
               <>
-                <select
-                  className="h-6 w-full rounded-lg border border-transparent bg-well px-2 text-[11px]"
-                  value={selectedWorkflowId ?? ''}
-                  onChange={(e) =>
-                    setSelectedWorkflowId(e.target.value || null)
-                  }
+                <QuickPick
+                  on={maxCollateral !== '' && size === maxCollateral}
+                  disabled={maxCollateral === ''}
+                  onClick={() => setSize(maxCollateral)}
+                  className="font-sans"
                 >
-                  <option value="">{t('terminal.trade.selectWorkflow')}</option>
-                  {wfWorkflows.map((wf) => (
-                    <option key={wf.id} value={wf.id}>
-                      {wf.name}
-                    </option>
-                  ))}
-                </select>
-                {workflowCompatIssues.length > 0 && (
-                  <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1.5">
-                    <div className="flex items-center gap-1 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                      <AlertTriangle className="size-3 shrink-0" />
-                      {t('terminal.trade.notSupportedOn', {
-                        venue: marketInfo?.displayName ?? market,
-                      })}
-                    </div>
-                    <ul className="mt-0.5 space-y-0.5 text-[10px] text-amber-600/90 dark:text-amber-400/90">
-                      {workflowCompatIssues.map((issue) => (
-                        <li key={issue.stepId}>
-                          {stepTypeLabelById(
-                            t,
-                            'workflows',
-                            issue.stepType,
-                            issue.stepLabel,
-                          )}{' '}
-                          —{' '}
-                          {stepCompatReason(
-                            t,
-                            'workflows',
-                            issue.stepType,
-                            issue.reason,
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <Link
-                  to="/workflows"
-                  className="block text-[10px] text-muted-foreground hover:text-foreground"
-                >
-                  {t('terminal.trade.editWorkflows')} →
-                </Link>
+                  {t('terminal.trade.maxAmount')}
+                </QuickPick>
+                {editPresets}
               </>
-            )}
-          </div>
+            }
+          />
+        ) : isPerp ? null : side === 'sell' ? (
+          // Shares of what you hold. Not for predictions or perps: on both, a
+          // sell opens the opposite exposure rather than letting go of a
+          // balance, so there is nothing to take a share of.
+          <QuickRow
+            label={t('terminal.trade.sell')}
+            values={SELL_SHARES}
+            active={(percent) =>
+              size !== '' &&
+              sizeCcy === 'base' &&
+              size === computeSellSize(availableBase, percent)
+            }
+            onPick={handleSellShare}
+            render={(percent) => `${percent}%`}
+          />
+        ) : (
+          <QuickRow
+            label={t('terminal.trade.presetsTitle', { quote: quoteAsset })}
+            values={presets}
+            active={(p) => sizeCcy === 'quote' && size === String(p)}
+            onPick={(p) => {
+              // The presets are amounts of money, whichever leg is showing.
+              setSizeCcy('quote')
+              setSize(String(p))
+            }}
+            render={(p) => p.toLocaleString()}
+            trailing={editPresets}
+          />
         )}
 
         {/* Leverage. Presets rather than a free field: the venue accepts
@@ -1786,261 +1925,20 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             ceiling so the top of the range is visible rather than implied.
             Never persisted — see the state declaration. */}
         {isPerp && maxLeverage > 1 && (
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground">
-                {t('terminal.trade.leverage')}
-              </span>
-              <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                {leverage}x
-              </span>
-            </div>
-            <div className="flex gap-1">
-              {leveragePresets(maxLeverage).map((lev) => (
-                <button
-                  key={lev}
-                  type="button"
-                  className={cn(
-                    'flex-1 rounded-md border px-1 py-0.5 font-mono text-[11.5px] tabular-nums transition-colors',
-                    leverage === lev
-                      ? 'border-primary text-foreground'
-                      : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
-                  )}
-                  style={
-                    leverage === lev
-                      ? {
-                          backgroundColor:
-                            'color-mix(in oklch, var(--primary) 14%, transparent)',
-                        }
-                      : undefined
-                  }
-                  onClick={() => {
-                    setLeverage(lev)
-                    setLeverageDirty(true)
-                  }}
-                >
-                  {lev}x
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Amount input. A prediction ticket takes DOLLARS and shows what they
-            buy: traders decide in money, both venues settle in contracts, and
-            the count under the field is the conversion stated rather than left
-            to be done in the head. No base/quote switch either way on a
-            contract ticket — there is no second leg to denominate in. */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground">
-              {isPerp
-                ? t('terminal.trade.contracts')
-                : t('terminal.trade.amount')}
+          <div className="grid gap-1.5">
+            <span className="text-xs text-muted-foreground">
+              {t('terminal.trade.leverage')}
             </span>
-            {/* No base/quote switch on a contract ticket: there is no second
-                leg to denominate the size in. */}
-            {!isPrediction && !isPerp && (
-              <button
-                type="button"
-                onClick={() =>
-                  setSizeCcy((c) => (c === 'base' ? 'quote' : 'base'))
-                }
-                className="rounded-md bg-well px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground hover:bg-accent transition-colors"
-              >
-                {sizeAsset}
-              </button>
-            )}
-          </div>
-          <div className="font-mono text-[10px] tabular-nums text-muted-foreground">
-            {t('terminal.trade.available', { amount: availableDisplay })}
-          </div>
-          {isPrediction ? (
-            <div className="relative">
-              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">
-                $
-              </span>
-              <Input
-                aria-label={t('terminal.trade.amount')}
-                className="h-9 rounded-lg border-transparent bg-well dark:bg-well pl-6 pr-[104px] font-mono text-[15px] font-semibold tabular-nums"
-                inputMode="decimal"
-                onChange={(e) => setSize(e.target.value)}
-                placeholder="0"
-                type="number"
-                value={size}
-              />
-              {/* What the amount actually buys, floored to whole contracts.
-                  This is the number that goes on the wire. */}
-              <span className="pointer-events-none absolute right-2.5 top-1/2 max-w-[96px] -translate-y-1/2 truncate font-mono text-[10px] tabular-nums text-muted-foreground">
-                {contracts >= 1
-                  ? t('terminal.trade.contractCount', {
-                      count: contracts,
-                      formatted: contracts.toLocaleString(),
-                    })
-                  : ''}
-              </span>
-            </div>
-          ) : (
-            <Input
-              type="number"
-              placeholder="0.00"
-              className="h-8 rounded-lg border-transparent bg-well font-mono text-sm tabular-nums dark:bg-well"
-              value={size}
-              onChange={(e) => {
-                setSize(e.target.value)
-                setSellPct(0)
+            <QuickRow
+              label={t('terminal.trade.leverage')}
+              values={leveragePresets(maxLeverage)}
+              active={(lev) => leverage === lev}
+              onPick={(lev) => {
+                setLeverage(lev)
+                setLeverageDirty(true)
               }}
+              render={(lev) => `${lev}x`}
             />
-          )}
-          {/* What the contracts are worth in the base asset. Rendered only
-              where the venue's contract is NOT one unit of the base, which is
-              the only place the count is ambiguous — KuCoin's XBTUSDTM is
-              0.001 BTC, so "10" is 0.01 BTC and reads as ten without it. */}
-          {perpBaseEquivalent !== null && (
-            <div className="font-mono text-[10px] tabular-nums text-muted-foreground">
-              ≈ {formatAmount(perpBaseEquivalent)} {baseAsset}
-            </div>
-          )}
-        </div>
-
-        {/* Stake presets, in collateral. Max is the whole balance, floored to
-            cents so the chip can never ask for more than the account holds. */}
-        {isPrediction && (
-          <div className="flex items-center gap-1">
-            {predictionPresets.map((p) => (
-              <button
-                key={p}
-                type="button"
-                className={cn(
-                  'flex-1 rounded-md border px-1 py-1 font-mono text-[11.5px] tabular-nums transition-colors',
-                  size === String(p)
-                    ? 'border-primary text-foreground'
-                    : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
-                )}
-                style={
-                  size === String(p)
-                    ? {
-                        backgroundColor:
-                          'color-mix(in oklch, var(--primary) 14%, transparent)',
-                      }
-                    : undefined
-                }
-                onClick={() => setSize(String(p))}
-              >
-                ${p}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={cn(
-                'flex-1 rounded-md border px-1 py-1 text-[11.5px] transition-colors',
-                maxCollateral !== '' && size === maxCollateral
-                  ? 'border-primary text-foreground'
-                  : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
-              )}
-              disabled={maxCollateral === ''}
-              onClick={() => setSize(maxCollateral)}
-            >
-              {t('terminal.trade.maxAmount')}
-            </button>
-            <button
-              type="button"
-              className="ml-0.5 text-muted-foreground hover:text-foreground"
-              onClick={() => setPresetsConfigOpen(true)}
-            >
-              <Settings2 className="size-3" />
-            </button>
-          </div>
-        )}
-
-        {/* Preset row (buy mode or quote-denominated sell). Not for perps: the
-            presets are amounts of the quote currency, and a perp ticket sizes
-            in contracts, where "100" would mean a hundred contracts. */}
-        {!isPrediction &&
-          !isPerp &&
-          (side === 'buy' || sizeCcy === 'quote') && (
-            <div className="flex items-center gap-1">
-              {presets.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={cn(
-                    'flex-1 rounded-md border px-1 py-1 font-mono text-[11.5px] tabular-nums transition-colors',
-                    size === String(p)
-                      ? 'border-primary text-foreground'
-                      : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
-                  )}
-                  style={
-                    size === String(p)
-                      ? {
-                          backgroundColor:
-                            'color-mix(in oklch, var(--primary) 14%, transparent)',
-                        }
-                      : undefined
-                  }
-                  onClick={() => setSize(String(p))}
-                >
-                  {p}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="ml-0.5 text-muted-foreground hover:text-foreground"
-                onClick={() => setPresetsConfigOpen(true)}
-              >
-                <Settings2 className="size-3" />
-              </button>
-            </div>
-          )}
-
-        {/* Sell % slider. Not for predictions or perps: on both, a sell is
-            opening the opposite exposure, not liquidating a base-asset
-            balance — there is no base balance to take a percentage of. */}
-        {side === 'sell' && !isPrediction && !isPerp && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground">
-                {t('terminal.trade.sell')}
-              </span>
-              <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                {sellPct}%
-              </span>
-            </div>
-            <Slider
-              value={[sellPct]}
-              min={0}
-              max={100}
-              step={1}
-              onValueChange={(v) =>
-                handleSellPctChange(Array.isArray(v) ? (v[0] ?? 0) : v)
-              }
-              className="[&_[data-slot=slider-range]]:bg-[var(--down)] [&_[data-slot=slider-thumb]]:border-[color:color-mix(in_oklch,var(--down)_60%,transparent)]"
-            />
-            <div className="flex gap-1">
-              {[25, 50, 75, 100].map((pct) => (
-                <button
-                  key={pct}
-                  type="button"
-                  className={cn(
-                    'flex-1 rounded-md border px-1 py-0.5 font-mono text-[11.5px] tabular-nums transition-colors',
-                    sellPct === pct
-                      ? 'border-down text-down'
-                      : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
-                  )}
-                  style={
-                    sellPct === pct
-                      ? {
-                          backgroundColor:
-                            'color-mix(in oklch, var(--down) 12%, transparent)',
-                        }
-                      : undefined
-                  }
-                  onClick={() => handleSellPctChange(pct)}
-                >
-                  {pct}%
-                </button>
-              ))}
-            </div>
           </div>
         )}
 
@@ -2054,119 +1952,84 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           />
         )}
 
-        {/* Limit price (only for limit orders) */}
-        {orderType === 'limit' && (
-          <LimitPriceField
-            cents={isPrediction}
-            invalid={predictionPriceInvalid}
-            onChange={setLimitPrice}
-            pairKey={pairKey}
-            pricesRef={pricesRef}
-            side={side}
-            value={limitPrice}
-          />
-        )}
-
         {/* Pre-market / after-hours routing (equities limit orders only —
             the venue accepts nothing else in those sessions). Defaulted ON
             only while one of those sessions is actually running, and never
             remembered: the thin book is the whole point of making this a
             deliberate choice each time. */}
         {extendedHoursEligible && (
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <label
-                htmlFor="trade-extended-hours"
-                className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground"
-              >
-                {t('terminal.trade.extendedHours')}
-              </label>
-              <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground/70">
-                {t('terminal.trade.extendedHoursHint')}
-              </p>
-            </div>
-            {/* The id lands on the hidden form input, not the role="switch"
-                element, so the label is wired for a click but leaves the
-                control itself unnamed to a screen reader. */}
-            <Switch
-              id="trade-extended-hours"
-              aria-label={t('terminal.trade.extendedHours')}
-              checked={extendedHours}
-              onCheckedChange={(checked) => {
-                // The user now owns this switch for as long as the ticket
-                // stays on this pair, so the session default stops applying.
-                setExtendedHoursTouched(true)
-                setExtendedHours(checked)
-              }}
-              className="mt-0.5 shrink-0"
-            />
-          </div>
+          <TicketSwitch
+            id="trade-extended-hours"
+            label={t('terminal.trade.extendedHours')}
+            hint={t('terminal.trade.extendedHoursHint')}
+            checked={extendedHours}
+            onChange={(checked) => {
+              // The user now owns this switch for as long as the ticket stays
+              // on this pair, so the session default stops applying.
+              setExtendedHoursTouched(true)
+              setExtendedHours(checked)
+            }}
+          />
         )}
 
-        {/* Reduce-only. The intent flag that makes a closing order safe: the
-            venue shrinks the position and refuses to flip it, so a size larger
-            than what is open cannot open the opposite side by accident. */}
-        {isPerp && (
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <label
-                htmlFor="trade-reduce-only"
-                className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground"
-              >
-                {t('terminal.trade.reduceOnly')}
-              </label>
-              <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground/70">
-                {t('terminal.trade.reduceOnlyHint')}
-              </p>
-            </div>
-            <Switch
-              id="trade-reduce-only"
-              aria-label={t('terminal.trade.reduceOnly')}
-              checked={reduceOnly}
-              onCheckedChange={setReduceOnly}
-              className="mt-0.5 shrink-0"
-            />
-          </div>
-        )}
+        {samplingPrice && <TicketPriceSampler onSample={handlePriceSample} />}
 
         {/* What this order commits and where it would die. The liquidation
             level is explicitly an estimate: the real one depends on the whole
             margin balance, the venue's maintenance tier and funding paid since
             entry, none of which exist before the position does. */}
-        {samplingPrice && <TicketPriceSampler onSample={handlePriceSample} />}
-
         {isPerp && (
-          <div className="flex flex-col gap-0.5 rounded-lg bg-well px-2.5 py-1.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-            <div className="flex items-center justify-between">
-              <span className="uppercase tracking-[.16em]">
-                {t('terminal.trade.notional')}
-              </span>
-              <span className="text-foreground">
-                {perpNotionalValue === null
-                  ? '—'
-                  : `${perpNotionalValue.toFixed(2)} ${quoteAsset}`}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="uppercase tracking-[.16em]">
-                {t('terminal.trade.estLiquidation')}
-              </span>
-              <span className={perpLiquidation === null ? '' : 'text-down'}>
-                {perpLiquidation === null ? '—' : formatPrice(perpLiquidation)}
-              </span>
-            </div>
-          </div>
+          <>
+            {perpLiquidation !== null && perpReferencePrice !== null && (
+              <LiquidationBar
+                label={t('terminal.trade.estLiquidation')}
+                value={t('terminal.trade.liquidationAway', {
+                  price: formatPrice(perpLiquidation),
+                  percent: liquidationDistance(
+                    perpReferencePrice,
+                    perpLiquidation,
+                  ),
+                })}
+                price={perpReferencePrice}
+                liquidation={perpLiquidation}
+              />
+            )}
+            <dl className="grid gap-1.5 py-0.5">
+              {perpNotionalValue !== null && (
+                <>
+                  <TicketRow label={t('terminal.trade.notional')}>
+                    {formatTicketAmount(perpNotionalValue, 2)} {quoteAsset}
+                  </TicketRow>
+                  <TicketRow label={t('terminal.trade.margin')}>
+                    {formatTicketAmount(perpNotionalValue / leverage, 2)}{' '}
+                    {quoteAsset}
+                  </TicketRow>
+                </>
+              )}
+              {/* What holding it costs. Renders nothing where the venue
+                  publishes no rate for this contract. */}
+              <FundingEntryRow market={market} pairKey={pairKey} />
+            </dl>
+            {/* Reduce-only. The intent flag that makes a closing order safe:
+                the venue shrinks the position and refuses to flip it, so a
+                size larger than what is open cannot open the opposite side by
+                accident. */}
+            <TicketSwitch
+              id="trade-reduce-only"
+              label={t('terminal.trade.reduceOnly')}
+              hint={t('terminal.trade.reduceOnlyHint')}
+              checked={reduceOnly}
+              onChange={setReduceOnly}
+            />
+          </>
         )}
-
-        {/* What holding it costs. Renders nothing where the venue publishes no
-            rate for this contract. */}
-        {isPerp && <FundingEntryRow market={market} pairKey={pairKey} />}
 
         {/* What this order returns and what it can lose. A bought contract
             risks the premium; a sold one risks the rest of the dollar it may
             have to pay out. Both return the whole dollar when they are right. */}
         {isPrediction && (
           <PredictionOrderSummary
+            collateral={collateral.currency}
             contracts={contracts}
             outcomeLabel={outcomeLabel}
             price={predictionPrice}
@@ -2174,36 +2037,71 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           />
         )}
 
-        {/* Submit — press & hold to commit (single click if the user set that
-            in settings). Conveys the criticality of the moment (a fuller hold
-            for live funds); the toast is the confirmation. */}
-        <TradeConfirmButton
-          side={side === 'buy' ? 'buy' : 'sell'}
-          disabled={!canSubmit}
-          busy={submitting}
-          busyLabel={t('terminal.trade.submitting')}
-          holdMs={tradeHoldMs(isLiveOrder)}
-          hint={submitHint}
-          onConfirm={handleSubmit}
-          label={
-            <span className="flex items-center gap-1.5">
-              {orderType === 'workflow'
-                ? t('terminal.trade.runWorkflow')
-                : side === 'buy'
-                  ? t('terminal.trade.buyAsset', {
-                      asset: isPrediction
-                        ? outcomeLabel || t('terminal.trade.contracts')
-                        : baseLabel,
-                    })
-                  : t('terminal.trade.sellAsset', {
-                      asset: isPrediction
-                        ? outcomeLabel || t('terminal.trade.contracts')
-                        : baseLabel,
-                    })}
-              {modeBadge}
-            </span>
-          }
-        />
+        {receipt ? (
+          <OrderReceipt receipt={receipt} onNew={handleNewOrder} />
+        ) : stoppedByLimit && !submitting ? (
+          <StoppedSlip
+            title={t('terminal.trade.stoppedTitle')}
+            body={t('common.positionSizeExceeded', {
+              ratioPct: verdict.ratioPct.toFixed(1),
+              maxPositionSize,
+            })}
+            lowerLabel={
+              mostAllowed !== null
+                ? t('terminal.trade.lowerTo', {
+                    amount: `${mostAllowed.toLocaleString(undefined, { maximumFractionDigits: 8 })} ${isPerp ? t('terminal.trade.contracts').toLowerCase() : isPrediction ? collateral.currency : sizeAsset}`,
+                  })
+                : undefined
+            }
+            onLower={
+              mostAllowed !== null
+                ? () => setSize(String(mostAllowed))
+                : undefined
+            }
+            settingsLabel={t('terminal.trade.riskSettings')}
+            onSettings={() => useSettingsDialogStore.getState().open('risk')}
+          />
+        ) : (
+          <>
+            {sellingBalance ? (
+              <UseBar
+                label={t('terminal.trade.leftAfter')}
+                value={`${formatTicketAmount(Math.max(0, heldBase - sellingBase))} ${baseLabel}`}
+                share={1 - sellingBase / heldBase}
+              />
+            ) : (
+              limitApplies && (
+                <UseBar
+                  label={t('terminal.trade.riskUsed')}
+                  value={t('terminal.trade.riskOfCap', {
+                    used: verdict.ratioPct.toFixed(1),
+                    cap: maxPositionSize,
+                  })}
+                  share={verdict.ratioPct / maxPositionSize}
+                />
+              )
+            )}
+            {/* Press & hold to commit (single click if the user set that in
+                settings). A fuller hold for live funds. */}
+            <OrderButton
+              key={pairOnScreen}
+              label={buttonLabel}
+              tone={hasAccount && !isLiveOrder ? 'paper' : side}
+              disabled={!canSubmit}
+              holdMs={tradeHoldMs(isLiveOrder)}
+              hint={submitHint}
+              sentLabel={
+                orderType === 'workflow'
+                  ? t('common.done')
+                  : isLiveOrder
+                    ? t('terminal.trade.sentTo', { venue: exchangeLabel })
+                    : t('terminal.trade.placedOnPaper')
+              }
+              onConfirm={handleSubmit}
+              onDone={handleDone}
+            />
+          </>
+        )}
       </div>
 
       {/* Presets config dialog */}
@@ -2223,18 +2121,10 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
 
   const gateChain = marketInfo.walletChain
 
-  // The ticket stays on screen — blurred and inert — so the pane keeps its
-  // shape and the gate reads as a lock over this venue's ticket rather than a
-  // generic empty state.
   return (
-    <div className="relative shrink-0">
-      <div
-        aria-hidden
-        inert
-        className="pointer-events-none select-none opacity-70 blur-[2.5px]"
-      >
-        {body}
-      </div>
+    // The trade panel is as tall as its content, and the notice measures the
+    // panel, so somebody has to name a height.
+    <div className="h-[340px]">
       <TradeConnectGate
         market={market}
         venueLabel={gateChain ? CHAIN_NAME[gateChain] : exchangeLabel}
@@ -2326,6 +2216,7 @@ function LimitPriceField({
   onChange,
   pricesRef,
   pairKey,
+  unit,
   cents = false,
   invalid = false,
 }: {
@@ -2334,6 +2225,7 @@ function LimitPriceField({
   onChange: (value: string) => void
   pricesRef: RefObject<LivePrices>
   pairKey: string
+  unit: string
   /** Probability venue: the field reads and writes CENTS, not dollars. */
   cents?: boolean
   /** The typed value is not a price this venue can take. */
@@ -2370,34 +2262,150 @@ function LimitPriceField({
   }, [cents, pairKey, reference, value, onChange])
 
   return (
-    <div className="space-y-1">
-      <span className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground">
-        {cents ? t('terminal.trade.priceCents') : t('terminal.trade.price')}
-      </span>
-      <Input
-        type="number"
+    <div className="grid gap-1.5">
+      <PriceWell
+        label={
+          cents
+            ? t('terminal.trade.priceCents')
+            : t('terminal.trade.limitPrice')
+        }
         placeholder={
           reference == null
-            ? '—'
+            ? ''
             : cents
               ? String(clampPriceCents(priceToCents(reference)))
               : reference.toString()
         }
-        className={cn(
-          'h-8 rounded-lg border-transparent bg-well font-mono text-sm tabular-nums dark:bg-well',
-          invalid && 'border-destructive focus-visible:ring-destructive/40',
-        )}
+        unit={unit}
+        invalid={invalid}
         value={value}
-        onChange={(e) => {
+        onChange={(next) => {
           touchedFor.current = pairKey
-          onChange(e.target.value)
+          onChange(next)
         }}
       />
       {invalid && (
-        <p className="text-[10px] leading-snug text-destructive">
+        <p className="text-xs leading-snug text-destructive">
           {t('terminal.trade.priceCentsRange')}
         </p>
       )}
     </div>
   )
+}
+
+/** The order type's own notes: something to read, or to act on, before the rest. */
+function TicketNote({
+  tone,
+  icon,
+  onDismiss,
+  children,
+}: {
+  tone?: 'caution'
+  icon?: ReactNode
+  onDismiss?: () => void
+  children: ReactNode
+}) {
+  const { t } = useTranslation()
+  return (
+    <div
+      className={cn(
+        'flex items-start gap-2 rounded-chip bg-well px-3 py-2 text-xs leading-snug',
+        tone === 'caution' ? 'text-caution' : 'text-muted-foreground',
+      )}
+    >
+      {icon && <span className="mt-px shrink-0">{icon}</span>}
+      <div className="min-w-0 flex-1">{children}</div>
+      {onDismiss && (
+        <button
+          type="button"
+          aria-label={t('common.dismiss')}
+          className="shrink-0 cursor-pointer rounded-[4px] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+          onClick={onDismiss}
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+function TicketSwitch({
+  id,
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  id: string
+  label: string
+  hint: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <div className="flex items-start gap-2.5 py-0.5">
+      {/* The id lands on the hidden form input, not the role="switch" element,
+          so the label is wired for a click but leaves the control itself
+          unnamed to a screen reader. */}
+      <Switch
+        id={id}
+        aria-label={label}
+        checked={checked}
+        onCheckedChange={onChange}
+        className="mt-px shrink-0"
+      />
+      <div className="min-w-0">
+        <label htmlFor={id} className="cursor-pointer text-[13px] font-medium">
+          {label}
+        </label>
+        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+          {hint}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * How far the price can move against you before the position is closed for you.
+ *
+ * The line runs from the liquidation price to as far again on the good side,
+ * the mark is where the price is now, and the red end is the last of the way
+ * there.
+ */
+function LiquidationBar({
+  label,
+  value,
+  price,
+  liquidation,
+}: {
+  label: string
+  value: string
+  price: number
+  liquidation: number
+}) {
+  // A tenth of the price either way fills the bar; a 100x position sits right
+  // against the red, a 2x one at the far end.
+  const room = Math.min(1, Math.abs(price - liquidation) / price / 0.125)
+  return (
+    <div>
+      <div className="mb-2.5 flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+        <span className="shrink-0">{label}</span>
+        <span className="truncate font-mono font-medium text-foreground tabular-nums">
+          {value}
+        </span>
+      </div>
+      <div className="relative mb-1.5 h-1.5 rounded-full bg-raised" aria-hidden>
+        <span className="absolute inset-y-0 left-0 w-[18%] rounded-full bg-down" />
+        <span
+          className="absolute -top-1 h-3.5 w-[3px] rounded-full bg-foreground transition-[left] duration-300 motion-reduce:transition-none"
+          style={{ left: `calc(${18 + room * 80}% - 1.5px)` }}
+        />
+      </div>
+    </div>
+  )
+}
+
+function liquidationDistance(price: number, liquidation: number): string {
+  return ((Math.abs(price - liquidation) / price) * 100).toFixed(1)
 }

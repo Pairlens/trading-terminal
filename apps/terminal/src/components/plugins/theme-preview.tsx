@@ -172,7 +172,7 @@ export function ThemePreview({ manifest }: { manifest: PluginManifest }) {
           background: 'var(--background)',
           color: 'var(--foreground)',
         }}
-        className="overflow-hidden rounded-[14px] border border-border/70"
+        className="overflow-hidden rounded-board border border-border/70"
       >
         <div className="flex max-md:flex-col">
           {/* Mini sidebar rail */}
@@ -201,7 +201,7 @@ export function ThemePreview({ manifest }: { manifest: PluginManifest }) {
           <div className="min-w-0 flex-1 space-y-3 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold">BTC-USDT</span>
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[11px]">
                 {t('pluginStore.themePreview.spot', 'Spot')}
               </Badge>
               <span

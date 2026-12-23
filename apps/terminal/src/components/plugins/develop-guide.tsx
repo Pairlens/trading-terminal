@@ -16,7 +16,7 @@ function CommandBlock({ command }: { command: string }) {
   const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[10px] bg-well px-3 py-2 font-mono text-xs">
+    <div className="flex items-center justify-between gap-3 rounded-chip bg-well px-3 py-2 font-mono text-xs">
       <code className="truncate">{command}</code>
       <Button
         size="icon-xs"
@@ -79,7 +79,7 @@ export function DevelopGuide() {
         </p>
       </div>
 
-      <div className="space-y-5 rounded-[14px] bg-card p-5">
+      <div className="space-y-5 rounded-board bg-card p-5">
         <Step
           n={1}
           title={t('pluginStore.buildStepScaffold', 'Scaffold a new plugin')}
@@ -109,7 +109,7 @@ export function DevelopGuide() {
               'pluginStore.buildStepInstallNote',
               'Go to the Installed tab and use',
             )}
-            <Badge variant="outline" className="gap-1 text-[10px]">
+            <Badge variant="outline" className="gap-1 text-[11px]">
               <Upload className="size-2.5" /> {t('pluginStore.importPlugin')}
             </Badge>
             {t(
@@ -131,7 +131,7 @@ export function DevelopGuide() {
         </Step>
       </div>
 
-      <div className="space-y-2 rounded-[14px] bg-card p-5">
+      <div className="space-y-2 rounded-board bg-card p-5">
         <h3 className="text-sm font-medium">
           {t('pluginStore.buildRuntimeTitle', 'What plugins can use')}
         </h3>

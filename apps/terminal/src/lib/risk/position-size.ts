@@ -156,3 +156,29 @@ export function evaluatePositionSize(
   const ratioPct = (notionalUsd / portfolioValueUsd) * 100
   return { exceeds: ratioPct > maxPositionSizePct, ratioPct }
 }
+
+/**
+ * The largest amount the limit allows, given how far over an amount already is.
+ *
+ * An order's worth is its size times a price that does not depend on the size,
+ * so the share of the portfolio scales with the amount whatever leg it is typed
+ * in. Always rounded DOWN, or the amount offered as "the most your limit
+ * allows" would itself be refused. Null when nothing the venue takes fits.
+ */
+export function lowerToLimit(input: {
+  amount: number
+  /** What `amount` comes to, as a percent of the portfolio. */
+  ratioPct: number
+  limitPct: number
+  /** Decimals the amount may carry: 0 for whole contracts. */
+  decimals: number
+}): number | null {
+  const { amount, ratioPct, limitPct, decimals } = input
+  if (!(ratioPct > 0) || !(limitPct > 0)) return null
+  // A hair under, so a price that ticks between the press and the order does
+  // not put it back over.
+  const raw = amount * (limitPct / ratioPct) * 0.999
+  const step = 10 ** decimals
+  const lowered = Math.floor(raw * step) / step
+  return lowered > 0 ? lowered : null
+}

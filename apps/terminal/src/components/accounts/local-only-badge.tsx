@@ -33,7 +33,7 @@ export function LocalOnlyBadge() {
         aria-label={t('accounts.localOnly.badgeAria')}
         className={HEADER_CHIP}
       >
-        <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+        <ShieldCheck className="size-3.5 text-up" />
         {t('accounts.localOnly.badge')}
       </button>
 

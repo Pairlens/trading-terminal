@@ -112,7 +112,7 @@ export function BacktestPanel({ result }: BacktestPanelProps) {
   return (
     <div className="space-y-1.5 border-t border-(--pane-rule) px-3 py-2">
       <div className="flex items-center gap-2">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {t('indicatorsPage.backtest')}
         </span>
         <EquitySparkline equity={result.equity} />
@@ -133,7 +133,7 @@ export function BacktestPanel({ result }: BacktestPanelProps) {
         ))}
       </div>
       <div className="space-y-0.5">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {t('indicatorsPage.backtestTradeLog')}
         </span>
         {/* Capped and scrolled: the panel is a strip above the console, and a

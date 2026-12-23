@@ -281,9 +281,9 @@ export function WorkflowSidebar() {
 // per-step outcomes.
 
 const runStatusStyle: Record<string, string> = {
-  completed: 'text-emerald-600 dark:text-emerald-400',
-  partial: 'text-amber-600 dark:text-amber-400',
-  failed: 'text-red-600 dark:text-red-400',
+  completed: 'text-up',
+  partial: 'text-caution',
+  failed: 'text-down',
   cancelled: 'text-muted-foreground',
 }
 
@@ -322,7 +322,7 @@ function RunHistoryList() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 w-full text-[10px] text-muted-foreground"
+            className="h-6 w-full text-[11px] text-muted-foreground"
             onClick={clear}
           >
             {t('workflows.sidebar.clearHistory')}
@@ -368,14 +368,14 @@ function RunRow({
             </span>
             <span
               className={cn(
-                'shrink-0 text-[9px] font-medium uppercase',
+                'shrink-0 text-[11px] font-medium',
                 runStatusStyle[run.result.status] ?? 'text-muted-foreground',
               )}
             >
               {run.result.status}
             </span>
           </div>
-          <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
+          <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
             <span className="font-mono">{run.pair}</span>
             <span>·</span>
             <span>{run.mode}</span>
@@ -401,13 +401,13 @@ function RunRow({
       {expanded && (
         <div className="space-y-0.5 px-2 pb-1.5 pl-6">
           {run.result.results.map((step) => (
-            <div key={step.stepId} className="text-[10px]">
+            <div key={step.stepId} className="text-[11px]">
               <span
                 className={cn(
                   step.status === 'executed'
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-up'
                     : step.status === 'failed'
-                      ? 'text-red-600 dark:text-red-400'
+                      ? 'text-down'
                       : 'text-muted-foreground',
                 )}
               >

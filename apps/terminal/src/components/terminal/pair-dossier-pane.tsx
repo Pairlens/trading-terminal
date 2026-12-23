@@ -193,7 +193,7 @@ function PairDossierPaneInner({
       <div className="flex w-full shrink-0 flex-col gap-2 py-1 @min-[42rem]/pane:w-[15rem]">
         <Tooltip>
           <TooltipTrigger
-            render={<p className="text-[10.5px] text-muted-foreground" />}
+            render={<p className="text-[11px] text-muted-foreground" />}
           >
             {t('pairDossier.spreadByVenue')}
           </TooltipTrigger>
@@ -203,7 +203,7 @@ function PairDossierPaneInner({
         </Tooltip>
 
         {bars.length === 0 ? (
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground/70">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             {t('pairDossier.noBooks')}
           </p>
         ) : (
@@ -220,14 +220,14 @@ function PairDossierPaneInner({
                       style={{ width: `${(bar.width * 100).toFixed(1)}%` }}
                     />
                   </span>
-                  <span className="w-11 shrink-0 text-right font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                  <span className="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
                     {bar.bps.toFixed(1)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
               {bars.length > 1
                 ? t('pairDossier.sizingNote', {
                     tight: labelFor(bars[0].market),
@@ -343,7 +343,7 @@ function Tile({
 }) {
   return (
     <div className="flex min-w-0 flex-col justify-center py-1.5">
-      <p className="truncate text-[10.5px] text-muted-foreground">{label}</p>
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
       {children}
     </div>
   )
@@ -376,9 +376,7 @@ function Sub({
   className?: string
 }) {
   return (
-    <p
-      className={cn('truncate text-[10.5px] text-muted-foreground', className)}
-    >
+    <p className={cn('truncate text-[11px] text-muted-foreground', className)}>
       {children}
     </p>
   )

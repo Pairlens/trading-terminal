@@ -183,7 +183,7 @@ export function EventBoardPane() {
                 across the top of a full board reads as an error. */}
             {blocked.map((venue) => (
               <p
-                className="text-[10.5px] leading-relaxed text-muted-foreground"
+                className="text-[11px] leading-relaxed text-muted-foreground"
                 key={venue.market}
               >
                 {venue.desktopOnly
@@ -290,7 +290,7 @@ function CardHeader({ row, meta }: { row: BoardEvent; meta: string }) {
         <h3 className="text-[13.5px] font-semibold leading-snug text-pretty">
           {row.event.title}
         </h3>
-        <p className="mt-[3px] truncate text-[10.5px] text-muted-foreground">
+        <p className="mt-[3px] truncate text-[11px] text-muted-foreground">
           {meta}
         </p>
       </div>
@@ -364,7 +364,7 @@ function statLine(
 
 function StatRow({ stats, t }: { stats: Array<string>; t: Translate }) {
   return (
-    <div className="flex justify-between gap-2 text-[10.5px] text-muted-foreground">
+    <div className="flex justify-between gap-2 text-[11px] text-muted-foreground">
       {stats.length === 0 ? (
         <span>{t('eventBoard.volumeUnknown')}</span>
       ) : (
@@ -545,7 +545,7 @@ function RaceCard({
         <StatRow stats={stats} t={t} />
         <MassBar runners={runners} />
         {share !== null && (
-          <p className="text-[10.5px] leading-snug text-muted-foreground">
+          <p className="text-[11px] leading-snug text-muted-foreground">
             {t('eventBoard.topShare', {
               count: preview.length,
               percent: Math.round(share * 100),

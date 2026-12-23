@@ -57,24 +57,24 @@ export function SplitStep({ id, data }: NodeProps) {
       <div className="mt-2 space-y-1.5">
         {/* Branches */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('workflows.steps.split.branchesLabel')}
           </div>
           <div className="nodrag nopan nowheel mt-0.5 flex items-center gap-1">
             <button
               type="button"
-              className="h-6 rounded border border-border px-2 text-[10px] text-muted-foreground hover:text-foreground disabled:opacity-30"
+              className="h-6 rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30"
               disabled={branches <= 2}
               onClick={() => handleChange('branches', branches - 1)}
             >
               -
             </button>
-            <span className="flex-1 text-center font-mono text-[10px] font-medium text-foreground">
+            <span className="flex-1 text-center font-mono text-[11px] font-medium text-foreground">
               {branches}
             </span>
             <button
               type="button"
-              className="h-6 rounded border border-border px-2 text-[10px] text-muted-foreground hover:text-foreground disabled:opacity-30"
+              className="h-6 rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30"
               disabled={branches >= 8}
               onClick={() => handleChange('branches', branches + 1)}
             >

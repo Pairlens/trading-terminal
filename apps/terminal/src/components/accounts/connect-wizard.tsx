@@ -227,7 +227,7 @@ export function ConnectExchangeWizard({
               />
               <span
                 className={cn(
-                  'text-[10px] transition-colors',
+                  'text-[11px] transition-colors',
                   i <= stepIndex
                     ? 'text-foreground font-medium'
                     : 'text-muted-foreground',
@@ -296,9 +296,9 @@ export function ConnectExchangeWizard({
                 <button
                   type="button"
                   onClick={advanceFromAccount}
-                  className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-emerald-500/40 hover:bg-emerald-500/5"
+                  className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-transparent hover:bg-up-wash"
                 >
-                  <KeyRound className="size-6 text-emerald-500" />
+                  <KeyRound className="size-6 text-up" />
                   <span className="text-sm font-medium">
                     {t('accounts.hasAccountYes', 'Yes, I have one')}
                   </span>
@@ -331,7 +331,7 @@ export function ConnectExchangeWizard({
                 )}
               </div>
 
-              <p className="text-center text-[10px] text-muted-foreground/70">
+              <p className="text-center text-[11px] text-muted-foreground">
                 {t('accounts.affiliateDisclosure')}
               </p>
             </motion.div>
@@ -364,9 +364,9 @@ export function ConnectExchangeWizard({
                   <button
                     type="button"
                     onClick={() => selectMode('paper')}
-                    className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-amber-500/40 hover:bg-amber-500/5"
+                    className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-transparent hover:bg-well"
                   >
-                    <CircleDot className="size-6 text-amber-500" />
+                    <CircleDot className="size-6 text-caution" />
                     <span className="text-sm font-medium">
                       {t('accounts.paper')}
                     </span>
@@ -379,9 +379,9 @@ export function ConnectExchangeWizard({
                   <button
                     type="button"
                     onClick={() => selectMode('live')}
-                    className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-emerald-500/40 hover:bg-emerald-500/5"
+                    className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-transparent hover:bg-up-wash"
                   >
-                    <CircleCheck className="size-6 text-emerald-500" />
+                    <CircleCheck className="size-6 text-up" />
                     <span className="text-sm font-medium">
                       {t('accounts.live')}
                     </span>
@@ -419,9 +419,7 @@ export function ConnectExchangeWizard({
                       &middot;{' '}
                       <span
                         className={
-                          mode === 'paper'
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-emerald-600 dark:text-emerald-400'
+                          mode === 'paper' ? 'text-caution' : 'text-up'
                         }
                       >
                         {mode === 'paper'
@@ -454,9 +452,9 @@ export function ConnectExchangeWizard({
                 )}
 
                 {schema.inactivityExpiry && (
-                  <Alert className="border-amber-500/30 bg-amber-500/5">
-                    <AlertTriangle className="size-4 text-amber-500" />
-                    <AlertDescription className="text-xs text-amber-700 dark:text-amber-400">
+                  <Alert className="border-transparent bg-well">
+                    <AlertTriangle className="size-4 text-caution" />
+                    <AlertDescription className="text-xs text-caution">
                       {schema.inactivityExpiry.warning}
                     </AlertDescription>
                   </Alert>

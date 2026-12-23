@@ -78,7 +78,7 @@ export function PluginStoreCard({
           src={pluginPosterSrc(entry)}
         />
         {badge && (
-          <span className="absolute left-2.5 top-2.5 rounded-full border border-border/50 bg-background/40 px-2 py-0.5 text-[10px] font-medium text-foreground/80 backdrop-blur-sm">
+          <span className="absolute left-2.5 top-2.5 rounded-full border border-border/50 bg-background/40 px-2 py-0.5 text-[11px] font-medium text-foreground/80 backdrop-blur-sm">
             {badge}
           </span>
         )}
@@ -102,7 +102,7 @@ export function PluginStoreCard({
       <p className="mt-2 truncate text-[13px] font-semibold text-foreground">
         {pluginTitle(manifest)}
       </p>
-      <p className="truncate text-[11px] text-muted-foreground/80">
+      <p className="truncate text-[11px] text-muted-foreground">
         {pluginDescription(manifest) || tagline}
       </p>
     </button>

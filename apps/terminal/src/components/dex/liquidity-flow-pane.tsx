@@ -219,14 +219,14 @@ export function LiquidityFlowPane() {
               {buckets.map((bucket, index) => (
                 <span
                   key={bucket.ts}
-                  className="min-w-0 flex-1 truncate text-center text-[9px] text-muted-foreground [font-variant-numeric:tabular-nums]"
+                  className="min-w-0 flex-1 truncate text-center text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]"
                 >
                   {index % AXIS_LABEL_EVERY === 0 ? clockLabel(bucket.ts) : ''}
                 </span>
               ))}
             </div>
 
-            <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
               {t('liquidityFlow.axisNote')}
             </p>
           </div>
@@ -236,7 +236,7 @@ export function LiquidityFlowPane() {
           <div className="w-px shrink-0 self-stretch bg-(--pane-rule)" />
 
           <div className="flex w-[42%] min-w-0 shrink-0 flex-col gap-2">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {t('liquidityFlow.biggestLabel')}
             </p>
             {biggest.map((trade) => (

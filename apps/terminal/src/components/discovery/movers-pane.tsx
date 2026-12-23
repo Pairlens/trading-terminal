@@ -399,7 +399,7 @@ function MoversTable({
               <ToggleGroupItem
                 key={id}
                 value={id}
-                className="h-6 min-w-6 px-1.5 font-mono text-[10px]"
+                className="h-6 min-w-6 px-1.5 font-mono text-[11px]"
               >
                 {id}
               </ToggleGroupItem>
@@ -543,7 +543,7 @@ const MoverTableRow = memo(function MoverTableRow({
         MOVERS_GRID,
       )}
     >
-      <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+      <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
         {rank}
       </span>
 
@@ -553,7 +553,7 @@ const MoverTableRow = memo(function MoverTableRow({
           logoUrl={row.logoUrl}
           assetClass={assetClass}
           size="sm"
-          className="size-[22px] text-[9px]"
+          className="size-[22px] text-[11px]"
         />
         {stacked ? (
           <span className="min-w-0">
@@ -561,7 +561,7 @@ const MoverTableRow = memo(function MoverTableRow({
               {row.symbol}
             </span>
             {category && (
-              <span className="block truncate text-[10.5px] text-muted-foreground">
+              <span className="block truncate text-[11px] text-muted-foreground">
                 {category}
               </span>
             )}
@@ -577,7 +577,7 @@ const MoverTableRow = memo(function MoverTableRow({
               )}
             </span>
             {category && (
-              <span className="hidden shrink-0 rounded-sm bg-secondary px-1.5 py-px text-[10px] font-normal text-muted-foreground @min-[30rem]/pane:inline">
+              <span className="hidden shrink-0 rounded-sm bg-secondary px-1.5 py-px text-[11px] font-normal text-muted-foreground @min-[30rem]/pane:inline">
                 {category}
               </span>
             )}
@@ -727,7 +727,7 @@ function NewListingsFooter({ feed }: { feed: NewListingsFeed }) {
   if (!feed.cexUnavailable && feed.trackingSince === null) return null
 
   return (
-    <p className="py-2.5 text-[10px] leading-relaxed text-muted-foreground">
+    <p className="py-2.5 text-[11px] leading-relaxed text-muted-foreground">
       {feed.cexUnavailable
         ? t('movers.newListings.cexOff')
         : t('movers.newListings.trackingSince', {
@@ -784,7 +784,7 @@ const NewListingTableRow = memo(function NewListingTableRow({
 
   const cells = (
     <>
-      <span className="whitespace-nowrap font-mono text-[10.5px] tabular-nums text-muted-foreground">
+      <span className="whitespace-nowrap font-mono text-[11px] tabular-nums text-muted-foreground">
         {formatRelativeTime(row.listedAt)}
       </span>
 
@@ -794,14 +794,14 @@ const NewListingTableRow = memo(function NewListingTableRow({
           logoUrl={logoUrl}
           assetClass={row.kind === 'dex' ? 'dex' : 'crypto'}
           size="sm"
-          className="size-5 text-[9px]"
+          className="size-5 text-[11px]"
         />
         <span className="truncate whitespace-nowrap font-mono text-[12px] font-semibold">
           {row.label}
         </span>
         <span
           className={cn(
-            'shrink-0 rounded-sm px-1.5 py-px text-[10px] font-normal',
+            'shrink-0 rounded-sm px-1.5 py-px text-[11px] font-normal',
             row.kind === 'dex'
               ? 'bg-secondary text-muted-foreground'
               : 'bg-primary/10 text-primary',

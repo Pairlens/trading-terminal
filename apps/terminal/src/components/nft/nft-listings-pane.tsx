@@ -143,7 +143,7 @@ function NftListingsInner({
                     {formatNftPrice(listing.price, listing.priceCurrency)}
                   </div>
                   {listing.priceUsd != null && (
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-[11px] text-muted-foreground">
                       {formatNftUsd(listing.priceUsd)}
                     </div>
                   )}
@@ -153,7 +153,7 @@ function NftListingsInner({
                     ? `#${listing.rarityRank}`
                     : NFT_NO_VALUE}
                 </td>
-                <td className="py-[3px] pr-3 text-[10px] uppercase tracking-[.04em] text-muted-foreground">
+                <td className="py-[3px] pr-3 text-[11px] text-muted-foreground">
                   {t(nftMarketplaceLabelKey(listing.marketplace))}
                 </td>
                 <td className="py-[3px] text-right text-muted-foreground">

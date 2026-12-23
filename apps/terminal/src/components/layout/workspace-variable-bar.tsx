@@ -192,7 +192,7 @@ function PairVariableDropdown({
           {value?.pairKey ?? t('common.select')}
         </span>
         {value?.market && (
-          <span className="rounded bg-well px-1 py-0.5 text-[10px] text-muted-foreground">
+          <span className="rounded bg-well px-1 py-0.5 text-[11px] text-muted-foreground">
             {value.market.toUpperCase()}
           </span>
         )}
@@ -212,14 +212,14 @@ function PairVariableDropdown({
           </div>
           {markets.length > 1 && (
             <div className="mt-1.5 flex items-start gap-1.5">
-              <span className="py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground/50">
+              <span className="py-0.5 text-[11px] text-muted-foreground">
                 {t('workspace.variables.market')}
               </span>
               <div className="flex max-h-16 min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto">
                 {markets.map((m) => (
                   <button
                     key={m.value}
-                    className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition-colors ${
+                    className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
                       selectedMarket === m.value
                         ? 'border-primary/40 bg-primary/10 text-primary'
                         : 'border-muted-foreground/20 text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground'
@@ -307,7 +307,7 @@ function WalletVariableDropdown({
         <span className="text-xs font-medium text-muted-foreground">
           {variable.label}
         </span>
-        <span className="text-xs text-muted-foreground/60">
+        <span className="text-xs text-muted-foreground">
           {t('workspace.variables.noWallets')}
         </span>
       </div>
@@ -336,11 +336,11 @@ function WalletVariableDropdown({
             <SelectItem key={cred.id} value={cred.id}>
               <span className="flex items-center gap-1.5">
                 {cred.label}
-                <span className="rounded bg-well px-1 py-0.5 text-[10px] text-muted-foreground">
+                <span className="rounded bg-well px-1 py-0.5 text-[11px] text-muted-foreground">
                   {cred.market.toUpperCase()}
                 </span>
                 <span
-                  className={`text-[10px] ${cred.mode === 'live' ? 'text-green-500' : 'text-amber-500'}`}
+                  className={`text-[11px] ${cred.mode === 'live' ? 'text-green-500' : 'text-amber-500'}`}
                 >
                   {cred.mode.toUpperCase()}
                 </span>

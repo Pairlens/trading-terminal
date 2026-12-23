@@ -52,7 +52,7 @@ const PRICE_CLASS: Record<PairQuoteVariant, string> = {
 const CHANGE_CLASS: Record<PairQuoteVariant, string> = {
   pane: 'text-xs',
   mobile: 'mt-0.5 font-mono text-[11px] leading-none',
-  rail: 'mt-0.5 font-mono text-[10px] leading-none',
+  rail: 'mt-0.5 font-mono text-[11px] leading-none',
 }
 
 /**

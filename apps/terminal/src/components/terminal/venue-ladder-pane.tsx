@@ -28,16 +28,10 @@
  * routing an order to the wrong exchange.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ListOrdered, Monitor } from 'lucide-react'
+import { ArrowUpDown, ListOrdered, Monitor } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@pairlens/ui/components/ui/tooltip'
 import { usePanePair } from '@pairlens/plugin-sdk'
 
 import type { LadderRow, LadderSide } from '@/lib/venue-ladder'
@@ -51,6 +45,7 @@ import { TickArrow } from '@/components/tick-arrow'
 import { formatBookPrice } from '@/lib/format-price'
 import { useSwitchVenue } from '@/hooks/use-switch-venue'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
+import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
 import {
   PANE_COLUMN_HEADER,
   PaneEmpty,
@@ -63,11 +58,10 @@ import {
  */
 const RESORT_INTERVAL_MS = 3000
 
-// Venue takes what is left; the two prices and the spread are fixed so the
-// decimal points line up down the column. The spread joins at 15rem, which is
-// where the three fixed tracks stop eating the venue name.
+// Venue takes what is left; the two prices are fixed so the decimal points
+// line up down the column.
 const LADDER_GRID =
-  'grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-center gap-1.5 @min-[15rem]/pane:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_2.75rem]'
+  'grid grid-cols-[minmax(0,1fr)_4.75rem_4.75rem] items-center gap-1.5 @min-[18rem]/pane:grid-cols-[minmax(0,1fr)_5.25rem_5.25rem]'
 
 export function VenueLadderPane() {
   const activePair = usePanePair()
@@ -155,6 +149,12 @@ function VenueLadderPaneInner({
     )
   }, [quotes, side, order])
 
+  // The two numbers that matter wear their colour: the best place to sell and
+  // the best place to buy. A ladder where every bid is green and every ask red
+  // says nothing with either.
+  const topBid = Math.max(...rows.map((row) => row.bid ?? -Infinity))
+  const topAsk = Math.min(...rows.map((row) => row.ask ?? Infinity))
+
   if (rows.length === 0) {
     return (
       <PaneEmpty
@@ -167,44 +167,34 @@ function VenueLadderPaneInner({
 
   return (
     <div className="flex h-full flex-col overflow-hidden text-xs">
-      {/* Column header, doubling as the side switch: which column is "best"
-          depends on whether this is a buy or a sell, and the toggle says so
-          in the same place the answer is read. */}
-      <div className={cn('px-1.5 pb-1', PANE_COLUMN_HEADER, LADDER_GRID)}>
-        <span className="flex min-w-0 items-center gap-1">
-          <span className="truncate">{t('venueLadder.columns.venue')}</span>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            className="size-4 shrink-0"
-            aria-label={t('venueLadder.switchSide')}
-            title={
-              side === 'buy'
-                ? t('venueLadder.rankedByAsk')
-                : t('venueLadder.rankedByBid')
-            }
-            onClick={() => setSide(side === 'buy' ? 'sell' : 'buy')}
-          >
-            <ArrowLeftRight className="size-2.5 text-primary" />
-          </Button>
-        </span>
+      {/* The order the rows are in, and the switch that turns it round: which
+          venue comes first depends on whether this is a buy or a sell. */}
+      <PaneHeaderSlot>
+        <button
+          type="button"
+          className="flex min-w-0 cursor-pointer items-center gap-1 rounded-[6px] text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+          title={t('venueLadder.switchSide')}
+          onClick={() => setSide(side === 'buy' ? 'sell' : 'buy')}
+        >
+          <span className="truncate">
+            {side === 'buy'
+              ? t('venueLadder.rankedByAsk')
+              : t('venueLadder.rankedByBid')}
+          </span>
+          <ArrowUpDown className="size-3 shrink-0" />
+        </button>
+      </PaneHeaderSlot>
+      <div className={cn('pb-1', PANE_COLUMN_HEADER, LADDER_GRID)}>
+        <span className="truncate">{t('venueLadder.columns.venue')}</span>
         <span className="text-right">{t('venueLadder.columns.bid')}</span>
         <span className="text-right">{t('venueLadder.columns.ask')}</span>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span className="hidden text-right @min-[15rem]/pane:inline" />
-            }
-          >
-            {t('venueLadder.columns.bps')}
-          </TooltipTrigger>
-          <TooltipContent>{t('venueLadder.bpsTooltip')}</TooltipContent>
-        </Tooltip>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {rows.map((row) => (
           <VenueLadderRow
+            isTopBid={row.bid !== null && row.bid === topBid}
+            isTopAsk={row.ask !== null && row.ask === topAsk}
             key={row.market}
             row={row}
             option={optionByMarket.get(row.market)}
@@ -221,6 +211,8 @@ type VenueLadderRowProps = {
   row: LadderRow
   option: MarketOption | undefined
   isCharted: boolean
+  isTopBid: boolean
+  isTopAsk: boolean
   onSelect: (market: string) => void
 }
 
@@ -235,6 +227,8 @@ function sameLadderRow(
 ): boolean {
   return (
     a.isCharted === b.isCharted &&
+    a.isTopBid === b.isTopBid &&
+    a.isTopAsk === b.isTopAsk &&
     a.option === b.option &&
     a.onSelect === b.onSelect &&
     a.row.market === b.row.market &&
@@ -252,6 +246,8 @@ const VenueLadderRow = memo(function VenueLadderRow({
   row,
   option,
   isCharted,
+  isTopBid,
+  isTopAsk,
   onSelect,
 }: VenueLadderRowProps) {
   const { t } = useTranslation()
@@ -283,39 +279,41 @@ const VenueLadderRow = memo(function VenueLadderRow({
           ? t('venueLadder.desktopOnlyRow', { venue: label })
           : unlisted
             ? t('venueLadder.notListed')
-            : t('venueLadder.switchTo', { venue: label })
+            : [
+                t('venueLadder.switchTo', { venue: label }),
+                row.spreadBps === null
+                  ? null
+                  : `${row.spreadBps.toFixed(1)} ${t('venueLadder.columns.bps')}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')
       }
       className={cn(
-        'w-full px-1.5 py-1 text-left font-mono text-[11px] tabular-nums transition-colors',
+        '-mx-1.5 w-[calc(100%+0.75rem)] rounded-[6px] px-1.5 text-left font-mono text-xs leading-[22px] text-muted-foreground tabular-nums transition-colors',
         LADDER_GRID,
-        !unreachable &&
-          !unlisted &&
-          'hover:[background-color:color-mix(in_oklch,var(--primary)_8%,transparent)]',
-        row.isBest &&
-          '[background-color:color-mix(in_oklch,var(--up)_9%,transparent)]',
-        !row.isBest &&
-          isCharted &&
-          '[background-color:color-mix(in_oklch,var(--primary)_9%,transparent)]',
-        !row.ranked && !quoted && 'opacity-50',
+        !unreachable && !unlisted && 'cursor-pointer hover:bg-well',
+        // Yours, and every other price, at the two strengths the ladder has.
+        isCharted && 'text-foreground',
+        !row.ranked && !quoted && 'opacity-60',
       )}
     >
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex min-w-0 items-center gap-2">
         {option?.iconUrl && (
           <img
             src={option.iconUrl}
             alt=""
             className={cn(
-              'size-3.5 shrink-0 rounded-full',
+              'size-4 shrink-0 rounded-[4px]',
               unreachable && 'opacity-40 grayscale',
             )}
           />
         )}
-        <span className="truncate font-sans text-[11.5px] font-medium">
+        <span className="truncate font-sans text-[13px] font-medium text-foreground">
           {label}
         </span>
-        {row.isBest && (
-          <span className="shrink-0 rounded-sm bg-up/20 px-1 text-[9px] font-semibold uppercase leading-[14px] tracking-wide text-up">
-            {t('venueLadder.best')}
+        {isCharted && (
+          <span className="shrink-0 font-sans text-[13px]">
+            {t('venueLadder.yours')}
           </span>
         )}
       </span>
@@ -325,31 +323,28 @@ const VenueLadderRow = memo(function VenueLadderRow({
           <span
             className={cn(
               'tick-cell flex items-center justify-end justify-self-end transition-colors duration-700',
-              row.bid === null ? 'text-muted-foreground/40' : 'text-up',
+              isTopBid && 'text-up',
               bidTick === 'up' && 'tick-up',
               bidTick === 'down' && 'tick-down',
             )}
           >
             <TickArrow direction={bidTick} />
-            {row.bid === null ? '—' : formatBookPrice(row.bid)}
+            {row.bid === null ? '--' : formatBookPrice(row.bid)}
           </span>
           <span
             className={cn(
               'tick-cell flex items-center justify-end justify-self-end transition-colors duration-700',
-              row.ask === null ? 'text-muted-foreground/40' : 'text-down',
+              isTopAsk && 'text-down',
               askTick === 'up' && 'tick-up',
               askTick === 'down' && 'tick-down',
             )}
           >
             <TickArrow direction={askTick} />
-            {row.ask === null ? '—' : formatBookPrice(row.ask)}
-          </span>
-          <span className="hidden justify-self-end text-muted-foreground @min-[15rem]/pane:inline">
-            {row.spreadBps === null ? '—' : row.spreadBps.toFixed(1)}
+            {row.ask === null ? '--' : formatBookPrice(row.ask)}
           </span>
         </>
       ) : (
-        // One sentence across the three numeric columns, exactly where the
+        // One sentence across the two numeric columns, exactly where the
         // numbers would have been: the reason there is no price is the answer
         // this row has, and a row of dashes is not an answer.
         //
@@ -357,7 +352,7 @@ const VenueLadderRow = memo(function VenueLadderRow({
         // venue that trades here but publishes no top of book used to pulse
         // for as long as the pane stayed open, promising a number that was
         // never coming; `bookPending` is what separates the two now.
-        <span className="col-span-2 justify-self-end truncate font-sans text-[11px] font-normal text-muted-foreground @min-[15rem]/pane:col-span-3">
+        <span className="col-span-2 justify-self-end truncate font-sans text-[11px] font-normal text-muted-foreground">
           {unreachable ? (
             <span className="inline-flex items-center gap-1">
               <Monitor className="size-2.5" />

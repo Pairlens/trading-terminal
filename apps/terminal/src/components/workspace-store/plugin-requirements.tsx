@@ -35,13 +35,13 @@ const STATUS_META: Record<
     key: 'workspaceStore.status.installed',
     label: 'Installed',
     Icon: CircleCheck,
-    className: 'text-emerald-500',
+    className: 'text-up',
   },
   disabled: {
     key: 'workspaceStore.status.disabled',
     label: 'Disabled',
     Icon: PowerOff,
-    className: 'text-amber-500',
+    className: 'text-caution',
   },
   'missing-bundled': {
     key: 'workspaceStore.status.willInstall',
@@ -73,13 +73,13 @@ function PaneChips({ paneTypes }: { paneTypes: Array<string> }) {
         <Badge
           key={type}
           variant="ghost"
-          className="text-[10px] text-muted-foreground"
+          className="text-[11px] text-muted-foreground"
         >
           {paneMeta(type)?.label ?? type}
         </Badge>
       ))}
       {extra > 0 ? (
-        <span className="text-[10px] text-muted-foreground">+{extra}</span>
+        <span className="text-[11px] text-muted-foreground">+{extra}</span>
       ) : null}
     </div>
   )
@@ -91,7 +91,7 @@ function RequirementRow({ plugin }: { plugin: RequiredPlugin }) {
   const StatusIcon = status.Icon
 
   return (
-    <li className="flex items-start gap-3 rounded-[10px] bg-well px-3 py-2">
+    <li className="flex items-start gap-3 rounded-chip bg-well px-3 py-2">
       <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-well text-muted-foreground">
         <Blocks className="size-4" />
       </div>
@@ -122,14 +122,14 @@ function RequirementRow({ plugin }: { plugin: RequiredPlugin }) {
         {plugin.requiresFullTrust ? (
           plugin.trusted ? (
             <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <ShieldCheck className="size-3.5 text-emerald-500" />
+              <ShieldCheck className="size-3.5 text-up" />
               {t(
                 'workspaceStore.security.trusted',
                 'Full access · bundled with Pairlens',
               )}
             </p>
           ) : (
-            <p className="mt-1 inline-flex items-center gap-1 text-xs text-amber-500">
+            <p className="mt-1 inline-flex items-center gap-1 text-xs text-caution">
               <ShieldAlert className="size-3.5" />
               {t(
                 'workspaceStore.security.needsApproval',
@@ -148,8 +148,8 @@ function OverallBanner({ report }: { report: TemplateDependencyReport }) {
   const { t } = useTranslation()
   if (report.readiness === 'ready') {
     return (
-      <Alert className="border-emerald-500/30">
-        <CircleCheck className="text-emerald-500" />
+      <Alert className="border-transparent">
+        <CircleCheck className="text-up" />
         <AlertTitle>
           {t('workspaceStore.readiness.readyTitle', 'You’re all set')}
         </AlertTitle>
@@ -164,8 +164,8 @@ function OverallBanner({ report }: { report: TemplateDependencyReport }) {
   }
   if (report.readiness === 'needs-enable') {
     return (
-      <Alert className="border-amber-500/30">
-        <PowerOff className="text-amber-500" />
+      <Alert className="border-transparent">
+        <PowerOff className="text-caution" />
         <AlertTitle>
           {t(
             'workspaceStore.readiness.enableTitle',
@@ -220,7 +220,7 @@ export function PluginRequirements({
       <OverallBanner report={report} />
 
       {report.untrustedFullTrust.length > 0 ? (
-        <Alert variant="destructive" className="border-amber-500/40">
+        <Alert variant="destructive" className="border-transparent">
           <ShieldAlert />
           <AlertTitle>
             {t('workspaceStore.security.gateTitle', 'Full-access plugins')}

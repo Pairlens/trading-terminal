@@ -309,7 +309,7 @@ export function PluginsSection() {
             <div className="grid gap-1">
               <Label htmlFor="registry-official" className="font-medium">
                 {t('settings.plugins.official')}
-                <span className="ml-2 rounded-full bg-green-500/15 px-2 py-0.5 text-xs font-medium text-green-700 dark:text-green-400">
+                <span className="ml-2 rounded-full bg-up-wash px-2 py-0.5 text-xs font-medium text-up">
                   {t('settings.plugins.recommended')}
                 </span>
               </Label>
@@ -332,8 +332,8 @@ export function PluginsSection() {
 
               {registrySettings.mode === 'custom' && (
                 <>
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-                    <div className="mb-2 flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
+                  <div className="rounded-lg border border-transparent bg-well p-3">
+                    <div className="mb-2 flex items-center gap-2 text-sm font-medium text-caution">
                       <ShieldAlert className="size-4" />
                       {t('settings.plugins.thirdPartyWarningTitle')}
                     </div>
@@ -443,15 +443,15 @@ function CustomRegistryEgress({ url }: { url: string }) {
   if (!ungrantedHost) {
     return (
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Check className="size-3.5 text-green-600 dark:text-green-400" />
+        <Check className="size-3.5 text-up" />
         {t('settings.plugins.desktopEgressGranted')}
       </p>
     )
   }
 
   return (
-    <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-      <div className="mb-1 flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
+    <div className="rounded-lg border border-transparent bg-well p-3">
+      <div className="mb-1 flex items-center gap-2 text-sm font-medium text-caution">
         <Lock className="size-4" />
         {t('settings.plugins.desktopEgressTitle')}
       </div>
@@ -632,7 +632,7 @@ function PublisherKeysSection() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <ShieldAlert className="size-5 text-amber-600 dark:text-amber-400" />
+              <ShieldAlert className="size-5 text-caution" />
               {t('settings.plugins.publisherKeyConsentTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -668,10 +668,10 @@ export function ConnectionSection() {
 
   const statusColor =
     status === 'connected'
-      ? 'bg-green-500'
+      ? 'bg-up'
       : status === 'connecting'
-        ? 'bg-amber-500 animate-pulse'
-        : 'bg-red-500'
+        ? 'bg-caution animate-pulse'
+        : 'bg-down'
 
   return (
     <div className="max-w-4xl space-y-5">
@@ -1129,7 +1129,7 @@ export function RegionSection() {
                       </span>
                       {c.name}
                       {code && (
-                        <span className="ml-auto font-mono text-[10px] tracking-[0.06em] text-muted-foreground">
+                        <span className="ml-auto font-mono text-[11px] tracking-[0.06em] text-muted-foreground">
                           {code}
                         </span>
                       )}
@@ -1441,7 +1441,7 @@ function AiTradePermissionsSection() {
               {liveMarkets.map((market) => (
                 <li
                   key={market}
-                  className="bg-down/10 text-down flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] uppercase"
+                  className="bg-down/10 text-down flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px]"
                 >
                   {market}
                   <Button
@@ -1478,12 +1478,12 @@ export function RiskSection() {
     <div className="max-w-4xl space-y-5">
       {/* Lock Banner */}
       {isLocked && (
-        <section className="rounded-xl border border-red-500/30 bg-red-500/5 p-4">
+        <section className="rounded-xl border border-transparent bg-down-wash p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Lock className="size-5 text-red-500" />
+              <Lock className="size-5 text-down" />
               <div>
-                <p className="text-sm font-medium text-red-700 dark:text-red-400">
+                <p className="text-sm font-medium text-down">
                   {store.ordersLocked
                     ? t('settings.risk.lockBanner')
                     : t('settings.risk.lockBannerBuys')}

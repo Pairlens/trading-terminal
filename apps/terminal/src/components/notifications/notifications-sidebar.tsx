@@ -389,7 +389,7 @@ function BindingsPanel({ ruleId }: { ruleId: string }) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 gap-1 px-1.5 text-[10px]"
+          className="h-6 gap-1 px-1.5 text-[11px]"
           disabled={testing}
           onClick={handleTest}
         >
@@ -439,14 +439,14 @@ function BindingsPanel({ ruleId }: { ruleId: string }) {
       <div className="flex items-center gap-1 px-3 pb-2.5">
         <Input
           placeholder="BTC-USDT"
-          className="h-6 flex-1 font-mono text-[10px]"
+          className="h-6 flex-1 font-mono text-[11px]"
           value={pair}
           onChange={(e) => setPair(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
         />
         <Input
           placeholder="okx"
-          className="h-6 w-16 font-mono text-[10px]"
+          className="h-6 w-16 font-mono text-[11px]"
           value={market}
           onChange={(e) => setMarket(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
@@ -501,7 +501,7 @@ function RecentActivity() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 gap-1 px-1.5 text-[10px] text-muted-foreground"
+            className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
             onClick={() => setHistoryOpen(true)}
           >
             {t('notifications.bell.seeAll', { count: entries.length })}

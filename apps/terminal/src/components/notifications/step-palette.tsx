@@ -66,7 +66,7 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
           if (!items?.length) return null
           return (
             <div key={cat} className="mb-3">
-              <p className="mb-1 px-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="mb-1 px-1 text-[11px] font-medium text-muted-foreground">
                 {CATEGORY_LABELS[cat] ?? cat}
               </p>
               {items.map((st) => {

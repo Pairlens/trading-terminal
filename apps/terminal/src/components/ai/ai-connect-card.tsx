@@ -61,7 +61,7 @@ export function AiConnectCard({
   if (locked) {
     return (
       <div
-        className="ai-tile flex flex-col gap-2.5 rounded-[10px] p-3"
+        className="ai-tile flex flex-col gap-2.5 rounded-chip p-3"
         data-testid="ai-connect-card"
       >
         <div className="flex items-start gap-2">
@@ -96,7 +96,7 @@ export function AiConnectCard({
 
   return (
     <div
-      className="ai-tile flex flex-col gap-2.5 rounded-[10px] p-3 text-left"
+      className="ai-tile flex flex-col gap-2.5 rounded-chip p-3 text-left"
       data-testid="ai-connect-card"
     >
       <div>

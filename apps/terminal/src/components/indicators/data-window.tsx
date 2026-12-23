@@ -64,10 +64,10 @@ export function DataWindow({ run, hoverTs }: DataWindowProps) {
   return (
     <div className="space-y-1.5 border-t border-(--pane-rule) px-3 py-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {t('indicatorsPage.dataWindow')}
         </span>
-        <span className="font-mono text-[10px] text-muted-foreground">
+        <span className="font-mono text-[11px] text-muted-foreground">
           {new Date(bar.ts).toLocaleString()}
         </span>
       </div>
@@ -112,7 +112,7 @@ export function DataWindow({ run, hoverTs }: DataWindowProps) {
               <span
                 className={cn(
                   'ml-auto tabular-nums',
-                  typeof value !== 'number' && 'text-muted-foreground/60',
+                  typeof value !== 'number' && 'text-muted-foreground',
                 )}
               >
                 {formatValue(
@@ -126,7 +126,7 @@ export function DataWindow({ run, hoverTs }: DataWindowProps) {
         })}
       </div>
 
-      <div className="flex items-center gap-2 pt-0.5 text-[10px] text-muted-foreground">
+      <div className="flex items-center gap-2 pt-0.5 text-[11px] text-muted-foreground">
         <span>{t('indicatorsPage.barCount', { count: run.bars.length })}</span>
         <span aria-hidden>·</span>
         <span className="font-mono">

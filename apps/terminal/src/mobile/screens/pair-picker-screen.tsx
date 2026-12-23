@@ -465,9 +465,9 @@ export default memo(function PairPickerScreen({
         <SnapshotAgeFooter visible={hasQuery && results.length > 0} />
 
         {callout ? (
-          <div className="mx-4 mt-3 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5">
-            <TriangleAlert className="mt-px size-4 shrink-0 text-amber-500" />
-            <p className="text-[12px] leading-[1.45] text-amber-200/90">
+          <div className="mx-4 mt-3 flex items-start gap-2.5 rounded-xl border border-transparent bg-well px-3 py-2.5">
+            <TriangleAlert className="mt-px size-4 shrink-0 text-caution" />
+            <p className="text-[12px] leading-[1.45] text-caution">
               {t('mobile.pickers.notListedCallout', {
                 pair: calloutPair,
                 venue: callout.routing.unlistedOn,
@@ -603,7 +603,7 @@ function PickerSection({
 }) {
   return (
     <section>
-      <h3 className="px-4 pb-1 pt-3.5 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+      <h3 className="px-4 pb-1 pt-3.5 text-[11px] font-semibold leading-none text-muted-foreground">
         {label}
       </h3>
       {children}
@@ -667,7 +667,7 @@ const PairResultRow = memo(function PairResultRow({
         routing.unlistedOn ? (
           <>
             {description}
-            <span className="pl-2 text-amber-500/90">
+            <span className="pl-2 text-caution">
               {t('mobile.pickers.notListed', { venue: routing.unlistedOn })}
             </span>
           </>
@@ -686,7 +686,7 @@ const PairResultRow = memo(function PairResultRow({
       }
       trailing={
         watched ? (
-          <Star className="size-4 fill-amber-400 text-amber-400" />
+          <Star className="size-4 fill-caution text-caution" />
         ) : undefined
       }
     />

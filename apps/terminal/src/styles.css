@@ -16,6 +16,9 @@
 /* Assistant spotlight — the glow it puts on a pane, the shell or an editor to
    point at what it just did. Attached anywhere via <AiSpotlight>. */
 @import './components/assistant-dock/assistant-spotlight.css';
+@import './components/terminal/order-button/order-button.css';
+@import './components/terminal/ticket/order-receipt.css';
+@import './components/panes/pane-notice.css';
 @source "./**/*.{ts,tsx}";
 
 /* What the shadcn names mean here.

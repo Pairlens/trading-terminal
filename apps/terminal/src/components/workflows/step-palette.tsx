@@ -60,7 +60,7 @@ function StepCompatNote({ def }: { def: WorkflowStepTypeDefinition }) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <Info className="ml-auto size-3 shrink-0 text-muted-foreground/60" />
+          <Info className="ml-auto size-3 shrink-0 text-muted-foreground" />
         }
       />
       <TooltipContent side="left" className="max-w-64">
@@ -138,7 +138,7 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
           if (!items?.length) return null
           return (
             <div key={cat} className="mb-3">
-              <p className="mb-1 px-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="mb-1 px-1 text-[11px] font-medium text-muted-foreground">
                 {categoryLabels[cat] ?? cat}
               </p>
               {items.map((st) => {

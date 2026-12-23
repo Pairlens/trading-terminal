@@ -361,7 +361,7 @@ export function IndicatorPicker({
           {/* Sidebar */}
           <div className="w-44 shrink-0 border-r overflow-y-auto py-2 px-1.5 hidden sm:flex flex-col gap-0.5">
             {/* Templates */}
-            <div className="px-2 pb-0.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+            <div className="px-2 pb-0.5 text-[11px] font-medium text-muted-foreground">
               {t('indicators.templates.heading')}
             </div>
 
@@ -541,7 +541,7 @@ export function IndicatorPicker({
                 {showGrouped
                   ? grouped.map((group) => (
                       <div key={group.categoryKey}>
-                        <div className="sticky top-0 bg-popover/95 backdrop-blur-sm px-3 py-1.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                        <div className="sticky top-0 bg-popover/95 backdrop-blur-sm px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
                           {t(group.categoryKey)}
                         </div>
                         {group.items.map((entry) => {

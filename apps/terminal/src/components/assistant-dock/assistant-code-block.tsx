@@ -73,16 +73,16 @@ export function AssistantCodeBlock({
   const isPython = language != null && PYTHON.has(language)
 
   return (
-    <div className="my-2.5 overflow-hidden rounded-[10px] bg-[var(--ai-inset-strong)]">
+    <div className="my-2.5 overflow-hidden rounded-chip bg-[var(--ai-inset-strong)]">
       <div className="flex items-center gap-1 py-1 pr-1 pl-2.5">
-        <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[10px] tracking-wide uppercase">
+        <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[11px]">
           {language ?? ''}
         </span>
         {isPython ? (
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground hover:text-foreground h-6 gap-1 rounded-[6px] px-1.5 text-[10px]"
+            className="text-muted-foreground hover:text-foreground h-6 gap-1 rounded-[6px] px-1.5 text-[11px]"
             onClick={openInWorkbench}
           >
             <SquareFunction className="size-3" />

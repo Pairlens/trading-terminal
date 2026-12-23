@@ -116,7 +116,7 @@ export const TerminalChart = memo(function TerminalChart({
   )
 
   const priceScale = useMemo(
-    () => ({ inverted: invertedScale }),
+    () => ({ inverted: invertedScale, borderVisible: false }),
     [invertedScale],
   )
 
@@ -178,7 +178,7 @@ export const TerminalChart = memo(function TerminalChart({
   return (
     <div
       ref={containerRef}
-      className="relative min-h-0 flex-1 overflow-hidden bg-background"
+      className="relative min-h-0 flex-1 overflow-hidden bg-card"
     >
       <FastFinancialChart
         ref={chartRef}

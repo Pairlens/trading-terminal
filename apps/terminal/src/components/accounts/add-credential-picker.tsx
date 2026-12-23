@@ -100,7 +100,7 @@ export function AddCredentialPicker({
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-medium">{option.title}</p>
                   {option.comingSoon && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {t('accounts.comingSoon')}
                     </Badge>
                   )}

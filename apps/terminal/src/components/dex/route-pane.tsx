@@ -80,7 +80,7 @@ function RoutePaneInner({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center justify-between gap-2 pb-1.5">
-        <span className="truncate text-[10px] text-muted-foreground">
+        <span className="truncate text-[11px] text-muted-foreground">
           {t('swapRoute.probeLabel')}
         </span>
         <div className="flex shrink-0 gap-1">
@@ -91,7 +91,7 @@ function RoutePaneInner({
               onClick={() => setSizeUsd(usd)}
               aria-pressed={usd === sizeUsd}
               className={cn(
-                'rounded-md px-1.5 py-0.5 font-mono text-[10.5px] transition-colors',
+                'rounded-md px-1.5 py-0.5 font-mono text-[11px] transition-colors',
                 usd === sizeUsd
                   ? 'bg-primary text-primary-foreground'
                   : 'border border-border text-muted-foreground hover:text-foreground',
@@ -198,7 +198,7 @@ function RouteLegRow({
         <div className="min-w-0 flex-1">
           <ShareBar fraction={leg.share} tone={tone} />
         </div>
-        <span className="w-9 shrink-0 text-right font-mono text-[10.5px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+        <span className="w-9 shrink-0 text-right font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
           {`${Math.round(leg.share * 100)}%`}
         </span>
       </div>

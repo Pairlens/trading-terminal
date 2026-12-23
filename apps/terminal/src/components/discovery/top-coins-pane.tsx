@@ -239,7 +239,7 @@ export function TopCoinsPane() {
                               {...chartLinkProps(coinRef)}
                               className={cn(
                                 CELL,
-                                'text-[10px] text-muted-foreground',
+                                'text-[11px] text-muted-foreground',
                               )}
                             >
                               {coin.rank}
@@ -264,7 +264,7 @@ export function TopCoinsPane() {
                                   {coin.symbol}
                                 </span>
                                 <span
-                                  className="max-w-20 truncate text-[10px] leading-tight text-muted-foreground @md/pane:max-w-32"
+                                  className="max-w-20 truncate text-[11px] leading-tight text-muted-foreground @md/pane:max-w-32"
                                   title={coin.name}
                                 >
                                   {coin.name}

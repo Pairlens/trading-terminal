@@ -428,7 +428,7 @@ const LadderRow = memo(function LadderRow({
   return (
     <tr
       className={cn(
-        'border-b border-border/40 last:border-0',
+        '',
         canSelect && 'cursor-pointer',
         active ? 'bg-primary/8 hover:bg-primary/12' : 'hover:bg-accent/40',
       )}

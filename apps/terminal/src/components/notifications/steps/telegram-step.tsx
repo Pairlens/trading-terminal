@@ -60,7 +60,7 @@ export function TelegramStep({ id, data }: NodeProps) {
         </div>
         <Badge
           variant="outline"
-          className="border-blue-500/30 text-[10px] text-blue-400"
+          className="border-blue-500/30 text-[11px] text-blue-400"
         >
           {t('notifications.builder.category.channel')}
         </Badge>
@@ -69,18 +69,18 @@ export function TelegramStep({ id, data }: NodeProps) {
       <div className="mt-2 space-y-1.5">
         {connection ? (
           <>
-            <div className="truncate font-mono text-[9px] text-muted-foreground">
+            <div className="truncate font-mono text-[11px] text-muted-foreground">
               @{connection.botUsername}
             </div>
 
             {/* Chat ID — blank routes to the chat linked in settings */}
             <div>
-              <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="text-[11px] font-medium text-muted-foreground">
                 {t('notifications.builder.steps.telegram.chatId')}
               </div>
               <input
                 type="text"
-                className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+                className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
                 placeholder={
                   linkedChat ||
                   t('notifications.builder.steps.telegram.noChatLinked')
@@ -91,7 +91,7 @@ export function TelegramStep({ id, data }: NodeProps) {
               {!chatId && !linkedChat && (
                 <button
                   type="button"
-                  className="nodrag nopan mt-1 text-[9px] text-blue-400 underline-offset-2 hover:underline"
+                  className="nodrag nopan mt-1 text-[11px] text-blue-400 underline-offset-2 hover:underline"
                   onClick={() => openSettings('notifications')}
                 >
                   {t('notifications.builder.steps.telegram.linkChat')}
@@ -101,13 +101,13 @@ export function TelegramStep({ id, data }: NodeProps) {
 
             {/* Silent delivery */}
             <div className="flex items-center justify-between">
-              <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="text-[11px] font-medium text-muted-foreground">
                 {t('notifications.builder.steps.telegram.silent')}
               </div>
               <button
                 type="button"
                 className={cn(
-                  'nodrag nopan nowheel flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] transition-colors',
+                  'nodrag nopan nowheel flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] transition-colors',
                   silent
                     ? 'bg-blue-500/15 text-blue-400'
                     : 'bg-well text-muted-foreground',
@@ -130,12 +130,12 @@ export function TelegramStep({ id, data }: NodeProps) {
           </>
         ) : (
           <>
-            <p className="text-[9px] leading-relaxed text-muted-foreground">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
               {t('notifications.builder.steps.telegram.notConnected')}
             </p>
             <button
               type="button"
-              className="nodrag nopan w-full rounded border border-blue-500/40 bg-blue-500/10 px-2 py-1 text-[10px] font-medium text-blue-400 transition-colors hover:bg-blue-500/20"
+              className="nodrag nopan w-full rounded border border-blue-500/40 bg-blue-500/10 px-2 py-1 text-[11px] font-medium text-blue-400 transition-colors hover:bg-blue-500/20"
               onClick={() => openSettings('notifications')}
             >
               {t('notifications.builder.steps.telegram.connect')}

@@ -18,7 +18,7 @@ export function GridPicker({ onSelect }: GridPickerProps) {
 
   return (
     <div className="flex flex-col items-center gap-2 p-2">
-      <p className="text-[10px] text-muted-foreground">
+      <p className="text-[11px] text-muted-foreground">
         {t('layout.gridPickerHint')}
       </p>
       <div

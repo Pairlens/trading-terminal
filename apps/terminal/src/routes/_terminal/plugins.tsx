@@ -3,7 +3,14 @@
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Cable, Hammer, Package, SlidersHorizontal, Store } from 'lucide-react'
+import {
+  Cable,
+  Hammer,
+  Package,
+  Plug,
+  SlidersHorizontal,
+  Store,
+} from 'lucide-react'
 import {
   Tabs,
   TabsContent,
@@ -11,8 +18,9 @@ import {
   TabsTrigger,
 } from '@pairlens/ui/components/ui/tabs'
 
-import { HEADER_GROUP, HEADER_TITLE } from '@/components/chrome/header-chrome'
+import { HEADER_GROUP } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { PageTab } from '@/components/chrome/page-tab'
 import { PageHeader } from '@/components/page-header'
 import { StoreSearchChip } from '@/components/store/store-shell'
 import { usePairlens } from '@/lib/pairlens-provider'
@@ -33,11 +41,11 @@ const TAB_STRIP =
   'gap-1 rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-[26px]'
 
 const TAB_CHIP =
-  'h-[26px] flex-none gap-1.5 rounded-[10px] border-0 px-[9px] text-xs font-normal hover:bg-card group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-card dark:data-active:bg-card'
+  'h-[26px] flex-none gap-1.5 rounded-chip border-0 px-[9px] text-xs font-normal hover:bg-card group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-card dark:data-active:bg-card'
 
 /** A number the bar reports, not a control: the chip without the hover. */
 const HEADER_READOUT =
-  'inline-flex h-[26px] shrink-0 items-center rounded-[10px] bg-card px-[9px] font-mono text-[10px] tabular-nums text-muted-foreground'
+  'inline-flex h-[26px] shrink-0 items-center rounded-chip bg-card px-[9px] font-mono text-[11px] tabular-nums text-muted-foreground'
 
 type PluginsSearch = {
   manage?: string
@@ -125,7 +133,9 @@ function PluginsPage() {
             </>
           }
         >
-          <h1 className={HEADER_TITLE}>{t('nav.plugins')}</h1>
+          <PageTab section="plugins" icon={Plug}>
+            {t('nav.plugins')}
+          </PageTab>
         </PageHeader>
 
         <TabsContent

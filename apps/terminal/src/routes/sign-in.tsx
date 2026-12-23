@@ -147,10 +147,10 @@ function SignInBenefits() {
       onMouseLeave={() => setPaused(false)}
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-sidebar-foreground/60">
+        <span className="font-mono text-[11px] text-sidebar-foreground/60">
           {t('signIn.benefitsEyebrow')}
         </span>
-        <span className="font-mono text-[10.5px] tabular-nums text-sidebar-foreground/50">
+        <span className="font-mono text-[11px] tabular-nums text-sidebar-foreground/50">
           {String(index + 1).padStart(2, '0')} /{' '}
           {String(BENEFITS.length).padStart(2, '0')}
         </span>

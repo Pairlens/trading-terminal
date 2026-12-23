@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { Bot } from 'lucide-react'
 import { Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { HEADER_TITLE } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { PageTab } from '@/components/chrome/page-tab'
 import { DesktopSurfaceNudge } from '@/components/feedback/desktop-nudge'
 import {
   MasterDetailSkeleton,
@@ -53,7 +54,9 @@ function BotsRoute() {
           browser throttles then suspends the tab you are not looking at. */}
       <DesktopSurfaceNudge surface="bots" />
       <PageHeader>
-        <h1 className={HEADER_TITLE}>{t('nav.bots')}</h1>
+        <PageTab section="bots" icon={Bot}>
+          {t('nav.bots')}
+        </PageTab>
       </PageHeader>
 
       <Suspense

@@ -51,7 +51,7 @@ type GetStartedItem = 'tour' | 'connect' | 'sign_in'
  * open on a first launch, and under the tab bar (50) and every dialog.
  */
 const CARD_FRAME =
-  'fixed z-[48] w-auto max-w-[360px] rounded-[14px] border border-border bg-card p-4 text-card-foreground shadow-[0_24px_60px_-30px_rgba(0,0,0,.7)] inset-x-3 bottom-[calc(var(--pl-tabbar-total,0px)+8px)] md:inset-x-auto md:bottom-10 md:left-[72px] md:w-[340px]'
+  'fixed z-[48] w-auto max-w-[360px] rounded-board border border-border bg-card p-4 text-card-foreground shadow-[0_24px_60px_-30px_rgba(0,0,0,.7)] inset-x-3 bottom-[calc(var(--pl-tabbar-total,0px)+8px)] md:inset-x-auto md:bottom-10 md:left-[72px] md:w-[340px]'
 
 /**
  * Above everything a first launch can have open: the phone's overlays (60)
@@ -104,7 +104,7 @@ function ConsentCard() {
       >
         <div className="flex items-center gap-2">
           <AiOrb size="18px" />
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-primary">
+          <span className="font-mono text-[11px] text-primary">
             {t('onboarding.analytics.status')}
           </span>
         </div>

@@ -55,13 +55,13 @@ describe('page chrome tracks board chrome', () => {
     const surface = /const COLUMN_SURFACE =\s*'([^']*)'/.exec(column)?.[1]
     expect(surface).toBeTruthy()
 
-    for (const utility of ['rounded-[14px]', 'bg-card', 'p-3']) {
+    for (const utility of ['rounded-board', 'bg-card', 'p-3']) {
       expect(surface).toContain(utility)
       expect(PAGE_COLUMN).toContain(utility)
     }
     // The flush variant is the same card without the padding, for content
     // that reaches its own edges.
-    expect(PAGE_COLUMN_FLUSH).toContain('rounded-[14px]')
+    expect(PAGE_COLUMN_FLUSH).toContain('rounded-board')
     expect(PAGE_COLUMN_FLUSH).toContain('bg-card')
     expect(PAGE_COLUMN_FLUSH).not.toContain('p-3')
 
@@ -82,9 +82,9 @@ describe('page chrome tracks board chrome', () => {
     // Same fill, same radius. The rail used to answer "you are here" with
     // `--sidebar-accent`, two steps brighter than anything else on screen.
     expect(HEADER_CHIP).toContain('bg-card')
-    expect(HEADER_CHIP).toContain('rounded-[10px]')
+    expect(HEADER_CHIP).toContain('rounded-chip')
     expect(RAIL_ITEM).toContain('data-active:bg-card')
-    expect(RAIL_ITEM).toContain('rounded-[10px]')
+    expect(RAIL_ITEM).toContain('rounded-chip')
     expect(RAIL_ITEM).not.toContain('sidebar-accent')
   })
 

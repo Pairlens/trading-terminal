@@ -145,7 +145,7 @@ export function AlertBell({ pairKey, market }: AlertBellProps) {
                 key={id}
                 type="button"
                 className={cn(
-                  'rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider transition-colors',
+                  'rounded px-1.5 py-0.5 text-xs font-semibold transition-colors',
                   tab === id
                     ? 'bg-accent text-accent-foreground'
                     : 'text-muted-foreground hover:text-foreground',
@@ -279,7 +279,7 @@ function ArmedTab({
 
   return (
     <div className="max-h-[320px] overflow-y-auto p-1.5">
-      <p className="px-1.5 pb-1 pt-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <p className="px-1.5 pb-1 pt-0.5 text-[11px] font-medium text-muted-foreground">
         {t('notifications.bell.onPair', { pair: pairKey })}
       </p>
 
@@ -323,7 +323,7 @@ function ArmedTab({
 
       {available.length > 0 && (
         <>
-          <p className="px-1.5 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="px-1.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">
             {t('notifications.bell.alsoWatch')}
           </p>
           {available.map((rule) => {

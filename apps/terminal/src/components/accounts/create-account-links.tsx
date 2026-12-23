@@ -109,14 +109,14 @@ function VenueRow({
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => track('affiliate_link_clicked', { venue: market })}
-      className="group flex items-center gap-3 rounded-[10px] bg-well p-2.5 transition-colors hover:bg-raised"
+      className="group flex items-center gap-3 rounded-chip bg-well p-2.5 transition-colors hover:bg-raised"
       // Tint only, over the well: the row is a step below the rail card, not
       // an outlined chip drawn on top of it.
       style={{
         backgroundImage: `linear-gradient(120deg, color-mix(in oklch, ${brand.tint} 20%, transparent) 0%, transparent 70%)`,
       }}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-card">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-pick bg-card">
         {poster ? (
           <img
             src={poster}
@@ -125,7 +125,7 @@ function VenueRow({
           />
         ) : (
           <span
-            className="flex size-6 items-center justify-center rounded-sm font-mono text-[9px] font-bold"
+            className="flex size-6 items-center justify-center rounded-sm font-mono text-[11px] font-bold"
             style={{ background: brand.tint, color: brand.fg }}
           >
             {brand.mono}
@@ -162,8 +162,8 @@ export function VenueRail({
   const preview = venues.slice(0, RAIL_VENUE_COUNT)
 
   return (
-    <div className="rounded-[14px] bg-card p-4">
-      <SectionEyebrow className="text-[10px]">
+    <div className="rounded-board bg-card p-4">
+      <SectionEyebrow className="text-[11px]">
         {t('accounts.openAccountShelfTitle', 'Open a new account')}
       </SectionEyebrow>
       <div className="mt-3 space-y-2">
@@ -185,7 +185,7 @@ export function VenueRail({
         {t('accounts.seeAllVenues', 'See all venues')}
         <ChevronRight className="size-3.5" />
       </Button>
-      <p className="mt-2.5 text-[10px] leading-relaxed text-muted-foreground/70">
+      <p className="mt-2.5 text-[11px] leading-relaxed text-muted-foreground">
         {t('accounts.affiliateDisclosure')}
       </p>
     </div>
@@ -332,7 +332,7 @@ export function AllVenuesPage({
           exit={reduceMotion ? undefined : { opacity: 0, y: 10 }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+          <span className="font-mono text-[11px] font-semibold text-primary">
             {t('accounts.openAccountShelfTitle', 'Open a new account')}
           </span>
           <h1 className="mt-3 font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">

@@ -144,7 +144,7 @@ export function CloudSyncSection() {
                   {/* Only meaningful while the row is off — it describes what
                     deletions do NOT reach while syncing is paused. */}
                   {domain.caveatKey && !on && master ? (
-                    <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+                    <p className="mt-1.5 flex items-start gap-1.5 text-xs text-caution">
                       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
                       <span>{t(domain.caveatKey)}</span>
                     </p>
@@ -191,7 +191,7 @@ function SyncStatusLine({ paused }: { paused: boolean }) {
 
   if (status === 'error') {
     return (
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-caution">
         <TriangleAlert className="size-3.5 shrink-0" />
         {t('settings.cloudSync.status.error')}
       </p>

@@ -49,7 +49,7 @@ function VariableSummary({ template }: { template: WorkspaceTemplate }) {
     return `${v.label}`
   })
   return (
-    <p className="mt-3 font-mono text-xs text-muted-foreground/80">
+    <p className="mt-3 font-mono text-xs text-muted-foreground">
       {parts.join(' · ')}
     </p>
   )
@@ -157,7 +157,7 @@ export function WorkspaceProductPage({
               onClick={onToggleFavorite}
               disabled={favoritePending}
               aria-pressed={faved}
-              className={cn(faved && 'text-rose-500')}
+              className={cn(faved && 'text-down')}
             >
               <Heart className={cn('size-3.5', faved && 'fill-current')} />
               {template.community?.favorites ?? 0}
@@ -180,7 +180,7 @@ export function WorkspaceProductPage({
           exit={reduceMotion ? undefined : { opacity: 0, y: 10 }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+          <span className="font-mono text-[11px] font-semibold text-primary">
             {t('workspaceStore.eyebrow', 'Workspace')}
           </span>
           <h1 className="mt-3 font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
@@ -211,7 +211,7 @@ export function WorkspaceProductPage({
         >
           <div className="mt-8 flex flex-wrap items-center gap-2.5">
             {template.facets.assetClasses.map((ac) => (
-              <Badge key={ac} variant="outline" className="text-[10px]">
+              <Badge key={ac} variant="outline" className="text-[11px]">
                 {assetClassLabel(t, ac)}
               </Badge>
             ))}
@@ -219,12 +219,12 @@ export function WorkspaceProductPage({
               <Badge
                 key={ss}
                 variant="outline"
-                className="text-[10px] text-muted-foreground"
+                className="text-[11px] text-muted-foreground"
               >
                 {screenSizeLabel(t, ss)}
               </Badge>
             ))}
-            <span className="font-mono text-xs text-muted-foreground/80">
+            <span className="font-mono text-xs text-muted-foreground">
               {template.author}
               <span className="mx-2 text-border">/</span>
               {traderLabels || t('workspaceStore.anyTrader', 'Any trader')}
@@ -266,7 +266,7 @@ export function WorkspaceProductPage({
             <SectionEyebrow>
               {t('workspaceStore.detailsHeading', 'Details')}
             </SectionEyebrow>
-            <div className="mt-3 divide-y divide-(--pane-rule) overflow-hidden rounded-[14px] bg-well">
+            <div className="mt-3 divide-y divide-(--pane-rule) overflow-hidden rounded-board bg-well">
               <DetailsRow
                 label={t('workspaceStore.author', 'Author')}
                 value={template.author}

@@ -117,7 +117,7 @@ export function OddsMoversPane() {
           const up = row.change > 0
           return (
             <button
-              className="flex w-full flex-col gap-1.5 rounded-sm border-b border-border/40 px-1.5 py-1.5 text-left transition-colors last:border-0 hover:bg-accent/40"
+              className="flex w-full flex-col gap-1.5 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-accent/40"
               key={row.key}
               onClick={() =>
                 select.select({

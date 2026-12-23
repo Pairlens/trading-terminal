@@ -133,7 +133,7 @@ export function UpDownLiveChart({
             sit outside it or come out an ellipse. */}
         {geometry?.referenceY !== null && geometry !== null ? (
           <span
-            className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-sm bg-well px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground"
+            className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-sm bg-well px-1 font-mono text-[11px] text-muted-foreground"
             style={{ top: `${(geometry.referenceY / VIEW_H) * 100}%` }}
           >
             {referenceExact ? '' : '≈'}
@@ -164,13 +164,13 @@ export function UpDownLiveChart({
         ) : null}
 
         {geometry === null ? (
-          <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-muted-foreground">
+          <span className="absolute inset-0 flex items-center justify-center font-mono text-[11px] text-muted-foreground">
             {t('cryptoUpDown.focus.chartWaiting')}
           </span>
         ) : null}
       </div>
 
-      <div className="mt-1 flex shrink-0 justify-between font-mono text-[9px] tabular-nums text-muted-foreground">
+      <div className="mt-1 flex shrink-0 justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
         {ticks.map((tick, index) => (
           <span
             className={cn(index === 0 && 'text-left', 'truncate')}

@@ -172,7 +172,7 @@ function MenuFilter({
           }
         }}
         placeholder={placeholder}
-        className="h-7 w-full bg-transparent font-mono text-xs outline-none placeholder:font-sans placeholder:text-muted-foreground/60"
+        className="h-7 w-full bg-transparent font-mono text-xs outline-none placeholder:font-sans placeholder:text-muted-foreground"
         autoFocus
       />
     </div>

@@ -72,7 +72,7 @@ export function useFullTrustConsent(): {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <ShieldAlert className="size-5 text-amber-500" />
+            <ShieldAlert className="size-5 text-caution" />
             {t('pluginStore.fullTrust.title', { name: pending?.name ?? '' })}
           </AlertDialogTitle>
           <AlertDialogDescription>
@@ -105,7 +105,7 @@ export function useFullTrustConsent(): {
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={() => settle(true)}
-            className="bg-amber-500 text-black hover:bg-amber-400"
+            className="bg-caution text-black hover:bg-caution"
           >
             {t('pluginStore.fullTrust.grant')}
           </AlertDialogAction>

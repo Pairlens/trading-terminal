@@ -49,7 +49,7 @@ export function AssistantApprovalCard({
   )
 
   return (
-    <div className="ai-tile rounded-[10px] p-3 text-xs">
+    <div className="ai-tile rounded-chip p-3 text-xs">
       <div className="flex items-center gap-1.5">
         <ShieldQuestion
           className="size-3.5 shrink-0"
@@ -63,7 +63,7 @@ export function AssistantApprovalCard({
       </p>
 
       {argEntries.length > 0 ? (
-        <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t border-[var(--ai-edge-soft)] pt-2.5 font-mono text-[10px]">
+        <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t border-[var(--ai-edge-soft)] pt-2.5 font-mono text-[11px]">
           {argEntries.map(([key, value]) => (
             <div key={key} className="contents">
               <dt className="text-muted-foreground">{key}</dt>

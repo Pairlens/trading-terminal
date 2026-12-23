@@ -63,7 +63,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "gap-1.5 rounded-[calc(var(--radius)*2/3)] px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-active:bg-raised data-active:text-foreground focus-visible:ring-ring/50 focus-visible:ring-[3px] relative inline-flex h-full flex-1 items-center justify-center whitespace-nowrap outline-none group-data-vertical/tabs:h-8 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "gap-1.5 rounded-pick px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-active:bg-raised data-active:text-foreground focus-visible:ring-ring/50 focus-visible:ring-[3px] relative inline-flex h-full flex-1 items-center justify-center whitespace-nowrap outline-none group-data-vertical/tabs:h-8 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

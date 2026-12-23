@@ -1150,7 +1150,7 @@ export default memo(function MobileTradePanel() {
           {leveragePresets(maxLeverage).map((lev) => (
             <button
               className={cn(
-                'pl-press h-[31px] flex-1 rounded-[9px] border font-mono text-[12px] tabular-nums',
+                'pl-press h-[31px] flex-1 rounded-pick border font-mono text-[12px] tabular-nums',
                 leverage === lev
                   ? 'border-[color:var(--pl-edge-strong)] bg-[color:var(--pl-wash-heavy)] text-foreground'
                   : 'border-[color:var(--pl-edge)] text-muted-foreground',
@@ -1262,7 +1262,7 @@ export default memo(function MobileTradePanel() {
       <div className={cn('flex gap-2', (isPrediction || isPerp) && 'hidden')}>
         {PERCENTS.map((pct) => (
           <button
-            className="pl-press h-[31px] flex-1 rounded-[9px] border border-[color:var(--pl-edge)] font-mono text-[12px] tabular-nums text-muted-foreground"
+            className="pl-press h-[31px] flex-1 rounded-pick border border-[color:var(--pl-edge)] font-mono text-[12px] tabular-nums text-muted-foreground"
             key={pct}
             onClick={() => handlePercent(pct)}
             type="button"
@@ -1279,7 +1279,7 @@ export default memo(function MobileTradePanel() {
         <button
           aria-pressed={extendedHours}
           className={cn(
-            'pl-press flex h-[31px] w-full items-center justify-between rounded-[9px] border px-2.5 text-[12px]',
+            'pl-press flex h-[31px] w-full items-center justify-between rounded-pick border px-2.5 text-[12px]',
             extendedHours
               ? 'border-[color:var(--pl-edge-strong)] bg-[color:var(--pl-wash-heavy)] text-foreground'
               : 'border-[color:var(--pl-edge)] text-muted-foreground',
@@ -1313,7 +1313,7 @@ export default memo(function MobileTradePanel() {
         <button
           aria-pressed={reduceOnly}
           className={cn(
-            'pl-press flex h-[31px] w-full items-center justify-between rounded-[9px] border px-2.5 text-[12px]',
+            'pl-press flex h-[31px] w-full items-center justify-between rounded-pick border px-2.5 text-[12px]',
             reduceOnly
               ? 'border-[color:var(--pl-edge-strong)] bg-[color:var(--pl-wash-heavy)] text-foreground'
               : 'border-[color:var(--pl-edge)] text-muted-foreground',
@@ -1636,7 +1636,7 @@ function NumericField({
       </span>
       <input
         className={cn(
-          'min-w-0 flex-1 bg-transparent text-right font-mono text-[18px] font-semibold tabular-nums outline-none placeholder:text-muted-foreground/50',
+          'min-w-0 flex-1 bg-transparent text-right font-mono text-[18px] font-semibold tabular-nums outline-none placeholder:text-muted-foreground',
           accent ? 'text-primary' : 'text-foreground',
         )}
         inputMode="decimal"
@@ -1704,7 +1704,7 @@ function StakeChip({
   return (
     <button
       className={cn(
-        'pl-press h-[31px] flex-1 rounded-[9px] border font-mono text-[12px] tabular-nums',
+        'pl-press h-[31px] flex-1 rounded-pick border font-mono text-[12px] tabular-nums',
         active
           ? 'border-primary text-foreground'
           : 'border-[color:var(--pl-edge)] text-muted-foreground',

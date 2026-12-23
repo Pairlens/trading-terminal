@@ -75,7 +75,7 @@ export function AssistantCta({ surface }: { surface: AssistantSurface }) {
               {t('assistant.starterTitle')}
             </h3>
             <span
-              className="rounded-full border px-1.5 py-px font-mono text-[9.5px] uppercase tracking-wide"
+              className="rounded-full border px-1.5 py-px font-mono text-[11px]"
               style={{
                 borderColor:
                   'color-mix(in oklch, var(--magic-1) 40%, transparent)',

@@ -425,7 +425,7 @@ export function MemecoinPacedNote({ show }: { show: boolean }) {
   return (
     <p
       className={cn(
-        'shrink-0 pt-1.5 text-center text-[10px] leading-relaxed text-muted-foreground transition-opacity duration-500',
+        'shrink-0 pt-1.5 text-center text-[11px] leading-relaxed text-muted-foreground transition-opacity duration-500',
         show ? 'opacity-100' : 'opacity-0',
       )}
     >

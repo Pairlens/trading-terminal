@@ -21,7 +21,7 @@
  * nothing.
  */
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Loader2, Unplug } from 'lucide-react'
 
@@ -37,12 +37,9 @@ import type { MarketOption } from '@/hooks/use-available-markets'
 import { track } from '@/lib/analytics-events'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
 import { TerminalTopBar } from '@/components/terminal/terminal-top-bar'
-import { RecentTickersMarquee } from '@/components/terminal/recent-tickers-marquee'
 import { LayoutShell } from '@/components/layout/layout-shell'
-import {
-  useRecentPairs,
-  useRecentTickersMarqueeEnabled,
-} from '@/lib/recent-tickers'
+import { useRecentPairs } from '@/lib/recent-tickers'
+import { InstrumentDeskProvider } from '@/lib/instrument-desk-context'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useMarketData } from '@/lib/market-data-provider'
 import {
@@ -119,7 +116,7 @@ function ChartTerminalPage() {
       return (
         <main className={PAGE_FRAME}>
           <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="size-6 animate-spin text-muted-foreground/60" />
+            <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
         </main>
       )
@@ -434,7 +431,6 @@ function ChartTerminalBody({
   const { setActivePair } = useActivePair()
   const { warmupMarket } = useMarketData()
   const [workspacesOpen, setWorkspacesOpen] = useState(false)
-  const [marqueeEnabled] = useRecentTickersMarqueeEnabled()
   const [, trackRecentPair] = useRecentPairs()
 
   // Record every visited market — pickers only track their own navigations, so
@@ -462,29 +458,43 @@ function ChartTerminalBody({
     })
   }, [marketRef.id, marketRef.market, marketRef.cls])
 
+  const desk = useMemo(
+    () => ({
+      pairKey: marketRef.id,
+      streamPairKey: pairKey,
+      market,
+      marketOptions: markets,
+      assetClass: marketRef.cls,
+      isWatched,
+      onStarClick: () => openAddDialog(toWatchlistRef(marketRef)),
+      onMarketChange: setMarket,
+      onMarketHover: (m: string) => warmupMarket(m, pairKey, timeframe),
+    }),
+    [
+      marketRef,
+      pairKey,
+      market,
+      markets,
+      isWatched,
+      openAddDialog,
+      setMarket,
+      warmupMarket,
+      timeframe,
+    ],
+  )
+
   return (
-    <main className={PAGE_FRAME}>
-      {/* The bar first, the recents under it. Every screen in the terminal
-          opens with the same 44px row, so moving between Discovery and a
-          trade page never shifts the controls down by a strip of tickers. */}
-      <TerminalTopBar
-        marketOptions={markets}
-        pairKey={marketRef.id}
-        streamPairKey={pairKey}
-        assetClass={marketRef.cls}
-        isWatched={isWatched}
-        onStarClick={() => openAddDialog(toWatchlistRef(marketRef))}
-        market={market}
-        onMarketChange={setMarket}
-        onMarketHover={(m) => warmupMarket(m, pairKey, timeframe)}
-        onPairHover={(p) => warmupMarket(market, p, timeframe)}
-        workspacesOpen={workspacesOpen}
-        onWorkspacesOpenChange={setWorkspacesOpen}
-      />
+    <InstrumentDeskProvider desk={desk}>
+      <main className={PAGE_FRAME}>
+        <TerminalTopBar
+          current={marketRef}
+          onPairHover={(p) => warmupMarket(market, p, timeframe)}
+          workspacesOpen={workspacesOpen}
+          onWorkspacesOpenChange={setWorkspacesOpen}
+        />
 
-      {marqueeEnabled && <RecentTickersMarquee current={marketRef} />}
-
-      <LayoutShell />
-    </main>
+        <LayoutShell />
+      </main>
+    </InstrumentDeskProvider>
   )
 }

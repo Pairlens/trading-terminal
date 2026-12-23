@@ -96,7 +96,7 @@ export function PanePairPicker() {
         {/* Variable binding selector — show all pair variables */}
         {pairVars.length > 0 && (
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground/40">
+            <span className="text-[11px] text-muted-foreground/40">
               {t('layout.panePicker.bindToVariable')}
             </span>
             <div className="flex flex-wrap justify-center gap-1.5">
@@ -122,7 +122,7 @@ export function PanePairPicker() {
         )}
 
         {isBoundToVariable && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Variable className="size-3" />
             {/* <Trans> rather than a plain t(): the variable name is bolded
                 inside the sentence, and its position moves per language. The
@@ -140,7 +140,7 @@ export function PanePairPicker() {
         {/* Market selector — shown in collapsed state when multiple markets available */}
         {markets.length > 1 && (
           <div className="flex w-full max-w-md flex-col items-center gap-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground/40">
+            <span className="text-[11px] text-muted-foreground/40">
               {t('layout.panePicker.market')}
             </span>
             <div className="flex max-h-20 flex-wrap justify-center gap-1 overflow-y-auto">
@@ -171,11 +171,11 @@ export function PanePairPicker() {
         </button>
         {isBoundToVariable && (
           <div className="flex flex-col items-center gap-2">
-            <p className="max-w-[220px] text-center text-[10px] leading-tight text-muted-foreground/40">
+            <p className="max-w-[220px] text-center text-[11px] leading-tight text-muted-foreground/40">
               {t('layout.panePicker.bindingHint', { variable: displayLabel })}
             </p>
             <button
-              className="flex items-center gap-1 text-[10px] text-muted-foreground/40 transition-colors hover:text-muted-foreground"
+              className="flex items-center gap-1 text-[11px] text-muted-foreground/40 transition-colors hover:text-muted-foreground"
               onClick={handleUnbind}
             >
               <Unlink className="size-3" />
@@ -191,7 +191,7 @@ export function PanePairPicker() {
     <div className="flex h-full flex-col overflow-hidden">
       <div className="border-b px-3 py-2">
         {isBoundToVariable && (
-          <div className="mb-1.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Variable className="size-3" />
             <Trans
               i18nKey="layout.panePicker.settingForAllPanes"
@@ -212,7 +212,7 @@ export function PanePairPicker() {
         </div>
         {markets.length > 1 && (
           <div className="mt-2 flex items-start gap-1.5">
-            <span className="py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground/50">
+            <span className="py-0.5 text-[11px] text-muted-foreground">
               {t('layout.panePicker.market')}
             </span>
             <div className="flex max-h-16 min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto">
@@ -243,7 +243,7 @@ export function PanePairPicker() {
       </div>
       <div className="border-t px-3 py-1.5">
         <button
-          className="text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+          className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
           onClick={() => {
             setExpanded(false)
             setSearchValue('')

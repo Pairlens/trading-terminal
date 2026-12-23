@@ -57,7 +57,7 @@ export function WorkspaceLayoutPreview({ layout, detailed, className }: Props) {
                       )}
                     />
                     {detailed ? (
-                      <span className="w-full truncate text-center text-[10px] leading-tight">
+                      <span className="w-full truncate text-center text-[11px] leading-tight">
                         {meta?.label ?? primary.type}
                         {extra > 0 ? ` +${extra}` : ''}
                       </span>

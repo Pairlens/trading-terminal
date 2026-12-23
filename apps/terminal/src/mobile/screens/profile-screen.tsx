@@ -574,7 +574,7 @@ export function AvatarCircle({
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="pb-2 pt-6 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+    <h3 className="pb-2 pt-6 text-[11px] font-semibold leading-none text-muted-foreground">
       {children}
     </h3>
   )
@@ -582,7 +582,7 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="px-4 pb-1.5 pt-6 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+    <h3 className="px-4 pb-1.5 pt-6 text-[11px] font-semibold leading-none text-muted-foreground">
       {children}
     </h3>
   )

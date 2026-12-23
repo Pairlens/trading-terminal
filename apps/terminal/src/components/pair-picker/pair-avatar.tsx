@@ -21,13 +21,13 @@ import {
 } from '@/stores/prediction-directory-store'
 
 const AVATAR_COLORS = [
-  { bg: 'bg-amber-500/20', text: 'text-amber-700 dark:text-amber-400' },
+  { bg: 'bg-well', text: 'text-caution' },
   { bg: 'bg-blue-500/20', text: 'text-blue-700 dark:text-blue-400' },
-  { bg: 'bg-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-400' },
+  { bg: 'bg-up-wash', text: 'text-up' },
   { bg: 'bg-violet-500/20', text: 'text-violet-700 dark:text-violet-400' },
-  { bg: 'bg-rose-500/20', text: 'text-rose-700 dark:text-rose-400' },
+  { bg: 'bg-down-wash', text: 'text-down' },
   { bg: 'bg-cyan-500/20', text: 'text-cyan-700 dark:text-cyan-400' },
-  { bg: 'bg-orange-500/20', text: 'text-orange-700 dark:text-orange-400' },
+  { bg: 'bg-well', text: 'text-caution' },
   { bg: 'bg-pink-500/20', text: 'text-pink-700 dark:text-pink-400' },
 ] as const
 
@@ -262,7 +262,7 @@ function OutcomeSymbol({
       <span className="truncate font-medium">{subject}</span>
       <span
         className={cn(
-          'shrink-0 font-mono text-[0.85em] uppercase',
+          'shrink-0 font-mono text-[0.85em]',
           side === 'yes' && 'text-up',
           side === 'no' && 'text-down',
           side === null && 'text-muted-foreground',

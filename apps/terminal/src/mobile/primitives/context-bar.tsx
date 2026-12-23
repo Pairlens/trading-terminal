@@ -86,11 +86,11 @@ function LiveBadge({ state }: { state: VenueLiveState }) {
   return (
     <span
       className={cn(
-        'pl-live-badge flex shrink-0 items-center gap-[3px] rounded border px-[4px] py-[2.5px] text-[8px] font-semibold leading-none tracking-[0.09em]',
+        'pl-live-badge flex shrink-0 items-center gap-[3px] rounded border px-[4px] py-[2.5px] text-[11px] font-semibold leading-none tracking-[0.09em]',
         state === 'live'
           ? 'border-up/45 text-up'
           : state === 'delayed'
-            ? 'border-amber-400/50 text-amber-400'
+            ? 'border-transparent text-caution'
             : 'border-border text-muted-foreground',
       )}
       data-state={state}
@@ -265,7 +265,7 @@ export const ContextBar = memo(function ContextBar({
             <PairAvatar
               assetClass={pairClass}
               base={base}
-              className="size-[30px] text-[9px]"
+              className="size-[30px] text-[11px]"
               size="sm"
             />
           )}
@@ -307,7 +307,7 @@ export const ContextBar = memo(function ContextBar({
         onPress={onOpenVenuePicker}
       >
         <span className="flex items-center gap-1.5">
-          <span className="pl-venue-mark shrink-0 text-[10px]">
+          <span className="pl-venue-mark shrink-0 text-[11px]">
             {venue?.iconUrl ? (
               <img
                 alt=""

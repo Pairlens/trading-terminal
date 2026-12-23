@@ -217,11 +217,11 @@ function DepthPaneInner({
           <div className="flex items-center gap-1.5 text-[11px]">
             <span
               ref={hoverBadgeRef}
-              className="rounded px-1 py-px text-[9px] font-semibold uppercase"
+              className="rounded px-1 py-px text-[11px] font-semibold"
             />
             <span ref={hoverPriceRef} className="font-mono" />
           </div>
-          <div className="mt-0.5 text-[10px] text-muted-foreground/70">
+          <div className="mt-0.5 text-[11px] text-muted-foreground">
             Cumulative:{' '}
             <span ref={hoverCumRef} className="font-mono font-medium" />
           </div>

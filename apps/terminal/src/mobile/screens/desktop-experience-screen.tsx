@@ -197,7 +197,7 @@ function ContinueOnComputer() {
 
 function GroupLabel({ children }: { children: ReactNode }) {
   return (
-    <h3 className="pb-1.5 pt-7 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+    <h3 className="pb-1.5 pt-7 text-[11px] font-semibold leading-none text-muted-foreground">
       {children}
     </h3>
   )

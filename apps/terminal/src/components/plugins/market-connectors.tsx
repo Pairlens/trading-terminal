@@ -136,7 +136,7 @@ export function MarketConnectors() {
       </section>
 
       <div className="mb-4">
-        <Badge variant="outline" className="gap-1.5 text-[10px] tabular-nums">
+        <Badge variant="outline" className="gap-1.5 text-[11px] tabular-nums">
           <Cable className="size-3" />
           {t('pluginStore.activeCountBadge', {
             active: activeCount,
@@ -162,7 +162,7 @@ export function MarketConnectors() {
           return (
             <div
               key={connector.manifest.id}
-              className="flex items-center gap-4 rounded-[14px] bg-card p-4 transition-colors hover:bg-well"
+              className="flex items-center gap-4 rounded-board bg-card p-4 transition-colors hover:bg-well"
             >
               <PluginIcon
                 id={connector.manifest.id}
@@ -184,7 +184,7 @@ export function MarketConnectors() {
                   {active && configHint && (
                     <Badge
                       variant="outline"
-                      className="h-4 gap-1 border-amber-500/30 bg-amber-500/10 px-1.5 text-[9px] text-amber-700 dark:text-amber-400"
+                      className="h-4 gap-1 border-transparent bg-well px-1.5 text-[11px] text-caution"
                     >
                       {configHint}
                     </Badge>
@@ -192,7 +192,7 @@ export function MarketConnectors() {
                   {active && !configHint && (
                     <Badge
                       variant="outline"
-                      className="h-4 gap-1 border-emerald-500/30 bg-emerald-500/10 px-1.5 text-[9px] text-emerald-700 dark:text-emerald-400"
+                      className="h-4 gap-1 border-transparent bg-up-wash px-1.5 text-[11px] text-up"
                     >
                       <Check className="size-2.5" />
                       {t('pluginStore.connected')}
@@ -201,7 +201,7 @@ export function MarketConnectors() {
                   {!active && (
                     <Badge
                       variant="outline"
-                      className="h-4 gap-1 px-1.5 text-[9px] text-muted-foreground"
+                      className="h-4 gap-1 px-1.5 text-[11px] text-muted-foreground"
                     >
                       <X className="size-2.5" />
                       {t('pluginStore.disabledStatus')}
@@ -218,12 +218,12 @@ export function MarketConnectors() {
                       <Badge
                         key={m}
                         variant="secondary"
-                        className="h-4 px-1.5 text-[9px]"
+                        className="h-4 px-1.5 text-[11px]"
                       >
                         {m.toUpperCase()}
                       </Badge>
                     ))}
-                  <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">
+                  <Badge variant="secondary" className="h-4 px-1.5 text-[11px]">
                     {canTrade
                       ? t('pluginStore.readAndTrade')
                       : t('pluginStore.readOnly')}
@@ -280,7 +280,7 @@ export function MarketConnectors() {
 function RegistryExchangeCard({ entry }: { entry: RegistryPluginEntry }) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] bg-card p-4 transition-colors hover:bg-well">
+    <div className="flex flex-col gap-2 rounded-board bg-card p-4 transition-colors hover:bg-well">
       <div className="flex items-center gap-3">
         <PluginIcon
           id={entry.manifest.id}
@@ -290,7 +290,7 @@ function RegistryExchangeCard({ entry }: { entry: RegistryPluginEntry }) {
         />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">{entry.manifest.name}</p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t('pluginStore.versionAuthor', {
               version: entry.manifest.version,
               author: entry.manifest.author,
@@ -304,7 +304,7 @@ function RegistryExchangeCard({ entry }: { entry: RegistryPluginEntry }) {
           href={entry.manifest.homepage}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 flex items-center gap-1 text-[10px] text-primary hover:underline"
+          className="mt-1 flex items-center gap-1 text-[11px] text-primary hover:underline"
         >
           <ExternalLink className="size-2.5" />
           {t('pluginStore.learnMore')}

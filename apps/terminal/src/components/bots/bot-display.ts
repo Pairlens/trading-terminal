@@ -76,7 +76,7 @@ export function rowTone(
 /** Resting fill per tone. */
 export const TONE_FILL: Record<BotRowTone, string> = {
   active: 'bg-up/10 text-foreground hover:bg-up/15',
-  attention: 'bg-amber-500/10 text-foreground hover:bg-amber-500/15',
+  attention: 'bg-well text-foreground hover:bg-well',
   error: 'bg-destructive/10 text-foreground hover:bg-destructive/15',
   idle: 'text-muted-foreground hover:bg-well hover:text-foreground',
 }
@@ -84,7 +84,7 @@ export const TONE_FILL: Record<BotRowTone, string> = {
 /** Selected fill per tone — a ring, so selection never overwrites state. */
 export const TONE_SELECTED: Record<BotRowTone, string> = {
   active: 'bg-up/20 ring-1 ring-inset ring-up/40',
-  attention: 'bg-amber-500/20 ring-1 ring-inset ring-amber-500/40',
+  attention: 'bg-well ring-1 ring-inset ring-caution/40',
   error: 'bg-destructive/20 ring-1 ring-inset ring-destructive/40',
   idle: 'bg-accent text-accent-foreground',
 }
@@ -103,7 +103,7 @@ export function statusDotClass(status: BotStatus): string {
       return 'bg-destructive'
     case 'halted':
     case 'waiting-unlock':
-      return 'bg-amber-500'
+      return 'bg-caution'
     case 'stopped':
     default:
       return 'bg-muted-foreground/40'

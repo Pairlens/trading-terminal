@@ -37,7 +37,7 @@ type LayoutContextValue = {
   confirmAddPane: (cellId: string, zone?: DropZone['zone']) => void
 }
 
-const LayoutContext = createContext<LayoutContextValue | null>(null)
+export const LayoutContext = createContext<LayoutContextValue | null>(null)
 
 export function LayoutProvider({ children }: { children: ReactNode }) {
   const workspace = useWorkspace()

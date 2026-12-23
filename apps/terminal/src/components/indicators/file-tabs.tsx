@@ -111,7 +111,7 @@ export function FileTabs({
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <span className="px-1 text-[9px] uppercase tracking-wider text-muted-foreground/70">
+                    <span className="px-1 text-[11px] text-muted-foreground">
                       {t('indicatorsPage.entryFile')}
                     </span>
                   }

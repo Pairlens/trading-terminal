@@ -66,7 +66,7 @@ function eventLevelClass(level: BotEvent['level']): string {
     case 'error':
       return 'text-destructive'
     case 'warning':
-      return 'text-amber-500'
+      return 'text-caution'
     case 'info':
     default:
       return 'text-muted-foreground'
@@ -166,7 +166,7 @@ export function BotDetail({ bot, onRequestArm }: BotDetailProps) {
         </span>
         <Badge
           variant={bot.mode === 'live' ? 'destructive' : 'secondary'}
-          className="shrink-0 text-[10px] uppercase tracking-wide"
+          className="shrink-0 text-[11px]"
         >
           {bot.mode === 'live'
             ? t('botsPage.modeLive')
@@ -176,12 +176,12 @@ export function BotDetail({ bot, onRequestArm }: BotDetailProps) {
           {/* A bot awaiting re-arm reads as "Stopped" otherwise, which is true
               but hides the part that needs a decision. */}
           {bot.needsRearm ? (
-            <span className="text-amber-500">{t('botsPage.rearm')}</span>
+            <span className="text-caution">{t('botsPage.rearm')}</span>
           ) : (
             t(statusLabelKey(run.status))
           )}
           {run.statusDetail && (
-            <span className="text-amber-500"> — {run.statusDetail}</span>
+            <span className="text-caution"> — {run.statusDetail}</span>
           )}
         </span>
       </div>
@@ -338,7 +338,7 @@ export function BotDetail({ bot, onRequestArm }: BotDetailProps) {
           {/* Right — settings. Stacks under the left column when the pane is
               too narrow to give it 22rem without squeezing the charts flat. */}
           <div className="shrink-0 border-t border-(--pane-rule) @4xl/detail:min-h-0 @4xl/detail:w-88 @4xl/detail:overflow-y-auto @4xl/detail:border-t-0 @4xl/detail:border-l @4xl/detail:border-l-(--pane-rule)">
-            <div className="sticky top-0 z-10 flex h-8 items-center bg-card px-3 text-[10px] uppercase tracking-wide text-muted-foreground">
+            <div className="sticky top-0 z-10 flex h-8 items-center bg-card px-3 text-[11px] text-muted-foreground">
               {t('botsPage.tabSettings')}
             </div>
 
@@ -465,9 +465,7 @@ function Stat({
 }) {
   return (
     <div className="grid min-w-0 gap-0.5">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-[11px] text-muted-foreground">{label}</span>
       <span className="truncate text-xs">{children}</span>
     </div>
   )
@@ -492,25 +490,25 @@ function TradeLedger({ trades }: { trades: Array<BotTrade> }) {
     <Table className="text-xs">
       <TableHeader className="sticky top-0 bg-card">
         <TableRow>
-          <TableHead className="h-8 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-[11px] text-muted-foreground">
             {t('botsPage.tradeSide')}
           </TableHead>
-          <TableHead className="h-8 text-right text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-right text-[11px] text-muted-foreground">
             {t('botsPage.tradeSize')}
           </TableHead>
-          <TableHead className="h-8 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-[11px] text-muted-foreground">
             {t('botsPage.tradeEntry')}
           </TableHead>
-          <TableHead className="h-8 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-[11px] text-muted-foreground">
             {t('botsPage.tradeExit')}
           </TableHead>
-          <TableHead className="h-8 w-full text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 w-full text-[11px] text-muted-foreground">
             {t('botsPage.tradeReason')}
           </TableHead>
-          <TableHead className="h-8 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-[11px] text-muted-foreground">
             {t('botsPage.tradeMode')}
           </TableHead>
-          <TableHead className="h-8 text-right text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-right text-[11px] text-muted-foreground">
             {t('botsPage.tradePnl')}
           </TableHead>
         </TableRow>
@@ -543,7 +541,7 @@ function TradeLedger({ trades }: { trades: Array<BotTrade> }) {
               {trade.exitReason ?? '—'}
             </TableCell>
             <TableCell className="py-1.5">
-              <Badge variant="outline" className="text-[10px] uppercase">
+              <Badge variant="outline" className="text-[11px]">
                 {trade.mode === 'live'
                   ? t('botsPage.modeLive')
                   : t('botsPage.modePaper')}
@@ -583,13 +581,13 @@ function EventLog({ events }: { events: Array<BotEvent> }) {
     <Table className="text-xs">
       <TableHeader className="sticky top-0 bg-card">
         <TableRow>
-          <TableHead className="h-8 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-[11px] text-muted-foreground">
             {t('botsPage.eventTime')}
           </TableHead>
-          <TableHead className="h-8 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 text-[11px] text-muted-foreground">
             {t('botsPage.eventMessage')}
           </TableHead>
-          <TableHead className="h-8 w-full text-[10px] uppercase tracking-wide text-muted-foreground">
+          <TableHead className="h-8 w-full text-[11px] text-muted-foreground">
             {t('botsPage.eventDetail')}
           </TableHead>
         </TableRow>

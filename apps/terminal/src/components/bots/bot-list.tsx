@@ -352,11 +352,11 @@ function BotRow({
   const flag = scriptMissing
     ? { text: t('botsPage.scriptMissing'), className: 'text-destructive' }
     : bot.needsRearm === true
-      ? { text: t('botsPage.rearm'), className: 'text-amber-500' }
+      ? { text: t('botsPage.rearm'), className: 'text-caution' }
       : status === 'error'
         ? { text: t('botsPage.statusError'), className: 'text-destructive' }
         : status === 'halted'
-          ? { text: t('botsPage.statusHalted'), className: 'text-amber-500' }
+          ? { text: t('botsPage.statusHalted'), className: 'text-caution' }
           : status === 'warming-up'
             ? {
                 text: t('botsPage.statusWarmingUp'),
@@ -407,7 +407,7 @@ function BotRow({
         aria-current={selected ? 'true' : undefined}
       >
         <span className="block h-5 truncate text-sm leading-5">{bot.name}</span>
-        <span className="flex h-4 min-w-0 items-center gap-1.5 font-mono text-[10px] leading-4 text-muted-foreground">
+        <span className="flex h-4 min-w-0 items-center gap-1.5 font-mono text-[11px] leading-4 text-muted-foreground">
           <span className="truncate">
             {venueLabel} · {bot.pair} · {bot.timeframe}
           </span>
@@ -485,7 +485,7 @@ function BotRow({
               mode is a footnote next to the venue, not a headline. */}
           <Badge
             variant={isLive ? 'destructive' : 'secondary'}
-            className="h-3.5 shrink-0 px-1 py-0 text-[8px] uppercase leading-none tracking-wide"
+            className="h-3.5 shrink-0 px-1 py-0 text-[11px] leading-none"
           >
             {isLive ? t('botsPage.modeLive') : t('botsPage.modePaper')}
           </Badge>

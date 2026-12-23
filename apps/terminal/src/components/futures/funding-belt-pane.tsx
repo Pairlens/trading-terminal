@@ -143,7 +143,7 @@ export function FundingBeltPane() {
           {own.rate > 0 ? '+' : ''}
           {ratePercent(own.rate)}
         </p>
-        <p className="truncate text-[10.5px] text-muted-foreground">
+        <p className="truncate text-[11px] text-muted-foreground">
           {own.rate >= 0
             ? t('fundingBelt.longsPay')
             : t('fundingBelt.shortsPay')}
@@ -154,7 +154,7 @@ export function FundingBeltPane() {
         <p className="font-mono text-[19px] font-semibold tabular-nums">
           <FundingCountdown toMs={own.nextFundingMs ?? null} />
         </p>
-        <p className="truncate text-[10.5px] text-muted-foreground">
+        <p className="truncate text-[11px] text-muted-foreground">
           {nextCost === null
             ? t('funding.na')
             : sized
@@ -170,7 +170,7 @@ export function FundingBeltPane() {
         <p className="font-mono text-[19px] font-semibold tabular-nums">
           {annual === null ? t('funding.na') : signedPercent(annual)}
         </p>
-        <p className="truncate text-[10.5px] text-muted-foreground">
+        <p className="truncate text-[11px] text-muted-foreground">
           {weekAverage === null
             ? t('fundingBelt.noHistory')
             : t('fundingBelt.weekAverage', {
@@ -196,7 +196,7 @@ export function FundingBeltPane() {
               summed === null ? null : fundingCost(costBase, summed, side)
             return (
               <span className="min-w-0" key={window.key}>
-                <span className="block text-[10px] text-muted-foreground">
+                <span className="block text-[11px] text-muted-foreground">
                   {window.key}
                 </span>
                 <span
@@ -218,7 +218,7 @@ export function FundingBeltPane() {
       </Cell>
 
       <div className="min-w-[220px] flex-1 py-2">
-        <p className="text-[10.5px] text-muted-foreground">
+        <p className="text-[11px] text-muted-foreground">
           {t('fundingBelt.otherVenues')}
         </p>
         <div className="mt-1 flex gap-1.5 overflow-x-auto">
@@ -261,7 +261,7 @@ function Cell({
       className="flex shrink-0 flex-col justify-center"
       style={{ width }}
     >
-      <p className="truncate text-[10.5px] text-muted-foreground">{label}</p>
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
       {children}
     </div>
   )

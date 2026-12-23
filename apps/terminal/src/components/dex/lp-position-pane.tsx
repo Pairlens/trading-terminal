@@ -158,7 +158,7 @@ function LpPositionPaneInner({
         />
         {others.length > 0 ? (
           <div className="flex flex-col gap-2 pt-3">
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               {t('lpPosition.otherPositions')}
             </span>
             {others.map((entry) => (
@@ -235,7 +235,7 @@ function PositionDetail({
           <p className="truncate text-[13px] font-semibold">
             {view.baseSymbol}/{view.quoteSymbol}
           </p>
-          <p className="truncate text-[10px] text-muted-foreground">
+          <p className="truncate text-[11px] text-muted-foreground">
             {[
               entry.dexName,
               chain?.displayName,
@@ -254,7 +254,7 @@ function PositionDetail({
 
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {t('lpPosition.value')}
           </span>
           <span className="font-mono text-[15px] font-semibold [font-variant-numeric:tabular-nums]">
@@ -264,7 +264,7 @@ function PositionDetail({
           </span>
         </div>
         {valueUsd !== null ? (
-          <p className="mt-0.5 text-right font-mono text-[10.5px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+          <p className="mt-0.5 text-right font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
             {formatCompactUsd(valueUsd)}
           </p>
         ) : null}
@@ -272,10 +272,10 @@ function PositionDetail({
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {t('lpPosition.range')}
           </span>
-          <span className="font-mono text-[10px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+          <span className="font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
             {t('lpPosition.ticks', {
               lower: entry.tickLower,
               upper: entry.tickUpper,
@@ -289,7 +289,7 @@ function PositionDetail({
           quoteSymbol={view.quoteSymbol}
         />
         {halfWidth !== null ? (
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             {headroom !== null && headroom > 0
               ? t('lpPosition.bandWithHeadroom', {
                   band: (halfWidth * 100).toFixed(1),
@@ -301,20 +301,20 @@ function PositionDetail({
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {t('lpPosition.composition')}
         </span>
         {baseShare !== null ? (
           <div className="flex h-[22px] overflow-hidden rounded-md">
             <span
-              className="grid place-items-center bg-[var(--chart-3)]/60 font-mono text-[10.5px] [font-variant-numeric:tabular-nums]"
+              className="grid place-items-center bg-[var(--chart-3)]/60 font-mono text-[11px] [font-variant-numeric:tabular-nums]"
               style={{ width: `${baseShare * 100}%` }}
             >
               {baseShare > 0.22
                 ? `${formatAmount(view.baseAmount ?? 0)} ${view.baseSymbol}`
                 : ''}
             </span>
-            <span className="grid flex-1 place-items-center bg-[var(--chart-2)]/55 font-mono text-[10.5px] [font-variant-numeric:tabular-nums]">
+            <span className="grid flex-1 place-items-center bg-[var(--chart-2)]/55 font-mono text-[11px] [font-variant-numeric:tabular-nums]">
               {baseShare < 0.78
                 ? `${formatAmount(view.quoteAmount ?? 0)} ${view.quoteSymbol}`
                 : ''}
@@ -334,7 +334,7 @@ function PositionDetail({
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {t('lpPosition.uncollected')}
         </span>
         <LpStatLine
@@ -352,7 +352,7 @@ function PositionDetail({
             known. Labelled, because an unlabelled floor reads as the whole
             claim. */}
         {entry.feesAsOf === 'last-touch' ? (
-          <p className="text-[10px] leading-relaxed text-muted-foreground">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             {t('lpPosition.feesLastTouch')}
           </p>
         ) : null}

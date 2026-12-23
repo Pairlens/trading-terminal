@@ -516,9 +516,7 @@ export default function UserSettingsDialog({
                         <FieldError>{errorMessage}</FieldError>
                       ) : null}
                       {successMessage ? (
-                        <p className="text-sm text-green-700 dark:text-green-400">
-                          {successMessage}
-                        </p>
+                        <p className="text-sm text-up">{successMessage}</p>
                       ) : null}
 
                       <div className="flex items-center justify-end">

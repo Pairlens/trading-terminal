@@ -24,7 +24,7 @@ export function SnapshotAgeFooter({ visible }: { visible: boolean }) {
     day: 'numeric',
   })
   return (
-    <div className="border-t px-3 py-1.5 text-[10px] text-muted-foreground/70">
+    <div className="border-t px-3 py-1.5 text-[11px] text-muted-foreground">
       {t('search.staleListings', { date })}
     </div>
   )

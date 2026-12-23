@@ -52,7 +52,7 @@ export default memo(function PredictionViewChip({
   return (
     <div
       aria-label={t('mobile.predictions.chartView')}
-      className="pl-ring-chart flex h-9 items-center gap-0.5 rounded-[10px] p-[3px]"
+      className="pl-ring-chart flex h-9 items-center gap-0.5 rounded-chip p-[3px]"
       role="group"
     >
       <button

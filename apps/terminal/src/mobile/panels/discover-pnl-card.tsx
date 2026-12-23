@@ -49,7 +49,7 @@ export function StatCard({
 }) {
   const body = (
     <>
-      <p className="mb-2.5 flex items-center gap-1 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+      <p className="mb-2.5 flex items-center gap-1 text-[11px] font-semibold leading-none text-muted-foreground">
         <span className="min-w-0 truncate">{label}</span>
         {onPress ? (
           <ChevronRight
@@ -63,7 +63,7 @@ export function StatCard({
   )
 
   const shell = cn(
-    'pl-field min-w-0 flex-1 rounded-[14px] p-3.5 [box-shadow:inset_0_0_0_1px_var(--pl-edge)]',
+    'pl-field min-w-0 flex-1 rounded-board p-3.5 [box-shadow:inset_0_0_0_1px_var(--pl-edge)]',
     className,
   )
 

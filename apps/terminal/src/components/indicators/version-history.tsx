@@ -268,12 +268,12 @@ export function VersionHistoryDialog({
                       <div className="truncate text-xs font-medium">
                         {versionText(version)}
                       </div>
-                      <div className="truncate text-[10px] text-muted-foreground">
+                      <div className="truncate text-[11px] text-muted-foreground">
                         {formatDistanceToNow(version.createdAt, {
                           addSuffix: true,
                         })}
                       </div>
-                      <div className="truncate text-[10px] text-muted-foreground">
+                      <div className="truncate text-[11px] text-muted-foreground">
                         {t('indicatorsPage.versionFiles', {
                           count: version.files.length,
                         })}{' '}
@@ -286,7 +286,7 @@ export function VersionHistoryDialog({
 
               {/* Diff against the current files */}
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {t('indicatorsPage.versionDiffHint')}
                 </p>
                 <ScrollArea className="h-[55vh] rounded-md border border-border">
@@ -306,7 +306,7 @@ export function VersionHistoryDialog({
                             {diff.gone && (
                               <Badge
                                 variant="outline"
-                                className="text-[10px] font-normal"
+                                className="text-[11px] font-normal"
                               >
                                 {t('indicatorsPage.versionFileGone')}
                               </Badge>
@@ -314,12 +314,12 @@ export function VersionHistoryDialog({
                             {diff.isNew && (
                               <Badge
                                 variant="outline"
-                                className="text-[10px] font-normal"
+                                className="text-[11px] font-normal"
                               >
                                 {t('indicatorsPage.versionFileNew')}
                               </Badge>
                             )}
-                            <span className="ml-auto shrink-0 font-mono text-[10px]">
+                            <span className="ml-auto shrink-0 font-mono text-[11px]">
                               <span className="text-up">+{diff.added}</span>{' '}
                               <span className="text-down">−{diff.removed}</span>
                             </span>
@@ -328,7 +328,7 @@ export function VersionHistoryDialog({
                             row.kind === 'gap' ? (
                               <div
                                 key={row.key}
-                                className="bg-well px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                                className="bg-well px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
                               >
                                 ⋯{' '}
                                 {t('indicatorsPage.versionDiffHidden', {

@@ -107,7 +107,7 @@ export default memo(function AccountDetailScreen({
         <div className="px-4 pt-3">
           <StateCard
             body={t('accounts.vaultSealedBody')}
-            icon={<KeyRound className="size-5 text-amber-400" />}
+            icon={<KeyRound className="size-5 text-caution" />}
             title={t('mobile.accounts.sealedTitle')}
           >
             <Button
@@ -330,9 +330,7 @@ function AccountDetail({
           <p
             className={cn(
               'mt-3 rounded-lg px-3 py-2 text-[11.5px] leading-relaxed',
-              expiry.expired
-                ? 'bg-down/10 text-down'
-                : 'bg-amber-500/10 text-amber-400',
+              expiry.expired ? 'bg-down/10 text-down' : 'bg-well text-caution',
             )}
           >
             {expiry.expired
@@ -400,7 +398,7 @@ function AccountDetail({
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="pb-2 pt-6 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+    <h3 className="pb-2 pt-6 text-[11px] font-semibold leading-none text-muted-foreground">
       {children}
     </h3>
   )
@@ -411,10 +409,10 @@ function ModePill({ mode }: { mode: 'paper' | 'live' }) {
   return (
     <span
       className={cn(
-        'shrink-0 rounded-full border px-2 py-1 text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em]',
+        'shrink-0 rounded-full border px-2 py-1 text-[11px] font-semibold leading-none',
         mode === 'live'
           ? 'border-up/50 text-up'
-          : 'border-amber-500/50 text-amber-400',
+          : 'border-transparent text-caution',
       )}
     >
       {mode === 'live' ? t('accounts.live') : t('accounts.paper')}

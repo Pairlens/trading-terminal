@@ -75,7 +75,7 @@ export function ConsolePanel({
           {lines.length > 0 && (
             <span
               className={cn(
-                'rounded-full px-1.5 py-px font-mono text-[10px]',
+                'rounded-full px-1.5 py-px font-mono text-[11px]',
                 errorCount > 0
                   ? 'bg-destructive/15 text-destructive'
                   : 'bg-well text-muted-foreground',
@@ -114,7 +114,7 @@ export function ConsolePanel({
           className="h-32 overflow-y-auto border-t border-(--pane-rule) bg-well px-3 py-2"
         >
           {lines.length === 0 ? (
-            <p className="font-mono text-[11px] text-muted-foreground/70">
+            <p className="font-mono text-[11px] text-muted-foreground">
               {t('indicatorsPage.consoleEmpty')}
             </p>
           ) : (

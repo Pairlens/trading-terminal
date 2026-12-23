@@ -448,7 +448,7 @@ const StoryRouting: FC = () => {
                   fontSize: 10,
                   marginTop: 1,
                   letterSpacing: '.06em',
-                  textTransform: 'uppercase',
+                  textTransform: '',
                   ...mono,
                   ...muted,
                 }}
@@ -602,7 +602,7 @@ const StoryWorkspaces: FC = () => {
     justifyContent: 'center',
     fontSize: 10.5,
     letterSpacing: '.08em',
-    textTransform: 'uppercase',
+    textTransform: '',
     ...mono,
     ...muted,
   }
@@ -636,7 +636,7 @@ const StoryWorkspaces: FC = () => {
               style={{
                 fontSize: 10.5,
                 letterSpacing: '.08em',
-                textTransform: 'uppercase',
+                textTransform: '',
                 ...mono,
                 ...muted,
               }}

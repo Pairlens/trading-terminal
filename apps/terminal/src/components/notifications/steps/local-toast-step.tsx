@@ -35,14 +35,14 @@ export function LocalToastStep({ data }: NodeProps) {
         </div>
         <Badge
           variant="outline"
-          className="border-blue-500/30 text-[10px] text-blue-400"
+          className="border-blue-500/30 text-[11px] text-blue-400"
         >
           {t('notifications.builder.category.channel')}
         </Badge>
       </div>
 
       <div className="mt-1.5">
-        <div className="text-[9px] text-muted-foreground">
+        <div className="text-[11px] text-muted-foreground">
           {t('notifications.builder.steps.localToast.description')}
         </div>
       </div>

@@ -244,7 +244,7 @@ export function EventsPane() {
       <div className="flex-1 overflow-y-auto">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-            <Loader2 className="mb-3 size-6 animate-spin text-muted-foreground/60" />
+            <Loader2 className="mb-3 size-6 animate-spin text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               {t('events.loading')}
             </p>
@@ -308,7 +308,7 @@ function Chip({
 }) {
   return (
     <Button
-      className="h-5 rounded-full px-2 text-[10.5px] capitalize"
+      className="h-5 rounded-full px-2 text-[11px] capitalize"
       onClick={onClick}
       size="xs"
       variant={active ? 'default' : 'ghost'}
@@ -408,7 +408,7 @@ const EventCard = memo(function EventCard({
     // A row in the venue's list, not a card: the column it sits in is already
     // one. What separates two events is the hairline and the artwork, so the
     // heaviest thing on the row is the question itself.
-    <article className="border-b border-border/40 py-2.5 last:border-b-0 last:pb-0">
+    <article className="py-2.5 last:pb-0">
       <header className="flex items-start gap-2.5">
         {/* The heading opens the event rather than a chart. An event is not
             tradeable — its markets are — so the one thing a click on the title
@@ -427,12 +427,12 @@ const EventCard = memo(function EventCard({
         </button>
         <div className="shrink-0 text-right">
           {endMs !== undefined && (
-            <p className="font-mono text-[10px] tabular-nums text-muted-foreground">
+            <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
               {formatTimeUntil(endMs)}
             </p>
           )}
           {event.volume !== undefined && event.volume > 0 && (
-            <p className="font-mono text-[10px] tabular-nums text-muted-foreground/70">
+            <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
               {t('events.volume', { value: formatCompactUsd(event.volume) })}
             </p>
           )}

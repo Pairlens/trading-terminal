@@ -73,7 +73,7 @@ export function SessionPane() {
             <p className="text-sm font-semibold text-muted-foreground">
               {t('session.gateTitle')}
             </p>
-            <p className="text-[11px] text-muted-foreground/70">
+            <p className="text-[11px] text-muted-foreground">
               {t('session.gateBody', { venue: venueLabel })}
             </p>
           </div>
@@ -94,7 +94,7 @@ export function SessionPane() {
   if (!state) {
     return isPending ? (
       <div className="flex h-full items-center justify-center gap-2">
-        <Loader2 className="size-4 animate-spin text-muted-foreground/60" />
+        <Loader2 className="size-4 animate-spin text-muted-foreground" />
         <p className="text-xs text-muted-foreground">{t('session.loading')}</p>
       </div>
     ) : (
@@ -175,7 +175,7 @@ export function SessionPane() {
           <div className="flex shrink-0 gap-5">
             {benchmarks.map(({ symbol, quote }) => (
               <div key={symbol}>
-                <p className="text-[10px] text-muted-foreground">{symbol}</p>
+                <p className="text-[11px] text-muted-foreground">{symbol}</p>
                 <p className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums">
                   {formatPrice(quote!.price)}{' '}
                   {/* Percent already, and for a stock it is the move since

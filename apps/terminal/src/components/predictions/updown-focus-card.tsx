@@ -293,9 +293,7 @@ function Stat({
 }) {
   return (
     <div className="min-w-0" title={title}>
-      <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
+      <p className="font-mono text-[11px] text-muted-foreground">{label}</p>
       <p
         className={cn(
           'font-mono text-lg leading-tight font-semibold tabular-nums',
@@ -308,7 +306,7 @@ function Stat({
       {sub ? (
         <p
           className={cn(
-            'truncate font-mono text-[10px] tabular-nums',
+            'truncate font-mono text-[11px] tabular-nums',
             subTone === 'up' && 'text-up',
             subTone === 'down' && 'text-down',
             subTone === 'muted' && 'text-muted-foreground',
@@ -340,7 +338,7 @@ function Countdown({
 
   return (
     <div className="w-[104px] shrink-0 text-right">
-      <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+      <p className="font-mono text-[11px] text-muted-foreground">
         {t('cryptoUpDown.focus.closesIn')}
       </p>
       <p
@@ -410,7 +408,7 @@ function SideButton({
       <span className="relative flex items-baseline justify-between gap-2">
         <span
           className={cn(
-            'flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider',
+            'flex items-center gap-1 font-mono text-[11px] font-semibold',
             up ? 'text-up' : 'text-down',
           )}
         >
@@ -426,7 +424,7 @@ function SideButton({
           {price === undefined ? '–' : formatPredictionPrice(price)}
         </span>
       </span>
-      <span className="relative mt-0.5 block font-mono text-[9px] tabular-nums text-muted-foreground">
+      <span className="relative mt-0.5 block font-mono text-[11px] tabular-nums text-muted-foreground">
         {multiple === undefined
           ? t('cryptoUpDown.focus.noBook')
           : t('cryptoUpDown.focus.payout', { value: multiple.toFixed(2) })}
@@ -448,7 +446,7 @@ function ModelStrip({ row }: { row: UpDownRow }) {
   if (row.modelUp === undefined) return null
 
   return (
-    <div className="flex shrink-0 items-baseline justify-between gap-2 rounded-md bg-well px-2 py-1 font-mono text-[10px] tabular-nums">
+    <div className="flex shrink-0 items-baseline justify-between gap-2 rounded-md bg-well px-2 py-1 font-mono text-[11px] tabular-nums">
       <span className="text-muted-foreground">
         {t('cryptoUpDown.focus.model', {
           value: formatPredictionPrice(row.modelUp),
@@ -459,7 +457,7 @@ function ModelStrip({ row }: { row: UpDownRow }) {
           with no explanation reads as "no disagreement", which is the opposite
           of what a parked poll means. */}
       {row.quoteStale ? (
-        <span className="text-muted-foreground/70">
+        <span className="text-muted-foreground">
           {t('cryptoUpDown.focus.oddsStale')}
         </span>
       ) : row.edge === undefined ? null : (

@@ -228,7 +228,7 @@ export function PoolDetailPane() {
             <p className="truncate font-mono text-[13px] font-semibold">
               {pool.name}
             </p>
-            <p className="truncate text-[10.5px] text-muted-foreground">
+            <p className="truncate text-[11px] text-muted-foreground">
               {venue && chainName
                 ? t('poolDetail.venueChain', { venue, chain: chainName })
                 : (venue ?? chainName ?? '')}
@@ -374,7 +374,7 @@ export function PoolDetailPane() {
 
         {pressure ? (
           <div className="mt-3.5 shrink-0">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {t('poolDetail.pressure1h')}
             </p>
             <div className="mt-1.5 flex h-2 overflow-hidden rounded-full">
@@ -384,7 +384,7 @@ export function PoolDetailPane() {
               />
               <span className="flex-1 bg-down" />
             </div>
-            <div className="mt-1.5 flex justify-between gap-2 text-[10.5px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+            <div className="mt-1.5 flex justify-between gap-2 text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
               <span className="truncate">
                 {t('poolDetail.buysValue', {
                   value: formatCompactUsd(pressure.buyUsd),
@@ -405,10 +405,10 @@ export function PoolDetailPane() {
             number wearing a bigger label. */}
         {view.buyVolume24hUsd != null && view.sellVolume24hUsd != null ? (
           <div className="mt-3 shrink-0">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {t('poolDetail.flow24h')}
             </p>
-            <div className="mt-1 flex justify-between gap-2 font-mono text-[10.5px] [font-variant-numeric:tabular-nums]">
+            <div className="mt-1 flex justify-between gap-2 font-mono text-[11px] [font-variant-numeric:tabular-nums]">
               <span className="truncate text-up">
                 {formatCompactUsd(view.buyVolume24hUsd)}
               </span>
@@ -429,7 +429,7 @@ export function PoolDetailPane() {
             than shortening it. With a floor, the column scrolls to it. */}
         {swaps.length > 0 ? (
           <div className="mt-3.5 flex min-h-[68px] flex-1 flex-col">
-            <p className="shrink-0 text-[10px] text-muted-foreground">
+            <p className="shrink-0 text-[11px] text-muted-foreground">
               {t('poolDetail.swaps')}
             </p>
             <div className="mt-1 min-h-0 flex-1 overflow-hidden">
@@ -443,13 +443,13 @@ export function PoolDetailPane() {
           // both panes are drawing this pool's swaps out of one query, and two
           // wordings for one outage read as two separate problems. Without it
           // the list just is not there, which reads as a pool nobody trades.
-          <p className="mt-3.5 shrink-0 text-[10px] leading-relaxed text-muted-foreground">
+          <p className="mt-3.5 shrink-0 text-[11px] leading-relaxed text-muted-foreground">
             {t('liquidityFlow.swapsUnavailableTitle')}
           </p>
         ) : null}
 
         {filledBy ? (
-          <p className="mt-3 shrink-0 text-[10px] text-muted-foreground">
+          <p className="mt-3 shrink-0 text-[11px] text-muted-foreground">
             {t('poolDetail.filledBy', { provider: providerLabel(filledBy) })}
           </p>
         ) : null}
@@ -461,11 +461,11 @@ export function PoolDetailPane() {
             say so and keep saying so. The retry that is already scheduled does
             not make "loading" the truer of the two sentences. */}
         {view.live ? null : error ? (
-          <p className="mt-3 shrink-0 text-[10px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 shrink-0 text-[11px] leading-relaxed text-muted-foreground">
             {throttled ? error : t('poolDetail.stateUnavailable')}
           </p>
         ) : isLoading || retrying ? (
-          <p className="mt-3 shrink-0 text-[10px] text-muted-foreground">
+          <p className="mt-3 shrink-0 text-[11px] text-muted-foreground">
             {t('poolDetail.loading')}
           </p>
         ) : null}
@@ -483,7 +483,7 @@ export function PoolDetailPane() {
             target="_blank"
             rel="noreferrer noopener"
             title={t('poolDetail.openPool')}
-            className="mb-2 inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+            className="mb-2 inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
           >
             {truncateAddress(pool.address, 4, 4)}
             <ExternalLink className="size-2.5 shrink-0" aria-hidden="true" />
@@ -546,7 +546,7 @@ function StatLine({
           {value ?? '—'}
         </span>
         {sub ? (
-          <span className="block truncate text-[10px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+          <span className="block truncate text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
             {sub}
           </span>
         ) : null}
@@ -570,7 +570,7 @@ function SwapRow({ trade, market }: { trade: PoolTrade; market: string }) {
   return (
     <div
       className={cn(
-        'flex items-baseline justify-between gap-2 py-[3px] font-mono text-[10.5px] [font-variant-numeric:tabular-nums]',
+        'flex items-baseline justify-between gap-2 py-[3px] font-mono text-[11px] [font-variant-numeric:tabular-nums]',
         buy ? 'bg-up/5' : 'bg-down/5',
       )}
     >

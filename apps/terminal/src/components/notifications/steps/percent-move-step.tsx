@@ -37,15 +37,15 @@ export function PercentMoveStep({ id, data }: NodeProps) {
   return (
     <div
       className={cn(
-        'w-[210px] rounded-lg border border-emerald-500/40 bg-card px-3 py-2.5',
+        'w-[210px] rounded-lg border border-transparent bg-card px-3 py-2.5',
         'shadow-sm shadow-emerald-500/10',
-        !!data.disconnected && 'border-emerald-500/20 opacity-60',
-        !!data.isNew && 'ring-1 ring-emerald-400/50',
+        !!data.disconnected && 'border-transparent opacity-60',
+        !!data.isNew && 'ring-1 ring-up/50',
       )}
     >
       <div className="flex items-center gap-2">
-        <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/15">
-          <TrendingUpDown className="size-3.5 text-emerald-400" />
+        <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-up-wash">
+          <TrendingUpDown className="size-3.5 text-up" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate text-xs font-semibold text-foreground">
@@ -54,7 +54,7 @@ export function PercentMoveStep({ id, data }: NodeProps) {
         </div>
         <Badge
           variant="outline"
-          className="border-emerald-500/30 text-[10px] text-emerald-400"
+          className="border-transparent text-[11px] text-up"
         >
           {t('notifications.builder.category.event')}
         </Badge>
@@ -63,10 +63,10 @@ export function PercentMoveStep({ id, data }: NodeProps) {
       <div className="mt-2 space-y-1.5">
         {/* Direction */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             {t('notifications.builder.direction')}
           </div>
-          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[9px]">
+          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[11px]">
             {directionOptions.map((option) => (
               <button
                 key={option.value}
@@ -74,7 +74,7 @@ export function PercentMoveStep({ id, data }: NodeProps) {
                 className={cn(
                   'flex-1 px-1.5 py-0.5 transition-colors',
                   direction === option.value
-                    ? 'bg-emerald-500/15 text-emerald-400'
+                    ? 'bg-up-wash text-up'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
                 onClick={() => handleChange('direction', option.value)}
@@ -88,7 +88,7 @@ export function PercentMoveStep({ id, data }: NodeProps) {
         <div className="flex gap-1.5">
           {/* Percent */}
           <div className="flex-1">
-            <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="text-[11px] font-medium text-muted-foreground">
               {t('notifications.builder.steps.percentChange.percent')}
             </div>
             <div className="mt-0.5 flex items-center gap-1">
@@ -96,23 +96,23 @@ export function PercentMoveStep({ id, data }: NodeProps) {
                 type="number"
                 min={0}
                 step={0.1}
-                className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+                className="nodrag nopan nowheel h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
                 value={percent}
                 onChange={(e) =>
                   handleChange('percent', parseFloat(e.target.value) || 0)
                 }
               />
-              <span className="text-[10px] text-muted-foreground">%</span>
+              <span className="text-[11px] text-muted-foreground">%</span>
             </div>
           </div>
 
           {/* Window */}
           <div className="w-[78px]">
-            <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="text-[11px] font-medium text-muted-foreground">
               {t('notifications.simple.within')}
             </div>
             <select
-              className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+              className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1 font-mono text-[11px] text-foreground outline-none focus:border-primary"
               value={window}
               onChange={(e) => handleChange('window', e.target.value)}
             >

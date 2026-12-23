@@ -393,7 +393,7 @@ export function VaultEnrollmentDialog({
 
         {!secureContext ? (
           <>
-            <p className="flex items-start gap-2 rounded-lg bg-amber-500/10 px-3 py-2.5 text-[13px] leading-relaxed text-amber-800 dark:text-amber-200">
+            <p className="flex items-start gap-2 rounded-lg bg-well px-3 py-2.5 text-[13px] leading-relaxed text-caution">
               <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
               <span>{t('security.vault.insecureContext')}</span>
             </p>
@@ -546,7 +546,7 @@ export function VaultEnrollmentDialog({
               </div>
             )}
 
-            <p className="flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+            <p className="flex items-start gap-1.5 text-xs text-caution">
               <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
               <span>{t('settings.security.vaultNoRecovery')}</span>
             </p>

@@ -102,17 +102,17 @@ export const PredictionEventCard = memo(function PredictionEventCard({
         )}
         <span className="flex shrink-0 flex-col items-end gap-0.5">
           {endMs !== undefined ? (
-            <span className="font-mono text-[10.5px] leading-none tabular-nums text-muted-foreground">
+            <span className="font-mono text-[11px] leading-none tabular-nums text-muted-foreground">
               {formatTimeUntil(endMs)}
             </span>
           ) : null}
           {!compact && event.volume !== undefined && event.volume > 0 ? (
-            <span className="font-mono text-[10.5px] leading-none tabular-nums text-muted-foreground/70">
+            <span className="font-mono text-[11px] leading-none tabular-nums text-muted-foreground">
               {t('events.volume', { value: formatCompactUsd(event.volume) })}
             </span>
           ) : null}
           {showVenue ? (
-            <span className="font-mono text-[10px] uppercase leading-none tracking-[.12em] text-muted-foreground/70">
+            <span className="font-mono text-[11px] leading-none text-muted-foreground">
               {row.label}
             </span>
           ) : null}

@@ -138,7 +138,7 @@ export function SessionPhaseChip({
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-medium',
-        compact ? 'text-[10px]' : 'text-[11px]',
+        compact ? 'text-[11px]' : 'text-[11px]',
         tone.chip,
       )}
     >
@@ -175,7 +175,7 @@ export function SessionDayBar({
   return (
     <div className={cn('min-w-0', className)}>
       {labels && (
-        <div className="mb-1 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+        <div className="mb-1 flex justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
           {day.preOpenMs !== undefined && (
             <span>
               {formatExchangeTime(day.preOpenMs, timeZone)}{' '}
@@ -226,7 +226,7 @@ export function HalfDayBadge({ day }: { day: MarketSessionDay }) {
   const { t } = useTranslation()
   if (day.closeMs - day.openMs >= HALF_DAY_MS) return null
   return (
-    <span className="rounded-md bg-[color-mix(in_oklch,var(--chart-4)_16%,transparent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--chart-4)]">
+    <span className="rounded-md bg-[color-mix(in_oklch,var(--chart-4)_16%,transparent)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--chart-4)]">
       {t('session.halfDay')}
     </span>
   )

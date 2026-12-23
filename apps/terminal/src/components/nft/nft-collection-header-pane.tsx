@@ -126,20 +126,20 @@ function NftCollectionHeaderInner({
               />
             )}
           </div>
-          <div className="mt-1 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+          <div className="mt-1 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
             <span>{t(nftChainLabelKey(chain))}</span>
             <span title={contract}>{shortenAddress(contract)}</span>
           </div>
         </div>
 
         <div className="shrink-0 text-right">
-          <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[.16em] text-muted-foreground">
+          <div className="font-mono text-[11px] font-semibold text-muted-foreground">
             {t('nftCollectionHeader.floor')}
           </div>
           <div className="mt-0.5 font-mono text-xl font-semibold leading-none tabular-nums">
             {formatNftPrice(collection?.floorPrice, currency)}
           </div>
-          <div className="mt-1 flex items-center justify-end gap-2 font-mono text-[10.5px] tabular-nums">
+          <div className="mt-1 flex items-center justify-end gap-2 font-mono text-[11px] tabular-nums">
             <NftChangeCell
               fraction={collection?.floorChange24h}
               text={formatNftChange(collection?.floorChange24h)}
@@ -210,7 +210,7 @@ function Stat({
 }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[.14em] text-muted-foreground">
+      <div className="font-mono text-[11px] font-semibold text-muted-foreground">
         {label}
       </div>
       <div className="mt-0.5 font-mono text-[12px] tabular-nums">{value}</div>

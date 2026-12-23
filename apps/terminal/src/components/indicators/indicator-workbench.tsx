@@ -815,7 +815,7 @@ export function IndicatorWorkbench({
                         variant={
                           selected.meta.strategy ? 'default' : 'secondary'
                         }
-                        className="cursor-default text-[10px]"
+                        className="cursor-default text-[11px]"
                       />
                     }
                   >
@@ -831,13 +831,13 @@ export function IndicatorWorkbench({
                 </Tooltip>
               )}
               {dirty && (
-                <Badge variant="outline" className="gap-1 text-[10px]">
+                <Badge variant="outline" className="gap-1 text-[11px]">
                   <CircleDot className="size-2.5" />
                   {t('indicatorsPage.unsaved')}
                 </Badge>
               )}
               {runtimeBadge && (
-                <Badge variant="secondary" className="gap-1.5 text-[10px]">
+                <Badge variant="secondary" className="gap-1.5 text-[11px]">
                   <Spinner className="size-2.5" />
                   {runtimeBadge}
                 </Badge>

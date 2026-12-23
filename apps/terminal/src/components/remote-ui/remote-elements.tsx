@@ -68,7 +68,7 @@ const TONE_TEXT: Record<string, string> = {
   muted: 'text-muted-foreground',
   positive: 'text-up',
   negative: 'text-down',
-  warning: 'text-amber-600 dark:text-amber-400',
+  warning: 'text-caution',
   accent: 'text-primary',
 }
 const toneText = (v: unknown) => TONE_TEXT[str(v) ?? 'default'] ?? ''
@@ -183,11 +183,11 @@ function RemoteElement({
               muted: 'text-[12px] leading-relaxed text-muted-foreground',
               mono: 'font-mono text-[11px]',
               numeric: 'font-mono text-[11px] tabular-nums',
-              caption: 'text-[10.5px] text-muted-foreground',
+              caption: 'text-[11px] text-muted-foreground',
             }[str(p.variant) ?? 'body'],
             p.size !== undefined &&
               {
-                xs: 'text-[10.5px]',
+                xs: 'text-[11px]',
                 sm: 'text-[12px]',
                 md: 'text-[13px]',
                 lg: 'text-[15px]',
@@ -212,7 +212,7 @@ function RemoteElement({
     case 'pl-header-metric':
       return (
         <PaneHeaderMetric>
-          <span className="truncate font-mono text-[10.5px] text-muted-foreground tabular-nums">
+          <span className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
             {children}
           </span>
         </PaneHeaderMetric>
@@ -227,7 +227,7 @@ function RemoteElement({
           {str(p.change) && (
             <span
               className={cn(
-                'font-mono text-[10.5px] tabular-nums',
+                'font-mono text-[11px] tabular-nums',
                 toneText(p.tone),
               )}
             >
@@ -240,7 +240,7 @@ function RemoteElement({
       return (
         <Badge
           variant="secondary"
-          className={cn('h-4 px-1.5 text-[10px]', toneText(p.tone))}
+          className={cn('h-4 px-1.5 text-[11px]', toneText(p.tone))}
         >
           {children}
         </Badge>
@@ -613,7 +613,7 @@ function RemoteError({
   const { t } = useTranslation()
   const retryId = callbackId(props.handleRetry)
   return (
-    <div className="flex items-start gap-2 rounded-md bg-amber-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">
+    <div className="flex items-start gap-2 rounded-md bg-well px-2.5 py-1.5 text-[11px] leading-relaxed text-caution">
       <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
       <span className="min-w-0 flex-1">{str(props.message)}</span>
       {retryId && (

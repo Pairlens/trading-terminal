@@ -90,9 +90,7 @@ export default memo(function PredictionEventScreen({
       <dl className="flex gap-6 border-t border-t-[color:var(--pl-hairline)] px-4 py-3">
         {stats.map((stat) => (
           <div className="flex flex-col gap-0.5" key={stat.label}>
-            <dt className="text-[10px] uppercase tracking-[.12em] text-muted-foreground">
-              {stat.label}
-            </dt>
+            <dt className="text-[11px] text-muted-foreground">{stat.label}</dt>
             <dd className="font-mono text-[12.5px] tabular-nums text-foreground">
               {stat.value}
             </dd>
@@ -133,7 +131,7 @@ export default memo(function PredictionEventScreen({
               {market.title}
             </h3>
             {market.volume !== undefined && market.volume > 0 ? (
-              <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground/70">
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
                 {formatCompactUsd(market.volume)}
               </span>
             ) : null}

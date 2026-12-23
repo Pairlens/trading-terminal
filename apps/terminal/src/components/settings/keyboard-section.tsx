@@ -151,9 +151,9 @@ export function KeyboardSection() {
       </section>
 
       {conflicts.length > 0 && (
-        <section className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+        <section className="rounded-xl border border-transparent bg-well p-4">
           <h3 className="flex items-center gap-2 text-sm font-medium">
-            <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="size-4 text-caution" />
             {t('settings.keyboard.conflictsTitle')}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -285,18 +285,18 @@ function CommandRow({
         <div className="flex items-center gap-2">
           <span className="truncate text-sm">{t(command.labelKey)}</span>
           {customized && (
-            <Badge variant="secondary" className="h-4 px-1 text-[10px]">
+            <Badge variant="secondary" className="h-4 px-1 text-[11px]">
               {t('settings.keyboard.customized')}
             </Badge>
           )}
           {command.scope === 'chart' && (
-            <span className="shrink-0 text-[10px] text-muted-foreground">
+            <span className="shrink-0 text-[11px] text-muted-foreground">
               {t('settings.keyboard.chartScope')}
             </span>
           )}
         </div>
         {conflictLabels.length > 0 && (
-          <p className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">
+          <p className="mt-0.5 text-xs text-caution">
             {t('settings.keyboard.conflictWith', {
               commands: [...new Set(conflictLabels)].join(', '),
             })}

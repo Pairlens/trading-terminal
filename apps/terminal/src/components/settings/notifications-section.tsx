@@ -224,7 +224,7 @@ function SystemNotificationsCard() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border bg-well px-3 py-2.5">
         {permission === 'granted' ? (
-          <Check className="size-4 shrink-0 text-emerald-500" />
+          <Check className="size-4 shrink-0 text-up" />
         ) : permission === null ? (
           <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
         ) : (
@@ -468,7 +468,7 @@ function ConnectedCard() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-well px-3 py-2.5">
-        <Check className="size-4 shrink-0 text-emerald-500" />
+        <Check className="size-4 shrink-0 text-up" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{connection.botName}</p>
           <p className="truncate font-mono text-xs text-muted-foreground">
@@ -701,7 +701,7 @@ function FeedbackLine({ feedback }: { feedback: Feedback }) {
     <p
       className={
         feedback.type === 'success'
-          ? 'flex items-start gap-1.5 text-xs text-emerald-600 dark:text-emerald-400'
+          ? 'flex items-start gap-1.5 text-xs text-up'
           : 'flex items-start gap-1.5 text-xs text-destructive'
       }
     >

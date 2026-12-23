@@ -69,7 +69,7 @@ export const TradeSlideConfirm = memo(function TradeSlideConfirm({
     <div>
       <button
         className={cn(
-          'relative flex h-[50px] w-full select-none items-center justify-center gap-2 overflow-hidden rounded-[14px] text-[16px] font-semibold outline-none',
+          'relative flex h-[50px] w-full select-none items-center justify-center gap-2 overflow-hidden rounded-board text-[16px] font-semibold outline-none',
           blocked && 'opacity-45',
         )}
         disabled={blocked}

@@ -94,7 +94,7 @@ export default memo(function OutcomeLadderScreen({
     <FullScreenOverlay display onBack={onClose} title={event.title}>
       <dl className="flex gap-6 px-4 pb-3">
         <div className="flex flex-col gap-0.5">
-          <dt className="text-[10px] uppercase tracking-[.12em] text-muted-foreground">
+          <dt className="text-[11px] text-muted-foreground">
             {t('outcomeLadder.columns.outcome')}
           </dt>
           <dd className="font-mono text-[12.5px] tabular-nums text-foreground">
@@ -102,7 +102,7 @@ export default memo(function OutcomeLadderScreen({
           </dd>
         </div>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <dt className="text-[10px] uppercase tracking-[.12em] text-muted-foreground">
+          <dt className="text-[11px] text-muted-foreground">
             {t('eventHeader.venue')}
           </dt>
           <dd className="truncate text-[12.5px] text-foreground">
@@ -111,7 +111,7 @@ export default memo(function OutcomeLadderScreen({
         </div>
         {overround ? (
           <div className="flex min-w-0 flex-col gap-0.5">
-            <dt className="truncate text-[10px] uppercase tracking-[.12em] text-muted-foreground">
+            <dt className="truncate text-[11px] text-muted-foreground">
               {t('eventHeader.overroundLabel')}
             </dt>
             {/* Over 100% is what buying the whole field costs above what it
@@ -264,7 +264,7 @@ const LadderRow = memo(function LadderRow({
         {change !== undefined ? (
           <span
             className={cn(
-              'font-mono text-[10.5px] leading-none tabular-nums',
+              'font-mono text-[11px] leading-none tabular-nums',
               change > 0
                 ? 'text-up'
                 : change < 0
@@ -333,9 +333,7 @@ function SideChip({
       type="button"
       {...PRESS}
     >
-      <span className="text-[9.5px] font-medium uppercase leading-none tracking-[.08em]">
-        {label}
-      </span>
+      <span className="text-[11px] font-medium leading-none">{label}</span>
       <span className="font-mono text-[12.5px] font-semibold leading-none tabular-nums">
         {price === null ? '—' : formatPredictionPrice(price)}
       </span>

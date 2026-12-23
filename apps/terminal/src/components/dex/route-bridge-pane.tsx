@@ -248,7 +248,7 @@ function RouteBridgePaneInner({
                 }}
                 aria-pressed={option === asset}
                 className={cn(
-                  'rounded-md px-1.5 py-0.5 font-mono text-[10.5px] transition-colors',
+                  'rounded-md px-1.5 py-0.5 font-mono text-[11px] transition-colors',
                   option === asset
                     ? 'bg-primary text-primary-foreground'
                     : 'border border-border text-muted-foreground hover:text-foreground',
@@ -277,7 +277,7 @@ function RouteBridgePaneInner({
           />
 
           <div>
-            <p className="mb-1 text-[10px] text-muted-foreground">
+            <p className="mb-1 text-[11px] text-muted-foreground">
               {t('routeBridge.destination')}
             </p>
             <div className="flex flex-wrap gap-1">
@@ -293,7 +293,7 @@ function RouteBridgePaneInner({
                     }}
                     aria-pressed={chain.market === destination}
                     className={cn(
-                      'flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] transition-colors',
+                      'flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] transition-colors',
                       chain.market === destination
                         ? 'bg-primary text-primary-foreground'
                         : 'border border-border text-muted-foreground hover:text-foreground',
@@ -393,7 +393,7 @@ function RouteBridgePaneInner({
                 tool: confirming.tool,
               })}
             </p>
-            <p className="text-[10px] leading-relaxed text-muted-foreground">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
               {t('routeBridge.confirmCost', {
                 fee:
                   confirming.feeUsd === null
@@ -410,7 +410,7 @@ function RouteBridgePaneInner({
               // Only when the families differ. Within one family the recipient
               // IS the sender, and repeating the address would read as a second
               // account being involved.
-              <p className="text-[10px] leading-relaxed text-muted-foreground">
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
                 {t('routeBridge.confirmDestination', {
                   chain: to?.displayName ?? confirming.toMarket,
                   wallet: shortAddress(destinationWallet.address),
@@ -522,7 +522,7 @@ function QuoteReadout({
           }
         />
       </dl>
-      <p className="text-[10px] text-muted-foreground">
+      <p className="text-[11px] text-muted-foreground">
         {quote.feeIncluded
           ? t('routeBridge.feeIncluded', { tool: quote.tool })
           : t('routeBridge.feeExtra', { tool: quote.tool })}

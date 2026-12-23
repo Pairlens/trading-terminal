@@ -127,7 +127,7 @@ function Stat({
     // No horizontal padding: the grid's own gap separates the cells and the
     // column's inset already holds the strip off the pane edge.
     <div className="min-w-0 py-1">
-      <p className="truncate text-[10px] text-muted-foreground">{label}</p>
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
       {loading ? (
         <Shimmer className="mt-1 h-4 w-16" delayIndex={index} />
       ) : (
@@ -137,7 +137,7 @@ function Stat({
       )}
       {change == null ? null : (
         <NftChangeCell
-          className="block truncate font-mono text-[10px]"
+          className="block truncate font-mono text-[11px]"
           fraction={change}
           text={formatNftChange(change)}
         />
@@ -188,7 +188,7 @@ function MarketplaceShare({
       <div className="flex flex-wrap gap-x-2.5 gap-y-0.5">
         {shares.map((entry, index) => (
           <span
-            className="flex items-center gap-1 text-[10px] text-muted-foreground"
+            className="flex items-center gap-1 text-[11px] text-muted-foreground"
             key={entry.marketplace}
           >
             <span

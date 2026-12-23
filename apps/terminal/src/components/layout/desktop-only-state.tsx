@@ -25,24 +25,28 @@
  * into the next one.
  */
 import { useState } from 'react'
-import { Monitor } from 'lucide-react'
+import { Globe, Monitor } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@pairlens/ui/components/ui/empty'
-
+import { cn } from '@pairlens/ui/lib/utils'
+import type { MarketOption } from '@/hooks/use-available-markets'
+import type { VenueListingStatus } from '@/hooks/use-venue-listings'
+import type { VenueQuote } from '@/hooks/use-venue-quotes'
+import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 import { DesktopDownloadDialog } from '@/components/feedback/desktop-download-dialog'
 import { OS_ICON } from '@/components/feedback/os-icons'
-import { detectOs } from '@/lib/desktop-download'
-import { VenueAlternatives } from '@/components/layout/venue-alternatives'
+import { VenueStatusMark } from '@/components/layout/venue-alternatives'
+import { PaneNoticeButton } from '@/components/panes/pane-notice'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { useVenueListings } from '@/hooks/use-venue-listings'
+import { useVenueQuotes } from '@/hooks/use-venue-quotes'
+import { track } from '@/lib/analytics-events'
+import { detectOs } from '@/lib/desktop-download'
+import { formatPrice } from '@/lib/format-price'
 import { alternativeVenuesFor } from '@/lib/market-ref/resolve'
+
+/** Rows the list has room for. */
+const MAX_VENUES = 6
 
 export function DesktopOnlyState({
   market,
@@ -76,81 +80,196 @@ export function DesktopOnlyState({
   const OsIcon = os ? OS_ICON[os] : null
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto p-6">
-      <Empty className="max-w-lg">
-        <EmptyHeader className="gap-3">
-          <EmptyMedia variant="icon" className="size-11 rounded-xl">
-            {OsIcon ? (
-              <OsIcon className="size-5" />
-            ) : (
-              <Monitor className="size-5" />
-            )}
-          </EmptyMedia>
-          <EmptyTitle className="text-base">
-            {t('desktopCta.wall.title', {
-              venue: current?.label ?? market,
-            })}
-          </EmptyTitle>
-          <EmptyDescription className="leading-relaxed">
-            {t('desktopCta.wall.description')}
-          </EmptyDescription>
-        </EmptyHeader>
+    <div className="desktop-wall">
+      <section className="desktop-wall-say">
+        <div aria-hidden className="desktop-wall-art">
+          {current?.iconUrl ? (
+            <img alt="" src={current.iconUrl} />
+          ) : (
+            <span className="desktop-wall-mark">
+              <Monitor strokeWidth={1.75} />
+            </span>
+          )}
+          <span className="desktop-wall-gap">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="desktop-wall-tab">
+            <b>
+              <i />
+              <i />
+              <i />
+            </b>
+            <Globe strokeWidth={1.75} />
+          </span>
+        </div>
+        <h1>
+          {t('desktopCta.wall.title', { venue: current?.label ?? market })}
+        </h1>
+        <p>{t('desktopCta.wall.description')}</p>
+        <div className="mt-6">
+          <PaneNoticeButton onClick={() => setDownloadOpen(true)}>
+            {OsIcon ? <OsIcon /> : <Monitor strokeWidth={2} />}
+            {t('nav.getDesktopApp')}
+          </PaneNoticeButton>
+        </div>
+      </section>
 
-        <Button
-          size="lg"
-          className="mt-4 gap-2"
-          onClick={() => setDownloadOpen(true)}
-        >
-          {OsIcon ? <OsIcon className="size-4" /> : null}
-          {t('nav.getDesktopApp')}
-        </Button>
-
-        {alternatives.length > 0 && (
-          <div className="mt-8 w-full">
-            <div className="flex items-center gap-3">
-              <span className="h-px flex-1 bg-border" />
-              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                {t('desktopCta.wall.alternatives')}
-              </span>
-              <span className="h-px flex-1 bg-border" />
-            </div>
-            {pairKey ? (
-              <VenueAlternatives
-                className="mt-4"
-                onSelect={onSelectMarket}
-                pairKey={pairKey}
-                venues={alternatives}
-              />
-            ) : (
-              <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-                {alternatives.map((m) => (
-                  <Button
-                    key={m.value}
-                    variant="outline"
-                    size="sm"
-                    className="h-8 gap-1.5 px-2.5 text-xs"
-                    onClick={() => onSelectMarket(m.value)}
-                  >
-                    {m.iconUrl && (
-                      <img
-                        src={m.iconUrl}
-                        alt=""
-                        className="size-4 rounded-full"
-                      />
-                    )}
-                    {m.label}
-                  </Button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </Empty>
+      {alternatives.length > 0 && (
+        <section className="desktop-wall-list">
+          <h2>{t('desktopCta.wall.alternatives')}</h2>
+          {pairKey ? (
+            <CheckedVenues
+              onSelect={onSelectMarket}
+              pairKey={pairKey}
+              venues={alternatives}
+            />
+          ) : (
+            <ul>
+              {alternatives.slice(0, MAX_VENUES).map((m) => (
+                <li key={m.value}>
+                  <VenueRow
+                    onSelect={() => onSelectMarket(m.value)}
+                    venue={m}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <DesktopDownloadDialog
         open={downloadOpen}
         onOpenChange={setDownloadOpen}
       />
     </div>
+  )
+}
+
+/** Answered first, unproven next, refused last, once every answer is in. */
+function rank(status: VenueListingStatus | undefined): number {
+  if (status === 'listed') return 0
+  return status === 'unlisted' || status === 'blocked' ? 2 : 1
+}
+
+/**
+ * The venues that work here, each asked whether it lists the pair and each
+ * showing what it trades at. The prices are the point: this wall replaces the
+ * whole workspace, so without them the way back in is a list of names.
+ */
+function CheckedVenues({
+  pairKey,
+  venues,
+  onSelect,
+}: {
+  pairKey: string
+  venues: ReadonlyArray<MarketOption>
+  onSelect: (market: string) => void
+}) {
+  const { t } = useTranslation()
+  const statuses = useVenueListings(pairKey, venues)
+  const settled = venues.every(
+    (m) => (statuses[m.value] ?? 'checking') !== 'checking',
+  )
+  const ordered = settled
+    ? [...venues].sort(
+        (a, b) => rank(statuses[a.value]) - rank(statuses[b.value]),
+      )
+    : venues
+  const visible = ordered.slice(0, MAX_VENUES)
+  const quotes = useVenueQuotes({ markets: visible, pairKey })
+
+  return (
+    <>
+      <p>{t('desktopCta.wall.alternativesHint', { pair: pairKey })}</p>
+      <ul>
+        {visible.map((m) => {
+          const status = statuses[m.value] ?? 'checking'
+          return (
+            <li key={m.value}>
+              <VenueRow
+                onSelect={() => {
+                  track('venue_alternative_taken', {
+                    status: status === 'listed' ? 'listed' : 'unknown',
+                    venue: m.value,
+                  })
+                  onSelect(m.value)
+                }}
+                pairKey={pairKey}
+                quote={quotes.find((q) => q.market === m.value)}
+                status={status}
+                venue={m}
+              />
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
+
+function VenueRow({
+  venue,
+  onSelect,
+  pairKey,
+  status,
+  quote,
+}: {
+  venue: MarketOption
+  onSelect: () => void
+  pairKey?: string
+  status?: VenueListingStatus
+  quote?: VenueQuote
+}) {
+  const { t } = useTranslation()
+  const refused = status === 'unlisted' || status === 'blocked'
+  const change = quote?.change24h ?? null
+
+  return (
+    <button disabled={refused} onClick={onSelect} type="button">
+      {venue.iconUrl ? <img alt="" src={venue.iconUrl} /> : <span />}
+      <span className="min-w-0">
+        <b>{venue.label}</b>
+        {refused && pairKey ? (
+          <small>
+            {status === 'blocked'
+              ? t('layout.venueCheck.blocked', { venue: venue.label })
+              : t('layout.venueCheck.unlisted', {
+                  pair: pairKey,
+                  venue: venue.label,
+                })}
+          </small>
+        ) : null}
+      </span>
+      {pairKey && !refused ? (
+        <>
+          <MiniPriceChart
+            className="desktop-wall-line"
+            market={venue.value}
+            pair={pairKey}
+          />
+          <span className="desktop-wall-price">
+            {quote?.last != null ? (
+              formatPrice(quote.last)
+            ) : status ? (
+              <VenueStatusMark status={status} />
+            ) : null}
+          </span>
+          <span
+            className={cn(
+              'desktop-wall-change',
+              change !== null && (change < 0 ? 'text-down' : 'text-up'),
+            )}
+          >
+            {change !== null
+              ? `${change > 0 ? '+' : ''}${change.toFixed(2)}%`
+              : null}
+          </span>
+        </>
+      ) : null}
+    </button>
   )
 }

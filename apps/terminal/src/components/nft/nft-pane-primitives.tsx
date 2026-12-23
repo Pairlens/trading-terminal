@@ -353,7 +353,7 @@ export function NftMarketplaceBadge({
 }) {
   const { t } = useTranslation()
   return (
-    <span className="rounded-[4px] bg-well px-1 py-px text-[9.5px] font-medium uppercase tracking-[.06em] text-muted-foreground">
+    <span className="rounded-[4px] bg-well px-1 py-px text-[11px] font-medium text-muted-foreground">
       {t(nftMarketplaceLabelKey(marketplace))}
     </span>
   )

@@ -85,7 +85,7 @@ import { assetClassVisual } from '@/lib/asset-class/visuals'
  * dnd-kit's own `isDragging` rather than off the pointer being down.
  */
 const TAB_CLASS =
-  'group/section-tab relative inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] px-[9px] text-xs font-medium whitespace-nowrap transition-colors outline-none select-none hover:bg-card focus-visible:ring-1 focus-visible:ring-ring'
+  'group/section-tab relative inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-chip px-[9px] text-xs font-medium whitespace-nowrap transition-colors outline-none select-none hover:bg-card focus-visible:ring-1 focus-visible:ring-ring'
 
 /**
  * Text colour is per-state and never both at once. A `dark:` variant carries
@@ -226,7 +226,9 @@ function SortableSectionTab({
             // One solid block on the strip: the board you are on. The others
             // keep their colour in the icon alone, because seven filled tabs
             // would read as seven things happening at once.
-            active ? [visual.fill, 'font-semibold hover:brightness-100'] : TAB_IDLE_CLASS,
+            active
+              ? [visual.fill, 'font-semibold hover:brightness-100']
+              : TAB_IDLE_CLASS,
             isDragging && 'cursor-grabbing',
           )}
           style={{

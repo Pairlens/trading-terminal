@@ -222,7 +222,7 @@ export const PairResultItem = memo(function PairResultItem({
           contract that separate eight rows reading the same ticker. */}
       <TokenIdentityBadge entry={pair} />
       {isWatched && (
-        <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" />
+        <Star className="size-3 shrink-0 fill-caution text-caution" />
       )}
     </CommandItem>
   )
@@ -267,7 +267,7 @@ export const MarketResultItem = memo(function MarketResultItem({
         {result.desktopOnly && (
           <Badge
             variant="outline"
-            className="h-4 gap-1 px-1.5 text-[10px] text-muted-foreground"
+            className="h-4 gap-1 px-1.5 text-[11px] text-muted-foreground"
           >
             <Monitor />
             Desktop
@@ -276,7 +276,7 @@ export const MarketResultItem = memo(function MarketResultItem({
         {classLabel && (
           <Badge
             variant="secondary"
-            className="font-mono text-[10px] tracking-wide group-data-[selected=true]/market:hidden"
+            className="font-mono text-[11px] tracking-wide group-data-[selected=true]/market:hidden"
           >
             {classLabel}
           </Badge>
@@ -431,7 +431,7 @@ export const PaneResultItem = memo(function PaneResultItem({
         {categoryLabel && (
           <Badge
             variant="secondary"
-            className="font-mono text-[10px] tracking-wide group-data-[selected=true]/pane:hidden"
+            className="font-mono text-[11px] tracking-wide group-data-[selected=true]/pane:hidden"
           >
             {categoryLabel}
           </Badge>
@@ -472,7 +472,7 @@ export const PluginResultItem = memo(function PluginResultItem({
       {result.enabled && (
         <Badge
           variant="secondary"
-          className="shrink-0 font-mono text-[10px] tracking-wide"
+          className="shrink-0 font-mono text-[11px] tracking-wide"
         >
           Active
         </Badge>
@@ -502,7 +502,7 @@ export const ActionResultItem = memo(function ActionResultItem({
         <HighlightedText text={result.label} ranges={result.matchRanges} />
       </span>
       {result.shortcut && (
-        <Kbd className="ml-auto text-[10px]">{result.shortcut}</Kbd>
+        <Kbd className="ml-auto text-[11px]">{result.shortcut}</Kbd>
       )}
     </CommandItem>
   )

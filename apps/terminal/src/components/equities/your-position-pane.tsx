@@ -243,7 +243,7 @@ function Row({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
       <span>{label}</span>
       <span className={cn('text-foreground', PANE_TABLE_BODY)}>{children}</span>
     </div>

@@ -95,10 +95,10 @@ export function IntelligencePlanButtons({
           </Button>
         )
       })}
-      <p className="text-center text-[10px] text-muted-foreground">
+      <p className="text-center text-[11px] text-muted-foreground">
         {t('intelligence.upsell.taxNotice')}
       </p>
-      <LegalNotice kind="checkout" className="text-center text-[10px]" />
+      <LegalNotice kind="checkout" className="text-center text-[11px]" />
     </div>
   )
 }
@@ -142,7 +142,7 @@ export function IntelligenceUpgradePrompt({
         </div>
         {alternative && (
           <div className="mt-4 flex w-full flex-col items-center gap-3">
-            <span className="flex w-full items-center gap-3 text-[10px] tracking-wide text-muted-foreground uppercase">
+            <span className="flex w-full items-center gap-3 text-[11px] text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
               {t('capabilityGate.or')}
               <span className="h-px flex-1 bg-border" />

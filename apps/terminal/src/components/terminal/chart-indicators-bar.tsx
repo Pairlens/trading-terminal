@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { Settings2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import { IndicatorSettingsDialog } from './indicator-settings-dialog'
 import { hasEditableParams } from './indicator-params'
 import type {
@@ -18,7 +17,7 @@ function formatIndicatorLabel(ind: IndicatorInstance): string {
   // Built-in types display as their type code; custom types as their title.
   const label = getIndicatorDisplayLabel(ind.type)
   const period = ind.params?.period
-  if (typeof period === 'number') return `${label} (${period})`
+  if (typeof period === 'number') return `${label} ${period}`
   return label
 }
 
@@ -37,58 +36,52 @@ export function ChartIndicatorsBar({
     useState<IndicatorInstance | null>(null)
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[11px] text-muted-foreground font-mono">
-        {Math.floor(topbar.viewport.startIndex)}-
-        {Math.ceil(topbar.viewport.endIndex)}
-      </span>
-
-      {topbar.indicators.length > 0 && (
-        <>
-          <span className="text-muted-foreground/40">|</span>
-          {topbar.indicators.map((ind) => (
-            <Badge
-              key={ind.id}
-              variant="secondary"
-              className="gap-1 pr-1 text-[11px]"
-            >
-              <span
-                className="size-1.5 shrink-0 rounded-full"
-                style={{ backgroundColor: ind.color }}
-              />
-              {formatIndicatorLabel(ind)}
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {topbar.indicators.map((ind) => {
+        const label = formatIndicatorLabel(ind)
+        return (
+          <span
+            key={ind.id}
+            className="group/ind flex h-6 items-center gap-1.5 text-xs font-medium"
+          >
+            <span
+              className="size-2 shrink-0 rounded-full"
+              style={{ backgroundColor: ind.color }}
+            />
+            {label}
+            {/* The two actions appear over the chart, not in it: at rest this
+                line is a legend. */}
+            <span className="flex opacity-0 transition-opacity group-focus-within/ind:opacity-100 group-hover/ind:opacity-100 pointer-coarse:opacity-100">
               {actions !== null && hasEditableParams(ind.type) && (
                 <button
                   type="button"
-                  className="ml-0.5 rounded-sm p-0.5 hover:bg-muted-foreground/20"
+                  className="flex size-5 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                  aria-label={t('indicators.settings.edit', {
+                    type: getIndicatorDisplayLabel(ind.type),
+                  })}
                   onClick={(e) => {
                     e.stopPropagation()
                     setSettingsTarget(ind)
                   }}
                 >
-                  <Settings2 className="size-2.5" />
-                  <span className="sr-only">
-                    {t('indicators.settings.edit', {
-                      type: getIndicatorDisplayLabel(ind.type),
-                    })}
-                  </span>
+                  <Settings2 className="size-3" />
                 </button>
               )}
               <button
                 type="button"
-                className="ml-0.5 rounded-sm p-0.5 hover:bg-muted-foreground/20"
+                className="flex size-5 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground hover:bg-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                aria-label={t('indicators.settings.remove', { name: label })}
                 onClick={(e) => {
                   e.stopPropagation()
                   onRemoveIndicator(ind.id)
                 }}
               >
-                <X className="size-2.5" />
-                <span className="sr-only">Remove {ind.type}</span>
+                <X className="size-3" />
               </button>
-            </Badge>
-          ))}
-        </>
-      )}
+            </span>
+          </span>
+        )
+      })}
 
       {actions !== null && (
         <IndicatorSettingsDialog

@@ -110,8 +110,8 @@ export function intensityFromStep(step: number): number {
 }
 
 /** Row tint, in `color-mix` percent, at rest and at a full wall. */
-const FILL_MIN_PCT = 6
-const FILL_MAX_PCT = 26
+const FILL_MIN_PCT = 9
+const FILL_MAX_PCT = 28
 
 /**
  * Directional tint for a row. A median row lands at ~14%, which is where the

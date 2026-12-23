@@ -46,12 +46,9 @@ import { WALLET_SCHEMAS, useWalletsStore } from '@/stores/wallets-store'
 import { isBrokerMarket, useCredentialsStore } from '@/stores/credentials-store'
 import { useConnectWizardState } from '@/hooks/use-connect-wizard-state'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
-import {
-  HEADER_CHIP,
-  HEADER_GROUP,
-  HEADER_TITLE,
-} from '@/components/chrome/header-chrome'
+import { HEADER_CHIP, HEADER_GROUP } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { PageTab } from '@/components/chrome/page-tab'
 import { markSectionTourSeen } from '@/components/onboarding/use-section-tour'
 import { PageHeader } from '@/components/page-header'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
@@ -76,7 +73,7 @@ function EmptyPanel({
   // The dashed edge stays: it is the one border on this page that means
   // something (nothing connected yet) rather than drawing a shape.
   return (
-    <div className="rounded-[14px] border border-dashed border-border/70 bg-card/40 px-6 py-10">
+    <div className="rounded-board border border-dashed border-border/70 bg-card/40 px-6 py-10">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
@@ -129,8 +126,8 @@ function ChainRail({
   if (chains.length === 0) return null
 
   return (
-    <div className="rounded-[14px] bg-card p-4">
-      <SectionEyebrow className="text-[10px]">
+    <div className="rounded-board bg-card p-4">
+      <SectionEyebrow className="text-[11px]">
         {t('accounts.addWallet')}
       </SectionEyebrow>
       <div className="mt-3 space-y-2">
@@ -144,14 +141,14 @@ function ChainRail({
               key={chain}
               type="button"
               onClick={() => onAdd(chain)}
-              className="group flex w-full items-center gap-3 rounded-[10px] bg-well p-2.5 text-left transition-colors hover:bg-raised"
+              className="group flex w-full items-center gap-3 rounded-chip bg-well p-2.5 text-left transition-colors hover:bg-raised"
               // Tint only, so the well underneath keeps the row a step below
               // the card it sits on rather than a bordered chip on it.
               style={{
                 backgroundImage: `linear-gradient(120deg, color-mix(in oklch, ${brand.tint} 20%, transparent) 0%, transparent 70%)`,
               }}
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-card">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-pick bg-card">
                 {poster ? (
                   <img
                     src={poster}
@@ -160,7 +157,7 @@ function ChainRail({
                   />
                 ) : (
                   <span
-                    className="flex size-6 items-center justify-center rounded-sm font-mono text-[9px] font-bold text-white"
+                    className="flex size-6 items-center justify-center rounded-sm font-mono text-[11px] font-bold text-white"
                     style={{ background: brand.tint }}
                   >
                     {brand.mono}
@@ -171,7 +168,7 @@ function ChainRail({
                 <span className="block truncate text-[13px] font-semibold text-foreground">
                   {label}
                 </span>
-                <span className="block truncate text-[10px] text-muted-foreground/80">
+                <span className="block truncate text-[11px] text-muted-foreground">
                   {t('accounts.importKey', 'Import a private key')}
                 </span>
               </span>
@@ -443,7 +440,9 @@ export function AccountsPage() {
           </div>
         }
       >
-        <h1 className={HEADER_TITLE}>{t('accounts.pageTitle')}</h1>
+        <PageTab section="accounts" icon={Wallet}>
+          {t('accounts.pageTitle')}
+        </PageTab>
       </PageHeader>
 
       {/* The storefronts' own canvas: aurora behind, the board's 10px ground
@@ -453,7 +452,7 @@ export function AccountsPage() {
         <div className="mx-auto max-w-[1060px] px-8 pb-16 pt-8">
           {!loaded ? (
             <div className="flex flex-col items-center justify-center py-16">
-              <Loader2 className="size-6 animate-spin text-muted-foreground/60" />
+              <Loader2 className="size-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <>
@@ -540,8 +539,8 @@ export function AccountsPage() {
                     the difference between "unlock to see your keys" and a
                     user re-entering API keys over a vault they can't open. */}
               {sealed && (
-                <Alert className="mb-6 border-amber-500/30 bg-amber-500/10">
-                  <KeyRound className="size-4 text-amber-600 dark:text-amber-400" />
+                <Alert className="mb-6 border-transparent bg-well">
+                  <KeyRound className="size-4 text-caution" />
                   <AlertDescription className="flex flex-wrap items-center gap-3">
                     <span className="min-w-0 flex-1">
                       {t('accounts.vaultSealedBody')}
@@ -571,7 +570,7 @@ export function AccountsPage() {
                     first venue is connected */}
               {!hasAnyCredential && (
                 <div className="pl-store-heroin mb-11 pt-2">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+                  <span className="font-mono text-[11px] font-semibold text-primary">
                     {t('accounts.hero.eyebrow', 'Your venues')}
                   </span>
                   <h2 className="mt-3 max-w-[24ch] font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground">
@@ -615,7 +614,7 @@ export function AccountsPage() {
                 {/* Success feedback */}
                 {!showForm && feedback?.type === 'success' && (
                   <Alert>
-                    <CircleCheck className="size-4 text-emerald-500" />
+                    <CircleCheck className="size-4 text-up" />
                     <AlertDescription>{feedback.message}</AlertDescription>
                   </Alert>
                 )}

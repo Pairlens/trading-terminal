@@ -151,7 +151,7 @@ function MoveRow({
   const up = move.deltaCents > 0
 
   return (
-    <tr className="border-b border-border/40 last:border-0 align-middle">
+    <tr className="align-middle">
       <td className="py-1.5 pr-3 font-mono text-[11px] tabular-nums text-muted-foreground">
         {formatMoveDate(move.endTs)}
       </td>

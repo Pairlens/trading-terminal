@@ -514,7 +514,7 @@ const Readout = memo(function Readout({
       <span className="font-mono text-[12px] font-semibold tabular-nums text-foreground">
         {formatChartPrice(point.price)}
       </span>
-      <span className="text-[10.5px] text-muted-foreground">
+      <span className="text-[11px] text-muted-foreground">
         {formatReticleTime(point.ts)}
       </span>
     </div>

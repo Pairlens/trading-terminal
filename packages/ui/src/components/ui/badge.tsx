@@ -12,14 +12,11 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground',
-        secondary:
-          'bg-raised text-foreground',
+        secondary: 'bg-raised text-foreground',
         destructive:
           'bg-down-wash text-destructive focus-visible:ring-destructive/40',
-        outline:
-          'bg-well text-foreground',
-        ghost:
-          'hover:bg-well hover:text-muted-foreground dark:hover:bg-well',
+        outline: 'bg-well text-foreground',
+        ghost: 'hover:bg-well hover:text-muted-foreground dark:hover:bg-well',
         link: 'text-primary underline-offset-4 hover:underline',
       },
     },

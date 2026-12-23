@@ -179,7 +179,7 @@ function SaleRow({ sale }: { sale: NftSale }) {
   const { t } = useTranslation()
 
   return (
-    <tr className="border-b border-border/40 last:border-0">
+    <tr>
       <td className="py-1.5 pr-3 whitespace-nowrap text-muted-foreground">
         {formatRelativeTime(sale.timestampMs)}
       </td>
@@ -195,7 +195,7 @@ function SaleRow({ sale }: { sale: NftSale }) {
         <span className="block">
           {formatNftPrice(sale.price, sale.priceCurrency)}
         </span>
-        <span className="block text-[10px] text-muted-foreground">
+        <span className="block text-[11px] text-muted-foreground">
           {sale.priceUsd == null ? NFT_NO_VALUE : formatNftUsd(sale.priceUsd)}
         </span>
       </td>

@@ -49,13 +49,13 @@ type DragData = { paneId: string; paneType: string }
 /**
  * The ground the columns float on.
  *
- * Inset 10px from three edges and none from the top: the columns hang
- * straight off the bar above them, so the board reads as one continuation of
- * the chrome rather than a card sitting inside a frame. The ground itself is
+ * Inset 10px on the right and at the bottom, none at the top or on the left:
+ * the columns hang straight off the bar and off the rail, so the board reads as
+ * one continuation of the chrome rather than a card sitting inside a frame. The ground itself is
  * `--background` — the same value as the app behind it, which is what makes
  * the gaps between columns read as air and not as gutters.
  */
-const BOARD = 'relative flex min-h-0 flex-1 bg-background px-2.5 pb-2.5'
+const BOARD = 'relative flex min-h-0 flex-1 bg-background pr-2.5 pb-2.5'
 
 const EDGE_THRESHOLD = 0.25
 

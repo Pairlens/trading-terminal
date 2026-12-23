@@ -93,7 +93,7 @@ export function SectorTapePane() {
         <Tooltip>
           <TooltipTrigger
             render={
-              <p className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground" />
+              <p className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground" />
             }
           >
             {t('sectorTape.subtitle')}
@@ -118,7 +118,7 @@ export function SectorTapePane() {
             <ToggleGroupItem
               key={id}
               value={id}
-              className="h-6 min-w-6 px-1.5 font-mono text-[10px]"
+              className="h-6 min-w-6 px-1.5 font-mono text-[11px]"
             >
               {id}
             </ToggleGroupItem>

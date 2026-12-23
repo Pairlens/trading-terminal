@@ -494,7 +494,7 @@ const ChartUnavailable = memo(function ChartUnavailable({
   const elsewhere = !venueBound && !desktopOnly
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 text-center">
-      <Monitor className="size-8 text-muted-foreground/50" />
+      <Monitor className="size-8 text-muted-foreground" />
       <p className="text-[15px] font-semibold text-foreground">
         {desktopOnly
           ? t('desktopCta.wall.title', { venue: venueLabel })
@@ -545,7 +545,7 @@ const ChartCredentialsRequired = memo(function ChartCredentialsRequired({
 
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 text-center">
-      <Icon className="size-8 text-muted-foreground/50" />
+      <Icon className="size-8 text-muted-foreground" />
       <p className="text-[15px] font-semibold text-foreground">
         {t(
           sealed

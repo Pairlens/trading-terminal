@@ -53,7 +53,7 @@ export function WebhookStep({ id, data }: NodeProps) {
         </div>
         <Badge
           variant="outline"
-          className="border-blue-500/30 text-[10px] text-blue-400"
+          className="border-blue-500/30 text-[11px] text-blue-400"
         >
           Channel
         </Badge>
@@ -62,19 +62,19 @@ export function WebhookStep({ id, data }: NodeProps) {
       <div className="mt-2 space-y-1.5">
         {/* URL */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             URL
           </div>
           <input
             type="text"
-            className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+            className="nodrag nopan nowheel mt-0.5 h-6 w-full rounded border border-border bg-background px-1.5 font-mono text-[11px] text-foreground outline-none focus:border-primary"
             placeholder="https://example.com/webhook"
             value={url}
             onChange={(e) => handleChange('url', e.target.value)}
           />
           {url && (
             <div
-              className="mt-0.5 truncate font-mono text-[8px] text-muted-foreground"
+              className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground"
               title={url}
             >
               {displayUrl}
@@ -84,10 +84,10 @@ export function WebhookStep({ id, data }: NodeProps) {
 
         {/* Method */}
         <div>
-          <div className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-[11px] font-medium text-muted-foreground">
             Method
           </div>
-          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[9px]">
+          <div className="nodrag nopan nowheel mt-0.5 flex overflow-hidden rounded border border-border text-[11px]">
             {methodOptions.map((opt) => (
               <button
                 key={opt.value}

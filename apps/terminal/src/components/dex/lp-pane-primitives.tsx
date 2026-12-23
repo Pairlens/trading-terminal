@@ -42,7 +42,7 @@ export function RangeBadge({
     <span
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 font-medium',
-        compact ? 'text-[10px]' : 'text-[10.5px]',
+        compact ? 'text-[11px]' : 'text-[11px]',
         inRange === null && 'bg-well text-muted-foreground',
         inRange === true && 'bg-up/15 text-up',
         inRange === false && 'bg-[var(--chart-4)]/15 text-[var(--chart-4)]',
@@ -92,7 +92,7 @@ export function RangeBar({
           />
         )}
       </div>
-      <div className="flex items-baseline justify-between font-mono text-[10.5px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+      <div className="flex items-baseline justify-between font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
         <span>{lower === null ? '' : formatChartPrice(lower)}</span>
         <span className={cn(inside && 'text-foreground')}>
           {current === null ? '' : formatChartPrice(current)}

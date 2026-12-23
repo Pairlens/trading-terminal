@@ -235,7 +235,7 @@ function SectionLabel({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-4 pb-1.5 pt-5">
-      <h3 className="text-[9.5px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground">
+      <h3 className="text-[11px] font-semibold leading-none text-muted-foreground">
         {children}
       </h3>
       {action && onAction ? (
@@ -252,7 +252,7 @@ function SectionLabel({
   )
 }
 
-const Chevron = <ChevronRight className="size-4 text-muted-foreground/70" />
+const Chevron = <ChevronRight className="size-4 text-muted-foreground" />
 
 /**
  * The two rows whose current value is worth restating in the list. Kept to
@@ -386,7 +386,7 @@ function AccountsSection({ onUnlock }: { onUnlock: () => void }) {
               badge={<Tag tone="neutral">{t('mobile.settings.connected')}</Tag>}
               key={wallet.id}
               leading={
-                <span className="flex size-9 items-center justify-center rounded-lg bg-well text-[10px] font-bold uppercase text-foreground">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-well text-[11px] font-bold text-foreground">
                   {wallet.chain.slice(0, 3)}
                 </span>
               }
@@ -457,7 +457,7 @@ function Tag({
   return (
     <span
       className={cn(
-        'shrink-0 rounded border px-[5px] py-[3px] text-[8.5px] font-semibold uppercase leading-none tracking-[0.09em]',
+        'shrink-0 rounded border px-[5px] py-[3px] text-[11px] font-semibold leading-none',
         tone === 'up'
           ? 'border-up/50 text-up'
           : 'border-border text-muted-foreground',

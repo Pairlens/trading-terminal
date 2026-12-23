@@ -48,7 +48,7 @@ export function BottomPanelDataLog({
     <div className="flex h-full gap-5 overflow-hidden">
       {/* Summary cards */}
       <div className="hidden @xs/pane:flex w-32 @sm/pane:w-48 shrink-0 flex-col gap-2">
-        <p className="text-[10px] text-muted-foreground">Latest</p>
+        <p className="text-[11px] text-muted-foreground">Latest</p>
         {latestCandle && (
           <>
             <p

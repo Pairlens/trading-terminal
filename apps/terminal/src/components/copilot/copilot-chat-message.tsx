@@ -128,7 +128,7 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
               // can't push the row's min-content width past the panel.
               <div
                 key={block.key}
-                className="ai-bubble-user text-foreground min-w-0 max-w-[86%] rounded-[10px] rounded-br-[4px] px-3 py-2 text-[13px] break-words"
+                className="ai-bubble-user text-foreground min-w-0 max-w-[86%] rounded-chip rounded-br-[4px] px-3 py-2 text-[13px] break-words"
               >
                 <p className="leading-relaxed whitespace-pre-wrap">
                   {block.text}
@@ -156,7 +156,7 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
                 key={block.key}
                 src={block.url}
                 alt={block.alt}
-                className="max-h-72 w-auto max-w-full min-w-0 rounded-[10px]"
+                className="max-h-72 w-auto max-w-full min-w-0 rounded-chip"
               />
             )
           case 'node':
@@ -405,17 +405,17 @@ const MARKDOWN_COMPONENTS: Components = {
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-muted-foreground mt-2.5 mb-1 font-display text-[11px] font-medium tracking-wide uppercase first:mt-0">
+    <h3 className="text-muted-foreground mt-2.5 mb-1 font-display text-[11px] font-medium first:mt-0">
       {children}
     </h3>
   ),
   ul: ({ children }) => (
-    <ul className="marker:text-muted-foreground/70 mb-2.5 list-disc space-y-1 pl-4">
+    <ul className="marker:text-muted-foreground mb-2.5 list-disc space-y-1 pl-4">
       {children}
     </ul>
   ),
   ol: ({ children }) => (
-    <ol className="marker:text-muted-foreground/70 mb-2.5 list-decimal space-y-1 pl-4">
+    <ol className="marker:text-muted-foreground mb-2.5 list-decimal space-y-1 pl-4">
       {children}
     </ol>
   ),
@@ -441,12 +441,12 @@ const MARKDOWN_COMPONENTS: Components = {
     return <AssistantCodeBlock code={fence.code} language={fence.language} />
   },
   table: ({ children }) => (
-    <div className="my-2.5 overflow-x-auto rounded-[10px] bg-[var(--ai-inset)] p-px">
+    <div className="my-2.5 overflow-x-auto rounded-chip bg-[var(--ai-inset)] p-px">
       <table className="w-full border-collapse text-[11px]">{children}</table>
     </div>
   ),
   th: ({ children }) => (
-    <th className="text-muted-foreground px-2 py-1.5 text-left text-[10px] font-medium tracking-wide uppercase">
+    <th className="text-muted-foreground px-2 py-1.5 text-left text-[11px] font-medium">
       {children}
     </th>
   ),

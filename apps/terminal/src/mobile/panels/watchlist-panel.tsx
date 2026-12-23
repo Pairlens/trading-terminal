@@ -370,7 +370,7 @@ const WatchlistRow = memo(function WatchlistRow({
     <MobileRow
       badge={
         focused ? (
-          <span className="shrink-0 rounded border border-primary/50 px-[5px] py-[3px] text-[8.5px] font-semibold uppercase leading-none tracking-[0.09em] text-primary">
+          <span className="shrink-0 rounded border border-primary/50 px-[5px] py-[3px] text-[11px] font-semibold leading-none text-primary">
             {t('mobile.panels.inFocus')}
           </span>
         ) : undefined

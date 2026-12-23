@@ -70,7 +70,7 @@ function LegacyPairRedirect() {
               </p>
             </>
           ) : (
-            <Loader2 className="size-6 animate-spin text-muted-foreground/60" />
+            <Loader2 className="size-6 animate-spin text-muted-foreground" />
           )}
         </div>
       </main>
@@ -80,7 +80,7 @@ function LegacyPairRedirect() {
   return (
     <main className={PAGE_FRAME}>
       <div className="flex flex-1 items-center justify-center">
-        <Loader2 className="size-6 animate-spin text-muted-foreground/60" />
+        <Loader2 className="size-6 animate-spin text-muted-foreground" />
       </div>
     </main>
   )

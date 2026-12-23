@@ -143,7 +143,7 @@ const PairsDiscover: FC = () => {
             padding: '11px 14px',
             fontSize: 11,
             letterSpacing: '.08em',
-            textTransform: 'uppercase',
+            textTransform: '',
             ...mono,
             ...muted,
           }}
@@ -473,7 +473,7 @@ function FlowNode({
         style={{
           fontSize: 10,
           letterSpacing: '.08em',
-          textTransform: 'uppercase',
+          textTransform: '',
           ...mono,
           ...muted,
         }}
@@ -838,7 +838,7 @@ const IndicatorsCode: FC = () => {
             style={{
               fontSize: 9.5,
               letterSpacing: '.08em',
-              textTransform: 'uppercase',
+              textTransform: '',
               marginBottom: 4,
               ...mono,
               ...muted,
@@ -977,7 +977,7 @@ const IndicatorsChart: FC = () => {
               style={{
                 fontSize: 9.5,
                 letterSpacing: '.08em',
-                textTransform: 'uppercase',
+                textTransform: '',
                 padding: '4px 0 3px',
                 ...mono,
                 ...muted,
@@ -1348,7 +1348,7 @@ const WorkspacesLayout: FC = () => {
           justifyContent: 'center',
           fontSize: 10.5,
           letterSpacing: '.08em',
-          textTransform: 'uppercase',
+          textTransform: '',
           ...mono,
           ...muted,
         }}
@@ -1695,7 +1695,7 @@ const BotsStrategy: FC = () => {
                   style={{
                     fontSize: 9.5,
                     letterSpacing: '.08em',
-                    textTransform: 'uppercase',
+                    textTransform: '',
                     ...mono,
                     ...muted,
                   }}

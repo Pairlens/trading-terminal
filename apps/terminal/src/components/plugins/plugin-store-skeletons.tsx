@@ -39,7 +39,7 @@ export function ShelfSkeleton() {
 export function PosterCardSkeleton() {
   return (
     <div className="w-[152px] shrink-0">
-      <Skeleton className="h-[188px] w-full rounded-[14px]" />
+      <Skeleton className="h-[188px] w-full rounded-board" />
       <Skeleton className="mt-2 h-3.5 w-24" />
       <Skeleton className="mt-1.5 h-3 w-32" />
     </div>

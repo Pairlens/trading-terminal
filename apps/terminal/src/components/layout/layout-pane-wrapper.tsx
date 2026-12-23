@@ -26,7 +26,10 @@ import {
 } from '@pairlens/ui/components/ui/context-menu'
 
 import { LayoutPaneRenderer } from './layout-pane-renderer'
-import { PaneHeaderSlotProvider } from './pane-header-slot'
+import {
+  PaneHeaderSlotProvider,
+  PaneTitleSlotProvider,
+} from './pane-header-slot'
 import { AiSpotlight } from '@/components/assistant-dock/ai-spotlight'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { useLayout } from '@/lib/layout/context'
@@ -36,6 +39,14 @@ import {
   useWorkspaceVariables,
 } from '@/lib/layout/workspace-variables-context'
 import { localizedText } from '@/lib/plugin-text'
+
+/**
+ * Panes that have something better to say than their name. The chart is about
+ * an instrument and its price, and a row reading "Chart" above that was the
+ * one word on the board nobody needed. Not a manifest field on purpose: a
+ * plugin's pane always says whose it is.
+ */
+const OWN_TITLE = new Set(['chart'])
 
 type LayoutPaneWrapperProps = {
   paneId: string
@@ -73,6 +84,17 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
   // to be told once the node exists.
   const [ownSlot, setOwnSlot] = useState<HTMLElement | null>(null)
   const headerSlot = showHeader ? ownSlot : inheritedSlot
+
+  // The title too, for the one kind of pane that names itself.
+  const ownsTitle = showHeader && OWN_TITLE.has(paneType)
+  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
+  const title = useMemo(
+    () => ({
+      el: ownsTitle ? titleSlot : null,
+      grab: ownsTitle ? { ...listeners } : {},
+    }),
+    [ownsTitle, titleSlot, listeners],
+  )
 
   const handleClose = () => dispatch({ type: 'REMOVE_PANE', paneId })
 
@@ -137,12 +159,27 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
     >
       {showHeader && (
         <ContextMenu>
-          <ContextMenuTrigger className="flex h-5 shrink-0 items-center gap-2">
+          <ContextMenuTrigger
+            className={cn(
+              'flex shrink-0 gap-2',
+              ownsTitle ? 'items-start' : 'h-5 items-center',
+            )}
+          >
+            {ownsTitle && (
+              <span
+                ref={setTitleSlot}
+                className="peer/title flex min-w-0 flex-1 empty:hidden"
+              />
+            )}
             {/* Inert text, so it doubles as a wide grab target. The grip is
                 the sign; this is the surface most people will actually
-                grab. */}
+                grab. A pane that titles itself shows its name only until it
+                has something to say. */}
             <span
-              className="min-w-0 shrink cursor-grab truncate text-[12.5px] leading-none font-medium tracking-[-0.005em] select-none active:cursor-grabbing"
+              className={cn(
+                'min-w-0 shrink cursor-grab truncate text-[12.5px] leading-5 font-medium tracking-[-0.005em] select-none active:cursor-grabbing',
+                ownsTitle && 'hidden peer-empty/title:block',
+              )}
               {...listeners}
             >
               {paneLabel}
@@ -176,7 +213,12 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
                 {variableLabel(boundTimeframeVar)}
               </PaneHeaderBadge>
             )}
-            <span className="flex-1" />
+            <span
+              className={cn(
+                'flex-1',
+                ownsTitle && 'hidden peer-empty/title:block',
+              )}
+            />
             {/* Shrinks far faster than the title: in a narrow column the
                 metric gives up its room first, and a pane never ends up
                 labelled "C..." beside a full sentence of metadata. */}
@@ -271,9 +313,11 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
           showHeader && 'mt-1.5',
         )}
       >
-        <PaneHeaderSlotProvider value={headerSlot}>
-          <LayoutPaneRenderer type={paneType} paneId={paneId} />
-        </PaneHeaderSlotProvider>
+        <PaneTitleSlotProvider value={title}>
+          <PaneHeaderSlotProvider value={headerSlot}>
+            <LayoutPaneRenderer type={paneType} paneId={paneId} />
+          </PaneHeaderSlotProvider>
+        </PaneTitleSlotProvider>
       </div>
       {/* One line here is what makes EVERY pane something the assistant
           can point at, current ones and any a plugin adds later. The id
@@ -306,7 +350,7 @@ function PaneHeaderBadge({
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center gap-0.5 rounded-[4px] bg-well px-1 text-[9.5px] leading-[14px] text-muted-foreground',
+        'flex shrink-0 items-center gap-0.5 rounded-[4px] bg-well px-1 text-[11px] leading-[14px] text-muted-foreground',
         mono && 'font-mono tabular-nums',
       )}
     >
@@ -356,11 +400,11 @@ function BindToVariableSubmenu({
             }
           >
             <span className="text-xs">{v.label}</span>
-            <span className="ml-2 font-mono text-[10px] text-muted-foreground">
+            <span className="ml-2 font-mono text-[11px] text-muted-foreground">
               {v.name}
             </span>
             {currentBinding === v.name && (
-              <span className="ml-auto text-[10px] text-muted-foreground">
+              <span className="ml-auto text-[11px] text-muted-foreground">
                 {t('common.active')}
               </span>
             )}

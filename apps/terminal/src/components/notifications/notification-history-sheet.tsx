@@ -97,7 +97,7 @@ export function NotificationHistorySheet({
           )}
           {groups.map((group) => (
             <div key={group.key} className="mb-3">
-              <div className="sticky top-0 z-10 bg-background/95 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
+              <div className="sticky top-0 z-10 bg-background/95 px-2 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur">
                 {group.label}
               </div>
               {group.entries.map((entry) => (

@@ -59,6 +59,7 @@
     "@pairlens/fast-financial-charts": "^2.2.0"
   },
   "patchedDependencies": {
-    "ccxt@4.5.97": "patches/ccxt@4.5.97.patch"
+    "ccxt@4.5.97": "patches/ccxt@4.5.97.patch",
+    "@pairlens/fast-financial-charts@2.2.0": "patches/@pairlens%2Ffast-financial-charts@2.2.0.patch"
   }
 }

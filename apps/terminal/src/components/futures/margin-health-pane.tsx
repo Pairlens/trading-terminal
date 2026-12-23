@@ -159,7 +159,7 @@ function AccountSection({
 
       <div>
         <div className="flex items-baseline justify-between">
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {t('marginHealth.marginRatio')}
           </span>
           <span
@@ -190,7 +190,7 @@ function AccountSection({
             />
           )}
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
           <span>{t('marginHealth.safe')}</span>
           <span>{t('marginHealth.marginCall')}</span>
           <span>{t('marginHealth.liquidation')}</span>
@@ -229,7 +229,7 @@ function AccountSection({
         health.maintenance !== null &&
         health.notional > 0 && (
           <div className="flex flex-col gap-1.5">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {t('marginHealth.stressLabel')}
             </p>
             {STRESS_MOVES.map((move) => {
@@ -282,7 +282,7 @@ function AccountSection({
 
 function AccountLabel({ result }: { result: FuturesAccountPositions }) {
   return (
-    <p className="truncate text-[10px] font-medium text-muted-foreground">
+    <p className="truncate text-[11px] font-medium text-muted-foreground">
       {result.account.venueLabel} · {result.account.accountLabel}
     </p>
   )
@@ -300,7 +300,7 @@ function Stat({
   const { t } = useTranslation()
   return (
     <div className="flex items-baseline justify-between gap-2">
-      <span className="truncate text-[10px] text-muted-foreground">
+      <span className="truncate text-[11px] text-muted-foreground">
         {label}
       </span>
       <span

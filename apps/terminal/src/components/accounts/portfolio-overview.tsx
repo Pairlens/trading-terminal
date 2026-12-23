@@ -65,7 +65,7 @@ export function PortfolioOverview({
   const hasMore = chartData.length > 8
 
   return (
-    <div className="overflow-hidden rounded-[14px] bg-card">
+    <div className="overflow-hidden rounded-board bg-card">
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr]">
         {/* Left: Donut chart + total. Stacked on a narrow window, which is the
             one arrangement that earns a rule; side by side they are two
@@ -115,14 +115,14 @@ export function PortfolioOverview({
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               {totalValue > 0 ? (
                 <>
-                  <span className="font-mono text-[10px] uppercase tracking-[.16em] text-muted-foreground">
+                  <span className="font-mono text-[11px] text-muted-foreground">
                     {t('accounts.portfolioTotal')}
                   </span>
                   <span className="font-mono text-lg font-semibold tracking-tight tabular-nums text-foreground">
                     {formatValue(currencySymbol, totalValue)}
                   </span>
                   <button
-                    className="pointer-events-auto rounded-sm px-1.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
+                    className="pointer-events-auto rounded-sm px-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
                     onClick={() =>
                       useSettingsDialogStore.getState().open('currency')
                     }
@@ -147,7 +147,7 @@ export function PortfolioOverview({
                 return (
                   <div
                     key={w.id}
-                    className="flex items-center gap-1.5 rounded-full bg-well px-2 py-0.5 text-[10px]"
+                    className="flex items-center gap-1.5 rounded-full bg-well px-2 py-0.5 text-[11px]"
                   >
                     {mark ? (
                       <img
@@ -174,11 +174,11 @@ export function PortfolioOverview({
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <TrendingUp className="size-3.5 text-muted-foreground" />
-              <span className="font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground">
+              <span className="font-mono text-[11px] text-muted-foreground">
                 {t('accounts.assetAllocationLabel')}
               </span>
             </div>
-            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
               {t('accounts.assetCount', { count: chartData.length })}
             </span>
           </div>
@@ -204,16 +204,16 @@ export function PortfolioOverview({
           <table className="w-full text-xs">
             <thead>
               <tr className="text-muted-foreground">
-                <th className="pb-2 pr-3 text-left font-mono text-[10px] font-medium uppercase tracking-[.14em]">
+                <th className="pb-2 pr-3 text-left font-mono text-[11px] font-medium">
                   {t('accounts.tableAsset')}
                 </th>
-                <th className="pb-2 pr-3 text-right font-mono text-[10px] font-medium uppercase tracking-[.14em]">
+                <th className="pb-2 pr-3 text-right font-mono text-[11px] font-medium">
                   {t('accounts.tableAmount')}
                 </th>
-                <th className="pb-2 pr-3 text-right font-mono text-[10px] font-medium uppercase tracking-[.14em]">
+                <th className="pb-2 pr-3 text-right font-mono text-[11px] font-medium">
                   {t('accounts.tableValue')}
                 </th>
-                <th className="pb-2 text-right font-mono text-[10px] font-medium uppercase tracking-[.14em]">
+                <th className="pb-2 text-right font-mono text-[11px] font-medium">
                   {t('accounts.tableShare')}
                 </th>
               </tr>
@@ -271,7 +271,7 @@ export function PortfolioOverview({
             </tbody>
           </table>
           {hasMore && (
-            <p className="mt-2 text-center font-mono text-[10px] tabular-nums text-muted-foreground">
+            <p className="mt-2 text-center font-mono text-[11px] tabular-nums text-muted-foreground">
               {t('accounts.moreAssets', { count: chartData.length - 8 })}
             </p>
           )}

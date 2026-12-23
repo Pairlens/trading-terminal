@@ -66,10 +66,8 @@ export function CategoryTabs({
             {cat.id !== 'all' && count > 0 && (
               <span
                 className={cn(
-                  'font-mono text-[10px] tabular-nums',
-                  isActive
-                    ? 'text-muted-foreground'
-                    : 'text-muted-foreground/60',
+                  'font-mono text-[11px] tabular-nums',
+                  isActive ? 'text-muted-foreground' : 'text-muted-foreground',
                 )}
               >
                 {count}

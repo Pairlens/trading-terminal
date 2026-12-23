@@ -125,7 +125,7 @@ function Strip({
           {question}
         </span>
         {meta ? (
-          <span className="truncate text-[10.5px] leading-none text-muted-foreground">
+          <span className="truncate text-[11px] leading-none text-muted-foreground">
             {meta}
           </span>
         ) : null}
@@ -220,7 +220,7 @@ function ProbabilityReading({
             the 92px the name needs. The size of the field is on the ladder
             button's accessible name, where it belongs to the control it
             describes. */}
-        <span className="max-w-[92px] truncate text-[10px] leading-none text-muted-foreground">
+        <span className="max-w-[92px] truncate text-[11px] leading-none text-muted-foreground">
           {leader
             ? leader.label
             : t('mobile.predictions.runnerCount', { count: runners.length })}
@@ -244,7 +244,7 @@ function ProbabilityReading({
         {price === null ? '—' : formatPredictionPrice(price)}
       </span>
       {outcome ? (
-        <span className="max-w-[92px] truncate text-[10px] leading-none text-muted-foreground">
+        <span className="max-w-[92px] truncate text-[11px] leading-none text-muted-foreground">
           {outcome.label}
         </span>
       ) : null}

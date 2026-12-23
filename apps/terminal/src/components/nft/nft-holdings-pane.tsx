@@ -234,7 +234,7 @@ function HoldingRow({
           <>
             <div>{formatNftPrice(pnl, ticker)}</div>
             {pnlPct !== null && (
-              <div className="text-[9.5px]">
+              <div className="text-[11px]">
                 {pnlPct > 0 ? '+' : ''}
                 {pnlPct.toFixed(1)}%
               </div>

@@ -203,7 +203,7 @@ function NumberField({
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+    <div className="mb-1 text-[11px] font-medium text-muted-foreground">
       {children}
     </div>
   )
@@ -305,7 +305,7 @@ export function SimpleAlertTriggerFields({
           {currentPrice != null && currentPrice > 0 && (
             <button
               type="button"
-              className="mt-1 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+              className="mt-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
               onClick={() =>
                 onChange({
                   ...spec,
@@ -476,7 +476,7 @@ export function SimpleAlertChannelPicker({
       </div>
 
       {channels.os && permission === 'denied' && (
-        <p className="mt-1.5 text-[11px] text-amber-600 dark:text-amber-400">
+        <p className="mt-1.5 text-[11px] text-caution">
           {t('notifications.simple.osBlocked')}
         </p>
       )}

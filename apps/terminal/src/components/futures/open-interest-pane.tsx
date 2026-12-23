@@ -201,7 +201,7 @@ export function OpenInterestPane() {
 
         {oiRows.map((row) => (
           <button
-            className="w-full border-b border-border/40 px-1.5 py-2 text-left last:border-0 hover:bg-well"
+            className="w-full px-1.5 py-2 text-left hover:bg-well"
             key={`${row.market}:${row.pair}`}
             onClick={() => openContract(row.market, row.pair)}
             type="button"
@@ -210,7 +210,7 @@ export function OpenInterestPane() {
               <span className="truncate font-mono text-[11px] font-semibold">
                 {row.base}
                 {showVenue && (
-                  <span className="ml-1.5 font-sans text-[10px] font-normal text-muted-foreground">
+                  <span className="ml-1.5 font-sans text-[11px] font-normal text-muted-foreground">
                     {row.venueLabel}
                   </span>
                 )}

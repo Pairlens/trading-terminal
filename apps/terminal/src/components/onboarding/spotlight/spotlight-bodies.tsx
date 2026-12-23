@@ -153,7 +153,7 @@ function CheckBadge({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        'absolute flex items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground',
+        'absolute flex items-center justify-center rounded-full bg-primary text-[11px] text-primary-foreground',
         className,
       )}
     >
@@ -209,7 +209,7 @@ export function StoryPointsVertical({
     <div className="mx-auto mt-1.5 flex w-full max-w-[460px] flex-col gap-0.5">
       {icons.map((icon, i) => (
         <div key={i} className="flex items-center gap-3 py-2 text-left">
-          <span className="flex size-8 flex-none items-center justify-center rounded-[9px] bg-[color-mix(in_oklch,var(--primary)_13%,transparent)] text-primary">
+          <span className="flex size-8 flex-none items-center justify-center rounded-pick bg-[color-mix(in_oklch,var(--primary)_13%,transparent)] text-primary">
             <PointGlyph icon={icon} size={17} />
           </span>
           <span className="text-[14.5px] text-foreground">{labels[i]}</span>
@@ -453,7 +453,7 @@ export function CountryPicker({
             <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">
               {c.name}
             </span>
-            <span className="flex-none font-mono text-[10.5px] tracking-[0.06em] text-muted-foreground">
+            <span className="flex-none font-mono text-[11px] tracking-[0.06em] text-muted-foreground">
               {c.code}
             </span>
             {value === c.code && (
@@ -589,16 +589,16 @@ function ThemePreview({ mode }: { mode: ColorMode }) {
     return (
       <ModePanel
         mode={mode}
-        className="relative h-[66px] w-full rounded-[10px]"
+        className="relative h-[66px] w-full rounded-chip"
       />
     )
   }
   return (
-    <span className="relative block h-[66px] w-full overflow-hidden rounded-[10px]">
-      <ModePanel mode="light" className="absolute inset-0 rounded-[10px]" />
+    <span className="relative block h-[66px] w-full overflow-hidden rounded-chip">
+      <ModePanel mode="light" className="absolute inset-0 rounded-chip" />
       <ModePanel
         mode="dark"
-        className="absolute inset-0 rounded-[10px]"
+        className="absolute inset-0 rounded-chip"
         style={{ clipPath: 'polygon(100% 0, 0 100%, 100% 100%)' }}
       />
     </span>
@@ -679,7 +679,7 @@ export function ThemePalettes({
 
   return (
     <div className="mx-auto flex w-full max-w-[600px] flex-col items-center gap-2.5">
-      <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
+      <span className="font-mono text-[11px] text-muted-foreground">
         {t('onboarding.themeStep.paletteTitle')}
       </span>
       {/* Eighteen bundled themes plus the stock look: three rows sit on stage,
@@ -844,7 +844,7 @@ export function AccountBenefits() {
     { Icon: WaypointsIcon, id: 'community' } as const,
   ]
   return (
-    <div className="flex flex-col gap-3 rounded-[14px] border border-border bg-card p-4">
+    <div className="flex flex-col gap-3 rounded-board border border-border bg-card p-4">
       {rows.map(({ Icon, id }) => (
         <div key={id} className="flex items-center gap-3">
           <span className="flex text-primary">

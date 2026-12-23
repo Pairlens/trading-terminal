@@ -12,13 +12,13 @@ export function TriggerStep(_props: NodeProps) {
   return (
     <div
       className={cn(
-        'w-[180px] rounded-lg border border-emerald-500/40 bg-card px-3 py-2.5',
+        'w-[180px] rounded-lg border border-transparent bg-card px-3 py-2.5',
         'shadow-sm shadow-emerald-500/10',
       )}
     >
       <div className="flex items-center gap-2">
-        <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/15">
-          <Play className="size-3.5 text-emerald-400" />
+        <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-up-wash">
+          <Play className="size-3.5 text-up" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate text-xs font-semibold text-foreground">
@@ -27,7 +27,7 @@ export function TriggerStep(_props: NodeProps) {
         </div>
         <Badge
           variant="outline"
-          className="border-emerald-500/30 text-[10px] text-emerald-400"
+          className="border-transparent text-[11px] text-up"
         >
           {t('workflows.steps.trigger.badge')}
         </Badge>

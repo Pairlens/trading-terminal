@@ -1,10 +1,13 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { RotateCw, SearchX } from 'lucide-react'
+import { RotateCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui/lib/utils'
-import { Button } from '@pairlens/ui/components/ui/button'
+import {
+  NoticePair,
+  PaneNotice,
+  PaneNoticeButton,
+} from '@/components/panes/pane-notice'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
 import { VenueAlternatives } from '@/components/layout/venue-alternatives'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -99,6 +102,7 @@ export function PaneDataUnavailable({
     return (
       <PaneDesktopOnly
         descriptionKey="layout.paneUnavailable.desktopOnlyDescription"
+        logo={current.iconUrl}
         titleKey="layout.paneUnavailable.desktopOnlyTitle"
       />
     )
@@ -112,78 +116,45 @@ export function PaneDataUnavailable({
     : pairKey
 
   return (
-    // `flex-1`, not just `h-full`: the parent is a flex ROW, so without it this
-    // box is only as wide as its content and `justify-center` centers nothing —
-    // the message sits pinned to the left edge of a wide pane.
-    <div
-      className={cn(
-        'flex min-h-0 flex-1 items-center justify-center',
-        compact ? 'h-full p-3' : 'p-6',
-      )}
+    <PaneNotice
+      art={<NoticePair>{label}</NoticePair>}
+      body={
+        isPrediction
+          ? t('layout.paneUnavailable.predictionDescription')
+          : isNft
+            ? t('layout.paneUnavailable.nftDescription')
+            : t('layout.paneUnavailable.description')
+      }
+      hushed={compact}
+      // Two keys rather than English's " on {venue}" tail: word order and case
+      // around the venue differ per language, so the sentence has to be
+      // translated whole.
+      title={
+        current
+          ? t('layout.paneUnavailable.title', {
+              pair: label,
+              venue: current.label,
+            })
+          : t('layout.paneUnavailable.titleAnyVenue', { pair: label })
+      }
     >
-      <div
-        className={cn('text-center', compact ? 'max-w-[15rem]' : 'max-w-xs')}
-      >
-        <SearchX
-          className={cn(
-            'mx-auto text-muted-foreground/40',
-            compact ? 'mb-2 size-5' : 'mb-3 size-8',
-          )}
+      {/* Retry, not "try another venue": dropping this session's verdict is
+          what makes the stream probe the venue again. */}
+      {isPrediction && (
+        <PaneNoticeButton onClick={() => clearVerdict(market, pairKey)}>
+          <RotateCw strokeWidth={2} />
+          {t('layout.paneUnavailable.retry')}
+        </PaneNoticeButton>
+      )}
+
+      {alternatives.length > 0 && (
+        <VenueAlternatives
+          onSelect={(next) => onSelectMarket?.(next)}
+          pairKey={pairKey}
+          venues={alternatives}
         />
-        {/* Two keys rather than English's " on {venue}" tail: word order and
-            case around the venue differ per language, so the sentence has to
-            be translated whole. */}
-        <p
-          className={cn(
-            'font-medium text-foreground',
-            compact ? 'text-xs' : 'text-sm',
-          )}
-        >
-          {current
-            ? t('layout.paneUnavailable.title', {
-                pair: label,
-                venue: current.label,
-              })
-            : t('layout.paneUnavailable.titleAnyVenue', { pair: label })}
-        </p>
-        <p
-          className={cn(
-            'mt-1 text-muted-foreground',
-            compact ? 'text-[10px] leading-snug' : 'text-xs',
-          )}
-        >
-          {isPrediction
-            ? t('layout.paneUnavailable.predictionDescription')
-            : isNft
-              ? t('layout.paneUnavailable.nftDescription')
-              : t('layout.paneUnavailable.description')}
-        </p>
-
-        {/* Retry, not "try another venue": dropping this session's verdict is
-            what makes the stream probe the venue again. Only where the pane
-            has room for a control — compact panes carry no CTA by design. */}
-        {isPrediction && !compact && (
-          <Button
-            className="mt-4 h-7 gap-1.5 px-2 text-xs"
-            onClick={() => clearVerdict(market, pairKey)}
-            size="sm"
-            variant="outline"
-          >
-            <RotateCw className="size-3.5" />
-            {t('layout.paneUnavailable.retry')}
-          </Button>
-        )}
-
-        {alternatives.length > 0 && (
-          <VenueAlternatives
-            className="mt-4"
-            onSelect={(next) => onSelectMarket?.(next)}
-            pairKey={pairKey}
-            venues={alternatives}
-          />
-        )}
-      </div>
-    </div>
+      )}
+    </PaneNotice>
   )
 }
 

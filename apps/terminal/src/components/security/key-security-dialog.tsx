@@ -122,7 +122,7 @@ export function KeySecurityDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-md">
         <DialogHeader className="shrink-0">
-          <div className="flex size-11 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 ring-inset dark:text-emerald-400">
+          <div className="flex size-11 items-center justify-center rounded-full bg-up-wash text-up ring-1 ring-up/20 ring-inset">
             <ShieldCheck className="size-5" />
           </div>
           <DialogTitle className="pt-1">
@@ -134,7 +134,7 @@ export function KeySecurityDialog({
         </DialogHeader>
 
         <div className="-mr-1 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
-          <div className="flex items-start gap-2 rounded-lg bg-emerald-500/10 px-3 py-2.5 text-[13px] leading-relaxed text-emerald-800 dark:text-emerald-200">
+          <div className="flex items-start gap-2 rounded-lg bg-up-wash px-3 py-2.5 text-[13px] leading-relaxed text-up">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
             <span>{status}</span>
           </div>
@@ -160,8 +160,8 @@ export function KeySecurityDialog({
           protection, not a fault, and a red block here would read as something
           being wrong with the user's setup.
         */}
-          <div className="space-y-1.5 rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2.5">
-            <p className="flex items-center gap-1.5 text-[13px] font-medium text-amber-700 dark:text-amber-300">
+          <div className="space-y-1.5 rounded-lg border border-transparent bg-well px-3 py-2.5">
+            <p className="flex items-center gap-1.5 text-[13px] font-medium text-caution">
               <TriangleAlert className="size-3.5 shrink-0" />
               {t('accounts.localOnly.limitsTitle')}
             </p>

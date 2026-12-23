@@ -16,6 +16,7 @@ import { ChartContextMenu } from './chart-context-menu'
 import { ChartDrawingProperties } from './chart-drawing-properties'
 import { ChartDrawingToolbar } from './chart-drawing-toolbar'
 import { ChartToolbar } from './chart-toolbar'
+import { PriceHeader } from './price-header'
 import { ReplayControls } from './replay-controls'
 import { IndicatorPicker } from './indicator-picker'
 import { IntelligenceStrip } from './intelligence-strip'
@@ -342,6 +343,11 @@ const ChartPaneInner = memo(function ChartPaneInner({
       tabIndex={-1}
       onPointerDown={() => containerRef.current?.focus()}
     >
+      <PriceHeader
+        pairKey={pairKey}
+        market={chartConfig.market}
+        isPrediction={predictionPrices}
+      />
       <ChartToolbar />
       {/* Backstop only: a venue that DECLARES `requiresDesktop` never gets
           here, because LayoutShell replaced the whole workspace before any

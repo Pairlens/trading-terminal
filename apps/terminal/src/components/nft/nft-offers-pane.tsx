@@ -155,7 +155,7 @@ function NftOffersInner({
                   <td className="max-w-[110px] truncate py-[3px] pr-3">
                     <OfferScope offer={offer} />
                   </td>
-                  <td className="py-[3px] pr-3 text-[10px] uppercase tracking-[.04em] text-muted-foreground">
+                  <td className="py-[3px] pr-3 text-[11px] text-muted-foreground">
                     {t(nftMarketplaceLabelKey(offer.marketplace))}
                   </td>
                   <td className="py-[3px] pr-3 text-muted-foreground">
@@ -196,18 +196,18 @@ function OfferScope({ offer }: { offer: NftOffer }) {
   const { t } = useTranslation()
 
   if (offer.tokenId) {
-    return <span className="text-[10.5px]">{formatTokenId(offer.tokenId)}</span>
+    return <span className="text-[11px]">{formatTokenId(offer.tokenId)}</span>
   }
   if (offer.trait) {
     const label = `${offer.trait.key}: ${offer.trait.value}`
     return (
-      <span className="text-[10.5px]" title={label}>
+      <span className="text-[11px]" title={label}>
         {label}
       </span>
     )
   }
   return (
-    <span className="text-[10.5px] text-muted-foreground">
+    <span className="text-[11px] text-muted-foreground">
       {t('nftOffers.scopeCollection')}
     </span>
   )

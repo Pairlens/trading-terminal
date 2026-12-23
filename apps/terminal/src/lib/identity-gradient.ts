@@ -16,7 +16,7 @@
  * The obvious implementation picks from a fixed palette of tinted classes, the
  * way `pair-avatar.tsx` does with eight. Eight is not many when a column holds
  * thirty rows, and a palette written as Tailwind classes cannot follow a theme:
- * `bg-amber-500/20` is the same amber on the paper theme and the infrared one.
+ * `bg-well` is the same amber on the paper theme and the infrared one.
  *
  * So the hash decides only the HUE, and lightness and chroma come from the
  * theme through `--identity-*` custom properties (see `styles.css`). Light mode

@@ -279,7 +279,7 @@ export function AddPaneDialog({
               <X className="size-3.5" />
             </button>
           )}
-          <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground">
+          <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
             {t('addPaneDialog.count', { count: visible.length })}
           </span>
         </div>
@@ -357,7 +357,7 @@ export function AddPaneDialog({
                     {entry.label}
                   </span>
                   {state.added && (
-                    <span className="shrink-0 rounded bg-well px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground">
+                    <span className="shrink-0 rounded bg-well px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                       {t('addPaneDialog.added')}
                     </span>
                   )}
@@ -405,7 +405,7 @@ function CategoryButton({
         type="button"
         onClick={onClick}
         className={cn(
-          'flex w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-xs transition-colors',
+          'flex w-full items-center gap-2 rounded-chip px-2 py-1.5 text-left text-xs transition-colors',
           active
             ? 'bg-well font-medium text-foreground'
             : 'text-muted-foreground hover:bg-well hover:text-foreground',
@@ -413,7 +413,7 @@ function CategoryButton({
       >
         <Icon className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        <span className="shrink-0 font-mono text-[10px] tabular-nums opacity-60">
+        <span className="shrink-0 font-mono text-[11px] tabular-nums opacity-60">
           {count}
         </span>
       </button>
@@ -460,7 +460,7 @@ function PaneDetail({
               {entry.label}
             </h3>
             {entry.def.requiredAccessLevel && (
-              <Badge variant="secondary" className="text-[9px]">
+              <Badge variant="secondary" className="text-[11px]">
                 {entry.def.requiredAccessLevel}
               </Badge>
             )}
@@ -474,7 +474,7 @@ function PaneDetail({
 
         {requirements.length > 0 && (
           <div>
-            <p className="font-mono text-[9.5px] font-semibold uppercase tracking-[.16em] text-muted-foreground">
+            <p className="font-mono text-[11px] font-semibold text-muted-foreground">
               {t('addPaneDialog.needs.title')}
             </p>
             <ul className="mt-1.5 space-y-1">
@@ -510,7 +510,7 @@ function PaneDetail({
       </div>
 
       <div className="flex shrink-0 items-center justify-between gap-3 border-t px-4 py-2.5">
-        <span className="min-w-0 truncate text-[10.5px] text-muted-foreground">
+        <span className="min-w-0 truncate text-[11px] text-muted-foreground">
           {state.added
             ? t('addPaneDialog.alreadyOnBoard')
             : state.desktopOnly

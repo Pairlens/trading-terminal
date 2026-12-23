@@ -153,12 +153,12 @@ function NftSalesInner({
                 <td className="py-[3px] pr-3 text-right">
                   <div>{formatNftPrice(sale.price, sale.priceCurrency)}</div>
                   {sale.priceUsd != null && (
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-[11px] text-muted-foreground">
                       {formatNftUsd(sale.priceUsd)}
                     </div>
                   )}
                 </td>
-                <td className="py-[3px] pr-3 text-[10px] uppercase tracking-[.04em] text-muted-foreground">
+                <td className="py-[3px] pr-3 text-[11px] text-muted-foreground">
                   {t(nftMarketplaceLabelKey(sale.marketplace))}
                 </td>
                 <td className="py-[3px] pr-3 text-muted-foreground">

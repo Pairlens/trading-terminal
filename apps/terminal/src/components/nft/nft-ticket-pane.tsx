@@ -56,7 +56,7 @@ import {
 import type { NftChain, NftListing } from '@pairlens/shared/nft-types'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
-import { TradeConfirmButton } from '@/components/terminal/trade-confirm-button'
+import { OrderButton } from '@/components/terminal/order-button/order-button'
 import {
   NFT_NO_VALUE,
   NftPaneFallback,
@@ -253,8 +253,8 @@ function NftTicketInner({
     (intent !== 'sweep' || asks.length > 0) &&
     (intent !== 'accept' || bestBid !== null)
 
-  const submit = async () => {
-    if (!canSubmit || !wallet || orderPrice === null) return
+  const submit = async (): Promise<boolean> => {
+    if (!canSubmit || !wallet || orderPrice === null) return false
     setSubmitting(true)
     try {
       const result = await placeOrder({
@@ -287,6 +287,7 @@ function NftTicketInner({
         })
         if (wantsQuantity) setQuantity('1')
         if (wantsPrice) setPrice('')
+        return true
       } else {
         toast.error(t('terminal.trade.orderRejected'), {
           description: result.error ?? t('common.unknownError'),
@@ -297,6 +298,7 @@ function NftTicketInner({
     } finally {
       setSubmitting(false)
     }
+    return false
   }
 
   return (
@@ -319,7 +321,7 @@ function NftTicketInner({
         ))}
       </div>
 
-      <p className="shrink-0 text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="shrink-0 text-[11px] leading-relaxed text-muted-foreground">
         {t(INTENT_MAPPING_KEYS[intent])}
       </p>
 
@@ -419,14 +421,15 @@ function NftTicketInner({
         </p>
       )}
 
-      <TradeConfirmButton
-        busy={submitting}
-        busyLabel={t('nftTicket.placing')}
+      <OrderButton
+        className="shrink-0"
         disabled={!canSubmit}
         holdMs={tradeHoldMs(true)}
         label={t(INTENT_LABEL_KEYS[intent])}
-        onConfirm={() => void submit()}
-        side={side}
+        onConfirm={submit}
+        sentLabel={t('terminal.trade.sentTo', { venue: 'OpenSea' })}
+        tone={side}
+        waitLabel={t('nftTicket.placing')}
       />
     </div>
   )
@@ -441,7 +444,7 @@ function Field({
 }) {
   return (
     <label className="flex items-center gap-2">
-      <span className="w-[74px] shrink-0 font-mono text-[9.5px] font-semibold uppercase tracking-[.14em] text-muted-foreground">
+      <span className="w-[74px] shrink-0 font-mono text-[11px] font-semibold text-muted-foreground">
         {label}
       </span>
       <span className="min-w-0 flex-1">{children}</span>

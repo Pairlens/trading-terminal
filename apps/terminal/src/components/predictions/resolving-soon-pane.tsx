@@ -105,7 +105,7 @@ export function ResolvingSoonPane() {
         const urgent = row.endMs - Date.now() < URGENT_MS
         return (
           <button
-            className="flex w-full items-center gap-2.5 rounded-sm border-b border-border/40 px-1.5 py-1.5 text-left transition-colors last:border-0 hover:bg-accent/40"
+            className="flex w-full items-center gap-2.5 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-accent/40"
             key={row.key}
             onClick={() => {
               if (!row.outcome) return
@@ -134,7 +134,7 @@ export function ResolvingSoonPane() {
               </span>
               <span
                 className={cn(
-                  'mt-0.5 block font-mono text-[10px] tabular-nums',
+                  'mt-0.5 block font-mono text-[11px] tabular-nums',
                   urgent ? 'text-[var(--chart-4)]' : 'text-muted-foreground',
                 )}
               >

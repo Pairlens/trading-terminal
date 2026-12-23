@@ -144,7 +144,7 @@ export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
     () => (
       <>
         <button
-          className="pl-press flex h-[30px] items-center gap-1 rounded-[9px] bg-[color:var(--pl-wash-strong)] px-2.5 font-mono text-[11.5px] text-muted-foreground"
+          className="pl-press flex h-[30px] items-center gap-1 rounded-pick bg-[color:var(--pl-wash-strong)] px-2.5 font-mono text-[11.5px] text-muted-foreground"
           onClick={() => setGroupingOpen((open) => !open)}
           type="button"
           {...PRESS}
@@ -154,7 +154,7 @@ export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
         </button>
         <button
           className={cn(
-            'pl-press h-[30px] rounded-[9px] px-2.5 text-[11.5px] font-medium',
+            'pl-press h-[30px] rounded-pick px-2.5 text-[11.5px] font-medium',
             isAuto
               ? 'bg-[color:var(--pl-wash-heavy)] text-foreground'
               : 'bg-[color:var(--pl-wash-strong)] text-muted-foreground',
@@ -179,7 +179,7 @@ export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
     >
       <div className="flex h-full flex-col" ref={bodyRef}>
         {/* Column header */}
-        <div className="grid h-[26px] shrink-0 grid-cols-3 items-center border-b border-border px-4 text-[10px] font-medium uppercase tracking-[0.05em] text-muted-foreground">
+        <div className="grid h-[26px] shrink-0 grid-cols-3 items-center border-b border-border px-4 text-[11px] font-medium text-muted-foreground">
           <span>{t('terminal.columns.price')}</span>
           <button
             aria-label={`${t('terminal.columns.size')} / ${t('terminal.columns.value')}`}
@@ -187,7 +187,7 @@ export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
             className={cn(
               // `-mr-2` pays back the padding so the label still ends on the
               // column edge the sizes below are right-aligned to.
-              'pl-press relative -mr-2 flex h-[22px] items-center justify-self-end rounded-[7px] px-2 uppercase',
+              'pl-press relative -mr-2 flex h-[22px] items-center justify-self-end rounded-[7px] px-2',
               // Thumb-sized without moving the header: the hit area reaches
               // down into the first ask row, which is not tappable.
               "after:absolute after:inset-x-0 after:-bottom-[18px] after:top-0 after:content-['']",
@@ -340,13 +340,13 @@ function SideEmpty({
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1 px-8 text-center">
-      <span className="font-mono text-[11.5px] uppercase tracking-[.11em] text-muted-foreground">
+      <span className="font-mono text-[11.5px] text-muted-foreground">
         {side === 'asks'
           ? t('terminal.orderbook.noAsks')
           : t('terminal.orderbook.noBids')}
       </span>
       {prediction && (
-        <span className="text-[12px] leading-snug text-muted-foreground/70">
+        <span className="text-[12px] leading-snug text-muted-foreground">
           {side === 'asks'
             ? t('terminal.orderbook.noAsksPrediction')
             : t('terminal.orderbook.noBidsPrediction')}

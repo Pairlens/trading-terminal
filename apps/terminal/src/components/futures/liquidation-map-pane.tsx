@@ -325,7 +325,7 @@ export function LiquidationMapPane() {
             >
               {sources.map((venue) => (
                 <ToggleGroupItem
-                  className="h-6 px-1.5 text-[10px]"
+                  className="h-6 px-1.5 text-[11px]"
                   key={venue}
                   value={venue}
                 >
@@ -358,7 +358,7 @@ export function LiquidationMapPane() {
             >
               {LIQUIDATION_WINDOWS.map((hours) => (
                 <ToggleGroupItem
-                  className="h-6 px-1.5 font-mono text-[10px]"
+                  className="h-6 px-1.5 font-mono text-[11px]"
                   key={hours}
                   value={String(hours)}
                 >
@@ -809,7 +809,7 @@ function LiquidationMapChart({
       </div>
 
       <footer className="shrink-0 pt-1">
-        <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
           {clusters.isLoading
             ? t('liquidationMap.clustersLoadingCaption')
             : emptyWindow

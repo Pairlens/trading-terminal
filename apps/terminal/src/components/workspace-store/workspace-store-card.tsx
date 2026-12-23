@@ -31,7 +31,7 @@ const READINESS_DOT: Record<
     fallback: 'Ready to use',
   },
   'needs-enable': {
-    className: 'bg-amber-500',
+    className: 'bg-caution',
     key: 'workspaceStore.readinessDot.needsEnable',
     fallback: 'Some plugins disabled',
   },
@@ -95,7 +95,7 @@ export function WorkspaceStoreCard({
       >
         <WorkspaceLayoutPreview layout={template.layout} className="h-full" />
         {template.featured && (
-          <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full border border-border/50 bg-background/50 px-2 py-0.5 text-[10px] font-medium text-amber-500 backdrop-blur-sm">
+          <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full border border-border/50 bg-background/50 px-2 py-0.5 text-[11px] font-medium text-caution backdrop-blur-sm">
             <Sparkles className="size-2.5" />
             {t('workspaceStore.featuredBadge', 'Featured')}
           </span>
@@ -114,7 +114,7 @@ export function WorkspaceStoreCard({
           <TooltipContent>{t(dot.key, dot.fallback)}</TooltipContent>
         </Tooltip>
         {isCommunity && (
-          <div className="absolute bottom-2 left-3 flex items-center gap-2.5 text-[10px] text-muted-foreground">
+          <div className="absolute bottom-2 left-3 flex items-center gap-2.5 text-[11px] text-muted-foreground">
             <span className="inline-flex max-w-[90px] items-center gap-1">
               <Users className="size-3 shrink-0" />
               <span className="truncate">{template.author}</span>
@@ -138,7 +138,7 @@ export function WorkspaceStoreCard({
                 aria-label={t('workspaceStore.community.favorite', 'Favorite')}
                 className={cn(
                   'inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-well disabled:opacity-50',
-                  faved && 'text-rose-500',
+                  faved && 'text-down',
                 )}
               >
                 <Heart className={cn('size-3', faved && 'fill-current')} />
@@ -159,7 +159,7 @@ export function WorkspaceStoreCard({
       <p className="mt-2 truncate text-[13px] font-semibold text-foreground">
         {templateName(t, template)}
       </p>
-      <p className="truncate text-[11px] text-muted-foreground/80">
+      <p className="truncate text-[11px] text-muted-foreground">
         {templateTagline(t, template)}
       </p>
     </div>

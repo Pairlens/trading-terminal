@@ -124,7 +124,7 @@ function SectorPeersPaneInner({
           members it found and which one is pinned on top. No rule under it,
           the 8px of air is the separation. */}
       <div className="shrink-0 pb-2">
-        <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
           {t('sectorPeers.subtitle', {
             sector: t(`markets.category.${category}`),
             total: rows.length,
@@ -185,7 +185,7 @@ function PeerLink({
     <Link
       {...chartLinkProps(target)}
       className={cn(
-        'flex items-center gap-2 border-b border-border/40 px-1.5 py-1.5 transition-colors last:border-b-0 hover:bg-accent/40',
+        'flex items-center gap-2 px-1.5 py-1.5 transition-colors hover:bg-accent/40',
         active &&
           '[background-color:color-mix(in_oklch,var(--primary)_7%,transparent)]',
       )}
@@ -195,7 +195,7 @@ function PeerLink({
         logoUrl={row.logoUrl}
         assetClass="crypto"
         size="sm"
-        className="size-[18px] text-[8px]"
+        className="size-[18px] text-[11px]"
       />
       <span
         className={cn(
@@ -214,7 +214,7 @@ function PeerLink({
         className={cn(
           'w-14 shrink-0 text-right font-mono text-[11px] tabular-nums',
           row.changePct === null
-            ? 'text-muted-foreground/50'
+            ? 'text-muted-foreground'
             : up
               ? 'text-up'
               : 'text-down',

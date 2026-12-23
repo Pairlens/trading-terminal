@@ -281,7 +281,7 @@ export function PoolMapPane() {
                   restored from the last visit and a live read is in flight.
                   Neither is a loading state, and neither may look like one. */}
               {deepening || revalidating ? (
-                <span className="ml-2 text-muted-foreground/70">
+                <span className="ml-2 text-muted-foreground">
                   {deepening ? t('poolMap.deepening') : t('poolMap.refreshing')}
                 </span>
               ) : null}
@@ -532,7 +532,7 @@ function PoolRow({
       onDoubleClick={() => target && void navigate(target)}
       aria-selected={selected}
       className={cn(
-        'cursor-pointer border-b border-border/40 text-xs transition-colors hover:bg-well',
+        'cursor-pointer text-xs transition-colors hover:bg-well',
         selected && 'bg-primary/10',
       )}
     >
@@ -542,7 +542,7 @@ function PoolRow({
             <span className="block truncate font-mono text-xs">
               {pool.name}
             </span>
-            <span className="block truncate text-[10px] text-muted-foreground">
+            <span className="block truncate text-[11px] text-muted-foreground">
               {pool.dexName}
             </span>
           </span>
@@ -583,7 +583,7 @@ function PoolRow({
               fraction={peakRatio > 0 ? ratio / peakRatio : 0}
               tone={ratio >= 1 ? 'up' : 'muted'}
             />
-            <span className="w-10 shrink-0 text-right font-mono text-[10px] [font-variant-numeric:tabular-nums]">
+            <span className="w-10 shrink-0 text-right font-mono text-[11px] [font-variant-numeric:tabular-nums]">
               {t('poolMap.turnoverValue', { value: ratio.toFixed(1) })}
             </span>
           </div>

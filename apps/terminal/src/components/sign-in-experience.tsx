@@ -173,7 +173,7 @@ export function SignInExperience({
         </span>
         <span
           key={phase}
-          className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground"
+          className="font-mono text-[11px] text-muted-foreground"
           style={{ animation: 'pl-si-fade .35s ease-out both' }}
         >
           {t(`signIn.phase.${phase}`)}
@@ -500,7 +500,7 @@ export function SignInExperience({
           ))}
         <LegalNotice
           kind="signIn"
-          className="max-w-[46ch] text-center text-muted-foreground/70"
+          className="max-w-[46ch] text-center text-muted-foreground"
         />
       </div>
     </div>

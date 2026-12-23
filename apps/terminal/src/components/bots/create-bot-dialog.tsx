@@ -529,7 +529,7 @@ function GroupLabel({
   return (
     <span
       className={cn(
-        'text-[10px] font-semibold uppercase tracking-wider text-muted-foreground',
+        'text-[11px] font-semibold text-muted-foreground',
         className,
       )}
     >
@@ -591,7 +591,7 @@ function ScriptOption({
       </span>
       <span className="ml-auto flex shrink-0 items-center gap-1.5">
         {strategy?.allowShort && (
-          <Badge variant="outline" className="text-[10px] uppercase">
+          <Badge variant="outline" className="text-[11px]">
             {t('botsPage.allowsShort')}
           </Badge>
         )}
@@ -652,7 +652,7 @@ function TemplateOption({
           {template.chips.map((chip) => (
             <span
               key={chip}
-              className="rounded border border-border/70 bg-well px-1.5 py-px font-mono text-[9.5px] uppercase tracking-wide text-muted-foreground"
+              className="rounded border border-border/70 bg-well px-1.5 py-px font-mono text-[11px] text-muted-foreground"
             >
               {chip}
             </span>

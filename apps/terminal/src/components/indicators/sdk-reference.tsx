@@ -260,7 +260,7 @@ export function SdkReferenceDialog({
                 <section key={group.id}>
                   <h3
                     className={cn(
-                      'bg-background/95 text-muted-foreground sticky top-0 z-10 px-4 py-1.5 text-[11px] font-medium tracking-wider uppercase backdrop-blur-sm',
+                      'bg-background/95 text-muted-foreground sticky top-0 z-10 px-4 py-1.5 text-[11px] font-medium backdrop-blur-sm',
                       group.kind !== 'ta' && 'font-mono normal-case',
                     )}
                   >
@@ -288,7 +288,7 @@ export function SdkReferenceDialog({
 
 function RailHeading({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-muted-foreground mt-2 px-2 pt-1.5 pb-0.5 text-[11px] font-medium tracking-wider uppercase">
+    <div className="text-muted-foreground mt-2 px-2 pt-1.5 pb-0.5 text-[11px] font-medium">
       {children}
     </div>
   )

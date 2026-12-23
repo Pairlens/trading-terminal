@@ -132,7 +132,7 @@ function WorkspaceSpotlight({
         />
         <div
           key={template.id}
-          className="pl-store-heroin relative w-[380px] rounded-[14px] bg-card/80 p-3 shadow-lg backdrop-blur-sm"
+          className="pl-store-heroin relative w-[380px] rounded-board bg-card/80 p-3 shadow-lg backdrop-blur-sm"
         >
           <WorkspaceLayoutPreview
             layout={template.layout}
@@ -157,7 +157,7 @@ function WorkspaceSpotlight({
         className="pl-store-heroin relative z-10 flex h-full max-w-[58%] flex-col justify-center px-[52px] max-lg:max-w-full"
       >
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-primary">
+          <span className="font-mono text-[11px] font-semibold text-primary">
             {t('workspaceStore.spotlight', 'Spotlight')}
           </span>
           <span className="size-[5px] rounded-full bg-primary" />
@@ -255,7 +255,7 @@ function FacetGroup<T extends string>({
   const { t } = useTranslation()
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 w-14 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="mr-1 w-14 shrink-0 font-mono text-[11px] font-semibold text-muted-foreground">
         {label}
       </span>
       <button
@@ -757,7 +757,7 @@ export function WorkspaceStore({
         <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 w-14 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <span className="mr-1 w-14 shrink-0 font-mono text-[11px] font-semibold text-muted-foreground">
                 {t('workspaceStore.source.label', 'Source')}
               </span>
               {(
@@ -823,7 +823,7 @@ export function WorkspaceStore({
         {filtering ? (
           filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
-              <span className="flex size-12 items-center justify-center rounded-[14px] bg-card text-muted-foreground">
+              <span className="flex size-12 items-center justify-center rounded-board bg-card text-muted-foreground">
                 <LayoutTemplate className="size-5" />
               </span>
               <p className="font-display text-xl font-semibold">

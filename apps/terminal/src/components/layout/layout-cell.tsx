@@ -104,8 +104,8 @@ const ZONE_LABEL_KEY: Record<Zone, string> = {
 }
 
 const ACTIVE_ZONE =
-  'flex flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed border-primary/60 bg-primary/15 text-primary animate-in fade-in zoom-in-95 duration-150'
-const GHOST_ZONE = 'rounded-[10px] bg-well animate-in fade-in duration-150'
+  'flex flex-col items-center justify-center gap-1 rounded-chip border border-dashed border-primary/60 bg-primary/15 text-primary animate-in fade-in zoom-in-95 duration-150'
+const GHOST_ZONE = 'rounded-chip bg-well animate-in fade-in duration-150'
 
 /** Shared visual for a highlighted drop/placement zone. Identical between
  * drag-to-move and click-to-place so the two flows feel like one. */

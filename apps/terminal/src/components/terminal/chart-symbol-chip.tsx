@@ -16,7 +16,7 @@
  * promise one level up), the pane header badges the pinned symbol, and "Follow
  * the board" hands the pane back.
  */
-import { useCallback, useContext, useState } from 'react'
+import { useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, Link2, Search } from 'lucide-react'
 
@@ -37,6 +37,7 @@ import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
 import { PairSearchResults } from '@/components/pair-picker/pair-search-results'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
+import { LayoutContext } from '@/lib/layout/context'
 import { PaneContext } from '@/lib/layout/pane-context'
 import { track } from '@/lib/analytics-events'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -54,6 +55,18 @@ function chipAssetClass(pairKey: string): string | undefined {
     : undefined
 }
 
+/** How many charts are on this board. Zero where there is no board. */
+function useChartPaneCount(): number {
+  const board = useContext(LayoutContext)
+  return useMemo(() => {
+    if (!board) return 0
+    return board.layout.columns
+      .flatMap((column) => column.cells)
+      .flatMap((cell) => cell.panes)
+      .filter((p) => p.type === 'chart').length
+  }, [board])
+}
+
 /**
  * Rendered by the chart toolbar. Returns null outside a pane — the phone
  * mounts the chart without one, and there is nothing to pin there.
@@ -69,6 +82,7 @@ export function ChartSymbolChip() {
     {},
   )
   const { markets, defaultMarket } = useAvailableMarkets()
+  const chartCount = useChartPaneCount()
 
   const resolved = pane?.resolvedPair ?? null
   const source = pane?.pairSource ?? null
@@ -119,6 +133,10 @@ export function ChartSymbolChip() {
   )
 
   if (!pane || !resolved) return null
+  // One chart that follows the board is of what the page is of, and the price
+  // over it says so in 42px. The chip earns its place once there is a second
+  // chart, or once this one was pointed somewhere else.
+  if (!pinned && chartCount < 2) return null
 
   const [base = '', quote = ''] = resolved.pairKey.split('-')
   const assetClass = chipAssetClass(resolved.pairKey)
@@ -136,7 +154,7 @@ export function ChartSymbolChip() {
                   // of room, and what a chart is OF is the last thing that
                   // may be given up — squeezed with the rest it collapsed
                   // to a bare chevron.
-                  className="flex h-6 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs font-medium outline-hidden select-none hover:bg-well aria-expanded:bg-well"
+                  className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-pick px-2 text-[13px] font-medium outline-hidden select-none hover:bg-well focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-raised"
                   aria-label={t('chart.symbolChip.aria')}
                 />
               }
@@ -158,11 +176,11 @@ export function ChartSymbolChip() {
           {pinned && (
             // The one thing a glance has to answer on a four-chart board:
             // which of these still follows the bar above them.
-            <span className="rounded-[3px] bg-well px-1 text-[9.5px] leading-[14px] text-muted-foreground">
+            <span className="rounded-[3px] bg-well px-1 text-[11px] leading-[14px] text-muted-foreground">
               {t('chart.symbolChip.pinnedBadge')}
             </span>
           )}
-          <ChevronDown className="size-3 shrink-0 text-muted-foreground/55" />
+          <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
         </TooltipTrigger>
         <TooltipContent>{t('chart.symbolChip.tooltip')}</TooltipContent>
       </Tooltip>
@@ -181,7 +199,7 @@ export function ChartSymbolChip() {
           </div>
           {markets.length > 1 && (
             <div className="mt-2 flex items-start gap-1.5">
-              <span className="py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground/50">
+              <span className="py-0.5 text-[11px] text-muted-foreground">
                 {t('layout.panePicker.market')}
               </span>
               <div className="flex max-h-16 min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto">
@@ -216,7 +234,7 @@ export function ChartSymbolChip() {
 
         <div className="border-t px-3 py-2">
           {source === 'variable' ? (
-            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
+            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <Link2 className="size-3" />
               {t('chart.symbolChip.boundTo', {
                 variable: pane.boundVariableLabel ?? pane.boundVariableName,
@@ -232,7 +250,7 @@ export function ChartSymbolChip() {
               {t('chart.symbolChip.followBoard')}
             </button>
           ) : (
-            <p className="text-[11px] leading-tight text-muted-foreground/60">
+            <p className="text-[11px] leading-tight text-muted-foreground">
               {t('chart.symbolChip.followingBoard')}
             </p>
           )}

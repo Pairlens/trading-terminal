@@ -710,7 +710,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
         // the header the shell draws. The 6px this used to carry indented
         // every row against that title, and it took the hover fill and the
         // rule with it.
-        'group flex cursor-pointer items-center gap-1.5 border-b border-border/40 py-1.5 transition-colors hover:[background-color:color-mix(in_oklch,var(--primary)_8%,transparent)]',
+        'group flex cursor-pointer items-center gap-1.5 py-1.5 transition-colors hover:[background-color:color-mix(in_oklch,var(--primary)_8%,transparent)]',
         isActive &&
           '[background-color:color-mix(in_oklch,var(--primary)_10%,transparent)]',
       )}
@@ -776,7 +776,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
             <span className="inline-block h-3 w-14 animate-pulse rounded bg-well" />
           )}
         </span>
-        <span className="flex items-center gap-1 text-[9px] uppercase leading-none text-muted-foreground/60">
+        <span className="flex items-center gap-1 text-[11px] leading-none text-muted-foreground">
           {displayChange != null && (
             <span
               className={cn(

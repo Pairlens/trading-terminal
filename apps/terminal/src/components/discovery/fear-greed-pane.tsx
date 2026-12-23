@@ -151,7 +151,7 @@ export function FearGreedPane() {
             />
           </div>
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
           <span>
             <span className="@xs/pane:hidden">{t('fearGreed.fear')}</span>
             <span className="hidden @xs/pane:inline">

@@ -12,11 +12,11 @@ import './store.css'
  * needs. Both storefronts run their content the full height of the frame and
  * let the top bar hover over it (see `StoreCanvas`), so the two numbers that
  * used to be implied by the flex column — where the scroll starts, where a
- * product sheet starts — have to be written down. `HEADER_BAR`'s `h-11` is the
+ * product sheet starts — have to be written down. `HEADER_BAR`'s `h-[50px]` is the
  * source; `store/__tests__/store-chrome.test.ts` fails if they drift apart.
  */
-export const STORE_BAR_PAD = 'pt-11'
-export const STORE_BAR_OFFSET = 'top-11'
+export const STORE_BAR_PAD = 'pt-[50px]'
+export const STORE_BAR_OFFSET = 'top-[50px]'
 
 /** Shared-element morph timing (poster card → product-page visual). */
 export const POSTER_MORPH = {
@@ -58,7 +58,7 @@ export function StoreSearchChip({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-[26px] w-[196px] rounded-[10px] border-0 bg-card pl-[29px] pr-[26px] text-xs text-foreground shadow-none outline-hidden transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
+        className="h-[26px] w-[196px] rounded-chip border-0 bg-card pl-[29px] pr-[26px] text-xs text-foreground shadow-none outline-hidden transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
       />
       {value && (
         <button
@@ -77,7 +77,7 @@ export function StoreSearchChip({
 /**
  * A storefront, under a bar that is part of it.
  *
- * Every other page in the terminal stacks its bar above its ground: 44px of
+ * Every other page in the terminal stacks its bar above its ground: 50px of
  * chrome, then the board hanging off it. A store is not a board. It opens on
  * a 400px hero with its own light in it, and stacking a flat `--background`
  * strip on top of that read as a strip of some other product pasted over the
@@ -85,7 +85,7 @@ export function StoreSearchChip({
  * atmosphere did not reach.
  *
  * So here the bar hovers instead. The content runs the full height of the
- * frame, the aurora with it, and the bar floats over the top 44px with
+ * frame, the aurora with it, and the bar floats over the top 50px with
  * nothing behind it: at rest you are looking straight through it at the same
  * glow the hero is lit by. Its chips are solid `--card`, so they hold their
  * own against whatever drifts underneath.
@@ -131,13 +131,13 @@ export function StoreCanvas({
         {/* The board's own inset — 10px from three edges, none from the top —
             plus the height of the bar the content now runs under, so at rest
             the hero's top edge lands exactly where a workspace column's does. */}
-        <div className={cn('px-2.5 pb-2.5', STORE_BAR_PAD)}>{children}</div>
+        <div className={cn('pr-2.5 pb-2.5', STORE_BAR_PAD)}>{children}</div>
       </div>
 
       <div
         aria-hidden
         className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 z-20 h-11 rounded-b-[14px] bg-background/72 backdrop-blur-[14px] transition-opacity duration-300',
+          'pointer-events-none absolute inset-x-0 top-0 z-20 h-[50px] rounded-b-board bg-background/72 backdrop-blur-[14px] transition-opacity duration-300',
           scrolled ? 'opacity-100' : 'opacity-0',
         )}
       />
@@ -198,7 +198,7 @@ export function SectionEyebrow({
   return (
     <span
       className={cn(
-        'font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground',
+        'font-mono text-[11px] font-semibold text-muted-foreground',
         className,
       )}
     >
@@ -232,7 +232,7 @@ export function StoreShelf({
         <div className="flex items-baseline gap-2.5">
           <SectionEyebrow>{label}</SectionEyebrow>
           {subLabel && (
-            <span className="text-[11px] text-muted-foreground/60">
+            <span className="text-[11px] text-muted-foreground">
               {subLabel}
             </span>
           )}

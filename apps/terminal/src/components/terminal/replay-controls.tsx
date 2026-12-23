@@ -35,7 +35,7 @@ export function ReplayControls() {
 
   return (
     <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-lg border border-border/60 bg-background/95 px-2 py-1 shadow-lg backdrop-blur">
-      <span className="px-1 font-mono text-[11px] uppercase tracking-wide text-amber-500">
+      <span className="px-1 font-mono text-[11px] text-caution">
         {t('chart.replay.title')}
       </span>
 

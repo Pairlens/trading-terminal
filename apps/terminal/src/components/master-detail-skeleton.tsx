@@ -154,10 +154,7 @@ function DetailBody() {
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
         <div className="grid grid-cols-4 gap-3">
           {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="flex flex-col gap-2 rounded-lg bg-well p-3"
-            >
+            <div key={i} className="flex flex-col gap-2 rounded-lg bg-well p-3">
               <Skeleton className={cn('h-2.5 w-14', BAR)} />
               <Skeleton className={cn('h-4 w-20', BAR)} />
             </div>

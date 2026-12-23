@@ -346,7 +346,7 @@ function ViewToggle({
         <button
           aria-pressed={option === value}
           className={cn(
-            'rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors',
+            'rounded-[5px] px-1.5 py-0.5 font-mono text-[11px] transition-colors',
             option === value
               ? 'bg-card text-foreground'
               : 'text-muted-foreground hover:text-foreground',
@@ -408,7 +408,7 @@ function AssetSwitcher({
 }
 
 const assetChipClass =
-  'shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground'
+  'shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground'
 const assetChipActiveClass = 'bg-accent text-foreground'
 
 /**
@@ -443,10 +443,10 @@ function FocusHeading({ row }: { row: UpDownRow }) {
       <span className="font-mono text-[12px] font-semibold">
         {row.meta.asset}
       </span>
-      <span className="rounded-sm bg-well px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+      <span className="rounded-sm bg-well px-1 font-mono text-[11px] text-muted-foreground">
         {t(`cryptoUpDown.horizon.${row.meta.horizon}`)}
       </span>
-      <span className="truncate text-[10px] text-muted-foreground">
+      <span className="truncate text-[11px] text-muted-foreground">
         {row.venueLabel}
       </span>
     </div>
@@ -476,7 +476,7 @@ function HorizonFilter({
       {options.map(([option, label]) => (
         <button
           className={cn(
-            'rounded-md px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors',
+            'rounded-md px-1.5 py-0.5 font-mono text-[11px] transition-colors',
             option === value
               ? 'bg-accent text-foreground'
               : 'text-muted-foreground hover:text-foreground',
@@ -498,7 +498,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
 
   return (
     <tr
-      className="cursor-pointer border-b border-border/40 transition-colors last:border-0 hover:bg-accent/40"
+      className="cursor-pointer transition-colors hover:bg-accent/40"
       onClick={onOpen}
     >
       <td className="py-1.5 pr-3">
@@ -506,11 +506,11 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
           <span className="font-mono text-[11px] font-semibold">
             {row.meta.asset}
           </span>
-          <span className="rounded-sm bg-well px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+          <span className="rounded-sm bg-well px-1 font-mono text-[11px] text-muted-foreground">
             {t(`cryptoUpDown.horizon.${row.meta.horizon}`)}
           </span>
         </div>
-        <div className="truncate text-[10px] text-muted-foreground">
+        <div className="truncate text-[11px] text-muted-foreground">
           {row.venueLabel}
         </div>
       </td>
@@ -617,7 +617,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
  */
 function Missing({ state }: { state: UpDownRow['referenceState'] }) {
   return (
-    <span className="text-muted-foreground/60">
+    <span className="text-muted-foreground">
       {state === 'pending' ? '···' : '–'}
     </span>
   )

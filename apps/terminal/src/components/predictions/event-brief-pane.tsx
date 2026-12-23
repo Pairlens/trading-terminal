@@ -138,7 +138,7 @@ function Brief({ context }: { context: PredictionEventContext }) {
       )}
 
       <div className="flex items-center justify-between gap-2 pb-1 pt-2">
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-[11px] text-muted-foreground">
           {t('eventBrief.criteria')}
         </p>
         {documented.length > 1 && (
@@ -291,7 +291,7 @@ function Fact({
       <p className={cn('truncate font-mono tabular-nums', valueClass)}>
         {value}
         {sub && (
-          <span className="ml-1 font-sans text-[10px] text-muted-foreground">
+          <span className="ml-1 font-sans text-[11px] text-muted-foreground">
             {sub}
           </span>
         )}

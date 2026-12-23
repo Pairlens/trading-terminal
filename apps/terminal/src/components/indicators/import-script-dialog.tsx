@@ -304,7 +304,7 @@ export function ImportScriptDialog({
                           <div className="truncate text-sm">
                             {entry.descriptor.meta.title}
                           </div>
-                          <div className="truncate text-[10px] text-muted-foreground">
+                          <div className="truncate text-[11px] text-muted-foreground">
                             {entry.providerName}
                           </div>
                         </div>

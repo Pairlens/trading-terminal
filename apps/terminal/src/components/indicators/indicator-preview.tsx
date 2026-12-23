@@ -136,7 +136,7 @@ function ErrorPanel({
       <span className="text-xs font-semibold text-destructive">
         {t('indicatorsPage.errorTitle')}
       </span>
-      <ScrollArea className="min-h-0 flex-1 rounded-[10px] bg-destructive/5">
+      <ScrollArea className="min-h-0 flex-1 rounded-chip bg-destructive/5">
         <pre className="p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-destructive">
           {error.traceback?.trim() || error.message}
         </pre>

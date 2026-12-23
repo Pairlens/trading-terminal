@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import {
-  ChevronDown,
+  ChevronRight,
   Eraser,
   History,
   MousePointer2,
@@ -36,7 +36,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@pairlens/ui/components/ui/popover'
-import { Separator } from '@pairlens/ui/components/ui/separator'
 import {
   Tooltip,
   TooltipContent,
@@ -119,14 +118,14 @@ function ToolRow({
     <div className="flex items-center gap-0.5">
       <Button
         size="sm"
-        variant={key === activeToolKey ? 'default' : 'ghost'}
+        variant={key === activeToolKey ? 'secondary' : 'ghost'}
         className="flex-1 justify-start gap-2 px-2 text-xs"
         onClick={onSelect}
       >
-        <option.icon className="size-3.5" />
+        <option.icon className="size-4" />
         {t(option.labelKey)}
         {shortcut ? (
-          <Kbd className="ml-auto text-[10px]">{shortcut}</Kbd>
+          <Kbd className="ml-auto text-[11px]">{shortcut}</Kbd>
         ) : null}
       </Button>
       <Button
@@ -143,9 +142,7 @@ function ToolRow({
         <Star
           className={cn(
             'size-3',
-            isFavorite
-              ? 'fill-primary text-primary'
-              : 'text-muted-foreground/60',
+            isFavorite ? 'fill-primary text-primary' : 'text-muted-foreground',
           )}
         />
       </Button>
@@ -156,7 +153,7 @@ function ToolRow({
 /**
  * Pinned tools, above the categories.
  *
- * Right-click unpins: the rail is 40px wide, so an always-visible remove
+ * Right-click unpins: the rail is 34px wide, so an always-visible remove
  * affordance would crowd out the icon it belongs to.
  */
 function FavoritesSection({
@@ -193,8 +190,8 @@ function FavoritesSection({
                     render={
                       <Button
                         size="icon-sm"
-                        variant={key === activeToolKey ? 'default' : 'ghost'}
-                        className="size-7"
+                        variant={key === activeToolKey ? 'secondary' : 'ghost'}
+                        className="size-7 rounded-pick"
                         onClick={() => onToolChange(option.tool, option.meta)}
                         aria-label={t(option.labelKey)}
                       />
@@ -202,7 +199,7 @@ function FavoritesSection({
                   />
                 }
               >
-                <option.icon className="size-3.5" />
+                <option.icon className="size-4" />
                 <ShortcutHint keys={shortcut} />
               </TooltipTrigger>
               <TooltipContent side="right" className="flex items-center gap-2">
@@ -219,7 +216,8 @@ function FavoritesSection({
           </ContextMenu>
         )
       })}
-      <Separator className="my-1 w-6" />
+      {/* Yours, then everyone's: the gap is the whole divider. */}
+      <span className="h-2 shrink-0" />
     </>
   )
 }
@@ -250,14 +248,14 @@ function RecentsMenu({
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  className="size-7"
+                  className="size-7 rounded-pick"
                   aria-label={t('chart.drawing.recentTools')}
                 />
               }
             />
           }
         >
-          <History className="size-3.5" />
+          <History className="size-4" />
         </TooltipTrigger>
         <TooltipContent side="right">
           {t('chart.drawing.recentTools')}
@@ -329,14 +327,14 @@ function CategoryGroup({
           render={
             <Button
               size="icon-sm"
-              variant={toolKey(tool) === activeToolKey ? 'default' : 'ghost'}
-              className="size-7"
+              variant={toolKey(tool) === activeToolKey ? 'secondary' : 'ghost'}
+              className="size-7 rounded-pick"
               onClick={() => onToolChange(tool.tool, tool.meta)}
               aria-label={t(tool.labelKey)}
             />
           }
         >
-          <tool.icon className="size-3.5" />
+          <tool.icon className="size-4" />
           <ShortcutHint keys={shortcutFor(tool)} />
         </TooltipTrigger>
         <TooltipContent side="right" className="flex items-center gap-2">
@@ -351,14 +349,16 @@ function CategoryGroup({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <div className="flex items-center">
+      {/* The corner notch is the flyout. It shows while the pointer is on the
+          tool, and stays for a keyboard and for touch, which have no hover. */}
+      <div className="group/tool relative">
         <Tooltip>
           <TooltipTrigger
             render={
               <Button
                 size="icon-sm"
-                variant={isActive ? 'default' : 'ghost'}
-                className="size-7 rounded-r-none pr-0"
+                variant={isActive ? 'secondary' : 'ghost'}
+                className="size-7 rounded-pick"
                 onClick={() => {
                   onToolChange(displayTool.tool, displayTool.meta)
                   setLastUsedKey(toolKey(displayTool))
@@ -367,7 +367,7 @@ function CategoryGroup({
               />
             }
           >
-            <Icon className="size-3.5" />
+            <Icon className="size-4" />
             <ShortcutHint keys={shortcutFor(displayTool)} />
           </TooltipTrigger>
           <TooltipContent side="right" className="flex items-center gap-2">
@@ -381,13 +381,13 @@ function CategoryGroup({
           render={
             <Button
               size="icon-sm"
-              variant={isActive ? 'default' : 'ghost'}
-              className="size-7 w-3 rounded-l-none pl-0"
+              variant="ghost"
+              className="absolute -right-1.5 bottom-0 size-3.5 rounded-[5px] bg-raised p-0 text-foreground opacity-0 transition-opacity group-hover/tool:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100 pointer-coarse:opacity-100"
               aria-label={t(category.labelKey)}
             />
           }
         >
-          <ChevronDown className="size-2.5" />
+          <ChevronRight className="size-2.5" />
         </PopoverTrigger>
       </div>
       <PopoverContent side="right" align="start" className="w-auto p-1">
@@ -437,21 +437,21 @@ export function ChartDrawingToolbar({
     : null
 
   return (
-    <div className="flex w-10 shrink-0 flex-col items-center gap-0.5 border-r py-2">
+    <div className="flex w-[34px] shrink-0 flex-col items-start gap-0.5 pt-1 pb-2">
       {/* Select / Pan */}
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
               size="icon-sm"
-              variant={activeTool === null ? 'default' : 'ghost'}
-              className="size-7"
+              variant={activeTool === null ? 'secondary' : 'ghost'}
+              className="size-7 rounded-pick"
               onClick={() => onToolChange(null)}
               aria-label={t('chart.drawing.selectPan')}
             />
           }
         >
-          <MousePointer2 className="size-3.5" />
+          <MousePointer2 className="size-4" />
         </TooltipTrigger>
         <TooltipContent side="right" className="flex items-center gap-2">
           {t('chart.drawing.selectPan')}
@@ -466,14 +466,12 @@ export function ChartDrawingToolbar({
         onToolChange={onToolChange}
       />
 
-      <Separator className="my-1 w-6" />
-
       {/* Favorites + category groups. Scrolls on its own so a short pane keeps
           the clear/undo block reachable instead of pushing it past the bottom
           edge, where it used to be clipped away entirely. The bar stays hidden:
-          a platform gutter is 8-11px of a 40px rail, which would knock every
+          a platform gutter is 8-11px of a 34px rail, which would knock every
           icon off-centre on Windows to say what the wheel already does. */}
-      <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto overscroll-contain">
+      <div className="no-scrollbar mt-2 flex min-h-0 w-full flex-1 flex-col items-start gap-0.5 overflow-y-auto overscroll-contain">
         <FavoritesSection
           favorites={favorites}
           activeToolKey={activeToolKey}
@@ -493,8 +491,7 @@ export function ChartDrawingToolbar({
       </div>
 
       {/* Bottom actions */}
-      <div className="flex flex-col items-center gap-0.5">
-        <Separator className="mb-1 w-6" />
+      <div className="flex flex-col items-start gap-0.5 pt-1">
         <DropdownMenu>
           <Tooltip>
             <TooltipTrigger
@@ -504,14 +501,14 @@ export function ChartDrawingToolbar({
                     <Button
                       size="icon-sm"
                       variant="ghost"
-                      className="size-7"
+                      className="size-7 rounded-pick"
                       aria-label={t('chart.drawing.clearMenu', 'Clear…')}
                     />
                   }
                 />
               }
             >
-              <Eraser className="size-3.5" />
+              <Eraser className="size-4" />
             </TooltipTrigger>
             <TooltipContent side="right">
               {t('chart.drawing.clearMenu', 'Clear…')}
@@ -535,8 +532,8 @@ export function ChartDrawingToolbar({
             render={
               <Button
                 size="icon-sm"
-                variant={toolMode === 'sticky' ? 'default' : 'ghost'}
-                className="size-7"
+                variant={toolMode === 'sticky' ? 'secondary' : 'ghost'}
+                className="size-7 rounded-pick"
                 onClick={() =>
                   onToolModeChange(
                     toolMode === 'sticky' ? 'single-use' : 'sticky',
@@ -550,7 +547,7 @@ export function ChartDrawingToolbar({
               />
             }
           >
-            <StickyModeIcon className="size-3.5" />
+            <StickyModeIcon className="size-4" />
           </TooltipTrigger>
           <TooltipContent side="right">
             {toolMode === 'sticky'
@@ -564,14 +561,14 @@ export function ChartDrawingToolbar({
               <Button
                 size="icon-sm"
                 variant="ghost"
-                className="size-7"
+                className="size-7 rounded-pick"
                 disabled={!canUndo}
                 onClick={onUndo}
                 aria-label={t('chart.drawing.undo')}
               />
             }
           >
-            <Undo2 className="size-3.5" />
+            <Undo2 className="size-4" />
             <ShortcutHint keys={undoShortcut} />
           </TooltipTrigger>
           <TooltipContent side="right" className="flex items-center gap-2">
@@ -585,14 +582,14 @@ export function ChartDrawingToolbar({
               <Button
                 size="icon-sm"
                 variant="ghost"
-                className="size-7"
+                className="size-7 rounded-pick"
                 disabled={!canRedo}
                 onClick={onRedo}
                 aria-label={t('chart.drawing.redo')}
               />
             }
           >
-            <Redo2 className="size-3.5" />
+            <Redo2 className="size-4" />
             <ShortcutHint keys={redoShortcut} />
           </TooltipTrigger>
           <TooltipContent side="right" className="flex items-center gap-2">

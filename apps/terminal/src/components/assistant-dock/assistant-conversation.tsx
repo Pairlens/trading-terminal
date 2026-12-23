@@ -736,7 +736,7 @@ function AssistantConversationInner({
             <img
               src={dataUrl}
               alt={t('copilot.chartScreenshot')}
-              className="max-h-72 w-auto max-w-full rounded-[10px]"
+              className="max-h-72 w-auto max-w-full rounded-chip"
             />
           )
         }
@@ -876,7 +876,7 @@ function AssistantConversationInner({
             // the only way forward was to type it again. Now it names the
             // cause when the provider gave one, and puts the fix beside it.
             <div
-              className="text-destructive bg-destructive/10 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] px-3 py-2 text-xs"
+              className="text-destructive bg-destructive/10 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-chip px-3 py-2 text-xs"
               data-testid="assistant-error"
               data-error-kind={providerErrorKind ?? undefined}
             >
@@ -1045,7 +1045,7 @@ function AssistantMessageList({
                 })
                 onQuickAction(action)
               }}
-              className="ai-tile group/starter flex items-center gap-2 rounded-[10px] px-3 py-2 text-left text-xs"
+              className="ai-tile group/starter flex items-center gap-2 rounded-chip px-3 py-2 text-left text-xs"
             >
               <Sparkles
                 className="size-3 shrink-0"
@@ -1124,7 +1124,7 @@ function AssistantMessageList({
           type="button"
           onClick={() => scrollToBottom()}
           data-unseen={hasUnseen ? '' : undefined}
-          className="ai-glass-pill text-muted-foreground hover:text-foreground data-unseen:text-foreground absolute inset-x-0 bottom-2 mx-auto flex h-7 w-fit items-center gap-1.5 rounded-[10px] px-3 text-[11px]"
+          className="ai-glass-pill text-muted-foreground hover:text-foreground data-unseen:text-foreground absolute inset-x-0 bottom-2 mx-auto flex h-7 w-fit items-center gap-1.5 rounded-chip px-3 text-[11px]"
         >
           {hasUnseen ? (
             <span
@@ -1157,10 +1157,10 @@ function QueuedTurn({
   const { t } = useTranslation()
   return (
     <div className="flex min-w-0 flex-col items-end gap-1">
-      <div className="ai-bubble-user text-foreground min-w-0 max-w-[86%] rounded-[10px] rounded-br-[4px] px-3 py-2 text-[13px] break-words opacity-60">
+      <div className="ai-bubble-user text-foreground min-w-0 max-w-[86%] rounded-chip rounded-br-[4px] px-3 py-2 text-[13px] break-words opacity-60">
         <p className="leading-relaxed whitespace-pre-wrap">{text}</p>
       </div>
-      <p className="text-muted-foreground flex items-center gap-1 text-[10px]">
+      <p className="text-muted-foreground flex items-center gap-1 text-[11px]">
         <Clock className="size-2.5" />
         {waitingForAi ? t('aiConnect.waiting') : t('copilot.queued')}
       </p>

@@ -429,7 +429,7 @@ export function SentimentTag({
         'inline-flex items-center gap-1 whitespace-nowrap font-medium',
         SENTIMENT_TEXT_CLASSES[direction],
         variant === 'overlay' &&
-          'rounded-full bg-background/75 px-1.5 py-0.5 text-[10px] backdrop-blur-sm',
+          'rounded-full bg-background/75 px-1.5 py-0.5 text-[11px] backdrop-blur-sm',
         className,
       )}
       title={label.replace(/[-_]/g, ' ')}
@@ -610,7 +610,7 @@ const RAIL_CLASSES: Record<SentimentDirection, string> = {
 
 export function ArticleRowSkeleton() {
   return (
-    <div className="flex gap-2.5 border-b border-border/40 px-1.5 py-2.5">
+    <div className="flex gap-2.5 px-1.5 py-2.5">
       <span className="w-[3px] shrink-0 rounded-sm bg-well" />
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="h-2.5 w-24 animate-pulse rounded bg-well" />
@@ -649,7 +649,7 @@ export function ArticleRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full gap-2.5 border-b border-border/40 px-1.5 py-2.5 text-left transition-colors hover:bg-accent/40"
+      className="flex w-full gap-2.5 px-1.5 py-2.5 text-left transition-colors hover:bg-accent/40"
     >
       <span
         className={cn('w-[3px] shrink-0 rounded-sm', RAIL_CLASSES[direction])}
@@ -752,7 +752,7 @@ export function ArticleCard({
         {article.topics.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {article.topics.map((t) => (
-              <Badge key={t.topic} variant="secondary" className="text-[10px]">
+              <Badge key={t.topic} variant="secondary" className="text-[11px]">
                 {formatTopicLabel(t.topic)}
               </Badge>
             ))}

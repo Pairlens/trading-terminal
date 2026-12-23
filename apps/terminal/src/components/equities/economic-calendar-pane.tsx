@@ -148,10 +148,10 @@ export function EconomicCalendarPane() {
           value={[highOnly ? 'high' : 'all']}
           variant="outline"
         >
-          <ToggleGroupItem className="h-6 text-[10px]" value="all">
+          <ToggleGroupItem className="h-6 text-[11px]" value="all">
             {t('economicCalendar.impactAll')}
           </ToggleGroupItem>
-          <ToggleGroupItem className="h-6 text-[10px]" value="high">
+          <ToggleGroupItem className="h-6 text-[11px]" value="high">
             {t('economicCalendar.impactHigh')}
           </ToggleGroupItem>
         </ToggleGroup>
@@ -167,7 +167,7 @@ export function EconomicCalendarPane() {
           variant="outline"
         >
           {SCOPES.map((id) => (
-            <ToggleGroupItem className="h-6 text-[10px]" key={id} value={id}>
+            <ToggleGroupItem className="h-6 text-[11px]" key={id} value={id}>
               {t(`economicCalendar.scopes.${id}`)}
             </ToggleGroupItem>
           ))}
@@ -243,7 +243,7 @@ export function EconomicCalendarPane() {
                 windowStart={windowStart}
               />
             ))}
-            <p className="mt-2 px-1.5 py-2 text-[10px] leading-relaxed text-muted-foreground/80">
+            <p className="mt-2 px-1.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
               {t('economicCalendar.sourceNote')}
             </p>
           </>
@@ -343,7 +343,7 @@ function SubLabel({
   return (
     <span
       className={cn(
-        'ml-1 font-normal normal-case tracking-normal text-muted-foreground/70',
+        'ml-1 font-normal normal-case tracking-normal text-muted-foreground',
         className,
       )}
     >
@@ -393,7 +393,7 @@ function FigureCell({
       ) : (
         <span
           aria-hidden
-          className="font-mono text-[11px] text-muted-foreground/50"
+          className="font-mono text-[11px] text-muted-foreground"
         >
           {DASH}
         </span>
@@ -464,11 +464,9 @@ function DayGroup({
       >
         {label}
         {label !== stamp && (
-          <span className="tracking-normal text-muted-foreground/70">
-            {stamp}
-          </span>
+          <span className="tracking-normal text-muted-foreground">{stamp}</span>
         )}
-        <span className="ml-auto tabular-nums tracking-normal text-muted-foreground/70">
+        <span className="ml-auto tabular-nums tracking-normal text-muted-foreground">
           {entries.length}
         </span>
       </p>
@@ -528,7 +526,7 @@ function ReleaseRow({
   return (
     <tr
       className={cn(
-        'border-b border-border/40 transition-colors last:border-0 hover:bg-accent/40',
+        'transition-colors hover:bg-accent/40',
         isNext && 'bg-[color-mix(in_oklch,var(--primary)_7%,transparent)]',
       )}
     >
@@ -537,7 +535,7 @@ function ReleaseRow({
           className={cn(
             'font-mono text-[11.5px] tabular-nums',
             clock === null
-              ? 'text-[10px] uppercase tracking-[.08em] text-muted-foreground/60'
+              ? 'text-[11px] text-muted-foreground'
               : isNext
                 ? 'font-medium text-primary'
                 : 'text-muted-foreground',
@@ -607,7 +605,7 @@ function ReleaseRow({
         </>
       )}
       <td className={cn(SOURCE_COL, 'py-1.5 pr-1.5 text-right')}>
-        <span className="inline-block max-w-full truncate rounded-md bg-secondary px-1.5 py-0.5 align-middle font-mono text-[9.5px] uppercase tracking-[.06em] text-muted-foreground">
+        <span className="inline-block max-w-full truncate rounded-md bg-secondary px-1.5 py-0.5 align-middle font-mono text-[11px] text-muted-foreground">
           {entry.source}
         </span>
       </td>
@@ -662,10 +660,7 @@ function LoadingRows() {
   return (
     <div className="px-1.5">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div
-          className="flex items-center gap-2 border-b border-border/40 py-2"
-          key={i}
-        >
+        <div className="flex items-center gap-2 py-2" key={i}>
           <span
             aria-hidden
             className="skeleton-shimmer h-2.5 w-9 shrink-0 rounded-sm"

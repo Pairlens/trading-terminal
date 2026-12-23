@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { Store } from 'lucide-react'
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -7,8 +8,9 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 
 import type { AssetClass } from '@/lib/workspace-store/types'
-import { HEADER_GROUP, HEADER_TITLE } from '@/components/chrome/header-chrome'
+import { HEADER_GROUP } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { PageTab } from '@/components/chrome/page-tab'
 import { PageHeader } from '@/components/page-header'
 import { StoreSearchChip } from '@/components/store/store-shell'
 import { WorkspaceStore } from '@/components/workspace-store/workspace-store'
@@ -55,9 +57,9 @@ function WorkspaceStorePage() {
           </div>
         }
       >
-        <h1 className={HEADER_TITLE}>
+        <PageTab section="workspace-store" icon={Store}>
           {t('nav.workspaceStore', 'Workspace Store')}
-        </h1>
+        </PageTab>
       </PageHeader>
       <div className="min-h-0 flex-1 overflow-hidden">
         <WorkspaceStore

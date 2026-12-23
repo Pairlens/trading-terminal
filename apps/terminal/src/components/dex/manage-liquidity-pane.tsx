@@ -269,7 +269,7 @@ function PositionPicker({
 
   return (
     <div className="flex shrink-0 flex-col gap-1.5">
-      <span className="text-[10px] text-muted-foreground">
+      <span className="text-[11px] text-muted-foreground">
         {t('manageLiquidity.position')}
       </span>
       <Select
@@ -290,13 +290,13 @@ function PositionPicker({
         </SelectContent>
       </Select>
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate font-mono text-[10px] text-muted-foreground">
+        <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground">
           #{selected.tokenId} · {selected.dexName}
         </span>
         <RangeBadge inRange={selected.inRange} compact />
       </div>
       {note ? (
-        <p className="text-[10px] leading-relaxed text-muted-foreground">
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
           {note}
         </p>
       ) : null}
@@ -510,7 +510,7 @@ function ManageActions({
             <span className={PANE_COLUMN_HEADER}>
               {t('manageLiquidity.slippage')}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+            <span className="font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
               {formatBps(slippageBps)}
             </span>
           </div>
@@ -555,7 +555,7 @@ function ManageActions({
               : t('manageLiquidity.reviewAdd')}
         </Button>
         {signerId === null ? (
-          <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
             {t('manageLiquidity.noSigner')}
           </p>
         ) : null}
@@ -575,7 +575,7 @@ function CollectSection({ entry }: { entry: LpPositionEntry }) {
   const unread = entry.fees0 === null && entry.fees1 === null
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[10px] text-muted-foreground">
+      <span className="text-[11px] text-muted-foreground">
         {t('manageLiquidity.claimable')}
       </span>
       <AmountLine
@@ -588,7 +588,7 @@ function CollectSection({ entry }: { entry: LpPositionEntry }) {
         value={entry.fees1}
         tone={(entry.fees1 ?? 0) > 0 ? 'up' : 'muted'}
       />
-      <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
         {unread
           ? t('manageLiquidity.collectUnread')
           : hasClaimableFees(entry)
@@ -614,7 +614,7 @@ function RemoveSection({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {t('manageLiquidity.removeAmount')}
         </span>
         <span className="font-mono text-[13px] font-semibold [font-variant-numeric:tabular-nums]">
@@ -655,12 +655,12 @@ function RemoveSection({
           onPct(clampRemovePercent(Array.isArray(value) ? value[0] : value))
         }
       />
-      <span className="text-[10px] text-muted-foreground">
+      <span className="text-[11px] text-muted-foreground">
         {t('manageLiquidity.youReceive')}
       </span>
       <AmountLine symbol={entry.token0.symbol} value={preview.amount0} />
       <AmountLine symbol={entry.token1.symbol} value={preview.amount1} />
-      <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
         {preview.amount0 === null && preview.amount1 === null
           ? t('manageLiquidity.removeUnread')
           : t('manageLiquidity.removeFeesNote')}
@@ -721,7 +721,7 @@ function AddSection({
         disabled={shape.kind === 'token0'}
         onChange={onAmount1}
       />
-      <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
         {shape.kind === 'token0'
           ? t('manageLiquidity.addBelowBand', { symbol: entry.token0.symbol })
           : shape.kind === 'token1'
@@ -730,7 +730,7 @@ function AddSection({
               ? t('manageLiquidity.addRatioNote')
               : t('manageLiquidity.addUnread')}
       </p>
-      <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
         {t('manageLiquidity.addWrappedNote')}
       </p>
     </div>
@@ -756,7 +756,7 @@ function AmountField({
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[11px] text-muted-foreground">{symbol}</span>
         {balance === null ? null : (
-          <span className="font-mono text-[10px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+          <span className="font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
             {t('manageLiquidity.balance', {
               amount: formatAmount(Number(balance)),
             })}
@@ -947,7 +947,7 @@ function ConfirmCard({
         ) : null}
       </div>
 
-      <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
         {section === 'collect'
           ? isSolana
             ? t('manageLiquidity.confirmCollectNoteSolana')
@@ -980,7 +980,7 @@ function ConfirmCard({
 function ConfirmRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className="shrink-0 text-[10.5px] text-muted-foreground">
+      <span className="shrink-0 text-[11px] text-muted-foreground">
         {label}
       </span>
       <span className="min-w-0 truncate text-right font-mono text-[11px] [font-variant-numeric:tabular-nums]">
@@ -1031,7 +1031,7 @@ function WriteStatus({
         <p className="text-[12px] font-medium">
           {t('manageLiquidity.pendingTitle')}
         </p>
-        <p className="max-w-[220px] text-[10.5px] leading-relaxed text-muted-foreground">
+        <p className="max-w-[220px] text-[11px] leading-relaxed text-muted-foreground">
           {t('manageLiquidity.pendingBody')}
         </p>
       </div>
@@ -1049,7 +1049,7 @@ function WriteStatus({
               ? t('tradingGate.eyebrow')
               : t('manageLiquidity.noConnectorTitle')}
         </p>
-        <p className="max-w-[220px] text-[10.5px] leading-relaxed text-muted-foreground">
+        <p className="max-w-[220px] text-[11px] leading-relaxed text-muted-foreground">
           {state.reason === 'locked'
             ? t('manageLiquidity.lockedBody')
             : state.reason === 'setup'
@@ -1083,7 +1083,7 @@ function WriteStatus({
           ? t(SUCCESS_TITLES[result.action])
           : t('manageLiquidity.failedTitle')}
       </p>
-      <p className="max-w-[220px] text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="max-w-[220px] text-[11px] leading-relaxed text-muted-foreground">
         {result.success
           ? t('manageLiquidity.successBody')
           : (result.error ?? t('manageLiquidity.failedTitle'))}

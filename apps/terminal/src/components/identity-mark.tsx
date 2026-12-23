@@ -52,7 +52,7 @@ export function IdentityMark({
   return (
     <span
       className={cn(
-        'relative flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full text-[8px] font-semibold uppercase leading-none',
+        'relative flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold leading-none',
         className,
       )}
       // The gradient is painted even under an image that has not failed yet:

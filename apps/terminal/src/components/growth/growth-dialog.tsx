@@ -110,7 +110,7 @@ export function GrowthPromptHost() {
           <GrowthStatueScene className="hidden md:block" />
 
           <div className="flex flex-col p-6 md:p-8">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               {t('growth.eyebrow')}
             </p>
             <h2 className="mt-1.5 text-2xl font-semibold tracking-tight">

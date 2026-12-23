@@ -78,7 +78,7 @@ export const MOBILE_DRAWING_TOOLBAR_HEIGHT = 50
  * 2px gap, handing the boundary to whichever sibling paints last.
  */
 const CHIP =
-  'pl-press relative flex h-[34px] flex-1 items-center justify-center rounded-[10px] after:absolute after:inset-x-0 after:-inset-y-2 after:content-[""]'
+  'pl-press relative flex h-[34px] flex-1 items-center justify-center rounded-chip after:absolute after:inset-x-0 after:-inset-y-2 after:content-[""]'
 
 /**
  * One chip, three modes, cycled on tap.

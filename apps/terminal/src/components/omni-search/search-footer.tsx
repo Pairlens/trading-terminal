@@ -10,27 +10,27 @@ export function SearchFooter() {
   return (
     <div className="flex items-center gap-3 border-t border-border/60 px-3 py-1.5 text-[11px] text-muted-foreground">
       <span className="flex items-center gap-1.5">
-        <Kbd className="text-[10px]">↑↓</Kbd>
+        <Kbd className="text-[11px]">↑↓</Kbd>
         {t('search.footer.navigate')}
       </span>
       <span className="flex items-center gap-1.5">
-        <Kbd className="text-[10px]">↵</Kbd>
+        <Kbd className="text-[11px]">↵</Kbd>
         {t('search.footer.open')}
       </span>
       <span className="flex items-center gap-1.5">
-        <Kbd className="text-[10px]">Tab</Kbd>
+        <Kbd className="text-[11px]">Tab</Kbd>
         {t('search.footer.switchTab')}
       </span>
       <span className="hidden items-center gap-1.5 sm:flex">
-        <Kbd className="text-[10px]">&gt;</Kbd>
+        <Kbd className="text-[11px]">&gt;</Kbd>
         {t('search.footer.commands')}
       </span>
       <span className="hidden items-center gap-1.5 sm:flex">
-        <Kbd className="text-[10px]">#</Kbd>
+        <Kbd className="text-[11px]">#</Kbd>
         {t('search.footer.pairs')}
       </span>
       <span className="ml-auto flex items-center gap-1.5">
-        <Kbd className="text-[10px]">Esc</Kbd>
+        <Kbd className="text-[11px]">Esc</Kbd>
         {t('search.footer.close')}
       </span>
     </div>

@@ -156,7 +156,7 @@ function NftBookInner({
         {t('nftBook.asOf', { when: formatRelativeTime(book.asOfMs) })}
       </PaneHeaderMetric>
 
-      <div className="grid shrink-0 grid-cols-[1fr_auto_auto_auto] gap-x-2 pb-1 font-mono text-[9.5px] font-semibold uppercase tracking-[.14em] text-muted-foreground">
+      <div className="grid shrink-0 grid-cols-[1fr_auto_auto_auto] gap-x-2 pb-1 font-mono text-[11px] font-semibold text-muted-foreground">
         <span>{t('nftBook.columns.price')}</span>
         <span className="text-right">{t('nftBook.columns.item')}</span>
         <span className="text-right">{t('nftBook.columns.rank')}</span>
@@ -185,7 +185,7 @@ function NftBookInner({
         </div>
 
         <div className="my-0.5 flex shrink-0 items-baseline justify-between gap-2 py-1 font-mono text-[11px] tabular-nums">
-          <span className="text-[10px] uppercase tracking-[.12em] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {t('nftBook.mid')}
           </span>
           <span className="font-semibold">
@@ -372,7 +372,7 @@ function BookRow({
               ? formatTokenId(offer.tokenId)
               : t('nftBook.collectionWide')}
       </span>
-      <span className="relative z-10 w-[54px] truncate text-right text-[10px] uppercase tracking-[.04em] text-muted-foreground">
+      <span className="relative z-10 w-[54px] truncate text-right text-[11px] text-muted-foreground">
         {t(nftMarketplaceLabelKey(marketplace))}
       </span>
     </div>

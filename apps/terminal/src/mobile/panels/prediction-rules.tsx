@@ -63,8 +63,8 @@ export const PredictionRules = memo(function PredictionRules({
         // Its own scroll region, capped: Kalshi's rules run to several hundred
         // words and a disclosure that pushes the confirm bar four screens down
         // is a disclosure nobody opens twice.
-        <div className="mt-1 rounded-[10px] bg-[color:var(--pl-wash)] px-2.5 py-2">
-          <p className="text-[10px] uppercase tracking-[.1em] text-muted-foreground/80">
+        <div className="mt-1 rounded-chip bg-[color:var(--pl-wash)] px-2.5 py-2">
+          <p className="text-[11px] text-muted-foreground">
             {t('eventHeader.rulesSource', { venue: venueLabel })}
           </p>
           <p className="mt-1 max-h-[220px] overflow-y-auto overscroll-contain whitespace-pre-line text-[11.5px] leading-relaxed text-muted-foreground">

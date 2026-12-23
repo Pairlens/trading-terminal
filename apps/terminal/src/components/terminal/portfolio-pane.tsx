@@ -51,7 +51,7 @@ export function PortfolioPane() {
       {/* Display currency, the only control this pane owns. */}
       <div className="flex h-6 shrink-0 items-center justify-end">
         <button
-          className="rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
+          className="rounded-sm px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
           onClick={() => useSettingsDialogStore.getState().open('currency')}
         >
           {displayCurrency}
@@ -121,7 +121,7 @@ export function PortfolioPane() {
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5">
             {totalValue > 0 ? (
               <>
-                <span className="font-mono text-[9px] uppercase tracking-[.16em] text-muted-foreground">
+                <span className="font-mono text-[11px] text-muted-foreground">
                   {t('positions.total', 'Total')}
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
@@ -129,7 +129,7 @@ export function PortfolioPane() {
                 </span>
               </>
             ) : (
-              <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                 {chartData.length} assets
               </span>
             )}
@@ -155,10 +155,7 @@ export function PortfolioPane() {
                   ? (d.value / totalValue) * 100
                   : 0
               return (
-                <tr
-                  key={d.currency}
-                  className="border-b border-border/40 last:border-0"
-                >
+                <tr key={d.currency}>
                   <td className="py-1.5 pr-3">
                     <span className="flex items-center gap-1.5">
                       <span

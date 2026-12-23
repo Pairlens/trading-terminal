@@ -271,7 +271,7 @@ function CollectionRow({
 
   return (
     <tr
-      className="cursor-pointer border-b border-border/40 transition-colors last:border-0 hover:bg-well"
+      className="cursor-pointer transition-colors hover:bg-well"
       onClick={onSelect}
     >
       <td className="max-w-0 py-1.5 pr-3">
