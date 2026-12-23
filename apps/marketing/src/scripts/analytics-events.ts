@@ -11,8 +11,9 @@
 //
 // Privacy rules:
 // - No PII and no free text the visitor typed. The affiliate claim form is the
-//   sharp edge here: referral codes are typed into it, and NONE of them is
-//   captured, only that a step happened and how many venues were picked.
+//   sharp edge here: an email, a link name and referral codes are typed into
+//   it, and NONE of them is captured, only that a step happened and how many
+//   venues were picked.
 // - Identifiers are fine when they name OUR OWN surface (a nav label, a plan
 //   name, a feature name, a venue id, an FAQ question we wrote). Those
 //   describe the page, not the person.
@@ -155,8 +156,21 @@ export interface MarketingAnalyticsEvents {
   // ── Affiliates ────────────────────────────────────────────────────
   affiliate_tier_picked: { tier: string }
   affiliate_venue_toggled: { venue: string; action: 'added' | 'removed' }
-  /** The finished message was copied, to be sent on X. Tier and count only,
-   * never a code. */
+  /** The six digits were asked for. `returning` is somebody who came back to
+   * change a link they have. */
+  affiliate_code_sent: { returning: boolean }
+  /** A link went live or was changed. Tier and count only, never its name or a
+   * code. */
+  affiliate_link_saved: {
+    tier: string
+    venue_count: number
+    how: 'new' | 'changed'
+  }
+  affiliate_link_copied: Record<string, never>
+  /** The server said no. `reason` is its own error code. */
+  affiliate_claim_refused: { reason: string }
+  /** A message for X was copied: asking for a Silver or Gold code, or a claim
+   * to be made by hand. */
   affiliate_claim_copied: { tier: string; venue_count: number }
 }
 
