@@ -11,8 +11,12 @@
  *   Wave 3 — async server deep search via the pairlens-intelligence plugin,
  *   gated on the deep-search consent setting.
  *
- * Later waves may only APPEND below the frozen wave-1 block or annotate
- * rows in place — never interleave, never re-sort. Keyboard navigation and
+ * Everyone asked after wave 1 is a SOURCE with its own request, so a slow
+ * chain never holds back a fast one and the search can say who it is still
+ * waiting for, who found something and who did not answer.
+ *
+ * Later answers may only APPEND below the frozen wave-1 block, in the order
+ * they came in — never interleave, never re-sort. Keyboard navigation and
  * the descending finger both depend on it. Dedupe is by asset identity
  * (chain+address for tokens), never by bare symbol: two assets sharing a
  * ticker are two rows.
@@ -21,10 +25,17 @@
  * sort by rank preserve this ordering exactly (watched-first bubbling on
  * top of it stays a stable partition).
  */
-import { useDeferredValue, useEffect, useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react'
+import { useQueries } from '@tanstack/react-query'
 import { instrumentIdentityKey } from '@pairlens/shared/instrument-types'
 
+import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
 import { isTokenAddress } from '@pairlens/market-engine/token-directory'
 import type {
   Instrument,
@@ -38,6 +49,7 @@ import {
   searchLocalInstruments,
 } from '@/lib/instruments/local-index'
 import { isDeepSearchAllowed } from '@/lib/instruments/deep-search-setting'
+import { listedInOrder, stillMatching } from '@/lib/instruments/search-sources'
 import { useLocalIndexVersion } from '@/lib/instruments/use-local-index'
 
 /** Normalize pair separators: "BTC USDT" or "BTC/USDT" → "BTC-USDT" */
@@ -137,6 +149,35 @@ export function getVenueScopedSearchPlugins(
   return result
 }
 
+/** The server's deep search, beside the venues it is asked together with. */
+export const CLOUD_SOURCE = 'pairlens-cloud'
+
+/** A source that has not said a word by now is not going to. */
+const SOURCE_TIMEOUT_MS = 12_000
+
+export type SearchSourceStatus = 'waiting' | 'answered' | 'failed'
+
+/** One place the search asked beyond this device. */
+export type SearchSource = {
+  /** The venue id (`jupiter`, `base`, `polymarket`) or `CLOUD_SOURCE`. */
+  id: string
+  status: SearchSourceStatus
+  /** What only this source had, already without what was found before it. */
+  items: Array<Instrument>
+}
+
+function withTimeout<T>(promise: Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error('instrument search: no answer')),
+      SOURCE_TIMEOUT_MS,
+    )
+    promise.then(resolve, reject).finally(() => clearTimeout(timer))
+  })
+}
+
+const NO_SOURCES: Array<SearchSource> = []
+
 export function useInstrumentSearch(query: string) {
   const { pluginManager, pluginStateVersion } = usePairlens()
   const raw = query.trim()
@@ -187,149 +228,199 @@ export function useInstrumentSearch(query: string) {
     [trimmed, isSearchActive, indexVersion],
   )
 
-  // ── Waves 2+3: async fan-out ───────────────────────────────────────────
-  const hasDiscoverySearch = useMemo(
-    () =>
-      pluginManager.getPluginForCapability('market-data:discovery:search') !==
-      null,
-    // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
-    [pluginManager, pluginStateVersion],
-  )
-
-  const enabled = hasDiscoverySearch && isDeferredActive
-
-  const result = useQuery({
-    // Normalized form for the shared waves, plus the prediction arm's own raw
-    // query as a separate component (null when that arm is skipped). Spelling
-    // variants of a pair query collapse to one entry; a prose query gets its
-    // own.
-    queryKey: [
-      'instrument-search',
-      deferredQuery,
-      predictionQuery,
-      pluginStateVersion,
-    ],
-    queryFn: async () => {
-      // Fan out to every venue that owns its own long tail — DEX chains for
-      // tokens/memecoins, prediction venues for the day's outcomes — so they
-      // surface in the global picker. Each connector is invoked directly with
-      // its own market context: the manager's shared context must not be
-      // mutated from concurrent calls, and the resolver's single-winner
-      // routing is exactly what a fan-out is not.
-      const venuePromises = getVenueScopedSearchPlugins(
-        pluginManager.getActivePlugins(),
+  // ── Waves 2+3: everyone beyond this device ──────────────────────────────
+  /**
+   * Who to ask: every venue that owns its own long tail — DEX chains for
+   * tokens and memecoins, prediction venues for the day's outcomes — and the
+   * server's deep search. Each connector is invoked directly with its own
+   * market context: the manager's shared context must not be mutated from
+   * concurrent calls, and the resolver's single-winner routing is exactly what
+   * a fan-out is not.
+   */
+  const asked = useMemo(() => {
+    const plugins = pluginManager.getActivePlugins()
+    const blocked = isVenueRestBlocked(false)
+    const venues = getVenueScopedSearchPlugins(plugins)
+      // A venue this browser cannot reach is not "still looking": it was never
+      // asked, and the search must not claim otherwise.
+      .filter(
+        ({ plugin }) =>
+          !(blocked && plugin.manifest.metadata?.['requiresDesktop']),
       )
-        .filter(
-          // A prediction venue is asked only for a query that could name an
-          // event; every other venue is always asked.
-          ({ assetClass }) => assetClass !== 'prediction' || predictionQuery,
-        )
-        .map(async ({ plugin, market, assetClass }) => {
-          try {
-            return (await plugin.execute({
+      .map(({ plugin, market, assetClass }) => ({
+        id: market,
+        plugin,
+        prediction: assetClass === 'prediction',
+      }))
+    // Wave 3: server deep search via the pairlens-intelligence plugin —
+    // invoked directly (not resolver-routed, which would stop at
+    // pairlens-core) and gated on the deep-search consent setting. The
+    // plugin applies the same gate internally; this check just avoids a
+    // pointless round-trip into its local fallback.
+    const cloud = plugins.find(
+      (plugin) => plugin.manifest.id === 'pairlens-intelligence',
+    )
+    return cloud && isDeepSearchAllowed()
+      ? [...venues, { id: CLOUD_SOURCE, plugin: cloud, prediction: false }]
+      : venues
+    // pluginStateVersion is the re-run trigger; pluginManager reads are
+    // non-reactive. The query re-reads the consent flag, which is not.
+  }, [pluginManager, pluginStateVersion, deferredQuery])
+
+  const answers = useQueries({
+    queries: asked.map(({ id, plugin, prediction }) => {
+      // A prediction venue searches PROSE — its instrument names are
+      // questions — so it gets the query as typed. Dashing "will fed cut
+      // rates" into a pair key finds nothing. Every other venue keeps the
+      // pair-normalized form it has always received, so spelling variants of
+      // a pair collapse to one cache entry.
+      const text = prediction ? predictionQuery : deferredQuery
+      return {
+        queryKey: ['instrument-search', id, text, pluginStateVersion],
+        queryFn: async (): Promise<Array<Instrument>> => {
+          const page = (await withTimeout(
+            plugin.execute({
               capability: 'market-data:discovery:search',
-              params: {
-                // A prediction venue searches PROSE — its instrument names are
-                // questions — so it gets the query as typed. Dashing "will fed
-                // cut rates" into a pair key finds nothing. Every other venue
-                // keeps the pair-normalized form it has always received.
-                query:
-                  assetClass === 'prediction'
-                    ? (predictionQuery ?? deferredQuery)
-                    : deferredQuery,
-              },
+              params: { query: text },
               context: {
                 pair: '',
-                market,
+                market: id === CLOUD_SOURCE ? '' : id,
                 timeframe: '',
                 mode: 'paper' as const,
                 country: '',
               },
-            })) as InstrumentPage
-          } catch {
-            return { items: [], total: 0, hasMore: false }
-          }
-        })
-
-      // Wave 3: server deep search via the pairlens-intelligence plugin —
-      // invoked directly (not resolver-routed, which would stop at
-      // pairlens-core) and gated on the deep-search consent setting. The
-      // plugin applies the same gate internally; this check just avoids a
-      // pointless round-trip into its local fallback.
-      const deepPromise = (async (): Promise<Array<Instrument>> => {
-        if (!isDeepSearchAllowed()) return []
-        const plugin = pluginManager
-          .getActivePlugins()
-          .find((pl) => pl.manifest.id === 'pairlens-intelligence')
-        if (!plugin) return []
-        try {
-          const page = (await plugin.execute({
-            capability: 'market-data:discovery:search',
-            params: { query: deferredQuery },
-            context: {
-              pair: '',
-              market: '',
-              timeframe: '',
-              mode: 'paper' as const,
-              country: '',
-            },
-          })) as InstrumentPage
-          return Array.isArray(page?.items) ? page.items : []
-        } catch {
-          return []
-        }
-      })()
-
-      const [venuePages, deepItems] = await Promise.all([
-        Promise.all(venuePromises),
-        deepPromise,
-      ])
-      // Wave order in the appended block: venue-scoped hits (on-chain,
-      // prediction outcomes) first, then deep server hits — identity dedupe
-      // in the merge drops overlaps.
-      return [
-        ...venuePages.flatMap((page) =>
-          page.items.map((item) => normalizeVenueInstrument(item)),
-        ),
-        ...deepItems,
-      ]
-    },
-    enabled,
-    staleTime: 30_000,
-    placeholderData: (prev) => prev,
+            }),
+          )) as InstrumentPage | null
+          const items = Array.isArray(page?.items) ? page.items : []
+          return id === CLOUD_SOURCE
+            ? items
+            : items.map(normalizeVenueInstrument)
+        },
+        // A prediction venue is asked only for a query that could name an
+        // event; every other venue is always asked.
+        enabled: isDeferredActive && text !== null,
+        staleTime: 30_000,
+        retry: false,
+        // Coming back to the window must not reorder a list being read.
+        refetchOnWindowFocus: false,
+      }
+    }),
   })
 
-  // ── Merge: frozen wave 1, then appended-by-identity ────────────────────
-  const asyncItems = result.data
-  const data = useMemo(() => {
-    if (!isSearchActive) return undefined
+  // ── Merge: frozen wave 1, then appended in order of arrival ─────────────
+  // While a longer query is on its way, what the same source found for the
+  // shorter one stays as long as it still fits what is typed. Anything else
+  // would blink out and back on every keystroke.
+  const lastFound = useRef(new Map<string, Array<Instrument>>())
+  const places = useRef<Array<string>>([])
+  const lagging = deferredQuery !== trimmed
+  const fingerprint = answers
+    .map((a) => `${a.status}${a.fetchStatus}${a.dataUpdatedAt}`)
+    .join('|')
+
+  const { data, sources } = useMemo(() => {
+    if (!isSearchActive) {
+      places.current = []
+      return { data: undefined, sources: NO_SOURCES }
+    }
     const seen = new Set<string>()
     for (const inst of wave1.items) seen.add(instrumentIdentityKey(inst))
     const merged = [...wave1.items]
-    for (const inst of asyncItems ?? []) {
-      const identity = instrumentIdentityKey(inst)
-      if (seen.has(identity)) continue
-      seen.add(identity)
-      // Appended rows get an identity-derived id so a token sharing its
-      // ticker with a wave-1 pair still renders as its own row (unique
-      // React keys, distinct selection).
-      merged.push({ ...inst, id: identity, rank: merged.length })
-    }
-    return merged
-  }, [wave1, asyncItems, isSearchActive])
+
+    const states = asked.flatMap(({ id, prediction }, index) => {
+      if (prediction && !isPredictionSearchable(raw)) return []
+      const answer = answers[index]
+      const done = !lagging && !answer.isPending
+      if (done && answer.data) lastFound.current.set(id, answer.data)
+      const status: SearchSourceStatus = !done
+        ? 'waiting'
+        : answer.isError && !answer.isFetching
+          ? 'failed'
+          : answer.isError
+            ? 'waiting'
+            : 'answered'
+      return [
+        {
+          id,
+          status,
+          arrivedAt: done && answer.data ? answer.dataUpdatedAt : Infinity,
+          found:
+            done && answer.data
+              ? answer.data
+              : stillMatching(lastFound.current.get(id) ?? [], raw),
+        },
+      ]
+    })
+
+    const byId = new Map(states.map((state) => [state.id, state]))
+    places.current = listedInOrder(
+      places.current,
+      states.map(({ id, arrivedAt, found }) => ({
+        id,
+        arrivedAt,
+        rows: found.length,
+      })),
+    )
+
+    const listed = places.current.map((id): SearchSource => {
+      const state = byId.get(id)!
+      const own: Array<Instrument> = []
+      for (const inst of state.found) {
+        const identity = instrumentIdentityKey(inst)
+        if (seen.has(identity)) continue
+        seen.add(identity)
+        // Appended rows get an identity-derived id so a token sharing its
+        // ticker with a wave-1 pair still renders as its own row (unique
+        // React keys, distinct selection).
+        const row = { ...inst, id: identity, rank: merged.length }
+        merged.push(row)
+        own.push(row)
+      }
+      return { id, status: state.status, items: own }
+    })
+
+    return { data: merged, sources: listed }
+    // `answers` is a new array on every render; its fingerprint is not.
+  }, [wave1, asked, fingerprint, isSearchActive, lagging, raw])
 
   const localCount = wave1.items.length
+  const isFetching = sources.some((source) => source.status === 'waiting')
+  const isPending =
+    isFetching && sources.every((source) => source.status === 'waiting')
+
+  /** Ask again whoever did not answer. */
+  const answersRef = useRef(answers)
+  answersRef.current = answers
+  const retryFailed = useCallback(() => {
+    for (const answer of answersRef.current) {
+      if (answer.isError) void answer.refetch()
+    }
+  }, [])
 
   return useMemo(
     () => ({
-      ...result,
       data,
       isSearchActive,
+      /** Someone beyond this device has not answered yet. */
+      isFetching,
+      /** Nobody has. */
+      isPending,
+      /** Everyone asked beyond this device, in the order they answered. */
+      sources,
+      retryFailed,
       /** Rows in the frozen wave-1 block (a divider may render after them). */
       localCount,
       /** Wave 1 answered — no skeleton may appear over its results. */
       hasLocalResults: localCount > 0,
     }),
-    [result, data, isSearchActive, localCount],
+    [
+      data,
+      isSearchActive,
+      isFetching,
+      isPending,
+      sources,
+      retryFailed,
+      localCount,
+    ],
   )
 }

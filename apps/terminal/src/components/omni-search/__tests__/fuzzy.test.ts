@@ -33,6 +33,15 @@ describe('fuzzyMatch', () => {
     expect(m).not.toBeNull()
   })
 
+  test('letters from the middle of words do not match', () => {
+    expect(fuzzyMatch('nord', 'Event Board')).toBeNull()
+    expect(fuzzyMatch('nord', 'Rank Correlation Index')).toBeNull()
+    expect(fuzzyMatch('bolba', 'Bollinger Bands')?.ranges).toEqual([
+      [0, 3],
+      [10, 12],
+    ])
+  })
+
   test('single-char query requires a substring hit', () => {
     // 'z' appears nowhere — no scattered-letter matches for 1-char tokens
     expect(fuzzyMatch('z', 'Open settings')).toBeNull()
@@ -121,6 +130,18 @@ describe('rankItems', () => {
     const ranked = rankItems('default', items, accessors)
     expect(ranked.length).toBe(1)
     expect(ranked[0].item.name).toBe('Reset theme')
+  })
+
+  test('letters scattered over a description are not a match', () => {
+    const plugins = [
+      { name: 'OpenSea', description: 'The book and your own key.' },
+      { name: 'Launchpads', description: 'BONK and every other launchpad.' },
+    ]
+    const ranked = rankItems('bonk', plugins, {
+      primary: (p) => p.name,
+      secondary: (p) => p.description,
+    })
+    expect(ranked.map((r) => r.item.name)).toEqual(['Launchpads'])
   })
 
   test('sorts by score descending', () => {

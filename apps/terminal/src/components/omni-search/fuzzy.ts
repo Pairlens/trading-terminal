@@ -4,7 +4,7 @@
  * Fuzzy matcher for the omni search palette.
  *
  * VS Code-style scoring: multi-word queries match tokens in any order,
- * each token matches by substring (preferred) or in-order subsequence,
+ * each token matches by substring (preferred) or by the beginnings of words,
  * with bonuses for word-boundary and prefix hits. Returns character
  * ranges so the UI can highlight what matched.
  */
@@ -71,53 +71,40 @@ function substringMatch(
   return best
 }
 
-/** Greedy in-order subsequence match of `token` in `target`. */
-function subsequenceMatch(
+/**
+ * `token` spelled out of the beginnings of words: "bb" and "bolba" are both
+ * Bollinger Bands. Letters picked from the middle of words are not a match;
+ * with enough words around, any four letters are in there somewhere.
+ */
+function initialsMatch(
   token: string,
   target: string,
   targetLower: string,
 ): FuzzyMatch | null {
   const ranges: Array<[number, number]> = []
   let score = 0
-  let ti = 0
-  let prevMatch = -2
+  let next = 0
 
   for (const ch of token) {
-    // Prefer the next word-boundary occurrence over the next raw occurrence
-    // so "op" hits "**O**pen **P**alette"-style targets cleanly.
+    const last = ranges[ranges.length - 1]
+    if (last && targetLower[next] === ch) {
+      score += 4
+      last[1] = ++next
+      continue
+    }
     let found = -1
-    for (let i = ti; i < targetLower.length; i++) {
-      if (targetLower[i] !== ch) continue
-      if (found === -1) found = i
-      if (isWordBoundary(target, i)) {
-        // A boundary hit close by beats a raw hit; a distant one does not.
-        if (i - found <= 12) found = i
+    for (let i = next; i < targetLower.length; i++) {
+      if (targetLower[i] === ch && isWordBoundary(target, i)) {
+        found = i
         break
       }
-      if (found !== -1) break
     }
     if (found === -1) return null
-
-    if (found === prevMatch + 1) {
-      score += 4 // consecutive run
-    } else if (isWordBoundary(target, found)) {
-      score += 6
-    } else {
-      score += 1
-    }
-    if (found === 0) score += 6
-
+    score += found === 0 ? 12 : 6
     // Gap penalty, capped so long labels are not unfairly punished.
-    if (prevMatch >= 0 && found > prevMatch + 1) {
-      score -= Math.min(found - prevMatch - 1, 6) * 0.5
-    }
-
-    const last = ranges[ranges.length - 1]
-    if (last && last[1] === found) last[1] = found + 1
-    else ranges.push([found, found + 1])
-
-    prevMatch = found
-    ti = found + 1
+    if (last) score -= Math.min(found - next, 6) * 0.5
+    ranges.push([found, found + 1])
+    next = found + 1
   }
 
   return { score, ranges }
@@ -127,13 +114,12 @@ function matchToken(
   token: string,
   target: string,
   targetLower: string,
+  prose: boolean,
 ): FuzzyMatch | null {
   const sub = substringMatch(token, target, targetLower)
   if (sub) return sub
-  // Subsequence fallback only for tokens with enough signal to avoid
-  // matching scattered single letters across long labels.
-  if (token.length < 2) return null
-  return subsequenceMatch(token, target, targetLower)
+  if (prose || token.length < 2) return null
+  return initialsMatch(token, target, targetLower)
 }
 
 function mergeRanges(ranges: Array<[number, number]>): Array<[number, number]> {
@@ -154,7 +140,12 @@ function mergeRanges(ranges: Array<[number, number]>): Array<[number, number]> {
  * Every whitespace-separated query token must match; token order is free,
  * so "settings open" still hits "Open settings".
  */
-export function fuzzyMatch(query: string, target: string): FuzzyMatch | null {
+export function fuzzyMatch(
+  query: string,
+  target: string,
+  /** `target` is a sentence, where only whole pieces of words count. */
+  prose = false,
+): FuzzyMatch | null {
   const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (tokens.length === 0) return null
   const targetLower = target.toLowerCase()
@@ -162,7 +153,7 @@ export function fuzzyMatch(query: string, target: string): FuzzyMatch | null {
   let score = 0
   const allRanges: Array<[number, number]> = []
   for (const token of tokens) {
-    const m = matchToken(token, target, targetLower)
+    const m = matchToken(token, target, targetLower, prose)
     if (!m) return null
     score += m.score
     allRanges.push(...m.ranges)
@@ -206,7 +197,7 @@ export function rankItems<T>(
 
     const secondaryText = accessors.secondary?.(item)
     if (secondaryText) {
-      const m = fuzzyMatch(q, secondaryText)
+      const m = fuzzyMatch(q, secondaryText, true)
       if (m && m.score * 0.5 > (best?.score ?? 0)) {
         best = { item, score: m.score * 0.5, ranges: best?.ranges ?? [] }
       }

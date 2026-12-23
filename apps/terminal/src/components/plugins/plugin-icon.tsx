@@ -7,7 +7,7 @@ import { cn } from '@pairlens/ui'
 
 import { pluginBrand, pluginIconSrc } from './plugin-brand'
 
-type ThemePreviewColors = { light: Array<string>; dark: Array<string> }
+export type ThemePreviewColors = { light: Array<string>; dark: Array<string> }
 
 /**
  * Poster art for a brand — Apple-TV/album-art treatment. The brand mark

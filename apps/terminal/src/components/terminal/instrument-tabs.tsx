@@ -118,7 +118,7 @@ export function InstrumentTabs({ current, onPairHover }: InstrumentTabsProps) {
               trigger={
                 <button
                   type="button"
-                  data-open-tab=""
+                  data-open-tab={formatMarketRef(current)}
                   aria-current="page"
                   // `min-w-0` + `max-w`, not `shrink-0`: a prediction title is
                   // as long as its question, and one that refuses to shrink

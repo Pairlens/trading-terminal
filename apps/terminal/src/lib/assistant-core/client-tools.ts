@@ -169,7 +169,7 @@ export type ClientToolContext = {
  * matching the toggle rule `addIndicator` itself applies, so EMA(20) and
  * EMA(50) still count as different indicators.
  */
-function hasMatchingIndicator(
+export function hasMatchingIndicator(
   handle: ChartServiceHandle,
   resolved: Omit<IndicatorInstanceInput, 'seriesId'>,
 ): boolean {

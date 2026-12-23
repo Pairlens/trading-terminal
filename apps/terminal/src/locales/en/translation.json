@@ -3526,7 +3526,8 @@
       "notifications": "Notifications",
       "panes": "Panes",
       "plugins": "Plugins",
-      "actions": "Actions"
+      "actions": "Actions",
+      "indicators": "Indicators"
     },
     "actions": {
       "lightMode": "Switch to light mode",
@@ -3534,7 +3535,6 @@
       "openSettings": "Open settings",
       "newWindow": "New window",
       "signOut": "Sign out",
-      "resetTheme": "Reset to default theme",
       "switchTheme": "Theme: {{name}}",
       "reload": "Reload window",
       "settingsSection": "Settings: {{name}}",
@@ -3546,18 +3546,103 @@
       "open": "Open",
       "switchTab": "Switch tab",
       "close": "Close",
-      "commands": "Commands",
-      "pairs": "Pairs"
+      "pairs": "Pairs",
+      "actions": "Commands",
+      "panes": "Panes"
     },
     "addPane": "Add to layout",
     "switchMarket": "Switch market",
-    "marketActive": "Active",
     "marketSwitched": "Switched to {{name}}",
     "marketNoInstrument": "{{name}} does not list {{pair}}",
     "marketNoInstrumentHint": "It trades a different asset class, so the chart stayed put.",
     "topMarkets": "Top Markets",
     "staleListings": "Venue listings last updated {{date}}",
-    "short": "Search"
+    "short": "Search",
+    "pages": {
+      "discovery": "What is moving in every market, before you pick one.",
+      "notifications": "What wakes you, and when.",
+      "workflows": "Orders that bring their own exits.",
+      "indicators": "Write your own in Python and see it on the chart.",
+      "accounts": "Exchanges, wallets and brokers you connected.",
+      "plugins": "Exchanges, AI, data and themes you can add.",
+      "workspaceStore": "Boards made by Pairlens and by other traders.",
+      "bots": "Strategies that trade while you sleep."
+    },
+    "actionHints": {
+      "newWindow": "The same page again, in a window of its own.",
+      "reload": "Starts this window again. Nothing you saved is lost.",
+      "checkUpdates": "Looks for a newer Pairlens.",
+      "newWorkspace": "A board of your own, with the panes you choose.",
+      "hardLock": "Opens Security settings, where you can close the vault.",
+      "signOut": "Your charts and keys stay on this device.",
+      "settings": "Opens this page of your settings.",
+      "keys": "These keys do it from anywhere, without opening search."
+    },
+    "onSource": "On {{name}}",
+    "youAreHere": "You are here",
+    "desktopApp": "Desktop app",
+    "addIndicator": "Add to chart",
+    "pluginOn": "On",
+    "pluginOff": "Off",
+    "kind": {
+      "market": "Market",
+      "theme": "Theme",
+      "action": "Action",
+      "indicator": "Indicator",
+      "plugin": "Plugin",
+      "page": "Page",
+      "workspace": "Workspace",
+      "workflow": "Workflow",
+      "notification": "Notification",
+      "pane": "Pane"
+    },
+    "today": "{{change}} today",
+    "priceAt": "at {{time}}",
+    "noPriceOffline": "No price for this one yet. It comes when you are back online.",
+    "dayRange": "Lowest and highest, 24h",
+    "priceThereMore": "{{pair}} there. {{difference}} more than on {{venue}}.",
+    "priceThereLess": "{{pair}} there. {{difference}} less than on {{venue}}.",
+    "priceThereSame": "{{pair}} there. The same as here.",
+    "tradingHere": "You are trading here now.",
+    "browserCannotReach": "Your browser can not reach {{name}}. The desktop app can.",
+    "nothingHere": "Nothing here has that name. The assistant can look into it, with your chart in view.",
+    "drawnOver": "Drawn over the price.",
+    "drawnBelow": "Drawn in its own pane, under the price.",
+    "tryingTheme": "You are looking at it. Press Enter to keep it, or move on to put yours back.",
+    "do": {
+      "openChart": "Open the chart",
+      "addToChart": "Add to the chart",
+      "ask": "Ask the assistant",
+      "keepTheme": "Keep this theme",
+      "doIt": "Do it"
+    },
+    "seeAll": "All {{count}}",
+    "kinds": "Kinds of results",
+    "scope": {
+      "actions": "Type a command...",
+      "pairs": "Type a name or a symbol...",
+      "panes": "Type the name of a pane..."
+    },
+    "tail": {
+      "offline": "You are offline.",
+      "pricesFrom": "Prices are from {{time}}.",
+      "waiting": "Still looking on {{names}}",
+      "chains_one": "{{count}} chain",
+      "chains_other": "{{count}} chains",
+      "failed": "{{names}} did not answer.",
+      "everythingElse": "This is everything else.",
+      "retry": "Try again",
+      "found": "Found on {{names}}",
+      "more": "{{count}} more"
+    },
+    "seek": {
+      "lookingFor": "Looking for",
+      "address": "A token address",
+      "asking": "It is not on this device. Asking the chains and the prediction markets.",
+      "askingChains": "Asking every chain it could be on.",
+      "openFirst": "Open the first one found",
+      "opensWhenFound": "It opens as soon as it is found"
+    }
   },
   "terminal": {
     "manageWatchlists": "Manage watchlists",

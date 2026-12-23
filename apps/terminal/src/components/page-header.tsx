@@ -62,6 +62,7 @@ export function PageHeader({ children, actions, floating }: PageHeaderProps) {
             render={
               <button
                 type="button"
+                data-search-button=""
                 onClick={open}
                 aria-label={t('search.placeholder')}
                 className={HEADER_CHIP_MUTED}
