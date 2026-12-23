@@ -3,8 +3,7 @@
 //
 // Regenerates every app icon that generate-desktop-icons.ts deliberately
 // leaves alone: the macOS .icns, the terminal's PWA and Apple touch icons,
-// and the two favicons. It also cuts the marketing site's navbar mark, which
-// is the same artwork without the icon panel. Run with:
+// and the two favicons. Run with:
 //
 //   bun scripts/generate-brand-icons.ts
 //
@@ -27,7 +26,6 @@
 //   * apps/terminal/public/favicon.ico                 16..256
 //   * apps/marketing/public/favicon.ico                the root-probe fallback
 //   * apps/marketing/src/assets/icon.png               imported, so its URL is hashed
-//   * apps/marketing/src/assets/mark.webp              navbar mark, no panel
 //   * apps/desktop/src-tauri/icons/ios/*               opaque, full bleed
 //   * apps/desktop/src-tauri/icons/android/*           adaptive + legacy launcher
 //
@@ -76,9 +74,7 @@ const sharp = loadSharp()
 
 const MASTER_SIZE = 1024
 const masterPath = join(iconsDir, 'AppIcon.png')
-// The same mark with no panel behind it, for surfaces that draw their own
-// ground: the maskable icons compose it themselves, and the marketing navbar
-// sets it straight on the marble pill.
+// The same mark with no panel behind it, for icons that draw their own ground.
 const markSource = join(repoRoot, 'docs/assets/mark-master.webp')
 
 // The panel colour the master is built on. Used to flatten anything that has
@@ -277,23 +273,7 @@ async function main() {
   mkdirSync(marketingAssets, { recursive: true })
   write(marketingAssets, 'icon.png', await rounded(512), '512x512 squircle')
 
-  // 7. The marketing navbar mark. No panel: it sits on the marble pill and
-  //    carries its own outline, so it reads there and on the graphite footer
-  //    alike. 512 wide covers a 28px-tall render past 3x. src/assets for the
-  //    same content-hash reason as the icon above.
-  const navMark = await sharp(markSource)
-    .resize({ width: 512, kernel: 'lanczos3' })
-    .webp({ quality: 92, alphaQuality: 100, effort: 6 })
-    .toBuffer()
-  const navMarkMeta = await sharp(navMark).metadata()
-  write(
-    marketingAssets,
-    'mark.webp',
-    navMark,
-    `${navMarkMeta.width}x${navMarkMeta.height} transparent`,
-  )
-
-  // 8. iOS. Full bleed and OPAQUE: iOS masks the icon itself, and App Store
+  // 7. iOS. Full bleed and OPAQUE: iOS masks the icon itself, and App Store
   //    review rejects an icon with an alpha channel outright. The set Tauri
   //    generated carried one on every file, so this is a fix as well as a
   //    brand swap. The `-1` files are the iPad entries at the same pixel
@@ -327,7 +307,7 @@ async function main() {
   }
   written.push(`ios/ (${IOS_ICONS.length} files, opaque, 20..1024)`)
 
-  // 9. Android. The adaptive foreground is a 108dp drawable of which only the
+  // 8. Android. The adaptive foreground is a 108dp drawable of which only the
   //    centre 72dp survives the launcher's mask, so the mark is sized against
   //    what the user sees rather than against the drawable: MASKABLE_MARK of
   //    the visible 72dp, which is 45% of the 108dp canvas. Sizing it to the

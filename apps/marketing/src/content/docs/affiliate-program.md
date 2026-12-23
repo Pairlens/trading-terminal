@@ -4,7 +4,7 @@ description: Earn a share of the exchange fees when someone you referred signs u
 group: traders
 order: 11
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 23 DEC 2026
 readTime: 2 min read
 ---
 
@@ -31,9 +31,12 @@ other than the exchange's own signup. Nobody can be routed anywhere unexpected.
 
 ## Submitting codes
 
-Each exchange has its own format. Most want a single code; a few, Kraken among
-them, need two fields. Submit the values and Pairlens checks them against that
-exchange's own pattern before the link goes live, so a typo is caught before
-anyone clicks it.
+1. On the [affiliate page](/affiliates), pick your tier, pick your exchanges and
+   paste a code for each one.
+2. The page writes a message with your codes in it. Copy it.
+3. Send it to [@pairlens on X](https://x.com/pairlens). Nothing reaches us until
+   you do: the page itself sends and stores nothing.
 
-Ready to apply? Head to the [affiliate signup](/affiliates).
+Each exchange has its own format. Most want a single code; a few, Kraken among
+them, need two fields. We check every code against that exchange's own pattern
+before the link goes live, so a typo is caught before anyone clicks it.

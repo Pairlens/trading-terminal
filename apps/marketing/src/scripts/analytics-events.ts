@@ -11,9 +11,8 @@
 //
 // Privacy rules:
 // - No PII and no free text the visitor typed. The affiliate claim form is the
-//   sharp edge here: it collects an email and exchange referral codes, and
-//   NONE of it is captured — only that a step happened and how many venues
-//   were picked.
+//   sharp edge here: referral codes are typed into it, and NONE of them is
+//   captured, only that a step happened and how many venues were picked.
 // - Identifiers are fine when they name OUR OWN surface (a nav label, a plan
 //   name, a feature name, a venue id, an FAQ question we wrote). Those
 //   describe the page, not the person.
@@ -72,15 +71,12 @@ export interface MarketingAnalyticsEvents {
    * for; the `visitor_os` super property is the machine that asked, and the
    * gap between them is the interesting part. */
   download_clicked: { os: string; surface: string }
-  /** The install page's "didn't start?" link. */
+  /** "Nothing happened? Download it again" on /install. */
   download_retried: { os: string }
-  /** The install page's post-download card was dismissed back to the
-   * chooser — a download that did not land the way it should have. */
-  download_flow_restarted: Record<string, never>
   /** A shell command was copied (install page, charts quickstart). `command`
    * is the leading token of our own printed command, never page input. */
   command_copied: { command: string }
-  /** Phone visit: the page was sent to a desk instead of installed here. */
+  /** Phone visit: the page was sent to a computer instead of installed here. */
   install_page_shared: { method: 'copy_link' | 'native_share' }
 
   // ── Chrome & navigation ───────────────────────────────────────────
@@ -157,13 +153,11 @@ export interface MarketingAnalyticsEvents {
   docs_feedback_given: { page: string; helpful: boolean }
 
   // ── Affiliates ────────────────────────────────────────────────────
-  /** A Pairlens affiliate code was entered. `ok` is whether it resolved to a
-   * tier; the code itself is never captured. */
-  affiliate_code_applied: { ok: boolean; tier: string }
+  affiliate_tier_picked: { tier: string }
   affiliate_venue_toggled: { venue: string; action: 'added' | 'removed' }
-  /** The claim form was submitted. Venue count only — no email, no referral
-   * codes, no payout address. */
-  affiliate_claim_submitted: { tier: string; venue_count: number }
+  /** The finished message was copied, to be sent on X. Tier and count only,
+   * never a code. */
+  affiliate_claim_copied: { tier: string; venue_count: number }
 }
 
 /** Path → coarse area. Kept here so events and dashboards share one map. */
@@ -204,13 +198,13 @@ export function track<TEvent extends keyof MarketingAnalyticsEvents>(
   })
 }
 
-function detectVisitorOs(): VisitorOs {
+/** Which system this browser runs on. /install offers its file first. */
+export function visitorOs(): VisitorOs {
   if (typeof navigator === 'undefined') return 'unknown'
   const ua = navigator.userAgent || ''
   const platform = navigator.platform || ''
-  // iPads report as Macintosh but expose multi-touch — same test the hero's
-  // OS-swapping script uses, so the two never disagree about who is on a
-  // machine that can run an installer.
+  // iPads report as Macintosh but expose multi-touch, and they cannot run an
+  // installer either.
   if (
     /android|iphone|ipod|ipad/i.test(ua) ||
     (/mac/i.test(platform) && navigator.maxTouchPoints > 1)
@@ -261,21 +255,6 @@ function trackLink(anchor: HTMLAnchorElement) {
   track('outbound_link_clicked', { domain: url.host, label, location })
 }
 
-/** Which OS build a release anchor points at. Static `data-os` first, then
- *  the visible face on the landing's OS-swapping buttons, then the platform
- *  label on /install. */
-function downloadOs(anchor: Element): string {
-  const face = anchor
-    .querySelector('[data-os-face]:not([hidden])')
-    ?.getAttribute('data-os-face')
-  return (
-    anchor.getAttribute('data-os') ||
-    face ||
-    trim(anchor.querySelector('[data-os-name]')?.textContent, 20) ||
-    'unknown'
-  )
-}
-
 /** Everything instrumented here is a real link or button, so a keyboard
  *  activation arrives as a click too and one listener covers both. */
 function onActivate(target: Element) {
@@ -290,20 +269,9 @@ function onActivate(target: Element) {
   const download = target.closest('a[data-os-download]')
   if (download) {
     track('download_clicked', {
-      os: downloadOs(download),
+      os: download.getAttribute('data-os') || 'unknown',
       surface: download.getAttribute('data-os-download') || 'unknown',
     })
-    return
-  }
-
-  if (target.closest('[data-dl-retry]')) {
-    track('download_retried', {
-      os: trim(document.querySelector('[data-dl-os]')?.textContent, 20),
-    })
-    return
-  }
-  if (target.closest('[data-dl-back]')) {
-    track('download_flow_restarted')
     return
   }
 
@@ -320,15 +288,6 @@ function onActivate(target: Element) {
     })
     return
   }
-  if (target.closest('[data-mobile-copy]')) {
-    track('install_page_shared', { method: 'copy_link' })
-    return
-  }
-  if (target.closest('[data-mobile-share]')) {
-    track('install_page_shared', { method: 'native_share' })
-    return
-  }
-
   // Both are native <details>, which open after the click, so `open` is still
   // the state we are leaving. Only the open direction is interesting: a close
   // is just tidying up.
@@ -392,7 +351,7 @@ declare global {
 if (typeof window !== 'undefined' && !window.__plMarketingAnalyticsBound) {
   window.__plMarketingAnalyticsBound = true
 
-  registerProperties({ visitor_os: detectVisitorOs() })
+  registerProperties({ visitor_os: visitorOs() })
 
   document.addEventListener('click', (event) => {
     if (event.target instanceof Element) onActivate(event.target)

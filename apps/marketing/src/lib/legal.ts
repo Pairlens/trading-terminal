@@ -88,19 +88,20 @@ export const courtsSentenceCase = LEGAL_ENTITY.courts.replace(
   (character) => character.toUpperCase(),
 )
 
-/** Document metadata. Bump `updated` whenever the text materially changes. */
+/** What a page about a document needs to know before reading it. */
 export const LEGAL_DOCS = {
   privacy: {
     href: '/privacy',
     label: 'Privacy Policy',
-    updated: '20 December 2026',
-    /** Editorial estimate shown in the facts rail. Legal prose reads slowly. */
+    /** What the document answers, in the bubble over its name. */
+    question: 'What do you do with my data?',
+    /** Editorial estimate shown over the text. Legal prose reads slowly. */
     readMinutes: 12,
   },
   terms: {
     href: '/terms',
     label: 'Terms & Conditions',
-    updated: '31 July 2026',
+    question: 'What am I agreeing to?',
     readMinutes: 14,
   },
 } as const
@@ -108,9 +109,8 @@ export const LEGAL_DOCS = {
 export type LegalDocId = keyof typeof LEGAL_DOCS
 
 /**
- * Shorter labels for the section rail, keyed by the exact H2 text. The rail is
- * 212px wide and a handful of headings are written for the document, not for a
- * rail. Keyed by full text on purpose: edit a heading and it simply falls back
+ * Shorter names for the list of sections, keyed by the exact H2 text. A handful
+ * of headings are written for the document, not for a narrow list. Keyed by full text on purpose: edit a heading and it simply falls back
  * to the heading itself rather than silently mislabelling a section.
  */
 export const LEGAL_TOC_SHORT: Record<string, string | undefined> = {

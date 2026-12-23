@@ -4,22 +4,32 @@
 import { hue } from '@pairlens/design-system/classes'
 import type { MarkdownHeading } from 'astro'
 import { sectionHue, withoutStep } from '@/lib/docs-hast'
+import type { NavLocation } from '@/scripts/analytics-events'
 
 interface Props {
   headings: MarkdownHeading[]
+  /** Where the clicks are counted. */
+  location?: NavLocation
+  /** What a heading is called in the list. */
+  label?: (heading: string) => string
 }
-const sections = Astro.props.headings.filter(({ depth }) => depth === 2)
+const {
+  headings,
+  location = 'docs-toc',
+  label = withoutStep,
+} = Astro.props
+const sections = headings.filter(({ depth }) => depth === 2)
 ---
 
 {
   sections.length > 0 && (
-    <nav class="docs-toc" aria-labelledby="docs-toc" data-nav-loc="docs-toc">
+    <nav class="docs-toc" aria-labelledby="docs-toc" data-nav-loc={location}>
       <p id="docs-toc">On this page</p>
       <ul>
         {sections.map(({ slug, text }, index) => (
           <li>
             <a href={`#${slug}`} class={hue(sectionHue(index))}>
-              {withoutStep(text)}
+              {label(text)}
             </a>
           </li>
         ))}
