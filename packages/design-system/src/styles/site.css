@@ -26,6 +26,7 @@
 @import './components/code.css';
 @import './components/story.css';
 @import './components/objects.css';
+@import './components/logo.css';
 @import './components/frame.css';
 
 :root {

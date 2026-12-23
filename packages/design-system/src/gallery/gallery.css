@@ -56,6 +56,10 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.g-logo {
+  width: 40px;
+  margin: 4px 0 14px;
+}
 .g-pane {
   display: grid;
   gap: 16px;

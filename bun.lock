@@ -111,6 +111,7 @@
         "@fontsource-variable/geist": "^5.3.1",
         "@lezer/highlight": "^1.2.5",
         "@pairlens/bot-engine": "workspace:*",
+        "@pairlens/design-system": "workspace:*",
         "@pairlens/fast-financial-charts": "^2.2.0",
         "@pairlens/market-engine": "workspace:*",
         "@pairlens/notification-engine": "workspace:*",

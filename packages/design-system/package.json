@@ -20,6 +20,9 @@
     ".": "./src/index.ts",
     "./classes": "./src/classes.ts",
     "./behaviors": "./src/behaviors.ts",
+    "./logo": "./src/react/logo.tsx",
+    "./logo.css": "./src/styles/components/logo.css",
+    "./logo/*.svg": "./logo/*.svg",
     "./site.css": "./src/styles/site.css",
     "./terminal.css": "./src/styles/terminal.css",
     "./tailwind.css": "./src/styles/tailwind.css"

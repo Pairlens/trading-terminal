@@ -7,7 +7,7 @@
 // is fetching it meanwhile (the speculation rule in SiteLayout.astro). The
 // styles are in styles/launch.css.
 import { reducedMotion } from '@pairlens/design-system/behaviors'
-import wordmark from '@/assets/wordmark.webp'
+import logoOnDark from '@pairlens/design-system/logo/logo-on-dark.svg?url'
 
 /** How long a bar takes to the top, how much later the furthest one starts, and
  * how far the dark is behind the colour. */
@@ -80,8 +80,8 @@ function raise(link: HTMLAnchorElement, from: number) {
     )
   }
   const middle = document.createElement('div')
-  const logo = new Image(wordmark.width, wordmark.height)
-  logo.src = wordmark.src
+  const logo = new Image(1279, 149)
+  logo.src = logoOnDark
   logo.alt = ''
   const words = document.createElement('p')
   words.setAttribute('role', 'status')

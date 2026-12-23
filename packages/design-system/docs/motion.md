@@ -20,7 +20,7 @@ A panel closes with its movement played backwards, faster. The phone menu does t
 
 Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) and comes back when it is let go.
 
-Launch in browser is the one button that does more, because pressing it is the moment the whole site is for. Volume bars in the colours of the asset classes rise in it and follow the pointer. On a press they fill it, and the same bars rise over the page and end in the dark the terminal opens in, with the wordmark on it. The page is left after half a second, while the browser is already fetching the terminal. No other button gets this, or it stops being special.
+Launch in browser is the one button that does more, because pressing it is the moment the whole site is for. Volume bars in the colours of the asset classes rise in it and follow the pointer. On a press they fill it, and the same bars rise over the page and end in the dark the terminal opens in, with the logo on it. The page is left after half a second, while the browser is already fetching the terminal. No other button gets this, or it stops being special.
 
 ## What follows the scroll
 
@@ -34,6 +34,14 @@ A tile or a pane that is picked up shrinks into the hand, leans a little with th
 
 Size changes for real, never with a scale, so words do not stretch. Two handles pressed one after the other move the same tiles with the same movement, and so do the arrow keys. `apps/marketing/src/lib/moving-tiles.ts` does all of this for Home.
 
+## The logo looks back
+
+On the site the price in the lenses moves all the time, the way a live one does (`<Logo open />`). When the pointer comes close, the shades drop, one eyebrow goes up and the eyes follow the pointer. When it leaves, the shades go back up. The reader is there for a minute, so it may be playful.
+
+In the terminal it must never be in the way of somebody changing asset class or page (`<Logo peek="rest" />`). The line holds still, because next to it a moving line means a moving market. The shades drop only when the pointer has stayed on the logo itself for five seconds. A press starts the wait again, and leaving puts them back at once.
+
+One logo per screen is alive. Any other, such as the one on the receipt, is a picture.
+
 ## What may move on its own
 
 Only something that teaches: tiles changing places, requests typing themselves, a date slider that nudges itself, clips of the terminal. Each one
@@ -44,7 +52,7 @@ Only something that teaches: tiles changing places, requests typing themselves, 
 - gives way as soon as the reader takes over: typing in the ask box ends the example requests,
 - holds still under `prefers-reduced-motion`. Check that in scripts too, with `reducedMotion()`, not only in CSS.
 
-Keep it to one moving section at a time on screen.
+Keep it to one moving section at a time on screen. The price in the logo is the one thing that moves next to it: it teaches nothing and has no pause button, so it stays as small as the top bar, stops off screen and holds still under `prefers-reduced-motion`.
 
 ## In the terminal
 

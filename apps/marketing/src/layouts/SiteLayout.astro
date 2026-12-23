@@ -19,6 +19,7 @@ import { SITE } from '@/lib/site'
 // serving the old mark to everyone who visited yesterday. The hash in this
 // URL moves with the file.
 import icon from '@/assets/icon.png'
+import tabIcon from '@/assets/tab-icon.png'
 
 interface Props {
   title: string
@@ -133,6 +134,7 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
         ],
       })}
     />
+    <link rel="icon" href={tabIcon.src} type="image/png" sizes="48x48" />
     <link rel="icon" href={icon.src} type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href={icon.src} />
     <meta name="generator" content={Astro.generator} />

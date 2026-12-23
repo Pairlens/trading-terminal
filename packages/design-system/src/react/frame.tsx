@@ -17,7 +17,7 @@ const startMenu = (element: HTMLElement | null) =>
 const placed = (place: number) => ({ '--place': place }) as CSSProperties
 
 export interface SiteHeaderProps {
-  /** The wordmark. */
+  /** `<Logo open />`. */
   logo: ReactNode
   homeHref?: string
   links: ReadonlyArray<{ label: string; href: string; current?: boolean }>

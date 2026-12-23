@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 //
 // Regenerates the Windows + Linux desktop icon set and the Windows installer
-// branding bitmaps from the brand artwork. Run with:
+// branding bitmaps from the masters in packages/design-system/logo/. Run with:
 //
 //   bun scripts/generate-desktop-icons.ts
 //
@@ -25,34 +25,19 @@
 //
 // The installer bitmaps follow the WixUI_InstallDir / NSIS MUI2 conventions:
 // installer text is painted in black directly on top of these images, so the
-// regions the text occupies stay light and only the art regions go dark.
+// regions the text occupies stay light and only the art regions take colour.
 
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { writeFileSync } from 'node:fs'
-import { squircleMask } from './lib/squircle.ts'
+import {
+  ICON_GROUND,
+  face,
+  repoRoot,
+  roundedIcon,
+  sharp,
+} from './lib/brand-art.ts'
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const iconsDir = join(repoRoot, 'apps/desktop/src-tauri/icons')
-
-// sharp lives in apps/marketing (it is also used by the screenshot/OG
-// pipeline there). Resolve it from that workspace so the root package.json
-// does not need a duplicate dependency.
-function loadSharp() {
-  for (const base of ['package.json', 'apps/marketing/package.json']) {
-    try {
-      return createRequire(join(repoRoot, base))('sharp')
-    } catch {
-      /* try next workspace */
-    }
-  }
-  throw new Error(
-    'sharp not found. Run `bun install` (it is a devDependency of apps/marketing).',
-  )
-}
-
-const sharp = loadSharp()
 
 // ---------------------------------------------------------------------------
 // ICO container (sharp cannot write .ico)
@@ -135,18 +120,11 @@ async function writeBmp(image: SharpImage, file: string) {
 // Generation
 // ---------------------------------------------------------------------------
 
-// Brand surfaces. The panel gradient is the icon's near-black background with
-// a touch of the warm-graphite tint used by the app shell.
-const PANEL_TOP = '#171310'
-const PANEL_BOTTOM = '#000000'
 const PAPER = '#ffffff'
 const PAPER_EDGE = '#f4f1ee'
 
-// The wordmark's cut on the 164px installer panels. It is 5.18:1, so it can
-// run closer to the panel edge than a squarer mark and still read.
-const WIDE_ART_WIDTH = 144
-
-const MASTER = 1024
+// The face on the 164px installer panels.
+const PANEL_FACE = 116
 
 // Windows/Linux PNG sizes that Tauri (and the MSIX tile set) consume.
 // icon.icns is intentionally absent — macOS masks it itself.
@@ -170,39 +148,30 @@ const PNG_OUTPUTS: Array<[string, number]> = [
 
 const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]
 
-function panelSvg(width: number, height: number) {
-  return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
-      `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">` +
-      `<stop offset="0" stop-color="${PANEL_TOP}"/>` +
-      `<stop offset="1" stop-color="${PANEL_BOTTOM}"/>` +
-      `</linearGradient></defs>` +
-      `<rect width="${width}" height="${height}" fill="url(#g)"/>` +
-      `</svg>`,
-  )
+/** The gold panel beside the installer's words, with the face in its middle. */
+async function panelArt(height: number): Promise<Buffer> {
+  const art = await face(PANEL_FACE)
+  const { height: tall = 0 } = await sharp(art).metadata()
+  return sharp({
+    create: { width: 164, height, channels: 3, background: ICON_GROUND },
+  })
+    .composite([
+      {
+        input: art,
+        left: (164 - PANEL_FACE) / 2,
+        top: Math.round((height - tall) / 2),
+      },
+    ])
+    .png()
+    .toBuffer()
 }
 
 async function main() {
   const written: Array<string> = []
 
-  // 1. Master squircle at 1024, then downscale — masking once at full
-  //    resolution and resampling keeps the corners cleanly antialiased even at
-  //    16px, which masking per-size does not.
-  const master = await sharp(join(iconsDir, 'AppIcon.png'))
-    .resize(MASTER, MASTER, { fit: 'cover' })
-    .ensureAlpha()
-    .composite([{ input: squircleMask(MASTER), blend: 'dest-in' }])
-    .png({ compressionLevel: 9 })
-    .toBuffer()
-
-  const scaled = (size: number) =>
-    sharp(master)
-      .resize(size, size, { kernel: 'lanczos3' })
-      .png({ compressionLevel: 9 })
-      .toBuffer()
-
+  // 1. The PNG set.
   for (const [file, size] of PNG_OUTPUTS) {
-    writeFileSync(join(iconsDir, file), await scaled(size))
+    writeFileSync(join(iconsDir, file), await roundedIcon(size))
     written.push(`${file} (${size}x${size})`)
   }
 
@@ -210,21 +179,18 @@ async function main() {
   //    Tauri's main.wxs) the Add/Remove Programs entry for the MSI.
   const ico = buildIco(
     await Promise.all(
-      ICO_SIZES.map(async (size) => ({ size, png: await scaled(size) })),
+      ICO_SIZES.map(async (size) => ({ size, png: await roundedIcon(size) })),
     ),
   )
   writeFileSync(join(iconsDir, 'icon.ico'), ico)
   written.push(`icon.ico (${ICO_SIZES.join(', ')})`)
 
-  // 3. Installer branding. The wide art is the wordmark: these panels are
-  //    brand art rather than app icons, so they carry the word, not the mark.
-  const wideLogo = join(repoRoot, 'apps/terminal/public/wordmark.webp')
-  const markPng = await scaled(256)
+  // 3. Installer branding.
 
   // WiX banner, 493x58. WixUI paints the dialog title in black at roughly
   // x=20..286, so the left two-thirds stay paper-white and the mark sits at
   // the right edge.
-  const bannerMark = await sharp(markPng).resize(44, 44).toBuffer()
+  const bannerMark = await roundedIcon(44)
   const banner = sharp({
     create: {
       width: 493,
@@ -253,29 +219,19 @@ async function main() {
   written.push(await writeBmp(banner, 'installer-banner.bmp'))
 
   // WiX dialog, 493x312. WixUI puts the welcome/exit text at x>=180, so the
-  // dark art panel stops at the conventional 164px.
-  const dialogArt = await sharp(wideLogo, { density: 400 })
-    .resize({ width: WIDE_ART_WIDTH, fit: 'inside' })
-    .toBuffer()
-  const dialogArtMeta = await sharp(dialogArt).metadata()
+  // gold panel stops at the conventional 164px.
+  const panel = await panelArt(312)
   const dialog = sharp({
     create: { width: 493, height: 312, channels: 3, background: PAPER },
   })
-    .composite([
-      { input: panelSvg(164, 312), top: 0, left: 0 },
-      {
-        input: dialogArt,
-        top: Math.round((312 - (dialogArtMeta.height ?? 0)) / 2),
-        left: 14,
-      },
-    ])
+    .composite([{ input: panel, top: 0, left: 0 }])
     .removeAlpha()
   written.push(await writeBmp(dialog, 'installer-dialog.bmp'))
 
   // NSIS MUI2 header, 150x57. The MUI header background is white with black
   // text, and the image can sit on either side depending on the theme, so the
   // mark is centred on paper.
-  const headerMark = await sharp(markPng).resize(41, 41).toBuffer()
+  const headerMark = await roundedIcon(41)
   const header = sharp({
     create: { width: 150, height: 57, channels: 3, background: PAPER },
   })
@@ -283,30 +239,16 @@ async function main() {
     .removeAlpha()
   written.push(await writeBmp(header, 'installer-header.bmp'))
 
-  // NSIS MUI2 welcome/finish sidebar, 164x314 — page text is drawn to the
-  // right of it, so this one can go fully dark.
-  const sidebarArt = await sharp(wideLogo, { density: 400 })
-    .resize({ width: WIDE_ART_WIDTH, fit: 'inside' })
-    .toBuffer()
-  const sidebarArtMeta = await sharp(sidebarArt).metadata()
-  const sidebar = sharp({
-    create: { width: 164, height: 314, channels: 3, background: PANEL_BOTTOM },
-  })
-    .composite([
-      { input: panelSvg(164, 314), top: 0, left: 0 },
-      {
-        input: sidebarArt,
-        top: Math.round((314 - (sidebarArtMeta.height ?? 0)) / 2),
-        left: 14,
-      },
-    ])
-    .removeAlpha()
+  // NSIS MUI2 welcome/finish sidebar, 164x314. The page text is drawn to the
+  // right of it.
+  const sidebar = sharp(await panelArt(314)).removeAlpha()
   written.push(await writeBmp(sidebar, 'installer-sidebar.bmp'))
 
   console.log(`Wrote ${written.length} files to ${iconsDir}:`)
   for (const line of written) console.log(`  ${line}`)
   console.log(
-    '\nUntouched by design: icon.icns (macOS masks it), AppIcon.png (source), ios/, android/',
+    '\nUntouched by design: icon.icns, AppIcon.png, ios/, android/.' +
+      '\ngenerate-brand-icons.ts owns those.',
   )
 }
 
