@@ -232,6 +232,11 @@ session token is kept in local storage rather than a cookie, because the
 desktop app talks to our API cross-origin, where a cookie would simply be
 blocked.
 
+**If you open an affiliate's link**, that browser's local storage also keeps the
+name in the link. When you go to a venue's sign-up page, we use it to look up
+the affiliate's referral code for that venue. The desktop app opens those pages
+through your browser, by way of terminal.pairlens.finance, for the same reason.
+
 ## 8. Who else touches your data
 
 We keep the list short on purpose. These are the processors we use, what each

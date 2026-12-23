@@ -58,12 +58,24 @@ A Silver or Gold code raises a Bronze link as well. The name stays the same.
 
 ## Where a link counts
 
-Your link counts in the browser that opened it. From then on, the terminal's
-signup links for the exchanges you claimed carry your code. The first affiliate
-link somebody opens is the one that stays.
+Your link counts in the browser and in the desktop app. The people who open it
+have nothing to type, and they do not need to sign in to Pairlens. From then on,
+the terminal's signup links for the exchanges you claimed carry your code. The
+first affiliate link somebody opens is the one that stays.
 
-The desktop app keeps its own storage, so it does not know about a link opened
-in a browser.
+It is the browser that remembers your link. The desktop app opens every signup
+page in the computer's default browser, and your code is added there. That sets
+three limits:
+
+- **One browser at a time.** A link opened on a phone counts on that phone, and
+  not on the same person's laptop. On a computer, the desktop app goes by the
+  default browser.
+- **As long as that browser remembers.** Clearing its data clears the link.
+  Safari does that by itself after seven days of use without a visit to the
+  terminal.
+- **While our web terminal answers.** The desktop app does not depend on it. If
+  it is down, the app opens the exchange's own signup page instead, and that one
+  signup does not carry your code.
 
 ## What we keep
 

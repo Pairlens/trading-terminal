@@ -15,6 +15,15 @@ serve({
     const { pathname } = new URL(request.url)
     // Only navigations get the SPA fallback. A broken asset must fail as such.
     const navigation = request.headers.get('accept')?.includes('text/html')
+    // go.html is a page of its own, and the one thing it asks for is a venue's
+    // sign-up link (vercel.json has the full policy).
+    if (pathname === '/go.html') {
+      return new Response(file(root + pathname), {
+        headers: {
+          'Content-Security-Policy': 'connect-src https://api.pairlens.finance',
+        },
+      })
+    }
     const body = pathname === '/' || navigation ? shell : file(root + pathname)
     if (!(await body.exists())) return new Response(null, { status: 404 })
     return new Response(body, {

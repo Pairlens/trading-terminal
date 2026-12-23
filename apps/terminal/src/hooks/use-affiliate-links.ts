@@ -8,7 +8,13 @@ import type {
   ResolvedAffiliateLink,
 } from '@pairlens/shared/affiliates'
 import { appServerUrl } from '@/lib/api'
-import { getReferralCode } from '@/lib/referral'
+import { isStandalone } from '@/lib/platform'
+import {
+  canHandOffSignUp,
+  getReferralCode,
+  handsOffSignUps,
+  signUpHandOffUrl,
+} from '@/lib/referral'
 
 // ---------------------------------------------------------------------------
 // Venue signup links, resolved at runtime by the App Server so referral URLs
@@ -21,8 +27,14 @@ import { getReferralCode } from '@/lib/referral'
 //   2. Last-known-good response persisted in localStorage (offline starts
 //      keep the most recently served links instead of regressing)
 //   3. Baked-in untagged public signup pages (first run, nothing cached)
+//
+// The desktop app opens a page of the hosted terminal instead, in the browser
+// that knows the affiliate (see lib/referral.ts), but only while that page is
+// known to answer. Until then, and whenever it stops, it uses the links above.
 // ---------------------------------------------------------------------------
 
+const HANDS_OFF = handsOffSignUps({ isDesktop: isStandalone, appServerUrl })
+const HAND_OFF_CHECK_MS = 60 * 1000
 const REFETCH_INTERVAL_MS = 60 * 60 * 1000
 const CACHE_KEY = 'pairlens.affiliate-links'
 
@@ -90,11 +102,23 @@ export function useAffiliateLinks(): {
     refetchIntervalInBackground: true,
     retry: 1,
   })
+  const { data: handOff = false } = useQuery({
+    queryKey: ['sign-up-hand-off'],
+    queryFn: canHandOffSignUp,
+    enabled: HANDS_OFF,
+    staleTime: HAND_OFF_CHECK_MS,
+    refetchInterval: HAND_OFF_CHECK_MS,
+    refetchOnWindowFocus: true,
+  })
 
   const links =
     data?.links ?? readCachedLinks(ref)?.links ?? defaultAffiliateLinks()
   return {
     links,
-    getSignupUrl: (venue: string) => links[venue]?.url ?? null,
+    getSignupUrl: (venue: string) => {
+      const link = links[venue]
+      if (!link) return null
+      return handOff ? signUpHandOffUrl(venue) : link.url
+    },
   }
 }

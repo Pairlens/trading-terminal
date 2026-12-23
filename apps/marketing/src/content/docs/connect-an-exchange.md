@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 1
 eyebrow: For traders
-updated: 15 DEC 2026
+updated: 23 DEC 2026
 readTime: 6 min read
 ---
 
@@ -75,7 +75,10 @@ Keep your own copy of the key somewhere safe. Once it is in your keychain,
 Pairlens cannot show it to you again.
 
 If you do not have an account at the venue yet, the Accounts page links straight
-to signup, and some links carry a [referral code](/docs/affiliate-program).
+to signup, and some links carry a [referral code](/docs/affiliate-program). The
+desktop app opens them in your browser, by way of terminal.pairlens.finance,
+which is where that code is added. If that site is down, the app opens the
+venue's own page directly.
 
 ## Where the secret goes
 

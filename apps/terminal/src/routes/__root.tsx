@@ -59,6 +59,11 @@ export interface RouterContext {
  */
 const appCss = appCssUrl.split('?')[0]
 
+// The query of the address the app was opened at. Taken here, before the router
+// starts: it rewrites the address within the first second, and an affiliate
+// link must still be readable when a slow connection loads its code later.
+const OPENED_AT = typeof window === 'undefined' ? '' : window.location.search
+
 // Dev-only per-component render counter for re-render profiling (dropped
 // from production builds via the import.meta.env.DEV guard at the <script>
 // below). Counts fibers that rendered in each commit via the DevTools hook.
@@ -361,7 +366,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
   // First-touch affiliate referral attribution (?ref=<code>)
   useEffect(() => {
-    void import('@/lib/referral').then((m) => m.captureReferralFromUrl())
+    void import('@/lib/referral').then((m) => m.captureReferral(OPENED_AT))
   }, [])
 
   return (
