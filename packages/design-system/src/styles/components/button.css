@@ -1,0 +1,115 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer components {
+  /* One solid key and one quieter key. The ground picks both colours. There is
+     no hover colour, no shadow and no outline: a button answers by going down. */
+  .pds-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    height: var(--size-control);
+    padding: 0 var(--space-control);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--ground-main);
+    color: var(--ground-main-text);
+    font: var(--type-control);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform var(--time-press);
+  }
+  .pds-button:active {
+    transform: translateY(var(--press));
+  }
+  .pds-button-second {
+    background: var(--ground-second);
+    color: var(--ground-second-text);
+  }
+  /* The loudest colour that is not a theme's and not money: ink in light, cream
+     in dark. The site's main button already is this one. In the terminal it
+     confirms what looks like an order and moves nothing, like a paper trade. */
+  .pds-button-solid {
+    background: var(--solid);
+    color: var(--solid-foreground);
+  }
+  .pds-button-small {
+    height: var(--size-control-small);
+    padding: 0 var(--space-control-small);
+    font: var(--type-control-small);
+  }
+  .pds-button-large {
+    height: var(--size-control-large);
+    padding: 0 var(--space-control-large);
+    font: var(--type-control-large);
+  }
+  .pds-button-large:active {
+    transform: translateY(var(--press-large));
+  }
+  .pds-button:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+  }
+
+  /* A circle with one drawn mark, for a control that sits on top of something:
+     pause, expand, close, send. */
+  .pds-round {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-round);
+    height: var(--size-round);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ground-main);
+    color: var(--ground-main-text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform var(--time-press);
+  }
+  .pds-round:active {
+    transform: translateY(var(--press));
+  }
+  .pds-round-small {
+    width: var(--size-round-small);
+    height: var(--size-round-small);
+  }
+  .pds-round-large {
+    width: var(--size-round-large);
+    height: var(--size-round-large);
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  @media (hover: hover) {
+    .pds-round-large:not(:disabled):hover {
+      transform: scale(1.07);
+    }
+  }
+  .pds-round:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .pds-button svg,
+  .pds-round svg {
+    flex: none;
+    display: block;
+  }
+
+  /* Shows what a press will do: pause while it moves, play once it is held. */
+  .pds-pause[aria-pressed='false'] > svg:last-child,
+  .pds-pause[aria-pressed='true'] > svg:first-child {
+    display: none;
+  }
+
+  .pds-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-row);
+  }
+}

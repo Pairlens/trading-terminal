@@ -1,0 +1,122 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+
+import { startBehavior } from '../behaviors.ts'
+import { button, cx } from '../classes.ts'
+import { StarIcon } from './icons.tsx'
+import type { ReactNode } from 'react'
+
+/* Site only: the styles of everything in this file ship in site.css. */
+
+const startMenu = (element: HTMLElement | null) =>
+  element ? startBehavior('menu', element) : undefined
+
+export interface SiteHeaderProps {
+  /** The wordmark. */
+  logo: ReactNode
+  homeHref?: string
+  links: ReadonlyArray<{ label: string; href: string; current?: boolean }>
+  /** The star count is read when the site is built. Leave it out when GitHub
+   * does not answer: never invent one. */
+  github?: { href: string; stars?: number }
+  /** The one button on the right. */
+  children?: ReactNode
+  className?: string
+}
+
+/** The top bar. It has no background: put it inside the `Ground` of the first
+ * section, and it takes its colour. Below 1100px the links become a menu with
+ * the page names on iris. */
+export function SiteHeader({
+  logo,
+  homeHref = '/',
+  links,
+  github,
+  children,
+  className,
+}: SiteHeaderProps) {
+  const items = (
+    <ul>
+      {links.map(({ label, href, current }) => (
+        <li key={href}>
+          <a href={href} aria-current={current ? 'page' : undefined}>
+            {label}
+          </a>
+        </li>
+      ))}
+      {github && (
+        <li>
+          <a href={github.href}>
+            GitHub
+            {github.stars !== undefined && (
+              <span className="pds-stars">
+                <StarIcon />
+                {github.stars.toLocaleString('en')}
+                <span className="pds-hidden"> stars</span>
+              </span>
+            )}
+          </a>
+        </li>
+      )}
+    </ul>
+  )
+  return (
+    <header className={cx('pds-header', className)}>
+      <a className="pds-header-logo" href={homeHref} aria-label="Pairlens home">
+        {logo}
+      </a>
+      <nav className="pds-header-links" aria-label="Primary">
+        {items}
+      </nav>
+      <div className="pds-header-end">
+        {children}
+        <details ref={startMenu} data-pds="menu" className="pds-menu">
+          <summary className={button({ variant: 'second', size: 'small' })}>
+            <span className="pds-menu-closed">Menu</span>
+            <span className="pds-menu-open">Close</span>
+          </summary>
+          <nav className="pds-menu-sheet" aria-label="Pages">
+            {items}
+          </nav>
+        </details>
+      </div>
+    </header>
+  )
+}
+
+export interface LegalFooterProps {
+  /** `LEGAL_DISCLAIMER` in apps/marketing/src/lib/site.ts, word for word. This
+   * package holds no copy of it on purpose. */
+  heading: string
+  body: ReadonlyArray<string>
+  /** `FOOTER_LEGAL_LINKS`: Privacy, Terms and Licensing. */
+  links: ReadonlyArray<{ label: string; href: string }>
+  className?: string
+}
+
+/** The risk disclosure and the legal links, at the end of every page, with no
+ * exception. */
+export function LegalFooter({
+  heading,
+  body,
+  links,
+  className,
+}: LegalFooterProps) {
+  return (
+    <footer className={cx('pds-legal', className)}>
+      <h2>{heading}</h2>
+      {body.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+      <nav aria-label="Legal">
+        <ul>
+          {links.map(({ label, href }) => (
+            <li key={href}>
+              <a href={href}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </footer>
+  )
+}

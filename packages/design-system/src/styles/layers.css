@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* First import of both entries, in a file of its own because bundlers move
+   everything else in an entry below its imports. The names and the order are
+   Tailwind's, so a utility always beats a component, with or without it. */
+@layer theme, base, components, utilities;

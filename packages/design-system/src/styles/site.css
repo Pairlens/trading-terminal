@@ -1,0 +1,78 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* ============================================================
+   PAIRLENS DESIGN SYSTEM, FOR THE SITE.
+
+     @import '@pairlens/design-system/site.css';
+
+   One import: fonts, tokens at the site's sizes, page defaults and every
+   component. Works with or without Tailwind. With it, import Tailwind first and
+   add '@pairlens/design-system/tailwind.css' for the utilities.
+   ============================================================ */
+@import './layers.css';
+@import './fonts.css';
+@import './tokens.css';
+@import './scenario/site.css';
+@import './base.css';
+@import './components/ground.css';
+@import './components/type.css';
+@import './components/button.css';
+@import './components/chip.css';
+@import './components/switch.css';
+@import './components/ask.css';
+@import './components/tile.css';
+@import './components/code.css';
+@import './components/story.css';
+@import './components/objects.css';
+@import './components/frame.css';
+
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font: var(--type-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  :where(
+    a,
+    button,
+    summary,
+    input,
+    textarea,
+    select,
+    [tabindex]
+  ):focus-visible {
+    outline: var(--focus) solid var(--ground-text);
+    outline-offset: var(--focus);
+  }
+  /* Astro wraps hydrated components in elements of its own. Without this they
+     break every grid and flex row they sit in. */
+  astro-island,
+  astro-slot,
+  astro-static-slot {
+    display: contents;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

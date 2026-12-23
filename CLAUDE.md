@@ -45,6 +45,7 @@ bun test packages/strategy-engine            # Strategy engine tests
 bun test packages/plugin-system              # Plugin system tests
 bun test packages/persistence                # Persistence adapter tests
 bun test packages/shared                     # Shared package tests
+bun test packages/design-system              # Contrast in all 18 themes, asset colours, component markup
 bun test apps/cli                            # CLI integration tests
 ```
 
@@ -225,6 +226,7 @@ apps/
   cli/                Bun CLI for headless market interaction
 packages/
   ui/                 ShadCN + Tailwind v4 shared component library
+  design-system/      The new look: tokens, components and written rules, sized for the site or the terminal
   shared/             Shared types — the client/server API contract (mirrored into the App Server repo)
   strategy-engine/    Deterministic signal engine (EMA, ATR, breakout, pullback, mean reversion, regime)
   market-engine/      MarketAdapter interface, CandleBuffer, StreamThrottle, HMAC signer, WS adapter
@@ -246,6 +248,8 @@ scripts/
   setup-git-hooks.ts       Wires .githooks (pre-push format/lint) on postinstall
   fetch-plugin-posters.ts  Fetches store poster assets
 ```
+
+**Two design systems, for now.** `packages/design-system` (`@pairlens/design-system`, classes prefixed `pds-`) replaces the look of `packages/ui` one surface at a time: the marketing site first, then the terminal with its phone shell. That work happens on the `redesign` branch and reaches `main` in one go, so on `main` nothing imports it yet. Before touching a surface that is moving, read its `README.md` and `docs/`; `bun run gallery` in the package shows every component in both scenarios and all 18 themes. Do not restyle `packages/ui` to look like it.
 
 **Charting library is external.** `@pairlens/fast-financial-charts` (Fast Financial Charts — WebGL2 engine + React bindings under the `/react` subpath) lives in its own repo, https://github.com/Pairlens/fast-financial-charts (local checkout: `/Users/juan/GitRepositories/pairlens-charts`), and is consumed by the terminal as an NPM dependency (`@pairlens/fast-financial-charts`, semver-ranged). Its tests and typecheck run in that repo. To pick up charts changes here: release a new version from that repo (`npm version minor && git push origin main --follow-tags` — CI publishes to NPM), then `bun update @pairlens/fast-financial-charts`. It is also a plugin runtime module (`@pairlens/fast-financial-charts`, `@pairlens/fast-financial-charts/react` import-map entries backed by `public/_sdk/fast-financial-charts*.js` shims).
 

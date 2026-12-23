@@ -1,0 +1,111 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The gallery's own layout. Nothing here belongs to the system. */
+.dark {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: var(--type-body);
+}
+.g-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 20px;
+  background: var(--card);
+  color: var(--foreground);
+  font: 500 13px/1 var(--font-text);
+}
+.g-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.g-bar select {
+  height: 28px;
+  font: inherit;
+}
+.g-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+  justify-items: start;
+}
+.g-stack > * {
+  max-width: 100%;
+}
+.g-wide {
+  width: 100%;
+}
+.g-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 10px;
+  padding: 0 10px 10px;
+}
+@media (max-width: 860px) {
+  .g-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.g-pane {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-tile);
+  container-type: inline-size;
+}
+.g-rows {
+  display: grid;
+  font: 400 11px/2.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.g-rows > div {
+  display: grid;
+  grid-template-columns: 84px 1fr 1fr 1fr;
+  align-items: center;
+}
+.g-rows span:nth-child(n + 2) {
+  text-align: right;
+}
+.g-well {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  padding: 13px 14px;
+  font-size: 15px;
+}
+.g-well dt {
+  color: var(--quiet);
+}
+.g-well dd {
+  margin: 0;
+  font: 500 14px/1.5 var(--font-mono);
+  text-align: right;
+}
+.g-two {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+.g-gate {
+  overflow: hidden;
+  max-width: 620px;
+  border-radius: var(--radius-tile);
+}
+.g-gate > * {
+  padding: 22px 26px;
+}
+.g-receipt {
+  max-width: 560px;
+}

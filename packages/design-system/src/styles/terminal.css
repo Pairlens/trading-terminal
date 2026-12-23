@@ -1,0 +1,31 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* ============================================================
+   PAIRLENS DESIGN SYSTEM, FOR THE TERMINAL.
+
+     @import '@pairlens/design-system/terminal.css';
+
+   The same components at the sizes of a screen people trade on. It has to load
+   after '@pairlens/ui/styles.css' and before a theme writes its colours, which
+   the terminal does at runtime (lib/theme/apply-theme.ts), so any stylesheet
+   import is early enough.
+
+   Not here on purpose: receipts, stickers, phones, columns, doors and the site
+   header. They sell, and nobody is buying anything here except on a market.
+   ============================================================ */
+@import './layers.css';
+@import './fonts.css';
+@import './tokens.css';
+@import './scenario/terminal.css';
+@import './base.css';
+@import './components/ground.css';
+@import './components/type.css';
+@import './components/button.css';
+@import './components/chip.css';
+@import './components/switch.css';
+@import './components/ask.css';
+@import './components/tile.css';
+@import './components/code.css';
+@import './components/money.css';

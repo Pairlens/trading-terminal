@@ -1,0 +1,48 @@
+{
+  "name": "@pairlens/design-system",
+  "license": "FSL-1.1-Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pairlens/trading-terminal.git",
+    "directory": "packages/design-system"
+  },
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "gallery": "vite src/gallery",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "bun test"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./classes": "./src/classes.ts",
+    "./behaviors": "./src/behaviors.ts",
+    "./site.css": "./src/styles/site.css",
+    "./terminal.css": "./src/styles/terminal.css",
+    "./tailwind.css": "./src/styles/tailwind.css"
+  },
+  "peerDependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@pairlens/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@pairlens/plugin-system": "workspace:*",
+    "@pairlens/plugins": "workspace:*",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "bun-types": "~1.3.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
+  }
+}

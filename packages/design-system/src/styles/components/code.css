@@ -1,0 +1,92 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer components {
+  /* Code and commands, on ink in both modes. No window bar, no line numbers. */
+  .pds-code {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radius-tile);
+    background: var(--code-ground);
+    color: var(--code-text);
+  }
+  .pds-code pre {
+    margin: 0;
+    padding: 20px 24px;
+    background: none;
+    color: inherit;
+    font: var(--type-code);
+    white-space: pre;
+    overflow-x: auto;
+    tab-size: 2;
+  }
+  .pds-code code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  .pds-code-quiet {
+    color: var(--code-quiet);
+  }
+  .pds-code-key {
+    color: var(--code-key);
+  }
+  .pds-code-string {
+    color: var(--code-string);
+  }
+  .pds-code-number {
+    color: var(--code-number);
+  }
+  .pds-copy {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    height: var(--size-control-small);
+    padding: 0 15px;
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: var(--field-green);
+    color: var(--ink);
+    font: var(--type-control-small);
+    cursor: pointer;
+    transition: transform var(--time-press);
+  }
+  .pds-copy:active {
+    transform: translateY(var(--press));
+  }
+
+  /* A keyboard key you can press, for teaching a shortcut. */
+  .pds-keys {
+    display: inline-flex;
+    gap: 0.35em;
+    font: var(--type-key);
+  }
+  .pds-key {
+    --side: calc(var(--size-key) * 0.092);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-key);
+    height: var(--size-key);
+    padding: 0 calc(var(--size-key) * 0.24);
+    border: 0;
+    border-radius: calc(var(--radius-control) * 4 / 3);
+    background: var(--ground-text);
+    color: var(--ground-inverse);
+    font: var(--type-key);
+    box-shadow: 0 var(--side) 0 #7d766c;
+  }
+  button.pds-key {
+    cursor: pointer;
+    transition:
+      transform var(--time-press),
+      box-shadow var(--time-press);
+  }
+  button.pds-key:active,
+  .pds-key[data-down] {
+    transform: translateY(calc(var(--side) - 1px));
+    box-shadow: 0 1px 0 #7d766c;
+  }
+}

@@ -1,0 +1,35 @@
+# Motion
+
+Movement answers a hand, or shows how a thing works. It never decorates and never reveals a page section by section.
+
+## Which curve
+
+Pick by what the thing is doing. In Tailwind they are `ease-settle`, `ease-drop` and so on.
+
+| Variable        | The thing                                                                   | Time                 |
+| --------------- | --------------------------------------------------------------------------- | -------------------- |
+| `--ease-settle` | Opens, slides or swaps because of the reader: a FAQ answer, an asset column | .2s to .6s           |
+| `--ease-arrive` | Appears for the first time                                                  | .5s to .6s           |
+| `--ease-drop`   | Is put down: a tile, a sticker. Goes slightly too far and comes back        | .5s                  |
+| `--ease-knob`   | Snaps: the knob of a switch                                                 | `--time-switch`, .3s |
+| `--ease-pour`   | Is a colour pouring out of the button that was pressed                      | `--time-pour`, .75s  |
+
+Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) and comes back when it is let go.
+
+## What may move on its own
+
+Only something that teaches: tiles changing places, requests typing themselves, a date slider that nudges itself, clips of the terminal. Each one
+
+- moves only while it is on screen,
+- has a pause button in sight, in its own section (`PauseButton` finds it),
+- gives way as soon as the reader takes over: typing in the ask box ends the example requests,
+- holds still under `prefers-reduced-motion`. Check that in scripts too, with `reducedMotion()`, not only in CSS.
+
+Keep it to one moving section at a time on screen.
+
+## In the terminal
+
+- Loud and medium surfaces use the curves above.
+- On a board, movement means the market moved. Nothing else may. Keep today's `--dur-fast`, `--dur-base` and `--dur-slow` for opening, closing and dragging.
+- `--ease-drop` fits a pane that has just been dropped into place. `--ease-pour` fits the assistant when it takes a request.
+- A price never slides, bounces or counts up. It changes.

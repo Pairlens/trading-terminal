@@ -1,0 +1,118 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* ============================================================
+   THE SITE: somebody who is looking around.
+
+   They have a minute, no money at stake and one question. So everything is
+   huge, says one thing at a time and can be hit with a thumb. The same names
+   carry the terminal's values in terminal.css next to this file; the components read
+   the names and never ask which one they are in.
+   ============================================================ */
+
+:root {
+  /* Type: font shorthand, then tracking. Headings scale with the window. */
+  --type-answer: 700 clamp(58px, 11.3vw, 170px) / 0.9 var(--font-display);
+  --track-answer: -0.06em;
+  /* One line on the whole site: "No catch." */
+  --type-answer-largest: 700 clamp(76px, 20vw, 300px) / 0.84 var(--font-display);
+  --track-answer-largest: -0.07em;
+  --type-bubble: 500 clamp(23px, 2.9vw, 42px) / 1.1 var(--font-display);
+  --track-bubble: -0.035em;
+  --type-title: 600 clamp(30px, 3.2vw, 46px) / 1.04 var(--font-display);
+  --track-title: -0.045em;
+  --type-ask: 600 clamp(34px, 7.7vw, 116px) / 1 var(--font-display);
+  --track-ask: -0.05em;
+  /* Sized by the tile, not the window. */
+  --type-tile: 700 clamp(32px, 9cqi, 74px) / 0.92 var(--font-display);
+  --track-tile: -0.055em;
+  --type-tile-text: 500 18px / 1.35 var(--font-text);
+  --type-callout: 700 28px / 1.05 var(--font-display);
+  --track-callout: -0.045em;
+  --type-callout-text: 500 19px / 1.5 var(--font-text);
+  --type-switch: 700 clamp(34px, 4.1vw, 60px) / 1 var(--font-display);
+  --track-switch: -0.06em;
+  --type-switch-note: 600 19px / 1.2 var(--font-text);
+  --type-lead: 500 22px / 1.4 var(--font-text);
+  --type-body: 400 17px / 1.45 var(--font-text);
+  --type-control: 600 17px / 1 var(--font-text);
+  --type-control-small: 600 16px / 1 var(--font-text);
+  --type-control-large: var(--type-control);
+  --type-chip: 500 16px / 1 var(--font-text);
+  --type-chip-small: var(--type-chip);
+  --type-code: 500 17px / 1.85 var(--font-mono);
+  --type-key: 600 28px / 1 var(--font-display);
+
+  /* Corners tell you what a thing is. */
+  --radius-chip: 9px; /* small labels, the copy button */
+  --radius-control: 12px; /* can be pressed */
+  --radius-chip-small: 12px;
+  --radius-tile: 14px; /* holds something */
+  --radius-bubble: 34px; /* is somebody speaking */
+  --radius-bubble-tail: 8px;
+  --radius-callout: 26px;
+  --radius-ask: 32px;
+
+  /* Space */
+  --space-chip: 6px;
+  --space-logo: 8px;
+  --space-tile: 10px;
+  --space-row: 14px;
+  --space-control: 22px;
+  --space-control-small: 18px;
+  --space-control-large: 22px;
+  --space-chip-inline: 16px;
+  --space-chip-inline-small: 16px;
+  --space-gutter: 32px;
+  --space-answer: 36px;
+  --space-band: 72px;
+  --space-columns: 72px;
+  --space-bubble: 14px 28px 18px;
+  --space-after-bubble: 24px;
+  --space-callout: 22px 26px 24px;
+  --space-ask: 30px 36px 24px;
+  --space-tile-inset: 22px;
+
+  /* Size. The smallest thing a finger should hit is 44px. */
+  --size-control: 52px;
+  --size-control-small: 44px;
+  --size-control-large: 52px;
+  --size-chip: 44px;
+  --size-chip-small: 44px;
+  --size-round: 60px;
+  --size-round-small: 48px;
+  --size-round-large: 72px;
+  --size-tile: 310px;
+  --size-switch-row: 80px;
+  --size-switch: 60px; /* the track: this tall, 1.73 times as wide */
+  --size-key: 76px;
+  --measure: 620px; /* where a paragraph stops */
+  --press: 3px; /* how far a button goes down */
+  --press-large: 3px;
+  --focus: 3px;
+
+  /* The main button on the page itself, and what a chosen chip turns into. */
+  --page-main: var(--solid);
+  --page-main-foreground: var(--solid-foreground);
+  --page-chosen: var(--field-iris);
+  --page-chosen-foreground: var(--ink);
+}
+
+/* The dark half re-reads the pair above, because a custom property is resolved
+   where it is declared. */
+.dark,
+.light {
+  --page-main: var(--solid);
+  --page-main-foreground: var(--solid-foreground);
+}
+
+@media (max-width: 860px) {
+  :root {
+    --space-gutter: 20px;
+    --radius-ask: 24px;
+    --space-ask: 22px 20px 18px;
+    --size-switch-row: 72px;
+    --size-switch: 44px;
+  }
+}

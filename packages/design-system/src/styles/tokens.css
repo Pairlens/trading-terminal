@@ -1,0 +1,187 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* ============================================================
+   COLOUR, MOTION, SHADOW: the part that is the same everywhere.
+
+   Two kinds of colour live here, and the difference matters.
+
+   Theme colours (--background, --card, --primary ...) belong to whichever
+   theme is on. The values below are the default theme, Graphite in dark and
+   Paper in light. The terminal's 18 themes replace them at runtime by writing
+   the same names on :root and .dark, so this file must load before the theme.
+
+   Brand colours (--field-*, --ink, --cream, --asset-*) sit outside every
+   theme. No theme may set them.
+   ============================================================ */
+
+:root {
+  /* Fields: one flat colour per section. Text on a field is always --ink.
+     White on any of them reads between 1.9:1 and 2.6:1. */
+  --field-iris: #929bf5;
+  --field-gold: #ddb049;
+  --field-green: #40c786; /* In the terminal green means money: site only. */
+  --field-cyan: #53cae1;
+  --field-orange: #ef852e;
+  --field-magenta: #d58be6;
+  /* A control resting inside a field. Text on it stays --ink. */
+  --field-well: rgb(20 17 13 / 0.12);
+
+  --ink: #14110d;
+  --white: #ffffff;
+  /* The one light section on a page. */
+  --cream: #f6f3ee;
+  --cream-muted: #69625b;
+  --cream-track: #d9d2c6;
+  /* The receipt, and cards that lie on cream. */
+  --paper: #fefdfa;
+  /* The question bubble on cream, with white text. */
+  --iris-deep: #575ac2;
+
+  /* Code, the same in both modes. */
+  --code-ground: var(--ink);
+  --code-text: #edebe7;
+  --code-quiet: #a8a29b;
+  --code-key: var(--field-iris);
+  --code-string: var(--field-gold);
+  --code-number: #f2a27c;
+
+  /* Asset classes, as a fill with --ink on it. The same on the site and in the
+     terminal, in both modes and in every theme, always next to the name or the
+     icon. NFTs are the exception: they have no hue, see below. */
+  --asset-spot: var(--field-gold);
+  --asset-stocks: var(--field-green);
+  --asset-perp: var(--field-orange);
+  --asset-dex: var(--field-iris);
+  --asset-prediction: var(--field-cyan);
+  --asset-memecoin: var(--field-magenta);
+
+  /* Motion. Pick by what the thing is doing (docs/motion.md). */
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1); /* opens, slides, swaps */
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1); /* appears for the first time */
+  --ease-drop: cubic-bezier(0.2, 1.3, 0.4, 1); /* is put down */
+  --ease-knob: cubic-bezier(0.3, 1.5, 0.5, 1); /* snaps, like a switch */
+  --ease-pour: cubic-bezier(0.3, 0.6, 0.2, 1); /* a colour spreads */
+  --time-press: 0.15s;
+  --time-move: 0.2s;
+  --time-switch: 0.3s;
+  --time-open: 0.55s;
+  --time-pour: 0.75s;
+
+  /* Only paper and stickers cast a shadow. */
+  --shadow-paper: drop-shadow(0 9px 9px rgb(20 17 13 / 0.2));
+  --shadow-sticker: drop-shadow(0 1px 1px rgb(20 17 13 / 0.34))
+    drop-shadow(0 7px 9px rgb(20 17 13 / 0.2));
+  --shadow-lifted: drop-shadow(0 2px 2px rgb(20 17 13 / 0.2))
+    drop-shadow(0 26px 24px rgb(20 17 13 / 0.3));
+
+  /* Every rule inside a field, in --ink. */
+  --rule: 2px;
+}
+
+/* ── LIGHT: Paper ──
+   .pds-cream is here because cream IS Paper's ground: a cream section on a dark
+   page switches everything inside it to the light half, whatever the page is. */
+:root,
+.light,
+.pds-cream {
+  --background: #f6f3ee;
+  --card: #fefdfa;
+  --muted: #efece8;
+  --border: #e0dcd5;
+  --foreground: #231e19;
+  --muted-foreground: #69625b;
+  --primary: #575ac2;
+  --primary-foreground: #ffffff;
+  /* Themes repaint gains and losses through --chart-2 and --destructive. */
+  --up: var(--chart-2, oklch(0.56 0.14 158));
+  --down: var(--destructive, oklch(0.55 0.2 24));
+
+  /* The main button where a page has no colour yet. */
+  --solid: var(--ink);
+  --solid-foreground: var(--white);
+
+  /* Icons and short labels of an asset class. Darker than the fill, so they
+     read at 4.5:1 or better in the light mode of all 18 themes. Never set a
+     number in one of these. */
+  --asset-spot-text: #786000;
+  --asset-stocks-text: #007241;
+  --asset-perp-text: #a34800;
+  --asset-dex-text: #5457bf;
+  --asset-prediction-text: #006c84;
+  --asset-memecoin-text: #9937a9;
+  --asset-nft: var(--ink);
+  --asset-nft-foreground: var(--white);
+  --asset-nft-text: var(--ink);
+
+  /* Derived from the theme, so a theme that brings its own colours is readable
+     without knowing these names exist. */
+  --well: color-mix(in oklab, var(--foreground) 6%, var(--card));
+  --raised: color-mix(in oklab, var(--foreground) 13%, var(--card));
+  --up-wash: color-mix(in oklab, var(--up) 17%, transparent);
+  --down-wash: color-mix(in oklab, var(--down) 17%, transparent);
+  --quiet: oklch(from var(--muted-foreground) min(l, 0.5) c h);
+  --up-text: oklch(from var(--up) min(l, 0.465) min(c, 0.13) h);
+  --down-text: oklch(from var(--down) min(l, 0.5) c h);
+  /* The buy and sell buttons. */
+  --up-fill: var(--up-text);
+  --down-fill: var(--down-text);
+  --money-ink: var(--white);
+}
+
+/* ── DARK: Graphite ── */
+.dark {
+  --background: #0a0806;
+  --card: #110e0b;
+  --muted: #1a1713;
+  --border: #282521;
+  --foreground: #edebe7;
+  --muted-foreground: #a09b95;
+  --primary: #929bf5;
+  --primary-foreground: #14110d;
+  --up: var(--chart-2, oklch(0.74 0.15 158));
+  --down: var(--destructive, oklch(0.64 0.19 22));
+
+  --solid: var(--cream);
+  --solid-foreground: var(--ink);
+
+  --asset-spot-text: var(--asset-spot);
+  --asset-stocks-text: var(--asset-stocks);
+  --asset-perp-text: var(--asset-perp);
+  --asset-dex-text: var(--asset-dex);
+  --asset-prediction-text: var(--asset-prediction);
+  --asset-memecoin-text: var(--asset-memecoin);
+  --asset-nft: var(--cream);
+  --asset-nft-foreground: var(--ink);
+  --asset-nft-text: var(--cream);
+
+  --well: color-mix(in oklab, var(--foreground) 6%, var(--card));
+  --raised: color-mix(in oklab, var(--foreground) 13%, var(--card));
+  --up-wash: color-mix(in oklab, var(--up) 17%, transparent);
+  --down-wash: color-mix(in oklab, var(--down) 17%, transparent);
+  --quiet: oklch(from var(--muted-foreground) max(l, 0.69) c h);
+  --up-text: oklch(from var(--up) max(l, 0.72) min(c, 0.15) h);
+  --down-text: oklch(from var(--down) max(l, 0.72) min(c, 0.145) h);
+  --up-fill: oklch(from var(--up) max(l, 0.64) c h);
+  --down-fill: oklch(from var(--down) max(l, 0.64) c h);
+  --money-ink: var(--ink);
+}
+
+/* Engines without relative colours get the default theme's values. */
+@supports not (color: rgb(from red r g b)) {
+  :root,
+  .light,
+  .pds-cream {
+    --quiet: var(--muted-foreground);
+    --up-text: #006b3b;
+    --down-text: #b60925;
+  }
+  .dark {
+    --quiet: var(--muted-foreground);
+    --up-text: #40c786;
+    --down-text: #f27d80;
+    --up-fill: var(--up);
+    --down-fill: var(--down);
+  }
+}
