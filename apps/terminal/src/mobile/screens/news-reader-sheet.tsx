@@ -450,7 +450,7 @@ const ReaderStory = memo(function ReaderStory({
               score={article.overallSentimentScore}
             />
           </div>
-          <h2 className="text-balance font-serif text-[22px] font-semibold leading-[1.24] tracking-[-0.018em] text-foreground">
+          <h2 className="text-balance font-display text-[22px] font-semibold leading-[1.24] tracking-[-0.018em] text-foreground">
             {article.title}
           </h2>
         </div>

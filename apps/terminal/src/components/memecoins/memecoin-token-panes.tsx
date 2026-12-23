@@ -220,7 +220,7 @@ function MoveChips({ token }: { token: LaunchpadToken }) {
         return (
           <div
             key={w.id}
-            className="min-w-0 flex-1 rounded-md bg-muted/40 px-1.5 py-1 text-center"
+            className="min-w-0 flex-1 rounded-md bg-well px-1.5 py-1 text-center"
           >
             <div className="font-mono text-[9.5px] uppercase tracking-[.12em] text-muted-foreground">
               {t(w.labelKey)}

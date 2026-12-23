@@ -514,7 +514,7 @@ function RemoteTable({
                   ? () => host.invoke(pressId, [key ?? null, index])
                   : undefined
               }
-              className={cn(pressId && 'cursor-pointer hover:bg-muted/40')}
+              className={cn(pressId && 'cursor-pointer hover:bg-well')}
             >
               {columns.map((c) => (
                 <td

@@ -3846,7 +3846,7 @@
     "predictionDescription": "對某個問題答案的合約。答對支付 1 美元，答錯則一無所得。",
     "nft": "NFT",
     "nftDescription": "一個非同質化代幣的系列。地板價是最便宜的賣價，出價是買方一側，而一個部位就是某一個特定代幣。",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "沿綁定曲線發行的 Launchpad 代幣，以及從曲線上畢業出來的大市值幣。以市值計價，透過 DEX 聚合器交易。"
   },
   "pluginStore": {

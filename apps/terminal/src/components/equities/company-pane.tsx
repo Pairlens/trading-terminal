@@ -113,7 +113,7 @@ function CompanyPaneInner({ pairKey }: { pairKey: string }) {
         {logoUrl ? (
           <img alt="" className="size-6 shrink-0 rounded-full" src={logoUrl} />
         ) : (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-well">
             <Building2 className="size-3.5 text-muted-foreground/70" />
           </span>
         )}
@@ -447,7 +447,7 @@ function NextCatalyst({
         : t('company.reportsInDays', { count: days })
 
   return (
-    <section className="flex items-center gap-2.5 rounded-lg bg-muted/40 px-2.5 py-2">
+    <section className="flex items-center gap-2.5 rounded-lg bg-well px-2.5 py-2">
       <CalendarClock className="size-4 shrink-0 text-[var(--chart-4)]" />
       <div className="min-w-0 flex-1">
         <p className="text-[10px] text-muted-foreground">

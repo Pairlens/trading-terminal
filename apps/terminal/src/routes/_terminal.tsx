@@ -1047,7 +1047,7 @@ function TerminalUserMenu({
                         className="mt-0.5 shrink-0"
                       />
                       <div className="grid gap-1">
-                        <span className="text-balance font-serif text-[15px] leading-[1.15] font-semibold tracking-[-0.01em] text-foreground">
+                        <span className="text-balance font-display text-[15px] leading-[1.15] font-semibold tracking-[-0.01em] text-foreground">
                           {hasAppServer
                             ? t('userMenu.guestTitle')
                             : t('userMenu.guest')}

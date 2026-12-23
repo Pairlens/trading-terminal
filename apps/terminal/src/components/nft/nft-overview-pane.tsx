@@ -174,7 +174,7 @@ function MarketplaceShare({
 
   return (
     <div className="mt-1.5 flex shrink-0 flex-col gap-1">
-      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted">
+      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-well">
         {shares.map((entry, index) => (
           <span
             key={entry.marketplace}

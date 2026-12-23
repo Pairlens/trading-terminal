@@ -136,7 +136,7 @@ export function ChartSymbolChip() {
                   // of room, and what a chart is OF is the last thing that
                   // may be given up — squeezed with the rest it collapsed
                   // to a bare chevron.
-                  className="flex h-6 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs font-medium outline-hidden select-none hover:bg-muted aria-expanded:bg-muted"
+                  className="flex h-6 shrink-0 items-center gap-1 rounded-sm px-1.5 text-xs font-medium outline-hidden select-none hover:bg-well aria-expanded:bg-well"
                   aria-label={t('chart.symbolChip.aria')}
                 />
               }
@@ -158,7 +158,7 @@ export function ChartSymbolChip() {
           {pinned && (
             // The one thing a glance has to answer on a four-chart board:
             // which of these still follows the bar above them.
-            <span className="rounded-[3px] bg-muted px-1 text-[9.5px] leading-[14px] text-muted-foreground">
+            <span className="rounded-[3px] bg-well px-1 text-[9.5px] leading-[14px] text-muted-foreground">
               {t('chart.symbolChip.pinnedBadge')}
             </span>
           )}

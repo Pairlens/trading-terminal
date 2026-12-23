@@ -109,7 +109,7 @@ function VenueRow({
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => track('affiliate_link_clicked', { venue: market })}
-      className="group flex items-center gap-3 rounded-[10px] bg-muted/40 p-2.5 transition-colors hover:bg-muted/70"
+      className="group flex items-center gap-3 rounded-[10px] bg-well p-2.5 transition-colors hover:bg-raised"
       // Tint only, over the well: the row is a step below the rail card, not
       // an outlined chip drawn on top of it.
       style={{
@@ -335,7 +335,7 @@ export function AllVenuesPage({
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
             {t('accounts.openAccountShelfTitle', 'Open a new account')}
           </span>
-          <h1 className="mt-3 font-serif text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
+          <h1 className="mt-3 font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
             {t('accounts.venuesTitle', 'Pick your venue')}
           </h1>
           <p className="mt-3.5 max-w-[54ch] text-[14.5px] leading-[1.65] text-muted-foreground">

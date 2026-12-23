@@ -307,7 +307,7 @@ function NftTicketInner({
             className={cn(
               'rounded-md px-1 py-1 text-[11px] font-medium transition-colors',
               option === intent
-                ? 'bg-muted text-foreground'
+                ? 'bg-well text-foreground'
                 : 'text-muted-foreground hover:text-foreground',
             )}
             key={option}
@@ -327,7 +327,7 @@ function NftTicketInner({
         {wantsQuantity && (
           <Field label={t('nftTicket.quantity')}>
             <Input
-              className="h-7 rounded-md border-transparent bg-muted/40 px-2 text-right font-mono text-[11.5px] tabular-nums"
+              className="h-7 rounded-md border-transparent bg-well px-2 text-right font-mono text-[11.5px] tabular-nums"
               inputMode="numeric"
               onChange={(event) => setQuantity(event.target.value)}
               placeholder="1"
@@ -341,7 +341,7 @@ function NftTicketInner({
             label={t('nftTicket.price', { currency: currency ?? '' }).trim()}
           >
             <Input
-              className="h-7 rounded-md border-transparent bg-muted/40 px-2 text-right font-mono text-[11.5px] tabular-nums"
+              className="h-7 rounded-md border-transparent bg-well px-2 text-right font-mono text-[11.5px] tabular-nums"
               inputMode="decimal"
               onChange={(event) => setPrice(event.target.value)}
               placeholder="0.00"
@@ -356,7 +356,7 @@ function NftTicketInner({
               onValueChange={(value) => setTokenId(value ?? '')}
               value={tokenId}
             >
-              <SelectTrigger className="h-7 w-full rounded-md border-transparent bg-muted/40 px-2 font-mono text-[11.5px]">
+              <SelectTrigger className="h-7 w-full rounded-md border-transparent bg-well px-2 font-mono text-[11.5px]">
                 <SelectValue placeholder={t('nftTicket.tokenPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -373,7 +373,7 @@ function NftTicketInner({
 
       <div className="min-h-0 flex-1" />
 
-      <dl className="flex shrink-0 flex-col gap-[3px] rounded-lg bg-muted/40 px-2 py-1.5 text-[11px] text-muted-foreground">
+      <dl className="flex shrink-0 flex-col gap-[3px] rounded-lg bg-well px-2 py-1.5 text-[11px] text-muted-foreground">
         <SummaryRow
           label={t('nftTicket.notional')}
           value={formatNftPrice(quote.notional, currency)}

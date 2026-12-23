@@ -43,14 +43,13 @@ export type DiscoverySection = {
 
 /**
  * Ship order, which is also the fallback for a trader who has never dragged a
- * tab: spot first because it is where most people start, then equities, then
- * the crypto ladder out to launchpads, predictions and collections.
+ * tab: spot first because it is where most people start, then equities, perps
+ * and pools, predictions, launchpads and collections.
  *
- * Equities sits second for a colour reason rather than a market one. Memecoin
- * lime and equities emerald are the closest pair on the asset-class wheel (40
- * degrees, see `--asset-*` in @pairlens/ui), and they used to be neighbours in
- * the strip, which is the one place seven of these hues are read side by side.
- * Anywhere else the gap is enough; touching, it was not.
+ * The order is the design system's (`ASSET_ORDER`), and part of it is about
+ * colour: Predictions stands between On-chain and Memecoins because orange,
+ * violet and magenta in a row read as one blur, and this strip is the one
+ * place where all seven colours are seen side by side.
  */
 export const DISCOVERY_SECTIONS: ReadonlyArray<DiscoverySection> = [
   {
@@ -78,16 +77,16 @@ export const DISCOVERY_SECTIONS: ReadonlyArray<DiscoverySection> = [
     templateId: DEX_DISCOVERY_TEMPLATE_ID,
   },
   {
-    id: 'memecoin',
-    labelKey: 'discovery.sections.memecoin',
-    icon: 'Dog',
-    templateId: MEMECOIN_DISCOVERY_TEMPLATE_ID,
-  },
-  {
     id: 'prediction',
     labelKey: 'discovery.sections.prediction',
     icon: 'Vote',
     templateId: PREDICTION_DISCOVERY_TEMPLATE_ID,
+  },
+  {
+    id: 'memecoin',
+    labelKey: 'discovery.sections.memecoin',
+    icon: 'Dog',
+    templateId: MEMECOIN_DISCOVERY_TEMPLATE_ID,
   },
   {
     id: 'nft',

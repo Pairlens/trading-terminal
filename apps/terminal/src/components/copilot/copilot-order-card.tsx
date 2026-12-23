@@ -171,7 +171,7 @@ export function CopilotPlaceOrderCard({
   }, [])
 
   return (
-    <div className="border-border/60 bg-muted/40 elevated-panel rounded-lg border p-3 text-xs">
+    <div className="border-border/60 bg-well elevated-panel rounded-lg border p-3 text-xs">
       <div className="mb-2 flex items-center gap-2">
         <span
           className={cn(
@@ -380,7 +380,7 @@ export function CopilotCancelOrderCard({
   }
 
   return (
-    <div className="border-border/60 bg-muted/40 elevated-panel rounded-lg border p-3 text-xs">
+    <div className="border-border/60 bg-well elevated-panel rounded-lg border p-3 text-xs">
       <p className="mb-2">
         {t('copilot.cancelOrderPrompt', {
           orderId: cancel.orderId,

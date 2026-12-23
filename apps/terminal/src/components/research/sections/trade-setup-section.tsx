@@ -111,7 +111,7 @@ export function TradeSetupSection({
       </h3>
 
       {hasCard && (
-        <div className="border-border/60 bg-muted/30 divide-border/40 mb-3 divide-y rounded-lg border">
+        <div className="border-border/60 bg-well divide-border/40 mb-3 divide-y rounded-lg border">
           {setup.entry && (
             <LevelRow
               icon={Crosshair}

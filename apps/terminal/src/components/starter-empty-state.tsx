@@ -166,7 +166,7 @@ export function StarterEmptyState({
             <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-primary">
               {eyebrow}
             </span>
-            <EmptyTitle className="text-balance font-serif text-[23px] font-semibold leading-[1.14] tracking-[-0.02em]">
+            <EmptyTitle className="text-balance font-display text-[23px] font-semibold leading-[1.14] tracking-[-0.02em]">
               {title}
             </EmptyTitle>
             <EmptyDescription className="max-w-[54ch] text-pretty text-[13.5px]">
@@ -275,7 +275,7 @@ function TemplateCard({
       className={cn(
         // A well on the column's card, not a card on a card: the fill is the
         // edge here, the same way a trade ticket's fields are wells.
-        'h-full items-start rounded-[10px] bg-muted/40 text-left transition-colors',
+        'h-full items-start rounded-[10px] bg-well text-left transition-colors',
         inert
           ? 'cursor-default opacity-60'
           : 'cursor-pointer hover:bg-primary/[0.07]',
@@ -285,7 +285,7 @@ function TemplateCard({
     >
       <ItemMedia
         variant="icon"
-        className="mt-0.5 size-7 rounded-lg bg-muted text-muted-foreground"
+        className="mt-0.5 size-7 rounded-lg bg-well text-muted-foreground"
       >
         {pending ? (
           <Spinner className="size-3.5" />

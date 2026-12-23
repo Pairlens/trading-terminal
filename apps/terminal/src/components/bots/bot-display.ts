@@ -78,7 +78,7 @@ export const TONE_FILL: Record<BotRowTone, string> = {
   active: 'bg-up/10 text-foreground hover:bg-up/15',
   attention: 'bg-amber-500/10 text-foreground hover:bg-amber-500/15',
   error: 'bg-destructive/10 text-foreground hover:bg-destructive/15',
-  idle: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+  idle: 'text-muted-foreground hover:bg-well hover:text-foreground',
 }
 
 /** Selected fill per tone — a ring, so selection never overwrites state. */

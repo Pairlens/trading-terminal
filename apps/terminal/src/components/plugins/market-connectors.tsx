@@ -162,7 +162,7 @@ export function MarketConnectors() {
           return (
             <div
               key={connector.manifest.id}
-              className="flex items-center gap-4 rounded-[14px] bg-card p-4 transition-colors hover:bg-muted/30"
+              className="flex items-center gap-4 rounded-[14px] bg-card p-4 transition-colors hover:bg-well"
             >
               <PluginIcon
                 id={connector.manifest.id}
@@ -280,7 +280,7 @@ export function MarketConnectors() {
 function RegistryExchangeCard({ entry }: { entry: RegistryPluginEntry }) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] bg-card p-4 transition-colors hover:bg-muted/30">
+    <div className="flex flex-col gap-2 rounded-[14px] bg-card p-4 transition-colors hover:bg-well">
       <div className="flex items-center gap-3">
         <PluginIcon
           id={entry.manifest.id}

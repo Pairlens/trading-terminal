@@ -43,7 +43,7 @@ export function RangeBadge({
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 font-medium',
         compact ? 'text-[10px]' : 'text-[10.5px]',
-        inRange === null && 'bg-muted text-muted-foreground',
+        inRange === null && 'bg-well text-muted-foreground',
         inRange === true && 'bg-up/15 text-up',
         inRange === false && 'bg-[var(--chart-4)]/15 text-[var(--chart-4)]',
       )}

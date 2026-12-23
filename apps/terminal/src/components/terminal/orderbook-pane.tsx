@@ -763,7 +763,7 @@ function OrderbookPaneInner({
 
           {/* Spread indicator */}
           {spread && (
-            <div className="flex items-center justify-center gap-2 bg-muted/45 py-1.5">
+            <div className="flex items-center justify-center gap-2 bg-well py-1.5">
               <span className="font-mono text-[10px] uppercase tracking-[.11em] text-muted-foreground">
                 Spread
               </span>

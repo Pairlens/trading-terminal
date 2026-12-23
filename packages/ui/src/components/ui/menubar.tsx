@@ -59,7 +59,7 @@ function MenubarTrigger({
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
       className={cn(
-        'hover:bg-muted aria-expanded:bg-muted rounded-sm px-1.5 py-[2px] text-sm font-medium flex items-center outline-hidden select-none',
+        'hover:bg-well aria-expanded:bg-well rounded-sm px-1.5 py-[2px] text-sm font-medium flex items-center outline-hidden select-none',
         className,
       )}
       {...props}

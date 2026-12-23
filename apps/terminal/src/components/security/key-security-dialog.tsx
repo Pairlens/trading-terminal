@@ -142,7 +142,7 @@ export function KeySecurityDialog({
           <div className="space-y-3">
             {points.map((point) => (
               <div key={point.title} className="flex gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground/80">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-well text-foreground/80">
                   <point.icon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1 space-y-0.5">

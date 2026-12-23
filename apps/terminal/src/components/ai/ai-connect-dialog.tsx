@@ -179,7 +179,7 @@ function ChoiceRow({
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className="hover:bg-muted/60 flex w-full items-center gap-3 rounded-lg border p-2.5 text-left transition-colors"
+      className="hover:bg-raised flex w-full items-center gap-3 rounded-lg border p-2.5 text-left transition-colors"
     >
       {mark}
       <span className="min-w-0 flex-1">
@@ -201,7 +201,7 @@ function ChoiceRow({
 
 function IconMark({ children }: { children: ReactNode }) {
   return (
-    <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
+    <span className="bg-well text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
       {children}
     </span>
   )
@@ -977,7 +977,7 @@ export function AiConnectDialog({
               )}
 
               {vaultSealed ? (
-                <div className="bg-muted/40 flex items-center gap-2 rounded-lg p-2.5 text-xs">
+                <div className="bg-well flex items-center gap-2 rounded-lg p-2.5 text-xs">
                   <LockKeyhole className="size-3.5 shrink-0" />
                   <span className="min-w-0 flex-1">
                     {t('aiConnect.vaultLocked')}

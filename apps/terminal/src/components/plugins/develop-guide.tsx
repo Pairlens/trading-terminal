@@ -16,7 +16,7 @@ function CommandBlock({ command }: { command: string }) {
   const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[10px] bg-muted/40 px-3 py-2 font-mono text-xs">
+    <div className="flex items-center justify-between gap-3 rounded-[10px] bg-well px-3 py-2 font-mono text-xs">
       <code className="truncate">{command}</code>
       <Button
         size="icon-xs"

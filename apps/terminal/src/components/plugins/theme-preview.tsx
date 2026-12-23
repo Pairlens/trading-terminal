@@ -155,7 +155,7 @@ export function ThemePreview({ manifest }: { manifest: PluginManifest }) {
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
               mode === value
-                ? 'bg-muted text-foreground'
+                ? 'bg-well text-foreground'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

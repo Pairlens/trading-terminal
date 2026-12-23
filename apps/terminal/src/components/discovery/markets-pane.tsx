@@ -433,7 +433,7 @@ export function MarketsPane() {
           {t('markets.pairCount', { count: total })}
         </PaneHeaderMetric>
 
-        {/* Asset class filter: the same five colours the Discovery tabs and
+        {/* Asset class filter: the same colours the Discovery tabs and
             the pair badge wear, so the chip a trader picks here matches the
             badge on the pair it opens. */}
         <div className="flex items-start gap-2">
@@ -446,11 +446,10 @@ export function MarketsPane() {
                 <Button
                   key={ac.id}
                   size="xs"
-                  variant={selected && !visual ? 'default' : 'ghost'}
+                  variant={selected && !visual ? 'secondary' : 'ghost'}
                   className={cn(
-                    'gap-1 border border-transparent',
-                    selected &&
-                      visual && [visual.activeBg, visual.border, visual.text],
+                    'gap-1',
+                    selected && visual && [visual.fill, 'font-semibold'],
                   )}
                   onClick={() => {
                     setAssetClassFilter(ac.id)
@@ -466,7 +465,9 @@ export function MarketsPane() {
                     }
                   }}
                 >
-                  <ac.icon className={cn('size-3', visual?.text)} />
+                  <ac.icon
+                    className={cn('size-3', !selected && visual?.text)}
+                  />
                   {t(`markets.assetClass.${ac.id}`, ac.label)}
                 </Button>
               )
@@ -566,7 +567,7 @@ export function MarketsPane() {
                   {recentPairEntries.map((pair) => (
                     <Link
                       key={pair.symbol}
-                      className="inline-flex items-center gap-1 rounded-md bg-muted/40 px-2 py-0.5 text-xs transition-colors hover:bg-accent/40"
+                      className="inline-flex items-center gap-1 rounded-md bg-well px-2 py-0.5 text-xs transition-colors hover:bg-accent/40"
                       {...chartLinkProps(
                         entryToMarketRef(pair, resolveMarket(pair.assetClass)),
                       )}
@@ -604,7 +605,7 @@ export function MarketsPane() {
                       // Its own container: how a tile lays out depends on how
                       // wide that tile ended up, which the pane's width alone
                       // no longer tells us.
-                      className="@container/tile group flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-muted/40 p-2.5 transition-colors hover:bg-accent/40"
+                      className="@container/tile group flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-well p-2.5 transition-colors hover:bg-accent/40"
                       {...chartLinkProps(
                         entryToMarketRef(pair, resolveMarket(pair.assetClass)),
                       )}
@@ -862,7 +863,7 @@ function MarketsRail({
         <button
           type="button"
           onClick={open}
-          className="flex h-6 items-center gap-1.5 rounded-lg bg-muted/40 px-2 text-left transition-colors hover:bg-accent/40"
+          className="flex h-6 items-center gap-1.5 rounded-lg bg-well px-2 text-left transition-colors hover:bg-accent/40"
         >
           <Search className="size-3 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
@@ -886,7 +887,7 @@ function MarketsRail({
                 'shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-medium transition-colors',
                 activeCategory === cat.id
                   ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted/40 hover:bg-accent/50',
+                  : 'bg-well hover:bg-accent/50',
               )}
             >
               {t(`markets.category.${cat.id}`, cat.label)}
@@ -1108,7 +1109,7 @@ const PairCard = memo(function PairCard({
 
   return (
     <Link
-      className="group flex items-start gap-3 rounded-lg bg-muted/40 p-2.5 transition-colors hover:bg-accent/40"
+      className="group flex items-start gap-3 rounded-lg bg-well p-2.5 transition-colors hover:bg-accent/40"
       {...chartLinkProps(entryToMarketRef(pair, market))}
       onClick={() => onNavigate(pair)}
     >

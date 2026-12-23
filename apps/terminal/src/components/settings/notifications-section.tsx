@@ -222,7 +222,7 @@ function SystemNotificationsCard() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5">
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border bg-well px-3 py-2.5">
         {permission === 'granted' ? (
           <Check className="size-4 shrink-0 text-emerald-500" />
         ) : permission === null ? (
@@ -335,7 +335,7 @@ function ConnectForm() {
       <ol className="space-y-2">
         {steps.map((step, index) => (
           <li key={step} className="flex gap-2.5 text-sm">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-muted-foreground">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-well text-[11px] font-medium text-muted-foreground">
               {index + 1}
             </span>
             <span className="text-muted-foreground">{step}</span>
@@ -467,7 +467,7 @@ function ConnectedCard() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-well px-3 py-2.5">
         <Check className="size-4 shrink-0 text-emerald-500" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{connection.botName}</p>
@@ -669,7 +669,7 @@ function ChatLink({
             <button
               key={chat.id}
               type="button"
-              className="flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+              className="flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm transition-colors hover:bg-well"
               onClick={() => {
                 setTelegramChat(chat)
                 setFound([])

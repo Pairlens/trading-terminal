@@ -299,7 +299,7 @@ export function AssetMark({
   return (
     <span
       className={cn(
-        'flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-semibold text-muted-foreground',
+        'flex size-5 shrink-0 items-center justify-center rounded-full bg-well text-[9px] font-semibold text-muted-foreground',
         className,
       )}
     >

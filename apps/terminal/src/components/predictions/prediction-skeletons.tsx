@@ -174,7 +174,7 @@ export function OddsMoversSkeleton({
             />
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+            <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-well">
               <Shimmer
                 className="h-full rounded-full"
                 delayIndex={index}

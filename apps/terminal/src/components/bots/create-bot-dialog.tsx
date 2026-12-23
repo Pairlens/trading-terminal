@@ -636,7 +636,7 @@ function TemplateOption({
             : 'border-border hover:border-primary/45 hover:bg-accent/25',
       )}
     >
-      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-well text-muted-foreground">
         {pending ? (
           <Spinner className="size-3.5" />
         ) : (
@@ -652,7 +652,7 @@ function TemplateOption({
           {template.chips.map((chip) => (
             <span
               key={chip}
-              className="rounded border border-border/70 bg-muted/50 px-1.5 py-px font-mono text-[9.5px] uppercase tracking-wide text-muted-foreground"
+              className="rounded border border-border/70 bg-well px-1.5 py-px font-mono text-[9.5px] uppercase tracking-wide text-muted-foreground"
             >
               {chip}
             </span>

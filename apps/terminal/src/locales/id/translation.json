@@ -3832,11 +3832,11 @@
     }
   },
   "assetClass": {
-    "spot": "SPOT",
-    "perp": "PERP",
+    "spot": "Spot",
+    "perp": "Perp",
     "dex": "DEX",
-    "stocks": "SAHAM",
-    "prediction": "EVENT",
+    "stocks": "Saham",
+    "prediction": "Event",
     "binary": "Biner",
     "multiOutcome": "Banyak hasil",
     "spotDescription": "Kamu membeli asetnya langsung di bursa. Yang kamu beli jadi milikmu dan selesai begitu order tereksekusi.",
@@ -3846,7 +3846,7 @@
     "predictionDescription": "Kontrak atas jawaban sebuah pertanyaan. Membayar $1 jika jawabannya benar dan nol jika salah.",
     "nft": "NFT",
     "nftDescription": "Koleksi token non-fungible. Floor adalah ask termurah, penawaran adalah sisi bid, dan satu posisi adalah satu token tertentu.",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "Token launchpad di atas bonding curve, dan kapitalisasi besar yang lulus dari salah satunya. Dihargai lewat kapitalisasi pasar, diperdagangkan lewat agregator DEX."
   },
   "pluginStore": {

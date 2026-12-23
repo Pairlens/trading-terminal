@@ -374,7 +374,7 @@ export function IndicatorPicker({
                   type="button"
                   onClick={() => handleApplyTemplate(template)}
                   title={t('indicators.templates.applyTitle')}
-                  className="min-w-0 flex-1 text-left rounded-md px-2 py-1.5 text-xs flex items-center gap-1 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                  className="min-w-0 flex-1 text-left rounded-md px-2 py-1.5 text-xs flex items-center gap-1 text-muted-foreground hover:text-foreground hover:bg-well transition-colors"
                 >
                   <span className="truncate flex-1">{template.name}</span>
                   <span className="text-muted-foreground ml-auto">
@@ -426,7 +426,7 @@ export function IndicatorPicker({
                 type="button"
                 onClick={() => setSavingTemplate(true)}
                 disabled={activeIndicators.length === 0}
-                className="w-full text-left rounded-md px-2 py-1.5 text-xs flex items-center gap-1 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+                className="w-full text-left rounded-md px-2 py-1.5 text-xs flex items-center gap-1 text-muted-foreground hover:text-foreground hover:bg-well transition-colors disabled:opacity-50 disabled:pointer-events-none"
               >
                 <Plus className="size-3 shrink-0" />
                 <span className="truncate">
@@ -598,8 +598,8 @@ function SidebarButton({
       onClick={onClick}
       className={`w-full text-left rounded-md px-2 py-1.5 text-xs flex items-center gap-1 transition-colors ${
         active
-          ? 'bg-muted text-foreground font-medium'
-          : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+          ? 'bg-well text-foreground font-medium'
+          : 'text-muted-foreground hover:text-foreground hover:bg-well'
       }`}
     >
       {children}
@@ -622,8 +622,8 @@ function FilterTab({
       onClick={onClick}
       className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
         active
-          ? 'bg-muted text-foreground'
-          : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+          ? 'bg-well text-foreground'
+          : 'text-muted-foreground hover:text-foreground hover:bg-raised'
       }`}
     >
       {children}
@@ -653,7 +653,7 @@ function IndicatorRow({
       onClick={onSelect}
       onMouseEnter={onHover}
       className={`w-full flex items-center gap-2.5 px-3 py-1.5 text-sm text-left transition-colors ${
-        isFocused ? 'bg-muted/80' : 'hover:bg-muted/50'
+        isFocused ? 'bg-well' : 'hover:bg-raised'
       }`}
     >
       {isActive ? (

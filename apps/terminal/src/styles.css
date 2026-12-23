@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 @import '@pairlens/ui/styles.css';
-/* The logo is the first thing here from the new design system. It needs none of
-   its tokens. */
-@import '@pairlens/design-system/logo.css';
+/* The design system, after the shadcn base it replaces the greys of, and before
+   a theme, which writes its colours at runtime (lib/theme/apply-theme.ts). */
+@import '@pairlens/design-system/terminal.css';
+@import '@pairlens/design-system/tailwind.css';
 /* Mobile "Focus" surface paint — glass, sheets, safe-area geometry. Inert
    until html[data-viewport='mobile'] and the .pl-mobile-root shell exist. */
 @import './mobile/mobile.css';
@@ -16,6 +17,29 @@
    point at what it just did. Attached anywhere via <AiSpotlight>. */
 @import './components/assistant-dock/assistant-spotlight.css';
 @source "./**/*.{ts,tsx}";
+
+/* What the shadcn names mean here.
+
+   Most of the 18 themes set --muted, --muted-foreground and the two money
+   colours too faint to read or to tell apart (packages/design-system,
+   docs/terminal.md). The design system works a readable shade out of each, and
+   these lines give it to every class that already asks for the shadcn name. So
+   `text-muted-foreground` and `text-up` are right to use, and nobody has to
+   remember which of the two names is the readable one.
+
+   Text and backgrounds only: a border or a ring keeps the raw colour. */
+@theme inline {
+  --text-color-muted-foreground: var(--quiet);
+  --text-color-accent-foreground: var(--foreground);
+  --text-color-popover-foreground: var(--foreground);
+  --text-color-up: var(--up-text);
+  --text-color-down: var(--down-text);
+  --text-color-destructive: var(--down-text);
+  --background-color-muted: var(--well);
+  --background-color-secondary: var(--raised);
+  --background-color-accent: var(--raised);
+  --background-color-popover: var(--float);
+}
 
 @utility no-scrollbar {
   -ms-overflow-style: none;

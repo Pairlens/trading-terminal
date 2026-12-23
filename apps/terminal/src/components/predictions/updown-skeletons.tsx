@@ -210,7 +210,7 @@ function CountdownGhost() {
         {t('cryptoUpDown.focus.closesIn')}
       </p>
       <Shimmer className="my-[3px] ml-auto h-4 w-14" />
-      <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-muted" />
+      <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-well" />
     </div>
   )
 }
@@ -260,7 +260,7 @@ function TapeGhost() {
     <div className="flex min-h-0 flex-1 flex-col">
       <Shimmer className="my-1 h-2 w-20" />
       <div className="shrink-0 pb-1.5">
-        <div className="h-1 w-full overflow-hidden rounded-full bg-muted" />
+        <div className="h-1 w-full overflow-hidden rounded-full bg-well" />
         <div className="mt-0.5 flex justify-between">
           <Shimmer className="h-2 w-12" />
           <Shimmer className="h-2 w-12" delayIndex={1} />

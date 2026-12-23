@@ -163,7 +163,7 @@ export function ExportPluginDialog({
           )}
 
           {/* Say where the file lands before the click, not only after. */}
-          <p className="flex items-center gap-2 rounded-md bg-muted/50 px-2.5 py-2 text-[11px] text-muted-foreground">
+          <p className="flex items-center gap-2 rounded-md bg-well px-2.5 py-2 text-[11px] text-muted-foreground">
             <FolderDown className="size-3.5 shrink-0" aria-hidden />
             {t('indicatorsPage.exportLocationHint')}
           </p>

@@ -353,7 +353,7 @@ function Countdown({
       >
         {formatWindowCountdown(msToClose)}
       </p>
-      <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-muted">
+      <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-well">
         <div
           className={cn(
             'h-full rounded-full transition-[width] duration-1000 ease-linear',
@@ -448,7 +448,7 @@ function ModelStrip({ row }: { row: UpDownRow }) {
   if (row.modelUp === undefined) return null
 
   return (
-    <div className="flex shrink-0 items-baseline justify-between gap-2 rounded-md bg-muted/40 px-2 py-1 font-mono text-[10px] tabular-nums">
+    <div className="flex shrink-0 items-baseline justify-between gap-2 rounded-md bg-well px-2 py-1 font-mono text-[10px] tabular-nums">
       <span className="text-muted-foreground">
         {t('cryptoUpDown.focus.model', {
           value: formatPredictionPrice(row.modelUp),

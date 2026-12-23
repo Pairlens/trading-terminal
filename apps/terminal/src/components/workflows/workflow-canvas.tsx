@@ -566,7 +566,7 @@ export function WorkflowCanvas() {
             and the minimap and the zoom controls — `--card` chips that read by
             contrast with the well and nothing else — went with it.
           */
-          className="relative min-h-0 flex-1 bg-muted/70 dark:bg-muted/40"
+          className="relative min-h-0 flex-1 bg-well dark:bg-well"
           style={
             {
               // The well above paints the pane; ReactFlow must not paint over it.

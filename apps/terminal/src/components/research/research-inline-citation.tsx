@@ -43,7 +43,7 @@ export function ResearchInlineCitation({
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-start gap-2.5 rounded-lg p-3 transition-colors hover:bg-muted/40"
+          className="group flex items-start gap-2.5 rounded-lg p-3 transition-colors hover:bg-well"
         >
           <img
             src={faviconUrl}

@@ -70,7 +70,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
             {t('routes.crash.details')}
           </button>
           {showDetails && (
-            <pre className="mt-2 max-h-56 w-full overflow-auto rounded-md border border-border bg-muted/40 p-3 text-left text-[11px] leading-relaxed whitespace-pre-wrap text-muted-foreground">
+            <pre className="mt-2 max-h-56 w-full overflow-auto rounded-md border border-border bg-well p-3 text-left text-[11px] leading-relaxed whitespace-pre-wrap text-muted-foreground">
               {message}
               {error instanceof Error && error.stack
                 ? `\n\n${error.stack}`

@@ -263,7 +263,7 @@ function ImpactRow({ tier }: { tier: ImpactTierRow }) {
       <span className="w-11 shrink-0 font-mono text-[11px] [font-variant-numeric:tabular-nums]">
         {formatCompactUsd(tier.usd)}
       </span>
-      <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-well">
         <div
           className="h-full rounded-full"
           style={{

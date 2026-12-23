@@ -70,7 +70,7 @@ export function UpDownTape({
               rows below only hint at, and the one that says which outcome the
               flow is currently paying for. */}
           <div className="shrink-0 pb-1.5">
-            <div className="flex h-1 w-full overflow-hidden rounded-full bg-muted">
+            <div className="flex h-1 w-full overflow-hidden rounded-full bg-well">
               <span
                 className="bg-up transition-[width] duration-500"
                 style={{ width: `${Math.round(flow.buyShare * 100)}%` }}

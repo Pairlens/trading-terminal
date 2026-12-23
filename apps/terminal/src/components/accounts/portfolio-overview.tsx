@@ -122,7 +122,7 @@ export function PortfolioOverview({
                     {formatValue(currencySymbol, totalValue)}
                   </span>
                   <button
-                    className="pointer-events-auto rounded-sm px-1.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="pointer-events-auto rounded-sm px-1.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
                     onClick={() =>
                       useSettingsDialogStore.getState().open('currency')
                     }
@@ -147,7 +147,7 @@ export function PortfolioOverview({
                 return (
                   <div
                     key={w.id}
-                    className="flex items-center gap-1.5 rounded-full bg-muted/40 px-2 py-0.5 text-[10px]"
+                    className="flex items-center gap-1.5 rounded-full bg-well px-2 py-0.5 text-[10px]"
                   >
                     {mark ? (
                       <img
@@ -185,7 +185,7 @@ export function PortfolioOverview({
 
           {/* Stacked allocation bar */}
           {totalValue > 0 && (
-            <div className="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-muted/60">
+            <div className="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-well">
               {chartData.map((d) => {
                 const pct = d.value != null ? (d.value / totalValue) * 100 : 0
                 if (pct <= 0) return null
@@ -248,7 +248,7 @@ export function PortfolioOverview({
                     <td className="py-2 text-right">
                       {pct > 0 ? (
                         <div className="flex items-center justify-end gap-2">
-                          <div className="hidden h-1 w-12 overflow-hidden rounded-full bg-muted/60 sm:block">
+                          <div className="hidden h-1 w-12 overflow-hidden rounded-full bg-well sm:block">
                             <div
                               className="h-full rounded-full"
                               style={{

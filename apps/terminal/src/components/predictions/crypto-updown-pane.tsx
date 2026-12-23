@@ -341,7 +341,7 @@ function ViewToggle({
     ['board', t('cryptoUpDown.viewBoard')],
   ]
   return (
-    <div className="flex shrink-0 gap-0.5 rounded-md bg-muted/50 p-0.5">
+    <div className="flex shrink-0 gap-0.5 rounded-md bg-well p-0.5">
       {options.map(([option, label]) => (
         <button
           aria-pressed={option === value}
@@ -443,7 +443,7 @@ function FocusHeading({ row }: { row: UpDownRow }) {
       <span className="font-mono text-[12px] font-semibold">
         {row.meta.asset}
       </span>
-      <span className="rounded-sm bg-muted/60 px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+      <span className="rounded-sm bg-well px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
         {t(`cryptoUpDown.horizon.${row.meta.horizon}`)}
       </span>
       <span className="truncate text-[10px] text-muted-foreground">
@@ -506,7 +506,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
           <span className="font-mono text-[11px] font-semibold">
             {row.meta.asset}
           </span>
-          <span className="rounded-sm bg-muted/60 px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+          <span className="rounded-sm bg-well px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
             {t(`cryptoUpDown.horizon.${row.meta.horizon}`)}
           </span>
         </div>

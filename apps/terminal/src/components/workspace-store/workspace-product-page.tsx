@@ -183,7 +183,7 @@ export function WorkspaceProductPage({
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
             {t('workspaceStore.eyebrow', 'Workspace')}
           </span>
-          <h1 className="mt-3 font-serif text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
+          <h1 className="mt-3 font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
             {templateName(t, template)}
           </h1>
         </motion.div>
@@ -192,7 +192,7 @@ export function WorkspaceProductPage({
         <motion.div
           layoutId={posterLayoutId ?? undefined}
           transition={POSTER_MORPH}
-          className="mt-7 bg-muted/40 p-4 shadow-lg backdrop-blur-sm"
+          className="mt-7 bg-well p-4 shadow-lg backdrop-blur-sm"
           style={{ borderRadius: 14 }}
         >
           <WorkspaceLayoutPreview
@@ -266,7 +266,7 @@ export function WorkspaceProductPage({
             <SectionEyebrow>
               {t('workspaceStore.detailsHeading', 'Details')}
             </SectionEyebrow>
-            <div className="mt-3 divide-y divide-(--pane-rule) overflow-hidden rounded-[14px] bg-muted/40">
+            <div className="mt-3 divide-y divide-(--pane-rule) overflow-hidden rounded-[14px] bg-well">
               <DetailsRow
                 label={t('workspaceStore.author', 'Author')}
                 value={template.author}

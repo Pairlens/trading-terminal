@@ -190,7 +190,7 @@ export function PluginDetailDialog({
         {/* Contributed panels */}
         {manifest.contributes?.panels &&
           manifest.contributes.panels.length > 0 && (
-            <div className="rounded-lg border bg-muted/20 px-4 py-3">
+            <div className="rounded-lg border bg-well px-4 py-3">
               <p className="mb-2 text-xs font-medium text-muted-foreground">
                 {t('pluginStore.panelsCount', {
                   count: manifest.contributes.panels.length,
@@ -214,7 +214,7 @@ export function PluginDetailDialog({
 
         {/* Permissions */}
         {entry.permissions && entry.permissions.length > 0 && (
-          <div className="rounded-lg border bg-muted/20 px-4 py-3">
+          <div className="rounded-lg border bg-well px-4 py-3">
             <p className="mb-2 text-xs font-medium text-muted-foreground">
               {t('pluginStore.permissions')}
             </p>
@@ -236,7 +236,7 @@ export function PluginDetailDialog({
         {configFields.length > 0 && (
           <form
             onSubmit={onConfigSubmit}
-            className="space-y-4 rounded-lg border bg-muted/30 p-4"
+            className="space-y-4 rounded-lg border bg-well p-4"
           >
             <p className="text-xs font-medium text-muted-foreground">
               {t('pluginStore.configuration')}

@@ -23,7 +23,7 @@ export function ResearchSourceCard({ url, title, index }: SourceCardProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex min-w-0 items-center gap-2.5 overflow-hidden rounded-lg border border-border/50 bg-muted/30 px-3 py-2 transition-colors hover:border-border hover:bg-muted/60"
+      className="group flex min-w-0 items-center gap-2.5 overflow-hidden rounded-lg border border-border/50 bg-well px-3 py-2 transition-colors hover:border-border hover:bg-raised"
     >
       {index != null && (
         <span className="flex size-4 shrink-0 items-center justify-center rounded bg-primary/15 text-[10px] font-medium text-primary">

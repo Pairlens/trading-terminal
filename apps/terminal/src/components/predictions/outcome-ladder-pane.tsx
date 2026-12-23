@@ -526,7 +526,7 @@ const LadderRow = memo(function LadderRow({
               be a thing a user does while reaching for a runner. */}
           <button
             aria-label={t('outcomeLadder.addToBasket', { name: runner.label })}
-            className="shrink-0 rounded-md bg-muted/40 p-[3px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
+            className="shrink-0 rounded-md bg-well p-[3px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
             disabled={!canSelect || !eventKey || price === null}
             onClick={(e) => {
               e.stopPropagation()

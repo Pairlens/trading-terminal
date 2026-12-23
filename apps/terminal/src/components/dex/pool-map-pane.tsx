@@ -532,7 +532,7 @@ function PoolRow({
       onDoubleClick={() => target && void navigate(target)}
       aria-selected={selected}
       className={cn(
-        'cursor-pointer border-b border-border/40 text-xs transition-colors hover:bg-muted/40',
+        'cursor-pointer border-b border-border/40 text-xs transition-colors hover:bg-well',
         selected && 'bg-primary/10',
       )}
     >

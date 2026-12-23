@@ -170,7 +170,7 @@ function BasisRowView({
 
       {/* The zero line sits at the middle and the fill grows away from it, so
           a premium and a discount of the same size read as mirror images. */}
-      <span className="relative hidden h-1.5 min-w-0 flex-1 rounded-full bg-muted @sm/pane:block">
+      <span className="relative hidden h-1.5 min-w-0 flex-1 rounded-full bg-well @sm/pane:block">
         <span className="absolute left-1/2 top-[-3px] h-3 w-px bg-(--pane-rule)" />
         {bps !== null && (
           <span

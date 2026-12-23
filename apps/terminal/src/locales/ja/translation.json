@@ -3846,7 +3846,7 @@
     "predictionDescription": "ある問いの答えに対する契約です。答えが正しければ 1 ドル、外れれば何も支払われません。",
     "nft": "NFT",
     "nftDescription": "非代替性トークンのコレクションです。フロアは最も安い売り気配、オファーが買い側で、ポジションは特定の1トークンを指します。",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "ボンディングカーブに乗った Launchpad トークンと、そこを卒業した大型銘柄。時価総額で値付けされ、DEX アグリゲーター経由で取引します。"
   },
   "pluginStore": {

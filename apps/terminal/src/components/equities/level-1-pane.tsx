@@ -173,7 +173,7 @@ function Level1PaneInner({ pairKey }: { pairKey: string }) {
               {formatPrice(range.high)}
             </span>
           </div>
-          <div className="relative h-1.5 rounded-full bg-muted">
+          <div className="relative h-1.5 rounded-full bg-well">
             <span className="absolute inset-0 rounded-full bg-[color-mix(in_oklch,var(--chart-3)_55%,transparent)]" />
             {rangePosition !== null && (
               <span
@@ -218,7 +218,7 @@ function TradingStatusRow({ status }: { status: TradingStatus }) {
         })
 
   return (
-    <div className="flex flex-col gap-1 rounded-lg bg-muted/40 px-2.5 py-2">
+    <div className="flex flex-col gap-1 rounded-lg bg-well px-2.5 py-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-muted-foreground">
           {t('level1.status')}

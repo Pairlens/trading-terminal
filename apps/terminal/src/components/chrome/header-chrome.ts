@@ -28,7 +28,7 @@ export const HEADER_GROUP = 'flex min-w-0 shrink items-center gap-[7px]'
 
 /** A control on the bar. */
 export const HEADER_CHIP =
-  'inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-[5px] rounded-[10px] border-0 bg-card px-[9px] text-xs font-normal whitespace-nowrap text-foreground shadow-none transition-colors hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden data-[popup-open]:bg-muted'
+  'inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-[5px] rounded-[10px] border-0 bg-card px-[9px] text-xs font-normal whitespace-nowrap text-foreground shadow-none transition-colors hover:bg-well focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden data-[popup-open]:bg-well'
 
 /** The same chip, for a control that names something secondary. */
 export const HEADER_CHIP_MUTED = `${HEADER_CHIP} text-muted-foreground hover:text-foreground`

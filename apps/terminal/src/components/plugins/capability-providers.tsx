@@ -476,7 +476,7 @@ function CapabilityRowView({
             )}
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <div className="mt-2 space-y-1 rounded-lg bg-muted/30 p-2">
+            <div className="mt-2 space-y-1 rounded-lg bg-well p-2">
               {row.marketRows.map((marketRow) => (
                 <div
                   key={marketRow.market}

@@ -90,7 +90,7 @@ export function FileTabs({
               'group flex h-7 shrink-0 items-center gap-1 rounded-md pl-2 pr-1 text-xs transition-colors',
               active
                 ? 'bg-accent text-accent-foreground'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                : 'text-muted-foreground hover:bg-well hover:text-foreground',
             )}
           >
             <button

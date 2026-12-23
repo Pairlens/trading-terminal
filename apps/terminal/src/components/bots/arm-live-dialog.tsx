@@ -119,7 +119,7 @@ export function ArmLiveDialog({
 
         {credential ? (
           <div className="grid gap-3">
-            <div className="grid gap-1.5 rounded-lg border border-border bg-muted/40 p-3 text-xs">
+            <div className="grid gap-1.5 rounded-lg border border-border bg-well p-3 text-xs">
               <div className="flex items-center gap-2">
                 <KeyRound className="size-3.5 shrink-0 text-muted-foreground" />
                 <span className="text-muted-foreground">

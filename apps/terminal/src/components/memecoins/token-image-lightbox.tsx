@@ -141,7 +141,7 @@ export function TokenImageLightbox({
                 >
                   <span className="truncate">{token.symbol}</span>
                   {token.launchpad ? (
-                    <span className="shrink-0 rounded-md bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
+                    <span className="shrink-0 rounded-md bg-well px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
                       {token.launchpad}
                     </span>
                   ) : null}
@@ -157,7 +157,7 @@ export function TokenImageLightbox({
                 autoFocus
                 onClick={onClose}
                 aria-label={t('memecoins.row.closeImage')}
-                className="-mr-1 -mt-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="-mr-1 -mt-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-well hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-4" aria-hidden />
               </button>

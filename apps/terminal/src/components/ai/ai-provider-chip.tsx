@@ -40,7 +40,7 @@ import { CHATGPT_PLUGIN_ID } from '@/lib/ai/provider-catalog'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
 
 const CHIP =
-  'text-muted-foreground hover:text-foreground hover:bg-muted/60 flex h-[26px] max-w-[168px] shrink-0 items-center gap-1.5 rounded-[10px] px-2 text-[11px] transition-colors'
+  'text-muted-foreground hover:text-foreground hover:bg-well flex h-[26px] max-w-[168px] shrink-0 items-center gap-1.5 rounded-[10px] px-2 text-[11px] transition-colors'
 
 export function AiProviderChip({
   surface = 'header',

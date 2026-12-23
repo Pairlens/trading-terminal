@@ -298,7 +298,7 @@ function ArmedTab({
           <div
             key={rule.id}
             className={cn(
-              'group flex items-center gap-2 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-muted',
+              'group flex items-center gap-2 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-well',
               off && 'opacity-60',
             )}
           >
@@ -332,7 +332,7 @@ function ArmedTab({
               <button
                 key={rule.id}
                 type="button"
-                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
                 onClick={() => onAttach(rule.id)}
               >
                 <RowIcon className="size-3.5 shrink-0" />

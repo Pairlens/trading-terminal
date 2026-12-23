@@ -3,8 +3,8 @@
 /**
  * "What kind of market is this?", answered in a pill.
  *
- * SPOT next to TAO-USDT, PERP next to BTC-USDT, DEX · Solana next to a pool,
- * STOCK · Pre-market next to NVDA, EVENT · Binary next to a Fed question. The
+ * Spot next to TAO-USDT, Perp next to BTC-USDT, DEX · Solana next to a pool,
+ * Stock · Pre-market next to NVDA, Event · Binary next to a Fed question. The
  * five classes settle differently and an order means a different thing on each
  * one, so the terminal says which is which rather than leaving it encoded in
  * the shape of a symbol.
@@ -33,8 +33,8 @@ import { assetClassIcon } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 
 const SIZES = {
-  xs: 'h-[15px] gap-1 rounded px-1 text-[9px] tracking-[0.08em]',
-  sm: 'h-5 gap-1 rounded-md px-1.5 text-[10px] tracking-[0.07em]',
+  xs: 'h-4 gap-1 rounded-[5px] px-1.5 text-[10px]',
+  sm: 'h-5 gap-1 rounded-md px-2 text-[11px]',
 } as const
 
 /**
@@ -93,16 +93,14 @@ export function AssetClassBadge({
 
   const badge = (
     <span
-      // The tinted pill is decoration; the words inside are the content. A
+      // The coloured block is decoration; the words inside are the content. A
       // screen reader gets the class spelled out rather than "SPOT", and the
       // detail rides along in the same breath because it qualifies the class.
       aria-label={detail ? `${name}, ${detail}` : name}
       className={cn(
-        'inline-flex shrink-0 select-none items-center border font-semibold uppercase leading-none',
+        'inline-flex shrink-0 select-none items-center font-semibold leading-none',
         SIZES[size],
-        visual.text,
-        visual.bg,
-        visual.border,
+        visual.fill,
         className,
       )}
     >
@@ -122,12 +120,12 @@ export function AssetClassBadge({
           >
             ·
           </span>
-          {/* The detail is a proper noun ('Solana', 'Pre-market'), so it keeps
-              its own casing where the class label is a shouted token. */}
+          {/* A proper noun ('Solana', 'Pre-market'), one weight quieter than
+              the class it qualifies. */}
           <span
             aria-hidden
             className={cn(
-              'normal-case opacity-90',
+              'font-medium',
               collapsible ? WIDE_ONLY : undefined,
             )}
           >

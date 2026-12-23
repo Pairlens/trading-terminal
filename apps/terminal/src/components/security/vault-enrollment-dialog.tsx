@@ -614,7 +614,7 @@ function ProtectorCard({
       onClick={onClick}
       className="flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors hover:border-primary/30 hover:bg-accent/40 disabled:opacity-60"
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground/80">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-well text-foreground/80">
         {busy ? <Spinner /> : <Icon className="size-4" />}
       </span>
       <span className="min-w-0 flex-1">

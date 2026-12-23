@@ -246,7 +246,7 @@ function AccountSection({
                   <span className="w-11 shrink-0 font-mono text-[11px] tabular-nums">
                     -{(move * 100).toFixed(0)}%
                   </span>
-                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-well">
                     <span
                       className="block h-full rounded-full"
                       style={{

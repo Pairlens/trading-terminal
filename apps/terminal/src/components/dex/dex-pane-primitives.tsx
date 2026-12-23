@@ -66,7 +66,7 @@ export function ShareBar({
 }) {
   const width = `${Math.min(100, Math.max(0, fraction * 100))}%`
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-well">
       <div
         className="h-full rounded-full"
         style={{
@@ -114,7 +114,7 @@ export function PaneAwaitingSource({
         {body}
       </p>
       {reads ? (
-        <p className="mt-3 max-w-xs rounded-lg bg-muted/40 px-2.5 py-1.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-xs rounded-lg bg-well px-2.5 py-1.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
           {reads}
         </p>
       ) : null}

@@ -80,7 +80,7 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
                     className={cn(
                       'flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs',
                       'text-muted-foreground transition-colors',
-                      'hover:bg-muted hover:text-foreground',
+                      'hover:bg-well hover:text-foreground',
                       'active:bg-accent',
                     )}
                   >

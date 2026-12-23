@@ -120,7 +120,7 @@ export function EquitiesConnectDialog({
     <Dialog onOpenChange={(next) => !next && dismiss('dismissed')} open={open}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-asset-stocks/12 text-asset-stocks">
+          <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-asset-stocks text-ink">
             <Icon className="size-5" />
           </div>
           <DialogTitle>

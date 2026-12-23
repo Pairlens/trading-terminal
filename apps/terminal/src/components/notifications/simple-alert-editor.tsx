@@ -236,7 +236,7 @@ function PairsRow({
           <span
             key={binding.id}
             // A well, not a card: this sits ON the column's card already.
-            className="group flex items-center gap-1.5 rounded-[10px] bg-muted/40 px-2 py-1 font-mono text-xs"
+            className="group flex items-center gap-1.5 rounded-[10px] bg-well px-2 py-1 font-mono text-xs"
           >
             {binding.pair}
             <span className="text-muted-foreground">{binding.market}</span>

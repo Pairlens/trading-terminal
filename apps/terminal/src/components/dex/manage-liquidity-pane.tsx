@@ -767,7 +767,7 @@ function AmountField({
           hit, and the board draws no other boxes for it to sit inside. */}
       <Input
         aria-label={symbol}
-        className="h-8 rounded-lg border-transparent bg-muted/40 font-mono text-[13px] tabular-nums dark:bg-muted/40"
+        className="h-8 rounded-lg border-transparent bg-well font-mono text-[13px] tabular-nums dark:bg-well"
         disabled={disabled}
         inputMode="decimal"
         onChange={(event) => onChange(event.target.value)}
@@ -860,7 +860,7 @@ function ConfirmCard({
       </span>
       {/* The one boxed thing left in the pane, and it earns it: these are the
           transaction's own fields, and they have to read as one object. */}
-      <div className="flex flex-col gap-1.5 rounded-lg bg-muted/40 px-2.5 py-2">
+      <div className="flex flex-col gap-1.5 rounded-lg bg-well px-2.5 py-2">
         <ConfirmRow
           label={t('manageLiquidity.rowAction')}
           value={actionLabel}

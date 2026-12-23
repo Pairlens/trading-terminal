@@ -111,7 +111,7 @@ export function AiSettingsCard() {
       ) : null}
 
       {unprotected ? (
-        <div className="bg-muted/40 mt-4 flex items-start gap-2 rounded-lg p-3 text-sm">
+        <div className="bg-well mt-4 flex items-start gap-2 rounded-lg p-3 text-sm">
           <ShieldAlert className="mt-0.5 size-4 shrink-0" />
           <span className="min-w-0 flex-1">
             {t('aiConnect.settings.unprotected')}

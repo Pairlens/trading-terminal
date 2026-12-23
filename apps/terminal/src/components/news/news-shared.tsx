@@ -329,7 +329,7 @@ export function sentimentDirection(label: string): SentimentDirection {
 export const SENTIMENT_BADGE_CLASSES: Record<SentimentDirection, string> = {
   bullish: 'border-up/40 bg-up/15 text-up',
   bearish: 'border-down/40 bg-down/15 text-down',
-  neutral: 'border-border bg-muted/60 text-muted-foreground',
+  neutral: 'border-border bg-well text-muted-foreground',
 }
 
 /** Text-only tones — sentiment that colors a line of type rather than a block. */
@@ -611,11 +611,11 @@ const RAIL_CLASSES: Record<SentimentDirection, string> = {
 export function ArticleRowSkeleton() {
   return (
     <div className="flex gap-2.5 border-b border-border/40 px-1.5 py-2.5">
-      <span className="w-[3px] shrink-0 rounded-sm bg-muted" />
+      <span className="w-[3px] shrink-0 rounded-sm bg-well" />
       <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="h-2.5 w-24 animate-pulse rounded bg-muted" />
-        <div className="h-3 w-full animate-pulse rounded bg-muted" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
+        <div className="h-2.5 w-24 animate-pulse rounded bg-well" />
+        <div className="h-3 w-full animate-pulse rounded bg-well" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-well" />
       </div>
     </div>
   )
@@ -690,14 +690,14 @@ export function ArticleRow({
 
 export function ArticleCardSkeleton() {
   return (
-    <div className="mb-3 break-inside-avoid space-y-2 rounded-lg bg-muted/30 p-3">
-      <div className="h-28 w-full animate-pulse rounded bg-muted" />
-      <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-      <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+    <div className="mb-3 break-inside-avoid space-y-2 rounded-lg bg-well p-3">
+      <div className="h-28 w-full animate-pulse rounded bg-well" />
+      <div className="h-4 w-3/4 animate-pulse rounded bg-well" />
+      <div className="h-3 w-1/2 animate-pulse rounded bg-well" />
       <div className="space-y-1">
-        <div className="h-3 w-full animate-pulse rounded bg-muted" />
-        <div className="h-3 w-full animate-pulse rounded bg-muted" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
+        <div className="h-3 w-full animate-pulse rounded bg-well" />
+        <div className="h-3 w-full animate-pulse rounded bg-well" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-well" />
       </div>
     </div>
   )
@@ -712,7 +712,7 @@ export function ArticleCard({
 }) {
   return (
     <div
-      className="mb-3 break-inside-avoid cursor-pointer overflow-hidden rounded-lg bg-muted/30 transition-colors hover:bg-accent/50"
+      className="mb-3 break-inside-avoid cursor-pointer overflow-hidden rounded-lg bg-well transition-colors hover:bg-accent/50"
       onClick={onClick}
     >
       {article.bannerImage && (

@@ -222,7 +222,7 @@ export function ConnectExchangeWizard({
               <div
                 className={cn(
                   'h-1 w-full rounded-full transition-colors',
-                  i <= stepIndex ? 'bg-primary' : 'bg-muted',
+                  i <= stepIndex ? 'bg-primary' : 'bg-well',
                 )}
               />
               <span
@@ -348,7 +348,7 @@ export function ConnectExchangeWizard({
               className="space-y-4"
             >
               {/* Selected exchange badge */}
-              <div className="flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-2">
+              <div className="flex items-center gap-3 rounded-lg bg-well px-3 py-2">
                 <ExchangeBadge market={resolvedMarket} />
                 <div>
                   <p className="text-sm font-medium">{schema.label}</p>
@@ -409,7 +409,7 @@ export function ConnectExchangeWizard({
                 onSubmit={(e) => void onSubmit(e)}
               >
                 {/* Context summary */}
-                <div className="flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-2">
+                <div className="flex items-center gap-3 rounded-lg bg-well px-3 py-2">
                   <ExchangeBadge market={resolvedMarket} />
                   <div className="flex-1">
                     <p className="text-sm font-medium">{schema.label}</p>

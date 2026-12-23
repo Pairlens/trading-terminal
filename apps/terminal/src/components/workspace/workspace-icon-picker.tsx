@@ -51,7 +51,7 @@ export function WorkspaceIconPicker({
               className={`flex size-8 items-center justify-center rounded-md transition-colors ${
                 value === iconName
                   ? 'bg-primary text-primary-foreground'
-                  : 'hover:bg-muted'
+                  : 'hover:bg-well'
               }`}
               onClick={() => {
                 onChange(iconName)

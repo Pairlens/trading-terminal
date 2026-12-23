@@ -215,7 +215,7 @@ function RulesChip({ context }: { context: PredictionEventContext }) {
   return (
     <Popover>
       <PopoverTrigger
-        className="inline-flex h-[18px] items-center gap-1 rounded-md bg-muted/40 px-2 text-[10.5px] text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex h-[18px] items-center gap-1 rounded-md bg-well px-2 text-[10.5px] text-muted-foreground transition-colors hover:text-foreground"
         type="button"
       >
         <FileText className="size-3 opacity-70" />
@@ -351,7 +351,7 @@ function RaceReading({ context }: { context: PredictionEventContext }) {
         </span>
       </div>
 
-      <div className="relative h-2 overflow-hidden rounded-full bg-muted">
+      <div className="relative h-2 overflow-hidden rounded-full bg-well">
         <span
           className="absolute inset-y-0 left-0 bg-up/55"
           style={{ width: `${fairWidth}%` }}

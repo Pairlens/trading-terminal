@@ -131,7 +131,7 @@ export function EditWorkspaceDialog({
                         className={`flex size-8 items-center justify-center rounded-md transition-colors ${
                           icon === iconName
                             ? 'bg-primary text-primary-foreground'
-                            : 'hover:bg-muted'
+                            : 'hover:bg-well'
                         }`}
                         onClick={() => {
                           setIcon(iconName)

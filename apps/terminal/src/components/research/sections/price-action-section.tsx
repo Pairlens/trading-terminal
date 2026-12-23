@@ -72,7 +72,7 @@ function Sparkline({
   const stroke = up ? 'var(--up)' : 'var(--down)'
 
   return (
-    <figure className="border-border/60 bg-muted/20 mb-3 rounded-lg border p-2.5">
+    <figure className="border-border/60 bg-well mb-3 rounded-lg border p-2.5">
       <figcaption className="mb-1.5 flex items-baseline justify-between px-0.5 font-mono text-[11px] tabular-nums">
         <span className="text-muted-foreground">
           {candles.length}d · H {fmtPrice(hi)} · L {fmtPrice(lo)}

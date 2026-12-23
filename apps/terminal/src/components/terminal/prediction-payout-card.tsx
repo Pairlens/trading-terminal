@@ -108,7 +108,7 @@ function PayoutCard({
         </span>
       </div>
 
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
+      <div className="flex h-1.5 overflow-hidden rounded-full bg-well">
         <span
           className="bg-muted-foreground/50"
           style={{ width: `${costPercent}%` }}

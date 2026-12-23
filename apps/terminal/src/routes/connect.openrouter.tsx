@@ -126,7 +126,7 @@ function OpenRouterCallbackPage() {
           </>
         ) : (
           <>
-            <span className="bg-muted text-foreground flex size-10 items-center justify-center rounded-full">
+            <span className="bg-well text-foreground flex size-10 items-center justify-center rounded-full">
               <TriangleAlert className="size-5" />
             </span>
             <h1 className="text-foreground mt-4 text-xl font-semibold tracking-tight">

@@ -281,10 +281,10 @@ function VenueChip({
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-0.5 text-[11px]',
         current
-          ? 'bg-muted'
+          ? 'bg-well'
           : cheapest
             ? 'border-[var(--chart-2)] bg-[color-mix(in_oklch,var(--chart-2)_12%,transparent)]'
-            : 'bg-muted/40',
+            : 'bg-well',
       )}
     >
       {cell.venueLabel}

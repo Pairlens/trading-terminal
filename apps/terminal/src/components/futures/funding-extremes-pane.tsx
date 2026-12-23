@@ -223,7 +223,7 @@ function ExtremeRow({
 
   return (
     <button
-      className="flex w-full items-center gap-2.5 border-b border-border/40 px-1.5 py-2 text-left last:border-0 hover:bg-muted/40"
+      className="flex w-full items-center gap-2.5 border-b border-border/40 px-1.5 py-2 text-left last:border-0 hover:bg-well"
       onClick={() => onOpen(cell.market, cell.pair)}
       type="button"
     >

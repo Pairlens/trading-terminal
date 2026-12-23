@@ -269,12 +269,12 @@ function LockOverlay({ reason }: { reason: string }) {
           <div className="w-full max-w-sm">
             <div className="flex items-center gap-2">
               <LockKeyhole className="size-4 text-muted-foreground" />
-              <span className="font-serif text-lg font-semibold tracking-[-0.01em] text-foreground">
+              <span className="font-display text-lg font-semibold tracking-[-0.01em] text-foreground">
                 Pairlens
               </span>
             </div>
 
-            <DialogTitle className="mt-6 font-serif text-2xl font-semibold tracking-[-0.02em]">
+            <DialogTitle className="mt-6 font-display text-2xl font-semibold tracking-[-0.02em]">
               {t('security.lock.title')}
             </DialogTitle>
             <DialogDescription className="mt-1.5">

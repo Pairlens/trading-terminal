@@ -146,7 +146,7 @@ export function SpotlightHero({
             {categoryLabel(entry.category)} · {manifest.author}
           </span>
         </div>
-        <h2 className="mt-4 max-w-[15ch] font-serif text-[50px] font-semibold leading-[0.99] tracking-[-0.03em] text-foreground">
+        <h2 className="mt-4 max-w-[15ch] font-display text-[50px] font-semibold leading-[0.99] tracking-[-0.03em] text-foreground">
           {featuredTitle ?? pluginTitle(manifest)}
         </h2>
         <p className="mt-4 max-w-[47ch] text-[15px] leading-[1.6] text-muted-foreground">

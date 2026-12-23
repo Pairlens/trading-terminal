@@ -86,7 +86,7 @@ export const OutcomeButton = memo(function OutcomeButton({
         // whole job and the outline can go.
         side === 'yes' && 'bg-up/12 text-up hover:bg-up/20',
         side === 'no' && 'bg-down/12 text-down hover:bg-down/20',
-        side === null && 'bg-muted/40 hover:bg-accent',
+        side === null && 'bg-well hover:bg-accent',
         className,
       )}
       onClick={() => onSelect(outcome)}
@@ -167,7 +167,7 @@ export function MarketRow({
         {hidden > 0 &&
           (onOverflow ? (
             <button
-              className="rounded-md bg-muted/40 px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="rounded-md bg-well px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               onClick={onOverflow}
               type="button"
             >

@@ -163,7 +163,7 @@ export function CurveBar({
   const percent = Math.round(progress * 100)
   return (
     <span className="inline-flex items-center justify-end gap-1.5">
-      <span className="relative h-1 w-8 shrink-0 overflow-hidden rounded-full bg-muted">
+      <span className="relative h-1 w-8 shrink-0 overflow-hidden rounded-full bg-well">
         <span
           className={cn(
             'absolute inset-y-0 left-0 rounded-full',
@@ -178,7 +178,7 @@ export function CurveBar({
       <span
         className={cn(
           'w-9 text-right',
-          progress >= 0.9 ? 'text-asset-memecoin' : undefined,
+          progress >= 0.9 ? 'text-asset-memecoin-text' : undefined,
         )}
       >
         {estimated ? '~' : ''}
@@ -331,7 +331,7 @@ export function SocialLink({
       className={cn(
         'rounded-md text-muted-foreground/70 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring group-hover/row:text-muted-foreground',
         large
-          ? 'inline-flex size-7 items-center justify-center bg-muted/40'
+          ? 'inline-flex size-7 items-center justify-center bg-well'
           : 'p-0.5',
       )}
     >

@@ -51,7 +51,7 @@ export function PortfolioPane() {
       {/* Display currency, the only control this pane owns. */}
       <div className="flex h-6 shrink-0 items-center justify-end">
         <button
-          className="rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
           onClick={() => useSettingsDialogStore.getState().open('currency')}
         >
           {displayCurrency}
@@ -61,7 +61,7 @@ export function PortfolioPane() {
       {/* Allocation bar */}
       {totalValue > 0 && (
         <div className="pt-1">
-          <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/60">
+          <div className="flex h-2 w-full overflow-hidden rounded-full bg-well">
             {chartData.map((d) => {
               const pct = d.value != null ? (d.value / totalValue) * 100 : 0
               if (pct <= 0) return null

@@ -243,7 +243,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           </div>
         ),
         th: ({ children }) => (
-          <th className="border border-border/50 bg-muted/60 px-2.5 py-1.5 text-left font-semibold text-foreground">
+          <th className="border border-border/50 bg-well px-2.5 py-1.5 text-left font-semibold text-foreground">
             {children}
           </th>
         ),

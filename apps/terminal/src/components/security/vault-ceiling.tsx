@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 export function VaultCeiling({ className }: { className?: string }) {
   const { t } = useTranslation()
   return (
-    <div className={className ?? 'space-y-2 rounded-lg bg-muted/50 p-3'}>
+    <div className={className ?? 'space-y-2 rounded-lg bg-well p-3'}>
       <p className="text-[13px] leading-relaxed text-muted-foreground">
         {t('settings.security.vaultProtectsBody')}
       </p>

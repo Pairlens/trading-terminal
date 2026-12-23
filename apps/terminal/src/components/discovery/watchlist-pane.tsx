@@ -256,7 +256,7 @@ export function WatchlistPane() {
           >
             <input
               ref={renameInputRef}
-              className="min-w-0 flex-1 rounded-md bg-muted/40 px-1.5 py-0.5 text-[11px] font-semibold outline-none focus:ring-1 focus:ring-primary"
+              className="min-w-0 flex-1 rounded-md bg-well px-1.5 py-0.5 text-[11px] font-semibold outline-none focus:ring-1 focus:ring-primary"
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
               onBlur={commitRename}
@@ -773,7 +773,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
               {formatPrice(displayPrice)}
             </>
           ) : (
-            <span className="inline-block h-3 w-14 animate-pulse rounded bg-muted" />
+            <span className="inline-block h-3 w-14 animate-pulse rounded bg-well" />
           )}
         </span>
         <span className="flex items-center gap-1 text-[9px] uppercase leading-none text-muted-foreground/60">

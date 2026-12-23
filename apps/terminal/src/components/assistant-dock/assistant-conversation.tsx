@@ -1019,7 +1019,7 @@ function AssistantMessageList({
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-5 py-6 text-center">
         <AiOrb size="46px" animationDuration={22} state="idle" />
         <div>
-          <p className="font-serif text-[15px] font-medium">
+          <p className="font-display text-[15px] font-medium">
             {t('assistantDock.emptyTitle')}
           </p>
           <p className="text-muted-foreground mx-auto mt-1.5 max-w-[34ch] text-xs leading-relaxed">

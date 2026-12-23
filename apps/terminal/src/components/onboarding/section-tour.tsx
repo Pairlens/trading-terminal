@@ -117,7 +117,7 @@ export function SectionTour({ sectionId }: { sectionId: SectionTourId }) {
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-center gap-1.5"
             >
-              <h2 className="text-balance font-serif text-[24px] font-semibold leading-[1.12] tracking-[-0.02em]">
+              <h2 className="text-balance font-display text-[24px] font-semibold leading-[1.12] tracking-[-0.02em]">
                 {t(step.titleKey)}
               </h2>
               <p className="max-w-[46ch] text-pretty text-[13.5px] leading-normal text-muted-foreground">

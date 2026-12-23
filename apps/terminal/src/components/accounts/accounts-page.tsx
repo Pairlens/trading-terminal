@@ -144,7 +144,7 @@ function ChainRail({
               key={chain}
               type="button"
               onClick={() => onAdd(chain)}
-              className="group flex w-full items-center gap-3 rounded-[10px] bg-muted/40 p-2.5 text-left transition-colors hover:bg-muted/70"
+              className="group flex w-full items-center gap-3 rounded-[10px] bg-well p-2.5 text-left transition-colors hover:bg-raised"
               // Tint only, so the well underneath keeps the row a step below
               // the card it sits on rather than a bordered chip on it.
               style={{
@@ -574,7 +574,7 @@ export function AccountsPage() {
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
                     {t('accounts.hero.eyebrow', 'Your venues')}
                   </span>
-                  <h2 className="mt-3 max-w-[24ch] font-serif text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground">
+                  <h2 className="mt-3 max-w-[24ch] font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground">
                     {t('accounts.hero.title', 'Trade with your own keys')}
                   </h2>
                   <p className="mt-3.5 max-w-[54ch] text-[14.5px] leading-[1.65] text-muted-foreground">

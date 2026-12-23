@@ -238,7 +238,7 @@ function InsertButton({
       // SDK reference snippets — it lands on its own line.
       onClick={() => onInsert(`${snippet}\n`)}
       title={snippet}
-      className="text-muted-foreground hover:text-foreground hover:bg-muted ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors"
+      className="text-muted-foreground hover:text-foreground hover:bg-well ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors"
     >
       <Plus className="size-3" />
       {t('indicatorsPage.librariesInsert')}
@@ -256,7 +256,7 @@ function CuratedRow({
   onInsert?: (snippet: string) => void
 }) {
   return (
-    <li className="hover:bg-muted/40 border-b px-4 py-2.5 transition-colors last:border-b-0">
+    <li className="hover:bg-well border-b px-4 py-2.5 transition-colors last:border-b-0">
       <div className="flex items-baseline gap-2">
         <code className="text-foreground text-sm font-medium">
           {library.dist}
@@ -295,7 +295,7 @@ function RuntimeRow({
   // overwhelming majority of packages is the only one.
   const module = pkg.imports[0] ?? pkg.name
   return (
-    <li className="hover:bg-muted/40 border-b px-4 py-2 transition-colors last:border-b-0">
+    <li className="hover:bg-well border-b px-4 py-2 transition-colors last:border-b-0">
       <div className="flex items-baseline gap-2">
         <code className="text-foreground text-sm">{pkg.name}</code>
         <code className="text-muted-foreground text-xs">{pkg.version}</code>

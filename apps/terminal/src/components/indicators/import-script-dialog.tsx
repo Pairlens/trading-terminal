@@ -294,7 +294,7 @@ export function ImportScriptDialog({
                     {forkable.map((entry) => (
                       <li
                         key={entry.type}
-                        className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
+                        className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-well"
                       >
                         <SquareFunction
                           className="size-3.5 shrink-0 text-muted-foreground"

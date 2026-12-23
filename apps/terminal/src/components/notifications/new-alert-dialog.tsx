@@ -179,7 +179,7 @@ export function NewAlertDialog({
             onChange={(channels) => setSpec({ ...spec, channels })}
           />
 
-          <p className="rounded-md bg-muted/60 px-3 py-2 text-[11.5px] leading-snug text-muted-foreground">
+          <p className="rounded-md bg-well px-3 py-2 text-[11.5px] leading-snug text-muted-foreground">
             {simpleAlertSummary(t, spec, pair, market)}
           </p>
         </div>

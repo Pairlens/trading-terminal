@@ -102,7 +102,7 @@ export default memo(function MobileDiscoverPanel() {
   return (
     <div className="flex flex-col pb-2">
       <header className="flex items-center justify-between gap-3 px-4 pb-3 pt-1">
-        <h2 className="font-serif text-[24px] font-semibold leading-none tracking-[-0.02em] text-foreground">
+        <h2 className="font-display text-[24px] font-semibold leading-none tracking-[-0.02em] text-foreground">
           {t('mobile.panels.discoverTitle')}
         </h2>
         <button
@@ -155,7 +155,7 @@ export default memo(function MobileDiscoverPanel() {
           <div className="space-y-2 px-4 py-3">
             {[0, 1, 2].map((i) => (
               <div
-                className="h-[52px] animate-pulse rounded-lg bg-muted/60"
+                className="h-[52px] animate-pulse rounded-lg bg-well"
                 key={i}
               />
             ))}

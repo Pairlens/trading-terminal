@@ -91,7 +91,7 @@ export function EventDialog({
                 {event.title}
               </DialogTitle>
               <DialogDescription className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="rounded bg-muted px-1.5 py-0.5 font-medium uppercase tracking-wide">
+                <span className="rounded bg-well px-1.5 py-0.5 font-medium uppercase tracking-wide">
                   {venueLabel}
                 </span>
                 {event.category && (

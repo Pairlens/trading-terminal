@@ -454,7 +454,7 @@ function MatrixCell({
 
   if (!cell || cell.annualized === null) {
     return (
-      <span className="rounded-xs bg-muted/60 py-2 text-center font-mono text-[11px]">
+      <span className="rounded-xs bg-well py-2 text-center font-mono text-[11px]">
         <NullGlyph />
       </span>
     )

@@ -368,7 +368,7 @@ const VenueLadderRow = memo(function VenueLadderRow({
           ) : row.status === 'no-data' ? (
             t('venueLadder.noBook')
           ) : row.status === 'pending' || row.bookPending ? (
-            <span className="inline-block h-3 w-16 animate-pulse rounded bg-muted align-middle" />
+            <span className="inline-block h-3 w-16 animate-pulse rounded bg-well align-middle" />
           ) : (
             t('venueLadder.noTopOfBook')
           )}

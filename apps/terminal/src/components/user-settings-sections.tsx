@@ -639,7 +639,7 @@ function PublisherKeysSection() {
               {t('settings.plugins.publisherKeyConsentBody')}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="rounded-lg border bg-muted/40 p-3 text-sm">
+          <div className="rounded-lg border bg-well p-3 text-sm">
             <p className="font-medium">{pending?.id}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {t('settings.plugins.publisherKeyFingerprint')}:{' '}
@@ -681,7 +681,7 @@ export function ConnectionSection() {
           {t('settings.connection.description')}
         </p>
 
-        <div className="mt-4 flex items-center gap-3 rounded-lg border bg-muted/30 px-3 py-2.5">
+        <div className="mt-4 flex items-center gap-3 rounded-lg border bg-well px-3 py-2.5">
           <div className={`size-2 shrink-0 rounded-full ${statusColor}`} />
           <div className="flex-1 text-sm">
             <span className="font-medium">
@@ -1199,7 +1199,7 @@ export function CurrencySection() {
                   : 'border-border hover:bg-accent/50'
               }`}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-well text-sm font-bold">
                 {c.symbol}
               </span>
               <div className="min-w-0">
@@ -1605,7 +1605,7 @@ export function RiskSection() {
         <h3 className="font-medium">{t('settings.risk.currentState')}</h3>
 
         <div className="mt-4 grid grid-cols-2 gap-4">
-          <div className="rounded-lg bg-muted/50 p-3">
+          <div className="rounded-lg bg-well p-3">
             <p className="text-xs text-muted-foreground">
               {t('settings.risk.dailyPnl')}
             </p>
@@ -1614,7 +1614,7 @@ export function RiskSection() {
               {store.dailyPnl.toFixed(2)}%
             </p>
           </div>
-          <div className="rounded-lg bg-muted/50 p-3">
+          <div className="rounded-lg bg-well p-3">
             <p className="text-xs text-muted-foreground">
               {t('settings.risk.dailyTradeCount')}
             </p>

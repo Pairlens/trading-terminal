@@ -213,7 +213,7 @@ function CancelButton({
       <button
         onClick={() => setConfirmOpen(true)}
         disabled={loading}
-        className="inline-flex items-center justify-center rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+        className="inline-flex items-center justify-center rounded p-0.5 text-muted-foreground hover:bg-well hover:text-foreground disabled:opacity-50"
       >
         {loading ? (
           <Loader2 className="size-3 animate-spin" />
@@ -432,7 +432,7 @@ export function PositionsPane() {
                         <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
                           <span>{order.sz}</span>
                           {fillProgress > 0 && (
-                            <div className="mt-0.5 h-0.5 w-full rounded-full bg-muted">
+                            <div className="mt-0.5 h-0.5 w-full rounded-full bg-well">
                               <div
                                 className="h-full rounded-full bg-primary"
                                 style={{

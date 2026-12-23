@@ -137,7 +137,7 @@ export function SectorTapePane() {
             ? Array.from({ length: 6 }, (_, i) => (
                 <div
                   key={i}
-                  className="h-[4.25rem] animate-pulse rounded-md bg-muted/40"
+                  className="h-[4.25rem] animate-pulse rounded-md bg-well"
                 />
               ))
             : sectors.map((sector) => (
@@ -186,7 +186,7 @@ function SectorChip({
       aria-pressed={selected}
       className={cn(
         'flex min-w-0 items-stretch gap-2.5 rounded-md px-1.5 py-1.5 text-left transition-colors hover:bg-accent/40',
-        selected && 'bg-muted/60',
+        selected && 'bg-well',
       )}
     >
       <span

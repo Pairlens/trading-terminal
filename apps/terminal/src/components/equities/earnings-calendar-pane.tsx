@@ -491,7 +491,7 @@ function EarningsRow({
         {logoUrl ? (
           <img alt="" className="size-6 shrink-0 rounded-full" src={logoUrl} />
         ) : (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] text-muted-foreground">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-well text-[9px] text-muted-foreground">
             {entry.symbol.slice(0, 2)}
           </span>
         )}
@@ -669,7 +669,7 @@ function LoadingRows() {
   return (
     <div className="space-y-1.5 py-2">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div className="h-6 animate-pulse rounded bg-muted" key={i} />
+        <div className="h-6 animate-pulse rounded bg-well" key={i} />
       ))}
     </div>
   )

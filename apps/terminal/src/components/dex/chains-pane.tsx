@@ -282,7 +282,7 @@ function ChainRow({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'w-full border-b border-border/40 px-1.5 py-2.5 text-left transition-colors hover:bg-muted/40',
+        'w-full border-b border-border/40 px-1.5 py-2.5 text-left transition-colors hover:bg-well',
         // The accent bar eats its own 2px back out of the left pad so the
         // selected row's text stays on the same column as every other row's.
         selected && 'border-l-2 border-l-primary bg-primary/10 pl-1',

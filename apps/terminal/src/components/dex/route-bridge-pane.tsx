@@ -273,7 +273,7 @@ function RouteBridgePaneInner({
             aria-label={t('routeBridge.amountLabel')}
             // A well, not a bordered field: the amount is the one number this
             // pane asks somebody to type.
-            className="h-8 border-transparent bg-muted/40 font-mono text-xs [font-variant-numeric:tabular-nums] dark:bg-muted/40"
+            className="h-8 border-transparent bg-well font-mono text-xs [font-variant-numeric:tabular-nums] dark:bg-well"
           />
 
           <div>
@@ -324,7 +324,7 @@ function RouteBridgePaneInner({
           ) : null}
 
           {refused ? (
-            <p className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="rounded-lg bg-well px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
               {t(bridgeRefusalKey(refused.reason), {
                 chain:
                   dexChain(refused.market ?? '')?.displayName ??
@@ -336,7 +336,7 @@ function RouteBridgePaneInner({
           ) : null}
 
           {needsDestinationWallet && to ? (
-            <p className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="rounded-lg bg-well px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
               {t('routeBridge.needsDestinationWallet', {
                 chain: to.displayName,
               })}
@@ -479,7 +479,7 @@ function QuoteReadout({
     // A well rather than a bordered card: this is the figure the confirm step
     // freezes, so it reads as one object, and the board draws the frame around
     // it already.
-    <div className="flex flex-col gap-1.5 rounded-lg bg-muted/40 px-2.5 py-2">
+    <div className="flex flex-col gap-1.5 rounded-lg bg-well px-2.5 py-2">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
           {t('routeBridge.youReceive')}

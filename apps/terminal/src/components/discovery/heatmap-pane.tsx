@@ -313,7 +313,7 @@ export function HeatmapPane() {
     return (
       <div className="grid min-h-0 flex-1 grid-cols-6 grid-rows-4 gap-1">
         {Array.from({ length: 24 }, (_, i) => (
-          <div key={i} className="animate-pulse rounded bg-muted" />
+          <div key={i} className="animate-pulse rounded bg-well" />
         ))}
       </div>
     )

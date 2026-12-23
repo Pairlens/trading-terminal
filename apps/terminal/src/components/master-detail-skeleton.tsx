@@ -132,7 +132,7 @@ function CanvasBody() {
 /** One step on the canvas: outlined like the real node, so it reads as one. */
 function CanvasNode() {
   return (
-    <div className="flex w-44 flex-col gap-2 rounded-lg bg-muted/40 p-3">
+    <div className="flex w-44 flex-col gap-2 rounded-lg bg-well p-3">
       <div className="flex items-center gap-2">
         <Skeleton className={cn('size-4 shrink-0 rounded-sm', BAR)} />
         <Skeleton className={cn('h-2.5 w-20', BAR)} />
@@ -156,7 +156,7 @@ function DetailBody() {
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3"
+              className="flex flex-col gap-2 rounded-lg bg-well p-3"
             >
               <Skeleton className={cn('h-2.5 w-14', BAR)} />
               <Skeleton className={cn('h-4 w-20', BAR)} />

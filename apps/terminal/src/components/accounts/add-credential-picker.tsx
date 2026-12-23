@@ -93,7 +93,7 @@ export function AddCredentialPicker({
                   : 'cursor-not-allowed opacity-50',
               )}
             >
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-well">
                 <option.icon className="size-4" />
               </div>
               <div className="min-w-0 flex-1">

@@ -150,7 +150,7 @@ export function NotificationsSidebar() {
                 'group flex items-center gap-2 rounded-md px-2 py-1.5 text-sm cursor-pointer transition-colors',
                 activeRuleId === rule.id
                   ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  : 'text-muted-foreground hover:bg-well hover:text-foreground',
                 disabled && 'opacity-60',
               )}
               onClick={() => {

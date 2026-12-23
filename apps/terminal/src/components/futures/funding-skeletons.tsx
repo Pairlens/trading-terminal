@@ -120,7 +120,7 @@ export function BasisMonitorSkeleton({
           </span>
           <Shimmer className="h-3 w-24 shrink-0" delayIndex={index} />
           <Shimmer className="h-3 w-24 shrink-0" delayIndex={index} />
-          <span className="relative hidden h-1.5 min-w-0 flex-1 rounded-full bg-muted @sm/pane:block">
+          <span className="relative hidden h-1.5 min-w-0 flex-1 rounded-full bg-well @sm/pane:block">
             <span className="absolute left-1/2 top-[-3px] h-3 w-px bg-(--pane-rule)" />
           </span>
           <span className="flex w-20 shrink-0 justify-end">
@@ -162,7 +162,7 @@ export function OpenInterestSkeleton({
             <Shimmer className="h-3 w-14 shrink-0" delayIndex={index} />
           </div>
           <div className="mt-1.5 flex items-center gap-2">
-            <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+            <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-well">
               <Shimmer
                 className="h-full rounded-full"
                 delayIndex={index}

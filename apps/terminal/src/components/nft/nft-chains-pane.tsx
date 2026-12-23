@@ -28,7 +28,6 @@ import { cn } from '@pairlens/ui'
 import { NFT_CHAINS } from '@pairlens/shared/nft-types'
 import {
   NFT_NO_VALUE,
-  NFT_VISUAL,
   NftPaneFallback,
   NftShareBar,
   formatNftShare,
@@ -143,8 +142,8 @@ function ChainRow({
     <button
       aria-pressed={selected}
       className={cn(
-        'w-full rounded-md px-1.5 py-2 text-left transition-colors',
-        selected ? NFT_VISUAL.activeBg : 'hover:bg-muted/40',
+        'w-full rounded-lg px-1.5 py-2 text-left transition-colors',
+        selected ? 'bg-raised' : 'hover:bg-well',
       )}
       onClick={onSelect}
       type="button"
@@ -153,7 +152,7 @@ function ChainRow({
         <span
           className={cn(
             'truncate text-[13px]',
-            selected ? cn('font-medium', NFT_VISUAL.text) : '',
+            selected ? 'font-semibold' : '',
           )}
         >
           {label}

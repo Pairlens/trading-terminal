@@ -178,7 +178,7 @@ function SignInBenefits() {
               <Icon size={20} />
             </span>
             <div className="min-w-0">
-              <p className="font-serif text-[17px] font-semibold leading-snug">
+              <p className="font-display text-[17px] font-semibold leading-snug">
                 {t(`signIn.benefits.${benefit.id}.title`)}
               </p>
               <p className="mt-1 text-[12.5px] leading-[1.5] text-sidebar-foreground/70">

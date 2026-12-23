@@ -223,12 +223,10 @@ function SortableSectionTab({
           data-active={active ? '' : undefined}
           className={cn(
             TAB_CLASS,
-            // The tint is only ever a hint at rest — an unselected strip of
-            // five filled pills would read as five things happening at once.
-            // The icon carries the colour, the selected tab carries the fill.
-            // The fill says which board is open; the border it used to carry
-            // said it a second time, in the one vocabulary this bar dropped.
-            active ? [visual.activeBg, visual.text] : TAB_IDLE_CLASS,
+            // One solid block on the strip: the board you are on. The others
+            // keep their colour in the icon alone, because seven filled tabs
+            // would read as seven things happening at once.
+            active ? [visual.fill, 'font-semibold hover:brightness-100'] : TAB_IDLE_CLASS,
             isDragging && 'cursor-grabbing',
           )}
           style={{
@@ -253,9 +251,9 @@ function SortableSectionTab({
         >
           <Icon
             className={cn(
-              'size-3.5 shrink-0 transition-opacity',
-              visual.text,
-              !active && 'opacity-60 group-hover/section-tab:opacity-100',
+              'size-4 shrink-0',
+              // On the solid block the icon is ink like the words.
+              !active && visual.text,
             )}
           />
           {t(section.labelKey)}

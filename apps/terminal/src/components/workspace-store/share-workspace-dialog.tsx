@@ -92,7 +92,7 @@ function TogglePills<T extends string>({
               'rounded-full border px-2.5 py-1 text-xs transition-colors',
               active
                 ? 'border-primary/40 bg-primary/10 text-primary'
-                : 'border-transparent text-muted-foreground hover:bg-muted',
+                : 'border-transparent text-muted-foreground hover:bg-well',
             )}
           >
             {labelOf(v)}
@@ -282,7 +282,7 @@ export function ShareWorkspaceDialog({ open, onOpenChange, workspace }: Props) {
 
         {!session ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <span className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <span className="flex size-11 items-center justify-center rounded-full bg-well text-muted-foreground">
               <LogIn className="size-5" />
             </span>
             <p className="max-w-xs text-sm text-muted-foreground">
@@ -424,7 +424,7 @@ export function ShareWorkspaceDialog({ open, onOpenChange, workspace }: Props) {
                           'flex size-8 items-center justify-center rounded-md transition-colors',
                           icon === iconName
                             ? 'bg-primary text-primary-foreground'
-                            : 'hover:bg-muted',
+                            : 'hover:bg-well',
                         )}
                         aria-label={iconName}
                       >

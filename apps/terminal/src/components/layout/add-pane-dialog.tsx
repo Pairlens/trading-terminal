@@ -346,10 +346,10 @@ export function AddPaneDialog({
                   onClick={() => commit(entry)}
                   className={cn(
                     'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors',
-                    active && 'bg-muted',
+                    active && 'bg-well',
                     state.blocked
                       ? 'cursor-default opacity-45'
-                      : 'hover:bg-muted',
+                      : 'hover:bg-well',
                   )}
                 >
                   <Icon className="size-4 shrink-0 text-muted-foreground" />
@@ -357,7 +357,7 @@ export function AddPaneDialog({
                     {entry.label}
                   </span>
                   {state.added && (
-                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground">
+                    <span className="shrink-0 rounded bg-well px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground">
                       {t('addPaneDialog.added')}
                     </span>
                   )}
@@ -407,8 +407,8 @@ function CategoryButton({
         className={cn(
           'flex w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-xs transition-colors',
           active
-            ? 'bg-muted font-medium text-foreground'
-            : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
+            ? 'bg-well font-medium text-foreground'
+            : 'text-muted-foreground hover:bg-well hover:text-foreground',
         )}
       >
         <Icon className="size-3.5 shrink-0" />

@@ -160,7 +160,7 @@ export function EventBoardPane() {
                 'h-6 rounded-md px-2 text-[11px] transition-colors',
                 sort === option
                   ? 'bg-primary font-medium text-primary-foreground'
-                  : 'bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground',
+                  : 'bg-well text-muted-foreground hover:bg-accent hover:text-foreground',
               )}
               key={option}
               onClick={() => setSort(option)}
@@ -466,7 +466,7 @@ function BinaryCard({
                   ? 'bg-down/12 text-down hover:bg-down/20'
                   : side === 'yes'
                     ? 'bg-up/15 text-up hover:bg-up/25'
-                    : 'bg-muted text-foreground hover:bg-accent',
+                    : 'bg-well text-foreground hover:bg-accent',
               )}
               key={runner.yes.pairKey}
               onClick={() => open(runner)}
@@ -614,7 +614,7 @@ function RunnerRow({
       <span className="w-[38%] shrink-0 truncate text-[12.5px] @[44rem]:w-[152px]">
         {runner.label}
       </span>
-      <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+      <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-well">
         <span
           className="block h-full rounded-full"
           style={{
@@ -677,7 +677,7 @@ function MassBar({ runners }: { runners: Array<PredictionRunner> }) {
           }}
         />
       ))}
-      <span className="flex-1 bg-muted" />
+      <span className="flex-1 bg-well" />
     </div>
   )
 }

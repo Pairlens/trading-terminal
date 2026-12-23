@@ -411,10 +411,10 @@ export default memo(function PairPickerScreen({
               return (
                 <button
                   className={cn(
-                    'pl-press flex h-7 items-center rounded-full border border-transparent px-3 text-[12.5px] font-medium',
+                    'pl-press flex h-7 items-center rounded-full px-3 text-[12.5px] font-medium',
                     selected
                       ? visual
-                        ? [visual.activeBg, visual.border, visual.text]
+                        ? [visual.fill, 'font-semibold']
                         : 'bg-foreground text-background'
                       : 'pl-field text-muted-foreground',
                   )}
@@ -580,7 +580,7 @@ function PairResultSkeletons() {
           className="flex min-h-[44px] w-full items-center gap-[11px] border-t border-t-[color:var(--pl-hairline)] px-4 py-2.5"
           key={row}
         >
-          {/* `bg-muted` is nearly the sheet's own colour on this theme, so the
+          {/* `bg-well` is nearly the sheet's own colour on this theme, so the
               placeholder reads as an empty list. The sheet's own hairline
               tint is the contrast that works over it. */}
           <Skeleton className="size-8 shrink-0 rounded-full bg-[color:var(--pl-wash-strong)]" />

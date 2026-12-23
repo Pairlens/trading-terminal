@@ -68,6 +68,11 @@ describe('solid fills', () => {
       expect(ratio(vars, '--money-ink', '--down-fill')).toBeGreaterThan(AA)
       expect(ratio(vars, '--solid-foreground', '--solid')).toBeGreaterThan(AA)
       expect(ratio(vars, '--foreground', '--raised')).toBeGreaterThan(AA)
+      expect(ratio(vars, '--foreground', '--float')).toBeGreaterThan(AA)
+      expect(ratio(vars, '--foreground', '--key')).toBeGreaterThan(AA)
+      expect(ratio(vars, '--primary-foreground', '--primary')).toBeGreaterThan(
+        AA,
+      )
       expect(
         ratio(vars, '--asset-nft-foreground', '--asset-nft'),
       ).toBeGreaterThan(AA)
@@ -95,6 +100,16 @@ describe('the brand colours, which no theme may touch', () => {
     }
   })
 
+  test('ink on the page that is open, on the rail', () => {
+    const sections = Object.keys(root).filter((name) =>
+      name.startsWith('--section-'),
+    )
+    expect(sections.length).toBe(9)
+    for (const section of sections) {
+      expect(ratio(root, '--ink', section)).toBeGreaterThan(AA)
+    }
+  })
+
   test('the words of the cream section and the receipt', () => {
     expect(ratio(root, '--white', '--iris-deep')).toBeGreaterThan(AA)
     expect(ratio(root, '--cream-muted', '--cream')).toBeGreaterThan(AA)
@@ -109,7 +124,7 @@ describe('the brand colours, which no theme may touch', () => {
 
   test('are not set by any bundled theme', () => {
     const brand = Object.keys(root).filter((name) =>
-      /^--(field|ink|white|cream|paper|iris-deep|code|asset|solid)/.test(name),
+      /^--(field|ink|white|cream|paper|iris-deep|code|asset|section|solid)/.test(name),
     )
     for (const theme of themes) {
       const set = Object.keys({ ...theme.light, ...theme.dark })

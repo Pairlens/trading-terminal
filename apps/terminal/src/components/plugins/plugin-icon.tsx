@@ -216,7 +216,7 @@ export function PluginIcon({
   return (
     <div
       className={cn(
-        'flex size-8 items-center justify-center rounded-md bg-muted text-muted-foreground',
+        'flex size-8 items-center justify-center rounded-md bg-well text-muted-foreground',
         className,
       )}
     >

@@ -192,7 +192,7 @@ function PairVariableDropdown({
           {value?.pairKey ?? t('common.select')}
         </span>
         {value?.market && (
-          <span className="rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
+          <span className="rounded bg-well px-1 py-0.5 text-[10px] text-muted-foreground">
             {value.market.toUpperCase()}
           </span>
         )}
@@ -336,7 +336,7 @@ function WalletVariableDropdown({
             <SelectItem key={cred.id} value={cred.id}>
               <span className="flex items-center gap-1.5">
                 {cred.label}
-                <span className="rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
+                <span className="rounded bg-well px-1 py-0.5 text-[10px] text-muted-foreground">
                   {cred.market.toUpperCase()}
                 </span>
                 <span

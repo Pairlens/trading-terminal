@@ -41,7 +41,7 @@ export function WorkspaceLayoutPreview({ layout, detailed, className }: Props) {
             return (
               <div
                 key={cell.id}
-                className="flex min-h-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-sm bg-muted/70 px-1 text-muted-foreground ring-1 ring-inset ring-border/50"
+                className="flex min-h-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-sm bg-well px-1 text-muted-foreground ring-1 ring-inset ring-border/50"
                 style={{
                   flexGrow: cell.heightPercent,
                   flexShrink: 1,

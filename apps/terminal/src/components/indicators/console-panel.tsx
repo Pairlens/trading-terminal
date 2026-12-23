@@ -78,7 +78,7 @@ export function ConsolePanel({
                 'rounded-full px-1.5 py-px font-mono text-[10px]',
                 errorCount > 0
                   ? 'bg-destructive/15 text-destructive'
-                  : 'bg-muted text-muted-foreground',
+                  : 'bg-well text-muted-foreground',
               )}
             >
               {lines.length}
@@ -111,7 +111,7 @@ export function ConsolePanel({
             pinnedRef.current =
               el.scrollHeight - el.scrollTop - el.clientHeight < 24
           }}
-          className="h-32 overflow-y-auto border-t border-(--pane-rule) bg-muted/20 px-3 py-2"
+          className="h-32 overflow-y-auto border-t border-(--pane-rule) bg-well px-3 py-2"
         >
           {lines.length === 0 ? (
             <p className="font-mono text-[11px] text-muted-foreground/70">

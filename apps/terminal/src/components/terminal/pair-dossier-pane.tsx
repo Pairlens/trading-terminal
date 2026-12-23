@@ -214,7 +214,7 @@ function PairDossierPaneInner({
                   <span className="w-14 shrink-0 truncate text-[11px]">
                     {labelFor(bar.market)}
                   </span>
-                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-muted">
+                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-well">
                     <span
                       className="block h-full [background-color:var(--chart-3)]"
                       style={{ width: `${(bar.width * 100).toFixed(1)}%` }}
@@ -302,7 +302,7 @@ function CandleTiles() {
             // Where the price sits in the day's range, drawn rather than
             // stated: the marker is read faster than "72% of range" and it
             // needs no unit.
-            <span className="relative mt-1.5 block h-1 rounded-sm bg-muted">
+            <span className="relative mt-1.5 block h-1 rounded-sm bg-well">
               <span
                 className="absolute top-0 h-1 w-0.5 -translate-x-1/2 rounded-sm bg-foreground"
                 style={{ left: `${(range.position * 100).toFixed(1)}%` }}

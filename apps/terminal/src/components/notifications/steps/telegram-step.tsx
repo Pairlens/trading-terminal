@@ -110,7 +110,7 @@ export function TelegramStep({ id, data }: NodeProps) {
                   'nodrag nopan nowheel flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] transition-colors',
                   silent
                     ? 'bg-blue-500/15 text-blue-400'
-                    : 'bg-muted text-muted-foreground',
+                    : 'bg-well text-muted-foreground',
                 )}
                 onClick={() => handleChange('silent', !silent)}
               >

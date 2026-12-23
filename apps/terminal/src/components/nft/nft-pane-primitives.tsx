@@ -239,7 +239,7 @@ export function NftThumbnail({
     <img
       alt=""
       className={cn(
-        'size-6 shrink-0 rounded-[5px] bg-muted object-cover',
+        'size-6 shrink-0 rounded-[5px] bg-well object-cover',
         className,
       )}
       loading="lazy"
@@ -353,7 +353,7 @@ export function NftMarketplaceBadge({
 }) {
   const { t } = useTranslation()
   return (
-    <span className="rounded-[4px] bg-muted/60 px-1 py-px text-[9.5px] font-medium uppercase tracking-[.06em] text-muted-foreground">
+    <span className="rounded-[4px] bg-well px-1 py-px text-[9.5px] font-medium uppercase tracking-[.06em] text-muted-foreground">
       {t(nftMarketplaceLabelKey(marketplace))}
     </span>
   )
@@ -368,7 +368,7 @@ export function NftShareBar({
   tone?: 'accent' | 'muted'
 }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-well">
       <div
         className="h-full rounded-full"
         style={{

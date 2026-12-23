@@ -306,7 +306,7 @@ function PaneHeaderBadge({
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center gap-0.5 rounded-[4px] bg-muted px-1 text-[9.5px] leading-[14px] text-muted-foreground',
+        'flex shrink-0 items-center gap-0.5 rounded-[4px] bg-well px-1 text-[9.5px] leading-[14px] text-muted-foreground',
         mono && 'font-mono tabular-nums',
       )}
     >

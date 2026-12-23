@@ -166,7 +166,7 @@ function WorkspaceSpotlight({
             {template.author}
           </span>
         </div>
-        <h2 className="mt-4 max-w-[16ch] font-serif text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
+        <h2 className="mt-4 max-w-[16ch] font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
           {templateName(t, template)}
         </h2>
         <p className="mt-4 max-w-[47ch] text-[15px] leading-[1.6] text-muted-foreground">
@@ -265,7 +265,7 @@ function FacetGroup<T extends string>({
           'rounded-full px-2.5 py-1 text-xs transition-colors',
           active === null
             ? 'bg-primary/10 text-primary'
-            : 'text-muted-foreground hover:bg-muted',
+            : 'text-muted-foreground hover:bg-well',
         )}
       >
         {t('workspaceStore.all', 'All')}
@@ -279,7 +279,7 @@ function FacetGroup<T extends string>({
             'rounded-full px-2.5 py-1 text-xs transition-colors',
             active === v
               ? 'bg-primary/10 text-primary'
-              : 'text-muted-foreground hover:bg-muted',
+              : 'text-muted-foreground hover:bg-well',
           )}
         >
           {labelOf(v)}
@@ -779,7 +779,7 @@ export function WorkspaceStore({
                     'rounded-full px-2.5 py-1 text-xs transition-colors',
                     source === value
                       ? 'bg-primary/10 text-primary'
-                      : 'text-muted-foreground hover:bg-muted',
+                      : 'text-muted-foreground hover:bg-well',
                   )}
                 >
                   {label}
@@ -826,7 +826,7 @@ export function WorkspaceStore({
               <span className="flex size-12 items-center justify-center rounded-[14px] bg-card text-muted-foreground">
                 <LayoutTemplate className="size-5" />
               </span>
-              <p className="font-serif text-xl font-semibold">
+              <p className="font-display text-xl font-semibold">
                 {t('workspaceStore.noResultsTitle', 'Nothing matches')}
               </p>
               <p className="text-sm text-muted-foreground">

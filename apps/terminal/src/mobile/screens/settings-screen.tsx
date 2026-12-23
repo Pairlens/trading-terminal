@@ -386,7 +386,7 @@ function AccountsSection({ onUnlock }: { onUnlock: () => void }) {
               badge={<Tag tone="neutral">{t('mobile.settings.connected')}</Tag>}
               key={wallet.id}
               leading={
-                <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-[10px] font-bold uppercase text-foreground">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-well text-[10px] font-bold uppercase text-foreground">
                   {wallet.chain.slice(0, 3)}
                 </span>
               }

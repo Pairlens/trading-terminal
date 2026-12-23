@@ -201,7 +201,7 @@ export function OpenInterestPane() {
 
         {oiRows.map((row) => (
           <button
-            className="w-full border-b border-border/40 px-1.5 py-2 text-left last:border-0 hover:bg-muted/40"
+            className="w-full border-b border-border/40 px-1.5 py-2 text-left last:border-0 hover:bg-well"
             key={`${row.market}:${row.pair}`}
             onClick={() => openContract(row.market, row.pair)}
             type="button"
@@ -220,7 +220,7 @@ export function OpenInterestPane() {
               </span>
             </div>
             <div className="mt-1.5 flex items-center gap-2">
-              <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+              <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-well">
                 <span
                   className="block h-full rounded-full bg-primary/70"
                   style={{ width: `${(row.value / max) * 100}%` }}

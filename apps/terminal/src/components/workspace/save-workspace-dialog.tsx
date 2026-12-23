@@ -180,7 +180,7 @@ export function SaveWorkspaceDialog({
 
           {/* Where it lands, said plainly — the difference between a device
               and an account is the whole point of naming something. */}
-          <div className="flex items-start gap-2 rounded-md bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">
+          <div className="flex items-start gap-2 rounded-md bg-well px-2.5 py-2 text-xs text-muted-foreground">
             {syncsToCloud ? (
               <>
                 <Cloud className="mt-px size-3.5 shrink-0 text-primary" />

@@ -83,8 +83,8 @@ export function NftMoversPane() {
             className={cn(
               'h-6 rounded-md px-2 text-[11px] transition-colors',
               side === option
-                ? cn('font-medium', NFT_VISUAL.activeBg, NFT_VISUAL.text)
-                : 'bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground',
+                ? cn('font-semibold', NFT_VISUAL.fill)
+                : 'bg-well text-muted-foreground hover:bg-accent hover:text-foreground',
             )}
             key={option}
             onClick={() => setSide(option)}
@@ -146,7 +146,7 @@ function MoverRow({
 }) {
   return (
     <button
-      className="flex w-full items-center gap-2 rounded-sm px-1 py-1.5 text-left transition-colors hover:bg-muted/40"
+      className="flex w-full items-center gap-2 rounded-sm px-1 py-1.5 text-left transition-colors hover:bg-well"
       onClick={onSelect}
       type="button"
     >

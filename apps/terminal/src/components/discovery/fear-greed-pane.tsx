@@ -82,8 +82,8 @@ export function FearGreedPane() {
   if (isLoading) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
-        <div className="size-16 animate-pulse rounded-full bg-muted" />
-        <div className="h-3 w-24 animate-pulse rounded bg-muted" />
+        <div className="size-16 animate-pulse rounded-full bg-well" />
+        <div className="h-3 w-24 animate-pulse rounded bg-well" />
       </div>
     )
   }

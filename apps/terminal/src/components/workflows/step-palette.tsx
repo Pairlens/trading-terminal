@@ -164,7 +164,7 @@ export function StepPalette({ onAddStep }: StepPaletteProps) {
                       'transition-colors',
                       isDisabled
                         ? 'cursor-not-allowed opacity-40'
-                        : 'cursor-pointer text-muted-foreground hover:bg-muted hover:text-foreground active:bg-accent',
+                        : 'cursor-pointer text-muted-foreground hover:bg-well hover:text-foreground active:bg-accent',
                     )}
                   >
                     <Icon className="size-3.5 shrink-0" />

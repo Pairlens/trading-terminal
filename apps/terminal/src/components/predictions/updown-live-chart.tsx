@@ -133,7 +133,7 @@ export function UpDownLiveChart({
             sit outside it or come out an ellipse. */}
         {geometry?.referenceY !== null && geometry !== null ? (
           <span
-            className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-sm bg-muted/80 px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground"
+            className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-sm bg-well px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground"
             style={{ top: `${(geometry.referenceY / VIEW_H) * 100}%` }}
           >
             {referenceExact ? '' : '≈'}

@@ -145,7 +145,7 @@ export function RiskPane() {
                   <span className="text-[11px] font-mono font-medium tabular-nums">
                     {formatValue(metric)}
                   </span>
-                  <div className="hidden @sm/pane:block h-[3px] w-10 overflow-hidden rounded-full bg-muted/40">
+                  <div className="hidden @sm/pane:block h-[3px] w-10 overflow-hidden rounded-full bg-well">
                     <div
                       className={cn(
                         'h-full rounded-full transition-all duration-700 ease-out',

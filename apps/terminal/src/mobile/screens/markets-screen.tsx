@@ -423,7 +423,7 @@ function MarketsSkeleton() {
           className="flex h-[55px] items-center gap-[11px] border-t border-t-[color:var(--pl-hairline)] px-4"
           key={row}
         >
-          {/* `bg-muted` all but disappears against this surface — the tint
+          {/* `bg-well` all but disappears against this surface — the tint
               that reads over it is the same foreground wash the rest of the
               shell's fills are made of. */}
           <Skeleton className="size-8 shrink-0 rounded-full bg-[color:var(--pl-wash-strong)]" />

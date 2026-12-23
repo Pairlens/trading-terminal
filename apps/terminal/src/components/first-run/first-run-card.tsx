@@ -67,7 +67,7 @@ const CONSENT_POPUP =
   'z-[9999] gap-0 rounded-[18px] border border-border bg-card p-6 text-card-foreground ring-0 shadow-[0_26px_60px_-34px_rgba(0,0,0,.85)] data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-[520px] sm:p-8'
 /** Equal weight by rule: both choices are the same tile, only the words differ. */
 const CONSENT_CHOICE =
-  'flex flex-col items-start gap-0.5 rounded-xl border border-border px-4 py-3 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'flex flex-col items-start gap-0.5 rounded-xl border border-border px-4 py-3 text-left transition-colors hover:border-primary/50 hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function FirstRunCard() {
   const consentDue = useConsentDue()
@@ -108,7 +108,7 @@ function ConsentCard() {
             {t('onboarding.analytics.status')}
           </span>
         </div>
-        <AlertDialogTitle className="mt-3 text-balance font-serif text-[24px] font-semibold leading-[1.12] tracking-[-0.02em] text-foreground">
+        <AlertDialogTitle className="mt-3 text-balance font-display text-[24px] font-semibold leading-[1.12] tracking-[-0.02em] text-foreground">
           {t('onboarding.analytics.title')}
         </AlertDialogTitle>
         <AlertDialogDescription className="mt-2.5 text-pretty text-[13.5px] leading-relaxed text-muted-foreground">
@@ -203,7 +203,7 @@ function GetStartedCard() {
         {items.map((item) => (
           <li key={item}>
             <button
-              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-muted/60 disabled:cursor-default disabled:hover:bg-transparent"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-well disabled:cursor-default disabled:hover:bg-transparent"
               disabled={done[item]}
               onClick={() => open(item)}
               type="button"

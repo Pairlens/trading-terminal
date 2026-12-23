@@ -395,17 +395,17 @@ const MARKDOWN_COMPONENTS: Components = {
     <p className="leading-relaxed [&:not(:last-child)]:mb-2.5">{children}</p>
   ),
   h1: ({ children }) => (
-    <h1 className="mt-3 mb-1.5 font-serif text-[13px] leading-snug font-semibold first:mt-0">
+    <h1 className="mt-3 mb-1.5 font-display text-[13px] leading-snug font-semibold first:mt-0">
       {children}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="mt-3 mb-1.5 font-serif text-[13px] leading-snug font-semibold first:mt-0">
+    <h2 className="mt-3 mb-1.5 font-display text-[13px] leading-snug font-semibold first:mt-0">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-muted-foreground mt-2.5 mb-1 font-serif text-[11px] font-medium tracking-wide uppercase first:mt-0">
+    <h3 className="text-muted-foreground mt-2.5 mb-1 font-display text-[11px] font-medium tracking-wide uppercase first:mt-0">
       {children}
     </h3>
   ),

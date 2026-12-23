@@ -137,7 +137,7 @@ export function WorkspaceStoreCard({
                 aria-pressed={faved}
                 aria-label={t('workspaceStore.community.favorite', 'Favorite')}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-muted disabled:opacity-50',
+                  'inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-well disabled:opacity-50',
                   faved && 'text-rose-500',
                 )}
               >

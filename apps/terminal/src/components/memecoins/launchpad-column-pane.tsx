@@ -527,7 +527,7 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
                 onClick={() => setAmountOpen(true)}
                 title={t('memecoins.quickBuy.amountTitle')}
                 aria-label={t('memecoins.quickBuy.amountTitle')}
-                className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+                className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-well px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <Zap className="size-2.5 shrink-0" aria-hidden />
                 {quickBuySol}
@@ -597,7 +597,7 @@ function SortChip({
         'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[.1em] outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
         active
           ? 'text-foreground'
-          : 'bg-muted/40 text-muted-foreground hover:text-foreground',
+          : 'bg-well text-muted-foreground hover:text-foreground',
       )}
       style={
         active
@@ -661,7 +661,7 @@ function FilterButton({
       aria-label={label}
       className={cn(
         'inline-flex items-center gap-1 rounded-sm px-1 py-0.5 font-mono text-[10px] leading-none outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
-        count > 0 ? 'text-asset-memecoin' : 'text-muted-foreground',
+        count > 0 ? 'text-asset-memecoin-text' : 'text-muted-foreground',
       )}
     >
       <ListFilter className="size-3 shrink-0" aria-hidden />
@@ -952,7 +952,7 @@ function LaunchpadRow({
     // the stage figure with holders and socials, then market cap against
     // flow. Every field on its own line, none of them fighting another.
     return (
-      <li className="group/row flex gap-2.5 py-1.5 hover:bg-muted/40">
+      <li className="group/row flex gap-2.5 py-1.5 hover:bg-well">
         {mark}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
@@ -981,7 +981,7 @@ function LaunchpadRow({
   // keeps its 74px curve bar on the second line: beside the ticker it left
   // the ticker two letters even at this width.
   return (
-    <li className="group/row flex items-center gap-2.5 py-1.5 hover:bg-muted/40">
+    <li className="group/row flex items-center gap-2.5 py-1.5 hover:bg-well">
       {mark}
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-2">
@@ -1123,7 +1123,7 @@ function QuickBuyAmountDialog({
                   'flex-1 rounded-md border px-1 py-1 font-mono text-[11.5px] tabular-nums transition-colors',
                   Number(draft) === sol
                     ? 'border-primary text-foreground'
-                    : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
+                    : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
                 )}
                 onClick={() => commit(sol)}
               >

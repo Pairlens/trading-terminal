@@ -160,7 +160,7 @@ export function WorkflowSidebar() {
                 'group flex items-center gap-2 rounded-md px-2 py-1.5 text-sm cursor-pointer transition-colors',
                 activeWorkflowId === wf.id
                   ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  : 'text-muted-foreground hover:bg-well hover:text-foreground',
               )}
               onClick={() => {
                 selectWorkflow(wf.id)
@@ -349,7 +349,7 @@ function RunRow({
   const failed = run.result.results.filter((r) => r.status === 'failed').length
 
   return (
-    <div className="rounded-md hover:bg-muted">
+    <div className="rounded-md hover:bg-well">
       <button
         type="button"
         className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left"

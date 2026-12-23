@@ -359,7 +359,7 @@ export function BotDetail({ bot, onRequestArm }: BotDetailProps) {
                 />
               </div>
 
-              <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-3">
+              <div className="flex items-start gap-3 rounded-lg bg-well p-3">
                 <div className="grid min-w-0 gap-0.5">
                   <Label htmlFor="bot-detail-live" className="text-xs">
                     {t('botsPage.liveTrading')}
@@ -384,7 +384,7 @@ export function BotDetail({ bot, onRequestArm }: BotDetailProps) {
               {params && script?.meta && (
                 <div className="grid gap-1.5">
                   <Label className="text-xs">{t('botsPage.paramsTitle')}</Label>
-                  <div className="rounded-lg bg-muted/40">
+                  <div className="rounded-lg bg-well">
                     <PreviewParamsBar
                       meta={script.meta}
                       params={params}

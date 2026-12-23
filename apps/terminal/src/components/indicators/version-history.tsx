@@ -262,7 +262,7 @@ export function VersionHistoryDialog({
                         'w-full rounded-md px-2 py-1.5 text-left transition-colors',
                         selected?.id === version.id
                           ? 'bg-accent text-accent-foreground'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                          : 'text-muted-foreground hover:bg-raised hover:text-foreground',
                       )}
                     >
                       <div className="truncate text-xs font-medium">
@@ -328,7 +328,7 @@ export function VersionHistoryDialog({
                             row.kind === 'gap' ? (
                               <div
                                 key={row.key}
-                                className="bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                                className="bg-well px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
                               >
                                 ⋯{' '}
                                 {t('indicatorsPage.versionDiffHidden', {

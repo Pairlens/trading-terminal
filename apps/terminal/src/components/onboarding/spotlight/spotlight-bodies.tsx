@@ -114,7 +114,7 @@ export function RotatingGreeting({
   return (
     <h2
       className={cn(
-        'text-balance font-serif text-[44px] font-semibold leading-[1.04] tracking-[-0.02em] text-foreground max-md:text-4xl',
+        'text-balance font-display text-[44px] font-semibold leading-[1.04] tracking-[-0.02em] text-foreground max-md:text-4xl',
         className,
       )}
     >
@@ -285,7 +285,7 @@ export function OptionGrid({ options }: { options: Array<RenderOption> }) {
               <span className="text-xl leading-none">{opt.flag}</span>
             )}
             {opt.symbol && (
-              <span className="min-w-5 text-center font-serif text-xl leading-none text-primary">
+              <span className="min-w-5 text-center font-display text-xl leading-none text-primary">
                 {opt.symbol}
               </span>
             )}

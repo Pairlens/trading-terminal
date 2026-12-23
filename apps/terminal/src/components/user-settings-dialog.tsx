@@ -685,7 +685,7 @@ function ProfileSignInPrompt() {
     <div className="max-w-4xl space-y-5">
       <section className="rounded-xl border p-6">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted">
+          <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-well">
             <UserRound className="size-7 text-muted-foreground" />
           </div>
           <h3 className="text-lg font-semibold">

@@ -168,7 +168,7 @@ export function SignInExperience({
           compact ? 'px-6 pt-5' : 'px-7 pt-6 lg:px-10 lg:pt-7',
         )}
       >
-        <span className="font-serif text-lg font-semibold tracking-[-0.01em] text-foreground">
+        <span className="font-display text-lg font-semibold tracking-[-0.01em] text-foreground">
           Pairlens
         </span>
         <span
@@ -252,7 +252,7 @@ export function SignInExperience({
             text={title}
             animate={!reduceMotion}
             className={cn(
-              'text-balance font-serif font-semibold leading-[1.07] tracking-[-0.02em] text-foreground',
+              'text-balance font-display font-semibold leading-[1.07] tracking-[-0.02em] text-foreground',
               compact ? 'text-[27px]' : 'text-[34px] max-md:text-[28px]',
             )}
           />

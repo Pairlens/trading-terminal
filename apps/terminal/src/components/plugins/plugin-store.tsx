@@ -1038,7 +1038,7 @@ export function PluginStore({
               <ChevronLeft className="size-4" />
               {t('pluginStore.backToStore', 'Store')}
             </button>
-            <h2 className="font-serif text-[28px] font-semibold tracking-[-0.02em]">
+            <h2 className="font-display text-[28px] font-semibold tracking-[-0.02em]">
               {categoryLabel(categoryFilter)}
             </h2>
             <div className="mt-6 flex flex-wrap gap-4">

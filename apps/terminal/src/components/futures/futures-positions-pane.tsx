@@ -248,7 +248,7 @@ function Row({
       </td>
       <td className="py-1.5 text-right">
         <button
-          className="rounded-[5px] px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="rounded-[5px] px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
           onClick={onClose}
           type="button"
         >

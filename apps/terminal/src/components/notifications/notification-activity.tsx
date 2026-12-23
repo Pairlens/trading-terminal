@@ -44,7 +44,7 @@ export function NotificationActivityRow({
   return (
     <div
       className={cn(
-        'rounded-md px-2 py-1.5 transition-colors hover:bg-muted',
+        'rounded-md px-2 py-1.5 transition-colors hover:bg-well',
         unread && 'bg-primary/[0.05]',
       )}
     >

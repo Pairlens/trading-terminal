@@ -94,8 +94,8 @@ export function NftTapePane() {
             className={cn(
               'h-6 rounded-md px-2 font-mono text-[11px] tabular-nums transition-colors',
               minPriceUsd === floor
-                ? cn('font-medium', NFT_VISUAL.activeBg, NFT_VISUAL.text)
-                : 'bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground',
+                ? cn('font-semibold', NFT_VISUAL.fill)
+                : 'bg-well text-muted-foreground hover:bg-accent hover:text-foreground',
             )}
             key={floor}
             onClick={() => setMinPriceUsd(floor)}

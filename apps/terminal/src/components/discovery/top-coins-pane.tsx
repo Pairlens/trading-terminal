@@ -139,25 +139,25 @@ export function TopCoinsPane() {
               {Array.from({ length: 10 }, (_, i) => (
                 <TableRow key={i} className="h-8 border-border/40">
                   <TableCell>
-                    <div className="h-3 w-4 animate-pulse rounded bg-muted" />
+                    <div className="h-3 w-4 animate-pulse rounded bg-well" />
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col gap-1">
-                      <div className="h-3 w-12 animate-pulse rounded bg-muted" />
-                      <div className="h-2.5 w-16 animate-pulse rounded bg-muted" />
+                      <div className="h-3 w-12 animate-pulse rounded bg-well" />
+                      <div className="h-2.5 w-16 animate-pulse rounded bg-well" />
                     </div>
                   </TableCell>
                   <TableCell className="hidden @min-[352px]/pane:table-cell">
-                    <div className="h-3 w-16 animate-pulse rounded bg-muted" />
+                    <div className="h-3 w-16 animate-pulse rounded bg-well" />
                   </TableCell>
                   <TableCell>
-                    <div className="ml-auto h-3 w-16 animate-pulse rounded bg-muted" />
+                    <div className="ml-auto h-3 w-16 animate-pulse rounded bg-well" />
                   </TableCell>
                   <TableCell>
-                    <div className="ml-auto h-3 w-12 animate-pulse rounded bg-muted" />
+                    <div className="ml-auto h-3 w-12 animate-pulse rounded bg-well" />
                   </TableCell>
                   <TableCell className="hidden @lg/pane:table-cell">
-                    <div className="ml-auto h-3 w-14 animate-pulse rounded bg-muted" />
+                    <div className="ml-auto h-3 w-14 animate-pulse rounded bg-well" />
                   </TableCell>
                 </TableRow>
               ))}

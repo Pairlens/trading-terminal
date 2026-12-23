@@ -374,7 +374,7 @@ function MoversTable({
             onClick={onClearSector}
             aria-label={t('movers.clearSector')}
             title={t('movers.clearSector')}
-            className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-muted/60 pr-1 pl-2 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-well pr-1 pl-2 text-[11px] text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
           >
             <span className="max-w-24 truncate">{sectorLabel}</span>
             <X className="size-3" />
@@ -497,10 +497,10 @@ function MoversSkeleton() {
     <div className="space-y-2 py-2.5">
       {Array.from({ length: 8 }, (_, i) => (
         <div key={i} className="flex items-center gap-3">
-          <div className="size-5 shrink-0 animate-pulse rounded-full bg-muted" />
-          <div className="h-3 w-20 animate-pulse rounded bg-muted" />
-          <div className="h-2 flex-1 animate-pulse rounded bg-muted" />
-          <div className="h-3 w-14 animate-pulse rounded bg-muted" />
+          <div className="size-5 shrink-0 animate-pulse rounded-full bg-well" />
+          <div className="h-3 w-20 animate-pulse rounded bg-well" />
+          <div className="h-2 flex-1 animate-pulse rounded bg-well" />
+          <div className="h-3 w-14 animate-pulse rounded bg-well" />
         </div>
       ))}
     </div>
@@ -586,7 +586,7 @@ const MoverTableRow = memo(function MoverTableRow({
       </span>
 
       <span className="flex items-center gap-2">
-        <span className="hidden h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-muted @min-[24rem]/pane:block">
+        <span className="hidden h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-well @min-[24rem]/pane:block">
           <span
             className={cn('block h-full', up ? 'bg-up' : 'bg-down')}
             style={{ width: `${(barFraction * 100).toFixed(1)}%` }}

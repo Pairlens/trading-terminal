@@ -243,7 +243,7 @@ function LoadingRows() {
   return (
     <div className="space-y-1.5 py-2">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div className="h-6 animate-pulse rounded bg-muted" key={i} />
+        <div className="h-6 animate-pulse rounded bg-well" key={i} />
       ))}
     </div>
   )

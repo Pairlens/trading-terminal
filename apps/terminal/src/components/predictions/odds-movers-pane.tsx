@@ -142,7 +142,7 @@ export function OddsMoversPane() {
               <span className="flex items-center gap-2">
                 {/* The bar is the CURRENT probability, so the row reads as a
                     level with a move on it rather than as a move alone. */}
-                <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-well">
                   <span
                     className={cn(
                       'block h-full rounded-full',

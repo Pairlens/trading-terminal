@@ -603,6 +603,6 @@ function VenueBlank({ status }: { status: VenueQuote['status'] }) {
     )
   }
   return (
-    <span className="inline-block h-3 w-14 animate-pulse rounded bg-muted align-middle" />
+    <span className="inline-block h-3 w-14 animate-pulse rounded bg-well align-middle" />
   )
 }

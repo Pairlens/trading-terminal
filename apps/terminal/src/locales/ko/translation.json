@@ -3846,7 +3846,7 @@
     "predictionDescription": "질문의 답에 대한 계약입니다. 답이 맞으면 1달러를, 틀리면 아무것도 지급하지 않습니다.",
     "nft": "NFT",
     "nftDescription": "대체 불가능 토큰(NFT) 컬렉션입니다. 바닥가는 가장 싼 매도 호가, 오퍼는 매수 측이며, 포지션은 특정 토큰 하나입니다.",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "본딩 커브 위의 Launchpad 토큰과, 거기서 졸업한 대형 종목. 시가총액으로 값이 매겨지고 DEX 애그리게이터로 거래됩니다."
   },
   "pluginStore": {

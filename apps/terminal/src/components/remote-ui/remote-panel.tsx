@@ -230,7 +230,7 @@ export function RemotePanel({
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <p className="truncate rounded-md bg-muted/40 px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
+          <p className="truncate rounded-md bg-well px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
             {pendingLink}
           </p>
           <AlertDialogFooter>

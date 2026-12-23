@@ -339,7 +339,7 @@ export function TreemapGrid<T>({
         <button
           type="button"
           onClick={footerTile.onClick}
-          className="flex shrink-0 items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+          className="flex shrink-0 items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
         >
           <span className="truncate">{footerTile.label}</span>
           <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />

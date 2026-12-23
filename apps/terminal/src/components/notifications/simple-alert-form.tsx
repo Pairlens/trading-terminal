@@ -145,7 +145,7 @@ function Segmented<T extends string>({
             'flex-1 px-2 py-1.5 transition-colors',
             value === option.value
               ? 'bg-primary/12 font-medium text-primary'
-              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              : 'text-muted-foreground hover:bg-well hover:text-foreground',
           )}
           onClick={() => onChange(option.value)}
         >
@@ -242,7 +242,7 @@ export function SimpleAlertKindPicker({
             'rounded-lg border px-3 py-2 text-left transition-colors',
             kind === option.value
               ? 'border-primary/50 bg-primary/[0.06]'
-              : 'border-border hover:border-primary/30 hover:bg-muted/50',
+              : 'border-border hover:border-primary/30 hover:bg-well',
           )}
           onClick={() => onChange(option.value)}
         >
@@ -459,7 +459,7 @@ export function SimpleAlertChannelPicker({
                 'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors',
                 active
                   ? 'border-primary/50 bg-primary/10 text-foreground'
-                  : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
+                  : 'border-border text-muted-foreground hover:bg-well hover:text-foreground',
                 // Shown and struck through, not hidden: a chip that vanished on
                 // one device would read as a feature this build forgot, and the
                 // line below is what turns it into an answer.

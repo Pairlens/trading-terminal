@@ -3832,11 +3832,11 @@
     }
   },
   "assetClass": {
-    "spot": "SPOT",
-    "perp": "PERP",
+    "spot": "Spot",
+    "perp": "Perp",
     "dex": "DEX",
-    "stocks": "AZIONE",
-    "prediction": "EVENTO",
+    "stocks": "Azione",
+    "prediction": "Evento",
     "binary": "Binario",
     "multiOutcome": "Più esiti",
     "spotDescription": "Compri l’asset stesso su un exchange. Quello che compri è tuo e si regola appena viene eseguito.",
@@ -3846,7 +3846,7 @@
     "predictionDescription": "Un contratto sulla risposta a una domanda. Paga 1 $ se la risposta è giusta e niente se è sbagliata.",
     "nft": "NFT",
     "nftDescription": "Una collezione di token non fungibili. Il floor è la lettera più bassa, le offerte sono il denaro, e una posizione è un token specifico.",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "Token di launchpad su una curva di bonding, e le grandi capitalizzazioni uscite da una. Quotati per capitalizzazione, negoziati tramite un aggregatore DEX."
   },
   "pluginStore": {

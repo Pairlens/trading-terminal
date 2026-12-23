@@ -350,7 +350,7 @@ function ConversationRow({
         <ConversationTitleField
           initial={conversation.title ?? ''}
           placeholder={placeholder}
-          className={`text-foreground bg-muted/40 ring-ring/50 w-full rounded-[10px] px-2 ${rowHeight} text-xs ring-1 outline-none`}
+          className={`text-foreground bg-well ring-ring/50 w-full rounded-[10px] px-2 ${rowHeight} text-xs ring-1 outline-none`}
           label={t('assistantDock.conversations.nameLabel')}
           onCommit={onCommitEdit}
           onCancel={onCancelEdit}

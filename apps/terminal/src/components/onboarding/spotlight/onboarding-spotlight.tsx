@@ -591,7 +591,7 @@ export function OnboardingSpotlight() {
       >
         <Progress value={progress} className="h-1 w-full" />
         <div className="mt-[13px] flex items-center justify-between">
-          <span className="font-serif text-lg font-semibold tracking-[-0.01em] text-foreground">
+          <span className="font-display text-lg font-semibold tracking-[-0.01em] text-foreground">
             Pairlens
           </span>
           {/* Keyed remount + CSS fade: survives arbitrarily fast stepping,
@@ -661,7 +661,7 @@ export function OnboardingSpotlight() {
               <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
                 {t('onboarding.splash.eyebrow')}
               </span>
-              <h2 className="text-balance font-serif text-[46px] font-semibold leading-[1.03] tracking-[-0.02em]">
+              <h2 className="text-balance font-display text-[46px] font-semibold leading-[1.03] tracking-[-0.02em]">
                 {t('onboarding.splash.title')}
               </h2>
               <p className="max-w-[42ch] text-[15.5px] text-muted-foreground">
@@ -700,7 +700,7 @@ export function OnboardingSpotlight() {
                     text={t(`onboarding.${step.id}.title`)}
                     animate={isNarrative && !reduceMotion}
                     className={cn(
-                      'text-balance font-serif font-semibold tracking-[-0.02em] text-foreground',
+                      'text-balance font-display font-semibold tracking-[-0.02em] text-foreground',
                       isNarrative || step.kind === 'summary'
                         ? 'text-[44px] leading-[1.04] max-md:text-4xl'
                         : 'text-[34px] leading-[1.07] max-md:text-[28px]',

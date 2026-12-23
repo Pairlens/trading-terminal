@@ -23,7 +23,7 @@
  *   - The only line is `PAGE_RULE`, horizontal, between two regions stacked
  *     inside one column.
  *   - A title row carries no rule under it. Six pixels of air is the seam.
- *   - The third surface step is a well (`bg-muted/40`, no border), and it is
+ *   - The third surface step is a well (`bg-well`, no border), and it is
  *     for inputs, tickets and quoted blocks — not for turning a list back
  *     into a stack of cards.
  */

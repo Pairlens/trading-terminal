@@ -71,7 +71,7 @@ export function AssistantCta({ surface }: { surface: AssistantSurface }) {
         <AiOrb size="34px" animationDuration={25} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-serif text-[15px] font-semibold leading-tight">
+            <h3 className="font-display text-[15px] font-semibold leading-tight">
               {t('assistant.starterTitle')}
             </h3>
             <span

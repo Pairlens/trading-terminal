@@ -133,7 +133,7 @@ export function KeyboardSection() {
               className={`rounded-lg border px-3 py-2.5 text-left transition-colors ${
                 state.keymap === keymap.id
                   ? 'border-primary bg-primary/5'
-                  : 'hover:bg-muted/50'
+                  : 'hover:bg-well'
               }`}
             >
               <span className="flex items-center gap-1.5 text-sm font-medium">
@@ -280,7 +280,7 @@ function CommandRow({
     // Row actions stay out of the way until you reach for them — this list is
     // 40+ rows long and three permanent icon buttons per row reads as noise.
     // `focus-within` keeps them reachable by keyboard alone.
-    <li className="group/row flex items-start gap-3 px-4 py-2.5 hover:bg-muted/30">
+    <li className="group/row flex items-start gap-3 px-4 py-2.5 hover:bg-raised">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="truncate text-sm">{t(command.labelKey)}</span>
@@ -327,7 +327,7 @@ function CommandRow({
               chords.map((chord) => (
                 <span
                   key={chord}
-                  className="flex items-center gap-0.5 rounded-md border bg-muted/40 py-0.5 pl-1.5 pr-0.5"
+                  className="flex items-center gap-0.5 rounded-md border bg-well py-0.5 pl-1.5 pr-0.5"
                 >
                   <Kbd className="border-none bg-transparent px-0">
                     {labelForSerializedChord(chord)}

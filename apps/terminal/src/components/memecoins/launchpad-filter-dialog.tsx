@@ -207,7 +207,7 @@ export function LaunchpadFilterDialog({
                         'rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors',
                         on
                           ? 'border-primary text-foreground'
-                          : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
+                          : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
                       )}
                       style={
                         on

@@ -371,7 +371,7 @@ function BookPreview() {
           side="ask"
         />
       ))}
-      <div className="my-0.5 flex items-center justify-center gap-2 bg-muted/45 py-0.5">
+      <div className="my-0.5 flex items-center justify-center gap-2 bg-well py-0.5">
         <span className={cn(MONO, 'text-[10px] font-medium')}>64,211.0</span>
         <span className={cn(MONO, 'text-[8.5px] text-muted-foreground')}>
           2.5 spread
@@ -499,7 +499,7 @@ function TablePreview() {
           className="grid grid-cols-[1fr_auto_auto] items-center gap-3 py-[3px]"
         >
           <span className="flex items-center gap-1.5">
-            <span className="size-3 shrink-0 rounded-full bg-muted" />
+            <span className="size-3 shrink-0 rounded-full bg-well" />
             <span className="text-[10px] font-medium">{sym}</span>
           </span>
           <span className={cn(MONO, 'text-right text-[10px]')}>{last}</span>
@@ -523,7 +523,7 @@ function CardsPreview() {
     <div className="flex h-full flex-col gap-2">
       {CARDS.map(([title, sub, price, pct]) => (
         <div key={title} className="flex items-center gap-2">
-          <span className="size-6 shrink-0 rounded-md bg-muted" />
+          <span className="size-6 shrink-0 rounded-md bg-well" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[10px] font-medium leading-tight">
               {title}
@@ -531,7 +531,7 @@ function CardsPreview() {
             <span className="block truncate text-[9px] text-muted-foreground">
               {sub}
             </span>
-            <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-muted">
+            <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-well">
               <span
                 className="block h-full rounded-full bg-primary/70"
                 style={{ width: `${pct}%` }}
@@ -550,7 +550,7 @@ function TokensPreview() {
     <div className="flex h-full flex-col gap-2">
       {TOKENS.map(([ticker, name, cap, progress]) => (
         <div key={ticker} className="flex items-center gap-2">
-          <span className="size-6 shrink-0 rounded-full bg-muted" />
+          <span className="size-6 shrink-0 rounded-full bg-well" />
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-1.5">
               <span className="truncate text-[10.5px] font-medium">
@@ -560,7 +560,7 @@ function TokensPreview() {
                 {name}
               </span>
             </span>
-            <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-muted">
+            <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-well">
               <span
                 className="block h-full rounded-full bg-up/70"
                 style={{ width: `${progress}%` }}
@@ -586,7 +586,7 @@ function FeedPreview() {
     <div className="flex h-full flex-col gap-2.5">
       {FEED.map(([headline, source]) => (
         <div key={headline} className="flex items-start gap-2">
-          <span className="size-7 shrink-0 rounded-md bg-muted" />
+          <span className="size-7 shrink-0 rounded-md bg-well" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[10.5px] leading-tight font-medium">
               {headline}
@@ -611,7 +611,7 @@ function AgendaPreview() {
     <div className="flex h-full flex-col gap-2">
       {AGENDA.map(([day, date, title, when], i) => (
         <div key={i} className="flex items-center gap-2.5">
-          <span className="flex size-7 shrink-0 flex-col items-center justify-center rounded-md bg-muted/60">
+          <span className="flex size-7 shrink-0 flex-col items-center justify-center rounded-md bg-well">
             <span className={cn(HEAD, 'text-muted-foreground')}>{day}</span>
             <span className={cn(MONO, 'text-[10px] leading-none')}>{date}</span>
           </span>
@@ -651,7 +651,7 @@ function TicketPreview() {
         <span className="rounded-md bg-up/20 py-1 text-center text-[10px] font-medium text-up">
           Buy
         </span>
-        <span className="rounded-md bg-muted/60 py-1 text-center text-[10px] font-medium text-muted-foreground">
+        <span className="rounded-md bg-well py-1 text-center text-[10px] font-medium text-muted-foreground">
           Sell
         </span>
       </div>
@@ -661,7 +661,7 @@ function TicketPreview() {
       ].map(([label, value]) => (
         <div
           key={label}
-          className="flex items-center justify-between rounded-md bg-muted/40 px-2 py-1.5"
+          className="flex items-center justify-between rounded-md bg-well px-2 py-1.5"
         >
           <Label>{label}</Label>
           <span className={cn(MONO, 'text-[11px]')}>{value}</span>
@@ -673,7 +673,7 @@ function TicketPreview() {
             key={step}
             className={cn(
               MONO,
-              'flex-1 rounded bg-muted/40 py-[3px] text-center text-[9px] text-muted-foreground',
+              'flex-1 rounded bg-well py-[3px] text-center text-[9px] text-muted-foreground',
             )}
           >
             {step}
@@ -712,7 +712,7 @@ function FormPreview() {
           <span
             className={cn(
               'flex h-[14px] w-[24px] shrink-0 items-center rounded-full px-[2px]',
-              on ? 'justify-end bg-primary' : 'justify-start bg-muted',
+              on ? 'justify-end bg-primary' : 'justify-start bg-well',
             )}
           >
             <span className="size-[10px] rounded-full bg-background" />
@@ -724,7 +724,7 @@ function FormPreview() {
           <Label>Exposure used</Label>
           <span className={cn(MONO, 'text-[10px]')}>62%</span>
         </div>
-        <span className="block h-1 w-full overflow-hidden rounded-full bg-muted">
+        <span className="block h-1 w-full overflow-hidden rounded-full bg-well">
           <span className="block h-full w-[62%] rounded-full bg-primary/70" />
         </span>
       </div>
@@ -881,7 +881,7 @@ function TextPreview() {
         ))}
       </div>
       <div className="flex items-center gap-2 pt-0.5">
-        <span className="size-3 rounded-full bg-muted" />
+        <span className="size-3 rounded-full bg-well" />
         <span className={cn(MONO, 'text-[9px] text-muted-foreground')}>
           Kalshi · 2h ago
         </span>
@@ -909,7 +909,7 @@ function GalleryPreview() {
       ].map((price, i) => (
         <span key={i} className="flex flex-col gap-0.5">
           <span
-            className="block aspect-square w-full rounded-md bg-muted"
+            className="block aspect-square w-full rounded-md bg-well"
             style={{ opacity: 0.55 + (i % 4) * 0.15 }}
           />
           <span className={cn(MONO, 'text-[8.5px] text-muted-foreground')}>
@@ -927,8 +927,8 @@ function RoutePreview() {
       <div className="flex items-center gap-1.5">
         {HOPS.map((hop, i) => (
           <span key={hop} className="flex min-w-0 flex-1 items-center gap-1.5">
-            <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/50 px-2 py-1.5">
-              <span className="size-3.5 shrink-0 rounded-full bg-muted" />
+            <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-well px-2 py-1.5">
+              <span className="size-3.5 shrink-0 rounded-full bg-well" />
               <span className="truncate text-[10px] font-medium">{hop}</span>
             </span>
             {i < HOPS.length - 1 && (
@@ -956,7 +956,7 @@ function RoutePreview() {
 function BrowserPreview() {
   return (
     <div className="flex h-full flex-col gap-2">
-      <div className="flex items-center gap-1.5 rounded-md bg-muted/50 px-2 py-1">
+      <div className="flex items-center gap-1.5 rounded-md bg-well px-2 py-1">
         <span className="size-1.5 rounded-full bg-muted-foreground/40" />
         <span className={cn(MONO, 'truncate text-[9px] text-muted-foreground')}>
           tradingview.com
@@ -964,14 +964,14 @@ function BrowserPreview() {
       </div>
       <div className="flex min-h-0 flex-1 gap-2">
         <div className="flex flex-1 flex-col gap-1.5">
-          <span className="block h-[6px] w-2/3 rounded-full bg-muted" />
-          <span className="block flex-1 rounded-md bg-muted/60" />
+          <span className="block h-[6px] w-2/3 rounded-full bg-well" />
+          <span className="block flex-1 rounded-md bg-well" />
         </div>
         <div className="flex w-[30%] flex-col gap-1.5">
           {[1, 2, 3, 4].map((i) => (
-            <span key={i} className="block h-[5px] rounded-full bg-muted" />
+            <span key={i} className="block h-[5px] rounded-full bg-well" />
           ))}
-          <span className="block flex-1 rounded-md bg-muted/40" />
+          <span className="block flex-1 rounded-md bg-well" />
         </div>
       </div>
     </div>

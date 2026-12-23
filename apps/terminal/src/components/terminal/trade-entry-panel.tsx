@@ -221,7 +221,7 @@ function TradeToast({
           className="mt-0.5 flex min-w-0 items-center gap-1.5"
         >
           <PairSymbol symbol={pairKey} className="min-w-0 text-xs" />
-          <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-[9px] font-medium uppercase text-muted-foreground">
+          <span className="shrink-0 rounded bg-well px-1 py-0.5 text-[9px] font-medium uppercase text-muted-foreground">
             {market}
           </span>
         </motion.div>
@@ -1568,7 +1568,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         {/* What this ticket is actually betting on. The pair key says
             KXBTCD-26AUG15-T53; the question is the only readable identity. */}
         {isPrediction && (
-          <div className="flex flex-col gap-1.5 rounded-lg bg-muted/40 px-2.5 py-2">
+          <div className="flex flex-col gap-1.5 rounded-lg bg-well px-2.5 py-2">
             <p className="text-xs font-medium leading-snug">{question}</p>
             <div className="flex items-center justify-between gap-2">
               {sibling ? (
@@ -1614,7 +1614,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         {isPrediction && <OutcomeSwitch market={market} pairKey={pairKey} />}
 
         {/* Buy / Sell toggle */}
-        <div className="flex gap-1 rounded-lg bg-muted/40 p-1">
+        <div className="flex gap-1 rounded-lg bg-well p-1">
           <button
             type="button"
             className={cn(
@@ -1671,7 +1671,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               setOrderType(v as 'market' | 'limit' | 'workflow')
             }
           >
-            <TabsList className="h-6 w-full rounded-lg bg-muted/40">
+            <TabsList className="h-6 w-full rounded-lg bg-well">
               {/* Disabled rather than hidden outside regular hours: the choice
                   exists, the session is what removed it, and a control that
                   vanishes teaches nobody that. */}
@@ -1728,7 +1728,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             ) : (
               <>
                 <select
-                  className="h-6 w-full rounded-lg border border-transparent bg-muted/40 px-2 text-[11px]"
+                  className="h-6 w-full rounded-lg border border-transparent bg-well px-2 text-[11px]"
                   value={selectedWorkflowId ?? ''}
                   onChange={(e) =>
                     setSelectedWorkflowId(e.target.value || null)
@@ -1804,7 +1804,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                     'flex-1 rounded-md border px-1 py-0.5 font-mono text-[11.5px] tabular-nums transition-colors',
                     leverage === lev
                       ? 'border-primary text-foreground'
-                      : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
+                      : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
                   )}
                   style={
                     leverage === lev
@@ -1846,7 +1846,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                 onClick={() =>
                   setSizeCcy((c) => (c === 'base' ? 'quote' : 'base'))
                 }
-                className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground hover:bg-accent transition-colors"
+                className="rounded-md bg-well px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground hover:bg-accent transition-colors"
               >
                 {sizeAsset}
               </button>
@@ -1862,7 +1862,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               </span>
               <Input
                 aria-label={t('terminal.trade.amount')}
-                className="h-9 rounded-lg border-transparent bg-muted/40 dark:bg-muted/40 pl-6 pr-[104px] font-mono text-[15px] font-semibold tabular-nums"
+                className="h-9 rounded-lg border-transparent bg-well dark:bg-well pl-6 pr-[104px] font-mono text-[15px] font-semibold tabular-nums"
                 inputMode="decimal"
                 onChange={(e) => setSize(e.target.value)}
                 placeholder="0"
@@ -1884,7 +1884,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             <Input
               type="number"
               placeholder="0.00"
-              className="h-8 rounded-lg border-transparent bg-muted/40 font-mono text-sm tabular-nums dark:bg-muted/40"
+              className="h-8 rounded-lg border-transparent bg-well font-mono text-sm tabular-nums dark:bg-well"
               value={size}
               onChange={(e) => {
                 setSize(e.target.value)
@@ -1915,7 +1915,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                   'flex-1 rounded-md border px-1 py-1 font-mono text-[11.5px] tabular-nums transition-colors',
                   size === String(p)
                     ? 'border-primary text-foreground'
-                    : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
+                    : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
                 )}
                 style={
                   size === String(p)
@@ -1936,7 +1936,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                 'flex-1 rounded-md border px-1 py-1 text-[11.5px] transition-colors',
                 maxCollateral !== '' && size === maxCollateral
                   ? 'border-primary text-foreground'
-                  : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
+                  : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
               )}
               disabled={maxCollateral === ''}
               onClick={() => setSize(maxCollateral)}
@@ -1968,7 +1968,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                     'flex-1 rounded-md border px-1 py-1 font-mono text-[11.5px] tabular-nums transition-colors',
                     size === String(p)
                       ? 'border-primary text-foreground'
-                      : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
+                      : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
                   )}
                   style={
                     size === String(p)
@@ -2025,7 +2025,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                     'flex-1 rounded-md border px-1 py-0.5 font-mono text-[11.5px] tabular-nums transition-colors',
                     sellPct === pct
                       ? 'border-down text-down'
-                      : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
+                      : 'border-transparent bg-well text-muted-foreground hover:text-foreground',
                   )}
                   style={
                     sellPct === pct
@@ -2136,7 +2136,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         {samplingPrice && <TicketPriceSampler onSample={handlePriceSample} />}
 
         {isPerp && (
-          <div className="flex flex-col gap-0.5 rounded-lg bg-muted/40 px-2.5 py-1.5 font-mono text-[10px] tabular-nums text-muted-foreground">
+          <div className="flex flex-col gap-0.5 rounded-lg bg-well px-2.5 py-1.5 font-mono text-[10px] tabular-nums text-muted-foreground">
             <div className="flex items-center justify-between">
               <span className="uppercase tracking-[.16em]">
                 {t('terminal.trade.notional')}
@@ -2384,7 +2384,7 @@ function LimitPriceField({
               : reference.toString()
         }
         className={cn(
-          'h-8 rounded-lg border-transparent bg-muted/40 font-mono text-sm tabular-nums dark:bg-muted/40',
+          'h-8 rounded-lg border-transparent bg-well font-mono text-sm tabular-nums dark:bg-well',
           invalid && 'border-destructive focus-visible:ring-destructive/40',
         )}
         value={value}

@@ -3832,11 +3832,11 @@
     }
   },
   "assetClass": {
-    "spot": "SPOT",
-    "perp": "PERP",
+    "spot": "Spot",
+    "perp": "Perp",
     "dex": "DEX",
-    "stocks": "AÇÃO",
-    "prediction": "EVENTO",
+    "stocks": "Ação",
+    "prediction": "Evento",
     "binary": "Binário",
     "multiOutcome": "Múltiplos resultados",
     "spotDescription": "Você compra o próprio ativo numa corretora. O que compra é seu e liquida assim que executa.",
@@ -3846,7 +3846,7 @@
     "predictionDescription": "Um contrato sobre a resposta a uma pergunta. Paga US$ 1 se a resposta estiver certa e nada se não estiver.",
     "nft": "NFT",
     "nftDescription": "Uma coleção de tokens não fungíveis. O piso é a venda mais barata, as ofertas são o lado da compra, e uma posição é um token específico.",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "Tokens de launchpad numa curva de bonding, e as grandes capitalizações que saíram de uma. Cotados por capitalização, negociados por um agregador DEX."
   },
   "pluginStore": {

@@ -3832,11 +3832,11 @@
     }
   },
   "assetClass": {
-    "spot": "SPOT",
-    "perp": "PERP",
+    "spot": "Spot",
+    "perp": "Perp",
     "dex": "DEX",
-    "stocks": "HİSSE",
-    "prediction": "OLAY",
+    "stocks": "Hisse",
+    "prediction": "Olay",
     "binary": "İkili",
     "multiOutcome": "Çok sonuçlu",
     "spotDescription": "Varlığın kendisini bir borsadan alırsın. Aldığın şey senindir ve emir gerçekleşir gerçekleşmez takas olur.",
@@ -3846,7 +3846,7 @@
     "predictionDescription": "Bir sorunun cevabı üzerine sözleşme. Cevap doğruysa 1 $ öder, değilse hiçbir şey.",
     "nft": "NFT",
     "nftDescription": "Değiştirilemez token'lardan oluşan bir koleksiyon. Taban en ucuz satış, teklifler alış tarafı, ve bir pozisyon tek bir token'dır.",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "Bonding eğrisi üzerindeki launchpad tokenları ve bir eğriden mezun olmuş yüksek piyasa değerli coinler. Piyasa değeriyle fiyatlanır, bir DEX toplayıcısı üzerinden işlem görür."
   },
   "pluginStore": {

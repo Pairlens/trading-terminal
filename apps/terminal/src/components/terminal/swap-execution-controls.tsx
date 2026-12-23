@@ -31,7 +31,7 @@ import {
 const CHIP =
   'flex-1 rounded-md border px-1 py-0.5 font-mono text-[11.5px] tabular-nums transition-colors'
 const CHIP_IDLE =
-  'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground'
+  'border-transparent bg-well text-muted-foreground hover:text-foreground'
 const CHIP_ON = 'border-primary text-foreground'
 const CHIP_ON_STYLE = {
   backgroundColor: 'color-mix(in oklch, var(--primary) 14%, transparent)',

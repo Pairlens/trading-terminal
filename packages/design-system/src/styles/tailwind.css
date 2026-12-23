@@ -27,6 +27,9 @@
   --color-solid-foreground: var(--solid-foreground);
   --color-well: var(--well);
   --color-raised: var(--raised);
+  --color-float: var(--float);
+  --color-key: var(--key);
+  --color-lip: var(--lip);
   --color-quiet: var(--quiet);
   --color-up-text: var(--up-text);
   --color-down-text: var(--down-text);
@@ -47,6 +50,11 @@
   --color-asset-memecoin-text: var(--asset-memecoin-text);
   --color-asset-nft: var(--asset-nft);
   --color-asset-nft-text: var(--asset-nft-text);
+
+  --color-asset-nft-foreground: var(--asset-nft-foreground);
+  --color-up-fill: var(--up-fill);
+  --color-down-fill: var(--down-fill);
+  --color-money-ink: var(--money-ink);
 
   --font-display: var(--font-display);
   --font-text: var(--font-text);

@@ -314,8 +314,8 @@ function RailButton({
       className={cn(
         'flex w-full items-center gap-1 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
         active
-          ? 'bg-muted text-foreground font-medium'
-          : 'text-muted-foreground hover:text-foreground hover:bg-muted/50',
+          ? 'bg-well text-foreground font-medium'
+          : 'text-muted-foreground hover:text-foreground hover:bg-well',
         count === 0 && !active && 'opacity-50',
       )}
     >
@@ -341,7 +341,7 @@ function ReferenceRow({
   const snippet = onInsert ? sdkInsertSnippet(group, entry) : null
 
   return (
-    <li className="hover:bg-muted/40 border-b px-4 py-2.5 transition-colors last:border-b-0">
+    <li className="hover:bg-well border-b px-4 py-2.5 transition-colors last:border-b-0">
       <div className="flex items-baseline gap-2">
         <code className="text-foreground text-sm font-medium">{name}</code>
         {entry.detail && (
@@ -354,7 +354,7 @@ function ReferenceRow({
             type="button"
             onClick={() => onInsert(snippet)}
             title={snippet}
-            className="text-muted-foreground hover:text-foreground hover:bg-muted ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors"
+            className="text-muted-foreground hover:text-foreground hover:bg-well ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors"
           >
             <Plus className="size-3" />
             {t('indicatorsPage.sdkRefInsert')}

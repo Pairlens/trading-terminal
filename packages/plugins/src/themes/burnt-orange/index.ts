@@ -19,7 +19,7 @@ const theme: ThemeDefinition = {
     '--popover': 'oklch(0.99 0 0)',
     '--popover-foreground': 'oklch(0.18 0.01 50)',
     '--primary': 'oklch(0.58 0.18 45)',
-    '--primary-foreground': 'oklch(0.99 0 0)',
+    '--primary-foreground': 'oklch(1 0 0)',
     '--secondary': 'oklch(0.93 0.01 70)',
     '--secondary-foreground': 'oklch(0.22 0.01 50)',
     '--muted': 'oklch(0.94 0.008 70)',

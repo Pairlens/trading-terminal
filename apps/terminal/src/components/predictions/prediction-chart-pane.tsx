@@ -552,7 +552,7 @@ const Legend = memo(function Legend({
               // A switched-off line has no colour on the chart, so its chip
               // has none either: the fill IS the state, which is why the chip
               // needs no outline to say it.
-              off && 'bg-muted/40 opacity-40',
+              off && 'bg-well opacity-40',
             )}
             style={
               off
@@ -627,7 +627,7 @@ const Legend = memo(function Legend({
       {/* Names the grey band. Not a switch: the remainder is what is left
           after the others, so there is nothing to toggle. */}
       {showRest && (
-        <div className="flex h-5 items-center gap-1.5 rounded-md bg-muted/40 px-1.5 text-[11px] text-muted-foreground">
+        <div className="flex h-5 items-center gap-1.5 rounded-md bg-well px-1.5 text-[11px] text-muted-foreground">
           <span
             aria-hidden
             className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40"
@@ -797,7 +797,7 @@ function Footer({
           ))}
         </div>
         {stackable && (
-          <div className="flex gap-0.5 rounded-md bg-muted/40 p-[1px]">
+          <div className="flex gap-0.5 rounded-md bg-well p-[1px]">
             {PREDICTION_CHART_VIEWS.map((option) => (
               <button
                 key={option.id}

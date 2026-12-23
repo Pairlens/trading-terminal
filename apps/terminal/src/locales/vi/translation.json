@@ -3832,11 +3832,11 @@
     }
   },
   "assetClass": {
-    "spot": "SPOT",
-    "perp": "PERP",
+    "spot": "Spot",
+    "perp": "Perp",
     "dex": "DEX",
-    "stocks": "CỔ PHIẾU",
-    "prediction": "SỰ KIỆN",
+    "stocks": "Cổ phiếu",
+    "prediction": "Sự kiện",
     "binary": "Nhị phân",
     "multiOutcome": "Nhiều kết quả",
     "spotDescription": "Bạn mua chính tài sản đó trên sàn. Thứ bạn mua là của bạn và thanh toán ngay khi khớp lệnh.",
@@ -3846,7 +3846,7 @@
     "predictionDescription": "Hợp đồng về câu trả lời cho một câu hỏi. Trả 1 $ nếu đúng và không gì cả nếu sai.",
     "nft": "NFT",
     "nftDescription": "Một bộ sưu tập token không thể thay thế. Giá sàn là giá bán rẻ nhất, chào mua là phía mua, và một vị thế là một token cụ thể.",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "Token launchpad trên một đường cong bonding, và những đồng vốn hóa lớn đã tốt nghiệp từ đó. Định giá theo vốn hóa, giao dịch qua một bộ tổng hợp DEX."
   },
   "pluginStore": {

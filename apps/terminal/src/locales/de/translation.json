@@ -3832,11 +3832,11 @@
     }
   },
   "assetClass": {
-    "spot": "SPOT",
-    "perp": "PERP",
+    "spot": "Spot",
+    "perp": "Perp",
     "dex": "DEX",
-    "stocks": "AKTIE",
-    "prediction": "EVENT",
+    "stocks": "Aktie",
+    "prediction": "Event",
     "binary": "Binär",
     "multiOutcome": "Mehrere Ausgänge",
     "spotDescription": "Du kaufst den Vermögenswert selbst an einer Börse. Was du kaufst, gehört dir und wird sofort abgerechnet.",
@@ -3846,7 +3846,7 @@
     "predictionDescription": "Ein Kontrakt auf die Antwort einer Frage. Er zahlt 1 $, wenn die Antwort stimmt, und nichts, wenn nicht.",
     "nft": "NFT",
     "nftDescription": "Eine Sammlung nicht-fungibler Token. Der Floor ist der günstigste Brief, Gebote sind die Geldseite, und eine Position ist ein bestimmter Token.",
-    "memecoin": "MEME",
+    "memecoin": "Meme",
     "memecoinDescription": "Launchpad-Tokens auf einer Bonding-Curve, und die Large Caps, die aus einer herausgekommen sind. Bewertet nach Marktkapitalisierung, gehandelt über einen DEX-Aggregator."
   },
   "pluginStore": {

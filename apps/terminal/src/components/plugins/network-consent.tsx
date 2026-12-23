@@ -85,7 +85,7 @@ export function useNetworkConsent(): {
           <p className="text-muted-foreground">
             {t('pluginStore.network.hostsIntro')}
           </p>
-          <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border bg-muted/40 p-3 font-mono text-xs">
+          <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border bg-well p-3 font-mono text-xs">
             {pending?.hosts.map((host) => (
               <li key={host} className="break-all">
                 {host}

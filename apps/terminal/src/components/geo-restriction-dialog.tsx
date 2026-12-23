@@ -94,7 +94,7 @@ export function GeoRestrictionDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
+        <div className="flex items-center gap-2 rounded-md border border-border bg-well px-3 py-2 text-sm">
           <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
           <span className="text-muted-foreground">
             {t('geoRestriction.yourRegion')}

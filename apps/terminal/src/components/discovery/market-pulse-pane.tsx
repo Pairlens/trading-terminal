@@ -112,7 +112,7 @@ export function MarketPulsePane() {
             : `${pulse.btcDominancePct.toFixed(1)}%`}
         </Value>
         {pulse.btcDominancePct !== null && (
-          <div className="mt-1.5 h-1 overflow-hidden rounded-sm bg-muted">
+          <div className="mt-1.5 h-1 overflow-hidden rounded-sm bg-well">
             <span
               className="block h-full [background-color:var(--chart-4)]"
               style={{ width: `${pulse.btcDominancePct.toFixed(1)}%` }}
@@ -178,7 +178,7 @@ function Tile({
     <div className="flex min-w-0 flex-col justify-center py-1">
       <p className="truncate text-[11px] text-muted-foreground">{label}</p>
       {loading ? (
-        <div className="mt-1.5 h-4 w-20 animate-pulse rounded bg-muted" />
+        <div className="mt-1.5 h-4 w-20 animate-pulse rounded bg-well" />
       ) : (
         children
       )}

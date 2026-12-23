@@ -171,7 +171,7 @@ export function OutcomeSwitch({
   return (
     <div
       className={cn(
-        'flex flex-col gap-0.5 rounded-lg bg-muted/40 px-2 py-1.5',
+        'flex flex-col gap-0.5 rounded-lg bg-well px-2 py-1.5',
         className,
       )}
     >
@@ -211,7 +211,7 @@ function LegButton({
           // into a row of boxes on a board that draws one card per column.
           active
             ? 'bg-primary/12 text-foreground'
-            : 'bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground',
+            : 'bg-well text-muted-foreground hover:bg-accent hover:text-foreground',
         )}
         onClick={() => onSelect(leg)}
         title={leg.market.title}
