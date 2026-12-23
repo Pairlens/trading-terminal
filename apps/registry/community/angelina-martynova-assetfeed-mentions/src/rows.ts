@@ -17,6 +17,8 @@ export type Summary = {
   total: number
   /** Days that have a mentions value. */
   countedDays: number
+  /** The newest day that has a mentions value. */
+  latestCountedDate: string | null
   /** The newest day that has an index. */
   latestIndex: { date: string; value: number } | null
   averageIndex: number | null
@@ -48,6 +50,7 @@ export function mergeRows(
 export function summarize(rows: ReadonlyArray<Row>): Summary {
   let total = 0
   let countedDays = 0
+  let latestCountedDate: string | null = null
   let indexSum = 0
   let indexDays = 0
   let latestIndex: Summary['latestIndex'] = null
@@ -55,6 +58,7 @@ export function summarize(rows: ReadonlyArray<Row>): Summary {
     if (r.mentions !== null) {
       total += r.mentions
       countedDays += 1
+      latestCountedDate = r.date
     }
     if (r.index !== null) {
       indexSum += r.index
@@ -65,6 +69,7 @@ export function summarize(rows: ReadonlyArray<Row>): Summary {
   return {
     total,
     countedDays,
+    latestCountedDate,
     latestIndex,
     averageIndex: indexDays > 0 ? indexSum / indexDays : null,
     daysWithoutIndex: rows.length - indexDays,
