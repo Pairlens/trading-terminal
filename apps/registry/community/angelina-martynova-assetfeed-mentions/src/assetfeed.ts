@@ -21,8 +21,8 @@ export const ASSET_CLASSES: ReadonlyArray<{
   { value: 'commodity', label: 'Commodity' },
 ]
 
-/** The history lengths the API accepts. */
-export const DAY_CHOICES = [3, 7, 14, 30, 90, 180, 365] as const
+/** The history lengths the pane offers, in days. */
+export const DAY_CHOICES = [3, 7] as const
 
 export type Point = {
   /** A UTC day, `YYYY-MM-DD`. */

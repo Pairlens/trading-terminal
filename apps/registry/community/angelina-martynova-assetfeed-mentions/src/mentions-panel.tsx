@@ -182,7 +182,11 @@ export function MentionsPanel() {
             <Stat
               label="Mentions"
               value={fmtMentions(mentionsSeries ? summary.total : null)}
-              hint={`${days} days`}
+              hint={
+                summary.latestCountedDate
+                  ? `${summary.countedDays} days, up to ${summary.latestCountedDate}`
+                  : 'No day with a count'
+              }
             />
             <Stat
               label="Latest index"
@@ -241,8 +245,9 @@ export function MentionsPanel() {
 
       <Footnote>
         Daily data from AssetFeed, one value per UTC day: posts about the asset
-        and a sentiment index from 0 to 100. The newest day can be missing or
-        incomplete. A day with too few posts has no index and shows as a gap.
+        and a sentiment index from 0 to 100. The data is late: the latest day
+        can be the day before yesterday. A day with too few posts has no index
+        and shows as a gap.
       </Footnote>
       <Footnote>
         <Link href={API_PAGE}>assetfeed.com/market-data/api</Link>
