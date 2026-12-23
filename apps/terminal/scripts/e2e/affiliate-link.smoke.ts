@@ -45,7 +45,12 @@ test('an affiliate link counts when the desktop app sends a sign-up to the brows
     )
     .toBe('crypto-jane')
 
-  // What the desktop app opens (signUpHandOffUrl), in the same browser.
-  await page.goto('/go.html?venue=okx', { waitUntil: 'commit' })
-  await expect(page).toHaveURL(SIGN_UP)
+  // What the desktop app opens (signUpHandOffUrl), in the same browser. In a
+  // tab of its own, as it does: the terminal is still on its way to
+  // `?section=spot` here, and that would cancel a move away from it.
+  const tab = await context.newPage()
+  await tab.goto('/go.html?venue=okx', { waitUntil: 'commit' })
+  await expect(tab).toHaveURL(SIGN_UP)
+  // The terminal may still be loading in the first one.
+  await context.unrouteAll({ behavior: 'ignoreErrors' })
 })
