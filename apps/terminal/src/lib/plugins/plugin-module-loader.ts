@@ -22,6 +22,7 @@ import type { SandboxLoadPolicy } from './sandbox/protocol'
 import type { PluginSignature } from '@pairlens/shared/plugin-signing'
 import type {
   PluginInstallSource,
+  RegistryListResponse,
   RegistryPluginEntry,
 } from '@pairlens/shared/registry-types'
 import type { PluginFactory, PluginManifest } from '@pairlens/plugin-system'
@@ -514,26 +515,35 @@ export class PluginModuleLoader {
 
   // ── Check for Updates ───────────────────────────────────────────
 
-  async checkForUpdate(
-    pluginId: string,
-    currentVersion: string,
-  ): Promise<VersionInfo | null> {
+  /**
+   * Compare installed plugins against the registry in ONE request for the
+   * whole catalog. Asking per plugin cost a fresh install about 70 requests,
+   * half of them 404s (bundled plugins the registry does not list), and sent
+   * the registry the id of every plugin on the device, local ones included.
+   */
+  async checkForUpdates(
+    installed: ReadonlyArray<{ id: string; version: string }>,
+  ): Promise<Array<VersionInfo>> {
+    let catalog: Array<RegistryPluginEntry>
     try {
-      const response = await fetch(
-        `${this.registryUrl}/api/plugins/${encodeURIComponent(pluginId)}`,
-      )
-      if (!response.ok) return null
+      const response = await fetch(`${this.registryUrl}/api/plugins`)
+      if (!response.ok) return []
+      catalog = ((await response.json()) as RegistryListResponse).plugins
+    } catch {
+      return []
+    }
 
-      const data = (await response.json()) as { plugin: RegistryPluginEntry }
-      const entry = data.plugin
+    const updates: Array<VersionInfo> = []
+    for (const { id, version } of installed) {
+      const entry = catalog.find((e) => e.manifest.id === id)
+      if (!entry?.moduleUrl) continue
 
       const latestVersion = entry.latestVersion ?? entry.manifest.version
-      if (latestVersion === currentVersion) return null
-      if (!entry.moduleUrl) return null
+      if (latestVersion === version) continue
 
-      return {
-        pluginId,
-        currentVersion,
+      updates.push({
+        pluginId: id,
+        currentVersion: version,
         latestVersion,
         moduleUrl: entry.moduleUrl,
         moduleHash: entry.moduleHash,
@@ -541,10 +551,9 @@ export class PluginModuleLoader {
         styleHash: entry.styleHash,
         signature: entry.signature,
         publisherKeyId: entry.publisherKeyId,
-      }
-    } catch {
-      return null
+      })
     }
+    return updates
   }
 
   // ── Evict Cache ─────────────────────────────────────────────────
