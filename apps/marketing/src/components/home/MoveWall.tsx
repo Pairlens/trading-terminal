@@ -15,11 +15,11 @@ import {
   TileCorner,
 } from '@pairlens/design-system'
 import { cx, hue } from '@pairlens/design-system/classes'
-import { reducedMotion } from '@pairlens/design-system/behaviors'
 import { useEffect, useRef, useState } from 'react'
 import type { Field } from '@pairlens/design-system/classes'
 import { Clip } from '@/components/Clip'
 import { ASSISTANTS } from '@/lib/assistants'
+import { grow, shrink } from '@/lib/grow'
 import { useAutoplay } from '@/lib/motion'
 import { useMovingTiles } from '@/lib/moving-tiles'
 import { track } from '@/scripts/analytics-events'
@@ -99,63 +99,78 @@ const FEATURES: ReadonlyArray<Feature> = [
   },
 ]
 
-const px = (value: number) => `${value.toFixed(1)}px`
+/** The parts of an open clip, and where they come from in the tile. */
+const PICTURES = [
+  ['video', 'video'],
+  ['.pds-round', '.pds-tile-corner'],
+] as const
+const WORDS = [
+  ['h3', '.pds-tile-title'],
+  ['p', '.pds-tile-text'],
+] as const
 
-/** One clip over the whole wall, growing out of the tile it belongs to. */
+/** One clip over the whole wall. It grows out of the tile it belongs to, and
+ * goes back into it. */
 function Theatre({
   feature,
-  from,
-  onClose,
+  tile,
+  onClosed,
 }: {
   feature: Feature & Required<Pick<Feature, 'clip'>>
-  from: HTMLElement | null
-  onClose: () => void
+  tile: HTMLElement
+  onClosed: () => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
+  const closing = useRef(false)
+  const gone = useRef(false)
+
   useEffect(() => {
     const element = stage.current
     if (!element) return
     element.querySelector('button')?.focus({ preventScroll: true })
-    if (!from || reducedMotion()) return
-    const all = element.getBoundingClientRect()
-    const tile = from.getBoundingClientRect()
-    const inset = [
-      tile.top - all.top,
-      all.right - tile.right,
-      all.bottom - tile.bottom,
-      tile.left - all.left,
-    ].map(px)
-    element.animate(
-      [
-        { clipPath: `inset(${inset.join(' ')} round 14px)` },
-        { clipPath: 'inset(0px 0px 0px 0px round 14px)' },
-      ],
-      { duration: 480, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
-    )
-  }, [from])
+    grow({ stage: element, tile, pictures: PICTURES, words: WORDS })
+    gone.current = false
+    return () => {
+      gone.current = true
+    }
+  }, [tile])
+
+  const close = async () => {
+    const element = stage.current
+    if (!element || closing.current) return
+    closing.current = true
+    // The clip in the tile goes on from the picture this one stopped at.
+    const clip = element.querySelector('video')
+    const small = tile.querySelector('video')
+    clip?.pause()
+    if (clip?.readyState && small?.readyState)
+      small.currentTime = clip.currentTime
+    const twins = { stage: element, tile, pictures: PICTURES, words: WORDS }
+    await shrink(twins)
+    // Another clip may have been opened in the meantime.
+    if (!gone.current) onClosed()
+  }
 
   return (
     <div
       ref={stage}
       role="dialog"
       aria-label={feature.title}
+      // A click on the clip keeps the focus in here, for Escape.
+      tabIndex={-1}
       className={cx('home-theatre', hue(feature.hue))}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') onClose()
+        if (event.key === 'Escape') void close()
       }}
     >
       <div className="home-theatre-head">
-        <div>
-          <h3>{feature.title}</h3>
-          <p>{feature.text}</p>
-        </div>
-        <RoundButton label="Close the clip" onClick={onClose}>
-          <CloseIcon />
-        </RoundButton>
+        <h3>{feature.title}</h3>
+        <p>{feature.text}</p>
       </div>
-      <div className="home-theatre-screen">
-        <Clip {...feature.clip} playing />
-      </div>
+      <RoundButton label="Close the clip" onClick={() => void close()}>
+        <CloseIcon />
+      </RoundButton>
+      <Clip {...feature.clip} playing />
     </div>
   )
 }
@@ -176,10 +191,11 @@ export default function MoveWall() {
     swap(a, b)
   }
 
-  const close = () => {
+  const closed = () => {
     setOpen(null)
     opener.current?.focus({ preventScroll: true })
   }
+  const from = opener.current?.closest<HTMLElement>('.home-cell')
 
   return (
     <>
@@ -263,11 +279,12 @@ export default function MoveWall() {
         <p className="pds-hidden" role="status">
           {status}
         </p>
-        {open?.clip && (
+        {open?.clip && from && (
           <Theatre
+            key={open.id}
             feature={{ ...open, clip: open.clip }}
-            from={opener.current?.closest<HTMLElement>('.home-cell') ?? null}
-            onClose={close}
+            tile={from}
+            onClosed={closed}
           />
         )}
       </div>

@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { Button, SiteHeader } from '@pairlens/design-system'
+import { SiteHeader } from '@pairlens/design-system'
 import type { SiteHeaderProps } from '@pairlens/design-system'
 import wordmark from '@/assets/wordmark.webp'
-import { SITE } from '@/lib/site'
+import { LaunchButton } from '@/components/LaunchButton'
 
 /** The design system's top bar with our wordmark and our one button. Pages use
  * `SiteHeader.astro`, which knows the links and the star count. */
@@ -24,14 +24,11 @@ export function HeaderBar({
       }
       {...rest}
     >
-      <Button
-        href={SITE.launchUrl}
+      <LaunchButton
+        surface="header"
         size="small"
         className={launch ? undefined : 'site-launch-back'}
-        data-launch-terminal="header"
-      >
-        Launch in browser
-      </Button>
+      />
     </SiteHeader>
   )
 }

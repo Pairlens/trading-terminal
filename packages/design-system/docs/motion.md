@@ -14,9 +14,13 @@ Pick by what the thing is doing. In Tailwind they are `ease-settle`, `ease-drop`
 | `--ease-knob`   | Snaps: the knob of a switch                                                 | `--time-switch`, .3s |
 | `--ease-pour`   | Is a colour pouring out of the button that was pressed                      | `--time-pour`, .75s  |
 
-What opens also closes, and it closes with the same movement played backwards, faster. The phone menu does this: iris pours out of the Menu button, the page names fall in with it, and Close sends everything back into the button. Pressing it halfway turns it around from where it is.
+What opens also closes, and it closes the way it opened. Something big that grew out of something small goes back into that same thing, and every part lands on its twin: the clip on the clip, the title on the title. The clips on Home do this (`apps/marketing/src/lib/grow.ts`).
+
+A panel closes with its movement played backwards, faster. The phone menu does this: iris pours out of the Menu button, the page names fall in with it, and Close sends everything back into the button. Pressing it halfway turns it around from where it is.
 
 Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) and comes back when it is let go.
+
+Launch in browser is the one button that does more, because pressing it is the moment the whole site is for. Volume bars in the colours of the asset classes rise in it and follow the pointer. On a press they fill it, and the same bars rise over the page and end in the dark the terminal opens in, with the wordmark on it. The page is left after half a second, while the browser is already fetching the terminal. No other button gets this, or it stops being special.
 
 ## What follows the scroll
 

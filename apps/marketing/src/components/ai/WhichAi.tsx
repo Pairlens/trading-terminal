@@ -11,7 +11,7 @@ import type { Field } from '@pairlens/design-system/classes'
 import { Clip } from '@/components/Clip'
 import { ASSISTANTS } from '@/lib/assistants'
 import { useAutoplay, useOnScreen } from '@/lib/motion'
-import { SITE } from '@/lib/site'
+import { LaunchButton } from '@/components/LaunchButton'
 
 interface Word {
   text: string
@@ -145,9 +145,7 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
               writes your Python and drafts the order for you to approve.
             </p>
             <div className="pds-row">
-              <Button href={SITE.launchUrl} data-launch-terminal="ai-hero">
-                Launch in browser
-              </Button>
+              <LaunchButton surface="ai-hero" />
               <Button href="#connect" variant="second">
                 See how to connect it
               </Button>

@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { PLUGINS, TOTAL } from './catalog'
 import type { ReactNode } from 'react'
 import type { Pile } from './pile'
-import { SITE } from '@/lib/site'
+import { LaunchButton } from '@/components/LaunchButton'
 
 /** Mixed, so one kind of logo does not land in one corner. */
 const MIXED = PLUGINS.map((plugin, n) => ({ plugin, key: (n * 47) % TOTAL }))
@@ -77,9 +77,7 @@ export default function TheBox({ children }: { children?: ReactNode }) {
             come installed and free.
           </p>
           <div className="pds-row">
-            <Button href={SITE.launchUrl} data-launch-terminal="plugins-hero">
-              Launch in browser
-            </Button>
+            <LaunchButton surface="plugins-hero" />
             {open && (
               <Button variant="second" onClick={() => pile.current?.shake()}>
                 Shake the box

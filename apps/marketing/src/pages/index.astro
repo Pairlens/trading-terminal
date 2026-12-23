@@ -26,6 +26,7 @@ import { AssetClasses } from '@/components/home/AssetClasses'
 import { ScanSticker } from '@/components/home/ScanSticker'
 import { Promises } from '@/components/home/Promises'
 import { SNAPSHOT_DATE, barcode } from '@/lib/market'
+import { LaunchButton } from '@/components/LaunchButton'
 import { SITE } from '@/lib/site'
 
 const title =
@@ -80,9 +81,7 @@ const RECEIPT = [
             Pairlens is a free trading terminal you can talk to
           </Title>
           <div class="pds-row home-doors">
-            <Button href={SITE.launchUrl} data-launch-terminal="hero">
-              Launch in browser
-            </Button>
+            <LaunchButton surface="hero" />
             <Button href="/install" variant="second">
               Download for desktop
             </Button>

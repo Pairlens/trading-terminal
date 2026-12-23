@@ -562,19 +562,14 @@
     position: absolute;
     inset: 0;
     z-index: 4;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    gap: 18px 20px;
     padding: 24px 28px 28px;
     border-radius: var(--radius-tile);
+    outline: none;
     background: var(--hue);
     color: var(--ink);
-  }
-  .home-theatre-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px;
   }
   .home-theatre-head h3 {
     margin: 0;
@@ -585,22 +580,21 @@
     margin: 10px 0 0;
     font: 500 19px / 1.35 var(--font-text);
   }
-  .home-theatre-head .pds-round {
+  /* The wall is taller than most screens, so the way out comes along. */
+  .home-theatre > .pds-round {
+    grid-area: 1 / 2 / -1 / 3;
+    position: sticky;
+    z-index: 1;
+    top: calc(16px + var(--bar-back));
     background: var(--ink);
     color: var(--white);
   }
-  .home-theatre-screen {
-    display: flex;
-    flex: 1;
-    justify-content: center;
-    min-height: 0;
-  }
-  .home-theatre-screen > video {
-    max-width: 100%;
-    height: 100%;
+  .home-theatre > video {
+    grid-area: 2 / 1 / 3 / -1;
+    align-self: center;
+    width: 100%;
     aspect-ratio: 1600 / 1002;
     border-radius: 12px;
-    background: var(--ink);
   }
 
   /* ── The seven asset classes ── */
