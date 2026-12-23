@@ -202,4 +202,45 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
       }
     }, 180_000)
   }
+
+  it('polymarket: positions come back named, with a key that opens', async () => {
+    // Nobody holds the key to this address, but it has been sent contracts, so
+    // it reads as an account without using anyone's. Reading positions signs
+    // nothing; the private key only has to exist for the slot to build.
+    const plugin = createPredictionConnectorPlugin(
+      polymarketPredictionVenue,
+      polymarketMarketConnectorManifest,
+      { outcomeStorage: memoryStorage() },
+    )
+    try {
+      await plugin.initialize?.({
+        walletId: 'w1',
+        address: `0x${'1'.padStart(40, '0')}`,
+        getPrivateKey: async () => `0x${'1'.repeat(64)}`,
+      })
+      const result = (await plugin.execute({
+        capability: 'trading:positions',
+        params: { credentialId: 'w1' },
+        context: {
+          pair: '',
+          market: 'polymarket',
+          timeframe: '',
+          mode: 'live',
+          country: 'DE',
+        },
+      })) as {
+        positions: Array<{ pairKey: string; marketTitle: string }>
+        error?: string
+      }
+      expect(result.error).toBeUndefined()
+      expect(result.positions.length).toBeGreaterThan(0)
+      for (const position of result.positions) {
+        // Digits alone mean the row fell back to its token id.
+        expect(position.pairKey).toMatch(/[A-Z]/)
+        expect(position.marketTitle.length).toBeGreaterThan(0)
+      }
+    } finally {
+      await plugin.destroy?.()
+    }
+  }, 60_000)
 })

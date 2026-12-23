@@ -36,6 +36,7 @@
 import { GeoRestrictedError } from '@pairlens/market-engine/errors'
 import { createPredictionConnectorManifest } from '../manifest'
 import { createPredictionConnectorPlugin } from '../index'
+import { patchPolymarketPositions } from './polymarket-positions'
 import type {
   PredictionExchangeCtor,
   PredictionExchangeLike,
@@ -264,7 +265,9 @@ export const polymarketPredictionVenue: PredictionVenueConfig = {
   displayName: 'Polymarket',
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/prediction/polymarket.js')
-    return (module.default ?? module) as unknown as PredictionExchangeCtor
+    return patchPolymarketPositions(
+      (module.default ?? module) as unknown as PredictionExchangeCtor,
+    )
   },
   timeframes: [...POLYMARKET_TIMEFRAMES],
   collateral: 'USDC',
