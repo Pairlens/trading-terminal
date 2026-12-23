@@ -14,6 +14,10 @@
     color: var(--ink);
     overflow: clip;
   }
+  /* On a tablet the open menu is taller than this screen. */
+  .plug-top:has(.pds-menu[open]) {
+    overflow: visible;
+  }
   .plug-hero {
     padding: 26px var(--space-gutter) 0;
   }

@@ -4,12 +4,15 @@
 import { startBehavior } from '../behaviors.ts'
 import { button, cx } from '../classes.ts'
 import { StarIcon } from './icons.tsx'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 /* Site only: the styles of everything in this file ship in site.css. */
 
 const startMenu = (element: HTMLElement | null) =>
   element ? startBehavior('menu', element) : undefined
+
+/** The names of the menu fall in one after the other, in this order. */
+const placed = (place: number) => ({ '--place': place }) as CSSProperties
 
 export interface SiteHeaderProps {
   /** The wordmark. */
@@ -26,7 +29,7 @@ export interface SiteHeaderProps {
 
 /** The top bar. It has no background: put it inside the `Ground` of the first
  * section, and it takes its colour. Below 1100px the links become a menu with
- * the page names on iris. */
+ * the page names on iris, which pours out of its button and back into it. */
 export function SiteHeader({
   logo,
   homeHref = '/',
@@ -37,15 +40,15 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const items = (
     <ul>
-      {links.map(({ label, href, current }) => (
-        <li key={href}>
+      {links.map(({ label, href, current }, place) => (
+        <li key={href} style={placed(place)}>
           <a href={href} aria-current={current ? 'page' : undefined}>
             {label}
           </a>
         </li>
       ))}
       {github && (
-        <li>
+        <li style={placed(links.length)}>
           <a href={github.href}>
             GitHub
             {github.stars !== undefined && (

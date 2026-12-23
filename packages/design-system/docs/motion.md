@@ -14,6 +14,8 @@ Pick by what the thing is doing. In Tailwind they are `ease-settle`, `ease-drop`
 | `--ease-knob`   | Snaps: the knob of a switch                                                 | `--time-switch`, .3s |
 | `--ease-pour`   | Is a colour pouring out of the button that was pressed                      | `--time-pour`, .75s  |
 
+What opens also closes, and it closes with the same movement played backwards, faster. The phone menu does this: iris pours out of the Menu button, the page names fall in with it, and Close sends everything back into the button. Pressing it halfway turns it around from where it is.
+
 Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) and comes back when it is let go.
 
 ## What follows the scroll

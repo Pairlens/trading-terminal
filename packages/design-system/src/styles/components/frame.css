@@ -67,15 +67,30 @@
   .pds-menu {
     display: none;
   }
+  /* Both words have the same place, so the button never changes width. */
   .pds-menu > summary {
+    display: inline-grid;
+    overflow: clip;
     list-style: none;
+  }
+  .pds-menu > summary > span {
+    grid-area: 1 / 1;
+    text-align: center;
+    transition:
+      transform var(--time-switch) var(--ease-settle),
+      visibility var(--time-switch);
   }
   .pds-menu > summary::-webkit-details-marker {
     display: none;
   }
-  .pds-menu[open] .pds-menu-closed,
-  .pds-menu:not([open]) .pds-menu-open {
-    display: none;
+  .pds-menu[open]:not([data-closing]) .pds-menu-closed {
+    visibility: hidden;
+    transform: translateY(calc(-1 * var(--size-control)));
+  }
+  .pds-menu:not([open]) .pds-menu-open,
+  .pds-menu[data-closing] .pds-menu-open {
+    visibility: hidden;
+    transform: translateY(var(--size-control));
   }
   .pds-menu-sheet {
     position: absolute;
@@ -109,6 +124,17 @@
   .pds-menu-sheet .pds-stars svg {
     width: 0.8em;
     height: 0.8em;
+  }
+  /* The iris pours out of the button, and the names fall in with it. Closing
+     plays the same backwards: see `menu` in behaviors.ts. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pds-menu[open] .pds-menu-sheet {
+      animation: pds-menu-pour var(--time-pour) var(--ease-pour) both;
+    }
+    .pds-menu[open] .pds-menu-sheet li {
+      animation: pds-menu-fall var(--time-open) var(--ease-drop) both;
+      animation-delay: calc(80ms + 45ms * var(--place, 0));
+    }
   }
   @media (max-width: 1100px) {
     .pds-header-links {
@@ -166,5 +192,19 @@
     color: var(--ground-text);
     text-decoration: underline;
     text-underline-offset: 0.16em;
+  }
+}
+@keyframes pds-menu-pour {
+  from {
+    clip-path: circle(0 at calc(100% - var(--space-gutter) - 36px) -36px);
+  }
+  to {
+    clip-path: circle(142% at calc(100% - var(--space-gutter) - 36px) -36px);
+  }
+}
+@keyframes pds-menu-fall {
+  from {
+    opacity: 0;
+    transform: translateY(-56px) rotate(-5deg);
   }
 }
