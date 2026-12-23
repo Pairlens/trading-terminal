@@ -4,7 +4,7 @@
  * `pairlens-predictions` — the prediction-market surfaces, as a plugin.
  *
  * One pane here is not purely a prediction surface: `crypto-updown` joins the
- * venues' recurring up/down contracts to the spot market they settle against.
+ * venues' recurring up/down contracts to the live spot market.
  * It still ships with this family rather than with `pairlens-core`, because
  * without a prediction venue there is nothing to join — a deployment that
  * drops predictions has no up/down board to keep.

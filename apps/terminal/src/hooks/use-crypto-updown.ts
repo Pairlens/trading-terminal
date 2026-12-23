@@ -14,13 +14,12 @@
  *  - **Spot** rides the bulk ticker snapshots the whole terminal already
  *    shares. Free: one REST call per CEX every sixty seconds, already in
  *    flight for the watchlist.
- *  - **The settlement candles** are the only thing this board asks for on its
- *    own — one five-minute history per settlement pair, which serves both the
- *    Polymarket reference (the open of the window's candle, and the open of the
- *    5m bar starting on the hour IS that number) and the volatility behind the
- *    model column. Five minutes rather than an hour because volatility is a
- *    function of sampling frequency and these contracts settle in minutes: see
- *    `SETTLEMENT_TIMEFRAME`.
+ *  - **The spot candles** are the only thing this board asks for on its own —
+ *    one five-minute history per pair, which serves both the volatility behind
+ *    the model column and the stand-in reference for a Polymarket window whose
+ *    opening price has not been published yet. Five minutes rather than an hour
+ *    because volatility is a function of sampling frequency and these contracts
+ *    settle in minutes: see `SETTLEMENT_TIMEFRAME`.
  *
  * The window fetch is on a thirty-second cadence rather than the events
  * browser's minute. A Kalshi window is fifteen minutes long: at sixty seconds
@@ -37,32 +36,24 @@ import type {
   PredictionVenueResult,
 } from '@/hooks/use-prediction-events'
 import type { Candle } from '@pairlens/shared/types'
+import type { UpDownSpotVenue } from '@/lib/predictions/updown-spot-venue'
 import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types'
 import {
   SETTLEMENT_TIMEFRAME,
   VOL_SAMPLE_BARS,
 } from '@/lib/predictions/crypto-updown'
+import {
+  pickUpDownSpotVenue,
+  spotVenueFor,
+} from '@/lib/predictions/updown-spot-venue'
 import { getCountrySetting } from '@/lib/region-settings'
 import { useMarketData } from '@/lib/market-data-provider'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
-import { venuePluginsFor } from '@/lib/venues/venue-plugins'
 import { CHART_SEED_BARS } from '@/lib/predictions/updown-focus'
 
 /** How often the open windows are re-read. See the note above. */
 const WINDOWS_REFETCH_MS = 30_000
-
-/**
- * Where the settlement candles are read from, when that venue is installed.
- *
- * Polymarket's rules name Binance explicitly ("the resolution source for this
- * market is Binance, specifically the BTC/USDT pair"), so its reference is the
- * Binance bar and nothing else. Any other venue's BTC-USDT is within a few
- * basis points, which is fine for the volatility estimate and NOT fine for a
- * reference the contract settles on — hence the preference, and hence the
- * `referenceState` a row carries so the pane can say which it got.
- */
-const SETTLEMENT_VENUE = 'binance'
 
 export type SpotHistory = {
   candles: Array<Candle> | undefined
@@ -127,19 +118,19 @@ export function useCryptoUpDownWindows(venues: Array<PredictionVenue>) {
     refetchInterval: WINDOWS_REFETCH_MS,
     staleTime: WINDOWS_REFETCH_MS - 5_000,
     gcTime: 5 * 60_000,
-    // The one query in the terminal that opts back INTO focus refetching (the
-    // client turns it off globally). React Query parks `refetchInterval` while
-    // the document is hidden, and the sockets behind spot and the countdown do
-    // not park with it — so a tab returned to after ten minutes paints a live
-    // price and a live clock against a probability from ten minutes ago, and
-    // the edge between them is nonsense. Two requests on refocus is a cheap
-    // price for the card not lying in the moment someone looks back at it.
+    // Opts back INTO focus refetching, which the client turns off globally.
+    // React Query parks `refetchInterval` while the document is hidden, and the
+    // sockets behind spot and the countdown do not park with it — so a tab
+    // returned to after ten minutes paints a live price and a live clock
+    // against a probability from ten minutes ago, and the edge between them is
+    // nonsense. Two requests on refocus is a cheap price for the card not lying
+    // in the moment someone looks back at it.
     refetchOnWindowFocus: true,
   })
 }
 
 /**
- * Settlement candles for each pair, keyed by pair.
+ * Spot candles for each pair, keyed by pair.
  *
  * One query per pair rather than one per row: five pairs serve thirteen rows,
  * and the Polymarket daily and hourly contracts on the same asset read the
@@ -162,18 +153,17 @@ export function useSpotHistories(
     queries: pairs.map((pair) => ({
       queryKey: ['updown-history', pair, fallbackVenue],
       queryFn: async (): Promise<Array<Candle>> => {
-        // The settlement venue first, with no fallback — `probeVenueHistory`
-        // returns null rather than letting another connector answer on
-        // Binance's behalf, which is exactly right when the question is "what
-        // did the bar this contract settles on open at".
-        const settlement = probeVenueHistory(
-          SETTLEMENT_VENUE,
+        // The pair's own venue first, with no fallback — `probeVenueHistory`
+        // returns null rather than letting another connector answer on its
+        // behalf, so the candles come from the same tape the focus card draws.
+        const own = probeVenueHistory(
+          spotVenueFor(pair),
           pair,
           SETTLEMENT_TIMEFRAME,
           VOL_SAMPLE_BARS,
         )
-        if (settlement) {
-          const candles = await settlement
+        if (own) {
+          const candles = await own
           if (candles.length > 0) return candles
         }
         return fetchHistory(
@@ -218,46 +208,22 @@ export function useSpotHistories(
 /**
  * The venue the focus card streams its tape from.
  *
- * The settlement venue when its connector is installed, and the user's
- * preferred spot venue otherwise. The preference is not cosmetic here: this
- * card's whole claim is "here is the price your contract settles against, live",
- * and Polymarket's rules name Binance's BTC/USDT specifically. Another venue's
- * BTC-USDT is within a few basis points, which is close enough to watch and not
- * close enough to call the settlement price — so the card names the venue it is
- * actually reading beside the number.
+ * The pair's own venue when its connector is installed (`spotVenueFor`), and
+ * the user's preferred spot venue otherwise. No exchange is the settlement
+ * source of these contracts: both venues settle on an index average. The tape
+ * is close enough to watch and not close enough to call the settlement price,
+ * so the card names the venue it is actually reading beside the number.
  */
-export function useUpDownSpotVenue(): {
-  market: string
-  /** The connector's own display name, for the card to credit. */
-  label: string
-  isSettlement: boolean
-} {
+export function useUpDownSpotVenue(pair: string): UpDownSpotVenue {
   const { pluginManager, pluginStateVersion } = usePairlens()
   const resolvePreferred = usePreferredMarketResolver()
   const fallback = resolvePreferred('crypto-spot')
 
-  return useMemo(() => {
-    const venues = venuePluginsFor(
-      pluginManager.getActivePlugins(),
-      'market-data:ticker',
-      'cex',
-    )
-    const settlement = venues.find((v) => v.market === SETTLEMENT_VENUE)
-    if (settlement) {
-      return {
-        market: settlement.market,
-        label: settlement.label,
-        isSettlement: true,
-      }
-    }
-    const chosen = venues.find((v) => v.market === fallback)
-    return {
-      market: fallback,
-      label: chosen?.label ?? fallback,
-      isSettlement: fallback === SETTLEMENT_VENUE,
-    }
+  return useMemo(
+    () => pickUpDownSpotVenue(pluginManager.getActivePlugins(), pair, fallback),
     // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
-  }, [pluginManager, pluginStateVersion, fallback])
+    [pluginManager, pluginStateVersion, fallback, pair],
+  )
 }
 
 /**

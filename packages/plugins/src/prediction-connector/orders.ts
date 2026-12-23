@@ -123,7 +123,7 @@ export function normalizePredictionOrder(
  */
 export function normalizePredictionPositions(
   rows: Array<Record<string, unknown>>,
-  keyOf: (outcomeSymbol: string) => string,
+  keyOf: (outcomeSymbol: string, outcomeId: string) => string,
 ): Array<NormalizedPredictionPosition> {
   const out: Array<NormalizedPredictionPosition> = []
   for (const raw of rows) {
@@ -135,7 +135,7 @@ export function normalizePredictionPositions(
     const payout = numberOf(raw['payout'])
     const end = numberOf(raw['end'])
     out.push({
-      pairKey: keyOf(outcomeSymbol),
+      pairKey: keyOf(outcomeSymbol, stringOf(raw['outcomeId'])),
       outcomeLabel: stringOf(raw['label']) || outcomeSymbol,
       contracts: String(Math.abs(contracts)),
       ...(entry !== null ? { avgPrice: String(entry) } : {}),
@@ -411,9 +411,15 @@ export class PredictionTradingRuntime {
         return { positions: [] }
       }
       const rows = await exchange.fetchPositions()
-      return {
-        positions: normalizePredictionPositions(rows, sanitizeOutcomeKey),
-      }
+      // Registered, not just sanitized: a row links to its chart, and on a
+      // mapped venue the chart can only open a key it has a token id for.
+      const positions = normalizePredictionPositions(
+        rows,
+        (outcome, outcomeId) =>
+          this.opts.resolver.register({ outcome, outcomeId }),
+      )
+      this.opts.resolver.flush()
+      return { positions }
     } catch (error) {
       this.warn('positions', error, slot)
       return {

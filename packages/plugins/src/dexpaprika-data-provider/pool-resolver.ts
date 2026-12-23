@@ -39,8 +39,38 @@ type RawPool = {
   id: string
   chain?: string
   dex_name?: string
-  volume_usd?: number
+  volume_usd_24h?: number
   tokens?: Array<{ id?: string; symbol?: string }>
+}
+
+/**
+ * The network's busiest pools, optionally only those holding one token.
+ *
+ * `/pools/search` is the one listing DexPaprika still serves: the per-network
+ * and per-token lists it replaced answer 410. Two things about it are not
+ * obvious. Tokens come back without a symbol unless `detailed` asks for it, and
+ * the symbol is what a pair is matched on. And a parameter it does not know is
+ * a 400 rather than ignored, so the spelling here is load-bearing.
+ *
+ * An empty answer, an error and a refusal all read as no pools: this is the
+ * fallback provider, and the caller has nothing better to do with any of them.
+ */
+async function searchPools(
+  network: string,
+  filters: Record<string, string>,
+): Promise<Array<RawPool>> {
+  const query = new URLSearchParams({
+    order_by: 'volume_usd_24h',
+    sort: 'desc',
+    detailed: 'true',
+    ...filters,
+  })
+  const res = await fetch(
+    `${API_BASE}/networks/${network}/pools/search?${query}`,
+  )
+  if (!res.ok) return []
+  const data = (await res.json()) as { results?: Array<RawPool> }
+  return data.results ?? []
 }
 
 function toPoolInfo(raw: RawPool, network: string): PoolInfo {
@@ -48,7 +78,7 @@ function toPoolInfo(raw: RawPool, network: string): PoolInfo {
     id: raw.id,
     network: raw.chain ?? network,
     dexName: raw.dex_name ?? '',
-    volume24h: raw.volume_usd ?? 0,
+    volume24h: raw.volume_usd_24h ?? 0,
   }
 }
 
@@ -99,12 +129,10 @@ async function resolvePoolByTokenAddress(
   network: string,
 ): Promise<PoolInfo | null> {
   try {
-    const res = await fetch(
-      `${API_BASE}/networks/${network}/tokens/${address}/pools?limit=10&order_by=volume_usd&sort=desc`,
-    )
-    if (!res.ok) return null
-    const data = (await res.json()) as { pools?: Array<RawPool> }
-    const pools = data.pools ?? []
+    const pools = await searchPools(network, {
+      token_address: address,
+      limit: '10',
+    })
     if (pools.length === 0) return null
 
     const wantQuote = quote.toUpperCase()
@@ -142,22 +170,23 @@ export async function resolvePool(
     // the deepest pool for the pair. Skipped when the base is an address or a
     // connector pinned the token — those must resolve by address.
     if (!isTokenAddress(base) && !lookupToken(network, base)) {
-      const res = await fetch(
-        `${API_BASE}/networks/${network}/pools?limit=100&order_by=volume_usd&sort=desc`,
-      )
-      if (res.ok) {
-        const data = (await res.json()) as { pools?: Array<RawPool> }
-        const match = (data.pools ?? []).find((p) => {
-          const symbols = (p.tokens ?? []).map((t) =>
-            (t.symbol ?? '').toUpperCase(),
-          )
-          return symbols.includes(wantBase) && symbols.includes(wantQuote)
-        })
-        if (match) {
-          const pool = toPoolInfo(match, network)
-          poolCache.set(cacheKey, { pool, ts: Date.now() })
-          return pool
-        }
+      const pools = await searchPools(network, {
+        limit: '100',
+        // The top of the volume ranking is wash-traded pools with nothing in
+        // them: on 2026-12-23 Solana's first was $624M across 24 trades and no
+        // liquidity. They push real pairs off the page.
+        liquidity_usd_min: '10000',
+      })
+      const match = pools.find((p) => {
+        const symbols = (p.tokens ?? []).map((t) =>
+          (t.symbol ?? '').toUpperCase(),
+        )
+        return symbols.includes(wantBase) && symbols.includes(wantQuote)
+      })
+      if (match) {
+        const pool = toPoolInfo(match, network)
+        poolCache.set(cacheKey, { pool, ts: Date.now() })
+        return pool
       }
     }
 

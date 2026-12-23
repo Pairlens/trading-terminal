@@ -53,9 +53,9 @@ import type { Candle } from '@pairlens/shared/types'
  * bounce inflates the estimate with microstructure noise that is not diffusion,
  * and this number is presented to someone about to trade against it.
  *
- * The reference reading is unaffected. Polymarket settles its hourly contract on
- * the open of the 1h candle at `opensMs`, and the open of the 5m candle starting
- * at the same instant IS that number.
+ * The reference estimate is unaffected: it is the price at the instant the
+ * window opened, and the 5m candle starting there opens at the same price a 1h
+ * one would.
  */
 export const SETTLEMENT_TIMEFRAME = '5m'
 
@@ -63,10 +63,10 @@ export const SETTLEMENT_TIMEFRAME = '5m'
  * Bars of settlement history behind the reference and the volatility estimate.
  *
  * Three hundred five-minute bars is just over 25 hours, which is set by the
- * REFERENCE rather than by the volatility: a Polymarket daily window that just
- * opened names a candle 24 hours back, and a sample that cannot reach it leaves
- * the row without a distance column. The volatility gets a 299-return sample out
- * of the same fetch.
+ * REFERENCE rather than by the volatility: a Polymarket daily window whose
+ * number is missing falls back to a candle up to 24 hours old, and a sample that
+ * cannot reach it leaves the row without a distance column. The volatility gets
+ * a 299-return sample out of the same fetch.
  */
 export const VOL_SAMPLE_BARS = 300
 
@@ -96,7 +96,7 @@ const YEAR_MS = 365 * 24 * 60 * 60 * 1000
 export type UpDownReferenceState =
   /** The venue published the number. */
   | 'venue'
-  /** Read off the settlement candle. */
+  /** Estimated from spot at the window's open, until the venue publishes. */
   | 'candle'
   /** The candle has been asked for and has not arrived. */
   | 'pending'
@@ -116,7 +116,7 @@ export type UpDownRow = {
   /** The settlement reference, whatever its provenance. */
   reference?: number
   referenceState: UpDownReferenceState
-  /** Live spot on the pair the contract settles against. */
+  /** Live spot on the contract's own pair, `meta.spotPair`. */
   spot?: number
   /** Spot over reference, as a signed fraction: 0.004 is forty basis points up. */
   drift?: number
@@ -268,14 +268,12 @@ export function priceRow(
 }
 
 /**
- * The settlement reference, from the venue or from the candle it named.
+ * The settlement reference, from the venue or estimated from a candle.
  *
  * The candle case wants the bar that OPENS at `opensMs`, not the nearest one:
- * Polymarket settles the hourly contract against "the open price for the
- * BTC/USDT 1 hour candle that begins on the time and date specified in the
- * title", and picking a neighbouring bar because the exact one has not
- * arrived yet would state a reference the contract does not use. A miss stays
- * unresolved and the row renders without a distance column.
+ * it stands in for a price taken at that instant, and a neighbouring bar is a
+ * different price. A miss stays unresolved and the row renders without a
+ * distance column.
  */
 function resolveReference(
   row: UpDownRow,

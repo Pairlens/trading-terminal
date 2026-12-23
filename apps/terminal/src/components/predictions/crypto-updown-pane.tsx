@@ -40,9 +40,9 @@
  *  - **No stale window.** The rows come from a thirty-second fetch and a
  *    fifteen-minute contract expires while you read it, so the clock filters
  *    every render, not every fetch.
- *  - **No silent approximation.** Polymarket's daily contract settles on a
- *    one-minute close and the terminal reads the hour containing it; that row
- *    marks its reference and the footnote says why.
+ *  - **No silent approximation.** Polymarket publishes a window's opening price
+ *    up to a few minutes late, and until then the terminal estimates it from
+ *    spot; that row marks its reference and the tooltip says why.
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,7 +66,7 @@ import {
   useSpotHistories,
 } from '@/hooks/use-crypto-updown'
 import { usePredictionVenues } from '@/hooks/use-prediction-events'
-import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
+import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
 import { formatPredictionPrice, formatPrice } from '@/lib/format-price'
 import { track } from '@/lib/analytics-events'
@@ -79,6 +79,7 @@ import {
   urgencyOf,
 } from '@/lib/predictions/crypto-updown'
 import { focusAssets, pickFocusRow } from '@/lib/predictions/updown-focus'
+import { updownSpotPrice } from '@/lib/predictions/updown-spot-venue'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 
 /**
@@ -96,7 +97,7 @@ export function CryptoUpDownPane() {
   const { t } = useTranslation()
   const venues = usePredictionVenues()
   const select = usePredictionSelect()
-  const quotes = useBulkTickerQuotes()
+  const snapshots = useBulkTickerSnapshots()
   const [horizon, setHorizon] = useState<PredictionUpDownHorizon | null>(null)
   const [now, setNow] = useState(() => Date.now())
   // Persisted, because which of the two questions someone reads this pane for
@@ -123,6 +124,11 @@ export function CryptoUpDownPane() {
   )
   const pairs = useMemo(() => spotPairsOf(rows), [rows])
   const histories = useSpotHistories(pairs)
+  const spotPrices = useMemo(
+    () =>
+      new Map(pairs.map((pair) => [pair, updownSpotPrice(snapshots, pair)])),
+    [pairs, snapshots],
+  )
 
   const priced = useMemo(
     () =>
@@ -132,7 +138,7 @@ export function CryptoUpDownPane() {
           const history = histories.get(row.meta.spotPair)
           return priceRow(
             row,
-            quotes.get(row.meta.spotPair)?.price,
+            spotPrices.get(row.meta.spotPair),
             history?.candles,
             history?.state ?? 'pending',
             // Ticks every second with `now`, which is what makes a parked poll
@@ -141,7 +147,7 @@ export function CryptoUpDownPane() {
             dataUpdatedAt > 0 ? now - dataUpdatedAt : undefined,
           )
         }),
-    [rows, horizon, histories, quotes, dataUpdatedAt, now],
+    [rows, horizon, histories, spotPrices, dataUpdatedAt, now],
   )
 
   const assets = useMemo(() => focusAssets(priced), [priced])
