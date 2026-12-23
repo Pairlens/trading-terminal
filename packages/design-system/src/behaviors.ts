@@ -148,34 +148,19 @@ export const columns: Behavior = (element) => {
   return () => stops.forEach((stop) => stop())
 }
 
-/** Prints the receipt the first time it is seen, and again when the button with
- * `data-pds-print` in the same section is pressed. */
+/** The receipt prints by itself while the page scrolls, which is all CSS. This
+ * prints it again when the button with `data-pds-print` in the same section is
+ * pressed. */
 export const receipt: Behavior = (element) => {
   const again = (
     element.closest('section') ?? element.parentElement
   )?.querySelector<HTMLElement>('[data-pds-print]')
+  if (!again) return NOTHING
   const print = () => {
-    element.removeAttribute('data-waiting')
     if (!reducedMotion()) replay(element, 'data-printing')
   }
-  again?.addEventListener('click', print)
-  if (!reducedMotion() && !element.hasAttribute('data-printed')) {
-    element.setAttribute('data-waiting', '')
-  }
-  const unwatch = onScreen(
-    element,
-    (visible) => {
-      if (!visible || element.hasAttribute('data-printed')) return
-      element.setAttribute('data-printed', '')
-      print()
-    },
-    0.5,
-  )
-  return () => {
-    unwatch()
-    element.removeAttribute('data-waiting')
-    again?.removeEventListener('click', print)
-  }
+  again.addEventListener('click', print)
+  return () => again.removeEventListener('click', print)
 }
 
 /** How close to the edge of its section a sticker may come. It tilts further

@@ -16,6 +16,10 @@ Pick by what the thing is doing. In Tailwind they are `ease-settle`, `ease-drop`
 
 Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) and comes back when it is let go.
 
+## What follows the scroll
+
+A scroll is a hand too. The receipt comes out of its printer as fast as the page is scrolled, first line first, so nobody misses the start and nobody waits for the end. Do this with `position: sticky`, not with a scroll listener: a phone draws it without a hitch, and it is simply all there for a reader who asked for less motion. One per page.
+
 ## What may move on its own
 
 Only something that teaches: tiles changing places, requests typing themselves, a date slider that nudges itself, clips of the terminal. Each one

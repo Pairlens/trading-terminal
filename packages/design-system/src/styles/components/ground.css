@@ -23,6 +23,7 @@
   .dark,
   .pds-ground,
   .pds-panel {
+    --ground-back: var(--background);
     --ground-text: var(--foreground);
     --ground-inverse: var(--background);
     --ground-quiet: var(--quiet);
@@ -45,6 +46,7 @@
   }
   /* A pane, a dialog, a menu. */
   .pds-panel {
+    --ground-back: var(--card);
     --ground-filled: var(--well);
     background: var(--card);
     color: var(--ground-text);
@@ -52,6 +54,7 @@
 
   /* The one light section on a page. */
   .pds-cream {
+    --ground-back: var(--cream);
     --ground-text: var(--ink);
     --ground-inverse: var(--white);
     --ground-quiet: var(--cream-muted);
@@ -73,6 +76,7 @@
 
   /* One flat colour from edge to edge. Text is solid ink, always. */
   .pds-field {
+    --ground-back: var(--hue, var(--field-iris));
     --ground-text: var(--ink);
     --ground-inverse: var(--white);
     --ground-quiet: var(--ink);

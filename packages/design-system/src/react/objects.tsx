@@ -23,9 +23,10 @@ export interface ReceiptProps {
   className?: string
 }
 
-/** A printed bill that comes out of a slot and adds up to nothing. For money
- * questions, once. A button with `data-pds-print` in the same section prints it
- * again. */
+/** A bill that comes out of a printer while the reader scrolls, and adds up to
+ * nothing. For money questions, once. A button with `data-pds-print` in the
+ * same section prints it again. No parent may have `overflow: hidden`, because
+ * the slot sticks to the screen. */
 export function Receipt({
   lines,
   total,
@@ -36,9 +37,9 @@ export function Receipt({
 }: ReceiptProps) {
   return (
     <div className={className}>
-      <div className="pds-slot" />
       <div ref={startReceipt} data-pds="receipt" className="pds-receipt">
         <div className="pds-receipt-sheet">
+          <div className="pds-receipt-tear" />
           <div className="pds-receipt-paper">
             {logo}
             {note != null && <p className="pds-receipt-note">{note}</p>}
@@ -58,8 +59,8 @@ export function Receipt({
               <div className="pds-receipt-foot">{children}</div>
             )}
           </div>
-          <div className="pds-receipt-tear" />
         </div>
+        <div className="pds-slot" />
       </div>
     </div>
   )
