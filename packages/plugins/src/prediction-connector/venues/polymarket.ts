@@ -108,6 +108,38 @@ export const polymarketMarketConnectorManifest: PluginManifest =
     marketOrders: 'native',
   })
 
+/** Longest the page is held before the parse lets a frame through. */
+const PARSE_SLICE_MS = 8
+
+/**
+ * Gamma events through ccxt's own parsers, registered as they go.
+ *
+ * In slices, because the board repeats this every minute beside a live chart.
+ * A hundred events carry two thousand markets, which took ccxt 400 ms in one
+ * piece: long enough for a price to visibly stop moving.
+ */
+async function parseRawEvents(
+  exchange: PredictionExchangeLike,
+  raw: Array<Record<string, unknown>>,
+): Promise<Array<Record<string, unknown>>> {
+  exchange.markets ??= exchange.createSafeDictionary?.() ?? {}
+  const events: Array<Record<string, unknown>> = []
+  let sliceStart = performance.now()
+  for (const rawEvent of raw) {
+    if (performance.now() - sliceStart > PARSE_SLICE_MS) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      sliceStart = performance.now()
+    }
+    for (const market of exchange.parseEventToMarkets!(rawEvent)) {
+      const handle = market['market']
+      if (typeof handle === 'string') exchange.markets[handle] = market
+    }
+    events.push(exchange.parseEvent!(rawEvent))
+  }
+  exchange.populateOutcomes?.()
+  return events
+}
+
 /**
  * The events browser's cold open.
  *
@@ -132,12 +164,10 @@ export async function browsePolymarketEvents(
   limit: number,
 ): Promise<Array<Record<string, unknown>>> {
   const list = exchange.fetchRawEventsList
-  const parseMarkets = exchange.parseEventToMarkets
-  const parseEvent = exchange.parseEvent
   if (
     typeof list !== 'function' ||
-    typeof parseMarkets !== 'function' ||
-    typeof parseEvent !== 'function'
+    typeof exchange.parseEventToMarkets !== 'function' ||
+    typeof exchange.parseEvent !== 'function'
   ) {
     throw new Error('Polymarket does not publish a browsable event listing')
   }
@@ -147,19 +177,7 @@ export async function browsePolymarketEvents(
     status: 'active',
     sort: 'volume',
   })
-  if (!exchange.markets) {
-    exchange.markets = exchange.createSafeDictionary?.() ?? {}
-  }
-  const events: Array<Record<string, unknown>> = []
-  for (const rawEvent of raw) {
-    for (const market of parseMarkets.call(exchange, rawEvent)) {
-      const handle = market['market']
-      if (typeof handle === 'string') exchange.markets[handle] = market
-    }
-    events.push(parseEvent.call(exchange, rawEvent))
-  }
-  exchange.populateOutcomes?.()
-  return events
+  return parseRawEvents(exchange, raw)
 }
 
 /**
@@ -224,10 +242,6 @@ const POLYMARKET_UPDOWN_SERIES: Array<UpDownSeriesSpec> = (
  * just after the hour, when the new one has none yet: on 2026-12-23 XRP's sat
  * behind tomorrow's placeholders until six minutes past, and the board showed
  * one of those.
- *
- * The cutoff also keeps every poll a new address, and that is load-bearing.
- * Gamma marks its answers cacheable for five minutes, so a browser repeating
- * one address reads its own cache and shows five-minute-old odds as fresh.
  */
 export async function fetchPolymarketUpDownSeries(
   exchange: PredictionExchangeLike,
@@ -235,12 +249,10 @@ export async function fetchPolymarketUpDownSeries(
   limit: number,
 ): Promise<Array<Record<string, unknown>>> {
   const list = exchange.fetchRawEventsList
-  const parseMarkets = exchange.parseEventToMarkets
-  const parseEvent = exchange.parseEvent
   if (
     typeof list !== 'function' ||
-    typeof parseMarkets !== 'function' ||
-    typeof parseEvent !== 'function'
+    typeof exchange.parseEventToMarkets !== 'function' ||
+    typeof exchange.parseEvent !== 'function'
   ) {
     return []
   }
@@ -253,19 +265,7 @@ export async function fetchPolymarketUpDownSeries(
     ascending: true,
     end_date_min: new Date().toISOString(),
   })
-  if (!exchange.markets) {
-    exchange.markets = exchange.createSafeDictionary?.() ?? {}
-  }
-  const events: Array<Record<string, unknown>> = []
-  for (const rawEvent of raw) {
-    for (const market of parseMarkets.call(exchange, rawEvent)) {
-      const handle = market['market']
-      if (typeof handle === 'string') exchange.markets[handle] = market
-    }
-    events.push(parseEvent.call(exchange, rawEvent))
-  }
-  exchange.populateOutcomes?.()
-  return events
+  return parseRawEvents(exchange, raw)
 }
 
 /**
@@ -315,8 +315,21 @@ export function fromDataApiHistory(response: unknown): {
   }
 }
 
+/** The oldest a gamma answer may be when it reaches a trader. */
+const GAMMA_MAX_AGE_MS = 30_000
+
 /**
- * Point ccxt's price-history call at the route that still answers.
+ * Two transport repairs: a price-history route that still answers, and listings
+ * that are not five minutes old.
+ *
+ * **Listings.** Gamma marks its answers cacheable for five minutes, and both the
+ * browser and the CDN in front of gamma hold it to that. Repeating an address
+ * returned odds up to 280 seconds old on a first request (2026-12-23), and
+ * nothing in the answer says so. The clock goes into the address instead, which
+ * gamma ignores and both caches key on. In steps rather than to the
+ * millisecond, so everyone asking within the same step still shares one answer.
+ *
+ * **Price history.** Point ccxt's call at the route that still answers.
  *
  * Polymarket removed `clob.polymarket.com/prices-history` on 2026-12-11: it
  * answers 410 with no CORS header, which a browser reports as a network
@@ -338,6 +351,20 @@ export function patchPolymarket(
   Base: PolymarketPatchableCtor,
 ): PolymarketPatchableCtor {
   return class PatchedPolymarket extends Base {
+    override request(
+      path: string,
+      api: Array<string>,
+      method: string,
+      params: Record<string, unknown>,
+      config: Record<string, unknown>,
+    ): Promise<unknown> {
+      const fresh =
+        api[0] === 'gamma' && method === 'GET'
+          ? { ...params, _: Math.floor(Date.now() / GAMMA_MAX_AGE_MS) }
+          : params
+      return super.request(path, api, method, fresh, config)
+    }
+
     override async clobPublicGetPricesHistory(
       params: Record<string, unknown> = {},
     ): Promise<unknown> {

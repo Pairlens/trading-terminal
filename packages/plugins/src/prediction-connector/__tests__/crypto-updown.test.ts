@@ -374,14 +374,6 @@ describe('fetchPolymarketUpDownSeries', () => {
       end_date_min: '2026-12-23T14:00:01.000Z',
     })
   })
-
-  it('never repeats a request, so a browser cannot answer it from cache', async () => {
-    setSystemTime(new Date('2026-12-23T14:00:01.000Z'))
-    await fetchPolymarketUpDownSeries(exchange, PM_HOURLY_SPEC, 8)
-    setSystemTime(new Date('2026-12-23T14:00:31.000Z'))
-    await fetchPolymarketUpDownSeries(exchange, PM_HOURLY_SPEC, 8)
-    expect(asked[1]).not.toEqual(asked[0])
-  })
 })
 
 describe('the declared slates', () => {

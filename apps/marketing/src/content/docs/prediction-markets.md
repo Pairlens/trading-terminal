@@ -160,6 +160,10 @@ biggest type on the card. A race has a hundred and none is the headline, so its
 card widens, ranks the field, and says how much of the probability the leaders
 hold between them.
 
+Prices refresh every minute while the board is open. If a venue does not answer,
+its last prices stay for up to five minutes, and then the board shows the error
+instead. Search results are read once, when you search.
+
 Probabilities are shown as percentages and tradeable prices in cents, on
 purpose: the percentage is the reading, the cents are the price.
 

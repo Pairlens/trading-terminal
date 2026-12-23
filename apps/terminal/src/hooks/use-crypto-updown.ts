@@ -118,13 +118,13 @@ export function useCryptoUpDownWindows(venues: Array<PredictionVenue>) {
     refetchInterval: WINDOWS_REFETCH_MS,
     staleTime: WINDOWS_REFETCH_MS - 5_000,
     gcTime: 5 * 60_000,
-    // The one query in the terminal that opts back INTO focus refetching (the
-    // client turns it off globally). React Query parks `refetchInterval` while
-    // the document is hidden, and the sockets behind spot and the countdown do
-    // not park with it — so a tab returned to after ten minutes paints a live
-    // price and a live clock against a probability from ten minutes ago, and
-    // the edge between them is nonsense. Two requests on refocus is a cheap
-    // price for the card not lying in the moment someone looks back at it.
+    // Opts back INTO focus refetching, which the client turns off globally.
+    // React Query parks `refetchInterval` while the document is hidden, and the
+    // sockets behind spot and the countdown do not park with it — so a tab
+    // returned to after ten minutes paints a live price and a live clock
+    // against a probability from ten minutes ago, and the edge between them is
+    // nonsense. Two requests on refocus is a cheap price for the card not lying
+    // in the moment someone looks back at it.
     refetchOnWindowFocus: true,
   })
 }
