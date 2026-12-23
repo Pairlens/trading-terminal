@@ -137,8 +137,8 @@ export interface MarketingAnalyticsEvents {
   faq_opened: { question: string }
 
   // ── /charts, the developer-facing product page ────────────────────
-  /** The live chart skinner was used. `control` is the group
-   * (palette/surface/font/radius/grid/reset), `value` the choice. */
+  /** Somebody played with the charts on the page. `control` is what they used
+   * (tool, type, indicator, market, look, speed), `value` the choice. */
   chart_skin_changed: { control: string; value: string }
   /** A code-example tab was switched. */
   code_example_viewed: { example: string }
@@ -346,22 +346,6 @@ function onActivate(target: Element) {
   const column = target.closest<HTMLElement>('.pds-column-button')
   if (column) {
     track('asset_class_opened', { asset: trim(column.textContent, 20) })
-    return
-  }
-
-  const skin = target.closest<HTMLElement>('[data-skin]')
-  if (skin) {
-    const [control, value] = (skin.dataset.skin ?? '').split(':')
-    track('chart_skin_changed', {
-      control: control || 'unknown',
-      value: value || '',
-    })
-    return
-  }
-
-  const codeTab = target.closest<HTMLElement>('[data-code-tab]')
-  if (codeTab) {
-    track('code_example_viewed', { example: codeTab.dataset.codeTab ?? '' })
     return
   }
 
