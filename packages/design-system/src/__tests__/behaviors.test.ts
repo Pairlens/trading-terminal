@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
-import { moveBar, seenShare } from '../behaviors'
+import { moveBar, seenShare, shadesDown } from '../behaviors'
 import type { Bar } from '../behaviors'
 
 /** The height of a phone's screen, with the bars of its browser. */
@@ -67,5 +67,23 @@ describe('the top bar follows the reader', () => {
       'in',
       'flow',
     ])
+  })
+})
+
+describe('the shades of the logo', () => {
+  test('they drop when the pointer comes close, on the glasses too', () => {
+    expect(shadesDown(false, 0, 150)).toBe(true)
+    expect(shadesDown(false, 89, 150)).toBe(true)
+    expect(shadesDown(false, 90, 150)).toBe(false)
+  })
+
+  test('a pointer that stands on the edge does not make them flicker', () => {
+    expect(shadesDown(true, 120, 150)).toBe(true)
+    expect(shadesDown(false, 120, 150)).toBe(false)
+    expect(shadesDown(true, 151, 150)).toBe(false)
+  })
+
+  test('a big logo notices the pointer from further away', () => {
+    expect(shadesDown(false, 170, 600)).toBe(true)
   })
 })

@@ -102,6 +102,7 @@ What a component is for, and what it is not for, is written on the component its
 | Things that hold       | `Wall` `Tile` `TileCorner` `Callout` `CodeBlock` `Logos` `LogoTile` `AssetBadge` `AskBox` | `hue()` `code`                |
 | Telling a story (site) | `Faq` `FactList` `Step` `AssetColumns` `LaunchBlock` `Door`                               |                               |
 | Objects (site)         | `Receipt` `Sticker` `PhoneFrame`                                                          |                               |
+| The logo               | `Logo`                                                                                    |                               |
 | Around the page (site) | `SiteHeader` `LegalFooter`                                                                |                               |
 
 Not in it yet: menus, dialogs, tables, tooltips and the other shadcn parts of `@pairlens/ui`. They move with the terminal, once its screens are designed.

@@ -429,7 +429,177 @@ export const menu: Behavior = (element) => {
   }
 }
 
-const BEHAVIORS = { columns, receipt, sticker, copy, bar, menu } as const
+/** How close the pointer comes before the shades drop, and how far it goes
+ * before they are back up. In pixels, or in widths of a big logo. */
+const CLOSE = 90
+const GONE = 150
+/** A pointer that only passes by the edge does not make them jump. */
+const UP_MS = 380
+/** Where people work around the logo, the pointer has to stay on it this long. */
+export const REST_MS = 5000
+
+/** Whether the shades are down once the pointer is `distance` pixels away from a
+ * logo of this `width`. Between close and gone nothing changes. */
+export function shadesDown(down: boolean, distance: number, width: number) {
+  return down
+    ? distance <= Math.max(GONE, width * 0.45)
+    : distance < Math.max(CLOSE, width * 0.3)
+}
+
+/** The price in the lenses: how often it changes its mind, and how far a point
+ * of it goes, in units of the drawing. */
+const TICK_MS = 620
+const SWING = 8
+
+/** The logo. Its shades drop to show the eyes, which look at the pointer: when
+ * it comes near, or with `data-peek="rest"` once it stayed on the logo itself.
+ * With `data-open` the price in the lenses moves while the logo is on screen.
+ * A finger does neither. */
+export const logo: Behavior = (element) => {
+  const drawing = element.querySelector('svg')
+  if (!drawing) return NOTHING
+  const patient = element.dataset.peek === 'rest'
+  const stops: Array<Stop> = []
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let frame = 0
+  let pointer = { x: 0, y: 0 }
+
+  const isDown = () => element.hasAttribute('data-down')
+  const wait = (down: boolean, ms: number) => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      timer = undefined
+      element.toggleAttribute('data-down', down)
+    }, ms)
+  }
+  const stay = () => {
+    clearTimeout(timer)
+    timer = undefined
+  }
+  const look = (box: DOMRect) => {
+    // The eyes are over the glasses, which are the left end of the logo.
+    const glasses = Math.min(box.width, box.height * 3)
+    const x = pointer.x - box.left - glasses / 2
+    const y = pointer.y - box.top - box.height / 2
+    const far = Math.max(Math.hypot(x, y), glasses * 0.8, 1)
+    element.style.setProperty('--look-x', (x / far).toFixed(2))
+    element.style.setProperty('--look-y', (y / far).toFixed(2))
+  }
+  const listen = <TName extends keyof HTMLElementEventMap>(
+    target: HTMLElement,
+    name: TName,
+    handler: (event: HTMLElementEventMap[TName]) => void,
+  ) => {
+    target.addEventListener(name, handler, { passive: true })
+    stops.push(() => target.removeEventListener(name, handler))
+  }
+
+  const follow = () => {
+    frame = 0
+    const box = drawing.getBoundingClientRect()
+    look(box)
+    if (patient) return
+    const x = Math.max(box.left - pointer.x, 0, pointer.x - box.right)
+    const y = Math.max(box.top - pointer.y, 0, pointer.y - box.bottom)
+    if (shadesDown(isDown(), Math.hypot(x, y), box.width)) {
+      stay()
+      element.setAttribute('data-down', '')
+    } else if (isDown() && timer === undefined) wait(false, UP_MS)
+  }
+  const move = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return
+    pointer = { x: event.clientX, y: event.clientY }
+    if (!frame) frame = requestAnimationFrame(follow)
+  }
+  const leave = () => {
+    cancelAnimationFrame(frame)
+    frame = 0
+    if (patient) {
+      stay()
+      element.removeAttribute('data-down')
+    } else if (isDown()) wait(false, UP_MS)
+  }
+
+  const reach = patient ? element : document.documentElement
+  listen(reach, 'pointermove', move)
+  listen(reach, 'pointerleave', leave)
+  if (patient) {
+    const begin = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') wait(true, REST_MS)
+    }
+    listen(element, 'pointerenter', begin)
+    // Pressing it is using it, and the wait starts over.
+    listen(element, 'pointerdown', (event) => {
+      element.removeAttribute('data-down')
+      begin(event)
+    })
+  }
+
+  if (element.hasAttribute('data-open')) stops.push(openMarket(element))
+  return () => {
+    stops.forEach((stop) => stop())
+    cancelAnimationFrame(frame)
+    clearTimeout(timer)
+    element.removeAttribute('data-down')
+  }
+}
+
+/** Moves the points of the price up and down, the way a price does. */
+function openMarket(element: HTMLElement): Stop {
+  // Each lens has its line twice: once to draw, once to cut out.
+  const drawn = Array.from(
+    element.querySelectorAll<SVGPolylineElement>('.pds-pairlens-price'),
+  )
+  const lines = drawn.slice(0, 2).map((line, lens) => {
+    const points = Array.from(line.points, ({ x, y }) => ({ x, y }))
+    return {
+      copies: drawn.filter((_, n) => n % 2 === lens),
+      points,
+      at: points.map(() => 0),
+      to: points.map(() => 0),
+    }
+  })
+  let frame = 0
+  let last = 0
+  let turn = 0
+
+  const step = (now: number) => {
+    frame = requestAnimationFrame(step)
+    // Thirty pictures a second are enough for something this small.
+    if (now - last < 30) return
+    const share = 1 - 0.8 ** Math.min((now - last) / 33, 4)
+    last = now
+    const turning = now > turn
+    if (turning) turn = now + TICK_MS
+    for (const { copies, points, at, to } of lines) {
+      points.forEach(({ x, y }, n) => {
+        // The first point hardly moves, and the last one mostly goes down, or
+        // the line would leave the lens.
+        if (turning)
+          to[n] =
+            n === points.length - 1
+              ? Math.random() * 1.2 - 0.1
+              : (Math.random() * 2 - 1) * (n ? 1 : 0.4)
+        at[n] += (to[n] - at[n]) * share
+        for (const line of copies) {
+          const point = line.points.getItem(n)
+          point.x = x
+          point.y = y + at[n] * SWING
+        }
+      })
+    }
+  }
+  const unwatch = onScreen(element, (visible) => {
+    cancelAnimationFrame(frame)
+    if (visible && !reducedMotion()) frame = requestAnimationFrame(step)
+  })
+  return () => {
+    unwatch()
+    cancelAnimationFrame(frame)
+  }
+}
+
+const BEHAVIORS = { columns, receipt, sticker, copy, bar, menu, logo } as const
 export type BehaviorName = keyof typeof BEHAVIORS
 
 const running = new WeakMap<Element, Stop>()

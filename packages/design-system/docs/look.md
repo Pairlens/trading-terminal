@@ -74,7 +74,17 @@ The bigger the type, the tighter the tracking. The classes hold both, so use `ty
 - A clip says what it shows, plays only while on screen, and can be paused.
 - Company logos sit on a white plate and are never recoloured. Use one only for something Pairlens connects to.
 - Icons are thick ink shapes with no container, for words people already know by their mark, such as Windows or Apple. Inside the terminal keep Lucide.
-- The Pairlens wordmark and the P carry their own black edge, like a die-cut sticker, so one file works on every ground. Never redraw them, tint them, take the edge off or put them on a plate.
+
+## The logo
+
+Dark sunglasses with one rising price in both lenses, next to the name. Use `Logo` wherever it can live, and the files in `logo/` for a picture, an email or a page without scripts.
+
+- **Two drawings, never one recoloured.** On light and on a colour the shades are solid ink with the price cut out, so the ground shows through. On dark they are a light frame around a dark lens. `Logo` picks by itself. With files, take `-on-light` or `-on-dark`.
+- **It must never look like cracked glass.** The frame stays in one piece, and the price stays inside the lens, away from its edge. That is why there are two sizes of drawing: `Logo` has a thicker line for glasses up to 70px wide, the files a finer one for anything bigger.
+- **The eyes are behind the shades.** They show when the shades drop, and on the app icon the eyebrows show above them. No other face, no smile, no arms.
+- **One thing may change colour:** in the terminal the price takes the colour of what is being traded (`asset`). The frame and the name are always ink or cream.
+- **The app icon is on gold,** as three drawings: with eyebrows from 64px, only the shades below that, and one drawn on the pixel grid for 16px. `scripts/generate-brand-icons.ts` and `scripts/generate-desktop-icons.ts` make every icon from these files. Never edit a PNG by hand.
+- Leave the height of the glasses free on every side, and more below them, because that is where they drop to. No plate, no outline, no shadow.
 
 ## Everyone can use it
 

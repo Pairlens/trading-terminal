@@ -21,6 +21,7 @@ Six steps. Each one finishes a whole layer, so it can be reviewed by itself.
 1. **Tokens.** Import `terminal.css` and take the asset-class colours out of `packages/ui/src/styles.css`. Point coloured labels and icons at the `-text` versions, and `bg-muted/40` wells at `bg-well`. Repair `--primary-foreground` in the nine themes that [docs/terminal.md](terminal.md) lists. `--font-serif` holds a sans face: rename it to `--font-display`.
 2. **Primitives.** Buttons get their press and chips their fill. Menus, dialogs, tables and the other shadcn parts move into this package.
 3. **Loud surfaces.** This is where the product starts to look like the site.
+   The logo is there already: today it is in the bar of Discovery. Its place in the designs is the top of the rail, on every page: `<Logo glasses peek="rest" asset={…} />`, with the class of what is on screen, and with no `asset` on a page that has none.
 4. **Medium surfaces.**
 5. **Boards.** Take away outlines, small capitals and shadows, and fill the asset badges. Change nothing about size or position.
 6. **Phone.** The tokens arrive by themselves. Then its onboarding, its empty tabs and the assistant.

@@ -147,3 +147,34 @@ test('in the terminal no field is green', () => {
   )
   expect(handedOut).not.toContain('green')
 })
+
+test('the logo is silent, because the link around it says the name', () => {
+  expect(html(<ds.Logo />)).toContain('aria-hidden="true"')
+  const named = html(<ds.Logo label="Pairlens" />)
+  expect(named).toContain('role="img" aria-label="Pairlens"')
+  expect(named).not.toContain('aria-hidden')
+})
+
+test('the shades come down by themselves only where nobody is trading', () => {
+  expect(html(<ds.Logo open />)).toMatch(/data-peek="near" data-open=""/)
+  const rail = html(<ds.Logo glasses peek="rest" asset="perp" />)
+  expect(rail).toContain('data-peek="rest"')
+  expect(rail).not.toContain('data-open')
+  expect(rail).toContain('--logo-price:var(--asset-perp)')
+})
+
+test('with NFTs, which have no hue, the price takes the colour of the frame', () => {
+  expect(html(<ds.Logo asset="nft" />)).not.toContain('--logo-price')
+})
+
+test('two logos on one page do not cut each other out', () => {
+  const out = html(
+    <>
+      <ds.Logo />
+      <ds.Logo glasses />
+    </>,
+  )
+  const ids = Array.from(out.matchAll(/<mask id="([^"]+)"/g), ([, id]) => id)
+  expect(new Set(ids).size).toBe(4)
+  for (const id of ids) expect(out).toContain(`url(#${id})`)
+})

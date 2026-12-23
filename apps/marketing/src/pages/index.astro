@@ -14,7 +14,7 @@ import {
   Title,
 } from '@pairlens/design-system'
 import { type } from '@pairlens/design-system/classes'
-import wordmark from '@/assets/wordmark.webp'
+import logo from '@pairlens/design-system/logo/logo-on-light.svg?url'
 import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
@@ -140,10 +140,10 @@ const RECEIPT = [
             <img
               slot="logo"
               class="home-receipt-logo"
-              src={wordmark.src}
+              src={logo}
               alt="Pairlens"
-              width={wordmark.width}
-              height={wordmark.height}
+              width="1279"
+              height="149"
             />
             <svg
               class="home-barcode"

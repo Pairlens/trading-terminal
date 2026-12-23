@@ -15,7 +15,7 @@ export interface ReceiptProps {
   /** Every line is something you really get. */
   lines: ReadonlyArray<{ label: string; amount: string }>
   total: { label: string; amount: string }
-  /** The wordmark, at the top of the paper. */
+  /** The logo, at the top of the paper. A file, because paper does not move. */
   logo?: ReactNode
   note?: ReactNode
   /** Under the total: the barcode. */

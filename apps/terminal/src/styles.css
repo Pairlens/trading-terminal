@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 @import '@pairlens/ui/styles.css';
+/* The logo is the first thing here from the new design system. It needs none of
+   its tokens. */
+@import '@pairlens/design-system/logo.css';
 /* Mobile "Focus" surface paint — glass, sheets, safe-area geometry. Inert
    until html[data-viewport='mobile'] and the .pl-mobile-root shell exist. */
 @import './mobile/mobile.css';

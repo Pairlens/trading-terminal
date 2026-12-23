@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/assets/wordmark.png" alt="Pairlens" width="520" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="packages/design-system/logo/logo-on-dark.svg" />
+  <img src="packages/design-system/logo/logo-on-light.svg" alt="Pairlens" width="520" />
+</picture>
 
 **The local-first AI trading terminal. Your keys. Your machine. Your rules.**
 

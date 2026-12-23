@@ -34,24 +34,27 @@ const ASSET_NAMES = {
 
 /** Quiet: what a person sees for eight hours. */
 function Board() {
+  const [asset, setAsset] = useState<(typeof ASSET_ORDER)[number]>('spot')
   return (
     <div className="g-board">
       <div className="pds-panel g-pane">
+        <ds.Logo glasses peek="rest" asset={asset} className="g-logo" />
         <ds.ChipGroup
           label="Asset classes"
-          defaultValue="spot"
-          options={ASSET_ORDER.map((asset) => ({
-            value: asset,
-            label: ASSET_NAMES[asset],
+          value={asset}
+          onValueChange={setAsset}
+          options={ASSET_ORDER.map((value) => ({
+            value,
+            label: ASSET_NAMES[value],
             icon: <ds.StarIcon size={14} />,
-            hue: `asset-${asset}` as const,
+            hue: `asset-${value}` as const,
           }))}
         />
         <div className="g-rows">
-          {ASSET_ORDER.map((asset, index) => (
-            <div key={asset}>
-              <ds.AssetBadge asset={asset} style={{ justifySelf: 'start' }}>
-                {ASSET_NAMES[asset]}
+          {ASSET_ORDER.map((row, index) => (
+            <div key={row}>
+              <ds.AssetBadge asset={row} style={{ justifySelf: 'start' }}>
+                {ASSET_NAMES[row]}
               </ds.AssetBadge>
               <span>{(45325 / (index + 1)).toFixed(2)}</span>
               <span className={index % 2 ? 'pds-down' : 'pds-up'}>

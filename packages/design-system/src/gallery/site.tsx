@@ -6,7 +6,7 @@ import './gallery.css'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
 
-import wordmark from '../../../../apps/marketing/src/assets/wordmark.webp'
+import logo from '../../logo/logo-on-light.svg?url'
 import binance from '../../../../apps/marketing/public/logos/binance.webp'
 import coinbase from '../../../../apps/marketing/public/logos/coinbase.webp'
 import kraken from '../../../../apps/marketing/public/logos/kraken.webp'
@@ -107,7 +107,7 @@ function Site() {
 
       <ds.Ground on="cyan" as="div">
         <ds.SiteHeader
-          logo={<img src={wordmark} alt="" />}
+          logo={<ds.Logo open />}
           links={[
             { label: 'Features', href: '#features' },
             { label: 'Your AI', href: '#ai' },
@@ -188,7 +188,7 @@ function Site() {
         <br />
         <ds.Receipt
           className="g-receipt"
-          logo={<img src={wordmark} alt="Pairlens" width={190} />}
+          logo={<img src={logo} alt="Pairlens" width={190} />}
           note="Trading terminal"
           lines={[
             { label: '1 trading terminal', amount: '0.00' },
