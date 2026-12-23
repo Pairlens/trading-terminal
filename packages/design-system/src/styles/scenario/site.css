@@ -64,7 +64,10 @@
   --space-control-large: 22px;
   --space-chip-inline: 16px;
   --space-chip-inline-small: 16px;
-  --space-gutter: 32px;
+  /* Colour runs from edge to edge and content does not: past 1440px the
+     gutter takes the rest of the screen, half on each side. It is the padding
+     of whatever spans the screen, so never use it inside something narrower. */
+  --space-gutter: max(32px, (100vw - 1440px) / 2 + 32px);
   --space-answer: 36px;
   --space-band: 72px;
   --space-columns: 72px;

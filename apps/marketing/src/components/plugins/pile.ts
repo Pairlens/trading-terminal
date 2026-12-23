@@ -9,6 +9,9 @@ import type Matter from 'matter-js'
 const STEP_MS = 1000 / 60
 /** Once they settle, this many hop and say their name. */
 const INTRODUCTIONS = 3
+/** As wide as the content of a page gets. On a wider screen they fall in the
+ * middle and roll outwards, or 76 logos would be one thin row. */
+const WIDEST_DROP = 1440
 
 export interface Pile {
   shake: () => void
@@ -42,7 +45,8 @@ export function tipOut(
   const width = box.clientWidth
   const height = box.clientHeight
   const size = Math.max(44, Math.min(76, width * 0.0475))
-  const lanes = Math.max(4, Math.floor(width / (size * 1.9)))
+  const drop = Math.min(width, WIDEST_DROP)
+  const lanes = Math.max(4, Math.floor(drop / (size * 1.9)))
   const ended = new AbortController()
   const { signal } = ended
 
@@ -52,7 +56,7 @@ export function tipOut(
   const bodies = logos.map((logo, n) => {
     logo.style.width = logo.style.height = `${size}px`
     const body = Bodies.rectangle(
-      ((n % lanes) + 0.5 + jitter(0.4)) * (width / lanes),
+      (width - drop) / 2 + ((n % lanes) + 0.5 + jitter(0.4)) * (drop / lanes),
       -size - Math.floor(n / lanes) * size * 2.1 - Math.random() * size,
       size,
       size,
