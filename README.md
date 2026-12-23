@@ -166,6 +166,7 @@ packages/
   persistence/             Local/remote persistence adapters
   shared/                  Shared types (client/server API contract)
   ui/                      ShadCN + Tailwind v4 component library
+  design-system/           The new look, for the site and the terminal (being adopted)
 examples/                  Example third-party plugins
 ```
 

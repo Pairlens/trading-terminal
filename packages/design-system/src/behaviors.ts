@@ -1,0 +1,328 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * The movement, without a framework. Each behaviour takes an element, starts,
+ * and returns a function that stops it. React components hand them to `ref`,
+ * which calls that function on unmount. A static page calls `startBehaviors()`
+ * once per page load:
+ *
+ *   <script>
+ *     import { startBehaviors } from '@pairlens/design-system/behaviors'
+ *     document.addEventListener('astro:page-load', () => startBehaviors())
+ *   </script>
+ *
+ * Everything on a page is usable without any of this. Under
+ * `prefers-reduced-motion` nothing moves by itself.
+ */
+
+export type Stop = () => void
+type Behavior = (element: HTMLElement) => Stop
+
+const NOTHING: Stop = () => {}
+
+/** Asked every time something is about to move, because it can change while a
+ * page is open. */
+export function reducedMotion(): boolean {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Calls back when an element enters or leaves the screen. */
+export function onScreen(
+  element: Element,
+  callback: (visible: boolean) => void,
+  threshold = 0.25,
+): Stop {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const last = entries[entries.length - 1]
+      callback(last.isIntersecting)
+    },
+    { threshold },
+  )
+  observer.observe(element)
+  return () => observer.disconnect()
+}
+
+/** Restarts a CSS animation that hangs off an attribute. */
+function replay(element: HTMLElement, attribute: string) {
+  element.removeAttribute(attribute)
+  void element.offsetWidth
+  element.setAttribute(attribute, '')
+}
+
+/** How long a column stays open before the next one turns. */
+const TURN_MS = 3800
+
+/**
+ * The seven columns. A press opens one. With `data-auto` they also turn on
+ * their own while on screen, until the reader takes over by pressing one, or
+ * presses the pause button (`data-pds-pause` anywhere in the same section).
+ */
+export const columns: Behavior = (element) => {
+  const all = Array.from(element.querySelectorAll<HTMLElement>('.pds-column'))
+  if (all.length === 0) return NOTHING
+  const pause = (
+    element.closest('section') ?? element.parentElement
+  )?.querySelector<HTMLElement>('[data-pds-pause]')
+  const stops: Array<Stop> = []
+  let paused = !element.hasAttribute('data-auto')
+  let visible = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const open = (target: HTMLElement) => {
+    for (const column of all) {
+      const on = column === target
+      column.toggleAttribute('data-open', on)
+      column
+        .querySelector('.pds-column-button')
+        ?.setAttribute('aria-expanded', String(on))
+    }
+  }
+  const schedule = () => {
+    clearTimeout(timer)
+    const turning = !paused && visible && !reducedMotion()
+    element.toggleAttribute('data-turning', turning)
+    if (!turning) return
+    timer = setTimeout(() => {
+      const current = all.findIndex((c) => c.hasAttribute('data-open'))
+      open(all[(current + 1) % all.length])
+      schedule()
+    }, TURN_MS)
+  }
+  const setPaused = (next: boolean) => {
+    paused = next
+    pause?.setAttribute('aria-pressed', String(next))
+    schedule()
+  }
+
+  element.style.setProperty('--turn', `${TURN_MS}ms`)
+  const press = (event: Event) => {
+    const column = (event.target as Element).closest<HTMLElement>('.pds-column')
+    if (!column || !all.includes(column)) return
+    // Logos and links inside an open column stay pressable.
+    if ((event.target as Element).closest('.pds-column-body')) return
+    open(column)
+    setPaused(true)
+  }
+  element.addEventListener('click', press)
+  stops.push(() => element.removeEventListener('click', press))
+  if (pause) {
+    const toggle = () => setPaused(!paused)
+    pause.setAttribute('aria-pressed', String(paused))
+    pause.addEventListener('click', toggle)
+    stops.push(() => pause.removeEventListener('click', toggle))
+  }
+  stops.push(
+    onScreen(element, (now) => {
+      visible = now
+      schedule()
+    }),
+    () => clearTimeout(timer),
+  )
+  return () => stops.forEach((stop) => stop())
+}
+
+/** Prints the receipt the first time it is seen, and again when the button with
+ * `data-pds-print` in the same section is pressed. */
+export const receipt: Behavior = (element) => {
+  const again = (
+    element.closest('section') ?? element.parentElement
+  )?.querySelector<HTMLElement>('[data-pds-print]')
+  const print = () => {
+    element.removeAttribute('data-waiting')
+    if (!reducedMotion()) replay(element, 'data-printing')
+  }
+  again?.addEventListener('click', print)
+  if (!reducedMotion() && !element.hasAttribute('data-printed')) {
+    element.setAttribute('data-waiting', '')
+  }
+  const unwatch = onScreen(
+    element,
+    (visible) => {
+      if (!visible || element.hasAttribute('data-printed')) return
+      element.setAttribute('data-printed', '')
+      print()
+    },
+    0.1,
+  )
+  return () => {
+    unwatch()
+    element.removeAttribute('data-waiting')
+    again?.removeEventListener('click', print)
+  }
+}
+
+/** How close to the edge of its section a sticker may come. It tilts further
+ * once it is let go, and its corners would stick out by about this much. */
+const EDGE_PX = 16
+
+/** Slaps the sticker on when it is first seen, and lets a mouse carry it around
+ * its own section. A finger keeps scrolling the page. */
+export const sticker: Behavior = (element) => {
+  let x = 0
+  let y = 0
+  let grab: { x: number; y: number } | null = null
+
+  const down = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return
+    event.preventDefault()
+    grab = { x: event.clientX - x, y: event.clientY - y }
+    element.setPointerCapture(event.pointerId)
+    element.removeAttribute('data-landing')
+    element.setAttribute('data-held', '')
+  }
+  const move = (event: PointerEvent) => {
+    if (!grab) return
+    const box = (
+      element.closest('section') ?? element.parentElement
+    )?.getBoundingClientRect()
+    const me = element.getBoundingClientRect()
+    let nextX = event.clientX - grab.x
+    let nextY = event.clientY - grab.y
+    if (box) {
+      // Where it would sit with no offset at all, so it stays in its section.
+      const left = me.left - x
+      const top = me.top - y
+      nextX = clamp(
+        nextX,
+        box.left + EDGE_PX - left,
+        box.right - EDGE_PX - me.width - left,
+      )
+      nextY = clamp(
+        nextY,
+        box.top + EDGE_PX - top,
+        box.bottom - EDGE_PX - me.height - top,
+      )
+    }
+    x = nextX
+    y = nextY
+    element.style.setProperty('--x', `${x}px`)
+    element.style.setProperty('--y', `${y}px`)
+  }
+  const drop = () => {
+    grab = null
+    element.removeAttribute('data-held')
+  }
+  // Its section has another shape now, so it goes back to where it was stuck.
+  const home = () => {
+    x = 0
+    y = 0
+    element.style.removeProperty('--x')
+    element.style.removeProperty('--y')
+  }
+  addEventListener('resize', home)
+  element.addEventListener('pointerdown', down)
+  element.addEventListener('pointermove', move)
+  element.addEventListener('pointerup', drop)
+  element.addEventListener('pointercancel', drop)
+
+  let landed = reducedMotion() || element.hasAttribute('data-landed')
+  if (!landed) element.setAttribute('data-waiting', '')
+  const unwatch = onScreen(element, (visible) => {
+    if (!visible || landed) return
+    landed = true
+    element.setAttribute('data-landed', '')
+    element.removeAttribute('data-waiting')
+    element.setAttribute('data-landing', '')
+  })
+  return () => {
+    unwatch()
+    element.removeAttribute('data-waiting')
+    removeEventListener('resize', home)
+    element.removeEventListener('pointerdown', down)
+    element.removeEventListener('pointermove', move)
+    element.removeEventListener('pointerup', drop)
+    element.removeEventListener('pointercancel', drop)
+  }
+}
+
+/** Never lets the lower bound win over the upper one, which happens when the
+ * sticker is taller than what holds it. */
+function clamp(value: number, min: number, max: number): number {
+  return max < min ? value : Math.min(max, Math.max(min, value))
+}
+
+/** The Copy button of a code block. Copies what is on screen, without the shell
+ * prompts, and says so for two seconds. */
+export const copy: Behavior = (element) => {
+  const action = element.querySelector<HTMLElement>('.pds-copy')
+  const code = element.querySelector('pre')
+  if (!action || !code) return NOTHING
+  const label = action.textContent
+  const done = action.dataset.done ?? label
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const run = async () => {
+    const text = element.dataset.copy ?? code.textContent
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // Blocked or not focused: select it, so one shortcut finishes the job.
+      getSelection()?.selectAllChildren(code)
+      return
+    }
+    action.textContent = done
+    clearTimeout(timer)
+    timer = setTimeout(() => (action.textContent = label), 2000)
+  }
+  action.addEventListener('click', run)
+  return () => {
+    clearTimeout(timer)
+    action.textContent = label
+    action.removeEventListener('click', run)
+  }
+}
+
+/** The header menu is a native <details>. This adds what those leave out:
+ * Escape closes it, and so does following a link inside it. */
+export const menu: Behavior = (element) => {
+  const close = () => element.removeAttribute('open')
+  const key = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !element.hasAttribute('open')) return
+    close()
+    element.querySelector('summary')?.focus()
+  }
+  const click = (event: Event) => {
+    if ((event.target as Element).closest('a')) close()
+  }
+  document.addEventListener('keydown', key)
+  element.addEventListener('click', click)
+  return () => {
+    document.removeEventListener('keydown', key)
+    element.removeEventListener('click', click)
+  }
+}
+
+const BEHAVIORS = { columns, receipt, sticker, copy, menu } as const
+export type BehaviorName = keyof typeof BEHAVIORS
+
+const running = new WeakMap<Element, Stop>()
+
+/** Starts one behaviour on one element, once. A hydrated component and a page
+ * script can both ask for it. */
+export function startBehavior(name: BehaviorName, element: HTMLElement): Stop {
+  if (running.has(element)) return NOTHING
+  const stop = BEHAVIORS[name](element)
+  const once = () => {
+    if (running.get(element) !== once) return
+    running.delete(element)
+    stop()
+  }
+  running.set(element, once)
+  return once
+}
+
+/** Starts everything marked with `data-pds` under `root`, and returns one
+ * function that stops what this call started. Safe to call again after a
+ * client-side navigation. */
+export function startBehaviors(root: ParentNode = document): Stop {
+  const stops = Array.from(
+    root.querySelectorAll<HTMLElement>('[data-pds]'),
+    (element) => {
+      const name = element.dataset.pds
+      return name && name in BEHAVIORS
+        ? startBehavior(name as BehaviorName, element)
+        : NOTHING
+    },
+  )
+  return () => stops.forEach((stop) => stop())
+}

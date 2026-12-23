@@ -1,0 +1,40 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Terminal only. Green and red mean money and nothing else. */
+@layer components {
+  /* Buy and sell are solid and 40px tall. Ink on the fill in dark, white in
+     light, so both read in all 18 themes. */
+  .pds-button-buy {
+    background: var(--up-fill);
+    color: var(--money-ink);
+  }
+  .pds-button-sell {
+    background: var(--down-fill);
+    color: var(--money-ink);
+  }
+  /* Depth behind the rows of an order book. The number on top stays readable
+     because the wash is thin, never because it is small. */
+  .pds-wash-up {
+    background: var(--up-wash);
+  }
+  .pds-wash-down {
+    background: var(--down-wash);
+  }
+  .pds-up {
+    color: var(--up-text);
+  }
+  .pds-down {
+    color: var(--down-text);
+  }
+
+  /* The third step of depth, after ground and card: inputs and trade tickets.
+     Mixed from the theme's own text colour, because in most of the 18 themes
+     --muted cannot be told apart from --card. */
+  .pds-well {
+    border-radius: calc(var(--radius) * 11 / 12);
+    background: var(--well);
+    color: var(--foreground);
+  }
+}

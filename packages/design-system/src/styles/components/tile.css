@@ -1,0 +1,150 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+@layer components {
+  /* A coloured card with a big heading, one line, and a real picture of the
+     feature bleeding off its bottom right corner. */
+  .pds-wall {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-tile);
+  }
+  .pds-wall > * {
+    grid-column: span var(--span, 6);
+  }
+  @media (max-width: 860px) {
+    .pds-wall > * {
+      grid-column: 1 / -1;
+    }
+  }
+  .pds-tile {
+    position: relative;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: var(--size-tile);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-tile);
+    background: var(--hue, var(--field-iris));
+    color: var(--hue-text, var(--ink));
+    text-align: left;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  :is(button, a).pds-tile {
+    cursor: pointer;
+    transition: transform var(--time-press);
+  }
+  :is(button, a).pds-tile:active {
+    transform: translateY(var(--press));
+  }
+  .pds-tile-title {
+    margin: 0;
+    padding: calc(var(--space-tile-inset) - 4px) var(--space-tile-inset) 0;
+    font: var(--type-tile);
+    letter-spacing: var(--track-tile);
+    text-wrap: balance;
+  }
+  /* Room for the round button in the corner. */
+  .pds-tile:has(> .pds-tile-corner) .pds-tile-title {
+    padding-right: calc(var(--size-round-small) + 26px);
+  }
+  .pds-tile-text {
+    max-width: 342px;
+    margin: 0.65em 0 0;
+    padding: 0 var(--space-tile-inset);
+    font: var(--type-tile-text);
+  }
+  .pds-tile-picture {
+    flex: 1;
+    min-height: 150px;
+    margin: 16px 0 0 var(--space-tile-inset);
+    border-radius: var(--radius-control) 0 0 0;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .pds-tile-picture :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  /* Labels at the bottom of a tile with no picture. */
+  .pds-tile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: auto;
+    padding: 14px var(--space-tile-inset) calc(var(--space-tile-inset) - 2px);
+  }
+  .pds-tag {
+    padding: 4px 8px;
+    border-radius: calc(var(--radius-chip) * 7 / 9);
+    background: var(--field-well);
+    font: 600 12px / 1.2 var(--font-text);
+  }
+  .pds-tile-corner {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-round-small);
+    height: var(--size-round-small);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--field-well);
+    color: inherit;
+    cursor: grab;
+  }
+
+  /* One thing worth stopping for in a long text. Never a warning about money. */
+  .pds-callout {
+    max-width: 760px;
+    margin: 0;
+    padding: var(--space-callout);
+    border-radius: var(--radius-callout) var(--radius-callout)
+      var(--radius-callout) var(--radius-bubble-tail);
+    background: var(--hue, var(--field-iris));
+    color: var(--hue-text, var(--ink));
+    font: var(--type-callout-text);
+  }
+  .pds-callout p {
+    margin: 0;
+  }
+  .pds-callout p + p {
+    margin-top: 0.6em;
+  }
+  .pds-callout-title {
+    margin: 0 0 8px;
+    font: var(--type-callout);
+    letter-spacing: var(--track-callout);
+  }
+
+  /* Real logos, on a white plate at every size and in every theme, so marks
+     from different companies sit together. */
+  .pds-logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-logo);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pds-logo {
+    flex: none;
+    display: block;
+    width: var(--plate, 52px);
+    height: var(--plate, 52px);
+    border-radius: calc(var(--plate, 52px) / 4);
+    background: var(--white);
+    object-fit: cover;
+  }
+}

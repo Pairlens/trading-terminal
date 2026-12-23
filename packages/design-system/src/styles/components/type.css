@@ -1,0 +1,107 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Words. Every size comes from the scenario, so the same class is 170px on the
+   site and 64px at most in the terminal. */
+@layer components {
+  /* A question in a bubble, then the answer. Both go in one heading, so a
+     screen reader hears them together. */
+  .pds-heading {
+    margin: 0;
+  }
+  .pds-bubble {
+    display: block;
+    width: fit-content;
+    max-width: min(100%, 820px);
+    margin: 0;
+    padding: var(--space-bubble);
+    border-radius: var(--radius-bubble) var(--radius-bubble)
+      var(--radius-bubble) var(--radius-bubble-tail);
+    background: var(--ground-bubble);
+    color: var(--ground-bubble-text);
+    font: var(--type-bubble);
+    letter-spacing: var(--track-bubble);
+    text-wrap: balance;
+  }
+  .pds-answer {
+    display: block;
+    margin: 0;
+    font: var(--type-answer);
+    letter-spacing: var(--track-answer);
+    text-wrap: balance;
+  }
+  .pds-answer-largest {
+    font: var(--type-answer-largest);
+    letter-spacing: var(--track-answer-largest);
+  }
+  .pds-bubble + .pds-answer {
+    margin-top: var(--space-after-bubble);
+  }
+
+  .pds-title {
+    margin: 0;
+    font: var(--type-title);
+    letter-spacing: var(--track-title);
+    text-wrap: balance;
+  }
+  .pds-lead {
+    max-width: var(--measure);
+    margin: 0;
+    font: var(--type-lead);
+    text-wrap: pretty;
+  }
+  .pds-heading + .pds-lead {
+    margin-top: var(--space-answer);
+  }
+  .pds-body {
+    margin: 0;
+    font: var(--type-body);
+  }
+  .pds-quiet {
+    color: var(--ground-quiet);
+  }
+
+  /* Read out, not drawn. */
+  .pds-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pds-link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.16em;
+  }
+
+  /* Space Grotesk has no Cyrillic, Thai or CJK. Those headings fall back to a
+     face that breaks when it is squeezed, so they keep the size and the weight
+     and lose the tight tracking and the tight lines. Thai stacks its marks two
+     high and needs still more room between lines. */
+  :is(
+    .pds-bubble,
+    .pds-answer,
+    .pds-title,
+    .pds-ask-text,
+    .pds-tile-title,
+    .pds-callout-title,
+    .pds-switch-name,
+    .pds-step,
+    .pds-facts dt,
+    .pds-faq-question,
+    .pds-column-name,
+    .pds-door-title
+  ):is(:lang(ru), :lang(uk), :lang(th), :lang(zh), :lang(ja), :lang(ko)) {
+    letter-spacing: 0;
+    line-height: var(--line-tall, 1.15);
+  }
+  :lang(th) {
+    --line-tall: 1.4;
+  }
+}
