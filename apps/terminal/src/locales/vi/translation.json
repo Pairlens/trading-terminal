@@ -742,7 +742,7 @@
       "oddsStale": "tỷ lệ đã cũ"
     },
     "oddsStaleTooltip": "Tỷ lệ của sàn chưa được làm mới nên edge so với giá trực tiếp sẽ không có ý nghĩa.",
-    "referenceApproxTooltip": "Thanh toán theo {{source}}. Dấu ≈ đánh dấu mốc tham chiếu đọc từ giờ chứa bản in thanh toán một phút của sàn."
+    "referenceApproxTooltip": "Thanh toán theo {{source}}. Dấu ≈ đánh dấu ước tính đọc từ giá giao ngay lúc cửa sổ mở, hiển thị cho đến khi sàn công bố con số của mình."
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "Hạn mức lỗ hằng ngày, số lệnh, quy mô vị thế và công tắc ngắt khẩn cấp của bạn, chỉnh sửa được ngay tại nơi giao dịch diễn ra",
     "categories": "Mọi danh mục sự kiện cùng số hợp đồng đang hoạt động, để bảng thu hẹp chỉ trong một cú nhấp",
     "eventBoard": "Các thị trường sự kiện đang mở dưới dạng thẻ: câu hỏi, Có và Không tính theo cent, khối lượng, và thời điểm tất toán",
-    "cryptoUpDown": "Các cửa sổ lên hoặc xuống lặp lại của BTC, ETH và SOL trên Kalshi và Polymarket, được định giá theo thị trường giao ngay mà chúng thanh toán",
+    "cryptoUpDown": "Các cửa sổ lên hoặc xuống lặp lại của BTC, ETH và SOL trên Kalshi và Polymarket, được định giá theo giá giao ngay trực tiếp",
     "oddsMovers": "Các hợp đồng có xác suất biến động mạnh nhất hôm nay, mức thay đổi tính theo điểm",
     "resolvingSoon": "Các hợp đồng gần tất toán nhất, sắp xếp theo thời gian còn lại thay vì khối lượng",
     "eventHeader": "Câu hỏi, thời điểm và cách nó tất toán, và xác suất mà thị trường đang định giá ngay lúc này",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Crypto Lên/Xuống",
-        "tagline": "Mọi cửa sổ đang mở, đối chiếu với giá nó thanh toán.",
+        "tagline": "Mọi cửa sổ đang mở, đối chiếu với giá giao ngay trực tiếp.",
         "description": "Các hợp đồng crypto lặp lại của cả hai sàn trong một bảng: Kalshi mở cửa sổ mười lăm phút trên năm tài sản, Polymarket mở theo giờ và theo ngày trên bốn tài sản. Mỗi dòng có giá tham chiếu thanh toán, giá giao ngay trực tiếp, khoảng cách giữa chúng và kết quả mà một khuếch tán không trôi theo biến động thực tế gần đây rút ra từ thời gian còn lại, để tỷ lệ cược có thứ để so sánh.",
         "menuLabel": "Crypto Lên/Xuống"
       },

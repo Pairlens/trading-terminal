@@ -111,18 +111,20 @@ export function kalshiTradeGeoCheck(_slot: PredictionSlot): void {
  */
 const KALSHI_UPDOWN_SERIES: Array<UpDownSeriesSpec> = (
   [
-    ['BTC', 'KXBTC15M', 'BTC-USDT'],
-    ['ETH', 'KXETH15M', 'ETH-USDT'],
-    ['SOL', 'KXSOL15M', 'SOL-USDT'],
-    ['XRP', 'KXXRP15M', 'XRP-USDT'],
-    ['DOGE', 'KXDOGE15M', 'DOGE-USDT'],
+    ['BTC', 'KXBTC15M'],
+    ['ETH', 'KXETH15M'],
+    ['SOL', 'KXSOL15M'],
+    ['XRP', 'KXXRP15M'],
+    ['DOGE', 'KXDOGE15M'],
   ] as const
-).map(([asset, ticker, spotPair]) => ({
+).map(([asset, ticker]) => ({
   asset,
   // What a terminal QUOTES beside the odds, not what Kalshi settles on: the
-  // venue settles on a CF Benchmarks index, which no exchange lists and which
-  // tracks this pair to well inside a fifteen-minute range.
-  spotPair,
+  // venue settles on a CF Benchmarks index, which no exchange lists. The index
+  // is in US dollars, so this is too. Over forty windows of each asset on
+  // 2026-12-23 USDT prices opened 10 to 12 basis points above the target and
+  // Kraken's dollar prices within 3.
+  spotPair: `${asset}-USD`,
   horizon: '15m' as const,
   settlementSource: 'CF Benchmarks RTI',
   scope: { series_ticker: ticker },

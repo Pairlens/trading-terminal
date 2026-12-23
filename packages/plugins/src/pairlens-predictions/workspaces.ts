@@ -392,7 +392,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     context: 'discovery',
     routeMenu: true,
     icon: 'Timer',
-    tagline: 'Every open window, against the tape it settles on.',
+    tagline: 'Every open window, against the live spot price.',
     description:
       'The recurring crypto contracts on both venues in one table: Kalshi opens a fifteen-minute window on five assets, Polymarket an hourly and a daily one on four. Each row carries the settlement reference, live spot, the distance between them and what a driftless diffusion at recent realized volatility makes of the time remaining, so the odds have something to be compared against. Needs a prediction venue; the spot columns need any CEX connector.',
     facets: {

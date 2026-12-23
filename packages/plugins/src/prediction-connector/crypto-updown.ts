@@ -13,16 +13,22 @@
  * fans out over it, and the union comes back as ordinary events carrying the
  * one extra thing a scanner needs: `upDown`.
  *
- * Three facts shape the classifier, all measured against both live APIs on
- * 2026-08-20:
+ * Three facts shape the classifier, measured against both live APIs on
+ * 2026-08-20, the first one again on 2026-12-23:
  *
- * - **The reference price is published on one venue and described on the
- *   other.** Kalshi states it as `floor_strike` ("Target Price: $69,506.94")
- *   and settles on the CF Benchmarks index. Polymarket states a CANDLE — "the
- *   open price for the BTC/USDT 1 hour candle that begins on the time and date
- *   specified in the title", resolution source Binance — and no number at all.
- *   So the meta carries a basis rather than a number, and a terminal holding a
- *   Binance feed reads the second case itself.
+ * - **Both venues publish the reference price, one of them late.** Kalshi
+ *   states it as `floor_strike` ("Target Price: $69,506.94") from the moment
+ *   the window is listed. Polymarket settles on Chainlink's 60-second average
+ *   and publishes the opening one as `eventMetadata.priceToBeat` AFTER the
+ *   window opens (22 seconds into a five-minute one, two minutes into an
+ *   hourly one), so a window that has just opened, or has not opened yet,
+ *   carries no number. The meta therefore carries a basis: the venue's number
+ *   when there is one, and until then a candle the terminal can read as an
+ *   estimate.
+ * - **The settlement source is read, not remembered.** Polymarket moved these
+ *   contracts from a Binance candle to Chainlink in 2026, and a source written
+ *   down here went on naming Binance to people trading them. The market states
+ *   its own `resolutionSource`, so that wins over whatever the series says.
  * - **Kalshi does not price its outcomes on this path.** ccxt's
  *   `parseEventToMarkets` leaves the outcome `price` undefined on a Kalshi
  *   market even where the venue payload carries `last_price_dollars` and both
@@ -55,10 +61,13 @@ import type { PredictionExchangeLike } from './types'
 export type UpDownSeriesSpec = {
   /** Base asset the contract settles on. */
   asset: string
-  /** Dash-form pair the SETTLEMENT SOURCE quotes — see `PredictionUpDown`. */
+  /** Spot pair quoted beside the odds — see `PredictionUpDown`. */
   spotPair: string
   horizon: PredictionUpDownHorizon
-  /** What the venue names as the source of truth, for display. */
+  /**
+   * What the venue names as the source of truth, for display. Only the
+   * fallback: a market that states its own source is believed over this.
+   */
   settlementSource: string
   /** Venue-native scope, forwarded verbatim to the venue's series fetch. */
   scope: Record<string, unknown>
@@ -138,14 +147,19 @@ export function classifyUpDown(
   const close = closesMs ?? market.endMs ?? summary.endMs
   if (close === undefined) return null
 
-  const opens = isoMs(info['open_time']) ?? close - spec.windowMs
+  // The venue's own instant where it states one. Backing off the close is an
+  // hour out on the daily window that spans a clock change.
+  const opens =
+    isoMs(info['open_time']) ??
+    isoMs(info['eventStartTime']) ??
+    close - spec.windowMs
 
   const [first, second] = market.outcomes
   const firstIsUp = sideOf(first.label) !== 'down'
   const upSummary = firstIsUp ? first : second
   const downSummary = firstIsUp ? second : first
 
-  const strike = positive(info['floor_strike'])
+  const strike = publishedReference(raw, info)
   const basis: PredictionUpDownReferenceBasis =
     strike !== undefined ? 'venue' : spec.referenceBasis
   // A reference nobody can read is not a reference, in either direction: a
@@ -160,7 +174,7 @@ export function classifyUpDown(
   return {
     asset: spec.asset,
     spotPair: spec.spotPair,
-    settlementSource: spec.settlementSource,
+    settlementSource: statedSource(info) ?? spec.settlementSource,
     horizon: spec.horizon,
     opensMs: opens,
     closesMs: close,
@@ -233,13 +247,53 @@ function mid(bid: number | undefined, ask: number | undefined) {
 /** The venue payload of the event's first market, or an empty record. */
 function marketInfo(raw: Record<string, unknown>): Record<string, unknown> {
   const markets = raw['markets']
-  if (!Array.isArray(markets) || markets.length === 0) return {}
-  const first = markets[0]
-  if (typeof first !== 'object' || first === null) return {}
-  const info = (first as Record<string, unknown>)['info']
-  return typeof info === 'object' && info !== null
-    ? (info as Record<string, unknown>)
+  if (!Array.isArray(markets)) return {}
+  return record(record(markets[0])['info'])
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+    ? (value as Record<string, unknown>)
     : {}
+}
+
+/**
+ * The settlement reference as a number, when the venue has published one.
+ *
+ * Kalshi puts it on the market, Polymarket on the EVENT's metadata once the
+ * window has opened.
+ */
+function publishedReference(
+  raw: Record<string, unknown>,
+  info: Record<string, unknown>,
+): number | undefined {
+  const metadata = record(record(raw['info'])['eventMetadata'])
+  return positive(info['floor_strike']) ?? positive(metadata['priceToBeat'])
+}
+
+/** `data.chain.link/streams/btc-usd-twap-60s-streams`: base, quote, window. */
+const CHAINLINK_STREAM =
+  /^data\.chain\.link\/streams\/([a-z0-9]+)-([a-z]+)(?:-twap-(\d+s))?\b/
+
+/**
+ * The settlement source the market itself states, or undefined.
+ *
+ * Polymarket publishes it as a URL. A Chainlink stream is spelled out, because
+ * which stream it is decides the contract: the 60-second average and the spot
+ * price of the same pair are two numbers. Any other address is named by its
+ * host, which is less than a trader would like and still true, where a guess
+ * from the series would not be.
+ */
+function statedSource(info: Record<string, unknown>): string | undefined {
+  const stated = info['resolutionSource']
+  if (typeof stated !== 'string') return undefined
+  const address = /^https?:\/\/(?:www\.)?(\S+)$/.exec(stated.trim())?.[1]
+  if (!address) return undefined
+  const stream = CHAINLINK_STREAM.exec(address)
+  if (!stream) return address.split('/')[0]
+  const [, base, quote, twap] = stream
+  const pair = `${base}/${quote}`.toUpperCase()
+  return `Chainlink ${pair}${twap ? ` ${twap} TWAP` : ''}`
 }
 
 /**

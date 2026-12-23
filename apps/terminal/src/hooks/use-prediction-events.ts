@@ -13,7 +13,7 @@
  * resolver that silently fell through to another venue would hide it.
  */
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { isPlatformRestrictedError } from '@pairlens/market-engine/errors'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
@@ -39,6 +39,12 @@ import { predictionPluginsFor } from '@/lib/venues/venue-plugins'
  */
 const EVENTS_LIMIT = 100
 
+/** How often an open board re-reads its odds. */
+const EVENTS_REFETCH_MS = 60_000
+
+/** How long a venue's last answer stands in for one that failed to refresh. */
+const HOLD_LAST_ANSWER_MS = 5 * 60_000
+
 export type PredictionVenue = {
   plugin: PluginInstance
   market: string
@@ -53,6 +59,31 @@ export type PredictionVenueResult = {
   error: string | null
   /** The venue cannot answer from a browser build at all. */
   desktopOnly: boolean
+  /** When the venue answered, in ms. Absent on a refusal. */
+  fetchedAt?: number
+}
+
+/**
+ * One failed refresh must not empty a board that was full a minute ago.
+ *
+ * A refusal is a result here rather than a rejection, so react-query would
+ * happily replace a venue's hundred events with none. Its last answer stays
+ * instead, but only for a few minutes: past that the odds are old enough that
+ * the refusal is the honest thing to show.
+ */
+export function holdLastAnswers(
+  next: Array<PredictionVenueResult>,
+  previous: Array<PredictionVenueResult> | undefined,
+  now: number,
+): Array<PredictionVenueResult> {
+  return next.map((result) => {
+    if (!result.error) return result
+    const last = previous?.find((p) => p.market === result.market)
+    return last?.fetchedAt !== undefined &&
+      now - last.fetchedAt < HOLD_LAST_ANSWER_MS
+      ? last
+      : result
+  })
 }
 
 export function usePredictionVenues(): Array<PredictionVenue> {
@@ -88,16 +119,21 @@ export function usePredictionEvents({
   category,
   limit = EVENTS_LIMIT,
 }: PredictionEventsOptions) {
+  const queryClient = useQueryClient()
   const markets = venues
     .map((v) => v.market)
     .sort()
     .join(',')
+  const queryKey = ['prediction-events', markets, query, category, limit]
+  // The browse only. Kalshi answers a search with one request per event it
+  // found, which is fine once and not fine every minute.
+  const polls = query === ''
 
   return useQuery({
-    queryKey: ['prediction-events', markets, query, category, limit],
+    queryKey,
     queryFn: async (): Promise<Array<PredictionVenueResult>> => {
       const country = getCountrySetting()
-      return Promise.all(
+      const results = await Promise.all(
         venues.map(async ({ plugin, market, label }) => {
           try {
             const response = (await plugin.execute({
@@ -121,6 +157,7 @@ export function usePredictionEvents({
               events: Array.isArray(response?.events) ? response.events : [],
               error: null,
               desktopOnly: false,
+              fetchedAt: Date.now(),
             }
           } catch (err) {
             return {
@@ -137,12 +174,20 @@ export function usePredictionEvents({
           }
         }),
       )
+      return holdLastAnswers(
+        results,
+        queryClient.getQueryData<Array<PredictionVenueResult>>(queryKey),
+        Date.now(),
+      )
     },
     enabled: venues.length > 0,
     // Event boards move on the scale of minutes, not ticks; the outcome prices
     // on a card are a browse aid, and a chart is one click away for the real
-    // thing.
-    staleTime: 60_000,
+    // thing. React Query parks the interval while the document is hidden, so
+    // coming back to a stale board refreshes it at once.
+    refetchInterval: polls ? EVENTS_REFETCH_MS : false,
+    refetchOnWindowFocus: polls,
+    staleTime: EVENTS_REFETCH_MS - 5_000,
     gcTime: 10 * 60_000,
   })
 }

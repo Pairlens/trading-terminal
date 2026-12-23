@@ -280,11 +280,11 @@ export type PredictionEventSummary = {
 // window on five assets, Polymarket an hourly and a daily one on four. They
 // are the busiest thing either venue lists and they are the one prediction
 // product a crypto terminal can price better than the venue's own site, because
-// the terminal already streams the spot market the contract settles against.
+// the terminal already streams the asset's spot market.
 //
 // A connector that recognises one of its own recurring contracts attaches this
 // to the event. Nothing downstream parses a title: the venue knows which series
-// it asked for, so the asset, the window and the settlement source are stated
+// it asked for, so the asset and the window are stated
 // rather than inferred.
 
 /** How often a recurring up/down contract opens a new window. */
@@ -305,10 +305,10 @@ export type PredictionUpDownLeg = {
 /**
  * Where the price a contract settles against comes from.
  *
- * `venue` means the number is published and sits in `referencePrice` — Kalshi
- * states the target on the market itself. `candle-open` means the venue named
- * a candle instead of a number, so the reference is the open of the `spotPair`
- * candle beginning at `opensMs` and the terminal has to read it.
+ * `venue` means the number is published and sits in `referencePrice`: Kalshi
+ * states the target on the market itself, Polymarket shortly after the window
+ * opens. `candle-open` means there is no number yet, so the terminal reads the
+ * open of the `spotPair` candle beginning at `opensMs` in its place.
  */
 export type PredictionUpDownReferenceBasis = 'venue' | 'candle-open'
 
@@ -316,12 +316,13 @@ export type PredictionUpDown = {
   /** Base asset the contract settles on: 'BTC', 'ETH', 'SOL'. */
   asset: string
   /**
-   * Dash-form spot pair the venue settles against.
+   * Dash-form spot pair a terminal should quote beside the odds.
    *
-   * The pair the SETTLEMENT SOURCE quotes, never one the prediction venue
-   * lists: Polymarket names Binance BTC/USDT in its own rules, and Kalshi
-   * settles on a CF Benchmarks index that tracks the same market. It is what a
-   * terminal should quote beside the odds.
+   * An exchange pair, never one the prediction venue lists, and never the
+   * settlement source itself: Polymarket settles on a Chainlink average and
+   * Kalshi on a CF Benchmarks index, neither of which an exchange trades. The
+   * quote currency matters, because USDT and USD drift apart by more than a
+   * short window moves.
    */
   spotPair: string
   /** What the venue publishes as its settlement source, for display. */
@@ -334,14 +335,12 @@ export type PredictionUpDown = {
   /** The settlement reference, when the venue publishes the number itself. */
   referencePrice?: number
   referenceBasis: PredictionUpDownReferenceBasis
-  /** Timeframe of the settlement candle, when the basis is `candle-open`. */
+  /** Timeframe of the candle to read, when the basis is `candle-open`. */
   referenceTimeframe?: string
   /**
-   * False when the candle named here only CONTAINS the venue's reference
-   * rather than being it. Polymarket's daily contract settles on a one-minute
-   * close at noon ET and the terminal reads the hour that starts there, so the
-   * number is right to within a minute of tape and must not be printed as
-   * exact.
+   * False when the reference is the terminal's estimate rather than the venue's
+   * own number, in which case it must not be printed as exact. A Polymarket
+   * window reads false until its opening Chainlink average is published.
    */
   referenceExact: boolean
   /** Venue market the two legs trade on. */

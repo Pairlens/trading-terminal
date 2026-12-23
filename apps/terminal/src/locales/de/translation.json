@@ -742,7 +742,7 @@
       "oddsStale": "Quoten veraltet"
     },
     "oddsStaleTooltip": "Die Quoten der Börse wurden nicht aktualisiert, ein Edge gegen einen Live-Kurs wäre bedeutungslos.",
-    "referenceApproxTooltip": "Wird auf {{source}} abgerechnet. Das ≈ markiert eine Referenz aus der Stunde, die den Ein-Minuten-Abrechnungsprint der Börse enthält."
+    "referenceApproxTooltip": "Wird auf {{source}} abgerechnet. Das ≈ markiert eine Schätzung aus dem Spotkurs bei Öffnung des Fensters, bis die Börse ihren eigenen Wert veröffentlicht."
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "Dein Tageslimit für Verluste, Trade-Anzahl, Positionsgröße und Notausschalter, editierbar dort, wo der Trade passiert",
     "categories": "Jede Event-Kategorie mit einer laufenden Kontraktzahl, sodass sich das Board mit einem Klick eingrenzt",
     "eventBoard": "Laufende Event-Märkte als Karten: die Frage, Ja und Nein in Cent, Volumen, und wann sie abgerechnet werden",
-    "cryptoUpDown": "Die wiederkehrenden Auf-oder-Ab-Fenster für BTC, ETH und SOL auf Kalshi und Polymarket, bewertet gegen den Spotmarkt, auf dem sie abrechnen",
+    "cryptoUpDown": "Die wiederkehrenden Auf-oder-Ab-Fenster für BTC, ETH und SOL auf Kalshi und Polymarket, bewertet gegen den Live-Spotkurs",
     "oddsMovers": "Die Kontrakte, deren Wahrscheinlichkeit sich heute am stärksten bewegt hat, mit der Bewegung in Punkten",
     "resolvingSoon": "Kontrakte kurz vor der Abrechnung, sortiert nach der Uhr statt nach Volumen",
     "eventHeader": "Die Frage, wann und wie sie abgerechnet wird, und die Wahrscheinlichkeit, die der Markt gerade einpreist",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Krypto Auf/Ab",
-        "tagline": "Jedes offene Fenster, gegen den Kurs, auf dem es abrechnet.",
+        "tagline": "Jedes offene Fenster, gegen den Live-Spotkurs.",
         "description": "Die wiederkehrenden Krypto-Kontrakte beider Börsen in einer Tabelle: Kalshi eröffnet alle fünfzehn Minuten ein Fenster auf fünf Assets, Polymarket ein stündliches und ein tägliches auf vier. Jede Zeile trägt die Abrechnungsreferenz, den Live-Spotkurs, den Abstand dazwischen und das, was eine driftfreie Diffusion mit der zuletzt realisierten Volatilität aus der Restlaufzeit macht. So haben die Quoten etwas, woran sie gemessen werden können.",
         "menuLabel": "Krypto Auf/Ab"
       },

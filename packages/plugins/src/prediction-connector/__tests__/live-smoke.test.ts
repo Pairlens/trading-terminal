@@ -29,6 +29,7 @@ import {
 import { createPredictionConnectorPlugin } from '../index'
 import { memoryStorage } from './fake-exchange'
 import type { PredictionVenueConfig } from '../types'
+import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types'
 
 const LIVE = process.env['PAIRLENS_LIVE_TESTS'] === '1'
 
@@ -202,4 +203,86 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
       }
     }, 180_000)
   }
+
+  it('polymarket: every up/down series still settles where we say', async () => {
+    // Regression: the venue moved all eight from Binance candles to a Chainlink
+    // average, and the terminal went on naming Binance to people trading them.
+    const plugin = createPredictionConnectorPlugin(
+      polymarketPredictionVenue,
+      polymarketMarketConnectorManifest,
+      { outcomeStorage: memoryStorage() },
+    )
+    try {
+      const { events } = (await plugin.execute({
+        capability: 'market-data:events',
+        params: { preset: 'crypto-updown' },
+        context: {
+          pair: '',
+          market: 'polymarket',
+          timeframe: '',
+          mode: 'paper',
+          country: 'DE',
+        },
+      })) as PredictionEventsResponse
+      for (const spec of polymarketPredictionVenue.cryptoUpDown!.series) {
+        const label = `${spec.asset} ${spec.horizon}`
+        // Soonest first, so this is the window that is trading.
+        const live = events.find(
+          ({ upDown }) =>
+            upDown?.asset === spec.asset && upDown.horizon === spec.horizon,
+        )?.upDown
+        expect(live, `${label} has an open window`).toBeDefined()
+        expect(live!.settlementSource, label).toBe(spec.settlementSource)
+        // Not a placeholder for a window that opens tomorrow.
+        expect(live!.opensMs, `${label} is trading`).toBeLessThan(Date.now())
+        // The opening price lands about two minutes in; ten allows for a slow one.
+        if (Date.now() - live!.opensMs > 10 * 60_000) {
+          expect(live!.referenceBasis, `${label} price to beat`).toBe('venue')
+        }
+      }
+    } finally {
+      await plugin.destroy?.()
+    }
+  }, 60_000)
+
+  it('polymarket: positions come back named, with a key that opens', async () => {
+    // Nobody holds the key to this address, but it has been sent contracts, so
+    // it reads as an account without using anyone's. Reading positions signs
+    // nothing; the private key only has to exist for the slot to build.
+    const plugin = createPredictionConnectorPlugin(
+      polymarketPredictionVenue,
+      polymarketMarketConnectorManifest,
+      { outcomeStorage: memoryStorage() },
+    )
+    try {
+      await plugin.initialize?.({
+        walletId: 'w1',
+        address: `0x${'1'.padStart(40, '0')}`,
+        getPrivateKey: async () => `0x${'1'.repeat(64)}`,
+      })
+      const result = (await plugin.execute({
+        capability: 'trading:positions',
+        params: { credentialId: 'w1' },
+        context: {
+          pair: '',
+          market: 'polymarket',
+          timeframe: '',
+          mode: 'live',
+          country: 'DE',
+        },
+      })) as {
+        positions: Array<{ pairKey: string; marketTitle: string }>
+        error?: string
+      }
+      expect(result.error).toBeUndefined()
+      expect(result.positions.length).toBeGreaterThan(0)
+      for (const position of result.positions) {
+        // Digits alone mean the row fell back to its token id.
+        expect(position.pairKey).toMatch(/[A-Z]/)
+        expect(position.marketTitle.length).toBeGreaterThan(0)
+      }
+    } finally {
+      await plugin.destroy?.()
+    }
+  }, 60_000)
 })

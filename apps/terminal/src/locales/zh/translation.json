@@ -742,7 +742,7 @@
       "oddsStale": "赔率已过期"
     },
     "oddsStaleTooltip": "该平台的赔率尚未刷新，与实时价格比较得出的 edge 没有意义。",
-    "referenceApproxTooltip": "按 {{source}} 结算。≈ 表示该参考价读自包含平台一分钟结算成交价的那个小时。"
+    "referenceApproxTooltip": "按 {{source}} 结算。≈ 表示窗口开启时从现货价格读取的估算值，在平台公布其自身数值之前显示。"
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "每日亏损上限、交易笔数、仓位规模和紧急停止开关，就在交易发生的地方直接编辑",
     "categories": "所有事件分类均附带实时合约数量，一键即可缩小看板范围",
     "eventBoard": "以卡片形式展示进行中的事件市场：问题、以美分计价的 Yes 和 No、成交量与结算时间",
-    "cryptoUpDown": "Kalshi 与 Polymarket 上循环开出的 BTC、ETH、SOL 涨跌窗口，按其结算所用的现货市场定价",
+    "cryptoUpDown": "Kalshi 与 Polymarket 上循环开出的 BTC、ETH、SOL 涨跌窗口，按实时现货价格定价",
     "oddsMovers": "今天概率变动最大的合约，变动幅度以点数表示",
     "resolvingSoon": "按结算时间而非成交量排序，展示最接近结算的合约",
     "eventHeader": "问题内容、结算的时间与方式，以及市场当前定价的概率",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "加密涨跌",
-        "tagline": "每个未结算窗口，都对着它结算所用的价格。",
+        "tagline": "每个未结算窗口，都对着实时现货价格。",
         "description": "把两家平台循环开出的加密合约放进一张表：Kalshi 在五个币种上开十五分钟窗口，Polymarket 在四个币种上开小时和日窗口。每一行都带着结算基准、实时现货、两者之间的距离，以及近期已实现波动率下的无漂移扩散从剩余时间中得出的概率，让赔率有了可比对象。",
         "menuLabel": "加密涨跌"
       },
