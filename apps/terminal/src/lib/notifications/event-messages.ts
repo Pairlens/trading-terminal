@@ -70,11 +70,9 @@ export function registerEventMessages(): void {
     registerStepType({
       ...priceAlert,
       formatMessage: (data, payload) => ({
+        // The news first: a lock screen and a message both cut the second line.
         title: i18n.t('notifications.messages.priceAlert.title', {
           pair: String(payload.pair ?? UNKNOWN_PAIR()),
-        }),
-        body: i18n.t('notifications.messages.priceAlert.body', {
-          pair: String(payload.pair ?? ''),
           direction: optionLabel(
             'price-alert',
             'direction',
@@ -82,7 +80,9 @@ export function registerEventMessages(): void {
             '',
           ),
           price: String(data.price),
-          current: String(payload.price ?? '—'),
+        }),
+        body: i18n.t('notifications.messages.priceAlert.body', {
+          current: String(payload.price ?? '?'),
         }),
         severity: 'info',
       }),

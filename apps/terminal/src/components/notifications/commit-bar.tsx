@@ -3,7 +3,6 @@
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Check, Eye, RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -16,6 +15,7 @@ import {
 import { validateRule } from '@pairlens/notification-engine/validator'
 
 import { DiffPanel } from './diff-panel'
+import { ABOUT, toast } from '@/lib/messages'
 import { useNotificationStore } from '@/stores/notification-store'
 import { syncWebhookHostGrants } from '@/lib/notifications/webhook-grants'
 import { reloadForGrants } from '@/lib/plugins/network-grants'
@@ -75,7 +75,10 @@ export function CommitBar({ hasCycles, onBeforeCommit }: CommitBarProps) {
     // Ensure all canvas state is synced to store before committing
     onBeforeCommit?.()
     commitDraft()
-    toast.success(t('notifications.builder.commitBar.saved'))
+    toast.success(
+      t('notifications.builder.commitBar.saved'),
+      ABOUT.notifications,
+    )
 
     // On desktop a webhook host has to be added to the CSP allowlist or the
     // delivery fetch is blocked outright. Do it from the committed rules, and
@@ -88,6 +91,7 @@ export function CommitBar({ hasCycles, onBeforeCommit }: CommitBarProps) {
             hosts: outcome.hosts.join(', '),
           }),
           {
+            ...ABOUT.notifications,
             duration: 10_000,
             action: {
               label: t('notifications.builder.commitBar.reload'),

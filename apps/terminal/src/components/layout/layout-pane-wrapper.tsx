@@ -175,6 +175,7 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
                 grab. A pane that titles itself shows its name only until it
                 has something to say. */}
             <span
+              data-message-home={`pane:${paneType}`}
               className={cn(
                 'min-w-0 shrink cursor-grab truncate text-[12.5px] leading-5 font-medium tracking-[-0.005em] select-none active:cursor-grabbing',
                 ownsTitle && 'hidden peer-empty/title:block',

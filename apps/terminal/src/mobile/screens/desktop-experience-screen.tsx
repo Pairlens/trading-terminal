@@ -39,12 +39,12 @@ import {
   Workflow,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { FullScreenOverlay } from '../primitives/full-screen-overlay'
 import { PRESS } from '../primitives/press'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { toast } from '@/lib/messages'
 import { useAffiliate } from '@/hooks/use-affiliate'
 import { track } from '@/lib/analytics-events'
 import { terminalLink } from '@/lib/referral'

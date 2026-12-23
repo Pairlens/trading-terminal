@@ -30,7 +30,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import {
   ArrowLeft,
   Check,
@@ -69,6 +68,7 @@ import type { FormEvent, ReactNode } from 'react'
 import type { AiProviderRow } from './use-ai-connect'
 import type { AiSetupTarget } from '@/stores/ai-setup-store'
 import type { ByokCapability } from '@/lib/plugins/byok-providers'
+import { ABOUT, toast } from '@/lib/messages'
 import { PluginBrandTile } from '@/components/plugins/plugin-icon'
 import { ConfigFieldInput } from '@/components/config-field-input'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
@@ -508,7 +508,10 @@ export function AiConnectDialog({
           queryKey: queryKeys.pluginStates(),
         })
         connectedRef.current = true
-        toast.success(t('aiProviders.connectedToast', { provider }))
+        toast.success(
+          t('aiProviders.connectedToast', { provider }),
+          ABOUT.assistant,
+        )
         close()
       } catch (err) {
         // A config that can never work fails here, in `initialize`.

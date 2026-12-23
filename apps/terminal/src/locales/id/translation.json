@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "Order terkunci karena pelanggaran batas risiko. Buka kunci di Pengaturan > Manajemen Risiko.",
     "buyOrdersLockedRiskLimit": "Order beli terkunci karena pelanggaran batas risiko. Buka kunci di Pengaturan > Manajemen Risiko.",
     "positionSizeExceeded": "Order diblokir oleh batas risiko: posisi mencapai {{ratioPct}}% dari portofolio Anda, melebihi batas maksimum {{maxPositionSize}}%. Sesuaikan di Pengaturan > Manajemen Risiko.",
-    "sessionExpired": "Sesi Anda telah berakhir. Silakan masuk kembali.",
     "startFromTemplate": "Mulai dari template",
     "chips": {
       "osNotification": "Notifikasi Sistem",

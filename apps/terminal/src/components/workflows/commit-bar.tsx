@@ -3,7 +3,6 @@
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Check, Eye, RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -16,6 +15,7 @@ import {
 import { validateWorkflow } from '@pairlens/workflow-engine/validator'
 
 import { DiffPanel } from './diff-panel'
+import { ABOUT, toast } from '@/lib/messages'
 import { useWorkflowStore } from '@/stores/workflow-store'
 
 type CommitBarProps = {
@@ -71,7 +71,7 @@ export function CommitBar({ hasCycles, onBeforeCommit }: CommitBarProps) {
     // Ensure all canvas state is synced to store before committing
     onBeforeCommit?.()
     commitDraft()
-    toast.success(t('workflows.commitBar.saveSuccess'))
+    toast.success(t('workflows.commitBar.saveSuccess'), ABOUT.workflows)
   }
 
   return (

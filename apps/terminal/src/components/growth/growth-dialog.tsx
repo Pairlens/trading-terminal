@@ -17,7 +17,6 @@
  */
 
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
@@ -29,6 +28,7 @@ import {
 import { cn } from '@pairlens/ui/lib/utils'
 
 import type { GrowthActionId } from '@/lib/growth/growth-prompt'
+import { toast } from '@/lib/messages'
 import { GrowthStatueScene } from '@/components/growth/growth-statue'
 import { useGrowthPrompt } from '@/hooks/use-growth-prompt'
 import { openExternalUrl } from '@/lib/platform'

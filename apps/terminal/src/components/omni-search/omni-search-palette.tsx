@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import {
   Command,
@@ -31,6 +30,7 @@ import {
 import { SearchFooter } from './search-footer'
 import { useOmniSearchResults } from './use-omni-search-results'
 import type { OmniSearchCategory, OmniSearchResult } from './omni-search-types'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { useSwitchVenue } from '@/hooks/use-switch-venue'
 import { useWorkflowStore } from '@/stores/workflow-store'

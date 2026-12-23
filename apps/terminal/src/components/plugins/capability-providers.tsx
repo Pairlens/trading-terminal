@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { ChevronRight, CircleAlert, Pin, RotateCcw, Store } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -30,6 +29,7 @@ import type {
   PluginCapabilityDeclaration,
   PluginInstance,
 } from '@pairlens/plugin-system'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 
 import { usePairlens } from '@/lib/pairlens-provider'

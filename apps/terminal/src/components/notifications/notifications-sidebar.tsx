@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -39,6 +38,7 @@ import { NewAlertDialog } from './new-alert-dialog'
 import { NotificationActivityList } from './notification-activity'
 import { NotificationHistorySheet } from './notification-history-sheet'
 import { useSimpleAlertView } from './use-simple-alert-view'
+import { ABOUT, toast } from '@/lib/messages'
 import { askAssistant } from '@/stores/assistant-store'
 import { sendTestNotification } from '@/lib/notifications/test-fire'
 import { useNotificationStore } from '@/stores/notification-store'
@@ -350,7 +350,10 @@ function BindingsPanel({ ruleId }: { ruleId: string }) {
     const m = market.trim().toLowerCase()
     if (!p || !m) return
     if (ruleBindings.some((b) => b.pair === p && b.market === m)) {
-      toast.info(t('notifications.builder.sidebar.pairAlreadyBound'))
+      toast.info(
+        t('notifications.builder.sidebar.pairAlreadyBound'),
+        ABOUT.notifications,
+      )
       return
     }
     addBinding(ruleId, p, m)
@@ -368,6 +371,7 @@ function BindingsPanel({ ruleId }: { ruleId: string }) {
       )
       if (outcome.ok) {
         toast.success(t('notifications.builder.sidebar.testSent'), {
+          ...ABOUT.notifications,
           description: outcome.detail,
         })
       } else {

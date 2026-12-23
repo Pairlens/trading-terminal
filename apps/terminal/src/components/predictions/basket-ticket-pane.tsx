@@ -31,7 +31,6 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { ShoppingBasket, X } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
@@ -39,6 +38,8 @@ import { Input } from '@pairlens/ui/components/ui/input'
 
 import type { PredictionEventContext } from '@/hooks/use-prediction-event'
 import type { PredictionRunner } from '@/lib/predictions/race'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { OrderButton } from '@/components/terminal/order-button/order-button'
@@ -173,6 +174,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
   )
 
   const submit = async (): Promise<boolean> => {
+    clearOrderTrouble()
     if (!account || placeable.length === 0 || submitting) return false
     setSubmitting(true)
     const placed: Array<string> = []
@@ -192,14 +194,15 @@ function Basket({ context }: { context: PredictionEventContext }) {
           analyticsSource: 'basket',
         })
         if (!result.success) {
-          toast.error(t('basketTicket.partialTitle'), {
-            description: t('basketTicket.partialBody', {
+          orderTrouble(
+            t('basketTicket.partialTitle'),
+            t('basketTicket.partialBody', {
               placed: placed.length,
               total: placeable.length,
               outcome: leg.label,
               reason: result.error ?? t('common.unknownError'),
             }),
-          })
+          )
           return false
         }
         placed.push(leg.pairKey)
@@ -209,7 +212,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
       })
       return true
     } catch (err) {
-      toast.error(t('basketTicket.failedTitle'), { description: String(err) })
+      orderTrouble(t('basketTicket.failedTitle'), String(err))
     } finally {
       // Whatever filled leaves the basket, whether the run finished or not:
       // a retry after a rejection must never re-place an order that already

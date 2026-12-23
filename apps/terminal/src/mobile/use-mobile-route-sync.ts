@@ -33,7 +33,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import {
   marketRefToPath,
   normalizeInstrumentId,
@@ -49,6 +48,7 @@ import {
 import { isShellPath } from './lib/shell-path'
 import { getInitialViewportMode } from './use-viewport-mode'
 import type { MarketRef } from '@pairlens/shared/market-ref'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 
 /** Routes the phone deliberately does not carry. */

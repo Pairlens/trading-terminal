@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "由於觸發風險限額,訂單已被鎖定。請在設定 > 風險管理中解鎖。",
     "buyOrdersLockedRiskLimit": "由於觸發風險限額,買單已被鎖定。請在設定 > 風險管理中解鎖。",
     "positionSizeExceeded": "訂單因風險限額被阻止:該倉位佔投資組合的 {{ratioPct}}%,超過你設定的 {{maxPositionSize}}% 上限。請在設定 > 風險管理中調整。",
-    "sessionExpired": "你的工作階段已過期。請重新登入。",
     "startFromTemplate": "從範本開始",
     "chips": {
       "osNotification": "系統通知",

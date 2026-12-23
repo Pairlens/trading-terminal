@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "Les ordres sont verrouillés suite au dépassement d’une limite de risque. Déverrouillez-les dans Paramètres > Gestion du risque.",
     "buyOrdersLockedRiskLimit": "Les achats sont verrouillés suite au dépassement d’une limite de risque. Déverrouillez-les dans Paramètres > Gestion du risque.",
     "positionSizeExceeded": "Ordre bloqué par la limite de risque : la position représente {{ratioPct}} % de votre portefeuille, au-delà de votre maximum de {{maxPositionSize}} %. Ajustez cela dans Paramètres > Gestion du risque.",
-    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "startFromTemplate": "Partir d'un modèle",
     "chips": {
       "osNotification": "Notification système",

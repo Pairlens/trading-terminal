@@ -15,12 +15,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Bot } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { StarterEmptyState } from '../starter-empty-state'
 import { AssistantCta } from '../assistant/assistant-cta'
 import { applyBotTemplate, botTemplates } from './bot-templates'
 import type { StarterTemplate } from '../starter-empty-state'
+import { toast } from '@/lib/messages'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useBotsStore } from '@/stores/bots-store'
 

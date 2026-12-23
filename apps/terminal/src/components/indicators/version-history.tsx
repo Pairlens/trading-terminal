@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import { FileCode2, History, RotateCcw, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -41,6 +40,7 @@ import type {
   IndicatorScript,
   IndicatorVersion,
 } from '@/stores/indicator-scripts-store'
+import { ABOUT, toast } from '@/lib/messages'
 import { diffLines, diffSummary } from '@/lib/indicators/diff-lines'
 import {
   scriptFiles,
@@ -210,6 +210,7 @@ export function VersionHistoryDialog({
       t('indicatorsPage.versionRestored', {
         time: formatDistanceToNow(selected.createdAt, { addSuffix: true }),
       }),
+      ABOUT.indicators,
     )
   }
 

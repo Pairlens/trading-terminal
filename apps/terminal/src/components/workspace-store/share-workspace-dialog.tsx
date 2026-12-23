@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2, LogIn, Share2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -34,6 +33,7 @@ import type {
   CustomWorkspaceDefinition,
   TerminalLayout,
 } from '@/lib/layout/types'
+import { ABOUT, toast } from '@/lib/messages'
 import { SignInDialog } from '@/components/sign-in-dialog'
 import { WORKSPACE_ICONS } from '@/components/workspace/workspace-icons'
 import { AccountTooNewError, queryKeys } from '@/lib/api'
@@ -221,6 +221,7 @@ export function ShareWorkspaceDialog({ open, onOpenChange, workspace }: Props) {
           defaultValue: '“{{name}}” shared to the store.',
           name: name.trim(),
         }),
+        ABOUT.workspaceStore,
       )
       onOpenChange(false)
     },

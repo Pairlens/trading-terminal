@@ -15,7 +15,6 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
@@ -41,6 +40,7 @@ import type {
   SimpleAlertKind,
   SimpleAlertSpec,
 } from '@pairlens/notification-engine/simple-alerts'
+import { ABOUT, toast } from '@/lib/messages'
 import { MarketPicker } from '@/components/terminal/market-picker'
 import { PreviewPairPicker } from '@/components/indicators/preview-pair-picker'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -116,6 +116,7 @@ export function NewAlertDialog({
     if (!valid) return
     const ruleId = createSimpleAlert({ pair, market, spec })
     toast.success(t('notifications.simple.created', { pair }), {
+      ...ABOUT.notifications,
       description: simpleAlertSummary(t, spec, pair, market),
     })
     onOpenChange(false)

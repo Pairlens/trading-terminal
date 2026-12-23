@@ -15,7 +15,6 @@
  */
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { FlaskConical, Plus, Trash2, Workflow, X } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
@@ -36,6 +35,7 @@ import {
 } from './simple-alert-form'
 
 import type { SimpleAlertSpec } from '@pairlens/notification-engine/simple-alerts'
+import { ABOUT, toast } from '@/lib/messages'
 import { MarketPicker } from '@/components/terminal/market-picker'
 import { PreviewPairPicker } from '@/components/indicators/preview-pair-picker'
 import { sendTestNotification } from '@/lib/notifications/test-fire'
@@ -79,6 +79,7 @@ export function SimpleAlertEditor({ ruleId }: { ruleId: string }) {
       )
       if (outcome.ok) {
         toast.success(t('notifications.builder.sidebar.testSent'), {
+          ...ABOUT.notifications,
           description: outcome.detail,
         })
       } else {
@@ -219,7 +220,10 @@ function PairsRow({
     const normalized = pair.trim().toUpperCase()
     if (!normalized.includes('-')) return
     if (bindings.some((b) => b.pair === normalized && b.market === market)) {
-      toast.info(t('notifications.builder.sidebar.pairAlreadyBound'))
+      toast.info(
+        t('notifications.builder.sidebar.pairAlreadyBound'),
+        ABOUT.notifications,
+      )
       return
     }
     onAdd(ruleId, normalized, market)

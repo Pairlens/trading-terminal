@@ -18,13 +18,13 @@ import {
   INTELLIGENCE_PLANS,
 } from '@pairlens/shared/billing-types'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
 
 import type { ReactNode } from 'react'
 import type {
   BillingErrorCode,
   IntelligencePlanId,
 } from '@pairlens/shared/billing-types'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { LegalNotice } from '@/components/legal-links'
 import {

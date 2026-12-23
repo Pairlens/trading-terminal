@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "リスク上限に達したため、注文がロックされています。設定 > リスク管理でロックを解除してください。",
     "buyOrdersLockedRiskLimit": "リスク上限に達したため、買い注文がロックされています。設定 > リスク管理でロックを解除してください。",
     "positionSizeExceeded": "リスク上限により注文がブロックされました。ポジションはポートフォリオの{{ratioPct}}%で、上限の{{maxPositionSize}}%を超えています。設定 > リスク管理で調整してください。",
-    "sessionExpired": "セッションの有効期限が切れました。もう一度サインインしてください。",
     "startFromTemplate": "テンプレートから始める",
     "chips": {
       "osNotification": "OS通知",

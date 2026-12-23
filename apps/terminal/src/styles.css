@@ -19,6 +19,7 @@
 @import './components/terminal/order-button/order-button.css';
 @import './components/terminal/ticket/order-receipt.css';
 @import './components/panes/pane-notice.css';
+@import './components/messages/messages.css';
 @source "./**/*.{ts,tsx}";
 
 /* What the shadcn names mean here.

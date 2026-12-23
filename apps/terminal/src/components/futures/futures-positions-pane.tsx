@@ -22,7 +22,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Layers, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -39,6 +38,8 @@ import { Link } from '@tanstack/react-router'
 
 import type { NormalizedPosition } from '@pairlens/market-engine/types'
 import type { FuturesAccountPositions } from '@/hooks/use-futures-positions'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import {
   useFuturesAccounts,
   useFuturesPositions,
@@ -275,6 +276,7 @@ function CloseDialog({
 
   const submit = async () => {
     if (!target) return
+    clearOrderTrouble()
     setSubmitting(true)
     try {
       const result = await placeOrder({
@@ -297,12 +299,13 @@ function CloseDialog({
         toast.success(t('futuresPositions.closeSubmitted'))
         onDone()
       } else {
-        toast.error(t('terminal.trade.orderRejected'), {
-          description: result.error ?? t('common.unknownError'),
-        })
+        orderTrouble(
+          t('terminal.trade.orderRejected'),
+          result.error ?? t('common.unknownError'),
+        )
       }
     } catch (err) {
-      toast.error(t('terminal.trade.orderFailed'), { description: String(err) })
+      orderTrouble(t('terminal.trade.orderFailed'), String(err))
     } finally {
       setSubmitting(false)
     }

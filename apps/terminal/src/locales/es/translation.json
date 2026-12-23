@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "Las órdenes están bloqueadas por haberse superado un límite de riesgo. Desbloquéalas en Configuración > Gestión de riesgo.",
     "buyOrdersLockedRiskLimit": "Las compras están bloqueadas por haberse superado un límite de riesgo. Desbloquéalas en Configuración > Gestión de riesgo.",
     "positionSizeExceeded": "Orden bloqueada por límite de riesgo: la posición es el {{ratioPct}}% de tu cartera, por encima de tu máximo del {{maxPositionSize}}%. Ajústalo en Configuración > Gestión de riesgo.",
-    "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "startFromTemplate": "Empezar con una plantilla",
     "chips": {
       "osNotification": "Notificación del sistema",

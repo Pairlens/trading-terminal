@@ -8,7 +8,6 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import {
   CHATGPT_USAGE_URL,
   ChatGptRequestError,
@@ -20,6 +19,7 @@ import type { PluginManifest } from '@pairlens/plugin-system'
 
 import type { ChatGptSignInOptions } from '@/lib/ai/chatgpt-sign-in'
 import type { ChatGptSession } from '@/lib/ai/chatgpt-session'
+import { ABOUT, toast } from '@/lib/messages'
 import { ChatGptSignInError, revokeSession } from '@/lib/ai/chatgpt-oauth'
 import {
   SESSION_FIELD,
@@ -148,6 +148,7 @@ export function useStartChatGptSignIn() {
           })
           toast.success(
             t('aiProviders.connectedToast', { provider: manifest.name }),
+            ABOUT.assistant,
           )
         },
       )

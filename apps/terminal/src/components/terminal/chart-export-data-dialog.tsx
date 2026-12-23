@@ -14,7 +14,6 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { FolderDown } from 'lucide-react'
 
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -42,6 +41,7 @@ import type {
   FastFinancialChartRef,
 } from '@pairlens/fast-financial-charts/types'
 import type { ChartCsvTimeFormat } from '@/lib/chart-csv'
+import { toast } from '@/lib/messages'
 import {
   barsInViewport,
   buildChartCsv,

@@ -11,6 +11,8 @@ import {
   useState,
 } from 'react'
 
+import { Undo2 } from 'lucide-react'
+
 import { layoutReducer } from './reducer'
 import { loadLayout, saveLayoutDebounced } from './persistence'
 import { normalizeLayout } from './utils'
@@ -20,6 +22,9 @@ import { LayoutAssistantSurface } from './layout-assistant-surface'
 import type { ReactNode } from 'react'
 import type { DropZone, LayoutAction, TerminalLayout } from './types'
 import { track } from '@/lib/analytics-events'
+import i18n from '@/lib/i18n'
+import { localizedText } from '@/lib/plugin-text'
+import { MESSAGE_UNDO_MS, say } from '@/lib/messages'
 import {
   reportLayoutSnapshot,
   reportVisiblePanes,
@@ -55,27 +60,70 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   // against the previous state is safe).
   const layoutRef = useRef(layout)
   layoutRef.current = layout
+  const registryRef = useRef(registry)
+  registryRef.current = registry
 
-  const dispatch = useCallback((action: LayoutAction) => {
-    if (action.type === 'SET_ACTIVE_TAB') {
-      const cell = layoutRef.current.columns
-        .flatMap((c) => c.cells)
-        .find((c) => c.id === action.cellId)
-      const pane = cell?.panes[action.tabIndex]
-      if (pane && cell.activeTabIndex !== action.tabIndex) {
-        track('panel_focused', { pane_type: pane.type })
+  // Every close can be taken back, whoever closed it: the cross, the menu or
+  // the assistant.
+  const sayPaneClosed = useCallback(
+    (paneId: string, before: TerminalLayout) => {
+      const type = before.columns
+        .flatMap((column) => column.cells)
+        .flatMap((cell) => cell.panes)
+        .find((pane) => pane.id === paneId)?.type
+      if (!type) return
+      const definition = registryRef.current.getDefinition(type)
+      say(
+        {
+          icon: Undo2,
+          color: 'var(--field-cyan)',
+          title: i18n.t('messages.paneClosed', {
+            pane: definition
+              ? i18n.t(definition.labelKey, {
+                  defaultValue: localizedText(definition.label) ?? type,
+                })
+              : type,
+          }),
+          ms: MESSAGE_UNDO_MS,
+          actions: [
+            {
+              label: i18n.t('messages.undo'),
+              drains: true,
+              onPress: () =>
+                rawDispatch({ type: 'RESTORE_PANE', paneId, before }),
+            },
+          ],
+        },
+        `pane-closed-${paneId}`,
+      )
+    },
+    [],
+  )
+
+  const dispatch = useCallback(
+    (action: LayoutAction) => {
+      if (action.type === 'SET_ACTIVE_TAB') {
+        const cell = layoutRef.current.columns
+          .flatMap((c) => c.cells)
+          .find((c) => c.id === action.cellId)
+        const pane = cell?.panes[action.tabIndex]
+        if (pane && cell.activeTabIndex !== action.tabIndex) {
+          track('panel_focused', { pane_type: pane.type })
+        }
+      } else if (
+        action.type === 'ADD_PANE' ||
+        action.type === 'ADD_PANE_NEW_CELL' ||
+        action.type === 'ADD_PANE_NEW_COLUMN'
+      ) {
+        track('panel_added', { pane_type: action.paneType })
+      } else if (action.type === 'REMOVE_PANE') {
+        track('panel_removed')
+        sayPaneClosed(action.paneId, layoutRef.current)
       }
-    } else if (
-      action.type === 'ADD_PANE' ||
-      action.type === 'ADD_PANE_NEW_CELL' ||
-      action.type === 'ADD_PANE_NEW_COLUMN'
-    ) {
-      track('panel_added', { pane_type: action.paneType })
-    } else if (action.type === 'REMOVE_PANE') {
-      track('panel_removed')
-    }
-    rawDispatch(action)
-  }, [])
+      rawDispatch(action)
+    },
+    [sayPaneClosed],
+  )
 
   // Workspace & panel observability: which surface is open, what it's
   // composed of, and how long each pane type is actually on screen. All

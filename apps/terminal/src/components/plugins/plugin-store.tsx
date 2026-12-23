@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, ChevronLeft } from 'lucide-react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { Alert, AlertDescription } from '@pairlens/ui/components/ui/alert'
 
@@ -36,6 +35,7 @@ import type {
   PluginPermissions,
   PluginTrustLevel,
 } from '@/lib/plugins/plugin-ledger'
+import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { api, queryKeys } from '@/lib/api'
 import { editableConfigFields } from '@/lib/plugins/config-requirements'
@@ -513,10 +513,13 @@ export function PluginStore({
               'success',
               t('pluginStore.installedActive'),
             )
-            toast.success(
-              t('pluginStore.installedToast', 'Installed & activated'),
-              { description: manifest.name },
-            )
+            toast.success(manifest.name, {
+              ...ABOUT.plugins,
+              description: t(
+                'pluginStore.installedToast',
+                'Installed & activated',
+              ),
+            })
             setBusyPluginId(null)
             return
           }
@@ -531,10 +534,13 @@ export function PluginStore({
               'success',
               t('pluginStore.installed', 'Installed and activated'),
             )
-            toast.success(
-              t('pluginStore.installedToast', 'Installed & activated'),
-              { description: manifest.name },
-            )
+            toast.success(manifest.name, {
+              ...ABOUT.plugins,
+              description: t(
+                'pluginStore.installedToast',
+                'Installed & activated',
+              ),
+            })
             setBusyPluginId(null)
             return
           }
@@ -564,12 +570,12 @@ export function PluginStore({
         }
         notifyPluginStateChange()
         setPluginFeedback(manifest.id, 'success', t('pluginStore.activated'))
-        toast.success(
-          isTheme
+        toast.success(manifest.name, {
+          ...ABOUT.plugins,
+          description: isTheme
             ? t('pluginStore.themeAppliedToast', 'Theme applied')
             : t('pluginStore.installedToast', 'Installed & activated'),
-          { description: manifest.name },
-        )
+        })
       } else {
         // Disable means disable, for every source alike. Removing a plugin for
         // good is its own action now (handleUninstall), so turning a registry
@@ -627,8 +633,9 @@ export function PluginStore({
       })
       notifyPluginStateChange()
       setPluginFeedback(manifest.id, 'success', t('pluginStore.uninstalled'))
-      toast.success(t('pluginStore.uninstalledToast'), {
-        description: manifest.name,
+      toast.success(manifest.name, {
+        ...ABOUT.plugins,
+        description: t('pluginStore.uninstalledToast'),
       })
     } catch (err) {
       setPluginFeedback(
@@ -701,8 +708,9 @@ export function PluginStore({
       selectTheme(manifest.id)
       track('theme_changed', { theme: manifest.id })
       setPluginFeedback(manifest.id, 'success', t('pluginStore.applied'))
-      toast.success(t('pluginStore.themeAppliedToast', 'Theme applied'), {
-        description: manifest.name,
+      toast.success(manifest.name, {
+        ...ABOUT.plugins,
+        description: t('pluginStore.themeAppliedToast', 'Theme applied'),
       })
     } catch (err) {
       setPluginFeedback(

@@ -16,7 +16,6 @@ import {
   Store,
   Tv,
 } from 'lucide-react'
-import { toast } from 'sonner'
 
 import {
   DropdownMenu,
@@ -42,6 +41,7 @@ import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
 import { PanesToolbar, PendingPanePlacementHint } from './panes-toolbar'
 import type { ScreenPresetGroup } from '@/lib/layout/types'
 import type { ShortcutDefinition } from '@/hooks/use-keyboard-shortcuts'
+import { ABOUT, toast } from '@/lib/messages'
 import { HEADER_CHIP, HEADER_GROUP } from '@/components/chrome/header-chrome'
 import { workspaceAnalyticsKind } from '@/lib/analytics-panels'
 import { track } from '@/lib/analytics-events'
@@ -123,6 +123,7 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
         defaultValue: '“{{name}}” updated.',
         name: currentWorkspace.name,
       }),
+      ABOUT.workspaces,
     )
   }, [currentWorkspace, layout, onOpenChange, t, updateWorkspace])
 

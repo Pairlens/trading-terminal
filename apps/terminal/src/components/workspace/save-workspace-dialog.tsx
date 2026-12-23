@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Cloud, CloudOff, HardDrive, Save } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
@@ -23,6 +22,7 @@ import type {
   WorkspaceVariableDefinition,
 } from '@/lib/layout/types'
 import type { WorkspaceKind } from '@/lib/analytics-events'
+import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { workspaceParamsFromLayout } from '@/lib/layout/save-workspace'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
@@ -124,6 +124,7 @@ export function SaveWorkspaceDialog({
         defaultValue: '“{{name}}” saved to your workspaces.',
         name: trimmed,
       }),
+      ABOUT.workspaces,
     )
     void navigate({
       to: '/workspace/$workspaceId',

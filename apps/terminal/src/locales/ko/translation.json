@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "리스크 한도 초과로 주문이 잠겼습니다. 설정 > 리스크 관리에서 잠금을 해제하세요.",
     "buyOrdersLockedRiskLimit": "리스크 한도 초과로 매수 주문이 잠겼습니다. 설정 > 리스크 관리에서 잠금을 해제하세요.",
     "positionSizeExceeded": "리스크 한도로 주문이 차단되었습니다. 포지션이 포트폴리오의 {{ratioPct}}%로, 최대 한도인 {{maxPositionSize}}%를 초과했습니다. 설정 > 리스크 관리에서 조정하세요.",
-    "sessionExpired": "세션이 만료되었습니다. 다시 로그인해 주세요.",
     "startFromTemplate": "템플릿에서 시작",
     "chips": {
       "osNotification": "OS 알림",

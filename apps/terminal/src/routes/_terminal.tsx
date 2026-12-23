@@ -12,11 +12,12 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import { SidebarProvider } from '@pairlens/ui/components/ui/sidebar'
-import { toast } from 'sonner'
-import { Toaster } from '@pairlens/ui/components/ui/sonner'
 import { parseMarketRefPath } from '@pairlens/shared/market-ref'
 import type { ReactNode } from 'react'
 import type { ShortcutDefinition } from '@/hooks/use-keyboard-shortcuts'
+import { Messages } from '@/components/messages/messages'
+import { MessageNews } from '@/components/messages/news'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { IdleGuard } from '@/components/idle-guard'
 import { ShortcutHintListener } from '@/components/shortcut-hints'
@@ -294,18 +295,8 @@ function TerminalLayout() {
   return (
     <PerformanceModeContext.Provider value={perfMode}>
       <PairlensProvider>
-        {/* sonner ≤600px pins the toaster full-width at bottom:16px — inside
-            the mobile tab bar's footprint. The offset rides the shell's own
-            geometry variable (declared on :root) and is inert on desktop,
-            where sonner never reads --mobile-offset-*. */}
-        <Toaster
-          mobileOffset={{
-            bottom: 'calc(var(--pl-tabbar-total) + 8px)',
-            left: '16px',
-            right: '16px',
-            top: '16px',
-          }}
-        />
+        <Messages place={viewport === 'mobile' ? 'top' : 'corner'} />
+        <MessageNews />
         <MarketDataProvider>
           <ThemePluginBridge>
             <WatchlistsProvider>

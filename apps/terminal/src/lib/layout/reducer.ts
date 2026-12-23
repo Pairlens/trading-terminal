@@ -116,6 +116,66 @@ function createPaneInstance(
   return pane
 }
 
+function withoutPane(layout: TerminalLayout, paneId: string): TerminalLayout {
+  return normalizeLayout(pruneLayout(removePaneFromLayout(layout, paneId)))
+}
+
+/**
+ * Put a closed pane back where it was.
+ *
+ * Nothing moved since: the board goes back exactly, sizes included. Something
+ * did: only the pane comes back, into the closest thing left to its old place,
+ * so an undo never throws away what was done after the close.
+ */
+function restorePane(
+  state: TerminalLayout,
+  before: TerminalLayout,
+  paneId: string,
+): TerminalLayout {
+  const was = findPane(before, paneId)
+  if (!was || findPane(state, paneId)) return state
+  if (JSON.stringify(state) === JSON.stringify(withoutPane(before, paneId))) {
+    return before
+  }
+
+  const pane = was.cell.panes[was.paneIndex]
+  const sameCell = state.columns.some((col) =>
+    col.cells.some((cell) => cell.id === was.cell.id),
+  )
+  if (sameCell) {
+    return {
+      ...state,
+      columns: state.columns.map((col) => ({
+        ...col,
+        cells: col.cells.map((cell) => {
+          if (cell.id !== was.cell.id) return cell
+          const at = Math.min(was.paneIndex, cell.panes.length)
+          return {
+            ...cell,
+            panes: [...cell.panes.slice(0, at), pane, ...cell.panes.slice(at)],
+            activeTabIndex: at,
+          }
+        }),
+      })),
+    }
+  }
+
+  const cell: LayoutCell = { ...was.cell, panes: [pane], activeTabIndex: 0 }
+  const columns = [...state.columns]
+  const columnAt = columns.findIndex((col) => col.id === was.column.id)
+  if (columnAt !== -1) {
+    const cells = [...columns[columnAt].cells]
+    cells.splice(was.column.cells.indexOf(was.cell), 0, cell)
+    columns[columnAt] = { ...columns[columnAt], cells }
+  } else {
+    columns.splice(before.columns.indexOf(was.column), 0, {
+      ...was.column,
+      cells: [{ ...cell, heightPercent: 100 }],
+    })
+  }
+  return normalizeLayout({ ...state, columns })
+}
+
 export function layoutReducer(
   state: TerminalLayout,
   action: LayoutAction,
@@ -332,9 +392,11 @@ export function layoutReducer(
     }
 
     case 'REMOVE_PANE': {
-      const next = removePaneFromLayout(state, action.paneId)
-      return normalizeLayout(pruneLayout(next))
+      return withoutPane(state, action.paneId)
     }
+
+    case 'RESTORE_PANE':
+      return restorePane(state, action.before, action.paneId)
 
     case 'SET_ACTIVE_TAB': {
       return {

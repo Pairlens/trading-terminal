@@ -18,9 +18,9 @@
  * Browser builds: every export is a no-op (`isStandalone` guard).
  */
 
-import { toast } from 'sonner'
-
+import { Download } from 'lucide-react'
 import type { Update } from '@tauri-apps/plugin-updater'
+import { toast } from '@/lib/messages'
 import i18n from '@/lib/i18n'
 import { isStandalone } from '@/lib/platform'
 import { whenWindowVisible } from '@/lib/window-visibility'
@@ -31,6 +31,8 @@ const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000
 
 /** Single toast slot — periodic re-checks update it instead of stacking. */
 const TOAST_ID = 'app-update'
+/** The home page's blue: an update is about the app, not about one of its pages. */
+const UPDATE_COLOR = 'var(--section-pairs)'
 
 const t = (key: string, fallback: string): string =>
   i18n.t(key, { defaultValue: fallback })
@@ -101,9 +103,10 @@ function showUpdatePrompt(update: Update): void {
   if (installing) return
   toast(t('updater.available', 'Update available'), {
     id: TOAST_ID,
+    icon: Download,
+    color: UPDATE_COLOR,
     description: `${t('updater.availableDesc', 'Pairlens')} ${update.version}`,
     duration: Infinity,
-    closeButton: true,
     action: {
       label: t('updater.installNow', 'Restart & update'),
       onClick: () => {
@@ -120,6 +123,10 @@ async function install(update: Update): Promise<void> {
   const showProgress = (percent: number | null) => {
     toast.loading(t('updater.downloading', 'Downloading update…'), {
       id: TOAST_ID,
+      icon: Download,
+      color: UPDATE_COLOR,
+      // The message itself fills up.
+      progress: percent ?? undefined,
       description: percent === null ? undefined : `${percent}%`,
       duration: Infinity,
     })
@@ -149,6 +156,7 @@ async function install(update: Update): Promise<void> {
         case 'Finished':
           toast.loading(t('updater.installing', 'Installing…'), {
             id: TOAST_ID,
+            color: UPDATE_COLOR,
             description: undefined,
             duration: Infinity,
           })

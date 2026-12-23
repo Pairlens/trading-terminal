@@ -6,7 +6,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, LayoutTemplate, Share2 } from 'lucide-react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -23,6 +22,7 @@ import type {
   TraderType,
   WorkspaceTemplate,
 } from '@/lib/workspace-store/types'
+import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { useFullTrustConsent } from '@/components/plugins/full-trust-consent'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
@@ -512,6 +512,7 @@ export function WorkspaceStore({
             t('workspaceStore.bundledInstalled', {
               names: restored.join(', '),
             }),
+            ABOUT.workspaces,
           )
         }
         if (failed.length > 0) {
@@ -558,6 +559,7 @@ export function WorkspaceStore({
                 '“{{name}}” added. Install the missing plugins to fill every panel.',
               name: templateName(t, template),
             }),
+            ABOUT.workspaces,
           )
         } else {
           toast.success(
@@ -565,6 +567,7 @@ export function WorkspaceStore({
               defaultValue: '“{{name}}” added to your workspaces.',
               name: templateName(t, template),
             }),
+            ABOUT.workspaces,
           )
         }
         void navigate({
@@ -606,6 +609,7 @@ export function WorkspaceStore({
       setSelectedId(null)
       toast.success(
         t('workspaceStore.share.removed', 'Removed from the store.'),
+        ABOUT.workspaces,
       )
     },
     onError: (e) => {

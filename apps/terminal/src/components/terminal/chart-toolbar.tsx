@@ -26,7 +26,6 @@ import {
 
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
@@ -54,6 +53,7 @@ import type {
   CrosshairMode,
   PriceScaleMode,
 } from '@pairlens/fast-financial-charts/types'
+import { toast } from '@/lib/messages'
 import { PICK, PICK_ICON, PICK_ON } from '@/components/chrome/picks'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import { ChartSymbolChip } from '@/components/terminal/chart-symbol-chip'
@@ -305,6 +305,13 @@ export function ChartToolbar() {
     exitReplay,
   } = useChartActions()
 
+  // The picture you took is the message's own picture. A chart's newest bars
+  // are on the right, so that is the part a small tile keeps.
+  const shotOf = (dataUrl: string) => ({
+    picture: <img src={dataUrl} alt="" style={{ objectPosition: '82% 40%' }} />,
+    pictureShape: 'wide' as const,
+  })
+
   const handleScreenshot = useCallback(
     async (mode: 'copy' | 'download') => {
       const shot = chartRef.current?.takeScreenshot()
@@ -321,6 +328,7 @@ export function ChartToolbar() {
           toast.success(
             t('chart.toolbar.screenshotSaved', { file: fileName }),
             {
+              ...shotOf(shot.dataUrl),
               description: folder
                 ? t('chart.toolbar.screenshotSavedTo', { folder })
                 : t('chart.toolbar.screenshotSavedToDownloads'),
@@ -343,7 +351,7 @@ export function ChartToolbar() {
         await navigator.clipboard.write([
           new ClipboardItem({ 'image/png': blob }),
         ])
-        toast.success(t('chart.toolbar.screenshotCopied'))
+        toast.success(t('chart.toolbar.screenshotCopied'), shotOf(shot.dataUrl))
       } catch {
         toast.error(t('chart.toolbar.screenshotFailed'))
       }

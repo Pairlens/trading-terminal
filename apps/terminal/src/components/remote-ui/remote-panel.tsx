@@ -28,7 +28,6 @@ import {
 import { useNavigate } from '@tanstack/react-router'
 import { useTheme } from 'next-themes'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -50,6 +49,7 @@ import type {
 
 import type { RemoteRenderHost } from './remote-elements'
 import type { SandboxRemoteUi } from '@/lib/plugins/sandbox/sandboxed-plugin'
+import { ABOUT, toast } from '@/lib/messages'
 import { usePanePair } from '@/lib/layout/pane-context'
 import { openExternalUrl } from '@/lib/platform'
 import { RemotePanelSession } from '@/lib/plugins/remote-ui/remote-session'
@@ -112,8 +112,13 @@ export function RemotePanel({
               ? toast.success
               : intent.tone === 'negative'
                 ? toast.error
-                : toast.message
-          show(pluginName, { description: intent.message })
+                : toast.info
+          // Always under the plug, whatever it says: a pane in the sandbox
+          // never gets to sound like the terminal itself.
+          show(pluginName, {
+            ...ABOUT.plugins,
+            description: intent.message,
+          })
         }
       }
     },

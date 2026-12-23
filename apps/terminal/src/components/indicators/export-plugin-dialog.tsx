@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { FolderDown } from 'lucide-react'
 
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -24,6 +23,7 @@ import {
 } from './export-plugin'
 
 import type { IndicatorScript } from '@/stores/indicator-scripts-store'
+import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import {
   canRevealSavedFiles,
@@ -99,6 +99,7 @@ export function ExportPluginDialog({
     toast.success(
       t('indicatorsPage.exportSuccess', { file: result.fileName }),
       {
+        ...ABOUT.indicators,
         description: folder
           ? t('indicatorsPage.exportSavedTo', { folder })
           : t('indicatorsPage.exportSavedToDownloads'),

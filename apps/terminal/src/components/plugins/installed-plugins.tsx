@@ -17,7 +17,6 @@ import {
   Upload,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
@@ -69,6 +68,7 @@ import type {
 } from '@/lib/plugins/plugin-ledger'
 import type { PendingTrustEntry } from '@/stores/plugin-pending-trust-store'
 import type { PluginUpdateInfo } from '@/stores/plugin-updates-store'
+import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import {
   editableConfigFields,
@@ -349,6 +349,7 @@ export function InstalledPlugins() {
         notifyPluginStateChange()
 
         toast.info(t('pluginStore.updateStagedToast'), {
+          ...ABOUT.plugins,
           action: {
             label: t('pluginStore.restartNow'),
             onClick: () => window.location.reload(),
@@ -395,6 +396,7 @@ export function InstalledPlugins() {
       notifyPluginStateChange()
 
       toast.info(t('pluginStore.resetStagedToast'), {
+        ...ABOUT.plugins,
         action: {
           label: t('pluginStore.restartNow'),
           onClick: () => window.location.reload(),
@@ -417,6 +419,7 @@ export function InstalledPlugins() {
       if (outcome === 'granted') {
         toast.success(
           t('pluginStore.networkGrantedToast', { name: manifest.name }),
+          ABOUT.plugins,
         )
         reloadForGrants()
       } else if (outcome === 'denied') {
@@ -444,7 +447,7 @@ export function InstalledPlugins() {
         if (!(err instanceof PluginFullTrustRequiredError)) throw err
         const granted = await requestFullTrust({ name: url })
         if (!granted) {
-          toast.info(t('pluginStore.installCancelledNoTrust'))
+          toast.info(t('pluginStore.installCancelledNoTrust'), ABOUT.plugins)
           return
         }
         trust = 'full'
@@ -495,6 +498,7 @@ export function InstalledPlugins() {
           name: pluginModule.manifest.name,
           version: pluginModule.manifest.version,
         }),
+        ABOUT.plugins,
       )
 
       await applyNetworkConsent(pluginModule.manifest)
@@ -559,6 +563,7 @@ export function InstalledPlugins() {
           t('pluginStore.fullTrustGrantedNameToast', {
             name: mod.manifest.name,
           }),
+          ABOUT.plugins,
         )
       } catch (err) {
         // Revert trust so it doesn't silently sit half-granted.
@@ -620,7 +625,7 @@ export function InstalledPlugins() {
             author: pkg.manifest.author,
           })
           if (!granted) {
-            toast.info(t('pluginStore.installCancelledNoTrust'))
+            toast.info(t('pluginStore.installCancelledNoTrust'), ABOUT.plugins)
             return
           }
           trust = 'full'
@@ -673,6 +678,7 @@ export function InstalledPlugins() {
             name: pkg.manifest.name,
             version: pkg.manifest.version,
           }),
+          ABOUT.plugins,
         )
 
         await applyNetworkConsent(pluginModule.manifest)
@@ -1521,6 +1527,7 @@ function InstalledPluginRow({
     setLedgerConsent(plugin.manifest.id, next)
     setConsent(next)
     toast.info(t('pluginStore.permissionsReview.approvedToast'), {
+      ...ABOUT.plugins,
       action: {
         label: t('pluginStore.restartNow'),
         onClick: () => window.location.reload(),
@@ -1538,6 +1545,7 @@ function InstalledPluginRow({
         ? t('pluginStore.fullTrustGrantedRestartToast')
         : t('pluginStore.sandboxedRestartToast'),
       {
+        ...ABOUT.plugins,
         action: {
           label: t('pluginStore.restartNow'),
           onClick: () => window.location.reload(),

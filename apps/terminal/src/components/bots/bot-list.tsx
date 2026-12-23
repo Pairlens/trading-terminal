@@ -19,7 +19,6 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -69,6 +68,7 @@ import {
 } from './bot-display'
 
 import type { BotDefinition } from '@pairlens/bot-engine/types'
+import { ABOUT, toast } from '@/lib/messages'
 import { askAssistant } from '@/stores/assistant-store'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { isScriptMissing } from '@/lib/bots/bot-script-link'
@@ -228,7 +228,7 @@ export function BotList({
             disabled={runningCount === 0}
             onClick={() => {
               stopAll()
-              toast.success(t('botsPage.stopAllDone'))
+              toast.success(t('botsPage.stopAllDone'), ABOUT.bots)
             }}
           >
             <Power className="size-3" />

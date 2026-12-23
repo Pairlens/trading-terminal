@@ -215,6 +215,7 @@ export function TerminalRail({
         <RailButton
           label={t('nav.getDesktopApp')}
           icon={MonitorDown}
+          data-message-home="desktop-app"
           badge={desktopCtaSeen ? null : <NewDot />}
           onClick={onOpenDesktopCta}
         />

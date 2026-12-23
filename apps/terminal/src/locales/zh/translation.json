@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "由于触发风险限额,订单已被锁定。请在设置 > 风险管理中解锁。",
     "buyOrdersLockedRiskLimit": "由于触发风险限额,买单已被锁定。请在设置 > 风险管理中解锁。",
     "positionSizeExceeded": "订单因风险限额被阻止:该仓位占投资组合的 {{ratioPct}}%,超过了你设置的 {{maxPositionSize}}% 上限。请在设置 > 风险管理中调整。",
-    "sessionExpired": "你的会话已过期。请重新登录。",
     "startFromTemplate": "从模板开始",
     "chips": {
       "osNotification": "系统通知",

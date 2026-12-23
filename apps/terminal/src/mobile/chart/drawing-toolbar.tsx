@@ -44,7 +44,6 @@ import {
   Undo2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import { Glyph } from '../primitives/glyphs'
@@ -54,6 +53,7 @@ import type { ChartToolSheetView } from './chart-tool-sheet'
 import type { CrosshairMode } from '@pairlens/fast-financial-charts/types'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { toast } from '@/lib/messages'
 import { findDrawingTool } from '@/components/terminal/drawing-tool-catalog'
 import { drawingToolKey } from '@/lib/chart-drawing-tools'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'

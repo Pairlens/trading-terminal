@@ -3,7 +3,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Cable, Check, ExternalLink, Loader2, Store, X } from 'lucide-react'
-import { toast } from 'sonner'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
@@ -14,6 +13,7 @@ import type { PluginInstance } from '@pairlens/plugin-system'
 import type { RegistryPluginEntry } from '@pairlens/shared/registry-types'
 
 import type { PluginStateResponse } from '@/lib/api'
+import { ABOUT, toast } from '@/lib/messages'
 import { missingConfigHint } from '@/lib/plugins/config-requirements'
 import { api, queryKeys } from '@/lib/api'
 import { buildActivationConfig } from '@/lib/plugins/official-config'
@@ -85,11 +85,13 @@ export function MarketConnectors() {
           )
           toast.success(
             t('pluginStore.enabledToast', { name: plugin.manifest.name }),
+            ABOUT.plugins,
           )
         } else {
           await pluginManager.deactivatePlugin(id)
           toast.success(
             t('pluginStore.disabledToast', { name: plugin.manifest.name }),
+            ABOUT.plugins,
           )
         }
         notifyPluginStateChange()

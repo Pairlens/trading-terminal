@@ -1391,7 +1391,6 @@
     "ordersLockedRiskLimit": "Bir risk sınırı ihlali nedeniyle emirler kilitlendi. Ayarlar > Risk Yönetimi bölümünden kilidi açın.",
     "buyOrdersLockedRiskLimit": "Bir risk sınırı ihlali nedeniyle alış emirleri kilitlendi. Ayarlar > Risk Yönetimi bölümünden kilidi açın.",
     "positionSizeExceeded": "Emir risk sınırı tarafından engellendi: pozisyon, portföyünüzün %{{ratioPct}}'i olup %{{maxPositionSize}} olan maksimumunuzu aşıyor. Ayarlar > Risk Yönetimi bölümünden düzenleyin.",
-    "sessionExpired": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
     "startFromTemplate": "Bir şablondan başla",
     "chips": {
       "osNotification": "Sistem Bildirimi",

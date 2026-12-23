@@ -35,7 +35,6 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { Check, ChevronRight, KeyRound, Lock, Wallet } from 'lucide-react'
-import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
@@ -53,6 +52,8 @@ import { PredictionRules } from './prediction-rules'
 import type { PredictionIdentity } from '../lib/prediction-identity'
 import type { MobileOrderType } from '../lib/order-draft-store'
 import type { ReactNode, RefObject } from 'react'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { track } from '@/lib/analytics-events'
 import { haptic } from '@/lib/haptics'
 import { splitPairAssets } from '@/lib/pairs'
@@ -728,6 +729,7 @@ export default memo(function MobileTradePanel() {
     !riskBlocks
 
   const handleSubmit = useCallback(async () => {
+    clearOrderTrouble()
     if (!canSubmit) return
     setSubmitting(true)
     try {
@@ -866,9 +868,10 @@ export default memo(function MobileTradePanel() {
         // as a toast at the top of a screen whose bottom half the user is
         // still looking at, and the venue can take a second to say no.
         haptic('error')
-        toast.error(t('terminal.trade.orderRejected'), {
-          description: result.error ?? t('common.unknownError'),
-        })
+        orderTrouble(
+          t('terminal.trade.orderRejected'),
+          result.error ?? t('common.unknownError'),
+        )
         return
       }
 
@@ -924,7 +927,7 @@ export default memo(function MobileTradePanel() {
       clearAmount()
     } catch (err) {
       haptic('error')
-      toast.error(t('terminal.trade.orderFailed'), { description: String(err) })
+      orderTrouble(t('terminal.trade.orderFailed'), String(err))
     } finally {
       setSubmitting(false)
     }

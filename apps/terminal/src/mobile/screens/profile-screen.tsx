@@ -35,7 +35,6 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -51,6 +50,7 @@ import {
 import { Button } from '@pairlens/ui/components/ui/button'
 import { Input } from '@pairlens/ui/components/ui/input'
 import { MobileRow } from '../primitives/mobile-row'
+import { toast } from '@/lib/messages'
 import { authClient, hasAppServer } from '@/lib/auth-client'
 import { api, clearSessionCache, queryKeys, resolveUrl } from '@/lib/api'
 import {

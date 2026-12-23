@@ -218,6 +218,7 @@ function SortableTab({ pane, cellId }: { pane: PaneInstance; cellId: string }) {
           <TabsTrigger
             ref={setNodeRef}
             value={pane.id}
+            data-message-home={`pane:${pane.type}`}
             className={cn(
               PICK,
               'flex-none cursor-grab border-0 active:cursor-grabbing',

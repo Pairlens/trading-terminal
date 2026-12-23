@@ -17,7 +17,6 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -64,6 +63,7 @@ import type {
   IndicatorModule,
   IndicatorScript,
 } from '@/stores/indicator-scripts-store'
+import { ABOUT, toast } from '@/lib/messages'
 import { BLANK_SCRIPT, EXAMPLE_SCRIPTS } from '@/lib/python/examples'
 import { askAssistant } from '@/stores/assistant-store'
 import { botsUsingScript } from '@/lib/bots/bot-script-link'
@@ -218,6 +218,7 @@ export function ScriptList({
     if (deleteBots.length > 0) {
       toast.success(
         t('indicatorsPage.deleteBotsDone', { count: deleteBots.length }),
+        ABOUT.indicators,
       )
     }
   }

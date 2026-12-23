@@ -16,7 +16,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { SquareFunction } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { StarterEmptyState } from '../starter-empty-state'
 import { AssistantCta } from '../assistant/assistant-cta'
@@ -26,6 +25,7 @@ import {
   indicatorTemplates,
 } from './indicator-templates'
 import type { StarterTemplate } from '../starter-empty-state'
+import { toast } from '@/lib/messages'
 import { BLANK_SCRIPT } from '@/lib/python/examples'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 

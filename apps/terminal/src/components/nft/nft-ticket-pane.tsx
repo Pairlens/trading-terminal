@@ -40,7 +40,6 @@
  */
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { ShoppingBasket } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
@@ -54,6 +53,8 @@ import {
 } from '@pairlens/ui/components/ui/select'
 
 import type { NftChain, NftListing } from '@pairlens/shared/nft-types'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { OrderButton } from '@/components/terminal/order-button/order-button'
@@ -254,6 +255,7 @@ function NftTicketInner({
     (intent !== 'accept' || bestBid !== null)
 
   const submit = async (): Promise<boolean> => {
+    clearOrderTrouble()
     if (!canSubmit || !wallet || orderPrice === null) return false
     setSubmitting(true)
     try {
@@ -289,12 +291,13 @@ function NftTicketInner({
         if (wantsPrice) setPrice('')
         return true
       } else {
-        toast.error(t('terminal.trade.orderRejected'), {
-          description: result.error ?? t('common.unknownError'),
-        })
+        orderTrouble(
+          t('terminal.trade.orderRejected'),
+          result.error ?? t('common.unknownError'),
+        )
       }
     } catch (err) {
-      toast.error(t('terminal.trade.orderFailed'), { description: String(err) })
+      orderTrouble(t('terminal.trade.orderFailed'), String(err))
     } finally {
       setSubmitting(false)
     }

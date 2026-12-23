@@ -90,6 +90,12 @@ export type LayoutAction =
     }
   | { type: 'ADD_PANE_NEW_COLUMN'; paneType: PaneType; columnIndex: number }
   | { type: 'REMOVE_PANE'; paneId: string }
+  | {
+      // Undo of a close. `before` is the board as it was with the pane on it.
+      type: 'RESTORE_PANE'
+      paneId: string
+      before: TerminalLayout
+    }
   | { type: 'SET_ACTIVE_TAB'; cellId: string; tabIndex: number }
   | { type: 'ADD_COLUMN'; columnIndex: number }
   | { type: 'REMOVE_COLUMN'; columnId: string }

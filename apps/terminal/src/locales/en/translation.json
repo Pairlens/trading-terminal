@@ -379,7 +379,6 @@
     "ordersLockedRiskLimit": "Orders are locked due to a risk limit breach. Unlock in Settings > Risk Management.",
     "buyOrdersLockedRiskLimit": "Buy orders are locked due to a risk limit breach. Unlock in Settings > Risk Management.",
     "positionSizeExceeded": "Order blocked by risk limit: position is {{ratioPct}}% of portfolio, over your {{maxPositionSize}}% max. Adjust in Settings > Risk Management.",
-    "sessionExpired": "Your session expired. Please sign in again.",
     "startFromTemplate": "Start from a template",
     "chips": {
       "osNotification": "OS notification",
@@ -392,7 +391,9 @@
       "waitDuration": "Wait {{duration}}"
     },
     "desktopOnlyBadge": "Desktop",
-    "done": "Done"
+    "done": "Done",
+    "sessionExpiredTitle": "Your session expired",
+    "sessionExpiredBody": "Please sign in again."
   },
   "legal": {
     "terms": "Terms & Conditions",
@@ -4606,8 +4607,8 @@
     "messages": {
       "unknownPair": "unknown",
       "priceAlert": {
-        "title": "Price Alert: {{pair}}",
-        "body": "{{pair}} is now {{direction}} {{price}}, current: {{current}}"
+        "title": "{{pair}} is now {{direction}} {{price}}",
+        "body": "Price alert, current: {{current}}"
       },
       "orderExecuted": {
         "title": "Order Executed",
@@ -7338,6 +7339,24 @@
     "legacyPlan": {
       "title": "Your {{plan}} plan is still active",
       "body": "The assistant now runs on the AI you connect above, and Pairlens no longer runs one for you. You can cancel this plan in the billing portal."
+    }
+  },
+  "messages": {
+    "region": "Messages",
+    "fill": {
+      "bought": "Bought {{amount}}",
+      "sold": "Sold {{amount}}",
+      "at": "At {{price}} on {{venue}}",
+      "paperAt": "Paper order, at {{price}} on {{venue}}"
+    },
+    "alert": {
+      "open": "Open"
+    },
+    "undo": "Undo",
+    "paneClosed": "{{pane}} closed",
+    "run": {
+      "running": "Running",
+      "nextStep": "Working on the next step"
     }
   }
 }

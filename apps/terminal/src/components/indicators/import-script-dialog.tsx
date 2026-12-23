@@ -8,7 +8,6 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { ClipboardPaste, FileUp, GitFork, SquareFunction } from 'lucide-react'
 
 import { looksLikeZip } from '@pairlens/shared/plugin-package'
@@ -40,6 +39,7 @@ import {
 import { Textarea } from '@pairlens/ui/components/ui/textarea'
 
 import type { ImportedScript } from '@/lib/indicators/import-script'
+import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import {
   DEFAULT_IMPORT_NAME,
@@ -133,7 +133,10 @@ export function ImportScriptDialog({
     )
     const id = createScript(unique, imported.source, imported.modules)
     track('python_indicator_imported', { source })
-    toast.success(t('indicatorsPage.importSuccess', { name: unique }))
+    toast.success(
+      t('indicatorsPage.importSuccess', { name: unique }),
+      ABOUT.indicators,
+    )
     onImported(id)
     onOpenChange(false)
   }

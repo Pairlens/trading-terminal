@@ -15,7 +15,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 import { Checkbox } from '@pairlens/ui/components/ui/checkbox'
@@ -30,6 +29,7 @@ import type {
   FeedbackSurveyQuestion,
   SurveyResponses,
 } from '@/lib/survey'
+import { toast } from '@/lib/messages'
 import { isAnalyticsConfigured, useAnalyticsEnabled } from '@/lib/analytics'
 import {
   FEEDBACK_SURVEY_FALLBACK,

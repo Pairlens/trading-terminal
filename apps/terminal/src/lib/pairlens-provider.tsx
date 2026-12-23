@@ -20,7 +20,8 @@ import {
   unregisterStepTypes as unregisterNotifStepTypes,
 } from '@pairlens/notification-engine/step-registry'
 import { CORE_NOTIFICATION_STEPS } from '@pairlens/notification-engine/core-steps'
-import { toast } from 'sonner'
+import { useNavigate } from '@tanstack/react-router'
+import { LogIn } from 'lucide-react'
 import type { ComponentType, LazyExoticComponent } from 'react'
 
 import type { PluginLifecycleListener } from '@pairlens/plugin-system'
@@ -34,6 +35,7 @@ import type {
   PluginUpdateInfo,
 } from '@/stores/plugin-updates-store'
 import type { PluginModule } from '@/lib/plugins/plugin-module-loader'
+import { ABOUT, toast } from '@/lib/messages'
 import { startInstrumentIndexFill } from '@/lib/instruments/ttl-fill'
 import { ensureLocalInstrumentIndex } from '@/lib/instruments/local-index'
 import { syncInstrumentsSnapshot } from '@/lib/instruments/snapshot-sync'
@@ -790,6 +792,7 @@ export function PairlensProvider({
   children,
   enabled = true,
 }: PairlensProviderProps) {
+  const navigate = useNavigate()
   const [pluginStateVersion, setPluginStateVersion] = useState(0)
   const [pluginsReady, setPluginsReady] = useState(false)
   const notifyPluginStateChange = useCallback(
@@ -830,14 +833,21 @@ export function PairlensProvider({
   // the user out — surface a notice so they know to re-authenticate.
   useEffect(() => {
     const onExpired = () => {
-      toast.error(i18n.t('common.sessionExpired'), {
+      toast.error(i18n.t('common.sessionExpiredTitle'), {
         id: 'session-expired',
+        icon: LogIn,
+        description: i18n.t('common.sessionExpiredBody'),
+        needsYou: true,
+        action: {
+          label: i18n.t('nav.signIn'),
+          onClick: () => void navigate({ to: '/sign-in' }),
+        },
       })
     }
     window.addEventListener('pairlens:session-expired', onExpired)
     return () =>
       window.removeEventListener('pairlens:session-expired', onExpired)
-  }, [])
+  }, [navigate])
 
   // Update AccessProvider auth state and re-fetch entitlements on session
   // change, and again when billing announces a subscription change
@@ -1823,6 +1833,7 @@ function getAutoUpdateSettings(): PluginAutoUpdateSettings {
 
 function showRestartToast(count: number): void {
   toast.info(i18n.t('connection.pluginUpdatesReady', { count }), {
+    ...ABOUT.plugins,
     description: i18n.t('connection.pluginUpdatesDescription'),
     duration: Infinity,
     id: 'plugin-updates-staged',

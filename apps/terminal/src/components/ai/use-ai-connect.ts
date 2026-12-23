@@ -13,12 +13,12 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
 
 import type { PluginManifest } from '@pairlens/plugin-system'
 
 import type { ByokCapability } from '@/lib/plugins/byok-providers'
 import type { OpenRouterChannelMessage } from '@/lib/ai/openrouter-oauth'
+import { ABOUT, toast } from '@/lib/messages'
 import { queryKeys } from '@/lib/api'
 import { isStandalone, openExternalUrl } from '@/lib/platform'
 import { usePairlens } from '@/lib/pairlens-provider'
@@ -166,6 +166,7 @@ function useFinishOpenRouter(onConnected?: () => void) {
         t('aiProviders.connectedToast', {
           provider: pluginTitle(plugin.manifest),
         }),
+        ABOUT.assistant,
       )
       onConnected?.()
     },

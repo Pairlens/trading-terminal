@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useCallback, useContext, useMemo } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
 
 import { PluginHostContext } from '@pairlens/plugin-sdk/host-context'
 
@@ -18,6 +17,8 @@ import type {
 } from '@pairlens/plugin-sdk/host-context'
 import type { ReactNode } from 'react'
 import type { CapabilityId } from '@pairlens/plugin-system'
+
+import { toast } from '@/lib/messages'
 
 type PluginHostProviderProps = {
   paneType: string
@@ -95,7 +96,7 @@ export function PluginHostProvider({
     [navigate],
   )
 
-  // Notifications via sonner toast
+  // Said as one of the terminal's messages
   const notify = useCallback((message: string, opts?: NotifyOptions) => {
     if (opts?.type === 'error') {
       toast.error(message, { description: opts.description })

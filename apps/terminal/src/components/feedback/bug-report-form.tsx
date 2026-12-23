@@ -21,7 +21,6 @@
 import { useState } from 'react'
 import { useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 import { Label } from '@pairlens/ui/components/ui/label'
@@ -35,6 +34,7 @@ import {
 import { Textarea } from '@pairlens/ui/components/ui/textarea'
 
 import { AnalyticsConsentRow } from './analytics-consent-row'
+import { toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { isAnalyticsConfigured, useAnalyticsEnabled } from '@/lib/analytics'
 import { useAppVersion } from '@/lib/app-version'

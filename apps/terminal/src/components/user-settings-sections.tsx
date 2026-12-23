@@ -64,7 +64,6 @@ import {
   INTELLIGENCE_PLANS,
   WEB_RESEARCH_CREDITS_PER_SEARCH,
 } from '@pairlens/shared/billing-types'
-import { toast } from 'sonner'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -86,6 +85,7 @@ import type { ColorMode } from '@/lib/settings/color-mode'
 import type { TradeConfirmMode } from '@/lib/settings/trade-confirm'
 import type { AssistantPlacement } from '@/lib/assistant-core/placement'
 import type { Persona } from '@/components/copilot/persona-menu'
+import { toast } from '@/lib/messages'
 import {
   ASSISTANT_PLACEMENT_VALUES,
   useAssistantPlacement,

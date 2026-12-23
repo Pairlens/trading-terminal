@@ -29,7 +29,6 @@
 import { memo, useCallback, useEffect, useState } from 'react'
 import { KeyRound, Link2Off, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -48,6 +47,7 @@ import { useVenueTradePermission } from '../lib/venue-permission'
 import { FullScreenOverlay } from '../primitives/full-screen-overlay'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { ExchangeCredential } from '@/stores/credentials-store'
+import { toast } from '@/lib/messages'
 import {
   CREDENTIAL_SCHEMAS,
   getExpiryStatus,

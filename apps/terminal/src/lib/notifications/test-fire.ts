@@ -73,6 +73,8 @@ export async function sendTestNotification(
     timestamp: Date.now(),
     channels: result.channelSteps.map((c) => c.def.type),
     deliveries,
+    event: 'test',
+    pair,
   })
 
   const failed = deliveries.filter((d) => !d.ok)

@@ -9,7 +9,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { AlertTriangle, MapPin, Settings2, X } from 'lucide-react'
@@ -56,6 +55,8 @@ import type { OrderReceiptData } from './ticket/order-receipt'
 
 import type { OrderExecutor } from '@pairlens/workflow-engine/types'
 import type { BalanceRecord } from '@/stores/balances-store'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
 import { track } from '@/lib/analytics-events'
 import { useSwapPresets } from '@/hooks/use-swap-presets'
@@ -130,7 +131,7 @@ import {
 import { upsertOrderEvent } from '@/stores/order-events-store'
 import { useWorkflowStore } from '@/stores/workflow-store'
 import { useWorkflowRunStore } from '@/stores/workflow-run-store'
-import { showLiveWorkflowToast } from '@/components/workflows/workflow-execution-toast'
+import { sayWorkflowRun } from '@/components/workflows/workflow-run-message'
 import { requireUnlockForTrade } from '@/lib/security/lock-store'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import i18n from '@/lib/i18n'
@@ -869,15 +870,21 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       (positionSizeAction === 'block_buys' && side === 'buy'))
   // The most the limit allows, in whatever the amount field is counting. An
   // order's worth scales with its size, so it is the same share of both.
+  const mostWithin = (ratioPct: number, limitPct: number) =>
+    lowerToLimit({
+      amount: typedAmount,
+      ratioPct,
+      limitPct,
+      // Venues count contracts whole; money and coins divide.
+      decimals: isPerp ? 0 : isPrediction || sizeCcy === 'quote' ? 2 : 6,
+    })
   const mostAllowed = stoppedByLimit
-    ? lowerToLimit({
-        amount: typedAmount,
-        ratioPct: verdict.ratioPct,
-        limitPct: maxPositionSize,
-        // Venues count contracts whole; money and coins divide.
-        decimals: isPerp ? 0 : isPrediction || sizeCcy === 'quote' ? 2 : 6,
-      })
+    ? mostWithin(verdict.ratioPct, maxPositionSize)
     : null
+  const lowerLabel = (amount: number) =>
+    t('terminal.trade.lowerTo', {
+      amount: `${amount.toLocaleString(undefined, { maximumFractionDigits: 8 })} ${isPerp ? t('terminal.trade.contracts').toLowerCase() : isPrediction ? collateral.currency : sizeAsset}`,
+    })
 
   // Selling a balance uses up the balance, not the limit.
   const heldBase = Number(availableBase)
@@ -970,6 +977,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
 
   /** Sends the order. Resolves true only when the venue took it. */
   const handleSubmit = async (): Promise<boolean> => {
+    clearOrderTrouble()
     if (!canSubmit) return false
 
     // ── Prediction path: contracts at a probability price ──
@@ -1015,14 +1023,13 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             formatPrice: formatPredictionPrice,
           })
         } else {
-          toast.error(t('terminal.trade.orderRejected'), {
-            description: result.error ?? t('common.unknownError'),
-          })
+          orderTrouble(
+            t('terminal.trade.orderRejected'),
+            result.error ?? t('common.unknownError'),
+          )
         }
       } catch (err) {
-        toast.error(t('terminal.trade.orderFailed'), {
-          description: String(err),
-        })
+        orderTrouble(t('terminal.trade.orderFailed'), String(err))
       } finally {
         setSubmitting(false)
       }
@@ -1049,14 +1056,15 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         if (marketInfo) {
           const compatIssues = checkWorkflowMarketCompat(workflow, marketInfo)
           if (compatIssues.length > 0) {
-            toast.error(t('terminal.trade.workflowUnsupported'), {
-              description: compatIssues
+            orderTrouble(
+              t('terminal.trade.workflowUnsupported'),
+              compatIssues
                 .map(
                   (i) =>
                     `${stepTypeLabelById(t, 'workflows', i.stepType, i.stepLabel)}: ${stepCompatReason(t, 'workflows', i.stepType, i.reason)}`,
                 )
                 .join(' · '),
-            })
+            )
             return false
           }
         }
@@ -1210,9 +1218,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         }
 
         // Show live toast immediately, feed it progress as steps execute
-        const { onStepComplete, onComplete } = showLiveWorkflowToast(
-          workflow.name,
-        )
+        const { onStepComplete, onComplete } = sayWorkflowRun(workflow.name)
 
         const result = await executeWorkflow(
           workflow,
@@ -1246,9 +1252,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         // prints no receipt: it just goes back to being a ticket.
         return result.status === 'completed'
       } catch (err) {
-        toast.error(t('terminal.trade.orderFailed'), {
-          description: String(err),
-        })
+        orderTrouble(t('terminal.trade.orderFailed'), String(err))
       } finally {
         setSubmitting(false)
       }
@@ -1308,9 +1312,10 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               venue: exchangeLabel,
             })
           } else {
-            toast.error(t('terminal.trade.limitOrderFailed'), {
-              description: result.error ?? 'Unknown error',
-            })
+            orderTrouble(
+              t('terminal.trade.limitOrderFailed'),
+              result.error ?? 'Unknown error',
+            )
           }
           return false
         }
@@ -1378,14 +1383,13 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             venue: exchangeLabel,
           })
         } else {
-          toast.error(t('terminal.trade.swapFailed'), {
-            description: result.error ?? t('common.unknownError'),
-          })
+          orderTrouble(
+            t('terminal.trade.swapFailed'),
+            result.error ?? t('common.unknownError'),
+          )
         }
       } catch (err) {
-        toast.error(t('terminal.trade.swapFailed'), {
-          description: String(err),
-        })
+        orderTrouble(t('terminal.trade.swapFailed'), String(err))
       } finally {
         setSubmitting(false)
       }
@@ -1425,12 +1429,33 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             risk.positionSizeAction === 'block_all' ||
             (risk.positionSizeAction === 'block_buys' && side === 'buy')
           if (blocks) {
-            toast.error(t('terminal.trade.orderBlocked'), {
-              description: t('common.positionSizeExceeded', {
+            // It fills in the amount and stops there. Placing the order stays
+            // the button's job.
+            const most = mostWithin(ratioPct, risk.maxPositionSize)
+            orderTrouble(
+              t('terminal.trade.orderBlocked'),
+              t('common.positionSizeExceeded', {
                 ratioPct: ratioPct.toFixed(1),
                 maxPositionSize: risk.maxPositionSize,
               }),
-            })
+              [
+                ...(most !== null
+                  ? [
+                      {
+                        label: lowerLabel(most),
+                        onPress: () => setSize(String(most)),
+                        below: true,
+                      },
+                    ]
+                  : []),
+                {
+                  label: t('terminal.trade.riskSettings'),
+                  onPress: () => useSettingsDialogStore.getState().open('risk'),
+                  below: true,
+                  quiet: true,
+                },
+              ],
+            )
             return false
           }
           toast.warning(
@@ -1509,14 +1534,13 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           venue: exchangeLabel,
         })
       } else {
-        toast.error(t('terminal.trade.orderRejected'), {
-          description: result.error ?? 'Unknown error',
-        })
+        orderTrouble(
+          t('terminal.trade.orderRejected'),
+          result.error ?? 'Unknown error',
+        )
       }
     } catch (err) {
-      toast.error(t('terminal.trade.orderFailed'), {
-        description: String(err),
-      })
+      orderTrouble(t('terminal.trade.orderFailed'), String(err))
     } finally {
       setSubmitting(false)
     }
@@ -2047,11 +2071,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               maxPositionSize,
             })}
             lowerLabel={
-              mostAllowed !== null
-                ? t('terminal.trade.lowerTo', {
-                    amount: `${mostAllowed.toLocaleString(undefined, { maximumFractionDigits: 8 })} ${isPerp ? t('terminal.trade.contracts').toLowerCase() : isPrediction ? collateral.currency : sizeAsset}`,
-                  })
-                : undefined
+              mostAllowed !== null ? lowerLabel(mostAllowed) : undefined
             }
             onLower={
               mostAllowed !== null
