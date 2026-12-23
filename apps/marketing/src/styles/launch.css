@@ -1,0 +1,159 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Launch in browser (components/LaunchButton.tsx, scripts/launch.ts). */
+@layer components {
+  a[data-launch-terminal] {
+    /* Where the pointer is, from 0 on the left to 1 on the right. */
+    --x: 0.5;
+    /* How high the wave is under it. On a button it stops below the words. */
+    --crest: 0.36;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .pds-door[data-launch-terminal] {
+    --crest: 0.5;
+  }
+
+  /* ── The bars in the button ── */
+  .launch-bars {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    pointer-events: none;
+  }
+  .launch-bars > i {
+    --far: max(var(--at) - var(--x), var(--x) - var(--at));
+    flex: 1;
+    /* No hairline between two of them. */
+    margin-right: -0.5px;
+    background: var(--bar);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 0.35s var(--ease-settle);
+  }
+  :is(.launch-bars, .launch-curtain) > i {
+    --bar: var(--asset-spot);
+    --low: 0.1;
+  }
+  :is(.launch-bars, .launch-curtain) > i:nth-child(6n + 2) {
+    --bar: var(--asset-perp);
+    --low: 0.17;
+  }
+  :is(.launch-bars, .launch-curtain) > i:nth-child(6n + 3) {
+    --bar: var(--asset-memecoin);
+    --low: 0.12;
+  }
+  :is(.launch-bars, .launch-curtain) > i:nth-child(6n + 4) {
+    --bar: var(--asset-dex);
+    --low: 0.2;
+  }
+  :is(.launch-bars, .launch-curtain) > i:nth-child(6n + 5) {
+    --bar: var(--asset-prediction);
+    --low: 0.08;
+  }
+  :is(.launch-bars, .launch-curtain) > i:nth-child(6n) {
+    --bar: var(--asset-stocks);
+    --low: 0.15;
+  }
+  /* The bar in the colour it stands on would be a hole. */
+  .pds-gold .pds-button .launch-bars > i:nth-child(6n + 1),
+  .pds-orange .pds-button .launch-bars > i:nth-child(6n + 2),
+  .pds-magenta .pds-button .launch-bars > i:nth-child(6n + 3),
+  .pds-iris .pds-button .launch-bars > i:nth-child(6n + 4),
+  .pds-cyan .pds-button .launch-bars > i:nth-child(6n + 5),
+  .pds-green .pds-button .launch-bars > i:nth-child(6n),
+  .pds-door-main .launch-bars > i:nth-child(6n) {
+    --bar: var(--cream);
+  }
+  a[data-launch-terminal]:focus-visible .launch-bars > i {
+    transform: scaleY(
+      calc(
+        var(--low) + (var(--crest) - var(--low)) *
+          max(0, 1 - var(--far) * var(--far) * 9)
+      )
+    );
+  }
+  @media (hover: hover) {
+    a[data-launch-terminal]:hover .launch-bars > i {
+      transform: scaleY(
+        calc(
+          var(--low) + (var(--crest) - var(--low)) *
+            max(0, 1 - var(--far) * var(--far) * 9)
+        )
+      );
+    }
+  }
+  /* Pressed: all the way up, from the finger outwards. */
+  a[data-launch-terminal]:is(:active, [data-launching]) {
+    color: var(--ink);
+  }
+  a[data-launch-terminal]:is(:active, [data-launching]) .launch-bars > i {
+    transform: none;
+    transition-duration: 0.22s;
+    transition-delay: calc(var(--far) * 0.1s);
+  }
+
+  /* ── The same bars over the whole page ── */
+  .launch-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    /* Under the bars of a phone's browser too. */
+    height: 100lvh;
+    overflow: hidden;
+    cursor: progress;
+  }
+  .launch-curtain > i {
+    position: relative;
+    flex: 1;
+    margin-right: -0.5px;
+  }
+  .launch-curtain b {
+    position: absolute;
+    inset: 0;
+    background: var(--bar);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+  }
+  .launch-curtain b + b {
+    right: -1px;
+    /* The terminal opens in this colour. */
+    background: #0a0806;
+  }
+  .launch-curtain > div {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    height: 100svh;
+    color: var(--white);
+    font: 500 17px / 1.2 var(--font-text);
+  }
+  .launch-curtain img {
+    width: min(300px, 60vw);
+    height: auto;
+  }
+  .launch-curtain p {
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .launch-bars {
+      display: none;
+    }
+    a[data-launch-terminal]:is(:active, [data-launching]) {
+      color: var(--ground-main-text);
+    }
+    .pds-door[data-launch-terminal]:active {
+      color: var(--ink);
+    }
+  }
+}

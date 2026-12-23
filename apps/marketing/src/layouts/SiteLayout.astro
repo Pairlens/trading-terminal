@@ -193,6 +193,7 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
       // Warms the hosted terminal's chunks on CTA hover. Imported after
       // analytics because it reports through the same taxonomy.
       import '@/scripts/terminal-prefetch.ts'
+      import '@/scripts/launch.ts'
 
       // The columns, the receipt, the sticker, the copy buttons and the menu.
       // Some of them listen on the window, so they stop before a client-side

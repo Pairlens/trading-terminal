@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SYSTEMS } from './content'
 import type { SystemId } from './content'
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
+import { LaunchBars } from '@/components/LaunchButton'
 import { SITE } from '@/lib/site'
 import { track, visitorOs } from '@/scripts/analytics-events'
 
@@ -89,6 +90,7 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
                 href={SITE.launchUrl}
                 data-launch-terminal="install-hero"
               >
+                <LaunchBars count={12} />
                 <span className="pds-door-title">Launch in browser</span>
                 <ArrowOutIcon className="pds-door-arrow" />
               </a>
@@ -142,6 +144,7 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
                   href={SITE.launchUrl}
                   data-launch-terminal="install-hero"
                 >
+                  <LaunchBars count={18} />
                   <span className="pds-door-title">Launch in browser</span>
                   <span className="site-launch-note get-door-note">
                     Nothing to install. The same terminal.
