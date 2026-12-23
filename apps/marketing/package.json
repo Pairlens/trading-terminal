@@ -15,7 +15,7 @@
     "build:app": "astro build",
     "preview": "bun ../../scripts/env/with-worktree-env.ts -- astro preview",
     "typecheck": "bun ../../scripts/env/with-worktree-env.ts -- astro check",
-    "test": "echo \"No tests yet for marketing scaffold\""
+    "test": "bun test src"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
@@ -25,6 +25,7 @@
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@pairlens/design-system": "workspace:*",
     "@pairlens/fast-financial-charts": "^2.0.0",
     "@pairlens/shared": "workspace:*",
     "@pairlens/ui": "workspace:*",
@@ -32,6 +33,7 @@
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.5.2",
     "canvas-confetti": "^1.9.4",
+    "matter-js": "^0.20.0",
     "posthog-js": "^1.462.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -42,6 +44,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/canvas-confetti": "^1.9.0",
+    "@types/matter-js": "^0.20.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "sharp": "^0.35.4",

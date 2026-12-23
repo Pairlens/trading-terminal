@@ -25,6 +25,7 @@ export const SITE = {
 export const NAV = [
   { label: 'Features', href: '/#features' },
   { label: 'Your AI', href: '/ai' },
+  { label: 'Plugins', href: '/plugins' },
   { label: 'Charts', href: '/charts' },
   { label: 'Licensing', href: '/licensing' },
   // Deep-link straight to the quickstart: /docs is a static meta-refresh
@@ -32,54 +33,21 @@ export const NAV = [
   { label: 'Docs', href: '/docs/quickstart' },
 ] as const
 
-/** The 56px app/docs header nav (Documentation · Guides · SDK · API). */
-export const APP_NAV = [
-  { label: 'Documentation', href: '/docs/quickstart', key: 'documentation' },
-  { label: 'Guides', href: '/docs/trading', key: 'guides' },
-  { label: 'SDK', href: '/docs/plugin-sdk', key: 'sdk' },
-  { label: 'API', href: '/docs/cli-reference', key: 'api' },
-] as const
-
-export const FOOTER_COLUMNS = [
-  {
-    title: 'Product',
-    links: [
-      { label: 'Launch terminal', href: SITE.launchUrl },
-      { label: 'Download for desktop', href: '/install' },
-      { label: 'Terminal', href: '/#features' },
-      { label: 'AI assistant', href: '/#features' },
-      { label: 'Your AI', href: '/ai' },
-      { label: 'Workflows', href: '/docs/build-a-workflow' },
-      { label: 'Connectors', href: '/docs/connectors' },
-    ],
-  },
-  {
-    title: 'Source',
-    links: [
-      { label: 'GitHub', href: SITE.repo },
-      { label: 'Fast Financial Charts', href: '/charts' },
-      { label: 'Plugin SDK', href: '/docs/plugin-sdk' },
-      { label: 'Licensing', href: '/licensing' },
-      { label: 'Security', href: `${SITE.repo}/blob/main/SECURITY.md` },
-      { label: 'Contributing', href: `${SITE.repo}/blob/main/CONTRIBUTING.md` },
-    ],
-  },
-  {
-    title: 'Community',
-    links: [
-      { label: 'Docs', href: '/docs/quickstart' },
-      { label: 'Registry', href: '/docs/registry' },
-      { label: 'Changelog', href: `${SITE.repo}/releases` },
-      { label: 'Affiliates', href: '/affiliates' },
-      { label: 'llms.txt (for AI agents)', href: '/llms.txt' },
-    ],
-  },
+/** What has no place in the top bar, in one row above the legal text. */
+export const FOOTER_LINKS = [
+  { label: 'Download', href: '/install' },
+  { label: 'Changelog', href: `${SITE.repo}/releases` },
+  { label: 'Affiliates', href: '/affiliates' },
+  { label: 'Security', href: `${SITE.repo}/blob/main/SECURITY.md` },
+  { label: 'Contributing', href: `${SITE.repo}/blob/main/CONTRIBUTING.md` },
+  { label: 'X', href: SITE.x },
+  { label: 'llms.txt', href: '/llms.txt' },
 ] as const
 
 /**
- * The legal rail shown in the bottom bar of every footer. Kept out of
- * `FOOTER_COLUMNS` on purpose: privacy and terms belong on the fine-print
- * line where people look for them, not in a product column.
+ * The legal links under the risk disclosure, on every page. Kept out of
+ * `FOOTER_LINKS` on purpose: privacy and terms belong with the fine print,
+ * where people look for them.
  */
 export const FOOTER_LEGAL_LINKS = [
   { label: 'Privacy Policy', href: '/privacy' },

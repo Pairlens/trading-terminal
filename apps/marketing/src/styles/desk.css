@@ -1,0 +1,179 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The example panes on Home and on /ai (src/components/desk). They borrow the
+   terminal's own look: one dark card, a quiet title row, no lines around
+   anything. */
+@layer page {
+  .desk-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px;
+    border-radius: var(--radius-tile);
+    background: var(--card);
+    color: var(--foreground);
+    font: 400 16px / 1.4 var(--font-text);
+  }
+  .desk-pane-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 20px;
+    font: 500 13px / 1 var(--font-text);
+    white-space: nowrap;
+  }
+  .desk-pane-note {
+    min-width: 0;
+    line-height: 1.3;
+    font-weight: 400;
+    color: var(--quiet);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .desk-pane-grip {
+    flex: none;
+    margin-left: auto;
+    color: var(--quiet);
+  }
+  .desk-quiet {
+    color: var(--quiet);
+  }
+
+  /* ── Chart ── */
+  .desk-chart {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-top: 10px;
+  }
+  .desk-chart-plot {
+    position: absolute;
+    inset: 0 64px 4px 0;
+  }
+  .desk-chart-plot > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .desk-chart-plot path {
+    vector-effect: non-scaling-stroke;
+  }
+  .desk-chart-grid {
+    fill: none;
+    stroke: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+  .desk-chart-up {
+    fill: var(--up);
+    stroke: var(--up);
+    stroke-width: 1;
+  }
+  .desk-chart-down {
+    fill: var(--down);
+    stroke: var(--down);
+    stroke-width: 1;
+  }
+  .desk-volume {
+    stroke: none;
+    fill-opacity: 0.22;
+  }
+  .desk-chart-line {
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .desk-chart-win {
+    fill: var(--up);
+    fill-opacity: 0.2;
+  }
+  .desk-chart-lose {
+    fill: var(--down);
+    fill-opacity: 0.2;
+  }
+  .desk-mark {
+    position: absolute;
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: var(--ink);
+    font: 600 12px / 1.5 var(--font-text);
+  }
+  .desk-chart-axis {
+    position: absolute;
+    inset: 0 0 4px auto;
+    width: 64px;
+    font: 400 12px / 1.4 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--quiet);
+  }
+  .desk-chart-axis > span {
+    position: absolute;
+    left: 10px;
+    transform: translateY(-50%);
+  }
+  .desk-chart-axis > .desk-price {
+    left: 4px;
+    right: 0;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ── Code ── */
+  .desk-code {
+    flex: 1;
+    min-width: 0;
+    margin: 10px 0 0;
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: var(--background);
+    color: var(--code-text);
+    font: 400 14.5px / 1.62 var(--font-mono);
+    overflow-x: auto;
+  }
+
+  /* ── What the assistant did, one line at a time ── */
+  .desk-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ── A desk arrives pane by pane, and its lines are drawn after it ── */
+  .desk-arrives .desk-pane,
+  .desk-arrives .desk-pop {
+    animation: desk-arrive 0.6s var(--ease-arrive) both;
+  }
+  .desk-arrives :is(.desk-pane, .desk-pop):nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .desk-arrives :is(.desk-pane, .desk-pop):nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .desk-arrives :is(.desk-pane, .desk-pop):nth-child(n + 4) {
+    animation-delay: 0.36s;
+  }
+  .desk-arrives .desk-draws {
+    stroke-dasharray: 1;
+    animation: desk-draw 1.1s 0.3s var(--ease-arrive) both;
+  }
+}
+@keyframes desk-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes desk-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,12 +1,11 @@
 ---
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import '../styles/globals.css'
+import '../styles/site.css'
 // Latin subsets of the three DS families, preloaded below. `?url` resolves to
 // the same hashed asset the fontsource CSS references, so the browser starts
 // the downloads with the HTML instead of after the stylesheet parses — without
-// this, slow connections paint fallback text and reflow once per arriving
-// family (the laptop under the landing headline visibly jumped on phones).
+// this, slow connections paint fallback text first and swap once per family.
 import hankenWoff2 from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url'
 import spaceGroteskWoff2 from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url'
 import jetbrainsWoff2 from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
@@ -28,8 +27,11 @@ interface Props {
   /** Structured-data JSON-LD object(s) to embed. */
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>
   noindex?: boolean
-  /** Extra classes for <body> (e.g. per-page background treatment). */
-  bodyClass?: string
+  /** The docs are read for a long time, so they start on paper. Everything else
+   * is dark. */
+  mode?: 'dark' | 'light'
+  /** The colour of the first section, for the browser's own bar on a phone. */
+  themeColor?: string
 }
 
 const {
@@ -38,7 +40,8 @@ const {
   image = '/og.png',
   jsonLd,
   noindex = false,
-  bodyClass = '',
+  mode = 'dark',
+  themeColor = mode === 'dark' ? '#0a0806' : '#f6f3ee',
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site)
@@ -47,15 +50,19 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
 ---
 
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class={mode}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Layout stability: border-box must apply before any async stylesheet
-         (else the 1264px shell first lays out ~1330px wide and snaps), and a
-         stable scrollbar gutter stops centred containers re-centring when the
-         streaming document first overflows the viewport. -->
+    <!-- Layout stability: border-box must apply before any async stylesheet,
+         and a stable scrollbar gutter keeps the full-width sections from
+         changing width when the streaming document first overflows the
+         viewport. -->
+    <!-- The layer order comes first of all: a page's own stylesheet may load
+         before the site's, and whichever names a layer first decides. A page
+         speaks after the design system and before Tailwind's utilities. -->
     <style is:inline>
+      @layer theme, base, components, page, utilities;
       *,
       *::before,
       *::after {
@@ -66,13 +73,15 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
       }
       /* During a view transition the incoming page's stylesheets can land a
          frame late; an inline SVG with only a viewBox then defaults to 100%
-         width and paints viewport-sized — "the icon takes the full screen".
-         Zero-specificity fallback (any real stylesheet rule wins) keeps
-         unstyled icons text-sized for that frame. Inline styles apply
-         synchronously with the swap, so this can never itself arrive late. */
-      :where(svg:not([width])) {
-        width: 1em;
-        height: 1em;
+         width and paints viewport-sized: "the icon takes the full screen".
+         This keeps unstyled icons text-sized for that frame. It sits in the
+         first layer with no specificity, so every other rule wins, and inline
+         styles apply with the swap, so it can never itself arrive late. */
+      @layer theme {
+        :where(svg:not([width])) {
+          width: 1em;
+          height: 1em;
+        }
       }
     </style>
     <link
@@ -125,7 +134,7 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <link rel="icon" href={icon.src} type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href={icon.src} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#161719" />
+    <meta name="theme-color" content={themeColor} />
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -159,12 +168,7 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
 
     <ClientRouter />
   </head>
-  <body
-    class:list={[
-      'min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/25',
-      bodyClass,
-    ]}
-  >
+  <body>
     <slot />
 
     <CookieBanner />
@@ -180,13 +184,26 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <Analytics />
 
     <script>
-      import '@/scripts/reveal.ts'
+      import { startBehaviors } from '@pairlens/design-system/behaviors'
       // Pulls in analytics.ts (consent + init) and arms the delegated
       // product-event listeners on top of it.
       import '@/scripts/analytics-events.ts'
       // Warms the hosted terminal's chunks on CTA hover. Imported after
       // analytics because it reports through the same taxonomy.
       import '@/scripts/terminal-prefetch.ts'
+
+      // The columns, the receipt, the sticker, the copy buttons and the menu.
+      // Some of them listen on the window, so they stop before a client-side
+      // navigation throws their elements away.
+      let stop: (() => void) | undefined
+      document.addEventListener('astro:page-load', () => {
+        stop?.()
+        stop = startBehaviors()
+      })
+      document.addEventListener('astro:before-swap', () => {
+        stop?.()
+        stop = undefined
+      })
     </script>
   </body>
 </html>
