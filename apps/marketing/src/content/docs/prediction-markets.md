@@ -245,7 +245,7 @@ into an hourly one. Until it arrives, Pairlens estimates it from the spot price
 at the open, marks it with `≈`, and swaps in the real one on the next refresh.
 
 The Spot column comes from an exchange, so it runs close to the settlement
-source without being it. Polymarket contracts settle in US dollars and are
+source without being it. Both venues settle in US dollars, so every row is
 compared with a dollar price (Kraken's, when that connector is installed) rather
 than a USDT one. On a window decided by a few basis points, the last trade you
 see and the average the contract pays on can land on opposite sides.
