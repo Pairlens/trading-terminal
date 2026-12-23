@@ -9,7 +9,7 @@ function Empty({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="empty"
       className={cn(
-        'gap-4 rounded-xl border-dashed p-6 flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance',
+        'gap-4 rounded-xl p-6 flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance',
         className,
       )}
       {...props}
@@ -61,7 +61,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="empty-title"
-      className={cn('text-sm font-medium tracking-tight', className)}
+      className={cn('font-display text-xl leading-[1.1] font-semibold tracking-[-0.035em]', className)}
       {...props}
     />
   )
