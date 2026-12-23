@@ -9,17 +9,37 @@ import type { Candle } from '@pairlens/shared/types'
 
 const API_BASE = 'https://api.dexpaprika.com'
 
-// DexPaprika supported intervals
-const INTERVAL_MAP: Record<string, string> = {
-  '1m': '1m',
-  '5m': '5m',
-  '10m': '10m',
-  '15m': '15m',
-  '30m': '30m',
-  '1h': '1h',
-  '6h': '6h',
-  '12h': '12h',
-  '1d': '24h',
+const HOUR_S = 60 * 60
+
+/**
+ * What DexPaprika serves without an API key, which is how this provider runs:
+ * bars of an hour or longer, over the last 24 hours. Anything finer or older is
+ * a 403 (measured 2026-12-23).
+ */
+const INTERVALS: Record<
+  string,
+  { interval: string; barS: number; group?: number }
+> = {
+  '1h': { interval: '1h', barS: HOUR_S },
+  // Not native, so built from four 1h bars.
+  '4h': { interval: '1h', barS: 4 * HOUR_S, group: 4 },
+  '6h': { interval: '6h', barS: 6 * HOUR_S },
+  '12h': { interval: '12h', barS: 12 * HOUR_S },
+  '1d': { interval: '24h', barS: 24 * HOUR_S },
+}
+
+/** The 24 hours, less a minute so a slow request is still inside them. */
+const HISTORY_S = 24 * HOUR_S - 60
+
+/**
+ * The oldest bar to ask for, in epoch seconds. `start` is required.
+ *
+ * Rounded UP to a bar boundary: rounding down would step outside the 24 hours,
+ * and a start in the middle of a 4h bar would group the wrong four.
+ */
+export function historyStart(nowS: number, barS: number, limit: number) {
+  const oldest = nowS - Math.min(limit * barS, HISTORY_S)
+  return Math.ceil(oldest / barS) * barS
 }
 
 type OhlcvBar = {
@@ -33,7 +53,10 @@ type OhlcvBar = {
 
 /**
  * Fetch OHLCV candle data from DexPaprika.
- * For 4h: aggregates from 1h bars.
+ *
+ * A timeframe it does not serve is refused rather than answered with no
+ * candles. An empty list is an answer: behind a throttled GeckoTerminal it
+ * would replace "ask again in a moment" with "this pair has no history".
  */
 export async function fetchOhlcv(
   pair: string,
@@ -41,19 +64,24 @@ export async function fetchOhlcv(
   limit: number,
   network = 'solana',
 ): Promise<Array<Candle>> {
+  const served = INTERVALS[timeframe]
+  if (!served) {
+    throw new Error(
+      `DexPaprika does not publish ${timeframe} candles without an API key. It serves bars of an hour or longer.`,
+    )
+  }
+  const { interval, barS, group = 1 } = served
+
   const pool = await resolvePool(pair, network)
   if (!pool) return []
 
-  // 4h is not supported natively — aggregate from 1h
-  const needsAggregation = timeframe === '4h'
-  const interval = needsAggregation ? '1h' : INTERVAL_MAP[timeframe]
-  if (!interval) return []
-
-  const fetchLimit = needsAggregation ? limit * 4 : limit
+  const start = historyStart(Math.floor(Date.now() / 1000), barS, limit)
+  // A day never holds more, and the venue refuses a limit over 1000 outright.
+  const count = Math.min(limit * group, 24)
 
   try {
     const res = await fetch(
-      `${API_BASE}/networks/${network}/pools/${pool.id}/ohlcv?interval=${interval}&limit=${fetchLimit}`,
+      `${API_BASE}/networks/${network}/pools/${pool.id}/ohlcv?start=${start}&interval=${interval}&limit=${count}`,
     )
     // A throttle is not an empty chart: it has to propagate so the terminal
     // retries instead of recording the pair as one this venue does not carry.
@@ -70,10 +98,8 @@ export async function fetchOhlcv(
       volume: b.volume,
     }))
 
-    if (!needsAggregation) return candles.slice(-limit)
-
-    // Aggregate 1h bars into 4h bars
-    return aggregate(candles, 4).slice(-limit)
+    if (group === 1) return candles.slice(-limit)
+    return aggregate(candles, group).slice(-limit)
   } catch (err) {
     if (isProviderThrottledError(err)) throw err
     return []
