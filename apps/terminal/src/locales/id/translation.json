@@ -6583,7 +6583,9 @@
         "title": "Lebih dari satu jendela",
         "body": "Tarik sebuah market ke jendelanya sendiri dan letakkan di layar kedua."
       },
-      "where": "Buka terminal.pairlens.finance di komputer Anda dan semua di atas hanya berjarak satu jendela. Ada juga aplikasi desktop, untuk macOS, Windows, dan Linux, dan itulah yang membuka empat venue terakhir."
+      "where": "Buka terminal.pairlens.finance di komputer Anda dan semua di atas hanya berjarak satu jendela. Ada juga aplikasi desktop, untuk macOS, Windows, dan Linux, dan itulah yang membuka empat venue terakhir.",
+      "continue": "Lanjutkan di komputer Anda",
+      "linkCopied": "Tautan disalin. Buka di komputer Anda."
     },
     "accounts": {
       "permissionsLabel": "Izin",

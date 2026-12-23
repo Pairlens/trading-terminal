@@ -58,24 +58,28 @@ A Silver or Gold code raises a Bronze link as well. The name stays the same.
 
 ## Where a link counts
 
-Your link counts in the browser and in the desktop app. The people who open it
-have nothing to type, and they do not need to sign in to Pairlens. From then on,
-the terminal's signup links for the exchanges you claimed carry your code. The
-first affiliate link somebody opens is the one that stays.
+Your link counts in the browser, on a phone and in the desktop app. The people
+who open it never type a code. From then on, the terminal's signup links for the
+exchanges you claimed carry yours. The first affiliate link somebody opens is the
+one that stays.
 
-It is the browser that remembers your link. The desktop app opens every signup
-page in the computer's default browser, and your code is added there. That sets
-three limits:
+How far your link travels with somebody depends on whether they sign in to
+Pairlens, which is up to them:
 
-- **One browser at a time.** A link opened on a phone counts on that phone, and
-  not on the same person's laptop. On a computer, the desktop app goes by the
-  default browser.
-- **As long as that browser remembers.** Clearing its data clears the link.
-  Safari does that by itself after seven days of use without a visit to the
-  terminal.
-- **While our web terminal answers.** The desktop app does not depend on it. If
-  it is down, the app opens the exchange's own signup page instead, and that one
-  signup does not carry your code.
+- **Signed in, it goes where they go.** Their account remembers your link. They
+  can open it on a phone, sign in, and connect an exchange on their laptop a week
+  later.
+- **Not signed in, the browser remembers it.** The desktop app opens signup pages
+  in the computer's default browser, and your code is added there. A link opened
+  on a phone counts on that phone. To take it to a computer, they can press
+  **Continue on your computer** under Settings, "The full terminal is on your
+  computer", which sends them your link.
+
+Without an account, two things can lose it. Clearing the browser's data clears
+the link, and Safari does that by itself after seven days of use without a visit
+to the terminal. And the desktop app does not depend on our web terminal: if that
+is down, the app opens the exchange's own signup page, and that one signup does
+not carry your code.
 
 ## What we keep
 

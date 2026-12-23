@@ -4,7 +4,7 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 19 DEC 2026
+updated: 23 DEC 2026
 readTime: 9 min read
 ---
 
@@ -191,6 +191,10 @@ you are missing.
 
 The other fifteen work fine, so perpetual futures and Polymarket event contracts
 both trade from a phone.
+
+When you want the rest, open Settings, tap "The full terminal is on your
+computer" and press **Continue on your computer**. Your phone's own share menu
+opens, so you can send yourself the link by AirDrop, a message or email.
 
 ## It is the same terminal
 

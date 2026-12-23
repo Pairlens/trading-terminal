@@ -225,6 +225,8 @@ export type AccountExportBundle = {
   }>
   billing: AccountExportBilling
   affiliate: AccountExportAffiliate | null
+  /** The affiliate whose link brought this account, by name. */
+  referredBy: { code: string; createdAt: string } | null
 }
 
 /**

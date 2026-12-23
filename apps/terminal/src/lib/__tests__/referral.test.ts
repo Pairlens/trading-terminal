@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { QueryClient } from '@tanstack/react-query'
 import {
   AFFILIATE_VENUES,
   defaultAffiliateLinks,
@@ -18,9 +19,12 @@ import {
 import {
   canHandOffSignUp,
   captureReferral,
+  getReferralCode,
   handsOffSignUps,
   signUpHandOffUrl,
+  terminalLink,
 } from '../referral'
+import { rememberAffiliate } from '@/hooks/use-affiliate'
 
 const PUBLIC_DIR = join(import.meta.dir, '..', '..', '..', 'public')
 const SOURCE = readFileSync(join(PUBLIC_DIR, 'go.js'), 'utf8')
@@ -187,4 +191,36 @@ test('a sign-up is handed off only while the hosted terminal can take it', async
   expect(await canHandOff(file('application/javascript', 503))).toBe(false)
   expect(await canHandOff(() => Promise.reject(new TypeError()))).toBe(false)
   expect(await canHandOff(file('text/html; charset=utf-8'))).toBe(false)
+})
+
+test('the link a phone sends to a computer brings the affiliate along', () => {
+  const terminal = 'https://terminal.pairlens.finance'
+  openAffiliateLink('crypto-jane')
+  const sent = terminalLink(terminal, getReferralCode())
+
+  stored = new Map()
+  const { search } = new URL(sent)
+  captureReferral(search)
+  expect(getReferralCode()).toBe('crypto-jane')
+
+  expect(terminalLink(terminal, null)).toBe(terminal)
+})
+
+test('an account hears of the affiliate once, and only when somebody signs in', async () => {
+  const told: Array<unknown> = []
+  globalThis.fetch = ((_url: string, init: RequestInit) => {
+    told.push(JSON.parse(String(init.body)))
+    return Promise.resolve(Response.json({ ref: 'crypto-jane' }))
+  }) as unknown as typeof fetch
+  const queryClient = new QueryClient()
+  openAffiliateLink('crypto-jane')
+
+  rememberAffiliate('', undefined, queryClient)
+  expect(told).toEqual([])
+
+  rememberAffiliate('', 'user-1', queryClient)
+  await Bun.sleep(0)
+  rememberAffiliate('', 'user-1', queryClient)
+  await Bun.sleep(0)
+  expect(told).toEqual([{ ref: 'crypto-jane' }])
 })

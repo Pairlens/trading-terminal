@@ -6583,7 +6583,9 @@
         "title": "Più di una finestra",
         "body": "Porta un mercato in una finestra tutta sua e mettila su un secondo schermo."
       },
-      "where": "Apri terminal.pairlens.finance sul tuo computer e tutto quello che c'è qui sopra è a una finestra di distanza. C'è anche un'app desktop, per macOS, Windows e Linux, ed è quella che sblocca le ultime quattro."
+      "where": "Apri terminal.pairlens.finance sul tuo computer e tutto quello che c'è qui sopra è a una finestra di distanza. C'è anche un'app desktop, per macOS, Windows e Linux, ed è quella che sblocca le ultime quattro.",
+      "continue": "Continua sul tuo computer",
+      "linkCopied": "Link copiato. Aprilo sul tuo computer."
     },
     "accounts": {
       "permissionsLabel": "Permessi",

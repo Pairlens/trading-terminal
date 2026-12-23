@@ -76,9 +76,8 @@ Pairlens cannot show it to you again.
 
 If you do not have an account at the venue yet, the Accounts page links straight
 to signup, and some links carry a [referral code](/docs/affiliate-program). The
-desktop app opens them in your browser, by way of terminal.pairlens.finance,
-which is where that code is added. If that site is down, the app opens the
-venue's own page directly.
+desktop app may open them by way of terminal.pairlens.finance, where that code is
+added. If that site is down, the app opens the venue's own page directly.
 
 ## Where the secret goes
 

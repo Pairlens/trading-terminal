@@ -8,10 +8,10 @@ import type {
   ResolvedAffiliateLink,
 } from '@pairlens/shared/affiliates'
 import { appServerUrl } from '@/lib/api'
+import { useAffiliate } from '@/hooks/use-affiliate'
 import { isStandalone } from '@/lib/platform'
 import {
   canHandOffSignUp,
-  getReferralCode,
   handsOffSignUps,
   signUpHandOffUrl,
 } from '@/lib/referral'
@@ -28,9 +28,9 @@ import {
 //      keep the most recently served links instead of regressing)
 //   3. Baked-in untagged public signup pages (first run, nothing cached)
 //
-// The desktop app opens a page of the hosted terminal instead, in the browser
-// that knows the affiliate (see lib/referral.ts), but only while that page is
-// known to answer. Until then, and whenever it stops, it uses the links above.
+// A desktop app that knows no affiliate opens a page of the hosted terminal
+// instead, in the browser that may know one (see lib/referral.ts), but only
+// while that page is known to answer. Otherwise it uses the links above.
 // ---------------------------------------------------------------------------
 
 const HANDS_OFF = handsOffSignUps({ isDesktop: isStandalone, appServerUrl })
@@ -90,7 +90,7 @@ export function useAffiliateLinks(): {
   getSignupUrl: (venue: string) => string | null
   links: Record<string, ResolvedAffiliateLink>
 } {
-  const ref = getReferralCode()
+  const ref = useAffiliate()
   const { data } = useQuery({
     queryKey: ['affiliate-links', ref],
     queryFn: () => fetchAffiliateLinks(ref),
@@ -102,10 +102,11 @@ export function useAffiliateLinks(): {
     refetchIntervalInBackground: true,
     retry: 1,
   })
-  const { data: handOff = false } = useQuery({
+  const asksBrowser = HANDS_OFF && !ref
+  const { data: canHandOff = false } = useQuery({
     queryKey: ['sign-up-hand-off'],
     queryFn: canHandOffSignUp,
-    enabled: HANDS_OFF,
+    enabled: asksBrowser,
     staleTime: HAND_OFF_CHECK_MS,
     refetchInterval: HAND_OFF_CHECK_MS,
     refetchOnWindowFocus: true,
@@ -118,7 +119,7 @@ export function useAffiliateLinks(): {
     getSignupUrl: (venue: string) => {
       const link = links[venue]
       if (!link) return null
-      return handOff ? signUpHandOffUrl(venue) : link.url
+      return asksBrowser && canHandOff ? signUpHandOffUrl(venue) : link.url
     },
   }
 }

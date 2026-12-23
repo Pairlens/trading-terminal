@@ -6583,7 +6583,9 @@
         "title": "Nhiều hơn một cửa sổ",
         "body": "Kéo một thị trường ra thành cửa sổ riêng và đặt lên màn hình thứ hai."
       },
-      "where": "Mở terminal.pairlens.finance trên máy tính của bạn và mọi thứ ở trên chỉ cách một cửa sổ. Còn có cả ứng dụng máy tính cho macOS, Windows và Linux, và chính nó mở khóa bốn sàn cuối cùng."
+      "where": "Mở terminal.pairlens.finance trên máy tính của bạn và mọi thứ ở trên chỉ cách một cửa sổ. Còn có cả ứng dụng máy tính cho macOS, Windows và Linux, và chính nó mở khóa bốn sàn cuối cùng.",
+      "continue": "Tiếp tục trên máy tính của bạn",
+      "linkCopied": "Đã sao chép liên kết. Hãy mở trên máy tính của bạn."
     },
     "accounts": {
       "permissionsLabel": "Quyền hạn",

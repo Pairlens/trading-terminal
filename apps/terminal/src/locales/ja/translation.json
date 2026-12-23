@@ -6583,7 +6583,9 @@
         "title": "ウィンドウは1つだけではない",
         "body": "マーケットを独立したウィンドウに切り出して、2台目のモニターに置けます。"
       },
-      "where": "パソコンでterminal.pairlens.financeを開けば、ここに挙げたものはウィンドウ1つ分の距離です。macOS、Windows、Linux向けのデスクトップアプリもあり、最後の4つを解放するのはそちらです。"
+      "where": "パソコンでterminal.pairlens.financeを開けば、ここに挙げたものはウィンドウ1つ分の距離です。macOS、Windows、Linux向けのデスクトップアプリもあり、最後の4つを解放するのはそちらです。",
+      "continue": "パソコンで続ける",
+      "linkCopied": "リンクをコピーしました。パソコンで開いてください。"
     },
     "accounts": {
       "permissionsLabel": "権限",

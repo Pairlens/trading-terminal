@@ -6583,7 +6583,9 @@
         "title": "Plus d’une fenêtre",
         "body": "Sortez un marché dans sa propre fenêtre et posez-la sur un second écran."
       },
-      "where": "Ouvrez terminal.pairlens.finance sur votre ordinateur et tout ce qui précède n’est qu’à une fenêtre. Il existe aussi une app de bureau, pour macOS, Windows et Linux, et c’est elle qui débloque les quatre dernières."
+      "where": "Ouvrez terminal.pairlens.finance sur votre ordinateur et tout ce qui précède n’est qu’à une fenêtre. Il existe aussi une app de bureau, pour macOS, Windows et Linux, et c’est elle qui débloque les quatre dernières.",
+      "continue": "Continuer sur votre ordinateur",
+      "linkCopied": "Lien copié. Ouvrez-le sur votre ordinateur."
     },
     "accounts": {
       "permissionsLabel": "Autorisations",

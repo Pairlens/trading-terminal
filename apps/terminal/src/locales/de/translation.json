@@ -6583,7 +6583,9 @@
         "title": "Mehr als ein Fenster",
         "body": "Zieh einen Markt in ein eigenes Fenster und stell ihn auf einen zweiten Bildschirm."
       },
-      "where": "Öffne terminal.pairlens.finance auf deinem Rechner, und alles oben ist ein Fenster entfernt. Es gibt auch eine Desktop-App, für macOS, Windows und Linux, und sie ist es, die die letzten vier freischaltet."
+      "where": "Öffne terminal.pairlens.finance auf deinem Rechner, und alles oben ist ein Fenster entfernt. Es gibt auch eine Desktop-App, für macOS, Windows und Linux, und sie ist es, die die letzten vier freischaltet.",
+      "continue": "Am Rechner weitermachen",
+      "linkCopied": "Link kopiert. Öffne ihn auf deinem Rechner."
     },
     "accounts": {
       "permissionsLabel": "Berechtigungen",

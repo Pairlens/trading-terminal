@@ -6583,7 +6583,9 @@
         "title": "Birden fazla pencere",
         "body": "Bir piyasayı kendi penceresine çıkar ve ikinci ekrana taşı."
       },
-      "where": "Bilgisayarında terminal.pairlens.finance adresini aç, yukarıdakilerin hepsi bir pencere uzağında. Bir de masaüstü uygulaması var (macOS, Windows ve Linux için), son dördünü açan o."
+      "where": "Bilgisayarında terminal.pairlens.finance adresini aç, yukarıdakilerin hepsi bir pencere uzağında. Bir de masaüstü uygulaması var (macOS, Windows ve Linux için), son dördünü açan o.",
+      "continue": "Bilgisayarında devam et",
+      "linkCopied": "Bağlantı kopyalandı. Bilgisayarında aç."
     },
     "accounts": {
       "permissionsLabel": "İzinler",
