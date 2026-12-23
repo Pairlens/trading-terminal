@@ -37,6 +37,35 @@
     margin-left: auto;
     color: var(--quiet);
   }
+  /* A pane that can be moved. The button is bigger than its six dots. */
+  button.desk-pane-grip {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 32px;
+    margin-right: -11px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    transition:
+      background-color var(--time-press),
+      color var(--time-press);
+  }
+  .desk-pane:hover > .desk-pane-head > button.desk-pane-grip {
+    color: var(--foreground);
+  }
+  /* Dark on dark would have no edge. */
+  .desk-pane[data-lifted] {
+    background: var(--raised);
+  }
+  .desk-pane[data-held] {
+    box-shadow: inset 0 0 0 3px var(--field-iris);
+  }
+  .desk-pane[data-held] > .desk-pane-head > button.desk-pane-grip {
+    background: var(--field-iris);
+    color: var(--ink);
+  }
   .desk-quiet {
     color: var(--quiet);
   }
@@ -147,7 +176,7 @@
   /* ── A desk arrives pane by pane, and its lines are drawn after it ── */
   .desk-arrives .desk-pane,
   .desk-arrives .desk-pop {
-    animation: desk-arrive 0.6s var(--ease-arrive) both;
+    animation: desk-arrive 0.6s var(--ease-arrive) backwards;
   }
   .desk-arrives :is(.desk-pane, .desk-pop):nth-child(2) {
     animation-delay: 0.12s;

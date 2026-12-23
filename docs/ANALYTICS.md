@@ -72,7 +72,7 @@ below rides that posture, so declining costs no measurement.
 | The two doors        | `terminal_launched` (surface), `terminal_prefetched`, `download_clicked` (os, surface), `download_retried`, `command_copied`, `install_page_shared`     |
 | Chrome & navigation  | `nav_clicked` (location, label, href), `outbound_link_clicked` (domain), `mobile_nav_opened` (from), `docs_drawer_opened`, `cookie_consent_decided`     |
 | Reading depth        | `scroll_depth_reached` (25 / 50 / 75 / 100, once per page)                                                                                              |
-| Home                 | `demo_request_sent` (request, chip-vs-box), `tiles_swapped` (how), `clip_opened` (clip), `asset_class_opened` (asset), `phone_tab_opened` (tab)         |
+| Home                 | `demo_request_sent` (request, chip-vs-box), `tiles_swapped` (how, board), `clip_opened` (clip), `asset_class_opened` (asset), `phone_tab_opened` (tab)  |
 | /ai                  | `ask_example_opened` (example)                                                                                                                          |
 | /plugins             | `plugin_family_switched` (family, on), `plugin_searched` (found), `theme_previewed` (theme, mode)                                                       |
 | Consideration        | `faq_opened` (question), `license_question_picked` (question)                                                                                           |

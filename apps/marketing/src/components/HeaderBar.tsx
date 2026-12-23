@@ -24,15 +24,14 @@ export function HeaderBar({
       }
       {...rest}
     >
-      {launch && (
-        <Button
-          href={SITE.launchUrl}
-          size="small"
-          data-launch-terminal="header"
-        >
-          Launch in browser
-        </Button>
-      )}
+      <Button
+        href={SITE.launchUrl}
+        size="small"
+        className={launch ? undefined : 'site-launch-back'}
+        data-launch-terminal="header"
+      >
+        Launch in browser
+      </Button>
     </SiteHeader>
   )
 }

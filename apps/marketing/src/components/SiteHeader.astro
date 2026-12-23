@@ -8,7 +8,8 @@ import { getRepoStars } from '@/lib/github'
 import { NAV, SITE } from '@/lib/site'
 
 interface Props {
-  /** Home puts the button next to its first words instead. */
+  /** Whether the button is there from the start. Home and Install put it next to
+   * their first words, so their bar only has it once it comes back. */
   launch?: boolean
 }
 

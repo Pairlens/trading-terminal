@@ -4,7 +4,12 @@
 // src/styles/desk.css.
 import { GripIcon } from '@pairlens/design-system'
 import { cx } from '@pairlens/design-system/classes'
+import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
+import type { MovingTile } from '@/lib/moving-tiles'
+
+/** Set around a pane that can be moved. The others only show the handle. */
+export const MovingPane = createContext<MovingTile | null>(null)
 
 export function Pane({
   title,
@@ -17,12 +22,24 @@ export function Pane({
   className?: string
   children: ReactNode
 }) {
+  const moving = useContext(MovingPane)
   return (
-    <div className={cx('desk-pane', className)}>
+    <div className={cx('desk-pane', className)} {...moving?.cell}>
       <div className="desk-pane-head">
         <span>{title}</span>
         {note != null && <span className="desk-pane-note">{note}</span>}
-        <GripIcon className="desk-pane-grip" size={10} />
+        {moving ? (
+          <button
+            type="button"
+            className="desk-pane-grip"
+            aria-label={moving.label}
+            {...moving.grip}
+          >
+            <GripIcon size={10} />
+          </button>
+        ) : (
+          <GripIcon className="desk-pane-grip" size={10} />
+        )}
       </div>
       {children}
     </div>

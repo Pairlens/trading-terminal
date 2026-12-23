@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// Six tiles that change places the way panes do in the terminal: dragged, or
-// one handle after the other. Four of them hold a clip that opens over the
-// whole wall.
+// Six tiles that change places the way panes do in the terminal
+// (src/lib/moving-tiles.ts). Four of them hold a clip that opens over the whole
+// wall.
 import {
   Button,
   CloseIcon,
@@ -17,11 +17,11 @@ import {
 import { cx, hue } from '@pairlens/design-system/classes'
 import { reducedMotion } from '@pairlens/design-system/behaviors'
 import { useEffect, useRef, useState } from 'react'
-import type { DragEvent } from 'react'
 import type { Field } from '@pairlens/design-system/classes'
 import { Clip } from '@/components/Clip'
 import { ASSISTANTS } from '@/lib/assistants'
 import { useAutoplay } from '@/lib/motion'
+import { useMovingTiles } from '@/lib/moving-tiles'
 import { track } from '@/scripts/analytics-events'
 
 interface Feature {
@@ -99,8 +99,6 @@ const FEATURES: ReadonlyArray<Feature> = [
   },
 ]
 
-type How = 'drag' | 'handles' | 'button'
-
 const px = (value: number) => `${value.toFixed(1)}px`
 
 /** One clip over the whole wall, growing out of the tile it belongs to. */
@@ -163,56 +161,24 @@ function Theatre({
 }
 
 export default function MoveWall() {
-  const [order, setOrder] = useState(() => FEATURES.map((_, at) => at))
-  /** The place whose handle was pressed, waiting for a second one. */
-  const [held, setHeld] = useState<number | null>(null)
-  const [swapped, setSwapped] = useState<{
-    places: Array<number>
-    run: number
-  }>({ places: [], run: 0 })
+  const { board, order, tile, swap, gap, status } = useMovingTiles({
+    names: FEATURES.map(({ short }) => short),
+    onMove: (how) => track('tiles_swapped', { how, board: 'wall' }),
+  })
   const [playing, setPlaying] = useAutoplay()
   const [open, setOpen] = useState<Feature | null>(null)
   const opener = useRef<HTMLElement | null>(null)
-
-  const swap = (a: number, b: number, how: How) => {
-    setHeld(null)
-    if (a === b) return
-    setOrder((was) => {
-      const next = [...was]
-      next[a] = was[b]
-      next[b] = was[a]
-      return next
-    })
-    setSwapped((was) => ({ places: [a, b], run: was.run + 1 }))
-    track('tiles_swapped', { how })
-  }
 
   const swapTwo = () => {
     const a = Math.floor(Math.random() * order.length)
     const others = order.length - 1
     const b = (a + 1 + Math.floor(Math.random() * others)) % order.length
-    swap(a, b, 'button')
-  }
-
-  const press = (place: number) => {
-    if (held === null) setHeld(place)
-    else swap(held, place, 'handles')
-  }
-
-  const drop = (event: DragEvent, place: number) => {
-    event.preventDefault()
-    const from = Number.parseInt(event.dataTransfer.getData('text/plain'), 10)
-    if (from >= 0 && from < order.length) swap(from, place, 'drag')
+    swap(a, b)
   }
 
   const close = () => {
     setOpen(null)
     opener.current?.focus({ preventScroll: true })
-  }
-
-  const handle = (place: number, { short }: Feature) => {
-    if (held === null) return `Pick up ${short}`
-    return held === place ? `Put ${short} back` : `Swap with ${short}`
   }
 
   return (
@@ -233,32 +199,17 @@ export default function MoveWall() {
         </div>
       </div>
       <div className="home-wall-holder">
-        <div className="home-wall">
-          {order.map((at, place) => {
+        <div className="home-wall moving" {...board}>
+          {/* In the order of their places, so the keyboard follows the wall. */}
+          {order.map((at) => {
             const feature = FEATURES[at]
-            const moved = swapped.places.includes(place)
+            const { cell, grip, label } = tile(at)
             return (
-              <div
-                key={place}
-                className="home-cell"
-                draggable
-                onDragStart={(event) => {
-                  event.dataTransfer.effectAllowed = 'move'
-                  event.dataTransfer.setData('text/plain', String(place))
-                }}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => drop(event, place)}
-              >
+              <div key={feature.id} className="home-cell" {...cell}>
                 <Tile
-                  // A new key replays the landing for the two that moved.
-                  key={moved ? `${feature.id}-${swapped.run}` : feature.id}
                   title={feature.title}
                   text={feature.text}
                   hue={feature.hue}
-                  className={cx(
-                    moved && 'home-landed',
-                    held === place && 'home-held',
-                  )}
                   picture={
                     feature.clip ? (
                       <>
@@ -298,11 +249,7 @@ export default function MoveWall() {
                           ))}
                         </Logos>
                       )}
-                      <TileCorner
-                        label={handle(place, feature)}
-                        aria-pressed={held === place}
-                        onClick={() => press(place)}
-                      >
+                      <TileCorner label={label} {...grip}>
                         <GripIcon size={16} />
                       </TileCorner>
                     </>
@@ -311,7 +258,11 @@ export default function MoveWall() {
               </div>
             )
           })}
+          <div className="moving-gap" style={gap} />
         </div>
+        <p className="pds-hidden" role="status">
+          {status}
+        </p>
         {open?.clip && (
           <Theatre
             feature={{ ...open, clip: open.clip }}
