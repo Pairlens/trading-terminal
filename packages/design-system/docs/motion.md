@@ -22,7 +22,7 @@ Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) 
 
 A scroll is a hand too. The receipt comes out of its printer as fast as the page is scrolled, first line first, so nobody misses the start and nobody waits for the end. Do this with `position: sticky`, not with a scroll listener: a phone draws it without a hitch, and it is simply all there for a reader who asked for less motion. One per page.
 
-The top bar is the other thing a scroll moves, on every screen. It leaves with the page, slides back in as soon as the reader scrolls up a little, and slides out when they go on. The main button of the site is in it, so the way into the terminal is never more than a small scroll away. Whatever sticks to the top of a page adds `var(--bar-back)` to its `top`, so the bar never covers it.
+The top bar is the other thing a scroll moves, on every screen. It leaves with the page, slides back in as soon as the reader scrolls up a little, and slides out when they go on. The main button of the site is in it, so the way into the terminal is never more than a small scroll away. On Home that button also stands next to the first words. It is one button for the reader: when the hero comes back into sight it flies out of the bar into its place there, instead of one disappearing and another being there already. Whatever sticks to the top of a page adds `var(--bar-back)` to its `top`, so the bar never covers it.
 
 ## What is moved by hand
 

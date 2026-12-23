@@ -8,8 +8,8 @@ import { getRepoStars } from '@/lib/github'
 import { NAV, SITE } from '@/lib/site'
 
 interface Props {
-  /** Whether the button is there from the start. Home and Install put it next to
-   * their first words, so their bar only has it once it comes back. */
+  /** Whether the button is there from the start. Home has it next to its first
+   * words, and it moves into the bar further down: scripts/launch-button.ts. */
   launch?: boolean
 }
 

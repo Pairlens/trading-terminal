@@ -43,8 +43,11 @@
     transform-origin: 0 0;
     will-change: transform;
   }
-  /* It stays until the tile has landed on it. */
+  /* It stays until the tile has landed on it. Out of the flow, it never makes a
+     place of its own where the grid does not have one. */
   .moving-gap {
+    position: absolute;
+    inset: 0;
     z-index: -1;
     border-radius: var(--radius-tile);
     background: var(--field-iris);

@@ -38,11 +38,6 @@
     justify-content: space-between;
     gap: 20px;
   }
-  /* The first screen has this button already. The bar brings it along when it
-     comes back further down. */
-  .pds-header:not([data-bar]) .site-launch-back {
-    display: none;
-  }
   /* The largest text under a heading that is not a lead: 20px, quiet. */
   .site-note {
     max-width: 760px;

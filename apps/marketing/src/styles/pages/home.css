@@ -22,6 +22,12 @@
   .home-doors {
     gap: 10px;
   }
+  /* One button in two places, so one of the two is always hidden. It keeps its
+     room, and nothing next to it moves: scripts/launch-button.ts. */
+  .pds-header:not([data-launch]) .site-launch-back,
+  main:has(.pds-header[data-launch]) [data-launch-terminal='hero'] {
+    visibility: hidden;
+  }
 
   /* Only on a phone, further down. */
   .home-asked {

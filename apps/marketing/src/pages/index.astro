@@ -169,3 +169,17 @@ const RECEIPT = [
   </main>
   <SiteFooter />
 </SiteLayout>
+
+<script>
+  import { startLaunchButton } from '@/scripts/launch-button'
+
+  let stop: (() => void) | undefined
+  document.addEventListener('astro:page-load', () => {
+    stop?.()
+    stop = startLaunchButton()
+  })
+  document.addEventListener('astro:before-swap', () => {
+    stop?.()
+    stop = undefined
+  })
+</script>
