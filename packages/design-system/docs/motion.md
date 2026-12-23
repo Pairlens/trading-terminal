@@ -16,11 +16,16 @@ Pick by what the thing is doing. In Tailwind they are `ease-settle`, `ease-drop`
 
 Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) and comes back when it is let go.
 
+## What follows the scroll
+
+A scroll is a hand too. The receipt comes out of its printer as fast as the page is scrolled, first line first, so nobody misses the start and nobody waits for the end. Do this with `position: sticky`, not with a scroll listener: a phone draws it without a hitch, and it is simply all there for a reader who asked for less motion. One per page.
+
 ## What may move on its own
 
 Only something that teaches: tiles changing places, requests typing themselves, a date slider that nudges itself, clips of the terminal. Each one
 
-- moves only while it is on screen,
+- starts when somebody can really see it, not when its first edge appears: `onScreen()` waits until most of it is there, or until it fills most of a small screen,
+- stops when it leaves, and a story with a beginning starts over the next time it is seen,
 - has a pause button in sight, in its own section (`PauseButton` finds it),
 - gives way as soon as the reader takes over: typing in the ask box ends the example requests,
 - holds still under `prefers-reduced-motion`. Check that in scripts too, with `reducedMotion()`, not only in CSS.

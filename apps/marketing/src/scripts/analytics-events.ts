@@ -11,9 +11,8 @@
 //
 // Privacy rules:
 // - No PII and no free text the visitor typed. The affiliate claim form is the
-//   sharp edge here: it collects an email and exchange referral codes, and
-//   NONE of it is captured — only that a step happened and how many venues
-//   were picked.
+//   sharp edge here: referral codes are typed into it, and NONE of them is
+//   captured, only that a step happened and how many venues were picked.
 // - Identifiers are fine when they name OUR OWN surface (a nav label, a plan
 //   name, a feature name, a venue id, an FAQ question we wrote). Those
 //   describe the page, not the person.
@@ -22,12 +21,11 @@
 //   changes what is stored, only what is measured.
 //
 // Instrumentation style: ONE delegated activation listener reading data
-// attributes that already exist in the markup (`data-slot`, `data-skin`,
-// `data-acc-toggle`, ...). The site's interactive bits are a mix of Astro
-// `is:inline` scripts, module scripts and React islands, and delegation is the
-// only hook that reaches all three without a script import per component.
-// Code that owns its own state (the docs command palette, the affiliate flow,
-// the landing's chapters) imports `track` directly instead.
+// attributes and design system classes that already exist in the markup. The
+// site's interactive bits are a mix of plain HTML, module scripts and React
+// islands, and delegation is the only hook that reaches all three without a
+// script import per component. Code that owns its own state (the docs search,
+// the affiliate flow, the islands) imports `track` directly instead.
 
 import { captureEvent, registerProperties } from '@/scripts/analytics'
 
@@ -37,6 +35,7 @@ export type PageArea =
   | 'install'
   | 'charts'
   | 'ai'
+  | 'plugins'
   | 'affiliates'
   | 'licensing'
   | 'docs'
@@ -72,15 +71,12 @@ export interface MarketingAnalyticsEvents {
    * for; the `visitor_os` super property is the machine that asked, and the
    * gap between them is the interesting part. */
   download_clicked: { os: string; surface: string }
-  /** The install page's "didn't start?" link. */
+  /** "Nothing happened? Download it again" on /install. */
   download_retried: { os: string }
-  /** The install page's post-download card was dismissed back to the
-   * chooser — a download that did not land the way it should have. */
-  download_flow_restarted: Record<string, never>
   /** A shell command was copied (install page, charts quickstart). `command`
    * is the leading token of our own printed command, never page input. */
   command_copied: { command: string }
-  /** Phone visit: the page was sent to a desk instead of installed here. */
+  /** Phone visit: the page was sent to a computer instead of installed here. */
   install_page_shared: { method: 'copy_link' | 'native_share' }
 
   // ── Chrome & navigation ───────────────────────────────────────────
@@ -105,18 +101,31 @@ export interface MarketingAnalyticsEvents {
    * version of "did anyone read past the hero". */
   scroll_depth_reached: { depth: 25 | 50 | 75 | 100 }
 
-  // ── Landing engagement ────────────────────────────────────────────
-  /** A showcase chapter held the reading position for a second. Once per
-   * chapter per page load, so the five counts side by side are the drop-off
-   * through the section. `chapter` is our own section id. */
-  chapter_viewed: { chapter: string }
-  /** A chapter was picked from a list instead of scrolled to. `source` is the
-   * list under the section heading or the bar that follows the reader. */
-  chapter_jumped: { chapter: string; source: 'intro' | 'bar' }
-  /** Phone only: one of the folded clips was opened. */
+  // ── Things a visitor can play with ─────────────────────────────────
+  /** A request was handed to the demo in the first box on Home. `request` is
+   * the prepared one it matched, or `none`; what was typed is never captured.
+   * `source` says whether people type or only press what is there. */
+  demo_request_sent: { request: string; source: 'chip' | 'box' }
+  /** The tiles on Home changed places by hand. `how` tells dragging from the
+   * two buttons, which is the open question about that section. */
+  tiles_swapped: { how: 'drag' | 'handles' | 'button' }
+  /** A clip was opened over the whole wall. `clip` is our own tile id. */
   clip_opened: { clip: string }
-  /** A slot in the "build your desk" panel was cycled. */
-  desk_slot_changed: { slot: string }
+  /** An asset class was opened by hand, never by the timer. */
+  asset_class_opened: { asset: string }
+  /** A tab of the phone on Home. */
+  phone_tab_opened: { tab: string }
+  /** One of the example requests on /ai was opened. */
+  ask_example_opened: { example: string }
+  /** A plugin family was switched off or on in "Mix and Match". */
+  plugin_family_switched: { family: string; on: boolean }
+  /** Somebody typed in the plugin finder and stopped. Whether it found
+   * anything, never what was typed. Once per page load and outcome. */
+  plugin_searched: { found: boolean }
+  /** One of the 18 themes was put on the terminal on /plugins. */
+  theme_previewed: { theme: string; mode: 'dark' | 'light' }
+  /** A question was picked under "Can I ...?" on /licensing. */
+  license_question_picked: { question: string }
 
   // ── Answers people go looking for ─────────────────────────────────
   /** An FAQ disclosure was opened (never the close). `question` is our own
@@ -124,26 +133,31 @@ export interface MarketingAnalyticsEvents {
   faq_opened: { question: string }
 
   // ── /charts, the developer-facing product page ────────────────────
-  /** The live chart skinner was used. `control` is the group
-   * (palette/surface/font/radius/grid/reset), `value` the choice. */
+  /** Somebody played with the charts on the page. `control` is what they used
+   * (tool, type, indicator, market, look, speed), `value` the choice. */
   chart_skin_changed: { control: string; value: string }
   /** A code-example tab was switched. */
   code_example_viewed: { example: string }
 
   // ── Docs ──────────────────────────────────────────────────────────
-  docs_search_opened: { trigger: 'hotkey' | 'button' }
-  /** Something was picked out of the docs command palette. `kind` separates
-   * a doc page from one of the palette's actions. */
-  docs_search_selected: { kind: 'page' | 'action'; target: string }
+  docs_search_opened: { trigger: 'hotkey' | 'field' }
+  /** A result was opened from the docs search. */
+  docs_search_selected: { target: string }
+  /** The prompt at the top of the docs was handed to an agent, or copied.
+   * `topic` is one of our own chips. */
+  docs_agent_asked: {
+    agent: 'claude' | 'chatgpt' | 'perplexity' | 'grok' | 'copy'
+    topic: string
+  }
+  /** "Did this help?" under an article. */
+  docs_feedback_given: { page: string; helpful: boolean }
 
   // ── Affiliates ────────────────────────────────────────────────────
-  /** A Pairlens affiliate code was entered. `ok` is whether it resolved to a
-   * tier; the code itself is never captured. */
-  affiliate_code_applied: { ok: boolean; tier: string }
+  affiliate_tier_picked: { tier: string }
   affiliate_venue_toggled: { venue: string; action: 'added' | 'removed' }
-  /** The claim form was submitted. Venue count only — no email, no referral
-   * codes, no payout address. */
-  affiliate_claim_submitted: { tier: string; venue_count: number }
+  /** The finished message was copied, to be sent on X. Tier and count only,
+   * never a code. */
+  affiliate_claim_copied: { tier: string; venue_count: number }
 }
 
 /** Path → coarse area. Kept here so events and dashboards share one map. */
@@ -155,6 +169,7 @@ export function pageArea(pathname: string): PageArea {
   // `/intelligence` is the old address of the same page; it redirects.
   if (pathname === '/ai' || pathname.startsWith('/ai/')) return 'ai'
   if (pathname.startsWith('/intelligence')) return 'ai'
+  if (pathname.startsWith('/plugins')) return 'plugins'
   if (pathname.startsWith('/affiliates')) return 'affiliates'
   if (pathname.startsWith('/licensing')) return 'licensing'
   if (pathname.startsWith('/privacy') || pathname.startsWith('/terms')) {
@@ -183,13 +198,13 @@ export function track<TEvent extends keyof MarketingAnalyticsEvents>(
   })
 }
 
-function detectVisitorOs(): VisitorOs {
+/** Which system this browser runs on. /install offers its file first. */
+export function visitorOs(): VisitorOs {
   if (typeof navigator === 'undefined') return 'unknown'
   const ua = navigator.userAgent || ''
   const platform = navigator.platform || ''
-  // iPads report as Macintosh but expose multi-touch — same test the hero's
-  // OS-swapping script uses, so the two never disagree about who is on a
-  // machine that can run an installer.
+  // iPads report as Macintosh but expose multi-touch, and they cannot run an
+  // installer either.
   if (
     /android|iphone|ipod|ipad/i.test(ua) ||
     (/mac/i.test(platform) && navigator.maxTouchPoints > 1)
@@ -211,6 +226,7 @@ const trim = (value: string | null | undefined, max = 80) =>
   (value ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
 
 function navLocation(el: Element): NavLocation {
+  if (el.closest('.pds-menu-sheet')) return 'header-sheet'
   const holder = el.closest<HTMLElement>('[data-nav-loc]')
   return (holder?.dataset.navLoc as NavLocation | undefined) ?? 'body'
 }
@@ -239,21 +255,6 @@ function trackLink(anchor: HTMLAnchorElement) {
   track('outbound_link_clicked', { domain: url.host, label, location })
 }
 
-/** Which OS build a release anchor points at. Static `data-os` first, then
- *  the visible face on the landing's OS-swapping buttons, then the platform
- *  label on /install. */
-function downloadOs(anchor: Element): string {
-  const face = anchor
-    .querySelector('[data-os-face]:not([hidden])')
-    ?.getAttribute('data-os-face')
-  return (
-    anchor.getAttribute('data-os') ||
-    face ||
-    trim(anchor.querySelector('[data-os-name]')?.textContent, 20) ||
-    'unknown'
-  )
-}
-
 /** Everything instrumented here is a real link or button, so a keyboard
  *  activation arrives as a click too and one listener covers both. */
 function onActivate(target: Element) {
@@ -268,91 +269,45 @@ function onActivate(target: Element) {
   const download = target.closest('a[data-os-download]')
   if (download) {
     track('download_clicked', {
-      os: downloadOs(download),
+      os: download.getAttribute('data-os') || 'unknown',
       surface: download.getAttribute('data-os-download') || 'unknown',
     })
     return
   }
 
-  if (target.closest('[data-dl-retry]')) {
-    track('download_retried', {
-      os: trim(document.querySelector('[data-dl-os]')?.textContent, 20),
-    })
-    return
-  }
-  if (target.closest('[data-dl-back]')) {
-    track('download_flow_restarted')
-    return
-  }
-
-  const copy = target.closest('[data-install-copy], [data-copy]')
+  // The button of a code block. `data-copy` holds what it copies when that is
+  // not the text on screen.
+  const copy = target.closest('.pds-copy')
   if (copy) {
+    const block = copy.closest<HTMLElement>('[data-pds="copy"]')
     const command =
-      copy.getAttribute('data-install-copy') ?? copy.getAttribute('data-copy')
+      block?.dataset.copy ?? block?.querySelector('pre')?.innerText
     track('command_copied', {
       // The first two tokens name the tool without carrying a full URL.
       command: trim(command, 60).split(' ').slice(0, 2).join(' '),
     })
     return
   }
-  if (target.closest('[data-mobile-copy]')) {
-    track('install_page_shared', { method: 'copy_link' })
-    return
-  }
-  if (target.closest('[data-mobile-share]')) {
-    track('install_page_shared', { method: 'native_share' })
-    return
-  }
-
-  // Before the generic anchor branch, which would report it as `nav_clicked`.
-  const chapter = target.closest<HTMLElement>('[data-chapter-link]')
-  if (chapter) {
-    track('chapter_jumped', {
-      chapter: chapter.dataset.chapterLink ?? 'unknown',
-      source: chapter.dataset.chapterFrom === 'bar' ? 'bar' : 'intro',
-    })
-    return
-  }
-
-  // Scoped to the panel: every @pairlens/ui component carries `data-slot` too,
-  // so a bare match counts clicks in the docs search and the affiliate form.
-  const slot = target.closest<HTMLElement>('[data-desk] [data-slot]')
-  if (slot) {
-    track('desk_slot_changed', { slot: slot.dataset.slot ?? 'unknown' })
-    return
-  }
-
-  // Both FAQ implementations drive `aria-expanded`; read it BEFORE their own
-  // handler flips it, so this is the state we are leaving. Only the open
-  // direction is interesting — a close is just tidying up.
-  const faq = target.closest('[data-acc-toggle], [data-licensing-acc]')
-  if (faq) {
-    if (faq.getAttribute('aria-expanded') !== 'true') {
-      track('faq_opened', { question: trim(faq.textContent, 90) })
+  // Both are native <details>, which open after the click, so `open` is still
+  // the state we are leaving. Only the open direction is interesting: a close
+  // is just tidying up.
+  const summary = target.closest('summary')
+  if (summary) {
+    const details = summary.closest('details')
+    if (!details || details.open) return
+    if (details.matches('.pds-menu')) track('mobile_nav_opened')
+    if (details.matches('.pds-faq-item')) {
+      track('faq_opened', { question: trim(summary.textContent, 90) })
     }
     return
   }
 
-  const skin = target.closest<HTMLElement>('[data-skin]')
-  if (skin) {
-    const [control, value] = (skin.dataset.skin ?? '').split(':')
-    track('chart_skin_changed', {
-      control: control || 'unknown',
-      value: value || '',
-    })
+  const column = target.closest<HTMLElement>('.pds-column-button')
+  if (column) {
+    track('asset_class_opened', { asset: trim(column.textContent, 20) })
     return
   }
 
-  const codeTab = target.closest<HTMLElement>('[data-code-tab]')
-  if (codeTab) {
-    track('code_example_viewed', { example: codeTab.dataset.codeTab ?? '' })
-    return
-  }
-
-  if (target.closest('[data-hdr-menu]')) {
-    track('mobile_nav_opened')
-    return
-  }
   if (target.closest('[data-docs-nav-toggle]')) {
     track('docs_drawer_opened')
     return
@@ -396,7 +351,7 @@ declare global {
 if (typeof window !== 'undefined' && !window.__plMarketingAnalyticsBound) {
   window.__plMarketingAnalyticsBound = true
 
-  registerProperties({ visitor_os: detectVisitorOs() })
+  registerProperties({ visitor_os: visitorOs() })
 
   document.addEventListener('click', (event) => {
     if (event.target instanceof Element) onActivate(event.target)

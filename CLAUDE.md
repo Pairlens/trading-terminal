@@ -46,6 +46,7 @@ bun test packages/plugin-system              # Plugin system tests
 bun test packages/persistence                # Persistence adapter tests
 bun test packages/shared                     # Shared package tests
 bun test packages/design-system              # Contrast in all 18 themes, asset colours, component markup
+bun test apps/marketing                      # Plugin list, chart counts and docs search match the product
 bun test apps/cli                            # CLI integration tests
 ```
 
@@ -97,7 +98,7 @@ Everything mobile lives under `apps/terminal/src/mobile/` — `primitives/`, `ch
 - **Credentials take the identical path.** The mobile connect flow mounts the same wizard, the same vault gate and the same keychain writes as the desktop Accounts page; both drive one shared hook, `hooks/use-connect-wizard-state.ts`. Orders go through the same guarded `placeOrder`.
 - **No per-tick renders in chrome.** Only the price readout, the chart, the order-book strip and the order-book screen may subscribe to the streaming contexts; everything else reads chart config or refs. `__root.tsx` carries a dev-only render counter for checking it.
 
-The marketing landing knows about the phone too: below 767px the hero drops "Launch in browser" and "Download for desktop" for a single **Launch Mobile Terminal** CTA (`apps/marketing/src/components/marketing/ZeusHero.astro` — a CSS-only swap at the terminal's own breakpoint, so the button and the shell always agree).
+The marketing site sends phones there too: "Launch in browser" is the same link at every width, so the shell is the terminal's own decision, and the phone section of the home page (`apps/marketing/src/components/home/PhoneTour.tsx`) carries a QR code of the terminal's address for whoever reads it on a computer.
 
 ### Signal Pipeline
 
@@ -249,7 +250,7 @@ scripts/
   fetch-plugin-posters.ts  Fetches store poster assets
 ```
 
-**Two design systems, for now.** `packages/design-system` (`@pairlens/design-system`, classes prefixed `pds-`) replaces the look of `packages/ui` one surface at a time: the marketing site first, then the terminal with its phone shell. That work happens on the `redesign` branch and reaches `main` in one go, so on `main` nothing imports it yet. Before touching a surface that is moving, read its `README.md` and `docs/`; `bun run gallery` in the package shows every component in both scenarios and all 18 themes. Do not restyle `packages/ui` to look like it.
+**Two design systems, for now.** `packages/design-system` (`@pairlens/design-system`, classes prefixed `pds-`) replaces the look of `packages/ui` one surface at a time: the marketing site first, then the terminal with its phone shell. That work happens on the `redesign` branch and reaches `main` in one go, so on `main` nothing imports it yet. On `redesign`, `apps/marketing` has moved over whole (`@pairlens/design-system/site.css`, page styles in `src/styles/pages/`) and no longer depends on `@pairlens/ui`. Before touching a surface that is moving, read its `README.md` and `docs/`; `bun run gallery` in the package shows every component in both scenarios and all 18 themes. Do not restyle `packages/ui` to look like it.
 
 **Charting library is external.** `@pairlens/fast-financial-charts` (Fast Financial Charts — WebGL2 engine + React bindings under the `/react` subpath) lives in its own repo, https://github.com/Pairlens/fast-financial-charts (local checkout: `/Users/juan/GitRepositories/pairlens-charts`), and is consumed by the terminal as an NPM dependency (`@pairlens/fast-financial-charts`, semver-ranged). Its tests and typecheck run in that repo. To pick up charts changes here: release a new version from that repo (`npm version minor && git push origin main --follow-tags` — CI publishes to NPM), then `bun update @pairlens/fast-financial-charts`. It is also a plugin runtime module (`@pairlens/fast-financial-charts`, `@pairlens/fast-financial-charts/react` import-map entries backed by `public/_sdk/fast-financial-charts*.js` shims).
 

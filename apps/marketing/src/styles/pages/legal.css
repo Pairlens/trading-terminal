@@ -1,0 +1,90 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* What /privacy and /terms add to the look of a docs article (docs.css). */
+@layer page {
+  .legal-hero {
+    padding: 26px var(--space-gutter) 58px;
+  }
+  .legal-hero .pds-answer {
+    margin: 26px 0;
+    font-size: clamp(48px, 8.7vw, 126px);
+  }
+  .legal-hero > nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 30px;
+  }
+  .legal-hero .pds-chip {
+    height: 48px;
+    padding: 0 18px;
+    font: 600 17px / 1 var(--font-text);
+    text-decoration: none;
+  }
+
+  .docs.legal {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .legal-side {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .legal .docs-prose :is(h2, h3) {
+    scroll-margin-top: 24px;
+  }
+
+  /* Who the document is with: a name on the left, the fact on the right. */
+  .legal-party {
+    max-width: 760px;
+    margin: 26px 0;
+  }
+  .legal-party > div {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 4px 20px;
+    padding: 13px 0;
+    border-top: 1px solid var(--border);
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .legal-party > div:first-child {
+    border-top: 2px solid var(--foreground);
+  }
+  .legal-party dt {
+    font-weight: 700;
+  }
+  .legal-party dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .legal-party a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  @media (max-width: 860px) {
+    .legal-hero {
+      padding-bottom: 40px;
+    }
+    .legal-side {
+      position: static;
+      max-height: none;
+      margin-bottom: 14px;
+    }
+    .legal-side > .docs-list-button[aria-expanded='false'] + nav {
+      display: none;
+    }
+    .legal-party > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

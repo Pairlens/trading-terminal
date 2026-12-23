@@ -1,0 +1,259 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Every bundled plugin, by name. The list is src/components/plugins/catalog.ts,
+// which a test keeps equal to what the terminal ships.
+import '@/styles/pages/plugins.css'
+import {
+  Answer,
+  ArrowOutIcon,
+  Bubble,
+  Button,
+  CloseIcon,
+  Faq,
+  Ground,
+  LogoTile,
+  Title,
+} from '@pairlens/design-system'
+import { cx, ground, type } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import PlayingClip from '@/components/PlayingClip'
+import MixAndMatch from '@/components/plugins/MixAndMatch'
+import PluginFinder from '@/components/plugins/PluginFinder'
+import TheBox from '@/components/plugins/TheBox'
+import ThemeShow from '@/components/plugins/ThemeShow'
+import { PluginCard } from '@/components/plugins/PluginCard'
+import { FAMILIES, TOTAL } from '@/components/plugins/catalog'
+import { COMMUNITY, FAQ, FILES, NEVER } from '@/components/plugins/content'
+import { faqJsonLd } from '@/lib/seo'
+import { SITE } from '@/lib/site'
+
+const title = `${TOTAL} trading terminal plugins, installed and free | Pairlens`
+const description = `Every plugin that ships with Pairlens: 14 crypto exchanges, futures, on-chain trading, memecoins, US stocks, prediction markets, NFTs, your own AI and 18 themes. Switch off what you do not trade, or write one of your own.`
+
+const PICTURED = [
+  'okx',
+  'coinbase',
+  'polymarket',
+  'ethereum',
+  'anthropic',
+  'alpaca',
+  'opensea',
+]
+const CORE = FAMILIES.core.plugins.length
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  jsonLd={faqJsonLd(FAQ)}
+  themeColor="#d58be6"
+>
+  <main>
+    <TheBox client:load>
+      <SiteHeader />
+    </TheBox>
+
+    <Ground on="page" band aria-labelledby="mine">
+      <h2 id="mine"><Bubble>Is mine in there?</Bubble></h2>
+      <PluginFinder client:visible>
+        <div class="plug-shelf">
+          <PluginCard
+            family={FAMILIES.exchanges}
+            title="crypto exchanges"
+            text="Live prices, order books and spot trading, straight from each one."
+            columns={7}
+            size="big"
+          />
+          <PluginCard
+            family={FAMILIES.futures}
+            title="for crypto futures"
+            text="Perpetual contracts, funding rates and liquidations."
+            columns={4}
+            size="medium"
+            className="plug-of-five"
+          />
+          <PluginCard
+            family={FAMILIES.onChain}
+            title="for on-chain trading"
+            text="Swaps from your own wallet, a bridge between chains, and the pool data behind them."
+            columns={6}
+            size="medium"
+            className="plug-of-seven"
+          />
+          <PluginCard
+            family={FAMILIES.memecoins}
+            title="for memecoins"
+            rows
+            size="small"
+            className="plug-of-three"
+          />
+          <PluginCard
+            family={FAMILIES.stocks}
+            title="for US stocks"
+            rows
+            size="small"
+            className="plug-of-three"
+          />
+          <PluginCard
+            family={FAMILIES.predictions}
+            title="for prediction markets"
+            rows
+            size="small"
+            className="plug-of-three"
+          />
+          <PluginCard
+            family={FAMILIES.nfts}
+            title="for NFTs"
+            rows
+            size="small"
+            className="plug-of-three"
+          />
+          <PluginCard
+            family={FAMILIES.ai}
+            title="for your AI"
+            text="Bring the account you already have. Nine run the assistant, two search the web for it."
+            columns={6}
+            size="big"
+          >
+            <li>
+              <a href="/ai#connect">
+                <span class="plug-more"><ArrowOutIcon size={34} /></span>
+                <b>See how to connect it</b>
+              </a>
+            </li>
+          </PluginCard>
+          <ThemeShow client:visible />
+          <section
+            class={cx('plug-card plug-of-five', ground('green'))}
+            aria-labelledby="official"
+          >
+            <h3 id="official" class="plug-medium">All {TOTAL} are official</h3>
+            <p>
+              We build them, ship them with the terminal and keep them up to
+              date. Above are {TOTAL - CORE} of them. The other {NUMBERS[CORE]} run
+              the terminal itself.
+            </p>
+            <div class="plug-fan" aria-hidden="true">
+              {
+                PICTURED.map((logo) => (
+                  <LogoTile src={`/logos/${logo}.webp`} alt="" size={64} />
+                ))
+              }
+            </div>
+            <Button href={`${SITE.repo}/tree/main/packages/plugins/src`}>
+              Read their code
+            </Button>
+          </section>
+          <section
+            class={cx('plug-card plug-of-seven', ground('magenta'))}
+            aria-labelledby="community"
+          >
+            <h3 id="community" class="plug-medium">Community plugins</h3>
+            <p>
+              Anyone can make one. Each passes automated checks before it joins
+              the Plugin Store, its code is public, and it runs in a sandbox: it
+              can never place an order or read your keys. The first three are
+              from us, there to copy.
+            </p>
+            <ul class="plug-copies">
+              {
+                COMMUNITY.map(({ name, text, href }) => (
+                  <li>
+                    <a href={href}>
+                      <b>{name}</b>
+                      <span>{text}</span>
+                      <ArrowOutIcon size={22} />
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+        </div>
+      </PluginFinder>
+    </Ground>
+
+    <Ground on="cream" band aria-labelledby="mix">
+      <Answer id="mix" question="What if I only trade Crypto?">
+        Mix and Match
+      </Answer>
+      <MixAndMatch client:visible>
+        <PlayingClip
+          client:visible
+          name="plugins-wide"
+          label="A clip: the Kalshi connector is installed and the prediction board fills with its markets"
+        />
+        <p class="plug-caption">
+          Install Kalshi, and its markets fill the prediction board.
+        </p>
+      </MixAndMatch>
+    </Ground>
+
+    <Ground on="iris" band id="make" aria-labelledby="own">
+      <Answer id="own" question="Can I make my own?">
+        Build it. We ship it.
+      </Answer>
+      <p class="plug-make-lead">
+        Write it in TypeScript, put it in one folder and open a pull request on
+        GitHub. Once we merge it, your plugin shows up in everyone's Plugin
+        Store. Listing it costs nothing.
+      </p>
+      <div class="plug-two plug-make">
+        <div>
+          <div class="plug-tree">
+            <p>apps/registry/community/</p>
+            <p class="plug-tree-yours">you-your-plugin/</p>
+            <dl>
+              {
+                FILES.map(({ name, what }) => (
+                  <div>
+                    <dt>{name}</dt>
+                    <dd>{what}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+          <div class="pds-row">
+            <Button href="/docs/create-a-plugin">Build your first plugin</Button>
+            <Button href="/docs/submit-a-community-plugin" variant="second">
+              How to submit it
+            </Button>
+          </div>
+        </div>
+        <div>
+          <h3>What a community plugin can never do</h3>
+          <ul class="plug-never">
+            {
+              NEVER.map((thing) => (
+                <li>
+                  <CloseIcon size={20} />
+                  {thing}
+                </li>
+              ))
+            }
+          </ul>
+          <p>
+            Each one runs in a sandbox of its own. <a
+              class={type.link}
+              href="/docs/community-plugin-security">How the sandbox works</a
+            >
+          </p>
+        </div>
+      </div>
+    </Ground>
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={FAQ} />
+    </Ground>
+
+    <LaunchBlock />
+  </main>
+  <SiteFooter />
+</SiteLayout>

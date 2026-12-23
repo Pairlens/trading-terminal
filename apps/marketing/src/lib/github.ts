@@ -1,26 +1,16 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// Live GitHub star count for the header pills. Fetched from the GitHub API
-// once per build (memoized module-level, so every page render shares one
-// request) and baked into the static HTML. Falls back to the last known
-// count when the API is unreachable or rate-limited, so a build never fails
-// or hangs because of GitHub.
+// GitHub star counts for the top bar. Read from the GitHub API once per build
+// (memoized per repository, so every page render shares one request) and baked
+// into the static HTML. When GitHub does not answer the count is left out: a
+// build never fails or hangs because of it, and the site never shows a number
+// nobody measured.
 
 import { SITE } from './site'
 
-/** Last known count, shown when the GitHub API can't be reached. */
-const FALLBACK_STARS = '4.2k'
-
-/** 823 -> "823", 4230 -> "4.2k", 12800 -> "13k". */
-function formatStars(count: number): string {
-  if (count < 1000) return String(count)
-  const k = count / 1000
-  return `${k >= 10 ? Math.round(k) : Math.round(k * 10) / 10}k`
-}
-
-async function fetchStars(): Promise<string> {
+async function fetchStars(repo: string): Promise<number | undefined> {
   // "https://github.com/owner/repo" -> "owner/repo"
-  const repoPath = new URL(SITE.repo).pathname.replace(/^\//, '')
+  const repoPath = new URL(repo).pathname.replace(/^\//, '')
   try {
     const token = process.env.GITHUB_TOKEN
     const res = await fetch(`https://api.github.com/repos/${repoPath}`, {
@@ -35,20 +25,26 @@ async function fetchStars(): Promise<string> {
     if (typeof data.stargazers_count !== 'number') {
       throw new Error('no stargazers_count in response')
     }
-    return formatStars(data.stargazers_count)
+    return data.stargazers_count
   } catch (err) {
     console.warn(
-      `[github] star count for ${repoPath} unavailable, using "${FALLBACK_STARS}":`,
+      `[github] star count for ${repoPath} unavailable, leaving it out:`,
       err instanceof Error ? err.message : err,
     )
-    return FALLBACK_STARS
+    return undefined
   }
 }
 
-let stars: Promise<string> | undefined
+const counts = new Map<string, Promise<number | undefined>>()
 
-/** Star count for SITE.repo, formatted for display (e.g. "4.2k"). */
-export function getRepoStars(): Promise<string> {
-  stars ??= fetchStars()
-  return stars
+/** Star count of a repository, or `undefined` when GitHub cannot be reached. */
+export function getRepoStars(
+  repo: string = SITE.repo,
+): Promise<number | undefined> {
+  let count = counts.get(repo)
+  if (!count) {
+    count = fetchStars(repo)
+    counts.set(repo, count)
+  }
+  return count
 }

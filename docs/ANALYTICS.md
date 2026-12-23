@@ -67,27 +67,29 @@ storage-free from the first paint, and accepting the banner only upgrades it
 to a first-party cookie that remembers the visitor between visits. Every event
 below rides that posture, so declining costs no measurement.
 
-| Domain              | Events                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The two doors       | `terminal_launched` (surface), `download_clicked` (os, surface), `download_retried`, `download_flow_restarted`, `command_copied`, `install_page_shared` |
-| Chrome & navigation | `nav_clicked` (location, label, href), `outbound_link_clicked` (domain), `mobile_nav_opened`, `docs_drawer_opened`, `cookie_consent_decided`            |
-| Reading depth       | `scroll_depth_reached` (25 / 50 / 75 / 100, once per page)                                                                                              |
-| Landing engagement  | `chapter_viewed` (chapter, once per page), `chapter_jumped` (chapter, intro-vs-bar), `clip_opened` (phone rows), `desk_slot_changed`                    |
-| Consideration       | `faq_opened` (question)                                                                                                                                 |
-| /charts             | `chart_skin_changed` (control, value), `code_example_viewed`                                                                                            |
-| Docs                | `docs_search_opened` (hotkey-vs-button) → `docs_search_selected` (page-vs-action)                                                                       |
-| Affiliates          | `affiliate_code_applied` (tier, ok) → `affiliate_venue_toggled` → `affiliate_claim_submitted` (tier, venue_count)                                       |
+| Domain              | Events                                                                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The two doors       | `terminal_launched` (surface), `terminal_prefetched`, `download_clicked` (os, surface), `download_retried`, `command_copied`, `install_page_shared` |
+| Chrome & navigation | `nav_clicked` (location, label, href), `outbound_link_clicked` (domain), `mobile_nav_opened`, `docs_drawer_opened`, `cookie_consent_decided`        |
+| Reading depth       | `scroll_depth_reached` (25 / 50 / 75 / 100, once per page)                                                                                          |
+| Home                | `demo_request_sent` (request, chip-vs-box), `tiles_swapped` (how), `clip_opened` (clip), `asset_class_opened` (asset), `phone_tab_opened` (tab)     |
+| /ai                 | `ask_example_opened` (example)                                                                                                                      |
+| /plugins            | `plugin_family_switched` (family, on), `plugin_searched` (found), `theme_previewed` (theme, mode)                                                   |
+| Consideration       | `faq_opened` (question), `license_question_picked` (question)                                                                                       |
+| /charts             | `chart_skin_changed` (control, value), `code_example_viewed`                                                                                        |
+| Docs                | `docs_search_opened` (hotkey-vs-field) → `docs_search_selected` (target), `docs_agent_asked`, `docs_feedback_given` (page, helpful)                 |
+| Affiliates          | `affiliate_tier_picked` (tier) → `affiliate_venue_toggled` → `affiliate_claim_copied` (tier, venue_count)                                           |
 
 Every marketing event carries `page_area` (landing / install / charts /
-ai / affiliates / licensing / docs / legal) and the `visitor_os`
+ai / plugins / affiliates / licensing / docs / legal) and the `visitor_os`
 super property, which is the machine the visitor is on — not the build they
 downloaded. The gap between `visitor_os` and `download_clicked.os` is people
 fetching a build for another machine.
 
-The affiliate claim form is the one place the site takes typed input. The
-email and the exchange referral codes pasted into it are never captured: the
-events record that a step happened and how many venues were picked, nothing
-else. Note that PostHog autocapture is still on for this project (it predates
+What a visitor types is never captured: not the referral codes on /affiliates
+(the message is copied, never sent by the site), not a search on /plugins or in
+the docs, not a request typed into the demo on the home page. The events record
+that a step happened and, on /affiliates, how many venues were picked. Note that PostHog autocapture is still on for this project (it predates
 this taxonomy); it records clicked-element text, never input values.
 
 ## Dashboards

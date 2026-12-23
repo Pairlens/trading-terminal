@@ -1,46 +1,170 @@
 ---
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import '@/styles/pages/licensing.css'
+import {
+  Answer,
+  Bubble,
+  Button,
+  Faq,
+  Ground,
+  Lead,
+  Title,
+} from '@pairlens/design-system'
+import { cx, hue, type } from '@pairlens/design-system/classes'
 import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
-import LicensingHero from '@/components/marketing/licensing/LicensingHero.astro'
-import LicensingClauses from '@/components/marketing/licensing/LicensingClauses.astro'
-import LicensingTimeline from '@/components/marketing/licensing/LicensingTimeline.astro'
-import LicensingFaq from '@/components/marketing/licensing/LicensingFaq.astro'
-import LicensingCta from '@/components/marketing/licensing/LicensingCta.astro'
-import { FAQ } from '@/components/marketing/licensing/content'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import OpenDate from '@/components/licensing/OpenDate'
+import PermissionQuiz from '@/components/licensing/PermissionQuiz'
+import {
+  CLAUSES,
+  EXAMPLE_RELEASE,
+  FAQ,
+  LICENSE_NAME,
+} from '@/components/licensing/content'
+import { faqJsonLd } from '@/lib/seo'
+import { tear } from '@/lib/paper'
+import { SITE } from '@/lib/site'
 
 const title = 'Pairlens licensing: free for you, off-limits to copycats'
 const description =
   'Pairlens is source-available under the Functional Source License (FSL): free to use, read, modify, and self-host. Every release becomes Apache 2.0 open source two years after it ships. The charting engine is MIT.'
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
-    })),
-  },
-]
+const LICENSE = `${SITE.repo}/blob/main/LICENSE.md`
+const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
 ---
 
-<SiteLayout title={title} description={description} jsonLd={jsonLd}>
-  <SiteHeader />
+<SiteLayout
+  title={title}
+  description={description}
+  jsonLd={faqJsonLd(FAQ)}
+  themeColor="#ddb049"
+>
   <main>
-    <!-- Marble document: hero, clauses and the conversion timeline share one
-         continuous stone ground; the FAQ drops back to the graphite product
-         surface before the closing CTA returns to marble. -->
-    <div class="pl-marble">
-      <LicensingHero />
-      <LicensingClauses />
-      <LicensingTimeline />
-    </div>
-    <LicensingFaq />
-    <LicensingCta />
+    <Ground on="gold" className="lic-top">
+      <SiteHeader />
+      <div class="lic-hero">
+        <h1 class={type.heading}>
+          <Bubble>What am I agreeing to?</Bubble>
+          <a class={cx(type.answer, 'lic-name')} href={LICENSE}
+            >The Functional<br /> Source License.</a
+          >
+        </h1>
+        <p class="lic-short">
+          Free for you. <span>Off-limits</span> to copycats.
+        </p>
+        <div class="lic-hero-foot">
+          <p>
+            Its short name is <a
+              class={cx(type.link, 'lic-code')}
+              href={LICENSE}>{LICENSE_NAME}</a
+            >. The code is public from the first day, and two years after each
+            release that release turns into <a
+              class={cx(type.link, 'lic-strong')}
+              href={APACHE}>Apache 2.0</a
+            >. Nobody can take that back, us included.
+          </p>
+          <div class="pds-row">
+            <Button href={LICENSE}>Read LICENSE.md</Button>
+            <Button href="#when" variant="second">See when it opens up</Button>
+          </div>
+        </div>
+      </div>
+    </Ground>
+
+    <PermissionQuiz client:visible />
+
+    <Ground on="page" band aria-labelledby="small-print">
+      <Answer id="small-print" question="Where is the small print?">
+        We made it clear.
+      </Answer>
+      <div class="lic-paper">
+        <div class="lic-sheet">
+          <p class="lic-code">{LICENSE_NAME}</p>
+          {
+            CLAUSES.map((clause, index) => (
+              <article class="lic-clause">
+                <p class="lic-clause-number" aria-hidden="true">
+                  {index + 1}
+                </p>
+                <div>
+                  <h3>{clause.title}</h3>
+                  <p>{clause.body}</p>
+                  <p class="lic-code" data-ink>
+                    <span class={cx('lic-mark', hue(clause.hue))}>
+                      {clause.cite}
+                    </span>
+                  </p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <div
+          class="lic-tear"
+          aria-hidden="true"
+          style={{ '--wide': tear(68), '--narrow': tear(20) }}
+        >
+        </div>
+      </div>
+      <p class="site-note lic-governs">
+        Plain-language summary, not legal advice. <a
+          class={type.link}
+          href={LICENSE}>LICENSE.md</a
+        > is what governs.
+      </p>
+    </Ground>
+
+    <Ground on="cream" band id="when" aria-labelledby="keep-it">
+      <Answer id="keep-it" question="What if you disappear?">
+        You keep it.
+      </Answer>
+      <Lead>
+        Two years after a release ships, that release is yours under Apache
+        2.0. It is already in the text, and nobody can take it out again. Drag
+        the date to see it happen to {EXAMPLE_RELEASE.version}.
+      </Lead>
+      <div class="lic-dates"><OpenDate client:visible /></div>
+      <p class="lic-engine">
+        The charting engine does not wait. It is MIT today, in a repository of
+        its own. <a class={cx(type.link, 'lic-strong')} href="/charts"
+          >Try it</a
+        >
+      </p>
+    </Ground>
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={FAQ} />
+    </Ground>
+
+    <LaunchBlock />
   </main>
   <SiteFooter />
 </SiteLayout>
+
+<script>
+  // Runs the marker over a clause once the reader has got to it. The marks are
+  // drawn from the start for anybody without this.
+  function ink() {
+    const lines = document.querySelectorAll<HTMLElement>('[data-ink]')
+    if (!lines.length) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.removeAttribute('data-waiting')
+          observer.unobserve(entry.target)
+        }
+      },
+      { rootMargin: '0px 0px -18% 0px' },
+    )
+    for (const line of lines) {
+      line.setAttribute('data-waiting', '')
+      observer.observe(line)
+    }
+  }
+  document.addEventListener('astro:page-load', ink)
+</script>

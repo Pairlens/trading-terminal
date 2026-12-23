@@ -5,26 +5,49 @@
 /* Site only. Things that look like objects, so they are the only ones that
    cast a shadow. One of each per page at most. */
 @layer components {
-  /* ── A bill that comes out of a slot and adds up to nothing ── */
-  .pds-slot {
-    height: 16px;
-    border-radius: 8px;
-    background: var(--ink);
-  }
+  /* ── A bill that a printer hands over, and that adds up to nothing ── */
   .pds-receipt {
-    margin-top: -8px;
-    padding: 0 20px 30px;
+    position: relative;
+    isolation: isolate;
+    padding: 6px 20px 0;
     overflow: hidden;
   }
   .pds-receipt-sheet {
     filter: var(--shadow-paper);
   }
-  /* Line by line, the first time it is seen and again on request. */
+  .pds-slot {
+    position: relative;
+    z-index: 1;
+    height: 16px;
+    margin: -8px -20px 0;
+    border-radius: 8px;
+    background: var(--ink);
+  }
+  /* The reader's scroll prints it. The slot waits near the bottom of the
+     screen while the page moves up, so the paper comes out of it as fast as
+     the hand that scrolls, first line first. What has not been printed yet is
+     there already, behind a piece of the ground under the slot. */
+  @supports (overflow: clip) {
+    @media (prefers-reduced-motion: no-preference) {
+      .pds-receipt {
+        overflow: clip;
+      }
+      .pds-slot {
+        position: sticky;
+        bottom: 18%;
+      }
+      .pds-slot::after {
+        content: '';
+        position: absolute;
+        inset: calc(100% - 1px) 0 auto;
+        height: 3000px;
+        background: var(--ground-back);
+      }
+    }
+  }
+  /* Once more on request, a line at a time. */
   .pds-receipt[data-printing] .pds-receipt-sheet {
     animation: pds-print 1.9s steps(19) both;
-  }
-  .pds-receipt[data-waiting] .pds-receipt-sheet {
-    transform: translateY(-100%);
   }
   .pds-receipt-paper {
     padding: 36px 34px 26px;
@@ -66,50 +89,50 @@
   }
   .pds-receipt-tear {
     height: 13px;
-    margin-top: -1px;
+    margin-bottom: -1px;
     background: var(--paper);
     clip-path: polygon(
-      0 0,
-      100% 0,
-      97.5% 100%,
-      95% 0,
-      92.5% 100%,
-      90% 0,
-      87.5% 100%,
-      85% 0,
-      82.5% 100%,
-      80% 0,
-      77.5% 100%,
-      75% 0,
-      72.5% 100%,
-      70% 0,
-      67.5% 100%,
-      65% 0,
-      62.5% 100%,
-      60% 0,
-      57.5% 100%,
-      55% 0,
-      52.5% 100%,
-      50% 0,
-      47.5% 100%,
-      45% 0,
-      42.5% 100%,
-      40% 0,
-      37.5% 100%,
-      35% 0,
-      32.5% 100%,
-      30% 0,
-      27.5% 100%,
-      25% 0,
-      22.5% 100%,
-      20% 0,
-      17.5% 100%,
-      15% 0,
-      12.5% 100%,
-      10% 0,
-      7.5% 100%,
-      5% 0,
-      2.5% 100%
+      0 100%,
+      100% 100%,
+      97.5% 0,
+      95% 100%,
+      92.5% 0,
+      90% 100%,
+      87.5% 0,
+      85% 100%,
+      82.5% 0,
+      80% 100%,
+      77.5% 0,
+      75% 100%,
+      72.5% 0,
+      70% 100%,
+      67.5% 0,
+      65% 100%,
+      62.5% 0,
+      60% 100%,
+      57.5% 0,
+      55% 100%,
+      52.5% 0,
+      50% 100%,
+      47.5% 0,
+      45% 100%,
+      42.5% 0,
+      40% 100%,
+      37.5% 0,
+      35% 100%,
+      32.5% 0,
+      30% 100%,
+      27.5% 0,
+      25% 100%,
+      22.5% 0,
+      20% 100%,
+      17.5% 0,
+      15% 100%,
+      12.5% 0,
+      10% 100%,
+      7.5% 0,
+      5% 100%,
+      2.5% 0
     );
   }
   @media (max-width: 860px) {
@@ -231,7 +254,7 @@
 }
 @keyframes pds-print {
   from {
-    transform: translateY(-100%);
+    transform: translateY(100%);
   }
 }
 @keyframes pds-slap {
