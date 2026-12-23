@@ -742,7 +742,7 @@
       "oddsStale": "cotes obsolètes"
     },
     "oddsStaleTooltip": "Les cotes de la plateforme ne se sont pas actualisées, un edge face à un prix en direct n'aurait aucun sens.",
-    "referenceApproxTooltip": "Règlement sur {{source}}. Le ≈ signale une référence lue sur l'heure contenant l'impression de règlement d'une minute de la plateforme."
+    "referenceApproxTooltip": "Règlement sur {{source}}. Le ≈ signale une estimation lue sur le spot à l'ouverture de la fenêtre, affichée jusqu'à ce que la plateforme publie son propre chiffre."
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "Votre plafond de perte quotidien, le nombre de trades, la taille de position et le coupe-circuit, modifiables là où le trade a lieu",
     "categories": "Chaque catégorie d’événement avec un nombre de contrats en direct, pour que le tableau se resserre en un clic",
     "eventBoard": "Les marchés d’événements en direct sous forme de cartes : la question, Oui et Non en centimes, le volume, et quand ça se résout",
-    "cryptoUpDown": "Les fenêtres récurrentes hausse ou baisse de BTC, ETH et SOL sur Kalshi et Polymarket, valorisées face au marché spot qui les règle",
+    "cryptoUpDown": "Les fenêtres récurrentes hausse ou baisse de BTC, ETH et SOL sur Kalshi et Polymarket, valorisées face au spot en direct",
     "oddsMovers": "Les contrats dont la probabilité a le plus bougé aujourd’hui, avec le mouvement exprimé en points",
     "resolvingSoon": "Les contrats les plus proches de leur échéance, classés par l’horloge plutôt que par le volume",
     "eventHeader": "La question, quand et comment elle se résout, et la probabilité que le marché cote en ce moment",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Crypto Hausse/Baisse",
-        "tagline": "Chaque fenêtre ouverte, face au cours qui la règle.",
+        "tagline": "Chaque fenêtre ouverte, face au prix spot en direct.",
         "description": "Les contrats crypto récurrents des deux places dans un seul tableau : Kalshi ouvre une fenêtre de quinze minutes sur cinq actifs, Polymarket une horaire et une quotidienne sur quatre. Chaque ligne porte la référence de règlement, le spot en direct, l'écart entre les deux et ce qu'une diffusion sans dérive à la volatilité réalisée récente fait du temps restant, pour que les cotes aient un point de comparaison.",
         "menuLabel": "Crypto Hausse/Baisse"
       },

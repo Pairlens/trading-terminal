@@ -742,7 +742,7 @@
       "oddsStale": "oranlar eski"
     },
     "oddsStaleTooltip": "Borsanın oranları yenilenmedi, bu yüzden canlı fiyata karşı bir edge anlamsız olurdu.",
-    "referenceApproxTooltip": "{{source}} üzerinden uzlaşır. ≈ işareti, borsanın bir dakikalık uzlaşma baskısını içeren saatten okunan bir referansı gösterir."
+    "referenceApproxTooltip": "{{source}} üzerinden uzlaşır. ≈ işareti, pencere açılırken spot fiyattan okunan bir tahmini gösterir; borsa kendi rakamını yayımlayana kadar görünür."
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "Günlük zarar sınırın, işlem sayın, pozisyon büyüklüğün ve acil durdurman, işlemin yapıldığı yerde düzenlenebilir",
     "categories": "Canlı kontrat sayısıyla her olay kategorisi, böylece pano tek tıkla daralır",
     "eventBoard": "Kart halinde canlı olay piyasaları: soru, sent cinsinden Evet ve Hayır, hacim ve ne zaman sonuçlanacağı",
-    "cryptoUpDown": "Kalshi ve Polymarket üzerindeki yinelenen BTC, ETH ve SOL yukarı mı aşağı mı pencereleri, uzlaştıkları spot piyasaya göre fiyatlanır",
+    "cryptoUpDown": "Kalshi ve Polymarket üzerindeki yinelenen BTC, ETH ve SOL yukarı mı aşağı mı pencereleri, canlı spot fiyata göre fiyatlanır",
     "oddsMovers": "Bugün olasılığı en çok değişen kontratlar, hareket puan cinsinden belirtilmiş halde",
     "resolvingSoon": "Sonuçlanmaya en yakın kontratlar, hacme değil saate göre sıralanmış",
     "eventHeader": "Soru, nasıl ve ne zaman sonuçlanacağı, ve piyasanın şu an fiyatladığı olasılık",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Kripto Yukarı/Aşağı",
-        "tagline": "Her açık pencere, uzlaştığı fiyata karşı.",
+        "tagline": "Her açık pencere, canlı spot fiyata karşı.",
         "description": "İki borsanın yinelenen kripto sözleşmeleri tek tabloda: Kalshi beş varlıkta on beş dakikalık, Polymarket dört varlıkta saatlik ve günlük pencere açar. Her satırda uzlaşma referansı, canlı spot, aradaki mesafe ve son gerçekleşen oynaklıkta sürüklenmesiz bir difüzyonun kalan süreden çıkardığı olasılık yer alır; böylece oranların karşılaştırılacağı bir şey olur.",
         "menuLabel": "Kripto Yukarı/Aşağı"
       },

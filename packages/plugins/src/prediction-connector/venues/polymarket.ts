@@ -169,49 +169,47 @@ export async function browsePolymarketEvents(
  * not derivable from the asset — 'btc' and 'eth' are abbreviated, 'solana' and
  * 'xrp' are not — which is the whole reason the slate is declared.
  *
- * Both horizons settle on Binance, and the venue's rules name the candle
- * rather than a price:
+ * Both horizons settle on Chainlink's 60-second average of the asset in US
+ * dollars: Up when the average at the close is at or above the one at the open
+ * (confirmed on all eight series, 2026-12-23). They used to settle on Binance
+ * candles, so the source written here is only the fallback for a market that
+ * does not state its own.
  *
- *  - **Hourly** resolves Up when the CLOSE of the BTC/USDT 1-hour candle
- *    beginning at the titled hour is at or above its OPEN. The open of that
- *    candle is the reference exactly, so a terminal holding the same feed can
- *    state the distance to it without qualification.
- *  - **Daily** compares the 1-MINUTE closes at noon ET on two consecutive
- *    days. The hour that begins at noon ET contains the reference minute but
- *    is not it, so the row is marked inexact and the pane says so.
+ * The opening average is published as `priceToBeat` about two minutes into an
+ * hourly window, and that number is exact. The candle declared below covers the
+ * time before it: spot at the open, close to the average and not it, which is
+ * why it is never marked exact.
+ *
+ * `spotPair` is quoted in USD because the contract is. Over sixty windows that
+ * day Binance's BTC/USDT ran 12 basis points above the published reference and
+ * Kraken's BTC/USD 0.1, so a USDT price beside it would have shown every flat
+ * window as Up.
  */
 const POLYMARKET_UPDOWN_SERIES: Array<UpDownSeriesSpec> = (
   [
-    ['BTC', 'btc', 'BTC-USDT'],
-    ['ETH', 'eth', 'ETH-USDT'],
-    ['SOL', 'solana', 'SOL-USDT'],
-    ['XRP', 'xrp', 'XRP-USDT'],
+    ['BTC', 'btc'],
+    ['ETH', 'eth'],
+    ['SOL', 'solana'],
+    ['XRP', 'xrp'],
   ] as const
-).flatMap(([asset, slug, spotPair]) => [
-  {
+).flatMap(([asset, slug]) =>
+  (
+    [
+      ['hourly', 60 * 60_000],
+      ['daily', 24 * 60 * 60_000],
+    ] as const
+  ).map(([horizon, windowMs]) => ({
     asset,
-    spotPair,
-    horizon: 'hourly' as const,
-    settlementSource: `Binance ${spotPair.replace('-', '/')}`,
-    scope: { series_slug: `${slug}-up-or-down-hourly` },
-    windowMs: 60 * 60_000,
+    spotPair: `${asset}-USD`,
+    horizon,
+    settlementSource: `Chainlink ${asset}/USD 60s TWAP`,
+    scope: { series_slug: `${slug}-up-or-down-${horizon}` },
+    windowMs,
     referenceBasis: 'candle-open' as const,
-    referenceTimeframe: '1h',
-    referenceExact: true,
-  },
-  {
-    asset,
-    spotPair,
-    horizon: 'daily' as const,
-    settlementSource: `Binance ${spotPair.replace('-', '/')}`,
-    scope: { series_slug: `${slug}-up-or-down-daily` },
-    windowMs: 24 * 60 * 60_000,
-    referenceBasis: 'candle-open' as const,
-    // The hour containing the venue's one-minute reference. See above.
     referenceTimeframe: '1h',
     referenceExact: false,
-  },
-])
+  })),
+)
 
 /**
  * One up/down series, through the venue's own listing endpoint.

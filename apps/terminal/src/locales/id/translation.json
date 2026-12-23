@@ -742,7 +742,7 @@
       "oddsStale": "odds sudah basi"
     },
     "oddsStaleTooltip": "Odds dari bursa belum diperbarui, jadi edge terhadap harga langsung tidak berarti.",
-    "referenceApproxTooltip": "Diselesaikan di {{source}}. Tanda ≈ menandai referensi yang dibaca dari jam yang memuat cetakan penyelesaian satu menit bursa."
+    "referenceApproxTooltip": "Diselesaikan di {{source}}. Tanda ≈ menandai perkiraan yang dibaca dari harga spot saat jendela dibuka, ditampilkan sampai bursa menerbitkan angkanya sendiri."
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "Batas kerugian harian, jumlah trade, ukuran posisi, dan kill switch Anda, dapat diedit langsung di tempat trade terjadi",
     "categories": "Setiap kategori acara dengan jumlah kontrak aktif secara live, sehingga papan menyempit hanya dengan satu klik",
     "eventBoard": "Market acara langsung dalam bentuk kartu: pertanyaannya, Yes dan No dalam sen, volume, dan kapan diselesaikan",
-    "cryptoUpDown": "Jendela naik atau turun berulang untuk BTC, ETH, dan SOL di Kalshi dan Polymarket, dinilai terhadap pasar spot tempat kontraknya diselesaikan",
+    "cryptoUpDown": "Jendela naik atau turun berulang untuk BTC, ETH, dan SOL di Kalshi dan Polymarket, dinilai terhadap harga spot langsung",
     "oddsMovers": "Kontrak yang probabilitasnya paling banyak bergerak hari ini, pergerakan dinyatakan dalam poin",
     "resolvingSoon": "Kontrak paling dekat dengan penyelesaian, diurutkan berdasarkan waktu, bukan volume",
     "eventHeader": "Pertanyaannya, kapan dan bagaimana diselesaikan, dan probabilitas yang sedang diberi harga oleh market saat ini",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Kripto Naik/Turun",
-        "tagline": "Setiap jendela terbuka, terhadap harga tempatnya diselesaikan.",
+        "tagline": "Setiap jendela terbuka, terhadap harga spot langsung.",
         "description": "Kontrak kripto berulang dari kedua bursa dalam satu tabel: Kalshi membuka jendela lima belas menit pada lima aset, Polymarket satu per jam dan satu per hari pada empat aset. Setiap baris memuat acuan penyelesaian, spot langsung, jarak di antara keduanya, dan hasil difusi tanpa drift pada volatilitas terealisasi terkini atas sisa waktu, sehingga peluangnya punya pembanding.",
         "menuLabel": "Kripto Naik/Turun"
       },

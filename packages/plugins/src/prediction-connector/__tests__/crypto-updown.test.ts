@@ -3,15 +3,16 @@
 /**
  * The crypto up/down classifier, pinned against both venues' real payloads.
  *
- * Every fixture below is copied from a live call on 2026-08-20 — Kalshi's
- * `fetchEvents({ series_ticker: 'KXBTC15M' })` and gamma's
- * `/events?series_slug=btc-up-or-down-hourly` through ccxt's own parsers — with
- * only the fields the classifier reads kept. They pin the four things that are
- * venue facts rather than choices:
+ * Every fixture below is copied from a live call — Kalshi's
+ * `fetchEvents({ series_ticker: 'KXBTC15M' })` on 2026-08-20 and gamma's
+ * `/events?series_slug=btc-up-or-down-hourly` on 2026-12-23, through ccxt's own
+ * parsers — with only the fields the classifier reads kept. They pin the four
+ * things that are venue facts rather than choices:
  *
  *  - Kalshi publishes the target as `floor_strike` and prices the book in
  *    `info`, leaving ccxt's unified outcome `price` undefined.
- *  - Polymarket fills the unified price and publishes no strike at all.
+ *  - Polymarket fills the unified price, and publishes the target on the
+ *    EVENT's metadata once the window has opened.
  *  - Kalshi labels the sides YES/NO and Polymarket Up/Down.
  *  - A gamma listing ordered by volume returns windows that settled months
  *    ago, so the clock is what decides whether a row is live.
@@ -42,14 +43,15 @@ const KALSHI_SPEC: UpDownSeriesSpec = {
 
 const PM_HOURLY_SPEC: UpDownSeriesSpec = {
   asset: 'BTC',
-  spotPair: 'BTC-USDT',
+  spotPair: 'BTC-USD',
   horizon: 'hourly',
-  settlementSource: 'Binance BTC/USDT',
+  // Deliberately not what the market states, so a test can tell the two apart.
+  settlementSource: 'series fallback',
   scope: { series_slug: 'btc-up-or-down-hourly' },
   windowMs: 60 * 60_000,
   referenceBasis: 'candle-open',
   referenceTimeframe: '1h',
-  referenceExact: true,
+  referenceExact: false,
 }
 
 const PM_DAILY_SPEC: UpDownSeriesSpec = {
@@ -57,7 +59,6 @@ const PM_DAILY_SPEC: UpDownSeriesSpec = {
   horizon: 'daily',
   scope: { series_slug: 'btc-up-or-down-daily' },
   windowMs: 24 * 60 * 60_000,
-  referenceExact: false,
 }
 
 /** Kalshi KXBTC15M-26AUG192030, fields the classifier reads. */
@@ -98,21 +99,37 @@ const KALSHI_SUMMARY: PredictionEventSummary = {
   ],
 }
 
-/** Polymarket 868165, through `parseEvent` / `parseEventToMarkets`. */
+/** Polymarket btc-updown-1h-1798027200, through ccxt's own parsers. */
 const PM_RAW = {
-  id: '868165',
-  markets: [{ id: '0x45034bdd', info: { slug: 'bitcoin-up-or-down' } }],
-}
-
-const PM_SUMMARY: PredictionEventSummary = {
-  id: '868165',
-  market: 'polymarket',
-  title: 'Bitcoin Up or Down - August 19, 8PM ET',
-  endMs: 1787187600000,
+  id: 'btc-updown-1h-1798027200',
+  info: { eventMetadata: { priceToBeat: 47183.542628017014 } },
   markets: [
     {
       id: '0x45034bdd',
-      title: 'Bitcoin Up or Down - August 19, 8PM ET',
+      info: {
+        slug: 'btc-updown-1h-1798027200',
+        eventStartTime: '2026-12-23T12:00:00Z',
+        resolutionSource:
+          'https://data.chain.link/streams/btc-usd-twap-60s-streams',
+      },
+    },
+  ],
+}
+
+/** The same window before it opens: gamma sends no metadata at all. */
+const PM_RAW_UNOPENED = { ...PM_RAW, info: { eventMetadata: null } }
+
+const PM_CLOSE = Date.parse('2026-12-23T13:00:00Z')
+
+const PM_SUMMARY: PredictionEventSummary = {
+  id: 'btc-updown-1h-1798027200',
+  market: 'polymarket',
+  title: 'Bitcoin Up or Down - December 23, 7:00AM-8:00AM ET',
+  endMs: PM_CLOSE,
+  markets: [
+    {
+      id: '0x45034bdd',
+      title: 'Bitcoin Up or Down - December 23, 7:00AM-8:00AM ET',
       outcomes: [
         { pairKey: 'BITCOIN_UP_DOWN:UP', label: 'Up', price: 0.785 },
         { pairKey: 'BITCOIN_UP_DOWN:DOWN', label: 'Down', price: 0.215 },
@@ -169,26 +186,61 @@ describe('classifyUpDown — Kalshi', () => {
 })
 
 describe('classifyUpDown — Polymarket', () => {
-  it('names the candle to read when the venue publishes no number', () => {
+  /** The market's stated source, swapped for another address. */
+  const sourced = (resolutionSource: unknown) => ({
+    ...PM_RAW,
+    markets: [
+      {
+        ...PM_RAW.markets[0],
+        info: { ...PM_RAW.markets[0].info, resolutionSource },
+      },
+    ],
+  })
+
+  it('takes the published opening price as an exact reference', () => {
     const meta = classifyUpDown(PM_RAW, PM_SUMMARY, PM_HOURLY_SPEC)!
+    expect(meta.referencePrice).toBe(47183.542628017014)
+    expect(meta.referenceBasis).toBe('venue')
+    expect(meta.referenceExact).toBe(true)
+    expect(meta.referenceTimeframe).toBeUndefined()
+  })
+
+  it('names a candle, never exact, until that price is published', () => {
+    const meta = classifyUpDown(PM_RAW_UNOPENED, PM_SUMMARY, PM_HOURLY_SPEC)!
     expect(meta.referencePrice).toBeUndefined()
     expect(meta.referenceBasis).toBe('candle-open')
     expect(meta.referenceTimeframe).toBe('1h')
-    expect(meta.referenceExact).toBe(true)
-    expect(meta.spotPair).toBe('BTC-USDT')
-    expect(meta.settlementSource).toBe('Binance BTC/USDT')
-  })
-
-  it('derives the window open by backing off the close', () => {
-    const meta = classifyUpDown(PM_RAW, PM_SUMMARY, PM_HOURLY_SPEC)!
-    expect(meta.closesMs).toBe(1787187600000)
-    expect(meta.opensMs).toBe(1787187600000 - 60 * 60_000)
-  })
-
-  it('marks the daily reference inexact — it settles on a 1m close', () => {
-    const meta = classifyUpDown(PM_RAW, PM_SUMMARY, PM_DAILY_SPEC)!
     expect(meta.referenceExact).toBe(false)
-    expect(meta.opensMs).toBe(1787187600000 - 24 * 60 * 60_000)
+  })
+
+  it('names the source the market states, not the one the series assumes', () => {
+    // The bug this exists for: the series said "Binance BTC/USDT" for months
+    // after the venue had moved these contracts to Chainlink.
+    const source = (stated: unknown) =>
+      classifyUpDown(sourced(stated), PM_SUMMARY, PM_HOURLY_SPEC)!
+        .settlementSource
+    expect(source(PM_RAW.markets[0].info.resolutionSource)).toBe(
+      'Chainlink BTC/USD 60s TWAP',
+    )
+    expect(source('https://data.chain.link/streams/eth-usd')).toBe(
+      'Chainlink ETH/USD',
+    )
+    // The next move, to somewhere nobody here has heard of.
+    expect(source('https://www.binance.com/en/trade/BTC_USDT')).toBe(
+      'binance.com',
+    )
+    expect(source('')).toBe('series fallback')
+    expect(source(undefined)).toBe('series fallback')
+  })
+
+  it('reads the window open off the market, and backs off the close without', () => {
+    const daily = classifyUpDown(PM_RAW, PM_SUMMARY, PM_DAILY_SPEC)!
+    expect(daily.closesMs).toBe(PM_CLOSE)
+    expect(daily.opensMs).toBe(Date.parse('2026-12-23T12:00:00Z'))
+
+    const bare = { ...PM_RAW, markets: [{ id: '0x45034bdd', info: {} }] }
+    const derived = classifyUpDown(bare, PM_SUMMARY, PM_DAILY_SPEC)!
+    expect(derived.opensMs).toBe(PM_CLOSE - 24 * 60 * 60_000)
   })
 
   it('uses the unified outcome price the venue does fill', () => {
@@ -240,7 +292,7 @@ describe('classifyUpDown — refusals', () => {
 
   it('refuses a candle-based reference with no candle named', () => {
     const spec = { ...PM_HOURLY_SPEC, referenceTimeframe: undefined }
-    expect(classifyUpDown(PM_RAW, PM_SUMMARY, spec)).toBeNull()
+    expect(classifyUpDown(PM_RAW_UNOPENED, PM_SUMMARY, spec)).toBeNull()
   })
 
   it('refuses a zero-filled strike rather than targeting $0', () => {
@@ -323,8 +375,11 @@ describe('the declared slates', () => {
     for (const spec of series) {
       expect(spec.referenceBasis).toBe('candle-open')
       expect(spec.referenceTimeframe).toBe('1h')
-      // Only the daily one is a stand-in for a one-minute close.
-      expect(spec.referenceExact).toBe(spec.horizon === 'hourly')
+      // A candle only ever stands in for the venue's own average.
+      expect(spec.referenceExact).toBe(false)
+      expect(spec.settlementSource).toBe(`Chainlink ${spec.asset}/USD 60s TWAP`)
+      // Dollars, like the contract. Tether runs basis points away from them.
+      expect(spec.spotPair).toBe(`${spec.asset}-USD`)
     }
   })
 

@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 6
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 23 DEC 2026
 readTime: 18 min read
 ---
 
@@ -196,7 +196,7 @@ Polymarket runs hourly and daily ones.
 
 They are the busiest contracts either venue lists, and they are the one
 prediction product a crypto terminal can price better than the venue's own site,
-because Pairlens is already streaming the spot market they settle against.
+because Pairlens is already streaming the live price of the asset underneath.
 
 **Crypto Up/Down** has two shapes.
 
@@ -234,15 +234,24 @@ like a huge mispricing and is really a comparison against a memory.
 
 ### Where the reference comes from
 
-Kalshi publishes its settlement price outright, so the Reference column is
-exactly what the contract pays on.
+Both venues publish the price a window has to beat, and the Reference column is
+that number. Neither settles on an exchange price. Polymarket compares two
+readings of Chainlink's 60-second average, one at the open and one at the close.
+Kalshi uses a CF Benchmarks index. Hover the reference to see the source the
+venue names for that contract.
 
-Polymarket names a candle instead ("the Binance hourly candle beginning at this
-hour"), so Pairlens reads that candle's open from your own Binance connector.
-Those rows mark the reference with `≈` and explain why on hover.
+Polymarket publishes its number a little after a window opens, about two minutes
+into an hourly one. Until it arrives, Pairlens estimates it from the spot price
+at the open, marks it with `≈`, and swaps in the real one on the next refresh.
 
-If no connector you have carries the settlement pair, the row still runs. You
-lose the spot comparison and the model, and you keep the odds and the countdown.
+The Spot column comes from an exchange, so it runs close to the settlement
+source without being it. Polymarket contracts settle in US dollars and are
+compared with a dollar price (Kraken's, when that connector is installed) rather
+than a USDT one. On a window decided by a few basis points, the last trade you
+see and the average the contract pays on can land on opposite sides.
+
+If no connector you have carries that pair, the row still runs. You lose the
+spot comparison and the model, and you keep the odds and the countdown.
 
 ## The Probability Chart
 

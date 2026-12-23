@@ -742,7 +742,7 @@
       "oddsStale": "cuotas desactualizadas"
     },
     "oddsStaleTooltip": "Las cuotas del mercado no se han actualizado, así que el edge contra un precio en vivo no significaría nada.",
-    "referenceApproxTooltip": "Liquida en {{source}}. El ≈ marca una referencia leída de la hora que contiene la impresión de liquidación de un minuto del mercado."
+    "referenceApproxTooltip": "Liquida en {{source}}. El ≈ marca una estimación leída del spot al abrir la ventana, visible hasta que el mercado publica su propio número."
   },
   "onboarding": {
     "phase": {
@@ -3577,7 +3577,7 @@
     "riskControls": "Tu límite diario de pérdidas, número de operaciones, tamaño de posición e interruptor de emergencia, editables donde ocurre la operación",
     "categories": "Cada categoría de evento con un recuento de contratos en vivo, para que el tablero se acote en un clic",
     "eventBoard": "Mercados de eventos en vivo como tarjetas: la pregunta, Sí y No en centavos, volumen, y cuándo se resuelve",
-    "cryptoUpDown": "Las ventanas recurrentes de sube o baja de BTC, ETH y SOL en Kalshi y Polymarket, valoradas contra el mercado spot con el que liquidan",
+    "cryptoUpDown": "Las ventanas recurrentes de sube o baja de BTC, ETH y SOL en Kalshi y Polymarket, valoradas contra el spot en vivo",
     "oddsMovers": "Los contratos cuya probabilidad más se movió hoy, con el movimiento expresado en puntos",
     "resolvingSoon": "Contratos más cercanos a resolverse, ordenados por el reloj y no por el volumen",
     "eventHeader": "La pregunta, cuándo y cómo se resuelve, y la probabilidad que el mercado cotiza ahora mismo",
@@ -5187,7 +5187,7 @@
       },
       "prediction-crypto-updown": {
         "name": "Cripto Sube/Baja",
-        "tagline": "Cada ventana abierta, contra la cinta con la que liquida.",
+        "tagline": "Cada ventana abierta, contra el precio spot en vivo.",
         "description": "Los contratos cripto recurrentes de ambos mercados en una tabla: Kalshi abre una ventana de quince minutos sobre cinco activos y Polymarket una horaria y una diaria sobre cuatro. Cada fila lleva la referencia de liquidación, el spot en vivo, la distancia entre ambos y lo que una difusión sin deriva con la volatilidad realizada reciente hace del tiempo restante, para que las probabilidades tengan con qué compararse.",
         "menuLabel": "Cripto Sube/Baja"
       },
