@@ -19,7 +19,7 @@ import type { Asset } from '@/lib/market'
 import { PauseToggle } from '@/components/PauseToggle'
 import { ASSISTANTS } from '@/lib/assistants'
 import { ASSETS, SNAPSHOT_DATE } from '@/lib/market'
-import { useAutoplay, useOnScreen } from '@/lib/motion'
+import { useAutoplay, useOnScreen, useScrolledPast } from '@/lib/motion'
 import { track } from '@/scripts/analytics-events'
 
 /** How long a desk stays before the next request. */
@@ -40,8 +40,14 @@ function prepared(at: number, asset = REQUESTS[at].asset): Asked {
 const FIRST = prepared(0)
 
 export default function AskDemo() {
-  const section = useRef<HTMLDivElement>(null)
-  const visible = useOnScreen(section, 0.15)
+  // Requests change only while the box is there to show them being typed, never
+  // under somebody who is looking at an answer.
+  const box = useRef<HTMLFormElement>(null)
+  const visible = useOnScreen(box, 0.4)
+  const words = useRef<HTMLDivElement>(null)
+  const away = useScrolledPast(words, 56)
+  const input = useRef<HTMLTextAreaElement>(null)
+  const chips = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useAutoplay()
   const [asked, setAsked] = useState<Asked>(FIRST)
   const [letters, setLetters] = useState(FIRST.text.length)
@@ -90,6 +96,17 @@ export default function AskDemo() {
     return () => clearTimeout(timer)
   }, [playing, visible, settled, asked.at])
 
+  // On a phone the six names do not fit next to each other.
+  useEffect(() => {
+    const row = chips.current
+    const chosen = row?.children[asked.at]
+    if (!row || !(chosen instanceof HTMLElement)) return
+    row.scrollTo({
+      left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2,
+      behavior: reducedMotion() ? 'instant' : 'smooth',
+    })
+  }, [asked.at])
+
   const takeOver = () => {
     setPlaying(false)
     setLetters(asked.text.length)
@@ -132,124 +149,148 @@ export default function AskDemo() {
   const nextBrain = ASSISTANTS[(assistant + 1) % ASSISTANTS.length]
 
   return (
-    <div ref={section}>
-      <form
-        className={cx('pds-ask home-ask', hue(pour.under))}
-        onSubmit={(event) => {
-          event.preventDefault()
-          send()
-        }}
-      >
-        <span
-          key={pour.run}
-          aria-hidden="true"
-          className={cx(
-            'home-pour',
-            hue(now.hue),
-            pour.run > 0 && 'pds-pour-on',
-          )}
-        />
-        <div className="home-ask-field">
-          <textarea
-            className="pds-ask-text"
-            name="ask"
-            rows={2}
-            aria-label="Ask for a chart, an indicator, an exit or a market"
-            value={typed}
-            onFocus={takeOver}
-            onChange={(event) => setTyped(event.target.value)}
-            onKeyDown={key}
-          />
-          {typed === '' && (
-            <div className="home-ghost" aria-hidden="true">
-              {asked.text.slice(0, letters)}
-              <span className="pds-caret" />
-            </div>
-          )}
-        </div>
-        <div className="pds-ask-foot">
+    <>
+      <div className={cx('home-demo', hue(pour.under))}>
+        <div className="home-asked" inert={!away}>
           <button
             type="button"
-            className="pds-ask-pick"
-            aria-label={`Assistant: ${brain.name}. Switch to ${nextBrain.name}`}
-            onClick={() => {
-              takeOver()
-              setAssistant((assistant + 1) % ASSISTANTS.length)
-            }}
+            className={hue(now.hue)}
+            data-shown={away ? '' : undefined}
+            onClick={() => input.current?.focus()}
           >
-            <img src={brain.logo} alt="" width={32} height={32} />
-            {brain.name}
-            <PickIcon />
-          </button>
-          <span className="home-ask-note">
-            It runs on the AI you already have. Type your own request, or press
-            Enter to send this one.
-          </span>
-          <PauseToggle
-            playing={playing}
-            size="small"
-            thing="the requests"
-            onChange={(on) => {
-              setPlaying(on)
-              setLetters(asked.text.length)
-            }}
-          />
-          <RoundButton
-            type="submit"
-            size="large"
-            label="Send the request"
-            className="pds-ask-send"
-          >
+            <span>{asked.text.slice(0, letters)}</span>
             <ArrowUpIcon />
-          </RoundButton>
-        </div>
-      </form>
-
-      <div className="home-chips" role="group" aria-label="Requests to try">
-        {REQUESTS.map((request, at) => (
-          <button
-            key={request.id}
-            type="button"
-            className={cx('pds-chip', hue(request.hue))}
-            aria-pressed={at === asked.at}
-            onClick={() => {
-              setPlaying(false)
-              ask(prepared(at), 'typing')
-              track('demo_request_sent', {
-                request: request.id,
-                source: 'chip',
-              })
-            }}
-          >
-            {request.name}
+            <span className="pds-hidden">Back to the request</span>
           </button>
-        ))}
-      </div>
-
-      <div key={desk.run} className={desk.run > 0 ? 'desk-arrives' : undefined}>
-        <div className="home-answer" aria-live={playing ? 'off' : 'polite'}>
-          <p>
-            {lost
-              ? 'This page has six requests prepared, so try one below the box. In the terminal, your own AI takes it from here.'
-              : shown.reply(desk.asset)}
-          </p>
-          {!lost && (
-            <ul className="desk-steps">
-              {shown.did.map((step) => (
-                <li key={step} className="home-did desk-pop">
-                  <CheckIcon />
-                  {step}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
-        <Desk id={shown.id} asset={desk.asset} />
+        <form
+          ref={box}
+          className={cx('pds-ask home-ask', hue(pour.under))}
+          onSubmit={(event) => {
+            event.preventDefault()
+            send()
+          }}
+        >
+          <span
+            key={pour.run}
+            aria-hidden="true"
+            className={cx(
+              'home-pour',
+              hue(now.hue),
+              pour.run > 0 && 'pds-pour-on',
+            )}
+          />
+          <div ref={words} className="home-ask-field">
+            <textarea
+              ref={input}
+              className="pds-ask-text"
+              name="ask"
+              rows={2}
+              aria-label="Ask for a chart, an indicator, an exit or a market"
+              value={typed}
+              onFocus={takeOver}
+              onChange={(event) => setTyped(event.target.value)}
+              onKeyDown={key}
+            />
+            {typed === '' && (
+              <div className="home-ghost" aria-hidden="true">
+                {asked.text.slice(0, letters)}
+                <span className="pds-caret" />
+              </div>
+            )}
+          </div>
+          <div className="pds-ask-foot">
+            <button
+              type="button"
+              className="pds-ask-pick"
+              aria-label={`Assistant: ${brain.name}. Switch to ${nextBrain.name}`}
+              onClick={() => {
+                takeOver()
+                setAssistant((assistant + 1) % ASSISTANTS.length)
+              }}
+            >
+              <img src={brain.logo} alt="" width={32} height={32} />
+              {brain.name}
+              <PickIcon />
+            </button>
+            <span className="home-ask-note">
+              It runs on the AI you already have. Type your own request, or
+              press Enter to send this one.
+            </span>
+            <PauseToggle
+              playing={playing}
+              size="small"
+              thing="the requests"
+              onChange={(on) => {
+                setPlaying(on)
+                setLetters(asked.text.length)
+              }}
+            />
+            <RoundButton
+              type="submit"
+              size="large"
+              label="Send the request"
+              className="pds-ask-send"
+            >
+              <ArrowUpIcon />
+            </RoundButton>
+          </div>
+        </form>
+
+        <div
+          ref={chips}
+          className="home-chips"
+          role="group"
+          aria-label="Requests to try"
+        >
+          {REQUESTS.map((request, at) => (
+            <button
+              key={request.id}
+              type="button"
+              className={cx('pds-chip', hue(request.hue))}
+              aria-pressed={at === asked.at}
+              onClick={() => {
+                setPlaying(false)
+                ask(prepared(at), 'typing')
+                track('demo_request_sent', {
+                  request: request.id,
+                  source: 'chip',
+                })
+              }}
+            >
+              {request.name}
+            </button>
+          ))}
+        </div>
+
+        <div
+          key={desk.run}
+          className={cx('home-result', desk.run > 0 && 'desk-arrives')}
+        >
+          <div className="home-answer" aria-live={playing ? 'off' : 'polite'}>
+            <p>
+              {lost
+                ? 'This page has six requests prepared, so try one below the box. In the terminal, your own AI takes it from here.'
+                : shown.reply(desk.asset)}
+            </p>
+            {!lost && (
+              <ul className="desk-steps">
+                {shown.did.map((step) => (
+                  <li key={step} className="home-did desk-pop">
+                    <CheckIcon />
+                    {step}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <Desk id={shown.id} asset={desk.asset} />
+        </div>
       </div>
       <p className="home-source">
         A demo with six prepared requests. The prices are real, from Kraken,
         Polymarket and five futures exchanges on {SNAPSHOT_DATE}.
       </p>
-    </div>
+    </>
   )
 }

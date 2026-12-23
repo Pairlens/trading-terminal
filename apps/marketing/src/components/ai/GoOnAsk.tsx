@@ -15,7 +15,7 @@ const TURN_MS = 6400
 
 export default function GoOnAsk() {
   const list = useRef<HTMLDivElement>(null)
-  const visible = useOnScreen(list, 0.35)
+  const visible = useOnScreen(list)
   const [playing, setPlaying] = useAutoplay()
   // The last one keeps its content while it folds away.
   const [{ open, last }, setOpen] = useState({ open: 0, last: 0 })

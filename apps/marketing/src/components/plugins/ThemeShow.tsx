@@ -25,8 +25,8 @@ function onTour(turn: number): Shot {
 }
 
 export default function ThemeShow() {
-  const section = useRef<HTMLElement>(null)
-  const visible = useOnScreen(section, 0.4)
+  const screen = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(screen)
   const [playing, setPlaying] = useAutoplay()
   const [picked, setPicked] = useState(FIRST)
   const [photo, setPhoto] = useState({ now: FIRST, before: FIRST, turn: 0 })
@@ -76,7 +76,6 @@ export default function ThemeShow() {
   const shown = THEMES.find(({ id }) => id === photo.now.id) ?? THEMES[0]
   return (
     <section
-      ref={section}
       className="pds-field plug-card plug-themes"
       aria-labelledby="themes"
       style={{ background: shown.main }}
@@ -149,6 +148,7 @@ export default function ThemeShow() {
         })}
       </div>
       <div
+        ref={screen}
         className="plug-photo"
         role="img"
         aria-label={`The Pairlens terminal in the ${shown.name} theme, ${photo.now.light ? 'light' : 'dark'}`}

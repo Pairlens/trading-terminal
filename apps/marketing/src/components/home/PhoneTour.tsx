@@ -64,7 +64,7 @@ const STILL_MS: Record<number, number> = { [TRADE]: 2400, [ASSISTANT]: 2600 }
 export default function PhoneTour({ children }: { children?: ReactNode }) {
   const phone = useRef<HTMLDivElement>(null)
   const film = useRef<HTMLVideoElement>(null)
-  const visible = useOnScreen(phone, 0.3)
+  const visible = useOnScreen(phone, 0.75)
   const [playing, setPlaying] = useAutoplay()
   const [tab, setTab] = useState(CHART)
   /** True once the recording has really started: until then there are stills. */
@@ -77,6 +77,11 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
     if (!video) return
     if (!playing || !visible) {
       if (until.current === null || !visible) video.pause()
+      // The tour starts over for whoever scrolls back to it.
+      if (playing && !visible) {
+        if (video.currentTime > 0) video.currentTime = 0
+        setTab(CHART)
+      }
       return
     }
     until.current = null

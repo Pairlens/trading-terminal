@@ -20,7 +20,8 @@ Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) 
 
 Only something that teaches: tiles changing places, requests typing themselves, a date slider that nudges itself, clips of the terminal. Each one
 
-- moves only while it is on screen,
+- starts when somebody can really see it, not when its first edge appears: `onScreen()` waits until most of it is there, or until it fills most of a small screen,
+- stops when it leaves, and a story with a beginning starts over the next time it is seen,
 - has a pause button in sight, in its own section (`PauseButton` finds it),
 - gives way as soon as the reader takes over: typing in the ask box ends the example requests,
 - holds still under `prefers-reduced-motion`. Check that in scripts too, with `reducedMotion()`, not only in CSS.

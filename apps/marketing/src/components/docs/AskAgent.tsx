@@ -32,7 +32,7 @@ export default function AskAgent({
   const [copyWord, setCopyWord] = useState('Copy it')
   const sentence = useRef<HTMLParagraphElement>(null)
   const fold = useRef<HTMLSpanElement>(null)
-  const visible = useOnScreen(sentence, 0.3)
+  const visible = useOnScreen(sentence)
   const topic = topics[chosen]
   const prompt = promptFor(topic)
 

@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react'
 import { useOnScreen } from '@/lib/motion'
 
 /** A recording of the real terminal from `public/screens`, without sound. It
- * plays while it is on screen and `playing` is true, and shows its first frame
- * the rest of the time. Nothing is downloaded before that but the picture. */
+ * plays while it is on screen and `playing` is true, and goes back to its first
+ * frame when it leaves, so nobody arrives halfway through. Nothing is downloaded before that but the picture. */
 export function Clip({
   name,
   label,
@@ -20,12 +20,16 @@ export function Clip({
   className?: string
 }) {
   const video = useRef<HTMLVideoElement>(null)
-  const visible = useOnScreen(video, 0.3)
+  const visible = useOnScreen(video)
 
   useEffect(() => {
     const element = video.current
     if (!element) return
-    if (!playing || !visible) return element.pause()
+    if (!playing || !visible) {
+      element.pause()
+      if (!visible && element.currentTime > 0) element.currentTime = 0
+      return
+    }
     // Refused on a phone that saves power: the picture stays.
     element.play().catch(() => {})
   }, [playing, visible])

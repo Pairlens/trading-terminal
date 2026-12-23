@@ -28,7 +28,7 @@ const clamp = (day: number) => Math.max(0, Math.min(SPAN, day))
 
 export default function OpenDate() {
   const slider = useRef<HTMLDivElement>(null)
-  const visible = useOnScreen(slider, 0.5)
+  const visible = useOnScreen(slider)
   const [day, setDay] = useState(0)
   const [nudge, setNudge] = useState(0)
   const [held, setHeld] = useState(false)

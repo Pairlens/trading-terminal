@@ -26,18 +26,44 @@ export function reducedMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Calls back when an element enters or leaves the screen. */
+/** How much of an element can be seen, from 0 to 1. Something taller than the
+ * screen counts as 1 when it fills the screen: on a phone most things are, and
+ * a share of their own height would be reached far too early or never. */
+export function seenShare(seen: number, height: number, screen: number) {
+  const most = Math.min(height, screen)
+  return most > 0 ? Math.min(1, seen / most) : 0
+}
+
+/** In a hundred steps, so a tall element reports often enough. */
+const STEPS = Array.from({ length: 101 }, (_, step) => step / 100)
+
+/**
+ * Calls back with true once somebody can really see an element, which is when
+ * `share` of it is on screen (`seenShare`), and with false when most of that
+ * has left again. In between nothing changes, so a small scroll never stops
+ * what is moving.
+ */
 export function onScreen(
   element: Element,
   callback: (visible: boolean) => void,
-  threshold = 0.25,
+  share = 0.6,
 ): Stop {
+  let visible: boolean | undefined
   const observer = new IntersectionObserver(
     (entries) => {
-      const last = entries[entries.length - 1]
-      callback(last.isIntersecting)
+      const { boundingClientRect, intersectionRect, rootBounds } =
+        entries[entries.length - 1]
+      const seen = seenShare(
+        intersectionRect.height,
+        boundingClientRect.height,
+        rootBounds?.height ?? innerHeight,
+      )
+      const next = seen >= (visible ? share / 3 : share)
+      if (next === visible) return
+      visible = next
+      callback(next)
     },
-    { threshold },
+    { threshold: STEPS },
   )
   observer.observe(element)
   return () => observer.disconnect()
@@ -143,7 +169,7 @@ export const receipt: Behavior = (element) => {
       element.setAttribute('data-printed', '')
       print()
     },
-    0.1,
+    0.5,
   )
   return () => {
     unwatch()

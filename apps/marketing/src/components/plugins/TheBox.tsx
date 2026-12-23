@@ -42,15 +42,11 @@ export default function TheBox({ children }: { children?: ReactNode }) {
       pile.current = tipOut(Matter, element, name, logos)
       setOpen(true)
     }
-    const unwatch = onScreen(
-      element,
-      (visible) => {
-        if (!visible) return
-        unwatch()
-        void tip()
-      },
-      0.4,
-    )
+    const unwatch = onScreen(element, (visible) => {
+      if (!visible) return
+      unwatch()
+      void tip()
+    })
     const resized = new ResizeObserver(() => {
       if (!width || Math.abs(element.clientWidth - width) <= 6) return
       clearTimeout(again)

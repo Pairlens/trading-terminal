@@ -63,6 +63,7 @@ The bigger the type, the tighter the tracking. The classes hold both, so use `ty
 
 - **Corners tell you what a thing is.** 12px can be pressed. 14px holds something. 34px with a tight corner at the bottom left is somebody speaking. A quarter of the side is somebody else's mark.
 - **Colour fills the screen, content stops at 1440px.** On a wide monitor a section keeps its colour from edge to edge, and what is on it stays in one centred column. `--space-gutter` does this by itself, so use it as the side padding of anything that spans the screen, and nowhere else.
+- **A cause and its result stay together.** On a phone they rarely fit on one screen. Put both on one piece of one colour, and keep the cause on top while the result scrolls by, as the request on Home does.
 - **No outlines.** Separate things with colour and 10px of ground. Rules exist only inside a field: 2px, ink, between rows of one list.
 - **Tiles never line up in equal squares.** On the 12 columns use 7 and 5, or 4, 4 and 4 with different content.
 - **Fingers first.** On the site and on the phone the smallest thing you can tap is 44px tall.

@@ -23,6 +23,10 @@
     gap: 10px;
   }
 
+  /* Only on a phone, further down. */
+  .home-asked {
+    display: none;
+  }
   .home-pour {
     position: absolute;
     inset: 0;
@@ -863,6 +867,91 @@
   }
 
   @media (max-width: 860px) {
+    .home-doors {
+      gap: 8px;
+      width: 100%;
+    }
+    .home-doors > .pds-button {
+      flex: auto;
+      padding-inline: 10px;
+      font-size: 16px;
+    }
+    /* The answer does not fit on the screen with the box that asked for it. So
+       both are one piece in one colour, and the request stays on top of it
+       once the box has scrolled away. */
+    .home-demo {
+      --home-inset: 10px;
+      position: relative;
+      isolation: isolate;
+      padding-bottom: var(--home-inset);
+      border-radius: var(--radius-ask);
+      background: var(--hue);
+      color: var(--ink);
+    }
+    .home-ask {
+      position: static;
+      isolation: auto;
+      padding-bottom: 0;
+      background: none;
+      overflow: visible;
+    }
+    .home-ask:focus-within::after {
+      content: none;
+    }
+    .home-demo:has(.pds-ask-text:focus)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 calc(var(--focus) + 1px) var(--ink);
+      pointer-events: none;
+    }
+    /* Grows out of the send button, which is near the top of the piece. */
+    .home-pour {
+      border-radius: inherit;
+      animation-name: home-pour;
+    }
+    .home-asked {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      display: block;
+      height: 0;
+    }
+    .home-asked > button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      height: 60px;
+      padding: 0 20px;
+      border: 0;
+      background: var(--hue);
+      color: inherit;
+      font: 600 18px / 1.1 var(--font-display);
+      letter-spacing: -0.035em;
+      text-align: left;
+      opacity: 0;
+      transition:
+        opacity 0.2s,
+        background-color 0.4s;
+    }
+    .home-asked > [data-shown] {
+      opacity: 1;
+    }
+    /* Somebody's own request can be long. */
+    .home-asked span:first-child {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .home-asked svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+    }
     .home-ask-field {
       --home-lines: 3.12;
     }
@@ -874,28 +963,88 @@
     }
     .home-chips {
       gap: 4px;
-      margin-right: calc(var(--space-gutter) * -1);
+      padding-inline: 20px;
       overflow-x: auto;
       scrollbar-width: none;
     }
+    .home-chips > .pds-chip {
+      background: var(--field-well);
+      color: inherit;
+    }
+    .home-chips > [aria-pressed='true'] {
+      background: var(--ink);
+      color: var(--white);
+    }
     .home-answer {
       align-content: flex-start;
-      min-height: 232px;
+      gap: 12px;
+      min-height: 0;
+      padding: 18px 20px 16px;
     }
     .home-answer > p {
       flex-basis: 100%;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .home-answer > .desk-steps {
+      gap: 4px 14px;
+    }
+    .home-did {
+      gap: 6px;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font-weight: 500;
+    }
+    .home-did > svg {
+      color: inherit;
+    }
+    /* All six about as tall, so the page below stays where it is. */
+    .home-result {
+      display: flex;
+      flex-direction: column;
+      min-height: 880px;
     }
     .home-desk[data-desk] {
+      flex: 1;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: none;
-      align-content: start;
-      min-height: 900px;
+      min-height: 0;
+      margin-inline: var(--home-inset);
     }
     .home-desk[data-desk] > :nth-child(n) {
       grid-area: auto;
     }
+    /* What is left goes to the charts. */
+    .home-desk:is([data-desk='plan'], [data-desk='exits']) {
+      grid-template-rows: 1fr auto;
+    }
+    .home-desk[data-desk='python'] {
+      grid-template-rows: auto 1fr;
+    }
+    .home-desk[data-desk='board'] {
+      grid-template-rows: 1fr 1fr auto;
+    }
     .home-plot {
-      height: 340px;
+      min-height: 240px;
+    }
+    .home-ticket {
+      gap: 12px;
+    }
+    .home-ticket-title {
+      font-size: 21px;
+    }
+    .home-ticket-lines {
+      gap: 5px 12px;
+      padding: 10px 12px;
+    }
+    .home-outcomes {
+      gap: 10px;
+    }
+    .home-outcome-bar {
+      height: 18px;
+    }
+    .home-funding tbody td {
+      height: 52px;
     }
     .home-funding {
       border-spacing: 5px 8px;
@@ -933,6 +1082,26 @@
     .home-catch {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+  @media (max-width: 359px) {
+    .home-ask .pds-ask-foot {
+      gap: 4px;
+    }
+    .home-ask .pds-ask-pick > svg {
+      display: none;
+    }
+    .home-ask .pds-ask-send {
+      width: 56px;
+      height: 56px;
+    }
+  }
+}
+@keyframes home-pour {
+  from {
+    clip-path: circle(0 at calc(100% - 54px) 180px);
+  }
+  to {
+    clip-path: circle(150% at calc(100% - 54px) 180px);
   }
 }
 @keyframes home-land {

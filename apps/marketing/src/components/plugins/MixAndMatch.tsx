@@ -33,7 +33,7 @@ const countOf = (key: Key) => FAMILIES[key].plugins.length
 /** `children` is the clip under the number. */
 export default function MixAndMatch({ children }: { children?: ReactNode }) {
   const list = useRef<HTMLDivElement>(null)
-  const visible = useOnScreen(list, 0.4)
+  const visible = useOnScreen(list)
   const [off, setOff] = useState<ReadonlyArray<Key>>([])
   const [touched, setTouched] = useState(false)
   const [asked, setAsked] = useState(0)

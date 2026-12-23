@@ -52,7 +52,7 @@ const FACTS: ReadonlyArray<{ count: number; of: string; hue: Field }> = [
 /** `children` is the site's top bar, which sits in the same colour. */
 export default function WhichAi({ children }: { children?: ReactNode }) {
   const section = useRef<HTMLDivElement>(null)
-  const visible = useOnScreen(section, 0.1)
+  const visible = useOnScreen(section, 0.5)
   const [playing, setPlaying] = useAutoplay()
   const [now, setNow] = useState({
     at: YOURS,

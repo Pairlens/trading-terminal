@@ -17,7 +17,7 @@ const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 export default function PermissionQuiz() {
   const section = useRef<HTMLElement>(null)
-  const visible = useOnScreen(section, 0.4)
+  const visible = useOnScreen(section)
   const [playing, setPlaying] = useAutoplay()
   // `under` keeps the last colour on the ground while the new one pours.
   const [now, setNow] = useState<{ at: number; under: Field; run: number }>({
