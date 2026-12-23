@@ -243,6 +243,23 @@
     gap: 8px;
     margin: 20px 0 14px;
   }
+  .aff-send > .aff-field + .aff-field,
+  .aff-message + .aff-field {
+    margin-top: 16px;
+  }
+  .aff-send > .aff-before {
+    margin-bottom: 18px;
+  }
+  .aff-send > .aff-returning {
+    margin-top: 14px;
+  }
+  .aff-returning > button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
 
   /* ── Who pays ── */
   .aff-path {

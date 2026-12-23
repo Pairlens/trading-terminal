@@ -1,42 +1,41 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// The claim writes itself into a message while the form is filled in, and the
-// visitor sends that message. Nothing typed here leaves the page on its own.
-import {
-  Button,
-  CheckIcon,
-  ChipGroup,
-  LogoTile,
-  Step,
-} from '@pairlens/design-system'
-import { cx, type as text } from '@pairlens/design-system/classes'
+// Pick a tier, pick the venues, paste their codes. What happens with it, from
+// the email to the finished link, is GetLink.
+import { CheckIcon, ChipGroup, LogoTile, Step } from '@pairlens/design-system'
+import { type as text } from '@pairlens/design-system/classes'
 import {
   AFFILIATE_VENUE_MAP,
   buildAffiliateVenueUrl,
 } from '@pairlens/shared/affiliates'
-import { useId, useState } from 'react'
-import { CLAIMABLE, TIERS, claimMessage, nextStep } from './content'
-import type { AffiliateTier, ReferralField } from '@pairlens/shared/affiliates'
+import { useState } from 'react'
+import { Field } from './Field'
+import { GetLink } from './GetLink'
+import {
+  CLAIMABLE,
+  NOTHING_YET,
+  TIERS,
+  claimOf,
+  needsInvite,
+  tierNamed,
+} from './content'
+import type { AffiliateTier } from '@pairlens/shared/affiliates'
 import type { Claim } from './content'
+import type { AffiliateProfile } from '@/lib/affiliate-api'
 import { SITE } from '@/lib/site'
 import { track } from '@/scripts/analytics-events'
 
-const EMPTY: Claim = { tier: TIERS[0], code: '', venues: [], params: {} }
-
 export default function ClaimForm() {
-  const [claim, setClaim] = useState(EMPTY)
-  const [copied, setCopied] = useState(false)
+  const [claim, setClaim] = useState(NOTHING_YET)
+  /** The link this account has, once it is signed in. */
+  const [profile, setProfile] = useState<AffiliateProfile>()
   const { tier, venues, params } = claim
-  const missing = nextStep(claim)
-  const message = claimMessage(claim)
 
-  const change = (part: Partial<Claim>) => {
-    setCopied(false)
+  const change = (part: Partial<Claim>) =>
     setClaim((was) => ({ ...was, ...part }))
-  }
 
   const pickTier = (id: AffiliateTier) => {
-    const next = TIERS.find((each) => each.id === id)!
+    const next = tierNamed(id)
     track('affiliate_tier_picked', { tier: id })
     change({ tier: next, venues: venues.slice(0, next.venues) })
   }
@@ -50,20 +49,6 @@ export default function ClaimForm() {
     })
     change({
       venues: had ? venues.filter((each) => each !== id) : [...venues, id],
-    })
-  }
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(message)
-    } catch {
-      // Without the clipboard the message is still there to be selected.
-      return
-    }
-    setCopied(true)
-    track('affiliate_claim_copied', {
-      tier: tier.id,
-      venue_count: venues.length,
     })
   }
 
@@ -84,12 +69,13 @@ export default function ClaimForm() {
             value={tier.id}
             onValueChange={pickTier}
           />
-          {tier.id !== 'bronze' && (
+          {needsInvite(claim, profile?.tier) && (
             <div className="aff-code">
               <Field
                 label={`Your ${tier.name} code`}
-                value={claim.code}
-                onChange={(code) => change({ code })}
+                example={`${tier.name.toUpperCase()}-7K2M9-QX4RT`}
+                value={claim.invite}
+                onChange={(invite) => change({ invite })}
               />
               <p>
                 No code yet?{' '}
@@ -147,7 +133,8 @@ export default function ClaimForm() {
                     <Field
                       key={field.key}
                       label={field.label}
-                      field={field}
+                      example={field.example}
+                      expected={field}
                       value={values[field.key] ?? ''}
                       onChange={(value) =>
                         change({
@@ -174,67 +161,14 @@ export default function ClaimForm() {
         </section>
       </div>
 
-      <section className="aff-send" aria-labelledby="send-it">
-        <Step number={4} hue="gold" as="h3" id="send-it">
-          Send it
-        </Step>
-        <p className={cx('pds-field pds-iris', 'aff-message')}>{message}</p>
-        <div className="pds-row">
-          <Button disabled={missing !== undefined} onClick={copy}>
-            {copied ? 'Copied' : 'Copy the message'}
-          </Button>
-          <Button variant="second" href={SITE.x}>
-            Open @pairlens on X
-          </Button>
-        </div>
-        <p aria-live="polite">
-          {missing ??
-            (copied
-              ? 'Now paste it in a direct message to @pairlens on X.'
-              : 'All there. Copy it and send it to @pairlens on X.')}
-        </p>
-      </section>
-    </div>
-  )
-}
-
-function Field({
-  label,
-  field,
-  value,
-  onChange,
-}: {
-  label: string
-  /** What the venue's own codes look like. */
-  field?: ReferralField
-  value: string
-  onChange: (value: string) => void
-}) {
-  const id = useId()
-  // Nobody is told off in the middle of typing.
-  const [left, setLeft] = useState(false)
-  const wrong = left && !!value && field && !field.pattern.test(value)
-
-  return (
-    <div className="aff-field">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        value={value}
-        placeholder={field && `Like ${field.example}`}
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        aria-invalid={wrong}
-        aria-describedby={wrong ? `${id}-hint` : undefined}
-        onChange={(event) => onChange(event.target.value.trim())}
-        onBlur={() => setLeft(true)}
+      <GetLink
+        claim={claim}
+        profile={profile}
+        onProfile={(next, show) => {
+          setProfile(next)
+          if (show) setClaim(claimOf(next))
+        }}
       />
-      {wrong && (
-        <p id={`${id}-hint`}>
-          That does not look right. Expected {field.hint}.
-        </p>
-      )}
     </div>
   )
 }

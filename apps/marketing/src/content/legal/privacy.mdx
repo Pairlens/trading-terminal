@@ -77,6 +77,7 @@ Creating a Pairlens account gives us:
 - **Sign-in codes**, held only until they are used or expire, which is a matter of minutes.
 - **Session records**: an opaque session token, its expiry, and the IP address and browser or app user agent that created it. We keep these to keep you signed in and to let you and us spot a session that should not exist.
 - **Timestamps** for creation and last update.
+- **Your affiliate link**, if you claim one: its name, your tier, and the referral codes you gave us for each venue. The name is public, because it is in the link, and so are the venue codes behind it.
 
 We do not ask for your name, your address, your date of birth, your phone
 number, or any identity documents, because we are not a regulated financial
@@ -134,7 +135,7 @@ timing, and IP addresses) and rate-limiting counters. We use them to keep the
 service up, to debug failures, and to stop abuse. They are not used to build a
 profile of you.
 
-Before we email a sign-in code, the app runs a security check from Cloudflare
+Before we email a sign-in code, we run a security check from Cloudflare
 (Turnstile) to tell a person from a script. Cloudflare sees your IP address and
 signals from your browser while it runs; we receive only whether it passed,
 which goes into the same short-lived logs.

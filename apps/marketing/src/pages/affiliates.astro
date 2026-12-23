@@ -25,7 +25,7 @@ import {
 
 const title = 'Pairlens Affiliates: Earn with your referral codes'
 const description =
-  'Join the Pairlens affiliate program. Pick your venues, paste the exchange referral codes you already hold, and Pairlens routes signups through your links.'
+  'Join the Pairlens affiliate program. Pick your venues, paste the exchange referral codes you already hold, and get a link that signs people up with them.'
 ---
 
 <SiteLayout title={title} description={description} themeColor="#40c786">
@@ -89,8 +89,8 @@ const description =
         Paste your codes.
       </Answer>
       <Lead>
-        Fill this in and it writes the message for you. No account, and nothing
-        to install.
+        Fill this in, confirm your email, and your link works right away. Silver
+        and Gold do too, once you have the code from us.
       </Lead>
       <ClaimForm client:visible={{ rootMargin: '300px' }} />
     </Ground>
@@ -104,6 +104,10 @@ const description =
             We never touch the money, and that includes your commission. We hold
             no balance for you and never ask for a wallet or an exchange key.
             The link is the only thing that goes through us.
+          </Lead>
+          <Lead>
+            Your link counts in the browser that opened it. The desktop app does
+            not know it yet.
           </Lead>
           <Lead>
             <a class={type.link} href="/docs/affiliate-program">

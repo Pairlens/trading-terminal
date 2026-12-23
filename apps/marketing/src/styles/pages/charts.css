@@ -139,6 +139,9 @@
   .charts-host {
     position: absolute;
     inset: 0;
+    /* The chart stacks its canvases up to 10 and more. Keep that in here, or it
+       draws over the open menu. */
+    isolation: isolate;
   }
   .charts-still {
     position: absolute;

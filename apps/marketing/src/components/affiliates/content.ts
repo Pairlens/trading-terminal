@@ -14,6 +14,9 @@ import type {
   ReferralParams,
   VenueReferralSchema,
 } from '@pairlens/shared/affiliates'
+import type { AffiliateProfile, VenueCodes } from '@/lib/affiliate-api'
+import { Refusal } from '@/lib/affiliate-api'
+import { SITE } from '@/lib/site'
 
 export interface ClaimableVenue {
   id: string
@@ -46,7 +49,7 @@ export const TIERS: ReadonlyArray<Tier> = [
     name: 'Bronze',
     venues: AFFILIATE_TIER_LIMITS.bronze,
     who: 'For anybody with a link worth sharing.',
-    needs: 'You need nothing. No code, no number of followers.',
+    needs: 'You need nothing: no code from us, no number of followers.',
   },
   {
     id: 'silver',
@@ -84,40 +87,130 @@ export const PATH = [
 /** What a visitor has filled in so far. */
 export interface Claim {
   tier: Tier
-  /** The Pairlens code that unlocks Silver and Gold. */
-  code: string
+  /** The Pairlens code that unlocks Silver or Gold. */
+  invite: string
   venues: ReadonlyArray<string>
   params: Readonly<Record<string, ReferralParams | undefined>>
 }
 
-/** The first thing that is still missing, said as the next thing to do. */
-export function nextStep(claim: Claim): string | undefined {
-  if (claim.tier.id !== 'bronze' && !claim.code.trim()) {
-    return `Next, paste your ${claim.tier.name} code.`
+export const NOTHING_YET: Claim = {
+  tier: TIERS[0],
+  invite: '',
+  venues: [],
+  params: {},
+}
+
+export function tierNamed(id: AffiliateTier): Tier {
+  return TIERS.find((tier) => tier.id === id)!
+}
+
+/** Whether the picked tier has to be unlocked first. A link that already is on
+ * it, or above it, needs no second code. */
+export function needsInvite(claim: Claim, has?: AffiliateTier): boolean {
+  return claim.tier.venues > tierNamed(has ?? 'bronze').venues
+}
+
+/** A claim that shows the link somebody already has. */
+export function claimOf(profile: AffiliateProfile): Claim {
+  return {
+    tier: tierNamed(profile.tier),
+    invite: '',
+    venues: profile.links.map(({ venue }) => venue),
+    params: Object.fromEntries(
+      profile.links.map(({ venue, params }) => [venue, params]),
+    ),
   }
-  if (claim.venues.length === 0) return 'Next, pick a venue.'
-  const open = claim.venues.find(
-    (id) => !validateReferralParams(id, claim.params[id] ?? {}).ok,
+}
+
+export function linksOf({ venues, params }: Claim): Array<VenueCodes> {
+  return venues.map((venue) => ({ venue, params: params[venue] ?? {} }))
+}
+
+/** Whether the form says something else than the link does. */
+export function isChanged(claim: Claim, profile: AffiliateProfile): boolean {
+  return (
+    needsInvite(claim, profile.tier) ||
+    JSON.stringify(linksOf(claim)) !== JSON.stringify(linksOf(claimOf(profile)))
+  )
+}
+
+/** The first thing that is still missing, said as the next thing to do. */
+export function nextStep({ venues, params }: Claim): string | undefined {
+  if (venues.length === 0) return 'Next, pick a venue.'
+  const open = venues.find(
+    (id) => !validateReferralParams(id, params[id] ?? {}).ok,
   )
   return open && `Next, paste your ${AFFILIATE_VENUE_MAP[open].label} code.`
 }
 
-/** The message a visitor sends. It grows as the form fills up, and it holds
- * nothing that was not typed into it. */
-export function claimMessage(claim: Claim): string {
+/** What people type becomes a name that fits in a link: "@Crypto Jane" is
+ * `crypto-jane`. */
+export function linkName(typed: string): string {
+  return typed
+    .trimStart()
+    .toLowerCase()
+    .replace(/^@/, '')
+    .replace(/[\s_.]+/g, '-')
+}
+
+export function shareLink(name: string): string {
+  return `${SITE.launchUrl}/?ref=${name}`
+}
+
+/** For somebody who wants Silver or Gold and has no code yet. */
+export function askMessage({ name }: Tier): string {
+  return `Hi Pairlens, I would like a ${name} code for the affiliate program. You can see what I do on this account.`
+}
+
+/** The whole claim as a message, for the day the page cannot make the link
+ * itself. It holds nothing that was not typed into the form. */
+export function claimMessage(claim: Claim, name: string): string {
   const { tier, venues, params } = claim
-  const count =
-    venues.length === 0
-      ? 'some venues'
-      : `${venues.length} ${venues.length === 1 ? 'venue' : 'venues'}`
-  const code = claim.code.trim()
+  const invite = claim.invite.trim()
   return [
-    `Hi Pairlens, I would like to claim ${count} on ${tier.name}.`,
-    ...(tier.id !== 'bronze' && code ? [`My Pairlens code is ${code}.`] : []),
+    `Hi Pairlens, I would like a ${tier.name} affiliate link${name && ` called ${name}`}.`,
+    ...(invite ? [`My Pairlens code is ${invite}.`] : []),
     ...venues.map((id) => {
       const { label, referral } = AFFILIATE_VENUE_MAP[id]
       const values = referral?.fields.map(({ key }) => params[id]?.[key] || '…')
       return `${label}: ${values?.join(' / ')}`
     }),
   ].join('\n')
+}
+
+/** What to say when the server refuses. Its own words stand for the rest: they
+ * are written for the sign-in form of the terminal. */
+const REFUSALS: Record<string, string> = {
+  UNREACHABLE:
+    'We could not reach our server. Check your connection and try again.',
+  INVALID_OTP: 'That is not the code we sent. Check it and try again.',
+  OTP_EXPIRED: 'That code is too old. Ask for a new one.',
+  TOO_MANY_ATTEMPTS: 'Too many tries with that code. Ask for a new one.',
+  CAPTCHA_REQUIRED:
+    'We could not check that you are a person. A content blocker can be the reason.',
+  HTTP_401: 'That took a while, so you are signed out. Enter your email again.',
+  HTTP_429: 'Too many tries. Wait a few minutes and try again.',
+  NAME_TAKEN: 'Somebody already has that name. Pick another one.',
+  NAME_RESERVED:
+    'That name sounds like us, or like a venue. Pick one that sounds like you.',
+  INVITE_INVALID:
+    'We do not know that Pairlens code, or somebody already used it. Check it, or ask us on X.',
+  SUSPENDED: 'This link is switched off. Write to @pairlens on X.',
+}
+
+/** The ones where trying again changes nothing, so X is the way. */
+const BY_HAND = new Set([
+  'CAPTCHA_REQUIRED',
+  'CAPTCHA_FAILED',
+  'SENDS_PAUSED',
+  'EMAIL_SEND_FAILED',
+])
+
+export function explain(error: unknown): { text: string; byHand: boolean } {
+  const { code, message } =
+    error instanceof Refusal ? error : new Refusal('UNKNOWN')
+  return {
+    text: REFUSALS[code] ?? (message || 'That did not work. Try again.'),
+    byHand: BY_HAND.has(code),
+  }
 }

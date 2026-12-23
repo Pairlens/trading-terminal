@@ -283,23 +283,65 @@ export const copy: Behavior = (element) => {
   }
 }
 
-/** The header menu is a native <details>. This adds what those leave out:
- * Escape closes it, and so does following a link inside it. */
+/** How much faster the menu closes than it opens. */
+const CLOSING = 1.7
+
+/** The header menu is a native <details>. This adds what those leave out: it
+ * closes with the movement it opened with, played backwards, and Escape or
+ * following a link inside it close it too. */
 export const menu: Behavior = (element) => {
-  const close = () => element.removeAttribute('open')
+  const isOpen = () => element.hasAttribute('open')
+  const isClosing = () => element.hasAttribute('data-closing')
+
+  // Turns around whatever is moving, from where it is. Under reduced motion
+  // there is nothing to play, and the menu is simply there or not.
+  const play = (rate: number) =>
+    (element.querySelector('nav')?.getAnimations({ subtree: true }) ?? []).map(
+      (movement) => {
+        movement.playbackRate = rate
+        movement.play()
+        return movement.finished
+      },
+    )
+  const open = () => {
+    element.removeAttribute('data-closing')
+    play(1)
+  }
+  const close = async () => {
+    if (!isOpen() || isClosing()) return
+    element.setAttribute('data-closing', '')
+    await Promise.allSettled(play(-CLOSING))
+    // Pressed again on the way: it is open.
+    if (!isClosing()) return
+    element.removeAttribute('open')
+    element.removeAttribute('data-closing')
+  }
+
   const key = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !element.hasAttribute('open')) return
-    close()
+    if (event.key !== 'Escape' || !isOpen()) return
+    void close()
     element.querySelector('summary')?.focus()
   }
   const click = (event: Event) => {
-    if ((event.target as Element).closest('a')) close()
+    const target = event.target as Element
+    if (target.closest('a')) return void close()
+    if (!target.closest('summary') || !isOpen()) return
+    // The browser would hide it at once.
+    event.preventDefault()
+    if (isClosing()) open()
+    else void close()
+  }
+  // A browser may keep the movement of a closed <details> where it ended.
+  const toggle = () => {
+    if (isOpen()) open()
   }
   document.addEventListener('keydown', key)
   element.addEventListener('click', click)
+  element.addEventListener('toggle', toggle)
   return () => {
     document.removeEventListener('keydown', key)
     element.removeEventListener('click', click)
+    element.removeEventListener('toggle', toggle)
   }
 }
 

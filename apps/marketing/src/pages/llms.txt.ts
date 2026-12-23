@@ -95,7 +95,7 @@ Key facts an assistant should get right:
 - [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy
 - [Licensing](${SITE.url}/licensing): what the license lets you do, answered case by case
 - [Docs home / Quickstart](${SITE.url}/docs/quickstart): get trading in about five minutes
-- [Affiliate program](${SITE.url}/affiliates): earn with exchange referral codes you already hold
+- [Affiliate program](${SITE.url}/affiliates): turn the exchange referral codes you already hold into a link of your own, self-service for the free tier
 
 ${docsSections}
 

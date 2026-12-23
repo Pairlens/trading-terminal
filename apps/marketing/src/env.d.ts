@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly PUBLIC_POSTHOG_KEY?: string
   /** PostHog ingest host, defaults to https://us.i.posthog.com. */
   readonly PUBLIC_POSTHOG_HOST?: string
+  /** The App Server behind /affiliates, defaults to Pairlens Cloud. */
+  readonly PUBLIC_APP_SERVER_URL?: string
 }
 
 interface ImportMeta {

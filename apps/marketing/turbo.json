@@ -9,7 +9,8 @@
         "SITE_URL",
         "VERCEL_URL",
         "PUBLIC_POSTHOG_KEY",
-        "PUBLIC_POSTHOG_HOST"
+        "PUBLIC_POSTHOG_HOST",
+        "PUBLIC_APP_SERVER_URL"
       ]
     }
   }
