@@ -6,7 +6,8 @@
   /* ── The first screen: one word, and the colour that comes with it ── */
   .ai-top {
     position: relative;
-    isolation: isolate;
+    /* Holds the bar, which comes back over the rest of the page. */
+    z-index: 10;
     background: var(--hue);
     color: var(--ink);
   }

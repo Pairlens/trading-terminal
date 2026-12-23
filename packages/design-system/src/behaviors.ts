@@ -283,6 +283,90 @@ export const copy: Behavior = (element) => {
   }
 }
 
+export interface Bar {
+  /** `flow`: in its own place, at the top of the page. `away`: it left with the
+   * page. `in`: it came back. `out`: it is leaving again. */
+  place: 'flow' | 'away' | 'in' | 'out'
+  /** Where the reader last turned around. */
+  mark: number
+}
+
+/** How far up brings the bar back, and how far down sends it off. A thumb is
+ * never perfectly still, so neither is zero. */
+const BACK_UP = 24
+const ONWARD = 8
+
+/** Where the bar belongs once the page is at `y`. `height` is its own. */
+export function moveBar({ place, mark }: Bar, y: number, height: number): Bar {
+  if (y <= 0) return { place: 'flow', mark: 0 }
+  if (place === 'in') {
+    const highest = Math.min(mark, y)
+    // While its own place is in sight, leaving would show the hole.
+    return y > height && y - highest > ONWARD
+      ? { place: 'out', mark: y }
+      : { place, mark: highest }
+  }
+  if (y <= height) return { place: 'flow', mark: y }
+  if (place === 'flow') return { place: 'away', mark: y }
+  const lowest = Math.max(mark, y)
+  return lowest - y > BACK_UP
+    ? { place: 'in', mark: y }
+    : { place, mark: lowest }
+}
+
+/** The top bar leaves with the page. Scrolling up a little brings it back, and
+ * scrolling on sends it off. This only says where it is, in `data-bar`: the
+ * styles use it where the links are a menu. */
+export const bar: Behavior = (element) => {
+  let now: Bar = { place: 'flow', mark: 0 }
+  let jumped = false
+
+  const move = (next: Bar) => {
+    now = next
+    if (next.place === 'flow') element.removeAttribute('data-bar')
+    else element.setAttribute('data-bar', next.place)
+  }
+  const follow = () => {
+    const { scrollHeight } = document.documentElement
+    // Without the bounce a phone adds at both ends.
+    const y = Math.max(0, Math.min(scrollY, scrollHeight - innerHeight))
+    const height = element.offsetHeight
+
+    const menu = element.querySelector('details[open]:not([data-closing])')
+    if (menu) {
+      // Opened at the top, it leaves with the page, and then it is closed.
+      const sheet = menu.querySelector('nav')?.getBoundingClientRect()
+      if (now.place !== 'flow' || !sheet || sheet.bottom > 0) return
+      menu.removeAttribute('open')
+    }
+    if (!jumped || y <= height) move(moveBar(now, y, height))
+    // A link to a section scrolls too, and the bar would cover its heading.
+    else move({ place: now.place === 'flow' ? 'away' : 'out', mark: y })
+    jumped = false
+  }
+  const click = ({ target }: Event) => {
+    const link = (target as Element).closest?.<HTMLAnchorElement>(
+      'a[href*="#"]',
+    )
+    if (link?.pathname === location.pathname) jumped = true
+  }
+  // Somebody who comes back to it with the keyboard has to see it.
+  const focus = () => {
+    if (now.place === 'away' || now.place === 'out')
+      move({ place: 'in', mark: now.mark })
+  }
+
+  follow()
+  addEventListener('scroll', follow, { passive: true })
+  document.addEventListener('click', click)
+  element.addEventListener('focusin', focus)
+  return () => {
+    removeEventListener('scroll', follow)
+    document.removeEventListener('click', click)
+    element.removeEventListener('focusin', focus)
+  }
+}
+
 /** How much faster the menu closes than it opens. */
 const CLOSING = 1.7
 
@@ -345,7 +429,7 @@ export const menu: Behavior = (element) => {
   }
 }
 
-const BEHAVIORS = { columns, receipt, sticker, copy, menu } as const
+const BEHAVIORS = { columns, receipt, sticker, copy, bar, menu } as const
 export type BehaviorName = keyof typeof BEHAVIORS
 
 const running = new WeakMap<Element, Stop>()

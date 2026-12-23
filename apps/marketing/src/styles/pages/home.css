@@ -914,9 +914,10 @@
     .home-asked {
       position: sticky;
       z-index: 2;
-      top: 0;
+      top: var(--bar-back);
       display: block;
       height: 0;
+      transition: top var(--time-switch) var(--ease-settle);
     }
     .home-asked > button {
       display: flex;

@@ -440,7 +440,8 @@
   }
   .plug-stay {
     position: sticky;
-    top: 24px;
+    top: calc(24px + var(--bar-back));
+    transition: top var(--time-switch) var(--ease-settle);
   }
   .plug-stay > p {
     margin: 10px 0 20px;

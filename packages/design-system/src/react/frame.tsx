@@ -8,6 +8,8 @@ import type { CSSProperties, ReactNode } from 'react'
 
 /* Site only: the styles of everything in this file ship in site.css. */
 
+const startBar = (element: HTMLElement | null) =>
+  element ? startBehavior('bar', element) : undefined
 const startMenu = (element: HTMLElement | null) =>
   element ? startBehavior('menu', element) : undefined
 
@@ -29,7 +31,9 @@ export interface SiteHeaderProps {
 
 /** The top bar. It has no background: put it inside the `Ground` of the first
  * section, and it takes its colour. Below 1100px the links become a menu with
- * the page names on iris, which pours out of its button and back into it. */
+ * the page names on iris, which pours out of its button and back into it, and
+ * the bar comes back when somebody scrolls up. That bar is fixed: a section with
+ * a stacking context of its own needs a `z-index` above the rest of the page. */
 export function SiteHeader({
   logo,
   homeHref = '/',
@@ -64,24 +68,34 @@ export function SiteHeader({
     </ul>
   )
   return (
-    <header className={cx('pds-header', className)}>
-      <a className="pds-header-logo" href={homeHref} aria-label="Pairlens home">
-        {logo}
-      </a>
-      <nav className="pds-header-links" aria-label="Primary">
-        {items}
-      </nav>
-      <div className="pds-header-end">
-        {children}
-        <details ref={startMenu} data-pds="menu" className="pds-menu">
-          <summary className={button({ variant: 'second', size: 'small' })}>
-            <span className="pds-menu-closed">Menu</span>
-            <span className="pds-menu-open">Close</span>
-          </summary>
-          <nav className="pds-menu-sheet" aria-label="Pages">
-            {items}
-          </nav>
-        </details>
+    <header
+      ref={startBar}
+      data-pds="bar"
+      className={cx('pds-header', className)}
+    >
+      <div className="pds-header-bar">
+        <a
+          className="pds-header-logo"
+          href={homeHref}
+          aria-label="Pairlens home"
+        >
+          {logo}
+        </a>
+        <nav className="pds-header-links" aria-label="Primary">
+          {items}
+        </nav>
+        <div className="pds-header-end">
+          {children}
+          <details ref={startMenu} data-pds="menu" className="pds-menu">
+            <summary className={button({ variant: 'second', size: 'small' })}>
+              <span className="pds-menu-closed">Menu</span>
+              <span className="pds-menu-open">Close</span>
+            </summary>
+            <nav className="pds-menu-sheet" aria-label="Pages">
+              {items}
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
   )

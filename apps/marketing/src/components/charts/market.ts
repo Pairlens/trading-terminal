@@ -54,6 +54,9 @@ const charts = new Set<(tick: TickUpdate) => void>()
 const readers = new Set<() => void>()
 
 export const last = () => bars[bars.length - 1]
+/** What the page was built with. The market may be further when somebody comes
+ * back to it from another page. */
+const built = last()
 
 function add(tick: TickUpdate) {
   const bucket = Math.floor(tick.ts / MINUTE) * MINUTE
@@ -135,4 +138,4 @@ export const useRunning = () =>
     () => true,
   )
 
-export const useLastBar = () => useSyncExternalStore(read, last, last)
+export const useLastBar = () => useSyncExternalStore(read, last, () => built)

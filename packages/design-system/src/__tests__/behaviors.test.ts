@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
-import { seenShare } from '../behaviors'
+import { moveBar, seenShare } from '../behaviors'
+import type { Bar } from '../behaviors'
 
 /** The height of a phone's screen, with the bars of its browser. */
 const SCREEN = 660
@@ -21,5 +22,50 @@ describe('how much of something can be seen', () => {
 
   test('something without a height is never seen', () => {
     expect(seenShare(0, 0, SCREEN)).toBe(0)
+  })
+})
+
+describe('the top bar follows the reader', () => {
+  /** Where the bar is after each of these scroll positions. */
+  const scroll = (...positions: Array<number>) => {
+    let bar: Bar = { place: 'flow', mark: 0 }
+    return positions.map((y) => (bar = moveBar(bar, y, 72)).place)
+  }
+
+  test('it leaves with the page, not on its own', () => {
+    expect(scroll(20, 72, 73, 400)).toEqual(['flow', 'flow', 'away', 'away'])
+  })
+
+  test('scrolling up a little brings it back, a shaking thumb does not', () => {
+    expect(scroll(900, 890, 899, 880)).toEqual(['away', 'away', 'away', 'away'])
+    expect(scroll(900, 890, 875)).toEqual(['away', 'away', 'in'])
+  })
+
+  test('scrolling on sends it off again', () => {
+    expect(scroll(900, 800, 806, 809)).toEqual(['away', 'in', 'in', 'out'])
+    expect(scroll(900, 800, 700, 709, 660)).toEqual([
+      'away',
+      'in',
+      'in',
+      'out',
+      'in',
+    ])
+  })
+
+  test('near the top it stays, and at the top it is back in its place', () => {
+    expect(scroll(900, 40, 60, 0, 30)).toEqual([
+      'away',
+      'flow',
+      'flow',
+      'flow',
+      'flow',
+    ])
+    expect(scroll(900, 800, 40, 60, 0)).toEqual([
+      'away',
+      'in',
+      'in',
+      'in',
+      'flow',
+    ])
   })
 })

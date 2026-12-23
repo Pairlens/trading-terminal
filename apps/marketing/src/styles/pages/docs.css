@@ -71,9 +71,10 @@
     --folded: 72px;
     --dock-time: 0.32s;
     position: sticky;
-    top: 0;
+    top: var(--bar-back);
     z-index: 8;
     height: var(--tall);
+    transition: top var(--time-switch) var(--ease-settle);
     pointer-events: none;
   }
   /* Folded from the start on an article. On the docs home it keeps its height
@@ -218,12 +219,13 @@
   }
   .docs-side {
     position: sticky;
-    top: 72px;
+    top: calc(72px + var(--bar-back));
     z-index: 5;
     align-self: start;
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 72px);
+    max-height: calc(100dvh - 72px - var(--bar-back));
+    transition: top var(--time-switch) var(--ease-settle);
     margin-top: -14px;
   }
 
