@@ -17,6 +17,7 @@
  * covers the wait for the venue, it never adds one, and it only says "sent"
  * once `settle('placed')` has been called.
  */
+import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
 type Mode = 'rest' | 'hold' | 'drag' | 'back' | 'tip' | 'sent'
 
@@ -53,10 +54,6 @@ const STRAY_PX = 14
 /** The slide's handle and the room it leaves, matching order-button.css. */
 const HANDLE_PX = 72
 const HANDLE_ROOM_PX = 78
-
-const reducedMotion = (): boolean =>
-  typeof window !== 'undefined' &&
-  (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
 
 export function createOrderButtonMotion(
   options: () => OrderButtonMotionOptions,
@@ -112,7 +109,7 @@ export function createOrderButtonMotion(
     if (!el) return
     const slide = options().gesture === 'slide'
     const width = el.offsetWidth
-    const calm = reducedMotion()
+    const calm = prefersReducedMotion()
     const edge = slide
       ? HANDLE_PX + (width - HANDLE_ROOM_PX) * fill
       : width * fill
@@ -179,7 +176,7 @@ export function createOrderButtonMotion(
 
     if (mode === 'hold') {
       const share = Math.min(1, elapsed / Math.max(1, options().holdMs))
-      fill = reducedMotion()
+      fill = prefersReducedMotion()
         ? share
         : share >= 1
           ? 1
@@ -188,7 +185,7 @@ export function createOrderButtonMotion(
     } else if (mode === 'drag') {
       // A thumb resting on the slide without moving gets a small hop: this
       // thing slides.
-      if (dragFar < 4 && elapsed > 380 && !reducedMotion()) {
+      if (dragFar < 4 && elapsed > 380 && !prefersReducedMotion()) {
         const beat = elapsed - 380
         dragGoal =
           0.1 * Math.max(0, Math.sin(beat / 150)) * (beat % 1885 < 471 ? 1 : 0)
@@ -197,7 +194,7 @@ export function createOrderButtonMotion(
       fill = dragGoal
       speed += ((fill - before) / dt - speed) * 0.35
     } else if (mode === 'back') {
-      if (reducedMotion()) {
+      if (prefersReducedMotion()) {
         fill = 0
         speed = 0
         mode = 'rest'
@@ -219,7 +216,7 @@ export function createOrderButtonMotion(
       const nudging =
         (elapsed > 170 && elapsed < 590) || (elapsed > 1010 && elapsed < 1430)
       fill =
-        nudging && !reducedMotion()
+        nudging && !prefersReducedMotion()
           ? 0.2 * Math.max(0, Math.sin(((elapsed - 170) / 420) * Math.PI))
           : 0
       if (elapsed > TIP_MS) endTip()
@@ -275,7 +272,7 @@ export function createOrderButtonMotion(
     const done = part('[data-ob-done]')
     if (!done) return
     delete done.dataset.state
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
       done.style.clipPath = 'none'
     } else {
       const width = el.offsetWidth
@@ -320,7 +317,7 @@ export function createOrderButtonMotion(
     const done = part('[data-ob-done]')
     if (!done) return
     done.dataset.state = 'sent'
-    if (reducedMotion()) return
+    if (prefersReducedMotion()) return
     done
       .querySelector('path')
       ?.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
@@ -358,9 +355,9 @@ export function createOrderButtonMotion(
     const since = performance.now() - sentAt
     if (outcome === 'refused') {
       const button = el
-      later(reducedMotion() ? 0 : Math.max(0, 200 - since), () => {
+      later(prefersReducedMotion() ? 0 : Math.max(0, 200 - since), () => {
         api.reset()
-        if (reducedMotion()) return
+        if (prefersReducedMotion()) return
         button.animate(
           [
             { transform: 'none' },
@@ -374,9 +371,11 @@ export function createOrderButtonMotion(
       })
       return
     }
-    const checkIn = reducedMotion() ? 0 : Math.max(0, 170 - since)
+    const checkIn = prefersReducedMotion() ? 0 : Math.max(0, 170 - since)
     later(checkIn, drawCheck)
-    later(checkIn + (reducedMotion() ? 500 : 650), () => options().onDone())
+    later(checkIn + (prefersReducedMotion() ? 500 : 650), () =>
+      options().onDone(),
+    )
   }
 
   // ── The hand ──
@@ -400,7 +399,7 @@ export function createOrderButtonMotion(
       return
     }
     // A tap on the slide makes the handle hop, for the same reason.
-    if (mode === 'drag' && dragFar < 4 && !reducedMotion()) speed = 4.6
+    if (mode === 'drag' && dragFar < 4 && !prefersReducedMotion()) speed = 4.6
     mode = 'back'
     setTouched(false)
     release()

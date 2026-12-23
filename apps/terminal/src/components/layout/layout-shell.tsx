@@ -55,7 +55,7 @@ type DragData = { paneId: string; paneType: string }
  * `--background` — the same value as the app behind it, which is what makes
  * the gaps between columns read as air and not as gutters.
  */
-const BOARD = 'relative flex min-h-0 flex-1 bg-background pr-2.5 pb-2.5'
+const BOARD = 'relative flex min-h-0 flex-1 pr-2.5 pb-2.5'
 
 const EDGE_THRESHOLD = 0.25
 

@@ -23,10 +23,10 @@ export function ResearchSourceCard({ url, title, index }: SourceCardProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex min-w-0 items-center gap-2.5 overflow-hidden rounded-lg border border-border/50 bg-well px-3 py-2 transition-colors hover:border-border hover:bg-raised"
+      className="assistant-tile group flex min-h-10 min-w-0 items-center gap-2.5 overflow-hidden px-3 py-2"
     >
       {index != null && (
-        <span className="flex size-4 shrink-0 items-center justify-center rounded bg-primary/15 text-[11px] font-medium text-primary">
+        <span className="shrink-0 font-mono text-[12px] text-muted-foreground">
           {index}
         </span>
       )}
@@ -41,10 +41,10 @@ export function ResearchSourceCard({ url, title, index }: SourceCardProps) {
         }}
       />
       <ExternalLink className="hidden size-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground group-hover:text-primary">
+      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">
         {title}
       </span>
-      <span className="shrink-0 truncate text-[11px] text-muted-foreground">
+      <span className="shrink-0 truncate text-[12px] text-muted-foreground">
         {hostname}
       </span>
       <ExternalLink className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />

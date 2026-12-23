@@ -47,6 +47,7 @@ export function RailButton({
           <button
             type="button"
             aria-label={label}
+            data-rail-item=""
             aria-current={active ? 'page' : undefined}
             className={cn(
               active && section

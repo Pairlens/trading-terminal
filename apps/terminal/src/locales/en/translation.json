@@ -1316,7 +1316,8 @@
     "starterIdeaAlert3": "Tell me when my bot trades",
     "spotlight": {
       "shell": "Terminal",
-      "scriptEditor": "Script editor"
+      "scriptEditor": "Script editor",
+      "again": "Show it again"
     }
   },
   "assistantDock": {
@@ -1326,7 +1327,6 @@
     "placeholder": "Ask anything, or tell me what to build...",
     "answerPlaceholder": "Type your answer...",
     "emptyTitle": "What are we working on?",
-    "emptyDescription": "I can read any market, drive the chart, write indicators and strategies, build alerts and workflows, and prepare orders for you to confirm.",
     "defaultSuggestion": "Ask the assistant",
     "statusThinking": "Thinking...",
     "statusUsingTools": "Using tools...",
@@ -1355,7 +1355,6 @@
     "researchCardTitleGeneric": "Research report",
     "researchCardSources_one": "{{count}} source",
     "researchCardSources_other": "{{count}} sources",
-    "quickAnalyze": "Analyze {{pair}}",
     "quickLevels": "Mark the key levels on {{symbol}}",
     "quickAlert": "Alert me if {{symbol}} breaks out",
     "quickWhatsMoving": "What's moving today?",
@@ -1375,9 +1374,6 @@
       "empty": "Nothing yet. Ask something and it is kept here on this device.",
       "localOnly": "Kept on this device only",
       "delete": "Delete conversation",
-      "deleteTitle": "Delete this conversation?",
-      "deleteDescription": "\"{{name}}\" and everything in it goes. This cannot be undone.",
-      "cancel": "Cancel",
       "today": "Today",
       "yesterday": "Yesterday",
       "previous7Days": "Previous 7 days",
@@ -1387,8 +1383,28 @@
       "syncDescription": "Keep them on this device, or carry them to your other devices through your account.",
       "syncEnable": "Turn on sync",
       "syncDecline": "Not now",
-      "syncChangeLater": "Change this any time in Settings, under Cloud Sync."
-    }
+      "syncChangeLater": "Change this any time in Settings, under Cloud Sync.",
+      "back": "Back to the conversation",
+      "find": "Find a conversation",
+      "nothingFound": "No conversation has those words.",
+      "askNow": "Ask it now",
+      "now": "Now",
+      "waiting": "Waiting for your answer",
+      "answered": "Answered just now",
+      "deleted": "Conversation deleted",
+      "undo": "Undo",
+      "open": "Earlier conversations",
+      "openWaiting": "Earlier conversations, one is waiting for you",
+      "openAnswered": "Earlier conversations, one has a new answer"
+    },
+    "lookingAt": "Looking at {{what}}",
+    "sees": {
+      "discovery": "Discovery, {{section}}",
+      "chart": "{{name}} on {{venue}}, {{timeframe}}",
+      "instrument": "{{name}} on {{venue}}",
+      "terminal": "the terminal"
+    },
+    "quickPlan": "Plan a long on {{symbol}} with a stop"
   },
   "copilot": {
     "placeholder": "Ask your lens...",
@@ -1426,7 +1442,6 @@
     },
     "orderTypeMarket": "Market",
     "orderTypeLimit": "Limit",
-    "fieldSize": "Size",
     "orderPlacedPaper": "Paper order placed",
     "orderPlaced": "Order placed",
     "autoApprovedNote": "Auto-approved ({{mode}} · don’t-ask-again is on)",
@@ -1435,7 +1450,6 @@
     "liveOrderWarning": "Live order: real funds, enforced against your risk limits.",
     "dontAskAgainPaper": "Don’t ask again for paper trades",
     "dontAskAgainLive": "Don’t ask again for live trades on {{market}}",
-    "placing": "Placing…",
     "confirmMode": "Confirm {{mode}}",
     "holdToConfirm": "Press & hold to confirm",
     "dismissed": "Dismissed",
@@ -1448,7 +1462,11 @@
     "tradingUnavailable": "Trading is unavailable.",
     "noCredentialsForMarket": "No credentials connected for {{market}}. Add API keys in Accounts to trade live.",
     "scheduledCheckPrefix": "[Scheduled check: you set this {{minutes}} min ago]",
-    "toolFailed": "Tool failed"
+    "toolFailed": "Tool failed",
+    "buyAt": "Buy at",
+    "sellAt": "Sell at",
+    "marketPrice": "Market price",
+    "clickToConfirm": "Click to confirm"
   },
   "chart": {
     "quickMeasure": {
@@ -7286,7 +7304,6 @@
       "lockedBody": "The key for your AI provider is in your vault. Unlock it to carry on."
     },
     "waiting": "Waiting for an AI",
-    "emptyHint": "No AI is connected yet.",
     "chip": {
       "none": "Connect AI",
       "label": "AI provider: {{provider}}",

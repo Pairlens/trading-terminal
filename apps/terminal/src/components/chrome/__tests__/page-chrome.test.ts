@@ -25,9 +25,9 @@ import {
 } from '../page-chrome'
 import {
   RAIL_ITEM,
-  RAIL_ITEM_SLOT,
+  RAIL_ITEM_ON,
   RAIL_SEPARATOR,
-  railSection,
+  sectionFill,
 } from '../rail-chrome'
 import { HEADER_CHIP } from '../header-chrome'
 
@@ -41,13 +41,18 @@ describe('page chrome tracks board chrome', () => {
     const board = /const BOARD =\s*'([^']*)'/.exec(shell)?.[1]
     expect(board).toBeTruthy()
 
-    // Three edges inset, none on top: the columns hang off the bar.
-    for (const utility of ['px-2.5', 'pb-2.5', 'bg-background']) {
+    // Inset on the right and below only: the columns hang off the bar and
+    // the rail.
+    for (const utility of ['pr-2.5', 'pb-2.5']) {
       expect(board).toContain(utility)
       expect(PAGE_GROUND).toContain(utility)
     }
-    expect(board).not.toContain('pt-')
-    expect(PAGE_GROUND).not.toContain('pt-')
+    // And neither paints the ground. The shell does, once, so that the
+    // assistant can light it from behind.
+    for (const utility of ['pt-', 'pl-', 'px-', 'bg-']) {
+      expect(board).not.toContain(utility)
+      expect(PAGE_GROUND).not.toContain(utility)
+    }
   })
 
   test('a page column is the same surface as a board column', () => {
@@ -78,27 +83,20 @@ describe('page chrome tracks board chrome', () => {
     expect(handles).toContain('--pane-rule')
   })
 
-  test('a rail item is a top-bar chip', () => {
-    // Same fill, same radius. The rail used to answer "you are here" with
-    // `--sidebar-accent`, two steps brighter than anything else on screen.
+  test('a rail item has the shape of a top-bar chip', () => {
     expect(HEADER_CHIP).toContain('bg-card')
     expect(HEADER_CHIP).toContain('rounded-chip')
-    expect(RAIL_ITEM).toContain('data-active:bg-card')
-    expect(RAIL_ITEM).toContain('rounded-chip')
-    expect(RAIL_ITEM).not.toContain('sidebar-accent')
+    for (const item of [RAIL_ITEM, RAIL_ITEM_ON]) {
+      expect(item).toContain('rounded-chip')
+      // The current one keeps the box of the others, so nothing on the rail
+      // moves when you change page.
+      expect(item).toContain('size-9')
+    }
   })
 
-  test('the current section is marked by a spine in its own hue', () => {
-    // The spine hangs off the item's left edge, which is why it lives on the
-    // `<li>`: the button is `overflow-hidden` and would clip it away.
-    expect(RAIL_ITEM_SLOT).toContain('before:-left-1.5')
-    expect(RAIL_ITEM_SLOT).toContain('has-data-active:before:opacity-100')
-    expect(RAIL_ITEM_SLOT).toContain('before:bg-(--rail-spine)')
-
-    // Every destination names a hue, and no two sections share one.
+  test('where you are is a solid block in its own colour', () => {
     const sections = [
       'pairs',
-      'charts',
       'notifications',
       'workflows',
       'indicators',
@@ -108,36 +106,38 @@ describe('page chrome tracks board chrome', () => {
       'workspaces',
       'workspace-store',
     ] as const
-    const hues = sections.map((id) => {
-      const cls = railSection(id)
-      expect(cls).toContain(RAIL_ITEM_SLOT)
-      return cls.replace(RAIL_ITEM_SLOT, '').trim()
-    })
-    expect(new Set(hues).size).toBe(sections.length)
-    for (const id of sections) {
-      expect(railSection(id)).toContain(`[--rail-spine:var(--section-${id})]`)
-    }
-
-    // An item that is not a destination draws nothing: no variable, no bar.
-    expect(railSection()).toBe(RAIL_ITEM_SLOT)
-
     // The hues are declared once, out with the asset-class ones, so a theme
     // cannot repaint what the rail spent a session teaching.
     const tokens = readFileSync(
-      join(SRC, '..', '..', '..', 'packages', 'ui', 'src', 'styles.css'),
+      join(
+        SRC,
+        '..',
+        '..',
+        '..',
+        'packages',
+        'design-system',
+        'src',
+        'styles',
+        'tokens.css',
+      ),
       'utf8',
     )
     for (const id of sections) {
+      expect(sectionFill(id)).toBe(`bg-(--section-${id}) text-ink`)
       expect(tokens).toContain(`--section-${id}:`)
     }
+    // Every destination names a hue, and no two sections share one.
+    expect(new Set(sections.map((id) => sectionFill(id))).size).toBe(
+      sections.length,
+    )
+    // At rest a mark has no fill of its own to compete with that block.
+    expect(RAIL_ITEM).toContain('bg-transparent')
   })
 
-  test('the rail spans its own width so the spine survives the clip', () => {
-    // `SidebarContent` is the scroll container, and a scroll container clips
-    // at its padding box. The spine sits left of an item that already lives
-    // in that padding, so the element runs edge to edge and puts the inset
-    // back as its own padding.
-    const shell = read('routes', '_terminal.tsx')
-    expect(shell).toContain('<SidebarContent className="-mx-2 px-4 py-2">')
+  test('charts wears the colour of what you are trading', () => {
+    expect(sectionFill('charts', 'perp')).not.toBe(
+      sectionFill('charts', 'spot'),
+    )
+    expect(sectionFill('charts')).toBe(sectionFill('charts', 'spot'))
   })
 })

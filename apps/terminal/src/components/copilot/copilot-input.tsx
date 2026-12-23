@@ -2,11 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // ── The composer ─────────────────────────────────────────────────────
 //
-// One capsule: the field and the send control share a rounded box that
-// takes the magic ring on focus. The chips that used to sit above it now
-// live on the empty screen instead — they were only ever shown on an
-// empty thread, and a row of 6px-tall pills stapled to the top of the
-// composer read as chrome rather than as an invitation.
+// One solid pill with the send button inside it. Who answers is chosen at
+// the top of the window, so nothing in here competes with the words.
 //
 // It never locks. A turn can run 28 steps and take minutes, and the field
 // used to be disabled for every one of them, so a user who thought of a
@@ -24,8 +21,6 @@ import {
 import { ArrowUp, Square } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Textarea } from '@pairlens/ui/components/ui/textarea'
 import type { FormEvent, KeyboardEvent } from 'react'
 
 /** Composer growth ceiling — past this it scrolls instead of eating the chat. */
@@ -128,12 +123,14 @@ export function CopilotInput({
   }
 
   return (
-    <div className="shrink-0 p-3 pt-1.5">
+    <div className="shrink-0 px-2.5 pb-2.5">
       <form
         onSubmit={handleSubmit}
-        className="ai-field flex items-end gap-1.5 rounded-chip p-1.5"
+        // Anywhere on the pill is the field, the way it looks.
+        onClick={() => inputRef.current?.focus()}
+        className="assistant-field cursor-text"
       >
-        <Textarea
+        <textarea
           ref={inputRef}
           rows={1}
           value={value}
@@ -148,36 +145,28 @@ export function CopilotInput({
               : (placeholder ?? t('copilot.placeholder'))
           }
           disabled={queued}
-          // The capsule owns the border, the fill and the focus ring, so the
-          // field itself is stripped back to type on a transparent ground.
-          className="field-sizing-fixed min-h-8 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-2 py-1.5 text-[13px] leading-5 shadow-none focus-visible:border-0 focus-visible:ring-0 disabled:bg-transparent md:text-[13px] dark:bg-transparent dark:disabled:bg-transparent"
+          className="no-scrollbar my-2 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent text-[14px] leading-5 outline-none placeholder:text-muted-foreground placeholder:opacity-100"
         />
         {isStreaming ? (
-          <Button
+          <button
             type="button"
-            size="icon-sm"
-            variant="ghost"
             onClick={onStop}
             aria-label={t('copilot.stop')}
-            className="text-muted-foreground hover:text-foreground size-8 shrink-0 rounded-pick"
+            title={t('copilot.stop')}
+            className="assistant-send"
           >
             <Square className="size-3.5 fill-current" />
-          </Button>
+          </button>
         ) : (
-          <Button
+          <button
             type="submit"
-            size="icon-sm"
-            variant="ghost"
             disabled={queued || !value.trim()}
             aria-label={t('copilot.send')}
-            className="hover-lift text-primary-foreground hover:text-primary-foreground size-8 shrink-0 rounded-pick shadow-sm disabled:opacity-30 disabled:shadow-none"
-            style={{
-              background:
-                'linear-gradient(120deg, var(--magic-1), var(--magic-3))',
-            }}
+            title={t('copilot.send')}
+            className="assistant-send"
           >
-            <ArrowUp className="size-4" />
-          </Button>
+            <ArrowUp className="size-[18px]" strokeWidth={2.25} />
+          </button>
         )}
       </form>
     </div>

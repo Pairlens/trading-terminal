@@ -42,7 +42,7 @@ export const PAGE_FRAME = 'flex min-h-0 flex-1 flex-col overflow-hidden'
  * bottom, so the columns hang off the bar and the rail exactly as a board's do.
  */
 export const PAGE_GROUND =
-  'flex min-h-0 flex-1 gap-2.5 overflow-hidden bg-background pr-2.5 pb-2.5'
+  'flex min-h-0 flex-1 gap-2.5 overflow-hidden pr-2.5 pb-2.5'
 
 /**
  * One column. `min-w-0` is load-bearing: these hold names, tables and code,

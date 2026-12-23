@@ -116,7 +116,7 @@ export function PluginBrandTile({
     return (
       <span
         className={cn(
-          'flex shrink-0 items-center justify-center border border-border/40 bg-background/85 shadow-[0_10px_30px_-8px_rgb(0_0_0/0.6)] backdrop-blur-sm',
+          'flex shrink-0 items-center justify-center overflow-hidden bg-raised',
           className,
         )}
         style={{ width: size, height: size, borderRadius: radius }}
@@ -125,7 +125,7 @@ export function PluginBrandTile({
           src={src}
           alt={name}
           style={{ width: iconSize, height: iconSize }}
-          className="rounded-md object-contain"
+          className="rounded-[22%] object-contain"
           onError={() => setFailed(true)}
         />
       </span>
@@ -137,7 +137,7 @@ export function PluginBrandTile({
       role="img"
       aria-label={name}
       className={cn(
-        'flex shrink-0 items-center justify-center font-mono font-bold shadow-[0_10px_30px_-8px_rgb(0_0_0/0.6)]',
+        'flex shrink-0 items-center justify-center font-display font-semibold',
         className,
       )}
       style={{

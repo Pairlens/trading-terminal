@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
-import type { AssistantRunPhase } from '@/lib/assistant-core/run-status'
+import type {
+  AssistantRunPhase,
+  AssistantRunStatus,
+} from '@/lib/assistant-core/run-status'
 import type { AssistantOpenSource } from '@/lib/analytics-events'
 import { track } from '@/lib/analytics-events'
 
@@ -70,6 +73,15 @@ type AssistantStore = {
    */
   runPhase: AssistantRunPhase
   runToolName: string | null
+  /** Every conversation with an answer under way, on screen or not. */
+  runs: Record<string, AssistantRunStatus>
+  /**
+   * What happened in a conversation nobody was looking at: it finished, or
+   * it stopped on a question. Cleared by opening it.
+   */
+  news: Record<string, 'answered' | 'waiting'>
+  setRuns: (runs: Record<string, AssistantRunStatus>) => void
+  setNews: (id: string, news: 'answered' | 'waiting' | null) => void
   open: (seed?: AssistantSeed) => void
   close: () => void
   toggle: () => void
@@ -99,6 +111,17 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
   runPhase: 'idle',
   runToolName: null,
   setRunStatus: (runPhase, runToolName) => set({ runPhase, runToolName }),
+  runs: {},
+  news: {},
+  setRuns: (runs) => set({ runs }),
+  setNews: (id, news) =>
+    set((state) => {
+      if ((state.news[id] ?? null) === news) return state
+      const next = { ...state.news }
+      if (news) next[id] = news
+      else delete next[id]
+      return { news: next }
+    }),
   consumeSeed: () => {
     const { seed } = get()
     if (seed) set({ seed: null })

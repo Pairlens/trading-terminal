@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // ── One turn in the assistant's thread ───────────────────────────────
 //
-// Role is carried by alignment and a tint, not by avatars: at 440px a
-// 24px gutter down the left of every message is 5% of the column spent
-// on a glyph that says what the alignment already says.
+// Role is carried by colour and size, not by avatars or sides: what you
+// asked is a solid block in the assistant's colour, set like a title, and
+// everything under it is the answer.
 //
 // The assistant's own text gets no bubble at all. It is the thing being
 // read — often several paragraphs with tables and levels in them — and a
 // box around every one of them turns a conversation into a stack of
-// cards. The user's turns are short and are the tinted ones, which is
-// what makes the thread scannable.
+// cards. Yours are short and solid, which is what makes the thread
+// scannable.
 //
 // The parts do not render one-to-one. A message is first folded into
 // blocks, because a 28-step run arrives as thirty sibling tool parts that
@@ -58,6 +58,8 @@ import {
   readSearchSources,
 } from '@/components/assistant-dock/assistant-sources'
 import { AssistantToolActivity } from '@/components/assistant-dock/assistant-tool-activity'
+import { ShowWord, shownBy } from '@/components/assistant-dock/show-word'
+import { UserTurn } from '@/components/assistant-dock/user-turn'
 import { track } from '@/lib/analytics-events'
 
 type CopilotChatMessageProps = {
@@ -115,8 +117,9 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
   return (
     <div
       className={cn(
-        'group/message flex min-w-0 flex-col gap-1.5',
-        isUser ? 'items-end' : 'items-start',
+        'group/message flex min-w-0 flex-col items-start gap-1.5',
+        // Cards reach the window's own inset; words sit a little inside it.
+        isUser && 'not-first:mt-3',
       )}
       data-role={message.role}
     >
@@ -124,20 +127,11 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
         switch (block.kind) {
           case 'text':
             return isUser ? (
-              // min-w-0 so a long unbroken token (a pasted URL, an address)
-              // can't push the row's min-content width past the panel.
-              <div
-                key={block.key}
-                className="ai-bubble-user text-foreground min-w-0 max-w-[86%] rounded-chip rounded-br-[4px] px-3 py-2 text-[13px] break-words"
-              >
-                <p className="leading-relaxed whitespace-pre-wrap">
-                  {block.text}
-                </p>
-              </div>
+              <UserTurn key={block.key} text={block.text} />
             ) : (
               <div
                 key={block.key}
-                className="text-foreground w-full min-w-0 text-[13px] leading-relaxed break-words"
+                className="w-full min-w-0 px-1.5 text-[14.5px] leading-[1.42] text-pretty break-words"
               >
                 <MarkdownContent text={block.text} />
               </div>
@@ -349,10 +343,10 @@ function MessageActions({
   }, [text])
 
   const buttonClass =
-    'text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-6 items-center justify-center rounded-[6px] opacity-0 transition-opacity hover:bg-[var(--ai-inset-strong)] focus-visible:opacity-100 focus-visible:ring-[3px] group-hover/message:opacity-100'
+    'text-muted-foreground hover:text-foreground flex size-[30px] cursor-pointer items-center justify-center rounded-[9px] opacity-0 transition-opacity hover:bg-(--ai-tile) focus-visible:opacity-100 group-hover/message:opacity-100'
 
   return (
-    <div className="-ml-1 flex items-center gap-0.5">
+    <div className="-my-1.5 flex items-center gap-0.5">
       <button
         type="button"
         onClick={copy}
@@ -362,9 +356,9 @@ function MessageActions({
         className={buttonClass}
       >
         {copied ? (
-          <Check className="text-up size-3" />
+          <Check className="size-[15px]" />
         ) : (
-          <Copy className="size-3" />
+          <Copy className="size-[15px]" />
         )}
       </button>
       {onRegenerate ? (
@@ -374,7 +368,7 @@ function MessageActions({
           aria-label={t('copilot.regenerate')}
           className={buttonClass}
         >
-          <RefreshCw className="size-3" />
+          <RefreshCw className="size-[15px]" />
         </button>
       ) : null}
     </div>
@@ -392,20 +386,20 @@ const MARKDOWN_PLUGINS = [remarkGfm]
 
 const MARKDOWN_COMPONENTS: Components = {
   p: ({ children }) => (
-    <p className="leading-relaxed [&:not(:last-child)]:mb-2.5">{children}</p>
+    <p className="[&:not(:last-child)]:mb-2.5">{children}</p>
   ),
   h1: ({ children }) => (
-    <h1 className="mt-3 mb-1.5 font-display text-[13px] leading-snug font-semibold first:mt-0">
+    <h1 className="mt-4 mb-1.5 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0">
       {children}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="mt-3 mb-1.5 font-display text-[13px] leading-snug font-semibold first:mt-0">
+    <h2 className="mt-4 mb-1.5 font-display text-[19px] leading-tight font-semibold tracking-[-0.03em] first:mt-0">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-muted-foreground mt-2.5 mb-1 font-display text-[11px] font-medium first:mt-0">
+    <h3 className="mt-3 mb-1 text-[14.5px] leading-snug font-semibold first:mt-0">
       {children}
     </h3>
   ),
@@ -419,7 +413,7 @@ const MARKDOWN_COMPONENTS: Components = {
       {children}
     </ol>
   ),
-  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+  li: ({ children }) => <li>{children}</li>,
   strong: ({ children }) => (
     <strong className="font-semibold">{children}</strong>
   ),
@@ -428,7 +422,7 @@ const MARKDOWN_COMPONENTS: Components = {
     // This only ever sees inline spans and the block's inner text.
     if (className?.includes('language-')) return <>{children}</>
     return (
-      <code className="rounded bg-[var(--ai-inset-strong)] px-1 py-0.5 font-mono text-[11px]">
+      <code className="rounded-[5px] bg-(--ai-tile) px-1 py-0.5 font-mono text-[13px]">
         {children}
       </code>
     )
@@ -441,36 +435,38 @@ const MARKDOWN_COMPONENTS: Components = {
     return <AssistantCodeBlock code={fence.code} language={fence.language} />
   },
   table: ({ children }) => (
-    <div className="my-2.5 overflow-x-auto rounded-chip bg-[var(--ai-inset)] p-px">
-      <table className="w-full border-collapse text-[11px]">{children}</table>
+    <div className="assistant-tile -mx-1.5 my-2.5 overflow-x-auto px-3.5 py-2">
+      <table className="w-full border-collapse text-[13px]">{children}</table>
     </div>
   ),
   th: ({ children }) => (
-    <th className="text-muted-foreground px-2 py-1.5 text-left text-[11px] font-medium">
+    <th className="text-muted-foreground py-1.5 pr-3 text-left text-[12px] font-medium last:pr-0">
       {children}
     </th>
   ),
   td: ({ children }) => (
-    <td className="border-t border-[var(--ai-edge-soft)] px-2 py-1.5">
-      {children}
-    </td>
+    <td className="py-1.5 pr-3 tabular-nums last:pr-0">{children}</td>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="text-muted-foreground my-2.5 border-l-2 border-[var(--ai-ring)] pl-2.5 italic">
+    <blockquote className="text-muted-foreground my-2.5 border-l-2 border-current pl-3">
       {children}
     </blockquote>
   ),
-  hr: () => <hr className="my-3 border-[var(--ai-edge-soft)]" />,
-  a: ({ children, href }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-primary decoration-from-font underline underline-offset-2"
-    >
-      {children}
-    </a>
-  ),
+  hr: () => <hr className="my-3 border-(--pane-rule)" />,
+  a: ({ children, href }) => {
+    const shown = shownBy(href)
+    if (shown) return <ShowWord target={shown}>{children}</ShowWord>
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold decoration-from-font underline underline-offset-2"
+      >
+        {children}
+      </a>
+    )
+  },
 }
 
 const MarkdownContent = memo(function MarkdownContent({

@@ -17,7 +17,6 @@
 // and an account is not needed to have one.
 
 import { useTranslation } from 'react-i18next'
-import { Cloud } from 'lucide-react'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 
@@ -49,45 +48,24 @@ export function AssistantSyncBanner({
   }
 
   return (
-    <div className="ai-tile mx-2 mb-2 flex shrink-0 flex-col gap-2 rounded-chip p-2.5">
-      <div className="flex items-start gap-2">
-        <Cloud
-          className="mt-0.5 size-3.5 shrink-0"
-          style={{ color: 'var(--magic-1)' }}
-        />
-        <div className="min-w-0">
-          <p className="text-[11px] leading-snug font-medium">
-            {t('assistantDock.conversations.syncTitle')}
-          </p>
-          <p className="text-muted-foreground mt-0.5 text-[11px] leading-snug">
-            {t('assistantDock.conversations.syncDescription')}
-          </p>
-        </div>
-      </div>
-      {/* Stacked, and each label free to wrap. The rail leaves the tile
-          about 150px: a row of two buttons reads fine in English and
-          breaks in half the catalogue, and even full-width a single line
-          clips the longer Slavic and Romance labels. */}
-      <div className="flex flex-col gap-1">
-        <Button
-          size="sm"
-          className="h-auto min-h-6 w-full rounded-pick px-2 py-1 text-[11px] leading-tight whitespace-normal"
-          onClick={() => answer(true)}
-        >
+    <div className="assistant-tile mx-2.5 mb-1 shrink-0 px-3.5 pt-3 pb-2.5">
+      <p className="text-[14.5px] font-semibold">
+        {t('assistantDock.conversations.syncTitle')}
+      </p>
+      <p className="text-muted-foreground mt-1 text-[13px] leading-[1.4]">
+        {t('assistantDock.conversations.syncDescription')}
+      </p>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <Button variant="solid" size="sm" onClick={() => answer(true)}>
           {t('assistantDock.conversations.syncEnable')}
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-muted-foreground h-auto min-h-6 w-full rounded-pick px-2 py-1 text-[11px] leading-tight whitespace-normal"
-          onClick={() => answer(false)}
-        >
+        <Button variant="secondary" size="sm" onClick={() => answer(false)}>
           {t('assistantDock.conversations.syncDecline')}
         </Button>
       </div>
       {/* Says where the decision lives afterwards, so declining does not
           read as closing the door. */}
-      <p className="text-muted-foreground text-[11px] leading-snug">
+      <p className="text-muted-foreground mt-2 text-[12.5px] leading-snug">
         {t('assistantDock.conversations.syncChangeLater')}
       </p>
     </div>

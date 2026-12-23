@@ -20,26 +20,6 @@ import {
   usePredictionPin,
 } from '@/stores/prediction-directory-store'
 
-const AVATAR_COLORS = [
-  { bg: 'bg-well', text: 'text-caution' },
-  { bg: 'bg-blue-500/20', text: 'text-blue-700 dark:text-blue-400' },
-  { bg: 'bg-up-wash', text: 'text-up' },
-  { bg: 'bg-violet-500/20', text: 'text-violet-700 dark:text-violet-400' },
-  { bg: 'bg-down-wash', text: 'text-down' },
-  { bg: 'bg-cyan-500/20', text: 'text-cyan-700 dark:text-cyan-400' },
-  { bg: 'bg-well', text: 'text-caution' },
-  { bg: 'bg-pink-500/20', text: 'text-pink-700 dark:text-pink-400' },
-] as const
-
-function hashString(str: string): number {
-  let hash = 0
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash << 5) - hash + str.charCodeAt(i)
-    hash |= 0
-  }
-  return Math.abs(hash)
-}
-
 const SIZE_CLASSES = {
   // `xs` is the top bar's: a 16px mark inside a 28px chip, so the pair reads
   // as one control rather than as a badge with a word beside it.
@@ -85,7 +65,6 @@ export function PairAvatar({
   const ticker = tokenTicker(base, pinned).label
   const resolvedUrl = useSymbolLogo(ticker, assetClass)
   const logoUrl = logoUrlProp ?? resolvedUrl
-  const color = AVATAR_COLORS[hashString(ticker) % AVATAR_COLORS.length]
   const [imgError, setImgError] = useState(false)
 
   const showLogo = logoUrl && !imgError
@@ -95,7 +74,9 @@ export function PairAvatar({
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full font-semibold',
         SIZE_CLASSES[size],
-        showLogo ? 'overflow-hidden' : [color.bg, color.text],
+        // No logo yet: the ticker on a plain key. Colours here would read as
+        // an asset class, or as money moving.
+        showLogo ? 'overflow-hidden' : 'bg-key text-foreground',
         className,
       )}
     >

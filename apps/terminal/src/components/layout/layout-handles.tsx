@@ -24,6 +24,7 @@ import { cn } from '@pairlens/ui/lib/utils'
 export function RowHandle() {
   return (
     <ResizableHandle
+      data-pane-seam
       className={cn(
         'shrink-0 bg-transparent hover:bg-transparent active:bg-transparent',
         // The separator inside a vertical group reports itself as horizontal.
@@ -64,6 +65,7 @@ export function PaneRule() {
   return (
     <div
       aria-hidden
+      data-pane-seam
       className="relative h-6 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-px before:-translate-y-1/2 before:bg-(--pane-rule)"
     />
   )

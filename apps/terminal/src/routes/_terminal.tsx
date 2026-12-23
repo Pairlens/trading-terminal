@@ -405,42 +405,50 @@ function TerminalLayout() {
                           its own surfaces (a board's columns, a settings
                           page's cards), and a card around those was one
                           nesting level that only ever added an edge. */}
-                      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
-                        {/* The frame itself, and the one target that is
-                            always mounted. That is what makes it the
-                            landing spot for a navigation: whatever page
-                            the assistant just opened, this is here to
-                            catch the glow on the other side and say
-                            "this changed because of me". */}
-                        <AiSpotlight
-                          id={SHELL_SPOTLIGHT_ID}
-                          label={t('assistant.spotlight.shell')}
-                          description="The whole terminal frame. Use it to draw the eye after moving the user to another page."
-                        />
-                        <div className="flex min-h-0 flex-1 overflow-hidden">
-                          {/* The workspace tree is a column, not a drawer: the
+                      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                        <div
+                          // The ground between the cards is what lights up
+                          // when the assistant opens a page, so no page
+                          // paints a ground of its own: the shell already
+                          // has.
+                          data-lit-host
+                          className="relative isolate flex min-h-0 flex-1"
+                        >
+                          {/* The frame itself, and the one target that is
+                              always mounted. That is what makes it the
+                              landing spot for a navigation: whatever page
+                              the assistant just opened, this is here to say
+                              "this changed because of me". */}
+                          <AiSpotlight
+                            id={SHELL_SPOTLIGHT_ID}
+                            label={t('assistant.spotlight.shell')}
+                            description="The whole terminal. Use it to draw the eye after moving the user to another page."
+                          />
+                          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+                            {/* The workspace tree is a column, not a drawer: the
                               board's own surface and radius, with ground on
                               its right, so opening it adds a column to the
                               left of the page rather than a panel with a rule
                               down its edge. */}
-                          <div
-                            className={cn(
-                              'shrink-0 overflow-hidden',
-                              workspaceTreeOpen
-                                ? 'w-[266px] py-2.5 pr-2.5'
-                                : 'w-0',
-                            )}
-                          >
-                            <div className="flex h-full w-64 flex-col overflow-hidden rounded-board bg-card text-card-foreground">
-                              <WorkspaceTreeSidebar />
+                            <div
+                              className={cn(
+                                'shrink-0 overflow-hidden',
+                                workspaceTreeOpen
+                                  ? 'w-[266px] py-2.5 pr-2.5'
+                                  : 'w-0',
+                              )}
+                            >
+                              <div className="flex h-full w-64 flex-col overflow-hidden rounded-board bg-card text-card-foreground">
+                                <WorkspaceTreeSidebar />
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                            {/* Above the routed content, not inside it: parked
+                            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                              {/* Above the routed content, not inside it: parked
                             live bots must be visible from any screen, not
                             only from the bots page. */}
-                            <VaultSealedBanner />
-                            <Outlet />
+                              <VaultSealedBanner />
+                              <Outlet />
+                            </div>
                           </div>
                         </div>
                         <StatusBar />

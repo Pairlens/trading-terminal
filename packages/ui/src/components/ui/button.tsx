@@ -19,6 +19,8 @@ const buttonVariants = cva(
           'font-medium hover:bg-well hover:text-foreground aria-expanded:bg-well aria-expanded:text-foreground',
         destructive:
           'bg-down-wash text-destructive focus-visible:ring-destructive/40',
+        // Cream on dark, ink on light: a way on that moves no money.
+        solid: 'bg-solid text-solid-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {

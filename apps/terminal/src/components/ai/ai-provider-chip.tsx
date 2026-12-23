@@ -12,7 +12,7 @@
  * opens, reachable before a question has been typed.
  */
 import { useTranslation } from 'react-i18next'
-import { Check, ChevronDown, Gauge, Plug, Settings2 } from 'lucide-react'
+import { Check, ChevronDown, Gauge, Settings2 } from 'lucide-react'
 
 import {
   DropdownMenu,
@@ -39,8 +39,7 @@ import { setPreferredAiProvider } from '@/lib/ai/preferred-provider'
 import { CHATGPT_PLUGIN_ID } from '@/lib/ai/provider-catalog'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
 
-const CHIP =
-  'text-muted-foreground hover:text-foreground hover:bg-well flex h-[26px] max-w-[168px] shrink-0 items-center gap-1.5 rounded-chip px-2 text-[11px] transition-colors'
+const CHIP = 'assistant-chip'
 
 export function AiProviderChip({
   surface = 'header',
@@ -67,7 +66,6 @@ export function AiProviderChip({
           open({ target: 'home', surface })
         }}
       >
-        <Plug className="size-3 shrink-0" />
         <span className="truncate">{t('aiConnect.chip.none')}</span>
       </button>
     )
@@ -92,12 +90,11 @@ export function AiProviderChip({
           id={active.id}
           name={active.name}
           src={active.icon}
-          size={14}
-          iconSize={10}
-          className="rounded-[3px]"
+          size={20}
+          iconSize={20}
         />
         <span className="truncate">{name}</span>
-        <ChevronDown className="size-3 shrink-0 opacity-60" />
+        <ChevronDown className="size-3.5 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
@@ -120,9 +117,8 @@ export function AiProviderChip({
                   id={row.manifest.id}
                   name={row.manifest.name}
                   src={row.manifest.icon}
-                  size={16}
-                  iconSize={11}
-                  className="rounded-[3px]"
+                  size={20}
+                  iconSize={20}
                 />
                 <span className="min-w-0 flex-1 truncate">
                   {pluginTitle(row.manifest)}

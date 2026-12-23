@@ -73,40 +73,30 @@ export function AssistantCodeBlock({
   const isPython = language != null && PYTHON.has(language)
 
   return (
-    <div className="my-2.5 overflow-hidden rounded-chip bg-[var(--ai-inset-strong)]">
-      <div className="flex items-center gap-1 py-1 pr-1 pl-2.5">
-        <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[11px]">
+    <div className="assistant-tile -mx-1.5 my-2.5 overflow-hidden">
+      <div className="flex items-center gap-1 py-1.5 pr-1.5 pl-3.5">
+        <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[12px]">
           {language ?? ''}
         </span>
         {isPython ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground hover:text-foreground h-6 gap-1 rounded-[6px] px-1.5 text-[11px]"
-            onClick={openInWorkbench}
-          >
-            <SquareFunction className="size-3" />
+          <Button variant="secondary" size="sm" onClick={openInWorkbench}>
+            <SquareFunction />
             {t('copilot.openInWorkbench')}
           </Button>
         ) : null}
         <Button
           variant="ghost"
           size="icon-sm"
-          className="text-muted-foreground hover:text-foreground size-6 rounded-[6px]"
           aria-label={
             copied ? t('copilot.messageCopied') : t('copilot.copyCode')
           }
           onClick={copy}
         >
-          {copied ? (
-            <Check className="text-up size-3" />
-          ) : (
-            <Copy className="size-3" />
-          )}
+          {copied ? <Check /> : <Copy />}
         </Button>
       </div>
-      <pre className="max-h-72 overflow-auto px-2.5 pb-2.5">
-        <code className="font-mono text-[11px] leading-relaxed">{code}</code>
+      <pre className="max-h-72 overflow-auto px-3.5 pb-3">
+        <code className="font-mono text-[12.5px] leading-relaxed">{code}</code>
       </pre>
     </div>
   )

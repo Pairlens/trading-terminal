@@ -73,7 +73,7 @@ function groupCells(
  * tabular content that would otherwise refuse to shrink.
  */
 const COLUMN_SURFACE =
-  'flex h-full min-w-0 flex-col overflow-hidden rounded-board bg-card p-3'
+  'relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-board bg-card p-3'
 
 export const LayoutColumn = memo(function LayoutColumn({
   column,
@@ -86,7 +86,7 @@ export const LayoutColumn = memo(function LayoutColumn({
   if (column.cells.length === 1) {
     const cell = column.cells[0]
     return (
-      <div className={COLUMN_SURFACE}>
+      <div className={COLUMN_SURFACE} data-lit-host>
         <div className="min-h-0 flex-1">
           <LayoutCell cell={cell} dropZone={dropZone} />
         </div>
@@ -99,7 +99,7 @@ export const LayoutColumn = memo(function LayoutColumn({
   // Standard resizable layout — no fitContent cells
   if (!hasFitCells) {
     return (
-      <div className={COLUMN_SURFACE}>
+      <div className={COLUMN_SURFACE} data-lit-host>
         <ResizablePanelGroup
           className="min-h-0 flex-1"
           orientation="vertical"
@@ -146,7 +146,7 @@ export const LayoutColumn = memo(function LayoutColumn({
   })
 
   return (
-    <div className={COLUMN_SURFACE}>
+    <div className={COLUMN_SURFACE} data-lit-host>
       {groups.map((group, gi) => {
         if (group.type === 'fit') {
           return (

@@ -100,6 +100,19 @@ export class AssistantChatSessions<T extends ChatSession> {
     return IDLE
   }
 
+  /** Every thread with an answer under way, and what it is doing. */
+  running(): Record<string, AssistantRunStatus> {
+    const out: Record<string, AssistantRunStatus> = {}
+    for (const [id, chat] of this.chats) {
+      const status = deriveRunStatus(
+        chat.messages as Array<UIMessage>,
+        chat.status,
+      )
+      if (status.phase !== 'idle') out[id] = status
+    }
+    return out
+  }
+
   private watch(id: string, chat: T): () => void {
     const onChange = () => {
       this.schedule(id, chat)

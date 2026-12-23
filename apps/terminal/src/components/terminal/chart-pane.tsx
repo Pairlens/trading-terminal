@@ -35,6 +35,7 @@ import {
   useOptionalChartConfig,
 } from '@/lib/chart-terminal-context'
 import { CHART_SERVICE_NAME } from '@/lib/assistant-core/chart-service'
+import { useChartInView } from '@/lib/assistant-core/use-chart-in-view'
 import { buildChartSnapshot } from '@/lib/assistant-core/client-tools'
 import { useChartPaneShortcuts } from '@/lib/chart-shortcuts'
 import { matchCommand } from '@/lib/keybindings/store'
@@ -266,6 +267,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
     () => serviceRegistryRef.current.register(CHART_SERVICE_NAME, chartService),
     [chartService],
   )
+  useChartInView(chartConfig.market, pairKey, chartConfig.timeframe)
 
   // Keyboard shortcuts delivered by the window-level router — they work no
   // matter where DOM focus sits, targeting the active (last-used) chart pane.

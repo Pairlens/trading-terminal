@@ -144,10 +144,6 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
   return (
     <div
       ref={setNodeRef}
-      // `relative` is the spotlight's anchor: the glow is drawn inside
-      // this box precisely because the box clips, so a pane the
-      // assistant points at cannot bleed over its neighbours.
-      //
       // `group/pane` is the hover reveal. The trigger is the WHOLE pane, not
       // the header and not the grip: a trader's pointer is already inside a
       // pane reading it, so the handle lights before they think about moving
@@ -155,11 +151,14 @@ export const LayoutPaneWrapper = memo(function LayoutPaneWrapper({
       // because a React state change here would re-render every pane on the
       // board each time the pointer crossed a seam.
       className="group/pane relative flex h-full flex-col overflow-hidden"
+      // A tab's panel is the whole tab group, title row included.
+      data-lit-panel={showHeader ? '' : undefined}
       style={{ opacity: isDragging ? 0.3 : 1 }}
     >
       {showHeader && (
         <ContextMenu>
           <ContextMenuTrigger
+            data-lit-head=""
             className={cn(
               'flex shrink-0 gap-2',
               ownsTitle ? 'items-start' : 'h-5 items-center',

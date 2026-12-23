@@ -33,13 +33,6 @@ export type Tear = {
   readonly progress: number
 }
 
-export function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
-  )
-}
-
 export function createTear(
   paper: HTMLElement,
   fromRight: boolean,

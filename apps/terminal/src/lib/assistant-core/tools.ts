@@ -114,9 +114,9 @@ export function activeToolsFor(
   const hasChart = deps.getChart() !== null
   const hasWorkbench = deps.getWorkbench() !== null
   // The phone publishes no spotlight targets: its shell is a different
-  // tree, and there is nothing on a five-tab surface a glow would tell
+  // tree, and there is nothing on a five-tab surface a light would tell
   // you that the tab bar does not. Offering a tool with nowhere to
-  // point invites the model to narrate a glow nobody saw.
+  // point invites the model to narrate something nobody saw.
   const hasSpotlightTargets = listSpotlightTargets().length > 0
 
   return allToolNames.filter((name) => {

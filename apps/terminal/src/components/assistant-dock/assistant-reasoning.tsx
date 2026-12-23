@@ -16,7 +16,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Brain, ChevronDown, ChevronRight } from 'lucide-react'
+import { Brain } from 'lucide-react'
+import { Spinner } from '@pairlens/ui/components/ui/spinner'
+
+import { DidLine } from './did-line'
 
 export type AssistantReasoningProps = {
   text: string
@@ -63,31 +66,21 @@ export function AssistantReasoning({
 
   return (
     <div className="w-full min-w-0">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => {
+      <DidLine
+        icon={streaming ? <Spinner /> : <Brain />}
+        open={open}
+        onToggle={() => {
           touchedRef.current = true
           setOpen((value) => !value)
         }}
-        className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-[6px] py-0.5 text-[11px]"
       >
-        {open ? (
-          <ChevronDown className="size-3 shrink-0" />
-        ) : (
-          <ChevronRight className="size-3 shrink-0" />
-        )}
-        <Brain
-          className="size-3 shrink-0"
-          style={{ color: 'var(--magic-1)' }}
-        />
-        <span className={streaming ? 'magic-text' : undefined}>{label}</span>
-      </button>
+        {label}
+      </DidLine>
 
       {open ? (
-        // A quiet rail rather than a card: this is an aside to the answer
-        // below it, and boxing it would give it the same weight.
-        <div className="text-muted-foreground mt-1.5 ml-1.5 max-h-64 overflow-y-auto border-l-2 border-[var(--ai-edge)] pl-2.5 text-[11px] leading-relaxed whitespace-pre-wrap">
+        // Quiet type and no card: this is an aside to the answer below it,
+        // and boxing it would give it the same weight.
+        <div className="text-muted-foreground no-scrollbar max-h-64 overflow-y-auto pr-1.5 pb-1 pl-7 text-[13px] leading-[1.45] whitespace-pre-wrap">
           {text}
         </div>
       ) : null}

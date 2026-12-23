@@ -94,16 +94,10 @@ export function AssistantSidebarOrb({
         onClick={onClick}
       >
         {/* Marked for the chat window's transform origin: the window grows out
-            of the bubble, not out of the button around it. While it is out,
-            the rail keeps the bubble faded: this is where it goes back to. */}
+            of the bubble, not out of the button around it. */}
         <span
           data-assistant-orb-core=""
-          className={cn(
-            'flex transition-[opacity,transform] duration-200',
-            open
-              ? 'scale-90 opacity-35'
-              : 'group-hover/assistant:scale-110 motion-reduce:transform-none',
-          )}
+          className="flex transition-transform duration-200 group-hover/assistant:scale-110 motion-reduce:transform-none"
         >
           <AssistantMark busy={busy && !open} />
         </span>

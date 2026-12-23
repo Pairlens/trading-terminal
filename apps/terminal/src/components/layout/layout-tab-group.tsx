@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   SortableContext,
   horizontalListSortingStrategy,
@@ -31,6 +31,7 @@ import { LayoutPaneWrapper } from './layout-pane-wrapper'
 import type { LayoutCell, PaneInstance } from '@/lib/layout/types'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { useLayout } from '@/lib/layout/context'
+import { useAiSpotlightStore } from '@/stores/ai-spotlight-store'
 
 type LayoutTabGroupProps = {
   cell: LayoutCell
@@ -62,8 +63,9 @@ export function LayoutTabGroup({ cell }: LayoutTabGroupProps) {
         }
       }}
       className="group/pane flex h-full flex-col gap-0"
+      data-lit-panel=""
     >
-      <div className="flex h-7 shrink-0 items-center gap-2">
+      <div className="flex h-7 shrink-0 items-center gap-2" data-lit-head="">
         <SortableContext
           items={cell.panes.map((p) => p.id)}
           strategy={horizontalListSortingStrategy}
@@ -167,6 +169,35 @@ function SortableTab({ pane, cellId }: { pane: PaneInstance; cellId: string }) {
     opacity: isDragging ? 0.3 : 1,
   }
 
+  const label = def ? t(def.labelKey) : pane.type
+  const cell = layout.columns
+    .flatMap((column) => column.cells)
+    .find((entry) => entry.id === cellId)
+  const tabIndex = cell?.panes.findIndex((p) => p.id === pane.id) ?? -1
+  const isBehind = tabIndex !== -1 && cell?.activeTabIndex !== tabIndex
+
+  // A pane behind another tab is not mounted, so it cannot publish itself as
+  // somewhere the assistant can point. Its tab does, with the way to open it.
+  const registerTarget = useAiSpotlightStore((state) => state.registerTarget)
+  useEffect(() => {
+    if (!isBehind) return
+    return registerTarget(`tab:${pane.id}`, {
+      id: `pane:${pane.type}`,
+      label,
+      description: `The ${label} pane, behind another tab. Pointing at it opens it.`,
+      reveal: () => dispatch({ type: 'SET_ACTIVE_TAB', cellId, tabIndex }),
+    })
+  }, [
+    isBehind,
+    registerTarget,
+    pane.id,
+    pane.type,
+    label,
+    cellId,
+    tabIndex,
+    dispatch,
+  ])
+
   const handleClose = () => dispatch({ type: 'REMOVE_PANE', paneId: pane.id })
 
   const handlePopToColumn = () => {
@@ -200,7 +231,7 @@ function SortableTab({ pane, cellId }: { pane: PaneInstance; cellId: string }) {
           />
         }
       >
-        {def ? t(def.labelKey) : pane.type}
+        {label}
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem onClick={handlePopToColumn}>
