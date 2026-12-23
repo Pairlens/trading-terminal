@@ -61,7 +61,8 @@ export type NavLocation =
 export interface MarketingAnalyticsEvents {
   // ── The two doors (the whole point of the site) ────────────────────
   /** An anchor into the hosted terminal was clicked. `surface` is the
-   * placement, so the funnel reads per CTA rather than as one lump. */
+   * placement, so the funnel reads per CTA rather than as one lump.
+   * `header-back` is the bar that comes back when somebody scrolls up. */
   terminal_launched: { surface: string }
   /** The visitor showed intent on a launch CTA and we spent ~2 MB warming
    * the terminal's chunks for them. Fires at most once per page load, so the
@@ -108,9 +109,10 @@ export interface MarketingAnalyticsEvents {
    * the prepared one it matched, or `none`; what was typed is never captured.
    * `source` says whether people type or only press what is there. */
   demo_request_sent: { request: string; source: 'chip' | 'box' }
-  /** The tiles on Home changed places by hand. `how` tells dragging from the
-   * two buttons, which is the open question about that section. */
-  tiles_swapped: { how: 'drag' | 'handles' | 'button' }
+  /** Two tiles on Home changed places. `how` tells dragging from the two
+   * buttons, and `board` the coloured wall from the panes under the prompt,
+   * where nothing but a handle says that they move. */
+  tiles_swapped: { how: 'drag' | 'handles' | 'button'; board: 'wall' | 'desk' }
   /** A clip was opened over the whole wall. `clip` is our own tile id. */
   clip_opened: { clip: string }
   /** An asset class was opened by hand, never by the timer. */
@@ -276,7 +278,9 @@ function onActivate(target: Element) {
   const launch = target.closest('a[data-launch-terminal]')
   if (launch) {
     track('terminal_launched', {
-      surface: launch.getAttribute('data-launch-terminal') || 'unknown',
+      surface: launch.closest('[data-bar]')
+        ? 'header-back'
+        : launch.getAttribute('data-launch-terminal') || 'unknown',
     })
     return
   }

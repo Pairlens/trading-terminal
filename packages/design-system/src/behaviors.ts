@@ -316,7 +316,7 @@ export function moveBar({ place, mark }: Bar, y: number, height: number): Bar {
 
 /** The top bar leaves with the page. Scrolling up a little brings it back, and
  * scrolling on sends it off. This only says where it is, in `data-bar`: the
- * styles use it where the links are a menu. */
+ * movement is in frame.css. */
 export const bar: Behavior = (element) => {
   let now: Bar = { place: 'flow', mark: 0 }
   let jumped = false

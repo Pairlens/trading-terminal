@@ -30,10 +30,11 @@ export interface SiteHeaderProps {
 }
 
 /** The top bar. It has no background: put it inside the `Ground` of the first
- * section, and it takes its colour. Below 1100px the links become a menu with
- * the page names on iris, which pours out of its button and back into it, and
- * the bar comes back when somebody scrolls up. That bar is fixed: a section with
- * a stacking context of its own needs a `z-index` above the rest of the page. */
+ * section, and it takes its colour. Further down the page it comes back when
+ * somebody scrolls up. That bar is fixed: a section with a stacking context of
+ * its own needs a `z-index` above the rest of the page. Below 1100px the links
+ * become a menu with the page names on iris, which pours out of its button and
+ * back into it. */
 export function SiteHeader({
   logo,
   homeHref = '/',

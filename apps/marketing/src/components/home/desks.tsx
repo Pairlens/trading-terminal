@@ -4,11 +4,12 @@
 import { cx } from '@pairlens/design-system/classes'
 import { useState } from 'react'
 import { SUPERTREND, carry, coinOf } from './requests'
+import type { ReactNode } from 'react'
 import type { CandleChartProps } from '@/components/desk/CandleChart'
 import type { Asset, Level } from '@/lib/market'
 import type { RequestId } from './requests'
 import { CandleChart } from '@/components/desk/CandleChart'
-import { Pane } from '@/components/desk/Pane'
+import { MovingPane, Pane } from '@/components/desk/Pane'
 import { PythonCode } from '@/components/desk/PythonCode'
 import {
   ASSETS,
@@ -21,6 +22,8 @@ import {
   signed,
   study,
 } from '@/lib/market'
+import { useMovingTiles } from '@/lib/moving-tiles'
+import { track } from '@/scripts/analytics-events'
 
 function ChartPane({ asset, drawn }: Omit<CandleChartProps, 'marks'>) {
   const { pair } = ASSETS[asset]
@@ -294,50 +297,76 @@ function Session() {
   )
 }
 
-export function Desk({ id, asset }: { id: RequestId; asset: Asset }) {
+/** The panes of each desk, with the names their handles go by. */
+const DESKS: Record<
+  RequestId,
+  (asset: Asset) => ReadonlyArray<[name: string, pane: ReactNode]>
+> = {
+  plan: (asset) => [
+    ['the order book', <OrderBook asset={asset} />],
+    ['the chart', <ChartPane asset={asset} drawn="plan" />],
+    ['the order', <OrderTicket asset={asset} />],
+  ],
+  python: (asset) => [
+    [
+      'the script',
+      <Pane title="main.py" note="Python">
+        <PythonCode source={SUPERTREND} />
+      </Pane>,
+    ],
+    ['the chart', <ChartPane asset={asset} drawn="trend" />],
+  ],
+  exits: (asset) => [
+    ['the chart', <ChartPane asset={asset} drawn="exits" />],
+    ['the workflow', <ExitSteps asset={asset} />],
+  ],
+  funding: (asset) => [
+    ['the funding matrix', <FundingMatrix asset={asset} />],
+    ['the carry', <Carry asset={asset} />],
+  ],
+  odds: () => [
+    ['the outcome', <Outcome />],
+    ['all outcomes', <AllOutcomes />],
+  ],
+  board: () => [
+    ['the Tesla chart', <ChartPane asset="TSLA" />],
+    ['the Apple chart', <ChartPane asset="AAPL" />],
+    ['the watchlist', <Watchlist />],
+    ['the session', <Session />],
+  ],
+}
+
+/** The panes stay in this order on the page and only their places change, so
+ * the lines of a chart are not drawn again when it is put down. */
+export function Desk({
+  id,
+  asset,
+  onLift,
+}: {
+  id: RequestId
+  asset: Asset
+  /** A pane was picked up, so the desk has to stay. */
+  onLift: () => void
+}) {
+  const panes = DESKS[id](asset)
+  const { board, tile, gap, status } = useMovingTiles({
+    names: panes.map(([name]) => name),
+    onLift,
+    onMove: (how) => track('tiles_swapped', { how, board: 'desk' }),
+  })
   return (
-    <div className="home-desk" data-desk={id}>
-      {id === 'plan' && (
-        <>
-          <OrderBook asset={asset} />
-          <ChartPane asset={asset} drawn="plan" />
-          <OrderTicket asset={asset} />
-        </>
-      )}
-      {id === 'python' && (
-        <>
-          <Pane title="main.py" note="Python">
-            <PythonCode source={SUPERTREND} />
-          </Pane>
-          <ChartPane asset={asset} drawn="trend" />
-        </>
-      )}
-      {id === 'exits' && (
-        <>
-          <ChartPane asset={asset} drawn="exits" />
-          <ExitSteps asset={asset} />
-        </>
-      )}
-      {id === 'funding' && (
-        <>
-          <FundingMatrix asset={asset} />
-          <Carry asset={asset} />
-        </>
-      )}
-      {id === 'odds' && (
-        <>
-          <Outcome />
-          <AllOutcomes />
-        </>
-      )}
-      {id === 'board' && (
-        <>
-          <ChartPane asset="TSLA" />
-          <ChartPane asset="AAPL" />
-          <Watchlist />
-          <Session />
-        </>
-      )}
-    </div>
+    <>
+      <div className="home-desk moving" data-desk={id} {...board}>
+        {panes.map(([name, pane], at) => (
+          <MovingPane key={name} value={tile(at)}>
+            {pane}
+          </MovingPane>
+        ))}
+        <div className="moving-gap" style={gap} />
+      </div>
+      <p className="pds-hidden" role="status">
+        {status}
+      </p>
+    </>
   )
 }

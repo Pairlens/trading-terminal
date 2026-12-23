@@ -227,7 +227,8 @@
   /* The message stays in sight while the form next to it fills up. */
   .aff-send {
     position: sticky;
-    top: 24px;
+    top: calc(24px + var(--bar-back));
+    transition: top var(--time-switch) var(--ease-settle);
     padding: 34px 0 40px;
     border-top: var(--rule) solid var(--ink);
   }

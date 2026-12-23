@@ -24,6 +24,23 @@
     height: 100%;
     padding: 0 var(--space-gutter);
   }
+  /* Further down the page it comes back when the reader scrolls up, and
+     brings its ground along: see `bar` in behaviors.ts. */
+  .pds-header[data-bar] .pds-header-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 72px;
+    background: var(--ground-back);
+  }
+  .pds-header:is([data-bar='away'], [data-bar='out']) .pds-header-bar {
+    transform: translateY(-100%);
+  }
+  .pds-header:is([data-bar='in'], [data-bar='out']) .pds-header-bar {
+    transition: transform var(--time-switch) var(--ease-settle);
+  }
+  :root:has(.pds-header[data-bar='in']) {
+    --bar-back: 72px;
+  }
   .pds-header-logo {
     flex: none;
     display: flex;
@@ -152,28 +169,11 @@
     .pds-menu {
       display: block;
     }
-    /* Further down the page it comes back when the reader scrolls up, and
-       brings its ground along: see `bar` in behaviors.ts. */
-    .pds-header[data-bar] .pds-header-bar {
-      position: fixed;
-      inset: 0 0 auto;
-      height: 72px;
-      background: var(--ground-back);
-    }
-    .pds-header:is([data-bar='away'], [data-bar='out']) .pds-header-bar {
-      transform: translateY(-100%);
-    }
-    .pds-header:is([data-bar='in'], [data-bar='out']) .pds-header-bar {
-      transition: transform var(--time-switch) var(--ease-settle);
-    }
     /* It no longer moves with the page, so a low screen scrolls inside it. */
     .pds-header[data-bar] .pds-menu-sheet {
       max-height: calc(100dvh - 72px);
       overflow: hidden auto;
       overscroll-behavior: contain;
-    }
-    :root:has(.pds-header[data-bar='in']) {
-      --bar-back: 72px;
     }
   }
   @media (max-width: 480px) {

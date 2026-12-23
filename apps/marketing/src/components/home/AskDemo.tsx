@@ -61,11 +61,15 @@ export default function AskDemo() {
 
   const settled = letters >= asked.text.length && desk.text === asked.text
 
-  const ask = (next: Asked, how: 'typing' | 'at once') => {
+  const turnTo = (next: Asked) => {
     if (next.at !== asked.at) {
       setPour((was) => ({ under: REQUESTS[asked.at].hue, run: was.run + 1 }))
     }
     setAsked(next)
+  }
+
+  const ask = (next: Asked, how: 'typing' | 'at once') => {
+    turnTo(next)
     setLost(false)
     if (how === 'typing' && !reducedMotion()) return setLetters(0)
     setLetters(next.text.length)
@@ -110,6 +114,15 @@ export default function AskDemo() {
   const takeOver = () => {
     setPlaying(false)
     setLetters(asked.text.length)
+  }
+
+  // Somebody has a pane in their hand. A request that is still being typed
+  // would take the desk away from under it, so the box goes back to this one.
+  const stay = () => {
+    setPlaying(false)
+    if (settled) return
+    turnTo({ at: desk.at, asset: desk.asset, text: desk.text })
+    setLetters(desk.text.length)
   }
 
   const send = () => {
@@ -284,12 +297,14 @@ export default function AskDemo() {
               </ul>
             )}
           </div>
-          <Desk id={shown.id} asset={desk.asset} />
+          <Desk id={shown.id} asset={desk.asset} onLift={stay} />
         </div>
       </div>
       <p className="home-source">
-        A demo with six prepared requests. The prices are real, from Kraken,
-        Polymarket and five futures exchanges on {SNAPSHOT_DATE}.
+        A demo with six prepared requests
+        <span className="home-wide">, and panes you can drag around</span>. The
+        prices are real, from Kraken, Polymarket and five futures exchanges on{' '}
+        {SNAPSHOT_DATE}.
       </p>
     </>
   )

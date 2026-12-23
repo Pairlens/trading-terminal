@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Tiles and panes that change places: src/lib/moving-tiles.ts. The page's own
+   grid names its places `a`, `b`, `c` and so on. */
+@layer page {
+  .moving {
+    position: relative;
+    isolation: isolate;
+  }
+  .moving > [data-tile],
+  .moving-gap {
+    grid-area: var(--place);
+  }
+  .moving > [data-tile] {
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+    transition:
+      filter var(--time-move),
+      background-color var(--time-move);
+  }
+  .moving [data-grip] {
+    cursor: grab;
+    /* A finger on the handle moves the tile, not the page. */
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+  .moving[data-moving] {
+    z-index: 1;
+    cursor: grabbing;
+  }
+  .moving[data-moving] * {
+    cursor: grabbing;
+  }
+  .moving[data-moving] > [data-tile]:not([data-lifted]) {
+    /* Not see-through: they pass over each other. */
+    filter: brightness(0.45);
+  }
+  .moving > [data-lifted] {
+    z-index: 4;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  /* It stays until the tile has landed on it. Out of the flow, it never makes a
+     place of its own where the grid does not have one. */
+  .moving-gap {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radius-tile);
+    background: var(--field-iris);
+    visibility: hidden;
+    transition: visibility 0s 0.2s;
+  }
+  .moving[data-moving] > .moving-gap {
+    visibility: visible;
+    transition: none;
+  }
+}

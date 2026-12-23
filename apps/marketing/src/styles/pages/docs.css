@@ -381,9 +381,10 @@
 
   .docs-aside {
     position: sticky;
-    top: 96px;
+    top: calc(96px + var(--bar-back));
     align-self: start;
-    max-height: calc(100dvh - 120px);
+    max-height: calc(100dvh - 120px - var(--bar-back));
+    transition: top var(--time-switch) var(--ease-settle);
     overflow-y: auto;
     scrollbar-width: none;
   }

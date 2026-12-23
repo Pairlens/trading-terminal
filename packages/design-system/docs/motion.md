@@ -22,7 +22,13 @@ Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) 
 
 A scroll is a hand too. The receipt comes out of its printer as fast as the page is scrolled, first line first, so nobody misses the start and nobody waits for the end. Do this with `position: sticky`, not with a scroll listener: a phone draws it without a hitch, and it is simply all there for a reader who asked for less motion. One per page.
 
-The top bar is the other thing a scroll moves, on phones and tablets. It leaves with the page, slides back in as soon as the reader scrolls up a little, and slides out when they go on. Whatever sticks to the top of a page adds `var(--bar-back)` to its `top`, so the bar never covers it.
+The top bar is the other thing a scroll moves, on every screen. It leaves with the page, slides back in as soon as the reader scrolls up a little, and slides out when they go on. The main button of the site is in it, so the way into the terminal is never more than a small scroll away. On Home that button also stands next to the first words. It is one button for the reader: when the hero comes back into sight it flies out of the bar into its place there, instead of one disappearing and another being there already. Whatever sticks to the top of a page adds `var(--bar-back)` to its `top`, so the bar never covers it.
+
+## What is moved by hand
+
+A tile or a pane that is picked up shrinks into the hand, leans a little with the movement, and hangs from the spot where it was grabbed. The rest goes dark. A solid iris gap shows where it will land, at its final size, and the tile that was there slides out of the way with `--ease-settle` at once, before anything is let go. Letting go lands it with `--ease-drop` and the tiles around it give a small nudge. Escape sends everything back.
+
+Size changes for real, never with a scale, so words do not stretch. Two handles pressed one after the other move the same tiles with the same movement, and so do the arrow keys. `apps/marketing/src/lib/moving-tiles.ts` does all of this for Home.
 
 ## What may move on its own
 
