@@ -91,7 +91,8 @@ export interface MarketingAnalyticsEvents {
     label: string
     location: NavLocation
   }
-  mobile_nav_opened: Record<string, never>
+  /** `scroll`: from the bar that comes back when somebody scrolls up. */
+  mobile_nav_opened: { from: 'top' | 'scroll' }
   docs_drawer_opened: Record<string, never>
   /** The cookie gate was answered. The durable consent record is PostHog's
    * own; this is the funnel view of it. */
@@ -309,7 +310,10 @@ function onActivate(target: Element) {
   if (summary) {
     const details = summary.closest('details')
     if (!details || details.open) return
-    if (details.matches('.pds-menu')) track('mobile_nav_opened')
+    if (details.matches('.pds-menu')) {
+      const back = details.closest('[data-bar]')
+      track('mobile_nav_opened', { from: back ? 'scroll' : 'top' })
+    }
     if (details.matches('.pds-faq-item')) {
       track('faq_opened', { question: trim(summary.textContent, 90) })
     }

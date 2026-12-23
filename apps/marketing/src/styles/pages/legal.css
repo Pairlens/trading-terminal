@@ -29,9 +29,10 @@
   }
   .legal-side {
     position: sticky;
-    top: 24px;
+    top: calc(24px + var(--bar-back));
     align-self: start;
-    max-height: calc(100dvh - 48px);
+    max-height: calc(100dvh - 48px - var(--bar-back));
+    transition: top var(--time-switch) var(--ease-settle);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
