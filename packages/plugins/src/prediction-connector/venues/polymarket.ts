@@ -219,10 +219,15 @@ const POLYMARKET_UPDOWN_SERIES: Array<UpDownSeriesSpec> = (
  * asked for — with `series_slug` riding along in the params gamma forwards
  * verbatim.
  *
- * Ordering stays the listing default (24 h volume) rather than newest. The
- * window that is TRADING is the busiest one by a wide margin, so volume puts
- * it on the first page; ordering by start date would return the furthest-out
- * placeholders and leave the live contract off the board entirely.
+ * Ordered by end date from now on, so the first row is the window that is
+ * trading. The listing default is volume, which finds the busy window except
+ * just after the hour, when the new one has none yet: on 2026-12-23 XRP's sat
+ * behind tomorrow's placeholders until six minutes past, and the board showed
+ * one of those.
+ *
+ * The cutoff also keeps every poll a new address, and that is load-bearing.
+ * Gamma marks its answers cacheable for five minutes, so a browser repeating
+ * one address reads its own cache and shows five-minute-old odds as fresh.
  */
 export async function fetchPolymarketUpDownSeries(
   exchange: PredictionExchangeLike,
@@ -244,6 +249,9 @@ export async function fetchPolymarketUpDownSeries(
     ...spec.scope,
     limit,
     status: 'active',
+    order: 'endDate',
+    ascending: true,
+    end_date_min: new Date().toISOString(),
   })
   if (!exchange.markets) {
     exchange.markets = exchange.createSafeDictionary?.() ?? {}

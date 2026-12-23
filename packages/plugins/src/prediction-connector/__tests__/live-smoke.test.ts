@@ -233,6 +233,8 @@ describe.skipIf(!LIVE)('live prediction venues', () => {
         )?.upDown
         expect(live, `${label} has an open window`).toBeDefined()
         expect(live!.settlementSource, label).toBe(spec.settlementSource)
+        // Not a placeholder for a window that opens tomorrow.
+        expect(live!.opensMs, `${label} is trading`).toBeLessThan(Date.now())
         // The opening price lands about two minutes in; ten allows for a slow one.
         if (Date.now() - live!.opensMs > 10 * 60_000) {
           expect(live!.referenceBasis, `${label} price to beat`).toBe('venue')

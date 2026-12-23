@@ -17,7 +17,7 @@
  *  - A gamma listing ordered by volume returns windows that settled months
  *    ago, so the clock is what decides whether a row is live.
  */
-import { describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it, setSystemTime } from 'bun:test'
 
 import {
   UPDOWN_SERIES_LIMIT,
@@ -26,13 +26,17 @@ import {
   sideOf,
 } from '../crypto-updown'
 import { kalshiPredictionVenue } from '../venues/kalshi'
-import { polymarketPredictionVenue } from '../venues/polymarket'
+import {
+  fetchPolymarketUpDownSeries,
+  polymarketPredictionVenue,
+} from '../venues/polymarket'
+import type { PredictionExchangeLike } from '../types'
 import type { UpDownSeriesSpec } from '../crypto-updown'
 import type { PredictionEventSummary } from '@pairlens/shared/instrument-types'
 
 const KALSHI_SPEC: UpDownSeriesSpec = {
   asset: 'BTC',
-  spotPair: 'BTC-USDT',
+  spotPair: 'BTC-USD',
   horizon: '15m',
   settlementSource: 'CF Benchmarks RTI',
   scope: { series_ticker: 'KXBTC15M' },
@@ -322,7 +326,7 @@ describe('openWindows', () => {
 
   it('drops a settled window gamma still lists as active', () => {
     const now = 1787187600000
-    // The May window that volume ordering keeps returning three months on.
+    // A May window, still listed three months on.
     const rows = openWindows(
       [at(now - 86_400_000, 'stale'), at(now + 60_000, 'live')],
       now,
@@ -337,6 +341,46 @@ describe('openWindows', () => {
       now,
     )
     expect(rows.map((r) => r.id)).toEqual(['first', 'second', 'third'])
+  })
+})
+
+describe('fetchPolymarketUpDownSeries', () => {
+  const asked: Array<Record<string, unknown>> = []
+  const exchange = {
+    fetchRawEventsList: (params: Record<string, unknown>) => {
+      asked.push(params)
+      return Promise.resolve([])
+    },
+    parseEventToMarkets: () => [],
+    parseEvent: () => ({}),
+  } as unknown as PredictionExchangeLike
+
+  afterEach(() => {
+    asked.length = 0
+    setSystemTime()
+  })
+
+  it('asks for what ends next, not for what has traded most', async () => {
+    // Volume left XRP's new hourly window behind tomorrow's placeholders for
+    // six minutes after the hour, so the board showed one of those.
+    setSystemTime(new Date('2026-12-23T14:00:01.000Z'))
+    await fetchPolymarketUpDownSeries(exchange, PM_HOURLY_SPEC, 8)
+    expect(asked[0]).toMatchObject({
+      series_slug: 'btc-up-or-down-hourly',
+      status: 'active',
+      limit: 8,
+      order: 'endDate',
+      ascending: true,
+      end_date_min: '2026-12-23T14:00:01.000Z',
+    })
+  })
+
+  it('never repeats a request, so a browser cannot answer it from cache', async () => {
+    setSystemTime(new Date('2026-12-23T14:00:01.000Z'))
+    await fetchPolymarketUpDownSeries(exchange, PM_HOURLY_SPEC, 8)
+    setSystemTime(new Date('2026-12-23T14:00:31.000Z'))
+    await fetchPolymarketUpDownSeries(exchange, PM_HOURLY_SPEC, 8)
+    expect(asked[1]).not.toEqual(asked[0])
   })
 })
 
@@ -355,6 +399,8 @@ describe('the declared slates', () => {
       expect(spec.windowMs).toBe(15 * 60_000)
       // The hourly 'Directional' series are ladders — see the venue file.
       expect(String(spec.scope['series_ticker'])).toMatch(/15M$/)
+      // Dollars, like the index it settles on.
+      expect(spec.spotPair).toBe(`${spec.asset}-USD`)
     }
   })
 
