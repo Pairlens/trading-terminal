@@ -10,6 +10,7 @@ import type {
 import { appServerUrl } from '@/lib/api'
 import { isStandalone } from '@/lib/platform'
 import {
+  canHandOffSignUp,
   getReferralCode,
   handsOffSignUps,
   signUpHandOffUrl,
@@ -27,11 +28,13 @@ import {
 //      keep the most recently served links instead of regressing)
 //   3. Baked-in untagged public signup pages (first run, nothing cached)
 //
-// The desktop app asks for none of this. It opens a page of the hosted terminal
-// that does, in the browser that knows the affiliate (see lib/referral.ts).
+// The desktop app opens a page of the hosted terminal instead, in the browser
+// that knows the affiliate (see lib/referral.ts), but only while that page is
+// known to answer. Until then, and whenever it stops, it uses the links above.
 // ---------------------------------------------------------------------------
 
 const HANDS_OFF = handsOffSignUps({ isDesktop: isStandalone, appServerUrl })
+const HAND_OFF_CHECK_MS = 60 * 1000
 const REFETCH_INTERVAL_MS = 60 * 60 * 1000
 const CACHE_KEY = 'pairlens.affiliate-links'
 
@@ -91,7 +94,6 @@ export function useAffiliateLinks(): {
   const { data } = useQuery({
     queryKey: ['affiliate-links', ref],
     queryFn: () => fetchAffiliateLinks(ref),
-    enabled: !HANDS_OFF,
     // Show the last-known-good links immediately while (re)fetching
     placeholderData: () => readCachedLinks(ref) ?? undefined,
     staleTime: REFETCH_INTERVAL_MS,
@@ -99,6 +101,14 @@ export function useAffiliateLinks(): {
     refetchInterval: REFETCH_INTERVAL_MS,
     refetchIntervalInBackground: true,
     retry: 1,
+  })
+  const { data: handOff = false } = useQuery({
+    queryKey: ['sign-up-hand-off'],
+    queryFn: canHandOffSignUp,
+    enabled: HANDS_OFF,
+    staleTime: HAND_OFF_CHECK_MS,
+    refetchInterval: HAND_OFF_CHECK_MS,
+    refetchOnWindowFocus: true,
   })
 
   const links =
@@ -108,7 +118,7 @@ export function useAffiliateLinks(): {
     getSignupUrl: (venue: string) => {
       const link = links[venue]
       if (!link) return null
-      return HANDS_OFF ? signUpHandOffUrl(venue) : link.url
+      return handOff ? signUpHandOffUrl(venue) : link.url
     },
   }
 }

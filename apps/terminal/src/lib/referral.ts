@@ -13,13 +13,15 @@
 // keeps the code in storage of its own. But a venue's sign-up page opens in
 // that same browser, so the desktop app does not need the code. It opens
 // `public/go.html` on the hosted terminal, the origin that holds the code, and
-// that page resolves the link and moves on to the venue.
+// that page resolves the link and moves on to the venue. The app never depends
+// on that page: while it does not answer, sign-ups go straight to the venue.
 // ---------------------------------------------------------------------------
 
 import { AFFILIATE_CODE_PATTERN } from '@pairlens/shared/affiliates'
 import { PAIRLENS_CLOUD_APP_SERVER } from '@/lib/sign-in-check/config'
 
 const STORAGE_KEY = 'pairlens.referral-code'
+const HOSTED_TERMINAL = 'https://terminal.pairlens.finance'
 
 export function getReferralCode(): string | null {
   if (typeof window === 'undefined') return null
@@ -65,5 +67,25 @@ export function handsOffSignUps(build: {
 
 /** What such a build opens instead of the venue's own page. */
 export function signUpHandOffUrl(venue: string): string {
-  return `https://terminal.pairlens.finance/go.html?venue=${encodeURIComponent(venue)}`
+  return `${HOSTED_TERMINAL}/go.html?venue=${encodeURIComponent(venue)}`
+}
+
+/**
+ * Whether the hosted terminal can take a sign-up right now. Asks for the script
+ * that does the work rather than the page: the hosted terminal answers 200 with
+ * its own shell for a file it does not have, and only the type tells the two
+ * apart.
+ */
+export async function canHandOffSignUp(): Promise<boolean> {
+  try {
+    const response = await fetch(`${HOSTED_TERMINAL}/go.js`, {
+      method: 'HEAD',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000),
+    })
+    const type = response.headers.get('content-type') ?? ''
+    return response.ok && type.includes('javascript')
+  } catch {
+    return false
+  }
 }

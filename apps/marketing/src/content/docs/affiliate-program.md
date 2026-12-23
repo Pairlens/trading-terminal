@@ -65,7 +65,7 @@ first affiliate link somebody opens is the one that stays.
 
 It is the browser that remembers your link. The desktop app opens every signup
 page in the computer's default browser, and your code is added there. That sets
-two limits:
+three limits:
 
 - **One browser at a time.** A link opened on a phone counts on that phone, and
   not on the same person's laptop. On a computer, the desktop app goes by the
@@ -73,6 +73,9 @@ two limits:
 - **As long as that browser remembers.** Clearing its data clears the link.
   Safari does that by itself after seven days of use without a visit to the
   terminal.
+- **While our web terminal answers.** The desktop app does not depend on it. If
+  it is down, the app opens the exchange's own signup page instead, and that one
+  signup does not carry your code.
 
 ## What we keep
 

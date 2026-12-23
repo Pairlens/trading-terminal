@@ -15,12 +15,18 @@ import {
   defaultAffiliateLinks,
 } from '@pairlens/shared/affiliates'
 
-import { captureReferral, handsOffSignUps, signUpHandOffUrl } from '../referral'
+import {
+  canHandOffSignUp,
+  captureReferral,
+  handsOffSignUps,
+  signUpHandOffUrl,
+} from '../referral'
 
 const PUBLIC_DIR = join(import.meta.dir, '..', '..', '..', 'public')
 const SOURCE = readFileSync(join(PUBLIC_DIR, 'go.js'), 'utf8')
 
 const originalWindow = globalThis.window
+const originalFetch = globalThis.fetch
 let stored: Map<string, string>
 
 /** The browser on somebody's computer, at the address it just opened. */
@@ -85,6 +91,7 @@ beforeEach(() => {
 
 afterEach(() => {
   globalThis.window = originalWindow
+  globalThis.fetch = originalFetch
 })
 
 describe('a sign-up from the desktop app', () => {
@@ -160,4 +167,24 @@ test('only the desktop app on Pairlens Cloud leaves sign-ups to the browser', ()
   expect(on(false, cloud)).toBe(false)
   expect(on(true, own)).toBe(false)
   expect(on(true, '')).toBe(false)
+})
+
+test('a sign-up is handed off only while the hosted terminal can take it', async () => {
+  const file =
+    (type: string, status = 200) =>
+    () =>
+      Promise.resolve(
+        new Response(null, { status, headers: { 'content-type': type } }),
+      )
+  const canHandOff = (answer: () => Promise<Response>) => {
+    globalThis.fetch = answer as unknown as typeof fetch
+    return canHandOffSignUp()
+  }
+
+  expect(await canHandOff(file('application/javascript'))).toBe(true)
+  // Down, unreachable, or a deployment from before go.js, which answers any
+  // address with the terminal itself.
+  expect(await canHandOff(file('application/javascript', 503))).toBe(false)
+  expect(await canHandOff(() => Promise.reject(new TypeError()))).toBe(false)
+  expect(await canHandOff(file('text/html; charset=utf-8'))).toBe(false)
 })
