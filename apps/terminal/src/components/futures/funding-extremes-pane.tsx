@@ -182,7 +182,7 @@ export function FundingExtremesPane() {
 
 /** One list, in as many columns as the pane has room for. */
 const EXTREMES_GRID =
-  'grid content-start gap-x-8 @min-[620px]/pane:grid-cols-2 @min-[960px]/pane:grid-cols-3'
+  'grid grid-cols-[minmax(0,1fr)] content-start gap-x-8 @min-[620px]/pane:grid-cols-2 @min-[960px]/pane:grid-cols-3'
 
 function ExtremeRow({
   entry,
@@ -210,7 +210,7 @@ function ExtremeRow({
       type="button"
     >
       <span className="flex items-baseline gap-2">
-        <span className="truncate font-display text-[17px] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground">
+        <span className="max-w-[60%] shrink-0 truncate font-display text-[17px] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground">
           {base}
         </span>
         <span className="min-w-0 truncate">

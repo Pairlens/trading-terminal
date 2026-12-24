@@ -151,7 +151,7 @@ export function PanesToolbar() {
             }
           >
             <Columns3 className="size-3.5" />
-            {t('layout.panes')}
+            <span className="max-lg:hidden">{t('layout.panes')}</span>
             <ShortcutHint keys={shortcut} />
           </TooltipTrigger>
           <TooltipContent>

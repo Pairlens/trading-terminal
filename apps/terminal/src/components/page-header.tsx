@@ -12,9 +12,9 @@ import {
 import type { ReactNode } from 'react'
 
 import {
+  HEADER_ACTIONS,
   HEADER_BAR,
   HEADER_CHIP_MUTED,
-  HEADER_GROUP,
 } from '@/components/chrome/header-chrome'
 import { FullscreenToggleButton } from '@/components/fullscreen-toggle'
 import { useOmniSearch } from '@/components/omni-search/omni-search-provider'
@@ -37,7 +37,7 @@ export function PageHeader({ children, actions }: PageHeaderProps) {
       {children}
       <div className="min-w-0 flex-1" />
       {actions}
-      <div className={HEADER_GROUP}>
+      <div className={HEADER_ACTIONS}>
         <Tooltip>
           <TooltipTrigger
             render={
@@ -54,7 +54,11 @@ export function PageHeader({ children, actions }: PageHeaderProps) {
             {/* The word goes before the keys do: everyone who uses the search
                 uses the chord, and the bar has instruments to show. */}
             <span className="max-xl:hidden">{t('search.short')}</span>
-            {searchShortcut ? <Kbd>{searchShortcut}</Kbd> : null}
+            {searchShortcut ? (
+              <span className="contents max-lg:hidden">
+                <Kbd>{searchShortcut}</Kbd>
+              </span>
+            ) : null}
           </TooltipTrigger>
           <TooltipContent>{t('search.placeholder')}</TooltipContent>
         </Tooltip>
