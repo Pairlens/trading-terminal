@@ -22,10 +22,6 @@ type SignInDialogProps = {
   children: React.ReactNode
 }
 
-// A note on focus: this dialog can open above a vaul bottom sheet whose stray
-// Radix focus trap steals carets (vaul 1.1.2 never forwards `modal={false}`).
-// The release lives in the shared `DialogContent` itself now — see
-// packages/ui/src/lib/use-release-sheet-focus-traps.ts for the full account.
 export function SignInDialog({ children }: SignInDialogProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)

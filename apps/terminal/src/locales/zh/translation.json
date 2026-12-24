@@ -711,109 +711,59 @@
     "referenceApproxTooltip": "按 {{source}} 结算。≈ 表示窗口开启时从现货价格读取的估算值，在平台公布其自身数值之前显示。"
   },
   "onboarding": {
-    "phase": {
-      "ready": "已就绪"
-    },
     "nav": {
       "back": "返回",
       "begin": "开始设置",
       "continue": "继续",
       "accept": "接受并继续",
       "enter": "进入 Pairlens",
-      "selectHint": "选择一个选项以继续",
       "skip": "跳过导览"
     },
     "welcome": {
-      "eyebrow": "欢迎",
       "title": "认识 Pairlens",
-      "sub": "AI 原生的现货交易终端：私密、本地、完全属于你。让我们用一分钟左右完成设置。",
-      "label": "欢迎"
+      "sub": "AI 原生的现货交易终端：私密、本地、完全属于你。让我们用一分钟左右完成设置。"
     },
     "oneTerminal": {
-      "eyebrow": "为什么选择 Pairlens",
       "title": "一个终端，覆盖所有市场。",
-      "sub": "并肩交易中心化和链上现货，由一个 AI 助手实时解读每个行情。",
-      "points": {
-        "0": "中心化现货：OKX、Binance、Coinbase",
-        "1": "链上 DEX 兑换,智能路由",
-        "2": "美股与 ETF"
-      },
-      "label": "为什么选择 Pairlens"
+      "sub": "并肩交易中心化和链上现货，由一个 AI 助手实时解读每个行情。"
     },
     "language": {
-      "status": "设置你的语言",
       "title": "选择你的语言",
-      "sub": "你可以随时在设置中更改。",
-      "label": "语言"
+      "sub": "你可以随时在设置中更改。"
     },
     "country": {
-      "status": "调整区域路由",
       "title": "你在哪个国家交易？",
       "sub": "部分交易所有地区限制或使用独立的区域接入点。这个选择让连接器指向正确的接入点。",
       "searchPlaceholder": "搜索国家……",
       "noResults": "没有匹配的国家",
-      "global": "不愿透露",
-      "globalSub": "不推荐：使用全局接入点和默认设置",
-      "label": "国家",
-      "localNote": "仅保存在本设备上，绝不会发送到 Pairlens 服务器。",
-      "globalConfirm": {
-        "title": "不设置位置就继续？",
-        "body": "未设置国家时，订单和行情数据将使用全局接入点。在有地区限制的交易所上，部分功能可能无法使用，交易可能无法执行。建议设置你的位置。它仅保存在本设备上。",
-        "ack": "我了解不配置位置可能带来的后果",
-        "cancel": "选择国家",
-        "confirm": "不设置位置并继续"
-      }
+      "localNote": "仅保存在本设备上，绝不会发送到 Pairlens 服务器。"
     },
     "privacy": {
-      "eyebrow": "设计上就注重隐私",
       "title": "你的密钥,你的设备,仅此而已。",
       "sub": "Pairlens 本地优先运行。你的凭证和数据都保留在这台设备上，绝不会上传到我们的服务器。",
       "points": {
-        "0": "密钥和余额永不离开这台设备",
-        "1": "非托管：Pairlens 无法转移你的资金",
-        "2": "无需邮箱,无需 KYC 即可开始"
+        "1": "非托管：Pairlens 无法转移你的资金"
       },
       "scene": {
         "device": "留在这台设备上",
         "servers": "我们的服务器",
         "never": "永不"
-      },
-      "label": "隐私"
+      }
     },
     "currency": {
-      "status": "设置你的计价货币",
       "title": "选择你的基础货币",
-      "sub": "余额、盈亏和报价都将以此显示。",
-      "label": "货币"
+      "sub": "余额、盈亏和报价都将以此显示。"
     },
     "routing": {
-      "eyebrow": "直连路由",
       "title": "直达交易所。",
       "sub": "连接你已经在用的交易场所。订单直接路由到它们：没有中间人,没有托管,不出售订单流。",
-      "points": {
-        "0": "订单直接发送到你连接的交易场所",
-        "1": "我们绝不托管你的资产",
-        "2": "我们绝不出售你的订单流"
-      },
       "scene": {
-        "middleman": "没有中间人",
         "device": "你的设备"
-      },
-      "label": "路由"
+      }
     },
     "copilot": {
-      "eyebrow": "你的助手",
       "title": "一个遵守你规则的助手。",
-      "sub": "它替你读盘，且绝不逾越你设定的界限。",
-      "points": {
-        "0": "监视你所有市场中的信号",
-        "1": "对每个行情做出批准、拦截或标记",
-        "2": "遵守你设定的风控边界"
-      },
-      "scene": {
-        "guardrail": "你的风险限额"
-      },
-      "label": "助手"
+      "sub": "它替你读盘，且绝不逾越你设定的界限。"
     },
     "themeStep": {
       "status": "调整亮度",
@@ -826,7 +776,6 @@
       "label": "主题"
     },
     "legal": {
-      "status": "开始之前",
       "title": "需要确认的几件事",
       "sub": "Pairlens 是用于交易股票和加密货币的工具。请逐条确认后继续。",
       "items": {
@@ -839,22 +788,11 @@
         "6": "Pairlens 在设计上不会备份我的 API 密钥或钱包。备份完全由我自己负责,Pairlens 无法找回丢失的资金，尤其是加密钱包。",
         "7": "Pairlens 目前处于早期预览版(测试版),可能存在错误,按“现状”提供,不附带任何担保或责任。我会报告发现的问题。"
       },
-      "hintFirst": "全部四项确认后继续",
-      "hintSecond": "全部四项确认后完成",
-      "firstSet": "第一组",
-      "acknowledged": "已确认",
-      "label": "确认"
+      "acknowledged": "已确认"
     },
     "workspaces": {
-      "eyebrow": "完全可定制",
       "title": "你的终端,你的布局。",
-      "sub": "工作区完全可定制：打造你想要的体验,想建多少个都可以,从简洁的入门视图到全功能的专业面板。",
-      "points": {
-        "0": "按你的方式排列图表、订单簿和面板",
-        "1": "创建任意数量的工作区",
-        "2": "新手用简洁视图，专业玩家用全功能桌面"
-      },
-      "label": "工作区"
+      "sub": "工作区完全可定制：打造你想要的体验,想建多少个都可以,从简洁的入门视图到全功能的专业面板。"
     },
     "analytics": {
       "status": "你的数据,你做主",
@@ -871,11 +809,9 @@
         }
       },
       "on": "已分享",
-      "off": "关闭",
-      "label": "分析"
+      "off": "关闭"
     },
     "account": {
-      "status": "最后一步",
       "title": "保持同步？",
       "sub": "可选：前面你看到的一切无需账户即可使用。账户会带来跨设备同步和社区工作区。你的密钥始终留在这台设备上。",
       "benefits": {
@@ -894,13 +830,9 @@
       },
       "create": "创建账户",
       "skip": "跳过：一切保留在本设备上",
-      "signedIn": "已以 {{email}} 登录",
-      "label": "账户",
-      "otpSendFailed": "验证码发送失败",
-      "signInFailed": "登录失败"
+      "signedIn": "已以 {{email}} 登录"
     },
     "summary": {
-      "eyebrow": "已就绪",
       "title": "你的 Pairlens 已就绪",
       "sub": "已按你的选择完成设置，所有底层配置均已就绪。",
       "labels": {
@@ -910,13 +842,7 @@
         "theme": "主题",
         "palette": "配色",
         "analytics": "分析"
-      },
-      "label": "已就绪"
-    },
-    "splash": {
-      "eyebrow": "欢迎加入",
-      "title": "欢迎使用 Pairlens",
-      "sub": "私密、本地,且已按你的交易方式调优。你的终端已就绪。"
+      }
     }
   },
   "onchainTrades": {
@@ -1288,42 +1214,6 @@
         "title": "你的机器,你的密钥",
         "description": "机器人在这里运行,不在我们的服务器上,你的 API 密钥也不会离开这台电脑。让它保持唤醒并开着 Pairlens;想让哪个机器人停下,随时关掉就行。"
       }
-    },
-    "scenes": {
-      "topMover": "涨跌幅榜首 · {{pair}} {{delta}}",
-      "watchlistCount": "自选列表 · {{count}}",
-      "signalBreakout": "突破",
-      "signalPullbackForming": "回调形成中",
-      "onClose": "收盘时",
-      "crossedAbovePrice": "向上突破 {{price}}",
-      "conditionCrossesAbove": "向上突破",
-      "notifyMeDesktopInApp": "通知我：桌面 + 应用内",
-      "nodeTrigger": "触发器",
-      "nodeSignalLabel": "信号:{{signal}}",
-      "nodeCondition": "条件",
-      "nodeVolumeAboveAvg": "成交量 > 均量",
-      "nodeAction": "动作",
-      "nodeAlertAndJournal": "提醒 + 记录",
-      "runBreakoutWatcher": "突破监控",
-      "runDcaBuyer": "定投买入",
-      "runStopLossGuard": "止损守护",
-      "ranAt": "{{time}} · 已运行",
-      "runsLocally": "在本地运行",
-      "storedOnDevice": "保存在本设备，绝不上传我们的服务器",
-      "osKeychain": "系统钥匙串",
-      "pluginKindMarketData": "市场数据",
-      "pluginKindTheme": "主题",
-      "pluginKindAutomation": "自动化",
-      "sandboxedByDefault": "默认在沙盒中运行",
-      "signedVerified": "已签名并通过验证",
-      "networkAccessApproveHost": "网络访问：由你逐一批准每个主机",
-      "copiedToWorkspaces": "已复制到你的工作区",
-      "statNet": "净收益",
-      "statMaxDd": "最大回撤",
-      "sameCodeGoesLive": "实盘运行的是同一套代码",
-      "runsOnYourMachine": "在你的设备上运行，请让它保持唤醒",
-      "botMeanReversion": "均值回归",
-      "chainWallet": "{{chain}} 钱包"
     }
   },
   "common": {
@@ -1352,7 +1242,6 @@
     "ordersLockedRiskLimit": "由于触发风险限额,订单已被锁定。请在设置 > 风险管理中解锁。",
     "buyOrdersLockedRiskLimit": "由于触发风险限额,买单已被锁定。请在设置 > 风险管理中解锁。",
     "positionSizeExceeded": "订单因风险限额被阻止:该仓位占投资组合的 {{ratioPct}}%,超过了你设置的 {{maxPositionSize}}% 上限。请在设置 > 风险管理中调整。",
-    "startFromTemplate": "从模板开始",
     "chips": {
       "osNotification": "系统通知",
       "toastPlusOs": "提示 + 系统通知",
@@ -1600,7 +1489,6 @@
       "official": "Pairlens 官方注册表",
       "recommended": "推荐",
       "custom": "自定义注册表",
-      "thirdPartyWarningTitle": "第三方注册表警告",
       "thirdPartyWarningDescription": "第三方注册表未经 Pairlens 验证。来自未验证来源的插件可能包含不安全或恶意代码。请仅使用你信任的注册表。",
       "thirdPartyAcknowledge": "我理解第三方注册表可能包含未经验证的插件,并接受由此产生的风险。",
       "invalidUrl": "请输入有效的网址(例如 https://registry.example.com)。",
@@ -1697,16 +1585,6 @@
       "title": "显示货币",
       "description": "选择用于显示投资组合价值和余额的货币。"
     },
-    "connection": {
-      "title": "市场数据连接",
-      "description": "市场数据通过已安装的连接器插件直接从交易所流式传输，没有中间服务器。",
-      "status": {
-        "connected": "已连接",
-        "connecting": "连接中……",
-        "disconnected": "已断开",
-        "error": "连接错误"
-      }
-    },
     "region": {
       "title": "国家",
       "description": "选择你的国家,以便市场连接器将 API 请求路由到正确的区域端点。每个交易所插件都会根据你的位置确定最佳服务器。",
@@ -1723,9 +1601,7 @@
       "unlockOrders": "解锁订单",
       "riskLimits": "风险限额",
       "riskLimitsDescription": "设置阈值,并选择每个限额被触发时的处理方式。",
-      "maxDailyLoss": "最大日亏损(%)",
       "maxDailyLossDescription": "在重置窗口内可接受的最大亏损百分比。",
-      "maxPositionSize": "最大仓位(%)",
       "maxPositionSizeDescription": "单个仓位占投资组合的最大百分比。",
       "maxDailyTrades": "最大交易次数",
       "maxDailyTradesDescription": "在重置窗口内允许的最大交易次数。",
@@ -1740,7 +1616,6 @@
       "intervalDaily": "每天",
       "intervalWeekly": "每周",
       "timeRemaining": "{{time}} 后重置",
-      "currentState": "当前窗口",
       "dailyPnl": "盈亏",
       "dailyTradeCount": "交易次数",
       "windowStart": "窗口开始时间",
@@ -1818,7 +1693,6 @@
       "recording": "请按下一组按键",
       "stopRecording": "停止",
       "unbound": "未绑定",
-      "customized": "自定义",
       "conflictsTitle": "快捷键冲突",
       "conflictsDescription": "这些组合对应多个命令，只有列表中的第一个会生效。",
       "conflictWith": "也绑定到 {{commands}}",
@@ -1942,7 +1816,6 @@
       "protectsBrowser": "此版本把校验信息放在浏览器存储中。清除站点数据会一并移除锁定。桌面应用才是它应有的归宿。",
       "lockNowTitle": "立即锁定",
       "lockNowDescription": "关闭设置并立刻锁定终端。",
-      "lockNow": "锁定",
       "resetButton": "重置并清除",
       "resetConfirmTitle": "清除这台设备？",
       "resetConfirmBody": "这会清除这台电脑上的所有交易所 API 密钥、钱包密钥、工作区、图表布局和聊天记录。无法撤销，也没有密码找回。如果你已登录，云端同步的设置会在再次登录后回来，但 API 密钥和钱包密钥永远不会，因为它们只保存在这里。",
@@ -2279,15 +2152,12 @@
       "local": "密钥保留在本设备",
       "optional": "始终可选"
     },
-    "codeSent": "验证码已发送至 {{email}}。请查看你的收件箱。",
     "verifyDescription": "输入发送至以下地址的验证码",
     "wrongEmail": "邮箱错了？",
     "changeIt": "更改",
     "resendCode": "重新发送验证码",
     "resendCodeTimer": "重新发送验证码({{seconds}}秒)",
     "signingIn": "正在登录……",
-    "codeRequired": "请输入验证码",
-    "emailRequired": "请输入邮箱",
     "dialogDescription": "登录以使用此功能",
     "emailPlaceholder": "you@example.com",
     "check": {
@@ -2338,7 +2208,6 @@
     "title": "AI 助手",
     "buildWithAi": "用 AI 构建",
     "buildWithAiHint": "描述一下，助手来写",
-    "recommended": "推荐",
     "questionHint": "选一个，或在下方输入你自己的答案。",
     "questionHintOpen": "在下方输入你的答案。",
     "youAnswered": "你选择了：{{answer}}",
@@ -2463,8 +2332,6 @@
       "technical": "技术型",
       "technicalDescription": "数据驱动,评论极简"
     },
-    "orderTypeMarket": "Market",
-    "orderTypeLimit": "Limit",
     "orderPlacedPaper": "模拟订单已提交",
     "orderPlaced": "订单已提交",
     "autoApprovedNote": "已自动批准({{mode}} · 已开启不再询问)",
@@ -2717,7 +2584,6 @@
   },
   "botsPage": {
     "loading": "正在加载机器人…",
-    "summary": "已部署 {{total}} 个 · 运行中 {{running}} 个",
     "sidebarTitle": "机器人",
     "sidebarEmpty": "还没有机器人。",
     "botActions": "机器人操作",
@@ -2740,7 +2606,6 @@
     "templateRsiReversion": "在超卖回调时买入，但仅限价格仍站在长期趋势之上。",
     "templateBreakout": "在放量突破通道时进场，并用移动止损跟随行情。",
     "templateFailed": "无法准备该策略",
-    "pickBot": "在左侧选择一个机器人即可打开。",
     "modePaper": "模拟",
     "modeLive": "实盘",
     "statusRunning": "运行中",
@@ -2748,16 +2613,11 @@
     "statusStopped": "已停止",
     "statusError": "错误",
     "statusHalted": "已被风控停止",
-    "position": "仓位",
     "flat": "无仓位",
     "sideLong": "多头",
     "sideShort": "空头",
-    "unrealized": "未实现",
     "realized": "已实现",
-    "lastBar": "最新K线",
-    "lastPrice": "最新价格",
     "venue": "交易所",
-    "strategyLabel": "策略",
     "editStrategyHint": "在工作台中打开 {{name}}",
     "timeframe": "周期",
     "scriptMissing": "未找到脚本",
@@ -2768,20 +2628,13 @@
     "toggleAria": "打开或关闭 {{name}}",
     "tabTrades": "交易",
     "tabEvents": "事件",
-    "tabSettings": "设置",
     "chartPnlTitle": "已实现盈亏",
-    "chartPnlSeries": "已实现",
     "chartPnlEmpty": "还没有已实现盈亏。每笔交易平仓后,这里会画出累计值。",
     "chartVolumeTitle": "成交额",
-    "chartVolumeSeries": "成交额",
     "chartVolumeEmpty": "还没有成交。这里统计机器人跑过的计价金额,开仓和平仓都算。",
     "chartTradesTitle": "每日交易次数",
-    "chartTradesSeries": "交易次数",
     "chartTradesEmpty": "还没有平仓的交易。每根柱子统计当天平仓的交易笔数。",
-    "summaryClosed": "已平仓",
     "summaryOpen": "持仓中 {{open}} 个",
-    "summaryWinRate": "胜率",
-    "summaryWinLoss": "{{wins}}胜 · {{losses}}负",
     "summaryVolume": "成交额",
     "summaryAverage": "平均盈亏",
     "summaryBest": "最佳",
@@ -2801,43 +2654,27 @@
     "eventDetail": "详情",
     "liveTrading": "实盘交易",
     "liveTradingHint": "不再模拟成交,而是把真实订单发送到交易所。关闭此项会停止机器人。",
-    "paramsTitle": "策略输入参数",
     "deleteTitle": "删除这个机器人？",
     "deleteDescription": "此操作将永久删除“{{name}}”及其交易记录和事件日志。它在交易所持有的仓位不受影响。",
-    "createTitle": "新建机器人",
     "createBot": "创建机器人",
-    "back": "返回",
-    "next": "下一步",
-    "stepProgress": "第 {{current}}/{{total}} 步：{{title}}",
-    "strategyIntro": "机器人运行的是策略脚本：用 Python 声明何时进场、何时离场。先从下面的现成策略开始；代码归你所有，随时可以打开编辑。",
-    "stepStrategy": "策略",
-    "stepMarket": "市场",
     "stepSizing": "仓位规模",
     "stepGuards": "风控",
     "allowsShort": "可做空",
     "groupStrategies": "你的策略",
     "groupTemplates": "现成策略",
     "groupUndeployable": "还不能作为机器人运行",
-    "writeYourOwn": "用 Python 编写你自己的策略",
     "reasonIndicator": "指标：需要 strategy(...) meta 才能作为机器人运行",
     "reasonNotRun": "尚未运行：在指标与策略里打开并运行一次",
     "openIndicators": "打开指标与策略",
-    "marketHint": "机器人会按这个周期,在该交易对已收盘的K线上进行评估。",
     "sizingKind": "每次开仓的规模依据",
     "sizingPercentEquity": "权益百分比",
     "sizingFixedQuote": "固定计价金额",
     "sizingFixedBase": "固定基础资产数量",
-    "sizingValuePercent": "每次开仓百分比",
-    "sizingValueAmount": "每次开仓数量",
     "sizingHint": "策略发出开仓信号时,机器人投入的规模。",
-    "guardsDescription": "在策略之外强制执行的限额。留空表示不限制。",
-    "guardDailyLoss": "每日亏损上限(%)",
     "guardDailyLossHint": "当天已实现亏损达到权益的这一比例时,停止机器人。",
     "guardTradeCap": "每日最大交易次数",
     "guardTradeCapHint": "在滚动的 24 小时内达到这么多次开仓后,停止机器人。",
-    "guardPositionCap": "最大仓位(计价)",
     "guardPositionCapHint": "持仓名义价值不会超过这个数。",
-    "guardCooldown": "冷却K线数",
     "guardCooldownHint": "亏损平仓后,等待这么多根收盘K线再重新开仓。",
     "guardLossStreak": "最大连亏次数",
     "guardLossStreakHint": "连续出现这么多笔亏损交易后,停止机器人。",
@@ -2859,7 +2696,6 @@
     "kindIndicator": "指标",
     "kindStrategy": "策略",
     "deployAsBot": "部署为机器人",
-    "kindDraft": "草稿",
     "templatesIndicators": "指标模板",
     "templatesStrategies": "策略模板：可作为机器人运行",
     "strategyBadgeHint": "声明了开仓与平仓,因此可以回测,也可以部署为机器人。",
@@ -2867,7 +2703,6 @@
     "startFromScratch": "从零开始",
     "blankName": "新脚本",
     "sidebarEmpty": "还没有脚本：从零开始或从模板创建",
-    "entryFile": "入口",
     "entryFileHint": "入口模块：定义 meta 和 compute(ctx)",
     "fileActions": "{{file}} 的操作",
     "newFile": "新建文件",
@@ -2899,20 +2734,11 @@
     "deleteBotsDone_other": "已删除该策略和 {{count}} 个机器人。",
     "cancel": "取消",
     "save": "保存",
-    "format": "格式化",
     "formatHint": "使用 black 格式化文件",
     "unsaved": "未保存",
     "run": "运行",
     "running": "运行中……",
-    "rerun": "重新运行",
     "market": "市场",
-    "pair": "交易对",
-    "pairBase": "基础资产",
-    "pairQuote": "计价资产",
-    "pairBaseSearch": "搜索资产…",
-    "pairNoMatches": "未找到资产",
-    "pairManual": "手动输入交易对",
-    "pairPickerBack": "从列表选择",
     "timeframe": "周期",
     "paramsReset": "重置为默认值",
     "dataWindow": "数据窗口",
@@ -2927,8 +2753,6 @@
     "noCandles": "{{market}} 上的 {{pair}} 未返回任何K线数据",
     "previewEmptyTitle": "运行以预览",
     "previewEmptyDescription": "运行脚本即可在实时图表中查看效果。首次运行会启动 Python 运行时，需要几秒钟。",
-    "metaPaneOverlay": "叠加显示",
-    "metaPaneSeparate": "独立子图",
     "metaMinBars": "最少 {{count}} 根K线",
     "metaInputs": "输入参数",
     "metaSeries": "序列",
@@ -2938,7 +2762,6 @@
     "metaFills": "{{count}} 个填充",
     "metaAlerts": "{{count}} 个提醒",
     "metaRequests": "{{count}} 个数据请求",
-    "metaStrategy": "策略",
     "backtest": "回测",
     "backtestNetProfit": "净利润",
     "backtestBuyHold": "买入持有",
@@ -2980,7 +2803,6 @@
     "templateSupertrend": "一条随趋势变色的线，并在K线上标出进场标记。",
     "templateHtf": "把日线EMA画到任意周期上，直到上级K线收盘才更新。",
     "emptyFootnote": "Python 在你的浏览器本地运行，代码不会离开这台机器。策略脚本运行一次后即可部署为机器人。",
-    "pickScript": "在左侧选择一个脚本即可打开。",
     "versionHistory": "版本历史",
     "versionHistoryDescription": "每次更改都会在覆盖前为文件保存快照，因此被覆盖的内容不会真正丢失。",
     "versionHistoryEmpty": "还没有版本。下次保存时会先为当前文件保存快照。",
@@ -3071,9 +2893,7 @@
   "indicators": {
     "searchPlaceholder": "搜索指标……",
     "noResults": "未找到指标。",
-    "activeHeading": "已启用",
     "picker": {
-      "clear": "清除",
       "clearAll": "清除全部",
       "filterAll": "全部",
       "filterOverlay": "叠加",
@@ -3582,7 +3402,6 @@
     "aiResearch": "AI 与研究"
   },
   "addPaneDialog": {
-    "desktopOnly": "仅限桌面端",
     "sampleData": "示例数据，并非实时面板。",
     "alreadyOnBoard": "已在此工作区中。",
     "desktopOnlyDetail": "仅在桌面应用中可用。",
@@ -3652,8 +3471,6 @@
       "walletMissingDescription": "此面板与已连接的钱包配合使用。连接一个钱包后，其持仓、手续费和转账会显示在这里。",
       "walletSealedDescription": "你的钱包密钥在已锁定的保险库中。解锁后，此面板即可为该钱包读取和签名。",
       "connectAction": "连接 {{venue}}",
-      "compactMissingDescription": "连接一次，这个面板就会填充。密钥只留在这台设备上。",
-      "compactSealedDescription": "你的 {{venue}} 密钥在锁定的保险库里。",
       "compactConnectAction": "连接"
     },
     "paneTransition": {
@@ -3739,8 +3556,6 @@
     "dex": "DEX",
     "stocks": "股票",
     "prediction": "事件",
-    "binary": "二元",
-    "multiOutcome": "多结果",
     "spotDescription": "在交易所买入资产本身。买到的就是你的，成交即结算。",
     "perpDescription": "对价格的杠杆合约，没有到期日。多空之间支付资金费率，使其贴近现货。",
     "dexDescription": "与流动性池进行的兑换，由你自己的钱包签名。发生在哪条链上，也是你所交易的一部分。",
@@ -3754,17 +3569,12 @@
   "pluginStore": {
     "registryOffline": "插件注册表离线。仅显示已安装的插件。",
     "activated": "已启用",
-    "deactivated": "已停用",
     "operationFailed": "操作失败",
     "activatedWithConfig": "已使用新配置启用",
     "activationFailed": "启用失败",
     "desktopOnly": "仅限桌面端",
-    "browserOnly": "仅限浏览器",
-    "platformIncompatible": "该插件{{badge}},无法在此处启用。",
-    "showMore": "显示全部",
     "importPlugin": "导入插件",
     "openFolder": "打开文件夹",
-    "myPlugins": "我的插件",
     "disableCoreTitle": "禁用核心平台？",
     "disableCoreDescription": "Pairlens Core 提供图表、订单簿、市场和大多数内置面板。禁用它会隐藏这些面板,终端将几乎为空,直到你重新启用它。是否继续？",
     "disableAnyway": "仍要禁用",
@@ -3773,62 +3583,37 @@
     "buildStepScaffold": "搭建新插件脚手架",
     "buildStepBuild": "构建并打包",
     "buildStepInstall": "安装它",
-    "applied": "已应用",
     "applyTheme": "应用主题",
-    "themeActions": "主题操作",
     "useDefaultTheme": "使用默认主题",
     "author": "作者",
     "backToStore": "商店",
-    "capabilities": "能力",
     "category": "分类",
-    "communityBadge": "社区",
     "communityFullTrustBlocked": "社区插件始终在沙盒中运行。“{{name}}”需要主应用权限,因此无法安装。",
     "communityMaintainer": "维护者",
     "communityNotice": "社区插件：由外部开发者贡献。它在发布前通过了自动检查，且代码在 GitHub 上公开，任何人都可以查看。它始终在插件沙盒内运行:只能访问其声明的网络主机,永远无法读取你的交易所密钥、钱包或下单交易。",
     "communityViewSource": "查看源码",
     "configuration": "配置",
-    "curated": "本周精选",
-    "darkMode": "深色",
     "details": "详情",
-    "detailsHeading": "详情",
-    "disable": "禁用",
-    "editorsPicks": "编辑精选",
     "homepage": "主页",
     "install": "安装",
     "installFromUrl": "从 URL 安装",
-    "installed": "已安装的插件",
-    "installedActive": "已安装并启用",
-    "installedDescription": "管理你已安装的插件。启用、停用、配置或移除。将 .zip 插件拖到此处即可导入。",
     "installedLabel": "已安装",
     "installedToast": "已安装并启用",
     "installing": "正在安装……",
     "installs": "安装次数",
-    "lightMode": "浅色",
     "managePlugin": "管理插件",
-    "networkAccess": "网络访问",
     "noInstalledPlugins": "尚未安装任何插件。",
     "noMatches": "没有插件匹配你的搜索",
     "noNetworkAccess": "无外部网络访问。完全在本地设备运行。",
     "overview": "概览",
     "palette": "调色板",
-    "panels": "包含的面板",
-    "permissions": "权限",
     "preview": "预览",
     "resetToDefaults": "恢复默认设置",
     "saveActivate": "保存并启用",
     "size": "大小",
-    "spotlight": "聚焦精选",
     "themeAppliedToast": "主题已应用",
-    "themePreview": {
-      "amount": "数量",
-      "buy": "买入",
-      "close": "平仓",
-      "sell": "卖出",
-      "spot": "现货"
-    },
     "tier": "等级",
     "uninstall": "卸载",
-    "uninstalled": "已卸载",
     "uninstalledToast": "已卸载",
     "uninstallRefusedCore": "无法卸载 Pairlens Core。没有它，终端将没有任何面板。",
     "updateReactivate": "更新并重新启用",
@@ -3870,12 +3655,10 @@
     "loadPluginFailedToast": "插件加载失败：{{error}}",
     "importFailedToast": "插件导入失败：{{error}}",
     "fieldRequired": "必须填写{{label}}",
-    "configSaved": "配置已保存",
     "configurationFailed": "配置失败",
     "needsFullTrustToRun": "需要完全信任才能运行",
     "pendingTrustDescription": "该插件提供界面，无法在沙箱中运行。请授予完全信任以启用它，或将其卸载。",
     "remove": "移除",
-    "groupProvidersExtensions": "提供方与扩展",
     "uninstallPluginTitle": "卸载插件",
     "uninstallPluginDescription": "此操作会从这台设备卸载该插件。它贡献的所有面板会显示一个恢复占位符，正在使用的主题会交还配色。你可以随时从插件商店重新安装。",
     "resetDefaultsTitle": "恢复默认设置",
@@ -3886,81 +3669,24 @@
     "unverifiedPluginTitle": "未验证的插件",
     "unverifiedPluginBody": "手动安装的插件未经过安全审查。请只从你信任的来源安装插件。",
     "installAnyway": "仍然安装",
-    "sourceBuiltIn": "内置",
-    "sourceRegistry": "注册表",
-    "sourceUrl": "URL",
-    "sourceLocal": "本地",
     "fullTrustGrantedRestartToast": "已授予完全信任：重启以在主应用中运行此插件",
     "sandboxedRestartToast": "插件将在沙箱中运行：重启以应用",
-    "requiresFullTrustTitle": "该插件提供界面，必须在完全信任下运行。",
     "trustBadgeFullRequired": "完全信任（必需）",
     "trustBadgeFull": "完全信任",
     "trustBadgeSandboxed": "沙箱中",
     "panelCount_one": "{{count}} 个面板",
     "panelCount_other": "{{count}} 个面板",
-    "update": "更新",
     "revokeFullTrustAria": "撤销对 {{name}} 的完全信任",
     "grantFullTrustAria": "向 {{name}} 授予完全信任",
     "fullTrustActiveTitle": "完全信任：在主应用中运行。点击以切换为沙箱。",
     "sandboxedTitle": "沙箱：隔离的工作线程，网络仅限于已声明的主机。点击以授予完全信任。",
-    "configureAria": "配置 {{name}}",
     "toggleAria": "切换 {{name}}",
     "capabilityProvidersTitle": "能力提供方",
-    "capabilityProvidersDescription": "每个终端功能都会请求某项能力，由已启用且优先级最高的插件自动提供。选择特定插件可覆盖自动选择。",
     "resetAllOverrides": "重置所有覆盖设置",
-    "noProviderInstalled": "没有已安装的插件提供此功能",
     "browseStore": "浏览商店",
-    "installedNeedsKeySingle": "已安装：需要 API 密钥",
-    "installedNeedsKeyPlural": "已安装 {{count}} 个：均需要 API 密钥",
-    "installedDisabledSingle": "已安装 1 个插件，但已停用",
-    "installedDisabledPlural": "已安装 {{count}} 个插件，均已停用",
-    "manage": "管理",
-    "pinnedActiveNote": "已固定：覆盖自动顺序",
-    "pinnedInactiveNote": "已固定的插件已停用：将使用自动顺序",
-    "autoOrderLabel": "自动顺序：{{chain}}",
-    "chainMore_one": "{{chain}} 还有 {{count}} 个",
-    "chainMore_other": "{{chain}} 还有 {{count}} 个",
     "resolvedPerMarket": "按市场解析",
-    "marketOverrides": "市场覆盖设置",
-    "pinnedCountBadge_one": "已固定 {{count}} 个",
-    "pinnedCountBadge_other": "已固定 {{count}} 个",
     "automatic": "自动",
-    "disabledHint": "已停用",
-    "notInstalled": "{{id}}（未安装）",
-    "saveOverrideFailed": "保存提供方覆盖设置失败",
-    "removeOverrideFailed": "移除提供方覆盖设置失败",
-    "resetOverridesFailed": "重置覆盖设置失败",
-    "marketConnectorsTitle": "市场连接器",
-    "marketConnectorsDescription": "市场连接器实时推送价格数据和订单簿，并支持直接通过交易所 API 进行交易。启用你想使用的交易所。",
-    "activeCountBadge": "{{active}}/{{total}} 个已启用",
-    "connected": "已连接",
-    "disabledStatus": "已停用",
-    "readAndTrade": "读取 + 交易",
-    "readOnly": "仅读取",
     "noConnectorsInstalled": "未安装任何市场连接器插件。",
-    "moreConnectors": "更多连接器",
-    "fromPluginStore": "来自 Plugin Store",
-    "versionAuthor": "v{{version}} · {{author}}",
-    "learnMore": "了解更多",
-    "enabledToast": "{{name}} 已启用",
-    "disabledToast": "{{name}} 已停用",
-    "enableFailedShort": "启用失败",
-    "disableFailedShort": "停用失败",
-    "domain": {
-      "marketData": "市场数据",
-      "trading": "交易",
-      "wallet": "钱包",
-      "signals": "信号",
-      "ai": "AI"
-    },
-    "byAuthor": "作者：{{author}}",
-    "installsCount_one": "{{formattedCount}} 次安装",
-    "installsCount_other": "{{formattedCount}} 次安装",
-    "panelsCount": "面板（{{count}}）",
-    "inactive": "未激活",
-    "previousSlide": "上一个",
-    "nextSlide": "下一个",
-    "goToSlide": "转到第 {{n}} 张",
     "copyCommand": "复制命令",
     "apiKeyRequiredHint": "需要 API 密钥",
     "setupRequiredHint": "需要设置",
@@ -4332,12 +4058,9 @@
       "mismatch": "{{name}} 请求的权限超出了你的批准范围，因此没有安装。重新安装即可查看新的请求。"
     },
     "permissionsReview": {
-      "badge": "需要审核",
       "button": "审核访问权限",
       "approvedToast": "已允许访问。重启以应用。"
-    },
-    "page": {},
-    "wall": {}
+    }
   },
   "remotePanel": {
     "badge": "插件",
@@ -4558,39 +4281,23 @@
     "pageTitle": "账户",
     "connect": "连接账户",
     "connectAccountTitle": "连接一个账户",
-    "connectAccountDesc": "选择要连接的账户类型。一切均存储在本设备本地。",
     "typeExchange": "加密货币交易所",
     "typeExchangeDesc": "像 Binance 或 OKX 这样的中心化交易所,通过 API 密钥连接。你的资金保留在交易所。",
     "typeCrypto": "加密钱包",
     "typeCryptoDesc": "导入私钥以通过去中心化交易所进行链上交易。",
     "typeBroker": "股票经纪商",
     "typeBrokerDesc": "连接像 Alpaca 这样的股票经纪商以交易股票。",
-    "broker": "经纪商",
     "connectBroker": "连接经纪商",
     "selectBroker": "选择要连接的经纪商",
-    "brokerAccountsTitle": "股票经纪商",
-    "brokerAccountsDesc": "通过 API 密钥连接的股票经纪商账户(Alpaca 等)。用模拟或实盘资金交易美股和 ETF。",
-    "noBrokerAccounts": "尚未连接任何股票经纪商",
-    "noBrokerAccountsDesc": "连接一个经纪商账户以交易股票。Alpaca 可在几分钟内提供免费的模拟交易密钥。",
     "comingSoon": "即将推出",
-    "exchangeAccountsTitle": "加密货币交易所",
-    "exchangeAccountsDesc": "通过 API 密钥连接的中心化交易所账户(Binance、OKX 等)。你的资金保留在交易所。",
-    "cryptoWalletsTitle": "加密钱包",
-    "cryptoWalletsDesc": "用于通过去中心化交易所进行链上交易的私钥。",
     "addWallet": "添加钱包",
-    "noExchangeAccounts": "尚未连接任何加密货币交易所",
     "noExchangeAccountsDesc": "连接一个中心化交易所,用模拟或实盘资金进行交易。",
-    "noCryptoWallets": "还没有加密钱包",
-    "noCryptoWalletsDesc": "导入钱包私钥以通过 DEX 进行链上交易。",
     "noConnectors": "没有可用的交易所连接器",
     "noConnectorsDesc": "安装市场连接器插件以连接交易所账户。",
     "connectExchange": "连接交易所",
     "selectExchange": "选择要连接的交易所",
     "chooseMode": "选择交易模式",
-    "enterCredentials": "输入你的 API 凭证",
     "exchange": "交易所",
-    "mode": "模式",
-    "credentials": "凭证",
     "paper": "模拟",
     "paperDescription": "模拟环境,无真实资金",
     "live": "实盘",
@@ -4599,13 +4306,11 @@
     "cancel": "取消",
     "back": "返回",
     "saveApiKey": "保存 API 密钥",
-    "saving": "保存中……",
     "storedSecurely": "仅安全存储在你的设备上",
     "storedSecurelyDetail": "所有凭证都通过操作系统密钥链(macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service)安全存储在你的计算机上,并在静态时加密。它们绝不会发送到或存储在 Pairlens 服务器上。请务必将你的 API 密钥备份保存在安全的地方。",
     "storedSecurelyDetailBrowser": "在这个浏览器中,每条凭据在保存前都会用 AES-256-GCM 加密,其密钥只有你的保险库密码、通行密钥或 Touch ID 才能解开。绝不会发送到或存储在 Pairlens 服务器上。请务必将 API 密钥的备份保存在安全的地方。",
     "storedSecurelyNever": "绝不会发送到或存储在 Pairlens 服务器上",
     "demoKeysReminder": "使用你 {{exchange}} {{region}} 账户中的模拟 API 密钥。",
-    "globalEndpoint": "全球端点",
     "localOnly": {
       "badge": "仅限本地",
       "badgeAria": "了解你的密钥如何保持私密",
@@ -4638,27 +4343,19 @@
     "createAccountLink": "创建账户",
     "createAccountThen": "然后回来添加你的 API 密钥。",
     "hero": {
-      "eyebrow": "你的交易场所",
       "title": "用你自己的密钥交易",
       "subtitle": "使用永不离开本设备的 API 密钥连接交易所、经纪商和链上钱包。Pairlens 直接与每个交易场所通信：没有托管,没有中间人。"
     },
-    "portfolioEyebrow": "投资组合",
     "openAccountShelfTitle": "开设一个新账户",
-    "openAccountShelfSub": "可在几分钟内连接到 Pairlens 的交易场所",
     "seeAllVenues": "查看所有交易场所",
-    "venuesTitle": "选择你的交易场所",
     "account": "账户",
-    "hasAccountLead": "正在设置你的 {{exchange}} 连接",
     "hasAccountQuestion": "你已经有 {{exchange}} 账户了吗？",
     "hasAccountYes": "有,我已经有账户",
     "hasAccountYesDesc": "继续并粘贴你的 API 密钥",
     "hasAccountNo": "还没有",
     "hasAccountNoDesc": "开设一个免费的 {{exchange}} 账户",
-    "importKey": "导入私钥",
     "affiliateDisclosure": "部分注册链接可能会为 Pairlens 带来佣金,不会给你带来任何额外费用。",
     "vaultSealedBody": "你的凭证保险库已锁定。你的账户仍在这里，解锁即可查看和使用。",
-    "addWalletDialogTitle": "添加加密钱包",
-    "addWalletDialogDescription": "导入钱包私钥以进行链上交易",
     "blockchainLabel": "区块链",
     "walletLabelField": "标签",
     "walletLabelPlaceholder": "我的钱包",
@@ -4667,20 +4364,15 @@
     "keep": "保留",
     "remove": "移除",
     "disconnect": "断开连接",
-    "localBadge": "本地",
     "unknownDate": "未知",
     "keyExpiredWarning": "可能已过期：已 {{daysInactive}} 天未使用（上限为 {{limitDays}} 天）。请在交易所重新生成 API 密钥。",
     "keyInactiveWarning": "已 {{daysInactive}}/{{limitDays}} 天未使用。密钥将在连续 {{limitDays}} 天未使用后过期。",
-    "exchangeAccountAriaLabel": "{{label}} 交易所账户",
-    "cryptoWalletAriaLabel": "{{label}} 加密钱包",
     "portfolioTotal": "总计",
     "assetAllocationLabel": "资产配置",
     "tableAsset": "资产",
     "tableAmount": "数量",
     "tableValue": "价值",
     "tableShare": "占比",
-    "assetCount_one": "{{count}} 项资产",
-    "assetCount_other": "{{count}} 项资产",
     "moreAssets_one": "+{{count}} 项资产",
     "moreAssets_other": "+{{count}} 项资产",
     "walletRemovedFeedback": "加密钱包已移除。",
@@ -4737,7 +4429,6 @@
       "screen": "屏幕"
     },
     "readinessDot": {
-      "ready": "可直接使用",
       "needsEnable": "部分插件已禁用",
       "needsInstall": "需要额外插件"
     },
@@ -5167,9 +4858,6 @@
     "pluginReasons": {
       "jupiter-dex-connector": "路由 Solana 兑换并推送链上价格",
       "alpaca-market-connector": "推送美股数据并路由股票订单"
-    },
-    "ask": {
-      "trader": {}
     }
   },
   "notifications": {
@@ -5307,7 +4995,6 @@
     },
     "messages": {
       "unknownPair": "未知",
-      "priceAlert": {},
       "orderExecuted": {
         "title": "订单成交",
         "body": "{{side}} {{pair}}：{{status}}"
@@ -5325,8 +5012,7 @@
       "candleClose": {
         "title": "K 线收盘",
         "body": "{{pair}} 的 {{timeframe}} K 线已收盘"
-      },
-      "percentMove": {}
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5534,7 +5220,6 @@
     "unavailableRateLimited": "已达到新闻提供方的请求上限，应该很快重置。",
     "unavailableNotConfigured": "此服务器未配置新闻提供方。",
     "noneFound": "未找到新闻",
-    "adjustFilters": "调整筛选条件或稍后再来查看",
     "noRecentFor": "{{symbol}} 暂无最新新闻",
     "articleDetails": "文章详情",
     "tickerSentiment": "标的情绪",
@@ -5744,12 +5429,10 @@
     },
     "plugins": {
       "tabBuild": "构建",
-      "activeCount": "{{active}}/{{total}} 已启用",
       "searchPlaceholder": "搜索插件…",
       "clearSearch": "清除搜索"
     },
     "checkoutSuccess": {
-      "paymentComplete": "付款完成",
       "titlePack": "已充值 {{credits}} 额外积分。",
       "titlePlan": "{{label}} 已属于你。",
       "titleDefault": "Pairlens Intelligence 已属于你。",
@@ -5769,48 +5452,21 @@
   },
   "workflows": {
     "sidebar": {
-      "tabWorkflows": "工作流",
-      "tabRuns": "运行记录",
-      "emptyState": "还没有工作流",
       "createTitle": "新建工作流",
       "namePlaceholder": "工作流名称",
       "renameTitle": "重命名工作流",
       "renameButton": "重命名",
-      "deleteTitle": "删除工作流",
       "deleteDescription": "此操作无法撤销，工作流将被永久删除。",
-      "runsEmpty": "还没有运行记录：从交易面板执行一次",
-      "clearHistory": "清除记录",
-      "runOutcome": "{{executed}} 成功",
-      "runOutcomeWithFailed": "{{executed}} 成功，{{failed}} 失败"
-    },
-    "canvas": {
-      "undoTitle": "撤销 (Cmd+Z)",
-      "redoTitle": "重做 (Cmd+Shift+Z)"
+      "clearHistory": "清除记录"
     },
     "commitBar": {
-      "cycleDetected": "检测到循环",
-      "saveErrorTitle": "无法保存工作流",
-      "saveErrorCycleBody": "该工作流存在循环依赖，请先移除循环（红色连线）再保存。",
       "saveSuccess": "工作流已保存"
     },
-    "diffPanel": {
-      "addedStep": "已添加 {{type}} 步骤",
-      "removedStep": "已移除 {{type}} 步骤",
-      "modifiedStep": "已修改 {{type}} 配置",
-      "noChanges": "没有更改"
-    },
     "palette": {
-      "categoryEntry": "入场",
-      "categoryOrders": "订单",
-      "categoryExit": "退出策略",
-      "categoryLogic": "逻辑",
-      "categoryCustom": "自定义",
       "requires": "需要：{{requirement}}",
       "notAvailableOn": "在 {{markets}} 上不可用"
     },
     "emptyState": {
-      "pickWorkflow": "在左侧选择一个工作流，即可在画布中打开它。",
-      "eyebrow": "工作流",
       "title": "每一笔订单都可以带上自己的计划",
       "description": "工作流挂在你从交易面板下的订单上。订单一旦成交，下面的步骤就会自动运行（括号单、阶梯单、分批离场、定时检查）计划早已就位，而不是留到以后再靠自己记住去做。",
       "blankLabel": "从空白画布开始",
@@ -5819,8 +5475,6 @@
     },
     "steps": {
       "sizeLabel": "数量",
-      "sizeModePercent": "%",
-      "sizeModeAbsolute": "绝对值",
       "side": {
         "inherit": "继承",
         "opposite": "相反",
@@ -5828,48 +5482,18 @@
         "sell": "卖出"
       },
       "triggerWhenPrice": "价格满足条件时触发",
-      "triggerPercentFromEntry": "距入场价 %",
-      "triggerReachesPrice": "到达价格",
-      "priceLevel": "价格水平",
       "priceLabel": "价格",
-      "stopLoss": {
-        "title": "止损",
-        "lossPercent": "亏损 %"
-      },
-      "takeProfit": {
-        "title": "止盈",
-        "gainPercent": "盈利 %"
-      },
-      "limitOrder": {
-        "title": "限价单",
-        "priceModeFixed": "固定",
-        "priceModePercentOffset": "% 偏移",
-        "priceModeOffset": "偏移",
-        "priceValueLabel": "价格值"
-      },
-      "marketOrder": {
-        "title": "市价单"
-      },
       "condition": {
-        "title": "条件",
-        "typeLabel": "类型",
-        "typePercentChange": "% 变化",
-        "hint": "+N 在上涨 ≥N% 时通过，-N 在下跌 ≥N% 时通过"
+        "typeLabel": "类型"
       },
       "wait": {
-        "title": "等待",
         "durationLabel": "时长",
         "unitSeconds": "秒",
         "unitMinutes": "分",
         "unitHours": "时"
       },
       "split": {
-        "title": "并行拆分",
         "branchesLabel": "分支数"
-      },
-      "trigger": {
-        "title": "订单输入",
-        "badge": "入场"
       }
     },
     "execution": {
@@ -6142,7 +5766,6 @@
       },
       "overlays": {
         "orderbook": "订单簿",
-        "pairPicker": "交易对",
         "venuePicker": "交易所",
         "settings": "设置"
       },
@@ -6162,17 +5785,12 @@
         "offlineA11y": "本设备上没有实时数据"
       },
       "dismiss": "关闭",
-      "priceChange": "{{absolute}} {{percent}} · 24h",
       "switchVenue": "切换交易所",
-      "noChartData": "该交易对在此没有数据",
-      "noChartDataHint": "该交易所未上架此交易对，换一个试试。",
       "desktopOnlyRoute": "该页面仅在桌面应用中可用。",
       "connectorsManagedOnDesktop": "连接器在桌面应用或更宽的窗口中管理。"
     },
     "panels": {
       "searchAnyPair": "搜索任意交易对、任意交易所……",
-      "inFocus": "当前关注",
-      "venueLine": "{{venue}} {{kind}} · {{permission}}",
       "trading": "交易",
       "discoverTitle": "发现",
       "allMarkets": "全部交易对",
@@ -6229,7 +5847,6 @@
     "trade": {
       "openBook": "打开订单簿",
       "spread": "点差 {{value}}",
-      "spreadDetail": "点差 {{value}} · {{pct}}%",
       "orderTypeStop": "止损",
       "switchSizeCurrency": "切换计价单位",
       "max": "最大",
@@ -6243,11 +5860,7 @@
       "slideToSell": "滑动以在 {{venue}} 卖出",
       "connectBody": "价格和订单簿无需连接账户即可实时更新。下单需要具备交易权限的 API 密钥。",
       "noPrice": "没有可用于计算此次兑换数量的实时价格",
-      "auto": "自动",
-      "bookLoading": "等待订单簿…",
-      "pressureBuy": "买 {{pct}}%",
-      "pressureSell": "{{pct}}% 卖",
-      "baseEquivalent": "折合标的数量"
+      "bookLoading": "等待订单簿…"
     },
     "chart": {
       "pinned": "已固定",
@@ -6261,7 +5874,6 @@
       "crosshairMode": "十字光标：{{mode}}",
       "indicatorsActive_one": "指标，已启用 {{count}} 个",
       "indicatorsActive_other": "指标，已启用 {{count}} 个",
-      "removeIndicator": "移除{{name}}",
       "inspect": {
         "label": "K 线详情",
         "close": "隐藏十字光标",
@@ -6281,9 +5893,7 @@
       "accountsHeader": "账户与连接",
       "terminalHeader": "终端",
       "trading": "交易",
-      "connected": "已连接",
       "perOrder": "每笔订单 {{percent}}%",
-      "accountHeader": "账号",
       "signOutTitle": "退出登录？",
       "signOutBody": "已连接的账户、自选列表和绘图都会留在这台设备上。随时重新登录即可继续同步。"
     },
@@ -6336,7 +5946,6 @@
       "linkCopied": "链接已复制。请在电脑上打开。"
     },
     "accounts": {
-      "permissionsLabel": "权限",
       "canTrade": "已启用交易",
       "canTradeHint": "你在此交易所下的订单都由此密钥签名。它永不离开这台设备。",
       "readOnlyTitle": "仅读取",
@@ -6433,7 +6042,6 @@
     "colEntry": "开仓价",
     "colMark": "标记价",
     "colLiquidation": "强平价",
-    "colLeverage": "杠杆",
     "colPnl": "盈亏",
     "sideLong": "做多",
     "sideShort": "做空",
@@ -6562,7 +6170,6 @@
     "emptyTitle": "暂时没有可显示的内容",
     "emptyBody": "该数据提供方没有返回这个系列的任何状态。",
     "loadingLabel": "正在读取系列信息",
-    "verified": "已认证系列",
     "volume24h": "24 小时成交额",
     "marketCap": "市值",
     "supply": "供应量",
@@ -6882,7 +6489,6 @@
     "searchAdd": "添加网页搜索",
     "subscriptionHint": "我能用自己的 ChatGPT、Claude 或 Grok 订阅吗？",
     "subscriptionHintDesktop": "我可以使用 Claude 或 Grok 订阅吗？",
-    "freeTier": "有免费额度",
     "storage": {
       "keychain": "保存在这台电脑的钥匙串里，只会发送给 {{provider}}。Pairlens 永远不会收到它。",
       "vault": "加密保存在这台设备上你的保险库里，只会发送给 {{provider}}。Pairlens 永远不会收到它。",
@@ -6944,7 +6550,6 @@
       "body": "助手现在使用你在上面连接的 AI 运行，Pairlens 不再为你运行 AI。你可以在账单门户中取消这个套餐。"
     }
   },
-  "nftItem": {},
   "flow": {
     "deleteStep": "删除步骤",
     "deleteConnection": "删除连接",

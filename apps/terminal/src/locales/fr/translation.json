@@ -711,109 +711,59 @@
     "referenceApproxTooltip": "Règlement sur {{source}}. Le ≈ signale une estimation lue sur le spot à l'ouverture de la fenêtre, affichée jusqu'à ce que la plateforme publie son propre chiffre."
   },
   "onboarding": {
-    "phase": {
-      "ready": "Prêt"
-    },
     "nav": {
       "back": "Retour",
       "begin": "Commencer la configuration",
       "continue": "Continuer",
       "accept": "Accepter et continuer",
       "enter": "Entrer dans Pairlens",
-      "selectHint": "Sélectionnez une option pour continuer",
       "skip": "Passer la visite"
     },
     "welcome": {
-      "eyebrow": "Bienvenue",
       "title": "Découvrez Pairlens",
-      "sub": "Le terminal natif IA pour le trading spot : privé, local et entièrement à vous. Configurons-le en une minute environ.",
-      "label": "Bienvenue"
+      "sub": "Le terminal natif IA pour le trading spot : privé, local et entièrement à vous. Configurons-le en une minute environ."
     },
     "oneTerminal": {
-      "eyebrow": "Pourquoi Pairlens",
       "title": "Un seul terminal. Tous les marchés.",
-      "sub": "Tradez le spot centralisé et on-chain côte à côte, avec un seul assistant IA qui analyse chaque configuration.",
-      "points": {
-        "0": "Spot centralisé : OKX, Binance, Coinbase",
-        "1": "Swaps DEX on-chain, routés intelligemment",
-        "2": "Actions et ETF américains"
-      },
-      "label": "Pourquoi Pairlens"
+      "sub": "Tradez le spot centralisé et on-chain côte à côte, avec un seul assistant IA qui analyse chaque configuration."
     },
     "language": {
-      "status": "Configuration de votre langue",
       "title": "Choisissez votre langue",
-      "sub": "Vous pouvez modifier ce choix à tout moment dans les paramètres.",
-      "label": "Langue"
+      "sub": "Vous pouvez modifier ce choix à tout moment dans les paramètres."
     },
     "country": {
-      "status": "Ajustement du routage régional",
       "title": "Depuis quel pays tradez-vous ?",
       "sub": "Certaines plateformes sont géo-restreintes ou utilisent des endpoints régionaux distincts. Ceci oriente vos connecteurs vers les bons.",
       "searchPlaceholder": "Rechercher des pays…",
       "noResults": "Aucun pays ne correspond à votre recherche",
-      "global": "Préférer ne pas préciser",
-      "globalSub": "Déconseillé : utilise les endpoints et réglages globaux",
-      "label": "Pays",
-      "localNote": "Stocké uniquement sur cet appareil, jamais envoyé aux serveurs Pairlens.",
-      "globalConfirm": {
-        "title": "Continuer sans localisation ?",
-        "body": "Sans pays défini, les ordres et les données de marché passent par les endpoints globaux. Sur les plateformes à accès régional ou géo-restreint, des fonctionnalités peuvent ne pas marcher et des ordres peuvent échouer. Nous recommandons de définir votre localisation. Elle n'est stockée que sur cet appareil.",
-        "ack": "Je comprends les conséquences de ne pas configurer ma localisation",
-        "cancel": "Choisir un pays",
-        "confirm": "Continuer sans localisation"
-      }
+      "localNote": "Stocké uniquement sur cet appareil, jamais envoyé aux serveurs Pairlens."
     },
     "privacy": {
-      "eyebrow": "Privé par conception",
       "title": "Vos clés. Votre appareil. Un point c’est tout.",
       "sub": "Pairlens fonctionne local-first. Vos identifiants et données restent sur cette machine, jamais sur nos serveurs.",
       "points": {
-        "0": "Les clés et soldes ne quittent jamais cet appareil",
-        "1": "Non-custodial : Pairlens ne peut pas déplacer vos fonds",
-        "2": "Aucun email, aucun KYC pour démarrer"
+        "1": "Non-custodial : Pairlens ne peut pas déplacer vos fonds"
       },
       "scene": {
         "device": "Reste sur cet appareil",
         "servers": "Nos serveurs",
         "never": "jamais"
-      },
-      "label": "Confidentialité"
+      }
     },
     "currency": {
-      "status": "Configuration de votre devise",
       "title": "Choisissez votre devise de base",
-      "sub": "Les soldes, le P&L et les cotations sont affichés dans cette devise.",
-      "label": "Devise"
+      "sub": "Les soldes, le P&L et les cotations sont affichés dans cette devise."
     },
     "routing": {
-      "eyebrow": "Routage direct",
       "title": "Directement vers les exchanges.",
       "sub": "Connectez les places de marché que vous utilisez déjà. Les ordres sont routés directement vers elles : sans intermédiaire, sans conservation de fonds, sans revente de flux d’ordres.",
-      "points": {
-        "0": "Ordres envoyés directement aux places de marché que vous connectez",
-        "1": "Nous ne prenons jamais la garde de vos actifs",
-        "2": "Nous ne revendons jamais votre flux d’ordres"
-      },
       "scene": {
-        "middleman": "Aucun intermédiaire",
         "device": "Votre appareil"
-      },
-      "label": "Routage"
+      }
     },
     "copilot": {
-      "eyebrow": "Votre assistant",
       "title": "Un assistant qui respecte vos règles.",
-      "sub": "Il lit le marché à votre place, et ne franchit jamais les limites que vous fixez.",
-      "points": {
-        "0": "Surveille les signaux sur tous vos marchés",
-        "1": "Approuve, bloque ou signale chaque configuration",
-        "2": "Respecte les garde-fous que vous avez définis"
-      },
-      "scene": {
-        "guardrail": "votre limite de risque"
-      },
-      "label": "Assistant"
+      "sub": "Il lit le marché à votre place, et ne franchit jamais les limites que vous fixez."
     },
     "themeStep": {
       "status": "Réglage de la luminosité",
@@ -826,7 +776,6 @@
       "label": "Thème"
     },
     "legal": {
-      "status": "Avant de commencer",
       "title": "Quelques points à confirmer",
       "sub": "Pairlens est un outil de trading d’actions et de cryptomonnaies. Veuillez confirmer chaque point pour continuer.",
       "items": {
@@ -839,22 +788,11 @@
         "6": "Pairlens ne sauvegarde pas mes clés API ni mes wallets par conception. Je suis seul responsable des sauvegardes, et Pairlens ne peut pas récupérer les fonds perdus, en particulier les wallets crypto.",
         "7": "Pairlens est un aperçu anticipé (Bêta), peut contenir des bugs, et est fourni « en l’état » sans garantie ni responsabilité. Je signalerai les problèmes que je rencontre."
       },
-      "hintFirst": "Confirmez les quatre points pour continuer",
-      "hintSecond": "Confirmez les quatre points pour terminer",
-      "firstSet": "Premier groupe",
-      "acknowledged": "confirmé",
-      "label": "Confirmation"
+      "acknowledged": "confirmé"
     },
     "workspaces": {
-      "eyebrow": "Entièrement personnalisable",
       "title": "Votre terminal, votre mise en page.",
-      "sub": "Les espaces de travail sont entièrement personnalisables : créez l’expérience que vous voulez, et autant que vous le souhaitez, d’une vue simple et épurée à un tableau de bord professionnel complet.",
-      "points": {
-        "0": "Disposez graphiques, carnets d’ordres et panneaux à votre façon",
-        "1": "Créez autant d’espaces de travail que vous le souhaitez",
-        "2": "Vues simples pour débuter, postes complets pour les pros"
-      },
-      "label": "Espaces de travail"
+      "sub": "Les espaces de travail sont entièrement personnalisables : créez l’expérience que vous voulez, et autant que vous le souhaitez, d’une vue simple et épurée à un tableau de bord professionnel complet."
     },
     "analytics": {
       "status": "Vos données, votre choix",
@@ -871,11 +809,9 @@
         }
       },
       "on": "Partage activé",
-      "off": "Désactivé",
-      "label": "Analytique"
+      "off": "Désactivé"
     },
     "account": {
-      "status": "Une dernière chose",
       "title": "Rester synchronisé ?",
       "sub": "Facultatif : tout ce que vous avez vu fonctionne sans compte. Un compte ajoute la synchronisation multi-appareils et les espaces de travail communautaires. Vos clés restent toujours sur cette machine.",
       "benefits": {
@@ -894,13 +830,9 @@
       },
       "create": "Créer un compte",
       "skip": "Passer : tout garder sur cet appareil",
-      "signedIn": "Connecté en tant que {{email}}",
-      "label": "Compte",
-      "otpSendFailed": "Échec de l’envoi du code",
-      "signInFailed": "Échec de la connexion"
+      "signedIn": "Connecté en tant que {{email}}"
     },
     "summary": {
-      "eyebrow": "Prêt",
       "title": "Votre Pairlens est prêt",
       "sub": "Configuré selon vos choix. Tout est prêt en coulisses.",
       "labels": {
@@ -910,13 +842,7 @@
         "theme": "Thème",
         "palette": "Palette",
         "analytics": "Analytique"
-      },
-      "label": "Prêt"
-    },
-    "splash": {
-      "eyebrow": "Bienvenue à bord",
-      "title": "Bienvenue sur Pairlens",
-      "sub": "Privé, local et adapté à votre façon de trader. Votre terminal est prêt."
+      }
     }
   },
   "onchainTrades": {
@@ -1288,42 +1214,6 @@
         "title": "Votre machine, vos clés",
         "description": "Les bots tournent ici, pas sur nos serveurs, et vos clés API ne quittent jamais cet ordinateur. Gardez-le éveillé avec Pairlens ouvert, et coupez n’importe quel bot dès que vous voulez qu’il s’arrête."
       }
-    },
-    "scenes": {
-      "topMover": "Plus forte variation · {{pair}} {{delta}}",
-      "watchlistCount": "Liste de suivi · {{count}}",
-      "signalBreakout": "Breakout",
-      "signalPullbackForming": "Pullback en formation",
-      "onClose": "à la clôture",
-      "crossedAbovePrice": "a franchi {{price}} à la hausse",
-      "conditionCrossesAbove": "franchit à la hausse",
-      "notifyMeDesktopInApp": "Me notifier : bureau + dans l’app",
-      "nodeTrigger": "Déclencheur",
-      "nodeSignalLabel": "Signal : {{signal}}",
-      "nodeCondition": "Condition",
-      "nodeVolumeAboveAvg": "Volume > moyenne",
-      "nodeAction": "Action",
-      "nodeAlertAndJournal": "Alerte + journal",
-      "runBreakoutWatcher": "Veille de breakout",
-      "runDcaBuyer": "Acheteur DCA",
-      "runStopLossGuard": "Garde stop-loss",
-      "ranAt": "{{time}} · exécuté",
-      "runsLocally": "S’exécute localement",
-      "storedOnDevice": "Stocké sur cet appareil, jamais sur nos serveurs",
-      "osKeychain": "Trousseau du système",
-      "pluginKindMarketData": "Données de marché",
-      "pluginKindTheme": "Thème",
-      "pluginKindAutomation": "Automatisation",
-      "sandboxedByDefault": "En sandbox par défaut",
-      "signedVerified": "Signé et vérifié",
-      "networkAccessApproveHost": "Accès réseau : vous approuvez chaque hôte",
-      "copiedToWorkspaces": "Copié dans vos espaces de travail",
-      "statNet": "Net",
-      "statMaxDd": "DD max.",
-      "sameCodeGoesLive": "Le même code passe en production",
-      "runsOnYourMachine": "S’exécute sur votre machine, gardez-la éveillée",
-      "botMeanReversion": "Retour à la moyenne",
-      "chainWallet": "Wallet {{chain}}"
     }
   },
   "common": {
@@ -1352,7 +1242,6 @@
     "ordersLockedRiskLimit": "Les ordres sont verrouillés suite au dépassement d’une limite de risque. Déverrouillez-les dans Paramètres > Gestion du risque.",
     "buyOrdersLockedRiskLimit": "Les achats sont verrouillés suite au dépassement d’une limite de risque. Déverrouillez-les dans Paramètres > Gestion du risque.",
     "positionSizeExceeded": "Ordre bloqué par la limite de risque : la position représente {{ratioPct}} % de votre portefeuille, au-delà de votre maximum de {{maxPositionSize}} %. Ajustez cela dans Paramètres > Gestion du risque.",
-    "startFromTemplate": "Partir d'un modèle",
     "chips": {
       "osNotification": "Notification système",
       "toastPlusOs": "Toast + système",
@@ -1600,7 +1489,6 @@
       "official": "Registre officiel Pairlens",
       "recommended": "Recommandé",
       "custom": "Registre personnalisé",
-      "thirdPartyWarningTitle": "Avertissement registre tiers",
       "thirdPartyWarningDescription": "Les registres tiers ne sont pas vérifiés par Pairlens. Les plugins provenant de sources non vérifiées peuvent contenir du code dangereux ou malveillant. N’utilisez que des registres en qui vous avez confiance.",
       "thirdPartyAcknowledge": "Je comprends que les registres tiers peuvent contenir des plugins non vérifiés et j’accepte les risques.",
       "invalidUrl": "Veuillez saisir une URL valide (par ex. https://registry.example.com).",
@@ -1697,16 +1585,6 @@
       "title": "Devise d’affichage",
       "description": "Choisissez la devise utilisée pour afficher les valeurs et soldes du portefeuille."
     },
-    "connection": {
-      "title": "Connexion aux données de marché",
-      "description": "Les données de marché proviennent directement des exchanges via les plugins connecteurs installés, sans serveur intermédiaire.",
-      "status": {
-        "connected": "Connecté",
-        "connecting": "Connexion…",
-        "disconnected": "Déconnecté",
-        "error": "Erreur de connexion"
-      }
-    },
     "region": {
       "title": "Pays",
       "description": "Sélectionnez votre pays afin que les connecteurs de marché acheminent les requêtes API vers le bon point de terminaison régional. Chaque plugin d’exchange détermine le meilleur serveur selon votre localisation.",
@@ -1723,9 +1601,7 @@
       "unlockOrders": "Déverrouiller les ordres",
       "riskLimits": "Limites de risque",
       "riskLimitsDescription": "Définissez des seuils et choisissez ce qui se passe lorsque chaque limite est dépassée.",
-      "maxDailyLoss": "Perte quotidienne max (%)",
       "maxDailyLossDescription": "Pourcentage de perte maximal acceptable dans la fenêtre de réinitialisation.",
-      "maxPositionSize": "Taille de position max (%)",
       "maxPositionSizeDescription": "Taille maximale d’une position unique en pourcentage du portefeuille.",
       "maxDailyTrades": "Trades max",
       "maxDailyTradesDescription": "Nombre maximal de trades autorisés dans la fenêtre de réinitialisation.",
@@ -1740,7 +1616,6 @@
       "intervalDaily": "Quotidien",
       "intervalWeekly": "Hebdomadaire",
       "timeRemaining": "Réinitialisation dans {{time}}",
-      "currentState": "Fenêtre actuelle",
       "dailyPnl": "P&L",
       "dailyTradeCount": "Trades",
       "windowStart": "Fenêtre démarrée",
@@ -1818,7 +1693,6 @@
       "recording": "Appuyez sur une combinaison de touches",
       "stopRecording": "Arrêter",
       "unbound": "Non attribué",
-      "customized": "Personnalisé",
       "conflictsTitle": "Conflits de raccourcis",
       "conflictsDescription": "Ces combinaisons répondent à plusieurs commandes. Seule la première de la liste s’exécute.",
       "conflictWith": "Également attribué à {{commands}}",
@@ -1942,7 +1816,6 @@
       "protectsBrowser": "Cette version stocke la vérification dans le stockage du navigateur. Effacer les données du site supprime le verrouillage. L'app de bureau est l'endroit prévu pour cela.",
       "lockNowTitle": "Verrouiller maintenant",
       "lockNowDescription": "Fermer les réglages et verrouiller le terminal immédiatement.",
-      "lockNow": "Verrouiller",
       "resetButton": "Réinitialiser et effacer",
       "resetConfirmTitle": "Effacer cet appareil ?",
       "resetConfirmBody": "Cela efface toutes les clés API, clés de portefeuille, espaces de travail, dispositions de graphique et conversations de cet ordinateur. Aucun retour en arrière, aucune récupération de mot de passe. Si tu es connecté, les réglages synchronisés reviennent à la prochaine connexion. Jamais les clés API ni les clés de portefeuille, car elles ne sont stockées qu'ici.",
@@ -2279,15 +2152,12 @@
       "local": "Les clés restent sur cet appareil",
       "optional": "Toujours facultatif"
     },
-    "codeSent": "Code envoyé à {{email}}. Consultez votre boîte de réception.",
     "verifyDescription": "Saisissez le code de vérification envoyé à",
     "wrongEmail": "Mauvais email ?",
     "changeIt": "Le modifier",
     "resendCode": "Renvoyer le code",
     "resendCodeTimer": "Renvoyer le code ({{seconds}}s)",
     "signingIn": "Connexion en cours...",
-    "codeRequired": "Le code est requis",
-    "emailRequired": "L’email est requis",
     "dialogDescription": "Connectez-vous pour accéder à cette fonctionnalité",
     "emailPlaceholder": "you@example.com",
     "check": {
@@ -2338,7 +2208,6 @@
     "title": "Assistant IA",
     "buildWithAi": "Créer avec l’IA",
     "buildWithAiHint": "Décrivez-le et l’assistant l’écrit",
-    "recommended": "Recommandé",
     "questionHint": "Choisissez une option, ou tapez votre propre réponse ci-dessous.",
     "questionHintOpen": "Tapez votre réponse ci-dessous.",
     "youAnswered": "Vous avez choisi : {{answer}}",
@@ -2463,8 +2332,6 @@
       "technical": "Technique",
       "technicalDescription": "Basé sur les données, commentaires minimaux"
     },
-    "orderTypeMarket": "Market",
-    "orderTypeLimit": "Limit",
     "orderPlacedPaper": "Ordre paper passé",
     "orderPlaced": "Ordre passé",
     "autoApprovedNote": "Approuvé automatiquement ({{mode}} · ne plus demander est activé)",
@@ -2717,7 +2584,6 @@
   },
   "botsPage": {
     "loading": "Chargement des bots…",
-    "summary": "{{total}} déployés · {{running}} actifs",
     "sidebarTitle": "Bots",
     "sidebarEmpty": "Aucun bot pour l’instant.",
     "botActions": "Actions du bot",
@@ -2740,7 +2606,6 @@
     "templateRsiReversion": "Achète les replis en survente, mais seulement tant que le prix tient au-dessus de sa tendance longue.",
     "templateBreakout": "Entre sur une cassure de canal confirmée par le volume, puis suit le mouvement.",
     "templateFailed": "Impossible de préparer la stratégie",
-    "pickBot": "Choisissez un bot à gauche pour l’ouvrir.",
     "modePaper": "Papier",
     "modeLive": "Réel",
     "statusRunning": "En cours",
@@ -2748,16 +2613,11 @@
     "statusStopped": "Arrêté",
     "statusError": "Erreur",
     "statusHalted": "Arrêté par un garde-fou",
-    "position": "Position",
     "flat": "Neutre",
     "sideLong": "Long",
     "sideShort": "Short",
-    "unrealized": "Latent",
     "realized": "Réalisé",
-    "lastBar": "Dernière bougie",
-    "lastPrice": "Dernier prix",
     "venue": "Place de marché",
-    "strategyLabel": "Stratégie",
     "editStrategyHint": "Ouvrir {{name}} dans l’atelier",
     "timeframe": "Période",
     "scriptMissing": "Script introuvable",
@@ -2768,20 +2628,13 @@
     "toggleAria": "Activer ou désactiver {{name}}",
     "tabTrades": "Transactions",
     "tabEvents": "Événements",
-    "tabSettings": "Paramètres",
     "chartPnlTitle": "P&L réalisé",
-    "chartPnlSeries": "Réalisé",
     "chartPnlEmpty": "Rien de réalisé pour l’instant. Le cumul se trace au fil des transactions qui se clôturent.",
     "chartVolumeTitle": "Volume échangé",
-    "chartVolumeSeries": "Échangé",
     "chartVolumeEmpty": "Aucune exécution pour l’instant. On suit ici la valeur en quote que le bot a déplacée, entrées comme sorties.",
     "chartTradesTitle": "Transactions par jour",
-    "chartTradesSeries": "Transactions",
     "chartTradesEmpty": "Aucune transaction clôturée pour l’instant. Chaque barre compte les transactions clôturées ce jour-là.",
-    "summaryClosed": "Clôturées",
     "summaryOpen": "{{open}} ouvertes",
-    "summaryWinRate": "Taux de réussite",
-    "summaryWinLoss": "{{wins}}G · {{losses}}P",
     "summaryVolume": "Volume échangé",
     "summaryAverage": "P&L moyen",
     "summaryBest": "Meilleure",
@@ -2801,43 +2654,27 @@
     "eventDetail": "Détail",
     "liveTrading": "Trading réel",
     "liveTradingHint": "Envoyer de vrais ordres à la place de marché au lieu de simuler les exécutions. Désactiver arrête le bot.",
-    "paramsTitle": "Entrées de la stratégie",
     "deleteTitle": "Supprimer ce bot ?",
     "deleteDescription": "Ceci supprime définitivement « {{name}} » ainsi que son journal de transactions et son journal d’événements. Une position détenue sur la place de marché reste intacte.",
-    "createTitle": "Nouveau bot",
     "createBot": "Créer le bot",
-    "back": "Retour",
-    "next": "Suivant",
-    "stepProgress": "Étape {{current}} sur {{total}} : {{title}}",
-    "strategyIntro": "Un bot exécute un script de stratégie : du Python qui déclare quand entrer et quand sortir. Choisissez ci-dessous une stratégie prête à l’emploi pour commencer ; son code est à vous, à ouvrir et modifier à tout moment.",
-    "stepStrategy": "Stratégie",
-    "stepMarket": "Marché",
     "stepSizing": "Taille",
     "stepGuards": "Garde-fous",
     "allowsShort": "Shorts",
     "groupStrategies": "Vos stratégies",
     "groupTemplates": "Stratégies prêtes à l’emploi",
     "groupUndeployable": "Pas encore utilisable comme bot",
-    "writeYourOwn": "Écrivez votre propre stratégie en Python",
     "reasonIndicator": "Indicateur : il lui faut un meta strategy(...) pour tourner comme bot",
     "reasonNotRun": "Jamais exécuté : ouvrez-le dans Indicateurs et stratégies et exécutez-le une fois",
     "openIndicators": "Ouvrir Indicateurs et stratégies",
-    "marketHint": "Le bot évalue les bougies clôturées de cette paire sur cette période.",
     "sizingKind": "Dimensionner chaque entrée par",
     "sizingPercentEquity": "Pourcentage du capital",
     "sizingFixedQuote": "Montant fixe en quote",
     "sizingFixedBase": "Quantité fixe en base",
-    "sizingValuePercent": "Pourcentage par entrée",
-    "sizingValueAmount": "Montant par entrée",
     "sizingHint": "Ce que le bot engage lorsque la stratégie signale une entrée.",
-    "guardsDescription": "Limites appliquées en dehors de la stratégie. Laissez un champ vide pour ne pas limiter.",
-    "guardDailyLoss": "Perte journalière max (%)",
     "guardDailyLossHint": "Arrête le bot dès que les pertes réalisées du jour atteignent cette part du capital.",
     "guardTradeCap": "Transactions max par jour",
     "guardTradeCapHint": "Arrête le bot après ce nombre d’entrées sur 24 heures glissantes.",
-    "guardPositionCap": "Position max (quote)",
     "guardPositionCapHint": "Ne jamais détenir plus que ce notionnel.",
-    "guardCooldown": "Bougies de pause",
     "guardCooldownHint": "Attendre ce nombre de bougies clôturées après une sortie perdante avant de réentrer.",
     "guardLossStreak": "Série de pertes max",
     "guardLossStreakHint": "Arrête le bot après ce nombre de transactions perdantes d’affilée.",
@@ -2859,7 +2696,6 @@
     "kindIndicator": "Indicateur",
     "kindStrategy": "Stratégie",
     "deployAsBot": "Déployer comme bot",
-    "kindDraft": "Brouillon",
     "templatesIndicators": "Modèles d’indicateur",
     "templatesStrategies": "Modèles de stratégie : utilisables comme bots",
     "strategyBadgeHint": "Déclare des entrées et des sorties : il peut donc être backtesté et déployé comme bot.",
@@ -2867,7 +2703,6 @@
     "startFromScratch": "Partir de zéro",
     "blankName": "Nouveau script",
     "sidebarEmpty": "Aucun script pour l’instant : partez de zéro ou d’un modèle",
-    "entryFile": "entrée",
     "entryFileHint": "Le module d’entrée : il définit meta et compute(ctx)",
     "fileActions": "Actions pour {{file}}",
     "newFile": "Nouveau fichier",
@@ -2899,20 +2734,11 @@
     "deleteBotsDone_other": "Stratégie supprimée, avec {{count}} bots.",
     "cancel": "Annuler",
     "save": "Enregistrer",
-    "format": "Formater",
     "formatHint": "Formater le fichier avec black",
     "unsaved": "Non enregistré",
     "run": "Exécuter",
     "running": "Exécution…",
-    "rerun": "Réexécuter",
     "market": "Marché",
-    "pair": "Paire",
-    "pairBase": "Actif de base",
-    "pairQuote": "Actif de cotation",
-    "pairBaseSearch": "Rechercher des actifs…",
-    "pairNoMatches": "Aucun actif trouvé",
-    "pairManual": "Saisir la paire manuellement",
-    "pairPickerBack": "Choisir dans la liste",
     "timeframe": "Période",
     "paramsReset": "Rétablir les valeurs par défaut",
     "dataWindow": "Fenêtre de données",
@@ -2927,8 +2753,6 @@
     "noCandles": "Aucune bougie renvoyée pour {{pair}} sur {{market}}",
     "previewEmptyTitle": "Exécutez pour prévisualiser",
     "previewEmptyDescription": "Exécutez le script pour le voir sur un graphique en direct. Le premier lancement démarre l’environnement Python, cela prend quelques secondes.",
-    "metaPaneOverlay": "Superposition",
-    "metaPaneSeparate": "Sous-panneau",
     "metaMinBars": "min {{count}} bougies",
     "metaInputs": "Entrées",
     "metaSeries": "Séries",
@@ -2938,7 +2762,6 @@
     "metaFills": "{{count}} remplissages",
     "metaAlerts": "{{count}} alertes",
     "metaRequests": "{{count}} requêtes de données",
-    "metaStrategy": "Stratégie",
     "backtest": "Backtest",
     "backtestNetProfit": "Profit net",
     "backtestBuyHold": "Achat & conservation",
@@ -2980,7 +2803,6 @@
     "templateSupertrend": "Une ligne qui change de couleur avec la tendance et marque les entrées sur la bougie.",
     "templateHtf": "Une EMA journalière tracée sur n’importe quelle unité de temps, tenue jusqu’à la clôture de la bougie supérieure.",
     "emptyFootnote": "Python s’exécute localement dans votre navigateur : votre code ne quitte jamais cette machine. Un script de stratégie peut être déployé comme bot dès qu’il a été exécuté.",
-    "pickScript": "Choisissez un script à gauche pour l’ouvrir.",
     "versionHistory": "Historique des versions",
     "versionHistoryDescription": "Chaque modification capture vos fichiers avant de les écraser : rien de ce que vous écrasez n’est vraiment perdu.",
     "versionHistoryEmpty": "Aucune version pour l’instant. Le prochain enregistrement capturera d’abord les fichiers actuels.",
@@ -3071,9 +2893,7 @@
   "indicators": {
     "searchPlaceholder": "Rechercher des indicateurs...",
     "noResults": "Aucun indicateur trouvé.",
-    "activeHeading": "Actifs",
     "picker": {
-      "clear": "Effacer",
       "clearAll": "Tout effacer",
       "filterAll": "Tous",
       "filterOverlay": "Superposition",
@@ -3582,7 +3402,6 @@
     "aiResearch": "IA & recherche"
   },
   "addPaneDialog": {
-    "desktopOnly": "Bureau uniquement",
     "sampleData": "Données d'exemple, pas un panneau en direct.",
     "alreadyOnBoard": "Déjà dans cet espace de travail.",
     "desktopOnlyDetail": "Fonctionne uniquement dans l'app de bureau.",
@@ -3652,8 +3471,6 @@
       "walletMissingDescription": "Ce panneau fonctionne avec votre portefeuille connecté. Liez-en un et ses positions, frais et transferts apparaissent ici.",
       "walletSealedDescription": "La clé de votre portefeuille est dans le coffre verrouillé. Déverrouillez-le et ce panneau pourra lire et signer pour ce portefeuille.",
       "connectAction": "Connecter {{venue}}",
-      "compactMissingDescription": "Connectez-vous une fois et ce panneau se remplit. La clé reste sur cet appareil.",
-      "compactSealedDescription": "Vos clés {{venue}} sont dans le coffre verrouillé.",
       "compactConnectAction": "Connecter"
     },
     "paneTransition": {
@@ -3739,8 +3556,6 @@
     "dex": "DEX",
     "stocks": "Action",
     "prediction": "Événement",
-    "binary": "Binaire",
-    "multiOutcome": "Multi-issues",
     "spotDescription": "Vous achetez l’actif lui-même sur une plateforme. Ce que vous achetez vous appartient et se règle dès l’exécution.",
     "perpDescription": "Un contrat à effet de levier sur le prix, sans échéance. Longs et shorts se versent un financement pour le maintenir près du spot.",
     "dexDescription": "Un swap contre un pool de liquidité, signé par votre propre wallet. La chaîne où il a lieu fait partie de ce que vous négociez.",
@@ -3754,17 +3569,12 @@
   "pluginStore": {
     "registryOffline": "Le registre de plugins est hors ligne. Affichage des plugins installés uniquement.",
     "activated": "Activé",
-    "deactivated": "Désactivé",
     "operationFailed": "Échec de l’opération",
     "activatedWithConfig": "Activé avec une nouvelle configuration",
     "activationFailed": "Échec de l’activation",
     "desktopOnly": "Bureau uniquement",
-    "browserOnly": "Navigateur uniquement",
-    "platformIncompatible": "Ce plugin est {{badge}} et ne peut pas être activé ici.",
-    "showMore": "Tout afficher",
     "importPlugin": "Importer un plugin",
     "openFolder": "Ouvrir le dossier",
-    "myPlugins": "Mes plugins",
     "disableCoreTitle": "Désactiver la plateforme principale ?",
     "disableCoreDescription": "Pairlens Core fournit le graphique, le carnet d’ordres, les marchés, et la plupart des panneaux intégrés. Le désactiver masquera ces panneaux et laissera le terminal presque vide jusqu’à ce que vous le réactiviez. Continuer ?",
     "disableAnyway": "Désactiver quand même",
@@ -3773,62 +3583,37 @@
     "buildStepScaffold": "Générer un nouveau plugin",
     "buildStepBuild": "Construire et empaqueter",
     "buildStepInstall": "Installez-le",
-    "applied": "Appliqué",
     "applyTheme": "Appliquer le thème",
-    "themeActions": "Actions du thème",
     "useDefaultTheme": "Utiliser le thème par défaut",
     "author": "Auteur",
     "backToStore": "Store",
-    "capabilities": "Capacités",
     "category": "Catégorie",
-    "communityBadge": "Communauté",
     "communityFullTrustBlocked": "Les plugins communautaires s’exécutent toujours en sandbox. « {{name}} » nécessite des privilèges d’application principale et ne peut donc pas être installé.",
     "communityMaintainer": "Maintenu par",
     "communityNotice": "Plugin communautaire : créé par un développeur externe. Il a passé des vérifications automatiques avant d’être publié, et son code est public sur GitHub pour que chacun puisse le relire. Il s’exécute toujours dans le sandbox des plugins : il ne peut atteindre que les hôtes réseau qu’il déclare et ne peut jamais lire vos clés d’exchange, vos wallets, ni passer d’ordres.",
     "communityViewSource": "Voir le code source",
     "configuration": "Configuration",
-    "curated": "Sélection de la semaine",
-    "darkMode": "Sombre",
     "details": "Détails",
-    "detailsHeading": "Détails",
-    "disable": "Désactiver",
-    "editorsPicks": "Coups de cœur de la rédaction",
     "homepage": "Site web",
     "install": "Installer",
     "installFromUrl": "Installer depuis une URL",
-    "installed": "Plugins installés",
-    "installedActive": "Installé et actif",
-    "installedDescription": "Gérez vos plugins installés. Activez, désactivez, configurez ou supprimez. Déposez un fichier .zip de plugin ici pour l’importer.",
     "installedLabel": "Installé",
     "installedToast": "Installé et activé",
     "installing": "Installation…",
     "installs": "Installations",
-    "lightMode": "Clair",
     "managePlugin": "Gérer le plugin",
-    "networkAccess": "Accès réseau",
     "noInstalledPlugins": "Aucun plugin installé.",
     "noMatches": "Aucun plugin ne correspond à votre recherche",
     "noNetworkAccess": "Aucun accès réseau externe. S’exécute entièrement sur l’appareil.",
     "overview": "Vue d’ensemble",
     "palette": "Palette",
-    "panels": "Panneaux inclus",
-    "permissions": "Autorisations",
     "preview": "Aperçu",
     "resetToDefaults": "Réinitialiser aux valeurs par défaut",
     "saveActivate": "Enregistrer et activer",
     "size": "Taille",
-    "spotlight": "À la une",
     "themeAppliedToast": "Thème appliqué",
-    "themePreview": {
-      "amount": "Montant",
-      "buy": "Acheter",
-      "close": "Clôturer la position",
-      "sell": "Vendre",
-      "spot": "Spot"
-    },
     "tier": "Niveau",
     "uninstall": "Désinstaller",
-    "uninstalled": "Désinstallé",
     "uninstalledToast": "Désinstallé",
     "uninstallRefusedCore": "Pairlens Core ne peut pas être désinstallé. Sans lui, le terminal n'a plus aucun panneau.",
     "updateReactivate": "Mettre à jour et réactiver",
@@ -3870,12 +3655,10 @@
     "loadPluginFailedToast": "Impossible de charger le plugin : {{error}}",
     "importFailedToast": "Impossible d'importer le plugin : {{error}}",
     "fieldRequired": "{{label}} est requis",
-    "configSaved": "Configuration enregistrée",
     "configurationFailed": "Échec de la configuration",
     "needsFullTrustToRun": "Nécessite une confiance totale pour s'exécuter",
     "pendingTrustDescription": "Fournit de l'interface et ne peut pas s'exécuter dans le sandbox. Accordez une confiance totale pour l'activer, ou désinstallez-le.",
     "remove": "Supprimer",
-    "groupProvidersExtensions": "Fournisseurs et extensions",
     "uninstallPluginTitle": "Désinstaller le plugin",
     "uninstallPluginDescription": "Cela désinstallera le plugin de cet appareil. Les panneaux qu'il fournissait afficheront un espace réservé de récupération, et un thème appliqué rendra la palette. Vous pourrez l'installer à nouveau depuis le Plugin Store à tout moment.",
     "resetDefaultsTitle": "Réinitialiser aux valeurs par défaut",
@@ -3886,81 +3669,24 @@
     "unverifiedPluginTitle": "Plugin non vérifié",
     "unverifiedPluginBody": "Les plugins installés manuellement n'ont pas fait l'objet d'un examen de sécurité. N'installez des plugins qu'à partir de sources auxquelles vous faites confiance.",
     "installAnyway": "Installer quand même",
-    "sourceBuiltIn": "Intégré",
-    "sourceRegistry": "Registre",
-    "sourceUrl": "URL",
-    "sourceLocal": "Local",
     "fullTrustGrantedRestartToast": "Confiance totale accordée : redémarrez pour exécuter ce plugin dans l'app principale",
     "sandboxedRestartToast": "Le plugin s'exécutera dans le sandbox : redémarrez pour appliquer",
-    "requiresFullTrustTitle": "Ce plugin fournit de l'interface et doit s'exécuter en confiance totale.",
     "trustBadgeFullRequired": "Confiance totale (requise)",
     "trustBadgeFull": "Confiance totale",
     "trustBadgeSandboxed": "Sandbox",
     "panelCount_one": "{{count}} panneau",
     "panelCount_other": "{{count}} panneaux",
-    "update": "Mettre à jour",
     "revokeFullTrustAria": "Révoquer la confiance totale pour {{name}}",
     "grantFullTrustAria": "Accorder une confiance totale à {{name}}",
     "fullTrustActiveTitle": "Confiance totale : s'exécute dans l'app principale. Cliquez pour passer en sandbox.",
     "sandboxedTitle": "Sandbox : worker isolé, réseau limité aux hôtes déclarés. Cliquez pour accorder une confiance totale.",
-    "configureAria": "Configurer {{name}}",
     "toggleAria": "Activer/désactiver {{name}}",
     "capabilityProvidersTitle": "Fournisseurs de capacités",
-    "capabilityProvidersDescription": "Chaque fonctionnalité du terminal demande une capacité, et le plugin activé de priorité la plus élevée la fournit automatiquement. Choisissez un plugin spécifique pour remplacer le choix automatique.",
     "resetAllOverrides": "Réinitialiser tous les remplacements",
-    "noProviderInstalled": "Aucun plugin installé ne fournit ceci",
     "browseStore": "Parcourir le Store",
-    "installedNeedsKeySingle": "Installé : nécessite une clé API",
-    "installedNeedsKeyPlural": "{{count}} installés : tous nécessitent une clé API",
-    "installedDisabledSingle": "1 plugin installé, mais désactivé",
-    "installedDisabledPlural": "{{count}} plugins installés, tous désactivés",
-    "manage": "Gérer",
-    "pinnedActiveNote": "Épinglé : remplace l'ordre automatique",
-    "pinnedInactiveNote": "Le plugin épinglé est désactivé : l'ordre automatique s'applique",
-    "autoOrderLabel": "Ordre automatique : {{chain}}",
-    "chainMore_one": "{{chain}} +{{count}} de plus",
-    "chainMore_other": "{{chain}} +{{count}} de plus",
     "resolvedPerMarket": "Résolu par marché",
-    "marketOverrides": "Remplacements par marché",
-    "pinnedCountBadge_one": "{{count}} épinglé",
-    "pinnedCountBadge_other": "{{count}} épinglés",
     "automatic": "Automatique",
-    "disabledHint": "désactivé",
-    "notInstalled": "{{id}} (non installé)",
-    "saveOverrideFailed": "Impossible d'enregistrer le remplacement du fournisseur",
-    "removeOverrideFailed": "Impossible de supprimer le remplacement du fournisseur",
-    "resetOverridesFailed": "Impossible de réinitialiser les remplacements",
-    "marketConnectorsTitle": "Connecteurs de marché",
-    "marketConnectorsDescription": "Les connecteurs de marché diffusent les données de prix en direct, les carnets d'ordres, et permettent de trader directement via les API des exchanges. Activez les exchanges que vous souhaitez utiliser.",
-    "activeCountBadge": "{{active}}/{{total}} actifs",
-    "connected": "Connecté",
-    "disabledStatus": "Désactivé",
-    "readAndTrade": "Lecture + Trading",
-    "readOnly": "Lecture seule",
     "noConnectorsInstalled": "Aucun plugin de connecteur de marché installé.",
-    "moreConnectors": "Plus de connecteurs",
-    "fromPluginStore": "depuis le Plugin Store",
-    "versionAuthor": "v{{version}} · {{author}}",
-    "learnMore": "En savoir plus",
-    "enabledToast": "{{name}} activé",
-    "disabledToast": "{{name}} désactivé",
-    "enableFailedShort": "Échec de l'activation",
-    "disableFailedShort": "Échec de la désactivation",
-    "domain": {
-      "marketData": "Données de marché",
-      "trading": "Trading",
-      "wallet": "Wallet",
-      "signals": "Signaux",
-      "ai": "IA"
-    },
-    "byAuthor": "par {{author}}",
-    "installsCount_one": "{{formattedCount}} installation",
-    "installsCount_other": "{{formattedCount}} installations",
-    "panelsCount": "Panneaux ({{count}})",
-    "inactive": "Inactif",
-    "previousSlide": "Précédent",
-    "nextSlide": "Suivant",
-    "goToSlide": "Aller à la diapositive {{n}}",
     "copyCommand": "Copier la commande",
     "apiKeyRequiredHint": "Clé API requise",
     "setupRequiredHint": "Configuration requise",
@@ -4332,12 +4058,9 @@
       "mismatch": "{{name}} demande plus que ce que vous avez approuvé, il n'a donc pas été installé. Installez-le à nouveau pour examiner la nouvelle demande."
     },
     "permissionsReview": {
-      "badge": "À examiner",
       "button": "Examiner l'accès",
       "approvedToast": "Accès autorisé. Redémarrez pour l'appliquer."
-    },
-    "page": {},
-    "wall": {}
+    }
   },
   "remotePanel": {
     "badge": "Plugin",
@@ -4558,39 +4281,23 @@
     "pageTitle": "Comptes",
     "connect": "Connecter un compte",
     "connectAccountTitle": "Connecter un compte",
-    "connectAccountDesc": "Choisissez le type de compte à connecter. Tout est stocké localement sur cet appareil.",
     "typeExchange": "Exchange crypto",
     "typeExchangeDesc": "Un exchange centralisé comme Binance ou OKX, connecté avec une clé API. Vos fonds restent sur l’exchange.",
     "typeCrypto": "Wallet crypto",
     "typeCryptoDesc": "Importez une clé privée pour trader on-chain via des exchanges décentralisés.",
     "typeBroker": "Courtier boursier",
     "typeBrokerDesc": "Connectez un courtier boursier comme Alpaca pour trader des actions.",
-    "broker": "Courtier",
     "connectBroker": "Connecter un courtier",
     "selectBroker": "Sélectionnez le courtier à connecter",
-    "brokerAccountsTitle": "Courtiers boursiers",
-    "brokerAccountsDesc": "Comptes de courtiers boursiers (Alpaca…) connectés via clé API. Tradez des actions et ETF américains avec des fonds papier ou réels.",
-    "noBrokerAccounts": "Aucun courtier boursier connecté pour l’instant",
-    "noBrokerAccountsDesc": "Connectez un compte de courtier pour trader des actions. Alpaca propose des clés de trading papier gratuites en quelques minutes.",
     "comingSoon": "Bientôt disponible",
-    "exchangeAccountsTitle": "Exchanges crypto",
-    "exchangeAccountsDesc": "Comptes d’exchanges centralisés (Binance, OKX…) connectés via clé API. Vos fonds restent sur l’exchange.",
-    "cryptoWalletsTitle": "Wallets crypto",
-    "cryptoWalletsDesc": "Clés privées pour trader on-chain via des exchanges décentralisés.",
     "addWallet": "Ajouter un wallet",
-    "noExchangeAccounts": "Aucun exchange crypto connecté pour l’instant",
     "noExchangeAccountsDesc": "Connectez un exchange centralisé pour trader avec des fonds papier ou réels.",
-    "noCryptoWallets": "Aucun wallet crypto pour l’instant",
-    "noCryptoWalletsDesc": "Importez une clé privée de wallet pour trader on-chain via des DEX.",
     "noConnectors": "Aucun connecteur d’exchange disponible",
     "noConnectorsDesc": "Installez un plugin connecteur de marché pour connecter des comptes d’exchange.",
     "connectExchange": "Connecter un exchange",
     "selectExchange": "Sélectionnez l’exchange à connecter",
     "chooseMode": "Choisissez le mode de trading",
-    "enterCredentials": "Saisissez vos identifiants API",
     "exchange": "Exchange",
-    "mode": "Mode",
-    "credentials": "Identifiants",
     "paper": "Papier",
     "paperDescription": "Environnement de démonstration, aucun fonds réel",
     "live": "En direct",
@@ -4599,13 +4306,11 @@
     "cancel": "Annuler",
     "back": "Retour",
     "saveApiKey": "Enregistrer la clé API",
-    "saving": "Enregistrement...",
     "storedSecurely": "Stocké en toute sécurité uniquement sur votre appareil",
     "storedSecurelyDetail": "Tous les identifiants sont stockés en toute sécurité sur votre ordinateur via le trousseau du système (macOS Keychain, Windows Credential Manager, ou Linux Secret Service), qui les chiffre au repos. Ils ne sont jamais envoyés ni stockés sur les serveurs Pairlens. Veillez à toujours conserver une sauvegarde de vos clés API dans un endroit sûr.",
     "storedSecurelyDetailBrowser": "Dans ce navigateur, chaque identifiant est chiffré en AES-256-GCM avant d’être enregistré, sous une clé que seuls votre mot de passe de coffre, votre passkey ou Touch ID peuvent ouvrir. Ils ne sont jamais envoyés ni stockés sur les serveurs Pairlens. Veillez à toujours conserver une sauvegarde de vos clés API dans un endroit sûr.",
     "storedSecurelyNever": "jamais envoyés ni stockés sur les serveurs Pairlens",
     "demoKeysReminder": "Utilisez des clés API de démonstration depuis votre compte {{exchange}} {{region}}.",
-    "globalEndpoint": "Point de terminaison global",
     "localOnly": {
       "badge": "Local uniquement",
       "badgeAria": "Découvrez comment vos clés restent privées",
@@ -4638,27 +4343,19 @@
     "createAccountLink": "Créer un compte",
     "createAccountThen": "et revenez ajouter vos clés API.",
     "hero": {
-      "eyebrow": "Vos places de marché",
       "title": "Tradez avec vos propres clés",
       "subtitle": "Connectez exchanges, courtiers et wallets on-chain avec des clés API qui ne quittent jamais cet appareil. Pairlens communique directement avec chaque place de marché : sans garde, sans intermédiaire."
     },
-    "portfolioEyebrow": "Portefeuille",
     "openAccountShelfTitle": "Ouvrir un nouveau compte",
-    "openAccountShelfSub": "Places de marché que vous pouvez connecter à Pairlens en quelques minutes",
     "seeAllVenues": "Voir toutes les places de marché",
-    "venuesTitle": "Choisissez votre place de marché",
     "account": "Compte",
-    "hasAccountLead": "Configuration de votre connexion {{exchange}}",
     "hasAccountQuestion": "Avez-vous déjà un compte {{exchange}} ?",
     "hasAccountYes": "Oui, j’en ai un",
     "hasAccountYesDesc": "Continuer et coller vos clés API",
     "hasAccountNo": "Pas encore",
     "hasAccountNoDesc": "Ouvrir un compte {{exchange}} gratuit",
-    "importKey": "Importer une clé privée",
     "affiliateDisclosure": "Certains liens d’inscription peuvent rapporter une commission à Pairlens, sans coût supplémentaire pour vous.",
     "vaultSealedBody": "Votre coffre d'identifiants est verrouillé. Vos comptes sont toujours là, déverrouillez pour les voir et les utiliser.",
-    "addWalletDialogTitle": "Ajouter un wallet crypto",
-    "addWalletDialogDescription": "Importez la clé privée d'un wallet pour trader on-chain",
     "blockchainLabel": "Blockchain",
     "walletLabelField": "Libellé",
     "walletLabelPlaceholder": "Mon wallet",
@@ -4667,20 +4364,15 @@
     "keep": "Conserver",
     "remove": "Supprimer",
     "disconnect": "Déconnecter",
-    "localBadge": "Local",
     "unknownDate": "Inconnue",
     "keyExpiredWarning": "Probablement expirée : {{daysInactive}} jours d'inactivité (limite de {{limitDays}} jours). Recréez la clé API sur l'exchange.",
     "keyInactiveWarning": "{{daysInactive}}/{{limitDays}} jours d'inactivité. Les clés expirent après {{limitDays}} jours sans utilisation.",
-    "exchangeAccountAriaLabel": "Compte d'exchange {{label}}",
-    "cryptoWalletAriaLabel": "Wallet crypto {{label}}",
     "portfolioTotal": "Total",
     "assetAllocationLabel": "Répartition des actifs",
     "tableAsset": "Actif",
     "tableAmount": "Montant",
     "tableValue": "Valeur",
     "tableShare": "Part",
-    "assetCount_one": "{{count}} actif",
-    "assetCount_other": "{{count}} actifs",
     "moreAssets_one": "+{{count}} actif supplémentaire",
     "moreAssets_other": "+{{count}} actifs supplémentaires",
     "walletRemovedFeedback": "Wallet crypto supprimé.",
@@ -4737,7 +4429,6 @@
       "screen": "Écran"
     },
     "readinessDot": {
-      "ready": "Prêt à l’emploi",
       "needsEnable": "Certains plugins désactivés",
       "needsInstall": "Nécessite des plugins supplémentaires"
     },
@@ -5167,9 +4858,6 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Achemine les swaps Solana et diffuse les prix on-chain",
       "alpaca-market-connector": "Diffuse les données d'actions américaines et achemine les ordres boursiers"
-    },
-    "ask": {
-      "trader": {}
     }
   },
   "notifications": {
@@ -5307,7 +4995,6 @@
     },
     "messages": {
       "unknownPair": "inconnu",
-      "priceAlert": {},
       "orderExecuted": {
         "title": "Ordre exécuté",
         "body": "{{side}} {{pair}} : {{status}}"
@@ -5325,8 +5012,7 @@
       "candleClose": {
         "title": "Clôture de bougie",
         "body": "Bougie {{timeframe}} clôturée sur {{pair}}"
-      },
-      "percentMove": {}
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5534,7 +5220,6 @@
     "unavailableRateLimited": "La limite de requêtes du fournisseur d'actualités a été atteinte. Elle devrait se réinitialiser sous peu.",
     "unavailableNotConfigured": "Aucun fournisseur d'actualités n'est configuré sur ce serveur.",
     "noneFound": "Aucune actualité trouvée",
-    "adjustFilters": "Ajustez les filtres ou revenez plus tard",
     "noRecentFor": "Aucune actualité récente pour {{symbol}}",
     "articleDetails": "Détails de l’article",
     "tickerSentiment": "Sentiment du ticker",
@@ -5744,12 +5429,10 @@
     },
     "plugins": {
       "tabBuild": "Construire",
-      "activeCount": "{{active}}/{{total}} actifs",
       "searchPlaceholder": "Rechercher des plugins…",
       "clearSearch": "Effacer la recherche"
     },
     "checkoutSuccess": {
-      "paymentComplete": "Paiement effectué",
       "titlePack": "{{credits}} crédits supplémentaires ajoutés.",
       "titlePlan": "{{label}} est désormais à vous.",
       "titleDefault": "Pairlens Intelligence est désormais à vous.",
@@ -5769,48 +5452,21 @@
   },
   "workflows": {
     "sidebar": {
-      "tabWorkflows": "Workflows",
-      "tabRuns": "Exécutions",
-      "emptyState": "Aucun workflow pour le moment",
       "createTitle": "Nouveau workflow",
       "namePlaceholder": "Nom du workflow",
       "renameTitle": "Renommer le workflow",
       "renameButton": "Renommer",
-      "deleteTitle": "Supprimer le workflow",
       "deleteDescription": "Cette action est irréversible. Le workflow sera supprimé définitivement.",
-      "runsEmpty": "Aucune exécution pour le moment : lancez-en une depuis le panneau de trading",
-      "clearHistory": "Effacer l'historique",
-      "runOutcome": "{{executed}} ok",
-      "runOutcomeWithFailed": "{{executed}} ok, {{failed}} échouées"
-    },
-    "canvas": {
-      "undoTitle": "Annuler (Cmd+Z)",
-      "redoTitle": "Rétablir (Cmd+Maj+Z)"
+      "clearHistory": "Effacer l'historique"
     },
     "commitBar": {
-      "cycleDetected": "Cycle détecté",
-      "saveErrorTitle": "Impossible d'enregistrer le workflow",
-      "saveErrorCycleBody": "Le workflow contient une dépendance circulaire. Supprimez le cycle (arêtes rouges) avant d'enregistrer.",
       "saveSuccess": "Workflow enregistré"
     },
-    "diffPanel": {
-      "addedStep": "Étape {{type}} ajoutée",
-      "removedStep": "Étape {{type}} supprimée",
-      "modifiedStep": "Configuration {{type}} modifiée",
-      "noChanges": "Aucune modification"
-    },
     "palette": {
-      "categoryEntry": "Entrée",
-      "categoryOrders": "Ordres",
-      "categoryExit": "Stratégies de sortie",
-      "categoryLogic": "Logique",
-      "categoryCustom": "Personnalisé",
       "requires": "Nécessite : {{requirement}}",
       "notAvailableOn": "Non disponible sur {{markets}}"
     },
     "emptyState": {
-      "pickWorkflow": "Choisissez un workflow à gauche pour l'ouvrir sur le canevas.",
-      "eyebrow": "Workflows",
       "title": "Chaque ordre peut avoir son propre plan",
       "description": "Un workflow se rattache à un ordre que vous placez depuis le panneau de trading. Dès son exécution, les étapes qui en dépendent se déclenchent d'elles-mêmes (brackets, échelles, sorties échelonnées, vérifications programmées), le plan est donc déjà en place, plutôt qu'une chose à faire vous-même plus tard.",
       "blankLabel": "Partir d'un canevas vierge",
@@ -5819,8 +5475,6 @@
     },
     "steps": {
       "sizeLabel": "Taille",
-      "sizeModePercent": "%",
-      "sizeModeAbsolute": "Abs",
       "side": {
         "inherit": "Hérité",
         "opposite": "Opposé",
@@ -5828,48 +5482,18 @@
         "sell": "Vendre"
       },
       "triggerWhenPrice": "Déclencher quand le prix",
-      "triggerPercentFromEntry": "% depuis l'entrée",
-      "triggerReachesPrice": "Atteint un prix",
-      "priceLevel": "Niveau de prix",
       "priceLabel": "Prix",
-      "stopLoss": {
-        "title": "Stop loss",
-        "lossPercent": "Perte %"
-      },
-      "takeProfit": {
-        "title": "Take profit",
-        "gainPercent": "Gain %"
-      },
-      "limitOrder": {
-        "title": "Ordre limite",
-        "priceModeFixed": "Fixe",
-        "priceModePercentOffset": "% d'écart",
-        "priceModeOffset": "Écart",
-        "priceValueLabel": "Valeur du prix"
-      },
-      "marketOrder": {
-        "title": "Ordre au marché"
-      },
       "condition": {
-        "title": "Condition",
-        "typeLabel": "Type",
-        "typePercentChange": "% de variation",
-        "hint": "+N passe si hausse ≥N%, -N si baisse ≥N%"
+        "typeLabel": "Type"
       },
       "wait": {
-        "title": "Attente",
         "durationLabel": "Durée",
         "unitSeconds": "s",
         "unitMinutes": "min",
         "unitHours": "h"
       },
       "split": {
-        "title": "Division parallèle",
         "branchesLabel": "Branches"
-      },
-      "trigger": {
-        "title": "Entrée d'ordre",
-        "badge": "Entrée"
       }
     },
     "execution": {
@@ -6142,7 +5766,6 @@
       },
       "overlays": {
         "orderbook": "Carnet d’ordres",
-        "pairPicker": "Paires",
         "venuePicker": "Place de marché",
         "settings": "Paramètres"
       },
@@ -6162,17 +5785,12 @@
         "offlineA11y": "aucune diffusion sur cet appareil"
       },
       "dismiss": "Ignorer",
-      "priceChange": "{{absolute}} {{percent}} · 24h",
       "switchVenue": "Changer de place de marché",
-      "noChartData": "Aucune donnée pour cette paire ici",
-      "noChartDataHint": "Cette place de marché ne la référence pas. Essayez-en une autre.",
       "desktopOnlyRoute": "Cet écran n’est disponible que sur l’app de bureau.",
       "connectorsManagedOnDesktop": "Les connecteurs se gèrent dans l’app de bureau ou dans une fenêtre plus large."
     },
     "panels": {
       "searchAnyPair": "Rechercher n’importe quelle paire, n’importe quelle place de marché…",
-      "inFocus": "En focus",
-      "venueLine": "{{venue}} {{kind}} · {{permission}}",
       "trading": "trading",
       "discoverTitle": "Découverte",
       "allMarkets": "Toutes les paires",
@@ -6229,7 +5847,6 @@
     "trade": {
       "openBook": "Ouvrir le carnet d’ordres",
       "spread": "spread {{value}}",
-      "spreadDetail": "spread {{value}} · {{pct}}%",
       "orderTypeStop": "Stop",
       "switchSizeCurrency": "Changer la devise de la taille",
       "max": "Max",
@@ -6243,11 +5860,7 @@
       "slideToSell": "Glissez pour vendre sur {{venue}}",
       "connectBody": "Les prix et le carnet sont en direct sans cela. Passer des ordres nécessite une clé API avec l’autorisation de trading.",
       "noPrice": "Aucun prix en direct pour dimensionner ce swap",
-      "auto": "Auto",
-      "bookLoading": "En attente du carnet…",
-      "pressureBuy": "A {{pct}}%",
-      "pressureSell": "{{pct}}% V",
-      "baseEquivalent": "Équivalent en actif de base"
+      "bookLoading": "En attente du carnet…"
     },
     "chart": {
       "pinned": "Épinglé",
@@ -6261,7 +5874,6 @@
       "crosshairMode": "Réticule : {{mode}}",
       "indicatorsActive_one": "Indicateurs, {{count}} actif",
       "indicatorsActive_other": "Indicateurs, {{count}} actifs",
-      "removeIndicator": "Retirer {{name}}",
       "inspect": {
         "label": "Détails de la bougie",
         "close": "Masquer le réticule",
@@ -6281,9 +5893,7 @@
       "accountsHeader": "Comptes et connexions",
       "terminalHeader": "Terminal",
       "trading": "Trading",
-      "connected": "Connecté",
       "perOrder": "{{percent}}% par ordre",
-      "accountHeader": "Compte",
       "signOutTitle": "Se déconnecter ?",
       "signOutBody": "Vos comptes connectés, listes de suivi et dessins restent sur cet appareil. Reconnectez-vous à tout moment pour continuer la synchronisation."
     },
@@ -6336,7 +5946,6 @@
       "linkCopied": "Lien copié. Ouvrez-le sur votre ordinateur."
     },
     "accounts": {
-      "permissionsLabel": "Autorisations",
       "canTrade": "Trading activé",
       "canTradeHint": "Les ordres que vous passez sur cette place de marché sont signés avec cette clé. Elle ne quitte jamais cet appareil.",
       "readOnlyTitle": "Lecture seule",
@@ -6433,7 +6042,6 @@
     "colEntry": "Entrée",
     "colMark": "Marquage",
     "colLiquidation": "Liq.",
-    "colLeverage": "Levier",
     "colPnl": "PnL",
     "sideLong": "Long",
     "sideShort": "Short",
@@ -6562,7 +6170,6 @@
     "emptyTitle": "Rien à afficher pour l'instant",
     "emptyBody": "Ce fournisseur n'a renvoyé aucun état pour la collection.",
     "loadingLabel": "Chargement de la collection",
-    "verified": "Collection vérifiée",
     "volume24h": "Volume 24 h",
     "marketCap": "Capitalisation",
     "supply": "Supply",
@@ -6882,7 +6489,6 @@
     "searchAdd": "Ajouter la recherche web",
     "subscriptionHint": "Puis-je utiliser mon abonnement ChatGPT, Claude ou Grok ?",
     "subscriptionHintDesktop": "Puis-je utiliser mon abonnement Claude ou Grok ?",
-    "freeTier": "Offre gratuite",
     "storage": {
       "keychain": "Enregistrée dans le trousseau de cet ordinateur et envoyée uniquement à {{provider}}. Pairlens ne la reçoit jamais.",
       "vault": "Enregistrée chiffrée dans votre coffre sur cet appareil et envoyée uniquement à {{provider}}. Pairlens ne la reçoit jamais.",
@@ -6944,7 +6550,6 @@
       "body": "L'assistant fonctionne désormais avec l'IA que vous connectez ci-dessus, et Pairlens n'en fait plus tourner pour vous. Vous pouvez résilier cette offre dans le portail de facturation."
     }
   },
-  "nftItem": {},
   "flow": {
     "deleteStep": "Supprimer l'étape",
     "deleteConnection": "Supprimer la connexion",

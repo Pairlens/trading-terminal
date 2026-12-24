@@ -711,109 +711,59 @@
     "referenceApproxTooltip": "Diselesaikan di {{source}}. Tanda ≈ menandai perkiraan yang dibaca dari harga spot saat jendela dibuka, ditampilkan sampai bursa menerbitkan angkanya sendiri."
   },
   "onboarding": {
-    "phase": {
-      "ready": "Siap"
-    },
     "nav": {
       "back": "Kembali",
       "begin": "Mulai pengaturan",
       "continue": "Lanjutkan",
       "accept": "Terima & lanjutkan",
       "enter": "Masuk ke Pairlens",
-      "selectHint": "Pilih opsi untuk melanjutkan",
       "skip": "Lewati tur"
     },
     "welcome": {
-      "eyebrow": "Selamat datang",
       "title": "Kenalan dengan Pairlens",
-      "sub": "Terminal AI-native untuk trading spot: privat, lokal, dan sepenuhnya milik Anda. Mari atur dalam waktu sekitar satu menit.",
-      "label": "Selamat datang"
+      "sub": "Terminal AI-native untuk trading spot: privat, lokal, dan sepenuhnya milik Anda. Mari atur dalam waktu sekitar satu menit."
     },
     "oneTerminal": {
-      "eyebrow": "Kenapa Pairlens",
       "title": "Satu terminal. Semua market.",
-      "sub": "Trading spot centralized dan on-chain berdampingan, dengan satu asisten AI yang membaca setiap setup.",
-      "points": {
-        "0": "Spot centralized: OKX, Binance, Coinbase",
-        "1": "Swap DEX on-chain, dengan smart routing",
-        "2": "Saham & ETF AS"
-      },
-      "label": "Kenapa Pairlens"
+      "sub": "Trading spot centralized dan on-chain berdampingan, dengan satu asisten AI yang membaca setiap setup."
     },
     "language": {
-      "status": "Mengatur bahasa Anda",
       "title": "Pilih bahasa Anda",
-      "sub": "Anda bisa mengubahnya kapan saja di pengaturan.",
-      "label": "Bahasa"
+      "sub": "Anda bisa mengubahnya kapan saja di pengaturan."
     },
     "country": {
-      "status": "Menyesuaikan routing regional",
       "title": "Anda trading dari negara mana?",
       "sub": "Beberapa venue dibatasi secara geografis atau memakai endpoint regional terpisah. Pilihan ini mengarahkan konektor Anda ke yang tepat.",
       "searchPlaceholder": "Cari negara…",
       "noResults": "Tidak ada negara yang cocok dengan pencarian Anda",
-      "global": "Lebih baik tidak disebutkan",
-      "globalSub": "Tidak disarankan: memakai endpoint dan pengaturan global",
-      "label": "Negara",
-      "localNote": "Disimpan hanya di perangkat ini, tidak pernah dikirim ke server Pairlens.",
-      "globalConfirm": {
-        "title": "Lanjut tanpa lokasi?",
-        "body": "Tanpa negara yang dipilih, order dan data market memakai endpoint global. Pada venue dengan akses regional atau pembatasan geografis, fitur bisa tidak berfungsi dan trade bisa gagal dieksekusi. Kami sarankan mengatur lokasi Anda. Hanya disimpan di perangkat ini.",
-        "ack": "Saya memahami konsekuensi tidak mengatur lokasi saya",
-        "cancel": "Pilih negara",
-        "confirm": "Lanjut tanpa lokasi"
-      }
+      "localNote": "Disimpan hanya di perangkat ini, tidak pernah dikirim ke server Pairlens."
     },
     "privacy": {
-      "eyebrow": "Privat sejak dirancang",
       "title": "Kunci Anda. Perangkat Anda. Titik.",
       "sub": "Pairlens berjalan local-first. Kredensial dan data Anda tetap di perangkat ini, tidak pernah di server kami.",
       "points": {
-        "0": "Kunci dan saldo tidak pernah meninggalkan perangkat ini",
-        "1": "Non-custodial: Pairlens tidak bisa memindahkan dana Anda",
-        "2": "Tanpa email, tanpa KYC untuk memulai"
+        "1": "Non-custodial: Pairlens tidak bisa memindahkan dana Anda"
       },
       "scene": {
         "device": "Tetap di perangkat ini",
         "servers": "Server kami",
         "never": "tidak pernah"
-      },
-      "label": "Privasi"
+      }
     },
     "currency": {
-      "status": "Mengatur denominasi Anda",
       "title": "Pilih mata uang dasar Anda",
-      "sub": "Saldo, P&L, dan kuotasi ditampilkan dalam mata uang ini.",
-      "label": "Mata Uang"
+      "sub": "Saldo, P&L, dan kuotasi ditampilkan dalam mata uang ini."
     },
     "routing": {
-      "eyebrow": "Routing langsung",
       "title": "Langsung ke exchange.",
       "sub": "Hubungkan venue yang sudah Anda gunakan. Order dirutekan langsung ke sana: tanpa perantara, tanpa custody, tanpa order flow yang dijual.",
-      "points": {
-        "0": "Order dikirim langsung ke venue yang Anda hubungkan",
-        "1": "Kami tidak pernah memegang custody aset Anda",
-        "2": "Kami tidak pernah menjual order flow Anda"
-      },
       "scene": {
-        "middleman": "Tanpa perantara",
         "device": "Perangkat Anda"
-      },
-      "label": "Routing"
+      }
     },
     "copilot": {
-      "eyebrow": "Asisten Anda",
       "title": "Asisten yang bermain sesuai aturan Anda.",
-      "sub": "Ia membaca market agar Anda tidak perlu, dan tidak pernah melewati batas yang Anda tetapkan.",
-      "points": {
-        "0": "Memantau sinyal di seluruh market Anda",
-        "1": "Menyetujui, memblokir, atau menandai setiap setup",
-        "2": "Menghormati guardrail yang Anda tetapkan"
-      },
-      "scene": {
-        "guardrail": "batas risiko Anda"
-      },
-      "label": "Asisten"
+      "sub": "Ia membaca market agar Anda tidak perlu, dan tidak pernah melewati batas yang Anda tetapkan."
     },
     "themeStep": {
       "status": "Menyesuaikan pencahayaan",
@@ -826,7 +776,6 @@
       "label": "Tema"
     },
     "legal": {
-      "status": "Sebelum Anda mulai",
       "title": "Beberapa hal untuk dikonfirmasi",
       "sub": "Pairlens adalah alat untuk trading saham dan kripto. Mohon konfirmasi setiap poin untuk melanjutkan.",
       "items": {
@@ -839,22 +788,11 @@
         "6": "Pairlens secara sengaja tidak mencadangkan API key atau dompet saya. Hanya saya yang menyimpan cadangannya, dan Pairlens tidak dapat memulihkan dana yang hilang, terutama dompet kripto.",
         "7": "Pairlens adalah pratinjau awal (Beta), mungkin mengandung bug, dan disediakan “apa adanya” tanpa jaminan atau tanggung jawab. Saya akan melaporkan masalah yang saya temukan."
       },
-      "hintFirst": "Konfirmasi keempatnya untuk melanjutkan",
-      "hintSecond": "Konfirmasi keempatnya untuk selesai",
-      "firstSet": "Set pertama",
-      "acknowledged": "dikonfirmasi",
-      "label": "Konfirmasi"
+      "acknowledged": "dikonfirmasi"
     },
     "workspaces": {
-      "eyebrow": "Sepenuhnya dapat disesuaikan",
       "title": "Terminal Anda, tata letak Anda.",
-      "sub": "Ruang kerja sepenuhnya dapat disesuaikan: bangun pengalaman yang Anda inginkan, sebanyak yang Anda mau, dari tampilan sederhana hingga dashboard pro lengkap.",
-      "points": {
-        "0": "Susun chart, order book, dan panel sesuai keinginan Anda",
-        "1": "Buat ruang kerja sebanyak yang Anda mau",
-        "2": "Tampilan sederhana untuk pemula, meja kerja lengkap untuk pro"
-      },
-      "label": "Ruang Kerja"
+      "sub": "Ruang kerja sepenuhnya dapat disesuaikan: bangun pengalaman yang Anda inginkan, sebanyak yang Anda mau, dari tampilan sederhana hingga dashboard pro lengkap."
     },
     "analytics": {
       "status": "Data Anda, keputusan Anda",
@@ -871,11 +809,9 @@
         }
       },
       "on": "Berbagi",
-      "off": "Nonaktif",
-      "label": "Analitik"
+      "off": "Nonaktif"
     },
     "account": {
-      "status": "Satu hal terakhir",
       "title": "Sinkronkan?",
       "sub": "Opsional: semua yang telah Anda lihat berfungsi tanpa akun. Akun menambahkan sinkronisasi lintas perangkat dan ruang kerja komunitas. Kunci Anda selalu tetap di perangkat ini.",
       "benefits": {
@@ -894,13 +830,9 @@
       },
       "create": "Buat akun",
       "skip": "Lewati: simpan semuanya di perangkat ini",
-      "signedIn": "Masuk sebagai {{email}}",
-      "label": "Akun",
-      "otpSendFailed": "Gagal mengirim OTP",
-      "signInFailed": "Gagal masuk"
+      "signedIn": "Masuk sebagai {{email}}"
     },
     "summary": {
-      "eyebrow": "Siap",
       "title": "Pairlens Anda sudah siap",
       "sub": "Diatur sesuai pilihan Anda. Semua di baliknya sudah siap.",
       "labels": {
@@ -910,13 +842,7 @@
         "theme": "Tema",
         "palette": "Palet",
         "analytics": "Analitik"
-      },
-      "label": "Siap"
-    },
-    "splash": {
-      "eyebrow": "Selamat bergabung",
-      "title": "Selamat datang di Pairlens",
-      "sub": "Privat, lokal, dan disetel sesuai cara Anda trading. Terminal Anda sudah siap."
+      }
     }
   },
   "onchainTrades": {
@@ -1288,42 +1214,6 @@
         "title": "Perangkat Anda, kunci Anda",
         "description": "Bot berjalan di sini, bukan di server kami, dan kunci API Anda tidak pernah keluar dari komputer ini. Biarkan komputer tetap menyala dengan Pairlens terbuka, dan matikan bot mana pun begitu Anda ingin bot itu berhenti."
       }
-    },
-    "scenes": {
-      "topMover": "Penggerak teratas · {{pair}} {{delta}}",
-      "watchlistCount": "Daftar pantauan · {{count}}",
-      "signalBreakout": "Breakout",
-      "signalPullbackForming": "Pullback terbentuk",
-      "onClose": "saat penutupan",
-      "crossedAbovePrice": "naik melewati {{price}}",
-      "conditionCrossesAbove": "naik melewati",
-      "notifyMeDesktopInApp": "Beri tahu aku: desktop + dalam aplikasi",
-      "nodeTrigger": "Pemicu",
-      "nodeSignalLabel": "Sinyal: {{signal}}",
-      "nodeCondition": "Kondisi",
-      "nodeVolumeAboveAvg": "Volume > rata-rata",
-      "nodeAction": "Aksi",
-      "nodeAlertAndJournal": "Alert + jurnal",
-      "runBreakoutWatcher": "Pemantau breakout",
-      "runDcaBuyer": "Pembeli DCA",
-      "runStopLossGuard": "Penjaga stop-loss",
-      "ranAt": "{{time}} · berjalan",
-      "runsLocally": "Berjalan secara lokal",
-      "storedOnDevice": "Disimpan di perangkat ini, tidak pernah di server kami",
-      "osKeychain": "Keychain OS",
-      "pluginKindMarketData": "Data pasar",
-      "pluginKindTheme": "Tema",
-      "pluginKindAutomation": "Otomasi",
-      "sandboxedByDefault": "Sandboxed secara default",
-      "signedVerified": "Ditandatangani & terverifikasi",
-      "networkAccessApproveHost": "Akses jaringan: Anda menyetujui setiap host",
-      "copiedToWorkspaces": "Disalin ke workspace Anda",
-      "statNet": "Net",
-      "statMaxDd": "Max DD",
-      "sameCodeGoesLive": "Kode yang sama dijalankan live",
-      "runsOnYourMachine": "Berjalan di perangkat Anda, jaga agar tetap menyala",
-      "botMeanReversion": "Mean Reversion",
-      "chainWallet": "Wallet {{chain}}"
     }
   },
   "common": {
@@ -1352,7 +1242,6 @@
     "ordersLockedRiskLimit": "Order terkunci karena pelanggaran batas risiko. Buka kunci di Pengaturan > Manajemen Risiko.",
     "buyOrdersLockedRiskLimit": "Order beli terkunci karena pelanggaran batas risiko. Buka kunci di Pengaturan > Manajemen Risiko.",
     "positionSizeExceeded": "Order diblokir oleh batas risiko: posisi mencapai {{ratioPct}}% dari portofolio Anda, melebihi batas maksimum {{maxPositionSize}}%. Sesuaikan di Pengaturan > Manajemen Risiko.",
-    "startFromTemplate": "Mulai dari template",
     "chips": {
       "osNotification": "Notifikasi Sistem",
       "toastPlusOs": "Toast + Sistem",
@@ -1600,7 +1489,6 @@
       "official": "Registri Resmi Pairlens",
       "recommended": "Direkomendasikan",
       "custom": "Registri kustom",
-      "thirdPartyWarningTitle": "Peringatan registri pihak ketiga",
       "thirdPartyWarningDescription": "Registri pihak ketiga tidak diverifikasi oleh Pairlens. Plugin dari sumber yang tidak diverifikasi mungkin mengandung kode yang tidak aman atau berbahaya. Gunakan hanya registri yang Anda percayai.",
       "thirdPartyAcknowledge": "Saya memahami bahwa registri pihak ketiga mungkin mengandung plugin yang tidak diverifikasi dan saya menerima risikonya.",
       "invalidUrl": "Masukkan URL yang valid (mis. https://registry.example.com).",
@@ -1697,16 +1585,6 @@
       "title": "Mata Uang Tampilan",
       "description": "Pilih mata uang yang digunakan untuk menampilkan nilai portofolio dan saldo."
     },
-    "connection": {
-      "title": "Koneksi Data Market",
-      "description": "Data market mengalir langsung dari exchange melalui plugin connector yang terpasang, tanpa server perantara.",
-      "status": {
-        "connected": "Terhubung",
-        "connecting": "Menghubungkan…",
-        "disconnected": "Terputus",
-        "error": "Kesalahan koneksi"
-      }
-    },
     "region": {
       "title": "Negara",
       "description": "Pilih negara Anda agar connector market merutekan permintaan API ke endpoint regional yang tepat. Setiap plugin exchange menentukan server terbaik berdasarkan lokasi Anda.",
@@ -1723,9 +1601,7 @@
       "unlockOrders": "Buka Kunci Order",
       "riskLimits": "Batas Risiko",
       "riskLimitsDescription": "Atur ambang batas dan pilih apa yang terjadi saat setiap batas dilanggar.",
-      "maxDailyLoss": "Kerugian harian maks (%)",
       "maxDailyLossDescription": "Persentase kerugian maksimum yang dapat diterima dalam jendela reset.",
-      "maxPositionSize": "Ukuran posisi maks (%)",
       "maxPositionSizeDescription": "Ukuran maksimum untuk satu posisi sebagai persentase dari portofolio.",
       "maxDailyTrades": "Trade maks",
       "maxDailyTradesDescription": "Jumlah maksimum trade yang diizinkan dalam jendela reset.",
@@ -1740,7 +1616,6 @@
       "intervalDaily": "Harian",
       "intervalWeekly": "Mingguan",
       "timeRemaining": "Reset dalam {{time}}",
-      "currentState": "Jendela Saat Ini",
       "dailyPnl": "P&L",
       "dailyTradeCount": "Trade",
       "windowStart": "Jendela dimulai",
@@ -1818,7 +1693,6 @@
       "recording": "Tekan kombinasi tombol",
       "stopRecording": "Berhenti",
       "unbound": "Belum dipetakan",
-      "customized": "Kustom",
       "conflictsTitle": "Konflik pintasan",
       "conflictsDescription": "Kombinasi ini terpakai oleh lebih dari satu perintah. Hanya yang pertama dalam daftar yang jalan.",
       "conflictWith": "Juga dipetakan ke {{commands}}",
@@ -1942,7 +1816,6 @@
       "protectsBrowser": "Build ini menyimpan pemeriksaan di penyimpanan browser. Menghapus data situs menghilangkan kuncinya. Aplikasi desktop adalah tempat yang tepat untuk ini.",
       "lockNowTitle": "Kunci sekarang",
       "lockNowDescription": "Tutup pengaturan dan kunci terminal seketika.",
-      "lockNow": "Kunci",
       "resetButton": "Setel ulang dan hapus",
       "resetConfirmTitle": "Hapus perangkat ini?",
       "resetConfirmBody": "Ini menghapus setiap kunci API bursa, kunci dompet, ruang kerja, tata letak grafik, dan obrolan di komputer ini. Tidak bisa dibatalkan dan tidak ada pemulihan kata sandi. Kalau kamu masuk akun, pengaturan yang tersinkron kembali saat kamu masuk lagi. Kunci API dan dompet tidak pernah, karena hanya tersimpan di sini.",
@@ -2279,15 +2152,12 @@
       "local": "Kunci tetap di perangkat ini",
       "optional": "Selalu opsional"
     },
-    "codeSent": "Kode terkirim ke {{email}}. Periksa kotak masuk Anda.",
     "verifyDescription": "Masukkan kode verifikasi yang dikirim ke",
     "wrongEmail": "Email salah?",
     "changeIt": "Ubah",
     "resendCode": "Kirim ulang kode",
     "resendCodeTimer": "Kirim ulang kode ({{seconds}}d)",
     "signingIn": "Sedang masuk...",
-    "codeRequired": "Kode wajib diisi",
-    "emailRequired": "Email wajib diisi",
     "dialogDescription": "Masuk untuk mengakses fitur ini",
     "emailPlaceholder": "you@example.com",
     "check": {
@@ -2338,7 +2208,6 @@
     "title": "Asisten AI",
     "buildWithAi": "Bangun dengan AI",
     "buildWithAiHint": "Jelaskan saja, asisten yang menuliskannya",
-    "recommended": "Direkomendasikan",
     "questionHint": "Pilih salah satu, atau ketik jawaban Anda sendiri di bawah.",
     "questionHintOpen": "Ketik jawaban Anda di bawah.",
     "youAnswered": "Anda memilih: {{answer}}",
@@ -2463,8 +2332,6 @@
       "technical": "Teknis",
       "technicalDescription": "Berbasis data, komentar minimal"
     },
-    "orderTypeMarket": "Market",
-    "orderTypeLimit": "Limit",
     "orderPlacedPaper": "Order paper terpasang",
     "orderPlaced": "Order terpasang",
     "autoApprovedNote": "Disetujui otomatis ({{mode}} · jangan tanya lagi aktif)",
@@ -2717,7 +2584,6 @@
   },
   "botsPage": {
     "loading": "Memuat bot…",
-    "summary": "{{total}} terpasang · {{running}} aktif",
     "sidebarTitle": "Bot",
     "sidebarEmpty": "Belum ada bot.",
     "botActions": "Aksi bot",
@@ -2740,7 +2606,6 @@
     "templateRsiReversion": "Membeli koreksi jenuh jual, tapi hanya selama harga bertahan di atas tren panjangnya.",
     "templateBreakout": "Masuk saat channel jebol dengan konfirmasi volume, lalu trailing mengikuti pergerakan.",
     "templateFailed": "Gagal menyiapkan strategi",
-    "pickBot": "Pilih bot di sebelah kiri untuk membukanya.",
     "modePaper": "Paper",
     "modeLive": "Live",
     "statusRunning": "Berjalan",
@@ -2748,16 +2613,11 @@
     "statusStopped": "Berhenti",
     "statusError": "Kesalahan",
     "statusHalted": "Dihentikan pengaman",
-    "position": "Posisi",
     "flat": "Flat",
     "sideLong": "Long",
     "sideShort": "Short",
-    "unrealized": "Belum terealisasi",
     "realized": "Terealisasi",
-    "lastBar": "Bar terakhir",
-    "lastPrice": "Harga terakhir",
     "venue": "Venue",
-    "strategyLabel": "Strategi",
     "editStrategyHint": "Buka {{name}} di workbench",
     "timeframe": "Timeframe",
     "scriptMissing": "Skrip tidak ditemukan",
@@ -2768,20 +2628,13 @@
     "toggleAria": "Nyalakan atau matikan {{name}}",
     "tabTrades": "Transaksi",
     "tabEvents": "Event",
-    "tabSettings": "Pengaturan",
     "chartPnlTitle": "P&L terealisasi",
-    "chartPnlSeries": "Terealisasi",
     "chartPnlEmpty": "Belum ada yang terealisasi. Ini menelusuri total berjalan setiap kali satu transaksi ditutup.",
     "chartVolumeTitle": "Volume transaksi",
-    "chartVolumeSeries": "Volume",
     "chartVolumeEmpty": "Belum ada eksekusi. Ini mencatat nilai kuotasi yang sudah digerakkan bot, baik masuk maupun keluar.",
     "chartTradesTitle": "Transaksi per hari",
-    "chartTradesSeries": "Transaksi",
     "chartTradesEmpty": "Belum ada transaksi yang ditutup. Setiap batang menghitung transaksi yang ditutup pada hari itu.",
-    "summaryClosed": "Ditutup",
     "summaryOpen": "{{open}} terbuka",
-    "summaryWinRate": "Tingkat menang",
-    "summaryWinLoss": "{{wins}}M · {{losses}}K",
     "summaryVolume": "Volume transaksi",
     "summaryAverage": "P&L rata-rata",
     "summaryBest": "Terbaik",
@@ -2801,43 +2654,27 @@
     "eventDetail": "Detail",
     "liveTrading": "Trading live",
     "liveTradingHint": "Kirim order sungguhan ke venue alih-alih mensimulasikan eksekusi. Mematikannya akan menghentikan bot.",
-    "paramsTitle": "Input strategi",
     "deleteTitle": "Hapus bot ini?",
     "deleteDescription": "Ini akan menghapus permanen “{{name}}” beserta catatan transaksi dan log event-nya. Posisi yang dipegangnya di venue tidak disentuh.",
-    "createTitle": "Bot baru",
     "createBot": "Buat bot",
-    "back": "Kembali",
-    "next": "Berikutnya",
-    "stepProgress": "Langkah {{current}} dari {{total}}: {{title}}",
-    "strategyIntro": "Bot menjalankan skrip strategi: Python yang menyatakan kapan masuk dan kapan keluar. Pilih strategi siap pakai di bawah untuk memulai; kodenya milik Anda, bisa dibuka dan diedit kapan saja.",
-    "stepStrategy": "Strategi",
-    "stepMarket": "Market",
     "stepSizing": "Ukuran",
     "stepGuards": "Pengaman",
     "allowsShort": "Bisa short",
     "groupStrategies": "Strategi Anda",
     "groupTemplates": "Strategi siap pakai",
     "groupUndeployable": "Belum bisa jalan sebagai bot",
-    "writeYourOwn": "Tulis strategi Anda sendiri dalam Python",
     "reasonIndicator": "Indikator: butuh meta strategy(...) agar bisa jalan sebagai bot",
     "reasonNotRun": "Belum pernah dijalankan: buka di Indikator & Strategi dan jalankan sekali",
     "openIndicators": "Buka Indikator & Strategi",
-    "marketHint": "Bot mengevaluasi candle yang sudah tertutup pada pair ini di timeframe tersebut.",
     "sizingKind": "Ukuran tiap entri berdasarkan",
     "sizingPercentEquity": "Persen dari ekuitas",
     "sizingFixedQuote": "Jumlah kuotasi tetap",
     "sizingFixedBase": "Jumlah aset dasar tetap",
-    "sizingValuePercent": "Persen per entri",
-    "sizingValueAmount": "Jumlah per entri",
     "sizingHint": "Seberapa besar yang bot pertaruhkan saat strategi memberi sinyal entri.",
-    "guardsDescription": "Batas yang ditegakkan di luar strategi. Kosongkan kolom untuk tanpa batas.",
-    "guardDailyLoss": "Batas kerugian harian (%)",
     "guardDailyLossHint": "Hentikan bot begitu kerugian terealisasi hari ini mencapai porsi ekuitas ini.",
     "guardTradeCap": "Maks transaksi per hari",
     "guardTradeCapHint": "Hentikan bot setelah sebanyak ini entri dalam 24 jam terakhir.",
-    "guardPositionCap": "Posisi maks (kuotasi)",
     "guardPositionCapHint": "Jangan pernah memegang nosional lebih besar dari ini.",
-    "guardCooldown": "Bar jeda",
     "guardCooldownHint": "Setelah keluar dengan rugi, tunggu sebanyak ini bar tertutup sebelum masuk lagi.",
     "guardLossStreak": "Maks rugi beruntun",
     "guardLossStreakHint": "Hentikan bot setelah sebanyak ini transaksi rugi berturut-turut.",
@@ -2859,7 +2696,6 @@
     "kindIndicator": "Indikator",
     "kindStrategy": "Strategi",
     "deployAsBot": "Pasang sebagai bot",
-    "kindDraft": "Draf",
     "templatesIndicators": "Template indikator",
     "templatesStrategies": "Template strategi: bisa jalan sebagai bot",
     "strategyBadgeHint": "Mendeklarasikan titik masuk dan keluar, jadi bisa di-backtest dan dipasang sebagai bot.",
@@ -2867,7 +2703,6 @@
     "startFromScratch": "Mulai dari nol",
     "blankName": "Skrip Baru",
     "sidebarEmpty": "Belum ada skrip: mulai dari nol atau dari template",
-    "entryFile": "utama",
     "entryFileHint": "Modul utama: mendefinisikan meta dan compute(ctx)",
     "fileActions": "Aksi untuk {{file}}",
     "newFile": "File baru",
@@ -2899,20 +2734,11 @@
     "deleteBotsDone_other": "Strategi dan {{count}} bot dihapus.",
     "cancel": "Batal",
     "save": "Simpan",
-    "format": "Format",
     "formatHint": "Format berkas dengan black",
     "unsaved": "Belum disimpan",
     "run": "Jalankan",
     "running": "Menjalankan…",
-    "rerun": "Jalankan ulang",
     "market": "Market",
-    "pair": "Pair",
-    "pairBase": "Aset dasar",
-    "pairQuote": "Aset kuotasi",
-    "pairBaseSearch": "Cari aset…",
-    "pairNoMatches": "Aset tidak ditemukan",
-    "pairManual": "Ketik pasangan secara manual",
-    "pairPickerBack": "Pilih dari daftar",
     "timeframe": "Timeframe",
     "paramsReset": "Setel ulang ke bawaan",
     "dataWindow": "Jendela data",
@@ -2927,8 +2753,6 @@
     "noCandles": "Tidak ada candle yang dikembalikan untuk {{pair}} di {{market}}",
     "previewEmptyTitle": "Jalankan untuk pratinjau",
     "previewEmptyDescription": "Jalankan skrip untuk melihatnya di chart live. Eksekusi pertama akan memulai runtime Python, butuh beberapa detik.",
-    "metaPaneOverlay": "Overlay",
-    "metaPaneSeparate": "Sub-panel",
     "metaMinBars": "min {{count}} bar",
     "metaInputs": "Input",
     "metaSeries": "Series",
@@ -2938,7 +2762,6 @@
     "metaFills": "{{count}} isian",
     "metaAlerts": "{{count}} peringatan",
     "metaRequests": "{{count}} permintaan data",
-    "metaStrategy": "Strategi",
     "backtest": "Backtest",
     "backtestNetProfit": "Laba bersih",
     "backtestBuyHold": "Beli & tahan",
@@ -2980,7 +2803,6 @@
     "templateSupertrend": "Garis yang berganti warna mengikuti tren dan menandai titik masuk di candle.",
     "templateHtf": "EMA harian yang digambar di timeframe mana pun, ditahan sampai candle atasnya tutup.",
     "emptyFootnote": "Python berjalan lokal di browser: kode Anda tidak pernah meninggalkan mesin ini. Skrip strategi bisa dipasang sebagai bot begitu selesai dijalankan.",
-    "pickScript": "Pilih skrip di sebelah kiri untuk membukanya.",
     "versionHistory": "Riwayat versi",
     "versionHistoryDescription": "Setiap perubahan membuat snapshot file Anda sebelum menimpanya, jadi apa pun yang tertimpa tidak benar-benar hilang.",
     "versionHistoryEmpty": "Belum ada versi. Penyimpanan berikutnya akan membuat snapshot file saat ini terlebih dahulu.",
@@ -3071,9 +2893,7 @@
   "indicators": {
     "searchPlaceholder": "Cari indikator...",
     "noResults": "Tidak ada indikator ditemukan.",
-    "activeHeading": "Aktif",
     "picker": {
-      "clear": "Bersihkan",
       "clearAll": "Bersihkan semua",
       "filterAll": "Semua",
       "filterOverlay": "Overlay",
@@ -3582,7 +3402,6 @@
     "aiResearch": "AI & Riset"
   },
   "addPaneDialog": {
-    "desktopOnly": "Khusus Desktop",
     "sampleData": "Data contoh, bukan panel langsung.",
     "alreadyOnBoard": "Sudah ada di ruang kerja ini.",
     "desktopOnlyDetail": "Hanya berfungsi di aplikasi desktop.",
@@ -3652,8 +3471,6 @@
       "walletMissingDescription": "Panel ini bekerja dengan dompet yang terhubung. Tautkan satu dan posisi, biaya, serta transfernya muncul di sini.",
       "walletSealedDescription": "Kunci dompet Anda berada di brankas yang terkunci. Buka kuncinya dan panel ini dapat membaca serta menandatangani untuk dompet itu.",
       "connectAction": "Hubungkan {{venue}}",
-      "compactMissingDescription": "Hubungkan sekali dan panel ini terisi. Kuncinya tetap di perangkat ini.",
-      "compactSealedDescription": "Kunci {{venue}} Anda ada di brankas yang terkunci.",
       "compactConnectAction": "Hubungkan"
     },
     "paneTransition": {
@@ -3739,8 +3556,6 @@
     "dex": "DEX",
     "stocks": "Saham",
     "prediction": "Event",
-    "binary": "Biner",
-    "multiOutcome": "Banyak hasil",
     "spotDescription": "Kamu membeli asetnya langsung di bursa. Yang kamu beli jadi milikmu dan selesai begitu order tereksekusi.",
     "perpDescription": "Kontrak berleverage atas harga, tanpa tanggal jatuh tempo. Posisi long dan short saling membayar funding agar tetap dekat harga spot.",
     "dexDescription": "Swap terhadap pool likuiditas, ditandatangani dompetmu sendiri. Chain tempatnya terjadi adalah bagian dari yang kamu perdagangkan.",
@@ -3754,17 +3569,12 @@
   "pluginStore": {
     "registryOffline": "Registri plugin sedang offline. Hanya menampilkan plugin yang terpasang.",
     "activated": "Diaktifkan",
-    "deactivated": "Dinonaktifkan",
     "operationFailed": "Operasi gagal",
     "activatedWithConfig": "Diaktifkan dengan konfigurasi baru",
     "activationFailed": "Aktivasi gagal",
     "desktopOnly": "Khusus Desktop",
-    "browserOnly": "Khusus Browser",
-    "platformIncompatible": "Plugin ini {{badge}} dan tidak dapat diaktifkan di sini.",
-    "showMore": "Tampilkan semua",
     "importPlugin": "Impor plugin",
     "openFolder": "Buka folder",
-    "myPlugins": "Plugin Saya",
     "disableCoreTitle": "Nonaktifkan platform inti?",
     "disableCoreDescription": "Pairlens Core menyediakan chart, order book, market, dan sebagian besar panel bawaan. Menonaktifkannya akan menyembunyikan panel-panel tersebut dan meninggalkan terminal hampir kosong sampai Anda mengaktifkannya kembali. Lanjutkan?",
     "disableAnyway": "Tetap nonaktifkan",
@@ -3773,62 +3583,37 @@
     "buildStepScaffold": "Scaffold plugin baru",
     "buildStepBuild": "Build & kemas",
     "buildStepInstall": "Pasang",
-    "applied": "Diterapkan",
     "applyTheme": "Terapkan tema",
-    "themeActions": "Tindakan tema",
     "useDefaultTheme": "Gunakan tema bawaan",
     "author": "Penulis",
     "backToStore": "Store",
-    "capabilities": "Kapabilitas",
     "category": "Kategori",
-    "communityBadge": "Komunitas",
     "communityFullTrustBlocked": "Plugin komunitas selalu berjalan dalam sandbox. \"{{name}}\" memerlukan hak istimewa main-app, sehingga tidak dapat dipasang.",
     "communityMaintainer": "Dikelola oleh",
     "communityNotice": "Plugin komunitas: dibuat oleh developer eksternal. Plugin ini lolos pemeriksaan otomatis sebelum dipublikasikan, dan kodenya publik di GitHub sehingga siapa pun dapat meninjaunya. Selalu berjalan di dalam sandbox plugin: hanya dapat menjangkau host jaringan yang dideklarasikannya dan tidak pernah dapat membaca kunci exchange, dompet, atau menempatkan trade Anda.",
     "communityViewSource": "Lihat sumber",
     "configuration": "Konfigurasi",
-    "curated": "Dikurasi minggu ini",
-    "darkMode": "Gelap",
     "details": "Detail",
-    "detailsHeading": "Detail",
-    "disable": "Nonaktifkan",
-    "editorsPicks": "Pilihan editor",
     "homepage": "Homepage",
     "install": "Pasang",
     "installFromUrl": "Pasang dari URL",
-    "installed": "Plugin Terpasang",
-    "installedActive": "Terpasang & aktif",
-    "installedDescription": "Kelola plugin yang terpasang. Aktifkan, nonaktifkan, konfigurasikan, atau hapus. Seret file .zip plugin ke sini untuk mengimpornya.",
     "installedLabel": "Terpasang",
     "installedToast": "Terpasang & diaktifkan",
     "installing": "Memasang…",
     "installs": "Pemasangan",
-    "lightMode": "Terang",
     "managePlugin": "Kelola plugin",
-    "networkAccess": "Akses jaringan",
     "noInstalledPlugins": "Tidak ada plugin terpasang.",
     "noMatches": "Tidak ada plugin yang cocok dengan pencarian Anda",
     "noNetworkAccess": "Tanpa akses jaringan eksternal. Berjalan sepenuhnya di perangkat.",
     "overview": "Ikhtisar",
     "palette": "Palet",
-    "panels": "Panel termasuk",
-    "permissions": "Izin",
     "preview": "Pratinjau",
     "resetToDefaults": "Reset ke default",
     "saveActivate": "Simpan & Aktifkan",
     "size": "Ukuran",
-    "spotlight": "Sorotan",
     "themeAppliedToast": "Tema diterapkan",
-    "themePreview": {
-      "amount": "Jumlah",
-      "buy": "Beli",
-      "close": "Tutup posisi",
-      "sell": "Jual",
-      "spot": "Spot"
-    },
     "tier": "Tingkat",
     "uninstall": "Copot pemasangan",
-    "uninstalled": "Dihapus",
     "uninstalledToast": "Dihapus",
     "uninstallRefusedCore": "Pairlens Core tidak dapat dicopot. Tanpa plugin ini, terminal tidak punya panel sama sekali.",
     "updateReactivate": "Perbarui & Aktifkan Ulang",
@@ -3870,12 +3655,10 @@
     "loadPluginFailedToast": "Gagal memuat plugin: {{error}}",
     "importFailedToast": "Gagal mengimpor plugin: {{error}}",
     "fieldRequired": "{{label}} wajib diisi",
-    "configSaved": "Konfigurasi disimpan",
     "configurationFailed": "Konfigurasi gagal",
     "needsFullTrustToRun": "Butuh kepercayaan penuh untuk berjalan",
     "pendingTrustDescription": "Menyumbang UI dan tidak bisa berjalan di sandbox. Beri kepercayaan penuh untuk mengaktifkannya, atau hapus.",
     "remove": "Hapus",
-    "groupProvidersExtensions": "Penyedia & Ekstensi",
     "uninstallPluginTitle": "Copot Pemasangan Plugin",
     "uninstallPluginDescription": "Ini akan mencopot pemasangan plugin dari perangkat ini. Panel apa pun yang disumbangkannya akan menampilkan placeholder pemulihan, dan tema yang sedang dipakai akan mengembalikan paletnya. Anda bisa memasangnya lagi dari Plugin Store kapan saja.",
     "resetDefaultsTitle": "Reset ke Default",
@@ -3886,81 +3669,24 @@
     "unverifiedPluginTitle": "Plugin Tidak Terverifikasi",
     "unverifiedPluginBody": "Plugin yang dipasang secara manual belum ditinjau dari sisi keamanan. Pasang plugin hanya dari sumber yang Anda percaya.",
     "installAnyway": "Tetap Pasang",
-    "sourceBuiltIn": "Bawaan",
-    "sourceRegistry": "Registry",
-    "sourceUrl": "URL",
-    "sourceLocal": "Lokal",
     "fullTrustGrantedRestartToast": "Kepercayaan penuh diberikan: mulai ulang untuk menjalankan plugin ini di aplikasi utama",
     "sandboxedRestartToast": "Plugin akan berjalan di sandbox: mulai ulang untuk menerapkan",
-    "requiresFullTrustTitle": "Plugin ini menyumbang UI dan harus berjalan dengan kepercayaan penuh.",
     "trustBadgeFullRequired": "Kepercayaan penuh (wajib)",
     "trustBadgeFull": "Kepercayaan penuh",
     "trustBadgeSandboxed": "Sandbox",
     "panelCount_one": "{{count}} panel",
     "panelCount_other": "{{count}} panel",
-    "update": "Perbarui",
     "revokeFullTrustAria": "Cabut kepercayaan penuh untuk {{name}}",
     "grantFullTrustAria": "Beri kepercayaan penuh ke {{name}}",
     "fullTrustActiveTitle": "Kepercayaan penuh: berjalan di aplikasi utama. Klik untuk memasukkan ke sandbox.",
     "sandboxedTitle": "Sandbox: worker terisolasi, jaringan terbatas pada host yang dideklarasikan. Klik untuk memberi kepercayaan penuh.",
-    "configureAria": "Konfigurasi {{name}}",
     "toggleAria": "Alihkan {{name}}",
     "capabilityProvidersTitle": "Penyedia Kapabilitas",
-    "capabilityProvidersDescription": "Setiap fitur terminal meminta suatu kapabilitas, dan plugin aktif dengan prioritas tertinggi menyediakannya secara otomatis. Pilih plugin tertentu untuk menggantikan pilihan otomatis.",
     "resetAllOverrides": "Reset semua penggantian",
-    "noProviderInstalled": "Tidak ada plugin terpasang yang menyediakan ini",
     "browseStore": "Jelajahi Store",
-    "installedNeedsKeySingle": "Terpasang: butuh API key",
-    "installedNeedsKeyPlural": "{{count}} terpasang: semua butuh API key",
-    "installedDisabledSingle": "1 plugin terpasang, tapi nonaktif",
-    "installedDisabledPlural": "{{count}} plugin terpasang, semua nonaktif",
-    "manage": "Kelola",
-    "pinnedActiveNote": "Disematkan: menggantikan urutan otomatis",
-    "pinnedInactiveNote": "Plugin yang disematkan nonaktif: urutan otomatis berlaku",
-    "autoOrderLabel": "Urutan otomatis: {{chain}}",
-    "chainMore_one": "{{chain}} +{{count}} lainnya",
-    "chainMore_other": "{{chain}} +{{count}} lainnya",
     "resolvedPerMarket": "Diselesaikan per market",
-    "marketOverrides": "Penggantian per market",
-    "pinnedCountBadge_one": "{{count}} disematkan",
-    "pinnedCountBadge_other": "{{count}} disematkan",
     "automatic": "Otomatis",
-    "disabledHint": "nonaktif",
-    "notInstalled": "{{id}} (belum terpasang)",
-    "saveOverrideFailed": "Gagal menyimpan penggantian penyedia",
-    "removeOverrideFailed": "Gagal menghapus penggantian penyedia",
-    "resetOverridesFailed": "Gagal mereset penggantian",
-    "marketConnectorsTitle": "Konektor Market",
-    "marketConnectorsDescription": "Konektor market melakukan streaming data harga langsung, order book, dan memungkinkan trading langsung dari API exchange. Aktifkan exchange yang ingin Anda gunakan.",
-    "activeCountBadge": "{{active}}/{{total}} aktif",
-    "connected": "Terhubung",
-    "disabledStatus": "Nonaktif",
-    "readAndTrade": "Baca + Trading",
-    "readOnly": "Hanya Baca",
     "noConnectorsInstalled": "Tidak ada plugin konektor market yang terpasang.",
-    "moreConnectors": "Konektor Lainnya",
-    "fromPluginStore": "dari Plugin Store",
-    "versionAuthor": "v{{version}} · {{author}}",
-    "learnMore": "Pelajari lebih lanjut",
-    "enabledToast": "{{name}} diaktifkan",
-    "disabledToast": "{{name}} dinonaktifkan",
-    "enableFailedShort": "Gagal mengaktifkan",
-    "disableFailedShort": "Gagal menonaktifkan",
-    "domain": {
-      "marketData": "Data Market",
-      "trading": "Trading",
-      "wallet": "Wallet",
-      "signals": "Sinyal",
-      "ai": "AI"
-    },
-    "byAuthor": "oleh {{author}}",
-    "installsCount_one": "{{formattedCount}} pemasangan",
-    "installsCount_other": "{{formattedCount}} pemasangan",
-    "panelsCount": "Panel ({{count}})",
-    "inactive": "Nonaktif",
-    "previousSlide": "Sebelumnya",
-    "nextSlide": "Berikutnya",
-    "goToSlide": "Ke slide {{n}}",
     "copyCommand": "Salin perintah",
     "apiKeyRequiredHint": "Perlu API key",
     "setupRequiredHint": "Perlu penyiapan",
@@ -4332,12 +4058,9 @@
       "mismatch": "{{name}} meminta lebih dari yang Anda setujui, jadi tidak dipasang. Pasang lagi untuk meninjau permintaan barunya."
     },
     "permissionsReview": {
-      "badge": "Perlu ditinjau",
       "button": "Tinjau akses",
       "approvedToast": "Akses diizinkan. Mulai ulang untuk menerapkannya."
-    },
-    "page": {},
-    "wall": {}
+    }
   },
   "remotePanel": {
     "badge": "Plugin",
@@ -4558,39 +4281,23 @@
     "pageTitle": "Akun",
     "connect": "Hubungkan Akun",
     "connectAccountTitle": "Hubungkan akun",
-    "connectAccountDesc": "Pilih jenis akun untuk dihubungkan. Semuanya disimpan secara lokal di perangkat ini.",
     "typeExchange": "Exchange Kripto",
     "typeExchangeDesc": "Exchange terpusat seperti Binance atau OKX, dihubungkan dengan API key. Dana Anda tetap di exchange.",
     "typeCrypto": "Dompet Kripto",
     "typeCryptoDesc": "Impor private key untuk trading on-chain melalui exchange terdesentralisasi.",
     "typeBroker": "Broker Saham",
     "typeBrokerDesc": "Hubungkan broker saham seperti Alpaca untuk trading saham.",
-    "broker": "Broker",
     "connectBroker": "Hubungkan Broker",
     "selectBroker": "Pilih broker untuk dihubungkan",
-    "brokerAccountsTitle": "Broker Saham",
-    "brokerAccountsDesc": "Akun broker saham (Alpaca…) dihubungkan melalui API key. Trading saham dan ETF AS dengan dana paper atau live.",
-    "noBrokerAccounts": "Belum ada broker saham yang terhubung",
-    "noBrokerAccountsDesc": "Hubungkan akun broker untuk trading saham. Alpaca menawarkan API key paper-trading gratis dalam hitungan menit.",
     "comingSoon": "Segera hadir",
-    "exchangeAccountsTitle": "Exchange Kripto",
-    "exchangeAccountsDesc": "Akun exchange terpusat (Binance, OKX…) dihubungkan melalui API key. Dana Anda tetap di exchange.",
-    "cryptoWalletsTitle": "Dompet Kripto",
-    "cryptoWalletsDesc": "Private key untuk trading on-chain melalui exchange terdesentralisasi.",
     "addWallet": "Tambah Dompet",
-    "noExchangeAccounts": "Belum ada exchange kripto yang terhubung",
     "noExchangeAccountsDesc": "Hubungkan exchange terpusat untuk trading dengan dana paper atau live.",
-    "noCryptoWallets": "Belum ada dompet kripto",
-    "noCryptoWalletsDesc": "Impor private key dompet untuk trading on-chain via DEX.",
     "noConnectors": "Tidak ada connector exchange yang tersedia",
     "noConnectorsDesc": "Pasang plugin connector market untuk menghubungkan akun exchange.",
     "connectExchange": "Hubungkan Exchange",
     "selectExchange": "Pilih exchange untuk dihubungkan",
     "chooseMode": "Pilih mode trading",
-    "enterCredentials": "Masukkan kredensial API Anda",
     "exchange": "Exchange",
-    "mode": "Mode",
-    "credentials": "Kredensial",
     "paper": "Paper",
     "paperDescription": "Lingkungan demo, tanpa dana nyata",
     "live": "Live",
@@ -4599,13 +4306,11 @@
     "cancel": "Batal",
     "back": "Kembali",
     "saveApiKey": "Simpan API Key",
-    "saving": "Menyimpan...",
     "storedSecurely": "Tersimpan aman hanya di perangkat Anda",
     "storedSecurelyDetail": "Semua kredensial disimpan dengan aman di komputer Anda menggunakan OS keychain (macOS Keychain, Windows Credential Manager, atau Linux Secret Service), yang mengenkripsinya saat tersimpan. Kredensial tidak pernah dikirim ke atau disimpan di server Pairlens. Pastikan selalu menyimpan cadangan API key Anda di tempat yang aman.",
     "storedSecurelyDetailBrowser": "Di peramban ini setiap kredensial dienkripsi dengan AES-256-GCM sebelum disimpan, di bawah kunci yang hanya bisa dibuka oleh kata sandi vault, passkey, atau Touch ID Anda. Kredensial tidak pernah dikirim ke atau disimpan di server Pairlens. Pastikan selalu menyimpan cadangan API key Anda di tempat yang aman.",
     "storedSecurelyNever": "tidak pernah dikirim ke atau disimpan di server Pairlens",
     "demoKeysReminder": "Gunakan demo API key dari akun {{exchange}} {{region}} Anda.",
-    "globalEndpoint": "Endpoint global",
     "localOnly": {
       "badge": "Hanya Lokal",
       "badgeAria": "Pelajari bagaimana kunci Anda dijaga privat",
@@ -4638,27 +4343,19 @@
     "createAccountLink": "Buat akun",
     "createAccountThen": "lalu kembali untuk menambahkan API key Anda.",
     "hero": {
-      "eyebrow": "Venue Anda",
       "title": "Trading dengan kunci Anda sendiri",
       "subtitle": "Hubungkan exchange, broker, dan dompet on-chain dengan API key yang tidak pernah meninggalkan perangkat ini. Pairlens berkomunikasi langsung dengan setiap venue: tanpa custody, tanpa perantara."
     },
-    "portfolioEyebrow": "Portofolio",
     "openAccountShelfTitle": "Buka akun baru",
-    "openAccountShelfSub": "Venue yang dapat Anda hubungkan ke Pairlens dalam hitungan menit",
     "seeAllVenues": "Lihat semua venue",
-    "venuesTitle": "Pilih venue Anda",
     "account": "Akun",
-    "hasAccountLead": "Menyiapkan koneksi {{exchange}} Anda",
     "hasAccountQuestion": "Apakah Anda sudah memiliki akun {{exchange}}?",
     "hasAccountYes": "Ya, saya punya",
     "hasAccountYesDesc": "Lanjutkan dan tempel API key Anda",
     "hasAccountNo": "Belum",
     "hasAccountNoDesc": "Buka akun {{exchange}} gratis",
-    "importKey": "Impor private key",
     "affiliateDisclosure": "Beberapa tautan pendaftaran dapat memberikan komisi kepada Pairlens, tanpa biaya tambahan bagi Anda.",
     "vaultSealedBody": "Brankas kredensial Anda terkunci. Akun Anda masih ada, buka untuk melihat dan menggunakannya.",
-    "addWalletDialogTitle": "Tambah Wallet Kripto",
-    "addWalletDialogDescription": "Impor private key wallet untuk trading on-chain",
     "blockchainLabel": "Blockchain",
     "walletLabelField": "Label",
     "walletLabelPlaceholder": "Wallet Saya",
@@ -4667,20 +4364,15 @@
     "keep": "Simpan",
     "remove": "Hapus",
     "disconnect": "Putuskan",
-    "localBadge": "Lokal",
     "unknownDate": "Tidak diketahui",
     "keyExpiredWarning": "Kemungkinan kedaluwarsa: {{daysInactive}} hari tidak aktif (batas {{limitDays}} hari). Buat ulang API key di exchange.",
     "keyInactiveWarning": "{{daysInactive}}/{{limitDays}} hari tidak aktif. Key kedaluwarsa setelah {{limitDays}} hari tanpa digunakan.",
-    "exchangeAccountAriaLabel": "Akun exchange {{label}}",
-    "cryptoWalletAriaLabel": "Wallet kripto {{label}}",
     "portfolioTotal": "Total",
     "assetAllocationLabel": "Alokasi Aset",
     "tableAsset": "Aset",
     "tableAmount": "Jumlah",
     "tableValue": "Nilai",
     "tableShare": "Persentase",
-    "assetCount_one": "{{count}} aset",
-    "assetCount_other": "{{count}} aset",
     "moreAssets_one": "+{{count}} aset lagi",
     "moreAssets_other": "+{{count}} aset lagi",
     "walletRemovedFeedback": "Wallet kripto dihapus.",
@@ -4737,7 +4429,6 @@
       "screen": "Layar"
     },
     "readinessDot": {
-      "ready": "Siap digunakan",
       "needsEnable": "Beberapa plugin dinonaktifkan",
       "needsInstall": "Memerlukan plugin tambahan"
     },
@@ -5167,9 +4858,6 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Merutekan swap Solana dan streaming harga on-chain",
       "alpaca-market-connector": "Streaming data saham AS dan merutekan order saham"
-    },
-    "ask": {
-      "trader": {}
     }
   },
   "notifications": {
@@ -5307,7 +4995,6 @@
     },
     "messages": {
       "unknownPair": "tidak diketahui",
-      "priceAlert": {},
       "orderExecuted": {
         "title": "Order Tereksekusi",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5325,8 +5012,7 @@
       "candleClose": {
         "title": "Penutupan Candle",
         "body": "Candle {{timeframe}} ditutup pada {{pair}}"
-      },
-      "percentMove": {}
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5534,7 +5220,6 @@
     "unavailableRateLimited": "Batas permintaan penyedia berita telah tercapai. Seharusnya segera pulih.",
     "unavailableNotConfigured": "Server ini tidak memiliki penyedia berita yang dikonfigurasi.",
     "noneFound": "Tidak ada berita ditemukan",
-    "adjustFilters": "Sesuaikan filter atau periksa kembali nanti",
     "noRecentFor": "Tidak ada berita terbaru untuk {{symbol}}",
     "articleDetails": "Detail artikel",
     "tickerSentiment": "Sentimen Ticker",
@@ -5744,12 +5429,10 @@
     },
     "plugins": {
       "tabBuild": "Build",
-      "activeCount": "{{active}}/{{total}} aktif",
       "searchPlaceholder": "Cari plugin…",
       "clearSearch": "Bersihkan pencarian"
     },
     "checkoutSuccess": {
-      "paymentComplete": "Pembayaran selesai",
       "titlePack": "{{credits}} kredit ekstra sudah ditambahkan.",
       "titlePlan": "{{label}} kini milik Anda.",
       "titleDefault": "Pairlens Intelligence kini milik Anda.",
@@ -5769,48 +5452,21 @@
   },
   "workflows": {
     "sidebar": {
-      "tabWorkflows": "Workflow",
-      "tabRuns": "Eksekusi",
-      "emptyState": "Belum ada workflow",
       "createTitle": "Workflow Baru",
       "namePlaceholder": "Nama workflow",
       "renameTitle": "Ganti Nama Workflow",
       "renameButton": "Ganti Nama",
-      "deleteTitle": "Hapus Workflow",
       "deleteDescription": "Tindakan ini tidak bisa dibatalkan. Workflow akan dihapus secara permanen.",
-      "runsEmpty": "Belum ada eksekusi workflow: jalankan satu dari panel trading",
-      "clearHistory": "Hapus riwayat",
-      "runOutcome": "{{executed}} ok",
-      "runOutcomeWithFailed": "{{executed}} ok, {{failed}} gagal"
-    },
-    "canvas": {
-      "undoTitle": "Urungkan (Cmd+Z)",
-      "redoTitle": "Ulangi (Cmd+Shift+Z)"
+      "clearHistory": "Hapus riwayat"
     },
     "commitBar": {
-      "cycleDetected": "Siklus terdeteksi",
-      "saveErrorTitle": "Workflow tidak bisa disimpan",
-      "saveErrorCycleBody": "Workflow ini punya dependensi melingkar. Hapus siklusnya (garis merah) dulu sebelum menyimpan.",
       "saveSuccess": "Workflow tersimpan"
     },
-    "diffPanel": {
-      "addedStep": "Langkah {{type}} ditambahkan",
-      "removedStep": "Langkah {{type}} dihapus",
-      "modifiedStep": "Konfigurasi {{type}} diubah",
-      "noChanges": "Tidak ada perubahan"
-    },
     "palette": {
-      "categoryEntry": "Entry",
-      "categoryOrders": "Order",
-      "categoryExit": "Strategi Exit",
-      "categoryLogic": "Logika",
-      "categoryCustom": "Kustom",
       "requires": "Butuh: {{requirement}}",
       "notAvailableOn": "Tidak tersedia di {{markets}}"
     },
     "emptyState": {
-      "pickWorkflow": "Pilih workflow di sebelah kiri untuk membukanya di kanvas.",
-      "eyebrow": "Workflow",
       "title": "Setiap order bisa punya rencananya sendiri",
       "description": "Workflow menempel pada order yang Anda pasang dari panel trading. Begitu order terisi, langkah-langkah di bawahnya langsung berjalan sendiri (bracket, tangga harga, exit bertahap, pengecekan terjadwal), jadi rencananya sudah siap, bukan sesuatu yang harus Anda ingat lagi nanti.",
       "blankLabel": "Mulai dari kanvas kosong",
@@ -5819,8 +5475,6 @@
     },
     "steps": {
       "sizeLabel": "Ukuran",
-      "sizeModePercent": "%",
-      "sizeModeAbsolute": "Abs",
       "side": {
         "inherit": "Warisi",
         "opposite": "Kebalikan",
@@ -5828,48 +5482,18 @@
         "sell": "Jual"
       },
       "triggerWhenPrice": "Aktifkan saat harga",
-      "triggerPercentFromEntry": "% dari entry",
-      "triggerReachesPrice": "Mencapai harga",
-      "priceLevel": "Level harga",
       "priceLabel": "Harga",
-      "stopLoss": {
-        "title": "Stop Loss",
-        "lossPercent": "Rugi %"
-      },
-      "takeProfit": {
-        "title": "Take Profit",
-        "gainPercent": "Untung %"
-      },
-      "limitOrder": {
-        "title": "Limit Order",
-        "priceModeFixed": "Tetap",
-        "priceModePercentOffset": "% Selisih",
-        "priceModeOffset": "Selisih",
-        "priceValueLabel": "Nilai Harga"
-      },
-      "marketOrder": {
-        "title": "Market Order"
-      },
       "condition": {
-        "title": "Kondisi",
-        "typeLabel": "Tipe",
-        "typePercentChange": "% Perubahan",
-        "hint": "+N lolos saat naik ≥N%, -N saat turun ≥N%"
+        "typeLabel": "Tipe"
       },
       "wait": {
-        "title": "Tunggu",
         "durationLabel": "Durasi",
         "unitSeconds": "dtk",
         "unitMinutes": "mnt",
         "unitHours": "jam"
       },
       "split": {
-        "title": "Split Paralel",
         "branchesLabel": "Cabang"
-      },
-      "trigger": {
-        "title": "Input Order",
-        "badge": "Entry"
       }
     },
     "execution": {
@@ -6142,7 +5766,6 @@
       },
       "overlays": {
         "orderbook": "Order Book",
-        "pairPicker": "Pair",
         "venuePicker": "Venue",
         "settings": "Pengaturan"
       },
@@ -6162,17 +5785,12 @@
         "offlineA11y": "tidak streaming di perangkat ini"
       },
       "dismiss": "Tutup",
-      "priceChange": "{{absolute}} {{percent}} · 24j",
       "switchVenue": "Beralih venue",
-      "noChartData": "Tidak ada data untuk pair ini di sini",
-      "noChartDataHint": "Venue ini tidak mencantumkan pair ini. Coba venue lain.",
       "desktopOnlyRoute": "Layar ini hanya ada di aplikasi desktop.",
       "connectorsManagedOnDesktop": "Konektor dikelola di aplikasi desktop atau di jendela yang lebih lebar."
     },
     "panels": {
       "searchAnyPair": "Cari pair apa pun, venue apa pun…",
-      "inFocus": "Difokuskan",
-      "venueLine": "{{venue}} {{kind}} · {{permission}}",
       "trading": "trading",
       "discoverTitle": "Jelajahi",
       "allMarkets": "Semua pair",
@@ -6229,7 +5847,6 @@
     "trade": {
       "openBook": "Buka order book",
       "spread": "spread {{value}}",
-      "spreadDetail": "spread {{value}} · {{pct}}%",
       "orderTypeStop": "Stop",
       "switchSizeCurrency": "Ganti mata uang ukuran",
       "max": "Maks",
@@ -6243,11 +5860,7 @@
       "slideToSell": "Geser untuk menjual di {{venue}}",
       "connectBody": "Harga dan order book tetap live tanpanya. Mengirim order membutuhkan kunci API dengan izin trading.",
       "noPrice": "Tidak ada harga live untuk menentukan ukuran swap ini",
-      "auto": "Otomatis",
-      "bookLoading": "Menunggu order book…",
-      "pressureBuy": "B {{pct}}%",
-      "pressureSell": "{{pct}}% J",
-      "baseEquivalent": "Setara aset dasar"
+      "bookLoading": "Menunggu order book…"
     },
     "chart": {
       "pinned": "Disematkan",
@@ -6261,7 +5874,6 @@
       "crosshairMode": "Crosshair: {{mode}}",
       "indicatorsActive_one": "Indikator, {{count}} aktif",
       "indicatorsActive_other": "Indikator, {{count}} aktif",
-      "removeIndicator": "Hapus {{name}}",
       "inspect": {
         "label": "Detail bar",
         "close": "Sembunyikan crosshair",
@@ -6281,9 +5893,7 @@
       "accountsHeader": "Akun & koneksi",
       "terminalHeader": "Terminal",
       "trading": "Trading",
-      "connected": "Terhubung",
       "perOrder": "{{percent}}% per order",
-      "accountHeader": "Akun",
       "signOutTitle": "Keluar?",
       "signOutBody": "Akun yang terhubung, daftar pantauan, dan gambar tetap ada di perangkat ini. Masuk lagi kapan saja untuk terus menyinkronkan."
     },
@@ -6336,7 +5946,6 @@
       "linkCopied": "Tautan disalin. Buka di komputer Anda."
     },
     "accounts": {
-      "permissionsLabel": "Izin",
       "canTrade": "Trading aktif",
       "canTradeHint": "Order yang Anda kirim di venue ini ditandatangani dengan kunci ini. Kunci ini tidak pernah meninggalkan perangkat ini.",
       "readOnlyTitle": "Hanya-baca",
@@ -6433,7 +6042,6 @@
     "colEntry": "Masuk",
     "colMark": "Mark",
     "colLiquidation": "Likuidasi",
-    "colLeverage": "Leverage",
     "colPnl": "PnL",
     "sideLong": "Long",
     "sideShort": "Short",
@@ -6562,7 +6170,6 @@
     "emptyTitle": "Belum ada yang bisa ditampilkan",
     "emptyBody": "Penyedia ini tidak mengembalikan data apa pun untuk koleksi tersebut.",
     "loadingLabel": "Membaca koleksi",
-    "verified": "Koleksi terverifikasi",
     "volume24h": "Volume 24j",
     "marketCap": "Kap. pasar",
     "supply": "Suplai",
@@ -6882,7 +6489,6 @@
     "searchAdd": "Tambahkan pencarian web",
     "subscriptionHint": "Bisakah saya memakai langganan ChatGPT, Claude, atau Grok?",
     "subscriptionHintDesktop": "Bisakah saya menggunakan langganan Claude atau Grok saya?",
-    "freeTier": "Paket gratis",
     "storage": {
       "keychain": "Disimpan di keychain komputer ini dan hanya dikirim ke {{provider}}. Pairlens tidak pernah menerimanya.",
       "vault": "Disimpan terenkripsi di brankas Anda di perangkat ini dan hanya dikirim ke {{provider}}. Pairlens tidak pernah menerimanya.",
@@ -6944,7 +6550,6 @@
       "body": "Asisten sekarang berjalan dengan AI yang Anda hubungkan di atas, dan Pairlens tidak lagi menjalankannya untuk Anda. Anda bisa membatalkan paket ini di portal penagihan."
     }
   },
-  "nftItem": {},
   "flow": {
     "deleteStep": "Hapus langkah",
     "deleteConnection": "Hapus koneksi",

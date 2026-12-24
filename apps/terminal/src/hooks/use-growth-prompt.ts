@@ -62,16 +62,10 @@ export function useGrowthPrompt(): GrowthPromptController {
       // Something else already has the stage — a section tour, the vault
       // unlock, an order confirm, any real dialog. Asking for a favor on top
       // of it would burn the ask unseen; stand down until a check tick finds
-      // the floor clear. Vaul bottom sheets are excluded: on the phone they
-      // are ordinary navigation (a sheet is up most of the time), and our
-      // dialogs are built to open above them (see sign-in-dialog.tsx).
+      // the floor clear.
       // The assistant's window is always in the page and only hidden while it
       // is put away, so a hidden one does not count.
-      if (
-        document.querySelector(
-          '[role="dialog"]:not([data-vaul-drawer]):not([aria-hidden="true"])',
-        )
-      )
+      if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])'))
         return
       const picked = pickGrowthAction(SESSION_STARTED_AT)
       if (!picked) return

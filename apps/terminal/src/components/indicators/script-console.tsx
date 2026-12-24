@@ -226,15 +226,13 @@ function Declared({ meta }: { meta: CustomIndicatorMeta }) {
     ...meta.series.map((series) => `${series.key} (${series.style})`),
     ...(
       [
-        ['metaHlines', meta.hlines?.length],
-        ['metaMarkers', meta.markers?.length],
-        ['metaFills', meta.fills?.length],
-        ['metaAlerts', meta.alerts?.length],
-        ['metaRequests', meta.requests?.length],
+        ['indicatorsPage.metaHlines', meta.hlines?.length],
+        ['indicatorsPage.metaMarkers', meta.markers?.length],
+        ['indicatorsPage.metaFills', meta.fills?.length],
+        ['indicatorsPage.metaAlerts', meta.alerts?.length],
+        ['indicatorsPage.metaRequests', meta.requests?.length],
       ] as const
-    ).flatMap(([key, count]) =>
-      count ? [t(`indicatorsPage.${key}`, { count })] : [],
-    ),
+    ).flatMap(([key, count]) => (count ? [t(key, { count })] : [])),
   ]
   const rows: Array<[string, string]> = [
     [

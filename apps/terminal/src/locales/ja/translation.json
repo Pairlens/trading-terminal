@@ -711,109 +711,59 @@
     "referenceApproxTooltip": "{{source}} で決済されます。≈ は、枠の開始時点の現物価格から読み取った推定値で、取引所が自身の数値を公表するまで表示されます。"
   },
   "onboarding": {
-    "phase": {
-      "ready": "準備完了"
-    },
     "nav": {
       "back": "戻る",
       "begin": "セットアップを開始",
       "continue": "続ける",
       "accept": "同意して続ける",
       "enter": "Pairlensを開く",
-      "selectHint": "続けるにはオプションを選択してください",
       "skip": "ツアーをスキップ"
     },
     "welcome": {
-      "eyebrow": "ようこそ",
       "title": "Pairlensへようこそ",
-      "sub": "プライベートでローカル、あなただけのAIネイティブな現物取引ターミナル。約1分でセットアップします。",
-      "label": "ようこそ"
+      "sub": "プライベートでローカル、あなただけのAIネイティブな現物取引ターミナル。約1分でセットアップします。"
     },
     "oneTerminal": {
-      "eyebrow": "Pairlensを選ぶ理由",
       "title": "1つのターミナルで、あらゆる市場を。",
-      "sub": "中央集権型とオンチェーンの現物取引を並べて行い、1つのAIアシスタントがすべてのセットアップを読み取ります。",
-      "points": {
-        "0": "中央集権型現物取引：OKX、Binance、Coinbase",
-        "1": "スマートルーティングされたオンチェーンDEXスワップ",
-        "2": "米国株式・ETF"
-      },
-      "label": "Pairlensを選ぶ理由"
+      "sub": "中央集権型とオンチェーンの現物取引を並べて行い、1つのAIアシスタントがすべてのセットアップを読み取ります。"
     },
     "language": {
-      "status": "言語を設定しています",
       "title": "言語を選択",
-      "sub": "この設定はいつでも設定画面から変更できます。",
-      "label": "言語"
+      "sub": "この設定はいつでも設定画面から変更できます。"
     },
     "country": {
-      "status": "地域ルーティングを調整しています",
       "title": "どちらの国で取引していますか？",
       "sub": "一部の取引所は地域制限があったり、地域ごとのエンドポイントを使い分けています。この選択でコネクタを正しい接続先に向けます。",
       "searchPlaceholder": "国を検索…",
       "noResults": "該当する国が見つかりません",
-      "global": "回答しない",
-      "globalSub": "非推奨：グローバルなエンドポイントと既定値を使用",
-      "label": "国",
-      "localNote": "この端末にのみ保存され、Pairlens のサーバーへ送信されることはありません。",
-      "globalConfirm": {
-        "title": "地域を設定せずに続けますか？",
-        "body": "国が未設定の場合、注文とマーケットデータはグローバルのエンドポイントを使います。地域制限のある取引所では機能が動かなかったり、注文が執行されないことがあります。地域の設定をおすすめします。保存先はこの端末のみです。",
-        "ack": "地域を設定しないことによる影響を理解しました",
-        "cancel": "国を選ぶ",
-        "confirm": "設定せずに続行"
-      }
+      "localNote": "この端末にのみ保存され、Pairlens のサーバーへ送信されることはありません。"
     },
     "privacy": {
-      "eyebrow": "設計段階からのプライバシー保護",
       "title": "あなたの鍵は、あなたのデバイスに。それだけです。",
       "sub": "Pairlensはローカルファーストで動作します。認証情報とデータはこのマシンにのみ保存され、当社のサーバーには一切保存されません。",
       "points": {
-        "0": "鍵と残高はこのデバイスから外に出ません",
-        "1": "ノンカストディアル：Pairlensはあなたの資金を動かせません",
-        "2": "メール登録もKYCも不要で始められます"
+        "1": "ノンカストディアル：Pairlensはあなたの資金を動かせません"
       },
       "scene": {
         "device": "このデバイスに保存",
         "servers": "当社のサーバー",
         "never": "一切なし"
-      },
-      "label": "プライバシー"
+      }
     },
     "currency": {
-      "status": "表示通貨を設定しています",
       "title": "基準通貨を選択",
-      "sub": "残高、損益、相場はこの通貨で表示されます。",
-      "label": "通貨"
+      "sub": "残高、損益、相場はこの通貨で表示されます。"
     },
     "routing": {
-      "eyebrow": "ダイレクトルーティング",
       "title": "取引所へ直接。",
       "sub": "普段お使いの取引所を接続してください。注文は仲介なしで直接ルーティングされ、資産の保管も注文フローの転売も一切行いません。",
-      "points": {
-        "0": "接続した取引所へ注文を直接送信",
-        "1": "資産の保管は一切行いません",
-        "2": "注文フローの転売は一切行いません"
-      },
       "scene": {
-        "middleman": "仲介なし",
         "device": "あなたのデバイス"
-      },
-      "label": "ルーティング"
+      }
     },
     "copilot": {
-      "eyebrow": "あなたのアシスタント",
       "title": "あなたのルールに従うアシスタント。",
-      "sub": "市場を読み取るのはアシスタントの仕事です。そして、あなたが決めたラインを越えることは決してありません。",
-      "points": {
-        "0": "対象市場のシグナルを常に監視",
-        "1": "すべてのセットアップを承認・ブロック・フラグ表示",
-        "2": "あなたが設定したガードレールを尊重"
-      },
-      "scene": {
-        "guardrail": "あなたのリスク上限"
-      },
-      "label": "アシスタント"
+      "sub": "市場を読み取るのはアシスタントの仕事です。そして、あなたが決めたラインを越えることは決してありません。"
     },
     "themeStep": {
       "status": "明るさを調整しています",
@@ -826,7 +776,6 @@
       "label": "テーマ"
     },
     "legal": {
-      "status": "始める前に",
       "title": "確認事項",
       "sub": "Pairlensは株式・暗号資産の取引ツールです。続けるには各項目にご同意ください。",
       "items": {
@@ -839,22 +788,11 @@
         "6": "Pairlensは設計上、APIキーやウォレットのバックアップを取りません。バックアップの管理はすべて自分の責任であり、Pairlensは失われた資金（特に暗号資産ウォレット）を復旧できません。",
         "7": "Pairlensは早期プレビュー版（ベータ）であり、不具合が含まれる可能性があり、保証や責任なしに「現状のまま」提供されます。発見した問題は報告します。"
       },
-      "hintFirst": "続けるには4項目すべてに同意してください",
-      "hintSecond": "完了するには4項目すべてに同意してください",
-      "firstSet": "1回目",
-      "acknowledged": "同意済み",
-      "label": "確認"
+      "acknowledged": "同意済み"
     },
     "workspaces": {
-      "eyebrow": "完全カスタマイズ可能",
       "title": "あなたのターミナル、あなたのレイアウト。",
-      "sub": "ワークスペースは完全にカスタマイズ可能です：シンプルな画面からフル装備のプロ仕様ダッシュボードまで、思い通りの構成をいくつでも作れます。",
-      "points": {
-        "0": "チャート、板、パネルを自由に配置",
-        "1": "好きなだけワークスペースを作成",
-        "2": "初心者にはシンプルな画面を、プロにはフル装備のデスクを"
-      },
-      "label": "ワークスペース"
+      "sub": "ワークスペースは完全にカスタマイズ可能です：シンプルな画面からフル装備のプロ仕様ダッシュボードまで、思い通りの構成をいくつでも作れます。"
     },
     "analytics": {
       "status": "あなたのデータ、あなたの選択",
@@ -871,11 +809,9 @@
         }
       },
       "on": "共有中",
-      "off": "オフ",
-      "label": "分析"
+      "off": "オフ"
     },
     "account": {
-      "status": "最後にもう1つ",
       "title": "同期しますか？",
       "sub": "任意項目です。これまでの機能はアカウントなしでも利用できます。アカウントを作成するとクロスデバイス同期とコミュニティワークスペースが使えます。鍵は常にこのマシンに保存されます。",
       "benefits": {
@@ -894,13 +830,9 @@
       },
       "create": "アカウントを作成",
       "skip": "スキップ：すべてこのデバイスに保存",
-      "signedIn": "{{email}} でサインイン中",
-      "label": "アカウント",
-      "otpSendFailed": "OTPの送信に失敗しました",
-      "signInFailed": "サインインに失敗しました"
+      "signedIn": "{{email}} でサインイン中"
     },
     "summary": {
-      "eyebrow": "準備完了",
       "title": "Pairlensの準備が整いました",
       "sub": "あなたの選んだとおりに設定されました。裏側の準備はすべて整っています。",
       "labels": {
@@ -910,13 +842,7 @@
         "theme": "テーマ",
         "palette": "パレット",
         "analytics": "分析"
-      },
-      "label": "準備完了"
-    },
-    "splash": {
-      "eyebrow": "ようこそ",
-      "title": "Pairlensへようこそ",
-      "sub": "プライベート、ローカル、あなたの取引スタイルに合わせて調整済み。ターミナルの準備が整いました。"
+      }
     }
   },
   "onchainTrades": {
@@ -1288,42 +1214,6 @@
         "title": "あなたのマシン、あなたの鍵",
         "description": "ボットは当社のサーバーではなくここで動き、APIキーがこのコンピューターから出ることはありません。Pairlensを開いたままスリープさせず、止めたいときはいつでもボットをオフにしてください。"
       }
-    },
-    "scenes": {
-      "topMover": "値動き上位 · {{pair}} {{delta}}",
-      "watchlistCount": "ウォッチリスト · {{count}}",
-      "signalBreakout": "ブレイクアウト",
-      "signalPullbackForming": "プルバック形成中",
-      "onClose": "確定時",
-      "crossedAbovePrice": "{{price}} を上抜けました",
-      "conditionCrossesAbove": "上抜けたら",
-      "notifyMeDesktopInApp": "通知する：デスクトップ + アプリ内",
-      "nodeTrigger": "トリガー",
-      "nodeSignalLabel": "シグナル: {{signal}}",
-      "nodeCondition": "条件",
-      "nodeVolumeAboveAvg": "出来高 > 平均",
-      "nodeAction": "アクション",
-      "nodeAlertAndJournal": "アラート + ジャーナル",
-      "runBreakoutWatcher": "ブレイクアウト監視",
-      "runDcaBuyer": "DCA買い",
-      "runStopLossGuard": "ストップロス監視",
-      "ranAt": "{{time}} · 実行済み",
-      "runsLocally": "ローカルで実行",
-      "storedOnDevice": "この端末に保存、サーバーには保存されません",
-      "osKeychain": "OSキーチェーン",
-      "pluginKindMarketData": "マーケットデータ",
-      "pluginKindTheme": "テーマ",
-      "pluginKindAutomation": "自動化",
-      "sandboxedByDefault": "デフォルトでサンドボックス",
-      "signedVerified": "署名済み & 検証済み",
-      "networkAccessApproveHost": "ネットワークアクセス：ホストごとに承認します",
-      "copiedToWorkspaces": "ワークスペースにコピーしました",
-      "statNet": "純損益",
-      "statMaxDd": "最大DD",
-      "sameCodeGoesLive": "同じコードがそのまま本番稼働",
-      "runsOnYourMachine": "お使いの端末で実行、スリープさせないでください",
-      "botMeanReversion": "平均回帰",
-      "chainWallet": "{{chain}}ウォレット"
     }
   },
   "common": {
@@ -1352,7 +1242,6 @@
     "ordersLockedRiskLimit": "リスク上限に達したため、注文がロックされています。設定 > リスク管理でロックを解除してください。",
     "buyOrdersLockedRiskLimit": "リスク上限に達したため、買い注文がロックされています。設定 > リスク管理でロックを解除してください。",
     "positionSizeExceeded": "リスク上限により注文がブロックされました。ポジションはポートフォリオの{{ratioPct}}%で、上限の{{maxPositionSize}}%を超えています。設定 > リスク管理で調整してください。",
-    "startFromTemplate": "テンプレートから始める",
     "chips": {
       "osNotification": "OS通知",
       "toastPlusOs": "トースト + OS",
@@ -1600,7 +1489,6 @@
       "official": "Pairlens公式レジストリ",
       "recommended": "推奨",
       "custom": "カスタムレジストリ",
-      "thirdPartyWarningTitle": "サードパーティレジストリの警告",
       "thirdPartyWarningDescription": "サードパーティのレジストリはPairlensによって検証されていません。未検証のソースからのプラグインには、安全でない、または悪意のあるコードが含まれる可能性があります。信頼できるレジストリのみをご利用ください。",
       "thirdPartyAcknowledge": "サードパーティレジストリには未検証のプラグインが含まれる可能性があることを理解し、そのリスクを受け入れます。",
       "invalidUrl": "有効なURLを入力してください（例：https://registry.example.com）。",
@@ -1697,16 +1585,6 @@
       "title": "表示通貨",
       "description": "ポートフォリオの価値と残高の表示に使用する通貨を選択します。"
     },
-    "connection": {
-      "title": "マーケットデータ接続",
-      "description": "マーケットデータは、インストール済みのコネクタプラグインを通じて取引所から直接ストリーミングされます、仲介サーバーは介在しません。",
-      "status": {
-        "connected": "接続済み",
-        "connecting": "接続中…",
-        "disconnected": "切断済み",
-        "error": "接続エラー"
-      }
-    },
     "region": {
       "title": "国",
       "description": "マーケットコネクタが適切な地域エンドポイントにAPIリクエストをルーティングできるよう、国を選択してください。各取引所プラグインは、あなたの位置情報に基づいて最適なサーバーを判断します。",
@@ -1723,9 +1601,7 @@
       "unlockOrders": "注文のロックを解除",
       "riskLimits": "リスク上限",
       "riskLimitsDescription": "しきい値を設定し、各上限に違反した際の動作を選択します。",
-      "maxDailyLoss": "最大日次損失（%）",
       "maxDailyLossDescription": "リセット期間内で許容される最大損失率。",
-      "maxPositionSize": "最大ポジションサイズ（%）",
       "maxPositionSizeDescription": "ポートフォリオに対する単一ポジションの最大割合。",
       "maxDailyTrades": "最大取引数",
       "maxDailyTradesDescription": "リセット期間内に許容される最大取引回数。",
@@ -1740,7 +1616,6 @@
       "intervalDaily": "毎日",
       "intervalWeekly": "毎週",
       "timeRemaining": "{{time}}後にリセット",
-      "currentState": "現在の期間",
       "dailyPnl": "損益",
       "dailyTradeCount": "取引数",
       "windowStart": "期間の開始",
@@ -1818,7 +1693,6 @@
       "recording": "キーの組み合わせを押してください",
       "stopRecording": "停止",
       "unbound": "未割り当て",
-      "customized": "カスタム",
       "conflictsTitle": "ショートカットの競合",
       "conflictsDescription": "これらの組み合わせは複数のコマンドに割り当てられています。実行されるのは一覧の最初のものだけです。",
       "conflictWith": "{{commands}} にも割り当て済み",
@@ -1942,7 +1816,6 @@
       "protectsBrowser": "このビルドは照合情報をブラウザのストレージに保存します。サイトデータを消すとロックも消えます。本来はデスクトップアプリ向けの機能です。",
       "lockNowTitle": "今すぐロック",
       "lockNowDescription": "設定を閉じて、ただちにターミナルをロックします。",
-      "lockNow": "ロック",
       "resetButton": "リセットして消去",
       "resetConfirmTitle": "この端末を消去しますか？",
       "resetConfirmBody": "このコンピュータ上のすべての取引所APIキー、ウォレットキー、ワークスペース、チャートレイアウト、チャットを消去します。取り消しはできず、パスワードの復旧もありません。サインインしていれば、クラウド同期される設定は再ログイン時に戻りますが、APIキーとウォレットキーは戻りません。ここにしか保存されていないからです。",
@@ -2279,15 +2152,12 @@
       "local": "鍵はこのデバイスに保持",
       "optional": "常に任意"
     },
-    "codeSent": "{{email}} にコードを送信しました。受信トレイをご確認ください。",
     "verifyDescription": "送信された確認コードを入力してください：",
     "wrongEmail": "メールアドレスが違いますか？",
     "changeIt": "変更する",
     "resendCode": "コードを再送信",
     "resendCodeTimer": "コードを再送信（{{seconds}}秒）",
     "signingIn": "サインイン中...",
-    "codeRequired": "コードを入力してください",
-    "emailRequired": "メールアドレスを入力してください",
     "dialogDescription": "この機能を利用するにはサインインしてください",
     "emailPlaceholder": "you@example.com",
     "check": {
@@ -2338,7 +2208,6 @@
     "title": "AIアシスタント",
     "buildWithAi": "AIで作る",
     "buildWithAiHint": "説明するだけでアシスタントが書きます",
-    "recommended": "推奨",
     "questionHint": "どれか選ぶか、下に自分の答えを入力してください。",
     "questionHintOpen": "下に答えを入力してください。",
     "youAnswered": "選択: {{answer}}",
@@ -2463,8 +2332,6 @@
       "technical": "テクニカル",
       "technicalDescription": "データ駆動、最小限の解説"
     },
-    "orderTypeMarket": "Market",
-    "orderTypeLimit": "Limit",
     "orderPlacedPaper": "ペーパー注文を発注しました",
     "orderPlaced": "注文を発注しました",
     "autoApprovedNote": "自動承認済み({{mode}} · 次回から確認しない が有効)",
@@ -2717,7 +2584,6 @@
   },
   "botsPage": {
     "loading": "ボットを読み込み中…",
-    "summary": "{{total}}件デプロイ済み · {{running}}件稼働中",
     "sidebarTitle": "ボット",
     "sidebarEmpty": "ボットはまだありません。",
     "botActions": "ボットの操作",
@@ -2740,7 +2606,6 @@
     "templateRsiReversion": "売られすぎの押し目を買います。ただし価格が長期トレンドの上にある間だけ。",
     "templateBreakout": "出来高で確認されたチャネルブレイクでエントリーし、トレーリングで伸ばします。",
     "templateFailed": "ストラテジーを準備できませんでした",
-    "pickBot": "左側からボットを選ぶと開きます。",
     "modePaper": "ペーパー",
     "modeLive": "ライブ",
     "statusRunning": "稼働中",
@@ -2748,16 +2613,11 @@
     "statusStopped": "停止中",
     "statusError": "エラー",
     "statusHalted": "ガードにより停止",
-    "position": "ポジション",
     "flat": "フラット",
     "sideLong": "ロング",
     "sideShort": "ショート",
-    "unrealized": "含み損益",
     "realized": "実現損益",
-    "lastBar": "最終バー",
-    "lastPrice": "最終価格",
     "venue": "取引所",
-    "strategyLabel": "ストラテジー",
     "editStrategyHint": "{{name}} をワークベンチで開く",
     "timeframe": "時間足",
     "scriptMissing": "スクリプトが見つかりません",
@@ -2768,20 +2628,13 @@
     "toggleAria": "{{name}} をオン/オフ",
     "tabTrades": "取引",
     "tabEvents": "イベント",
-    "tabSettings": "設定",
     "chartPnlTitle": "実現損益",
-    "chartPnlSeries": "実現損益",
     "chartPnlEmpty": "まだ実現した損益はありません。取引が決済されるたびに、累計がここに描かれます。",
     "chartVolumeTitle": "売買代金",
-    "chartVolumeSeries": "売買代金",
     "chartVolumeEmpty": "まだ約定はありません。ボットが動かした決済通貨ベースの金額を、エントリーと決済の両方で集計します。",
     "chartTradesTitle": "1日あたりの取引数",
-    "chartTradesSeries": "取引数",
     "chartTradesEmpty": "まだ決済済みの取引はありません。各バーは、その日に決済された取引の数です。",
-    "summaryClosed": "決済済み",
     "summaryOpen": "{{open}}件保有中",
-    "summaryWinRate": "勝率",
-    "summaryWinLoss": "{{wins}}勝 · {{losses}}敗",
     "summaryVolume": "売買代金",
     "summaryAverage": "平均損益",
     "summaryBest": "最良",
@@ -2801,43 +2654,27 @@
     "eventDetail": "詳細",
     "liveTrading": "ライブ取引",
     "liveTradingHint": "約定をシミュレートせず、実際の注文を取引所へ送ります。これをオフにするとボットは停止します。",
-    "paramsTitle": "ストラテジーの入力",
     "deleteTitle": "このボットを削除しますか？",
     "deleteDescription": "「{{name}}」を取引記録とイベントログごと完全に削除します。取引所で保有中のポジションはそのまま残ります。",
-    "createTitle": "新しいボット",
     "createBot": "ボットを作成",
-    "back": "戻る",
-    "next": "次へ",
-    "stepProgress": "ステップ {{current}}/{{total}}：{{title}}",
-    "strategyIntro": "ボットはストラテジースクリプト（いつ入っていつ出るかを宣言する Python）を実行します。まずは下の既製ストラテジーから始めましょう。コードはあなたのもので、いつでも開いて編集できます。",
-    "stepStrategy": "ストラテジー",
-    "stepMarket": "マーケット",
     "stepSizing": "数量",
     "stepGuards": "ガード",
     "allowsShort": "ショート可",
     "groupStrategies": "あなたのストラテジー",
     "groupTemplates": "既製のストラテジー",
     "groupUndeployable": "まだボットにできません",
-    "writeYourOwn": "Python で独自のストラテジーを書く",
     "reasonIndicator": "インジケーター：ボットとして動かすには strategy(...) メタが必要です",
     "reasonNotRun": "未実行：インジケーターとストラテジーで開いて一度実行してください",
     "openIndicators": "インジケーターとストラテジーを開く",
-    "marketHint": "ボットはこの時間足で確定したこのペアのローソク足を使って評価します。",
     "sizingKind": "エントリー数量の基準",
     "sizingPercentEquity": "資産に対する割合",
     "sizingFixedQuote": "決済通貨で固定額",
     "sizingFixedBase": "基軸資産で固定量",
-    "sizingValuePercent": "1回あたりの割合",
-    "sizingValueAmount": "1回あたりの数量",
     "sizingHint": "ストラテジーがエントリーのシグナルを出したときに、ボットが投じる量です。",
-    "guardsDescription": "ストラテジーの外側で適用される上限です。空欄にすると制限なしになります。",
-    "guardDailyLoss": "日次損失の上限（%）",
     "guardDailyLossHint": "その日の実現損失が資産のこの割合に達したら、ボットを停止します。",
     "guardTradeCap": "1日の最大取引数",
     "guardTradeCapHint": "直近24時間でこの回数のエントリーに達したら、ボットを停止します。",
-    "guardPositionCap": "最大ポジション（決済通貨）",
     "guardPositionCapHint": "この想定元本を超えるポジションは持ちません。",
-    "guardCooldown": "クールダウンの本数",
     "guardCooldownHint": "損失で決済したあと、この本数の確定足を待ってから再エントリーします。",
     "guardLossStreak": "最大連敗数",
     "guardLossStreakHint": "この回数の取引が連続して損失になったら、ボットを停止します。",
@@ -2859,7 +2696,6 @@
     "kindIndicator": "インジケーター",
     "kindStrategy": "ストラテジー",
     "deployAsBot": "ボットとしてデプロイ",
-    "kindDraft": "下書き",
     "templatesIndicators": "インジケーターのテンプレート",
     "templatesStrategies": "ストラテジーのテンプレート：ボットとして動かせます",
     "strategyBadgeHint": "エントリーと決済を宣言するので、バックテストしてボットとしてデプロイできます。",
@@ -2867,7 +2703,6 @@
     "startFromScratch": "ゼロから作成",
     "blankName": "新しいスクリプト",
     "sidebarEmpty": "スクリプトはまだありません：ゼロから、またはテンプレートから作成しましょう",
-    "entryFile": "エントリ",
     "entryFileHint": "エントリモジュール：meta と compute(ctx) を定義します",
     "fileActions": "{{file}} の操作",
     "newFile": "新しいファイル",
@@ -2899,20 +2734,11 @@
     "deleteBotsDone_other": "ストラテジーとボット {{count}} 件を削除しました。",
     "cancel": "キャンセル",
     "save": "保存",
-    "format": "整形",
     "formatHint": "black でファイルを整形",
     "unsaved": "未保存",
     "run": "実行",
     "running": "実行中…",
-    "rerun": "再実行",
     "market": "マーケット",
-    "pair": "ペア",
-    "pairBase": "基軸資産",
-    "pairQuote": "決済通貨",
-    "pairBaseSearch": "資産を検索…",
-    "pairNoMatches": "資産が見つかりません",
-    "pairManual": "ペアを手入力",
-    "pairPickerBack": "一覧から選択",
     "timeframe": "時間足",
     "paramsReset": "既定値に戻す",
     "dataWindow": "データウィンドウ",
@@ -2927,8 +2753,6 @@
     "noCandles": "{{market}}の{{pair}}に対してローソク足が返されませんでした",
     "previewEmptyTitle": "実行してプレビュー",
     "previewEmptyDescription": "スクリプトを実行するとライブチャートでプレビューできます。初回実行時はPythonランタイムの起動に数秒かかります。",
-    "metaPaneOverlay": "オーバーレイ",
-    "metaPaneSeparate": "サブペイン",
     "metaMinBars": "最小{{count}}本",
     "metaInputs": "入力",
     "metaSeries": "シリーズ",
@@ -2938,7 +2762,6 @@
     "metaFills": "塗りつぶし {{count}} 件",
     "metaAlerts": "アラート {{count}} 件",
     "metaRequests": "データ要求 {{count}} 件",
-    "metaStrategy": "ストラテジー",
     "backtest": "バックテスト",
     "backtestNetProfit": "純利益",
     "backtestBuyHold": "バイ・アンド・ホールド",
@@ -2980,7 +2803,6 @@
     "templateSupertrend": "トレンドに合わせて色が反転し、ローソク足に参入マーカーを打つライン。",
     "templateHtf": "日足EMAを任意の時間軸に描画し、上位足が確定するまで値を保持します。",
     "emptyFootnote": "Python はブラウザ内でローカルに動きます：コードがこのマシンを離れることはありません。ストラテジースクリプトは一度実行すればすぐボットとしてデプロイできます。",
-    "pickScript": "左側からスクリプトを選ぶと開きます。",
     "versionHistory": "バージョン履歴",
     "versionHistoryDescription": "変更のたびに上書き前のファイルがスナップショットとして保存されるため、上書きした内容も失われません。",
     "versionHistoryEmpty": "まだバージョンはありません。次の保存時に、現在のファイルが先にスナップショットとして保存されます。",
@@ -3071,9 +2893,7 @@
   "indicators": {
     "searchPlaceholder": "インジケーターを検索...",
     "noResults": "インジケーターが見つかりません。",
-    "activeHeading": "使用中",
     "picker": {
-      "clear": "クリア",
       "clearAll": "すべてクリア",
       "filterAll": "すべて",
       "filterOverlay": "オーバーレイ",
@@ -3582,7 +3402,6 @@
     "aiResearch": "AI＆リサーチ"
   },
   "addPaneDialog": {
-    "desktopOnly": "デスクトップ専用",
     "sampleData": "サンプルデータです。実際の表示ではありません。",
     "alreadyOnBoard": "このワークスペースに追加済みです。",
     "desktopOnlyDetail": "デスクトップアプリでのみ動作します。",
@@ -3652,8 +3471,6 @@
       "walletMissingDescription": "このパネルは接続済みウォレットと連動します。接続すると、ポジション、手数料、送金がここに表示されます。",
       "walletSealedDescription": "ウォレットの鍵はロックされた保管庫にあります。解除すると、このパネルがそのウォレットの読み取りと署名を行えます。",
       "connectAction": "{{venue}} を接続",
-      "compactMissingDescription": "一度接続すればこのパネルに表示されます。キーはこの端末に留まります。",
-      "compactSealedDescription": "{{venue}} のキーはロックされた保管庫の中にあります。",
       "compactConnectAction": "接続"
     },
     "paneTransition": {
@@ -3739,8 +3556,6 @@
     "dex": "DEX",
     "stocks": "株式",
     "prediction": "イベント",
-    "binary": "二択",
-    "multiOutcome": "複数の結果",
     "spotDescription": "取引所で資産そのものを買います。買ったものはあなたのもので、約定と同時に決済されます。",
     "perpDescription": "価格に対するレバレッジ契約で、満期はありません。ロングとショートがファンディングを支払い合い、現物に近い価格を保ちます。",
     "dexDescription": "流動性プールに対するスワップで、署名するのはあなた自身のウォレットです。どのチェーンで起きるかも取引の一部です。",
@@ -3754,17 +3569,12 @@
   "pluginStore": {
     "registryOffline": "プラグインレジストリはオフラインです。インストール済みのプラグインのみ表示しています。",
     "activated": "有効化済み",
-    "deactivated": "無効化済み",
     "operationFailed": "操作に失敗しました",
     "activatedWithConfig": "新しい設定で有効化しました",
     "activationFailed": "有効化に失敗しました",
     "desktopOnly": "デスクトップ専用",
-    "browserOnly": "ブラウザ専用",
-    "platformIncompatible": "このプラグインは{{badge}}のため、ここでは有効化できません。",
-    "showMore": "すべて表示",
     "importPlugin": "プラグインをインポート",
     "openFolder": "フォルダを開く",
-    "myPlugins": "マイプラグイン",
     "disableCoreTitle": "コアプラットフォームを無効化しますか？",
     "disableCoreDescription": "Pairlens Coreはチャート、オーダーブック、マーケット、その他の主要な組み込みパネルを提供しています。無効化すると、これらのパネルは非表示になり、再度有効化するまでターミナルはほぼ空になります。続行しますか？",
     "disableAnyway": "それでも無効化する",
@@ -3773,62 +3583,37 @@
     "buildStepScaffold": "新しいプラグインをスキャフォールド",
     "buildStepBuild": "ビルド＆パッケージ化",
     "buildStepInstall": "インストール",
-    "applied": "適用済み",
     "applyTheme": "テーマを適用",
-    "themeActions": "テーマの操作",
     "useDefaultTheme": "デフォルトのテーマを使う",
     "author": "作者",
     "backToStore": "ストア",
-    "capabilities": "機能",
     "category": "カテゴリー",
-    "communityBadge": "コミュニティ",
     "communityFullTrustBlocked": "コミュニティプラグインは常にサンドボックス内で実行されます。「{{name}}」はメインアプリ権限を必要とするため、インストールできません。",
     "communityMaintainer": "メンテナー",
     "communityNotice": "コミュニティプラグイン：外部の開発者が作成したものです。公開前に自動チェックを通過しており、コードはGitHubで公開されているため誰でも確認できます。常にプラグインサンドボックス内で実行され、宣言されたネットワークホストのみにアクセスでき、取引所の鍵、ウォレット、取引情報には決してアクセスできません。",
     "communityViewSource": "ソースを見る",
     "configuration": "設定",
-    "curated": "今週のおすすめ",
-    "darkMode": "ダーク",
     "details": "詳細",
-    "detailsHeading": "詳細",
-    "disable": "無効化",
-    "editorsPicks": "編集部のおすすめ",
     "homepage": "ホームページ",
     "install": "インストール",
     "installFromUrl": "URLからインストール",
-    "installed": "インストール済みプラグイン",
-    "installedActive": "インストール済み・有効",
-    "installedDescription": "インストール済みのプラグインを管理します。有効化、無効化、設定、削除ができます。.zipプラグインをここにドロップしてインポートできます。",
     "installedLabel": "インストール済み",
     "installedToast": "インストール＆有効化しました",
     "installing": "インストール中…",
     "installs": "インストール数",
-    "lightMode": "ライト",
     "managePlugin": "プラグインを管理",
-    "networkAccess": "ネットワークアクセス",
     "noInstalledPlugins": "インストール済みのプラグインはありません。",
     "noMatches": "検索条件に一致するプラグインがありません",
     "noNetworkAccess": "外部ネットワークアクセスなし。完全にデバイス上で動作します。",
     "overview": "概要",
     "palette": "パレット",
-    "panels": "含まれるパネル",
-    "permissions": "権限",
     "preview": "プレビュー",
     "resetToDefaults": "デフォルトに戻す",
     "saveActivate": "保存して有効化",
     "size": "サイズ",
-    "spotlight": "スポットライト",
     "themeAppliedToast": "テーマを適用しました",
-    "themePreview": {
-      "amount": "数量",
-      "buy": "買い",
-      "close": "決済",
-      "sell": "売り",
-      "spot": "現物"
-    },
     "tier": "階層",
     "uninstall": "アンインストール",
-    "uninstalled": "アンインストール済み",
     "uninstalledToast": "アンインストール済み",
     "uninstallRefusedCore": "Pairlens Core はアンインストールできません。これがないとターミナルにパネルが表示されません。",
     "updateReactivate": "更新して再有効化",
@@ -3870,12 +3655,10 @@
     "loadPluginFailedToast": "プラグインを読み込めませんでした: {{error}}",
     "importFailedToast": "プラグインをインポートできませんでした: {{error}}",
     "fieldRequired": "{{label}} は必須です",
-    "configSaved": "設定を保存しました",
     "configurationFailed": "設定に失敗しました",
     "needsFullTrustToRun": "実行には完全な信頼が必要です",
     "pendingTrustDescription": "UI を提供するためサンドボックス内では動作できません。有効にするには完全な信頼を付与するか、アンインストールしてください。",
     "remove": "削除",
-    "groupProvidersExtensions": "プロバイダーと拡張機能",
     "uninstallPluginTitle": "プラグインをアンインストール",
     "uninstallPluginDescription": "このデバイスからプラグインをアンインストールします。このプラグインが提供していたパネルには復元用のプレースホルダーが表示され、適用中だったテーマは配色を元に戻します。いつでも Plugin Store から再インストールできます。",
     "resetDefaultsTitle": "デフォルトにリセット",
@@ -3886,81 +3669,24 @@
     "unverifiedPluginTitle": "未検証のプラグイン",
     "unverifiedPluginBody": "手動でインストールしたプラグインはセキュリティレビューを受けていません。信頼できる提供元のプラグインのみをインストールしてください。",
     "installAnyway": "それでもインストール",
-    "sourceBuiltIn": "内蔵",
-    "sourceRegistry": "レジストリ",
-    "sourceUrl": "URL",
-    "sourceLocal": "ローカル",
     "fullTrustGrantedRestartToast": "完全な信頼を付与しました：このプラグインをメインアプリで実行するには再起動してください",
     "sandboxedRestartToast": "プラグインはサンドボックスで実行されます：適用するには再起動してください",
-    "requiresFullTrustTitle": "このプラグインは UI を提供するため、完全な信頼のもとで実行する必要があります。",
     "trustBadgeFullRequired": "完全な信頼（必須）",
     "trustBadgeFull": "完全な信頼",
     "trustBadgeSandboxed": "サンドボックス",
     "panelCount_one": "{{count}}パネル",
     "panelCount_other": "{{count}}パネル",
-    "update": "更新",
     "revokeFullTrustAria": "{{name}} の完全な信頼を取り消す",
     "grantFullTrustAria": "{{name}} に完全な信頼を付与",
     "fullTrustActiveTitle": "完全な信頼：メインアプリで実行中です。クリックするとサンドボックスに切り替わります。",
     "sandboxedTitle": "サンドボックス：分離された Worker で実行され、ネットワークは宣言済みのホストに限定されます。クリックすると完全な信頼を付与します。",
-    "configureAria": "{{name}} を設定",
     "toggleAria": "{{name}} を切り替え",
     "capabilityProvidersTitle": "機能プロバイダー",
-    "capabilityProvidersDescription": "各ターミナル機能は機能（capability）を要求し、有効なプラグインのうち優先度が最も高いものが自動的にそれを提供します。特定のプラグインを選択すると、自動選択を上書きできます。",
     "resetAllOverrides": "すべてのオーバーライドをリセット",
-    "noProviderInstalled": "これを提供するインストール済みプラグインはありません",
     "browseStore": "ストアを見る",
-    "installedNeedsKeySingle": "インストール済み：API キーが必要です",
-    "installedNeedsKeyPlural": "{{count}}件インストール済み：すべて API キーが必要です",
-    "installedDisabledSingle": "プラグインが1つインストールされていますが、無効です",
-    "installedDisabledPlural": "プラグインが{{count}}件インストールされていますが、すべて無効です",
-    "manage": "管理",
-    "pinnedActiveNote": "固定済み：自動順序を上書きします",
-    "pinnedInactiveNote": "固定されたプラグインは無効です：自動順序が適用されます",
-    "autoOrderLabel": "自動順序: {{chain}}",
-    "chainMore_one": "{{chain}} 他{{count}}件",
-    "chainMore_other": "{{chain}} 他{{count}}件",
     "resolvedPerMarket": "マーケットごとに解決",
-    "marketOverrides": "マーケット別オーバーライド",
-    "pinnedCountBadge_one": "{{count}}件固定",
-    "pinnedCountBadge_other": "{{count}}件固定",
     "automatic": "自動",
-    "disabledHint": "無効",
-    "notInstalled": "{{id}}（未インストール）",
-    "saveOverrideFailed": "プロバイダーのオーバーライドを保存できませんでした",
-    "removeOverrideFailed": "プロバイダーのオーバーライドを削除できませんでした",
-    "resetOverridesFailed": "オーバーライドをリセットできませんでした",
-    "marketConnectorsTitle": "マーケットコネクタ",
-    "marketConnectorsDescription": "マーケットコネクタはリアルタイムの価格データやオーダーブックをストリーミングし、取引所の API から直接取引できるようにします。使用したい取引所を有効にしてください。",
-    "activeCountBadge": "{{active}}/{{total}} 有効",
-    "connected": "接続済み",
-    "disabledStatus": "無効",
-    "readAndTrade": "読み取り + 取引",
-    "readOnly": "読み取り専用",
     "noConnectorsInstalled": "マーケットコネクタのプラグインがインストールされていません。",
-    "moreConnectors": "その他のコネクタ",
-    "fromPluginStore": "Plugin Store から",
-    "versionAuthor": "v{{version}} · {{author}}",
-    "learnMore": "詳しく見る",
-    "enabledToast": "{{name}} を有効化しました",
-    "disabledToast": "{{name}} を無効化しました",
-    "enableFailedShort": "有効化に失敗しました",
-    "disableFailedShort": "無効化に失敗しました",
-    "domain": {
-      "marketData": "マーケットデータ",
-      "trading": "取引",
-      "wallet": "ウォレット",
-      "signals": "シグナル",
-      "ai": "AI"
-    },
-    "byAuthor": "作者: {{author}}",
-    "installsCount_one": "{{formattedCount}}回インストール",
-    "installsCount_other": "{{formattedCount}}回インストール",
-    "panelsCount": "パネル（{{count}}）",
-    "inactive": "無効",
-    "previousSlide": "前へ",
-    "nextSlide": "次へ",
-    "goToSlide": "スライド{{n}}へ移動",
     "copyCommand": "コマンドをコピー",
     "apiKeyRequiredHint": "APIキーが必要",
     "setupRequiredHint": "セットアップが必要",
@@ -4332,12 +4058,9 @@
       "mismatch": "{{name}} は承認した範囲を超えるアクセスを求めたため、インストールされませんでした。もう一度インストールして新しい要求を確認してください。"
     },
     "permissionsReview": {
-      "badge": "要確認",
       "button": "アクセスを確認",
       "approvedToast": "アクセスを許可しました。適用するには再起動してください。"
-    },
-    "page": {},
-    "wall": {}
+    }
   },
   "remotePanel": {
     "badge": "プラグイン",
@@ -4558,39 +4281,23 @@
     "pageTitle": "アカウント",
     "connect": "アカウントを接続",
     "connectAccountTitle": "アカウントを接続",
-    "connectAccountDesc": "接続するアカウントの種類を選択してください。すべてこのデバイスにローカル保存されます。",
     "typeExchange": "暗号資産取引所",
     "typeExchangeDesc": "BinanceやOKXなどの中央集権型取引所を、APIキーで接続します。資金は取引所に保管されたままです。",
     "typeCrypto": "暗号資産ウォレット",
     "typeCryptoDesc": "秘密鍵をインポートして、分散型取引所でオンチェーン取引を行います。",
     "typeBroker": "証券ブローカー",
     "typeBrokerDesc": "Alpacaなどの証券ブローカーを接続して株式を取引します。",
-    "broker": "ブローカー",
     "connectBroker": "ブローカーを接続",
     "selectBroker": "接続するブローカーを選択",
-    "brokerAccountsTitle": "証券ブローカー",
-    "brokerAccountsDesc": "APIキーで接続された証券ブローカーアカウント（Alpacaなど）。ペーパーまたはライブ資金で米国株式・ETFを取引できます。",
-    "noBrokerAccounts": "証券ブローカーはまだ接続されていません",
-    "noBrokerAccountsDesc": "ブローカーアカウントを接続して株式を取引しましょう。Alpacaは数分で無料のペーパー取引キーを発行します。",
     "comingSoon": "近日公開",
-    "exchangeAccountsTitle": "暗号資産取引所",
-    "exchangeAccountsDesc": "APIキーで接続された中央集権型取引所アカウント（Binance、OKXなど）。資金は取引所に保管されたままです。",
-    "cryptoWalletsTitle": "暗号資産ウォレット",
-    "cryptoWalletsDesc": "分散型取引所でオンチェーン取引を行うための秘密鍵。",
     "addWallet": "ウォレットを追加",
-    "noExchangeAccounts": "暗号資産取引所はまだ接続されていません",
     "noExchangeAccountsDesc": "中央集権型取引所を接続して、ペーパーまたはライブ資金で取引しましょう。",
-    "noCryptoWallets": "暗号資産ウォレットはまだありません",
-    "noCryptoWalletsDesc": "ウォレットの秘密鍵をインポートして、DEX経由でオンチェーン取引を行います。",
     "noConnectors": "利用可能な取引所コネクタがありません",
     "noConnectorsDesc": "取引所アカウントを接続するには、マーケットコネクタプラグインをインストールしてください。",
     "connectExchange": "取引所を接続",
     "selectExchange": "接続する取引所を選択",
     "chooseMode": "取引モードを選択",
-    "enterCredentials": "APIの認証情報を入力してください",
     "exchange": "取引所",
-    "mode": "モード",
-    "credentials": "認証情報",
     "paper": "ペーパー",
     "paperDescription": "デモ環境、実際の資金は使用しません",
     "live": "ライブ",
@@ -4599,13 +4306,11 @@
     "cancel": "キャンセル",
     "back": "戻る",
     "saveApiKey": "APIキーを保存",
-    "saving": "保存中...",
     "storedSecurely": "このデバイスにのみ安全に保存されます",
     "storedSecurelyDetail": "すべての認証情報は、保存時に暗号化するOSキーチェーン（macOSキーチェーン、Windows資格情報マネージャー、またはLinux Secret Service）を使用して、このコンピューターに安全に保存されます。Pairlensのサーバーに送信・保存されることは一切ありません。APIキーのバックアップは必ず安全な場所に保管してください。",
     "storedSecurelyDetailBrowser": "このブラウザーでは、すべての認証情報は保存前にAES-256-GCMで暗号化されます。その鍵を解けるのは、あなたのボールトのパスワード、パスキー、またはTouch IDだけです。Pairlensのサーバーに送信・保存されることは一切ありません。APIキーのバックアップは必ず安全な場所に保管してください。",
     "storedSecurelyNever": "Pairlensのサーバーに送信・保存されることは一切ありません",
     "demoKeysReminder": "{{exchange}} {{region}}アカウントのデモAPIキーを使用してください。",
-    "globalEndpoint": "グローバルエンドポイント",
     "localOnly": {
       "badge": "ローカル限定",
       "badgeAria": "鍵がどのように非公開に保たれるかを確認する",
@@ -4638,27 +4343,19 @@
     "createAccountLink": "アカウントを作成",
     "createAccountThen": "してから戻ってAPIキーを追加してください。",
     "hero": {
-      "eyebrow": "あなたの取引所",
       "title": "自分の鍵で取引する",
       "subtitle": "このデバイスから外に出ないAPIキーで、取引所、ブローカー、オンチェーンウォレットを接続します。Pairlensは仲介なしで各取引所と直接やり取りします：資産の保管も仲介も一切ありません。"
     },
-    "portfolioEyebrow": "ポートフォリオ",
     "openAccountShelfTitle": "新しいアカウントを開設",
-    "openAccountShelfSub": "数分でPairlensに接続できる取引所",
     "seeAllVenues": "すべての取引所を見る",
-    "venuesTitle": "取引所を選択",
     "account": "アカウント",
-    "hasAccountLead": "{{exchange}}接続を設定中",
     "hasAccountQuestion": "すでに{{exchange}}アカウントをお持ちですか？",
     "hasAccountYes": "はい、持っています",
     "hasAccountYesDesc": "続けてAPIキーを貼り付ける",
     "hasAccountNo": "まだです",
     "hasAccountNoDesc": "無料の{{exchange}}アカウントを開設",
-    "importKey": "秘密鍵をインポート",
     "affiliateDisclosure": "一部の登録リンクは、あなたに追加費用なしでPairlensに紹介料が発生する場合があります。",
     "vaultSealedBody": "資格情報の保管庫がロックされています。アカウントはそのまま残っています、解錠すれば表示・利用できます。",
-    "addWalletDialogTitle": "暗号資産ウォレットを追加",
-    "addWalletDialogDescription": "オンチェーン取引のためにウォレットの秘密鍵をインポートします",
     "blockchainLabel": "ブロックチェーン",
     "walletLabelField": "ラベル",
     "walletLabelPlaceholder": "マイウォレット",
@@ -4667,20 +4364,15 @@
     "keep": "保持",
     "remove": "削除",
     "disconnect": "切断",
-    "localBadge": "ローカル",
     "unknownDate": "不明",
     "keyExpiredWarning": "期限切れの可能性があります：{{daysInactive}}日間未使用（上限{{limitDays}}日）。取引所でAPIキーを再作成してください。",
     "keyInactiveWarning": "{{daysInactive}}/{{limitDays}}日間未使用です。キーは{{limitDays}}日間未使用のまま経過すると失効します。",
-    "exchangeAccountAriaLabel": "{{label}} 取引所アカウント",
-    "cryptoWalletAriaLabel": "{{label}} 暗号資産ウォレット",
     "portfolioTotal": "合計",
     "assetAllocationLabel": "資産配分",
     "tableAsset": "資産",
     "tableAmount": "数量",
     "tableValue": "評価額",
     "tableShare": "割合",
-    "assetCount_one": "{{count}}件の資産",
-    "assetCount_other": "{{count}}件の資産",
     "moreAssets_one": "+{{count}}件の資産",
     "moreAssets_other": "+{{count}}件の資産",
     "walletRemovedFeedback": "暗号資産ウォレットを削除しました。",
@@ -4737,7 +4429,6 @@
       "screen": "画面"
     },
     "readinessDot": {
-      "ready": "利用可能",
       "needsEnable": "一部のプラグインが無効",
       "needsInstall": "追加のプラグインが必要"
     },
@@ -5167,9 +4858,6 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Solanaのスワップをルーティングし、オンチェーン価格をストリーミング",
       "alpaca-market-connector": "米国株式データをストリーミングし、株式注文をルーティング"
-    },
-    "ask": {
-      "trader": {}
     }
   },
   "notifications": {
@@ -5307,7 +4995,6 @@
     },
     "messages": {
       "unknownPair": "不明",
-      "priceAlert": {},
       "orderExecuted": {
         "title": "注文約定",
         "body": "{{side}} {{pair}}：{{status}}"
@@ -5325,8 +5012,7 @@
       "candleClose": {
         "title": "ローソク足確定",
         "body": "{{pair}}で{{timeframe}}足が確定"
-      },
-      "percentMove": {}
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5534,7 +5220,6 @@
     "unavailableRateLimited": "ニュース提供元のレート制限に達しました。まもなくリセットされる見込みです。",
     "unavailableNotConfigured": "このサーバーにはニュース提供元が設定されていません。",
     "noneFound": "ニュースが見つかりません",
-    "adjustFilters": "フィルターを調整するか、後で確認してください",
     "noRecentFor": "{{symbol}}に関する最近のニュースはありません",
     "articleDetails": "記事の詳細",
     "tickerSentiment": "ティッカーセンチメント",
@@ -5744,12 +5429,10 @@
     },
     "plugins": {
       "tabBuild": "ビルド",
-      "activeCount": "{{active}}/{{total}} 有効",
       "searchPlaceholder": "プラグインを検索…",
       "clearSearch": "検索をクリア"
     },
     "checkoutSuccess": {
-      "paymentComplete": "お支払いが完了しました",
       "titlePack": "追加クレジット{{credits}}を追加しました。",
       "titlePlan": "{{label}}をご利用いただけます。",
       "titleDefault": "Pairlens Intelligenceをご利用いただけます。",
@@ -5769,48 +5452,21 @@
   },
   "workflows": {
     "sidebar": {
-      "tabWorkflows": "ワークフロー",
-      "tabRuns": "実行履歴",
-      "emptyState": "ワークフローはまだありません",
       "createTitle": "新規ワークフロー",
       "namePlaceholder": "ワークフロー名",
       "renameTitle": "ワークフロー名を変更",
       "renameButton": "名前を変更",
-      "deleteTitle": "ワークフローを削除",
       "deleteDescription": "この操作は元に戻せません。ワークフローは完全に削除されます。",
-      "runsEmpty": "実行履歴はまだありません。トレードパネルから実行してください",
-      "clearHistory": "履歴を消去",
-      "runOutcome": "成功 {{executed}} 件",
-      "runOutcomeWithFailed": "成功 {{executed}} 件、失敗 {{failed}} 件"
-    },
-    "canvas": {
-      "undoTitle": "元に戻す (Cmd+Z)",
-      "redoTitle": "やり直す (Cmd+Shift+Z)"
+      "clearHistory": "履歴を消去"
     },
     "commitBar": {
-      "cycleDetected": "循環を検出",
-      "saveErrorTitle": "ワークフローを保存できません",
-      "saveErrorCycleBody": "このワークフローには循環依存があります。保存する前に、循環（赤い線）を解消してください。",
       "saveSuccess": "ワークフローを保存しました"
     },
-    "diffPanel": {
-      "addedStep": "{{type}}ステップを追加しました",
-      "removedStep": "{{type}}ステップを削除しました",
-      "modifiedStep": "{{type}}の設定を変更しました",
-      "noChanges": "変更はありません"
-    },
     "palette": {
-      "categoryEntry": "エントリー",
-      "categoryOrders": "注文",
-      "categoryExit": "エグジット戦略",
-      "categoryLogic": "ロジック",
-      "categoryCustom": "カスタム",
       "requires": "必要条件: {{requirement}}",
       "notAvailableOn": "{{markets}} では利用できません"
     },
     "emptyState": {
-      "pickWorkflow": "左側からワークフローを選ぶと、キャンバスに表示されます。",
-      "eyebrow": "ワークフロー",
       "title": "どの注文にも、その注文専用のプランを持たせられます",
       "description": "ワークフローはトレードパネルから出す注文にひも付きます。約定した瞬間、その下にあるステップが自動で動き出します（ブラケット、階段状の指値、段階的なイグジット、時間による確認など）。プランはあらかじめ組み込まれているので、後で自分で覚えておく必要がありません。",
       "blankLabel": "空のキャンバスから始める",
@@ -5819,8 +5475,6 @@
     },
     "steps": {
       "sizeLabel": "数量",
-      "sizeModePercent": "%",
-      "sizeModeAbsolute": "絶対値",
       "side": {
         "inherit": "継承",
         "opposite": "反対",
@@ -5828,48 +5482,18 @@
         "sell": "売り"
       },
       "triggerWhenPrice": "価格が以下のとき発動",
-      "triggerPercentFromEntry": "エントリーからの%",
-      "triggerReachesPrice": "指定価格に到達",
-      "priceLevel": "価格水準",
       "priceLabel": "価格",
-      "stopLoss": {
-        "title": "ストップロス",
-        "lossPercent": "損失 %"
-      },
-      "takeProfit": {
-        "title": "テイクプロフィット",
-        "gainPercent": "利益 %"
-      },
-      "limitOrder": {
-        "title": "指値注文",
-        "priceModeFixed": "固定",
-        "priceModePercentOffset": "%オフセット",
-        "priceModeOffset": "オフセット",
-        "priceValueLabel": "価格値"
-      },
-      "marketOrder": {
-        "title": "成行注文"
-      },
       "condition": {
-        "title": "条件",
-        "typeLabel": "種別",
-        "typePercentChange": "%変化",
-        "hint": "+Nは上昇N%以上で通過、-Nは下落N%以上で通過"
+        "typeLabel": "種別"
       },
       "wait": {
-        "title": "待機",
         "durationLabel": "時間",
         "unitSeconds": "秒",
         "unitMinutes": "分",
         "unitHours": "時間"
       },
       "split": {
-        "title": "並列分岐",
         "branchesLabel": "分岐数"
-      },
-      "trigger": {
-        "title": "注文入力",
-        "badge": "エントリー"
       }
     },
     "execution": {
@@ -6142,7 +5766,6 @@
       },
       "overlays": {
         "orderbook": "オーダーブック",
-        "pairPicker": "ペア",
         "venuePicker": "取引所",
         "settings": "設定"
       },
@@ -6162,17 +5785,12 @@
         "offlineA11y": "このデバイスでは受信できません"
       },
       "dismiss": "閉じる",
-      "priceChange": "{{absolute}} {{percent}} · 24h",
       "switchVenue": "取引所を切り替え",
-      "noChartData": "このペアのデータはここにはありません",
-      "noChartDataHint": "この取引所には取り扱いがありません。別の取引所をお試しください。",
       "desktopOnlyRoute": "この画面はデスクトップアプリでのみ利用できます。",
       "connectorsManagedOnDesktop": "コネクタはデスクトップアプリまたは幅の広いウィンドウで管理します。"
     },
     "panels": {
       "searchAnyPair": "ペア、取引所を問わず検索…",
-      "inFocus": "フォーカス中",
-      "venueLine": "{{venue}} {{kind}} · {{permission}}",
       "trading": "取引",
       "discoverTitle": "ディスカバリー",
       "allMarkets": "すべてのペア",
@@ -6229,7 +5847,6 @@
     "trade": {
       "openBook": "オーダーブックを開く",
       "spread": "スプレッド {{value}}",
-      "spreadDetail": "スプレッド {{value}} · {{pct}}%",
       "orderTypeStop": "ストップ",
       "switchSizeCurrency": "サイズの通貨を切り替え",
       "max": "最大",
@@ -6243,11 +5860,7 @@
       "slideToSell": "スライドして{{venue}}で売り",
       "connectBody": "APIキーがなくても価格とオーダーブックはライブで確認できます。注文を出すには取引権限のあるAPIキーが必要です。",
       "noPrice": "このスワップをサイズ計算するためのライブ価格がありません",
-      "auto": "自動",
-      "bookLoading": "板を読み込み中…",
-      "pressureBuy": "買 {{pct}}%",
-      "pressureSell": "{{pct}}% 売",
-      "baseEquivalent": "原資産換算"
+      "bookLoading": "板を読み込み中…"
     },
     "chart": {
       "pinned": "固定済み",
@@ -6261,7 +5874,6 @@
       "crosshairMode": "十字線：{{mode}}",
       "indicatorsActive_one": "インジケーター、{{count}}件使用中",
       "indicatorsActive_other": "インジケーター、{{count}}件使用中",
-      "removeIndicator": "{{name}}を削除",
       "inspect": {
         "label": "足の詳細",
         "close": "十字線を隠す",
@@ -6281,9 +5893,7 @@
       "accountsHeader": "アカウント＆接続",
       "terminalHeader": "ターミナル",
       "trading": "取引",
-      "connected": "接続済み",
       "perOrder": "1注文あたり{{percent}}%",
-      "accountHeader": "アカウント",
       "signOutTitle": "サインアウトしますか？",
       "signOutBody": "接続済みのアカウント、ウォッチリスト、描画はこの端末に残ります。いつでもサインインし直せば同期を再開できます。"
     },
@@ -6336,7 +5946,6 @@
       "linkCopied": "リンクをコピーしました。パソコンで開いてください。"
     },
     "accounts": {
-      "permissionsLabel": "権限",
       "canTrade": "取引可能",
       "canTradeHint": "この取引所での注文はこのキーで署名されます。キーがこのデバイスから外に出ることはありません。",
       "readOnlyTitle": "読み取り専用",
@@ -6433,7 +6042,6 @@
     "colEntry": "平均建値",
     "colMark": "マーク価格",
     "colLiquidation": "清算価格",
-    "colLeverage": "レバレッジ",
     "colPnl": "損益",
     "sideLong": "ロング",
     "sideShort": "ショート",
@@ -6562,7 +6170,6 @@
     "emptyTitle": "まだ表示できるものがありません",
     "emptyBody": "このプロバイダーは、コレクションの状態を返しませんでした。",
     "loadingLabel": "コレクションを読み込み中",
-    "verified": "認証済みコレクション",
     "volume24h": "24時間出来高",
     "marketCap": "時価総額",
     "supply": "発行数",
@@ -6882,7 +6489,6 @@
     "searchAdd": "ウェブ検索を追加",
     "subscriptionHint": "ChatGPT、Claude、Grokのサブスクリプションは使えますか？",
     "subscriptionHintDesktop": "Claude や Grok のサブスクリプションは使えますか？",
-    "freeTier": "無料枠あり",
     "storage": {
       "keychain": "このコンピューターのキーチェーンに保存され、{{provider}} にのみ送信されます。Pairlensが受け取ることはありません。",
       "vault": "この端末の保管庫に暗号化して保存され、{{provider}} にのみ送信されます。Pairlensが受け取ることはありません。",
@@ -6944,7 +6550,6 @@
       "body": "アシスタントは上で接続したAIで動くようになり、PairlensがAIを代わりに運用することはなくなりました。このプランは請求ポータルで解約できます。"
     }
   },
-  "nftItem": {},
   "flow": {
     "deleteStep": "ステップを削除",
     "deleteConnection": "接続を削除",

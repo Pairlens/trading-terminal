@@ -711,109 +711,59 @@
     "referenceApproxTooltip": "依 {{source}} 結算。≈ 表示視窗開啟時從現貨價格讀取的估算值，在平台公布其自身數值之前顯示。"
   },
   "onboarding": {
-    "phase": {
-      "ready": "完成"
-    },
     "nav": {
       "back": "上一步",
       "begin": "開始設定",
       "continue": "繼續",
       "accept": "同意並繼續",
       "enter": "進入 Pairlens",
-      "selectHint": "請選擇一個選項以繼續",
       "skip": "略過導覽"
     },
     "welcome": {
-      "eyebrow": "歡迎",
       "title": "認識 Pairlens",
-      "sub": "AI 原生的現貨交易終端機：私密、在地運算，完全屬於你。只要一分鐘就能完成設定。",
-      "label": "歡迎"
+      "sub": "AI 原生的現貨交易終端機：私密、在地運算，完全屬於你。只要一分鐘就能完成設定。"
     },
     "oneTerminal": {
-      "eyebrow": "為什麼選擇 Pairlens",
       "title": "一個終端機，涵蓋所有市場。",
-      "sub": "集中式交易所與鏈上現貨並列交易，由一個 AI 助理隨時解讀每一個交易機會。",
-      "points": {
-        "0": "集中式現貨：OKX、Binance、Coinbase",
-        "1": "鏈上 DEX 兌換，智慧路由",
-        "2": "美股與 ETF"
-      },
-      "label": "為什麼選擇 Pairlens"
+      "sub": "集中式交易所與鏈上現貨並列交易，由一個 AI 助理隨時解讀每一個交易機會。"
     },
     "language": {
-      "status": "設定語言",
       "title": "選擇你的語言",
-      "sub": "之後隨時可以在設定中變更。",
-      "label": "語言"
+      "sub": "之後隨時可以在設定中變更。"
     },
     "country": {
-      "status": "調整區域路由",
       "title": "你的交易所在地是哪個國家？",
       "sub": "部分交易所有地區限制或使用獨立的區域接入點。這個選擇讓連接器指向正確的接入點。",
       "searchPlaceholder": "搜尋國家…",
       "noResults": "找不到符合的國家",
-      "global": "不願透露",
-      "globalSub": "不建議：使用全域接入點與預設值",
-      "label": "國家",
-      "localNote": "僅儲存在本裝置上，絕不會傳送到 Pairlens 伺服器。",
-      "globalConfirm": {
-        "title": "不設定位置就繼續？",
-        "body": "未設定國家時，訂單與行情資料將使用全域接入點。在有地區限制的交易所上，部分功能可能無法使用，交易可能無法執行。建議設定你的位置。它僅儲存在本裝置上。",
-        "ack": "我了解不設定位置可能造成的後果",
-        "cancel": "選擇國家",
-        "confirm": "不設定位置並繼續"
-      }
+      "localNote": "僅儲存在本裝置上，絕不會傳送到 Pairlens 伺服器。"
     },
     "privacy": {
-      "eyebrow": "設計即私密",
       "title": "你的金鑰，你的裝置，僅此而已。",
       "sub": "Pairlens 採在地優先架構。你的憑證與資料只留在這台裝置上，絕不會存放在我們的伺服器。",
       "points": {
-        "0": "金鑰與餘額永遠不會離開這台裝置",
-        "1": "非託管式：Pairlens 無法動用你的資金",
-        "2": "無需 Email、無需 KYC 即可開始使用"
+        "1": "非託管式：Pairlens 無法動用你的資金"
       },
       "scene": {
         "device": "留在這台裝置上",
         "servers": "我們的伺服器",
         "never": "絕不"
-      },
-      "label": "隱私"
+      }
     },
     "currency": {
-      "status": "設定計價幣別",
       "title": "選擇你的基準幣別",
-      "sub": "餘額、損益與報價都會以此顯示。",
-      "label": "幣別"
+      "sub": "餘額、損益與報價都會以此顯示。"
     },
     "routing": {
-      "eyebrow": "直接路由",
       "title": "直達交易所。",
       "sub": "連接你已在使用的交易所，訂單直接路由過去：沒有中間商，不託管資金，不出售訂單流向。",
-      "points": {
-        "0": "訂單直接送達你連接的交易所",
-        "1": "我們絕不託管你的資產",
-        "2": "我們絕不出售你的訂單流向"
-      },
       "scene": {
-        "middleman": "沒有中間商",
         "device": "你的裝置"
-      },
-      "label": "路由"
+      }
     },
     "copilot": {
-      "eyebrow": "你的助理",
       "title": "一個遵守你規則的助理。",
-      "sub": "它替你解讀市場，而且絕不會逾越你設下的界線。",
-      "points": {
-        "0": "監看你所有市場的訊號",
-        "1": "為每個交易機會核准、封鎖或標記",
-        "2": "遵守你設定的風險護欄"
-      },
-      "scene": {
-        "guardrail": "你的風險限額"
-      },
-      "label": "助理"
+      "sub": "它替你解讀市場，而且絕不會逾越你設下的界線。"
     },
     "themeStep": {
       "status": "調整亮度",
@@ -826,7 +776,6 @@
       "label": "佈景主題"
     },
     "legal": {
-      "status": "開始前",
       "title": "請先確認幾件事",
       "sub": "Pairlens 是用於交易股票與加密貨幣的工具。請逐項確認以繼續。",
       "items": {
@@ -839,22 +788,11 @@
         "6": "Pairlens 依設計不會備份我的 API 金鑰或錢包。備份完全由我自行保管，Pairlens 無法救回遺失的資金，特別是加密貨幣錢包。",
         "7": "Pairlens 目前為早期預覽版（Beta），可能存在錯誤，並以「現狀」提供，不附帶任何保證或責任。我會回報所發現的問題。"
       },
-      "hintFirst": "請確認以上四項以繼續",
-      "hintSecond": "請確認以上四項以完成",
-      "firstSet": "第一組",
-      "acknowledged": "已確認",
-      "label": "確認事項"
+      "acknowledged": "已確認"
     },
     "workspaces": {
-      "eyebrow": "完全可自訂",
       "title": "你的終端機，你的版面。",
-      "sub": "工作區完全可自訂：打造你想要的體驗，想建立多少個都行，從簡潔的單一視圖到完整的專業儀表板都能實現。",
-      "points": {
-        "0": "依你的方式排列圖表、委託簿與面板",
-        "1": "想建立多少個工作區都可以",
-        "2": "新手適合簡潔視圖，專業者可打造完整工作台"
-      },
-      "label": "工作區"
+      "sub": "工作區完全可自訂：打造你想要的體驗，想建立多少個都行，從簡潔的單一視圖到完整的專業儀表板都能實現。"
     },
     "analytics": {
       "status": "你的資料，由你決定",
@@ -871,11 +809,9 @@
         }
       },
       "on": "分享中",
-      "off": "關閉",
-      "label": "使用分析"
+      "off": "關閉"
     },
     "account": {
-      "status": "最後一步",
       "title": "要同步你的資料嗎？",
       "sub": "此為選用功能：前面看到的所有內容都無需帳號即可使用。建立帳號可解鎖跨裝置同步與社群工作區，你的金鑰仍會保留在這台裝置上。",
       "benefits": {
@@ -894,13 +830,9 @@
       },
       "create": "建立帳號",
       "skip": "略過：所有資料留在這台裝置上",
-      "signedIn": "已以 {{email}} 登入",
-      "label": "帳號",
-      "otpSendFailed": "驗證碼傳送失敗",
-      "signInFailed": "登入失敗"
+      "signedIn": "已以 {{email}} 登入"
     },
     "summary": {
-      "eyebrow": "已就緒",
       "title": "你的 Pairlens 已準備就緒",
       "sub": "已依你的選擇完成設定，幕後的一切都已就緒。",
       "labels": {
@@ -910,13 +842,7 @@
         "theme": "佈景主題",
         "palette": "配色",
         "analytics": "使用分析"
-      },
-      "label": "已就緒"
-    },
-    "splash": {
-      "eyebrow": "歡迎加入",
-      "title": "歡迎使用 Pairlens",
-      "sub": "私密、在地運算，並依你的交易方式調校完成。你的終端機已準備就緒。"
+      }
     }
   },
   "onchainTrades": {
@@ -1288,42 +1214,6 @@
         "title": "你的機器，你的金鑰",
         "description": "機器人在這裡運行，不在我們的伺服器上，你的 API 金鑰也不會離開這台電腦。讓它保持喚醒並開著 Pairlens；想讓哪個機器人停下，隨時關掉就行。"
       }
-    },
-    "scenes": {
-      "topMover": "漲跌幅居首 · {{pair}} {{delta}}",
-      "watchlistCount": "自選清單 · {{count}}",
-      "signalBreakout": "突破",
-      "signalPullbackForming": "回檔成形中",
-      "onClose": "收盤時",
-      "crossedAbovePrice": "向上突破 {{price}}",
-      "conditionCrossesAbove": "向上突破",
-      "notifyMeDesktopInApp": "通知我：桌面 + 應用程式內",
-      "nodeTrigger": "觸發條件",
-      "nodeSignalLabel": "訊號:{{signal}}",
-      "nodeCondition": "條件",
-      "nodeVolumeAboveAvg": "成交量 > 均量",
-      "nodeAction": "動作",
-      "nodeAlertAndJournal": "提醒 + 紀錄",
-      "runBreakoutWatcher": "突破監控",
-      "runDcaBuyer": "定期定額買入",
-      "runStopLossGuard": "停損守護",
-      "ranAt": "{{time}} · 已執行",
-      "runsLocally": "在本機執行",
-      "storedOnDevice": "儲存在此裝置，絕不上傳至我們的伺服器",
-      "osKeychain": "系統鑰匙圈",
-      "pluginKindMarketData": "市場資料",
-      "pluginKindTheme": "佈景主題",
-      "pluginKindAutomation": "自動化",
-      "sandboxedByDefault": "預設在沙箱中執行",
-      "signedVerified": "已簽章並通過驗證",
-      "networkAccessApproveHost": "網路存取權限：由你逐一核准每個主機",
-      "copiedToWorkspaces": "已複製到你的工作區",
-      "statNet": "淨損益",
-      "statMaxDd": "最大回撤",
-      "sameCodeGoesLive": "實盤執行的是同一套程式碼",
-      "runsOnYourMachine": "在你的裝置上執行，請讓它保持喚醒",
-      "botMeanReversion": "均值回歸",
-      "chainWallet": "{{chain}} 錢包"
     }
   },
   "common": {
@@ -1352,7 +1242,6 @@
     "ordersLockedRiskLimit": "由於觸發風險限額,訂單已被鎖定。請在設定 > 風險管理中解鎖。",
     "buyOrdersLockedRiskLimit": "由於觸發風險限額,買單已被鎖定。請在設定 > 風險管理中解鎖。",
     "positionSizeExceeded": "訂單因風險限額被阻止:該倉位佔投資組合的 {{ratioPct}}%,超過你設定的 {{maxPositionSize}}% 上限。請在設定 > 風險管理中調整。",
-    "startFromTemplate": "從範本開始",
     "chips": {
       "osNotification": "系統通知",
       "toastPlusOs": "提示 + 系統通知",
@@ -1600,7 +1489,6 @@
       "official": "Pairlens 官方登錄庫",
       "recommended": "建議使用",
       "custom": "自訂登錄庫",
-      "thirdPartyWarningTitle": "第三方登錄庫警告",
       "thirdPartyWarningDescription": "第三方登錄庫未經 Pairlens 驗證。來自未經驗證來源的外掛可能含有不安全或惡意的程式碼。請只使用你信任的登錄庫。",
       "thirdPartyAcknowledge": "我了解第三方登錄庫可能含有未經驗證的外掛，並願意自行承擔相關風險。",
       "invalidUrl": "請輸入有效的網址（例如 https://registry.example.com）。",
@@ -1697,16 +1585,6 @@
       "title": "顯示幣別",
       "description": "選擇用於顯示投資組合價值與餘額的幣別。"
     },
-    "connection": {
-      "title": "市場資料連線",
-      "description": "市場資料透過已安裝的連接器外掛直接從交易所串流，沒有中間伺服器。",
-      "status": {
-        "connected": "已連線",
-        "connecting": "連線中…",
-        "disconnected": "已中斷連線",
-        "error": "連線錯誤"
-      }
-    },
     "region": {
       "title": "國家",
       "description": "選擇你的國家，讓市場連接器將 API 請求路由至正確的區域節點。每個交易所外掛會依你的所在地決定最佳伺服器。",
@@ -1723,9 +1601,7 @@
       "unlockOrders": "解鎖訂單",
       "riskLimits": "風險限額",
       "riskLimitsDescription": "設定風險門檻，並選擇觸發限額時的處理方式。",
-      "maxDailyLoss": "單日最大虧損（%）",
       "maxDailyLossDescription": "重置週期內可接受的最大虧損百分比。",
-      "maxPositionSize": "最大部位大小（%）",
       "maxPositionSizeDescription": "單一部位佔投資組合的最大百分比。",
       "maxDailyTrades": "最多交易次數",
       "maxDailyTradesDescription": "重置週期內允許的最多交易次數。",
@@ -1740,7 +1616,6 @@
       "intervalDaily": "每日",
       "intervalWeekly": "每週",
       "timeRemaining": "{{time}}後重置",
-      "currentState": "目前週期",
       "dailyPnl": "損益",
       "dailyTradeCount": "交易次數",
       "windowStart": "週期開始於",
@@ -1818,7 +1693,6 @@
       "recording": "請按下一組按鍵",
       "stopRecording": "停止",
       "unbound": "未綁定",
-      "customized": "自訂",
       "conflictsTitle": "快速鍵衝突",
       "conflictsDescription": "這些組合對應多個指令，只有清單中的第一個會生效。",
       "conflictWith": "也綁定到 {{commands}}",
@@ -1942,7 +1816,6 @@
       "protectsBrowser": "此版本把驗證資訊放在瀏覽器儲存空間。清除網站資料會一併移除鎖定。桌面應用程式才是它應有的歸宿。",
       "lockNowTitle": "立即鎖定",
       "lockNowDescription": "關閉設定並立刻鎖定終端機。",
-      "lockNow": "鎖定",
       "resetButton": "重設並清除",
       "resetConfirmTitle": "清除這台裝置？",
       "resetConfirmBody": "這會清除這台電腦上所有交易所 API 金鑰、錢包金鑰、工作區、圖表版面與聊天紀錄。無法復原，也沒有密碼找回。如果你已登入，雲端同步的設定會在再次登入後回來，但 API 金鑰與錢包金鑰永遠不會，因為它們只儲存在這裡。",
@@ -2279,15 +2152,12 @@
       "local": "金鑰留在這台裝置上",
       "optional": "永遠可選"
     },
-    "codeSent": "驗證碼已寄送至 {{email}}，請查看你的收件匣。",
     "verifyDescription": "請輸入寄送至以下地址的驗證碼",
     "wrongEmail": "電子郵件錯誤？",
     "changeIt": "修改",
     "resendCode": "重新傳送驗證碼",
     "resendCodeTimer": "重新傳送驗證碼（{{seconds}} 秒）",
     "signingIn": "登入中…",
-    "codeRequired": "請輸入驗證碼",
-    "emailRequired": "請輸入電子郵件",
     "dialogDescription": "登入以使用此功能",
     "emailPlaceholder": "you@example.com",
     "check": {
@@ -2338,7 +2208,6 @@
     "title": "AI 助理",
     "buildWithAi": "用 AI 打造",
     "buildWithAiHint": "描述一下，助理來寫",
-    "recommended": "建議使用",
     "questionHint": "選一個，或在下方輸入你自己的答案。",
     "questionHintOpen": "在下方輸入你的答案。",
     "youAnswered": "你選擇了：{{answer}}",
@@ -2463,8 +2332,6 @@
       "technical": "技術型",
       "technicalDescription": "數據導向，僅提供最少評論"
     },
-    "orderTypeMarket": "Market",
-    "orderTypeLimit": "Limit",
     "orderPlacedPaper": "模擬委託已送出",
     "orderPlaced": "委託已送出",
     "autoApprovedNote": "已自動核准({{mode}} · 不再詢問已開啟)",
@@ -2717,7 +2584,6 @@
   },
   "botsPage": {
     "loading": "正在載入機器人…",
-    "summary": "已部署 {{total}} 個 · 運行中 {{running}} 個",
     "sidebarTitle": "機器人",
     "sidebarEmpty": "尚無機器人。",
     "botActions": "機器人操作",
@@ -2740,7 +2606,6 @@
     "templateRsiReversion": "在超賣回調時買入，但僅限價格仍站在長期趨勢之上。",
     "templateBreakout": "在放量突破通道時進場，並用移動停損跟隨行情。",
     "templateFailed": "無法準備該策略",
-    "pickBot": "在左側選擇一個機器人即可開啟。",
     "modePaper": "模擬",
     "modeLive": "實盤",
     "statusRunning": "運行中",
@@ -2748,16 +2613,11 @@
     "statusStopped": "已停止",
     "statusError": "錯誤",
     "statusHalted": "已被風控停止",
-    "position": "部位",
     "flat": "無部位",
     "sideLong": "多單",
     "sideShort": "空單",
-    "unrealized": "未實現",
     "realized": "已實現",
-    "lastBar": "最新 K 線",
-    "lastPrice": "最新價格",
     "venue": "交易所",
-    "strategyLabel": "策略",
     "editStrategyHint": "在工作台中開啟 {{name}}",
     "timeframe": "時間週期",
     "scriptMissing": "找不到腳本",
@@ -2768,20 +2628,13 @@
     "toggleAria": "開啟或關閉 {{name}}",
     "tabTrades": "交易",
     "tabEvents": "事件",
-    "tabSettings": "設定",
     "chartPnlTitle": "已實現損益",
-    "chartPnlSeries": "已實現",
     "chartPnlEmpty": "尚無已實現損益。每筆交易平倉後，這裡會畫出累計值。",
     "chartVolumeTitle": "成交額",
-    "chartVolumeSeries": "成交額",
     "chartVolumeEmpty": "尚無成交。這裡統計機器人跑過的計價金額，開倉與平倉都算。",
     "chartTradesTitle": "每日交易次數",
-    "chartTradesSeries": "交易次數",
     "chartTradesEmpty": "尚無平倉的交易。每根柱子統計當天平倉的交易筆數。",
-    "summaryClosed": "已平倉",
     "summaryOpen": "持倉中 {{open}} 個",
-    "summaryWinRate": "勝率",
-    "summaryWinLoss": "{{wins}}勝 · {{losses}}負",
     "summaryVolume": "成交額",
     "summaryAverage": "平均損益",
     "summaryBest": "最佳",
@@ -2801,43 +2654,27 @@
     "eventDetail": "詳情",
     "liveTrading": "實盤交易",
     "liveTradingHint": "不再模擬成交，而是把真實訂單送到交易所。關閉此項會停止機器人。",
-    "paramsTitle": "策略輸入參數",
     "deleteTitle": "要刪除這個機器人嗎？",
     "deleteDescription": "此操作會永久刪除「{{name}}」及其交易紀錄與事件日誌。它在交易所持有的部位不受影響。",
-    "createTitle": "新增機器人",
     "createBot": "建立機器人",
-    "back": "上一步",
-    "next": "下一步",
-    "stepProgress": "第 {{current}}/{{total}} 步：{{title}}",
-    "strategyIntro": "機器人執行的是策略腳本：以 Python 宣告何時進場、何時出場。先從下方的現成策略開始；程式碼屬於你，隨時可以開啟編輯。",
-    "stepStrategy": "策略",
-    "stepMarket": "市場",
     "stepSizing": "部位規模",
     "stepGuards": "風控",
     "allowsShort": "可做空",
     "groupStrategies": "你的策略",
     "groupTemplates": "現成策略",
     "groupUndeployable": "尚不能作為機器人執行",
-    "writeYourOwn": "用 Python 撰寫你自己的策略",
     "reasonIndicator": "指標：需要 strategy(...) meta 才能作為機器人執行",
     "reasonNotRun": "尚未執行過：在指標與策略裡開啟並執行一次",
     "openIndicators": "開啟指標與策略",
-    "marketHint": "機器人會依這個時間週期，在該交易對已收盤的 K 線上進行評估。",
     "sizingKind": "每次開倉的規模依據",
     "sizingPercentEquity": "權益百分比",
     "sizingFixedQuote": "固定計價金額",
     "sizingFixedBase": "固定基礎資產數量",
-    "sizingValuePercent": "每次開倉百分比",
-    "sizingValueAmount": "每次開倉數量",
     "sizingHint": "策略發出開倉訊號時，機器人投入的規模。",
-    "guardsDescription": "在策略之外強制執行的限額。留空表示不限制。",
-    "guardDailyLoss": "單日虧損上限（%）",
     "guardDailyLossHint": "當天已實現虧損達到權益的這個比例時，停止機器人。",
     "guardTradeCap": "每日最大交易次數",
     "guardTradeCapHint": "在滾動的 24 小時內達到這麼多次開倉後，停止機器人。",
-    "guardPositionCap": "最大部位（計價）",
     "guardPositionCapHint": "持倉名目價值不會超過這個數。",
-    "guardCooldown": "冷卻 K 線數",
     "guardCooldownHint": "虧損平倉後，等待這麼多根收盤 K 線再重新開倉。",
     "guardLossStreak": "最大連虧次數",
     "guardLossStreakHint": "連續出現這麼多筆虧損交易後，停止機器人。",
@@ -2859,7 +2696,6 @@
     "kindIndicator": "指標",
     "kindStrategy": "策略",
     "deployAsBot": "部署為機器人",
-    "kindDraft": "草稿",
     "templatesIndicators": "指標範本",
     "templatesStrategies": "策略範本：可作為機器人執行",
     "strategyBadgeHint": "宣告了進場與出場，因此可以回測，也可以部署為機器人。",
@@ -2867,7 +2703,6 @@
     "startFromScratch": "從零開始",
     "blankName": "新腳本",
     "sidebarEmpty": "尚無腳本：從零開始或從範本建立",
-    "entryFile": "進入點",
     "entryFileHint": "進入點模組：定義 meta 與 compute(ctx)",
     "fileActions": "{{file}} 的操作",
     "newFile": "新增檔案",
@@ -2899,20 +2734,11 @@
     "deleteBotsDone_other": "已刪除該策略與 {{count}} 個機器人。",
     "cancel": "取消",
     "save": "儲存",
-    "format": "格式化",
     "formatHint": "使用 black 格式化檔案",
     "unsaved": "未儲存",
     "run": "執行",
     "running": "執行中…",
-    "rerun": "重新執行",
     "market": "市場",
-    "pair": "交易對",
-    "pairBase": "基礎資產",
-    "pairQuote": "計價資產",
-    "pairBaseSearch": "搜尋資產…",
-    "pairNoMatches": "找不到資產",
-    "pairManual": "手動輸入交易對",
-    "pairPickerBack": "從清單選擇",
     "timeframe": "時間週期",
     "paramsReset": "重設為預設值",
     "dataWindow": "資料視窗",
@@ -2927,8 +2753,6 @@
     "noCandles": "{{market}} 上的 {{pair}} 沒有回傳 K 線資料",
     "previewEmptyTitle": "執行以預覽",
     "previewEmptyDescription": "執行指令碼即可在即時圖表上查看效果。首次執行需啟動 Python 執行環境，需要幾秒鐘的時間。",
-    "metaPaneOverlay": "疊加",
-    "metaPaneSeparate": "副圖",
     "metaMinBars": "最少 {{count}} 根 K 棒",
     "metaInputs": "輸入參數",
     "metaSeries": "數列",
@@ -2938,7 +2762,6 @@
     "metaFills": "{{count}} 個填色",
     "metaAlerts": "{{count}} 個提醒",
     "metaRequests": "{{count}} 個資料請求",
-    "metaStrategy": "策略",
     "backtest": "回測",
     "backtestNetProfit": "淨利潤",
     "backtestBuyHold": "買進持有",
@@ -2980,7 +2803,6 @@
     "templateSupertrend": "一條隨趨勢變色的線，並在K線上標出進場標記。",
     "templateHtf": "把日線EMA畫到任意週期上，直到上級K線收盤才更新。",
     "emptyFootnote": "Python 在你的瀏覽器本機執行，程式碼不會離開這台機器。策略腳本執行一次後即可部署為機器人。",
-    "pickScript": "在左側選擇一個腳本即可開啟。",
     "versionHistory": "版本記錄",
     "versionHistoryDescription": "每次變更都會在覆寫前為檔案建立快照，因此被覆寫的內容不會真的消失。",
     "versionHistoryEmpty": "尚無版本。下次儲存時會先為目前檔案建立快照。",
@@ -3071,9 +2893,7 @@
   "indicators": {
     "searchPlaceholder": "搜尋指標…",
     "noResults": "找不到指標。",
-    "activeHeading": "使用中",
     "picker": {
-      "clear": "清除",
       "clearAll": "全部清除",
       "filterAll": "全部",
       "filterOverlay": "疊加",
@@ -3582,7 +3402,6 @@
     "aiResearch": "AI 與研究"
   },
   "addPaneDialog": {
-    "desktopOnly": "僅限桌面版",
     "sampleData": "範例資料，並非即時面板。",
     "alreadyOnBoard": "已在此工作區中。",
     "desktopOnlyDetail": "僅在桌面應用程式中可用。",
@@ -3652,8 +3471,6 @@
       "walletMissingDescription": "此面板與已連接的錢包搭配使用。連接一個錢包後，其持倉、手續費和轉帳會顯示在這裡。",
       "walletSealedDescription": "你的錢包金鑰在已鎖定的保險庫中。解鎖後，此面板即可為該錢包讀取和簽名。",
       "connectAction": "連接 {{venue}}",
-      "compactMissingDescription": "連接一次，這個面板就會填入。金鑰只留在這台裝置上。",
-      "compactSealedDescription": "你的 {{venue}} 金鑰在鎖定的保險庫裡。",
       "compactConnectAction": "連接"
     },
     "paneTransition": {
@@ -3739,8 +3556,6 @@
     "dex": "DEX",
     "stocks": "股票",
     "prediction": "事件",
-    "binary": "二元",
-    "multiOutcome": "多結果",
     "spotDescription": "在交易所買入資產本身。買到的就是你的，成交即結算。",
     "perpDescription": "對價格的槓桿合約，沒有到期日。多空之間支付資金費率，使其貼近現貨。",
     "dexDescription": "與流動性池進行的兌換，由你自己的錢包簽名。發生在哪條鏈上，也是你所交易的一部分。",
@@ -3754,17 +3569,12 @@
   "pluginStore": {
     "registryOffline": "外掛登錄庫目前離線，僅顯示已安裝的外掛。",
     "activated": "已啟用",
-    "deactivated": "已停用",
     "operationFailed": "操作失敗",
     "activatedWithConfig": "已以新設定啟用",
     "activationFailed": "啟用失敗",
     "desktopOnly": "僅限桌面版",
-    "browserOnly": "僅限瀏覽器版",
-    "platformIncompatible": "此外掛為{{badge}}，無法在此環境啟用。",
-    "showMore": "顯示全部",
     "importPlugin": "匯入外掛",
     "openFolder": "開啟資料夾",
-    "myPlugins": "我的外掛",
     "disableCoreTitle": "要停用核心平台嗎？",
     "disableCoreDescription": "Pairlens Core 提供圖表、委託簿、市場列表與大多數內建面板。停用它會隱藏這些面板，終端機會近乎空白，直到你重新啟用為止。要繼續嗎？",
     "disableAnyway": "仍要停用",
@@ -3773,62 +3583,37 @@
     "buildStepScaffold": "建立新外掛骨架",
     "buildStepBuild": "建置並打包",
     "buildStepInstall": "安裝它",
-    "applied": "已套用",
     "applyTheme": "套用主題",
-    "themeActions": "主題操作",
     "useDefaultTheme": "使用預設主題",
     "author": "作者",
     "backToStore": "商店",
-    "capabilities": "功能",
     "category": "分類",
-    "communityBadge": "社群",
     "communityFullTrustBlocked": "社群外掛一律以沙箱模式執行。「{{name}}」需要完整信任權限，因此無法安裝。",
     "communityMaintainer": "維護者",
     "communityNotice": "社群外掛：由外部開發者貢獻。它在發布前通過了自動檢查，且程式碼公開於 GitHub，任何人都能檢視。它一律在外掛沙箱中執行：只能連線至它所宣告的網路主機，且永遠無法讀取你的交易所金鑰、錢包或進行交易。",
     "communityViewSource": "檢視原始碼",
     "configuration": "設定",
-    "curated": "本週精選",
-    "darkMode": "深色",
     "details": "詳細資訊",
-    "detailsHeading": "詳細資訊",
-    "disable": "停用",
-    "editorsPicks": "編輯精選",
     "homepage": "首頁",
     "install": "安裝",
     "installFromUrl": "從網址安裝",
-    "installed": "已安裝的外掛",
-    "installedActive": "已安裝並啟用",
-    "installedDescription": "管理你已安裝的外掛。可啟用、停用、設定或移除。將 .zip 外掛檔拖放至此即可匯入。",
     "installedLabel": "已安裝",
     "installedToast": "已安裝並啟用",
     "installing": "安裝中…",
     "installs": "安裝次數",
-    "lightMode": "淺色",
     "managePlugin": "管理外掛",
-    "networkAccess": "網路存取權限",
     "noInstalledPlugins": "尚未安裝任何外掛。",
     "noMatches": "沒有符合搜尋的外掛",
     "noNetworkAccess": "無需外部網路連線。完全在本機執行。",
     "overview": "總覽",
     "palette": "配色",
-    "panels": "包含的面板",
-    "permissions": "權限",
     "preview": "預覽",
     "resetToDefaults": "重設為預設值",
     "saveActivate": "儲存並啟用",
     "size": "大小",
-    "spotlight": "焦點推薦",
     "themeAppliedToast": "主題已套用",
-    "themePreview": {
-      "amount": "金額",
-      "buy": "買進",
-      "close": "平倉",
-      "sell": "賣出",
-      "spot": "現貨"
-    },
     "tier": "等級",
     "uninstall": "解除安裝",
-    "uninstalled": "已解除安裝",
     "uninstalledToast": "已解除安裝",
     "uninstallRefusedCore": "無法解除安裝 Pairlens Core。沒有它，終端機將沒有任何面板。",
     "updateReactivate": "更新並重新啟用",
@@ -3870,12 +3655,10 @@
     "loadPluginFailedToast": "外掛載入失敗：{{error}}",
     "importFailedToast": "外掛匯入失敗：{{error}}",
     "fieldRequired": "必須填寫{{label}}",
-    "configSaved": "設定已儲存",
     "configurationFailed": "設定失敗",
     "needsFullTrustToRun": "需要完全信任才能執行",
     "pendingTrustDescription": "該外掛提供介面，無法在沙箱中執行。請授予完全信任以啟用它，或將其解除安裝。",
     "remove": "移除",
-    "groupProvidersExtensions": "提供方與擴充功能",
     "uninstallPluginTitle": "解除安裝外掛",
     "uninstallPluginDescription": "此操作會從這台裝置解除安裝該外掛。它貢獻的所有面板會顯示一個復原佔位符，正在使用的佈景主題會交還配色。你可以隨時從外掛商店重新安裝。",
     "resetDefaultsTitle": "重設為預設值",
@@ -3886,81 +3669,24 @@
     "unverifiedPluginTitle": "未驗證的外掛",
     "unverifiedPluginBody": "手動安裝的外掛未經過安全審查。請只從你信任的來源安裝外掛。",
     "installAnyway": "仍然安裝",
-    "sourceBuiltIn": "內建",
-    "sourceRegistry": "登錄庫",
-    "sourceUrl": "URL",
-    "sourceLocal": "本機",
     "fullTrustGrantedRestartToast": "已授予完全信任：重新啟動以在主應用程式中執行此外掛",
     "sandboxedRestartToast": "外掛將在沙箱中執行：重新啟動以套用",
-    "requiresFullTrustTitle": "該外掛提供介面，必須在完全信任下執行。",
     "trustBadgeFullRequired": "完全信任（必要）",
     "trustBadgeFull": "完全信任",
     "trustBadgeSandboxed": "沙箱中",
     "panelCount_one": "{{count}} 個面板",
     "panelCount_other": "{{count}} 個面板",
-    "update": "更新",
     "revokeFullTrustAria": "撤銷對 {{name}} 的完全信任",
     "grantFullTrustAria": "向 {{name}} 授予完全信任",
     "fullTrustActiveTitle": "完全信任：在主應用程式中執行。點擊以切換為沙箱。",
     "sandboxedTitle": "沙箱：隔離的工作執行緒，網路僅限於已宣告的主機。點擊以授予完全信任。",
-    "configureAria": "設定 {{name}}",
     "toggleAria": "切換 {{name}}",
     "capabilityProvidersTitle": "功能提供方",
-    "capabilityProvidersDescription": "每個終端機功能都會請求某項功能，由已啟用且優先順序最高的外掛自動提供。選擇特定外掛可覆蓋自動選擇。",
     "resetAllOverrides": "重設所有覆蓋設定",
-    "noProviderInstalled": "沒有已安裝的外掛提供此功能",
     "browseStore": "瀏覽商店",
-    "installedNeedsKeySingle": "已安裝：需要 API 金鑰",
-    "installedNeedsKeyPlural": "已安裝 {{count}} 個：均需要 API 金鑰",
-    "installedDisabledSingle": "已安裝 1 個外掛，但已停用",
-    "installedDisabledPlural": "已安裝 {{count}} 個外掛，均已停用",
-    "manage": "管理",
-    "pinnedActiveNote": "已固定：覆蓋自動順序",
-    "pinnedInactiveNote": "已固定的外掛已停用：將使用自動順序",
-    "autoOrderLabel": "自動順序：{{chain}}",
-    "chainMore_one": "{{chain}} 還有 {{count}} 個",
-    "chainMore_other": "{{chain}} 還有 {{count}} 個",
     "resolvedPerMarket": "依市場解析",
-    "marketOverrides": "市場覆蓋設定",
-    "pinnedCountBadge_one": "已固定 {{count}} 個",
-    "pinnedCountBadge_other": "已固定 {{count}} 個",
     "automatic": "自動",
-    "disabledHint": "已停用",
-    "notInstalled": "{{id}}（未安裝）",
-    "saveOverrideFailed": "儲存提供方覆蓋設定失敗",
-    "removeOverrideFailed": "移除提供方覆蓋設定失敗",
-    "resetOverridesFailed": "重設覆蓋設定失敗",
-    "marketConnectorsTitle": "市場連接器",
-    "marketConnectorsDescription": "市場連接器即時串流價格資料和委託簿，並支援直接透過交易所 API 進行交易。啟用你想使用的交易所。",
-    "activeCountBadge": "{{active}}/{{total}} 個已啟用",
-    "connected": "已連線",
-    "disabledStatus": "已停用",
-    "readAndTrade": "讀取 + 交易",
-    "readOnly": "僅讀取",
     "noConnectorsInstalled": "未安裝任何市場連接器外掛。",
-    "moreConnectors": "更多連接器",
-    "fromPluginStore": "來自 Plugin Store",
-    "versionAuthor": "v{{version}} · {{author}}",
-    "learnMore": "瞭解更多",
-    "enabledToast": "{{name}} 已啟用",
-    "disabledToast": "{{name}} 已停用",
-    "enableFailedShort": "啟用失敗",
-    "disableFailedShort": "停用失敗",
-    "domain": {
-      "marketData": "市場資料",
-      "trading": "交易",
-      "wallet": "錢包",
-      "signals": "訊號",
-      "ai": "AI"
-    },
-    "byAuthor": "作者：{{author}}",
-    "installsCount_one": "{{formattedCount}} 次安裝",
-    "installsCount_other": "{{formattedCount}} 次安裝",
-    "panelsCount": "面板（{{count}}）",
-    "inactive": "未啟用",
-    "previousSlide": "上一個",
-    "nextSlide": "下一個",
-    "goToSlide": "前往第 {{n}} 張",
     "copyCommand": "複製指令",
     "apiKeyRequiredHint": "需要 API 金鑰",
     "setupRequiredHint": "需要設定",
@@ -4332,12 +4058,9 @@
       "mismatch": "{{name}} 要求的權限超出你的核准範圍，因此沒有安裝。重新安裝即可檢視新的要求。"
     },
     "permissionsReview": {
-      "badge": "需要審核",
       "button": "審核存取權限",
       "approvedToast": "已允許存取。重新啟動以套用。"
-    },
-    "page": {},
-    "wall": {}
+    }
   },
   "remotePanel": {
     "badge": "外掛",
@@ -4558,39 +4281,23 @@
     "pageTitle": "帳戶",
     "connect": "連接帳戶",
     "connectAccountTitle": "連接帳戶",
-    "connectAccountDesc": "選擇要連接的帳戶類型。所有資料都只會儲存在這台裝置上。",
     "typeExchange": "加密貨幣交易所",
     "typeExchangeDesc": "以 API 金鑰連接的中心化交易所，例如 Binance 或 OKX。你的資金留在交易所內。",
     "typeCrypto": "加密貨幣錢包",
     "typeCryptoDesc": "匯入私鑰，透過去中心化交易所進行鏈上交易。",
     "typeBroker": "股票券商",
     "typeBrokerDesc": "連接 Alpaca 等股票券商以交易股票。",
-    "broker": "券商",
     "connectBroker": "連接券商",
     "selectBroker": "選擇要連接的券商",
-    "brokerAccountsTitle": "股票券商",
-    "brokerAccountsDesc": "透過 API 金鑰連接的股票券商帳戶（Alpaca 等）。以模擬或實盤資金交易美股與 ETF。",
-    "noBrokerAccounts": "尚未連接任何股票券商",
-    "noBrokerAccountsDesc": "連接券商帳戶以交易股票。Alpaca 可在幾分鐘內取得免費的模擬交易金鑰。",
     "comingSoon": "即將推出",
-    "exchangeAccountsTitle": "加密貨幣交易所",
-    "exchangeAccountsDesc": "透過 API 金鑰連接的中心化交易所帳戶（Binance、OKX 等）。你的資金留在交易所內。",
-    "cryptoWalletsTitle": "加密貨幣錢包",
-    "cryptoWalletsDesc": "用於透過去中心化交易所進行鏈上交易的私鑰。",
     "addWallet": "新增錢包",
-    "noExchangeAccounts": "尚未連接任何加密貨幣交易所",
     "noExchangeAccountsDesc": "連接中心化交易所，以模擬或實盤資金進行交易。",
-    "noCryptoWallets": "尚無加密貨幣錢包",
-    "noCryptoWalletsDesc": "匯入錢包私鑰，透過去中心化交易所進行鏈上交易。",
     "noConnectors": "無可用的交易所連接器",
     "noConnectorsDesc": "請安裝市場連接器外掛以連接交易所帳戶。",
     "connectExchange": "連接交易所",
     "selectExchange": "選擇要連接的交易所",
     "chooseMode": "選擇交易模式",
-    "enterCredentials": "輸入你的 API 憑證",
     "exchange": "交易所",
-    "mode": "模式",
-    "credentials": "憑證",
     "paper": "模擬",
     "paperDescription": "模擬環境，無真實資金",
     "live": "實盤",
@@ -4599,13 +4306,11 @@
     "cancel": "取消",
     "back": "上一步",
     "saveApiKey": "儲存 API 金鑰",
-    "saving": "儲存中…",
     "storedSecurely": "僅安全儲存在你的裝置上",
     "storedSecurelyDetail": "所有憑證皆透過作業系統金鑰圈（macOS 鑰匙圈、Windows 認證管理員或 Linux Secret Service）安全儲存在你的電腦上，並在靜態儲存時加密。這些資料絕不會傳送到或儲存在 Pairlens 伺服器上。請務必將你的 API 金鑰備份存放在安全的地方。",
     "storedSecurelyDetailBrowser": "在這個瀏覽器中，每筆憑證在儲存前都會以 AES-256-GCM 加密，其金鑰只有你的金庫密碼、密碼金鑰或 Touch ID 才能解開。絕不會傳送到或儲存在 Pairlens 伺服器上。請務必將 API 金鑰的備份保存在安全的地方。",
     "storedSecurelyNever": "絕不會傳送到或儲存在 Pairlens 伺服器上",
     "demoKeysReminder": "請使用你 {{exchange}} {{region}} 帳戶的模擬 API 金鑰。",
-    "globalEndpoint": "全球節點",
     "localOnly": {
       "badge": "僅限本機",
       "badgeAria": "了解你的金鑰如何保持私密",
@@ -4638,27 +4343,19 @@
     "createAccountLink": "建立帳號",
     "createAccountThen": "然後回來新增你的 API 金鑰。",
     "hero": {
-      "eyebrow": "你的交易所",
       "title": "用你自己的金鑰交易",
       "subtitle": "連接交易所、券商與鏈上錢包，API 金鑰永遠不會離開這台裝置。Pairlens 直接與各交易所溝通：沒有託管，沒有中間商。"
     },
-    "portfolioEyebrow": "投資組合",
     "openAccountShelfTitle": "開立新帳戶",
-    "openAccountShelfSub": "幾分鐘內即可連接到 Pairlens 的交易所",
     "seeAllVenues": "查看所有交易所",
-    "venuesTitle": "選擇你的交易所",
     "account": "帳戶",
-    "hasAccountLead": "正在設定你的 {{exchange}} 連線",
     "hasAccountQuestion": "你已經有 {{exchange}} 帳戶了嗎？",
     "hasAccountYes": "有，我已經有帳戶",
     "hasAccountYesDesc": "繼續並貼上你的 API 金鑰",
     "hasAccountNo": "還沒有",
     "hasAccountNoDesc": "開立免費的 {{exchange}} 帳戶",
-    "importKey": "匯入私鑰",
     "affiliateDisclosure": "部分開戶連結可能為 Pairlens 帶來聯盟佣金，不會為你增加任何額外費用。",
     "vaultSealedBody": "你的憑證保險庫已鎖定。你的帳戶仍在這裡，解鎖即可檢視與使用。",
-    "addWalletDialogTitle": "新增加密錢包",
-    "addWalletDialogDescription": "匯入錢包私鑰以進行鏈上交易",
     "blockchainLabel": "區塊鏈",
     "walletLabelField": "標籤",
     "walletLabelPlaceholder": "我的錢包",
@@ -4667,20 +4364,15 @@
     "keep": "保留",
     "remove": "移除",
     "disconnect": "中斷連線",
-    "localBadge": "本機",
     "unknownDate": "未知",
     "keyExpiredWarning": "可能已過期：已 {{daysInactive}} 天未使用（上限為 {{limitDays}} 天）。請在交易所重新產生 API 金鑰。",
     "keyInactiveWarning": "已 {{daysInactive}}/{{limitDays}} 天未使用。金鑰將在連續 {{limitDays}} 天未使用後過期。",
-    "exchangeAccountAriaLabel": "{{label}} 交易所帳戶",
-    "cryptoWalletAriaLabel": "{{label}} 加密錢包",
     "portfolioTotal": "總計",
     "assetAllocationLabel": "資產配置",
     "tableAsset": "資產",
     "tableAmount": "數量",
     "tableValue": "價值",
     "tableShare": "占比",
-    "assetCount_one": "{{count}} 項資產",
-    "assetCount_other": "{{count}} 項資產",
     "moreAssets_one": "+{{count}} 項資產",
     "moreAssets_other": "+{{count}} 項資產",
     "walletRemovedFeedback": "加密錢包已移除。",
@@ -4737,7 +4429,6 @@
       "screen": "畫面"
     },
     "readinessDot": {
-      "ready": "可立即使用",
       "needsEnable": "部分外掛未啟用",
       "needsInstall": "需要額外外掛"
     },
@@ -5167,9 +4858,6 @@
     "pluginReasons": {
       "jupiter-dex-connector": "路由 Solana 兌換並串流鏈上價格",
       "alpaca-market-connector": "串流美股資料並路由股票訂單"
-    },
-    "ask": {
-      "trader": {}
     }
   },
   "notifications": {
@@ -5307,7 +4995,6 @@
     },
     "messages": {
       "unknownPair": "未知",
-      "priceAlert": {},
       "orderExecuted": {
         "title": "訂單成交",
         "body": "{{side}} {{pair}}：{{status}}"
@@ -5325,8 +5012,7 @@
       "candleClose": {
         "title": "K 線收盤",
         "body": "{{pair}} 的 {{timeframe}} K 線已收盤"
-      },
-      "percentMove": {}
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5534,7 +5220,6 @@
     "unavailableRateLimited": "已達到新聞提供方的請求上限，應該很快重置。",
     "unavailableNotConfigured": "此伺服器未設定新聞提供方。",
     "noneFound": "找不到新聞",
-    "adjustFilters": "請調整篩選條件，或稍後再回來查看",
     "noRecentFor": "{{symbol}} 目前沒有近期新聞",
     "articleDetails": "文章詳情",
     "tickerSentiment": "商品情緒",
@@ -5744,12 +5429,10 @@
     },
     "plugins": {
       "tabBuild": "建置",
-      "activeCount": "{{active}}/{{total}} 使用中",
       "searchPlaceholder": "搜尋外掛…",
       "clearSearch": "清除搜尋"
     },
     "checkoutSuccess": {
-      "paymentComplete": "付款完成",
       "titlePack": "已加值 {{credits}} 額外點數。",
       "titlePlan": "{{label}} 已屬於你。",
       "titleDefault": "Pairlens Intelligence 已屬於你。",
@@ -5769,48 +5452,21 @@
   },
   "workflows": {
     "sidebar": {
-      "tabWorkflows": "工作流程",
-      "tabRuns": "執行紀錄",
-      "emptyState": "尚無工作流程",
       "createTitle": "新增工作流程",
       "namePlaceholder": "工作流程名稱",
       "renameTitle": "重新命名工作流程",
       "renameButton": "重新命名",
-      "deleteTitle": "刪除工作流程",
       "deleteDescription": "此操作無法復原，工作流程將被永久刪除。",
-      "runsEmpty": "尚無執行紀錄：從交易面板執行一次",
-      "clearHistory": "清除紀錄",
-      "runOutcome": "{{executed}} 成功",
-      "runOutcomeWithFailed": "{{executed}} 成功，{{failed}} 失敗"
-    },
-    "canvas": {
-      "undoTitle": "復原 (Cmd+Z)",
-      "redoTitle": "重做 (Cmd+Shift+Z)"
+      "clearHistory": "清除紀錄"
     },
     "commitBar": {
-      "cycleDetected": "偵測到循環",
-      "saveErrorTitle": "無法儲存工作流程",
-      "saveErrorCycleBody": "此工作流程存在循環相依，請先移除循環（紅色連線）再儲存。",
       "saveSuccess": "工作流程已儲存"
     },
-    "diffPanel": {
-      "addedStep": "已新增 {{type}} 步驟",
-      "removedStep": "已移除 {{type}} 步驟",
-      "modifiedStep": "已修改 {{type}} 設定",
-      "noChanges": "沒有變更"
-    },
     "palette": {
-      "categoryEntry": "進場",
-      "categoryOrders": "委託",
-      "categoryExit": "出場策略",
-      "categoryLogic": "邏輯",
-      "categoryCustom": "自訂",
       "requires": "需要：{{requirement}}",
       "notAvailableOn": "在 {{markets}} 上無法使用"
     },
     "emptyState": {
-      "pickWorkflow": "在左側選擇一個工作流程，即可在畫布中開啟它。",
-      "eyebrow": "工作流程",
       "title": "每一筆委託都能帶上自己的計畫",
       "description": "工作流程掛在你從交易面板送出的委託上。委託一旦成交，底下的步驟就會自動執行（括號單、階梯單、分批出場、定時檢查）計畫早已備妥，而不是留到之後才要自己記得去做。",
       "blankLabel": "從空白畫布開始",
@@ -5819,8 +5475,6 @@
     },
     "steps": {
       "sizeLabel": "數量",
-      "sizeModePercent": "%",
-      "sizeModeAbsolute": "絕對值",
       "side": {
         "inherit": "繼承",
         "opposite": "相反",
@@ -5828,48 +5482,18 @@
         "sell": "賣出"
       },
       "triggerWhenPrice": "價格符合條件時觸發",
-      "triggerPercentFromEntry": "距進場價 %",
-      "triggerReachesPrice": "到達價格",
-      "priceLevel": "價格水準",
       "priceLabel": "價格",
-      "stopLoss": {
-        "title": "停損",
-        "lossPercent": "虧損 %"
-      },
-      "takeProfit": {
-        "title": "停利",
-        "gainPercent": "獲利 %"
-      },
-      "limitOrder": {
-        "title": "限價單",
-        "priceModeFixed": "固定",
-        "priceModePercentOffset": "% 偏移",
-        "priceModeOffset": "偏移",
-        "priceValueLabel": "價格值"
-      },
-      "marketOrder": {
-        "title": "市價單"
-      },
       "condition": {
-        "title": "條件",
-        "typeLabel": "類型",
-        "typePercentChange": "% 變化",
-        "hint": "+N 於上漲 ≥N% 時通過，-N 於下跌 ≥N% 時通過"
+        "typeLabel": "類型"
       },
       "wait": {
-        "title": "等待",
         "durationLabel": "時長",
         "unitSeconds": "秒",
         "unitMinutes": "分",
         "unitHours": "時"
       },
       "split": {
-        "title": "並行拆分",
         "branchesLabel": "分支數"
-      },
-      "trigger": {
-        "title": "委託輸入",
-        "badge": "進場"
       }
     },
     "execution": {
@@ -6142,7 +5766,6 @@
       },
       "overlays": {
         "orderbook": "委託簿",
-        "pairPicker": "交易對",
         "venuePicker": "交易所",
         "settings": "設定"
       },
@@ -6162,17 +5785,12 @@
         "offlineA11y": "本裝置上沒有即時資料"
       },
       "dismiss": "關閉",
-      "priceChange": "{{absolute}} {{percent}} · 24h",
       "switchVenue": "切換交易所",
-      "noChartData": "這裡沒有這個交易對的資料",
-      "noChartDataHint": "這個交易所沒有上架它，換一個交易所試試。",
       "desktopOnlyRoute": "這個畫面僅限桌面應用程式使用。",
       "connectorsManagedOnDesktop": "連接器要在桌面應用程式或更寬的視窗中管理。"
     },
     "panels": {
       "searchAnyPair": "搜尋任何交易對、任何交易所…",
-      "inFocus": "使用中",
-      "venueLine": "{{venue}} {{kind}} · {{permission}}",
       "trading": "交易",
       "discoverTitle": "探索",
       "allMarkets": "所有交易對",
@@ -6229,7 +5847,6 @@
     "trade": {
       "openBook": "開啟委託簿",
       "spread": "價差 {{value}}",
-      "spreadDetail": "價差 {{value}} · {{pct}}%",
       "orderTypeStop": "停損",
       "switchSizeCurrency": "切換數量幣別",
       "max": "最大",
@@ -6243,11 +5860,7 @@
       "slideToSell": "滑動以在 {{venue}} 賣出",
       "connectBody": "沒有金鑰也能即時看到價格與委託簿。下單需要具備交易權限的 API 金鑰。",
       "noPrice": "沒有即時價格可用來計算這筆兌換的規模",
-      "auto": "自動",
-      "bookLoading": "正在載入委託簿…",
-      "pressureBuy": "買 {{pct}}%",
-      "pressureSell": "{{pct}}% 賣",
-      "baseEquivalent": "折合標的數量"
+      "bookLoading": "正在載入委託簿…"
     },
     "chart": {
       "pinned": "已釘選",
@@ -6261,7 +5874,6 @@
       "crosshairMode": "十字游標：{{mode}}",
       "indicatorsActive_one": "指標，使用中 {{count}} 個",
       "indicatorsActive_other": "指標，使用中 {{count}} 個",
-      "removeIndicator": "移除{{name}}",
       "inspect": {
         "label": "K 線詳情",
         "close": "隱藏十字游標",
@@ -6281,9 +5893,7 @@
       "accountsHeader": "帳戶與連線",
       "terminalHeader": "終端機",
       "trading": "交易",
-      "connected": "已連接",
       "perOrder": "每筆訂單 {{percent}}%",
-      "accountHeader": "帳號",
       "signOutTitle": "登出？",
       "signOutBody": "已連線的帳戶、自選清單和繪圖都會留在這部裝置上。隨時重新登入即可繼續同步。"
     },
@@ -6336,7 +5946,6 @@
       "linkCopied": "連結已複製。請在電腦上開啟。"
     },
     "accounts": {
-      "permissionsLabel": "權限",
       "canTrade": "已啟用交易",
       "canTradeHint": "你在這個交易所下的訂單會以這把金鑰簽署。它絕不會離開這台裝置。",
       "readOnlyTitle": "僅讀取",
@@ -6433,7 +6042,6 @@
     "colEntry": "開倉價",
     "colMark": "標記價",
     "colLiquidation": "強平價",
-    "colLeverage": "槓桿",
     "colPnl": "損益",
     "sideLong": "做多",
     "sideShort": "做空",
@@ -6562,7 +6170,6 @@
     "emptyTitle": "暫時沒有內容",
     "emptyBody": "這個提供方沒有回傳該系列的狀態。",
     "loadingLabel": "正在讀取系列資料",
-    "verified": "已驗證系列",
     "volume24h": "24 小時成交額",
     "marketCap": "市值",
     "supply": "發行量",
@@ -6882,7 +6489,6 @@
     "searchAdd": "新增網頁搜尋",
     "subscriptionHint": "我能用自己的 ChatGPT、Claude 或 Grok 訂閱嗎？",
     "subscriptionHintDesktop": "我可以使用 Claude 或 Grok 訂閱嗎？",
-    "freeTier": "有免費額度",
     "storage": {
       "keychain": "儲存在這台電腦的鑰匙圈裡，只會傳送給 {{provider}}。Pairlens 永遠不會收到它。",
       "vault": "加密儲存在這台裝置上你的保險庫裡，只會傳送給 {{provider}}。Pairlens 永遠不會收到它。",
@@ -6944,7 +6550,6 @@
       "body": "助理現在使用你在上方連接的 AI 運作，Pairlens 不再為你運行 AI。你可以在帳務入口中取消這個方案。"
     }
   },
-  "nftItem": {},
   "flow": {
     "deleteStep": "刪除步驟",
     "deleteConnection": "刪除連線",

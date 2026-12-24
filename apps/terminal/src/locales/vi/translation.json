@@ -711,109 +711,59 @@
     "referenceApproxTooltip": "Thanh toán theo {{source}}. Dấu ≈ đánh dấu ước tính đọc từ giá giao ngay lúc cửa sổ mở, hiển thị cho đến khi sàn công bố con số của mình."
   },
   "onboarding": {
-    "phase": {
-      "ready": "Sẵn sàng"
-    },
     "nav": {
       "back": "Quay lại",
       "begin": "Bắt đầu thiết lập",
       "continue": "Tiếp tục",
       "accept": "Đồng ý & tiếp tục",
       "enter": "Vào Pairlens",
-      "selectHint": "Chọn một tùy chọn để tiếp tục",
       "skip": "Bỏ qua phần giới thiệu"
     },
     "welcome": {
-      "eyebrow": "Chào mừng",
       "title": "Gặp gỡ Pairlens",
-      "sub": "Terminal AI-native cho giao dịch spot: riêng tư, cục bộ và hoàn toàn của bạn. Hãy thiết lập trong khoảng một phút.",
-      "label": "Chào mừng"
+      "sub": "Terminal AI-native cho giao dịch spot: riêng tư, cục bộ và hoàn toàn của bạn. Hãy thiết lập trong khoảng một phút."
     },
     "oneTerminal": {
-      "eyebrow": "Vì sao chọn Pairlens",
       "title": "Một terminal. Mọi thị trường.",
-      "sub": "Giao dịch spot tập trung và on-chain song song, cùng một trợ lý AI duy nhất đọc từng setup.",
-      "points": {
-        "0": "Spot tập trung: OKX, Binance, Coinbase",
-        "1": "Swap DEX on-chain, định tuyến thông minh",
-        "2": "Cổ phiếu & ETF Mỹ"
-      },
-      "label": "Vì sao chọn Pairlens"
+      "sub": "Giao dịch spot tập trung và on-chain song song, cùng một trợ lý AI duy nhất đọc từng setup."
     },
     "language": {
-      "status": "Đang thiết lập ngôn ngữ của bạn",
       "title": "Chọn ngôn ngữ của bạn",
-      "sub": "Bạn có thể đổi bất cứ lúc nào trong phần cài đặt.",
-      "label": "Ngôn ngữ"
+      "sub": "Bạn có thể đổi bất cứ lúc nào trong phần cài đặt."
     },
     "country": {
-      "status": "Đang tinh chỉnh định tuyến khu vực",
       "title": "Bạn đang giao dịch từ quốc gia nào?",
       "sub": "Một số sàn bị giới hạn theo khu vực hoặc dùng endpoint khu vực riêng. Lựa chọn này giúp connector trỏ đến đúng nơi.",
       "searchPlaceholder": "Tìm quốc gia…",
       "noResults": "Không có quốc gia nào khớp với tìm kiếm của bạn",
-      "global": "Không muốn tiết lộ",
-      "globalSub": "Không khuyến nghị: dùng endpoint và mặc định toàn cầu",
-      "label": "Quốc gia",
-      "localNote": "Chỉ lưu trên thiết bị này, không bao giờ gửi đến máy chủ Pairlens.",
-      "globalConfirm": {
-        "title": "Tiếp tục mà không đặt vị trí?",
-        "body": "Khi chưa chọn quốc gia, lệnh và dữ liệu thị trường dùng endpoint toàn cầu. Trên các sàn có giới hạn khu vực, tính năng có thể không hoạt động và lệnh có thể không được khớp. Chúng tôi khuyên bạn đặt vị trí. Chỉ lưu trên thiết bị này.",
-        "ack": "Tôi hiểu hậu quả của việc không thiết lập vị trí",
-        "cancel": "Chọn quốc gia",
-        "confirm": "Tiếp tục không vị trí"
-      }
+      "localNote": "Chỉ lưu trên thiết bị này, không bao giờ gửi đến máy chủ Pairlens."
     },
     "privacy": {
-      "eyebrow": "Riêng tư theo thiết kế",
       "title": "Khóa của bạn. Thiết bị của bạn. Chấm hết.",
       "sub": "Pairlens vận hành local-first. Thông tin đăng nhập và dữ liệu của bạn ở lại trên máy này, không bao giờ trên máy chủ của chúng tôi.",
       "points": {
-        "0": "Khóa và số dư không bao giờ rời khỏi thiết bị này",
-        "1": "Không lưu ký (non-custodial): Pairlens không thể di chuyển quỹ của bạn",
-        "2": "Không cần email, không cần KYC để bắt đầu"
+        "1": "Không lưu ký (non-custodial): Pairlens không thể di chuyển quỹ của bạn"
       },
       "scene": {
         "device": "Ở lại trên thiết bị này",
         "servers": "Máy chủ của chúng tôi",
         "never": "không bao giờ"
-      },
-      "label": "Quyền riêng tư"
+      }
     },
     "currency": {
-      "status": "Đang thiết lập đơn vị tiền tệ",
       "title": "Chọn tiền tệ cơ sở của bạn",
-      "sub": "Số dư, lãi/lỗ và báo giá sẽ hiển thị theo đơn vị này.",
-      "label": "Tiền tệ"
+      "sub": "Số dư, lãi/lỗ và báo giá sẽ hiển thị theo đơn vị này."
     },
     "routing": {
-      "eyebrow": "Định tuyến trực tiếp",
       "title": "Thẳng tới các sàn giao dịch.",
       "sub": "Kết nối các sàn bạn đã dùng. Lệnh được định tuyến trực tiếp tới đó: không trung gian, không lưu ký, không bán order flow.",
-      "points": {
-        "0": "Lệnh gửi thẳng tới các sàn bạn kết nối",
-        "1": "Chúng tôi không bao giờ lưu ký tài sản của bạn",
-        "2": "Chúng tôi không bao giờ bán order flow của bạn"
-      },
       "scene": {
-        "middleman": "Không trung gian",
         "device": "Thiết bị của bạn"
-      },
-      "label": "Định tuyến"
+      }
     },
     "copilot": {
-      "eyebrow": "Trợ lý của bạn",
       "title": "Một trợ lý tuân thủ luật chơi của bạn.",
-      "sub": "Nó đọc thị trường thay bạn, và không bao giờ vượt qua ranh giới bạn đặt ra.",
-      "points": {
-        "0": "Theo dõi tín hiệu trên các thị trường của bạn",
-        "1": "Duyệt, chặn hoặc gắn cờ mọi setup",
-        "2": "Tuân thủ các giới hạn rủi ro bạn đặt ra"
-      },
-      "scene": {
-        "guardrail": "giới hạn rủi ro của bạn"
-      },
-      "label": "Trợ lý"
+      "sub": "Nó đọc thị trường thay bạn, và không bao giờ vượt qua ranh giới bạn đặt ra."
     },
     "themeStep": {
       "status": "Đang điều chỉnh ánh sáng",
@@ -826,7 +776,6 @@
       "label": "Giao diện"
     },
     "legal": {
-      "status": "Trước khi bắt đầu",
       "title": "Vài điều cần xác nhận",
       "sub": "Pairlens là công cụ giao dịch cổ phiếu và crypto. Vui lòng xác nhận từng mục để tiếp tục.",
       "items": {
@@ -839,22 +788,11 @@
         "6": "Theo thiết kế, Pairlens không sao lưu API key hoặc ví của tôi. Chỉ tôi mới giữ bản sao lưu, và Pairlens không thể khôi phục quỹ đã mất, đặc biệt là ví crypto.",
         "7": "Pairlens là bản xem trước sớm (Beta), có thể chứa lỗi, và được cung cấp \"nguyên trạng\" không bảo hành hay trách nhiệm pháp lý. Tôi sẽ báo cáo các vấn đề tôi phát hiện."
       },
-      "hintFirst": "Xác nhận cả bốn mục để tiếp tục",
-      "hintSecond": "Xác nhận cả bốn mục để hoàn tất",
-      "firstSet": "Nhóm đầu",
-      "acknowledged": "đã xác nhận",
-      "label": "Xác nhận"
+      "acknowledged": "đã xác nhận"
     },
     "workspaces": {
-      "eyebrow": "Tùy chỉnh hoàn toàn",
       "title": "Terminal của bạn, bố cục của bạn.",
-      "sub": "Không gian làm việc tùy chỉnh hoàn toàn: xây dựng trải nghiệm bạn muốn, bao nhiêu tùy thích, từ giao diện đơn giản đến bảng điều khiển chuyên nghiệp đầy đủ.",
-      "points": {
-        "0": "Sắp xếp biểu đồ, sổ lệnh và bảng điều khiển theo ý bạn",
-        "1": "Tạo bao nhiêu không gian làm việc tùy thích",
-        "2": "Giao diện đơn giản cho người mới, bàn làm việc đầy đủ cho dân chuyên"
-      },
-      "label": "Không gian làm việc"
+      "sub": "Không gian làm việc tùy chỉnh hoàn toàn: xây dựng trải nghiệm bạn muốn, bao nhiêu tùy thích, từ giao diện đơn giản đến bảng điều khiển chuyên nghiệp đầy đủ."
     },
     "analytics": {
       "status": "Dữ liệu của bạn, quyết định của bạn",
@@ -871,11 +809,9 @@
         }
       },
       "on": "Đang chia sẻ",
-      "off": "Tắt",
-      "label": "Phân tích"
+      "off": "Tắt"
     },
     "account": {
-      "status": "Bước cuối cùng",
       "title": "Đồng bộ hóa?",
       "sub": "Tùy chọn: mọi thứ bạn vừa thấy đều hoạt động mà không cần tài khoản. Tài khoản bổ sung đồng bộ đa thiết bị và không gian làm việc cộng đồng. Khóa của bạn luôn ở lại trên máy này.",
       "benefits": {
@@ -894,13 +830,9 @@
       },
       "create": "Tạo tài khoản",
       "skip": "Bỏ qua: giữ mọi thứ trên thiết bị này",
-      "signedIn": "Đã đăng nhập với {{email}}",
-      "label": "Tài khoản",
-      "otpSendFailed": "Gửi mã OTP thất bại",
-      "signInFailed": "Đăng nhập thất bại"
+      "signedIn": "Đã đăng nhập với {{email}}"
     },
     "summary": {
-      "eyebrow": "Sẵn sàng",
       "title": "Pairlens của bạn đã sẵn sàng",
       "sub": "Được thiết lập theo lựa chọn của bạn. Mọi thứ bên dưới đã sẵn sàng.",
       "labels": {
@@ -910,13 +842,7 @@
         "theme": "Giao diện",
         "palette": "Bảng màu",
         "analytics": "Phân tích"
-      },
-      "label": "Sẵn sàng"
-    },
-    "splash": {
-      "eyebrow": "Chào mừng lên tàu",
-      "title": "Chào mừng đến với Pairlens",
-      "sub": "Riêng tư, cục bộ và tinh chỉnh theo cách bạn giao dịch. Terminal của bạn đã sẵn sàng."
+      }
     }
   },
   "onchainTrades": {
@@ -1288,42 +1214,6 @@
         "title": "Máy của bạn, khóa của bạn",
         "description": "Bot chạy ở đây chứ không phải trên máy chủ của chúng tôi, và khóa API của bạn không bao giờ rời khỏi máy tính này. Giữ máy không ngủ và mở Pairlens; muốn bot nào dừng thì tắt nó ngay lúc đó."
       }
-    },
-    "scenes": {
-      "topMover": "Biến động mạnh nhất · {{pair}} {{delta}}",
-      "watchlistCount": "Danh sách theo dõi · {{count}}",
-      "signalBreakout": "Breakout",
-      "signalPullbackForming": "Pullback đang hình thành",
-      "onClose": "khi đóng nến",
-      "crossedAbovePrice": "vượt lên trên {{price}}",
-      "conditionCrossesAbove": "vượt lên trên",
-      "notifyMeDesktopInApp": "Thông báo cho tôi: desktop + trong ứng dụng",
-      "nodeTrigger": "Trigger",
-      "nodeSignalLabel": "Tín hiệu: {{signal}}",
-      "nodeCondition": "Điều kiện",
-      "nodeVolumeAboveAvg": "Khối lượng > trung bình",
-      "nodeAction": "Hành động",
-      "nodeAlertAndJournal": "Cảnh báo + nhật ký",
-      "runBreakoutWatcher": "Theo dõi breakout",
-      "runDcaBuyer": "Mua theo DCA",
-      "runStopLossGuard": "Canh stop-loss",
-      "ranAt": "{{time}} · đã chạy",
-      "runsLocally": "Chạy cục bộ",
-      "storedOnDevice": "Lưu trên thiết bị này, không bao giờ trên máy chủ của chúng tôi",
-      "osKeychain": "Keychain của hệ điều hành",
-      "pluginKindMarketData": "Dữ liệu thị trường",
-      "pluginKindTheme": "Giao diện",
-      "pluginKindAutomation": "Tự động hóa",
-      "sandboxedByDefault": "Chạy trong sandbox theo mặc định",
-      "signedVerified": "Đã ký và xác minh",
-      "networkAccessApproveHost": "Truy cập mạng: bạn phê duyệt từng host",
-      "copiedToWorkspaces": "Đã sao chép vào không gian làm việc của bạn",
-      "statNet": "Lợi nhuận ròng",
-      "statMaxDd": "DD tối đa",
-      "sameCodeGoesLive": "Cùng một đoạn mã chạy ở chế độ thật",
-      "runsOnYourMachine": "Chạy trên máy của bạn, hãy giữ máy thức",
-      "botMeanReversion": "Hồi quy về trung bình",
-      "chainWallet": "Ví {{chain}}"
     }
   },
   "common": {
@@ -1352,7 +1242,6 @@
     "ordersLockedRiskLimit": "Lệnh bị khóa do vi phạm giới hạn rủi ro. Mở khóa tại Cài đặt > Quản lý rủi ro.",
     "buyOrdersLockedRiskLimit": "Lệnh mua bị khóa do vi phạm giới hạn rủi ro. Mở khóa tại Cài đặt > Quản lý rủi ro.",
     "positionSizeExceeded": "Lệnh bị chặn do giới hạn rủi ro: vị thế chiếm {{ratioPct}}% danh mục, vượt mức tối đa {{maxPositionSize}}% của bạn. Điều chỉnh tại Cài đặt > Quản lý rủi ro.",
-    "startFromTemplate": "Bắt đầu từ mẫu",
     "chips": {
       "osNotification": "Thông báo hệ thống",
       "toastPlusOs": "Toast + Hệ thống",
@@ -1600,7 +1489,6 @@
       "official": "Registry chính thức Pairlens",
       "recommended": "Khuyến nghị",
       "custom": "Registry tùy chỉnh",
-      "thirdPartyWarningTitle": "Cảnh báo registry bên thứ ba",
       "thirdPartyWarningDescription": "Registry bên thứ ba không được Pairlens xác minh. Plugin từ nguồn chưa xác minh có thể chứa mã không an toàn hoặc độc hại. Chỉ dùng registry bạn tin tưởng.",
       "thirdPartyAcknowledge": "Tôi hiểu rằng registry bên thứ ba có thể chứa plugin chưa được xác minh và tôi chấp nhận rủi ro.",
       "invalidUrl": "Vui lòng nhập URL hợp lệ (ví dụ: https://registry.example.com).",
@@ -1697,16 +1585,6 @@
       "title": "Tiền tệ hiển thị",
       "description": "Chọn loại tiền tệ dùng để hiển thị giá trị danh mục và số dư."
     },
-    "connection": {
-      "title": "Kết nối dữ liệu thị trường",
-      "description": "Dữ liệu thị trường truyền trực tiếp từ các sàn giao dịch qua các plugin connector đã cài đặt, không có máy chủ trung gian.",
-      "status": {
-        "connected": "Đã kết nối",
-        "connecting": "Đang kết nối…",
-        "disconnected": "Đã ngắt kết nối",
-        "error": "Lỗi kết nối"
-      }
-    },
     "region": {
       "title": "Quốc gia",
       "description": "Chọn quốc gia của bạn để các connector thị trường định tuyến yêu cầu API đến đúng endpoint khu vực. Mỗi plugin sàn giao dịch xác định máy chủ tốt nhất dựa trên vị trí của bạn.",
@@ -1723,9 +1601,7 @@
       "unlockOrders": "Mở khóa lệnh",
       "riskLimits": "Giới hạn rủi ro",
       "riskLimitsDescription": "Đặt ngưỡng và chọn điều gì xảy ra khi mỗi giới hạn bị vi phạm.",
-      "maxDailyLoss": "Lỗ tối đa mỗi ngày (%)",
       "maxDailyLossDescription": "Phần trăm lỗ tối đa chấp nhận được trong cửa sổ đặt lại.",
-      "maxPositionSize": "Cỡ vị thế tối đa (%)",
       "maxPositionSizeDescription": "Kích thước tối đa cho một vị thế duy nhất, tính theo phần trăm danh mục.",
       "maxDailyTrades": "Số lệnh tối đa",
       "maxDailyTradesDescription": "Số lượng lệnh tối đa được phép trong cửa sổ đặt lại.",
@@ -1740,7 +1616,6 @@
       "intervalDaily": "Hàng ngày",
       "intervalWeekly": "Hàng tuần",
       "timeRemaining": "Đặt lại sau {{time}}",
-      "currentState": "Cửa sổ hiện tại",
       "dailyPnl": "Lãi/lỗ",
       "dailyTradeCount": "Số lệnh",
       "windowStart": "Cửa sổ bắt đầu",
@@ -1818,7 +1693,6 @@
       "recording": "Nhấn một tổ hợp phím",
       "stopRecording": "Dừng",
       "unbound": "Chưa gán",
-      "customized": "Tuỳ chỉnh",
       "conflictsTitle": "Xung đột phím tắt",
       "conflictsDescription": "Các tổ hợp này gắn với nhiều lệnh. Chỉ lệnh đầu tiên trong danh sách chạy.",
       "conflictWith": "Cũng gán cho {{commands}}",
@@ -1942,7 +1816,6 @@
       "protectsBrowser": "Bản dựng này lưu phần kiểm tra trong bộ nhớ trình duyệt. Xoá dữ liệu trang sẽ gỡ khoá. Ứng dụng máy tính mới là nơi phù hợp cho việc này.",
       "lockNowTitle": "Khoá ngay",
       "lockNowDescription": "Đóng cài đặt và khoá terminal ngay lập tức.",
-      "lockNow": "Khoá",
       "resetButton": "Đặt lại và xoá",
       "resetConfirmTitle": "Xoá thiết bị này?",
       "resetConfirmBody": "Thao tác này xoá mọi khoá API sàn, khoá ví, không gian làm việc, bố cục biểu đồ và cuộc trò chuyện trên máy này. Không thể hoàn tác và không có khôi phục mật khẩu. Nếu bạn đã đăng nhập, các cài đặt đồng bộ sẽ trở lại khi đăng nhập lại. Khoá API và khoá ví thì không bao giờ, vì chúng chỉ được lưu ở đây.",
@@ -2279,15 +2152,12 @@
       "local": "Khóa ở lại trên thiết bị này",
       "optional": "Luôn tùy chọn"
     },
-    "codeSent": "Mã đã gửi đến {{email}}. Kiểm tra hộp thư của bạn.",
     "verifyDescription": "Nhập mã xác minh đã gửi đến",
     "wrongEmail": "Sai email?",
     "changeIt": "Thay đổi",
     "resendCode": "Gửi lại mã",
     "resendCodeTimer": "Gửi lại mã ({{seconds}}s)",
     "signingIn": "Đang đăng nhập...",
-    "codeRequired": "Cần nhập mã",
-    "emailRequired": "Cần nhập email",
     "dialogDescription": "Đăng nhập để sử dụng tính năng này",
     "emailPlaceholder": "you@example.com",
     "check": {
@@ -2338,7 +2208,6 @@
     "title": "Trợ lý AI",
     "buildWithAi": "Xây dựng với AI",
     "buildWithAiHint": "Cứ mô tả, trợ lý sẽ viết",
-    "recommended": "Khuyến nghị",
     "questionHint": "Chọn một mục, hoặc nhập câu trả lời của bạn bên dưới.",
     "questionHintOpen": "Nhập câu trả lời của bạn bên dưới.",
     "youAnswered": "Bạn đã chọn: {{answer}}",
@@ -2463,8 +2332,6 @@
       "technical": "Kỹ thuật",
       "technicalDescription": "Dựa trên dữ liệu, hạn chế bình luận"
     },
-    "orderTypeMarket": "Market",
-    "orderTypeLimit": "Limit",
     "orderPlacedPaper": "Đã đặt lệnh giả lập",
     "orderPlaced": "Đã đặt lệnh",
     "autoApprovedNote": "Đã tự động duyệt ({{mode}} · đang bật không hỏi lại)",
@@ -2717,7 +2584,6 @@
   },
   "botsPage": {
     "loading": "Đang tải bot…",
-    "summary": "{{total}} đã triển khai · {{running}} đang chạy",
     "sidebarTitle": "Bot",
     "sidebarEmpty": "Chưa có bot nào.",
     "botActions": "Thao tác bot",
@@ -2740,7 +2606,6 @@
     "templateRsiReversion": "Mua các nhịp giảm quá bán, nhưng chỉ khi giá còn giữ trên xu hướng dài.",
     "templateBreakout": "Vào lệnh khi phá kênh có khối lượng xác nhận, rồi trail theo con sóng.",
     "templateFailed": "Không chuẩn bị được chiến lược",
-    "pickBot": "Chọn một bot ở bên trái để mở.",
     "modePaper": "Giả lập",
     "modeLive": "Thật",
     "statusRunning": "Đang chạy",
@@ -2748,16 +2613,11 @@
     "statusStopped": "Đã dừng",
     "statusError": "Lỗi",
     "statusHalted": "Bị giới hạn dừng",
-    "position": "Vị thế",
     "flat": "Không có vị thế",
     "sideLong": "Long",
     "sideShort": "Short",
-    "unrealized": "Chưa chốt",
     "realized": "Đã chốt",
-    "lastBar": "Nến gần nhất",
-    "lastPrice": "Giá gần nhất",
     "venue": "Sàn giao dịch",
-    "strategyLabel": "Chiến lược",
     "editStrategyHint": "Mở {{name}} trong workbench",
     "timeframe": "Khung thời gian",
     "scriptMissing": "Không tìm thấy script",
@@ -2768,20 +2628,13 @@
     "toggleAria": "Bật hoặc tắt {{name}}",
     "tabTrades": "Giao dịch",
     "tabEvents": "Sự kiện",
-    "tabSettings": "Cài đặt",
     "chartPnlTitle": "Lãi/Lỗ đã chốt",
-    "chartPnlSeries": "Đã chốt",
     "chartPnlEmpty": "Chưa chốt được gì. Biểu đồ này vẽ tổng lũy kế mỗi khi một giao dịch đóng lại.",
     "chartVolumeTitle": "Giá trị giao dịch",
-    "chartVolumeSeries": "Giá trị",
     "chartVolumeEmpty": "Chưa có lệnh nào khớp. Biểu đồ này theo dõi giá trị định giá mà bot đã đẩy qua, cả vào lẫn thoát.",
     "chartTradesTitle": "Giao dịch mỗi ngày",
-    "chartTradesSeries": "Giao dịch",
     "chartTradesEmpty": "Chưa có giao dịch nào đóng. Mỗi cột đếm số giao dịch đã đóng trong ngày đó.",
-    "summaryClosed": "Đã đóng",
     "summaryOpen": "{{open}} đang mở",
-    "summaryWinRate": "Tỷ lệ thắng",
-    "summaryWinLoss": "{{wins}} thắng · {{losses}} thua",
     "summaryVolume": "Giá trị giao dịch",
     "summaryAverage": "TB / giao dịch",
     "summaryBest": "Tốt nhất",
@@ -2801,43 +2654,27 @@
     "eventDetail": "Chi tiết",
     "liveTrading": "Giao dịch thật",
     "liveTradingHint": "Gửi lệnh thật tới sàn thay vì mô phỏng khớp lệnh. Tắt tùy chọn này sẽ dừng bot.",
-    "paramsTitle": "Tham số chiến lược",
     "deleteTitle": "Xóa bot này?",
     "deleteDescription": "Thao tác này sẽ xóa vĩnh viễn \"{{name}}\" cùng sổ giao dịch và nhật ký sự kiện. Vị thế bot đang giữ trên sàn vẫn giữ nguyên.",
-    "createTitle": "Bot mới",
     "createBot": "Tạo bot",
-    "back": "Quay lại",
-    "next": "Tiếp",
-    "stepProgress": "Bước {{current}}/{{total}}: {{title}}",
-    "strategyIntro": "Bot chạy một script chiến lược: mã Python khai báo khi nào vào lệnh và khi nào thoát. Chọn một chiến lược có sẵn bên dưới để bắt đầu; mã là của bạn, mở và chỉnh sửa bất cứ lúc nào.",
-    "stepStrategy": "Chiến lược",
-    "stepMarket": "Thị trường",
     "stepSizing": "Khối lượng",
     "stepGuards": "Giới hạn",
     "allowsShort": "Có short",
     "groupStrategies": "Chiến lược của bạn",
     "groupTemplates": "Chiến lược có sẵn",
     "groupUndeployable": "Chưa chạy được như bot",
-    "writeYourOwn": "Tự viết chiến lược của bạn bằng Python",
     "reasonIndicator": "Chỉ báo: cần meta strategy(...) để chạy như bot",
     "reasonNotRun": "Chưa chạy lần nào: mở trong Chỉ báo & Chiến lược và chạy một lần",
     "openIndicators": "Mở Chỉ báo & Chiến lược",
-    "marketHint": "Bot đánh giá trên các nến đã đóng của cặp này ở khung thời gian này.",
     "sizingKind": "Tính khối lượng vào lệnh theo",
     "sizingPercentEquity": "Phần trăm vốn",
     "sizingFixedQuote": "Số tiền định giá cố định",
     "sizingFixedBase": "Số lượng tài sản cơ sở cố định",
-    "sizingValuePercent": "Phần trăm mỗi lệnh",
-    "sizingValueAmount": "Số lượng mỗi lệnh",
     "sizingHint": "Mức bot bỏ vào khi chiến lược phát tín hiệu vào lệnh.",
-    "guardsDescription": "Các giới hạn được áp dụng bên ngoài chiến lược. Để trống nếu không giới hạn.",
-    "guardDailyLoss": "Trần lỗ mỗi ngày (%)",
     "guardDailyLossHint": "Dừng bot khi lỗ đã chốt trong ngày chạm tỷ lệ này của vốn.",
     "guardTradeCap": "Số lệnh tối đa mỗi ngày",
     "guardTradeCapHint": "Dừng bot sau khi vào lệnh đủ số lần này trong 24 giờ gần nhất.",
-    "guardPositionCap": "Vị thế tối đa (định giá)",
     "guardPositionCapHint": "Không bao giờ giữ giá trị danh nghĩa vượt mức này.",
-    "guardCooldown": "Số nến chờ",
     "guardCooldownHint": "Sau một lần thoát lỗ, chờ đủ số nến đã đóng này rồi mới vào lại.",
     "guardLossStreak": "Chuỗi lỗ tối đa",
     "guardLossStreakHint": "Dừng bot sau khi thua liên tiếp đủ số lệnh này.",
@@ -2859,7 +2696,6 @@
     "kindIndicator": "Chỉ báo",
     "kindStrategy": "Chiến lược",
     "deployAsBot": "Triển khai thành bot",
-    "kindDraft": "Bản nháp",
     "templatesIndicators": "Mẫu chỉ báo",
     "templatesStrategies": "Mẫu chiến lược: chạy được như bot",
     "strategyBadgeHint": "Khai báo điểm vào và thoát nên có thể backtest và triển khai thành bot.",
@@ -2867,7 +2703,6 @@
     "startFromScratch": "Bắt đầu từ đầu",
     "blankName": "Script mới",
     "sidebarEmpty": "Chưa có script nào: bắt đầu từ đầu hoặc từ mẫu",
-    "entryFile": "đầu vào",
     "entryFileHint": "Mô-đun đầu vào: định nghĩa meta và compute(ctx)",
     "fileActions": "Hành động cho {{file}}",
     "newFile": "Tệp mới",
@@ -2899,20 +2734,11 @@
     "deleteBotsDone_other": "Đã xóa chiến lược và {{count}} bot.",
     "cancel": "Hủy",
     "save": "Lưu",
-    "format": "Định dạng",
     "formatHint": "Định dạng tệp bằng black",
     "unsaved": "Chưa lưu",
     "run": "Chạy",
     "running": "Đang chạy…",
-    "rerun": "Chạy lại",
     "market": "Thị trường",
-    "pair": "Cặp giao dịch",
-    "pairBase": "Tài sản cơ sở",
-    "pairQuote": "Tài sản định giá",
-    "pairBaseSearch": "Tìm tài sản…",
-    "pairNoMatches": "Không tìm thấy tài sản",
-    "pairManual": "Tự nhập cặp",
-    "pairPickerBack": "Chọn từ danh sách",
     "timeframe": "Khung thời gian",
     "paramsReset": "Đặt lại mặc định",
     "dataWindow": "Cửa sổ dữ liệu",
@@ -2927,8 +2753,6 @@
     "noCandles": "Không có nến nào trả về cho {{pair}} trên {{market}}",
     "previewEmptyTitle": "Chạy để xem trước",
     "previewEmptyDescription": "Chạy script để xem trên biểu đồ trực tiếp. Lần chạy đầu tiên sẽ khởi động runtime Python, mất vài giây.",
-    "metaPaneOverlay": "Chồng lớp",
-    "metaPaneSeparate": "Panel phụ",
     "metaMinBars": "tối thiểu {{count}} nến",
     "metaInputs": "Tham số đầu vào",
     "metaSeries": "Chuỗi dữ liệu",
@@ -2938,7 +2762,6 @@
     "metaFills": "{{count}} vùng tô",
     "metaAlerts": "{{count}} cảnh báo",
     "metaRequests": "{{count}} yêu cầu dữ liệu",
-    "metaStrategy": "Chiến lược",
     "backtest": "Backtest",
     "backtestNetProfit": "Lợi nhuận ròng",
     "backtestBuyHold": "Mua và giữ",
@@ -2980,7 +2803,6 @@
     "templateSupertrend": "Đường đổi màu theo xu hướng và đánh dấu điểm vào lệnh ngay trên nến.",
     "templateHtf": "EMA khung ngày vẽ trên mọi khung thời gian, giữ nguyên đến khi nến lớn đóng.",
     "emptyFootnote": "Python chạy cục bộ trong trình duyệt: mã của bạn không bao giờ rời máy này. Script chiến lược có thể triển khai thành bot ngay khi đã chạy một lần.",
-    "pickScript": "Chọn một script ở bên trái để mở.",
     "versionHistory": "Lịch sử phiên bản",
     "versionHistoryDescription": "Mọi thay đổi đều chụp lại các tệp trước khi ghi đè, nên những gì bạn ghi đè không thực sự mất đi.",
     "versionHistoryEmpty": "Chưa có phiên bản nào. Lần lưu tới sẽ chụp lại các tệp hiện tại trước.",
@@ -3071,9 +2893,7 @@
   "indicators": {
     "searchPlaceholder": "Tìm chỉ báo...",
     "noResults": "Không tìm thấy chỉ báo nào.",
-    "activeHeading": "Đang hoạt động",
     "picker": {
-      "clear": "Xóa",
       "clearAll": "Xóa tất cả",
       "filterAll": "Tất cả",
       "filterOverlay": "Chồng lớp",
@@ -3582,7 +3402,6 @@
     "aiResearch": "AI & Nghiên cứu"
   },
   "addPaneDialog": {
-    "desktopOnly": "Chỉ trên Desktop",
     "sampleData": "Dữ liệu mẫu, không phải bảng trực tiếp.",
     "alreadyOnBoard": "Đã có trong không gian làm việc này.",
     "desktopOnlyDetail": "Chỉ hoạt động trong ứng dụng desktop.",
@@ -3652,8 +3471,6 @@
       "walletMissingDescription": "Bảng này hoạt động với ví đã kết nối. Liên kết một ví và các vị thế, phí và giao dịch chuyển sẽ hiển thị ở đây.",
       "walletSealedDescription": "Khóa ví của bạn nằm trong kho đã khóa. Mở khóa và bảng này có thể đọc và ký cho ví đó.",
       "connectAction": "Kết nối {{venue}}",
-      "compactMissingDescription": "Kết nối một lần và khung này sẽ hiện dữ liệu. Khóa chỉ nằm trên thiết bị này.",
-      "compactSealedDescription": "Khóa {{venue}} của bạn đang nằm trong két đã khóa.",
       "compactConnectAction": "Kết nối"
     },
     "paneTransition": {
@@ -3739,8 +3556,6 @@
     "dex": "DEX",
     "stocks": "Cổ phiếu",
     "prediction": "Sự kiện",
-    "binary": "Nhị phân",
-    "multiOutcome": "Nhiều kết quả",
     "spotDescription": "Bạn mua chính tài sản đó trên sàn. Thứ bạn mua là của bạn và thanh toán ngay khi khớp lệnh.",
     "perpDescription": "Hợp đồng đòn bẩy theo giá, không có ngày đáo hạn. Bên mua và bên bán trả funding cho nhau để giữ giá sát spot.",
     "dexDescription": "Một lệnh hoán đổi với pool thanh khoản, ký bằng chính ví của bạn. Chuỗi nơi nó diễn ra cũng là một phần của thứ bạn giao dịch.",
@@ -3754,17 +3569,12 @@
   "pluginStore": {
     "registryOffline": "Registry plugin ngoại tuyến. Chỉ hiển thị các plugin đã cài đặt.",
     "activated": "Đã kích hoạt",
-    "deactivated": "Đã tắt kích hoạt",
     "operationFailed": "Thao tác thất bại",
     "activatedWithConfig": "Đã kích hoạt với cấu hình mới",
     "activationFailed": "Kích hoạt thất bại",
     "desktopOnly": "Chỉ trên Desktop",
-    "browserOnly": "Chỉ trên trình duyệt",
-    "platformIncompatible": "Plugin này là {{badge}} và không thể kích hoạt ở đây.",
-    "showMore": "Hiển thị tất cả",
     "importPlugin": "Nhập plugin",
     "openFolder": "Mở thư mục",
-    "myPlugins": "Plugin của tôi",
     "disableCoreTitle": "Tắt nền tảng cốt lõi?",
     "disableCoreDescription": "Pairlens Core cung cấp biểu đồ, sổ lệnh, thị trường và hầu hết các panel tích hợp sẵn. Tắt nó sẽ ẩn các panel này và để terminal gần như trống cho đến khi bạn bật lại. Tiếp tục?",
     "disableAnyway": "Vẫn tắt",
@@ -3773,62 +3583,37 @@
     "buildStepScaffold": "Tạo khung plugin mới",
     "buildStepBuild": "Build & đóng gói",
     "buildStepInstall": "Cài đặt nó",
-    "applied": "Đã áp dụng",
     "applyTheme": "Áp dụng giao diện",
-    "themeActions": "Tác vụ giao diện",
     "useDefaultTheme": "Dùng giao diện mặc định",
     "author": "Tác giả",
     "backToStore": "Store",
-    "capabilities": "Khả năng",
     "category": "Danh mục",
-    "communityBadge": "Cộng đồng",
     "communityFullTrustBlocked": "Plugin cộng đồng luôn chạy trong sandbox. \"{{name}}\" yêu cầu quyền đặc quyền ứng dụng chính, nên không thể cài đặt.",
     "communityMaintainer": "Duy trì bởi",
     "communityNotice": "Plugin cộng đồng: do một nhà phát triển bên ngoài tạo ra. Plugin đã vượt qua các bước kiểm tra tự động trước khi phát hành, và mã nguồn được công khai trên GitHub để bất kỳ ai cũng có thể xem xét. Nó luôn chạy trong sandbox plugin: chỉ có thể truy cập các host mạng đã khai báo và không bao giờ đọc được khóa sàn giao dịch, ví, hay đặt lệnh của bạn.",
     "communityViewSource": "Xem mã nguồn",
     "configuration": "Cấu hình",
-    "curated": "Chọn lọc tuần này",
-    "darkMode": "Tối",
     "details": "Chi tiết",
-    "detailsHeading": "Chi tiết",
-    "disable": "Tắt",
-    "editorsPicks": "Lựa chọn của biên tập",
     "homepage": "Trang chủ",
     "install": "Cài đặt",
     "installFromUrl": "Cài đặt từ URL",
-    "installed": "Plugin đã cài đặt",
-    "installedActive": "Đã cài đặt & hoạt động",
-    "installedDescription": "Quản lý các plugin đã cài đặt. Bật, tắt, cấu hình, hoặc gỡ bỏ. Thả một file .zip plugin vào đây để nhập.",
     "installedLabel": "Đã cài đặt",
     "installedToast": "Đã cài đặt & kích hoạt",
     "installing": "Đang cài đặt…",
     "installs": "Lượt cài đặt",
-    "lightMode": "Sáng",
     "managePlugin": "Quản lý plugin",
-    "networkAccess": "Truy cập mạng",
     "noInstalledPlugins": "Chưa cài đặt plugin nào.",
     "noMatches": "Không có plugin nào khớp với tìm kiếm của bạn",
     "noNetworkAccess": "Không có quyền truy cập mạng bên ngoài. Chạy hoàn toàn trên thiết bị.",
     "overview": "Tổng quan",
     "palette": "Bảng màu",
-    "panels": "Panel đi kèm",
-    "permissions": "Quyền hạn",
     "preview": "Xem trước",
     "resetToDefaults": "Đặt lại về mặc định",
     "saveActivate": "Lưu & Kích hoạt",
     "size": "Kích thước",
-    "spotlight": "Nổi bật",
     "themeAppliedToast": "Đã áp dụng giao diện",
-    "themePreview": {
-      "amount": "Số lượng",
-      "buy": "Mua",
-      "close": "Đóng vị thế",
-      "sell": "Bán",
-      "spot": "Giao ngay"
-    },
     "tier": "Cấp độ",
     "uninstall": "Gỡ cài đặt",
-    "uninstalled": "Đã gỡ cài đặt",
     "uninstalledToast": "Đã gỡ cài đặt",
     "uninstallRefusedCore": "Không thể gỡ cài đặt Pairlens Core. Không có nó, terminal sẽ không còn bảng nào.",
     "updateReactivate": "Cập nhật & Kích hoạt lại",
@@ -3870,12 +3655,10 @@
     "loadPluginFailedToast": "Không thể tải plugin: {{error}}",
     "importFailedToast": "Không thể nhập plugin: {{error}}",
     "fieldRequired": "{{label}} là bắt buộc",
-    "configSaved": "Đã lưu cấu hình",
     "configurationFailed": "Cấu hình thất bại",
     "needsFullTrustToRun": "Cần toàn quyền để chạy",
     "pendingTrustDescription": "Đóng góp giao diện nên không thể chạy trong sandbox. Hãy cấp toàn quyền để bật, hoặc gỡ cài đặt.",
     "remove": "Gỡ bỏ",
-    "groupProvidersExtensions": "Nhà cung cấp & Tiện ích mở rộng",
     "uninstallPluginTitle": "Gỡ cài đặt Plugin",
     "uninstallPluginDescription": "Thao tác này sẽ gỡ cài đặt plugin khỏi thiết bị này. Mọi panel mà plugin này đóng góp sẽ hiển thị vùng giữ chỗ để khôi phục, và chủ đề đang áp dụng sẽ trả lại bảng màu. Bạn có thể cài đặt lại từ Plugin Store bất cứ lúc nào.",
     "resetDefaultsTitle": "Đặt lại về Mặc định",
@@ -3886,81 +3669,24 @@
     "unverifiedPluginTitle": "Plugin Chưa được Xác minh",
     "unverifiedPluginBody": "Các plugin cài đặt thủ công chưa được xem xét về bảo mật. Chỉ cài đặt plugin từ những nguồn bạn tin tưởng.",
     "installAnyway": "Vẫn cài đặt",
-    "sourceBuiltIn": "Tích hợp sẵn",
-    "sourceRegistry": "Registry",
-    "sourceUrl": "URL",
-    "sourceLocal": "Cục bộ",
     "fullTrustGrantedRestartToast": "Đã cấp toàn quyền: khởi động lại để chạy plugin này trong ứng dụng chính",
     "sandboxedRestartToast": "Plugin sẽ chạy trong sandbox: khởi động lại để áp dụng",
-    "requiresFullTrustTitle": "Plugin này đóng góp giao diện và phải chạy ở chế độ toàn quyền.",
     "trustBadgeFullRequired": "Toàn quyền (bắt buộc)",
     "trustBadgeFull": "Toàn quyền",
     "trustBadgeSandboxed": "Trong sandbox",
     "panelCount_one": "{{count}} panel",
     "panelCount_other": "{{count}} panel",
-    "update": "Cập nhật",
     "revokeFullTrustAria": "Thu hồi toàn quyền của {{name}}",
     "grantFullTrustAria": "Cấp toàn quyền cho {{name}}",
     "fullTrustActiveTitle": "Toàn quyền: chạy trong ứng dụng chính. Nhấp để chuyển sang sandbox.",
     "sandboxedTitle": "Sandbox: worker cách ly, mạng giới hạn ở các host đã khai báo. Nhấp để cấp toàn quyền.",
-    "configureAria": "Cấu hình {{name}}",
     "toggleAria": "Bật/tắt {{name}}",
     "capabilityProvidersTitle": "Nhà cung cấp Tính năng",
-    "capabilityProvidersDescription": "Mỗi tính năng của terminal yêu cầu một khả năng, và plugin đang bật có mức ưu tiên cao nhất sẽ tự động cung cấp khả năng đó. Hãy chọn một plugin cụ thể để ghi đè lựa chọn tự động.",
     "resetAllOverrides": "Đặt lại tất cả ghi đè",
-    "noProviderInstalled": "Không có plugin nào đã cài đặt cung cấp tính năng này",
     "browseStore": "Duyệt Store",
-    "installedNeedsKeySingle": "Đã cài đặt: cần API key",
-    "installedNeedsKeyPlural": "Đã cài đặt {{count}}: tất cả đều cần API key",
-    "installedDisabledSingle": "Đã cài 1 plugin, nhưng đang tắt",
-    "installedDisabledPlural": "Đã cài {{count}} plugin, tất cả đều đang tắt",
-    "manage": "Quản lý",
-    "pinnedActiveNote": "Đã ghim: ghi đè thứ tự tự động",
-    "pinnedInactiveNote": "Plugin đã ghim đang tắt: áp dụng thứ tự tự động",
-    "autoOrderLabel": "Thứ tự tự động: {{chain}}",
-    "chainMore_one": "{{chain}} +{{count}} nữa",
-    "chainMore_other": "{{chain}} +{{count}} nữa",
     "resolvedPerMarket": "Xác định theo từng thị trường",
-    "marketOverrides": "Ghi đè theo thị trường",
-    "pinnedCountBadge_one": "Đã ghim {{count}}",
-    "pinnedCountBadge_other": "Đã ghim {{count}}",
     "automatic": "Tự động",
-    "disabledHint": "đã tắt",
-    "notInstalled": "{{id}} (chưa cài đặt)",
-    "saveOverrideFailed": "Không thể lưu ghi đè nhà cung cấp",
-    "removeOverrideFailed": "Không thể xóa ghi đè nhà cung cấp",
-    "resetOverridesFailed": "Không thể đặt lại các ghi đè",
-    "marketConnectorsTitle": "Bộ kết nối Thị trường",
-    "marketConnectorsDescription": "Bộ kết nối thị trường truyền trực tiếp dữ liệu giá, sổ lệnh, và cho phép giao dịch trực tiếp qua API của sàn. Hãy bật các sàn bạn muốn sử dụng.",
-    "activeCountBadge": "{{active}}/{{total}} đang bật",
-    "connected": "Đã kết nối",
-    "disabledStatus": "Đã tắt",
-    "readAndTrade": "Đọc + Giao dịch",
-    "readOnly": "Chỉ đọc",
     "noConnectorsInstalled": "Không có plugin bộ kết nối thị trường nào được cài đặt.",
-    "moreConnectors": "Thêm Bộ kết nối",
-    "fromPluginStore": "từ Plugin Store",
-    "versionAuthor": "v{{version}} · {{author}}",
-    "learnMore": "Tìm hiểu thêm",
-    "enabledToast": "Đã bật {{name}}",
-    "disabledToast": "Đã tắt {{name}}",
-    "enableFailedShort": "Không thể bật",
-    "disableFailedShort": "Không thể tắt",
-    "domain": {
-      "marketData": "Dữ liệu Thị trường",
-      "trading": "Giao dịch",
-      "wallet": "Ví",
-      "signals": "Tín hiệu",
-      "ai": "AI"
-    },
-    "byAuthor": "bởi {{author}}",
-    "installsCount_one": "{{formattedCount}} lượt cài đặt",
-    "installsCount_other": "{{formattedCount}} lượt cài đặt",
-    "panelsCount": "Panel ({{count}})",
-    "inactive": "Không hoạt động",
-    "previousSlide": "Trước",
-    "nextSlide": "Tiếp theo",
-    "goToSlide": "Đi tới trang {{n}}",
     "copyCommand": "Sao chép lệnh",
     "apiKeyRequiredHint": "Cần khóa API",
     "setupRequiredHint": "Cần thiết lập",
@@ -4332,12 +4058,9 @@
       "mismatch": "{{name}} yêu cầu nhiều hơn những gì bạn đã duyệt nên chưa được cài. Hãy cài lại để xem xét yêu cầu mới."
     },
     "permissionsReview": {
-      "badge": "Cần xem xét",
       "button": "Xem xét quyền truy cập",
       "approvedToast": "Đã cho phép truy cập. Khởi động lại để áp dụng."
-    },
-    "page": {},
-    "wall": {}
+    }
   },
   "remotePanel": {
     "badge": "Plugin",
@@ -4558,39 +4281,23 @@
     "pageTitle": "Tài khoản",
     "connect": "Kết nối tài khoản",
     "connectAccountTitle": "Kết nối một tài khoản",
-    "connectAccountDesc": "Chọn loại tài khoản để kết nối. Mọi thứ được lưu trữ cục bộ trên thiết bị này.",
     "typeExchange": "Sàn giao dịch Crypto",
     "typeExchangeDesc": "Một sàn giao dịch tập trung như Binance hay OKX, kết nối bằng API key. Quỹ của bạn ở lại trên sàn.",
     "typeCrypto": "Ví Crypto",
     "typeCryptoDesc": "Nhập private key để giao dịch on-chain qua các sàn giao dịch phi tập trung.",
     "typeBroker": "Broker chứng khoán",
     "typeBrokerDesc": "Kết nối một broker chứng khoán như Alpaca để giao dịch cổ phiếu.",
-    "broker": "Broker",
     "connectBroker": "Kết nối Broker",
     "selectBroker": "Chọn broker để kết nối",
-    "brokerAccountsTitle": "Broker chứng khoán",
-    "brokerAccountsDesc": "Tài khoản broker chứng khoán (Alpaca…) kết nối qua API key. Giao dịch cổ phiếu và ETF Mỹ với quỹ giả lập hoặc thật.",
-    "noBrokerAccounts": "Chưa kết nối broker chứng khoán nào",
-    "noBrokerAccountsDesc": "Kết nối một tài khoản broker để giao dịch cổ phiếu. Alpaca cung cấp key giao dịch giả lập miễn phí chỉ trong vài phút.",
     "comingSoon": "Sắp ra mắt",
-    "exchangeAccountsTitle": "Sàn giao dịch Crypto",
-    "exchangeAccountsDesc": "Tài khoản sàn giao dịch tập trung (Binance, OKX…) kết nối qua API key. Quỹ của bạn ở lại trên sàn.",
-    "cryptoWalletsTitle": "Ví Crypto",
-    "cryptoWalletsDesc": "Private key để giao dịch on-chain qua các sàn giao dịch phi tập trung.",
     "addWallet": "Thêm ví",
-    "noExchangeAccounts": "Chưa kết nối sàn giao dịch crypto nào",
     "noExchangeAccountsDesc": "Kết nối một sàn giao dịch tập trung để giao dịch với quỹ giả lập hoặc thật.",
-    "noCryptoWallets": "Chưa có ví crypto nào",
-    "noCryptoWalletsDesc": "Nhập private key của ví để giao dịch on-chain qua DEX.",
     "noConnectors": "Không có connector sàn giao dịch nào khả dụng",
     "noConnectorsDesc": "Cài đặt một plugin connector thị trường để kết nối tài khoản sàn giao dịch.",
     "connectExchange": "Kết nối sàn giao dịch",
     "selectExchange": "Chọn sàn giao dịch để kết nối",
     "chooseMode": "Chọn chế độ giao dịch",
-    "enterCredentials": "Nhập thông tin đăng nhập API của bạn",
     "exchange": "Sàn giao dịch",
-    "mode": "Chế độ",
-    "credentials": "Thông tin đăng nhập",
     "paper": "Giả lập",
     "paperDescription": "Môi trường demo, không có quỹ thật",
     "live": "Thật",
@@ -4599,13 +4306,11 @@
     "cancel": "Hủy",
     "back": "Quay lại",
     "saveApiKey": "Lưu API Key",
-    "saving": "Đang lưu...",
     "storedSecurely": "Lưu trữ an toàn chỉ trên thiết bị của bạn",
     "storedSecurelyDetail": "Mọi thông tin đăng nhập được lưu trữ an toàn trên máy tính của bạn bằng keychain hệ điều hành (macOS Keychain, Windows Credential Manager, hoặc Linux Secret Service), được mã hóa khi lưu trữ. Chúng không bao giờ được gửi đến hoặc lưu trữ trên máy chủ Pairlens. Hãy luôn giữ bản sao lưu API key của bạn ở nơi an toàn.",
     "storedSecurelyDetailBrowser": "Trong trình duyệt này, mọi thông tin đăng nhập đều được mã hóa bằng AES-256-GCM trước khi lưu, dưới một khóa mà chỉ mật khẩu kho, passkey hoặc Touch ID của bạn mới mở được. Chúng không bao giờ được gửi đến hoặc lưu trữ trên máy chủ Pairlens. Hãy luôn giữ một bản sao lưu API key của bạn ở nơi an toàn.",
     "storedSecurelyNever": "không bao giờ được gửi đến hoặc lưu trữ trên máy chủ Pairlens",
     "demoKeysReminder": "Dùng API key demo từ tài khoản {{exchange}} {{region}} của bạn.",
-    "globalEndpoint": "Endpoint toàn cầu",
     "localOnly": {
       "badge": "Chỉ cục bộ",
       "badgeAria": "Tìm hiểu cách khóa của bạn được giữ riêng tư",
@@ -4638,27 +4343,19 @@
     "createAccountLink": "Tạo tài khoản",
     "createAccountThen": "rồi quay lại để thêm API key của bạn.",
     "hero": {
-      "eyebrow": "Sàn giao dịch của bạn",
       "title": "Giao dịch với khóa của riêng bạn",
       "subtitle": "Kết nối sàn giao dịch, broker và ví on-chain bằng API key không bao giờ rời khỏi thiết bị này. Pairlens giao tiếp trực tiếp với từng sàn: không lưu ký, không trung gian."
     },
-    "portfolioEyebrow": "Danh mục",
     "openAccountShelfTitle": "Mở một tài khoản mới",
-    "openAccountShelfSub": "Các sàn giao dịch bạn có thể kết nối với Pairlens trong vài phút",
     "seeAllVenues": "Xem tất cả sàn giao dịch",
-    "venuesTitle": "Chọn sàn giao dịch của bạn",
     "account": "Tài khoản",
-    "hasAccountLead": "Đang thiết lập kết nối {{exchange}} của bạn",
     "hasAccountQuestion": "Bạn đã có tài khoản {{exchange}} chưa?",
     "hasAccountYes": "Có, tôi đã có",
     "hasAccountYesDesc": "Tiếp tục và dán API key của bạn",
     "hasAccountNo": "Chưa có",
     "hasAccountNoDesc": "Mở tài khoản {{exchange}} miễn phí",
-    "importKey": "Nhập private key",
     "affiliateDisclosure": "Một số liên kết đăng ký có thể mang lại hoa hồng cho Pairlens, không phát sinh thêm chi phí cho bạn.",
     "vaultSealedBody": "Kho thông tin đăng nhập của bạn đang bị khóa. Các tài khoản của bạn vẫn còn đây, hãy mở khóa để xem và sử dụng.",
-    "addWalletDialogTitle": "Thêm ví crypto",
-    "addWalletDialogDescription": "Nhập private key của ví để giao dịch on-chain",
     "blockchainLabel": "Blockchain",
     "walletLabelField": "Nhãn",
     "walletLabelPlaceholder": "Ví của tôi",
@@ -4667,20 +4364,15 @@
     "keep": "Giữ lại",
     "remove": "Xóa",
     "disconnect": "Ngắt kết nối",
-    "localBadge": "Cục bộ",
     "unknownDate": "Không rõ",
     "keyExpiredWarning": "Có thể đã hết hạn: không hoạt động {{daysInactive}} ngày (giới hạn {{limitDays}} ngày). Hãy tạo lại API key trên sàn.",
     "keyInactiveWarning": "Không hoạt động {{daysInactive}}/{{limitDays}} ngày. Key sẽ hết hạn sau {{limitDays}} ngày không sử dụng.",
-    "exchangeAccountAriaLabel": "Tài khoản sàn {{label}}",
-    "cryptoWalletAriaLabel": "Ví crypto {{label}}",
     "portfolioTotal": "Tổng",
     "assetAllocationLabel": "Phân bổ tài sản",
     "tableAsset": "Tài sản",
     "tableAmount": "Số lượng",
     "tableValue": "Giá trị",
     "tableShare": "Tỷ trọng",
-    "assetCount_one": "{{count}} tài sản",
-    "assetCount_other": "{{count}} tài sản",
     "moreAssets_one": "+{{count}} tài sản khác",
     "moreAssets_other": "+{{count}} tài sản khác",
     "walletRemovedFeedback": "Đã xóa ví crypto.",
@@ -4737,7 +4429,6 @@
       "screen": "Màn hình"
     },
     "readinessDot": {
-      "ready": "Sẵn sàng dùng",
       "needsEnable": "Một số plugin bị tắt",
       "needsInstall": "Cần thêm plugin"
     },
@@ -5167,9 +4858,6 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Định tuyến swap Solana và truyền trực tiếp giá on-chain",
       "alpaca-market-connector": "Truyền trực tiếp dữ liệu cổ phiếu Mỹ và định tuyến lệnh cổ phiếu"
-    },
-    "ask": {
-      "trader": {}
     }
   },
   "notifications": {
@@ -5307,7 +4995,6 @@
     },
     "messages": {
       "unknownPair": "không rõ",
-      "priceAlert": {},
       "orderExecuted": {
         "title": "Lệnh khớp",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5325,8 +5012,7 @@
       "candleClose": {
         "title": "Nến đóng",
         "body": "Nến {{timeframe}} đã đóng trên {{pair}}"
-      },
-      "percentMove": {}
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5534,7 +5220,6 @@
     "unavailableRateLimited": "Đã đạt giới hạn yêu cầu của nhà cung cấp tin tức. Sẽ sớm được đặt lại.",
     "unavailableNotConfigured": "Máy chủ này chưa cấu hình nhà cung cấp tin tức.",
     "noneFound": "Không tìm thấy tin tức nào",
-    "adjustFilters": "Điều chỉnh bộ lọc hoặc quay lại sau",
     "noRecentFor": "Không có tin tức gần đây cho {{symbol}}",
     "articleDetails": "Chi tiết bài viết",
     "tickerSentiment": "Tâm lý mã",
@@ -5744,12 +5429,10 @@
     },
     "plugins": {
       "tabBuild": "Build",
-      "activeCount": "{{active}}/{{total}} hoạt động",
       "searchPlaceholder": "Tìm plugin…",
       "clearSearch": "Xóa tìm kiếm"
     },
     "checkoutSuccess": {
-      "paymentComplete": "Thanh toán hoàn tất",
       "titlePack": "Đã nạp {{credits}} tín dụng bổ sung.",
       "titlePlan": "{{label}} giờ đã là của bạn.",
       "titleDefault": "Pairlens Intelligence giờ đã là của bạn.",
@@ -5769,48 +5452,21 @@
   },
   "workflows": {
     "sidebar": {
-      "tabWorkflows": "Quy trình",
-      "tabRuns": "Lượt chạy",
-      "emptyState": "Chưa có quy trình nào",
       "createTitle": "Quy trình mới",
       "namePlaceholder": "Tên quy trình",
       "renameTitle": "Đổi tên quy trình",
       "renameButton": "Đổi tên",
-      "deleteTitle": "Xóa quy trình",
       "deleteDescription": "Hành động này không thể hoàn tác. Quy trình sẽ bị xóa vĩnh viễn.",
-      "runsEmpty": "Chưa có lượt chạy nào: hãy chạy một lượt từ bảng giao dịch",
-      "clearHistory": "Xóa lịch sử",
-      "runOutcome": "{{executed}} thành công",
-      "runOutcomeWithFailed": "{{executed}} thành công, {{failed}} thất bại"
-    },
-    "canvas": {
-      "undoTitle": "Hoàn tác (Cmd+Z)",
-      "redoTitle": "Làm lại (Cmd+Shift+Z)"
+      "clearHistory": "Xóa lịch sử"
     },
     "commitBar": {
-      "cycleDetected": "Phát hiện vòng lặp",
-      "saveErrorTitle": "Không thể lưu quy trình",
-      "saveErrorCycleBody": "Quy trình này có phụ thuộc vòng lặp. Hãy gỡ bỏ vòng lặp (các đường màu đỏ) trước khi lưu.",
       "saveSuccess": "Đã lưu quy trình"
     },
-    "diffPanel": {
-      "addedStep": "Đã thêm bước {{type}}",
-      "removedStep": "Đã xóa bước {{type}}",
-      "modifiedStep": "Đã sửa cấu hình {{type}}",
-      "noChanges": "Không có thay đổi"
-    },
     "palette": {
-      "categoryEntry": "Vào lệnh",
-      "categoryOrders": "Lệnh",
-      "categoryExit": "Chiến lược thoát lệnh",
-      "categoryLogic": "Logic",
-      "categoryCustom": "Tùy chỉnh",
       "requires": "Yêu cầu: {{requirement}}",
       "notAvailableOn": "Không khả dụng trên {{markets}}"
     },
     "emptyState": {
-      "pickWorkflow": "Chọn một quy trình bên trái để mở nó trên canvas.",
-      "eyebrow": "Quy trình",
       "title": "Mọi lệnh đều có thể mang theo kế hoạch riêng",
       "description": "Một quy trình gắn liền với lệnh bạn đặt từ bảng giao dịch. Ngay khi lệnh khớp, các bước bên dưới nó tự chạy (bracket, thang lệnh, thoát lệnh theo từng giai đoạn, kiểm tra theo thời gian), nên kế hoạch đã sẵn sàng từ trước, thay vì là điều bạn phải tự nhớ để làm sau.",
       "blankLabel": "Bắt đầu từ canvas trống",
@@ -5819,8 +5475,6 @@
     },
     "steps": {
       "sizeLabel": "Khối lượng",
-      "sizeModePercent": "%",
-      "sizeModeAbsolute": "Tuyệt đối",
       "side": {
         "inherit": "Kế thừa",
         "opposite": "Ngược lại",
@@ -5828,48 +5482,18 @@
         "sell": "Bán"
       },
       "triggerWhenPrice": "Kích hoạt khi giá",
-      "triggerPercentFromEntry": "% từ giá vào lệnh",
-      "triggerReachesPrice": "Chạm mức giá",
-      "priceLevel": "Mức giá",
       "priceLabel": "Giá",
-      "stopLoss": {
-        "title": "Cắt lỗ",
-        "lossPercent": "Lỗ %"
-      },
-      "takeProfit": {
-        "title": "Chốt lời",
-        "gainPercent": "Lãi %"
-      },
-      "limitOrder": {
-        "title": "Lệnh giới hạn",
-        "priceModeFixed": "Cố định",
-        "priceModePercentOffset": "% chênh lệch",
-        "priceModeOffset": "Chênh lệch",
-        "priceValueLabel": "Giá trị giá"
-      },
-      "marketOrder": {
-        "title": "Lệnh thị trường"
-      },
       "condition": {
-        "title": "Điều kiện",
-        "typeLabel": "Loại",
-        "typePercentChange": "% thay đổi",
-        "hint": "+N vượt qua khi tăng ≥N%, -N khi giảm ≥N%"
+        "typeLabel": "Loại"
       },
       "wait": {
-        "title": "Chờ",
         "durationLabel": "Thời lượng",
         "unitSeconds": "giây",
         "unitMinutes": "phút",
         "unitHours": "giờ"
       },
       "split": {
-        "title": "Tách song song",
         "branchesLabel": "Nhánh"
-      },
-      "trigger": {
-        "title": "Đầu vào lệnh",
-        "badge": "Vào lệnh"
       }
     },
     "execution": {
@@ -6142,7 +5766,6 @@
       },
       "overlays": {
         "orderbook": "Sổ lệnh",
-        "pairPicker": "Cặp giao dịch",
         "venuePicker": "Sàn giao dịch",
         "settings": "Cài đặt"
       },
@@ -6162,17 +5785,12 @@
         "offlineA11y": "không truyền dữ liệu trên thiết bị này"
       },
       "dismiss": "Bỏ qua",
-      "priceChange": "{{absolute}} {{percent}} · 24h",
       "switchVenue": "Chuyển sàn giao dịch",
-      "noChartData": "Không có dữ liệu cho cặp này ở đây",
-      "noChartDataHint": "Sàn này không niêm yết cặp đó. Hãy thử một sàn khác.",
       "desktopOnlyRoute": "Màn hình đó chỉ có trên ứng dụng máy tính.",
       "connectorsManagedOnDesktop": "Trình kết nối được quản lý trong ứng dụng máy tính hoặc ở cửa sổ rộng hơn."
     },
     "panels": {
       "searchAnyPair": "Tìm bất kỳ cặp nào, bất kỳ sàn nào…",
-      "inFocus": "Đang chọn",
-      "venueLine": "{{venue}} {{kind}} · {{permission}}",
       "trading": "giao dịch",
       "discoverTitle": "Khám phá",
       "allMarkets": "Tất cả cặp giao dịch",
@@ -6229,7 +5847,6 @@
     "trade": {
       "openBook": "Mở sổ lệnh",
       "spread": "spread {{value}}",
-      "spreadDetail": "spread {{value}} · {{pct}}%",
       "orderTypeStop": "Dừng",
       "switchSizeCurrency": "Đổi đơn vị khối lượng",
       "max": "Tối đa",
@@ -6243,11 +5860,7 @@
       "slideToSell": "Trượt để bán trên {{venue}}",
       "connectBody": "Giá và sổ lệnh vẫn cập nhật trực tiếp mà không cần nó. Đặt lệnh cần một API key có quyền giao dịch.",
       "noPrice": "Không có giá trực tiếp để xác định khối lượng cho swap này",
-      "auto": "Tự động",
-      "bookLoading": "Đang chờ sổ lệnh…",
-      "pressureBuy": "M {{pct}}%",
-      "pressureSell": "{{pct}}% B",
-      "baseEquivalent": "Quy đổi tài sản cơ sở"
+      "bookLoading": "Đang chờ sổ lệnh…"
     },
     "chart": {
       "pinned": "Đã ghim",
@@ -6261,7 +5874,6 @@
       "crosshairMode": "Con trỏ chữ thập: {{mode}}",
       "indicatorsActive_one": "Chỉ báo, {{count}} đang hoạt động",
       "indicatorsActive_other": "Chỉ báo, {{count}} đang hoạt động",
-      "removeIndicator": "Gỡ {{name}}",
       "inspect": {
         "label": "Chi tiết nến",
         "close": "Ẩn chữ thập",
@@ -6281,9 +5893,7 @@
       "accountsHeader": "Tài khoản & kết nối",
       "terminalHeader": "Terminal",
       "trading": "Giao dịch",
-      "connected": "Đã kết nối",
       "perOrder": "{{percent}}% mỗi lệnh",
-      "accountHeader": "Tài khoản",
       "signOutTitle": "Đăng xuất?",
       "signOutBody": "Các tài khoản đã kết nối, danh sách theo dõi và hình vẽ vẫn ở lại trên thiết bị này. Đăng nhập lại bất cứ lúc nào để tiếp tục đồng bộ."
     },
@@ -6336,7 +5946,6 @@
       "linkCopied": "Đã sao chép liên kết. Hãy mở trên máy tính của bạn."
     },
     "accounts": {
-      "permissionsLabel": "Quyền hạn",
       "canTrade": "Đã bật giao dịch",
       "canTradeHint": "Lệnh bạn đặt trên sàn này được ký bằng key này. Key không bao giờ rời khỏi thiết bị này.",
       "readOnlyTitle": "Chỉ đọc",
@@ -6433,7 +6042,6 @@
     "colEntry": "Giá vào",
     "colMark": "Giá mark",
     "colLiquidation": "Thanh lý",
-    "colLeverage": "Đòn bẩy",
     "colPnl": "PnL",
     "sideLong": "Mua",
     "sideShort": "Bán",
@@ -6562,7 +6170,6 @@
     "emptyTitle": "Chưa có gì để hiển thị",
     "emptyBody": "Nhà cung cấp này không trả về trạng thái nào cho bộ sưu tập.",
     "loadingLabel": "Đang đọc bộ sưu tập",
-    "verified": "Bộ sưu tập đã xác minh",
     "volume24h": "Khối lượng 24h",
     "marketCap": "Vốn hóa",
     "supply": "Nguồn cung",
@@ -6882,7 +6489,6 @@
     "searchAdd": "Thêm tìm kiếm web",
     "subscriptionHint": "Tôi có dùng được gói ChatGPT, Claude hay Grok của mình không?",
     "subscriptionHintDesktop": "Tôi có thể dùng gói đăng ký Claude hoặc Grok không?",
-    "freeTier": "Gói miễn phí",
     "storage": {
       "keychain": "Được lưu trong keychain của máy tính này và chỉ gửi tới {{provider}}. Pairlens không bao giờ nhận nó.",
       "vault": "Được lưu ở dạng mã hóa trong kho của bạn trên thiết bị này và chỉ gửi tới {{provider}}. Pairlens không bao giờ nhận nó.",
@@ -6944,7 +6550,6 @@
       "body": "Trợ lý giờ chạy trên AI bạn kết nối ở trên, và Pairlens không còn chạy AI thay bạn nữa. Bạn có thể hủy gói này trong cổng thanh toán."
     }
   },
-  "nftItem": {},
   "flow": {
     "deleteStep": "Xóa bước",
     "deleteConnection": "Xóa kết nối",

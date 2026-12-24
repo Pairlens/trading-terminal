@@ -711,109 +711,59 @@
     "referenceApproxTooltip": "{{source}} üzerinden uzlaşır. ≈ işareti, pencere açılırken spot fiyattan okunan bir tahmini gösterir; borsa kendi rakamını yayımlayana kadar görünür."
   },
   "onboarding": {
-    "phase": {
-      "ready": "Hazır"
-    },
     "nav": {
       "back": "Geri",
       "begin": "Kuruluma başla",
       "continue": "Devam et",
       "accept": "Kabul et ve devam et",
       "enter": "Pairlens'e gir",
-      "selectHint": "Devam etmek için bir seçenek seç",
       "skip": "Turu atla"
     },
     "welcome": {
-      "eyebrow": "Hoş geldin",
       "title": "Pairlens ile tanış",
-      "sub": "Spot işlemler için yapay zeka destekli terminal: özel, yerel ve tamamen senin. Yaklaşık bir dakikada kuralım.",
-      "label": "Hoş geldin"
+      "sub": "Spot işlemler için yapay zeka destekli terminal: özel, yerel ve tamamen senin. Yaklaşık bir dakikada kuralım."
     },
     "oneTerminal": {
-      "eyebrow": "Neden Pairlens",
       "title": "Tek terminal. Her piyasa.",
-      "sub": "Merkezi ve zincir üstü spot işlemleri yan yana yap; her kurulumu okuyan tek bir yapay zekâ asistanı eşliğinde.",
-      "points": {
-        "0": "Merkezi spot: OKX, Binance, Coinbase",
-        "1": "Zincir üstü DEX takasları, akıllı yönlendirmeli",
-        "2": "ABD hisse senetleri ve ETF'ler"
-      },
-      "label": "Neden Pairlens"
+      "sub": "Merkezi ve zincir üstü spot işlemleri yan yana yap; her kurulumu okuyan tek bir yapay zekâ asistanı eşliğinde."
     },
     "language": {
-      "status": "Dilin ayarlanıyor",
       "title": "Dilini seç",
-      "sub": "Bunu istediğin zaman ayarlardan değiştirebilirsin.",
-      "label": "Dil"
+      "sub": "Bunu istediğin zaman ayarlardan değiştirebilirsin."
     },
     "country": {
-      "status": "Bölgesel yönlendirme ayarlanıyor",
       "title": "Hangi ülkeden işlem yapıyorsun?",
       "sub": "Bazı borsalar bölge kısıtlamalı ya da ayrı bölgesel uç noktalar kullanıyor. Bu seçim bağlayıcılarını doğru olanlara yönlendirir.",
       "searchPlaceholder": "Ülke ara…",
       "noResults": "Aramanla eşleşen ülke yok",
-      "global": "Belirtmek istemiyorum",
-      "globalSub": "Önerilmez: global uç noktaları ve varsayılanları kullanır",
-      "label": "Ülke",
-      "localNote": "Yalnızca bu cihazda saklanır, Pairlens sunucularına asla gönderilmez.",
-      "globalConfirm": {
-        "title": "Konum belirtmeden devam edilsin mi?",
-        "body": "Ülke seçilmediğinde emirler ve piyasa verileri global uç noktaları kullanır. Bölgesel veya coğrafi kısıtlamalı borsalarda özellikler çalışmayabilir ve işlemler gerçekleşmeyebilir. Konumunu ayarlamanı öneririz. Yalnızca bu cihazda saklanır.",
-        "ack": "Konumumu ayarlamamanın sonuçlarını anlıyorum",
-        "cancel": "Ülke seç",
-        "confirm": "Konumsuz devam et"
-      }
+      "localNote": "Yalnızca bu cihazda saklanır, Pairlens sunucularına asla gönderilmez."
     },
     "privacy": {
-      "eyebrow": "Tasarımdan gelen gizlilik",
       "title": "Anahtarların. Cihazın. Nokta.",
       "sub": "Pairlens öncelikle yerel çalışır. Kimlik bilgilerin ve verilerin bu makinede kalır, sunucularımızda asla.",
       "points": {
-        "0": "Anahtarlar ve bakiyeler bu cihazdan asla çıkmaz",
-        "1": "Emanetsiz: Pairlens fonlarını hareket ettiremez",
-        "2": "Başlamak için e-posta veya KYC gerekmez"
+        "1": "Emanetsiz: Pairlens fonlarını hareket ettiremez"
       },
       "scene": {
         "device": "Bu cihazda kalır",
         "servers": "Sunucularımız",
         "never": "asla"
-      },
-      "label": "Gizlilik"
+      }
     },
     "currency": {
-      "status": "Para biriminin ayarlanıyor",
       "title": "Temel para birimini seç",
-      "sub": "Bakiyeler, kâr/zarar ve fiyatlar bu birimde gösterilir.",
-      "label": "Para birimi"
+      "sub": "Bakiyeler, kâr/zarar ve fiyatlar bu birimde gösterilir."
     },
     "routing": {
-      "eyebrow": "Doğrudan yönlendirme",
       "title": "Doğrudan borsalara.",
       "sub": "Zaten kullandığın borsaları bağla. Emirler doğrudan onlara yönlendirilir: aracı yok, emanet yok, emir akışı satışı yok.",
-      "points": {
-        "0": "Emirler doğrudan bağladığın borsalara gönderilir",
-        "1": "Varlıklarının emanetini asla üstlenmeyiz",
-        "2": "Emir akışını asla satmayız"
-      },
       "scene": {
-        "middleman": "Aracı yok",
         "device": "Cihazın"
-      },
-      "label": "Yönlendirme"
+      }
     },
     "copilot": {
-      "eyebrow": "Asistanın",
       "title": "Senin kurallarına göre çalışan bir asistan.",
-      "sub": "Piyasayı senin yerine okur ve çizdiğin sınırları asla aşmaz.",
-      "points": {
-        "0": "Piyasalarındaki sinyalleri izler",
-        "1": "Her kurulumu onaylar, engeller veya işaretler",
-        "2": "Belirlediğin sınırlara saygı gösterir"
-      },
-      "scene": {
-        "guardrail": "risk sınırın"
-      },
-      "label": "Asistan"
+      "sub": "Piyasayı senin yerine okur ve çizdiğin sınırları asla aşmaz."
     },
     "themeStep": {
       "status": "Işık ayarlanıyor",
@@ -826,7 +776,6 @@
       "label": "Tema"
     },
     "legal": {
-      "status": "Başlamadan önce",
       "title": "Onaylanması gereken birkaç şey",
       "sub": "Pairlens, hisse senedi ve kripto işlemleri için bir araçtır. Devam etmek için her maddeyi onayla.",
       "items": {
@@ -839,22 +788,11 @@
         "6": "Pairlens tasarım gereği API anahtarlarımı veya cüzdanlarımı yedeklemez. Yedekleri yalnızca ben tutarım ve Pairlens kaybolan fonları, özellikle kripto cüzdanlarını, kurtaramaz.",
         "7": "Pairlens erken bir önizlemedir (Beta), hatalar içerebilir ve hiçbir garanti veya sorumluluk olmaksızın \"olduğu gibi\" sunulur. Bulduğum sorunları bildireceğim."
       },
-      "hintFirst": "Devam etmek için dördünü de onayla",
-      "hintSecond": "Bitirmek için dördünü de onayla",
-      "firstSet": "İlk grup",
-      "acknowledged": "onaylandı",
-      "label": "Onayla"
+      "acknowledged": "onaylandı"
     },
     "workspaces": {
-      "eyebrow": "Tamamen özelleştirilebilir",
       "title": "Terminalin, senin düzenin.",
-      "sub": "Çalışma alanları tamamen özelleştirilebilir: istediğin deneyimi, istediğin sayıda oluştur; sade bir görünümden tam kapsamlı bir profesyonel panele kadar.",
-      "points": {
-        "0": "Grafikleri, emir defterlerini ve panelleri istediğin gibi düzenle",
-        "1": "İstediğin kadar çalışma alanı oluştur",
-        "2": "Yeni başlayanlar için sade görünümler, profesyoneller için tam kapsamlı masalar"
-      },
-      "label": "Çalışma alanları"
+      "sub": "Çalışma alanları tamamen özelleştirilebilir: istediğin deneyimi, istediğin sayıda oluştur; sade bir görünümden tam kapsamlı bir profesyonel panele kadar."
     },
     "analytics": {
       "status": "Verin, senin kararın",
@@ -871,11 +809,9 @@
         }
       },
       "on": "Paylaşılıyor",
-      "off": "Kapalı",
-      "label": "Analitik"
+      "off": "Kapalı"
     },
     "account": {
-      "status": "Son bir şey",
       "title": "Senkronize tutalım mı?",
       "sub": "İsteğe bağlı: şimdiye kadar gördüğün her şey hesap olmadan da çalışır. Bir hesap, cihazlar arası senkronizasyonu ve topluluk çalışma alanlarını ekler. Anahtarların her zaman bu makinede kalır.",
       "benefits": {
@@ -894,13 +830,9 @@
       },
       "create": "Hesap oluştur",
       "skip": "Atla: her şeyi bu cihazda tut",
-      "signedIn": "{{email}} olarak giriş yapıldı",
-      "label": "Hesap",
-      "otpSendFailed": "OTP gönderilemedi",
-      "signInFailed": "Oturum açılamadı"
+      "signedIn": "{{email}} olarak giriş yapıldı"
     },
     "summary": {
-      "eyebrow": "Hazır",
       "title": "Pairlens'in hazır",
       "sub": "Senin seçimlerine göre kuruldu. Yüzeyin altındaki her şey hazır.",
       "labels": {
@@ -910,13 +842,7 @@
         "theme": "Tema",
         "palette": "Palet",
         "analytics": "Analitik"
-      },
-      "label": "Hazır"
-    },
-    "splash": {
-      "eyebrow": "Aramıza hoş geldin",
-      "title": "Pairlens'e hoş geldin",
-      "sub": "Özel, yerel ve nasıl işlem yaptığına göre ayarlandı. Terminalin hazır."
+      }
     }
   },
   "onchainTrades": {
@@ -1288,42 +1214,6 @@
         "title": "Senin makinen, senin anahtarların",
         "description": "Botlar sunucularımızda değil burada çalışır ve API anahtarların bu bilgisayardan hiç çıkmaz. Pairlens açık kalsın, bilgisayar uykuya geçmesin; durmasını istediğin an istediğin botu kapat."
       }
-    },
-    "scenes": {
-      "topMover": "En çok hareket eden · {{pair}} {{delta}}",
-      "watchlistCount": "İzleme listesi · {{count}}",
-      "signalBreakout": "Breakout",
-      "signalPullbackForming": "Pullback oluşuyor",
-      "onClose": "kapanışta",
-      "crossedAbovePrice": "{{price}} üzerine çıktı",
-      "conditionCrossesAbove": "yukarı keser",
-      "notifyMeDesktopInApp": "Beni bilgilendirin: masaüstü + uygulama içi",
-      "nodeTrigger": "Tetikleyici",
-      "nodeSignalLabel": "Sinyal: {{signal}}",
-      "nodeCondition": "Koşul",
-      "nodeVolumeAboveAvg": "Hacim > ortalama",
-      "nodeAction": "Eylem",
-      "nodeAlertAndJournal": "Uyarı + günlük",
-      "runBreakoutWatcher": "Breakout izleyicisi",
-      "runDcaBuyer": "DCA alıcısı",
-      "runStopLossGuard": "Stop-loss bekçisi",
-      "ranAt": "{{time}} · çalıştı",
-      "runsLocally": "Yerelde çalışır",
-      "storedOnDevice": "Bu cihazda saklanır, sunucularımızda asla",
-      "osKeychain": "Sistem anahtarlığı",
-      "pluginKindMarketData": "Piyasa verisi",
-      "pluginKindTheme": "Tema",
-      "pluginKindAutomation": "Otomasyon",
-      "sandboxedByDefault": "Varsayılan olarak korumalı alanda",
-      "signedVerified": "İmzalı ve doğrulanmış",
-      "networkAccessApproveHost": "Ağ erişimi: her sunucuyu sen onaylarsın",
-      "copiedToWorkspaces": "Çalışma alanlarınıza kopyalandı",
-      "statNet": "Net",
-      "statMaxDd": "Maks. DD",
-      "sameCodeGoesLive": "Aynı kod canlıya geçer",
-      "runsOnYourMachine": "Cihazınızda çalışır, uyanık tutun",
-      "botMeanReversion": "Ortalamaya Dönüş",
-      "chainWallet": "{{chain}} cüzdanı"
     }
   },
   "common": {
@@ -1352,7 +1242,6 @@
     "ordersLockedRiskLimit": "Bir risk sınırı ihlali nedeniyle emirler kilitlendi. Ayarlar > Risk Yönetimi bölümünden kilidi açın.",
     "buyOrdersLockedRiskLimit": "Bir risk sınırı ihlali nedeniyle alış emirleri kilitlendi. Ayarlar > Risk Yönetimi bölümünden kilidi açın.",
     "positionSizeExceeded": "Emir risk sınırı tarafından engellendi: pozisyon, portföyünüzün %{{ratioPct}}'i olup %{{maxPositionSize}} olan maksimumunuzu aşıyor. Ayarlar > Risk Yönetimi bölümünden düzenleyin.",
-    "startFromTemplate": "Bir şablondan başla",
     "chips": {
       "osNotification": "Sistem Bildirimi",
       "toastPlusOs": "Toast + Sistem",
@@ -1600,7 +1489,6 @@
       "official": "Pairlens Resmi Kayıt Defteri",
       "recommended": "Önerilen",
       "custom": "Özel kayıt defteri",
-      "thirdPartyWarningTitle": "Üçüncü taraf kayıt defteri uyarısı",
       "thirdPartyWarningDescription": "Üçüncü taraf kayıt defterleri Pairlens tarafından doğrulanmaz. Doğrulanmamış kaynaklardan gelen eklentiler güvensiz veya kötü amaçlı kod içerebilir. Yalnızca güvendiğin kayıt defterlerini kullan.",
       "thirdPartyAcknowledge": "Üçüncü taraf kayıt defterlerinin doğrulanmamış eklentiler içerebileceğini anlıyorum ve riskleri kabul ediyorum.",
       "invalidUrl": "Lütfen geçerli bir URL girin (ör. https://registry.example.com).",
@@ -1697,16 +1585,6 @@
       "title": "Görüntüleme Para Birimi",
       "description": "Portföy değerlerini ve bakiyeleri görüntülemek için kullanılacak para birimini seç."
     },
-    "connection": {
-      "title": "Piyasa Verisi Bağlantısı",
-      "description": "Piyasa verisi, kurulu bağlayıcı eklentiler aracılığıyla doğrudan borsalardan akar, aracı sunucu yok.",
-      "status": {
-        "connected": "Bağlı",
-        "connecting": "Bağlanıyor…",
-        "disconnected": "Bağlantı kesildi",
-        "error": "Bağlantı hatası"
-      }
-    },
     "region": {
       "title": "Ülke",
       "description": "Piyasa bağlayıcılarının API isteklerini doğru bölgesel uç noktaya yönlendirmesi için ülkeni seç. Her borsa eklentisi konumuna göre en iyi sunucuyu belirler.",
@@ -1723,9 +1601,7 @@
       "unlockOrders": "Emirlerin Kilidini Aç",
       "riskLimits": "Risk Sınırları",
       "riskLimitsDescription": "Eşikleri belirle ve her sınır aşıldığında ne olacağını seç.",
-      "maxDailyLoss": "Maksimum günlük kayıp (%)",
       "maxDailyLossDescription": "Sıfırlama penceresi içinde kabul edilebilir maksimum kayıp yüzdesi.",
-      "maxPositionSize": "Maksimum pozisyon büyüklüğü (%)",
       "maxPositionSizeDescription": "Portföyün yüzdesi olarak tek bir pozisyon için maksimum büyüklük.",
       "maxDailyTrades": "Maksimum işlem",
       "maxDailyTradesDescription": "Sıfırlama penceresi içinde izin verilen maksimum işlem sayısı.",
@@ -1740,7 +1616,6 @@
       "intervalDaily": "Günlük",
       "intervalWeekly": "Haftalık",
       "timeRemaining": "{{time}} içinde sıfırlanır",
-      "currentState": "Mevcut Pencere",
       "dailyPnl": "Kâr/Zarar",
       "dailyTradeCount": "İşlemler",
       "windowStart": "Pencere başlangıcı",
@@ -1818,7 +1693,6 @@
       "recording": "Bir tuş birleşimine bas",
       "stopRecording": "Durdur",
       "unbound": "Atanmadı",
-      "customized": "Özel",
       "conflictsTitle": "Kısayol çakışmaları",
       "conflictsDescription": "Bu birleşimler birden fazla komuta atanmış. Yalnızca listedeki ilki çalışır.",
       "conflictWith": "Şuna da atanmış: {{commands}}",
@@ -1942,7 +1816,6 @@
       "protectsBrowser": "Bu sürüm parola kontrolünü tarayıcı deposunda tutar. Site verilerini temizlemek kilidi kaldırır. Bunun asıl yeri masaüstü uygulamasıdır.",
       "lockNowTitle": "Şimdi kilitle",
       "lockNowDescription": "Ayarları kapat ve terminali hemen kilitle.",
-      "lockNow": "Kilitle",
       "resetButton": "Sıfırla ve sil",
       "resetConfirmTitle": "Bu cihaz silinsin mi?",
       "resetConfirmBody": "Bu, bu bilgisayardaki tüm borsa API anahtarlarını, cüzdan anahtarlarını, çalışma alanlarını, grafik düzenlerini ve sohbetleri siler. Geri alınamaz ve parola kurtarma yoktur. Oturum açtıysan buluta eşitlenen ayarlar tekrar giriş yapınca geri gelir. API ve cüzdan anahtarları asla, çünkü sadece burada tutulur.",
@@ -2279,15 +2152,12 @@
       "local": "Anahtarlar bu cihazda kalır",
       "optional": "Her zaman isteğe bağlı"
     },
-    "codeSent": "Kod {{email}} adresine gönderildi. Gelen kutunu kontrol et.",
     "verifyDescription": "Gönderilen doğrulama kodunu gir",
     "wrongEmail": "Yanlış e-posta mı?",
     "changeIt": "Değiştir",
     "resendCode": "Kodu tekrar gönder",
     "resendCodeTimer": "Kodu tekrar gönder ({{seconds}}s)",
     "signingIn": "Giriş yapılıyor...",
-    "codeRequired": "Kod gerekli",
-    "emailRequired": "E-posta gerekli",
     "dialogDescription": "Bu özelliğe erişmek için giriş yap",
     "emailPlaceholder": "you@example.com",
     "check": {
@@ -2338,7 +2208,6 @@
     "title": "Yapay zekâ asistanı",
     "buildWithAi": "Yapay zekâ ile oluştur",
     "buildWithAiHint": "Anlat, asistan yazsın",
-    "recommended": "Önerilen",
     "questionHint": "Birini seç ya da kendi yanıtını aşağıya yaz.",
     "questionHintOpen": "Yanıtını aşağıya yaz.",
     "youAnswered": "Seçtiğin: {{answer}}",
@@ -2463,8 +2332,6 @@
       "technical": "Teknik",
       "technicalDescription": "Veri odaklı, minimum yorum"
     },
-    "orderTypeMarket": "Market",
-    "orderTypeLimit": "Limit",
     "orderPlacedPaper": "Kağıt emir verildi",
     "orderPlaced": "Emir verildi",
     "autoApprovedNote": "Otomatik onaylandı ({{mode}} · bir daha sorma açık)",
@@ -2717,7 +2584,6 @@
   },
   "botsPage": {
     "loading": "Botlar yükleniyor…",
-    "summary": "{{total}} kurulu · {{running}} açık",
     "sidebarTitle": "Botlar",
     "sidebarEmpty": "Henüz bot yok.",
     "botActions": "Bot eylemleri",
@@ -2740,7 +2606,6 @@
     "templateRsiReversion": "Aşırı satım geri çekilmelerini alır, ama yalnızca fiyat uzun trendin üstünde kaldığı sürece.",
     "templateBreakout": "Hacimle doğrulanan kanal kırılımında girer ve hareketi takip eden stopla sürer.",
     "templateFailed": "Strateji hazırlanamadı",
-    "pickBot": "Açmak için soldan bir bot seç.",
     "modePaper": "Kağıt",
     "modeLive": "Gerçek",
     "statusRunning": "Çalışıyor",
@@ -2748,16 +2613,11 @@
     "statusStopped": "Durduruldu",
     "statusError": "Hata",
     "statusHalted": "Bir sınır durdurdu",
-    "position": "Pozisyon",
     "flat": "Pozisyonsuz",
     "sideLong": "Uzun",
     "sideShort": "Kısa",
-    "unrealized": "Gerçekleşmemiş",
     "realized": "Gerçekleşmiş",
-    "lastBar": "Son mum",
-    "lastPrice": "Son fiyat",
     "venue": "Borsa",
-    "strategyLabel": "Strateji",
     "editStrategyHint": "{{name}} betiğini çalışma tezgâhında aç",
     "timeframe": "Zaman dilimi",
     "scriptMissing": "Betik bulunamadı",
@@ -2768,20 +2628,13 @@
     "toggleAria": "{{name}} botunu aç veya kapat",
     "tabTrades": "İşlemler",
     "tabEvents": "Olaylar",
-    "tabSettings": "Ayarlar",
     "chartPnlTitle": "Gerçekleşmiş kâr/zarar",
-    "chartPnlSeries": "Gerçekleşmiş",
     "chartPnlEmpty": "Henüz gerçekleşmiş bir şey yok. Her işlem kapandıkça birikimli toplam burada çizilir.",
     "chartVolumeTitle": "İşlem hacmi",
-    "chartVolumeSeries": "Hacim",
     "chartVolumeEmpty": "Henüz gerçekleşen emir yok. Burada botun döndürdüğü kote cinsinden değer izlenir, hem girişler hem çıkışlar.",
     "chartTradesTitle": "Günlük işlem",
-    "chartTradesSeries": "İşlemler",
     "chartTradesEmpty": "Henüz kapanmış işlem yok. Her çubuk o gün kapanan işlemleri sayar.",
-    "summaryClosed": "Kapanan",
     "summaryOpen": "{{open}} açık",
-    "summaryWinRate": "Kazanma oranı",
-    "summaryWinLoss": "{{wins}}K · {{losses}}Z",
     "summaryVolume": "İşlem hacmi",
     "summaryAverage": "Ort. kâr/zarar",
     "summaryBest": "En iyi",
@@ -2801,43 +2654,27 @@
     "eventDetail": "Ayrıntı",
     "liveTrading": "Gerçek işlem",
     "liveTradingHint": "Gerçekleşmeleri simüle etmek yerine gerçek emirleri borsaya gönderir. Bunu kapatmak botu durdurur.",
-    "paramsTitle": "Strateji girdileri",
     "deleteTitle": "Bu bot silinsin mi?",
     "deleteDescription": "Bu, \"{{name}}\" botunu işlem kaydı ve olay günlüğüyle birlikte kalıcı olarak siler. Borsada tuttuğu pozisyona dokunulmaz.",
-    "createTitle": "Yeni bot",
     "createBot": "Bot oluştur",
-    "back": "Geri",
-    "next": "İleri",
-    "stepProgress": "Adım {{current}}/{{total}}: {{title}}",
-    "strategyIntro": "Bot bir strateji betiği çalıştırır: ne zaman girip ne zaman çıkılacağını bildiren Python kodu. Başlamak için aşağıdan hazır bir strateji seç; kodu senindir, istediğin an açıp düzenleyebilirsin.",
-    "stepStrategy": "Strateji",
-    "stepMarket": "Piyasa",
     "stepSizing": "Büyüklük",
     "stepGuards": "Sınırlar",
     "allowsShort": "Kısa satış",
     "groupStrategies": "Stratejilerin",
     "groupTemplates": "Hazır stratejiler",
     "groupUndeployable": "Henüz bot olarak çalışmaz",
-    "writeYourOwn": "Python ile kendi stratejini yaz",
     "reasonIndicator": "Gösterge: bot olarak çalışması için strategy(...) meta'sı gerekir",
     "reasonNotRun": "Henüz çalıştırılmadı: Göstergeler ve Stratejiler'de aç ve bir kez çalıştır",
     "openIndicators": "Göstergeler ve Stratejiler'i aç",
-    "marketHint": "Bot, bu paritenin bu zaman dilimindeki kapanmış mumları üzerinde değerlendirme yapar.",
     "sizingKind": "Giriş büyüklüğü ölçütü",
     "sizingPercentEquity": "Özsermayenin yüzdesi",
     "sizingFixedQuote": "Sabit kote tutarı",
     "sizingFixedBase": "Sabit baz miktarı",
-    "sizingValuePercent": "Giriş başına yüzde",
-    "sizingValueAmount": "Giriş başına tutar",
     "sizingHint": "Strateji bir giriş sinyali verdiğinde botun ne kadarını riske attığı.",
-    "guardsDescription": "Stratejinin dışında uygulanan sınırlar. Sınır istemiyorsan alanı boş bırak.",
-    "guardDailyLoss": "Günlük kayıp sınırı (%)",
     "guardDailyLossHint": "Bugünün gerçekleşmiş zararı özsermayenin bu oranına ulaştığında botu durdurur.",
     "guardTradeCap": "Günlük maks. işlem",
     "guardTradeCapHint": "Son 24 saat içinde bu kadar giriş yapıldıktan sonra botu durdurur.",
-    "guardPositionCap": "Maks. pozisyon (kote)",
     "guardPositionCapHint": "Bu nominal tutarın üzerinde pozisyon tutulmaz.",
-    "guardCooldown": "Bekleme mumu",
     "guardCooldownHint": "Zararla çıkıştan sonra yeniden girmeden önce bu kadar kapanmış mum bekler.",
     "guardLossStreak": "Maks. üst üste zarar",
     "guardLossStreakHint": "Üst üste bu kadar zararlı işlemden sonra botu durdurur.",
@@ -2859,7 +2696,6 @@
     "kindIndicator": "Gösterge",
     "kindStrategy": "Strateji",
     "deployAsBot": "Bot olarak kur",
-    "kindDraft": "Taslak",
     "templatesIndicators": "Gösterge şablonları",
     "templatesStrategies": "Strateji şablonları: bot olarak çalışabilir",
     "strategyBadgeHint": "Giriş ve çıkışları tanımlar; geriye dönük test edilebilir ve bot olarak kurulabilir.",
@@ -2867,7 +2703,6 @@
     "startFromScratch": "Sıfırdan başla",
     "blankName": "Yeni Betik",
     "sidebarEmpty": "Henüz betik yok: sıfırdan ya da bir şablondan başla",
-    "entryFile": "giriş",
     "entryFileHint": "Giriş modülü: meta ve compute(ctx) tanımlar",
     "fileActions": "{{file}} eylemleri",
     "newFile": "Yeni dosya",
@@ -2899,20 +2734,11 @@
     "deleteBotsDone_other": "Strateji ve {{count}} bot silindi.",
     "cancel": "İptal",
     "save": "Kaydet",
-    "format": "Biçimlendir",
     "formatHint": "Dosyayı black ile biçimlendir",
     "unsaved": "Kaydedilmedi",
     "run": "Çalıştır",
     "running": "Çalışıyor…",
-    "rerun": "Yeniden çalıştır",
     "market": "Piyasa",
-    "pair": "Parite",
-    "pairBase": "Baz varlık",
-    "pairQuote": "Kote varlık",
-    "pairBaseSearch": "Varlık ara…",
-    "pairNoMatches": "Varlık bulunamadı",
-    "pairManual": "Pariteyi elle yaz",
-    "pairPickerBack": "Listeden seç",
     "timeframe": "Zaman dilimi",
     "paramsReset": "Varsayılanlara sıfırla",
     "dataWindow": "Veri penceresi",
@@ -2927,8 +2753,6 @@
     "noCandles": "{{market}} üzerinde {{pair}} için mum verisi döndürülmedi",
     "previewEmptyTitle": "Önizlemek için çalıştır",
     "previewEmptyDescription": "Canlı grafikte görmek için betiği çalıştır. İlk çalıştırma Python çalışma zamanını başlatır, birkaç saniye sürer.",
-    "metaPaneOverlay": "Bindirme",
-    "metaPaneSeparate": "Alt panel",
     "metaMinBars": "min {{count}} mum",
     "metaInputs": "Girdiler",
     "metaSeries": "Seriler",
@@ -2938,7 +2762,6 @@
     "metaFills": "{{count}} dolgu",
     "metaAlerts": "{{count}} uyarı",
     "metaRequests": "{{count}} veri isteği",
-    "metaStrategy": "Strateji",
     "backtest": "Geriye dönük test",
     "backtestNetProfit": "Net kâr",
     "backtestBuyHold": "Al ve tut",
@@ -2980,7 +2803,6 @@
     "templateSupertrend": "Trendle birlikte renk değiştiren ve mumun üzerine giriş işaretleri basan bir çizgi.",
     "templateHtf": "Herhangi bir zaman diliminde çizilen günlük EMA; üst mum kapanana kadar sabit tutulur.",
     "emptyFootnote": "Python tarayıcında yerel olarak çalışır: kodun bu makineden hiç çıkmaz. Bir strateji betiği bir kez çalıştığı anda bot olarak kurulabilir.",
-    "pickScript": "Açmak için soldan bir betik seç.",
     "versionHistory": "Sürüm geçmişi",
     "versionHistoryDescription": "Her değişiklik, dosyaların üzerine yazmadan önce anlık görüntüsünü alır; böylece üzerine yazdığın hiçbir şey gerçekten kaybolmaz.",
     "versionHistoryEmpty": "Henüz sürüm yok. Bir sonraki kaydetmede mevcut dosyaların anlık görüntüsü önce alınır.",
@@ -3071,9 +2893,7 @@
   "indicators": {
     "searchPlaceholder": "Gösterge ara...",
     "noResults": "Gösterge bulunamadı.",
-    "activeHeading": "Aktif",
     "picker": {
-      "clear": "Temizle",
       "clearAll": "Tümünü temizle",
       "filterAll": "Tümü",
       "filterOverlay": "Bindirme",
@@ -3582,7 +3402,6 @@
     "aiResearch": "Yapay Zeka ve Araştırma"
   },
   "addPaneDialog": {
-    "desktopOnly": "Yalnızca Masaüstü",
     "sampleData": "Örnek veri, canlı panel değil.",
     "alreadyOnBoard": "Bu çalışma alanında zaten var.",
     "desktopOnlyDetail": "Yalnızca masaüstü uygulamasında çalışır.",
@@ -3652,8 +3471,6 @@
       "walletMissingDescription": "Bu panel bağlı cüzdanınızla çalışır. Bir tane bağlayın; pozisyonları, ücretleri ve transferleri burada görünür.",
       "walletSealedDescription": "Cüzdan anahtarınız kilitli kasada. Kilidini açın, bu panel o cüzdan için okuyup imzalayabilsin.",
       "connectAction": "{{venue}} bağla",
-      "compactMissingDescription": "Bir kez bağlayın, bu panel dolsun. Anahtar bu cihazda kalır.",
-      "compactSealedDescription": "{{venue}} anahtarların kilitli kasada.",
       "compactConnectAction": "Bağla"
     },
     "paneTransition": {
@@ -3739,8 +3556,6 @@
     "dex": "DEX",
     "stocks": "Hisse",
     "prediction": "Olay",
-    "binary": "İkili",
-    "multiOutcome": "Çok sonuçlu",
     "spotDescription": "Varlığın kendisini bir borsadan alırsın. Aldığın şey senindir ve emir gerçekleşir gerçekleşmez takas olur.",
     "perpDescription": "Fiyat üzerine kaldıraçlı, vadesi olmayan bir sözleşme. Uzun ve kısa taraflar spota yakın tutmak için birbirine fonlama öder.",
     "dexDescription": "Bir likidite havuzuna karşı takas; imzayı kendi cüzdanın atar. Hangi zincirde olduğu da işlem ettiğin şeyin parçasıdır.",
@@ -3754,17 +3569,12 @@
   "pluginStore": {
     "registryOffline": "Eklenti kayıt defteri çevrimdışı. Yalnızca kurulu eklentiler gösteriliyor.",
     "activated": "Etkinleştirildi",
-    "deactivated": "Devre dışı bırakıldı",
     "operationFailed": "İşlem başarısız oldu",
     "activatedWithConfig": "Yeni yapılandırmayla etkinleştirildi",
     "activationFailed": "Etkinleştirme başarısız oldu",
     "desktopOnly": "Yalnızca Masaüstü",
-    "browserOnly": "Yalnızca Tarayıcı",
-    "platformIncompatible": "Bu eklenti {{badge}} ve burada etkinleştirilemez.",
-    "showMore": "Tümünü göster",
     "importPlugin": "Eklenti içe aktar",
     "openFolder": "Klasörü aç",
-    "myPlugins": "Eklentilerim",
     "disableCoreTitle": "Çekirdek platform devre dışı bırakılsın mı?",
     "disableCoreDescription": "Pairlens Core; grafiği, emir defterini, piyasaları ve çoğu yerleşik paneli sağlar. Devre dışı bırakmak bu panelleri gizler ve sen yeniden etkinleştirene kadar terminali neredeyse boş bırakır. Devam edilsin mi?",
     "disableAnyway": "Yine de devre dışı bırak",
@@ -3773,62 +3583,37 @@
     "buildStepScaffold": "Yeni bir eklenti iskeleti oluştur",
     "buildStepBuild": "Derle ve paketle",
     "buildStepInstall": "Kur",
-    "applied": "Uygulandı",
     "applyTheme": "Temayı uygula",
-    "themeActions": "Tema işlemleri",
     "useDefaultTheme": "Varsayılan temayı kullan",
     "author": "Yazar",
     "backToStore": "Mağaza",
-    "capabilities": "Yetenekler",
     "category": "Kategori",
-    "communityBadge": "Topluluk",
     "communityFullTrustBlocked": "Topluluk eklentileri her zaman korumalı alanda çalışır. \"{{name}}\" ana uygulama ayrıcalıkları gerektirdiğinden kurulamaz.",
     "communityMaintainer": "Bakımını yapan",
     "communityNotice": "Topluluk eklentisi: harici bir geliştirici tarafından yapıldı. Yayınlanmadan önce otomatik kontrollerden geçti ve kodu GitHub'da herkesin inceleyebileceği şekilde açık. Her zaman eklenti korumalı alanı içinde çalışır: yalnızca beyan ettiği ağ ana bilgisayarlarına ulaşabilir ve borsa anahtarlarını, cüzdanlarını asla okuyamaz veya işlem yapamaz.",
     "communityViewSource": "Kaynağı görüntüle",
     "configuration": "Yapılandırma",
-    "curated": "Bu hafta seçildi",
-    "darkMode": "Koyu",
     "details": "Ayrıntılar",
-    "detailsHeading": "Ayrıntılar",
-    "disable": "Devre dışı bırak",
-    "editorsPicks": "Editör seçimleri",
     "homepage": "Ana sayfa",
     "install": "Kur",
     "installFromUrl": "URL'den kur",
-    "installed": "Kurulu Eklentiler",
-    "installedActive": "Kurulu ve aktif",
-    "installedDescription": "Kurulu eklentilerini yönet. Etkinleştir, devre dışı bırak, yapılandır veya kaldır. İçe aktarmak için bir .zip eklentisini buraya bırak.",
     "installedLabel": "Kurulu",
     "installedToast": "Kuruldu ve etkinleştirildi",
     "installing": "Kuruluyor…",
     "installs": "Kurulumlar",
-    "lightMode": "Açık",
     "managePlugin": "Eklentiyi yönet",
-    "networkAccess": "Ağ erişimi",
     "noInstalledPlugins": "Kurulu eklenti yok.",
     "noMatches": "Aramanla eşleşen eklenti yok",
     "noNetworkAccess": "Harici ağ erişimi yok. Tamamen cihaz üzerinde çalışır.",
     "overview": "Genel Bakış",
     "palette": "Palet",
-    "panels": "Dahil edilen paneller",
-    "permissions": "İzinler",
     "preview": "Önizleme",
     "resetToDefaults": "Varsayılanlara sıfırla",
     "saveActivate": "Kaydet ve Etkinleştir",
     "size": "Boyut",
-    "spotlight": "Öne çıkan",
     "themeAppliedToast": "Tema uygulandı",
-    "themePreview": {
-      "amount": "Miktar",
-      "buy": "Al",
-      "close": "Pozisyonu kapat",
-      "sell": "Sat",
-      "spot": "Spot"
-    },
     "tier": "Katman",
     "uninstall": "Kaldır",
-    "uninstalled": "Kaldırıldı",
     "uninstalledToast": "Kaldırıldı",
     "uninstallRefusedCore": "Pairlens Core kaldırılamaz. O olmadan terminalde hiçbir panel kalmaz.",
     "updateReactivate": "Güncelle ve Yeniden Etkinleştir",
@@ -3870,12 +3655,10 @@
     "loadPluginFailedToast": "Eklenti yüklenemedi: {{error}}",
     "importFailedToast": "Eklenti içe aktarılamadı: {{error}}",
     "fieldRequired": "{{label}} zorunludur",
-    "configSaved": "Yapılandırma kaydedildi",
     "configurationFailed": "Yapılandırma başarısız oldu",
     "needsFullTrustToRun": "Çalışması için tam güven gerekir",
     "pendingTrustDescription": "Arayüz sağlıyor ve sandbox içinde çalışamıyor. Etkinleştirmek için tam güven verin ya da kaldırın.",
     "remove": "Kaldır",
-    "groupProvidersExtensions": "Sağlayıcılar ve Uzantılar",
     "uninstallPluginTitle": "Eklentiyi Kaldır",
     "uninstallPluginDescription": "Bu, eklentiyi bu cihazdan kaldıracak. Eklentinin sağladığı paneller kurtarma yer tutucusu gösterecek, uygulanmış bir tema ise paleti geri verecek. Eklentiyi istediğin zaman Plugin Store'dan yeniden kurabilirsin.",
     "resetDefaultsTitle": "Varsayılanlara Sıfırla",
@@ -3886,81 +3669,24 @@
     "unverifiedPluginTitle": "Doğrulanmamış Eklenti",
     "unverifiedPluginBody": "Manuel olarak kurulan eklentiler güvenlik açısından incelenmemiştir. Yalnızca güvendiğin kaynaklardan eklenti kur.",
     "installAnyway": "Yine de Kur",
-    "sourceBuiltIn": "Yerleşik",
-    "sourceRegistry": "Kayıt Defteri",
-    "sourceUrl": "URL",
-    "sourceLocal": "Yerel",
     "fullTrustGrantedRestartToast": "Tam güven verildi: bu eklentiyi ana uygulamada çalıştırmak için yeniden başlatın",
     "sandboxedRestartToast": "Eklenti sandbox içinde çalışacak: uygulamak için yeniden başlatın",
-    "requiresFullTrustTitle": "Bu eklenti arayüz sağlıyor ve tam güvenle çalışmalıdır.",
     "trustBadgeFullRequired": "Tam güven (zorunlu)",
     "trustBadgeFull": "Tam güven",
     "trustBadgeSandboxed": "Sandbox'ta",
     "panelCount_one": "{{count}} panel",
     "panelCount_other": "{{count}} panel",
-    "update": "Güncelle",
     "revokeFullTrustAria": "{{name}} için tam güveni geri al",
     "grantFullTrustAria": "{{name}} için tam güven ver",
     "fullTrustActiveTitle": "Tam güven: ana uygulamada çalışır. Sandbox'a almak için tıklayın.",
     "sandboxedTitle": "Sandbox: izole edilmiş worker, ağ yalnızca beyan edilen sunuculara sınırlı. Tam güven vermek için tıklayın.",
-    "configureAria": "{{name}} yapılandır",
     "toggleAria": "{{name}} değiştir",
     "capabilityProvidersTitle": "Yetenek Sağlayıcıları",
-    "capabilityProvidersDescription": "Her terminal özelliği bir yetenek talep eder ve etkinleştirilmiş, en yüksek önceliğe sahip eklenti bunu otomatik olarak sağlar. Otomatik seçimi geçersiz kılmak için belirli bir eklenti seçin.",
     "resetAllOverrides": "Tüm geçersiz kılmaları sıfırla",
-    "noProviderInstalled": "Kurulu hiçbir eklenti bunu sağlamıyor",
     "browseStore": "Mağazaya göz at",
-    "installedNeedsKeySingle": "Kuruldu: API anahtarı gerekiyor",
-    "installedNeedsKeyPlural": "{{count}} kuruldu: hepsi API anahtarı gerektiriyor",
-    "installedDisabledSingle": "1 eklenti kurulu ama devre dışı",
-    "installedDisabledPlural": "{{count}} eklenti kurulu, hepsi devre dışı",
-    "manage": "Yönet",
-    "pinnedActiveNote": "Sabitlendi: otomatik sırayı geçersiz kılar",
-    "pinnedInactiveNote": "Sabitlenen eklenti devre dışı: otomatik sıra uygulanır",
-    "autoOrderLabel": "Otomatik sıra: {{chain}}",
-    "chainMore_one": "{{chain}} +{{count}} tane daha",
-    "chainMore_other": "{{chain}} +{{count}} tane daha",
     "resolvedPerMarket": "Piyasaya göre belirlenir",
-    "marketOverrides": "Piyasa geçersiz kılmaları",
-    "pinnedCountBadge_one": "{{count}} sabitlendi",
-    "pinnedCountBadge_other": "{{count}} sabitlendi",
     "automatic": "Otomatik",
-    "disabledHint": "devre dışı",
-    "notInstalled": "{{id}} (kurulu değil)",
-    "saveOverrideFailed": "Sağlayıcı geçersiz kılma kaydedilemedi",
-    "removeOverrideFailed": "Sağlayıcı geçersiz kılma kaldırılamadı",
-    "resetOverridesFailed": "Geçersiz kılmalar sıfırlanamadı",
-    "marketConnectorsTitle": "Piyasa Bağlayıcıları",
-    "marketConnectorsDescription": "Piyasa bağlayıcıları canlı fiyat verilerini ve emir defterlerini akış olarak sağlar ve borsa API'leri üzerinden doğrudan işlem yapmayı mümkün kılar. Kullanmak istediğin borsaları etkinleştir.",
-    "activeCountBadge": "{{active}}/{{total}} etkin",
-    "connected": "Bağlandı",
-    "disabledStatus": "Devre Dışı",
-    "readAndTrade": "Okuma + İşlem",
-    "readOnly": "Yalnızca Okuma",
     "noConnectorsInstalled": "Kurulu piyasa bağlayıcısı eklentisi yok.",
-    "moreConnectors": "Daha Fazla Bağlayıcı",
-    "fromPluginStore": "Plugin Store'dan",
-    "versionAuthor": "v{{version}} · {{author}}",
-    "learnMore": "Daha fazla bilgi",
-    "enabledToast": "{{name}} etkinleştirildi",
-    "disabledToast": "{{name}} devre dışı bırakıldı",
-    "enableFailedShort": "Etkinleştirilemedi",
-    "disableFailedShort": "Devre dışı bırakılamadı",
-    "domain": {
-      "marketData": "Piyasa Verileri",
-      "trading": "İşlem",
-      "wallet": "Cüzdan",
-      "signals": "Sinyaller",
-      "ai": "AI"
-    },
-    "byAuthor": "{{author}} tarafından",
-    "installsCount_one": "{{formattedCount}} kurulum",
-    "installsCount_other": "{{formattedCount}} kurulum",
-    "panelsCount": "Paneller ({{count}})",
-    "inactive": "Devre Dışı",
-    "previousSlide": "Önceki",
-    "nextSlide": "Sonraki",
-    "goToSlide": "{{n}}. slayta git",
     "copyCommand": "Komutu kopyala",
     "apiKeyRequiredHint": "API anahtarı gerekli",
     "setupRequiredHint": "Kurulum gerekli",
@@ -4332,12 +4058,9 @@
       "mismatch": "{{name}} onayladığınızdan fazlasını istiyor, bu yüzden yüklenmedi. Yeni isteği incelemek için tekrar yükleyin."
     },
     "permissionsReview": {
-      "badge": "İnceleme gerekli",
       "button": "Erişimi incele",
       "approvedToast": "Erişime izin verildi. Uygulamak için yeniden başlatın."
-    },
-    "page": {},
-    "wall": {}
+    }
   },
   "remotePanel": {
     "badge": "Eklenti",
@@ -4558,39 +4281,23 @@
     "pageTitle": "Hesaplar",
     "connect": "Hesap Bağla",
     "connectAccountTitle": "Bir hesap bağla",
-    "connectAccountDesc": "Bağlanacak hesap türünü seç. Her şey yerel olarak bu cihazda saklanır.",
     "typeExchange": "Kripto Borsası",
     "typeExchangeDesc": "Binance veya OKX gibi bir API anahtarıyla bağlanan merkezi bir borsa. Fonların borsada kalır.",
     "typeCrypto": "Kripto Cüzdanı",
     "typeCryptoDesc": "Merkeziyetsiz borsalar üzerinden zincir üstü işlem yapmak için bir özel anahtar içe aktar.",
     "typeBroker": "Aracı Kurum",
     "typeBrokerDesc": "Hisse senedi işlemleri için Alpaca gibi bir aracı kurum bağla.",
-    "broker": "Aracı kurum",
     "connectBroker": "Aracı Kurum Bağla",
     "selectBroker": "Bağlanacak aracı kurumu seç",
-    "brokerAccountsTitle": "Aracı Kurumlar",
-    "brokerAccountsDesc": "API anahtarıyla bağlanan aracı kurum hesapları (Alpaca…). Kağıt üzerinde veya gerçek fonlarla ABD hisse senedi ve ETF işlemi yap.",
-    "noBrokerAccounts": "Henüz bağlı aracı kurum yok",
-    "noBrokerAccountsDesc": "Hisse senedi işlemi yapmak için bir aracı kurum hesabı bağla. Alpaca dakikalar içinde ücretsiz kağıt üzerinde işlem anahtarları sunar.",
     "comingSoon": "Yakında",
-    "exchangeAccountsTitle": "Kripto Borsaları",
-    "exchangeAccountsDesc": "API anahtarıyla bağlanan merkezi borsa hesapları (Binance, OKX…). Fonların borsada kalır.",
-    "cryptoWalletsTitle": "Kripto Cüzdanları",
-    "cryptoWalletsDesc": "Merkeziyetsiz borsalar üzerinden zincir üstü işlem yapmak için özel anahtarlar.",
     "addWallet": "Cüzdan Ekle",
-    "noExchangeAccounts": "Henüz bağlı kripto borsası yok",
     "noExchangeAccountsDesc": "Kağıt üzerinde veya gerçek fonlarla işlem yapmak için merkezi bir borsa bağla.",
-    "noCryptoWallets": "Henüz kripto cüzdanı yok",
-    "noCryptoWalletsDesc": "DEX'ler üzerinden zincir üstü işlem yapmak için bir cüzdan özel anahtarı içe aktar.",
     "noConnectors": "Kullanılabilir borsa bağlayıcısı yok",
     "noConnectorsDesc": "Borsa hesapları bağlamak için bir piyasa bağlayıcı eklentisi kur.",
     "connectExchange": "Borsa Bağla",
     "selectExchange": "Bağlanacak borsayı seç",
     "chooseMode": "İşlem modunu seç",
-    "enterCredentials": "API kimlik bilgilerini gir",
     "exchange": "Borsa",
-    "mode": "Mod",
-    "credentials": "Kimlik bilgileri",
     "paper": "Kağıt",
     "paperDescription": "Demo ortamı, gerçek fon yok",
     "live": "Gerçek",
@@ -4599,13 +4306,11 @@
     "cancel": "İptal",
     "back": "Geri",
     "saveApiKey": "API Anahtarını Kaydet",
-    "saving": "Kaydediliyor...",
     "storedSecurely": "Yalnızca cihazında güvenli şekilde saklanır",
     "storedSecurelyDetail": "Tüm kimlik bilgileri, bunları depolamada şifreleyen işletim sistemi anahtarlığı (macOS Anahtarlığı, Windows Kimlik Bilgisi Yöneticisi veya Linux Secret Service) kullanılarak bilgisayarında güvenli şekilde saklanır. Pairlens sunucularına asla gönderilmez veya orada saklanmaz. API anahtarlarının yedeğini her zaman güvenli bir yerde tutmayı unutma.",
     "storedSecurelyDetailBrowser": "Bu tarayıcıda her kimlik bilgisi, kaydedilmeden önce yalnızca kasa şifrenin, passkey'in veya Touch ID'nin açabildiği bir anahtarla AES-256-GCM kullanılarak şifrelenir. Pairlens sunucularına asla gönderilmez veya orada saklanmaz. API anahtarlarının yedeğini her zaman güvenli bir yerde tutmayı unutma.",
     "storedSecurelyNever": "Pairlens sunucularına asla gönderilmez veya orada saklanmaz",
     "demoKeysReminder": "{{exchange}} {{region}} hesabından demo API anahtarları kullan.",
-    "globalEndpoint": "Genel uç nokta",
     "localOnly": {
       "badge": "Yalnızca Yerel",
       "badgeAria": "Anahtarlarının nasıl gizli tutulduğunu öğren",
@@ -4638,27 +4343,19 @@
     "createAccountLink": "Bir hesap oluştur",
     "createAccountThen": "ve API anahtarlarını eklemek için geri dön.",
     "hero": {
-      "eyebrow": "Borsaların",
       "title": "Kendi anahtarlarınla işlem yap",
       "subtitle": "Bu cihazdan asla çıkmayan API anahtarlarıyla borsaları, aracı kurumları ve zincir üstü cüzdanları bağla. Pairlens her borsayla doğrudan konuşur: emanet yok, aracı yok."
     },
-    "portfolioEyebrow": "Portföy",
     "openAccountShelfTitle": "Yeni bir hesap aç",
-    "openAccountShelfSub": "Dakikalar içinde Pairlens'e bağlayabileceğin borsalar",
     "seeAllVenues": "Tüm borsaları gör",
-    "venuesTitle": "Borsanı seç",
     "account": "Hesap",
-    "hasAccountLead": "{{exchange}} bağlantın ayarlanıyor",
     "hasAccountQuestion": "Zaten bir {{exchange}} hesabın var mı?",
     "hasAccountYes": "Evet, var",
     "hasAccountYesDesc": "Devam et ve API anahtarlarını yapıştır",
     "hasAccountNo": "Henüz yok",
     "hasAccountNoDesc": "Ücretsiz bir {{exchange}} hesabı aç",
-    "importKey": "Bir özel anahtar içe aktar",
     "affiliateDisclosure": "Bazı kayıt bağlantıları, sana ek maliyet çıkarmadan Pairlens'e komisyon kazandırabilir.",
     "vaultSealedBody": "Kimlik bilgisi kasan kilitli. Hesapların hâlâ burada, görmek ve kullanmak için kilidi aç.",
-    "addWalletDialogTitle": "Kripto Cüzdanı Ekle",
-    "addWalletDialogDescription": "Zincir üstü işlem yapmak için bir cüzdan özel anahtarı içe aktarın",
     "blockchainLabel": "Blok zinciri",
     "walletLabelField": "Etiket",
     "walletLabelPlaceholder": "Cüzdanım",
@@ -4667,20 +4364,15 @@
     "keep": "Sakla",
     "remove": "Kaldır",
     "disconnect": "Bağlantıyı Kes",
-    "localBadge": "Yerel",
     "unknownDate": "Bilinmiyor",
     "keyExpiredWarning": "Muhtemelen süresi doldu: {{daysInactive}} gündür etkin değil ({{limitDays}} günlük sınır). Borsada API anahtarını yeniden oluşturun.",
     "keyInactiveWarning": "{{daysInactive}}/{{limitDays}} gündür etkin değil. Anahtarlar {{limitDays}} gün kullanılmadığında süresi dolar.",
-    "exchangeAccountAriaLabel": "{{label}} borsa hesabı",
-    "cryptoWalletAriaLabel": "{{label}} kripto cüzdanı",
     "portfolioTotal": "Toplam",
     "assetAllocationLabel": "Varlık Dağılımı",
     "tableAsset": "Varlık",
     "tableAmount": "Miktar",
     "tableValue": "Değer",
     "tableShare": "Pay",
-    "assetCount_one": "{{count}} varlık",
-    "assetCount_other": "{{count}} varlık",
     "moreAssets_one": "+{{count}} varlık daha",
     "moreAssets_other": "+{{count}} varlık daha",
     "walletRemovedFeedback": "Kripto cüzdanı kaldırıldı.",
@@ -4737,7 +4429,6 @@
       "screen": "Ekran"
     },
     "readinessDot": {
-      "ready": "Kullanıma hazır",
       "needsEnable": "Bazı eklentiler devre dışı",
       "needsInstall": "Ekstra eklenti gerekli"
     },
@@ -5167,9 +4858,6 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Solana takaslarını yönlendirir ve zincir üstü fiyatları akış olarak sağlar",
       "alpaca-market-connector": "ABD hisse senedi verilerini akış olarak sağlar ve hisse emirlerini yönlendirir"
-    },
-    "ask": {
-      "trader": {}
     }
   },
   "notifications": {
@@ -5307,7 +4995,6 @@
     },
     "messages": {
       "unknownPair": "bilinmiyor",
-      "priceAlert": {},
       "orderExecuted": {
         "title": "Emir Gerçekleşti",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5325,8 +5012,7 @@
       "candleClose": {
         "title": "Mum Kapanışı",
         "body": "{{pair}} üzerinde {{timeframe}} mumu kapandı"
-      },
-      "percentMove": {}
+      }
     },
     "templates": {
       "volatile-candle": {
@@ -5534,7 +5220,6 @@
     "unavailableRateLimited": "Haber sağlayıcısının istek sınırına ulaşıldı. Kısa süre içinde sıfırlanmalı.",
     "unavailableNotConfigured": "Bu sunucuda yapılandırılmış bir haber sağlayıcısı yok.",
     "noneFound": "Haber bulunamadı",
-    "adjustFilters": "Filtreleri ayarla veya daha sonra tekrar kontrol et",
     "noRecentFor": "{{symbol}} için yakın zamanda haber yok",
     "articleDetails": "Makale ayrıntıları",
     "tickerSentiment": "Ticker Duyarlılığı",
@@ -5744,12 +5429,10 @@
     },
     "plugins": {
       "tabBuild": "Derle",
-      "activeCount": "{{active}}/{{total}} aktif",
       "searchPlaceholder": "Eklenti ara…",
       "clearSearch": "Aramayı temizle"
     },
     "checkoutSuccess": {
-      "paymentComplete": "Ödeme tamamlandı",
       "titlePack": "{{credits}} ekstra kredi yüklendi.",
       "titlePlan": "{{label}} artık sizin.",
       "titleDefault": "Pairlens Intelligence artık sizin.",
@@ -5769,48 +5452,21 @@
   },
   "workflows": {
     "sidebar": {
-      "tabWorkflows": "İş akışları",
-      "tabRuns": "Çalıştırmalar",
-      "emptyState": "Henüz iş akışı yok",
       "createTitle": "Yeni İş Akışı",
       "namePlaceholder": "İş akışı adı",
       "renameTitle": "İş Akışını Yeniden Adlandırın",
       "renameButton": "Yeniden Adlandır",
-      "deleteTitle": "İş Akışını Silin",
       "deleteDescription": "Bu işlem geri alınamaz. İş akışı kalıcı olarak silinecektir.",
-      "runsEmpty": "Henüz çalıştırma yok: işlem panelinden bir tane başlatabilirsin",
-      "clearHistory": "Geçmişi temizle",
-      "runOutcome": "{{executed}} başarılı",
-      "runOutcomeWithFailed": "{{executed}} başarılı, {{failed}} başarısız"
-    },
-    "canvas": {
-      "undoTitle": "Geri al (Cmd+Z)",
-      "redoTitle": "Yinele (Cmd+Shift+Z)"
+      "clearHistory": "Geçmişi temizle"
     },
     "commitBar": {
-      "cycleDetected": "Döngü tespit edildi",
-      "saveErrorTitle": "İş akışı kaydedilemiyor",
-      "saveErrorCycleBody": "İş akışında dairesel bir bağımlılık var. Kaydetmeden önce döngüyü (kırmızı bağlantılar) kaldırın.",
       "saveSuccess": "İş akışı kaydedildi"
     },
-    "diffPanel": {
-      "addedStep": "{{type}} adımı eklendi",
-      "removedStep": "{{type}} adımı kaldırıldı",
-      "modifiedStep": "{{type}} yapılandırması değiştirildi",
-      "noChanges": "Değişiklik yok"
-    },
     "palette": {
-      "categoryEntry": "Giriş",
-      "categoryOrders": "Emirler",
-      "categoryExit": "Çıkış Stratejileri",
-      "categoryLogic": "Mantık",
-      "categoryCustom": "Özel",
       "requires": "Gerekli: {{requirement}}",
       "notAvailableOn": "{{markets}} üzerinde kullanılamaz"
     },
     "emptyState": {
-      "pickWorkflow": "Kanvasta açmak için soldan bir iş akışı seçin.",
-      "eyebrow": "İş Akışları",
       "title": "Her emir kendi planını taşıyabilir",
       "description": "Bir iş akışı, işlem panelinden verdiğin bir emre bağlanır. Emir gerçekleştiği anda altındaki adımlar kendiliğinden çalışır (bracket'lar, kademeli emirler, aşamalı çıkışlar, zamanlı kontroller), böylece plan, sonradan hatırlaman gereken bir şey olmak yerine baştan hazır olur.",
       "blankLabel": "Boş kanvastan başla",
@@ -5819,8 +5475,6 @@
     },
     "steps": {
       "sizeLabel": "Büyüklük",
-      "sizeModePercent": "%",
-      "sizeModeAbsolute": "Mutlak",
       "side": {
         "inherit": "Devral",
         "opposite": "Ters",
@@ -5828,48 +5482,18 @@
         "sell": "Sat"
       },
       "triggerWhenPrice": "Fiyat şu duruma geldiğinde tetikle",
-      "triggerPercentFromEntry": "Girişten % uzaklık",
-      "triggerReachesPrice": "Fiyata ulaşır",
-      "priceLevel": "Fiyat seviyesi",
       "priceLabel": "Fiyat",
-      "stopLoss": {
-        "title": "Zarar durdur",
-        "lossPercent": "Zarar %"
-      },
-      "takeProfit": {
-        "title": "Kâr al",
-        "gainPercent": "Kâr %"
-      },
-      "limitOrder": {
-        "title": "Limit Emir",
-        "priceModeFixed": "Sabit",
-        "priceModePercentOffset": "% Sapma",
-        "priceModeOffset": "Sapma",
-        "priceValueLabel": "Fiyat Değeri"
-      },
-      "marketOrder": {
-        "title": "Piyasa Emri"
-      },
       "condition": {
-        "title": "Koşul",
-        "typeLabel": "Tür",
-        "typePercentChange": "% Değişim",
-        "hint": "+N, ≥N% yükselişte geçer; -N, ≥N% düşüşte geçer"
+        "typeLabel": "Tür"
       },
       "wait": {
-        "title": "Bekle",
         "durationLabel": "Süre",
         "unitSeconds": "sn",
         "unitMinutes": "dk",
         "unitHours": "sa"
       },
       "split": {
-        "title": "Paralel Bölme",
         "branchesLabel": "Dallar"
-      },
-      "trigger": {
-        "title": "Emir Girişi",
-        "badge": "Giriş"
       }
     },
     "execution": {
@@ -6142,7 +5766,6 @@
       },
       "overlays": {
         "orderbook": "Emir Defteri",
-        "pairPicker": "Pariteler",
         "venuePicker": "Borsa",
         "settings": "Ayarlar"
       },
@@ -6162,17 +5785,12 @@
         "offlineA11y": "bu cihazda akış yok"
       },
       "dismiss": "Kapat",
-      "priceChange": "{{absolute}} {{percent}} · 24s",
       "switchVenue": "Borsa değiştir",
-      "noChartData": "Burada bu parite için veri yok",
-      "noChartDataHint": "Bu borsa onu listelemiyor. Başka birini dene.",
       "desktopOnlyRoute": "Bu ekran yalnızca masaüstü uygulamasında bulunur.",
       "connectorsManagedOnDesktop": "Bağlayıcılar masaüstü uygulamasında veya daha geniş bir pencerede yönetilir."
     },
     "panels": {
       "searchAnyPair": "Herhangi bir parite, herhangi bir borsa ara…",
-      "inFocus": "Odakta",
-      "venueLine": "{{venue}} {{kind}} · {{permission}}",
       "trading": "işlem",
       "discoverTitle": "Keşfet",
       "allMarkets": "Tüm pariteler",
@@ -6229,7 +5847,6 @@
     "trade": {
       "openBook": "Emir defterini aç",
       "spread": "spread {{value}}",
-      "spreadDetail": "spread {{value}} · %{{pct}}",
       "orderTypeStop": "Stop",
       "switchSizeCurrency": "Miktar birimini değiştir",
       "max": "Maks.",
@@ -6243,11 +5860,7 @@
       "slideToSell": "{{venue}} üzerinde satmak için kaydır",
       "connectBody": "Fiyatlar ve defter bu olmadan da canlı. Emir vermek işlem izni olan bir API anahtarı gerektirir.",
       "noPrice": "Bu takasın büyüklüğünü hesaplamak için canlı fiyat yok",
-      "auto": "Otomatik",
-      "bookLoading": "Defter bekleniyor…",
-      "pressureBuy": "A %{{pct}}",
-      "pressureSell": "%{{pct}} S",
-      "baseEquivalent": "Dayanak varlık karşılığı"
+      "bookLoading": "Defter bekleniyor…"
     },
     "chart": {
       "pinned": "Sabitlendi",
@@ -6261,7 +5874,6 @@
       "crosshairMode": "İmleç: {{mode}}",
       "indicatorsActive_one": "Göstergeler, {{count}} aktif",
       "indicatorsActive_other": "Göstergeler, {{count}} aktif",
-      "removeIndicator": "{{name}} kaldır",
       "inspect": {
         "label": "Mum ayrıntıları",
         "close": "Nişangahı gizle",
@@ -6281,9 +5893,7 @@
       "accountsHeader": "Hesaplar ve bağlantılar",
       "terminalHeader": "Terminal",
       "trading": "İşlem",
-      "connected": "Bağlı",
       "perOrder": "Emir başına %{{percent}}",
-      "accountHeader": "Hesap",
       "signOutTitle": "Çıkış yapılsın mı?",
       "signOutBody": "Bağlı hesapların, izleme listelerin ve çizimlerin bu cihazda kalır. İstediğin zaman tekrar giriş yaparak eşitlemeye devam edebilirsin."
     },
@@ -6336,7 +5946,6 @@
       "linkCopied": "Bağlantı kopyalandı. Bilgisayarında aç."
     },
     "accounts": {
-      "permissionsLabel": "İzinler",
       "canTrade": "İşlem etkin",
       "canTradeHint": "Bu borsada verdiğin emirler bu anahtarla imzalanır. Anahtar bu cihazdan asla çıkmaz.",
       "readOnlyTitle": "Yalnızca okuma",
@@ -6433,7 +6042,6 @@
     "colEntry": "Giriş",
     "colMark": "İşaret",
     "colLiquidation": "Likid.",
-    "colLeverage": "Kaldıraç",
     "colPnl": "K/Z",
     "sideLong": "Uzun",
     "sideShort": "Kısa",
@@ -6562,7 +6170,6 @@
     "emptyTitle": "Henüz gösterilecek bir şey yok",
     "emptyBody": "Bu sağlayıcı koleksiyon için durum döndürmedi.",
     "loadingLabel": "Koleksiyon okunuyor",
-    "verified": "Doğrulanmış koleksiyon",
     "volume24h": "24s hacim",
     "marketCap": "Piyasa değeri",
     "supply": "Arz",
@@ -6882,7 +6489,6 @@
     "searchAdd": "Web araması ekle",
     "subscriptionHint": "ChatGPT, Claude veya Grok aboneliğimi kullanabilir miyim?",
     "subscriptionHintDesktop": "Claude veya Grok aboneliğimi kullanabilir miyim?",
-    "freeTier": "Ücretsiz katman",
     "storage": {
       "keychain": "Bu bilgisayarın anahtar zincirinde saklanır ve yalnızca {{provider}} sağlayıcısına gönderilir. Pairlens onu asla almaz.",
       "vault": "Bu cihazdaki kasanda şifreli saklanır ve yalnızca {{provider}} sağlayıcısına gönderilir. Pairlens onu asla almaz.",
@@ -6944,7 +6550,6 @@
       "body": "Asistan artık yukarıda bağladığın yapay zekâyla çalışıyor ve Pairlens senin için bir tane çalıştırmıyor. Bu planı faturalandırma portalından iptal edebilirsin."
     }
   },
-  "nftItem": {},
   "flow": {
     "deleteStep": "Adımı sil",
     "deleteConnection": "Bağlantıyı sil",

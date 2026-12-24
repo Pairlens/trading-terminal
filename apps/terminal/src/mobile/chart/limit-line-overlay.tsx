@@ -459,10 +459,8 @@ const LimitLine = memo(function LimitLine({
             />
           </span>
           {/* A 44px grab strip centred on a 1.5px line. `pointer-events: auto`
-              is load-bearing twice over: it re-enables hit-testing under the
-              `pointer-events: none` vaul puts on <body> while a sheet is open,
-              and it is what makes the strip — rather than the chart's UI
-              canvas — the drag target. */}
+              is what makes the strip, and not the chart's UI canvas, the
+              drag target. */}
           <div
             className="pointer-events-auto absolute inset-x-0 top-[-22px] h-11 touch-none"
             data-pl-limit-grab

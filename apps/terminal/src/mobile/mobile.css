@@ -49,66 +49,10 @@
     /* What is left of the chart above a ticket with a price of its own. */
     --pl-strip: clamp(96px, 17.2svh, 150px);
     --pl-indicators-h: clamp(320px, 50svh, 460px);
-
-    --pl-sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
-    --pl-sheet-dur: 0.5s;
-    /* What the picker sheets write while they move (see MobileSheet). */
-    --pl-sheet-dock: 0;
-    --pl-sheet-expand: 0;
   }
 
-  /* Measures --pl-chart-top in px for the sheet, which needs a number. */
-  .pl-chart-top-probe {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: var(--pl-chart-top);
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  /* ── Sheets ──────────────────────────────────────────────────────
-     vaul drives the travel; these are the surface and the way out. The
-     handle sits over the title's first letter, not in the middle: the title
-     is what you take hold of. */
-  .pl-sheet {
-    position: relative;
-    background: var(--card);
-    border-radius: 28px 28px 0 0;
-    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1) !important;
-  }
-  .pl-sheet.vaul-dragging {
-    transition: none !important;
-  }
-  .pl-sheet[data-state='closed'] {
-    animation: plSheetOut var(--pl-sheet-dur) var(--pl-sheet-ease) forwards !important;
-    transition: none !important;
-    pointer-events: none !important;
-  }
-  @keyframes plSheetOut {
-    from {
-      transform: translate3d(0, var(--pl-sheet-exit-from, 0px), 0);
-    }
-    to {
-      transform: translate3d(0, var(--pl-sheet-exit-to, 100%), 0);
-    }
-  }
-  @keyframes plSheetFadeOut {
-    to {
-      opacity: 0;
-    }
-  }
-  .pl-sheet-scroll {
-    transition:
-      opacity 170ms ease-out,
-      padding-bottom 0.5s cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  .pl-sheet-scroll[data-swapping='true'] {
-    opacity: 0;
-    pointer-events: none;
-    transition-duration: 110ms;
-  }
+  /* The handle of a picker. It sits over the title's first letter, not in the
+     middle: the title is what you take hold of. */
   .pl-handle {
     position: relative;
     height: 21px;
@@ -123,9 +67,6 @@
     height: 4px;
     border-radius: 2px;
     background: var(--raised);
-  }
-  .pl-scrim {
-    background: color-mix(in oklab, var(--background) 60%, transparent);
   }
 
   /* ── The conversation ────────────────────────────────────────────
@@ -422,19 +363,6 @@
     .pl-overlay[data-pl-overlay='enter'],
     .pl-overlay[data-pl-overlay='exit'] {
       transform: none;
-    }
-    /* `!important` beats vaul's inline transform transition, which is the only
-       way to stop a snap settling from animating. */
-    .pl-sheet {
-      transition: none !important;
-    }
-    .pl-sheet[data-state='closed'] {
-      animation-name: plSheetFadeOut !important;
-      animation-duration: 140ms !important;
-      animation-timing-function: linear !important;
-    }
-    .pl-sheet-scroll {
-      transition: none;
     }
   }
 }

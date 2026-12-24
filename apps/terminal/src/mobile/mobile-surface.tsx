@@ -88,8 +88,7 @@ const PANEL_LABEL_KEY: Record<PanelTab, string> = {
 /**
  * Overlay screens, one module per overlay kind. Each module's DEFAULT export
  * is the contract — `{ overlay, onClose }`, with the screen owning its own
- * frame (FullScreenOverlay or a full-height MobileSheet). Each file is owned
- * by one workstream; replacing a file's contents is the whole integration.
+ * frame (`FullScreenOverlay` or `PickerSheet`).
  */
 const importOrderbookScreen = () => import('./screens/orderbook-screen')
 const importPairPickerScreen = () => import('./screens/pair-picker-screen')
