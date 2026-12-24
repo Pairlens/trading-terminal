@@ -12,6 +12,10 @@ export const MINUTE = 60_000
 /** What the price keeps coming back to. */
 export const MIDDLE = 63_200
 
+/** Where the price is drawn to, `at` bars from when the page was built. */
+const swing = (at: number) =>
+  MIDDLE + 2300 * Math.sin(at / 34 + 1.2) + 900 * Math.sin(at / 9)
+
 /** A seeded random walk. It swings in slow waves, so the chart types that ignore
  * time have something to draw. */
 export function makeBars(count: number): Array<ChartBar> {
@@ -24,9 +28,7 @@ export function makeBars(count: number): Array<ChartBar> {
   const bars: Array<ChartBar> = []
   let price = MIDDLE
   for (let i = 0; i < count; i++) {
-    const back = i - count
-    const aim =
-      MIDDLE + 2300 * Math.sin(back / 34 + 1.2) + 900 * Math.sin(back / 9)
+    const aim = swing(i - count)
     const move = (random() - 0.5) * 430 + (aim - price) * 0.09
     const wick = Math.abs(move) * (0.4 + random() * 0.9) + 60
     const open = price
@@ -47,8 +49,13 @@ export function makeBars(count: number): Array<ChartBar> {
 const bars = makeBars(900)
 let now = bars[bars.length - 1].ts
 let price = bars[bars.length - 1].close
+let ticks = 0
 let running = true
 let watching = 0
+/** Milliseconds between two ticks. */
+let pace = 900
+/** What a push still has to give: ticks, and how much each one moves. */
+let gust = { ticks: 0, each: 0 }
 let timer: ReturnType<typeof setInterval> | undefined
 const charts = new Set<(tick: TickUpdate) => void>()
 const readers = new Set<() => void>()
@@ -86,8 +93,16 @@ function add(tick: TickUpdate) {
 function beat() {
   // Each tick is a sixth of a bar later than the last one.
   now += MINUTE / 6
-  price += (Math.random() - 0.5) * 150 + (MIDDLE - price) * 0.004
-  const tick = { seriesId: SERIES, ts: now, price, volume: 4 }
+  ticks += 1
+  price += (Math.random() - 0.5) * 150 + (swing(ticks / 6) - price) * 0.012
+  let volume = 4 + Math.random() * 13
+  if (gust.ticks) {
+    price += gust.each
+    volume *= 3
+    gust.ticks -= 1
+    if (!gust.ticks) wind()
+  }
+  const tick = { seriesId: SERIES, ts: now, price, volume }
   add(tick)
   charts.forEach((chart) => chart(tick))
   readers.forEach((read) => read())
@@ -96,7 +111,8 @@ function beat() {
 function wind() {
   clearInterval(timer)
   timer = undefined
-  if (running && watching > 0) timer = setInterval(beat, 900)
+  if (running && watching > 0)
+    timer = setInterval(beat, gust.ticks ? Math.min(pace, 60) : pace)
 }
 
 /** The market so far, for a chart to start from. */
@@ -122,6 +138,20 @@ export function setRunning(on: boolean) {
   running = on
   wind()
   readers.forEach((read) => read())
+}
+
+/** How fast the time of the market goes by. 1 is a bar every five seconds. */
+export function setPace(times: number) {
+  pace = 900 / times
+  wind()
+}
+
+/** Somebody with a lot of money. The price moves by about `amount` in a second,
+ * tick by tick, and everything on the charts reacts to it. */
+export function push(amount: number) {
+  gust = { ticks: 14, each: amount / 14 }
+  if (running) wind()
+  else setRunning(true)
 }
 
 function read(change: () => void): () => void {

@@ -138,7 +138,9 @@ export interface MarketingAnalyticsEvents {
 
   // ── /charts, the developer-facing product page ────────────────────
   /** Somebody played with the charts on the page. `control` is what they used
-   * (tool, type, indicator, market, look, speed), `value` the choice. */
+   * (tool, type, indicator, market, look, speed), `value` the choice. The demo
+   * that fills the window adds `window` (it did, once per page load), `set` (a
+   * ready-made one), `surprise` and `code` (copied). */
   chart_skin_changed: { control: string; value: string }
   /** A code-example tab was switched. */
   code_example_viewed: { example: string }

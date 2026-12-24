@@ -13,9 +13,7 @@ import type {
 import type { ReactNode } from 'react'
 import type { Look } from './look'
 
-export type ChartOptions = Partial<
-  Omit<FastFinancialChartProps, 'series' | 'theme'>
->
+export type ChartOptions = Partial<Omit<FastFinancialChartProps, 'series'>>
 
 /** Below this a chart shows fewer bars, and a finger scrolls the page. */
 export const isSmall = () => window.innerWidth < 861
