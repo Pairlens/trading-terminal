@@ -360,8 +360,8 @@
     "start": "Bắt đầu",
     "introCountry": "Nơi bạn sống",
     "introCountryText": "Một số sàn có quy định riêng cho quốc gia của bạn.",
-    "introTerms": "Tám điều cần xác nhận",
-    "introTermsText": "Giao dịch ở đây nghĩa là gì và điều gì có thể xảy ra. Mỗi điều một lần chạm.",
+    "introTerms": "Hiểu rõ rủi ro",
+    "introTermsText": "Giao dịch ở đây nghĩa là gì và điều gì có thể xảy ra.",
     "introConnect": "Sau đó bạn kết nối và giao dịch",
     "introConnectText": "Khóa của bạn chỉ được lưu trên thiết bị này.",
     "allConnect": "Đã xác nhận cả tám. Giờ bạn có thể kết nối tài khoản.",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "Hợp đồng bạn nắm giữ, chi phí và thời điểm tất toán",
     "futuresPositions": "Vị thế vĩnh cửu đang mở, giá đánh dấu và mức thanh lý",
     "venueLadder": "Giá mua và bán tốt nhất của mọi sàn đã kết nối cho cặp này, xếp hạng để mức khớp rẻ nhất nằm ở hàng đầu",
-    "pairDossier": "Các số liệu quyết định khối lượng lệnh: biên độ, khối lượng, thanh khoản trong phạm vi một phần trăm, và nơi cặp này giao dịch tốt nhất",
-    "marketPulse": "Ba con số cho toàn thị trường, cùng một dòng giải thích điều gì đã biến động và vì sao",
+    "pairDossier": "Các số liệu quyết định khối lượng lệnh: biên độ trong ngày, khối lượng, độ biến động và chi phí spread ở từng sàn",
+    "marketPulse": "Toàn thị trường trên một thẻ: tổng vốn hóa, khối lượng, tỷ trọng BTC và bao nhiêu cặp đang tăng hay giảm",
     "movers": "Những mã tăng và giảm mạnh nhất trong ngày cùng khối lượng phía sau, để một biến động thật nổi bật hơn một bóng nến",
     "sectorTape": "Mỗi lĩnh vực hiện thành một thẻ với mức biến động và một thanh độ rộng, để sự xoay vòng dễ đọc trong nháy mắt",
     "sectorPeers": "Phần còn lại của lĩnh vực này giao dịch ra sao hôm nay, với chính cặp này được ghim lên trên cùng",
@@ -2634,7 +2634,6 @@
     "sectorMove": "nhóm ngành {{change}} 24h",
     "quotedOn": "Có báo giá trên",
     "ofVenues": "trên {{total}} sàn",
-    "tightestSpread": "Chênh lệch hẹp nhất",
     "bps": "{{bps}} bps",
     "range24h": "Biên độ 24h",
     "rangeLowHigh": "{{low}} đến {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "Mỗi sàn đang báo giá sát đến đâu, tính bằng điểm cơ bản so với giá giữa. Bản tin giá không kèm khối lượng, nên đây là chi phí vượt chênh lệch ở đỉnh sổ, không phải độ sâu phía sau.",
     "noBooks": "Chưa sàn nào đang kết nối công bố sổ lệnh hai chiều cho cặp này.",
     "sizingNote": "Vượt chênh lệch tốn {{tightBps}} bps trên {{tight}} và {{wideBps}} bps trên {{wide}}. Hãy chọn khối lượng theo sàn, không theo cặp.",
-    "sizingNoteSingle": "{{venue}} là sàn duy nhất có sổ lệnh thật, ở mức {{bps}} bps."
+    "sizingNoteSingle": "{{venue}} là sàn duy nhất có sổ lệnh thật, ở mức {{bps}} bps.",
+    "spreadCost": "Chi phí spread cho {{amount}}",
+    "spreadCostTooltip": "Số tiền bạn mất nếu mua {{amount}} rồi bán lại ngay, theo giá tốt nhất mỗi sàn đang hiển thị. Chưa gồm phí. Lệnh lớn có thể tốn hơn, vì ticker không cho biết có bao nhiêu đang chờ ở mức giá đó.",
+    "busiest": "Giao dịch nhiều nhất quanh {{price}}",
+    "rangeOver": "Biên độ trong {{span}}"
   },
   "marketPulse": {
     "emptyTitle": "Không có dữ liệu thị trường",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "Giá trị thực sự được giao dịch trong phiên tính bằng đô la: khối lượng cổ phiếu nhân với giá bình quân theo khối lượng trong ngày, cả hai đều theo số liệu nhà môi giới báo cáo.",
     "rankings": "Xếp theo",
-    "atTheClose": "Lúc đóng cửa"
+    "atTheClose": "Lúc đóng cửa",
+    "connectTitle": "Xem cổ phiếu nào đang biến động",
+    "connectBody": "Giá cổ phiếu lấy từ chính tài khoản {{venue}} của bạn. Kết nối tài khoản để xem các mã tăng mạnh, giảm mạnh và giao dịch nhiều nhất trong ngày tại đây."
   },
   "sectorTape": {
     "emptyTitle": "Không có dữ liệu nhóm ngành",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "Tìm trong {{count}} cặp",
     "searchPairs_other": "Tìm trong {{count}} cặp",
     "browseAll_one": "Xem tất cả {{count}} cặp",
-    "browseAll_other": "Xem tất cả {{count}} cặp"
+    "browseAll_other": "Xem tất cả {{count}} cặp",
+    "allChains": "Mọi chuỗi",
+    "nftsEmptyTitle": "NFT có bảng riêng",
+    "nftsEmptyBody": "Ở đó các bộ sưu tập được xếp theo giá sàn, khối lượng và số lượt bán.",
+    "nftsBrowse": "Mở bảng NFT",
+    "nftsInstall": "Cài plugin NFT"
   },
   "fearGreed": {
     "title": "Sợ hãi & Tham lam",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "Lễ Tạ ơn",
       "christmas": "Giáng sinh"
     },
-    "durationM": "{{minutes}} phút"
+    "durationM": "{{minutes}} phút",
+    "connectTitle": "Thị trường đang mở cửa chứ?",
+    "connectBody": "Giờ giao dịch lấy từ tài khoản {{venue}} của bạn, gồm cả ngày nghỉ và ngày giao dịch nửa buổi. Kết nối để xem đồng hồ đếm ngược đến giờ mở và đóng cửa tại đây."
   },
   "earningsCalendar": {
     "scopeLabel": "Khoảng thời gian công bố",
@@ -8060,5 +8072,8 @@
     "stay": "Tiếp tục chỉnh sửa",
     "yes": "Có",
     "no": "Không"
+  },
+  "liquidityHeatmap": {
+    "legend": "Đang chờ trong sổ lệnh"
   }
 }

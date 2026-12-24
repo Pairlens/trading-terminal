@@ -136,7 +136,12 @@ export const TerminalChart = memo(function TerminalChart({
   // whole canvas.
   const watermarkText = usePairDisplayLabel(pairKey)
   const watermark = useMemo(
-    () => ({ text: watermarkText, color: '#ffffff06', fontSize: 48 }),
+    () => ({
+      text: watermarkText,
+      color: '#ffffff06',
+      fontSize: 48,
+      fontFamily: "'Space Grotesk Variable', sans-serif",
+    }),
     [watermarkText],
   )
 

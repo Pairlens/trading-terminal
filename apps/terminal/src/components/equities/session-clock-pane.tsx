@@ -43,14 +43,12 @@ export function SessionClockPane() {
   }
 
   if (gate !== 'ok') {
-    // The row's own shape, not a centred hero: this pane is one line tall by
-    // design, and a hero inside it read as a broken cell with its own sentence
-    // cut in half.
+    // This pane is one line tall by design, so what it says is one line too.
     return (
       <PaneCredentialsRequired
         market={venue.market}
         state={gate}
-        variant="compact"
+        variant="row"
         venueLabel={venueLabel}
       />
     )

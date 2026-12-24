@@ -360,8 +360,8 @@
     "start": "Start",
     "introCountry": "Where you live",
     "introCountryText": "Some exchanges have their own rules for your country.",
-    "introTerms": "Eight things to confirm",
-    "introTermsText": "What trading here means and what can go wrong. One tap each.",
+    "introTerms": "Know the risks",
+    "introTermsText": "What trading here means and what can go wrong.",
     "introConnect": "Then you connect and trade",
     "introConnectText": "Your keys are stored only on this device.",
     "allConnect": "All eight confirmed. You can connect an account now.",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "Contracts you hold, their cost and when they resolve",
     "futuresPositions": "Open perpetual positions, their mark price and liquidation level",
     "venueLadder": "Every connected venue's best bid and ask for this pair, ranked so the cheapest fill is the top row",
-    "pairDossier": "The stats that decide a size: range, volume, liquidity within one percent, and where the pair trades best",
-    "marketPulse": "Three numbers for the whole market, with one line on what moved and why",
+    "pairDossier": "The stats that decide a size: the day's range, volume, volatility, and what each venue's spread costs you",
+    "marketPulse": "The whole market on one card: total cap, volume, BTC dominance and how many pairs are up or down",
     "movers": "The day's biggest gainers and losers with the volume behind them, so a real move stands out from a wick",
     "sectorTape": "Every sector as a chip with its move and a breadth bar, so rotation reads in one glance",
     "sectorPeers": "How the rest of this pair's sector traded today, with the pair itself pinned on top",
@@ -2634,7 +2634,6 @@
     "sectorMove": "sector {{change}} 24h",
     "quotedOn": "Quoted on",
     "ofVenues": "of {{total}} venues",
-    "tightestSpread": "Tightest spread",
     "bps": "{{bps}} bps",
     "range24h": "24h range",
     "rangeLowHigh": "{{low}} to {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "How tightly each venue is quoting right now, in basis points against the mid. A ticker carries no size, so this is the cost of crossing at the top of the book, not the depth behind it.",
     "noBooks": "No connected venue is publishing a two sided book for this pair yet.",
     "sizingNote": "Crossing costs {{tightBps}} bps on {{tight}} and {{wideBps}} bps on {{wide}}. Size the order to the venue, not the pair.",
-    "sizingNoteSingle": "{{venue}} is the only venue quoting a real book, at {{bps}} bps."
+    "sizingNoteSingle": "{{venue}} is the only venue quoting a real book, at {{bps}} bps.",
+    "spreadCost": "What the spread costs on {{amount}}",
+    "spreadCostTooltip": "What you would lose by buying {{amount}} and selling it straight back, at the best prices each venue shows right now. Fees are not included, and a big order can cost more, because a ticker does not say how much is waiting at that price.",
+    "busiest": "Busiest near {{price}}",
+    "rangeOver": "Range over {{span}}"
   },
   "marketPulse": {
     "emptyTitle": "No market snapshot",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "What the session actually traded in dollars: share volume times the day's volume-weighted price, both as the broker reports them.",
     "rankings": "Rank by",
-    "atTheClose": "At the close"
+    "atTheClose": "At the close",
+    "connectTitle": "See which stocks are moving",
+    "connectBody": "Stock prices come from your own {{venue}} account. Connect it and the day's gainers, losers and busiest stocks show up here."
   },
   "sectorTape": {
     "emptyTitle": "No sector data",
@@ -5160,7 +5165,12 @@
     "searchPairs_one": "Search {{count}} pair",
     "searchPairs_other": "Search {{count}} pairs",
     "browseAll_one": "Browse all {{count}} pair",
-    "browseAll_other": "Browse all {{count}} pairs"
+    "browseAll_other": "Browse all {{count}} pairs",
+    "allChains": "All chains",
+    "nftsEmptyTitle": "NFTs have a board of their own",
+    "nftsEmptyBody": "Collections are ranked there by floor price, volume and sales.",
+    "nftsBrowse": "Open the NFT board",
+    "nftsInstall": "Install the NFT plugin"
   },
   "fearGreed": {
     "title": "Fear & Greed",
@@ -7123,7 +7133,9 @@
       "thanksgiving": "Thanksgiving",
       "christmas": "Christmas Day"
     },
-    "durationM": "{{minutes}}m"
+    "durationM": "{{minutes}}m",
+    "connectTitle": "Is the market open?",
+    "connectBody": "Trading hours come from your {{venue}} account, half days and holidays included. Connect it and the countdown to the open and the close runs here."
   },
   "earningsCalendar": {
     "scopeLabel": "Reporting window",
@@ -8065,5 +8077,8 @@
     "stay": "Keep editing",
     "yes": "Yes",
     "no": "No"
+  },
+  "liquidityHeatmap": {
+    "legend": "Waiting in the order book"
   }
 }

@@ -1,0 +1,123 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada
+   SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+
+/* Market pulse measures its own panel, both ways. Picking a shape by width
+   alone is what left a two-row strip floating in the middle of a 540 by 590
+   panel, which is what a 1440p screen gives it. */
+
+.market-pulse {
+  container: pulse / size;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Sized by its content there is no height to measure, so it asks for one. */
+.board-fit .market-pulse {
+  height: 400px;
+}
+
+/* A page: two halves, one under the other, and the type grows with the room. */
+.market-pulse-page {
+  --lead: 23cqb;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  height: 100%;
+  overflow-y: auto;
+  padding-top: 12px;
+}
+
+/* Fear and Greed takes a row of its own when no other panel shows it. */
+.market-pulse-page[data-mood] {
+  --lead: 18cqb;
+}
+
+.market-pulse-half {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: clamp(16px, 4.4cqb, 34px);
+  min-width: 0;
+}
+
+.market-pulse .market-pulse-lead {
+  font-size: clamp(48px, min(27cqi, var(--lead)), 160px);
+}
+
+.market-pulse .market-pulse-figure {
+  font-size: clamp(21px, min(6cqi, 5.2cqb), 34px);
+}
+
+.market-pulse-strip {
+  display: none;
+}
+
+/* Wide for its height: the halves stand side by side, and the hundred squares
+   stand ten by ten once there is height for it. */
+@container pulse (min-width: 480px) and (min-aspect-ratio: 11/10) {
+  .market-pulse-page {
+    --lead: 32cqb;
+    flex-direction: row;
+    gap: 28px;
+  }
+
+  .market-pulse-page[data-mood] {
+    --lead: 28cqb;
+  }
+
+  .market-pulse-half {
+    flex: 1 1 0%;
+    justify-content: space-between;
+  }
+
+  .market-pulse .market-pulse-lead {
+    font-size: clamp(40px, min(13cqi, var(--lead)), 190px);
+  }
+
+  .market-pulse .market-pulse-figure {
+    font-size: clamp(21px, min(3.2cqi, 7cqb), 40px);
+  }
+}
+
+@container pulse (min-width: 480px) and (min-aspect-ratio: 11/10) and (min-height: 280px) {
+  .market-pulse-page:not([data-mood]) .market-pulse-breadth {
+    width: min(100%, 100cqb - 86px);
+  }
+
+  .market-pulse-page:not([data-mood]) .market-pulse-squares {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+@container pulse (min-width: 480px) and (min-aspect-ratio: 11/10) and (min-height: 370px) {
+  .market-pulse-page[data-mood] .market-pulse-breadth {
+    width: min(100%, 100cqb - 164px);
+  }
+
+  .market-pulse-page[data-mood] .market-pulse-squares {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+/* Too low for either: five figures in a row. */
+@container pulse (min-width: 480px) and (max-height: 190px) {
+  .market-pulse-page {
+    display: none;
+  }
+
+  .market-pulse-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: center;
+    gap: 10px 24px;
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+@container pulse (min-width: 704px) and (max-height: 190px) {
+  .market-pulse-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

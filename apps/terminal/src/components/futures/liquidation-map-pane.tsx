@@ -67,6 +67,7 @@ import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { track } from '@/lib/analytics-events'
+import { CHART_LOCALIZATION, CHART_PRICE_SCALE } from '@/lib/chart-scale'
 import { formatCompactUsd } from '@/lib/format-price'
 import { liquidationDistance } from '@/lib/futures/funding-math'
 import {
@@ -219,9 +220,10 @@ function renderLiquidationHeatmap(
     const cells = grid.columns.get(Math.floor(bar.ts / barMs) * barMs)
     if (!cells) continue
 
-    const x = coords.indexToX(i)
+    // A bar is drawn around its middle, and its cells belong under all of it.
+    const x = coords.indexToX(i - 0.5)
     const rx = Math.round(x)
-    const rw = Math.max(1, Math.ceil(coords.indexToX(i + 1) - x))
+    const rw = Math.max(1, Math.ceil(coords.indexToX(i + 0.5) - x))
 
     // Indexed rather than for-of on purpose: this is the paint loop, and a
     // fresh iterator per visible column is exactly the per-frame allocation
@@ -746,6 +748,8 @@ function LiquidationMapChart({
           theme={theme}
           timeframe={timeframe}
           timeScale={timeScale}
+          priceScale={CHART_PRICE_SCALE}
+          localization={CHART_LOCALIZATION}
         />
         {emptyWindow && (
           // z-10 because the chart stacks its own canvases inside this box; a

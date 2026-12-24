@@ -360,8 +360,8 @@
     "start": "Mulai",
     "introCountry": "Tempat tinggal Anda",
     "introCountryText": "Beberapa bursa punya aturan sendiri untuk negara Anda.",
-    "introTerms": "Delapan hal yang perlu dikonfirmasi",
-    "introTermsText": "Apa artinya trading di sini, dan apa yang bisa salah. Masing-masing satu ketukan.",
+    "introTerms": "Kenali risikonya",
+    "introTermsText": "Apa artinya trading di sini, dan apa yang bisa salah.",
     "introConnect": "Lalu Anda menghubungkan akun dan trading",
     "introConnectText": "Kunci Anda hanya disimpan di perangkat ini.",
     "allConnect": "Kedelapannya sudah dikonfirmasi. Sekarang Anda bisa menghubungkan akun.",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "Kontrak yang Anda pegang, biayanya, dan kapan diselesaikan",
     "futuresPositions": "Posisi perpetual terbuka, harga mark dan level likuidasi",
     "venueLadder": "Bid dan ask terbaik dari setiap bursa yang terhubung untuk pair ini, diperingkat sehingga eksekusi termurah ada di baris teratas",
-    "pairDossier": "Statistik yang menentukan ukuran posisi: rentang harga, volume, likuiditas dalam satu persen, dan di mana pair ini paling baik diperdagangkan",
-    "marketPulse": "Tiga angka untuk seluruh market, dengan satu baris tentang apa yang bergerak dan kenapa",
+    "pairDossier": "Angka yang menentukan ukuran posisi: rentang hari ini, volume, volatilitas, dan biaya spread di tiap bursa",
+    "marketPulse": "Seluruh pasar dalam satu kartu: total kapitalisasi, volume, dominasi BTC, serta berapa pair yang naik atau turun",
     "movers": "Penggerak naik dan turun terbesar hari ini beserta volume di baliknya, sehingga pergerakan sungguhan menonjol dibanding sekadar sumbu candle",
     "sectorTape": "Setiap sektor sebagai chip dengan pergerakannya dan bar keluasan, sehingga rotasi sektor terbaca sekali lihat",
     "sectorPeers": "Bagaimana sisa sektor pair ini diperdagangkan hari ini, dengan pair itu sendiri disematkan di atas",
@@ -2634,7 +2634,6 @@
     "sectorMove": "sektor {{change}} 24j",
     "quotedOn": "Dikuotasi di",
     "ofVenues": "dari {{total}} bursa",
-    "tightestSpread": "Spread tersempit",
     "bps": "{{bps}} bps",
     "range24h": "Rentang 24j",
     "rangeLowHigh": "{{low}} sampai {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "Seberapa rapat tiap bursa mengutip saat ini, dalam basis poin terhadap harga tengah. Ticker tidak membawa ukuran, jadi ini biaya menyeberang di puncak order book, bukan kedalaman di belakangnya.",
     "noBooks": "Belum ada bursa terhubung yang menerbitkan order book dua sisi untuk pasangan ini.",
     "sizingNote": "Menyeberang memakan {{tightBps}} bps di {{tight}} dan {{wideBps}} bps di {{wide}}. Sesuaikan ukuran order dengan bursanya, bukan dengan pasangannya.",
-    "sizingNoteSingle": "{{venue}} satu-satunya bursa dengan order book nyata, di {{bps}} bps."
+    "sizingNoteSingle": "{{venue}} satu-satunya bursa dengan order book nyata, di {{bps}} bps.",
+    "spreadCost": "Biaya spread untuk {{amount}}",
+    "spreadCostTooltip": "Kerugian Anda jika membeli {{amount}} lalu langsung menjualnya lagi, pada harga terbaik yang ditampilkan tiap bursa saat ini. Belum termasuk biaya. Order besar bisa lebih mahal, karena ticker tidak menyebutkan berapa banyak yang menunggu di harga itu.",
+    "busiest": "Paling ramai di sekitar {{price}}",
+    "rangeOver": "Rentang {{span}}"
   },
   "marketPulse": {
     "emptyTitle": "Tidak ada data pasar",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "Nilai dolar yang benar-benar diperdagangkan sesi ini: volume saham dikali harga tertimbang volume hari itu, keduanya sebagaimana dilaporkan broker.",
     "rankings": "Urutkan menurut",
-    "atTheClose": "Saat penutupan"
+    "atTheClose": "Saat penutupan",
+    "connectTitle": "Lihat saham yang sedang bergerak",
+    "connectBody": "Harga saham berasal dari akun {{venue}} milikmu sendiri. Hubungkan akunmu, lalu saham yang paling naik, paling turun, dan paling ramai hari ini tampil di sini."
   },
   "sectorTape": {
     "emptyTitle": "Tidak ada data sektor",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "Cari {{count}} pair",
     "searchPairs_other": "Cari {{count}} pair",
     "browseAll_one": "Jelajahi semua {{count}} pair",
-    "browseAll_other": "Jelajahi semua {{count}} pair"
+    "browseAll_other": "Jelajahi semua {{count}} pair",
+    "allChains": "Semua chain",
+    "nftsEmptyTitle": "NFT punya papannya sendiri",
+    "nftsEmptyBody": "Di sana koleksi diurutkan menurut harga dasar, volume, dan penjualan.",
+    "nftsBrowse": "Buka papan NFT",
+    "nftsInstall": "Pasang plugin NFT"
   },
   "fearGreed": {
     "title": "Fear & Greed",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "Thanksgiving",
       "christmas": "Hari Natal"
     },
-    "durationM": "{{minutes}} mnt"
+    "durationM": "{{minutes}} mnt",
+    "connectTitle": "Apakah pasar sedang buka?",
+    "connectBody": "Jam bursa berasal dari akun {{venue}} milikmu, termasuk hari libur dan hari setengah sesi. Hubungkan akunmu, lalu hitung mundur ke pembukaan dan penutupan berjalan di sini."
   },
   "earningsCalendar": {
     "scopeLabel": "Jendela pelaporan",
@@ -8060,5 +8072,8 @@
     "stay": "Lanjut mengedit",
     "yes": "Ya",
     "no": "Tidak"
+  },
+  "liquidityHeatmap": {
+    "legend": "Menunggu di order book"
   }
 }

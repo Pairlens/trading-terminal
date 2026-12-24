@@ -16,6 +16,7 @@ import { writeCcxtKv } from '@pairlens/plugins/ccxt-connector'
 import {
   INSTRUMENTS_SNAPSHOT_KV_KEY,
   getSymbolListings,
+  listLocalPerps,
   rebuildLocalInstrumentIndex,
   searchLocalInstruments,
 } from '../local-index'
@@ -87,6 +88,28 @@ const SNAPSHOT: InstrumentsIndexSnapshot = {
       settle: 'USDT',
       venues: { 'bybit-futures': 'WIFUSDT', 'okx-futures': 'WIF-USDT-SWAP' },
     },
+    // Two assets with a contract per settle currency, smallest first.
+    {
+      symbol: 'ETH-USDT-USDT',
+      base: 'ETH',
+      quote: 'USDT',
+      settle: 'USDT',
+      venues: { 'bybit-futures': 'ETHUSDT', 'okx-futures': 'ETH-USDT-SWAP' },
+    },
+    {
+      symbol: 'BTC-USDC-USDC',
+      base: 'BTC',
+      quote: 'USDC',
+      settle: 'USDC',
+      venues: { 'okx-futures': 'BTC-USDC-SWAP' },
+    },
+    {
+      symbol: 'BTC-USDT-USDT',
+      base: 'BTC',
+      quote: 'USDT',
+      settle: 'USDT',
+      venues: { 'bybit-futures': 'BTCUSDT', 'okx-futures': 'BTC-USDT-SWAP' },
+    },
   ],
   tokens: [],
   equities: [],
@@ -144,6 +167,25 @@ describe('searchLocalInstruments', () => {
     expect(items[0].assetClass).toBe('crypto-perp')
     expect(items[0].name).toBe('WIF perpetual')
     expect(items[0].kind).toBe('cex-pair')
+  })
+})
+
+describe('listLocalPerps', () => {
+  test('one contract per asset first, by the size of the asset', () => {
+    const perps = listLocalPerps()
+    expect(perps.map((inst) => inst.symbol)).toEqual([
+      'BTC-USDT-USDT',
+      'ETH-USDT-USDT',
+      'WIF-USDT-USDT',
+      'BTC-USDC-USDC',
+    ])
+    expect(perps.map((inst) => inst.rank)).toEqual([1, 2, 3, 4])
+  })
+
+  test('holds contracts only', () => {
+    for (const inst of listLocalPerps()) {
+      expect(inst.assetClass).toBe('crypto-perp')
+    }
   })
 })
 

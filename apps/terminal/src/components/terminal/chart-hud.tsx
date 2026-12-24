@@ -22,7 +22,13 @@ export function ChartHud({ hud }: ChartHudProps) {
   const isUp = close >= open
 
   return (
-    <div className="flex items-center gap-3 rounded-chip bg-popover px-2.5 py-1.5 font-mono text-xs tabular-nums">
+    <div
+      data-chart-hud
+      // The names of the indicators share this line. Where they run this far
+      // they say how far down theirs go, and this stands under them.
+      style={{ marginTop: 'var(--chart-hud-drop, 0px)' }}
+      className="flex items-center gap-3 rounded-chip bg-popover px-2.5 py-1.5 font-mono text-xs tabular-nums"
+    >
       <span>
         <span className="text-muted-foreground mr-1">O</span>
         {fmt(open)}

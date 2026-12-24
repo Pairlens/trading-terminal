@@ -18,12 +18,20 @@ import { TickArrow } from '@/components/tick-arrow'
 import { formatMove, moveClass } from '@/lib/format-move'
 import { formatPrice } from '@/lib/format-price'
 
+/** What a price cell shows. A listing may know the price and not the move. */
+export type PairQuoteValue = Pick<BulkQuote, 'price'> & {
+  change24h: number | null
+}
+
 /** Live exchange quote by exact pair symbol; top-coins base join as fallback. */
 export function quoteForPair(
   pair: PairEntry,
   liveQuotes: Map<string, BulkQuote>,
   coinsBySymbol: Map<string, TopCoin>,
 ): BulkQuote | undefined {
+  // A token is its address. Both lookups below go by ticker, and hundreds of
+  // tokens share one, so a token row shows its own figures or none.
+  if (pair.chain && pair.address) return undefined
   const live = liveQuotes.get(pair.symbol)
   if (live) return live
   const coin = coinsBySymbol.get(pair.base.toUpperCase())
@@ -70,7 +78,7 @@ export function PairQuote({
   className,
   variant = 'pane',
 }: {
-  quote: BulkQuote | null | undefined
+  quote: PairQuoteValue | null | undefined
   className?: string
   variant?: PairQuoteVariant
 }) {

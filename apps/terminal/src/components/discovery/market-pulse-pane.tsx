@@ -52,6 +52,8 @@ import {
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { formatMove, moveClass } from '@/lib/format-move'
 
+import './market-pulse.css'
+
 type Breadth = {
   advancing: number
   declining: number
@@ -97,20 +99,21 @@ export function MarketPulsePane() {
 
   const loading = state === 'loading'
 
-  // Two shapes of one panel. In a column it is a page to read: the size of the
-  // market fills the width and the rest explains it. Across the top of a board
+  // Two shapes of one panel, and the stylesheet picks by width AND height. With
+  // room to read it is a page: the size of the market leads and grows with the
+  // panel, and the rest explains it. Low and wide, across the top of a board,
   // it is a strip of five equal figures.
   return (
-    <>
-      <PulseColumn pulse={pulse} breadth={breadth} loading={loading} />
+    <div className="market-pulse">
+      <PulsePage pulse={pulse} breadth={breadth} loading={loading} />
       <PulseStrip pulse={pulse} breadth={breadth} loading={loading} />
-    </>
+    </div>
   )
 }
 
 type PulseProps = { pulse: MarketPulse; breadth: Breadth; loading: boolean }
 
-function PulseColumn({ pulse, breadth, loading }: PulseProps) {
+function PulsePage({ pulse, breadth, loading }: PulseProps) {
   const { t } = useTranslation()
   // The board next to a Fear and Greed panel already says it, larger.
   const layout = useContext(LayoutContext)?.layout
@@ -118,90 +121,110 @@ function PulseColumn({ pulse, breadth, loading }: PulseProps) {
 
   if (loading) {
     return (
-      <div className="space-y-4 overflow-hidden pt-4 @min-[30rem]/pane:hidden">
-        <div className="h-16 w-3/4 animate-pulse rounded-chip bg-well" />
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-6 animate-pulse rounded-pick bg-well" />
-        ))}
+      <div className="market-pulse-page">
+        <div className="market-pulse-half">
+          <div className="h-16 w-3/4 animate-pulse rounded-chip bg-well" />
+          <div className="h-16 animate-pulse rounded-chip bg-well" />
+        </div>
+        <div className="market-pulse-half">
+          <div className="h-24 animate-pulse rounded-chip bg-well" />
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="h-full overflow-y-auto pt-3 @min-[30rem]/pane:hidden">
-      <LeadNumber>{formatCompactUsd(pulse.totalCap)}</LeadNumber>
-      <p className="mt-2 flex items-baseline gap-[7px]">
-        {pulse.capChange24hPct !== null && (
-          <Figure className={moveClass(pulse.capChange24hPct)}>
-            {formatMove(pulse.capChange24hPct)}
-          </Figure>
-        )}
-        <Caption>{t('marketPulse.totalCap24h')}</Caption>
-      </p>
-
-      <div className="mt-4 grid grid-cols-2 gap-3.5">
-        <div className="min-w-0">
-          <Caption className="block truncate">
-            {t('marketPulse.volume24h')}
-          </Caption>
-          <Figure className="mt-1 block">
-            {formatCompactUsd(pulse.totalVolume24h)}
-          </Figure>
-          {turnoverPct(pulse) !== null && (
-            <>
-              <TrackBar
-                percent={turnoverPct(pulse) ?? 0}
-                className="mt-2 mb-1.5"
-              />
-              <Caption className="block">
-                {t('marketPulse.turnover', {
-                  pct: turnoverPct(pulse)?.toFixed(1),
-                })}
-              </Caption>
-            </>
-          )}
+    <div
+      className="market-pulse-page"
+      data-mood={hasFearGreedPane ? undefined : ''}
+    >
+      <div className="market-pulse-half">
+        <div>
+          <LeadNumber className="market-pulse-lead">
+            {formatCompactUsd(pulse.totalCap)}
+          </LeadNumber>
+          <p className="mt-2 flex items-baseline gap-[7px]">
+            {pulse.capChange24hPct !== null && (
+              <Figure className={moveClass(pulse.capChange24hPct)}>
+                {formatMove(pulse.capChange24hPct)}
+              </Figure>
+            )}
+            <Caption>{t('marketPulse.totalCap24h')}</Caption>
+          </p>
         </div>
-        <div className="min-w-0">
-          <Caption className="block truncate">
-            {t('marketPulse.dominance')}
-          </Caption>
-          <Figure className="mt-1 block">{dominance(pulse)}</Figure>
-          {pulse.btcDominancePct !== null && (
-            <>
-              <TrackBar
-                percent={pulse.btcDominancePct}
-                fill="bg-field-gold"
-                className="mt-2 mb-1.5"
-              />
-              <Caption className="block">{t('marketPulse.ofTotalCap')}</Caption>
-            </>
-          )}
+
+        <div className="grid grid-cols-2 gap-3.5">
+          <div className="min-w-0">
+            <Caption className="block truncate">
+              {t('marketPulse.volume24h')}
+            </Caption>
+            <Figure className="market-pulse-figure mt-1 block">
+              {formatCompactUsd(pulse.totalVolume24h)}
+            </Figure>
+            {turnoverPct(pulse) !== null && (
+              <>
+                <TrackBar
+                  percent={turnoverPct(pulse) ?? 0}
+                  className="mt-2 mb-1.5"
+                />
+                <Caption className="block">
+                  {t('marketPulse.turnover', {
+                    pct: turnoverPct(pulse)?.toFixed(1),
+                  })}
+                </Caption>
+              </>
+            )}
+          </div>
+          <div className="min-w-0">
+            <Caption className="block truncate">
+              {t('marketPulse.dominance')}
+            </Caption>
+            <Figure className="market-pulse-figure mt-1 block">
+              {dominance(pulse)}
+            </Figure>
+            {pulse.btcDominancePct !== null && (
+              <>
+                <TrackBar
+                  percent={pulse.btcDominancePct}
+                  fill="bg-field-gold"
+                  className="mt-2 mb-1.5"
+                />
+                <Caption className="block">
+                  {t('marketPulse.ofTotalCap')}
+                </Caption>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
-      <p className="mt-5 flex items-baseline justify-between gap-2 text-[13.5px] font-semibold">
-        {t('marketPulse.breadthTitle')}
-        <Caption className="font-normal">{breadthOf(t, breadth)}</Caption>
-      </p>
-      {/* Above the squares: a short panel cuts what comes last, and the squares
-          say the same thing. */}
-      <p className="mt-1 flex justify-between">
-        <span className="flex items-baseline gap-1.5">
-          <Figure className="text-up">{breadth.advancing}</Figure>
-          <Caption>{t('marketPulse.up')}</Caption>
-        </span>
-        <span className="flex items-baseline gap-1.5">
-          <Caption>{t('marketPulse.down')}</Caption>
-          <Figure className="text-down">{breadth.declining}</Figure>
-        </span>
-      </p>
-      <BreadthWaffle breadth={breadth} />
-
-      {!hasFearGreedPane && (
-        <div className="mt-5">
-          <FearGreedTile />
+      <div className="market-pulse-half">
+        <div className="market-pulse-breadth">
+          <p className="flex items-baseline justify-between gap-2 text-[13.5px] font-semibold">
+            {t('marketPulse.breadthTitle')}
+            <Caption className="font-normal">{breadthOf(t, breadth)}</Caption>
+          </p>
+          {/* Above the squares: a short panel cuts what comes last, and the
+              squares say the same thing. */}
+          <p className="mt-1.5 flex justify-between">
+            <span className="flex items-baseline gap-1.5">
+              <Figure className="market-pulse-figure text-up">
+                {breadth.advancing}
+              </Figure>
+              <Caption>{t('marketPulse.up')}</Caption>
+            </span>
+            <span className="flex items-baseline gap-1.5">
+              <Caption>{t('marketPulse.down')}</Caption>
+              <Figure className="market-pulse-figure text-down">
+                {breadth.declining}
+              </Figure>
+            </span>
+          </p>
+          <BreadthWaffle breadth={breadth} />
         </div>
-      )}
+
+        {!hasFearGreedPane && <FearGreedTile />}
+      </div>
     </div>
   )
 }
@@ -223,7 +246,7 @@ function BreadthWaffle({ breadth }: { breadth: Breadth }) {
         up: breadth.advancing,
         down: breadth.declining,
       })}
-      className="mt-2 mb-2 grid grid-cols-20 gap-[3px]"
+      className="market-pulse-squares mt-2 mb-2 grid grid-cols-20 gap-[3px]"
     >
       {Array.from({ length: 100 }, (_, i) => (
         <i
@@ -245,7 +268,7 @@ function BreadthWaffle({ breadth }: { breadth: Breadth }) {
 function PulseStrip({ pulse, breadth, loading }: PulseProps) {
   const { t } = useTranslation()
   return (
-    <div className="hidden h-full grid-cols-3 content-center gap-x-6 gap-y-2.5 overflow-hidden @min-[30rem]/pane:grid @min-[44rem]/pane:grid-cols-5">
+    <div className="market-pulse-strip">
       <Tile label={t('marketPulse.totalCap')} loading={loading}>
         <Value>{formatCompactUsd(pulse.totalCap)}</Value>
         {pulse.capChange24hPct !== null && (

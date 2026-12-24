@@ -40,6 +40,38 @@ describe('fearGreedDays', () => {
     expect(fearGreedDays(data)[0].at).toBe(Date.UTC(2026, 11, 24))
   })
 
+  test('the live reading is today, after the last closed day', () => {
+    const data = {
+      latest: { value: 11, valueClassification: 'Extreme fear' },
+      historical: [
+        {
+          value: 9,
+          valueClassification: 'Extreme fear',
+          timestamp: String(Date.UTC(2026, 11, 23) / 1000),
+        },
+      ],
+      fetchedAt: '2026-12-24T16:32:41.449Z',
+    } as FearGreedResponse
+    const days = fearGreedDays(data)
+    expect(days.map((day) => day.value)).toEqual([9, 11])
+    expect(days[1].at).toBe(Date.UTC(2026, 11, 24))
+  })
+
+  test('once today is in the history, the live reading takes its place', () => {
+    const data = {
+      latest: { value: 12, valueClassification: 'Extreme fear' },
+      historical: [
+        {
+          value: 9,
+          valueClassification: 'Extreme fear',
+          timestamp: String(Date.UTC(2026, 11, 24) / 1000),
+        },
+      ],
+      fetchedAt: '2026-12-24T16:32:41.449Z',
+    } as FearGreedResponse
+    expect(fearGreedDays(data).map((day) => day.value)).toEqual([12])
+  })
+
   test('no answer, no days', () => {
     expect(fearGreedDays(undefined)).toEqual([])
   })

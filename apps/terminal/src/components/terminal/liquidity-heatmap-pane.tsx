@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { Loader2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { cn } from '@pairlens/ui'
 import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
 import { usePanePair } from '@pairlens/plugin-sdk'
 import type {
@@ -23,6 +23,10 @@ import {
   useOptionalChartConfig,
   useOptionalOrderbookData,
 } from '@/lib/chart-terminal-context'
+import { CHART_LOCALIZATION, CHART_PRICE_SCALE } from '@/lib/chart-scale'
+import { formatCompactUsd } from '@/lib/format-price'
+import { PANE_FOOTNOTE } from '@/components/panes/pane-primitives'
+import { Shimmer } from '@/components/panes/pane-skeletons'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneDataUnavailable } from '@/components/layout/pane-data-unavailable'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
@@ -34,117 +38,77 @@ import {
   useLiquidityHeatmapData,
 } from '@/hooks/use-liquidity-heatmap'
 
-// ── Color scale: dark purple → blue → cyan → green → yellow ─────────
+// ── Colour ───────────────────────────────────────────────────────────
 
-// Module-level so it is allocated once, not rebuilt on every liquidityColor call.
-const LIQ_STOPS: Array<[number, number, number]> = [
-  [26, 5, 51],
-  [45, 27, 105],
-  [30, 96, 145],
-  [44, 160, 137],
-  [94, 201, 98],
-  [253, 231, 37],
-]
+/**
+ * One colour, more of it where more is waiting. Not green or red, because an
+ * order waiting in the book has not gone either way yet, and not a rainbow,
+ * whose steps read as kinds of thing rather than as amounts of one.
+ *
+ * The field gold is the brand's and no theme sets it, so the ramp is built
+ * once. It is laid over whatever the chart is painted on, which is what makes
+ * the same ramp work on a light board and a dark one.
+ */
+const LIQUIDITY_RGB = '221, 176, 73'
+const MIN_CELL_ALPHA = 0.04
+const MAX_CELL_ALPHA = 0.88
 
-function liquidityColor(t: number): [number, number, number, number] {
-  if (t <= 0) return [26, 5, 51, 0.05]
-  if (t >= 1) return [253, 231, 37, 0.75]
-
-  const segment = t * (LIQ_STOPS.length - 1)
-  const idx = Math.min(Math.floor(segment), LIQ_STOPS.length - 2)
-  const frac = segment - idx
-
-  const a = LIQ_STOPS[idx]
-  const b = LIQ_STOPS[idx + 1]
-  return [
-    Math.round(a[0] + frac * (b[0] - a[0])),
-    Math.round(a[1] + frac * (b[1] - a[1])),
-    Math.round(a[2] + frac * (b[2] - a[2])),
-    0.15 + 0.6 * t,
-  ]
+function cellAlpha(t: number): number {
+  // A book is mostly thin, so the curve leaves the thin part quiet and spends
+  // its contrast on the walls.
+  return MIN_CELL_ALPHA + (MAX_CELL_ALPHA - MIN_CELL_ALPHA) * t ** 1.6
 }
 
 // Prebuilt fill-string LUT keyed by the quantized colour ramp (t → 0..LUT-1).
-// The per-cell hot path just indexes this — no per-cell string building, no
-// `toFixed`, no `liquidityColor` tuple allocation. The cell's `fade` is applied
-// via ctx.globalAlpha (which multiplies the fillStyle alpha), so a single
-// fade-independent string per bucket is enough.
+// The per-cell hot path just indexes this: no per-cell string building and no
+// colour maths. The cell's `fade` is applied via ctx.globalAlpha (which
+// multiplies the fillStyle alpha), so a single fade-independent string per
+// bucket is enough.
 const LIQ_LUT_SIZE = 256
 const LIQ_FILL_LUT: Array<string> = Array.from(
   { length: LIQ_LUT_SIZE },
-  (_, i) => {
-    const [r, g, b, a] = liquidityColor((i + 0.5) / LIQ_LUT_SIZE)
-    return `rgba(${r},${g},${b},${a})`
-  },
+  (_, i) =>
+    `rgba(${LIQUIDITY_RGB}, ${cellAlpha((i + 0.5) / LIQ_LUT_SIZE).toFixed(3)})`,
 )
 
-// The legend gradient is static — cache it in an offscreen canvas keyed by
-// dimensions and blit it, instead of re-rasterizing ~140 rows (each an
-// allocating liquidityColor call) on every repaint. Keyed in a small map (not
-// a single slot) so two heatmap panes of different heights don't thrash the
-// cache and re-allocate a canvas every frame.
-const LEGEND_CACHE_MAX = 8
-const legendGradientCache = new Map<string, HTMLCanvasElement>()
-function legendGradientCanvas(
-  barW: number,
-  barH: number,
-): HTMLCanvasElement | null {
-  const h = Math.max(1, Math.round(barH))
-  const key = `${barW}x${h}`
-  const cached = legendGradientCache.get(key)
-  if (cached) return cached
-
-  const canvas = document.createElement('canvas')
-  canvas.width = barW
-  canvas.height = h
-  const gctx = canvas.getContext('2d')
-  if (!gctx) return null
-  for (let y = 0; y < h; y++) {
-    const [r, g, b] = liquidityColor(1 - y / h)
-    gctx.fillStyle = `rgb(${r},${g},${b})`
-    gctx.fillRect(0, y, barW, 1)
-  }
-
-  if (legendGradientCache.size >= LEGEND_CACHE_MAX) {
-    const oldest = legendGradientCache.keys().next().value
-    if (oldest !== undefined) legendGradientCache.delete(oldest)
-  }
-  legendGradientCache.set(key, canvas)
-  return canvas
-}
+/** The same ramp for the legend, so what it explains is what was painted. */
+const LEGEND_RAMP = `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1]
+  .map((t) => `rgba(${LIQUIDITY_RGB}, ${cellAlpha(t).toFixed(3)}) ${t * 100}%`)
+  .join(', ')})`
 
 // ── Bin drawing helper ───────────────────────────────────────────────
 
 // Draws at the caller's current ctx.globalAlpha (used to fade projected
-// columns). Fill colour comes from the prebuilt LUT — no per-cell allocation.
+// columns). Fill colour comes from the prebuilt LUT, with no per-cell
+// allocation. Neighbours share an edge and never overlap: these fills are
+// translucent, so a pixel painted twice shows as a bright seam.
 function drawBins(
   ctx: CanvasRenderingContext2D,
   sample: HeatmapSample,
   coords: PrimitiveCoordinateHelpers,
-  logMax: number,
+  maxLiquidity: number,
   x: number,
   w: number,
 ) {
   const { bins, priceLow, binSize } = sample
-  const rx = Math.round(x)
-  const rw = Math.ceil(w) + 1
+  const left = Math.round(x)
+  const width = Math.max(1, Math.round(x + w) - left)
   for (let b = 0; b < bins.length; b++) {
     const val = bins[b]
     if (val <= 0) continue
 
     const binPriceBot = priceLow + b * binSize
-    const binPriceTop = binPriceBot + binSize
+    const top = Math.round(coords.priceToY(binPriceBot + binSize))
+    const bottom = Math.round(coords.priceToY(binPriceBot))
+    if (bottom <= top) continue
 
-    const yTop = coords.priceToY(binPriceTop)
-    const yBot = coords.priceToY(binPriceBot)
-    const cellH = yBot - yTop
-    if (cellH < 0.3) continue
-
-    const t = Math.log1p(val) / logMax
+    // A square root, not a log: on a log scale nearly every level of a deep
+    // book lands in the top fifth of the ramp and the walls disappear into it.
+    const t = Math.sqrt(val / maxLiquidity)
     const idx = t >= 1 ? LIQ_LUT_SIZE - 1 : (t * LIQ_LUT_SIZE) | 0
 
     ctx.fillStyle = LIQ_FILL_LUT[idx]
-    ctx.fillRect(rx, Math.round(yTop), rw, Math.ceil(cellH) + 1)
+    ctx.fillRect(left, top, width, bottom - top)
   }
 }
 
@@ -152,7 +116,7 @@ function drawBins(
 
 /**
  * For each visible candle bar, finds all heatmap samples within that
- * bar's time range and renders them as sub-columns. Bars without real
+ * bar's time range and renders them side by side. Bars without real
  * data show the latest orderbook snapshot projected backward with
  * fading alpha.
  */
@@ -160,12 +124,12 @@ function renderHeatmapPrimitive(
   renderCtx: PrimitivePaneRenderContext,
   store: HeatmapDataStore,
 ) {
-  const { ctx, bars, viewport, coords, height } = renderCtx
+  const { ctx, bars, viewport, coords } = renderCtx
   const { meta, samples } = store
   if (samples.length === 0 || meta.maxLiquidity <= 0 || meta.binSize <= 0)
     return
 
-  const logMax = Math.log1p(meta.maxLiquidity)
+  const { maxLiquidity } = meta
   // The viewport's edges are fractional; paint every bar they cut through.
   const startIdx = Math.max(0, Math.floor(viewport.startIndex))
   const endIdx = Math.min(bars.length - 1, Math.ceil(viewport.endIndex))
@@ -202,16 +166,27 @@ function renderHeatmapPrimitive(
 
     barsWithData.add(i)
 
-    const barX = coords.indexToX(i)
-    const barXEnd = coords.indexToX(i + 1)
+    // A bar is drawn around its middle, and its orders belong under all of it.
+    const barX = coords.indexToX(i - 0.5)
+    const barXEnd = coords.indexToX(i + 0.5)
     const barW = barXEnd - barX
-    const subColW = barW / count
+    // One column per pixel at most. A quarter of an hour holds 900 samples and
+    // is eleven pixels wide, so painting them all laid ninety coats of the
+    // same translucent colour on each one.
+    const columns = Math.max(1, Math.min(count, Math.round(barW)))
+    const columnW = barW / columns
 
-    for (let s = 0; s < count; s++) {
-      const sample = samples[sampleStart + s]
-      const subX = barX + s * subColW
-
-      drawBins(ctx, sample, coords, logMax, subX, subColW)
+    for (let column = 0; column < columns; column++) {
+      const last = Math.floor(((column + 1) * count) / columns) - 1
+      const sample = samples[sampleStart + last]
+      drawBins(
+        ctx,
+        sample,
+        coords,
+        maxLiquidity,
+        barX + column * columnW,
+        columnW,
+      )
     }
   }
 
@@ -240,76 +215,16 @@ function renderHeatmapPrimitive(
         const fade = Math.max(0, 1 - distFromAnchor / projectionBars)
         if (fade < 0.02) break
 
-        const barX = coords.indexToX(i)
-        const barXEnd = coords.indexToX(i + 1)
+        const barX = coords.indexToX(i - 0.5)
+        const barXEnd = coords.indexToX(i + 0.5)
         const barW = barXEnd - barX
 
         ctx.globalAlpha = fade
-        drawBins(ctx, latestSample, coords, logMax, barX, barW)
+        drawBins(ctx, latestSample, coords, maxLiquidity, barX, barW)
       }
       ctx.globalAlpha = 1
     }
   }
-
-  // ── Draw color legend (top-left corner) ──────────────────────────
-
-  const legendBarW = 16
-  const legendBarH = Math.min(height * 0.35, 140)
-  const legendPadX = 8
-  const legendPadY = 6
-  const legendLabelW = 48
-  const legendTotalW = legendPadX + legendBarW + 6 + legendLabelW + legendPadX
-  const legendTotalH = legendPadY + 14 + legendBarH + 14 + legendPadY
-  const legendX = 6
-  const legendY = 6
-
-  // Background panel
-  ctx.fillStyle = 'rgba(13, 1, 23, 0.85)'
-  ctx.beginPath()
-  ctx.roundRect(legendX, legendY, legendTotalW, legendTotalH, 4)
-  ctx.fill()
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)'
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.roundRect(legendX, legendY, legendTotalW, legendTotalH, 4)
-  ctx.stroke()
-
-  const barX = legendX + legendPadX
-  const barTop = legendY + legendPadY + 14
-  const labelX = barX + legendBarW + 6
-
-  // Gradient bar (static — blit the cached raster)
-  const gradient = legendGradientCanvas(legendBarW, legendBarH)
-  if (gradient) ctx.drawImage(gradient, barX, barTop)
-
-  // Max label (top)
-  ctx.fillStyle = '#d0c8e0'
-  ctx.font = '10px monospace'
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'bottom'
-  ctx.fillText(formatCompactValue(meta.maxLiquidity), barX, barTop - 3)
-
-  // Mid label
-  ctx.fillStyle = '#8a80a0'
-  ctx.font = '9px monospace'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(
-    formatCompactValue(meta.maxLiquidity * 0.5),
-    labelX,
-    barTop + legendBarH * 0.5,
-  )
-
-  // Zero label (bottom)
-  ctx.fillStyle = '#8a80a0'
-  ctx.textBaseline = 'top'
-  ctx.fillText('0', barX, barTop + legendBarH + 3)
-}
-
-function formatCompactValue(val: number): string {
-  if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)}B`
-  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`
-  if (val >= 1_000) return `${(val / 1_000).toFixed(1)}K`
-  return val.toFixed(0)
 }
 
 // ── Pane entry point ─────────────────────────────────────────────────
@@ -356,9 +271,9 @@ export function LiquidityHeatmapPane() {
 
   if (!candleData?.hasSnapshot) {
     return (
-      <div className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        <span>{t('terminal.status.loadingCandles')}</span>
+      <div className="size-full" role="status">
+        <Shimmer className="size-full rounded-lg" />
+        <span className="sr-only">{t('terminal.status.loadingCandles')}</span>
       </div>
     )
   }
@@ -393,6 +308,7 @@ function LiquidityHeatmapInner({
   timeframe: Timeframe
   orderbookData: ReturnType<typeof useOptionalOrderbookData>
 }) {
+  const { t } = useTranslation()
   const chartRef = useRef<FastFinancialChartRef | null>(null)
   const primitiveIdRef = useRef<string | null>(null)
   const theme = usePairlensChartTheme()
@@ -468,13 +384,17 @@ function LiquidityHeatmapInner({
     }
   }, [])
 
-  // Force chart redraws when new heatmap data arrives
+  // Force chart redraws when new heatmap data arrives. The legend's top end
+  // moves with it, and only re-renders when the figure it prints does.
+  const [heaviest, setHeaviest] = useState<string | null>(null)
   const versionRef = useRef(0)
   useEffect(() => {
     const id = setInterval(() => {
       const v = heatmapStore.current.version
       if (v !== versionRef.current) {
         versionRef.current = v
+        const { maxLiquidity } = heatmapStore.current.meta
+        setHeaviest(maxLiquidity > 0 ? formatCompactUsd(maxLiquidity) : null)
         nudgeRedraw()
       }
     }, 500)
@@ -506,19 +426,34 @@ function LiquidityHeatmapInner({
   )
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      <FastFinancialChart
-        series={series}
-        timeframe={timeframe}
-        chartType="candles"
-        theme={theme}
-        className="h-full w-full"
-        defaultViewport={defaultViewport}
-        timeScale={timeScale}
-        interaction={interaction}
-        snapshotThrottleMs={120}
-        onReady={handleReady}
-      />
+    <div className="flex size-full flex-col gap-2 overflow-hidden">
+      <div className="relative min-h-0 flex-1">
+        <FastFinancialChart
+          series={series}
+          timeframe={timeframe}
+          chartType="candles"
+          theme={theme}
+          className="size-full"
+          defaultViewport={defaultViewport}
+          timeScale={timeScale}
+          priceScale={CHART_PRICE_SCALE}
+          localization={CHART_LOCALIZATION}
+          interaction={interaction}
+          snapshotThrottleMs={120}
+          onReady={handleReady}
+        />
+      </div>
+
+      <p className={cn('flex shrink-0 items-center gap-2', PANE_FOOTNOTE)}>
+        <span className="min-w-0 truncate">{t('liquidityHeatmap.legend')}</span>
+        <span className="tabular-nums">$0</span>
+        <span
+          aria-hidden
+          className="h-2 w-24 shrink rounded-sm"
+          style={{ background: LEGEND_RAMP }}
+        />
+        <span className="tabular-nums">{heaviest ?? '…'}</span>
+      </p>
     </div>
   )
 }
