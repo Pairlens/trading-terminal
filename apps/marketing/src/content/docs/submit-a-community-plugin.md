@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 5
 eyebrow: For builders
-updated: 16 DEC 2026
+updated: 24 DEC 2026
 readTime: 8 min read
 ---
 
@@ -45,7 +45,7 @@ apps/registry/community/<github-user>-<name>/
   manifest.json   the plugin manifest
   store.json      how the Plugin Store lists it
   tsconfig.json   optional, only for JSX
-  README.md       optional
+  README.md       optional, recommended: the store links to your folder
   LICENSE         optional (or LICENSE.md)
   src/index.ts    the entry (or src/index.tsx, not both)
   src/...         more .ts, .tsx, .json, .md or .txt files
@@ -144,15 +144,20 @@ The full list of capability ids is on the [Plugin SDK](/docs/plugin-sdk) page.
    [`pairlens-aurora-theme`](https://github.com/Pairlens/trading-terminal/tree/main/apps/registry/community/pairlens-aurora-theme)
    for a theme, or
    [`pairlens-example-indicators`](https://github.com/Pairlens/trading-terminal/tree/main/apps/registry/community/pairlens-example-indicators)
-   for Python chart indicators. Don't start from `create-pairlens-plugin`: it
-   scaffolds a React panel for the self-published path, which this tier
-   refuses.
+   for Python chart indicators. Each folder has a README that explains what the
+   plugin does and what it demonstrates. Don't start from
+   `create-pairlens-plugin`: it scaffolds a React panel for the self-published
+   path, which this tier refuses.
 2. **Claim your namespace.** Rename the folder to `<your-github-user>-<name>`,
    use the same string as `id` in `manifest.json`, and put your username in
    `store.json`. The `pairlens` namespace is reserved for maintainers.
 3. **Build it.** Write your capability or your pane.
    [Build a plugin pane](/docs/build-a-plugin-pane) has the components, hooks
-   and budgets.
+   and budgets. To see it in a terminal, run `bun run dev:registry` and
+   `bun run dev`, then point **Settings → Plugins → Custom registry** at the
+   address the registry prints. The
+   [community README](https://github.com/Pairlens/trading-terminal/blob/main/apps/registry/community/README.md#try-it-locally)
+   has the steps.
 4. **Run what CI runs.** From the repo root, after `bun install`:
 
    ```bash
