@@ -4804,10 +4804,7 @@
         "label": "Price Alert",
         "fields": {
           "direction": {
-            "options": {
-              "above": "Above",
-              "below": "Below"
-            }
+            "options": {}
           }
         }
       },
