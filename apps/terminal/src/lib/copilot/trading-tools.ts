@@ -37,7 +37,7 @@ export function buildTradingTools(deps: CopilotToolDeps) {
           .number()
           .positive()
           .describe(
-            'Order size: base asset amount, or contract count on prediction venues',
+            'Order size: base asset amount (on a perpetual too: 0.05 means 0.05 BTC, never a contract count), or contract count on prediction venues',
           ),
         price: z
           .number()

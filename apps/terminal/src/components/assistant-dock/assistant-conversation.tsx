@@ -77,6 +77,7 @@ import { useAiName } from '@/components/ai/use-ai-name'
 import { openChatGptUsage } from '@/components/ai/use-chatgpt'
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom'
 import { useMarketData } from '@/lib/market-data-provider'
+import { venueOrderSize } from '@/lib/futures/contract-size'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
 import { credentialMarketFor } from '@/lib/venues/credential-alias'
@@ -707,12 +708,20 @@ function AssistantConversationInner({
             }),
           }
         }
+        // The proposal is in the base asset; a perp venue counts contracts.
+        const sized = await venueOrderSize(req.market, req.pair, req.size)
+        if (!sized) {
+          return {
+            success: false,
+            error: i18n.t('copilot.contractSizeUnknown', { pair: req.pair }),
+          }
+        }
         const params: Record<string, unknown> = {
           market: req.market,
           pair: req.pair,
           side: req.side,
           type: req.type,
-          size: String(req.size),
+          ...sized,
           mode,
           analyticsSource: 'copilot',
         }

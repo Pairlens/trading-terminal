@@ -1440,6 +1440,7 @@
     "keep": "Koru",
     "tradingUnavailable": "İşlem yapılamıyor.",
     "noCredentialsForMarket": "{{market}} için bağlı bir kimlik bilgisi yok. Gerçek işlem yapmak için Hesaplar bölümünden API anahtarı ekleyin.",
+    "contractSizeUnknown": "Pairlens {{pair}} kontrat büyüklüğünü henüz okuyamıyor, bu yüzden bu emir gönderilmedi. {{pair}} paritesini grafikte açıp tekrar dene.",
     "scheduledCheckPrefix": "[Zamanlanmış kontrol: {{minutes}} dk önce ayarlandı]",
     "toolFailed": "Araç başarısız oldu",
     "buyAt": "Alış fiyatı",

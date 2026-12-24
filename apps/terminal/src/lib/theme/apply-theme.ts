@@ -10,11 +10,13 @@
 // Nothing here may import the provider, the plugin manager, or a React hook.
 import type { ThemeDefinition } from '@pairlens/plugins/themes'
 
+import { cleanVariables } from '@/lib/theme/clean-theme'
+
 const STYLE_ID = 'pairlens-theme-override'
 const CSS_CACHE_KEY = 'pairlens:theme.cachedCss'
 
 function injectStyleTag(vars: Record<string, string>, selector: string) {
-  const entries = Object.entries(vars)
+  const entries = Object.entries(cleanVariables(vars))
   if (entries.length === 0) return ''
   const rules = entries.map(([k, v]) => `  ${k}: ${v};`).join('\n')
   return `${selector} {\n${rules}\n}`

@@ -1440,6 +1440,7 @@
     "keep": "Simpan",
     "tradingUnavailable": "Trading tidak tersedia.",
     "noCredentialsForMarket": "Tidak ada kredensial yang terhubung untuk {{market}}. Tambahkan API key di Accounts untuk trading live.",
+    "contractSizeUnknown": "Pairlens belum bisa membaca ukuran kontrak {{pair}}, jadi order ini tidak dikirim. Buka {{pair}} di chart lalu coba lagi.",
     "scheduledCheckPrefix": "[Pemeriksaan terjadwal: Anda mengatur ini {{minutes}} menit lalu]",
     "toolFailed": "Tool gagal",
     "buyAt": "Beli di",

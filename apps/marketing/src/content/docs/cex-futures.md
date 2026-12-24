@@ -213,7 +213,9 @@ ten contracts is 0.01 BTC. Reading that as ten Bitcoin is a
 three-orders-of-magnitude mistake worth one line of text to prevent.
 
 The order book and the trades list need no such line. Their sizes are in the
-coin on every exchange, so you can compare one book with another.
+coin on every exchange, so you can compare one book with another. The assistant
+works in the coin too: ask it to buy 1000 DOGE and its order card shows 1000
+DOGE, with the number of contracts that makes on that exchange.
 
 **A reduce-only toggle.** With it on, the exchange shrinks your open position and
 refuses to open the opposite side. This is what makes closing safe: a size larger

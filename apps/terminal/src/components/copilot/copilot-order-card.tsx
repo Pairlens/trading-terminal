@@ -13,7 +13,9 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { track } from '@/lib/analytics-events'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
+import { useContractSize } from '@/lib/futures/contract-size'
 import { refusalReason } from '@/lib/messages/refusal-reason'
+import { isPerpPairKey } from '@/lib/pairs'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 import {
   PROPOSAL_FRESHNESS_MS,
@@ -43,6 +45,7 @@ export type CopilotOrderRequest = {
   pair: string
   side: 'buy' | 'sell'
   type: 'market' | 'limit'
+  /** Base asset amount, on a perp too. Contracts on a prediction venue. */
   size: number
   price?: number | null
   reason?: string | null
@@ -123,6 +126,12 @@ export function CopilotPlaceOrderCard({
   const { name, symbol } = useInstrumentName(order.pair, order.market)
   const asset = symbol ?? name
   const [gesture] = useTradeConfirmMode()
+  // A perp order goes out in contracts, so the card says how many that is.
+  const { contractSize, known } = useContractSize(order.market, order.pair)
+  const contracts =
+    isPerpPairKey(order.pair) && known && contractSize !== 1
+      ? Number((order.size / contractSize).toPrecision(12))
+      : null
 
   /** Resolves true only when the order was taken. */
   const confirm = async (
@@ -222,6 +231,9 @@ export function CopilotPlaceOrderCard({
           label={t('terminal.trade.amount')}
           value={symbol ? `${fmt(order.size)} ${symbol}` : fmt(order.size)}
         />
+        {contracts !== null ? (
+          <Fact label={t('terminal.trade.contracts')} value={fmt(contracts)} />
+        ) : null}
         {order.type === 'limit' && order.price != null ? (
           <Fact
             label={t('positions.total')}
