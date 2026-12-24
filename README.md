@@ -7,8 +7,8 @@
 
 Crypto, perpetual futures, US stocks, prediction markets, on-chain tokens, memecoins and NFTs in one window, with professional charts and an AI assistant that can drive all of it. A desk like this usually costs thousands of dollars a year. This one costs nothing, your keys stay on your machine, and every line of it is public.
 
-<a href="https://terminal.pairlens.finance"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/launch-dark.svg" /><img src="docs/assets/launch-light.svg" alt="Launch in browser" height="44" /></picture></a>&nbsp;
-<a href="https://pairlens.finance/install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-dark.svg" /><img src="docs/assets/download-light.svg" alt="Download for desktop" height="44" /></picture></a>
+<a href="https://terminal.pairlens.finance"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/launch-dark.svg" /><img src="docs/assets/launch-light.svg" alt="Launch in browser" height="40" /></picture></a>&nbsp;
+<a href="https://pairlens.finance/install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-dark.svg" /><img src="docs/assets/download-light.svg" alt="Download for desktop" height="40" /></picture></a>
 
 <a href="https://terminal.pairlens.finance"><img src="docs/assets/ask.svg" alt="What can I ask it? Go on, ask." width="100%" align="top" /></a><a href="https://terminal.pairlens.finance"><img src="docs/assets/demo.gif" alt="Pairlens in motion: Discover, the search opening a live BTC-USDT chart, the AI assistant asked to mark the important indicators and drawing them, and a market order placed on a paper account" width="100%" align="top" /></a><a href="https://terminal.pairlens.finance"><img src="docs/assets/ask-foot.svg" alt="" width="100%" align="top" /></a>
 
