@@ -16,7 +16,7 @@ The kind of trading desk that usually costs thousands of dollars a year: free, p
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20·%20Windows%20·%20Linux%20·%20Web-8b5cf6)](https://pairlens.finance/install)
 [![Built with Tauri](https://img.shields.io/badge/desktop-Tauri%202-24C8DB?logo=tauri&logoColor=white)](apps/desktop/)
 
-<a href="https://terminal.pairlens.finance"><img src="docs/assets/demo.gif" alt="Pairlens in motion: the Discover dashboard, a live BTC-USDT chart, the AI assistant asked to mark the important indicators, the guarded trade ticket, and the chart with the indicators drawn" width="100%" /></a>
+<a href="https://terminal.pairlens.finance"><img src="docs/assets/demo.gif" alt="Pairlens in motion: Discover, the search opening a live BTC-USDT chart, the AI assistant asked to mark the important indicators and drawing them, and a market order placed on a paper account" width="100%" /></a>
 
 </div>
 
@@ -31,12 +31,12 @@ The kind of trading desk that usually costs thousands of dollars a year: free, p
 
 <table>
   <tr>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/discovery.webp" alt="Discovery: markets overview, Fear and Greed, live news" /></a><p align="center"><sub><b>Discover</b> · markets, news, Fear &amp; Greed, top coins</sub></p></td>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/workspaces.webp" alt="Workspaces: the Cross-Venue Desk, one pair quoted on every venue beside the chart, tape, order book and ticket" /></a><p align="center"><sub><b>Workspaces</b> · parameterized multi-pane desks from the store</sub></p></td>
+    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/discovery.webp" alt="Discover: the whole market, Fear and Greed, the biggest movers, a watchlist and live news" /></a><p align="center"><sub><b>Discover</b> · markets, news, Fear &amp; Greed, top coins</sub></p></td>
+    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/workspaces.webp" alt="Workspaces: a heatmap being dragged into a new column of an XRP board" /></a><p align="center"><sub><b>Workspaces</b> · drag panels where you want them, or take a desk from the store</sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/indicators.webp" alt="Python indicator workbench: SuperTrend in real Python next to a live chart" /></a><p align="center"><sub><b>Python indicators</b> · real Python with pip packages, run locally</sub></p></td>
-    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/plugin-store.webp" alt="Plugin Store: connectors, AI providers, and themes as installable plugins" /></a><p align="center"><sub><b>Plugin Store</b> · connectors, AI providers, and themes</sub></p></td>
+    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/indicators.webp" alt="Python indicator workbench: SuperTrend in real Python beside a live chart, with a slider for each input" /></a><p align="center"><sub><b>Python indicators</b> · real Python with pip packages, run locally</sub></p></td>
+    <td width="50%"><a href="https://pairlens.finance/#features"><img src="docs/assets/plugin-store.webp" alt="Plugin Store: exchanges, AI providers and themes as plugins you install" /></a><p align="center"><sub><b>Plugin Store</b> · connectors, AI providers, and themes</sub></p></td>
   </tr>
 </table>
 

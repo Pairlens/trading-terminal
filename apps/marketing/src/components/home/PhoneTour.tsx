@@ -23,7 +23,7 @@ const TABS: ReadonlyArray<Tab> = [
   {
     name: 'Watchlist',
     still: 'watchlist',
-    alt: 'The watchlist pulled up over the chart, with nine coins',
+    alt: 'The watchlist, with a small chart and the price of each coin',
     film: [1.45, 3],
   },
   {
@@ -45,7 +45,7 @@ const TABS: ReadonlyArray<Tab> = [
   {
     name: 'Discover',
     still: 'discover',
-    alt: 'The Discover sheet with market mood, featured coins and prediction markets',
+    alt: 'The Discover screen, with a tile for each kind of market, the market mood and featured coins',
     film: [5.25, 60],
   },
 ]

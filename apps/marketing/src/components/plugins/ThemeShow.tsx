@@ -87,7 +87,7 @@ export default function ThemeShow() {
           </h3>
           <p>
             Every one comes in dark and light. This is the real terminal, with{' '}
-            <span className="plug-whole">BTC-USD</span> on Kraken, 23 December
+            <span className="plug-whole">BTC-USDT</span> on OKX, 24 December
             2026.
           </p>
         </div>

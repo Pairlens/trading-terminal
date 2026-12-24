@@ -156,7 +156,7 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
           <div className="ai-film-screen">
             <Clip
               name="trading-wide"
-              label="A clip of the terminal: the assistant is asked for six indicators and adds them to an XRP chart one by one"
+              label="A clip of the terminal: the assistant is asked for useful indicators and adds five of them to an XRP chart, one by one"
               playing={playing}
             />
             <Button

@@ -208,6 +208,31 @@ export function computeAutoTickIndex(
 }
 
 /**
+ * Fewest rows a side Auto fits its step to. A short pane shows fewer rows of
+ * the same step: fitted to the three it has room for, Bitcoin came out in steps
+ * of 500 dollars, which says nothing about the next one.
+ */
+const MIN_AUTO_ROWS = 10
+
+/**
+ * The step Auto picks for a whole book: fine enough for the side that reaches
+ * less far, so that one side is never a single row next to a full one.
+ */
+export function computeBookTickIndex(
+  options: Array<number>,
+  book: { bids: Array<OrderBookLevel>; asks: Array<OrderBookLevel> },
+  rowsPerSide: number,
+): number {
+  const rows = Math.max(rowsPerSide, MIN_AUTO_ROWS)
+  // A side with fewer levels than rows is shown whole and has no say.
+  const sides = [book.bids, book.asks].filter((side) => side.length > rows)
+  if (sides.length === 0) return 0
+  return Math.min(
+    ...sides.map((side) => computeAutoTickIndex(options, side, rows)),
+  )
+}
+
+/**
  * Group raw orderbook levels into tick-sized buckets.
  * For bids: floor(price / tick) * tick → aggregate size
  * For asks: ceil(price / tick) * tick → aggregate size
@@ -556,9 +581,9 @@ function OrderbookPaneInner({
   const [autoTickIndex, setAutoTickIndex] = useState(0)
   useEffect(() => {
     if (phase !== 'live') return // wait until the switched-in book has settled
-    const bids = bookRef.current?.bids
-    if (!bids?.length || tickOptions.length === 0) return
-    setAutoTickIndex(computeAutoTickIndex(tickOptions, bids, rowsPerSide))
+    const current = bookRef.current
+    if (!current?.bids.length || tickOptions.length === 0) return
+    setAutoTickIndex(computeBookTickIndex(tickOptions, current, rowsPerSide))
   }, [phase, market, tickOptions, rowsPerSide])
 
   const effectiveTickIndex = tickIndex ?? autoTickIndex

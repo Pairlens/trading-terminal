@@ -3,6 +3,11 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": [".astro/types.d.ts", "src/**/*.ts", "src/**/*.tsx"],
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/pages/.well-known/*.ts"
+  ],
   "exclude": ["**/node_modules", "**/dist"]
 }

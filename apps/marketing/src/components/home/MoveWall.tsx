@@ -44,7 +44,7 @@ const FEATURES: ReadonlyArray<Feature> = [
     clip: {
       name: 'indicators-wide',
       label:
-        'A clip: a SuperTrend script is edited in Python and the chart next to it redraws',
+        'A clip: a number in a SuperTrend script is dragged, and the chart next to it redraws as it changes',
     },
   },
   {
@@ -70,7 +70,7 @@ const FEATURES: ReadonlyArray<Feature> = [
     clip: {
       name: 'workflows-wide',
       label:
-        'A clip: a stop loss is wired under three take profits on a canvas',
+        'A clip: a stop loss joins three take profits on a canvas, and its level is dragged on the chart',
     },
   },
   {
@@ -82,7 +82,7 @@ const FEATURES: ReadonlyArray<Feature> = [
     clip: {
       name: 'plugins-wide',
       label:
-        'A clip: the Kalshi connector is installed and the prediction board fills with its markets',
+        'A clip: the Polymarket connector is installed and the prediction board fills with its markets',
     },
   },
   {
@@ -250,7 +250,7 @@ export default function MoveWall() {
                       <img
                         className="home-alert"
                         src="/screens/price-alert.webp"
-                        alt="A price alert step set to go off above a price"
+                        alt="A message over the chart: BTC-USDT rose above 49,000, the price now is 49,639.8"
                         loading="lazy"
                         draggable={false}
                       />

@@ -102,8 +102,9 @@ The selector sits in the panel's title row and says what it is doing, like
 
 **Automatic is the default and it re-fits itself.** It picks the coarsest bucket that
 still fills the rows you can see, and it re-measures when you change venue,
-change pair, or resize the panel. Pick a value by hand and it stays pinned until
-you change pair.
+change pair, or resize the panel. In a very short panel it still plans for ten
+rows a side, so a small window does not push Bitcoin into steps of $500. Pick a
+value by hand and it stays pinned until you change pair.
 
 Prediction contracts get their own ladder, because a contract priced between 0
 and $1 has nowhere to go: bucketing a one-dollar range into fifty-cent rows

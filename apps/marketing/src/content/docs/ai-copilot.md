@@ -25,7 +25,7 @@ BTC-USDT**, on the workflows page **Build a workflow**, on Discovery **Find me
 something to trade**.
 
 Click it, or press <kbd>⌘/</kbd>, and the chat grows out of the bubble, over the
-terminal. The shortcut works even while you are typing in a field, because
+terminal, ready to type in. <kbd>Esc</kbd> folds it away again. The shortcut works even while you are typing in a field, because
 reaching the assistant should not cost you the sentence you were in the middle
 of. The first line of the window says what it can see: **Looking at BTC-USDT on
 OKX, 15m**.

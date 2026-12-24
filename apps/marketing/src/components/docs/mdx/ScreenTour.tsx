@@ -10,19 +10,19 @@ const PANELS = [
     value: 'chart',
     label: 'The chart',
     hue: 'iris',
-    box: [3.9, 10.6, 75.2, 61],
+    box: [4.1, 11.4, 72, 54.9],
   },
   {
     value: 'book',
     label: 'The order book',
     hue: 'gold',
-    box: [79.6, 34, 19.8, 32.4],
+    box: [77.4, 29.7, 21.8, 33.3],
   },
   {
     value: 'tape',
     label: 'The tape',
     hue: 'green',
-    box: [3.9, 72.4, 75.2, 21.4],
+    box: [4.1, 71.7, 72, 22.8],
   },
 ] as const
 type Panel = (typeof PANELS)[number]['value']
