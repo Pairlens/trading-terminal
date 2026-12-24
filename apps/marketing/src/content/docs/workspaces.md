@@ -4,7 +4,7 @@ description: Build layouts that suit how you trade, bind panels to variables so 
 group: traders
 order: 8
 eyebrow: For traders
-updated: 20 DEC 2026
+updated: 24 DEC 2026
 readTime: 14 min read
 ---
 
@@ -23,27 +23,29 @@ research one.
 ## Building one
 
 **New Workspace** in the left nav creates an empty grid. Add panels from the
-empty-cell placeholder, from the **Panes** menu (<kbd>⌘⇧P</kbd>), from
+empty-cell placeholder, from **Panes** in the top bar (<kbd>⌘⇧P</kbd>), from
 omni-search (<kbd>⌘K</kbd>, then **Add to layout**), or from the pane menu on
 an existing panel.
 
-The add-panel dialog shows you what a panel is before you commit to it. Pick a
-row and the right-hand side draws that panel the way the board would draw it,
-filled with sample numbers, under the panel's own title bar. Below the drawing
-sits what it does in a line, and what it needs before it can show anything:
-whether it follows the workspace's active pair, whether it wants a connected
-account, whether it only runs in the desktop app, and whether it is one of the
-singletons. The plugin that contributes it is named at the bottom.
+**Add panel** is a list on the right edge of the board. Drag a panel out of it
+and drop it where you want it, or click it: it stays in your hand until you
+click a place. Point at a row and a card beside the list draws that panel the
+way the board would, filled with sample numbers, with what it needs before it
+can show anything: whether it follows the workspace's active pair, whether it
+wants a connected account, whether it only runs in the desktop app. The plugin
+that brings it is named at the bottom. A panel you can only have once says so
+when it is already on the board.
 
 Type to search across every panel at once. The search reads names, descriptions,
 categories and the contributing plugin, so "nfts" finds the whole NFT family and
-"funding" finds the four panels that answer a funding question. The rail on the
-left filters by category and carries a count, and a category the search has
-emptied stops applying rather than showing you nothing. Arrow keys move through
-the results and <kbd>Enter</kbd> adds the highlighted panel; clicking a row does
-the same in one action.
+"funding" finds the panels that answer a funding question. The arrow keys move
+through the results and <kbd>Enter</kbd> takes the one you are on. From there
+the arrows walk it around the board, <kbd>Space</kbd> drops it and
+<kbd>Esc</kbd> puts it away.
 
-Split a cell horizontally or vertically, replace what is in it, or close it.
+At the foot of the list, **Grid layout** cuts the board into an even grid to
+fill in, and **Reset to default** brings back the arrangement it came with.
+
 Panels marked as singletons appear once per workspace, which is why you cannot
 end up with two Portfolio panels quietly disagreeing.
 
@@ -75,20 +77,32 @@ Full tool list in the
 
 ## Moving a panel
 
-The thin line between two stacked panels is the resize handle: drag it to give
-one panel more room. Drag the gap between two columns to change the split.
+Drag a panel by its title or by the grip at the right end of its title row. The
+grip is always there, faint, and lights up when your pointer enters the panel.
+A small copy of the panel follows your pointer, still live, and the board opens
+the place it would land in. Each kind of place has its own colour and picture:
 
-Every panel carries a grip at the right end of its title row. It is always
-there, faint, and comes up to full strength the moment your pointer enters the
-panel, so the handle is lit before you reach for it and nothing shifts on the
-way in. Drag the grip, or the panel's title, to pick the panel up. Drop it on
-the middle of another panel to stack the two as tabs, on an edge to split, or
-past the outer edge of a column to start a new one. The grip takes focus from
-the keyboard too.
+- **Add as tab** (blue) in the middle of another panel, or between two names in
+  its title row.
+- **Split top** (gold) and **Split bottom** (pink) at its upper and lower edge.
+- **New column** (orange) at its left and right edge.
 
-A close button sits beside the grip and appears with it. **Close Pane** in the
-panel's right-click menu does the same, alongside **Pop Out to Column** and the
-variable bindings below.
+Let go to drop it. Take it back to where it was, or press <kbd>Esc</kbd>, and
+nothing changes. A message at the bottom left offers **Undo** for a few seconds
+after every move, and it puts the sizes back too.
+
+In a row of tabs, drag a name to change its place or pull it out to give it a
+place of its own. The grip moves the whole row. With the keyboard, focus a grip
+or a name and press <kbd>Space</kbd>, then use the arrows.
+
+Drag the line between two stacked panels, or the gap between two columns, to
+share the room differently. The share of each side shows while you drag, and it
+stops at even halves, thirds and quarters when you are close. The arrow keys
+work there as well.
+
+A close button sits beside the grip. **Close panel** in the panel's right-click
+menu does the same, next to **Pop out to column**, **Pop out below** and the
+variable bindings described further down.
 
 A few panels size to what they draw rather than to a share of the column: the
 trade ticket, the risk bar, and the equities session strips. They take the

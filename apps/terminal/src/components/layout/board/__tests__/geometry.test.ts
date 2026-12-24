@@ -1,25 +1,21 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The fitContent cap, the geometry every shipped board is held to, and the
- * box a lone column gets.
- *
- * Three parts, one subject. The cap is what stops a content-sized cell from
- * eating a column whole; the board sweep is what stops a default layout from
- * quietly drifting away from 100%; the shell check is what stops a
- * single-column board from being handed no width at all. All three are about
- * a pane getting the room it was promised.
+ * Where everything on a board goes, and the shares every shipped board is
+ * held to. Both are about a pane getting the room it was promised.
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 
 import {
+  COLUMN_GAP,
+  COLUMN_PAD,
   DEFAULT_MIN_HEIGHT,
-  PANE_RULE_HEIGHT,
+  RULE,
   cellMinHeight,
   fitCellMaxHeight,
-} from '../layout-column-geometry'
+  placeBoard,
+  placeNames,
+} from '../geometry'
 import type {
   LayoutCell,
   PaneDefinition,
@@ -35,7 +31,7 @@ const DEFS: Record<string, PaneDefinition> = {
   orderbook: { minHeight: 100 } as PaneDefinition,
   'venue-ladder': { minHeight: 100 } as PaneDefinition,
   'trade-entry': { minHeight: 180, fitContent: true } as PaneDefinition,
-  risk: { minHeight: 32, fitContent: true } as PaneDefinition,
+  risk: { minHeight: 32, compact: true } as PaneDefinition,
   markets: {} as PaneDefinition,
 }
 
@@ -62,50 +58,117 @@ describe('cellMinHeight', () => {
 })
 
 describe('fitCellMaxHeight', () => {
+  const cap = (...cells: Array<LayoutCell>) => fitCellMaxHeight(cells, 800, DEFS)
+
   test('reserves each flex cell its own minHeight plus the rules between', () => {
     // The spot default rail: venue ladder, book, then the ticket.
     expect(
-      fitCellMaxHeight({
-        fitCells: 1,
-        flexCells: [cell('ladder', 'venue-ladder'), cell('book', 'orderbook')],
-        separators: 2,
-        defs: DEFS,
-      }),
-    ).toBe(`calc((100% - ${100 + 100 + 2 * PANE_RULE_HEIGHT}px) / 1)`)
+      cap(
+        cell('ladder', 'venue-ladder'),
+        cell('book', 'orderbook'),
+        cell('ticket', 'trade-entry'),
+      ),
+    ).toBe(800 - 100 - 100 - 2 * RULE)
   })
 
   test('a lone fit cell beside one neighbour reserves only that neighbour', () => {
     // The prediction rail, where a 606px ticket used to leave the book at 0.
-    expect(
-      fitCellMaxHeight({
-        fitCells: 1,
-        flexCells: [cell('book', 'orderbook')],
-        separators: 1,
-        defs: DEFS,
-      }),
-    ).toBe(`calc((100% - ${100 + PANE_RULE_HEIGHT}px) / 1)`)
+    expect(cap(cell('book', 'orderbook'), cell('ticket', 'trade-entry'))).toBe(
+      800 - 100 - RULE,
+    )
   })
 
   test('two fit cells split the room left over rather than each taking it', () => {
     expect(
-      fitCellMaxHeight({
-        fitCells: 2,
-        flexCells: [cell('chart', 'chart')],
-        separators: 2,
-        defs: DEFS,
-      }),
-    ).toBe(`calc((100% - ${200 + 2 * PANE_RULE_HEIGHT}px) / 2)`)
+      cap(
+        cell('chart', 'chart'),
+        cell('one', 'trade-entry'),
+        cell('two', 'trade-entry'),
+      ),
+    ).toBe((800 - 200 - 2 * RULE) / 2)
+  })
+})
+
+function board(...columns: Array<[number, Array<LayoutCell>]>): TerminalLayout {
+  return {
+    version: 1,
+    columns: columns.map(([widthPercent, cells], i) => ({
+      id: `col-${i}`,
+      widthPercent,
+      cells,
+    })),
+  }
+}
+
+describe('placeBoard', () => {
+  const size = { w: 1200, h: 800 }
+  const place = (layout: TerminalLayout, natural = new Map<string, number>()) =>
+    placeBoard(layout, size, DEFS, natural)
+
+  test('columns fill the width, one gap apart', () => {
+    const { columns } = place(
+      board([70, [cell('a', 'chart')]], [30, [cell('b', 'orderbook')]]),
+    )
+    expect(columns[1].x - (columns[0].x + columns[0].w)).toBe(COLUMN_GAP)
+    expect(columns[1].x + columns[1].w).toBe(size.w)
   })
 
-  test('a column of nothing but fit cells reserves only its rules', () => {
-    expect(
-      fitCellMaxHeight({
-        fitCells: 2,
-        flexCells: [],
-        separators: 1,
-        defs: DEFS,
-      }),
-    ).toBe(`calc((100% - ${PANE_RULE_HEIGHT}px) / 2)`)
+  test('a lone column gets the whole board', () => {
+    // It used to shrink to its content and open as a strip on empty ground.
+    const { columns, cells } = place(board([100, [cell('a', 'markets')]]))
+    expect(columns[0]).toMatchObject({ x: 0, w: size.w, h: size.h })
+    expect(cells[0].w).toBe(size.w - 2 * COLUMN_PAD)
+  })
+
+  test('cells fill the height, one rule apart', () => {
+    const { cells } = place(
+      board([100, [cell('a', 'chart'), cell('b', 'orderbook')]]),
+    )
+    expect(cells[1].y - (cells[0].y + cells[0].h)).toBe(RULE)
+    expect(cells[1].y + cells[1].h).toBe(size.h - COLUMN_PAD)
+  })
+
+  test('a content-sized panel takes what it measured, and no more than fits', () => {
+    const layout = board([
+      100,
+      [cell('book', 'orderbook'), cell('ticket', 'trade-entry')],
+    ])
+    const small = place(layout, new Map([['ticket-0', 300]])).cells[1]
+    const large = place(layout, new Map([['ticket-0', 3000]])).cells
+    expect(small.h).toBeGreaterThanOrEqual(300)
+    expect(small.h).toBeLessThan(340)
+    expect(large[0].h).toBe(DEFS.orderbook.minHeight!)
+  })
+
+  test('a strip keeps its line of words in a very short column', () => {
+    const strip = { ...cell('risk', 'risk'), heightPercent: 1 }
+    const { cells } = place(board([100, [cell('a', 'chart'), strip]]))
+    expect(cells[1].h).toBe(20)
+    expect(cells[1].y + cells[1].h).toBe(size.h - COLUMN_PAD)
+  })
+})
+
+describe('placeNames', () => {
+  const row = cell('row', 'chart', 'orderbook', 'markets')
+  const letters = new Map([
+    ['row-0', 40],
+    ['row-1', 80],
+    ['row-2', 60],
+  ])
+
+  test('names follow one another', () => {
+    const { names } = placeNames(row, 600, letters)
+    const placed = row.panes.map((pane) => names.get(pane.id)!)
+    expect(placed.every((name) => !name.icon)).toBe(true)
+    expect(placed[1].x).toBeGreaterThanOrEqual(placed[0].x + placed[0].w)
+    expect(placed[2].x).toBeGreaterThanOrEqual(placed[1].x + placed[1].w)
+  })
+
+  test('with no room for words the ones that are not open become icons', () => {
+    const { names } = placeNames(row, 190, letters)
+    expect(names.get('row-0')!.icon).toBe(false)
+    expect(names.get('row-1')!.icon).toBe(true)
+    expect(names.get('row-2')!.icon).toBe(true)
   })
 })
 
@@ -153,26 +216,4 @@ describe('every shipped board', () => {
       }
     },
   )
-})
-
-describe('a board of one column', () => {
-  // With two or more columns a `ResizablePanel` hands each one its box. Alone,
-  // the column is rendered straight into the board's flex row, and a flex item
-  // with no basis shrinks to the width of its own content: the Markets board,
-  // Chart Focus and Laptop Focused all opened as a narrow strip against a
-  // screen of empty ground. Nothing errors, so only a screenshot catches it.
-  test('is handed the whole board rather than shrinking to its content', () => {
-    const source = readFileSync(
-      join(import.meta.dir, '..', 'layout-shell.tsx'),
-      'utf8',
-    )
-    const branch = source.slice(
-      source.indexOf('if (layout.columns.length === 1)'),
-    )
-    expect(branch).toContain('if (layout.columns.length === 1)')
-    const wrapper = branch.match(
-      /className="([^"]*)">\s*<LayoutColumn column=\{col\}/,
-    )
-    expect(wrapper?.[1] ?? '').toContain('flex-1')
-  })
 })

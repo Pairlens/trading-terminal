@@ -30,6 +30,7 @@ import {
   sectionFill,
 } from '../rail-chrome'
 import { HEADER_CHIP } from '../header-chrome'
+import { COLUMN_PAD } from '@/components/layout/board/geometry'
 
 const SRC = join(import.meta.dir, '..', '..', '..')
 const read = (...parts: Array<string>) =>
@@ -56,14 +57,17 @@ describe('page chrome tracks board chrome', () => {
   })
 
   test('a page column is the same surface as a board column', () => {
-    const column = read('components', 'layout', 'layout-column.tsx')
-    const surface = /const COLUMN_SURFACE =\s*'([^']*)'/.exec(column)?.[1]
+    const board = read('components', 'layout', 'board', 'board.tsx')
+    const surface = /className="(board-card [^"]*)"/.exec(board)?.[1]
     expect(surface).toBeTruthy()
 
-    for (const utility of ['rounded-board', 'bg-card', 'p-3']) {
+    for (const utility of ['rounded-board', 'bg-card']) {
       expect(surface).toContain(utility)
       expect(PAGE_COLUMN).toContain(utility)
     }
+    // The board places its panels itself, so there the padding is a number.
+    expect(PAGE_COLUMN).toContain('p-3')
+    expect(COLUMN_PAD).toBe(12)
     // The flush variant is the same card without the padding, for content
     // that reaches its own edges.
     expect(PAGE_COLUMN_FLUSH).toContain('rounded-board')
@@ -79,8 +83,8 @@ describe('page chrome tracks board chrome', () => {
     expect(PAGE_RULE).toContain('bg-(--pane-rule)')
     expect(RAIL_SEPARATOR).toContain('bg-(--pane-rule)')
 
-    const handles = read('components', 'layout', 'layout-handles.tsx')
-    expect(handles).toContain('--pane-rule')
+    const board = read('components', 'layout', 'board', 'board.css')
+    expect(board).toContain('var(--pane-rule)')
   })
 
   test('a rail item has the shape of a top-bar chip', () => {

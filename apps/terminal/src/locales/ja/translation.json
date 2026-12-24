@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "ワークスペースツリーの表示切り替え",
         "workspaceMenu": "ワークスペースメニュー",
-        "panesMenu": "ペインメニュー",
         "chartCancel": "ツールを解除 / 全画面を終了"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "AI＆リサーチ"
   },
   "addPaneDialog": {
-    "description": "ワークスペースレイアウトに追加するペインを選択してください。",
-    "added": "追加済み",
     "desktopOnly": "デスクトップ専用",
-    "all": "すべてのパネル",
-    "count_one": "{{count}} 個のパネル",
-    "count_other": "{{count}} 個のパネル",
-    "add": "パネルを追加",
     "sampleData": "サンプルデータです。実際の表示ではありません。",
     "alreadyOnBoard": "このワークスペースに追加済みです。",
     "desktopOnlyDetail": "デスクトップアプリでのみ動作します。",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "{{pane}} をつかみました。矢印キーで移動、スペースキーでドロップ、Escapeでキャンセルします。",
-      "genericPane": "ペイン",
       "noDropTarget": "ドロップ先がありません。",
       "dropStackTab": "ここにドロップするとタブとして重ねられます。",
       "dropSplitAbove": "ドロップすると上に分割されます。",
       "dropSplitBelow": "ドロップすると下に分割されます。",
-      "dropNewColumn": "ドロップすると新しいカラムが作成されます。",
-      "paneMoved": "ペインを移動しました。",
-      "dragCancelled": "ドラッグをキャンセルしました。ペインは元に戻りました。",
-      "dragCancelledFull": "ドラッグをキャンセルしました。ペインは元の位置に戻りました。"
+      "dropNewColumn": "ドロップすると新しいカラムが作成されます。"
     },
     "missingPane": {
       "requiresPlugin": "このパネルには「{{pluginId}}」プラグインが必要です",

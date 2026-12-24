@@ -818,7 +818,6 @@
       "commands": {
         "workspaceTree": "Toggle workspaces tree",
         "workspaceMenu": "Workspace menu",
-        "panesMenu": "Panes menu",
         "chartCancel": "Cancel tool / exit fullscreen"
       }
     },
@@ -2725,13 +2724,7 @@
     "aiResearch": "AI & Research"
   },
   "addPaneDialog": {
-    "description": "Choose a pane to add to your workspace layout.",
-    "added": "Added",
     "desktopOnly": "Desktop only",
-    "all": "All panels",
-    "count_one": "{{count}} panel",
-    "count_other": "{{count}} panels",
-    "add": "Add panel",
     "sampleData": "Sample data, not a live panel.",
     "alreadyOnBoard": "Already on this workspace.",
     "desktopOnlyDetail": "Only works in the desktop app.",
@@ -2754,23 +2747,23 @@
     "browseStore": "Browse Workspace Store",
     "workspaceStore": "Workspace Store",
     "browseStoreSubtitle": "Ready-made layouts",
-    "addPane": "Add Pane",
-    "resetToDefault": "Reset to Default",
+    "addPane": "Add panel",
+    "resetToDefault": "Reset to default",
     "clickToPlace": "Click a cell to place",
-    "gridLayout": "Grid Layout",
+    "gridLayout": "Grid layout",
     "gridPickerHint": "Select grid size",
-    "gridConfirmTitle": "Apply Grid Layout",
+    "gridConfirmTitle": "Apply grid layout",
     "gridConfirmDescription": "Your workspace has existing content. Choose how to apply the {{cols}}×{{rows}} grid.",
     "gridReplace": "Replace",
     "gridLeft": "Left",
     "gridRight": "Right",
     "gridAbove": "Above",
     "gridBelow": "Below",
-    "resetConfirmTitle": "Reset to Default",
+    "resetConfirmTitle": "Reset to default",
     "resetConfirmDescription": "This will replace your current layout with the default preset. Any custom arrangement will be lost.",
-    "emptyPlaceholder": "Add a pane",
+    "emptyPlaceholder": "Add a panel",
     "searchPairs": "Search pairs...",
-    "searchPanes": "Search panes...",
+    "searchPanes": "Search panels",
     "paneUnavailable": {
       "title": "{{pair}} isn’t available on {{venue}}",
       "titleAnyVenue": "{{pair}} isn’t available",
@@ -2821,27 +2814,25 @@
     },
     "pane": {
       "close": "Close {{pane}}",
-      "move": "Move {{pane}} pane",
-      "popOutToColumn": "Pop Out to Column",
-      "bindPairToVariable": "Bind Pair to Variable",
-      "bindWalletToVariable": "Bind Wallet to Variable",
-      "bindTimeframeToVariable": "Bind Timeframe to Variable",
-      "clearPairOverride": "Clear Pair Override",
-      "closePane": "Close Pane",
+      "move": "Move {{pane}}",
+      "popOutToColumn": "Pop out to column",
+      "bindPairToVariable": "Bind pair to variable",
+      "bindWalletToVariable": "Bind wallet to variable",
+      "bindTimeframeToVariable": "Bind timeframe to variable",
+      "clearPairOverride": "Clear pair override",
+      "closePane": "Close panel",
       "unbind": "Unbind",
-      "closeTab": "Close Tab"
+      "closeTab": "Close tab",
+      "popOutBelow": "Pop out below"
     },
     "dnd": {
       "pickedUp": "Picked up {{pane}}. Use arrow keys to move, space to drop, escape to cancel.",
-      "genericPane": "pane",
       "noDropTarget": "No drop target.",
       "dropStackTab": "Drop to stack as a tab here.",
       "dropSplitAbove": "Drop to split above.",
       "dropSplitBelow": "Drop to split below.",
       "dropNewColumn": "Drop to create a new column.",
-      "paneMoved": "Pane moved.",
-      "dragCancelled": "Drag cancelled, pane returned.",
-      "dragCancelledFull": "Drag cancelled, pane returned to its original position."
+      "dropTabHere": "Drop to move the tab here."
     },
     "missingPane": {
       "requiresPlugin": "This panel requires the \"{{pluginId}}\" plugin",
@@ -2854,11 +2845,22 @@
       "addAsTab": "Add as tab",
       "splitTop": "Split top",
       "splitBottom": "Split bottom",
-      "newColumn": "New column"
+      "newColumn": "New column",
+      "addAsTabs": "Add as tabs",
+      "putItBack": "Put it back",
+      "itsPlace": "Its place"
     },
     "currentLayout": "Current layout",
     "saveAsWorkspace": "Save as workspace…",
-    "updateWorkspace": "Update “{{name}}”"
+    "updateWorkspace": "Update “{{name}}”",
+    "hand": {
+      "move": "move",
+      "space": "Space",
+      "drop": "drop",
+      "cancel": "cancel"
+    },
+    "resizeColumns": "Width of the columns",
+    "resizeRows": "Height of the panels"
   },
   "watchlist": {
     "addTitle": "Add to watchlist",
@@ -7454,6 +7456,10 @@
     "run": {
       "running": "Running",
       "nextStep": "Working on the next step"
-    }
+    },
+    "paneMoved": "{{pane}} moved",
+    "panesMoved": "{{pane}} and its tabs moved",
+    "paneOnItsOwn": "{{pane}} is its own panel now",
+    "paneAdded": "{{pane}} added"
   }
 }

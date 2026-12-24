@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "Bật/tắt cây không gian làm việc",
         "workspaceMenu": "Menu không gian làm việc",
-        "panesMenu": "Menu panel",
         "chartCancel": "Huỷ công cụ / thoát toàn màn hình"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "AI & Nghiên cứu"
   },
   "addPaneDialog": {
-    "description": "Chọn một panel để thêm vào bố cục không gian làm việc của bạn.",
-    "added": "Đã thêm",
     "desktopOnly": "Chỉ trên Desktop",
-    "all": "Tất cả bảng",
-    "count_one": "{{count}} bảng",
-    "count_other": "{{count}} bảng",
-    "add": "Thêm bảng",
     "sampleData": "Dữ liệu mẫu, không phải bảng trực tiếp.",
     "alreadyOnBoard": "Đã có trong không gian làm việc này.",
     "desktopOnlyDetail": "Chỉ hoạt động trong ứng dụng desktop.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "Đã nhấc {{pane}}. Dùng phím mũi tên để di chuyển, phím cách để thả, phím escape để hủy.",
-      "genericPane": "panel",
       "noDropTarget": "Không có vị trí để thả.",
       "dropStackTab": "Thả vào đây để xếp thành tab.",
       "dropSplitAbove": "Thả để chia phía trên.",
       "dropSplitBelow": "Thả để chia phía dưới.",
-      "dropNewColumn": "Thả để tạo cột mới.",
-      "paneMoved": "Đã di chuyển panel.",
-      "dragCancelled": "Đã hủy kéo, panel được trả về vị trí cũ.",
-      "dragCancelledFull": "Đã hủy kéo, panel đã trở về vị trí ban đầu."
+      "dropNewColumn": "Thả để tạo cột mới."
     },
     "missingPane": {
       "requiresPlugin": "Panel này cần plugin \"{{pluginId}}\"",

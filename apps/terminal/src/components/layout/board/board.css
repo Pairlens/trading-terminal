@@ -1,0 +1,467 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada
+   SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+/*
+  The board, and what moves on it.
+
+  Everything is placed from numbers (see geometry.ts), so the only thing left
+  for the stylesheet is how it gets from one place to the next. While a size is
+  being pulled, or the window changes, nothing eases: it follows.
+*/
+
+@layer components {
+  .board {
+    --board-ease: cubic-bezier(0.24, 1.16, 0.36, 1);
+  }
+
+  .board
+    > :is(.board-card, .board-frame, .board-pane, .board-seam, .board-gap) {
+    position: absolute;
+    transition:
+      left 0.4s var(--board-ease),
+      top 0.4s var(--board-ease),
+      width 0.4s var(--board-ease),
+      height 0.4s var(--board-ease),
+      opacity 0.2s;
+  }
+  .board[data-still] > *,
+  .board > .board-pane[data-air] {
+    transition: none;
+  }
+
+  /* From the bottom up: cards, the assistant's light, panels, the place that
+     is opening, title rows, lines, and the panel in your hand. */
+  .board-card {
+    z-index: -2;
+  }
+  .board-gap {
+    z-index: 3;
+  }
+  .board-frame {
+    z-index: 4;
+    pointer-events: none;
+  }
+  .board-frame > * {
+    pointer-events: auto;
+  }
+  .board-seam {
+    z-index: 5;
+  }
+
+  /* A panel is laid out once at its final size and then uncovered, so a chart
+     or a table never has to be drawn again on the way. */
+  .board-pane {
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .board-pane-in > * {
+    pointer-events: auto;
+  }
+  .board-pane-title {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .board-pane[data-behind] {
+    visibility: hidden;
+  }
+
+  /* ── In your hand ─────────────────────────────────────────────── */
+
+  .board-pane[data-air] {
+    z-index: 30;
+    border-radius: 4px;
+    background: var(--float);
+    box-shadow: 0 0 0 12px var(--float);
+    will-change: transform;
+  }
+  .board-pane[data-air] * {
+    pointer-events: none !important;
+  }
+  .board-pane[data-air] .board-pane-title {
+    visibility: visible;
+  }
+  /* All the tabs of a row, as sheets behind the one on top. */
+  .board-pane[data-air='many'] {
+    box-shadow:
+      0 0 0 12px var(--float),
+      12px 13px 0 12px var(--raised),
+      24px 26px 0 12px var(--key);
+  }
+  /* Its content shows up where it will be as soon as the name is in a row. */
+  .board-pane[data-fresh] {
+    animation: board-arrive 0.22s ease-out;
+  }
+  @keyframes board-arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  .board[data-moving]
+    > :is(.board-frame, .board-pane:not([data-air]), .board-seam) {
+    opacity: 0.5;
+  }
+  /* The row it joins stays readable: you are choosing a spot in it. */
+  .board[data-moving] > .board-frame[data-joins] {
+    opacity: 1;
+  }
+
+  .board-held-name {
+    position: absolute;
+    z-index: 31;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border-radius: var(--radius-pick, 8px);
+    background: var(--field-cyan);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .board-held-name[data-out] {
+    animation: board-name-in 0.24s cubic-bezier(0.24, 1.5, 0.36, 1);
+  }
+  @keyframes board-name-in {
+    from {
+      scale: 1.5 1.9;
+    }
+  }
+
+  /* ── The names in a row ───────────────────────────────────────── */
+
+  .board-name {
+    position: absolute;
+    top: 0;
+    touch-action: none;
+    transition:
+      left 0.26s var(--board-ease),
+      width 0.26s var(--board-ease),
+      color 0.15s,
+      background-color 0.15s;
+  }
+  .board[data-still] .board-name {
+    transition: none;
+  }
+
+  /* ── The place that is opening ────────────────────────────────── */
+
+  .board-gap {
+    container-type: size;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--move);
+    color: var(--ink);
+    pointer-events: none;
+  }
+  .board-gap-column {
+    border-radius: 14px;
+  }
+  .board-gap-folder {
+    border-top-left-radius: 0;
+  }
+  .board-gap-say {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(8px, 4cqh, 16px);
+    height: 100%;
+    padding: 16px 0 0 18px;
+  }
+  .board-gap-say p {
+    font-family: var(--font-display);
+    font-size: clamp(17px, min(17cqw, 40cqh), 58px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+  .board-gap .move-picture {
+    width: clamp(28px, min(30cqw, 30cqh), 104px);
+  }
+  .board-gap-small .board-gap-say {
+    flex-direction: row;
+    gap: clamp(8px, 4cqw, 16px);
+    padding-top: clamp(9px, 9cqh, 16px);
+  }
+  .board-gap-small p {
+    padding-top: 0.02em;
+    font-size: clamp(17px, min(13cqw, 40cqh), 44px);
+  }
+  .board-gap-small .move-picture {
+    width: clamp(24px, min(14cqw, 44cqh), 48px);
+  }
+  .board-gap-low .board-gap-say {
+    justify-content: flex-end;
+    padding: 0 0 18px 18px;
+  }
+  .board-gap-mirrored .move-picture {
+    scale: -1 1;
+  }
+
+  .board-gap[data-quiet] {
+    color: var(--quiet);
+  }
+  .board-gap[data-quiet] .move-picture {
+    opacity: 0.22;
+  }
+  /* Its old place fills up with cream when you come back to it. */
+  .board-gap[data-kind='home'] {
+    color: var(--solid-foreground);
+  }
+  .board-gap[data-kind='home'][data-quiet] {
+    color: var(--quiet);
+  }
+  .board-gap[data-kind='home']:not([data-quiet])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--well);
+    animation: board-fill 0.4s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+  }
+  .board-gap-say {
+    position: relative;
+  }
+  @keyframes board-fill {
+    to {
+      clip-path: inset(0 0 100% 0 round 12px);
+    }
+  }
+
+  /* ── The pictures ─────────────────────────────────────────────── */
+
+  .move-picture {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+  .move-picture path[pathLength] {
+    stroke-dasharray: 1;
+  }
+  .board-gap:not([data-quiet]) .board-gap-say p {
+    animation: move-words 0.42s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .board-gap:not([data-quiet]) .move-picture,
+  .msg .move-picture {
+    --spring: cubic-bezier(0.3, 1.6, 0.4, 1);
+
+    & .turn {
+      transform-origin: 32px 32px;
+      animation: move-turn 0.62s cubic-bezier(0.3, 1.5, 0.4, 1);
+    }
+    & path[pathLength] {
+      animation: move-draw 0.46s cubic-bezier(0.3, 0, 0.2, 1) 0.06s backwards;
+    }
+    & .is {
+      animation: move-in 0.5s cubic-bezier(0.5, 0, 0.3, 1.45) backwards;
+    }
+    &[data-kind='tab'] .is {
+      --y: -70px;
+    }
+    &[data-kind='top'] .is {
+      --y: -90px;
+    }
+    &[data-kind='bottom'] .is {
+      --y: 90px;
+    }
+    &[data-kind='column'] .is {
+      --x: 90px;
+    }
+    &[data-kind='tab'] .name {
+      animation: move-name 0.36s var(--spring) 0.16s backwards;
+    }
+    &[data-kind='tab'] .was {
+      animation: move-press 0.36s ease-out 0.22s;
+    }
+    &[data-kind='top'] .was {
+      animation: move-down 0.42s var(--spring) 0.2s backwards;
+    }
+    &[data-kind='bottom'] .was {
+      animation: move-up 0.42s var(--spring) 0.2s backwards;
+    }
+    &[data-kind='column'] .was {
+      animation: move-over 0.42s var(--spring) 0.2s backwards;
+    }
+  }
+  @keyframes move-words {
+    from {
+      transform: translateY(14px) scale(0.9);
+      opacity: 0;
+    }
+  }
+  @keyframes move-turn {
+    from {
+      transform: rotate(130deg) scale(0.5);
+    }
+  }
+  @keyframes move-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes move-in {
+    from {
+      transform: translate(var(--x, 0), var(--y, 0));
+    }
+  }
+  @keyframes move-name {
+    from {
+      width: 56px;
+    }
+  }
+  @keyframes move-press {
+    40% {
+      transform: translateY(3px);
+    }
+  }
+  @keyframes move-down {
+    from {
+      y: 6px;
+      height: 52px;
+    }
+  }
+  @keyframes move-up {
+    from {
+      height: 52px;
+    }
+  }
+  @keyframes move-over {
+    from {
+      width: 52px;
+    }
+  }
+
+  /* ── Sizes ────────────────────────────────────────────────────── */
+
+  .board-seam {
+    outline: none;
+    touch-action: none;
+  }
+  .board-seam::after {
+    content: '';
+    position: absolute;
+    border-radius: 3px;
+    background: var(--foreground);
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 0.15s,
+      transform 0.25s var(--board-ease);
+  }
+  .board-seam-column {
+    cursor: ew-resize;
+  }
+  .board-seam-column::after {
+    top: calc(50% - 32px);
+    left: calc(50% - 2.5px);
+    width: 5px;
+    height: 64px;
+  }
+  .board-seam-row::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--pane-rule);
+  }
+  .board-seam-row[role='separator'] {
+    cursor: ns-resize;
+  }
+  .board-seam-row[role='separator']::after {
+    top: calc(50% - 2.5px);
+    left: calc(50% - 32px);
+    width: 64px;
+    height: 5px;
+  }
+  .board-seam[role='separator']:is(
+      :hover,
+      :focus-visible,
+      [data-pulled]
+    )::after {
+    opacity: 1;
+    transform: none;
+  }
+  /* A round size clicks into place: the bar stretches as it does. */
+  .board-seam-column[data-pulled='snap']::after {
+    transform: scaleY(1.5);
+  }
+  .board-seam-row[data-pulled='snap']::after {
+    transform: scaleX(1.5);
+  }
+  .board[data-moving] .board-seam::after {
+    opacity: 0;
+  }
+
+  .board-share {
+    position: absolute;
+    z-index: 32;
+    transform: translate(-50%, -50%);
+    padding: 9px 15px 10px;
+    border-radius: 14px;
+    background: var(--float);
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  /* ── What the keys do while you hold it ───────────────────────── */
+
+  .board-keys {
+    position: absolute;
+    z-index: 33;
+    bottom: 18px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 16px;
+    background: var(--key);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: board-keys-in 0.4s cubic-bezier(0.24, 1.35, 0.4, 1);
+  }
+  @keyframes board-keys-in {
+    from {
+      transform: translateY(100px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board > *,
+  .board .board-name {
+    transition: none !important;
+  }
+  .board,
+  .msg {
+    & .move-picture *,
+    & .board-gap-say p,
+    & .board-gap::before,
+    & .board-keys,
+    & .board-held-name,
+    & .board-pane {
+      animation: none !important;
+    }
+  }
+  .board-gap[data-kind='home']:not([data-quiet])::before {
+    display: none;
+  }
+}

@@ -38,7 +38,7 @@ import {
 } from '@pairlens/ui/components/ui/tooltip'
 
 import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
-import { PanesToolbar, PendingPanePlacementHint } from './panes-toolbar'
+import { PanesToolbar } from './panes-toolbar'
 import type { ScreenPresetGroup } from '@/lib/layout/types'
 import type { ShortcutDefinition } from '@/hooks/use-keyboard-shortcuts'
 import { ABOUT, toast } from '@/lib/messages'
@@ -335,8 +335,6 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
         }
         suggestedIcon={currentWorkspace?.icon}
       />
-
-      <PendingPanePlacementHint />
     </div>
   )
 }

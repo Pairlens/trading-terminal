@@ -1944,7 +1944,6 @@
       "commands": {
         "workspaceTree": "Pokaż/ukryj drzewo obszarów roboczych",
         "workspaceMenu": "Menu obszarów roboczych",
-        "panesMenu": "Menu paneli",
         "chartCancel": "Anuluj narzędzie / wyjdź z pełnego ekranu"
       }
     },
@@ -3742,15 +3741,9 @@
     "aiResearch": "AI i research"
   },
   "addPaneDialog": {
-    "description": "Wybierz panel, aby dodać go do układu obszaru roboczego.",
-    "added": "Dodano",
     "desktopOnly": "Tylko desktop",
-    "all": "Wszystkie panele",
-    "count_one": "{{count}} panel",
     "count_few": "{{count}} panele",
     "count_many": "{{count}} paneli",
-    "count_other": "{{count}} paneli",
-    "add": "Dodaj panel",
     "sampleData": "Przykładowe dane, nie działający panel.",
     "alreadyOnBoard": "Jest już w tym obszarze roboczym.",
     "desktopOnlyDetail": "Działa tylko w aplikacji desktopowej.",
@@ -3852,15 +3845,11 @@
     },
     "dnd": {
       "pickedUp": "Podniesiono {{pane}}. Użyj strzałek, aby przenieść, spacji, aby upuścić, escape, aby anulować.",
-      "genericPane": "panel",
       "noDropTarget": "Brak miejsca upuszczenia.",
       "dropStackTab": "Upuść tutaj, aby ułożyć jako kartę.",
       "dropSplitAbove": "Upuść, aby podzielić powyżej.",
       "dropSplitBelow": "Upuść, aby podzielić poniżej.",
-      "dropNewColumn": "Upuść, aby utworzyć nową kolumnę.",
-      "paneMoved": "Panel przeniesiony.",
-      "dragCancelled": "Przeciąganie anulowane, panel przywrócony.",
-      "dragCancelledFull": "Przeciąganie anulowane, panel wrócił na pierwotną pozycję."
+      "dropNewColumn": "Upuść, aby utworzyć nową kolumnę."
     },
     "missingPane": {
       "requiresPlugin": "Ten panel wymaga wtyczki „{{pluginId}}”",

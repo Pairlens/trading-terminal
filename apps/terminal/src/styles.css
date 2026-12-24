@@ -19,6 +19,7 @@
 @import './components/terminal/order-button/order-button.css';
 @import './components/terminal/ticket/order-receipt.css';
 @import './components/panes/pane-notice.css';
+@import './components/layout/board/board.css';
 @import './components/messages/messages.css';
 @import './components/omni-search/omni-search.css';
 @import './components/terminal/indicators/indicators.css';
@@ -72,10 +73,11 @@ select,
 }
 
 /* While a layout pane is being dragged, force a consistent grabbing cursor
-   across the whole surface (dnd-kit only styles the drag overlay itself). */
+   across the whole surface, and keep its movement from selecting text. */
 body.is-dragging-pane,
 body.is-dragging-pane * {
   cursor: grabbing !important;
+  user-select: none;
 }
 
 /* Hold-⌘ shortcut hints: <ShortcutHintListener> renders badges into a fixed

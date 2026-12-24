@@ -21,6 +21,12 @@
  *   data-lit-panel   the panel itself. Without one the whole host is meant.
  *   data-lit-head    the panel's title row, whose words turn to ink.
  *
+ * On a workspace a panel's content and the card it lies on are not inside one
+ * another, so its frame names them:
+ *
+ *   data-lit-card    the id of the card.
+ *   data-lit-body    the id of the content.
+ *
  * It draws nothing itself and does not render again when lit, which
  * matters more than it looks: these sit inside panes that repaint on
  * every tick.
@@ -84,7 +90,18 @@ function targetAround(anchor: HTMLElement | null): LitTarget | null {
   if (!anchor || !host) return null
   const panel = anchor.closest<HTMLElement>('[data-lit-panel]')
   if (!panel || !host.contains(panel)) return { host }
-  return { host, panel, head: panel.querySelector('[data-lit-head]') }
+  const named = (id: string | undefined) =>
+    id ? document.getElementById(id) : null
+  const body = named(panel.dataset.litBody)
+  return {
+    host,
+    panel,
+    head:
+      panel.querySelector<HTMLElement>('[data-lit-head]') ??
+      body?.querySelector<HTMLElement>('[data-lit-head]'),
+    card: named(panel.dataset.litCard),
+    body,
+  }
 }
 
 /** The drop, and then the light. Returns what stops either. */

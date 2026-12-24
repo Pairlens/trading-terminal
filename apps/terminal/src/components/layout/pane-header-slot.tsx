@@ -52,16 +52,15 @@ export function PaneHeaderMetric({ children }: { children: ReactNode }) {
 /**
  * The title itself, for a pane that has something better to say than its name.
  *
- * A pane the shell lists as titling itself gets the whole left side of its
- * header row, at whatever height it needs, with the close button and the grip
- * still drawn by the shell at the end. In a stacked cell the row belongs to the
- * tabs, so the pane keeps its title and draws it inline, on top of its content.
+ * A pane the board lists as titling itself gets a row of its own on top, at
+ * whatever height it needs, and the same row whether it stands alone, sits
+ * behind a tab or is in your hand: what it says is never built twice.
  */
 const PaneTitleSlotContext = createContext<PaneTitle>({ el: null, grab: {} })
 
 type PaneTitle = {
   el: HTMLElement | null
-  /** What makes a node a drag handle for this pane. */
+  /** What makes a node a handle for picking this pane up. */
   grab: HTMLAttributes<HTMLElement>
 }
 

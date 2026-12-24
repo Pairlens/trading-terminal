@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "Afficher/masquer l’arborescence des espaces",
         "workspaceMenu": "Menu des espaces de travail",
-        "panesMenu": "Menu des panneaux",
         "chartCancel": "Annuler l’outil / quitter le plein écran"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "IA & recherche"
   },
   "addPaneDialog": {
-    "description": "Choisissez un panneau à ajouter à la mise en page de votre espace de travail.",
-    "added": "Ajouté",
     "desktopOnly": "Bureau uniquement",
-    "all": "Tous les panneaux",
-    "count_one": "{{count}} panneau",
-    "count_other": "{{count}} panneaux",
-    "add": "Ajouter le panneau",
     "sampleData": "Données d'exemple, pas un panneau en direct.",
     "alreadyOnBoard": "Déjà dans cet espace de travail.",
     "desktopOnlyDetail": "Fonctionne uniquement dans l'app de bureau.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "{{pane}} saisi. Utilisez les flèches pour déplacer, espace pour déposer, échap pour annuler.",
-      "genericPane": "panneau",
       "noDropTarget": "Aucune zone de dépôt.",
       "dropStackTab": "Déposez ici pour empiler en tant qu'onglet.",
       "dropSplitAbove": "Déposez pour scinder au-dessus.",
       "dropSplitBelow": "Déposez pour scinder en dessous.",
-      "dropNewColumn": "Déposez pour créer une nouvelle colonne.",
-      "paneMoved": "Panneau déplacé.",
-      "dragCancelled": "Glissement annulé, panneau restauré.",
-      "dragCancelledFull": "Glissement annulé, le panneau est revenu à sa position d'origine."
+      "dropNewColumn": "Déposez pour créer une nouvelle colonne."
     },
     "missingPane": {
       "requiresPlugin": "Ce panneau nécessite le plugin « {{pluginId}} »",

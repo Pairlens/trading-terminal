@@ -27,6 +27,10 @@ export type LitTarget = {
   panel?: HTMLElement
   /** The panel's own title row, which is what shows the colour. */
   head?: HTMLElement | null
+  /** The card the panel is on, where the host holds more than one. */
+  card?: HTMLElement | null
+  /** The panel's content, where it is not inside `panel`. */
+  body?: HTMLElement | null
 }
 
 /** From a panel to the middle of the line above or below it. */
@@ -44,7 +48,7 @@ export function lightUp(
   target: LitTarget,
   options: { at?: Point | null; lifeMs: number },
 ): () => void {
-  const { host, panel, head } = target
+  const { host, panel, head, card } = target
   const calm = prefersReducedMotion()
 
   const plate = document.createElement('div')
@@ -61,13 +65,18 @@ export function lightUp(
   const place = () => {
     if (!panel || !well) return
     const box = boxIn(host, panel)
-    const top = box.top - SEAM < 4 ? 0 : box.top - SEAM
+    const ground = card
+      ? boxIn(host, card)
+      : { left: 0, top: 0, width: host.clientWidth, height: host.clientHeight }
+    const end = ground.top + ground.height
+    const over = box.top - SEAM
+    const top = over < ground.top + 4 ? ground.top : over
     const under = box.top + box.height + SEAM
-    const bottom = under > host.clientHeight - 4 ? host.clientHeight : under
+    const bottom = under > end - 4 ? end : under
     Object.assign(plate.style, {
       top: `${top}px`,
-      left: '0px',
-      width: `${host.clientWidth}px`,
+      left: `${ground.left}px`,
+      width: `${ground.width}px`,
       height: `${bottom - top}px`,
     })
     const row = head ? boxIn(host, head) : null
@@ -78,8 +87,11 @@ export function lightUp(
     for (const seam of host.querySelectorAll<HTMLElement>('[data-pane-seam]')) {
       const line = boxIn(host, seam)
       const middle = line.top + line.height / 2
+      const across = line.left + line.width / 2 - ground.left
       const touches =
-        Math.abs(middle - top) < 3 || Math.abs(middle - bottom) < 3
+        across > 0 &&
+        across < ground.width &&
+        (Math.abs(middle - top) < 3 || Math.abs(middle - bottom) < 3)
       if (touches && !seams.includes(seam)) {
         seam.dataset.lit = ''
         seams.push(seam)
@@ -191,10 +203,10 @@ function open(
 }
 
 /** What is on the panel lifts a little as the wave goes under it. */
-function ride({ host, panel }: LitTarget, at: Point): void {
-  const riders = panel
-    ? panel.querySelectorAll<HTMLElement>('tbody tr, .cm-line')
-    : host.querySelectorAll<HTMLElement>('.rounded-board')
+function ride({ host, panel, body }: LitTarget, at: Point): void {
+  const riders = (body ?? panel ?? host).querySelectorAll<HTMLElement>(
+    panel ? 'tbody tr, .cm-line' : '.rounded-board',
+  )
   const frame = host.getBoundingClientRect()
   let count = 0
   for (const rider of riders) {
@@ -207,20 +219,33 @@ function ride({ host, panel }: LitTarget, at: Point): void {
       box.left + Math.min(box.width, 80) / 2 - at.x,
       box.top + box.height / 2 - at.y,
     )
-    rider.animate(
-      [
-        { translate: '0 0' },
-        { translate: panel ? '0 -4px' : '0 -7px', offset: 0.35 },
-        { translate: '0 1px', offset: 0.72 },
-        { translate: '0 0' },
-      ],
-      {
-        duration: 360,
-        delay: Math.min(420, away / (panel ? 2.1 : 3.4)),
-        easing: 'ease-out',
-      },
-    )
+    for (const element of [rider, ...onCard(rider, box)]) {
+      element.animate(
+        [
+          { translate: '0 0' },
+          { translate: panel ? '0 -4px' : '0 -7px', offset: 0.35 },
+          { translate: '0 1px', offset: 0.72 },
+          { translate: '0 0' },
+        ],
+        {
+          duration: 360,
+          delay: Math.min(420, away / (panel ? 2.1 : 3.4)),
+          easing: 'ease-out',
+        },
+      )
+    }
   }
+}
+
+/** On a workspace the panels lie on their card without being inside it. */
+function onCard(card: HTMLElement, box: DOMRect): Array<Element> {
+  if (!card.classList.contains('board-card')) return []
+  return [...card.parentElement!.children].filter((element) => {
+    if (element.classList.contains('board-card')) return false
+    const { left, width } = element.getBoundingClientRect()
+    const middle = left + width / 2
+    return middle > box.left && middle < box.right
+  })
 }
 
 /**

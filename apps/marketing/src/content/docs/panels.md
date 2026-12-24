@@ -5,7 +5,7 @@ group: traders
 parent: workspaces
 order: 1
 eyebrow: For traders
-updated: 15 DEC 2026
+updated: 24 DEC 2026
 readTime: 12 min read
 ---
 
@@ -27,7 +27,7 @@ want something specific on screen.
 Everything else is specialised. Add it when a question comes up that your
 current layout cannot answer.
 
-You do not have to read this page to shop for one. The add-panel dialog
+You do not have to read this page to shop for one. The **Add panel** list
 (<kbd>⌘⇧P</kbd>) draws every panel before you add it, with sample numbers in
 it, and says what it needs to work. This catalogue is the version you can
 search with your eyes.
@@ -319,7 +319,7 @@ order books for four venues side by side.
 ## Panels from plugins
 
 Any installed plugin can contribute panels through the plugin system, and they
-appear in the add-panel dialog next to the built-ins with their own category.
+appear in the **Add panel** list next to the built-ins with their own category.
 See [plugins](/docs/plugins-for-traders).
 
 Panes from community plugins carry a small **Plugin** badge in their header.

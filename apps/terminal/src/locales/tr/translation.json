@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "Çalışma alanı ağacını aç/kapat",
         "workspaceMenu": "Çalışma alanı menüsü",
-        "panesMenu": "Pano menüsü",
         "chartCancel": "Aracı iptal et / tam ekrandan çık"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "Yapay Zeka ve Araştırma"
   },
   "addPaneDialog": {
-    "description": "Çalışma alanı düzenine eklemek için bir pano seç.",
-    "added": "Eklendi",
     "desktopOnly": "Yalnızca Masaüstü",
-    "all": "Tüm paneller",
-    "count_one": "{{count}} panel",
-    "count_other": "{{count}} panel",
-    "add": "Panel ekle",
     "sampleData": "Örnek veri, canlı panel değil.",
     "alreadyOnBoard": "Bu çalışma alanında zaten var.",
     "desktopOnlyDetail": "Yalnızca masaüstü uygulamasında çalışır.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "{{pane}} alındı. Taşımak için ok tuşlarını, bırakmak için boşluk tuşunu, iptal etmek için escape tuşunu kullanın.",
-      "genericPane": "pano",
       "noDropTarget": "Bırakma hedefi yok.",
       "dropStackTab": "Buraya bırakarak sekme olarak istifle.",
       "dropSplitAbove": "Yukarıya bölmek için bırak.",
       "dropSplitBelow": "Aşağıya bölmek için bırak.",
-      "dropNewColumn": "Yeni bir sütun oluşturmak için bırak.",
-      "paneMoved": "Pano taşındı.",
-      "dragCancelled": "Sürükleme iptal edildi, pano geri döndü.",
-      "dragCancelledFull": "Sürükleme iptal edildi, pano orijinal konumuna geri döndü."
+      "dropNewColumn": "Yeni bir sütun oluşturmak için bırak."
     },
     "missingPane": {
       "requiresPlugin": "Bu pano \"{{pluginId}}\" eklentisini gerektiriyor",

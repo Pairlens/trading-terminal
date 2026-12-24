@@ -82,7 +82,6 @@ const OVERLAY_SELECTOR = [
   '[data-slot="popover-content"]',
   '[data-slot="select-content"]',
   '[data-slot="command-dialog"]',
-  '[data-slot="pane-placement-overlay"]',
   '[data-slot="drag-overlay"]',
 ].join(', ')
 
@@ -304,7 +303,7 @@ export function WebPane() {
 function WebPaneNative() {
   const { t } = useTranslation()
   const { paneId, setPaneOverride } = usePaneContext()
-  const { layout, pendingAddPaneType } = useLayout()
+  const { layout } = useLayout()
 
   const persistedUrl = useMemo(
     () => (findPaneOverride(layout, paneId, 'url') as string) ?? '',
@@ -331,12 +330,11 @@ function WebPaneNative() {
   }, [])
 
   const overlayVisible = useOverlayVisible()
-  const shouldHideWebview = overlayVisible || !!pendingAddPaneType
 
   const { suspended } = useTauriWebview(
     nativeContainerRef,
     loadedUrl,
-    shouldHideWebview,
+    overlayVisible,
     onWebviewReady,
     onWebviewError,
   )

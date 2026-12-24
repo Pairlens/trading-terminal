@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "Tampilkan/sembunyikan pohon ruang kerja",
         "workspaceMenu": "Menu ruang kerja",
-        "panesMenu": "Menu panel",
         "chartCancel": "Batalkan alat / keluar dari layar penuh"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "AI & Riset"
   },
   "addPaneDialog": {
-    "description": "Pilih panel untuk ditambahkan ke tata letak ruang kerja Anda.",
-    "added": "Ditambahkan",
     "desktopOnly": "Khusus Desktop",
-    "all": "Semua panel",
-    "count_one": "{{count}} panel",
-    "count_other": "{{count}} panel",
-    "add": "Tambah panel",
     "sampleData": "Data contoh, bukan panel langsung.",
     "alreadyOnBoard": "Sudah ada di ruang kerja ini.",
     "desktopOnlyDetail": "Hanya berfungsi di aplikasi desktop.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "Mengambil {{pane}}. Gunakan tombol panah untuk memindahkan, spasi untuk meletakkan, escape untuk membatalkan.",
-      "genericPane": "panel",
       "noDropTarget": "Tidak ada target penempatan.",
       "dropStackTab": "Letakkan di sini untuk menumpuk sebagai tab.",
       "dropSplitAbove": "Letakkan untuk membagi di atas.",
       "dropSplitBelow": "Letakkan untuk membagi di bawah.",
-      "dropNewColumn": "Letakkan untuk membuat kolom baru.",
-      "paneMoved": "Panel dipindahkan.",
-      "dragCancelled": "Seret dibatalkan, panel dikembalikan.",
-      "dragCancelledFull": "Seret dibatalkan, panel dikembalikan ke posisi semula."
+      "dropNewColumn": "Letakkan untuk membuat kolom baru."
     },
     "missingPane": {
       "requiresPlugin": "Panel ini memerlukan plugin \"{{pluginId}}\"",

@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "워크스페이스 트리 표시 전환",
         "workspaceMenu": "워크스페이스 메뉴",
-        "panesMenu": "패널 메뉴",
         "chartCancel": "도구 취소 / 전체 화면 종료"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "AI & 리서치"
   },
   "addPaneDialog": {
-    "description": "워크스페이스 레이아웃에 추가할 패널을 선택하세요.",
-    "added": "추가됨",
     "desktopOnly": "데스크톱 전용",
-    "all": "모든 패널",
-    "count_one": "패널 {{count}}개",
-    "count_other": "패널 {{count}}개",
-    "add": "패널 추가",
     "sampleData": "샘플 데이터이며 실제 패널이 아닙니다.",
     "alreadyOnBoard": "이미 이 워크스페이스에 있습니다.",
     "desktopOnlyDetail": "데스크톱 앱에서만 작동합니다.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "{{pane}}을(를) 집었습니다. 화살표 키로 이동, 스페이스로 놓기, Esc로 취소합니다.",
-      "genericPane": "패널",
       "noDropTarget": "놓을 대상이 없습니다.",
       "dropStackTab": "여기에 놓으면 탭으로 쌓입니다.",
       "dropSplitAbove": "놓으면 위쪽으로 분할됩니다.",
       "dropSplitBelow": "놓으면 아래쪽으로 분할됩니다.",
-      "dropNewColumn": "놓으면 새 컬럼이 생성됩니다.",
-      "paneMoved": "패널을 이동했습니다.",
-      "dragCancelled": "드래그가 취소되어 패널이 원래 위치로 돌아갔습니다.",
-      "dragCancelledFull": "드래그가 취소되어 패널이 원래 위치로 돌아갔습니다."
+      "dropNewColumn": "놓으면 새 컬럼이 생성됩니다."
     },
     "missingPane": {
       "requiresPlugin": "이 패널에는 \"{{pluginId}}\" 플러그인이 필요합니다",

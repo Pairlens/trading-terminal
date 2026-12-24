@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "顯示/隱藏工作區樹狀圖",
         "workspaceMenu": "工作區選單",
-        "panesMenu": "面板選單",
         "chartCancel": "取消工具 / 離開全螢幕"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "AI 與研究"
   },
   "addPaneDialog": {
-    "description": "選擇要新增到工作區版面的面板。",
-    "added": "已新增",
     "desktopOnly": "僅限桌面版",
-    "all": "全部面板",
-    "count_one": "{{count}} 個面板",
-    "count_other": "{{count}} 個面板",
-    "add": "新增面板",
     "sampleData": "範例資料，並非即時面板。",
     "alreadyOnBoard": "已在此工作區中。",
     "desktopOnlyDetail": "僅在桌面應用程式中可用。",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "已拾取 {{pane}}。使用方向鍵移動，空白鍵放下，Esc 鍵取消。",
-      "genericPane": "面板",
       "noDropTarget": "沒有可放置的目標。",
       "dropStackTab": "放在此處以堆疊為分頁。",
       "dropSplitAbove": "放置以在上方分割。",
       "dropSplitBelow": "放置以在下方分割。",
-      "dropNewColumn": "放置以建立新欄。",
-      "paneMoved": "面板已移動。",
-      "dragCancelled": "已取消拖曳，面板已還原。",
-      "dragCancelledFull": "已取消拖曳，面板已返回原始位置。"
+      "dropNewColumn": "放置以建立新欄。"
     },
     "missingPane": {
       "requiresPlugin": "此面板需要「{{pluginId}}」外掛",

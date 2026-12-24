@@ -597,6 +597,12 @@ export interface AnalyticsEvents {
   panel_added: { pane_type: string }
   panel_removed: Record<string, never>
   /**
+   * A panel already on the board was moved, by hand or from its menu. `move`
+   * is the kind of place it went to, which is what says whether people split,
+   * stack or lay things side by side.
+   */
+  panel_moved: { pane_type: string; move: 'tab' | 'top' | 'bottom' | 'column' }
+  /**
    * A panel was committed from the add-panel dialog. Separate from
    * `panel_added`, which also counts panels arriving from templates, presets
    * and the assistant — this one is only the picker, and it exists to answer

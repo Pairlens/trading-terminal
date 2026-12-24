@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "Mostrar u ocultar el árbol de espacios",
         "workspaceMenu": "Menú de espacios de trabajo",
-        "panesMenu": "Menú de paneles",
         "chartCancel": "Cancelar herramienta / salir de pantalla completa"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "IA e investigación"
   },
   "addPaneDialog": {
-    "description": "Elige un panel para agregar a tu espacio de trabajo.",
-    "added": "Agregado",
     "desktopOnly": "Solo escritorio",
-    "all": "Todos los paneles",
-    "count_one": "{{count}} panel",
-    "count_other": "{{count}} paneles",
-    "add": "Añadir panel",
     "sampleData": "Datos de ejemplo, no un panel en vivo.",
     "alreadyOnBoard": "Ya está en este espacio.",
     "desktopOnlyDetail": "Solo funciona en la app de escritorio.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "Se tomó {{pane}}. Usa las flechas para mover, espacio para soltar, escape para cancelar.",
-      "genericPane": "panel",
       "noDropTarget": "Sin destino para soltar.",
       "dropStackTab": "Suelta aquí para apilar como pestaña.",
       "dropSplitAbove": "Suelta para dividir arriba.",
       "dropSplitBelow": "Suelta para dividir abajo.",
-      "dropNewColumn": "Suelta para crear una nueva columna.",
-      "paneMoved": "Panel movido.",
-      "dragCancelled": "Arrastre cancelado, panel devuelto.",
-      "dragCancelledFull": "Arrastre cancelado, el panel volvió a su posición original."
+      "dropNewColumn": "Suelta para crear una nueva columna."
     },
     "missingPane": {
       "requiresPlugin": "Este panel requiere el plugin \"{{pluginId}}\"",

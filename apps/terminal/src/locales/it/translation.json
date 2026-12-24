@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "Mostra/nascondi l’albero degli spazi di lavoro",
         "workspaceMenu": "Menu degli spazi di lavoro",
-        "panesMenu": "Menu dei pannelli",
         "chartCancel": "Annulla strumento / esci da schermo intero"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "AI e ricerca"
   },
   "addPaneDialog": {
-    "description": "Scegli un pannello da aggiungere al layout del tuo spazio di lavoro.",
-    "added": "Aggiunto",
     "desktopOnly": "Solo desktop",
-    "all": "Tutti i pannelli",
-    "count_one": "{{count}} pannello",
-    "count_other": "{{count}} pannelli",
-    "add": "Aggiungi pannello",
     "sampleData": "Dati di esempio, non un pannello dal vivo.",
     "alreadyOnBoard": "Già presente in questo workspace.",
     "desktopOnlyDetail": "Funziona solo nell'app desktop.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "{{pane}} sollevato. Usa le frecce per spostare, spazio per rilasciare, esc per annullare.",
-      "genericPane": "pannello",
       "noDropTarget": "Nessuna destinazione di rilascio.",
       "dropStackTab": "Rilascia qui per impilare come scheda.",
       "dropSplitAbove": "Rilascia per dividere sopra.",
       "dropSplitBelow": "Rilascia per dividere sotto.",
-      "dropNewColumn": "Rilascia per creare una nuova colonna.",
-      "paneMoved": "Pannello spostato.",
-      "dragCancelled": "Trascinamento annullato, pannello ripristinato.",
-      "dragCancelledFull": "Trascinamento annullato, il pannello è tornato nella sua posizione originale."
+      "dropNewColumn": "Rilascia per creare una nuova colonna."
     },
     "missingPane": {
       "requiresPlugin": "Questo pannello richiede il plugin \"{{pluginId}}\"",

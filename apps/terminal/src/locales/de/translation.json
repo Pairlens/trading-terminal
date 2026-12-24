@@ -1878,7 +1878,6 @@
       "commands": {
         "workspaceTree": "Arbeitsbereichs-Baum ein-/ausblenden",
         "workspaceMenu": "Arbeitsbereichs-Menü",
-        "panesMenu": "Panel-Menü",
         "chartCancel": "Werkzeug abbrechen / Vollbild verlassen"
       }
     },
@@ -3650,13 +3649,7 @@
     "aiResearch": "KI & Research"
   },
   "addPaneDialog": {
-    "description": "Wähle ein Panel, das du zu deinem Workspace-Layout hinzufügen möchtest.",
-    "added": "Hinzugefügt",
     "desktopOnly": "Nur Desktop",
-    "all": "Alle Panels",
-    "count_one": "{{count}} Panel",
-    "count_other": "{{count}} Panels",
-    "add": "Panel hinzufügen",
     "sampleData": "Beispieldaten, kein Live-Panel.",
     "alreadyOnBoard": "Bereits in diesem Workspace.",
     "desktopOnlyDetail": "Funktioniert nur in der Desktop-App.",
@@ -3758,15 +3751,11 @@
     },
     "dnd": {
       "pickedUp": "{{pane}} aufgenommen. Mit den Pfeiltasten bewegen, mit Leertaste ablegen, mit Escape abbrechen.",
-      "genericPane": "Panel",
       "noDropTarget": "Kein Ablageziel.",
       "dropStackTab": "Hier ablegen, um als Tab zu stapeln.",
       "dropSplitAbove": "Ablegen, um oben zu teilen.",
       "dropSplitBelow": "Ablegen, um unten zu teilen.",
-      "dropNewColumn": "Ablegen, um eine neue Spalte zu erstellen.",
-      "paneMoved": "Panel verschoben.",
-      "dragCancelled": "Ziehen abgebrochen, Panel zurückgesetzt.",
-      "dragCancelledFull": "Ziehen abgebrochen, Panel wurde an seine ursprüngliche Position zurückgesetzt."
+      "dropNewColumn": "Ablegen, um eine neue Spalte zu erstellen."
     },
     "missingPane": {
       "requiresPlugin": "Dieses Panel benötigt das Plugin „{{pluginId}}“",
