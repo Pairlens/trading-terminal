@@ -2,24 +2,26 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRight, Globe, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 
+import { venueAccess } from '@pairlens/plugins/venue-access'
+import { Dialog } from '@pairlens/ui/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@pairlens/ui/components/ui/dialog'
-import { Button } from '@pairlens/ui/components/ui/button'
+  Moment,
+  MomentActions,
+  MomentButton,
+  MomentText,
+  MomentTitle,
+} from '@/components/chrome/moment'
 import { track } from '@/lib/analytics-events'
 
 import { useGeoRestrictionStore } from '@/stores/geo-restriction-store'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { usePersistedState } from '@/hooks/use-persisted-state'
-import { getCountryLabel, getCountrySetting } from '@/lib/region-settings'
+import { getCountrySetting } from '@/lib/region-settings'
+import { countryName } from '@/lib/countries'
+import { alternativeVenuesFor } from '@/lib/market-ref/resolve'
 import { useSwitchVenue } from '@/hooks/use-switch-venue'
 
 /**
@@ -34,7 +36,7 @@ import { useSwitchVenue } from '@/hooks/use-switch-venue'
  * on a pair page the charted venue is the one in the URL.
  */
 export function GeoRestrictionDialog() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const restriction = useGeoRestrictionStore((s) => s.restriction)
   const clear = useGeoRestrictionStore((s) => s.clear)
   const { markets, defaultMarket } = useAvailableMarkets()
@@ -54,10 +56,14 @@ export function GeoRestrictionDialog() {
   if (!open || !restriction) return null
 
   const region = getCountrySetting()
-  const regionLabel = getCountryLabel(region)
 
-  // Suggest the first available connector other than the blocked one.
-  const alternative = markets.find((m) => m.value !== restriction.market)
+  // Suggest a venue that trades the same kind of thing and has no rule against
+  // this country. Offering one that refuses it too would only bring this
+  // window straight back under another name.
+  const blocked = markets.find((m) => m.value === restriction.market)
+  const alternative = alternativeVenuesFor(blocked, markets).find(
+    (m) => venueAccess(m.value, region).kind !== 'refused',
+  )
 
   const handleChangeRegion = () => {
     clear()
@@ -79,44 +85,46 @@ export function GeoRestrictionDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && clear()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <Globe className="h-5 w-5" />
-          </div>
-          <DialogTitle>
-            {t('geoRestriction.title', { exchange: restriction.exchange })}
-          </DialogTitle>
-          <DialogDescription>
-            {t('geoRestriction.description', {
-              exchange: restriction.exchange,
-            })}
-          </DialogDescription>
-        </DialogHeader>
+      <Moment ground="solid">
+        {blocked?.iconUrl ? (
+          <img
+            alt=""
+            className="mb-7 size-14 rounded-[14px] object-cover"
+            src={blocked.iconUrl}
+          />
+        ) : null}
+        <MomentTitle>
+          {t('geoRestriction.title', { exchange: restriction.exchange })}
+        </MomentTitle>
+        <MomentText ground="solid">
+          {t('geoRestriction.description', { exchange: restriction.exchange })}
+        </MomentText>
 
-        <div className="flex items-center gap-2 rounded-md border border-border bg-well px-3 py-2 text-sm">
-          <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <span className="text-muted-foreground">
-            {t('geoRestriction.yourRegion')}
-          </span>
-          <span className="font-medium">
-            {regionLabel ?? t('geoRestriction.notSet')}
-          </span>
-        </div>
+        <p className="mt-5 flex items-center gap-3 rounded-xl bg-solid-foreground/10 px-3.5 py-3 text-[15px] font-medium">
+          <MapPin aria-hidden className="size-[18px] shrink-0" />
+          {t('geoRestriction.yourRegion')}
+          <b className="ml-auto text-right font-semibold">
+            {region
+              ? countryName(region, i18n.language)
+              : t('geoRestriction.notSet')}
+          </b>
+        </p>
 
-        <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="outline" onClick={handleChangeRegion}>
-            <MapPin className="h-4 w-4" />
-            {t('geoRestriction.changeRegion')}
-          </Button>
-          {alternative && (
-            <Button onClick={handleSwitch}>
-              <ArrowLeftRight className="h-4 w-4" />
+        <MomentActions>
+          {alternative ? (
+            <MomentButton ground="solid" onClick={handleSwitch}>
               {t('geoRestriction.switchTo', { venue: alternative.label })}
-            </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
+            </MomentButton>
+          ) : null}
+          <MomentButton
+            ground="solid"
+            onClick={handleChangeRegion}
+            second={Boolean(alternative)}
+          >
+            {t('geoRestriction.changeRegion')}
+          </MomentButton>
+        </MomentActions>
+      </Moment>
     </Dialog>
   )
 }

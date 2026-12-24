@@ -5693,7 +5693,7 @@
   "geoRestriction": {
     "title": "{{exchange}} burada kullanılamıyor",
     "description": "{{exchange}} bölgen için piyasa verisi sağlamıyor, bu nedenle bu bağlayıcı veri yükleyemiyor. Başka bir bağlayıcıya geç veya bölgen yanlış ayarlandıysa güncelle.",
-    "yourRegion": "Bölgen:",
+    "yourRegion": "Bölgen",
     "notSet": "Ayarlanmadı",
     "changeRegion": "Bölgeyi değiştir",
     "switchTo": "{{venue}}'a geç"

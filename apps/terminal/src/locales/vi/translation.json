@@ -5693,7 +5693,7 @@
   "geoRestriction": {
     "title": "{{exchange}} không khả dụng ở đây",
     "description": "{{exchange}} không cung cấp dữ liệu thị trường cho khu vực của bạn, vì vậy trình kết nối này không thể tải dữ liệu. Hãy chuyển sang trình kết nối khác, hoặc cập nhật khu vực của bạn nếu đang đặt sai.",
-    "yourRegion": "Khu vực của bạn:",
+    "yourRegion": "Khu vực của bạn",
     "notSet": "Chưa đặt",
     "changeRegion": "Đổi khu vực",
     "switchTo": "Chuyển sang {{venue}}"

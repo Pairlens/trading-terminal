@@ -5693,7 +5693,7 @@
   "geoRestriction": {
     "title": "{{exchange}} ist hier nicht verfügbar",
     "description": "Für deine Region stellt {{exchange}} keine Marktdaten bereit, daher kann dieser Connector keine Daten laden. Wechsle zu einem anderen Connector oder aktualisiere deine Region, falls sie falsch eingestellt ist.",
-    "yourRegion": "Deine Region:",
+    "yourRegion": "Deine Region",
     "notSet": "Nicht festgelegt",
     "changeRegion": "Region ändern",
     "switchTo": "Zu {{venue}} wechseln"

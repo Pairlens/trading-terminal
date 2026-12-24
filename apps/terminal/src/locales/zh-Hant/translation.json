@@ -5693,7 +5693,7 @@
   "geoRestriction": {
     "title": "{{exchange}} 在此不可用",
     "description": "{{exchange}} 不為你所在的地區提供市場資料，因此該連接器無法載入資料。請切換到其他連接器，或在地區設定不正確時更新地區。",
-    "yourRegion": "你的地區：",
+    "yourRegion": "你的地區",
     "notSet": "未設定",
     "changeRegion": "更改地區",
     "switchTo": "切換到 {{venue}}"

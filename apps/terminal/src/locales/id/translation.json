@@ -5693,7 +5693,7 @@
   "geoRestriction": {
     "title": "{{exchange}} tidak tersedia di sini",
     "description": "Untuk wilayah Anda, {{exchange}} tidak menyediakan data pasar, sehingga konektor ini tidak dapat memuat data. Beralihlah ke konektor lain, atau perbarui wilayah Anda jika salah diatur.",
-    "yourRegion": "Wilayah Anda:",
+    "yourRegion": "Wilayah Anda",
     "notSet": "Tidak diatur",
     "changeRegion": "Ubah wilayah",
     "switchTo": "Beralih ke {{venue}}"

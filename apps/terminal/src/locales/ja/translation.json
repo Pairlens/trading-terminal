@@ -5693,7 +5693,7 @@
   "geoRestriction": {
     "title": "{{exchange}}はここでは利用できません",
     "description": "{{exchange}}はお住まいの地域向けの市場データを提供していないため、このコネクタはデータを読み込めません。別のコネクタに切り替えるか、地域設定が正しくない場合は更新してください。",
-    "yourRegion": "地域：",
+    "yourRegion": "地域",
     "notSet": "未設定",
     "changeRegion": "地域を変更",
     "switchTo": "{{venue}}に切り替え"

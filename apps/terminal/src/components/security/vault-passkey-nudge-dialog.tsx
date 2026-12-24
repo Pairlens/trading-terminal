@@ -6,15 +6,16 @@ import * as React from 'react'
 import { FingerprintPattern } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@pairlens/ui/components/ui/dialog'
+import { Dialog } from '@pairlens/ui/components/ui/dialog'
 
 import { VaultEnrollmentDialog } from './vault-enrollment-dialog'
+import {
+  Moment,
+  MomentActions,
+  MomentButton,
+  MomentText,
+  MomentTitle,
+} from '@/components/chrome/moment'
 import { track } from '@/lib/analytics-events'
 
 /**
@@ -52,40 +53,37 @@ export function VaultPasskeyNudgeDialog({
   return (
     <>
       <Dialog open={open && !enrollOpen} onOpenChange={onOpenChange}>
-        <DialogContent
-          showCloseButton={false}
-          className="block rounded-[24px] bg-field-iris p-6 text-ink sm:max-w-[460px]"
-        >
+        <Moment ground="iris">
           <FingerprintPattern className="size-12" aria-hidden />
-          <DialogTitle className="mt-7 text-[36px] leading-[0.92] font-bold tracking-[-0.06em] text-balance">
+          <MomentTitle className="mt-7">
             {t('security.vault.passkeyNudgeTitle')}
-          </DialogTitle>
-          <DialogDescription className="mt-3 text-[15px] leading-[1.42] font-medium text-ink">
+          </MomentTitle>
+          <MomentText ground="iris">
             {t('security.vault.passkeyNudgeBody', { venue: venueLabel })}
-          </DialogDescription>
+          </MomentText>
 
-          <div className="mt-6 flex flex-wrap gap-1.5">
-            <Button
-              className="h-[46px] rounded-[13px] bg-ink px-[18px] text-[15px] text-cream hover:bg-ink/90"
+          <MomentActions>
+            <MomentButton
+              ground="iris"
               onClick={() => {
                 track('security_passkey_nudge', { action: 'accepted' })
                 setEnrollOpen(true)
               }}
             >
               {t('security.vault.passkeyNudgeAction')}
-            </Button>
-            <Button
-              variant="ghost"
-              className="h-[46px] rounded-[13px] px-[18px] text-[15px] text-ink hover:bg-ink/10 hover:text-ink"
+            </MomentButton>
+            <MomentButton
+              ground="iris"
+              second
               onClick={() => {
                 track('security_passkey_nudge', { action: 'dismissed' })
                 onOpenChange(false)
               }}
             >
               {t('security.vault.passkeyNudgeDismiss')}
-            </Button>
-          </div>
-        </DialogContent>
+            </MomentButton>
+          </MomentActions>
+        </Moment>
       </Dialog>
 
       {/* The real flow, unchanged: adding a protector means proving one, and

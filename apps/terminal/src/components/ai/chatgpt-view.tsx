@@ -20,8 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@pairlens/ui/components/ui/select'
-import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
+import { Aside, Go, Problem } from './connect-parts'
+import { CourierWaiting } from './courier-track'
 import { useConfiguredModel } from './use-ai-connect'
 import {
   markPlanNoticeSeen,
@@ -34,8 +35,11 @@ import {
   useStartChatGptSignIn,
 } from './use-chatgpt'
 import type { PluginManifest } from '@pairlens/plugin-system'
+import type { Ref } from 'react'
+import type { WaitingHandle } from './courier-track'
 
 import type { ChatGptSignInReason } from '@/lib/ai/chatgpt-oauth'
+import { pluginIconSrc } from '@/components/plugins/plugin-brand'
 import { PluginMark } from '@/components/plugins/plugin-mark'
 import {
   cancelChatGptSignIn,
@@ -75,12 +79,15 @@ export function ChatGptView({
   onUseKey,
   onDone,
   onDisconnect,
+  waitingRef,
 }: {
   manifest: PluginManifest
   connected: boolean
   onUseKey: () => void
   onDone: () => void
   onDisconnect: (manifest: PluginManifest) => Promise<void>
+  /** The strip it waits on, for whoever hears that the sign-in finished. */
+  waitingRef?: Ref<WaitingHandle>
 }) {
   const { t } = useTranslation()
   const signIn = useChatGptSignInState()
@@ -94,33 +101,33 @@ export function ChatGptView({
     const url = signIn.phase === 'waiting' ? signIn.url : null
     return (
       <div
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4"
         data-testid="ai-connect-chatgpt-view"
       >
-        <div className="flex items-start gap-2.5 rounded-lg border p-3">
-          <Spinner className="mt-0.5 size-4 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-sm font-medium">
-              {signIn.phase === 'waiting'
-                ? t('aiConnect.chatgpt.waitingTitle')
-                : t('aiConnect.chatgpt.finishing')}
+        <CourierWaiting
+          logo={pluginIconSrc(manifest.id, manifest.icon)}
+          ref={waitingRef}
+        />
+        <div>
+          <p className="text-[15px] font-semibold">
+            {signIn.phase === 'waiting'
+              ? t('aiConnect.chatgpt.waitingTitle')
+              : t('aiConnect.chatgpt.finishing')}
+          </p>
+          {signIn.phase === 'waiting' ? (
+            <p className="mt-1 text-sm leading-[1.4] font-medium">
+              {t('aiConnect.chatgpt.waitingBody')}
             </p>
-            {signIn.phase === 'waiting' ? (
-              <p className="text-muted-foreground mt-0.5 text-xs">
-                {t('aiConnect.chatgpt.waitingBody')}
-              </p>
-            ) : null}
-          </div>
+          ) : null}
         </div>
         {url ? (
-          <Button
-            type="button"
-            variant="outline"
+          <Aside
+            className="self-start"
             onClick={() => void openExternalUrl(url)}
           >
-            <ExternalLink className="size-3.5" />
+            <ExternalLink />
             {t('aiConnect.chatgpt.reopen')}
-          </Button>
+          </Aside>
         ) : null}
       </div>
     )
@@ -129,37 +136,29 @@ export function ChatGptView({
   if (signIn.phase === 'error') {
     const { reason } = signIn
     const otherAccount = reason === 'different-account'
+    const other = () => void start({ differentAccount: true })
     return (
       <div
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4"
         data-testid="ai-connect-chatgpt-view"
       >
-        <p className="text-destructive text-sm" role="alert">
-          {reasonText(reason, t)}
-        </p>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onUseKey}>
-            {t('aiConnect.key.title')}
-          </Button>
-          {otherAccount || reason === 'ineligible' ? (
-            <Button
-              type="button"
-              variant={otherAccount ? 'outline' : 'default'}
-              onClick={() => void start({ differentAccount: true })}
-            >
-              {t('aiConnect.chatgpt.otherAccount')}
-            </Button>
-          ) : null}
-          {reason === 'ineligible' ? null : (
-            <Button
-              type="button"
+        <Problem>{reasonText(reason, t)}</Problem>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          {reason === 'ineligible' ? (
+            <Go onClick={other}>{t('aiConnect.chatgpt.otherAccount')}</Go>
+          ) : (
+            <Go
               onClick={() => void start({ reconsent: reason === 'plan-off' })}
             >
               {reason === 'plan-off'
                 ? t('aiConnect.chatgpt.turnOnPlan')
                 : t('copilot.retry')}
-            </Button>
+            </Go>
           )}
+          {otherAccount ? (
+            <Aside onClick={other}>{t('aiConnect.chatgpt.otherAccount')}</Aside>
+          ) : null}
+          <Aside onClick={onUseKey}>{t('aiConnect.key.title')}</Aside>
         </div>
       </div>
     )
@@ -168,26 +167,24 @@ export function ChatGptView({
   if (!connected || !account) {
     return (
       <div
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4"
         data-testid="ai-connect-chatgpt-view"
       >
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm leading-[1.4] font-medium">
           {connected
             ? t('aiConnect.chatgpt.signedOut')
             : t('aiConnect.chatgpt.intro')}
         </p>
         <ContinueWithChatGpt onClick={() => void start()} />
         {readRegistration() ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+          <Aside
+            className="self-start"
             onClick={() => void start({ differentAccount: true })}
           >
             {t('aiConnect.chatgpt.otherAccount')}
-          </Button>
+          </Aside>
         ) : null}
-        <p className="text-muted-foreground text-[11px] leading-snug">
+        <p className="text-[12.5px] leading-[1.35] font-medium">
           {t('aiConnect.chatgpt.storage')}
         </p>
       </div>
@@ -197,23 +194,19 @@ export function ChatGptView({
   if (notice) {
     return (
       <div
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4"
         data-testid="ai-connect-chatgpt-notice"
       >
-        <div className="rounded-lg border p-3">
-          <p className="text-sm font-medium">
+        <div>
+          <p className="text-[15px] font-semibold">
             {t('aiConnect.chatgpt.noticeTitle')}
           </p>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm leading-[1.4] font-medium">
             {t('aiConnect.chatgpt.noticeBody')}
           </p>
         </div>
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={openChatGptUsage}>
-            {t('aiConnect.chatgpt.manageUsage')}
-          </Button>
-          <Button
-            type="button"
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <Go
             onClick={() => {
               markPlanNoticeSeen()
               setNotice(false)
@@ -222,7 +215,10 @@ export function ChatGptView({
             }}
           >
             {t('aiConnect.chatgpt.noticeDone')}
-          </Button>
+          </Go>
+          <Aside onClick={openChatGptUsage}>
+            {t('aiConnect.chatgpt.manageUsage')}
+          </Aside>
         </div>
       </div>
     )
@@ -230,39 +226,37 @@ export function ChatGptView({
 
   return (
     <div className="flex flex-col gap-4" data-testid="ai-connect-chatgpt-view">
-      <div className="flex items-center gap-3 rounded-lg border p-3">
+      <div className="flex items-center gap-3">
+        <PluginMark id={manifest.id} icon={manifest.icon} size={44} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">
+          <p className="truncate text-[15px] font-semibold">
             {account.email
               ? t('aiConnect.chatgpt.account', { email: account.email })
               : t('aiConnect.chatgpt.accountUnknown')}
           </p>
-          <p className="text-muted-foreground text-xs">
+          <p className="mt-0.5 text-[13px] font-medium">
             {t('aiConnect.chatgpt.usingPlan')}
           </p>
         </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={openChatGptUsage}
-        >
+        <Button type="button" variant="outline" onClick={openChatGptUsage}>
           {t('aiConnect.chatgpt.manageUsage')}
         </Button>
       </div>
 
       <ModelField manifest={manifest} subject={account.subject} />
 
-      <p className="text-muted-foreground text-[11px] leading-snug">
+      <p className="text-[12.5px] leading-[1.35] font-medium">
         {t('aiConnect.chatgpt.storage')}
       </p>
 
-      <div className="flex items-center justify-between gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="text-muted-foreground hover:text-destructive px-2"
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        <Aside
+          disabled={signingOut}
+          onClick={() => void start({ differentAccount: true })}
+        >
+          {t('aiConnect.chatgpt.otherAccount')}
+        </Aside>
+        <Aside
           disabled={signingOut}
           onClick={async () => {
             setSigningOut(true)
@@ -275,16 +269,7 @@ export function ChatGptView({
           }}
         >
           {signingOut ? t('common.loading') : t('aiConnect.chatgpt.signOut')}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={signingOut}
-          onClick={() => void start({ differentAccount: true })}
-        >
-          {t('aiConnect.chatgpt.otherAccount')}
-        </Button>
+        </Aside>
       </div>
     </div>
   )
@@ -294,15 +279,14 @@ export function ChatGptView({
 function ContinueWithChatGpt({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation()
   return (
-    <Button
-      type="button"
-      className="gap-2 bg-black text-white hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85"
+    <Go
+      className="gap-2.5 self-start bg-white text-black hover:bg-white/85 dark:bg-black dark:text-white dark:hover:bg-black/85"
       data-oai-siwc-button
       onClick={onClick}
     >
-      <PluginMark id="chatgpt-inference" size={18} />
+      <PluginMark id="chatgpt-inference" size={24} />
       {t('aiConnect.chatgpt.title')}
-    </Button>
+    </Go>
   )
 }
 
@@ -324,20 +308,28 @@ function ModelField({
     : [...(model ? [{ slug: model, name: model }] : []), ...options]
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor="chatgpt-model" className="text-sm font-medium">
+    <div>
+      <label
+        htmlFor="chatgpt-model"
+        className="mb-1.5 block text-[13.5px] font-semibold"
+      >
         {t('aiConnect.chatgpt.model')}
       </label>
       <Select
+        items={shown.map((option) => ({
+          value: option.slug,
+          label: option.name,
+        }))}
         value={model}
         onValueChange={(value) => {
           if (value && value !== model) void setModel(value)
         }}
       >
-        <SelectTrigger id="chatgpt-model" className="w-full">
-          <SelectValue>
-            {shown.find((option) => option.slug === model)?.name}
-          </SelectValue>
+        <SelectTrigger
+          id="chatgpt-model"
+          className="h-11 w-full rounded-xl px-3.5 text-[15px]"
+        >
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {shown.map((option) => (
@@ -348,7 +340,7 @@ function ModelField({
         </SelectContent>
       </Select>
       {models.isError ? (
-        <p className="text-muted-foreground text-xs">
+        <p className="mt-1.5 text-[12.5px] font-medium">
           {t('aiConnect.chatgpt.modelsFailed')}
         </p>
       ) : null}

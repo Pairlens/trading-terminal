@@ -5809,7 +5809,7 @@
   "geoRestriction": {
     "title": "{{exchange}} nie jest tu dostępne",
     "description": "Dla Twojego regionu {{exchange}} nie udostępnia danych rynkowych, więc ten konektor nie może wczytać danych. Przełącz się na inny konektor albo zaktualizuj swój region, jeśli jest ustawiony nieprawidłowo.",
-    "yourRegion": "Twój region:",
+    "yourRegion": "Twój region",
     "notSet": "Nie ustawiono",
     "changeRegion": "Zmień region",
     "switchTo": "Przełącz na {{venue}}"

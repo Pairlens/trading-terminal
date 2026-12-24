@@ -9,9 +9,9 @@
  *   - "Report a bug" → free-text, ours end to end, and the path that still
  *     works when the survey can't be reached.
  *
- * Tabs rather than a two-card first step: both paths are one click deep, and
- * someone who opened the wrong one switches without losing what they typed
- * (the survey panel stays mounted).
+ * The two names ARE the title: both paths are one click deep, and someone who
+ * opened the wrong one switches without losing what they typed (both panels
+ * stay mounted).
  */
 
 import { useState } from 'react'
@@ -22,7 +22,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
 import {
@@ -35,6 +34,10 @@ import {
 import { BugReportForm } from './bug-report-form'
 import { SurveyForm } from './survey-form'
 import { isAnalyticsConfigured } from '@/lib/analytics'
+
+/** A tab drawn as a headline: the one you are on is said out loud. */
+const TITLE =
+  'h-auto flex-none rounded-md px-0 font-display text-[26px] leading-none font-bold tracking-[-0.055em] whitespace-normal data-active:bg-transparent'
 
 type FeedbackTab = 'survey' | 'bug'
 
@@ -61,31 +64,45 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
         if (!next) close()
       }}
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('feedback.dialogTitle')}</DialogTitle>
-          <DialogDescription>{t('feedback.description')}</DialogDescription>
-        </DialogHeader>
-
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-[24px] p-0 sm:max-w-[520px]">
+        <DialogTitle className="sr-only">
+          {t('feedback.dialogTitle')}
+        </DialogTitle>
         <Tabs
+          className="min-h-0 gap-0"
           onValueChange={(value) => setTab(value as FeedbackTab)}
           value={tab}
         >
-          <TabsList className="w-full">
-            <TabsTrigger disabled={!surveyAvailable} value="survey">
-              {t('feedback.tabSurvey')}
-            </TabsTrigger>
-            <TabsTrigger value="bug">{t('feedback.title')}</TabsTrigger>
-          </TabsList>
+          <div className="px-6 pt-6 pr-12">
+            <TabsList className="h-auto! w-full flex-wrap justify-start gap-x-5 gap-y-1.5">
+              <TabsTrigger
+                className={TITLE}
+                disabled={!surveyAvailable}
+                value="survey"
+              >
+                {t('feedback.tabSurvey')}
+              </TabsTrigger>
+              <TabsTrigger className={TITLE} value="bug">
+                {t('feedback.title')}
+              </TabsTrigger>
+            </TabsList>
+            <DialogDescription className="mt-3 text-[15px] leading-[1.42] text-pretty">
+              {t('feedback.description')}
+            </DialogDescription>
+          </div>
 
           <TabsContent
-            className="max-h-[55vh] overflow-y-auto pt-2"
+            className="min-h-0 overflow-y-auto px-6 pt-5 pb-6"
             keepMounted
             value="survey"
           >
             {surveyAvailable ? <SurveyForm onDone={close} /> : null}
           </TabsContent>
-          <TabsContent className="pt-2" value="bug">
+          <TabsContent
+            className="min-h-0 overflow-y-auto px-6 pt-5 pb-6"
+            keepMounted
+            value="bug"
+          >
             <BugReportForm onDone={close} />
           </TabsContent>
         </Tabs>

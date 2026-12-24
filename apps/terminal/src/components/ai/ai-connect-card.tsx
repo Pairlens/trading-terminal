@@ -19,9 +19,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyRound, Lock, Monitor } from 'lucide-react'
 
+import { Door } from './connect-parts'
 import { useStartChatGptSignIn } from './use-chatgpt'
 import { startOpenRouterSignIn, useAiProviders } from './use-ai-connect'
-import type { ReactNode } from 'react'
 import type { AiConnectSurface } from '@/lib/analytics-events'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import { track } from '@/lib/analytics-events'
@@ -149,43 +149,5 @@ export function AiConnectCard({
         {t('aiConnect.card.privacy')}
       </p>
     </div>
-  )
-}
-
-/** One way to connect an AI: a thing you may already have. */
-function Door({
-  logo,
-  icon,
-  title,
-  detail,
-  onClick,
-  testId,
-  siwc,
-}: {
-  logo?: string
-  icon?: ReactNode
-  title: string
-  detail?: string
-  onClick: () => void
-  testId?: string
-  /** OpenAI asks for its own sign-in button to be marked. */
-  siwc?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      className="ai-door"
-      data-testid={testId}
-      data-oai-siwc-button={siwc ? '' : undefined}
-      onClick={onClick}
-    >
-      <span className="ai-door-tile" aria-hidden>
-        {logo ? <img src={logo} alt="" /> : icon}
-      </span>
-      <span className="min-w-0">
-        <b>{title}</b>
-        {detail ? <small>{detail}</small> : null}
-      </span>
-    </button>
   )
 }

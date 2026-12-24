@@ -1067,7 +1067,7 @@
     "benefits": {
       "venues": {
         "title": "Every exchange",
-        "detail": "All 15 connectors. Coinbase, KuCoin, Gate and MEXC block browsers outright, so they only run here."
+        "detail": "All {{total}} connectors. {{venues}} do not let a browser read their prices, so they only run here."
       },
       "bots": {
         "title": "Bots that keep running",
@@ -1078,8 +1078,8 @@
         "detail": "Real notifications from your operating system, not from a tab that has to stay open."
       },
       "sleep": {
-        "title": "Stays awake while armed",
-        "detail": "Holds off sleep while bots are live, so closing the lid does not end your session."
+        "title": "Stays awake for your bots",
+        "detail": "While a bot runs, the computer does not doze off when you leave it alone. Closing the lid still puts it to sleep."
       },
       "windows": {
         "title": "Real windows",
@@ -1121,6 +1121,21 @@
         "deb": ".deb",
         "rpm": ".rpm"
       }
+    },
+    "scenes": {
+      "tab": "A browser tab you are not looking at",
+      "suspended": "Suspended",
+      "app": "Pairlens, with its window closed",
+      "trading": "Still trading",
+      "alertPrice": "BTC-USDT is above 50,000",
+      "alertPriceBy": "OKX, price alert",
+      "alertSignal": "Breakout on ETH-USDT, 1h",
+      "alertSignalBy": "Binance, signal alert",
+      "alertFill": "Your limit order filled",
+      "alertFillBy": "Bought 0.05 BTC on OKX",
+      "now": "now",
+      "servers": "Pairlens servers",
+      "noKeys": "0 keys"
     }
   },
   "growth": {
@@ -1292,7 +1307,7 @@
     }
   },
   "idle": {
-    "title": "Session Paused",
+    "title": "Session paused",
     "description": "Live market data was paused after a period of inactivity to conserve resources.",
     "reconnect": "Reconnect"
   },
@@ -5629,7 +5644,7 @@
   "geoRestriction": {
     "title": "{{exchange}} isn’t available here",
     "description": "{{exchange}} doesn’t serve market data for your region, so this connector can’t load data. Switch to another connector, or update your region if it’s set incorrectly.",
-    "yourRegion": "Your region:",
+    "yourRegion": "Your region",
     "notSet": "Not set",
     "changeRegion": "Change region",
     "switchTo": "Switch to {{venue}}"
@@ -8105,7 +8120,8 @@
     "legacyPlan": {
       "title": "Your {{plan}} plan is still active",
       "body": "The assistant now runs on the AI you connect above, and Pairlens no longer runs one for you. You can cancel this plan in the billing portal."
-    }
+    },
+    "free": "Free"
   },
   "messages": {
     "region": "Messages",
