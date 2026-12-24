@@ -38,13 +38,15 @@ This is the smallest useful community plugin, and the one to copy for a theme of
 
 `chart` sets the candles, volume bars, grid, crosshair, axis text and the readout over the chart.
 
-## Three things to know before you write yours
+## Four things to know before you write yours
 
 **Set the same variables in both modes.** A variable you leave out of both falls back to the Pairlens default. One you set only in `light` also applies in dark mode, because your light values are written to `:root`.
 
 **Keep buys and sells apart.** Rising prices, buys and bids use `--up`; falling prices, sells and asks use `--down`. If you set neither, they follow `--chart-2` and `--destructive`. Here that gives teal buys and red sells, while falling candles are violet. Set `--up` and `--down` yourself if you want the order book to match your candles exactly.
 
 **`chart` is the dark palette only.** Add a `chartLight` block with the same keys for light mode. This example leaves it out, so its light mode keeps the standard Pairlens candles. On desktop the plot always sits on your `--card` colour, and the `background` and `axisBackground` values are used on the phone.
+
+**Values only.** A variable takes a colour, a size, a number, a font stack or another variable. Colour functions, `color-mix()` and `calc()` are fine. Files and anything beyond a single value are left out: that token keeps its default, and the browser console tells you which one it was.
 
 ## Make your own
 
