@@ -64,22 +64,75 @@ function mergeParams(
 const squash = (value: string): string =>
   value.toLowerCase().replace(/[\s_-]/g, '')
 
+const findBuiltIn = (requested: string) => {
+  const wanted = squash(requested)
+  return (
+    INDICATOR_CATALOG.find((entry) => entry.type === requested) ??
+    INDICATOR_CATALOG.find((entry) => squash(entry.type) === wanted)
+  )
+}
+
+const findCustom = (requested: string) => {
+  const wanted = squash(requested)
+  const entries = customIndicatorRegistry.getAll()
+  return (
+    entries.find((entry) => entry.type === requested) ??
+    entries.find((entry) => squash(entry.type) === wanted) ??
+    entries.find((entry) => squash(entry.descriptor.meta.title) === wanted) ??
+    // `custom:<provider>:<metaId>` — the meta id is the script id, which is
+    // what list_scripts and create_script hand back.
+    entries.find((entry) => squash(entry.descriptor.meta.id) === wanted)
+  )
+}
+
+/**
+ * Why a name cannot be drawn, with the closest names that can, or null when it
+ * can. The engine draws nothing for a type it does not know and says nothing
+ * about it, so without this the assistant reported "Added bollinger" over a
+ * chart that had not changed. The catalog is the engine's whole list (a test
+ * holds the two together), so a name in neither table really is unknown. A
+ * `custom:` type is left alone: its definition may still be on its way.
+ */
+export function unknownIndicator(requested: string): string | null {
+  if (
+    findBuiltIn(requested) ||
+    findCustom(requested) ||
+    isCustomIndicatorType(requested)
+  )
+    return null
+  const wanted = squash(requested)
+  const names = [
+    ...INDICATOR_CATALOG.map((entry) => entry.type as string),
+    ...customIndicatorRegistry
+      .getAll()
+      .map((entry) => entry.descriptor.meta.title),
+  ]
+  const close = names.filter((name) => {
+    const known = squash(name)
+    const initials = squash(name.replace(/[^A-Z]/g, ''))
+    return (
+      known.includes(wanted) ||
+      wanted.includes(known) ||
+      (wanted.length > 1 && initials === wanted)
+    )
+  })
+  return (
+    `There is no indicator called "${requested}", so nothing was added.` +
+    (close.length > 0 ? ` Close: ${close.slice(0, 5).join(', ')}.` : '')
+  )
+}
+
 /**
  * Resolve a requested indicator name to a full instance: the real type
  * string, its default params (with any overrides folded in) and the pane it
- * belongs in. Unknown names pass through untouched rather than being refused —
- * the engine's catalog is larger than the picker's table, and a type it knows
- * and we do not must still reach it.
+ * belongs in. A name nobody knows passes through untouched; a caller that
+ * must not fail in silence asks `unknownIndicator` first.
  */
 export function resolveIndicatorRequest(
   requested: string,
   overrides?: IndicatorRequestOverrides,
 ): Omit<IndicatorInstanceInput, 'seriesId'> {
-  const wanted = squash(requested)
-
-  const builtIn =
-    INDICATOR_CATALOG.find((entry) => entry.type === requested) ??
-    INDICATOR_CATALOG.find((entry) => squash(entry.type) === wanted)
+  const builtIn = findBuiltIn(requested)
   if (builtIn) {
     return {
       type: builtIn.type,
@@ -89,14 +142,7 @@ export function resolveIndicatorRequest(
     }
   }
 
-  const entries = customIndicatorRegistry.getAll()
-  const custom =
-    entries.find((entry) => entry.type === requested) ??
-    entries.find((entry) => squash(entry.type) === wanted) ??
-    entries.find((entry) => squash(entry.descriptor.meta.title) === wanted) ??
-    // `custom:<provider>:<metaId>` — the meta id is the script id, which is
-    // what list_scripts and create_script hand back.
-    entries.find((entry) => squash(entry.descriptor.meta.id) === wanted)
+  const custom = findCustom(requested)
   if (custom) {
     return {
       type: custom.type,

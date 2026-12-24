@@ -15,6 +15,7 @@ import type { CopilotChartSnapshot } from '@/lib/copilot/tool-deps'
 const { customIndicatorRegistry } =
   await import('@/lib/indicators/custom-indicator-registry')
 const { executeClientTool } = await import('@/lib/assistant-core/client-tools')
+const { buildChartTools } = await import('@/lib/copilot/chart-tools')
 
 const PROVIDER = 'user-indicators'
 const TYPE = `custom:${PROVIDER}:script_1`
@@ -107,6 +108,18 @@ describe('add_indicator', () => {
       fakeChart(added, [{ id: 'a', type: 'EMA', params: { period: 20 } }]),
     )
     expect(added[0]?.params).toEqual({ period: 200 })
+  })
+
+  it('fails for a name nobody knows, instead of saying it was added', async () => {
+    const added: Added = []
+    run({ type: 'Bollinger' }, fakeChart(added))
+    expect(added).toHaveLength(0)
+
+    const { add_indicator } = buildChartTools({} as never)
+    const answer = (type: string) =>
+      add_indicator.execute({ type }, {} as never) as Promise<string>
+    expect(answer('Bollinger')).rejects.toThrow('BollingerBands')
+    expect(await answer('BollingerBands')).toContain('Added')
   })
 
   it('is a no-op with no chart rather than a throw', () => {

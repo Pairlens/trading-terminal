@@ -29,7 +29,10 @@ import type { ChartServiceHandle } from './chart-service'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { normalizePair, normalizeTimeframe } from '@/lib/copilot/tool-deps'
-import { resolveIndicatorRequest } from '@/lib/indicators/resolve-indicator-request'
+import {
+  resolveIndicatorRequest,
+  unknownIndicator,
+} from '@/lib/indicators/resolve-indicator-request'
 
 type MarketData = ReturnType<typeof useMarketData>
 type NavigateFn = ReturnType<typeof useNavigate>
@@ -201,6 +204,8 @@ export function executeClientTool(
     // ── Indicators ──
     if (toolName === 'add_indicator') {
       if (!handle || !p.type) return
+      // The tool itself has already said so to the model and to the user.
+      if (unknownIndicator(String(p.type))) return
       // Resolve through the same table the picker reads, so an indicator the
       // assistant adds lands in the pane it belongs in and carries the params
       // its author declared. Sending a bare `{ type }` let the engine default
