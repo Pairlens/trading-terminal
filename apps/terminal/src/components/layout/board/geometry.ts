@@ -36,12 +36,14 @@ type Definitions = Record<string, PaneDefinition>
 /**
  * Panes that have something better to say than their name. The chart is about
  * an instrument and its price, and a row reading "Chart" above that was the
- * one word on the board nobody needed. The four launchpad columns are a
- * sequence read from left to right, so their names are the headings of it.
+ * one word on the board nobody needed. A prediction event is its question.
+ * The four launchpad columns are a sequence read from left to right, so their
+ * names are the headings of it.
  * Not a manifest field on purpose: a plugin's pane always says whose it is.
  */
 export const OWN_TITLE: ReadonlySet<string> = new Set([
   'chart',
+  'event-header',
   'meme-new',
   'meme-graduating',
   'meme-graduated',

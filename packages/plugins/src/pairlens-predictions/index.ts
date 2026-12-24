@@ -137,7 +137,8 @@ export const pairlensPredictionsManifest: PluginManifest = {
         icon: 'CircleHelp',
         preview: 'stats',
         category: 'charting',
-        minHeight: 80,
+        minHeight: 150,
+        fitContent: true,
         requires: ['workspace:active-pair'],
       },
       {

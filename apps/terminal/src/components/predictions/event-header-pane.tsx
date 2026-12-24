@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The question, above the chart.
+ * The question, above the chart. It is its own title: a row reading "Event
+ * header" over a sentence in 28px was the one line nobody needed.
  *
  * A prediction contract's identity is a sentence, not a ticker, and the pair
  * route carries neither: it carries `KXBTCD-26AUG15-T53`. This pane is where
@@ -13,11 +14,11 @@
  *   binary  one probability, big, with the day's move and the split between
  *           the two sides. 68¢ IS 68% — both readings are shown because a
  *           trader wants the price and a forecaster wants the probability.
- *   race    the field does not have "a" probability, so the headline number
- *           is the SUM of every Yes price. Over 100% is the vig; under 100%
- *           is a field the book has not finished quoting. Either way it is
- *           the number that decides whether sweeping the field is free money,
- *           and it is stated with the basis it was summed from.
+ *   race    the price of the answer you are on, and under it the SUM of every
+ *           Yes price. Over 100% is the vig; under 100% is a field the book
+ *           has not finished quoting. Either way it is the number that decides
+ *           whether sweeping the field is free money, and it is stated with
+ *           the basis it was summed from.
  *
  * The live probability comes from the ticker stream already mounted for the
  * pair, in a leaf component, so the header's prose does not re-render on every
@@ -27,7 +28,6 @@ import { useTranslation } from 'react-i18next'
 import { CircleHelp, FileText } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import {
   Popover,
   PopoverContent,
@@ -35,23 +35,26 @@ import {
 } from '@pairlens/ui/components/ui/popover'
 import { ScrollArea } from '@pairlens/ui/components/ui/scroll-area'
 
-import type { EventOverround } from '@/lib/predictions/race'
+import { EventThumbnail } from './event-pieces'
+import type { ReactNode } from 'react'
 import type { PredictionEventContext } from '@/hooks/use-prediction-event'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
+import {
+  PaneTitleSlot,
+  usePaneGrab,
+} from '@/components/layout/pane-header-slot'
 import { predictionCategoryLabel } from '@/lib/predictions/category-display'
 import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
-import {
-  PANE_FOOTNOTE,
-  PaneEmpty,
-  PaneErrorBanner,
-} from '@/components/panes/pane-primitives'
+import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { usePanePair } from '@/lib/layout/pane-context'
 import { liveQuotePrice } from '@/lib/live-price'
 import { usePredictionEventContext } from '@/hooks/use-prediction-event'
 import { useOptionalTickerData } from '@/lib/chart-terminal-context'
+import { formatPoints } from '@/lib/predictions/odds-lines'
 import { eventOverround } from '@/lib/predictions/race'
 import { eventVolume } from '@/lib/predictions/board'
 import { formatCompactUsd, formatPredictionPrice } from '@/lib/format-price'
+import { normalizePairKey } from '@/lib/pairs'
 
 export function EventHeaderPane() {
   const { t } = useTranslation()
@@ -81,54 +84,122 @@ export function EventHeaderPane() {
   }
 
   return (
-    <div className="flex h-full min-h-0 gap-5">
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5">
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold leading-tight tracking-tight">
-            {context.title}
-          </h2>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            {context.event?.category && (
-              <Badge className="h-[18px] px-2 text-[11px]" variant="secondary">
-                {predictionCategoryLabel(t, context.event.category)}
-              </Badge>
-            )}
-            <RulesChip context={context} />
-          </div>
-        </div>
+    <div className="flex flex-col gap-3">
+      <Question context={context} />
+      <Facts context={context} />
 
-        {/* The field, right under the question. This is what makes the event
-            the instrument rather than one of its answers: every side of the
-            question is on screen and one click away from the ticket, so the
-            board opens on "here is what the market thinks" instead of
-            demanding a side be named before it shows anything. */}
-        <OutcomeSwitch
-          layout="row"
-          market={pane.market}
-          pairKey={pane.pairKey}
-        />
+      {/* The field, right under the question. This is what makes the event the
+          instrument rather than one of its answers: every side of the question
+          is on screen and one click away from the ticket. */}
+      <OutcomeSwitch layout="row" market={pane.market} pairKey={pane.pairKey} />
 
-        <MetaRow context={context} />
+      {context.isRace ? (
+        <RaceReading context={context} />
+      ) : (
+        <BinaryReading context={context} />
+      )}
 
-        {context.state === 'error' && context.error && (
-          <PaneErrorBanner message={context.error} venue={context.venueLabel} />
-        )}
-      </div>
-
-      <div className="flex w-[236px] shrink-0 flex-col justify-center gap-2 py-0.5">
-        {context.isRace ? (
-          <RaceReading context={context} />
-        ) : (
-          <BinaryReading context={context} />
-        )}
-      </div>
+      {context.state === 'error' && context.error && (
+        <PaneErrorBanner message={context.error} venue={context.venueLabel} />
+      )}
     </div>
   )
 }
 
-// ── Left column ───────────────────────────────────────────────────────
+function Question({ context }: { context: PredictionEventContext }) {
+  const grab = usePaneGrab()
+  return (
+    <PaneTitleSlot className="@container/question">
+      <div className="flex min-w-0 items-center gap-4">
+        <div
+          className="flex min-w-0 flex-1 cursor-grab items-center gap-3.5 select-none active:cursor-grabbing"
+          {...grab}
+        >
+          <EventThumbnail
+            className="size-12"
+            imageUrl={context.event?.imageUrl}
+          />
+          <h2
+            className="line-clamp-2 min-w-0 font-display text-[clamp(18px,4cqi,28px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance"
+            title={context.title}
+          >
+            {context.title}
+          </h2>
+        </div>
+        <Price context={context} />
+      </div>
+    </PaneTitleSlot>
+  )
+}
 
-function MetaRow({ context }: { context: PredictionEventContext }) {
+/**
+ * What the answer you are on costs, live. A leaf of its own, so the prose
+ * around it does not render on every tick.
+ */
+function Price({ context }: { context: PredictionEventContext }) {
+  const { t } = useTranslation()
+  const price = useAnswerPrice(context)
+  const change = context.outcome?.change24h
+  const points = formatPoints(change)
+  if (price === null) return null
+
+  return (
+    <div className="shrink-0 text-right">
+      <p className="font-display text-[34px] leading-none font-semibold tracking-[-0.05em] tabular-nums">
+        {formatPredictionPrice(price)}
+      </p>
+      <p className="mt-1 flex items-baseline justify-end gap-1.5 text-[12.5px] leading-none">
+        <span className="max-w-[180px] truncate font-medium">
+          {answerName(context)}
+        </span>
+        {points !== null && (
+          <span
+            className={cn(
+              'font-mono text-xs tabular-nums',
+              points === '0.0'
+                ? 'text-muted-foreground'
+                : (change ?? 0) > 0
+                  ? 'text-up'
+                  : 'text-down',
+            )}
+          >
+            {t('eventHeader.changeToday', { value: points })}
+          </span>
+        )}
+      </p>
+    </div>
+  )
+}
+
+function useAnswerPrice(context: PredictionEventContext): number | null {
+  const ticker = useOptionalTickerData()
+  // Null while the book is half-built; the index price is the fallback.
+  return (
+    liveQuotePrice(ticker) ??
+    context.outcome?.price ??
+    context.outcome?.ask ??
+    null
+  )
+}
+
+/** On a field the answer is the runner; which side of it is said by the side. */
+function answerName(context: PredictionEventContext): string {
+  const side = context.outcome?.label ?? context.entry?.outcome ?? ''
+  if (!context.isRace) return side
+  const key = normalizePairKey(context.outcome?.pairKey ?? '')
+  const runner = context.runners.find(
+    ({ yes, no }) =>
+      normalizePairKey(yes.pairKey) === key ||
+      (no !== null && normalizePairKey(no.pairKey) === key),
+  )
+  if (!runner) return side
+  return normalizePairKey(runner.yes.pairKey) === key
+    ? runner.label
+    : `${runner.label}, ${side}`
+}
+
+/** One line, most useful first: what does not fit is left out whole. */
+function Facts({ context }: { context: PredictionEventContext }) {
   const { t } = useTranslation()
   const volume = context.event ? eventVolume(context.event) : null
   const endMs =
@@ -136,43 +207,50 @@ function MetaRow({ context }: { context: PredictionEventContext }) {
   const status = context.market?.status
 
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 whitespace-nowrap text-[11px] text-muted-foreground">
-      {context.isRace && (
-        <span>
-          <span className="font-mono text-foreground">
-            {context.runners.length}
-          </span>{' '}
-          {t('eventHeader.tradeableOutcomes')}
+    <div className="flex h-6 flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden text-[12.5px] whitespace-nowrap text-muted-foreground">
+      {context.event?.category && (
+        <span className="rounded-pick bg-asset-prediction px-2 py-0.5 text-[12px] font-semibold text-ink">
+          {predictionCategoryLabel(t, context.event.category)}
         </span>
       )}
-      {volume !== null && (
-        <span>
-          {t('events.volumeLabel')}{' '}
-          <span className="font-mono text-foreground">
-            {formatCompactUsd(volume)}
-          </span>
-        </span>
-      )}
-      {endMs !== undefined && (
-        <span>
-          {t('eventHeader.resolves')}{' '}
-          <span className="font-mono text-foreground">
-            {formatResolution(endMs)}
-          </span>
-        </span>
-      )}
-      <span>
-        {t('eventHeader.venue')}{' '}
-        <span className="text-foreground">{context.venueLabel}</span>
-      </span>
       {status && status !== 'open' && (
-        <span className="text-[var(--chart-4)]">
+        <span className="font-semibold text-caution">
           {status === 'resolved'
             ? t('eventHeader.statusResolved')
             : t('eventHeader.statusClosed')}
         </span>
       )}
+      {endMs !== undefined && (
+        <Fact label={t('eventHeader.resolves')}>{formatResolution(endMs)}</Fact>
+      )}
+      <RulesChip context={context} />
+      {volume !== null && (
+        <Fact label={t('events.volumeLabel')}>{formatCompactUsd(volume)}</Fact>
+      )}
+      {context.isRace && (
+        <span>
+          <span className="font-mono text-foreground tabular-nums">
+            {context.runners.length}
+          </span>{' '}
+          {t('eventHeader.tradeableOutcomes')}
+        </span>
+      )}
+      <span>
+        {t('eventHeader.venue')}{' '}
+        <span className="font-medium text-foreground">
+          {context.venueLabel}
+        </span>
+      </span>
     </div>
+  )
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span>
+      {label}{' '}
+      <span className="font-mono text-foreground tabular-nums">{children}</span>
+    </span>
   )
 }
 
@@ -212,21 +290,23 @@ function RulesChip({ context }: { context: PredictionEventContext }) {
   return (
     <Popover>
       <PopoverTrigger
-        className="inline-flex h-[18px] items-center gap-1 rounded-md bg-well px-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-pick leading-6 font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         type="button"
       >
-        <FileText className="size-3 opacity-70" />
+        <FileText className="size-3.5 text-muted-foreground" />
         {t('eventHeader.rules')}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-96 p-0">
-        <div className="px-3 pb-1 pt-2">
-          <p className="text-xs font-medium">{t('eventHeader.rulesTitle')}</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
+        <div className="px-4 pt-3.5 pb-1">
+          <p className="font-display text-[17px] font-semibold tracking-[-0.03em]">
+            {t('eventHeader.rulesTitle')}
+          </p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">
             {t('eventHeader.rulesSource', { venue: context.venueLabel })}
           </p>
         </div>
         <ScrollArea className="max-h-64">
-          <p className="whitespace-pre-line px-3 py-2.5 text-[11.5px] leading-relaxed text-muted-foreground">
+          <p className="whitespace-pre-line px-4 pt-1.5 pb-4 text-[13px] leading-relaxed text-muted-foreground">
             {rules}
           </p>
         </ScrollArea>
@@ -235,71 +315,27 @@ function RulesChip({ context }: { context: PredictionEventContext }) {
   )
 }
 
-// ── Right column ──────────────────────────────────────────────────────
-
-/**
- * The active outcome's probability, live.
- *
- * Isolated because it is the only thing in this pane that moves on a tick.
- * `useOptionalTickerData` reads the provider the pair route already mounted —
- * a second subscription for a header would double the socket traffic for a
- * number the chart beside it is already streaming.
- */
+/** Both sides of a yes-or-no question in one bar. */
 function BinaryReading({ context }: { context: PredictionEventContext }) {
   const { t } = useTranslation()
-  const ticker = useOptionalTickerData()
-  const indexPrice = context.outcome?.price ?? context.outcome?.ask
-  // Null while the book is half-built; the index price below is the fallback.
-  const live = liveQuotePrice(ticker)
-  const price = live ?? indexPrice ?? null
-  const change = context.outcome?.change24h
-  const label = context.entry?.outcome || context.outcome?.label || ''
+  const price = useAnswerPrice(context)
 
   if (price === null) {
     return (
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <Reading>
         {context.state === 'loading'
           ? t('eventHeader.loadingPrice')
           : t('eventHeader.noPrice')}
-      </p>
+      </Reading>
     )
   }
 
   const percent = Math.round(price * 100)
 
   return (
-    <>
-      <div className="flex items-baseline gap-2.5">
-        <span className="font-mono text-[32px] font-semibold leading-none tracking-tight text-up tabular-nums">
-          {formatPredictionPrice(price)}
-        </span>
-        <div className="min-w-0">
-          {label && <p className="truncate text-xs font-medium">{label}</p>}
-          {change !== undefined && (
-            <p
-              className={cn(
-                'font-mono text-[11px] tabular-nums',
-                change > 0
-                  ? 'text-up'
-                  : change < 0
-                    ? 'text-down'
-                    : 'text-muted-foreground',
-              )}
-            >
-              {t('eventHeader.changeToday', {
-                value: `${change > 0 ? '+' : ''}${(change * 100).toFixed(1)}`,
-              })}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="flex h-2 overflow-hidden rounded-full">
-        <span className="bg-up" style={{ width: `${percent}%` }} />
-        <span className="flex-1 bg-down/80" />
-      </div>
-
-      <div className="flex justify-between text-[11px] text-muted-foreground">
+    <div>
+      <Bar percent={percent} />
+      <div className="mt-1.5 flex justify-between text-[12.5px] text-muted-foreground tabular-nums">
         <span>{t('eventHeader.sideYes', { percent })}</span>
         <span>
           {t('eventHeader.sideNo', {
@@ -308,7 +344,7 @@ function BinaryReading({ context }: { context: PredictionEventContext }) {
           })}
         </span>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -318,79 +354,92 @@ function RaceReading({ context }: { context: PredictionEventContext }) {
 
   if (!overround) {
     return (
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <Reading>
         {context.state === 'loading'
           ? t('eventHeader.loadingPrice')
           : t('eventHeader.noOverround')}
-      </p>
+      </Reading>
     )
   }
 
-  const percent = overround.total * 100
-  const edgePercent = Math.abs(overround.edge * 100)
+  const edgePercent = Math.abs(overround.edge * 100).toFixed(1)
   const over = overround.edge > 0
-  // The bar shows a fair field as full, and the vig as the overspill past it.
-  const fairWidth = Math.min(100, (1 / Math.max(overround.total, 1)) * 100)
+  // Which prices were summed is half of what the number means: asks are what
+  // a sweep would pay, last prints are only a picture of the field.
+  const basis = [
+    overround.basis === 'ask'
+      ? t('eventHeader.basisAsk', { count: overround.counted })
+      : t('eventHeader.basisLast', { count: overround.counted }),
+    overround.missing > 0
+      ? t('eventHeader.basisMissing', { count: overround.missing })
+      : null,
+  ].filter(Boolean)
 
   return (
-    <>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground">
+    <div>
+      <div className="flex items-center gap-3">
+        <span className="shrink-0 text-[12.5px] text-muted-foreground">
           {t('eventHeader.overroundLabel')}
         </span>
-        <span
-          className={cn(
-            'font-mono text-[15px] font-semibold tabular-nums',
-            over ? 'text-[var(--chart-4)]' : 'text-up',
-          )}
-        >
-          {percent.toFixed(1)}%
+        {/* A fair field is full; what is over it spills past in the caution
+            colour. */}
+        <Bar
+          className="flex-1"
+          percent={Math.min(100, overround.total * 100)}
+          spill={over ? (1 - 1 / overround.total) * 100 : 0}
+        />
+        <span className="font-display text-[21px] leading-none font-semibold tracking-[-0.035em] tabular-nums">
+          {(overround.total * 100).toFixed(1)}%
         </span>
       </div>
-
-      <div className="relative h-2 overflow-hidden rounded-full bg-well">
-        <span
-          className="absolute inset-y-0 left-0 bg-up/55"
-          style={{ width: `${fairWidth}%` }}
-        />
-        {over && (
-          <span
-            className="absolute inset-y-0 right-0 bg-[var(--chart-4)]"
-            style={{ left: `${fairWidth}%` }}
-          />
-        )}
-      </div>
-
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <p
+        className="mt-1.5 truncate text-[12.5px] text-muted-foreground"
+        title={`${
+          over
+            ? t('eventHeader.overroundOver', { percent: edgePercent })
+            : t('eventHeader.overroundUnder', { percent: edgePercent })
+        } ${basis.join(', ')}`}
+      >
         {over
-          ? t('eventHeader.overroundOver', { percent: edgePercent.toFixed(1) })
-          : t('eventHeader.overroundUnder', {
-              percent: edgePercent.toFixed(1),
-            })}
+          ? t('eventHeader.overroundOver', { percent: edgePercent })
+          : t('eventHeader.overroundUnder', { percent: edgePercent })}{' '}
+        {basis.join(', ')}
       </p>
-      <BasisNote overround={overround} />
-    </>
+    </div>
   )
 }
 
-/**
- * Which prices the sum was taken from, and how many runners it could not read.
- *
- * Both halves are load-bearing. A sum of last prices is what the market
- * believes; a sum of asks is what sweeping the field would cost, and only the
- * second one is an arbitrage claim. And a field summing under 100% because
- * four runners are unquoted is not free money — saying how many were missed is
- * the difference between a number and a trap.
- */
-function BasisNote({ overround }: { overround: EventOverround }) {
-  const { t } = useTranslation()
+function Reading({ children }: { children: ReactNode }) {
+  return <p className="text-[12.5px] text-muted-foreground">{children}</p>
+}
+
+function Bar({
+  className,
+  percent,
+  spill = 0,
+}: {
+  className?: string
+  percent: number
+  spill?: number
+}) {
   return (
-    <p className={cn(PANE_FOOTNOTE, 'leading-relaxed')}>
-      {overround.basis === 'ask'
-        ? t('eventHeader.basisAsk', { count: overround.counted })
-        : t('eventHeader.basisLast', { count: overround.counted })}
-      {overround.missing > 0 &&
-        ` · ${t('eventHeader.basisMissing', { count: overround.missing })}`}
-    </p>
+    <span
+      aria-hidden
+      className={cn(
+        'relative block h-2 overflow-hidden rounded-full bg-raised',
+        className,
+      )}
+    >
+      <span
+        className="fill-grow absolute inset-y-0 left-0 rounded-full bg-asset-prediction"
+        style={{ width: `${percent.toFixed(1)}%` }}
+      />
+      {spill > 0 && (
+        <span
+          className="absolute inset-y-0 right-0 bg-caution"
+          style={{ width: `${spill.toFixed(1)}%` }}
+        />
+      )}
+    </span>
   )
 }

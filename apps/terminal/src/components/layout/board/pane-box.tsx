@@ -50,6 +50,9 @@ type PaneBoxProps = {
   onNatural: (paneId: string, height: number) => void
 }
 
+/** Between a title the pane draws itself and what is under it, in pixels. */
+const OWN_TITLE_GAP = 6
+
 export const PaneBox = memo(function PaneBox({
   pane,
   cell,
@@ -83,17 +86,25 @@ export const PaneBox = memo(function PaneBox({
     [ownTitle, titleSlot, hand, pane.id, tabbed],
   )
 
-  // What a content-sized panel would take if it could.
+  // What a content-sized panel would take if it could, the title it draws
+  // itself included.
   const content = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = content.current
     if (!fit || air || !element) return
+    const height = (node: HTMLElement) => node.getBoundingClientRect().height
     const watch = new ResizeObserver(() =>
-      onNatural(pane.id, Math.ceil(element.getBoundingClientRect().height)),
+      onNatural(
+        pane.id,
+        Math.ceil(
+          height(element) + (titleSlot ? height(titleSlot) + OWN_TITLE_GAP : 0),
+        ),
+      ),
     )
     watch.observe(element)
+    if (titleSlot) watch.observe(titleSlot)
     return () => watch.disconnect()
-  }, [fit, air, onNatural, pane.id])
+  }, [fit, air, onNatural, pane.id, titleSlot])
 
   const solo = cell !== null && !tabbed && !air
   const ownRow = ownTitle && (
@@ -144,8 +155,8 @@ export const PaneBox = memo(function PaneBox({
           className={cn(
             '@container/pane min-h-0 flex-1',
             fit && !air ? 'overflow-y-auto' : 'flex flex-col overflow-hidden',
-            ownTitle && 'mt-1.5',
           )}
+          style={ownTitle ? { marginTop: OWN_TITLE_GAP } : undefined}
           onPointerDown={
             head === 'none' && cell ? grabWith(hand, pane.id) : undefined
           }

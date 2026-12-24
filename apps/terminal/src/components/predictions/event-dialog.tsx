@@ -16,7 +16,6 @@
  */
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui'
 import {
   Dialog,
   DialogContent,
@@ -83,62 +82,57 @@ export function EventDialog({
       {/* Capped height with the market list as the only scroller: an event
           with sixty questions must not push the header off the screen. */}
       <DialogContent className="flex max-h-[min(42rem,85vh)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <DialogHeader className="shrink-0 gap-2 border-b p-4 text-left">
-          <div className="flex items-start gap-3">
-            <EventThumbnail className="size-12" imageUrl={event.imageUrl} />
+        <DialogHeader className="shrink-0 gap-3.5 p-5 pb-4 text-left">
+          <div className="flex items-start gap-3.5 pr-8">
+            <EventThumbnail className="size-14" imageUrl={event.imageUrl} />
             <div className="min-w-0 flex-1">
-              <DialogTitle className="text-base leading-snug">
+              <DialogTitle className="font-display text-[24px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
                 {event.title}
               </DialogTitle>
-              <DialogDescription className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="rounded bg-well px-1.5 py-0.5 font-medium">
-                  {venueLabel}
-                </span>
+              <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
                 {event.category && (
-                  <span className="capitalize">
+                  <span className="rounded-pick bg-asset-prediction px-2 py-0.5 text-xs font-semibold text-ink">
                     {predictionCategoryLabel(t, event.category)}
                   </span>
                 )}
+                <span>{venueLabel}</span>
               </DialogDescription>
             </div>
           </div>
 
-          <dl className="flex flex-wrap gap-x-5 gap-y-1">
+          <dl className="flex flex-wrap gap-x-7 gap-y-2">
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col">
-                <dt className="text-[11px] text-muted-foreground">
-                  {stat.label}
-                </dt>
-                <dd className="font-mono text-xs tabular-nums">{stat.value}</dd>
+                <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+                <dd className="font-display text-[17px] font-semibold tracking-[-0.03em] tabular-nums">
+                  {stat.value}
+                </dd>
               </div>
             ))}
           </dl>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
           {event.markets.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               {t('events.noMarketsBody')}
             </p>
           ) : (
-            <div className="flex flex-col gap-3">
-              {event.markets.map((market, index) => (
+            <div className="flex flex-col gap-2">
+              {event.markets.map((market) => (
                 <div
-                  className={cn(
-                    'flex flex-col gap-1.5',
-                    index > 0 && 'border-t pt-3',
-                  )}
+                  className="flex flex-col gap-2 rounded-board bg-well p-3.5"
                   key={market.id}
                 >
                   {/* The dialog is the surface with room for the question in
                       full, so it always shows it — the short label alone is
                       what the bounded card falls back to. */}
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 text-sm leading-snug">
+                    <p className="min-w-0 text-sm leading-snug font-medium">
                       {market.title}
                     </p>
                     {market.volume !== undefined && market.volume > 0 && (
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                         {formatCompactUsd(market.volume)}
                       </span>
                     )}

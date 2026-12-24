@@ -28,6 +28,7 @@ import {
 import { formatPredictionPrice } from '@/lib/format-price'
 import { formatTimeUntil } from '@/lib/format-time'
 import { chartLinkProps } from '@/lib/market-ref/link'
+import { paneNoticeButton } from '@/components/panes/pane-notice'
 import {
   PANE_TABLE_BODY,
   PaneEmpty,
@@ -44,11 +45,8 @@ export function PredictionPositionsPane() {
     return (
       <PaneEmpty
         action={
-          <Link
-            className="mt-3 text-xs text-primary hover:underline"
-            to="/accounts"
-          >
-            {t('predictionPositions.connect')} →
+          <Link className={cn(paneNoticeButton(true), 'mt-3')} to="/accounts">
+            {t('predictionPositions.connect')}
           </Link>
         }
         body={t('predictionPositions.noAccountsBody')}
@@ -185,7 +183,7 @@ function Row({
         {position.resolved ? (
           <span className="text-foreground">
             {t('predictionPositions.resolved')}
-            {position.payout ? ` · $${Number(position.payout).toFixed(2)}` : ''}
+            {position.payout ? `, $${Number(position.payout).toFixed(2)}` : ''}
           </span>
         ) : position.endMs !== undefined ? (
           formatTimeUntil(position.endMs)

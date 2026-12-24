@@ -133,7 +133,7 @@ export function OutcomeSwitch({
     <Popover>
       <PopoverTrigger
         className={cn(
-          'shrink-0 cursor-pointer text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline',
+          'shrink-0 cursor-pointer text-[13px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline',
           layout === 'row' && 'px-1',
         )}
         type="button"
@@ -141,7 +141,7 @@ export function OutcomeSwitch({
         {t('terminal.trade.allOutcomes', { total: legs.length })}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-0">
-        <div className="px-3 pb-1 pt-2 text-[11px] font-medium">
+        <div className="px-3.5 pt-3 pb-1 text-[13px] font-semibold">
           {t('terminal.trade.switchOutcome')}
         </div>
         <ScrollArea className="max-h-64">
@@ -206,11 +206,11 @@ function LegButton({
       <button
         aria-pressed={active}
         className={cn(
-          'inline-flex h-7 max-w-[190px] shrink-0 cursor-pointer items-center gap-1.5 rounded-pick px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+          'inline-flex h-8 max-w-[210px] shrink-0 cursor-pointer items-center gap-2 rounded-chip px-3 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
           // The fill is the state. A ring around every leg turned the header
           // into a row of boxes on a board that draws one card per column.
           active
-            ? 'bg-raised text-foreground'
+            ? 'bg-raised font-semibold text-foreground'
             : 'bg-well text-muted-foreground hover:text-foreground',
         )}
         onClick={() => onSelect(leg)}
