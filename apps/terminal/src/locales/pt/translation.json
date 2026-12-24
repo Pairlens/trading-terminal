@@ -6671,9 +6671,7 @@
     "addKeyAction": "Abrir o Plugin Store"
   },
   "nftChains": {
-    "subtitle": "Blockchain",
     "subtitleShare": "Fatia do volume 24h",
-    "loadingLabel": "Lendo o volume de mercado por blockchain",
     "emptyTitle": "Nenhuma blockchain disponível",
     "emptyBody": "O provedor instalado não informa nenhuma blockchain que consiga atender."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Movimento do piso, 24h",
-    "gainers": "Altas",
-    "losers": "Baixas",
     "loadingLabel": "Lendo os movimentos de piso",
-    "emptyTitle": "Sem movimentos de piso",
-    "emptyGainersBody": "Nenhuma coleção desta blockchain está com o piso mais alto do que ontem.",
-    "emptyLosersBody": "Nenhuma coleção desta blockchain está com o piso mais baixo do que ontem."
+    "emptyTitle": "Sem movimentos de piso"
   },
   "nftMints": {
     "subtitle": "Lançamentos mais recentes",
     "loadingLabel": "Lendo os lançamentos recentes",
     "emptyTitle": "Nenhum mint recente",
-    "emptyBody": "O provedor não lista nenhuma coleção lançada recentemente nesta blockchain.",
-    "columns": {
-      "collection": "Coleção",
-      "age": "Idade",
-      "floor": "Piso",
-      "volume": "Volume",
-      "supply": "Supply"
-    }
+    "emptyBody": "O provedor não lista nenhuma coleção lançada recentemente nesta blockchain."
   },
   "nftTape": {
     "allSizes": "Todas",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Nenhuma venda",
     "emptyBody": "O provedor não reportou nenhuma venda nesta blockchain.",
     "belowThresholdTitle": "Nada desse tamanho",
-    "belowThresholdBody": "Nenhuma venda passou de {{value}} na janela que o provedor cobre. Baixe o tamanho mínimo acima para ver o resto da fita.",
-    "columns": {
-      "time": "Hora",
-      "item": "Item",
-      "price": "Preço",
-      "venue": "Plataforma",
-      "parties": "Vendedor, comprador"
-    }
+    "belowThresholdBody": "Nenhuma venda passou de {{value}} na janela que o provedor cobre. Baixe o tamanho mínimo acima para ver o resto da fita."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Nenhuma coleção selecionada",

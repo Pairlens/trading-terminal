@@ -6671,9 +6671,7 @@
     "addKeyAction": "Eklenti Mağazası'nı aç"
   },
   "nftChains": {
-    "subtitle": "Zincir",
     "subtitleShare": "24s hacim payı",
-    "loadingLabel": "Zincire göre piyasa hacmi okunuyor",
     "emptyTitle": "Kullanılabilir zincir yok",
     "emptyBody": "Kurulu sağlayıcı hizmet verebileceği bir zincir bildirmiyor."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Taban hareketi, 24s",
-    "gainers": "Yükselenler",
-    "losers": "Düşenler",
     "loadingLabel": "Taban hareketleri okunuyor",
-    "emptyTitle": "Taban hareketi yok",
-    "emptyGainersBody": "Bu zincirde tabanı dünkünden yüksek olan bir koleksiyon yok.",
-    "emptyLosersBody": "Bu zincirde tabanı dünkünden düşük olan bir koleksiyon yok."
+    "emptyTitle": "Taban hareketi yok"
   },
   "nftMints": {
     "subtitle": "En yeni yayına alınanlar",
     "loadingLabel": "Son yayına alınanlar okunuyor",
     "emptyTitle": "Yeni basım yok",
-    "emptyBody": "Sağlayıcı bu zincirde yakın zamanda yayına alınmış koleksiyon listelemiyor.",
-    "columns": {
-      "collection": "Koleksiyon",
-      "age": "Yaş",
-      "floor": "Taban",
-      "volume": "Hacim",
-      "supply": "Arz"
-    }
+    "emptyBody": "Sağlayıcı bu zincirde yakın zamanda yayına alınmış koleksiyon listelemiyor."
   },
   "nftTape": {
     "allSizes": "Tümü",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Satış yok",
     "emptyBody": "Sağlayıcı bu zincirde satış bildirmedi.",
     "belowThresholdTitle": "O büyüklükte bir şey yok",
-    "belowThresholdBody": "Sağlayıcının sunduğu pencerede {{value}} tutarını aşan satış olmadı. Akışın geri kalanını görmek için yukarıdaki büyüklük eşiğini düşürün.",
-    "columns": {
-      "time": "Saat",
-      "item": "Öğe",
-      "price": "Fiyat",
-      "venue": "Borsa",
-      "parties": "Satıcı, alıcı"
-    }
+    "belowThresholdBody": "Sağlayıcının sunduğu pencerede {{value}} tutarını aşan satış olmadı. Akışın geri kalanını görmek için yukarıdaki büyüklük eşiğini düşürün."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Seçili koleksiyon yok",

@@ -2441,10 +2441,10 @@
     "yourPosition": "Your position",
     "nftChains": "Chains",
     "nftCollections": "Collections",
-    "nftOverview": "NFT market",
+    "nftOverview": "Volume today",
     "nftMovers": "Floor movers",
-    "nftMints": "New & minting",
-    "nftTape": "Whale sales",
+    "nftMints": "New",
+    "nftTape": "Big sales",
     "nftCollectionHeader": "Collection",
     "nftBook": "Ladder",
     "nftListings": "Listings",
@@ -2534,10 +2534,10 @@
     "company": "Valuation, growth, margins, the next catalyst and where the analysts sit, in one pane",
     "insiderActivity": "Recent Form 4 filings: who inside the company bought or sold, how much, and at what price",
     "yourPosition": "What you hold in this symbol: quantity, cost, mark, and both the day and the open profit",
-    "nftChains": "Filter every NFT pane to one chain, with each chain's share of 24h volume.",
-    "nftCollections": "Collections ranked by volume, floor move, sales or market cap.",
-    "nftOverview": "Market-wide NFT volume, market cap, sales and the split by marketplace.",
-    "nftMovers": "The biggest floor gainers and losers over the last 24 hours.",
+    "nftChains": "Pick the chain every NFT pane shows.",
+    "nftCollections": "Collections as cards or a table, with 90 days of their floor.",
+    "nftOverview": "The collections that traded the most today, as bars.",
+    "nftMovers": "The floors that rose and fell the most in 24 hours.",
     "nftMints": "Recently deployed collections that are seeing their first volume.",
     "nftTape": "High-value sales as they print, across every indexed collection.",
     "nftCollectionHeader": "Floor, volume, supply, holders and the share of supply listed.",
@@ -6995,12 +6995,10 @@
     },
     "needsKeyTitle": "Add an OpenSea key",
     "needsKeyBody": "Pairlens fetches a free OpenSea key automatically, but OpenSea would not issue one right now. Add your own key on the OpenSea plugin to carry on.",
-    "addKeyAction": "Open the Plugin Store"
+    "addKeyAction": "Add your key"
   },
   "nftChains": {
-    "subtitle": "Chain",
     "subtitleShare": "24h volume share",
-    "loadingLabel": "Reading market volume by chain",
     "emptyTitle": "No chains available",
     "emptyBody": "The installed provider does not name a chain it can serve."
   },
@@ -7022,39 +7020,60 @@
       "listed": "Listed",
       "holders": "Holders"
     },
-    "countMetric_other": "{{count}} collections"
+    "countMetric_other": "{{count}} collections",
+    "asCards": "Show as cards",
+    "asTable": "Show as a table",
+    "salesToday_one": "{{value}} sale today",
+    "salesToday_other": "{{value}} sales today",
+    "day": "24h",
+    "quarter": "90d",
+    "today": "today",
+    "salesBasis": "Average sale price. The provider keeps no history of this floor.",
+    "floorIn": "{{currency}} floor",
+    "floorOn": "{{currency}} on {{date}}",
+    "averageOn": "{{currency}} average on {{date}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "floorChart_one": "Floor price, last {{count}} day",
+    "floorChart_other": "Floor price, last {{count}} days",
+    "supply": "Supply",
+    "forSale": "For sale",
+    "allForSale": "See all",
+    "lead": {
+      "volume": "Most traded today",
+      "sales": "Most sales today",
+      "change": "Biggest floor rise today",
+      "floor": "Highest floor",
+      "holders": "Most holders",
+      "listed": "Most of it for sale"
+    }
   },
   "nftOverview": {
     "subtitle": "Last 24h, all chains",
-    "loadingLabel": "Reading market totals",
+    "loadingLabel": "Reading today's volume",
     "volume": "Volume",
     "marketCap": "Market cap",
     "sales": "Sales",
     "traders": "Traders",
-    "emptyTitle": "No market totals",
-    "emptyBody": "The provider does not publish market-wide figures."
+    "emptyTitle": "Nothing traded",
+    "emptyBody": "No collection on this chain traded in the last 24 hours."
   },
   "nftMovers": {
-    "subtitle": "Floor move, 24h",
-    "gainers": "Gainers",
-    "losers": "Losers",
+    "subtitle": "24h",
     "loadingLabel": "Reading floor moves",
-    "emptyTitle": "No floor moves",
-    "emptyGainersBody": "No collection on this chain has a higher floor than it did yesterday.",
-    "emptyLosersBody": "No collection on this chain has a lower floor than it did yesterday."
+    "emptyTitle": "No floor moved",
+    "emptyBody": "The floors of the busiest collections are where they were yesterday.",
+    "showAll_one": "Show all {{count}}",
+    "showAll_other": "Show all {{count}}"
   },
   "nftMints": {
-    "subtitle": "Newest deployments",
+    "subtitle": "Newest",
     "loadingLabel": "Reading recent deployments",
     "emptyTitle": "No recent mints",
     "emptyBody": "The provider lists no recently deployed collections on this chain.",
-    "columns": {
-      "collection": "Collection",
-      "age": "Age",
-      "floor": "Floor",
-      "volume": "Volume",
-      "supply": "Supply"
-    }
+    "items_one": "{{value}} item",
+    "items_other": "{{value}} items",
+    "traded": "{{value}} traded"
   },
   "nftTape": {
     "allSizes": "All",
@@ -7065,14 +7084,7 @@
     "emptyTitle": "No sales",
     "emptyBody": "The provider reported no sales on this chain.",
     "belowThresholdTitle": "Nothing that big",
-    "belowThresholdBody": "No sale cleared {{value}} in the window the provider serves. Lower the size floor above to see the rest of the tape.",
-    "columns": {
-      "time": "Time",
-      "item": "Item",
-      "price": "Price",
-      "venue": "Venue",
-      "parties": "Seller, buyer"
-    }
+    "belowThresholdBody": "No sale cleared {{value}} in the window the provider serves. Lower the size floor above to see the rest of the tape."
   },
   "nftCollectionHeader": {
     "noPairTitle": "No collection selected",

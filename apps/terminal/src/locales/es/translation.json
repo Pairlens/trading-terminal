@@ -6671,9 +6671,7 @@
     "addKeyAction": "Abrir la Tienda de Plugins"
   },
   "nftChains": {
-    "subtitle": "Cadena",
     "subtitleShare": "Cuota de volumen 24h",
-    "loadingLabel": "Leyendo el volumen de mercado por cadena",
     "emptyTitle": "Sin cadenas disponibles",
     "emptyBody": "El proveedor instalado no indica ninguna cadena que pueda servir."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Movimiento del suelo, 24h",
-    "gainers": "Ganadores",
-    "losers": "Perdedores",
     "loadingLabel": "Leyendo los movimientos del suelo",
-    "emptyTitle": "Sin movimientos de suelo",
-    "emptyGainersBody": "Ninguna colección de esta cadena tiene el suelo más alto que ayer.",
-    "emptyLosersBody": "Ninguna colección de esta cadena tiene el suelo más bajo que ayer."
+    "emptyTitle": "Sin movimientos de suelo"
   },
   "nftMints": {
     "subtitle": "Últimos despliegues",
     "loadingLabel": "Leyendo los despliegues recientes",
     "emptyTitle": "Sin mints recientes",
-    "emptyBody": "El proveedor no lista ninguna colección desplegada hace poco en esta cadena.",
-    "columns": {
-      "collection": "Colección",
-      "age": "Antigüedad",
-      "floor": "Suelo",
-      "volume": "Volumen",
-      "supply": "Suministro"
-    }
+    "emptyBody": "El proveedor no lista ninguna colección desplegada hace poco en esta cadena."
   },
   "nftTape": {
     "allSizes": "Todas",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Sin ventas",
     "emptyBody": "El proveedor no reportó ventas en esta cadena.",
     "belowThresholdTitle": "Nada tan grande",
-    "belowThresholdBody": "Ninguna venta superó {{value}} en la ventana que sirve el proveedor. Baja el tamaño mínimo de arriba para ver el resto de la cinta.",
-    "columns": {
-      "time": "Hora",
-      "item": "Artículo",
-      "price": "Precio",
-      "venue": "Plataforma",
-      "parties": "Vendedor, comprador"
-    }
+    "belowThresholdBody": "Ninguna venta superó {{value}} en la ventana que sirve el proveedor. Baja el tamaño mínimo de arriba para ver el resto de la cinta."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Ninguna colección seleccionada",

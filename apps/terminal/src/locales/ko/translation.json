@@ -6671,9 +6671,7 @@
     "addKeyAction": "플러그인 스토어 열기"
   },
   "nftChains": {
-    "subtitle": "체인",
     "subtitleShare": "24시간 거래대금 비중",
-    "loadingLabel": "체인별 시장 거래대금을 읽는 중",
     "emptyTitle": "사용 가능한 체인 없음",
     "emptyBody": "설치된 제공자가 서비스할 수 있는 체인을 알려주지 않습니다."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "바닥가 변동, 24시간",
-    "gainers": "상승",
-    "losers": "하락",
     "loadingLabel": "바닥가 변동을 읽는 중",
-    "emptyTitle": "바닥가 변동 없음",
-    "emptyGainersBody": "이 체인에서 어제보다 바닥가가 오른 컬렉션이 없습니다.",
-    "emptyLosersBody": "이 체인에서 어제보다 바닥가가 내린 컬렉션이 없습니다."
+    "emptyTitle": "바닥가 변동 없음"
   },
   "nftMints": {
     "subtitle": "최근 배포순",
     "loadingLabel": "최근 배포된 컬렉션을 읽는 중",
     "emptyTitle": "최근 민팅 없음",
-    "emptyBody": "제공자가 이 체인에서 최근 배포된 컬렉션을 제시하지 않습니다.",
-    "columns": {
-      "collection": "컬렉션",
-      "age": "경과",
-      "floor": "바닥가",
-      "volume": "거래대금",
-      "supply": "발행량"
-    }
+    "emptyBody": "제공자가 이 체인에서 최근 배포된 컬렉션을 제시하지 않습니다."
   },
   "nftTape": {
     "allSizes": "전체",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "체결 없음",
     "emptyBody": "제공자가 이 체인에서 체결을 보고하지 않았습니다.",
     "belowThresholdTitle": "그만큼 큰 체결 없음",
-    "belowThresholdBody": "제공자가 제공하는 기간 동안 {{value}}을 넘은 체결이 없습니다. 위의 최소 금액을 낮추면 나머지 체결 내역이 보입니다.",
-    "columns": {
-      "time": "시각",
-      "item": "아이템",
-      "price": "가격",
-      "venue": "거래소",
-      "parties": "매도자, 매수자"
-    }
+    "belowThresholdBody": "제공자가 제공하는 기간 동안 {{value}}을 넘은 체결이 없습니다. 위의 최소 금액을 낮추면 나머지 체결 내역이 보입니다."
   },
   "nftCollectionHeader": {
     "noPairTitle": "선택된 컬렉션 없음",

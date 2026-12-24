@@ -37,3 +37,31 @@ export function useRoom(needs: {
 
   return [ref, roomy]
 }
+
+/**
+ * How many rows of one height a list has room for.
+ *
+ * For a list that has to choose what to leave out, rather than let the bottom
+ * edge choose for it.
+ */
+export function useFittingRows(
+  rowHeight: number,
+): [ref: (el: HTMLElement | null) => void, rows: number] {
+  const [rows, setRows] = useState(0)
+  const observer = useRef<ResizeObserver | null>(null)
+
+  const ref = useCallback(
+    (el: HTMLElement | null) => {
+      observer.current?.disconnect()
+      observer.current = null
+      if (!el) return
+      const measure = () => setRows(Math.floor(el.clientHeight / rowHeight))
+      measure()
+      observer.current = new ResizeObserver(measure)
+      observer.current.observe(el)
+    },
+    [rowHeight],
+  )
+
+  return [ref, rows]
+}

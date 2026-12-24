@@ -21,19 +21,17 @@ import { Receipt } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 import {
-  NFT_NO_VALUE,
-  NFT_VISUAL,
   NftErrorBanner,
   NftMarketplaceBadge,
   NftPaneFallback,
-  NftSkeletonRows,
+  NftSkeletonList,
   NftThumbnail,
   nftPanePhase,
 } from './nft-pane-primitives'
-import type { NftSale } from '@pairlens/shared/nft-types'
+import type { NftChain, NftSale } from '@pairlens/shared/nft-types'
 
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
-import { PANE_TABLE_BODY, Th } from '@/components/panes/pane-primitives'
 import { SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { useNftSales } from '@/hooks/use-nft-market'
 import { useNftChainFilter } from '@/lib/nft/discovery-filter-store'
@@ -43,6 +41,7 @@ import {
   formatTokenId,
   shortenAddress,
 } from '@/lib/nft/format'
+import { useNftSelect } from '@/lib/nft/navigate'
 import { formatRelativeTime } from '@/lib/format-time'
 
 /** Prints held. Deeper than the pane shows without a scroll. */
@@ -86,22 +85,20 @@ export function NftTapePane() {
           : t('nftTape.allMetric')}
       </PaneHeaderMetric>
 
-      {/* Controls only: the shell header already names the pane. */}
-      <div className="flex shrink-0 flex-wrap items-center gap-1 pb-1.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-0.5 pb-1.5">
         {THRESHOLDS.map((floor) => (
           <button
             aria-pressed={minPriceUsd === floor}
             className={cn(
-              'h-6 rounded-md px-2 font-mono text-[11px] tabular-nums transition-colors',
-              minPriceUsd === floor
-                ? cn('font-semibold', NFT_VISUAL.fill)
-                : 'bg-well text-muted-foreground hover:bg-accent hover:text-foreground',
+              PICK,
+              'px-2 tabular-nums',
+              minPriceUsd === floor && PICK_ON,
             )}
             key={floor}
             onClick={() => setMinPriceUsd(floor)}
             type="button"
           >
-            {floor === 0 ? t('nftTape.allSizes') : formatNftUsd(floor)}
+            {floor === 0 ? t('nftTape.allSizes') : `${formatNftUsd(floor)}+`}
           </button>
         ))}
       </div>
@@ -139,74 +136,85 @@ export function NftTapePane() {
       ) : (
         <div
           aria-busy={phase === 'loading'}
-          className="min-h-0 flex-1 overflow-auto"
+          className="min-h-0 flex-1 overflow-y-auto"
         >
           {phase === 'loading' ? (
-            <SkeletonStatus label={t('nftTape.loadingLabel')} />
-          ) : null}
-          <table className={cn('w-full border-collapse', PANE_TABLE_BODY)}>
-            {/* `bg-card`, not `bg-background`: the pane sits on the column's
-                own card surface. */}
-            <thead className="sticky top-0 z-10 bg-card">
-              <tr>
-                <Th>{t('nftTape.columns.time')}</Th>
-                <Th>{t('nftTape.columns.item')}</Th>
-                <Th align="right">{t('nftTape.columns.price')}</Th>
-                <Th>{t('nftTape.columns.venue')}</Th>
-                <Th align="right">{t('nftTape.columns.parties')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {phase === 'loading' ? (
-                <NftSkeletonRows columns={5} rows={8} />
-              ) : (
-                rows.map((sale, index) => (
-                  <SaleRow
-                    key={`${sale.txHash ?? sale.tokenId}:${sale.timestampMs}:${index}`}
-                    sale={sale}
-                  />
-                ))
-              )}
-            </tbody>
-          </table>
+            <>
+              <SkeletonStatus label={t('nftTape.loadingLabel')} />
+              <NftSkeletonList rows={8} tall />
+            </>
+          ) : (
+            rows.map((sale, index) => (
+              <SaleRow
+                chain={chain}
+                key={`${sale.txHash ?? sale.tokenId}:${sale.timestampMs}:${index}`}
+                sale={sale}
+              />
+            ))
+          )}
         </div>
       )}
     </div>
   )
 }
 
-function SaleRow({ sale }: { sale: NftSale }) {
+/**
+ * A print: what sold, for how much, how long ago and where.
+ *
+ * Who sold it to whom takes its own column once there is one to spare, and is
+ * in the row's title until then.
+ */
+function SaleRow({ chain, sale }: { chain: NftChain; sale: NftSale }) {
   const { t } = useTranslation()
+  const select = useNftSelect()
+  const name = sale.name ?? formatTokenId(sale.tokenId)
+  const numbered = name.startsWith('#') && Boolean(sale.collectionName)
+  const parties = `${shortenAddress(sale.seller)} → ${shortenAddress(sale.buyer)}`
 
   return (
-    <tr>
-      <td className="py-1.5 pr-3 whitespace-nowrap text-muted-foreground">
-        {formatRelativeTime(sale.timestampMs)}
-      </td>
-      <td className="max-w-0 py-1.5 pr-3">
-        <span className="flex items-center gap-2">
-          <NftThumbnail className="size-5" imageUrl={sale.imageUrl} />
-          <span className="min-w-0 truncate">
-            {sale.name ?? formatTokenId(sale.tokenId)}
-          </span>
+    <button
+      className="flex h-[46px] w-full cursor-pointer items-center gap-2.5 rounded-chip px-1 text-left outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default disabled:hover:bg-transparent"
+      // A print that does not say which collection it is has nowhere to go.
+      disabled={!sale.contract}
+      onClick={() =>
+        sale.contract &&
+        select({
+          chain: sale.chain ?? chain,
+          contract: sale.contract,
+          tokenId: sale.tokenId,
+        })
+      }
+      title={`${t('nftTape.partiesHint')}: ${parties}`}
+      type="button"
+    >
+      <NftThumbnail className="size-[34px]" imageUrl={sale.imageUrl} />
+      <span className="min-w-0 flex-1">
+        <span className="flex text-[13px] leading-tight font-medium">
+          {/* "#8191" alone does not say of what, and the number is the half
+              that must survive a narrow pane. */}
+          {numbered && (
+            <span className="truncate">{sale.collectionName}&nbsp;</span>
+          )}
+          <span className={numbered ? 'shrink-0' : 'truncate'}>{name}</span>
         </span>
-      </td>
-      <td className="py-1.5 pr-3 text-right">
-        <span className="block">
+        <span className="mt-0.5 block truncate text-xs leading-tight text-muted-foreground">
+          {formatRelativeTime(sale.timestampMs)},{' '}
+          <NftMarketplaceBadge marketplace={sale.marketplace} />
+        </span>
+      </span>
+      <span className="hidden shrink-0 font-mono text-xs text-muted-foreground @min-[480px]/pane:block">
+        {parties}
+      </span>
+      <span className="min-w-[88px] shrink-0 text-right font-mono text-xs leading-tight tabular-nums">
+        <span className="block font-medium">
           {formatNftPrice(sale.price, sale.priceCurrency)}
         </span>
-        <span className="block text-[11px] text-muted-foreground">
-          {sale.priceUsd == null ? NFT_NO_VALUE : formatNftUsd(sale.priceUsd)}
-        </span>
-      </td>
-      <td className="py-1.5 pr-3">
-        <NftMarketplaceBadge marketplace={sale.marketplace} />
-      </td>
-      <td className="py-1.5 text-right whitespace-nowrap text-muted-foreground">
-        <span title={t('nftTape.partiesHint')}>
-          {shortenAddress(sale.seller)} → {shortenAddress(sale.buyer)}
-        </span>
-      </td>
-    </tr>
+        {sale.priceUsd != null && (
+          <span className="mt-0.5 block text-muted-foreground">
+            {formatNftUsd(sale.priceUsd)}
+          </span>
+        )}
+      </span>
+    </button>
   )
 }

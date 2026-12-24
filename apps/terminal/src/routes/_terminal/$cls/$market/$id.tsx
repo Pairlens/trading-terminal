@@ -68,14 +68,24 @@ import { chartLinkProps } from '@/lib/market-ref/link'
  * inside the instrument rather than part of its identity: the event is what is
  * watched, linked and charted, and the leg is which side of it you are looking
  * at right now. Every other class ignores it.
+ *
+ * `?item=` is the same idea for a collection: the one token of it whose page
+ * is open. The collection stays the instrument, with its floor and its chart.
  */
 export const Route = createFileRoute('/_terminal/$cls/$market/$id')({
   component: ChartTerminalPage,
-  validateSearch: (search: Record<string, unknown>): { o?: string } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { o?: string; item?: string } => {
     const outcome = search['o']
-    return typeof outcome === 'string' && outcome.trim() !== ''
-      ? { o: outcome }
-      : {}
+    // The router reads `?item=8191` as a number.
+    const item = String(search['item'] ?? '').trim()
+    return {
+      ...(typeof outcome === 'string' && outcome.trim() !== ''
+        ? { o: outcome }
+        : {}),
+      ...(item ? { item } : {}),
+    }
   },
 })
 

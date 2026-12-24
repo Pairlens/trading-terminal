@@ -48,11 +48,14 @@ const JOIN_CONCURRENCY = 4
 
 const STATS_TTL_MS = 120_000
 const DETAIL_TTL_MS = 10 * 60_000
+/** Which collections carry a chain changes over hours. */
+const BUSIEST_TTL_MS = 10 * 60_000
 
 type Cached<T> = { value: T; at: number }
 
 const statsCache = new Map<string, Cached<unknown>>()
 const detailCache = new Map<string, Cached<ParsedCollectionDetail>>()
+const busiestCache = new Map<string, Cached<Array<NftCollectionSummary>>>()
 
 /**
  * USD per unit of a settlement currency, learned from any collection detail.
@@ -80,6 +83,7 @@ export function usdRateFor(symbol: string): number | undefined {
 export function clearCollectionCaches(): void {
   statsCache.clear()
   detailCache.clear()
+  busiestCache.clear()
   usdRates.clear()
 }
 
@@ -215,6 +219,32 @@ function reorder(
   const rest = rows.filter((row) => axis(row) === undefined)
   ranked.sort((a, b) => (axis(b) ?? 0) - (axis(a) ?? 0))
   return [...ranked, ...rest]
+}
+
+/**
+ * The collections most of a chain's money goes through, without their stats.
+ *
+ * One request where a ranking costs sixteen: this answers "where would a big
+ * sale happen", and nothing on a row is read but its name and its slug.
+ */
+export async function fetchBusiest(
+  apiKey: string,
+  chain: NftChain,
+  limit: number,
+): Promise<Array<NftCollectionSummary>> {
+  const key = `${chain}:${limit}`
+  const cached = fresh(busiestCache, key, BUSIEST_TTL_MS)
+  if (cached) return cached
+  const raw = await openSeaFetch<unknown>(
+    apiKey,
+    rankingRequest('volume24h', chain, limit),
+  )
+  const { rows } = parseRankedCollections(raw, chain)
+  for (const row of rows) {
+    if (row.slug) primeSlug(row.chain, row.contract, row.slug)
+  }
+  busiestCache.set(key, { value: rows, at: Date.now() })
+  return rows
 }
 
 export async function fetchCollections(

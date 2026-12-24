@@ -53,6 +53,9 @@ export const pairlensNftsManifest: PluginManifest = {
         preview: 'table',
         category: 'discovery',
         minHeight: 150,
+        // Six names are six rows tall, and a rail with a gap under them reads
+        // as one that is still loading.
+        fitContent: true,
         singleton: true,
       },
       {

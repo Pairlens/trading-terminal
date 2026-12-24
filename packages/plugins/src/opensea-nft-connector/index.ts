@@ -32,6 +32,7 @@ import { isNftChain } from '@pairlens/shared/nft-types'
 
 import {
   fetchHoldings,
+  fetchItem,
   fetchItems,
   fetchSales,
   fetchTraits,
@@ -73,11 +74,20 @@ const READ_ACTIONS = new Set([
   'offers',
   'sales',
   'items',
+  'item',
   'traits',
   'series',
   'overview',
   'holdings',
 ])
+
+function readTrait(value: unknown): { key: string; value: string } | null {
+  if (typeof value !== 'object' || value === null) return null
+  const trait = value as Record<string, unknown>
+  const key = readString(trait['key'])
+  const text = readString(trait['value'])
+  return key && text ? { key, value: text } : null
+}
 
 function readString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() !== ''
@@ -231,13 +241,26 @@ export function createOpenSeaNftPlugin(
           ...(minPriceUsd !== undefined ? { minPriceUsd } : {}),
         })
       }
-      case 'items':
+      case 'items': {
+        const trait = readTrait(p['trait'])
         return fetchItems(
           key,
           requireChain(params, action),
           requireContract(params, action),
           readNumber(p['limit']),
+          { listed: p['listed'] === true, ...(trait ? { trait } : {}) },
         )
+      }
+      case 'item': {
+        const tokenId = readString(p['tokenId'])
+        if (!tokenId) throw new Error("OpenSea: 'item' needs a token id.")
+        return fetchItem(
+          key,
+          requireChain(params, action),
+          requireContract(params, action),
+          tokenId,
+        )
+      }
       case 'traits':
         return fetchTraits(
           key,
@@ -250,6 +273,7 @@ export function createOpenSeaNftPlugin(
           requireChain(params, action),
           requireContract(params, action),
           readNumber(p['days']) ?? 30,
+          readString(p['priceCurrency']),
         )
       case 'holdings': {
         const owner = readString(p['owner'])

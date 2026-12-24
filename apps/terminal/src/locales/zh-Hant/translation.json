@@ -6671,9 +6671,7 @@
     "addKeyAction": "開啟外掛商店"
   },
   "nftChains": {
-    "subtitle": "鏈",
     "subtitleShare": "24 小時成交額占比",
-    "loadingLabel": "正在讀取各鏈成交額",
     "emptyTitle": "沒有可用的鏈",
     "emptyBody": "已安裝的提供方沒有指明它能服務哪條鏈。"
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "地板價變動，24 小時",
-    "gainers": "漲幅榜",
-    "losers": "跌幅榜",
     "loadingLabel": "正在讀取地板價變動",
-    "emptyTitle": "沒有地板價變動",
-    "emptyGainersBody": "這條鏈上沒有系列的地板價比昨天更高。",
-    "emptyLosersBody": "這條鏈上沒有系列的地板價比昨天更低。"
+    "emptyTitle": "沒有地板價變動"
   },
   "nftMints": {
     "subtitle": "最新部署",
     "loadingLabel": "正在讀取近期部署",
     "emptyTitle": "近期沒有新鑄造",
-    "emptyBody": "提供方在這條鏈上沒有列出近期部署的系列。",
-    "columns": {
-      "collection": "系列",
-      "age": "上線時間",
-      "floor": "地板價",
-      "volume": "成交額",
-      "supply": "發行量"
-    }
+    "emptyBody": "提供方在這條鏈上沒有列出近期部署的系列。"
   },
   "nftTape": {
     "allSizes": "全部",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "沒有成交",
     "emptyBody": "提供方回報這條鏈上沒有任何成交。",
     "belowThresholdTitle": "沒有這麼大的成交",
-    "belowThresholdBody": "在提供方涵蓋的時間範圍內，沒有成交達到 {{value}}。調低上方的金額門檻即可看到其餘成交。",
-    "columns": {
-      "time": "時間",
-      "item": "物品",
-      "price": "價格",
-      "venue": "平台",
-      "parties": "賣方、買方"
-    }
+    "belowThresholdBody": "在提供方涵蓋的時間範圍內，沒有成交達到 {{value}}。調低上方的金額門檻即可看到其餘成交。"
   },
   "nftCollectionHeader": {
     "noPairTitle": "尚未選擇系列",

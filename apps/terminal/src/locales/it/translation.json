@@ -6671,9 +6671,7 @@
     "addKeyAction": "Apri il Plugin Store"
   },
   "nftChains": {
-    "subtitle": "Blockchain",
     "subtitleShare": "Quota di volume 24h",
-    "loadingLabel": "Lettura del volume di mercato per blockchain",
     "emptyTitle": "Nessuna blockchain disponibile",
     "emptyBody": "Il provider installato non indica alcuna blockchain che può servire."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Movimento del floor, 24h",
-    "gainers": "In rialzo",
-    "losers": "In ribasso",
     "loadingLabel": "Lettura dei movimenti del floor",
-    "emptyTitle": "Nessun movimento del floor",
-    "emptyGainersBody": "Nessuna collezione su questa blockchain ha un floor più alto di ieri.",
-    "emptyLosersBody": "Nessuna collezione su questa blockchain ha un floor più basso di ieri."
+    "emptyTitle": "Nessun movimento del floor"
   },
   "nftMints": {
     "subtitle": "Ultime distribuzioni",
     "loadingLabel": "Lettura delle distribuzioni recenti",
     "emptyTitle": "Nessun mint recente",
-    "emptyBody": "Il provider non elenca collezioni distribuite di recente su questa blockchain.",
-    "columns": {
-      "collection": "Collezione",
-      "age": "Età",
-      "floor": "Floor",
-      "volume": "Volume",
-      "supply": "Supply"
-    }
+    "emptyBody": "Il provider non elenca collezioni distribuite di recente su questa blockchain."
   },
   "nftTape": {
     "allSizes": "Tutte",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Nessuna vendita",
     "emptyBody": "Il provider non ha riportato vendite su questa blockchain.",
     "belowThresholdTitle": "Niente di così grande",
-    "belowThresholdBody": "Nessuna vendita ha superato {{value}} nella finestra servita dal provider. Abbassa la soglia di dimensione qui sopra per vedere il resto del nastro.",
-    "columns": {
-      "time": "Ora",
-      "item": "Oggetto",
-      "price": "Prezzo",
-      "venue": "Piattaforma",
-      "parties": "Venditore, acquirente"
-    }
+    "belowThresholdBody": "Nessuna vendita ha superato {{value}} nella finestra servita dal provider. Abbassa la soglia di dimensione qui sopra per vedere il resto del nastro."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Nessuna collezione selezionata",

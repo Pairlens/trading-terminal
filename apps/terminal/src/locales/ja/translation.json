@@ -6671,9 +6671,7 @@
     "addKeyAction": "プラグインストアを開く"
   },
   "nftChains": {
-    "subtitle": "チェーン",
     "subtitleShare": "24時間出来高シェア",
-    "loadingLabel": "チェーン別の出来高を読み込み中",
     "emptyTitle": "利用できるチェーンがありません",
     "emptyBody": "インストール済みのプロバイダーは、対応するチェーンを提示していません。"
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "フロア変動・24時間",
-    "gainers": "上昇",
-    "losers": "下落",
     "loadingLabel": "フロアの変動を読み込み中",
-    "emptyTitle": "フロアの変動がありません",
-    "emptyGainersBody": "このチェーンで、昨日よりフロアが上がったコレクションはありません。",
-    "emptyLosersBody": "このチェーンで、昨日よりフロアが下がったコレクションはありません。"
+    "emptyTitle": "フロアの変動がありません"
   },
   "nftMints": {
     "subtitle": "最新のデプロイ",
     "loadingLabel": "最近のデプロイを読み込み中",
     "emptyTitle": "最近のミントはありません",
-    "emptyBody": "このチェーンでは、最近デプロイされたコレクションをプロバイダーが返していません。",
-    "columns": {
-      "collection": "コレクション",
-      "age": "経過",
-      "floor": "フロア",
-      "volume": "出来高",
-      "supply": "発行数"
-    }
+    "emptyBody": "このチェーンでは、最近デプロイされたコレクションをプロバイダーが返していません。"
   },
   "nftTape": {
     "allSizes": "すべて",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "約定がありません",
     "emptyBody": "このチェーンでは、プロバイダーが約定を報告していません。",
     "belowThresholdTitle": "その規模の約定なし",
-    "belowThresholdBody": "プロバイダーが返す期間内に {{value}} を超えた約定はありません。上のサイズ下限を下げると、残りの約定履歴も表示されます。",
-    "columns": {
-      "time": "時刻",
-      "item": "アイテム",
-      "price": "価格",
-      "venue": "取引所",
-      "parties": "売り手・買い手"
-    }
+    "belowThresholdBody": "プロバイダーが返す期間内に {{value}} を超えた約定はありません。上のサイズ下限を下げると、残りの約定履歴も表示されます。"
   },
   "nftCollectionHeader": {
     "noPairTitle": "コレクションが未選択です",

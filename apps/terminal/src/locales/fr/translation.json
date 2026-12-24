@@ -6671,9 +6671,7 @@
     "addKeyAction": "Ouvrir le Plugin Store"
   },
   "nftChains": {
-    "subtitle": "Chaîne",
     "subtitleShare": "Part du volume 24 h",
-    "loadingLabel": "Chargement des volumes par chaîne",
     "emptyTitle": "Aucune chaîne disponible",
     "emptyBody": "Le fournisseur installé n'indique aucune chaîne qu'il sait servir."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Variation du plancher, 24 h",
-    "gainers": "Hausses",
-    "losers": "Baisses",
     "loadingLabel": "Chargement des variations de plancher",
-    "emptyTitle": "Aucune variation de plancher",
-    "emptyGainersBody": "Aucune collection de cette chaîne n'a un plancher plus haut qu'hier.",
-    "emptyLosersBody": "Aucune collection de cette chaîne n'a un plancher plus bas qu'hier."
+    "emptyTitle": "Aucune variation de plancher"
   },
   "nftMints": {
     "subtitle": "Déploiements récents",
     "loadingLabel": "Chargement des déploiements récents",
     "emptyTitle": "Aucun mint récent",
-    "emptyBody": "Le fournisseur ne liste aucune collection récemment déployée sur cette chaîne.",
-    "columns": {
-      "collection": "Collection",
-      "age": "Âge",
-      "floor": "Plancher",
-      "volume": "Volume",
-      "supply": "Supply"
-    }
+    "emptyBody": "Le fournisseur ne liste aucune collection récemment déployée sur cette chaîne."
   },
   "nftTape": {
     "allSizes": "Toutes",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Aucune vente",
     "emptyBody": "Le fournisseur n'a signalé aucune vente sur cette chaîne.",
     "belowThresholdTitle": "Rien d'aussi gros",
-    "belowThresholdBody": "Aucune vente n'a dépassé {{value}} sur la fenêtre servie par le fournisseur. Baissez le seuil de taille ci-dessus pour voir le reste du fil.",
-    "columns": {
-      "time": "Heure",
-      "item": "Objet",
-      "price": "Prix",
-      "venue": "Plateforme",
-      "parties": "Vendeur, acheteur"
-    }
+    "belowThresholdBody": "Aucune vente n'a dépassé {{value}} sur la fenêtre servie par le fournisseur. Baissez le seuil de taille ci-dessus pour voir le reste du fil."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Aucune collection sélectionnée",

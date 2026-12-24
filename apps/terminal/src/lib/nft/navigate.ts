@@ -26,18 +26,20 @@ export type NftSelection = {
   contract: string
   /** The row that was clicked, when the caller has one. Pinned for the board. */
   summary?: NftCollectionSummary
+  /** One token of it: opens that token's own page. */
+  tokenId?: string
 }
 
 export function useNftSelect(): (selection: NftSelection) => void {
   const navigate = useNavigate()
 
   return useCallback(
-    ({ chain, contract, summary }: NftSelection) => {
+    ({ chain, contract, summary, tokenId }: NftSelection) => {
       if (summary) registerNftCollection(chain, contract, summary)
       void navigate({
         to: '/$cls/$market/$id',
         params: { cls: 'nft', market: chain, id: contract },
-        search: {},
+        search: tokenId ? { item: tokenId } : {},
       })
     },
     [navigate],

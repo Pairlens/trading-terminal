@@ -6671,9 +6671,7 @@
     "addKeyAction": "Plugin Store öffnen"
   },
   "nftChains": {
-    "subtitle": "Chain",
     "subtitleShare": "Anteil am 24h-Volumen",
-    "loadingLabel": "Marktvolumen nach Chain wird gelesen",
     "emptyTitle": "Keine Chains verfügbar",
     "emptyBody": "Der installierte Provider nennt keine Chain, die er bedienen kann."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Floor-Bewegung, 24h",
-    "gainers": "Gewinner",
-    "losers": "Verlierer",
     "loadingLabel": "Floor-Bewegungen werden gelesen",
-    "emptyTitle": "Keine Floor-Bewegungen",
-    "emptyGainersBody": "Keine Kollektion auf dieser Chain hat einen höheren Floor als gestern.",
-    "emptyLosersBody": "Keine Kollektion auf dieser Chain hat einen niedrigeren Floor als gestern."
+    "emptyTitle": "Keine Floor-Bewegungen"
   },
   "nftMints": {
     "subtitle": "Neueste Deployments",
     "loadingLabel": "Aktuelle Deployments werden gelesen",
     "emptyTitle": "Keine neuen Mints",
-    "emptyBody": "Der Provider listet auf dieser Chain keine frisch deployten Kollektionen.",
-    "columns": {
-      "collection": "Kollektion",
-      "age": "Alter",
-      "floor": "Floor",
-      "volume": "Volumen",
-      "supply": "Supply"
-    }
+    "emptyBody": "Der Provider listet auf dieser Chain keine frisch deployten Kollektionen."
   },
   "nftTape": {
     "allSizes": "Alle",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Keine Verkäufe",
     "emptyBody": "Der Provider meldet auf dieser Chain keine Verkäufe.",
     "belowThresholdTitle": "Nichts in dieser Größe",
-    "belowThresholdBody": "Kein Verkauf hat {{value}} erreicht, im Fenster, das der Provider liefert. Senke die Größenschwelle oben, um den Rest des Tapes zu sehen.",
-    "columns": {
-      "time": "Zeit",
-      "item": "Item",
-      "price": "Preis",
-      "venue": "Venue",
-      "parties": "Verkäufer, Käufer"
-    }
+    "belowThresholdBody": "Kein Verkauf hat {{value}} erreicht, im Fenster, das der Provider liefert. Senke die Größenschwelle oben, um den Rest des Tapes zu sehen."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Keine Kollektion ausgewählt",

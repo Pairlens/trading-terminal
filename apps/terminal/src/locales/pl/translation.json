@@ -6801,9 +6801,7 @@
     "addKeyAction": "Otwórz Plugin Store"
   },
   "nftChains": {
-    "subtitle": "Blockchain",
     "subtitleShare": "Udział w wolumenie 24h",
-    "loadingLabel": "Odczytywanie wolumenu rynku wg blockchaina",
     "emptyTitle": "Brak dostępnych blockchainów",
     "emptyBody": "Zainstalowany dostawca nie wskazuje żadnego blockchaina, który mógłby obsłużyć."
   },
@@ -6841,25 +6839,14 @@
   },
   "nftMovers": {
     "subtitle": "Ruch floora, 24h",
-    "gainers": "Wzrosty",
-    "losers": "Spadki",
     "loadingLabel": "Odczytywanie ruchów floora",
-    "emptyTitle": "Brak ruchów floora",
-    "emptyGainersBody": "Żadna kolekcja na tym blockchainie nie ma wyższego floora niż wczoraj.",
-    "emptyLosersBody": "Żadna kolekcja na tym blockchainie nie ma niższego floora niż wczoraj."
+    "emptyTitle": "Brak ruchów floora"
   },
   "nftMints": {
     "subtitle": "Najnowsze wdrożenia",
     "loadingLabel": "Odczytywanie ostatnich wdrożeń",
     "emptyTitle": "Brak nowych mintów",
-    "emptyBody": "Dostawca nie wymienia świeżo wdrożonych kolekcji na tym blockchainie.",
-    "columns": {
-      "collection": "Kolekcja",
-      "age": "Wiek",
-      "floor": "Floor",
-      "volume": "Wolumen",
-      "supply": "Podaż"
-    }
+    "emptyBody": "Dostawca nie wymienia świeżo wdrożonych kolekcji na tym blockchainie."
   },
   "nftTape": {
     "allSizes": "Wszystkie",
@@ -6870,14 +6857,7 @@
     "emptyTitle": "Brak sprzedaży",
     "emptyBody": "Dostawca nie zgłosił żadnej sprzedaży na tym blockchainie.",
     "belowThresholdTitle": "Nic tak dużego",
-    "belowThresholdBody": "Żadna sprzedaż nie przekroczyła {{value}} w oknie, które podaje dostawca. Obniż powyżej próg wielkości, aby zobaczyć resztę wstęgi.",
-    "columns": {
-      "time": "Czas",
-      "item": "Przedmiot",
-      "price": "Cena",
-      "venue": "Giełda",
-      "parties": "Sprzedający, kupujący"
-    }
+    "belowThresholdBody": "Żadna sprzedaż nie przekroczyła {{value}} w oknie, które podaje dostawca. Obniż powyżej próg wielkości, aby zobaczyć resztę wstęgi."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Nie wybrano kolekcji",

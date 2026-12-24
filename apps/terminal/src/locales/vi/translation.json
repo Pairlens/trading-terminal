@@ -6671,9 +6671,7 @@
     "addKeyAction": "Mở Plugin Store"
   },
   "nftChains": {
-    "subtitle": "Chuỗi",
     "subtitleShare": "Tỷ trọng khối lượng 24h",
-    "loadingLabel": "Đang đọc khối lượng thị trường theo chuỗi",
     "emptyTitle": "Không có chuỗi nào",
     "emptyBody": "Nhà cung cấp đã cài không nêu chuỗi nào nó phục vụ được."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Biến động giá sàn, 24h",
-    "gainers": "Tăng",
-    "losers": "Giảm",
     "loadingLabel": "Đang đọc biến động giá sàn",
-    "emptyTitle": "Không có biến động giá sàn",
-    "emptyGainersBody": "Không bộ sưu tập nào trên chuỗi này có giá sàn cao hơn hôm qua.",
-    "emptyLosersBody": "Không bộ sưu tập nào trên chuỗi này có giá sàn thấp hơn hôm qua."
+    "emptyTitle": "Không có biến động giá sàn"
   },
   "nftMints": {
     "subtitle": "Triển khai mới nhất",
     "loadingLabel": "Đang đọc các đợt triển khai gần đây",
     "emptyTitle": "Không có đợt mint gần đây",
-    "emptyBody": "Nhà cung cấp không liệt kê bộ sưu tập nào vừa triển khai trên chuỗi này.",
-    "columns": {
-      "collection": "Bộ sưu tập",
-      "age": "Tuổi",
-      "floor": "Giá sàn",
-      "volume": "Khối lượng",
-      "supply": "Nguồn cung"
-    }
+    "emptyBody": "Nhà cung cấp không liệt kê bộ sưu tập nào vừa triển khai trên chuỗi này."
   },
   "nftTape": {
     "allSizes": "Tất cả",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Không có giao dịch",
     "emptyBody": "Nhà cung cấp không báo giao dịch nào trên chuỗi này.",
     "belowThresholdTitle": "Không có giao dịch lớn vậy",
-    "belowThresholdBody": "Không giao dịch nào vượt {{value}} trong khoảng thời gian nhà cung cấp phục vụ. Hạ ngưỡng quy mô phía trên để xem phần còn lại của dòng khớp lệnh.",
-    "columns": {
-      "time": "Thời gian",
-      "item": "Vật phẩm",
-      "price": "Giá",
-      "venue": "Sàn",
-      "parties": "Bán, mua"
-    }
+    "belowThresholdBody": "Không giao dịch nào vượt {{value}} trong khoảng thời gian nhà cung cấp phục vụ. Hạ ngưỡng quy mô phía trên để xem phần còn lại của dòng khớp lệnh."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Chưa chọn bộ sưu tập",

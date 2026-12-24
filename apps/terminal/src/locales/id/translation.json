@@ -6671,9 +6671,7 @@
     "addKeyAction": "Buka Plugin Store"
   },
   "nftChains": {
-    "subtitle": "Chain",
     "subtitleShare": "Pangsa volume 24j",
-    "loadingLabel": "Membaca volume market per chain",
     "emptyTitle": "Tidak ada chain tersedia",
     "emptyBody": "Penyedia yang terpasang tidak menyebut satu chain pun yang bisa dilayaninya."
   },
@@ -6709,25 +6707,14 @@
   },
   "nftMovers": {
     "subtitle": "Pergerakan floor, 24j",
-    "gainers": "Naik",
-    "losers": "Turun",
     "loadingLabel": "Membaca pergerakan floor",
-    "emptyTitle": "Tidak ada pergerakan floor",
-    "emptyGainersBody": "Tidak ada koleksi di chain ini yang floornya lebih tinggi dari kemarin.",
-    "emptyLosersBody": "Tidak ada koleksi di chain ini yang floornya lebih rendah dari kemarin."
+    "emptyTitle": "Tidak ada pergerakan floor"
   },
   "nftMints": {
     "subtitle": "Rilis terbaru",
     "loadingLabel": "Membaca rilis terbaru",
     "emptyTitle": "Tidak ada mint terbaru",
-    "emptyBody": "Penyedia tidak mencantumkan koleksi yang baru dirilis di chain ini.",
-    "columns": {
-      "collection": "Koleksi",
-      "age": "Usia",
-      "floor": "Floor",
-      "volume": "Volume",
-      "supply": "Suplai"
-    }
+    "emptyBody": "Penyedia tidak mencantumkan koleksi yang baru dirilis di chain ini."
   },
   "nftTape": {
     "allSizes": "Semua",
@@ -6738,14 +6725,7 @@
     "emptyTitle": "Tidak ada penjualan",
     "emptyBody": "Penyedia tidak melaporkan penjualan di chain ini.",
     "belowThresholdTitle": "Tidak ada yang sebesar itu",
-    "belowThresholdBody": "Tidak ada penjualan yang melewati {{value}} dalam rentang yang disajikan penyedia. Turunkan batas ukuran di atas untuk melihat sisa pita transaksi.",
-    "columns": {
-      "time": "Waktu",
-      "item": "Item",
-      "price": "Harga",
-      "venue": "Bursa",
-      "parties": "Penjual, pembeli"
-    }
+    "belowThresholdBody": "Tidak ada penjualan yang melewati {{value}} dalam rentang yang disajikan penyedia. Turunkan batas ukuran di atas untuk melihat sisa pita transaksi."
   },
   "nftCollectionHeader": {
     "noPairTitle": "Belum ada koleksi dipilih",

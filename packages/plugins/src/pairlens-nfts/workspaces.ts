@@ -175,40 +175,22 @@ export const NFT_COLLECTOR_LAYOUT = {
 /**
  * The NFT Discovery board.
  *
- * Same three-part shape the other Discovery boards use — a filter rail, a wide
- * ranking column, a detail rail — because the tabs sit side by side and a
- * trader moving between them should not have to relearn where things are. The
- * chain rail is the filter spine here, the way `categories` is on the
- * prediction board and `chains` is on the DEX one.
+ * The collections take the board and everything else stands beside them,
+ * because this is the one class people pick by looking. The rail holds what
+ * narrows the wall (chains) and what a wall cannot say: whose floor moved, and
+ * where the money went. Fresh mints and the whale tape share the movers' cell,
+ * one press away.
  */
 export const NFT_DISCOVERY_LAYOUT = {
   version: 1,
   columns: [
     {
-      id: 'col-chains',
-      widthPercent: 17,
-      cells: [
-        {
-          id: 'cell-chains',
-          heightPercent: 100,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-chains', type: 'nft-chains' }],
-        },
-      ],
-    },
-    {
       id: 'col-board',
-      widthPercent: 60,
+      widthPercent: 77,
       cells: [
-        {
-          id: 'cell-overview',
-          heightPercent: 22,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-overview', type: 'nft-overview' }],
-        },
         {
           id: 'cell-collections',
-          heightPercent: 78,
+          heightPercent: 100,
           activeTabIndex: 0,
           panes: [{ id: 'pane-nft-collections', type: 'nft-collections' }],
         },
@@ -219,22 +201,26 @@ export const NFT_DISCOVERY_LAYOUT = {
       widthPercent: 23,
       cells: [
         {
+          id: 'cell-chains',
+          heightPercent: 30,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-nft-chains', type: 'nft-chains' }],
+        },
+        {
           id: 'cell-movers',
-          heightPercent: 36,
+          heightPercent: 40,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-movers', type: 'nft-movers' }],
+          panes: [
+            { id: 'pane-nft-movers', type: 'nft-movers' },
+            { id: 'pane-nft-mints', type: 'nft-mints' },
+            { id: 'pane-nft-tape', type: 'nft-tape' },
+          ],
         },
         {
-          id: 'cell-mints',
-          heightPercent: 28,
+          id: 'cell-overview',
+          heightPercent: 30,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-mints', type: 'nft-mints' }],
-        },
-        {
-          id: 'cell-tape',
-          heightPercent: 36,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-tape', type: 'nft-tape' }],
+          panes: [{ id: 'pane-nft-overview', type: 'nft-overview' }],
         },
       ],
     },
@@ -342,7 +328,7 @@ export const NFT_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'Gem',
     tagline: 'What is moving across NFT markets',
     description:
-      'Collections ranked by volume with floor moves beside them, a chain filter, the market-wide overview, fresh mints and the whale tape.',
+      'Collections with 90 days of their floor, a chain filter, the floors that moved, where the volume went, fresh mints and the whale tape.',
     facets: {
       traderTypes: ['active', 'swing'],
       assetClasses: ['nfts'],

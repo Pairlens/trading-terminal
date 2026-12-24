@@ -17,6 +17,7 @@ import {
   bucketSalePoints,
   bucketStart,
   floorWindowFor,
+  pointsSince,
 } from '../series-client'
 
 import type { NftPricePoint, NftSale } from '@pairlens/shared/nft-types'
@@ -49,6 +50,25 @@ describe('bucket boundaries', () => {
 
   test('the published timeframes are the ones that can be bucketed', () => {
     expect(Object.keys(TIMEFRAME_MS)).toEqual(['1m', '5m', '15m', '1h', '1d'])
+  })
+})
+
+describe('the start of a floor history', () => {
+  test('is the floor that still stood, not the first move after it', () => {
+    const points = [
+      floorPoint(0, 28),
+      floorPoint(3 * DAY, 27),
+      floorPoint(9 * DAY, 25),
+    ]
+    expect(pointsSince(points, T0 + 5 * DAY)).toEqual([
+      floorPoint(5 * DAY, 27),
+      floorPoint(9 * DAY, 25),
+    ])
+  })
+
+  test('is the first point there is when nothing came before', () => {
+    const points = [floorPoint(3 * DAY, 27), floorPoint(9 * DAY, 25)]
+    expect(pointsSince(points, T0)).toEqual(points)
   })
 })
 

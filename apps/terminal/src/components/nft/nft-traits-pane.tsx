@@ -32,12 +32,12 @@ import {
   PANE_TABLE_BODY,
   PaneEmpty,
 } from '@/components/panes/pane-primitives'
+import { TrackBar } from '@/components/panes/figures'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
   NFT_NO_VALUE,
   NftErrorBanner,
   NftPaneFallback,
-  NftShareBar,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
 import { NftLoadingRows } from '@/components/nft/nft-board-skeletons'
@@ -152,11 +152,11 @@ function NftTraitsInner({
                     {trait.value}
                   </div>
                   {group.topFloor > 0 && (
-                    <div className="mt-[3px]">
-                      <NftShareBar
-                        fraction={(trait.floorPrice ?? 0) / group.topFloor}
-                      />
-                    </div>
+                    <TrackBar
+                      className="mt-[3px] h-1"
+                      fill="bg-asset-nft"
+                      percent={((trait.floorPrice ?? 0) / group.topFloor) * 100}
+                    />
                   )}
                 </div>
                 <div className="text-right text-muted-foreground">
