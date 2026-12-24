@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-
 import { resolveSessionState, sessionLead } from '../session'
 import {
   axisFraction,
