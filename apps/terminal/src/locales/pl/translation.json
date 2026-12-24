@@ -2637,6 +2637,7 @@
     "keep": "Zachowaj",
     "tradingUnavailable": "Handel jest niedostępny.",
     "noCredentialsForMarket": "Brak połączonych danych uwierzytelniających dla {{market}}. Dodaj klucze API w Kontach, aby handlować na żywo.",
+    "contractSizeUnknown": "Pairlens nie może jeszcze odczytać wielkości kontraktu {{pair}}, więc to zlecenie nie zostało wysłane. Otwórz {{pair}} na wykresie i spróbuj ponownie.",
     "scheduledCheckPrefix": "[Zaplanowane sprawdzenie: ustawione {{minutes}} min temu]",
     "toolFailed": "Narzędzie zawiodło"
   },

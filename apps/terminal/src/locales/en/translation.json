@@ -1444,6 +1444,7 @@
     "keep": "Keep",
     "tradingUnavailable": "Trading is unavailable.",
     "noCredentialsForMarket": "No credentials connected for {{market}}. Add API keys in Accounts to trade live.",
+    "contractSizeUnknown": "Pairlens can't read the contract size of {{pair}} yet, so this order was not sent. Open {{pair}} on the chart and try again.",
     "scheduledCheckPrefix": "[Scheduled check: you set this {{minutes}} min ago]",
     "toolFailed": "Tool failed"
   },

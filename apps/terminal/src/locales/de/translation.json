@@ -2561,6 +2561,7 @@
     "keep": "Behalten",
     "tradingUnavailable": "Trading ist nicht verfügbar.",
     "noCredentialsForMarket": "Keine Zugangsdaten für {{market}} verbunden. Füge in Accounts API-Keys hinzu, um live zu handeln.",
+    "contractSizeUnknown": "Pairlens kann die Kontraktgröße von {{pair}} noch nicht lesen, deshalb wurde diese Order nicht gesendet. Öffne {{pair}} im Chart und versuche es noch einmal.",
     "scheduledCheckPrefix": "[Geplante Prüfung: vor {{minutes}} Min. eingerichtet]",
     "toolFailed": "Tool fehlgeschlagen"
   },

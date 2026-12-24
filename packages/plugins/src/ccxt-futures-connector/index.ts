@@ -170,6 +170,14 @@ class CcxtFuturesVenueRuntime {
       // `BTC/USDT:USDT`, which the spot mapper's single-dash replace cannot
       // produce.
       toSymbol: toFuturesSymbol,
+      // Book and tape in the base asset, as on spot. Only the ticket counts
+      // contracts, because that is what the venue takes an order in.
+      baseUnitsPerSize: (exchange, symbol) => {
+        const market = exchange.markets?.[symbol] as
+          { contractSize?: number } | undefined
+        const size = Number(market?.contractSize)
+        return size > 0 ? size : 1
+      },
       backfill: (pair, timeframe, limit, country) =>
         this.fetchCandles(pair, timeframe, limit, country),
       primeMarkets: (exchange) => {
