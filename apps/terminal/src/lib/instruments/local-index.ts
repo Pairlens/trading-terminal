@@ -283,6 +283,66 @@ function buildIndex(
   }
 }
 
+// ── Browsing perpetuals ──────────────────────────────────────────────────
+
+/** USDT first, then USDC, then whatever else a venue settles in. */
+const SETTLE_ORDER = ['USDT', 'USDC']
+
+/**
+ * Every perpetual contract the index knows, biggest assets first.
+ *
+ * The curated catalog holds no contracts, so a list of perps that asked it
+ * came back empty while search found them all. A contract has no rank of its
+ * own: it takes the one its asset has as a spot pair.
+ *
+ * An asset has up to six contracts, one per currency it settles in, and in a
+ * straight sort the first screen was BTC and ETH eleven times. So each asset
+ * shows its main contract first, the one most venues list, and the others
+ * follow after all of those.
+ */
+export function listLocalPerps(): Array<Instrument> {
+  if (!index) return []
+  const { bySymbol } = index
+  const rankOf = (base: string) =>
+    bySymbol.get(`${base}-USDT`)?.inst.rank ??
+    bySymbol.get(`${base}-USD`)?.inst.rank ??
+    1_000_000
+  const settleOf = (quote: string) => {
+    const at = SETTLE_ORDER.indexOf(quote)
+    return at === -1 ? SETTLE_ORDER.length : at
+  }
+  const sorted = index.entries
+    .filter((entry) => entry.inst.assetClass === 'crypto-perp')
+    .map((entry) => ({
+      inst: entry.inst,
+      rank: rankOf(entry.inst.base),
+      settle: settleOf(entry.inst.quote),
+      venues: venueCount(entry),
+    }))
+    .sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        b.venues - a.venues ||
+        a.settle - b.settle ||
+        a.inst.symbol.localeCompare(b.inst.symbol),
+    )
+
+  const seen = new Set<string>()
+  const main: Array<Instrument> = []
+  const others: Array<Instrument> = []
+  for (const { inst } of sorted) {
+    if (seen.has(inst.base)) others.push(inst)
+    else {
+      seen.add(inst.base)
+      main.push(inst)
+    }
+  }
+  return [...main, ...others].map((inst, position) => ({
+    ...inst,
+    rank: position + 1,
+  }))
+}
+
 // ── Search ───────────────────────────────────────────────────────────────
 
 export type LocalSearchResult = {

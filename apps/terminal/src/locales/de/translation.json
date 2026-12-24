@@ -360,8 +360,8 @@
     "start": "Los",
     "introCountry": "Wo du wohnst",
     "introCountryText": "Manche Börsen haben eigene Regeln für dein Land.",
-    "introTerms": "Acht Punkte zum Bestätigen",
-    "introTermsText": "Was Trading hier bedeutet und was schiefgehen kann. Je einmal tippen.",
+    "introTerms": "Welche Risiken es gibt",
+    "introTermsText": "Was Trading hier bedeutet und was schiefgehen kann.",
     "introConnect": "Dann verbindest du dich und handelst",
     "introConnectText": "Deine Schlüssel liegen nur auf diesem Gerät.",
     "allConnect": "Alle acht bestätigt. Du kannst jetzt ein Konto verbinden.",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "Ihre gehaltenen Kontrakte, deren Kosten und Abrechnungstermin",
     "futuresPositions": "Offene Perpetual-Positionen, ihr Mark-Preis und die Liquidationsschwelle",
     "venueLadder": "Bestes Geld und Brief jeder verbundenen Börse für dieses Paar, gerankt, sodass die günstigste Ausführung in der obersten Zeile steht",
-    "pairDossier": "Die Kennzahlen, die eine Positionsgröße bestimmen: Spanne, Volumen, Liquidität innerhalb eines Prozents und wo das Paar am besten handelt",
-    "marketPulse": "Drei Zahlen für den gesamten Markt, mit einer Zeile dazu, was sich bewegt hat und warum",
+    "pairDossier": "Die Kennzahlen, die eine Positionsgröße bestimmen: Tagesspanne, Volumen, Volatilität und was dich der Spread an jeder Börse kostet",
+    "marketPulse": "Der ganze Markt auf einer Karte: Gesamtkapitalisierung, Volumen, BTC-Dominanz und wie viele Paare steigen oder fallen",
     "movers": "Die größten Gewinner und Verlierer des Tages mit dem Volumen dahinter, damit sich eine echte Bewegung von einem Docht abhebt",
     "sectorTape": "Jeder Sektor als Chip mit seiner Bewegung und einem Breadth-Balken, sodass Rotation auf einen Blick lesbar ist",
     "sectorPeers": "Wie der Rest des Sektors dieses Paars heute gehandelt hat, mit dem Paar selbst oben angeheftet",
@@ -2634,7 +2634,6 @@
     "sectorMove": "Sektor {{change}} 24h",
     "quotedOn": "Quotiert auf",
     "ofVenues": "von {{total}} Börsen",
-    "tightestSpread": "Engster Spread",
     "bps": "{{bps}} bps",
     "range24h": "24h-Spanne",
     "rangeLowHigh": "{{low}} bis {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "Wie eng jede Börse gerade quotiert, in Basispunkten zum Mittelkurs. Ein Ticker führt keine Größe mit, also sind das die Kosten des Überquerens am oberen Buchrand, nicht die Tiefe dahinter.",
     "noBooks": "Noch keine verbundene Börse veröffentlicht ein zweiseitiges Buch für dieses Paar.",
     "sizingNote": "Das Überqueren kostet {{tightBps}} bps auf {{tight}} und {{wideBps}} bps auf {{wide}}. Bemiss die Order nach der Börse, nicht nach dem Paar.",
-    "sizingNoteSingle": "{{venue}} ist die einzige Börse mit echtem Buch, bei {{bps}} bps."
+    "sizingNoteSingle": "{{venue}} ist die einzige Börse mit echtem Buch, bei {{bps}} bps.",
+    "spreadCost": "Was der Spread bei {{amount}} kostet",
+    "spreadCostTooltip": "Was du verlierst, wenn du für {{amount}} kaufst und sofort wieder verkaufst, zu den besten Kursen, die jede Börse gerade zeigt. Ohne Gebühren. Eine große Order kann mehr kosten, denn der Ticker sagt nicht, wie viel zu diesem Kurs bereitsteht.",
+    "busiest": "Am meisten gehandelt um {{price}}",
+    "rangeOver": "Spanne über {{span}}"
   },
   "marketPulse": {
     "emptyTitle": "Keine Marktdaten",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "Was die Sitzung tatsächlich in Dollar gehandelt hat: Stückvolumen mal volumengewichteter Tagespreis, beides so, wie der Broker es meldet.",
     "rankings": "Sortieren nach",
-    "atTheClose": "Zum Handelsschluss"
+    "atTheClose": "Zum Handelsschluss",
+    "connectTitle": "Sieh, welche Aktien sich bewegen",
+    "connectBody": "Aktienkurse kommen aus deinem eigenen {{venue}}-Konto. Verbinde es, und hier stehen die Gewinner, die Verlierer und die meistgehandelten Aktien des Tages."
   },
   "sectorTape": {
     "emptyTitle": "Keine Sektordaten",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "{{count}} Paar durchsuchen",
     "searchPairs_other": "{{count}} Paare durchsuchen",
     "browseAll_one": "{{count}} Paar anzeigen",
-    "browseAll_other": "Alle {{count}} Paare anzeigen"
+    "browseAll_other": "Alle {{count}} Paare anzeigen",
+    "allChains": "Alle Chains",
+    "nftsEmptyTitle": "NFTs haben ihr eigenes Board",
+    "nftsEmptyBody": "Dort sind Kollektionen nach Floor-Preis, Volumen und Verkäufen sortiert.",
+    "nftsBrowse": "NFT-Board öffnen",
+    "nftsInstall": "NFT-Plugin installieren"
   },
   "fearGreed": {
     "title": "Fear & Greed",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "Thanksgiving",
       "christmas": "Weihnachten"
     },
-    "durationM": "{{minutes}} min"
+    "durationM": "{{minutes}} min",
+    "connectTitle": "Ist die Börse offen?",
+    "connectBody": "Die Handelszeiten kommen aus deinem {{venue}}-Konto, samt halben Tagen und Feiertagen. Verbinde es, und hier läuft der Countdown bis zur Öffnung und zum Handelsschluss."
   },
   "earningsCalendar": {
     "scopeLabel": "Berichtszeitraum",
@@ -8060,5 +8072,8 @@
     "stay": "Weiter bearbeiten",
     "yes": "Ja",
     "no": "Nein"
+  },
+  "liquidityHeatmap": {
+    "legend": "Wartet im Orderbuch"
   }
 }

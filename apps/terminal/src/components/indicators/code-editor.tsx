@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
@@ -15,6 +15,7 @@ import type {
 } from '@codemirror/autocomplete'
 import type { Diagnostic } from '@codemirror/lint'
 import type { EditorView } from '@codemirror/view'
+import { importChunk } from '@/lib/lazy-chunk'
 import {
   MEMBER_COMPLETIONS,
   PAIRLENS_COMPLETIONS,
@@ -187,6 +188,9 @@ export function smallestChange(
  * Lezer-tree linter that surfaces Python syntax errors as you type without
  * paying for a Pyodide round trip.
  *
+ * Until it is ready, and if it never is, the same code stands there as plain
+ * text that can be edited: a workbench with nothing in it reads as lost work.
+ *
  * Styling uses the app's CSS variables so the editor follows the active theme
  * (light/dark and theme plugins) without a bundled CodeMirror theme.
  */
@@ -201,7 +205,9 @@ export function CodeEditor({
   className,
 }: CodeEditorProps) {
   const { t } = useTranslation()
+  const [live, setLive] = useState(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const plainRef = useRef<HTMLTextAreaElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const valueRef = useRef(value)
   const onChangeRef = useRef(onChange)
@@ -220,10 +226,14 @@ export function CodeEditor({
   tRef.current = t
 
   useEffect(() => {
+    // Read once, here: a panel that is hidden for a moment while this loads
+    // must not leave the editor unmade.
+    const host = containerRef.current
+    if (!host) return
     let cancelled = false
     let view: EditorView | null = null
 
-    void (async () => {
+    const start = async () => {
       const [
         { basicSetup },
         viewModule,
@@ -233,15 +243,15 @@ export function CodeEditor({
         { linter },
         { tags },
       ] = await Promise.all([
-        import('codemirror'),
-        import('@codemirror/view'),
-        import('@codemirror/state'),
-        import('@codemirror/lang-python'),
-        import('@codemirror/language'),
-        import('@codemirror/lint'),
-        import('@lezer/highlight'),
+        importChunk(() => import('codemirror')),
+        importChunk(() => import('@codemirror/view')),
+        importChunk(() => import('@codemirror/state')),
+        importChunk(() => import('@codemirror/lang-python')),
+        importChunk(() => import('@codemirror/language')),
+        importChunk(() => import('@codemirror/lint')),
+        importChunk(() => import('@lezer/highlight')),
       ])
-      if (cancelled || !containerRef.current) return
+      if (cancelled) return
       const { EditorView: View, keymap, hoverTooltip } = viewModule
       const { Prec } = stateModule
 
@@ -535,7 +545,7 @@ export function CodeEditor({
       )
 
       view = new View({
-        parent: containerRef.current,
+        parent: host,
         doc: valueRef.current,
         extensions: [
           // Cmd/Ctrl+S and Cmd/Ctrl+Enter must win over the default keymap in
@@ -589,6 +599,15 @@ export function CodeEditor({
         ],
       })
       viewRef.current = view
+      // Somebody who started typing in the plain text keeps their place.
+      const plain = plainRef.current
+      if (plain && document.activeElement === plain) {
+        view.dispatch({
+          selection: { anchor: plain.selectionStart, head: plain.selectionEnd },
+        })
+        view.focus()
+      }
+      setLive(true)
       // Hand the workbench a way to drop text at the cursor (SDK reference
       // snippets). Replaces the selection if there is one, then focuses back.
       onInsertReadyRef.current?.((text: string) => {
@@ -601,10 +620,16 @@ export function CodeEditor({
         })
         target.focus()
       })
-    })()
+    }
+
+    // The code is on screen either way, see the plain text below.
+    start().catch((error: unknown) => {
+      console.error('[code-editor] could not start', error)
+    })
 
     return () => {
       cancelled = true
+      setLive(false)
       onInsertReadyRef.current?.(null)
       view?.destroy()
       viewRef.current = null
@@ -624,8 +649,43 @@ export function CodeEditor({
 
   return (
     <div
-      ref={containerRef}
-      className={cn('h-full min-h-0 overflow-hidden text-left', className)}
-    />
+      className={cn(
+        'relative h-full min-h-0 overflow-hidden text-left',
+        className,
+      )}
+    >
+      <div className="h-full" ref={containerRef} />
+      {live ? null : (
+        // The code itself, from the first frame, on the lines the editor is
+        // about to put it on. If the editor never comes (a dropped connection,
+        // a stale tab), this is still the code and can still be edited.
+        <textarea
+          aria-label={filePath}
+          autoCapitalize="off"
+          autoCorrect="off"
+          className="absolute inset-0 resize-none overflow-auto bg-transparent pt-1 pb-3.5 font-mono text-[12px] leading-[19.6px] whitespace-pre text-foreground outline-none"
+          onChange={(event) => {
+            valueRef.current = event.target.value
+            onChange(event.target.value)
+          }}
+          onKeyDown={(event) => {
+            if (!(event.metaKey || event.ctrlKey)) return
+            if (event.key === 's') onSave?.()
+            else if (event.key === 'Enter') onRun?.()
+            else return
+            event.preventDefault()
+          }}
+          ref={plainRef}
+          spellCheck={false}
+          style={{ paddingLeft: `calc(${gutterDigits(value)}ch + 28px)` }}
+          value={value}
+        />
+      )}
+    </div>
   )
+}
+
+/** How wide the line numbers will be, so the text does not step aside. */
+function gutterDigits(text: string): number {
+  return String(text.split('\n').length).length
 }

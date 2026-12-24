@@ -91,6 +91,46 @@ export function summarizeRange(
   }
 }
 
+/**
+ * How a window's volume was spread over its prices: `bins` equal steps from
+ * low to high, each as a share of the busiest one.
+ *
+ * A candle does not say where inside itself it traded, so its volume is laid
+ * evenly from its low to its high. Over the hundred bars of a day that is
+ * close enough to see where the day was spent, which is all it is drawn for.
+ *
+ * Null under `MIN_PROFILE_BARS`: two daily candles make two rectangles, not a
+ * picture of where anything traded.
+ */
+const MIN_PROFILE_BARS = 6
+
+export function volumeByPrice(
+  candles: ReadonlyArray<Candle>,
+  range: Pick<RangeStats, 'high' | 'low'>,
+  bins: number,
+): Array<number> | null {
+  const width = (range.high - range.low) / bins
+  if (candles.length < MIN_PROFILE_BARS || !(width > 0)) return null
+
+  const totals = new Array<number>(bins).fill(0)
+  for (const { low, high, volume } of candles) {
+    if (!(volume > 0) || !(low > 0) || !(high >= low)) continue
+    const from = Math.min(
+      bins - 1,
+      Math.max(0, Math.floor((low - range.low) / width)),
+    )
+    const to = Math.min(
+      bins - 1,
+      Math.max(from, Math.ceil((high - range.low) / width) - 1),
+    )
+    const each = volume / (to - from + 1)
+    for (let bin = from; bin <= to; bin++) totals[bin] += each
+  }
+
+  const busiest = Math.max(...totals)
+  return busiest > 0 ? totals.map((total) => total / busiest) : null
+}
+
 export type VolatilityStats = {
   /** Annualised standard deviation of log returns, in percent. */
   annualizedPct: number
@@ -142,12 +182,12 @@ export function summarizeVolatility(
   }
 }
 
-export type VenueSpreadBar = {
+export type VenueSpread = {
   market: string
   /** Top-of-book spread in basis points. */
   bps: number
-  /** 0..1, the tightest venue at 1 — a bar, not a depth measurement. */
-  width: number
+  /** 0..1 of the widest venue shown. What it costs, not how deep it is. */
+  share: number
 }
 
 /**
@@ -155,17 +195,14 @@ export type VenueSpreadBar = {
  *
  * Deliberately NOT depth. A ticker gives a price and no size, so the dollars
  * resting within one percent of the mid are not knowable from this data and
- * are not invented here: what the bars show is how tightly each venue is
- * quoting, which is the part the quotes do support and the part that decides
- * where a modest order goes. Venues without a real two-sided book are absent
- * rather than drawn at zero.
+ * are not invented here: what this says is how tightly each venue is quoting,
+ * which is the part the quotes do support and the part that decides where a
+ * modest order goes. Venues without a real two-sided book are absent rather
+ * than drawn at zero.
  */
-const MIN_BAR_WIDTH = 0.06
-
-export function venueSpreadBars(
+export function venueSpreads(
   quotes: ReadonlyArray<VenueQuote>,
-  limit = 6,
-): Array<VenueSpreadBar> {
+): Array<VenueSpread> {
   const measured: Array<{ market: string; bps: number }> = []
   for (const quote of quotes) {
     if (quote.status !== 'live' || !hasRealBook(quote)) continue
@@ -176,20 +213,41 @@ export function venueSpreadBars(
       bps: ((quote.ask - quote.bid) / mid) * 10_000,
     })
   }
-  if (measured.length === 0) return []
 
   measured.sort((a, b) => a.bps - b.bps || a.market.localeCompare(b.market))
-  const tightest = measured[0].bps
+  const widest = measured[measured.length - 1]?.bps ?? 0
 
-  return measured.slice(0, limit).map((entry) => ({
-    market: entry.market,
-    bps: entry.bps,
-    // Inverse, so a tighter quote draws a longer bar. A zero-width spread
-    // (a locked book that slipped through) would divide by nothing, so it
-    // simply fills the bar.
-    width:
-      entry.bps > 0 && tightest > 0
-        ? Math.max(MIN_BAR_WIDTH, Math.min(1, tightest / entry.bps))
-        : 1,
+  return measured.map((entry) => ({
+    ...entry,
+    share: widest > 0 ? entry.bps / widest : 0,
   }))
+}
+
+/** The amount the spread is put in money for. One basis point of it is one. */
+export const SPREAD_NOTIONAL = 10_000
+
+/** The sign a pair's quote is written with, where it is money people count in. */
+export function quoteSign(quote: string): string | null {
+  if (/^USD|USD$/.test(quote) || quote === 'DAI') return '$'
+  if (quote === 'EUR' || quote === 'EURC') return '€'
+  if (quote === 'GBP') return '£'
+  return null
+}
+
+/**
+ * What `SPREAD_NOTIONAL` loses to the spread, bought and sold straight back.
+ *
+ * "0.0 bps" five times over is what the tight end of a big pair used to read
+ * as. In money the same number says something: it costs less than a cent.
+ */
+export function formatSpreadCost(bps: number, sign: string): string {
+  const cost = (bps / 10_000) * SPREAD_NOTIONAL
+  if (cost < 0.01) return `<${sign}0.01`
+  return `${sign}${cost.toFixed(cost < 100 ? 2 : 0)}`
+}
+
+/** Basis points at the precision they are worth reading at, never "0.0". */
+export function formatBps(bps: number): string {
+  if (bps < 0.01) return '<0.01'
+  return bps.toFixed(bps < 1 ? 2 : bps < 100 ? 1 : 0)
 }

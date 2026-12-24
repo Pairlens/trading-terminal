@@ -360,8 +360,8 @@
     "start": "Commencer",
     "introCountry": "Où vous habitez",
     "introCountryText": "Certains exchanges ont leurs propres règles pour votre pays.",
-    "introTerms": "Huit points à confirmer",
-    "introTermsText": "Ce que trader ici veut dire et ce qui peut mal tourner. Un clic chacun.",
+    "introTerms": "Les risques à connaître",
+    "introTermsText": "Ce que trader ici veut dire et ce qui peut mal tourner.",
     "introConnect": "Ensuite, vous connectez et vous tradez",
     "introConnectText": "Vos clés sont stockées uniquement sur cet appareil.",
     "allConnect": "Les huit points sont confirmés. Vous pouvez connecter un compte.",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "Les contrats que vous détenez, leur coût et leur échéance",
     "futuresPositions": "Positions perpétuelles ouvertes, leur prix de marquage et leur niveau de liquidation",
     "venueLadder": "La meilleure offre et demande de chaque exchange connecté pour cette paire, classées pour que l’exécution la moins chère arrive en première ligne",
-    "pairDossier": "Les chiffres qui déterminent une taille : amplitude, volume, liquidité à un pour cent près, et où la paire se négocie le mieux",
-    "marketPulse": "Trois chiffres pour tout le marché, avec une ligne sur ce qui a bougé et pourquoi",
+    "pairDossier": "Les chiffres qui déterminent une taille : amplitude du jour, volume, volatilité et ce que le spread vous coûte sur chaque plateforme",
+    "marketPulse": "Tout le marché sur une carte : capitalisation totale, volume, dominance du BTC et nombre de paires en hausse ou en baisse",
     "movers": "Les plus grands gagnants et perdants du jour avec le volume derrière, pour qu’un vrai mouvement se distingue d’une mèche",
     "sectorTape": "Chaque secteur sous forme de puce avec son mouvement et une barre d’amplitude, pour que la rotation se lise en un coup d’œil",
     "sectorPeers": "Comment le reste du secteur de cette paire a négocié aujourd’hui, avec la paire elle-même épinglée en haut",
@@ -2634,7 +2634,6 @@
     "sectorMove": "secteur {{change}} 24h",
     "quotedOn": "Coté sur",
     "ofVenues": "sur {{total}} plateformes",
-    "tightestSpread": "Spread le plus serré",
     "bps": "{{bps}} pb",
     "range24h": "Amplitude 24h",
     "rangeLowHigh": "{{low}} à {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "À quel point chaque plateforme cote serré en ce moment, en points de base contre le milieu. Un ticker ne porte aucune taille : c’est donc le coût de traverser en haut du carnet, pas la profondeur derrière.",
     "noBooks": "Aucune plateforme connectée ne publie encore de carnet à deux côtés pour cette paire.",
     "sizingNote": "Traverser coûte {{tightBps}} pb sur {{tight}} et {{wideBps}} pb sur {{wide}}. Dimensionnez l’ordre selon la plateforme, pas selon la paire.",
-    "sizingNoteSingle": "{{venue}} est la seule plateforme avec un vrai carnet, à {{bps}} pb."
+    "sizingNoteSingle": "{{venue}} est la seule plateforme avec un vrai carnet, à {{bps}} pb.",
+    "spreadCost": "Ce que coûte le spread sur {{amount}}",
+    "spreadCostTooltip": "Ce que vous perdriez en achetant pour {{amount}} et en revendant aussitôt, aux meilleurs prix affichés par chaque plateforme en ce moment. Hors frais. Un gros ordre peut coûter plus cher, car le ticker ne dit pas combien attend à ce prix.",
+    "busiest": "Le plus échangé vers {{price}}",
+    "rangeOver": "Amplitude sur {{span}}"
   },
   "marketPulse": {
     "emptyTitle": "Aucune donnée de marché",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "Ce que la séance a réellement échangé en dollars : le volume de titres multiplié par le prix moyen pondéré par les volumes du jour, tous deux tels que le courtier les publie.",
     "rankings": "Classer par",
-    "atTheClose": "À la clôture"
+    "atTheClose": "À la clôture",
+    "connectTitle": "Voyez quelles actions bougent",
+    "connectBody": "Les cours des actions viennent de votre propre compte {{venue}}. Connectez-le pour voir ici les plus fortes hausses, les plus fortes baisses et les actions les plus échangées du jour."
   },
   "sectorTape": {
     "emptyTitle": "Aucune donnée de secteur",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "Rechercher parmi {{count}} paire",
     "searchPairs_other": "Rechercher parmi {{count}} paires",
     "browseAll_one": "Parcourir {{count}} paire",
-    "browseAll_other": "Parcourir les {{count}} paires"
+    "browseAll_other": "Parcourir les {{count}} paires",
+    "allChains": "Toutes les chaînes",
+    "nftsEmptyTitle": "Les NFT ont leur propre tableau",
+    "nftsEmptyBody": "Les collections y sont classées par prix plancher, volume et ventes.",
+    "nftsBrowse": "Ouvrir le tableau NFT",
+    "nftsInstall": "Installer le plugin NFT"
   },
   "fearGreed": {
     "title": "Fear & Greed",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "Thanksgiving",
       "christmas": "Noël"
     },
-    "durationM": "{{minutes}} min"
+    "durationM": "{{minutes}} min",
+    "connectTitle": "Le marché est-il ouvert ?",
+    "connectBody": "Les horaires de la bourse viennent de votre compte {{venue}}, demi-journées et jours fériés compris. Connectez-le pour voir ici le compte à rebours avant l'ouverture et la clôture."
   },
   "earningsCalendar": {
     "scopeLabel": "Fenêtre de publication",
@@ -8060,5 +8072,8 @@
     "stay": "Continuer à modifier",
     "yes": "Oui",
     "no": "Non"
+  },
+  "liquidityHeatmap": {
+    "legend": "En attente dans le carnet"
   }
 }

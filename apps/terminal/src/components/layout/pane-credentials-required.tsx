@@ -14,11 +14,15 @@
  * fact and stop, because the chart pane beside them already carries the CTA
  * and four unlock buttons in one workspace is noise, not helpfulness.
  *
- * `variant` is a different axis, and the discovery boards are why it exists.
- * A board is five panes and no chart, so three of them drawing the full notice
- * turns an honest state into a wall of the same paragraph. `compact` there is
- * one sentence and one button on a row, whatever height the panel has. It
- * supersedes the `compact` density flag when both are passed.
+ * `variant` is about the panel, not about how much to say. The notice measures
+ * the room it gets and folds down to one line by itself, so a tall panel is
+ * always filled. `row` is for a panel whose own content is one line: it asks
+ * for a line's height and no more, and says "Connect" beside a sentence that
+ * already names the venue.
+ *
+ * `says` replaces the sentence and the drawing for a panel that has something
+ * better to say than "connect to see prices". Two panels on one board with the
+ * same gate should not print the same paragraph twice.
  *
  * `kind` picks WHICH truth is told. The default body says the venue publishes no
  * public price feed, which is the reason a chart, book or tape needs a key. An
@@ -31,6 +35,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 
+import type { ReactNode } from 'react'
 import type { NoticeTile } from '@/components/panes/pane-notice'
 import { venuePosterSrc } from '@/components/accounts/venue-art'
 import {
@@ -90,6 +95,7 @@ export function PaneCredentialsRequired({
   compact = false,
   kind = 'market',
   variant = 'block',
+  says,
 }: {
   state: 'sealed' | 'missing'
   /** Venue id, for the `?connect=` deep link the CTA carries. */
@@ -98,11 +104,12 @@ export function PaneCredentialsRequired({
   /** Narrow-pane layout: tighter type, no buttons. */
   compact?: boolean
   /**
-   * `block` (default): the centred hero every pane shipped with. `compact`: one
-   * line, one sentence and a small inline button, for a discovery board where
-   * several panes share the same gate and no chart carries the CTA for them.
+   * `block` (default) fills the panel. `row` is for a panel one line tall, see
+   * the note at the top.
    */
-  variant?: 'block' | 'compact'
+  variant?: 'block' | 'row'
+  /** What this panel would show, in its own words, while no key is connected. */
+  says?: { title: string; body: string; art: ReactNode }
   /**
    * `market` (default): the key is what streams prices. `account`: the key is
    * what reads balances, positions and orders, on a venue whose prices are
@@ -131,27 +138,6 @@ export function PaneCredentialsRequired({
   // serves both shells.
   const connect = { search: { connect: market }, to: '/accounts' } as const
 
-  if (variant === 'compact') {
-    return (
-      <div className="flex h-full min-h-0 flex-1 flex-col justify-center">
-        <div className="h-16">
-          <PaneNotice row title={title}>
-            {sealed ? (
-              <PaneNoticeButton onClick={() => setUnlockOpen(true)}>
-                {t('security.vault.sealedBannerAction')}
-              </PaneNoticeButton>
-            ) : (
-              <Link {...connect} {...paneNoticeButton()}>
-                {t('layout.paneCredentials.compactConnectAction')}
-              </Link>
-            )}
-          </PaneNotice>
-        </div>
-        {sealed && unlockDialog}
-      </div>
-    )
-  }
-
   // The venue's own mark beside what is missing, on the Accounts page's colour,
   // which is where the button leads.
   const mark = venuePosterSrc(market)
@@ -164,32 +150,49 @@ export function PaneCredentialsRequired({
       ? { src: mark }
       : { fill: 'bg-cream', icon: kind === 'wallet' ? Wallet : Plug }
 
-  return (
-    <>
-      <PaneNotice
-        art={
-          sealed ? <NoticeKeyhole /> : <NoticeTiles a={asking} b={missing} />
-        }
-        body={t(copy.body, { venue: venueLabel })}
-        hushed={compact}
-        title={title}
-      >
-        {sealed ? (
-          <PaneNoticeButton onClick={() => setUnlockOpen(true)}>
-            <LockKeyhole strokeWidth={2} />
-            {t('security.vault.sealedBannerAction')}
-          </PaneNoticeButton>
+  const own = sealed ? undefined : says
+  const row = variant === 'row'
+  const notice = (
+    <PaneNotice
+      art={
+        sealed ? (
+          <NoticeKeyhole />
         ) : (
-          <Link {...connect} {...paneNoticeButton()}>
-            {kind === 'wallet' ? <Wallet /> : <Plug />}
-            {kind === 'wallet'
-              ? t('terminal.wallet.connectWallet')
+          (own?.art ?? <NoticeTiles a={asking} b={missing} />)
+        )
+      }
+      body={own?.body ?? t(copy.body, { venue: venueLabel })}
+      hushed={compact}
+      row={row}
+      title={own?.title ?? title}
+    >
+      {sealed ? (
+        <PaneNoticeButton onClick={() => setUnlockOpen(true)}>
+          <LockKeyhole strokeWidth={2} />
+          {t('security.vault.sealedBannerAction')}
+        </PaneNoticeButton>
+      ) : (
+        <Link {...connect} {...paneNoticeButton()}>
+          {kind === 'wallet' ? <Wallet /> : <Plug />}
+          {kind === 'wallet'
+            ? t('terminal.wallet.connectWallet')
+            : row
+              ? t('layout.paneCredentials.compactConnectAction')
               : t('layout.paneCredentials.connectAction', {
                   venue: venueLabel,
                 })}
-          </Link>
-        )}
-      </PaneNotice>
+        </Link>
+      )}
+    </PaneNotice>
+  )
+
+  return (
+    <>
+      {row ? (
+        <div className="flex h-full min-h-16 flex-col">{notice}</div>
+      ) : (
+        notice
+      )}
       {!compact && sealed && unlockDialog}
     </>
   )

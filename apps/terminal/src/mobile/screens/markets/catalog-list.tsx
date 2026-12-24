@@ -41,7 +41,7 @@ import {
 import { quoteForPair } from '@/components/discovery/pair-quote'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
-import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
+import { useRowMarketResolver } from '@/hooks/use-preferred-market'
 import { useTopCoinsSnapshot } from '@/hooks/use-top-coins-snapshot'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { formatBookPrice } from '@/lib/format-price'
@@ -79,7 +79,7 @@ export function CatalogList({
 
   const quotes = useBulkTickerQuotes()
   const topCoins = useTopCoinsSnapshot()
-  const resolveMarket = usePreferredMarketResolver()
+  const marketOf = useRowMarketResolver()
   const [, trackRecent] = useRecentPairs()
 
   const pairs = useMemo(() => items.map(instrumentToPairEntry), [items])
@@ -157,7 +157,7 @@ export function CatalogList({
           {rows.map((item) => {
             const pair = pairs[item.index]
             if (!pair) return null
-            const market = resolveMarket(pair.assetClass)
+            const market = marketOf(pair)
             return (
               <PairRow
                 key={`${pair.assetClass ?? ''}:${pair.symbol}`}

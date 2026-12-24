@@ -255,6 +255,9 @@ export function poolTileKey(pool: {
  * Provider dex slugs are lowercase and underscore-joined. Version segments
  * stay uppercase because `Uniswap v3` reads as a typo next to `Orca`, and so
  * do the letters that stand for a kind of pool: `raydium-clmm` is Raydium CLMM.
+ *
+ * The provider ends a slug with the chain when an exchange is on several
+ * (`uniswap-v4-bsc`). Every place this is read already names the chain.
  */
 const VENUE_WORDS: Record<string, string> = {
   amm: 'AMM',
@@ -266,11 +269,16 @@ const VENUE_WORDS: Record<string, string> = {
   pancakeswap: 'PancakeSwap',
   sushiswap: 'SushiSwap',
   quickswap: 'QuickSwap',
+  aero: 'Aerodrome',
 }
+
+const CHAIN_SUFFIX =
+  /[_-](?:solana|ethereum|eth|base|arbitrum|bsc|polygon(?:[_-]pos)?)$/i
 
 export function titleCaseVenue(dexName: string | null): string | null {
   if (!dexName) return null
   const words = dexName
+    .replace(CHAIN_SUFFIX, '')
     .split(/[_\-\s]+/)
     .filter(Boolean)
     .map((word) =>

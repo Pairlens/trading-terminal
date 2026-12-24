@@ -50,7 +50,7 @@ leave with it, which is how you drop a whole asset class you do not trade. See
 | **Multi-Price**       | Every venue at once. See [cross-venue pricing](/docs/cross-venue-pricing)                                                                                                                                |
 | **Venue ladder**      | Every connected venue's best bid and ask for this pair, ranked so the cheapest fill is the top row                                                                                                       |
 | **Pair info**         | What the asset itself is: description, market cap or shares outstanding, launch or listing date, tags and links. Coins and stocks; a pool or a contract has no profile to show. Served by the App Server |
-| **Pair dossier**      | The stats that decide a size: market cap, volume, the day's range, volatility, and how tightly each venue quotes                                                                                         |
+| **Pair dossier**      | The stats that decide a size: market cap, volume, the day's range with the price that traded most in it, how today's volatility compares, and what a 10,000 order loses to the spread on each venue      |
 | **Data log**          | The chart's last 20 bars as numbers: open, high, low, close and volume                                                                                                                                   |
 | **Funding belt**      | The countdown to the next funding stamp, the current and predicted rate, and what your size pays or earns                                                                                                |
 | **Liquidation map**   | A time-by-price heatmap of measured liquidations, painted behind the contract's candles, with your own liquidation levels over it                                                                        |
@@ -151,7 +151,7 @@ holding) are called out in their own footnotes rather than estimated. See
 | **Top coins**         | Coins ranked by volume, market cap, and price change                                                                                                         |
 | **Heatmap**           | Market performance across sectors at a glance                                                                                                                |
 | **Fear & Greed**      | The market sentiment gauge                                                                                                                                   |
-| **Market pulse**      | Five tiles for the whole market: total cap, volume, BTC dominance, per-pair breadth, Fear & Greed                                                            |
+| **Market pulse**      | The whole market on one card: total cap, volume, BTC dominance, how many pairs are up against down, and Fear & Greed. A strip shows the same as one line     |
 | **Movers**            | The day's gainers and losers with the volume behind each, plus a New listings tab for what just started trading                                              |
 | **Sector tape**       | Every sector as a chip with its move and a breadth bar, so rotation reads in one glance; clicking one narrows the movers table and the markets scanner to it |
 | **Sector peers**      | How the rest of this pair's sector traded today, with the pair itself pinned on top                                                                          |

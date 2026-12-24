@@ -74,6 +74,7 @@ import { useWatchedEquities } from '@/hooks/use-watched-equities'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
+import { NoticePile } from '@/components/panes/pane-notice'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PaneColumnHeader, PaneEmpty } from '@/components/panes/pane-primitives'
 import { TickArrow } from '@/components/tick-arrow'
@@ -221,6 +222,36 @@ function CryptoMovers() {
 // ── Equities ────────────────────────────────────────────────────────
 
 /**
+ * Logos for the panel nobody has connected yet: stocks everybody knows, in no
+ * order. They carry no price and no name, so nothing in the drawing can be
+ * read as today's ranking.
+ */
+const KNOWN_STOCKS = [
+  'AAPL',
+  'NVDA',
+  'TSLA',
+  'MSFT',
+  'AMZN',
+  'NFLX',
+  'META',
+  'GOOGL',
+  'AMD',
+  'DIS',
+  'NKE',
+  'COIN',
+  'SBUX',
+  'UBER',
+  'PLTR',
+  'KO',
+  'BA',
+  'JPM',
+  'MCD',
+  'INTC',
+  'ABNB',
+  'V',
+]
+
+/**
  * The same table over a broker's bulk snapshot.
  *
  * A stock has one venue, and that venue serves nothing without the user's own
@@ -282,7 +313,22 @@ function EquityMovers() {
       <PaneCredentialsRequired
         state={gate.state}
         market={venue.value}
-        variant="compact"
+        says={{
+          title: t('movers.connectTitle'),
+          body: t('movers.connectBody', { venue: gate.venueLabel }),
+          art: (
+            <NoticePile>
+              {KNOWN_STOCKS.map((ticker) => (
+                <PairAvatar
+                  assetClass="stocks"
+                  base={ticker}
+                  className="size-full rounded-none"
+                  key={ticker}
+                />
+              ))}
+            </NoticePile>
+          ),
+        }}
         venueLabel={gate.venueLabel}
       />
     )

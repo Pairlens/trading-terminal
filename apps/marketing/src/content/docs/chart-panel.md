@@ -161,8 +161,10 @@ empty rather than borrowing the next value, which keeps a spreadsheet honest.
 
 ### Fullscreen
 
-Expands the chart over the whole workspace. <kbd>Esc</kbd> leaves. If you are
-not in fullscreen, <kbd>Esc</kbd> drops the active drawing tool instead.
+Expands the chart over the whole workspace. <kbd>Esc</kbd> leaves, one step at a
+time: with an indicator's settings or the picker open, the first press closes
+that and the chart stays full screen. If you are not in fullscreen,
+<kbd>Esc</kbd> drops the active drawing tool instead.
 
 ## Zoom and pan
 

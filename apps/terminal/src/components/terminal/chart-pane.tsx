@@ -306,8 +306,11 @@ const ChartPaneInner = memo(function ChartPaneInner({
       } else if (commandId === 'chart.redo') {
         runCommand({ type: 'redo', payload: {} })
       } else if (commandId === 'chart.cancel') {
-        if (isFullscreen) setIsFullscreen(false)
+        // From the top of the pile down: what was opened last goes first, and
+        // full screen is what all of it stands on.
+        if (setupId) setSetupId(null)
         else if (indicatorPaletteOpen) setIndicatorPaletteOpen(false)
+        else if (isFullscreen) setIsFullscreen(false)
         else applyTool(null)
       } else if (commandId === 'chart.deleteDrawing') {
         const selected = chartRef.current?.getSnapshot()?.selectedDrawingId
@@ -334,6 +337,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
       supportedTimeframes,
       isFullscreen,
       indicatorPaletteOpen,
+      setupId,
       chartRef,
     ],
   )
@@ -546,7 +550,10 @@ const ChartPaneInner = memo(function ChartPaneInner({
             <DialogDescription className="sr-only">
               {t('chart.fullscreenHint')}
             </DialogDescription>
-            {chartContent}
+            {/* The toolbar folds by the pane's width, and out here this is it. */}
+            <div className="@container/pane min-h-0 min-w-0">
+              {chartContent}
+            </div>
           </DialogContent>
         </Dialog>
         {overlays}

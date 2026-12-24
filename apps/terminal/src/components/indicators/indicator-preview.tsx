@@ -15,6 +15,7 @@ import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 import type { BacktestSignals } from '@/lib/indicators/backtest'
 import type { RunTarget } from './use-script-run'
 import { createCustomIndicatorPresenter } from '@/lib/indicators/custom-indicator-presenter'
+import { CHART_LOCALIZATION, CHART_PRICE_SCALE } from '@/lib/chart-scale'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
 
 /** One preview indicator at a time: a stable type keeps new runs cheap. */
@@ -119,6 +120,8 @@ export function IndicatorPreview({
       series={series}
       timeframe={run.timeframe}
       theme={theme}
+      priceScale={CHART_PRICE_SCALE}
+      localization={CHART_LOCALIZATION}
       className="h-full w-full"
       onReady={handleReady}
       onCrosshairMove={(params) => onHoverTsChange?.(params.time)}

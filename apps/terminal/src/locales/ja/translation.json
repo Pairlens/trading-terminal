@@ -360,8 +360,8 @@
     "start": "はじめる",
     "introCountry": "お住まいの国",
     "introCountryText": "取引所によっては、国ごとに独自のルールがあります。",
-    "introTerms": "確認していただく8つの項目",
-    "introTermsText": "ここで取引することの意味と、起こりうる問題。それぞれ1回タップするだけです。",
+    "introTerms": "知っておきたいリスク",
+    "introTermsText": "ここで取引することの意味と、起こりうる問題。",
     "introConnect": "あとは接続して取引するだけ",
     "introConnectText": "キーはこの端末にのみ保存されます。",
     "allConnect": "8つすべて確認しました。アカウントを接続できます。",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "保有している契約、そのコスト、決済時期",
     "futuresPositions": "未決済の無期限ポジション、マーク価格と清算価格",
     "venueLadder": "接続した各取引所のこのペアの最良気配を、最も安く約定できる順に並べた一覧",
-    "pairDossier": "サイズを決める統計値：レンジ、出来高、上下1%以内の流動性、そしてこのペアが最も厚く取引されている場所",
-    "marketPulse": "市場全体を示す3つの数値と、何がなぜ動いたかを1行で",
+    "pairDossier": "サイズを決めるための数字：1日の値幅、出来高、ボラティリティ、取引所ごとのスプレッドのコスト",
+    "marketPulse": "市場全体を1枚で：時価総額、出来高、BTCドミナンス、値上がりと値下がりのペア数",
     "movers": "その日の値上がり・値下がり上位を出来高とともに表示し、本物の値動きとヒゲを見分けられます",
     "sectorTape": "全セクターをチップ表示し、値動きと騰落バーを添えることで、資金のローテーションが一目でわかります",
     "sectorPeers": "このペアが属するセクターの今日の値動きを一覧、ペア自体は先頭に固定表示",
@@ -2634,7 +2634,6 @@
     "sectorMove": "セクター24時間 {{change}}",
     "quotedOn": "気配のある取引所",
     "ofVenues": "{{total}} 取引所中",
-    "tightestSpread": "最狭スプレッド",
     "bps": "{{bps}} bps",
     "range24h": "24時間レンジ",
     "rangeLowHigh": "{{low}} 〜 {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "各取引所が今どれだけ狭く気配を出しているかを、仲値基準のベーシスポイントで示します。ティッカーは数量を持たないため、これは最良気配で板を越えるコストであり、その奥の厚みではありません。",
     "noBooks": "このペアの両側の板を出している接続済み取引所はまだありません。",
     "sizingNote": "板を越えるコストは {{tight}} で {{tightBps}} bps、{{wide}} で {{wideBps}} bps です。発注量はペアではなく取引所に合わせてください。",
-    "sizingNoteSingle": "実板を出しているのは {{venue}} だけで、{{bps}} bps です。"
+    "sizingNoteSingle": "実板を出しているのは {{venue}} だけで、{{bps}} bps です。",
+    "spreadCost": "{{amount}}あたりのスプレッドコスト",
+    "spreadCostTooltip": "各取引所がいま示している最良価格で{{amount}}分を買い、すぐに売り戻した場合の損失額です。手数料は含みません。ティッカーではその価格の数量が分からないため、大きな注文はもっとかかることがあります。",
+    "busiest": "最も取引が多い価格は{{price}}付近",
+    "rangeOver": "{{span}}の値幅"
   },
   "marketPulse": {
     "emptyTitle": "市場データがありません",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "このセッションで実際に取引された金額（ドル建て）。株数の出来高に当日の出来高加重平均価格を掛けたもので、どちらもブローカーの報告値です。",
     "rankings": "並べ替え",
-    "atTheClose": "終値時点"
+    "atTheClose": "終値時点",
+    "connectTitle": "動いている株をチェック",
+    "connectBody": "株価はご自身の{{venue}}口座から届きます。接続すると、今日の値上がり、値下がり、売買の多い銘柄がここに並びます。"
   },
   "sectorTape": {
     "emptyTitle": "セクターデータがありません",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "{{count}} ペアを検索",
     "searchPairs_other": "{{count}} ペアを検索",
     "browseAll_one": "全 {{count}} ペアを見る",
-    "browseAll_other": "全 {{count}} ペアを見る"
+    "browseAll_other": "全 {{count}} ペアを見る",
+    "allChains": "すべてのチェーン",
+    "nftsEmptyTitle": "NFTには専用のボードがあります",
+    "nftsEmptyBody": "コレクションをフロア価格、取引高、販売数の順に並べて見られます。",
+    "nftsBrowse": "NFTボードを開く",
+    "nftsInstall": "NFTプラグインをインストール"
   },
   "fearGreed": {
     "title": "Fear & Greed",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "感謝祭",
       "christmas": "クリスマス"
     },
-    "durationM": "{{minutes}} 分"
+    "durationM": "{{minutes}} 分",
+    "connectTitle": "市場は開いていますか？",
+    "connectBody": "取引時間は、短縮取引日や休場日も含めて{{venue}}口座から届きます。接続すると、寄り付きと引けまでのカウントダウンがここに出ます。"
   },
   "earningsCalendar": {
     "scopeLabel": "決算の対象期間",
@@ -8060,5 +8072,8 @@
     "stay": "編集を続ける",
     "yes": "はい",
     "no": "いいえ"
+  },
+  "liquidityHeatmap": {
+    "legend": "板で待っている注文"
   }
 }

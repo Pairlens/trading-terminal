@@ -33,7 +33,7 @@ import type { SessionAxis, SessionWeekDay } from '@/lib/equities/session-week'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { Figure, LeadNumber } from '@/components/panes/figures'
-import { paneNoticeButton } from '@/components/panes/pane-notice'
+import { NoticeWeek, paneNoticeButton } from '@/components/panes/pane-notice'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import {
   HalfDayBadge,
@@ -94,14 +94,16 @@ export function SessionPane() {
 
   if (gate !== 'ok') {
     return (
-      <div className="h-full min-h-0" ref={room}>
-        <PaneCredentialsRequired
-          market={venue.market}
-          state={gate}
-          variant={roomy ? 'block' : 'compact'}
-          venueLabel={venueLabel}
-        />
-      </div>
+      <PaneCredentialsRequired
+        market={venue.market}
+        says={{
+          title: t('session.connectTitle'),
+          body: t('session.connectBody', { venue: venueLabel }),
+          art: <NoticeWeek />,
+        }}
+        state={gate}
+        venueLabel={venueLabel}
+      />
     )
   }
 

@@ -4,6 +4,8 @@ import { useCallback } from 'react'
 
 import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
 
+import { getSymbolListings } from '@/lib/instruments/local-index'
+import { useLocalIndexVersion } from '@/lib/instruments/use-local-index'
 import { resolveVenueForClass } from '@/lib/market-ref/resolve'
 import { useMarketRefContext } from '@/lib/market-ref/use-market-ref'
 
@@ -33,5 +35,39 @@ export function usePreferredMarketResolver(): (assetClass?: string) => string {
       return resolveVenueForClass(cls, ctx) ?? ctx.preferred
     },
     [ctx],
+  )
+}
+
+/**
+ * The same, for a row that names its pair.
+ *
+ * It differs for perpetuals. Every venue lists its own few hundred contracts,
+ * so "the futures venue you prefer" is often one that has never heard of the
+ * row, and the row opened a chart that never filled. The index knows who lists
+ * what; where it does not, this is the class's answer.
+ */
+export function useRowMarketResolver(): (row: {
+  symbol: string
+  assetClass?: string
+}) => string {
+  const ctx = useMarketRefContext()
+  const indexVersion = useLocalIndexVersion()
+
+  return useCallback(
+    ({ symbol, assetClass }) => {
+      const cls = normalizeInstrumentClass(assetClass)
+      if (!cls) return ctx.preferred
+      const listings = cls === 'perp' ? getSymbolListings(symbol) : null
+      return (
+        resolveVenueForClass(cls, {
+          ...ctx,
+          ...(listings
+            ? { listedOn: [...listings.local, ...listings.snapshot] }
+            : {}),
+        }) ?? ctx.preferred
+      )
+    },
+    // indexVersion re-derives when the index (re)builds
+    [ctx, indexVersion],
   )
 }

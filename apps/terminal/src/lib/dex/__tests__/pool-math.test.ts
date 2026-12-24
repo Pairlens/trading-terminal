@@ -368,6 +368,14 @@ describe('titleCaseVenue', () => {
     expect(titleCaseVenue('pancakeswap-v2')).toBe('PancakeSwap V2')
   })
 
+  it('leaves out the chain, which stands beside it already', () => {
+    expect(titleCaseVenue('uniswap-v4-bsc')).toBe('Uniswap V4')
+    expect(titleCaseVenue('uniswap_v3_arbitrum')).toBe('Uniswap V3')
+    expect(titleCaseVenue('aero-slipstream-base')).toBe('Aerodrome Slipstream')
+    // A name that only ends in the letters is a name.
+    expect(titleCaseVenue('coinbase')).toBe('Coinbase')
+  })
+
   it('has no label for a listing that named no venue', () => {
     expect(titleCaseVenue('')).toBeNull()
     expect(titleCaseVenue(null)).toBeNull()

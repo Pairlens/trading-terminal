@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 
 import type {
@@ -8,6 +8,12 @@ import type {
   InstrumentPage,
 } from '@pairlens/shared/instrument-types'
 
+import {
+  ensureLocalInstrumentIndex,
+  getLocalInstrumentIndex,
+  listLocalPerps,
+} from '@/lib/instruments/local-index'
+import { useLocalIndexVersion } from '@/lib/instruments/use-local-index'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { normalizePairKey } from '@/lib/pairs'
 import { usePredictionDirectoryStore } from '@/stores/prediction-directory-store'
@@ -22,6 +28,61 @@ type UseMarketInstrumentsOptions = {
   symbols?: string
 }
 
+/**
+ * Perpetual contracts, paged like the catalog.
+ *
+ * The catalog has none: contract lists come off the venues' own tables and the
+ * listings snapshot, which only the local index holds. Search has always read
+ * it, so a contract could be found and a list of them came back empty.
+ */
+function useLocalPerps(
+  { q, symbols }: Pick<UseMarketInstrumentsOptions, 'q' | 'symbols'>,
+  enabled: boolean,
+) {
+  const { pluginManager, pluginsReady } = usePairlens()
+  const indexVersion = useLocalIndexVersion()
+  const [pages, setPages] = useState(1)
+
+  // Built when idle after a start; a list on screen does not wait for that.
+  useEffect(() => {
+    if (enabled && pluginsReady) void ensureLocalInstrumentIndex(pluginManager)
+  }, [enabled, pluginsReady, pluginManager])
+
+  const found = useMemo(() => {
+    if (!enabled) return []
+    const all = listLocalPerps()
+    if (symbols) {
+      const wanted = new Set(symbols.split(','))
+      return all.filter((inst) => wanted.has(inst.symbol))
+    }
+    const needle = q
+      ?.trim()
+      .toLowerCase()
+      .replace(/[\s/]+/g, '-')
+    if (!needle) return all
+    return all.filter((inst) => inst.symbol.toLowerCase().includes(needle))
+    // indexVersion re-derives when the index (re)builds
+  }, [enabled, q, symbols, indexVersion])
+
+  const items = useMemo(() => found.slice(0, pages * PAGE_SIZE), [found, pages])
+  const fetchNextPage = useCallback(async () => {
+    setPages((n) => n + 1)
+  }, [])
+
+  const isLoading = enabled && getLocalInstrumentIndex() === null
+  return useMemo(
+    () => ({
+      items,
+      total: found.length,
+      hasNextPage: items.length < found.length,
+      fetchNextPage,
+      isFetchingNextPage: false,
+      isLoading,
+    }),
+    [items, found.length, fetchNextPage, isLoading],
+  )
+}
+
 export function useMarketInstruments(
   options: UseMarketInstrumentsOptions = {},
 ) {
@@ -34,6 +95,9 @@ export function useMarketInstruments(
     // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
     [pluginManager, pluginStateVersion],
   )
+
+  const isPerps = assetClass === 'crypto-perp'
+  const perps = useLocalPerps({ q, symbols }, isPerps)
 
   const query = useInfiniteQuery({
     queryKey: [
@@ -67,7 +131,7 @@ export function useMarketInstruments(
       if (!lastPage.hasMore) return undefined
       return { offset: lastPageParam.offset + PAGE_SIZE }
     },
-    enabled: hasDiscovery,
+    enabled: hasDiscovery && !isPerps,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
   })
@@ -80,17 +144,22 @@ export function useMarketInstruments(
   const total = query.data?.pages[0]?.total ?? 0
 
   return useMemo(
-    () => ({
-      items,
-      total,
-      hasNextPage: query.hasNextPage,
-      fetchNextPage: query.fetchNextPage,
-      isFetchingNextPage: query.isFetchingNextPage,
-      isLoading: query.isLoading,
-      hasDiscovery,
-      pluginsReady,
-    }),
+    () =>
+      isPerps
+        ? { ...perps, hasDiscovery, pluginsReady }
+        : {
+            items,
+            total,
+            hasNextPage: query.hasNextPage,
+            fetchNextPage: query.fetchNextPage,
+            isFetchingNextPage: query.isFetchingNextPage,
+            isLoading: query.isLoading,
+            hasDiscovery,
+            pluginsReady,
+          },
     [
+      isPerps,
+      perps,
       items,
       total,
       query.hasNextPage,

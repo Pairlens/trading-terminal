@@ -123,6 +123,9 @@ export function IndicatorSetup({
         ) {
           return
         }
+        // This Esc is spent. Unclaimed, the chart's own Esc hears it next and
+        // leaves full screen from under the block it was meant for.
+        if (details.reason === 'escape-key') details.event.preventDefault()
         onClose()
       }}
     >

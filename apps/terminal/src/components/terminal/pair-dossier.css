@@ -1,0 +1,220 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada
+   SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+
+/* The dossier measures its own panel, both ways. It is a wide strip under the
+   chart on one board and a tall column on another, and a grid that only knew
+   its width left half of either one empty. */
+
+.dossier {
+  container: dossier / size;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Sized by its content there is no height to measure, so it asks for one. */
+.board-fit .dossier {
+  height: 560px;
+}
+
+/* A column: the day, the figures, the spread, one under the other. */
+.dossier-page {
+  display: grid;
+  grid-template:
+    'day' minmax(156px, 0.8fr)
+    'figures' auto
+    'spread' minmax(min-content, 1fr) / minmax(0, 1fr);
+  gap: 24px;
+  height: 100%;
+  overflow-y: auto;
+  padding-top: 10px;
+}
+
+/* No candles yet, or none for this pair: the rest closes up over it. */
+.dossier-page:not(:has(.dossier-day)) {
+  grid-template:
+    'figures' auto
+    'spread' minmax(min-content, 1fr) / minmax(0, 1fr);
+}
+
+.dossier-day {
+  grid-area: day;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dossier-day-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.dossier .dossier-lead {
+  flex: none;
+  font-size: clamp(40px, min(17cqi, 16cqb), 84px);
+}
+
+/* The day's volume at each price, standing on the range it traded in. */
+.dossier-plot {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 52px;
+  padding-top: 26px;
+  border-bottom: 2px solid var(--muted-foreground);
+}
+
+.dossier-bins {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 100%;
+}
+
+.dossier-bins > span {
+  flex: 1 1 0%;
+  min-width: 0;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+
+.dossier-bins > span[data-busiest] {
+  background: color-mix(in oklab, var(--foreground) 52%, transparent);
+}
+
+.dossier-now {
+  position: absolute;
+  top: 20px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--foreground);
+}
+
+.dossier-price {
+  position: absolute;
+  top: 0;
+  padding: 1px 7px 2px;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dossier-figures {
+  grid-area: figures;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(118px, 100%), 1fr));
+  align-content: space-between;
+  gap: 18px 20px;
+  min-width: 0;
+}
+
+.dossier .dossier-figure {
+  font-size: clamp(21px, min(2.4cqi, 6.4cqb), 32px);
+}
+
+.dossier-spread {
+  grid-area: spread;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dossier-venues {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) auto auto;
+  grid-auto-rows: minmax(22px, 36px);
+  column-gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.dossier-venue {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.dossier-venue > :last-child {
+  grid-column-end: -1;
+}
+
+.dossier-venue[data-current] > :first-child {
+  font-weight: 600;
+}
+
+.dossier-track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--well);
+}
+
+/* The bar is a cost, so the longest one is the exchange to stay away from. */
+.dossier-cost {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+
+.dossier-venue[data-current] .dossier-cost {
+  background: var(--foreground);
+}
+
+/* Wide: the spread takes a side of its own, the day grows over the figures. */
+@container dossier (min-width: 620px) and (min-aspect-ratio: 1/1) {
+  .dossier-page {
+    grid-template:
+      'day spread' minmax(140px, 1fr)
+      'figures spread' auto / minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: 36px;
+  }
+
+  .dossier-page:not(:has(.dossier-day)) {
+    grid-template: 'figures spread' minmax(0, 1fr) / minmax(0, 1.55fr) minmax(
+        0,
+        1fr
+      );
+  }
+
+  .dossier .dossier-lead {
+    font-size: clamp(40px, min(8cqi, 17cqb), 104px);
+  }
+}
+
+/* A strip under a chart: three side by side, each with the whole height. */
+@container dossier (min-width: 1040px) and (min-aspect-ratio: 2/1) {
+  .dossier-page {
+    grid-template:
+      'day figures spread' minmax(0, 1fr) / minmax(0, 1.35fr)
+      minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 44px;
+  }
+
+  .dossier-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dossier .dossier-lead {
+    font-size: clamp(40px, min(6cqi, 24cqb), 120px);
+  }
+}
+
+/* Low, with a long list: the list already says what the sentence says. */
+@container dossier (max-height: 480px) {
+  .dossier-spread[data-many] .dossier-note {
+    display: none;
+  }
+}
