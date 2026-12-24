@@ -17,7 +17,9 @@ import type {
   NotificationRuleDSL,
   NotificationStepDSL,
 } from '@pairlens/notification-engine/types'
+import type { GraphDiff } from '@/lib/steps/graph-diff'
 import { track } from '@/lib/analytics-events'
+import { countDiff, diffGraph } from '@/lib/steps/graph-diff'
 import { emitWrite, onHydrate } from '@/lib/sync/sync-channel'
 
 // ── Storage Keys ─────────────────────────────────────────────────────
@@ -26,23 +28,6 @@ const RULES_KEY = 'pairlens:notification-rules'
 const BINDINGS_KEY = 'pairlens:notification-bindings'
 const DRAFT_KEY = 'pairlens:notification-draft'
 
-// ── Change Tracking ──────────────────────────────────────────────────
-
-type ChangeType =
-  | 'step-added'
-  | 'step-removed'
-  | 'step-moved'
-  | 'step-data-changed'
-  | 'edge-added'
-  | 'edge-removed'
-
-type ChangeRecord = {
-  id: string
-  type: ChangeType
-  timestamp: number
-  payload: Record<string, unknown>
-}
-
 // ── Draft State ──────────────────────────────────────────────────────
 
 type NotificationDraft = {
@@ -50,21 +35,14 @@ type NotificationDraft = {
   baseSnapshot: NotificationRuleDSL
   currentSteps: Array<NotificationStepDSL>
   currentEdges: Array<NotificationEdgeDSL>
-  pendingChanges: Array<ChangeRecord>
 }
 
 // ── Diff Types ───────────────────────────────────────────────────────
 
-export type NotificationDiff = {
-  addedSteps: Array<NotificationStepDSL>
-  removedSteps: Array<NotificationStepDSL>
-  modifiedSteps: Array<{
-    before: NotificationStepDSL
-    after: NotificationStepDSL
-  }>
-  addedEdges: Array<NotificationEdgeDSL>
-  removedEdges: Array<NotificationEdgeDSL>
-}
+export type NotificationDiff = GraphDiff<
+  NotificationStepDSL,
+  NotificationEdgeDSL
+>
 
 // ── Storage Helpers ──────────────────────────────────────────────────
 
@@ -133,18 +111,6 @@ function saveDraft(draft: NotificationDraft | null) {
     }
   } catch {
     // Ignore quota errors
-  }
-}
-
-function recordChange(
-  type: ChangeType,
-  payload: Record<string, unknown>,
-): ChangeRecord {
-  return {
-    id: crypto.randomUUID(),
-    type,
-    timestamp: Date.now(),
-    payload,
   }
 }
 
@@ -224,12 +190,17 @@ type NotificationStore = {
   updateStepData: (stepId: string, data: Record<string, unknown>) => void
   addEdge: (edge: NotificationEdgeDSL) => void
   removeEdge: (edgeId: string) => void
-  setSteps: (steps: Array<NotificationStepDSL>) => void
-  setEdges: (edges: Array<NotificationEdgeDSL>) => void
+  /** The whole graph at once: undo, redo, discard, tidy up. */
+  replaceGraph: (
+    steps: Array<NotificationStepDSL>,
+    edges: Array<NotificationEdgeDSL>,
+  ) => void
 
   // Railway-style commit/discard
   commitDraft: () => void
   discardDraft: () => void
+  /** How many things are different from the saved one. */
+  pendingCount: () => number
   hasPendingChanges: () => boolean
   getPendingDiff: () => NotificationDiff
 }
@@ -347,7 +318,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
         baseSnapshot: structuredClone(updated),
         currentSteps: structuredClone(updated.steps),
         currentEdges: structuredClone(updated.edges),
-        pendingChanges: [],
       }
       set({ draft: freshDraft })
       saveDraft(freshDraft)
@@ -506,7 +476,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       baseSnapshot: structuredClone(rule),
       currentSteps: structuredClone(rule.steps),
       currentEdges: structuredClone(rule.edges),
-      pendingChanges: [],
     }
     set({ draft, activeRuleId: ruleId })
     saveDraft(draft)
@@ -530,10 +499,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     const updated: NotificationDraft = {
       ...draft,
       currentSteps: [...draft.currentSteps, step],
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('step-added', { stepId: step.id, type: step.type }),
-      ],
     }
     set({ draft: updated })
     saveDraft(updated)
@@ -550,10 +515,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       currentEdges: draft.currentEdges.filter(
         (e) => e.source !== stepId && e.target !== stepId,
       ),
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('step-removed', { stepId }),
-      ],
     }
     set({ draft: updated })
     saveDraft(updated)
@@ -568,10 +529,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       currentSteps: draft.currentSteps.map((n) =>
         n.id === stepId ? { ...n, position } : n,
       ),
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('step-moved', { stepId, position }),
-      ],
     }
     set({ draft: updated })
     saveDraft(updated)
@@ -586,10 +543,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       currentSteps: draft.currentSteps.map((n) =>
         n.id === stepId ? { ...n, data: { ...n.data, ...data } } : n,
       ),
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('step-data-changed', { stepId }),
-      ],
     }
     set({ draft: updated })
     saveDraft(updated)
@@ -614,10 +567,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     const updated: NotificationDraft = {
       ...draft,
       currentEdges: [...draft.currentEdges, edge],
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('edge-added', { edgeId: edge.id }),
-      ],
     }
     set({ draft: updated })
     saveDraft(updated)
@@ -630,42 +579,22 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     const updated: NotificationDraft = {
       ...draft,
       currentEdges: draft.currentEdges.filter((e) => e.id !== edgeId),
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('edge-removed', { edgeId }),
-      ],
     }
     set({ draft: updated })
     saveDraft(updated)
   },
 
-  setSteps(steps: Array<NotificationStepDSL>) {
+  replaceGraph(
+    steps: Array<NotificationStepDSL>,
+    edges: Array<NotificationEdgeDSL>,
+  ) {
     const { draft } = get()
     if (!draft) return
 
     const updated: NotificationDraft = {
       ...draft,
       currentSteps: steps,
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('step-removed', { bulk: true }),
-      ],
-    }
-    set({ draft: updated })
-    saveDraft(updated)
-  },
-
-  setEdges(edges: Array<NotificationEdgeDSL>) {
-    const { draft } = get()
-    if (!draft) return
-
-    const updated: NotificationDraft = {
-      ...draft,
       currentEdges: edges,
-      pendingChanges: [
-        ...draft.pendingChanges,
-        recordChange('edge-removed', { bulk: true }),
-      ],
     }
     set({ draft: updated })
     saveDraft(updated)
@@ -695,7 +624,6 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       baseSnapshot: structuredClone(committed),
       currentSteps: structuredClone(committed.steps),
       currentEdges: structuredClone(committed.edges),
-      pendingChanges: [],
     }
 
     set({ rules: next, draft: freshDraft })
@@ -708,47 +636,20 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     saveDraft(null)
   },
 
+  pendingCount() {
+    return countDiff(get().getPendingDiff())
+  },
+
   hasPendingChanges() {
-    const { draft } = get()
-    if (!draft) return false
-    return draft.pendingChanges.length > 0
+    return get().pendingCount() > 0
   },
 
   getPendingDiff(): NotificationDiff {
     const { draft } = get()
-    if (!draft) {
-      return {
-        addedSteps: [],
-        removedSteps: [],
-        modifiedSteps: [],
-        addedEdges: [],
-        removedEdges: [],
-      }
-    }
-
-    const baseStepMap = new Map(draft.baseSnapshot.steps.map((n) => [n.id, n]))
-    const currentStepMap = new Map(draft.currentSteps.map((n) => [n.id, n]))
-    const baseEdgeMap = new Map(draft.baseSnapshot.edges.map((e) => [e.id, e]))
-    const currentEdgeMap = new Map(draft.currentEdges.map((e) => [e.id, e]))
-
-    const addedSteps = draft.currentSteps.filter((n) => !baseStepMap.has(n.id))
-    const removedSteps = draft.baseSnapshot.steps.filter(
-      (n) => !currentStepMap.has(n.id),
-    )
-    const modifiedSteps: NotificationDiff['modifiedSteps'] = []
-    for (const [id, before] of baseStepMap) {
-      const after = currentStepMap.get(id)
-      if (after && JSON.stringify(before.data) !== JSON.stringify(after.data)) {
-        modifiedSteps.push({ before, after })
-      }
-    }
-
-    const addedEdges = draft.currentEdges.filter((e) => !baseEdgeMap.has(e.id))
-    const removedEdges = draft.baseSnapshot.edges.filter(
-      (e) => !currentEdgeMap.has(e.id),
-    )
-
-    return { addedSteps, removedSteps, modifiedSteps, addedEdges, removedEdges }
+    return diffGraph(draft?.baseSnapshot ?? { steps: [], edges: [] }, {
+      steps: draft?.currentSteps ?? [],
+      edges: draft?.currentEdges ?? [],
+    })
   },
 }))
 

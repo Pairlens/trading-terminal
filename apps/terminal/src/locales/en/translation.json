@@ -5680,35 +5680,21 @@
     },
     "canvas": {
       "undoTitle": "Undo (Cmd+Z)",
-      "redoTitle": "Redo (Cmd+Shift+Z)",
-      "deleteStep": "Delete step",
-      "deleteConnection": "Delete connection"
+      "redoTitle": "Redo (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Cycle detected",
-      "issue_one": "{{count}} issue",
-      "issue_other": "{{count}} issues",
-      "pendingChange_one": "{{count}} pending change",
-      "pendingChange_other": "{{count}} pending changes",
-      "noChanges": "No changes",
-      "review": "Review",
-      "discard": "Discard",
-      "commit": "Commit",
       "saveErrorTitle": "Cannot save workflow",
       "saveErrorCycleBody": "The workflow contains a circular dependency. Remove the cycle (red edges) before saving.",
       "saveSuccess": "Workflow saved"
     },
     "diffPanel": {
-      "title": "Review Changes ({{count}})",
       "addedStep": "Added {{type}} step",
       "removedStep": "Removed {{type}} step",
       "modifiedStep": "Modified {{type}} config",
-      "addedConnection": "Added connection",
-      "removedConnection": "Removed connection",
       "noChanges": "No changes"
     },
     "palette": {
-      "title": "Add Step",
       "categoryEntry": "Entry",
       "categoryOrders": "Orders",
       "categoryExit": "Exit Strategies",
@@ -5728,17 +5714,16 @@
       "shelf": "Start from a plan"
     },
     "steps": {
-      "sideLabel": "Side",
       "sizeLabel": "Size",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Abs",
       "side": {
-        "inherit": "Inherit",
-        "opposite": "Opposite",
+        "inherit": "Same side",
+        "opposite": "Other side",
         "buy": "Buy",
         "sell": "Sell"
       },
-      "triggerWhenPrice": "Trigger when price",
+      "triggerWhenPrice": "Trigger level",
       "triggerPercentFromEntry": "% from entry",
       "triggerReachesPrice": "Reaches price",
       "priceLevel": "Price level",
@@ -5770,9 +5755,9 @@
       "wait": {
         "title": "Wait",
         "durationLabel": "Duration",
-        "unitSeconds": "sec",
-        "unitMinutes": "min",
-        "unitHours": "hr"
+        "unitSeconds": "seconds",
+        "unitMinutes": "minutes",
+        "unitHours": "hours"
       },
       "split": {
         "title": "Parallel Split",
@@ -5781,7 +5766,8 @@
       "trigger": {
         "title": "Order Input",
         "badge": "Entry"
-      }
+      },
+      "sideLabel": "Side"
     },
     "execution": {
       "statusExecuted": "executed",
@@ -5843,6 +5829,108 @@
           "2": "Market out"
         }
       }
+    },
+    "node": {
+      "start": "Your order, the moment it fills",
+      "oppositeHint": "Sells after a buy, buys after a sell",
+      "inheritHint": "Buys after a buy, sells after a sell",
+      "ofTheOrder": "of the order",
+      "fixedAmount": "a fixed amount",
+      "percentFromPrice": "Percent from the price",
+      "distanceFromPrice": "Distance from the price",
+      "fromPrice": "from the price then",
+      "unitFromPrice": "{{unit}} from the price then",
+      "fixedPrice": "a fixed price",
+      "fromEntry": "from entry",
+      "close": "Close",
+      "closeLabel": "How much of the position it closes",
+      "asLimit": "As a limit order at {{price}}",
+      "moved": "Move since entry",
+      "movedUp": "or more since entry",
+      "movedDown": "or lower since entry",
+      "above": "Price above",
+      "aboveShort": "or higher",
+      "below": "Price below",
+      "belowShort": "or lower",
+      "yes": "Yes",
+      "no": "No",
+      "branches": "things at once"
+    },
+    "list": {
+      "workflows": "Workflows",
+      "runs": "Runs",
+      "deleteTitle": "Delete {{name}}?",
+      "noRuns": "Nothing has run yet. Attach a workflow to an order in the trade panel, and what it did shows here."
+    },
+    "runs": {
+      "completed": "Completed",
+      "partial": "Partly done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "paper": "on paper",
+      "step": {
+        "executed": "Done",
+        "skipped": "Skipped",
+        "failed": "Failed"
+      }
+    },
+    "plan": {
+      "title": "The plan",
+      "onChart": "The plan on the chart",
+      "inTime": "The plan in time",
+      "empty": "Nothing happens after your order yet. Add a step to the canvas, and it shows here.",
+      "noPrice": "No step here has a price, so there is nothing to draw on a chart.",
+      "offChart": "Not on the chart, these have no price",
+      "average": "Average entry if every order fills",
+      "stallDown": "{{after}} after the fill, if price is down {{move}} or more, {{share}} is closed at market. Otherwise nothing happens.",
+      "stallUp": "{{after}} after the fill, if price is up {{move}} or more, {{share}} is closed at market. Otherwise nothing happens.",
+      "addStop": "Add Stop Loss",
+      "venue": "Exchange",
+      "sentence": "The last {{hours}} hours, and what happens after you <side/> <amount/> at {{price}}. Drag a level.",
+      "sentenceBare": "What happens after you <side/> <amount/>. Drag a level.",
+      "buy": "buy",
+      "sell": "sell",
+      "amount": "Order amount",
+      "noCandles": "{{venue}} has no candles for {{pair}}, so only the percentages are drawn.",
+      "noStop": "No stop loss.",
+      "partStop": "The stop loss is not for all of it.",
+      "warn": {
+        "none": {
+          "falls": "Nothing closes this trade if price falls.",
+          "rises": "Nothing closes this trade if price rises."
+        },
+        "adds": {
+          "falls": "This plan buys more as price falls, and nothing closes the trade.",
+          "rises": "This plan sells more as price rises, and nothing closes the trade."
+        },
+        "timed": {
+          "falls": "For {{after}} nothing protects this trade if price falls.",
+          "rises": "For {{after}} nothing protects this trade if price rises."
+        },
+        "partial": {
+          "falls": "It closes {{covered}}, and the rest stays open if price falls.",
+          "rises": "It closes {{covered}}, and the rest stays open if price rises."
+        }
+      },
+      "gain": "If every take profit fills",
+      "loss": "If the stop loss hits",
+      "ratio": "You risk {{one}} to make {{more}}.",
+      "beforeFees": "Before fees.",
+      "youBuyAt": "You buy at {{price}}",
+      "youSellAt": "You sell at {{price}}",
+      "youBuy": "You buy",
+      "youSell": "You sell",
+      "checks": "Checks {{move}}",
+      "buys": "{{move}} buy {{share}}",
+      "sells": "{{move}} sell {{share}}",
+      "after": "after {{time}}",
+      "fills": "Your order fills",
+      "buysThen": "Buys {{share}}",
+      "sellsThen": "Sells {{share}}",
+      "whateverPrice": "at whatever the price is then",
+      "nothing": "nothing happens",
+      "closes": "Close {{size}}",
+      "show": "See the plan"
     }
   },
   "dexChains": {
@@ -8112,5 +8200,47 @@
   "builders": {
     "stepTimes_one": "{{step}}, {{count}} time",
     "stepTimes_other": "{{step}}, {{count}} times"
+  },
+  "flow": {
+    "deleteStep": "Delete step",
+    "deleteConnection": "Delete connection",
+    "noChanges": "No changes",
+    "pendingChange_one": "{{count}} pending change",
+    "pendingChange_other": "{{count}} pending changes",
+    "issue_one": "{{count}} issue",
+    "issue_other": "{{count}} issues",
+    "review": "Review",
+    "discard": "Discard",
+    "commit": "Commit",
+    "reviewTitle": "Review changes ({{count}})",
+    "addedConnection": "Connection added",
+    "removedConnection": "Connection removed",
+    "addStep": "Add a step",
+    "undo": "Undo",
+    "redo": "Redo",
+    "tidy": "Tidy up",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show everything",
+    "addNamed": "Add {{step}}",
+    "dragToChange": "Drag to change it, or press it to type",
+    "circle": "Goes in a circle",
+    "addedStep": "{{step}} added",
+    "removedStep": "{{step}} removed",
+    "movedStep": "Moved on the canvas",
+    "problem": {
+      "circle": "Some steps lead back to themselves. Take out one of the red connections.",
+      "unreachable": "Nothing leads to this step, so it would never run. Connect it, or take it out.",
+      "unknown": "This step comes from a plugin that is not installed.",
+      "settings": "Check its settings. {{detail}}",
+      "noEvent": "Nothing sets it off yet. Add an event.",
+      "noChannel": "It has no way to reach you yet. Add a channel."
+    },
+    "more": "More",
+    "actionsFor": "More for {{name}}",
+    "unsavedTitle": "Keep your changes to {{name}}?",
+    "unsavedBody": "They are not saved yet. Commit them, or go on without them.",
+    "unsavedInvalid": "They are not saved yet, and a step is not finished, so they cannot be saved as they are.",
+    "stay": "Keep editing"
   }
 }

@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "復原 (Cmd+Z)",
-      "redoTitle": "重做 (Cmd+Shift+Z)",
-      "deleteStep": "刪除步驟",
-      "deleteConnection": "刪除連線"
+      "redoTitle": "重做 (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "偵測到循環",
-      "issue_one": "{{count}} 個問題",
-      "issue_other": "{{count}} 個問題",
-      "pendingChange_one": "{{count}} 項待處理變更",
-      "pendingChange_other": "{{count}} 項待處理變更",
-      "noChanges": "沒有變更",
-      "review": "查看",
-      "discard": "捨棄",
-      "commit": "提交",
       "saveErrorTitle": "無法儲存工作流程",
       "saveErrorCycleBody": "此工作流程存在循環相依，請先移除循環（紅色連線）再儲存。",
       "saveSuccess": "工作流程已儲存"
     },
     "diffPanel": {
-      "title": "查看變更（{{count}}）",
       "addedStep": "已新增 {{type}} 步驟",
       "removedStep": "已移除 {{type}} 步驟",
       "modifiedStep": "已修改 {{type}} 設定",
-      "addedConnection": "已新增連線",
-      "removedConnection": "已移除連線",
       "noChanges": "沒有變更"
     },
     "palette": {
-      "title": "新增步驟",
       "categoryEntry": "進場",
       "categoryOrders": "委託",
       "categoryExit": "出場策略",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "未命名工作流程"
     },
     "steps": {
-      "sideLabel": "方向",
       "sizeLabel": "數量",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "絕對值",
@@ -7075,5 +7060,21 @@
       "body": "助理現在使用你在上方連接的 AI 運作，Pairlens 不再為你運行 AI。你可以在帳務入口中取消這個方案。"
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "刪除步驟",
+    "deleteConnection": "刪除連線",
+    "noChanges": "沒有變更",
+    "pendingChange_one": "{{count}} 項待處理變更",
+    "pendingChange_other": "{{count}} 項待處理變更",
+    "issue_one": "{{count}} 個問題",
+    "issue_other": "{{count}} 個問題",
+    "review": "查看",
+    "discard": "捨棄",
+    "commit": "提交",
+    "reviewTitle": "查看變更（{{count}}）",
+    "addedConnection": "已新增連線",
+    "removedConnection": "已移除連線",
+    "addStep": "新增步驟"
+  }
 }

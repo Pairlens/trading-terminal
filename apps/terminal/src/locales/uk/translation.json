@@ -6014,35 +6014,21 @@
     },
     "canvas": {
       "undoTitle": "Скасувати (Cmd+Z)",
-      "redoTitle": "Повторити (Cmd+Shift+Z)",
-      "deleteStep": "Видалити крок",
-      "deleteConnection": "Видалити з'єднання"
+      "redoTitle": "Повторити (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Виявлено цикл",
-      "issue_one": "{{count}} проблема",
-      "issue_other": "{{count}} проблем",
-      "pendingChange_one": "{{count}} незбережена зміна",
-      "pendingChange_other": "{{count}} незбережених змін",
-      "noChanges": "Немає змін",
-      "review": "Переглянути",
-      "discard": "Скинути",
-      "commit": "Застосувати",
       "saveErrorTitle": "Не вдалося зберегти робочий процес",
       "saveErrorCycleBody": "Робочий процес містить циклічну залежність. Приберіть цикл (червоні з'єднання), перш ніж зберігати.",
       "saveSuccess": "Робочий процес збережено"
     },
     "diffPanel": {
-      "title": "Перегляд змін ({{count}})",
       "addedStep": "Додано крок «{{type}}»",
       "removedStep": "Видалено крок «{{type}}»",
       "modifiedStep": "Змінено налаштування «{{type}}»",
-      "addedConnection": "Додано з'єднання",
-      "removedConnection": "Видалено з'єднання",
       "noChanges": "Немає змін"
     },
     "palette": {
-      "title": "Додати крок",
       "categoryEntry": "Вхід",
       "categoryOrders": "Ордери",
       "categoryExit": "Стратегії виходу",
@@ -6061,7 +6047,6 @@
       "untitledWorkflow": "Робочий процес без назви"
     },
     "steps": {
-      "sideLabel": "Сторона",
       "sizeLabel": "Розмір",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Абс",
@@ -7225,5 +7210,21 @@
       "body": "Асистент тепер працює через ШІ, який ви підключаєте вище, і Pairlens більше не запускає його за вас. Скасувати цей тариф можна в платіжному порталі."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Видалити крок",
+    "deleteConnection": "Видалити з'єднання",
+    "noChanges": "Немає змін",
+    "pendingChange_one": "{{count}} незбережена зміна",
+    "pendingChange_other": "{{count}} незбережених змін",
+    "issue_one": "{{count}} проблема",
+    "issue_other": "{{count}} проблем",
+    "review": "Переглянути",
+    "discard": "Скинути",
+    "commit": "Застосувати",
+    "reviewTitle": "Перегляд змін ({{count}})",
+    "addedConnection": "Додано з'єднання",
+    "removedConnection": "Видалено з'єднання",
+    "addStep": "Додати крок"
+  }
 }

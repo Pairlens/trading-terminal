@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "撤销 (Cmd+Z)",
-      "redoTitle": "重做 (Cmd+Shift+Z)",
-      "deleteStep": "删除步骤",
-      "deleteConnection": "删除连接"
+      "redoTitle": "重做 (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "检测到循环",
-      "issue_one": "{{count}} 个问题",
-      "issue_other": "{{count}} 个问题",
-      "pendingChange_one": "{{count}} 项待处理更改",
-      "pendingChange_other": "{{count}} 项待处理更改",
-      "noChanges": "没有更改",
-      "review": "查看",
-      "discard": "放弃",
-      "commit": "提交",
       "saveErrorTitle": "无法保存工作流",
       "saveErrorCycleBody": "该工作流存在循环依赖，请先移除循环（红色连线）再保存。",
       "saveSuccess": "工作流已保存"
     },
     "diffPanel": {
-      "title": "查看更改（{{count}}）",
       "addedStep": "已添加 {{type}} 步骤",
       "removedStep": "已移除 {{type}} 步骤",
       "modifiedStep": "已修改 {{type}} 配置",
-      "addedConnection": "已添加连接",
-      "removedConnection": "已移除连接",
       "noChanges": "没有更改"
     },
     "palette": {
-      "title": "添加步骤",
       "categoryEntry": "入场",
       "categoryOrders": "订单",
       "categoryExit": "退出策略",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "未命名工作流"
     },
     "steps": {
-      "sideLabel": "方向",
       "sizeLabel": "数量",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "绝对值",
@@ -7075,5 +7060,21 @@
       "body": "助手现在使用你在上面连接的 AI 运行，Pairlens 不再为你运行 AI。你可以在账单门户中取消这个套餐。"
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "删除步骤",
+    "deleteConnection": "删除连接",
+    "noChanges": "没有更改",
+    "pendingChange_one": "{{count}} 项待处理更改",
+    "pendingChange_other": "{{count}} 项待处理更改",
+    "issue_one": "{{count}} 个问题",
+    "issue_other": "{{count}} 个问题",
+    "review": "查看",
+    "discard": "放弃",
+    "commit": "提交",
+    "reviewTitle": "查看更改（{{count}}）",
+    "addedConnection": "已添加连接",
+    "removedConnection": "已移除连接",
+    "addStep": "添加步骤"
+  }
 }

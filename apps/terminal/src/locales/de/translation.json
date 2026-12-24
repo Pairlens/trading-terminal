@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "Rückgängig (Cmd+Z)",
-      "redoTitle": "Wiederholen (Cmd+Shift+Z)",
-      "deleteStep": "Schritt löschen",
-      "deleteConnection": "Verbindung löschen"
+      "redoTitle": "Wiederholen (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Zyklus erkannt",
-      "issue_one": "{{count}} Problem",
-      "issue_other": "{{count}} Probleme",
-      "pendingChange_one": "{{count}} ausstehende Änderung",
-      "pendingChange_other": "{{count}} ausstehende Änderungen",
-      "noChanges": "Keine Änderungen",
-      "review": "Prüfen",
-      "discard": "Verwerfen",
-      "commit": "Übernehmen",
       "saveErrorTitle": "Workflow kann nicht gespeichert werden",
       "saveErrorCycleBody": "Der Workflow enthält eine zirkuläre Abhängigkeit. Entferne den Zyklus (rote Kanten), bevor du speicherst.",
       "saveSuccess": "Workflow gespeichert"
     },
     "diffPanel": {
-      "title": "Änderungen prüfen ({{count}})",
       "addedStep": "{{type}}-Schritt hinzugefügt",
       "removedStep": "{{type}}-Schritt entfernt",
       "modifiedStep": "{{type}}-Konfiguration geändert",
-      "addedConnection": "Verbindung hinzugefügt",
-      "removedConnection": "Verbindung entfernt",
       "noChanges": "Keine Änderungen"
     },
     "palette": {
-      "title": "Schritt hinzufügen",
       "categoryEntry": "Einstieg",
       "categoryOrders": "Orders",
       "categoryExit": "Exit-Strategien",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "Unbenannter Workflow"
     },
     "steps": {
-      "sideLabel": "Seite",
       "sizeLabel": "Größe",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Abs.",
@@ -7075,5 +7060,21 @@
       "body": "Der Assistent läuft jetzt über die KI, die du oben verbindest, und Pairlens betreibt keine mehr für dich. Du kannst diesen Plan im Abrechnungsportal kündigen."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Schritt löschen",
+    "deleteConnection": "Verbindung löschen",
+    "noChanges": "Keine Änderungen",
+    "pendingChange_one": "{{count}} ausstehende Änderung",
+    "pendingChange_other": "{{count}} ausstehende Änderungen",
+    "issue_one": "{{count}} Problem",
+    "issue_other": "{{count}} Probleme",
+    "review": "Prüfen",
+    "discard": "Verwerfen",
+    "commit": "Übernehmen",
+    "reviewTitle": "Änderungen prüfen ({{count}})",
+    "addedConnection": "Verbindung hinzugefügt",
+    "removedConnection": "Verbindung entfernt",
+    "addStep": "Schritt hinzufügen"
+  }
 }

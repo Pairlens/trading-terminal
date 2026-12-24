@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "Annuler (Cmd+Z)",
-      "redoTitle": "Rétablir (Cmd+Maj+Z)",
-      "deleteStep": "Supprimer l'étape",
-      "deleteConnection": "Supprimer la connexion"
+      "redoTitle": "Rétablir (Cmd+Maj+Z)"
     },
     "commitBar": {
       "cycleDetected": "Cycle détecté",
-      "issue_one": "{{count}} problème",
-      "issue_other": "{{count}} problèmes",
-      "pendingChange_one": "{{count}} modification en attente",
-      "pendingChange_other": "{{count}} modifications en attente",
-      "noChanges": "Aucune modification",
-      "review": "Vérifier",
-      "discard": "Abandonner",
-      "commit": "Valider",
       "saveErrorTitle": "Impossible d'enregistrer le workflow",
       "saveErrorCycleBody": "Le workflow contient une dépendance circulaire. Supprimez le cycle (arêtes rouges) avant d'enregistrer.",
       "saveSuccess": "Workflow enregistré"
     },
     "diffPanel": {
-      "title": "Vérifier les modifications ({{count}})",
       "addedStep": "Étape {{type}} ajoutée",
       "removedStep": "Étape {{type}} supprimée",
       "modifiedStep": "Configuration {{type}} modifiée",
-      "addedConnection": "Connexion ajoutée",
-      "removedConnection": "Connexion supprimée",
       "noChanges": "Aucune modification"
     },
     "palette": {
-      "title": "Ajouter une étape",
       "categoryEntry": "Entrée",
       "categoryOrders": "Ordres",
       "categoryExit": "Stratégies de sortie",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "Workflow sans titre"
     },
     "steps": {
-      "sideLabel": "Sens",
       "sizeLabel": "Taille",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Abs",
@@ -7075,5 +7060,21 @@
       "body": "L'assistant fonctionne désormais avec l'IA que vous connectez ci-dessus, et Pairlens n'en fait plus tourner pour vous. Vous pouvez résilier cette offre dans le portail de facturation."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Supprimer l'étape",
+    "deleteConnection": "Supprimer la connexion",
+    "noChanges": "Aucune modification",
+    "pendingChange_one": "{{count}} modification en attente",
+    "pendingChange_other": "{{count}} modifications en attente",
+    "issue_one": "{{count}} problème",
+    "issue_other": "{{count}} problèmes",
+    "review": "Vérifier",
+    "discard": "Abandonner",
+    "commit": "Valider",
+    "reviewTitle": "Vérifier les modifications ({{count}})",
+    "addedConnection": "Connexion ajoutée",
+    "removedConnection": "Connexion supprimée",
+    "addStep": "Ajouter une étape"
+  }
 }

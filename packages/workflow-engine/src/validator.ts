@@ -10,6 +10,8 @@ import type { WorkflowDSL, WorkflowEdgeDSL, WorkflowStepDSL } from './types'
 
 export type ValidationError = {
   stepId?: string
+  /** What kind of problem it is, for a UI that says it in its own words. */
+  code?: 'cycle' | 'unreachable' | 'settings' | 'unknown-step'
   message: string
 }
 
@@ -88,6 +90,7 @@ export function validateWorkflow(workflow: WorkflowDSL): ValidationResult {
       if (step.type !== 'trigger' && !reachable.has(step.id)) {
         errors.push({
           stepId: step.id,
+          code: 'unreachable',
           message: `Step "${step.id}" is not reachable from the trigger`,
         })
       }
@@ -100,13 +103,14 @@ export function validateWorkflow(workflow: WorkflowDSL): ValidationResult {
     if (!stepDef) {
       errors.push({
         stepId: step.id,
+        code: 'unknown-step',
         message: `Unknown step type "${step.type}"`,
       })
       continue
     }
     const stepErrors = stepDef.validate(step.data)
     for (const msg of stepErrors) {
-      errors.push({ stepId: step.id, message: msg })
+      errors.push({ stepId: step.id, code: 'settings', message: msg })
     }
   }
 
@@ -125,7 +129,7 @@ function detectCycles(
 ): Array<ValidationError> {
   const cycleEdgeIds = findCycleEdgeIds(steps, edges)
   if (cycleEdgeIds.size > 0) {
-    return [{ message: 'Workflow contains a cycle' }]
+    return [{ code: 'cycle', message: 'Workflow contains a cycle' }]
   }
   return []
 }

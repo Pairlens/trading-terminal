@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "เลิกทำ (Cmd+Z)",
-      "redoTitle": "ทำซ้ำ (Cmd+Shift+Z)",
-      "deleteStep": "ลบขั้นตอน",
-      "deleteConnection": "ลบการเชื่อมต่อ"
+      "redoTitle": "ทำซ้ำ (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "ตรวจพบวงจร",
-      "issue_one": "{{count}} ปัญหา",
-      "issue_other": "{{count}} ปัญหา",
-      "pendingChange_one": "{{count}} การเปลี่ยนแปลงที่รอดำเนินการ",
-      "pendingChange_other": "{{count}} การเปลี่ยนแปลงที่รอดำเนินการ",
-      "noChanges": "ไม่มีการเปลี่ยนแปลง",
-      "review": "ตรวจสอบ",
-      "discard": "ละทิ้ง",
-      "commit": "ยืนยัน",
       "saveErrorTitle": "ไม่สามารถบันทึกเวิร์กโฟลว์ได้",
       "saveErrorCycleBody": "เวิร์กโฟลว์นี้มีการพึ่งพาแบบวนซ้ำ กรุณาลบวงจร (เส้นสีแดง) ก่อนบันทึก",
       "saveSuccess": "บันทึกเวิร์กโฟลว์แล้ว"
     },
     "diffPanel": {
-      "title": "ตรวจสอบการเปลี่ยนแปลง ({{count}})",
       "addedStep": "เพิ่มขั้นตอน {{type}}",
       "removedStep": "ลบขั้นตอน {{type}}",
       "modifiedStep": "แก้ไขการตั้งค่า {{type}}",
-      "addedConnection": "เพิ่มการเชื่อมต่อ",
-      "removedConnection": "ลบการเชื่อมต่อ",
       "noChanges": "ไม่มีการเปลี่ยนแปลง"
     },
     "palette": {
-      "title": "เพิ่มขั้นตอน",
       "categoryEntry": "เข้าออเดอร์",
       "categoryOrders": "ออเดอร์",
       "categoryExit": "กลยุทธ์ออกออเดอร์",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "เวิร์กโฟลว์ที่ไม่มีชื่อ"
     },
     "steps": {
-      "sideLabel": "ฝั่ง",
       "sizeLabel": "ขนาด",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "ค่าจริง",
@@ -7075,5 +7060,21 @@
       "body": "ตอนนี้ผู้ช่วยทำงานด้วย AI ที่คุณเชื่อมต่อด้านบน และ Pairlens ไม่ได้รัน AI ให้คุณอีกต่อไป คุณยกเลิกแพ็กเกจนี้ได้ในพอร์ทัลการเรียกเก็บเงิน"
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "ลบขั้นตอน",
+    "deleteConnection": "ลบการเชื่อมต่อ",
+    "noChanges": "ไม่มีการเปลี่ยนแปลง",
+    "pendingChange_one": "{{count}} การเปลี่ยนแปลงที่รอดำเนินการ",
+    "pendingChange_other": "{{count}} การเปลี่ยนแปลงที่รอดำเนินการ",
+    "issue_one": "{{count}} ปัญหา",
+    "issue_other": "{{count}} ปัญหา",
+    "review": "ตรวจสอบ",
+    "discard": "ละทิ้ง",
+    "commit": "ยืนยัน",
+    "reviewTitle": "ตรวจสอบการเปลี่ยนแปลง ({{count}})",
+    "addedConnection": "เพิ่มการเชื่อมต่อ",
+    "removedConnection": "ลบการเชื่อมต่อ",
+    "addStep": "เพิ่มขั้นตอน"
+  }
 }

@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "Hoàn tác (Cmd+Z)",
-      "redoTitle": "Làm lại (Cmd+Shift+Z)",
-      "deleteStep": "Xóa bước",
-      "deleteConnection": "Xóa kết nối"
+      "redoTitle": "Làm lại (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Phát hiện vòng lặp",
-      "issue_one": "{{count}} vấn đề",
-      "issue_other": "{{count}} vấn đề",
-      "pendingChange_one": "{{count}} thay đổi đang chờ",
-      "pendingChange_other": "{{count}} thay đổi đang chờ",
-      "noChanges": "Không có thay đổi",
-      "review": "Xem lại",
-      "discard": "Loại bỏ",
-      "commit": "Áp dụng",
       "saveErrorTitle": "Không thể lưu quy trình",
       "saveErrorCycleBody": "Quy trình này có phụ thuộc vòng lặp. Hãy gỡ bỏ vòng lặp (các đường màu đỏ) trước khi lưu.",
       "saveSuccess": "Đã lưu quy trình"
     },
     "diffPanel": {
-      "title": "Xem lại thay đổi ({{count}})",
       "addedStep": "Đã thêm bước {{type}}",
       "removedStep": "Đã xóa bước {{type}}",
       "modifiedStep": "Đã sửa cấu hình {{type}}",
-      "addedConnection": "Đã thêm kết nối",
-      "removedConnection": "Đã xóa kết nối",
       "noChanges": "Không có thay đổi"
     },
     "palette": {
-      "title": "Thêm bước",
       "categoryEntry": "Vào lệnh",
       "categoryOrders": "Lệnh",
       "categoryExit": "Chiến lược thoát lệnh",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "Quy trình chưa đặt tên"
     },
     "steps": {
-      "sideLabel": "Chiều",
       "sizeLabel": "Khối lượng",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Tuyệt đối",
@@ -7075,5 +7060,21 @@
       "body": "Trợ lý giờ chạy trên AI bạn kết nối ở trên, và Pairlens không còn chạy AI thay bạn nữa. Bạn có thể hủy gói này trong cổng thanh toán."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Xóa bước",
+    "deleteConnection": "Xóa kết nối",
+    "noChanges": "Không có thay đổi",
+    "pendingChange_one": "{{count}} thay đổi đang chờ",
+    "pendingChange_other": "{{count}} thay đổi đang chờ",
+    "issue_one": "{{count}} vấn đề",
+    "issue_other": "{{count}} vấn đề",
+    "review": "Xem lại",
+    "discard": "Loại bỏ",
+    "commit": "Áp dụng",
+    "reviewTitle": "Xem lại thay đổi ({{count}})",
+    "addedConnection": "Đã thêm kết nối",
+    "removedConnection": "Đã xóa kết nối",
+    "addStep": "Thêm bước"
+  }
 }

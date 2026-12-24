@@ -6014,35 +6014,21 @@
     },
     "canvas": {
       "undoTitle": "Отменить (Cmd+Z)",
-      "redoTitle": "Повторить (Cmd+Shift+Z)",
-      "deleteStep": "Удалить шаг",
-      "deleteConnection": "Удалить связь"
+      "redoTitle": "Повторить (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Обнаружен цикл",
-      "issue_one": "{{count}} проблема",
-      "issue_other": "{{count}} проблем",
-      "pendingChange_one": "{{count}} несохранённое изменение",
-      "pendingChange_other": "{{count}} несохранённых изменений",
-      "noChanges": "Нет изменений",
-      "review": "Просмотреть",
-      "discard": "Сбросить",
-      "commit": "Применить",
       "saveErrorTitle": "Не удалось сохранить воркфлоу",
       "saveErrorCycleBody": "Воркфлоу содержит циклическую зависимость. Уберите цикл (красные связи), прежде чем сохранять.",
       "saveSuccess": "Воркфлоу сохранён"
     },
     "diffPanel": {
-      "title": "Просмотр изменений ({{count}})",
       "addedStep": "Добавлен шаг «{{type}}»",
       "removedStep": "Удалён шаг «{{type}}»",
       "modifiedStep": "Изменена настройка «{{type}}»",
-      "addedConnection": "Добавлена связь",
-      "removedConnection": "Удалена связь",
       "noChanges": "Нет изменений"
     },
     "palette": {
-      "title": "Добавить шаг",
       "categoryEntry": "Вход",
       "categoryOrders": "Ордера",
       "categoryExit": "Стратегии выхода",
@@ -6061,7 +6047,6 @@
       "untitledWorkflow": "Воркфлоу без названия"
     },
     "steps": {
-      "sideLabel": "Сторона",
       "sizeLabel": "Размер",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Абс",
@@ -7225,5 +7210,21 @@
       "body": "Ассистент теперь работает через ИИ, который вы подключаете выше, и Pairlens больше не запускает его за вас. Отменить этот тариф можно в платёжном портале."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Удалить шаг",
+    "deleteConnection": "Удалить связь",
+    "noChanges": "Нет изменений",
+    "pendingChange_one": "{{count}} несохранённое изменение",
+    "pendingChange_other": "{{count}} несохранённых изменений",
+    "issue_one": "{{count}} проблема",
+    "issue_other": "{{count}} проблем",
+    "review": "Просмотреть",
+    "discard": "Сбросить",
+    "commit": "Применить",
+    "reviewTitle": "Просмотр изменений ({{count}})",
+    "addedConnection": "Добавлена связь",
+    "removedConnection": "Удалена связь",
+    "addStep": "Добавить шаг"
+  }
 }

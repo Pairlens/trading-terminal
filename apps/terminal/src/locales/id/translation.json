@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "Urungkan (Cmd+Z)",
-      "redoTitle": "Ulangi (Cmd+Shift+Z)",
-      "deleteStep": "Hapus langkah",
-      "deleteConnection": "Hapus koneksi"
+      "redoTitle": "Ulangi (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Siklus terdeteksi",
-      "issue_one": "{{count}} masalah",
-      "issue_other": "{{count}} masalah",
-      "pendingChange_one": "{{count}} perubahan tertunda",
-      "pendingChange_other": "{{count}} perubahan tertunda",
-      "noChanges": "Tidak ada perubahan",
-      "review": "Tinjau",
-      "discard": "Buang",
-      "commit": "Terapkan",
       "saveErrorTitle": "Workflow tidak bisa disimpan",
       "saveErrorCycleBody": "Workflow ini punya dependensi melingkar. Hapus siklusnya (garis merah) dulu sebelum menyimpan.",
       "saveSuccess": "Workflow tersimpan"
     },
     "diffPanel": {
-      "title": "Tinjau Perubahan ({{count}})",
       "addedStep": "Langkah {{type}} ditambahkan",
       "removedStep": "Langkah {{type}} dihapus",
       "modifiedStep": "Konfigurasi {{type}} diubah",
-      "addedConnection": "Koneksi ditambahkan",
-      "removedConnection": "Koneksi dihapus",
       "noChanges": "Tidak ada perubahan"
     },
     "palette": {
-      "title": "Tambah Langkah",
       "categoryEntry": "Entry",
       "categoryOrders": "Order",
       "categoryExit": "Strategi Exit",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "Workflow tanpa judul"
     },
     "steps": {
-      "sideLabel": "Sisi",
       "sizeLabel": "Ukuran",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Abs",
@@ -7075,5 +7060,21 @@
       "body": "Asisten sekarang berjalan dengan AI yang Anda hubungkan di atas, dan Pairlens tidak lagi menjalankannya untuk Anda. Anda bisa membatalkan paket ini di portal penagihan."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Hapus langkah",
+    "deleteConnection": "Hapus koneksi",
+    "noChanges": "Tidak ada perubahan",
+    "pendingChange_one": "{{count}} perubahan tertunda",
+    "pendingChange_other": "{{count}} perubahan tertunda",
+    "issue_one": "{{count}} masalah",
+    "issue_other": "{{count}} masalah",
+    "review": "Tinjau",
+    "discard": "Buang",
+    "commit": "Terapkan",
+    "reviewTitle": "Tinjau Perubahan ({{count}})",
+    "addedConnection": "Koneksi ditambahkan",
+    "removedConnection": "Koneksi dihapus",
+    "addStep": "Tambah Langkah"
+  }
 }

@@ -6014,35 +6014,21 @@
     },
     "canvas": {
       "undoTitle": "Cofnij (Cmd+Z)",
-      "redoTitle": "Ponów (Cmd+Shift+Z)",
-      "deleteStep": "Usuń krok",
-      "deleteConnection": "Usuń połączenie"
+      "redoTitle": "Ponów (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Wykryto cykl",
-      "issue_one": "{{count}} problem",
-      "issue_other": "{{count}} problemów",
-      "pendingChange_one": "{{count}} oczekująca zmiana",
-      "pendingChange_other": "{{count}} oczekujących zmian",
-      "noChanges": "Brak zmian",
-      "review": "Przejrzyj",
-      "discard": "Odrzuć",
-      "commit": "Zatwierdź",
       "saveErrorTitle": "Nie można zapisać workflow",
       "saveErrorCycleBody": "Workflow zawiera zależność cykliczną. Usuń cykl (czerwone krawędzie) przed zapisaniem.",
       "saveSuccess": "Workflow zapisany"
     },
     "diffPanel": {
-      "title": "Przejrzyj zmiany ({{count}})",
       "addedStep": "Dodano krok {{type}}",
       "removedStep": "Usunięto krok {{type}}",
       "modifiedStep": "Zmieniono konfigurację {{type}}",
-      "addedConnection": "Dodano połączenie",
-      "removedConnection": "Usunięto połączenie",
       "noChanges": "Brak zmian"
     },
     "palette": {
-      "title": "Dodaj krok",
       "categoryEntry": "Wejście",
       "categoryOrders": "Zlecenia",
       "categoryExit": "Strategie wyjścia",
@@ -6061,7 +6047,6 @@
       "untitledWorkflow": "Workflow bez nazwy"
     },
     "steps": {
-      "sideLabel": "Strona",
       "sizeLabel": "Wielkość",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Abs",
@@ -7225,5 +7210,21 @@
       "body": "Asystent działa teraz na AI, które podłączysz powyżej, a Pairlens nie prowadzi go już za Ciebie. Możesz anulować ten plan w portalu rozliczeń."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Usuń krok",
+    "deleteConnection": "Usuń połączenie",
+    "noChanges": "Brak zmian",
+    "pendingChange_one": "{{count}} oczekująca zmiana",
+    "pendingChange_other": "{{count}} oczekujących zmian",
+    "issue_one": "{{count}} problem",
+    "issue_other": "{{count}} problemów",
+    "review": "Przejrzyj",
+    "discard": "Odrzuć",
+    "commit": "Zatwierdź",
+    "reviewTitle": "Przejrzyj zmiany ({{count}})",
+    "addedConnection": "Dodano połączenie",
+    "removedConnection": "Usunięto połączenie",
+    "addStep": "Dodaj krok"
+  }
 }

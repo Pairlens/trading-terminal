@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "실행 취소 (Cmd+Z)",
-      "redoTitle": "다시 실행 (Cmd+Shift+Z)",
-      "deleteStep": "단계 삭제",
-      "deleteConnection": "연결 삭제"
+      "redoTitle": "다시 실행 (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "순환 감지됨",
-      "issue_one": "문제 {{count}}건",
-      "issue_other": "문제 {{count}}건",
-      "pendingChange_one": "대기 중인 변경 {{count}}건",
-      "pendingChange_other": "대기 중인 변경 {{count}}건",
-      "noChanges": "변경 사항 없음",
-      "review": "검토",
-      "discard": "폐기",
-      "commit": "확정",
       "saveErrorTitle": "워크플로우를 저장할 수 없습니다",
       "saveErrorCycleBody": "워크플로우에 순환 종속성이 있습니다. 저장하기 전에 순환(빨간 선)을 제거해 주세요.",
       "saveSuccess": "워크플로우가 저장되었습니다"
     },
     "diffPanel": {
-      "title": "변경 사항 검토 ({{count}}건)",
       "addedStep": "{{type}} 단계 추가됨",
       "removedStep": "{{type}} 단계 삭제됨",
       "modifiedStep": "{{type}} 설정 변경됨",
-      "addedConnection": "연결 추가됨",
-      "removedConnection": "연결 삭제됨",
       "noChanges": "변경 사항 없음"
     },
     "palette": {
-      "title": "단계 추가",
       "categoryEntry": "진입",
       "categoryOrders": "주문",
       "categoryExit": "청산 전략",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "제목 없는 워크플로우"
     },
     "steps": {
-      "sideLabel": "방향",
       "sizeLabel": "수량",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "절대값",
@@ -7075,5 +7060,21 @@
       "body": "이제 어시스턴트는 위에서 연결한 AI로 작동하며, Pairlens는 더 이상 AI를 대신 운영하지 않습니다. 이 플랜은 결제 포털에서 해지할 수 있습니다."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "단계 삭제",
+    "deleteConnection": "연결 삭제",
+    "noChanges": "변경 사항 없음",
+    "pendingChange_one": "대기 중인 변경 {{count}}건",
+    "pendingChange_other": "대기 중인 변경 {{count}}건",
+    "issue_one": "문제 {{count}}건",
+    "issue_other": "문제 {{count}}건",
+    "review": "검토",
+    "discard": "폐기",
+    "commit": "확정",
+    "reviewTitle": "변경 사항 검토 ({{count}}건)",
+    "addedConnection": "연결 추가됨",
+    "removedConnection": "연결 삭제됨",
+    "addStep": "단계 추가"
+  }
 }

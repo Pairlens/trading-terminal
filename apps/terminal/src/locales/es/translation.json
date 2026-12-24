@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "Deshacer (Cmd+Z)",
-      "redoTitle": "Rehacer (Cmd+Shift+Z)",
-      "deleteStep": "Eliminar paso",
-      "deleteConnection": "Eliminar conexión"
+      "redoTitle": "Rehacer (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Ciclo detectado",
-      "issue_one": "{{count}} problema",
-      "issue_other": "{{count}} problemas",
-      "pendingChange_one": "{{count}} cambio pendiente",
-      "pendingChange_other": "{{count}} cambios pendientes",
-      "noChanges": "Sin cambios",
-      "review": "Revisar",
-      "discard": "Descartar",
-      "commit": "Confirmar",
       "saveErrorTitle": "No se puede guardar el flujo de trabajo",
       "saveErrorCycleBody": "El flujo de trabajo contiene una dependencia circular. Elimina el ciclo (bordes rojos) antes de guardar.",
       "saveSuccess": "Flujo de trabajo guardado"
     },
     "diffPanel": {
-      "title": "Revisar cambios ({{count}})",
       "addedStep": "Paso de {{type}} añadido",
       "removedStep": "Paso de {{type}} eliminado",
       "modifiedStep": "Configuración de {{type}} modificada",
-      "addedConnection": "Conexión añadida",
-      "removedConnection": "Conexión eliminada",
       "noChanges": "Sin cambios"
     },
     "palette": {
-      "title": "Añadir paso",
       "categoryEntry": "Entrada",
       "categoryOrders": "Órdenes",
       "categoryExit": "Estrategias de salida",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "Flujo de trabajo sin título"
     },
     "steps": {
-      "sideLabel": "Lado",
       "sizeLabel": "Tamaño",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Abs",
@@ -7075,5 +7060,21 @@
       "body": "El asistente funciona ahora con la IA que conectes arriba, y Pairlens ya no ejecuta ninguna por ti. Puedes cancelar este plan en el portal de facturación."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Eliminar paso",
+    "deleteConnection": "Eliminar conexión",
+    "noChanges": "Sin cambios",
+    "pendingChange_one": "{{count}} cambio pendiente",
+    "pendingChange_other": "{{count}} cambios pendientes",
+    "issue_one": "{{count}} problema",
+    "issue_other": "{{count}} problemas",
+    "review": "Revisar",
+    "discard": "Descartar",
+    "commit": "Confirmar",
+    "reviewTitle": "Revisar cambios ({{count}})",
+    "addedConnection": "Conexión añadida",
+    "removedConnection": "Conexión eliminada",
+    "addStep": "Añadir paso"
+  }
 }

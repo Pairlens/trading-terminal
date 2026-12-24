@@ -13,10 +13,8 @@ import type * as ViewModule from '@codemirror/view'
 import type { DecorationSet, EditorView } from '@codemirror/view'
 import type { Extension } from '@codemirror/state'
 import type { ScriptKnob } from '@/lib/indicators/script-knobs'
+import { PIXELS_PER_STEP } from '@/components/chrome/use-scrub'
 import { knobChange, readKnobs, stepKnob } from '@/lib/indicators/script-knobs'
-
-/** How far the pointer goes for one step of the number. */
-export const PIXELS_PER_STEP = 7
 
 type Modules = {
   view: typeof ViewModule

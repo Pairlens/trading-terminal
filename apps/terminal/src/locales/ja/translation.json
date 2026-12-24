@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "元に戻す (Cmd+Z)",
-      "redoTitle": "やり直す (Cmd+Shift+Z)",
-      "deleteStep": "ステップを削除",
-      "deleteConnection": "接続を削除"
+      "redoTitle": "やり直す (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "循環を検出",
-      "issue_one": "問題 {{count}} 件",
-      "issue_other": "問題 {{count}} 件",
-      "pendingChange_one": "未保存の変更 {{count}} 件",
-      "pendingChange_other": "未保存の変更 {{count}} 件",
-      "noChanges": "変更はありません",
-      "review": "確認",
-      "discard": "破棄",
-      "commit": "確定",
       "saveErrorTitle": "ワークフローを保存できません",
       "saveErrorCycleBody": "このワークフローには循環依存があります。保存する前に、循環（赤い線）を解消してください。",
       "saveSuccess": "ワークフローを保存しました"
     },
     "diffPanel": {
-      "title": "変更を確認 ({{count}}件)",
       "addedStep": "{{type}}ステップを追加しました",
       "removedStep": "{{type}}ステップを削除しました",
       "modifiedStep": "{{type}}の設定を変更しました",
-      "addedConnection": "接続を追加しました",
-      "removedConnection": "接続を削除しました",
       "noChanges": "変更はありません"
     },
     "palette": {
-      "title": "ステップを追加",
       "categoryEntry": "エントリー",
       "categoryOrders": "注文",
       "categoryExit": "エグジット戦略",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "無題のワークフロー"
     },
     "steps": {
-      "sideLabel": "売買",
       "sizeLabel": "数量",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "絶対値",
@@ -7075,5 +7060,21 @@
       "body": "アシスタントは上で接続したAIで動くようになり、PairlensがAIを代わりに運用することはなくなりました。このプランは請求ポータルで解約できます。"
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "ステップを削除",
+    "deleteConnection": "接続を削除",
+    "noChanges": "変更はありません",
+    "pendingChange_one": "未保存の変更 {{count}} 件",
+    "pendingChange_other": "未保存の変更 {{count}} 件",
+    "issue_one": "問題 {{count}} 件",
+    "issue_other": "問題 {{count}} 件",
+    "review": "確認",
+    "discard": "破棄",
+    "commit": "確定",
+    "reviewTitle": "変更を確認 ({{count}}件)",
+    "addedConnection": "接続を追加しました",
+    "removedConnection": "接続を削除しました",
+    "addStep": "ステップを追加"
+  }
 }

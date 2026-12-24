@@ -22,6 +22,7 @@ import {
 import { CORE_NOTIFICATION_STEPS } from '@pairlens/notification-engine/core-steps'
 import { useNavigate } from '@tanstack/react-router'
 import { LogIn } from 'lucide-react'
+import type * as WorkflowSteps from '@/components/workflows/workflow-steps'
 import type { ComponentType, LazyExoticComponent } from 'react'
 
 import type { PluginLifecycleListener } from '@pairlens/plugin-system'
@@ -627,51 +628,28 @@ const FIRST_PARTY_COMPONENTS: Record<
 
 type AnyLazy = LazyExoticComponent<ComponentType<any>>
 
+const workflowStep = (
+  pick: (steps: typeof WorkflowSteps) => ComponentType<any>,
+): AnyLazy =>
+  lazyChunk(() =>
+    import('@/components/workflows/workflow-steps').then((m) => ({
+      default: pick(m),
+    })),
+  )
+
 const FIRST_PARTY_WORKFLOW_COMPONENTS: Record<
   string,
   Record<string, AnyLazy>
 > = {
   'pairlens-core': {
-    trigger: lazyChunk(() =>
-      import('@/components/workflows/steps/trigger-step').then((m) => ({
-        default: m.TriggerStep,
-      })),
-    ),
-    'market-order': lazyChunk(() =>
-      import('@/components/workflows/steps/market-order-step').then((m) => ({
-        default: m.MarketOrderStep,
-      })),
-    ),
-    'limit-order': lazyChunk(() =>
-      import('@/components/workflows/steps/limit-order-step').then((m) => ({
-        default: m.LimitOrderStep,
-      })),
-    ),
-    'take-profit': lazyChunk(() =>
-      import('@/components/workflows/steps/take-profit-step').then((m) => ({
-        default: m.TakeProfitStep,
-      })),
-    ),
-    'stop-loss': lazyChunk(() =>
-      import('@/components/workflows/steps/stop-loss-step').then((m) => ({
-        default: m.StopLossStep,
-      })),
-    ),
-    condition: lazyChunk(() =>
-      import('@/components/workflows/steps/condition-step').then((m) => ({
-        default: m.ConditionStep,
-      })),
-    ),
-    split: lazyChunk(() =>
-      import('@/components/workflows/steps/split-step').then((m) => ({
-        default: m.SplitStep,
-      })),
-    ),
-    wait: lazyChunk(() =>
-      import('@/components/workflows/steps/wait-step').then((m) => ({
-        default: m.WaitStep,
-      })),
-    ),
+    trigger: workflowStep((m) => m.TriggerStep),
+    'market-order': workflowStep((m) => m.MarketOrderStep),
+    'limit-order': workflowStep((m) => m.LimitOrderStep),
+    'take-profit': workflowStep((m) => m.TakeProfitStep),
+    'stop-loss': workflowStep((m) => m.StopLossStep),
+    condition: workflowStep((m) => m.ConditionStep),
+    split: workflowStep((m) => m.SplitStep),
+    wait: workflowStep((m) => m.WaitStep),
   },
 }
 

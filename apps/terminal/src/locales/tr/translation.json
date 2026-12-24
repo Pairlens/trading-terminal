@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "Geri al (Cmd+Z)",
-      "redoTitle": "Yinele (Cmd+Shift+Z)",
-      "deleteStep": "Adımı sil",
-      "deleteConnection": "Bağlantıyı sil"
+      "redoTitle": "Yinele (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Döngü tespit edildi",
-      "issue_one": "{{count}} sorun",
-      "issue_other": "{{count}} sorun",
-      "pendingChange_one": "{{count}} bekleyen değişiklik",
-      "pendingChange_other": "{{count}} bekleyen değişiklik",
-      "noChanges": "Değişiklik yok",
-      "review": "İncele",
-      "discard": "Vazgeç",
-      "commit": "Uygula",
       "saveErrorTitle": "İş akışı kaydedilemiyor",
       "saveErrorCycleBody": "İş akışında dairesel bir bağımlılık var. Kaydetmeden önce döngüyü (kırmızı bağlantılar) kaldırın.",
       "saveSuccess": "İş akışı kaydedildi"
     },
     "diffPanel": {
-      "title": "Değişiklikleri İnceleyin ({{count}})",
       "addedStep": "{{type}} adımı eklendi",
       "removedStep": "{{type}} adımı kaldırıldı",
       "modifiedStep": "{{type}} yapılandırması değiştirildi",
-      "addedConnection": "Bağlantı eklendi",
-      "removedConnection": "Bağlantı kaldırıldı",
       "noChanges": "Değişiklik yok"
     },
     "palette": {
-      "title": "Adım Ekle",
       "categoryEntry": "Giriş",
       "categoryOrders": "Emirler",
       "categoryExit": "Çıkış Stratejileri",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "Adsız iş akışı"
     },
     "steps": {
-      "sideLabel": "Yön",
       "sizeLabel": "Büyüklük",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Mutlak",
@@ -7075,5 +7060,21 @@
       "body": "Asistan artık yukarıda bağladığın yapay zekâyla çalışıyor ve Pairlens senin için bir tane çalıştırmıyor. Bu planı faturalandırma portalından iptal edebilirsin."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Adımı sil",
+    "deleteConnection": "Bağlantıyı sil",
+    "noChanges": "Değişiklik yok",
+    "pendingChange_one": "{{count}} bekleyen değişiklik",
+    "pendingChange_other": "{{count}} bekleyen değişiklik",
+    "issue_one": "{{count}} sorun",
+    "issue_other": "{{count}} sorun",
+    "review": "İncele",
+    "discard": "Vazgeç",
+    "commit": "Uygula",
+    "reviewTitle": "Değişiklikleri İnceleyin ({{count}})",
+    "addedConnection": "Bağlantı eklendi",
+    "removedConnection": "Bağlantı kaldırıldı",
+    "addStep": "Adım Ekle"
+  }
 }

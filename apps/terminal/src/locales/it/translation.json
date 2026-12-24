@@ -5898,35 +5898,21 @@
     },
     "canvas": {
       "undoTitle": "Annulla (Cmd+Z)",
-      "redoTitle": "Ripeti (Cmd+Shift+Z)",
-      "deleteStep": "Elimina passaggio",
-      "deleteConnection": "Elimina connessione"
+      "redoTitle": "Ripeti (Cmd+Shift+Z)"
     },
     "commitBar": {
       "cycleDetected": "Ciclo rilevato",
-      "issue_one": "{{count}} problema",
-      "issue_other": "{{count}} problemi",
-      "pendingChange_one": "{{count}} modifica in sospeso",
-      "pendingChange_other": "{{count}} modifiche in sospeso",
-      "noChanges": "Nessuna modifica",
-      "review": "Rivedi",
-      "discard": "Scarta",
-      "commit": "Applica",
       "saveErrorTitle": "Impossibile salvare il workflow",
       "saveErrorCycleBody": "Il workflow contiene una dipendenza circolare. Rimuovi il ciclo (bordi rossi) prima di salvare.",
       "saveSuccess": "Workflow salvato"
     },
     "diffPanel": {
-      "title": "Rivedi modifiche ({{count}})",
       "addedStep": "Passaggio {{type}} aggiunto",
       "removedStep": "Passaggio {{type}} rimosso",
       "modifiedStep": "Configurazione {{type}} modificata",
-      "addedConnection": "Connessione aggiunta",
-      "removedConnection": "Connessione rimossa",
       "noChanges": "Nessuna modifica"
     },
     "palette": {
-      "title": "Aggiungi passaggio",
       "categoryEntry": "Ingresso",
       "categoryOrders": "Ordini",
       "categoryExit": "Strategie di uscita",
@@ -5945,7 +5931,6 @@
       "untitledWorkflow": "Workflow senza titolo"
     },
     "steps": {
-      "sideLabel": "Direzione",
       "sizeLabel": "Dimensione",
       "sizeModePercent": "%",
       "sizeModeAbsolute": "Ass",
@@ -7075,5 +7060,21 @@
       "body": "L'assistente ora funziona con l'IA che colleghi qui sopra, e Pairlens non ne gestisce più una per te. Puoi annullare questo piano nel portale di fatturazione."
     }
   },
-  "nftItem": {}
+  "nftItem": {},
+  "flow": {
+    "deleteStep": "Elimina passaggio",
+    "deleteConnection": "Elimina connessione",
+    "noChanges": "Nessuna modifica",
+    "pendingChange_one": "{{count}} modifica in sospeso",
+    "pendingChange_other": "{{count}} modifiche in sospeso",
+    "issue_one": "{{count}} problema",
+    "issue_other": "{{count}} problemi",
+    "review": "Rivedi",
+    "discard": "Scarta",
+    "commit": "Applica",
+    "reviewTitle": "Rivedi modifiche ({{count}})",
+    "addedConnection": "Connessione aggiunta",
+    "removedConnection": "Connessione rimossa",
+    "addStep": "Aggiungi passaggio"
+  }
 }
