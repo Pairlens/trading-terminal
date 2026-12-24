@@ -5676,8 +5676,7 @@
     "failed": "Impossibile caricare la heatmap",
     "noData": "Nessun dato disponibile",
     "tryLater": "Riprova più tardi",
-    "willAppear": "I dati della heatmap appariranno qui",
-    "volume": "Volume"
+    "willAppear": "I dati della heatmap appariranno qui"
   },
   "news": {
     "title": "Notizie",

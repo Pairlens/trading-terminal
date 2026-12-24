@@ -5676,8 +5676,7 @@
     "failed": "加载热力图失败",
     "noData": "暂无数据",
     "tryLater": "请稍后重试",
-    "willAppear": "热力图数据将显示在此处",
-    "volume": "成交量"
+    "willAppear": "热力图数据将显示在此处"
   },
   "news": {
     "title": "新闻",

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { PANE_VIEW_SLOT } from '../types'
 import type { TerminalLayout } from '../types'
 
 // Raw discovery/home layout geometry. Kept as a leaf module (no catalog import)
@@ -76,6 +77,117 @@ export const DISCOVERY_HOME: TerminalLayout = {
           heightPercent: 59,
           activeTabIndex: 0,
           panes: [{ id: 'pane-news', type: 'news' }],
+        },
+      ],
+    },
+  ],
+}
+
+// The same page in an ultrawide window: two more lists of movers, and the whole
+// market as a map with the coin you point at read out below it. The rail of
+// small figures and the news keep the width they are written for.
+export const DISCOVERY_HOME_WIDE: TerminalLayout = {
+  version: 1,
+  columns: [
+    {
+      id: 'col-pulse',
+      widthPercent: 9.8,
+      cells: [
+        {
+          id: 'cell-pulse',
+          heightPercent: 34,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-market-pulse', type: 'market-pulse' }],
+        },
+        {
+          id: 'cell-fear-greed',
+          heightPercent: 13,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-fear-greed', type: 'fear-greed' }],
+        },
+        {
+          id: 'cell-sectors',
+          heightPercent: 23,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-sector-tape', type: 'sector-tape' }],
+        },
+        {
+          id: 'cell-watchlist',
+          heightPercent: 30,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-watchlist', type: 'watchlist' }],
+        },
+      ],
+    },
+    {
+      id: 'col-movers',
+      widthPercent: 18.4,
+      cells: [
+        {
+          id: 'cell-movers',
+          heightPercent: 100,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-movers', type: 'movers' }],
+        },
+      ],
+    },
+    {
+      id: 'col-movers-more',
+      widthPercent: 18.4,
+      cells: [
+        {
+          id: 'cell-losers',
+          heightPercent: 57,
+          activeTabIndex: 0,
+          panes: [
+            {
+              id: 'pane-movers-losers',
+              type: 'movers',
+              overrides: { [PANE_VIEW_SLOT]: 'losers' },
+            },
+          ],
+        },
+        {
+          id: 'cell-unusual',
+          heightPercent: 43,
+          activeTabIndex: 0,
+          panes: [
+            {
+              id: 'pane-movers-unusual',
+              type: 'movers',
+              overrides: { [PANE_VIEW_SLOT]: 'unusual' },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'col-heatmap',
+      widthPercent: 40.6,
+      cells: [
+        {
+          id: 'cell-heatmap',
+          heightPercent: 100,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-heatmap', type: 'heatmap' }],
+        },
+      ],
+    },
+    {
+      id: 'col-rail',
+      widthPercent: 12.8,
+      cells: [
+        {
+          id: 'cell-news',
+          heightPercent: 60,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-news', type: 'news' }],
+        },
+        {
+          id: 'cell-calendar',
+          heightPercent: 40,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-economic-calendar', type: 'economic-calendar' }],
         },
       ],
     },

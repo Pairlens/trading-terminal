@@ -5676,8 +5676,7 @@
     "failed": "Error al cargar el mapa de calor",
     "noData": "No hay datos disponibles",
     "tryLater": "Inténtalo más tarde",
-    "willAppear": "Los datos del mapa de calor aparecerán aquí",
-    "volume": "Volumen"
+    "willAppear": "Los datos del mapa de calor aparecerán aquí"
   },
   "news": {
     "title": "Noticias",

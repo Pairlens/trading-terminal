@@ -5676,8 +5676,7 @@
     "failed": "Heatmap konnte nicht geladen werden",
     "noData": "Keine Daten verfügbar",
     "tryLater": "Später erneut versuchen",
-    "willAppear": "Heatmap-Daten werden hier angezeigt",
-    "volume": "Volumen"
+    "willAppear": "Heatmap-Daten werden hier angezeigt"
   },
   "news": {
     "title": "News",

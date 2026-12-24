@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 
 import { ResultFace, pairWords, resultIcon, resultName } from './result-look'
-import { signedPercent, venueClassVisual } from './result-row'
+import { venueClassVisual } from './result-row'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import type {
   ActionResult,
@@ -38,6 +38,7 @@ import { assetClassIcon } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { summarizeDay } from '@/lib/day-stats'
 import { formatBookPrice, formatPredictionPrice } from '@/lib/format-price'
+import { formatMove } from '@/lib/format-move'
 
 const TITLE =
   'font-display font-bold tracking-[-0.05em] leading-none text-balance [overflow-wrap:anywhere]'
@@ -217,7 +218,7 @@ function PairBody({
           ) : (
             change !== null && (
               <span className="text-[15px] font-semibold">
-                {t('search.today', { change: signedPercent(change) })}
+                {t('search.today', { change: formatMove(change) })}
               </span>
             )
           )}

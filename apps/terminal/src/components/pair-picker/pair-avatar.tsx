@@ -31,13 +31,6 @@ const SIZE_CLASSES = {
   lg: 'size-11 text-sm',
 } as const
 
-const OVERLAY_CLASSES = {
-  xs: 'size-2.5 text-[5px]',
-  sm: 'size-3.5 text-[6px]',
-  md: 'size-4 text-[7px]',
-  lg: 'size-5 text-[8px]',
-} as const
-
 type PairAvatarProps = {
   base: string
   logoUrl?: string | null
@@ -284,7 +277,6 @@ function OutcomeSymbol({
 
 type PairLogoProps = {
   base: string
-  quote: string
   assetClass?: string
   /** Chain of a token base leg, when the caller knows it. */
   market?: string
@@ -294,9 +286,12 @@ type PairLogoProps = {
   imageUrl?: string | null
 }
 
+/**
+ * The mark of a pair in a list: the thing being traded, on its own. What it is
+ * priced in is written in the pair beside it.
+ */
 export function PairLogo({
   base,
-  quote,
   assetClass,
   market,
   size = 'md',
@@ -329,23 +324,13 @@ export function PairLogo({
     )
   }
   return (
-    <div className={cn('relative inline-flex shrink-0', className)}>
-      <PairAvatar
-        base={base}
-        assetClass={assetClass}
-        market={market}
-        size={size}
-      />
-      <PairAvatar
-        base={quote}
-        assetClass={assetClass}
-        size={size}
-        className={cn(
-          'absolute -bottom-0.5 -right-0.5 ring-2 ring-background',
-          OVERLAY_CLASSES[size],
-        )}
-      />
-    </div>
+    <PairAvatar
+      base={base}
+      assetClass={assetClass}
+      className={className}
+      market={market}
+      size={size}
+    />
   )
 }
 

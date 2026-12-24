@@ -121,9 +121,9 @@ export function PaneEmpty({
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-      <Icon className="mb-3 size-7 text-muted-foreground/40" />
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+      <Icon className="mb-3 size-6 text-muted-foreground" />
+      <p className="text-[15px] font-semibold">{title}</p>
+      <p className="mt-1 max-w-xs text-[13px] leading-snug text-pretty text-muted-foreground">
         {body}
       </p>
       {action}

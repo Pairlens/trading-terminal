@@ -43,6 +43,12 @@ export type PaneInstance = {
   overrides?: Record<string, unknown> // slot → literal value (e.g. 'active-pair' → { pairKey, market })
 }
 
+/**
+ * The override slot for what a panel is showing, for a panel with tabs of its
+ * own. Two of them on one board each keep theirs.
+ */
+export const PANE_VIEW_SLOT = 'view'
+
 export type LayoutCell = {
   id: string
   panes: Array<PaneInstance> // 1+ panes; >1 renders as tabs
@@ -131,6 +137,8 @@ export type WorkspaceConfig = {
   id?: string // needed for custom workspace persistence key
   storageKey: string
   defaultPreset: TerminalLayout
+  /** What it opens on in an ultrawide window. See `default-layout.ts`. */
+  widePreset?: TerminalLayout
   presets: Record<string, { label: string; layout: TerminalLayout }>
   screenPresets?: Array<ScreenPresetGroup>
   variables?: Array<WorkspaceVariableDefinition>

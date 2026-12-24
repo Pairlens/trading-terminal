@@ -22,6 +22,7 @@ import { TokenIdentityBadge } from '@/components/pair-picker/token-identity-badg
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { formatBookPrice } from '@/lib/format-price'
 import { entryToInstrumentRef } from '@/lib/market-ref/entry'
+import { formatMove } from '@/lib/format-move'
 
 const QUIET = 'text-[13px] text-muted-foreground group-data-on/row:text-ink'
 const MATCH =
@@ -206,16 +207,12 @@ function PairEnd({
                   : 'text-muted-foreground',
             )}
           >
-            {signedPercent(price.change24h)}
+            {formatMove(price.change24h)}
           </span>
         </>
       ) : null}
     </>
   )
-}
-
-export function signedPercent(change: number): string {
-  return `${change > 0 ? '+' : ''}${change.toFixed(2)}%`
 }
 
 function Bar({ className, box }: { className: string; box: string }) {

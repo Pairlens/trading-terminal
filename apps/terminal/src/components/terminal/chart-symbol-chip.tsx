@@ -99,7 +99,7 @@ export function ChartSymbolChip() {
   // chart, or once this one was pointed somewhere else.
   if (!pinned && chartCount < 2) return null
 
-  const [base = '', quote = ''] = resolved.pairKey.split('-')
+  const [base = ''] = resolved.pairKey.split('-')
   const assetClass = chipAssetClass(resolved.pairKey)
 
   return (
@@ -124,7 +124,6 @@ export function ChartSymbolChip() {
         >
           <PairLogo
             base={base}
-            quote={quote}
             assetClass={assetClass}
             market={resolved.market}
             size="xs"

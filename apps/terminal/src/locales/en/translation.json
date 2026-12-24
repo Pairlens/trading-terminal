@@ -2907,7 +2907,7 @@
   "assetClass": {
     "spot": "Spot",
     "perp": "Perp",
-    "dex": "DEX",
+    "dex": "On-chain",
     "stocks": "Stock",
     "prediction": "Event",
     "binary": "Binary",
@@ -4878,11 +4878,12 @@
     "colCategory": "Category",
     "assetClass": {
       "all": "All",
-      "crypto": "Crypto",
+      "crypto": "Spot",
       "stocks": "Stocks",
       "prediction": "Predictions",
-      "crypto-perp": "Futures",
-      "dex": "DEX"
+      "crypto-perp": "Perps",
+      "dex": "On-chain",
+      "nft": "NFTs"
     },
     "category": {
       "all": "All",
@@ -4960,7 +4961,12 @@
     "noData": "No data available",
     "tryLater": "Try again later",
     "willAppear": "Heatmap data will appear here",
-    "volume": "Volume"
+    "openChart": "Open chart",
+    "marketCap": "Market cap",
+    "volume24h": "Volume 24h",
+    "week": "7d",
+    "legend": "Size is market cap, color is 24h change",
+    "tile": "{{name}}, {{change}} in 24 hours, market cap {{cap}}"
   },
   "news": {
     "title": "News",

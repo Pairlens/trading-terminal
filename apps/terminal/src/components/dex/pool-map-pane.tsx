@@ -70,6 +70,7 @@ import {
 import { poolChartTarget } from '@/lib/dex/pool-link'
 import { track } from '@/lib/analytics-events'
 import { formatCompactUsd, formatPrice } from '@/lib/format-price'
+import { formatMove, moveClass } from '@/lib/format-move'
 
 /** Rows drawn in the full listing. Deeper than the pane shows without a scroll. */
 const MAX_ROWS = 60
@@ -738,27 +739,18 @@ function PoolRow({
         </div>
       </td>
       <td className="pr-3 text-right">
-        {pool.priceUsd === null ? '—' : formatPrice(pool.priceUsd)}
+        {pool.priceUsd === null ? '--' : formatPrice(pool.priceUsd)}
       </td>
-      <td
-        className={cn(
-          'pr-3 text-right',
-          change === null
-            ? 'text-muted-foreground'
-            : change >= 0
-              ? 'text-up'
-              : 'text-down',
-        )}
-      >
-        {change === null
-          ? '—'
-          : `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`}
+      <td className={cn('pr-3 text-right', moveClass(change ?? 0))}>
+        {change === null ? '--' : formatMove(change)}
       </td>
       <td className="pr-3 text-right">
-        {pool.volume24hUsd === null ? '—' : formatCompactUsd(pool.volume24hUsd)}
+        {pool.volume24hUsd === null
+          ? '--'
+          : formatCompactUsd(pool.volume24hUsd)}
       </td>
       <td className="pr-3 text-right">
-        {reserveUsd === null ? '—' : formatCompactUsd(reserveUsd)}
+        {reserveUsd === null ? '--' : formatCompactUsd(reserveUsd)}
       </td>
       <td className="w-[112px]">
         {ratio === null ? (

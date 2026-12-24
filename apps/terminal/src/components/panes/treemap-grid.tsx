@@ -23,10 +23,28 @@ const GAP = 4
 /** Under this in either direction a tile is a speck nobody can click. */
 const MIN_SIDE = 6
 
+/** How many of the largest items get at least `minArea` of a box this big. */
+function countThatFit(
+  sizes: ReadonlyArray<number>,
+  area: number,
+  minArea: number,
+): number {
+  let count = sizes.length
+  let total = sizes.reduce((sum, size) => sum + size, 0)
+  while (count > 1 && (sizes[count - 1] / total) * area < minArea) {
+    count -= 1
+    total -= sizes[count]
+  }
+  return count
+}
+
 export type TreemapGridProps<T> = {
   data: ReadonlyArray<T>
   /** Tile area. Callers drop zero-size items before passing them in. */
   sizeOf: (item: T) => number
+  /** Leave out the smallest items until every tile has this much room, in
+   *  square px. Needs `data` sorted largest first. */
+  minArea?: number
   /** The tile's fill, and the ink that reads on it. */
   paint: (item: T) => { background: string; color?: string }
   /** Stable identity. Never a display label. */
@@ -44,12 +62,16 @@ export type TreemapGridProps<T> = {
   onSelect: (item: T) => void
   /** Double click. The commitment, where select is the cheap look. */
   onActivate?: (item: T) => void
+  /** The tile under the pointer or the focus, for a readout beside the map.
+   *  Null once neither is on the map. */
+  onPoint?: (item: T | null) => void
   className?: string
 }
 
 export function TreemapGrid<T>({
   data,
   sizeOf,
+  minArea = 0,
   paint,
   keyOf,
   describe,
@@ -57,6 +79,7 @@ export function TreemapGrid<T>({
   selected = null,
   onSelect,
   onActivate,
+  onPoint,
   className,
 }: TreemapGridProps<T>) {
   const [box, setBox] = useState({ width: 0, height: 0 })
@@ -76,20 +99,23 @@ export function TreemapGrid<T>({
     observer.current.observe(el)
   }, [])
 
-  const rects = useMemo(
+  const rects = useMemo(() => {
+    const sizes = data.map(sizeOf)
+    const fit = countThatFit(sizes, box.width * box.height, minArea)
     // The gap is taken off every tile's right and bottom edge, so the box is
     // laid out that much wider and the outer edges still meet the pane.
-    () => treemap(data.map(sizeOf), box.width + GAP, box.height + GAP),
-    [data, sizeOf, box],
-  )
+    return treemap(sizes.slice(0, fit), box.width + GAP, box.height + GAP)
+  }, [data, sizeOf, minArea, box])
 
   return (
     <div
       className={cn('relative min-h-0 flex-1 overflow-hidden', className)}
+      onBlur={() => onPoint?.(null)}
+      onPointerLeave={() => onPoint?.(null)}
       ref={measure}
     >
       {box.width > 0 &&
-        data.map((item, index) => {
+        data.slice(0, rects.length).map((item, index) => {
           const width = rects[index].width - GAP
           const height = rects[index].height - GAP
           if (width < MIN_SIDE || height < MIN_SIDE) return null
@@ -104,6 +130,8 @@ export function TreemapGrid<T>({
               key={key}
               onClick={() => onSelect(item)}
               onDoubleClick={() => onActivate?.(item)}
+              onFocus={() => onPoint?.(item)}
+              onPointerEnter={() => onPoint?.(item)}
               style={{
                 ...paint(item),
                 width,
@@ -111,7 +139,7 @@ export function TreemapGrid<T>({
                 borderRadius: Math.min(12, Math.min(width, height) / 4),
                 translate: `${rects[index].x}px ${rects[index].y}px`,
               }}
-              title={label}
+              title={onPoint ? undefined : label}
               type="button"
             >
               {children(item, { width, height }, on)}

@@ -64,11 +64,12 @@ afterEach(() => {
 })
 
 describe('boards nobody arranged', () => {
-  const today = discoveryWorkspaceFor('perp').defaultPreset
+  const perp = discoveryWorkspaceFor('perp')
+  const today = perp.defaultPreset
 
   test('give way to the default of today', () => {
     kept.set(KEY, JSON.stringify(oldPerps()))
-    expect(layoutShape(loadLayout(KEY, today))).toBe(layoutShape(today))
+    expect(layoutShape(loadLayout(perp))).toBe(layoutShape(today))
   })
 
   test('whichever tab was open, and however the widths were rounded', () => {
@@ -88,7 +89,7 @@ describe('boards nobody arranged', () => {
     added.columns[0].cells[0].panes.push({ id: 'news', type: 'news' })
     for (const board of [resized, moved, added]) {
       kept.set(KEY, JSON.stringify(board))
-      expect(loadLayout(KEY, today)).toEqual(board)
+      expect(loadLayout(perp)).toEqual(board)
     }
   })
 
@@ -117,4 +118,64 @@ test('no default of today is on the retired list', () => {
       ]).toEqual([workspace.storageKey, false])
     }
   }
+})
+
+describe('an ultrawide window', () => {
+  const spot = discoveryWorkspaceFor('spot')
+  const wide = spot.widePreset!
+  const realWindow = globalThis.window as typeof globalThis.window | undefined
+
+  const at = (innerWidth: number) =>
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { ...realWindow, innerWidth },
+    })
+
+  afterEach(() => {
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: realWindow,
+    })
+  })
+
+  test('opens on the board made for it', () => {
+    at(3440)
+    expect(layoutShape(loadLayout(spot))).toBe(layoutShape(wide))
+    at(1440)
+    expect(layoutShape(loadLayout(spot))).toBe(layoutShape(spot.defaultPreset))
+  })
+
+  test('and a board nobody arranged goes with the profile between screens', () => {
+    const looked = structuredClone(wide)
+    looked.columns[1].cells[0].panes[0].overrides = { view: 'volume' }
+    kept.set(spot.storageKey, JSON.stringify(looked))
+    at(1440)
+    expect(layoutShape(loadLayout(spot))).toBe(layoutShape(spot.defaultPreset))
+    kept.set(spot.storageKey, JSON.stringify(spot.defaultPreset))
+    at(3440)
+    expect(layoutShape(loadLayout(spot))).toBe(layoutShape(wide))
+  })
+
+  test('but one that was arranged stays on both', () => {
+    const mine = structuredClone(wide)
+    mine.columns[3].cells[0].panes[0].type = 'chart'
+    kept.set(spot.storageKey, JSON.stringify(mine))
+    for (const width of [1440, 3440]) {
+      at(width)
+      expect(loadLayout(spot)).toEqual(mine)
+    }
+  })
+
+  test('has no panel narrower than the one it was drawn for', () => {
+    for (const workspace of [spot, pairWorkspaceFor('spot')]) {
+      const total = workspace.widePreset!.columns.reduce(
+        (sum, column) => sum + column.widthPercent,
+        0,
+      )
+      expect(total).toBeCloseTo(100, 5)
+      for (const column of workspace.widePreset!.columns) {
+        expect((column.widthPercent / 100) * 3440).toBeGreaterThan(330)
+      }
+    }
+  })
 })

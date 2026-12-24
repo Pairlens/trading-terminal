@@ -32,7 +32,7 @@ import { DEX_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-dex/workspaces'
 import { MEMECOIN_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-memecoins/workspaces'
 import { NFT_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-nfts/workspaces'
 import { EQUITIES_DISCOVERY_LAYOUT } from '@pairlens/plugins/pairlens-equities/workspaces'
-import { DISCOVERY_HOME } from './discovery-presets'
+import { DISCOVERY_HOME, DISCOVERY_HOME_WIDE } from './discovery-presets'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { TerminalLayout, WorkspaceConfig } from '../types'
 import { routePresets } from '@/lib/workspace-store/catalog'
@@ -65,6 +65,7 @@ const DISCOVERY_WORKSPACES: Record<InstrumentClass, WorkspaceConfig> =
         assetClass: cls,
         presetContext: 'discovery',
         defaultPreset: DEFAULT_BOARDS[cls],
+        ...(cls === 'spot' ? { widePreset: DISCOVERY_HOME_WIDE } : {}),
         // The built-in quick-apply base, narrowed to what this section can
         // actually use. Plugin-contributed boards join it at render time —
         // see `useRoutePresets` — so the menu tracks what is installed.

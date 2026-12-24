@@ -56,9 +56,9 @@ export interface AssetClassTab {
 // 'crypto-perp' is spelled the connectors' way for exactly the same reason.
 export const ASSET_CLASSES: Array<AssetClassTab> = [
   { id: 'all', label: 'All', icon: LayoutGrid },
-  { id: 'crypto', label: 'Crypto', icon: Bitcoin },
-  { id: 'crypto-perp', label: 'Futures', icon: Layers },
-  { id: 'dex', label: 'DEX', icon: Flame },
+  { id: 'crypto', label: 'Spot', icon: Bitcoin },
+  { id: 'crypto-perp', label: 'Perps', icon: Layers },
+  { id: 'dex', label: 'On-chain', icon: Flame },
   { id: 'stocks', label: 'Stocks', icon: TrendingUp },
   { id: 'prediction', label: 'Predictions', icon: Vote },
   { id: 'nft', label: 'NFTs', icon: Gem },

@@ -50,6 +50,7 @@ import {
   TrackBar,
 } from '@/components/panes/figures'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
+import { formatMove, moveClass } from '@/lib/format-move'
 
 type Breadth = {
   advancing: number
@@ -131,8 +132,8 @@ function PulseColumn({ pulse, breadth, loading }: PulseProps) {
       <LeadNumber>{formatCompactUsd(pulse.totalCap)}</LeadNumber>
       <p className="mt-2 flex items-baseline gap-[7px]">
         {pulse.capChange24hPct !== null && (
-          <Figure className={moneyTone(pulse.capChange24hPct)}>
-            {signed(pulse.capChange24hPct)}
+          <Figure className={moveClass(pulse.capChange24hPct)}>
+            {formatMove(pulse.capChange24hPct)}
           </Figure>
         )}
         <Caption>{t('marketPulse.totalCap24h')}</Caption>
@@ -248,9 +249,9 @@ function PulseStrip({ pulse, breadth, loading }: PulseProps) {
         {pulse.capChange24hPct !== null && (
           <Caption className="mt-1 block truncate text-[12px] leading-tight">
             <span
-              className={cn('font-semibold', moneyTone(pulse.capChange24hPct))}
+              className={cn('font-semibold', moveClass(pulse.capChange24hPct))}
             >
-              {signed(pulse.capChange24hPct)}
+              {formatMove(pulse.capChange24hPct)}
             </span>{' '}
             {t('marketPulse.window24h')}
           </Caption>
@@ -307,12 +308,6 @@ function PulseStrip({ pulse, breadth, loading }: PulseProps) {
       <FearGreedTile />
     </div>
   )
-}
-
-const moneyTone = (value: number) => (value >= 0 ? 'text-up' : 'text-down')
-
-function signed(value: number): string {
-  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
 }
 
 function turnoverPct(pulse: MarketPulse): number | null {

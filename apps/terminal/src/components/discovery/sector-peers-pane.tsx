@@ -31,6 +31,7 @@ import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
+import { formatMove, moveClass, moveTone } from '@/lib/format-move'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { splitPairAssets } from '@/lib/pairs'
 
@@ -124,7 +125,7 @@ function SectorPeersPaneInner({
           members it found and which one is pinned on top. No rule under it,
           the 8px of air is the separation. */}
       <div className="shrink-0 pb-2">
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-[12.5px] leading-snug text-muted-foreground">
           {t('sectorPeers.subtitle', {
             sector: t(`markets.category.${category}`),
             total: rows.length,
@@ -179,15 +180,13 @@ function PeerLink({
     { symbol: row.symbol, assetClass: 'crypto', quote },
     market,
   )
-  const up = (row.changePct ?? 0) >= 0
 
   return (
     <Link
       {...chartLinkProps(target)}
       className={cn(
-        'flex items-center gap-2 px-1.5 py-1.5 transition-colors hover:bg-accent/40',
-        active &&
-          '[background-color:color-mix(in_oklch,var(--primary)_7%,transparent)]',
+        'flex h-10 items-center gap-2.5 rounded-pick px-2 transition-colors hover:bg-well',
+        active && 'bg-raised hover:bg-raised',
       )}
     >
       <PairAvatar
@@ -195,11 +194,11 @@ function PeerLink({
         logoUrl={row.logoUrl}
         assetClass="crypto"
         size="sm"
-        className="size-[18px] text-[11px]"
+        className="size-6"
       />
       <span
         className={cn(
-          'min-w-0 flex-1 truncate font-mono text-[11.5px]',
+          'min-w-0 flex-1 truncate font-display text-[13.5px] tracking-[-0.02em]',
           active ? 'font-semibold' : 'font-medium',
         )}
       >
@@ -208,21 +207,16 @@ function PeerLink({
       <MiniPriceChart
         market={market}
         pair={row.symbol}
-        className="h-4 w-[42px] shrink-0"
+        className="h-5 w-12 shrink-0 @min-[360px]/pane:w-24"
+        tone={moveTone(row.changePct)}
       />
       <span
         className={cn(
-          'w-14 shrink-0 text-right font-mono text-[11px] tabular-nums',
-          row.changePct === null
-            ? 'text-muted-foreground'
-            : up
-              ? 'text-up'
-              : 'text-down',
+          'w-14 shrink-0 text-right font-mono text-xs font-medium tabular-nums',
+          moveClass(row.changePct ?? 0, 1),
         )}
       >
-        {row.changePct === null
-          ? '—'
-          : `${up ? '+' : ''}${row.changePct.toFixed(1)}%`}
+        {row.changePct === null ? '--' : formatMove(row.changePct, 1)}
       </span>
     </Link>
   )

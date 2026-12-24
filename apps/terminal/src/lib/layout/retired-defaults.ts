@@ -13,6 +13,7 @@
  * When you change a default, add the shape it had to this list. Shapes are
  * written as `width[height:pane+pane|height:pane] …`, in whole percents.
  */
+import { PANE_VIEW_SLOT } from './types'
 import type { TerminalLayout } from './types'
 
 const RETIRED: Record<string, ReadonlyArray<string>> = {
@@ -58,17 +59,26 @@ export function layoutShape(layout: TerminalLayout): string {
     .join(' ')
 }
 
-/** A panel pinned to its own market or variable is a choice, not a default. */
-function isPersonal(layout: TerminalLayout): boolean {
-  return layout.columns.some((column) =>
-    column.cells.some((cell) =>
-      cell.panes.some(
-        (pane) =>
-          Object.keys(pane.overrides ?? {}).length > 0 ||
-          Object.keys(pane.bindings ?? {}).length > 0,
-      ),
+/**
+ * What the panels were pinned to: a market, a variable, a timeframe. Which tab
+ * a panel shows is left out, because looking at Losers is not arranging a
+ * board.
+ */
+function pins(layout: TerminalLayout): Array<string> {
+  return layout.columns.flatMap((column) =>
+    column.cells.flatMap((cell) =>
+      cell.panes.flatMap((pane) => {
+        const { [PANE_VIEW_SLOT]: _, ...overrides } = pane.overrides ?? {}
+        const all = { ...overrides, ...pane.bindings }
+        return Object.keys(all).length > 0 ? [JSON.stringify(all)] : []
+      }),
     ),
   )
+}
+
+/** Whether two boards are the same one, whatever tab is open where. */
+export function isSameBoard(a: TerminalLayout, b: TerminalLayout): boolean {
+  return layoutShape(a) === layoutShape(b) && pins(a).join() === pins(b).join()
 }
 
 export function isRetiredDefault(
@@ -79,6 +89,7 @@ export function isRetiredDefault(
   return (
     shapes !== undefined &&
     shapes.includes(layoutShape(layout)) &&
-    !isPersonal(layout)
+    // A panel pinned to its own market is a choice, not a default.
+    pins(layout).length === 0
   )
 }

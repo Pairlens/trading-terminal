@@ -42,6 +42,7 @@ import { formatNftPrice } from '@/lib/nft/format'
 import { isPerpPairKey } from '@/lib/pairs'
 import { useNftDirectoryEntry } from '@/stores/nft-directory-store'
 import { useClaimedDesk, useDeskMatches } from '@/lib/instrument-desk-context'
+import { formatMove, moveClass } from '@/lib/format-move'
 
 export const PriceHeader = memo(function PriceHeader({
   pairKey,
@@ -240,13 +241,10 @@ function Price({
         <span
           className={cn(
             'font-display text-[17px] leading-none font-semibold tracking-[-0.02em] tabular-nums @max-[480px]/price:hidden',
-            change > 0 && 'text-up',
-            change < 0 && 'text-down',
-            change === 0 && 'text-muted-foreground',
+            moveClass(change),
           )}
         >
-          {change > 0 ? '+' : ''}
-          {change.toFixed(2)}%
+          {formatMove(change)}
         </span>
       )}
       {day && !isPrediction && (

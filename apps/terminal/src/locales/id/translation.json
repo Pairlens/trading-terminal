@@ -5676,8 +5676,7 @@
     "failed": "Gagal memuat heatmap",
     "noData": "Tidak ada data tersedia",
     "tryLater": "Coba lagi nanti",
-    "willAppear": "Data heatmap akan muncul di sini",
-    "volume": "Volume"
+    "willAppear": "Data heatmap akan muncul di sini"
   },
   "news": {
     "title": "Berita",

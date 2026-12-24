@@ -80,6 +80,130 @@ export const PRESET_DEFAULT: TerminalLayout = {
 }
 
 /**
+ * The same desk in an ultrawide window: the usual board keeps its sizes, and
+ * what is left goes to the watchlist, the hour and the day of the same pair,
+ * and a tape of its own.
+ */
+export const PRESET_DEFAULT_WIDE: TerminalLayout = {
+  version: 1,
+  columns: [
+    {
+      id: 'col-watchlist',
+      widthPercent: 9.9,
+      cells: [
+        {
+          id: 'cell-watchlist',
+          heightPercent: 100,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-watchlist', type: 'watchlist' }],
+        },
+      ],
+    },
+    {
+      id: 'col-left',
+      widthPercent: 44,
+      cells: [
+        {
+          id: 'cell-chart',
+          heightPercent: 71,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-chart', type: 'chart' }],
+        },
+        {
+          id: 'cell-bottom',
+          heightPercent: 24,
+          activeTabIndex: 0,
+          panes: [
+            { id: 'pane-positions', type: 'positions' },
+            { id: 'pane-data-log', type: 'data-log' },
+            { id: 'pane-depth', type: 'depth' },
+            { id: 'pane-pair-info', type: 'pair-info' },
+          ],
+        },
+        {
+          id: 'cell-risk',
+          heightPercent: 5,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-risk', type: 'risk' }],
+        },
+      ],
+    },
+    {
+      id: 'col-charts',
+      widthPercent: 25.2,
+      cells: [
+        {
+          id: 'cell-chart-hour',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [
+            {
+              id: 'pane-chart-hour',
+              type: 'chart',
+              overrides: { 'active-timeframe': '1h' },
+            },
+          ],
+        },
+        {
+          id: 'cell-chart-day',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [
+            {
+              id: 'pane-chart-day',
+              type: 'chart',
+              overrides: { 'active-timeframe': '1d' },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'col-market',
+      widthPercent: 10.1,
+      cells: [
+        {
+          id: 'cell-venue-ladder',
+          heightPercent: 19,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-venue-ladder', type: 'venue-ladder' }],
+        },
+        {
+          id: 'cell-orderbook',
+          heightPercent: 38,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-orderbook', type: 'orderbook' }],
+        },
+        {
+          id: 'cell-trades',
+          heightPercent: 43,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-trades', type: 'trades' }],
+        },
+      ],
+    },
+    {
+      id: 'col-trade',
+      widthPercent: 10.8,
+      cells: [
+        {
+          id: 'cell-trade',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-trade-entry', type: 'trade-entry' }],
+        },
+        {
+          id: 'cell-pulse',
+          heightPercent: 50,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-market-pulse', type: 'market-pulse' }],
+        },
+      ],
+    },
+  ],
+}
+
+/**
  * Spot Research — for a position held longer than a session. Chart over the
  * pair dossier, the pair's own news wire beside it, and a ticket above sector
  * peers.

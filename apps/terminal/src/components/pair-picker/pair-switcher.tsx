@@ -509,12 +509,7 @@ const PairSwitcherRow = memo(function PairSwitcherRow({
       onMouseEnter={() => onActivate(index)}
       onClick={() => onSelect(pair)}
     >
-      <PairLogo
-        base={pair.base}
-        quote={pair.quote}
-        assetClass={pair.assetClass}
-        size="sm"
-      />
+      <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
       {/* Both halves are bounded: a prediction's subject and its question are
           each free to be a sentence, and an unbounded one pushed the venue
           badge and the current-pair check clean out of the popover. */}

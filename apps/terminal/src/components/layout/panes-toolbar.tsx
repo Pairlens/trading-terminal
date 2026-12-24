@@ -37,6 +37,7 @@ import { useWorkspace } from '@/lib/layout/workspace-context'
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts'
 import { useKeybindingLabel } from '@/hooks/use-keybindings'
 import { ShortcutHint } from '@/components/shortcut-hints'
+import { defaultLayoutOf } from '@/lib/layout/default-layout'
 import { createGridLayout, mergeGridIntoLayout } from '@/lib/layout/presets'
 
 const FOOT =
@@ -53,7 +54,6 @@ export function PanesToolbar() {
   const { t } = useTranslation()
   const { layout, dispatch, addPane } = useLayout()
   const workspace = useWorkspace()
-  const { defaultPreset } = workspace
   const [open, setOpen] = useState(false)
   const [gridOpen, setGridOpen] = useState(false)
   // With a panel in your hand the board has the keys, not the button.
@@ -87,13 +87,19 @@ export function PanesToolbar() {
     if (hasRealPanes) {
       setResetConfirmOpen(true)
     } else {
-      dispatch({ type: 'APPLY_PRESET', layout: structuredClone(defaultPreset) })
+      dispatch({
+        type: 'APPLY_PRESET',
+        layout: structuredClone(defaultLayoutOf(workspace)),
+      })
     }
     setOpen(false)
   }
 
   const confirmReset = () => {
-    dispatch({ type: 'APPLY_PRESET', layout: structuredClone(defaultPreset) })
+    dispatch({
+      type: 'APPLY_PRESET',
+      layout: structuredClone(defaultLayoutOf(workspace)),
+    })
     setResetConfirmOpen(false)
   }
 

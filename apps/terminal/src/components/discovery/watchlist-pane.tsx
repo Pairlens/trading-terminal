@@ -67,6 +67,7 @@ import type { DragEndEvent } from '@dnd-kit/core'
 import type { Instrument } from '@pairlens/shared/instrument-types'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
+import { formatMove, moveClass, moveTone } from '@/lib/format-move'
 import { formatPrice } from '@/lib/format-price'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { entryToInstrumentRef, entryToMarketRef } from '@/lib/market-ref/entry'
@@ -731,7 +732,6 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
       {inst.assetClass === 'prediction' ? (
         <PairLogo
           base={inst.base}
-          quote={inst.quote}
           assetClass={inst.assetClass}
           market={market}
           size="sm"
@@ -766,6 +766,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
         market={market}
         pair={inst.symbol}
         className="hidden h-6 w-full @min-[17rem]/pane:block"
+        tone={moveTone(displayChange)}
         {...(ticker?.last != null ? { live: ticker.last } : {})}
       />
       <div className="flex min-w-0 items-center justify-end gap-1.5">
@@ -797,9 +798,8 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
               {market}
             </span>
             {displayChange != null && (
-              <span className={displayChange >= 0 ? 'text-up' : 'text-down'}>
-                {displayChange >= 0 ? '+' : ''}
-                {displayChange.toFixed(2)}%
+              <span className={moveClass(displayChange)}>
+                {formatMove(displayChange)}
               </span>
             )}
           </p>

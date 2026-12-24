@@ -78,6 +78,7 @@ import {
   formatPrice,
   formatTokenPrice,
 } from '@/lib/format-price'
+import { formatMove } from '@/lib/format-move'
 
 /** The one size this pane quotes. The three-size grid lives on the pool desk. */
 const IMPACT_SIZES = [10_000] as const
@@ -273,7 +274,6 @@ export function PoolDetailPane() {
             assetClass="dex"
             base={pool.baseAddress ?? pool.baseSymbol ?? pool.name}
             market={pool.market}
-            quote={quoteSymbol}
             size="sm"
           />
         </div>
@@ -546,7 +546,7 @@ function Move({ value, label }: { value: number; label: string }) {
           value > 0 ? 'text-up' : value < 0 ? 'text-down' : undefined,
         )}
       >
-        {signedPct(value)}
+        {formatMove(value)}
       </Figure>
       <Caption>{label}</Caption>
     </span>
@@ -581,11 +581,6 @@ function Sides({ buyUsd, sellUsd }: { buyUsd: number; sellUsd: number }) {
       <span className="text-down">{formatCompactUsd(sellUsd)}</span>
     </>
   )
-}
-
-/** `+7.03%` / `-1.20%`, the sign always drawn so the two moves line up. */
-function signedPct(value: number): string {
-  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
 }
 
 /** A label/value row that renders a dash only for a value we asked for. */

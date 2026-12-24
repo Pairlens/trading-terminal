@@ -5788,8 +5788,7 @@
     "failed": "Nie udało się załadować mapy cieplnej",
     "noData": "Brak dostępnych danych",
     "tryLater": "Spróbuj ponownie później",
-    "willAppear": "Tutaj pojawią się dane mapy cieplnej",
-    "volume": "Wolumen"
+    "willAppear": "Tutaj pojawią się dane mapy cieplnej"
   },
   "news": {
     "title": "Wiadomości",

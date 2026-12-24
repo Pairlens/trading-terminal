@@ -91,7 +91,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     (state: TerminalLayout, action: LayoutAction) =>
       layoutReducer(state, action, registry.getDefinitions(), workspace),
     null,
-    () => loadLayout(workspace.storageKey, workspace.defaultPreset),
+    () => loadLayout(workspace),
   )
 
   // Pre-action layout for analytics lookups inside the stable dispatch

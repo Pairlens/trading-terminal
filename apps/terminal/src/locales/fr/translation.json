@@ -5676,8 +5676,7 @@
     "failed": "Échec du chargement de la carte thermique",
     "noData": "Aucune donnée disponible",
     "tryLater": "Réessayez plus tard",
-    "willAppear": "Les données de la carte thermique apparaîtront ici",
-    "volume": "Volume"
+    "willAppear": "Les données de la carte thermique apparaîtront ici"
   },
   "news": {
     "title": "Actualités",

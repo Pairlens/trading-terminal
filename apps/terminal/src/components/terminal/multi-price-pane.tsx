@@ -52,6 +52,7 @@ import { useSwitchVenue } from '@/hooks/use-switch-venue'
 import { DesktopDownloadDialog } from '@/components/feedback/desktop-download-dialog'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PANE_COLUMN_HEADER } from '@/components/panes/pane-primitives'
+import { formatMove, moveClass } from '@/lib/format-move'
 
 type SortMode = 'price' | 'venue'
 
@@ -561,16 +562,10 @@ const VenueRow = memo(function VenueRow({
       <span
         className={cn(
           'hidden justify-self-end font-mono tabular-nums @min-[24rem]/pane:inline',
-          quote.change24h == null
-            ? 'text-muted-foreground/40'
-            : quote.change24h >= 0
-              ? 'text-up'
-              : 'text-down',
+          moveClass(quote.change24h ?? 0),
         )}
       >
-        {quote.change24h == null
-          ? '—'
-          : `${quote.change24h >= 0 ? '+' : ''}${quote.change24h.toFixed(2)}%`}
+        {quote.change24h == null ? '--' : formatMove(quote.change24h)}
       </span>
     </button>
   )

@@ -239,12 +239,7 @@ const PairResultItem = memo(function PairResultItem({
         className="flex w-full cursor-pointer items-start gap-2.5 rounded-chip px-2 py-1.5 text-left transition-colors outline-none hover:bg-raised focus-visible:bg-raised"
         onClick={select}
       >
-        <PairLogo
-          base={pair.base}
-          quote={pair.quote}
-          assetClass={pair.assetClass}
-          size="sm"
-        />
+        <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm leading-5">
             {predictionQuestionOf(pair)}
@@ -266,12 +261,7 @@ const PairResultItem = memo(function PairResultItem({
       className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-chip px-2 text-left transition-colors outline-none hover:bg-raised focus-visible:bg-raised"
       onClick={select}
     >
-      <PairLogo
-        base={pair.base}
-        quote={pair.quote}
-        assetClass={pair.assetClass}
-        size="sm"
-      />
+      <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
       <PairSymbol
         symbol={pair.symbol}
         assetClass={pair.assetClass}
