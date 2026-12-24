@@ -13,9 +13,7 @@ import type {
 import type { ReactNode } from 'react'
 import type { Look } from './look'
 
-export type ChartOptions = Partial<
-  Omit<FastFinancialChartProps, 'series' | 'theme'>
->
+export type ChartOptions = Partial<Omit<FastFinancialChartProps, 'series'>>
 
 /** Below this a chart shows fewer bars, and a finger scrolls the page. */
 export const isSmall = () => window.innerWidth < 861
@@ -49,6 +47,8 @@ function layers(host: HTMLElement) {
   // These two only show something. The pointer belongs to the layers that listen.
   elements.gridCanvas.style.pointerEvents = 'none'
   elements.overlayCanvas.style.pointerEvents = 'none'
+  // For a chart that paints its own candles over them.
+  elements.mainCanvas.dataset.candles = ''
   host.append(box)
   return elements
 }

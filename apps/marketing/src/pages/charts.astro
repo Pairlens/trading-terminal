@@ -4,6 +4,7 @@
 // Fast Financial Charts, the MIT library under the terminal's charts. Every
 // chart on the page is the published package, running.
 import '@/styles/pages/charts.css'
+import '@/styles/pages/wardrobe.css'
 import '@/styles/desk.css'
 import {
   Answer,
@@ -20,11 +21,11 @@ import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
 import PlayingClip from '@/components/PlayingClip'
-import ChartBench from '@/components/charts/ChartBench'
 import Examples from '@/components/charts/Examples'
 import Install from '@/components/charts/Install'
-import Outfits from '@/components/charts/Outfits'
+import Playground from '@/components/charts/play/Playground'
 import Rate from '@/components/charts/Rate'
+import Wardrobe from '@/components/charts/wardrobe/Wardrobe'
 import { BOX } from '@/components/charts/box'
 import { PACKAGE } from '@/components/charts/examples'
 import { SITE } from '@/lib/site'
@@ -69,6 +70,23 @@ const PROMISES = [
   jsonLd={jsonLd}
   themeColor="#40c786"
 >
+  <noscript>
+    {/* Without a script nothing grows, so the demo needs no road for it. */}
+    <style is:inline>
+      .charts-road,
+      .charts-stage {
+        height: auto !important;
+      }
+      .charts-stage,
+      .charts-bench {
+        position: relative !important;
+      }
+      .charts-bench {
+        right: 0 !important;
+        left: 0 !important;
+      }
+    </style>
+  </noscript>
   <main class="charts-page">
     <Ground on="green">
       <SiteHeader />
@@ -91,14 +109,11 @@ const PROMISES = [
             >
           </div>
         </div>
-        <ChartBench client:load />
       </div>
+      <Playground client:load />
     </Ground>
 
-    <Ground on="page" band aria-labelledby="look">
-      <Answer id="look" question="Will it match my app?">It has no look.</Answer>
-      <Outfits client:visible={{ rootMargin: '300px' }} />
-    </Ground>
+    <Wardrobe client:visible={{ rootMargin: '300px' }} />
 
     <Ground on="cream" band aria-labelledby="start">
       <Answer id="start" question="How do I start?">Two steps.</Answer>

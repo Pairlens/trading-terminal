@@ -1,17 +1,22 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// What is on the bench at the top of /charts: nine of the drawing tools, four of
-// the indicators and all sixteen chart types.
-import { COLOR } from './look'
+// What is on the bench at the top of /charts before it grows: nine of the
+// drawing tools, four of the indicators and all sixteen chart types. The rest of
+// it is in ./play.
+import { ALL_DRAWINGS } from './play/drawings'
+import { inkOf } from './play/indicators'
+import { HOUSE } from './look'
 import { SERIES } from './market'
 import type {
   ChartBar,
   ChartType,
   DrawingObject,
+  DrawingStyleDefaults,
   DrawingToolType,
-  IndicatorInstanceInput,
 } from '@pairlens/fast-financial-charts'
 import type { Hue } from '@pairlens/design-system/classes'
+import type { Look } from './look'
+import type { Worn } from './play/indicators'
 
 export interface Tool {
   id: DrawingToolType
@@ -108,74 +113,20 @@ export const TIMELESS: Partial<Record<ChartType, number>> = {
   pointFigure: 10,
 }
 
-export type IndicatorKey = 'ema' | 'bands' | 'rsi' | 'volume'
-
-export const INDICATORS: ReadonlyArray<{
-  key: IndicatorKey
-  name: string
-  hue: Hue
-  spec: IndicatorInstanceInput
-}> = [
-  {
-    key: 'ema',
-    name: 'EMA 21',
-    hue: 'gold',
-    spec: {
-      id: 'ema',
-      type: 'EMA',
-      seriesId: SERIES,
-      params: { period: 21 },
-      pane: 'overlay',
-      color: COLOR.gold,
-    },
-  },
-  {
-    key: 'bands',
-    name: 'Bollinger',
-    hue: 'cyan',
-    spec: {
-      id: 'bands',
-      type: 'BollingerBands',
-      seriesId: SERIES,
-      params: { period: 20, stdDev: 2 },
-      pane: 'overlay',
-      color: COLOR.cyan,
-    },
-  },
-  {
-    key: 'rsi',
-    name: 'RSI',
-    hue: 'magenta',
-    spec: {
-      id: 'rsi',
-      type: 'RSI',
-      seriesId: SERIES,
-      params: { period: 14 },
-      pane: 'separate',
-      color: COLOR.magenta,
-    },
-  },
-  {
-    key: 'volume',
-    name: 'Volume',
-    hue: 'green',
-    spec: {
-      id: 'volume',
-      type: 'Volume',
-      seriesId: SERIES,
-      pane: 'separate',
-      color: COLOR.green,
-    },
-  },
+/** The four indicators with a button of their own over the chart. */
+export const SHORTCUTS: ReadonlyArray<{ name: string; hue: Hue; one: Worn }> = [
+  { name: 'EMA 21', hue: 'gold', one: { type: 'EMA', ink: 0 } },
+  { name: 'Bollinger', hue: 'cyan', one: { type: 'BollingerBands', ink: 1 } },
+  { name: 'RSI', hue: 'magenta', one: { type: 'RSI', ink: 2 } },
+  { name: 'Volume', hue: 'green', one: { type: 'Volume', ink: 6 } },
 ]
-
-export const indicator = (key: IndicatorKey): IndicatorInstanceInput =>
-  INDICATORS.find((one) => one.key === key)!.spec
 
 const lowest = (bars: Array<ChartBar>) =>
   bars.reduce((a, b) => (b.low < a.low ? b : a))
 const highest = (bars: Array<ChartBar>) =>
   bars.reduce((a, b) => (b.high > a.high ? b : a))
+
+export const FIRST_DRAWINGS = ['trend', 'level', 'swing']
 
 /** The three drawings it opens with: a trend line under the two last lows, a
  * level on the last high, and a Fibonacci over the swing before it. */
@@ -195,7 +146,7 @@ export function firstDrawings(bars: Array<ChartBar>): Array<DrawingObject> {
         { ts: lastLow.ts, price: lastLow.low },
       ],
       extend: 'right',
-      color: COLOR.green,
+      color: drawnWith('line', HOUSE),
       lineWidth: 2,
       visible: true,
     },
@@ -204,7 +155,7 @@ export function firstDrawings(bars: Array<ChartBar>): Array<DrawingObject> {
       type: 'hline',
       seriesId: SERIES,
       price: highest(after).high,
-      color: COLOR.red,
+      color: drawnWith('hline', HOUSE),
       lineWidth: 2,
       visible: true,
     },
@@ -217,20 +168,36 @@ export function firstDrawings(bars: Array<ChartBar>): Array<DrawingObject> {
         { ts: high.ts, price: high.high },
       ],
       levels: [0, 0.382, 0.618, 1],
-      color: COLOR.magenta,
+      color: drawnWith('fibonacci', HOUSE),
       lineWidth: 1,
       visible: true,
     },
   ]
 }
 
-const styled = (color: string) => ({ color, lineWidth: 2 })
-export const DRAWN_IN = {
-  line: styled(COLOR.green),
-  hline: styled(COLOR.red),
-  fibonacci: styled(COLOR.magenta),
-  rectangle: styled(COLOR.cyan),
-  brush: styled(COLOR.white),
-  arrow: styled(COLOR.white),
-  measure: styled(COLOR.white),
+/** Which ink of the look each tool draws in. */
+const INKS: Partial<Record<DrawingToolType, number>> = {
+  line: 6,
+  hline: 7,
+  fibonacci: 2,
+  rectangle: 1,
+  brush: 5,
+  arrow: 5,
+  measure: 5,
+  text: 5,
+  callout: 5,
+  'long-position': 6,
+  'short-position': 7,
+  'gann-fan': 4,
+  'elliott-wave': 0,
 }
+export const drawnWith = (tool: DrawingToolType, look: Look) =>
+  inkOf(look, INKS[tool] ?? 0)
+
+export const drawnIn = (look: Look): DrawingStyleDefaults =>
+  Object.fromEntries(
+    ALL_DRAWINGS.map(({ tool }) => [
+      tool,
+      { color: drawnWith(tool, look), lineWidth: 2 },
+    ]),
+  )

@@ -1,0 +1,600 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The section of /charts that wears whatever its chart does. The colours and the
+   letters are on the section itself: components/charts/wardrobe/Wardrobe.tsx. */
+@layer page {
+  .wardrobe-stage {
+    position: relative;
+  }
+  .wardrobe {
+    --ground-main: var(--foreground);
+    --ground-main-text: var(--card);
+    --ground-bubble: var(--foreground);
+    --ground-bubble-text: var(--card);
+    --ground-second: var(--raised);
+    /* What the controls stand on, so whatever is behind the chart never makes
+       them hard to read. */
+    --shelf: color-mix(in oklab, var(--foreground) 9%, var(--card));
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .wardrobe[data-old] {
+    position: absolute;
+    inset: 0;
+  }
+  .wardrobe:is([data-old], [data-pouring]),
+  .wardrobe:is([data-old], [data-pouring]) * {
+    transition: none !important;
+  }
+  .wardrobe-stage:has(> .charts-ring) {
+    overflow: hidden;
+  }
+  .wardrobe .pds-answer {
+    font-family: var(--letters);
+    font-size: calc(clamp(40px, 14.4vw, 162px) * var(--title));
+    font-weight: var(--weight);
+    /* As high with all of the letters, or the page would jump. */
+    line-height: clamp(38px, 13vw, 146px);
+    letter-spacing: var(--track);
+    white-space: nowrap;
+  }
+
+  /* ── Behind it all ── */
+  .wardrobe-behind {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+  }
+  .wardrobe-behind > i {
+    position: absolute;
+    inset: 0;
+  }
+  .wardrobe-behind > i[data-drifts] {
+    animation: wardrobe-drift linear infinite;
+  }
+  .wardrobe[data-still] .wardrobe-behind > i,
+  .wardrobe-tile .wardrobe-behind > i {
+    animation-play-state: paused;
+  }
+  @keyframes wardrobe-drift {
+    to {
+      transform: translate(var(--x), var(--y));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wardrobe-behind > i[data-drifts] {
+      animation: none;
+    }
+  }
+
+  .wardrobe-lead {
+    max-width: 660px;
+    margin: 0 0 30px;
+    font: 500 20px / 1.45 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── The rail ── */
+  .wardrobe-rail {
+    display: flex;
+    height: 92px;
+    border-radius: var(--radius-tile);
+    cursor: grab;
+    outline-offset: 5px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .wardrobe-rail:active {
+    cursor: grabbing;
+  }
+  .wardrobe-slice {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    transition:
+      flex-grow var(--time-switch) var(--ease-settle),
+      transform var(--time-switch) var(--ease-settle),
+      border-radius var(--time-switch) var(--ease-settle);
+  }
+  .wardrobe-slice:first-child {
+    border-radius: var(--radius-tile) 0 0 var(--radius-tile);
+  }
+  .wardrobe-slice:last-child {
+    border-radius: 0 var(--radius-tile) var(--radius-tile) 0;
+  }
+  .wardrobe-slice > canvas {
+    flex: none;
+    width: 28px;
+    height: 48px;
+    margin: 0 auto;
+  }
+  /* The chosen one has room for more of them. */
+  .wardrobe-slice > canvas + canvas {
+    position: absolute;
+    top: 14px;
+    left: calc(50% - 58px);
+    width: 116px;
+    height: 64px;
+    opacity: 0;
+  }
+  .wardrobe-slice-chosen {
+    z-index: 1;
+    flex-grow: 4.6;
+    border-radius: var(--radius-tile) !important;
+    /* It lies on the others, on a page of its own colour. */
+    box-shadow: 0 0 0 4px var(--foreground);
+    transform: scaleY(1.12);
+  }
+  .wardrobe-slice > canvas {
+    transition: opacity var(--time-press);
+  }
+  .wardrobe-slice-chosen > canvas {
+    opacity: 0;
+  }
+  .wardrobe-slice-chosen > canvas + canvas {
+    opacity: 1;
+    transition-delay: 0.1s;
+  }
+  @media (hover: hover) {
+    .wardrobe-slice:not(.wardrobe-slice-chosen):hover {
+      flex-grow: 1.9;
+    }
+  }
+  .wardrobe-rail[data-seen] > .wardrobe-slice:not(.wardrobe-slice-chosen) {
+    animation: wardrobe-ripple 0.5s var(--ease-settle)
+      calc(0.2s + var(--at) * 26ms);
+  }
+  @keyframes wardrobe-ripple {
+    40% {
+      transform: translateY(-14px);
+    }
+  }
+  .wardrobe-rack > p {
+    display: flex;
+    justify-content: space-between;
+    margin: 16px 0 0;
+    color: var(--ground-quiet);
+    font: 500 17px / 1.2 var(--font-text);
+  }
+
+  /* ── What it is called ── */
+  .wardrobe-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 22px 0 6px;
+  }
+  .wardrobe-name > p {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    min-width: 0;
+    height: 84px;
+    margin: 0;
+    container-type: inline-size;
+  }
+  .wardrobe-name strong {
+    height: 54px;
+    overflow: hidden;
+    font: var(--weight)
+      calc(min(46px, 172cqw / max(12, var(--long))) * var(--size)) / 54px
+      var(--letters);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .wardrobe-name span {
+    color: var(--ground-quiet);
+    font: 500 17px / 1.3 var(--font-text);
+  }
+  .wardrobe-name > div {
+    display: flex;
+    flex: none;
+    gap: 8px;
+  }
+  .wardrobe-back svg {
+    transform: rotate(-90deg);
+  }
+  .wardrobe-on svg {
+    transform: rotate(90deg);
+  }
+
+  /* ── The chart ── */
+  .wardrobe-chart {
+    height: clamp(300px, 44vh, 520px);
+    /* The names of the prices end where the page does. */
+    margin-right: -14px;
+  }
+  .wardrobe-chart > canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .wardrobe-chart > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--ground-quiet);
+    font: 500 15px / 1.3 var(--font-text);
+    pointer-events: none;
+  }
+
+  /* What the library draws them with stays out of it. */
+  .wardrobe-chart[data-own] [data-candles] {
+    opacity: 0;
+  }
+
+  /* ── The bench ── */
+  .wardrobe-make {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin: 24px 0 16px;
+  }
+  .wardrobe-make > h3 {
+    margin: 0;
+    font: var(--weight) calc(34px * var(--size)) / 48px var(--letters);
+    letter-spacing: -0.02em;
+  }
+  .wardrobe-again {
+    order: -1;
+    transition:
+      opacity var(--time-switch),
+      transform var(--time-switch) var(--ease-settle),
+      visibility var(--time-switch);
+  }
+  .wardrobe-again[data-gone] {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  .wardrobe-bench {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr)
+      minmax(0, 1fr);
+    gap: var(--space-tile);
+  }
+  .wardrobe-bench > section {
+    min-width: 0;
+    padding: 16px 18px 18px;
+    border-radius: var(--radius-tile);
+    background: var(--shelf);
+  }
+  .wardrobe-bench h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+    font: 700 17px / 1.2 var(--font-text);
+    white-space: nowrap;
+  }
+  .wardrobe-bench h3 > span {
+    overflow: hidden;
+    color: var(--ground-quiet);
+    font-weight: 500;
+    text-overflow: ellipsis;
+  }
+  .wardrobe-bench .wardrobe-tiles + h3 {
+    margin-top: 18px;
+  }
+  .wardrobe-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 7px;
+  }
+  .wardrobe-tiles-behind {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wardrobe-tiles-letters {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .wardrobe-tile {
+    position: relative;
+    display: grid;
+    height: 52px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-chip-small);
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+    isolation: isolate;
+    place-items: center;
+    transition:
+      transform var(--time-press),
+      box-shadow var(--time-press);
+  }
+  .wardrobe-tile[aria-pressed='true'] {
+    box-shadow: 0 0 0 3px var(--foreground);
+  }
+  .wardrobe-tile:active {
+    transform: scale(0.94);
+  }
+  @media (hover: hover) {
+    .wardrobe-tile:hover:not([aria-pressed='true']) {
+      box-shadow: 0 0 0 2px var(--ground-quiet);
+    }
+  }
+  .wardrobe-tile > canvas {
+    width: 34px;
+    height: 40px;
+  }
+  .wardrobe-tile > b {
+    font-weight: 500;
+  }
+  /* Small enough to see what they are. */
+  .wardrobe-tile > .wardrobe-behind {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 167%;
+    height: 167%;
+    transform: scale(0.6);
+    transform-origin: 0 0;
+  }
+  .wardrobe-lines {
+    --a: linear-gradient(var(--ground-quiet) 0 0);
+    width: 30px;
+    height: 30px;
+  }
+  .wardrobe-lines:is([data-grid='across'], [data-grid='both']) {
+    background: repeating-linear-gradient(
+      transparent 0 8px,
+      var(--ground-quiet) 8px 10px
+    );
+  }
+  .wardrobe-lines[data-grid='both'] {
+    background:
+      repeating-linear-gradient(
+        transparent 0 8px,
+        var(--ground-quiet) 8px 10px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 8px,
+        var(--ground-quiet) 8px 10px
+      );
+  }
+  .wardrobe-lines[data-grid='tight'] {
+    background:
+      repeating-linear-gradient(transparent 0 4px, var(--ground-quiet) 4px 5px),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 4px,
+        var(--ground-quiet) 4px 5px
+      );
+  }
+  .wardrobe-lines[data-grid='none'] {
+    height: 2px;
+    background: var(--ground-quiet);
+    transform: rotate(-45deg);
+  }
+
+  .wardrobe-paints {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px 7px;
+    margin-bottom: 14px;
+  }
+  .wardrobe-paints > label {
+    display: grid;
+    grid-column: span 3;
+    gap: 4px;
+    font: 500 15px / 1.2 var(--font-text);
+    cursor: pointer;
+  }
+  .wardrobe-paints > label:nth-child(n + 3) {
+    grid-column: span 2;
+  }
+  .wardrobe-paints input {
+    width: 100%;
+    height: 54px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--ground-quiet);
+    border-radius: var(--radius-chip-small);
+    background: none;
+    cursor: pointer;
+  }
+  .wardrobe-paints input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .wardrobe-paints input::-webkit-color-swatch {
+    border: 0;
+  }
+  .wardrobe-paints input::-moz-color-swatch {
+    border: 0;
+  }
+  .wardrobe-dials {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px;
+    height: 56px;
+    margin-top: 10px;
+  }
+  .wardrobe-slide,
+  .wardrobe-face {
+    display: grid;
+    font: 500 15px / 1.2 var(--font-text);
+  }
+  .wardrobe-slide > input:disabled {
+    cursor: default;
+  }
+  .wardrobe-slide:has(> :disabled) {
+    opacity: 0.38;
+  }
+  .wardrobe-hue > input::-webkit-slider-runnable-track {
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(
+      90deg in hsl longer hue,
+      hsl(0 80% 58%),
+      hsl(359 80% 58%)
+    );
+  }
+  .wardrobe-hue > input::-moz-range-track {
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(
+      90deg in hsl longer hue,
+      hsl(0 80% 58%),
+      hsl(359 80% 58%)
+    );
+  }
+  .wardrobe-hue > input::-webkit-slider-thumb {
+    margin-top: -5px;
+    box-shadow: 0 0 0 3px var(--shelf);
+  }
+  .wardrobe-hue > input::-moz-range-thumb {
+    box-shadow: 0 0 0 3px var(--shelf);
+  }
+  .wardrobe-face {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  .wardrobe-face > input {
+    width: 100%;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-chip-small);
+    background: var(--card);
+    color: inherit;
+    font-size: 24px;
+    text-align: center;
+  }
+  .wardrobe-dials > button {
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-chip-small);
+    background: var(--raised);
+    color: inherit;
+    font: 600 15px / 1 var(--font-text);
+    cursor: pointer;
+  }
+
+  @media (max-width: 1180px) {
+    .wardrobe-bench {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    .wardrobe-lead {
+      margin-bottom: 26px;
+      font-size: 18px;
+    }
+    .wardrobe-rail {
+      height: 72px;
+    }
+    .wardrobe-slice > canvas {
+      display: none;
+    }
+    .wardrobe-slice > canvas + canvas {
+      top: 8px;
+      left: calc(50% - 42px);
+      display: block;
+      width: 84px;
+      height: 56px;
+    }
+    .wardrobe-slice-chosen {
+      flex: none;
+      width: 104px;
+    }
+    .wardrobe-rack > p {
+      font-size: 15px;
+    }
+    .wardrobe-name {
+      gap: 10px;
+      margin: 12px 0 2px;
+    }
+    .wardrobe-name > p {
+      height: 66px;
+    }
+    .wardrobe-name strong {
+      height: 38px;
+      font-size: calc(min(30px, 172cqw / max(10, var(--long))) * var(--size));
+      line-height: 38px;
+    }
+    .wardrobe-name span {
+      font-size: 15px;
+    }
+    .wardrobe-name .pds-round {
+      width: 48px;
+      height: 48px;
+    }
+    .wardrobe-chart {
+      height: 262px;
+    }
+    /* The cards are next to the chart they change, "Start over" is next to the
+       heading, where it takes no room, and the two buttons are under it all. */
+    .wardrobe {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .wardrobe > :not(.wardrobe-behind) {
+      grid-column: 1 / -1;
+    }
+    .wardrobe-make,
+    .wardrobe-make > .pds-row {
+      display: contents;
+    }
+    .wardrobe-make > h3 {
+      align-self: center;
+      margin: 0;
+      font-size: calc(28px * var(--size));
+      line-height: 40px;
+    }
+    .wardrobe-again {
+      margin: 8px 0 4px;
+    }
+    .wardrobe-bench {
+      order: 1;
+    }
+    .wardrobe-make .pds-button:not(.wardrobe-again) {
+      order: 2;
+      margin-top: 12px;
+      padding-inline: 14px;
+    }
+    .wardrobe-make .pds-button:not(.wardrobe-again, .pds-button-second) {
+      justify-self: end;
+      width: 100%;
+      max-width: 280px;
+    }
+    .wardrobe-make .pds-button-second:not(.wardrobe-again) {
+      margin-left: 8px;
+    }
+    /* One card at a time, next to each other, so the chart stays in sight. */
+    .wardrobe-bench {
+      display: flex;
+      margin: 0 calc(-1 * var(--space-gutter));
+      padding: 4px var(--space-gutter);
+      overflow-x: auto;
+      scroll-padding: 0 var(--space-gutter);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .wardrobe-bench > section {
+      flex: none;
+      width: min(86vw, 380px);
+      scroll-snap-align: start;
+    }
+  }
+}

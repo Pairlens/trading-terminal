@@ -17,7 +17,7 @@ const WITH_REACT: ReadonlyArray<Example> = [
   {
     file: 'minimal.tsx',
     runs: 'minimal',
-    note: 'One component and your bars. That is a working chart, with zoom, crosshair and axes.',
+    note: 'One component, your bars and a height. That is a working chart, with zoom, crosshair and axes.',
     code: `import { FastFinancialChart }
   from '@pairlens/fast-financial-charts/react'
 
@@ -26,6 +26,7 @@ export function Minimal({ bars }) {
     <FastFinancialChart
       series={[{ id: 'BTC-USD', bars }]}
       timeframe="1m"
+      style={{ height: 420 }}
     />
   )
 }`,

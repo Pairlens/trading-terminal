@@ -1,3 +1,18 @@
+diff --git a/dist/cjs/core/engine/chart-engine.js b/dist/cjs/core/engine/chart-engine.js
+index 51ce453868bee8612718bf7f32c46444d627ffe9..9acc6615afe2a869a9b0d94cb6c959918dec03db 100644
+--- a/dist/cjs/core/engine/chart-engine.js
++++ b/dist/cjs/core/engine/chart-engine.js
+@@ -469,6 +469,10 @@ class ChartEngine {
+     setupResizeObserver() {
+         this.resizeObserver = new ResizeObserver(() => {
+             this.resize();
++            // Sizing a canvas empties it, and this runs after the frame's
++            // callbacks. Paint here, or a chart blinks for as long as its box
++            // is being resized.
++            this.renderFrame();
+         });
+         this.resizeObserver.observe(this.elements.container);
+     }
 diff --git a/dist/cjs/core/engine/chart-store.js b/dist/cjs/core/engine/chart-store.js
 --- a/dist/cjs/core/engine/chart-store.js
 +++ b/dist/cjs/core/engine/chart-store.js
@@ -347,6 +362,21 @@ diff --git a/dist/cjs/types/theme.d.ts b/dist/cjs/types/theme.d.ts
      fontSizeAxis: number;
      fontSizeHud: number;
      menuZ: number;
+diff --git a/dist/esm/core/engine/chart-engine.js b/dist/esm/core/engine/chart-engine.js
+index efb52749a77203e9b7660d84f15375f283189383..d389a8dc10a3298699e7ab7ded446b454eb25c0a 100644
+--- a/dist/esm/core/engine/chart-engine.js
++++ b/dist/esm/core/engine/chart-engine.js
+@@ -466,6 +466,10 @@ export class ChartEngine {
+     setupResizeObserver() {
+         this.resizeObserver = new ResizeObserver(() => {
+             this.resize();
++            // Sizing a canvas empties it, and this runs after the frame's
++            // callbacks. Paint here, or a chart blinks for as long as its box
++            // is being resized.
++            this.renderFrame();
+         });
+         this.resizeObserver.observe(this.elements.container);
+     }
 diff --git a/dist/esm/core/engine/chart-store.js b/dist/esm/core/engine/chart-store.js
 --- a/dist/esm/core/engine/chart-store.js
 +++ b/dist/esm/core/engine/chart-store.js

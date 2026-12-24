@@ -46,6 +46,20 @@ A scroll is a hand too. The receipt comes out of its printer as fast as the page
 
 The top bar is the other thing a scroll moves, on every screen. It leaves with the page, slides back in as soon as the reader scrolls up a little, and slides out when they go on. The main button of the site is in it, so the way into the terminal is never more than a small scroll away. On Home that button also stands next to the first words. It is one button for the reader: when the hero comes back into sight it flies out of the bar into its place there, instead of one disappearing and another being there already. Whatever sticks to the top of a page adds `var(--bar-back)` to its `top`, so the bar never covers it.
 
+One thing on the site takes over the whole window: the demo on /charts. It is a card in the first screen, grows with the scroll until it is the window, and folds back into a card further down, still wearing what the reader put on it. What makes that feel good, for the next thing that wants to do it:
+
+- It changes size for real. A picture that is scaled up has blurry words and fat lines, and the reader sees the swap to the real thing. A chart shows more of the past instead, with candles of the same size.
+- It goes where the scroll says, with a lag of a few hundredths of a second, so a mouse wheel does not make it stutter. It never holds the scroll: the page moves on with every turn of the wheel and every finger, wherever they are.
+- What only fits in the big size comes in when it is nearly there, and has left before it is a card again. Until then it is `inert`.
+- The way out is as visible as the way in. When the window is full, nothing else on the screen says that the page goes on, so a sign springs in from the bottom right corner: "Keep scrolling", what comes next, and a ring that fills with every bit of scrolling. Its arrow nods three times and then holds still. On a phone it is only the ring, at the end of the last row.
+- For a reader who asked for less motion, and without scripts, there is nothing to scroll through.
+
+The arithmetic is in `apps/marketing/src/components/charts/play/stage.ts`, and `useStage.ts` moves the box. Only one of these on the site.
+
+A change of clothes starts at the button that was pressed: the new look pours out of it over the old one, with an edge in the colour of its text (`wash.ts`). A change of data goes from left to right, the way a chart is read.
+
+The section under it wears whatever its chart wears: the ground, the letters, what is behind the candles. Along its rail the looks follow the finger at once, with no animation in between, and a press pours the new one out of where the finger is. Nothing changes size with the letters, so the page never jumps.
+
 ## What is moved by hand
 
 A tile or a pane that is picked up shrinks into the hand, leans a little with the movement, and hangs from the spot where it was grabbed. The rest goes dark. A solid iris gap shows where it will land, at its final size, and the tile that was there slides out of the way with `--ease-settle` at once, before anything is let go. Letting go lands it with `--ease-drop` and the tiles around it give a small nudge. Escape sends everything back.

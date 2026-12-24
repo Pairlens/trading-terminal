@@ -7,10 +7,10 @@ import { useState } from 'react'
 import { LiveChart } from './LiveChart'
 import { ScriptCode } from './ScriptCode'
 import { StillChart } from './StillChart'
-import { indicator } from './bench'
 import { EXAMPLES } from './examples'
 import { COLOR, HOUSE } from './look'
 import { MINUTE, SERIES, last } from './market'
+import { instanceOf } from './play/indicators'
 import type { ChartEngine } from '@pairlens/fast-financial-charts'
 import type { Runs, Way } from './examples'
 import { track } from '@/scripts/analytics-events'
@@ -147,7 +147,10 @@ export default function Examples() {
               options={{
                 indicators:
                   example.runs === 'indicators'
-                    ? [indicator('ema'), indicator('rsi')]
+                    ? [
+                        instanceOf({ type: 'EMA', ink: 0 }, HOUSE),
+                        instanceOf({ type: 'RSI', ink: 2 }, HOUSE),
+                      ]
                     : [],
                 defaultViewport: { type: 'last-bars', bars: 80 },
               }}
