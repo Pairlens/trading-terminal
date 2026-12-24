@@ -47,13 +47,9 @@ function resolveCssColor(token: string): string | null {
  *
  * `card` is the workspace board: a chart pane sits directly on its column's
  * `--card` with nothing between them. `background` is the app ground, for a
- * chart that runs full-bleed on it (the indicator workbench's preview).
- * `palette` opts out and keeps whatever the theme's own chart block says: the
- * phone paints its shell FROM this value rather than the other way round, so
- * its plot and its chrome already agree and deriving a surface would only
- * move both.
+ * chart that runs full-bleed on it: the phone's.
  */
-export type ChartSurface = 'card' | 'background' | 'palette'
+export type ChartSurface = 'card' | 'background'
 
 export function usePairlensChartTheme(
   surface: ChartSurface = 'card',
@@ -79,8 +75,7 @@ export function usePairlensChartTheme(
     // text, HUD — and give up the two surface values, which then follow
     // whatever they are sitting on, across all 18 themes and both modes, with
     // nothing to re-tune per theme.
-    const ground =
-      surface === 'palette' ? null : resolveCssColor(`--${surface}`)
+    const ground = resolveCssColor(`--${surface}`)
     const up = o?.upCandle ?? (isDark ? '#40c786' : '#008c53')
     const down = o?.downCandle ?? (isDark ? '#e94f55' : '#cc2631')
     const quiet = isDark ? '#a29c94' : '#8a8378'

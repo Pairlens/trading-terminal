@@ -1,30 +1,14 @@
 # Moving over
 
-The marketing site goes first, because its pages are designed. The terminal follows once its screens are: web, desktop and phone together. All of it happens on the `redesign` branch and reaches `main`, and so everybody, in one go.
-
-`@pairlens/ui` stays until the last surface has moved. Until then:
-
-- A fix to the product goes to `main` as always, and `main` is merged into `redesign` often.
-- Work on the new look goes to `redesign`, by pull request.
-- Do not restyle the old package to look like the new one.
+The site moved first and the terminal after it: web, desktop and phone together. All of it happens on the `redesign` branch and reaches `main`, and so everybody, in one go. Until that day a fix to the product goes to `main` as always, and `main` is merged into `redesign` often, with a merge commit.
 
 ## The site
 
-One page at a time, each one whole: its layout stops importing `@pairlens/ui/styles.css` and imports `site.css`. Every page keeps the legal text, word for word.
-
-The header, the legal footer and the launch block are here. What belongs to one page only, such as the date slider of Charts, stays in `apps/marketing`.
+Every page imports `site.css` and none imports `@pairlens/ui`. The header, the legal footer and the launch block are here. What belongs to one page only, such as the date slider of Charts, stays in `apps/marketing`. Every page keeps the legal text, word for word.
 
 ## The terminal
 
-Six steps. Each one finishes a whole layer, so it can be reviewed by itself.
-
-1. **Tokens.** Import `terminal.css` and take the asset-class colours out of `packages/ui/src/styles.css`. Point coloured labels and icons at the `-text` versions, and `bg-muted/40` wells at `bg-well`. Repair `--primary-foreground` in the nine themes that [docs/terminal.md](terminal.md) lists. `--font-serif` holds a sans face: rename it to `--font-display`.
-2. **Primitives.** Buttons get their press and chips their fill. Menus, dialogs, tables and the other shadcn parts move into this package.
-3. **Loud surfaces.** This is where the product starts to look like the site.
-   The logo is there already: today it is in the bar of Discovery. Its place in the designs is the top of the rail, on every page: `<Logo glasses peek="rest" asset={…} />`, with the class of what is on screen, and with no `asset` on a page that has none.
-4. **Medium surfaces.**
-5. **Boards.** Take away outlines, small capitals and shadows, and fill the asset badges. Change nothing about size or position.
-6. **Phone.** The tokens arrive by themselves. Then its onboarding, its empty tabs and the assistant.
+`@pairlens/ui` stayed, restyled in place. Its components keep their names and their Base UI insides; its old class names point at the new colours, so `bg-muted` is the well and `text-muted-foreground` the quiet text, and nothing had to be renamed in a thousand files. New code uses the names in [In the terminal](terminal.md). What is the terminal's own (the board, the phone's stage, the order button, the flow canvas) lives with it in `apps/terminal`; the root `CLAUDE.md` says where, under "Board and page chrome".
 
 ### Asset colours change meaning
 
@@ -36,16 +20,17 @@ Four classes change hue: perps from iris to orange, on-chain from magenta to iri
 
 ### From old to new
 
-| Today                                                             | Becomes                                                                           |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `font-serif` headings                                             | `type.answer` when loud, `type.title` when medium                                 |
-| Small mono capitals above a heading                               | A bubble, or nothing                                                              |
-| Column headers in capitals                                        | The same. In a table they are labels                                              |
-| `rounded-[14px]` columns                                          | `var(--radius-tile)`                                                              |
-| Header chips at 10px                                              | `chip({ size: 'small', filled: true })`                                           |
-| Outlines around cards                                             | None. Keep them on the workflow and bot canvases, where the outline is the object |
-| Shadows                                                           | On menus, popovers and dialogs only                                               |
-| The iris to cyan gradient for AI, and the ten colours of the rail | Not decided                                                                       |
+| Today                               | Becomes                                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------- |
+| `font-serif` headings               | `type.answer` when loud, `type.title` when medium                                 |
+| Small mono capitals above a heading | A bubble, or nothing                                                              |
+| Column headers in capitals          | The same. In a table they are labels                                              |
+| `rounded-[14px]` columns            | `rounded-board`                                                                   |
+| Header chips at 10px                | The same size, `rounded-chip` on `bg-card`                                        |
+| Outlines around cards               | None. Keep them on the workflow and bot canvases, where the outline is the object |
+| Shadows                             | On menus, popovers and dialogs only                                               |
+| The iris to cyan gradient for AI    | Solid iris with ink on it                                                         |
+| The ten colours of the rail         | `--section-*`, one solid block for where you are                                  |
 
 ## Check every change
 
