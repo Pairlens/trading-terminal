@@ -195,6 +195,9 @@ const compactUsdFormatter = new Intl.NumberFormat('en-US', {
 })
 
 export function formatCompactUsd(value: number): string {
+  // Something that rounds to nothing is still something: a trade of "$0" reads
+  // as a mistake.
+  if (value > 0 && value < 0.05) return '<$0.1'
   return Number.isFinite(value) ? compactUsdFormatter.format(value) : '--'
 }
 

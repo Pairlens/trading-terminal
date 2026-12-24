@@ -18,6 +18,7 @@ import {
   bucketStart,
   floorWindowFor,
   pointsSince,
+  salesInOneMoney,
 } from '../series-client'
 
 import type { NftPricePoint, NftSale } from '@pairlens/shared/nft-types'
@@ -50,6 +51,20 @@ describe('bucket boundaries', () => {
 
   test('the published timeframes are the ones that can be bucketed', () => {
     expect(Object.keys(TIMEFRAME_MS)).toEqual(['1m', '5m', '15m', '1h', '1d'])
+  })
+})
+
+describe('sales on one axis', () => {
+  test('a sale in dollars is not a sale in ether', () => {
+    const inDollars = { ...sale(HOUR, 27_750), priceCurrency: 'USDC' }
+    const wrapped = { ...sale(2 * HOUR, 2.2), priceCurrency: 'WETH' }
+    expect(
+      salesInOneMoney(
+        [sale(-HOUR, 2.1), sale(0, 2.3), inDollars, wrapped],
+        { priceCurrency: 'ETH' },
+        T0,
+      ).map(({ price }) => price),
+    ).toEqual([2.3, 2.2])
   })
 })
 

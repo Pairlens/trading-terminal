@@ -2318,9 +2318,6 @@
     "partiallyFilled": "Parcial",
     "filled": "Ejecutada",
     "canceled": "Cancelada",
-    "selectWalletOrders": "Selecciona una wallet para ver las órdenes",
-    "selectWalletFills": "Selecciona una wallet para ver las ejecuciones",
-    "selectWalletBalances": "Selecciona una wallet para ver los balances",
     "balances": "Balances",
     "noBalances": "Sin datos de balance",
     "total": "Total",
@@ -2334,7 +2331,10 @@
     "buy": "Compra",
     "sell": "Venta",
     "connectTitle": "Conecta una cuenta para ver tus órdenes",
-    "connectBody": "Aquí verás en vivo tus órdenes abiertas, ejecuciones y saldos."
+    "connectBody": "Aquí verás en vivo tus órdenes abiertas, ejecuciones y saldos.",
+    "pickAccountOrders": "Elige una cuenta para ver sus órdenes",
+    "pickAccountFills": "Elige una cuenta para ver sus ejecuciones",
+    "pickAccountBalances": "Elige una cuenta para ver sus saldos"
   },
   "pairInfo": {
     "unsupported": "Solo las criptomonedas y las acciones tienen ficha. Esto no es ninguna de las dos.",
@@ -3829,8 +3829,6 @@
       "groupWallet": "Wallet cripto",
       "groupBroker": "Cuenta de bróker",
       "groupExchange": "Cuenta de exchange",
-      "selectWalletTopBar": "Elige la wallet encima del gráfico",
-      "selectAccountTopBar": "Elige la cuenta encima del gráfico",
       "gateNoTrading": "Solo datos de mercado. Aquí no se puede operar.",
       "tradeOn": "Operar en {{venue}}",
       "tradeOnOrConnect": "Opera en {{other}} o conecta {{venue}}",
@@ -7069,7 +7067,8 @@
     "liquidated": "liquidado",
     "flatBody": "Esta cuenta está plana. La salud del margen aparece con la primera posición abierta.",
     "noVenueTitle": "Ningún exchange de perpetuos activo",
-    "noVenueBody": "La salud del margen lee las posiciones que reporta un conector de futuros. Instala uno para usar este panel."
+    "noVenueBody": "La salud del margen lee las posiciones que reporta un conector de futuros. Instala uno para usar este panel.",
+    "flatAll": "Abre una y verás aquí su ratio de margen, su precio de liquidación y su prueba de estrés."
   },
   "riskControls": {
     "maxDailyLoss": "Pérdida diaria máx.",
@@ -7390,7 +7389,13 @@
     "allOn": "Todos en {{venue}}",
     "rank": "Rareza n.º {{rank}}",
     "ownMarketTitle": "Se negocia en su propio mercado",
-    "ownMarketBody": "Esta colección se compra y se vende en su propio contrato, así que OpenSea no tiene ofertas que mostrar. El precio suelo y las ventas sí están en vivo."
+    "ownMarketBody": "Esta colección se compra y se vende en su propio contrato, así que OpenSea no tiene ofertas que mostrar. El precio suelo y las ventas sí están en vivo.",
+    "browseMarkets": "Ver colecciones NFT",
+    "openOnOpenSea": "Abrir en OpenSea",
+    "sharedTitle": "{{name}} todavía no se puede abrir aquí",
+    "sharedBody": "Comparte contrato con otras colecciones, así que sus precios se mezclarían con los de ellas. En OpenSea tiene su propia página.",
+    "unknownTitle": "No encontramos {{name}}",
+    "unknownBody": "OpenSea no dio respuesta para este nombre en {{chain}}. Revisa el enlace o busca la colección."
   },
   "nftChains": {
     "subtitleShare": "Cuota de volumen 24h",
@@ -7631,7 +7636,11 @@
       "offer": "Ofrecer {{price}}",
       "list": "Vender por {{price}}",
       "accept": "Vender por {{price}}"
-    }
+    },
+    "readOnlyTitle": "Todavía no se puede operar en {{chain}}",
+    "readOnlyBody": "Pairlens compra y vende NFT en Ethereum y Base. Los precios, las ofertas y las ventas de esta colección sí se ven aquí en vivo.",
+    "otherMoneyTitle": "Se vende en {{currency}}",
+    "otherMoneyBody": "Pairlens paga los NFT en ETH, así que todavía no puedes operar esta colección aquí. Sus precios, ofertas y ventas sí se ven en vivo."
   },
   "nftHoldings": {
     "noPairTitle": "Ninguna colección seleccionada",

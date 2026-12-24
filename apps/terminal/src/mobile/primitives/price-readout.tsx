@@ -101,7 +101,8 @@ export const PriceReadout = memo(function PriceReadout({
     leavePrice(focusedVenue, focusedPair, price, change)
   }, [focusedVenue, focusedPair, price, change])
   const format = isPrediction ? formatPredictionPrice : formatBookPrice
-  const text = price == null ? '--' : format(price)
+  // Dashes say "in a moment". Where there is no chart there is no moment.
+  const text = price == null ? (faded ? '' : '--') : format(price)
 
   return (
     <div

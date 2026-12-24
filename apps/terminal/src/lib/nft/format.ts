@@ -15,11 +15,32 @@
  */
 
 /**
+ * A list key for a collection.
+ *
+ * The contract alone is not one: an Art Blocks contract holds hundreds of
+ * collections, and two of them in the same ranking made React drop a row.
+ */
+export function nftRowKey(row: {
+  chain: string
+  contract: string
+  slug?: string
+}): string {
+  return `${row.chain}:${row.contract}:${row.slug ?? ''}`
+}
+
+/** Where a collection lives on OpenSea, for what cannot be done here. */
+export function openSeaCollectionUrl(slug: string): string {
+  return `https://opensea.io/collection/${encodeURIComponent(slug)}`
+}
+
+/**
  * A price in its settlement currency.
  *
  * Sub-unit prices are the common case on NFT markets, and cutting them to two
  * decimals collapses a whole tier of collections onto "0.01". So the precision
  * follows the magnitude: four decimals below 1, three below 10, two above.
+ * Under a ten-thousandth it is three figures wherever they start, because a
+ * free mint for sale at 0.0000125 is not for sale at 0.
  */
 export function formatNftPrice(
   value: number | undefined | null,
@@ -28,10 +49,12 @@ export function formatNftPrice(
   if (value == null || !Number.isFinite(value)) return '--'
   const abs = Math.abs(value)
   const digits = abs < 1 ? 4 : abs < 10 ? 3 : 2
-  const body = value.toLocaleString(undefined, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: digits,
-  })
+  const body = value.toLocaleString(
+    undefined,
+    abs > 0 && abs < 0.0001
+      ? { maximumSignificantDigits: 3 }
+      : { minimumFractionDigits: 0, maximumFractionDigits: digits },
+  )
   return currency ? `${body} ${currency}` : body
 }
 

@@ -75,6 +75,7 @@ import type { OrderReceiptData } from '@/components/terminal/ticket/order-receip
 import type { WalletChain } from '@pairlens/market-engine/adapter'
 import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
+import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 import { useTradeElsewhere } from '@/hooks/use-trade-elsewhere'
 import { track } from '@/lib/analytics-events'
 import { haptic } from '@/lib/haptics'
@@ -343,6 +344,8 @@ export default memo(function MobileTradePanel() {
   }, [loadCredentials, loadWallets])
 
   const marketInfo = availableMarkets.find((m) => m.marketId === focusedVenue)
+  // A broker's prices come with the key as well, so there is no book either.
+  const pricesLocked = useMarketCredentialGate(focusedVenue).state !== 'ok'
   // Same split the desktop ticket makes: Polymarket signs with a chain wallet
   // AND trades contracts, and only the first half is a DEX question.
   const isPrediction = marketInfo?.assetClasses.includes('prediction') ?? false
@@ -1633,7 +1636,9 @@ export default memo(function MobileTradePanel() {
       <div className="flex flex-1 flex-col gap-[11px] px-4 pt-3 pb-3">
         {question}
         {/* A pool has no book: the row would wait for one for ever. */}
-        {isDex ? null : <TradeOrderbookStrip onOpen={openOrderbook} />}
+        {isDex || pricesLocked ? null : (
+          <TradeOrderbookStrip onOpen={openOrderbook} />
+        )}
         {needsConnect ? (
           <ConnectNotice
             chain={walletChain}
@@ -1641,6 +1646,7 @@ export default memo(function MobileTradePanel() {
             onConnect={openConnect}
             pairKey={focusedPair}
             prediction={isPrediction}
+            pricesLocked={pricesLocked}
             readOnly={!marketInfo?.capabilities.includes('trade')}
             venueLabel={venueLabel}
           />
@@ -1724,6 +1730,7 @@ function ConnectNotice({
   chain,
   pairKey,
   prediction,
+  pricesLocked,
   readOnly,
   onConnect,
 }: {
@@ -1734,6 +1741,8 @@ function ConnectNotice({
   pairKey: string
   /** Polymarket takes an Ethereum wallet and settles on Polygon. */
   prediction: boolean
+  /** The venue has no public prices: it is the key that brings them. */
+  pricesLocked: boolean
   readOnly: boolean
   onConnect: () => void
 }) {
@@ -1758,7 +1767,11 @@ function ConnectNotice({
 
   return (
     <section className="flex flex-1 flex-col justify-end pt-6 pb-4">
-      <div className="pl-connect-tiles">
+      {/* A question, its answers and the book stand over this one. */}
+      <div
+        className="pl-connect-tiles"
+        data-small={prediction ? '' : undefined}
+      >
         <NoticeTiles
           a={venueTile(ready?.value ?? market, chain)}
           b={
@@ -1787,7 +1800,11 @@ function ConnectNotice({
             ? t('terminal.wallet.gateNoTrading')
             : wallet
               ? t('mobile.trade.connectBodyWallet')
-              : t('mobile.trade.connectBody')}
+              : pricesLocked
+                ? t('layout.paneCredentials.missingDescription', {
+                    venue: venueLabel,
+                  })
+                : t('mobile.trade.connectBody')}
         </p>
       )}
       {readOnly ? null : (

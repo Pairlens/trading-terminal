@@ -61,6 +61,11 @@ A collection's address is `/nft/{chain}/{contract}`, and its identity is the
 chain plus the contract, nothing else. The same art deployed to Ethereum and to
 Base is two collections with two floors.
 
+A few contracts hold many collections at once: Art Blocks keeps hundreds of
+artists in a handful of them. Their address does not say which one you mean, so
+Pairlens sends you to that collection's page on OpenSea instead of showing you
+another one's prices.
+
 The marketplace is not part of the identity. OpenSea and Blur are two venues for
 one asset, and which fills your order is decided at order time.
 
@@ -85,9 +90,16 @@ Solana NFTs are read-only here: they are indexed, but their orders settle throug
 a different system entirely, so there is no transaction this connector could
 build. A ticket that cannot fill is worse than one that says it will not try.
 
-Floors are quoted in the chain's own currency, never converted for you: ETH,
-POL on Polygon, SOL on Solana. A dollar figure rides alongside where the provider
-published one, and an absent one means the provider did not say, not zero.
+On a chain you cannot trade, the ticket's place says so and links to the
+collection on OpenSea. Its chart, ladder, tape and items work as usual.
+
+Floors are quoted in whatever the collection's sellers ask in, never converted
+for you: ETH on Ethereum and Base, usually WETH on Polygon, SOL on Solana. A
+dollar figure rides alongside where the provider published one, and an absent one
+means the provider did not say, not zero.
+
+Some collections ask in a stablecoin. Pairlens pays for NFTs in ETH, so those are
+read-only too, on every chain.
 
 ## Two data sources
 

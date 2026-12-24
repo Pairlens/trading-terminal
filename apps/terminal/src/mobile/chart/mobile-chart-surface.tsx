@@ -236,7 +236,7 @@ const Surface = memo(function Surface({
             <PredictionViewChip onChange={onPredictionView} view="odds" />
           </Suspense>
         </div>
-      ) : (
+      ) : nothing ? null : (
         <TimeframeRow
           chip={tab === 'trade' || toolSheet !== null}
           small={small}
@@ -305,7 +305,7 @@ const Surface = memo(function Surface({
         {waiting ? (
           <ChartWaiting venueChanged={venueChanged} venueLabel={venueLabel} />
         ) : null}
-        {odds ? null : tools}
+        {odds || nothing ? null : tools}
       </div>
     </>
   )

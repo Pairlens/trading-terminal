@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
+import { Link, useParams } from '@tanstack/react-router'
 import { ArrowRight, Clock, LayoutGrid, List, Search, Star } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
@@ -143,10 +143,13 @@ export function MarketsPane() {
   const { t } = useTranslation()
   // Inside a Discovery section the scanner opens on that section's asset
   // class, and remembers its own chip per section: widening the perps board to
-  // "All" is a decision about the perps board, not about every board. Off
-  // Discovery (a pair route, a custom workspace) there is no section and the
-  // pane keeps the single global chip it always had.
-  const section = useDiscoverySection()
+  // "All" is a decision about the perps board, not about every board. A pair's
+  // own page is the same: beside an Apple chart the list opens on stocks, not
+  // on Bitcoin. A custom workspace has no class of its own and keeps the one
+  // global chip.
+  const routeClass = useParams({ strict: false }).cls
+  const discoverySection = useDiscoverySection()
+  const section = discoverySection ?? normalizeInstrumentClass(routeClass)
   const [assetClassFilter, setAssetClassFilter] =
     usePersistedState<AssetClassFilter>(
       section ? `pair-picker.assetClass.${section}` : 'pair-picker.assetClass',
@@ -415,7 +418,9 @@ export function MarketsPane() {
         {/* The classes under the names and the marks the Discovery tabs give
             them, so the pick here and the pair it opens agree. */}
         <div className="flex items-start gap-2">
-          <div className="flex min-w-0 flex-1 flex-wrap gap-0.5">
+          {/* One row. Seven names that wrap leave the last one alone on a second
+              row, so a narrow panel closes them up and then scrolls. */}
+          <div className="no-scrollbar flex min-w-0 flex-1 gap-0.5 overflow-x-auto @max-[600px]/pane:gap-0">
             {ASSET_CLASSES.map((ac) => {
               const cls = normalizeInstrumentClass(ac.id)
               const selected = assetClassFilter === ac.id
@@ -424,7 +429,11 @@ export function MarketsPane() {
                   key={ac.id}
                   type="button"
                   aria-pressed={selected}
-                  className={cn(PICK, selected && PICK_ON)}
+                  className={cn(
+                    PICK,
+                    '@max-[600px]/pane:gap-1 @max-[600px]/pane:px-2',
+                    selected && PICK_ON,
+                  )}
                   onClick={() => setAssetClassFilter(ac.id)}
                 >
                   {cls ? (

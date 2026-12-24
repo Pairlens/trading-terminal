@@ -10,6 +10,7 @@ import {
 } from '@/lib/chart-terminal-context'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneDataUnavailable } from '@/components/layout/pane-data-unavailable'
+import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 import { usePairUnavailable } from '@/stores/pair-availability-store'
 
 export function TradeEntryPane() {
@@ -20,6 +21,8 @@ export function TradeEntryPane() {
     activePair?.market ?? '',
     activePair?.pairKey ?? '',
   )
+
+  const credentialGate = useMarketCredentialGate(activePair?.market ?? '')
 
   // Latest prices live in a stable ref: this pane re-renders on every tick
   // (it is intentionally tiny), while the memoized TradeEntryPanel below
@@ -41,7 +44,11 @@ export function TradeEntryPane() {
   // The venue doesn't list the pair, so there is no price to quote against and
   // any order routed here would be rejected. Say so instead of presenting a
   // ticket that looks perfectly ordinary right up to submission.
-  if (unavailable) {
+  //
+  // Not when the venue only answers an account: Alpaca without a key is silent
+  // about every stock, and "AAPL isn't available on Alpaca" is false. The
+  // ticket below asks for the account, which is the way out of both.
+  if (unavailable && credentialGate.state === 'ok') {
     return (
       <PaneDataUnavailable
         compact

@@ -31,6 +31,7 @@
  *
  * The third one lives in the clients. The first two live here.
  */
+import { isSharedContract } from './slug-resolver'
 import { CHAIN_CURRENCY, OPENSEA_CHAIN } from './types'
 
 import type {
@@ -140,12 +141,16 @@ export function toMs(value: unknown): number | undefined {
 
 // ── Chains, currencies, marketplaces ─────────────────────────────────
 
-const CHAIN_BY_VENUE_SLUG: Record<string, NftChain> = Object.fromEntries(
-  Object.entries(OPENSEA_CHAIN).map(([chain, slug]) => [
-    slug,
-    chain as NftChain,
-  ]),
-)
+const CHAIN_BY_VENUE_SLUG: Record<string, NftChain> = {
+  ...Object.fromEntries(
+    Object.entries(OPENSEA_CHAIN).map(([chain, slug]) => [
+      slug,
+      chain as NftChain,
+    ]),
+  ),
+  // Polygon's old name, still in older payloads.
+  matic: 'polygon',
+}
 
 /** OpenSea's chain slug back to ours. Undefined for a chain we do not address. */
 export function chainFromVenue(value: unknown): NftChain | undefined {
@@ -168,8 +173,10 @@ export function isSettlementCurrency(
   settlement: string,
 ): boolean {
   if (!symbol) return false
-  const a = symbol.toUpperCase()
-  const b = settlement.toUpperCase()
+  // Polygon's bridged dollar is `USDC.e` on the collection and `USDC` on its
+  // sales.
+  const a = symbol.toUpperCase().replace(/\.E$/, '')
+  const b = settlement.toUpperCase().replace(/\.E$/, '')
   if (a === b) return true
   return a === `W${b}` || `W${a}` === b
 }
@@ -286,6 +293,11 @@ export function parseCollectionDetail(
     if (symbol && price !== undefined) rates.push([symbol.toUpperCase(), price])
   }
 
+  // What its sellers ask in. The chain's own coin is only the usual answer:
+  // nearly everything on Polygon is priced in WETH, and some collections on
+  // Base in USDC, where "5 ETH" for a five dollar item is a costly misprint.
+  const listedIn = asString(asObject(pricing?.['listing_currency'])?.['symbol'])
+
   const rarity = asObject(body['rarity'])
   const supply =
     asNumber(body['total_supply']) ??
@@ -297,7 +309,7 @@ export function parseCollectionDetail(
     contract,
     slug,
     name: asString(body['name']) ?? slug,
-    priceCurrency: currencyForChain(chain),
+    priceCurrency: listedIn ?? currencyForChain(chain),
   }
   const imageUrl = asString(body['image_url'])
   if (imageUrl) summary.imageUrl = imageUrl
@@ -340,9 +352,13 @@ export function parseRankedCollections(
       .map((c) => asObject(c))
       .filter((c): c is Json => c !== null)
     const first = contracts[0]
+    // The chain that was asked about, when the collection is on it: one that is
+    // also on Ethereum lists that first, and would send its row there.
+    const chains = contracts.map((c) => chainFromVenue(c['chain']))
     const chain =
-      contracts.map((c) => chainFromVenue(c['chain'])).find((c) => c) ??
-      fallbackChain
+      fallbackChain && chains.includes(fallbackChain)
+        ? fallbackChain
+        : (chains.find((c) => c) ?? fallbackChain)
     if (!chain) continue
     const owned =
       contracts.find((c) => chainFromVenue(c['chain']) === chain) ?? first
@@ -681,10 +697,14 @@ export function parseSaleEvents(
     }
     sale.chain = chain
     const contract = asString(nft?.['contract']) ?? ctx.contract
-    if (contract) sale.contract = contract
+    const slug = asString(nft?.['collection'])
+    if (contract) {
+      sale.contract =
+        slug && isSharedContract(chain, contract) ? slug : contract
+    }
     // The caller's own display name wins where it has one; the payload only
     // carries the slug, which is a routing key rather than a label.
-    const collectionName = ctx.collectionName ?? asString(nft?.['collection'])
+    const collectionName = ctx.collectionName ?? slug
     if (collectionName) sale.collectionName = collectionName
     const name = asString(nft?.['name'])
     if (name) sale.name = name

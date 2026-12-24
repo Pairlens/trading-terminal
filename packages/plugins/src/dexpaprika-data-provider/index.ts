@@ -183,13 +183,18 @@ export function createDexpaprikaDataProviderPlugin(
           }
         },
         network,
-      ).then((u) => {
-        if (aborted) {
-          u()
-        } else {
-          unsub = u
-        }
-      })
+      ).then(
+        (u) => {
+          if (aborted) {
+            u()
+          } else {
+            unsub = u
+          }
+        },
+        () => {
+          // A subscription has nowhere to report a refusal or a throttle.
+        },
+      )
 
       return () => {
         aborted = true

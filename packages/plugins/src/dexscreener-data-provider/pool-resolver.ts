@@ -27,7 +27,10 @@ import {
   isTokenAddress,
   lookupToken,
 } from '@pairlens/market-engine/token-directory'
-import { isProviderThrottledError } from '@pairlens/market-engine/errors'
+import {
+  isProviderThrottledError,
+  isTransportError,
+} from '@pairlens/market-engine/errors'
 import { dexscreenerFetch as fetch } from './rate-limiter'
 import { API_BASE, numberOrNull } from './pool-stats-client'
 import type { RawDexScreenerPair } from './pool-stats-client'
@@ -141,9 +144,9 @@ async function resolveByTokenAddress(
  * most active DexScreener pool on the given chain. Caches for an hour.
  *
  * null means there is no pool this provider will vouch for, which the pane reads
- * as "no pool here". A throttle THROWS: this sits in front of the pool read, so
- * swallowing a 429 would report "no pool on this chain" for as long as the limit
- * lasts.
+ * as "no pool here". A throttle THROWS, and so does a request that never got
+ * through: this sits in front of the pool read, so swallowing either would
+ * report "no pool on this chain" for as long as it lasts.
  */
 export async function resolvePool(
   pair: string,
@@ -168,7 +171,7 @@ export async function resolvePool(
     if (pool) poolCache.set(cacheKey, { pool, ts: Date.now() })
     return pool
   } catch (err) {
-    if (isProviderThrottledError(err)) throw err
+    if (isProviderThrottledError(err) || isTransportError(err)) throw err
     return null
   }
 }

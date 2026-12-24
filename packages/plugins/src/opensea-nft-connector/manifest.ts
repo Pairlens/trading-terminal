@@ -44,6 +44,8 @@
  * CoinGecko fallback serves no history at all, so a collection it answers for
  * has a floor and no chart behind it.
  */
+import { TRADABLE_CHAINS } from './types'
+
 import type { PluginManifest } from '@pairlens/plugin-system/types'
 
 /**
@@ -79,6 +81,9 @@ export const openSeaNftManifest: PluginManifest = {
     family: 'nfts',
     timeframes: OPENSEA_TIMEFRAMES,
     chains: OPENSEA_MARKETS,
+    // Reads span six chains and signing two. The ticket reads this, so it never
+    // asks for a wallet on a chain where no order can be placed.
+    orderChains: [...TRADABLE_CHAINS],
     gradient: 'from-sky-400 to-blue-600',
     abbr: 'OS',
     walletChain: 'ethereum',

@@ -30,7 +30,11 @@
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 import { openSeaFetch, unsupported } from './http'
 import { fetchCollectionDetail, usdRateFor } from './collections-client'
-import { parseFloorPoints, parseSaleEvents } from './parsers'
+import {
+  isSettlementCurrency,
+  parseFloorPoints,
+  parseSaleEvents,
+} from './parsers'
 import { resolveSlug } from './slug-resolver'
 
 import type { Candle } from '@pairlens/shared/types'
@@ -266,6 +270,24 @@ async function fetchFloorPoints(
 }
 
 /**
+ * The sales of a window that can share one axis.
+ *
+ * One Pudgy Penguin sold for 27,750 USDC, and drawn beside the others it was a
+ * 27,750 ETH bar with a week of trading flat along the bottom.
+ */
+export function salesInOneMoney(
+  sales: ReadonlyArray<NftSale>,
+  ctx: Pick<ParseContext, 'priceCurrency'>,
+  sinceMs: number,
+): Array<NftSale> {
+  return sales.filter(
+    (sale) =>
+      sale.timestampMs >= sinceMs &&
+      isSettlementCurrency(sale.priceCurrency, ctx.priceCurrency),
+  )
+}
+
+/**
  * Sales, paged backwards until the window is covered or the cap is hit.
  *
  * `after` is sent so the server stops at the window rather than handing back a
@@ -304,7 +326,7 @@ async function pageSales(
     }
   }
 
-  return { sales: sales.filter((sale) => sale.timestampMs >= sinceMs), covered }
+  return { sales: salesInOneMoney(sales, ctx, sinceMs), covered }
 }
 
 /**

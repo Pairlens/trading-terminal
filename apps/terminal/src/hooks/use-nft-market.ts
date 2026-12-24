@@ -191,6 +191,29 @@ export function useNftChains(): Array<NftChain> {
   }, [providers])
 }
 
+/**
+ * Whether every installed connector that takes NFT orders leaves this chain
+ * out.
+ *
+ * Narrower than reading: OpenSea answers for six chains and signs on two. A
+ * ticket on one of the others would ask for a wallet, take a price and then be
+ * refused. A connector that does not say which chains it signs on is believed,
+ * and so is a board whose connectors are still starting.
+ */
+export function useNftReadOnly(chain: NftChain): boolean {
+  const providers = useNftProviders()
+  const traders = providers.filter(({ manifest }) =>
+    manifest.capabilities.some((c) => c.id === 'trading:orders'),
+  )
+  return (
+    traders.length > 0 &&
+    traders.every(({ manifest }) => {
+      const signs = manifest.metadata?.['orderChains']
+      return Array.isArray(signs) && !signs.includes(chain)
+    })
+  )
+}
+
 type UseCollectionsArgs = {
   chain: NftChain | undefined
   sort?: NftCollectionSort

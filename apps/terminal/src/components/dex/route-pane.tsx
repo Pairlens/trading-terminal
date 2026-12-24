@@ -63,13 +63,22 @@ function RoutePaneInner({
 
   // The pool's own quote-leg price is what turns a dollar probe into units of
   // the token being spent. Without it there is no honest size to quote.
-  const { stats } = usePoolStats(market, pairKey, Boolean(chain))
+  const {
+    stats,
+    isLoading: isPriceLoading,
+    error: priceError,
+  } = usePoolStats(market, pairKey, Boolean(chain))
   const size = usdToQuoteUnits(sizeUsd, stats?.quotePriceUsd ?? null)
 
-  const { quote, isLoading, noRoute, error } = useSwapRoute(
-    { market, pairKey, side: 'buy', size },
-    Boolean(chain),
-  )
+  const {
+    quote,
+    isLoading: isQuoteLoading,
+    noRoute,
+    error,
+  } = useSwapRoute({ market, pairKey, side: 'buy', size }, Boolean(chain))
+  const isLoading = isQuoteLoading || (size === null && isPriceLoading)
+  // Nobody said the token has no price. The provider did not answer.
+  const priceUnanswered = size === null && priceError !== null
 
   const legs = useMemo(() => quote?.legs ?? [], [quote])
   const level = impactTier(quote?.priceImpact ?? null)
@@ -143,16 +152,18 @@ function RoutePaneInner({
           title={
             isLoading
               ? t('swapRoute.loadingTitle')
-              : noRoute || size === null
+              : !priceUnanswered && (noRoute || size === null)
                 ? t('swapRoute.noRouteTitle')
                 : t('swapRoute.emptyTitle')
           }
           body={
             isLoading
               ? t('swapRoute.loadingBody')
-              : size === null
-                ? t('swapRoute.noQuotePriceBody')
-                : t('swapRoute.noRouteBody')
+              : priceUnanswered
+                ? t('poolStats.emptyBody')
+                : size === null
+                  ? t('swapRoute.noQuotePriceBody')
+                  : t('swapRoute.noRouteBody')
           }
         />
       ) : (

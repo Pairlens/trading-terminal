@@ -69,6 +69,8 @@ const MAX_RESULTS = 20
 type PairSwitcherProps = {
   pairKey: string
   assetClass?: string
+  /** Where it trades. A chain has a list of its own, which no catalog holds. */
+  market?: string
   /**
    * Fired after a row stays highlighted (hover or arrow keys) for 200 ms —
    * the switch-warmup hook. Dwell-gated so a sweep down the list doesn't
@@ -156,6 +158,7 @@ function synthesizeEntry(symbol: string, cls?: InstrumentClass): PairEntry {
 export function PairSwitcher({
   pairKey,
   assetClass,
+  market,
   onPairHover,
   trigger,
   children,
@@ -179,6 +182,12 @@ export function PairSwitcher({
   // than a second discovery fetch.
   const { items: instruments, isLoading: catalogLoading } =
     useMarketInstruments()
+  const onchain = catalogClassOf(pairKey, assetClass) === 'dex'
+  // Closed, or off a chain, this is the query above word for word: the chain's
+  // list comes out of the budget its ticket quotes from.
+  const { items: tokens } = useMarketInstruments({
+    market: open && onchain ? market : undefined,
+  })
 
   const { showResults, hasQuery } = usePairSearchData(
     searchValue,
@@ -244,7 +253,10 @@ export function PairSwitcher({
   const popularEntries = useMemo(() => {
     const skip = new Set([pairKey, ...recentEntries.map((p) => p.symbol)])
     const wanted = catalogClassOf(pairKey, assetClass)
-    const ranked = [...pairsBySymbol.values()]
+    const ranked = [
+      ...pairsBySymbol.values(),
+      ...(open && onchain ? tokens.map(instrumentToPairEntry) : []),
+    ]
       .filter((p) => !skip.has(p.symbol))
       .sort((a, b) => {
         if (a.featured !== b.featured) return a.featured ? -1 : 1
@@ -256,7 +268,7 @@ export function PairSwitcher({
     // A venue serving only the other class (an equities-only build, a DEX with
     // no catalog entry for what's charted) still gets a list rather than a gap.
     return (sameClass.length > 0 ? sameClass : ranked).slice(0, MAX_POPULAR)
-  }, [pairsBySymbol, recentEntries, pairKey, assetClass])
+  }, [pairsBySymbol, tokens, open, onchain, recentEntries, pairKey, assetClass])
 
   // The same pair under its other class, when it has one. The
   // class comes from the address when it is known, and otherwise from the shape

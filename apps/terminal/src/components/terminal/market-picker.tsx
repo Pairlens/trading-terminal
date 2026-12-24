@@ -23,6 +23,7 @@ import {
 } from '@pairlens/ui/components/ui/tooltip'
 
 import { isVenueBoundClass } from '@pairlens/shared/market-ref'
+import { isNftChain } from '@pairlens/shared/nft-types'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { AssetClass } from '@pairlens/market-engine'
 import type { MarketOption } from '@/hooks/use-available-markets'
@@ -32,6 +33,10 @@ import {
   HEADER_CHIP,
   HEADER_CHIP_MUTED,
 } from '@/components/chrome/header-chrome'
+import {
+  nftChainIcon,
+  nftChainLabelKey,
+} from '@/components/nft/nft-pane-primitives'
 import { crossClassVenuesFor, venuesForClass } from '@/lib/market-ref/resolve'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 
@@ -147,6 +152,12 @@ export function MarketPicker({
   // another chain is another asset. There is no venue to switch to, so the
   // chip says which one this is and stops there.
   if (assetClass && isVenueBoundClass(assetClass)) {
+    // A collection's venue is its chain, and two of those are chains no swap
+    // venue in the list is named after.
+    const venue =
+      assetClass === 'nft' && isNftChain(market)
+        ? { label: t(nftChainLabelKey(market)), iconUrl: nftChainIcon(market) }
+        : activeMarket
     return (
       <Tooltip>
         <TooltipTrigger
@@ -161,11 +172,11 @@ export function MarketPicker({
             />
           }
         >
-          <MarketIcon option={activeMarket} />
-          {activeMarket.label}
+          <MarketIcon option={venue} />
+          {venue.label}
         </TooltipTrigger>
         <TooltipContent>
-          {t('terminal.venueBound', { venue: activeMarket.label })}
+          {t('terminal.venueBound', { venue: venue.label })}
         </TooltipContent>
       </Tooltip>
     )

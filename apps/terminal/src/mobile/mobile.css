@@ -208,6 +208,12 @@
     height: 104px;
     margin: 0 0 24px -2px;
   }
+  .pl-connect-tiles[data-small] {
+    --tile: 64px;
+    width: 138px;
+    height: 64px;
+    margin-bottom: 16px;
+  }
 
   /* The amount on the ticket: as big as its digits fit, and never taller
      than a small phone can spare. `--ems` is how wide they are. */

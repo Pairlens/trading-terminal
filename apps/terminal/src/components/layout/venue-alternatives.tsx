@@ -87,7 +87,7 @@ export function VenueAlternatives({
 
   return (
     <div className={cn('flex min-w-0 flex-col gap-2', className)}>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="pane-notice-venues flex flex-wrap gap-1.5">
         {visible.map((m, i) => {
           const status = statuses[m.value] ?? 'checking'
           const refused = status === 'unlisted' || status === 'blocked'

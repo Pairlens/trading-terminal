@@ -33,9 +33,11 @@ import {
   PaneEmpty,
   Th,
 } from '@/components/panes/pane-primitives'
+import { WalletSelector } from '@/components/terminal/wallet-selector'
 import { registerFillPanel } from '@/lib/trading/reveal-fill'
 import { useMarketData } from '@/lib/market-data-provider'
-import { usePaneWallet } from '@/lib/layout/pane-context'
+import { usePanePair, usePaneWallet } from '@/lib/layout/pane-context'
+import { isPerpPairKey } from '@/lib/pairs'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useFuturesAccounts } from '@/hooks/use-futures-positions'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
@@ -375,11 +377,14 @@ export function PositionsPane() {
   )
 
   // Spot has no positions to speak of, only what you hold and what is working.
-  // With a futures account connected there are some, and they come first.
+  // One key can open both a spot and a futures account, so having the tab does
+  // not make it the first thing to see: beside a spot chart that is the orders.
   const futures = useFuturesAccounts()
   const views = futures.length > 0 ? VIEWS : SPOT_VIEWS
+  const pair = usePanePair()
+  const first = pair && isPerpPairKey(pair.pairKey) ? views[0] : 'orders'
   const [picked, setView] = useState<View | null>(null)
-  const view = picked && views.includes(picked) ? picked : views[0]
+  const view = picked && views.includes(picked) ? picked : first
 
   // "See the fill" on the order's receipt lands here.
   useEffect(() => registerFillPanel(() => setView('fills')), [])
@@ -397,6 +402,11 @@ export function PositionsPane() {
       />
     )
   }
+
+  // Several accounts and none picked yet: the choice is right here.
+  const accountPick = pair ? (
+    <WalletSelector className="bg-well" leads={false} market={pair.market} />
+  ) : undefined
 
   return (
     <div className="flex h-full flex-col">
@@ -422,7 +432,8 @@ export function PositionsPane() {
             {!hasWallet ? (
               <PaneEmpty
                 icon={ListOrdered}
-                title={t('positions.selectWalletOrders')}
+                action={accountPick}
+                title={t('positions.pickAccountOrders')}
               />
             ) : sortedOrders.length === 0 ? (
               <PaneEmpty icon={ListOrdered} title={t('positions.noOrders')} />
@@ -504,7 +515,8 @@ export function PositionsPane() {
             {!hasWallet ? (
               <PaneEmpty
                 icon={Receipt}
-                title={t('positions.selectWalletFills')}
+                action={accountPick}
+                title={t('positions.pickAccountFills')}
               />
             ) : fills.length === 0 ? (
               <PaneEmpty icon={Receipt} title={t('positions.noFills')} />
@@ -551,7 +563,8 @@ export function PositionsPane() {
             {!hasWallet ? (
               <PaneEmpty
                 icon={Wallet}
-                title={t('positions.selectWalletBalances')}
+                action={accountPick}
+                title={t('positions.pickAccountBalances')}
               />
             ) : holdings.length === 0 ? (
               <PaneEmpty

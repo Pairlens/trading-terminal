@@ -376,16 +376,15 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 8px;
-    padding: 0 20px;
+    padding: 0 16px 24px;
     background: var(--background);
   }
   .pl-chart-notice h2 {
     font-family: var(--font-display);
-    font-size: 38px;
     font-weight: 700;
-    line-height: max(1, var(--line-tight, 0));
+    line-height: max(0.95, var(--line-tight, 0));
     letter-spacing: -0.055em;
     overflow-wrap: anywhere;
   }
@@ -399,7 +398,7 @@
   .pl-notice-action {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 10px;
     height: 52px;
     padding: 0 18px;
@@ -410,7 +409,10 @@
     font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.03em;
-    text-align: left;
+  }
+  .pl-notice-action > svg {
+    width: 19px;
+    height: 19px;
   }
   .pl-notice-action[data-quiet] {
     background: var(--raised);
