@@ -5,13 +5,21 @@ import type {
   CapabilityQuery,
   PluginInstance,
   ResolvedPlugin,
+  UserPluginOrder,
   UserPluginPin,
 } from './types.ts'
 
 export class PluginResolver {
   private plugins: Map<string, PluginInstance> = new Map()
-  // Key format: "capability|market" -> pluginId
-  private userPins: Map<string, string> = new Map()
+  /**
+   * Who the user wants asked, in the order they put them in.
+   * Key format: "capability|market" -> plugin ids, first one first.
+   *
+   * It need not name everyone. Whoever is not in it comes after, by priority,
+   * so a plugin installed later joins the back of the line instead of being
+   * left out of it.
+   */
+  private userOrders: Map<string, Array<string>> = new Map()
 
   registerPlugin(plugin: PluginInstance): void {
     this.plugins.set(plugin.manifest.id, plugin)
@@ -29,29 +37,58 @@ export class PluginResolver {
     this.plugins.delete(pluginId)
   }
 
-  setUserPin(capability: CapabilityId, market: string, pluginId: string): void {
+  setUserOrder(
+    capability: CapabilityId,
+    market: string,
+    pluginIds: ReadonlyArray<string>,
+  ): void {
     const key = `${capability}|${market}`
-    this.userPins.set(key, pluginId)
+    if (pluginIds.length === 0) this.userOrders.delete(key)
+    else this.userOrders.set(key, [...new Set(pluginIds)])
   }
 
-  removeUserPin(capability: CapabilityId, market: string): void {
-    const key = `${capability}|${market}`
-    this.userPins.delete(key)
+  /** The user's own order, or an empty list where they never made one. */
+  getUserOrder(capability: CapabilityId, market: string): Array<string> {
+    return [...(this.userOrders.get(`${capability}|${market}`) ?? [])]
   }
 
-  getUserPins(): Array<UserPluginPin> {
-    return Array.from(this.userPins.entries()).map(([key, pluginId]) => {
+  getUserOrders(): Array<UserPluginOrder> {
+    return Array.from(this.userOrders.entries()).map(([key, pluginIds]) => {
       const [capability, market] = key.split('|')
-      return { capability: capability as CapabilityId, market, pluginId }
+      return {
+        capability: capability as CapabilityId,
+        market,
+        pluginIds: [...pluginIds],
+      }
     })
   }
 
+  /** Puts one plugin first and leaves the rest of the order as it was. */
+  setUserPin(capability: CapabilityId, market: string, pluginId: string): void {
+    this.setUserOrder(capability, market, [
+      pluginId,
+      ...this.getUserOrder(capability, market),
+    ])
+  }
+
+  removeUserPin(capability: CapabilityId, market: string): void {
+    this.userOrders.delete(`${capability}|${market}`)
+  }
+
+  getUserPins(): Array<UserPluginPin> {
+    return this.getUserOrders().map(({ capability, market, pluginIds }) => ({
+      capability,
+      market,
+      pluginId: pluginIds[0],
+    }))
+  }
+
   clearAllPins(): void {
-    this.userPins.clear()
+    this.userOrders.clear()
   }
 
   isPinned(capability: CapabilityId, market: string): string | null {
-    return this.userPins.get(`${capability}|${market}`) ?? null
+    return this.userOrders.get(`${capability}|${market}`)?.[0] ?? null
   }
 
   /**
@@ -108,41 +145,52 @@ export class PluginResolver {
     return results
   }
 
-  // Resolve single best plugin (singleton capabilities)
-  resolve(query: CapabilityQuery): ResolvedPlugin | null {
-    // 1. Get candidates matching capability + market (or wildcard)
-    const candidates = this.getCandidates(query)
-
-    // 2. Filter to only active plugins
-    const active = candidates.filter((p) => p.status === 'active')
-
-    if (active.length === 0) return null
-
-    // 3. Check for user pin — if pinned, that plugin wins
-    const pinKey = `${query.capability}|${query.market ?? '*'}`
-    const pinnedId = this.userPins.get(pinKey)
-
-    if (pinnedId !== undefined) {
-      const pinned = active.find((p) => p.manifest.id === pinnedId)
-      if (pinned !== undefined) {
-        const fallbacks = active
-          .filter((p) => p.manifest.id !== pinnedId)
-          .sort(
-            (a, b) => this.getPriority(a, query) - this.getPriority(b, query),
-          )
-        return { plugin: pinned, fallbacks }
-      }
-      // Pinned plugin not active — fall through to priority resolution
-    }
-
-    // 4. Sort by priority ascending (lower number = higher priority)
-    const sorted = [...active].sort(
+  /**
+   * The line for one question: who is asked first, who steps in after.
+   *
+   * By declared priority (lower goes first), then the user's order over it. An
+   * order made for this very market is taken as it is. One made for every
+   * market ("*") moves plugins only among their equals: those that name the
+   * market keep their place ahead of the ones that serve any. Someone who puts
+   * DexPaprika before GeckoTerminal is choosing between two sources of on-chain
+   * data, not asking for OKX's own candles to come from somewhere else.
+   */
+  private inLine(
+    active: ReadonlyArray<PluginInstance>,
+    query: CapabilityQuery,
+  ): Array<PluginInstance> {
+    const byPriority = [...active].sort(
       (a, b) => this.getPriority(a, query) - this.getPriority(b, query),
     )
 
-    // 5. Return first as primary, rest as fallbacks
-    const [primary, ...fallbacks] = sorted
-    return { plugin: primary, fallbacks }
+    const forMarket =
+      query.market === undefined
+        ? undefined
+        : this.userOrders.get(`${query.capability}|${query.market}`)
+    if (forMarket !== undefined) return putInOrder(byPriority, forMarket)
+
+    const forAll = this.userOrders.get(`${query.capability}|*`)
+    if (forAll === undefined) return byPriority
+
+    const named = byPriority.filter((p) => this.namesMarket(p, query))
+    const own = putInOrder(named, forAll)
+    const any = putInOrder(
+      byPriority.filter((p) => !named.includes(p)),
+      forAll,
+    )
+    return byPriority.map((p) =>
+      named.includes(p) ? own.shift()! : any.shift()!,
+    )
+  }
+
+  // Resolve single best plugin (singleton capabilities)
+  resolve(query: CapabilityQuery): ResolvedPlugin | null {
+    const active = this.getCandidates(query).filter(
+      (p) => p.status === 'active',
+    )
+    if (active.length === 0) return null
+    const [plugin, ...fallbacks] = this.inLine(active, query)
+    return { plugin, fallbacks }
   }
 
   // Resolve all plugins (broadcast capabilities)
@@ -165,18 +213,36 @@ export class PluginResolver {
     return this.plugins.get(id)
   }
 
+  /** Does the declaration that answers this query name its market? */
+  private namesMarket(plugin: PluginInstance, query: CapabilityQuery): boolean {
+    const decl = this.declarationFor(plugin, query)
+    return decl !== undefined && !decl.markets.includes('*')
+  }
+
+  /** The first declaration that serves the query is the one that counts. */
+  private declarationFor(plugin: PluginInstance, query: CapabilityQuery) {
+    return plugin.manifest.capabilities.find(
+      (decl) =>
+        decl.id === query.capability &&
+        (decl.markets.includes('*') ||
+          (query.market !== undefined && decl.markets.includes(query.market))),
+    )
+  }
+
   // Get the declared priority for a plugin for a given query
   private getPriority(plugin: PluginInstance, query: CapabilityQuery): number {
-    for (const decl of plugin.manifest.capabilities) {
-      if (decl.id !== query.capability) continue
-
-      const marketMatches =
-        decl.markets.includes('*') ||
-        (query.market !== undefined && decl.markets.includes(query.market))
-
-      if (marketMatches) return decl.priority
-    }
-    // Should never reach here for a valid candidate; return lowest priority as safety
-    return 99
+    // Should never fall back for a valid candidate; lowest priority as safety
+    return this.declarationFor(plugin, query)?.priority ?? 99
   }
+}
+
+/** The plugins an order names go first, in its order; the rest stay behind. */
+function putInOrder(
+  plugins: ReadonlyArray<PluginInstance>,
+  order: ReadonlyArray<string>,
+): Array<PluginInstance> {
+  const first = order.flatMap(
+    (id) => plugins.find((p) => p.manifest.id === id) ?? [],
+  )
+  return [...first, ...plugins.filter((p) => !first.includes(p))]
 }

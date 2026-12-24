@@ -81,6 +81,7 @@ import {
   PluginUninstallRefusedError,
   uninstallPluginEverywhere,
 } from '@/lib/plugins/uninstall-plugin'
+import { useOptimisticSession } from '@/lib/session'
 import { HOUSE_THEME_ID } from '@/lib/theme/house-theme'
 
 export type PluginFeedback = { type: 'error' | 'success'; message: string }
@@ -157,6 +158,7 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const { pluginManager, pluginStateVersion, notifyPluginStateChange } =
     usePairlens()
+  const { session } = useOptimisticSession()
   const { activeThemeId, selectTheme } = useThemePluginContext()
   const { requestFullTrust, dialog: fullTrustDialog } = useFullTrustConsent()
   const { requestInstallConsent, dialog: installConsentDialog } =
@@ -572,6 +574,7 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
         manager: pluginManager,
         pluginId: id,
         moduleLoader: loader,
+        signedIn: session !== null,
       })
       notifyPluginStateChange()
       toast.success(pluginTitle(manifest), {

@@ -54,7 +54,10 @@ export const MARK_GROUNDS: Record<string, { fill: string; bare?: boolean }> = {
   '/posters/kraken-market-connector.png': { fill: '#7132f5' },
   '/posters/opensea-nft-connector.png': { fill: '#0086ff' },
   '/posters/polygon-dex-connector.png': { fill: '#6100ff' },
-  '/posters/tavily-search.png': { fill: '#1f1e1e' },
+  // Its arrows are holes in the picture: white behind them, not in the corners.
+  '/posters/tavily-search.png': {
+    fill: 'radial-gradient(#ffffff 64%, #1f1e1e 65%)',
+  },
   '/posters/xai-inference.png': { fill: '#050505' },
   '/posters/binance-market-connector.png': { fill: '#1e2026', bare: true },
   '/posters/bitvavo-market-connector.png': { fill: '#ffffff', bare: true },

@@ -136,7 +136,14 @@ export type PluginLifecycleListener = {
   onUninstalled?: (pluginId: string) => void
 }
 
-// User pin — explicit override of resolution
+/** The user's own order for one capability, first one first. */
+export type UserPluginOrder = {
+  capability: CapabilityId
+  market: string
+  pluginIds: Array<string>
+}
+
+// User pin — the first one of that order
 export type UserPluginPin = {
   capability: CapabilityId
   market: string

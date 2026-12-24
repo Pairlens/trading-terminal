@@ -59,11 +59,12 @@ import { Switch } from '@pairlens/ui/components/ui/switch'
 
 import { InstalledDetails, pendingAccessOf } from './installed-details'
 import { familyDot } from './plugin-field'
+import { PluginDropZone } from './plugin-drop-zone'
 import { PluginMark } from './plugin-mark'
 import { pluginRowName, pluginShortName } from './plugin-names'
 import { usePluginDesk } from './use-plugin-desk'
 import { usePluginSideload } from './use-plugin-sideload'
-import type { DragEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { PluginInstance } from '@pairlens/plugin-system'
 import type { ThemeDefinition } from '@pairlens/plugins/themes'
 import type { PluginFamilyId } from '@pairlens/shared/plugin-families'
@@ -135,7 +136,6 @@ export function InstalledPlugins({
   const { activeThemeId } = useThemePluginContext()
   const desk = usePluginDesk()
   const sideload = usePluginSideload()
-  const [dragging, setDragging] = useState(false)
   const [confirmCore, setConfirmCore] = useState(false)
   const [familyBusy, setFamilyBusy] = useState(false)
 
@@ -282,30 +282,10 @@ export function InstalledPlugins({
     )
   }
 
-  const onDrag = (event: DragEvent) => {
-    if (!event.dataTransfer.types.includes('Files')) return
-    event.preventDefault()
-    setDragging(true)
-  }
-
   return (
-    <div
-      className="@container/installed relative min-h-full"
-      onDragOver={onDrag}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setDragging(false)
-        }
-      }}
-      onDrop={(event) => {
-        if (!event.dataTransfer.types.includes('Files')) return
-        event.preventDefault()
-        setDragging(false)
-        const file = [...event.dataTransfer.files].find((f) =>
-          f.name.endsWith('.zip'),
-        )
-        if (file) void sideload.importFile(file)
-      }}
+    <PluginDropZone
+      className="@container/installed"
+      onFile={(file) => void sideload.importFile(file)}
     >
       {slot ? createPortal(<ListActions sideload={sideload} />, slot) : null}
 
@@ -360,18 +340,6 @@ export function InstalledPlugins({
         </p>
       ) : null}
 
-      {dragging ? (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-x-0 bottom-[22px] z-40 flex justify-center"
-        >
-          <span className="flex h-16 items-center gap-3 rounded-[18px] bg-(--section-plugins) px-6 font-display text-lg font-semibold tracking-[-0.03em] text-ink">
-            <Upload className="size-5" />
-            {t('pluginStore.dropHere')}
-          </span>
-        </div>
-      ) : null}
-
       <AlertDialog open={confirmCore} onOpenChange={setConfirmCore}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -396,7 +364,7 @@ export function InstalledPlugins({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </PluginDropZone>
   )
 }
 

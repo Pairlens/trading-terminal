@@ -395,7 +395,8 @@
     "sessionExpiredBody": "Please sign in again.",
     "close": "Close",
     "showSecret": "Show it",
-    "hideSecret": "Hide it"
+    "hideSecret": "Hide it",
+    "copied": "Copied"
   },
   "legal": {
     "terms": "Terms & Conditions",
@@ -2939,17 +2940,10 @@
     "disableCoreDescription": "Pairlens Core provides the chart, order book, markets, and most built-in panels. Disabling it will hide those panels and leave the terminal nearly empty until you re-enable it. Continue?",
     "disableAnyway": "Disable anyway",
     "buildOwnTitle": "Build your own plugin",
-    "buildOwnDescription": "Pairlens is an open platform. Scaffold a plugin, build it, and load it locally, no registry required.",
-    "buildStepScaffold": "Scaffold a new plugin",
-    "buildStepScaffoldNote": "Inside this monorepo, use: bun run create:plugin my-plugin",
+    "buildOwnDescription": "Pairlens is an open platform. Start a plugin, build it, and load it on your own device. No need to ask anybody.",
+    "buildStepScaffold": "Start a new plugin",
     "buildStepBuild": "Build & package",
-    "buildStepBuildNote": "Produces a single .zip (manifest.json + module.js + optional styles.css).",
     "buildStepInstall": "Install it",
-    "buildStepInstallNote": "Go to the Installed tab and use",
-    "buildStepInstallNote2": "Or, on desktop, drop the folder into the plugins directory.",
-    "buildRuntimeTitle": "What plugins can use",
-    "buildRuntimeNote": "The host provides React, @pairlens/plugin-sdk (hooks), the @pairlens/ui design system (import from the package root), and @pairlens/fast-financial-charts at runtime. Mark them external in your build. Design-system components are styled by the host; for custom CSS, ship a styles.css with your plugin.",
-    "buildExamplesNote": "See the dev-starter and dev-sync examples in the repo for working references.",
     "applied": "Applied",
     "applyTheme": "Apply theme",
     "themeActions": "Theme actions",
@@ -3604,6 +3598,91 @@
       "registry": "From the store, version {{version}}",
       "url": "From an address, version {{version}}",
       "local": "From your plugins folder, version {{version}}"
+    },
+    "answers": {
+      "title": "First in line answers",
+      "text": "If it can't, the next one steps in. Drag them into the order you trust.",
+      "noAnswer": "No answer…",
+      "perVenue": "These always come from the venue you are looking at, so there is nothing to choose.",
+      "waitsFor": "Waiting for {{name}}",
+      "assistant": "The assistant",
+      "assistantNone": "None of these is connected yet. Connect one and the assistant starts answering.",
+      "assistantOn": "{{name}} answers now. You can change that at the top of the chat.",
+      "another": "Connect another",
+      "single": "One source each",
+      "singleText": "Nothing to choose here, unless you add another plugin that can answer.",
+      "nobody": "Nobody yet",
+      "yourOrder": "Your order",
+      "backToAutomatic": "Back to automatic",
+      "together": "All at once",
+      "byMarket": "By market",
+      "place": "{{name}}, number {{place}} of {{total}}. The arrow keys move it.",
+      "firstNow": "{{name}} answers first now",
+      "setUp": "Set up"
+    },
+    "markets": {
+      "title": "Where prices come from",
+      "text": "Each of these talks to its market straight from your device, with no server of ours in between. Switch off the ones you never use.",
+      "on": "switched on",
+      "search": "Search markets"
+    },
+    "build": {
+      "scaffold": "A folder with a working example inside. Change what you need.",
+      "package": "It makes a single .zip, ready to install.",
+      "install": "Drop the .zip anywhere on this page, or choose it from your computer.",
+      "installDesktop": "Drop the .zip anywhere on this page, or put its folder with your other plugins.",
+      "agent": "Or have a coding agent build it",
+      "agentText": "Copy this into Claude Code, Cursor, Codex or any other. The part in gold is yours to change.",
+      "what": "What to build",
+      "who": "Who it is for",
+      "forMe": "For me",
+      "forEveryone": "For everyone",
+      "yours": "What you want it to do",
+      "copyPrompt": "Copy prompt",
+      "kind": {
+        "panel": "A panel",
+        "indicator": "An indicator",
+        "theme": "A theme",
+        "data": "A data source"
+      },
+      "ask": {
+        "panel": "Build me a panel for Pairlens that shows <yours>the last 10 headlines about my pair</yours>.",
+        "indicator": "Build me a chart indicator for Pairlens that marks <yours>volume above twice its average</yours>.",
+        "theme": "Build me a theme for Pairlens in the colors of <yours>my logo.svg</yours>.",
+        "data": "Build me a data source for Pairlens that reads candles from <yours>my own API</yours>."
+      },
+      "prompt": {
+        "read": "Read {{pages}}",
+        "start": "Start with: {{command}}",
+        "askFirst": "Ask me before it connects to any website.",
+        "finish": "Finish with: {{command}}",
+        "zip": "Tell me where the .zip is, so I can import it.",
+        "fork": "Fork {{repo}} and copy {{folder}}",
+        "checks": "Run the checks on that page until they pass.",
+        "showMe": "Show me the changes before you open the pull request."
+      },
+      "share": {
+        "title": "Share it with everyone",
+        "pullRequest": "Open a pull request",
+        "pullRequestText": "Copy one of our examples on GitHub, make it yours and send it. No key to manage.",
+        "checked": "It gets checked",
+        "checkedText": "Automated checks run on every pull request, and a maintainer reads it.",
+        "signed": "We build and sign it",
+        "signedText": "Community plugins always run in the sandbox and can never place orders.",
+        "listed": "It is in the store",
+        "listedText": "Under Community, with your name on it.",
+        "how": "How to submit a plugin"
+      },
+      "docs": {
+        "create": "Create a plugin",
+        "createText": "From an empty folder to a .zip",
+        "panel": "Build a panel",
+        "panelText": "What a panel can draw and ask for",
+        "sdk": "Plugin SDK",
+        "sdkText": "Every hook and type",
+        "security": "Security rules",
+        "securityText": "What a community plugin may do"
+      }
     }
   },
   "remotePanel": {

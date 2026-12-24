@@ -56,7 +56,10 @@ import {
 } from '@/lib/plugins/bootstrap-bundle'
 import { activatesBeforeReady } from '@/lib/plugins/boot-activation'
 import { isFamilyExcluded } from '@/lib/plugins/plugin-families'
-import { applyServerPins } from '@/lib/plugins/apply-pins'
+import {
+  applyServerPins,
+  restoreAnswerOrders,
+} from '@/lib/plugins/answer-order'
 import { buildActivationConfig } from '@/lib/plugins/official-config'
 import {
   PluginFullTrustRequiredError,
@@ -906,12 +909,13 @@ export function PairlensProvider({
     // manager and callbacks are stable
   }, [session?.user?.id, pluginsReady])
 
-  // Hydrate capability pins on session change. Plugin init races the session
-  // fetch on cold load, so pins saved on the server would otherwise be
-  // silently skipped when the session resolves after init reads it.
+  // The account's choice of who answers what, on session change. Plugin init
+  // races the session fetch on cold load, so pins saved on the server would
+  // otherwise be silently skipped when the session resolves after init reads
+  // them. It waits for the plugins: a pin is checked against what is installed.
   useEffect(() => {
     const manager = managerRef.current
-    if (!manager) return
+    if (!manager || !pluginsReady) return
 
     if (session) {
       api
@@ -920,15 +924,14 @@ export function PairlensProvider({
           if (applyServerPins(manager, pins) > 0) notifyPluginStateChange()
         })
         .catch(() => {
-          // Offline or App Server unavailable — pins stay local-only
+          // Offline or App Server unavailable: this device's own orders stand
         })
     } else {
-      // Signed out — server pins no longer apply on this device
-      manager.clearAllPins()
+      restoreAnswerOrders(manager)
       notifyPluginStateChange()
     }
-    // re-run only when the signed-in user changes
-  }, [session?.user?.id])
+    // re-run only when the signed-in user changes or plugins are in
+  }, [session?.user?.id, pluginsReady])
 
   const getManager = useCallback(() => {
     if (!managerRef.current) {
@@ -936,6 +939,7 @@ export function PairlensProvider({
         timeframe: '15m',
         mode: 'paper',
       })
+      restoreAnswerOrders(managerRef.current)
     }
     return managerRef.current
   }, [])
@@ -1449,11 +1453,6 @@ export function PairlensProvider({
         enabled: boolean
         config: Record<string, unknown>
       }>
-      const emptyPins = [] as Array<{
-        capability: string
-        market: string
-        pluginId: string
-      }>
       const emptyEntitlements = {
         entitlements: [] as Array<{
           pluginId: string
@@ -1467,8 +1466,8 @@ export function PairlensProvider({
           : Promise.resolve(emptyStates)
       const pinsPromise =
         hasAppServer && isSignedIn
-          ? api.getPluginPins().catch(() => emptyPins)
-          : Promise.resolve(emptyPins)
+          ? api.getPluginPins().catch(() => null)
+          : Promise.resolve(null)
       const entitlementsPromise =
         hasAppServer && isSignedIn
           ? api.getEntitlements().catch(() => emptyEntitlements)
@@ -1593,7 +1592,10 @@ export function PairlensProvider({
       }
 
       // ── 6. Apply pins ─────────────────────────────────────────────
-      applyServerPins(manager, await pinsPromise)
+      // Nothing from the server is not the same as "no pins": only an answer
+      // may undo what this device keeps.
+      const pins = await pinsPromise
+      if (pins) applyServerPins(manager, pins)
 
       // ── 7. Wire AccessProvider ────────────────────────────────────
       const { entitlements } = await entitlementsPromise

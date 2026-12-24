@@ -163,11 +163,11 @@ function Frame({
           {tab === 'store' ? (
             <PluginStore catalog={catalog} slot={open ? null : slot} />
           ) : tab === 'markets' ? (
-            <MarketConnectors />
+            <MarketConnectors catalog={catalog} slot={open ? null : slot} />
           ) : tab === 'installed' ? (
             <InstalledPlugins show={show} slot={open ? null : slot} />
           ) : tab === 'providers' ? (
-            <CapabilityProviders />
+            <CapabilityProviders slot={open ? null : slot} />
           ) : (
             <DevelopGuide />
           )}

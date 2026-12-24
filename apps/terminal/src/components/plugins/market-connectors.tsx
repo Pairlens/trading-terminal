@@ -1,317 +1,240 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useCallback, useMemo, useState } from 'react'
+/**
+ * The Markets tab: where every price in the terminal comes from.
+ *
+ * The same tiles as the store, one shelf for each kind of market, with a switch
+ * where the store has its button. This is where a board sends you when its
+ * market is switched off, so the switch is all there is to find.
+ */
+import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Cable, Check, ExternalLink, Loader2, Store, X } from 'lucide-react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { pluginFamilyOf } from '@pairlens/shared/plugin-families'
 
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import { Switch } from '@pairlens/ui/components/ui/switch'
-import { PluginIcon } from './plugin-icon'
-import { useRegistryPlugins } from './use-registry'
-import type { PluginInstance } from '@pairlens/plugin-system'
+import { Button, Switch, cn } from '@pairlens/ui'
+
+import { familyDot } from './plugin-field'
+import { PluginMark } from './plugin-mark'
+import { needsDesktop, pluginLine, pluginShortName } from './plugin-names'
+import { PluginTile, TILE, TILE_GRID } from './plugin-tile'
+import { usePluginDesk } from './use-plugin-desk'
+import { matchesPlugin } from './use-plugin-catalog'
+import type { PluginManifest } from '@pairlens/plugin-system'
 import type { RegistryPluginEntry } from '@pairlens/shared/registry-types'
-
-import type { PluginStateResponse } from '@/lib/api'
-import { ABOUT, toast } from '@/lib/messages'
+import type { PluginCatalog } from './use-plugin-catalog'
+import { HeaderSearch } from '@/components/chrome/header-search'
+import { sectionFill } from '@/components/chrome/rail-chrome'
 import { missingConfigHint } from '@/lib/plugins/config-requirements'
-import { api, queryKeys } from '@/lib/api'
-import { buildActivationConfig } from '@/lib/plugins/official-config'
-import { isFamilyExcluded } from '@/lib/plugins/plugin-families'
-import { usePairlens } from '@/lib/pairlens-provider'
-import { pluginDescription, pluginTitle } from '@/lib/plugin-text'
 
-function isMarketConnector(plugin: PluginInstance): boolean {
-  return plugin.manifest.capabilities.some(
-    (c) => c.id === 'market-data:candles',
-  )
+/** A plugin that can fill a chart is a place prices come from. */
+const bringsPrices = (manifest: PluginManifest) =>
+  manifest.capabilities.some(({ id }) => id === 'market-data:candles')
+
+/** A shelf is one family, so any of its plugins knows the colour. */
+function dotOf({ manifest }: RegistryPluginEntry): string | undefined {
+  const family = pluginFamilyOf(manifest)
+  return family ? familyDot(family) : undefined
 }
 
-export function MarketConnectors() {
+export function MarketConnectors({
+  catalog,
+  slot,
+}: {
+  catalog: PluginCatalog
+  /** The end of the page's bar, for the search. */
+  slot: HTMLElement | null
+}) {
   const { t } = useTranslation()
-  const { pluginManager, pluginStateVersion, notifyPluginStateChange } =
-    usePairlens()
-  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const desk = usePluginDesk()
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLowerCase()
 
-  // Force re-render when plugin state changes
-  void pluginStateVersion
-
-  const connectors = useMemo(
-    () => pluginManager.getInstalledPlugins().filter(isMarketConnector),
-    // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
-    [pluginManager, pluginStateVersion],
+  const shelves = useMemo(
+    () =>
+      catalog.shelves
+        .map((shelf) => ({
+          ...shelf,
+          entries: shelf.entries.filter(({ manifest }) =>
+            bringsPrices(manifest),
+          ),
+        }))
+        .filter((shelf) => shelf.entries.length > 0),
+    [catalog.shelves],
   )
+  const shown = shelves
+    .map((shelf) => ({
+      ...shelf,
+      entries: shelf.entries.filter((entry) =>
+        matchesPlugin(entry, query, shelf.label),
+      ),
+    }))
+    .filter((shelf) => shelf.entries.length > 0)
+  const on = shelves
+    .flatMap(({ entries }) => entries)
+    .filter(
+      ({ manifest }) => desk.isActive(manifest.id) && !needsDesktop(manifest),
+    ).length
 
-  const installedIds = useMemo(
-    () => new Set(connectors.map((c) => c.manifest.id)),
-    [connectors],
-  )
-
-  const statesQuery = useQuery({
-    queryKey: queryKeys.pluginStates(),
-    queryFn: () => api.getPluginStates(),
-  })
-
-  const statesMap = useMemo(() => {
-    const map: Record<string, PluginStateResponse> = {}
-    for (const s of statesQuery.data ?? []) {
-      map[s.pluginId] = s
+  const install = async (entry: RegistryPluginEntry) => {
+    const outcome = await desk.turnOn(entry.manifest, { entry })
+    if (outcome === 'needs-setup') {
+      void navigate({
+        to: '/plugins',
+        search: (prev) => ({ ...prev, manage: entry.manifest.id }),
+      })
     }
-    return map
-  }, [statesQuery.data])
-
-  const saveStateMutation = useMutation({
-    mutationFn: (data: {
-      pluginId: string
-      enabled: boolean
-      config: Record<string, unknown>
-    }) => api.setPluginState(data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.pluginStates() }),
-  })
-
-  const [busyId, setBusyId] = useState<string | null>(null)
-
-  const handleToggle = useCallback(
-    async (plugin: PluginInstance, enable: boolean) => {
-      const id = plugin.manifest.id
-      setBusyId(id)
-      try {
-        if (enable) {
-          const config = statesMap[id]?.config ?? plugin.config ?? {}
-          await pluginManager.activatePlugin(
-            id,
-            buildActivationConfig(id, config),
-          )
-          toast.success(
-            t('pluginStore.enabledToast', { name: plugin.manifest.name }),
-            ABOUT.plugins,
-          )
-        } else {
-          await pluginManager.deactivatePlugin(id)
-          toast.success(
-            t('pluginStore.disabledToast', { name: plugin.manifest.name }),
-            ABOUT.plugins,
-          )
-        }
-        notifyPluginStateChange()
-        saveStateMutation.mutate({
-          pluginId: id,
-          enabled: enable,
-          config: statesMap[id]?.config ?? plugin.config ?? {},
-        })
-      } catch (err) {
-        toast.error(
-          enable
-            ? t('pluginStore.enableFailedShort')
-            : t('pluginStore.disableFailedShort'),
-          { description: String(err) },
-        )
-      } finally {
-        setBusyId(null)
-      }
-    },
-    [pluginManager, statesMap, saveStateMutation, notifyPluginStateChange, t],
-  )
-
-  const activeCount = connectors.filter((c) => c.status === 'active').length
-
-  // Registry exchange plugins not yet installed. Bundled connectors whose
-  // family this deployment excluded are not offered here either.
-  const registryQuery = useRegistryPlugins('exchange')
-  const registryExtras = useMemo(() => {
-    if (!registryQuery.data?.plugins) return []
-    return registryQuery.data.plugins.filter(
-      (e) => !installedIds.has(e.manifest.id) && !isFamilyExcluded(e.manifest),
-    )
-  }, [registryQuery.data, installedIds])
+  }
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <section className="mb-6">
-        <h2 className="text-lg font-semibold tracking-tight">
-          {t('pluginStore.marketConnectorsTitle')}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('pluginStore.marketConnectorsDescription')}
+    <>
+      {slot
+        ? createPortal(
+            <HeaderSearch
+              value={search}
+              onChange={setSearch}
+              placeholder={t('pluginStore.markets.search')}
+              clearLabel={t('routes.plugins.clearSearch')}
+            />,
+            slot,
+          )
+        : null}
+
+      <section
+        className={cn(
+          'grid grid-cols-[minmax(0,1fr)_auto] items-end gap-10 rounded-board px-9 pt-7 pb-[30px] max-lg:grid-cols-[minmax(0,1fr)] max-lg:gap-4',
+          sectionFill('plugins'),
+        )}
+      >
+        <div>
+          <h1 className="font-display text-[clamp(44px,5.3vw,76px)] leading-[0.86] font-bold tracking-[-0.065em]">
+            {t('pluginStore.markets.title')}
+          </h1>
+          <p className="mt-4 max-w-[62ch] text-[16.5px] leading-[1.4] font-medium">
+            {t('pluginStore.markets.text')}
+          </p>
+        </div>
+        <p className="flex items-baseline gap-2 text-base font-medium whitespace-nowrap">
+          <b className="font-display text-[64px] leading-[0.8] font-bold tracking-[-0.06em] tabular-nums">
+            {on}
+          </b>
+          {t('pluginStore.markets.on')}
         </p>
       </section>
 
-      <div className="mb-4">
-        <Badge variant="outline" className="gap-1.5 text-[11px] tabular-nums">
-          <Cable className="size-3" />
-          {t('pluginStore.activeCountBadge', {
-            active: activeCount,
-            total: connectors.length,
-          })}
-        </Badge>
-      </div>
-
-      {/* Installed connectors */}
-      <div className="space-y-2">
-        {connectors.map((connector) => {
-          const active = connector.status === 'active'
-          const configHint = missingConfigHint(connector.manifest)
-          const busy = busyId === connector.manifest.id
-
-          const canTrade = connector.manifest.capabilities.some(
-            (c) => c.id === 'trading:orders',
-          )
-          const markets = connector.manifest.capabilities
-            .filter((c) => c.id === 'market-data:candles')
-            .flatMap((c) => c.markets)
-
-          return (
-            <div
-              key={connector.manifest.id}
-              className="flex items-center gap-4 rounded-board bg-card p-4 transition-colors hover:bg-well"
-            >
-              <PluginIcon
-                id={connector.manifest.id}
-                src={connector.manifest.icon}
-                name={connector.manifest.name}
-                className="size-10"
-              />
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium">
-                    {pluginTitle(connector.manifest)}
-                  </span>
-                  {/* A connector enabled but missing its own required
-                      config is not connected, and saying so is worth more
-                      than a green tick: OpenSea is the first market connector
-                      whose DATA needs a key, so "Connected" would have
-                      promised a board that answers 401 on every read. */}
-                  {active && configHint && (
-                    <Badge
-                      variant="outline"
-                      className="h-4 gap-1 border-transparent bg-well px-1.5 text-[11px] text-caution"
-                    >
-                      {configHint}
-                    </Badge>
-                  )}
-                  {active && !configHint && (
-                    <Badge
-                      variant="outline"
-                      className="h-4 gap-1 border-transparent bg-up-wash px-1.5 text-[11px] text-up"
-                    >
-                      <Check className="size-2.5" />
-                      {t('pluginStore.connected')}
-                    </Badge>
-                  )}
-                  {!active && (
-                    <Badge
-                      variant="outline"
-                      className="h-4 gap-1 px-1.5 text-[11px] text-muted-foreground"
-                    >
-                      <X className="size-2.5" />
-                      {t('pluginStore.disabledStatus')}
-                    </Badge>
-                  )}
-                </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {pluginDescription(connector.manifest)}
-                </p>
-                <div className="mt-1.5 flex items-center gap-2">
-                  {markets
-                    .filter((m) => m !== '*')
-                    .map((m) => (
-                      <Badge
-                        key={m}
-                        variant="secondary"
-                        className="h-4 px-1.5 text-[11px]"
-                      >
-                        {m.toUpperCase()}
-                      </Badge>
-                    ))}
-                  <Badge variant="secondary" className="h-4 px-1.5 text-[11px]">
-                    {canTrade
-                      ? t('pluginStore.readAndTrade')
-                      : t('pluginStore.readOnly')}
-                  </Badge>
-                </div>
-              </div>
-
-              <div className="shrink-0">
-                {busy ? (
-                  <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                ) : (
-                  <Switch
-                    checked={active}
-                    onCheckedChange={(checked) =>
-                      handleToggle(connector, checked)
-                    }
-                  />
-                )}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {connectors.length === 0 && (
-        <div className="py-12 text-center text-sm text-muted-foreground">
-          {t('pluginStore.noConnectorsInstalled')}
-        </div>
-      )}
-
-      {/* Registry exchange plugins — not yet installed */}
-      {registryExtras.length > 0 && (
-        <section className="mt-10">
-          <div className="mb-4 flex items-center gap-2">
-            <Store className="size-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold">
-              {t('pluginStore.moreConnectors')}
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {t('pluginStore.fromPluginStore')}
-            </span>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {registryExtras.map((entry) => (
-              <RegistryExchangeCard key={entry.manifest.id} entry={entry} />
-            ))}
+      {shown.map((shelf) => (
+        <section key={shelf.id} aria-label={shelf.label} className="mt-[30px]">
+          <h2 className="mx-1 mb-3 flex items-center gap-2.5 font-display text-[26px] leading-none font-semibold tracking-[-0.045em]">
+            <i
+              className={cn('size-2.5 rounded-full', dotOf(shelf.entries[0]))}
+              aria-hidden
+            />
+            {shelf.label}
+          </h2>
+          <div className={TILE_GRID}>
+            {shelf.entries.map((entry) =>
+              desk.isInstalled(entry.manifest.id) ? (
+                <MarketTile key={entry.manifest.id} entry={entry} />
+              ) : (
+                <PluginTile
+                  key={entry.manifest.id}
+                  entry={entry}
+                  installed={false}
+                  active={false}
+                  busy={desk.busyId === entry.manifest.id}
+                  onInstall={(one) => void install(one)}
+                />
+              ),
+            )}
           </div>
         </section>
-      )}
-    </div>
+      ))}
+
+      {shown.length === 0 && !catalog.loading ? (
+        <div className="mt-2.5 grid justify-items-start gap-3.5 rounded-board bg-card px-9 py-11">
+          <h2 className="font-display text-[34px] leading-none font-semibold tracking-[-0.05em]">
+            {t(
+              query
+                ? 'pluginStore.noMatches'
+                : 'pluginStore.noConnectorsInstalled',
+            )}
+          </h2>
+          {query ? (
+            <Button size="lg" variant="secondary" onClick={() => setSearch('')}>
+              {t('routes.plugins.clearSearch')}
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              variant="secondary"
+              nativeButton={false}
+              render={<Link to="/plugins" search={{ tab: 'store' }} />}
+            >
+              {t('pluginStore.browseStore')}
+            </Button>
+          )}
+        </div>
+      ) : null}
+    </>
   )
 }
 
-function RegistryExchangeCard({ entry }: { entry: RegistryPluginEntry }) {
+function MarketTile({ entry }: { entry: RegistryPluginEntry }) {
   const { t } = useTranslation()
+  const desk = usePluginDesk()
+  const { manifest } = entry
+  const { id } = manifest
+  const name = pluginShortName(manifest)
+  const active = desk.isActive(id)
+  // On without the key it asks for is not working, and has to say so.
+  const missing = missingConfigHint(manifest)
+  const works = active && !missing && !needsDesktop(manifest)
+
   return (
-    <div className="flex flex-col gap-2 rounded-board bg-card p-4 transition-colors hover:bg-well">
-      <div className="flex items-center gap-3">
-        <PluginIcon
-          id={entry.manifest.id}
-          src={entry.manifest.icon}
-          name={entry.manifest.name}
-          className="size-8"
-        />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">{entry.manifest.name}</p>
-          <p className="text-[11px] text-muted-foreground">
-            {t('pluginStore.versionAuthor', {
-              version: entry.manifest.version,
-              author: entry.manifest.author,
-            })}
-          </p>
-        </div>
-      </div>
-      <p className="text-xs text-muted-foreground">{entry.tagline}</p>
-      {entry.manifest.homepage && (
-        <a
-          href={entry.manifest.homepage}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 flex items-center gap-1 text-[11px] text-primary hover:underline"
-        >
-          <ExternalLink className="size-2.5" />
-          {t('pluginStore.learnMore')}
-        </a>
+    <article
+      className={cn(
+        TILE,
+        'transition-colors hover:bg-well has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring',
       )}
-    </div>
+    >
+      <PluginMark
+        id={id}
+        icon={manifest.icon}
+        size={44}
+        className={cn('transition-opacity', !works && 'opacity-45')}
+      />
+      <span className="min-w-0">
+        <b className="flex items-center gap-2 font-display text-[17px] leading-[1.1] font-semibold tracking-[-0.03em]">
+          <Link
+            to="/plugins"
+            search={(prev) => ({ ...prev, manage: id })}
+            className="truncate outline-hidden after:absolute after:inset-0"
+          >
+            {name}
+          </Link>
+        </b>
+        <span
+          className={cn(
+            'mt-[3px] line-clamp-2 text-[13px] leading-tight text-muted-foreground',
+            missing && 'text-caution',
+          )}
+        >
+          {missing ?? (pluginLine(manifest, t) || entry.tagline)}
+        </span>
+      </span>
+      <Switch
+        className="relative z-1"
+        checked={active}
+        disabled={desk.busyId === id}
+        onCheckedChange={(next) =>
+          void (next
+            ? desk.turnOn(manifest, { entry })
+            : desk.turnOff(manifest))
+        }
+        aria-label={t('pluginStore.toggleAria', { name })}
+      />
+    </article>
   )
 }
