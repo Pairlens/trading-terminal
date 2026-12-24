@@ -3,5 +3,5 @@
   "category": "intelligence",
   "tagline": "Daily post counts and a 0 to 100 sentiment index for the pair on screen, from the AssetFeed API.",
   "longDescription": "A pane that follows the pair you are looking at and shows how much people wrote about it each day, with a sentiment index from 0 to 100 next to it. The numbers come from the AssetFeed API and are daily, by UTC day, so read them as background rather than a feed. You paste your own AssetFeed key once in the plugin settings; the terminal stores it. The pane shows the last 3 or 7 days that AssetFeed has. The data is late: the latest day can be the day before yesterday. A day with too few posts has no index and shows as a gap. The plugin reaches one host, api.assetfeed.com.",
-  "homepage": "https://assetfeed.com/market-data/api"
+  "homepage": "https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=trading-terminal"
 }

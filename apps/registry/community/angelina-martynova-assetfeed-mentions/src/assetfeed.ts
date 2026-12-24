@@ -24,6 +24,9 @@ export const ASSET_CLASSES: ReadonlyArray<{
 /** The history lengths the pane offers, in days. */
 export const DAY_CHOICES = [3, 7] as const
 
+/** What every request asks for. A shorter range is cut from the same answer. */
+export const FETCH_DAYS = 7
+
 export type Point = {
   /** A UTC day, `YYYY-MM-DD`. */
   date: string
@@ -45,17 +48,17 @@ export type Query = {
   assetClass: AssetClass
   identifier: string
   kind: Kind
-  days: number
 }
 
 const ENDPOINT = 'https://api.assetfeed.com/api/v2/get_chart_data'
 const MAX_POINTS = 400
-const CACHE_MS = 5 * 60_000
+/** The numbers are daily, so one answer is good for a few hours. */
+const CACHE_MS = 4 * 60 * 60_000
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /**
- * AssetFeed names a coin by a slug. Asking by ticker works for most coins but
- * a few tickers belong to a different token there, so these are asked by slug.
+ * The chart endpoint takes a coin's symbol or its slug. A few tickers belong to
+ * a different token there, so the well known coins are asked by slug.
  */
 const COIN_SLUGS: Readonly<Record<string, string>> = {
   BTC: 'bitcoin',
@@ -91,11 +94,49 @@ const COIN_SLUGS: Readonly<Record<string, string>> = {
   USDC: 'usd-coin',
 }
 
-/** The identifier to send for a pair's base asset. */
-export function identifierFor(base: string, assetClass: AssetClass): string {
-  const symbol = base.trim().toUpperCase()
-  if (assetClass === 'crypto' && Object.hasOwn(COIN_SLUGS, symbol)) {
-    return COIN_SLUGS[symbol]
+const COMMODITY_SLUGS: Readonly<Record<string, string>> = {
+  XAU: 'gold',
+  XAUT: 'gold',
+  PAXG: 'gold',
+  XAG: 'silver',
+  XPT: 'platinum',
+  XPD: 'palladium',
+  CL: 'wti',
+  BZ: 'brent',
+  NG: 'natural-gas',
+  HG: 'copper',
+}
+
+/** A contract or mint address is far longer than any ticker. */
+const TICKER = /^[A-Z0-9][A-Z0-9.-]{0,11}$/
+
+/** A venue of Alpaca lists stocks; the other venues list crypto. */
+export function defaultClass(venue: string): AssetClass {
+  return venue === 'alpaca' ? 'stock' : 'crypto'
+}
+
+/**
+ * The identifier to send for a pair's base asset, or null when the base is not a
+ * ticker and nothing should be sent. AssetFeed names a commodity by slug, a
+ * forex pair as EUR-USD, a stock by ticker.
+ */
+export function identifierFor(
+  base: string,
+  assetClass: AssetClass,
+  quote = '',
+): string | null {
+  const symbol = base.trim().replace(/^\$/, '').toUpperCase()
+  if (!TICKER.test(symbol)) return null
+  if (assetClass === 'crypto') {
+    return Object.hasOwn(COIN_SLUGS, symbol) ? COIN_SLUGS[symbol] : symbol
+  }
+  if (assetClass === 'forex' && quote.trim() !== '') {
+    return `${symbol}-${quote.trim().toUpperCase()}`
+  }
+  if (assetClass === 'commodity') {
+    return Object.hasOwn(COMMODITY_SLUGS, symbol)
+      ? COMMODITY_SLUGS[symbol]
+      : symbol.toLowerCase()
   }
   return symbol
 }
@@ -117,7 +158,7 @@ export function buildUrl(query: Query): string {
     class: query.assetClass,
     identifier: query.identifier,
     kind: query.kind,
-    days: String(query.days),
+    days: String(FETCH_DAYS),
   })
   return `${ENDPOINT}?${params}`
 }
@@ -129,9 +170,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Reads `{ data: { asset: { identifier, name }, series: [{ date, value }] } }`.
  * Returns null for anything else, so a changed answer never reaches the pane
- * half understood.
+ * half understood. A post count below zero and an index outside 0 to 100 are
+ * not values the pane can draw, so they make the answer unreadable too.
  */
-export function parseSeries(body: unknown): Series | null {
+export function parseSeries(
+  body: unknown,
+  kind: Kind = 'mentions',
+): Series | null {
+  const max = kind === 'index' ? 100 : Number.MAX_SAFE_INTEGER
   if (!isRecord(body) || !isRecord(body['data'])) return null
   const { asset, series } = body['data']
   if (!isRecord(asset) || typeof asset['identifier'] !== 'string') return null
@@ -145,7 +191,7 @@ export function parseSeries(body: unknown): Series | null {
     if (typeof date !== 'string' || !DAY.test(date.slice(0, 10))) return null
     if (
       value !== null &&
-      (typeof value !== 'number' || !Number.isFinite(value))
+      (typeof value !== 'number' || !(value >= 0 && value <= max))
     )
       return null
     points.push({ date: date.slice(0, 10), value })
@@ -229,7 +275,7 @@ export async function fetchSeries(key: string, query: Query): Promise<Outcome> {
 
   let series: Series | null = null
   try {
-    series = parseSeries(JSON.parse(text))
+    series = parseSeries(JSON.parse(text), query.kind)
   } catch {
     // handled below
   }

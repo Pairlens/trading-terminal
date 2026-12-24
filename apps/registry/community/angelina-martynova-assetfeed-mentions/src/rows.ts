@@ -47,6 +47,16 @@ export function mergeRows(
   )
 }
 
+/** The rows of the last `days` calendar days, counted back from the newest row. */
+export function lastDays(rows: ReadonlyArray<Row>, days: number): Array<Row> {
+  const newest = rows[rows.length - 1]
+  if (!newest) return []
+  const from = new Date(Date.parse(newest.date) - (days - 1) * 86_400_000)
+    .toISOString()
+    .slice(0, 10)
+  return rows.filter((r) => r.date >= from)
+}
+
 export function summarize(rows: ReadonlyArray<Row>): Summary {
   let total = 0
   let countedDays = 0
