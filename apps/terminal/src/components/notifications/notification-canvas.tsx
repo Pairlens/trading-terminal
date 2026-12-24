@@ -23,7 +23,6 @@ import { getStepType } from '@pairlens/notification-engine/step-registry'
 import { findCycleEdgeIds } from '@pairlens/notification-engine/validator'
 
 import { CommitBar } from './commit-bar'
-import { NotificationsEmptyState } from './notifications-empty-state'
 import { StepPalette } from './step-palette'
 import type { Connection, Edge, Node } from '@xyflow/react'
 import { CanvasDotGrid } from '@/components/flow/canvas-dot-grid'
@@ -508,8 +507,10 @@ export function NotificationCanvas() {
 
   if (!draft) {
     return (
-      <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
-        <NotificationsEmptyState />
+      <div
+        className={`flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground ${PAGE_COLUMN_FLUSH}`}
+      >
+        {t('notifications.builder.emptyState.pickRuleHint')}
       </div>
     )
   }

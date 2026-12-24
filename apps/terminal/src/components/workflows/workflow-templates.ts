@@ -13,8 +13,6 @@
  * templates are order plans — bracket, ladder, scale-out — not price watchers.
  * Price watchers are Notifications, one section up.
  */
-import { ArrowDownWideNarrow, Layers, Timer, Wallet } from 'lucide-react'
-
 import type { StarterTemplate } from '../starter-empty-state'
 import type {
   WorkflowEdgeDSL,
@@ -55,7 +53,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     title: 'Bracket the fill',
     description:
       'The one every position wants: an exit above and an exit below, both resting the moment the order fills.',
-    icon: Layers,
     chips: ['Take profit +5%', 'Stop loss -3%'],
     triggerPosition: { x: 250, y: 40 },
     steps: [
@@ -94,7 +91,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     title: 'Scale out in three',
     description:
       'Take a third off at each of three levels instead of guessing one exit and living with it.',
-    icon: ArrowDownWideNarrow,
     chips: ['+2% / 33%', '+5% / 33%', '+10% / 34%'],
     triggerPosition: { x: 250, y: 40 },
     steps: [
@@ -146,7 +142,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     title: 'Ladder the entry',
     description:
       'Rest half the size 1% under the fill and half 2.5% under it, so a dip adds instead of hurting.',
-    icon: Wallet,
     chips: ['50% at -1%', '50% at -2.5%'],
     triggerPosition: { x: 250, y: 40 },
     steps: [
@@ -185,7 +180,6 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     title: 'Cut it if it stalls',
     description:
       'Wait fifteen minutes, and if the trade is underwater by then, close it at market and move on.',
-    icon: Timer,
     chips: ['Wait 15m', 'Down 1%', 'Market out'],
     triggerPosition: { x: 250, y: 20 },
     steps: [

@@ -19,8 +19,6 @@
  * BTC-USDT on OKX matches the default the workspace templates use; the Pairs
  * panel under the rule list is where the user retargets it.
  */
-import { CandlestickChart, Clock, Receipt, SquareFunction } from 'lucide-react'
-
 import type { StarterTemplate } from '../starter-empty-state'
 import type {
   NotificationEdgeDSL,
@@ -58,7 +56,6 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
     title: 'The hourly candle went big',
     description:
       'Fires when an hourly candle closes more than 3% from where it opened, up or down.',
-    icon: CandlestickChart,
     chips: ['1H close', '±3% body', 'Toast + OS'],
     steps: [
       {
@@ -97,7 +94,6 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
     title: 'Tell me when an order fills',
     description:
       'Every filled order on the pair reaches you, so the terminal can sit in the background.',
-    icon: Receipt,
     chips: ['Order filled', 'Any side', 'OS notification'],
     steps: [
       {
@@ -129,7 +125,6 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
     title: 'Relay my indicator alerts',
     description:
       'Alert conditions declared by your Python indicators become real notifications.',
-    icon: SquareFunction,
     chips: ['Any indicator', 'Any condition', 'Toast + OS'],
     steps: [
       {
@@ -161,7 +156,6 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
     title: 'Sharp drop, only while I am up',
     description:
       'A 2% down candle wakes you, but only between 13:00 and 21:00 UTC.',
-    icon: Clock,
     chips: ['1H close', 'Down 2%', '13-21 UTC'],
     steps: [
       {

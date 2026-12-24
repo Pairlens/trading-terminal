@@ -19,10 +19,12 @@ import { ReactFlowProvider } from '@xyflow/react'
 import { NotificationsSidebar } from './notifications-sidebar'
 import { NotificationCanvas } from './notification-canvas'
 import { NotificationsAssistantSurface } from './notifications-assistant-surface'
+import { NotificationsEmptyState } from './notifications-empty-state'
 import { SimpleAlertEditor } from './simple-alert-editor'
 import { useSimpleAlertView } from './use-simple-alert-view'
 import { PAGE_COLUMN_FLUSH, PAGE_GROUND } from '@/components/chrome/page-chrome'
 import { useSearchSelection } from '@/hooks/use-search-selection'
+import { useNotificationLogStore } from '@/stores/notification-log-store'
 import { useNotificationStore } from '@/stores/notification-store'
 
 export function NotificationsBuilder({
@@ -36,11 +38,14 @@ export function NotificationsBuilder({
   const rules = useNotificationStore((s) => s.rules)
   const activeRuleId = useNotificationStore((s) => s.activeRuleId)
   const simpleView = useSimpleAlertView(activeRuleId)
+  const log = useNotificationLogStore((s) => s.entries.length)
+  const loadLog = useNotificationLogStore((s) => s.load)
   const navigate = useNavigate()
 
   useEffect(() => {
     load()
-  }, [load])
+    loadLog()
+  }, [load, loadLog])
 
   // Opening from a link does what clicking the list does: select the rule
   // and open it in its editor. `startEditing` is skipped when the draft is
@@ -75,6 +80,9 @@ export function NotificationsBuilder({
   })
 
   const active = rules.find((rule) => rule.id === activeRuleId) ?? null
+  // Not before the store has loaded: until then "no alerts" is a guess. What
+  // already rang outlives the alert that rang it, so its list stays reachable.
+  const empty = loaded && rules.length === 0
 
   return (
     // The form gets one column; the canvas emits its own pair (the board plus
@@ -85,8 +93,10 @@ export function NotificationsBuilder({
         simple={Boolean(simpleView)}
         count={rules.length}
       />
-      <NotificationsSidebar />
-      {simpleView && activeRuleId ? (
+      {empty && log === 0 ? null : <NotificationsSidebar />}
+      {empty ? (
+        <NotificationsEmptyState />
+      ) : simpleView && activeRuleId ? (
         <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
           <SimpleAlertEditor key={activeRuleId} ruleId={activeRuleId} />
         </div>

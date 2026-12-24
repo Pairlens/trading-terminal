@@ -24,7 +24,6 @@ import { findCycleEdgeIds } from '@pairlens/workflow-engine/validator'
 
 import { CommitBar } from './commit-bar'
 import { StepPalette, clearDragStepType, getDragStepType } from './step-palette'
-import { WorkflowsEmptyState } from './workflows-empty-state'
 import type { DragEvent } from 'react'
 import type { Connection, Edge, Node } from '@xyflow/react'
 import { CanvasDotGrid } from '@/components/flow/canvas-dot-grid'
@@ -534,8 +533,10 @@ export function WorkflowCanvas() {
 
   if (!draft) {
     return (
-      <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
-        <WorkflowsEmptyState />
+      <div
+        className={`flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground ${PAGE_COLUMN_FLUSH}`}
+      >
+        {t('workflows.emptyState.pickWorkflow')}
       </div>
     )
   }

@@ -18,8 +18,10 @@ import { ReactFlowProvider } from '@xyflow/react'
 import { WorkflowSidebar } from './workflow-sidebar'
 import { WorkflowCanvas } from './workflow-canvas'
 import { WorkflowsAssistantSurface } from './workflows-assistant-surface'
+import { WorkflowsEmptyState } from './workflows-empty-state'
 import { PAGE_GROUND } from '@/components/chrome/page-chrome'
 import { useSearchSelection } from '@/hooks/use-search-selection'
+import { useWorkflowRunStore } from '@/stores/workflow-run-store'
 import { useWorkflowStore } from '@/stores/workflow-store'
 
 export function WorkflowBuilder({
@@ -32,11 +34,14 @@ export function WorkflowBuilder({
   const loaded = useWorkflowStore((s) => s.loaded)
   const workflows = useWorkflowStore((s) => s.workflows)
   const activeWorkflowId = useWorkflowStore((s) => s.activeWorkflowId)
+  const runs = useWorkflowRunStore((s) => s.runs.length)
+  const loadRuns = useWorkflowRunStore((s) => s.load)
   const navigate = useNavigate()
 
   useEffect(() => {
     load()
-  }, [load])
+    loadRuns()
+  }, [load, loadRuns])
 
   // Opening from a link has to do what clicking the list does: select it
   // AND put it on the canvas. Selecting alone left the sidebar highlighting
@@ -76,16 +81,24 @@ export function WorkflowBuilder({
   })
 
   const active = workflows.find((w) => w.id === activeWorkflowId) ?? null
+  // "No workflows" is a guess until the store has loaded, and pitching the
+  // page to someone who already uses it is worse than an empty frame. Runs
+  // outlive the workflow they came from, so their list stays reachable.
+  const empty = loaded && workflows.length === 0
 
   return (
     // The canvas emits its own columns (the board plus the palette rail), so
     // it sits directly on the ground rather than inside a wrapper of its own.
     <div className={PAGE_GROUND}>
       <WorkflowsAssistantSurface workflow={active} count={workflows.length} />
-      <WorkflowSidebar />
-      <ReactFlowProvider>
-        <WorkflowCanvas />
-      </ReactFlowProvider>
+      {empty && runs === 0 ? null : <WorkflowSidebar />}
+      {empty ? (
+        <WorkflowsEmptyState />
+      ) : (
+        <ReactFlowProvider>
+          <WorkflowCanvas />
+        </ReactFlowProvider>
+      )}
     </div>
   )
 }

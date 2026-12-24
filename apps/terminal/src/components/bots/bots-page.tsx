@@ -12,7 +12,7 @@ import { BotsEmptyState } from './bots-empty-state'
 import { CREATE_BLANK } from './bot-display'
 
 import type { BotDefinition } from '@pairlens/bot-engine/types'
-import { PAGE_COLUMN_FLUSH, PAGE_GROUND } from '@/components/chrome/page-chrome'
+import { PAGE_GROUND } from '@/components/chrome/page-chrome'
 import { useSearchSelection } from '@/hooks/use-search-selection'
 import { useBotRunsStore } from '@/stores/bot-runs-store'
 import { useBotsStore } from '@/stores/bots-store'
@@ -92,10 +92,10 @@ export function BotsPage({
 
   // Writing a new bot is a page of its own, so leaving it is the Back button.
   const startNew = useCallback(
-    () =>
+    (create: string = CREATE_BLANK) =>
       void navigate({
         to: '/bots',
-        search: (prev) => ({ ...prev, create: CREATE_BLANK }),
+        search: (prev) => ({ ...prev, create }),
       }),
     [navigate],
   )
@@ -108,13 +108,22 @@ export function BotsPage({
     ? (bots.find((bot) => bot.id === armTarget.id) ?? null)
     : null
 
+  if (loaded && bots.length === 0) {
+    return (
+      <div className={PAGE_GROUND}>
+        <BotsAssistantSurface bot={null} count={0} />
+        <BotsEmptyState onCreate={startNew} />
+      </div>
+    )
+  }
+
   return (
     <div className={PAGE_GROUND}>
       <BotsAssistantSurface bot={selected} count={bots.length} />
       <BotList
         selectedId={selectedId}
         onSelect={setSelectedId}
-        onCreate={startNew}
+        onCreate={() => startNew()}
         landingId={landingId}
         onRequestArm={setArmTarget}
       />
@@ -126,9 +135,7 @@ export function BotsPage({
           onRequestArm={setArmTarget}
         />
       ) : (
-        <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
-          <BotsEmptyState onCreate={startNew} onCreated={setSelectedId} />
-        </div>
+        <div className="flex-1" />
       )}
 
       <p role="status" className="sr-only">

@@ -23,6 +23,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@pairlens/ui/components/ui/badge'
+import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   ResizableHandle,
@@ -771,6 +772,9 @@ export function IndicatorWorkbench({
         ? t('indicatorsPage.runtimeInstalling')
         : null
 
+  // Only once the store has loaded: until then "no scripts" is a guess.
+  const empty = loaded && scripts.length === 0
+
   return (
     <div className={PAGE_GROUND}>
       <IndicatorsAssistantSurface
@@ -781,15 +785,19 @@ export function IndicatorWorkbench({
         count={scripts.length}
         preview={{ market, pair, timeframe }}
       />
-      <ScriptList
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-        onExport={setExportScript}
-        onShowHistory={setHistoryScript}
-        onImport={() => setImportOpen(true)}
-      />
+      {empty ? (
+        <IndicatorsEmptyState onImport={() => setImportOpen(true)} />
+      ) : (
+        <ScriptList
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onExport={setExportScript}
+          onShowHistory={setHistoryScript}
+          onImport={() => setImportOpen(true)}
+        />
+      )}
 
-      <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
+      <div className={cn('flex-1', PAGE_COLUMN_FLUSH, empty && 'hidden')}>
         {selected ? (
           <>
             {/* Editor header. No rule under it: the seam a reader needs is the
@@ -1149,9 +1157,7 @@ export function IndicatorWorkbench({
               </ResizablePanel>
             </ResizablePanelGroup>
           </>
-        ) : (
-          <IndicatorsEmptyState />
-        )}
+        ) : null}
       </div>
 
       <ExportPluginDialog

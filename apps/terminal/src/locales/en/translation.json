@@ -1322,7 +1322,7 @@
     "starterTitle": "Describe it, and it gets built",
     "starterBodyIndicators": "Say what you want to see on the chart. The assistant writes the Python, validates it, and runs the preview so you can judge it.",
     "starterBodyBots": "Say what the bot should do. The assistant writes the strategy, backtests it, and deploys it on paper. Arming it stays yours.",
-    "starterBodyWorkflows": "Say what should happen after your order fills. The assistant wires the steps on the canvas; you review the diff and commit.",
+    "starterBodyWorkflows": "Say what should happen after your order fills. The assistant draws the steps on the canvas, and you commit them.",
     "starterBodyNotifications": "Say what you want to be told about. The assistant builds the alert, picks a sensible cooldown, and arms it.",
     "starterIdeaIndicator1": "Volume-weighted trend ribbon",
     "starterIdeaIndicator2": "Divergence spotter",
@@ -1330,9 +1330,9 @@
     "starterIdeaBot1": "A momentum bot, from scratch",
     "starterIdeaBot2": "Mean reversion on 15m",
     "starterIdeaBot3": "Deploy a strategy I already have",
-    "starterIdeaWorkflow1": "Bracket every entry",
-    "starterIdeaWorkflow2": "Scale out in three",
-    "starterIdeaWorkflow3": "Ladder into a dip",
+    "starterIdeaWorkflow1": "Take half off at +3%, stop at entry",
+    "starterIdeaWorkflow2": "Ladder in over a 2% dip",
+    "starterIdeaWorkflow3": "Close it after an hour",
     "starterIdeaAlert1": "BTC crosses a level",
     "starterIdeaAlert2": "A 5% move in an hour",
     "starterIdeaAlert3": "Tell me when my bot trades",
@@ -1340,7 +1340,8 @@
       "shell": "Terminal",
       "scriptEditor": "Script editor",
       "again": "Show it again"
-    }
+    },
+    "starterEnter": "to get a draft"
   },
   "assistantDock": {
     "title": "Assistant",
@@ -1947,7 +1948,7 @@
     "deployAsBot": "Deploy as bot",
     "kindDraft": "Draft",
     "templatesIndicators": "Indicator templates",
-    "templatesStrategies": "Strategy templates: can run as bots",
+    "templatesStrategies": "Strategy templates, can run as bots",
     "strategyBadgeHint": "Declares entries and exits, so it can be backtested and deployed as a bot.",
     "indicatorBadgeHint": "Plots values only. Add a strategy(...) meta with entries and exits to deploy it as a bot.",
     "startFromScratch": "Start from scratch",
@@ -5684,7 +5685,8 @@
       "description": "A workflow hangs off an order you place from the trade panel. The moment it fills, the steps below it run (brackets, ladders, staged exits, timed checks), so the plan is already in place instead of something you remember to do later.",
       "blankLabel": "Start from a blank canvas",
       "footnote": "Templates open as a draft: edit any step, then Commit to save it. Attach a saved workflow to an order from the trade panel to run it.",
-      "untitledWorkflow": "Untitled workflow"
+      "untitledWorkflow": "Untitled workflow",
+      "shelf": "Start from a plan"
     },
     "steps": {
       "sideLabel": "Side",
@@ -8067,5 +8069,9 @@
       "rarity": "Rarity",
       "rarityBody": "How unusual its mix of traits is. It says nothing about what it will be worth."
     }
+  },
+  "builders": {
+    "stepTimes_one": "{{step}}, {{count}} time",
+    "stepTimes_other": "{{step}}, {{count}} times"
   }
 }
