@@ -207,6 +207,9 @@ switch. 25x inherited from last night is a decision nobody is making now.
 **Contracts, not amounts.** Size is a contract count. There is no sell-percentage
 slider, because selling here opens a short rather than disposing of a holding.
 
+The order book and the trades list do that conversion for you: their sizes are in
+the coin on every exchange, so you can compare one book with another.
+
 Where an exchange's contract is a fraction of the asset, a line under the field
 tells you what your count is worth. KuCoin's Bitcoin contract is 0.001 BTC, so
 ten contracts is 0.01 BTC. Reading that as ten Bitcoin is a

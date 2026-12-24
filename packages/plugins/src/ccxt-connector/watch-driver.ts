@@ -175,6 +175,12 @@ export type CcxtStreamHubOptions = {
    * site is the whole conversion.
    */
   toSymbol?: (pair: string) => string
+  /**
+   * How much of the base asset one unit of a book or tape size is. Spot sizes
+   * are the base asset already; a futures venue may count contracts, and OKX's
+   * BTC contract is 0.01 BTC, so its raw book read a hundred times too deep.
+   */
+  baseUnitsPerSize?: (exchange: CcxtExchangeLike, symbol: string) => number
   gracePeriodMs?: number
   baseBackoffMs?: number
   maxBackoffMs?: number
@@ -496,17 +502,23 @@ export class CcxtStreamHub {
       )
       // Copied here, immediately: `book` is the live instance and the next
       // frame rewrites it in place.
+      const units = this.baseUnits(exchange, sub)
       return {
         type: 'snapshot' as const,
-        bids: parseCcxtBookLevels(book.bids),
-        asks: parseCcxtBookLevels(book.asks),
+        bids: parseCcxtBookLevels(book.bids, units),
+        asks: parseCcxtBookLevels(book.asks, units),
         ts: ccxtBookTimestamp(book),
       }
     }
     const raw = await exchange.watchTrades(sub.symbol)
-    const trades = this.dedupeTrades(sub, raw)
+    const trades = this.dedupeTrades(exchange, sub, raw)
     if (trades.length === 0) return null
     return { type: 'update' as const, trades }
+  }
+
+  /** See `baseUnitsPerSize`. */
+  private baseUnits(exchange: CcxtExchangeLike, sub: Sub): number {
+    return this.opts.baseUnitsPerSize?.(exchange, sub.symbol) ?? 1
   }
 
   /**
@@ -516,12 +528,14 @@ export class CcxtStreamHub {
    * double a print the other delivered first.
    */
   private dedupeTrades(
+    exchange: CcxtExchangeLike,
     sub: Sub,
     raw: Array<Record<string, unknown>>,
   ): Array<Trade> {
+    const units = this.baseUnits(exchange, sub)
     const trades: Array<Trade> = []
     for (const entry of raw) {
-      const trade = parseCcxtTrade(entry)
+      const trade = parseCcxtTrade(entry, units)
       if (!trade) continue
       if (sub.recentTradeIds && sub.recentTradeIdOrder) {
         if (sub.recentTradeIds.has(trade.id)) continue
@@ -783,10 +797,11 @@ export class CcxtStreamHub {
       )
       if (this.destroyed || this.subs.get(sub.key) !== sub) return
       if (sub.cached !== null) return
+      const units = this.baseUnits(lease.exchange, sub)
       this.deliver(sub, {
         type: 'snapshot' as const,
-        bids: parseCcxtBookLevels(book.bids),
-        asks: parseCcxtBookLevels(book.asks),
+        bids: parseCcxtBookLevels(book.bids, units),
+        asks: parseCcxtBookLevels(book.asks, units),
         ts: ccxtBookTimestamp(book),
       })
     } catch {
@@ -861,7 +876,7 @@ export class CcxtStreamHub {
       )
       if (this.destroyed || this.subs.get(sub.key) !== sub) return
       if (sub.recentTradeIds && sub.recentTradeIds.size > 0) return
-      const trades = this.dedupeTrades(sub, raw)
+      const trades = this.dedupeTrades(lease.exchange, sub, raw)
       if (trades.length === 0) return
       this.deliver(sub, { type: 'update' as const, trades })
     } catch {

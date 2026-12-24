@@ -115,6 +115,83 @@ describe('CcxtStreamHub toSymbol seam', () => {
   })
 })
 
+// ── Sizes ─────────────────────────────────────────────────────────────────
+
+describe('book and tape sizes', () => {
+  // OKX's BTC contract is 0.01 BTC: 7 contracts at 50,000 is $3,500 of trade,
+  // and the tape used to call it $350,000.
+  const frames = async (baseUnitsPerSize?: () => number) => {
+    // One frame each, then quiet: a watch that always resolves never yields.
+    const once = <T>(frame: T) => {
+      let sent = false
+      return () => {
+        if (sent) return new Promise<T>(() => {})
+        sent = true
+        return Promise.resolve(frame)
+      }
+    }
+    const exchange = {
+      ...recordingExchange([]),
+      watchOrderBook: once({
+        bids: [[50_000, 7]],
+        asks: [[50_001, 120]],
+        timestamp: 1_798_137_000_000,
+      }),
+      watchTrades: once([
+        {
+          id: 't1',
+          price: 50_000,
+          amount: 7,
+          side: 'buy',
+          timestamp: 1_798_137_000_000,
+        },
+      ]),
+    } as unknown as CcxtExchangeLike
+    const hub = new CcxtStreamHub({
+      venue: {
+        ...binanceFuturesCcxtVenue,
+        seedOrderBook: false,
+        seedTrades: false,
+      },
+      host: hostFor(exchange),
+      wakeSource: null,
+      livenessTimeoutMs: 0,
+      toSymbol: toFuturesSymbol,
+      ...(baseUnitsPerSize ? { baseUnitsPerSize } : {}),
+    })
+    let book: { bids: unknown; asks: unknown } | undefined
+    let trades: Array<{ size: number }> | undefined
+    try {
+      hub.acquire({ channel: 'orderbook', pair: 'BTC-USDT-USDT' }, '', (d) => {
+        book ??= d as typeof book
+      })
+      hub.acquire({ channel: 'trades', pair: 'BTC-USDT-USDT' }, '', (d) => {
+        trades ??= (d as { trades: typeof trades }).trades
+      })
+      await waitFor(() => book !== undefined && trades !== undefined)
+      return { bids: book?.bids, asks: book?.asks, size: trades?.[0].size }
+    } finally {
+      await hub.destroy()
+    }
+  }
+
+  it('are in the base asset where the venue counts contracts', async () => {
+    expect(await frames(() => 0.01)).toEqual({
+      bids: [[50_000, 0.07]],
+      asks: [[50_001, 1.2]],
+      size: 0.07,
+    })
+  })
+
+  it('are left alone everywhere else', async () => {
+    expect(await frames()).toEqual({
+      bids: [[50_000, 7]],
+      asks: [[50_001, 120]],
+      size: 7,
+    })
+  })
+})
+
 // ── Private stream ───────────────────────────────────────────────────────
 
 const PERP_ORDER = {
