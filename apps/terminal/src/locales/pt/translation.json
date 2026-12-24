@@ -627,13 +627,10 @@
     "volume24h": "Volume 24h",
     "turnover": "{{pct}}% da capitalização negociada",
     "dominance": "Dominância BTC",
-    "breadth": "Amplitude · {{total}} ativos",
     "up": "em alta",
     "down": "em baixa",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "O índice cripto de medo e ganância. 0 é medo extremo, 100 é ganância extrema.",
-    "breadthPairs_one": "Amplitude · {{count}} par",
-    "breadthPairs_other": "Amplitude · {{count}} pares",
     "fearGreedMissing": "Nem o App Server nem o índice público responderam. O cartão se preenche assim que um deles responder."
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "Renomear",
       "nameLabel": "Nome da conversa",
       "history": "Histórico",
-      "close": "Fechar",
       "empty": "Ainda nada. Pergunte algo e fica guardado neste dispositivo.",
       "localOnly": "Guardado apenas neste dispositivo",
       "delete": "Excluir conversa",
@@ -5698,10 +5694,6 @@
     "noData": "Nenhum dado disponível",
     "tryLater": "Tente novamente mais tarde",
     "willAppear": "Os dados de Medo & Ganância aparecerão aqui",
-    "fear": "Medo",
-    "greed": "Ganância",
-    "extremeFear": "Medo Extremo",
-    "extremeGreed": "Ganância Extrema",
     "classification": {
       "extremeFear": "Medo extremo",
       "fear": "Medo",

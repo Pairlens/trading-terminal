@@ -3,7 +3,11 @@
 import { describe, expect, test } from 'bun:test'
 
 import type { TopCoin } from '@pairlens/shared/instrument-types'
-import { summarizeMarket, summarizePairBreadth } from '@/lib/spot-market-stats'
+import {
+  breadthCells,
+  summarizeMarket,
+  summarizePairBreadth,
+} from '@/lib/spot-market-stats'
 
 function coin(partial: Partial<TopCoin> & { symbol: string }): TopCoin {
   return {
@@ -128,5 +132,29 @@ describe('summarizePairBreadth', () => {
     ])
     const breadth = summarizePairBreadth(quotes.values())
     expect(breadth).toEqual({ advancing: 1, declining: 2, total: 3 })
+  })
+})
+
+describe('breadthCells', () => {
+  test('a hundred squares, split the way the market is', () => {
+    expect(breadthCells({ advancing: 55, declining: 40, total: 100 })).toEqual({
+      up: 55,
+      down: 40,
+    })
+  })
+
+  test('the smaller side always keeps a square', () => {
+    expect(
+      breadthCells({ advancing: 4000, declining: 3, total: 4003 }),
+    ).toEqual({ up: 99, down: 1 })
+  })
+
+  test('rounding both halves up never draws a hundred and one', () => {
+    const cells = breadthCells({ advancing: 1005, declining: 995, total: 2000 })
+    expect(cells!.up + cells!.down).toBeLessThanOrEqual(100)
+  })
+
+  test('nothing reported draws nothing', () => {
+    expect(breadthCells({ advancing: 0, declining: 0, total: 0 })).toBeNull()
   })
 })

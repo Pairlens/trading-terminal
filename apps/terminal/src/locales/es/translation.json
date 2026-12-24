@@ -627,13 +627,10 @@
     "volume24h": "Volumen 24h",
     "turnover": "{{pct}}% de la capitalización negociada",
     "dominance": "Dominancia BTC",
-    "breadth": "Amplitud · {{total}} activos",
     "up": "suben",
     "down": "bajan",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "El índice cripto de miedo y codicia. 0 es miedo extremo, 100 es codicia extrema.",
-    "breadthPairs_one": "Amplitud · {{count}} par",
-    "breadthPairs_other": "Amplitud · {{count}} pares",
     "fearGreedMissing": "Ni el App Server ni el índice público respondieron. La tarjeta se llena en cuanto uno de los dos lo haga."
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "Renombrar",
       "nameLabel": "Nombre de la conversación",
       "history": "Historial",
-      "close": "Cerrar",
       "empty": "Todavía nada. Pregunta algo y se guarda en este dispositivo.",
       "localOnly": "Se guarda solo en este dispositivo",
       "delete": "Eliminar conversación",
@@ -5698,10 +5694,6 @@
     "noData": "No hay datos disponibles",
     "tryLater": "Inténtalo más tarde",
     "willAppear": "Los datos de Miedo y Codicia aparecerán aquí",
-    "fear": "Miedo",
-    "greed": "Codicia",
-    "extremeFear": "Miedo Extremo",
-    "extremeGreed": "Codicia Extrema",
     "classification": {
       "extremeFear": "Miedo Extremo",
       "fear": "Miedo",

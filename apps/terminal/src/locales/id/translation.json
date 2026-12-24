@@ -627,13 +627,10 @@
     "volume24h": "Volume 24j",
     "turnover": "{{pct}}% dari kapitalisasi diperdagangkan",
     "dominance": "Dominasi BTC",
-    "breadth": "Keluasan · {{total}} aset",
     "up": "naik",
     "down": "turun",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "Indeks fear and greed kripto. 0 berarti ketakutan ekstrem, 100 berarti keserakahan ekstrem.",
-    "breadthPairs_one": "Keluasan · {{count}} pair",
-    "breadthPairs_other": "Keluasan · {{count}} pair",
     "fearGreedMissing": "App Server maupun indeks publik belum menjawab. Ubin ini terisi begitu salah satunya menjawab."
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "Ganti nama",
       "nameLabel": "Nama percakapan",
       "history": "Riwayat",
-      "close": "Tutup",
       "empty": "Belum ada apa-apa. Tanyakan sesuatu dan tersimpan di perangkat ini.",
       "localOnly": "Disimpan hanya di perangkat ini",
       "delete": "Hapus percakapan",
@@ -5698,10 +5694,6 @@
     "noData": "Tidak ada data tersedia",
     "tryLater": "Coba lagi nanti",
     "willAppear": "Data Fear & Greed akan muncul di sini",
-    "fear": "Ketakutan",
-    "greed": "Keserakahan",
-    "extremeFear": "Ketakutan Ekstrem",
-    "extremeGreed": "Keserakahan Ekstrem",
     "classification": {
       "extremeFear": "Ketakutan Ekstrem",
       "fear": "Ketakutan",

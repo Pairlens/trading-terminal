@@ -20,6 +20,8 @@
 @import './components/terminal/order-button/order-button.css';
 @import './components/terminal/ticket/order-receipt.css';
 @import './components/panes/pane-notice.css';
+@import './components/panes/figures.css';
+@import './components/news/news-reader.css';
 @import './components/layout/board/board.css';
 @import './components/messages/messages.css';
 @import './components/omni-search/omni-search.css';

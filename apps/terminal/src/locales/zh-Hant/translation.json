@@ -627,13 +627,10 @@
     "volume24h": "24 小時成交額",
     "turnover": "成交額相當於市值的 {{pct}}%",
     "dominance": "BTC 佔比",
-    "breadth": "漲跌家數 · {{total}} 個資產",
     "up": "上漲",
     "down": "下跌",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "加密市場恐懼與貪婪指數。0 表示極度恐懼，100 表示極度貪婪。",
-    "breadthPairs_one": "漲跌家數 · {{count}} 個交易對",
-    "breadthPairs_other": "漲跌家數 · {{count}} 個交易對",
     "fearGreedMissing": "App Server 與公開指數都沒有回應。任一方恢復後，這個方塊會立即填入。"
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "重新命名",
       "nameLabel": "對話名稱",
       "history": "紀錄",
-      "close": "關閉",
       "empty": "還沒有內容。問點什麼，它會保存在這台裝置上。",
       "localOnly": "僅保存在這台裝置上",
       "delete": "刪除對話",
@@ -5698,10 +5694,6 @@
     "noData": "無可用資料",
     "tryLater": "請稍後再試",
     "willAppear": "恐懼與貪婪指數資料將顯示於此",
-    "fear": "恐懼",
-    "greed": "貪婪",
-    "extremeFear": "極度恐懼",
-    "extremeGreed": "極度貪婪",
     "classification": {
       "extremeFear": "極度恐懼",
       "fear": "恐懼",

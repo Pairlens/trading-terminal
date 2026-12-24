@@ -627,13 +627,10 @@
     "volume24h": "24h-Volumen",
     "turnover": "{{pct}}% der Kapitalisierung gehandelt",
     "dominance": "BTC-Dominanz",
-    "breadth": "Marktbreite · {{total}} Assets",
     "up": "im Plus",
     "down": "im Minus",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "Der Krypto-Fear-and-Greed-Index. 0 ist extreme Angst, 100 ist extreme Gier.",
-    "breadthPairs_one": "Marktbreite · {{count}} Paar",
-    "breadthPairs_other": "Marktbreite · {{count}} Paare",
     "fearGreedMissing": "Weder der App Server noch der öffentliche Index haben geantwortet. Die Kachel füllt sich, sobald einer davon antwortet."
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "Umbenennen",
       "nameLabel": "Name der Unterhaltung",
       "history": "Verlauf",
-      "close": "Schließen",
       "empty": "Noch nichts da. Stell eine Frage, sie bleibt auf diesem Gerät.",
       "localOnly": "Nur auf diesem Gerät gespeichert",
       "delete": "Unterhaltung löschen",
@@ -5698,10 +5694,6 @@
     "noData": "Keine Daten verfügbar",
     "tryLater": "Später erneut versuchen",
     "willAppear": "Fear-&-Greed-Daten werden hier angezeigt",
-    "fear": "Angst",
-    "greed": "Gier",
-    "extremeFear": "Extreme Angst",
-    "extremeGreed": "Extreme Gier",
     "classification": {
       "extremeFear": "Extreme Angst",
       "fear": "Angst",

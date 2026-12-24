@@ -627,13 +627,10 @@
     "volume24h": "Khối lượng 24h",
     "turnover": "{{pct}}% vốn hóa đã giao dịch",
     "dominance": "Thống trị BTC",
-    "breadth": "Độ rộng · {{total}} tài sản",
     "up": "tăng",
     "down": "giảm",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "Chỉ số sợ hãi và tham lam của thị trường crypto. 0 là sợ hãi cực độ, 100 là tham lam cực độ.",
-    "breadthPairs_one": "Độ rộng · {{count}} cặp",
-    "breadthPairs_other": "Độ rộng · {{count}} cặp",
     "fearGreedMissing": "Cả App Server lẫn chỉ số công khai đều chưa phản hồi. Ô này sẽ hiện ngay khi một trong hai trả lời."
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "Đổi tên",
       "nameLabel": "Tên cuộc trò chuyện",
       "history": "Lịch sử",
-      "close": "Đóng",
       "empty": "Chưa có gì. Hỏi một câu và nó được giữ trên thiết bị này.",
       "localOnly": "Chỉ lưu trên thiết bị này",
       "delete": "Xóa cuộc trò chuyện",
@@ -5698,10 +5694,6 @@
     "noData": "Không có dữ liệu khả dụng",
     "tryLater": "Thử lại sau",
     "willAppear": "Dữ liệu Sợ hãi & Tham lam sẽ hiển thị ở đây",
-    "fear": "Sợ hãi",
-    "greed": "Tham lam",
-    "extremeFear": "Sợ hãi tột độ",
-    "extremeGreed": "Tham lam tột độ",
     "classification": {
       "extremeFear": "Sợ hãi tột độ",
       "fear": "Sợ hãi",

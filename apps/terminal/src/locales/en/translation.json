@@ -393,7 +393,8 @@
     "desktopOnlyBadge": "Desktop",
     "done": "Done",
     "sessionExpiredTitle": "Your session expired",
-    "sessionExpiredBody": "Please sign in again."
+    "sessionExpiredBody": "Please sign in again.",
+    "close": "Close"
   },
   "legal": {
     "terms": "Terms & Conditions",
@@ -1370,7 +1371,6 @@
       "rename": "Rename",
       "nameLabel": "Conversation name",
       "history": "History",
-      "close": "Close",
       "empty": "Nothing yet. Ask something and it is kept here on this device.",
       "localOnly": "Kept on this device only",
       "delete": "Delete conversation",
@@ -2609,14 +2609,19 @@
     "volume24h": "24h volume",
     "turnover": "{{pct}}% of cap traded",
     "dominance": "BTC dominance",
-    "breadth": "Breadth · {{total}} assets",
     "up": "up",
     "down": "down",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "The crypto Fear and Greed index. 0 is extreme fear, 100 is extreme greed.",
-    "breadthPairs_one": "Breadth · {{count}} pair",
-    "breadthPairs_other": "Breadth · {{count}} pairs",
-    "fearGreedMissing": "Neither the App Server nor the public index answered. The tile fills in the moment one of them does."
+    "fearGreedMissing": "Neither the App Server nor the public index answered. The tile fills in the moment one of them does.",
+    "breadthTitle": "Breadth",
+    "pairsCount_one": "{{count}} pair",
+    "pairsCount_other": "{{count}} pairs",
+    "assetsCount_one": "{{count}} asset",
+    "assetsCount_other": "{{count}} assets",
+    "breadthLabel": "{{up}} up, {{down}} down, the rest did not move",
+    "ofTotalCap": "of total cap",
+    "totalCap24h": "total cap, 24h"
   },
   "movers": {
     "emptyTitle": "No market snapshot",
@@ -2643,7 +2648,9 @@
       "listed": "Listed",
       "asset": "Asset",
       "venue": "Venue",
-      "liquidity": "Liquidity"
+      "liquidity": "Liquidity",
+      "pairIn": "Pair, {{quote}}",
+      "volumeUsual": "Volume, against usual"
     },
     "turnoverTooltip": "24h volume, then how much of itself the asset traded against the median coin in this snapshot. It is not a comparison with its own 30 day average, which no snapshot carries.",
     "empty": {
@@ -2667,17 +2674,19 @@
       "reportedThisMorning": "Reported this morning",
       "reportsToday": "Reports today"
     },
-    "tradedValueTooltip": "What the session actually traded in dollars: share volume times the day's volume-weighted price, both as the broker reports them."
+    "tradedValueTooltip": "What the session actually traded in dollars: share volume times the day's volume-weighted price, both as the broker reports them.",
+    "rankings": "Rank by"
   },
   "sectorTape": {
     "emptyTitle": "No sector data",
     "emptyBody": "Sectors come from the instrument catalog joined against the market snapshot. Neither has answered yet.",
-    "subtitle": "Weighted by market cap. The bar is how many members went with the move.",
+    "subtitle": "Weighted by market cap. The bar shows how many went up.",
     "window": "Sector window",
-    "leads": "{{total}} assets · {{symbol}} leads",
-    "drags": "{{total}} assets · {{symbol}} drags",
+    "leads": "{{total}} assets, {{symbol}} leads",
+    "drags": "{{total}} assets, {{symbol}} drags",
     "assets": "{{total}} assets",
-    "splitTape": "{{total}} assets · split tape"
+    "splitTape": "{{total}} assets, split tape",
+    "split": "{{up}} of {{total}} up"
   },
   "sectorPeers": {
     "emptyTitle": "No sector for this pair",
@@ -2873,16 +2882,20 @@
     "emptyDescription": "Star pairs from the Markets panel or add symbols to track them here",
     "createDescription": "Give your watchlist a name.",
     "deleteTitle": "Delete watchlist",
-    "deleteDescription": "Are you sure you want to delete {{name}}? All symbols in this list will be removed."
+    "deleteDescription": "Are you sure you want to delete {{name}}? All symbols in this list will be removed.",
+    "switchList": "Choose a watchlist",
+    "rename": "Rename {{name}}",
+    "deleteList": "Delete {{name}}",
+    "remove": "Remove {{symbol}} from this watchlist"
   },
   "discovery": {
     "title": "Discovery",
     "sections": {
       "label": "Asset class sections",
-      "spot": "CEX Spot",
-      "perp": "CEX Futures",
-      "dex": "DEX",
-      "stocks": "Equities",
+      "spot": "Spot",
+      "perp": "Perps",
+      "dex": "On-chain",
+      "stocks": "Stocks",
       "prediction": "Predictions",
       "moveLeft": "Move left",
       "moveRight": "Move right",
@@ -4917,17 +4930,19 @@
     "noData": "No data available",
     "tryLater": "Try again later",
     "willAppear": "Fear & Greed data will appear here",
-    "fear": "Fear",
-    "greed": "Greed",
-    "extremeFear": "Extreme Fear",
-    "extremeGreed": "Extreme Greed",
     "classification": {
       "extremeFear": "Extreme Fear",
       "fear": "Fear",
       "neutral": "Neutral",
       "greed": "Greed",
       "extremeGreed": "Extreme Greed"
-    }
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "lastWeek": "Last week",
+    "lastMonth": "Last month",
+    "daysLabel_one": "Fear and Greed, last day",
+    "daysLabel_other": "Fear and Greed, last {{count}} days"
   },
   "topCoins": {
     "colCoin": "Coin",
@@ -4957,7 +4972,7 @@
     "noRecentFor": "No recent news for {{symbol}}",
     "articleDetails": "Article details",
     "tickerSentiment": "Ticker Sentiment",
-    "visitArticle": "Visit Article",
+    "visitArticle": "Visit article",
     "sentiment": {
       "bullish": "Bullish",
       "bearish": "Bearish",
@@ -4965,14 +4980,18 @@
     },
     "reader": {
       "title": "News reader",
-      "searchPlaceholder": "Search news...",
+      "searchPlaceholder": "Search news",
       "noMatches": "Nothing matches your search",
       "clearSearch": "Clear search",
       "loadOlder": "Load older news",
       "loadingMore": "Loading more news...",
       "caughtUp": "You're all caught up",
       "previousArticle": "Previous article",
-      "nextArticle": "Next article"
+      "nextArticle": "Next article",
+      "position": "{{at}} of {{total}}",
+      "readsFor": "How this story reads for {{symbols}}",
+      "reads": "How this story reads",
+      "by": "By {{authors}}"
     },
     "topic": {
       "blockchain": "Blockchain",

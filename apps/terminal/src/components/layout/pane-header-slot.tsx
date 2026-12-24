@@ -38,11 +38,11 @@ export function PaneHeaderSlot({ children }: { children: ReactNode }) {
   return createPortal(children, el)
 }
 
-/** The metric's own type style: 10px mono, muted, never competing with the title. */
+/** The metric's own type style: small and quiet, never competing with the title. */
 export function PaneHeaderMetric({ children }: { children: ReactNode }) {
   return (
     <PaneHeaderSlot>
-      <span className="truncate font-mono text-[11px] tabular-nums text-muted-foreground">
+      <span className="truncate text-[12px] text-muted-foreground tabular-nums">
         {children}
       </span>
     </PaneHeaderSlot>

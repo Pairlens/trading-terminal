@@ -20,8 +20,8 @@ import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { NewsReaderDialog } from '@/components/news/news-reader'
 import {
-  ArticleCard,
-  ArticleCardSkeleton,
+  ArticleRow,
+  ArticleRowSkeleton,
   NEWS_PAGE_TIME_FROM,
   NEWS_POLL_INTERVAL_MS,
   NewsFeedEnd,
@@ -32,6 +32,7 @@ import {
   formatRelativeTime,
   newsFeedView,
   newsPollInterval,
+  newsRowTag,
   nextNewsPageParam,
   useNewsFeedAutofill,
   useNewsFeedResume,
@@ -137,9 +138,9 @@ function SymbolNewsPaneInner({ pairKey }: { pairKey: string }) {
       {view === 'loading' ? (
         // Covers every pending shape, not just an active fetch: a retry that
         // paused while the tab was hidden is still loading, not an empty feed.
-        <div className="flex-1 grid grid-cols-1 @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3 gap-3 overflow-y-auto auto-rows-max content-start">
+        <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-y-auto @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <ArticleCardSkeleton key={i} />
+            <ArticleRowSkeleton key={i} />
           ))}
         </div>
       ) : view !== 'articles' ? (
@@ -148,11 +149,14 @@ function SymbolNewsPaneInner({ pairKey }: { pairKey: string }) {
           emptyBody={t('news.noRecentFor', { symbol: baseSymbol })}
         />
       ) : (
-        <div className="flex-1 grid grid-cols-1 @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3 gap-3 overflow-y-auto auto-rows-max content-start">
+        <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-y-auto @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
           {articles.map((article: NewsArticle, i: number) => (
-            <ArticleCard
+            <ArticleRow
               key={article.url}
               article={article}
+              // The pane is about one symbol, whose move its chart shows. What
+              // a row here can add is who else the story is about.
+              tag={newsRowTag(article, () => null)}
               onClick={() => setReaderIndex(i)}
             />
           ))}
@@ -165,7 +169,6 @@ function SymbolNewsPaneInner({ pairKey }: { pairKey: string }) {
         </div>
       )}
 
-      {/* Immersive article reader */}
       {readerIndex !== null && (
         <NewsReaderDialog
           articles={articles}

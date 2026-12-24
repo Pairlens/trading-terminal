@@ -449,19 +449,19 @@
   }
 }
 
-/* One-shot reveal when the candles land — the line draws itself in left to
-   right while the fill comes up under it. */
-.spark-wipe {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  animation: spark-wipe var(--dur-slow) var(--ease-out) both;
+/* Leaves the dot at the end of a mini chart when the price moves. The stroke
+   grows, not the shape: the chart's box is stretched, and so would a scale. */
+.spark-ring {
+  animation: spark-ring 0.7s ease-out both;
 }
-@keyframes spark-wipe {
+@keyframes spark-ring {
   from {
-    transform: scaleX(0);
+    stroke-width: 4.8px;
+    opacity: 0.7;
   }
   to {
-    transform: scaleX(1);
+    stroke-width: 20px;
+    opacity: 0;
   }
 }
 .spark-fade-in {
@@ -575,9 +575,11 @@
   .tick-up,
   .tick-down,
   .panel-rise,
-  .spark-wipe,
   .spark-fade-in {
     animation: none;
+  }
+  .spark-ring {
+    display: none;
   }
   /* The base skeleton path stays; only its travelling highlight goes. */
   .spark-sweep {

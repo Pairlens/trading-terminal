@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Bars grow to their value once, when they arrive, and slide when it changes. */
+.fill-grow {
+  animation: fill-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes fill-grow {
+  from {
+    width: 0;
+  }
+}
+
+/* Fear and Greed: one bar a day, standing up from the left. */
+.fear-greed-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fear-greed-bar 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+@keyframes fear-greed-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+.fear-greed-mark {
+  transition:
+    left 0.09s,
+    height 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill-grow,
+  .fear-greed-bar {
+    animation: none;
+  }
+  .fill-grow,
+  .fear-greed-mark {
+    transition: none;
+  }
+}

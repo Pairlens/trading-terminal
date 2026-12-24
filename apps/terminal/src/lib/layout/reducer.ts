@@ -14,7 +14,7 @@ import type {
 } from './types'
 
 /** Check if a pane type already exists in the layout (for singleton enforcement). */
-function hasPaneType(layout: TerminalLayout, type: string): boolean {
+export function hasPaneType(layout: TerminalLayout, type: string): boolean {
   return layout.columns.some((col) =>
     col.cells.some((cell) => cell.panes.some((p) => p.type === type)),
   )

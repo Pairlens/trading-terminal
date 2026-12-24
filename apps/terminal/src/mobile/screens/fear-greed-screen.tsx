@@ -151,8 +151,8 @@ export default memo(function FearGreedScreen({
 
             <FearGreedScale className="mt-4 h-2" value={latest.value} />
             <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground">
-              <span>{t('fearGreed.extremeFear')}</span>
-              <span>{t('fearGreed.extremeGreed')}</span>
+              <span>{t('fearGreed.classification.extremeFear')}</span>
+              <span>{t('fearGreed.classification.extremeGreed')}</span>
             </div>
           </section>
 

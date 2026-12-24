@@ -627,13 +627,10 @@
     "volume24h": "24 小时成交额",
     "turnover": "成交额相当于市值的 {{pct}}%",
     "dominance": "BTC 占比",
-    "breadth": "涨跌家数 · {{total}} 个资产",
     "up": "上涨",
     "down": "下跌",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "加密市场恐惧与贪婪指数。0 表示极度恐惧，100 表示极度贪婪。",
-    "breadthPairs_one": "涨跌家数 · {{count}} 个交易对",
-    "breadthPairs_other": "涨跌家数 · {{count}} 个交易对",
     "fearGreedMissing": "App Server 与公开指数都没有响应。任一方恢复后，这个方块会立即填充。"
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "重命名",
       "nameLabel": "对话名称",
       "history": "历史",
-      "close": "关闭",
       "empty": "还没有内容。问点什么，它会保存在这台设备上。",
       "localOnly": "仅保存在这台设备上",
       "delete": "删除对话",
@@ -5698,10 +5694,6 @@
     "noData": "暂无数据",
     "tryLater": "请稍后重试",
     "willAppear": "恐慌与贪婪数据将显示在此处",
-    "fear": "恐慌",
-    "greed": "贪婪",
-    "extremeFear": "极度恐慌",
-    "extremeGreed": "极度贪婪",
     "classification": {
       "extremeFear": "极度恐慌",
       "fear": "恐慌",

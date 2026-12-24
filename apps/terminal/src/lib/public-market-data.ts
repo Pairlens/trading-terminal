@@ -23,7 +23,7 @@ export const COINGECKO_MARKETS_URL =
   '?vs_currency=usd&order=market_cap_desc&per_page=100&page=1' +
   '&sparkline=false&price_change_percentage=1h,24h,7d'
 
-export const ALTERNATIVE_FNG_URL = 'https://api.alternative.me/fng/?limit=30'
+export const ALTERNATIVE_FNG_URL = 'https://api.alternative.me/fng/?limit=90'
 
 // ── CoinGecko → TopCoinsResponse / HeatmapResponse ──────────────────
 

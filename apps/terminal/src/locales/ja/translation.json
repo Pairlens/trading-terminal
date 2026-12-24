@@ -627,13 +627,10 @@
     "volume24h": "24時間出来高",
     "turnover": "時価総額の{{pct}}%が売買",
     "dominance": "BTCドミナンス",
-    "breadth": "騰落 · {{total}} 銘柄",
     "up": "上昇",
     "down": "下落",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "暗号資産の恐怖・強欲指数。0が極度の恐怖、100が極度の強欲です。",
-    "breadthPairs_one": "騰落 · {{count}} ペア",
-    "breadthPairs_other": "騰落 · {{count}} ペア",
     "fearGreedMissing": "App Server も公開インデックスも応答していません。どちらかが応答した時点でこのタイルは表示されます。"
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "名前を変更",
       "nameLabel": "会話の名前",
       "history": "履歴",
-      "close": "閉じる",
       "empty": "まだ何もありません。質問するとこの端末に保存されます。",
       "localOnly": "この端末にのみ保存されます",
       "delete": "会話を削除",
@@ -5698,10 +5694,6 @@
     "noData": "データがありません",
     "tryLater": "後でもう一度お試しください",
     "willAppear": "ここにFear & Greedデータが表示されます",
-    "fear": "恐怖",
-    "greed": "強欲",
-    "extremeFear": "極度の恐怖",
-    "extremeGreed": "極度の強欲",
     "classification": {
       "extremeFear": "極度の恐怖",
       "fear": "恐怖",

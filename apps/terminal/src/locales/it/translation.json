@@ -627,13 +627,10 @@
     "volume24h": "Volume 24h",
     "turnover": "{{pct}}% della capitalizzazione scambiata",
     "dominance": "Dominanza BTC",
-    "breadth": "Ampiezza · {{total}} asset",
     "up": "in rialzo",
     "down": "in ribasso",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "L'indice cripto di paura e avidità. 0 è paura estrema, 100 è avidità estrema.",
-    "breadthPairs_one": "Ampiezza · {{count}} coppia",
-    "breadthPairs_other": "Ampiezza · {{count}} coppie",
     "fearGreedMissing": "Né l'App Server né l'indice pubblico hanno risposto. Il riquadro si riempie appena uno dei due risponde."
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "Rinomina",
       "nameLabel": "Nome della conversazione",
       "history": "Cronologia",
-      "close": "Chiudi",
       "empty": "Ancora niente. Chiedi qualcosa e resta su questo dispositivo.",
       "localOnly": "Conservato solo su questo dispositivo",
       "delete": "Elimina conversazione",
@@ -5698,10 +5694,6 @@
     "noData": "Nessun dato disponibile",
     "tryLater": "Riprova più tardi",
     "willAppear": "I dati di Paura e Avidità appariranno qui",
-    "fear": "Paura",
-    "greed": "Avidità",
-    "extremeFear": "Paura estrema",
-    "extremeGreed": "Avidità estrema",
     "classification": {
       "extremeFear": "Paura estrema",
       "fear": "Paura",

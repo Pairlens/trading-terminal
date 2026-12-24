@@ -627,13 +627,10 @@
     "volume24h": "24s hacim",
     "turnover": "piyasa değerinin %{{pct}} kadarı işlem gördü",
     "dominance": "BTC hakimiyeti",
-    "breadth": "Piyasa genişliği · {{total}} varlık",
     "up": "yükselen",
     "down": "düşen",
     "fearGreed": "Fear & Greed",
     "fearGreedTooltip": "Kripto korku ve açgözlülük endeksi. 0 aşırı korku, 100 aşırı açgözlülüktür.",
-    "breadthPairs_one": "Piyasa genişliği · {{count}} parite",
-    "breadthPairs_other": "Piyasa genişliği · {{count}} parite",
     "fearGreedMissing": "Ne App Server ne de halka açık endeks yanıt verdi. Bunlardan biri yanıt verir vermez kutu dolar."
   },
   "movers": {
@@ -2479,7 +2476,6 @@
       "rename": "Yeniden adlandır",
       "nameLabel": "Sohbet adı",
       "history": "Geçmiş",
-      "close": "Kapat",
       "empty": "Henüz bir şey yok. Bir şey sorun, bu cihazda saklanır.",
       "localOnly": "Yalnızca bu cihazda saklanır",
       "delete": "Sohbeti sil",
@@ -5698,10 +5694,6 @@
     "noData": "Veri yok",
     "tryLater": "Daha sonra tekrar dene",
     "willAppear": "Korku ve Açgözlülük verisi burada görünecek",
-    "fear": "Korku",
-    "greed": "Açgözlülük",
-    "extremeFear": "Aşırı Korku",
-    "extremeGreed": "Aşırı Açgözlülük",
     "classification": {
       "extremeFear": "Aşırı Korku",
       "fear": "Korku",
