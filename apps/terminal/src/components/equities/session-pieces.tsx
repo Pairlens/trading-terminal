@@ -18,32 +18,31 @@ import type { MarketSessionDay } from '@pairlens/shared/instrument-types'
 import type { SessionPhase, SessionState } from '@/lib/equities/session'
 import { dayBarSegments, splitCountdown } from '@/lib/equities/session'
 import { formatExchangeTime } from '@/lib/equities/session-labels'
+import { isHalfDay } from '@/lib/equities/session-week'
 
-/** Under six hours of auction is a half day, and worth saying out loud. */
-const HALF_DAY_MS = 6 * 3600_000
-
-/** Regular hours read as live; the extended sessions are a caution, not a go. */
-export function phaseTone(phase: SessionPhase): {
-  text: string
-  dot: string
-  chip: string
-} {
+/** Open is the one coloured state. Everything else is a step of the ground. */
+function phaseChip(phase: SessionPhase): string {
   switch (phase) {
     case 'rth':
-      return { text: 'text-up', dot: 'bg-up', chip: 'bg-up/15 text-up' }
+      return 'bg-field-green text-ink'
     case 'pre':
     case 'post':
-      return {
-        text: 'text-[var(--chart-4)]',
-        dot: 'bg-[var(--chart-4)]',
-        chip: 'bg-[color-mix(in_oklch,var(--chart-4)_18%,transparent)] text-[var(--chart-4)]',
-      }
+      return 'bg-raised text-foreground'
     case 'closed':
-      return {
-        text: 'text-muted-foreground',
-        dot: 'bg-muted-foreground/60',
-        chip: 'bg-secondary text-muted-foreground',
-      }
+      return 'bg-well text-muted-foreground'
+  }
+}
+
+/** The dot beside a phase named in words. */
+export function phaseDot(phase: SessionPhase): string {
+  switch (phase) {
+    case 'rth':
+      return 'bg-field-green'
+    case 'pre':
+    case 'post':
+      return 'bg-foreground'
+    case 'closed':
+      return 'bg-raised'
   }
 }
 
@@ -105,6 +104,14 @@ export function formatCountdown(t: TFunction, ms: number): string {
   return t('session.durationMs', { minutes, seconds })
 }
 
+/** Time since something, which nobody reads to the second. */
+export function formatElapsed(t: TFunction, ms: number): string {
+  const { days, hours, minutes } = splitCountdown(ms)
+  return days > 0 || hours > 0
+    ? formatCountdown(t, ms)
+    : t('session.durationM', { minutes })
+}
+
 /** 'Closes in 3h 12m' — the sentence, not just the number. */
 export function countdownSentence(
   t: TFunction,
@@ -125,31 +132,23 @@ export function countdownSentence(
   }
 }
 
-export function SessionPhaseChip({
-  phase,
-  compact = false,
-}: {
-  phase: SessionPhase
-  compact?: boolean
-}) {
+export function SessionPhaseChip({ phase }: { phase: SessionPhase }) {
   const { t } = useTranslation()
-  const tone = phaseTone(phase)
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-medium',
-        compact ? 'text-[11px]' : 'text-[11px]',
-        tone.chip,
+        'inline-flex h-6 items-center rounded-pick px-2.5 text-[12.5px] font-semibold whitespace-nowrap',
+        phaseChip(phase),
       )}
     >
-      <span className={cn('size-1.5 rounded-full', tone.dot)} />
       {phaseLabel(t, phase)}
     </span>
   )
 }
 
 /**
- * Pre / regular / after-hours as one bar, measured on the venue's real hours.
+ * Pre-market, regular hours and after-hours as one bar, measured on the
+ * venue's real hours.
  *
  * The marker is the whole point: a strip that shows the windows without saying
  * where you are in them is a legend, not a clock.
@@ -158,61 +157,42 @@ export function SessionDayBar({
   day,
   nowMs,
   timeZone,
-  labels = true,
   className,
 }: {
   day: MarketSessionDay
   nowMs: number
   timeZone: string
-  /** The 04:00 / 09:30 / 16:00 / 20:00 row under the bar. */
-  labels?: boolean
   className?: string
 }) {
   const { t } = useTranslation()
   const segments = dayBarSegments(day, nowMs)
   const pct = (n: number) => `${(n * 100).toFixed(2)}%`
+  const marks = [
+    { at: day.preOpenMs, word: t('session.barPre') },
+    { at: day.openMs, word: t('session.barOpen') },
+    { at: day.closeMs, word: t('session.barClose') },
+    { at: day.postCloseMs, word: t('session.barPost') },
+  ].filter((mark) => mark.at !== undefined)
 
   return (
     <div className={cn('min-w-0', className)}>
-      {labels && (
-        <div className="mb-1 flex justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
-          {day.preOpenMs !== undefined && (
-            <span>
-              {formatExchangeTime(day.preOpenMs, timeZone)}{' '}
-              <span className="font-sans">{t('session.barPre')}</span>
-            </span>
-          )}
-          <span>
-            {formatExchangeTime(day.openMs, timeZone)}{' '}
-            <span className="font-sans">{t('session.barOpen')}</span>
+      <div className="mb-1.5 flex justify-between gap-2 text-[11.5px] leading-none whitespace-nowrap text-muted-foreground tabular-nums">
+        {marks.map(({ at, word }) => (
+          <span key={word}>
+            {formatExchangeTime(at!, timeZone)} {word}
           </span>
-          <span>
-            {formatExchangeTime(day.closeMs, timeZone)}{' '}
-            <span className="font-sans">{t('session.barClose')}</span>
-          </span>
-          {day.postCloseMs !== undefined && (
-            <span>
-              {formatExchangeTime(day.postCloseMs, timeZone)}{' '}
-              <span className="font-sans">{t('session.barPost')}</span>
-            </span>
-          )}
-        </div>
-      )}
+        ))}
+      </div>
 
-      <div className="relative flex h-2.5 overflow-hidden rounded-full">
+      <div className="relative h-2.5 rounded-full bg-raised">
         <span
-          className="bg-[color-mix(in_oklch,var(--chart-4)_34%,transparent)]"
-          style={{ width: pct(segments.pre) }}
-        />
-        <span className="bg-up/40" style={{ width: pct(segments.rth) }} />
-        <span
-          className="bg-[color-mix(in_oklch,var(--chart-3)_30%,transparent)]"
-          style={{ width: pct(segments.post) }}
+          className="absolute inset-y-0 rounded-full bg-field-green"
+          style={{ left: pct(segments.pre), width: pct(segments.rth) }}
         />
         {segments.nowFraction !== null && (
           <span
             aria-hidden
-            className="absolute -top-0.5 h-3.5 w-[3px] rounded-sm bg-foreground shadow-[0_0_0_1px_var(--background)]"
+            className="absolute -inset-y-1 -ml-px w-[3px] rounded-full bg-foreground ring-2 ring-card"
             style={{ left: pct(segments.nowFraction) }}
           />
         )}
@@ -221,12 +201,12 @@ export function SessionDayBar({
   )
 }
 
-/** 'Half day' when the auction is short — the reason the bar is not a template. */
+/** 'Half day' when the auction is short: the reason the bar is not a template. */
 export function HalfDayBadge({ day }: { day: MarketSessionDay }) {
   const { t } = useTranslation()
-  if (day.closeMs - day.openMs >= HALF_DAY_MS) return null
+  if (!isHalfDay(day)) return null
   return (
-    <span className="rounded-md bg-[color-mix(in_oklch,var(--chart-4)_16%,transparent)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--chart-4)]">
+    <span className="rounded-[6px] bg-solid px-1.5 py-0.5 text-[11.5px] leading-tight font-semibold whitespace-nowrap text-solid-foreground">
       {t('session.halfDay')}
     </span>
   )

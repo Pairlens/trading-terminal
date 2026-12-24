@@ -170,6 +170,14 @@ describe('rankEquityMovers', () => {
     ])
   })
 
+  test('the watchlist is the whole of it, losers included', () => {
+    const watched = new Set(['DE', 'WMT', 'NOTQUOTED'])
+    expect(
+      rankEquityMovers(tape, 'watchlist', 50, watched).map((r) => r.symbol),
+    ).toEqual(['WMT', 'DE'])
+    expect(rankEquityMovers(tape, 'watchlist')).toEqual([])
+  })
+
   test('refuses the tabs a bulk ticker cannot serve', () => {
     // No capitalisation in a bulk quote, so no share of float to call unusual;
     // one window, so nothing to score a volatility ranking against.

@@ -123,10 +123,6 @@
     "capped": "Đang hiển thị {{shown}} trong {{total}} báo cáo đầu tiên.",
     "ipo": {
       "title": "IPO",
-      "columns": {
-        "exchange": "Sàn",
-        "priceRange": "Khoảng giá"
-      },
       "range": "{{low}} đến {{high}}",
       "priceTbd": "chưa có giá",
       "capped": "Hiển thị {{shown}} trong tổng số {{total}} thương vụ niêm yết.",
@@ -156,13 +152,8 @@
       "week": "Tuần này",
       "watchlist": "Danh mục theo dõi của tôi"
     },
-    "title": "Kết quả kinh doanh",
     "emptyTitle": "Không có nguồn lịch báo cáo",
     "emptyBody": "Bản dựng này không có nhà cung cấp lịch báo cáo. Lịch đến từ App Server; nhà môi giới công bố giờ phiên của chính họ, không phải ai báo cáo tuần này.",
-    "columns": {
-      "company": "Doanh nghiệp",
-      "symbol": "Mã"
-    },
     "today": "Hôm nay",
     "tomorrow": "Ngày mai",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Sau giờ đóng cửa",
       "unstated": "Không nêu thời gian"
     },
-    "consensusEps": "EPS dự phóng",
     "quarterTo": "quý kết thúc {{period}}",
     "periodEnded": "Quý tài chính kết thúc {{date}}"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Thực tế",
       "implied": "Hàm ý",
-      "impliedSource": "Kalshi",
-      "prior": "Trước",
-      "source": "Cơ quan",
-      "time": "Giờ",
-      "event": "Công bố"
+      "prior": "Trước"
     },
     "impact": {
       "high": "Tác động lớn",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Chỉ biết mở hay đóng: không có khung giờ phiên nào được công bố.",
     "ticketExtendedNote": "Phiên này chỉ nhận lệnh giới hạn. Không có khớp lệnh liên tục để lệnh thị trường khớp vào.",
     "ticketClosedNote": "Thị trường đang đóng cửa. Lệnh giới hạn sẽ chờ đến khi phiên kế tiếp mở.",
-    "gateTitle": "Ngày giao dịch",
-    "gateBody": "Giờ giấc lấy thẳng từ lịch của {{venue}}.",
     "headlineOpen": "Thị trường {{venue}} mở cửa",
     "headlinePre": "Trước phiên {{venue}}",
     "headlinePost": "Sau phiên {{venue}}",

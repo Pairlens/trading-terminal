@@ -39,7 +39,13 @@ export type MoverWindow = '1h' | '24h' | '7d'
  * the App Server's first-seen stamps and the on-chain new-pools listing.
  */
 export type MoverTab =
-  'gainers' | 'losers' | 'volume' | 'volatility' | 'unusual' | 'newListings'
+  | 'gainers'
+  | 'losers'
+  | 'volume'
+  | 'volatility'
+  | 'unusual'
+  | 'newListings'
+  | 'watchlist'
 
 export type MoverRow = {
   /** Base symbol for a crypto row ('TAO'), bare ticker for a stock ('AAPL'). */
@@ -185,6 +191,7 @@ export function rankMovers(
               .filter((e) => e.score > 0)
       break
     case 'newListings':
+    case 'watchlist':
       // Not rankable from this snapshot: see the note on MoverTab. Answering
       // with the top gainers would be a plausible-looking wrong table, which
       // is the one thing this module refuses to do.
@@ -202,19 +209,23 @@ export function rankMovers(
 /**
  * The same ranking over a broker's bulk snapshot.
  *
- * Three tabs rather than the crypto six, and the missing three are missing for
- * a reason rather than for want of code. A bulk ticker entry carries price, the
+ * Three rankings rather than the crypto six, and the missing three are missing
+ * for a reason rather than for want of code. A bulk ticker entry carries price, the
  * session change and the traded value; nothing in it is a capitalisation, so
  * there is no share of float to call unusual, and there is one window rather
  * than three, so there is nothing to score a volatility ranking against. The
  * caller hides what is not here instead of showing tabs that would always be
  * empty.
  *
+ * `watchlist` is the fourth tab and not a ranking of the market: it is the
+ * user's own names, strongest first, the red ones included.
+ *
  * `volume24h` on the entry is a VALUE in the quote currency, which is what the
  * column formats. A venue that filled it with a share count would rank a
  * two-dollar stock above Apple and print a dollar sign in front of it.
  */
 export const EQUITY_MOVER_TABS: ReadonlyArray<MoverTab> = [
+  'watchlist',
   'gainers',
   'losers',
   'volume',
@@ -224,8 +235,18 @@ export function rankEquityMovers(
   entries: ReadonlyArray<BulkTickerEntry>,
   tab: MoverTab,
   limit = 50,
+  watched: ReadonlySet<string> = new Set(),
 ): Array<MoverRow> {
   const priced = entries.filter((e) => isPositive(e.price))
+
+  if (tab === 'watchlist') {
+    return priced
+      .filter((e) => watched.has(e.symbol.toUpperCase()))
+      .map(toEquityRow)
+      .sort(
+        (a, b) => b.changePct - a.changePct || a.symbol.localeCompare(b.symbol),
+      )
+  }
 
   if (tab === 'volume') {
     return priced

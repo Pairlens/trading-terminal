@@ -23,6 +23,7 @@ import { useQuery } from '@tanstack/react-query'
 import type {
   MarketSessionCalendar,
   MarketSessionClock,
+  MarketSessionDay,
 } from '@pairlens/shared/instrument-types'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 
@@ -37,6 +38,8 @@ import { resolveSessionState } from '@/lib/equities/session'
 /** Fallback zone for labels while the venue's own answer is still in flight. */
 const DEFAULT_SESSION_TZ = 'America/New_York'
 
+const NO_DAYS: ReadonlyArray<MarketSessionDay> = []
+
 export type EquitySessionVenue = {
   plugin: PluginInstance
   market: string
@@ -46,6 +49,8 @@ export type EquitySessionVenue = {
 export type EquitySession = {
   /** Null until at least one of the two reads answers. */
   state: SessionState | null
+  /** The trading days the broker published, yesterday through next week. */
+  days: ReadonlyArray<MarketSessionDay>
   /** The instant the state was resolved against, venue-corrected. */
   nowMs: number
   timeZone: string
@@ -139,6 +144,7 @@ export function useEquitySession(options?: {
 
   return {
     state,
+    days: calendarQuery.data?.days ?? NO_DAYS,
     nowMs,
     timeZone:
       calendarQuery.data?.timeZone ??

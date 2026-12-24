@@ -388,7 +388,7 @@ function NewsFeed({
         </PaneHeaderMetric>
       )}
 
-      <div className="-ml-[3px] flex shrink-0 items-center gap-0.5 pt-1 pb-1">
+      <div className="flex shrink-0 items-center gap-0.5 pt-1 pb-1">
         {chips.map((chip) => (
           <button
             key={chip.id}

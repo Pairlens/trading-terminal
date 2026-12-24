@@ -123,10 +123,6 @@
     "capped": "共 {{total}} 份财报，显示前 {{shown}} 份。",
     "ipo": {
       "title": "新股上市",
-      "columns": {
-        "exchange": "交易所",
-        "priceRange": "价格区间"
-      },
       "range": "{{low}} 至 {{high}}",
       "priceTbd": "尚未定价",
       "capped": "共 {{total}} 只，显示前 {{shown}} 只。",
@@ -156,13 +152,8 @@
       "week": "本周",
       "watchlist": "我的自选"
     },
-    "title": "财报",
     "emptyTitle": "没有财报数据源",
     "emptyBody": "此版本没有财报数据提供方。日程来自 App Server；券商只公布自己的交易时段，不提供本周谁发财报。",
-    "columns": {
-      "company": "公司",
-      "symbol": "代码"
-    },
     "today": "今天",
     "tomorrow": "明天",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "收盘后",
       "unstated": "未注明时间"
     },
-    "consensusEps": "预期 EPS",
     "quarterTo": "截至 {{period}} 的季度",
     "periodEnded": "截至 {{date}} 的财季"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "实际",
       "implied": "隐含",
-      "impliedSource": "Kalshi",
-      "prior": "前值",
-      "source": "机构",
-      "time": "时间",
-      "event": "发布"
+      "prior": "前值"
     },
     "impact": {
       "high": "高影响",
@@ -1468,8 +1454,6 @@
     "clockOnly": "只能判断开市或休市：没有公布交易时段区间。",
     "ticketExtendedNote": "此时段只接受限价单。没有连续竞价可以成交市价单。",
     "ticketClosedNote": "市场已休市。限价单会挂到下一个时段开盘。",
-    "gateTitle": "交易日",
-    "gateBody": "时段直接来自 {{venue}} 的日历。",
     "headlineOpen": "{{venue}} 市场开盘",
     "headlinePre": "{{venue}} 盘前",
     "headlinePost": "{{venue}} 盘后",

@@ -123,10 +123,6 @@
     "capped": "Mostrando os primeiros {{shown}} de {{total}} balanços.",
     "ipo": {
       "title": "IPOs",
-      "columns": {
-        "exchange": "Bolsa",
-        "priceRange": "Faixa de preço"
-      },
       "range": "{{low}} a {{high}}",
       "priceTbd": "sem preço",
       "capped": "Exibindo as primeiras {{shown}} de {{total}} listagens.",
@@ -156,13 +152,8 @@
       "week": "Esta semana",
       "watchlist": "Minha watchlist"
     },
-    "title": "Resultados",
     "emptyTitle": "Sem feed de balanços",
     "emptyBody": "Esta build não tem provedor de balanços. O calendário vem do App Server; a corretora publica os próprios horários, não quem divulga nesta semana.",
-    "columns": {
-      "company": "Empresa",
-      "symbol": "Símbolo"
-    },
     "today": "Hoje",
     "tomorrow": "Amanhã",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Após o fechamento",
       "unstated": "Horário não informado"
     },
-    "consensusEps": "LPA cons.",
     "quarterTo": "trimestre até {{period}}",
     "periodEnded": "Trimestre fiscal encerrando em {{date}}"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Real",
       "implied": "Implícito",
-      "impliedSource": "Kalshi",
-      "prior": "Anterior",
-      "source": "Órgão",
-      "time": "Hora",
-      "event": "Divulgação"
+      "prior": "Anterior"
     },
     "impact": {
       "high": "Alto impacto",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Apenas aberto ou fechado: nenhuma janela de pregão foi publicada.",
     "ticketExtendedNote": "Esta sessão aceita apenas ordens limitadas. Não há leilão contínuo para executar uma ordem a mercado.",
     "ticketClosedNote": "O mercado está fechado. Uma ordem limitada fica em espera até a próxima abertura.",
-    "gateTitle": "Pregão",
-    "gateBody": "Os horários vêm direto do calendário da {{venue}}.",
     "headlineOpen": "Mercado {{venue}} aberto",
     "headlinePre": "Pré-abertura da {{venue}}",
     "headlinePost": "After hours da {{venue}}",

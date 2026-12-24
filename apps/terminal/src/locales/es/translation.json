@@ -123,10 +123,6 @@
     "capped": "Mostrando los primeros {{shown}} de {{total}} informes.",
     "ipo": {
       "title": "OPV",
-      "columns": {
-        "exchange": "Mercado",
-        "priceRange": "Rango de precio"
-      },
       "range": "{{low}} a {{high}}",
       "priceTbd": "sin precio",
       "capped": "Mostrando las primeras {{shown}} de {{total}} salidas.",
@@ -156,13 +152,8 @@
       "week": "Esta semana",
       "watchlist": "Mi watchlist"
     },
-    "title": "Resultados",
     "emptyTitle": "Sin feed de resultados",
     "emptyBody": "Esta compilación no tiene proveedor de resultados. El calendario viene del App Server; un bróker publica sus propios horarios, no quién presenta esta semana.",
-    "columns": {
-      "company": "Empresa",
-      "symbol": "Símbolo"
-    },
     "today": "Hoy",
     "tomorrow": "Mañana",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Tras el cierre",
       "unstated": "Hora no indicada"
     },
-    "consensusEps": "BPA cons.",
     "quarterTo": "trimestre hasta {{period}}",
     "periodEnded": "Trimestre fiscal que termina el {{date}}"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Real",
       "implied": "Implícito",
-      "impliedSource": "Kalshi",
-      "prior": "Anterior",
-      "source": "Organismo",
-      "time": "Hora",
-      "event": "Publicación"
+      "prior": "Anterior"
     },
     "impact": {
       "high": "Alto impacto",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Solo abierto o cerrado: no se publicaron las ventanas de la sesión.",
     "ticketExtendedNote": "Esta sesión solo admite órdenes limitadas. No hay subasta continua contra la que ejecutar una orden a mercado.",
     "ticketClosedNote": "El mercado está cerrado. Una orden limitada queda en espera hasta que abra la próxima sesión.",
-    "gateTitle": "Jornada bursátil",
-    "gateBody": "Los horarios salen directamente del calendario de {{venue}}.",
     "headlineOpen": "Mercado {{venue}} abierto",
     "headlinePre": "Preapertura de {{venue}}",
     "headlinePost": "Postcierre de {{venue}}",

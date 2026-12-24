@@ -123,10 +123,6 @@
     "capped": "Affichage des {{shown}} premières publications sur {{total}}.",
     "ipo": {
       "title": "IPO",
-      "columns": {
-        "exchange": "Place",
-        "priceRange": "Fourchette"
-      },
       "range": "{{low}} à {{high}}",
       "priceTbd": "pas de prix",
       "capped": "Affichage des {{shown}} premières introductions sur {{total}}.",
@@ -156,13 +152,8 @@
       "week": "Cette semaine",
       "watchlist": "Ma watchlist"
     },
-    "title": "Résultats",
     "emptyTitle": "Pas de flux de résultats",
     "emptyBody": "Cette version n'a pas de fournisseur de résultats. Le calendrier vient de l'App Server ; un courtier publie ses propres horaires, pas la liste des publications de la semaine.",
-    "columns": {
-      "company": "Société",
-      "symbol": "Symbole"
-    },
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Après la clôture",
       "unstated": "Heure non précisée"
     },
-    "consensusEps": "BPA cons.",
     "quarterTo": "trimestre à fin {{period}}",
     "periodEnded": "Trimestre fiscal clos le {{date}}"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Publié",
       "implied": "Implicite",
-      "impliedSource": "Kalshi",
-      "prior": "Précédent",
-      "source": "Agence",
-      "time": "Heure",
-      "event": "Publication"
+      "prior": "Précédent"
     },
     "impact": {
       "high": "Fort impact",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Ouvert ou fermé seulement : aucune plage de séance n'a été publiée.",
     "ticketExtendedNote": "Cette séance n'accepte que les ordres à cours limité. Il n'y a pas d'enchère continue pour exécuter un ordre au marché.",
     "ticketClosedNote": "Le marché est fermé. Un ordre à cours limité reste en attente jusqu'à la prochaine séance.",
-    "gateTitle": "Journée de bourse",
-    "gateBody": "Les horaires viennent directement du calendrier de {{venue}}.",
     "headlineOpen": "Marché {{venue}} ouvert",
     "headlinePre": "Préouverture {{venue}}",
     "headlinePost": "Après-clôture {{venue}}",

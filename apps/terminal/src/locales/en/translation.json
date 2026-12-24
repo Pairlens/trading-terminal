@@ -2634,7 +2634,8 @@
       "volume": "Volume",
       "volatility": "Volatility",
       "unusual": "Unusual",
-      "newListings": "New listings"
+      "newListings": "New listings",
+      "watchlist": "My watchlist"
     },
     "window": "Ranking window",
     "clearSector": "Show every sector",
@@ -2659,7 +2660,8 @@
       "volume": "No venue has reported volume yet.",
       "volatility": "Nothing has moved enough to rank.",
       "unusual": "No asset is trading unusually hard for its size.",
-      "newListings": "Nothing has been listed in the last two weeks."
+      "newListings": "Nothing has been listed in the last two weeks.",
+      "watchlist": "None of the stocks you follow has a price right now."
     },
     "newListings": {
       "emptyTitle": "Nothing new yet",
@@ -2675,7 +2677,8 @@
       "reportsToday": "Reports today"
     },
     "tradedValueTooltip": "What the session actually traded in dollars: share volume times the day's volume-weighted price, both as the broker reports them.",
-    "rankings": "Rank by"
+    "rankings": "Rank by",
+    "atTheClose": "At the close"
   },
   "sectorTape": {
     "emptyTitle": "No sector data",
@@ -6689,15 +6692,38 @@
     "clockOnly": "Open or closed only: no session windows were published.",
     "ticketExtendedNote": "This session takes limit orders only. There is no continuous auction to fill a market order against.",
     "ticketClosedNote": "The market is closed. A limit order rests until the next session opens.",
-    "gateTitle": "Trading day",
-    "gateBody": "Hours come straight from the {{venue}} calendar.",
     "headlineOpen": "{{venue}} market open",
     "headlinePre": "{{venue}} pre-market",
     "headlinePost": "{{venue}} after-hours",
-    "headlineClosed": "{{venue}} market closed"
+    "headlineClosed": "{{venue}} market closed",
+    "zoneTime": "{{city}} time, {{time}}",
+    "leadOpens": "{{where}}. Opens in",
+    "leadCloses": "{{where}}. Closes in",
+    "leadEnds": "{{where}}. Ends in",
+    "asidePre": "Pre-market in",
+    "asidePost": "After-hours ends in",
+    "asideOpens": "Opens in",
+    "dayClosed": "Closed",
+    "holiday": "Market holiday",
+    "closedAgo": "Closed {{time}} ago",
+    "closesAt": "Closes at {{time}}",
+    "next": "Next session",
+    "fullDay": "Full day",
+    "holidays": {
+      "newYear": "New Year's Day",
+      "mlk": "Martin Luther King Jr. Day",
+      "presidents": "Presidents' Day",
+      "goodFriday": "Good Friday",
+      "memorial": "Memorial Day",
+      "juneteenth": "Juneteenth",
+      "independence": "Independence Day",
+      "labor": "Labor Day",
+      "thanksgiving": "Thanksgiving",
+      "christmas": "Christmas Day"
+    },
+    "durationM": "{{minutes}}m"
   },
   "earningsCalendar": {
-    "title": "Earnings",
     "scopeLabel": "Reporting window",
     "scopes": {
       "today": "Today",
@@ -6724,10 +6750,6 @@
     "noWatchedBody": "Star a stock and this scope shows its next report. Every other scope covers the whole market.",
     "ipo": {
       "title": "IPOs",
-      "columns": {
-        "exchange": "Exchange",
-        "priceRange": "Price range"
-      },
       "range": "{{low}} to {{high}}",
       "priceTbd": "not priced",
       "capped": "Showing the first {{shown}} of {{total}} listings.",
@@ -6738,18 +6760,15 @@
       "providerBusyTitle": "Listings feed is rate limited",
       "providerErrorTitle": "Listings feed did not load"
     },
-    "columns": {
-      "symbol": "Symbol",
-      "company": "Company"
-    },
     "slots": {
       "bmo": "Before the bell",
       "amc": "After the close",
       "unstated": "Time not stated"
     },
-    "consensusEps": "Cons. EPS",
     "quarterTo": "quarter to {{period}}",
-    "periodEnded": "Fiscal quarter ending {{date}}"
+    "periodEnded": "Fiscal quarter ending {{date}}",
+    "epsHeader": "Expected profit per share",
+    "more": "{{count}} more"
   },
   "economicCalendar": {
     "scopeLabel": "Release window",
@@ -6786,17 +6805,15 @@
     },
     "noneHighBody": "No high impact release in this window. Switch to All to see the rest of the calendar.",
     "columns": {
-      "time": "Time",
-      "event": "Release",
       "actual": "Actual",
       "prior": "Prior",
-      "implied": "Implied",
-      "impliedSource": "Kalshi",
-      "source": "Agency"
+      "implied": "Implied"
     },
     "countdownDh": "in {{days}}d {{hours}}h",
     "countdownHm": "in {{hours}}h {{minutes}}m",
-    "countdownM": "in {{minutes}}m"
+    "countdownM": "in {{minutes}}m",
+    "zoneTime": "New York time, {{zone}}",
+    "high": "High"
   },
   "level1": {
     "emptyTitle": "No quote yet",

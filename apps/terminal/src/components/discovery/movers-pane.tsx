@@ -59,22 +59,27 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { useDiscoverySection } from '@/lib/discovery-section-context'
 import { useEquityReasonTags } from '@/hooks/use-equity-reason-tags'
+import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { usePriceTick } from '@/hooks/use-price-tick'
+import { useRoom } from '@/hooks/use-room'
 import { useSectorMembership } from '@/hooks/use-sector-membership'
 import {
   useTopCoinsSnapshot,
   useTopCoinsSnapshotState,
 } from '@/hooks/use-top-coins-snapshot'
+import { useWatchedEquities } from '@/hooks/use-watched-equities'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PaneColumnHeader, PaneEmpty } from '@/components/panes/pane-primitives'
 import { TickArrow } from '@/components/tick-arrow'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
 import { chartLinkProps } from '@/lib/market-ref/link'
+import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { formatCompactUsd, formatPrice } from '@/lib/format-price'
 import { formatRelativeTime } from '@/lib/format-time'
 import { dexChain } from '@/lib/dex/chain-catalog'
@@ -225,10 +230,20 @@ function EquityMovers() {
   const { markets } = useAvailableMarkets()
   const snapshots = useBulkTickerSnapshots()
   const reasonOf = useEquityReasonTags()
-  const [tab, setTab] = usePersistedState<MoverTab>(
+  const watched = useWatchedEquities()
+  // Null until somebody picks: the names you follow lead when there are any,
+  // and a tab that would open empty does not.
+  const [picked, setTab] = usePersistedState<MoverTab | null>(
     'movers.equityTab',
-    'gainers',
+    null,
   )
+  const tab =
+    picked && EQUITY_MOVER_TABS.includes(picked)
+      ? picked
+      : watched.length > 0
+        ? 'watchlist'
+        : 'gainers'
+  const phase = useEquitySessionPhase()
 
   const venue = useMemo(
     () => markets.find((m) => m.assetClasses.includes('stocks')),
@@ -243,8 +258,8 @@ function EquityMovers() {
   }, [snapshots, venue])
 
   const rows = useMemo(
-    () => rankEquityMovers(entries, tab, ROW_LIMIT),
-    [entries, tab],
+    () => rankEquityMovers(entries, tab, ROW_LIMIT, new Set(watched)),
+    [entries, tab, watched],
   )
 
   if (!venue) {
@@ -269,17 +284,22 @@ function EquityMovers() {
   }
 
   return (
-    <MoversTable
-      tabs={EQUITY_MOVER_TABS}
-      tab={EQUITY_MOVER_TABS.includes(tab) ? tab : 'gainers'}
-      onTabChange={setTab}
-      window="24h"
-      rows={rows}
-      loading={entries.length === 0}
-      market={venue.value}
-      assetClass="stocks"
-      categoryOf={reasonOf}
-    />
+    <>
+      {phase === 'closed' && (
+        <PaneHeaderMetric>{t('movers.atTheClose')}</PaneHeaderMetric>
+      )}
+      <MoversTable
+        tabs={EQUITY_MOVER_TABS}
+        tab={tab}
+        onTabChange={setTab}
+        window="24h"
+        rows={rows}
+        loading={entries.length === 0}
+        market={venue.value}
+        assetClass="stocks"
+        categoryOf={reasonOf}
+      />
+    </>
   )
 }
 
@@ -329,6 +349,10 @@ function MoversTable({
   // one-word category, so it gets the row's second line instead of a chip
   // squeezed in beside the ticker.
   const stacked = assetClass === 'stocks'
+  // A column's worth of stocks is drawn around a middle line. With more width
+  // than that the table says more.
+  const [room, wide] = useRoom({ width: 460 })
+  const diverging = stacked && !wide
 
   return (
     // One panel, always the active tab: the table below is what every tab
@@ -342,8 +366,9 @@ function MoversTable({
         onTabChange(value as MoverTab)
       }}
       className="flex h-full flex-col gap-0 overflow-hidden"
+      ref={room}
     >
-      <div className="-ml-[3px] flex shrink-0 items-center gap-2 pt-1 pb-1">
+      <div className="flex shrink-0 items-center gap-2 pt-1 pb-1">
         <TabsList
           variant="line"
           aria-label={t('movers.rankings')}
@@ -406,7 +431,7 @@ function MoversTable({
             {t('movers.columns.liquidity')}
           </span>
         </PaneColumnHeader>
-      ) : (
+      ) : diverging ? null : (
         <PaneColumnHeader
           className={cn('pt-0.5', stacked ? EQUITY_GRID : MOVERS_GRID)}
         >
@@ -465,6 +490,16 @@ function MoversTable({
               ? t('movers.emptySector', { sector: sectorLabel })
               : t(`movers.empty.${tab}`)}
           </p>
+        ) : diverging ? (
+          rows.map((row) => (
+            <DivergingRow
+              key={row.symbol}
+              row={row}
+              barFraction={changeBarFraction(row, rows)}
+              market={market}
+              tag={categoryOf(row.symbol)}
+            />
+          ))
         ) : (
           rows.map((row, index) => (
             <MoverTableRow
@@ -611,6 +646,117 @@ const MoverTableRow = memo(function MoverTableRow({
           </span>
         )}
       </span>
+    </Link>
+  )
+})
+
+/**
+ * A stock around the middle line: up leans right, down leans left.
+ *
+ * The logo rides at the end of its bar, so a glance at the shape of the column
+ * says how the list is doing before a single number is read. The name sits
+ * against the line on the other side, where it never moves.
+ */
+const DivergingRow = memo(function DivergingRow({
+  row,
+  barFraction,
+  market,
+  tag,
+}: {
+  row: MoverRow
+  barFraction: number
+  market: string
+  tag: string | null
+}) {
+  const tick = usePriceTick(row.price)
+  const up = row.changePct >= 0
+  const target = entryToMarketRef(
+    { symbol: row.symbol, assetClass: 'stocks' },
+    market,
+  )
+  const width = `calc(36px + (50% - 62px) * ${barFraction.toFixed(3)})`
+
+  return (
+    <Link
+      {...chartLinkProps(target)}
+      className="relative -mx-2 block h-[65px] rounded-chip outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    >
+      <span
+        className={cn(
+          'fill-grow absolute top-[11px] flex h-9 min-w-9 rounded-[9px]',
+          up ? 'left-1/2 justify-end bg-up/20' : 'right-1/2 bg-down/20',
+        )}
+        style={{ width }}
+      >
+        <PairAvatar
+          base={row.symbol}
+          logoUrl={row.logoUrl}
+          assetClass="stocks"
+          size="md"
+          className="rounded-[9px]"
+        />
+      </span>
+
+      <span
+        className={cn(
+          'absolute top-[14px] w-[72px]',
+          up
+            ? 'right-[calc(50%+12px)] text-right'
+            : 'left-[calc(50%+12px)] text-left',
+        )}
+      >
+        <span className="block truncate font-display text-[16px] leading-none font-semibold tracking-[-0.03em]">
+          {row.symbol}
+        </span>
+        <span
+          className={cn(
+            'mt-1 block font-mono text-[13px] leading-none font-semibold tabular-nums',
+            up ? 'text-up' : 'text-down',
+          )}
+        >
+          {up ? '+' : ''}
+          {row.changePct.toFixed(2)}%
+        </span>
+      </span>
+
+      <span
+        className={cn(
+          'absolute top-[9px] w-[60px]',
+          up ? 'left-2' : 'right-2 text-right',
+        )}
+      >
+        <MiniPriceChart
+          market={market}
+          pair={row.symbol}
+          className="block w-full"
+        />
+        <span
+          className={cn(
+            'tick-cell mt-[3px] flex font-mono text-[12.5px] leading-none text-muted-foreground tabular-nums transition-colors duration-700',
+            up ? 'flex-row-reverse justify-end' : 'justify-end',
+            tick === 'up'
+              ? 'tick-up'
+              : tick === 'down'
+                ? 'tick-down'
+                : undefined,
+          )}
+        >
+          <TickArrow direction={tick} />
+          {formatMoneyPrecise(row.price)}
+        </span>
+      </span>
+
+      {/* Why it is on somebody's screen today, under the bar it belongs to. */}
+      {tag && (
+        <span
+          className={cn(
+            'absolute bottom-[3px] max-w-[calc(50%-10px)] truncate text-[11px] leading-none text-muted-foreground',
+            up ? 'left-1/2' : 'right-1/2 text-right',
+          )}
+        >
+          {tag}
+        </span>
+      )}
     </Link>
   )
 })

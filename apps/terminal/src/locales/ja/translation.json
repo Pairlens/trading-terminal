@@ -123,10 +123,6 @@
     "capped": "{{total}} 件のうち最初の {{shown}} 件を表示しています。",
     "ipo": {
       "title": "IPO",
-      "columns": {
-        "exchange": "取引所",
-        "priceRange": "価格レンジ"
-      },
       "range": "{{low}} 〜 {{high}}",
       "priceTbd": "価格未定",
       "capped": "{{total}} 件中、最初の {{shown}} 件を表示しています。",
@@ -156,13 +152,8 @@
       "week": "今週",
       "watchlist": "マイウォッチリスト"
     },
-    "title": "決算",
     "emptyTitle": "決算フィードがありません",
     "emptyBody": "このビルドには決算データの提供元がありません。日程は App Server から届きます。ブローカーが公開するのは自社のセッション時間で、今週の決算予定ではありません。",
-    "columns": {
-      "company": "企業名",
-      "symbol": "銘柄"
-    },
     "today": "今日",
     "tomorrow": "明日",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "引け後",
       "unstated": "時刻未定"
     },
-    "consensusEps": "予想EPS",
     "quarterTo": "{{period}}までの四半期",
     "periodEnded": "{{date}}に終了する会計四半期"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "結果",
       "implied": "織り込み",
-      "impliedSource": "Kalshi",
-      "prior": "前回",
-      "source": "機関",
-      "time": "時刻",
-      "event": "発表"
+      "prior": "前回"
     },
     "impact": {
       "high": "影響大",
@@ -1468,8 +1454,6 @@
     "clockOnly": "開場・閉場のみ。セッションの時間帯は公開されていません。",
     "ticketExtendedNote": "このセッションは指値注文のみ受け付けます。成行を約定させる継続的な板がありません。",
     "ticketClosedNote": "市場は閉場中です。指値注文は次のセッションが始まるまで待機します。",
-    "gateTitle": "取引日",
-    "gateBody": "時間は {{venue}} のカレンダーから直接取得します。",
     "headlineOpen": "{{venue}} 取引時間中",
     "headlinePre": "{{venue}} プレマーケット",
     "headlinePost": "{{venue}} アフターマーケット",

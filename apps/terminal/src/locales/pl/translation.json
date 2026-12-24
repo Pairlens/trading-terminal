@@ -135,10 +135,6 @@
     "capped": "Pokazano pierwsze {{shown}} z {{total}} raportów.",
     "ipo": {
       "title": "IPO",
-      "columns": {
-        "exchange": "Giełda",
-        "priceRange": "Widełki cenowe"
-      },
       "range": "{{low}} do {{high}}",
       "priceTbd": "bez ceny",
       "capped": "Pokazano pierwsze {{shown}} z {{total}} debiutów.",
@@ -168,13 +164,8 @@
       "week": "Ten tydzień",
       "watchlist": "Moja lista"
     },
-    "title": "Wyniki spółek",
     "emptyTitle": "Brak kanału wyników",
     "emptyBody": "Ta kompilacja nie ma dostawcy wyników. Kalendarz pochodzi z App Servera, a broker publikuje godziny własnych sesji, nie listę spółek raportujących.",
-    "columns": {
-      "company": "Spółka",
-      "symbol": "Symbol"
-    },
     "today": "Dziś",
     "tomorrow": "Jutro",
     "slots": {
@@ -182,7 +173,6 @@
       "amc": "Po zamknięciu",
       "unstated": "Bez podanej godziny"
     },
-    "consensusEps": "Kons. EPS",
     "quarterTo": "kwartał do {{period}}",
     "periodEnded": "Kwartał obrotowy kończący się {{date}}"
   },
@@ -193,11 +183,7 @@
     "columns": {
       "actual": "Wynik",
       "implied": "Implikowane",
-      "impliedSource": "Kalshi",
-      "prior": "Poprzednio",
-      "source": "Urząd",
-      "time": "Godzina",
-      "event": "Publikacja"
+      "prior": "Poprzednio"
     },
     "impact": {
       "high": "Duży wpływ",
@@ -1534,8 +1520,6 @@
     "clockOnly": "Tylko otwarty lub zamknięty: nie opublikowano przedziałów sesji.",
     "ticketExtendedNote": "Ta sesja przyjmuje wyłącznie zlecenia z limitem. Nie ma ciągłych notowań, na których wykonałoby się zlecenie po cenie rynkowej.",
     "ticketClosedNote": "Rynek jest zamknięty. Zlecenie z limitem czeka do otwarcia następnej sesji.",
-    "gateTitle": "Dzień handlowy",
-    "gateBody": "Godziny pochodzą prosto z kalendarza {{venue}}.",
     "headlineOpen": "{{venue}}: rynek otwarty",
     "headlinePre": "{{venue}}: sesja przed otwarciem",
     "headlinePost": "{{venue}}: sesja po zamknięciu",

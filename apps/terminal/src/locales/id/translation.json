@@ -123,10 +123,6 @@
     "capped": "Menampilkan {{shown}} dari {{total}} laporan pertama.",
     "ipo": {
       "title": "IPO",
-      "columns": {
-        "exchange": "Bursa",
-        "priceRange": "Rentang harga"
-      },
       "range": "{{low}} sampai {{high}}",
       "priceTbd": "belum ada harga",
       "capped": "Menampilkan {{shown}} dari {{total}} pencatatan pertama.",
@@ -156,13 +152,8 @@
       "week": "Minggu ini",
       "watchlist": "Watchlist saya"
     },
-    "title": "Laporan keuangan",
     "emptyTitle": "Tidak ada feed laporan keuangan",
     "emptyBody": "Build ini tidak punya penyedia jadwal laporan. Jadwalnya datang dari App Server; broker menerbitkan jam sesinya sendiri, bukan siapa yang melapor minggu ini.",
-    "columns": {
-      "company": "Perusahaan",
-      "symbol": "Simbol"
-    },
     "today": "Hari ini",
     "tomorrow": "Besok",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Setelah pasar tutup",
       "unstated": "Waktu tidak disebutkan"
     },
-    "consensusEps": "EPS konsensus",
     "quarterTo": "kuartal hingga {{period}}",
     "periodEnded": "Kuartal fiskal berakhir {{date}}"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Aktual",
       "implied": "Implisit",
-      "impliedSource": "Kalshi",
-      "prior": "Sebelumnya",
-      "source": "Lembaga",
-      "time": "Waktu",
-      "event": "Rilis"
+      "prior": "Sebelumnya"
     },
     "impact": {
       "high": "Dampak tinggi",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Hanya buka atau tutup: tidak ada rentang sesi yang dipublikasikan.",
     "ticketExtendedNote": "Sesi ini hanya menerima order limit. Tidak ada lelang berkelanjutan untuk mengeksekusi order market.",
     "ticketClosedNote": "Pasar sedang tutup. Order limit akan menunggu sampai sesi berikutnya dibuka.",
-    "gateTitle": "Hari perdagangan",
-    "gateBody": "Jamnya datang langsung dari kalender {{venue}}.",
     "headlineOpen": "Pasar {{venue}} buka",
     "headlinePre": "Pra-pembukaan {{venue}}",
     "headlinePost": "Pasca-penutupan {{venue}}",

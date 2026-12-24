@@ -157,6 +157,49 @@ export function resolveSessionState({
 
 // ── The day bar ───────────────────────────────────────────────────────
 
+/** One boundary and how long is left until it. */
+export type SessionCountdown = { boundary: SessionBoundary; ms: number }
+
+/**
+ * The time that matters most right now, and the one after it.
+ *
+ * The big number counts to the auction, because that is what "is the market
+ * open" means to everyone; the pre-market, which opens hours earlier, stands
+ * beside it. During after-hours the two swap: what is running is about to end,
+ * and the open is what comes next.
+ */
+export function sessionLead(
+  state: SessionState,
+  nowMs: number,
+): { lead: SessionCountdown; aside: SessionCountdown | null } | null {
+  const until = (
+    boundary: SessionBoundary,
+    at: number | null | undefined,
+  ): SessionCountdown | null =>
+    at === null || at === undefined || at <= nowMs
+      ? null
+      : { boundary, ms: at - nowMs }
+
+  const { day, nextDay } = state
+  const lead =
+    (state.phase === 'rth' && until('close', day?.closeMs)) ||
+    (state.phase === 'pre' && until('open', day?.openMs)) ||
+    (state.phase === 'post' && until('postClose', day?.postCloseMs)) ||
+    (state.phase === 'closed' && until('open', nextDay?.openMs)) ||
+    (state.nextBoundary && until(state.nextBoundary, state.nextBoundaryMs))
+  if (!lead) return null
+
+  const aside =
+    state.phase === 'rth'
+      ? until('postClose', day?.postCloseMs)
+      : state.phase === 'post'
+        ? until('open', nextDay?.openMs)
+        : state.phase === 'closed'
+          ? until('preOpen', nextDay?.preOpenMs)
+          : null
+  return { lead, aside }
+}
+
 export type DayBarSegments = {
   /** Fractions of the bar's full width, summing to 1. */
   pre: number

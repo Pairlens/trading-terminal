@@ -111,6 +111,29 @@ export function groupEarningsBySlot(
 }
 
 /**
+ * The first `limit` rows of a day, slots kept, and how many were left out.
+ *
+ * Cut per day rather than over the whole window: four hundred companies report
+ * in a busy week, and one cap across it would show a full Monday and claim
+ * nobody reports on Friday.
+ */
+export function capSlots(
+  slots: ReadonlyArray<EarningsSlotGroup>,
+  limit: number,
+): { slots: Array<EarningsSlotGroup>; left: number } {
+  let room = limit
+  let left = 0
+  const kept: Array<EarningsSlotGroup> = []
+  for (const group of slots) {
+    const entries = group.entries.slice(0, room)
+    room -= entries.length
+    left += group.entries.length - entries.length
+    if (entries.length > 0) kept.push({ slot: group.slot, entries })
+  }
+  return { slots: kept, left }
+}
+
+/**
  * Which day a group is, relative to now, so the header can name it.
  *
  * Returns a kind rather than a string: the label has to be translated, and a

@@ -123,10 +123,6 @@
     "capped": "{{total}} bilançonun ilk {{shown}} tanesi gösteriliyor.",
     "ipo": {
       "title": "Halka arzlar",
-      "columns": {
-        "exchange": "Borsa",
-        "priceRange": "Fiyat aralığı"
-      },
       "range": "{{low}} ile {{high}} arası",
       "priceTbd": "fiyat belirsiz",
       "capped": "{{total}} halka arzın ilk {{shown}} tanesi gösteriliyor.",
@@ -156,13 +152,8 @@
       "week": "Bu hafta",
       "watchlist": "İzleme listem"
     },
-    "title": "Bilançolar",
     "emptyTitle": "Bilanço akışı yok",
     "emptyBody": "Bu derlemede bilanço sağlayıcısı yok. Takvim App Server üzerinden gelir; aracı kurum kendi seans saatlerini yayınlar, bu hafta kimin bilanço açıkladığını değil.",
-    "columns": {
-      "company": "Şirket",
-      "symbol": "Sembol"
-    },
     "today": "Bugün",
     "tomorrow": "Yarın",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Kapanıştan sonra",
       "unstated": "Saat belirtilmemiş"
     },
-    "consensusEps": "Beklenti EPS",
     "quarterTo": "sonu {{period}} olan çeyrek",
     "periodEnded": "{{date}} tarihinde biten mali çeyrek"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Gerçekleşen",
       "implied": "Zımni",
-      "impliedSource": "Kalshi",
-      "prior": "Önceki",
-      "source": "Kurum",
-      "time": "Saat",
-      "event": "Yayın"
+      "prior": "Önceki"
     },
     "impact": {
       "high": "Yüksek etki",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Yalnızca açık ya da kapalı: seans aralıkları yayınlanmadı.",
     "ticketExtendedNote": "Bu seans yalnızca limitli emir kabul eder. Piyasa emrinin eşleşeceği sürekli müzayede yok.",
     "ticketClosedNote": "Piyasa kapalı. Limitli emir bir sonraki seans açılana kadar bekler.",
-    "gateTitle": "İşlem günü",
-    "gateBody": "Saatler doğrudan {{venue}} takviminden gelir.",
     "headlineOpen": "{{venue}} piyasası açık",
     "headlinePre": "{{venue}} açılış öncesi",
     "headlinePost": "{{venue}} kapanış sonrası",

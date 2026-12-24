@@ -123,10 +123,6 @@
     "capped": "Mostrate le prime {{shown}} trimestrali su {{total}}.",
     "ipo": {
       "title": "IPO",
-      "columns": {
-        "exchange": "Mercato",
-        "priceRange": "Forchetta"
-      },
       "range": "da {{low}} a {{high}}",
       "priceTbd": "non prezzata",
       "capped": "Mostrate le prime {{shown}} quotazioni su {{total}}.",
@@ -156,13 +152,8 @@
       "week": "Questa settimana",
       "watchlist": "La mia watchlist"
     },
-    "title": "Trimestrali",
     "emptyTitle": "Nessun feed trimestrali",
     "emptyBody": "Questa build non ha un fornitore di trimestrali. Il calendario arriva dall'App Server; un broker pubblica i propri orari, non chi presenta i conti questa settimana.",
-    "columns": {
-      "company": "Società",
-      "symbol": "Simbolo"
-    },
     "today": "Oggi",
     "tomorrow": "Domani",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Dopo la chiusura",
       "unstated": "Orario non indicato"
     },
-    "consensusEps": "EPS cons.",
     "quarterTo": "trimestre fino a {{period}}",
     "periodEnded": "Trimestre fiscale che termina il {{date}}"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Effettivo",
       "implied": "Implicito",
-      "impliedSource": "Kalshi",
-      "prior": "Precedente",
-      "source": "Ente",
-      "time": "Ora",
-      "event": "Pubblicazione"
+      "prior": "Precedente"
     },
     "impact": {
       "high": "Alto impatto",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Solo aperto o chiuso: non è stata pubblicata alcuna finestra di seduta.",
     "ticketExtendedNote": "Questa seduta accetta solo ordini limite. Non c'è un'asta continua su cui eseguire un ordine a mercato.",
     "ticketClosedNote": "Il mercato è chiuso. Un ordine limite resta in attesa fino all'apertura della prossima seduta.",
-    "gateTitle": "Giornata di borsa",
-    "gateBody": "Gli orari arrivano direttamente dal calendario di {{venue}}.",
     "headlineOpen": "Mercato {{venue}} aperto",
     "headlinePre": "Pre-apertura {{venue}}",
     "headlinePost": "After hours {{venue}}",

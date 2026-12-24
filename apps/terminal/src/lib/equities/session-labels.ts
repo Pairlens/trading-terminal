@@ -45,3 +45,24 @@ export function exchangeZoneLabel(ms: number, timeZone: string): string {
   }).formatToParts(new Date(ms))
   return parts.find((p) => p.type === 'timeZoneName')?.value ?? ''
 }
+
+/**
+ * 'Thu 24' for a calendar date.
+ *
+ * Formatted in UTC because it is a date and not an instant: midnight UTC in a
+ * zone west of it is the day before.
+ */
+export function formatWeekDay(isoDate: string, locale: string): string {
+  const parts = new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+  }).formatToParts(new Date(`${isoDate}T00:00:00Z`))
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return `${part('weekday')} ${part('day')}`
+}
+
+/** 'New York' from 'America/New_York': how a clock on a wall is labelled. */
+export function zoneCity(timeZone: string): string {
+  return (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ')
+}

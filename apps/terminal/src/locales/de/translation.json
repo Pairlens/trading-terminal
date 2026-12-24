@@ -123,10 +123,6 @@
     "capped": "Zeigt die ersten {{shown}} von {{total}} Berichten.",
     "ipo": {
       "title": "IPOs",
-      "columns": {
-        "exchange": "Börse",
-        "priceRange": "Preisspanne"
-      },
       "range": "{{low}} bis {{high}}",
       "priceTbd": "kein Preis",
       "capped": "Zeigt die ersten {{shown}} von {{total}} Neuemissionen.",
@@ -156,13 +152,8 @@
       "week": "Diese Woche",
       "watchlist": "Meine Watchlist"
     },
-    "title": "Quartalszahlen",
     "emptyTitle": "Kein Earnings-Feed",
     "emptyBody": "Dieser Build hat keinen Earnings-Anbieter. Der Terminplan kommt vom App Server; ein Broker veröffentlicht seine eigenen Handelszeiten, nicht wer diese Woche berichtet.",
-    "columns": {
-      "company": "Unternehmen",
-      "symbol": "Symbol"
-    },
     "today": "Heute",
     "tomorrow": "Morgen",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "Nach Handelsschluss",
       "unstated": "Zeit nicht angegeben"
     },
-    "consensusEps": "Kons. EPS",
     "quarterTo": "Quartal bis {{period}}",
     "periodEnded": "Geschäftsquartal bis {{date}}"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "Ist",
       "implied": "Implizit",
-      "impliedSource": "Kalshi",
-      "prior": "Vorher",
-      "source": "Behörde",
-      "time": "Zeit",
-      "event": "Veröffentlichung"
+      "prior": "Vorher"
     },
     "impact": {
       "high": "Hohe Wirkung",
@@ -1468,8 +1454,6 @@
     "clockOnly": "Nur geöffnet oder geschlossen: es wurden keine Handelsfenster veröffentlicht.",
     "ticketExtendedNote": "In dieser Sitzung sind nur Limit-Orders möglich. Es gibt keine fortlaufende Auktion, gegen die eine Market-Order ausgeführt werden könnte.",
     "ticketClosedNote": "Der Markt ist geschlossen. Eine Limit-Order bleibt liegen, bis die nächste Sitzung beginnt.",
-    "gateTitle": "Handelstag",
-    "gateBody": "Die Handelszeiten kommen direkt aus dem {{venue}}-Kalender.",
     "headlineOpen": "{{venue}}-Markt geöffnet",
     "headlinePre": "{{venue}}-Vorbörse",
     "headlinePost": "{{venue}}-Nachbörse",

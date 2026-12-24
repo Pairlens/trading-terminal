@@ -128,3 +128,22 @@ export function formatCalendarDay(isoDate: string, locale: string): string {
     month: 'short',
   }).format(new Date(at))
 }
+
+/** A calendar date in pieces, for a layout that gives the number its own size. */
+export function calendarParts(
+  isoDate: string,
+  locale: string,
+): { day: string; month: string; weekday: string } {
+  const at = new Date(`${isoDate}T00:00:00Z`)
+  if (Number.isNaN(at.getTime())) {
+    return { day: isoDate, month: '', weekday: '' }
+  }
+  const read = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(at)
+  return {
+    // The number alone: some locales write a day as '24日'.
+    day: String(at.getUTCDate()),
+    month: read({ month: 'short' }),
+    weekday: read({ weekday: 'long' }),
+  }
+}

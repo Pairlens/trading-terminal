@@ -62,12 +62,12 @@ export function SessionClockPane() {
         {isPending ? (
           <>
             <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-[12px] text-muted-foreground">
               {t('session.loading')}
             </span>
           </>
         ) : (
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[12px] text-muted-foreground">
             {t('session.unavailableTitle')}
           </span>
         )}
@@ -79,18 +79,16 @@ export function SessionClockPane() {
   const countdown = countdownSentence(t, state, nowMs)
 
   return (
-    <div className="flex h-full min-h-0 items-center gap-4 py-1.5">
+    <div className="flex h-full min-h-0 items-center gap-5 py-1">
       <div className="flex shrink-0 flex-col gap-1">
         <div className="flex items-center gap-1.5">
-          <SessionPhaseChip compact phase={state.phase} />
+          <SessionPhaseChip phase={state.phase} />
           {state.day && <HalfDayBadge day={state.day} />}
         </div>
-        <p className="font-mono text-[13px] font-semibold tabular-nums">
+        <p className="text-[13px] font-semibold whitespace-nowrap tabular-nums">
           {countdown ?? t('session.noSchedule')}
         </p>
       </div>
-
-      <span className="h-4 w-px shrink-0 bg-(--pane-rule)" />
 
       {day ? (
         <>
@@ -102,16 +100,16 @@ export function SessionClockPane() {
           />
           {/* Exchange time, spelled out: the bar is drawn in the venue's
               hours and the reader may well be in another zone. */}
-          <p className="shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
+          <p className="hidden shrink-0 text-right text-[11.5px] leading-snug text-muted-foreground tabular-nums @min-[32rem]/pane:block">
             {formatExchangeTime(nowMs, timeZone)}{' '}
             {exchangeZoneLabel(nowMs, timeZone)}
-            <span className="block font-sans">
+            <span className="block">
               {formatExchangeDay(nowMs, timeZone, i18n.language)}
             </span>
           </p>
         </>
       ) : (
-        <p className="flex-1 text-[11px] text-muted-foreground">
+        <p className="flex-1 text-[12px] text-muted-foreground">
           {t('session.clockOnly')}
         </p>
       )}

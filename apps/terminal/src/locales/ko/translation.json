@@ -123,10 +123,6 @@
     "capped": "{{total}}건 중 처음 {{shown}}건을 보여 줍니다.",
     "ipo": {
       "title": "IPO",
-      "columns": {
-        "exchange": "거래소",
-        "priceRange": "공모가 범위"
-      },
       "range": "{{low}} ~ {{high}}",
       "priceTbd": "미확정",
       "capped": "총 {{total}}건 중 처음 {{shown}}건을 표시합니다.",
@@ -156,13 +152,8 @@
       "week": "이번 주",
       "watchlist": "내 관심목록"
     },
-    "title": "실적",
     "emptyTitle": "실적 피드가 없습니다",
     "emptyBody": "이 빌드에는 실적 데이터 제공자가 없습니다. 일정은 App Server에서 옵니다. 브로커는 자기 세션 시간을 공개할 뿐, 이번 주 발표 일정은 제공하지 않습니다.",
-    "columns": {
-      "company": "기업",
-      "symbol": "종목"
-    },
     "today": "오늘",
     "tomorrow": "내일",
     "slots": {
@@ -170,7 +161,6 @@
       "amc": "장 마감 후",
       "unstated": "시간 미정"
     },
-    "consensusEps": "예상 EPS",
     "quarterTo": "{{period}}까지의 분기",
     "periodEnded": "{{date}}에 끝나는 회계 분기"
   },
@@ -181,11 +171,7 @@
     "columns": {
       "actual": "실제",
       "implied": "내재",
-      "impliedSource": "Kalshi",
-      "prior": "이전",
-      "source": "기관",
-      "time": "시각",
-      "event": "발표"
+      "prior": "이전"
     },
     "impact": {
       "high": "영향 큼",
@@ -1468,8 +1454,6 @@
     "clockOnly": "개장 여부만 확인됩니다. 세션 구간은 공개되지 않았습니다.",
     "ticketExtendedNote": "이 세션에서는 지정가 주문만 가능합니다. 시장가를 체결할 연속 호가가 없습니다.",
     "ticketClosedNote": "장이 마감되었습니다. 지정가 주문은 다음 세션이 열릴 때까지 대기합니다.",
-    "gateTitle": "거래일",
-    "gateBody": "시간은 {{venue}} 캘린더에서 바로 가져옵니다.",
     "headlineOpen": "{{venue}} 장중",
     "headlinePre": "{{venue}} 장전 시간외",
     "headlinePost": "{{venue}} 장후 시간외",
