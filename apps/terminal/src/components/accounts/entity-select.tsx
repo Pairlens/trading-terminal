@@ -22,12 +22,15 @@ export function EntitySelect({
   onChange,
   disabled,
   align,
+  brief,
   ...trigger
 }: {
   options: ReadonlyArray<{ value: string; label: string }>
   value: string
   onChange: (value: string) => void
   align?: 'start' | 'end'
+  /** One word on the button; the open list still says what Auto does. */
+  brief?: boolean
 } & Omit<ComponentProps<typeof SelectTrigger>, 'value' | 'onChange'>) {
   const { t } = useTranslation()
   const items = options.map((option) => ({
@@ -42,7 +45,9 @@ export function EntitySelect({
       onValueChange={(next) => onChange(!next || next === AUTO ? '' : next)}
     >
       <SelectTrigger {...trigger}>
-        <SelectValue />
+        <SelectValue>
+          {brief && !value ? t('accounts.entityAutoShort') : undefined}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent align={align}>
         {items.map((item) => (

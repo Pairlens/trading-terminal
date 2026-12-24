@@ -109,10 +109,11 @@ export function AccountDetail({
           // not be to remove the account and start over.
           <Row label={t('accounts.entityLabel', { venue })}>
             <EntitySelect
+              brief
               size="sm"
               align="end"
               aria-label={t('accounts.entityLabel', { venue })}
-              className="-mr-1 max-w-full bg-raised pr-2 pl-2.5 text-[13px]"
+              className="-mr-1 bg-raised pr-2 pl-2.5 text-[13px]"
               options={entity.options}
               value={credential.entity ?? ''}
               disabled={isBusy}

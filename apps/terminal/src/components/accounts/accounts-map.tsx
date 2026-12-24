@@ -131,7 +131,12 @@ function AccountTile({
   const value = account.heard
     ? money(view.symbol, account.usd * view.rate, 0)
     : '--'
-  const percent = share === null ? null : `${Math.round(share * 100)}%`
+  const percent =
+    share === null
+      ? null
+      : share > 0 && share < 0.01
+        ? '<1%'
+        : `${Math.round(share * 100)}%`
   const venue = venueName(account.kind, account.venue)
   const size =
     width >= 340 && height >= 180

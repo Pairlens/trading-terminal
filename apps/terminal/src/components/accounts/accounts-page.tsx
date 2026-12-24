@@ -260,7 +260,8 @@ export function AccountsPage() {
             {sealed && (
               <Notice
                 icon={KeyRound}
-                text={t('accounts.vaultSealedBody')}
+                title={t('accounts.sealedTitle')}
+                text={t('accounts.sealedBody')}
                 action={t('security.vault.sealedBannerAction')}
                 onAction={() => flow.setUnlockOpen(true)}
               />
@@ -268,7 +269,8 @@ export function AccountsPage() {
             {readFailed && (
               <Notice
                 icon={TriangleAlert}
-                text={t('accounts.credentialsUnreadable')}
+                title={t('accounts.unreadableTitle')}
+                text={t('accounts.unreadableBody')}
                 action={t('common.retry')}
                 onAction={() => void reload()}
               />
@@ -344,11 +346,13 @@ export function AccountsPage() {
  */
 function Notice({
   icon: Icon,
+  title,
   text,
   action,
   onAction,
 }: {
   icon: LucideIcon
+  title: string
   text: string
   action: string
   onAction: () => void
@@ -356,21 +360,28 @@ function Notice({
   return (
     <section
       className={cn(
-        'flex flex-wrap items-center gap-x-6 gap-y-5 rounded-board px-7 py-6',
+        'flex min-h-[340px] flex-1 flex-col justify-between gap-10 rounded-board p-9 max-sm:p-6',
         PAPER_FILL,
       )}
     >
-      <Icon className="size-9 shrink-0" strokeWidth={2} aria-hidden />
-      <p className="max-w-[46ch] min-w-0 flex-1 basis-[320px] font-display text-[26px] leading-[1.08] font-semibold tracking-[-0.045em] text-balance">
-        {text}
-      </p>
-      <Button
-        size="lg"
-        className="h-11 bg-solid-foreground px-5 text-[15px] text-solid"
-        onClick={onAction}
-      >
-        {action}
-      </Button>
+      <Icon className="size-14 shrink-0" strokeWidth={1.75} aria-hidden />
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <div className="min-w-0">
+          <h1 className="max-w-[11ch] font-display text-[clamp(48px,6.4vw,90px)] leading-[0.88] font-bold tracking-[-0.065em]">
+            {title}
+          </h1>
+          <p className="mt-5 max-w-[46ch] text-base leading-[1.45] font-medium">
+            {text}
+          </p>
+        </div>
+        <Button
+          size="lg"
+          className="h-14 rounded-2xl bg-solid-foreground px-7 text-lg text-solid"
+          onClick={onAction}
+        >
+          {action}
+        </Button>
+      </div>
     </section>
   )
 }
