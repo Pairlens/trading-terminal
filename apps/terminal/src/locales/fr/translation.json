@@ -340,7 +340,8 @@
     "close": "Fermer",
     "showSecret": "Afficher",
     "hideSecret": "Masquer",
-    "copied": "Copié"
+    "copied": "Copié",
+    "venueSilent": "Pas de réponse pour l’instant."
   },
   "legal": {
     "terms": "Conditions générales",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "Voulez-vous vraiment supprimer <strong>{{name}}</strong> ? Cela supprimera l’espace de travail ainsi que toute sa mise en page et ses variables enregistrées. Cette action est irréversible.",
     "deleteConfirm": "Supprimer",
     "create": {
-      "title": "Nouvel espace de travail",
-      "description": "Créez un espace de travail personnalisé avec des variables pour les panneaux dépendant de la paire.",
-      "namePlaceholder": "Mon espace de travail"
+      "title": "Un tableau rien qu’à vous",
+      "description": "Un espace de travail est un tableau que vous composez : les panneaux que vous voulez, là où vous les voulez. Créez-en un pour chaque façon de trader.",
+      "namePlaceholder": "Mon espace de travail",
+      "startFrom": "Partir de",
+      "empty": "Tableau vide",
+      "emptyNote": "Vous ajoutez chaque panneau.",
+      "emptyDescription": "Il n’y a encore rien dessus. Ajoutez un graphique, un carnet d’ordres, les actualités, tout ce que vous regardez en tradant, et déplacez-les jusqu’à ce que ça vous aille.",
+      "allBoards": "Voir tous les tableaux prêts à l’emploi",
+      "submit": "Créer l’espace"
     },
     "edit": {
       "title": "Modifier l’espace de travail",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Variables",
-      "emptyState": "Aucune variable. Ajoutez des variables pour lier des panneaux à différentes sources de données.",
+      "emptyState": "Aucune pour l’instant. Ajoutez ici une paire ou un compte : tous les panneaux qui la suivent changent en même temps qu’elle.",
       "labelPlaceholder": "Nom d’affichage",
       "typePair": "Paire",
       "typeTimeframe": "Période",
@@ -1168,8 +1175,7 @@
       "newSub": "Nouveau sous-dossier",
       "namePlaceholder": "Nom du dossier"
     },
-    "createFirst": "Créez votre premier espace de travail",
-    "emptyState": "Aucun espace de travail pour l’instant",
+    "emptyState": "Vos propres tableaux iront ici",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Brève description facultative",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Enregistré sur cet appareil.",
       "copyName": "{{name}} (copie)",
       "namePlaceholder": "Mon espace de travail"
-    }
+    },
+    "emptyStateText": "Un espace de travail est un tableau que vous composez : les panneaux que vous voulez, là où vous les voulez."
   },
   "signIn": {
     "checkingSession": "Vérification de la session...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Ouvrir le Plugin Store"
     },
     "dropZone": {
-      "emptyHint": "Faites glisser un panneau ici",
       "addAsTab": "Ajouter en tant qu’onglet",
       "splitTop": "Scinder en haut",
       "splitBottom": "Scinder en bas",
@@ -2918,7 +2924,12 @@
       "cancel": "annuler"
     },
     "resizeColumns": "Largeur des colonnes",
-    "resizeRows": "Hauteur des panneaux"
+    "resizeRows": "Hauteur des panneaux",
+    "emptyBoard": {
+      "title": "Ajoutez votre premier panneau",
+      "text": "Choisissez-en un, il remplit le tableau. Les suivants se placent à côté, là où vous les déposez.",
+      "all": "Tous les panneaux"
+    }
   },
   "watchlist": {
     "addTitle": "Ajouter à la liste de suivi",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Compte d’exchange",
       "selectWalletTopBar": "Choisissez le portefeuille au-dessus du graphique",
       "selectAccountTopBar": "Choisissez le compte au-dessus du graphique",
-      "gateNoTrading": "Données de marché uniquement. Impossible de trader ici."
+      "gateNoTrading": "Données de marché uniquement. Impossible de trader ici.",
+      "tradeOn": "Trader sur {{venue}}",
+      "tradeOnOrConnect": "Tradez sur {{other}} ou connectez {{venue}}",
+      "anotherExchange": "Autre exchange",
+      "yourAccount": "Votre compte"
     },
     "trade": {
       "limitBuy": "Achat limite",

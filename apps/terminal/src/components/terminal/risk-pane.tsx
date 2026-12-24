@@ -96,7 +96,7 @@ export function RiskPane() {
   return (
     <div className="flex h-full items-center gap-[18px] overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
       <button
-        className="flex shrink-0 cursor-pointer items-center gap-2 rounded-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="flex shrink-0 cursor-pointer items-center gap-2 rounded-sm font-medium text-foreground transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         onClick={openSettings}
         title={t('risk.configurePrompt')}
         type="button"

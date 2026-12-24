@@ -31,8 +31,20 @@ import {
 import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
 import { api, queryKeys } from '@/lib/api'
 
+export type AddDeskOptions = {
+  /** What to call the copy, when the user named it. */
+  name?: string
+  icon?: string
+  /** Go straight to the copy instead of offering the way there. */
+  thenOpen?: boolean
+}
+
 export type AddDesk = {
-  add: (template: WorkspaceTemplate) => Promise<void>
+  /** Resolves to whether a copy was made: a permission can be declined. */
+  add: (
+    template: WorkspaceTemplate,
+    options?: AddDeskOptions,
+  ) => Promise<boolean>
   /** Opens the copy the user has of a desk. */
   open: (template: WorkspaceTemplate) => void
   /** Desks being copied right now (a plugin may have to start first). */
@@ -78,8 +90,11 @@ export function useAddDesk(registry: WorkspaceStoreRegistry): AddDesk {
   )
 
   const add = useCallback(
-    async (template: WorkspaceTemplate) => {
-      if (inFlight.current) return
+    async (
+      template: WorkspaceTemplate,
+      { name: chosenName, icon, thenOpen = false }: AddDeskOptions = {},
+    ) => {
+      if (inFlight.current) return false
       inFlight.current = true
       setAdding(template.id)
       try {
@@ -104,7 +119,7 @@ export function useAddDesk(registry: WorkspaceStoreRegistry): AddDesk {
             id: plugin.pluginId,
             name: plugin.name,
           })
-          if (!granted) return
+          if (!granted) return false
         }
         for (const plugin of toTrust) {
           setPluginTrust(plugin.pluginId, 'full')
@@ -171,9 +186,10 @@ export function useAddDesk(registry: WorkspaceStoreRegistry): AddDesk {
           )
         }
 
-        const name = templateName(t, template)
+        const name = chosenName ?? templateName(t, template)
         const id = createWorkspace({
           ...templateToWorkspaceParams(template),
+          ...(icon ? { icon } : {}),
           // In the user's language: from here on it is their own board, and
           // the name they saw in the store is the one they will look for.
           name,
@@ -207,23 +223,27 @@ export function useAddDesk(registry: WorkspaceStoreRegistry): AddDesk {
             p.status === 'unknown' ||
             unavailableIds.has(p.pluginId),
         ).length
-        const goThere = {
-          action: {
-            label: t('workspaceStore.openCopyShort'),
-            onClick: () => goTo(id),
-          },
-        }
+        if (thenOpen) goTo(id)
+        const goThere = thenOpen
+          ? {}
+          : {
+              action: {
+                label: t('workspaceStore.openCopyShort'),
+                onClick: () => goTo(id),
+              },
+            }
         if (stillMissing > 0) {
           toast.info(t('workspaceStore.addedWithMissing', { name }), {
             ...ABOUT.workspaces,
             ...goThere,
           })
-        } else {
+        } else if (!thenOpen) {
           toast.success(t('workspaceStore.added', { name }), {
             ...ABOUT.workspaces,
             ...goThere,
           })
         }
+        return true
       } finally {
         inFlight.current = false
         setAdding(null)

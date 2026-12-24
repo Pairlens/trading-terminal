@@ -141,8 +141,9 @@ Either way the order goes through exactly the same checks as on the desktop.
 Your position caps and daily loss caps apply, and the row above the button tells
 you how much of your cap this order would use before you commit.
 
-If you have no key for the exchange, the sheet offers to connect one, and the order
-book above it stays live so you can still watch.
+If you have no key for the exchange, the sheet offers to connect one or to trade
+the pair on another exchange, and the order book above it stays live so you can
+still watch.
 
 **On a prediction market the ticket takes dollars.** The question, its
 resolution date and the venue's own rules sit above the ticket. Under it, every

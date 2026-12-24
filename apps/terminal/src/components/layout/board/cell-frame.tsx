@@ -10,9 +10,10 @@
  * words beside it.
  */
 import { memo, useCallback, useEffect } from 'react'
-import { GripVertical, LayoutGrid, PlugZap, Variable, X } from 'lucide-react'
+import { GripVertical, PlugZap, Variable, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui/lib/utils'
+import { EmptyBoard } from './empty-board'
 import { HEAD_HEIGHT, placeNames } from './geometry'
 import { MOVE_COLOR } from './move-picture'
 import { PaneMenu } from './pane-menu'
@@ -72,7 +73,7 @@ export const CellFrame = memo(function CellFrame({
     [slotRef, cell.id],
   )
 
-  if (!open) return <EmptyCell placed={placed} />
+  if (!open) return <EmptyBoard placed={placed} />
 
   const label = nameOf(open.type)
   const lead = held?.hold.lead
@@ -397,25 +398,5 @@ function Badge({ children, mono }: { children: ReactNode; mono?: boolean }) {
     >
       {children}
     </span>
-  )
-}
-
-/** The last panel was closed. */
-function EmptyCell({ placed }: { placed: PlacedCell }) {
-  const { t } = useTranslation()
-  return (
-    <div
-      className="board-frame flex flex-col items-center justify-center gap-2 text-muted-foreground"
-      data-cell={placed.cell.id}
-      style={{
-        left: placed.x,
-        top: placed.y,
-        width: placed.w,
-        height: placed.h,
-      }}
-    >
-      <LayoutGrid className="size-5" strokeWidth={1.5} />
-      <span className="text-[13px]">{t('layout.dropZone.emptyHint')}</span>
-    </div>
   )
 }

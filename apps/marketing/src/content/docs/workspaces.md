@@ -23,9 +23,15 @@ research one.
 ## Building one
 
 **New Workspace** in the **Workspaces** list, which opens from the left rail,
-creates an empty grid. Add panels from the empty-cell placeholder, from
-**Panes** in the top bar (<kbd>⌘⇧P</kbd>), or from omni-search (<kbd>⌘K</kbd>,
-then **Add to layout**).
+asks what to start from: four ready-made boards for what you are trading, each
+for a different kind of trader, or an empty one. The board you point the choice
+at is laid out beside the list with its panels named, so you see what you get
+before you get it. Give it a name and an icon and it opens.
+
+An empty board offers six panels to begin with, and **All panels** for the rest.
+It already follows a pair, the last one you looked at, so a chart you put on it
+draws straight away. After that, add more from **Panels** in the top bar
+(<kbd>⌘⇧P</kbd>), or from omni-search (<kbd>⌘K</kbd>, then **Add to layout**).
 
 **Add panel** is a list on the right edge of the board. Drag a panel out of it
 and drop it where you want it, or click it: it stays in your hand until you
@@ -137,7 +143,7 @@ navigating away, and a chip on the table says which
 sector it is holding; click the chip to let all of them back in. Every pane on
 this board works with no account connected. The full markets scanner is not on
 it, since the list you want by name is a keystroke away in omni-search: add the
-panel from **Panes**, or open the **Markets** board from the workspaces menu,
+panel from **Panels**, or open the **Markets** board from the workspaces menu,
 and it follows the same sector selection.
 
 **Stocks** is built around the calendar rather than the tape. The movers take

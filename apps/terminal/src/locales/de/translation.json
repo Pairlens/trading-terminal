@@ -340,7 +340,8 @@
     "close": "Schließen",
     "showSecret": "Anzeigen",
     "hideSecret": "Verbergen",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "venueSilent": "Antwortet gerade nicht."
   },
   "legal": {
     "terms": "Nutzungsbedingungen",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "Möchtest du <strong>{{name}}</strong> wirklich löschen? Dadurch werden der Workspace sowie alle gespeicherten Layout- und Variablendaten entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
     "deleteConfirm": "Löschen",
     "create": {
-      "title": "Neuer Workspace",
-      "description": "Erstelle einen benutzerdefinierten Workspace mit Variablen für paarabhängige Panels.",
-      "namePlaceholder": "Mein Workspace"
+      "title": "Ein Board nach deinem Geschmack",
+      "description": "Ein Workspace ist ein Board, das du selbst einrichtest: die Panels, die du willst, wo du sie willst. Leg dir für jede Art zu handeln eins an.",
+      "namePlaceholder": "Mein Workspace",
+      "startFrom": "Starte mit",
+      "empty": "Leeres Board",
+      "emptyNote": "Jedes Panel kommt von dir.",
+      "emptyDescription": "Noch ist nichts drauf. Füg einen Chart, ein Orderbuch, die News hinzu, was immer du beim Handeln brauchst, und verschieb alles, bis es passt.",
+      "allBoards": "Alle fertigen Boards ansehen",
+      "submit": "Workspace erstellen"
     },
     "edit": {
       "title": "Workspace bearbeiten",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Variablen",
-      "emptyState": "Keine Variablen. Füge Variablen hinzu, um Panels an unterschiedliche Datenquellen zu binden.",
+      "emptyState": "Noch keine. Füg hier ein Paar oder ein Konto hinzu, und alle Panels, die ihm folgen, wechseln mit, wenn du es änderst.",
       "labelPlaceholder": "Anzeigename",
       "typePair": "Paar",
       "typeTimeframe": "Zeitrahmen",
@@ -1168,8 +1175,7 @@
       "newSub": "Neuer Unterordner",
       "namePlaceholder": "Ordnername"
     },
-    "createFirst": "Erstelle deinen ersten Workspace",
-    "emptyState": "Noch keine Workspaces",
+    "emptyState": "Hier kommen deine eigenen Boards hin",
     "descriptionLabel": "Beschreibung",
     "descriptionPlaceholder": "Optionale kurze Beschreibung",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Wird auf diesem Gerät gespeichert.",
       "copyName": "{{name}} (Kopie)",
       "namePlaceholder": "Mein Workspace"
-    }
+    },
+    "emptyStateText": "Ein Workspace ist ein Board, das du selbst einrichtest: die Panels, die du willst, wo du sie willst."
   },
   "signIn": {
     "checkingSession": "Sitzung wird geprüft...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Plugin Store öffnen"
     },
     "dropZone": {
-      "emptyHint": "Panel hierher ziehen",
       "addAsTab": "Als Tab hinzufügen",
       "splitTop": "Oben teilen",
       "splitBottom": "Unten teilen",
@@ -2918,7 +2924,12 @@
       "cancel": "abbrechen"
     },
     "resizeColumns": "Breite der Spalten",
-    "resizeRows": "Höhe der Panels"
+    "resizeRows": "Höhe der Panels",
+    "emptyBoard": {
+      "title": "Füg dein erstes Panel hinzu",
+      "text": "Such dir eins aus, es füllt erst mal das ganze Board. Die nächsten kommen daneben, wo du sie ablegst.",
+      "all": "Alle Panels"
+    }
   },
   "watchlist": {
     "addTitle": "Zur Watchlist hinzufügen",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Börsenkonto",
       "selectWalletTopBar": "Wallet über dem Chart auswählen",
       "selectAccountTopBar": "Konto über dem Chart auswählen",
-      "gateNoTrading": "Nur Marktdaten. Hier kann nicht gehandelt werden."
+      "gateNoTrading": "Nur Marktdaten. Hier kann nicht gehandelt werden.",
+      "tradeOn": "Auf {{venue}} handeln",
+      "tradeOnOrConnect": "Handle auf {{other}} oder verbinde {{venue}}",
+      "anotherExchange": "Andere Börse",
+      "yourAccount": "Dein Konto"
     },
     "trade": {
       "limitBuy": "Limit-Kauf",

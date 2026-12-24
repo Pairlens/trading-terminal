@@ -340,7 +340,8 @@
     "close": "閉じる",
     "showSecret": "表示",
     "hideSecret": "非表示",
-    "copied": "コピーしました"
+    "copied": "コピーしました",
+    "venueSilent": "現在応答がありません。"
   },
   "legal": {
     "terms": "利用規約",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "<strong>{{name}}</strong>を削除してもよろしいですか？このワークスペースと保存済みのレイアウト・変数データはすべて削除されます。この操作は元に戻せません。",
     "deleteConfirm": "削除",
     "create": {
-      "title": "新しいワークスペース",
-      "description": "ペア依存のペイン用の変数を持つカスタムワークスペースを作成します。",
-      "namePlaceholder": "マイワークスペース"
+      "title": "自分だけのボード",
+      "description": "ワークスペースは、好きなパネルを好きな場所に並べて作るボードです。取引スタイルごとに1つずつ作れます。",
+      "namePlaceholder": "マイワークスペース",
+      "startFrom": "もとにするボード",
+      "empty": "空のボード",
+      "emptyNote": "パネルはすべて自分で追加します。",
+      "emptyDescription": "まだ何もありません。チャート、板、ニュースなど、取引中に見るものを追加して、しっくりくるまで動かしてください。",
+      "allBoards": "用意されたボードをすべて見る",
+      "submit": "作成する"
     },
     "edit": {
       "title": "ワークスペースを編集",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "変数",
-      "emptyState": "変数がありません。変数を追加して、ペインを異なるデータソースに紐付けます。",
+      "emptyState": "まだありません。ペアやアカウントを追加すると、それに連動するパネルがまとめて切り替わります。",
       "labelPlaceholder": "表示名",
       "typePair": "ペア",
       "typeTimeframe": "時間足",
@@ -1168,8 +1175,7 @@
       "newSub": "新しいサブフォルダ",
       "namePlaceholder": "フォルダ名"
     },
-    "createFirst": "最初のワークスペースを作成",
-    "emptyState": "ワークスペースはまだありません",
+    "emptyState": "自分のボードはここに並びます",
     "descriptionLabel": "説明",
     "descriptionPlaceholder": "任意の簡単な説明",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "この端末に保存されます。",
       "copyName": "{{name}} のコピー",
       "namePlaceholder": "マイワークスペース"
-    }
+    },
+    "emptyStateText": "ワークスペースは、好きなパネルを好きな場所に並べて作るボードです。"
   },
   "signIn": {
     "checkingSession": "セッションを確認中...",
@@ -2803,7 +2810,7 @@
   },
   "layout": {
     "workspaces": "ワークスペース",
-    "panes": "ペイン",
+    "panes": "パネル",
     "presets": "プリセット",
     "browseStore": "ワークスペースストアを見る",
     "workspaceStore": "ワークスペースストア",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "プラグインストアを開く"
     },
     "dropZone": {
-      "emptyHint": "ここにペインをドラッグ",
       "addAsTab": "タブとして追加",
       "splitTop": "上に分割",
       "splitBottom": "下に分割",
@@ -2918,7 +2924,12 @@
       "cancel": "キャンセル"
     },
     "resizeColumns": "列の幅",
-    "resizeRows": "パネルの高さ"
+    "resizeRows": "パネルの高さ",
+    "emptyBoard": {
+      "title": "最初のパネルを追加",
+      "text": "1つ選ぶとボードいっぱいに表示されます。次からは、その横の好きな場所に置けます。",
+      "all": "すべてのパネル"
+    }
   },
   "watchlist": {
     "addTitle": "ウォッチリストに追加",
@@ -3818,7 +3829,11 @@
       "groupExchange": "取引所アカウント",
       "selectWalletTopBar": "チャートの上でウォレットを選択",
       "selectAccountTopBar": "チャートの上でアカウントを選択",
-      "gateNoTrading": "マーケットデータのみ。ここでは取引できません。"
+      "gateNoTrading": "マーケットデータのみ。ここでは取引できません。",
+      "tradeOn": "{{venue}}で取引",
+      "tradeOnOrConnect": "{{other}}で取引するか、{{venue}}を接続",
+      "anotherExchange": "別の取引所",
+      "yourAccount": "接続済みのアカウント"
     },
     "trade": {
       "limitBuy": "指値買い",

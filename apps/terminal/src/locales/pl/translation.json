@@ -340,7 +340,8 @@
     "close": "Zamknij",
     "showSecret": "Pokaż",
     "hideSecret": "Ukryj",
-    "copied": "Skopiowano"
+    "copied": "Skopiowano",
+    "venueSilent": "Brak odpowiedzi w tej chwili."
   },
   "legal": {
     "terms": "Regulamin",
@@ -1142,9 +1143,15 @@
     "deleteDescription": "Czy na pewno chcesz usunąć <strong>{{name}}</strong>? Spowoduje to usunięcie obszaru roboczego oraz wszystkich zapisanych danych układu i zmiennych. Tej czynności nie można cofnąć.",
     "deleteConfirm": "Usuń",
     "create": {
-      "title": "Nowy obszar roboczy",
-      "description": "Utwórz niestandardowy obszar roboczy ze zmiennymi dla paneli zależnych od pary.",
-      "namePlaceholder": "Mój obszar roboczy"
+      "title": "Tablica po twojemu",
+      "description": "Obszar roboczy to tablica, którą układasz po swojemu: z panelami, jakich chcesz, tam gdzie chcesz. Zrób osobną dla każdego stylu handlu.",
+      "namePlaceholder": "Mój obszar roboczy",
+      "startFrom": "Zacznij od",
+      "empty": "Pusta tablica",
+      "emptyNote": "Każdy panel dodajesz sam.",
+      "emptyDescription": "Jeszcze nic na niej nie ma. Dodaj wykres, arkusz zleceń, wiadomości, wszystko, na co patrzysz podczas handlu, i przesuwaj, aż będzie wygodnie.",
+      "allBoards": "Zobacz wszystkie gotowe tablice",
+      "submit": "Utwórz obszar"
     },
     "edit": {
       "title": "Edytuj obszar roboczy",
@@ -1152,7 +1159,7 @@
     },
     "variables": {
       "title": "Zmienne",
-      "emptyState": "Brak zmiennych. Dodaj zmienne, aby powiązać panele z różnymi źródłami danych.",
+      "emptyState": "Jeszcze żadnych. Dodaj tu parę albo konto, a wszystkie panele, które za nimi podążają, przełączą się razem z nimi.",
       "labelPlaceholder": "Wyświetlana nazwa",
       "typePair": "Para",
       "typeTimeframe": "Interwał",
@@ -1180,8 +1187,7 @@
       "newSub": "Nowy podfolder",
       "namePlaceholder": "Nazwa folderu"
     },
-    "createFirst": "Utwórz swój pierwszy obszar roboczy",
-    "emptyState": "Brak obszarów roboczych",
+    "emptyState": "Tu będą twoje własne tablice",
     "descriptionLabel": "Opis",
     "descriptionPlaceholder": "Opcjonalny krótki opis",
     "save": {
@@ -1196,7 +1202,8 @@
       "localOnlyHint": "Zapisze się na tym urządzeniu.",
       "copyName": "{{name}} (kopia)",
       "namePlaceholder": "Mój obszar roboczy"
-    }
+    },
+    "emptyStateText": "Obszar roboczy to tablica, którą układasz po swojemu: z panelami, jakich chcesz, tam gdzie chcesz."
   },
   "signIn": {
     "checkingSession": "Sprawdzanie sesji...",
@@ -2963,7 +2970,6 @@
       "openPluginStore": "Otwórz Plugin Store"
     },
     "dropZone": {
-      "emptyHint": "Przeciągnij tutaj panel",
       "addAsTab": "Dodaj jako kartę",
       "splitTop": "Podziel u góry",
       "splitBottom": "Podziel na dole",
@@ -2982,7 +2988,12 @@
       "cancel": "anuluj"
     },
     "resizeColumns": "Szerokość kolumn",
-    "resizeRows": "Wysokość paneli"
+    "resizeRows": "Wysokość paneli",
+    "emptyBoard": {
+      "title": "Dodaj pierwszy panel",
+      "text": "Wybierz jeden, a wypełni całą tablicę. Następne trafią obok, tam gdzie je upuścisz.",
+      "all": "Wszystkie panele"
+    }
   },
   "watchlist": {
     "addTitle": "Dodaj do listy obserwowanych",
@@ -3886,7 +3897,11 @@
       "groupExchange": "Konto giełdowe",
       "selectWalletTopBar": "Wybierz portfel nad wykresem",
       "selectAccountTopBar": "Wybierz konto nad wykresem",
-      "gateNoTrading": "Tylko dane rynkowe. Tutaj nie można handlować."
+      "gateNoTrading": "Tylko dane rynkowe. Tutaj nie można handlować.",
+      "tradeOn": "Handluj na {{venue}}",
+      "tradeOnOrConnect": "Handluj na {{other}} albo podłącz {{venue}}",
+      "anotherExchange": "Inna giełda",
+      "yourAccount": "Twoje konto"
     },
     "trade": {
       "limitBuy": "Kupno z limitem",

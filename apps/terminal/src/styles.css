@@ -32,6 +32,28 @@
 @import './components/builders/builders.css';
 @source "./**/*.{ts,tsx}";
 
+/* The pointer says what can be pressed. Tailwind leaves buttons on the arrow,
+   and a control that forgot its own `cursor-pointer` gave no clue at all. In the
+   base layer, so any class that means something else (grab, resize) still wins. */
+@layer base {
+  :is(
+    button,
+    select,
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option']
+  ):not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
 /* What the shadcn names mean here.
 
    Most of the 18 themes set --muted, --muted-foreground and the two money

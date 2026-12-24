@@ -280,8 +280,9 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  width: clamp(48px, min(34cqh, 34cqw), 184px);
-  height: clamp(48px, min(34cqh, 34cqw), 184px);
+  /* `--tile` is for a place with no panel around it to measure. */
+  width: var(--tile, clamp(48px, min(34cqh, 34cqw), 184px));
+  height: var(--tile, clamp(48px, min(34cqh, 34cqw), 184px));
   border-radius: 26%;
   color: var(--ink);
   transition: transform 0.4s cubic-bezier(0.24, 1.5, 0.36, 1);

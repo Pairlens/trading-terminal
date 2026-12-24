@@ -3,16 +3,35 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { KeyRound, Plug, Plus, Shield, Wallet } from 'lucide-react'
+import { ChevronDown, KeyRound, Plug, Plus, Shield, Wallet } from 'lucide-react'
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@pairlens/ui'
 
 import type { WalletChain } from '@pairlens/market-engine/adapter'
 import type { NoticeTile } from '@/components/panes/pane-notice'
+import type { MarketOption } from '@/hooks/use-available-markets'
 import {
   NoticeTiles,
   PaneNotice,
+  PaneNoticeButton,
   paneNoticeButton,
 } from '@/components/panes/pane-notice'
+import {
+  VenueStatusMark,
+  venueStatusLabel,
+} from '@/components/layout/venue-alternatives'
 import { KeySecurityDialog } from '@/components/security/key-security-dialog'
+import { useSwitchVenue } from '@/hooks/use-switch-venue'
+import { useTradeElsewhere } from '@/hooks/use-trade-elsewhere'
+import { useVenueListings } from '@/hooks/use-venue-listings'
+import { track } from '@/lib/analytics-events'
+import { hasCredentialForMarket } from '@/lib/venues/credential-alias'
+import { useCredentialsStore } from '@/stores/credentials-store'
 import {
   chainBrand,
   chainPosterSrc,
@@ -47,10 +66,14 @@ export function venueTile(market: string, chain?: WalletChain): NoticeTile {
  * it is in its title. The button deep-links into the venue's own connect flow
  * on the Accounts page instead of dropping the user on a page where they have
  * to find the venue again.
+ *
+ * An exchange is not the only place to buy the pair, so its gate also offers
+ * the others, and leads with one the user already has an account on.
  */
 export function TradeConnectGate({
   market,
   venueLabel,
+  pairKey = '',
   chain,
   readOnly = false,
 }: {
@@ -61,14 +84,14 @@ export function TradeConnectGate({
    * an Ethereum wallet and settles on Polygon.
    */
   venueLabel: string
+  /** What an exchange's ticket trades, to know who else has it. */
+  pairKey?: string
   /** Set for DEX venues — they sign with a chain wallet, not API keys. */
   chain?: WalletChain
   /** The connector streams prices but cannot route orders. */
   readOnly?: boolean
 }) {
   const { t } = useTranslation()
-  const [securityOpen, setSecurityOpen] = useState(false)
-  const isDex = chain != null
 
   if (readOnly) {
     return (
@@ -85,54 +108,186 @@ export function TradeConnectGate({
     )
   }
 
+  if (chain == null) {
+    return (
+      <ExchangeGate market={market} pairKey={pairKey} venueLabel={venueLabel} />
+    )
+  }
+
+  return (
+    <PaneNotice
+      art={
+        <NoticeTiles
+          a={venueTile(market, chain)}
+          b={{ fill: 'bg-(--section-accounts)', icon: Plus }}
+        />
+      }
+      keep={<KeysStayHere />}
+      title={
+        venueLabel
+          ? t('terminal.wallet.connectHintWallet', { chain: venueLabel })
+          : t('terminal.wallet.connectHintWalletAny')
+      }
+    >
+      <Link
+        to="/accounts"
+        search={{ connectChain: chain }}
+        {...paneNoticeButton()}
+      >
+        <Wallet strokeWidth={2} />
+        {t('terminal.wallet.connectWallet')}
+      </Link>
+    </PaneNotice>
+  )
+}
+
+function ExchangeGate({
+  market,
+  venueLabel,
+  pairKey,
+}: {
+  market: string
+  venueLabel: string
+  pairKey: string
+}) {
+  const { t } = useTranslation()
+  const { all, ready } = useTradeElsewhere(market, pairKey)
+  const switchVenue = useSwitchVenue()
+
+  const take = (venue: string, status: 'listed' | 'unknown') => {
+    track('venue_alternative_taken', { status, venue })
+    switchVenue(venue)
+  }
+
+  return (
+    <PaneNotice
+      art={
+        <NoticeTiles
+          a={venueTile(ready?.value ?? market)}
+          b={
+            ready
+              ? venueTile(market)
+              : { fill: 'bg-(--section-accounts)', icon: KeyRound }
+          }
+        />
+      }
+      keep={<KeysStayHere />}
+      title={
+        ready
+          ? t('terminal.wallet.tradeOnOrConnect', {
+              other: ready.label,
+              venue: venueLabel,
+            })
+          : t('terminal.wallet.connectHintAccount', { venue: venueLabel })
+      }
+    >
+      {ready ? (
+        <PaneNoticeButton onClick={() => take(ready.value, 'listed')}>
+          {t('terminal.wallet.tradeOn', { venue: ready.label })}
+        </PaneNoticeButton>
+      ) : null}
+      <Link
+        to="/accounts"
+        search={{ connect: market }}
+        {...paneNoticeButton(ready !== null)}
+      >
+        {ready ? null : <Wallet strokeWidth={2} />}
+        {ready
+          ? t('layout.paneCredentials.connectAction', { venue: venueLabel })
+          : t('terminal.wallet.connectAccount')}
+      </Link>
+      {all.length > (ready ? 1 : 0) ? (
+        <OtherExchanges onTake={take} pairKey={pairKey} venues={all} />
+      ) : null}
+    </PaneNotice>
+  )
+}
+
+/**
+ * The same pair elsewhere. Each exchange is asked when the menu opens, not
+ * before: the panel is on every board, and most people never open it.
+ */
+function OtherExchanges({
+  venues,
+  pairKey,
+  onTake,
+}: {
+  venues: ReadonlyArray<MarketOption>
+  pairKey: string
+  onTake: (venue: string, status: 'listed' | 'unknown') => void
+}) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const statuses = useVenueListings(pairKey, venues, open)
+  const credentials = useCredentialsStore((s) => s.credentials)
+
+  return (
+    <DropdownMenu onOpenChange={setOpen} open={open}>
+      <DropdownMenuTrigger render={<PaneNoticeButton quiet />}>
+        {t('terminal.wallet.anotherExchange')}
+        <ChevronDown strokeWidth={2} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        className="max-h-80 w-auto min-w-60 overflow-y-auto"
+      >
+        {venues.map((venue) => {
+          const status = statuses[venue.value] ?? 'checking'
+          return (
+            <DropdownMenuItem
+              aria-label={venueStatusLabel(t, status, venue.label, pairKey)}
+              disabled={status === 'unlisted' || status === 'blocked'}
+              key={venue.value}
+              onClick={() =>
+                onTake(venue.value, status === 'listed' ? 'listed' : 'unknown')
+              }
+            >
+              {venue.iconUrl ? (
+                <img
+                  alt=""
+                  className="size-5 rounded-[5px]"
+                  src={venue.iconUrl}
+                />
+              ) : null}
+              <span className="font-medium">{venue.label}</span>
+              <span className="ml-auto flex items-center gap-2 pl-6 text-muted-foreground">
+                {hasCredentialForMarket(credentials, venue.value) ? (
+                  <span className="text-[12px]">
+                    {t('terminal.wallet.yourAccount')}
+                  </span>
+                ) : null}
+                <VenueStatusMark status={status} />
+              </span>
+            </DropdownMenuItem>
+          )
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/**
+ * The claim is clickable. Telling someone their keys are safe and giving them
+ * no way to ask "how?" is the part that reads as a slogan; the same explainer
+ * the Accounts badge opens is one tap away right where they are being asked to
+ * hand over an API key.
+ */
+function KeysStayHere() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+
   return (
     <>
-      <PaneNotice
-        art={
-          <NoticeTiles
-            a={venueTile(market, chain)}
-            b={{
-              fill: 'bg-(--section-accounts)',
-              icon: isDex ? Plus : KeyRound,
-            }}
-          />
-        }
-        keep={
-          // The claim is clickable. Telling someone their keys are safe and
-          // giving them no way to ask "how?" is the part that reads as a
-          // slogan; the same explainer the Accounts badge opens is one tap
-          // away right where they are being asked to hand over an API key.
-          <button
-            type="button"
-            onClick={() => setSecurityOpen(true)}
-            aria-label={t('accounts.localOnly.badgeAria')}
-            className="flex cursor-pointer items-center gap-1.5 rounded-sm text-left underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <Shield className="size-3.5 shrink-0" />
-            {t('accounts.storedSecurely')}
-          </button>
-        }
-        title={
-          isDex
-            ? venueLabel
-              ? t('terminal.wallet.connectHintWallet', { chain: venueLabel })
-              : t('terminal.wallet.connectHintWalletAny')
-            : t('terminal.wallet.connectHintAccount', { venue: venueLabel })
-        }
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t('accounts.localOnly.badgeAria')}
+        className="flex cursor-pointer items-center gap-1.5 rounded-sm text-left underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <Link
-          to="/accounts"
-          search={isDex ? { connectChain: chain } : { connect: market }}
-          {...paneNoticeButton()}
-        >
-          <Wallet strokeWidth={2} />
-          {isDex
-            ? t('terminal.wallet.connectWallet')
-            : t('terminal.wallet.connectAccount')}
-        </Link>
-      </PaneNotice>
-
-      <KeySecurityDialog open={securityOpen} onOpenChange={setSecurityOpen} />
+        <Shield className="size-3.5 shrink-0" />
+        {t('accounts.storedSecurely')}
+      </button>
+      <KeySecurityDialog open={open} onOpenChange={setOpen} />
     </>
   )
 }

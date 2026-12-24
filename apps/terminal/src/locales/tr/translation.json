@@ -340,7 +340,8 @@
     "close": "Kapat",
     "showSecret": "Göster",
     "hideSecret": "Gizle",
-    "copied": "Kopyalandı"
+    "copied": "Kopyalandı",
+    "venueSilent": "Şu anda yanıt yok."
   },
   "legal": {
     "terms": "Şartlar ve Koşullar",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "<strong>{{name}}</strong> öğesini silmek istediğine emin misin? Bu, çalışma alanını ve tüm kayıtlı düzen ve değişken verilerini kaldırır. Bu işlem geri alınamaz.",
     "deleteConfirm": "Sil",
     "create": {
-      "title": "Yeni Çalışma Alanı",
-      "description": "Parite bağımlı panolar için değişkenlere sahip özel bir çalışma alanı oluştur.",
-      "namePlaceholder": "Çalışma Alanım"
+      "title": "Sana özel bir pano",
+      "description": "Çalışma alanı, kendin düzenlediğin bir panodur: istediğin paneller, istediğin yerde. Her işlem tarzın için bir tane oluştur.",
+      "namePlaceholder": "Çalışma Alanım",
+      "startFrom": "Şununla başla",
+      "empty": "Boş pano",
+      "emptyNote": "Her paneli kendin eklersin.",
+      "emptyDescription": "Üzerinde henüz bir şey yok. Bir grafik, emir defteri, haberler, işlem yaparken neye bakıyorsan ekle ve içine sinene kadar yerlerini değiştir.",
+      "allBoards": "Hazır panoların hepsini gör",
+      "submit": "Alanı oluştur"
     },
     "edit": {
       "title": "Çalışma Alanını Düzenle",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Değişkenler",
-      "emptyState": "Değişken yok. Panoları farklı veri kaynaklarına bağlamak için değişken ekle.",
+      "emptyState": "Henüz yok. Buraya bir parite veya hesap ekle; onu takip eden bütün paneller sen değiştirince birlikte değişir.",
       "labelPlaceholder": "Görünen Ad",
       "typePair": "Parite",
       "typeTimeframe": "Zaman dilimi",
@@ -1168,8 +1175,7 @@
       "newSub": "Yeni Alt Klasör",
       "namePlaceholder": "Klasör adı"
     },
-    "createFirst": "İlk çalışma alanını oluştur",
-    "emptyState": "Henüz çalışma alanı yok",
+    "emptyState": "Kendi panoların burada duracak",
     "descriptionLabel": "Açıklama",
     "descriptionPlaceholder": "İsteğe bağlı kısa açıklama",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Bu cihaza kaydedilir.",
       "copyName": "{{name}} (kopya)",
       "namePlaceholder": "Çalışma Alanım"
-    }
+    },
+    "emptyStateText": "Çalışma alanı, kendin düzenlediğin bir panodur: istediğin paneller, istediğin yerde."
   },
   "signIn": {
     "checkingSession": "Oturum kontrol ediliyor...",
@@ -2803,7 +2810,7 @@
   },
   "layout": {
     "workspaces": "Çalışma alanları",
-    "panes": "Panolar",
+    "panes": "Paneller",
     "presets": "Ön ayarlar",
     "browseStore": "Çalışma Alanı Mağazasına Göz At",
     "workspaceStore": "Çalışma Alanı Mağazası",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Eklenti Mağazasını Aç"
     },
     "dropZone": {
-      "emptyHint": "Buraya bir pano sürükle",
       "addAsTab": "Sekme olarak ekle",
       "splitTop": "Üstten böl",
       "splitBottom": "Alttan böl",
@@ -2918,7 +2924,12 @@
       "cancel": "vazgeç"
     },
     "resizeColumns": "Sütunların genişliği",
-    "resizeRows": "Panellerin yüksekliği"
+    "resizeRows": "Panellerin yüksekliği",
+    "emptyBoard": {
+      "title": "İlk panelini ekle",
+      "text": "Birini seç, panoyu doldursun. Sonrakiler yanına, bıraktığın yere gelir.",
+      "all": "Tüm paneller"
+    }
   },
   "watchlist": {
     "addTitle": "İzleme listesine ekle",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Borsa hesabı",
       "selectWalletTopBar": "Grafiğin üstünden cüzdan seç",
       "selectAccountTopBar": "Grafiğin üstünden hesap seç",
-      "gateNoTrading": "Yalnızca piyasa verisi. Burada işlem yapılamaz."
+      "gateNoTrading": "Yalnızca piyasa verisi. Burada işlem yapılamaz.",
+      "tradeOn": "{{venue}} ile işlem yap",
+      "tradeOnOrConnect": "{{other}} ile işlem yapın ya da {{venue}} hesabı bağlayın",
+      "anotherExchange": "Başka borsa",
+      "yourAccount": "Hesabınız"
     },
     "trade": {
       "limitBuy": "Limitli alış",
