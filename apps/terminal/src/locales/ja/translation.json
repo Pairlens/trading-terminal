@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "保管庫とロック画面は試行回数の上限を共有するため、パスワードを間違えすぎると両方が遅延します。",
       "vaultCliNote": "コマンドラインツールは API キーを引数で受け取り、保管庫を読むことはありません。",
       "hardLockTitle": "ハードロック",
-      "hardLockDescription": "画面だけでなく保管庫もロックします。",
       "hardLockButton": "ハードロック",
       "hardLockWarning": "画面だけでなく保管庫もロックします。解錠するまでライブボットと自動化は取引を停止します。ペーパーボットは動き続けます。",
       "hardLockConfirmTitle": "資格情報の保管庫を封印しますか？",

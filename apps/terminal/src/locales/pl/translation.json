@@ -2042,7 +2042,6 @@
       "vaultSharedBackoff": "Sejf i ekran blokady mają wspólny limit prób, więc zbyt wiele błędnych haseł opóźnia oba.",
       "vaultCliNote": "Narzędzie wiersza poleceń przyjmuje klucze API jako argumenty i nigdy nie czyta sejfu.",
       "hardLockTitle": "Twarda blokada",
-      "hardLockDescription": "Blokuje sejf, nie tylko ekran.",
       "hardLockButton": "Twarda blokada",
       "hardLockWarning": "Blokuje sejf, nie tylko ekran. Boty na żywo i automatyzacje przestają handlować do czasu odblokowania. Boty papierowe działają dalej.",
       "hardLockConfirmTitle": "Zapieczętować sejf poświadczeń?",

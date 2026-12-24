@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "保險庫與鎖定畫面共用同一個嘗試次數上限，因此密碼錯誤過多會同時延遲兩者。",
       "vaultCliNote": "命令列工具透過參數接收 API 金鑰，從不讀取保險庫。",
       "hardLockTitle": "強鎖定",
-      "hardLockDescription": "鎖定保險庫，而不只是畫面。",
       "hardLockButton": "強鎖定",
       "hardLockWarning": "鎖定保險庫，而不只是畫面。實盤機器人與自動化將停止交易，直到你解鎖。模擬機器人繼續執行。",
       "hardLockConfirmTitle": "封存你的憑證保險庫？",

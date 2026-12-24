@@ -1,21 +1,28 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { AlertTriangle, Check, LogOut, Power } from 'lucide-react'
+import { AlertTriangle, Info, LogOut, Power } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from '@pairlens/ui/components/ui/radio-group'
+import { cn } from '@pairlens/ui'
 
+import {
+  Choice,
+  Choices,
+  SettingsButton,
+  SettingsNote,
+  SettingsPage,
+  SettingsRow,
+  SettingsRows,
+  SettingsTitle,
+  TWO_UP,
+} from './settings-kit'
 import type { CloseBehavior } from '@/lib/settings/close-behavior'
 import { requestQuitApp } from '@/lib/settings/close-behavior'
 import { useCloseBehavior } from '@/hooks/use-close-behavior'
 import { isLinuxDesktop, isMacDesktop } from '@/lib/platform'
 
 /**
- * Desktop settings — currently one decision, and a consequential one.
+ * Desktop settings: currently one decision, and a consequential one.
  *
  * The copy here has a job beyond labelling a radio: closing the last window
  * used to stop every bot, alert and in-flight workflow without saying so.
@@ -58,90 +65,62 @@ export function DesktopSection() {
   ]
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <section className="rounded-xl border p-4">
-        <h3 className="font-medium">
-          {t('settings.desktop.closeBehavior.title')}
-        </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('settings.desktop.closeBehavior.description')}
-        </p>
+    <SettingsPage>
+      <SettingsTitle
+        title={t('settings.desktop.closeBehavior.title')}
+        description={t('settings.desktop.closeBehavior.description')}
+      />
+      <Choices
+        label={t('settings.desktop.closeBehavior.title')}
+        className={cn('mt-[22px]', TWO_UP)}
+        value={behavior}
+        disabled={pending || !info}
+        onChange={(next: CloseBehavior) => setBehavior(next)}
+      >
+        {options.map(({ value, Icon, label, description }) => (
+          <Choice
+            key={value}
+            value={value}
+            before={<Icon aria-hidden className="mb-5 size-6" />}
+            title={label}
+            description={description}
+          />
+        ))}
+      </Choices>
 
-        <RadioGroup
-          className="mt-4 gap-3"
-          value={behavior}
-          disabled={pending || !info}
-          onValueChange={(value: string) => setBehavior(value as CloseBehavior)}
-        >
-          {options.map(({ value, Icon, label, description }) => (
-            <label
-              key={value}
-              className="flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-            >
-              <RadioGroupItem value={value} className="mt-0.5 sr-only" />
-              <Icon className="mt-0.5 size-4 shrink-0" />
-              <div className="grid gap-0.5">
-                <span className="text-sm font-medium">{label}</span>
-                <span className="text-xs text-muted-foreground">
-                  {description}
-                </span>
-              </div>
-              {behavior === value && (
-                <Check className="ml-auto mt-0.5 size-4 shrink-0 text-primary" />
-              )}
-            </label>
-          ))}
-        </RadioGroup>
-
-        <p className="mt-3 text-xs text-muted-foreground">
-          {t('settings.desktop.closeBehavior.alwaysQuitsNote')}
-        </p>
-
+      <SettingsNote icon={Info}>
+        {t('settings.desktop.closeBehavior.alwaysQuitsNote')}
         {/* Only Linux can plausibly have no tray at all, so only Linux gets
             warned in advance. Everywhere else the affordance is guaranteed. */}
-        {isLinuxDesktop && !trayMissing && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t('settings.desktop.closeBehavior.trayNeeded')}
-          </p>
-        )}
-
-        {(trayMissing || refused) && (
-          <p className="mt-2 flex items-start gap-1.5 text-xs text-caution">
-            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-            <span>{t('settings.desktop.closeBehavior.trayUnavailable')}</span>
-          </p>
-        )}
-      </section>
+        {isLinuxDesktop && !trayMissing
+          ? ` ${t('settings.desktop.closeBehavior.trayNeeded')}`
+          : null}
+      </SettingsNote>
+      {trayMissing || refused ? (
+        <SettingsNote icon={AlertTriangle} tone="caution">
+          {t('settings.desktop.closeBehavior.trayUnavailable')}
+        </SettingsNote>
+      ) : null}
 
       {/* macOS already has ⌘Q in the app menu; a second Quit button there would
           be redundant. Windows/Linux ship without a window menu, so this (and
           Ctrl+Q) is how an explicit quit is reachable at all. */}
-      {!isMacDesktop && <QuitCard />}
-    </div>
-  )
-}
-
-function QuitCard() {
-  const { t } = useTranslation()
-
-  return (
-    <section className="rounded-xl border p-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-medium">
-            {t('settings.desktop.quit.title')}
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('settings.desktop.quit.description')}
-          </p>
-        </div>
-        {/* The armed-bots confirmation lives in the global <QuitConfirm />, so
-            this button and the Ctrl+Q accelerator cannot drift apart. */}
-        <Button size="sm" variant="outline" onClick={() => requestQuitApp()}>
-          <Power className="size-4" />
-          {t('settings.desktop.quit.button')}
-        </Button>
-      </div>
-    </section>
+      {isMacDesktop ? null : (
+        <SettingsRows className="mt-6">
+          <SettingsRow
+            title={t('settings.desktop.quit.title')}
+            description={t('settings.desktop.quit.description')}
+          >
+            {/* The armed-bots confirmation lives in the global
+                <QuitConfirm />, so this button and the Ctrl+Q accelerator
+                cannot drift apart. */}
+            <SettingsButton onClick={() => requestQuitApp()}>
+              <Power className="size-4" />
+              {t('settings.desktop.quit.button')}
+            </SettingsButton>
+          </SettingsRow>
+        </SettingsRows>
+      )}
+    </SettingsPage>
   )
 }

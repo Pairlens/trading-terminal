@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "O cofre e a tela de bloqueio compartilham um mesmo limite de tentativas, então senhas erradas demais atrasam os dois.",
       "vaultCliNote": "A ferramenta de linha de comando recebe chaves de API como argumentos e nunca lê o cofre.",
       "hardLockTitle": "Bloqueio total",
-      "hardLockDescription": "Bloqueia o cofre, não apenas a tela.",
       "hardLockButton": "Bloqueio total",
       "hardLockWarning": "Bloqueia o cofre, não apenas a tela. Bots ao vivo e automações param de operar até você desbloquear. Bots em papel continuam.",
       "hardLockConfirmTitle": "Selar seu cofre de credenciais?",

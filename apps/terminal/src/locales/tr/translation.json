@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "Kasa ve kilit ekranı tek bir deneme sınırını paylaşır, bu yüzden çok fazla yanlış parola ikisini birden geciktirir.",
       "vaultCliNote": "Komut satırı aracı API anahtarlarını argüman olarak alır ve kasayı hiç okumaz.",
       "hardLockTitle": "Sert kilit",
-      "hardLockDescription": "Yalnızca ekranı değil, kasayı da kilitler.",
       "hardLockButton": "Sert kilit",
       "hardLockWarning": "Yalnızca ekranı değil, kasayı da kilitler. Canlı botlar ve otomasyonlar sen kilidi açana kadar işlem yapmaz. Kâğıt botlar çalışmaya devam eder.",
       "hardLockConfirmTitle": "Kimlik bilgisi kasan mühürlensin mi?",

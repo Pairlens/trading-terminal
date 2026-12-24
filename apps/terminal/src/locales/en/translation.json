@@ -428,7 +428,7 @@
       "profile": "Profile",
       "ai": "Assistant",
       "plugins": "Plugins",
-      "cloudSync": "Cloud Sync",
+      "cloudSync": "Cloud sync",
       "notifications": "Notifications",
       "appearance": "Appearance",
       "keyboard": "Keyboard",
@@ -437,7 +437,7 @@
       "language": "Language",
       "region": "Country",
       "currency": "Currency",
-      "risk": "Risk Management",
+      "risk": "Risk management",
       "privacy": "Privacy",
       "billing": "Intelligence",
       "security": "Security"
@@ -450,7 +450,7 @@
     "comingSoon": "This section is coming soon.",
     "ai": {
       "placement": "Assistant placement",
-      "placementDescription": "Where the assistant waits while you work. The chat window opens from wherever the orb sits, and you can drag it anywhere from there.",
+      "placementDescription": "Where the assistant waits while you work. The chat window opens from wherever the bubble sits, and you can drag it anywhere from there.",
       "placementSidebar": "Sidebar",
       "placementSidebarDescription": "In the left rail with your other tools. The suggestion appears on hover, or while the assistant is working. Quieter, and always in the same place.",
       "placementBottom": "Bottom bar",
@@ -458,7 +458,10 @@
       "placementFloating": "Floating",
       "placementFloatingDescription": "A pill over the bottom right of your panes, suggestion always readable. The easiest one to notice, and the only one that covers part of your layout.",
       "persona": "Persona",
-      "personaDescription": "How much the assistant explains when it answers. Changing it applies to your next message."
+      "personaDescription": "How much the assistant explains when it answers. Changing it applies to your next message.",
+      "sampleMentor": "The price is far above its 50 bar average, and a stretched price often comes back to it. So wait for a dip near 46,700 instead of buying the top.",
+      "sampleBalanced": "Stretched above the 50 bar average. A dip to 46,700 is a better entry.",
+      "sampleTechnical": "Close 47,407. EMA 50 at 46,750. Entry 46,700, stop 46,200."
     },
     "privacy": {
       "title": "Usage analytics",
@@ -469,7 +472,7 @@
       "dataSignedOut": "You are not signed in, so there is no account data on our servers. Everything Pairlens knows about you lives on this device.",
       "exportTitle": "Export your data",
       "exportDescription": "Download everything we hold for your account as one JSON file: profile, workspaces, chart layouts, AI conversations, trade journal, workflows, alerts, plugin settings and billing history.",
-      "localDataNote": "Exchange API keys and wallet secrets are never sent to our servers, so they are not in the export. They stay in your OS keychain.",
+      "localDataNote": "Exchange API keys and wallet secrets are never sent to our servers, so they are not in the export. They stay on your devices.",
       "exportAction": "Export data",
       "exporting": "Preparing export…",
       "exportDone": "Export ready",
@@ -496,7 +499,9 @@
       "deleteDoneAnalyticsFailed": "Your account is gone, but we could not reach the analytics provider to erase your usage profile. Email privacy@pairlens.finance and we will finish it by hand.",
       "deepSearchTitle": "Deeper search via Pairlens Cloud",
       "deepSearchDescription": "Sends your search text to Pairlens servers to find pairs and tokens beyond the local index.",
-      "deepSearchOff": "Search stays on this device."
+      "deepSearchOff": "Search stays on this device.",
+      "shareTitle": "Share anonymous usage data",
+      "never": "Never your trades, API keys, or balances."
     },
     "cloudSync": {
       "masterTitle": "Cloud sync",
@@ -535,7 +540,7 @@
         },
         "plugins": {
           "title": "Plugins",
-          "description": "Which plugins you have enabled, their settings and your provider pins. API keys are never included, AI provider keys too: they stay on each device, so a new device asks for them again. Provider pins are only kept in your account, so with this off they last until you quit the app."
+          "description": "Which plugins you have enabled, their settings and the source you put first for each job. API keys are never included, AI provider keys too: they stay on each device, so a new device asks for them again. The rest of the order stays on this device."
         },
         "assistant": {
           "title": "Assistant conversations",
@@ -574,14 +579,17 @@
       "signInBenefitProfile": "Custom profile picture & display name",
       "signInBenefitBackup": "Cloud backup of your workspace layouts",
       "signInButton": "Sign in",
-      "resetTutorialTitle": "Getting Started Tutorial",
+      "resetTutorialTitle": "Getting started tutorial",
       "resetTutorialDescription": "Show the onboarding tutorial again on next visit.",
-      "resetTutorialButton": "Reset"
+      "resetTutorialButton": "Reset",
+      "nameHint": "People see this name on the desks you share. They never see your email.",
+      "desksYouShare_one": "On the desk you share",
+      "desksYouShare_other": "On the {{count}} desks you share"
     },
     "plugins": {
-      "registry": "Plugin Registry",
+      "registry": "Plugin registry",
       "registryDescription": "Choose where plugins are fetched from. The official registry is run by Pairlens. Its community plugins come from outside developers: each one passes automated checks before it is published, and its code is public on GitHub for anyone to review.",
-      "official": "Pairlens Official Registry",
+      "official": "Pairlens official registry",
       "recommended": "Recommended",
       "custom": "Custom registry",
       "thirdPartyWarningTitle": "Third-party registry warning",
@@ -609,7 +617,7 @@
       "publisherKeyConsentBody": "Plugins signed with this key will be installable on this device. A malicious publisher can ship plugins that request full trust, with access to your other plugins' data, stored exchange credentials, and trading. Compare the fingerprint with the publisher through a channel you trust before continuing.",
       "publisherKeyConsentConfirm": "Trust this key",
       "publisherKeyConsentCancel": "Cancel",
-      "updatesTitle": "Plugin Updates",
+      "updatesTitle": "Plugin updates",
       "updatesDescription": "Control how plugins are updated when newer versions are available on the Registry.",
       "updateModeLabel": "Update mode",
       "updateModeAutoDescription": "Updates are downloaded and installed automatically",
@@ -626,7 +634,7 @@
       "intervalDaily": "Daily"
     },
     "appearance": {
-      "colorMode": "Color Mode",
+      "colorMode": "Color mode",
       "colorModeDescription": "Choose between light, dark, or system color mode.",
       "light": "Light",
       "dark": "Dark",
@@ -639,16 +647,19 @@
       "hapticsDescription": "A short tap when you switch pairs, venues or tabs on the mobile terminal."
     },
     "performance": {
-      "title": "Data Rate",
+      "title": "Data rate",
       "description": "Controls how frequently connector plugins deliver data updates. Lower rates reduce bandwidth and CPU usage.",
       "performance": "Performance",
       "performanceDescription": "Full exchange rate. Best for active trading with real-time data.",
       "balanced": "Balanced",
       "balancedDescription": "Ticker and order book at 250ms, candles at 500ms. Good balance between responsiveness and efficiency.",
-      "energySaver": "Energy Saver",
+      "energySaver": "Energy saver",
       "energySaverDescription": "Ticker and order book at 1s, candles at 2s. Best for passive monitoring or laptops on battery.",
       "idleGuardTitle": "Inactivity disconnect",
-      "idleGuardDescription": "Pause market data streams after 1 hour of inactivity to save bandwidth and reduce energy consumption."
+      "idleGuardDescription": "Pause market data streams after 1 hour of inactivity to save bandwidth and reduce energy consumption.",
+      "batteryFast": "Drains a laptop battery fastest",
+      "batteryEasier": "Easier on the battery",
+      "batteryEasiest": "Easiest on the battery"
     },
     "desktop": {
       "closeBehavior": {
@@ -678,7 +689,7 @@
       "description": "Choose the display language for the terminal interface."
     },
     "currency": {
-      "title": "Display Currency",
+      "title": "Display currency",
       "description": "Choose the currency used to display portfolio values and balances."
     },
     "connection": {
@@ -704,8 +715,8 @@
     "risk": {
       "lockBanner": "Orders are locked due to a risk limit breach.",
       "lockBannerBuys": "Buy orders are locked due to a risk limit breach.",
-      "unlockOrders": "Unlock Orders",
-      "riskLimits": "Risk Limits",
+      "unlockOrders": "Unlock orders",
+      "riskLimits": "Risk limits",
       "riskLimitsDescription": "Set thresholds and choose what happens when each limit is breached.",
       "maxDailyLoss": "Max daily loss (%)",
       "maxDailyLossDescription": "Maximum acceptable loss percentage within the reset window.",
@@ -717,7 +728,7 @@
       "actionBlockBuys": "Block buy orders",
       "actionWarn": "Warn only",
       "actionOff": "Off",
-      "resetWindow": "Reset Window",
+      "resetWindow": "Reset window",
       "resetWindowDescription": "How often tracked metrics (P&L, trade count) and order locks reset automatically.",
       "interval4h": "Every 4 hours",
       "interval12h": "Every 12 hours",
@@ -742,7 +753,19 @@
       "aiLiveAuto": "Auto-approve live trades",
       "aiLiveAutoEmpty": "No exchanges granted: every live trade requires your confirmation. Grant an exchange from an order card with “Don’t ask again”.",
       "aiLiveAutoDescription": "Real funds. The assistant places live orders on these exchanges without a confirmation card:",
-      "aiLiveAutoRevoke": "Revoke {{market}}"
+      "aiLiveAutoRevoke": "Revoke {{market}}",
+      "stopsAll": "All orders stop here",
+      "stopsBuys": "Buy orders stop here",
+      "warnsHere": "You get a warning here",
+      "lossTitle": "Max daily loss",
+      "sizeTitle": "Max position size",
+      "lostSoFar": "{{percent}}% lost so far",
+      "nothingLost": "Nothing lost so far",
+      "placedSoFar": "{{trades}} placed so far",
+      "biggestHolding": "{{percent}}% is in {{asset}}",
+      "nothingHeld": "Nothing held yet",
+      "tryIt": "Try it here",
+      "tryItDone": "Nothing was sent"
     },
     "billing": {
       "title": "Pairlens Intelligence",
@@ -845,7 +868,7 @@
         "title": "Telegram",
         "description": "Send alerts to a Telegram chat, so they reach your phone when you are not watching the terminal.",
         "runningNote": "Alerts only fire while Pairlens is running. On desktop it can keep running in the background after you close the window.",
-        "privacyNote": "The bot token stays on this device: in the OS keychain on desktop, in your encrypted vault in the browser. It is never sent to Pairlens.",
+        "privacyNote": "The bot token stays on this device: in the OS keychain on desktop, in your encrypted vault in the browser. It is never sent to Pairlens servers.",
         "setup": {
           "step1": "Open a chat with @BotFather and send /newbot.",
           "step2": "Choose a name and a username for your bot.",
@@ -956,7 +979,6 @@
       "vaultSharedBackoff": "The vault and the lock screen share one attempt limit, so too many wrong passwords delays both.",
       "vaultCliNote": "The command-line tool takes API keys as arguments and never reads the vault.",
       "hardLockTitle": "Hard lock",
-      "hardLockDescription": "Lock the vault, not just the screen.",
       "hardLockButton": "Hard lock",
       "hardLockWarning": "Locks the vault, not just the screen. Live bots and automations stop trading until you unlock. Paper bots keep running.",
       "hardLockConfirmTitle": "Seal your credential vault?",
@@ -7818,7 +7840,8 @@
     "settings": {
       "title": "Your AI",
       "description": "The assistant, research and every other AI feature run on the provider you connect here. Requests go straight from this device to it, and Pairlens charges nothing for AI.",
-      "unprotected": "AI keys are saved in this browser without encryption. Anyone who can open this browser profile can read them."
+      "unprotected": "AI keys are saved in this browser without encryption. Anyone who can open this browser profile can read them.",
+      "answersWith": "Answers with {{model}}"
     },
     "callback": {
       "working": "Finishing the sign-in...",

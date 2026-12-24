@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "Tresor und Sperrbildschirm teilen sich ein Versuchslimit, zu viele falsche Passwörter verzögern also beides.",
       "vaultCliNote": "Das Kommandozeilen-Tool erhält API-Schlüssel als Argumente und liest den Tresor nie.",
       "hardLockTitle": "Hartes Sperren",
-      "hardLockDescription": "Sperrt den Tresor, nicht nur den Bildschirm.",
       "hardLockButton": "Hartes Sperren",
       "hardLockWarning": "Sperrt den Tresor, nicht nur den Bildschirm. Live-Bots und Automatisierungen handeln nicht mehr, bis du entsperrst. Paper-Bots laufen weiter.",
       "hardLockConfirmTitle": "Zugangsdaten-Tresor versiegeln?",

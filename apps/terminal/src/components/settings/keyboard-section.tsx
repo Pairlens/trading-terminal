@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import * as React from 'react'
-import { AlertTriangle, Check, Plus, RotateCcw, X } from 'lucide-react'
+import { AlertTriangle, Plus, RotateCcw, Search, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,8 +15,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@pairlens/ui/components/ui/alert-dialog'
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import { Button } from '@pairlens/ui/components/ui/button'
 import { Input } from '@pairlens/ui/components/ui/input'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import {
@@ -24,6 +23,15 @@ import {
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
 
+import {
+  Choice,
+  Choices,
+  SettingsButton,
+  SettingsPage,
+  SettingsSay,
+  SettingsTitle,
+  THREE_UP,
+} from './settings-kit'
 import type { KeybindingCommand, KeymapId } from '@/lib/keybindings'
 import { useKeybindingsVersion } from '@/hooks/use-keybindings'
 import {
@@ -53,7 +61,7 @@ import { track } from '@/lib/analytics-events'
  * The keyboard settings surface: pick a preset, rebind anything, see what
  * collides.
  *
- * Recording is deliberately literal — the very next chord you press is what
+ * Recording is deliberately literal: the very next chord you press is what
  * gets assigned, Escape and Enter included, because a terminal power user who
  * wants Escape on a command should be able to have it. That means the recorder
  * has to take the keyboard away from everything else while it's armed (capture
@@ -111,111 +119,104 @@ export function KeyboardSection() {
   }
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <section className="rounded-xl border p-4">
-        <h3 className="font-medium">{t('settings.keyboard.title')}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('settings.keyboard.description')}
-        </p>
+    <SettingsPage>
+      <SettingsTitle
+        title={t('settings.keyboard.title')}
+        description={t('settings.keyboard.description')}
+      />
+      <Choices
+        label={t('settings.keyboard.presetTitle')}
+        className={cn('mt-[18px]', THREE_UP)}
+        value={state.keymap}
+        onChange={handleKeymapChange}
+      >
+        {KEYMAPS.map((keymap) => (
+          <Choice
+            key={keymap.id}
+            value={keymap.id}
+            title={t(keymap.labelKey)}
+            description={t(keymap.descriptionKey)}
+          />
+        ))}
+      </Choices>
+      <p className="mt-2.5 text-[13.5px] leading-[1.42] text-muted-foreground">
+        {t('settings.keyboard.presetDescription')}
+      </p>
 
-        <h4 className="mt-5 text-sm font-medium">
-          {t('settings.keyboard.presetTitle')}
-        </h4>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {t('settings.keyboard.presetDescription')}
-        </p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {KEYMAPS.map((keymap) => (
-            <button
-              key={keymap.id}
-              type="button"
-              onClick={() => handleKeymapChange(keymap.id)}
-              className={`rounded-lg border px-3 py-2.5 text-left transition-colors ${
-                state.keymap === keymap.id
-                  ? 'border-primary bg-primary/5'
-                  : 'hover:bg-well'
-              }`}
-            >
-              <span className="flex items-center gap-1.5 text-sm font-medium">
-                {t(keymap.labelKey)}
-                {state.keymap === keymap.id && (
-                  <Check className="size-3.5 text-primary" />
-                )}
-              </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {t(keymap.descriptionKey)}
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {conflicts.length > 0 && (
-        <section className="rounded-xl border border-transparent bg-well p-4">
-          <h3 className="flex items-center gap-2 text-sm font-medium">
-            <AlertTriangle className="size-4 text-caution" />
+      {conflicts.length > 0 ? (
+        <SettingsSay>
+          <h3 className="flex items-center gap-2.5 font-display text-[21px] leading-[1.1] font-semibold tracking-[-0.04em]">
+            <AlertTriangle aria-hidden className="size-5" />
             {t('settings.keyboard.conflictsTitle')}
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-sm leading-[1.4]">
             {t('settings.keyboard.conflictsDescription')}
           </p>
-          <ul className="mt-3 space-y-1.5">
+          <ul className="mt-3.5 space-y-2">
             {conflicts.map(({ chord, commandIds }) => (
-              <li key={chord} className="flex items-center gap-2 text-xs">
-                <Kbd>{labelForSerializedChord(chord)}</Kbd>
-                <span className="text-muted-foreground">
-                  {commandIds.map((id) => commandLabel(id, t)).join(' · ')}
+              <li
+                key={chord}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium"
+              >
+                <span className="text-foreground">
+                  <Kbd>{labelForSerializedChord(chord)}</Kbd>
                 </span>
+                {commandIds.map((id) => commandLabel(id, t)).join(', ')}
               </li>
             ))}
           </ul>
-        </section>
-      )}
+        </SettingsSay>
+      ) : null}
 
-      <div className="flex items-center gap-2">
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('settings.keyboard.searchPlaceholder')}
-          className="h-8 max-w-xs"
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          className="ml-auto"
-          onClick={() => setResetAllOpen(true)}
-        >
-          <RotateCcw className="size-3.5" />
+      <div className="mt-4 flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('settings.keyboard.searchPlaceholder')}
+            aria-label={t('settings.keyboard.searchPlaceholder')}
+            className="h-[38px] rounded-[11px] pl-10 text-sm"
+          />
+        </div>
+        <SettingsButton onClick={() => setResetAllOpen(true)}>
+          <RotateCcw className="size-4" />
           {t('settings.keyboard.resetAll')}
-        </Button>
+        </SettingsButton>
       </div>
 
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+        <p className="py-12 text-center text-[15px] font-semibold">
           {t('settings.keyboard.noResults')}
         </p>
       ) : (
-        groups.map(({ category, commands: rows }) => (
-          <section key={category.id} className="rounded-xl border">
-            <h4 className="border-b px-4 py-2.5 text-sm font-medium">
-              {t(category.labelKey)}
-            </h4>
-            <ul className="divide-y">
-              {rows.map((command) => (
-                <CommandRow
-                  key={command.id}
-                  command={command}
-                  isRecording={recordingId === command.id}
-                  onStartRecording={() => setRecordingId(command.id)}
-                  onStopRecording={() => setRecordingId(null)}
-                  onRecorded={(serialized) =>
-                    handleRecorded(command.id, serialized)
-                  }
-                />
-              ))}
-            </ul>
-          </section>
-        ))
+        <div className="mt-1.5 gap-x-10 @[760px]/set:columns-2">
+          {groups.map(({ category, commands: rows }) => (
+            <section key={category.id} className="break-inside-avoid pt-5">
+              <h3 className="mb-1.5 font-display text-[17px] leading-none font-semibold tracking-[-0.035em]">
+                {t(category.labelKey)}
+              </h3>
+              <ul>
+                {rows.map((command) => (
+                  <CommandRow
+                    key={command.id}
+                    command={command}
+                    isRecording={recordingId === command.id}
+                    onStartRecording={() => setRecordingId(command.id)}
+                    onStopRecording={() => setRecordingId(null)}
+                    onRecorded={(serialized) =>
+                      handleRecorded(command.id, serialized)
+                    }
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
 
       <AlertDialog open={resetAllOpen} onOpenChange={setResetAllOpen}>
@@ -241,7 +242,7 @@ export function KeyboardSection() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </SettingsPage>
   )
 }
 
@@ -276,125 +277,112 @@ function CommandRow({
     return parsed ? isRiskyChord(parsed) : false
   })
 
+  const name = t(command.labelKey)
+
+  if (isRecording) {
+    return (
+      <li className="-mx-3 flex min-h-[34px] items-center gap-3 rounded-[9px] bg-primary px-3 text-sm font-semibold text-primary-foreground">
+        <span className="min-w-0 flex-1 truncate">{name}</span>
+        <ChordRecorder
+          onRecorded={onRecorded}
+          prompt={t('settings.keyboard.recording')}
+        />
+        {/* Escape is a key like any other here, so the way out is a press. */}
+        <button
+          type="button"
+          onClick={onStopRecording}
+          className="-mr-1.5 cursor-pointer rounded-[7px] px-1.5 py-0.5 underline underline-offset-4 outline-hidden focus-visible:ring-2 focus-visible:ring-current"
+        >
+          {t('settings.keyboard.stopRecording')}
+        </button>
+      </li>
+    )
+  }
+
   return (
-    // Row actions stay out of the way until you reach for them — this list is
-    // 40+ rows long and three permanent icon buttons per row reads as noise.
-    // `focus-within` keeps them reachable by keyboard alone.
-    <li className="group/row flex items-start gap-3 px-4 py-2.5 hover:bg-raised">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm">{t(command.labelKey)}</span>
-          {customized && (
-            <Badge variant="secondary" className="h-4 px-1 text-[11px]">
-              {t('settings.keyboard.customized')}
-            </Badge>
-          )}
-          {command.scope === 'chart' && (
-            <span className="shrink-0 text-[11px] text-muted-foreground">
+    // Row actions stay out of the way until you reach for them: the list is
+    // more than 40 rows long, and three buttons on each would be noise.
+    <li className="group/row border-t border-key py-[5px] text-sm">
+      <div className="flex min-h-6 items-center gap-3">
+        <button
+          type="button"
+          onClick={onStartRecording}
+          title={t('settings.keyboard.addBinding')}
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="truncate">{name}</span>
+          {command.scope === 'chart' ? (
+            <span className="shrink-0 text-[12.5px] text-muted-foreground">
               {t('settings.keyboard.chartScope')}
             </span>
-          )}
-        </div>
-        {conflictLabels.length > 0 && (
-          <p className="mt-0.5 text-xs text-caution">
-            {t('settings.keyboard.conflictWith', {
-              commands: [...new Set(conflictLabels)].join(', '),
-            })}
-          </p>
-        )}
-        {risky && (
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t('settings.keyboard.risky')}
-          </p>
-        )}
-      </div>
-
-      <div className="flex shrink-0 items-center gap-1">
-        {isRecording ? (
-          <ChordRecorder
-            onRecorded={onRecorded}
-            onCancel={onStopRecording}
-            cancelLabel={t('settings.keyboard.stopRecording')}
-            prompt={t('settings.keyboard.recording')}
+          ) : null}
+          <Plus
+            aria-hidden
+            className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100"
           />
+        </button>
+        {chords.length === 0 ? (
+          <span className="shrink-0 text-[13px] text-muted-foreground">
+            {t('settings.keyboard.unbound')}
+          </span>
         ) : (
-          <>
-            {chords.length === 0 ? (
-              <span className="text-xs text-muted-foreground">
-                {t('settings.keyboard.unbound')}
-              </span>
-            ) : (
-              chords.map((chord) => (
-                <span
-                  key={chord}
-                  className="flex items-center gap-0.5 rounded-md border bg-well py-0.5 pl-1.5 pr-0.5"
-                >
-                  <Kbd className="border-none bg-transparent px-0">
-                    {labelForSerializedChord(chord)}
-                  </Kbd>
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <Button
-                          size="icon-xs"
-                          variant="ghost"
-                          className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100"
-                          aria-label={t('settings.keyboard.removeBinding')}
-                          onClick={() => removeCommandChord(command.id, chord)}
-                        />
-                      }
-                    >
-                      <X className="size-3" />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {t('settings.keyboard.removeBinding')}
-                    </TooltipContent>
-                  </Tooltip>
-                </span>
-              ))
-            )}
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    className="opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100"
-                    aria-label={t('settings.keyboard.addBinding')}
-                    onClick={onStartRecording}
-                  />
-                }
-              >
-                <Plus className="size-3.5" />
-              </TooltipTrigger>
-              <TooltipContent>
-                {t('settings.keyboard.addBinding')}
-              </TooltipContent>
-            </Tooltip>
-            {/* Only rendered once there is something to restore, and then it
-                stays visible — an edited row should always show its way back. */}
-            {customized && (
+          chords.map((chord) => (
+            <span key={chord} className="group/chord relative flex shrink-0">
+              <Kbd>{labelForSerializedChord(chord)}</Kbd>
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <Button
-                      size="icon-xs"
-                      variant="ghost"
-                      aria-label={t('settings.keyboard.restoreDefault')}
-                      onClick={() => resetCommand(command.id)}
+                    <button
+                      type="button"
+                      aria-label={t('settings.keyboard.removeBinding')}
+                      onClick={() => removeCommandChord(command.id, chord)}
+                      className="absolute -top-1.5 -right-1.5 flex size-4 cursor-pointer items-center justify-center rounded-full bg-foreground text-background opacity-0 outline-hidden transition-opacity group-hover/chord:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   }
                 >
-                  <RotateCcw className="size-3.5" />
+                  <X className="size-2.5" strokeWidth={3} />
                 </TooltipTrigger>
                 <TooltipContent>
-                  {t('settings.keyboard.restoreDefault')}
+                  {t('settings.keyboard.removeBinding')}
                 </TooltipContent>
               </Tooltip>
-            )}
-          </>
+            </span>
+          ))
         )}
+        {/* Only there once there is something to restore, and then it stays:
+            an edited row always shows its way back. */}
+        {customized ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={t('settings.keyboard.restoreDefault')}
+                  onClick={() => resetCommand(command.id)}
+                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-muted-foreground outline-hidden hover:bg-key hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              }
+            >
+              <RotateCcw className="size-3.5" />
+            </TooltipTrigger>
+            <TooltipContent>
+              {t('settings.keyboard.restoreDefault')}
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
       </div>
+      {conflictLabels.length > 0 ? (
+        <p className="text-[12.5px] leading-[1.35] text-caution">
+          {t('settings.keyboard.conflictWith', {
+            commands: [...new Set(conflictLabels)].join(', '),
+          })}
+        </p>
+      ) : null}
+      {risky ? (
+        <p className="text-[12.5px] leading-[1.35] text-muted-foreground">
+          {t('settings.keyboard.risky')}
+        </p>
+      ) : null}
     </li>
   )
 }
@@ -409,13 +397,9 @@ function CommandRow({
  */
 function ChordRecorder({
   onRecorded,
-  onCancel,
-  cancelLabel,
   prompt,
 }: {
   onRecorded: (serialized: string) => void
-  onCancel: () => void
-  cancelLabel: string
   prompt: string
 }) {
   const [preview, setPreview] = React.useState<string>('')
@@ -458,13 +442,8 @@ function ChordRecorder({
   }, [])
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="flex h-6 min-w-24 items-center justify-center rounded-md border border-primary bg-primary/5 px-2 text-xs">
-        {preview || prompt}
-      </span>
-      <Button size="xs" variant="ghost" onClick={onCancel}>
-        {cancelLabel}
-      </Button>
-    </div>
+    <span role="status" className="shrink-0">
+      {preview || prompt}
+    </span>
   )
 }

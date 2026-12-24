@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "Kho và màn hình khóa dùng chung một giới hạn số lần thử, nên quá nhiều mật khẩu sai sẽ làm chậm cả hai.",
       "vaultCliNote": "Công cụ dòng lệnh nhận khóa API qua tham số và không bao giờ đọc kho.",
       "hardLockTitle": "Khóa cứng",
-      "hardLockDescription": "Khóa kho, không chỉ khóa màn hình.",
       "hardLockButton": "Khóa cứng",
       "hardLockWarning": "Khóa kho, không chỉ khóa màn hình. Bot live và tự động hóa ngừng giao dịch cho đến khi bạn mở khóa. Bot paper vẫn chạy.",
       "hardLockConfirmTitle": "Niêm phong kho thông tin đăng nhập?",

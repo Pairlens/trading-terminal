@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "Brankas dan layar kunci berbagi satu batas percobaan, jadi terlalu banyak kata sandi salah menunda keduanya.",
       "vaultCliNote": "Alat baris perintah menerima kunci API sebagai argumen dan tidak pernah membaca brankas.",
       "hardLockTitle": "Kunci penuh",
-      "hardLockDescription": "Mengunci brankas, bukan hanya layar.",
       "hardLockButton": "Kunci penuh",
       "hardLockWarning": "Mengunci brankas, bukan hanya layar. Bot live dan otomasi berhenti trading sampai Anda membukanya. Bot paper tetap berjalan.",
       "hardLockConfirmTitle": "Segel brankas kredensial Anda?",

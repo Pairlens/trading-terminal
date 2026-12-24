@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "보관함과 잠금 화면은 시도 횟수 제한을 공유하므로, 비밀번호를 너무 많이 틀리면 둘 다 지연됩니다.",
       "vaultCliNote": "명령줄 도구는 API 키를 인자로 받으며 보관함을 읽지 않습니다.",
       "hardLockTitle": "하드 잠금",
-      "hardLockDescription": "화면뿐 아니라 보관함까지 잠급니다.",
       "hardLockButton": "하드 잠금",
       "hardLockWarning": "화면뿐 아니라 보관함까지 잠급니다. 잠금을 해제할 때까지 실거래 봇과 자동화가 거래를 멈춥니다. 모의 봇은 계속 실행됩니다.",
       "hardLockConfirmTitle": "자격 증명 보관함을 봉인할까요?",

@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "La bóveda y la pantalla de bloqueo comparten un mismo límite de intentos, así que demasiadas contraseñas incorrectas retrasan ambas.",
       "vaultCliNote": "La herramienta de línea de comandos recibe las claves API como argumentos y nunca lee la bóveda.",
       "hardLockTitle": "Bloqueo total",
-      "hardLockDescription": "Bloquea la bóveda, no solo la pantalla.",
       "hardLockButton": "Bloqueo total",
       "hardLockWarning": "Bloquea la bóveda, no solo la pantalla. Los bots en vivo y las automatizaciones dejan de operar hasta que desbloquees. Los bots en papel siguen funcionando.",
       "hardLockConfirmTitle": "¿Sellar tu bóveda de credenciales?",

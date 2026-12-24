@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "保险库和锁屏共用同一个尝试次数上限，因此密码错误过多会同时延迟两者。",
       "vaultCliNote": "命令行工具通过参数接收 API 密钥，从不读取保险库。",
       "hardLockTitle": "强锁定",
-      "hardLockDescription": "锁定保险库，而不只是屏幕。",
       "hardLockButton": "强锁定",
       "hardLockWarning": "锁定保险库，而不只是屏幕。实盘机器人和自动化将停止交易，直到你解锁。模拟机器人继续运行。",
       "hardLockConfirmTitle": "封存你的凭证保险库？",

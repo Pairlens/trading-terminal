@@ -4,9 +4,12 @@
 
 import * as React from 'react'
 import {
+  Check,
   Fingerprint,
+  Info,
   KeyRound,
   Lock,
+  Plus,
   ScanFace,
   ShieldCheck,
   ShieldOff,
@@ -15,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Dialog,
@@ -24,7 +28,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
-import { Input } from '@pairlens/ui/components/ui/input'
 import { Label } from '@pairlens/ui/components/ui/label'
 import {
   Select,
@@ -36,6 +39,17 @@ import {
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 
+import {
+  SettingsBlock,
+  SettingsButton,
+  SettingsNote,
+  SettingsPage,
+  SettingsRow,
+  SettingsRows,
+  SettingsSay,
+  SettingsTitle,
+  THREE_UP,
+} from './settings-kit'
 import type { LockConfig } from '@/lib/security/lock-config'
 import type { VaultRecord } from '@/lib/security/vault/vault-record'
 import {
@@ -55,6 +69,7 @@ import {
 import { removalStrandsVault } from '@/lib/security/vault/vault-record'
 import { MIN_PASSWORD_LENGTH } from '@/lib/security/vault/vault-policy'
 import { isVaultProofRequired } from '@/lib/security/vault/vault-errors'
+import { SecretInput } from '@/components/chrome/secret-input'
 import { useLockBiometric } from '@/components/security/use-lock-biometric'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
@@ -100,199 +115,165 @@ export function SecuritySection() {
   const triggers = config.triggers
 
   return (
-    <div className="max-w-4xl space-y-5">
-      {/* 1 — the lock, with its password and its triggers in one card:
-          "when to lock" is meaningless without the lock, so it does not get
-          to look like an independent feature. */}
-      <section className="rounded-xl border p-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 className="flex items-center gap-2 font-medium">
-              <Lock className="size-4 text-muted-foreground" />
-              {t('settings.security.lockTitle')}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('settings.security.lockDescription')}
-            </p>
-          </div>
-          <Switch
-            checked={enabled}
-            onCheckedChange={(next: boolean) => {
-              if (next) setSetOpen(true)
-              else setDisableOpen(true)
-            }}
-          />
-        </div>
-
-        {enabled && (
-          <div className="mt-4 flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setChangeOpen(true)}
-            >
-              <KeyRound className="size-4" />
+    <SettingsPage>
+      {/* 1. The lock, with its password and its triggers together: "when to
+          lock" is meaningless without the lock, so it does not get to look
+          like an independent feature. */}
+      <SettingsTitle
+        title={t('settings.security.lockTitle')}
+        description={t('settings.security.lockDescription')}
+      />
+      <div className="mt-[18px] flex flex-wrap gap-2">
+        {enabled ? (
+          <>
+            <SettingsButton onClick={() => setChangeOpen(true)}>
               {t('settings.security.changePassword')}
-            </Button>
-          </div>
-        )}
-
-        {enabled && <BiometricUnlockRow />}
-
-        <p className="mt-3 flex items-start gap-1.5 text-xs text-caution">
-          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-          <span>{t('settings.security.noRecoveryWarning')}</span>
-        </p>
-
-        <div
-          className={
-            enabled ? 'mt-5 border-t pt-4' : 'mt-5 border-t pt-4 opacity-60'
-          }
-          aria-disabled={!enabled}
-        >
-          <h4 className="text-sm font-medium">
-            {t('settings.security.triggersTitle')}
-          </h4>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('settings.security.triggersDescription')}
-          </p>
-
-          <div className="mt-4 space-y-4">
-            <TriggerRow
-              label={t('settings.security.triggerStartup')}
-              hint={t('settings.security.triggerStartupHint')}
-              checked={triggers.onStartup}
-              disabled={!enabled}
-              onCheckedChange={(onStartup) => updateLockTriggers({ onStartup })}
-            />
-
-            <TriggerRow
-              label={t('settings.security.triggerIdle')}
-              hint={t('settings.security.triggerIdleHint', {
-                minutes: triggers.onIdle.minutes,
-              })}
-              checked={triggers.onIdle.enabled}
-              disabled={!enabled}
-              onCheckedChange={(value) =>
-                updateLockTriggers({
-                  onIdle: { ...triggers.onIdle, enabled: value },
-                })
-              }
+            </SettingsButton>
+            <SettingsButton onClick={() => setDisableOpen(true)}>
+              {t('settings.security.turnOff')}
+            </SettingsButton>
+            <SettingsButton
+              variant="default"
+              className="ml-auto"
+              title={t('settings.security.lockNowDescription')}
+              onClick={() => {
+                useSettingsDialogStore.getState().close()
+                lockNow('manual')
+              }}
             >
-              <MinutesSelect
-                value={triggers.onIdle.minutes}
-                options={IDLE_MINUTE_OPTIONS}
-                disabled={!enabled || !triggers.onIdle.enabled}
-                format={(minutes) =>
-                  t('settings.security.afterMinutes', { minutes })
-                }
-                onChange={(minutes) =>
-                  updateLockTriggers({
-                    onIdle: { ...triggers.onIdle, minutes },
-                  })
-                }
-              />
-            </TriggerRow>
-
-            <TriggerRow
-              label={t('settings.security.triggerPeriodic')}
-              hint={t('settings.security.triggerPeriodicHint')}
-              checked={triggers.periodic.enabled}
-              disabled={!enabled}
-              onCheckedChange={(value) =>
-                updateLockTriggers({
-                  periodic: { ...triggers.periodic, enabled: value },
-                })
-              }
-            >
-              <MinutesSelect
-                value={triggers.periodic.minutes}
-                options={PERIODIC_MINUTE_OPTIONS}
-                disabled={!enabled || !triggers.periodic.enabled}
-                format={(minutes) =>
-                  t('settings.security.everyHours', { hours: minutes / 60 })
-                }
-                onChange={(minutes) =>
-                  updateLockTriggers({
-                    periodic: { ...triggers.periodic, minutes },
-                  })
-                }
-              />
-            </TriggerRow>
-
-            <TriggerRow
-              label={t('settings.security.triggerWake')}
-              hint={t('settings.security.triggerWakeHint')}
-              checked={triggers.onWake}
-              disabled={!enabled}
-              onCheckedChange={(onWake) => updateLockTriggers({ onWake })}
-            />
-
-            <TriggerRow
-              label={t('settings.security.triggerTrade')}
-              hint={t('settings.security.triggerTradeHint')}
-              checked={triggers.beforeTrade.enabled}
-              disabled={!enabled}
-              onCheckedChange={(value) =>
-                updateLockTriggers({
-                  beforeTrade: { ...triggers.beforeTrade, enabled: value },
-                })
-              }
-            >
-              <MinutesSelect
-                value={triggers.beforeTrade.graceMinutes}
-                options={TRADE_GRACE_OPTIONS}
-                disabled={!enabled || !triggers.beforeTrade.enabled}
-                format={(minutes) =>
-                  minutes === 0
-                    ? t('settings.security.graceNever')
-                    : t('settings.security.graceMinutes', { minutes })
-                }
-                onChange={(graceMinutes) =>
-                  updateLockTriggers({
-                    beforeTrade: { ...triggers.beforeTrade, graceMinutes },
-                  })
-                }
-              />
-            </TriggerRow>
-          </div>
-        </div>
-      </section>
-
-      {/* 2 — the credential vault, built on the password above */}
-      <VaultCard />
-
-      {/* 3 — the two lock actions, side by side so their difference is
-          visible: one covers the screen, the other seals the keys. */}
-      <section className="rounded-xl border p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-medium">
+              <Lock className="size-[17px]" />
               {t('settings.security.lockNowTitle')}
-            </h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t('settings.security.lockNowDescription')}
-            </p>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!enabled}
-            onClick={() => {
-              useSettingsDialogStore.getState().close()
-              lockNow('manual')
-            }}
-          >
-            <Lock className="size-4" />
-            {t('settings.security.lockNow')}
-          </Button>
-        </div>
-        <div className="mt-4 border-t pt-4">
-          <HardLockRow />
-        </div>
-      </section>
+            </SettingsButton>
+          </>
+        ) : (
+          <SettingsButton variant="default" onClick={() => setSetOpen(true)}>
+            <Lock className="size-[17px]" />
+            {t('settings.security.setPassword')}
+          </SettingsButton>
+        )}
+      </div>
 
-      {/* 4 — the fine print: true, load-bearing, and none of it a control */}
+      {enabled ? <BiometricUnlockRow /> : null}
+
+      <SettingsBlock
+        title={t('settings.security.triggersTitle')}
+        description={t('settings.security.triggersDescription')}
+      >
+        <SettingsRows className={cn('mt-1.5', !enabled && 'opacity-50')}>
+          <TriggerRow
+            id="startup"
+            label={t('settings.security.triggerStartup')}
+            hint={t('settings.security.triggerStartupHint')}
+            checked={triggers.onStartup}
+            disabled={!enabled}
+            onCheckedChange={(onStartup) => updateLockTriggers({ onStartup })}
+          />
+          <TriggerRow
+            id="idle"
+            label={t('settings.security.triggerIdle')}
+            hint={t('settings.security.triggerIdleHint', {
+              minutes: triggers.onIdle.minutes,
+            })}
+            checked={triggers.onIdle.enabled}
+            disabled={!enabled}
+            onCheckedChange={(value) =>
+              updateLockTriggers({
+                onIdle: { ...triggers.onIdle, enabled: value },
+              })
+            }
+          >
+            <MinutesSelect
+              label={t('settings.security.triggerIdle')}
+              value={triggers.onIdle.minutes}
+              options={IDLE_MINUTE_OPTIONS}
+              disabled={!enabled || !triggers.onIdle.enabled}
+              format={(minutes) =>
+                t('settings.security.afterMinutes', { minutes })
+              }
+              onChange={(minutes) =>
+                updateLockTriggers({
+                  onIdle: { ...triggers.onIdle, minutes },
+                })
+              }
+            />
+          </TriggerRow>
+          <TriggerRow
+            id="periodic"
+            label={t('settings.security.triggerPeriodic')}
+            hint={t('settings.security.triggerPeriodicHint')}
+            checked={triggers.periodic.enabled}
+            disabled={!enabled}
+            onCheckedChange={(value) =>
+              updateLockTriggers({
+                periodic: { ...triggers.periodic, enabled: value },
+              })
+            }
+          >
+            <MinutesSelect
+              label={t('settings.security.triggerPeriodic')}
+              value={triggers.periodic.minutes}
+              options={PERIODIC_MINUTE_OPTIONS}
+              disabled={!enabled || !triggers.periodic.enabled}
+              format={(minutes) =>
+                t('settings.security.everyHours', { hours: minutes / 60 })
+              }
+              onChange={(minutes) =>
+                updateLockTriggers({
+                  periodic: { ...triggers.periodic, minutes },
+                })
+              }
+            />
+          </TriggerRow>
+          <TriggerRow
+            id="wake"
+            label={t('settings.security.triggerWake')}
+            hint={t('settings.security.triggerWakeHint')}
+            checked={triggers.onWake}
+            disabled={!enabled}
+            onCheckedChange={(onWake) => updateLockTriggers({ onWake })}
+          />
+          <TriggerRow
+            id="trade"
+            label={t('settings.security.triggerTrade')}
+            hint={t('settings.security.triggerTradeHint')}
+            checked={triggers.beforeTrade.enabled}
+            disabled={!enabled}
+            onCheckedChange={(value) =>
+              updateLockTriggers({
+                beforeTrade: { ...triggers.beforeTrade, enabled: value },
+              })
+            }
+          >
+            <MinutesSelect
+              label={t('settings.security.triggerTrade')}
+              value={triggers.beforeTrade.graceMinutes}
+              options={TRADE_GRACE_OPTIONS}
+              disabled={!enabled || !triggers.beforeTrade.enabled}
+              format={(minutes) =>
+                minutes === 0
+                  ? t('settings.security.graceNever')
+                  : t('settings.security.graceMinutes', { minutes })
+              }
+              onChange={(graceMinutes) =>
+                updateLockTriggers({
+                  beforeTrade: { ...triggers.beforeTrade, graceMinutes },
+                })
+              }
+            />
+          </TriggerRow>
+        </SettingsRows>
+      </SettingsBlock>
+
+      {/* 2. The credential vault, built on the password above. */}
+      <Vault />
+
+      {/* 3. The other lock. The first one covers the screen, this one seals
+          the keys. */}
+      <SettingsRows className="mt-5">
+        <HardLockRow />
+      </SettingsRows>
+
+      {/* 4. The fine print: true, load-bearing, and none of it a control. */}
       <FinePrint />
 
       <SetPasswordDialog open={setOpen} onOpenChange={setSetOpen} />
@@ -306,7 +287,7 @@ export function SecuritySection() {
         onOpenChange={setChangeOpen}
         mode="change"
       />
-    </div>
+    </SettingsPage>
   )
 }
 
@@ -378,18 +359,28 @@ function BiometricUnlockRow() {
   if (supported !== true) return null
 
   return (
-    <div className="mt-4 border-t pt-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <Label className="flex items-center gap-2 text-sm font-medium">
-            <ScanFace className="size-4 text-muted-foreground" />
-            {t('settings.security.biometricUnlockTitle')}
-          </Label>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('settings.security.biometricUnlockDescription')}
-          </p>
-        </div>
+    <SettingsRows className="mt-4">
+      <SettingsRow
+        icon={ScanFace}
+        title={t('settings.security.biometricUnlockTitle')}
+        description={`${t('settings.security.biometricUnlockDescription')} ${
+          coveredByVault
+            ? t('settings.security.biometricUnlockCoveredByVault')
+            : vault.enrolled
+              ? t('settings.security.biometricUnlockVaultNote')
+              : t('settings.security.biometricUnlockScreenOnly')
+        }`}
+        labelFor="lock-biometric"
+        below={
+          error ? (
+            <SettingsNote icon={TriangleAlert} tone="bad" className="mt-1.5">
+              {error}
+            </SettingsNote>
+          ) : null
+        }
+      >
         <Switch
+          id="lock-biometric"
           checked={enrolled}
           // Adding a second, weaker biometric door next to one that already
           // opens the keys would be a downgrade dressed as a feature. Removing
@@ -397,18 +388,8 @@ function BiometricUnlockRow() {
           disabled={busy || (coveredByVault && !enrolled)}
           onCheckedChange={(next: boolean) => void toggle(next)}
         />
-      </div>
-
-      <p className="mt-2 text-xs text-muted-foreground">
-        {coveredByVault
-          ? t('settings.security.biometricUnlockCoveredByVault')
-          : vault.enrolled
-            ? t('settings.security.biometricUnlockVaultNote')
-            : t('settings.security.biometricUnlockScreenOnly')}
-      </p>
-
-      {error && <p className="mt-2 text-destructive text-xs">{error}</p>}
-    </div>
+      </SettingsRow>
+    </SettingsRows>
   )
 }
 
@@ -428,7 +409,7 @@ function BiometricUnlockRow() {
  * button below asks `removalStrandsVault` so it cannot drift from what
  * `removeProtector` will actually allow.
  */
-function VaultCard() {
+function Vault() {
   const { t } = useTranslation()
   const vault = useVaultState()
   const [enrollOpen, setEnrollOpen] = React.useState(false)
@@ -497,57 +478,74 @@ function VaultCard() {
   const passkeySupported = usePasskeySupported()
 
   return (
-    <section className="rounded-xl border p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h3 className="flex items-center gap-2 font-medium">
-            <ShieldCheck className="size-4 text-muted-foreground" />
-            {t('settings.security.vaultTitle')}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('settings.security.vaultDescription')}
-          </p>
-        </div>
-        {isStandalone && (
-          <Switch
-            checked={vault.enrolled}
-            disabled={busy}
-            onCheckedChange={(next: boolean) => {
-              if (next) setEnrollOpen(true)
-              else setDisableOpen(true)
-            }}
-          />
-        )}
-      </div>
+    <SettingsBlock
+      title={t('settings.security.vaultTitle')}
+      description={t('settings.security.vaultDescription')}
+    >
+      <SettingsRows className="mt-1.5">
+        <SettingsRow
+          title={
+            vault.enrolled
+              ? t('settings.security.vaultStatusReady', {
+                  count: vault.protectors,
+                })
+              : t('settings.security.vaultStatusNone')
+          }
+          description={
+            isStandalone && !vault.enrolled
+              ? t('settings.security.vaultDesktopToggleHint')
+              : undefined
+          }
+          labelFor={isStandalone ? 'vault-on' : undefined}
+        >
+          {!vault.enrolled ? (
+            <SettingsButton
+              variant="default"
+              disabled={busy}
+              onClick={() => setEnrollOpen(true)}
+            >
+              <ShieldCheck className="size-[17px]" />
+              {t('settings.security.vaultSetUp')}
+            </SettingsButton>
+          ) : !vault.unlocked ? (
+            <SettingsButton
+              variant="default"
+              onClick={() => setUnlockOpen(true)}
+            >
+              {t('security.vault.unlockWithPassword')}
+            </SettingsButton>
+          ) : null}
+          {isStandalone ? (
+            <Switch
+              id="vault-on"
+              aria-label={t('settings.security.vaultTitle')}
+              checked={vault.enrolled}
+              disabled={busy}
+              onCheckedChange={(next: boolean) => {
+                if (next) setEnrollOpen(true)
+                else setDisableOpen(true)
+              }}
+            />
+          ) : null}
+        </SettingsRow>
+      </SettingsRows>
 
-      <p className="mt-3 text-sm">
-        {vault.enrolled
-          ? t('settings.security.vaultStatusReady', {
-              count: vault.protectors,
-            })
-          : t('settings.security.vaultStatusNone')}
-      </p>
-
-      {isStandalone && !vault.enrolled && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          {t('settings.security.vaultDesktopToggleHint')}
-        </p>
-      )}
       {/* An interrupted migration has to be finishable from here. This is the
-          desktop opt-in path only — browser enrollment has nothing to move,
-          because a protector is a precondition for the first credential — and
+          desktop opt-in path only (browser enrollment has nothing to move,
+          because a protector is a precondition for the first credential), and
           on desktop the values it did not reach are still PLAINTEXT in the OS
           keychain. Saying "open the vault to complete it" and offering nothing
           that completes it leaves them there permanently, under a panel that
           claims protection; a second "Set up vault" only produces a conflict,
           because the record is already on disk. */}
-      {vault.migrating && (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <p className="min-w-0 flex-1 text-xs text-caution">
+      {vault.migrating ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-solid py-3.5 pr-3.5 pl-4 text-solid-foreground">
+          <TriangleAlert aria-hidden className="size-5 shrink-0" />
+          <p className="min-w-48 flex-1 text-sm leading-[1.4] font-medium">
             {t('settings.security.vaultMigrationFailed')}
           </p>
-          <Button
-            size="sm"
+          <SettingsButton
+            className="bg-solid-foreground text-solid hover:bg-solid-foreground/90"
             disabled={busy}
             onClick={() => {
               if (!vault.unlocked) {
@@ -560,159 +558,134 @@ function VaultCard() {
             {vault.unlocked
               ? t('settings.security.vaultSetUp')
               : t('security.vault.unlockWithPassword')}
-          </Button>
+          </SettingsButton>
         </div>
-      )}
+      ) : null}
 
-      {/* Every way in, in one list: what is enrolled (solid border, removable),
-          what can be added (dashed, with its own Add), and what exists but is
-          out of reach yet (dimmed, with the reason written on the row) — the
-          user asked where Touch ID was and the honest answer was "hidden".
-          The intro line answers the other standing question: these are not
+      {/* Every way in, in one row: what opens the vault today (a solid block
+          with a check, removable), what can be added (a plus), and what exists
+          but is out of reach yet (dimmed, with the reason written on it). The
+          line above answers the other standing question: these are not
           vault-only, the lock screen accepts all of them. */}
-      <div className="mt-4">
-        <h4 className="text-sm font-medium">
-          {t('settings.security.vaultWaysTitle')}
-        </h4>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {t('settings.security.vaultAlsoUnlocks')}
-        </p>
-        <ul className="mt-3 space-y-2">
-          {vault.enrolled &&
-            record?.protectors.map((protector) => (
-              <li
-                key={protector.id}
-                className="flex items-center gap-3 rounded-lg border px-3 py-2"
-              >
-                {protector.type === 'passkey' ? (
-                  <Fingerprint className="size-4 shrink-0 text-muted-foreground" />
-                ) : protector.type === 'biometric' ? (
-                  <ScanFace className="size-4 shrink-0 text-muted-foreground" />
-                ) : (
-                  <KeyRound className="size-4 shrink-0 text-muted-foreground" />
-                )}
-                <span className="min-w-0 flex-1 truncate text-sm">
-                  {protector.label}
-                </span>
-                {/* Disabled on the same rule the library enforces
-                    (`removalStrandsVault`), so the button never offers a
-                    removal that comes back as an error — and never offers the
-                    one that leaves Touch ID alone holding the vault. */}
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={t('settings.security.vaultRemoveProtector')}
-                  title={
-                    record.protectors.length === 1
-                      ? t('settings.security.vaultRemoveLastBlocked')
-                      : removalStrandsVault(record, protector.id)
-                        ? t('settings.security.vaultRemoveBiometricOnlyBlocked')
-                        : !vault.unlocked
-                          ? t('security.vault.sealed')
-                          : t('settings.security.vaultRemoveProtector')
-                  }
-                  disabled={
-                    busy ||
-                    removalStrandsVault(record, protector.id) ||
-                    !vault.unlocked
-                  }
-                  onClick={() => void removeProtector(protector.id)}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              </li>
-            ))}
-
-          {!vault.hasPassword && (
-            <MethodRow
-              icon={KeyRound}
-              title={t('security.vault.choosePassword')}
-              hint={t('security.vault.choosePasswordHint')}
-              action={
-                vault.enrolled ? (
-                  <AddMethodButton
-                    disabled={busy}
-                    onClick={() => setEnrollOpen(true)}
-                  />
-                ) : null
-              }
-            />
-          )}
-
-          {passkeySupported && !vault.hasPasskey && (
-            <MethodRow
-              icon={Fingerprint}
-              title={t('security.vault.choosePasskey')}
-              hint={t('security.vault.choosePasskeyHint')}
-              action={
-                vault.enrolled ? (
-                  <AddMethodButton
-                    disabled={busy}
-                    onClick={() => setEnrollOpen(true)}
-                  />
-                ) : null
-              }
-            />
-          )}
-
-          {biometricSupported && !vault.hasBiometric && (
-            <MethodRow
-              icon={ScanFace}
-              title={t('security.vault.chooseBiometric')}
-              // The row the feedback asked for: Touch ID visible before it is
-              // reachable, with the reason in place of a dead button.
-              hint={
-                vault.enrolled
-                  ? t('security.vault.chooseBiometricHint')
-                  : t('settings.security.biometricNeedsVault')
-              }
-              muted={!vault.enrolled}
-              action={
-                vault.enrolled ? (
-                  <AddMethodButton
-                    disabled={busy}
-                    onClick={() => setEnrollOpen(true)}
-                  />
-                ) : null
-              }
-            />
-          )}
-        </ul>
-      </div>
-
-      {error && <p className="mt-2 text-destructive text-xs">{error}</p>}
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {!vault.enrolled && (
-          <Button size="sm" disabled={busy} onClick={() => setEnrollOpen(true)}>
-            <ShieldCheck className="size-4" />
-            {t('settings.security.vaultSetUp')}
-          </Button>
-        )}
-        {vault.enrolled && !vault.unlocked && (
-          <Button size="sm" onClick={() => setUnlockOpen(true)}>
-            {t('security.vault.unlockWithPassword')}
-          </Button>
-        )}
-      </div>
-
-      <VaultCeiling className="mt-4 space-y-2 rounded-lg bg-well p-3" />
-
-      <p className="mt-3 flex items-start gap-1.5 text-xs text-caution">
-        <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-        <span>{t('settings.security.vaultNoRecovery')}</span>
+      <h4 className="mt-3 text-[15px] font-semibold">
+        {t('settings.security.vaultWaysTitle')}
+      </h4>
+      <p className="text-[13.5px] leading-[1.36] text-muted-foreground">
+        {t('settings.security.vaultAlsoUnlocks')}
       </p>
+      <ul className={cn('mt-3 grid gap-2', THREE_UP)}>
+        {vault.enrolled
+          ? record?.protectors.map((protector) => {
+              const Icon = PROTECTOR_ICONS[protector.type]
+              return (
+                <li
+                  key={protector.id}
+                  className="flex min-h-28 flex-col justify-between gap-4 rounded-board bg-primary px-4 pt-3.5 pb-[15px] text-primary-foreground"
+                >
+                  <span className="flex items-start gap-1">
+                    <Icon aria-hidden className="size-6" />
+                    {/* Disabled on the same rule the library enforces
+                        (`removalStrandsVault`), so the button never offers a
+                        removal that comes back as an error, and never offers
+                        the one that leaves Touch ID alone with the vault. */}
+                    <span
+                      className="-my-1 ml-auto"
+                      title={
+                        record.protectors.length === 1
+                          ? t('settings.security.vaultRemoveLastBlocked')
+                          : removalStrandsVault(record, protector.id)
+                            ? t(
+                                'settings.security.vaultRemoveBiometricOnlyBlocked',
+                              )
+                            : !vault.unlocked
+                              ? t('security.vault.sealed')
+                              : t('settings.security.vaultRemoveProtector')
+                      }
+                    >
+                      <button
+                        type="button"
+                        aria-label={t('settings.security.vaultRemoveProtector')}
+                        disabled={
+                          busy ||
+                          removalStrandsVault(record, protector.id) ||
+                          !vault.unlocked
+                        }
+                        onClick={() => void removeProtector(protector.id)}
+                        className="flex size-8 cursor-pointer items-center justify-center rounded-[9px] outline-hidden hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-current disabled:pointer-events-none disabled:opacity-40"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </span>
+                    <Check
+                      aria-hidden
+                      className="size-[22px]"
+                      strokeWidth={2.5}
+                    />
+                  </span>
+                  <b className="truncate font-display text-lg leading-[1.1] font-semibold tracking-[-0.035em]">
+                    {protector.label}
+                  </b>
+                </li>
+              )
+            })
+          : null}
+        {vault.hasPassword ? null : (
+          <Way
+            icon={KeyRound}
+            title={t('security.vault.choosePassword')}
+            hint={t('security.vault.choosePasswordHint')}
+            disabled={busy}
+            onAdd={() => setEnrollOpen(true)}
+          />
+        )}
+        {passkeySupported && !vault.hasPasskey ? (
+          <Way
+            icon={Fingerprint}
+            title={t('security.vault.choosePasskey')}
+            hint={t('security.vault.choosePasskeyHint')}
+            disabled={busy}
+            onAdd={() => setEnrollOpen(true)}
+          />
+        ) : null}
+        {biometricSupported && !vault.hasBiometric ? (
+          <Way
+            icon={ScanFace}
+            title={t('security.vault.chooseBiometric')}
+            // Touch ID is on show before it can be added, with the reason in
+            // place of a dead button.
+            hint={
+              vault.enrolled
+                ? t('security.vault.chooseBiometricHint')
+                : t('settings.security.biometricNeedsVault')
+            }
+            disabled={busy || !vault.enrolled}
+            onAdd={() => setEnrollOpen(true)}
+          />
+        ) : null}
+      </ul>
+
+      {error ? (
+        <SettingsNote icon={TriangleAlert} tone="bad">
+          {error}
+        </SettingsNote>
+      ) : null}
+      <SettingsNote icon={TriangleAlert} tone="caution">
+        {t('settings.security.vaultNoRecovery')}
+      </SettingsNote>
+      <SettingsNote icon={Info} className="mt-2">
+        <VaultCeiling className="space-y-2 [&_p]:text-[13.5px] [&_p]:leading-[1.42]" />
+      </SettingsNote>
 
       <VaultEnrollmentDialog open={enrollOpen} onOpenChange={setEnrollOpen} />
       <VaultUnlockDialog
         open={unlockOpen}
         onOpenChange={setUnlockOpen}
         // Unlocking to finish a migration should finish it, not hand the user
-        // back to the same amber line they just acted on.
+        // back to the same warning they just acted on.
         onUnlocked={() => {
           // The proof just landed, so whatever was refused for wanting one
           // runs now. Ahead of the migration branch: an explicit action the
-          // user already asked for outranks the amber line.
+          // user already asked for outranks the warning.
           const resume = pendingAdmin.current
           pendingAdmin.current = null
           if (resume) {
@@ -723,64 +696,56 @@ function VaultCard() {
         }}
       />
       <DisableVaultDialog open={disableOpen} onOpenChange={setDisableOpen} />
-    </section>
+    </SettingsBlock>
   )
 }
 
+const PROTECTOR_ICONS = {
+  passkey: Fingerprint,
+  biometric: ScanFace,
+  password: KeyRound,
+} as const
+
 /**
- * One row of the "ways to unlock" list that is NOT an enrolled protector:
- * either addable (dashed border, its own Add) or visible-but-out-of-reach
- * (dimmed, the reason written where the button would be). Distinct from the
- * enrolled rows' solid border on purpose — present and possible are
- * different states and should read differently at a glance.
+ * A way in that is not there yet: one press adds it, or it says why it cannot
+ * be added. On the page's plain card where an enrolled one is a solid block,
+ * because present and possible should read differently at a glance.
  */
-function MethodRow({
+function Way({
   icon: Icon,
   title,
   hint,
-  muted,
-  action,
+  disabled,
+  onAdd,
 }: {
   icon: typeof KeyRound
   title: string
   hint: string
-  muted?: boolean
-  action: React.ReactNode
-}) {
-  return (
-    <li
-      className={`flex items-center gap-3 rounded-lg border border-dashed px-3 py-2 ${
-        muted ? 'opacity-60' : ''
-      }`}
-    >
-      <Icon className="size-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm">{title}</span>
-        <span className="block text-xs text-muted-foreground">{hint}</span>
-      </span>
-      {action}
-    </li>
-  )
-}
-
-function AddMethodButton({
-  disabled,
-  onClick,
-}: {
   disabled: boolean
-  onClick: () => void
+  onAdd: () => void
 }) {
-  const { t } = useTranslation()
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="shrink-0"
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {t('common.add')}
-    </Button>
+    <li className="flex">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onAdd}
+        className="flex min-h-28 w-full cursor-pointer flex-col justify-between gap-4 rounded-board bg-card px-4 pt-3.5 pb-[15px] text-left transition-[translate] duration-150 outline-hidden hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+      >
+        <span className="flex w-full items-start justify-between">
+          <Icon aria-hidden className="size-6" />
+          <Plus aria-hidden className="size-[22px]" strokeWidth={2.5} />
+        </span>
+        <span>
+          <b className="block font-display text-lg leading-[1.1] font-semibold tracking-[-0.035em]">
+            {title}
+          </b>
+          <span className="mt-1 block text-[13.5px] leading-[1.36] text-pretty text-muted-foreground">
+            {hint}
+          </span>
+        </span>
+      </button>
+    </li>
   )
 }
 
@@ -867,11 +832,13 @@ function DisableVaultDialog({
           </DialogDescription>
         </DialogHeader>
         {!vault.unlocked && (
-          <p className="text-destructive text-xs">
+          <p className="text-[13.5px] font-medium text-destructive">
             {t('security.vault.sealed')}
           </p>
         )}
-        {error && <p className="text-destructive text-xs">{error}</p>}
+        {error && (
+          <p className="text-[13.5px] font-medium text-destructive">{error}</p>
+        )}
         <DialogFooter>
           <Button
             variant="outline"
@@ -917,24 +884,29 @@ function FinePrint() {
   const vault = useVaultState()
 
   return (
-    <section className="space-y-1.5 px-1 pb-2 text-xs text-muted-foreground">
-      <h3 className="text-sm font-medium text-foreground">
-        {t('settings.security.protectsTitle')}
-      </h3>
-      {!vault.enrolled && <p>{t('settings.security.protectsBody')}</p>}
-      <p>{t('settings.security.protectsBots')}</p>
-      <p>{t('settings.security.vaultSharedBackoff')}</p>
-      <p>
-        {isStandalone
-          ? t('settings.security.protectsDesktop')
-          : t('settings.security.protectsBrowser')}
-      </p>
-      <p>{t('settings.security.vaultCliNote')}</p>
-    </section>
+    <SettingsSay className="grid gap-x-[26px] gap-y-4 @[640px]/set:grid-cols-2">
+      <div className="space-y-3 text-[14.5px] leading-[1.4] font-semibold">
+        <h3 className="font-display text-[30px] leading-[0.96] font-bold tracking-[-0.055em] text-balance">
+          {t('settings.security.protectsTitle')}
+        </h3>
+        <p>{t('settings.security.noRecoveryWarning')}</p>
+        <p>{t('settings.security.protectsBots')}</p>
+      </div>
+      <div className="space-y-3 text-sm leading-[1.45]">
+        {vault.enrolled ? null : <p>{t('settings.security.protectsBody')}</p>}
+        <p>{t('settings.security.vaultSharedBackoff')}</p>
+        <p>
+          {isStandalone
+            ? t('settings.security.protectsDesktop')
+            : t('settings.security.protectsBrowser')}
+        </p>
+        <p>{t('settings.security.vaultCliNote')}</p>
+      </div>
+    </SettingsSay>
   )
 }
 
-/** The hard lock, as the second row of the actions card. */
+/** The lock that also seals the keys. */
 function HardLockRow() {
   const { t } = useTranslation()
   const vault = useVaultState()
@@ -942,29 +914,18 @@ function HardLockRow() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h3 className="text-sm font-medium">
-            {t('settings.security.hardLockTitle')}
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('settings.security.hardLockDescription')}
-          </p>
-        </div>
-        <Button
-          size="sm"
-          variant="outline"
+      <SettingsRow
+        title={t('settings.security.hardLockTitle')}
+        description={t('settings.security.hardLockWarning')}
+      >
+        <SettingsButton
           disabled={!vault.enrolled || !vault.unlocked}
           onClick={() => setConfirmOpen(true)}
         >
           <ShieldOff className="size-4" />
           {t('settings.security.hardLockButton')}
-        </Button>
-      </div>
-      <p className="mt-3 flex items-start gap-1.5 text-xs text-caution">
-        <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-        <span>{t('settings.security.hardLockWarning')}</span>
-      </p>
+        </SettingsButton>
+      </SettingsRow>
       <HardLockConfirmDialog open={confirmOpen} onOpenChange={setConfirmOpen} />
     </>
   )
@@ -1020,6 +981,7 @@ export function HardLockConfirmDialog({
 }
 
 function TriggerRow({
+  id,
   label,
   hint,
   checked,
@@ -1027,6 +989,7 @@ function TriggerRow({
   onCheckedChange,
   children,
 }: {
+  id: string
   label: string
   hint: string
   checked: boolean
@@ -1035,30 +998,27 @@ function TriggerRow({
   children?: React.ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="min-w-0">
-        <Label className="text-sm font-medium">{label}</Label>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        {children}
-        <Switch
-          checked={checked}
-          disabled={disabled}
-          onCheckedChange={onCheckedChange}
-        />
-      </div>
-    </div>
+    <SettingsRow title={label} description={hint} labelFor={`lock-${id}`}>
+      {children}
+      <Switch
+        id={`lock-${id}`}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onCheckedChange}
+      />
+    </SettingsRow>
   )
 }
 
 function MinutesSelect({
+  label,
   value,
   options,
   disabled,
   format,
   onChange,
 }: {
+  label: string
   value: number
   options: ReadonlyArray<number>
   disabled: boolean
@@ -1068,7 +1028,7 @@ function MinutesSelect({
   return (
     <Select
       value={String(value)}
-      // items gives the closed trigger the formatted label — without it Base
+      // items gives the closed trigger the formatted label: without it Base
       // UI renders the bare value ("15" instead of "15 minutes").
       items={Object.fromEntries(
         options.map((minutes) => [String(minutes), format(minutes)]),
@@ -1078,7 +1038,10 @@ function MinutesSelect({
         if (next !== null) onChange(Number(next))
       }}
     >
-      <SelectTrigger className="w-[136px]" size="sm">
+      <SelectTrigger
+        aria-label={label}
+        className="h-9 min-w-[130px] rounded-[10px] bg-card"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -1189,10 +1152,9 @@ function SetPasswordDialog({
                 ? t('settings.security.currentPassword')
                 : t('settings.security.newPassword')}
             </Label>
-            <Input
+            <SecretInput
               autoFocus
               id="pairlens-new-lock-password"
-              type="password"
               autoComplete={
                 reuseVaultPassword ? 'current-password' : 'new-password'
               }
@@ -1200,7 +1162,7 @@ function SetPasswordDialog({
               onChange={(event) => setPassword(event.target.value)}
             />
             {reuseVaultPassword && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13.5px] text-muted-foreground">
                 {t('security.vault.useExistingPassword')}
               </p>
             )}
@@ -1210,16 +1172,19 @@ function SetPasswordDialog({
               <Label htmlFor="pairlens-confirm-lock-password">
                 {t('settings.security.confirmPassword')}
               </Label>
-              <Input
+              <SecretInput
                 id="pairlens-confirm-lock-password"
-                type="password"
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(event) => setConfirm(event.target.value)}
               />
             </div>
           )}
-          {error && <p className="text-destructive text-xs">{error}</p>}
+          {error && (
+            <p className="text-[13.5px] font-medium text-destructive">
+              {error}
+            </p>
+          )}
           <DialogFooter>
             <Button
               type="button"
@@ -1359,10 +1324,9 @@ function ConfirmPasswordDialog({
             <Label htmlFor="pairlens-current-lock-password">
               {t('settings.security.currentPassword')}
             </Label>
-            <Input
+            <SecretInput
               autoFocus
               id="pairlens-current-lock-password"
-              type="password"
               autoComplete="current-password"
               value={current}
               onChange={(event) => setCurrent(event.target.value)}
@@ -1374,9 +1338,8 @@ function ConfirmPasswordDialog({
                 <Label htmlFor="pairlens-change-lock-password">
                   {t('settings.security.newPassword')}
                 </Label>
-                <Input
+                <SecretInput
                   id="pairlens-change-lock-password"
-                  type="password"
                   autoComplete="new-password"
                   value={next}
                   onChange={(event) => setNext(event.target.value)}
@@ -1386,9 +1349,8 @@ function ConfirmPasswordDialog({
                 <Label htmlFor="pairlens-change-lock-confirm">
                   {t('settings.security.confirmPassword')}
                 </Label>
-                <Input
+                <SecretInput
                   id="pairlens-change-lock-confirm"
-                  type="password"
                   autoComplete="new-password"
                   value={confirm}
                   onChange={(event) => setConfirm(event.target.value)}
@@ -1396,7 +1358,11 @@ function ConfirmPasswordDialog({
               </div>
             </>
           )}
-          {error && <p className="text-destructive text-xs">{error}</p>}
+          {error && (
+            <p className="text-[13.5px] font-medium text-destructive">
+              {error}
+            </p>
+          )}
           <DialogFooter>
             <Button
               type="button"

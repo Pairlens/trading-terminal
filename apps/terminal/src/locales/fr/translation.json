@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "Le coffre et l'écran de verrouillage partagent une même limite de tentatives : trop de mots de passe erronés retardent les deux.",
       "vaultCliNote": "L'outil en ligne de commande reçoit les clés API en arguments et ne lit jamais le coffre.",
       "hardLockTitle": "Verrouillage total",
-      "hardLockDescription": "Verrouille le coffre, pas seulement l'écran.",
       "hardLockButton": "Verrouillage total",
       "hardLockWarning": "Verrouille le coffre, pas seulement l'écran. Les bots en réel et les automatisations cessent de trader jusqu'au déverrouillage. Les bots en papier continuent.",
       "hardLockConfirmTitle": "Sceller votre coffre d'identifiants ?",

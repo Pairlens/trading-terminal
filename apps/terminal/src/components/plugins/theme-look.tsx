@@ -144,11 +144,81 @@ export function BoardInMiniature() {
   )
 }
 
-export type ThemeLook = {
+/** The rise of the 23rd and what came right before it, for the small one. */
+const SMALL_PLOT = CANDLES.slice(18, 40).reduce(
+  (paths, [open, high, low, close], i) => {
+    const x = 10 + i * 3.8
+    const y = (price: number) => 12 + (200 - price) * 0.31
+    const top = y(Math.max(open, close))
+    const body = Math.max(1.4, y(Math.min(open, close)) - top)
+    paths[close >= open ? 'up' : 'down'] +=
+      `M${x} ${top}h2.6v${body}h-2.6zM${x + 0.9} ${y(high)}h.8V${y(low)}h-.8z`
+    return paths
+  },
+  { up: '', down: '' },
+)
+
+/**
+ * The same board the size of a stamp, for picking a theme from a row of them.
+ * It wears whatever theme is on the element around it.
+ */
+export function BoardStamp({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 150 84"
+      aria-hidden
+      className={cn('block w-full', className)}
+    >
+      <rect width="150" height="84" className="fill-(--background)" />
+      <rect
+        x="5"
+        y="5"
+        width="94"
+        height="74"
+        rx="5"
+        className="fill-(--card)"
+      />
+      <rect
+        x="103"
+        y="5"
+        width="42"
+        height="74"
+        rx="5"
+        className="fill-(--card)"
+      />
+      <path d={SMALL_PLOT.up} className="fill-(--up)" />
+      <path d={SMALL_PLOT.down} className="fill-(--down)" />
+      {[24, 17, 28, 20, 25].map((width, i) => (
+        <rect
+          key={i}
+          x="109"
+          y={13 + i * 7}
+          width={width}
+          height="3"
+          rx="1.5"
+          className="fill-(--raised)"
+        />
+      ))}
+      <rect
+        x="109"
+        y="60"
+        width="30"
+        height="12"
+        rx="4"
+        className="fill-(--primary)"
+      />
+    </svg>
+  )
+}
+
+/** What a list of themes needs to know to be drawn. */
+type ThemeSource = Pick<RegistryPluginEntry, 'manifest'>
+
+export type ThemeLook<TEntry extends ThemeSource = RegistryPluginEntry> = {
   id: string
   name: string
   manifest?: PluginManifest
-  entry?: RegistryPluginEntry
+  entry?: TEntry
   definition: ThemeDefinition
 }
 
@@ -157,17 +227,17 @@ export type ThemeLook = {
  * ones somebody added. A theme only the registry has is not here, because
  * there is no palette to show until its code is on the device.
  */
-export function useThemeLooks(
-  entries: Array<RegistryPluginEntry>,
-): Array<ThemeLook> | null {
+export function useThemeLooks<TEntry extends ThemeSource>(
+  entries: Array<TEntry>,
+): Array<ThemeLook<TEntry>> | null {
   const { pluginManager, pluginStateVersion } = usePairlens()
-  const [looks, setLooks] = useState<Array<ThemeLook> | null>(null)
+  const [looks, setLooks] = useState<Array<ThemeLook<TEntry>> | null>(null)
 
   useEffect(() => {
     let current = true
     const load = async () => {
       const bundled = await loadBundledThemes()
-      const out: Array<ThemeLook> = []
+      const out: Array<ThemeLook<TEntry>> = []
       for (const { id, name, definition } of bundled) {
         const entry = entries.find((e) => e.manifest.id === id)
         // A deployment can leave the whole family out.

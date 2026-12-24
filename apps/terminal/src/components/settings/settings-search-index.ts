@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 
-import type { SettingsNavId } from '../user-settings-dialog'
+import type { SettingsNavId } from './settings-nav'
 import { hapticsAvailable } from '@/lib/haptics'
 
 /**
@@ -231,7 +231,7 @@ export const SETTINGS_SEARCH_INDEX: ReadonlyArray<SettingsSearchEntry> = [
   {
     section: 'security',
     titleKey: 'settings.security.hardLockTitle',
-    descriptionKey: 'settings.security.hardLockDescription',
+    descriptionKey: 'settings.security.hardLockWarning',
     keywords: ['hard lock', 'seal', 'vault', 'panic'],
   },
   // Privacy

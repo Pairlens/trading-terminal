@@ -52,7 +52,7 @@ import type { PredictionEventSummary } from '@pairlens/shared/instrument-types'
 import type { ShellEntries } from './lib/mobile-history'
 import type { AnyRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import type { SettingsNavId } from '@/components/user-settings-dialog'
+import type { SettingsNavId } from '@/components/settings/settings-nav'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 import { track } from '@/lib/analytics-events'
 

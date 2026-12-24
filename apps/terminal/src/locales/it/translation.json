@@ -1972,7 +1972,6 @@
       "vaultSharedBackoff": "La cassaforte e la schermata di blocco condividono un unico limite di tentativi, quindi troppe password sbagliate ritardano entrambe.",
       "vaultCliNote": "Lo strumento a riga di comando riceve le chiavi API come argomenti e non legge mai la cassaforte.",
       "hardLockTitle": "Blocco totale",
-      "hardLockDescription": "Blocca la cassaforte, non solo lo schermo.",
       "hardLockButton": "Blocco totale",
       "hardLockWarning": "Blocca la cassaforte, non solo lo schermo. I bot live e le automazioni smettono di operare finché non sblocchi. I bot in paper continuano.",
       "hardLockConfirmTitle": "Sigillare la cassaforte delle credenziali?",
