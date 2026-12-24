@@ -17,6 +17,11 @@ The kind of trading desk that usually costs thousands of dollars a year: free, p
 
 </div>
 
+> [!IMPORTANT]
+> **Before you trade with real money, check that your Pairlens is the official one.** The only official repository is [github.com/Pairlens/trading-terminal](https://github.com/Pairlens/trading-terminal). The official web terminal runs at [terminal.pairlens.finance](https://terminal.pairlens.finance), and the official desktop app comes from [pairlens.finance/install](https://pairlens.finance/install) or our [Releases page](https://github.com/Pairlens/trading-terminal/releases).
+>
+> Forks and modifications are welcome, under a name of their own. We don't review them, so make sure you trust whoever made one before you connect an exchange account or a wallet to it.
+
 ## Why Pairlens
 
 - **Every market on one desk.** Trade spot on OKX, Binance, Coinbase, Kraken, and 10 more exchanges, US equities through Alpaca, event contracts on Kalshi and Polymarket, NFT collections on OpenSea, and on-chain DEXs across Solana, Ethereum, Base, Arbitrum, BNB Chain, and Polygon, side by side in the same interface.
