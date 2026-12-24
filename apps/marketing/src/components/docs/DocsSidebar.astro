@@ -24,27 +24,29 @@ const groups = nav.map(({ items, ...group }) => {
 ---
 
 <nav id="docs-pages" class="docs-pages" aria-label="All pages">
-  {
-    groups.map(({ label, hue: tint, open, pages }) => (
-      <details class="docs-group" open={open}>
-        <summary class={hue(tint)}>
-          <span>{label}</span>
-          <span>{pages.length}</span>
-        </summary>
-        <ul>
-          {pages.map(({ id, title, href, child }) => (
-            <li>
-              <a
-                class:list={[child && 'docs-child']}
-                href={href}
-                aria-current={id === currentId ? 'page' : undefined}
-              >
-                {title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
-    ))
-  }
+  <div>
+    {
+      groups.map(({ label, hue: tint, open, pages }) => (
+        <details class="docs-group" open={open}>
+          <summary class={hue(tint)}>
+            <span>{label}</span>
+            <span>{pages.length}</span>
+          </summary>
+          <ul class={hue(tint)}>
+            {pages.map(({ id, title, href, child }, index) => (
+              <li style={`--nth: ${Math.min(index, 12)}`}>
+                <a
+                  class:list={[child && 'docs-child']}
+                  href={href}
+                  aria-current={id === currentId ? 'page' : undefined}
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+  </div>
 </nav>

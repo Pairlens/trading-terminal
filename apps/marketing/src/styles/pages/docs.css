@@ -265,6 +265,14 @@
     border-radius: 18px;
     background: var(--card);
     box-shadow: 0 0 0 3px var(--foreground);
+    transform-origin: 0 0;
+    transition:
+      opacity var(--time-press),
+      transform var(--time-switch) var(--ease-settle);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.96);
+    }
   }
   .docs-hits > p {
     margin: 8px 14px 6px;
@@ -310,9 +318,20 @@
     font: var(--type-control);
     cursor: pointer;
   }
-  .docs-list-button[aria-expanded='false'] > :last-child,
+  /* Both words have the same place, and one pushes the other out. */
+  .docs-list-button > span {
+    grid-area: 1 / 1;
+    transition:
+      transform var(--time-switch) var(--ease-settle),
+      visibility var(--time-switch);
+  }
+  .docs-list-button[aria-expanded='false'] > :last-child {
+    visibility: hidden;
+    transform: translateY(52px);
+  }
   .docs-list-button[aria-expanded='true'] > :first-child {
-    display: none;
+    visibility: hidden;
+    transform: translateY(-52px);
   }
 
   .docs-pages {
@@ -323,8 +342,18 @@
     overscroll-behavior: contain;
     scrollbar-width: none;
   }
+  /* On a new page it is put back as the reader left it, and that is not a
+     movement. */
+  .docs-pages[data-still] :is(li, a, summary),
+  .docs-pages[data-still] .docs-group::details-content {
+    transition: none;
+  }
   .docs-group {
     margin-bottom: 6px;
+  }
+  .docs-group :is(li, a),
+  .docs-group a::before {
+    --hue: inherit;
   }
   .docs-group summary {
     display: flex;
@@ -338,9 +367,16 @@
     letter-spacing: -0.04em;
     list-style: none;
     cursor: pointer;
+    transition:
+      background-color var(--time-switch) var(--ease-settle),
+      color var(--time-move),
+      transform var(--time-press);
   }
   .docs-group summary::-webkit-details-marker {
     display: none;
+  }
+  .docs-group summary:active {
+    transform: translateY(var(--press));
   }
   .docs-group summary > :last-child {
     font: 600 15px var(--font-text);
@@ -350,12 +386,46 @@
     background: var(--hue);
     color: var(--ink);
   }
+  /* The names come out from under their heading, one after the other. */
+  .docs-group::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows var(--time-open) var(--ease-settle),
+      content-visibility var(--time-open) allow-discrete;
+  }
+  .docs-group[open]::details-content {
+    grid-template-rows: 1fr;
+  }
   .docs-group ul {
+    min-height: 0;
     margin: 0;
-    padding: 6px 0 12px;
+    padding: 0;
     list-style: none;
+    overflow: hidden;
+  }
+  .docs-group li {
+    opacity: 0;
+    transform: translateY(-26px);
+    transition:
+      opacity var(--time-press),
+      transform var(--time-switch) var(--ease-settle);
+  }
+  .docs-group[open] li {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--time-move), var(--time-open);
+    transition-delay: calc(var(--nth) * 0.022s);
+  }
+  .docs-group li:first-child {
+    padding-top: 6px;
+  }
+  .docs-group li:last-child {
+    padding-bottom: 12px;
   }
   .docs-group a {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
     min-height: 44px;
@@ -364,19 +434,53 @@
     color: inherit;
     font: 600 17px / 1.2 var(--font-text);
     text-decoration: none;
+    transition: transform var(--time-press);
   }
   .docs-group a.docs-child {
     padding-left: 34px;
     font-weight: 400;
   }
-  .docs-group a:hover,
+  /* The block a name stands on: under the pointer in the colour of its group,
+     and solid for the page that is open. scripts/docs-turn.ts moves it. */
+  .docs-group a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--hue);
+    opacity: 0;
+    transform: scale(0.94, 0.7);
+    transition:
+      opacity var(--time-press),
+      transform var(--time-move) var(--ease-settle);
+  }
+  .docs-group a[aria-current] {
+    color: var(--solid-foreground);
+  }
+  .docs-group a[aria-current]::before {
+    background: var(--solid);
+    opacity: 1;
+    transform: none;
+  }
+  .docs-group a:not([aria-current]):active {
+    transform: translateY(var(--press));
+  }
+  @media (hover: hover) {
+    .docs-group:not([open]) summary:hover {
+      background: color-mix(in oklab, var(--hue) 45%, var(--well));
+    }
+    .docs-group a:not([aria-current]):hover {
+      color: var(--ink);
+    }
+    .docs-group a:not([aria-current]):hover::before {
+      opacity: 1;
+      transform: none;
+    }
+  }
   .docs-toc a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-  .docs-group a[aria-current] {
-    background: var(--solid);
-    color: var(--solid-foreground);
   }
 
   .docs-aside {
@@ -1081,10 +1185,28 @@
       display: none;
     }
     .docs-list-button {
-      display: flex;
+      display: inline-grid;
+      overflow: clip;
+    }
+    .docs-pages {
+      display: grid;
+      grid-template-rows: 1fr;
+      padding-bottom: 0;
+      overflow: visible;
+      transition:
+        grid-template-rows var(--time-open) var(--ease-settle),
+        visibility var(--time-open);
+    }
+    .docs-pages > div {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .docs-pages > div > :last-child {
+      margin-bottom: 24px;
     }
     .docs-list-button[aria-expanded='false'] + .docs-pages {
-      display: none;
+      grid-template-rows: 0fr;
+      visibility: hidden;
     }
 
     .docs-prose :is(h2, h3, h4) {
@@ -1145,6 +1267,12 @@
   @media (prefers-reduced-motion: reduce) {
     .docs-dock-row,
     .docs-dock-lead,
+    .docs-list-button > span,
+    .docs-pages,
+    .docs-hits,
+    .docs-group ::before,
+    .docs-group :is(summary, li, a),
+    .docs-group::details-content,
     .docs-agent,
     .docs-agent img,
     .docs-screen > span,

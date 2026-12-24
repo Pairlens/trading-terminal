@@ -319,7 +319,12 @@ export function moveBar({ place, mark }: Bar, y: number, height: number): Bar {
  * movement is in frame.css. */
 export const bar: Behavior = (element) => {
   let now: Bar = { place: 'flow', mark: 0 }
-  let jumped = false
+  // On the way to a section. It ends when the page has stood still for a bit.
+  let jump: ReturnType<typeof setTimeout> | undefined
+  const jumping = () => {
+    clearTimeout(jump)
+    jump = setTimeout(() => (jump = undefined), 300)
+  }
 
   const move = (next: Bar) => {
     now = next
@@ -339,16 +344,16 @@ export const bar: Behavior = (element) => {
       if (now.place !== 'flow' || !sheet || sheet.bottom > 0) return
       menu.removeAttribute('open')
     }
-    if (!jumped || y <= height) move(moveBar(now, y, height))
+    if (jump) jumping()
+    if (!jump || y <= height) move(moveBar(now, y, height))
     // A link to a section scrolls too, and the bar would cover its heading.
     else move({ place: now.place === 'flow' ? 'away' : 'out', mark: y })
-    jumped = false
   }
   const click = ({ target }: Event) => {
     const link = (target as Element).closest?.<HTMLAnchorElement>(
       'a[href*="#"]',
     )
-    if (link?.pathname === location.pathname) jumped = true
+    if (link?.pathname === location.pathname) jumping()
   }
   // Somebody who comes back to it with the keyboard has to see it.
   const focus = () => {
@@ -361,9 +366,52 @@ export const bar: Behavior = (element) => {
   document.addEventListener('click', click)
   element.addEventListener('focusin', focus)
   return () => {
+    clearTimeout(jump)
     removeEventListener('scroll', follow)
     document.removeEventListener('click', click)
     element.removeEventListener('focusin', focus)
+  }
+}
+
+/** The links of the top bar. One pill follows the pointer from link to link and
+ * takes the colour of the page each one opens, its `--hue`. The page the reader
+ * is on has a pill of its own, so there it steps aside. */
+export const links: Behavior = (element) => {
+  const pill = document.createElement('span')
+  pill.className = 'pds-header-pill'
+  pill.setAttribute('aria-hidden', 'true')
+  element.append(pill)
+  element.setAttribute('data-pill', '')
+
+  const leave = () => pill.removeAttribute('data-on')
+  const follow = ({ target, pointerType }: PointerEvent) => {
+    if (pointerType === 'touch') return
+    const link = (target as Element).closest('a')
+    // The gap between two links belongs to the one that was left.
+    if (!link) return
+    if (link.hasAttribute('aria-current')) return leave()
+    // It appears where the pointer is, and only from there on it travels.
+    const arrives = !pill.hasAttribute('data-on')
+    pill.toggleAttribute('data-still', arrives)
+    pill.style.width = `${link.offsetWidth}px`
+    pill.style.translate = `${link.offsetLeft}px ${link.offsetTop}px`
+    pill.style.setProperty(
+      '--hue',
+      getComputedStyle(link).getPropertyValue('--hue'),
+    )
+    if (arrives) {
+      void pill.offsetWidth
+      pill.removeAttribute('data-still')
+    }
+    pill.setAttribute('data-on', '')
+  }
+  element.addEventListener('pointerover', follow)
+  element.addEventListener('pointerleave', leave)
+  return () => {
+    element.removeEventListener('pointerover', follow)
+    element.removeEventListener('pointerleave', leave)
+    element.removeAttribute('data-pill')
+    pill.remove()
   }
 }
 
@@ -599,7 +647,16 @@ function openMarket(element: HTMLElement): Stop {
   }
 }
 
-const BEHAVIORS = { columns, receipt, sticker, copy, bar, menu, logo } as const
+const BEHAVIORS = {
+  columns,
+  receipt,
+  sticker,
+  copy,
+  bar,
+  links,
+  menu,
+  logo,
+} as const
 export type BehaviorName = keyof typeof BEHAVIORS
 
 const running = new WeakMap<Element, Stop>()

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // What the docs layout does without React: the list of pages on a phone, the
 // lights, a link to every heading, and which section is being read.
+import { reducedMotion } from '@pairlens/design-system/behaviors'
+import { OPENING, SOME, keepInSight } from './docs-turn'
 import { LIGHTS_KEY } from '@/lib/lights'
 
 document.addEventListener('click', ({ target }) => {
@@ -10,7 +12,15 @@ document.addEventListener('click', ({ target }) => {
   const list = target.closest('[data-docs-nav-toggle]')
   if (list) {
     const open = list.getAttribute('aria-expanded') === 'true'
+    keepInSight(document.querySelector('.docs-pages > div'))
     list.setAttribute('aria-expanded', String(!open))
+    return
+  }
+
+  const group = target.closest('.docs-group > summary')?.parentElement
+  if (group instanceof HTMLDetailsElement) {
+    keepInSight(group.querySelector('ul'))
+    if (!group.open) requestAnimationFrame(() => followOpening(group))
     return
   }
 
@@ -71,7 +81,49 @@ function showCurrentPage() {
   const pages = document.getElementById('docs-pages')
   const current = pages?.querySelector<HTMLElement>('[aria-current="page"]')
   if (!pages || !current) return
-  pages.scrollTop = current.offsetTop - pages.clientHeight / 3
+  const top = topIn(pages, current) - pages.scrollTop
+  if (top >= 0 && top + current.offsetHeight <= pages.clientHeight) return
+  pages.scrollTo({
+    top: pages.scrollTop + top - pages.clientHeight / 3,
+    // From one article to another the list is where the reader left it.
+    behavior: pages.scrollTop > 0 && !reducedMotion() ? 'smooth' : 'instant',
+  })
+}
+
+/** Where something is in the list, from the top of its first name. */
+function topIn(pages: HTMLElement, element: HTMLElement): number {
+  let top = 0
+  for (
+    let at: Element | null = element;
+    at instanceof HTMLElement && at !== pages;
+    at = at.offsetParent
+  )
+    top += at.offsetTop
+  return top
+}
+
+/** The height of a heading in the list. */
+const HEADING = 52
+
+/** A section that opens at the end of the list would open out of sight. The
+ * list goes up with it until some of its names can be seen, and no further: the
+ * heading stays under the pointer if it can. */
+function followOpening(group: HTMLDetailsElement) {
+  const pages = document.getElementById('docs-pages')
+  if (!pages) return
+  const from = pages.scrollTop
+  const until = performance.now() + OPENING
+  let last = from
+  const step = () => {
+    // The reader is scrolling, or has closed it again.
+    if (!group.open || Math.abs(pages.scrollTop - last) > 2) return
+    const names = group.offsetHeight - HEADING
+    const end = topIn(pages, group) + HEADING + Math.min(names, SOME)
+    pages.scrollTop = Math.max(from, end - pages.clientHeight)
+    last = pages.scrollTop
+    if (performance.now() < until) requestAnimationFrame(step)
+  }
+  step()
 }
 
 let watcher: IntersectionObserver | undefined
