@@ -140,7 +140,7 @@ const BARE_NUMBER =
   'w-full min-w-0 flex-1 border-0 bg-transparent p-0 font-display font-semibold tabular-nums outline-hidden [appearance:textfield] placeholder:text-muted-foreground/60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
 
 const WELL =
-  'block rounded-[12px] bg-well transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring'
+  'block rounded-[12px] bg-well transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-inset'
 
 export function AmountWell({
   label,

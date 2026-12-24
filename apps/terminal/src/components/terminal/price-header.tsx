@@ -194,7 +194,7 @@ function NameOrNothing({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-[38px] min-w-0 flex-wrap overflow-hidden">
       <span aria-hidden className="h-full w-px" />
-      <div className="min-w-14 max-w-[calc(100%-1px)] flex-1 self-center leading-tight">
+      <div className="min-w-[72px] max-w-[calc(100%-1px)] flex-1 self-center leading-tight">
         {children}
       </div>
     </div>

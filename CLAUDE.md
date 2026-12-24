@@ -519,9 +519,9 @@ The rules for the look are in `packages/design-system/docs/` (`look.md`, `words.
 | A number you drag                                                | `chrome/use-scrub.ts`; typed numbers go through `lib/read-number.ts`, which reads "46.000" the way the language does |
 | Settings, dialog and phone alike                                 | `settings/settings-kit.tsx` (measures its container, not the window) |
 | Workflows and notification flows                                 | `components/flow/`: one editor, one canvas, undo for every change whoever made it |
-| Toasts                                                           | `components/messages/` over `lib/messages`: never `sonner`          |
+| Toasts                                                           | `components/messages/` over `lib/messages`: never `sonner`. A refused order goes through `orderTrouble`, which reads the venue's JSON into a sentence (`refusal-reason.ts`) |
 | A first-time hint on a page                                      | `components/onboarding/section-tours.ts`, placed by `tip-place.ts`  |
-| A big line that has to fit                                       | `lib/fit-title.ts`                                                  |
+| A big line that has to fit                                        | `lib/fit-title.ts`; line heights per writing system are in `lib/writing-systems.css` |
 
 The canvas in `components/flow/` is the one well at page scale, and its steps are the one place that keeps an outline: a step is a real object. Its dot grid goes through `canvas-dot-grid.tsx`, because xyflow scales the dot with the zoom and it vanished below 0.8.
 

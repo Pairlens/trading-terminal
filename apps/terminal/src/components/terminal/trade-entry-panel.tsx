@@ -96,7 +96,7 @@ import {
   usePredictionOutcome,
 } from '@/stores/prediction-directory-store'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
-import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 
 import { useMarketData } from '@/lib/market-data-provider'
 import {
@@ -792,13 +792,16 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       orderType === 'workflow'
         ? t(hold ? 'terminal.trade.holdToRun' : 'terminal.trade.clickToRun')
         : t(hold ? 'terminal.trade.holdToPlace' : 'terminal.trade.clickToPlace')
+    // Whose money it is depends on the account, so say nothing before one is
+    // picked: "no real money" under a live balance would be a wrong promise.
+    if (!hasAccount) return gesture
     return t('terminal.trade.gestureAndMoney', {
       gesture,
       money: isLiveOrder
         ? t('terminal.trade.realMoneyOn', { venue: exchangeLabel })
         : t('terminal.trade.noRealMoney'),
     })
-  }, [confirmMode, orderType, isLiveOrder, exchangeLabel, t])
+  }, [confirmMode, orderType, hasAccount, isLiveOrder, exchangeLabel, t])
 
   // ── What the amount means ──
   const typedAmount = Number(size)
@@ -1598,13 +1601,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
 
   const body = (
     <div className="flex shrink-0 flex-col">
-      <PaneHeaderSlot>
-        {hasAccount
-          ? isLiveOrder
-            ? t('accounts.live')
-            : t('accounts.paper')
-          : null}
-      </PaneHeaderSlot>
+      {hasAccount && (
+        <PaneHeaderMetric>
+          {isLiveOrder ? t('accounts.live') : t('accounts.paper')}
+        </PaneHeaderMetric>
+      )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2 pt-2 pb-1">
         {/* Wallet status. The "nothing connected here" case belongs to the
             connect gate below — what's left is a vault that can't be read, and

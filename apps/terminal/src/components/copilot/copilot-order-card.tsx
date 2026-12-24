@@ -13,6 +13,7 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { track } from '@/lib/analytics-events'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
+import { refusalReason } from '@/lib/messages/refusal-reason'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 import {
   PROPOSAL_FRESHNESS_MS,
@@ -74,6 +75,9 @@ const CopilotOrderActionsContext = createContext<CopilotOrderActions | null>(
 )
 
 export const CopilotOrderActionsProvider = CopilotOrderActionsContext.Provider
+
+const reasonOf = (outcome: OrderOutcome) =>
+  outcome.error === undefined ? undefined : refusalReason(outcome.error)
 
 export function useCopilotOrderActions(): CopilotOrderActions | null {
   return useContext(CopilotOrderActionsContext)
@@ -247,7 +251,7 @@ export function CopilotPlaceOrderCard({
                 ? isLive
                   ? t('copilot.orderPlaced')
                   : t('copilot.orderPlacedPaper')
-                : (outcome.error ?? t('terminal.trade.orderFailed'))}
+                : (reasonOf(outcome) ?? t('terminal.trade.orderFailed'))}
               {outcome.success && outcome.orderId ? (
                 <span className="block truncate font-mono text-[12px] font-normal text-muted-foreground">
                   {outcome.orderId}
@@ -344,7 +348,7 @@ export function CopilotPlaceOrderCard({
               role="alert"
               className="mt-2 text-[13px] leading-snug font-semibold break-words"
             >
-              {outcome.error ?? t('terminal.trade.orderFailed')}
+              {reasonOf(outcome) ?? t('terminal.trade.orderFailed')}
             </p>
           ) : null}
         </div>
@@ -407,7 +411,7 @@ export function CopilotCancelOrderCard({
           ) : null}
           {outcome.success
             ? t('copilot.cancelled')
-            : (outcome.error ?? t('copilot.cancelFailed'))}
+            : (reasonOf(outcome) ?? t('copilot.cancelFailed'))}
         </p>
       ) : (
         <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">

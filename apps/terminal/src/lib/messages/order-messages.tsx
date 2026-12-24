@@ -13,6 +13,7 @@ import { OctagonX } from 'lucide-react'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 
 import { hush, say } from './messages-store'
+import { refusalReason } from './refusal-reason'
 import type { MessageAction } from './messages-store'
 import type { ReactNode } from 'react'
 import type { OrderEvent } from '@/stores/order-events-store'
@@ -44,7 +45,9 @@ export function orderTrouble(
       look: 'need',
       icon: OctagonX,
       title,
-      detail: reason || undefined,
+      detail:
+        (typeof reason === 'string' ? refusalReason(reason) : reason) ||
+        undefined,
       needsYou: true,
       stays: true,
       actions,
