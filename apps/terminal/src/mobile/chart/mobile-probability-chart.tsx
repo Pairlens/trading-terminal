@@ -10,11 +10,9 @@
  * this is a sibling rather than the desktop component with a `compact` prop.
  *
  * The desktop puts its legend across the top, over a chart that is already
- * 700px wide. At 402px that legend is the whole chart. So here it goes UNDER
- * the plot as one horizontally-scrolling row, the spans go under that in a
- * band the drawing toolbar vacates, and the plot takes whatever is left after
- * the price readout and the event strip have had their fixed slice off the
- * top.
+ * 700px wide. At 402px that legend is the whole chart. So here it goes under
+ * the plot, as one row of outcomes to scroll through, with the spans under it
+ * where the drawing tools stand on a candle chart.
  *
  * Three phone-specific decisions.
  *
@@ -58,7 +56,7 @@ import {
 
 import { cn } from '@pairlens/ui'
 import { PRESS } from '../primitives/press'
-import { useMobileFocus } from '../mobile-focus-context'
+import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
 import type {
   ChartedRunner,
   PredictionWindowId,
@@ -106,21 +104,6 @@ import {
 } from '@/lib/predictions/chart-view'
 import { formatPredictionPrice } from '@/lib/format-price'
 
-/**
- * Where the plot starts, in px from the chart top.
- *
- * It clears the hero price readout and the event strip below it, both of which
- * are positioned by constants rather than measured (see the strip's own
- * `STRIP_TOP_PX`, and the reason it gives). A fourth constant in the same
- * column is better than a measurement that reflows a frame after the data
- * lands.
- */
-const PLOT_TOP_PX = 142
-
-/** The legend row and the span row, both fixed so the plot never resizes. */
-const LEGEND_HEIGHT_PX = 34
-const SPANS_HEIGHT_PX = 46
-
 /** Y ticks. Five on a 402px screen is one every 50px, which is readable. */
 const Y_TICKS = [0, 0.25, 0.5, 0.75, 1]
 
@@ -136,6 +119,7 @@ export default memo(function MobileProbabilityChart({
   onEventless: (missing: boolean) => void
 }) {
   const { focusedPair, focusedVenue } = useMobileFocus()
+  const { pushOverlay } = useMobileActions()
   const context = usePredictionEventContext(focusedPair, focusedVenue)
 
   // Only once the lookup has settled: reporting mid-flight would bounce the
@@ -210,6 +194,16 @@ export default memo(function MobileProbabilityChart({
     )
   }, [])
 
+  const { event, venue, venueLabel } = context
+  const openLadder = useCallback(() => {
+    if (!event) return
+    track('mobile_prediction_surface_opened', {
+      surface: 'ladder',
+      source: 'chart_strip',
+    })
+    pushOverlay({ kind: 'predictionLadder', event, venue, venueLabel })
+  }, [event, pushOverlay, venue, venueLabel])
+
   const selectView = useCallback(
     (id: PredictionChartView) => {
       haptic('selection')
@@ -240,10 +234,8 @@ export default memo(function MobileProbabilityChart({
           re-runs this component. The phone's render rule in one import. */}
       <LivePriceSampler onSample={setLive} />
 
-      <div className="shrink-0" style={{ height: PLOT_TOP_PX }} />
-
       <div
-        className="min-h-0 flex-1 pl-1 pr-2"
+        className="min-h-0 flex-1"
         // The plot scrubs on drag. Without this the browser claims the gesture
         // and the crosshair never sees a move past the first few pixels.
         style={{ touchAction: 'none' }}
@@ -253,7 +245,7 @@ export default memo(function MobileProbabilityChart({
             <ComposedChart
               accessibilityLayer={false}
               data={bands ? bands.rows : rows}
-              margin={{ top: 4, right: 2, bottom: 0, left: 0 }}
+              margin={{ top: 8, right: 14, bottom: 0, left: 0 }}
             >
               {/* One gradient per band, mapped to that band's own box, at the
                   same stops the desktop uses. See `lib/predictions/band-paint`. */}
@@ -306,8 +298,7 @@ export default memo(function MobileProbabilityChart({
               )}
               <CartesianGrid
                 stroke="var(--border)"
-                strokeDasharray="2 4"
-                strokeOpacity={0.45}
+                strokeOpacity={0.6}
                 vertical={false}
               />
               {/* Even odds, and only where it is a level: in the stacked
@@ -325,7 +316,11 @@ export default memo(function MobileProbabilityChart({
                 domain={['dataMin', 'dataMax']}
                 minTickGap={40}
                 scale="time"
-                tick={{ fontSize: 9, fill: 'var(--muted-foreground)' }}
+                tick={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11,
+                  fill: 'var(--muted-foreground)',
+                }}
                 tickFormatter={(value: number) => formatAxisTime(value, span)}
                 tickLine={false}
                 ticks={ticks}
@@ -338,11 +333,19 @@ export default memo(function MobileProbabilityChart({
               <YAxis
                 axisLine={false}
                 domain={[0, bands ? bands.max : 1]}
-                tick={{ fontSize: 9, fill: 'var(--muted-foreground)' }}
+                // Inside the plot: a column for five labels is an eighth of
+                // the screen.
+                mirror
+                tick={{
+                  dy: -8,
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11,
+                  fill: 'var(--muted-foreground)',
+                }}
                 tickFormatter={(value: number) => `${Math.round(value * 100)}%`}
                 tickLine={false}
                 ticks={Y_TICKS}
-                width={28}
+                width={44}
               />
               <Tooltip
                 content={
@@ -394,7 +397,8 @@ export default memo(function MobileProbabilityChart({
                       dot={false}
                       isAnimationActive={false}
                       stroke={runner.color}
-                      strokeWidth={runner.active ? 2.25 : 1.4}
+                      strokeLinejoin="round"
+                      strokeWidth={runner.active ? 3 : 1.75}
                       type="monotone"
                     />
                   ))}
@@ -428,9 +432,10 @@ export default memo(function MobileProbabilityChart({
       </div>
 
       <Legend
+        field={context.runners.length}
         hidden={hidden}
-        hiddenRunners={series.hidden}
         latest={latest}
+        onLadder={context.event ? openLadder : undefined}
         onToggle={toggle}
         runners={series.runners}
         showRest={Boolean(bands?.hasRest)}
@@ -462,17 +467,20 @@ export default memo(function MobileProbabilityChart({
  * other chip here. It gave the spans row the width the view switch needed.
  */
 const Legend = memo(function Legend({
+  field,
   hidden,
-  hiddenRunners,
   latest,
+  onLadder,
   onToggle,
   runners,
   showRest,
 }: {
+  /** How many outcomes the event has, drawn or not. */
+  field: number
   hidden: ReadonlyArray<string>
-  /** Runners in the field the chart is not drawing at all. */
-  hiddenRunners: number
   latest: Map<string, number>
+  /** Opens the whole field, ranked. Absent when no event came back. */
+  onLadder?: () => void
   onToggle: (key: string) => void
   runners: Array<ChartedRunner>
   /** The stacked view is drawing a remainder band that needs naming. */
@@ -482,56 +490,65 @@ const Legend = memo(function Legend({
   if (runners.length === 0) return null
 
   return (
-    <div
-      className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style={{ height: LEGEND_HEIGHT_PX }}
-    >
+    <div className="flex h-[70px] shrink-0 items-center gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {runners.map((runner) => {
         const off = hidden.includes(runner.pairKey)
         const price = latest.get(runner.pairKey)
         return (
           <button
-            key={runner.pairKey}
             aria-pressed={!off}
             className={cn(
-              'pl-press flex h-[26px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11px]',
-              runner.active
-                ? 'pl-ring-chart font-semibold'
-                : 'text-[color:var(--pl-chart-fg)]',
-              off && 'opacity-40',
+              'pl-press flex h-[58px] max-w-[168px] shrink-0 flex-col justify-center rounded-[14px] px-3.5 text-left',
+              runner.active && !off ? 'text-ink' : 'bg-card',
+              off && 'opacity-45',
             )}
+            key={runner.pairKey}
             onClick={() => onToggle(runner.pairKey)}
+            style={
+              runner.active && !off
+                ? { backgroundColor: runner.color }
+                : undefined
+            }
             title={t('predictionChart.toggleLine', { name: runner.label })}
             type="button"
             {...PRESS}
           >
-            <span
-              aria-hidden
-              className="size-1.5 shrink-0 rounded-full"
-              style={{ backgroundColor: runner.color }}
-            />
-            <span className="max-w-[104px] truncate">{runner.label}</span>
+            <span className="flex w-full items-center gap-1.5 text-[13px] font-medium">
+              {runner.active ? null : (
+                <span
+                  aria-hidden
+                  className="size-2 shrink-0 rounded-[3px]"
+                  style={{ backgroundColor: runner.color }}
+                />
+              )}
+              <span className="truncate">{runner.label}</span>
+            </span>
             {price !== undefined ? (
-              <span className="font-mono tabular-nums">
-                {Math.round(price * 100)}%
+              <span className="mt-0.5 font-display text-[19px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+                {formatPredictionPrice(price)}
               </span>
             ) : null}
           </button>
         )
       })}
       {showRest ? (
-        <span className="flex h-[26px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11px] text-muted-foreground">
+        <span className="flex h-[58px] shrink-0 items-center gap-1.5 rounded-[14px] bg-card px-3.5 text-[13px] text-muted-foreground">
           <span
             aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40"
+            className="size-2 shrink-0 rounded-[3px] bg-muted-foreground/40"
           />
           {t('predictionChart.restBand')}
         </span>
       ) : null}
-      {hiddenRunners > 0 ? (
-        <span className="flex h-[26px] shrink-0 items-center px-1 text-[11px] text-muted-foreground">
-          {t('predictionChart.capped', { count: hiddenRunners })}
-        </span>
+      {onLadder ? (
+        <button
+          className="pl-press flex h-[58px] max-w-[150px] shrink-0 items-center rounded-[14px] bg-raised px-3.5 text-left text-[14px] leading-[1.2] font-semibold"
+          onClick={onLadder}
+          type="button"
+          {...PRESS}
+        >
+          {t('mobile.predictions.rankOutcomes', { count: field })}
+        </button>
       ) : null}
     </div>
   )
@@ -564,21 +581,15 @@ const Spans = memo(function Spans({
 }) {
   const { t } = useTranslation()
   return (
-    <div
-      className="flex shrink-0 items-center gap-1 px-3"
-      style={{ height: SPANS_HEIGHT_PX }}
-    >
+    <div className="flex h-(--pl-tools-h) shrink-0 items-center gap-0.5 px-3">
       {PREDICTION_WINDOWS.map((win) => (
         <button
-          key={win.id}
+          aria-pressed={win.id === windowId}
           className={cn(
-            // 34px tall with a ±5px expanded hit area: 44px without the chips
-            // overlapping each other, the same trick the timeframe grid uses.
-            'pl-press relative flex h-[34px] min-w-[38px] items-center justify-center rounded-chip font-mono text-[12px] font-semibold after:absolute after:inset-[-5px] after:content-[""]',
-            win.id === windowId
-              ? 'bg-foreground text-background'
-              : 'pl-ring-chart text-[color:var(--pl-chart-fg)]',
+            'pl-press flex h-11 min-w-11 items-center justify-center rounded-[12px] px-2 text-[15px] font-medium',
+            win.id === windowId ? 'bg-raised' : 'text-muted-foreground',
           )}
+          key={win.id}
           onClick={() => onSelect(win.id)}
           type="button"
           {...PRESS}
@@ -587,17 +598,15 @@ const Spans = memo(function Spans({
         </button>
       ))}
       {stackable ? (
-        <div className="pl-ring-chart ml-auto flex items-center gap-0.5 rounded-chip p-[2px]">
+        <div className="ml-auto flex items-center gap-0.5">
           {PREDICTION_CHART_VIEWS.map((option) => (
             <button
-              key={option.id}
               aria-pressed={option.id === view}
               className={cn(
-                'pl-press flex h-[30px] items-center rounded-lg px-2 text-[11px] font-semibold',
-                option.id === view
-                  ? 'bg-foreground text-background'
-                  : 'text-[color:var(--pl-chart-fg)]',
+                'pl-press flex h-11 items-center rounded-[12px] px-3 text-[14px] font-medium',
+                option.id === view ? 'bg-raised' : 'text-muted-foreground',
               )}
+              key={option.id}
               onClick={() => onView(option.id)}
               type="button"
               {...PRESS}
@@ -670,18 +679,18 @@ function TouchReadout({
   const rest = showRest ? row[REST_KEY] : undefined
 
   return (
-    <div className="pl-glass rounded-xl px-2.5 py-1.5 text-[11px]">
+    <div className="rounded-[14px] bg-popover px-3.5 py-2.5 text-[13px]">
       {typeof ts === 'number' ? (
-        <p className="mb-1 font-mono text-[11px] text-muted-foreground">
+        <p className="mb-1.5 font-mono text-xs text-muted-foreground">
           {formatTooltipTime(ts, spanMs)}
         </p>
       ) : null}
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         {rows.map(({ runner, value }) => (
           <div key={runner.pairKey} className="flex items-center gap-2">
             <span
               aria-hidden
-              className="size-1.5 shrink-0 rounded-full"
+              className="size-2 shrink-0 rounded-[3px]"
               style={{ backgroundColor: runner.color }}
             />
             <span className="max-w-[112px] flex-1 truncate">
@@ -697,10 +706,10 @@ function TouchReadout({
         ))}
       </div>
       {typeof rest === 'number' && rest > 0.005 ? (
-        <div className="mt-0.5 flex items-center gap-2 border-t pt-0.5 text-muted-foreground">
+        <div className="mt-1 flex items-center gap-2 text-muted-foreground">
           <span
             aria-hidden
-            className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40"
+            className="size-2 shrink-0 rounded-[3px] bg-muted-foreground/40"
           />
           <span className="max-w-[112px] flex-1 truncate">
             {t('predictionChart.restBand')}
@@ -711,7 +720,7 @@ function TouchReadout({
         </div>
       ) : null}
       {all.length > rows.length ? (
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1.5 text-xs text-muted-foreground">
           {t('predictionChart.tooltipCapped', {
             count: all.length - rows.length,
           })}
@@ -733,7 +742,7 @@ function ChartMessage({
   const { t } = useTranslation()
   return (
     <div className="flex h-full items-center justify-center px-8 text-center">
-      <p className="text-[12px] leading-relaxed text-muted-foreground">
+      <p className="text-[15px] leading-[1.45] text-muted-foreground">
         {loading
           ? t('predictionChart.loading')
           : t('predictionChart.noHistory', { venue: venueLabel })}

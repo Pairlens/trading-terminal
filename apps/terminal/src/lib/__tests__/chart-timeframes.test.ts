@@ -14,8 +14,11 @@
 import { describe, expect, test } from 'bun:test'
 
 import { TIMEFRAMES } from '@pairlens/shared/timeframe'
-import { clampTimeframeToVenue, orderTimeframes } from '@/lib/chart-timeframes'
-import { supportedTimeframeOptions } from '@/components/terminal/chart-toolbar'
+import {
+  clampTimeframeToVenue,
+  orderTimeframes,
+  supportedTimeframeOptions,
+} from '@/lib/chart-timeframes'
 
 const POLYMARKET = ['1m', '5m', '1h', '1d']
 const KALSHI = ['1m', '1h', '1d']

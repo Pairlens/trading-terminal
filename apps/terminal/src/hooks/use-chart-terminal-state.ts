@@ -364,12 +364,16 @@ export function useChartTerminalState(
     defaultMarket,
   )
   const market = options?.marketOverride ?? persistedMarket
+  // The venue as of the last pick, ahead of the render that shows it.
+  const latestMarketRef = useRef(market)
+  latestMarketRef.current = market
   // The persisted value is still written under an override: it is the user's
   // venue PREFERENCE, which discovery panes and pickers read to decide where
   // to price a row they have no venue for. Only the chart's own venue moved
   // into the URL.
   const setMarket = useCallback(
     (next: string) => {
+      latestMarketRef.current = next
       setPersistedMarket(next)
       onMarketChange?.(next)
     },
@@ -458,6 +462,10 @@ export function useChartTerminalState(
   const instrumentClass = options?.instrumentClass
   useEffect(() => {
     if (!availableMarkets) return
+    // Something below this hook has already chosen a venue in this same commit
+    // (the phone adopting the one in its address). Correcting the venue it
+    // replaced would throw that choice away.
+    if (latestMarketRef.current !== market) return
     const corrected = correctStaleMarket({
       market,
       cls: instrumentClass,

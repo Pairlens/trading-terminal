@@ -10,7 +10,7 @@
  * desktop puts it in a popover off the event header; a phone has no hover and
  * no room for a 96-character-wide panel, so it collapses in place.
  *
- * Collapsed by default and one 26px row tall, because the rules are what you
+ * Collapsed by default and one line tall, because the rules are what you
  * check once before staking, not what you read on every glance. Rendered only
  * when the payload actually carries the text — a chip that opens an empty
  * sheet implies the terminal knows something it does not.
@@ -44,30 +44,30 @@ export const PredictionRules = memo(function PredictionRules({
     <div className={cn('flex flex-col', className)}>
       <button
         aria-expanded={open}
-        className="pl-press-soft -mx-1 flex h-[26px] items-center gap-1.5 self-start rounded-md px-1 text-[11px] text-muted-foreground"
+        className="pl-press-text pl-hit-44 flex items-center gap-1.5 self-start text-sm text-quiet"
         onClick={() => setOpen(!open)}
         type="button"
         {...PRESS}
       >
-        <FileText aria-hidden className="size-3 opacity-70" />
+        <FileText aria-hidden className="size-4" />
         {t('eventHeader.rules')}
         <ChevronDown
           aria-hidden
           className={cn(
-            'size-3 transition-transform duration-150',
+            'size-4 transition-transform duration-200 ease-settle motion-reduce:transition-none',
             open && 'rotate-180',
           )}
         />
       </button>
       {open ? (
         // Its own scroll region, capped: Kalshi's rules run to several hundred
-        // words and a disclosure that pushes the confirm bar four screens down
-        // is a disclosure nobody opens twice.
-        <div className="mt-1 rounded-chip bg-[color:var(--pl-wash)] px-2.5 py-2">
-          <p className="text-[11px] text-muted-foreground">
+        // words and a disclosure that pushes the order button four screens
+        // down is a disclosure nobody opens twice.
+        <div className="mt-3 rounded-board bg-well px-4 py-3.5 text-sm leading-relaxed">
+          <p className="text-quiet">
             {t('eventHeader.rulesSource', { venue: venueLabel })}
           </p>
-          <p className="mt-1 max-h-[220px] overflow-y-auto overscroll-contain whitespace-pre-line text-[11.5px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 max-h-[220px] overflow-y-auto overscroll-contain whitespace-pre-line">
             {text}
           </p>
         </div>

@@ -19,6 +19,7 @@ import { Globe, Lock } from 'lucide-react'
 import { cn } from '@pairlens/ui/lib/utils'
 import type { ComponentProps, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { MARK_GROUNDS } from '@/components/plugins/plugin-brand'
 
 export function PaneNotice({
   art,
@@ -83,9 +84,15 @@ export type NoticeTile =
 
 function Tile({ tile }: { tile: NoticeTile }) {
   if ('src' in tile) {
+    // A mark that does not fill a square gets the ground it was drawn for.
+    const ground = MARK_GROUNDS[tile.src]
     return (
-      <span>
-        <img alt="" src={tile.src} />
+      <span style={ground ? { background: ground.fill } : undefined}>
+        <img
+          alt=""
+          className={ground?.bare ? 'scale-[0.62]' : undefined}
+          src={tile.src}
+        />
       </span>
     )
   }

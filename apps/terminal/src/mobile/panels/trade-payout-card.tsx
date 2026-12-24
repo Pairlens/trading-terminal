@@ -1,25 +1,21 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What a prediction order pays, above the gesture that places it.
+ * What a prediction order costs against what it wins, as one bar cut in two.
  *
- * The phone's counterpart to the desktop `PredictionOrderSummary` card, and
- * deliberately only the DRAWING of it: every number arrives from
- * `predictionPayout` in `lib/predictions/ticket-math`, the same function the
- * desktop card and the ticket's max-loss row read, so the two shells can never
- * disagree about what an order stakes or returns. Nothing is computed here.
+ * The phone's counterpart to the desk's `PredictionOrderSummary`, and only the
+ * DRAWING of it: every number arrives from `predictionPayout` in
+ * `lib/predictions/ticket-math`, so the two shells can never disagree about
+ * what an order stakes or returns.
  *
  * Both sides are stated the same way, because one contract settles at one unit
  * of collateral whichever way it is held: a sell posts the rest of the dollar
  * and keeps the premium, so quoting its premium as the payout would understate
  * a 212% return as 68%.
  *
- * The card is rendered only for a payout that exists — a size AND a usable
- * price. A figure that survived an unusable price would be the previous
- * order's, sitting directly above a live confirm slider.
- *
- * Render budget: props are scalars and `memo` compares them, so the once-a-
- * second price sample only repaints this card when a figure actually moved.
+ * Rendered only for a payout that exists, a size AND a usable price. A figure
+ * that survived an unusable price would be the previous order's, sitting
+ * directly above a live button.
  */
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,56 +30,58 @@ export type TradePayoutCardProps = {
   side: 'buy' | 'sell'
 }
 
+const FIGURE =
+  'mt-0.5 block font-display text-[30px] leading-none font-semibold tracking-[-0.055em] tabular-nums'
+
 export const TradePayoutCard = memo(function TradePayoutCard({
   payout,
   outcome,
   side,
 }: TradePayoutCardProps) {
   const { t } = useTranslation()
-  // The order in one shape: what it costs against what it returns.
-  const costPercent = Math.min(100, (payout.stake / payout.payout) * 100)
+  const cost = Math.min(100, (payout.stake / payout.payout) * 100)
+  const buying = side === 'buy'
 
   return (
-    <div
-      className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5"
-      style={{
-        background: 'color-mix(in oklch, var(--up) 10%, transparent)',
-        boxShadow:
-          'inset 0 0 0 1px color-mix(in oklch, var(--up) 26%, transparent)',
-      }}
-    >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
-          {side === 'buy'
-            ? t('terminal.trade.ifWins', { outcome })
-            : t('terminal.trade.ifDoesNotWin', { outcome })}
-        </span>
-        <span className="shrink-0 font-mono text-[19px] font-semibold tabular-nums text-up">
-          {formatCollateral(payout.payout)}
-        </span>
-      </div>
-
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-well">
+    <section>
+      <div aria-hidden className="mb-2.5 flex h-[22px] gap-1">
         <span
-          className="bg-muted-foreground/50"
-          style={{ width: `${costPercent}%` }}
+          className="min-w-1 rounded-[7px] bg-foreground transition-[flex-basis] duration-300 ease-settle motion-reduce:transition-none"
+          style={{ flexBasis: `${cost}%` }}
         />
-        <span className="flex-1 bg-up" />
+        <span className="min-w-1 flex-1 rounded-[7px] bg-up-fill" />
       </div>
-
-      <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-        <span className="shrink-0">
-          {t('terminal.trade.stakeLine', {
-            amount: formatCollateral(payout.stake),
-          })}
-        </span>
-        <span className="truncate">
-          {t('terminal.trade.profitLine', {
-            amount: formatCollateral(payout.profit),
-            roi: `+${(payout.roi * 100).toFixed(0)}%`,
-          })}
-        </span>
+      <div className="flex justify-between gap-4 text-sm text-quiet">
+        <p className="shrink-0">
+          {t('mobile.trade.stake')}
+          <b className={`${FIGURE} text-foreground`}>
+            {formatCollateral(payout.stake)}
+          </b>
+        </p>
+        <p className="min-w-0 text-right">
+          <span className="line-clamp-2">
+            {t(
+              buying
+                ? 'mobile.trade.profitIfWins'
+                : 'mobile.trade.profitIfDoesNotWin',
+              { outcome },
+            )}
+          </span>
+          <b className={`${FIGURE} text-up`}>
+            +{formatCollateral(payout.profit)}
+          </b>
+        </p>
       </div>
-    </div>
+      <p className="mt-2.5 text-[13px] leading-snug text-quiet">
+        {t(
+          buying ? 'mobile.trade.stakeAtRisk' : 'mobile.trade.stakeAtRiskSell',
+          { outcome },
+        )}{' '}
+        {t('mobile.trade.paysBack', {
+          amount: formatCollateral(payout.payout),
+          roi: `${(payout.roi * 100).toFixed(0)}%`,
+        })}
+      </p>
+    </section>
   )
 })

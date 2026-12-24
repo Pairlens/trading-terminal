@@ -210,6 +210,20 @@ export function formatValue(symbol: string, v: number): string {
 }
 
 /**
+ * The size of one order, as someone would write it: 56 contracts, 0.2 BTC,
+ * 1,234.5 DOGE. Never abbreviated, because "1.23K" is not what was bought, and
+ * no zeros behind a whole number.
+ */
+export function formatOrderAmount(v: number, locale?: string): string {
+  return v.toLocaleString(
+    locale,
+    v < 1
+      ? { maximumSignificantDigits: 4 }
+      : { maximumFractionDigits: v >= 1_000_000 ? 0 : v >= 1_000 ? 2 : 4 },
+  )
+}
+
+/**
  * Format an asset amount with compact K/M notation (no currency symbol).
  */
 export function formatAmount(v: number): string {

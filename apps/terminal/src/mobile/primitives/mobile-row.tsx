@@ -1,5 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * A row that is not a market: a setting, a venue, an account.
+ *
+ * It has the market row's measures, so a screen with both reads as one list.
+ * There are no rules between rows. The air does it, and the row that counts
+ * is lit.
+ */
 import { memo } from 'react'
 
 import { cn } from '@pairlens/ui'
@@ -7,28 +14,20 @@ import { PRESS } from './press'
 import type { ReactNode } from 'react'
 
 export type MobileRowProps = {
-  /** 32px asset avatar, 28px venue mark, or an icon. */
+  /** A 38px mark, or an icon. */
   leading?: ReactNode
   title: ReactNode
   subtitle?: ReactNode
   trailing?: ReactNode
-  /** IN FOCUS · read-only · desktop-only. Sits beside the title. */
+  /** A word beside the title: what this row is, when that is not obvious. */
   badge?: ReactNode
-  /** Tinted background — the focused pair, the current venue. */
+  /** Lit: the current venue, the section you are in. */
   selected?: boolean
   disabled?: boolean
   onPress?: () => void
   className?: string
 }
 
-/**
- * The 44px list row every mobile list is built from: watchlist rows, settings
- * rows, pair-search results, venue rows. Built once so the tap target, the
- * hairline and the two-line grid never drift between them.
- *
- * Renders a `<button>` when pressable and a `<div>` otherwise, so a static row
- * does not land in the tab order.
- */
 export const MobileRow = memo(function MobileRow({
   leading,
   title,
@@ -46,32 +45,32 @@ export const MobileRow = memo(function MobileRow({
         <span className="flex shrink-0 items-center">{leading}</span>
       ) : null}
       {/* `max-w-full` and not just `min-w-0`: the column is `items-start`, so
-          its children size to content — a nowrap subtitle would grow past the
-          row and drag the whole screen into horizontal scroll before
-          `truncate` ever engaged. */}
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-        <span className="flex min-w-0 max-w-full items-center gap-1.5">
-          <span className="min-w-0 truncate text-left text-[14.5px] font-semibold leading-tight text-foreground">
+          its children size to content, and a long second line would push the
+          whole screen sideways before `truncate` ever engaged. */}
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-[3px]">
+        <span className="flex max-w-full min-w-0 items-center gap-2">
+          <span className="min-w-0 truncate text-left font-display text-[17px] leading-tight font-semibold tracking-[-0.03em]">
             {title}
           </span>
           {badge}
         </span>
         {subtitle ? (
-          <span className="min-w-0 max-w-full truncate text-left text-[11px] font-normal leading-tight text-muted-foreground">
+          <span className="max-w-full min-w-0 truncate text-left text-[13px] leading-tight text-quiet">
             {subtitle}
           </span>
         ) : null}
       </span>
       {trailing ? (
-        <span className="flex shrink-0 items-center">{trailing}</span>
+        <span className="flex shrink-0 items-center text-quiet">
+          {trailing}
+        </span>
       ) : null}
     </>
   )
 
   const shared = cn(
-    'flex w-full items-center gap-[11px] px-4 py-2.5 text-left',
-    'min-h-[44px] border-t border-t-[color:var(--pl-hairline)]',
-    selected && 'bg-[color:var(--pl-wash)]',
+    '-mx-2.5 flex min-h-16 w-[calc(100%+20px)] items-center gap-3 rounded-board px-2.5 py-2 text-left',
+    selected && 'bg-well',
     disabled && 'opacity-45',
     className,
   )
@@ -88,9 +87,6 @@ export const MobileRow = memo(function MobileRow({
     )
   }
 
-  // `.pl-press-row` and not the bare `active:` utility it replaced: `:active`
-  // is not asserted reliably under touch (see primitives/press.ts), which is
-  // why thirteen call sites' worth of rows answered a finger with nothing.
   return (
     <button
       aria-current={selected || undefined}

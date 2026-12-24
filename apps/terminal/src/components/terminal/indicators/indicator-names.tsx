@@ -219,14 +219,14 @@ function Name({
     </>
   )
   const box =
-    'flex h-6 items-center gap-1.5 rounded-[7px] px-1.5 text-[12.5px] font-medium whitespace-nowrap'
+    'flex h-6 items-center gap-1.5 rounded-[7px] px-1.5 text-[12.5px] font-medium whitespace-nowrap pointer-coarse:h-7 pointer-coarse:px-2 pointer-coarse:text-[13px]'
 
   return (
     <span
       ref={anchorRef}
       style={{ ...style, ...(solid ? { backgroundColor: entry.color } : {}) }}
       className={cn(
-        'group/name pointer-events-auto flex h-6 items-center rounded-[7px]',
+        'group/name pointer-events-auto flex h-6 items-center rounded-[7px] pointer-coarse:h-7',
         solid
           ? 'text-ink'
           : 'bg-card/82 text-foreground hover:bg-raised focus-within:bg-raised',
@@ -251,10 +251,11 @@ function Name({
       ) : (
         <span className={box}>{face}</span>
       )}
+      {/* A finger has no hover. It presses the name, and removes it there. */}
       {onRemove ? (
         <button
           type="button"
-          className="hidden h-6 w-[22px] cursor-pointer items-center justify-center rounded-[7px] opacity-70 group-focus-within/name:flex group-hover/name:flex hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden pointer-coarse:flex"
+          className="hidden h-6 w-[22px] cursor-pointer items-center justify-center rounded-[7px] opacity-70 group-focus-within/name:flex group-hover/name:flex hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           aria-label={t('indicators.settings.remove', { name: label })}
           onClick={(event) => {
             event.stopPropagation()

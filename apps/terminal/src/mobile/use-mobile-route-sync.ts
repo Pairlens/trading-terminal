@@ -115,6 +115,15 @@ export function useMobileRouteSync(): void {
    * win.
    */
   const reconciledPathRef = useRef<string | null>(null)
+  // Remounted effects start over: without this, StrictMode's second run reads
+  // "the address did not move" and puts the old venue back over the one the
+  // first run had just adopted.
+  useEffect(
+    () => () => {
+      reconciledPathRef.current = null
+    },
+    [],
+  )
 
   // The INSTRUMENT, never the leg. On a prediction the address is the
   // question: that is what the user opened, what a share link should reopen,

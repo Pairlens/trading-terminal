@@ -29,16 +29,15 @@
  * feed them a y past the bottom of the plot and they extrapolate a price
  * happily. So the first two numbers this file clamps against are the chart's:
  * `MobileChartSurface` sizes the overlay slot with the same frame it gives the
- * chart, and `CHART_TIME_AXIS_HEIGHT` takes off the axis gutter that the price
+ * chart, and `priceHeight` takes off the axis gutter that the price
  * scale does not cover.
  *
- * The third is the sheet's. The chart no longer shrinks when a panel docks — it
- * is full height in all five views and the Trade sheet covers most of it — so
- * the plot is ~700px tall while only the top `stripHeight` px are on screen. A
- * level below that strip is drawn correctly and seen by nobody, so it PINS to
- * the bottom of the strip instead, flagged (`data-pinned`) and still grabbable.
- * The rule lives in `./limit-line-geometry`; the strip's height arrives as a
- * prop because only the shell knows which snap the sheet is resting at.
+ * The third is the strip. While a ticket has a price of its own, a strip of the
+ * chart stays in view between the price on top and the sheet, and the chart has
+ * walked up behind it. A price outside that strip is drawn correctly and seen by
+ * nobody, so it PINS to the nearer edge instead, flagged (`data-pinned`) and
+ * still grabbable. The rule lives in `./limit-line-geometry`; the strip arrives
+ * as a prop because only the stage knows where the sheet rests.
  *
  * Repositioning rides callbacks that already fire: `chartRef.current.subscribe()`
  * for the engine's own `visibleTimeRangeChange` (pan/zoom), `sizeChange` and
@@ -53,7 +52,7 @@
  * `z-20`. Painted inside the slot the line is visible (the canvas is
  * transparent) but not grabbable, because hit-testing goes to the topmost
  * element regardless of what it painted. The portal lands the line at `z-35`:
- * above that canvas, below the sheet (40) and the tab bar (50). An in-place
+ * above that canvas, below the sheet (41) and the tab bar (50). An in-place
  * anchor keeps the band's geometry, and the portal is positioned from its rect.
  *
  * One thing this file deliberately does NOT know: what unit the draft's price
@@ -68,10 +67,15 @@ import { ChevronDown, GripVertical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useOrderDraftStore } from '../lib/order-draft-store'
-import { CHART_TIME_AXIS_HEIGHT } from '../lib/mobile-geometry'
 import { useMobileFocus } from '../mobile-focus-context'
-import { clampLimitDragY, placeLimitLine } from './limit-line-geometry'
+import {
+  WHOLE_PLOT,
+  clampLimitDragY,
+  placeLimitLine,
+} from './limit-line-geometry'
 import { limitLineScale } from './limit-line-scale'
+import { priceHeight } from './use-chart-strip'
+import type { ChartStrip } from './limit-line-geometry'
 import type { FastFinancialChartRef } from '@pairlens/fast-financial-charts/types'
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react'
 import { useChartConfig } from '@/lib/chart-terminal-context'
@@ -100,10 +104,16 @@ const ENGINE_WATCH_MS = 1000
 const DRAG_SLOP_PX = 4
 
 /** Toggle the pinned flag the tag and the dashes style themselves off. */
-function markPinned(line: HTMLDivElement, pinned: boolean): void {
-  if (pinned) line.dataset.pinned = 'below'
+function markPinned(
+  line: HTMLDivElement,
+  pinned: 'above' | 'below' | null,
+): void {
+  if (pinned) line.dataset.pinned = pinned
   else line.removeAttribute('data-pinned')
 }
+
+/** The chart takes this long to walk up behind the strip. */
+const SETTLE_MS = 420
 
 function chartToY(
   chartRef: RefObject<FastFinancialChartRef | null>,
@@ -114,39 +124,41 @@ function chartToY(
 }
 
 export type LimitLineOverlayProps = {
-  /**
-   * Chart band visible above the docked sheet, in px, measured from the top of
-   * the overlay slot — i.e. the sheet's current snap expressed as a height of
-   * chart. `SHEET_BAND.trade` at the default snap, `EXPANDED_BAND` at the
-   * expanded one; omit it (Infinity) when nothing covers the chart and the
-   * whole plot is usable.
-   */
-  stripHeight?: number
+  /** What is on screen of the plot. All of it, unless a sheet says otherwise. */
+  strip?: ChartStrip
 }
 
 export default function LimitLineOverlay({
-  stripHeight = Number.POSITIVE_INFINITY,
+  strip = WHOLE_PLOT,
 }: LimitLineOverlayProps) {
   const orderType = useOrderDraftStore((s) => s.orderType)
   const ticketOpened = useOrderDraftStore((s) => s.ticketOpened)
   const tradeReady = useOrderDraftStore((s) => s.tradeReady)
 
-  // Mounted only for a limit order on a ticket the user has actually opened
+  // Mounted only for an order with a price of its own, on a ticket the user has actually opened
   // AND that can place an order (`tradeReady`, written by the trade panel) —
   // a dashed level over a chart nobody has traded from is an unexplained
   // mark, and one over the ConnectCard sells a capability the ticket does
   // not have yet.
-  if (!ticketOpened || !tradeReady || orderType !== 'limit') return null
-  return <LimitLine stripHeight={stripHeight} />
+  if (!ticketOpened || !tradeReady || orderType === 'market') return null
+  return <LimitLine key={orderType} kind={orderType} strip={strip} />
 }
 
 const LimitLine = memo(function LimitLine({
-  stripHeight,
-}: Required<LimitLineOverlayProps>) {
+  kind,
+  strip,
+}: Required<LimitLineOverlayProps> & {
+  /** Which of the ticket's two prices this is. */
+  kind: 'limit' | 'stop'
+}) {
   const { i18n } = useTranslation()
   const { chartRef } = useChartConfig()
-  const limitPrice = useOrderDraftStore((s) => s.limitPrice)
-  const setLimitPrice = useOrderDraftStore((s) => s.setLimitPrice)
+  const limitPrice = useOrderDraftStore((s) =>
+    kind === 'stop' ? s.stopPrice : s.limitPrice,
+  )
+  const setLimitPrice = useOrderDraftStore((s) =>
+    kind === 'stop' ? s.setStopPrice : s.setLimitPrice,
+  )
 
   // Which unit the one price field is in. Read off the FOCUS, the same signal
   // `MobileChart` picks its price formatter from, because the conversion has to
@@ -192,8 +204,8 @@ const LimitLine = memo(function LimitLine({
    * re-attach the listener for a number that only moves when the user drags
    * the sheet.
    */
-  const stripRef = useRef(stripHeight)
-  stripRef.current = stripHeight
+  const stripRef = useRef(strip)
+  stripRef.current = strip
   /**
    * The scale, reachable from the rAF paint path and the drag handlers. A ref
    * for exactly the reason `stripRef` is one: those callbacks are stable and the
@@ -212,7 +224,7 @@ const LimitLine = memo(function LimitLine({
     const anchor = anchorRef.current
     if (!line || !anchor) return
     const rect = anchor.getBoundingClientRect()
-    const plotHeight = Math.max(0, rect.height - CHART_TIME_AXIS_HEIGHT)
+    const plotHeight = priceHeight(anchor.parentElement ?? anchor)
     plotRef.current = { top: rect.top, height: plotHeight }
 
     const value = priceRef.current
@@ -296,18 +308,22 @@ const LimitLine = memo(function LimitLine({
     if (tag) {
       tag.textContent =
         priceRef.current == null
-          ? '—'
+          ? '--'
           : scale.formatTag(priceRef.current, localeRef.current)
     }
     schedulePaint()
   }, [limitPrice, scale, schedulePaint])
 
-  // The sheet settled on its other snap. The strip changed size, so a level
-  // that was pinned may now be free (or the reverse) — one repaint per snap
-  // change, through the same rAF the market updates ride.
+  // The strip changed, and the chart is on its way there: follow it until it
+  // has arrived, or the line would jump at the end.
   useEffect(() => {
-    schedulePaint()
-  }, [stripHeight, schedulePaint])
+    const until = performance.now() + SETTLE_MS
+    let frame = requestAnimationFrame(function follow() {
+      schedulePaint()
+      if (performance.now() < until) frame = requestAnimationFrame(follow)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [strip, schedulePaint])
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -316,7 +332,7 @@ const LimitLine = memo(function LimitLine({
       const y = chartToY(chartRef, priceRef.current)
       if (y == null) return
       const rect = anchor.getBoundingClientRect()
-      const plotHeight = Math.max(0, rect.height - CHART_TIME_AXIS_HEIGHT)
+      const plotHeight = priceHeight(anchor.parentElement ?? anchor)
       plotRef.current = { top: rect.top, height: plotHeight }
       draggingRef.current = true
       movedRef.current = false
@@ -347,7 +363,7 @@ const LimitLine = memo(function LimitLine({
       if (!movedRef.current) {
         if (Math.abs(event.clientY - startYRef.current) < DRAG_SLOP_PX) return
         movedRef.current = true
-        markPinned(line, false)
+        markPinned(line, null)
       }
 
       // Clamped to the visible STRIP, not to the slot and not to the whole
@@ -432,14 +448,14 @@ const LimitLine = memo(function LimitLine({
               where it sits. The chevron in the tag says which way. */}
           <div
             aria-hidden
-            className="absolute inset-x-0 top-0 border-t-[1.5px] border-dashed border-primary group-data-[pinned=below]:opacity-45"
+            className="absolute inset-x-0 top-0 border-t-[1.5px] border-dashed border-foreground group-data-[pinned]:opacity-45"
           />
-          <span className="absolute right-1 top-[-13px] flex h-[26px] items-center gap-1 rounded-md bg-primary pl-1.5 pr-2 font-mono text-[11.5px] font-semibold tabular-nums text-primary-foreground shadow-[var(--pl-shadow-tag)]">
+          <span className="absolute top-[-16px] right-1 flex h-8 items-center gap-1 rounded-chip bg-foreground pr-2.5 pl-1.5 font-mono text-[13px] font-semibold text-background tabular-nums">
             <GripVertical aria-hidden className="size-3 opacity-80" />
             <span ref={tagRef} />
             <ChevronDown
               aria-hidden
-              className="hidden size-3 opacity-80 group-data-[pinned=below]:block"
+              className="hidden size-3.5 opacity-80 group-data-[pinned]:block group-data-[pinned=above]:rotate-180"
             />
           </span>
           {/* A 44px grab strip centred on a 1.5px line. `pointer-events: auto`

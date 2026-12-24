@@ -18,8 +18,12 @@
  * in it, and the caller's copy ("connect an account") would send someone who
  * already has keys off to enter them a second time.
  */
+import { useActiveWallet } from '@/lib/active-wallet-context'
 import { useMarketData } from '@/lib/market-data-provider'
-import { hasCredentialForMarket } from '@/lib/venues/credential-alias'
+import {
+  credentialsForMarket,
+  hasCredentialForMarket,
+} from '@/lib/venues/credential-alias'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import { useWalletsStore } from '@/stores/wallets-store'
 
@@ -47,4 +51,16 @@ export function useVenueTradePermission(market: string): VenueTradePermission {
     : hasCredentialForMarket(credentials, market)
 
   return hasKey ? 'trade' : 'read'
+}
+
+/**
+ * An order placed here would be a practice one. Reads the same account the
+ * ticket trades from: the active one where this venue has it, else its first.
+ */
+export function useTradesOnPaper(market: string): boolean {
+  const credentials = useCredentialsStore((s) => s.credentials)
+  const { activeWallet } = useActiveWallet()
+  const here = credentialsForMarket(credentials, market)
+  const account = here.find((c) => c.id === activeWallet?.walletId) ?? here[0]
+  return account?.mode === 'paper'
 }

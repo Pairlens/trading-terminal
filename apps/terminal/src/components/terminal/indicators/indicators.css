@@ -397,3 +397,136 @@
     animation: none;
   }
 }
+
+/* On the phone it fills a sheet: the kinds lie down above the list, a row is
+   as high as a thumb, and what a pointer would uncover is simply there. */
+.indicators-slot[data-phone] {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: auto;
+  visibility: visible;
+  transition: none;
+}
+.indicators-slot[data-phone] .indicators-panel {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border-radius: 0;
+  background: none;
+}
+.indicators-slot[data-phone] header {
+  height: 58px;
+  padding: 0 14px 0 16px;
+}
+.indicators-slot[data-phone] header input {
+  font-size: 25px;
+}
+.indicators-slot[data-phone] header button {
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--foreground);
+}
+.indicators-slot[data-phone] .indicators-body {
+  display: flex;
+  flex-direction: column;
+}
+.indicators-slot[data-phone] .indicators-kinds {
+  flex: none;
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 16px 10px;
+  overflow: auto hidden;
+}
+.indicators-slot[data-phone] .indicators-kind {
+  height: 42px;
+  margin: 0;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--well);
+  font-size: 14px;
+  font-weight: 600;
+}
+.indicators-slot[data-phone] .indicators-kind[aria-pressed='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.indicators-slot[data-phone] .indicators-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 10px;
+}
+.indicators-slot[data-phone] .indicators-row {
+  gap: 4px;
+  height: 52px;
+  margin-bottom: 4px;
+  padding: 0 6px 0 14px;
+  border-radius: 14px;
+}
+.indicators-slot[data-phone] .indicators-row:not([data-on]) {
+  background: none;
+}
+.indicators-slot[data-phone] .indicators-row-name {
+  font-size: 17px;
+}
+.indicators-slot[data-phone] .indicators-row-value {
+  opacity: 1;
+  font-size: 13px;
+}
+.indicators-slot[data-phone] .indicators-row-mark {
+  position: static;
+  display: flex;
+  justify-content: center;
+  width: 34px;
+  opacity: 1;
+}
+.indicators-slot[data-phone] .indicators-row-mark svg,
+.indicators-slot[data-phone] .indicators-row-tools svg {
+  width: 19px;
+  height: 19px;
+}
+.indicators-slot[data-phone] .indicators-row[data-on] .indicators-row-tools {
+  display: flex;
+  margin: 0;
+}
+.indicators-slot[data-phone] .indicators-row[data-on] .indicators-row-value {
+  display: none;
+}
+.indicators-slot[data-phone] .indicators-row-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+}
+.indicators-slot[data-phone] .indicators-template-face {
+  padding: 15px;
+  border-radius: 16px;
+  background: var(--well);
+}
+.indicators-slot[data-phone] .indicators-template-face b {
+  font-size: 25px;
+}
+.indicators-slot[data-phone] .indicators-template-face i {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.indicators-slot[data-phone] .indicators-foot {
+  min-height: 58px;
+  padding: 0 14px 8px;
+}
+.indicators-slot[data-phone] .indicators-foot :is(button, input) {
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+/* iOS zooms the page into any field under 16px. */
+.indicators-slot[data-phone] .indicators-foot input {
+  font-size: 16px;
+}

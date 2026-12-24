@@ -20,7 +20,7 @@ import {
 } from '@/components/accounts/venue-art'
 
 /** The venue's own mark, or the chain's monogram on its official tint. */
-function venueTile(market: string, chain?: WalletChain): NoticeTile {
+export function venueTile(market: string, chain?: WalletChain): NoticeTile {
   const poster = chain ? chainPosterSrc(chain) : venuePosterSrc(market)
   if (poster) return { src: poster }
   if (!chain) return { fill: 'bg-cream', icon: Plug }

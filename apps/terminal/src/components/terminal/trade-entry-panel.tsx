@@ -1410,7 +1410,8 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           {
             pair: pairKey,
             size: Number(size),
-            quoteDenominated: sizeCcy === 'quote',
+            // A perp is sized in contracts, whatever the unit toggle was left on.
+            quoteDenominated: !isPerp && sizeCcy === 'quote',
             price: refPrice,
             // Only when the venue actually told us. An unknown contract size
             // passed as 1 is a claim, and on a 0.001 BTC contract it is a

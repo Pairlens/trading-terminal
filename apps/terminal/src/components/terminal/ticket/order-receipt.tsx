@@ -17,7 +17,12 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Tear } from '@/lib/motion/tear-receipt'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 import { createTear } from '@/lib/motion/tear-receipt'
-import { formatAmount, formatPrice } from '@/lib/format-price'
+import { fitTitle } from '@/lib/fit-title'
+import {
+  formatAmount,
+  formatOrderAmount,
+  formatPrice,
+} from '@/lib/format-price'
 import { revealFill, useCanRevealFill } from '@/lib/trading/reveal-fill'
 import {
   getOrderEvents,
@@ -67,14 +72,17 @@ function useFill(orderId: string | undefined) {
 export function OrderReceipt({
   receipt,
   onNew,
+  phone = false,
   className,
 }: {
   receipt: OrderReceiptData
   /** The paper is off: show the ticket again. */
   onNew: (from: 'pointer' | 'keyboard') => void
+  /** The whole sheet is the receipt, and the way back stands under it. */
+  phone?: boolean
   className?: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const paper = useRef<HTMLDivElement>(null)
   const tearing = useRef(false)
   const canReveal = useCanRevealFill()
@@ -87,7 +95,9 @@ export function OrderReceipt({
       ? amount * price * (receipt.contractSize ?? 1)
       : null
   const what =
-    amount === null ? receipt.unit : `${formatAmount(amount)} ${receipt.unit}`
+    amount === null
+      ? receipt.unit
+      : `${formatOrderAmount(amount, i18n.language)} ${receipt.unit}`
   const done = fill !== null && fill.whole
   const buying = receipt.side === 'buy'
   const title = done
@@ -187,9 +197,23 @@ export function OrderReceipt({
           ref={paper}
           role="status"
           className="order-receipt cursor-grab active:cursor-grabbing"
+          data-phone={phone ? '' : undefined}
           onPointerDown={pullOff}
         >
-          <h3 className="font-display text-[21px] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">
+          <h3
+            className="font-display text-[21px] leading-[1.08] font-semibold tracking-[-0.035em] text-balance"
+            style={
+              phone
+                ? {
+                    fontSize: fitTitle(title, {
+                      size: 46,
+                      width: 290,
+                      height: 140,
+                    }),
+                  }
+                : undefined
+            }
+          >
             {title}
           </h3>
           <dl className="mt-3 mb-3.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-[5px] font-mono text-xs leading-[1.3] font-medium tabular-nums">
@@ -198,7 +222,7 @@ export function OrderReceipt({
                 {(receipt.formatPrice ?? formatPrice)(price)}
               </Line>
             )}
-            {total !== null && (
+            {total !== null && !phone && (
               <Line label={t('positions.total')}>
                 {formatMoney(total)} {receipt.quote}
               </Line>
@@ -211,18 +235,37 @@ export function OrderReceipt({
               </Line>
             )}
           </dl>
-          <div className="flex flex-wrap gap-1.5">
-            <SlipButton onClick={tearOff}>
-              {t('terminal.receipt.newOrder')}
-            </SlipButton>
-            {canReveal && done && (
-              <SlipButton quiet onClick={() => revealFill(receipt.orderId)}>
-                {t('terminal.receipt.seeFill')}
+          {phone ? (
+            total !== null && (
+              <div className="order-receipt-total">
+                <span className="sr-only">{t('positions.total')}</span>
+                {formatMoney(total)}
+                <small>{receipt.quote}</small>
+              </div>
+            )
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              <SlipButton onClick={tearOff}>
+                {t('terminal.receipt.newOrder')}
               </SlipButton>
-            )}
-          </div>
+              {canReveal && done && (
+                <SlipButton quiet onClick={() => revealFill(receipt.orderId)}>
+                  {t('terminal.receipt.seeFill')}
+                </SlipButton>
+              )}
+            </div>
+          )}
         </div>
       </div>
+      {phone ? (
+        <button
+          type="button"
+          className="mt-auto flex h-14 w-full shrink-0 items-center justify-center rounded-2xl bg-well font-display text-lg leading-none font-semibold tracking-[-0.02em] transition-transform active:scale-[0.98]"
+          onClick={tearOff}
+        >
+          {t('terminal.receipt.newOrder')}
+        </button>
+      ) : null}
     </div>
   )
 }

@@ -202,7 +202,7 @@ export function OrderButton({
         <p
           className={cn(
             'mt-2 text-xs leading-snug text-muted-foreground',
-            slide && 'text-center',
+            slide && 'mt-[11px] text-[13px]',
           )}
         >
           {held && gesture !== 'click' ? t('terminal.trade.letGo') : hint}

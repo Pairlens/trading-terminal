@@ -21,13 +21,15 @@ import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
 
 import { CHART_TIME_AXIS_HEIGHT } from '../lib/mobile-geometry'
 import { useMobileFocus } from '../mobile-focus-context'
+import { axisRoom } from '../lib/axis-room'
 import { isPlaceableTool } from './drawing-placement'
 import { InspectHint, useInspectHint } from './inspect-hint'
 import { ChartInspector } from './chart-inspector'
 import { useChartInspect } from './use-chart-inspect'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
+import { useChartEvents } from '@/components/terminal/indicators/chart-readings'
+import { IndicatorNames } from '@/components/terminal/indicators/indicator-names'
 import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
-import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import {
   formatChartPrice,
   formatPredictionChartPrice,
@@ -44,34 +46,26 @@ const CrosshairPlacement = lazyChunk(() => import('./crosshair-placement'))
 
 export type MobileChartProps = {
   /**
-   * 'full' when the chart owns the screen, 'compact' when a panel is docked
-   * over it.
-   *
-   * It changes NOTHING about the chart's geometry — same box, same bars, same
-   * gutter, so a panel opening cannot make the engine re-layout. Its one job
-   * here is the placement layer below, which must not sit over a chart strip
-   * whose remaining purpose is to be tapped.
+   * The chart is what is being looked at. It changes nothing about its size:
+   * a sheet opening may not make the engine lay out again. It only decides
+   * whether a finger reads and draws, or whether the chart is a way back.
    */
-  band: 'full' | 'compact'
+  focus: boolean
+  /** An event contract: prices are cents. */
+  isPrediction: boolean
+  /** The indicator whose settings are open. */
+  setupId: string | null
+  onSetup: (id: string | null) => void
 }
 
 /** The design's Chart screen shows ~80 bars. */
 const DEFAULT_BARS = 80
 
-/**
- * The price gutter, in px (design §"Chart rendering" draws 56 on the Chart
- * screen). The engine's own default is 74, drawn for a desktop pane; on a
- * 402px phone that is 18% of the width spent on five digits. It is a theme
- * layout field, so this is a config change and not a charts-repo change.
- *
- * One value, not two: the design's narrower 52px gutter belonged to the
- * shrunken compact chart, and a chart that no longer resizes must not re-layout
- * its axis when a panel opens either.
- */
-const PRICE_AXIS_WIDTH = 56
-
 export const MobileChart = memo(function MobileChart({
-  band,
+  focus,
+  isPrediction,
+  setupId,
+  onSetup,
 }: MobileChartProps) {
   const {
     chartRef,
@@ -93,11 +87,24 @@ export const MobileChart = memo(function MobileChart({
     handleDrawingsChange,
   } = useChartActions()
 
-  // 'palette', not the board's 'card': the phone's chart is full-bleed and the
-  // shell paints its own ground from this value (see lib/chart-paint.ts), so
-  // the two agree already and a derived surface would only move both.
-  const baseTheme = usePairlensChartTheme('palette')
+  const baseTheme = usePairlensChartTheme('background')
+  const events = useChartEvents()
   const frameRef = useRef<HTMLDivElement | null>(null)
+
+  // Focus, not a stream: the pair and the venue change on navigation, which
+  // already repaints this component. Nothing here ticks.
+  const { focusedPair, focusedVenue } = useMobileFocus()
+  const formatPrice = isPrediction
+    ? formatPredictionChartPrice
+    : formatChartPrice
+  // The highest bar has the longest label. A number, so the theme below only
+  // changes when a digit is won or lost.
+  const priceAxisWidth = useMemo(() => {
+    let top = 0
+    for (const bar of chartSeries[0]?.bars ?? [])
+      if (bar.high > top) top = bar.high
+    return axisRoom(formatPrice(top))
+  }, [chartSeries, formatPrice])
 
   // `timeAxisHeight` is the engine's own default, pinned rather than inherited:
   // the limit-line overlay subtracts it to find the bottom of the plot box, and
@@ -109,11 +116,14 @@ export const MobileChart = memo(function MobileChart({
       ...baseTheme,
       fontSizeAxis: 10,
       layout: {
+        ...baseTheme.layout,
+        // `IndicatorNames` says them, with their values.
+        indicatorTitles: false,
         timeAxisHeight: CHART_TIME_AXIS_HEIGHT,
-        priceAxisWidth: PRICE_AXIS_WIDTH,
+        priceAxisWidth,
       },
     }),
-    [baseTheme],
+    [baseTheme, priceAxisWidth],
   )
 
   const crosshairConfig = useMemo(
@@ -142,22 +152,17 @@ export const MobileChart = memo(function MobileChart({
     [],
   )
 
-  // Focus, not a stream: the pair and the venue change on navigation, which
-  // already repaints this component. Nothing here ticks.
-  const { focusedPair, focusedVenue } = useMobileFocus()
-  const predictionPrices = useIsPredictionPair(focusedPair, focusedVenue)
-
   /**
    * Press and hold to read a bar.
    *
-   * Gated on the same `band === 'full'` as placement, and off while a drawing
+   * Only while the chart is what is being looked at, and off while a drawing
    * tool is armed — that tool's own reticle owns the finger, and two
    * crosshairs on one chart is one too many. Nothing here is mounted unless
    * the hold succeeds, so the cost of the feature on a chart nobody touches is
    * four pointer listeners.
    */
   const hint = useInspectHint()
-  const inspectable = band === 'full' && !isPlaceableTool(activeTool)
+  const inspectable = focus && !isPlaceableTool(activeTool)
   const retireHint = hint.retire
   const onArm = useCallback(() => {
     // From the gesture, never from the state change (see lib/haptics).
@@ -172,12 +177,8 @@ export const MobileChart = memo(function MobileChart({
   })
 
   const localization = useMemo(
-    () => ({
-      priceFormatter: predictionPrices
-        ? formatPredictionChartPrice
-        : formatChartPrice,
-    }),
-    [predictionPrices],
+    () => ({ priceFormatter: formatPrice }),
+    [formatPrice],
   )
 
   const interaction = useMemo(
@@ -203,9 +204,7 @@ export const MobileChart = memo(function MobileChart({
   // read cents on the desktop, because only the desktop pane passed the prop.
   //
   // The wrapper exists so the placement layer can measure the chart's exact
-  // box: it paints from a body portal (the band's scrim would swallow a
-  // reticle rendered inside this stacking context) and has to be told where
-  // the plot actually is.
+  // box: it paints from a body portal and has to be told where the plot is.
   return (
     <div className="relative h-full w-full" ref={frameRef}>
       <FastFinancialChart
@@ -220,11 +219,22 @@ export const MobileChart = memo(function MobileChart({
         localization={localization}
         onActiveToolChange={applyTool}
         onDrawingsChange={handleDrawingsChange}
+        onEvent={events.emit}
         onReady={handleChartReady}
         onViewportChange={handleChartViewportChange}
         priceScale={priceScale}
         priceScaleMode={priceScaleMode}
         ref={chartRef}
+        renderTopBar={(topbar) => (
+          <IndicatorNames
+            chartRef={chartRef}
+            events={events}
+            formatPrice={formatPrice}
+            indicators={topbar.indicators}
+            onSetup={onSetup}
+            setupId={setupId}
+          />
+        )}
         series={chartSeries}
         snapshotThrottleMs={200}
         theme={theme}
@@ -236,15 +246,13 @@ export const MobileChart = memo(function MobileChart({
           tool that is not freehand. Freehand keeps the engine's own drag —
           a stroke is the one gesture a finger is better at.
 
-          `band === 'full'` is the gate, and it is load-bearing rather than
-          cosmetic: 'compact' means a panel is docked, the drawing toolbar has
-          unmounted, and the chart strip's job is to be tapped to dismiss the
-          panel. A capture layer left over an armed tool would eat that tap. */}
-      {band === 'full' && isPlaceableTool(activeTool) ? (
+          Only while the chart is the subject: beside a sheet a tap on it is
+          the way back, and a layer over an armed tool would eat that tap. */}
+      {focus && isPlaceableTool(activeTool) ? (
         <Suspense fallback={null}>
           <CrosshairPlacement
             frameRef={frameRef}
-            priceAxisWidth={PRICE_AXIS_WIDTH}
+            priceAxisWidth={priceAxisWidth}
           />
         </Suspense>
       ) : null}
@@ -262,7 +270,7 @@ export const MobileChart = memo(function MobileChart({
         <ChartInspector
           frameRef={frameRef}
           onDismiss={inspect.dismiss}
-          priceAxisWidth={PRICE_AXIS_WIDTH}
+          priceAxisWidth={priceAxisWidth}
           store={inspect.store}
         />
       ) : null}

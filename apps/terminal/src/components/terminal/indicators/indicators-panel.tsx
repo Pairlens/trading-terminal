@@ -80,9 +80,16 @@ type IndicatorsPanelProps = {
   formatPrice: (value: number) => string
   /** Open the settings of one that is on the chart. */
   onSetup: (id: string) => void
+  /** In a sheet under a finger: nothing is pointed at, and nothing takes the
+      keyboard before it is asked to. */
+  phone?: boolean
 }
 
-export function IndicatorsPanel({ open, ...props }: IndicatorsPanelProps) {
+export function IndicatorsPanel({
+  open,
+  phone = false,
+  ...props
+}: IndicatorsPanelProps) {
   // Kept from one visit to the next: whoever works through the oscillators
   // finds them again.
   const [kind, setKind] = useState<Kind>('all')
@@ -97,11 +104,16 @@ export function IndicatorsPanel({ open, ...props }: IndicatorsPanelProps) {
   }, [open, present])
 
   return (
-    <div className="indicators-slot" data-open={open || undefined}>
+    <div
+      className="indicators-slot"
+      data-open={open || undefined}
+      data-phone={phone || undefined}
+    >
       {present ? (
         <Panel
           {...props}
           open={open}
+          phone={phone}
           kind={kind}
           setKind={setKind}
           where={where}
@@ -137,6 +149,7 @@ function Panel({
   chartKey,
   formatPrice,
   onSetup,
+  phone,
   kind,
   setKind,
   where,
@@ -174,8 +187,8 @@ function Panel({
 
   useEffect(() => loadTemplates(), [loadTemplates])
   useEffect(() => {
-    if (open) inputRef.current?.focus({ preventScroll: true })
-  }, [open])
+    if (open && !phone) inputRef.current?.focus({ preventScroll: true })
+  }, [open, phone])
 
   const customVersion = useSyncExternalStore(
     subscribeToCustomIndicators,
@@ -465,7 +478,7 @@ function Panel({
           className="flex cursor-pointer rounded-[6px] py-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           onClick={onClose}
         >
-          <Kbd>Esc</Kbd>
+          {phone ? <X className="size-[21px]" /> : <Kbd>Esc</Kbd>}
         </button>
       </header>
 
@@ -516,7 +529,9 @@ function Panel({
                 <TemplateCard
                   key={template.id}
                   template={template}
-                  onShow={() => showTemplate(template)}
+                  onShow={() => {
+                    if (!phone) showTemplate(template)
+                  }}
                   onRest={rest}
                   onWear={() => wear(template)}
                   onDelete={() => {
@@ -543,7 +558,7 @@ function Panel({
             ) : (
               <Empty>
                 {t('indicators.noResults')}
-                {searching ? (
+                {searching && !phone ? (
                   <button
                     type="button"
                     className="indicators-link mt-2.5 -ml-2"
@@ -565,6 +580,7 @@ function Panel({
                 needle={query.trim()}
                 current={index === at}
                 onPoint={() => {
+                  if (phone) return
                   if (performance.now() - pressedAt.current < SETTLE_MS) return
                   if (index === at) return
                   setAt(index)
@@ -591,7 +607,8 @@ function Panel({
           setAt(-1)
           if (kind === 'active' || kind === 'templates') setKind('all')
         }}
-        onWrite={() => writeOwn()}
+        // The workbench needs a computer.
+        onWrite={phone ? undefined : () => writeOwn()}
         onClear={removeAllIndicators}
         onKeep={() => goTo('templates')}
         onSave={(name) => {
@@ -792,7 +809,7 @@ function Foot({
   empty: boolean
   where: Where
   onWhere: (where: Where) => void
-  onWrite: () => void
+  onWrite?: () => void
   onClear: () => void
   onKeep: () => void
   onSave: (name: string) => void
@@ -877,15 +894,17 @@ function Foot({
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        className="indicators-link indicators-write relative ml-auto"
-        title={t('indicators.panel.write')}
-        onClick={onWrite}
-      >
-        <Code className="size-4" />
-        <span>{t('indicators.panel.write')}</span>
-      </button>
+      {onWrite ? (
+        <button
+          type="button"
+          className="indicators-link indicators-write relative ml-auto"
+          title={t('indicators.panel.write')}
+          onClick={onWrite}
+        >
+          <Code className="size-4" />
+          <span>{t('indicators.panel.write')}</span>
+        </button>
+      ) : null}
     </footer>
   )
 }

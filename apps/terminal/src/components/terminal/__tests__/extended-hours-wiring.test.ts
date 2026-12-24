@@ -129,7 +129,7 @@ describe('mobile ticket outside regular hours', () => {
   })
 
   test('the submit callback follows the displayed routing choice', () => {
-    expect(src).toContain('setExtendedHoursChoice(!extendedHours)')
+    expect(src).toContain('onChange={setExtendedHoursChoice}')
     const deps =
       /const handleSubmit = useCallback\([\s\S]*?\n\s*\}, \[([^\]]+)\]/.exec(
         src,

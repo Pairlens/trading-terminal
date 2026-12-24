@@ -1,203 +1,150 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The live price over the chart — and the ONLY always-on-screen component in
- * the mobile shell allowed to subscribe to a per-tick stream context.
+ * The price: the one thing on this screen that is allowed to shout.
  *
- * Three rules make that safe, and they are the reason this file is so short:
+ * It is ONE number in two sizes, not two numbers that fade into each other.
+ * Over the bare chart it fills the width; beside a sheet it steps back to one
+ * row. Which of the two is a `data-size` on its frame, and `stage-moves.ts`
+ * walks the number from where it was to where it is: between Chart and Trade,
+ * and to and from the row it has on the watchlist.
  *
- *   1. It is a LEAF. It renders the price span, the change span, and nothing
- *      else. It may never be given children and may never wrap another
- *      component, because everything it wraps would re-render at tick rate.
- *   2. It reads the stream contexts directly — the same isolation shape as
- *      `LivePriceTicker` in `terminal-top-bar.tsx`.
- *   3. Formatting is pure (`lib/format-price.ts`); the flash comes from
- *      `usePriceTick`, which works off the value rather than the stream.
- *
- * If profiling ever shows this leaf costing, the escalation is a render-null
- * sibling writing `textContent` into refs. Do not do that pre-emptively.
- *
- * ## Why BOTH sizes are always in the DOM
- *
- * The readout tracks the sheet: it is the design's 34px hero over a bare chart
- * and its 22px panel line under a docked one, and the trip between them has to
- * follow a finger frame by frame (see `--pl-sheet-dock` in mobile-sheet.tsx).
- * Font size is a layout property and cannot be animated on the compositor, and
- * the two variants do not even carry the same text — the hero states the
- * absolute change and the window, the compact one only the percentage. So both
- * are rendered, stacked at the same origin, and cross-faded by the sheet's own
- * position. The scales are chosen so the PRICE line is pixel-identical in both
- * at every value of the variable (34·(1−0.353d) = 22·(1.545−0.545d) = 34−12d),
- * which is what makes the number read as one element scaling rather than two
- * elements dissolving.
+ * This is the only chrome that renders on every tick, so it is a leaf and
+ * nothing that is not the price belongs in it.
  */
-import { memo } from 'react'
+import { memo, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import { useMobileFocus } from '../mobile-focus-context'
+import { priceEms } from '../lib/price-width'
+import { leavePrice, leftPrice } from '../lib/price-seed'
+import type { CSSProperties } from 'react'
 import type { Candle } from '@pairlens/shared/types'
 import {
   useOptionalCandleData,
   useOptionalTickerData,
 } from '@/lib/chart-terminal-context'
-import { usePriceTick } from '@/hooks/use-price-tick'
+import { useDayStats } from '@/hooks/use-day-stats'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
+import { useTickerStream } from '@/hooks/use-ticker-stream'
+import { formatMove, moveClass } from '@/lib/format-move'
 import { formatBookPrice, formatPredictionPrice } from '@/lib/format-price'
 import { liveQuotePrice } from '@/lib/live-price'
-
-export type PriceReadoutProps = {
-  className?: string
-}
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * Trailing-24h change from the candle buffer.
- *
- * The ticker stream carries no `change24h` (see TickerStreamValue), and
- * fanning a second bulk-quote request out for one symbol we already stream is
- * the wrong trade. Walking back to the first bar at least 24h old works on any
- * timeframe and degrades to "since the oldest bar we have" on a short buffer.
+ * The move of the last 24 hours, read off the candles on the chart: the
+ * newest one at least a day old. With less than a day loaded the answer covers
+ * what there is, which on 1m is the last few hours.
  */
-function change24h(
+export function changeOf(
   candles: Array<Candle>,
   price: number | null,
-): { absolute: number; percent: number } | null {
-  if (price == null || candles.length < 2) return null
-  const last = candles[candles.length - 1]
-  if (!last) return null
+): number | null {
+  const last = candles.at(-1)
+  if (price == null || !last || candles.length < 2) return null
   const cutoff = last.ts - DAY_MS
   let reference = candles[0].open
   for (let i = candles.length - 1; i >= 0; i--) {
-    const candle = candles[i]
-    if (candle.ts <= cutoff) {
-      reference = candle.close
+    if (candles[i].ts <= cutoff) {
+      reference = candles[i].close
       break
     }
   }
   if (!Number.isFinite(reference) || reference === 0) return null
-  return {
-    absolute: price - reference,
-    percent: ((price - reference) / reference) * 100,
-  }
+  return ((price - reference) / reference) * 100
 }
 
-/** Two shadows, not one: the chart scrim behind this was cut back so it stops
- *  erasing candles, which moves the last of the contrast onto the type itself.
- *  The tight layer keeps a thin glyph readable directly over a wick; the wide
- *  one is the halo. Both are made of the chart's own ink (see mobile.css), so
- *  on a light chart they thicken the plot behind the number instead of
- *  printing a black smudge on it. */
-const SHADOW_TIGHT = '[text-shadow:var(--pl-halo-tight)]'
-const SHADOW_WIDE = '[text-shadow:var(--pl-halo-wide)]'
-
-/** The number sits ON the plot, so it takes the chart's foreground rather than
- *  the UI's: a theme may paint the chart a colour the shell never wears, and
- *  `text-foreground` against it can come out dark-on-dark. `--up`/`--down`
- *  still win when the price is moving — those are P&L, not chrome. */
-const INK = 'text-[color:var(--pl-chart-fg)]'
-
 export const PriceReadout = memo(function PriceReadout({
-  className,
-}: PriceReadoutProps) {
+  size,
+  faded = false,
+  onPress,
+}: {
+  size: 'big' | 'small'
+  /** There is no chart under it, so it is a last known price and no more. */
+  faded?: boolean
+  /** Beside a sheet the price is also the way back to the chart. */
+  onPress?: () => void
+}) {
   const { t } = useTranslation()
   const ticker = useOptionalTickerData()
   const candleData = useOptionalCandleData()
-  // Low-churn reads (focus + directory), permitted beside the tick streams.
   const { focusedPair, focusedVenue } = useMobileFocus()
   const isPrediction = useIsPredictionPair(focusedPair, focusedVenue)
+  // The venue's own 24h move, the number the watchlist row prints. Shared with
+  // every other reader of the same ticker, so it costs no second socket.
+  const { ticker: quote } = useTickerStream({
+    market: focusedVenue,
+    pairKey: focusedPair,
+  })
+  const day = useDayStats(focusedVenue, focusedPair, !isPrediction)
+  const seed = leftPrice(focusedVenue, focusedPair)
 
   const candles = candleData?.candles ?? []
   const price =
-    // Null while the book is half-built, so the headline holds the last close
+    // Null while the book is half built, so the headline holds the last close
     // rather than printing one side of a book. See `lib/live-price`.
     liveQuotePrice(ticker) ??
     candleData?.latestCandle?.close ??
-    candles[candles.length - 1]?.close ??
+    candles.at(-1)?.close ??
+    seed?.price ??
     null
-  const direction = usePriceTick(price)
-  const change = change24h(candles, price)
-  const text =
-    price == null
-      ? '—'
-      : isPrediction
-        ? formatPredictionPrice(price)
-        : formatBookPrice(price)
-  const percent = change
-    ? `${change.percent >= 0 ? '+' : ''}${change.percent.toFixed(2)}%`
-    : null
-  const tone = change
-    ? change.percent >= 0
-      ? 'text-up'
-      : 'text-down'
-    : undefined
-  const priceTone =
-    direction === 'up' ? 'text-up' : direction === 'down' ? 'text-down' : ''
+  const change =
+    quote?.change24h ??
+    (price != null && day && day.open > 0
+      ? (price / day.open - 1) * 100
+      : (changeOf(candles, price) ?? seed?.change ?? null))
+  // The watchlist row of this market opens on the same number.
+  useEffect(() => {
+    leavePrice(focusedVenue, focusedPair, price, change)
+  }, [focusedVenue, focusedPair, price, change])
+  const format = isPrediction ? formatPredictionPrice : formatBookPrice
+  const text = price == null ? '--' : format(price)
 
   return (
-    <div className={cn('pl-readout relative', className)}>
-      {/* Hero, over a bare chart. In flow, so it owns the box. */}
-      <div className="pl-readout-hero flex flex-col items-start">
-        <span
-          className={cn(
-            'font-mono text-[34px] font-semibold leading-none tracking-[-0.03em] tabular-nums',
-            INK,
-            SHADOW_WIDE,
-            priceTone,
-          )}
-        >
-          {/* No currency symbol: the design's hero price is the number alone,
-              and `$` in front of a 34px figure costs two characters of a 402px
-              row. `formatBookPrice` carries the separators. */}
-          {text}
-        </span>
-        {change ? (
-          <span
-            className={cn(
-              'mt-1.5 font-mono text-[13.5px] font-medium tabular-nums',
-              SHADOW_TIGHT,
-              tone,
-            )}
-          >
-            {t('mobile.shell.priceChange', {
-              // A probability's absolute move is sub-unit by definition, so the
-              // 2dp dollar rounding prints "-0"; state it in cents instead.
-              absolute: isPrediction
-                ? `${change.absolute >= 0 ? '+' : '-'}${formatPredictionPrice(Math.abs(change.absolute))}`
-                : `${change.absolute >= 0 ? '+' : ''}${change.absolute.toLocaleString(undefined, { maximumFractionDigits: 2 })}`,
-              percent: percent ?? '',
-            })}
-          </span>
-        ) : null}
-      </div>
-      {/* Compact, under a docked panel. Out of flow at the same origin. */}
-      <div
-        aria-hidden
-        className="pl-readout-compact absolute left-0 top-0 flex flex-col items-start"
+    <div
+      className="pl-hero"
+      data-move="hero"
+      data-size={size}
+      onClick={size === 'small' ? onPress : undefined}
+      style={{ '--pl-ems': priceEms(text) } as CSSProperties}
+    >
+      <span
+        className={cn(
+          'pl-price',
+          faded && 'text-muted-foreground',
+          price == null && 'text-muted-foreground/40',
+        )}
+        data-move="price"
       >
-        <span
-          className={cn(
-            'font-mono text-[22px] font-semibold leading-none tracking-[-0.02em] tabular-nums',
-            INK,
-            SHADOW_TIGHT,
-            priceTone,
-          )}
-        >
-          {text}
-        </span>
-        {percent ? (
+        {text}
+      </span>
+      <span className="pl-hero-line">
+        {change != null ? (
           <span
-            className={cn(
-              'mt-1.5 font-mono text-[13px] font-medium tabular-nums',
-              SHADOW_TIGHT,
-              tone,
-            )}
+            className={cn('pl-change', moveClass(change))}
+            data-move="change"
           >
-            {percent}
+            {formatMove(change)}
           </span>
         ) : null}
-      </div>
+        {day && price != null ? (
+          <span className="pl-day" data-move="day">
+            <span>
+              {t('mobile.hero.high', {
+                price: format(Math.max(day.high, price)),
+              })}
+            </span>
+            <span>
+              {t('mobile.hero.low', {
+                price: format(Math.min(day.low, price)),
+              })}
+            </span>
+          </span>
+        ) : null}
+      </span>
     </div>
   )
 })

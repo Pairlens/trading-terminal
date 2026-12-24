@@ -6625,10 +6625,10 @@
       "readOnly": "read-only",
       "readOnlyA11y": "{{status}}, read-only",
       "live": {
-        "live": "LIVE",
-        "delayed": "DELAYED",
-        "connecting": "…",
-        "offline": "OFFLINE",
+        "live": "Live",
+        "delayed": "Delayed",
+        "connecting": "Connecting",
+        "offline": "Offline",
         "liveA11y": "streaming live",
         "delayedA11y": "data is running late",
         "connectingA11y": "connecting",
@@ -6654,7 +6654,8 @@
       "positionsCount_one": "{{count}} position",
       "positionsCount_other": "{{count}} positions",
       "venuesCount_one": "{{count}} venue",
-      "venuesCount_other": "{{count}} venues"
+      "venuesCount_other": "{{count}} venues",
+      "venueSpot": "{{venue}} spot"
     },
     "discover": {
       "featured": "Featured",
@@ -6732,7 +6733,33 @@
       "bookLoading": "Waiting for the book…",
       "pressureBuy": "B {{pct}}%",
       "pressureSell": "{{pct}}% S",
-      "baseEquivalent": "Base equivalent"
+      "baseEquivalent": "Base equivalent",
+      "stopPrice": "Stop price",
+      "orderType": "Order type",
+      "shareOfBalance": "Share of your balance",
+      "availableAmount": "{{amount}} available",
+      "slideToBuyPaper": "Slide to buy on paper",
+      "slideToSellPaper": "Slide to sell on paper",
+      "slideToBuyReduce": "Slide to buy, reduce only",
+      "slideToSellReduce": "Slide to sell, reduce only",
+      "slideToBuyAt": "Slide to buy {{leverage}}x on {{venue}}",
+      "slideToSellAt": "Slide to sell {{leverage}}x on {{venue}}",
+      "slideToBuyThis": "Slide to buy {{name}}",
+      "slideToSellThis": "Slide to sell {{name}}",
+      "realMoney": "Real money",
+      "practiceMoney": "No real money moves",
+      "letGoEarly": "Let go early and nothing is sent.",
+      "oneTapSends": "One tap sends it.",
+      "canFallBeforeClose": "The price can fall {{percent}}% before this position is closed.",
+      "canRiseBeforeClose": "The price can rise {{percent}}% before this position is closed.",
+      "stake": "Stake",
+      "profitIfWins": "Profit if {{outcome}} wins",
+      "profitIfDoesNotWin": "Profit if {{outcome}} does not win",
+      "stakeAtRisk": "If {{outcome}} does not win you lose the stake, and never more.",
+      "stakeAtRiskSell": "If {{outcome}} wins you lose the stake, and never more.",
+      "paysBack": "Otherwise {{amount}} comes back, {{roi}} more.",
+      "connectBodyWallet": "Prices and the book are live without it. Your wallet signs each order on this device.",
+      "vaultShut": "Your keys are locked. Unlock them to place an order."
     },
     "chart": {
       "pinned": "Pinned",
@@ -6752,7 +6779,8 @@
         "close": "Hide crosshair",
         "hint": "Touch and hold to read any bar",
         "volume": "Vol {{value}}"
-      }
+      },
+      "draw": "Draw"
     },
     "drawing": {
       "placementLabel": "Place drawing",
@@ -6859,6 +6887,15 @@
       "futures": "futures",
       "filterFutures": "Futures",
       "nfts": "NFTs"
+    },
+    "hero": {
+      "high": "High {{price}}",
+      "low": "Low {{price}}"
+    },
+    "venueWall": {
+      "body": "It does not let a browser read its prices, and that includes the one on your phone.",
+      "more": "See what else is there",
+      "keepWatching": "Keep watching {{name}} on"
     }
   },
   "events": {

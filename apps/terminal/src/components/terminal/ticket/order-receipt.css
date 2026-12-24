@@ -54,6 +54,43 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* On the phone it fills the sheet, and the total is the last word. */
+.order-receipt[data-phone] {
+  --teeth: 11;
+  padding: 30px 22px 36px;
+}
+.order-receipt[data-phone] > h3 {
+  font-size: 46px;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+.order-receipt[data-phone] > dl {
+  gap: 9px 12px;
+  margin: 22px 0 0;
+  font-size: 14.5px;
+}
+.order-receipt-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 3px dashed var(--solid-foreground);
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.order-receipt-total > small {
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
 @keyframes order-receipt-print {
   from {
     transform: translateY(-100%);
