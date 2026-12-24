@@ -224,9 +224,11 @@ export function VersionHistoryDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-3xl">
+        <DialogContent className="rounded-[24px] p-6 sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{t('indicatorsPage.versionHistory')}</DialogTitle>
+            <DialogTitle className="text-[22px]">
+              {t('indicatorsPage.versionHistory')}
+            </DialogTitle>
             <DialogDescription>
               {t('indicatorsPage.versionHistoryDescription')}
             </DialogDescription>
@@ -252,33 +254,33 @@ export function VersionHistoryDialog({
           ) : (
             <div className="flex min-h-0 gap-3">
               {/* Version list */}
-              <ScrollArea className="h-[55vh] w-52 shrink-0 rounded-md border border-border">
-                <div className="p-1">
+              <ScrollArea className="h-[55vh] w-52 shrink-0">
+                <div className="space-y-1 pr-2">
                   {versions.map((version) => (
                     <button
                       key={version.id}
                       type="button"
                       onClick={() => setPickedId(version.id)}
                       className={cn(
-                        'w-full rounded-md px-2 py-1.5 text-left transition-colors',
+                        'w-full rounded-xl px-3 py-2 text-left transition-colors',
                         selected?.id === version.id
-                          ? 'bg-accent text-accent-foreground'
-                          : 'text-muted-foreground hover:bg-raised hover:text-foreground',
+                          ? 'bg-field-gold text-ink'
+                          : 'bg-well hover:bg-raised',
                       )}
                     >
-                      <div className="truncate text-xs font-medium">
+                      <div className="truncate text-[13px] font-semibold">
                         {versionText(version)}
                       </div>
-                      <div className="truncate text-[11px] text-muted-foreground">
+                      <div className="truncate text-xs opacity-70">
                         {formatDistanceToNow(version.createdAt, {
                           addSuffix: true,
                         })}
                       </div>
-                      <div className="truncate text-[11px] text-muted-foreground">
+                      <div className="truncate text-xs opacity-70">
                         {t('indicatorsPage.versionFiles', {
                           count: version.files.length,
-                        })}{' '}
-                        · {formatSize(versionChars(version))}
+                        })}
+                        , {formatSize(versionChars(version))}
                       </div>
                     </button>
                   ))}
@@ -286,50 +288,43 @@ export function VersionHistoryDialog({
               </ScrollArea>
 
               {/* Diff against the current files */}
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <p className="text-[11px] text-muted-foreground">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <p className="text-[12.5px] text-muted-foreground">
                   {t('indicatorsPage.versionDiffHint')}
                 </p>
-                <ScrollArea className="h-[55vh] rounded-md border border-border">
+                <ScrollArea className="h-[52vh] rounded-xl bg-well">
                   {fileDiffs.length === 0 ? (
-                    <p className="p-4 text-xs text-muted-foreground">
+                    <p className="p-4 text-[13px] text-muted-foreground">
                       {t('indicatorsPage.versionNoChanges')}
                     </p>
                   ) : (
-                    <div className="divide-y divide-border">
+                    <div className="space-y-2">
                       {fileDiffs.map((diff) => (
                         <div key={diff.path}>
-                          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-b border-border bg-background/95 px-2 py-1.5 backdrop-blur-sm">
-                            <FileCode2 className="size-3 shrink-0 text-muted-foreground" />
-                            <span className="truncate font-mono text-[11px]">
+                          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 bg-raised px-3 py-1.5">
+                            <FileCode2 className="size-3.5 shrink-0 text-muted-foreground" />
+                            <span className="truncate font-mono text-xs font-semibold">
                               {diff.path}
                             </span>
                             {diff.gone && (
-                              <Badge
-                                variant="outline"
-                                className="text-[11px] font-normal"
-                              >
+                              <Badge variant="outline">
                                 {t('indicatorsPage.versionFileGone')}
                               </Badge>
                             )}
                             {diff.isNew && (
-                              <Badge
-                                variant="outline"
-                                className="text-[11px] font-normal"
-                              >
+                              <Badge variant="outline">
                                 {t('indicatorsPage.versionFileNew')}
                               </Badge>
                             )}
-                            <span className="ml-auto shrink-0 font-mono text-[11px]">
-                              <span className="text-up">+{diff.added}</span>{' '}
-                              <span className="text-down">−{diff.removed}</span>
+                            <span className="ml-auto shrink-0 font-mono text-xs">
+                              +{diff.added} −{diff.removed}
                             </span>
                           </div>
                           {diff.rows.map((row, index) =>
                             row.kind === 'gap' ? (
                               <div
                                 key={row.key}
-                                className="bg-well px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                                className="px-3 py-1 font-mono text-xs text-muted-foreground"
                               >
                                 ⋯{' '}
                                 {t('indicatorsPage.versionDiffHidden', {
@@ -340,10 +335,10 @@ export function VersionHistoryDialog({
                               <div
                                 key={`${diff.path}:${index}`}
                                 className={cn(
-                                  'flex gap-2 whitespace-pre-wrap break-all px-2 font-mono text-[11px] leading-5',
-                                  row.line.type === 'add' && 'bg-up/10 text-up',
+                                  'flex gap-2 px-3 font-mono text-xs leading-5 break-all whitespace-pre-wrap',
+                                  row.line.type === 'add' && 'bg-field-iris/18',
                                   row.line.type === 'remove' &&
-                                    'bg-down/10 text-down',
+                                    'text-muted-foreground line-through',
                                   row.line.type === 'same' &&
                                     'text-muted-foreground',
                                 )}
@@ -370,9 +365,7 @@ export function VersionHistoryDialog({
 
           <DialogFooter className="sm:justify-between">
             <Button
-              size="sm"
               variant="ghost"
-              className="text-destructive hover:text-destructive"
               disabled={versions.length === 0}
               onClick={() => setConfirmClear(true)}
             >
@@ -380,7 +373,6 @@ export function VersionHistoryDialog({
               {t('indicatorsPage.versionClear')}
             </Button>
             <Button
-              size="sm"
               disabled={!selected}
               onClick={() => setConfirmRestore(true)}
             >

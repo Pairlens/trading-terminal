@@ -2936,7 +2936,6 @@
     "timeframe": "周期",
     "paramsReset": "重置为默认值",
     "dataWindow": "数据窗口",
-    "barCount": "{{count}} 根K线",
     "barDepth": "历史深度",
     "computeTime": "{{ms}} 毫秒",
     "console": "控制台",

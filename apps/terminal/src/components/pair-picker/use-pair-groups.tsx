@@ -1,16 +1,15 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The pair in the "New bot" sentence. Anything the venue lists can be found,
- * the ones you watch come first, and a pair typed in full is taken as typed:
- * a venue's list is not always complete, and the venue is the judge of that.
+ * Finding a pair on one venue. Anything the venue lists can be found, the ones
+ * you watch come first, and a pair typed in full is taken as typed: a venue's
+ * list is not always complete, and the venue is the judge of that.
  */
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PairAvatar } from './pair-avatar'
 import type { FinderGroup, FinderRow } from '@/components/chrome/ask-finder'
-import { AskFinder } from '@/components/chrome/ask-finder'
-import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { normalizePairKey } from '@/lib/pairs'
 import {
@@ -23,19 +22,13 @@ const FLOOR = ['BTC-USDT', 'ETH-USDT', 'SOL-USDT', 'XRP-USDT', 'BNB-USDT']
 
 const WHOLE_PAIR = /^[^\s-]+[-/_][^\s-]+$/
 
-export function PairWord({
-  market,
-  venue,
-  pair,
-  onChange,
-}: {
-  market: string
-  venue: string
-  pair: string
-  onChange: (pair: string) => void
-}) {
+export function usePairGroups(
+  market: string,
+  /** How the venue is called on screen. */
+  venue: string,
+  query: string,
+): Array<FinderGroup<string>> {
   const { t } = useTranslation()
-  const [query, setQuery] = useState('')
   const lists = useWatchlistsStore((s) => s.state.lists)
   const watched = useMemo(() => {
     const pairs = new Set<string>()
@@ -60,7 +53,7 @@ export function PairWord({
     symbols: watched.join(',') || undefined,
   })
 
-  const groups = useMemo((): Array<FinderGroup<string>> => {
+  return useMemo((): Array<FinderGroup<string>> => {
     const taken = new Set<string>()
     const rows = (
       items: ReadonlyArray<{ symbol: string; base: string; name: string }>,
@@ -119,18 +112,4 @@ export function PairWord({
         : []),
     ]
   }, [asked, found.items, t, top.items, venue, watched, yours.items])
-
-  return (
-    <AskFinder
-      label={t('botsPage.write.pair')}
-      word={pair}
-      value={pair}
-      inline
-      groups={groups}
-      placeholder={t('botsPage.write.searchPairs', { venue })}
-      none={t('botsPage.write.noPair', { venue })}
-      onQuery={setQuery}
-      onChange={onChange}
-    />
-  )
 }

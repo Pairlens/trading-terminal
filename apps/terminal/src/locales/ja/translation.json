@@ -2936,7 +2936,6 @@
     "timeframe": "時間足",
     "paramsReset": "既定値に戻す",
     "dataWindow": "データウィンドウ",
-    "barCount": "{{count}} 本",
     "barDepth": "履歴の深さ",
     "computeTime": "{{ms}} ms",
     "console": "コンソール",

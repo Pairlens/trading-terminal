@@ -86,6 +86,14 @@ body.is-dragging-pane * {
   user-select: none;
 }
 
+/* A number in a script's code is being dragged. The block under the pointer is
+   redrawn with every step, so the cursor cannot come from the block. */
+html[data-scrubbing],
+html[data-scrubbing] * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+
 /* Hold-⌘ shortcut hints: <ShortcutHintListener> renders badges into a fixed
    top-of-stack overlay (see shortcut-hints.tsx) and flips data-shortcut-hints
    on <body> while a modifier key is held; this rule highlights the

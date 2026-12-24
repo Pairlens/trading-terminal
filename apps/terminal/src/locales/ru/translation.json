@@ -3026,7 +3026,6 @@
     "timeframe": "Таймфрейм",
     "paramsReset": "Сбросить к значениям по умолчанию",
     "dataWindow": "Окно данных",
-    "barCount": "{{count}} свечей",
     "barDepth": "Глубина истории",
     "computeTime": "{{ms}} мс",
     "console": "Консоль",

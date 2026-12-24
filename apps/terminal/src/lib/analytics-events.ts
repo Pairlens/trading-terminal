@@ -392,6 +392,11 @@ export interface AnalyticsEvents {
   /** Python workbench script run finished (script content never captured). */
   python_indicator_run: { outcome: 'success' | 'error' }
   python_indicator_saved: Record<string, never>
+  /**
+   * A number of a script was dragged to another value, in the code or on its
+   * tile. Once per drag. Says whether people find that the numbers move.
+   */
+  python_indicator_number_dragged: { from: 'code' | 'tile' }
   python_indicator_exported: Record<string, never>
   /** A script came in from a paste, a file, or a fork (content never captured). */
   python_indicator_imported: { source: 'paste' | 'file' | 'fork' }

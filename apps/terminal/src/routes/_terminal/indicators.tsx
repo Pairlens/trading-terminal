@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { SquareFunction } from 'lucide-react'
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -37,9 +37,11 @@ export const Route = createFileRoute('/_terminal/indicators')({
 function IndicatorsPage() {
   const { t } = useTranslation()
   const { script } = Route.useSearch()
+  // The open script's own actions, drawn by the workbench.
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
   return (
     <main className={PAGE_FRAME}>
-      <PageHeader>
+      <PageHeader actions={<div ref={setSlot} className="contents" />}>
         <PageTab section="indicators" icon={SquareFunction}>
           {t('nav.indicators')}
         </PageTab>
@@ -55,7 +57,7 @@ function IndicatorsPage() {
           </PendingAfter>
         }
       >
-        <IndicatorWorkbench focusScriptId={script ?? null} />
+        <IndicatorWorkbench focusScriptId={script ?? null} slot={slot} />
       </Suspense>
     </main>
   )

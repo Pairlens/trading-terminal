@@ -2936,7 +2936,6 @@
     "timeframe": "Zaman dilimi",
     "paramsReset": "Varsayılanlara sıfırla",
     "dataWindow": "Veri penceresi",
-    "barCount": "{{count}} mum",
     "barDepth": "Geçmiş derinliği",
     "computeTime": "{{ms}} ms",
     "console": "Konsol",

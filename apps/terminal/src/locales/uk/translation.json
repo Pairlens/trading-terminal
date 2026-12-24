@@ -3026,7 +3026,6 @@
     "timeframe": "Таймфрейм",
     "paramsReset": "Скинути до типових",
     "dataWindow": "Вікно даних",
-    "barCount": "{{count}} свічок",
     "barDepth": "Глибина історії",
     "computeTime": "{{ms}} мс",
     "console": "Консоль",

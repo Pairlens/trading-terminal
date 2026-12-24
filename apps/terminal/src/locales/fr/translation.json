@@ -2936,7 +2936,6 @@
     "timeframe": "Période",
     "paramsReset": "Rétablir les valeurs par défaut",
     "dataWindow": "Fenêtre de données",
-    "barCount": "{{count}} bougies",
     "barDepth": "Profondeur d’historique",
     "computeTime": "{{ms}} ms",
     "console": "Console",

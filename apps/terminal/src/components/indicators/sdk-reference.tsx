@@ -178,19 +178,19 @@ export function SdkReferenceDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-3xl h-[min(680px,calc(100vh-4rem))] p-0 gap-0 flex flex-col overflow-hidden">
-        <DialogHeader className="px-4 pt-4 pb-3">
-          <DialogTitle className="text-base">
+      <DialogContent className="flex h-[min(680px,calc(100dvh-4rem))] flex-col gap-0 overflow-hidden rounded-[24px] p-0 sm:max-w-3xl">
+        <DialogHeader className="px-6 pt-5 pb-4">
+          <DialogTitle className="text-[22px]">
             {t('indicatorsPage.sdkRefTitle')}
           </DialogTitle>
-          <DialogDescription className="text-xs">
+          <DialogDescription className="max-w-[60ch] text-[13px]">
             {t('indicatorsPage.sdkRefDescription')}
           </DialogDescription>
         </DialogHeader>
 
         {/* Search */}
-        <div className="px-4 pb-3">
-          <div className="flex items-center gap-2 rounded-md border px-2.5 py-1.5 focus-within:border-ring">
+        <div className="px-6 pb-4">
+          <div className="flex h-10 items-center gap-2.5 rounded-xl bg-well px-3 focus-within:outline-2 focus-within:outline-ring">
             <Search className="text-muted-foreground size-4 shrink-0" />
             <input
               ref={searchRef}
@@ -200,17 +200,17 @@ export function SdkReferenceDialog({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t('indicatorsPage.sdkRefSearchPlaceholder')}
               aria-label={t('indicatorsPage.sdkRefSearchPlaceholder')}
-              className="placeholder:text-muted-foreground flex-1 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:appearance-none"
+              className="placeholder:text-muted-foreground flex-1 bg-transparent text-[13px] outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
-            <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+            <span className="text-muted-foreground shrink-0 font-mono text-xs">
               {counts.total}
             </span>
           </div>
         </div>
 
         {/* Rail + results */}
-        <div className="flex min-h-0 flex-1 border-t">
-          <div className="hidden w-52 shrink-0 flex-col gap-0.5 overflow-y-auto border-r px-1.5 py-2 sm:flex">
+        <div className="flex min-h-0 flex-1">
+          <div className="hidden w-52 shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 pl-4 sm:flex">
             <RailButton
               active={selected === 'all'}
               onClick={() => setSelected('all')}
@@ -245,7 +245,7 @@ export function SdkReferenceDialog({
             ))}
           </div>
 
-          <ScrollArea className="flex-1">
+          <ScrollArea className="min-w-0 flex-1">
             {visible.length === 0 ? (
               <div className="text-muted-foreground px-6 py-12 text-center text-sm">
                 <p>
@@ -260,7 +260,7 @@ export function SdkReferenceDialog({
                 <section key={group.id}>
                   <h3
                     className={cn(
-                      'bg-background/95 text-muted-foreground sticky top-0 z-10 px-4 py-1.5 text-[11px] font-medium backdrop-blur-sm',
+                      'sticky top-0 z-10 bg-float px-6 py-2 text-[13px] font-semibold',
                       group.kind !== 'ta' && 'font-mono normal-case',
                     )}
                   >
@@ -288,7 +288,7 @@ export function SdkReferenceDialog({
 
 function RailHeading({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-muted-foreground mt-2 px-2 pt-1.5 pb-0.5 text-[11px] font-medium">
+    <div className="text-muted-foreground mt-3 px-2.5 pb-1 text-[12.5px]">
       {children}
     </div>
   )
@@ -312,9 +312,9 @@ function RailButton({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex w-full items-center gap-1 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
+        'flex h-8 w-full shrink-0 items-center gap-1 rounded-pick px-2.5 text-left text-[13px] transition-colors',
         active
-          ? 'bg-well text-foreground font-medium'
+          ? 'bg-field-gold font-semibold text-ink'
           : 'text-muted-foreground hover:text-foreground hover:bg-well',
         count === 0 && !active && 'opacity-50',
       )}
@@ -322,7 +322,7 @@ function RailButton({
       <span className={cn('flex-1 truncate', mono && 'font-mono')}>
         {children}
       </span>
-      <span className="text-muted-foreground tabular-nums">{count}</span>
+      <span className="font-mono text-xs opacity-70">{count}</span>
     </button>
   )
 }
@@ -341,9 +341,9 @@ function ReferenceRow({
   const snippet = onInsert ? sdkInsertSnippet(group, entry) : null
 
   return (
-    <li className="hover:bg-well border-b px-4 py-2.5 transition-colors last:border-b-0">
+    <li className="mx-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-well">
       <div className="flex items-baseline gap-2">
-        <code className="text-foreground text-sm font-medium">{name}</code>
+        <code className="text-[13px] font-semibold">{name}</code>
         {entry.detail && (
           <code className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
             {entry.detail}
@@ -354,7 +354,7 @@ function ReferenceRow({
             type="button"
             onClick={() => onInsert(snippet)}
             title={snippet}
-            className="text-muted-foreground hover:text-foreground hover:bg-well ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors"
+            className="ml-auto inline-flex h-6 shrink-0 items-center gap-1 self-center rounded-pick px-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
           >
             <Plus className="size-3" />
             {t('indicatorsPage.sdkRefInsert')}
@@ -362,7 +362,7 @@ function ReferenceRow({
         )}
       </div>
       {entry.info && (
-        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+        <p className="text-muted-foreground mt-0.5 text-[13px] leading-normal">
           {entry.info}
         </p>
       )}

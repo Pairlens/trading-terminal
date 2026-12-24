@@ -117,9 +117,11 @@ export function ExportPluginDialog({
 
   return (
     <Dialog open={!!script} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="rounded-[24px] p-6 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('indicatorsPage.exportTitle')}</DialogTitle>
+          <DialogTitle className="text-[22px]">
+            {t('indicatorsPage.exportTitle')}
+          </DialogTitle>
           <DialogDescription>
             {t('indicatorsPage.exportDescription')}
           </DialogDescription>
@@ -132,7 +134,7 @@ export function ExportPluginDialog({
             </Label>
             <Input
               id="export-plugin-name"
-              className="h-8 text-sm"
+              className="h-10"
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
             />
@@ -143,7 +145,7 @@ export function ExportPluginDialog({
             </Label>
             <Input
               id="export-plugin-id"
-              className="h-8 font-mono text-sm"
+              className="h-10 font-mono"
               value={id}
               aria-invalid={idInvalid}
               onChange={(e) => {
@@ -151,12 +153,12 @@ export function ExportPluginDialog({
                 setId(e.target.value)
               }}
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[12.5px] text-muted-foreground">
               {t('indicatorsPage.exportIdHint')}
             </p>
           </div>
           {errors.length > 0 && (
-            <ul className="space-y-0.5 text-[11px] text-destructive">
+            <ul className="space-y-0.5 text-[13px] text-destructive">
               {errors.map((error) => (
                 <li key={error}>{error}</li>
               ))}
@@ -164,18 +166,17 @@ export function ExportPluginDialog({
           )}
 
           {/* Say where the file lands before the click, not only after. */}
-          <p className="flex items-center gap-2 rounded-md bg-well px-2.5 py-2 text-[11px] text-muted-foreground">
-            <FolderDown className="size-3.5 shrink-0" aria-hidden />
+          <p className="flex items-center gap-2.5 rounded-xl bg-well px-3 py-2.5 text-[13px]">
+            <FolderDown className="size-4 shrink-0" aria-hidden />
             {t('indicatorsPage.exportLocationHint')}
           </p>
         </div>
 
         <DialogFooter>
-          <Button size="sm" variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t('indicatorsPage.cancel')}
           </Button>
           <Button
-            size="sm"
             onClick={() => void handleExport()}
             disabled={!script?.meta || !isValidPluginId(id) || !name.trim()}
           >

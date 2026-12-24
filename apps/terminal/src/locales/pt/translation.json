@@ -2936,7 +2936,6 @@
     "timeframe": "Timeframe",
     "paramsReset": "Restaurar padrões",
     "dataWindow": "Janela de dados",
-    "barCount": "{{count}} velas",
     "barDepth": "Profundidade do histórico",
     "computeTime": "{{ms}} ms",
     "console": "Console",

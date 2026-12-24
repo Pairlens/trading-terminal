@@ -181,9 +181,11 @@ export function ImportScriptDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="rounded-[24px] p-6 sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t('indicatorsPage.importTitle')}</DialogTitle>
+          <DialogTitle className="text-[22px]">
+            {t('indicatorsPage.importTitle')}
+          </DialogTitle>
           <DialogDescription>
             {t('indicatorsPage.importDescription')}
           </DialogDescription>
@@ -209,15 +211,15 @@ export function ImportScriptDialog({
           }}
         >
           <TabsList className="w-full">
-            <TabsTrigger value="paste" className="flex-1 text-xs">
+            <TabsTrigger value="paste" className="flex-1">
               <ClipboardPaste className="size-3.5" />
               {t('indicatorsPage.importTabPaste')}
             </TabsTrigger>
-            <TabsTrigger value="file" className="flex-1 text-xs">
+            <TabsTrigger value="file" className="flex-1">
               <FileUp className="size-3.5" />
               {t('indicatorsPage.importTabFile')}
             </TabsTrigger>
-            <TabsTrigger value="fork" className="flex-1 text-xs">
+            <TabsTrigger value="fork" className="flex-1">
               <GitFork className="size-3.5" />
               {t('indicatorsPage.importTabFork')}
             </TabsTrigger>
@@ -231,7 +233,7 @@ export function ImportScriptDialog({
               </Label>
               <Input
                 id="import-script-name"
-                className="h-8 text-sm"
+                className="h-10"
                 placeholder={t('indicatorsPage.namePlaceholder')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -249,7 +251,7 @@ export function ImportScriptDialog({
                 onChange={(e) => setPasted(e.target.value)}
               />
               {pasteLooksWrong && (
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[12.5px] text-muted-foreground">
                   {t('indicatorsPage.importNotIndicator')}
                 </p>
               )}
@@ -258,14 +260,13 @@ export function ImportScriptDialog({
 
           {/* 2 — A file from disk. */}
           <TabsContent value="file" className="pt-1">
-            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-4 py-8 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-xl bg-well px-4 py-9 text-center">
               <FileUp className="size-5 text-muted-foreground" aria-hidden />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12.5px] text-muted-foreground">
                 {t('indicatorsPage.importFileHint')}
               </p>
               <Button
-                size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => fileInputRef.current?.click()}
               >
                 {t('indicatorsPage.importChooseFile')}
@@ -276,7 +277,7 @@ export function ImportScriptDialog({
           {/* 3 — Fork an indicator that came with an installed plugin. */}
           <TabsContent value="fork" className="pt-1">
             {forkable.length === 0 ? (
-              <Empty className="border">
+              <Empty className="border-none">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <SquareFunction />
@@ -289,7 +290,7 @@ export function ImportScriptDialog({
               </Empty>
             ) : (
               <>
-                <p className="pb-2 text-[11px] text-muted-foreground">
+                <p className="pb-2 text-[12.5px] text-muted-foreground">
                   {t('indicatorsPage.importForkHint')}
                 </p>
                 <ScrollArea className="h-56">
@@ -297,24 +298,24 @@ export function ImportScriptDialog({
                     {forkable.map((entry) => (
                       <li
                         key={entry.type}
-                        className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-well"
+                        className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-well"
                       >
                         <SquareFunction
                           className="size-3.5 shrink-0 text-muted-foreground"
                           aria-hidden
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm">
+                          <div className="truncate text-[13px] font-semibold">
                             {entry.descriptor.meta.title}
                           </div>
-                          <div className="truncate text-[11px] text-muted-foreground">
+                          <div className="truncate text-xs text-muted-foreground">
                             {entry.providerName}
                           </div>
                         </div>
                         <Button
                           size="sm"
-                          variant="ghost"
-                          className="h-7 shrink-0 text-xs"
+                          variant="secondary"
+                          className="shrink-0"
                           onClick={() =>
                             run('fork', () =>
                               forkFromDescriptor(entry.descriptor),
@@ -333,21 +334,17 @@ export function ImportScriptDialog({
         </Tabs>
 
         {message && (
-          <p role="alert" className="text-[11px] text-destructive">
+          <p role="alert" className="text-[13px] text-destructive">
             {message}
           </p>
         )}
 
         <DialogFooter>
-          <Button size="sm" variant="ghost" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t('indicatorsPage.cancel')}
           </Button>
           {tab === 'paste' && (
-            <Button
-              size="sm"
-              onClick={handlePaste}
-              disabled={pasted.trim().length === 0}
-            >
+            <Button onClick={handlePaste} disabled={pasted.trim().length === 0}>
               {t('indicatorsPage.importAction')}
             </Button>
           )}

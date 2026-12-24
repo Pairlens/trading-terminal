@@ -146,8 +146,8 @@ export type SeriesColorTheme = {
   upCandle?: string
   downCandle?: string
   axisText?: string
-  crosshair?: string
-  indicator?: { macd?: { signal?: string } }
+  selection?: string
+  indicator?: { ichimoku?: { kijun?: string } }
 }
 
 /**
@@ -173,10 +173,14 @@ export const resolveSeriesColor = (
       return theme.downCandle || fallback
     case 'token:muted':
       return theme.axisText || fallback
+    // The chart theme names no primary and no accent. The first is what a
+    // selection is drawn in, the second the one line colour it keeps that is
+    // neither money nor grey: the crosshair and the signal lines are grey now,
+    // and a script asking for three colours would have got three greys.
     case 'token:primary':
-      return theme.crosshair || fallback
+      return theme.selection || fallback
     case 'token:accent':
-      return theme.indicator?.macd?.signal || fallback
+      return theme.indicator?.ichimoku?.kijun || fallback
     default:
       return fallback
   }

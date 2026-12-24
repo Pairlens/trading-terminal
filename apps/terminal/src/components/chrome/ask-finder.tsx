@@ -17,6 +17,7 @@ import { cn } from '@pairlens/ui'
 import { ASK_POPUP, ASK_POSITIONER, ASK_TRIGGER, useWordRoll } from './ask-word'
 
 import type { KeyboardEvent, ReactNode } from 'react'
+import { HEADER_CHIP } from '@/components/chrome/header-chrome'
 import { formatMove, moveClass } from '@/lib/format-move'
 
 export type FinderRow<T extends string> = {
@@ -60,6 +61,7 @@ export function AskFinder<T extends string>({
   note,
   action,
   inline = false,
+  chip,
   onChange,
   onQuery,
   onOpenChange,
@@ -77,6 +79,8 @@ export function AskFinder<T extends string>({
   action?: ReactNode
   /** Keep a short hint on the same line as the name. */
   inline?: boolean
+  /** Outside a sentence: what the chip that opens the list shows. */
+  chip?: ReactNode
   onChange: (value: T) => void
   /** For lists that are looked up as you type. */
   onQuery?: (query: string) => void
@@ -159,25 +163,35 @@ export function AskFinder<T extends string>({
 
   return (
     <Popover.Root open={open} onOpenChange={change}>
-      <Popover.Trigger
-        ref={trigger}
-        aria-label={`${label}: ${word}`}
-        className={ASK_TRIGGER}
-      >
-        <span ref={text} className="truncate pb-[0.08em]">
-          {word}
-        </span>
-        <ChevronDown
-          aria-hidden
-          strokeWidth={2.75}
-          className="mt-[0.1em] size-[0.42em] shrink-0 transition-transform duration-300 ease-settle group-data-popup-open/word:rotate-180"
-        />
-      </Popover.Trigger>
+      {chip ? (
+        <Popover.Trigger
+          aria-label={`${label}: ${word}`}
+          className={cn(HEADER_CHIP, 'bg-well')}
+        >
+          {chip}
+          <ChevronDown className="size-[13px] text-muted-foreground" />
+        </Popover.Trigger>
+      ) : (
+        <Popover.Trigger
+          ref={trigger}
+          aria-label={`${label}: ${word}`}
+          className={ASK_TRIGGER}
+        >
+          <span ref={text} className="truncate pb-[0.08em]">
+            {word}
+          </span>
+          <ChevronDown
+            aria-hidden
+            strokeWidth={2.75}
+            className="mt-[0.1em] size-[0.42em] shrink-0 transition-transform duration-300 ease-settle group-data-popup-open/word:rotate-180"
+          />
+        </Popover.Trigger>
+      )}
       <Popover.Portal>
         <Popover.Positioner
           side="bottom"
           align="start"
-          sideOffset={-1}
+          sideOffset={chip ? 6 : -1}
           collisionAvoidance={{ side: 'none', align: 'shift' }}
           className={ASK_POSITIONER}
         >
@@ -185,7 +199,10 @@ export function AskFinder<T extends string>({
             aria-label={label}
             className={cn(
               ASK_POPUP,
-              'flex max-h-[min(520px,var(--available-height))] w-[max(min(600px,100vw-2rem),calc(var(--anchor-width)+30px))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden p-0',
+              'flex max-h-[min(520px,var(--available-height))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden p-0',
+              chip
+                ? 'w-[min(420px,100vw-2rem)] rounded-[18px]'
+                : 'w-[max(min(600px,100vw-2rem),calc(var(--anchor-width)+30px))]',
             )}
           >
             <label className="flex h-[60px] shrink-0 items-center gap-3 bg-[color-mix(in_oklab,currentColor_9%,transparent)] px-[18px]">

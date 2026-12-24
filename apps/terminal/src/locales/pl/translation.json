@@ -3026,7 +3026,6 @@
     "timeframe": "Interwał",
     "paramsReset": "Przywróć domyślne",
     "dataWindow": "Okno danych",
-    "barCount": "{{count}} świec",
     "barDepth": "Głębokość historii",
     "computeTime": "{{ms}} ms",
     "console": "Konsola",
