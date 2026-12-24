@@ -85,10 +85,10 @@ describe('asset-class visuals', () => {
     }
   })
 
-  test('the detail strings the market badge derives are translated', () => {
+  // Only what is said beside a market's name: the session of a stock. How many
+  // answers an event has is said in its own heading now.
+  test('the detail strings an instrument tab derives are translated', () => {
     for (const key of [
-      'assetClass.binary',
-      'assetClass.multiOutcome',
       'session.statePre',
       'session.statePost',
       'session.stateClosed',
