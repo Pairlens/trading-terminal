@@ -69,6 +69,7 @@ export const PriceHeader = memo(function PriceHeader({
             pairKey={pairKey}
             market={market}
             isPrediction={isPrediction}
+            crowded={desk !== null}
           />
           <Price
             pairKey={pairKey}
@@ -100,10 +101,13 @@ function InstrumentName({
   pairKey,
   market,
   isPrediction,
+  crowded,
 }: {
   pairKey: string
   market: string
   isPrediction: boolean
+  /** The exchange and account buttons share the row. */
+  crowded: boolean
 }) {
   const { t } = useTranslation()
   const event = usePredictionDesk()?.event ?? null
@@ -141,7 +145,7 @@ function InstrumentName({
           contract={pairKey}
           market={market}
         />
-        <NameOrNothing>
+        <NameOrNothing crowded={crowded}>
           <p className="truncate font-display text-[19px] leading-[1.1] font-semibold tracking-[-0.035em]">
             {collection.name}
           </p>
@@ -163,7 +167,7 @@ function InstrumentName({
         market={market}
         className="size-[38px] @max-[420px]/price:hidden"
       />
-      <NameOrNothing>
+      <NameOrNothing crowded={crowded}>
         {name && (
           <p className="truncate font-display text-[19px] leading-[1.1] font-semibold tracking-[-0.035em]">
             {name}
@@ -188,13 +192,25 @@ function InstrumentName({
 /**
  * Two letters and an ellipsis name nothing, and the tab above says what this
  * is. So the name shortens down to a width that still reads, and below it wraps
- * onto a second row that is not shown.
+ * onto a second row that is not shown. A crowded row that narrow has no room
+ * for it at all, and drops it whole rather than leave the hole it stood in.
  */
-function NameOrNothing({ children }: { children: React.ReactNode }) {
+function NameOrNothing({
+  crowded,
+  children,
+}: {
+  crowded: boolean
+  children: React.ReactNode
+}) {
   return (
-    <div className="flex h-[38px] min-w-0 flex-wrap overflow-hidden">
+    <div
+      className={cn(
+        'flex h-[38px] min-w-0 flex-wrap overflow-hidden',
+        crowded && '@max-[740px]/price:hidden',
+      )}
+    >
       <span aria-hidden className="h-full w-px" />
-      <div className="min-w-[72px] max-w-[calc(100%-1px)] flex-1 self-center leading-tight">
+      <div className="min-w-[68px] max-w-[calc(100%-1px)] flex-1 self-center leading-tight">
         {children}
       </div>
     </div>
@@ -263,25 +279,28 @@ function Price({
           {formatMove(change)}
         </span>
       )}
+      {/* These give way before the name does: what does not fit wraps onto a
+          second row that is not shown. High and low go together. */}
       {day && !isPrediction && (
-        <dl className="ml-3 hidden gap-[18px] text-xs @min-[930px]/price:flex">
-          <Stat label={t('terminal.dayHigh')}>
-            {format(Math.max(day.high, last ?? 0))}
-          </Stat>
-          <Stat label={t('terminal.dayLow')}>
-            {format(Math.min(day.low, last ?? Infinity))}
-          </Stat>
+        <div className="-ml-1.5 hidden h-[38px] min-w-0 shrink-[99999] flex-wrap items-center gap-x-[18px] overflow-hidden text-xs before:h-full before:w-px @min-[930px]/price:flex">
+          <dl className="flex gap-[18px]">
+            <Stat label={t('terminal.dayHigh')}>
+              {format(Math.max(day.high, last ?? 0))}
+            </Stat>
+            <Stat label={t('terminal.dayLow')}>
+              {format(Math.min(day.low, last ?? Infinity))}
+            </Stat>
+          </dl>
           {/* Contracts and on-chain providers count volume in units of their
               own, so only a plain pair gets a figure in its quote. */}
           {day.quoteVolume > 0 && isPlainPair(pairKey) && (
-            <Stat
-              label={t('terminal.dayVolume')}
-              className="hidden @min-[1100px]/price:block"
-            >
-              {formatAmount(day.quoteVolume)} {quote}
-            </Stat>
+            <dl className="hidden @min-[1100px]/price:block">
+              <Stat label={t('terminal.dayVolume')}>
+                {formatAmount(day.quoteVolume)} {quote}
+              </Stat>
+            </dl>
           )}
-        </dl>
+        </div>
       )}
     </>
   )
@@ -296,14 +315,12 @@ function isPlainPair(pairKey: string): boolean {
 function Stat({
   label,
   children,
-  className,
 }: {
   label: string
   children: React.ReactNode
-  className?: string
 }) {
   return (
-    <div className={cn('leading-[1.35] whitespace-nowrap', className)}>
+    <div className="leading-[1.35] whitespace-nowrap">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-mono font-medium tabular-nums">{children}</dd>
     </div>
