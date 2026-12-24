@@ -35,6 +35,7 @@ import type { ChallengeOrder } from '@/lib/security/challenge-order'
 import type { LockReason } from '@/lib/security/lock-config'
 import { SecretEye, SecretInput } from '@/components/chrome/secret-input'
 import { EntryMark } from '@/components/entry/entry-mark'
+import { ENTRY_TITLE, entryTitle } from '@/components/entry/entry-title'
 import { shouldAutoFocusFields } from '@/components/sign-in-focus'
 import { throughKeyhole } from '@/lib/motion/through-keyhole'
 import { shake } from '@/lib/motion/travel'
@@ -423,7 +424,16 @@ function LockOverlay({ reason }: { reason: LockReason }) {
               'entry-rise',
             )}
           >
-            <DialogTitle className="-ml-[0.05em] font-display text-[calc(var(--u)*138)] leading-[0.84] font-bold tracking-[-0.08em] @max-[640px]/entry:text-[calc(var(--u)*82)]">
+            <DialogTitle
+              className={cn(
+                ENTRY_TITLE,
+                '-ml-[0.05em] font-display font-bold tracking-[-0.08em]',
+              )}
+              style={entryTitle(t('security.lock.title'), {
+                page: { size: 138, width: 600, height: 260 },
+                phone: { size: 82, width: 360, height: 160 },
+              })}
+            >
               {t('security.lock.title')}
             </DialogTitle>
             <DialogDescription className="mt-[calc(var(--u)*22)] text-[calc(var(--u)*19)] font-medium text-quiet @max-[640px]/entry:mt-[calc(var(--u)*15)] @max-[640px]/entry:text-[calc(var(--u)*16.5)]">

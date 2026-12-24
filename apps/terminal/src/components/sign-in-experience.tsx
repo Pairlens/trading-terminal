@@ -34,6 +34,7 @@ import { LegalNotice } from '@/components/legal-links'
 import { shouldAutoFocusFields } from '@/components/sign-in-focus'
 import { Bust } from '@/components/entry/bust'
 import { EntryMark } from '@/components/entry/entry-mark'
+import { ENTRY_TITLE, entryTitle } from '@/components/entry/entry-title'
 import { Letters } from '@/components/chrome/letters'
 import { dropOut, hopWhileWaiting, packInto } from '@/lib/motion/code-tiles'
 import { fallIn, nod } from '@/lib/motion/fall-in'
@@ -189,6 +190,7 @@ function EmailPage({
   onSkip,
 }: SignInExperienceProps) {
   const { t } = useTranslation()
+  const title = t('signIn.heroTitle')
   const autoFocusFields = useAutoFocusFields()
   const skip =
     'mt-[calc(var(--u)*16)] flex h-[max(44px,calc(var(--u)*54))] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[calc(var(--u)*19)] bg-ink/9 px-4 font-display text-[max(15px,calc(var(--u)*18))] font-semibold tracking-[-0.035em] outline-hidden transition-[background-color,transform] hover:bg-ink/15 focus-visible:ring-2 focus-visible:ring-ink active:translate-y-[3px] @min-[640px]/entry:mt-[calc(var(--u)*22)] @min-[640px]/entry:h-[max(40px,calc(var(--u)*62))] @min-[640px]/entry:bg-ink/13 @min-[640px]/entry:text-[max(14px,calc(var(--u)*20))] @min-[640px]/entry:hover:bg-ink/20'
@@ -207,12 +209,13 @@ function EmailPage({
         )}
       >
         <h1
-          className={cn(
-            TITLE,
-            'entry-rise text-[calc(var(--u)*62)] leading-[0.86] @min-[640px]/entry:text-[calc(var(--u)*118)]',
-          )}
+          className={cn(TITLE, ENTRY_TITLE, 'entry-rise')}
+          style={entryTitle(title, {
+            page: { size: 118, width: 600, height: 410 },
+            phone: { size: 62, width: 360, height: 170 },
+          })}
         >
-          {t('signIn.heroTitle')}
+          {title}
         </h1>
         <p
           className={cn(
@@ -300,6 +303,7 @@ function CodePage({
   onResend,
 }: SignInExperienceProps) {
   const { t } = useTranslation()
+  const title = t('signIn.otpTitle')
   const autoFocusFields = useAutoFocusFields()
   const boxes = useRef<HTMLDivElement>(null)
   // A refused code is wiped, and the reason has to outlive it.
@@ -344,12 +348,13 @@ function CodePage({
         )}
       >
         <h1
-          className={cn(
-            TITLE,
-            'entry-rise text-[calc(var(--u)*78)] leading-[0.86] @min-[640px]/entry:text-[calc(var(--u)*118)]',
-          )}
+          className={cn(TITLE, ENTRY_TITLE, 'entry-rise')}
+          style={entryTitle(title, {
+            page: { size: 118, width: 640, height: 310 },
+            phone: { size: 78, width: 360, height: 170 },
+          })}
         >
-          {t('signIn.otpTitle')}
+          {title}
         </h1>
         <p
           className={cn(
@@ -499,8 +504,13 @@ function InPage({
           ref={title}
           className={cn(
             TITLE,
-            'text-[calc(var(--u)*128)] leading-[0.86] @min-[640px]/entry:text-[calc(var(--u)*190)] [&_[data-letter]]:origin-[50%_86%]',
+            ENTRY_TITLE,
+            '[&_[data-letter]]:origin-[50%_86%]',
           )}
+          style={entryTitle(t('signIn.successTitle'), {
+            page: { size: 190, width: 600, height: 335 },
+            phone: { size: 128, width: 360, height: 230 },
+          })}
         >
           <Letters>{t('signIn.successTitle')}</Letters>
         </h1>
