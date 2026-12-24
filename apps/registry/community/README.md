@@ -23,7 +23,7 @@ community/<plugin-id>/
   manifest.json   # standard plugin manifest (id, capabilities, network, config…)
   store.json      # store metadata (see below)
   tsconfig.json   # optional; only needed for JSX (see the pane example)
-  README.md       # optional
+  README.md       # optional, recommended: "View source" in the store opens your folder
   LICENSE         # optional (or LICENSE.md)
   src/index.ts    # module entry (or src/index.tsx); must export `manifest` and `createPlugin`
   src/…           # more .ts, .tsx, .json, .md or .txt files
@@ -31,11 +31,11 @@ community/<plugin-id>/
 
 Nothing else is accepted in the folder: no `package.json`, no `node_modules`, no symlinks, no dotfiles, and no folder at the top other than `src`. At most 200 files and 2 MB, nested at most 8 levels deep. Export the manifest you import from `manifest.json` rather than a copy: the terminal refuses to install a module that declares more than its listing.
 
-Reference submissions to copy:
+Reference submissions to copy. Each has a README that explains what it does and what it demonstrates:
 
 - [`pairlens-example-panel/`](./pairlens-example-panel): **a plugin with its own pane.** Start here if your plugin shows something. Its README covers the components, hooks, budgets and what the user sees.
-- [`pairlens-aurora-theme/`](./pairlens-aurora-theme): a theme.
-- [`pairlens-example-indicators/`](./pairlens-example-indicators): a data capability that ships Python chart indicators (`chart:indicator`).
+- [`pairlens-aurora-theme/`](./pairlens-aurora-theme): a theme, and the smallest of the three. Its README covers the variables a theme sets and how the chart gets its colours.
+- [`pairlens-example-indicators/`](./pairlens-example-indicators): a data capability that ships Python chart indicators (`chart:indicator`). Its README covers how a script and its description fit together.
 
 ### store.json
 
@@ -47,6 +47,16 @@ Reference submissions to copy:
 | `longDescription` | no       | Shown on the product page                                      |
 | `homepage`        | no       | Your project URL                                               |
 | `posterImage`     | no       | Absolute URL to a ≥128px square-ish brand mark                 |
+
+## Try it locally
+
+A registry on your machine builds your folder the way the official one does, and a development terminal trusts the key it signs with:
+
+1. Run `bun run dev:registry` and note the address it prints, usually `http://localhost:3005`.
+2. In another shell, run `bun run dev` and open the terminal.
+3. In **Settings → Plugins**, choose **Custom registry**, accept the warning and enter that address.
+
+Your plugin is now in the Plugin Store, and it installs with the same sheet and the same sandbox your users get. After you change the source, restart the registry, then uninstall the plugin and install it again, because the terminal keeps the copy it installed. Switch back to the official registry when you are done.
 
 ## Rules
 

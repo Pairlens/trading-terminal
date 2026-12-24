@@ -2,6 +2,20 @@
 
 This folder is the template for a community plugin that brings a pane. It shows Hacker News stories that mention the pair the pane follows: a count, a chart of mentions over time and the latest stories. Press a story and the terminal asks before it opens the link.
 
+You can switch the range between 24 hours, 7 days and 30 days, and hide stories with fewer than 10 points. The plugin sees one thing from the terminal, the pair, and reaches one host, `hn.algolia.com`.
+
+## What it demonstrates
+
+- **A pane that follows the pair.** `usePanePair()` in `src/mentions-panel.tsx` hands over the pair, because the manifest asks for it and the user approved it.
+- **A plugin that is only a pane.** `capabilities` is empty and `execute()` returns null. A pane needs no capability behind it.
+- **Fetching from one declared host.** `src/hn.ts` calls the Hacker News search API, keeps each answer for a minute, and checks every field before the pane sees it.
+- **Every state a pane can be in.** No pair yet, a ticker too short to search for, loading, an error with a retry, and an empty list all have their own look.
+- **A full layout from stock components.** A number in the pane header, a range switch, stats, a bar chart and a table, with no CSS.
+- **Leaving the terminal safely.** Pressing a story calls `openUrl()`, and the terminal shows the user the domain first.
+- **Following the user's language.** Numbers and ages are formatted with `useLocale()`, and the pane's name has a Spanish version in the manifest.
+
+## Make your own
+
 Copy the folder, rename it to `<your-github-user>-<name>`, and change the data source. Everything below is what you need to know to get it through review and onto users' boards. The public docs cover the same ground at more length: [build a plugin pane](https://pairlens.finance/docs/build-a-plugin-pane), [submit a community plugin](https://pairlens.finance/docs/submit-a-community-plugin), [community plugin security](https://pairlens.finance/docs/community-plugin-security) and, for the security design of panes in depth, [how plugin panes are sandboxed](https://pairlens.finance/docs/plugin-pane-security).
 
 ## How a plugin pane works
@@ -109,6 +123,8 @@ Installing a plugin with a pane shows a sheet that names the panes, says whether
 When an update asks for more (a new host, a new pane, the pair), it still installs, but it runs inside what the user approved before. The Installed tab marks the plugin as needing review, and the extra access starts only once the user allows it.
 
 ## Checks before you open the PR
+
+[Try the plugin in a local terminal](../README.md#try-it-locally) first, then run:
 
 ```bash
 export PR_AUTHOR=<your-github-user>
