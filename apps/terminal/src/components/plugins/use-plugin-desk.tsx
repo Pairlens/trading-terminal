@@ -38,6 +38,7 @@ import { useThemePluginContext } from '@/hooks/use-theme-plugin'
 import { track } from '@/lib/analytics-events'
 import { api, queryKeys } from '@/lib/api'
 import { ABOUT, toast } from '@/lib/messages'
+import { jumpTo, kick } from '@/lib/motion/travel'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { localizedText, pluginTitle } from '@/lib/plugin-text'
 import {
@@ -145,6 +146,28 @@ export type PluginDesk = {
   >['requestNetworkConsent']
 }
 
+/** The mark of a plugin that can be seen right now, of all there may be. */
+const markOnScreen = (pluginId: string): Element | null =>
+  [
+    ...document.querySelectorAll(
+      `[data-plugin-mark="${CSS.escape(pluginId)}"]`,
+    ),
+  ].find((mark) => {
+    const { top, bottom } = mark.getBoundingClientRect()
+    return (
+      mark.checkVisibility({ visibilityProperty: true }) &&
+      bottom > 0 &&
+      top < window.innerHeight
+    )
+  }) ?? null
+
+/** What was just installed jumps to where it will be found. */
+const toInstalledTab = (mark: Element | null): void => {
+  const tab = document.querySelector('[data-plugins-tab="installed"]')
+  if (!tab || tab.getAttribute('aria-current')) return
+  void jumpTo(mark, tab.querySelector('svg')).then(() => kick(tab, 2.4))
+}
+
 const PluginDeskContext = createContext<PluginDesk | null>(null)
 
 export function usePluginDesk(): PluginDesk {
@@ -161,8 +184,11 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
   const { session } = useOptimisticSession()
   const { activeThemeId, selectTheme } = useThemePluginContext()
   const { requestFullTrust, dialog: fullTrustDialog } = useFullTrustConsent()
-  const { requestInstallConsent, dialog: installConsentDialog } =
-    usePluginInstallConsent()
+  const {
+    requestInstallConsent,
+    finishInstall,
+    dialog: installConsentDialog,
+  } = usePluginInstallConsent()
   const { requestNetworkConsent, dialog: networkConsentDialog } =
     useNetworkConsent()
 
@@ -270,6 +296,14 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
     }))
   }
 
+  /** A `fetch` that never got an answer throws a bare TypeError. */
+  const whyNot = (err: unknown): string =>
+    err instanceof TypeError
+      ? t('pluginStore.downloadFailed')
+      : err instanceof Error
+        ? err.message
+        : t('pluginStore.operationFailed')
+
   /** Start it, and write down everywhere that it is on. */
   const activate = async (manifest: PluginManifest) => {
     const config = configOf(manifest)
@@ -293,38 +327,79 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
   const installRemote = async (
     entry: RegistryPluginEntry,
   ): Promise<boolean> => {
-    const { id } = entry.manifest
-
-    // Community plugins, and any plugin with its own panes, show the install
-    // sheet BEFORE their code is downloaded. What the person approves is
-    // recorded and is all the plugin gets: the sandbox only reaches approved
-    // hosts and only approved panes mount.
+    const { manifest } = entry
     const community = isCommunityEntry(entry)
-    let approved: PluginPermissions | undefined
-    if (needsInstallConsent(entry.manifest, community)) {
-      const wanted = permissionsOf(entry.manifest)
-      const ok = await requestInstallConsent({
-        id,
-        name: pluginTitle(entry.manifest),
-        icon: entry.manifest.icon,
-        themeColors: entry.manifest.theme?.previewColors,
-        author: entry.manifest.author,
-        githubUser: entry.githubUser,
-        sourceUrl: entry.sourceUrl,
-        community,
-        permissions: wanted,
-        panelLabels: remotePanelLabels(entry.manifest, (v) => localizedText(v)),
-        mode: 'install',
-      })
-      track('plugin_install_consent', {
-        plugin_id: id,
-        outcome: ok ? 'approved' : 'declined',
-        community,
-        remote_panels: wanted.panels.length,
-      })
-      if (!ok) return false
-      approved = wanted
+    let running: PluginManifest | null
+
+    if (needsInstallConsent(manifest, community)) {
+      // Community plugins, and any plugin with its own panes, are asked about
+      // BEFORE their code is downloaded. What the person approves is recorded
+      // and is all the plugin gets: the sandbox only reaches approved hosts
+      // and only approved panes mount. The window stays while it comes in, so
+      // a failure is said where the button is, and pressing it tries again.
+      const wanted = permissionsOf(manifest)
+      let answered = false
+      for (;;) {
+        const ok = await requestInstallConsent({
+          id: manifest.id,
+          name: pluginTitle(manifest),
+          icon: manifest.icon,
+          themeColors: manifest.theme?.previewColors,
+          author: manifest.author,
+          githubUser: entry.githubUser,
+          sourceUrl: entry.sourceUrl,
+          community,
+          permissions: wanted,
+          panelLabels: remotePanelLabels(manifest, (v) => localizedText(v)),
+          mode: 'install',
+        })
+        if (!answered) {
+          track('plugin_install_consent', {
+            plugin_id: manifest.id,
+            outcome: ok ? 'approved' : 'declined',
+            community,
+            remote_panels: wanted.panels.length,
+          })
+        }
+        answered = true
+        if (!ok) return false
+        try {
+          running = await bringIn(entry, wanted)
+          if (running) toInstalledTab(await finishInstall('installed'))
+          else await finishInstall('called-off')
+          break
+        } catch (err) {
+          await finishInstall({
+            failed: whyNot(err),
+          })
+        }
+      }
+    } else {
+      running = await bringIn(entry)
+      if (running) toInstalledTab(markOnScreen(manifest.id))
     }
+    if (!running) return false
+
+    // Surface any external hosts the plugin needs (desktop only); on consent,
+    // persist the grant and reload so the widened CSP applies.
+    const consent = await requestAndApplyNetworkConsent(
+      running,
+      requestNetworkConsent,
+    )
+    if (consent === 'granted') reloadForGrants()
+    return true
+  }
+
+  /**
+   * Download it, check it is what was approved, and start it. Answers the
+   * manifest that runs, or `null` when the person kept it out of the page.
+   */
+  const bringIn = async (
+    entry: RegistryPluginEntry,
+    approved?: PluginPermissions,
+  ): Promise<PluginManifest | null> => {
+    const { id } = entry.manifest
+    const community = isCommunityEntry(entry)
 
     // Try sandboxed (default). If the plugin needs the main realm (UI
     // contributions), ask for explicit full-trust consent and retry.
@@ -346,6 +421,8 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
         )
       }
       const granted = await requestFullTrust({
+        id,
+        icon: entry.manifest.icon,
         name: entry.manifest.name,
         author: entry.manifest.author,
       })
@@ -353,7 +430,7 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
         // Leave nothing behind: without the cached code the plugin is simply
         // not installed and can be tried again later.
         await loader.evict(id)
-        return false
+        return null
       }
       trust = 'full'
       pluginModule = await loader.fetchAndCache(entry, 'full')
@@ -416,14 +493,7 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
     track('plugin_installed', { plugin_id: id })
     saveState({ pluginId: id, enabled: true, config })
 
-    // Surface any external hosts the plugin needs (desktop only); on consent,
-    // persist the grant and reload so the widened CSP applies.
-    const consent = await requestAndApplyNetworkConsent(
-      pluginModule.manifest,
-      requestNetworkConsent,
-    )
-    if (consent === 'granted') reloadForGrants()
-    return true
+    return pluginModule.manifest
   }
 
   const turnOn: PluginDesk['turnOn'] = async (manifest, options = {}) => {
@@ -450,6 +520,7 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
           activate: !awaiting,
           persistState: saveState,
         })
+        if (!options.quiet) toInstalledTab(markOnScreen(id))
       } else if (fresh && options.entry?.moduleUrl) {
         if (!(await installRemote(options.entry))) return 'declined'
       } else if (!awaiting && !isActive(id)) {
@@ -467,8 +538,7 @@ export function PluginDeskProvider({ children }: { children: ReactNode }) {
       }
       return 'on'
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : t('pluginStore.operationFailed')
+      const message = whyNot(err)
       say(id, 'error', message)
       if (!options.quiet) {
         toast.error(

@@ -1,0 +1,26 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada */
+/* SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+/* How long an install takes is not known, so the button fills quickly, then
+   ever more slowly, and only reaches the end when the work has. */
+.install-fill {
+  clip-path: inset(0 100% 0 0);
+  animation: install-fill 7s cubic-bezier(0.1, 0.75, 0.25, 1) both;
+}
+.install-fill[data-done] {
+  clip-path: inset(0);
+  animation: none;
+  transition: clip-path 0.16s ease-out;
+}
+@keyframes install-fill {
+  to {
+    clip-path: inset(0 9% 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-fill,
+  .install-fill[data-done] {
+    clip-path: inset(0 45% 0 0);
+    animation: none;
+    transition: none;
+  }
+}

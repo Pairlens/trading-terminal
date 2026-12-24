@@ -134,6 +134,7 @@ function Frame({
                 search={{ tab: id }}
                 replace
                 aria-current={on ? 'page' : undefined}
+                data-plugins-tab={id}
                 className={cn(
                   on ? HEADER_TAB_ON : HEADER_TAB,
                   on && sectionFill('plugins'),
@@ -144,7 +145,9 @@ function Frame({
                   strokeWidth={on ? 2.25 : 2}
                   aria-hidden
                 />
-                {t(label)}
+                <span className={cn(!on && 'max-[1080px]:sr-only')}>
+                  {t(label)}
+                </span>
               </Link>
             )
           })}

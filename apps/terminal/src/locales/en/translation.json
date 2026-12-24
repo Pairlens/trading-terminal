@@ -3008,10 +3008,10 @@
     "fullTrust": {
       "title": "Grant full trust to “{{name}}”?",
       "description": "This plugin contributes UI, so it must run in the main app without the sandbox. A full-trust plugin runs with the same access as Pairlens itself.",
-      "itCan": "It can:",
-      "grantPlugins": "read data from your other installed plugins;",
-      "grantCredentials": "read your stored exchange API keys and wallet credentials;",
-      "grantTrading": "place trades and other financial operations on your behalf.",
+      "itCan": "It can",
+      "grantPlugins": "Read data from your other installed plugins",
+      "grantCredentials": "Read your stored exchange API keys and wallet credentials",
+      "grantTrading": "Place trades and other financial operations on your behalf",
       "trustNote": "Only grant full trust to plugins from authors you trust. You can uninstall it at any time.",
       "trustNoteAuthor": "Only grant full trust to plugins from authors you trust (author: {{author}}). You can uninstall it at any time.",
       "grant": "Grant full trust"
@@ -3047,8 +3047,8 @@
     "pendingTrustDescription": "Contributes UI and can't run in the sandbox. Grant full trust to enable it, or uninstall it.",
     "remove": "Remove",
     "groupProvidersExtensions": "Providers & Extensions",
-    "uninstallPluginTitle": "Uninstall Plugin",
-    "uninstallPluginDescription": "This uninstalls the plugin from this device. Any panels it contributed will show a recovery placeholder, and a theme it was painting hands the palette back. You can install it again from the Plugin Store at any time.",
+    "uninstallPluginTitle": "Uninstall {{name}}?",
+    "uninstallPluginDescription": "This removes the plugin from this device. The panels it brought show a placeholder, and a theme you are wearing gives way to the one from Pairlens. You can install it again from the Plugin Store at any time.",
     "resetDefaultsTitle": "Reset to Defaults",
     "resetDefaultsDescription": "This will remove all non-bundled plugins, clear staged and available updates, and reload the terminal. Bundled plugins will remain installed.",
     "reset": "Reset",
@@ -3498,10 +3498,14 @@
       "connects": "Can connect to",
       "connectsNone": "No network access",
       "cannot": "Cannot",
-      "cannotBody": "Read your API keys or wallets, place orders, see your balances or positions, or run code on the page. Pairlens draws its panes from its own components.",
       "install": "Install",
       "allow": "Allow",
-      "mismatch": "{{name}} asks for more than you approved, so it was not installed. Install it again to review the new request."
+      "mismatch": "{{name}} asks for more than you approved, so it was not installed. Install it again to review the new request.",
+      "cannotKeys": "Read your API keys or wallets",
+      "cannotOrders": "Place orders",
+      "cannotBalances": "See your balances or positions",
+      "cannotCode": "Run code on the page",
+      "ownComponents": "Pairlens draws its panes from its own components."
     },
     "permissionsReview": {
       "badge": "Needs review",
@@ -3683,7 +3687,8 @@
         "security": "Security rules",
         "securityText": "What a community plugin may do"
       }
-    }
+    },
+    "downloadFailed": "The plugin could not be downloaded. Check your connection and try again."
   },
   "remotePanel": {
     "badge": "Plugin",

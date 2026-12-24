@@ -4349,7 +4349,6 @@
       "connects": "Kann sich verbinden mit",
       "connectsNone": "Kein Netzwerkzugriff",
       "cannot": "Kann nicht",
-      "cannotBody": "Deine API-Schlüssel oder Wallets lesen, Orders platzieren, deine Guthaben oder Positionen sehen oder Code auf der Seite ausführen. Pairlens zeichnet seine Panels mit eigenen Komponenten.",
       "install": "Installieren",
       "allow": "Erlauben",
       "mismatch": "{{name}} fragt nach mehr, als du freigegeben hast, deshalb wurde es nicht installiert. Installiere es erneut, um die neue Anfrage zu prüfen."

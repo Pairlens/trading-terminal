@@ -4349,7 +4349,6 @@
       "connects": "Dapat terhubung ke",
       "connectsNone": "Tanpa akses jaringan",
       "cannot": "Tidak dapat",
-      "cannotBody": "Membaca API key atau wallet Anda, memasang order, melihat saldo atau posisi Anda, atau menjalankan kode di halaman. Pairlens menggambar panelnya dengan komponen Pairlens sendiri.",
       "install": "Pasang",
       "allow": "Izinkan",
       "mismatch": "{{name}} meminta lebih dari yang Anda setujui, jadi tidak dipasang. Pasang lagi untuk meninjau permintaan barunya."

@@ -85,9 +85,11 @@ export function PluginMark({
   const edge: CSSProperties | undefined = size
     ? { width: size, height: size }
     : undefined
-  const spoken = name
-    ? { role: 'img', 'aria-label': name }
-    : { 'aria-hidden': true }
+  // The id is there for the mark to be found when it has somewhere to jump to.
+  const spoken = {
+    'data-plugin-mark': id,
+    ...(name ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true }),
+  }
 
   if (id === 'pairlens-core') {
     return (
@@ -116,6 +118,7 @@ export function PluginMark({
     const ground = MARK_GROUNDS[src]
     return (
       <span
+        data-plugin-mark={id}
         className={cn(box, !ground && 'bg-white', className)}
         style={{ ...edge, background: ground?.fill }}
       >
@@ -152,7 +155,10 @@ export function PluginMark({
     )
   }
 
-  const brand = pluginBrand(id, name ?? id)
+  const brand = pluginBrand(
+    id,
+    name ?? id.replace(/^pairlens-/, '').replaceAll('-', ' '),
+  )
   return (
     <span
       {...spoken}

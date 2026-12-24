@@ -145,13 +145,20 @@ export type NetworkConsentOutcome = 'granted' | 'denied' | 'not-needed'
 export async function requestAndApplyNetworkConsent(
   manifest: PluginManifest,
   requestConsent: (target: {
+    id: string
+    icon?: string
     name: string
     hosts: Array<string>
   }) => Promise<boolean>,
 ): Promise<NetworkConsentOutcome> {
   const newHosts = await computeUngrantedHosts(manifest)
   if (newHosts.length === 0) return 'not-needed'
-  const granted = await requestConsent({ name: manifest.name, hosts: newHosts })
+  const granted = await requestConsent({
+    id: manifest.id,
+    icon: manifest.icon,
+    name: manifest.name,
+    hosts: newHosts,
+  })
   if (!granted) return 'denied'
   // Persist the plugin's FULL declared set under its id (clean to revoke); Rust
   // unions all grants + baseline, so already-covered hosts dedupe harmlessly.

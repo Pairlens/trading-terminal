@@ -153,6 +153,8 @@ export function InstalledDetails({
     if (
       next === 'full' &&
       !(await desk.requestFullTrust({
+        id,
+        icon: manifest.icon,
         name: manifest.name,
         author: manifest.author,
       }))

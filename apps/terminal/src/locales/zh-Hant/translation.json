@@ -4349,7 +4349,6 @@
       "connects": "可以連線到",
       "connectsNone": "無網路存取",
       "cannot": "不能",
-      "cannotBody": "讀取你的 API 金鑰或錢包、下單、查看餘額或部位，或在頁面上執行程式碼。它的面板由 Pairlens 用自己的元件繪製。",
       "install": "安裝",
       "allow": "允許",
       "mismatch": "{{name}} 要求的權限超出你的核准範圍，因此沒有安裝。重新安裝即可檢視新的要求。"

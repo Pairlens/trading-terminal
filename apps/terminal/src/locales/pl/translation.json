@@ -4447,7 +4447,6 @@
       "connects": "Może łączyć się z",
       "connectsNone": "Brak dostępu do sieci",
       "cannot": "Nie może",
-      "cannotBody": "Odczytać twoich kluczy API ani portfeli, składać zleceń, widzieć sald ani pozycji, ani uruchamiać kodu na stronie. Pairlens rysuje jej panele własnymi komponentami.",
       "install": "Zainstaluj",
       "allow": "Zezwól",
       "mismatch": "{{name}} prosi o więcej, niż zatwierdziłeś, więc nie została zainstalowana. Zainstaluj ją ponownie, aby przejrzeć nową prośbę."

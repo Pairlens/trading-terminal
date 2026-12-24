@@ -27,6 +27,7 @@ import { useTheme } from 'next-themes'
 
 import { capabilityIcon } from './capability-icon'
 import { pluginField } from './plugin-field'
+import { InstallingButton } from './installing-button'
 import { PluginMark } from './plugin-mark'
 import { needsDesktop, pluginLine, pluginShortName } from './plugin-names'
 import { BoardInMiniature, useThemeLooks } from './theme-look'
@@ -526,14 +527,16 @@ function Actions({ entry }: { entry: RegistryPluginEntry }) {
       <p className={NOTE}>{note}</p>
 
       {!installed && !desktopOnly ? (
-        <Button
-          className={cn(WIDE, 'mt-6')}
-          disabled={busy}
-          onClick={() => void desk.turnOn(manifest, { entry })}
-        >
-          {busy ? <Loader2 className="size-5 animate-spin" /> : null}
-          {t(busy ? 'pluginStore.installing' : 'pluginStore.install')}
-        </Button>
+        busy ? (
+          <InstallingButton className={cn(WIDE, 'mt-6')} />
+        ) : (
+          <Button
+            className={cn(WIDE, 'mt-6')}
+            onClick={() => void desk.turnOn(manifest, { entry })}
+          >
+            {t('pluginStore.install')}
+          </Button>
+        )
       ) : null}
 
       {installed && !desktopOnly && aiTarget ? (

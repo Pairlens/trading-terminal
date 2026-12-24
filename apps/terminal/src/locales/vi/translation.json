@@ -4349,7 +4349,6 @@
       "connects": "Có thể kết nối tới",
       "connectsNone": "Không truy cập mạng",
       "cannot": "Không thể",
-      "cannotBody": "Đọc API key hoặc ví của bạn, đặt lệnh, xem số dư hoặc vị thế của bạn, hay chạy mã trên trang. Pairlens vẽ các panel của nó bằng component của chính Pairlens.",
       "install": "Cài đặt",
       "allow": "Cho phép",
       "mismatch": "{{name}} yêu cầu nhiều hơn những gì bạn đã duyệt nên chưa được cài. Hãy cài lại để xem xét yêu cầu mới."

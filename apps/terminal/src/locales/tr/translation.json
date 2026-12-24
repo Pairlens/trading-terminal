@@ -4349,7 +4349,6 @@
       "connects": "Bağlanabilir",
       "connectsNone": "Ağ erişimi yok",
       "cannot": "Yapamaz",
-      "cannotBody": "API anahtarlarınızı veya cüzdanlarınızı okuyamaz, emir veremez, bakiyelerinizi veya pozisyonlarınızı göremez, sayfada kod çalıştıramaz. Pairlens panolarını kendi bileşenleriyle çizer.",
       "install": "Yükle",
       "allow": "İzin ver",
       "mismatch": "{{name}} onayladığınızdan fazlasını istiyor, bu yüzden yüklenmedi. Yeni isteği incelemek için tekrar yükleyin."

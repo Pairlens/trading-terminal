@@ -281,7 +281,7 @@ export function usePluginSideload() {
   /** A plugin that cannot run in the sandbox, and has not been allowed out. */
   const grantPending = async (entry: PendingTrustEntry): Promise<void> => {
     const { pluginId } = entry
-    if (!(await desk.requestFullTrust({ name: pluginId }))) return
+    if (!(await desk.requestFullTrust({ id: pluginId, name: pluginId }))) return
     desk.setBusyId(pluginId)
     try {
       setPluginTrust(pluginId, 'full')

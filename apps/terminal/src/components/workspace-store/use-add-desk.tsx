@@ -100,7 +100,10 @@ export function useAddDesk(registry: WorkspaceStoreRegistry): AddDesk {
         // silently granted full access to credentials and trades.
         const toTrust = report.untrustedFullTrust
         for (const plugin of toTrust) {
-          const granted = await requestFullTrust({ name: plugin.name })
+          const granted = await requestFullTrust({
+            id: plugin.pluginId,
+            name: plugin.name,
+          })
           if (!granted) return
         }
         for (const plugin of toTrust) {

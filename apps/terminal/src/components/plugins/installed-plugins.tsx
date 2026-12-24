@@ -61,6 +61,7 @@ import { InstalledDetails, pendingAccessOf } from './installed-details'
 import { familyDot } from './plugin-field'
 import { PluginDropZone } from './plugin-drop-zone'
 import { PluginMark } from './plugin-mark'
+import { PluginQuestion, QUESTION_ACTION } from './plugin-question'
 import { pluginRowName, pluginShortName } from './plugin-names'
 import { usePluginDesk } from './use-plugin-desk'
 import { usePluginSideload } from './use-plugin-sideload'
@@ -340,30 +341,27 @@ export function InstalledPlugins({
         </p>
       ) : null}
 
-      <AlertDialog open={confirmCore} onOpenChange={setConfirmCore}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('pluginStore.disableCoreTitle')}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('pluginStore.disableCoreDescription')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                const core = desk.instanceOf(IRREDUCIBLE_PLUGIN_ID)
-                if (core) void desk.turnOff(core.manifest)
-                setConfirmCore(false)
-              }}
-            >
-              {t('pluginStore.disableAnyway')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <PluginQuestion
+        open={confirmCore}
+        onRefuse={() => setConfirmCore(false)}
+        face={{ id: IRREDUCIBLE_PLUGIN_ID }}
+        title={t('pluginStore.disableCoreTitle')}
+        description={t('pluginStore.disableCoreDescription')}
+        refuse={t('common.cancel')}
+        action={
+          <AlertDialogAction
+            variant="solid"
+            className={QUESTION_ACTION}
+            onClick={() => {
+              const core = desk.instanceOf(IRREDUCIBLE_PLUGIN_ID)
+              if (core) void desk.turnOff(core.manifest)
+              setConfirmCore(false)
+            }}
+          >
+            {t('pluginStore.disableAnyway')}
+          </AlertDialogAction>
+        }
+      />
     </PluginDropZone>
   )
 }

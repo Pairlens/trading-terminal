@@ -4349,7 +4349,6 @@
       "connects": "Pode se conectar a",
       "connectsNone": "Sem acesso à rede",
       "cannot": "Não pode",
-      "cannotBody": "Ler suas chaves de API ou carteiras, enviar ordens, ver seus saldos ou posições, nem executar código na página. A Pairlens desenha os painéis dele com os próprios componentes.",
       "install": "Instalar",
       "allow": "Permitir",
       "mismatch": "{{name}} pede mais do que você aprovou, por isso não foi instalado. Instale de novo para revisar o novo pedido."
