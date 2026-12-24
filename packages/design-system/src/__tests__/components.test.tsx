@@ -107,13 +107,17 @@ test('without a star count the header shows none', () => {
     html(
       <ds.SiteHeader
         logo={null}
-        links={[{ label: 'Docs', href: '/docs', current: true }]}
+        links={[
+          { label: 'Docs', href: '/docs', current: true, hue: 'cyan' },
+          { label: 'GitHub', href: 'https://github.com' },
+        ]}
         github={{ href: 'https://github.com', stars }}
       />,
     )
   expect(header()).not.toContain('pds-stars')
   expect(header(1234)).toContain('1,234')
   expect(header()).toContain('aria-current="page"')
+  expect(header()).toContain('<a class="pds-cyan" href="/docs"')
 })
 
 test('the legal text comes out word for word', () => {

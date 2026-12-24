@@ -395,7 +395,7 @@
     font-size: 19px;
   }
   .site-clip:has(.charts-clip) {
-    aspect-ratio: 1600 / 1002;
+    aspect-ratio: 1600 / 900;
   }
   .charts-clip-note {
     margin: 16px 0 0;

@@ -5,6 +5,7 @@
 // section of a page and takes its colour.
 import { HeaderBar } from '@/components/HeaderBar'
 import { getRepoStars } from '@/lib/github'
+import { pageAt } from '@/lib/pages'
 import { NAV, SITE } from '@/lib/site'
 
 interface Props {
@@ -15,13 +16,17 @@ interface Props {
 
 const { launch = true } = Astro.props
 const path = Astro.url.pathname.replace(/\/$/, '')
-const links = NAV.map(({ label, href }) => ({
-  label,
-  href,
-  current: href.startsWith('/docs')
-    ? path.startsWith('/docs')
-    : path === href,
-}))
+const links = NAV.map(({ label, href }) => {
+  const on = pageAt(href)?.on
+  return {
+    label,
+    href,
+    current: href.startsWith('/docs')
+      ? path.startsWith('/docs')
+      : path === href,
+    hue: on === 'page' ? undefined : on,
+  }
+})
 const stars = await getRepoStars()
 ---
 

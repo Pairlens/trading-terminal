@@ -9,6 +9,7 @@
 @import '@pairlens/design-system/site.css';
 @import '@pairlens/design-system/tailwind.css';
 @import './launch.css';
+@import './page-turn.css';
 
 @source '../../../../packages/design-system/src';
 

@@ -1,0 +1,43 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* From one page to another (scripts/page-turn.ts, scripts/docs.ts). */
+
+/* The browser would fade between two pictures of the page. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  display: none;
+}
+
+@layer components {
+  /* The colour of a page on its way in or out, with its top bar on it. Over
+     everything but the cookie choice. */
+  .page-turn {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    /* Under the bars of a phone's browser too. */
+    height: 100lvh;
+    cursor: progress;
+  }
+  .page-turn-over {
+    pointer-events: none;
+  }
+  .page-turn > .pds-header {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  /* The name of the page, when it takes long. */
+  .page-turn > p {
+    margin: 0;
+    padding: 98px var(--space-gutter) 0;
+    font: 700 clamp(52px, 13vw, 190px) / 1 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+}

@@ -58,7 +58,12 @@
     padding: 0;
     list-style: none;
   }
+  .pds-header-links {
+    position: relative;
+  }
   .pds-header-links a {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -69,11 +74,63 @@
     font: 500 16px / 1 var(--font-text);
     white-space: nowrap;
     text-decoration: none;
-    transition: background-color var(--time-press);
+    transition:
+      color var(--time-press),
+      transform var(--time-press);
   }
   .pds-header-links a[aria-current='page'] {
     background: var(--ground-main);
     color: var(--ground-main-text);
+  }
+  /* The pill under the pointer, in the colour of the page the link opens. It
+     travels from link to link: see `links` in behaviors.ts. */
+  .pds-header-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--hue, var(--cream));
+    opacity: 0;
+    scale: 0.6;
+    pointer-events: none;
+    transition:
+      translate var(--time-switch) var(--ease-settle),
+      width var(--time-switch) var(--ease-settle),
+      background-color var(--time-move),
+      transform var(--time-press),
+      opacity var(--time-press),
+      scale var(--time-move) var(--ease-settle);
+  }
+  .pds-header-pill[data-on] {
+    opacity: 1;
+    scale: 1;
+  }
+  .pds-header-pill[data-still] {
+    transition: none;
+  }
+  @media (hover: hover) {
+    .pds-header-links a:not([aria-current]):hover {
+      color: var(--ink);
+    }
+    /* Before the script is there. */
+    .pds-header-links:not([data-pill]) a:not([aria-current]):hover {
+      background: var(--hue, var(--cream));
+    }
+  }
+  /* It goes down like every other button. */
+  .pds-header-links a:not([aria-current]):active,
+  .pds-header-links:has(a:not([aria-current]):active) .pds-header-pill {
+    transform: translateY(var(--press));
+  }
+  /* In the colour it stands on, a pill would not be there. */
+  .pds-iris .pds-header-links .pds-iris,
+  .pds-gold .pds-header-links .pds-gold,
+  .pds-green .pds-header-links .pds-green,
+  .pds-cyan .pds-header-links .pds-cyan,
+  .pds-orange .pds-header-links .pds-orange,
+  .pds-magenta .pds-header-links .pds-magenta {
+    --hue: var(--cream);
   }
   .pds-stars {
     display: inline-flex;
