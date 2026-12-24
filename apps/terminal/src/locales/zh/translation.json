@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "搜索工作区……",
-    "all": "全部",
-    "browseTemplates": "浏览模板",
     "noResults": "没有符合这些筛选条件的工作区。",
     "clearFilters": "清除筛选",
-    "pluginsHeading": "插件与访问权限",
     "addToMine": "添加到我的工作区",
     "noPluginsNeeded": "此工作区不需要额外的插件。",
     "opensOn": "打开于 {{pair}} · {{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} 将以完全访问权限运行,可访问你的凭证和交易。在其被启用之前,系统会要求你逐一批准。"
     },
     "source": {
-      "all": "全部",
-      "builtin": "Pairlens",
-      "community": "社区",
-      "mine": "我的",
       "label": "来源"
     },
     "community": {
       "by": "作者:{{author}}",
-      "downloads": "下载次数",
       "favorites": "收藏",
       "favorite": "收藏"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "卡片上显示的一句话简介",
       "description": "描述",
       "descriptionPlaceholder": "这个布局是为什么用途设计的,适合谁使用？",
-      "icon": "图标",
       "tags": "标签",
       "tagsPlaceholder": "以逗号分隔,例如:scalping, orderbook",
       "submit": "分享到商店",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "你的账户太新，暂时无法分享",
       "tooNewBody": "为防止商店出现垃圾内容，新账户无法立即分享。你可以从 {{date}} 起分享。",
       "noProvider": "没有可发布到的商店",
-      "nameRequired": "请起一个名字",
       "remove": "从商店中移除",
       "removed": "已从商店中移除。",
       "removeError": "无法从商店中移除",
       "favError": "该模板无法被收藏"
     },
     "anyTrader": "任意交易者",
-    "author": "作者",
-    "backToStore": "商店",
     "communitySub": "由其他交易者分享",
-    "curated": "精选布局",
-    "details": "详情",
-    "detailsHeading": "详情",
-    "editorsPicks": "编辑精选",
-    "eyebrow": "工作区",
-    "featuredBadge": "精选",
     "mineSub": "你分享的工作区",
     "noResultsTitle": "没有匹配结果",
-    "overview": "概览",
-    "paneCount_one": "{{count}} 个面板",
-    "paneCount_other": "{{count}} 个面板",
-    "panes": "面板",
-    "showAll": "显示全部",
-    "spotlight": "聚焦精选",
-    "previousSlide": "上一个",
-    "nextSlide": "下一个",
-    "goToSlide": "转到幻灯片 {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "剥头皮驾驶舱",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "路由 Solana 兑换并推送链上价格",
       "alpaca-market-connector": "推送美股数据并路由股票订单"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

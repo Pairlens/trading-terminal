@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Rechercher des espaces de travail…",
-    "all": "Tous",
-    "browseTemplates": "Parcourir les modèles",
     "noResults": "Aucun espace de travail ne correspond à ces filtres.",
     "clearFilters": "Effacer les filtres",
-    "pluginsHeading": "Plugins et accès",
     "addToMine": "Ajouter à mes espaces de travail",
     "noPluginsNeeded": "Cet espace de travail n’a besoin d’aucun plugin supplémentaire.",
     "opensOn": "S’ouvre sur {{pair}} · {{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} s’exécutent avec un accès complet à vos identifiants et vos trades. Vous devrez approuver chacun avant son activation."
     },
     "source": {
-      "all": "Tous",
-      "builtin": "Pairlens",
-      "community": "Communauté",
-      "mine": "Les vôtres",
       "label": "Source"
     },
     "community": {
       "by": "par {{author}}",
-      "downloads": "Téléchargements",
       "favorites": "Favoris",
       "favorite": "Favori"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "Une accroche en une ligne affichée sur la carte",
       "description": "Description",
       "descriptionPlaceholder": "À quoi sert cette mise en page, et pour qui ?",
-      "icon": "Icône",
       "tags": "Tags",
       "tagsPlaceholder": "Séparés par des virgules, par ex. scalping, orderbook",
       "submit": "Partager sur le store",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "Votre compte est encore trop récent pour partager",
       "tooNewBody": "Pour protéger le store du spam, les nouveaux comptes ne peuvent pas partager tout de suite. Vous pourrez partager à partir du {{date}}.",
       "noProvider": "Aucun store disponible pour publier",
-      "nameRequired": "Donnez-lui un nom",
       "remove": "Retirer du store",
       "removed": "Retiré du store.",
       "removeError": "Impossible de retirer du store",
       "favError": "Ce modèle ne peut pas être ajouté aux favoris"
     },
     "anyTrader": "Tous les traders",
-    "author": "Auteur",
-    "backToStore": "Store",
     "communitySub": "Partagé par d’autres traders",
-    "curated": "Mises en page sélectionnées",
-    "details": "Détails",
-    "detailsHeading": "Détails",
-    "editorsPicks": "Coups de cœur de la rédaction",
-    "eyebrow": "Espace de travail",
-    "featuredBadge": "En vedette",
     "mineSub": "Espaces de travail que vous avez partagés",
     "noResultsTitle": "Rien ne correspond",
-    "overview": "Vue d’ensemble",
-    "paneCount_one": "{{count}} panneau",
-    "paneCount_other": "{{count}} panneaux",
-    "panes": "Panneaux",
-    "showAll": "Tout afficher",
-    "spotlight": "À la une",
-    "previousSlide": "Précédent",
-    "nextSlide": "Suivant",
-    "goToSlide": "Aller à la diapositive {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "Cockpit du Scalper",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Achemine les swaps Solana et diffuse les prix on-chain",
       "alpaca-market-connector": "Diffuse les données d'actions américaines et achemine les ordres boursiers"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

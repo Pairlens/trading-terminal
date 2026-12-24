@@ -1,24 +1,37 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useRef } from 'react'
-import { ChevronLeft, Download, Heart, Loader2, Trash2 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+/**
+ * One desk: its layout drawn large with every panel named, and beside it what
+ * it is for, what it opens on, what it needs and the button that copies it.
+ */
+import { useMemo, useState } from 'react'
+import {
+  Check,
+  Heart,
+  Layers,
+  LineChart,
+  Loader2,
+  Monitor,
+  Store,
+  Trash2,
+  User,
+  Wallet,
+} from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import { Button } from '@pairlens/ui/components/ui/button'
 
-import {
-  POSTER_MORPH,
-  STORE_BAR_OFFSET,
-  SectionEyebrow,
-  StoreAurora,
-} from '../store/store-shell'
+import { DeskDrawing, NamedDeskDrawing } from './desk-drawing'
+import { DeskFact } from './desk-fact'
+import { DeskMaker } from './desk-maker'
 import { PluginRequirements } from './plugin-requirements'
-import { WorkspaceLayoutPreview } from './workspace-layout-preview'
+import type { AddDesk } from './use-add-desk'
 import type { TemplateDependencyReport } from '@/lib/workspace-store/dependency-analysis'
 import type { WorkspaceTemplate } from '@/lib/workspace-store/types'
+import { deskClass } from '@/lib/workspace-store/desk-hue'
+import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import {
   assetClassLabel,
   screenSizeLabel,
@@ -28,307 +41,386 @@ import {
   traderTypeLabel,
 } from '@/lib/workspace-store/template-labels'
 
-function VariableSummary({ template }: { template: WorkspaceTemplate }) {
-  const { t } = useTranslation()
-  if (template.variables.length === 0) return null
-  const parts = template.variables.map((v) => {
-    if (v.type === 'pair') {
-      const val = v.defaultValue as
-        { pairKey?: string; market?: string } | undefined
-      return val?.pairKey
-        ? t('workspaceStore.opensOn', {
-            defaultValue: 'Opens on {{pair}} · {{market}}',
-            pair: val.pairKey,
-            market: val.market,
-          })
-        : t('workspaceStore.picksPair', 'Prompts you to pick a pair')
-    }
-    if (v.type === 'wallet') {
-      return t('workspaceStore.picksAccount', 'Prompts you to pick an account')
-    }
-    return `${v.label}`
-  })
-  return (
-    <p className="mt-3 font-mono text-xs text-muted-foreground">
-      {parts.join(' · ')}
-    </p>
-  )
+const MORE = 4
+
+/** Desks like this one: same class first, then the same kind of trader. */
+function similarTo(
+  template: WorkspaceTemplate,
+  all: Array<WorkspaceTemplate>,
+): Array<WorkspaceTemplate> {
+  const cls = deskClass(template.facets.assetClasses)
+  const near = (other: WorkspaceTemplate) =>
+    (deskClass(other.facets.assetClasses) === cls ? 2 : 0) +
+    (other.facets.traderTypes.some((type) =>
+      template.facets.traderTypes.includes(type),
+    )
+      ? 1
+      : 0)
+  return all
+    .filter((other) => other.id !== template.id && near(other) > 0)
+    .sort((a, b) => near(b) - near(a))
+    .slice(0, MORE)
 }
 
-/**
- * Full-screen template product page — the workspace-store sibling of the
- * plugin product page. Opens over the store body with its own scroll.
- */
+function OpensOn({ template }: { template: WorkspaceTemplate }) {
+  const { t } = useTranslation()
+  const { markets } = useAvailableMarkets()
+  const venue = (market = '') =>
+    markets.find((option) => option.value === market)?.label ?? market
+  return template.variables.map((variable) => {
+    if (variable.type === 'pair') {
+      const start = variable.defaultValue as
+        { pairKey?: string; market?: string } | undefined
+      return (
+        <DeskFact
+          key={variable.name}
+          icon={LineChart}
+          title={
+            start?.pairKey
+              ? t('workspaceStore.opensOn', {
+                  pair: start.pairKey,
+                  market: venue(start.market),
+                })
+              : t('workspaceStore.picksPair')
+          }
+          {...(start?.pairKey ? { note: t('workspaceStore.changePair') } : {})}
+        />
+      )
+    }
+    if (variable.type === 'wallet') {
+      return (
+        <DeskFact
+          key={variable.name}
+          icon={Wallet}
+          title={t('workspaceStore.picksAccount')}
+        />
+      )
+    }
+    return <DeskFact key={variable.name} icon={Layers} title={variable.label} />
+  })
+}
+
 export function WorkspaceProductPage({
   template,
   report,
-  applying,
-  posterLayoutId,
-  onBack,
-  onApply,
-  onDelete,
-  deleting,
+  others,
+  desk,
   onToggleFavorite,
   favoritePending,
+  onRemove,
+  removing,
 }: {
   template: WorkspaceTemplate
   report: TemplateDependencyReport | null
-  applying: boolean
-  /** Shared-element id of the poster this page was opened from. */
-  posterLayoutId?: string | null
-  onBack: () => void
-  onApply: () => void
-  /** When set, a "Remove from store" action is shown (viewer owns this share). */
-  onDelete?: () => void
-  deleting?: boolean
-  /** When set, the fav count becomes an interactive toggle. */
+  /** Every desk in the store, in store order. */
+  others: Array<WorkspaceTemplate>
+  desk: AddDesk
   onToggleFavorite?: () => void
   favoritePending?: boolean
+  /** Set when the reader shared this desk and can take it back. */
+  onRemove?: () => void
+  removing?: boolean
 }) {
-  const { t } = useTranslation()
-  const reduceMotion = useReducedMotion() ?? false
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const { t, i18n } = useTranslation()
+  const { community, facets } = template
+  const owned = desk.owned.has(template.id)
+  const adding = desk.adding === template.id
+  // Next to a desk you shared, your other ones; next to anything else, and
+  // when it is your only one, desks like it.
+  const yours = useMemo(
+    () =>
+      community?.mine
+        ? others.filter((o) => o.community?.mine && o.id !== template.id)
+        : [],
+    [others, template.id, community?.mine],
+  )
+  const similar = useMemo(
+    () =>
+      yours.length > 0 ? yours.slice(0, MORE) : similarTo(template, others),
+    [yours, template, others],
+  )
+  const tagline = templateTagline(t, template)
+  const description = templateDescription(t, template)
 
-  const isCommunity = template.origin === 'community'
-  const faved = template.community?.faved ?? false
-  const paneCount = template.layout.columns.reduce(
-    (acc, col) =>
-      acc + col.cells.reduce((cellAcc, cell) => cellAcc + cell.panes.length, 0),
+  const panels = template.layout.columns.reduce(
+    (sum, column) =>
+      sum + column.cells.reduce((all, cell) => all + cell.panes.length, 0),
     0,
   )
-  const traderLabels = template.facets.traderTypes
-    .map((tt) => traderTypeLabel(t, tt))
-    .join(' · ')
-
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 })
-  }, [template.id])
 
   return (
-    <motion.div
-      ref={scrollRef}
-      className={cn(
-        // Under the storefront's floating bar, never over it: search,
-        // the tabs and the workspace controls stay reachable while a
-        // product is open, so the sheet starts at the bar's lower edge.
-        'absolute inset-x-0 bottom-0 z-40 overflow-y-auto bg-card',
-        STORE_BAR_OFFSET,
-      )}
-      // Opacity only — a transform here would skew the shared-element morph's
-      // layout measurements. The hero text carries the rise instead.
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <StoreAurora className="fixed" />
+    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_404px] gap-2.5 pr-2.5 pb-2.5 duration-300 animate-in fade-in-0 slide-in-from-bottom-3 motion-reduce:animate-none max-lg:grid-cols-1 max-lg:overflow-y-auto">
+      <section className="flex min-h-0 flex-col gap-[18px] rounded-board bg-card p-3.5">
+        <NamedDeskDrawing
+          layout={template.layout}
+          classes={facets.assetClasses}
+          seed={template.id}
+          className="min-h-[260px] flex-1"
+        />
+        {similar.length > 0 ? (
+          <div className="shrink-0 px-1 pb-1">
+            <h2 className="mb-2.5 text-[13px] font-semibold">
+              {yours.length > 0
+                ? t('workspaceStore.yourOthers')
+                : t('workspaceStore.moreLikeThis')}
+            </h2>
+            <div className="grid grid-cols-4 gap-3">
+              {similar.map((other) => (
+                <Link
+                  key={other.id}
+                  to="/workspace-store"
+                  search={{ template: other.id }}
+                  className="group rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <DeskDrawing
+                    layout={other.layout}
+                    classes={other.facets.assetClasses}
+                    seed={other.id}
+                    className="transition-transform duration-200 ease-settle group-hover:-translate-y-1 motion-reduce:transform-none"
+                  />
+                  <span className="mt-2 block truncate font-display text-[15px] leading-[1.15] font-semibold tracking-[-0.03em]">
+                    {templateName(t, other)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
 
-      {/* Sticky sub-bar */}
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-(--pane-rule) bg-card/70 px-5 py-2.5 backdrop-blur-md">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" />
-          {t('workspaceStore.backToStore', 'Store')}
-        </button>
-        <div className="flex items-center gap-3">
-          {onDelete && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDelete}
-              disabled={deleting}
-              className="text-destructive hover:text-destructive"
-            >
-              {deleting ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Trash2 className="size-4" />
-              )}
-              {t('workspaceStore.share.remove', 'Remove from store')}
-            </Button>
-          )}
-          {onToggleFavorite && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onToggleFavorite}
-              disabled={favoritePending}
-              aria-pressed={faved}
-              className={cn(faved && 'text-down')}
-            >
-              <Heart className={cn('size-3.5', faved && 'fill-current')} />
-              {template.community?.favorites ?? 0}
-            </Button>
-          )}
-          <Button onClick={onApply} disabled={applying}>
-            {applying && <Loader2 className="size-4 animate-spin" />}
-            {t('workspaceStore.addToMine', 'Add to my workspaces')}
-          </Button>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="relative z-10 mx-auto max-w-[1060px] px-11 pb-16 pt-6">
-        {/* Title — the only thing above the layout */}
-        {/* Carries the enter rise so the morph below stays accurate */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="font-mono text-[11px] font-semibold text-primary">
-            {t('workspaceStore.eyebrow', 'Workspace')}
-          </span>
-          <h1 className="mt-3 font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
+      <aside className="flex min-h-0 flex-col rounded-board bg-card">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-3">
+          <h1 className="font-display text-[clamp(38px,4cqi,56px)] leading-[0.96] font-bold tracking-[-0.055em] text-balance break-words">
             {templateName(t, template)}
           </h1>
-        </motion.div>
-
-        {/* The big layout preview — the poster morphs into this as it scales up */}
-        <motion.div
-          layoutId={posterLayoutId ?? undefined}
-          transition={POSTER_MORPH}
-          className="mt-7 bg-well p-4 shadow-lg backdrop-blur-sm"
-          style={{ borderRadius: 14 }}
-        >
-          <WorkspaceLayoutPreview
-            layout={template.layout}
-            detailed
-            className="h-[380px] max-md:h-64"
-          />
-        </motion.div>
-
-        {/* Everything else lives below the layout */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="mt-8 flex flex-wrap items-center gap-2.5">
-            {template.facets.assetClasses.map((ac) => (
-              <Badge key={ac} variant="outline" className="text-[11px]">
-                {assetClassLabel(t, ac)}
-              </Badge>
-            ))}
-            {template.facets.screenSizes.map((ss) => (
-              <Badge
-                key={ss}
-                variant="outline"
-                className="text-[11px] text-muted-foreground"
-              >
-                {screenSizeLabel(t, ss)}
-              </Badge>
-            ))}
-            <span className="font-mono text-xs text-muted-foreground">
-              {template.author}
-              <span className="mx-2 text-border">/</span>
-              {traderLabels || t('workspaceStore.anyTrader', 'Any trader')}
-              <span className="mx-2 text-border">/</span>
-              {t('workspaceStore.paneCount', {
-                defaultValue: '{{count}} panes',
-                count: paneCount,
-              })}
-            </span>
-          </div>
-          <p className="mt-4 max-w-[52ch] text-base leading-[1.6] text-muted-foreground">
-            {templateTagline(t, template)}
+          <p className="mt-3.5 font-display text-[18px] leading-[1.25] font-semibold tracking-[-0.03em]">
+            {tagline}
           </p>
-          <VariableSummary template={template} />
-
-          {/* Overview */}
-          <section className="mt-10">
-            <SectionEyebrow>
-              {t('workspaceStore.overview', 'Overview')}
-            </SectionEyebrow>
-            <p className="mt-3 max-w-[74ch] text-[14.5px] leading-[1.7] text-muted-foreground">
-              {templateDescription(t, template)}
+          {description && description !== tagline ? (
+            <p className="mt-3 text-[14.5px] leading-[1.45] text-pretty text-muted-foreground">
+              {description}
             </p>
-          </section>
-        </motion.div>
+          ) : null}
+          <DeskMaker template={template} className="mt-4 h-6" />
 
-        {/* Two-column footer: plugins & access / details */}
-        <div className="mt-12 flex gap-10 max-md:flex-col">
-          <section className="min-w-0 flex-1">
-            <SectionEyebrow>
-              {t('workspaceStore.pluginsHeading', 'Plugins & access')}
-            </SectionEyebrow>
-            <div className="mt-3">
-              {report ? <PluginRequirements report={report} /> : null}
+          {community ? (
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Stat
+                value={community.installs}
+                label={t('workspaceStore.copiesLabel', {
+                  count: community.installs,
+                })}
+              />
+              <Stat
+                value={community.favorites}
+                label={t('workspaceStore.community.favorites')}
+                {...(onToggleFavorite
+                  ? {
+                      onPress: onToggleFavorite,
+                      pressed: community.faved,
+                      disabled: favoritePending,
+                      pressLabel: t('workspaceStore.community.favorite'),
+                    }
+                  : {})}
+              />
             </div>
-          </section>
+          ) : null}
 
-          <section className="w-[300px] shrink-0 max-md:w-full">
-            <SectionEyebrow>
-              {t('workspaceStore.detailsHeading', 'Details')}
-            </SectionEyebrow>
-            <div className="mt-3 divide-y divide-(--pane-rule) overflow-hidden rounded-board bg-well">
-              <DetailsRow
-                label={t('workspaceStore.author', 'Author')}
-                value={template.author}
-              />
-              <DetailsRow
-                label={t('workspaceStore.source.label', 'Source')}
-                value={
-                  isCommunity
-                    ? t('workspaceStore.source.community', 'Community')
-                    : t('workspaceStore.source.builtin', 'Pairlens')
-                }
-              />
-              <DetailsRow
-                label={t('workspaceStore.panes', 'Panes')}
-                value={String(paneCount)}
-                mono
-              />
-              {template.facets.traderTypes.length > 0 && (
-                <DetailsRow
-                  label={t('workspaceStore.facet.trader', 'Trader')}
-                  value={traderLabels}
+          <div className="mt-3">
+            {community?.mine ? (
+              <>
+                <DeskFact
+                  icon={Store}
+                  title={t('workspaceStore.since', {
+                    date: new Date(community.createdAt).toLocaleDateString(
+                      i18n.language,
+                      { day: 'numeric', month: 'long', year: 'numeric' },
+                    ),
+                  })}
+                  note={t('workspaceStore.everyoneCanCopy')}
                 />
-              )}
-              {isCommunity && (
-                <div className="flex items-center justify-between px-4 py-3">
-                  <span className="text-xs text-muted-foreground">
-                    {t('workspaceStore.community.downloads', 'Downloads')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums text-foreground/90">
-                    <Download className="size-3" />
-                    {template.community?.installs ?? 0}
-                  </span>
-                </div>
-              )}
-            </div>
-          </section>
+                <DeskFact
+                  icon={Layers}
+                  title={t('workspaceStore.ownCopyTitle')}
+                  note={t('workspaceStore.ownCopyBody')}
+                />
+              </>
+            ) : null}
+            <OpensOn template={template} />
+            <DeskFact
+              icon={Monitor}
+              title={
+                facets.screenSizes
+                  .map((size) => screenSizeLabel(t, size))
+                  .join(' · ') || t('workspaceStore.anyScreen')
+              }
+              note={t('workspaceStore.panelsInColumns', {
+                panels,
+                count: template.layout.columns.length,
+              })}
+            />
+            <DeskFact
+              icon={User}
+              title={
+                facets.traderTypes
+                  .map((type) => traderTypeLabel(t, type))
+                  .join(' · ') || t('workspaceStore.anyTrader')
+              }
+              {...(facets.assetClasses.length > 0
+                ? {
+                    note: facets.assetClasses
+                      .map((cls) => assetClassLabel(t, cls))
+                      .join(' · '),
+                  }
+                : {})}
+            />
+            {report ? <PluginRequirements report={report} /> : null}
+          </div>
         </div>
-      </div>
-    </motion.div>
+
+        <div className="grid shrink-0 gap-2 px-6 pt-2 pb-5">
+          <Button
+            variant={owned ? 'solid' : 'default'}
+            className="h-[52px] rounded-xl text-[17px]"
+            disabled={adding}
+            onClick={() =>
+              owned ? desk.open(template) : void desk.add(template)
+            }
+          >
+            {adding ? (
+              <Loader2 className="size-[19px] animate-spin" />
+            ) : owned ? (
+              <Check className="size-[19px]" strokeWidth={2.5} />
+            ) : null}
+            {owned
+              ? t('workspaceStore.openCopy')
+              : t('workspaceStore.addToMine')}
+          </Button>
+          {onRemove ? (
+            <RemoveFromStore
+              name={templateName(t, template)}
+              copies={community?.installs ?? 0}
+              onRemove={onRemove}
+              removing={removing ?? false}
+            />
+          ) : null}
+        </div>
+      </aside>
+    </div>
   )
 }
 
-function DetailsRow({
-  label,
+/** A number people gave this desk. */
+function Stat({
   value,
-  mono,
+  label,
+  onPress,
+  pressed,
+  pressLabel,
+  disabled,
 }: {
+  value: number
   label: string
-  value: string
-  mono?: boolean
+  onPress?: () => void
+  pressed?: boolean
+  pressLabel?: string
+  disabled?: boolean | undefined
 }) {
-  return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3">
-      <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
-      <span
-        className={cn(
-          'truncate text-right text-xs text-foreground/90',
-          mono && 'font-mono tabular-nums',
-        )}
-      >
+  const inside = (
+    <>
+      <span className="font-display text-[34px] leading-none font-semibold tracking-[-0.05em] tabular-nums">
         {value}
       </span>
+      <span className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+        {onPress ? (
+          <Heart className={cn('size-3.5', pressed && 'fill-current')} />
+        ) : null}
+        {label}
+      </span>
+    </>
+  )
+  const look = 'flex flex-col items-start rounded-xl bg-well px-3.5 py-3'
+  return onPress ? (
+    <button
+      type="button"
+      onClick={onPress}
+      disabled={disabled}
+      aria-pressed={pressed}
+      aria-label={pressLabel}
+      className={cn(
+        look,
+        'cursor-pointer outline-hidden transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring',
+        pressed && 'bg-raised',
+      )}
+    >
+      {inside}
+    </button>
+  ) : (
+    <div className={look}>{inside}</div>
+  )
+}
+
+/** Taking a desk back asks first, and says what happens to the copies. */
+function RemoveFromStore({
+  name,
+  copies,
+  onRemove,
+  removing,
+}: {
+  name: string
+  copies: number
+  onRemove: () => void
+  removing: boolean
+}) {
+  const { t } = useTranslation()
+  const [asking, setAsking] = useState(false)
+
+  if (!asking) {
+    return (
+      <Button
+        variant="secondary"
+        size="lg"
+        onClick={() => setAsking(true)}
+        disabled={removing}
+      >
+        <Trash2 className="size-4" />
+        {t('workspaceStore.share.remove')}
+      </Button>
+    )
+  }
+  return (
+    <div
+      role="alertdialog"
+      aria-label={t('workspaceStore.share.remove')}
+      className="rounded-board bg-raised p-4 duration-200 animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none"
+    >
+      <p className="font-display text-[18px] leading-[1.15] font-semibold tracking-[-0.035em]">
+        {t('workspaceStore.share.removeAsk', { name })}
+      </p>
+      <p className="mt-1.5 text-sm leading-[1.4] text-muted-foreground">
+        {t('workspaceStore.share.removeMeans', { count: copies })}
+      </p>
+      <div className="mt-3.5 flex gap-2">
+        <Button
+          variant="solid"
+          size="lg"
+          className="flex-1"
+          onClick={onRemove}
+          disabled={removing}
+        >
+          {removing ? <Loader2 className="size-4 animate-spin" /> : null}
+          {t('workspaceStore.share.removeYes')}
+        </Button>
+        <Button
+          autoFocus
+          size="lg"
+          className="bg-key"
+          variant="secondary"
+          onClick={() => setAsking(false)}
+        >
+          {t('workspaceStore.share.keep')}
+        </Button>
+      </div>
     </div>
   )
 }

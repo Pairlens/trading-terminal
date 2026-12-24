@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Tìm không gian làm việc…",
-    "all": "Tất cả",
-    "browseTemplates": "Duyệt mẫu",
     "noResults": "Không có không gian làm việc nào khớp với các bộ lọc đó.",
     "clearFilters": "Xóa bộ lọc",
-    "pluginsHeading": "Plugin & quyền truy cập",
     "addToMine": "Thêm vào không gian làm việc của tôi",
     "noPluginsNeeded": "Không gian làm việc này không cần plugin bổ sung.",
     "opensOn": "Mở trên {{pair}} · {{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} chạy với toàn quyền truy cập thông tin đăng nhập và lệnh giao dịch của bạn. Bạn sẽ được yêu cầu phê duyệt từng plugin trước khi kích hoạt."
     },
     "source": {
-      "all": "Tất cả",
-      "builtin": "Pairlens",
-      "community": "Cộng đồng",
-      "mine": "Của bạn",
       "label": "Nguồn"
     },
     "community": {
       "by": "bởi {{author}}",
-      "downloads": "Lượt tải",
       "favorites": "Yêu thích",
       "favorite": "Yêu thích"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "Một câu ngắn hiển thị trên thẻ",
       "description": "Mô tả",
       "descriptionPlaceholder": "Bố cục này dùng để làm gì, và dành cho ai?",
-      "icon": "Biểu tượng",
       "tags": "Thẻ",
       "tagsPlaceholder": "Phân cách bằng dấu phẩy, ví dụ: scalping, orderbook",
       "submit": "Chia sẻ lên store",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "Tài khoản của bạn còn quá mới để chia sẻ",
       "tooNewBody": "Để giữ store không có spam, tài khoản mới chưa thể chia sẻ ngay. Bạn có thể chia sẻ từ {{date}}.",
       "noProvider": "Không có store nào khả dụng để xuất bản",
-      "nameRequired": "Đặt cho nó một cái tên",
       "remove": "Xóa khỏi store",
       "removed": "Đã xóa khỏi store.",
       "removeError": "Không thể xóa khỏi store",
       "favError": "Không thể yêu thích mẫu này"
     },
     "anyTrader": "Mọi trader",
-    "author": "Tác giả",
-    "backToStore": "Store",
     "communitySub": "Được chia sẻ bởi các trader khác",
-    "curated": "Bố cục chọn lọc",
-    "details": "Chi tiết",
-    "detailsHeading": "Chi tiết",
-    "editorsPicks": "Lựa chọn của biên tập",
-    "eyebrow": "Không gian làm việc",
-    "featuredBadge": "Nổi bật",
     "mineSub": "Không gian làm việc bạn đã chia sẻ",
     "noResultsTitle": "Không có gì khớp",
-    "overview": "Tổng quan",
-    "paneCount_one": "{{count}} panel",
-    "paneCount_other": "{{count}} panel",
-    "panes": "Panel",
-    "showAll": "Hiển thị tất cả",
-    "spotlight": "Nổi bật",
-    "previousSlide": "Trước",
-    "nextSlide": "Tiếp theo",
-    "goToSlide": "Đi đến slide {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "Buồng Lái Scalper",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Định tuyến swap Solana và truyền trực tiếp giá on-chain",
       "alpaca-market-connector": "Truyền trực tiếp dữ liệu cổ phiếu Mỹ và định tuyến lệnh cổ phiếu"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

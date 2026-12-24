@@ -27,7 +27,7 @@ import { track } from '@/lib/analytics-events'
 import { workspaceParamsFromLayout } from '@/lib/layout/save-workspace'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { WorkspaceIconPicker } from '@/components/workspace/workspace-icon-picker'
-import { WorkspaceLayoutPreview } from '@/components/workspace-store/workspace-layout-preview'
+import { NamedDeskDrawing } from '@/components/workspace-store/desk-drawing'
 import { DEFAULT_WORKSPACE_ICON } from '@/components/workspace/workspace-icons'
 import { hasAppServer } from '@/lib/auth-client'
 import { useActivePair } from '@/lib/active-pair-context'
@@ -148,7 +148,7 @@ export function SaveWorkspaceDialog({
         </DialogHeader>
 
         <div className="grid gap-4 py-2">
-          <WorkspaceLayoutPreview layout={layout} detailed className="h-28" />
+          <NamedDeskDrawing layout={layout} className="h-[168px]" />
 
           <div className="grid gap-2">
             <Label htmlFor="save-ws-name">{t('common.name')}</Label>

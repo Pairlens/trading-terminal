@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Pesquisar workspaces…",
-    "all": "Todos",
-    "browseTemplates": "Explorar modelos",
     "noResults": "Nenhum workspace corresponde a esses filtros.",
     "clearFilters": "Limpar filtros",
-    "pluginsHeading": "Plugins e acesso",
     "addToMine": "Adicionar aos meus workspaces",
     "noPluginsNeeded": "Este workspace não precisa de plugins extras.",
     "opensOn": "Abre em {{pair}} · {{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} rodam com acesso total às suas credenciais e negociações. Você será solicitado a aprovar cada um antes de ser ativado."
     },
     "source": {
-      "all": "Todos",
-      "builtin": "Pairlens",
-      "community": "Comunidade",
-      "mine": "Seus",
       "label": "Fonte"
     },
     "community": {
       "by": "por {{author}}",
-      "downloads": "Downloads",
       "favorites": "Favoritos",
       "favorite": "Favoritar"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "Uma frase de destaque exibida no cartão",
       "description": "Descrição",
       "descriptionPlaceholder": "Para que serve este layout, e para quem é?",
-      "icon": "Ícone",
       "tags": "Tags",
       "tagsPlaceholder": "Separadas por vírgula, ex.: scalping, orderbook",
       "submit": "Compartilhar na loja",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "Sua conta ainda é nova demais para compartilhar",
       "tooNewBody": "Para manter a loja livre de spam, contas novas não podem compartilhar logo de cara. Você poderá compartilhar a partir de {{date}}.",
       "noProvider": "Nenhuma loja disponível para publicação",
-      "nameRequired": "Dê um nome a ele",
       "remove": "Remover da loja",
       "removed": "Removido da loja.",
       "removeError": "Não foi possível remover da loja",
       "favError": "Este modelo não pode ser favoritado"
     },
     "anyTrader": "Qualquer trader",
-    "author": "Autor",
-    "backToStore": "Loja",
     "communitySub": "Compartilhado por outros traders",
-    "curated": "Layouts selecionados",
-    "details": "Detalhes",
-    "detailsHeading": "Detalhes",
-    "editorsPicks": "Escolhas do editor",
-    "eyebrow": "Workspace",
-    "featuredBadge": "Destaque",
     "mineSub": "Workspaces que você compartilhou",
     "noResultsTitle": "Nada corresponde",
-    "overview": "Visão geral",
-    "paneCount_one": "{{count}} painel",
-    "paneCount_other": "{{count}} painéis",
-    "panes": "Painéis",
-    "showAll": "Mostrar tudo",
-    "spotlight": "Destaque",
-    "previousSlide": "Anterior",
-    "nextSlide": "Próximo",
-    "goToSlide": "Ir para o slide {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "Cockpit do Scalper",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Roteia swaps na Solana e transmite preços on-chain",
       "alpaca-market-connector": "Transmite dados de ações dos EUA e roteia ordens de ações"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

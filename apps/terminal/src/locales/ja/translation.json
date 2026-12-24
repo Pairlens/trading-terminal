@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "ワークスペースを検索…",
-    "all": "すべて",
-    "browseTemplates": "テンプレートを見る",
     "noResults": "そのフィルターに一致するワークスペースはありません。",
     "clearFilters": "フィルターをクリア",
-    "pluginsHeading": "プラグイン＆アクセス",
     "addToMine": "自分のワークスペースに追加",
     "noPluginsNeeded": "このワークスペースには追加のプラグインは不要です。",
     "opensOn": "{{pair}}・{{market}}で開く",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}}は、あなたの認証情報と取引へのフルアクセス権で動作します。有効化される前に、それぞれの承認を求められます。"
     },
     "source": {
-      "all": "すべて",
-      "builtin": "Pairlens",
-      "community": "コミュニティ",
-      "mine": "自分の",
       "label": "ソース"
     },
     "community": {
       "by": "{{author}}作",
-      "downloads": "ダウンロード数",
       "favorites": "お気に入り数",
       "favorite": "お気に入り"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "カードに表示される一言のキャッチフレーズ",
       "description": "説明",
       "descriptionPlaceholder": "このレイアウトは何のためのもので、誰向けですか？",
-      "icon": "アイコン",
       "tags": "タグ",
       "tagsPlaceholder": "カンマ区切り、例：scalping, orderbook",
       "submit": "ストアに共有",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "アカウントが新しすぎるため、まだ共有できません",
       "tooNewBody": "ストアをスパムから守るため、新しいアカウントはすぐには共有できません。{{date}}から共有できます。",
       "noProvider": "公開できるストアがありません",
-      "nameRequired": "名前を入力してください",
       "remove": "ストアから削除",
       "removed": "ストアから削除しました。",
       "removeError": "ストアから削除できませんでした",
       "favError": "このテンプレートはお気に入りに登録できません"
     },
     "anyTrader": "すべてのトレーダー",
-    "author": "作者",
-    "backToStore": "ストア",
     "communitySub": "他のトレーダーによる共有",
-    "curated": "厳選レイアウト",
-    "details": "詳細",
-    "detailsHeading": "詳細",
-    "editorsPicks": "編集部のおすすめ",
-    "eyebrow": "ワークスペース",
-    "featuredBadge": "注目",
     "mineSub": "あなたが共有したワークスペース",
     "noResultsTitle": "該当なし",
-    "overview": "概要",
-    "paneCount_one": "{{count}}ペイン",
-    "paneCount_other": "{{count}}ペイン",
-    "panes": "ペイン",
-    "showAll": "すべて表示",
-    "spotlight": "スポットライト",
-    "previousSlide": "前へ",
-    "nextSlide": "次へ",
-    "goToSlide": "スライド{{number}}に移動",
     "templates": {
       "scalpers-cockpit": {
         "name": "スキャルパーズ・コックピット",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Solanaのスワップをルーティングし、オンチェーン価格をストリーミング",
       "alpaca-market-connector": "米国株式データをストリーミングし、株式注文をルーティング"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

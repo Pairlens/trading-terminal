@@ -4859,11 +4859,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Пошук робочих просторів…",
-    "all": "Усі",
-    "browseTemplates": "Переглянути шаблони",
     "noResults": "Жоден робочий простір не відповідає цим фільтрам.",
     "clearFilters": "Очистити фільтри",
-    "pluginsHeading": "Плагіни та доступ",
     "addToMine": "Додати до моїх робочих просторів",
     "noPluginsNeeded": "Цей робочий простір не потребує додаткових плагінів.",
     "opensOn": "Відкривається на {{pair}} · {{market}}",
@@ -4905,15 +4902,10 @@
       "gateBody": "{{names}} працюють із повним доступом до ваших облікових даних і угод. Вас попросять підтвердити кожен перед активацією."
     },
     "source": {
-      "all": "Усі",
-      "builtin": "Pairlens",
-      "community": "Спільнота",
-      "mine": "Ваші",
       "label": "Джерело"
     },
     "community": {
       "by": "від {{author}}",
-      "downloads": "Завантаження",
       "favorites": "Обране",
       "favorite": "В обране"
     },
@@ -4932,7 +4924,6 @@
       "taglinePlaceholder": "Короткий опис, що показується на картці",
       "description": "Опис",
       "descriptionPlaceholder": "Для чого ця розкладка і для кого вона?",
-      "icon": "Іконка",
       "tags": "Теги",
       "tagsPlaceholder": "Через кому, наприклад: скальпінг, книга ордерів",
       "submit": "Поділитися в магазині",
@@ -4941,35 +4932,17 @@
       "tooNewTitle": "Ваш обліковий запис ще надто новий для публікації",
       "tooNewBody": "Щоб захистити магазин від спаму, нові облікові записи не можуть публікувати одразу. Публікувати можна буде з {{date}}.",
       "noProvider": "Немає доступного магазину для публікації",
-      "nameRequired": "Дайте йому назву",
       "remove": "Видалити з магазину",
       "removed": "Видалено з магазину.",
       "removeError": "Не вдалося видалити з магазину",
       "favError": "Цей шаблон не можна додати в обране"
     },
     "anyTrader": "Будь-який трейдер",
-    "author": "Автор",
-    "backToStore": "Магазин",
     "communitySub": "Поділилися інші трейдери",
-    "curated": "Підібрані розкладки",
-    "details": "Деталі",
-    "detailsHeading": "Деталі",
-    "editorsPicks": "Вибір редакції",
-    "eyebrow": "Робочий простір",
-    "featuredBadge": "Рекомендовано",
     "mineSub": "Робочі простори, якими ви поділилися",
     "noResultsTitle": "Нічого не знайдено",
-    "overview": "Огляд",
-    "paneCount_one": "{{count}} панель",
     "paneCount_few": "{{count}} панелі",
     "paneCount_many": "{{count}} панелей",
-    "paneCount_other": "{{count}} панелей",
-    "panes": "Панелі",
-    "showAll": "Показати всі",
-    "spotlight": "У фокусі",
-    "previousSlide": "Попередній",
-    "nextSlide": "Наступний",
-    "goToSlide": "Перейти до слайду {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "Кокпіт скальпера",
@@ -5335,6 +5308,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Проводить свопи Solana і транслює ончейн-ціни",
       "alpaca-market-connector": "Транслює дані по акціях США і надсилає ордери на акції"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

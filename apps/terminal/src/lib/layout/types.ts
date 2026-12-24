@@ -160,6 +160,8 @@ export type CustomWorkspaceDefinition = {
   icon?: string // lucide icon name
   variables: Array<WorkspaceVariableDefinition>
   defaultLayout: TerminalLayout
+  /** The store desk this was copied from, so the store can say you have it. */
+  templateId?: string
   folderId?: string | null // null/undefined = root level
   order?: number
   createdAt: number

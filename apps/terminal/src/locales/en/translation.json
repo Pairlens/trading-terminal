@@ -4032,16 +4032,13 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Search workspaces…",
-    "all": "All",
-    "browseTemplates": "Browse templates",
     "noResults": "No workspaces match those filters.",
     "clearFilters": "Clear filters",
-    "pluginsHeading": "Plugins & access",
     "addToMine": "Add to my workspaces",
     "noPluginsNeeded": "This workspace needs no extra plugins.",
     "opensOn": "Opens on {{pair}} · {{market}}",
-    "picksPair": "Prompts you to pick a pair",
-    "picksAccount": "Prompts you to pick an account",
+    "picksPair": "You pick the pair",
+    "picksAccount": "You pick the account",
     "added": "“{{name}}” added to your workspaces.",
     "addedWithMissing": "“{{name}}” added. Install the missing plugins to fill every panel.",
     "bundledInstalled": "Installed {{names}} for this workspace.",
@@ -4078,15 +4075,10 @@
       "gateBody": "{{names}} run with full access to your credentials and trades. You’ll be asked to approve each before it’s activated."
     },
     "source": {
-      "all": "All",
-      "builtin": "Pairlens",
-      "community": "Community",
-      "mine": "Yours",
       "label": "Source"
     },
     "community": {
       "by": "by {{author}}",
-      "downloads": "Downloads",
       "favorites": "Favorites",
       "favorite": "Favorite"
     },
@@ -4105,7 +4097,6 @@
       "taglinePlaceholder": "A one-line hook shown on the card",
       "description": "Description",
       "descriptionPlaceholder": "What is this layout for, and who is it for?",
-      "icon": "Icon",
       "tags": "Tags",
       "tagsPlaceholder": "Comma-separated, e.g. scalping, orderbook",
       "submit": "Share to store",
@@ -4114,33 +4105,42 @@
       "tooNewTitle": "Your account is too new to share yet",
       "tooNewBody": "To keep spam out of the store, new accounts can’t share right away. You can share from {{date}}.",
       "noProvider": "No store is available to publish to",
-      "nameRequired": "Give it a name",
       "remove": "Remove from store",
       "removed": "Removed from the store.",
       "removeError": "Could not remove from store",
-      "favError": "This template cannot be favourited"
+      "favError": "This template cannot be favourited",
+      "removeAsk": "Remove {{name}} from the store?",
+      "removeMeans_one": "Nobody new can copy it. The copy somebody already made keeps working.",
+      "removeMeans_other": "Nobody new can copy it. The {{count}} copies people already made keep working.",
+      "removeYes": "Remove it",
+      "keep": "Keep it",
+      "looksLike": "This is how it looks in the store.",
+      "yourName": "your name",
+      "noAccountNeeded": "You can browse the store and copy any desk without an account.",
+      "hoursToGo_one": "hour to go",
+      "hoursToGo_other": "hours to go",
+      "signedUp": "Signed up",
+      "youCanShare": "You can share",
+      "trades": "What it trades",
+      "goodFor": "Who it is for",
+      "askName": "What should people call you?",
+      "askNameAgain": "What should people call you now?",
+      "onlyPairlens": "Only Pairlens can use this name.",
+      "nameChanges": "It changes in your profile and on your other desks in the store too.",
+      "nameOnce": "We ask once, because this is your first desk in the store. Your email is never shown.",
+      "nameOrNickname": "A name or nickname",
+      "sharedBy": "Shared by {{name}}.",
+      "sharedByToo_one": "Shared by {{name}}, on this one and your other one.",
+      "sharedByToo_other": "Shared by {{name}}, on this one and your {{count}} others.",
+      "changeName": "Change name",
+      "choose": "Choose…",
+      "makeOne": "Copy one from the store or save a board of your own, and it shows up here.",
+      "removeMeans_zero": "Nobody has copied it yet."
     },
     "anyTrader": "Any trader",
-    "author": "Author",
-    "backToStore": "Store",
     "communitySub": "Shared by other traders",
-    "curated": "Curated layouts",
-    "details": "Details",
-    "detailsHeading": "Details",
-    "editorsPicks": "Editor's picks",
-    "eyebrow": "Workspace",
-    "featuredBadge": "Featured",
     "mineSub": "Workspaces you shared",
     "noResultsTitle": "Nothing matches",
-    "overview": "Overview",
-    "paneCount_one": "{{count}} pane",
-    "paneCount_other": "{{count}} panes",
-    "panes": "Panes",
-    "showAll": "Show all",
-    "spotlight": "Spotlight",
-    "previousSlide": "Previous",
-    "nextSlide": "Next",
-    "goToSlide": "Go to slide {{number}}",
     "templates": {
       "ai-research-desk": {
         "name": "AI Research Desk",
@@ -4439,11 +4439,11 @@
         "description": "Fast in-and-out on tight spreads"
       },
       "day-trader": {
-        "label": "Day Trader",
-        "description": "Intraday momentum & flow"
+        "label": "Day trader",
+        "description": "Intraday momentum and flow"
       },
       "swing-trader": {
-        "label": "Swing Trader",
+        "label": "Swing trader",
         "description": "Multi-day trend positions"
       },
       "position-investor": {
@@ -4451,12 +4451,12 @@
         "description": "Longer-horizon portfolio focus"
       },
       "news-trader": {
-        "label": "News Trader",
+        "label": "News trader",
         "description": "Headline- and catalyst-driven"
       },
       "dex-degen": {
-        "label": "DEX Degen",
-        "description": "On-chain & memecoin hunting"
+        "label": "DEX degen",
+        "description": "On-chain and memecoin hunting"
       },
       "quant": {
         "label": "Quant",
@@ -4465,22 +4465,22 @@
     },
     "assetClasses": {
       "crypto-spot": {
-        "label": "Crypto Spot"
+        "label": "Spot"
       },
       "crypto-perp": {
         "label": "Perps"
       },
       "dex": {
-        "label": "DEX"
+        "label": "On-chain"
       },
       "equities": {
-        "label": "Equities"
+        "label": "Stocks"
       },
       "predictions": {
         "label": "Predictions"
       },
       "multi-asset": {
-        "label": "Multi-Asset"
+        "label": "A bit of everything"
       },
       "nfts": {
         "label": "NFTs"
@@ -4491,22 +4491,98 @@
     },
     "screenSizes": {
       "compact": {
-        "label": "Compact"
+        "label": "Laptop"
       },
       "standard": {
-        "label": "Standard"
+        "label": "One monitor"
       },
       "wide": {
-        "label": "Wide"
+        "label": "Ultrawide"
       },
       "multi": {
-        "label": "Multi-Monitor"
+        "label": "Many monitors"
       }
     },
     "pluginReasons": {
       "jupiter-dex-connector": "Routes Solana swaps and streams on-chain prices",
       "alpaca-market-connector": "Streams US equities data and routes stock orders"
-    }
+    },
+    "official": "Made by Pairlens",
+    "openCopy": "Open your copy",
+    "openCopyShort": "Open",
+    "copies_one": "{{count}} copy",
+    "copies_other": "{{count}} copies",
+    "copiesLabel_one": "copy made",
+    "copiesLabel_other": "copies made",
+    "peek": {
+      "for": "For",
+      "fits": "Fits",
+      "panels": "Panels"
+    },
+    "panelsInColumns_one": "{{panels}} panels in {{count}} column",
+    "panelsInColumns_other": "{{panels}} panels in {{count}} columns",
+    "ask": {
+      "sentence": "Show me desks for <trader/><br/>who trades <asset/> on <screen/>,<br/>made by <source/>",
+      "trader": {
+        "any": "any trader",
+        "scalper": "a scalper",
+        "day-trader": "a day trader",
+        "swing-trader": "a swing trader",
+        "news-trader": "a news trader",
+        "dex-degen": "a DEX degen",
+        "quant": "a quant",
+        "position-investor": "an investor"
+      },
+      "asset": {
+        "any": "anything",
+        "crypto-spot": "spot",
+        "crypto-perp": "perps",
+        "dex": "on-chain tokens",
+        "memecoins": "memecoins",
+        "equities": "stocks",
+        "predictions": "predictions",
+        "nfts": "NFTs",
+        "multi-asset": "a bit of everything"
+      },
+      "screen": {
+        "any": "any screen",
+        "compact": "a laptop",
+        "standard": "one monitor",
+        "wide": "an ultrawide",
+        "multi": "many monitors"
+      },
+      "columns": {
+        "compact": "1 or 2 columns",
+        "standard": "2 or 3 columns",
+        "wide": "3 or 4 columns",
+        "multi": "4 columns or more"
+      },
+      "source": {
+        "any": "anyone",
+        "pairlens": "Pairlens",
+        "community": "the community",
+        "mine": "me"
+      }
+    },
+    "count_one": "{{count}} workspace",
+    "count_other": "{{count}} workspaces",
+    "copiesIn": "Every one copies into your workspaces, ready to change.",
+    "noneShared": "You have not shared a workspace yet.",
+    "backToTheStore": "Back to the store",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied.",
+    "linkNotCopied": "Could not copy the link",
+    "itsPlugins_one": "{{count}} plugin",
+    "itsPlugins_other": "{{count}} plugins",
+    "changePair": "Change the pair whenever you like.",
+    "moreLikeThis": "More like this",
+    "yourOthers": "Your other desks",
+    "since": "In the store since {{date}}",
+    "everyoneCanCopy": "Everyone can find it and copy it.",
+    "ownCopyTitle": "Your own copy is separate",
+    "ownCopyBody": "Changes on your board stay on your board.",
+    "browseTemplates": "Browse the Workspace Store",
+    "anyScreen": "Any screen"
   },
   "notifications": {
     "newFlow": "New flow",

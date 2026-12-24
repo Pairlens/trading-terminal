@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "搜尋工作區…",
-    "all": "全部",
-    "browseTemplates": "瀏覽範本",
     "noResults": "沒有符合篩選條件的工作區。",
     "clearFilters": "清除篩選",
-    "pluginsHeading": "外掛與存取權限",
     "addToMine": "加入我的工作區",
     "noPluginsNeeded": "此工作區不需要額外的外掛。",
     "opensOn": "開啟時顯示 {{pair}}．{{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} 具有存取你憑證與交易的完整權限，啟用前系統會要求你逐一核准。"
     },
     "source": {
-      "all": "全部",
-      "builtin": "Pairlens",
-      "community": "社群",
-      "mine": "我的",
       "label": "來源"
     },
     "community": {
       "by": "作者：{{author}}",
-      "downloads": "下載次數",
       "favorites": "收藏",
       "favorite": "收藏"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "顯示在卡片上的一句話介紹",
       "description": "描述",
       "descriptionPlaceholder": "這個版面是做什麼用的？適合什麼樣的人？",
-      "icon": "圖示",
       "tags": "標籤",
       "tagsPlaceholder": "以逗號分隔，例如：短線、委託簿",
       "submit": "分享至商店",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "你的帳戶太新，暫時無法分享",
       "tooNewBody": "為了避免商店出現垃圾內容，新帳戶無法立即分享。你可以從 {{date}} 起分享。",
       "noProvider": "目前沒有可發布的商店",
-      "nameRequired": "請輸入名稱",
       "remove": "從商店移除",
       "removed": "已從商店移除。",
       "removeError": "無法從商店移除",
       "favError": "此範本無法加入收藏"
     },
     "anyTrader": "任何類型的交易者",
-    "author": "作者",
-    "backToStore": "商店",
     "communitySub": "由其他交易者分享",
-    "curated": "精選版面",
-    "details": "詳細資訊",
-    "detailsHeading": "詳細資訊",
-    "editorsPicks": "編輯精選",
-    "eyebrow": "工作區",
-    "featuredBadge": "精選",
     "mineSub": "你分享過的工作區",
     "noResultsTitle": "沒有符合的結果",
-    "overview": "總覽",
-    "paneCount_one": "{{count}} 個面板",
-    "paneCount_other": "{{count}} 個面板",
-    "panes": "面板",
-    "showAll": "顯示全部",
-    "spotlight": "焦點推薦",
-    "previousSlide": "上一個",
-    "nextSlide": "下一個",
-    "goToSlide": "前往投影片 {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "剝頭皮駕駛艙",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "路由 Solana 兌換並串流鏈上價格",
       "alpaca-market-connector": "串流美股資料並路由股票訂單"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

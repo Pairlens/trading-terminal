@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Workspaces suchen…",
-    "all": "Alle",
-    "browseTemplates": "Vorlagen durchsuchen",
     "noResults": "Keine Workspaces entsprechen diesen Filtern.",
     "clearFilters": "Filter zurücksetzen",
-    "pluginsHeading": "Plugins & Zugriff",
     "addToMine": "Zu meinen Workspaces hinzufügen",
     "noPluginsNeeded": "Dieser Workspace benötigt keine zusätzlichen Plugins.",
     "opensOn": "Öffnet mit {{pair}} · {{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} laufen mit vollem Zugriff auf deine Zugangsdaten und Trades. Du wirst gebeten, jedes einzeln zu bestätigen, bevor es aktiviert wird."
     },
     "source": {
-      "all": "Alle",
-      "builtin": "Pairlens",
-      "community": "Community",
-      "mine": "Deine",
       "label": "Quelle"
     },
     "community": {
       "by": "von {{author}}",
-      "downloads": "Downloads",
       "favorites": "Favoriten",
       "favorite": "Favorit"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "Ein einzeiliger Aufhänger, der auf der Karte angezeigt wird",
       "description": "Beschreibung",
       "descriptionPlaceholder": "Wofür ist dieses Layout gedacht, und für wen?",
-      "icon": "Symbol",
       "tags": "Tags",
       "tagsPlaceholder": "Kommagetrennt, z. B. scalping, orderbook",
       "submit": "Im Store teilen",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "Dein Konto ist noch zu neu zum Teilen",
       "tooNewBody": "Damit der Store frei von Spam bleibt, können neue Konten nicht sofort teilen. Du kannst ab {{date}} teilen.",
       "noProvider": "Kein Store zum Veröffentlichen verfügbar",
-      "nameRequired": "Gib ihm einen Namen",
       "remove": "Aus dem Store entfernen",
       "removed": "Aus dem Store entfernt.",
       "removeError": "Konnte nicht aus dem Store entfernt werden",
       "favError": "Diese Vorlage kann nicht favorisiert werden"
     },
     "anyTrader": "Jeder Trader",
-    "author": "Autor",
-    "backToStore": "Store",
     "communitySub": "Geteilt von anderen Tradern",
-    "curated": "Kuratierte Layouts",
-    "details": "Details",
-    "detailsHeading": "Details",
-    "editorsPicks": "Redaktionsempfehlungen",
-    "eyebrow": "Workspace",
-    "featuredBadge": "Empfohlen",
     "mineSub": "Von dir geteilte Workspaces",
     "noResultsTitle": "Keine Treffer",
-    "overview": "Überblick",
-    "paneCount_one": "{{count}} Panel",
-    "paneCount_other": "{{count}} Panels",
-    "panes": "Panels",
-    "showAll": "Alle anzeigen",
-    "spotlight": "Spotlight",
-    "previousSlide": "Vorherige",
-    "nextSlide": "Nächste",
-    "goToSlide": "Zu Folie {{number}} wechseln",
     "templates": {
       "scalpers-cockpit": {
         "name": "Scalper-Cockpit",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Routet Solana-Swaps und streamt On-Chain-Preise",
       "alpaca-market-connector": "Streamt US-Aktiendaten und routet Aktienorders"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

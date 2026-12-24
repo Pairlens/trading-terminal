@@ -68,6 +68,7 @@ type CustomWorkspacesStore = {
     icon?: string
     variables: Array<WorkspaceVariableDefinition>
     defaultLayout: TerminalLayout
+    templateId?: string
     folderId?: string | null
   }) => string // returns id
   updateWorkspace: (
@@ -105,6 +106,7 @@ export const useCustomWorkspacesStore = create<CustomWorkspacesStore>(
       icon,
       variables,
       defaultLayout,
+      templateId,
       folderId,
     }) {
       const id = layoutId()
@@ -123,6 +125,7 @@ export const useCustomWorkspacesStore = create<CustomWorkspacesStore>(
         icon,
         variables: structuredClone(variables),
         defaultLayout: structuredClone(defaultLayout),
+        ...(templateId ? { templateId } : {}),
         folderId: folderId ?? null,
         order: maxOrder + 1,
         createdAt: now,

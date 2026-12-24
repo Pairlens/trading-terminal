@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "ค้นหาพื้นที่ทำงาน…",
-    "all": "ทั้งหมด",
-    "browseTemplates": "เรียกดูเทมเพลต",
     "noResults": "ไม่มีพื้นที่ทำงานที่ตรงกับตัวกรองเหล่านั้น",
     "clearFilters": "ล้างตัวกรอง",
-    "pluginsHeading": "ปลั๊กอินและการเข้าถึง",
     "addToMine": "เพิ่มลงพื้นที่ทำงานของฉัน",
     "noPluginsNeeded": "พื้นที่ทำงานนี้ไม่ต้องการปลั๊กอินเพิ่มเติม",
     "opensOn": "เปิดที่ {{pair}} · {{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} ทำงานด้วยสิทธิ์การเข้าถึงเต็มรูปแบบต่อข้อมูลรับรองและการเทรดของคุณ คุณจะถูกขอให้อนุมัติแต่ละตัวก่อนที่จะเปิดใช้งาน"
     },
     "source": {
-      "all": "ทั้งหมด",
-      "builtin": "Pairlens",
-      "community": "คอมมูนิตี้",
-      "mine": "ของคุณ",
       "label": "แหล่งที่มา"
     },
     "community": {
       "by": "โดย {{author}}",
-      "downloads": "ดาวน์โหลด",
       "favorites": "รายการโปรด",
       "favorite": "ถูกใจ"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "ประโยคสั้น ๆ ที่แสดงบนการ์ด",
       "description": "คำอธิบาย",
       "descriptionPlaceholder": "เลย์เอาต์นี้ใช้เพื่ออะไร และเหมาะกับใคร?",
-      "icon": "ไอคอน",
       "tags": "แท็ก",
       "tagsPlaceholder": "คั่นด้วยจุลภาค เช่น scalping, orderbook",
       "submit": "แชร์ไปยังสโตร์",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "บัญชีของคุณยังใหม่เกินไปที่จะแชร์",
       "tooNewBody": "เพื่อป้องกันสแปมในสโตร์ บัญชีใหม่จะยังแชร์ไม่ได้ทันที คุณจะแชร์ได้ตั้งแต่ {{date}}",
       "noProvider": "ไม่มีสโตร์ที่จะเผยแพร่ไป",
-      "nameRequired": "ตั้งชื่อให้พื้นที่ทำงาน",
       "remove": "ลบออกจากสโตร์",
       "removed": "ลบออกจากสโตร์แล้ว",
       "removeError": "ไม่สามารถลบออกจากสโตร์ได้",
       "favError": "เทมเพลตนี้ไม่สามารถถูกใจได้"
     },
     "anyTrader": "เทรดเดอร์ทุกประเภท",
-    "author": "ผู้สร้าง",
-    "backToStore": "สโตร์",
     "communitySub": "แชร์โดยเทรดเดอร์คนอื่น",
-    "curated": "เลย์เอาต์คัดสรร",
-    "details": "รายละเอียด",
-    "detailsHeading": "รายละเอียด",
-    "editorsPicks": "บรรณาธิการแนะนำ",
-    "eyebrow": "พื้นที่ทำงาน",
-    "featuredBadge": "แนะนำพิเศษ",
     "mineSub": "พื้นที่ทำงานที่คุณแชร์",
     "noResultsTitle": "ไม่พบสิ่งที่ตรงกัน",
-    "overview": "ภาพรวม",
-    "paneCount_one": "{{count}} แผง",
-    "paneCount_other": "{{count}} แผง",
-    "panes": "แผง",
-    "showAll": "แสดงทั้งหมด",
-    "spotlight": "ไฮไลต์",
-    "previousSlide": "ก่อนหน้า",
-    "nextSlide": "ถัดไป",
-    "goToSlide": "ไปที่สไลด์ {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "ห้องนักบินสแกลเปอร์",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "จัดเส้นทางสวอป Solana และสตรีมราคาบนเชน",
       "alpaca-market-connector": "สตรีมข้อมูลหุ้นสหรัฐฯ และจัดเส้นทางคำสั่งซื้อขายหุ้น"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

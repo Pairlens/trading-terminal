@@ -4859,11 +4859,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Szukaj obszarów roboczych…",
-    "all": "Wszystkie",
-    "browseTemplates": "Przeglądaj szablony",
     "noResults": "Żaden obszar roboczy nie pasuje do tych filtrów.",
     "clearFilters": "Wyczyść filtry",
-    "pluginsHeading": "Wtyczki i dostęp",
     "addToMine": "Dodaj do moich obszarów roboczych",
     "noPluginsNeeded": "Ten obszar roboczy nie wymaga dodatkowych wtyczek.",
     "opensOn": "Otwiera się na {{pair}} · {{market}}",
@@ -4905,15 +4902,10 @@
       "gateBody": "{{names}} działają z pełnym dostępem do Twoich danych uwierzytelniających i transakcji. Przed aktywacją każdej z nich zostaniesz poproszony/a o zatwierdzenie."
     },
     "source": {
-      "all": "Wszystkie",
-      "builtin": "Pairlens",
-      "community": "Społeczność",
-      "mine": "Twoje",
       "label": "Źródło"
     },
     "community": {
       "by": "od {{author}}",
-      "downloads": "Pobrania",
       "favorites": "Ulubione",
       "favorite": "Ulubione"
     },
@@ -4932,7 +4924,6 @@
       "taglinePlaceholder": "Jednolinijkowy hak wyświetlany na karcie",
       "description": "Opis",
       "descriptionPlaceholder": "Do czego służy ten układ i dla kogo jest przeznaczony?",
-      "icon": "Ikona",
       "tags": "Tagi",
       "tagsPlaceholder": "Oddzielone przecinkami, np. scalping, orderbook",
       "submit": "Udostępnij w sklepie",
@@ -4941,35 +4932,17 @@
       "tooNewTitle": "Twoje konto jest jeszcze za nowe, by udostępniać",
       "tooNewBody": "Aby chronić sklep przed spamem, nowe konta nie mogą od razu udostępniać. Udostępnianie będzie możliwe od {{date}}.",
       "noProvider": "Brak dostępnego sklepu do publikacji",
-      "nameRequired": "Nadaj nazwę",
       "remove": "Usuń ze sklepu",
       "removed": "Usunięto ze sklepu.",
       "removeError": "Nie udało się usunąć ze sklepu",
       "favError": "Ten szablon nie może zostać dodany do ulubionych"
     },
     "anyTrader": "Dowolny trader",
-    "author": "Autor",
-    "backToStore": "Sklep",
     "communitySub": "Udostępnione przez innych traderów",
-    "curated": "Wybrane układy",
-    "details": "Szczegóły",
-    "detailsHeading": "Szczegóły",
-    "editorsPicks": "Wybór redakcji",
-    "eyebrow": "Obszar roboczy",
-    "featuredBadge": "Polecane",
     "mineSub": "Obszary robocze, które udostępniłeś/aś",
     "noResultsTitle": "Nic nie pasuje",
-    "overview": "Przegląd",
-    "paneCount_one": "{{count}} panel",
     "paneCount_few": "{{count}} panele",
     "paneCount_many": "{{count}} paneli",
-    "paneCount_other": "{{count}} paneli",
-    "panes": "Panele",
-    "showAll": "Pokaż wszystkie",
-    "spotlight": "Na wyróżnieniu",
-    "previousSlide": "Poprzedni",
-    "nextSlide": "Następny",
-    "goToSlide": "Przejdź do slajdu {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "Kokpit Scalpera",
@@ -5335,6 +5308,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Kieruje swapami na Solanie i przesyła ceny on-chain",
       "alpaca-market-connector": "Przesyła dane o akcjach z USA i kieruje zleceniami na akcje"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

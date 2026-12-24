@@ -1,199 +1,110 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * What a desk needs before every panel on it works. One line when there is
+ * nothing to do; every plugin with its state when there is, and always on
+ * request.
+ */
 import {
-  Blocks,
-  CircleAlert,
-  CircleCheck,
+  BadgeCheck,
+  ChevronDown,
   Download,
   PowerOff,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from '@pairlens/ui/components/ui/alert'
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import type { LucideIcon } from 'lucide-react'
 
+import { DeskFact } from './desk-fact'
 import type {
   RequiredPlugin,
   RequiredPluginStatus,
   TemplateDependencyReport,
 } from '@/lib/workspace-store/dependency-analysis'
-import { paneMeta } from '@/lib/workspace-store/dependency-analysis'
+import { usePaneNames } from '@/hooks/use-pane-names'
 
-const STATUS_META: Record<
-  RequiredPluginStatus,
-  { key: string; label: string; Icon: LucideIcon; className: string }
-> = {
-  active: {
-    key: 'workspaceStore.status.installed',
-    label: 'Installed',
-    Icon: CircleCheck,
-    className: 'text-up',
-  },
-  disabled: {
-    key: 'workspaceStore.status.disabled',
-    label: 'Disabled',
-    Icon: PowerOff,
-    className: 'text-caution',
-  },
-  'missing-bundled': {
-    key: 'workspaceStore.status.willInstall',
-    label: 'Will install',
-    Icon: Download,
-    className: 'text-sky-500',
-  },
-  'missing-remote': {
-    key: 'workspaceStore.status.fromStore',
-    label: 'From Plugin Store',
-    Icon: Download,
-    className: 'text-sky-500',
-  },
-  unknown: {
-    key: 'workspaceStore.status.unavailable',
-    label: 'Unavailable',
-    Icon: CircleAlert,
-    className: 'text-destructive',
-  },
-}
+const STATUS: Record<RequiredPluginStatus, { key: string; waiting: boolean }> =
+  {
+    active: { key: 'workspaceStore.status.installed', waiting: false },
+    disabled: { key: 'workspaceStore.status.disabled', waiting: true },
+    'missing-bundled': {
+      key: 'workspaceStore.status.willInstall',
+      waiting: false,
+    },
+    'missing-remote': { key: 'workspaceStore.status.fromStore', waiting: true },
+    unknown: { key: 'workspaceStore.status.unavailable', waiting: true },
+  }
 
-function PaneChips({ paneTypes }: { paneTypes: Array<string> }) {
-  if (paneTypes.length === 0) return null
-  const shown = paneTypes.slice(0, 3)
-  const extra = paneTypes.length - shown.length
+const READINESS = {
+  ready: {
+    icon: BadgeCheck,
+    title: 'workspaceStore.readiness.readyTitle',
+    body: 'workspaceStore.readiness.readyBody',
+  },
+  'needs-enable': {
+    icon: PowerOff,
+    title: 'workspaceStore.readiness.enableTitle',
+    body: 'workspaceStore.readiness.enableBody',
+  },
+  'needs-install': {
+    icon: Download,
+    title: 'workspaceStore.readiness.installTitle',
+    body: 'workspaceStore.readiness.installBody',
+  },
+} as const
+
+function Requirement({ plugin }: { plugin: RequiredPlugin }) {
+  const { t } = useTranslation()
+  const names = usePaneNames()
+  const status = STATUS[plugin.status]
+  const panels = plugin.panes.map((type) => names(type).name)
+
   return (
-    <div className="mt-1 flex flex-wrap gap-1">
-      {shown.map((type) => (
-        <Badge
-          key={type}
-          variant="ghost"
-          className="text-[11px] text-muted-foreground"
+    <li className="rounded-xl bg-well px-3 py-2.5 text-[13px] leading-[1.35]">
+      <div className="flex items-baseline gap-3">
+        <span className="min-w-0 flex-1 truncate font-semibold">
+          {plugin.name}
+        </span>
+        <span
+          className={cn(
+            'shrink-0 text-xs font-medium',
+            status.waiting ? 'text-caution' : 'text-muted-foreground',
+          )}
         >
-          {paneMeta(type)?.label ?? type}
-        </Badge>
-      ))}
-      {extra > 0 ? (
-        <span className="text-[11px] text-muted-foreground">+{extra}</span>
+          {t(status.key)}
+        </span>
+      </div>
+      {plugin.reason ? (
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {/* Why this template needs this plugin. Written per template in the
+              catalog, so the key is derived from the plugin id rather than
+              threaded through dependency-analysis as a key. */}
+          {t(`workspaceStore.pluginReasons.${plugin.pluginId}`, {
+            defaultValue: plugin.reason,
+          })}
+        </p>
       ) : null}
-    </div>
-  )
-}
-
-function RequirementRow({ plugin }: { plugin: RequiredPlugin }) {
-  const { t } = useTranslation()
-  const status = STATUS_META[plugin.status]
-  const StatusIcon = status.Icon
-
-  return (
-    <li className="flex items-start gap-3 rounded-chip bg-well px-3 py-2">
-      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-well text-muted-foreground">
-        <Blocks className="size-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="truncate text-sm font-medium">{plugin.name}</span>
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 text-xs font-medium',
-              status.className,
-            )}
-          >
-            <StatusIcon className="size-3.5" />
-            {t(status.key, status.label)}
-          </span>
-        </div>
-        {plugin.reason ? (
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {/* Why this template needs this plugin. Written per template in
-                the catalog, so the key is derived from the plugin id rather
-                than threaded through dependency-analysis as a key. */}
-            {t(`workspaceStore.pluginReasons.${plugin.pluginId}`, {
-              defaultValue: plugin.reason,
-            })}
-          </p>
-        ) : null}
-        {/* Security: full-access (UI) plugins run in the main realm. */}
-        {plugin.requiresFullTrust ? (
-          plugin.trusted ? (
-            <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <ShieldCheck className="size-3.5 text-up" />
-              {t(
-                'workspaceStore.security.trusted',
-                'Full access · bundled with Pairlens',
-              )}
-            </p>
-          ) : (
-            <p className="mt-1 inline-flex items-center gap-1 text-xs text-caution">
-              <ShieldAlert className="size-3.5" />
-              {t(
-                'workspaceStore.security.needsApproval',
-                'Requires full access — you’ll be asked to approve',
-              )}
-            </p>
-          )
-        ) : null}
-        <PaneChips paneTypes={plugin.panes} />
-      </div>
+      {panels.length > 0 ? (
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {panels.join(', ')}
+        </p>
+      ) : null}
+      {/* Security: full-access (UI) plugins run in the main realm. */}
+      {plugin.requiresFullTrust ? (
+        <p
+          className={cn(
+            'mt-0.5 text-xs',
+            plugin.trusted ? 'text-muted-foreground' : 'text-caution',
+          )}
+        >
+          {plugin.trusted
+            ? t('workspaceStore.security.trusted')
+            : t('workspaceStore.security.needsApproval')}
+        </p>
+      ) : null}
     </li>
-  )
-}
-
-function OverallBanner({ report }: { report: TemplateDependencyReport }) {
-  const { t } = useTranslation()
-  if (report.readiness === 'ready') {
-    return (
-      <Alert className="border-transparent">
-        <CircleCheck className="text-up" />
-        <AlertTitle>
-          {t('workspaceStore.readiness.readyTitle', 'You’re all set')}
-        </AlertTitle>
-        <AlertDescription>
-          {t(
-            'workspaceStore.readiness.readyBody',
-            'Every plugin this workspace needs is already installed.',
-          )}
-        </AlertDescription>
-      </Alert>
-    )
-  }
-  if (report.readiness === 'needs-enable') {
-    return (
-      <Alert className="border-transparent">
-        <PowerOff className="text-caution" />
-        <AlertTitle>
-          {t(
-            'workspaceStore.readiness.enableTitle',
-            'Some plugins are disabled',
-          )}
-        </AlertTitle>
-        <AlertDescription>
-          {t(
-            'workspaceStore.readiness.enableBody',
-            'This workspace uses plugins you have installed but turned off. Enable them from the Plugins page to see every panel.',
-          )}
-        </AlertDescription>
-      </Alert>
-    )
-  }
-  return (
-    <Alert className="border-sky-500/30">
-      <Download className="text-sky-500" />
-      <AlertTitle>
-        {t('workspaceStore.readiness.installTitle', 'Extra plugins needed')}
-      </AlertTitle>
-      <AlertDescription>
-        {t(
-          'workspaceStore.readiness.installBody',
-          'Some panels rely on plugins you don’t have yet. You can still add the workspace — those panels stay empty until you install the plugins from the Plugin Store.',
-        )}
-      </AlertDescription>
-    </Alert>
   )
 }
 
@@ -203,43 +114,53 @@ export function PluginRequirements({
   report: TemplateDependencyReport
 }) {
   const { t } = useTranslation()
+  const ready = report.readiness === 'ready'
+  // Open when there is something to do, until the reader decides otherwise.
+  const [asked, setAsked] = useState<boolean | null>(null)
+  const listed = asked ?? !ready
+  const said = READINESS[report.readiness]
 
   if (report.plugins.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t(
-          'workspaceStore.noPluginsNeeded',
-          'This workspace needs no extra plugins.',
-        )}
-      </p>
+      <DeskFact icon={BadgeCheck} title={t('workspaceStore.noPluginsNeeded')} />
     )
   }
 
   return (
-    <div className="space-y-3">
-      <OverallBanner report={report} />
-
+    <>
+      <DeskFact icon={said.icon} title={t(said.title)} note={t(said.body)}>
+        <button
+          type="button"
+          aria-expanded={listed}
+          onClick={() => setAsked(!listed)}
+          className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-pick text-[13px] font-semibold outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t('workspaceStore.itsPlugins', { count: report.plugins.length })}
+          <ChevronDown
+            className={cn(
+              'size-3.5 transition-transform duration-200',
+              listed && 'rotate-180',
+            )}
+          />
+        </button>
+      </DeskFact>
       {report.untrustedFullTrust.length > 0 ? (
-        <Alert variant="destructive" className="border-transparent">
-          <ShieldAlert />
-          <AlertTitle>
-            {t('workspaceStore.security.gateTitle', 'Full-access plugins')}
-          </AlertTitle>
-          <AlertDescription>
-            {t('workspaceStore.security.gateBody', {
-              defaultValue:
-                '{{names}} run with full access to your credentials and trades. You’ll be asked to approve each before it’s activated.',
-              names: report.untrustedFullTrust.map((p) => p.name).join(', '),
-            })}
-          </AlertDescription>
-        </Alert>
+        <DeskFact
+          icon={ShieldAlert}
+          caution
+          title={t('workspaceStore.security.gateTitle')}
+          note={t('workspaceStore.security.gateBody', {
+            names: report.untrustedFullTrust.map((p) => p.name).join(', '),
+          })}
+        />
       ) : null}
-
-      <ul className="space-y-2">
-        {report.plugins.map((plugin) => (
-          <RequirementRow key={plugin.pluginId} plugin={plugin} />
-        ))}
-      </ul>
-    </div>
+      {listed ? (
+        <ul className="grid gap-1.5 pt-1 pb-3">
+          {report.plugins.map((plugin) => (
+            <Requirement key={plugin.pluginId} plugin={plugin} />
+          ))}
+        </ul>
+      ) : null}
+    </>
   )
 }

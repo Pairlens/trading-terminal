@@ -31,7 +31,7 @@ import {
   resolvePreviewArchetype,
 } from '@/components/layout/pane-preview'
 import { TokenIdentityBadge } from '@/components/pair-picker/token-identity-badge'
-import { WorkspaceLayoutPreview } from '@/components/workspace-store/workspace-layout-preview'
+import { NamedDeskDrawing } from '@/components/workspace-store/desk-drawing'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useDayBars } from '@/hooks/use-day-stats'
 import { assetClassIcon } from '@/lib/asset-class/icons'
@@ -431,10 +431,9 @@ function PlainBody({
     case 'workspace':
       return (
         <>
-          <WorkspaceLayoutPreview
+          <NamedDeskDrawing
             layout={result.layout}
-            detailed
-            className="mt-4 h-[168px] shrink-0 rounded-2xl border-0 bg-card p-1.5 text-foreground"
+            className="mt-4 h-[178px] shrink-0 rounded-2xl text-foreground"
           />
           <Title name={name} size={fit(name, [18, 42], 34)} />
           <Sentence text={result.description} />

@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Çalışma alanı ara…",
-    "all": "Tümü",
-    "browseTemplates": "Şablonlara göz at",
     "noResults": "Bu filtrelerle eşleşen çalışma alanı yok.",
     "clearFilters": "Filtreleri temizle",
-    "pluginsHeading": "Eklentiler ve erişim",
     "addToMine": "Çalışma alanlarıma ekle",
     "noPluginsNeeded": "Bu çalışma alanı ekstra eklenti gerektirmez.",
     "opensOn": "{{pair}} · {{market}} ile açılır",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} kimlik bilgilerine ve işlemlerine tam erişimle çalışır. Etkinleştirilmeden önce her birini onaylaman istenecek."
     },
     "source": {
-      "all": "Tümü",
-      "builtin": "Pairlens",
-      "community": "Topluluk",
-      "mine": "Senin",
       "label": "Kaynak"
     },
     "community": {
       "by": "{{author}} tarafından",
-      "downloads": "İndirmeler",
       "favorites": "Favoriler",
       "favorite": "Favori"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "Kartta gösterilen tek satırlık bir çengel",
       "description": "Açıklama",
       "descriptionPlaceholder": "Bu düzen ne için ve kimin için?",
-      "icon": "Simge",
       "tags": "Etiketler",
       "tagsPlaceholder": "Virgülle ayrılmış, ör. scalping, orderbook",
       "submit": "Mağazaya paylaş",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "Hesabın paylaşım için henüz çok yeni",
       "tooNewBody": "Mağazayı spamden korumak için yeni hesaplar hemen paylaşım yapamaz. {{date}} itibarıyla paylaşabilirsin.",
       "noProvider": "Yayınlanacak bir mağaza yok",
-      "nameRequired": "Bir ad ver",
       "remove": "Mağazadan kaldır",
       "removed": "Mağazadan kaldırıldı.",
       "removeError": "Mağazadan kaldırılamadı",
       "favError": "Bu şablon favorilere eklenemez"
     },
     "anyTrader": "Herhangi bir trader",
-    "author": "Yazar",
-    "backToStore": "Mağaza",
     "communitySub": "Diğer trader'lar tarafından paylaşıldı",
-    "curated": "Seçilmiş düzenler",
-    "details": "Ayrıntılar",
-    "detailsHeading": "Ayrıntılar",
-    "editorsPicks": "Editör seçimleri",
-    "eyebrow": "Çalışma alanı",
-    "featuredBadge": "Öne çıkan",
     "mineSub": "Paylaştığın çalışma alanları",
     "noResultsTitle": "Hiçbir şey eşleşmiyor",
-    "overview": "Genel Bakış",
-    "paneCount_one": "{{count}} pano",
-    "paneCount_other": "{{count}} pano",
-    "panes": "Panolar",
-    "showAll": "Tümünü göster",
-    "spotlight": "Öne çıkan",
-    "previousSlide": "Önceki",
-    "nextSlide": "Sonraki",
-    "goToSlide": "Slayt {{number}}'e git",
     "templates": {
       "scalpers-cockpit": {
         "name": "Scalper Kokpiti",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Solana takaslarını yönlendirir ve zincir üstü fiyatları akış olarak sağlar",
       "alpaca-market-connector": "ABD hisse senedi verilerini akış olarak sağlar ve hisse emirlerini yönlendirir"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {

@@ -4755,11 +4755,8 @@
   },
   "workspaceStore": {
     "searchPlaceholder": "Cari ruang kerja…",
-    "all": "Semua",
-    "browseTemplates": "Jelajahi template",
     "noResults": "Tidak ada ruang kerja yang cocok dengan filter tersebut.",
     "clearFilters": "Bersihkan filter",
-    "pluginsHeading": "Plugin & akses",
     "addToMine": "Tambahkan ke ruang kerja saya",
     "noPluginsNeeded": "Ruang kerja ini tidak memerlukan plugin tambahan.",
     "opensOn": "Terbuka di {{pair}} · {{market}}",
@@ -4801,15 +4798,10 @@
       "gateBody": "{{names}} berjalan dengan akses penuh ke kredensial dan trade Anda. Anda akan diminta menyetujui masing-masing sebelum diaktifkan."
     },
     "source": {
-      "all": "Semua",
-      "builtin": "Pairlens",
-      "community": "Komunitas",
-      "mine": "Milik Anda",
       "label": "Sumber"
     },
     "community": {
       "by": "oleh {{author}}",
-      "downloads": "Unduhan",
       "favorites": "Favorit",
       "favorite": "Favoritkan"
     },
@@ -4828,7 +4820,6 @@
       "taglinePlaceholder": "Kalimat singkat yang ditampilkan pada kartu",
       "description": "Deskripsi",
       "descriptionPlaceholder": "Untuk apa tata letak ini, dan untuk siapa?",
-      "icon": "Ikon",
       "tags": "Tag",
       "tagsPlaceholder": "Dipisahkan koma, mis. scalping, orderbook",
       "submit": "Bagikan ke store",
@@ -4837,33 +4828,15 @@
       "tooNewTitle": "Akunmu masih terlalu baru untuk berbagi",
       "tooNewBody": "Agar store bebas spam, akun baru tidak bisa langsung berbagi. Kamu bisa berbagi mulai {{date}}.",
       "noProvider": "Tidak ada store yang tersedia untuk dipublikasikan",
-      "nameRequired": "Beri nama",
       "remove": "Hapus dari store",
       "removed": "Dihapus dari store.",
       "removeError": "Tidak dapat menghapus dari store",
       "favError": "Template ini tidak dapat difavoritkan"
     },
     "anyTrader": "Trader apa pun",
-    "author": "Penulis",
-    "backToStore": "Store",
     "communitySub": "Dibagikan oleh trader lain",
-    "curated": "Tata letak terkurasi",
-    "details": "Detail",
-    "detailsHeading": "Detail",
-    "editorsPicks": "Pilihan editor",
-    "eyebrow": "Ruang Kerja",
-    "featuredBadge": "Unggulan",
     "mineSub": "Ruang kerja yang Anda bagikan",
     "noResultsTitle": "Tidak ada yang cocok",
-    "overview": "Ikhtisar",
-    "paneCount_one": "{{count}} panel",
-    "paneCount_other": "{{count}} panel",
-    "panes": "Panel",
-    "showAll": "Tampilkan semua",
-    "spotlight": "Sorotan",
-    "previousSlide": "Sebelumnya",
-    "nextSlide": "Berikutnya",
-    "goToSlide": "Buka slide {{number}}",
     "templates": {
       "scalpers-cockpit": {
         "name": "Kokpit Scalper",
@@ -5229,6 +5202,9 @@
     "pluginReasons": {
       "jupiter-dex-connector": "Merutekan swap Solana dan streaming harga on-chain",
       "alpaca-market-connector": "Streaming data saham AS dan merutekan order saham"
+    },
+    "ask": {
+      "trader": {}
     }
   },
   "notifications": {
