@@ -2053,13 +2053,10 @@
     "missingComputeDiagnostic": "main.py defines no top-level `def compute(ctx)`, so the script will fail to load."
   },
   "indicators": {
-    "title": "Add Indicator",
-    "description": "Search for an indicator to add to the chart",
     "searchPlaceholder": "Search indicators...",
     "noResults": "No indicators found.",
     "activeHeading": "Active",
     "picker": {
-      "allIndicators": "All Indicators",
       "clear": "Clear",
       "clearAll": "Clear all",
       "filterAll": "All",
@@ -2068,11 +2065,13 @@
     },
     "templates": {
       "heading": "Templates",
-      "saveCurrent": "Save current as template...",
+      "saveCurrent": "Save current",
       "namePlaceholder": "Template name",
-      "save": "Save template",
       "delete": "Delete template",
-      "applyTitle": "Apply template"
+      "empty": "Save what is on the chart now, and bring it back with one press.",
+      "saveAs": "Save as template",
+      "apply": "Apply {{name}}",
+      "deleted": "{{name}} deleted"
     },
     "params": {
       "period": "Period",
@@ -2122,13 +2121,15 @@
       "secondStop": "Second Stop"
     },
     "settings": {
-      "description": "Adjust the parameters for this indicator.",
       "edit": "Edit {{type}} settings",
-      "apply": "Apply",
-      "cancel": "Cancel",
       "reset": "Reset to defaults",
       "noParams": "This indicator has no configurable parameters.",
-      "remove": "Remove {{name}}"
+      "remove": "Remove {{name}}",
+      "color": "Line color",
+      "useColor": "Use color {{number}}",
+      "removeShort": "Remove",
+      "on": "On",
+      "off": "Off"
     },
     "categories": {
       "movingAverages": "Moving Averages",
@@ -2233,6 +2234,17 @@
       "TypicalPrice": "Typical Price",
       "LinearRegressionCurve": "Linear Regression Curve",
       "LinearRegressionSlope": "Linear Regression Slope"
+    },
+    "panel": {
+      "close": "Close indicators",
+      "kinds": "Kinds of indicators",
+      "onChart": "On the chart",
+      "empty": "Nothing on the chart yet. Pick one, and it is drawn on your candles.",
+      "write": "Write your own",
+      "writeNamed": "Write “{{name}}” yourself",
+      "yours": "yours",
+      "where": "Where it is drawn",
+      "another": "Add another {{name}}"
     }
   },
   "positions": {

@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py definiert kein `def compute(ctx)` auf oberster Ebene, das Skript kann nicht geladen werden."
   },
   "indicators": {
-    "title": "Indikator hinzufügen",
-    "description": "Suche nach einem Indikator, um ihn zum Chart hinzuzufügen",
     "searchPlaceholder": "Indikatoren suchen...",
     "noResults": "Keine Indikatoren gefunden.",
     "activeHeading": "Aktiv",
     "picker": {
-      "allIndicators": "Alle Indikatoren",
       "clear": "Löschen",
       "clearAll": "Alle löschen",
       "filterAll": "Alle",
@@ -3154,9 +3151,7 @@
       "heading": "Vorlagen",
       "saveCurrent": "Aktuelle als Vorlage speichern...",
       "namePlaceholder": "Vorlagenname",
-      "save": "Vorlage speichern",
-      "delete": "Vorlage löschen",
-      "applyTitle": "Vorlage anwenden"
+      "delete": "Vorlage löschen"
     },
     "params": {
       "period": "Periode",
@@ -3206,10 +3201,7 @@
       "secondStop": "Zweiter Stop"
     },
     "settings": {
-      "description": "Passe die Parameter für diesen Indikator an.",
       "edit": "{{type}}-Einstellungen bearbeiten",
-      "apply": "Anwenden",
-      "cancel": "Abbrechen",
       "reset": "Auf Standard zurücksetzen",
       "noParams": "Dieser Indikator hat keine konfigurierbaren Parameter."
     },

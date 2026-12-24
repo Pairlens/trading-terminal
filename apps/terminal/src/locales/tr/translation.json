@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py üst düzeyde bir `def compute(ctx)` tanımlamıyor, script yüklenemeyecek."
   },
   "indicators": {
-    "title": "Gösterge Ekle",
-    "description": "Grafiğe eklemek için bir gösterge ara",
     "searchPlaceholder": "Gösterge ara...",
     "noResults": "Gösterge bulunamadı.",
     "activeHeading": "Aktif",
     "picker": {
-      "allIndicators": "Tüm Göstergeler",
       "clear": "Temizle",
       "clearAll": "Tümünü temizle",
       "filterAll": "Tümü",
@@ -3154,9 +3151,7 @@
       "heading": "Şablonlar",
       "saveCurrent": "Mevcut olanı şablon olarak kaydet...",
       "namePlaceholder": "Şablon adı",
-      "save": "Şablonu kaydet",
-      "delete": "Şablonu sil",
-      "applyTitle": "Şablonu uygula"
+      "delete": "Şablonu sil"
     },
     "params": {
       "period": "Periyot",
@@ -3206,10 +3201,7 @@
       "secondStop": "İkinci Durak"
     },
     "settings": {
-      "description": "Bu gösterge için parametreleri ayarla.",
       "edit": "{{type}} ayarlarını düzenle",
-      "apply": "Uygula",
-      "cancel": "İptal",
       "reset": "Varsayılanlara sıfırla",
       "noParams": "Bu göstergenin yapılandırılabilir parametresi yok."
     },

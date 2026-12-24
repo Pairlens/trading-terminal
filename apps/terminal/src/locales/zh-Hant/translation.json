@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py 沒有在頂層定義 `def compute(ctx)`，腳本將無法載入。"
   },
   "indicators": {
-    "title": "新增指標",
-    "description": "搜尋要新增到圖表的指標",
     "searchPlaceholder": "搜尋指標…",
     "noResults": "找不到指標。",
     "activeHeading": "使用中",
     "picker": {
-      "allIndicators": "所有指標",
       "clear": "清除",
       "clearAll": "全部清除",
       "filterAll": "全部",
@@ -3154,9 +3151,7 @@
       "heading": "範本",
       "saveCurrent": "將目前設定儲存為範本…",
       "namePlaceholder": "範本名稱",
-      "save": "儲存範本",
-      "delete": "刪除範本",
-      "applyTitle": "套用範本"
+      "delete": "刪除範本"
     },
     "params": {
       "period": "週期",
@@ -3206,10 +3201,7 @@
       "secondStop": "第二停損"
     },
     "settings": {
-      "description": "調整此指標的參數。",
       "edit": "編輯 {{type}} 設定",
-      "apply": "套用",
-      "cancel": "取消",
       "reset": "重設為預設值",
       "noParams": "此指標沒有可設定的參數。"
     },

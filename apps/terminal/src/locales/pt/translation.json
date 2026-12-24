@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py não define nenhum `def compute(ctx)` de nível superior, o script falhará ao carregar."
   },
   "indicators": {
-    "title": "Adicionar Indicador",
-    "description": "Pesquise um indicador para adicionar ao gráfico",
     "searchPlaceholder": "Pesquisar indicadores...",
     "noResults": "Nenhum indicador encontrado.",
     "activeHeading": "Ativos",
     "picker": {
-      "allIndicators": "Todos os Indicadores",
       "clear": "Limpar",
       "clearAll": "Limpar tudo",
       "filterAll": "Todos",
@@ -3154,9 +3151,7 @@
       "heading": "Modelos",
       "saveCurrent": "Salvar atual como modelo...",
       "namePlaceholder": "Nome do modelo",
-      "save": "Salvar modelo",
-      "delete": "Excluir modelo",
-      "applyTitle": "Aplicar modelo"
+      "delete": "Excluir modelo"
     },
     "params": {
       "period": "Período",
@@ -3206,10 +3201,7 @@
       "secondStop": "Segundo Stop"
     },
     "settings": {
-      "description": "Ajuste os parâmetros deste indicador.",
       "edit": "Editar configurações de {{type}}",
-      "apply": "Aplicar",
-      "cancel": "Cancelar",
       "reset": "Restaurar padrões",
       "noParams": "Este indicador não possui parâmetros configuráveis."
     },

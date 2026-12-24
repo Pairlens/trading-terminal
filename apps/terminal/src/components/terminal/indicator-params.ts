@@ -192,18 +192,3 @@ export function getIndicatorParamSpecs(
     ([key, value]) => INDICATOR_PARAM_SPECS[key] ?? fallbackSpec(key, value),
   )
 }
-
-const editableParamsCache = new Map<IndicatorType, boolean>()
-
-export function hasEditableParams(type: IndicatorType): boolean {
-  // Custom types are never cached — their inputs live in the (mutable)
-  // registry, so a script edit or plugin (de)activation must be reflected.
-  if (isCustomIndicatorType(type)) {
-    return getIndicatorParamSpecs(type).length > 0
-  }
-  const cached = editableParamsCache.get(type)
-  if (cached !== undefined) return cached
-  const editable = getIndicatorParamSpecs(type).length > 0
-  editableParamsCache.set(type, editable)
-  return editable
-}

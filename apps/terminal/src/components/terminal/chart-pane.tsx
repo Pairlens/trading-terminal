@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -17,7 +17,7 @@ import { ChartDrawingToolbar } from './chart-drawing-toolbar'
 import { ChartToolbar } from './chart-toolbar'
 import { PriceHeader } from './price-header'
 import { ReplayControls } from './replay-controls'
-import { IndicatorPicker } from './indicator-picker'
+import { IndicatorsPanel } from './indicators/indicators-panel'
 import { IntelligenceStrip } from './intelligence-strip'
 import { TerminalChart } from './terminal-chart'
 import { TextInputDialog } from './text-input-dialog'
@@ -29,6 +29,10 @@ import type {
 import type { CopilotMarketContext } from '@/lib/copilot/tool-deps'
 import type { ChartServiceHandle } from '@/lib/assistant-core/chart-service'
 import { toast } from '@/lib/messages'
+import {
+  formatChartPrice,
+  formatPredictionChartPrice,
+} from '@/lib/format-price'
 import {
   useOptionalCandleData,
   useOptionalChartActions,
@@ -146,12 +150,10 @@ const ChartPaneInner = memo(function ChartPaneInner({
     updateDrawingStyleDefault,
     runCommand,
     setContextMenuState,
-    removeIndicator,
     removeAllIndicators,
     setTextInputDialog,
     setIsFullscreen,
     setIndicatorPaletteOpen,
-    addIndicator,
     setTimeframe,
     setMarket,
     handleChartViewportChange,
@@ -160,6 +162,8 @@ const ChartPaneInner = memo(function ChartPaneInner({
   } = chartActions
 
   const { t } = useTranslation()
+  /** The indicator being set up, on the chart or from the list beside it. */
+  const [setupId, setSetupId] = useState<string | null>(null)
   const createPriceAlertRule = useNotificationStore(
     (s) => s.createPriceAlertRule,
   )
@@ -296,7 +300,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
         if (supportedTimeframes.includes(requested)) setTimeframe(requested)
         else handled = false
       } else if (commandId === 'chart.indicators') {
-        setIndicatorPaletteOpen(true)
+        setIndicatorPaletteOpen((open) => !open)
       } else if (commandId === 'chart.undo') {
         runCommand({ type: 'undo', payload: {} })
       } else if (commandId === 'chart.redo') {
@@ -402,6 +406,20 @@ const ChartPaneInner = memo(function ChartPaneInner({
             onUndo={handleUndo}
             onRedo={handleRedo}
           />
+          <IndicatorsPanel
+            open={indicatorPaletteOpen}
+            onClose={() => {
+              setIndicatorPaletteOpen(false)
+              containerRef.current?.focus({ preventScroll: true })
+            }}
+            activeIndicators={activeIndicators}
+            chartRef={chartRef}
+            chartKey={`${chartConfig.market}:${pairKey}:${chartConfig.timeframe}`}
+            formatPrice={
+              predictionPrices ? formatPredictionChartPrice : formatChartPrice
+            }
+            onSetup={setSetupId}
+          />
           <TerminalChart
             chartRef={chartRef}
             series={chartSeries}
@@ -417,7 +435,8 @@ const ChartPaneInner = memo(function ChartPaneInner({
             pairKey={pairKey}
             predictionPrices={predictionPrices}
             onContextMenu={setContextMenuState}
-            onRemoveIndicator={removeIndicator}
+            setupId={setupId}
+            onSetup={setSetupId}
             onActiveToolChange={applyTool}
             onRequestTextInput={handleRequestTextInput}
             onViewportChange={handleChartViewportChange}
@@ -502,15 +521,6 @@ const ChartPaneInner = memo(function ChartPaneInner({
           }
         }}
       />
-
-      {/* Indicator command palette */}
-      <IndicatorPicker
-        open={indicatorPaletteOpen}
-        onOpenChange={setIndicatorPaletteOpen}
-        activeIndicators={activeIndicators}
-        onAddIndicator={addIndicator}
-        seriesId={pairKey}
-      />
     </>
   )
 
@@ -526,7 +536,9 @@ const ChartPaneInner = memo(function ChartPaneInner({
         >
           <DialogContent
             showCloseButton={false}
-            className="sm:max-w-none w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] p-0 gap-0"
+            // The chart's plain keys (timeframes, ⌘I) go on working in here.
+            initialFocus={containerRef}
+            className="h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] grid-rows-[minmax(0,1fr)] gap-0 bg-card p-3 sm:max-w-none"
           >
             <DialogTitle className="sr-only">
               {t('chart.fullscreenTitle')}

@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py tidak mendefinisikan `def compute(ctx)` di level teratas, script akan gagal dimuat."
   },
   "indicators": {
-    "title": "Tambah Indikator",
-    "description": "Cari indikator untuk ditambahkan ke chart",
     "searchPlaceholder": "Cari indikator...",
     "noResults": "Tidak ada indikator ditemukan.",
     "activeHeading": "Aktif",
     "picker": {
-      "allIndicators": "Semua Indikator",
       "clear": "Bersihkan",
       "clearAll": "Bersihkan semua",
       "filterAll": "Semua",
@@ -3154,9 +3151,7 @@
       "heading": "Template",
       "saveCurrent": "Simpan saat ini sebagai template...",
       "namePlaceholder": "Nama template",
-      "save": "Simpan template",
-      "delete": "Hapus template",
-      "applyTitle": "Terapkan template"
+      "delete": "Hapus template"
     },
     "params": {
       "period": "Periode",
@@ -3206,10 +3201,7 @@
       "secondStop": "Stop Kedua"
     },
     "settings": {
-      "description": "Sesuaikan parameter untuk indikator ini.",
       "edit": "Edit pengaturan {{type}}",
-      "apply": "Terapkan",
-      "cancel": "Batal",
       "reset": "Reset ke default",
       "noParams": "Indikator ini tidak memiliki parameter yang dapat dikonfigurasi."
     },

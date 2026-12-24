@@ -297,3 +297,269 @@ index dfea34ddebba57ece0738fb35424f1d96c6b2018..b126b62aa1385385a734922fdb4dc377
          input.ctx.fillStyle = input.theme.hudText;
          input.ctx.textAlign = 'center';
          input.ctx.fillText(label, input.crosshair.x, input.height - 6);
+diff --git a/dist/cjs/core/engine/chart-store.js b/dist/cjs/core/engine/chart-store.js
+index 9230344..39eba94 100644
+--- a/dist/cjs/core/engine/chart-store.js
++++ b/dist/cjs/core/engine/chart-store.js
+@@ -343,7 +343,8 @@ class ChartStore {
+             },
+             ...this.state.indicators.slice(index + 1),
+         ];
+-        this.state.indicatorResults.delete(id);
++        // The last result stays until the new one is computed, so a change of
++        // settings never blinks the line off the chart.
+         this.emitEvent({
+             type: 'indicatorsChange',
+             payload: {
+diff --git a/dist/cjs/core/engine/pane-manager.js b/dist/cjs/core/engine/pane-manager.js
+index d6ef23d..a905ffd 100644
+--- a/dist/cjs/core/engine/pane-manager.js
++++ b/dist/cjs/core/engine/pane-manager.js
+@@ -23,6 +23,8 @@ class PaneManager {
+     cachedLayout = null;
+     /** Fraction of total height reserved for user panes (default 0.28) */
+     userPanesRatio = 0.28;
++    /** True once the user has dragged the divider: their size wins from then on. */
++    userSized = false;
+     // ── Public API ────────────────────────────────────────────────
+     addPane(input) {
+         const id = input?.id ?? createPaneId();
+@@ -90,6 +92,7 @@ class PaneManager {
+     }
+     setUserPanesRatio(ratio) {
+         this.userPanesRatio = Math.max(0.12, Math.min(0.65, ratio));
++        this.userSized = true;
+         this.invalidateLayout();
+     }
+     /**
+diff --git a/dist/cjs/core/indicators/presenters/utils.js b/dist/cjs/core/indicators/presenters/utils.js
+index 4c93d53..5d40e7b 100644
+--- a/dist/cjs/core/indicators/presenters/utils.js
++++ b/dist/cjs/core/indicators/presenters/utils.js
+@@ -97,6 +97,9 @@ const drawGuideLines = (ctx, levels, range, width, height, color, theme) => {
+ exports.drawGuideLines = drawGuideLines;
+ /** Draw an indicator title label in the top-left corner of a pane. */
+ const drawTitleLabel = (ctx, text, color, theme) => {
++    // The host names its indicators itself.
++    if (theme.layout?.indicatorTitles === false)
++        return;
+     ctx.save();
+     ctx.textAlign = 'left';
+     ctx.fillStyle = color;
+diff --git a/dist/cjs/core/render/pane-layout.js b/dist/cjs/core/render/pane-layout.js
+index 6f56271..e1a5050 100644
+--- a/dist/cjs/core/render/pane-layout.js
++++ b/dist/cjs/core/render/pane-layout.js
+@@ -39,8 +39,8 @@ const computeMultiPaneLayout = (totalHeight, indicators, paneManager) => {
+         };
+     }
+     // Otherwise check if any indicators need a 'separate' pane (legacy behavior)
+-    const hasSeparate = indicators.some((indicator) => indicator.visible && indicator.pane === 'separate');
+-    if (!hasSeparate) {
++    const separateCount = indicators.filter((indicator) => indicator.visible && indicator.pane === 'separate').length;
++    if (separateCount === 0) {
+         return {
+             mainHeight: Math.max(1, totalHeight),
+             indicatorHeight: 0,
+@@ -49,7 +49,10 @@ const computeMultiPaneLayout = (totalHeight, indicators, paneManager) => {
+     }
+     // Auto-create a default pane when legacy 'separate' indicators exist
+     // but no explicit panes were configured
+-    const ratio = paneManager.getUserPanesRatio();
++    // Room for each of them, until the user drags the divider.
++    const ratio = paneManager.userSized
++        ? paneManager.getUserPanesRatio()
++        : Math.min(0.56, 0.08 + 0.16 * separateCount);
+     const clampedRatio = Math.max(0.12, Math.min(0.65, ratio));
+     const indicatorHeight = Math.max(120, Math.floor(totalHeight * clampedRatio));
+     return {
+diff --git a/dist/cjs/react/FastFinancialChartCanvas.js b/dist/cjs/react/FastFinancialChartCanvas.js
+index 7b8f9a2..3838240 100644
+--- a/dist/cjs/react/FastFinancialChartCanvas.js
++++ b/dist/cjs/react/FastFinancialChartCanvas.js
+@@ -275,7 +275,7 @@ exports.FastFinancialChartCanvas = (0, react_1.memo)((0, react_1.forwardRef)(fun
+                     left: 0,
+                     top: 0,
+                     zIndex: 20,
+-                }, ref: overlayCanvasRef }), (0, jsx_runtime_1.jsx)("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), (0, jsx_runtime_1.jsxs)("div", { style: {
++                }, ref: overlayCanvasRef }), (0, jsx_runtime_1.jsx)("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), (0, jsx_runtime_1.jsxs)("div", { "data-chart-panes": "", style: {
+                     position: 'absolute',
+                     bottom: 0,
+                     left: 0,
+diff --git a/dist/cjs/types/theme.d.ts b/dist/cjs/types/theme.d.ts
+index 0e01442..758f2c4 100644
+--- a/dist/cjs/types/theme.d.ts
++++ b/dist/cjs/types/theme.d.ts
+@@ -49,6 +49,8 @@ export type ChartLayoutConfig = {
+     timeAxisHeight: number;
+     gridRows: number;
+     gridColumns: number;
++    /** False when the host shows its own indicator names. Default true. */
++    indicatorTitles?: boolean;
+ };
+ export type ChartTheme = {
+     background: string;
+diff --git a/dist/esm/core/engine/chart-store.js b/dist/esm/core/engine/chart-store.js
+index 73f15b3..74c6bf0 100644
+--- a/dist/esm/core/engine/chart-store.js
++++ b/dist/esm/core/engine/chart-store.js
+@@ -340,7 +340,8 @@ export class ChartStore {
+             },
+             ...this.state.indicators.slice(index + 1),
+         ];
+-        this.state.indicatorResults.delete(id);
++        // The last result stays until the new one is computed, so a change of
++        // settings never blinks the line off the chart.
+         this.emitEvent({
+             type: 'indicatorsChange',
+             payload: {
+diff --git a/dist/esm/core/engine/pane-manager.js b/dist/esm/core/engine/pane-manager.js
+index f8dc8b4..15623d3 100644
+--- a/dist/esm/core/engine/pane-manager.js
++++ b/dist/esm/core/engine/pane-manager.js
+@@ -20,6 +20,8 @@ export class PaneManager {
+     cachedLayout = null;
+     /** Fraction of total height reserved for user panes (default 0.28) */
+     userPanesRatio = 0.28;
++    /** True once the user has dragged the divider: their size wins from then on. */
++    userSized = false;
+     // ── Public API ────────────────────────────────────────────────
+     addPane(input) {
+         const id = input?.id ?? createPaneId();
+@@ -87,6 +89,7 @@ export class PaneManager {
+     }
+     setUserPanesRatio(ratio) {
+         this.userPanesRatio = Math.max(0.12, Math.min(0.65, ratio));
++        this.userSized = true;
+         this.invalidateLayout();
+     }
+     /**
+diff --git a/dist/esm/core/indicators/presenters/utils.js b/dist/esm/core/indicators/presenters/utils.js
+index b8e7399..0d31e75 100644
+--- a/dist/esm/core/indicators/presenters/utils.js
++++ b/dist/esm/core/indicators/presenters/utils.js
+@@ -90,6 +90,9 @@ export const drawGuideLines = (ctx, levels, range, width, height, color, theme)
+ };
+ /** Draw an indicator title label in the top-left corner of a pane. */
+ export const drawTitleLabel = (ctx, text, color, theme) => {
++    // The host names its indicators itself.
++    if (theme.layout?.indicatorTitles === false)
++        return;
+     ctx.save();
+     ctx.textAlign = 'left';
+     ctx.fillStyle = color;
+diff --git a/dist/esm/core/render/pane-layout.js b/dist/esm/core/render/pane-layout.js
+index 965d664..2f9ef23 100644
+--- a/dist/esm/core/render/pane-layout.js
++++ b/dist/esm/core/render/pane-layout.js
+@@ -35,8 +35,8 @@ export const computeMultiPaneLayout = (totalHeight, indicators, paneManager) =>
+         };
+     }
+     // Otherwise check if any indicators need a 'separate' pane (legacy behavior)
+-    const hasSeparate = indicators.some((indicator) => indicator.visible && indicator.pane === 'separate');
+-    if (!hasSeparate) {
++    const separateCount = indicators.filter((indicator) => indicator.visible && indicator.pane === 'separate').length;
++    if (separateCount === 0) {
+         return {
+             mainHeight: Math.max(1, totalHeight),
+             indicatorHeight: 0,
+@@ -45,7 +45,10 @@ export const computeMultiPaneLayout = (totalHeight, indicators, paneManager) =>
+     }
+     // Auto-create a default pane when legacy 'separate' indicators exist
+     // but no explicit panes were configured
+-    const ratio = paneManager.getUserPanesRatio();
++    // Room for each of them, until the user drags the divider.
++    const ratio = paneManager.userSized
++        ? paneManager.getUserPanesRatio()
++        : Math.min(0.56, 0.08 + 0.16 * separateCount);
+     const clampedRatio = Math.max(0.12, Math.min(0.65, ratio));
+     const indicatorHeight = Math.max(120, Math.floor(totalHeight * clampedRatio));
+     return {
+diff --git a/dist/esm/react/FastFinancialChartCanvas.js b/dist/esm/react/FastFinancialChartCanvas.js
+index 447d650..dbff6b1 100644
+--- a/dist/esm/react/FastFinancialChartCanvas.js
++++ b/dist/esm/react/FastFinancialChartCanvas.js
+@@ -272,7 +272,7 @@ export const FastFinancialChartCanvas = memo(forwardRef(function FastFinancialCh
+                     left: 0,
+                     top: 0,
+                     zIndex: 20,
+-                }, ref: overlayCanvasRef }), _jsx("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), _jsxs("div", { style: {
++                }, ref: overlayCanvasRef }), _jsx("canvas", { style: { position: 'absolute', left: 0, top: 0, zIndex: 30 }, ref: uiCanvasRef }), _jsxs("div", { "data-chart-panes": "", style: {
+                     position: 'absolute',
+                     bottom: 0,
+                     left: 0,
+diff --git a/dist/esm/types/theme.d.ts b/dist/esm/types/theme.d.ts
+index 0e01442..758f2c4 100644
+--- a/dist/esm/types/theme.d.ts
++++ b/dist/esm/types/theme.d.ts
+@@ -49,6 +49,8 @@ export type ChartLayoutConfig = {
+     timeAxisHeight: number;
+     gridRows: number;
+     gridColumns: number;
++    /** False when the host shows its own indicator names. Default true. */
++    indicatorTitles?: boolean;
+ };
+ export type ChartTheme = {
+     background: string;
+diff --git a/dist/cjs/core/indicators/presenters/supertrend-presenter.js b/dist/cjs/core/indicators/presenters/supertrend-presenter.js
+index c418c14..4b0ce4c 100644
+--- a/dist/cjs/core/indicators/presenters/supertrend-presenter.js
++++ b/dist/cjs/core/indicators/presenters/supertrend-presenter.js
+@@ -28,7 +28,21 @@ const supertrendPresenter = (context) => {
+             : theme.indicator.supertrend.down;
+         points.push({ x, y, color });
+     }
+-    (0, utils_js_1.strokeColorSwitchingLine)(ctx, points, 2);
++    // 'line': one colour, the indicator's own, broken where the side changes.
++    if (theme.indicator.supertrend.up === 'line') {
++        let run = [];
++        for (const point of points) {
++            if (run.length > 0 && run[0].color !== point.color) {
++                (0, utils_js_1.strokeLine)(ctx, run, indicator.color, 2);
++                run = [];
++            }
++            run.push(point);
++        }
++        (0, utils_js_1.strokeLine)(ctx, run, indicator.color, 2);
++    }
++    else {
++        (0, utils_js_1.strokeColorSwitchingLine)(ctx, points, 2);
++    }
+     const period = indicator.params.period ?? 10;
+     const mult = indicator.params.multiplier ?? 3;
+     (0, utils_js_1.drawTitleLabel)(ctx, `ST(${period},${mult})`, indicator.color, theme);
+diff --git a/dist/esm/core/indicators/presenters/supertrend-presenter.js b/dist/esm/core/indicators/presenters/supertrend-presenter.js
+index ffc5143..0108b80 100644
+--- a/dist/esm/core/indicators/presenters/supertrend-presenter.js
++++ b/dist/esm/core/indicators/presenters/supertrend-presenter.js
+@@ -1,6 +1,6 @@
+ import { findBarIndexByTs } from '../../data/binary-search.js';
+ import { computePriceRange, valueToY } from '../../data/scales.js';
+-import { drawTitleLabel, strokeColorSwitchingLine } from './utils.js';
++import { drawTitleLabel, strokeColorSwitchingLine, strokeLine } from './utils.js';
+ import { getVisibleBars, isIndexVisible } from '../../data/viewport-slicer.js';
+ export const supertrendPresenter = (context) => {
+     const { ctx, width, height, theme, indicator } = context;
+@@ -25,7 +25,21 @@ export const supertrendPresenter = (context) => {
+             : theme.indicator.supertrend.down;
+         points.push({ x, y, color });
+     }
+-    strokeColorSwitchingLine(ctx, points, 2);
++    // 'line': one colour, the indicator's own, broken where the side changes.
++    if (theme.indicator.supertrend.up === 'line') {
++        let run = [];
++        for (const point of points) {
++            if (run.length > 0 && run[0].color !== point.color) {
++                strokeLine(ctx, run, indicator.color, 2);
++                run = [];
++            }
++            run.push(point);
++        }
++        strokeLine(ctx, run, indicator.color, 2);
++    }
++    else {
++        strokeColorSwitchingLine(ctx, points, 2);
++    }
+     const period = indicator.params.period ?? 10;
+     const mult = indicator.params.multiplier ?? 3;
+     drawTitleLabel(ctx, `ST(${period},${mult})`, indicator.color, theme);

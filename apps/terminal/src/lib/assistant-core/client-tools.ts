@@ -228,10 +228,10 @@ export function executeClientTool(
     }
     if (toolName === 'update_indicator') {
       if (p.id) {
-        actions?.updateIndicator(
-          p.id as string,
-          (p.params as Record<string, string | number | boolean>) ?? {},
-        )
+        actions?.updateIndicator(p.id as string, {
+          params: p.params as
+            Record<string, string | number | boolean> | undefined,
+        })
       }
       return
     }

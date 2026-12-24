@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py にトップレベルの `def compute(ctx)` が定義されていません、スクリプトの読み込みに失敗します。"
   },
   "indicators": {
-    "title": "インジケーターを追加",
-    "description": "チャートに追加するインジケーターを検索",
     "searchPlaceholder": "インジケーターを検索...",
     "noResults": "インジケーターが見つかりません。",
     "activeHeading": "使用中",
     "picker": {
-      "allIndicators": "すべてのインジケーター",
       "clear": "クリア",
       "clearAll": "すべてクリア",
       "filterAll": "すべて",
@@ -3154,9 +3151,7 @@
       "heading": "テンプレート",
       "saveCurrent": "現在の設定をテンプレートとして保存...",
       "namePlaceholder": "テンプレート名",
-      "save": "テンプレートを保存",
-      "delete": "テンプレートを削除",
-      "applyTitle": "テンプレートを適用"
+      "delete": "テンプレートを削除"
     },
     "params": {
       "period": "期間",
@@ -3206,10 +3201,7 @@
       "secondStop": "第2ストップ"
     },
     "settings": {
-      "description": "このインジケーターのパラメーターを調整します。",
       "edit": "{{type}}の設定を編集",
-      "apply": "適用",
-      "cancel": "キャンセル",
       "reset": "デフォルトに戻す",
       "noParams": "このインジケーターには設定可能なパラメーターがありません。"
     },

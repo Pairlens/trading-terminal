@@ -54,6 +54,10 @@ export const CHAIN_NAME: Record<WalletChain, string> = {
   bitcoin: 'Bitcoin',
 }
 
+/** In a narrow price header the mark is enough: the name of the instrument and
+ *  its price keep the room. */
+const LABEL = '@max-[820px]/price:sr-only'
+
 export function WalletSelector({ market, className }: WalletSelectorProps) {
   const { t } = useTranslation()
   const { activeWallet, setActiveWallet } = useActiveWallet()
@@ -153,9 +157,11 @@ export function WalletSelector({ market, className }: WalletSelectorProps) {
           }
         >
           <Wallet className="size-[15px]" />
-          {isDex
-            ? t('terminal.wallet.connectWallet')
-            : t('terminal.wallet.connectAccount')}
+          <span className={LABEL}>
+            {isDex
+              ? t('terminal.wallet.connectWallet')
+              : t('terminal.wallet.connectAccount')}
+          </span>
         </TooltipTrigger>
         <TooltipContent>{connectHint}</TooltipContent>
       </Tooltip>
@@ -194,13 +200,15 @@ export function WalletSelector({ market, className }: WalletSelectorProps) {
           <Wallet className="size-[15px]" />
           {selected ? (
             <>
-              <span className="max-w-28 truncate">{selected.label}</span>
+              <span className={cn('max-w-28 truncate', LABEL)}>
+                {selected.label}
+              </span>
               {'mode' in selected && selected.mode
                 ? modeBadge(selected.mode)
                 : null}
             </>
           ) : (
-            <span className="text-muted-foreground">
+            <span className={cn('text-muted-foreground', LABEL)}>
               {isDex
                 ? t('terminal.wallet.selectWallet')
                 : t('terminal.wallet.selectAccount')}

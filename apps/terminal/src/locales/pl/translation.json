@@ -3229,13 +3229,10 @@
     "missingComputeDiagnostic": "main.py nie definiuje żadnego `def compute(ctx)` na najwyższym poziomie, skrypt się nie załaduje."
   },
   "indicators": {
-    "title": "Dodaj wskaźnik",
-    "description": "Wyszukaj wskaźnik, aby dodać go do wykresu",
     "searchPlaceholder": "Szukaj wskaźników...",
     "noResults": "Nie znaleziono wskaźników.",
     "activeHeading": "Aktywne",
     "picker": {
-      "allIndicators": "Wszystkie wskaźniki",
       "clear": "Wyczyść",
       "clearAll": "Wyczyść wszystkie",
       "filterAll": "Wszystkie",
@@ -3246,9 +3243,7 @@
       "heading": "Szablony",
       "saveCurrent": "Zapisz bieżący jako szablon...",
       "namePlaceholder": "Nazwa szablonu",
-      "save": "Zapisz szablon",
-      "delete": "Usuń szablon",
-      "applyTitle": "Zastosuj szablon"
+      "delete": "Usuń szablon"
     },
     "params": {
       "period": "Okres",
@@ -3298,10 +3293,7 @@
       "secondStop": "Drugi stop"
     },
     "settings": {
-      "description": "Dostosuj parametry tego wskaźnika.",
       "edit": "Edytuj ustawienia {{type}}",
-      "apply": "Zastosuj",
-      "cancel": "Anuluj",
       "reset": "Przywróć domyślne",
       "noParams": "Ten wskaźnik nie ma konfigurowalnych parametrów."
     },

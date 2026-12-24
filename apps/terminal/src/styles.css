@@ -21,6 +21,7 @@
 @import './components/panes/pane-notice.css';
 @import './components/messages/messages.css';
 @import './components/omni-search/omni-search.css';
+@import './components/terminal/indicators/indicators.css';
 @source "./**/*.{ts,tsx}";
 
 /* What the shadcn names mean here.

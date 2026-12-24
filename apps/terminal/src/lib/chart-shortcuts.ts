@@ -24,7 +24,9 @@ import { isTerminalLocked } from '@/lib/security/lock-store'
  */
 
 type PaneEntry = {
-  container: HTMLElement
+  /** Read when a key lands, never kept: full screen moves the same pane into a
+   *  dialog, and the element it was mounted with is gone by then. */
+  container: RefObject<HTMLElement | null>
   handler: (e: KeyboardEvent) => void
 }
 
@@ -35,6 +37,16 @@ const INPUT_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
 const OVERLAY_SELECTOR =
   '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="combobox"]'
+
+function paneAt(target: EventTarget | null) {
+  if (!(target instanceof Node)) return undefined
+  return panes.find((p) => p.container.current?.contains(target))
+}
+
+/** Pointing or focusing into a pane makes it the active one. */
+function onWindowTouch(e: Event) {
+  activePane = paneAt(e.target) ?? activePane
+}
 
 function onWindowKeyDown(e: KeyboardEvent) {
   // Something upstream (dialog Escape, omni-search, native menu…) claimed it.
@@ -47,7 +59,7 @@ function onWindowKeyDown(e: KeyboardEvent) {
   if (!(target instanceof HTMLElement)) return
   if (INPUT_TAGS.has(target.tagName) || target.isContentEditable) return
 
-  let owner = panes.find((p) => p.container.contains(target))
+  let owner = paneAt(target)
   if (!owner) {
     // Keys aimed at an open overlay must not leak into a background chart
     // (e.g. pressing "1" in the add-pane dialog switching the timeframe).
@@ -74,28 +86,19 @@ export function useChartPaneShortcuts(
   })
 
   useEffect(() => {
-    const container = containerRef.current
-    if (!container) return
-
     const entry: PaneEntry = {
-      container,
+      container: containerRef,
       handler: (e) => handlerRef.current(e),
     }
     panes.push(entry)
     activePane = entry
     if (panes.length === 1) {
       window.addEventListener('keydown', onWindowKeyDown)
+      window.addEventListener('pointerdown', onWindowTouch, true)
+      window.addEventListener('focusin', onWindowTouch)
     }
-
-    const markActive = () => {
-      activePane = entry
-    }
-    container.addEventListener('pointerdown', markActive)
-    container.addEventListener('focusin', markActive)
 
     return () => {
-      container.removeEventListener('pointerdown', markActive)
-      container.removeEventListener('focusin', markActive)
       const index = panes.indexOf(entry)
       if (index !== -1) panes.splice(index, 1)
       if (activePane === entry) {
@@ -103,6 +106,8 @@ export function useChartPaneShortcuts(
       }
       if (panes.length === 0) {
         window.removeEventListener('keydown', onWindowKeyDown)
+        window.removeEventListener('pointerdown', onWindowTouch, true)
+        window.removeEventListener('focusin', onWindowTouch)
       }
     }
   }, [containerRef])

@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py không khai báo `def compute(ctx)` ở cấp cao nhất, script sẽ không tải được."
   },
   "indicators": {
-    "title": "Thêm chỉ báo",
-    "description": "Tìm chỉ báo để thêm vào biểu đồ",
     "searchPlaceholder": "Tìm chỉ báo...",
     "noResults": "Không tìm thấy chỉ báo nào.",
     "activeHeading": "Đang hoạt động",
     "picker": {
-      "allIndicators": "Tất cả chỉ báo",
       "clear": "Xóa",
       "clearAll": "Xóa tất cả",
       "filterAll": "Tất cả",
@@ -3154,9 +3151,7 @@
       "heading": "Mẫu",
       "saveCurrent": "Lưu hiện tại thành mẫu...",
       "namePlaceholder": "Tên mẫu",
-      "save": "Lưu mẫu",
-      "delete": "Xóa mẫu",
-      "applyTitle": "Áp dụng mẫu"
+      "delete": "Xóa mẫu"
     },
     "params": {
       "period": "Chu kỳ",
@@ -3206,10 +3201,7 @@
       "secondStop": "Điểm dừng thứ hai"
     },
     "settings": {
-      "description": "Điều chỉnh tham số cho chỉ báo này.",
       "edit": "Chỉnh sửa cài đặt {{type}}",
-      "apply": "Áp dụng",
-      "cancel": "Hủy",
       "reset": "Đặt lại về mặc định",
       "noParams": "Chỉ báo này không có tham số nào để cấu hình."
     },

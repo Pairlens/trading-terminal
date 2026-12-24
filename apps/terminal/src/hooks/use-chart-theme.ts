@@ -81,11 +81,14 @@ export function usePairlensChartTheme(
     // nothing to re-tune per theme.
     const ground =
       surface === 'palette' ? null : resolveCssColor(`--${surface}`)
+    const up = o?.upCandle ?? (isDark ? '#40c786' : '#008c53')
+    const down = o?.downCandle ?? (isDark ? '#e94f55' : '#cc2631')
+    const quiet = isDark ? '#a29c94' : '#8a8378'
 
     return {
       background: ground ?? o?.background ?? (isDark ? '#0f0d0b' : '#f6f3ee'),
-      upCandle: o?.upCandle ?? (isDark ? '#40c786' : '#008c53'),
-      downCandle: o?.downCandle ?? (isDark ? '#e94f55' : '#cc2631'),
+      upCandle: up,
+      downCandle: down,
       crosshair: o?.crosshair ?? (isDark ? '#a29c94' : '#8a8378'),
       grid: o?.grid ?? (isDark ? '#221f1a' : '#e0dcd5'),
       axisText: o?.axisText ?? (isDark ? '#96918c' : '#69625b'),
@@ -106,6 +109,32 @@ export function usePairlensChartTheme(
         volume: isDark
           ? { up: '#edebe726', down: '#edebe726' }
           : { up: '#231e191f', down: '#231e191f' },
+        // Each of these is one line in the indicator's own colour. Everything
+        // it is read against is grey, so two of them on one chart never share
+        // an amber signal line that belongs to neither.
+        macd: {
+          signal: quiet,
+          histogramUp: isDark ? '#edebe74d' : '#231e1940',
+          histogramDown: isDark ? '#edebe724' : '#231e191c',
+          zeroLine: `${quiet}55`,
+        },
+        rsi: { guide: `${quiet}55` },
+        stochastic: { signal: quiet, guide: `${quiet}55` },
+        oscillator: { zeroLine: `${quiet}55` },
+        // One line that jumps to the other side of the price. The jump says
+        // which way; the colour says which indicator.
+        supertrend: { up: 'line', down: 'other' },
+        // These two do say up and down, so they say it like the candles do.
+        adx: { plusDI: up, minusDI: down, guide: `${quiet}55` },
+        ichimoku: {
+          tenkan: '#53cae1',
+          kijun: '#ef852e',
+          senkouA: up,
+          senkouB: down,
+          chikou: quiet,
+          cloudBullish: `${up}22`,
+          cloudBearish: `${down}22`,
+        },
       },
       // Price lines only. Time reads off the axis.
       layout: { gridColumns: 0 },

@@ -289,6 +289,7 @@ export function ChartToolbar() {
     invertedScale,
     replayActive,
     isFullscreen,
+    indicatorPaletteOpen,
     chartRef,
     chartSeries,
   } = useChartConfig()
@@ -541,8 +542,9 @@ export function ChartToolbar() {
           render={
             <button
               type="button"
+              aria-expanded={indicatorPaletteOpen}
               className={PICK}
-              onClick={() => setIndicatorPaletteOpen(true)}
+              onClick={() => setIndicatorPaletteOpen((open) => !open)}
             />
           }
         >

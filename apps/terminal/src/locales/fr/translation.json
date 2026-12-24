@@ -3137,13 +3137,10 @@
     "missingComputeDiagnostic": "main.py ne définit aucun `def compute(ctx)` de premier niveau, le script ne pourra pas se charger."
   },
   "indicators": {
-    "title": "Ajouter un indicateur",
-    "description": "Recherchez un indicateur à ajouter au graphique",
     "searchPlaceholder": "Rechercher des indicateurs...",
     "noResults": "Aucun indicateur trouvé.",
     "activeHeading": "Actifs",
     "picker": {
-      "allIndicators": "Tous les indicateurs",
       "clear": "Effacer",
       "clearAll": "Tout effacer",
       "filterAll": "Tous",
@@ -3154,9 +3151,7 @@
       "heading": "Modèles",
       "saveCurrent": "Enregistrer l’actuel comme modèle...",
       "namePlaceholder": "Nom du modèle",
-      "save": "Enregistrer le modèle",
-      "delete": "Supprimer le modèle",
-      "applyTitle": "Appliquer le modèle"
+      "delete": "Supprimer le modèle"
     },
     "params": {
       "period": "Période",
@@ -3206,10 +3201,7 @@
       "secondStop": "Deuxième Stop"
     },
     "settings": {
-      "description": "Ajustez les paramètres de cet indicateur.",
       "edit": "Modifier les paramètres de {{type}}",
-      "apply": "Appliquer",
-      "cancel": "Annuler",
       "reset": "Réinitialiser aux valeurs par défaut",
       "noParams": "Cet indicateur n’a aucun paramètre configurable."
     },
