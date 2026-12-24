@@ -4,6 +4,7 @@
 // contributions) are owned by @pairlens/shared/plugin-types — the wire format
 // shared with the registry, app-server, and manifest validation. They are
 // re-exported here so plugin-system consumers keep a single import surface.
+import type { AiModel } from '@pairlens/shared/ai-models'
 import type {
   CapabilityId,
   PluginManifest,
@@ -94,10 +95,24 @@ export type PluginInstance = {
    * but never asked for a model should not make everyone download that at
    * boot. Load the SDK here rather than in `initialize`, which for an
    * always-on provider runs on every launch. Hosts must await the result.
+   *
+   * `choice.model` is the model the user picked for this conversation, one of
+   * the ids `listModels` answered. Without it the plugin uses its configured
+   * one. How hard the model thinks is not in here: the host passes that with
+   * the call itself (the AI SDK's `reasoning` option).
    */
   getLanguageModel?: (
     purpose?: 'chat' | 'research',
+    choice?: { model?: string },
   ) => unknown | Promise<unknown>
+  /**
+   * ai:inference plugins may list the models the user's own account can run,
+   * for the picker in the assistant. Most capable first, `older` ones last.
+   * Rejects when the provider cannot be reached or refuses the key; an error
+   * with a numeric `status` lets the host tell the two apart. Without this,
+   * the picker shows the one configured model.
+   */
+  listModels?: () => Promise<Array<AiModel>>
   initialize?: (config: Record<string, unknown>) => Promise<void>
   destroy?: () => Promise<void>
   // UI panel components — values are framework-specific (e.g. React lazy components)

@@ -156,7 +156,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'ai',
     tagline: 'AI inference via OpenAI GPT models',
     longDescription:
-      "Connect to OpenAI's GPT model family for AI co-pilot analysis. Supports GPT-4o, GPT-4o-mini, and other available models. Requires an OpenAI API key. Provides high-quality reasoning for signal evaluation, market context, and trade recommendations.",
+      "Connect to OpenAI's GPT model family for AI co-pilot analysis. Pick any model your account offers, and how hard it thinks, from the assistant. Requires an OpenAI API key. Provides high-quality reasoning for signal evaluation, market context, and trade recommendations.",
     bundled: true,
   },
   {
@@ -164,7 +164,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'ai',
     tagline: 'AI inference via DeepSeek models',
     longDescription:
-      "Connect to DeepSeek's V4 model family for AI co-pilot analysis. Defaults to deepseek-v4-flash; switch to deepseek-v4-pro in the plugin settings. Requires a DeepSeek API key. OpenAI-compatible, so the same chat, tools and research loop the other BYOK providers serve.",
+      "Connect to DeepSeek's models for AI co-pilot analysis. Pick the model and how hard it thinks from the assistant. Requires a DeepSeek API key. OpenAI-compatible, so the same chat, tools and research loop the other BYOK providers serve.",
     bundled: true,
   },
   {
@@ -172,7 +172,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'ai',
     tagline: 'AI inference via Anthropic Claude models',
     longDescription:
-      "Connect to Anthropic's Claude model family for AI co-pilot analysis. Supports Claude Sonnet, Opus, and Haiku variants. Requires an Anthropic API key. Known for nuanced reasoning and careful risk assessment in trading contexts.",
+      "Connect to Anthropic's Claude model family for AI co-pilot analysis. Pick Fable, Opus, Sonnet or Haiku, and how hard it thinks, from the assistant. Requires an Anthropic API key. Known for nuanced reasoning and careful risk assessment in trading contexts.",
     bundled: true,
   },
   {

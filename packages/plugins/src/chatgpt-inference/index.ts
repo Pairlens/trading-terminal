@@ -19,6 +19,7 @@
 //   - Instructions and developer messages, never a `system` item.
 //   - Function tools only inside a namespace, and a replayed call has to name
 //     the same one. A thread begun with another provider has calls without it.
+import { chatGptModels } from '../lib/ai-models'
 import { loadOpenAi } from '../lib/ai-sdk-lazy'
 import type {
   LanguageModelV4,
@@ -29,6 +30,7 @@ import type {
   LanguageModelV4StreamPart,
   LanguageModelV4StreamResult,
 } from '@ai-sdk/provider'
+import type { AiModel } from '@pairlens/shared/ai-models'
 import type { InferenceMessage } from '@pairlens/shared/plugin-types'
 import type {
   PluginExecuteParams,
@@ -481,11 +483,18 @@ export function createChatgptInferencePlugin(
     return first.slug
   }
 
-  async function getLanguageModel(): Promise<LanguageModelV4> {
+  async function listModels(): Promise<Array<AiModel>> {
+    return chatGptModels(await listChatGptModels(await requireToken()()))
+  }
+
+  async function getLanguageModel(
+    _purpose?: 'chat' | 'research',
+    choice?: { model?: string },
+  ): Promise<LanguageModelV4> {
     const token = requireToken()
     const [createOpenAI, model] = await Promise.all([
       loadOpenAi(),
-      resolveModel(),
+      choice?.model?.trim() || resolveModel(),
     ])
     return createPlanModel(
       createOpenAI({
@@ -548,6 +557,7 @@ export function createChatgptInferencePlugin(
     config,
     execute,
     getLanguageModel,
+    listModels,
     initialize,
     destroy,
   }

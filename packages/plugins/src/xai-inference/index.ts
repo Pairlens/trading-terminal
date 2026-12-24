@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { xaiModels } from '../lib/ai-models'
 import { createOpenAiCompatibleInferencePlugin } from '../lib/openai-compatible-provider'
 import type {
   PluginInstance,
@@ -59,5 +60,6 @@ export function createXaiInferencePlugin(
     baseUrl: () => XAI_BASE_URL,
     defaultModel: DEFAULT_MODEL,
     keyRequired: true,
+    models: xaiModels,
   })
 }
