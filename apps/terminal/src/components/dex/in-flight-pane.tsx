@@ -32,7 +32,6 @@ import {
   useBridgeTransfersStore,
 } from '@/lib/dex/bridge-transfers-store'
 import { dexChain, explorerTxUrl } from '@/lib/dex/chain-catalog'
-import { formatAmount } from '@/lib/format-price'
 
 export function InFlightPane() {
   const activePair = usePanePair()
@@ -82,6 +81,11 @@ function InFlightPaneInner({ walletAddress }: { walletAddress: string }) {
   )
 }
 
+/** All the digits that matter: this is somebody's own money on its way. */
+function exactAmount(value: number): string {
+  return value.toLocaleString('en-US', { maximumSignificantDigits: 8 })
+}
+
 /** Elapsed time as `m:ss`, which is the scale a bridge settles on. */
 function elapsedLabel(startedAt: number, now: number): string {
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000))
@@ -116,7 +120,7 @@ function TransferRow({ transfer }: { transfer: BridgeTransfer }) {
     <div className="shrink-0 rounded-board bg-well px-3.5 py-3">
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate font-display text-[17px] font-semibold tracking-[-0.03em] tabular-nums">
-          {`${formatAmount(transfer.amount)} ${transfer.symbol}`}
+          {`${exactAmount(transfer.amount)} ${transfer.symbol}`}
         </span>
         <span
           className={cn(
@@ -190,7 +194,7 @@ function StatusChip({ transfer }: { transfer: BridgeTransfer }) {
         {transfer.amountOut === null
           ? t('inFlight.landed')
           : t('inFlight.landedAmount', {
-              amount: formatAmount(transfer.amountOut),
+              amount: exactAmount(transfer.amountOut),
             })}
       </span>
     )

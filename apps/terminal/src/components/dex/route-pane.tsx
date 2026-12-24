@@ -31,7 +31,12 @@ import { ShareBar } from '@/components/dex/dex-pane-primitives'
 import { usePoolStats } from '@/hooks/use-pool-stats'
 import { useSwapRoute } from '@/hooks/use-swap-route'
 import { dexChain } from '@/lib/dex/chain-catalog'
-import { impactTier, usdToQuoteUnits } from '@/lib/dex/pool-math'
+import {
+  impactTier,
+  titleCaseVenue,
+  usdToQuoteUnits,
+} from '@/lib/dex/pool-math'
+import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { formatAmount, formatCompactUsd } from '@/lib/format-price'
 
 /** Probe sizes the pane offers. The first is the default. */
@@ -126,7 +131,7 @@ function RoutePaneInner({
           </StatRow>
           {quote.gasUsd !== null ? (
             <StatRow label={t('swapRoute.networkFee')}>
-              {formatCompactUsd(quote.gasUsd)}
+              {formatMoneyPrecise(quote.gasUsd, 'USD')}
             </StatRow>
           ) : null}
         </div>
@@ -178,7 +183,9 @@ function RouteLegRow({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="truncate text-[13px] font-medium">{leg.venue}</span>
+        <span className="truncate text-[13px] font-medium">
+          {titleCaseVenue(leg.venue)}
+        </span>
         <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
           {leg.amountOut === null
             ? ''

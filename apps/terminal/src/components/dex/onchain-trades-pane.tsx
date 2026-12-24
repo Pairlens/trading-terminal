@@ -156,7 +156,8 @@ function OnchainTradesPaneInner({
         <span className="text-right">{t('onchainTrades.columns.time')}</span>
       </div>
 
-      {rows.length === 0 ? (
+      {/* A read that failed found nothing out, so it is not "no swaps". */}
+      {rows.length === 0 && error ? null : rows.length === 0 ? (
         <PaneEmpty
           icon={Receipt}
           title={

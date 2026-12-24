@@ -23,6 +23,7 @@ import { useQueries } from '@tanstack/react-query'
 
 import { cn } from '@pairlens/ui/lib/utils'
 import { usePanePair } from '@pairlens/plugin-sdk'
+import { isTokenAddress } from '@pairlens/shared/market-ref'
 import type { SwapRouteQuote } from '@pairlens/market-engine/types'
 
 import {
@@ -36,7 +37,9 @@ import { DexPaneHeader } from '@/components/dex/dex-pane-primitives'
 import { fetchSwapRoute, useDexConnectors } from '@/hooks/use-swap-route'
 import { useDexChains } from '@/hooks/use-dex-chains'
 import { splitPairKey } from '@/lib/dex/pair-legs'
+import { tokenTicker } from '@/lib/dex/token-label'
 import { formatAmount, formatCompactUsd } from '@/lib/format-price'
+import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
 
 /**
  * Notional the ladder is sized for. Fixed rather than typed in: a ladder is a
@@ -75,6 +78,12 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
   const chains = useDexChains()
   const connectors = useDexConnectors()
   const legs = splitPairKey(pairKey)
+  const base = legs?.base ?? ''
+  const token = useDisplayTokenByAddress(
+    isTokenAddress(base) ? base : undefined,
+  )
+  // A token opened from a list has its contract in the key, not its name.
+  const baseLabel = tokenTicker(base, token).label
   const connected = useMemo(
     () => chains.filter((chain) => chain.connected),
     [chains],
@@ -176,7 +185,7 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
       <DexPaneHeader
         subtitle={
           <>
-            {legs.base}
+            {baseLabel}
             <span className="ml-2">
               {t('chainLadder.sizedFor', {
                 value: formatCompactUsd(LADDER_USD),
@@ -212,7 +221,7 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
                 row={row}
                 isBest={best?.market === row.market}
                 bestNetOut={best?.netOut ?? null}
-                baseSymbol={legs.base}
+                baseSymbol={baseLabel}
               />
             ))}
           </tbody>
@@ -249,7 +258,7 @@ function LadderRowView({
             <span className="truncate">{row.displayName}</span>
           </span>
         </td>
-        <td className="text-right font-sans" colSpan={4}>
+        <td className="truncate text-right font-sans" colSpan={4}>
           {row.isLoading
             ? ''
             : t('chainLadder.notFound', { asset: baseSymbol })}

@@ -47,6 +47,7 @@ import {
   impactBarFraction,
   impactTier,
   measurableReserveUsd,
+  titleCaseVenue,
   volumeToTvl,
 } from '@/lib/dex/pool-math'
 import { formatAmount, formatCompactUsd } from '@/lib/format-price'
@@ -134,7 +135,7 @@ function PoolStatsPaneInner({
           <StatCell
             label={t('poolStats.liquidity')}
             value={reserveUsd !== null ? formatCompactUsd(reserveUsd) : '--'}
-            sub={stats.dexName || null}
+            sub={titleCaseVenue(stats.dexName)}
           />
           <StatCell
             label={t('poolStats.volume24h')}
