@@ -61,7 +61,9 @@ export function WorkflowList({
     <div
       className={cn(
         PAGE_COLUMN_FLUSH,
-        'flex w-[190px] shrink-0 flex-col gap-[5px] p-2.5',
+        // As wide as its two tabs need in this language, whatever the names
+        // of the workflows are: those are cut, the tabs are not.
+        'flex w-max max-w-[280px] min-w-[190px] shrink-0 flex-col gap-[5px] p-2.5',
       )}
     >
       <div className="flex h-[34px] shrink-0 items-center gap-[3px]">
@@ -74,7 +76,11 @@ export function WorkflowList({
               aria-selected={tab === id}
               disabled={id === 'workflows' && workflows.length === 0}
               onClick={() => setPicked(id)}
-              className={cn(PICK, 'min-w-0 px-[11px]', tab === id && PICK_ON)}
+              className={cn(
+                PICK,
+                'min-w-0 shrink px-[11px]',
+                tab === id && PICK_ON,
+              )}
             >
               <span className="truncate">
                 {id === 'workflows'
@@ -141,7 +147,7 @@ export function WorkflowList({
       {tab === 'runs' ? (
         <Runs />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-[5px] overflow-y-auto [scrollbar-width:none]">
+        <div className="flex min-h-0 w-0 min-w-full flex-1 flex-col gap-[5px] overflow-y-auto [scrollbar-width:none]">
           {workflows.map(({ id, name }) => (
             <FlowRow
               key={id}
@@ -208,7 +214,7 @@ function Runs() {
   const [openId, setOpenId] = useState<string | null>(null)
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-[5px] overflow-y-auto [scrollbar-width:none]">
+      <div className="flex min-h-0 w-0 min-w-full flex-1 flex-col gap-[5px] overflow-y-auto [scrollbar-width:none]">
         {runs.length === 0 ? (
           <p className="px-1 py-2 text-[13px] text-pretty text-muted-foreground">
             {t('workflows.list.noRuns')}
