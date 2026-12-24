@@ -4707,7 +4707,6 @@
     "assetCount_other": "자산 {{count}}개",
     "moreAssets_one": "+{{count}}개 자산 더보기",
     "moreAssets_other": "+{{count}}개 자산 더보기",
-    "walletSavedFeedback": "암호화폐 지갑을 저장했습니다.",
     "walletRemovedFeedback": "암호화폐 지갑을 삭제했습니다.",
     "accountRemovedFeedback": "계정을 삭제했습니다.",
     "walletSaveFailed": "지갑을 저장하지 못했습니다.",
@@ -4717,7 +4716,6 @@
     "accountEntityUpdatedFeedback": "계정 운영 법인을 변경했습니다.",
     "accountEntityUpdateFailed": "계정 운영 법인을 변경하지 못했습니다.",
     "fieldRequired": "{{field}}은(는) 필수입니다",
-    "accountConnectedFeedback": "{{label}} {{mode}} 계정이 연결되었습니다.",
     "defaultWalletName": "{{chain}} 지갑",
     "walletChains": {
       "ethereum": {

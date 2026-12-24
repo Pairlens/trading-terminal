@@ -4707,7 +4707,6 @@
     "assetCount_other": "{{count}} ativos",
     "moreAssets_one": "+{{count}} ativo a mais",
     "moreAssets_other": "+{{count}} ativos a mais",
-    "walletSavedFeedback": "Carteira cripto salva.",
     "walletRemovedFeedback": "Carteira cripto removida.",
     "accountRemovedFeedback": "Conta removida.",
     "walletSaveFailed": "Falha ao salvar a carteira.",
@@ -4717,7 +4716,6 @@
     "accountEntityUpdatedFeedback": "Entidade da conta atualizada.",
     "accountEntityUpdateFailed": "Falha ao atualizar a entidade da conta.",
     "fieldRequired": "{{field}} é obrigatório",
-    "accountConnectedFeedback": "Conta {{label}} {{mode}} conectada.",
     "defaultWalletName": "Carteira {{chain}}",
     "walletChains": {
       "ethereum": {

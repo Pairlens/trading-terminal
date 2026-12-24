@@ -4811,7 +4811,6 @@
     "moreAssets_few": "+{{count}} aktywa więcej",
     "moreAssets_many": "+{{count}} aktywów więcej",
     "moreAssets_other": "+{{count}} aktywa więcej",
-    "walletSavedFeedback": "Zapisano portfel kryptowalut.",
     "walletRemovedFeedback": "Usunięto portfel kryptowalut.",
     "accountRemovedFeedback": "Usunięto konto.",
     "walletSaveFailed": "Nie udało się zapisać portfela.",
@@ -4821,7 +4820,6 @@
     "accountEntityUpdatedFeedback": "Zaktualizowano podmiot konta.",
     "accountEntityUpdateFailed": "Nie udało się zaktualizować podmiotu konta.",
     "fieldRequired": "Pole {{field}} jest wymagane",
-    "accountConnectedFeedback": "Połączono konto {{label}} ({{mode}}).",
     "defaultWalletName": "Portfel {{chain}}",
     "walletChains": {
       "ethereum": {

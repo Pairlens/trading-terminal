@@ -53,7 +53,7 @@ export function VaultPasskeyNudgeDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open && !enrollOpen} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/20 ring-inset">
@@ -80,7 +80,6 @@ export function VaultPasskeyNudgeDialog({
             <Button
               onClick={() => {
                 track('security_passkey_nudge', { action: 'accepted' })
-                onOpenChange(false)
                 setEnrollOpen(true)
               }}
             >
@@ -93,8 +92,15 @@ export function VaultPasskeyNudgeDialog({
 
       {/* The real flow, unchanged: adding a protector means proving one, and
           this dialog already owns that step. Duplicating it here to save a
-          click is how the two copies drift. */}
-      <VaultEnrollmentDialog open={enrollOpen} onOpenChange={setEnrollOpen} />
+          click is how the two copies drift. The offer counts as open until it
+          is done: whoever mounts this may leave the page when it closes. */}
+      <VaultEnrollmentDialog
+        open={open && enrollOpen}
+        onOpenChange={(next) => {
+          setEnrollOpen(next)
+          if (!next) onOpenChange(false)
+        }}
+      />
     </>
   )
 }

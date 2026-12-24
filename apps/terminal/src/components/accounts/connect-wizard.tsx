@@ -1,139 +1,107 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * Connect an exchange or a broker: a venue, whether you have an account
+ * there, paper or live, and its key.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'motion/react'
 import {
-  AlertTriangle,
+  ArrowUpRight,
   ChevronLeft,
-  CircleCheck,
   CircleDot,
+  Info,
   KeyRound,
+  Lock,
+  Monitor,
+  MonitorDown,
   UserPlus,
+  Zap,
 } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
-import { Alert, AlertDescription } from '@pairlens/ui/components/ui/alert'
 import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@pairlens/ui/components/ui/dialog'
 import { Input } from '@pairlens/ui/components/ui/input'
 import { Label } from '@pairlens/ui/components/ui/label'
+
+import { AccountLogo, KIND_FILL, PAPER_FILL, venueName } from './account-look'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@pairlens/ui/components/ui/select'
-
-import { ExchangeBadge } from './venue-badges'
+  CHOICE,
+  ChoiceWords,
+  ConnectWindow,
+  SentenceGap,
+  SentenceWord,
+} from './connect-shell'
 import { CreateAccountHint } from './create-account-links'
-import { StoredLocallyDisclosure } from './stored-locally-disclosure'
-import type { FormEvent } from 'react'
-import { CREDENTIAL_SCHEMAS } from '@/stores/credentials-store'
+import { EntitySelect } from './entity-select'
+import { KeyKeep, useKeySave } from './key-keep'
+import type { ReactNode, RefObject } from 'react'
+import type { ConnectFlow } from '@/hooks/use-connect-wizard-state'
+import { FIELD, SecretInput } from '@/components/chrome/secret-input'
 import { useAffiliateLinks } from '@/hooks/use-affiliate-links'
+import { track } from '@/lib/analytics-events'
 import { getRegionLabel, getRegionSetting } from '@/lib/region-settings'
+import { CREDENTIAL_SCHEMAS } from '@/stores/credentials-store'
+import { useDesktopCtaStore } from '@/stores/desktop-cta-store'
 
-// ---------------------------------------------------------------------------
-// New Wallet Wizard
-// ---------------------------------------------------------------------------
+/**
+ * `account` asks whether there is an account at the venue at all, and "not
+ * yet" goes to its sign-up page. Skipped when there is no page to go to.
+ * `desktop` is where a venue ends that a browser cannot reach.
+ */
+type Step = 'venue' | 'desktop' | 'account' | 'mode' | 'keys'
 
-// The 'account' step asks whether the user already has an account with the
-// selected venue — "not yet" routes through the venue signup (affiliate)
-// link. Skipped for venues with no resolvable signup URL.
-type WizardStep = 'exchange' | 'account' | 'mode' | 'credentials'
-
-export type ConnectExchangeWizardProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  availableMarkets: Array<string>
-  isBusy: boolean
-  feedback: { type: 'error' | 'success'; message: string } | null
-  onSubmit: (event: FormEvent) => Promise<void>
-  mode: 'paper' | 'live'
-  setMode: (mode: 'paper' | 'live') => void
-  setSelectedMarket: (market: string | null) => void
-  walletName: string
-  setWalletName: (name: string) => void
-  formFields: Record<string, string>
-  setFormFields: React.Dispatch<React.SetStateAction<Record<string, string>>>
-  setFeedback: (
-    fb: { type: 'error' | 'success'; message: string } | null,
-  ) => void
-  schema: (typeof CREDENTIAL_SCHEMAS)[string] | null
-  resolvedMarket: string | null
-  /** 'exchange' (crypto CEX) or 'broker' (stock broker) — copy only. */
-  variant: 'exchange' | 'broker'
-  /**
-   * Venue to open on, skipping the picker — set when the wizard is opened from
-   * somewhere that already knows the venue (the trade ticket's connect gate).
-   */
-  initialMarket?: string | null
-}
-
-export function ConnectExchangeWizard({
-  open,
-  onOpenChange,
-  availableMarkets,
-  isBusy,
-  feedback,
-  onSubmit,
-  mode,
-  setMode,
-  setSelectedMarket,
-  walletName,
-  setWalletName,
-  formFields,
-  setFormFields,
-  setFeedback,
-  schema,
-  resolvedMarket,
-  variant,
-  initialMarket,
-}: ConnectExchangeWizardProps) {
+export function ConnectWizard({
+  flow,
+  renderFinished,
+}: {
+  flow: ConnectFlow
+  renderFinished: (
+    from: RefObject<SVGSVGElement | null>,
+    again: () => void,
+  ) => ReactNode
+}) {
   const { t } = useTranslation()
   const { getSignupUrl } = useAffiliateLinks()
-  const [step, setStep] = useState<WizardStep>('exchange')
-  const isBroker = variant === 'broker'
-  const resolvedSignupUrl = resolvedMarket ? getSignupUrl(resolvedMarket) : null
+  const {
+    showForm: open,
+    formKind,
+    wizardMarkets,
+    desktopOnlyMarkets,
+    wizardInitialMarket,
+    resolvedMarket,
+    schema,
+    mode,
+    setMode,
+    setSelectedMarket,
+    setWalletName,
+    setFormFields,
+    setFeedback,
+    connected,
+    setConnected,
+    isBusy,
+  } = flow
+  const { lockRef, layerRef, pouring, submit } = useKeySave(flow.handleSubmit)
 
-  const availableModes = schema?.modes ?? ['paper', 'live']
+  const [step, setStep] = useState<Step>('venue')
+  // A venue whose key is never asked for here, so it stays out of the flow.
+  const [walled, setWalled] = useState<string | null>(null)
+  const isBroker = formKind === 'broker'
+  const market = step === 'desktop' ? walled : resolvedMarket
+  const label = market ? venueName('exchange', market) : ''
+  const signupUrl = market ? getSignupUrl(market) : null
+  const modes = schema?.modes ?? ['paper', 'live']
 
-  const goBack = useCallback(() => {
-    if (step === 'credentials') {
-      if (availableModes.length > 1) setStep('mode')
-      else setStep(resolvedSignupUrl ? 'account' : 'exchange')
-    } else if (step === 'mode') {
-      setStep(resolvedSignupUrl ? 'account' : 'exchange')
-    } else if (step === 'account') {
-      setStep('exchange')
-    }
-  }, [step, availableModes.length, resolvedSignupUrl])
-
-  const selectExchange = useCallback(
-    (market: string) => {
-      const s = CREDENTIAL_SCHEMAS[market]
-      setSelectedMarket(market)
-      setMode(s?.modes[0] ?? 'paper')
+  const selectVenue = useCallback(
+    (next: string) => {
+      const picked = CREDENTIAL_SCHEMAS[next]
+      setSelectedMarket(next)
+      setMode(picked?.modes[0] ?? 'paper')
       setFormFields({})
       setWalletName('')
       setFeedback(null)
-      // Ask "do you have an account?" when we can route a signup link;
-      // if only one mode is available, the mode step is skipped
-      if (getSignupUrl(market)) {
-        setStep('account')
-      } else if (s && s.modes.length === 1) {
-        setStep('credentials')
-      } else {
-        setStep('mode')
-      }
+      if (getSignupUrl(next)) setStep('account')
+      else setStep(picked?.modes.length === 1 ? 'keys' : 'mode')
     },
     [
       setSelectedMarket,
@@ -145,454 +113,506 @@ export function ConnectExchangeWizard({
     ],
   )
 
-  // Reset wizard state when the dialog opens, or jump straight past the venue
-  // picker when the caller already knows the venue. Read through refs so the
-  // effect stays keyed on `open` alone — re-running it when the affiliate links
-  // resolve would wipe a half-filled form.
-  const openOnRef = useRef({ market: initialMarket, select: selectExchange })
-  openOnRef.current = { market: initialMarket, select: selectExchange }
-  useEffect(() => {
-    if (!open) return
+  const startOver = useCallback(() => {
     setFormFields({})
     setWalletName('')
     setFeedback(null)
-    const { market, select } = openOnRef.current
-    if (market && CREDENTIAL_SCHEMAS[market]) {
-      select(market)
-    } else {
-      setStep('exchange')
-      setSelectedMarket(null)
-    }
-  }, [open, setSelectedMarket, setFormFields, setWalletName, setFeedback])
+    setSelectedMarket(null)
+    setStep('venue')
+  }, [setFormFields, setWalletName, setFeedback, setSelectedMarket])
 
-  // Both "yes" and "not yet" continue — "not yet" also opens the signup link
-  const advanceFromAccount = useCallback(() => {
-    if (schema && schema.modes.length === 1) setStep('credentials')
-    else setStep('mode')
-  }, [schema])
+  // Fresh each time it opens, or straight past the venues when the caller
+  // knows which one. Read through a ref so this runs on `open` alone: run
+  // again when the sign-up links arrive, it would wipe a half-filled form.
+  const openOn = useRef({ market: wizardInitialMarket, selectVenue })
+  openOn.current = { market: wizardInitialMarket, selectVenue }
+  useEffect(() => {
+    if (!open) return
+    const { market: known, selectVenue: select } = openOn.current
+    if (known && CREDENTIAL_SCHEMAS[known]) select(known)
+    else startOver()
+  }, [open, startOver])
 
-  const selectMode = useCallback(
-    (m: 'paper' | 'live') => {
-      setMode(m)
-      setStep('credentials')
-    },
-    [setMode],
+  const pastAccount = () => setStep(modes.length === 1 ? 'keys' : 'mode')
+  const beforeMode = signupUrl ? 'account' : 'venue'
+  const back = () => {
+    setFeedback(null)
+    if (step === 'keys' && modes.length > 1) setStep('mode')
+    else if (step === 'keys' || step === 'mode') setStep(beforeMode)
+    else setStep('venue')
+  }
+
+  const paper = mode === 'paper'
+  const finished = connected && !pouring
+
+  const venueWord = market ? (
+    <SentenceWord
+      label={t(isBroker ? 'accounts.selectBroker' : 'accounts.selectExchange')}
+      fill={KIND_FILL[isBroker ? 'broker' : 'exchange']}
+      logo={{ kind: isBroker ? 'broker' : 'exchange', venue: market }}
+      onClick={isBusy ? undefined : () => setStep('venue')}
+    />
+  ) : (
+    <SentenceGap />
   )
 
-  const stepIndex =
-    step === 'exchange' ? 0 : step === 'account' ? 1 : step === 'mode' ? 2 : 3
-  const stepLabels = [
-    isBroker ? t('accounts.broker') : t('accounts.exchange'),
-    t('accounts.account', 'Account'),
-    t('accounts.mode'),
-    t('accounts.credentials'),
-  ]
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {isBroker
-              ? t('accounts.connectBroker')
-              : t('accounts.connectExchange')}
-          </DialogTitle>
-          <DialogDescription>
-            {step === 'exchange' &&
-              (isBroker
-                ? t('accounts.selectBroker')
-                : t('accounts.selectExchange'))}
-            {step === 'account' &&
-              t('accounts.hasAccountLead', {
-                defaultValue: 'Setting up your {{exchange}} connection',
-                exchange: schema?.label ?? '',
-              })}
-            {step === 'mode' && t('accounts.chooseMode')}
-            {step === 'credentials' && t('accounts.enterCredentials')}
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* Step indicator */}
-        <div className="flex items-center gap-1.5 px-1">
-          {stepLabels.map((label, i) => (
-            <div
-              key={label}
-              className="flex flex-1 flex-col items-center gap-1"
-            >
-              <div
-                className={cn(
-                  'h-1 w-full rounded-full transition-colors',
-                  i <= stepIndex ? 'bg-primary' : 'bg-well',
-                )}
-              />
-              <span
-                className={cn(
-                  'text-[11px] transition-colors',
-                  i <= stepIndex
-                    ? 'text-foreground font-medium'
-                    : 'text-muted-foreground',
-                )}
-              >
-                {label}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <AnimatePresence mode="wait" initial={false}>
-          {/* Step 1: Exchange selector */}
-          {step === 'exchange' && (
-            <motion.div
-              key="exchange"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.15 }}
-              className="space-y-2"
-            >
-              <div className="grid grid-cols-2 gap-2">
-                {availableMarkets.map((market) => {
-                  const s = CREDENTIAL_SCHEMAS[market]
-                  if (!s) return null
-                  return (
-                    <button
-                      key={market}
-                      type="button"
-                      onClick={() => selectExchange(market)}
-                      className={cn(
-                        'flex items-center gap-3 rounded-lg border p-3 text-left transition-all',
-                        'hover:bg-accent/50 hover:border-primary/30',
-                        'border-border',
-                      )}
-                    >
-                      <ExchangeBadge market={market} />
-                      <p className="text-sm font-medium">{s.label}</p>
-                    </button>
-                  )
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Step 2: Already have an account with this venue? */}
-          {step === 'account' && schema && resolvedMarket && (
-            <motion.div
-              key="account"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.15 }}
-              className="space-y-3"
-            >
-              {/* The question sits right on top of its two answers */}
-              <p className="pt-1 text-center text-sm font-medium text-foreground">
-                {t('accounts.hasAccountQuestion', {
-                  defaultValue: 'Do you already have a {{exchange}} account?',
-                  exchange: schema.label,
-                })}
-              </p>
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={advanceFromAccount}
-                  className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-transparent hover:bg-up-wash"
-                >
-                  <KeyRound className="size-6 text-up" />
-                  <span className="text-sm font-medium">
-                    {t('accounts.hasAccountYes', 'Yes, I have one')}
-                  </span>
-                  <span className="text-center text-[11px] leading-tight text-muted-foreground">
-                    {t(
-                      'accounts.hasAccountYesDesc',
-                      'Continue and paste your API keys',
-                    )}
-                  </span>
-                </button>
-                {resolvedSignupUrl && (
-                  <a
-                    href={resolvedSignupUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={advanceFromAccount}
-                    className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-primary/40 hover:bg-primary/5"
-                  >
-                    <UserPlus className="size-6 text-primary" />
-                    <span className="text-sm font-medium">
-                      {t('accounts.hasAccountNo', 'Not yet')}
-                    </span>
-                    <span className="text-center text-[11px] leading-tight text-muted-foreground">
-                      {t('accounts.hasAccountNoDesc', {
-                        defaultValue: 'Open a free {{exchange}} account',
-                        exchange: schema.label,
-                      })}
-                    </span>
-                  </a>
-                )}
-              </div>
-
-              <p className="text-center text-[11px] text-muted-foreground">
-                {t('accounts.affiliateDisclosure')}
-              </p>
-            </motion.div>
-          )}
-
-          {/* Step 3: Mode selector */}
-          {step === 'mode' && schema && resolvedMarket && (
-            <motion.div
-              key="mode"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.15 }}
-              className="space-y-4"
-            >
-              {/* Selected exchange badge */}
-              <div className="flex items-center gap-3 rounded-lg bg-well px-3 py-2">
-                <ExchangeBadge market={resolvedMarket} />
-                <div>
-                  <p className="text-sm font-medium">{schema.label}</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {getRegionLabel(getRegionSetting(resolvedMarket)) ??
-                      t('accounts.globalEndpoint')}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                {availableModes.includes('paper') && (
-                  <button
-                    type="button"
-                    onClick={() => selectMode('paper')}
-                    className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-transparent hover:bg-well"
-                  >
-                    <CircleDot className="size-6 text-caution" />
-                    <span className="text-sm font-medium">
-                      {t('accounts.paper')}
-                    </span>
-                    <span className="text-center text-[11px] leading-tight text-muted-foreground">
-                      {t('accounts.paperDescription')}
-                    </span>
-                  </button>
-                )}
-                {availableModes.includes('live') && (
-                  <button
-                    type="button"
-                    onClick={() => selectMode('live')}
-                    className="group flex flex-col items-center gap-2 rounded-lg border border-border p-4 transition-all hover:border-transparent hover:bg-up-wash"
-                  >
-                    <CircleCheck className="size-6 text-up" />
-                    <span className="text-sm font-medium">
-                      {t('accounts.live')}
-                    </span>
-                    <span className="text-center text-[11px] leading-tight text-muted-foreground">
-                      {t('accounts.liveDescription')}
-                    </span>
-                  </button>
-                )}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Step 4: Credentials */}
-          {step === 'credentials' && schema && resolvedMarket && (
-            <motion.div
-              key="credentials"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.15 }}
-            >
-              <form
-                className="space-y-4"
-                id="wallet-form"
-                onSubmit={(e) => void onSubmit(e)}
-              >
-                {/* Context summary */}
-                <div className="flex items-center gap-3 rounded-lg bg-well px-3 py-2">
-                  <ExchangeBadge market={resolvedMarket} />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">{schema.label}</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {getRegionLabel(getRegionSetting(resolvedMarket)) ??
-                        t('accounts.globalEndpoint')}{' '}
-                      &middot;{' '}
-                      <span
-                        className={
-                          mode === 'paper' ? 'text-caution' : 'text-up'
-                        }
-                      >
-                        {mode === 'paper'
-                          ? t('accounts.paper')
-                          : t('accounts.live')}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Organic assist: no account on this venue yet? */}
-                <CreateAccountHint
-                  market={resolvedMarket}
-                  label={schema.label}
-                />
-
-                {/* Disclaimers */}
-                {mode === 'paper' && (
-                  <Alert className="border-blue-500/30 bg-blue-500/5">
-                    <AlertTriangle className="size-4 text-blue-500" />
-                    <AlertDescription className="text-xs text-blue-700 dark:text-blue-400">
-                      {t('accounts.demoKeysReminder', {
-                        exchange: schema.label,
-                        region:
-                          getRegionLabel(getRegionSetting(resolvedMarket)) ??
-                          t('accounts.globalEndpoint'),
-                      })}
-                    </AlertDescription>
-                  </Alert>
-                )}
-
-                {schema.inactivityExpiry && (
-                  <Alert className="border-transparent bg-well">
-                    <AlertTriangle className="size-4 text-caution" />
-                    <AlertDescription className="text-xs text-caution">
-                      {schema.inactivityExpiry.warning}
-                    </AlertDescription>
-                  </Alert>
-                )}
-
-                {/* Wallet name */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="wallet-name">{t('accounts.name')}</Label>
-                  <Input
-                    id="wallet-name"
-                    placeholder={`${schema.label} ${mode === 'paper' ? t('accounts.paper') : t('accounts.live')}`}
-                    value={walletName}
-                    disabled={isBusy}
-                    onChange={(e) => setWalletName(e.target.value)}
-                    autoComplete="off"
-                  />
-                </div>
-
-                {/* Dynamic credential fields */}
-                {schema.fields.map((field) => (
-                  <div key={field.key} className="space-y-1.5">
-                    <Label htmlFor={`wallet-${field.key}`}>
-                      {field.label}
-                      {field.required && (
-                        <span className="text-destructive"> *</span>
-                      )}
-                    </Label>
-                    <Input
-                      id={`wallet-${field.key}`}
-                      type="password"
-                      value={formFields[field.key] ?? ''}
-                      disabled={isBusy}
-                      onChange={(e) =>
-                        setFormFields((prev) => ({
-                          ...prev,
-                          [field.key]: e.target.value,
-                        }))
-                      }
-                      autoComplete="off"
-                    />
-                  </div>
-                ))}
-
-                {/* Account-entity selector (venues whose keys bind to one
-                    regional entity — e.g. OKX). Stored as '' for Auto; Radix
-                    Select items cannot carry an empty value, hence the
-                    'auto' sentinel that never leaves this component. */}
-                {schema.entity && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="wallet-entity">{schema.entity.label}</Label>
-                    <Select
-                      value={formFields['entity'] || 'auto'}
-                      disabled={isBusy}
-                      onValueChange={(value) =>
-                        setFormFields((prev) => ({
-                          ...prev,
-                          entity: !value || value === 'auto' ? '' : value,
-                        }))
-                      }
-                    >
-                      <SelectTrigger id="wallet-entity" className="w-full">
-                        {/* Explicit label, not a bare SelectValue: Radix only
-                            learns an item's text once the content has mounted,
-                            so an unopened trigger would show the raw value. */}
-                        <SelectValue>
-                          {schema.entity.options.find(
-                            (option) =>
-                              option.value === (formFields['entity'] ?? ''),
-                          )?.label ?? schema.entity.options[0]?.label}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {schema.entity.options.map((option) => (
-                          <SelectItem
-                            key={option.value || 'auto'}
-                            value={option.value || 'auto'}
-                          >
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-[11px] text-muted-foreground">
-                      {schema.entity.help}
-                    </p>
-                  </div>
-                )}
-
-                {/* Error feedback */}
-                {feedback?.type === 'error' && (
-                  <Alert variant="destructive">
-                    <AlertDescription>{feedback.message}</AlertDescription>
-                  </Alert>
-                )}
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Security disclosure */}
-        <StoredLocallyDisclosure />
-
-        {/* Footer */}
-        <DialogFooter>
-          {step !== 'exchange' && (
+    <ConnectWindow
+      open={open}
+      onOpenChange={flow.closeWizard}
+      layerRef={layerRef}
+      sentence={
+        step === 'venue'
+          ? isBroker
+            ? 'accounts.sentenceBroker'
+            : 'accounts.sentenceExchange'
+          : step === 'mode'
+            ? 'accounts.sentenceMode'
+            : step === 'keys'
+              ? paper
+                ? 'accounts.sentencePaper'
+                : 'accounts.sentenceLive'
+              : 'accounts.sentenceVenue'
+      }
+      values={{ venue: label }}
+      words={{
+        venue: step === 'venue' ? <SentenceGap /> : venueWord,
+        mode:
+          step === 'keys' ? (
+            <SentenceWord
+              label={t('accounts.chooseMode')}
+              fill={paper ? PAPER_FILL : 'bg-up-fill text-(--money-ink)'}
+              onClick={
+                modes.length > 1 && !isBusy ? () => setStep('mode') : undefined
+              }
+            />
+          ) : (
+            <SentenceGap />
+          ),
+      }}
+      finished={finished ? renderFinished(lockRef, startAgain) : undefined}
+      foot={
+        <>
+          {step === 'keys' && (
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={goBack}
-              disabled={isBusy}
+              type="submit"
+              size="lg"
+              form="connect-keys"
+              disabled={isBusy || pouring || connected !== null}
+              className="h-11 px-5 text-[15px] max-md:w-full"
             >
-              <ChevronLeft className="size-3.5" />
-              {t('accounts.back')}
+              {t('accounts.saveApiKey')}
             </Button>
           )}
-          {step === 'exchange' && (
+          {step === 'venue' ? (
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onOpenChange(false)}
+              variant="outline"
+              size="lg"
+              className="h-11 px-5 text-[15px] max-md:w-full"
+              onClick={() => flow.closeWizard(false)}
             >
               {t('accounts.cancel')}
             </Button>
-          )}
-          {step === 'credentials' && (
+          ) : (
             <Button
-              disabled={isBusy}
-              type="submit"
-              size="sm"
-              form="wallet-form"
+              variant="outline"
+              size="lg"
+              className="h-11 pr-5 pl-4 text-[15px] max-md:w-full"
+              disabled={isBusy || pouring || connected !== null}
+              onClick={back}
             >
-              {isBusy ? t('accounts.saving') : t('accounts.saveApiKey')}
+              <ChevronLeft className="size-4" aria-hidden />
+              {t('accounts.back')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          {step !== 'keys' && (
+            <p className="ml-auto flex items-center gap-2 text-[13.5px] text-quiet max-md:order-first max-md:ml-0 max-md:w-full max-md:pb-2">
+              <Lock className="size-4 shrink-0" aria-hidden />
+              {t('accounts.storedSecurely')}
+            </p>
+          )}
+        </>
+      }
+    >
+      <div
+        key={step}
+        className="animate-in duration-200 fade-in-20 slide-in-from-right-6 motion-reduce:animate-none"
+      >
+        {step === 'venue' && (
+          <Venues
+            markets={wizardMarkets}
+            desktopOnly={desktopOnlyMarkets}
+            onPick={selectVenue}
+            onWall={(next) => {
+              setWalled(next)
+              setStep('desktop')
+            }}
+          />
+        )}
+
+        {step === 'desktop' && market && (
+          <>
+            <Question>{t('desktopCta.wall.title', { venue: label })}</Question>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                className={cn(CHOICE, 'bg-solid text-solid-foreground')}
+                onClick={() => {
+                  flow.closeWizard(false)
+                  useDesktopCtaStore.getState().open()
+                }}
+              >
+                <MonitorDown className="size-9" aria-hidden />
+                <ChoiceWords title={t('nav.getDesktopApp')}>
+                  {t('accounts.desktopVenueBody', { venue: label })}
+                </ChoiceWords>
+              </button>
+              {signupUrl && (
+                <SignUpChoice market={market} label={label} url={signupUrl} />
+              )}
+            </div>
+            {signupUrl && <Disclosure />}
+          </>
+        )}
+
+        {step === 'account' && market && (
+          <>
+            <Question>
+              {t('accounts.hasAccountQuestion', { exchange: label })}
+            </Question>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                className={cn(CHOICE, 'bg-field-iris text-ink')}
+                onClick={pastAccount}
+              >
+                <KeyRound className="size-9" aria-hidden />
+                <ChoiceWords title={t('accounts.hasAccountYes')}>
+                  {t('accounts.hasAccountYesDesc')}
+                </ChoiceWords>
+              </button>
+              {/* It opens the sign-up page and goes on here: the key is what
+                  comes next either way. */}
+              {signupUrl && (
+                <SignUpChoice
+                  market={market}
+                  label={label}
+                  url={signupUrl}
+                  onClick={pastAccount}
+                />
+              )}
+            </div>
+            <Disclosure />
+          </>
+        )}
+
+        {step === 'mode' && (
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {modes.includes('paper') && (
+              <button
+                type="button"
+                className={cn(CHOICE, PAPER_FILL)}
+                onClick={() => {
+                  setMode('paper')
+                  setStep('keys')
+                }}
+              >
+                <CircleDot className="size-9" aria-hidden />
+                <ChoiceWords title={t('accounts.paper')}>
+                  {t('accounts.paperDescription')}
+                </ChoiceWords>
+              </button>
+            )}
+            {modes.includes('live') && (
+              <button
+                type="button"
+                className={cn(CHOICE, 'bg-up-fill text-(--money-ink)')}
+                onClick={() => {
+                  setMode('live')
+                  setStep('keys')
+                }}
+              >
+                <Zap className="size-9" aria-hidden />
+                <ChoiceWords title={t('accounts.live')}>
+                  {t('accounts.liveDescription')}
+                </ChoiceWords>
+              </button>
+            )}
+          </div>
+        )}
+
+        {step === 'keys' && schema && market && (
+          <form
+            id="connect-keys"
+            noValidate
+            onSubmit={submit}
+            className="grid gap-x-[22px] gap-y-5 md:grid-cols-[minmax(0,1fr)_300px]"
+          >
+            <Fields flow={flow} schema={schema} />
+            <div>
+              <KeyKeep
+                title={t('accounts.storedSecurely')}
+                fill={paper ? PAPER_FILL : 'bg-field-iris text-ink'}
+                error={flow.feedback?.message}
+                lockRef={lockRef}
+              />
+              <Notes
+                market={market}
+                label={label}
+                schema={schema}
+                paper={paper}
+              />
+            </div>
+          </form>
+        )}
+      </div>
+    </ConnectWindow>
+  )
+
+  function startAgain() {
+    setConnected(null)
+    startOver()
+  }
+}
+
+type Schema = (typeof CREDENTIAL_SCHEMAS)[string]
+
+function Question({ children }: { children: ReactNode }) {
+  return (
+    <p className="pb-3.5 font-display text-[22px] leading-[1.1] font-semibold tracking-[-0.04em] text-balance">
+      {children}
+    </p>
+  )
+}
+
+function Disclosure() {
+  const { t } = useTranslation()
+  return (
+    <p className="pt-3 text-[12.5px] text-quiet">
+      {t('accounts.affiliateDisclosure')}
+    </p>
+  )
+}
+
+function SignUpChoice({
+  market,
+  label,
+  url,
+  onClick,
+}: {
+  market: string
+  label: string
+  url: string
+  onClick?: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => {
+        track('affiliate_link_clicked', { venue: market })
+        onClick?.()
+      }}
+      className={cn(CHOICE, 'bg-well hover:bg-raised')}
+    >
+      <UserPlus className="size-9" aria-hidden />
+      <ChoiceWords
+        title={
+          onClick ? t('accounts.hasAccountNo') : t('accounts.createAccountLink')
+        }
+      >
+        {t('accounts.hasAccountNoDesc', { exchange: label })}
+        <ArrowUpRight className="ml-1 inline size-4 align-[-3px]" aria-hidden />
+      </ChoiceWords>
+    </a>
+  )
+}
+
+function Venues({
+  markets,
+  desktopOnly,
+  onPick,
+  onWall,
+}: {
+  markets: Array<string>
+  desktopOnly: Array<string>
+  onPick: (market: string) => void
+  onWall: (market: string) => void
+}) {
+  const { t } = useTranslation()
+  if (markets.length + desktopOnly.length === 0) {
+    return (
+      <p className="py-10 text-[15px] text-quiet">
+        {t('accounts.noConnectorsDesc')}
+      </p>
+    )
+  }
+
+  const tile = (market: string, walled: boolean) => (
+    <button
+      key={market}
+      type="button"
+      onClick={() => (walled ? onWall(market) : onPick(market))}
+      className={cn(
+        'flex min-w-0 cursor-pointer items-center gap-[13px] rounded-[13px] bg-well text-left font-display text-lg leading-none font-semibold tracking-[-0.035em] outline-hidden transition-[background-color,translate] hover:-translate-y-0.5 hover:bg-raised focus-visible:ring-4 focus-visible:ring-ring active:translate-y-0.5 md:h-16 md:pr-4 md:pl-3',
+        'max-md:h-[88px] max-md:flex-col max-md:items-start max-md:justify-between max-md:p-3 max-md:text-[15px]',
+        walled && 'max-md:hidden',
+      )}
+    >
+      <AccountLogo
+        kind="exchange"
+        venue={market}
+        className="size-9 rounded-[10px] md:size-10"
+      />
+      <span className="max-w-full truncate pb-px">
+        {venueName('exchange', market)}
+      </span>
+      {walled && (
+        <span className="ml-auto flex shrink-0 items-center gap-[5px] font-text text-xs font-medium tracking-normal text-quiet">
+          <Monitor className="size-3.5" aria-hidden />
+          {t('common.desktopOnlyBadge')}
+        </span>
+      )}
+    </button>
+  )
+
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-2">
+        {markets.map((market) => tile(market, false))}
+        {desktopOnly.map((market) => tile(market, true))}
+      </div>
+      {/* A phone has no desktop app to get, so there they are only named. */}
+      {desktopOnly.length > 0 && (
+        <div className="pt-5 md:hidden">
+          <p className="flex items-center gap-2 text-[13px] text-quiet">
+            <Monitor className="size-4" aria-hidden />
+            {t('accounts.desktopOnlyVenues')}
+          </p>
+          <ul className="grid grid-cols-5 gap-2 pt-2.5">
+            {desktopOnly.map((market) => (
+              <li key={market} className="min-w-0">
+                <AccountLogo
+                  kind="exchange"
+                  venue={market}
+                  size={28}
+                  className="opacity-75"
+                />
+                <span className="block truncate pt-1.5 text-xs text-quiet">
+                  {venueName('exchange', market)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  )
+}
+
+function Fields({ flow, schema }: { flow: ConnectFlow; schema: Schema }) {
+  const { t } = useTranslation()
+  const { formFields, setFormFields, isBusy, mode } = flow
+  const set = (key: string, value: string) =>
+    setFormFields((was) => ({ ...was, [key]: value }))
+
+  return (
+    <div className="grid content-start gap-4">
+      <div className="grid gap-[7px]">
+        <Label htmlFor="connect-name">{t('accounts.name')}</Label>
+        <Input
+          id="connect-name"
+          className={FIELD}
+          placeholder={`${schema.label} ${mode === 'paper' ? t('accounts.paper') : t('accounts.live')}`}
+          value={flow.walletName}
+          disabled={isBusy}
+          onChange={(event) => flow.setWalletName(event.target.value)}
+          autoComplete="off"
+        />
+      </div>
+
+      {schema.fields.map((field) => (
+        <div key={field.key} className="grid gap-[7px]">
+          <Label htmlFor={`connect-${field.key}`}>{field.label}</Label>
+          <SecretInput
+            id={`connect-${field.key}`}
+            value={formFields[field.key] ?? ''}
+            required={field.required}
+            disabled={isBusy}
+            onChange={(event) => set(field.key, event.target.value)}
+          />
+        </div>
+      ))}
+
+      {schema.entity && (
+        <div className="grid gap-[7px]">
+          <Label htmlFor="connect-entity">
+            {t('accounts.entityLabel', { venue: schema.label })}
+          </Label>
+          <EntitySelect
+            id="connect-entity"
+            className={cn(FIELD, 'w-full data-[size=default]:h-11')}
+            options={schema.entity.options}
+            value={formFields['entity'] ?? ''}
+            disabled={isBusy}
+            onChange={(value) => set('entity', value)}
+          />
+          <p className="text-[12.5px] leading-[1.4] text-quiet">
+            {t('accounts.entityHelp', { venue: schema.label })}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** What to know about this venue's keys, under the place they are kept. */
+function Notes({
+  market,
+  label,
+  schema,
+  paper,
+}: {
+  market: string
+  label: string
+  schema: Schema
+  paper: boolean
+}) {
+  const { t } = useTranslation()
+  const country = getRegionLabel(getRegionSetting(market))
+
+  return (
+    <div className="grid gap-3 pt-3.5 text-[13px] leading-[1.4] text-quiet">
+      {schema.inactivityExpiry && (
+        <p className="flex gap-[9px]">
+          <AccountLogo
+            kind="exchange"
+            venue={market}
+            size={18}
+            className="rounded-[5px]"
+          />
+          {t('accounts.keyExpiryHint', {
+            venue: label,
+            limitDays: schema.inactivityExpiry.days,
+          })}
+        </p>
+      )}
+      {(paper || country) && (
+        <p className="flex gap-[9px]">
+          <Info className="size-[18px] shrink-0" aria-hidden />
+          {!paper
+            ? t('accounts.regionEndpoint', { venue: label, region: country })
+            : country
+              ? t('accounts.demoKeysReminder', {
+                  exchange: label,
+                  region: country,
+                })
+              : t('accounts.demoKeysGlobal', { exchange: label })}
+        </p>
+      )}
+      <CreateAccountHint market={market} label={label} />
+    </div>
   )
 }

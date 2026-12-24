@@ -4707,7 +4707,6 @@
     "assetCount_other": "{{count}} varlık",
     "moreAssets_one": "+{{count}} varlık daha",
     "moreAssets_other": "+{{count}} varlık daha",
-    "walletSavedFeedback": "Kripto cüzdanı kaydedildi.",
     "walletRemovedFeedback": "Kripto cüzdanı kaldırıldı.",
     "accountRemovedFeedback": "Hesap kaldırıldı.",
     "walletSaveFailed": "Cüzdan kaydedilemedi.",
@@ -4717,7 +4716,6 @@
     "accountEntityUpdatedFeedback": "Hesap kuruluşu güncellendi.",
     "accountEntityUpdateFailed": "Hesap kuruluşu güncellenemedi.",
     "fieldRequired": "{{field}} gereklidir",
-    "accountConnectedFeedback": "{{label}} {{mode}} hesabı bağlandı.",
     "walletChains": {
       "ethereum": {
         "label": "Ethereum / EVM",

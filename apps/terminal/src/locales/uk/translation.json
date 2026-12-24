@@ -4811,7 +4811,6 @@
     "moreAssets_few": "+{{count}} активи",
     "moreAssets_many": "+{{count}} активів",
     "moreAssets_other": "+{{count}} активу",
-    "walletSavedFeedback": "Криптогаманець збережено.",
     "walletRemovedFeedback": "Криптогаманець видалено.",
     "accountRemovedFeedback": "Обліковий запис видалено.",
     "walletSaveFailed": "Не вдалося зберегти гаманець.",
@@ -4821,7 +4820,6 @@
     "accountEntityUpdatedFeedback": "Юридичну особу облікового запису оновлено.",
     "accountEntityUpdateFailed": "Не вдалося оновити юридичну особу облікового запису.",
     "fieldRequired": "Поле «{{field}}» обов'язкове",
-    "accountConnectedFeedback": "Обліковий запис {{label}} ({{mode}}) підключено.",
     "defaultWalletName": "Гаманець {{chain}}",
     "walletChains": {
       "ethereum": {

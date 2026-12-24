@@ -4811,7 +4811,6 @@
     "moreAssets_few": "+{{count}} актива",
     "moreAssets_many": "+{{count}} активов",
     "moreAssets_other": "+{{count}} актива",
-    "walletSavedFeedback": "Криптокошелёк сохранён.",
     "walletRemovedFeedback": "Криптокошелёк удалён.",
     "accountRemovedFeedback": "Аккаунт удалён.",
     "walletSaveFailed": "Не удалось сохранить кошелёк.",
@@ -4821,7 +4820,6 @@
     "accountEntityUpdatedFeedback": "Юридическое лицо аккаунта обновлено.",
     "accountEntityUpdateFailed": "Не удалось обновить юридическое лицо аккаунта.",
     "fieldRequired": "Поле «{{field}}» обязательно",
-    "accountConnectedFeedback": "Аккаунт {{label}} ({{mode}}) подключён.",
     "defaultWalletName": "Кошелёк {{chain}}",
     "walletChains": {
       "ethereum": {

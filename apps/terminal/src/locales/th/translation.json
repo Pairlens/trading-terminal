@@ -4707,7 +4707,6 @@
     "assetCount_other": "{{count}} สินทรัพย์",
     "moreAssets_one": "+{{count}} สินทรัพย์เพิ่มเติม",
     "moreAssets_other": "+{{count}} สินทรัพย์เพิ่มเติม",
-    "walletSavedFeedback": "บันทึกกระเป๋าเงินคริปโตแล้ว",
     "walletRemovedFeedback": "ลบกระเป๋าเงินคริปโตแล้ว",
     "accountRemovedFeedback": "ลบบัญชีแล้ว",
     "walletSaveFailed": "บันทึกกระเป๋าเงินไม่สำเร็จ",
@@ -4717,7 +4716,6 @@
     "accountEntityUpdatedFeedback": "อัปเดตนิติบุคคลของบัญชีแล้ว",
     "accountEntityUpdateFailed": "อัปเดตนิติบุคคลของบัญชีไม่สำเร็จ",
     "fieldRequired": "ต้องระบุ {{field}}",
-    "accountConnectedFeedback": "เชื่อมต่อบัญชี {{label}} {{mode}} แล้ว",
     "defaultWalletName": "วอลเล็ต {{chain}}",
     "walletChains": {
       "ethereum": {

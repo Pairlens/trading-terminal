@@ -4707,7 +4707,6 @@
     "assetCount_other": "{{count}} actifs",
     "moreAssets_one": "+{{count}} actif supplémentaire",
     "moreAssets_other": "+{{count}} actifs supplémentaires",
-    "walletSavedFeedback": "Wallet crypto enregistré.",
     "walletRemovedFeedback": "Wallet crypto supprimé.",
     "accountRemovedFeedback": "Compte supprimé.",
     "walletSaveFailed": "Échec de l'enregistrement du wallet.",
@@ -4717,7 +4716,6 @@
     "accountEntityUpdatedFeedback": "Entité du compte mise à jour.",
     "accountEntityUpdateFailed": "Échec de la mise à jour de l'entité du compte.",
     "fieldRequired": "{{field}} est requis",
-    "accountConnectedFeedback": "Compte {{label}} {{mode}} connecté.",
     "walletChains": {
       "ethereum": {
         "label": "Ethereum / EVM",

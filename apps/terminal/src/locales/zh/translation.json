@@ -4707,7 +4707,6 @@
     "assetCount_other": "{{count}} 项资产",
     "moreAssets_one": "+{{count}} 项资产",
     "moreAssets_other": "+{{count}} 项资产",
-    "walletSavedFeedback": "加密钱包已保存。",
     "walletRemovedFeedback": "加密钱包已移除。",
     "accountRemovedFeedback": "账户已移除。",
     "walletSaveFailed": "保存钱包失败。",
@@ -4717,7 +4716,6 @@
     "accountEntityUpdatedFeedback": "已更新账户实体。",
     "accountEntityUpdateFailed": "更新账户实体失败。",
     "fieldRequired": "{{field}}为必填项",
-    "accountConnectedFeedback": "{{label}}{{mode}}账户已连接。",
     "defaultWalletName": "{{chain}} 钱包",
     "walletChains": {
       "ethereum": {
