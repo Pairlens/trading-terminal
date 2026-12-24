@@ -8,6 +8,7 @@ import {
   getLedger,
   getLedgerEntry,
   isTombstoned,
+  mayStillStart,
   removeFromLedger,
   reviveBootstrapEntry,
   seedBootstrap,
@@ -186,6 +187,32 @@ describe('plugin-ledger', () => {
       setLedgerEnabled('nope', true)
       setLedgerConfig('nope', { a: 1 })
       expect(getLedgerEntry('nope')).toBeNull()
+    })
+  })
+
+  describe('mayStillStart', () => {
+    const install = (source: 'registry' | 'url' | 'local') =>
+      upsertLedgerEntry({ pluginId: 'store-theme', source, version: '1.0.0' })
+
+    it('waits for a plugin that loads after the bundled ones', () => {
+      for (const source of ['registry', 'url', 'local'] as const) {
+        install(source)
+        expect(mayStillStart('store-theme')).toBe(true)
+      }
+    })
+
+    it('does not wait for one that is switched off or uninstalled', () => {
+      install('registry')
+      setLedgerEnabled('store-theme', false)
+      expect(mayStillStart('store-theme')).toBe(false)
+      setLedgerEnabled('store-theme', true)
+      removeFromLedger('store-theme')
+      expect(mayStillStart('store-theme')).toBe(false)
+    })
+
+    it('does not wait for a bundled one, which is up first or not at all', () => {
+      seedBootstrap(BOOTSTRAP)
+      expect(mayStillStart('theme-midnight')).toBe(false)
     })
   })
 })

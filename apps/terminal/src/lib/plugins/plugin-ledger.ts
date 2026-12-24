@@ -106,6 +106,19 @@ export function getLedgerEntry(pluginId: string): PluginLedgerEntry | null {
   return getLedger()[pluginId] ?? null
 }
 
+/**
+ * Whether a plugin that is not running yet is only still loading.
+ *
+ * Bundled plugins are up before the terminal first asks what is running, so
+ * one that is missing by then is gone. A plugin from the Store, a file or a dev
+ * server loads after them: it is on its way for as long as it is installed on
+ * this device and switched on.
+ */
+export function mayStillStart(pluginId: string): boolean {
+  const entry = getLedgerEntry(pluginId)
+  return entry !== null && entry.source !== 'bootstrap' && entry.enabled
+}
+
 // ── Mutations ───────────────────────────────────────────────────────
 
 export function upsertLedgerEntry(

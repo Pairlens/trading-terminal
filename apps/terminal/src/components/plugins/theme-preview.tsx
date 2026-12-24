@@ -14,6 +14,7 @@ import { Switch } from '@pairlens/ui/components/ui/switch'
 import type { PluginManifest } from '@pairlens/plugin-system'
 import type { ThemeDefinition } from '@pairlens/plugins/themes'
 import { usePairlens } from '@/lib/pairlens-provider'
+import { cleanTheme } from '@/lib/theme/clean-theme'
 
 /**
  * Fixed candle series for the chart mock — stable so every theme is compared
@@ -125,7 +126,7 @@ export function ThemePreview({ manifest }: { manifest: PluginManifest }) {
         },
       })
       .then((result) => {
-        if (!cancelled) setDef(result as ThemeDefinition)
+        if (!cancelled) setDef(cleanTheme(manifest.id, result))
       })
       .catch(() => {})
     return () => {
