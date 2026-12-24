@@ -5,14 +5,16 @@
  * create flow.
  *
  * Kept apart from the components so the status vocabulary has exactly one
- * definition: a bot that reads "halted" on the card must read "halted" in the
- * ledger, and a dot colour that means "stopped" in one place cannot quietly
- * mean "idle" in another.
+ * definition: a bot that reads "halted" in the list must read "halted" on its
+ * own page.
  */
 import type { BotMode, BotStatus } from '@pairlens/bot-engine/types'
 import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 import type { PreviewParams } from '@/components/indicators/preview-params'
 import { defaultPreviewParams } from '@/components/indicators/preview-params'
+
+/** `?create=` for a bot that starts from nothing. Anything else is a script. */
+export const CREATE_BLANK = 'new'
 
 /** i18n key for a status, under the flat `botsPage` namespace. */
 export function statusLabelKey(status: BotStatus): string {
@@ -36,11 +38,10 @@ export function statusLabelKey(status: BotStatus): string {
 /**
  * How a list row reads at a glance.
  *
- * The row itself carries the state now, so there is no status dot to squint
- * at — but that only works if the whole state space maps onto the fill.
- * "Green when running" alone would leave halted and errored bots looking
- * exactly like ones the user turned off, which is the one confusion this
- * feature cannot afford.
+ * The word carries the state, and its colour says whether it wants something
+ * from you. The whole state space has to map onto that: "strong when running"
+ * alone would leave halted and errored bots looking exactly like ones the user
+ * turned off, which is the one confusion this feature cannot afford.
  */
 export type BotRowTone = 'active' | 'attention' | 'error' | 'idle'
 
@@ -73,41 +74,22 @@ export function rowTone(
   }
 }
 
-/** Resting fill per tone. */
-export const TONE_FILL: Record<BotRowTone, string> = {
-  active: 'bg-up/10 text-foreground hover:bg-up/15',
-  attention: 'bg-well text-foreground hover:bg-well',
-  error: 'bg-destructive/10 text-foreground hover:bg-destructive/15',
-  idle: 'text-muted-foreground hover:bg-well hover:text-foreground',
+/** The colour of the word. Never green: green on a row is money. */
+export const TONE_TEXT: Record<BotRowTone, string> = {
+  active: 'text-foreground',
+  attention: 'text-caution',
+  error: 'text-destructive',
+  idle: 'text-muted-foreground',
 }
 
-/** Selected fill per tone — a ring, so selection never overwrites state. */
-export const TONE_SELECTED: Record<BotRowTone, string> = {
-  active: 'bg-up/20 ring-1 ring-inset ring-up/40',
-  attention: 'bg-well ring-1 ring-inset ring-caution/40',
-  error: 'bg-destructive/20 ring-1 ring-inset ring-destructive/40',
-  idle: 'bg-accent text-accent-foreground',
-}
-
-/**
- * Dot fill for a status. Only `running` gets the up-token green — a bot that
- * needs attention must never share a colour with a bot that is fine.
- */
-export function statusDotClass(status: BotStatus): string {
-  switch (status) {
-    case 'running':
-      return 'bg-up'
-    case 'warming-up':
-      return 'bg-primary animate-pulse'
-    case 'error':
-      return 'bg-destructive'
-    case 'halted':
-    case 'waiting-unlock':
-      return 'bg-caution'
-    case 'stopped':
-    default:
-      return 'bg-muted-foreground/40'
-  }
+/** The word itself. What stops it from running outranks how it last ran. */
+export function rowStateKey(
+  status: BotStatus,
+  needsRearm: boolean,
+  scriptMissing = false,
+): string {
+  if (scriptMissing) return 'botsPage.scriptMissing'
+  return needsRearm ? 'botsPage.rearm' : statusLabelKey(status)
 }
 
 /**
@@ -159,18 +141,9 @@ export function pnlClass(value: number): string {
   return 'text-muted-foreground'
 }
 
-/** Signed quote-currency amount, e.g. `+12.34` / `−0.87`. */
-export function formatSignedPnl(value: number): string {
-  if (!Number.isFinite(value)) return '—'
-  const sign = value > 0 ? '+' : value < 0 ? '-' : ''
-  const magnitude = Math.abs(value)
-  const digits = magnitude >= 1000 ? 0 : magnitude >= 1 ? 2 : 4
-  return `${sign}${magnitude.toFixed(digits)}`
-}
-
 /** Base-currency size. Small sizes need precision; big ones do not. */
 export function formatQuantity(value: number): string {
-  if (!Number.isFinite(value)) return '—'
+  if (!Number.isFinite(value)) return '--'
   if (value >= 1000) return value.toFixed(2)
   if (value >= 1) return value.toFixed(4)
   return value.toPrecision(4)

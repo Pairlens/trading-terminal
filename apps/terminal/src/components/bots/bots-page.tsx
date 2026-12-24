@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 
 import { ArmLiveDialog } from './arm-live-dialog'
 import { BotDetail } from './bot-detail'
 import { BotList } from './bot-list'
 import { BotsAssistantSurface } from './bots-assistant-surface'
 import { BotsEmptyState } from './bots-empty-state'
-import { CreateBotDialog } from './create-bot-dialog'
+import { CREATE_BLANK } from './bot-display'
 
 import type { BotDefinition } from '@pairlens/bot-engine/types'
 import { PAGE_COLUMN_FLUSH, PAGE_GROUND } from '@/components/chrome/page-chrome'
@@ -30,17 +31,11 @@ import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
  */
 export function BotsPage({
   botId = null,
-  deployScriptId = null,
 }: {
   /** The bot the URL is naming, already validated by the route. */
   botId?: string | null
-  /**
-   * Strategy script arriving from the workbench's "Deploy as bot" — opens
-   * the create dialog with it preselected. Consumed once: the URL is cleaned
-   * so closing the dialog doesn't resurrect it.
-   */
-  deployScriptId?: string | null
 } = {}) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const bots = useBotsStore((s) => s.bots)
   const loaded = useBotsStore((s) => s.loaded)
@@ -51,30 +46,16 @@ export function BotsPage({
   const loadScripts = useIndicatorScriptsStore((s) => s.load)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [createOpen, setCreateOpen] = useState(false)
-  const [createScriptId, setCreateScriptId] = useState<string | null>(null)
   const [armTarget, setArmTarget] = useState<BotDefinition | null>(null)
+  // A bot armed a moment ago, whose tag the typed words have not reached yet.
+  const [landingId, setLandingId] = useState<string | null>(null)
+  const [said, setSaid] = useState('')
 
   useEffect(() => {
     loadBots()
     loadRuns()
     loadScripts()
   }, [loadBots, loadRuns, loadScripts])
-
-  // Arriving from the workbench's "Deploy as bot": open the create flow with
-  // that strategy already picked, then drop the param from the URL so a
-  // cancelled dialog stays cancelled. Only that param — `bot` is the record
-  // of what is on screen and has to survive.
-  useEffect(() => {
-    if (!deployScriptId) return
-    setCreateScriptId(deployScriptId)
-    setCreateOpen(true)
-    void navigate({
-      to: '/bots',
-      search: (prev) => ({ ...prev, create: undefined }),
-      replace: true,
-    })
-  }, [deployScriptId, navigate])
 
   // Auto-select the first bot, and re-select after a delete: an empty main
   // area while bots exist reads as "nothing here" when there plainly is.
@@ -109,6 +90,16 @@ export function BotsPage({
     ready: loaded,
   })
 
+  // Writing a new bot is a page of its own, so leaving it is the Back button.
+  const startNew = useCallback(
+    () =>
+      void navigate({
+        to: '/bots',
+        search: (prev) => ({ ...prev, create: CREATE_BLANK }),
+      }),
+    [navigate],
+  )
+
   const selected = bots.find((bot) => bot.id === selectedId) ?? null
 
   // The arm dialog holds a snapshot; re-read it so a rename or a mode change
@@ -123,40 +114,37 @@ export function BotsPage({
       <BotList
         selectedId={selectedId}
         onSelect={setSelectedId}
-        onCreate={() => setCreateOpen(true)}
+        onCreate={startNew}
+        landingId={landingId}
         onRequestArm={setArmTarget}
       />
 
-      <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
-        {selected ? (
-          <BotDetail
-            key={selected.id}
-            bot={selected}
-            onRequestArm={setArmTarget}
-          />
-        ) : (
-          <BotsEmptyState
-            onCreate={() => setCreateOpen(true)}
-            onCreated={setSelectedId}
-          />
-        )}
-      </div>
+      {selected ? (
+        <BotDetail
+          key={selected.id}
+          bot={selected}
+          onRequestArm={setArmTarget}
+        />
+      ) : (
+        <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
+          <BotsEmptyState onCreate={startNew} onCreated={setSelectedId} />
+        </div>
+      )}
 
-      <CreateBotDialog
-        open={createOpen}
-        onOpenChange={(next) => {
-          setCreateOpen(next)
-          // A plain "New bot" afterwards should start from nothing.
-          if (!next) setCreateScriptId(null)
-        }}
-        onCreated={setSelectedId}
-        initialScriptId={createScriptId}
-      />
-
+      <p role="status" className="sr-only">
+        {said}
+      </p>
       <ArmLiveDialog
         bot={armBot}
         onOpenChange={(open) => !open && setArmTarget(null)}
-        onArmed={setSelectedId}
+        onArmed={(id, venue, landed) => {
+          setSelectedId(id)
+          if (armBot?.mode === 'paper') setLandingId(id)
+          void landed.finally(() => setLandingId(null))
+          // Said, not shown: a message would come up over "Stop all", at the
+          // one moment somebody may want it most.
+          setSaid(t('botsPage.page.isLive', { name: armBot?.name, venue }))
+        }}
       />
     </div>
   )

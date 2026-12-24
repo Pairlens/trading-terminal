@@ -23,6 +23,7 @@ import type {
   CustomIndicatorInputSpec,
   CustomIndicatorMeta,
 } from '@pairlens/shared/plugin-types'
+import { inputLabel } from '@/lib/indicators/input-label'
 
 export type PreviewParams = Record<string, number | boolean | string>
 
@@ -112,7 +113,7 @@ function ParamControl({
   onChange: (value: number | boolean | string) => void
   disabled?: boolean
 }) {
-  const label = input.label ?? input.key
+  const label = inputLabel(input)
 
   if (input.kind === 'bool') {
     return (

@@ -19,7 +19,10 @@
  * Bots also never compute on a tick. Only on a closed bar (see `bot-runtime`).
  */
 import type { ChartBar } from '@pairlens/fast-financial-charts/types'
-import type { CustomIndicatorModule } from '@pairlens/shared/plugin-types'
+import type {
+  CustomIndicatorMeta,
+  CustomIndicatorModule,
+} from '@pairlens/shared/plugin-types'
 import {
   PythonScriptError,
   getPythonRuntime,
@@ -53,7 +56,38 @@ const sourceKey = (
     : JSON.stringify([source, modules.map((m) => [m.path, m.source])])
 
 /** What is currently registered in the worker, per bot script key. */
-const registered = new Map<string, string>()
+const registered = new Map<
+  string,
+  { identity: string; meta: CustomIndicatorMeta }
+>()
+
+/** Put the script in the worker unless exactly this code is already there. */
+async function register(
+  key: string,
+  source: string,
+  modules: Array<CustomIndicatorModule>,
+): Promise<CustomIndicatorMeta> {
+  const identity = sourceKey(source, modules)
+  const known = registered.get(key)
+  if (known?.identity === identity) return known.meta
+  // Registration can pull wheels on first use, so it gets the runtime's own
+  // (longer) budget rather than the compute timeout.
+  const meta = await getPythonRuntime().registerScript(key, source, modules)
+  registered.set(key, { identity, meta })
+  return meta
+}
+
+/**
+ * What a script says about itself: its inputs and its `strategy(...)`. For a
+ * strategy that is only being considered, before any script exists for it.
+ */
+export function describeBotScript(
+  botId: string,
+  source: string,
+  modules: Array<CustomIndicatorModule>,
+): Promise<CustomIndicatorMeta> {
+  return enqueue(() => register(botScriptKey(botId), source, modules))
+}
 
 /** In-flight compute per bot key — a second bar close never doubles up. */
 const inFlight = new Set<string>()
@@ -132,18 +166,11 @@ export async function computeBotOutputs(
 
   try {
     return await enqueue(async () => {
-      const runtime = getPythonRuntime()
-      const identity = sourceKey(request.source, request.modules)
-      if (registered.get(key) !== identity) {
-        // Registration can pull wheels on first use, so it gets the runtime's
-        // own (longer) budget rather than the compute timeout.
-        await runtime.registerScript(key, request.source, request.modules)
-        registered.set(key, identity)
-      }
+      await register(key, request.source, request.modules)
       // Fresh arrays every call: the runtime TRANSFERS these buffers to the
       // worker, which detaches ours. Reusing them would send an empty window.
       const result = await withTimeout(
-        runtime.compute(
+        getPythonRuntime().compute(
           key,
           toCandleArrays(bars),
           request.params,

@@ -7,6 +7,7 @@ import {
   customIndicatorRegistry,
   isCustomIndicatorType,
 } from '@/lib/indicators/custom-indicator-registry'
+import { inputLabel } from '@/lib/indicators/input-label'
 
 export type IndicatorParamSpec = {
   key: string
@@ -146,7 +147,7 @@ function customParamSpecs(type: IndicatorType): Array<IndicatorParamSpec> {
     const base = {
       key: input.key,
       labelKey: paramLabelKey(input.key),
-      label: input.label ?? input.key,
+      label: inputLabel(input),
     }
     switch (input.kind) {
       case 'int':

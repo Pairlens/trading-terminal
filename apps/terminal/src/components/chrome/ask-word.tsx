@@ -20,6 +20,16 @@ import { cn } from '@pairlens/ui'
 import type { CSSProperties, ReactNode } from 'react'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
+/** The word itself. Open, it squares off into the list that hangs from it. */
+export const ASK_TRIGGER =
+  'group/word mx-[0.03em] inline-flex h-[1.13em] max-w-full cursor-pointer items-center gap-[0.16em] rounded-[0.26em] bg-(--ask-ink) px-[0.27em] pb-[0.14em] align-middle leading-none tracking-[inherit] text-(--ask) outline-hidden transition-[background-color,color,border-radius,transform] duration-150 focus-visible:ring-4 focus-visible:ring-(--ask-ink)/35 active:translate-y-[3px] data-popup-open:rounded-b-none data-popup-open:bg-solid data-popup-open:text-solid-foreground'
+
+/** What hangs from the word: the list, on the no-money solid. */
+export const ASK_POPUP =
+  'rounded-[0_18px_18px_18px] bg-solid p-1.5 text-solid-foreground outline-hidden transition-[clip-path,opacity] duration-200 ease-settle [clip-path:inset(0_round_0_18px_18px_18px)] data-ending-style:opacity-0 data-starting-style:[clip-path:inset(0_0_100%_0_round_0_18px_18px_18px)] motion-reduce:transition-none'
+
+export const ASK_POSITIONER = 'isolate z-50 outline-hidden'
+
 export type AskOption<T extends string> = {
   value: T
   /** As it reads inside the sentence. */
@@ -33,12 +43,15 @@ export function AskField({
   fill,
   ink = 'var(--ink)',
   className,
+  textClassName,
 }: {
   children: ReactNode
   /** The field's colour, and the colour of the words that can change. */
   fill: string
   ink?: string
   className?: string
+  /** For a sentence that is longer than most. */
+  textClassName?: string
 }) {
   return (
     <section
@@ -48,7 +61,12 @@ export function AskField({
       )}
       style={{ '--ask': fill, '--ask-ink': ink } as CSSProperties}
     >
-      <div className="px-[3cqi] py-[2.6cqi] font-display text-[clamp(26px,4.6cqi,62px)] leading-[1.24] font-bold tracking-[-0.055em] @min-[1400px]:px-9 @min-[1400px]:py-8">
+      <div
+        className={cn(
+          'px-[3cqi] py-[2.6cqi] font-display text-[clamp(26px,4.6cqi,62px)] leading-[1.24] font-bold tracking-[-0.055em] @min-[1400px]:px-9 @min-[1400px]:py-8',
+          textClassName,
+        )}
+      >
         {children}
       </div>
     </section>
@@ -61,27 +79,17 @@ function capital(text: string): string {
   return first.toLocaleUpperCase() + rest.join('')
 }
 
-export function AskWord<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  /** What this word decides, for a screen reader. */
-  label: string
-  value: T
-  options: ReadonlyArray<AskOption<T>>
-  onChange: (value: T) => void
-}) {
-  const current = options.find((o) => o.value === value) ?? options[0]
-  const word = useRef<HTMLButtonElement>(null)
+/**
+ * The word changes size with what it says, and everything after it moves:
+ * slide there instead of jumping.
+ */
+export function useWordRoll(word: string) {
+  const trigger = useRef<HTMLButtonElement>(null)
   const text = useRef<HTMLSpanElement>(null)
   const width = useRef(0)
 
-  // The word changes size with what it says, and everything after it moves:
-  // slide there instead of jumping.
   useLayoutEffect(() => {
-    const el = word.current
+    const el = trigger.current
     if (!el) return
     const from = width.current
     width.current = el.offsetWidth
@@ -98,14 +106,32 @@ export function AskWord<T extends string>({
       ],
       { duration: 300, easing: 'ease-out' },
     )
-  }, [current.label])
+  }, [word])
+
+  return { trigger, text }
+}
+
+export function AskWord<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  /** What this word decides, for a screen reader. */
+  label: string
+  value: T
+  options: ReadonlyArray<AskOption<T>>
+  onChange: (value: T) => void
+}) {
+  const current = options.find((o) => o.value === value) ?? options[0]
+  const { trigger, text } = useWordRoll(current.label)
 
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger
-        ref={word}
+        ref={trigger}
         aria-label={`${label}: ${current.label}`}
-        className="group/word mx-[0.03em] inline-flex h-[1.13em] max-w-full cursor-pointer items-center gap-[0.16em] rounded-[0.26em] bg-(--ask-ink) px-[0.27em] pb-[0.14em] align-middle leading-none tracking-[inherit] text-(--ask) outline-hidden transition-[background-color,color,border-radius,transform] duration-150 focus-visible:ring-4 focus-visible:ring-(--ask-ink)/35 active:translate-y-[3px] data-popup-open:rounded-b-none data-popup-open:bg-solid data-popup-open:text-solid-foreground"
+        className={ASK_TRIGGER}
       >
         <span ref={text} className="truncate pb-[0.08em]">
           {current.label}
@@ -122,9 +148,14 @@ export function AskWord<T extends string>({
           align="start"
           sideOffset={-1}
           collisionAvoidance={{ side: 'none', align: 'shift' }}
-          className="isolate z-50 outline-hidden"
+          className={ASK_POSITIONER}
         >
-          <Menu.Popup className="grid max-h-(--available-height) min-w-[max(270px,calc(var(--anchor-width)+30px))] gap-0.5 overflow-y-auto rounded-[0_18px_18px_18px] bg-solid p-1.5 text-solid-foreground outline-hidden transition-[clip-path,opacity] duration-200 ease-settle [clip-path:inset(0_round_0_18px_18px_18px)] data-ending-style:opacity-0 data-starting-style:[clip-path:inset(0_0_100%_0_round_0_18px_18px_18px)] motion-reduce:transition-none">
+          <Menu.Popup
+            className={cn(
+              ASK_POPUP,
+              'grid max-h-(--available-height) min-w-[max(270px,calc(var(--anchor-width)+30px))] gap-0.5 overflow-y-auto',
+            )}
+          >
             <Menu.RadioGroup
               value={value}
               onValueChange={(next: T) => onChange(next)}

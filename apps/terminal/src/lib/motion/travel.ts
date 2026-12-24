@@ -75,16 +75,27 @@ function lift(element: Element): { node: HTMLElement; box: DOMRect } {
 export async function jumpTo(
   from: Element | null | undefined,
   to: Element | null | undefined,
-  options: { ms?: number; spin?: number; lift?: number } = {},
+  options: {
+    ms?: number
+    spin?: number
+    lift?: number
+    delay?: number
+    /** How long it stays where it landed. */
+    stay?: number
+    /** Land on one part of the target: the third of eight is `[2, 8]`. */
+    slice?: [number, number]
+  } = {},
 ): Promise<void> {
   if (!from || !to || prefersReducedMotion()) return
   const target = to.getBoundingClientRect()
   if (target.width === 0) return
+  const [part, parts] = options.slice ?? [0, 1]
+  const width = target.width / parts
   const { node, box } = lift(from)
-  const dx = target.left + target.width / 2 - (box.left + box.width / 2)
+  const dx = target.left + width * (part + 0.5) - (box.left + box.width / 2)
   const dy = target.top + target.height / 2 - (box.top + box.height / 2)
-  const scale = [target.width / box.width, target.height / box.height]
-  const { ms = 520, spin = -360 } = options
+  const scale = [width / box.width, target.height / box.height]
+  const { ms = 520, spin = -360, delay = 0, stay = 500 } = options
   const height = options.lift ?? Math.min(150, 30 + Math.hypot(dx, dy) * 0.16)
 
   const frames: Array<Keyframe> = []
@@ -97,11 +108,11 @@ export async function jumpTo(
     })
   }
   try {
-    await node.animate(frames, { duration: ms, fill: 'both' }).finished
+    await node.animate(frames, { duration: ms, delay, fill: 'both' }).finished
     void node
       .animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 220,
-        delay: 500,
+        duration: stay > 0 ? 220 : 80,
+        delay: stay,
         fill: 'both',
       })
       .finished.finally(() => node.remove())
