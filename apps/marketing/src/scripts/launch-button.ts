@@ -85,12 +85,54 @@ function watch(header: HTMLElement, hero: HTMLElement, bar: HTMLElement) {
   }
 }
 
-/** Starts it on a page that has both buttons. */
-export function startLaunchButton(): (() => void) | undefined {
+/** The two places, on a page that has both. */
+function places() {
   const header = document.querySelector<HTMLElement>('.pds-header')
   const bar = header?.querySelector<HTMLElement>('.site-launch-back')
   const hero = document.querySelector<HTMLElement>(
     '[data-launch-terminal="hero"]',
   )
-  if (header && bar && hero) return watch(header, hero, bar)
+  return header && bar && hero && { header, bar, hero }
+}
+
+/** Starts it on a page that has both buttons. */
+export function startLaunchButton(): (() => void) | undefined {
+  const both = places()
+  if (both) return watch(both.header, both.hero, both.bar)
+}
+
+/** The page is about to be left (scripts/page-turn.ts), and on the next one the
+ * button is in the bar. It goes there while the page turns, and so does the one
+ * in the bar of the next page, `over` it. */
+export function liftLaunch(over: HTMLElement) {
+  const both = places()
+  if (!both || both.header.hasAttribute('data-launch')) return
+  const from = both.hero.getBoundingClientRect()
+  over.setAttribute('data-launch', '')
+  // Out of sight, or under the open menu of a phone.
+  if (from.bottom <= 0 || from.top >= innerHeight) return
+  if (both.header.querySelector('details[open]')) return
+  both.header.setAttribute('data-launch', '')
+  for (const header of [both.header, over]) {
+    const button = header.querySelector<HTMLElement>('.site-launch-back')
+    if (button) fly(button, from)
+  }
+}
+
+/** The other way around, on a page that has just been opened: the bar keeps the
+ * button, and the function that comes back sends it to its place next to the
+ * first words. */
+export function landLaunch(from: DOMRect): (() => void) | undefined {
+  const both = places()
+  if (!both) return
+  const { header, hero } = both
+  const { top, bottom } = hero.getBoundingClientRect()
+  if (bottom <= 0 || top >= innerHeight) return
+  header.setAttribute('data-launch', '')
+  return () => {
+    // Scrolled on in the meantime, and the bar has it for good.
+    if (header.dataset.bar !== undefined) return
+    header.removeAttribute('data-launch')
+    fly(hero, from)
+  }
 }

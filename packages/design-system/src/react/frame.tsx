@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 
 import { startBehavior } from '../behaviors.ts'
-import { button, cx } from '../classes.ts'
+import { button, cx, hue } from '../classes.ts'
 import { StarIcon } from './icons.tsx'
+import type { Field } from '../classes.ts'
 import type { CSSProperties, ReactNode } from 'react'
 
 /* Site only: the styles of everything in this file ship in site.css. */
 
 const startBar = (element: HTMLElement | null) =>
   element ? startBehavior('bar', element) : undefined
+const startLinks = (element: HTMLElement | null) =>
+  element ? startBehavior('links', element) : undefined
 const startMenu = (element: HTMLElement | null) =>
   element ? startBehavior('menu', element) : undefined
 
@@ -20,7 +23,15 @@ export interface SiteHeaderProps {
   /** `<Logo open />`. */
   logo: ReactNode
   homeHref?: string
-  links: ReadonlyArray<{ label: string; href: string; current?: boolean }>
+  links: ReadonlyArray<{
+    label: string
+    href: string
+    current?: boolean
+    /** The colour the page behind it opens in. Under the pointer the link takes
+     * it. Leave it out for a page on the dark ground, or on another site: those
+     * turn cream. */
+    hue?: Field
+  }>
   /** The star count is read when the site is built. Leave it out when GitHub
    * does not answer: never invent one. */
   github?: { href: string; stars?: number }
@@ -31,7 +42,8 @@ export interface SiteHeaderProps {
 
 /** The top bar. It has no background: put it inside the `Ground` of the first
  * section, and it takes its colour. Further down the page it comes back when
- * somebody scrolls up. That bar is fixed: a section with a stacking context of
+ * somebody scrolls up. A pill follows the pointer from link to link, in the
+ * colour of the page each one opens. That bar is fixed: a section with a stacking context of
  * its own needs a `z-index` above the rest of the page. Below 1100px the links
  * become a menu with the page names on iris, which pours out of its button and
  * back into it. */
@@ -45,9 +57,13 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const items = (
     <ul>
-      {links.map(({ label, href, current }, place) => (
+      {links.map(({ label, href, current, hue: tint }, place) => (
         <li key={href} style={placed(place)}>
-          <a href={href} aria-current={current ? 'page' : undefined}>
+          <a
+            className={tint && hue(tint)}
+            href={href}
+            aria-current={current ? 'page' : undefined}
+          >
             {label}
           </a>
         </li>
@@ -82,7 +98,12 @@ export function SiteHeader({
         >
           {logo}
         </a>
-        <nav className="pds-header-links" aria-label="Primary">
+        <nav
+          ref={startLinks}
+          data-pds="links"
+          className="pds-header-links"
+          aria-label="Primary"
+        >
           {items}
         </nav>
         <div className="pds-header-end">

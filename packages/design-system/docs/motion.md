@@ -14,13 +14,29 @@ Pick by what the thing is doing. In Tailwind they are `ease-settle`, `ease-drop`
 | `--ease-knob`   | Snaps: the knob of a switch                                                 | `--time-switch`, .3s |
 | `--ease-pour`   | Is a colour pouring out of the button that was pressed                      | `--time-pour`, .75s  |
 
-What opens also closes, and it closes the way it opened. Something big that grew out of something small goes back into that same thing, and every part lands on its twin: the clip on the clip, the title on the title. The clips on Home do this (`apps/marketing/src/lib/grow.ts`).
+What opens also closes, and it closes the way it opened. A list comes out from under its heading and the names follow one after the other, never all at once and never without movement. Something big that grew out of something small goes back into that same thing, and every part lands on its twin: the clip on the clip, the title on the title. The clips on Home do this (`apps/marketing/src/lib/grow.ts`).
 
 A panel closes with its movement played backwards, faster. The phone menu does this: iris pours out of the Menu button, the page names fall in with it, and Close sends everything back into the button. Pressing it halfway turns it around from where it is.
 
 Press is not a curve. A button moves down by `--press` in `--time-press` (.15s) and comes back when it is let go.
 
 Launch in browser is the one button that does more, because pressing it is the moment the whole site is for. Volume bars in the colours of the asset classes rise in it and follow the pointer. On a press they fill it, and the same bars rise over the page and end in the dark the terminal opens in, with the logo on it. The page is left after half a second, while the browser is already fetching the terminal. No other button gets this, or it stops being special.
+
+## What the pointer finds
+
+A word in the top bar does not look like a button, so it says so under the pointer: a block in the colour of the page it opens. There is one block, and it travels from word to word with `--ease-settle`. In the colour of the ground it stands on it would not be there, so then it is cream. The solid block is the page the reader is on, and the travelling one steps aside for it. Names in a list, like the pages of the docs, get a block in the colour of their section. Under a finger there is no pointer, and none of this is needed.
+
+## From page to page
+
+Every page of the site opens on a colour of its own, and going there is that colour. The link that was pressed opens into the next page: a shape grows out of it, with one small corner next to the link like a speech bubble, until it is the whole screen. By then the page is there, and its question drops onto the colour with `--ease-drop`. It takes under half a second and also covers the wait. When the wait is longer than that, the name of the page lands on the colour.
+
+- Going back plays it backwards. The page closes into the link it came out of, or into the Menu button when that link was in the phone's menu.
+- The top bar stays where it is and changes colour as the edge of the shape passes over it. Launch in browser flies to where the next page has it.
+- A phone that shows the way back under the finger has already done it. There is no second movement.
+- From one article of the docs to another only the article changes. The list keeps its place and its open sections, the solid block travels to the new name, and the article leaves and arrives in the same direction as the block.
+- A link to a part of the same page scrolls there.
+
+A new page needs one line in `apps/marketing/src/lib/pages.ts`: its name and the ground it opens on. A test compares it with the page. The movement is in `apps/marketing/src/scripts/page-turn.ts` and `docs-turn.ts`.
 
 ## What follows the scroll
 
