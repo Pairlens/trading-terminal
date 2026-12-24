@@ -1193,7 +1193,7 @@
     "continue": "続ける",
     "skip": "サインインせずに続ける",
     "heroTitle": "あなたのデスクを、あらゆるデバイスで。",
-    "otpTitle": "受信トレイをご確認ください。",
+    "otpTitle": "メールを確認してください。",
     "successTitle": "サインインしました。",
     "successSub": "ワークスペースを読み込み中…",
     "chips": {
@@ -4156,7 +4156,7 @@
     "sentenceExchange": "<venue>取引所</venue>を接続",
     "sentenceBroker": "<venue>ブローカー</venue>を接続",
     "sentenceVenue": "<venue>{{venue}}</venue> を接続",
-    "sentenceMode": "<venue>{{venue}}</venue> を<mode>ペーパーまたは本番</mode>で接続",
+    "sentenceMode": "<venue>{{venue}}</venue> を<mode>ペーパーまたは実際の資金</mode>で接続",
     "sentenceLive": "<venue>{{venue}}</venue> を<mode>実際の資金</mode>で接続",
     "sentencePaper": "<venue>{{venue}}</venue> を<mode>ペーパー</mode>で接続",
     "sentenceWallet": "<chain>{{chain}}</chain> ウォレットを追加",

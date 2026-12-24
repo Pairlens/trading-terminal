@@ -61,9 +61,19 @@ const advance = (text: string): number => {
 function phrases(text: string): Array<string> {
   const out: Array<string> = []
   const words = new Intl.Segmenter('ja', { granularity: 'word' })
+  // A phrase is its words and the grammar behind them, so the next one starts
+  // at the first word after some grammar.
+  let ended = true
+  let marked = true
   for (const { segment } of words.segment(text)) {
-    if (out.length > 0 && TAIL.test(segment)) out[out.length - 1] += segment
-    else out.push(segment)
+    // ご and お open the word they are polite about.
+    const opens = segment === 'ご' || segment === 'お'
+    const tail = !opens && TAIL.test(segment)
+    const mark = /^[、。！？\s]+$/.test(segment)
+    if (!mark && (marked || (ended && !tail))) out.push(segment)
+    else out[Math.max(0, out.length - 1)] = (out.at(-1) ?? '') + segment
+    ended = tail
+    marked = mark
   }
   return out
 }

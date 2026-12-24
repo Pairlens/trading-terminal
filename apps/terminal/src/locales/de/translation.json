@@ -288,7 +288,7 @@
       "eyebrow": "Bots",
       "strategy": {
         "title": "Erst backtesten, dann handeln lassen",
-        "description": "Ein Bot führt dasselbe Skript aus, das du im Backtest hattest, mit denselben Signalen und denselben Stops. Jeder neue Bot startet auf Papier, ohne echtes Geld."
+        "description": "Ein Bot führt dasselbe Skript aus, das du im Backtest hattest, mit denselben Signalen und denselben Stops. Jeder neue Bot startet im Paper-Modus, ohne echtes Geld."
       },
       "running": {
         "title": "Dein Rechner, deine Keys",
@@ -1273,7 +1273,7 @@
     "youAnswered": "Du hast gewählt: {{answer}}",
     "starterTitle": "Beschreib es, und es wird gebaut",
     "starterBodyIndicators": "Sag, was du im Chart sehen willst. Der Assistent schreibt das Python, validiert es und startet die Vorschau, damit du es beurteilen kannst.",
-    "starterBodyBots": "Sag, was der Bot tun soll. Der Assistent schreibt die Strategie, macht einen Backtest und startet sie auf Papier. Über echtes Geld entscheidest du.",
+    "starterBodyBots": "Sag, was der Bot tun soll. Der Assistent schreibt die Strategie, macht einen Backtest und startet sie im Paper-Modus. Über echtes Geld entscheidest du.",
     "starterBodyWorkflows": "Sag, was nach der Ausführung deiner Order passieren soll. Der Assistent zeichnet die Schritte auf die Fläche, und du speicherst sie.",
     "starterBodyNotifications": "Sag, worüber du Bescheid wissen willst. Der Assistent baut den Alarm, wählt eine sinnvolle Abklingzeit und schaltet ihn scharf.",
     "starterIdeaIndicator1": "Volumengewichtetes Trendband",
@@ -1687,7 +1687,7 @@
     "keepAwakeOff": "Dieser Computer darf schlafen. Deine Bots stoppen dann mit ihm.",
     "keepAwakeUnsupported": "Nur die Desktop-App kann den Ruhezustand aufhalten.",
     "localBody": "Deine Strategien werden hier in Pairlens ausgeführt, nicht auf einem Server, den wir betreiben. Genau das hält deine Keys und deine Logik bei dir. Der Preis dafür ist real: Beendest du Pairlens oder geht dieser Computer in den Ruhezustand, stoppen die Bots mit ihm, und eine offene Position bleibt unbeobachtet, bis du zurück bist.",
-    "emptyDescription": "Ein Bot führt eines deiner Strategie-Skripte auf einem Markt aus. Starte mit einer fertigen Strategie oder schreib deine eigene in Python. Jeder neue Bot handelt auf Papier, bis du ihn mit echtem Geld scharf schaltest.",
+    "emptyDescription": "Ein Bot führt eines deiner Strategie-Skripte auf einem Markt aus. Starte mit einer fertigen Strategie oder schreib deine eigene in Python. Jeder neue Bot handelt im Paper-Modus, bis du ihn mit echtem Geld scharf schaltest.",
     "emptyHeadline": "Lass eine Strategie den Chart für dich beobachten",
     "templateEmaCross": "Folgt dem Trend in beide Richtungen: long über dem Kreuz, short darunter.",
     "templateRsiReversion": "Kauft überverkaufte Rücksetzer, aber nur solange der Preis über seinem langen Trend bleibt.",
@@ -1815,7 +1815,7 @@
       "pictureLabel_other": "{{pair}} in den letzten {{count}} Kerzen, mit jedem Trade, den dieser Bot gemacht hätte",
       "stoppedByLoss": "Hier gestoppt: Tagesverlustgrenze erreicht",
       "stoppedByStreak": "Hier gestoppt: zu viele Verluste in Folge",
-      "startsOnPaper": "Handelt auf Papier, bis du ihn mit echtem Geld scharf schaltest."
+      "startsOnPaper": "Handelt im Paper-Modus, bis du ihn mit echtem Geld scharf schaltest."
     },
     "guards": {
       "how": "Limits, die außerhalb der Strategie greifen. Zieh auf null, dann gibt es kein Limit.",
@@ -3910,9 +3910,9 @@
       "realMoneyOn": "Echtes Geld auf {{venue}}.",
       "noRealMoney": "Kein echtes Geld wird bewegt.",
       "sentTo": "An {{venue}} gesendet",
-      "placedOnPaper": "Auf Papier platziert",
-      "buyOnPaper": "{{asset}} auf Papier kaufen",
-      "sellOnPaper": "{{asset}} auf Papier verkaufen",
+      "placedOnPaper": "Im Paper-Modus platziert",
+      "buyOnPaper": "{{asset}} im Paper-Modus kaufen",
+      "sellOnPaper": "{{asset}} im Paper-Modus verkaufen",
       "limitPrice": "Limitpreis",
       "switchUnit": "Betrag in der anderen Währung angeben",
       "riskUsed": "Genutztes Risiko",
@@ -4146,7 +4146,7 @@
     "privateKeyInvalid": "Das ist kein privater Schlüssel für {{chain}}. Prüfe, ob du ihn ganz kopiert hast.",
     "coinWorth": "Ein Coin ist etwa {{amount}} wert",
     "venueConnected": "{{venue}} ist verbunden.",
-    "venueConnectedPaper": "{{venue}} ist verbunden, auf Papier.",
+    "venueConnectedPaper": "{{venue}} ist verbunden, im Paper-Modus.",
     "walletConnected": "{{chain}}-Wallet gespeichert.",
     "connectedHeard": "Dein Guthaben ist zu sehen, und deine Schlüssel bleiben auf diesem Gerät.",
     "connectedWaiting": "Deine Schlüssel bleiben auf diesem Gerät. Das Guthaben erscheint, sobald es da ist.",
@@ -4156,9 +4156,9 @@
     "sentenceExchange": "<venue>Eine Börse</venue> verbinden",
     "sentenceBroker": "<venue>Einen Broker</venue> verbinden",
     "sentenceVenue": "<venue>{{venue}}</venue> verbinden",
-    "sentenceMode": "<venue>{{venue}}</venue> <mode>auf Papier oder live</mode> verbinden",
+    "sentenceMode": "<venue>{{venue}}</venue> <mode>im Paper-Modus oder live</mode> verbinden",
     "sentenceLive": "<venue>{{venue}}</venue> <mode>mit echtem Geld</mode> verbinden",
-    "sentencePaper": "<venue>{{venue}}</venue> <mode>auf Papier</mode> verbinden",
+    "sentencePaper": "<venue>{{venue}}</venue> <mode>im Paper-Modus</mode> verbinden",
     "sentenceWallet": "Eine <chain>{{chain}}</chain>-Wallet hinzufügen",
     "desktopVenueBody": "{{venue}} lässt keinen Browser herein. Die Desktop-App verbindet sich direkt.",
     "desktopOnlyVenues": "Braucht die Desktop-App",
@@ -5346,7 +5346,7 @@
       "ways_other": "{{count}} Zugänge zu deinem Tresor",
       "readyTitle": "Deine Schlüssel sind geschützt",
       "readySubtitle": "Jeder davon öffnet deinen Tresor. Du kannst also einen verlieren und kommst trotzdem hinein.",
-      "paperBotsRun": "Bots auf Papier laufen weiter."
+      "paperBotsRun": "Paper-Bots laufen weiter."
     }
   },
   "fullscreen": {
@@ -5597,7 +5597,7 @@
       "partial": "Teilweise erledigt",
       "failed": "Fehlgeschlagen",
       "cancelled": "Storniert",
-      "paper": "auf Papier",
+      "paper": "im Paper-Modus",
       "step": {
         "executed": "Fertig",
         "skipped": "Übersprungen",
@@ -6372,8 +6372,8 @@
       "orderType": "Orderart",
       "shareOfBalance": "Anteil deines Guthabens",
       "availableAmount": "{{amount}} verfügbar",
-      "slideToBuyPaper": "Schieben, um auf Papier zu kaufen",
-      "slideToSellPaper": "Schieben, um auf Papier zu verkaufen",
+      "slideToBuyPaper": "Zum Paper-Kauf schieben",
+      "slideToSellPaper": "Zum Paper-Verkauf schieben",
       "slideToBuyReduce": "Schieben zum Kaufen, nur reduzieren",
       "slideToSellReduce": "Schieben zum Verkaufen, nur reduzieren",
       "slideToBuyAt": "Schieben, um {{leverage}}x auf {{venue}} zu kaufen",
@@ -7893,7 +7893,7 @@
       "bought": "{{amount}} gekauft",
       "sold": "{{amount}} verkauft",
       "at": "Zu {{price}} auf {{venue}}",
-      "paperAt": "Order auf Papier, zu {{price}} auf {{venue}}"
+      "paperAt": "Paper-Order, zu {{price}} auf {{venue}}"
     },
     "alert": {
       "open": "Öffnen"

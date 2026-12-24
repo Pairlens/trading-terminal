@@ -55,6 +55,21 @@ describe('fitTitle', () => {
   })
 })
 
+describe('Japanese phrases', () => {
+  const at = (text: string, width: number) =>
+    fitTitle(text, { size: 100, width, height: 1000 })
+
+  test('keeps a polite verb together, the way the browser does', () => {
+    // ご確認ください。 is eight letters: at 100px it needs a little over 800.
+    expect(at('受信トレイをご確認ください。', 860)).toBe(100)
+    expect(at('受信トレイをご確認ください。', 700)).toBeLessThan(90)
+  })
+
+  test('may break after a comma', () => {
+    expect(at('あなたのデスクを、あらゆるデバイスで。', 1010)).toBe(100)
+  })
+})
+
 describe('titleShare', () => {
   test('a short title keeps the size the window gives it', () => {
     expect(titleShare('Trade with your own keys', { ems: 9.2, most: 2 })).toBe(

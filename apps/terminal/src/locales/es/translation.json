@@ -3969,7 +3969,7 @@
     "noMarketsFound": "No se encontraron mercados",
     "venueBound": "Este mercado solo existe en {{venue}}.",
     "modeLive": "EN VIVO",
-    "modePaper": "PAPEL",
+    "modePaper": "PAPER",
     "openAnother": "Abrir otro instrumento",
     "closeTab": "Cerrar {{symbol}}",
     "dayHigh": "Máximo 24 h",

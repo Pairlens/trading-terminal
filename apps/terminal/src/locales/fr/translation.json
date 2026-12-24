@@ -288,7 +288,7 @@
       "eyebrow": "Bots",
       "strategy": {
         "title": "Backtestez, puis laissez-le trader",
-        "description": "Un bot exécute le même script que votre backtest, avec les mêmes signaux et les mêmes stops. Chaque nouveau bot commence en papier, sans argent réel."
+        "description": "Un bot exécute le même script que votre backtest, avec les mêmes signaux et les mêmes stops. Chaque nouveau bot commence en simulation, sans argent réel."
       },
       "running": {
         "title": "Votre machine, vos clés",
@@ -694,14 +694,14 @@
       "confirmGesture": "Confirmation des ordres",
       "confirmGestureDescription": "Comment vous validez un ordre que vous passez vous-même, dans le ticket et sur les cartes d’ordre de l’assistant.",
       "confirmHold": "Appui long",
-      "confirmHoldDescription": "Maintenez le bouton jusqu’à ce qu’il se remplisse. Les ordres réels se maintiennent un peu plus longtemps que les ordres papier.",
+      "confirmHoldDescription": "Maintenez le bouton jusqu’à ce qu’il se remplisse. Les ordres réels se maintiennent un peu plus longtemps que les ordres simulés.",
       "confirmClick": "Simple clic",
       "confirmClickDescription": "Le premier clic envoie l’ordre. Plus rien ne sépare un clic malheureux d’un ordre réel.",
       "confirmGestureNote": "Les limites de risque s’appliquent dans les deux cas. Cela change le geste, pas les garde-fous.",
       "aiPermissions": "Autorisations de trading IA",
       "aiPermissionsDescription": "Ce que l’assistant IA peut faire sans demander. Les ordres hors de ces autorisations nécessitent toujours votre confirmation sur une carte dans le chat, et chaque ordre, auto-approuvé ou non, est soumis aux limites de risque ci-dessus.",
-      "aiPaperAuto": "Auto-approuver les trades papier",
-      "aiPaperAutoDescription": "Fonds simulés uniquement. L’assistant passe les ordres papier sans carte de confirmation.",
+      "aiPaperAuto": "Auto-approuver les trades simulés",
+      "aiPaperAutoDescription": "Fonds simulés uniquement. L’assistant passe les ordres simulés sans carte de confirmation.",
       "aiLiveAuto": "Auto-approuver les trades en direct",
       "aiLiveAutoEmpty": "Aucun exchange autorisé : chaque trade en direct nécessite votre confirmation. Autorisez un exchange depuis une carte d’ordre avec « Ne plus demander ».",
       "aiLiveAutoDescription": "Fonds réels. L’assistant passe des ordres en direct sur ces exchanges sans carte de confirmation :",
@@ -930,9 +930,9 @@
       "vaultCliNote": "L’outil en ligne de commande reçoit les clés API en arguments et ne lit jamais le coffre.",
       "hardLockTitle": "Verrouillage total",
       "hardLockButton": "Verrouillage total",
-      "hardLockWarning": "Verrouille le coffre, pas seulement l’écran. Les bots en réel et les automatisations cessent de trader jusqu’au déverrouillage. Les bots en papier continuent.",
+      "hardLockWarning": "Verrouille le coffre, pas seulement l’écran. Les bots en réel et les automatisations cessent de trader jusqu’au déverrouillage. Les bots en simulation continuent.",
       "hardLockConfirmTitle": "Sceller votre coffre d’identifiants ?",
-      "hardLockConfirmBody": "Les bots en réel et les automatisations cessent de trader jusqu’à ce que vous déverrouilliez de nouveau. Les bots en papier continuent."
+      "hardLockConfirmBody": "Les bots en réel et les automatisations cessent de trader jusqu’à ce que vous déverrouilliez de nouveau. Les bots en simulation continuent."
     }
   },
   "nav": {
@@ -1273,7 +1273,7 @@
     "youAnswered": "Vous avez choisi : {{answer}}",
     "starterTitle": "Décrivez-le, et il est construit",
     "starterBodyIndicators": "Dites ce que vous voulez voir sur le graphique. L’assistant écrit le Python, le valide et lance l’aperçu pour que vous puissiez juger.",
-    "starterBodyBots": "Dites ce que le bot doit faire. L’assistant écrit la stratégie, la teste sur le passé et la lance en papier. L’argent réel, c’est vous qui décidez.",
+    "starterBodyBots": "Dites ce que le bot doit faire. L’assistant écrit la stratégie, la teste sur le passé et la lance en simulation. L’argent réel, c’est vous qui décidez.",
     "starterBodyWorkflows": "Dites ce qui doit se passer une fois votre ordre exécuté. L’assistant dessine les étapes sur le canevas, et vous les enregistrez.",
     "starterBodyNotifications": "Dis ce dont tu veux être averti. L’assistant crée l’alerte, choisit un délai de répétition sensé et l’arme.",
     "starterIdeaIndicator1": "Ruban de tendance pondéré par le volume",
@@ -1414,13 +1414,13 @@
       "technical": "Technique",
       "technicalDescription": "Basé sur les données, commentaires minimaux"
     },
-    "orderPlacedPaper": "Ordre paper passé",
+    "orderPlacedPaper": "Ordre simulé passé",
     "orderPlaced": "Ordre passé",
     "autoApprovedNote": "Approuvé automatiquement ({{mode}} · ne plus demander est activé)",
     "turnOff": "Désactiver",
     "autoApproving": "Approbation automatique de l’ordre {{mode}}…",
     "liveOrderWarning": "Ordre réel : fonds réels, appliqué selon vos limites de risque.",
-    "dontAskAgainPaper": "Ne plus demander pour les ordres paper",
+    "dontAskAgainPaper": "Ne plus demander pour les ordres simulés",
     "dontAskAgainLive": "Ne plus demander pour les ordres réels sur {{market}}",
     "confirmMode": "Confirmer {{mode}}",
     "holdToConfirm": "Maintenez pour confirmer",
@@ -1687,13 +1687,13 @@
     "keepAwakeOff": "Cet ordinateur peut se mettre en veille, et vos bots s’arrêtent avec lui.",
     "keepAwakeUnsupported": "Seule l’application de bureau peut empêcher la mise en veille.",
     "localBody": "Vos stratégies s’exécutent ici, dans Pairlens, pas sur un serveur que nous exploitons. C’est ce qui garde vos clés et votre logique chez vous. Le compromis est réel : quittez Pairlens ou laissez cet ordinateur se mettre en veille, et vos bots s’arrêtent avec lui, laissant une position ouverte sans surveillance jusqu’à votre retour.",
-    "emptyDescription": "Un bot exécute l’un de vos scripts de stratégie sur un marché. Partez d’une stratégie prête à l’emploi ou écrivez la vôtre en Python. Chaque nouveau bot trade en papier tant que vous ne l’armez pas en argent réel.",
+    "emptyDescription": "Un bot exécute l’un de vos scripts de stratégie sur un marché. Partez d’une stratégie prête à l’emploi ou écrivez la vôtre en Python. Chaque nouveau bot trade en simulation tant que vous ne l’armez pas en argent réel.",
     "emptyHeadline": "Laissez une stratégie surveiller le graphique à votre place",
     "templateEmaCross": "Suit la tendance dans les deux sens : long au-dessus du croisement, short en dessous.",
     "templateRsiReversion": "Achète les replis en survente, mais seulement tant que le prix tient au-dessus de sa tendance longue.",
     "templateBreakout": "Entre sur une cassure de canal confirmée par le volume, puis suit le mouvement.",
     "templateFailed": "Impossible de préparer la stratégie",
-    "modePaper": "Papier",
+    "modePaper": "Simulation",
     "modeLive": "Réel",
     "statusRunning": "En cours",
     "statusWarmingUp": "Préchauffage",
@@ -1815,7 +1815,7 @@
       "pictureLabel_other": "{{pair}} sur les {{count}} dernières bougies, avec tous les trades que ce bot aurait passés",
       "stoppedByLoss": "Arrêté ici : plafond de perte quotidienne atteint",
       "stoppedByStreak": "Arrêté ici : trop de pertes d’affilée",
-      "startsOnPaper": "Trade en papier tant que vous ne l’armez pas en argent réel."
+      "startsOnPaper": "Trade en simulation tant que vous ne l’armez pas en argent réel."
     },
     "guards": {
       "how": "Limites appliquées en dehors de la stratégie. Faites glisser jusqu’à zéro pour n’en mettre aucune.",
@@ -3263,7 +3263,7 @@
       },
       "alpaca-market-connector": {
         "title": "Connecteur de marché Alpaca",
-        "description": "Actions et ETF américains via l’API de courtier Alpaca : données de marché en temps réel, trading papier et en direct"
+        "description": "Actions et ETF américains via l’API de courtier Alpaca : données de marché en temps réel, trading simulé et réel"
       },
       "dexpaprika-data-provider": {
         "title": "DexPaprika",
@@ -3910,9 +3910,9 @@
       "realMoneyOn": "Argent réel sur {{venue}}.",
       "noRealMoney": "Aucun argent réel ne bouge.",
       "sentTo": "Envoyé à {{venue}}",
-      "placedOnPaper": "Passé en papier",
-      "buyOnPaper": "Acheter {{asset}} en papier",
-      "sellOnPaper": "Vendre {{asset}} en papier",
+      "placedOnPaper": "Passé en simulation",
+      "buyOnPaper": "Acheter {{asset}} en simulation",
+      "sellOnPaper": "Vendre {{asset}} en simulation",
       "limitPrice": "Prix limite",
       "switchUnit": "Saisir le montant dans l’autre devise",
       "riskUsed": "Risque utilisé",
@@ -3969,7 +3969,7 @@
     "noMarketsFound": "Aucun marché trouvé",
     "venueBound": "Ce marché n’existe que sur {{venue}}.",
     "modeLive": "RÉEL",
-    "modePaper": "PAPIER",
+    "modePaper": "SIMULÉ",
     "openAnother": "Ouvrir un autre instrument",
     "closeTab": "Fermer {{symbol}}",
     "dayHigh": "Plus haut 24 h",
@@ -4001,14 +4001,14 @@
     "selectBroker": "Sélectionnez le courtier à connecter",
     "comingSoon": "Bientôt disponible",
     "addWallet": "Ajouter un wallet",
-    "noExchangeAccountsDesc": "Connectez un exchange centralisé pour trader avec des fonds papier ou réels.",
+    "noExchangeAccountsDesc": "Connectez un exchange centralisé pour trader avec des fonds simulés ou réels.",
     "noConnectors": "Aucun connecteur d’exchange disponible",
     "noConnectorsDesc": "Installez un plugin connecteur de marché pour connecter des comptes d’exchange.",
     "connectExchange": "Connecter un exchange",
     "selectExchange": "Sélectionnez l’exchange à connecter",
     "chooseMode": "Choisissez le mode de trading",
     "exchange": "Exchange",
-    "paper": "Papier",
+    "paper": "Simulation",
     "paperDescription": "Environnement de démonstration, aucun fonds réel",
     "live": "En direct",
     "liveDescription": "Exchange réel, fonds réels",
@@ -4146,7 +4146,7 @@
     "privateKeyInvalid": "Ce n’est pas une clé privée {{chain}}. Vérifiez que vous l’avez copiée en entier.",
     "coinWorth": "Un jeton vaut environ {{amount}}",
     "venueConnected": "{{venue}} est connecté.",
-    "venueConnectedPaper": "{{venue}} est connecté, en papier.",
+    "venueConnectedPaper": "{{venue}} est connecté, en simulation.",
     "walletConnected": "Wallet {{chain}} enregistré.",
     "connectedHeard": "Vos soldes sont affichés, et vos clés restent sur cet appareil.",
     "connectedWaiting": "Vos clés restent sur cet appareil. Les soldes s’affichent dès leur arrivée.",
@@ -4156,9 +4156,9 @@
     "sentenceExchange": "Connecter <venue>une plateforme</venue>",
     "sentenceBroker": "Connecter <venue>un courtier</venue>",
     "sentenceVenue": "Connecter <venue>{{venue}}</venue>",
-    "sentenceMode": "Connecter <venue>{{venue}}</venue> <mode>en papier ou en réel</mode>",
+    "sentenceMode": "Connecter <venue>{{venue}}</venue> <mode>en simulation ou en réel</mode>",
     "sentenceLive": "Connecter <venue>{{venue}}</venue> <mode>avec de l’argent réel</mode>",
-    "sentencePaper": "Connecter <venue>{{venue}}</venue> <mode>en papier</mode>",
+    "sentencePaper": "Connecter <venue>{{venue}}</venue> <mode>en simulation</mode>",
     "sentenceWallet": "Ajouter un wallet <chain>{{chain}}</chain>",
     "desktopVenueBody": "{{venue}} ne laisse pas entrer les navigateurs. L’application de bureau s’y connecte directement.",
     "desktopOnlyVenues": "Nécessitent l’app de bureau",
@@ -5333,11 +5333,11 @@
       "proofRequired": "Confirmez votre mot de passe avant de modifier la façon dont ce coffre s’ouvre.",
       "sealedBannerAction": "Déverrouiller",
       "botsPausedTitle": "Les bots en réel sont en pause",
-      "botsPausedBody": "Déverrouillez Pairlens pour reprendre le trading réel. Les bots en papier ne sont pas affectés.",
+      "botsPausedBody": "Déverrouillez Pairlens pour reprendre le trading réel. Les bots en simulation ne sont pas affectés.",
       "orderBlocked": "Votre coffre d’identifiants est verrouillé. Déverrouillez Pairlens pour passer des ordres réels.",
       "insecureContext": "Le chiffrement est indisponible sur une connexion non sécurisée. Ouvrez Pairlens en HTTPS, ou sur localhost, pour configurer un coffre.",
-      "botParkDetailSealed": "Votre coffre d’identifiants est verrouillé. Ce bot reprend le trading réel dès que vous déverrouillez Pairlens. Les bots en papier ne sont pas affectés.",
-      "botParkDetailError": "Vos identifiants enregistrés n’ont pas pu être lus sur cet appareil. Ce bot reprend le trading réel dès qu’ils sont chargés. Les bots en papier ne sont pas affectés.",
+      "botParkDetailSealed": "Votre coffre d’identifiants est verrouillé. Ce bot reprend le trading réel dès que vous déverrouillez Pairlens. Les bots en simulation ne sont pas affectés.",
+      "botParkDetailError": "Vos identifiants enregistrés n’ont pas pu être lus sur cet appareil. Ce bot reprend le trading réel dès qu’ils sont chargés. Les bots en simulation ne sont pas affectés.",
       "onlyProtectorLeft": "C’est le seul moyen d’entrer dans votre coffre. Ajoutez-en un autre avant de le retirer.",
       "onlyBiometricProtectorLeft": "Touch ID ne peut pas être le seul moyen d’entrer dans votre coffre. Ajoutez un mot de passe ou une passkey avant de retirer celui-ci.",
       "recommended": "Recommandé",
@@ -5346,7 +5346,7 @@
       "ways_other": "{{count}} moyens d’ouvrir votre coffre",
       "readyTitle": "Vos clés sont protégées",
       "readySubtitle": "N’importe lequel ouvre votre coffre : vous pouvez en perdre un et entrer quand même.",
-      "paperBotsRun": "Les bots en papier continuent de tourner."
+      "paperBotsRun": "Les bots en simulation continuent de tourner."
     }
   },
   "fullscreen": {
@@ -5597,7 +5597,7 @@
       "partial": "Fait en partie",
       "failed": "Échoué",
       "cancelled": "Annulé",
-      "paper": "en papier",
+      "paper": "en simulation",
       "step": {
         "executed": "Terminé",
         "skipped": "Ignoré",
@@ -6372,8 +6372,8 @@
       "orderType": "Type d’ordre",
       "shareOfBalance": "Part de votre solde",
       "availableAmount": "{{amount}} disponibles",
-      "slideToBuyPaper": "Faites glisser pour acheter en papier",
-      "slideToSellPaper": "Faites glisser pour vendre en papier",
+      "slideToBuyPaper": "Faites glisser pour acheter en simulation",
+      "slideToSellPaper": "Faites glisser pour vendre en simulation",
       "slideToBuyReduce": "Faites glisser pour acheter, réduction seule",
       "slideToSellReduce": "Faites glisser pour vendre, réduction seule",
       "slideToBuyAt": "Faites glisser pour acheter {{leverage}}x sur {{venue}}",
@@ -7309,7 +7309,7 @@
     "noVenueTitle": "Aucun courtier connecté",
     "noVenueBody": "Connecte un courtier actions pour voir ce que tu détiens sur ce symbole.",
     "noAccountsTitle": "Aucun compte-titres",
-    "noAccountsBody": "Ajoute des clés API de courtier pour voir tes positions. Les clés papier fonctionnent aussi.",
+    "noAccountsBody": "Ajoutez des clés API de courtier pour voir vos positions. Les clés de simulation fonctionnent aussi.",
     "connect": "Connecter un compte",
     "flatTitle": "Aucune position sur {{symbol}}",
     "flatBody": "Les exécutions sur ce symbole apparaissent ici.",
@@ -7893,7 +7893,7 @@
       "bought": "{{amount}} achetés",
       "sold": "{{amount}} vendus",
       "at": "À {{price}} sur {{venue}}",
-      "paperAt": "Ordre en papier, à {{price}} sur {{venue}}"
+      "paperAt": "Ordre simulé, à {{price}} sur {{venue}}"
     },
     "alert": {
       "open": "Ouvrir"

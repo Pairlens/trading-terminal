@@ -186,7 +186,9 @@ export function KeySecurityDialog({
 }
 
 const STOP =
-  'flex min-h-[112px] flex-col justify-between gap-4 rounded-board p-3.5 [&_b]:font-display [&_b]:text-lg [&_b]:leading-[1.05] [&_b]:font-semibold [&_b]:tracking-[-0.04em] [&_b]:text-balance'
+  'flex min-h-[112px] flex-col justify-between gap-4 rounded-board p-3.5'
+const STOP_NAME =
+  'font-display text-lg leading-[1.05] font-semibold tracking-[-0.04em] text-balance'
 
 /** Shown while nothing is connected yet: one per kind of venue. */
 const EXAMPLES = ['okx', 'kraken', 'alpaca']
@@ -207,7 +209,7 @@ function KeyRoute({ className }: { className?: string }) {
     >
       <div className={cn(STOP, 'bg-field-iris text-ink')}>
         <KeyRound className="size-[30px]" strokeWidth={2} aria-hidden />
-        <b>{t('accounts.localOnly.routeDevice')}</b>
+        <b className={STOP_NAME}>{t('accounts.localOnly.routeDevice')}</b>
       </div>
       <ArrowRight
         className="size-[22px] justify-self-center max-sm:rotate-90"
@@ -220,14 +222,14 @@ function KeyRoute({ className }: { className?: string }) {
             <AccountLogo key={venue} kind="exchange" venue={venue} size={30} />
           ))}
         </span>
-        <b>{t('accounts.localOnly.routeVenues')}</b>
+        <b className={STOP_NAME}>{t('accounts.localOnly.routeVenues')}</b>
       </div>
       <div className={cn(STOP, 'bg-well text-quiet sm:ml-[18px]')}>
         <span className="flex items-center justify-between">
           <Server className="size-7" strokeWidth={1.75} aria-hidden />
           <X className="size-6" strokeWidth={2.5} aria-hidden />
         </span>
-        <b>{t('accounts.localOnly.routeServers')}</b>
+        <b className={STOP_NAME}>{t('accounts.localOnly.routeServers')}</b>
       </div>
     </div>
   )

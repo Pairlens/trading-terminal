@@ -288,7 +288,7 @@
       "eyebrow": "Boty",
       "strategy": {
         "title": "Przetestuj, potem pozwól mu handlować",
-        "description": "Bot uruchamia ten sam skrypt, który testowałeś w backteście, z tymi samymi sygnałami i stopami. Każdy nowy bot zaczyna na papierze, bez prawdziwych pieniędzy."
+        "description": "Bot uruchamia ten sam skrypt, który testowałeś w backteście, z tymi samymi sygnałami i stopami. Każdy nowy bot zaczyna na demo, bez prawdziwych pieniędzy."
       },
       "running": {
         "title": "Twoja maszyna, Twoje klucze",
@@ -700,14 +700,14 @@
       "confirmGesture": "Potwierdzanie zleceń",
       "confirmGestureDescription": "Jak zatwierdzasz zlecenie składane samodzielnie, w tickecie i na kartach zleceń asystenta.",
       "confirmHold": "Naciśnij i przytrzymaj",
-      "confirmHoldDescription": "Trzymaj przycisk, aż się wypełni. Zlecenia live trzyma się nieco dłużej niż paper.",
+      "confirmHoldDescription": "Trzymaj przycisk, aż się wypełni. Zlecenia live trzyma się nieco dłużej niż demo.",
       "confirmClick": "Pojedyncze kliknięcie",
       "confirmClickDescription": "Pierwsze kliknięcie składa zlecenie. Między pomyłką a prawdziwym zleceniem nie ma już nic.",
       "confirmGestureNote": "Limity ryzyka działają tak samo. Zmienia się gest, nie zabezpieczenia.",
       "aiPermissions": "Uprawnienia handlowe AI",
       "aiPermissionsDescription": "Co asystent AI może zrobić bez pytania. Zlecenia poza tymi uprawnieniami zawsze wymagają Twojego potwierdzenia na karcie w czacie, a każde zlecenie, automatycznie zatwierdzone lub nie, jest egzekwowane wobec powyższych limitów ryzyka.",
-      "aiPaperAuto": "Automatycznie zatwierdzaj zlecenia paper",
-      "aiPaperAutoDescription": "Tylko symulowane środki. Asystent składa zlecenia paper bez karty potwierdzenia.",
+      "aiPaperAuto": "Automatycznie zatwierdzaj zlecenia demo",
+      "aiPaperAutoDescription": "Tylko symulowane środki. Asystent składa zlecenia demo bez karty potwierdzenia.",
       "aiLiveAuto": "Automatycznie zatwierdzaj zlecenia live",
       "aiLiveAutoEmpty": "Nie przyznano dostępu żadnej giełdzie: każde zlecenie live wymaga Twojego potwierdzenia. Przyznaj dostęp giełdzie z karty zlecenia opcją „Nie pytaj ponownie”.",
       "aiLiveAutoDescription": "Prawdziwe środki. Asystent składa zlecenia live na tych giełdach bez karty potwierdzenia:",
@@ -940,9 +940,9 @@
       "vaultCliNote": "Narzędzie wiersza poleceń przyjmuje klucze API jako argumenty i nigdy nie czyta sejfu.",
       "hardLockTitle": "Twarda blokada",
       "hardLockButton": "Twarda blokada",
-      "hardLockWarning": "Blokuje sejf, nie tylko ekran. Boty na żywo i automatyzacje przestają handlować do czasu odblokowania. Boty papierowe działają dalej.",
+      "hardLockWarning": "Blokuje sejf, nie tylko ekran. Boty na żywo i automatyzacje przestają handlować do czasu odblokowania. Boty demo działają dalej.",
       "hardLockConfirmTitle": "Zapieczętować sejf poświadczeń?",
-      "hardLockConfirmBody": "Boty na żywo i automatyzacje przestają handlować, dopóki znów nie odblokujesz. Boty papierowe działają dalej."
+      "hardLockConfirmBody": "Boty na żywo i automatyzacje przestają handlować, dopóki znów nie odblokujesz. Boty demo działają dalej."
     }
   },
   "nav": {
@@ -1287,7 +1287,7 @@
     "youAnswered": "Wybrano: {{answer}}",
     "starterTitle": "Opisz to, a powstanie",
     "starterBodyIndicators": "Powiedz, co chcesz zobaczyć na wykresie. Asystent napisze Pythona, zweryfikuje go i uruchomi podgląd, żebyś mógł to ocenić.",
-    "starterBodyBots": "Powiedz, co ma robić bot. Asystent napisze strategię, zrobi backtest i uruchomi ją na papierze. O prawdziwych pieniądzach decydujesz ty.",
+    "starterBodyBots": "Powiedz, co ma robić bot. Asystent napisze strategię, zrobi backtest i uruchomi ją na demo. O prawdziwych pieniądzach decydujesz ty.",
     "starterBodyWorkflows": "Powiedz, co ma się stać po realizacji zlecenia. Asystent rozrysuje kroki, a ty je zapisujesz.",
     "starterBodyNotifications": "Powiedz, o czym chcesz wiedzieć. Asystent zbuduje alert, dobierze rozsądny odstęp i go uzbroi.",
     "starterIdeaIndicator1": "Wstęga trendu ważona wolumenem",
@@ -1428,13 +1428,13 @@
       "technical": "Techniczna",
       "technicalDescription": "Oparta na danych, minimum komentarza"
     },
-    "orderPlacedPaper": "Złożono zlecenie paper",
+    "orderPlacedPaper": "Złożono zlecenie demo",
     "orderPlaced": "Złożono zlecenie",
     "autoApprovedNote": "Zatwierdzone automatycznie ({{mode}} · nie pytaj ponownie jest włączone)",
     "turnOff": "Wyłącz",
     "autoApproving": "Automatyczne zatwierdzanie zlecenia {{mode}}…",
     "liveOrderWarning": "Zlecenie na żywo: prawdziwe środki, egzekwowane zgodnie z Twoimi limitami ryzyka.",
-    "dontAskAgainPaper": "Nie pytaj ponownie o transakcje paper",
+    "dontAskAgainPaper": "Nie pytaj ponownie o transakcje demo",
     "dontAskAgainLive": "Nie pytaj ponownie o transakcje na żywo na {{market}}",
     "confirmMode": "Potwierdź {{mode}}",
     "holdToConfirm": "Przytrzymaj, aby potwierdzić",
@@ -1709,13 +1709,13 @@
     "keepAwakeOff": "Ten komputer może zasnąć, a wtedy Twoje boty się zatrzymają.",
     "keepAwakeUnsupported": "Tylko aplikacja desktopowa może wstrzymać uśpienie.",
     "localBody": "Twoje strategie wykonują się tutaj, w Pairlens, nie na serwerze, który prowadzimy. To właśnie sprawia, że klucze i logika zostają u Ciebie. Kompromis jest realny: zamkniesz Pairlens albo uśpisz komputer i boty zatrzymają się razem z nim, a otwarta pozycja zostanie bez nadzoru, aż wrócisz.",
-    "emptyDescription": "Bot uruchamia jeden z twoich skryptów strategii na wybranym rynku. Zacznij od gotowej strategii albo napisz własną w Pythonie. Każdy nowy bot handluje na papierze, dopóki nie uzbroisz go prawdziwymi pieniędzmi.",
+    "emptyDescription": "Bot uruchamia jeden z twoich skryptów strategii na wybranym rynku. Zacznij od gotowej strategii albo napisz własną w Pythonie. Każdy nowy bot handluje na demo, dopóki nie uzbroisz go prawdziwymi pieniędzmi.",
     "emptyHeadline": "Niech strategia pilnuje wykresu za ciebie",
     "templateEmaCross": "Podąża za trendem w obie strony: long powyżej przecięcia, short poniżej.",
     "templateRsiReversion": "Kupuje wyprzedane spadki, ale tylko dopóki cena trzyma się powyżej długiego trendu.",
     "templateBreakout": "Wchodzi na wybiciu kanału potwierdzonym wolumenem i prowadzi ruch stopem kroczącym.",
     "templateFailed": "Nie udało się przygotować strategii",
-    "modePaper": "Paper",
+    "modePaper": "Demo",
     "modeLive": "Live",
     "statusRunning": "Działa",
     "statusWarmingUp": "Rozgrzewanie",
@@ -1851,7 +1851,7 @@
       "pictureLabel_other": "{{pair}} na ostatnich {{count}} świecach, ze wszystkimi transakcjami, które wykonałby ten bot",
       "stoppedByLoss": "Zatrzymany tutaj: osiągnięto dzienny limit straty",
       "stoppedByStreak": "Zatrzymany tutaj: zbyt wiele strat z rzędu",
-      "startsOnPaper": "Handluje na papierze, dopóki nie uzbroisz go prawdziwymi pieniędzmi."
+      "startsOnPaper": "Handluje na demo, dopóki nie uzbroisz go prawdziwymi pieniędzmi."
     },
     "guards": {
       "how": "Limity pilnowane poza strategią. Przeciągnij do zera, aby nie mieć limitu.",
@@ -3329,7 +3329,7 @@
       },
       "alpaca-market-connector": {
         "title": "Alpaca Konektor Rynkowy",
-        "description": "Akcje i ETF-y z USA przez API brokera Alpaca: dane rynkowe w czasie rzeczywistym, handel paper i live"
+        "description": "Akcje i ETF-y z USA przez API brokera Alpaca: dane rynkowe w czasie rzeczywistym, handel demo i na żywo"
       },
       "dexpaprika-data-provider": {
         "title": "DexPaprika",
@@ -3980,9 +3980,9 @@
       "realMoneyOn": "Prawdziwe pieniądze na {{venue}}.",
       "noRealMoney": "Prawdziwe pieniądze pozostają nietknięte.",
       "sentTo": "Wysłano na {{venue}}",
-      "placedOnPaper": "Złożone na papierze",
-      "buyOnPaper": "Kup {{asset}} na papierze",
-      "sellOnPaper": "Sprzedaj {{asset}} na papierze",
+      "placedOnPaper": "Złożone na demo",
+      "buyOnPaper": "Kup {{asset}} na demo",
+      "sellOnPaper": "Sprzedaj {{asset}} na demo",
       "limitPrice": "Cena limitu",
       "switchUnit": "Podaj kwotę w drugiej walucie",
       "riskUsed": "Wykorzystane ryzyko",
@@ -4039,7 +4039,7 @@
     "noMarketsFound": "Nie znaleziono rynków",
     "venueBound": "Ten rynek istnieje tylko na {{venue}}.",
     "modeLive": "LIVE",
-    "modePaper": "PAPER",
+    "modePaper": "DEMO",
     "openAnother": "Otwórz kolejny instrument",
     "closeTab": "Zamknij {{symbol}}",
     "dayHigh": "Maksimum 24 h",
@@ -4071,14 +4071,14 @@
     "selectBroker": "Wybierz brokera do połączenia",
     "comingSoon": "Wkrótce",
     "addWallet": "Dodaj portfel",
-    "noExchangeAccountsDesc": "Połącz scentralizowaną giełdę, aby handlować środkami paper lub live.",
+    "noExchangeAccountsDesc": "Połącz scentralizowaną giełdę, aby handlować na środkach demo lub prawdziwych.",
     "noConnectors": "Brak dostępnych konektorów giełdowych",
     "noConnectorsDesc": "Zainstaluj wtyczkę konektora rynkowego, aby połączyć konta giełdowe.",
     "connectExchange": "Połącz giełdę",
     "selectExchange": "Wybierz giełdę do połączenia",
     "chooseMode": "Wybierz tryb handlu",
     "exchange": "Giełda",
-    "paper": "Paper",
+    "paper": "Demo",
     "paperDescription": "Środowisko demo, brak prawdziwych środków",
     "live": "Live",
     "liveDescription": "Prawdziwa giełda, prawdziwe środki",
@@ -4220,7 +4220,7 @@
     "privateKeyInvalid": "To nie jest klucz prywatny {{chain}}. Sprawdź, czy skopiowałeś go w całości.",
     "coinWorth": "Jedna moneta to około {{amount}}",
     "venueConnected": "{{venue}}: połączono.",
-    "venueConnectedPaper": "{{venue}}: połączono, na papierze.",
+    "venueConnectedPaper": "{{venue}}: połączono, na demo.",
     "walletConnected": "Portfel {{chain}} zapisany.",
     "connectedHeard": "Twoje salda już widać, a twoje klucze zostają na tym urządzeniu.",
     "connectedWaiting": "Twoje klucze zostają na tym urządzeniu. Salda pojawią się, gdy tylko dotrą.",
@@ -4230,9 +4230,9 @@
     "sentenceExchange": "Podłącz <venue>giełdę</venue>",
     "sentenceBroker": "Podłącz <venue>brokera</venue>",
     "sentenceVenue": "Podłącz <venue>{{venue}}</venue>",
-    "sentenceMode": "Podłącz <venue>{{venue}}</venue> <mode>na papierze lub na żywo</mode>",
+    "sentenceMode": "Podłącz <venue>{{venue}}</venue> <mode>na demo lub na żywo</mode>",
     "sentenceLive": "Podłącz <venue>{{venue}}</venue> <mode>z prawdziwymi środkami</mode>",
-    "sentencePaper": "Podłącz <venue>{{venue}}</venue> <mode>na papierze</mode>",
+    "sentencePaper": "Podłącz <venue>{{venue}}</venue> <mode>na demo</mode>",
     "sentenceWallet": "Dodaj portfel <chain>{{chain}}</chain>",
     "desktopVenueBody": "{{venue}} nie wpuszcza przeglądarek. Aplikacja na komputer łączy się bezpośrednio.",
     "desktopOnlyVenues": "Wymaga aplikacji na komputer",
@@ -5443,11 +5443,11 @@
       "proofRequired": "Potwierdź hasło, zanim zmienisz sposób otwierania tego sejfu.",
       "sealedBannerAction": "Odblokuj",
       "botsPausedTitle": "Boty na żywo są wstrzymane",
-      "botsPausedBody": "Odblokuj Pairlens, aby wznowić handel na żywo. Boty papierowe działają dalej.",
+      "botsPausedBody": "Odblokuj Pairlens, aby wznowić handel na żywo. Boty demo działają dalej.",
       "orderBlocked": "Twój sejf poświadczeń jest zablokowany. Odblokuj Pairlens, aby składać zlecenia na żywo.",
       "insecureContext": "Szyfrowanie jest niedostępne na niezabezpieczonym połączeniu. Otwórz Pairlens przez HTTPS lub na localhost, aby skonfigurować sejf.",
-      "botParkDetailSealed": "Twój sejf poświadczeń jest zablokowany. Ten bot wznowi handel na żywo, gdy tylko odblokujesz Pairlens. Boty papierowe działają dalej.",
-      "botParkDetailError": "Nie udało się odczytać zapisanych poświadczeń na tym urządzeniu. Ten bot wznowi handel na żywo, gdy tylko się załadują. Boty papierowe działają dalej.",
+      "botParkDetailSealed": "Twój sejf poświadczeń jest zablokowany. Ten bot wznowi handel na żywo, gdy tylko odblokujesz Pairlens. Boty demo działają dalej.",
+      "botParkDetailError": "Nie udało się odczytać zapisanych poświadczeń na tym urządzeniu. Ten bot wznowi handel na żywo, gdy tylko się załadują. Boty demo działają dalej.",
       "onlyProtectorLeft": "To jedyny sposób na dostęp do Twojego sejfu. Dodaj kolejny, zanim go usuniesz.",
       "onlyBiometricProtectorLeft": "Touch ID nie może być jedynym sposobem na dostęp do Twojego sejfu. Dodaj hasło lub passkey, zanim go usuniesz.",
       "recommended": "Zalecane",
@@ -5458,7 +5458,7 @@
       "ways_other": "{{count}} sposobów na otwarcie sejfu",
       "readyTitle": "Twoje klucze są chronione",
       "readySubtitle": "Każdy z nich otwiera twój sejf, więc możesz stracić jeden i nadal wejść.",
-      "paperBotsRun": "Boty na papierze działają dalej."
+      "paperBotsRun": "Boty demo działają dalej."
     }
   },
   "fullscreen": {
@@ -5709,7 +5709,7 @@
       "partial": "Zrobione częściowo",
       "failed": "Nieudany",
       "cancelled": "Anulowane",
-      "paper": "na papierze",
+      "paper": "na demo",
       "step": {
         "executed": "Gotowe",
         "skipped": "Pominięte",
@@ -6520,8 +6520,8 @@
       "orderType": "Rodzaj zlecenia",
       "shareOfBalance": "Część twojego salda",
       "availableAmount": "Dostępne: {{amount}}",
-      "slideToBuyPaper": "Przesuń, żeby kupić na papierze",
-      "slideToSellPaper": "Przesuń, żeby sprzedać na papierze",
+      "slideToBuyPaper": "Przesuń, żeby kupić na demo",
+      "slideToSellPaper": "Przesuń, żeby sprzedać na demo",
       "slideToBuyReduce": "Przesuń, żeby kupić, tylko redukcja",
       "slideToSellReduce": "Przesuń, żeby sprzedać, tylko redukcja",
       "slideToBuyAt": "Przesuń, żeby kupić {{leverage}}x na {{venue}}",
@@ -8127,7 +8127,7 @@
       "bought": "Kupiono {{amount}}",
       "sold": "Sprzedano {{amount}}",
       "at": "Po {{price}} na {{venue}}",
-      "paperAt": "Zlecenie na papierze, po {{price}} na {{venue}}"
+      "paperAt": "Zlecenie demo, po {{price}} na {{venue}}"
     },
     "alert": {
       "open": "Otwórz"

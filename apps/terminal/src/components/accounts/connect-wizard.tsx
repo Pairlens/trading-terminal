@@ -466,15 +466,15 @@ function Venues({
         venue={market}
         className="size-9 rounded-[10px] md:size-10"
       />
-      <span className="max-w-full truncate pb-px">
-        {venueName('exchange', market)}
+      <span className="grid max-w-full min-w-0 gap-[5px]">
+        <span className="truncate pb-px">{venueName('exchange', market)}</span>
+        {walled && (
+          <span className="flex items-center gap-[5px] font-text text-xs font-medium tracking-normal text-quiet">
+            <Monitor className="size-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{t('common.desktopOnlyBadge')}</span>
+          </span>
+        )}
       </span>
-      {walled && (
-        <span className="ml-auto flex shrink-0 items-center gap-[5px] font-text text-xs font-medium tracking-normal text-quiet">
-          <Monitor className="size-3.5" aria-hidden />
-          {t('common.desktopOnlyBadge')}
-        </span>
-      )}
     </button>
   )
 
