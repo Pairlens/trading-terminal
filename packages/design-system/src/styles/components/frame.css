@@ -140,6 +140,73 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+  /* An empty star next to the count. Under the pointer a gold one falls into
+     it from above the page, hard enough to push the block down, and knocks
+     little ones out of it that come to lie on the edge. Leaving plays it
+     backwards: see `star` in behaviors.ts. */
+  .pds-star {
+    --star: 16px;
+    position: relative;
+    flex: none;
+    display: inline-block;
+    width: var(--star);
+    height: var(--star);
+    pointer-events: none;
+  }
+  .pds-star :is(svg, .pds-star-little) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .pds-star svg {
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+  .pds-star :is(.pds-star-gold, .pds-star-little svg) {
+    fill: var(--field-gold);
+    stroke: var(--ink);
+  }
+  .pds-star .pds-star-little svg {
+    inset: calc((1 - var(--size, 1)) * 50%);
+    width: calc(var(--size, 1) * 100%);
+    height: calc(var(--size, 1) * 100%);
+    stroke-width: 3.4;
+  }
+  .pds-star-gold,
+  .pds-star-little {
+    visibility: hidden;
+  }
+  [data-star] .pds-star-gold {
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-star] .pds-star-little {
+      visibility: visible;
+    }
+    /* All of them take the same time, so that they go back together too. */
+    [data-star] .pds-star-gold {
+      animation: pds-star-fall var(--time-pour) both;
+    }
+    [data-star] .pds-star-little {
+      animation:
+        pds-star-out var(--time-pour) both,
+        pds-star-arc var(--time-pour) both;
+    }
+    [data-star] .pds-star-little svg {
+      animation: pds-star-turn var(--time-pour) both;
+    }
+    [data-star] :is(.pds-star-little, .pds-star-little svg) {
+      animation-delay: calc(14ms * var(--place, 0));
+    }
+    .pds-header-links [data-star],
+    .pds-header-links:has([data-star]) .pds-header-pill {
+      animation: pds-star-push var(--time-pour) both;
+    }
+  }
   .pds-header-end {
     display: flex;
     align-items: center;
@@ -204,9 +271,8 @@
     letter-spacing: -0.03em;
     vertical-align: 0.16em;
   }
-  .pds-menu-sheet .pds-stars svg {
-    width: 0.8em;
-    height: 0.8em;
+  .pds-menu-sheet .pds-star {
+    --star: 0.8em;
   }
   /* The iris pours out of the button, and the names fall in with it. Closing
      plays the same backwards: see `menu` in behaviors.ts. */
@@ -295,5 +361,88 @@
   from {
     opacity: 0;
     transform: translateY(-56px) rotate(-5deg);
+  }
+}
+/* The gold star arrives at a third of the time, and the rest follows from it. */
+@keyframes pds-star-fall {
+  from {
+    translate: calc(-1.4 * var(--star)) calc(-3.2 * var(--star));
+    rotate: -216deg;
+    animation-timing-function: cubic-bezier(0.5, 0.1, 0.9, 0.7);
+  }
+  34% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+    animation-timing-function: ease-out;
+  }
+  43% {
+    translate: 0 8%;
+    scale: 1.45 0.8;
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    translate: 0 -10%;
+    scale: 1.1 1.35;
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    translate: 0 0;
+    scale: 1.24 1.12;
+  }
+  to {
+    translate: 0 0;
+    scale: 1.18;
+  }
+}
+@keyframes pds-star-out {
+  from,
+  34% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.5, 1);
+  }
+  to {
+    translate: calc(var(--x, 0) * var(--star)) 0;
+  }
+}
+@keyframes pds-star-turn {
+  from,
+  34% {
+    rotate: 0deg;
+    scale: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.5, 1);
+  }
+  60% {
+    scale: 1.2;
+  }
+  to {
+    rotate: var(--turn, 0deg);
+    scale: 1;
+  }
+}
+/* Up first, and then down onto its place. */
+@keyframes pds-star-arc {
+  from,
+  34% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  58% {
+    transform: translateY(calc((min(var(--y, 0), 0) - 0.7) * var(--star)));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  to {
+    transform: translateY(calc(var(--y, 0) * var(--star)));
+  }
+}
+@keyframes pds-star-push {
+  from,
+  34%,
+  64%,
+  to {
+    top: 0;
+  }
+  43% {
+    top: var(--press);
   }
 }
