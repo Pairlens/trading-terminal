@@ -27,9 +27,13 @@ const PICKER_KINDS: ReadonlySet<MobileOverlay['kind']> = new Set([
 export function stackWithOverlay(
   stack: ReadonlyArray<MobileOverlay>,
   overlay: MobileOverlay,
+  /** The screen that hands over to this one and is not come back to. */
+  from?: MobileOverlay,
 ): Array<MobileOverlay> {
   const top = stack[stack.length - 1]
-  return top && PICKER_KINDS.has(top.kind) && PICKER_KINDS.has(overlay.kind)
-    ? [...stack.slice(0, -1), overlay]
-    : [...stack, overlay]
+  const swaps =
+    top &&
+    (top === from ||
+      (PICKER_KINDS.has(top.kind) && PICKER_KINDS.has(overlay.kind)))
+  return swaps ? [...stack.slice(0, -1), overlay] : [...stack, overlay]
 }

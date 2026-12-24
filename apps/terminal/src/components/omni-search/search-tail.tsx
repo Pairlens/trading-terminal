@@ -54,9 +54,11 @@ type SearchTailProps = {
   state: TailState
   onRetry: () => void
   onMore: () => void
+  /** On its own line under the list, with a button for a thumb. */
+  phone?: boolean
 }
 
-export function SearchTail({ state, onRetry, onMore }: SearchTailProps) {
+export function SearchTail({ state, onRetry, onMore, phone }: SearchTailProps) {
   const { t, i18n } = useTranslation()
   const nameOf = useSourceNames()
   const list = (names: Array<string>) =>
@@ -80,7 +82,7 @@ export function SearchTail({ state, onRetry, onMore }: SearchTailProps) {
   let button: React.ReactNode = null
   const more = (count: number) =>
     count > 0 ? (
-      <TailButton onClick={onMore}>
+      <TailButton onClick={onMore} phone={phone}>
         {t('search.tail.more', { count })}
         <ArrowDown className="size-[15px]" />
       </TailButton>
@@ -114,7 +116,9 @@ export function SearchTail({ state, onRetry, onMore }: SearchTailProps) {
         </>
       )
       button = (
-        <TailButton onClick={onRetry}>{t('search.tail.retry')}</TailButton>
+        <TailButton onClick={onRetry} phone={phone}>
+          {t('search.tail.retry')}
+        </TailButton>
       )
       break
     case 'found':
@@ -125,10 +129,23 @@ export function SearchTail({ state, onRetry, onMore }: SearchTailProps) {
 
   return (
     // What scrolls under it must not come out again below it.
-    <div className="search-tail absolute right-0 bottom-0 left-0 z-[2] pr-[11px] pb-1 pl-0.5 before:absolute before:inset-x-0 before:top-1/2 before:bottom-0 before:bg-popover">
+    <div
+      className={cn(
+        'search-tail',
+        phone
+          ? 'shrink-0'
+          : 'absolute right-0 bottom-0 left-0 z-[2] pr-[11px] pb-1 pl-0.5 before:absolute before:inset-x-0 before:top-1/2 before:bottom-0 before:bg-popover',
+      )}
+    >
       <div
         role="status"
-        className="relative flex h-11 items-center gap-3 rounded-board bg-key pr-1.5 pl-[11px] text-[13.5px] whitespace-nowrap"
+        className={cn(
+          'relative flex items-center gap-3 bg-key pr-1.5',
+          // A phone has no room for the whole sentence on one line.
+          phone
+            ? 'min-h-12 rounded-[15px] py-1.5 pl-[13px] text-[13.5px] leading-tight'
+            : 'h-11 rounded-board pl-[11px] text-[13.5px] whitespace-nowrap',
+        )}
       >
         <span className="flex">
           {state.kind === 'offline' ? (
@@ -151,7 +168,11 @@ export function SearchTail({ state, onRetry, onMore }: SearchTailProps) {
             ))
           )}
         </span>
-        <p className="min-w-0 flex-1 truncate">{text}</p>
+        <p
+          className={cn('min-w-0 flex-1', phone ? 'line-clamp-2' : 'truncate')}
+        >
+          {text}
+        </p>
         {button}
       </div>
     </div>
@@ -161,16 +182,23 @@ export function SearchTail({ state, onRetry, onMore }: SearchTailProps) {
 function TailButton({
   children,
   onClick,
+  phone,
 }: {
   children: React.ReactNode
   onClick: () => void
+  phone?: boolean
 }) {
   return (
     <button
       type="button"
       tabIndex={-1}
       onClick={onClick}
-      className="flex h-8 cursor-pointer items-center gap-1.5 rounded-chip bg-solid px-[11px] text-[13.5px] leading-none font-semibold text-solid-foreground active:translate-y-0.5"
+      className={cn(
+        'flex shrink-0 cursor-pointer items-center gap-1.5 bg-solid leading-none whitespace-nowrap font-semibold text-solid-foreground active:translate-y-0.5',
+        phone
+          ? 'h-9 rounded-[11px] px-[13px] text-sm'
+          : 'h-8 rounded-chip px-[11px] text-[13.5px]',
+      )}
     >
       {children}
     </button>

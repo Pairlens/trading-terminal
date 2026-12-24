@@ -23,6 +23,7 @@ import {
   useTradesOnPaper,
   useVenueTradePermission,
 } from '../lib/venue-permission'
+import { openFrom } from '../lib/open-from'
 import { PRESS } from './press'
 import {
   PairAvatar,
@@ -175,7 +176,10 @@ export const ContextBar = memo(function ContextBar({
           assetClassVisual(focusedClass).fill,
         )}
         data-move="pair"
-        onClick={onOpenPairPicker}
+        onClick={(event) => {
+          openFrom(event.currentTarget)
+          onOpenPairPicker()
+        }}
         type="button"
         {...PRESS}
       >
@@ -201,7 +205,9 @@ export const ContextBar = memo(function ContextBar({
           picker behind it could only offer venues that have never heard of
           this market. */}
       {venueBound ? (
-        <div className="pl-top-chip min-w-0 flex-1">{venueFace}</div>
+        <div className="pl-top-chip min-w-0 flex-1" data-move="venue">
+          {venueFace}
+        </div>
       ) : (
         <button
           aria-label={t('mobile.shell.changeVenueA11y', {
@@ -211,7 +217,11 @@ export const ContextBar = memo(function ContextBar({
               : liveA11y,
           })}
           className="pl-top-chip pl-press min-w-0 flex-1"
-          onClick={onOpenVenuePicker}
+          data-move="venue"
+          onClick={(event) => {
+            openFrom(event.currentTarget)
+            onOpenVenuePicker()
+          }}
           type="button"
           {...PRESS}
         >
@@ -226,7 +236,10 @@ export const ContextBar = memo(function ContextBar({
           'pl-top-chip pl-press w-[46px] shrink-0 justify-center px-0',
           !initials && 'text-muted-foreground',
         )}
-        onClick={onOpenSettings}
+        onClick={(event) => {
+          openFrom(event.currentTarget)
+          onOpenSettings()
+        }}
         type="button"
         {...PRESS}
       >

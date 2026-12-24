@@ -9,7 +9,6 @@
  * bring a picture or a sentence. A price that has not come yet holds its place
  * and can be opened without it.
  */
-import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeftRight, Palette, Zap } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +16,7 @@ import { cn } from '@pairlens/ui'
 
 import { ResultFace, pairWords, resultIcon, resultName } from './result-look'
 import { venueClassVisual } from './result-row'
+import { usePairDay } from './use-pair-day'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import type {
   ActionResult,
@@ -33,10 +33,8 @@ import {
 import { TokenIdentityBadge } from '@/components/pair-picker/token-identity-badge'
 import { NamedDeskDrawing } from '@/components/workspace-store/desk-drawing'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
-import { useDayBars } from '@/hooks/use-day-stats'
 import { assetClassIcon } from '@/lib/asset-class/icons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
-import { summarizeDay } from '@/lib/day-stats'
 import { formatBookPrice, formatPredictionPrice } from '@/lib/format-price'
 import { formatMove } from '@/lib/format-move'
 
@@ -141,9 +139,6 @@ const KIND_KEY = {
 
 // ── A pair ───────────────────────────────────────────────────────────
 
-/** Rows are walked past quickly; only the one you stop on asks its venue. */
-const SETTLE_MS = 160
-
 function PairBody({
   result,
   prices,
@@ -153,39 +148,7 @@ function PairBody({
 }) {
   const { t } = useTranslation()
   const { pair } = result
-  const ref = useMemo(() => prices.refOf(pair), [prices, pair])
-  const [settled, setSettled] = useState(false)
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), SETTLE_MS)
-    return () => clearTimeout(timer)
-  }, [])
-
-  const bars = useDayBars(ref.market, ref.id, settled && prices.online)
-  const day = useMemo(
-    () => (bars.data ? summarizeDay(bars.data, Date.now()) : null),
-    [bars.data],
-  )
-  const closes = useMemo(
-    () =>
-      (bars.data ?? [])
-        .slice()
-        .sort((a, b) => a.ts - b.ts)
-        .slice(-24)
-        .map((bar) => bar.close)
-        .filter((close) => Number.isFinite(close)),
-    [bars.data],
-  )
-
-  const quote = prices.priceOf(pair)
-  const known = quote === 'waiting' ? null : quote
-  const price = known?.price ?? (day ? (closes.at(-1) ?? null) : null)
-  const change =
-    known?.change24h ??
-    (day && price !== null && day.open > 0
-      ? (price / day.open - 1) * 100
-      : null)
-  // Waiting for the first number, as opposed to there being none to wait for.
-  const waiting = price === null && prices.online && !bars.isFetched
+  const { ref, price, change, waiting, closes, day } = usePairDay(pair, prices)
   const format =
     ref.cls === 'prediction' ? formatPredictionPrice : formatBookPrice
 
@@ -273,7 +236,7 @@ function fit(
   return last
 }
 
-function DayLine({ closes }: { closes: Array<number> }) {
+export function DayLine({ closes }: { closes: Array<number> }) {
   const low = Math.min(...closes)
   const span = Math.max(...closes) - low || 1
   const path = closes

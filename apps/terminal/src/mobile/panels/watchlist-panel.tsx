@@ -17,6 +17,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 
 import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
 import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
+import { openFrom } from '../lib/open-from'
 import { watchEntriesFrom } from '../lib/watch-entries'
 import { VENUE_KIND_CLASS, venueKindOf } from '../lib/venue-kind'
 import {
@@ -27,6 +28,7 @@ import {
 } from '../primitives/phone-kit'
 import { MARKET_ROW_HEIGHT, MarketRow } from '../primitives/market-row'
 import { usePaneScroll } from '../stage/pane-scroll'
+import type { MouseEvent } from 'react'
 import type { Instrument } from '@pairlens/shared/instrument-types'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
@@ -115,16 +117,17 @@ export default memo(function MobileWatchlistPanel() {
   })
 
   const openSearch = useCallback(
-    () => pushOverlay({ kind: 'pairPicker', autoFocus: true }),
+    (event: MouseEvent<HTMLElement>) => {
+      openFrom(event.currentTarget)
+      pushOverlay({ kind: 'pairPicker' })
+    },
     [pushOverlay],
   )
   const openAdd = useCallback(
-    () =>
-      pushOverlay({
-        kind: 'pairPicker',
-        autoFocus: true,
-        mode: 'watchlistAdd',
-      }),
+    (event: MouseEvent<HTMLElement>) => {
+      openFrom(event.currentTarget)
+      pushOverlay({ kind: 'pairPicker', mode: 'watchlistAdd' })
+    },
     [pushOverlay],
   )
 

@@ -6920,6 +6920,25 @@
       "body": "It does not let a browser read its prices, and that includes the one on your phone.",
       "more": "See what else is there",
       "keepWatching": "Keep watching {{name}} on"
+    },
+    "search": {
+      "goTo": "Go to",
+      "on": "{{name}} on {{venue}}",
+      "nameOn": "{{name}}, {{cls}} on {{venue}}",
+      "hints": {
+        "news": "One story at a time.",
+        "events": "What people bet on, with the odds.",
+        "fearGreed": "How the market feels today.",
+        "risk": "How much one trade and one day may cost you.",
+        "appearance": "Eighteen themes, light and dark.",
+        "settings": "Currency, language, security and sync.",
+        "pnl": "What you made or lost today.",
+        "connect": "An exchange, a wallet or a broker.",
+        "watchlist": "The markets you follow.",
+        "assistant": "Ask about the chart you are looking at."
+      },
+      "notOnPhone": "Nothing on this phone has that name.",
+      "wholeList": "See the whole list"
     }
   },
   "events": {

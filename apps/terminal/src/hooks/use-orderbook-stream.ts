@@ -83,6 +83,14 @@ export function useOrderbookStream(
   const baseTickSizeRef = useRef(0)
   const [streamError, setStreamError] = useState<string | null>(null)
 
+  // In the same render, not a paint later: see `use-ticker-stream.ts`.
+  const streamKey = `${market}:${normalizedPairKey}`
+  const [heldFor, setHeldFor] = useState(streamKey)
+  if (heldFor !== streamKey) {
+    setHeldFor(streamKey)
+    setOrderbook(null)
+  }
+
   useEffect(() => {
     setOrderbook(null)
     setBaseTickSize(0)

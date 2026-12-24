@@ -38,7 +38,13 @@ export type SearchPrices = {
 /** Classes whose venues publish every price in one request. */
 const PRICED_IN_BULK = new Set(['spot', 'perp', 'stocks'])
 
-export function useSearchPrices(): SearchPrices {
+/**
+ * @param marketOf  which venue a pair opens on, where that is not simply the
+ *                  one its class prefers
+ */
+export function useSearchPrices(
+  marketOf?: (pair: PairEntry) => string,
+): SearchPrices {
   const snapshots = useBulkTickerSnapshots()
   const resolveMarket = usePreferredMarketResolver()
   const online = useOnline()
@@ -55,8 +61,12 @@ export function useSearchPrices(): SearchPrices {
   )
 
   const refOf = useCallback(
-    (pair: PairEntry) => entryToMarketRef(pair, resolveMarket(pair.assetClass)),
-    [resolveMarket],
+    (pair: PairEntry) =>
+      entryToMarketRef(
+        pair,
+        marketOf ? marketOf(pair) : resolveMarket(pair.assetClass),
+      ),
+    [marketOf, resolveMarket],
   )
 
   const priceOf = useCallback(

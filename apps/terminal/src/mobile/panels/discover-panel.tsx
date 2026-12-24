@@ -108,7 +108,10 @@ export default memo(function MobileDiscoverPanel() {
           className="bg-card"
           icon={Search}
           label={t('mobile.panels.searchAnyPair')}
-          onClick={() => pushOverlay({ kind: 'pairPicker', autoFocus: true })}
+          onClick={(event) => {
+            openFrom(event.currentTarget)
+            pushOverlay({ kind: 'pairPicker' })
+          }}
         />
       </header>
 

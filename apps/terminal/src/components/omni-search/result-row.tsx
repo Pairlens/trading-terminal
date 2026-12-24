@@ -229,23 +229,44 @@ function Bar({ className, box }: { className: string; box: string }) {
 }
 
 /** The letters that were typed, where they stand in the name. */
-function Marked({ text, query }: { text: string; query: string }) {
+export function Marked({
+  text,
+  query,
+  className,
+}: {
+  text: string
+  query: string
+  /** How the letters are marked, when not the way a row marks them. */
+  className?: string
+}) {
   const needle = query.trim().replace(/[\s/]+/g, '-')
   const at = needle ? text.toLowerCase().indexOf(needle.toLowerCase()) : -1
   return at < 0 ? (
     <>{text}</>
   ) : (
-    <Ranges text={text} ranges={[[at, at + needle.length]]} />
+    <Ranges
+      className={className}
+      text={text}
+      ranges={[[at, at + needle.length]]}
+    />
   )
 }
 
-function Ranges({ text, ranges }: { text: string; ranges: MatchRanges }) {
+function Ranges({
+  text,
+  ranges,
+  className = MATCH,
+}: {
+  text: string
+  ranges: MatchRanges
+  className?: string
+}) {
   const parts: Array<React.ReactNode> = []
   let cursor = 0
   ranges.forEach(([start, end], i) => {
     if (start > cursor) parts.push(text.slice(cursor, start))
     parts.push(
-      <span key={i} className={MATCH}>
+      <span key={i} className={className}>
         {text.slice(start, end)}
       </span>,
     )
