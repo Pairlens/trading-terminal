@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "Derselbe Wert auf beiden Desks, nebeneinander",
     "spot": "Spot {{price}}",
     "spotMissing": "kein Index",
     "perp": "Perp {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "Positiv = Longs zahlen an Shorts",
     "nextPayment": "Nächste Zahlung in",
     "colSpread": "Spread",
-    "points": "{{value}} PP",
     "spreadHint": "Abstand zwischen teuerster und günstigster Börse, in Punkten annualisierten Fundings",
     "sortBy": "Nach {{venue}} sortieren",
     "note": "Eine Zelle öffnet diesen Kontrakt auf dieser Börse. Die Spread-Spalte ist der Cash-and-Carry: das günstigste Funding long, das teuerste short.",

@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "같은 자산을 두 데스크에서 나란히",
     "spot": "현물 {{price}}",
     "spotMissing": "인덱스 없음",
     "perp": "무기한 {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "양수 = 롱이 숏에게 지급",
     "nextPayment": "다음 지급까지",
     "colSpread": "격차",
-    "points": "{{value}}pp",
     "spreadHint": "가장 비싼 거래소와 가장 싼 거래소의 격차, 연율 펀딩 포인트 기준",
     "sortBy": "{{venue}} 기준 정렬",
     "note": "셀을 누르면 해당 거래소의 그 계약이 열립니다. 격차 열은 캐시앤캐리입니다. 펀딩이 가장 싼 쪽을 롱, 가장 비싼 쪽을 숏.",

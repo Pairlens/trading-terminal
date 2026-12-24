@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "Ten sam aktyw na obu biurkach, obok siebie",
     "spot": "spot {{price}}",
     "spotMissing": "brak indeksu",
     "perp": "perp {{price}}",
@@ -404,7 +403,6 @@
     "subtitle": "Dodatnie = longi płacą shortom",
     "nextPayment": "Następna płatność za",
     "colSpread": "Rozpiętość",
-    "points": "{{value}} pp",
     "spreadHint": "Różnica między najdroższą a najtańszą giełdą, w punktach finansowania rocznego",
     "sortBy": "Sortuj według {{venue}}",
     "note": "Kliknięcie komórki otwiera ten kontrakt na tej giełdzie. Kolumna Rozpiętość to cash-and-carry: long tam, gdzie finansowanie najtańsze, short tam, gdzie najdroższe.",

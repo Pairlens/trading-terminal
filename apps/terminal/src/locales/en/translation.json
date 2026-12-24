@@ -6543,29 +6543,38 @@
     "subtitle": "Positive = longs pay shorts",
     "nextPayment": "Next payment in",
     "colSpread": "Spread",
-    "points": "{{value}}pp",
     "spreadHint": "Gap between the dearest and cheapest venue, in points of annualised funding",
     "sortBy": "Sort by {{venue}}",
     "note": "A cell opens that contract on that venue. The Spread column is the cash-and-carry: long the cheapest funding, short the dearest.",
     "noRows": "No venue answered with a funding rate.",
     "emptyTitle": "No perpetual venue active",
-    "emptyBody": "Funding is public data, so no API key is needed. Install a perpetual futures connector and the matrix fills itself."
+    "emptyBody": "Funding is public data, so no API key is needed. Install a perpetual futures connector and the matrix fills itself.",
+    "annualized": "Annualized",
+    "longsPay": "Longs pay shorts",
+    "shortsPay": "Shorts pay longs",
+    "widest": "Widest spread",
+    "widestValue": "{{base}}, {{value}} points",
+    "colPerp": "Perp",
+    "colInterest": "Open interest",
+    "colInterestVenue": "{{venue}} open interest"
   },
   "basisMonitor": {
-    "subtitle": "The same asset on both desks, side by side",
     "spot": "spot {{price}}",
     "spotMissing": "no index",
     "perp": "perp {{price}}",
     "bps": "{{value}} bps",
     "rowHint": "{{pair}} on {{venue}}",
     "emptyTitle": "Nothing to compare yet",
-    "emptyBody": "Basis needs a mark and an index price. Connect a perpetual venue that publishes both."
+    "emptyBody": "Basis needs a mark and an index price. Connect a perpetual venue that publishes both.",
+    "against": "Perp against spot",
+    "againstOn": "Perp against spot, {{venue}}"
   },
   "openInterest": {
     "changeLabel": "24h change",
     "notPublished": "publishes no open interest through its API.",
     "emptyTitle": "No open interest yet",
-    "emptyBody": "Open interest arrives with the funding sweep. It shows the contracts your connected venues are quoting."
+    "emptyBody": "Open interest arrives with the funding sweep. It shows the contracts your connected venues are quoting.",
+    "changeOn": "{{venue}}, 24h change"
   },
   "fundingExtremes": {
     "subtitle": "The dearest and cheapest carry, ranked against each contract's own 30-day range.",
@@ -6575,7 +6584,9 @@
     "rangeTop": "top {{pct}}% of its 30-day range",
     "rangeBottom": "bottom {{pct}}% of its 30-day range",
     "crowdedLong": "crowded long",
-    "shortsPaying": "shorts paying"
+    "shortsPaying": "shorts paying",
+    "against": "Against 30 days",
+    "where": "{{venue}}, {{tone}}"
   },
   "fundingBelt": {
     "now": "Funding now · {{hours}}h",

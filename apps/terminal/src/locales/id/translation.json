@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "Aset yang sama di dua meja, berdampingan",
     "spot": "spot {{price}}",
     "spotMissing": "tanpa indeks",
     "perp": "perp {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "Positif = long membayar short",
     "nextPayment": "Pembayaran berikutnya dalam",
     "colSpread": "Selisih",
-    "points": "{{value}} pp",
     "spreadHint": "Jarak antara bursa termahal dan termurah, dalam poin pendanaan setahun",
     "sortBy": "Urutkan menurut {{venue}}",
     "note": "Satu sel membuka kontrak itu di bursa itu. Kolom Selisih adalah cash-and-carry: long di pendanaan termurah, short di yang termahal.",

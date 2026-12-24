@@ -16,6 +16,7 @@ import {
   primaryCell,
   rankedExtremes,
   sortRowsByVenue,
+  widestSpread,
 } from '../funding-rows'
 import type { FundingVenueResult } from '@/hooks/use-funding-rates'
 import type { FundingRateEntry } from '@pairlens/shared/instrument-types'
@@ -252,5 +253,34 @@ describe('primaryCell', () => {
     expect(
       primaryCell(rows[0], ['kraken-futures', 'binance-futures'])!.market,
     ).toBe('kraken-futures')
+  })
+})
+
+describe('widestSpread', () => {
+  it('names the asset its venues disagree about the most', () => {
+    const rows = buildFundingRows(
+      [
+        venue('binance-futures', [
+          entry('BTC-USDT-USDT', 0.0001),
+          entry('ZEC-USDT-USDT', -0.0003),
+        ]),
+        venue('okx-futures', [
+          entry('BTC-USDT-USDT', 0.00012),
+          entry('ZEC-USDT-USDT', 0.0006),
+        ]),
+      ],
+      RANK,
+    )
+    const widest = widestSpread(rows)
+    expect(widest!.base).toBe('ZEC')
+    expect(widest!.points).toBeCloseTo(0.0009 * 3 * 365 * 100)
+  })
+
+  it('is null while only one venue quotes', () => {
+    const rows = buildFundingRows(
+      [venue('binance-futures', [entry('BTC-USDT-USDT', 0.0001)])],
+      RANK,
+    )
+    expect(widestSpread(rows)).toBeNull()
   })
 })

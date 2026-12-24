@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "同一资产在两个交易台上并排显示",
     "spot": "现货 {{price}}",
     "spotMissing": "无指数",
     "perp": "永续 {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "正值 = 多头支付空头",
     "nextPayment": "距下次结算",
     "colSpread": "价差",
-    "points": "{{value}} 个百分点",
     "spreadHint": "最贵与最便宜交易所之间的差距，以年化资金费率的百分点计",
     "sortBy": "按 {{venue}} 排序",
     "note": "点击单元格即可在该交易所打开该合约。价差列就是现货期货套利：在资金费率最低处做多，在最高处做空。",

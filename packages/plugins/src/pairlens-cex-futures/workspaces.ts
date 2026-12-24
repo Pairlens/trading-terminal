@@ -91,37 +91,37 @@ export const PERPS_DISCOVERY_LAYOUT = {
   columns: [
     {
       id: 'col-funding',
-      widthPercent: 62,
+      widthPercent: 75,
       cells: [
         {
           id: 'cell-funding-matrix',
-          heightPercent: 60,
+          heightPercent: 100,
           activeTabIndex: 0,
           panes: [{ id: 'pane-funding-matrix', type: 'funding-matrix' }],
-        },
-        {
-          id: 'cell-basis',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-basis-monitor', type: 'basis-monitor' }],
         },
       ],
     },
     {
       id: 'col-oi',
-      widthPercent: 38,
+      widthPercent: 25,
       cells: [
         {
+          id: 'cell-extremes',
+          heightPercent: 43,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-funding-extremes', type: 'funding-extremes' }],
+        },
+        {
           id: 'cell-oi',
-          heightPercent: 56,
+          heightPercent: 26,
           activeTabIndex: 0,
           panes: [{ id: 'pane-open-interest', type: 'open-interest' }],
         },
         {
-          id: 'cell-extremes',
-          heightPercent: 44,
+          id: 'cell-basis',
+          heightPercent: 31,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-funding-extremes', type: 'funding-extremes' }],
+          panes: [{ id: 'pane-basis-monitor', type: 'basis-monitor' }],
         },
       ],
     },
@@ -285,7 +285,7 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'TrendingUp',
     tagline: 'Scan by cost of carry, not by price.',
     description:
-      'The futures home board: the funding matrix over the basis monitor, with open interest and the funding extremes beside them. It ranks perps by what holding them costs, which is the question a price scanner never answers.',
+      'The futures home board: the funding matrix across your venues, with the funding extremes, open interest and the basis monitor beside it. It ranks perps by what holding them costs, which is the question a price scanner never answers.',
     facets: {
       traderTypes: ['day-trader', 'scalper'],
       assetClasses: ['crypto-perp'],

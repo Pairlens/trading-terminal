@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "Aynı varlık iki masada, yan yana",
     "spot": "spot {{price}}",
     "spotMissing": "endeks yok",
     "perp": "vadesiz {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "Pozitif = longlar shortlara öder",
     "nextPayment": "Sonraki ödemeye",
     "colSpread": "Fark",
-    "points": "{{value}} puan",
     "spreadHint": "En pahalı ve en ucuz borsa arasındaki fark, yıllıklandırılmış fonlama puanı olarak",
     "sortBy": "{{venue}} sütununa göre sırala",
     "note": "Bir hücre o sözleşmeyi o borsada açar. Fark sütunu cash-and-carry'dir: fonlaması en ucuz olanda long, en pahalı olanda short.",

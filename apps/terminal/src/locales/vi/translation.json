@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "Cùng một tài sản trên hai bàn, đặt cạnh nhau",
     "spot": "giao ngay {{price}}",
     "spotMissing": "không có chỉ số",
     "perp": "vĩnh cửu {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "Dương = long trả cho short",
     "nextPayment": "Lần trả kế tiếp sau",
     "colSpread": "Chênh lệch",
-    "points": "{{value}} điểm",
     "spreadHint": "Khoảng cách giữa sàn đắt nhất và rẻ nhất, tính bằng điểm funding quy đổi năm",
     "sortBy": "Sắp xếp theo {{venue}}",
     "note": "Nhấn một ô để mở hợp đồng đó trên sàn đó. Cột Chênh lệch chính là cash-and-carry: long ở nơi funding rẻ nhất, short ở nơi đắt nhất.",

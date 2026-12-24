@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "同一資產在兩個交易檯上並排顯示",
     "spot": "現貨 {{price}}",
     "spotMissing": "無指數",
     "perp": "永續 {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "正值 = 多頭支付空頭",
     "nextPayment": "距下次結算",
     "colSpread": "價差",
-    "points": "{{value}} 個百分點",
     "spreadHint": "最貴與最便宜交易所之間的差距，以年化資金費率的百分點計",
     "sortBy": "依 {{venue}} 排序",
     "note": "點一格即可在該交易所開啟該合約。價差欄就是現貨期貨套利：在資金費率最低處做多，在最高處做空。",

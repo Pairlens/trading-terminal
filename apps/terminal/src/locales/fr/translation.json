@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "Le même actif sur les deux desks, côte à côte",
     "spot": "spot {{price}}",
     "spotMissing": "pas d'index",
     "perp": "perp {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "Positif = les longs paient les shorts",
     "nextPayment": "Prochain paiement dans",
     "colSpread": "Écart",
-    "points": "{{value}} pp",
     "spreadHint": "Écart entre la plateforme la plus chère et la moins chère, en points de financement annualisé",
     "sortBy": "Trier par {{venue}}",
     "note": "Une cellule ouvre ce contrat sur cette plateforme. La colonne Écart, c'est le cash-and-carry : long sur le financement le moins cher, short sur le plus cher.",

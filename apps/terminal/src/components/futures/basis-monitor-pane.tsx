@@ -24,15 +24,16 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Scale } from 'lucide-react'
 
-import { cn } from '@pairlens/ui/lib/utils'
-
 import {
   NullGlyph,
   answeringVenues,
+  perpVenueName,
   useFundingScanner,
   useOpenContract,
 } from './funding-scanner'
 import {
+  BASIS_GRID,
+  BASIS_ROW,
   BasisMonitorSkeleton,
   SkeletonStatus,
   useGhostBases,
@@ -41,19 +42,11 @@ import type { FundingCell } from '@/lib/futures/funding-rows'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { formatChartPrice } from '@/lib/format-price'
-import { basisBps } from '@/lib/futures/funding-math'
+import { basisAxis, basisBps } from '@/lib/futures/funding-math'
 import { primaryCell } from '@/lib/futures/funding-rows'
 
 /** Assets on the board. The pane is a glance, not a screener. */
 const ROW_LIMIT = 12
-
-/**
- * Basis at which the bar is full width, in bps.
- *
- * Perp basis lives inside ±80 bps almost all the time; scaling to the widest
- * row instead would make a flat board look dramatic.
- */
-const BAR_FULL_BPS = 80
 
 type BasisRow = {
   base: string
@@ -92,6 +85,15 @@ export function BasisMonitorPane() {
   // first is this pane with its numbers still out.
   const loading = basisRows.length === 0 && (isPending || isSettling)
 
+  // One axis for the whole pane: bars are only worth comparing on one scale.
+  const axis = useMemo(
+    () => basisAxis(basisRows.map((row) => row.bps)),
+    [basisRows],
+  )
+  const venueNames = new Set(
+    basisRows.map((row) => perpVenueName(row.cell.venueLabel)),
+  )
+
   if (basisRows.length === 0 && !loading) {
     return (
       <PaneEmpty
@@ -104,9 +106,11 @@ export function BasisMonitorPane() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* The shell already names the pane; what it cannot say is what the two
-          price columns are, so the old subtitle rides the header slot. */}
-      <PaneHeaderMetric>{t('basisMonitor.subtitle')}</PaneHeaderMetric>
+      <PaneHeaderMetric>
+        {venueNames.size === 1
+          ? t('basisMonitor.againstOn', { venue: [...venueNames][0] })
+          : t('basisMonitor.against')}
+      </PaneHeaderMetric>
 
       <div
         aria-busy={loading || undefined}
@@ -118,9 +122,14 @@ export function BasisMonitorPane() {
             <BasisMonitorSkeleton bases={ghostBases} rows={ROW_LIMIT} />
           </>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className={BASIS_GRID}>
             {basisRows.map((row) => (
-              <BasisRowView key={row.base} onOpen={openContract} row={row} />
+              <BasisRowView
+                axis={axis}
+                key={row.base}
+                onOpen={openContract}
+                row={row}
+              />
             ))}
           </div>
         )}
@@ -131,20 +140,19 @@ export function BasisMonitorPane() {
 
 function BasisRowView({
   row,
+  axis,
   onOpen,
 }: {
   row: BasisRow
+  axis: { zero: number; perBps: number }
   onOpen: (market: string, pair: string) => void
 }) {
   const { t } = useTranslation()
   const { cell, bps } = row
-  const positive = (bps ?? 0) >= 0
-  const width =
-    bps === null ? 0 : Math.min(Math.abs(bps) / BAR_FULL_BPS, 1) * 50
 
   return (
     <button
-      className="flex w-full items-center gap-3 text-left text-[11px]"
+      className={`${BASIS_ROW} cursor-pointer outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset`}
       onClick={() => onOpen(cell.market, cell.pair)}
       type="button"
       title={t('basisMonitor.rowHint', {
@@ -152,55 +160,52 @@ function BasisRowView({
         venue: cell.venueLabel,
       })}
     >
-      <span className="w-12 shrink-0 truncate font-mono font-semibold">
+      <span className="truncate font-display text-[13.5px] leading-none font-semibold tracking-[-0.02em]">
         {row.base}
       </span>
-      <span className="w-24 shrink-0 font-mono tabular-nums text-muted-foreground">
-        {cell.indexPrice != null
-          ? t('basisMonitor.spot', { price: formatChartPrice(cell.indexPrice) })
-          : t('basisMonitor.spotMissing')}
-      </span>
-      <span className="w-24 shrink-0 font-mono tabular-nums">
-        {cell.markPrice != null ? (
-          t('basisMonitor.perp', { price: formatChartPrice(cell.markPrice) })
-        ) : (
-          <NullGlyph />
-        )}
-      </span>
-
-      {/* The zero line sits at the middle and the fill grows away from it, so
-          a premium and a discount of the same size read as mirror images. */}
-      <span className="relative hidden h-1.5 min-w-0 flex-1 rounded-full bg-well @sm/pane:block">
-        <span className="absolute left-1/2 top-[-3px] h-3 w-px bg-(--pane-rule)" />
+      {/* A premium grows right from the zero line and a discount left, so the
+          side says the sign before the number does. */}
+      <span aria-hidden className="relative block h-3">
         {bps !== null && (
           <span
-            className="absolute h-full rounded-full"
+            className={
+              bps >= 0
+                ? 'fill-grow absolute inset-y-0 min-w-[3px] rounded bg-field-orange'
+                : 'fill-grow absolute inset-y-0 min-w-[3px] rounded bg-foreground/35'
+            }
             style={{
-              width: `${width}%`,
-              background: positive ? 'var(--up)' : 'var(--down)',
-              ...(positive ? { left: '50%' } : { right: '50%' }),
+              width: `${(Math.abs(bps) * axis.perBps).toFixed(1)}%`,
+              ...(bps >= 0
+                ? { left: `${axis.zero}%` }
+                : { right: `${100 - axis.zero}%` }),
             }}
           />
         )}
       </span>
-
-      <span
-        className={cn(
-          'w-20 shrink-0 text-right font-mono tabular-nums',
-          bps === null
-            ? 'text-muted-foreground'
-            : positive
-              ? 'text-up'
-              : 'text-down',
-        )}
-      >
+      <span className="text-right font-mono text-[12.5px] leading-none font-medium tabular-nums">
         {bps === null ? (
           <NullGlyph />
         ) : (
           t('basisMonitor.bps', {
-            value: `${bps > 0 ? '+' : ''}${bps.toFixed(0)}`,
+            value: `${bps > 0 ? '+' : ''}${bps.toFixed(1)}`,
           })
         )}
+      </span>
+      <span className="col-span-3 flex justify-between gap-3 text-[11.5px] leading-none text-muted-foreground tabular-nums">
+        <span>
+          {cell.indexPrice != null
+            ? t('basisMonitor.spot', {
+                price: formatChartPrice(cell.indexPrice),
+              })
+            : t('basisMonitor.spotMissing')}
+        </span>
+        <span>
+          {cell.markPrice != null ? (
+            t('basisMonitor.perp', { price: formatChartPrice(cell.markPrice) })
+          ) : (
+            <NullGlyph />
+          )}
+        </span>
       </span>
     </button>
   )

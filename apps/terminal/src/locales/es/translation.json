@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "El mismo activo en las dos mesas, lado a lado",
     "spot": "spot {{price}}",
     "spotMissing": "sin índice",
     "perp": "perp {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "Positivo = los largos pagan a los cortos",
     "nextPayment": "Próximo pago en",
     "colSpread": "Diferencial",
-    "points": "{{value}} pp",
     "spreadHint": "Distancia entre el exchange más caro y el más barato, en puntos de financiación anualizada",
     "sortBy": "Ordenar por {{venue}}",
     "note": "Una celda abre ese contrato en ese exchange. La columna Diferencial es el cash-and-carry: largo en la financiación más barata, corto en la más cara.",

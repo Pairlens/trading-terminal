@@ -174,6 +174,19 @@ export function sortRowsByVenue(
   })
 }
 
+/** The row whose venues disagree the most, or null when no two of them quote. */
+export function widestSpread(
+  rows: Array<FundingRow>,
+): { base: string; points: number } | null {
+  let widest: { base: string; points: number } | null = null
+  for (const row of rows) {
+    if (row.spreadPoints === null) continue
+    if (widest && row.spreadPoints <= widest.points) continue
+    widest = { base: row.base, points: row.spreadPoints }
+  }
+  return widest
+}
+
 export type FundingExtreme = {
   base: string
   cell: FundingCell

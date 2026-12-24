@@ -79,30 +79,39 @@ export function GhostAsset({
 }) {
   if (!base) {
     return (
-      <div className="flex min-w-0 items-center gap-2 py-1.5">
+      <div className="flex h-[31px] min-w-0 items-center gap-2">
         <Shimmer className="size-5 shrink-0 rounded-full" delayIndex={index} />
         <Shimmer className="h-3 w-12" delayIndex={index} />
       </div>
     )
   }
   return (
-    <div className="flex min-w-0 items-center gap-2 py-1.5">
-      <AssetMark base={base} logoUrl={logoUrl ?? null} />
-      <span className="truncate font-mono text-[11px] font-semibold text-muted-foreground">
+    <div className="flex h-[31px] min-w-0 items-center gap-2 @min-[700px]/pane:gap-[9px]">
+      <AssetMark
+        base={base}
+        className="@min-[700px]/pane:size-[22px]"
+        logoUrl={logoUrl ?? null}
+      />
+      <span className="truncate font-display text-[13px] font-semibold tracking-[-0.02em] text-muted-foreground @min-[700px]/pane:text-sm">
         {base}
       </span>
     </div>
   )
 }
 
+/** A basis row and its list, shared by the pane and its skeleton. */
+export const BASIS_GRID =
+  'grid gap-x-8 @min-[620px]/pane:grid-cols-2 @min-[960px]/pane:grid-cols-3'
+export const BASIS_ROW =
+  '-mx-2 grid grid-cols-[52px_minmax(0,1fr)_78px] items-center gap-x-2.5 gap-y-1 rounded-chip px-2 pt-[5px] pb-1.5 text-left'
+
+/** An open interest row, shared by the pane and its skeleton. */
+export const OI_ROW =
+  '-mx-2 grid h-7 w-[calc(100%+16px)] grid-cols-[minmax(48px,auto)_minmax(0,1fr)_58px_54px] items-center gap-2.5 rounded-pick px-2 text-left'
+
 /**
- * Basis Monitor, mid-flight.
- *
- * Same row height, same four fixed columns, same centred zero line: the bar
- * track and its tick are REAL, because they are furniture rather than data and
- * drawing them now is what stops the pane assembling itself in front of the
- * reader. Only the two prices and the bps figure are unknown, so only they
- * shimmer.
+ * Basis Monitor, mid-flight: the names are real, the bar and the three numbers
+ * are not known yet.
  */
 export function BasisMonitorSkeleton({
   rows = 10,
@@ -112,19 +121,17 @@ export function BasisMonitorSkeleton({
   bases: Array<string | null>
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className={BASIS_GRID}>
       {Array.from({ length: rows }, (_, index) => (
-        <div className="flex items-center gap-3 text-[11px]" key={index}>
-          <span className="w-12 shrink-0 truncate font-mono font-semibold text-muted-foreground">
+        <div className={BASIS_ROW} key={index}>
+          <span className="truncate font-display text-[13.5px] leading-none font-semibold tracking-[-0.02em] text-muted-foreground">
             {bases[index] ?? <Shimmer className="h-3 w-9" delayIndex={index} />}
           </span>
-          <Shimmer className="h-3 w-24 shrink-0" delayIndex={index} />
-          <Shimmer className="h-3 w-24 shrink-0" delayIndex={index} />
-          <span className="relative hidden h-1.5 min-w-0 flex-1 rounded-full bg-well @sm/pane:block">
-            <span className="absolute left-1/2 top-[-3px] h-3 w-px bg-(--pane-rule)" />
-          </span>
-          <span className="flex w-20 shrink-0 justify-end">
-            <Shimmer className="h-3 w-12" delayIndex={index} />
+          <Shimmer className="h-3 w-full rounded" delayIndex={index} />
+          <Shimmer className="ml-auto h-3 w-14" delayIndex={index} />
+          <span className="col-span-3 flex justify-between">
+            <Shimmer className="h-[11px] w-20" delayIndex={index} />
+            <Shimmer className="h-[11px] w-20" delayIndex={index} />
           </span>
         </div>
       ))}
@@ -149,25 +156,19 @@ export function OpenInterestSkeleton({
   return (
     <div>
       {Array.from({ length: rows }, (_, index) => (
-        <div className="px-1.5 py-2" key={index}>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-mono text-[11px] font-semibold text-muted-foreground">
-              {bases[index] ?? (
-                <Shimmer className="h-3 w-10" delayIndex={index} />
-              )}
-            </span>
-            <Shimmer className="h-3 w-14 shrink-0" delayIndex={index} />
-          </div>
-          <div className="mt-1.5 flex items-center gap-2">
-            <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-well">
-              <Shimmer
-                className="h-full rounded-full"
-                delayIndex={index}
-                style={{ width: `${100 - index * 14}%` }}
-              />
-            </span>
-            <Shimmer className="h-3 w-10 shrink-0" delayIndex={index} />
-          </div>
+        <div className={OI_ROW} key={index}>
+          <span className="truncate font-display text-[13.5px] font-semibold tracking-[-0.02em] text-muted-foreground">
+            {bases[index] ?? (
+              <Shimmer className="h-3 w-10" delayIndex={index} />
+            )}
+          </span>
+          <Shimmer
+            className="h-3.5 rounded-[3px]"
+            delayIndex={index}
+            style={{ width: `${100 - index * 14}%` }}
+          />
+          <Shimmer className="ml-auto h-3 w-12" delayIndex={index} />
+          <Shimmer className="ml-auto h-3 w-10" delayIndex={index} />
         </div>
       ))}
     </div>
@@ -175,26 +176,27 @@ export function OpenInterestSkeleton({
 }
 
 /**
- * Funding Extremes, mid-flight.
- *
- * The rail's rows are an icon, two lines of text and a rate, and the icon slot
- * shimmers rather than guessing a direction: this pane's whole point is which
- * way the carry runs, and a skeleton that guessed would flip half its rows.
+ * Funding Extremes, mid-flight: the name line, the 30-day track and the line
+ * under it, at the height the real row takes. The marker is left off the
+ * track: where it sits is the one thing this pane is about.
  */
 export function FundingExtremesSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <div>
       {Array.from({ length: rows }, (_, index) => (
-        <div className="flex items-center gap-2.5 px-1.5 py-2" key={index}>
+        <div className="pt-[9px] pb-2.5" key={index}>
+          <div className="flex items-center justify-between">
+            <Shimmer className="h-[17px] w-32" delayIndex={index} />
+            <Shimmer className="h-3.5 w-16" delayIndex={index} />
+          </div>
           <Shimmer
-            className="size-4 shrink-0 rounded-full"
+            className="mt-[11px] mb-[7px] h-1.5 w-full rounded-[3px]"
             delayIndex={index}
           />
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <Shimmer className="h-3 w-32" delayIndex={index} />
-            <Shimmer className="h-2.5 w-44 max-w-full" delayIndex={index} />
+          <div className="flex justify-between">
+            <Shimmer className="h-3 w-36" delayIndex={index} />
+            <Shimmer className="h-3 w-24" delayIndex={index} />
           </div>
-          <Shimmer className="h-3.5 w-14 shrink-0" delayIndex={index} />
         </div>
       ))}
     </div>

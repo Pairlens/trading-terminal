@@ -1,6 +1,5 @@
 {
   "basisMonitor": {
-    "subtitle": "Lo stesso asset sui due desk, affiancati",
     "spot": "spot {{price}}",
     "spotMissing": "nessun indice",
     "perp": "perp {{price}}",
@@ -364,7 +363,6 @@
     "subtitle": "Positivo = i long pagano gli short",
     "nextPayment": "Prossimo pagamento tra",
     "colSpread": "Spread",
-    "points": "{{value}} pp",
     "spreadHint": "Distanza tra l'exchange più caro e il più economico, in punti di finanziamento annualizzato",
     "sortBy": "Ordina per {{venue}}",
     "note": "Una cella apre quel contratto su quell'exchange. La colonna Spread è il cash-and-carry: long sul finanziamento più economico, short sul più caro.",
