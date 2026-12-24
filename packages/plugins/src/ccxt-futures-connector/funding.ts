@@ -53,6 +53,7 @@ import type {
 import type {
   CcxtFuturesExchangeLike,
   CcxtFuturesVenueConfig,
+  RatePrices,
 } from './futures-types'
 
 /** Funding rates are recomputed by the venue at most once a minute. */
@@ -236,11 +237,14 @@ export class CcxtFundingProvider {
     const hit = this.rates.get(key)
     if (hit && this.now() - hit.at < RATES_TTL_MS) return hit.value
 
-    const rows = await this.readRates(exchange, symbols, request.bases)
+    const [rows, prices] = await Promise.all([
+      this.readRates(exchange, symbols, request.bases),
+      this.ratePrices(exchange),
+    ])
     const overrides = await this.fundingIntervals(exchange)
     const entries: Array<FundingRateEntry> = []
     for (const row of rows) {
-      const entry = this.toRateEntry(exchange, row, overrides)
+      const entry = this.toRateEntry(exchange, row, overrides, prices)
       if (entry) entries.push(entry)
       if (entries.length >= limit) break
     }
@@ -286,6 +290,17 @@ export class CcxtFundingProvider {
     throw new Error(`${this.venue.displayName} publishes no funding rates`)
   }
 
+  /** See `ratePrices` on the venue config. A rate is worth having without them. */
+  private async ratePrices(
+    exchange: CcxtFuturesExchangeLike,
+  ): Promise<Map<string, RatePrices>> {
+    try {
+      return (await this.venue.ratePrices?.(exchange)) ?? new Map()
+    } catch {
+      return new Map()
+    }
+  }
+
   /**
    * Per-contract funding periods, where the venue publishes a table of them.
    *
@@ -327,6 +342,7 @@ export class CcxtFundingProvider {
     exchange: CcxtFuturesExchangeLike,
     row: Record<string, unknown>,
     overrides: Map<string, number>,
+    prices: Map<string, RatePrices>,
   ): FundingRateEntry | null {
     const symbol = str(row['symbol'])
     const rate = num(row['fundingRate'])
@@ -336,6 +352,10 @@ export class CcxtFundingProvider {
     // rendered: Kraken's ticker feed carries its index and reference series,
     // which have a funding-shaped payload and no contract behind them.
     if (market && market['swap'] !== true) return null
+    // Nor one the markets table does not have: nothing here could open it, and
+    // asking the venue about it by name throws. OKX answers its funding call
+    // with contracts of kinds that never make it into the table.
+    if (!market && hasMarkets(exchange)) return null
 
     const pair = fromFuturesSymbol(symbol)
     const [base = '', quote = ''] = pair.split('-')
@@ -349,8 +369,11 @@ export class CcxtFundingProvider {
       intervalHours: declared ?? this.defaultIntervalHours(),
       intervalKnown: declared !== null && declared !== undefined,
       ...optNum('nextFundingMs', row['fundingTimestamp']),
-      ...optNum('markPrice', row['markPrice']),
-      ...optNum('indexPrice', row['indexPrice']),
+      ...optNum('markPrice', row['markPrice'] ?? prices.get(symbol)?.markPrice),
+      ...optNum(
+        'indexPrice',
+        row['indexPrice'] ?? prices.get(symbol)?.indexPrice,
+      ),
       ...optNum('predictedRate', row['nextFundingRate']),
       ...optNum('ts', row['timestamp']),
     }
@@ -366,7 +389,11 @@ export class CcxtFundingProvider {
     exchange: CcxtFuturesExchangeLike,
     request: OpenInterestRequest,
   ): Promise<OpenInterestResponse> {
-    const symbols = request.pairs.slice(0, MAX_OI_SYMBOLS).map(toFuturesSymbol)
+    // One contract the venue does not have would take the whole answer down.
+    const symbols = request.pairs
+      .map(toFuturesSymbol)
+      .filter((symbol) => !hasMarkets(exchange) || marketOf(exchange, symbol))
+      .slice(0, MAX_OI_SYMBOLS)
     const key = `${request.history ? 'h' : 'c'}:${symbols.slice().sort().join(',')}`
     const hit = this.openInterest.get(key)
     if (hit && this.now() - hit.at < OI_TTL_MS) return hit.value
@@ -765,6 +792,10 @@ function marketOf(
   return market && typeof market === 'object'
     ? (market as Record<string, unknown>)
     : null
+}
+
+function hasMarkets(exchange: CcxtFuturesExchangeLike): boolean {
+  return Object.keys(exchange.markets ?? {}).length > 0
 }
 
 function clamp(

@@ -75,6 +75,7 @@ import type { OrderReceiptData } from '@/components/terminal/ticket/order-receip
 import type { WalletChain } from '@pairlens/market-engine/adapter'
 import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
+import { useTradeElsewhere } from '@/hooks/use-trade-elsewhere'
 import { track } from '@/lib/analytics-events'
 import { haptic } from '@/lib/haptics'
 import { binarySideOf } from '@/lib/predictions/event-labels'
@@ -1638,6 +1639,7 @@ export default memo(function MobileTradePanel() {
             chain={walletChain}
             market={focusedVenue}
             onConnect={openConnect}
+            pairKey={focusedPair}
             prediction={isPrediction}
             readOnly={!marketInfo?.capabilities.includes('trade')}
             venueLabel={venueLabel}
@@ -1720,6 +1722,7 @@ function ConnectNotice({
   market,
   venueLabel,
   chain,
+  pairKey,
   prediction,
   readOnly,
   onConnect,
@@ -1728,6 +1731,7 @@ function ConnectNotice({
   /** Venue name, or the CHAIN name for a swap venue. */
   venueLabel: string
   chain?: WalletChain
+  pairKey: string
   /** Polymarket takes an Ethereum wallet and settles on Polygon. */
   prediction: boolean
   readOnly: boolean
@@ -1735,27 +1739,37 @@ function ConnectNotice({
 }) {
   const { t } = useTranslation()
   const [securityOpen, setSecurityOpen] = useState(false)
+  const { pushOverlay, setFocusedVenue } = useMobileActions()
+  // Empty for a wallet: a token is on its chain and nowhere else.
+  const { all: elsewhere, ready } = useTradeElsewhere(market, pairKey)
   const wallet = chain != null
   const title = readOnly
     ? venueLabel
-    : wallet
-      ? prediction
-        ? t('terminal.wallet.connectHintWalletAny')
-        : t('terminal.wallet.connectHintWallet', { chain: venueLabel })
-      : t('terminal.wallet.connectHintAccount', { venue: venueLabel })
+    : ready
+      ? t('terminal.wallet.tradeOnOrConnect', {
+          other: ready.label,
+          venue: venueLabel,
+        })
+      : wallet
+        ? prediction
+          ? t('terminal.wallet.connectHintWalletAny')
+          : t('terminal.wallet.connectHintWallet', { chain: venueLabel })
+        : t('terminal.wallet.connectHintAccount', { venue: venueLabel })
 
   return (
     <section className="flex flex-1 flex-col justify-end pt-6 pb-4">
       <div className="pl-connect-tiles">
         <NoticeTiles
-          a={venueTile(market, chain)}
+          a={venueTile(ready?.value ?? market, chain)}
           b={
             readOnly
               ? { fill: 'bg-raised text-foreground', icon: Shield }
-              : {
-                  fill: 'bg-(--section-accounts)',
-                  icon: wallet ? Plus : KeyRound,
-                }
+              : ready
+                ? venueTile(market)
+                : {
+                    fill: 'bg-(--section-accounts)',
+                    icon: wallet ? Plus : KeyRound,
+                  }
           }
         />
       </div>
@@ -1767,25 +1781,62 @@ function ConnectNotice({
       >
         {title}
       </h2>
-      <p className="mt-3 text-[15px] leading-[1.45] text-quiet">
-        {readOnly
-          ? t('terminal.wallet.gateNoTrading')
-          : wallet
-            ? t('mobile.trade.connectBodyWallet')
-            : t('mobile.trade.connectBody')}
-      </p>
+      {ready ? null : (
+        <p className="mt-3 text-[15px] leading-[1.45] text-quiet">
+          {readOnly
+            ? t('terminal.wallet.gateNoTrading')
+            : wallet
+              ? t('mobile.trade.connectBodyWallet')
+              : t('mobile.trade.connectBody')}
+        </p>
+      )}
       {readOnly ? null : (
         <>
-          <BigButton className="mt-5" onClick={onConnect} tone="solid">
-            {wallet ? (
-              <Wallet aria-hidden className="size-5" />
-            ) : (
-              <KeyRound aria-hidden className="size-5" />
-            )}
-            {wallet
-              ? t('terminal.wallet.connectWallet')
-              : t('terminal.wallet.connectAccount')}
-          </BigButton>
+          {ready ? (
+            <BigButton
+              className="mt-5"
+              onClick={() => {
+                track('venue_alternative_taken', {
+                  status: 'listed',
+                  venue: ready.value,
+                })
+                setFocusedVenue(ready.value)
+              }}
+              tone="solid"
+            >
+              {t('terminal.wallet.tradeOn', { venue: ready.label })}
+            </BigButton>
+          ) : (
+            <BigButton className="mt-5" onClick={onConnect} tone="solid">
+              {wallet ? (
+                <Wallet aria-hidden className="size-5" />
+              ) : (
+                <KeyRound aria-hidden className="size-5" />
+              )}
+              {wallet
+                ? t('terminal.wallet.connectWallet')
+                : t('terminal.wallet.connectAccount')}
+            </BigButton>
+          )}
+          {elsewhere.length > 0 ? (
+            <div className="mt-2 flex gap-2">
+              {ready ? (
+                <BigButton className="px-3 text-base" onClick={onConnect}>
+                  {t('layout.paneCredentials.connectAction', {
+                    venue: venueLabel,
+                  })}
+                </BigButton>
+              ) : null}
+              {elsewhere.length > (ready ? 1 : 0) ? (
+                <BigButton
+                  className="px-3 text-base"
+                  onClick={() => pushOverlay({ kind: 'venuePicker' })}
+                >
+                  {t('terminal.wallet.anotherExchange')}
+                </BigButton>
+              ) : null}
+            </div>
+          ) : null}
           {/* The claim can be pressed: telling someone their keys are safe and
               giving them no way to ask how is the part that reads as a slogan. */}
           <button

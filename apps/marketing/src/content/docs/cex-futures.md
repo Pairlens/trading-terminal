@@ -161,7 +161,8 @@ with four panels:
 contract. Rates are shown annualised, because exchanges settle on different
 clocks (Kraken hourly, most others every eight hours) and their raw per-interval
 numbers are not comparable. Click a cell to open exactly the contract that quoted
-it.
+it. A wide panel stands several lists side by side, ranked across, so the top row
+is always the largest assets.
 
 Sorting stays on asset ranking until you click an exchange column, deliberately:
 sorting by rate just puts whichever illiquid contract printed an outlier at the
@@ -179,7 +180,8 @@ a weaker move.
 
 It is deliberately not summed across exchanges. Pairlens only sees the venues you
 connected, so a "total" would mean one exchange's worth on a fresh install and
-five on a full one, under the same label.
+five on a full one, under the same label. In the browser OKX does not share its
+history, so with OKX alone the 24h change is left out. The desktop app has it.
 
 **Funding extremes.** The dearest and cheapest carry, with each rate ranked
 against that contract's own 30-day range. A perpetual that funds at 40% a year
@@ -209,6 +211,9 @@ Where an exchange's contract is a fraction of the asset, a line under the field
 tells you what your count is worth. KuCoin's Bitcoin contract is 0.001 BTC, so
 ten contracts is 0.01 BTC. Reading that as ten Bitcoin is a
 three-orders-of-magnitude mistake worth one line of text to prevent.
+
+The order book and the trades list need no such line. Their sizes are in the
+coin on every exchange, so you can compare one book with another.
 
 **A reduce-only toggle.** With it on, the exchange shrinks your open position and
 refuses to open the opposite side. This is what makes closing safe: a size larger

@@ -104,6 +104,57 @@ describe('parseFundingRequest', () => {
 })
 
 describe('funding rates', () => {
+  it('drops a contract the markets table does not have', async () => {
+    const provider = new CcxtFundingProvider(VENUE)
+    const exchange = fakeExchange(
+      { fetchFundingRates: true },
+      {
+        fetchFundingRates: async () => ({
+          a: rateRow('BTC/USDT:USDT'),
+          b: rateRow('BTC/USD:UM'),
+        }),
+      },
+      { 'BTC/USDT:USDT': PERP },
+    )
+    const { entries } = (await provider.handle(exchange, {
+      action: 'funding-rates',
+    })) as FundingSnapshotResponse
+    expect(entries.map((entry) => entry.pair)).toEqual(['BTC-USDT-USDT'])
+  })
+
+  it('takes mark and index from the venue where the rows carry none', async () => {
+    const venue: CcxtFuturesVenueConfig = {
+      ...VENUE,
+      ratePrices: async () =>
+        new Map([['BTC/USDT:USDT', { markPrice: 101, indexPrice: 100 }]]),
+    }
+    const row = rateRow('BTC/USDT:USDT', {
+      markPrice: undefined,
+      indexPrice: undefined,
+    })
+    const exchange = fakeExchange(
+      { fetchFundingRates: true },
+      { fetchFundingRates: async () => ({ a: row }) },
+    )
+    const read = async (config: CcxtFuturesVenueConfig) =>
+      (
+        (await new CcxtFundingProvider(config).handle(exchange, {
+          action: 'funding-rates',
+        })) as FundingSnapshotResponse
+      ).entries[0]
+    expect(await read(venue)).toMatchObject({ markPrice: 101, indexPrice: 100 })
+
+    // The rate still stands when they cannot be read.
+    const refused = await read({
+      ...venue,
+      ratePrices: async () => {
+        throw new Error('refused')
+      },
+    })
+    expect(refused.fundingRate).toBe(0.0001)
+    expect(refused.markPrice).toBeUndefined()
+  })
+
   it('annualises against the venue period when the row states none', async () => {
     const provider = new CcxtFundingProvider(VENUE)
     const exchange = fakeExchange(

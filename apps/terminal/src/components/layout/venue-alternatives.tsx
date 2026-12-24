@@ -152,7 +152,7 @@ export function VenueStatusMark({ status }: { status: VenueListingStatus }) {
   }
 }
 
-function venueStatusLabel(
+export function venueStatusLabel(
   t: (key: string, opts?: Record<string, string>) => string,
   status: VenueListingStatus,
   venue: string,

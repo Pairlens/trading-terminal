@@ -52,6 +52,11 @@ The **Trade** panel is the order ticket. Add it to any workspace, or use a
 preset that already has one. It follows your active pair and the account you
 choose above the chart, next to the price.
 
+With no account on that exchange, the ticket asks for one, and **Another
+exchange** lists every other exchange for the pair, each checked before you pick
+it. If you already have an account on one that lists the pair, the ticket leads
+with that one: **Trade on Kraken** moves the chart and the ticket there.
+
 **Buy and Sell.** Two tabs at the top. The whole ticket recolours, so you can
 never be in doubt which side you are on.
 

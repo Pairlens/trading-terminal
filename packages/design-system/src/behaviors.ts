@@ -415,8 +415,87 @@ export const links: Behavior = (element) => {
   }
 }
 
-/** How much faster the menu closes than it opens. */
-const CLOSING = 1.7
+/** How much faster something goes back than it came. */
+const GOING_BACK = -1.7
+
+/** Turns around every CSS animation in `element` whose name starts with `name`,
+ * from where it is, and says when they are all through. Under reduced motion
+ * there is nothing to play, and what they show is simply there or not. */
+const play = (element: Element, name: string, rate: number) =>
+  Promise.allSettled(
+    element.getAnimations({ subtree: true }).map((movement) => {
+      if (
+        !(movement instanceof CSSAnimation) ||
+        !movement.animationName.startsWith(name)
+      )
+        return
+      movement.playbackRate = rate
+      // Played back from its first moment, it would jump to its last one.
+      if (rate < 0 && !movement.currentTime) movement.cancel()
+      else movement.play()
+      return movement.finished
+    }),
+  )
+
+/** The star that a finger gave stays this long after it. */
+const STAR_MS = 1400
+
+/** The GitHub link. A star falls into the empty place next to the count while
+ * the pointer or the keyboard is on it, and leaves the way it came. A finger is
+ * never on a link without pressing it, so there it falls on the press. This only
+ * says when, in `data-star`: the movement is in frame.css. */
+export const star: Behavior = (element) => {
+  // The block behind the link moves with it, and it belongs to the list.
+  const all = element.closest('nav') ?? element
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const give = () => {
+    clearTimeout(timer)
+    if (element.dataset.star === 'in') return
+    element.dataset.star = 'in'
+    void play(all, 'pds-star', 1)
+  }
+  const back = async () => {
+    clearTimeout(timer)
+    if (element.dataset.star !== 'in') return
+    element.dataset.star = 'back'
+    await play(all, 'pds-star', GOING_BACK)
+    // The pointer may have come back on the way.
+    if (element.dataset.star === 'back') delete element.dataset.star
+  }
+
+  const enter = ({ pointerType }: PointerEvent) => {
+    if (pointerType !== 'touch') give()
+  }
+  const down = ({ pointerType }: PointerEvent) => {
+    if (pointerType === 'touch') give()
+  }
+  const leave = ({ pointerType }: PointerEvent) => {
+    if (pointerType !== 'touch') return void back()
+    clearTimeout(timer)
+    timer = setTimeout(back, STAR_MS)
+  }
+  const focus = () => {
+    if (element.matches(':focus-visible')) give()
+  }
+  element.addEventListener('pointerenter', enter)
+  element.addEventListener('pointerdown', down)
+  element.addEventListener('pointerleave', leave)
+  // It was a scroll, not a press.
+  element.addEventListener('pointercancel', back)
+  element.addEventListener('focus', focus)
+  element.addEventListener('blur', back)
+  return () => {
+    clearTimeout(timer)
+    delete element.dataset.star
+    element.removeEventListener('pointerenter', enter)
+    element.removeEventListener('pointerdown', down)
+    element.removeEventListener('pointerleave', leave)
+    element.removeEventListener('pointercancel', back)
+    element.removeEventListener('focus', focus)
+    element.removeEventListener('blur', back)
+  }
+}
 
 /** The header menu is a native <details>. This adds what those leave out: it
  * closes with the movement it opened with, played backwards, and Escape or
@@ -425,28 +504,26 @@ export const menu: Behavior = (element) => {
   const isOpen = () => element.hasAttribute('open')
   const isClosing = () => element.hasAttribute('data-closing')
 
-  // Turns around whatever is moving, from where it is. Under reduced motion
-  // there is nothing to play, and the menu is simply there or not.
-  const play = (rate: number) =>
-    (element.querySelector('nav')?.getAnimations({ subtree: true }) ?? []).map(
-      (movement) => {
-        movement.playbackRate = rate
-        movement.play()
-        return movement.finished
-      },
-    )
   const open = () => {
     element.removeAttribute('data-closing')
-    play(1)
+    void play(element, 'pds-menu', 1)
   }
   const close = async () => {
     if (!isOpen() || isClosing()) return
     element.setAttribute('data-closing', '')
-    await Promise.allSettled(play(-CLOSING))
+    await play(element, 'pds-menu', GOING_BACK)
     // Pressed again on the way: it is open.
     if (!isClosing()) return
     element.removeAttribute('open')
     element.removeAttribute('data-closing')
+  }
+  const follow = async (link: Element) => {
+    // GitHub takes a moment to come, and the star is seen to land first.
+    if (link.hasAttribute('data-star'))
+      await Promise.allSettled(
+        link.getAnimations({ subtree: true }).map(({ finished }) => finished),
+      )
+    await close()
   }
 
   const key = (event: KeyboardEvent) => {
@@ -456,16 +533,19 @@ export const menu: Behavior = (element) => {
   }
   const click = (event: Event) => {
     const target = event.target as Element
-    if (target.closest('a')) return void close()
+    const link = target.closest('a')
+    if (link) return void follow(link)
     if (!target.closest('summary') || !isOpen()) return
     // The browser would hide it at once.
     event.preventDefault()
     if (isClosing()) open()
     else void close()
   }
-  // A browser may keep the movement of a closed <details> where it ended.
+  // A browser may keep the movement of a closed <details> where it ended, and
+  // the star of the GitHub link stops on its way out.
   const toggle = () => {
     if (isOpen()) open()
+    else element.querySelector('[data-star]')?.removeAttribute('data-star')
   }
   document.addEventListener('keydown', key)
   element.addEventListener('click', click)
@@ -654,6 +734,7 @@ const BEHAVIORS = {
   copy,
   bar,
   links,
+  star,
   menu,
   logo,
 } as const

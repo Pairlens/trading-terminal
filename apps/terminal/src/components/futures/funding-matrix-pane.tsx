@@ -34,9 +34,9 @@
  * runs three columns to the desktop's five, and a single connected venue is
  * still a real state (a deployment can disable venues, a region can refuse
  * them). At any width the rules are the same: the missing venues get one quiet
- * line at the foot of the pane, the grid stops stretching (`gridMaxWidth`), and
- * the Spread column, which needs two quotes to mean anything, is not rendered
- * below two answering venues.
+ * line at the foot of the pane, the room their columns leave goes to more
+ * assets (`blockWidth`), and the Spread column, which needs two quotes to mean
+ * anything, is not rendered below two answering venues.
  */
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,6 +50,7 @@ import {
   FundingCountdown,
   FundingTimeLeft,
   NullGlyph,
+  VenueErrors,
   answeringVenues,
   joinVenueNames,
   perpVenueName,
@@ -69,11 +70,11 @@ import {
 } from './funding-skeletons'
 import type { InterestReading } from './funding-scanner'
 import type { FundingCell, FundingRow } from '@/lib/futures/funding-rows'
-import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
+import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { LeadNumber } from '@/components/panes/figures'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { fundingHistoryKey } from '@/hooks/use-funding-rates'
-import { useRoom } from '@/hooks/use-room'
+import { useFittingColumns, useRoom } from '@/hooks/use-room'
 import { formatCompactUsd } from '@/lib/format-price'
 import {
   primaryCell,
@@ -92,13 +93,15 @@ import {
  */
 const LEADING_ROWS = 20
 
-/** Widest a venue cell may grow to before the grid stops stretching, in px. */
-const MAX_CELL_PX = 220
+/** The least a venue's cell is worth in a board that stands beside another. */
+const MIN_CELL_PX = 104
 /** Fixed track widths of the roomy grid: asset, spread, open interest, gap. */
 const ASSET_COL_PX = 132
 const SPREAD_COL_PX = 150
 const INTEREST_COL_PX = 126
 const GRID_GAP_PX = 3
+/** Between two boards standing side by side. */
+const BLOCK_GAP_PX = 32
 
 /** Longest spread bar, in px. */
 const SPREAD_BAR_PX = 68
@@ -114,18 +117,21 @@ const GRID =
   'grid gap-[3px] grid-cols-[84px_repeat(var(--venues),minmax(56px,1fr))_var(--spread)] @min-[700px]/pane:grid-cols-[132px_repeat(var(--venues),minmax(0,1fr))_var(--spread-wide)_126px]'
 
 /**
- * A ceiling on the grid so two answering venues do not become two 400px cells.
- *
- * Capping the BLOCK rather than each track keeps the cells filling the space
- * they are given, up to the point where a wider cell stops being a denser
- * board and starts being a sparser one.
+ * What one board needs. With one or two venues answering that is a fraction of
+ * the panel, and the rest used to stay empty, so the assets go on in a second
+ * and a third board beside it, ranked across: BTC, ETH and BNB share a line.
  */
-function gridMaxWidth(venues: number, showSpread: boolean): string | undefined {
-  if (venues >= 4) return undefined
-  const tracks = ASSET_COL_PX + venues * MAX_CELL_PX + INTEREST_COL_PX
+function blockWidth(venues: number, showSpread: boolean): number {
+  const tracks = ASSET_COL_PX + venues * MIN_CELL_PX + INTEREST_COL_PX
   const spread = showSpread ? SPREAD_COL_PX : 0
-  const gaps = GRID_GAP_PX * (venues + (showSpread ? 2 : 1))
-  return `${tracks + spread + gaps}px`
+  return tracks + spread + GRID_GAP_PX * (venues + 2)
+}
+
+/** The rows one of several boards draws, with their place in the ranking. */
+function rowsOfBlock<T>(rows: Array<T>, block: number, blocks: number) {
+  return rows
+    .map((row, index) => ({ row, index }))
+    .filter(({ index }) => index % blocks === block)
 }
 
 export function FundingMatrixPane() {
@@ -152,6 +158,10 @@ export function FundingMatrixPane() {
   // placeholders under a header promising a carry trade, which is worse than
   // no column at all.
   const showSpread = columns.length >= 2
+  const [blocksRef, blocks] = useFittingColumns(
+    blockWidth(columns.length, showSpread),
+    BLOCK_GAP_PX,
+  )
   const ordered = useMemo(
     () => (sort ? sortRowsByVenue(rows, sort.market, sort.direction) : rows),
     [rows, sort],
@@ -238,7 +248,6 @@ export function FundingMatrixPane() {
     '--venues': columns.length,
     '--spread': showSpread ? '64px' : '0px',
     '--spread-wide': showSpread ? `${SPREAD_COL_PX}px` : '0px',
-    maxWidth: gridMaxWidth(columns.length, showSpread),
   } as React.CSSProperties
 
   return (
@@ -298,19 +307,9 @@ export function FundingMatrixPane() {
         </div>
       )}
 
-      {errors.length > 0 && (
-        <div className="mb-2 flex shrink-0 flex-col gap-1.5">
-          {errors.map((failure) => (
-            <PaneErrorBanner
-              key={`err:${failure.market}`}
-              message={failure.error ?? ''}
-              venue={failure.label}
-            />
-          ))}
-        </div>
-      )}
+      <VenueErrors errors={errors} />
 
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1 overflow-auto" ref={blocksRef}>
         {columns.length === 0 ? (
           <p className="py-6 text-center text-xs text-muted-foreground">
             {t('fundingMatrix.noRows')}
@@ -318,90 +317,111 @@ export function FundingMatrixPane() {
         ) : (
           <div
             aria-busy={ghosting || undefined}
-            className={GRID}
-            style={gridStyle}
+            className="flex items-start"
+            style={{ gap: BLOCK_GAP_PX }}
           >
-            <span className={HEAD}>{t('fundingMatrix.colPerp')}</span>
-            {columns.map((column) => (
-              <VenueHeader
-                icon={icons.get(column.market)}
-                key={column.market}
-                label={perpVenueName(column.label)}
-                onSort={() =>
-                  setSort((prev) =>
-                    prev?.market === column.market
-                      ? prev.direction === 'desc'
-                        ? { market: column.market, direction: 'asc' }
-                        : null
-                      : { market: column.market, direction: 'desc' },
-                  )
-                }
-                pending={column.pending}
-                sorted={sort?.market === column.market ? sort.direction : null}
-              />
-            ))}
-            <span
-              className={cn(HEAD, 'justify-end overflow-hidden')}
-              title={t('fundingMatrix.spreadHint')}
-            >
-              {showSpread && t('fundingMatrix.colSpread')}
-            </span>
-            <span
-              className={cn(
-                HEAD,
-                'hidden justify-end pl-2 text-right whitespace-nowrap @min-[700px]/pane:flex',
-              )}
-            >
-              <span className="truncate">
-                {interestVenue
-                  ? t('fundingMatrix.colInterestVenue', {
-                      venue: interestVenue,
-                    })
-                  : t('fundingMatrix.colInterest')}
-              </span>
-            </span>
-
-            {ghosting && <SkeletonStatus label={t('funding.loading')} />}
-            {ghosting
-              ? ghostBases.map((base, index) => (
-                  <GhostRow
-                    base={base}
-                    columns={columns.length}
-                    index={index}
-                    key={base ?? `ghost:${index}`}
-                    logoUrl={
-                      base ? (topCoins.get(base)?.logoUrl ?? null) : null
+            {Array.from({ length: blocks }, (_, block) => (
+              <div
+                className={cn(GRID, 'min-w-0 flex-1')}
+                key={block}
+                style={gridStyle}
+              >
+                <span className={HEAD}>{t('fundingMatrix.colPerp')}</span>
+                {columns.map((column) => (
+                  <VenueHeader
+                    icon={icons.get(column.market)}
+                    key={column.market}
+                    label={perpVenueName(column.label)}
+                    onSort={() =>
+                      setSort((prev) =>
+                        prev?.market === column.market
+                          ? prev.direction === 'desc'
+                            ? { market: column.market, direction: 'asc' }
+                            : null
+                          : { market: column.market, direction: 'desc' },
+                      )
                     }
-                    showSpread={showSpread}
+                    pending={column.pending}
+                    sorted={
+                      sort?.market === column.market ? sort.direction : null
+                    }
                   />
-                ))
-              : ordered.map((row, index) => {
-                  const priced = interestCells.get(row.base)
-                  return (
-                    <MatrixRow
-                      columns={columns}
-                      interest={
-                        priced
-                          ? (readings.get(
-                              fundingHistoryKey(priced.market, priced.pair),
-                            ) ?? null)
-                          : null
-                      }
-                      interestPending={interestPending && priced !== undefined}
-                      key={row.base}
-                      logoUrl={topCoins.get(row.base)?.logoUrl ?? null}
-                      onOpen={openContract}
-                      pendingMarkets={pendingMarkets}
-                      row={row}
-                      showSpread={showSpread}
-                      // A venue that is still out leaves a placeholder in EVERY
-                      // row a venue-wide sweep produced, which is hundreds of
-                      // them in a scroller a dozen rows tall.
-                      still={index >= SWEPT_ROWS}
-                      widest={widest}
-                    />
-                  )
-                })}
+                ))}
+                <span
+                  className={cn(HEAD, 'justify-end overflow-hidden')}
+                  title={t('fundingMatrix.spreadHint')}
+                >
+                  {showSpread && t('fundingMatrix.colSpread')}
+                </span>
+                <span
+                  className={cn(
+                    HEAD,
+                    'hidden justify-end pl-2 text-right whitespace-nowrap @min-[700px]/pane:flex',
+                  )}
+                >
+                  <span className="truncate">
+                    {interestVenue
+                      ? t('fundingMatrix.colInterestVenue', {
+                          venue: interestVenue,
+                        })
+                      : t('fundingMatrix.colInterest')}
+                  </span>
+                </span>
+
+                {ghosting && block === 0 && (
+                  <SkeletonStatus label={t('funding.loading')} />
+                )}
+                {ghosting
+                  ? rowsOfBlock(ghostBases, block, blocks).map(
+                      ({ row: base, index }) => (
+                        <GhostRow
+                          base={base}
+                          columns={columns.length}
+                          index={index}
+                          key={base ?? `ghost:${index}`}
+                          logoUrl={
+                            base ? (topCoins.get(base)?.logoUrl ?? null) : null
+                          }
+                          showSpread={showSpread}
+                        />
+                      ),
+                    )
+                  : rowsOfBlock(ordered, block, blocks).map(
+                      ({ row, index }) => {
+                        const priced = interestCells.get(row.base)
+                        return (
+                          <MatrixRow
+                            columns={columns}
+                            interest={
+                              priced
+                                ? (readings.get(
+                                    fundingHistoryKey(
+                                      priced.market,
+                                      priced.pair,
+                                    ),
+                                  ) ?? null)
+                                : null
+                            }
+                            interestPending={
+                              interestPending && priced !== undefined
+                            }
+                            key={row.base}
+                            logoUrl={topCoins.get(row.base)?.logoUrl ?? null}
+                            onOpen={openContract}
+                            pendingMarkets={pendingMarkets}
+                            row={row}
+                            showSpread={showSpread}
+                            // A venue that is still out leaves a placeholder in EVERY
+                            // row a venue-wide sweep produced, which is hundreds of
+                            // them in a scroller a dozen rows tall.
+                            still={index >= SWEPT_ROWS * blocks}
+                            widest={widest}
+                          />
+                        )
+                      },
+                    )}
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -421,12 +441,15 @@ export function FundingMatrixPane() {
         ) : (
           !roomy && <p>{t('fundingMatrix.subtitle')}</p>
         )}
-        <p
-          className="ml-auto hidden min-w-0 truncate @min-[900px]/pane:block"
-          title={t('fundingMatrix.note')}
-        >
-          {t('fundingMatrix.note')}
-        </p>
+        {/* It explains the Spread column, so it goes where that goes. */}
+        {showSpread && (
+          <p
+            className="ml-auto hidden min-w-0 truncate @min-[900px]/pane:block"
+            title={t('fundingMatrix.note')}
+          >
+            {t('fundingMatrix.note')}
+          </p>
+        )}
       </div>
     </div>
   )

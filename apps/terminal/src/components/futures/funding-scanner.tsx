@@ -44,8 +44,10 @@ import {
   useTopCoinsSnapshotState,
 } from '@/hooks/use-top-coins-snapshot'
 import { formatCountdown as formatDuration } from '@/components/equities/session-pieces'
+import { PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { openInterestValue } from '@/lib/futures/funding-math'
 import { buildFundingRows } from '@/lib/futures/funding-rows'
+import { isMachineText } from '@/lib/messages/machine-text'
 
 /**
  * Assets named to the venues that cannot sweep.
@@ -363,6 +365,39 @@ export function joinVenueNames(names: Array<string>, language: string): string {
     }
   }
   return names.join(', ')
+}
+
+/** One line for every venue that failed the same way, not one line each. */
+export function VenueErrors({
+  errors,
+}: {
+  errors: Array<Pick<FundingVenueResult, 'label' | 'error'>>
+}) {
+  const { i18n } = useTranslation()
+  if (errors.length === 0) return null
+
+  const groups = new Map<string, { venues: Array<string>; raw: string }>()
+  for (const { label, error } of errors) {
+    const message = error ?? ''
+    const key = isMachineText(message) ? '' : message
+    const group = groups.get(key)
+    groups.set(key, {
+      venues: [...(group?.venues ?? []), label],
+      raw: group ? `${group.raw}\n${message}` : message,
+    })
+  }
+
+  return (
+    <div className="mb-2 flex shrink-0 flex-col gap-1.5">
+      {[...groups].map(([key, { venues, raw }]) => (
+        <PaneErrorBanner
+          key={key}
+          message={key || raw}
+          venue={joinVenueNames(venues, i18n.language)}
+        />
+      ))}
+    </div>
+  )
 }
 
 /**

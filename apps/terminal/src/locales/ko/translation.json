@@ -340,7 +340,8 @@
     "close": "닫기",
     "showSecret": "보기",
     "hideSecret": "숨기기",
-    "copied": "복사됨"
+    "copied": "복사됨",
+    "venueSilent": "지금은 응답이 없습니다."
   },
   "legal": {
     "terms": "이용약관",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "<strong>{{name}}</strong>을(를) 삭제하시겠습니까? 워크스페이스와 저장된 모든 레이아웃 및 변수 데이터가 제거됩니다. 이 작업은 되돌릴 수 없습니다.",
     "deleteConfirm": "삭제",
     "create": {
-      "title": "새 워크스페이스",
-      "description": "페어 종속 패널을 위한 변수를 가진 커스텀 워크스페이스를 만드세요.",
-      "namePlaceholder": "내 워크스페이스"
+      "title": "나만의 보드",
+      "description": "워크스페이스는 원하는 패널을 원하는 자리에 놓아 직접 꾸미는 보드입니다. 매매 방식마다 하나씩 만들어 보세요.",
+      "namePlaceholder": "내 워크스페이스",
+      "startFrom": "시작할 보드",
+      "empty": "빈 보드",
+      "emptyNote": "모든 패널을 직접 추가합니다.",
+      "emptyDescription": "아직 아무것도 없습니다. 차트, 호가창, 뉴스 등 매매할 때 보는 것을 추가하고 마음에 들 때까지 옮겨 보세요.",
+      "allBoards": "준비된 보드 모두 보기",
+      "submit": "만들기"
     },
     "edit": {
       "title": "워크스페이스 편집",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "변수",
-      "emptyState": "변수가 없습니다. 변수를 추가해 패널을 다른 데이터 소스에 연결하세요.",
+      "emptyState": "아직 없습니다. 페어나 계정을 추가하면, 이를 따르는 모든 패널이 함께 바뀝니다.",
       "labelPlaceholder": "표시 이름",
       "typePair": "페어",
       "typeTimeframe": "시간 프레임",
@@ -1168,8 +1175,7 @@
       "newSub": "새 하위 폴더",
       "namePlaceholder": "폴더 이름"
     },
-    "createFirst": "첫 워크스페이스를 만드세요",
-    "emptyState": "아직 워크스페이스가 없습니다",
+    "emptyState": "내 보드가 여기에 모입니다",
     "descriptionLabel": "설명",
     "descriptionPlaceholder": "선택 사항: 짧은 설명",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "이 기기에 저장됩니다.",
       "copyName": "{{name}} 사본",
       "namePlaceholder": "내 워크스페이스"
-    }
+    },
+    "emptyStateText": "워크스페이스는 원하는 패널을 원하는 자리에 놓아 직접 꾸미는 보드입니다."
   },
   "signIn": {
     "checkingSession": "세션 확인 중...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "플러그인 스토어 열기"
     },
     "dropZone": {
-      "emptyHint": "여기에 패널을 드래그하세요",
       "addAsTab": "탭으로 추가",
       "splitTop": "위쪽 분할",
       "splitBottom": "아래쪽 분할",
@@ -2918,7 +2924,12 @@
       "cancel": "취소"
     },
     "resizeColumns": "열 너비",
-    "resizeRows": "패널 높이"
+    "resizeRows": "패널 높이",
+    "emptyBoard": {
+      "title": "첫 패널을 추가하세요",
+      "text": "하나를 고르면 보드를 가득 채웁니다. 다음 패널은 옆에, 원하는 자리에 놓으면 됩니다.",
+      "all": "모든 패널"
+    }
   },
   "watchlist": {
     "addTitle": "관심 목록에 추가",
@@ -3818,7 +3829,11 @@
       "groupExchange": "거래소 계정",
       "selectWalletTopBar": "차트 위에서 지갑 선택",
       "selectAccountTopBar": "차트 위에서 계정 선택",
-      "gateNoTrading": "시세 데이터 전용입니다. 여기서는 거래할 수 없습니다."
+      "gateNoTrading": "시세 데이터 전용입니다. 여기서는 거래할 수 없습니다.",
+      "tradeOn": "{{venue}}에서 거래",
+      "tradeOnOrConnect": "{{other}}에서 거래하거나 {{venue}}를 연결하세요",
+      "anotherExchange": "다른 거래소",
+      "yourAccount": "내 계정"
     },
     "trade": {
       "limitBuy": "지정가 매수",

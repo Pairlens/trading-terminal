@@ -24,11 +24,16 @@ import {
 
 import { useCreateWorkspaceDialogStore } from '@/stores/create-workspace-dialog-store'
 import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
+import { BUILTIN_WORKSPACE_TEMPLATES } from '@/lib/workspace-store/catalog'
+import { DeskDrawing } from '@/components/workspace-store/desk-drawing'
 import { CreateWorkspaceDialog } from '@/components/workspace/create-workspace-dialog'
 import { EditWorkspaceDialog } from '@/components/workspace/edit-workspace-dialog'
 import { WorkspaceTree } from '@/components/workspace/workspace-tree'
 import { ShareWorkspaceDialog } from '@/components/workspace-store/share-workspace-dialog'
 import { escapeHtml } from '@/lib/escape-html'
+
+/** The board drawn where the list is still empty, so the word has a picture. */
+const FIRST_BOARD = BUILTIN_WORKSPACE_TEMPLATES[1]
 
 export function WorkspaceTreeSidebar() {
   const { t } = useTranslation()
@@ -150,27 +155,33 @@ export function WorkspaceTreeSidebar() {
       </header>
       <SidebarContent>
         {workspaces.length === 0 && folders.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
-            <p className="text-xs text-muted-foreground">
-              {t('workspace.emptyState', 'No workspaces yet')}
+          <div className="flex flex-col px-3 pt-2">
+            <div className="rounded-board bg-(--section-workspaces) p-3">
+              <DeskDrawing
+                layout={FIRST_BOARD.layout}
+                classes={FIRST_BOARD.facets.assetClasses}
+                seed={FIRST_BOARD.id}
+              />
+            </div>
+            <p className="mt-4 font-display text-[21px] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">
+              {t('workspace.emptyState')}
+            </p>
+            <p className="mt-2 text-[13px] leading-[1.4] text-pretty text-muted-foreground">
+              {t('workspace.emptyStateText')}
             </p>
             <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
+              className="mt-4 h-auto min-h-9 gap-1.5 py-2 whitespace-normal"
               onClick={() => setCreateOpen(true)}
             >
-              <Plus className="size-3.5" />
-              {t('workspace.createFirst', 'Create your first workspace')}
+              <Plus className="size-4" />
+              {t('nav.newWorkspace')}
             </Button>
             <Button
               variant="ghost"
-              size="sm"
-              className="gap-1.5"
+              className="mt-1 h-auto min-h-9 gap-1.5 py-2 whitespace-normal text-muted-foreground"
               onClick={() => void navigate({ to: '/workspace-store' })}
             >
-              <LayoutTemplate className="size-3.5" />
-              {t('workspaceStore.browseTemplates', 'Browse templates')}
+              {t('workspaceStore.browseTemplates')}
             </Button>
           </div>
         ) : (

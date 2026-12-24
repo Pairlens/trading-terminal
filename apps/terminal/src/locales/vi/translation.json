@@ -340,7 +340,8 @@
     "close": "Đóng",
     "showSecret": "Hiện",
     "hideSecret": "Ẩn",
-    "copied": "Đã sao chép"
+    "copied": "Đã sao chép",
+    "venueSilent": "Hiện không phản hồi."
   },
   "legal": {
     "terms": "Điều khoản và Điều kiện",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "Bạn có chắc muốn xóa <strong>{{name}}</strong>? Thao tác này sẽ xóa không gian làm việc cùng toàn bộ bố cục và dữ liệu biến đã lưu. Không thể hoàn tác.",
     "deleteConfirm": "Xóa",
     "create": {
-      "title": "Không gian làm việc mới",
-      "description": "Tạo không gian làm việc tùy chỉnh với biến cho các panel phụ thuộc cặp giao dịch.",
-      "namePlaceholder": "Không gian làm việc của tôi"
+      "title": "Bảng của riêng bạn",
+      "description": "Không gian làm việc là một bảng do bạn tự sắp xếp: panel nào bạn muốn, đặt ở đâu tùy bạn. Hãy tạo một bảng cho mỗi cách giao dịch.",
+      "namePlaceholder": "Không gian làm việc của tôi",
+      "startFrom": "Bắt đầu từ",
+      "empty": "Bảng trống",
+      "emptyNote": "Bạn tự thêm từng panel.",
+      "emptyDescription": "Chưa có gì trên đó. Thêm biểu đồ, sổ lệnh, tin tức, bất cứ thứ gì bạn xem khi giao dịch, rồi di chuyển đến khi vừa ý.",
+      "allBoards": "Xem tất cả bảng có sẵn",
+      "submit": "Tạo không gian"
     },
     "edit": {
       "title": "Chỉnh sửa không gian làm việc",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Biến",
-      "emptyState": "Chưa có biến nào. Thêm biến để gắn panel với các nguồn dữ liệu khác nhau.",
+      "emptyState": "Chưa có. Thêm một cặp hoặc tài khoản tại đây, mọi panel theo nó sẽ đổi cùng lúc khi bạn đổi.",
       "labelPlaceholder": "Tên hiển thị",
       "typePair": "Cặp giao dịch",
       "typeTimeframe": "Khung thời gian",
@@ -1168,8 +1175,7 @@
       "newSub": "Thư mục con mới",
       "namePlaceholder": "Tên thư mục"
     },
-    "createFirst": "Tạo không gian làm việc đầu tiên của bạn",
-    "emptyState": "Chưa có không gian làm việc nào",
+    "emptyState": "Bảng của riêng bạn sẽ ở đây",
     "descriptionLabel": "Mô tả",
     "descriptionPlaceholder": "Mô tả ngắn (không bắt buộc)",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Lưu trên thiết bị này.",
       "copyName": "{{name}} (bản sao)",
       "namePlaceholder": "Không gian làm việc của tôi"
-    }
+    },
+    "emptyStateText": "Không gian làm việc là một bảng do bạn tự sắp xếp: panel nào bạn muốn, đặt ở đâu tùy bạn."
   },
   "signIn": {
     "checkingSession": "Đang kiểm tra phiên đăng nhập...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Mở Plugin Store"
     },
     "dropZone": {
-      "emptyHint": "Kéo một panel vào đây",
       "addAsTab": "Thêm dưới dạng tab",
       "splitTop": "Chia phía trên",
       "splitBottom": "Chia phía dưới",
@@ -2918,7 +2924,12 @@
       "cancel": "hủy"
     },
     "resizeColumns": "Độ rộng các cột",
-    "resizeRows": "Chiều cao các panel"
+    "resizeRows": "Chiều cao các panel",
+    "emptyBoard": {
+      "title": "Thêm panel đầu tiên",
+      "text": "Chọn một panel, nó sẽ lấp đầy bảng. Các panel sau nằm bên cạnh, ở chỗ bạn thả.",
+      "all": "Tất cả panel"
+    }
   },
   "watchlist": {
     "addTitle": "Thêm vào danh sách theo dõi",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Tài khoản sàn",
       "selectWalletTopBar": "Chọn ví ở phía trên biểu đồ",
       "selectAccountTopBar": "Chọn tài khoản ở phía trên biểu đồ",
-      "gateNoTrading": "Chỉ có dữ liệu thị trường. Không thể giao dịch ở đây."
+      "gateNoTrading": "Chỉ có dữ liệu thị trường. Không thể giao dịch ở đây.",
+      "tradeOn": "Giao dịch trên {{venue}}",
+      "tradeOnOrConnect": "Giao dịch trên {{other}} hoặc kết nối {{venue}}",
+      "anotherExchange": "Sàn khác",
+      "yourAccount": "Tài khoản của bạn"
     },
     "trade": {
       "limitBuy": "Mua giới hạn",

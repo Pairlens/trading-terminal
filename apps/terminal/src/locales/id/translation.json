@@ -340,7 +340,8 @@
     "close": "Tutup",
     "showSecret": "Tampilkan",
     "hideSecret": "Sembunyikan",
-    "copied": "Tersalin"
+    "copied": "Tersalin",
+    "venueSilent": "Belum ada jawaban saat ini."
   },
   "legal": {
     "terms": "Syarat & Ketentuan",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "Yakin ingin menghapus <strong>{{name}}</strong>? Ini akan menghapus ruang kerja beserta semua tata letak dan data variabel yang tersimpan. Tindakan ini tidak dapat dibatalkan.",
     "deleteConfirm": "Hapus",
     "create": {
-      "title": "Ruang Kerja Baru",
-      "description": "Buat ruang kerja kustom dengan variabel untuk panel yang bergantung pada pair.",
-      "namePlaceholder": "Ruang Kerja Saya"
+      "title": "Papan milik Anda sendiri",
+      "description": "Ruang kerja adalah papan yang Anda susun sendiri: panel yang Anda mau, di tempat yang Anda mau. Buat satu untuk tiap cara Anda trading.",
+      "namePlaceholder": "Ruang Kerja Saya",
+      "startFrom": "Mulai dari",
+      "empty": "Papan kosong",
+      "emptyNote": "Anda tambahkan tiap panel sendiri.",
+      "emptyDescription": "Belum ada isinya. Tambahkan chart, order book, berita, apa pun yang Anda lihat saat trading, lalu geser sampai pas.",
+      "allBoards": "Lihat semua papan siap pakai",
+      "submit": "Buat ruang kerja"
     },
     "edit": {
       "title": "Edit Ruang Kerja",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Variabel",
-      "emptyState": "Tidak ada variabel. Tambahkan variabel untuk mengikat panel ke sumber data yang berbeda.",
+      "emptyState": "Belum ada. Tambahkan pair atau akun di sini, dan semua panel yang mengikutinya ikut berganti saat Anda menggantinya.",
       "labelPlaceholder": "Nama Tampilan",
       "typePair": "Pair",
       "typeTimeframe": "Timeframe",
@@ -1168,8 +1175,7 @@
       "newSub": "Subfolder Baru",
       "namePlaceholder": "Nama folder"
     },
-    "createFirst": "Buat ruang kerja pertama Anda",
-    "emptyState": "Belum ada ruang kerja",
+    "emptyState": "Papan Anda sendiri akan ada di sini",
     "descriptionLabel": "Deskripsi",
     "descriptionPlaceholder": "Deskripsi singkat opsional",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Disimpan di perangkat ini.",
       "copyName": "{{name}} (salinan)",
       "namePlaceholder": "Ruang Kerja Saya"
-    }
+    },
+    "emptyStateText": "Ruang kerja adalah papan yang Anda susun sendiri: panel yang Anda mau, di tempat yang Anda mau."
   },
   "signIn": {
     "checkingSession": "Memeriksa sesi...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Buka Plugin Store"
     },
     "dropZone": {
-      "emptyHint": "Seret panel ke sini",
       "addAsTab": "Tambahkan sebagai tab",
       "splitTop": "Bagi atas",
       "splitBottom": "Bagi bawah",
@@ -2918,7 +2924,12 @@
       "cancel": "batal"
     },
     "resizeColumns": "Lebar kolom",
-    "resizeRows": "Tinggi panel"
+    "resizeRows": "Tinggi panel",
+    "emptyBoard": {
+      "title": "Tambahkan panel pertama Anda",
+      "text": "Pilih satu dan ia mengisi seluruh papan. Berikutnya ada di sampingnya, di tempat Anda melepasnya.",
+      "all": "Semua panel"
+    }
   },
   "watchlist": {
     "addTitle": "Tambah ke daftar pantauan",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Akun bursa",
       "selectWalletTopBar": "Pilih wallet di atas chart",
       "selectAccountTopBar": "Pilih akun di atas chart",
-      "gateNoTrading": "Hanya data pasar. Tidak bisa berdagang di sini."
+      "gateNoTrading": "Hanya data pasar. Tidak bisa berdagang di sini.",
+      "tradeOn": "Trading di {{venue}}",
+      "tradeOnOrConnect": "Trading di {{other}} atau hubungkan {{venue}}",
+      "anotherExchange": "Bursa lain",
+      "yourAccount": "Akun Anda"
     },
     "trade": {
       "limitBuy": "Beli limit",
