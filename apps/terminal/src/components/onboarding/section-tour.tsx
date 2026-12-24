@@ -1,179 +1,282 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { Suspense, useCallback, useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
-import { Button } from '@pairlens/ui/components/ui/button'
 
 import { SECTION_TOURS } from './section-tours'
-import { useSectionTour } from './use-section-tour'
+import { placeTip } from './tip-place'
+import { setTipOnScreen, useSectionTour } from './use-section-tour'
+import type { KeyboardEvent } from 'react'
 import type { SectionTourId } from './section-tours'
-import { lazyChunk } from '@/lib/lazy-chunk'
+import type { Box, Corner } from './tip-place'
+import { sectionFill } from '@/components/chrome/rail-chrome'
+import { useTradedClass } from '@/components/chrome/use-traded-class'
+import './section-tour.css'
 
-// Remotion (player + scenes) loads on demand — tours only appear on a
-// section's first open, so the boot bundle never pays for it.
-const TourMedia = lazyChunk(() => import('./spotlight-tour/tour-media'))
+/** How long a page gets to draw the part a tip points at. */
+const PATIENCE_MS = 1500
+const LEAVE_MS = 160
+/** Air between the part and the edge of the hole around it. */
+const AIR = 6
+
+const SHARP: Record<Corner, string> = {
+  tl: 'rounded-tl-[7px]',
+  tr: 'rounded-tr-[7px]',
+  bl: 'rounded-bl-[7px]',
+  br: 'rounded-br-[7px]',
+}
+const ORIGIN: Record<Corner, string> = {
+  tl: '0% 0%',
+  tr: '100% 0%',
+  bl: '0% 100%',
+  br: '100% 100%',
+}
+
+function find(selectors: Array<string>): HTMLElement | null {
+  for (const selector of selectors) {
+    for (const el of document.querySelectorAll<HTMLElement>(selector)) {
+      if (el.offsetWidth > 0 && el.offsetHeight > 0) return el
+    }
+  }
+  return null
+}
+
+/** The part on screen, with some air, cut off where the window ends. */
+function boxOf(el: HTMLElement): Box {
+  const r = el.getBoundingClientRect()
+  const x = Math.max(4, r.left - AIR)
+  const y = Math.max(4, r.top - AIR)
+  return {
+    x: Math.round(x),
+    y: Math.round(y),
+    w: Math.round(Math.min(window.innerWidth - 4, r.right + AIR) - x),
+    h: Math.round(Math.min(window.innerHeight - 4, r.bottom + AIR) - y),
+  }
+}
+
+const same = (a: Box | null, b: Box | null) =>
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    a.x === b.x &&
+    a.y === b.y &&
+    a.w === b.w &&
+    a.h === b.h)
 
 /**
- * First-open showcase for a section, styled after the Spotlight onboarding:
- * mono eyebrow + serif heading over a looping Remotion scene that animates
- * what the page can do. Entirely optional — backdrop click, Esc, and "Got it"
- * all dismiss it; "Don't show section tips" opts out globally. Renders
- * nothing once seen (or if the welcome onboarding hasn't finished).
+ * First open of a section: a tip in the section's colour that points at the
+ * real part of the page it talks about, with the rest dimmed.
+ *
+ * Entirely optional. A press outside, Escape and "Got it" all dismiss it, and
+ * "Don't show section tips" opts out of all of them. Renders nothing once
+ * seen, or while the first question of a new profile is still open.
  */
 export function SectionTour({ sectionId }: { sectionId: SectionTourId }) {
-  const { t } = useTranslation()
   const { showTour, completeTour, skipAll } = useSectionTour(sectionId)
-  const reduceMotion = useReducedMotion() ?? false
-  const [stepIndex, setStepIndex] = useState(0)
-  const tour = SECTION_TOURS[sectionId]
+  if (!showTour) return null
+  return (
+    <Tips sectionId={sectionId} onDone={completeTour} onSkipAll={skipAll} />
+  )
+}
 
-  const dismiss = useCallback(() => completeTour(), [completeTour])
+function Tips({
+  sectionId,
+  onDone,
+  onSkipAll,
+}: {
+  sectionId: SectionTourId
+  onDone: () => void
+  onSkipAll: () => void
+}) {
+  const { t } = useTranslation()
+  const tour = SECTION_TOURS[sectionId]
+  const tradedClass = useTradedClass()
+  const [index, setIndex] = useState(0)
+  const [ready, setReady] = useState(false)
+  const [target, setTarget] = useState<Box | null>(null)
+  const [size, setSize] = useState({ w: 416, h: 340 })
+  const [leaving, setLeaving] = useState(false)
+  const card = useRef<HTMLElement>(null)
+  const next = useRef<HTMLButtonElement>(null)
+  const step = tour.steps[index]
+  const isLast = index === tour.steps.length - 1
+
+  // The page under it is live: panels load, the window is resized. So it
+  // looks where its part is on every frame, and only draws when it moved.
+  useEffect(() => {
+    let frame = 0
+    let scrolled = false
+    const since = performance.now()
+    const look = (now: number) => {
+      const el = find(step.at)
+      if (el && !scrolled) {
+        scrolled = true
+        el.scrollIntoView({ block: 'nearest' })
+      }
+      const box = el ? boxOf(el) : null
+      setTarget((was) => (same(was, box) ? was : box))
+      if (el || now - since > PATIENCE_MS) setReady(true)
+      frame = requestAnimationFrame(look)
+    }
+    frame = requestAnimationFrame(look)
+    return () => cancelAnimationFrame(frame)
+  }, [step])
+
+  // Before paint, so it never shows in the wrong place first.
+  useLayoutEffect(() => {
+    const el = card.current
+    if (!el) return
+    setSize((was) =>
+      was.w === el.offsetWidth && was.h === el.offsetHeight
+        ? was
+        : { w: el.offsetWidth, h: el.offsetHeight },
+    )
+  })
 
   useEffect(() => {
-    if (!showTour) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dismiss()
+    setTipOnScreen(true)
+    return () => setTipOnScreen(false)
+  }, [])
+
+  const leave = useCallback((then: () => void) => {
+    setLeaving(true)
+    setTimeout(then, LEAVE_MS)
+  }, [])
+  const done = useCallback(() => leave(onDone), [leave, onDone])
+
+  useEffect(() => {
+    if (!ready) return
+    next.current?.focus({ preventScroll: true })
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.stopPropagation()
+      done()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [showTour, dismiss])
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [ready, index, done])
 
-  if (!showTour) return null
+  if (!ready) return null
 
-  const step = tour.steps[stepIndex]
-  const isLast = stepIndex === tour.steps.length - 1
+  /** Tab stays inside: the page behind it is dimmed and not in use. */
+  const hold = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return
+    const all = [...(card.current?.querySelectorAll('button') ?? [])]
+    const at = all.indexOf(document.activeElement as HTMLButtonElement)
+    const to = (at + (event.shiftKey ? -1 : 1) + all.length) % all.length
+    event.preventDefault()
+    all.at(to)?.focus()
+  }
 
-  return (
+  const at = placeTip(
+    target,
+    size,
+    { w: window.innerWidth, h: window.innerHeight },
+    step.inside,
+  )
+  const Icon = tour.icon
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={dismiss}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t(step.titleKey)}
+      className="section-tip fixed inset-0 z-[9998] overflow-hidden"
+      data-leaving={leaving ? '' : undefined}
+      onClick={done}
     >
-      <motion.div
-        initial={
-          reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }
+      <div
+        aria-hidden
+        className="section-tip-hole"
+        style={
+          target
+            ? {
+                left: target.x,
+                top: target.y,
+                width: target.w,
+                height: target.h,
+              }
+            : { left: '50%', top: '50%', width: 0, height: 0 }
         }
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[560px] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-[0_24px_60px_-34px_rgba(0,0,0,.85)]"
+      />
+      <section
+        aria-describedby="section-tip-text"
+        aria-labelledby="section-tip-title"
+        aria-modal="true"
+        className={cn(
+          'section-tip-card absolute flex w-[416px] max-w-[calc(100vw-24px)] flex-col rounded-[26px] px-[26px] pt-6 pb-5',
+          sectionFill(sectionId, tradedClass),
+          at.corner && SHARP[at.corner],
+        )}
+        key={step.titleKey}
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={hold}
+        ref={card}
+        role="dialog"
+        style={{
+          left: at.x,
+          top: at.y,
+          transformOrigin: at.corner ? ORIGIN[at.corner] : undefined,
+        }}
       >
-        {/* Media pane — looping Remotion scene */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border">
-          {/* Aurora accents behind the scene, echoing the onboarding page */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div
-              className="absolute -left-[10%] -top-[30%] h-[70%] w-[55%] rounded-full opacity-40 blur-[60px]"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--primary) 55%, transparent), transparent 68%)',
-              }}
-            />
-            <div
-              className="absolute -bottom-[35%] -right-[8%] h-[70%] w-[50%] rounded-full opacity-30 blur-[70px]"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 50%, oklch(60% .2 320 / .5), transparent 68%)',
-              }}
-            />
-          </div>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={step.scene}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              className="absolute inset-0"
-            >
-              <Suspense fallback={null}>
-                <TourMedia scene={step.scene} reduceMotion={reduceMotion} />
-              </Suspense>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* Copy + nav */}
-        <div className="flex flex-col items-center gap-2.5 px-7 pb-6 pt-5 text-center">
-          <div className="flex items-center gap-2">
-            <AiOrb size="18px" />
-            <span className="font-mono text-[11px] text-primary">
-              {t(tour.eyebrowKey)}
-            </span>
-          </div>
-
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={step.titleKey}
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col items-center gap-1.5"
-            >
-              <h2 className="text-balance font-display text-[24px] font-semibold leading-[1.12] tracking-[-0.02em]">
-                {t(step.titleKey)}
-              </h2>
-              <p className="max-w-[46ch] text-pretty text-[13.5px] leading-normal text-muted-foreground">
-                {t(step.descriptionKey)}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-
-          {tour.steps.length > 1 && (
-            <div className="mt-1 flex items-center gap-1.5">
-              {tour.steps.map((tourStep, i) => (
-                <button
-                  key={tourStep.titleKey}
-                  type="button"
-                  aria-label={`${i + 1} / ${tour.steps.length}`}
-                  onClick={() => setStepIndex(i)}
-                  className={cn(
-                    'size-[7px] cursor-pointer rounded-full transition-colors',
-                    i === stepIndex
-                      ? 'bg-primary'
-                      : 'bg-[color-mix(in_oklch,var(--muted-foreground)_38%,transparent)]',
-                  )}
-                />
-              ))}
-            </div>
-          )}
-
-          <div className="mt-1.5 flex items-center justify-center gap-2.5">
-            {stepIndex > 0 && (
-              <Button
-                variant="ghost"
-                onClick={() => setStepIndex(stepIndex - 1)}
-              >
-                {t('sectionTours.back')}
-              </Button>
-            )}
-            {isLast ? (
-              <Button size="lg" onClick={completeTour}>
-                {t('sectionTours.gotIt')}
-              </Button>
-            ) : (
-              <Button size="lg" onClick={() => setStepIndex(stepIndex + 1)}>
-                {t('sectionTours.next')}
-              </Button>
-            )}
-          </div>
-
+        <p className="flex items-center gap-2 text-[14.5px] font-semibold">
+          <Icon className="size-[18px]" strokeWidth={2.25} aria-hidden />
+          {t(tour.eyebrowKey)}
+        </p>
+        <h2
+          className="mt-10 font-display text-[42px] leading-[0.9] font-bold tracking-[-0.065em] text-balance"
+          id="section-tip-title"
+        >
+          {t(step.titleKey)}
+        </h2>
+        <p
+          className="mt-3 text-[15.5px] leading-[1.42] font-medium text-pretty"
+          id="section-tip-text"
+        >
+          {t(step.descriptionKey)}
+        </p>
+        <div className="mt-5 flex items-center gap-1">
           <button
+            className="h-[50px] cursor-pointer rounded-[14px] bg-ink px-[22px] font-display text-lg leading-none font-semibold tracking-[-0.035em] text-cream outline-hidden transition-[translate] duration-150 focus-visible:ring-4 focus-visible:ring-ink/40 active:translate-y-[3px]"
+            onClick={() => (isLast ? done() : setIndex(index + 1))}
+            ref={next}
             type="button"
-            onClick={skipAll}
-            className="mt-0.5 cursor-pointer text-center text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
-            {t('sectionTours.dontShowTips')}
+            {t(isLast ? 'sectionTours.gotIt' : 'sectionTours.next')}
           </button>
+          {index > 0 ? (
+            <button
+              className="h-[50px] cursor-pointer rounded-[14px] px-[18px] font-display text-lg leading-none font-semibold tracking-[-0.035em] outline-hidden transition-colors hover:bg-ink/10 focus-visible:ring-4 focus-visible:ring-ink/40"
+              onClick={() => setIndex(index - 1)}
+              type="button"
+            >
+              {t('sectionTours.back')}
+            </button>
+          ) : null}
+          {tour.steps.length > 1 ? (
+            <span className="ml-auto text-sm font-semibold tabular-nums">
+              {t('sectionTours.stepOf', {
+                step: index + 1,
+                total: tour.steps.length,
+              })}
+            </span>
+          ) : null}
         </div>
-      </motion.div>
-    </div>
+        <button
+          className="mt-3.5 cursor-pointer self-start rounded text-[13.5px] font-semibold underline underline-offset-4 outline-hidden hover:decoration-2 focus-visible:ring-4 focus-visible:ring-ink/40"
+          onClick={() => leave(onSkipAll)}
+          type="button"
+        >
+          {t('sectionTours.dontShowTips')}
+        </button>
+      </section>
+    </div>,
+    document.body,
   )
 }

@@ -50,7 +50,7 @@ export function StoreHero({
     : entries[0]?.manifest.id
 
   return (
-    <div className="@container flex h-[372px] gap-2.5">
+    <div className="@container flex h-[372px] gap-2.5" data-tip="plugin-hero">
       {entries.map((entry, i) => {
         const { manifest } = entry
         const on = manifest.id === open

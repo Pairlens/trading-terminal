@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Get started comes up from its corner, or from the tab bar on a phone. */
+@layer components {
+  .first-run-card {
+    animation: first-run-in 0.4s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  @keyframes first-run-in {
+    from {
+      translate: 0 60px;
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .first-run-card {
+      animation: none;
+    }
+  }
+}

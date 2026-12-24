@@ -100,7 +100,11 @@ export function StarterEmptyState({
         </header>
 
         {shelves.map((shelf, i) => (
-          <section key={shelf.label} className="flex flex-col gap-2.5">
+          <section
+            key={shelf.label}
+            className="flex flex-col gap-2.5"
+            data-tip={`shelf-${i}`}
+          >
             <div className="mt-2 ml-2.5 flex min-h-8 items-center gap-1">
               <h2 className="mr-auto font-display text-2xl leading-none font-semibold tracking-[-0.045em]">
                 {shelf.label}
@@ -124,7 +128,10 @@ export function StarterEmptyState({
           </section>
         ))}
 
-        <p className="mt-auto flex max-w-[980px] gap-2.5 px-2.5 pt-3 pb-1.5 text-[13px] leading-[1.45] text-pretty text-muted-foreground">
+        <p
+          data-tip="starter-note"
+          className="mt-auto flex max-w-[980px] gap-2.5 px-2.5 pt-3 pb-1.5 text-[13px] leading-[1.45] text-pretty text-muted-foreground"
+        >
           <Info className="mt-px size-[17px] shrink-0" />
           {footnote}
         </p>

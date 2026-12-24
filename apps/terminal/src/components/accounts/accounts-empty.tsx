@@ -36,7 +36,10 @@ export function AccountsEmpty({ doors }: { doors: Array<AccountDoor> }) {
         </p>
       </header>
 
-      <div className="grid flex-1 auto-rows-fr gap-2.5 min-[1000px]:max-h-[620px] min-[1000px]:min-h-[432px] min-[1000px]:grid-flow-col min-[1000px]:auto-cols-fr">
+      <div
+        data-tip="account-kinds"
+        className="grid flex-1 auto-rows-fr gap-2.5 min-[1000px]:max-h-[620px] min-[1000px]:min-h-[432px] min-[1000px]:grid-flow-col min-[1000px]:auto-cols-fr"
+      >
         {doors.map((door) => (
           <Door key={door.kind} door={door} />
         ))}

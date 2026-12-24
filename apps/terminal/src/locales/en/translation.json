@@ -217,40 +217,40 @@
       "eyebrow": "Markets",
       "intro": {
         "title": "Every market, one list",
-        "description": "Live prices for CEX, DEX and equities stream side by side. Search anything, sort by what's moving, and click a row to open its chart."
+        "description": "Crypto, stocks, perps, on-chain, predictions, memecoins and NFTs each have a tab at the top. Sort by what is moving, and press a row to open its chart."
       },
       "watchlist": {
         "title": "Star what matters",
-        "description": "Star a pair to pin it to your watchlists, and let the movers rail surface the biggest gainers and losers of the session."
+        "description": "Press the star on any market and it stays here, with its price and how its day is going."
       }
     },
     "charts": {
       "eyebrow": "Charts",
       "overview": {
         "title": "Candles straight from the venue",
-        "description": "Real-time candles stream directly from the exchange, no middleman. Switch timeframes, hover for exact values, and dig into price action."
+        "description": "Candles come directly from the exchange, with nothing in between. Change the timeframe, draw on it, or compare it with another market."
       },
       "signals": {
         "title": "Signals on every close",
-        "description": "Deterministic strategies read each candle as it closes and mark APPROVE, BLOCK and WATCH setups right on the chart."
+        "description": "When a candle closes, the built-in strategies read it and say what they see: the mood of the market, and a long or short setup with how sure they are."
       }
     },
     "notifications": {
       "eyebrow": "Alerts",
       "intro": {
         "title": "Alerts that watch for you",
-        "description": "Set a level and walk away. When price crosses it, Pairlens pings you in-app and on your desktop the moment it happens."
+        "description": "Pick one, set a level and get on with your day. When the price crosses it Pairlens tells you on the spot, as long as it is open."
       },
       "build": {
         "title": "Compose your own triggers",
-        "description": "Chain pairs, conditions and actions into precise rules (price levels, signal fires, percent moves) and decide exactly how you're notified."
+        "description": "A flow waits for something, checks what you ask it to check, and tells you where you want to hear it: here, on your desktop, on Telegram or on a webhook."
       }
     },
     "workflows": {
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automate the routine",
-        "description": "Wire triggers, conditions and actions into repeatable flows: a breakout signal can check volume, alert you, and journal the setup on its own."
+        "description": "A workflow hangs off an order. The moment the order fills, your take profits, stops and timed checks go out by themselves."
       },
       "runs": {
         "title": "Every run, on the record",
@@ -261,18 +261,18 @@
       "eyebrow": "Indicators & Strategies",
       "code": {
         "title": "Write indicators in real Python",
-        "description": "Script any indicator with real Python and NumPy. It compiles and runs locally as you type, with a live preview of every series."
+        "description": "Start from a template or from a blank page. Your Python runs on this device, and the chart next to it shows what it draws."
       },
       "chart": {
         "title": "Drop it on any chart",
-        "description": "Saved scripts show up under Custom in every chart's indicator picker. Add them to any pair as an overlay or sub-pane, inputs included."
+        "description": "Your scripts are in the Indicators list of every chart, next to the built-in ones, with their own settings."
       }
     },
     "accounts": {
       "eyebrow": "Accounts",
       "intro": {
         "title": "Connect your venues",
-        "description": "Link exchanges, wallets and brokers. API keys go straight into your OS keychain: stored on this device, never on our servers."
+        "description": "Exchanges, wallets and brokers. Your API keys are stored only on this device, never on our servers."
       },
       "balances": {
         "title": "One view of everything",
@@ -283,11 +283,11 @@
       "eyebrow": "Plugins",
       "intro": {
         "title": "Extend the terminal",
-        "description": "Market connectors, themes, signals and bots install from the Plugin Store in one click. Your terminal grows with you."
+        "description": "Exchanges, themes, AI providers and new panels are all plugins. Add one with a press, and remove what you do not use."
       },
       "sandbox": {
         "title": "Safe by default",
-        "description": "Third-party plugins run sandboxed with signed code and per-host network approval. You stay in control of what they touch."
+        "description": "A plugin from another developer runs in a closed box unless you give it full access, and shows what it wants to reach before you install it."
       }
     },
     "workspaces": {
@@ -308,11 +308,11 @@
       "eyebrow": "Bots",
       "strategy": {
         "title": "Backtest it, then let it trade",
-        "description": "A bot runs the same Python strategy you tested (same signals, same stops, the same code), so the tester's numbers describe what it will actually do."
+        "description": "A bot runs the same script you backtested, with the same signals and the same stops. Every new bot starts on paper, with no real money."
       },
       "running": {
         "title": "Your machine, your keys",
-        "description": "Bots run here, not on our servers, and your API keys never leave this computer. Keep it awake with Pairlens open, and switch any bot off the moment you want it to stop."
+        "description": "Bots run here, not on our servers. Pairlens has to stay open and the computer awake for them to trade, and you can switch any of them off at any moment."
       }
     },
     "scenes": {
@@ -350,7 +350,8 @@
       "runsOnYourMachine": "Runs on your machine: keep it awake",
       "botMeanReversion": "Mean Reversion",
       "chainWallet": "{{chain}} wallet"
-    }
+    },
+    "stepOf": "{{step}} of {{total}}"
   },
   "common": {
     "cancel": "Cancel",

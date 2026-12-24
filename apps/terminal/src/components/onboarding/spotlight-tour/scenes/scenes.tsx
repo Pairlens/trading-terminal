@@ -27,7 +27,26 @@ import {
 } from './primitives'
 
 import type { CSSProperties, FC, ReactNode } from 'react'
-import type { SectionTourSceneId } from '../../section-tours'
+
+export type SectionTourSceneId =
+  | 'pairs-discover'
+  | 'pairs-watchlist'
+  | 'charts-candles'
+  | 'charts-signals'
+  | 'alerts-trigger'
+  | 'alerts-compose'
+  | 'workflows-graph'
+  | 'workflows-runs'
+  | 'indicators-code'
+  | 'indicators-chart'
+  | 'accounts-connect'
+  | 'accounts-balances'
+  | 'plugins-store'
+  | 'plugins-sandbox'
+  | 'workspaces-layout'
+  | 'store-templates'
+  | 'bots-strategy'
+  | 'bots-running'
 
 const mono: CSSProperties = {
   fontFamily: 'var(--font-mono), monospace',

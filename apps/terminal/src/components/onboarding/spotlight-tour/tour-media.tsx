@@ -8,7 +8,7 @@ import { Player } from '@remotion/player'
 
 import { SCENES } from './scenes/scenes'
 import { SCENE_FPS, SCENE_HEIGHT, SCENE_WIDTH } from './scenes/primitives'
-import type { SectionTourSceneId } from '../section-tours'
+import type { SectionTourSceneId } from './scenes/scenes'
 
 export default function TourMedia({
   scene,

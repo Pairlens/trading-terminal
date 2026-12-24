@@ -131,6 +131,7 @@ export const PaneBox = memo(function PaneBox({
     <section
       id={`pane-${pane.id}`}
       data-pane-id={pane.id}
+      data-pane-type={pane.type}
       data-in-cell={cell?.id}
       data-air={air ?? undefined}
       data-behind={behind && !air ? '' : undefined}

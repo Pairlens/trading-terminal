@@ -62,7 +62,10 @@ export function IntelligenceStrip({ scan }: IntelligenceStripProps) {
   const RegimeIcon = scan?.regime === 'trend' ? TrendingUp : Activity
 
   return (
-    <div className="mt-2 flex h-[30px] shrink-0 items-center gap-2 overflow-hidden text-[13px] whitespace-nowrap text-muted-foreground">
+    <div
+      data-tip="signals"
+      className="mt-2 flex h-[30px] shrink-0 items-center gap-2 overflow-hidden text-[13px] whitespace-nowrap text-muted-foreground"
+    >
       <RegimeIcon className="size-4 shrink-0" />
       {!scan ? (
         <span>{t('intelligence.analyzing')}</span>

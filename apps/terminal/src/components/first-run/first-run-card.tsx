@@ -4,12 +4,12 @@
  * What a first launch draws over a terminal that is already live: the
  * analytics question first, then a short Get started checklist.
  *
- * The question BLOCKS: a centered dialog over a dimmed, blurred terminal,
+ * The question BLOCKS: a dialog over a dimmed terminal (a sheet on a phone),
  * the same gate the marketing site uses, with no close button. It was a
  * corner card for one release, and people left it open, which also held
  * back every section tour (they wait for it). Yes and No still carry equal
  * weight, the Spanish regulator's reading of a fair first layer. The
- * checklist after it stays a corner card (above the tab bar on a phone).
+ * checklist after it is a corner card (a sheet above the tab bar on a phone).
  *
  * Mounted once above both shells in `routes/_terminal.tsx`, so the phone gets
  * both without the mobile tree importing anything.
@@ -17,9 +17,8 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
-import { Check, X } from 'lucide-react'
+import { ArrowRight, Check, X } from 'lucide-react'
 
-import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -29,6 +28,7 @@ import {
 import { cn } from '@pairlens/ui/lib/utils'
 
 import { LegalNotice } from '@/components/legal-links'
+import { useTipOnScreen } from '@/components/onboarding/use-section-tour'
 import { track } from '@/lib/analytics-events'
 import { hasAppServer } from '@/lib/auth-client'
 import { useOptimisticSession } from '@/lib/session'
@@ -42,32 +42,32 @@ import {
 import { isOnboardingComplete } from '@/lib/onboarding-state'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import { useWalletsStore } from '@/stores/wallets-store'
+import './first-run.css'
 
 type GetStartedItem = 'tour' | 'connect' | 'sign_in'
 
 /**
- * The checklist: corner on the desktop, above the tab bar on the phone. z-48
- * puts it over the phone's sheets (40) and timeframe popover (45), which are
- * open on a first launch, and under the tab bar (50) and every dialog.
+ * The checklist: in the corner beside the rail on the desktop, a sheet that
+ * stands on the tab bar on the phone. z-48 puts it over the phone's sheets
+ * (40) and timeframe popover (45), which are open on a first launch, and
+ * under the tab bar (50) and every dialog.
  */
 const CARD_FRAME =
-  'fixed z-[48] w-auto max-w-[360px] rounded-board border border-border bg-card p-4 text-card-foreground shadow-[0_24px_60px_-30px_rgba(0,0,0,.7)] inset-x-3 bottom-[calc(var(--pl-tabbar-total,0px)+8px)] md:inset-x-auto md:bottom-10 md:left-[72px] md:w-[340px]'
+  'first-run-card fixed inset-x-0 bottom-(--pl-tabbar-total,0px) z-[48] rounded-t-[28px] bg-solid p-3.5 pt-[22px] text-solid-foreground md:inset-x-auto md:bottom-5 md:left-[62px] md:w-[384px] md:rounded-[26px] md:rounded-bl-[7px] md:p-3.5 md:pt-5 md:shadow-2xl'
 
 /**
  * Above everything a first launch can have open: the phone's overlays (60)
- * and a section tour (9998), which waits for this answer anyway. The scrim is
- * darker than a plain dialog's because it is a gate, and the blur steps up on
- * the desktop only: the marketing site measured a full-screen blur holding
- * iOS Safari on a black screen, so the phone keeps the shared dialog's light
- * one.
+ * and a section tip (9998), which waits for this answer anyway. The scrim is
+ * darker than a plain dialog's because it is a gate, and it does not blur: the
+ * marketing site measured a full-screen blur holding iOS Safari on a black
+ * screen.
  */
-const CONSENT_OVERLAY =
-  'z-[9999] bg-black/60 md:supports-backdrop-filter:backdrop-blur-sm'
+const CONSENT_OVERLAY = 'z-[9999] bg-background/80'
 const CONSENT_POPUP =
-  'z-[9999] gap-0 rounded-[18px] border border-border bg-card p-6 text-card-foreground ring-0 shadow-[0_26px_60px_-34px_rgba(0,0,0,.85)] data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-[520px] sm:p-8'
+  'z-[9999] block gap-0 rounded-[26px] bg-solid p-5 pt-6 text-solid-foreground ring-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[94dvh] max-sm:max-w-none! max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:pb-[max(20px,env(safe-area-inset-bottom))] sm:p-9 sm:pt-[34px] data-[size=default]:sm:max-w-[760px]'
 /** Equal weight by rule: both choices are the same tile, only the words differ. */
 const CONSENT_CHOICE =
-  'flex flex-col items-start gap-0.5 rounded-xl border border-border px-4 py-3 text-left transition-colors hover:border-primary/50 hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'flex min-h-[150px] cursor-pointer flex-col justify-between gap-3.5 rounded-[18px] bg-solid-foreground px-4 py-[18px] text-left text-solid outline-hidden transition-[translate] duration-150 focus-visible:ring-4 focus-visible:ring-field-iris active:translate-y-0.5 sm:min-h-[136px] sm:px-[22px] sm:py-5 motion-safe:sm:hover:-translate-y-1 motion-safe:sm:active:translate-y-0.5'
 
 export function FirstRunCard() {
   const consentDue = useConsentDue()
@@ -76,8 +76,11 @@ export function FirstRunCard() {
   // is not new, and finishing the tour mid-session must not pop a checklist.
   const newProfile = useRef(isNewProfile()).current
 
+  // A tip about the page has the floor: the checklist comes in after it.
+  const tip = useTipOnScreen()
+
   if (consentDue) return <ConsentCard />
-  if (newProfile && !dismissed) return <GetStartedCard />
+  if (newProfile && !dismissed && !tip) return <GetStartedCard />
   return null
 }
 
@@ -102,19 +105,16 @@ function ConsentCard() {
         overlayClassName={CONSENT_OVERLAY}
         ref={popupRef}
       >
-        <div className="flex items-center gap-2">
-          <AiOrb size="18px" />
-          <span className="font-mono text-[11px] text-primary">
-            {t('onboarding.analytics.status')}
-          </span>
-        </div>
-        <AlertDialogTitle className="mt-3 text-balance font-display text-[24px] font-semibold leading-[1.12] tracking-[-0.02em] text-foreground">
+        <p className="text-[14.5px] font-semibold">
+          {t('onboarding.analytics.status')}
+        </p>
+        <AlertDialogTitle className="mt-10 font-display text-[clamp(44px,16cqw,64px)] leading-[0.86] font-bold tracking-[-0.075em] text-balance text-inherit sm:mt-[52px] sm:text-[76px]">
           {t('onboarding.analytics.title')}
         </AlertDialogTitle>
-        <AlertDialogDescription className="mt-2.5 text-pretty text-[13.5px] leading-relaxed text-muted-foreground">
+        <AlertDialogDescription className="mt-4 max-w-[600px] text-base leading-[1.42] font-medium text-pretty text-inherit sm:mt-[18px] sm:text-[17px]">
           {t('onboarding.analytics.sub')}
         </AlertDialogDescription>
-        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+        <div className="mt-[22px] grid grid-cols-2 gap-[7px] sm:mt-7 sm:gap-2">
           {choices.map(({ enabled, option }) => (
             <button
               className={CONSENT_CHOICE}
@@ -122,16 +122,19 @@ function ConsentCard() {
               onClick={() => answerConsent(enabled)}
               type="button"
             >
-              <span className="text-[13.5px] font-semibold text-foreground">
+              <span className="font-display text-[23px] leading-none font-semibold tracking-[-0.045em] sm:text-[25px]">
                 {t(`onboarding.analytics.options.${option}.label`)}
               </span>
-              <span className="text-[12px] leading-snug text-muted-foreground">
+              <span className="text-[13.5px] leading-[1.36] font-medium sm:text-[14.5px]">
                 {t(`onboarding.analytics.options.${option}.sub`)}
               </span>
             </button>
           ))}
         </div>
-        <LegalNotice className="mt-4" kind="analytics" />
+        <LegalNotice
+          className="mt-4 text-[13.5px] font-medium text-inherit [&_a]:text-inherit [&_a]:decoration-current"
+          kind="analytics"
+        />
       </AlertDialogContent>
     </AlertDialog>
   )
@@ -185,46 +188,63 @@ function GetStartedCard() {
       aria-labelledby="first-run-get-started-title"
       className={CARD_FRAME}
     >
-      <button
-        aria-label={t('common.dismiss')}
-        className="absolute right-2.5 top-2.5 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
-        onClick={dismissGetStarted}
-        type="button"
-      >
-        <X className="size-4" />
-      </button>
-      <h2
-        className="pr-6 text-[14px] font-semibold"
-        id="first-run-get-started-title"
-      >
-        {t('firstRun.getStarted.title')}
-      </h2>
-      <ul className="mt-2 flex flex-col gap-1">
+      <div className="flex items-start justify-between gap-2 pl-1.5">
+        <h2
+          className="font-display text-[40px] leading-[0.9] font-bold tracking-[-0.065em] md:text-[38px]"
+          id="first-run-get-started-title"
+        >
+          {t('firstRun.getStarted.title')}
+        </h2>
+        <button
+          aria-label={t('common.dismiss')}
+          className="-mt-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-chip outline-hidden transition-colors hover:bg-solid-foreground/10 focus-visible:ring-2 focus-visible:ring-solid-foreground md:-mt-1.5 md:size-9"
+          onClick={dismissGetStarted}
+          type="button"
+        >
+          <X className="size-5" strokeWidth={2.25} />
+        </button>
+      </div>
+      <div aria-hidden className="mt-3 flex gap-1 px-1.5 max-md:hidden">
         {items.map((item) => (
+          <span
+            className={cn(
+              'h-[7px] flex-1 rounded-full',
+              done[item] ? 'bg-solid-foreground' : 'bg-solid-foreground/15',
+            )}
+            key={item}
+          />
+        ))}
+      </div>
+      <ul className="mt-4 grid gap-[5px]">
+        {items.map((item, i) => (
           <li key={item}>
             <button
-              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-well disabled:cursor-default disabled:hover:bg-transparent"
+              className="flex min-h-[58px] w-full cursor-pointer items-center gap-[13px] rounded-2xl bg-solid-foreground/8 py-1.5 pr-3.5 pl-3 text-left text-base leading-tight font-semibold outline-hidden transition-[background-color,translate] duration-150 focus-visible:ring-2 focus-visible:ring-solid-foreground enabled:hover:bg-solid-foreground/14 enabled:active:translate-y-0.5 disabled:cursor-default md:min-h-14 md:text-[15.5px]"
               disabled={done[item]}
               onClick={() => open(item)}
               type="button"
             >
-              <span
-                className={cn(
-                  'flex size-[18px] flex-none items-center justify-center rounded-full border',
-                  done[item]
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-muted-foreground/40',
+              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-solid-foreground font-display text-lg leading-none font-semibold text-solid md:size-8 md:rounded-[10px]">
+                {done[item] ? (
+                  <Check className="size-[18px]" strokeWidth={3} />
+                ) : (
+                  i + 1
                 )}
-              >
-                {done[item] && <Check className="size-3" strokeWidth={3} />}
               </span>
               <span
                 className={cn(
-                  done[item] && 'text-muted-foreground line-through',
+                  'min-w-0 flex-1',
+                  done[item] && 'line-through decoration-2',
                 )}
               >
                 {label[item]}
               </span>
+              {done[item] ? null : (
+                <ArrowRight
+                  className="size-[18px] shrink-0"
+                  strokeWidth={2.25}
+                />
+              )}
             </button>
           </li>
         ))}

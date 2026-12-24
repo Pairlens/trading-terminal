@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import {
   ArrowRight,
   Bell,
@@ -18,11 +18,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  formatInstrumentRef,
-  normalizeInstrumentClass,
-  parseMarketRefPath,
-} from '@pairlens/shared/market-ref'
+import { formatInstrumentRef } from '@pairlens/shared/market-ref'
 import { Logo } from '@pairlens/design-system/logo'
 import {
   DropdownMenu,
@@ -35,6 +31,7 @@ import {
 } from '@pairlens/ui/components/ui/dropdown-menu'
 import { RailButton } from './rail-button'
 import { RAIL_SEPARATOR } from './rail-chrome'
+import { useTradedClass } from './use-traded-class'
 import type { ReactNode } from 'react'
 import type {
   InstrumentClass,
@@ -66,23 +63,6 @@ type TerminalRailProps = {
   children: ReactNode
 }
 
-/**
- * The class the rail speaks in: what you are trading on a chart, the section
- * you are browsing on Discovery, and the last thing you traded anywhere else.
- */
-function useTradedClass(lastPair: InstrumentRef | undefined): InstrumentClass {
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const section = useRouterState({
-    select: (s) => (s.location.search as { section?: string }).section,
-  })
-  return (
-    parseMarketRefPath(pathname)?.cls ??
-    (pathname === '/' && section ? normalizeInstrumentClass(section) : null) ??
-    lastPair?.cls ??
-    'spot'
-  )
-}
-
 export function TerminalRail({
   active,
   workspaceTreeOpen,
@@ -96,7 +76,7 @@ export function TerminalRail({
   const navigate = useNavigate()
   const shortcut = useKeybindingLabels()
   const [recentPairs] = useRecentPairs()
-  const tradedClass = useTradedClass(recentPairs[0])
+  const tradedClass = useTradedClass()
 
   return (
     <nav

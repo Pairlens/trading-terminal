@@ -1,0 +1,49 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* A tip that points at a real part of the page. The rest is dimmed by the
+   shadow of the hole, so the part itself is never redrawn or covered. */
+@layer components {
+  .section-tip {
+    animation: section-tip-veil 0.25s ease-out;
+    transition: opacity 0.16s ease-in;
+  }
+  .section-tip[data-leaving] {
+    opacity: 0;
+  }
+  .section-tip-hole {
+    --settle: 0.4s cubic-bezier(0.3, 1.1, 0.4, 1);
+    position: absolute;
+    border-radius: 16px;
+    box-shadow: 0 0 0 200vmax
+      color-mix(in srgb, var(--background) 82%, transparent);
+    transition:
+      left var(--settle),
+      top var(--settle),
+      width var(--settle),
+      height var(--settle);
+  }
+  .section-tip-card {
+    animation: section-tip-in 0.34s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  @keyframes section-tip-veil {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes section-tip-in {
+    from {
+      scale: 0.8;
+      opacity: 0.3;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .section-tip-card {
+      animation: none;
+    }
+    .section-tip-hole {
+      transition: none;
+    }
+  }
+}
