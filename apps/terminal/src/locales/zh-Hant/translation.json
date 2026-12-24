@@ -340,7 +340,8 @@
     "close": "關閉",
     "showSecret": "顯示",
     "hideSecret": "隱藏",
-    "copied": "已複製"
+    "copied": "已複製",
+    "venueSilent": "目前沒有回應。"
   },
   "legal": {
     "terms": "服務條款",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "確定要刪除 <strong>{{name}}</strong> 嗎？這會移除此工作區及其所有已儲存的版面與變數資料，且無法復原。",
     "deleteConfirm": "刪除",
     "create": {
-      "title": "新增工作區",
-      "description": "建立自訂工作區，並設定變數以套用至依交易對變化的面板。",
-      "namePlaceholder": "我的工作區"
+      "title": "屬於你自己的看板",
+      "description": "工作區就是由你自己布置的看板：想要哪些面板、放在哪裡，都由你決定。每種交易方式都可以建一個。",
+      "namePlaceholder": "我的工作區",
+      "startFrom": "從哪個開始",
+      "empty": "空白看板",
+      "emptyNote": "所有面板都由你來加。",
+      "emptyDescription": "上面還什麼都沒有。加上圖表、訂單簿、新聞，任何你交易時要看的東西，再挪到順手為止。",
+      "allBoards": "查看所有現成的看板",
+      "submit": "建立工作區"
     },
     "edit": {
       "title": "編輯工作區",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "變數",
-      "emptyState": "尚無變數。新增變數以將面板綁定至不同的資料來源。",
+      "emptyState": "還沒有。在這裡加一個交易對或帳戶，跟隨它的所有面板會隨你的切換一起變化。",
       "labelPlaceholder": "顯示名稱",
       "typePair": "交易對",
       "typeTimeframe": "時間週期",
@@ -1168,8 +1175,7 @@
       "newSub": "新增子資料夾",
       "namePlaceholder": "資料夾名稱"
     },
-    "createFirst": "建立你的第一個工作區",
-    "emptyState": "尚無工作區",
+    "emptyState": "你自己的看板會放在這裡",
     "descriptionLabel": "描述",
     "descriptionPlaceholder": "簡短描述（選填）",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "儲存在這台裝置上。",
       "copyName": "{{name}} 副本",
       "namePlaceholder": "我的工作區"
-    }
+    },
+    "emptyStateText": "工作區就是由你自己布置的看板：想要哪些面板、放在哪裡，都由你決定。"
   },
   "signIn": {
     "checkingSession": "檢查工作階段中…",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "開啟外掛商店"
     },
     "dropZone": {
-      "emptyHint": "將面板拖曳至此",
       "addAsTab": "新增為分頁",
       "splitTop": "上方分割",
       "splitBottom": "下方分割",
@@ -2918,7 +2924,12 @@
       "cancel": "取消"
     },
     "resizeColumns": "欄寬",
-    "resizeRows": "面板高度"
+    "resizeRows": "面板高度",
+    "emptyBoard": {
+      "title": "加上第一個面板",
+      "text": "選一個，它會先占滿整個看板。之後的面板放在旁邊，拖到哪裡就在哪裡。",
+      "all": "所有面板"
+    }
   },
   "watchlist": {
     "addTitle": "加入自選清單",
@@ -3818,7 +3829,11 @@
       "groupExchange": "交易所帳戶",
       "selectWalletTopBar": "在圖表上方選擇錢包",
       "selectAccountTopBar": "在圖表上方選擇帳戶",
-      "gateNoTrading": "僅提供行情資料，無法在此交易。"
+      "gateNoTrading": "僅提供行情資料，無法在此交易。",
+      "tradeOn": "在 {{venue}} 交易",
+      "tradeOnOrConnect": "在 {{other}} 交易，或連接 {{venue}}",
+      "anotherExchange": "換個交易所",
+      "yourAccount": "你的帳戶"
     },
     "trade": {
       "limitBuy": "限價買入",

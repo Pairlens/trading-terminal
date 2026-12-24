@@ -340,7 +340,8 @@
     "close": "Fechar",
     "showSecret": "Mostrar",
     "hideSecret": "Ocultar",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "venueSilent": "Sem resposta no momento."
   },
   "legal": {
     "terms": "Termos e Condições",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "Tem certeza de que deseja excluir <strong>{{name}}</strong>? Isso removerá o workspace e todos os seus dados de layout e variáveis salvos. Esta ação não pode ser desfeita.",
     "deleteConfirm": "Excluir",
     "create": {
-      "title": "Novo Workspace",
-      "description": "Crie um workspace personalizado com variáveis para painéis dependentes de par.",
-      "namePlaceholder": "Meu Workspace"
+      "title": "Um quadro do seu jeito",
+      "description": "Um workspace é um quadro que você mesmo monta: os painéis que quiser, onde quiser. Crie um para cada jeito de operar.",
+      "namePlaceholder": "Meu Workspace",
+      "startFrom": "Comece com",
+      "empty": "Quadro vazio",
+      "emptyNote": "Você adiciona cada painel.",
+      "emptyDescription": "Ainda não tem nada. Adicione um gráfico, um livro de ofertas, as notícias, o que você olha quando opera, e mova até ficar do seu jeito.",
+      "allBoards": "Ver todos os quadros prontos",
+      "submit": "Criar workspace"
     },
     "edit": {
       "title": "Editar Workspace",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Variáveis",
-      "emptyState": "Nenhuma variável. Adicione variáveis para vincular painéis a diferentes fontes de dados.",
+      "emptyState": "Nenhuma ainda. Adicione aqui um par ou uma conta, e todos os painéis que o seguem mudam junto quando você o troca.",
       "labelPlaceholder": "Nome de Exibição",
       "typePair": "Par",
       "typeTimeframe": "Timeframe",
@@ -1168,8 +1175,7 @@
       "newSub": "Nova Subpasta",
       "namePlaceholder": "Nome da pasta"
     },
-    "createFirst": "Crie seu primeiro workspace",
-    "emptyState": "Ainda não há workspaces",
+    "emptyState": "Seus próprios quadros ficam aqui",
     "descriptionLabel": "Descrição",
     "descriptionPlaceholder": "Descrição breve opcional",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Salvo neste dispositivo.",
       "copyName": "{{name}} (cópia)",
       "namePlaceholder": "Meu Workspace"
-    }
+    },
+    "emptyStateText": "Um workspace é um quadro que você mesmo monta: os painéis que quiser, onde quiser."
   },
   "signIn": {
     "checkingSession": "Verificando sessão...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Abrir Plugin Store"
     },
     "dropZone": {
-      "emptyHint": "Arraste um painel para cá",
       "addAsTab": "Adicionar como aba",
       "splitTop": "Dividir acima",
       "splitBottom": "Dividir abaixo",
@@ -2918,7 +2924,12 @@
       "cancel": "cancelar"
     },
     "resizeColumns": "Largura das colunas",
-    "resizeRows": "Altura dos painéis"
+    "resizeRows": "Altura dos painéis",
+    "emptyBoard": {
+      "title": "Adicione seu primeiro painel",
+      "text": "Escolha um e ele ocupa o quadro todo. Os próximos ficam ao lado, onde você soltar.",
+      "all": "Todos os painéis"
+    }
   },
   "watchlist": {
     "addTitle": "Adicionar à watchlist",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Conta de exchange",
       "selectWalletTopBar": "Escolha a carteira acima do gráfico",
       "selectAccountTopBar": "Escolha a conta acima do gráfico",
-      "gateNoTrading": "Apenas dados de mercado. Não é possível operar aqui."
+      "gateNoTrading": "Apenas dados de mercado. Não é possível operar aqui.",
+      "tradeOn": "Operar na {{venue}}",
+      "tradeOnOrConnect": "Opere na {{other}} ou conecte a {{venue}}",
+      "anotherExchange": "Outra exchange",
+      "yourAccount": "Sua conta"
     },
     "trade": {
       "limitBuy": "Compra limitada",

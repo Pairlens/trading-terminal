@@ -27,7 +27,7 @@ want something specific on screen.
 Everything else is specialised. Add it when a question comes up that your
 current layout cannot answer.
 
-You do not have to read this page to shop for one. Press **Panes** in the top bar
+You do not have to read this page to shop for one. Press **Panels** in the top bar
 or <kbd>⌘⇧P</kbd>: the **Add panel** list draws every panel before you add it,
 with sample numbers in it, and says what it needs to work. Click a panel to add
 it, or drag it straight to the spot you want. This catalogue is the version you

@@ -340,7 +340,8 @@
     "close": "Cerrar",
     "showSecret": "Mostrar",
     "hideSecret": "Ocultar",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "venueSilent": "No responde ahora mismo."
   },
   "legal": {
     "terms": "Términos y Condiciones",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "¿Estás seguro de que quieres eliminar <strong>{{name}}</strong>? Esto eliminará el espacio de trabajo y todos sus datos de diseño y variables guardados. Esta acción no se puede deshacer.",
     "deleteConfirm": "Eliminar",
     "create": {
-      "title": "Nuevo espacio de trabajo",
-      "description": "Crea un espacio de trabajo personalizado con variables para paneles dependientes de pares.",
-      "namePlaceholder": "Mi espacio de trabajo"
+      "title": "Un tablero a tu manera",
+      "description": "Un espacio de trabajo es un tablero que ordenas tú: los paneles que quieres, donde los quieres. Haz uno para cada forma de operar.",
+      "namePlaceholder": "Mi espacio de trabajo",
+      "startFrom": "Empieza con",
+      "empty": "Tablero vacío",
+      "emptyNote": "Cada panel lo pones tú.",
+      "emptyDescription": "Todavía no tiene nada. Añade un gráfico, un libro de órdenes, las noticias, lo que miras cuando operas, y muévelo hasta que te quede cómodo.",
+      "allBoards": "Ver todos los tableros ya hechos",
+      "submit": "Crear espacio"
     },
     "edit": {
       "title": "Editar espacio de trabajo",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Variables",
-      "emptyState": "Sin variables. Agrega variables para vincular paneles a diferentes fuentes de datos.",
+      "emptyState": "Todavía no hay. Añade aquí un par o una cuenta, y todos los paneles que lo siguen cambian a la vez cuando lo cambias.",
       "labelPlaceholder": "Nombre para mostrar",
       "typePair": "Par",
       "typeTimeframe": "Temporalidad",
@@ -1168,8 +1175,7 @@
       "newSub": "Nueva subcarpeta",
       "namePlaceholder": "Nombre de la carpeta"
     },
-    "createFirst": "Crea tu primer espacio de trabajo",
-    "emptyState": "Aún no hay espacios de trabajo",
+    "emptyState": "Aquí van tus propios tableros",
     "descriptionLabel": "Descripción",
     "descriptionPlaceholder": "Descripción breve opcional",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Se guarda en este dispositivo.",
       "copyName": "{{name}} (copia)",
       "namePlaceholder": "Mi espacio de trabajo"
-    }
+    },
+    "emptyStateText": "Un espacio de trabajo es un tablero que ordenas tú: los paneles que quieres, donde los quieres."
   },
   "signIn": {
     "checkingSession": "Verificando sesión...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Abrir tienda de plugins"
     },
     "dropZone": {
-      "emptyHint": "Arrastra un panel aquí",
       "addAsTab": "Agregar como pestaña",
       "splitTop": "Dividir arriba",
       "splitBottom": "Dividir abajo",
@@ -2918,7 +2924,12 @@
       "cancel": "cancelar"
     },
     "resizeColumns": "Ancho de las columnas",
-    "resizeRows": "Alto de los paneles"
+    "resizeRows": "Alto de los paneles",
+    "emptyBoard": {
+      "title": "Añade tu primer panel",
+      "text": "Elige uno y ocupa todo el tablero. Los siguientes van al lado, donde los sueltes.",
+      "all": "Todos los paneles"
+    }
   },
   "watchlist": {
     "addTitle": "Agregar a lista de seguimiento",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Cuenta de exchange",
       "selectWalletTopBar": "Elige la wallet encima del gráfico",
       "selectAccountTopBar": "Elige la cuenta encima del gráfico",
-      "gateNoTrading": "Solo datos de mercado. Aquí no se puede operar."
+      "gateNoTrading": "Solo datos de mercado. Aquí no se puede operar.",
+      "tradeOn": "Operar en {{venue}}",
+      "tradeOnOrConnect": "Opera en {{other}} o conecta {{venue}}",
+      "anotherExchange": "Otro exchange",
+      "yourAccount": "Tu cuenta"
     },
     "trade": {
       "limitBuy": "Compra límite",

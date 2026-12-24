@@ -340,7 +340,8 @@
     "close": "Chiudi",
     "showSecret": "Mostra",
     "hideSecret": "Nascondi",
-    "copied": "Copiato"
+    "copied": "Copiato",
+    "venueSilent": "Al momento non risponde."
   },
   "legal": {
     "terms": "Termini e Condizioni",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "Sei sicuro di voler eliminare <strong>{{name}}</strong>? Questo rimuoverà lo spazio di lavoro e tutti i dati salvati di layout e variabili. Questa azione non può essere annullata.",
     "deleteConfirm": "Elimina",
     "create": {
-      "title": "Nuovo spazio di lavoro",
-      "description": "Crea uno spazio di lavoro personalizzato con variabili per pannelli dipendenti dalla coppia.",
-      "namePlaceholder": "Il mio spazio di lavoro"
+      "title": "Una bacheca tutta tua",
+      "description": "Uno spazio di lavoro è una bacheca che componi tu: i pannelli che vuoi, dove li vuoi. Creane una per ogni tuo modo di fare trading.",
+      "namePlaceholder": "Il mio spazio di lavoro",
+      "startFrom": "Parti da",
+      "empty": "Bacheca vuota",
+      "emptyNote": "Ogni pannello lo metti tu.",
+      "emptyDescription": "Per ora non c’è niente. Aggiungi un grafico, un book, le notizie, quello che guardi quando fai trading, e spostali finché non ti trovi bene.",
+      "allBoards": "Vedi tutte le bacheche pronte",
+      "submit": "Crea lo spazio"
     },
     "edit": {
       "title": "Modifica spazio di lavoro",
@@ -1142,7 +1149,7 @@
     },
     "variables": {
       "title": "Variabili",
-      "emptyState": "Nessuna variabile. Aggiungi variabili per collegare i pannelli a fonti di dati diverse.",
+      "emptyState": "Ancora nessuna. Aggiungi qui una coppia o un conto, e tutti i pannelli che la seguono cambiano insieme a lei.",
       "labelPlaceholder": "Nome visualizzato",
       "typePair": "Coppia",
       "typeTimeframe": "Timeframe",
@@ -1168,8 +1175,7 @@
       "newSub": "Nuova sottocartella",
       "namePlaceholder": "Nome cartella"
     },
-    "createFirst": "Crea il tuo primo spazio di lavoro",
-    "emptyState": "Nessuno spazio di lavoro",
+    "emptyState": "Qui vanno le tue bacheche",
     "descriptionLabel": "Descrizione",
     "descriptionPlaceholder": "Breve descrizione facoltativa",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Salvato su questo dispositivo.",
       "copyName": "{{name}} (copia)",
       "namePlaceholder": "Il mio spazio di lavoro"
-    }
+    },
+    "emptyStateText": "Uno spazio di lavoro è una bacheca che componi tu: i pannelli che vuoi, dove li vuoi."
   },
   "signIn": {
     "checkingSession": "Verifica della sessione...",
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Apri il Plugin Store"
     },
     "dropZone": {
-      "emptyHint": "Trascina un pannello qui",
       "addAsTab": "Aggiungi come scheda",
       "splitTop": "Dividi sopra",
       "splitBottom": "Dividi sotto",
@@ -2918,7 +2924,12 @@
       "cancel": "annulla"
     },
     "resizeColumns": "Larghezza delle colonne",
-    "resizeRows": "Altezza dei pannelli"
+    "resizeRows": "Altezza dei pannelli",
+    "emptyBoard": {
+      "title": "Aggiungi il tuo primo pannello",
+      "text": "Scegline uno e riempie la bacheca. I prossimi vanno accanto, dove li lasci.",
+      "all": "Tutti i pannelli"
+    }
   },
   "watchlist": {
     "addTitle": "Aggiungi alla watchlist",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Account exchange",
       "selectWalletTopBar": "Scegli il wallet sopra il grafico",
       "selectAccountTopBar": "Scegli l’account sopra il grafico",
-      "gateNoTrading": "Solo dati di mercato. Qui non si può operare."
+      "gateNoTrading": "Solo dati di mercato. Qui non si può operare.",
+      "tradeOn": "Opera su {{venue}}",
+      "tradeOnOrConnect": "Opera su {{other}} o collega {{venue}}",
+      "anotherExchange": "Altro exchange",
+      "yourAccount": "Il tuo conto"
     },
     "trade": {
       "limitBuy": "Acquisto limite",

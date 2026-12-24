@@ -118,13 +118,20 @@ export function OpenInterestPane() {
   // the moment they mix.
   const markets = new Set(oiRows.map((row) => row.market))
   const mixed = markets.size > 1
+  // OKX keeps its series behind an address a browser may not read, so with it
+  // alone there is no change to show, and a column of dashes says less than none.
+  const changes = loading || oiRows.some((row) => row.change24h !== null)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PaneHeaderMetric>
-        {markets.size === 1
-          ? t('openInterest.changeOn', { venue: oiRows[0].venueLabel })
-          : t('openInterest.changeLabel')}
+        {!changes
+          ? mixed
+            ? null
+            : oiRows[0]?.venueLabel
+          : markets.size === 1
+            ? t('openInterest.changeOn', { venue: oiRows[0].venueLabel })
+            : t('openInterest.changeLabel')}
       </PaneHeaderMetric>
 
       <div
@@ -142,6 +149,7 @@ export function OpenInterestPane() {
           <button
             className={cn(
               OI_ROW,
+              !changes && 'grid-cols-[minmax(48px,auto)_minmax(0,1fr)_58px]',
               'cursor-pointer outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
             )}
             key={fundingHistoryKey(row.market, row.pair)}
@@ -165,19 +173,21 @@ export function OpenInterestPane() {
             <span className="text-right font-mono text-[12.5px] font-medium tabular-nums">
               {formatCompactUsd(row.value)}
             </span>
-            <span
-              className={cn(
-                'text-right font-mono text-[12.5px] font-medium tabular-nums',
-                row.change24h !== null &&
-                  (row.change24h >= 0 ? 'text-up' : 'text-down'),
-              )}
-            >
-              {row.change24h === null ? (
-                <NullGlyph />
-              ) : (
-                signedPercent(row.change24h)
-              )}
-            </span>
+            {changes && (
+              <span
+                className={cn(
+                  'text-right font-mono text-[12.5px] font-medium tabular-nums',
+                  row.change24h !== null &&
+                    (row.change24h >= 0 ? 'text-up' : 'text-down'),
+                )}
+              >
+                {row.change24h === null ? (
+                  <NullGlyph />
+                ) : (
+                  signedPercent(row.change24h)
+                )}
+              </span>
+            )}
           </button>
         ))}
 

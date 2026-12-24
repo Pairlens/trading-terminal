@@ -9,8 +9,11 @@
  * differs between the panes is the DATA, not the frame, so the frame lives
  * here and the icon is a prop.
  */
+import { useTranslation } from 'react-i18next'
+
 import { cn } from '@pairlens/ui'
 import type { LucideIcon } from 'lucide-react'
+import { isMachineText } from '@/lib/messages/machine-text'
 
 /**
  * A column header: plain words in the text face, right-aligned over numbers.
@@ -107,7 +110,11 @@ export function PaneFootnote({
   )
 }
 
-/** Nothing to show, with an optional way out of that state. */
+/**
+ * Nothing to show, with an optional way out of that state. It grows with the
+ * panel: at one size, the same three lines fill a narrow column and get lost in
+ * the middle of a wide one.
+ */
 export function PaneEmpty({
   title,
   body,
@@ -121,9 +128,16 @@ export function PaneEmpty({
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-      <Icon className="mb-3 size-6 text-muted-foreground" />
-      <p className="text-[15px] font-semibold">{title}</p>
-      <p className="mt-1 max-w-xs text-[13px] leading-snug text-pretty text-muted-foreground">
+      <span
+        aria-hidden
+        className="mb-3 flex size-11 shrink-0 items-center justify-center rounded-[26%] bg-well text-quiet @min-[560px]/pane:mb-4 @min-[560px]/pane:size-14 @min-[860px]/pane:size-[72px]"
+      >
+        <Icon className="size-[46%]" strokeWidth={1.75} />
+      </span>
+      <p className="font-display text-base leading-[1.1] font-semibold tracking-[-0.03em] text-balance @min-[560px]/pane:text-[22px] @min-[860px]/pane:text-[30px]">
+        {title}
+      </p>
+      <p className="mt-1.5 max-w-xs text-[13px] leading-snug text-pretty text-muted-foreground @min-[560px]/pane:max-w-sm @min-[560px]/pane:text-sm @min-[860px]/pane:text-[15px]">
         {body}
       </p>
       {action}
@@ -132,10 +146,14 @@ export function PaneEmpty({
 }
 
 /**
- * What one venue said went wrong, verbatim, above the rows that did arrive.
+ * What one venue said went wrong, above the rows that did arrive.
  *
  * Amber rather than destructive: the other accounts are fine, and a red banner
  * over a working pane reads as "your positions are gone".
+ *
+ * Our own refusals are sentences and are shown as they are. What a connector
+ * throws when an exchange does not answer is a request line ("binanceusdm GET
+ * https://…"), so that becomes a sentence, with the original on hover.
  */
 export function PaneErrorBanner({
   venue,
@@ -144,9 +162,15 @@ export function PaneErrorBanner({
   venue: string
   message: string
 }) {
+  const { t } = useTranslation()
+  const machine = isMachineText(message)
   return (
-    <p className="rounded-chip bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-      <span className="font-semibold text-caution">{venue}</span> {message}
+    <p
+      className="rounded-chip bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground"
+      title={machine ? message : undefined}
+    >
+      <span className="font-semibold text-caution">{venue}</span>{' '}
+      {machine ? t('common.venueSilent') : message}
     </p>
   )
 }

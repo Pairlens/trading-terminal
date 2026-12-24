@@ -340,7 +340,8 @@
     "close": "Close",
     "showSecret": "Show it",
     "hideSecret": "Hide it",
-    "copied": "Copied"
+    "copied": "Copied",
+    "venueSilent": "No answer right now."
   },
   "legal": {
     "terms": "Terms & Conditions",
@@ -420,9 +421,9 @@
       "placementSidebar": "Sidebar",
       "placementSidebarDescription": "In the left rail with your other tools. The suggestion appears on hover, or while the assistant is working. Quieter, and always in the same place.",
       "placementBottom": "Bottom bar",
-      "placementBottomDescription": "In a strip under the terminal, beside your panes rather than over them. Same corner as floating, and the suggestion stays readable.",
+      "placementBottomDescription": "In a strip under the terminal, beside your panels rather than over them. Same corner as floating, and the suggestion stays readable.",
       "placementFloating": "Floating",
-      "placementFloatingDescription": "A pill over the bottom right of your panes, suggestion always readable. The easiest one to notice, and the only one that covers part of your layout.",
+      "placementFloatingDescription": "A pill over the bottom right of your panels, suggestion always readable. The easiest one to notice, and the only one that covers part of your layout.",
       "persona": "Persona",
       "personaDescription": "How much the assistant explains when it answers. Changing it applies to your next message.",
       "sampleMentor": "The price is far above its 50 bar average, and a stretched price often comes back to it. So wait for a dip near 46,700 instead of buying the top.",
@@ -781,7 +782,7 @@
       "conflictsDescription": "These chords answer to more than one command. Only the first one listed runs.",
       "conflictWith": "Also bound to {{commands}}",
       "risky": "The browser or the system may claim this one before Pairlens sees it.",
-      "chartScope": "Chart panes",
+      "chartScope": "Chart panels",
       "noResults": "No command matches that search.",
       "categories": {
         "general": "General",
@@ -1132,9 +1133,15 @@
     "deleteDescription": "Are you sure you want to delete <strong>{{name}}</strong>? This will remove the workspace and all its saved layout and variable data. This action cannot be undone.",
     "deleteConfirm": "Delete",
     "create": {
-      "title": "New Workspace",
-      "description": "Create a custom workspace with variables for pair-dependent panes.",
-      "namePlaceholder": "My Workspace"
+      "title": "A board of your own",
+      "description": "A workspace is a board you arrange yourself: the panels you want, where you want them. Make one for each way you trade.",
+      "namePlaceholder": "My Workspace",
+      "startFrom": "Start from",
+      "empty": "Empty board",
+      "emptyNote": "You add every panel yourself.",
+      "emptyDescription": "Nothing on it yet. Add a chart, an order book, the news, whatever you look at when you trade, and move them until it feels right.",
+      "allBoards": "See all the ready-made boards",
+      "submit": "Create workspace"
     },
     "edit": {
       "title": "Edit Workspace",
@@ -1142,15 +1149,15 @@
     },
     "variables": {
       "title": "Variables",
-      "emptyState": "No variables. Add variables to bind panes to different data sources.",
+      "emptyState": "None yet. Add a pair or an account here, and every panel that follows it switches when you change it.",
       "labelPlaceholder": "Display Name",
       "typePair": "Pair",
       "typeTimeframe": "Timeframe",
       "typeString": "String",
       "typeWallet": "Wallet",
       "default": "Default",
-      "usedByPanes_one": "used by {{count}} pane",
-      "usedByPanes_other": "used by {{count}} panes",
+      "usedByPanes_one": "used by {{count}} panel",
+      "usedByPanes_other": "used by {{count}} panels",
       "confirmRemove": "Remove?",
       "manage": "Manage variables",
       "noWallets": "No wallets connected",
@@ -1168,8 +1175,7 @@
       "newSub": "New Subfolder",
       "namePlaceholder": "Folder name"
     },
-    "createFirst": "Create your first workspace",
-    "emptyState": "No workspaces yet",
+    "emptyState": "Your own boards go here",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Optional short description",
     "save": {
@@ -1184,7 +1190,8 @@
       "localOnlyHint": "Saved on this device.",
       "copyName": "{{name}} copy",
       "namePlaceholder": "My Workspace"
-    }
+    },
+    "emptyStateText": "A workspace is a board you arrange yourself: the panels you want, where you want them."
   },
   "signIn": {
     "checkingSession": "Checking session...",
@@ -2577,10 +2584,10 @@
     "economicCalendar": "Macro releases by the clock, with impact, the prior print and the market-implied figure",
     "sessionClock": "A one-line clock for the trading day, so an out-of-hours ticket is never a surprise",
     "level1": "Bid, ask and sizes, the spread, the day's range, and a halt row when the tape calls one",
-    "company": "Valuation, growth, margins, the next catalyst and where the analysts sit, in one pane",
+    "company": "Valuation, growth, margins, the next catalyst and where the analysts sit, in one panel",
     "insiderActivity": "Recent Form 4 filings: who inside the company bought or sold, how much, and at what price",
     "yourPosition": "What you hold in this symbol: quantity, cost, mark, and both the day and the open profit",
-    "nftChains": "Pick the chain every NFT pane shows.",
+    "nftChains": "Pick the chain every NFT panel shows.",
     "nftCollections": "Collections as cards or a table, with 90 days of their floor.",
     "nftOverview": "The collections that traded the most today, as bars.",
     "nftMovers": "The floors that rose and fell the most in 24 hours.",
@@ -2803,7 +2810,7 @@
   },
   "layout": {
     "workspaces": "Workspaces",
-    "panes": "Panes",
+    "panes": "Panels",
     "presets": "Presets",
     "browseStore": "Browse Workspace Store",
     "workspaceStore": "Workspace Store",
@@ -2866,7 +2873,7 @@
       "market": "Market",
       "setPair": "Set {{variable}} pair",
       "selectPair": "Select a pair",
-      "bindingHint": "Selecting a pair will update all panes bound to {{variable}}",
+      "bindingHint": "Selecting a pair will update all panels bound to {{variable}}",
       "unbindFromVariable": "Unbind from variable",
       "title": "Which market goes here?"
     },
@@ -2899,7 +2906,6 @@
       "openPluginStore": "Open Plugin Store"
     },
     "dropZone": {
-      "emptyHint": "Drag a pane here",
       "addAsTab": "Add as tab",
       "splitTop": "Split top",
       "splitBottom": "Split bottom",
@@ -2918,7 +2924,12 @@
       "cancel": "cancel"
     },
     "resizeColumns": "Width of the columns",
-    "resizeRows": "Height of the panels"
+    "resizeRows": "Height of the panels",
+    "emptyBoard": {
+      "title": "Add your first panel",
+      "text": "Pick one and it fills the board. The next ones go beside it, wherever you drop them.",
+      "all": "All panels"
+    }
   },
   "watchlist": {
     "addTitle": "Add to watchlist",
@@ -3351,7 +3362,7 @@
       },
       "pairlens-cex-futures": {
         "title": "Pairlens Futures",
-        "description": "Perpetual futures surfaces: open positions, funding and basis scanners, liquidation and margin panes"
+        "description": "Perpetual futures surfaces: open positions, funding and basis scanners, liquidation and margin panels"
       },
       "pairlens-dex": {
         "title": "Pairlens DEX",
@@ -3448,9 +3459,9 @@
       "reviewDescription": "An update asks for the access below. Until you allow it, the plugin keeps running with what you approved before.",
       "community": "A community plugin by {{user}}, an outside developer. It passed automated checks before it was published, and its code is public on GitHub for anyone to review. Nobody has audited it line by line.",
       "publisher": "Published by {{author}}.",
-      "panes": "Adds panes",
+      "panes": "Adds panels",
       "sees": "Can see",
-      "seesPair": "The pair each of its panes follows",
+      "seesPair": "The pair each of its panels follows",
       "seesNothing": "Nothing from your terminal",
       "connects": "Can connect to",
       "connectsNone": "No network access",
@@ -3462,7 +3473,7 @@
       "cannotOrders": "Place orders",
       "cannotBalances": "See your balances or positions",
       "cannotCode": "Run code on the page",
-      "ownComponents": "Pairlens draws its panes from its own components."
+      "ownComponents": "Pairlens draws its panels from its own components."
     },
     "permissionsReview": {
       "button": "Review access",
@@ -3681,7 +3692,7 @@
       "workspaces": "Workspaces",
       "workflows": "Workflows",
       "notifications": "Notifications",
-      "panes": "Panes",
+      "panes": "Panels",
       "plugins": "Plugins",
       "actions": "Actions",
       "indicators": "Indicators"
@@ -3705,7 +3716,7 @@
       "close": "Close",
       "pairs": "Pairs",
       "actions": "Commands",
-      "panes": "Panes"
+      "panes": "Panels"
     },
     "addPane": "Add to layout",
     "switchMarket": "Switch market",
@@ -3729,7 +3740,7 @@
       "newWindow": "The same page again, in a window of its own.",
       "reload": "Starts this window again. Nothing you saved is lost.",
       "checkUpdates": "Looks for a newer Pairlens.",
-      "newWorkspace": "A board of your own, with the panes you choose.",
+      "newWorkspace": "A board of your own, with the panels you choose.",
       "hardLock": "Opens Security settings, where you can close the vault.",
       "signOut": "Your charts and keys stay on this device.",
       "settings": "Opens this page of your settings.",
@@ -3751,7 +3762,7 @@
       "workspace": "Workspace",
       "workflow": "Workflow",
       "notification": "Notification",
-      "pane": "Pane"
+      "pane": "Panel"
     },
     "today": "{{change}} today",
     "priceAt": "at {{time}}",
@@ -3778,7 +3789,7 @@
     "scope": {
       "actions": "Type a command...",
       "pairs": "Type a name or a symbol...",
-      "panes": "Type the name of a pane..."
+      "panes": "Type the name of a panel..."
     },
     "tail": {
       "offline": "You are offline.",
@@ -3818,7 +3829,11 @@
       "groupExchange": "Exchange Account",
       "selectWalletTopBar": "Choose a wallet above the chart",
       "selectAccountTopBar": "Choose an account above the chart",
-      "gateNoTrading": "Market data only. Orders can't be placed here."
+      "gateNoTrading": "Market data only. Orders can't be placed here.",
+      "tradeOn": "Trade on {{venue}}",
+      "tradeOnOrConnect": "Trade on {{other}}, or connect {{venue}}",
+      "anotherExchange": "Another exchange",
+      "yourAccount": "Your account"
     },
     "trade": {
       "limitBuy": "Limit Buy",
@@ -4344,7 +4359,7 @@
       "dual-charts": {
         "name": "Dual Charts",
         "tagline": "Two side-by-side charts.",
-        "description": "Two independent chart panes side by side. Each keeps its own market, timeframe, and chart type. Set a different pair per pane with its pair picker.",
+        "description": "Two independent chart panels side by side. Each keeps its own market, timeframe, and chart type. Set a different pair per panel with its pair picker.",
         "menuLabel": "Dual Charts"
       },
       "equities-desk": {
@@ -5795,7 +5810,7 @@
   },
   "poolStats": {
     "notOnChainTitle": "Not an on-chain pair",
-    "notOnChainBody": "This pane reads AMM pool state. The pair it is bound to trades on a centralized venue, which has a book instead.",
+    "notOnChainBody": "This panel reads AMM pool state. The pair it is bound to trades on a centralized venue, which has a book instead.",
     "loadingTitle": "Loading pool",
     "loadingBody": "Resolving the deepest pool for this pair.",
     "emptyTitle": "No pool state",
@@ -5869,7 +5884,7 @@
       "youReceive": "You receive"
     },
     "noPairTitle": "No pair bound",
-    "noPairBody": "Bind this pane to a pair and every connected chain quotes the same size for it.",
+    "noPairBody": "Bind this panel to a pair and every connected chain quotes the same size for it.",
     "noChainsTitle": "No chain connectors",
     "noChainsBody": "Install an on-chain connector and its chain joins the ladder."
   },
@@ -5898,7 +5913,7 @@
     "emptyTitle": "No liquidity positions",
     "emptyBody": "{{wallet}} holds no concentrated-liquidity positions on the connected chains. Provide liquidity on one and it shows up here.",
     "noChainsTitle": "No chain connectors",
-    "noChainsBody": "Install an on-chain connector and this pane reads that chain's liquidity positions for your wallet.",
+    "noChainsBody": "Install an on-chain connector and this panel reads that chain's liquidity positions for your wallet.",
     "footnote": "Read from the chain: the band, what the liquidity is worth now, and fees not yet collected. A position does not store what it cost, so there is no figure against holding."
   },
   "feeAccrual": {
@@ -5918,7 +5933,7 @@
     "emptyTitle": "No liquidity positions",
     "emptyBody": "{{wallet}} holds no positions to accrue fees on. Provide liquidity on a connected chain and the claim shows up here.",
     "noChainsTitle": "No chain connectors",
-    "noChainsBody": "Install an on-chain connector and this pane reads what its pools owe your wallet.",
+    "noChainsBody": "Install an on-chain connector and this panel reads what its pools owe your wallet.",
     "footnote": "Both legs, per position: what a collect would pay this block on EVM chains, and the same figure replayed from pool fee growth on Solana. Fees already collected leave no trace on chain, so fee APR, time in range and loss versus holding need an indexer and are not shown."
   },
   "manageLiquidity": {
@@ -5981,7 +5996,7 @@
     "noConnectorBody": "This position's chain has no connector installed, so nothing can sign for it.",
     "noSigner": "No connected wallet signs on this position's chain.",
     "noChainsTitle": "No chain connectors",
-    "noChainsBody": "Install an on-chain connector and this pane can collect fees and resize the ranges it finds.",
+    "noChainsBody": "Install an on-chain connector and this panel can collect fees and resize the ranges it finds.",
     "loadingTitle": "Reading positions",
     "loadingBody": "Asking every connected chain what this wallet holds.",
     "emptyTitle": "No liquidity positions",
@@ -6025,7 +6040,7 @@
     "sendFailed": "The transfer could not be sent.",
     "refusal": {
       "non-evm-chain": "{{chain}} signs a kind of transaction this bridge does not carry yet.",
-      "same-chain": "That is the chain you are already on. Swapping is the pane next door.",
+      "same-chain": "That is the chain you are already on. Swapping is the panel next door.",
       "unknown-market": "{{chain}} is not a chain this bridge covers.",
       "unknown-token": "{{asset}} does not resolve to a contract on {{chain}}, so there is nothing to bridge.",
       "no-route": "No bridge has a route for this size right now. Try a different amount or chain."
@@ -7059,7 +7074,7 @@
     "liquidated": "liquidated",
     "flatBody": "This account is flat. Margin health appears with the first open position.",
     "noVenueTitle": "No perpetual venue active",
-    "noVenueBody": "Margin health reads the positions a futures connector reports. Install one to use this pane."
+    "noVenueBody": "Margin health reads the positions a futures connector reports. Install one to use this panel."
   },
   "riskControls": {
     "maxDailyLoss": "Max daily loss",
@@ -7256,9 +7271,9 @@
     "noCoverageTitle": "No fundamentals for {{symbol}}",
     "noCoverageBody": "The provider covers listed operating companies. An ETF, a closed-end fund or a very new listing often has no filings behind it.",
     "noFiguresTitle": "Nothing published yet",
-    "noFiguresBody": "The provider knows this listing but has published none of the figures this pane shows.",
+    "noFiguresBody": "The provider knows this listing but has published none of the figures this panel shows.",
     "notEquityTitle": "Fundamentals need a stock",
-    "notEquityBody": "This pane describes a listed company. {{venue}} is not a stock venue, and the same ticker there is a different asset.",
+    "notEquityBody": "This panel describes a listed company. {{venue}} is not a stock venue, and the same ticker there is a different asset.",
     "groups": {
       "valuation": "Valuation",
       "growth": "Growth",

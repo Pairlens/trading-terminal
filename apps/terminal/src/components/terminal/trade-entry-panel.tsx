@@ -2149,6 +2149,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     <div className="h-[340px]">
       <TradeConnectGate
         market={market}
+        pairKey={pairKey}
         venueLabel={
           !gateChain ? exchangeLabel : isPrediction ? '' : CHAIN_NAME[gateChain]
         }

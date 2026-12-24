@@ -153,7 +153,7 @@ function PulsePage({ pulse, breadth, loading }: PulseProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="market-pulse-pair grid grid-cols-2 gap-3.5">
           <div className="min-w-0">
             <Caption className="block truncate">
               {t('marketPulse.volume24h')}

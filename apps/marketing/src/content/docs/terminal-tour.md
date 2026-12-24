@@ -57,7 +57,7 @@ are feedback and your account.
 The middle of the window is your workspace: panels tiled into a grid you
 arrange. Drag the gap between two of them to resize. Drag a panel by its title
 to move it: the board opens the place it would land in and says what will
-happen, a new column, a split or a tab. **Panes** in the top bar lists everything
+happen, a new column, a split or a tab. **Panels** in the top bar lists everything
 you can add.
 
 Sixty-eight panels ship in the box. You will use six of them daily. Broadly:
