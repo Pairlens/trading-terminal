@@ -280,8 +280,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  width: clamp(48px, 34cqh, 104px);
-  height: clamp(48px, 34cqh, 104px);
+  width: clamp(48px, min(34cqh, 34cqw), 184px);
+  height: clamp(48px, min(34cqh, 34cqw), 184px);
   border-radius: 26%;
   color: var(--ink);
   transition: transform 0.4s cubic-bezier(0.24, 1.5, 0.36, 1);
@@ -316,6 +316,158 @@
   .pane-notice-tiles
   > span:last-child {
   transform: translateX(-5px);
+}
+
+/* A pile of what the panel shows, filled from the floor up. It hops when the
+   button that brings the real thing is under the pointer. */
+.pane-notice-pile {
+  position: absolute;
+  inset: 0 0 -1.2cqw;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 1.4cqw 2.4cqw;
+  padding: 0 4cqw;
+}
+
+.pane-notice-pile > span {
+  --turn: -6deg;
+  --lift: 0px;
+  flex: none;
+  overflow: hidden;
+  width: clamp(44px, 19cqw, 124px);
+  height: clamp(44px, 19cqw, 124px);
+  border-radius: 26%;
+  /* Half the logos are black on nothing. */
+  background: var(--cream);
+  transform: translateY(var(--lift)) rotate(var(--turn));
+  transition: transform 0.45s cubic-bezier(0.24, 1.6, 0.36, 1);
+  animation: pane-notice-pile 0.6s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+  animation-delay: calc(var(--n, 0) * 45ms);
+}
+
+.pane-notice-pile > span:nth-child(3n + 2) {
+  --turn: 5deg;
+}
+
+.pane-notice-pile > span:nth-child(4n) {
+  --turn: 11deg;
+}
+
+.pane-notice-pile > span:nth-child(5n + 3) {
+  --turn: -13deg;
+}
+
+.pane-notice-pile > span:nth-child(n + 4) {
+  --n: 3;
+}
+
+.pane-notice-pile > span:nth-child(n + 8) {
+  --n: 6;
+}
+
+.pane-notice-pile > span:nth-child(n + 12) {
+  --n: 9;
+}
+
+.pane-notice-pile > span:nth-child(n + 16) {
+  --n: 12;
+}
+
+@keyframes pane-notice-pile {
+  from {
+    transform: translateY(-110cqh) rotate(calc(var(--turn) * -3));
+  }
+}
+
+.pane-notice:has(.pane-notice-btn:first-child:is(:hover, :focus-visible))
+  .pane-notice-pile
+  > span {
+  --lift: -7px;
+}
+
+.pane-notice:has(.pane-notice-btn:first-child:is(:hover, :focus-visible))
+  .pane-notice-pile
+  > span:nth-child(3n + 1) {
+  --lift: -15px;
+}
+
+/* Five days, before, open and after. */
+.pane-notice-week {
+  position: absolute;
+  inset: clamp(10px, 9cqh, 44px) clamp(12px, 5cqw, 64px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 2cqh, 12px);
+}
+
+.pane-notice-week > i {
+  --from: 26%;
+  --to: 34%;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: clamp(6px, 2cqh, 12px);
+  background: var(--raised);
+}
+
+.pane-notice-week > i::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--to) 0 var(--from);
+  border-radius: inherit;
+  background: var(--field-green);
+  transform-origin: 0 50%;
+  transition: right 0.5s cubic-bezier(0.24, 1.2, 0.36, 1);
+  animation: pane-notice-day 0.7s cubic-bezier(0.24, 1.1, 0.36, 1) backwards;
+}
+
+.pane-notice-week > i:nth-child(-n + 2) {
+  opacity: 0.4;
+}
+
+.pane-notice-week > i:nth-child(2)::before {
+  animation-delay: 0.06s;
+}
+
+.pane-notice-week > i:nth-child(3)::before {
+  animation-delay: 0.12s;
+}
+
+.pane-notice-week > i:nth-child(4)::before {
+  animation-delay: 0.18s;
+}
+
+.pane-notice-week > i:nth-child(5)::before {
+  animation-delay: 0.24s;
+}
+
+.pane-notice-week > i[data-short] {
+  --to: 53%;
+}
+
+.pane-notice-week > i[data-now]::after {
+  content: '';
+  position: absolute;
+  inset: -5px auto -5px 44%;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 3px var(--well);
+  transition: left 0.6s cubic-bezier(0.24, 1.1, 0.36, 1);
+}
+
+.pane-notice:has(.pane-notice-btn:first-child:is(:hover, :focus-visible))
+  .pane-notice-week
+  > i[data-now]::after {
+  left: 56%;
+}
+
+@keyframes pane-notice-day {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* The vault is shut. */
@@ -496,11 +648,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pane-notice-pair span,
+  .pane-notice-pile > span,
+  .pane-notice-week > i::before,
   .pane-notice-window {
     animation: none;
   }
 
   .pane-notice-tiles > span,
+  .pane-notice-pile > span,
+  .pane-notice-week > i::after,
   .pane-notice-keyhole,
   .pane-notice-window {
     transition: none;

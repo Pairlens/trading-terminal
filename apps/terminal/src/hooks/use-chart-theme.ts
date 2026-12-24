@@ -42,6 +42,18 @@ function resolveCssColor(token: string): string | null {
   return `#${[r, g, b].map((c) => (c ?? 0).toString(16).padStart(2, '0')).join('')}`
 }
 
+/** The reading face, which a theme may replace. A canvas cannot follow a CSS
+ *  variable, so it is handed what the variable holds. */
+function resolveLabelFont(): string {
+  const fallback = "'Hanken Grotesk Variable', ui-sans-serif, sans-serif"
+  if (typeof document === 'undefined') return fallback
+  return (
+    getComputedStyle(document.documentElement)
+      .getPropertyValue('--font-sans')
+      .trim() || fallback
+  )
+}
+
 /**
  * Which of the app's surfaces this chart is painted on.
  *
@@ -98,6 +110,10 @@ export function usePairlensChartTheme(
         "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
       fontSizeAxis: 11,
       fontSizeHud: 12,
+      // Prices are reported in mono. Dates, times and the names on lines are
+      // words, and read in the face every other word is set in.
+      fontFamilyLabel: resolveLabelFont(),
+      fontSizeLabel: 12,
       indicator: {
         // Grey, in every theme. Volume says how much, not which way: the bar
         // above it already did, and two rows of red and green say it twice.

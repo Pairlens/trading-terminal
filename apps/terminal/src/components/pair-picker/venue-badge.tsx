@@ -52,9 +52,12 @@ export function VenueBadge({
         known.has(m.marketId) &&
         !(m.requiresDesktop === true && corsConstrained),
     )
-    const extra = known.size - (primary ? 1 : 0)
-    if (!primary) return `+${extra}`
-    return extra > 0 ? `${primary.displayName} +${extra}` : primary.displayName
+    // None of them opens here. A bare "+1" names nothing, so the first one
+    // is named anyway: its chart says what it takes to open it.
+    const named = primary ?? availableMarkets.find((m) => known.has(m.marketId))
+    const extra = known.size - (named ? 1 : 0)
+    if (!named) return `+${extra}`
+    return extra > 0 ? `${named.displayName} +${extra}` : named.displayName
     // indexVersion re-derives when the index (re)builds
   }, [symbol, market, availableMarkets, indexVersion])
 

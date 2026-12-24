@@ -360,8 +360,8 @@
     "start": "Başla",
     "introCountry": "Nerede yaşıyorsun",
     "introCountryText": "Bazı borsaların ülken için kendi kuralları var.",
-    "introTerms": "Onaylanacak sekiz madde",
-    "introTermsText": "Burada işlem yapmak ne demek, ne ters gidebilir. Her biri tek dokunuş.",
+    "introTerms": "Bilmen gereken riskler",
+    "introTermsText": "Burada işlem yapmak ne demek, ne ters gidebilir.",
     "introConnect": "Sonra bağlanıp işlem yaparsın",
     "introConnectText": "Anahtarların yalnızca bu cihazda saklanır.",
     "allConnect": "Sekizi de onaylandı. Artık bir hesap bağlayabilirsin.",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "Elinizdeki kontratlar, maliyetleri ve ne zaman sonuçlanacakları",
     "futuresPositions": "Açık süresiz pozisyonlar, işaret fiyatı ve likidasyon seviyesi",
     "venueLadder": "Bağlı her borsanın bu parite için en iyi alış ve satış fiyatı, en ucuz gerçekleşme en üstte olacak şekilde sıralanır",
-    "pairDossier": "Boyutu belirleyen istatistikler: aralık, hacim, yüzde bir içindeki likidite ve paritenin en iyi işlem gördüğü yer",
-    "marketPulse": "Tüm piyasa için üç sayı, neyin ve neden hareket ettiğine dair tek satırlık bir not ile",
+    "pairDossier": "Boyutu belirleyen sayılar: günün aralığı, hacim, volatilite ve her borsada spread'in sana maliyeti",
+    "marketPulse": "Tüm piyasa tek kartta: toplam piyasa değeri, hacim, BTC dominansı ve kaç paritenin yükselip düştüğü",
     "movers": "Günün en çok yükselen ve düşenleri, arkalarındaki hacimle birlikte; böylece gerçek bir hareket bir fitilden ayırt edilir",
     "sectorTape": "Her sektör, hareketi ve genişlik çubuğuyla birlikte bir etiket olarak; böylece rotasyon tek bakışta okunur",
     "sectorPeers": "Bu paritenin sektörünün geri kalanı bugün nasıl işlem gördü, paritenin kendisi en üste sabitlenmiş halde",
@@ -2634,7 +2634,6 @@
     "sectorMove": "sektör 24s {{change}}",
     "quotedOn": "Kote edildiği yer",
     "ofVenues": "{{total}} borsadan",
-    "tightestSpread": "En dar spread",
     "bps": "{{bps}} bp",
     "range24h": "24s aralık",
     "rangeLowHigh": "{{low}} ile {{high}} arası",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "Her borsanın şu anda ne kadar dar kote ettiği, orta fiyata göre baz puan olarak. Bir ticker büyüklük taşımaz; bu yüzden bu, defterin tepesinde karşıya geçmenin maliyetidir, arkasındaki derinlik değil.",
     "noBooks": "Bu parite için henüz çift taraflı defter yayımlayan bağlı bir borsa yok.",
     "sizingNote": "Karşıya geçmek {{tight}} üzerinde {{tightBps}} bp, {{wide}} üzerinde {{wideBps}} bp tutuyor. Emri pariteye göre değil borsaya göre boyutlandırın.",
-    "sizingNoteSingle": "Gerçek defter yayımlayan tek borsa {{venue}}, {{bps}} bp ile."
+    "sizingNoteSingle": "Gerçek defter yayımlayan tek borsa {{venue}}, {{bps}} bp ile.",
+    "spreadCost": "{{amount}} için spread maliyeti",
+    "spreadCostTooltip": "{{amount}} tutarında alıp hemen geri satsanız, her borsanın şu an gösterdiği en iyi fiyatlarla kaybedeceğiniz tutar. Komisyonlar dahil değildir. Büyük bir emir daha pahalıya gelebilir, çünkü ticker o fiyatta ne kadar beklediğini söylemez.",
+    "busiest": "En çok işlem {{price}} civarında",
+    "rangeOver": "{{span}} aralığı"
   },
   "marketPulse": {
     "emptyTitle": "Piyasa verisi yok",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "Seansta gerçekten dönen dolar tutarı: hisse hacmi çarpı günün hacim ağırlıklı fiyatı, ikisi de aracı kurumun bildirdiği haliyle.",
     "rankings": "Sırala",
-    "atTheClose": "Kapanışta"
+    "atTheClose": "Kapanışta",
+    "connectTitle": "Hangi hisseler hareketli, gör",
+    "connectBody": "Hisse fiyatları kendi {{venue}} hesabından gelir. Hesabını bağla; günün yükselenleri, düşenleri ve en çok işlem görenleri burada görünsün."
   },
   "sectorTape": {
     "emptyTitle": "Sektör verisi yok",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "{{count}} parite ara",
     "searchPairs_other": "{{count}} parite ara",
     "browseAll_one": "{{count}} paritenin tümüne göz at",
-    "browseAll_other": "{{count}} paritenin tümüne göz at"
+    "browseAll_other": "{{count}} paritenin tümüne göz at",
+    "allChains": "Tüm zincirler",
+    "nftsEmptyTitle": "NFT’lerin kendi panosu var",
+    "nftsEmptyBody": "Koleksiyonlar orada taban fiyat, hacim ve satışlara göre sıralanır.",
+    "nftsBrowse": "NFT panosunu aç",
+    "nftsInstall": "NFT eklentisini yükle"
   },
   "fearGreed": {
     "title": "Korku ve Açgözlülük",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "Şükran Günü",
       "christmas": "Noel"
     },
-    "durationM": "{{minutes}} dk"
+    "durationM": "{{minutes}} dk",
+    "connectTitle": "Piyasa açık mı?",
+    "connectBody": "İşlem saatleri, yarım günler ve tatiller dahil, {{venue}} hesabından gelir. Hesabını bağla; açılışa ve kapanışa geri sayım burada başlasın."
   },
   "earningsCalendar": {
     "scopeLabel": "Bilanço penceresi",
@@ -8060,5 +8072,8 @@
     "stay": "Düzenlemeye devam et",
     "yes": "Evet",
     "no": "Hayır"
+  },
+  "liquidityHeatmap": {
+    "legend": "Emir defterinde bekleyen"
   }
 }

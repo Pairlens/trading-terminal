@@ -542,6 +542,87 @@ export function usePoolListing(
   }
 }
 
+/** One chain's pool, tagged with the Pairlens market it opens on. */
+export type ChainPool = { market: string; pool: PoolListingEntry }
+
+export type PoolListingsResult = {
+  pools: Array<ChainPool>
+  /** Nothing has answered yet. Chains that did are on screen already. */
+  isLoading: boolean
+  error: string | null
+  /** Ask again now. Wired to the pane's retry control. */
+  retry: () => void
+}
+
+const EMPTY_CHAIN_POOLS: Array<ChainPool> = []
+
+/**
+ * The first page of several chains at once, for a list that is about the
+ * market rather than about one chain.
+ *
+ * The same queries, under the same keys, as `usePoolListing` opens per chain,
+ * so a board that has both asks once. Page one only: every chain here is one
+ * request out of a budget the whole board shares.
+ */
+export function usePoolListings(
+  markets: ReadonlyArray<string>,
+  enabled = true,
+): PoolListingsResult {
+  const { pluginManager, pluginsReady } = usePairlens()
+  const active = Boolean(enabled && pluginsReady && markets.length > 0)
+
+  const results = useQueries({
+    queries: markets.map((market) => ({
+      queryKey: ['pool-listing', market, 'volume', 1],
+      queryFn: async () =>
+        (await pluginManager.execute('market-data:pool-stats', {
+          action: 'pools',
+          market,
+          sort: 'volume',
+        })) as PoolListingResponse | null,
+      enabled: active,
+      staleTime: LISTING_REFRESH_MS,
+      refetchInterval: LISTING_REFRESH_MS,
+      gcTime: 30 * 60_000,
+      retry: retryOnThrottle,
+      retryDelay: throttleRetryDelay,
+      ...seededFromSnapshot<PoolListingResponse | null>(
+        listingSnapshotKey(market, 'volume', 1),
+      ),
+    })),
+  })
+
+  const signature = results
+    .map((result, index) => `${markets[index]}:${result.dataUpdatedAt}`)
+    .join('|')
+  const pools = useMemo(() => {
+    const rows = results.flatMap((result, index) =>
+      (result.data?.pools ?? []).map((pool) => ({
+        market: markets[index] ?? '',
+        pool,
+      })),
+    )
+    return rows.length === 0 ? EMPTY_CHAIN_POOLS : rows
+    // Rebuilt when an answer changed; `results` is a new array every render.
+  }, [signature])
+
+  const failure = results.find((result) => result.error)?.error ?? null
+  return {
+    pools,
+    isLoading:
+      !pluginsReady ||
+      (active &&
+        pools.length === 0 &&
+        results.some((result) => result.isPending)),
+    error: failure ? errorText(failure) : null,
+    retry: () => {
+      for (const result of results) {
+        if (result.error) void result.refetch()
+      }
+    },
+  }
+}
+
 /**
  * The chains the new-pools feed sweeps.
  *

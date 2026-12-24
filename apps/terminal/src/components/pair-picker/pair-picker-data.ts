@@ -207,6 +207,22 @@ export interface PairEntry {
   endMs?: number
   /** Venue the outcome lives on. Prediction rows only; keys are per-venue. */
   market?: string
+  /**
+   * What the row's own listing says about it. On-chain rows only: no bulk
+   * quote covers them, and a price found by ticker would be some other
+   * token's.
+   */
+  live?: {
+    price: number
+    change24h: number | null
+    volumeUsd: number | null
+    liquidityUsd: number | null
+    /** Trades in the last day, by side. */
+    buys: number | null
+    sells: number | null
+    /** Chain and exchange, as words: "Base · Aerodrome". */
+    venue: string
+  }
 }
 
 export interface CategoryTab {

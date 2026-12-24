@@ -316,11 +316,7 @@ export default memo(function MobileProbabilityChart({
                 domain={['dataMin', 'dataMax']}
                 minTickGap={40}
                 scale="time"
-                tick={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 11,
-                  fill: 'var(--muted-foreground)',
-                }}
+                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
                 tickFormatter={(value: number) => formatAxisTime(value, span)}
                 tickLine={false}
                 ticks={ticks}

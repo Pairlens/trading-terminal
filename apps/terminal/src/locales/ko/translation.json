@@ -360,8 +360,8 @@
     "start": "시작하기",
     "introCountry": "거주하는 곳",
     "introCountryText": "일부 거래소는 국가별로 다른 규칙이 있습니다.",
-    "introTerms": "확인할 여덟 가지",
-    "introTermsText": "여기서 거래한다는 것의 의미와 잘못될 수 있는 일. 하나당 한 번만 누르면 됩니다.",
+    "introTerms": "알아두어야 할 위험",
+    "introTermsText": "여기서 거래한다는 것의 의미와 잘못될 수 있는 일.",
     "introConnect": "그다음 연결하고 거래하면 됩니다",
     "introConnectText": "키는 이 기기에만 저장됩니다.",
     "allConnect": "여덟 가지를 모두 확인했습니다. 이제 계정을 연결할 수 있습니다.",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "보유 계약과 비용, 그리고 정산 시점",
     "futuresPositions": "미결제 무기한 포지션, 마크 가격과 청산 가격",
     "venueLadder": "이 페어에 대한 연결된 모든 거래소의 최우선 호가, 가장 싸게 체결되는 순서로 정렬",
-    "pairDossier": "포지션 크기를 결정하는 통계: 가격 범위, 거래량, 상하 1% 이내 유동성, 그리고 이 페어가 가장 활발히 거래되는 곳",
-    "marketPulse": "시장 전체를 요약하는 세 가지 숫자와, 무엇이 왜 움직였는지 한 줄로",
+    "pairDossier": "포지션 크기를 정하는 숫자: 당일 가격 범위, 거래량, 변동성, 거래소별 스프레드 비용",
+    "marketPulse": "시장 전체를 한 장에: 총 시가총액, 거래량, BTC 도미넌스, 상승·하락 페어 수",
     "movers": "당일 상승률・하락률 상위 종목과 그 뒤의 거래량, 진짜 움직임과 꼬리를 구분할 수 있게",
     "sectorTape": "모든 섹터를 칩 형태로, 등락률과 등락 바를 함께 표시해 순환매를 한눈에",
     "sectorPeers": "이 페어가 속한 섹터의 나머지 종목이 오늘 어떻게 움직였는지, 페어 자신은 맨 위에 고정",
@@ -2634,7 +2634,6 @@
     "sectorMove": "섹터 24시간 {{change}}",
     "quotedOn": "호가 제공",
     "ofVenues": "{{total}}개 거래소 중",
-    "tightestSpread": "최저 스프레드",
     "bps": "{{bps}} bps",
     "range24h": "24시간 범위",
     "rangeLowHigh": "{{low}} ~ {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "지금 각 거래소가 얼마나 촘촘하게 호가를 내는지를 중간가 기준 베이시스포인트로 보여줍니다. 티커에는 수량이 없으므로 이것은 최우선 호가를 넘는 비용이지 그 뒤의 잔량이 아닙니다.",
     "noBooks": "이 페어의 양방향 호가를 내는 연결 거래소가 아직 없습니다.",
     "sizingNote": "호가를 넘는 비용은 {{tight}} {{tightBps}} bps, {{wide}} {{wideBps}} bps입니다. 주문 크기는 페어가 아니라 거래소에 맞추세요.",
-    "sizingNoteSingle": "실제 호가를 내는 곳은 {{venue}}뿐이며 {{bps}} bps입니다."
+    "sizingNoteSingle": "실제 호가를 내는 곳은 {{venue}}뿐이며 {{bps}} bps입니다.",
+    "spreadCost": "{{amount}} 거래 시 스프레드 비용",
+    "spreadCostTooltip": "각 거래소가 지금 보여주는 최우선 가격으로 {{amount}}어치를 사서 바로 되팔 때 잃는 금액입니다. 수수료는 포함되지 않습니다. 시세 정보로는 그 가격에 얼마나 대기 중인지 알 수 없어, 큰 주문은 더 비쌀 수 있습니다.",
+    "busiest": "{{price}} 부근에서 가장 많이 거래",
+    "rangeOver": "{{span}} 변동 폭"
   },
   "marketPulse": {
     "emptyTitle": "시장 데이터 없음",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "이 세션에서 실제로 거래된 금액(달러 기준)입니다. 주식 거래량에 당일 거래량 가중 평균 가격을 곱한 값으로, 둘 다 브로커가 보고한 수치입니다.",
     "rankings": "정렬 기준",
-    "atTheClose": "마감 시점"
+    "atTheClose": "마감 시점",
+    "connectTitle": "지금 움직이는 종목을 확인하세요",
+    "connectBody": "주가는 본인의 {{venue}} 계좌에서 가져옵니다. 연결하면 오늘의 상승, 하락, 거래 상위 종목이 여기에 나타납니다."
   },
   "sectorTape": {
     "emptyTitle": "섹터 데이터 없음",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "{{count}}개 페어 검색",
     "searchPairs_other": "{{count}}개 페어 검색",
     "browseAll_one": "전체 {{count}}개 페어 보기",
-    "browseAll_other": "전체 {{count}}개 페어 보기"
+    "browseAll_other": "전체 {{count}}개 페어 보기",
+    "allChains": "모든 체인",
+    "nftsEmptyTitle": "NFT는 전용 보드가 있습니다",
+    "nftsEmptyBody": "컬렉션을 바닥가, 거래대금, 판매 건수 순으로 볼 수 있습니다.",
+    "nftsBrowse": "NFT 보드 열기",
+    "nftsInstall": "NFT 플러그인 설치"
   },
   "fearGreed": {
     "title": "공포 & 탐욕",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "추수감사절",
       "christmas": "크리스마스"
     },
-    "durationM": "{{minutes}}분"
+    "durationM": "{{minutes}}분",
+    "connectTitle": "지금 장이 열려 있나요?",
+    "connectBody": "장 운영 시간은 휴장일과 단축 거래일까지 본인의 {{venue}} 계좌에서 가져옵니다. 연결하면 개장과 마감까지 남은 시간이 여기에 나타납니다."
   },
   "earningsCalendar": {
     "scopeLabel": "실적 발표 기간",
@@ -8060,5 +8072,8 @@
     "stay": "계속 편집",
     "yes": "예",
     "no": "아니요"
+  },
+  "liquidityHeatmap": {
+    "legend": "호가창 대기 물량"
   }
 }

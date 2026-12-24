@@ -14,6 +14,7 @@
  * `hushed` is for a panel whose neighbour already carries the button. Four
  * unlock buttons on one board is noise, so those say the sentence and stop.
  */
+import { Children } from 'react'
 import { Globe, Lock } from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
@@ -114,6 +115,33 @@ export function NoticeTiles({ a, b }: { a: NoticeTile; b: NoticeTile }) {
     <div aria-hidden className="pane-notice-tiles">
       <Tile tile={a} />
       <Tile tile={b} />
+    </div>
+  )
+}
+
+/**
+ * What the panel would be full of, tipped into it: one tile each. As many as
+ * fit are seen; the rest are past the top edge.
+ */
+export function NoticePile({ children }: { children: ReactNode }) {
+  return (
+    <div aria-hidden className="pane-notice-pile">
+      {Children.map(children, (child) => (
+        <span>{child}</span>
+      ))}
+    </div>
+  )
+}
+
+/** A week of trading days, one of them short, and where the clock stands. */
+export function NoticeWeek() {
+  return (
+    <div aria-hidden className="pane-notice-week">
+      <i />
+      <i />
+      <i data-now />
+      <i data-short />
+      <i />
     </div>
   )
 }

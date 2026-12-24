@@ -382,7 +382,7 @@ function PredictionChartBody({
                 domain={['dataMin', 'dataMax']}
                 minTickGap={44}
                 scale="time"
-                tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
                 tickFormatter={(value: number) => formatAxisTime(value, span)}
                 tickLine={false}
                 ticks={ticks}
@@ -398,7 +398,11 @@ function PredictionChartBody({
               <YAxis
                 axisLine={false}
                 domain={[0, bands ? bands.max : 1]}
-                tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+                tick={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11,
+                  fill: 'var(--muted-foreground)',
+                }}
                 tickFormatter={(value: number) => `${Math.round(value * 100)}%`}
                 tickLine={false}
                 ticks={[0, 0.25, 0.5, 0.75, 1]}

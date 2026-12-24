@@ -360,8 +360,8 @@
     "start": "Zaczynamy",
     "introCountry": "Gdzie mieszkasz",
     "introCountryText": "Niektóre giełdy mają osobne zasady dla twojego kraju.",
-    "introTerms": "Osiem punktów do potwierdzenia",
-    "introTermsText": "Co oznacza handel w tym miejscu i co może pójść nie tak. Po jednym kliknięciu.",
+    "introTerms": "Poznaj ryzyko",
+    "introTermsText": "Co oznacza handel w tym miejscu i co może pójść nie tak.",
     "introConnect": "Potem łączysz konto i handlujesz",
     "introConnectText": "Twoje klucze są zapisane tylko na tym urządzeniu.",
     "allConnect": "Wszystkie osiem potwierdzone. Możesz już połączyć konto.",
@@ -2595,8 +2595,8 @@
     "predictionPositions": "Kontrakty, które posiadasz, ich koszt i termin rozliczenia",
     "futuresPositions": "Otwarte pozycje wieczyste, ich cena mark i poziom likwidacji",
     "venueLadder": "Najlepszy bid i ask każdej podłączonej giełdy dla tej pary, uszeregowane tak, by najtańsza egzekucja była w pierwszym wierszu",
-    "pairDossier": "Statystyki, które decydują o wielkości pozycji: zakres, wolumen, płynność w promieniu jednego procenta i gdzie para handluje się najlepiej",
-    "marketPulse": "Trzy liczby dla całego rynku, z jedną linią o tym, co się poruszyło i dlaczego",
+    "pairDossier": "Liczby, które decydują o wielkości pozycji: zakres dnia, wolumen, zmienność i koszt spreadu na każdej giełdzie",
+    "marketPulse": "Cały rynek na jednej karcie: łączna kapitalizacja, wolumen, dominacja BTC oraz ile par rośnie, a ile spada",
     "movers": "Największe wzrosty i spadki dnia wraz z wolumenem, który za nimi stoi, więc prawdziwy ruch wyróżnia się na tle cienia świecy",
     "sectorTape": "Każdy sektor jako chip z jego ruchem i paskiem szerokości rynku, więc rotacja czyta się jednym spojrzeniem",
     "sectorPeers": "Jak handlowała reszta sektora tej pary dzisiaj, z samą parą przypiętą na górze",
@@ -2694,7 +2694,6 @@
     "sectorMove": "sektor {{change}} 24h",
     "quotedOn": "Kwotowany na",
     "ofVenues": "z {{total}} giełd",
-    "tightestSpread": "Najwęższy spread",
     "bps": "{{bps}} pb",
     "range24h": "Zakres 24h",
     "rangeLowHigh": "od {{low}} do {{high}}",
@@ -2704,7 +2703,11 @@
     "spreadByVenueTooltip": "Jak ciasno każda giełda kwotuje w tej chwili, w punktach bazowych względem środka. Ticker nie niesie wielkości, więc to koszt przejścia na szczycie księgi, a nie głębokość za nim.",
     "noBooks": "Żadna podłączona giełda nie publikuje jeszcze dwustronnej księgi dla tej pary.",
     "sizingNote": "Przejście kosztuje {{tightBps}} pb na {{tight}} i {{wideBps}} pb na {{wide}}. Dobierz wielkość zlecenia do giełdy, nie do pary.",
-    "sizingNoteSingle": "{{venue}} to jedyna giełda z prawdziwą księgą, przy {{bps}} pb."
+    "sizingNoteSingle": "{{venue}} to jedyna giełda z prawdziwą księgą, przy {{bps}} pb.",
+    "spreadCost": "Ile kosztuje spread przy {{amount}}",
+    "spreadCostTooltip": "Ile stracisz, kupując za {{amount}} i od razu sprzedając, po najlepszych cenach widocznych teraz na każdej giełdzie. Bez prowizji. Duże zlecenie może kosztować więcej, bo ticker nie mówi, ile czeka po tej cenie.",
+    "busiest": "Największy obrót w pobliżu {{price}}",
+    "rangeOver": "Zakres z {{span}}"
   },
   "marketPulse": {
     "emptyTitle": "Brak danych rynkowych",
@@ -2787,7 +2790,9 @@
     },
     "tradedValueTooltip": "Ile sesja naprawdę obróciła w dolarach: wolumen akcji razy dzienna cena ważona wolumenem, oba tak, jak podaje je broker.",
     "rankings": "Sortuj według",
-    "atTheClose": "Na zamknięciu"
+    "atTheClose": "Na zamknięciu",
+    "connectTitle": "Zobacz, które akcje się ruszają",
+    "connectBody": "Ceny akcji pochodzą z twojego konta {{venue}}. Połącz je, a zobaczysz tu największe wzrosty, spadki i najchętniej handlowane akcje dnia."
   },
   "sectorTape": {
     "emptyTitle": "Brak danych sektorowych",
@@ -5257,7 +5262,12 @@
     "browseAll_one": "Przeglądaj {{count}} parę",
     "browseAll_few": "Przeglądaj wszystkie {{count}} pary",
     "browseAll_many": "Przeglądaj wszystkie {{count}} par",
-    "browseAll_other": "Przeglądaj wszystkie {{count}} par"
+    "browseAll_other": "Przeglądaj wszystkie {{count}} par",
+    "allChains": "Wszystkie sieci",
+    "nftsEmptyTitle": "NFT mają własną tablicę",
+    "nftsEmptyBody": "Kolekcje są tam uporządkowane według ceny minimalnej, wolumenu i sprzedaży.",
+    "nftsBrowse": "Otwórz tablicę NFT",
+    "nftsInstall": "Zainstaluj wtyczkę NFT"
   },
   "fearGreed": {
     "title": "Strach i chciwość",
@@ -7312,7 +7322,9 @@
       "thanksgiving": "Święto Dziękczynienia",
       "christmas": "Boże Narodzenie"
     },
-    "durationM": "{{minutes}} min"
+    "durationM": "{{minutes}} min",
+    "connectTitle": "Czy giełda jest otwarta?",
+    "connectBody": "Godziny sesji pochodzą z twojego konta {{venue}}, razem ze świętami i skróconymi dniami. Połącz je, a zobaczysz tu odliczanie do otwarcia i zamknięcia."
   },
   "earningsCalendar": {
     "scopeLabel": "Okno raportów",
@@ -8304,5 +8316,8 @@
     "stay": "Edytuj dalej",
     "yes": "Tak",
     "no": "Nie"
+  },
+  "liquidityHeatmap": {
+    "legend": "Czeka w arkuszu zleceń"
   }
 }

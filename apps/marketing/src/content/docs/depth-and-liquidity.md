@@ -56,8 +56,9 @@ The heatmap draws the order book over time, behind your candles. Price runs up
 the vertical axis, time runs across, and colour is how much was resting at that
 price at that moment.
 
-Dark purple through blue, cyan, green, up to yellow. Dark is empty, yellow is
-heavy. A legend in the corner names the scale.
+The colour is one gold that gets brighter with size. Nothing drawn is an empty
+price, bright gold is heavy. The strip under the chart names both ends of the
+scale.
 
 This is the panel that shows which levels a market actually defends, as opposed
 to the ones you drew on the chart and hoped for.

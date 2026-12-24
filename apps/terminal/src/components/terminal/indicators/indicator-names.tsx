@@ -36,6 +36,9 @@ const INSET = 8
 /** Room for the price axis and its gap. */
 const AXIS = 82
 
+/** How wide the bar's own figures get, until there is one to measure. */
+const HUD = 460
+
 type Room = { width: number; stripTop: number; stripHeight: number }
 
 const NO_ROOM: Room = { width: 0, stripTop: 0, stripHeight: 0 }
@@ -72,6 +75,31 @@ function useRoom(ref: RefObject<HTMLElement | null>): Room {
   return room
 }
 
+/**
+ * Sends the figures of the bar under the pointer below the names, on a chart
+ * where the two would share a line. They stand at its other end, so with a few
+ * names there is room for both and nothing moves.
+ */
+function useHudUnderNames(ref: RefObject<HTMLElement | null>, width: number) {
+  // Every render: the values beside the names change width with the pointer.
+  useLayoutEffect(() => {
+    const row = ref.current
+    const chart = row?.parentElement?.parentElement?.parentElement
+    if (!row || !chart) return
+    const hud = chart.querySelector<HTMLElement>('[data-chart-hud]')
+    const free = width - INSET - AXIS - (hud?.offsetWidth || HUD)
+    const reaches = Array.from(row.children).some(
+      (child) =>
+        child instanceof HTMLElement &&
+        child.offsetLeft + child.offsetWidth > free,
+    )
+    chart.style.setProperty(
+      '--chart-hud-drop',
+      reaches ? `${row.offsetHeight}px` : '0px',
+    )
+  })
+}
+
 type IndicatorNamesProps = {
   indicators: Array<IndicatorInstance>
   chartRef: RefObject<FastFinancialChartRef | null>
@@ -91,7 +119,9 @@ export const IndicatorNames = memo(function IndicatorNames({
   onSetup,
 }: IndicatorNamesProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const rowRef = useRef<HTMLDivElement>(null)
   const room = useRoom(ref)
+  useHudUnderNames(rowRef, room.width)
   const readings = useChartReadings(chartRef, events)
   const actions = useOptionalChartActions()
   const config = useOptionalChartConfig()
@@ -154,6 +184,7 @@ export const IndicatorNames = memo(function IndicatorNames({
     // Zero size, so the space between the names stays the chart's.
     <div ref={ref} className="absolute top-0 left-0 size-0">
       <div
+        ref={rowRef}
         className="pointer-events-none absolute top-[-3px] left-0 flex flex-wrap gap-x-1 gap-y-[3px]"
         style={{ width: Math.max(0, room.width - INSET - AXIS) }}
       >

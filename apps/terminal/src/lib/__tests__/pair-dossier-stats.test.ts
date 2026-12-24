@@ -6,9 +6,13 @@ import type { Candle } from '@pairlens/shared/types'
 import type { VenueQuote, VenueQuoteStatus } from '@/hooks/use-venue-quotes'
 import {
   candlesSince,
+  formatBps,
+  formatSpreadCost,
+  quoteSign,
   summarizeRange,
   summarizeVolatility,
-  venueSpreadBars,
+  venueSpreads,
+  volumeByPrice,
 } from '@/lib/pair-dossier-stats'
 
 const HOUR = 60 * 60 * 1000
@@ -135,42 +139,95 @@ describe('summarizeVolatility', () => {
   })
 })
 
-describe('venueSpreadBars', () => {
-  test('tightest first, and the bar is the inverse of the spread', () => {
-    const bars = venueSpreadBars([
+describe('venueSpreads', () => {
+  test('tightest first, each as a share of the widest', () => {
+    const spreads = venueSpreads([
       quote('kraken', 318.18, 318.71),
       quote('binance', 318.41, 318.47),
     ])
-    expect(bars.map((b) => b.market)).toEqual(['binance', 'kraken'])
-    expect(bars[0].width).toBe(1)
-    expect(bars[1].width).toBeCloseTo(bars[0].bps / bars[1].bps, 10)
-    expect(bars[1].bps).toBeGreaterThan(bars[0].bps)
+    expect(spreads.map((s) => s.market)).toEqual(['binance', 'kraken'])
+    expect(spreads[1].share).toBe(1)
+    expect(spreads[0].share).toBeCloseTo(spreads[0].bps / spreads[1].bps, 10)
   })
 
-  test('a venue without a real book contributes no bar', () => {
-    const bars = venueSpreadBars([
+  test('a venue without a real book is not on the list', () => {
+    const spreads = venueSpreads([
       quote('binance', 100, 100.1),
       quote('gecko', 99.9, 100.1, 'live', 100),
       quote('okx', 100, 100.2, 'stale'),
       quote('coinbase', null, null, 'unlisted'),
     ])
-    expect(bars.map((b) => b.market)).toEqual(['binance'])
+    expect(spreads.map((s) => s.market)).toEqual(['binance'])
   })
 
-  test('no measurable venue means no bars at all', () => {
-    expect(
-      venueSpreadBars([quote('coinbase', null, null, 'unlisted')]),
-    ).toEqual([])
-  })
-
-  test('the widest venues past the limit are dropped, not squeezed', () => {
-    const bars = venueSpreadBars(
-      Array.from({ length: 9 }, (_, i) =>
-        quote(`v${i}`, 100, 100 + (i + 1) / 10, 'live', 100),
-      ),
-      4,
+  test('no measurable venue means an empty list', () => {
+    expect(venueSpreads([quote('coinbase', null, null, 'unlisted')])).toEqual(
+      [],
     )
-    expect(bars).toHaveLength(4)
-    expect(bars.map((b) => b.market)).toEqual(['v0', 'v1', 'v2', 'v3'])
+  })
+})
+
+describe('what a spread reads as', () => {
+  test('money on ten thousand, never a row of zeroes', () => {
+    expect(formatSpreadCost(0.0014, '$')).toBe('<$0.01')
+    expect(formatSpreadCost(0.153, '$')).toBe('$0.15')
+    expect(formatSpreadCost(4.1, '€')).toBe('€4.10')
+    expect(formatSpreadCost(212.4, '$')).toBe('$212')
+  })
+
+  test('basis points keep the digits that say something', () => {
+    expect(formatBps(0.0014)).toBe('<0.01')
+    expect(formatBps(0.153)).toBe('0.15')
+    expect(formatBps(4.12)).toBe('4.1')
+    expect(formatBps(212.4)).toBe('212')
+  })
+
+  test('only a quote people count money in gets a sign', () => {
+    expect(quoteSign('USDT')).toBe('$')
+    expect(quoteSign('FDUSD')).toBe('$')
+    expect(quoteSign('EUR')).toBe('€')
+    expect(quoteSign('BTC')).toBeNull()
+  })
+})
+
+describe('volumeByPrice', () => {
+  const range = { low: 100, high: 110 }
+  const bar = (low: number, high: number, volume: number): Candle => ({
+    ...candle(0, low, high),
+    volume,
+  })
+
+  test('puts volume at the prices it traded at', () => {
+    const profile = volumeByPrice(
+      [
+        ...Array.from({ length: 6 }, () => bar(100, 101, 10)),
+        bar(109, 110, 30),
+      ],
+      range,
+      10,
+    )!
+    expect(profile[0]).toBe(1)
+    expect(profile[9]).toBe(0.5)
+    expect(profile.slice(1, 9)).toEqual(new Array(8).fill(0))
+  })
+
+  test('spreads a bar that crossed several prices', () => {
+    const profile = volumeByPrice(
+      Array.from({ length: 6 }, () => bar(100, 110, 10)),
+      range,
+      5,
+    )!
+    expect(profile).toEqual([1, 1, 1, 1, 1])
+  })
+
+  test('says nothing from a handful of bars, or from none that traded', () => {
+    expect(volumeByPrice([bar(100, 110, 10)], range, 10)).toBeNull()
+    expect(
+      volumeByPrice(
+        Array.from({ length: 8 }, () => bar(100, 110, 0)),
+        range,
+        10,
+      ),
+    ).toBeNull()
   })
 })

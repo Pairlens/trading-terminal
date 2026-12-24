@@ -8,10 +8,9 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { ArrowRight, Clock, LayoutGrid, List, Search, Star } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
@@ -27,20 +26,28 @@ import {
 } from '@pairlens/ui/components/ui/table'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
-import { PREDICTION_DISCOVERY_TEMPLATE_ID } from '@pairlens/plugins/pairlens-predictions/workspaces'
-
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
+import { stockSector } from '@pairlens/plugins/catalog'
 import type {
   AssetClassFilter,
   PairCategory,
   PairEntry,
 } from '@/components/pair-picker/pair-picker-data'
-import type { BulkQuote } from '@/hooks/use-bulk-ticker-quotes'
-import type { TopCoin } from '@pairlens/shared/instrument-types'
+import type { ReactNode } from 'react'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
+import type { DexChainRow } from '@/hooks/use-dex-chains'
+import type { ChainPick } from '@/hooks/use-onchain-pairs'
+import type { PairQuoteValue } from '@/components/discovery/pair-quote'
+import {
+  NftsNotice,
+  OnchainNotice,
+  PerpsNotice,
+  PredictionsNotice,
+} from '@/components/discovery/markets-notices'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { PICK, PICK_ICON, PICK_ON } from '@/components/chrome/picks'
+import { SplitBar } from '@/components/panes/figures'
 import { PANE_COLUMN_HEADER } from '@/components/panes/pane-primitives'
 import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
@@ -49,30 +56,29 @@ import { useKeybindingLabel } from '@/hooks/use-keybindings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useWatchlistsStore } from '@/stores/watchlists-store'
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
+import { VenueBadge } from '@/components/pair-picker/venue-badge'
 import {
   ASSET_CLASSES,
   ASSET_CLASS_FILTER_FOR,
   CATEGORIES,
   instrumentToPairEntry,
+  pinSelectedEntry,
 } from '@/components/pair-picker/pair-picker-data'
 import { useDiscoverySection } from '@/lib/discovery-section-context'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
+import { useOnchainPairs } from '@/hooks/use-onchain-pairs'
 import { useTopCoinsSnapshot } from '@/hooks/use-top-coins-snapshot'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
-import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
+import { useRowMarketResolver } from '@/hooks/use-preferred-market'
 import { useRecentPairs } from '@/lib/recent-tickers'
-import { track } from '@/lib/analytics-events'
-import { workspaceAnalyticsKind } from '@/lib/analytics-panels'
-import { useLayout } from '@/lib/layout/context'
-import { useWorkspace } from '@/lib/layout/workspace-context'
-import { useRoutePresets } from '@/lib/layout/use-route-presets'
-import { workspaceTemplateRegistry } from '@/lib/workspace-store/workspace-template-registry'
 import {
   entryToInstrumentRef,
   entryToMarketRef,
   isEntryWatched,
 } from '@/lib/market-ref/entry'
+import { dexChain } from '@/lib/dex/chain-catalog'
 import { moveTone } from '@/lib/format-move'
+import { formatCompactUsd } from '@/lib/format-price'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 // Extracted verbatim so the mobile lists render the same reserved column and
@@ -93,81 +99,6 @@ const SECTORED_ASSET_CLASSES = new Set<AssetClassFilter>(['all', 'crypto'])
  * was built for is a third of a pane's visible list.
  */
 const TABLE_HEAD = 'h-7 px-2 pb-1 align-middle'
-
-/**
- * The way out of the predictions empty state.
- *
- * Prediction outcomes are never in the catalog this pane reads, so the chip
- * has always been a dead end: correct copy, nowhere to go. The event browser
- * is where they live, and the predictions plugin ships a home board built
- * around it.
- *
- * Whether that board EXISTS is a question about the plugin registry, not about
- * this route's menu: the board is a discovery preset, so on a pair route or a
- * custom workspace it is filtered out of `useRoutePresets` and reading
- * availability from there told the user to install a plugin they already had.
- * So: apply in place when this workspace offers it, send them to Discovery
- * with the board when it exists elsewhere, and only offer the Plugin Store
- * when the family is genuinely gone.
- *
- * Its own component so the hooks it needs only run when the empty state is on
- * screen.
- */
-function PredictionsEmptyAction() {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const { dispatch } = useLayout()
-  const workspace = useWorkspace()
-  const presets = useRoutePresets(workspace)
-  const preset = presets[PREDICTION_DISCOVERY_TEMPLATE_ID]
-
-  // The registry, not the route menu, is what knows the board is installed.
-  const registryVersion = useSyncExternalStore(
-    workspaceTemplateRegistry.subscribe,
-    workspaceTemplateRegistry.getSnapshot,
-    workspaceTemplateRegistry.getSnapshot,
-  )
-  const boardExists = useMemo(() => {
-    void registryVersion
-    return workspaceTemplateRegistry
-      .getTemplates()
-      .some((tpl) => tpl.id === PREDICTION_DISCOVERY_TEMPLATE_ID)
-  }, [registryVersion])
-
-  const available = Boolean(preset) || boardExists
-
-  return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="mt-4"
-      onClick={() => {
-        if (preset) {
-          track('preset_applied', {
-            preset: PREDICTION_DISCOVERY_TEMPLATE_ID,
-            workspace: workspaceAnalyticsKind(workspace.storageKey),
-          })
-          dispatch({
-            type: 'APPLY_PRESET',
-            layout: structuredClone(preset.layout),
-          })
-          return
-        }
-        if (boardExists) {
-          // The board is the Predictions section's default, so send the user
-          // to the section rather than stamping the board over this one.
-          void navigate({ to: '/', search: { section: 'prediction' } })
-          return
-        }
-        void navigate({ to: '/plugins' })
-      }}
-    >
-      {available
-        ? t('markets.predictionsBrowse')
-        : t('markets.predictionsInstall')}
-    </Button>
-  )
-}
 
 /**
  * Below this the pane is a rail, not a table.
@@ -221,9 +152,19 @@ export function MarketsPane() {
       section ? `pair-picker.assetClass.${section}` : 'pair-picker.assetClass',
       section ? ASSET_CLASS_FILTER_FOR[section] : 'all',
     )
-  const [activeCategory, setActiveCategory] = usePersistedState<
-    PairCategory | 'all' | 'watchlists'
-  >('pair-picker.category', 'all')
+  const [pickedCategory, setActiveCategory] = usePersistedState<CategoryId>(
+    'pair-picker.category',
+    'all',
+  )
+  // A class with no sectors draws no sector row, so the pick that was left on
+  // one waits there rather than filtering a list with nothing to say why.
+  const activeCategory = SECTORED_ASSET_CLASSES.has(assetClassFilter)
+    ? pickedCategory
+    : 'all'
+  const [pickedChain, setPickedChain] = usePersistedState<ChainPick>(
+    'pair-picker.chain',
+    'all',
+  )
   const [viewMode, setViewMode] = usePersistedState<'list' | 'grid'>(
     'pair-picker.viewMode',
     'list',
@@ -235,7 +176,7 @@ export function MarketsPane() {
   const liveQuotes = useBulkTickerQuotes()
   // Trend lines come from candles, which need a venue — an equity row can't
   // ask a crypto exchange, so each row resolves its own.
-  const resolveMarket = usePreferredMarketResolver()
+  const marketOf = useRowMarketResolver()
   // The shared store, not a second `pair-picker.recent` writer. This pane
   // used to write raw symbols straight to that key while the marquee wrote
   // qualified refs to the same one, so whichever surface wrote last decided
@@ -255,39 +196,45 @@ export function MarketsPane() {
   const serverSymbols =
     activeCategory === 'watchlists' ? [...allSymbolsSet].join(',') : undefined
 
-  const {
-    items,
-    total,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-    isLoading,
-    pluginsReady,
-  } = useMarketInstruments({
+  const catalog = useMarketInstruments({
     assetClass: serverAssetClass,
     category: serverCategory,
     symbols: serverSymbols,
   })
+  const { items, hasNextPage, fetchNextPage, isFetchingNextPage } = catalog
+
+  // Tokens are in no catalog: what trades on a chain right now is the list.
+  const isOnchain = assetClassFilter === 'dex'
+  const onchain = useOnchainPairs(pickedChain, isOnchain)
 
   const allPairs: Array<PairEntry> = useMemo(
-    () => items.map(instrumentToPairEntry),
-    [items],
+    () => (isOnchain ? onchain.pairs : items.map(instrumentToPairEntry)),
+    [isOnchain, onchain.pairs, items],
   )
+  const total = isOnchain ? allPairs.length : catalog.total
 
-  const pairsBySymbol = useMemo(
-    () => new Map(allPairs.map((p) => [p.symbol, p])),
+  // By ref id, which is what a recent holds: a token's is its address.
+  const pairsById = useMemo(
+    () => new Map(allPairs.map((p) => [entryToInstrumentRef(p).id, p])),
     [allPairs],
   )
 
   // Sort favorites to top (client-side)
   const sortedPairs = useMemo(() => {
+    const watched = new Set(
+      allPairs.filter((pair) =>
+        pair.address
+          ? isEntryWatched(pair, watchedRefs)
+          : allSymbolsSet.has(pair.symbol),
+      ),
+    )
     return [...allPairs].sort((a, b) => {
-      const aFav = allSymbolsSet.has(a.symbol) ? 0 : 1
-      const bFav = allSymbolsSet.has(b.symbol) ? 0 : 1
+      const aFav = watched.has(a) ? 0 : 1
+      const bFav = watched.has(b) ? 0 : 1
       if (aFav !== bFav) return aFav - bFav
       return a.rank - b.rank
     })
-  }, [allPairs, allSymbolsSet])
+  }, [allPairs, allSymbolsSet, watchedRefs])
 
   const featuredPairs = useMemo(
     () => allPairs.filter((p) => p.featured),
@@ -298,23 +245,32 @@ export function MarketsPane() {
 
   const trackRecent = useCallback(
     (pair: PairEntry) => {
-      trackRecentRef(entryToMarketRef(pair, resolveMarket(pair.assetClass)))
-      if (pair.assetClass) {
+      // The chart is opened by address. This is what it calls it.
+      pinSelectedEntry(pair)
+      trackRecentRef(entryToMarketRef(pair, marketOf(pair)))
+      // Keyed by ticker, which a token does not own.
+      if (pair.assetClass && !pair.address) {
         setAssetClassMap((prev) => ({
           ...prev,
           [pair.symbol]: pair.assetClass as string,
         }))
       }
     },
-    [trackRecentRef, resolveMarket, setAssetClassMap],
+    [trackRecentRef, marketOf, setAssetClassMap],
   )
 
   const recentPairEntries = useMemo(
     () =>
       recentPairs
-        .map((ref) => pairsBySymbol.get(ref.id))
+        .map((ref) => pairsById.get(ref.id))
         .filter((p): p is PairEntry => p !== undefined),
-    [recentPairs, pairsBySymbol],
+    [recentPairs, pairsById],
+  )
+
+  const quoteOf = useCallback(
+    (pair: PairEntry): PairQuoteValue | undefined =>
+      pair.live ?? quoteForPair(pair, liveQuotes, coinsBySymbol),
+    [liveQuotes, coinsBySymbol],
   )
 
   // Infinite scroll sentinel
@@ -336,7 +292,29 @@ export function MarketsPane() {
     return () => observer.disconnect()
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
-  const showLoader = !pluginsReady || isLoading
+  const showLoader =
+    !catalog.pluginsReady || (isOnchain ? onchain.isLoading : catalog.isLoading)
+
+  // A class this panel cannot list says so in the panel's own room.
+  const notice =
+    showLoader || sortedPairs.length > 0 ? null : assetClassFilter ===
+      'prediction' ? (
+      <PredictionsNotice />
+    ) : assetClassFilter === 'nft' ? (
+      <NftsNotice />
+    ) : assetClassFilter === 'crypto-perp' ? (
+      <PerpsNotice />
+    ) : isOnchain ? (
+      <OnchainNotice failed={onchain.failed} onRetry={onchain.retry} />
+    ) : null
+
+  const chainPicks = isOnchain ? (
+    <ChainPicks
+      active={onchain.picked}
+      chains={onchain.chains}
+      onChange={setPickedChain}
+    />
+  ) : null
 
   // Table virtualization
   const scrollContainerRef = useRef<HTMLElement>(null)
@@ -402,11 +380,19 @@ export function MarketsPane() {
         <MarketsRail
           total={total}
           pairs={sortedPairs}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-          liveQuotes={liveQuotes}
-          coinsBySymbol={coinsBySymbol}
-          resolveMarket={resolveMarket}
+          picks={
+            chainPicks ??
+            (SECTORED_ASSET_CLASSES.has(assetClassFilter) ? (
+              <CategoryPicks
+                active={activeCategory}
+                onChange={setActiveCategory}
+              />
+            ) : null)
+          }
+          notice={notice}
+          onShowAll={() => setActiveCategory('all')}
+          quoteOf={quoteOf}
+          marketOf={marketOf}
           onNavigate={trackRecent}
           loading={showLoader}
         />
@@ -420,9 +406,11 @@ export function MarketsPane() {
           is the filter toolbar, with the view toggle riding on the end of the
           asset-class line rather than owning a row of its own. */}
       <header className="shrink-0 space-y-0.5 pb-1.5">
-        <PaneHeaderMetric>
-          {t('markets.pairCount', { count: total })}
-        </PaneHeaderMetric>
+        {notice ? null : (
+          <PaneHeaderMetric>
+            {t('markets.pairCount', { count: total })}
+          </PaneHeaderMetric>
+        )}
 
         {/* The classes under the names and the marks the Discovery tabs give
             them, so the pick here and the pair it opens agree. */}
@@ -437,19 +425,7 @@ export function MarketsPane() {
                   type="button"
                   aria-pressed={selected}
                   className={cn(PICK, selected && PICK_ON)}
-                  onClick={() => {
-                    setAssetClassFilter(ac.id)
-                    // Reset category when switching to a class the crypto sector
-                    // taxonomy doesn't describe (equities, prediction outcomes,
-                    // perpetual contracts)
-                    if (
-                      !SECTORED_ASSET_CLASSES.has(ac.id) &&
-                      activeCategory !== 'all' &&
-                      activeCategory !== 'watchlists'
-                    ) {
-                      setActiveCategory('all')
-                    }
-                  }}
+                  onClick={() => setAssetClassFilter(ac.id)}
                 >
                   {cls ? (
                     <ac.icon
@@ -491,44 +467,16 @@ export function MarketsPane() {
             onChange={setActiveCategory}
           />
         )}
+        {chainPicks}
       </header>
 
       <section ref={scrollContainerRef} className="flex-1 overflow-auto">
         {showLoader ? (
           <PairRowsSkeleton />
+        ) : notice ? (
+          notice
         ) : (
           <>
-            {/* Prediction outcomes are never in the catalog this pane reads —
-                they are born and resolved daily. Saying where they ARE beats
-                an empty grid that reads as "no prediction markets exist". */}
-            {assetClassFilter === 'prediction' && sortedPairs.length === 0 && (
-              <div className="py-10 text-center">
-                <p className="text-[15px] font-semibold">
-                  {t('markets.predictionsEmptyTitle')}
-                </p>
-                <p className="mx-auto mt-1 max-w-xs text-[13px] leading-snug text-muted-foreground">
-                  {t('markets.predictionsEmptyBody')}
-                </p>
-                <PredictionsEmptyAction />
-              </div>
-            )}
-
-            {/* Perpetuals are not in the curated catalog either: the contract
-                list comes off each futures connector's own market table, which
-                exists only once that venue has been reached. An empty grid
-                would read as "no perpetual markets exist" when the truth is
-                that no futures venue is connected yet. */}
-            {assetClassFilter === 'crypto-perp' && sortedPairs.length === 0 && (
-              <div className="py-10 text-center">
-                <p className="text-[15px] font-semibold">
-                  {t('markets.futuresEmptyTitle')}
-                </p>
-                <p className="mx-auto mt-1 max-w-xs text-[13px] leading-snug text-muted-foreground">
-                  {t('markets.futuresEmptyBody')}
-                </p>
-              </div>
-            )}
-
             {/* Recent strip */}
             {recentPairEntries.length > 0 && (
               <div className="flex items-center gap-2 py-1.5">
@@ -539,10 +487,10 @@ export function MarketsPane() {
                 <div className="flex flex-wrap gap-1">
                   {recentPairEntries.map((pair) => (
                     <Link
-                      key={pair.symbol}
+                      key={pair.id}
                       className="inline-flex h-8 items-center gap-1.5 rounded-chip bg-well pr-2.5 pl-1.5 text-xs transition-colors hover:bg-raised"
                       {...chartLinkProps(
-                        entryToMarketRef(pair, resolveMarket(pair.assetClass)),
+                        entryToMarketRef(pair, marketOf(pair)),
                       )}
                     >
                       <PairLogo
@@ -572,13 +520,13 @@ export function MarketsPane() {
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-2">
                   {featuredPairs.map((pair) => (
                     <Link
-                      key={pair.symbol}
+                      key={pair.id}
                       // Its own container: how a tile lays out depends on how
                       // wide that tile ended up, which the pane's width alone
                       // no longer tells us.
                       className="@container/tile flex flex-wrap items-center gap-x-3 gap-y-1 rounded-board bg-well px-3.5 py-3 transition-colors hover:bg-raised"
                       {...chartLinkProps(
-                        entryToMarketRef(pair, resolveMarket(pair.assetClass)),
+                        entryToMarketRef(pair, marketOf(pair)),
                       )}
                       onClick={() => trackRecent(pair)}
                     >
@@ -601,16 +549,13 @@ export function MarketsPane() {
                       {/* Only once the tile is wide enough to hold logo,
                           pair, chart and price on one line. */}
                       <MiniPriceChart
-                        market={resolveMarket(pair.assetClass)}
+                        market={marketOf(pair)}
                         pair={pair.symbol}
                         className="hidden h-7 w-14 @min-[19rem]/tile:block @min-[27rem]/tile:w-24"
-                        tone={moveTone(
-                          quoteForPair(pair, liveQuotes, coinsBySymbol)
-                            ?.change24h,
-                        )}
+                        tone={moveTone(quoteOf(pair)?.change24h)}
                       />
                       <PairQuote
-                        quote={quoteForPair(pair, liveQuotes, coinsBySymbol)}
+                        quote={quoteOf(pair)}
                         className="ml-auto shrink-0"
                       />
                     </Link>
@@ -619,13 +564,7 @@ export function MarketsPane() {
               </div>
             )}
 
-            {/* Empty states. The hints above already explain an empty
-                prediction or futures list; "No pairs found · show all" under
-                one would send the user back to a category that never had
-                any. */}
-            {sortedPairs.length === 0 &&
-            assetClassFilter !== 'prediction' &&
-            assetClassFilter !== 'crypto-perp' ? (
+            {sortedPairs.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 {activeCategory === 'watchlists' ? (
                   <>
@@ -677,7 +616,9 @@ export function MarketsPane() {
                           'hidden w-[26%] @lg/pane:table-cell',
                         )}
                       >
-                        {t('common.trend')}
+                        {isOnchain
+                          ? t('memecoins.columns.flow')
+                          : t('common.trend')}
                       </TableHead>
                       <TableHead
                         className={cn(
@@ -692,15 +633,42 @@ export function MarketsPane() {
                           badges actually fit on one row (640px pane). Sharing
                           @lg with the trend column left them 74px, narrow
                           enough to wrap and make the row heights ragged. */}
-                      <TableHead
-                        className={cn(
-                          PANE_COLUMN_HEADER,
-                          TABLE_HEAD,
-                          'hidden @min-[40rem]/pane:table-cell',
-                        )}
-                      >
-                        {t('markets.colCategory')}
-                      </TableHead>
+                      {isOnchain ? (
+                        <>
+                          <TableHead
+                            className={cn(
+                              PANE_COLUMN_HEADER,
+                              TABLE_HEAD,
+                              'hidden text-right @min-[40rem]/pane:table-cell',
+                            )}
+                          >
+                            {t('poolMap.columns.volume')}
+                          </TableHead>
+                          <TableHead
+                            className={cn(
+                              PANE_COLUMN_HEADER,
+                              TABLE_HEAD,
+                              'hidden text-right @min-[48rem]/pane:table-cell',
+                            )}
+                          >
+                            {t('poolMap.columns.liquidity')}
+                          </TableHead>
+                        </>
+                      ) : (
+                        <TableHead
+                          className={cn(
+                            PANE_COLUMN_HEADER,
+                            TABLE_HEAD,
+                            'hidden @min-[40rem]/pane:table-cell',
+                          )}
+                        >
+                          {assetClassFilter === 'crypto-perp'
+                            ? t('multiPrice.venue')
+                            : assetClassFilter === 'stocks'
+                              ? t('pairDossier.sector')
+                              : t('markets.colCategory')}
+                        </TableHead>
+                      )}
                       <TableHead
                         className={cn(PANE_COLUMN_HEADER, TABLE_HEAD, 'w-9')}
                       />
@@ -716,10 +684,10 @@ export function MarketsPane() {
                       const pair = sortedPairs[virtualRow.index]
                       return (
                         <PairTableRow
-                          key={pair.symbol}
+                          key={pair.id}
                           pair={pair}
-                          quote={quoteForPair(pair, liveQuotes, coinsBySymbol)}
-                          market={resolveMarket(pair.assetClass)}
+                          quote={quoteOf(pair)}
+                          market={marketOf(pair)}
                           isWatched={isEntryWatched(pair, watchedRefs)}
                           onStarClick={openAddDialog}
                           onNavigate={trackRecent}
@@ -747,10 +715,10 @@ export function MarketsPane() {
             >
               {sortedPairs.map((pair) => (
                 <PairCard
-                  key={pair.symbol}
+                  key={pair.id}
                   pair={pair}
-                  quote={quoteForPair(pair, liveQuotes, coinsBySymbol)}
-                  market={resolveMarket(pair.assetClass)}
+                  quote={quoteOf(pair)}
+                  market={marketOf(pair)}
                   isWatched={isEntryWatched(pair, watchedRefs)}
                   onStarClick={openAddDialog}
                   onNavigate={trackRecent}
@@ -809,17 +777,152 @@ function CategoryPicks({
   )
 }
 
-/** A pair's sectors, as words: they describe the row, nothing presses them. */
-function CategoryNames({ ids }: { ids: ReadonlyArray<PairCategory> }) {
+/** The chains, in the rail's order. One line that scrolls where it must. */
+function ChainPicks({
+  active,
+  chains,
+  onChange,
+}: {
+  active: ChainPick
+  chains: ReadonlyArray<DexChainRow>
+  onChange: (chain: ChainPick) => void
+}) {
   const { t } = useTranslation()
   return (
+    <div className="flex gap-0.5">
+      <button
+        type="button"
+        aria-pressed={active === 'all'}
+        className={cn(PICK, active === 'all' && PICK_ON)}
+        onClick={() => onChange('all')}
+      >
+        {t('markets.allChains')}
+      </button>
+      {chains.map((chain) => (
+        <button
+          key={chain.market}
+          type="button"
+          aria-pressed={active === chain.market}
+          className={cn(PICK, active === chain.market && PICK_ON)}
+          onClick={() => onChange(chain.market)}
+        >
+          <img
+            alt=""
+            className="size-3.5 rounded-full object-cover"
+            src={chain.iconUrl}
+          />
+          {chain.displayName}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * What the row is filed under, as words: they describe it, nothing presses
+ * them. A stock has its sector and a contract the exchange it opens on.
+ */
+function RowTags({ pair }: { pair: PairEntry }) {
+  const { t } = useTranslation()
+  if (pair.assetClass === 'crypto-perp') {
+    return <VenueBadge symbol={pair.symbol} />
+  }
+  const sector = pair.assetClass === 'stocks' ? stockSector(pair.symbol) : null
+  return (
     <span className="min-w-0 truncate text-[12.5px] text-muted-foreground">
-      {CATEGORIES.filter(
-        (cat) =>
-          cat.id !== 'all' && cat.id !== 'watchlists' && ids.includes(cat.id),
-      )
-        .map((cat) => t(`markets.category.${cat.id}`, cat.label))
-        .join(', ')}
+      {sector
+        ? t(`markets.sector.${sector}`)
+        : CATEGORIES.filter(
+            (cat) =>
+              cat.id !== 'all' &&
+              cat.id !== 'watchlists' &&
+              pair.categories.includes(cat.id),
+          )
+            .map((cat) => t(`markets.category.${cat.id}`, cat.label))
+            .join(', ')}
+    </span>
+  )
+}
+
+/** The pair's name. A contract settles in its quote, so it says that once. */
+function RowSymbol({
+  pair,
+  className,
+}: {
+  pair: PairEntry
+  className: string
+}) {
+  return (
+    <PairSymbol
+      symbol={pair.symbol}
+      assetClass={pair.assetClass === 'crypto-perp' ? 'perp' : pair.assetClass}
+      className={className}
+    />
+  )
+}
+
+/** The pair's mark, with its chain's on the corner where it has one. */
+function RowLogo({ pair, size }: { pair: PairEntry; size: 'sm' | 'md' }) {
+  const chain = pair.live ? dexChain(pair.chain) : null
+  return (
+    <span className="relative shrink-0">
+      <PairLogo
+        base={pair.base}
+        assetClass={pair.assetClass}
+        market={pair.chain}
+        size={size}
+      />
+      {chain ? (
+        <img
+          alt=""
+          className="absolute -right-1 -bottom-0.5 size-3.5 rounded-full bg-card object-cover ring-2 ring-card"
+          src={chain.iconUrl}
+        />
+      ) : null}
+    </span>
+  )
+}
+
+/**
+ * A day of trades by side. Where a listed pair draws its trend, a token draws
+ * this: it comes with the listing, and a chart per row would spend the board's
+ * whole request budget on thumbnails.
+ */
+function RowFlow({
+  live,
+  className,
+}: {
+  live: NonNullable<PairEntry['live']>
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const { buys, sells } = live
+  const trades = (buys ?? 0) + (sells ?? 0)
+  if (buys === null || sells === null || trades === 0) return null
+  return (
+    <div className={cn('max-w-72', className)}>
+      <SplitBar upPercent={(buys / trades) * 100} />
+      <p className="mt-1.5 flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+        <span className="truncate">
+          {t('poolDetail.buysCount', { value: COUNT.format(buys) })}
+        </span>
+        <span className="truncate">
+          {t('poolDetail.sellsCount', { value: COUNT.format(sells) })}
+        </span>
+      </p>
+    </div>
+  )
+}
+
+const COUNT = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+
+function RowMoney({ value }: { value: number | null }) {
+  return (
+    <span className="font-mono text-[13px] tabular-nums">
+      {value === null ? '--' : formatCompactUsd(value)}
     </span>
   )
 }
@@ -893,21 +996,23 @@ const RAIL_ROW_LIMIT = 100
 function MarketsRail({
   total,
   pairs,
-  activeCategory,
-  onCategoryChange,
-  liveQuotes,
-  coinsBySymbol,
-  resolveMarket,
+  picks,
+  notice,
+  onShowAll,
+  quoteOf,
+  marketOf,
   onNavigate,
   loading,
 }: {
   total: number
   pairs: Array<PairEntry>
-  activeCategory: PairCategory | 'all' | 'watchlists'
-  onCategoryChange: (category: PairCategory | 'all' | 'watchlists') => void
-  liveQuotes: Map<string, BulkQuote>
-  coinsBySymbol: Map<string, TopCoin>
-  resolveMarket: (assetClass?: string) => string
+  /** Sectors or chains, whichever this class of market is filed under. */
+  picks: ReactNode
+  /** Why there is nothing here, where the reason is not a filter. */
+  notice: ReactNode
+  onShowAll: () => void
+  quoteOf: (pair: PairEntry) => PairQuoteValue | undefined
+  marketOf: (pair: PairEntry) => string
   onNavigate: (pair: PairEntry) => void
   loading: boolean
 }) {
@@ -916,6 +1021,21 @@ function MarketsRail({
   const searchShortcut = useKeybindingLabel('general.commandPalette')
 
   const rows = useMemo(() => pairs.slice(0, RAIL_ROW_LIMIT), [pairs])
+
+  // Nothing is listed here and the notice says where it is, so there is no
+  // "Search 0 pairs" above it and no "Browse all 0 pairs" under it.
+  if (notice && !loading) {
+    return (
+      <>
+        {picks ? (
+          <div className="shrink-0 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {picks}
+          </div>
+        ) : null}
+        <div className="min-h-0 flex-1">{notice}</div>
+      </>
+    )
+  }
 
   return (
     <>
@@ -945,11 +1065,11 @@ function MarketsRail({
 
         {/* One line, scrolled. Wrapping these cost the rail two rows of
             height and still truncated the last chip. */}
-        <CategoryPicks
-          active={activeCategory}
-          className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          onChange={onCategoryChange}
-        />
+        {picks ? (
+          <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {picks}
+          </div>
+        ) : null}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -964,7 +1084,7 @@ function MarketsRail({
               {t('markets.tryDifferent')}{' '}
               <button
                 className="cursor-pointer font-medium text-foreground underline underline-offset-2"
-                onClick={() => onCategoryChange('all')}
+                onClick={onShowAll}
               >
                 {t('markets.showAll')}
               </button>
@@ -973,10 +1093,10 @@ function MarketsRail({
         ) : (
           rows.map((pair) => (
             <PairRailRow
-              key={pair.symbol}
+              key={pair.id}
               pair={pair}
-              quote={quoteForPair(pair, liveQuotes, coinsBySymbol)}
-              market={resolveMarket(pair.assetClass)}
+              quote={quoteOf(pair)}
+              market={marketOf(pair)}
               onNavigate={onNavigate}
             />
           ))
@@ -1004,7 +1124,7 @@ const PairRailRow = memo(function PairRailRow({
   onNavigate,
 }: {
   pair: PairEntry
-  quote: BulkQuote | undefined
+  quote: PairQuoteValue | undefined
   market: string
   onNavigate: (pair: PairEntry) => void
 }) {
@@ -1014,14 +1134,12 @@ const PairRailRow = memo(function PairRailRow({
       {...chartLinkProps(entryToMarketRef(pair, market))}
       onClick={() => onNavigate(pair)}
     >
-      <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
+      <RowLogo pair={pair} size="sm" />
       <div className="min-w-0 flex-1">
-        <PairSymbol
-          symbol={pair.symbol}
-          assetClass={pair.assetClass}
-          className="block truncate text-[13px]"
-        />
-        <p className="truncate text-xs text-muted-foreground">{pair.name}</p>
+        <RowSymbol pair={pair} className="block truncate text-[13px]" />
+        <p className="truncate text-xs text-muted-foreground">
+          {pair.live?.venue ?? pair.name}
+        </p>
       </div>
       <PairQuote quote={quote} variant="rail" className="shrink-0" />
     </Link>
@@ -1037,7 +1155,7 @@ const PairTableRow = memo(function PairTableRow({
   onNavigate,
 }: {
   pair: PairEntry
-  quote: BulkQuote | undefined
+  quote: PairQuoteValue | undefined
   /** Venue the trend line is drawn from — resolved for the asset class. */
   market: string
   isWatched: boolean
@@ -1052,15 +1170,11 @@ const PairTableRow = memo(function PairTableRow({
           {...chartLinkProps(entryToMarketRef(pair, market))}
           onClick={() => onNavigate(pair)}
         >
-          <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
+          <RowLogo pair={pair} size="sm" />
           <div className="min-w-0">
-            <PairSymbol
-              symbol={pair.symbol}
-              assetClass={pair.assetClass}
-              className="text-[13.5px]"
-            />
+            <RowSymbol pair={pair} className="text-[13.5px]" />
             <p className="truncate text-xs text-muted-foreground">
-              {pair.name}
+              {pair.live?.venue ?? pair.name}
             </p>
           </div>
         </Link>
@@ -1071,20 +1185,35 @@ const PairTableRow = memo(function PairTableRow({
           {...chartLinkProps(entryToMarketRef(pair, market))}
           onClick={() => onNavigate(pair)}
         >
-          <MiniPriceChart
-            market={market}
-            pair={pair.symbol}
-            className="h-6 w-full"
-            tone={moveTone(quote?.change24h)}
-          />
+          {pair.live ? (
+            <RowFlow live={pair.live} />
+          ) : (
+            <MiniPriceChart
+              market={market}
+              pair={pair.symbol}
+              className="h-6 w-full"
+              tone={moveTone(quote?.change24h)}
+            />
+          )}
         </Link>
       </TableCell>
       <TableCell>
         <PairQuote quote={quote} />
       </TableCell>
-      <TableCell className="hidden @min-[40rem]/pane:table-cell">
-        <CategoryNames ids={pair.categories} />
-      </TableCell>
+      {pair.live ? (
+        <>
+          <TableCell className="hidden text-right @min-[40rem]/pane:table-cell">
+            <RowMoney value={pair.live.volumeUsd} />
+          </TableCell>
+          <TableCell className="hidden text-right @min-[48rem]/pane:table-cell">
+            <RowMoney value={pair.live.liquidityUsd} />
+          </TableCell>
+        </>
+      ) : (
+        <TableCell className="hidden @min-[40rem]/pane:table-cell">
+          <RowTags pair={pair} />
+        </TableCell>
+      )}
       <TableCell className="px-1">
         <StarButton pair={pair} watched={isWatched} onClick={onStarClick} />
       </TableCell>
@@ -1101,44 +1230,53 @@ const PairCard = memo(function PairCard({
   onNavigate,
 }: {
   pair: PairEntry
-  quote: BulkQuote | undefined
+  quote: PairQuoteValue | undefined
   /** Venue the trend line is drawn from — resolved for the asset class. */
   market: string
   isWatched: boolean
   onStarClick: (target: InstrumentRef) => void
   onNavigate: (pair: PairEntry) => void
 }) {
+  const { t } = useTranslation()
   return (
     <Link
       className="flex items-start gap-3 rounded-board bg-well px-3.5 py-3 transition-colors hover:bg-raised"
       {...chartLinkProps(entryToMarketRef(pair, market))}
       onClick={() => onNavigate(pair)}
     >
-      <PairLogo base={pair.base} assetClass={pair.assetClass} size="md" />
+      <RowLogo pair={pair} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <PairSymbol
-              symbol={pair.symbol}
-              assetClass={pair.assetClass}
-              className="block truncate text-[13.5px]"
-            />
+            <RowSymbol pair={pair} className="block truncate text-[13.5px]" />
             <p className="truncate text-xs text-muted-foreground">
-              {pair.name}
+              {pair.live?.venue ?? pair.name}
             </p>
           </div>
           <PairQuote quote={quote} className="shrink-0" />
         </div>
         {/* Its own line: a card is narrow enough that squeezing the trend in
             beside the symbol costs the price its last digits. */}
-        <MiniPriceChart
-          market={market}
-          pair={pair.symbol}
-          className="mt-2.5 h-8 w-full"
-          tone={moveTone(quote?.change24h)}
-        />
+        {pair.live ? (
+          <RowFlow className="mt-3 h-8" live={pair.live} />
+        ) : (
+          <MiniPriceChart
+            market={market}
+            pair={pair.symbol}
+            className="mt-2.5 h-8 w-full"
+            tone={moveTone(quote?.change24h)}
+          />
+        )}
         <div className="mt-2 flex h-6 items-center justify-between gap-2">
-          <CategoryNames ids={pair.categories} />
+          {pair.live ? (
+            <span className="min-w-0 truncate text-[12.5px] text-muted-foreground tabular-nums">
+              {t('poolMap.volumeValue', {
+                value: formatCompactUsd(pair.live.volumeUsd ?? 0),
+              })}
+            </span>
+          ) : (
+            <RowTags pair={pair} />
+          )}
           <StarButton pair={pair} watched={isWatched} onClick={onStarClick} />
         </div>
       </div>

@@ -360,8 +360,8 @@
     "start": "開始",
     "introCountry": "你住在哪裡",
     "introCountryText": "有些交易所對你所在的國家有自己的規定。",
-    "introTerms": "八件需要確認的事",
-    "introTermsText": "在這裡交易代表什麼，可能出什麼問題。每項點一下即可。",
+    "introTerms": "了解風險",
+    "introTermsText": "在這裡交易代表什麼，可能出什麼問題。",
     "introConnect": "接著就能連接並交易",
     "introConnectText": "你的金鑰只儲存在這台裝置上。",
     "allConnect": "八項都已確認。現在可以連接帳戶了。",
@@ -2535,8 +2535,8 @@
     "predictionPositions": "你持有的合約、成本以及結算時間",
     "futuresPositions": "未平倉永續部位、標記價格與強平價位",
     "venueLadder": "已連接的每個交易所對這個交易對的最優買賣價，依最優成交價排序，最上一列就是最划算的成交",
-    "pairDossier": "決定部位大小的關鍵數據：波動區間、成交量、上下 1% 以內的流動性，以及這個交易對成交最集中的地方",
-    "marketPulse": "用三個數字概括整個市場，再用一行說明發生了什麼變化及原因",
+    "pairDossier": "決定部位大小的關鍵數據：當日波動區間、成交量、波動率，以及各交易所價差帶來的成本",
+    "marketPulse": "一張卡片看懂整個市場：總市值、成交量、BTC 市占率，以及上漲和下跌的交易對數量",
     "movers": "當日漲跌幅最大的商品，連同背後的成交量，讓真實行情和影線一目了然",
     "sectorTape": "把每個產業做成標籤，配上漲跌幅和漲跌比例條，輪動一眼看清",
     "sectorPeers": "這個交易對所屬產業中其他商品的今日表現，交易對本身固定置頂",
@@ -2634,7 +2634,6 @@
     "sectorMove": "板塊 24 小時 {{change}}",
     "quotedOn": "報價交易所",
     "ofVenues": "共 {{total}} 家",
-    "tightestSpread": "最窄價差",
     "bps": "{{bps}} 基點",
     "range24h": "24 小時區間",
     "rangeLowHigh": "{{low}} 至 {{high}}",
@@ -2644,7 +2643,11 @@
     "spreadByVenueTooltip": "各交易所此刻報價有多緊，以中間價為基準的基點。行情不帶掛單量，所以這是在盤口頂端吃單的成本，不是後面的深度。",
     "noBooks": "目前沒有已連接的交易所為該交易對提供雙邊盤口。",
     "sizingNote": "吃單成本在 {{tight}} 為 {{tightBps}} 基點，在 {{wide}} 為 {{wideBps}} 基點。依交易所而不是依交易對來決定下單量。",
-    "sizingNoteSingle": "只有 {{venue}} 提供真實盤口，價差 {{bps}} 基點。"
+    "sizingNoteSingle": "只有 {{venue}} 提供真實盤口，價差 {{bps}} 基點。",
+    "spreadCost": "{{amount}} 的價差成本",
+    "spreadCostTooltip": "以各交易所目前最優價買入 {{amount}} 再立即賣出會損失的金額。不含手續費。行情資料不包含該價位的掛單量，因此大額訂單的成本可能更高。",
+    "busiest": "成交最集中於 {{price}} 附近",
+    "rangeOver": "{{span}} 波動區間"
   },
   "marketPulse": {
     "emptyTitle": "暫無市場數據",
@@ -2723,7 +2726,9 @@
     },
     "tradedValueTooltip": "本時段實際成交的美元金額：股數成交量乘以當日成交量加權均價，兩者皆以券商回報為準。",
     "rankings": "排序方式",
-    "atTheClose": "收盤時"
+    "atTheClose": "收盤時",
+    "connectTitle": "看看哪些股票在動",
+    "connectBody": "股票價格來自你自己的 {{venue}} 帳戶。連接後，這裡會顯示當天漲最多、跌最多和交易最活躍的股票。"
   },
   "sectorTape": {
     "emptyTitle": "暫無板塊數據",
@@ -5155,7 +5160,12 @@
     "searchPairs_one": "搜尋 {{count}} 個交易對",
     "searchPairs_other": "搜尋 {{count}} 個交易對",
     "browseAll_one": "瀏覽全部 {{count}} 個交易對",
-    "browseAll_other": "瀏覽全部 {{count}} 個交易對"
+    "browseAll_other": "瀏覽全部 {{count}} 個交易對",
+    "allChains": "全部鏈",
+    "nftsEmptyTitle": "NFT 有自己的看板",
+    "nftsEmptyBody": "在那裡可以依地板價、成交額和銷量查看各個系列。",
+    "nftsBrowse": "開啟 NFT 看板",
+    "nftsInstall": "安裝 NFT 外掛"
   },
   "fearGreed": {
     "title": "恐懼與貪婪指數",
@@ -7118,7 +7128,9 @@
       "thanksgiving": "感恩節",
       "christmas": "聖誕節"
     },
-    "durationM": "{{minutes}} 分鐘"
+    "durationM": "{{minutes}} 分鐘",
+    "connectTitle": "現在開市了嗎？",
+    "connectBody": "交易時間來自你的 {{venue}} 帳戶，包括半日市和假日。連接後，這裡會顯示距離開市和收市的倒數。"
   },
   "earningsCalendar": {
     "scopeLabel": "財報時間範圍",
@@ -8060,5 +8072,8 @@
     "stay": "繼續編輯",
     "yes": "是",
     "no": "否"
+  },
+  "liquidityHeatmap": {
+    "legend": "訂單簿中的掛單"
   }
 }
