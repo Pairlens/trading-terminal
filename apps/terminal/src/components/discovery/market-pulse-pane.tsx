@@ -183,8 +183,9 @@ function PulseColumn({ pulse, breadth, loading }: PulseProps) {
         {t('marketPulse.breadthTitle')}
         <Caption className="font-normal">{breadthOf(t, breadth)}</Caption>
       </p>
-      <BreadthWaffle breadth={breadth} />
-      <p className="flex justify-between">
+      {/* Above the squares: a short panel cuts what comes last, and the squares
+          say the same thing. */}
+      <p className="mt-1 flex justify-between">
         <span className="flex items-baseline gap-1.5">
           <Figure className="text-up">{breadth.advancing}</Figure>
           <Caption>{t('marketPulse.up')}</Caption>
@@ -194,6 +195,7 @@ function PulseColumn({ pulse, breadth, loading }: PulseProps) {
           <Figure className="text-down">{breadth.declining}</Figure>
         </span>
       </p>
+      <BreadthWaffle breadth={breadth} />
 
       {!hasFearGreedPane && (
         <div className="mt-5">

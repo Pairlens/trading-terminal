@@ -32,7 +32,7 @@
 }
 .da-say h2 {
   font-size: calc(var(--u) * var(--big));
-  line-height: 0.94;
+  line-height: max(0.94, var(--line-tight, 0));
   letter-spacing: -0.075em;
 }
 .da-say .da-what {
@@ -213,6 +213,7 @@
   padding-left: 4px;
   font: 700 126px / var(--cell) var(--font-display);
   letter-spacing: -0.08em;
+  --figures: -0.08em;
 }
 .da-reel {
   --end: calc(var(--cell) * -1 * var(--steps));
@@ -589,6 +590,7 @@
   overflow: hidden;
   font: 700 112px/104px var(--font-display);
   letter-spacing: -0.075em;
+  --figures: -0.075em;
 }
 .da-clock > span {
   display: block;

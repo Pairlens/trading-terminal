@@ -61,7 +61,7 @@
 }
 .order-receipt[data-phone] > h3 {
   font-size: 46px;
-  line-height: 0.96;
+  line-height: max(0.96, var(--line-tight, 0));
   letter-spacing: -0.055em;
 }
 .order-receipt[data-phone] > dl {
@@ -83,6 +83,7 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.055em;
+  --figures: -0.055em;
   font-variant-numeric: tabular-nums;
 }
 .order-receipt-total > small {

@@ -312,7 +312,7 @@ const VenueLadderRow = memo(function VenueLadderRow({
           {label}
         </span>
         {isCharted && (
-          <span className="shrink-0 font-sans text-[13px]">
+          <span className="min-w-0 shrink-[9] truncate font-sans text-[13px]">
             {t('venueLadder.yours')}
           </span>
         )}

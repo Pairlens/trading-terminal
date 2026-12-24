@@ -107,7 +107,7 @@
   }
   .pl-copilot-mobile .assistant-blank h2 {
     padding: 0 16px 24px 13px;
-    line-height: 0.87;
+    line-height: max(0.87, var(--line-tight, 0));
     letter-spacing: -0.065em;
   }
   .pl-copilot-mobile .assistant-gutter {

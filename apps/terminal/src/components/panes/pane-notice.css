@@ -52,7 +52,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(21px, min(8.6cqw, 11cqh), 50px);
-  line-height: 0.98;
+  line-height: max(0.98, var(--line-tight, 0));
   letter-spacing: -0.05em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -182,7 +182,7 @@
 
   .pane-notice-say > h3 {
     font-size: clamp(17px, 6.4cqw, 26px);
-    line-height: 1;
+    line-height: max(1, var(--line-tight, 0));
   }
 
   .pane-notice-btn[data-quiet] {
@@ -354,6 +354,7 @@
   font-size: clamp(16px, 7cqw, 27px);
   line-height: 1;
   letter-spacing: -0.045em;
+  --figures: -0.045em;
 }
 
 .pane-notice-pair span {
@@ -541,7 +542,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(38px, 5.9cqw, 82px);
-  line-height: 0.92;
+  line-height: max(0.92, var(--line-tight, 0));
   letter-spacing: -0.065em;
   text-wrap: balance;
 }
@@ -701,7 +702,7 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(24px, 2.7cqw, 38px);
-  line-height: 1.02;
+  line-height: max(1.02, var(--line-tight, 0));
   letter-spacing: -0.05em;
 }
 
@@ -806,6 +807,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: -0.05em;
+  --figures: -0.05em;
 }
 
 .desktop-wall-change {
@@ -813,6 +815,7 @@
   font-weight: 600;
   font-size: 15px;
   letter-spacing: -0.02em;
+  --figures: -0.02em;
   text-align: right;
 }
 

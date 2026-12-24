@@ -31,6 +31,7 @@ import { usePaneScroll } from '../stage/pane-scroll'
 import type { MouseEvent } from 'react'
 import type { Instrument } from '@pairlens/shared/instrument-types'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
+import { fitTitle } from '@/lib/fit-title'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { useWatchlistsStore } from '@/stores/watchlists-store'
 import { useInstrumentsBySymbols } from '@/hooks/use-market-instruments'
@@ -131,11 +132,24 @@ export default memo(function MobileWatchlistPanel() {
     [pushOverlay],
   )
 
+  const title = t('mobile.shell.tabs.watchlist')
+
   return (
     <div className="flex min-h-full flex-col px-4">
       <div className="flex items-center gap-2 pt-3 pb-2">
-        <h1 className={`${SCREEN_TITLE} min-w-0 flex-1 truncate py-0.5`}>
-          {t('mobile.shell.tabs.watchlist')}
+        <h1
+          className={`${SCREEN_TITLE} min-w-0 flex-1 truncate py-0.5`}
+          style={{
+            fontSize: fitTitle(title, {
+              size: 40,
+              // The two buttons, the gaps and the panel's own edges.
+              width: Math.min(window.innerWidth, 480) - 140,
+              height: 40,
+              leading: 1,
+            }),
+          }}
+        >
+          {title}
         </h1>
         <IconButton
           icon={Search}

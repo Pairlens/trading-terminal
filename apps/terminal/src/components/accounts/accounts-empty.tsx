@@ -7,7 +7,9 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 
 import { AccountLogo, KIND_FILL } from './account-look'
+import type { CSSProperties } from 'react'
 import type { AccountKind } from '@/lib/accounts/account-values'
+import { titleShare } from '@/lib/fit-title'
 
 /** The logos on a door: enough to recognise it, not a list. */
 const DOOR_LOGOS = 5
@@ -24,12 +26,20 @@ export type AccountDoor = {
 
 export function AccountsEmpty({ doors }: { doors: Array<AccountDoor> }) {
   const { t } = useTranslation()
+  const title = t('accounts.hero.title')
 
   return (
     <>
       <header className="grid items-end gap-x-10 gap-y-5 pt-[26px] pr-[22px] pb-6 pl-2 min-[1100px]:grid-cols-[minmax(0,1fr)_420px]">
-        <h1 className="font-display text-[clamp(48px,6.4vw,90px)] leading-[0.88] font-bold tracking-[-0.065em] text-balance">
-          {t('accounts.hero.title')}
+        <h1
+          className="font-display text-[calc(clamp(48px,6.4vw,90px)*var(--share))] leading-[0.88] font-bold tracking-[-0.065em] text-balance"
+          style={
+            {
+              '--share': titleShare(title, { ems: 9.2, most: 2 }),
+            } as CSSProperties
+          }
+        >
+          {title}
         </h1>
         <p className="max-w-[60ch] text-base leading-[1.45] text-quiet">
           {t('accounts.hero.subtitle')}

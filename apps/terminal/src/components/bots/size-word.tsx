@@ -24,6 +24,7 @@ import type { BotSizing } from '@pairlens/bot-engine/types'
 import {
   ASK_POPUP,
   ASK_POSITIONER,
+  ASK_TEXT,
   ASK_TRIGGER,
   useWordRoll,
 } from '@/components/chrome/ask-word'
@@ -52,7 +53,7 @@ export function SizeWord({
         aria-label={`${label}: ${word}`}
         className={ASK_TRIGGER}
       >
-        <span ref={text} className="truncate pb-[0.08em]">
+        <span ref={text} className={ASK_TEXT}>
           {word}
         </span>
         <ChevronDown

@@ -29,20 +29,20 @@ import { byWallOrder, shownThemeId, themeToKeep } from '@/lib/theme/house-theme'
 const HELLO: Record<string, readonly [word: string, letter: number]> = {
   en: ['Hello', 0.56],
   es: ['Hola', 0.56],
-  zh: ['你好', 1.02],
-  ru: ['Привет', 0.6],
+  zh: ['你好', 1.06],
+  ru: ['Привет', 0.69],
   fr: ['Bonjour', 0.56],
   pt: ['Olá', 0.56],
   de: ['Hallo', 0.56],
   it: ['Ciao', 0.56],
-  ja: ['こんにちは', 1.02],
-  ko: ['안녕하세요', 0.96],
+  ja: ['こんにちは', 1.06],
+  ko: ['안녕하세요', 1.02],
   vi: ['Xin chào', 0.56],
   tr: ['Merhaba', 0.6],
   id: ['Halo', 0.56],
-  'zh-Hant': ['你好', 1.02],
-  th: ['สวัสดี', 0.62],
-  uk: ['Привіт', 0.58],
+  'zh-Hant': ['你好', 1.06],
+  th: ['สวัสดี', 0.7],
+  uk: ['Привіт', 0.66],
   pl: ['Cześć', 0.56],
 }
 const EACH_MS = 2300
@@ -62,6 +62,7 @@ function Hello({ code, gone }: { code: string; gone?: boolean }) {
   return (
     <span
       className="tour-hello"
+      lang={code}
       data-gone={gone ? '' : undefined}
       style={
         {

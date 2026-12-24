@@ -354,6 +354,7 @@
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   letter-spacing: -0.05em;
+  --figures: -0.05em;
   line-height: 1;
   transform-origin: 100% 50%;
   transition: transform 0.12s;

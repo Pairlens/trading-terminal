@@ -326,7 +326,10 @@
     white-space: nowrap;
   }
   .assistant-field textarea::placeholder {
+    overflow: hidden;
     color: var(--quiet);
+    text-overflow: ellipsis;
+    white-space: nowrap;
     opacity: 1;
   }
   .assistant-send {

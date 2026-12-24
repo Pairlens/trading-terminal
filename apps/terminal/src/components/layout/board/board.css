@@ -177,7 +177,7 @@
     font-family: var(--font-display);
     font-size: clamp(17px, min(17cqw, 40cqh), 58px);
     font-weight: 700;
-    line-height: 0.9;
+    line-height: max(0.9, var(--line-tight, 0));
     letter-spacing: -0.055em;
     text-wrap: balance;
   }
@@ -412,6 +412,7 @@
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.05em;
+    --figures: -0.05em;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
   }

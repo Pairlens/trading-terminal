@@ -20,9 +20,21 @@ import { cn } from '@pairlens/ui'
 import type { CSSProperties, ReactNode } from 'react'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
-/** The word itself. Open, it squares off into the list that hangs from it. */
+/**
+ * The word itself. Open, it squares off into the list that hangs from it.
+ *
+ * The block hangs a little low so "any trader", with its tail, sits in the
+ * middle of it. `--word-rise` lifts the block and leaves the text on the
+ * sentence's line, for words without tails: tickers, or a script that has none
+ * (`lib/writing-systems.css`).
+ */
 export const ASK_TRIGGER =
-  'group/word mx-[0.03em] inline-flex h-[1.13em] max-w-full cursor-pointer items-center gap-[0.16em] rounded-[0.26em] bg-(--ask-ink) px-[0.27em] pb-[0.14em] align-middle leading-none tracking-[inherit] text-(--ask) outline-hidden transition-[background-color,color,border-radius,transform] duration-150 focus-visible:ring-4 focus-visible:ring-(--ask-ink)/35 active:translate-y-[3px] data-popup-open:rounded-b-none data-popup-open:bg-solid data-popup-open:text-solid-foreground'
+  'group/word relative -top-(--word-rise,0em) mx-[0.03em] inline-flex h-(--word-tall,1.13em) max-w-full cursor-pointer items-center gap-[0.16em] rounded-[0.26em] bg-(--ask-ink) px-[0.27em] pb-[calc(0.14em-2*var(--word-rise,0em))] align-middle leading-none tracking-[inherit] text-(--ask) outline-hidden transition-[background-color,color,border-radius,transform] duration-150 focus-visible:ring-4 focus-visible:ring-(--ask-ink)/35 active:translate-y-[3px] data-popup-open:rounded-b-none data-popup-open:bg-solid data-popup-open:text-solid-foreground'
+
+/** The text in it. Room to spare above and below, or `truncate` cuts the marks
+ *  a Thai or a Vietnamese word carries. */
+export const ASK_TEXT =
+  'truncate -mt-[0.25em] -mb-[0.1em] pt-[0.25em] pb-[0.18em]'
 
 /** What hangs from the word: the list, on the no-money solid. */
 export const ASK_POPUP =
@@ -63,7 +75,7 @@ export function AskField({
     >
       <div
         className={cn(
-          'px-[3cqi] py-[2.6cqi] font-display text-[clamp(26px,4.6cqi,62px)] leading-[1.24] font-bold tracking-[-0.055em] @min-[1400px]:px-9 @min-[1400px]:py-8',
+          'px-[3cqi] py-[2.6cqi] font-display text-[clamp(26px,4.6cqi,62px)] leading-(--sentence-line,1.24) font-bold tracking-[-0.055em] @min-[1400px]:px-9 @min-[1400px]:py-8',
           textClassName,
         )}
       >
@@ -133,7 +145,7 @@ export function AskWord<T extends string>({
         aria-label={`${label}: ${current.label}`}
         className={ASK_TRIGGER}
       >
-        <span ref={text} className="truncate pb-[0.08em]">
+        <span ref={text} className={ASK_TEXT}>
           {current.label}
         </span>
         <ChevronDown

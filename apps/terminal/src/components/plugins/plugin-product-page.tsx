@@ -145,6 +145,7 @@ function Name({ manifest, line }: { manifest: PluginManifest; line: string }) {
   return (
     <div className="relative">
       <h1
+        lang="en"
         className={cn(
           '-ml-1 font-display leading-[0.84] font-semibold tracking-[-0.065em] text-balance break-words',
           name.length > 13

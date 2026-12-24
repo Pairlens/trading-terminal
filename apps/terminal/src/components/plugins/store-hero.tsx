@@ -90,7 +90,10 @@ export function StoreHero({
               )}
             >
               {mark(52)}
-              <b className="rotate-180 font-display text-[34px] leading-none font-bold tracking-[-0.045em] whitespace-nowrap [writing-mode:vertical-rl]">
+              <b
+                lang="en"
+                className="rotate-180 font-display text-[34px] leading-none font-bold tracking-[-0.045em] whitespace-nowrap [text-orientation:sideways] [writing-mode:vertical-rl]"
+              >
                 {pluginShortName(manifest).replace(/^Pairlens /, '')}
               </b>
             </button>
@@ -108,10 +111,16 @@ export function StoreHero({
                 {title}
                 <span className="font-medium">{categoryLabel(entry)}</span>
               </span>
-              <h2 className="mt-3 max-w-[700px] font-display text-[clamp(40px,4.9cqw,66px)] leading-[0.92] font-bold tracking-[-0.06em] text-balance">
+              <h2
+                lang="en"
+                className="mt-3 max-w-[700px] font-display text-[clamp(40px,4.9cqw,66px)] leading-[0.92] font-bold tracking-[-0.06em] text-balance"
+              >
                 {entry.featuredTitle ?? title}
               </h2>
-              <p className="mt-4 max-w-[560px] text-base leading-[1.4] font-medium">
+              <p
+                lang="en"
+                className="mt-4 max-w-[560px] text-base leading-[1.4] font-medium"
+              >
                 {entry.featuredText ?? pluginDescription(manifest)}
               </p>
               <div className="mt-auto flex gap-2">

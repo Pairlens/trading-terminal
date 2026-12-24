@@ -74,6 +74,7 @@
     );
     line-height: 0.84;
     letter-spacing: -0.065em;
+    --figures: -0.065em;
   }
   .pl-hero[data-size='small'] {
     display: flex;
@@ -88,6 +89,7 @@
     font-size: min(36px, calc((100vw - 190px) / var(--pl-ems, 4)));
     line-height: 1;
     letter-spacing: -0.045em;
+    --figures: -0.045em;
   }
   .pl-hero-line {
     display: flex;
@@ -106,6 +108,7 @@
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.02em;
+    --figures: -0.02em;
     font-variant-numeric: tabular-nums;
   }
   .pl-hero[data-size='small'] .pl-change {
@@ -382,7 +385,7 @@
     font-family: var(--font-display);
     font-size: 38px;
     font-weight: 700;
-    line-height: 1;
+    line-height: max(1, var(--line-tight, 0));
     letter-spacing: -0.055em;
     overflow-wrap: anywhere;
   }
@@ -426,7 +429,7 @@
     margin: 0 4px;
     font-family: var(--font-display);
     font-weight: 700;
-    line-height: 0.92;
+    line-height: max(0.92, var(--line-tight, 0));
     letter-spacing: -0.065em;
     overflow-wrap: anywhere;
   }
@@ -447,7 +450,7 @@
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: 600;
-    line-height: 1.05;
+    line-height: max(1.05, var(--line-tight, 0));
     letter-spacing: -0.04em;
   }
   .pl-venue-tiles {
@@ -487,6 +490,7 @@
     font-size: 20px;
     font-weight: 600;
     letter-spacing: -0.045em;
+    --figures: -0.045em;
     font-variant-numeric: tabular-nums;
   }
   .pl-tools {

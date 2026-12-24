@@ -210,7 +210,7 @@ export function NewBot({ create }: { create: string }) {
       <AskField
         fill="var(--section-bots)"
         className="shrink-0"
-        textClassName="text-[clamp(26px,4cqi,60px)]"
+        textClassName="text-[clamp(26px,4cqi,60px)] [--word-rise:0.05em]"
       >
         <Trans
           i18nKey={
@@ -398,7 +398,7 @@ export function NewBot({ create }: { create: string }) {
               />
             </label>
             <p className="my-3 flex items-center gap-[9px] text-[13px] leading-[1.35] text-muted-foreground">
-              <span className="rounded-[7px] bg-solid px-2 py-1 text-xs leading-none font-semibold text-solid-foreground">
+              <span className="shrink-0 rounded-[7px] bg-solid px-2 py-1 text-xs leading-none font-semibold whitespace-nowrap text-solid-foreground">
                 {t('botsPage.modePaper')}
               </span>
               {t('botsPage.write.startsOnPaper')}

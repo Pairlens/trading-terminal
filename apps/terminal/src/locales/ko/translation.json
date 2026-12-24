@@ -2622,7 +2622,7 @@
     "notListed": "미상장 페어",
     "noBook": "호가 없음",
     "noTopOfBook": "호가창 미제공",
-    "yours": "내 주문"
+    "yours": "현재"
   },
   "pairDossier": {
     "marketCap": "시가총액",
@@ -4056,7 +4056,7 @@
     "createAccountLink": "계정 만들기",
     "createAccountThen": "만든 후 돌아와서 API 키를 추가하세요.",
     "hero": {
-      "title": "당신의 키로 거래하세요",
+      "title": "내 키로 직접 거래하세요",
       "subtitle": "이 기기를 벗어나지 않는 API 키로 거래소, 브로커, 온체인 지갑을 연결하세요. Pairlens는 각 거래소와 직접 통신합니다: 수탁도, 중개자도 없습니다."
     },
     "openAccountShelfTitle": "새 계정 열기",

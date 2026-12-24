@@ -99,7 +99,7 @@ function formatTime(ts: number): string {
 // ten-character size, an eight-character clock), so it appears there and is
 // display:none — out of the grid entirely, not merely invisible — below it.
 const TAPE_GRID =
-  'grid grid-cols-[0.85rem_1.15fr_1.15fr_1fr] gap-1 @min-[17rem]/pane:grid-cols-[4.25rem_1.15fr_1.15fr_1fr] @min-[24rem]/pane:grid-cols-[4.25rem_1.15fr_1.15fr_1.15fr_1fr]'
+  'grid grid-cols-[0.85rem_1.15fr_1.15fr_1fr] gap-1 @min-[17rem]/pane:grid-cols-[4.25rem_1.15fr_1.15fr_1fr] @min-[24rem]/pane:grid-cols-[5.25rem_1.15fr_1.15fr_1.15fr_1fr]'
 
 /** The value cell, hidden below the width its track needs. See TAPE_GRID. */
 const TAPE_VALUE_CELL = 'hidden @min-[24rem]/pane:block text-right'

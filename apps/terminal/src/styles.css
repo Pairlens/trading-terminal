@@ -17,6 +17,7 @@
 /* Assistant spotlight — the glow it puts on a pane, the shell or an editor to
    point at what it just did. Attached anywhere via <AiSpotlight>. */
 @import './lib/motion/light-up.css';
+@import './lib/writing-systems.css';
 @import './components/terminal/order-button/order-button.css';
 @import './components/terminal/ticket/order-receipt.css';
 @import './components/panes/pane-notice.css';

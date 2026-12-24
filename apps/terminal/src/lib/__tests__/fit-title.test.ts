@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { fitTitle } from '../fit-title'
+import { fitTitle, titleShare } from '../fit-title'
 
 const ROOM = { size: 92, width: 490, height: 330, leading: 0.86 }
 
@@ -40,5 +40,34 @@ describe('fitTitle', () => {
 
   test('it never goes below the smallest size', () => {
     expect(fitTitle('x'.repeat(400), ROOM)).toBe(37)
+  })
+
+  test('a Japanese phrase is never longer than its line', () => {
+    // Seven letters and a full stop, on one line.
+    const size = fitTitle('あなたのルールに従うアシスタント。', ROOM)
+    expect(size * 7).toBeLessThanOrEqual(ROOM.width)
+  })
+
+  test('scripts that need more room between lines get it', () => {
+    const room = { size: 92, width: 490, height: 160, leading: 0.86 }
+    const two = 'Торгуйте со своими'
+    expect(fitTitle(two, room)).toBeLessThan(160 / (0.86 + 1.14) + 1)
+  })
+})
+
+describe('titleShare', () => {
+  test('a short title keeps the size the window gives it', () => {
+    expect(titleShare('Trade with your own keys', { ems: 9.2, most: 2 })).toBe(
+      1,
+    )
+  })
+
+  test('a long one shrinks until it takes the lines it may', () => {
+    const share = titleShare('Торгуйте со своими собственными ключами', {
+      ems: 9.2,
+      most: 2,
+    })
+    expect(share).toBeLessThan(0.8)
+    expect(share).toBeGreaterThan(0.5)
   })
 })

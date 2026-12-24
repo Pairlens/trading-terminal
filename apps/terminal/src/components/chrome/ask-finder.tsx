@@ -14,7 +14,13 @@ import { useId, useMemo, useRef, useState } from 'react'
 
 import { cn } from '@pairlens/ui'
 
-import { ASK_POPUP, ASK_POSITIONER, ASK_TRIGGER, useWordRoll } from './ask-word'
+import {
+  ASK_POPUP,
+  ASK_POSITIONER,
+  ASK_TEXT,
+  ASK_TRIGGER,
+  useWordRoll,
+} from './ask-word'
 
 import type { KeyboardEvent, ReactNode } from 'react'
 import { HEADER_CHIP } from '@/components/chrome/header-chrome'
@@ -177,7 +183,7 @@ export function AskFinder<T extends string>({
           aria-label={`${label}: ${word}`}
           className={ASK_TRIGGER}
         >
-          <span ref={text} className="truncate pb-[0.08em]">
+          <span ref={text} className={ASK_TEXT}>
             {word}
           </span>
           <ChevronDown

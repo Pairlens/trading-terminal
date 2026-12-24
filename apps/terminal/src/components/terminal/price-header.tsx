@@ -141,7 +141,7 @@ function InstrumentName({
           contract={pairKey}
           market={market}
         />
-        <div className="min-w-0 leading-tight">
+        <NameOrNothing>
           <p className="truncate font-display text-[19px] leading-[1.1] font-semibold tracking-[-0.035em]">
             {collection.name}
           </p>
@@ -150,7 +150,7 @@ function InstrumentName({
               currency: collection.priceCurrency ?? '',
             })}
           </p>
-        </div>
+        </NameOrNothing>
       </>
     )
   }
@@ -163,7 +163,7 @@ function InstrumentName({
         market={market}
         className="size-[38px] @max-[420px]/price:hidden"
       />
-      <div className="min-w-0 leading-tight">
+      <NameOrNothing>
         {name && (
           <p className="truncate font-display text-[19px] leading-[1.1] font-semibold tracking-[-0.035em]">
             {name}
@@ -180,8 +180,24 @@ function InstrumentName({
               : 'max-w-56 font-display text-[19px] tracking-[-0.035em]',
           )}
         />
-      </div>
+      </NameOrNothing>
     </>
+  )
+}
+
+/**
+ * Two letters and an ellipsis name nothing, and the tab above says what this
+ * is. So the name shortens down to a width that still reads, and below it wraps
+ * onto a second row that is not shown.
+ */
+function NameOrNothing({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex h-[38px] min-w-0 flex-wrap overflow-hidden">
+      <span aria-hidden className="h-full w-px" />
+      <div className="min-w-14 max-w-[calc(100%-1px)] flex-1 self-center leading-tight">
+        {children}
+      </div>
+    </div>
   )
 }
 

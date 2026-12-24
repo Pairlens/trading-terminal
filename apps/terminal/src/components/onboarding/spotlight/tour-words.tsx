@@ -12,8 +12,8 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import { fitTitle } from '@/lib/fit-title'
 
-/** Scripts whose lines cannot stand as close as Latin letters do. */
-const TALL = /^(ja|ko|zh|th|vi)/
+/** Lines this close, or as close as the script allows (`writing-systems.css`). */
+const LEADING = 0.88
 /** `fitTitle` counts from averages, so it gets a little less than there is. */
 const MARGIN = 0.96
 
@@ -29,11 +29,8 @@ export function lineToFit(
 }
 
 export function TourTitle({ id }: { id: TourStepId }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const text = t(`onboarding.${id}.title`)
-  const tall = TALL.test(i18n.language)
-  // Thai stacks its vowels and tones over and under the letters.
-  const leading = i18n.language === 'th' ? 1.22 : tall ? 1.06 : 0.88
   const style = useMemo(() => {
     const step = STEPS.find((one) => one.id === id) ?? STEPS[0]
     const fit = ({ size, width, height }: TitleRoom) =>
@@ -41,21 +38,16 @@ export function TourTitle({ id }: { id: TourStepId }) {
         size,
         width: width * MARGIN,
         height,
-        leading,
+        leading: LEADING,
       })
     return {
       '--big': fit(step.title),
       '--small': fit(step.phoneTitle),
-      lineHeight: leading,
+      lineHeight: `max(${LEADING}, var(--line-tight, 0))`,
     } as CSSProperties
-  }, [id, leading, text])
+  }, [id, text])
   return (
-    <h1
-      key={text}
-      className="tour-title"
-      data-tall={tall ? '' : undefined}
-      style={style}
-    >
+    <h1 key={text} className="tour-title" style={style}>
       {text}
     </h1>
   )
