@@ -7198,7 +7198,6 @@
     "waiting": "AIの接続待ち",
     "chip": {
       "none": "AIを接続",
-      "label": "AIプロバイダー: {{provider}}",
       "switch": "AIを切り替える"
     },
     "providerError": {

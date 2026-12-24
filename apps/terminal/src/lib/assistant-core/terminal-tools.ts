@@ -295,6 +295,7 @@ export function buildResearchTools(deps: AssistantDeps) {
               signals,
             },
             pluginManager: deps.pluginManager,
+            ai: deps.ai,
             abortSignal,
           })
 

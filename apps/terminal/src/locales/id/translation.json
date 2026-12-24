@@ -7198,7 +7198,6 @@
     "waiting": "Menunggu AI",
     "chip": {
       "none": "Hubungkan AI",
-      "label": "Penyedia AI: {{provider}}",
       "switch": "Ganti AI"
     },
     "providerError": {

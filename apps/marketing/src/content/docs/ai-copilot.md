@@ -4,7 +4,7 @@ description: An assistant that can see your screen, read any market, draw on you
 group: traders
 order: 4
 eyebrow: For traders
-updated: 19 DEC 2026
+updated: 24 DEC 2026
 readTime: 10 min read
 ---
 
@@ -279,8 +279,11 @@ from OpenAI, Anthropic, Google Gemini, xAI, Groq or DeepSeek, or point it at a
 local model. You can ask first: a question
 typed with no AI connected waits in the thread and sends itself once one is.
 
-The chip in the assistant's header shows which AI is answering and switches
-between the ones you connected.
+The chip at the top of the assistant shows which AI is answering, its model and
+its effort, which is how hard it thinks before it answers. Click it to change any
+of the three. The change counts from your next question, in this conversation and in
+new ones. See
+[Choose the AI, its model and its effort](/docs/ai-providers#choose-the-ai-its-model-and-its-effort).
 
 The reasoning loop runs on your machine, and requests go straight from it to
 your provider. No Pairlens server relays them. See

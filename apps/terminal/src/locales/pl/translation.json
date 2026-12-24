@@ -7348,7 +7348,6 @@
     "waiting": "Czeka na AI",
     "chip": {
       "none": "Podłącz AI",
-      "label": "Dostawca AI: {{provider}}",
       "switch": "Zmień AI"
     },
     "providerError": {

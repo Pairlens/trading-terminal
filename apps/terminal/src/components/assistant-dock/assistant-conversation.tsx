@@ -16,6 +16,7 @@
 // way minimizing the dock does.
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -45,6 +46,8 @@ import type {
   AiConnectSurface,
   AiProviderErrorKind,
 } from '@/lib/analytics-events'
+import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
+import type { AnsweredBy } from '@/lib/ai/answered-by'
 import type { AssistantRunStatus } from '@/lib/assistant-core/run-status'
 import type { AssistantPersona } from '@/lib/assistant-core/assistant-brain'
 import type {
@@ -57,14 +60,23 @@ import { track } from '@/lib/analytics-events'
 import { useCapabilityAccess } from '@/hooks/use-capability-access'
 import { hostedAiEnabled } from '@/lib/hosted-ai'
 import { classifyProviderError } from '@/lib/ai/provider-error'
-import { resolveAiProvider } from '@/lib/ai/preferred-provider'
-import { useLocalized } from '@/lib/plugin-text'
+import {
+  answererOf,
+  lastAnswerer,
+  readAnswerer,
+  takeovers,
+  wasDeclined,
+} from '@/lib/ai/answered-by'
+import { resolveAiChoice } from '@/lib/ai/ai-choice'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
 import { AiConnectCard } from '@/components/ai/ai-connect-card'
-import { useActiveAiProvider } from '@/components/ai/use-ai-connect'
+import { AiLogo, AiSwitch } from '@/components/ai/ai-switch'
+import { useAiChoice } from '@/components/ai/use-ai-choice'
+import { useAiName } from '@/components/ai/use-ai-name'
 import { openChatGptUsage } from '@/components/ai/use-chatgpt'
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom'
 import { useMarketData } from '@/lib/market-data-provider'
+import { usePairlens } from '@/lib/pairlens-provider'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
 import { credentialMarketFor } from '@/lib/venues/credential-alias'
 import { useCredentialsStore } from '@/stores/credentials-store'
@@ -137,7 +149,9 @@ export type AssistantConversationProps = {
   onModeChange?: (mode: AssistantConversationMode) => void
   /** Reports run phase up to the orb. Only called when the phase moves. */
   onStatusChange?: (status: AssistantRunStatus) => void
-  /** Which shell mounted this. Analytics only. */
+  /** The switch for who answers. It is drawn over the conversation. */
+  switcher?: AiSwitcher
+  /** Which shell mounted this. */
   surface?: Extract<AiConnectSurface, 'dock' | 'mobile'>
 }
 
@@ -215,11 +229,12 @@ function AssistantConversationHost(props: AssistantConversationProps) {
 function AssistantConversationInner({
   onStatusChange,
   onModeChange,
+  switcher,
   surface = 'dock',
   conversationId,
 }: AssistantConversationProps & { conversationId: string }) {
   const { t } = useTranslation()
-  const { pluginTitle } = useLocalized()
+  const aiName = useAiName()
   const navigate = useNavigate()
 
   // ── Is there an AI to ask ─────────────────────────────────────────
@@ -231,7 +246,7 @@ function AssistantConversationInner({
   const aiConnected = useCapabilityAccess('ai:inference').status === 'granted'
   const aiConnectedRef = useRef(aiConnected)
   aiConnectedRef.current = aiConnected
-  const activeProvider = useActiveAiProvider()
+  const aiChoice = useAiChoice(conversationId)
   const openAiSetup = useAiSetupStore((state) => state.open)
   /** When the connect prompt was first met, for `ai_first_answer`. */
   const promptAtRef = useRef<number | null>(null)
@@ -384,10 +399,10 @@ function AssistantConversationInner({
             const promptAt = promptAtRef.current
             if (promptAt === null || isError || isAbort) return
             promptAtRef.current = null
-            const provider = resolveAiProvider(depsRef.current.pluginManager)
-            if (!provider) return
+            const ai = resolveAiChoice(depsRef.current.pluginManager, id)
+            if (!ai) return
             track('ai_first_answer', {
-              plugin_id: provider.manifest.id,
+              plugin_id: ai.provider.manifest.id,
               seconds_since_prompt: Math.round((Date.now() - promptAt) / 1000),
             })
           },
@@ -487,12 +502,14 @@ function AssistantConversationInner({
     store.rename(conversationId, titleFromText(seed))
 
     let cancelled = false
-    void generateConversationTitle(depsRef.current.pluginManager, seed).then(
-      (title) => {
-        if (cancelled || !title) return
-        useAssistantConversationsStore.getState().rename(conversationId, title)
-      },
-    )
+    void generateConversationTitle(
+      depsRef.current.pluginManager,
+      seed,
+      conversationId,
+    ).then((title) => {
+      if (cancelled || !title) return
+      useAssistantConversationsStore.getState().rename(conversationId, title)
+    })
     return () => {
       cancelled = true
     }
@@ -564,8 +581,10 @@ function AssistantConversationInner({
     onModeChange?.(mode)
   }, [mode, onModeChange])
 
+  const closeSwitch = switcher?.close
   const handleSend = useCallback(
     (text: string, origin: 'message' | 'starter' | 'seed' = 'message') => {
+      closeSwitch?.()
       // No AI connected: keep the question in the thread and show the
       // connect card under it. It is sent by itself once a provider
       // connects. A second message replaces the first rather than queueing
@@ -608,6 +627,7 @@ function AssistantConversationInner({
       jumpToLatest,
       setQueued,
       surface,
+      closeSwitch,
     ],
   )
   handleSendRef.current = handleSend
@@ -856,7 +876,7 @@ function AssistantConversationInner({
   // the provider's, and "try again" is the wrong advice for most of them.
   const providerErrorKind: AiProviderErrorKind | null =
     error && !billingErrorCode ? classifyProviderError(error) : null
-  const providerName = activeProvider ? pluginTitle(activeProvider) : null
+  const providerName = aiChoice ? aiName(aiChoice.provider.manifest) : null
   const trackedErrorRef = useRef<unknown>(null)
   useEffect(() => {
     if (!error || trackedErrorRef.current === error) return
@@ -867,104 +887,131 @@ function AssistantConversationInner({
       tool_calls: stats?.tools ?? 0,
       duration_ms: stats?.start ? Date.now() - stats.start : 0,
     })
-    const provider = resolveAiProvider(depsRef.current.pluginManager)
+    const ai = resolveAiChoice(depsRef.current.pluginManager, conversationId)
     const kind = classifyProviderError(error)
-    if (provider && kind !== 'unknown') {
+    if (ai && kind !== 'unknown') {
       track('ai_provider_error_shown', {
-        plugin_id: provider.manifest.id,
+        plugin_id: ai.provider.manifest.id,
         kind,
       })
     }
   }, [error, conversationId])
 
-  return (
-    <CopilotOrderActionsProvider value={orderActions}>
-      <AssistantMessageList
-        messages={messages}
-        status={status}
-        renderToolPart={renderToolPart}
-        // The starters live on the empty screen, not above the composer:
-        // they were only ever shown on an empty thread anyway, and there
-        // they are an invitation rather than another strip of chrome.
-        quickActions={quickActions}
-        onQuickAction={(text) => handleSend(text, 'starter')}
-        starterContext={instrument ? 'chart' : 'global'}
-        queued={queued}
-        jumpSignal={jumpSignal}
-        onRegenerate={status === 'ready' ? handleRegenerate : undefined}
-        aiConnected={aiConnected}
+  const newVoices = useMemo(
+    () => takeovers(messages, aiChoice ? answererOf(aiChoice) : null),
+    [messages, aiChoice],
+  )
+
+  const switching = switcher !== undefined && switcher.phase !== 'shut'
+  const aiSwitch =
+    switching && aiChoice ? (
+      <AiSwitch
+        switcher={switcher}
+        conversationId={conversationId}
+        choice={aiChoice}
+        answeredBy={lastAnswerer(messages)?.provider ?? null}
+        busy={!runOver}
+        size={surface === 'mobile' ? 'md' : 'sm'}
         surface={surface}
       />
-      {error ? (
-        <div className="shrink-0 px-2.5 pb-2">
-          {billingErrorCode ? (
-            <BillingErrorNotice code={billingErrorCode} />
-          ) : (
-            // A failed run used to be a dead end: the prompt was gone and
-            // the only way forward was to type it again. Now it names the
-            // cause when the provider gave one, and puts the fix beside it.
-            <div
-              className="assistant-tile flex flex-wrap items-center gap-2 py-2 pr-2 pl-3.5 text-[13px] leading-snug"
-              role="alert"
-              data-testid="assistant-error"
-              data-error-kind={providerErrorKind ?? undefined}
-            >
-              <span className="min-w-0 flex-1 basis-40">
-                {providerErrorKind && providerErrorKind !== 'unknown'
-                  ? providerErrorText(
-                      providerErrorKind,
-                      providerName ?? t('aiConnect.providerError.yourProvider'),
-                      t,
-                    )
-                  : t('assistantDock.genericError')}
-              </span>
-              <div className="flex shrink-0 items-center gap-1">
-                {providerErrorKind === 'plan-limit' ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={openChatGptUsage}
-                  >
-                    <Gauge />
-                    {t('aiConnect.chatgpt.manageUsage')}
-                  </Button>
-                ) : null}
-                {providerErrorKind && providerErrorKind !== 'unknown' ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      openAiSetup({
-                        target:
-                          providerErrorKind === 'signed-out'
-                            ? 'chatgpt'
-                            : 'home',
-                        surface,
-                      })
-                    }
-                  >
-                    <Plug />
-                    {providerErrorKind === 'signed-out'
-                      ? t('aiConnect.providerError.signIn')
-                      : providerErrorKind === 'auth' ||
-                          providerErrorKind === 'model'
-                        ? t('aiConnect.providerError.fix')
-                        : t('aiConnect.chip.switch')}
-                  </Button>
-                ) : null}
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleRegenerate}
+    ) : null
+  const covered = switcher?.phase === 'open' && surface === 'dock'
+
+  return (
+    <CopilotOrderActionsProvider value={orderActions}>
+      <div className="relative flex min-h-0 flex-auto flex-col">
+        <div className="flex min-h-0 flex-auto flex-col" inert={covered}>
+          <AssistantMessageList
+            newVoices={newVoices}
+            messages={messages}
+            status={status}
+            renderToolPart={renderToolPart}
+            // The starters live on the empty screen, not above the composer:
+            // they were only ever shown on an empty thread anyway, and there
+            // they are an invitation rather than another strip of chrome.
+            quickActions={quickActions}
+            onQuickAction={(text) => handleSend(text, 'starter')}
+            starterContext={instrument ? 'chart' : 'global'}
+            queued={queued}
+            jumpSignal={jumpSignal}
+            onRegenerate={status === 'ready' ? handleRegenerate : undefined}
+            aiConnected={aiConnected}
+            surface={surface}
+          />
+          {error ? (
+            <div className="shrink-0 px-2.5 pb-2">
+              {billingErrorCode ? (
+                <BillingErrorNotice code={billingErrorCode} />
+              ) : (
+                // A failed run used to be a dead end: the prompt was gone and
+                // the only way forward was to type it again. Now it names the
+                // cause when the provider gave one, and puts the fix beside it.
+                <div
+                  className="assistant-tile flex flex-wrap items-center gap-2 py-2 pr-2 pl-3.5 text-[13px] leading-snug"
+                  role="alert"
+                  data-testid="assistant-error"
+                  data-error-kind={providerErrorKind ?? undefined}
                 >
-                  <RefreshCw />
-                  {t('copilot.retry')}
-                </Button>
-              </div>
+                  <span className="min-w-0 flex-1 basis-40">
+                    {providerErrorKind && providerErrorKind !== 'unknown'
+                      ? providerErrorText(
+                          providerErrorKind,
+                          providerName ??
+                            t('aiConnect.providerError.yourProvider'),
+                          t,
+                        )
+                      : t('assistantDock.genericError')}
+                  </span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {providerErrorKind === 'plan-limit' ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={openChatGptUsage}
+                      >
+                        <Gauge />
+                        {t('aiConnect.chatgpt.manageUsage')}
+                      </Button>
+                    ) : null}
+                    {providerErrorKind && providerErrorKind !== 'unknown' ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          openAiSetup({
+                            target:
+                              providerErrorKind === 'signed-out'
+                                ? 'chatgpt'
+                                : 'home',
+                            surface,
+                          })
+                        }
+                      >
+                        <Plug />
+                        {providerErrorKind === 'signed-out'
+                          ? t('aiConnect.providerError.signIn')
+                          : providerErrorKind === 'auth' ||
+                              providerErrorKind === 'model'
+                            ? t('aiConnect.providerError.fix')
+                            : t('aiConnect.chip.switch')}
+                      </Button>
+                    ) : null}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleRegenerate}
+                    >
+                      <RefreshCw />
+                      {t('copilot.retry')}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          ) : null}
         </div>
-      ) : null}
+        {surface === 'dock' ? aiSwitch : null}
+      </div>
       <CopilotInput
         onSend={handleSend}
         status={status}
@@ -980,6 +1027,8 @@ function AssistantConversationInner({
             : t('assistantDock.placeholder')
         }
       />
+      {/* On the phone it is a sheet over all of this, composer included. */}
+      {surface === 'mobile' ? aiSwitch : null}
     </CopilotOrderActionsProvider>
   )
 }
@@ -988,6 +1037,7 @@ function AssistantConversationInner({
 
 function AssistantMessageList({
   messages,
+  newVoices,
   status,
   renderToolPart,
   quickActions,
@@ -1000,6 +1050,8 @@ function AssistantMessageList({
   surface,
 }: {
   messages: Array<UIMessage>
+  /** Questions that somebody else than before answers, by message id. */
+  newVoices: Map<string, AnsweredBy>
   status: string
   renderToolPart: (tool: ReturnType<typeof asToolPart>) => React.ReactNode
   quickActions: Array<string>
@@ -1082,21 +1134,38 @@ function AssistantMessageList({
             one level up breaks the follow silently: the observer ends up on
             a flex-sized box that never changes height. */}
         <div className="flex flex-col gap-2 px-2.5 pb-2.5" ref={contentRef}>
-          {messages.map((message) => (
-            <CopilotChatMessage
-              key={message.id}
-              message={message}
-              toolLabels={ASSISTANT_ALL_TOOL_LABELS}
-              renderToolPart={renderToolPart}
-              // Only the newest answer can be regenerated. Rewriting an
-              // older one would throw away every turn after it.
-              onRegenerate={
-                message.id === lastId && message.role === 'assistant'
-                  ? onRegenerate
-                  : undefined
-              }
-            />
-          ))}
+          {messages.map((message) => {
+            const voice = newVoices.get(message.id)
+            const answerer = readAnswerer(message)
+            return (
+              <Fragment key={message.id}>
+                {voice ? (
+                  <AboutTheAi
+                    by={voice}
+                    text={t('aiSwitch.takesOver', { model: voice.name })}
+                  />
+                ) : null}
+                <CopilotChatMessage
+                  message={message}
+                  toolLabels={ASSISTANT_ALL_TOOL_LABELS}
+                  renderToolPart={renderToolPart}
+                  // Only the newest answer can be regenerated. Rewriting an
+                  // older one would throw away every turn after it.
+                  onRegenerate={
+                    message.id === lastId && message.role === 'assistant'
+                      ? onRegenerate
+                      : undefined
+                  }
+                />
+                {wasDeclined(message) && answerer ? (
+                  <AboutTheAi
+                    by={answerer}
+                    text={t('aiSwitch.declined', { model: answerer.name })}
+                  />
+                ) : null}
+              </Fragment>
+            )
+          })}
           {queued !== null ? (
             <QueuedTurn text={queued} waitingForAi={!aiConnected} />
           ) : null}
@@ -1149,6 +1218,27 @@ function QueuedTurn({
         {waitingForAi ? t('aiConnect.waiting') : t('copilot.queued')}
       </p>
     </div>
+  )
+}
+
+/** One quiet line in the conversation about who is answering it. */
+function AboutTheAi({ by, text }: { by: AnsweredBy; text: string }) {
+  const { pluginManager } = usePairlens()
+  const manifest = pluginManager
+    .getInstalledPlugins()
+    .find((plugin) => plugin.manifest.id === by.provider)?.manifest
+  return (
+    <p className="ai-takes-over animate-in fade-in">
+      {manifest ? (
+        <AiLogo
+          id={manifest.id}
+          name={manifest.name}
+          icon={manifest.icon}
+          size={18}
+        />
+      ) : null}
+      {text}
+    </p>
   )
 }
 

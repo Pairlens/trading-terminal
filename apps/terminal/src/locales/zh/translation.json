@@ -7198,7 +7198,6 @@
     "waiting": "等待连接 AI",
     "chip": {
       "none": "连接 AI",
-      "label": "AI 服务商：{{provider}}",
       "switch": "切换 AI"
     },
     "providerError": {

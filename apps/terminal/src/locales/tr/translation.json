@@ -7198,7 +7198,6 @@
     "waiting": "Yapay zekâ bekleniyor",
     "chip": {
       "none": "Yapay zekâ bağla",
-      "label": "Yapay zekâ sağlayıcısı: {{provider}}",
       "switch": "Yapay zekâyı değiştir"
     },
     "providerError": {

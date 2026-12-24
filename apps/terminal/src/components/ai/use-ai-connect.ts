@@ -29,6 +29,7 @@ import {
   usePluginSecretsVersion,
   withStoredSecrets,
 } from '@/lib/plugins/plugin-secrets'
+import { configuredModel } from '@/lib/ai/ai-choice'
 import { connectAiProvider } from '@/lib/ai/connect-provider'
 import {
   OPENROUTER_CALLBACK_PATH,
@@ -42,10 +43,6 @@ import {
   readPending,
 } from '@/lib/ai/openrouter-oauth'
 import { OPENROUTER_PLUGIN_ID, providerRank } from '@/lib/ai/provider-catalog'
-import {
-  resolveAiProvider,
-  usePreferredAiProvider,
-} from '@/lib/ai/preferred-provider'
 
 export type AiProviderRow = {
   manifest: PluginManifest
@@ -83,28 +80,15 @@ export function useAiProviders(
   )
 }
 
-/** The provider the next question goes to, or null when none is connected. */
-export function useActiveAiProvider(): PluginManifest | null {
-  const { pluginManager, pluginStateVersion } = usePairlens()
-  const preferred = usePreferredAiProvider()
-  return useMemo(
-    () => resolveAiProvider(pluginManager)?.manifest ?? null,
-    // pluginStateVersion and preferred are the re-run triggers
-    [pluginManager, pluginStateVersion, preferred],
-  )
-}
-
-/** The model id a connected provider is set to use, for the header chip. */
+/** The model in a provider's own settings. The assistant may be on another. */
 export function useConfiguredModel(manifest: PluginManifest | null): string {
   const { pluginStateVersion } = usePairlens()
   const secretsVersion = usePluginSecretsVersion()
-  return useMemo(() => {
-    if (!manifest) return ''
-    const saved = getLedgerEntry(manifest.id)?.config ?? {}
-    const model = saved['model'] ?? manifest.config['model']?.default
-    return typeof model === 'string' ? model.trim() : ''
+  return useMemo(
+    () => (manifest ? configuredModel(manifest) : ''),
     // both versions are re-run triggers for the non-reactive ledger read
-  }, [manifest, pluginStateVersion, secretsVersion])
+    [manifest, pluginStateVersion, secretsVersion],
+  )
 }
 
 // ── OpenRouter sign-in ───────────────────────────────────────────────

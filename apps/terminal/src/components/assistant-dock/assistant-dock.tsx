@@ -39,6 +39,7 @@ import type { AssistantConversationMode } from './assistant-conversation'
 import type { AssistantRunStatus } from '@/lib/assistant-core/run-status'
 import { useKeybindingLabel } from '@/hooks/use-keybindings'
 import { AiProviderChip } from '@/components/ai/ai-provider-chip'
+import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
 import { track } from '@/lib/analytics-events'
 import {
   ASSISTANT_WINDOW_ANCHOR,
@@ -65,6 +66,7 @@ export function AssistantDock() {
 
   const [listing, setListing] = useState(false)
   const [mode, setMode] = useState<AssistantConversationMode>('blank')
+  const switcher = useAiSwitcher()
   const lookingAt = useLookingAt()
   const { label, busy } = useAssistantOrbLabel()
   const shortcut = useKeybindingLabel('general.toggleAssistant')
@@ -143,6 +145,7 @@ export function AssistantDock() {
             heading={<LookingAt what={lookingAt} />}
             closeLabel={t('assistantDock.close')}
             mode={mode}
+            switchRoom={switcher.room}
             dragging={drag.dragging}
             dragHandleProps={drag.dragHandleProps}
             headerActions={
@@ -175,7 +178,7 @@ export function AssistantDock() {
                 {/* Which AI answers, one glance away, and the way to change
                     it. The conversation is the assistant's; the model behind
                     it is the user's own account, so it is named here. */}
-                <AiProviderChip surface="header" className="ml-auto" />
+                <AiProviderChip switcher={switcher} className="ml-auto" />
               </>
             }
             list={
@@ -195,6 +198,7 @@ export function AssistantDock() {
           >
             <AssistantConversation
               surface="dock"
+              switcher={switcher}
               onStatusChange={handleStatusChange}
               onModeChange={setMode}
             />

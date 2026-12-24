@@ -7348,7 +7348,6 @@
     "waiting": "Очікує на ШІ",
     "chip": {
       "none": "Підключити ШІ",
-      "label": "ШІ-провайдер: {{provider}}",
       "switch": "Змінити ШІ"
     },
     "providerError": {

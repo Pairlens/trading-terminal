@@ -57,11 +57,12 @@ import { planNoticeSeen, useStartChatGptSignIn } from './use-chatgpt'
 import {
   resetOpenRouterSignIn,
   startOpenRouterSignIn,
-  useActiveAiProvider,
   useAiProviders,
   useOpenRouterCompletion,
   useOpenRouterSignIn,
 } from './use-ai-connect'
+import { useAiChoice } from './use-ai-choice'
+import { useAiName } from './use-ai-name'
 import type { PluginManifest } from '@pairlens/plugin-system'
 import type { FormEvent, ReactNode } from 'react'
 
@@ -95,7 +96,7 @@ import {
   useChatGptSignInState,
 } from '@/lib/ai/chatgpt-sign-in'
 import { connectAiProvider } from '@/lib/ai/connect-provider'
-import { setPreferredAiProvider } from '@/lib/ai/preferred-provider'
+import { answerWith } from '@/lib/ai/ai-choice'
 import {
   AI_PROVIDER_INFO,
   CHATGPT_PLUGIN_ID,
@@ -105,6 +106,7 @@ import {
 } from '@/lib/ai/provider-catalog'
 import { verifyAiProvider } from '@/lib/ai/verify-provider'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
+import { useAssistantConversationsStore } from '@/stores/assistant-conversations-store'
 
 /** Where the page about plans, keys and local models lives. */
 export const AI_DOCS_URL = 'https://pairlens.finance/docs/ai-providers'
@@ -129,6 +131,12 @@ type AbandonStep =
   'home' | 'keys' | 'provider' | 'chatgpt' | 'openrouter' | 'search'
 
 function viewFor(target: AiSetupTarget): View {
+  if (target.startsWith('provider:'))
+    return {
+      kind: 'provider',
+      id: target.slice('provider:'.length),
+      capability: 'ai:inference',
+    }
   switch (target) {
     case 'keys':
       return { kind: 'keys' }
@@ -229,7 +237,8 @@ export function AiConnectDialog({
 }) {
   const { t } = useTranslation()
   const { pluginManager, notifyPluginStateChange } = usePairlens()
-  const { localizedText, pluginTitle, pluginDescription } = useLocalized()
+  const { localizedText, pluginDescription } = useLocalized()
+  const aiName = useAiName()
   const queryClient = useQueryClient()
   const target = useAiSetupStore((s) => s.target)
   const surface = useAiSetupStore((s) => s.surface)
@@ -237,7 +246,8 @@ export function AiConnectDialog({
 
   const models = useAiProviders('ai:inference')
   const searches = useAiProviders('ai:web-search')
-  const active = useActiveAiProvider()
+  const conversation = useAssistantConversationsStore((s) => s.activeId)
+  const active = useAiChoice(conversation)?.provider.manifest ?? null
   const tier = usePluginSecretTier()
   const vault = useVaultState()
   const vaultSealed = vault.enrolled && !vault.unlocked
@@ -387,7 +397,7 @@ export function AiConnectDialog({
       event.preventDefault()
       if (!selected || view.kind !== 'provider') return
       const { manifest } = selected
-      const provider = pluginTitle(manifest)
+      const provider = aiName(manifest)
 
       if (vaultSealed) {
         setUnlockOpen(true)
@@ -534,7 +544,7 @@ export function AiConnectDialog({
       notifyPluginStateChange,
       queryClient,
       localizedText,
-      pluginTitle,
+      aiName,
       close,
       t,
     ],
@@ -590,7 +600,7 @@ export function AiConnectDialog({
   let title: string
   let description: string
   if (view.kind === 'provider' && selected) {
-    title = pluginTitle(selected.manifest)
+    title = aiName(selected.manifest)
     description = pluginDescription(selected.manifest)
   } else if (view.kind === 'keys') {
     title = t('aiConnect.key.title')
@@ -614,14 +624,14 @@ export function AiConnectDialog({
       ? t('aiConnect.storage.local')
       : tier === 'keychain'
         ? t('aiConnect.storage.keychain', {
-            provider: pluginTitle(selected.manifest),
+            provider: aiName(selected.manifest),
           })
         : tier === 'vault'
           ? t('aiConnect.storage.vault', {
-              provider: pluginTitle(selected.manifest),
+              provider: aiName(selected.manifest),
             })
           : t('aiConnect.storage.device', {
-              provider: pluginTitle(selected.manifest),
+              provider: aiName(selected.manifest),
             })
     : null
 
@@ -741,7 +751,7 @@ export function AiConnectDialog({
                           className="rounded-md"
                         />
                         <span className="min-w-0 flex-1 truncate text-sm">
-                          {pluginTitle(row.manifest)}
+                          {aiName(row.manifest)}
                         </span>
                         {answering ? (
                           <Badge variant="secondary" className="gap-1 py-0">
@@ -755,7 +765,11 @@ export function AiConnectDialog({
                             size="sm"
                             className="h-7 px-2 text-xs"
                             onClick={() => {
-                              setPreferredAiProvider(row.manifest.id)
+                              answerWith(
+                                row.manifest.id,
+                                pluginManager,
+                                conversation,
+                              )
                               track('ai_provider_selected', {
                                 capability: 'ai:inference',
                                 plugin_id: row.manifest.id,
@@ -799,7 +813,7 @@ export function AiConnectDialog({
                     {connectedSearch.length > 0
                       ? t('aiConnect.searchConnected', {
                           provider: connectedSearch
-                            .map((p) => pluginTitle(p.manifest))
+                            .map((p) => aiName(p.manifest))
                             .join(', '),
                         })
                       : t('aiConnect.searchAdd')}
@@ -1062,7 +1076,8 @@ function ProviderList({
   onPick: (row: AiProviderRow) => void
 }) {
   const { t } = useTranslation()
-  const { pluginTitle, pluginDescription } = useLocalized()
+  const { pluginDescription } = useLocalized()
+  const aiName = useAiName()
 
   if (rows.length === 0) {
     return (
@@ -1081,7 +1096,7 @@ function ProviderList({
           mark={<ProviderMark manifest={row.manifest} />}
           title={
             <>
-              {pluginTitle(row.manifest)}
+              {aiName(row.manifest)}
               {row.connected && (
                 <Badge variant="secondary" className="gap-1 py-0">
                   <Check className="size-3" />

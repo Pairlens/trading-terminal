@@ -44,6 +44,11 @@ export type AssistantChatWindowProps = {
   mode: AssistantConversationMode
   /** The list of earlier conversations, drawn over the conversation. */
   list?: ReactNode
+  /**
+   * How tall the AI switch wants the space over the composer to be. Null
+   * while it is closed.
+   */
+  switchRoom?: number | null
   /** Which corner is the tight one: the one nearest the mark it came from. */
   tail?: 'top-left' | 'bottom-right'
   /**
@@ -74,6 +79,7 @@ export function AssistantChatWindow({
   bar,
   mode,
   list,
+  switchRoom = null,
   tail = 'top-left',
   children,
   windowRef,
@@ -86,14 +92,27 @@ export function AssistantChatWindow({
   const frameRef = windowRef ?? ownRef
   const listing = Boolean(list)
 
-  // Opening the list, asking the first question or meeting the connect card
-  // changes how much there is to show. The window grows to it instead of
-  // jumping. Everything smaller, a line of an answer, just happens.
+  // Opening the list, asking the first question, meeting the connect card or
+  // changing the AI changes how much there is to show. The window grows to it
+  // instead of jumping. Everything smaller, a line of an answer, just happens.
   const sizeRef = useRef<{ width: number; height: number } | null>(null)
+  const growthRef = useRef<Animation | null>(null)
   useLayoutEffect(() => {
     const frame = frameRef.current
     if (!frame) return
-    const before = sizeRef.current
+    // Halfway through growing, it goes on from where it is.
+    const growing = growthRef.current?.playState === 'running'
+    const before = growing
+      ? { width: frame.offsetWidth, height: frame.offsetHeight }
+      : sizeRef.current
+    growthRef.current?.cancel()
+    growthRef.current = null
+
+    const over = frame.querySelector<HTMLElement>('.ai-switch')
+    frame.style.height =
+      switchRoom !== null && over
+        ? `${frame.offsetHeight - over.offsetHeight + switchRoom}px`
+        : ''
     const after = { width: frame.offsetWidth, height: frame.offsetHeight }
     sizeRef.current = after
     if (!before || !open || reduceMotion) return
@@ -102,18 +121,20 @@ export function AssistantChatWindow({
       before.width === after.width
     )
       return
-    frame.animate(
+    growthRef.current = frame.animate(
       [
         { width: `${before.width}px`, height: `${before.height}px` },
         { width: `${after.width}px`, height: `${after.height}px` },
       ],
-      { duration: 280, easing: 'cubic-bezier(.2,.9,.25,1)' },
+      switchRoom === null
+        ? { duration: 280, easing: 'cubic-bezier(.2,.9,.25,1)' }
+        : { duration: 360, easing: 'cubic-bezier(.3,1.04,.4,1)' },
     )
-    // Only these two change the size on purpose.
-  }, [mode, listing])
+    // Only these three change the size on purpose.
+  }, [mode, listing, switchRoom])
   useLayoutEffect(() => {
     const frame = frameRef.current
-    if (frame)
+    if (frame && growthRef.current?.playState !== 'running')
       sizeRef.current = { width: frame.offsetWidth, height: frame.offsetHeight }
   })
 
@@ -132,7 +153,9 @@ export function AssistantChatWindow({
       role="dialog"
       data-assistant-window=""
       data-open={open ? '' : undefined}
-      data-mode={listing && mode === 'blank' ? 'talk' : mode}
+      data-mode={
+        (listing || switchRoom !== null) && mode === 'blank' ? 'talk' : mode
+      }
       data-tail={tail}
       aria-label={title}
       // Collapsed is hidden, never unmounted. A run in flight has to
@@ -189,6 +212,7 @@ export function AssistantChatWindow({
           not smear a text selection across the title. */}
       <header
         {...dragHandleProps}
+        data-window-grab=""
         className={cn(
           'flex h-[46px] shrink-0 touch-none items-center gap-0.5 pr-2.5 pl-[18px] select-none',
           dragging ? 'cursor-grabbing' : 'cursor-grab',

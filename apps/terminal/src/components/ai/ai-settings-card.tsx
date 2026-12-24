@@ -23,15 +23,12 @@ import { Plug, ShieldAlert } from 'lucide-react'
 import { Button } from '@pairlens/ui/components/ui/button'
 
 import { openChatGptUsage, useChatGptAccount } from './use-chatgpt'
-import {
-  useActiveAiProvider,
-  useAiProviders,
-  useConfiguredModel,
-} from './use-ai-connect'
+import { useAiProviders } from './use-ai-connect'
+import { useAiChoice } from './use-ai-choice'
+import { useAiName } from './use-ai-name'
 import { PluginBrandTile } from '@/components/plugins/plugin-icon'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { track } from '@/lib/analytics-events'
-import { useLocalized } from '@/lib/plugin-text'
 import { CHATGPT_PLUGIN_ID } from '@/lib/ai/provider-catalog'
 import {
   unprotectedSecretCount,
@@ -42,10 +39,12 @@ import { useAiSetupStore } from '@/stores/ai-setup-store'
 
 export function AiSettingsCard() {
   const { t } = useTranslation()
-  const { pluginTitle } = useLocalized()
+  const aiName = useAiName()
   const open = useAiSetupStore((s) => s.open)
-  const active = useActiveAiProvider()
-  const model = useConfiguredModel(active)
+  // Who a new conversation starts with.
+  const choice = useAiChoice(null)
+  const active = choice?.provider.manifest ?? null
+  const model = choice?.model.name
   const account = useChatGptAccount()
   const onPlan = active?.id === CHATGPT_PLUGIN_ID
   const search = useAiProviders('ai:web-search').find((p) => p.connected)
@@ -75,9 +74,7 @@ export function AiSettingsCard() {
             iconSize={20}
           />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-medium">
-              {pluginTitle(active)}
-            </div>
+            <div className="truncate text-sm font-medium">{aiName(active)}</div>
             <div className="text-muted-foreground truncate text-xs">
               {model || t('aiConnect.answering')}
             </div>
@@ -105,7 +102,7 @@ export function AiSettingsCard() {
       {search ? (
         <p className="text-muted-foreground mt-3 text-sm">
           {t('aiConnect.searchConnected', {
-            provider: pluginTitle(search.manifest),
+            provider: aiName(search.manifest),
           })}
         </p>
       ) : null}

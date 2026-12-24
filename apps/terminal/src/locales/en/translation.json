@@ -7406,7 +7406,6 @@
     "waiting": "Waiting for an AI",
     "chip": {
       "none": "Connect AI",
-      "label": "AI provider: {{provider}}",
       "switch": "Switch AI"
     },
     "providerError": {
@@ -7461,5 +7460,73 @@
     "panesMoved": "{{pane}} and its tabs moved",
     "paneOnItsOwn": "{{pane}} is its own panel now",
     "paneAdded": "{{pane}} added"
+  },
+  "aiSwitch": {
+    "title": "Who answers",
+    "yours": "Your AI",
+    "connectAnother": "Connect another AI",
+    "needsKey": "{{provider}}, needs a new key",
+    "find": "Find a model",
+    "lately": "Used lately",
+    "newest": "Newest",
+    "inUse": "In use now",
+    "noneFound": "Nothing called \"{{query}}\".",
+    "pricePer": "Price per million tokens, in / out",
+    "free": "Free",
+    "older_one": "{{count}} older model",
+    "older_other": "{{count}} older models",
+    "failed": "Could not load your models. The current one stays in use.",
+    "again": "Try again",
+    "takesOver": "{{model}} answers from here",
+    "chip": {
+      "full": "{{provider}}, {{model}}, effort {{effort}}. Change who answers",
+      "model": "{{provider}}, {{model}}. Change who answers",
+      "provider": "{{provider}}. Change who answers"
+    },
+    "refused": {
+      "title": "{{provider}} rejected your key",
+      "body": "It may be revoked, mistyped or expired. {{current}} keeps answering until you fix it.",
+      "alone": "It may be revoked, mistyped or expired. Fix it to go on asking.",
+      "fix": "Fix settings",
+      "signedOut": "Your {{provider}} sign-in has ended",
+      "signedOutBody": "{{current}} keeps answering until you sign in again.",
+      "signedOutAlone": "Sign in again to go on asking."
+    },
+    "note": {
+      "everywhere": "For this conversation and new ones.",
+      "next": "Counts from your next question.",
+      "reads": "{{provider}} will read this conversation to carry on.",
+      "readsLocal": "This conversation goes to the model on your computer.",
+      "local": "Nothing leaves your machine."
+    },
+    "hint": {
+      "mostCapable": "The most capable",
+      "hardWork": "For hard work",
+      "everyday": "For everyday work",
+      "quick": "Quick, costs less",
+      "fastest": "Fastest",
+      "cheapest": "Fastest, costs least",
+      "router": "Picks one for each question"
+    },
+    "effort": {
+      "title": "Effort",
+      "none": "None",
+      "noneMeans": "Answers at once, without thinking first.",
+      "minimal": "Minimal",
+      "minimalMeans": "Barely thinks first. The quickest.",
+      "low": "Low",
+      "lowMeans": "Quick answers that use the least of your credit.",
+      "medium": "Medium",
+      "mediumMeans": "Thinks when the question needs it.",
+      "high": "High",
+      "highMeans": "Takes its time on plans and analysis.",
+      "xhigh": "Extra high",
+      "xhighMeans": "Checks its own work. Slower, and costs more.",
+      "max": "Max",
+      "maxMeans": "Takes as long as it needs. Costs the most.",
+      "fixed": "This model has no effort setting."
+    },
+    "localModel": "Local model",
+    "declined": "{{model}} declined to answer this. Ask it another way, or pick another model."
   }
 }

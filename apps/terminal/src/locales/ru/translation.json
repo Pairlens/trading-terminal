@@ -7348,7 +7348,6 @@
     "waiting": "Ожидает ИИ",
     "chip": {
       "none": "Подключить ИИ",
-      "label": "ИИ-провайдер: {{provider}}",
       "switch": "Сменить ИИ"
     },
     "providerError": {

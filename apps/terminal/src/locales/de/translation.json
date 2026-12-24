@@ -7198,7 +7198,6 @@
     "waiting": "Wartet auf eine KI",
     "chip": {
       "none": "KI verbinden",
-      "label": "KI-Anbieter: {{provider}}",
       "switch": "KI wechseln"
     },
     "providerError": {

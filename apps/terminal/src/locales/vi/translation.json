@@ -7198,7 +7198,6 @@
     "waiting": "Đang chờ AI",
     "chip": {
       "none": "Kết nối AI",
-      "label": "Nhà cung cấp AI: {{provider}}",
       "switch": "Đổi AI"
     },
     "providerError": {

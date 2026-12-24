@@ -7198,7 +7198,6 @@
     "waiting": "Esperando una IA",
     "chip": {
       "none": "Conectar IA",
-      "label": "Proveedor de IA: {{provider}}",
       "switch": "Cambiar de IA"
     },
     "providerError": {

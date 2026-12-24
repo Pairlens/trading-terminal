@@ -228,6 +228,8 @@ export interface AnalyticsEvents {
   assistant_message_sent: {
     provider: string
     model: string
+    /** How hard it was asked to think. Absent: the model has no setting. */
+    effort?: string
     surface?: 'indicators' | 'bots' | 'workflows' | 'notifications'
     persona?: string
   }
@@ -310,6 +312,18 @@ export interface AnalyticsEvents {
   assistant_sync_choice: { enabled: boolean; surface: 'dock' | 'mobile' }
   /** User pinned a provider plugin for a capability ('auto' = unpinned). */
   ai_provider_selected: { capability: string; plugin_id: string }
+  /** Someone changed who answers, in the switch at the top of the assistant.
+   * `changed` is which of the three it was. Answers whether people use more
+   * than one AI, more than one model, or the effort at all, which decides how
+   * much room each keeps in that panel. Sent once per visit to the panel with
+   * what it ended on, not per step of the effort. */
+  ai_switched: {
+    changed: 'provider' | 'model' | 'effort'
+    plugin_id: string
+    model: string
+    effort?: string
+    surface: 'dock' | 'mobile'
+  }
   /** An AI provider (model or web search) was activated. `method` says how
    * the credential arrived: a pasted key, a sign-in (OpenRouter, ChatGPT), or
    * a local server with none. The end of the connect funnel that

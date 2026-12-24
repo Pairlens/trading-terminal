@@ -61,8 +61,10 @@ import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
 import { AssistantConversation } from '@/components/assistant-dock/assistant-conversation'
 import { AiProviderChip } from '@/components/ai/ai-provider-chip'
+import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
 import { AssistantConversationList } from '@/components/assistant-dock/assistant-conversation-list'
 import { HistoryChip } from '@/components/assistant-dock/history-chip'
 import { useAssistantConversationsStore } from '@/stores/assistant-conversations-store'
@@ -86,6 +88,7 @@ export default memo(function MobileAssistantPanel() {
   }, [])
 
   const [historyOpen, setHistoryOpen] = useState(false)
+  const switcher = useAiSwitcher()
   const create = useAssistantConversationsStore((state) => state.create)
   const conversationCount = useAssistantConversationsStore(
     (state) => state.conversations.length,
@@ -105,9 +108,13 @@ export default memo(function MobileAssistantPanel() {
       className="assistant pl-copilot-mobile relative flex h-full min-h-0 flex-col [&_[data-slot=empty-header]]:gap-2 [&_[data-slot=empty]>p]:mt-1 [&_[data-slot=empty]>span>button]:mt-3 [&_[data-slot=empty]]:max-w-[300px] [&_[data-slot=empty]]:gap-3 [&_[data-slot=empty]]:p-0 [&_form_button]:size-10 [&_form_button]:rounded-full [&_textarea]:min-h-10"
       onKeyDownCapture={swallowEnter}
     >
-      <ThreadControls onHistory={() => setHistoryOpen(true)} onNew={startNew} />
+      <ThreadControls
+        switcher={switcher}
+        onHistory={() => setHistoryOpen(true)}
+        onNew={startNew}
+      />
 
-      <AssistantConversation surface="mobile" />
+      <AssistantConversation surface="mobile" switcher={switcher} />
 
       {/* Over the panel, not beside it. Absolute rather than a second sheet:
           the panel is already inside a vaul sheet and vaul does not stack, so
@@ -131,9 +138,11 @@ export default memo(function MobileAssistantPanel() {
 
 /** Three controls and no title: the tab bar already says Assistant. */
 function ThreadControls({
+  switcher,
   onHistory,
   onNew,
 }: {
+  switcher: AiSwitcher
   onHistory: () => void
   onNew: () => void
 }) {
@@ -142,7 +151,11 @@ function ThreadControls({
     <div className="flex h-12 shrink-0 items-center gap-1 px-2.5">
       <HistoryChip onOpen={onHistory} />
       {/* Which AI answers, and the phone's way into the connect dialog. */}
-      <AiProviderChip surface="mobile" className="ml-auto" />
+      <AiProviderChip
+        switcher={switcher}
+        surface="mobile"
+        className="ml-auto"
+      />
       <button
         type="button"
         className="assistant-head-button"

@@ -1,0 +1,615 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * Who answers, with which model, and how hard it thinks.
+ *
+ * Tiles are `--ai-tile`, like everything else on the assistant's window. The
+ * one solid iris block is the model that answers: ink on iris in every theme.
+ */
+
+@layer components {
+  .ai-logo {
+    display: flex;
+    flex: none;
+  }
+  .ai-logo-flight {
+    position: absolute;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    display: flex;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  /* ── The chip ─────────────────────────────────────────────────── */
+
+  .assistant-chip.ai-chip {
+    padding: 0 9px 0 6px;
+  }
+  .ai-chip-model {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ai-chip-effort,
+  .ai-chip-arrow {
+    flex: none;
+    color: var(--quiet);
+    font-weight: 500;
+  }
+  .ai-chip-arrow {
+    transition: rotate 0.25s cubic-bezier(0.3, 1.3, 0.4, 1);
+  }
+  .ai-chip[aria-expanded='true'] .ai-chip-arrow {
+    rotate: -180deg;
+  }
+
+  .assistant-chip.ai-chip[data-size='md'] {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, auto) auto;
+    align-content: center;
+    gap: 0 9px;
+    height: 46px;
+    max-width: 190px;
+    padding: 0 11px 0 9px;
+    border-radius: 14px;
+    text-align: left;
+  }
+  .ai-chip[data-size='md'] .ai-logo,
+  .ai-chip[data-size='md'] .ai-chip-arrow {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .ai-chip[data-size='md'] .ai-chip-model {
+    font: 600 15px/18px var(--font-sans);
+  }
+  .ai-chip[data-size='md'] .ai-chip-effort {
+    grid-row: 2;
+    grid-column: 2;
+    overflow: hidden;
+    font: 500 13px/16px var(--font-sans);
+    text-overflow: ellipsis;
+  }
+  .ai-chip[data-size='md'] .ai-chip-arrow {
+    grid-column: 3;
+  }
+
+  /* ── The switch ───────────────────────────────────────────────── */
+
+  .ai-switch {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    overflow: hidden;
+    background: var(--float);
+    color: var(--foreground);
+  }
+  .ai-switch-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    outline: 0;
+  }
+
+  .ai-switch-tiles {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    margin: 0 10px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ai-switch-tiles button {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 44px;
+    min-width: 38px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--ai-tile);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ai-switch-tiles button:hover {
+    background: var(--ai-tile-hover);
+  }
+  /* Never narrower than its name: the others give way, then the row scrolls. */
+  .ai-switch-tiles button[data-on] {
+    flex: 1 0 auto;
+    justify-content: flex-start;
+    width: auto;
+    max-width: 190px;
+    padding: 0 13px 0 9px;
+    background: var(--ai-tile-hover);
+  }
+  .ai-switch-tiles b {
+    overflow: hidden;
+    font: inherit;
+    text-overflow: ellipsis;
+  }
+  .ai-switch-tiles button[data-bad]::after {
+    content: '!';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .ai-switch-tiles button[data-bad][data-on]::after {
+    position: static;
+  }
+
+  .ai-switch-find {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    margin: 0 10px 4px;
+    padding: 0 12px;
+    border-radius: 11px;
+    background: var(--ai-tile);
+    color: var(--quiet);
+  }
+  .ai-switch-find input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--foreground);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .ai-switch-find input::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+
+  .ai-switch-models {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 10px;
+    border-radius: 12px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  .ai-switch-models > [data-row] {
+    margin-bottom: 4px;
+  }
+  .ai-model,
+  .ai-model-older,
+  .ai-model-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    text-align: left;
+  }
+  .ai-model,
+  .ai-model-loading {
+    background: var(--ai-tile);
+  }
+  .ai-model {
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .ai-model:hover {
+    background: var(--ai-tile-hover);
+  }
+  .ai-model b,
+  .ai-chosen-name b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: 600 14.5px/20px var(--font-sans);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ai-model span {
+    flex: none;
+    color: var(--quiet);
+  }
+  .ai-model-older {
+    justify-content: space-between;
+    color: var(--quiet);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ai-model-older:hover {
+    background: var(--ai-tile);
+    color: var(--foreground);
+  }
+  .ai-models-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 14px 7px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .ai-models-heading b {
+    color: var(--foreground);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .ai-model-loading i {
+    width: 132px;
+    height: 11px;
+    border-radius: 6px;
+    background: var(--key);
+    animation: ai-model-loading 1.3s ease-in-out infinite;
+  }
+  .ai-model-loading + .ai-model-loading i {
+    width: 108px;
+    animation-delay: 0.14s;
+  }
+  .ai-model-loading + .ai-model-loading + .ai-model-loading i {
+    width: 146px;
+    animation-delay: 0.28s;
+  }
+  @keyframes ai-model-loading {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .ai-models-failed {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--ai-tile);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .ai-models-failed button,
+  .ai-switch-refused button {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    margin-top: 12px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ai-switch-refused {
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .ai-switch-refused h4 {
+    margin-bottom: 9px;
+    font: 700 30px/0.95 var(--font-display);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .ai-switch-refused button {
+    height: 42px;
+    margin-top: 16px;
+    background: var(--solid-foreground);
+    color: var(--solid);
+  }
+  :is(.ai-models-failed, .ai-switch-refused) button:active {
+    transform: translateY(1px);
+  }
+
+  .ai-switch-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 42px;
+    padding: 2px 14px 0 24px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .ai-switch-foot span {
+    text-wrap: pretty;
+  }
+  .ai-switch-foot button {
+    flex: none;
+    padding: 8px 10px;
+    border-radius: 9px;
+    color: var(--foreground);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ai-switch-foot button:hover {
+    background: var(--ai-tile-hover);
+  }
+
+  /* ── The model that answers, and its effort ───────────────────── */
+
+  .ai-chosen {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    left: 0;
+    padding: 0 14px 12px;
+    border-radius: 14px;
+    background: var(--field-iris);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .ai-chosen-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .ai-chosen-name:only-child {
+    margin-bottom: -12px;
+  }
+  .ai-effort {
+    position: relative;
+    height: 116px;
+    outline: 0;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .ai-effort small {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .ai-effort-word {
+    position: absolute;
+    top: 17px;
+    left: -2px;
+    font: 700 38px/1.05 var(--font-display);
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+  .ai-effort-steps {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .ai-effort-steps i {
+    flex: 1;
+    border-radius: 7px 7px 3px 3px;
+    background: color-mix(in srgb, var(--ink) 15%, transparent);
+    transition: background-color 0.16s;
+  }
+  .ai-effort-steps i[data-on] {
+    background: var(--ink);
+  }
+  .ai-effort-bubble {
+    position: absolute;
+    width: 23px;
+    height: 23px;
+    border-radius: 12px 12px 12px 4px;
+    background: var(--ink);
+    transform-origin: 50% 100%;
+  }
+  .ai-effort:focus-visible .ai-effort-bubble {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .ai-effort-means {
+    margin-top: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .ai-chosen-name + .ai-effort-means {
+    margin-top: -6px;
+  }
+
+  /* ── The one line in the conversation ─────────────────────────── */
+
+  .ai-takes-over {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 4px 4px;
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  /* ── The phone: a sheet over everything ───────────────────────── */
+
+  .ai-switch[data-size='md'] {
+    z-index: 20;
+    background: none;
+  }
+  .ai-switch-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(10 8 6 / 62%);
+  }
+  .ai-switch[data-size='md'] {
+    .ai-switch-panel {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      max-height: 100%;
+      border-radius: 26px 26px 0 0;
+      background: var(--float);
+    }
+    .ai-switch-tiles {
+      gap: 6px;
+      margin: 0 16px 10px;
+    }
+    .ai-switch-tiles button {
+      width: 52px;
+      min-width: 44px;
+      height: 52px;
+      border-radius: 15px;
+      font-size: 17px;
+    }
+    .ai-switch-tiles button[data-on] {
+      width: auto;
+      max-width: 220px;
+      padding: 0 14px 0 11px;
+    }
+    .ai-switch-find {
+      height: 48px;
+      margin: 0 16px 6px;
+      border-radius: 14px;
+    }
+    .ai-switch-find input {
+      font-size: 17px;
+    }
+    .ai-switch-models {
+      margin: 0 16px;
+      border-radius: 16px;
+    }
+    .ai-switch-models > [data-row] {
+      margin-bottom: 6px;
+    }
+    .ai-model,
+    .ai-model-older,
+    .ai-model-loading {
+      height: 54px;
+      padding: 0 16px;
+      border-radius: 16px;
+    }
+    .ai-model {
+      font-size: 14px;
+    }
+    .ai-model b,
+    .ai-chosen-name b {
+      font-size: 17px;
+      line-height: 22px;
+    }
+    .ai-model-older {
+      font-size: 15.5px;
+    }
+    .ai-models-heading {
+      padding: 12px 4px 8px;
+      font-size: 14px;
+    }
+    .ai-models-failed,
+    .ai-switch-refused {
+      font-size: 16px;
+    }
+    .ai-switch-refused h4 {
+      font-size: 38px;
+    }
+    .ai-models-failed button,
+    .ai-switch-refused button {
+      height: 48px;
+      padding: 0 20px;
+      font-size: 16px;
+    }
+    .ai-switch-foot {
+      min-height: 54px;
+      padding: 2px 18px 6px 32px;
+      font-size: 14px;
+    }
+    .ai-switch-foot button {
+      padding: 12px 10px;
+    }
+    .ai-chosen {
+      padding: 0 16px 14px;
+      border-radius: 18px;
+    }
+    .ai-chosen-name {
+      height: 54px;
+      font-size: 14px;
+    }
+    .ai-effort {
+      height: 146px;
+    }
+    .ai-effort small {
+      font-size: 15px;
+    }
+    .ai-effort-word {
+      top: 20px;
+      font-size: 50px;
+    }
+    .ai-effort-steps i {
+      border-radius: 9px 9px 4px 4px;
+    }
+    .ai-effort-bubble {
+      width: 30px;
+      height: 30px;
+      border-radius: 15px 15px 15px 5px;
+    }
+    .ai-effort-means {
+      margin-top: 14px;
+      font-size: 15.5px;
+    }
+    .ai-chosen-name + .ai-effort-means {
+      margin-top: -4px;
+    }
+  }
+  .ai-switch-grip {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    height: 26px;
+    padding-top: 9px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .ai-switch-grip::before {
+    content: '';
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--lip);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-model-loading i {
+      animation: none;
+    }
+    .ai-chip-arrow,
+    .ai-effort-steps i {
+      transition: none;
+    }
+  }
+}
