@@ -17,6 +17,7 @@ import { PluginManager } from '@pairlens/plugin-system'
 
 const WORKER_URL = new URL('../sandbox/sandbox-worker.ts', import.meta.url)
 const live = new Set<Worker>()
+const disposals: Array<() => void> = []
 let started = 0
 
 class TestWorker extends Worker {
@@ -60,6 +61,7 @@ const ask = { capability: 'x', params: {}, context: {} } as never
 
 async function install(source = plugin()) {
   const mod = await loadPluginInSandbox(source)
+  disposals.push(mod.dispose)
   const manager = new PluginManager()
   await manager.installPlugin(mod.manifest, mod.factory)
   const id = mod.manifest.id
@@ -73,7 +75,11 @@ async function install(source = plugin()) {
   return { manager, id, instance }
 }
 
+// Through the sandbox, not only the worker: a mounted pane keeps a heartbeat,
+// and terminating the worker alone leaves it pinging a dead one, which throws
+// seconds later inside whichever test file is running by then.
 afterEach(() => {
+  for (const dispose of disposals.splice(0)) dispose()
   for (const worker of [...live]) worker.terminate()
   started = 0
 })
