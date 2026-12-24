@@ -34,6 +34,7 @@ import { ArrowDownUp } from 'lucide-react'
 import { cn } from '@pairlens/ui/lib/utils'
 
 import {
+  VenuesSilent,
   perpVenueName,
   ratePercent,
   rateText,
@@ -78,7 +79,7 @@ const MIN_OPEN_INTEREST_USD = 1_000_000
 
 export function FundingExtremesPane() {
   const { t } = useTranslation()
-  const { venues, rows, isPending, isSettling } = useFundingScanner()
+  const { venues, rows, isPending, isSettling, errors } = useFundingScanner()
   const openContract = useOpenContract()
 
   const candidates = useMemo(() => rankedExtremes(rows, PER_SIDE), [rows])
@@ -133,6 +134,9 @@ export function FundingExtremesPane() {
   const loading = listed.length === 0 && (isPending || isSettling)
 
   if (listed.length === 0 && !loading) {
+    if (rows.length === 0 && errors.length > 0) {
+      return <VenuesSilent venues={errors} />
+    }
     return (
       <PaneEmpty
         body={t('fundingExtremes.emptyBody')}
@@ -153,7 +157,7 @@ export function FundingExtremesPane() {
       <div
         aria-busy={loading || undefined}
         className={cn(
-          'min-h-0 flex-1 overflow-y-auto',
+          '-mx-2 min-h-0 flex-1 overflow-y-auto px-2',
           !loading && EXTREMES_GRID,
         )}
       >

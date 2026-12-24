@@ -10,10 +10,12 @@
  * price (which is what a cross-venue price table does) would recommend a venue
  * whose book is nowhere near it.
  *
- * Three exclusions from ranking, each for a different reason:
+ * Four exclusions from ranking, each for a different reason:
  *  - a quote that is not `live` (stale, snapshot-only, unlisted, unreachable)
  *    still renders, because a real number from ninety seconds ago is worth
  *    seeing, but crowning it points at a fill that may not exist;
+ *  - a `stray`, whose last print is nowhere near anyone else's: it would top
+ *    the ladder every time, and it is the one place not to send an order;
  *  - a venue with no real book — several data providers fabricate bid/ask by
  *    nudging `last`, which `hasRealBook` recognises by its exact shape. This
  *    is about fabricated quotes, not about where a real one came from: for
@@ -76,16 +78,18 @@ function unrankedOrder(status: VenueQuoteStatus): number {
       return 0
     case 'stale':
       return 1
-    case 'pending':
+    case 'stray':
       return 2
-    case 'no-data':
+    case 'pending':
       return 3
-    case 'unlisted':
+    case 'no-data':
       return 4
-    case 'desktop-only':
+    case 'unlisted':
       return 5
-    default:
+    case 'refused':
       return 6
+    case 'desktop-only':
+      return 7
   }
 }
 

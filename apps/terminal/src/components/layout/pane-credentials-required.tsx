@@ -10,9 +10,10 @@
  * does fix — so it carries the tap rather than sending the user to Settings to
  * work out what happened.
  *
- * `compact` follows the same rule as its sibling: the narrow panes state the
- * fact and stop, because the chart pane beside them already carries the CTA
- * and four unlock buttons in one workspace is noise, not helpfulness.
+ * `compact` follows the same rule as its sibling: the narrow panes leave the
+ * button to a neighbour that has one, because four unlock buttons in one
+ * workspace is noise. With no such neighbour on the board, the first of them
+ * carries it (`useHushed`).
  *
  * `variant` is about the panel, not about how much to say. The notice measures
  * the room it gets and folds down to one line by itself, so a tall panel is
@@ -45,6 +46,7 @@ import {
   PaneNoticeButton,
   paneNoticeButton,
 } from '@/components/panes/pane-notice'
+import { useHushed } from '@/components/panes/notice-voice'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 
 /**
@@ -101,7 +103,7 @@ export function PaneCredentialsRequired({
   /** Venue id, for the `?connect=` deep link the CTA carries. */
   market: string
   venueLabel: string
-  /** Narrow-pane layout: tighter type, no buttons. */
+  /** Leaves the button to a neighbour, when there is one. */
   compact?: boolean
   /**
    * `block` (default) fills the panel. `row` is for a panel one line tall, see
@@ -109,7 +111,7 @@ export function PaneCredentialsRequired({
    */
   variant?: 'block' | 'row'
   /** What this panel would show, in its own words, while no key is connected. */
-  says?: { title: string; body: string; art: ReactNode }
+  says?: { title: string; body: string; art?: ReactNode }
   /**
    * `market` (default): the key is what streams prices. `account`: the key is
    * what reads balances, positions and orders, on a venue whose prices are
@@ -121,6 +123,7 @@ export function PaneCredentialsRequired({
 }) {
   const { t } = useTranslation()
   const [unlockOpen, setUnlockOpen] = useState(false)
+  const hushed = useHushed(`${state}:${market}`, compact)
 
   const sealed = state === 'sealed'
   const copy = COPY[kind][state]
@@ -162,7 +165,7 @@ export function PaneCredentialsRequired({
         )
       }
       body={own?.body ?? t(copy.body, { venue: venueLabel })}
-      hushed={compact}
+      hushed={hushed}
       row={row}
       title={own?.title ?? title}
     >
@@ -193,7 +196,7 @@ export function PaneCredentialsRequired({
       ) : (
         notice
       )}
-      {!compact && sealed && unlockDialog}
+      {!hushed && sealed && unlockDialog}
     </>
   )
 }

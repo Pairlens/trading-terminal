@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, it } from 'bun:test'
 
-import { insiderValue, summarizeInsiderActivity } from '../insider-activity'
+import {
+  insiderName,
+  insiderValue,
+  summarizeInsiderActivity,
+} from '../insider-activity'
 import type { InsiderTransaction } from '@pairlens/shared/instrument-types'
 
 function tx(over: Partial<InsiderTransaction> = {}): InsiderTransaction {
@@ -32,6 +36,14 @@ describe('insiderValue', () => {
   })
 })
 
+describe('insiderName', () => {
+  it('stops shouting, and leaves a name somebody wrote with care', () => {
+    expect(insiderName('COOK TIMOTHY D')).toBe('Cook Timothy D')
+    expect(insiderName("O'BRIEN DEIRDRE")).toBe("O'Brien Deirdre")
+    expect(insiderName('van der Berg Anna')).toBe('van der Berg Anna')
+  })
+})
+
 describe('summarizeInsiderActivity', () => {
   it('counts each direction and spans the filings actually loaded', () => {
     const summary = summarizeInsiderActivity([
@@ -45,6 +57,19 @@ describe('summarizeInsiderActivity', () => {
     expect(summary.spanDays).toBe(91)
   })
 
+  it('does not count a grant as somebody buying', () => {
+    const summary = summarizeInsiderActivity([
+      tx({ type: 'acquisition', sharePrice: null }),
+      tx({ type: 'acquisition', sharePrice: 0 }),
+      tx({ type: 'disposal', sharePrice: null }),
+      tx({ type: 'acquisition' }),
+    ])
+    expect(summary.buys).toBe(1)
+    expect(summary.sells).toBe(0)
+    expect(summary.unpriced).toBe(3)
+    expect(summary.since).toBe('2026-07-31')
+  })
+
   it('spans one day for a single filing, not zero', () => {
     expect(summarizeInsiderActivity([tx()]).spanDays).toBe(1)
   })
@@ -53,6 +78,8 @@ describe('summarizeInsiderActivity', () => {
     expect(summarizeInsiderActivity([])).toEqual({
       buys: 0,
       sells: 0,
+      unpriced: 0,
+      since: null,
       spanDays: null,
     })
   })

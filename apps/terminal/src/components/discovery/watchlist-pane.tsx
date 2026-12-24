@@ -91,6 +91,7 @@ import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
 import { PaneTransition } from '@/components/layout/pane-transition'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 import { TickArrow } from '@/components/tick-arrow'
+import { useGaveUp } from '@/hooks/use-gave-up'
 import { usePriceTick } from '@/hooks/use-price-tick'
 
 /** One row: a coin, its names, a trend and a price. */
@@ -656,6 +657,7 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
   const displayPrice = ticker?.last ?? cached?.price ?? null
   const displayChange = ticker?.change24h ?? cached?.change24h ?? null
   const direction = usePriceTick(ticker?.last)
+  const unquoted = useGaveUp(displayPrice == null, `${market}:${inst.symbol}`)
 
   useEffect(() => {
     if (ticker?.last == null) return
@@ -786,6 +788,8 @@ const SortableWatchlistItem = memo(function SortableWatchlistItem({
                 <TickArrow direction={direction} />
                 {formatPrice(displayPrice)}
               </>
+            ) : unquoted ? (
+              <span className="text-muted-foreground">--</span>
             ) : (
               <span className="my-0.5 inline-block h-3 w-14 animate-pulse rounded bg-well" />
             )}

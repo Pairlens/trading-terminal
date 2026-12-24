@@ -80,7 +80,9 @@ const BASE_ASSETS: Array<BaseAsset> = [
     categories: ['layer1', 'infrastructure'],
     rank: 14,
   },
-  { base: 'TON', name: 'Toncoin', categories: ['layer1'], rank: 15 },
+  // GRAM, not TON: Toncoin took the name Gram, and OKX and Gate no longer list
+  // the TON pairs, so a TON row would price off nothing.
+  { base: 'GRAM', name: 'Gram', categories: ['layer1'], rank: 15 },
   { base: 'LTC', name: 'Litecoin', categories: ['layer1'], rank: 16 },
   { base: 'SHIB', name: 'Shiba Inu', categories: ['meme'], rank: 17 },
   {

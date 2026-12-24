@@ -331,6 +331,43 @@ describe('event projection', () => {
 
     expect(response.events[0]?.markets[0]?.openInterest).toBe(41_208)
   })
+
+  it('leaves out the spare answers Polymarket keeps for later', async () => {
+    // Read off "UEFA Champions League: 2027 Champion" on 2026-12-24: the
+    // spares are quoted 0 to 1, so they read as 50% and led the race.
+    const answer = (name: string, info: Record<string, unknown>) => ({
+      id: name,
+      market: name,
+      outcomes: [
+        { outcome: `${name}:YES`, outcomeId: `${name}-1`, label: 'Yes' },
+        { outcome: `${name}:NO`, outcomeId: `${name}-2`, label: 'No' },
+      ],
+      info: { groupItemTitle: name, ...info },
+    })
+    const names = async (markets: Array<Record<string, unknown>>) => {
+      const response = await fetchPredictionEvents(
+        fakeExchange({ fetchEvents: async () => [eventWith({ markets })] }),
+        { venue: polymarketPredictionVenue, resolver: resolver() },
+        { query: 'champions' },
+      )
+      return response.events[0]?.markets.map((market) => market.shortTitle)
+    }
+
+    expect(
+      await names([
+        answer('Barcelona', { active: true, closed: false }),
+        // Knocked out: it traded, so it is history rather than a spare.
+        answer('Slovan Bratislava', { active: false, closed: true }),
+        answer('Other', { active: false, closed: false }),
+        answer('Team H', { active: false, closed: false }),
+      ]),
+    ).toEqual(['Barcelona', 'Slovan Bratislava'])
+
+    // An event whose every market is still to open keeps them.
+    expect(
+      await names([answer('12:00', { active: false, closed: false })]),
+    ).toEqual(['12:00'])
+  })
 })
 
 describe('the taxonomy table itself', () => {

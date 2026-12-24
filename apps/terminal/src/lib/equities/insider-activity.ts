@@ -10,6 +10,9 @@
  * in a column of real dollars and read as a worthless transaction rather than
  * as one that was never a purchase.
  *
+ * An award of stock options is filed as an acquisition too. It is nobody buying
+ * the company, so what moved without a price is counted apart.
+ *
  * The summary counts buys against sells over the span actually loaded, not over
  * a window we asked for. The provider hands back a company's filing history and
  * the server keeps the newest 200, so for a heavily-traded name that span is a
@@ -29,9 +32,30 @@ export function insiderValue(
   return Number.isFinite(value) ? value : null
 }
 
+/** Money changed hands. A grant, a gift and shares kept for tax have no price. */
+export function isPriced(tx: InsiderTransaction): boolean {
+  return tx.sharePrice !== null && tx.sharePrice > 0
+}
+
+/** Filings shout names ("COOK TIMOTHY D"). One already in mixed case is left. */
+export function insiderName(name: string): string {
+  if (name !== name.toUpperCase()) return name
+  return name
+    .toLowerCase()
+    .replace(
+      /(^|[\s'.-])(\p{L})/gu,
+      (_, before: string, letter: string) => before + letter.toUpperCase(),
+    )
+}
+
 export type InsiderSummary = {
+  /** Shares paid for. */
   buys: number
   sells: number
+  /** Shares that moved without a price: grants, gifts, tax. */
+  unpriced: number
+  /** The day of the oldest filing loaded; null when empty. */
+  since: string | null
   /** Inclusive days between the oldest and newest filing; null when empty. */
   spanDays: number | null
 }
@@ -41,17 +65,25 @@ export function summarizeInsiderActivity(
 ): InsiderSummary {
   let buys = 0
   let sells = 0
+  let unpriced = 0
   let oldest: string | null = null
   let newest: string | null = null
 
   for (const tx of transactions) {
-    if (tx.type === 'acquisition') buys++
+    if (!isPriced(tx)) unpriced++
+    else if (tx.type === 'acquisition') buys++
     else sells++
     if (oldest === null || tx.date < oldest) oldest = tx.date
     if (newest === null || tx.date > newest) newest = tx.date
   }
 
-  return { buys, sells, spanDays: inclusiveDays(oldest, newest) }
+  return {
+    buys,
+    sells,
+    unpriced,
+    since: oldest,
+    spanDays: inclusiveDays(oldest, newest),
+  }
 }
 
 /** Both dates included, so a single filing spans one day rather than zero. */

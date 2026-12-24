@@ -59,9 +59,9 @@ import {
 const RESORT_INTERVAL_MS = 3000
 
 // Venue takes what is left; the two prices are fixed so the decimal points
-// line up down the column.
+// line up down the column. With room to spare, the gap between them joins.
 const LADDER_GRID =
-  'grid grid-cols-[minmax(0,1fr)_4.75rem_4.75rem] items-center gap-1.5 @min-[18rem]/pane:grid-cols-[minmax(0,1fr)_5.25rem_5.25rem]'
+  'grid grid-cols-[minmax(0,1fr)_4.75rem_4.75rem] items-center gap-1.5 @min-[18rem]/pane:grid-cols-[minmax(0,1fr)_5.25rem_5.25rem] @min-[28rem]/pane:grid-cols-[minmax(0,1fr)_7rem_7rem_5rem] @min-[48rem]/pane:grid-cols-[minmax(0,1fr)_1fr_1fr_1fr]'
 
 export function VenueLadderPane() {
   const activePair = usePanePair()
@@ -166,7 +166,7 @@ function VenueLadderPaneInner({
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden text-xs">
+    <div className="flex h-full min-h-0 flex-col text-xs">
       {/* The order the rows are in, and the switch that turns it round: which
           venue comes first depends on whether this is a buy or a sell. */}
       <PaneHeaderSlot>
@@ -188,9 +188,12 @@ function VenueLadderPaneInner({
         <span className="truncate">{t('venueLadder.columns.venue')}</span>
         <span className="text-right">{t('venueLadder.columns.bid')}</span>
         <span className="text-right">{t('venueLadder.columns.ask')}</span>
+        <span className="hidden text-right @min-[28rem]/pane:inline">
+          {t('venueLadder.columns.bps')}
+        </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="-mx-1.5 min-h-0 flex-1 overflow-y-auto px-1.5">
         {rows.map((row) => (
           <VenueLadderRow
             isTopBid={row.bid !== null && row.bid === topBid}
@@ -261,7 +264,7 @@ const VenueLadderRow = memo(function VenueLadderRow({
   // A venue that does not list the pair is not a routing choice: charting it
   // would answer the click with an empty chart, which is worse than a row
   // that does not move.
-  const unlisted = row.status === 'unlisted'
+  const unlisted = row.status === 'unlisted' || row.status === 'refused'
   const quoted = row.bid !== null || row.ask !== null
 
   const handleClick = useCallback(() => {
@@ -277,16 +280,18 @@ const VenueLadderRow = memo(function VenueLadderRow({
       title={
         unreachable
           ? t('venueLadder.desktopOnlyRow', { venue: label })
-          : unlisted
-            ? t('venueLadder.notListed')
-            : [
-                t('venueLadder.switchTo', { venue: label }),
-                row.spreadBps === null
-                  ? null
-                  : `${row.spreadBps.toFixed(1)} ${t('venueLadder.columns.bps')}`,
-              ]
-                .filter(Boolean)
-                .join(' · ')
+          : row.status === 'refused'
+            ? t('layout.venueCheck.blocked', { venue: label })
+            : unlisted
+              ? t('venueLadder.notListed')
+              : [
+                  t('venueLadder.switchTo', { venue: label }),
+                  row.spreadBps === null
+                    ? null
+                    : `${row.spreadBps.toFixed(1)} ${t('venueLadder.columns.bps')}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
       }
       className={cn(
         '-mx-1.5 w-[calc(100%+0.75rem)] rounded-[6px] px-1.5 text-left font-mono text-xs leading-[22px] text-muted-foreground tabular-nums transition-colors',
@@ -342,6 +347,9 @@ const VenueLadderRow = memo(function VenueLadderRow({
             <TickArrow direction={askTick} />
             {row.ask === null ? '--' : formatBookPrice(row.ask)}
           </span>
+          <span className="hidden justify-self-end @min-[28rem]/pane:inline">
+            {row.spreadBps === null ? '--' : row.spreadBps.toFixed(1)}
+          </span>
         </>
       ) : (
         // One sentence across the two numeric columns, exactly where the
@@ -352,12 +360,14 @@ const VenueLadderRow = memo(function VenueLadderRow({
         // venue that trades here but publishes no top of book used to pulse
         // for as long as the pane stayed open, promising a number that was
         // never coming; `bookPending` is what separates the two now.
-        <span className="col-span-2 justify-self-end truncate font-sans text-[11px] font-normal text-muted-foreground">
+        <span className="col-[2/-1] justify-self-end truncate font-sans text-xs font-normal text-muted-foreground">
           {unreachable ? (
             <span className="inline-flex items-center gap-1">
               <Monitor className="size-2.5" />
               {t('venueLadder.desktopOnly')}
             </span>
+          ) : row.status === 'refused' ? (
+            t('multiPrice.notHere')
           ) : row.status === 'unlisted' ? (
             t('venueLadder.notListed')
           ) : row.status === 'no-data' ? (

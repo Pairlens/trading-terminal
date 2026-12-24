@@ -44,11 +44,14 @@ import {
   useFuturesAccounts,
   useFuturesPositions,
 } from '@/hooks/use-futures-positions'
+import { useFuturesFundingVenues } from '@/hooks/use-funding-rates'
+import { useOptionalChartConfig } from '@/lib/chart-terminal-context'
 import { formatAmount, formatPrice } from '@/lib/format-price'
 import { contractsToBase } from '@/lib/futures/ticket-math'
 import { useMarketData } from '@/lib/market-data-provider'
 import { perpTicker } from '@/lib/pairs'
-import { paneNoticeButton } from '@/components/panes/pane-notice'
+import { joinVenueNames } from '@/components/futures/funding-scanner'
+import { ConnectNotice } from '@/components/panes/connect-notice'
 import {
   PANE_ROW_BUTTON,
   PANE_TABLE_BODY,
@@ -58,8 +61,10 @@ import {
 } from '@/components/panes/pane-primitives'
 
 export function FuturesPositionsPane() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const accounts = useFuturesAccounts()
+  const venues = useFuturesFundingVenues()
+  const here = useOptionalChartConfig()?.market
   const { data, isPending, refetch } = useFuturesPositions(accounts)
   const [closing, setClosing] = useState<{
     result: FuturesAccountPositions
@@ -68,15 +73,17 @@ export function FuturesPositionsPane() {
 
   if (accounts.length === 0) {
     return (
-      <PaneEmpty
-        action={
-          <Link to="/accounts" {...paneNoticeButton()}>
-            {t('futuresPositions.connect')}
-          </Link>
-        }
-        body={t('futuresPositions.noAccountsBody')}
-        icon={Layers}
+      <ConnectNotice
+        body={t('futuresPositions.noAccountsBody', {
+          venues: joinVenueNames(
+            venues.map((v) => v.label),
+            i18n.language,
+            'disjunction',
+          ),
+        })}
+        connect={venues.find((v) => v.market === here)?.market}
         title={t('futuresPositions.noAccountsTitle')}
+        venues={venues.map((v) => v.market)}
       />
     )
   }
@@ -167,7 +174,7 @@ export function FuturesPositionsPane() {
 
 /** A number the venue did not report, rendered as absent rather than as zero. */
 function num(value: number | undefined): string {
-  return value != null && Number.isFinite(value) ? formatPrice(value) : '—'
+  return value != null && Number.isFinite(value) ? formatPrice(value) : '--'
 }
 
 function Row({
@@ -241,7 +248,7 @@ function Row({
       >
         {pnl != null && Number.isFinite(pnl)
           ? `${pnl > 0 ? '+' : ''}${pnl.toFixed(2)}`
-          : '—'}
+          : '--'}
       </td>
       <td className="text-right">
         <button className={PANE_ROW_BUTTON} onClick={onClose} type="button">

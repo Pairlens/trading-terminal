@@ -1,19 +1,26 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { RotateCw } from 'lucide-react'
+import { MapPin, RotateCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+
+import { venueAccess } from '@pairlens/plugins/venue-access'
 
 import {
   NoticePair,
   PaneNotice,
   PaneNoticeButton,
 } from '@/components/panes/pane-notice'
+import { useHushed } from '@/components/panes/notice-voice'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
 import { VenueAlternatives } from '@/components/layout/venue-alternatives'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
+import { useSwitchVenue } from '@/hooks/use-switch-venue'
 import { MAX_CHECKED_ALTERNATIVES } from '@/hooks/use-venue-listings'
 import { alternativeVenuesFor } from '@/lib/market-ref/resolve'
+import { useCountrySetting } from '@/lib/region-settings'
+import { useGeoRestrictionStore } from '@/stores/geo-restriction-store'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 import { usePredictionOutcome } from '@/stores/prediction-directory-store'
 import { usePairAvailabilityStore } from '@/stores/pair-availability-store'
 import { predictionQuestionOf } from '@/components/pair-picker/pair-picker-data'
@@ -28,9 +35,9 @@ import { isNftPairKey } from '@/lib/pairs'
  *
  * Every pane bound to the pair shows it, so the terminal says one thing rather
  * than the chart giving up while the book keeps rendering the last venue's
- * depth. `compact` is the version for the narrow panes: same sentence, no
- * recovery buttons, because the chart pane beside them already carries the CTA
- * and four copies of it would be noise.
+ * depth. `compact` is the version for the narrow panes: same sentence, and the
+ * recovery buttons only when no neighbour has them, because four copies of
+ * them would be noise (`useHushed`).
  *
  * The CTA offers to switch to another connector, which is the common recovery
  * path (e.g. BTC-USDT not on Coinbase → try OKX). It used to offer four venues
@@ -57,15 +64,25 @@ export function PaneDataUnavailable({
 }: {
   pairKey: string
   market: string
-  /** Narrow-pane layout: tighter type, no venue-switch buttons. */
+  /** Leaves the venue-switch buttons to a neighbour, when there is one. */
   compact?: boolean
-  /** Omit to render without a recovery CTA. */
+  /** Who takes the switch. Without one it goes to whoever owns the venue. */
   onSelectMarket?: (market: string) => void
 }) {
   const { t } = useTranslation()
   const { markets } = useAvailableMarkets()
+  const switchVenue = useSwitchVenue()
+  const hushed = useHushed(`unlisted:${market}:${pairKey}`, compact)
   const clearVerdict = usePairAvailabilityStore((s) => s.clear)
   const current = markets.find((m) => m.value === market)
+
+  // The venue may list the pair and still not answer here. Known from the
+  // venue's own rule, or found out when it refused a request.
+  const country = useCountrySetting()
+  const refusedHere = useGeoRestrictionStore(
+    (s) => s.restriction?.market === market,
+  )
+  const blocked = venueAccess(market, country).kind === 'refused' || refusedHere
 
   // The pin, then the venue's own asset class: a shared link arrives with no
   // pin, and the venue still knows what it trades.
@@ -90,17 +107,16 @@ export function PaneDataUnavailable({
   // all — see the header, and `alternativeVenuesFor` says so for every
   // venue-bound class rather than only for the pinned ones.
   const alternatives =
-    onSelectMarket && !isPrediction && !isNft
-      ? alternativeVenuesFor(current, markets).slice(
-          0,
-          MAX_CHECKED_ALTERNATIVES,
-        )
+    !hushed && !isPrediction && !isNft
+      ? alternativeVenuesFor(current, markets)
+          .filter((m) => venueAccess(m.value, country).kind !== 'refused')
+          .slice(0, MAX_CHECKED_ALTERNATIVES)
       : []
 
   // A venue this build cannot reach is a platform statement, not a listing
-  // one, and it has its own card. Compact panes keep the sentence instead:
-  // the chart beside them is already carrying the download CTA.
-  if (isPrediction && current?.desktopOnly && !compact) {
+  // one, and it has its own card. A hushed panel keeps the sentence instead:
+  // a neighbour is already carrying the download CTA.
+  if (isPrediction && current?.desktopOnly && !hushed) {
     return (
       <PaneDesktopOnly
         descriptionKey="layout.paneUnavailable.desktopOnlyDescription"
@@ -118,6 +134,32 @@ export function PaneDataUnavailable({
     ? readablePinLabel(predictionQuestionOf(pinned), pinned.eventTitle)
     : pairLabel
 
+  if (blocked && current) {
+    return (
+      <PaneNotice
+        art={<NoticePair>{label}</NoticePair>}
+        body={t('geoRestriction.description', { exchange: current.label })}
+        hushed={hushed}
+        title={t('layout.venueCheck.blocked', { venue: current.label })}
+      >
+        {alternatives.length > 0 && (
+          <VenueAlternatives
+            onSelect={onSelectMarket ?? switchVenue}
+            pairKey={pairKey}
+            venues={alternatives}
+          />
+        )}
+        <PaneNoticeButton
+          onClick={() => useSettingsDialogStore.getState().open('region')}
+          quiet={alternatives.length > 0}
+        >
+          <MapPin strokeWidth={2} />
+          {t('geoRestriction.changeRegion')}
+        </PaneNoticeButton>
+      </PaneNotice>
+    )
+  }
+
   return (
     <PaneNotice
       art={<NoticePair>{label}</NoticePair>}
@@ -128,7 +170,7 @@ export function PaneDataUnavailable({
             ? t('layout.paneUnavailable.nftDescription')
             : t('layout.paneUnavailable.description')
       }
-      hushed={compact}
+      hushed={hushed}
       // Two keys rather than English's " on {venue}" tail: word order and case
       // around the venue differ per language, so the sentence has to be
       // translated whole.
@@ -152,7 +194,7 @@ export function PaneDataUnavailable({
 
       {alternatives.length > 0 && (
         <VenueAlternatives
-          onSelect={(next) => onSelectMarket?.(next)}
+          onSelect={onSelectMarket ?? switchVenue}
           pairKey={pairKey}
           venues={alternatives}
         />

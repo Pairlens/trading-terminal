@@ -25,12 +25,15 @@ import { classificationKey, fearGreedDays } from '@/lib/fear-greed'
 import { formatRelativeTime } from '@/lib/format-time'
 import { fetchFearGreedWithFallback } from '@/lib/public-market-data'
 
-/** Days ago, and the words for it. */
+/** Days ago, and the words for it. Oldest first, the way the bars run. */
 const AGO = [
-  { days: 1, key: 'fearGreed.yesterday' },
-  { days: 7, key: 'fearGreed.lastWeek' },
   { days: 30, key: 'fearGreed.lastMonth' },
+  { days: 7, key: 'fearGreed.lastWeek' },
+  { days: 1, key: 'fearGreed.yesterday' },
 ] as const
+
+/** Of a day's slot, how much its bar fills. */
+const BAR_SHARE = 0.7
 
 export function FearGreedPane() {
   const { t } = useTranslation()
@@ -49,7 +52,7 @@ export function FearGreedPane() {
     return (
       <div className="flex h-full flex-col gap-3 pt-3">
         <div className="h-10 w-32 animate-pulse rounded-chip bg-well" />
-        <div className="max-h-24 min-h-10 flex-1 animate-pulse rounded-chip bg-well" />
+        <div className="max-h-[380px] min-h-10 flex-1 animate-pulse rounded-chip bg-well" />
       </div>
     )
   }
@@ -104,8 +107,12 @@ function FearGreedHistory({
     setPicked(null)
   }
 
-  // The marker is wider than a bar, so its travel is the width minus itself.
-  const left = `calc((100% - 9px) * ${last === 0 ? 1 : at / last})`
+  // Never narrower than the bar it stands on, and wider than one in a narrow
+  // panel. Its travel is the width minus itself, which is how the bars are
+  // laid out too.
+  const width = `max(9px, ${((BAR_SHARE / days.length) * 100).toFixed(3)}%)`
+  const left = `calc((100% - ${width}) * ${last === 0 ? 1 : at / last})`
+  const step = last === 0 ? 0 : (days.length - BAR_SHARE) / last
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -116,10 +123,10 @@ function FearGreedHistory({
       </PaneHeaderMetric>
 
       <p className="mt-2.5 flex shrink-0 items-baseline gap-2.5">
-        <span className="font-display text-[48px] leading-[0.8] font-semibold tracking-[-0.05em]">
+        <span className="font-display text-[48px] leading-[0.8] font-semibold tracking-[-0.05em] @min-[560px]/pane:text-[64px]">
           {day.value}
         </span>
-        <span className="truncate font-display text-[19px] leading-none font-semibold tracking-[-0.035em]">
+        <span className="truncate font-display text-[19px] leading-none font-semibold tracking-[-0.035em] @min-[560px]/pane:text-[26px]">
           {word}
         </span>
       </p>
@@ -132,7 +139,7 @@ function FearGreedHistory({
         aria-valuemax={100}
         aria-valuenow={day.value}
         aria-valuetext={`${day.value}, ${word}, ${date}`}
-        className="relative mt-3 max-h-28 min-h-9 flex-1 cursor-crosshair touch-none rounded-[4px] outline-hidden select-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-card"
+        className="relative mt-3 max-h-[380px] min-h-9 flex-1 cursor-crosshair touch-none rounded-[4px] outline-hidden select-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-card"
         onPointerDown={(event) => {
           dragging.current = true
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -159,11 +166,11 @@ function FearGreedHistory({
       >
         <span
           aria-hidden
-          className="fear-greed-mark absolute inset-y-0 w-[9px] rounded-[3px] bg-raised"
-          style={{ left }}
+          className="fear-greed-mark absolute inset-y-0 rounded-[3px] bg-raised"
+          style={{ left, width }}
         />
         <svg
-          viewBox={`0 0 ${days.length * 4} 100`}
+          viewBox={`0 0 ${days.length} 100`}
           preserveAspectRatio="none"
           aria-hidden
           className="absolute inset-0 size-full overflow-visible text-foreground/35"
@@ -174,9 +181,9 @@ function FearGreedHistory({
               <rect
                 key={d.at}
                 className="fear-greed-bar"
-                x={i * 4 + 0.6}
+                x={i * step}
                 y={100 - height}
-                width={2.8}
+                width={BAR_SHARE}
                 height={height}
                 fill="currentColor"
                 style={{ animationDelay: `${i * 4}ms` }}
@@ -186,8 +193,12 @@ function FearGreedHistory({
         </svg>
         <span
           aria-hidden
-          className="fear-greed-mark absolute bottom-0 w-[9px] rounded-[3px] bg-solid"
-          style={{ left, height: `${((day.value / top) * 100).toFixed(1)}%` }}
+          className="fear-greed-mark absolute bottom-0 rounded-[3px] bg-solid"
+          style={{
+            left,
+            width,
+            height: `${((day.value / top) * 100).toFixed(1)}%`,
+          }}
         />
       </div>
 

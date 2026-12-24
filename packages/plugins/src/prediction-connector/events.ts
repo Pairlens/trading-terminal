@@ -277,12 +277,9 @@ function toEventSummary(
   const info = asRecord(raw['info'])
   const title = str(raw['title']) || id
   const markets: Array<PredictionMarketSummary> = []
-  const rawMarkets = raw['markets']
-  if (Array.isArray(rawMarkets)) {
-    for (const entry of rawMarkets) {
-      const market = toMarketSummary(entry as Record<string, unknown>, ctx)
-      if (market) markets.push(market)
-    }
+  for (const entry of openedMarkets(raw['markets'])) {
+    const market = toMarketSummary(entry, ctx)
+    if (market) markets.push(market)
   }
   return {
     id,
@@ -305,6 +302,25 @@ function toEventSummary(
     ...optNum('liquidity', raw['liquidity'] ?? info['liquidity']),
     ...optNum('endMs', raw['end']),
   }
+}
+
+/**
+ * An event's markets without the seats nobody has taken yet.
+ *
+ * Polymarket opens a race with spare answers ("Other", "Team H", "Person AO")
+ * so it can name one later without a new event. Until then it marks them
+ * inactive, they cannot be traded, and it quotes them 0 to 1, which reads as a
+ * 50% chance: "Team H" led the Champions League over Barcelona's 22%. A market
+ * that did trade and has closed is `closed`, and stays.
+ */
+function openedMarkets(value: unknown): Array<Record<string, unknown>> {
+  if (!Array.isArray(value)) return []
+  const all = value as Array<Record<string, unknown>>
+  const opened = all.filter((market) => {
+    const info = asRecord(market['info'])
+    return info['active'] !== false || info['closed'] === true
+  })
+  return opened.length > 0 ? opened : all
 }
 
 function toMarketSummary(

@@ -149,8 +149,8 @@ describe('formatVolume', () => {
   })
 
   test('refuses a volume that is not a number', () => {
-    expect(formatVolume(Number.NaN)).toBe('—')
-    expect(formatVolume(-1)).toBe('—')
+    expect(formatVolume(Number.NaN)).toBe('--')
+    expect(formatVolume(-1)).toBe('--')
   })
 })
 

@@ -22,6 +22,7 @@ import { ListOrdered } from 'lucide-react'
 import { useQueries } from '@tanstack/react-query'
 
 import { cn } from '@pairlens/ui/lib/utils'
+import { Skeleton } from '@pairlens/ui/components/ui/skeleton'
 import { usePanePair } from '@pairlens/plugin-sdk'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 import type { SwapRouteQuote } from '@pairlens/market-engine/types'
@@ -57,9 +58,12 @@ const HIDE_PRICE = 'hidden @min-[430px]/pane:table-cell'
 export function ChainLadderPane() {
   const activePair = usePanePair()
   if (!activePair) return <PanePairPicker />
-  // Only the pair matters: the ladder's whole job is to ask every OTHER
-  // chain the same question, so the pane's own venue is not an input.
-  return <ChainLadderPaneInner pairKey={activePair.pairKey} />
+  return (
+    <ChainLadderPaneInner
+      home={activePair.market}
+      pairKey={activePair.pairKey}
+    />
+  )
 }
 
 type LadderRow = {
@@ -73,7 +77,14 @@ type LadderRow = {
   netOut: number | null
 }
 
-function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
+function ChainLadderPaneInner({
+  pairKey,
+  home,
+}: {
+  pairKey: string
+  /** The chain the pair was opened on: the only one its contract exists on. */
+  home: string
+}) {
   const { t } = useTranslation()
   const chains = useDexChains()
   const connectors = useDexConnectors()
@@ -83,7 +94,8 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
     isTokenAddress(base) ? base : undefined,
   )
   // A token opened from a list has its contract in the key, not its name.
-  const baseLabel = tokenTicker(base, token).label
+  const ticker = tokenTicker(base, token)
+  const baseLabel = ticker.label
   const connected = useMemo(
     () => chains.filter((chain) => chain.connected),
     [chains],
@@ -94,7 +106,15 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
   // half the ladder.
   const results = useQueries({
     queries: connected.map((chain) => {
-      const pair = legs ? `${legs.base}-${chain.quoteSymbol}` : null
+      // A contract is one chain's own. Every other chain is asked for the
+      // token by its ticker, and one nobody has a name for is not asked.
+      const asset =
+        !isTokenAddress(base) || chain.market === home
+          ? base
+          : token
+            ? baseLabel
+            : ''
+      const pair = asset ? `${asset}-${chain.quoteSymbol}` : null
       const plugin = connectors.get(chain.market) ?? null
       return {
         queryKey: ['chain-ladder-quote', chain.market, pair, LADDER_USD],
@@ -211,7 +231,9 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
               <Th align="right" className={HIDE_GAS}>
                 {t('chainLadder.columns.gas')}
               </Th>
-              <Th align="right">{t('chainLadder.columns.youReceive')}</Th>
+              <Th align="right" className="whitespace-nowrap">
+                {t('chainLadder.columns.youReceive')}
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -258,10 +280,12 @@ function LadderRowView({
             <span className="truncate">{row.displayName}</span>
           </span>
         </td>
-        <td className="truncate text-right font-sans" colSpan={4}>
-          {row.isLoading
-            ? ''
-            : t('chainLadder.notFound', { asset: baseSymbol })}
+        <td className="text-right font-sans whitespace-nowrap" colSpan={4}>
+          {row.isLoading ? (
+            <Skeleton className="ml-auto h-3 w-16" />
+          ) : (
+            t('chainLadder.notFound', { asset: baseSymbol })
+          )}
         </td>
       </tr>
     )

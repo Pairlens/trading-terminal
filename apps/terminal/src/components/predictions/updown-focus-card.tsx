@@ -129,7 +129,7 @@ export function UpDownFocusCard({ row, now }: { row: UpDownRow; now: number }) {
     select.openEvent({ venue: row.venue, event: row.event })
   }
 
-  const priceText = spot === undefined ? '–' : spotText(spot)
+  const priceText = spot === undefined ? '--' : spotText(spot)
   const clockText = formatWindowCountdown(row.msToClose)
   const tone =
     side === 'below' ? 'text-down' : side === 'above' ? 'text-up' : undefined
@@ -160,7 +160,7 @@ export function UpDownFocusCard({ row, now }: { row: UpDownRow; now: number }) {
                 <Big className={tone}>{priceText}</Big>
                 <Below className={tone}>
                   {delta === undefined
-                    ? '–'
+                    ? '--'
                     : `${signedGap(delta, reference)} (${signedPct(deltaPct)})`}
                 </Below>
               </div>
@@ -390,7 +390,7 @@ function SideButton({
         {leg.label}
       </span>
       <span className="relative mt-2.5 block font-display text-[32px] leading-[0.9] font-semibold tracking-[-0.05em] tabular-nums">
-        {price === undefined ? '–' : formatPredictionPrice(price)}
+        {price === undefined ? '--' : formatPredictionPrice(price)}
       </span>
       <span className="relative mt-2 block text-[12.5px] leading-none font-semibold tabular-nums">
         {multiple === undefined
@@ -499,7 +499,7 @@ function signedGap(value: number, level: number | undefined): string {
 }
 
 function signedPct(fraction: number | undefined): string {
-  if (fraction === undefined) return '–'
+  if (fraction === undefined) return '--'
   const percent = Math.abs(fraction * 100)
   return `${fraction >= 0 ? '+' : '-'}${percent.toFixed(percent < 0.1 ? 3 : 2)}%`
 }

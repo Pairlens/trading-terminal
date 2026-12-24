@@ -192,7 +192,7 @@ function MoveRow({
             count: Math.round(move.volume),
           })
         ) : (
-          '—'
+          '--'
         )}
       </td>
     </tr>
@@ -239,6 +239,6 @@ function useNewsForTicker(
 /** `Aug 14` — the day is the resolution a repricing is remembered at. */
 function formatMoveDate(ts: number): string {
   const date = new Date(ts)
-  if (!Number.isFinite(date.getTime())) return '—'
+  if (!Number.isFinite(date.getTime())) return '--'
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }

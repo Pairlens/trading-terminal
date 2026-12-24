@@ -233,7 +233,7 @@ export const DEX_DEGEN_LAYOUT = {
           id: 'dex-c-1-1',
           heightPercent: 50,
           activeTabIndex: 0,
-          panes: [{ id: 'dex-p-1-1-0', type: 'social' }],
+          panes: [{ id: 'dex-p-1-1-0', type: 'onchain-trades' }],
         },
       ],
     },
@@ -324,9 +324,9 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     id: 'template:dex-degen',
     name: 'DEX Degen',
     icon: 'Rocket',
-    tagline: 'On-chain charts, swaps, and the social feed.',
+    tagline: 'On-chain charts, swaps, and the live tape.',
     description:
-      'Built for on-chain hunting: a chart with a swap ticket, recent tickers to catch new listings, and the social feed for alpha. Route swaps through a DEX connector such as Jupiter.',
+      'Built for on-chain hunting: a chart with a swap ticket, every trade in the pool as it confirms, and the pairs you looked at last. Route swaps through a DEX connector such as Jupiter.',
     facets: {
       traderTypes: ['dex-degen', 'scalper'],
       assetClasses: ['dex'],

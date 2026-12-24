@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { findArbEdge, premiumPct, summarizeQuotes } from '../venue-spread'
+import {
+  findArbEdge,
+  premiumPct,
+  strayMarkets,
+  summarizeQuotes,
+} from '../venue-spread'
 import type { VenuePrice } from '../venue-spread'
 
 function q(
@@ -161,5 +166,31 @@ describe('findArbEdge', () => {
         q('binance', 100, 99.95, 100.05),
       ]),
     ).toBeNull()
+  })
+})
+
+describe('strayMarkets', () => {
+  test('names the venue whose last print is nowhere near the others', () => {
+    // Crypto.com's BTC-USDC on 24 December 2026: a print from months ago.
+    const strays = strayMarkets([
+      q('okx', 48_500),
+      q('kraken', 48_510),
+      q('coinbase', 48_490),
+      q('crypto-com', 20_100),
+    ])
+    expect([...strays]).toEqual(['crypto-com'])
+  })
+
+  test('a suspended transfer is a real gap, not a stray', () => {
+    expect(
+      strayMarkets([q('okx', 100), q('kraken', 101), q('upbit', 106)]).size,
+    ).toBe(0)
+  })
+
+  test('two prices that disagree do not say which one is off', () => {
+    expect(strayMarkets([q('okx', 100), q('gate', 40)]).size).toBe(0)
+    expect(
+      strayMarkets([q('okx', 100), q('gate', 40), q('mexc', null)]).size,
+    ).toBe(0)
   })
 })

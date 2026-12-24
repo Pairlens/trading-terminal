@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "請選擇要查看訂單的錢包",
     "selectWalletFills": "請選擇要查看成交紀錄的錢包",
     "selectWalletBalances": "請選擇要查看餘額的錢包",
-    "spotNoPositions": "現貨模式：無槓桿部位",
     "balances": "餘額",
     "noBalances": "無餘額資料",
     "total": "總計",
@@ -2333,7 +2332,9 @@
     "sideBuy": "買入",
     "sideSell": "賣出",
     "buy": "買入",
-    "sell": "賣出"
+    "sell": "賣出",
+    "connectTitle": "連接帳戶，查看你的委託",
+    "connectBody": "未成交委託、成交紀錄與餘額會在這裡即時顯示。"
   },
   "pairInfo": {
     "unsupported": "只有加密貨幣和股票才有資料，這個兩者都不是。",
@@ -2770,17 +2771,17 @@
     "sellAt": "在 {{venue}} 賣出",
     "edgeTooltip": "最低賣價與最高買價之間的毛差。未計手續費、轉帳時間以及盤口首檔以外的深度。",
     "best": "最優",
-    "high": "最高",
     "stale": "過時",
     "delayed": "延遲",
     "desktop": "桌面版",
     "notListed": "未上架",
-    "quiet": "暫無成交",
+    "quiet": "無回應",
     "noVenues": "沒有其他交易所交易此資產類別",
     "feesFooter": "價格未計手續費、點差與轉帳時間",
     "feesTooltip": "此處所有價格與百分比皆為毛值。交易所手續費、提領成本、轉帳時間以及盤口首檔以外的深度，任何一項都可能大於你看到的價差。行動前請先核對。",
     "desktopOnlyRow": "{{venue}} 需要桌面應用程式",
-    "switchTo": "在 {{venue}} 檢視此交易對"
+    "switchTo": "在 {{venue}} 檢視此交易對",
+    "notHere": "你所在地區不可用"
   },
   "recentTickers": {
     "empty": "尚無近期查看的交易對",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} 沒有公開行情來源。連接你的帳戶後，圖表、掛單簿與報價將直接從中推送。",
       "accountSealedDescription": "餘額、持倉與委託都透過你的 {{venue}} API 金鑰讀取，而金鑰目前處於鎖定狀態。",
       "accountMissingTitle": "連接 {{venue}} 以查看你的帳戶",
-      "accountMissingDescription": "只有你的 {{venue}} API 金鑰才能讀取餘額、持倉與委託。金鑰只留在這台裝置。",
+      "accountMissingDescription": "連接帳戶後，餘額、持倉與委託都會顯示在這裡。金鑰只留在這台裝置。",
       "walletMissingTitle": "連接錢包",
       "walletMissingDescription": "此面板與已連接的錢包搭配使用。連接一個錢包後，其持倉、手續費和轉帳會顯示在這裡。",
       "walletSealedDescription": "你的錢包金鑰在已鎖定的保險庫中。解鎖後，此面板即可為該錢包讀取和簽名。",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "4K 指揮中心",
         "tagline": "為 4K 螢幕打造的完整指揮中心。",
-        "description": "為 4K 螢幕鋪滿全部內容：委託簿與交易對資訊、帶風險條的圖表、持倉部位與社群動態，以及下單面板欄。"
+        "description": "為 4K 螢幕鋪滿全部內容：委託簿與交易對資訊、帶風險條的圖表、持倉部位與該交易對的新聞，以及下單面板欄。"
       },
       "cross-venue-desk": {
         "name": "多平台交易台",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "鏈上圖表、兌換與社群動態。",
-        "description": "為鏈上尋找機會而生：圖表搭配兌換面板、用於捕捉新上線代幣的近期行情，以及提供 alpha 情報的社群動態。透過 Jupiter 等 DEX 連接器路由兌換。"
+        "tagline": "鏈上圖表、兌換與即時成交。",
+        "description": "為鏈上獵尋而生：圖表搭配兌換面板、資金池每一筆確認的成交，以及你最近看過的交易對。透過 Jupiter 等 DEX 連接器路由兌換。"
       },
       "dex-terminal": {
         "name": "DEX 終端",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} 個池子",
     "poolsValue_other": "{{value}} 個池子",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "優先費",
     "notInstalled": "未安裝連接器",
     "installConnector": "安裝連接器",
     "emptyTitle": "沒有可瀏覽的鏈",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "此事件目前沒有開放的市場。"
   },
   "predictionPositions": {
-    "connect": "連接帳戶",
     "noAccountsTitle": "尚未連接預測帳戶",
     "noAccountsBody": "新增 Kalshi API 金鑰或 Polygon 錢包，即可查看你持有的合約。",
     "loading": "正在載入部位…",
@@ -6920,9 +6919,8 @@
     "hint": "每條腿都是真實的限價單。"
   },
   "futuresPositions": {
-    "connect": "連接帳戶",
     "noAccountsTitle": "尚未連接期貨帳戶",
-    "noAccountsBody": "新增 Binance、KuCoin 或 Kraken Futures 的 API 金鑰即可查看未平倉部位。",
+    "noAccountsBody": "新增 {{venues}} 的 API 金鑰即可查看未平倉部位。",
     "loading": "正在載入部位…",
     "emptyTitle": "沒有未平倉部位",
     "emptyBody": "訂單成交後，部位會立即顯示在這裡。",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "請選擇一個永續合約",
     "emptyBody": "這條只追蹤一個永續合約：費率、結算時鐘與持倉成本。開啟一個永續交易對即可填入。",
     "noRateTitle": "未公布資金費率",
-    "noRateBody": "{{venue}} 未回傳該合約的資金費率。"
+    "noRateBody": "{{venue}} 未回傳該合約的資金費率。",
+    "history": "最近 7 天的每一筆支付"
   },
   "liquidationMap": {
     "sourceLabel": "資料來源",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "這裡需要供應商金鑰",
     "planRequiredCaption": "該交易所的聚集區來自 Coinglass 金鑰。新增一組金鑰，或改用包含強平委託的 Coinglass 方案，地圖就會填滿。",
     "planRequiredAction": "管理 Coinglass 外掛",
-    "alternateSourcePrompt": "在上方選擇 {{venue}}，即可在這張圖上讀另一家交易所的成交。資料來源永不合併：它們推送的內容並不相同。",
     "standaloneCaption": "市場聚集區來自本版本未使用的 Pairlens 雲端，或來自你尚未新增的資料供應商金鑰。",
     "collectingTitle": "仍在累積",
     "collectingCaption": "市場聚集區仍在累積。自 {{since}} 起開始收集。",
     "collectingJustStarted": "剛剛",
     "noCandlesTitle": "沒有可對照的K線",
-    "noCandlesBody": "該交易所沒有提供此合約的價格歷史，強平資料無處附著。"
+    "noCandlesBody": "該交易所沒有提供此合約的價格歷史，強平資料無處附著。",
+    "showVenue": "查看 {{venue}}"
   },
   "marginHealth": {
     "title": "保證金狀況",
@@ -7079,13 +7078,13 @@
     "usedPercent": "已用 {{value}}%",
     "usedCount": "已送出 {{value}} 筆",
     "perOrder": "每筆委託都會檢查",
-    "off": "關閉",
     "resetWindow": "重設週期",
     "resetIn": "{{time}} 後重設",
     "killSwitch": "緊急停止",
     "killSwitchHint": "在你恢復之前阻擋所有委託",
     "haltOrders": "停止委託",
-    "resumeOrders": "恢復"
+    "resumeOrders": "恢復",
+    "noLimit": "無上限"
   },
   "session": {
     "noVenueTitle": "尚未連接券商",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "買進 {{buys}} 筆 · 賣出 {{sells}} 筆",
-    "span_one": "{{count}} 天",
-    "span_other": "{{count}} 天",
     "buy": "買進",
     "sell": "賣出",
-    "noValue": "無金額",
+    "noValue": "無價格：股權授予、贈與或為繳稅扣留的股票",
     "columns": {
       "date": "日期",
       "insider": "申報人",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "內部人申報載入失敗",
     "providerErrorBody": "提供方回傳了無法使用的內容。你的帳戶與連接器都沒有問題。",
     "notEquityTitle": "內部人申報需要股票",
-    "notEquityBody": "只有上市公司才會提交這類申報。{{venue}} 不是股票市場，同名代號在那裡是另一種資產。"
+    "notEquityBody": "只有上市公司才會提交這類申報。{{venue}} 不是股票市場，同名代號在那裡是另一種資產。",
+    "since": "自 {{date}}",
+    "unpriced_one": "{{count}} 筆無價格",
+    "unpriced_other": "{{count}} 筆無價格",
+    "received": "取得",
+    "gave": "轉出"
   },
   "yourPosition": {
     "noVenueTitle": "尚未連接券商",
     "noVenueBody": "連接股票券商後即可查看你在此標的上的持股。",
     "noAccountsTitle": "沒有證券帳戶",
     "noAccountsBody": "加入券商 API 金鑰即可查看持股，模擬帳戶金鑰同樣可用。",
-    "connect": "連接帳戶",
     "flatTitle": "沒有 {{symbol}} 的部位",
     "flatBody": "此標的的成交會顯示在這裡。",
     "shares_one": "{{shares}} 股",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens 會自動取得免費的 OpenSea 金鑰，但 OpenSea 目前沒有核發。請在 OpenSea 外掛中加入你自己的金鑰以繼續。",
     "addKeyAction": "新增你的金鑰",
     "allOn": "{{venue}} 上的全部",
-    "rank": "稀有度第 {{rank}}"
+    "rank": "稀有度第 {{rank}}",
+    "ownMarketTitle": "在自己的市場上交易",
+    "ownMarketBody": "這個系列在自己的合約上買賣，所以 OpenSea 沒有掛單或出價可顯示。地板價與成交仍是即時的。"
   },
   "nftChains": {
     "subtitleShare": "24 小時成交額占比",

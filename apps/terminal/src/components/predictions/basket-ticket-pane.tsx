@@ -152,7 +152,17 @@ function Basket({ context }: { context: PredictionEventContext }) {
     return (
       <PaneCredentialsRequired
         compact
+        kind={usesWallet ? 'wallet' : 'account'}
         market={context.venue}
+        // The prices are public: what is missing is somebody to sign.
+        says={{
+          title: usesWallet
+            ? t('terminal.wallet.connectHintWalletAny')
+            : t('terminal.wallet.connectHintAccount', {
+                venue: context.venueLabel,
+              }),
+          body: t('basketTicket.emptyBody'),
+        }}
         state={sealed ? 'sealed' : 'missing'}
         venueLabel={context.venueLabel}
       />
@@ -254,7 +264,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
                 {leg.label}
               </span>
               <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                {price === null ? '—' : formatPredictionPrice(price)}
+                {price === null ? '--' : formatPredictionPrice(price)}
               </span>
               <Input
                 aria-label={t('basketTicket.stakeFor', { name: leg.label })}
@@ -270,7 +280,7 @@ function Basket({ context }: { context: PredictionEventContext }) {
                   contracts > 0 ? 'text-up' : 'text-muted-foreground',
                 )}
               >
-                {contracts > 0 ? `$${contracts}` : '—'}
+                {contracts > 0 ? `$${contracts}` : '--'}
               </span>
               <button
                 aria-label={t('basketTicket.removeLeg', { name: leg.label })}
@@ -330,12 +340,12 @@ function Basket({ context }: { context: PredictionEventContext }) {
         )}
         <SummaryRow
           label={t('basketTicket.maxPayout')}
-          value={math.bestPayout > 0 ? `$${math.bestPayout.toFixed(2)}` : '—'}
+          value={math.bestPayout > 0 ? `$${math.bestPayout.toFixed(2)}` : '--'}
           valueClassName="text-up"
         />
         <SummaryRow
           label={t('basketTicket.maxLoss')}
-          value={totalStake > 0 ? `$${totalStake.toFixed(2)}` : '—'}
+          value={totalStake > 0 ? `$${totalStake.toFixed(2)}` : '--'}
           valueClassName="text-down"
         />
       </dl>

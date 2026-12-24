@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "Select a wallet to view orders",
     "selectWalletFills": "Select a wallet to view fills",
     "selectWalletBalances": "Select a wallet to view balances",
-    "spotNoPositions": "Spot mode: no margin positions",
     "balances": "Balances",
     "noBalances": "No balance data",
     "total": "Total",
@@ -2333,7 +2332,9 @@
     "sideBuy": "buy",
     "sideSell": "sell",
     "buy": "Buy",
-    "sell": "Sell"
+    "sell": "Sell",
+    "connectTitle": "Connect an account to see your orders",
+    "connectBody": "Open orders, fills and balances show up here, live."
   },
   "pairInfo": {
     "unsupported": "Only coins and stocks have a profile. This is neither.",
@@ -2770,17 +2771,17 @@
     "sellAt": "Sell on {{venue}}",
     "edgeTooltip": "Gross gap between the lowest ask and the highest bid. Before fees, transfer time and anything past the top of the book.",
     "best": "Best",
-    "high": "High",
     "stale": "Stale",
     "delayed": "Delayed",
     "desktop": "Desktop",
     "notListed": "Not listed",
-    "quiet": "No prints",
+    "quiet": "No answer",
     "noVenues": "No other venue trades this asset class",
     "feesFooter": "Prices exclude fees, spread and transfer time",
     "feesTooltip": "Every price and percentage here is gross. Exchange fees, withdrawal costs, transfer time and depth past the top of the book can each be larger than the gap you are looking at. Check them before acting on one.",
     "desktopOnlyRow": "{{venue}} needs the desktop app",
-    "switchTo": "Chart this pair on {{venue}}"
+    "switchTo": "Chart this pair on {{venue}}",
+    "notHere": "Not in your region"
   },
   "recentTickers": {
     "empty": "No recently viewed pairs yet",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} has no public price feed. Connect your account and the chart, order book and quotes stream straight from it.",
       "accountSealedDescription": "Your {{venue}} API keys are what read balances, positions and orders, and they are locked right now.",
       "accountMissingTitle": "Connect {{venue}} to see your account",
-      "accountMissingDescription": "Your API keys are what read {{venue}} balances, positions and orders. They stay on this device.",
+      "accountMissingDescription": "Connect your account and its balances, positions and orders show up here. Your keys stay on this device.",
       "walletMissingTitle": "Connect a wallet",
       "walletMissingDescription": "This panel works with your connected wallet. Link one and its positions, fees and transfers show up here.",
       "walletSealedDescription": "Your wallet key is in the locked vault. Unlock it and this panel can read and sign for that wallet.",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "4K Command Center",
         "tagline": "The full command center for a 4K display.",
-        "description": "Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions and social, and a trade ticket rail."
+        "description": "Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions over the news on this pair, and a trade ticket rail."
       },
       "cross-venue-desk": {
         "name": "Cross-Venue Desk",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "On-chain charts, swaps, and the social feed.",
-        "description": "Built for on-chain hunting: a chart with a swap ticket, recent tickers to catch new listings, and the social feed for alpha. Route swaps through a DEX connector such as Jupiter."
+        "tagline": "On-chain charts, swaps, and the live tape.",
+        "description": "Built for on-chain hunting: a chart with a swap ticket, every trade in the pool as it confirms, and the pairs you looked at last. Route swaps through a DEX connector such as Jupiter."
       },
       "dex-terminal": {
         "name": "DEX Terminal",
@@ -5699,7 +5700,6 @@
     "poolsValue_one": "{{value}} pool",
     "poolsValue_other": "{{value}} pools",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "priority fee",
     "notInstalled": "No connector installed",
     "installConnector": "Install connector",
     "emptyTitle": "No chains to browse",
@@ -6637,7 +6637,6 @@
     "noMarketsBody": "This event has no open markets right now."
   },
   "predictionPositions": {
-    "connect": "Connect an account",
     "noAccountsTitle": "No prediction account connected",
     "noAccountsBody": "Add Kalshi API keys or a Polygon wallet to see the contracts you hold.",
     "loading": "Loading positions…",
@@ -6925,9 +6924,8 @@
     "hint": "Every leg is a live limit order."
   },
   "futuresPositions": {
-    "connect": "Connect an account",
     "noAccountsTitle": "No futures account connected",
-    "noAccountsBody": "Add Binance, KuCoin or Kraken Futures API keys to see your open positions.",
+    "noAccountsBody": "Add API keys from {{venues}} to see your open positions.",
     "loading": "Loading positions…",
     "emptyTitle": "No open positions",
     "emptyBody": "Positions appear here as soon as an order fills.",
@@ -7022,7 +7020,8 @@
     "emptyTitle": "Pick a perpetual contract",
     "emptyBody": "The belt tracks one perp: its rate, its clock and what holding it costs. Open a perpetual pair to fill it.",
     "noRateTitle": "No funding published",
-    "noRateBody": "{{venue}} returned no funding rate for this contract."
+    "noRateBody": "{{venue}} returned no funding rate for this contract.",
+    "history": "Every payment of the last 7 days"
   },
   "liquidationMap": {
     "sourceLabel": "Data source",
@@ -7053,7 +7052,7 @@
     "planRequiredTitle": "A vendor key is needed here",
     "planRequiredCaption": "This venue's clusters come from a Coinglass key. Add one, or move to a Coinglass plan that covers liquidation orders, and the map fills in.",
     "planRequiredAction": "Manage the Coinglass plugin",
-    "alternateSourcePrompt": "Pick {{venue}} above to read another exchange’s prints against this chart. Sources are never merged: they differ in what their feeds carry.",
+    "showVenue": "Show {{venue}}",
     "standaloneCaption": "Market clusters come from the Pairlens cloud, which this build does not use, or from a data vendor key you have not added.",
     "collectingTitle": "Still filling in",
     "collectingCaption": "Market clusters are still filling in. Collecting since {{since}}.",
@@ -7084,13 +7083,13 @@
     "usedPercent": "{{value}}% used",
     "usedCount": "{{value}} placed",
     "perOrder": "Checked on every order",
-    "off": "Off",
     "resetWindow": "Reset window",
     "resetIn": "Resets in {{time}}",
     "killSwitch": "Kill switch",
     "killSwitchHint": "Blocks every order until you resume",
     "haltOrders": "Halt orders",
-    "resumeOrders": "Resume"
+    "resumeOrders": "Resume",
+    "noLimit": "No limit"
   },
   "session": {
     "noVenueTitle": "No broker connected",
@@ -7313,11 +7312,14 @@
   },
   "insiderActivity": {
     "summary": "{{buys}} buys · {{sells}} sells",
-    "span_one": "{{count}} day",
-    "span_other": "{{count}} days",
+    "since": "since {{date}}",
+    "unpriced_one": "{{count}} without a price",
+    "unpriced_other": "{{count}} without a price",
     "buy": "Buy",
     "sell": "Sell",
-    "noValue": "no value",
+    "received": "Received",
+    "gave": "Gave up",
+    "noValue": "No price: a grant, a gift or shares kept back for tax",
     "columns": {
       "date": "Date",
       "insider": "Insider",
@@ -7341,7 +7343,6 @@
     "noVenueBody": "Connect a stock broker to see what you hold in this symbol.",
     "noAccountsTitle": "No brokerage account",
     "noAccountsBody": "Add broker API keys to see your holdings. Paper keys work too.",
-    "connect": "Connect an account",
     "flatTitle": "No position in {{symbol}}",
     "flatBody": "Fills in this symbol show up here.",
     "shares_one": "{{shares}} share",
@@ -7392,7 +7393,9 @@
     "needsKeyBody": "Pairlens fetches a free OpenSea key automatically, but OpenSea would not issue one right now. Add your own key on the OpenSea plugin to carry on.",
     "addKeyAction": "Add your key",
     "allOn": "All on {{venue}}",
-    "rank": "Rank {{rank}}"
+    "rank": "Rank {{rank}}",
+    "ownMarketTitle": "Traded on its own market",
+    "ownMarketBody": "This collection is bought and sold on its own contract, so OpenSea has no listings or offers to show. Its floor and sales are still live."
   },
   "nftChains": {
     "subtitleShare": "24h volume share",

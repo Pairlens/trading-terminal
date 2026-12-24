@@ -25,7 +25,7 @@ export function formatNftPrice(
   value: number | undefined | null,
   currency?: string,
 ): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   const abs = Math.abs(value)
   const digits = abs < 1 ? 4 : abs < 10 ? 3 : 2
   const body = value.toLocaleString(undefined, {
@@ -37,7 +37,7 @@ export function formatNftPrice(
 
 /** A USD figure, compacted, for volumes and market caps. */
 export function formatNftUsd(value: number | undefined | null): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   const abs = Math.abs(value)
   if (abs >= 1_000) {
     return `$${value.toLocaleString(undefined, {
@@ -50,7 +50,7 @@ export function formatNftUsd(value: number | undefined | null): string {
 
 /** Every dollar of it, for the price of one thing somebody is about to buy. */
 export function formatNftUsdFull(value: number | undefined | null): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   const digits = Math.abs(value) >= 100 ? 0 : 2
   return `$${value.toLocaleString('en-US', {
     minimumFractionDigits: digits,
@@ -60,7 +60,7 @@ export function formatNftUsdFull(value: number | undefined | null): string {
 
 /** A count: supply, holders, listings. */
 export function formatNftCount(value: number | undefined | null): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   return value.toLocaleString(undefined, {
     notation: value >= 100_000 ? 'compact' : 'standard',
     maximumFractionDigits: 1,
@@ -112,7 +112,7 @@ export function formatTokenId(tokenId: string): string {
 
 /** `0xdac1…1ec7` for an address, the same elision the DEX panes use. */
 export function shortenAddress(address: string | undefined): string {
-  if (!address) return '—'
+  if (!address) return '--'
   if (address.length <= 12) return address
   return `${address.slice(0, 6)}…${address.slice(-4)}`
 }

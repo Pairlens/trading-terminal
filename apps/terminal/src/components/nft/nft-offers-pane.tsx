@@ -96,6 +96,7 @@ function NftOffersInner({
       <NftPaneFallback
         emptyBody={t('nftOffers.emptyBody')}
         emptyTitle={t('nftOffers.emptyTitle')}
+        offersOf={contract}
         icon={Coins}
         phase={phase}
         status={status}

@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { venueAccess } from '@pairlens/plugins/venue-access'
 import type {
   OrderbookUpdate,
   TickerUpdate,
 } from '@pairlens/market-engine/types'
 import type { MarketOption } from '@/hooks/use-available-markets'
 import type { VenuePrice } from '@/lib/venue-spread'
+import { strayMarkets } from '@/lib/venue-spread'
+import { getCountrySetting } from '@/lib/region-settings'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { useMarketData } from '@/lib/market-data-provider'
 import { normalizePairKey } from '@/lib/pairs'
@@ -44,16 +47,23 @@ import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
  * held at once. Panes that only read `last` leave the option off and pay
  * nothing.
  *
- * Three different reasons a venue shows no price, kept distinct because the
+ * Four different reasons a venue shows no price, kept distinct because the
  * recovery differs:
  *  - `desktop-only` — this build cannot reach the venue at all (the four
  *    CORS-closed connectors in a browser). Never subscribed; the desktop app
  *    is the answer.
+ *  - `refused` — the venue does not serve the country this person declared.
+ *    Never subscribed: its connector would refuse, and silence is all that
+ *    reaches this hook.
  *  - `unlisted` — the venue's own bulk snapshot carries every symbol it
  *    trades and this pair is not among them. A definite answer, not a wait.
  *  - `no-data` — subscribed, listed (or unknown), and still silent. Illiquid
  *    pairs genuinely go minutes between prints, so this is worded as silence
  *    rather than absence.
+ *
+ * And one reason a price that is there does not count: `stray`, a last print
+ * nowhere near the rest of the market's (`strayMarkets`). It is shown, and
+ * nothing is ranked or measured against it.
  */
 
 /** How often the accumulated ticks are published to React. */
@@ -76,7 +86,14 @@ const SILENCE_AFTER_MS = 15_000
 const MAX_BOOK_FALLBACKS = 4
 
 export type VenueQuoteStatus =
-  'pending' | 'live' | 'stale' | 'unlisted' | 'no-data' | 'desktop-only'
+  | 'pending'
+  | 'live'
+  | 'stale'
+  | 'stray'
+  | 'unlisted'
+  | 'no-data'
+  | 'refused'
+  | 'desktop-only'
 
 export type VenueQuote = VenuePrice & {
   status: VenueQuoteStatus
@@ -114,6 +131,10 @@ const priceOrNull = (v: unknown): number | null =>
 
 const numberOrNull = (v: unknown): number | null =>
   isFiniteNumber(v) ? v : null
+
+/** Its own rules say no to this country, so there is nothing to wait for. */
+const isRefused = (market: string, country: string): boolean =>
+  venueAccess(market, country).kind === 'refused'
 
 function sameQuote(a: VenueQuote, b: VenueQuote): boolean {
   return (
@@ -162,9 +183,13 @@ export function useVenueQuotes({
 
   // Venue ids drive the subscription effect. Derived as a string so a fresh
   // `markets` array with the same venues doesn't tear down every socket.
+  const country = getCountrySetting()
   const marketIds = useMemo(
-    () => markets.filter((m) => !m.desktopOnly).map((m) => m.value),
-    [markets],
+    () =>
+      markets
+        .filter((m) => !m.desktopOnly && !isRefused(m.value, country))
+        .map((m) => m.value),
+    [markets, country],
   )
   const marketIdsKey = marketIds.join(',')
 
@@ -346,7 +371,7 @@ export function useVenueQuotes({
       // Venues that have ticked long enough without ever quoting a book.
       const bookNeeded: Array<string> = []
 
-      const next = marketsRef.current.map((option): VenueQuote => {
+      const found = marketsRef.current.map((option): VenueQuote => {
         const market = option.value
         const live = liveRef.current.get(market)
         const listed = listingRef.current.get(market)
@@ -375,6 +400,8 @@ export function useVenueQuotes({
         let status: VenueQuoteStatus
         if (option.desktopOnly) {
           status = 'desktop-only'
+        } else if (isRefused(market, country)) {
+          status = 'refused'
         } else if (live) {
           status = now - live.ts > STALE_AFTER_MS ? 'stale' : 'live'
         } else if (listed && !snapshot) {
@@ -387,7 +414,7 @@ export function useVenueQuotes({
           status = now - since > SILENCE_AFTER_MS ? 'no-data' : 'pending'
         }
 
-        const quote: VenueQuote = {
+        return {
           market,
           status,
           last: source?.last ?? null,
@@ -402,8 +429,12 @@ export function useVenueQuotes({
           // settles into an answer instead of a permanent spinner.
           bookPending: bookState === 'chasing' && bid === null && ask === null,
         }
+      })
 
-        const before = byMarket.get(market)
+      const strays = strayMarkets(found)
+      const next = found.map((quote): VenueQuote => {
+        if (strays.has(quote.market)) quote.status = 'stray'
+        const before = byMarket.get(quote.market)
         if (before && sameQuote(before, quote)) return before
         changed = true
         return quote
@@ -430,7 +461,7 @@ export function useVenueQuotes({
     // restart the cadence; its venue set is already covered by marketIdsKey.
     // `snapshots` is here so a fresh bulk listing publishes immediately
     // rather than waiting out the interval.
-  }, [enabled, marketIdsKey, normalizedPair, snapshots, topOfBook])
+  }, [country, enabled, marketIdsKey, normalizedPair, snapshots, topOfBook])
 
   return quotes
 }

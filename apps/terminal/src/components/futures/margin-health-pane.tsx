@@ -29,6 +29,7 @@ import {
   PaneEmpty,
   PaneErrorBanner,
 } from '@/components/panes/pane-primitives'
+import { useOptionalChartConfig } from '@/lib/chart-terminal-context'
 import { formatCompactUsd } from '@/lib/format-price'
 import {
   liquidationDistance,
@@ -61,6 +62,7 @@ export function MarginHealthPane() {
   const { data: results, isPending } = useFuturesPositions(accounts)
   const status = useCredentialsStore((s) => s.status)
   const venues = useFuturesFundingVenues()
+  const here = useOptionalChartConfig()?.market
   const balances = useSyncExternalStore(
     subscribeBalances,
     getBalances,
@@ -68,7 +70,8 @@ export function MarginHealthPane() {
   )
 
   if (accounts.length === 0) {
-    const venue = venues[0]
+    // The exchange on screen, when it is one of them.
+    const venue = venues.find((v) => v.market === here) ?? venues.at(0)
     if (!venue) {
       return (
         <PaneEmpty

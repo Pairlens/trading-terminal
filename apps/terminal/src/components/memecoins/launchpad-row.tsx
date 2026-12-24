@@ -119,7 +119,7 @@ export const LaunchpadRow = memo(function LaunchpadRow({
       {worth && worth >= 1 ? (
         formatMcap(worth)
       ) : (
-        <span className="text-muted-foreground">–</span>
+        <span className="text-muted-foreground">--</span>
       )}
     </span>
   )

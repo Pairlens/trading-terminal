@@ -26,6 +26,7 @@ import { Scale } from 'lucide-react'
 
 import {
   NullGlyph,
+  VenuesSilent,
   answeringVenues,
   perpVenueName,
   useFundingScanner,
@@ -56,7 +57,8 @@ type BasisRow = {
 
 export function BasisMonitorPane() {
   const { t } = useTranslation()
-  const { results, rows, topCoins, isPending, isSettling } = useFundingScanner()
+  const { results, rows, topCoins, isPending, isSettling, errors } =
+    useFundingScanner()
   const openContract = useOpenContract()
   const ghostBases = useGhostBases(topCoins, ROW_LIMIT)
 
@@ -95,6 +97,9 @@ export function BasisMonitorPane() {
   )
 
   if (basisRows.length === 0 && !loading) {
+    if (rows.length === 0 && errors.length > 0) {
+      return <VenuesSilent venues={errors} />
+    }
     return (
       <PaneEmpty
         body={t('basisMonitor.emptyBody')}
@@ -114,7 +119,7 @@ export function BasisMonitorPane() {
 
       <div
         aria-busy={loading || undefined}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2"
       >
         {loading ? (
           <>

@@ -62,7 +62,10 @@ import type {
   LiquidationWindowHours,
 } from '@/lib/futures/liquidation-clusters'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
-import { paneNoticeButton } from '@/components/panes/pane-notice'
+import {
+  PaneNoticeButton,
+  paneNoticeButton,
+} from '@/components/panes/pane-notice'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
@@ -285,13 +288,22 @@ export function LiquidationMapPane() {
 
   if (!activePair) return <PanePairPicker />
 
+  const pickSource = (venue: string) => {
+    track('liquidation_map_source_changed', {
+      venue,
+      window_hours: windowHours,
+    })
+    setSourceOverride(venue)
+  }
+
   const hasCollector =
     sources.length > 0 && clusters.unavailable !== 'standalone'
-  // The picker appears as soon as there is a choice to make — which includes
-  // one alternate on an uncovered venue, where without it the offer in the
-  // empty state would point at a control that is not there.
+  // Until a feed is picked the empty state offers them, each by its name, so
+  // there is nothing for a row above it to say.
   const showSourcePicker =
-    hasCollector && (sources.length > 1 || sourceVenue === null)
+    hasCollector &&
+    sourceVenue !== null &&
+    !(sources.length === 1 && sources[0] === market)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -304,7 +316,7 @@ export function LiquidationMapPane() {
       {/* Nothing to draw when there is neither a choice of feed nor a feed:
           the body below is an empty state, and a strip of dead chrome over it
           is exactly what this sweep is removing. */}
-      {(showSourcePicker || sourceVenue !== null || hasCollector) && (
+      {sourceVenue !== null && (
         <div className="flex shrink-0 items-center justify-between gap-2 pb-1.5">
           {showSourcePicker ? (
             <div
@@ -317,13 +329,7 @@ export function LiquidationMapPane() {
                   aria-pressed={venue === sourceVenue}
                   className={cn(PICK, venue === sourceVenue && PICK_ON)}
                   key={venue}
-                  onClick={() => {
-                    track('liquidation_map_source_changed', {
-                      venue,
-                      window_hours: windowHours,
-                    })
-                    setSourceOverride(venue)
-                  }}
+                  onClick={() => pickSource(venue)}
                   type="button"
                 >
                   {venueLabel(venue)}
@@ -334,33 +340,30 @@ export function LiquidationMapPane() {
             <span />
           )}
 
-          {/* The chips only exist where a collector does; on an untracked venue
-            with no alternate they would be four controls that change nothing. */}
-          {(sourceVenue !== null || hasCollector) && (
-            <div
-              aria-label={t('liquidationMap.windowLabel')}
-              className="flex shrink-0"
-              role="group"
-            >
-              {LIQUIDATION_WINDOWS.map((hours) => (
-                <button
-                  aria-pressed={hours === windowHours}
-                  className={cn(PICK, hours === windowHours && PICK_ON)}
-                  key={hours}
-                  onClick={() => setWindowHours(hours)}
-                  type="button"
-                >
-                  {t(WINDOW_LABEL_KEYS[hours])}
-                </button>
-              ))}
-            </div>
-          )}
+          <div
+            aria-label={t('liquidationMap.windowLabel')}
+            className="flex shrink-0"
+            role="group"
+          >
+            {LIQUIDATION_WINDOWS.map((hours) => (
+              <button
+                aria-pressed={hours === windowHours}
+                className={cn(PICK, hours === windowHours && PICK_ON)}
+                key={hours}
+                onClick={() => setWindowHours(hours)}
+                type="button"
+              >
+                {t(WINDOW_LABEL_KEYS[hours])}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
       <LiquidationMapBody
         clusters={clusters}
         market={market}
+        onPickSource={pickSource}
         pairKey={pairKey}
         sources={sources}
         sourceVenue={sourceVenue}
@@ -378,6 +381,7 @@ type ClustersResult = ReturnType<typeof useLiquidationClusters>
 function LiquidationMapBody({
   clusters,
   market,
+  onPickSource,
   pairKey,
   sources,
   sourceVenue,
@@ -386,6 +390,7 @@ function LiquidationMapBody({
 }: {
   clusters: ClustersResult
   market: string
+  onPickSource: (venue: string) => void
   pairKey: string
   sources: ReadonlyArray<string>
   sourceVenue: string | null
@@ -415,11 +420,17 @@ function LiquidationMapBody({
       t('liquidationMap.noFeedTitle'),
       t('liquidationMap.notTrackedCaption'),
       sources.length > 0 ? (
-        <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
-          {t('liquidationMap.alternateSourcePrompt', {
-            venue: sources.map(venueLabel).join(', '),
-          })}
-        </p>
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {sources.map((venue, i) => (
+            <PaneNoticeButton
+              key={venue}
+              onClick={() => onPickSource(venue)}
+              quiet={i > 0}
+            >
+              {t('liquidationMap.showVenue', { venue: venueLabel(venue) })}
+            </PaneNoticeButton>
+          ))}
+        </div>
       ) : undefined,
     )
   }

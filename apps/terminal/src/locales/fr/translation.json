@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "Sélectionnez un wallet pour voir les ordres",
     "selectWalletFills": "Sélectionnez un wallet pour voir les exécutions",
     "selectWalletBalances": "Sélectionnez un wallet pour voir les soldes",
-    "spotNoPositions": "Mode spot : aucune position sur marge",
     "balances": "Soldes",
     "noBalances": "Aucune donnée de solde",
     "total": "Total",
@@ -2333,7 +2332,9 @@
     "sideBuy": "achat",
     "sideSell": "vente",
     "buy": "Achat",
-    "sell": "Vente"
+    "sell": "Vente",
+    "connectTitle": "Connectez un compte pour voir vos ordres",
+    "connectBody": "Vos ordres ouverts, exécutions et soldes s’affichent ici en direct."
   },
   "pairInfo": {
     "unsupported": "Seules les cryptos et les actions ont une fiche. Ici, ce n’est ni l’une ni l’autre.",
@@ -2770,17 +2771,17 @@
     "sellAt": "Vendre sur {{venue}}",
     "edgeTooltip": "Écart brut entre le meilleur ask et le meilleur bid. Avant frais, temps de transfert et tout ce qui dépasse la première ligne du carnet.",
     "best": "Meilleur",
-    "high": "Haut",
     "stale": "Obsolète",
     "delayed": "Différé",
     "desktop": "Bureau",
     "notListed": "Non listé",
-    "quiet": "Aucun échange",
+    "quiet": "Pas de réponse",
     "noVenues": "Aucun autre exchange ne traite cette classe d’actifs",
     "feesFooter": "Prix hors frais, spread et temps de transfert",
     "feesTooltip": "Chaque prix et pourcentage affiché ici est brut. Les frais de l’exchange, les coûts de retrait, le temps de transfert et la profondeur au-delà de la première ligne du carnet peuvent chacun dépasser l’écart que vous regardez. Vérifiez-les avant d’agir.",
     "desktopOnlyRow": "{{venue}} nécessite l’app de bureau",
-    "switchTo": "Afficher cette paire sur {{venue}}"
+    "switchTo": "Afficher cette paire sur {{venue}}",
+    "notHere": "Pas dans votre région"
   },
   "recentTickers": {
     "empty": "Aucune paire consultée récemment",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} n’a pas de flux de prix public. Connectez votre compte et le graphique, le carnet d’ordres et les cotations en proviendront directement.",
       "accountSealedDescription": "Les soldes, les positions et les ordres passent par vos clés API {{venue}}, et elles sont verrouillées pour le moment.",
       "accountMissingTitle": "Connectez {{venue}} pour voir votre compte",
-      "accountMissingDescription": "Seules vos clés API {{venue}} peuvent lire les soldes, les positions et les ordres. Elles restent sur cet appareil.",
+      "accountMissingDescription": "Connectez votre compte pour voir ici ses soldes, ses positions et ses ordres. Vos clés restent sur cet appareil.",
       "walletMissingTitle": "Connectez un portefeuille",
       "walletMissingDescription": "Ce panneau fonctionne avec votre portefeuille connecté. Liez-en un et ses positions, frais et transferts apparaissent ici.",
       "walletSealedDescription": "La clé de votre portefeuille est dans le coffre verrouillé. Déverrouillez-le et ce panneau pourra lire et signer pour ce portefeuille.",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "Centre de commande 4K",
         "tagline": "Le centre de commande complet pour un écran 4K.",
-        "description": "Tout à l’écran pour un moniteur 4K : carnet d’ordres et infos de paire, graphique avec la barre de risque, positions et social, et une colonne avec le ticket d’ordre."
+        "description": "Tout à l’écran pour un moniteur 4K : carnet d’ordres et infos de paire, graphique avec la barre de risque, positions au-dessus des actualités de la paire, et une colonne avec le ticket d’ordre."
       },
       "cross-venue-desk": {
         "name": "Poste Multi-Plateformes",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "Graphiques on-chain, swaps et fil social.",
-        "description": "Conçu pour la chasse on-chain : un graphique avec ticket de swap, des tickers récents pour repérer les nouvelles cotations, et le fil social pour l’alpha. Acheminez les swaps via un connecteur DEX comme Jupiter."
+        "tagline": "Graphiques on-chain, swaps et transactions en direct.",
+        "description": "Conçu pour la chasse on-chain : un graphique avec ticket de swap, chaque transaction du pool dès sa confirmation et les dernières paires consultées. Acheminez les swaps via un connecteur DEX comme Jupiter."
       },
       "dex-terminal": {
         "name": "Terminal DEX",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} pool",
     "poolsValue_other": "{{value}} pools",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "frais de priorité",
     "notInstalled": "Aucun connecteur installé",
     "installConnector": "Installer le connecteur",
     "emptyTitle": "Aucune chaîne disponible",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "Cet événement n’a aucun marché ouvert pour le moment."
   },
   "predictionPositions": {
-    "connect": "Connecter un compte",
     "noAccountsTitle": "Aucun compte de prédiction connecté",
     "noAccountsBody": "Ajoutez des clés API Kalshi ou un portefeuille Polygon pour voir vos contrats.",
     "loading": "Chargement des positions…",
@@ -6920,9 +6919,8 @@
     "hint": "Chaque jambe est un ordre à cours limité réel."
   },
   "futuresPositions": {
-    "connect": "Connecter un compte",
     "noAccountsTitle": "Aucun compte futures connecté",
-    "noAccountsBody": "Ajoutez des clés API Binance, KuCoin ou Kraken Futures pour voir vos positions ouvertes.",
+    "noAccountsBody": "Ajoutez des clés API de {{venues}} pour voir vos positions ouvertes.",
     "loading": "Chargement des positions…",
     "emptyTitle": "Aucune position ouverte",
     "emptyBody": "Les positions apparaissent ici dès qu’un ordre est exécuté.",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "Choisissez un contrat perpétuel",
     "emptyBody": "Le bandeau suit un perpétuel : son taux, son horloge et ce que coûte sa détention. Ouvrez une paire perpétuelle pour le remplir.",
     "noRateTitle": "Aucun financement publié",
-    "noRateBody": "{{venue}} n’a renvoyé aucun taux de financement pour ce contrat."
+    "noRateBody": "{{venue}} n’a renvoyé aucun taux de financement pour ce contrat.",
+    "history": "Tous les paiements des 7 derniers jours"
   },
   "liquidationMap": {
     "sourceLabel": "Source de données",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "Une clé fournisseur est requise ici",
     "planRequiredCaption": "Les clusters de cette plateforme passent par une clé Coinglass. Ajoutes-en une, ou passe à une offre Coinglass qui couvre les ordres de liquidation, et la carte se remplit.",
     "planRequiredAction": "Gérer le plugin Coinglass",
-    "alternateSourcePrompt": "Choisis {{venue}} ci-dessus pour lire les exécutions d’une autre plateforme sur ce graphique. Les sources ne sont jamais fusionnées : leurs flux ne transportent pas la même chose.",
     "standaloneCaption": "Les clusters de marché viennent du cloud Pairlens, que ce build n’utilise pas, ou d’une clé fournisseur de données que tu n’as pas ajoutée.",
     "collectingTitle": "Encore en cours de remplissage",
     "collectingCaption": "Les clusters de marché se remplissent encore. Collecte depuis {{since}}.",
     "collectingJustStarted": "à l’instant",
     "noCandlesTitle": "Aucune bougie sur laquelle s’appuyer",
-    "noCandlesBody": "Cette plateforme n’a fourni aucun historique de prix pour le contrat : il n’y a rien sur quoi accrocher les liquidations."
+    "noCandlesBody": "Cette plateforme n’a fourni aucun historique de prix pour le contrat : il n’y a rien sur quoi accrocher les liquidations.",
+    "showVenue": "Afficher {{venue}}"
   },
   "marginHealth": {
     "title": "Santé de la marge",
@@ -7079,13 +7078,13 @@
     "usedPercent": "{{value}} % utilisé",
     "usedCount": "{{value}} passés",
     "perOrder": "Vérifié à chaque ordre",
-    "off": "Désactivé",
     "resetWindow": "Fenêtre de réinitialisation",
     "resetIn": "Réinitialisation dans {{time}}",
     "killSwitch": "Coupe-circuit",
     "killSwitchHint": "Bloque tout ordre jusqu’à reprise",
     "haltOrders": "Stopper les ordres",
-    "resumeOrders": "Reprendre"
+    "resumeOrders": "Reprendre",
+    "noLimit": "Aucune limite"
   },
   "session": {
     "noVenueTitle": "Aucun courtier connecté",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "{{buys}} achats · {{sells}} ventes",
-    "span_one": "{{count}} jour",
-    "span_other": "{{count}} jours",
     "buy": "Achat",
     "sell": "Vente",
-    "noValue": "pas de montant",
+    "noValue": "Sans prix : une attribution, un don ou des actions retenues pour l’impôt",
     "columns": {
       "date": "Date",
       "insider": "Initié",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "Les déclarations n’ont pas chargé",
     "providerErrorBody": "Le fournisseur a répondu quelque chose d’inexploitable. Vos comptes et vos connecteurs ne sont pas en cause.",
     "notEquityTitle": "Les déclarations exigent une action",
-    "notEquityBody": "Seule une société cotée en dépose. {{venue}} n’est pas une place actions, et le même ticker y désigne un autre actif."
+    "notEquityBody": "Seule une société cotée en dépose. {{venue}} n’est pas une place actions, et le même ticker y désigne un autre actif.",
+    "since": "depuis le {{date}}",
+    "unpriced_one": "{{count}} sans prix",
+    "unpriced_other": "{{count}} sans prix",
+    "received": "Reçu",
+    "gave": "Cédé"
   },
   "yourPosition": {
     "noVenueTitle": "Aucun courtier connecté",
     "noVenueBody": "Connecte un courtier actions pour voir ce que tu détiens sur ce symbole.",
     "noAccountsTitle": "Aucun compte-titres",
     "noAccountsBody": "Ajoutez des clés API de courtier pour voir vos positions. Les clés de simulation fonctionnent aussi.",
-    "connect": "Connecter un compte",
     "flatTitle": "Aucune position sur {{symbol}}",
     "flatBody": "Les exécutions sur ce symbole apparaissent ici.",
     "shares_one": "{{shares}} action",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens récupère automatiquement une clé OpenSea gratuite, mais OpenSea n’en délivre aucune pour le moment. Ajoutez la vôtre dans le plugin OpenSea pour continuer.",
     "addKeyAction": "Ajouter votre clé",
     "allOn": "Toutes sur {{venue}}",
-    "rank": "Rang {{rank}}"
+    "rank": "Rang {{rank}}",
+    "ownMarketTitle": "Échangée sur son propre marché",
+    "ownMarketBody": "Cette collection s’achète et se vend sur son propre contrat : OpenSea n’a donc ni annonces ni offres à montrer. Le prix plancher et les ventes restent en direct."
   },
   "nftChains": {
     "subtitleShare": "Part du volume 24 h",

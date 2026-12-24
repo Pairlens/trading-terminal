@@ -593,11 +593,23 @@ export function countWatchedMentions(
 /** Below this a "mentions N of your pairs" line is noise, not a signal. */
 export const MENTIONS_THRESHOLD = 2
 
+/**
+ * The first story: its picture on top in a narrow panel, beside the words from
+ * 512px, where a picture across the panel left no room for a second story.
+ */
+const LEAD =
+  'col-span-full @lg/pane:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @4xl/pane:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
+
 export function ArticleRowSkeleton({ big = false }: { big?: boolean }) {
   return (
-    <div className="py-[9px]">
+    <div
+      className={cn(
+        'py-[9px]',
+        big && [LEAD, '@lg/pane:grid @lg/pane:gap-x-5'],
+      )}
+    >
       {big && (
-        <div className="mb-2.5 h-[122px] w-full animate-pulse rounded-[11px] bg-well" />
+        <div className="mb-2.5 h-[122px] w-full animate-pulse rounded-[11px] bg-well @lg/pane:mb-0 @lg/pane:h-[150px]" />
       )}
       <div className="flex gap-3">
         <div className="min-w-0 flex-1 space-y-2">
@@ -652,7 +664,7 @@ export function ArticleRow({
       className={cn(
         'block overflow-hidden bg-well',
         lead
-          ? 'mb-2.5 h-[122px] w-full rounded-[11px] @min-[30rem]/pane:h-[180px]'
+          ? 'mb-2.5 h-[122px] w-full rounded-[11px] @lg/pane:mb-0 @lg/pane:h-[150px]'
           : 'h-[62px] w-[68px] rounded-[9px]',
       )}
     >
@@ -699,12 +711,18 @@ export function ArticleRow({
         className={cn(
           'block text-pretty',
           lead
-            ? 'font-display text-[18px] leading-[1.08] font-semibold tracking-[-0.035em]'
+            ? 'font-display text-[18px] leading-[1.08] font-semibold tracking-[-0.035em] @lg/pane:text-[22px]'
             : 'text-[14px] leading-[1.22] font-semibold tracking-[-0.01em]',
         )}
       >
         {article.title}
       </span>
+      {/* Some publishers send the headline again as the summary. */}
+      {lead && article.summary && article.summary !== article.title && (
+        <span className="mt-1.5 hidden text-[13px] leading-snug text-muted-foreground @lg/pane:line-clamp-2">
+          {article.summary}
+        </span>
+      )}
       <span className="mt-1 block truncate text-[12px] leading-tight text-muted-foreground">
         {article.source}
         {mentions >= MENTIONS_THRESHOLD &&
@@ -720,6 +738,7 @@ export function ArticleRow({
       onClick={onClick}
       className={cn(
         'group/story -mx-2 block w-[calc(100%+16px)] cursor-pointer rounded-[12px] px-2 py-[9px] text-left outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        lead && [LEAD, 'content-start @lg/pane:grid @lg/pane:gap-x-5'],
         !lead && picture && 'grid grid-cols-[minmax(0,1fr)_68px] gap-x-3',
       )}
     >

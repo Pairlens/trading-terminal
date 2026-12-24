@@ -225,9 +225,10 @@ which is why this data exists at all. Read it carefully: insiders sell for a
 hundred reasons (taxes, diversification, a house) and buy for essentially one.
 Cluster buying by several executives is the signal worth noticing.
 
-**The summary leads with the time span the counts cover**, because counts alone
-mislead. "2 buys, 40 sells" reads like this month whether it covers a month or
-three years.
+**The summary says since when it counts**, because counts alone mislead. "2 buys,
+40 sells" reads like this month whether it covers a month or three years. Only
+shares somebody paid for count as a buy or a sell. Grants, gifts and shares kept
+back for tax are counted apart, as moves without a price.
 
 Grants show no value, because a grant has no price, and a $0 in a column of
 dollars reads as a worthless trade rather than as one that was never a purchase.

@@ -227,8 +227,8 @@ function ChainRow({
               ? t('dexChains.gasValue', {
                   gwei: gwei.toFixed(gwei < 1 ? 3 : 1),
                 })
-              : '—'
-            : t('dexChains.gasPriority')}
+              : '--'
+            : null}
         </span>
       </span>
 
@@ -257,7 +257,7 @@ function ChainRow({
                   delayIndex={index}
                 />
               ) : (
-                '—'
+                '--'
               )}
             </span>
             <span className="line-clamp-2 min-w-0 pb-px text-right text-xs leading-[1.25] text-muted-foreground tabular-nums">

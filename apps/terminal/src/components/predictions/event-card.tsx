@@ -150,7 +150,7 @@ export const EventCard = memo(function EventCard({
         market={row.market}
       />
 
-      <div className="grid gap-1">
+      <div className="grid grid-cols-1 gap-1">
         {answers.map((answer, index) => (
           <Answer
             ahead={index === ahead}
@@ -255,7 +255,7 @@ function Answer({
         </span>
       )}
       <span className="relative w-[66px] shrink-0 text-right font-display text-[17px] tracking-[-0.03em] tabular-nums">
-        {price === null ? '–' : formatProbability(price)}
+        {price === null ? '--' : formatProbability(price)}
       </span>
     </button>
   )

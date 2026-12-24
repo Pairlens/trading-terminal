@@ -38,6 +38,7 @@ import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useSymbolLogo } from '@/hooks/use-symbol-logo'
+import { logoPlate } from '@/components/pair-picker/pair-avatar'
 import { equityTickerOf } from '@/hooks/use-equity-positions'
 import { useCompanyOverview } from '@/hooks/use-equity-fundamentals'
 import { usePaneVenue } from '@/hooks/use-pane-venue'
@@ -107,7 +108,11 @@ function CompanyPaneInner({ pairKey }: { pairKey: string }) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center gap-2.5 pb-1">
         {logoUrl ? (
-          <img alt="" className="size-9 shrink-0 rounded-full" src={logoUrl} />
+          <img
+            alt=""
+            className={cn('size-9 shrink-0 rounded-full', logoPlate('stocks'))}
+            src={logoUrl}
+          />
         ) : (
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-well">
             <Building2 className="size-4 text-muted-foreground" />
@@ -336,9 +341,11 @@ function FundamentalsGrid({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto py-2">
+    <div className="grid max-h-full grid-cols-[minmax(0,1fr)] content-start gap-x-10 gap-y-4 overflow-y-auto py-2 @min-[820px]/pane:grid-cols-2 @min-[820px]/pane:gap-y-7 @min-[820px]/pane:pt-4">
       {nextEarnings && (
-        <NextCatalyst currency={currency} nextEarnings={nextEarnings} />
+        <div className="col-span-full">
+          <NextCatalyst currency={currency} nextEarnings={nextEarnings} />
+        </div>
       )}
 
       {groups.map(
@@ -475,7 +482,7 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
 
 /** As many columns as the pane has room for, two at its narrowest. */
 const STAT_GRID =
-  'grid grid-cols-[repeat(auto-fill,minmax(min(7.5rem,45%),1fr))] gap-x-4 gap-y-2.5'
+  'grid grid-cols-[repeat(auto-fill,minmax(min(8.75rem,45%),1fr))] gap-x-4 gap-y-2.5'
 
 /** Only ever rendered with a value: an absent figure removed its own cell. */
 function Stat({ label, value, tone }: StatSpec) {
@@ -484,7 +491,7 @@ function Stat({ label, value, tone }: StatSpec) {
       <p className="truncate text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
-          'mt-0.5 truncate font-mono text-[13px] font-semibold tabular-nums',
+          'mt-0.5 truncate font-mono text-[13px] font-semibold tabular-nums @min-[820px]/pane:text-[15px]',
           tone === 'up' && 'text-up',
           tone === 'down' && 'text-down',
         )}

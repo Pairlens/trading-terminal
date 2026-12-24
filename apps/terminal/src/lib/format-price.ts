@@ -147,7 +147,7 @@ function centsOf(price: number): number {
  * the price of the cheapest contracts on the board.
  */
 export function formatPredictionPrice(price: number): string {
-  if (!Number.isFinite(price)) return '—'
+  if (!Number.isFinite(price)) return '--'
   const cents = centsOf(price)
   if (cents === 0) return '0¢'
   const abs = Math.abs(cents)
@@ -195,7 +195,7 @@ const compactUsdFormatter = new Intl.NumberFormat('en-US', {
 })
 
 export function formatCompactUsd(value: number): string {
-  return Number.isFinite(value) ? compactUsdFormatter.format(value) : '—'
+  return Number.isFinite(value) ? compactUsdFormatter.format(value) : '--'
 }
 
 /**

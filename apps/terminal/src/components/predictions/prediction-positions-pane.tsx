@@ -28,13 +28,16 @@ import {
 import { formatPredictionPrice } from '@/lib/format-price'
 import { formatTimeUntil } from '@/lib/format-time'
 import { chartLinkProps } from '@/lib/market-ref/link'
-import { paneNoticeButton } from '@/components/panes/pane-notice'
+import { ConnectNotice } from '@/components/panes/connect-notice'
 import {
   PANE_TABLE_BODY,
   PaneEmpty,
   PaneErrorBanner,
   Th,
 } from '@/components/panes/pane-primitives'
+
+/** The two the sentence names. */
+const PREDICTION_VENUES = ['polymarket', 'kalshi']
 
 export function PredictionPositionsPane() {
   const { t } = useTranslation()
@@ -43,15 +46,10 @@ export function PredictionPositionsPane() {
 
   if (accounts.length === 0) {
     return (
-      <PaneEmpty
-        action={
-          <Link to="/accounts" {...paneNoticeButton()}>
-            {t('predictionPositions.connect')}
-          </Link>
-        }
+      <ConnectNotice
         body={t('predictionPositions.noAccountsBody')}
-        icon={Wallet}
         title={t('predictionPositions.noAccountsTitle')}
+        venues={PREDICTION_VENUES}
       />
     )
   }
@@ -174,10 +172,10 @@ function Row({
       </td>
       <td className="pr-3 text-right">{position.contracts}</td>
       <td className="pr-3 text-right">
-        {avgPrice !== null ? formatPredictionPrice(avgPrice) : '—'}
+        {avgPrice !== null ? formatPredictionPrice(avgPrice) : '--'}
       </td>
       <td className="pr-3 text-right">
-        {cost !== null ? `$${cost.toFixed(2)}` : '—'}
+        {cost !== null ? `$${cost.toFixed(2)}` : '--'}
       </td>
       <td className="text-right text-muted-foreground">
         {position.resolved ? (
@@ -188,7 +186,7 @@ function Row({
         ) : position.endMs !== undefined ? (
           formatTimeUntil(position.endMs)
         ) : (
-          '—'
+          '--'
         )}
       </td>
     </tr>

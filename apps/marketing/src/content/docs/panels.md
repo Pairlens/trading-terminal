@@ -1,6 +1,6 @@
 ---
 title: Panels
-description: The full catalogue of sixty-eight panels and what each one answers, plus the six that cover almost everything if you are building your first workspace.
+description: The full catalogue of ninety-two panels and what each one answers, plus the six that cover almost everything if you are building your first workspace.
 group: traders
 parent: workspaces
 order: 1
@@ -9,7 +9,7 @@ updated: 24 DEC 2026
 readTime: 15 min read
 ---
 
-This is the full catalogue: ninety-three panels, each doing one job. You will not
+This is the full catalogue: ninety-two panels, each doing one job. You will not
 need most of them, and that is fine. It is a reference to come back to when you
 want something specific on screen.
 
@@ -60,7 +60,7 @@ leave with it, which is how you drop a whole asset class you do not trade. See
 | **Session clock**     | A one-line clock for the trading day, so an out-of-hours ticket is never a surprise                                                                                                                      |
 | **Level 1**           | Bid and ask with their sizes, the spread in price and basis points, where the last print sits, and a halt row when the venue says so                                                                     |
 | **Company**           | The ticker as a business: next report, valuation, growth, margins, the range and the analyst split                                                                                                       |
-| **Insider activity**  | Form 4 buys and sells for this ticker: date, insider, role, shares, price, value, and a buys-versus-sells summary                                                                                        |
+| **Insider activity**  | Form 4 filings for this ticker: date, insider, role, shares, price and value, with buys, sells and what moved without a price counted apart                                                              |
 | **Event header**      | The question, when and how it resolves, and the probability the market is paying right now                                                                                                               |
 | **Probability chart** | Every outcome in the event on one time axis, as lines or as stacked bands, with a crosshair that reads them all at once                                                                                  |
 | **Event brief**       | What the contract pays on, in the venue's own words, with the settlement date and what has traded through it                                                                                             |
@@ -99,7 +99,7 @@ between this and most liquidation heatmaps sold elsewhere. See
 | Panel                    | What it shows                                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | **Trade Entry**          | The order ticket. See [place an order](/docs/place-an-order)                                                          |
-| **Positions**            | Positions, orders, fills, and balances, in four tabs                                                                  |
+| **Positions**            | Orders, fills and balances, plus open positions once a futures account is connected                                   |
 | **Portfolio**            | Account holdings with an allocation breakdown                                                                         |
 | **Risk**                 | Current window P&L, trade count, and guardrail state                                                                  |
 | **Futures positions**    | Open perpetuals with entry, mark, liquidation and P&L. See [perpetual futures](/docs/cex-futures)                     |
@@ -225,7 +225,6 @@ kept locally so a revisit paints before the network answers. See
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | **News**          | The wire as dense rows, on the board's own asset class: crypto coverage on a crypto board, listed companies on the equities one |
 | **Symbol news**   | News and sentiment filtered to the active pair                                                                                  |
-| **Social**        | Social sentiment and community activity for a pair                                                                              |
 | **What moved it** | A prediction's history as a timeline, each row stamped with the move it recorded                                                |
 
 Both news panels keep themselves current. Every two minutes the feed asks the

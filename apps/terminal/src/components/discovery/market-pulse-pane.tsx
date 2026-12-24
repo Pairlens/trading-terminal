@@ -343,7 +343,7 @@ function turnoverPct(pulse: MarketPulse): number | null {
 
 function dominance(pulse: MarketPulse): string {
   return pulse.btcDominancePct === null
-    ? '—'
+    ? '--'
     : `${pulse.btcDominancePct.toFixed(1)}%`
 }
 
@@ -438,7 +438,7 @@ function FearGreedTile() {
       ) : (
         <Tooltip>
           <TooltipTrigger render={<span className="w-fit" />}>
-            <Value className="text-muted-foreground">—</Value>
+            <Value className="text-muted-foreground">--</Value>
           </TooltipTrigger>
           <TooltipContent>{t('marketPulse.fearGreedMissing')}</TooltipContent>
         </Tooltip>

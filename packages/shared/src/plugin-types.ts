@@ -374,6 +374,11 @@ export type ContributedPanel = {
    */
   requiresDesktop?: boolean
   /**
+   * Still opens on a board that has it, but is not offered to anyone who
+   * does not: not in Add panel, not in search, not to the assistant.
+   */
+  unlisted?: boolean
+  /**
    * How the panel is drawn.
    *
    * Omitted: the plugin ships React components through
