@@ -23,7 +23,6 @@
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Loader2, Unplug } from 'lucide-react'
 
 import {
   formatInstrumentRef,
@@ -38,6 +37,8 @@ import type { MarketOption } from '@/hooks/use-available-markets'
 import { track } from '@/lib/analytics-events'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
 import { TerminalTopBar } from '@/components/terminal/terminal-top-bar'
+import { MessageAction, PageMessage } from '@/components/chrome/page-message'
+import { BoardGhost } from '@/components/layout/board-ghost'
 import { LayoutShell } from '@/components/layout/layout-shell'
 import { NftItemPage } from '@/components/nft/nft-item-page'
 import { useRecentPairs } from '@/lib/recent-tickers'
@@ -91,25 +92,16 @@ export const Route = createFileRoute('/_terminal/$cls/$market/$id')({
   },
 })
 
-/** A full-page version of the pane empty states: say what is wrong, and where to go. */
-function RouteMessage({
-  title,
-  description,
-  action,
-}: {
-  title: string
-  description: string
-  action?: React.ReactNode
-}) {
+/** The way out of a page no connector can serve. */
+function ManageConnectors() {
+  const { t } = useTranslation()
   return (
-    <main className={PAGE_FRAME}>
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
-        <Unplug className="size-10 opacity-40" />
-        <p className="text-sm font-medium">{title}</p>
-        <p className="max-w-xs text-center text-xs opacity-70">{description}</p>
-        {action}
-      </div>
-    </main>
+    <MessageAction
+      nativeButton={false}
+      render={<Link to="/plugins" search={{ tab: 'markets' }} />}
+    >
+      {t('routes.noConnectors.manage')}
+    </MessageAction>
   )
 }
 
@@ -125,39 +117,30 @@ function ChartTerminalPage() {
 
   if (mdStatus !== 'connected' || markets.length === 0) {
     if (!pluginsReady) {
-      return (
-        <main className={PAGE_FRAME}>
-          <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="size-6 animate-spin text-muted-foreground" />
-          </div>
-        </main>
-      )
+      return <BoardGhost workspace={cls ? pairWorkspaceFor(cls) : undefined} />
     }
 
     return (
-      <RouteMessage
+      <PageMessage
         title={t('routes.noConnectors.title')}
-        description={t('routes.noConnectors.description')}
-        action={
-          <Link
-            to="/plugins"
-            search={{ tab: 'markets' }}
-            className="mt-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent/80"
-          >
-            {t('routes.noConnectors.manage')}
-          </Link>
-        }
-      />
+        body={t('routes.noConnectors.description')}
+      >
+        <ManageConnectors />
+      </PageMessage>
     )
   }
 
   // An address that names no class is a typo or a stale link, not a chart.
   if (!cls) {
     return (
-      <RouteMessage
+      <PageMessage
         title={t('routes.unknownClass.title')}
-        description={t('routes.unknownClass.description', { cls: params.cls })}
-      />
+        body={t('routes.unknownClass.description', { cls: params.cls })}
+      >
+        <MessageAction nativeButton={false} render={<Link to="/" />}>
+          {t('routes.goHome')}
+        </MessageAction>
+      </PageMessage>
     )
   }
 
@@ -167,21 +150,12 @@ function ChartTerminalPage() {
   // venue's tape under the same address.
   if (!markets.some((m) => m.value === marketId)) {
     return (
-      <RouteMessage
+      <PageMessage
         title={t('routes.unknownVenue.title')}
-        description={t('routes.unknownVenue.description', {
-          venue: params.market,
-        })}
-        action={
-          <Link
-            to="/plugins"
-            search={{ tab: 'markets' }}
-            className="mt-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent/80"
-          >
-            {t('routes.noConnectors.manage')}
-          </Link>
-        }
-      />
+        body={t('routes.unknownVenue.description', { venue: params.market })}
+      >
+        <ManageConnectors />
+      </PageMessage>
     )
   }
 

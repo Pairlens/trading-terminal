@@ -766,3 +766,84 @@
     animation: none;
   }
 }
+
+/* ── Before the connectors are up ──────────────────────────────────
+   Quiet for a blink, so a start that takes no time shows no waiting. */
+@layer components {
+  .pl-ghost {
+    --ghost: color-mix(in oklab, var(--foreground) 9%, var(--background));
+
+    position: absolute;
+    inset: var(--pl-chart-top) 0 var(--pl-tabbar-total);
+    display: flex;
+    flex-direction: column;
+    animation: pl-ghost-in 500ms 200ms ease-out both;
+  }
+  .pl-ghost-price {
+    width: 74%;
+    height: calc(var(--pl-price-size) * 0.72);
+    margin: 14px 14px 0;
+    border-radius: 14px;
+    background: var(--ghost);
+  }
+  .pl-ghost-line {
+    width: 38%;
+    height: 14px;
+    margin: 16px 14px 0;
+    border-radius: 7px;
+    background: var(--ghost);
+  }
+  .pl-ghost-plot {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 3.2%;
+    align-items: stretch;
+    padding: 0 14px;
+    margin: 40px 0 72px;
+  }
+  .pl-ghost-plot i {
+    position: relative;
+    flex: 1;
+    animation: pl-ghost-sway 2.4s calc(var(--i) * -110ms) ease-in-out infinite
+      alternate;
+  }
+  .pl-ghost-plot i::before,
+  .pl-ghost-plot i::after {
+    position: absolute;
+    top: var(--from);
+    background: var(--ghost);
+    content: '';
+  }
+  .pl-ghost-plot i::before {
+    right: 0;
+    left: 0;
+    height: var(--body);
+    border-radius: 3px;
+  }
+  .pl-ghost-plot i::after {
+    left: calc(50% - 1px);
+    width: 2px;
+    top: calc(var(--from) - 6%);
+    height: calc(var(--body) + 13%);
+  }
+  @keyframes pl-ghost-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pl-ghost-sway {
+    from {
+      transform: translateY(-9px);
+    }
+    to {
+      transform: translateY(9px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pl-ghost,
+    .pl-ghost-plot i {
+      animation: none;
+    }
+  }
+}

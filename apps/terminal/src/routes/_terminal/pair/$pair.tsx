@@ -14,14 +14,15 @@
  */
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Loader2, Unplug } from 'lucide-react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { marketRefToPath } from '@pairlens/shared/market-ref'
 
 import type { LegacyAssetClassMap } from '@/lib/market-ref/legacy'
-import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { MessageAction, PageMessage } from '@/components/chrome/page-message'
+import { BoardGhost } from '@/components/layout/board-ghost'
 import { usePersistedState } from '@/hooks/use-persisted-state'
+import { pairWorkspaceFor } from '@/lib/layout/workspaces/pair-workspace'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useMarketRefResolver } from '@/lib/market-ref/use-market-ref'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
@@ -53,35 +54,20 @@ function LegacyPairRedirect() {
     void navigate({ to: marketRefToPath(resolution.ref), replace: true })
   }, [resolution, navigate])
 
-  if (!resolution?.ok) {
-    // Still booting, or genuinely nothing serves it. Both look the same for a
-    // beat; only the second one persists.
+  // Still booting, or genuinely nothing serves it. Both look the same for a
+  // beat; only the second one persists.
+  if (resolution && !resolution.ok) {
     return (
-      <main className={PAGE_FRAME}>
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
-          {resolution ? (
-            <>
-              <Unplug className="size-10 opacity-40" />
-              <p className="text-sm font-medium">
-                {t('routes.unresolvedPair.title')}
-              </p>
-              <p className="max-w-xs text-center text-xs opacity-70">
-                {t('routes.unresolvedPair.description', { pair })}
-              </p>
-            </>
-          ) : (
-            <Loader2 className="size-6 animate-spin text-muted-foreground" />
-          )}
-        </div>
-      </main>
+      <PageMessage
+        title={t('routes.unresolvedPair.title')}
+        body={t('routes.unresolvedPair.description', { pair })}
+      >
+        <MessageAction nativeButton={false} render={<Link to="/" />}>
+          {t('routes.goHome')}
+        </MessageAction>
+      </PageMessage>
     )
   }
 
-  return (
-    <main className={PAGE_FRAME}>
-      <div className="flex flex-1 items-center justify-center">
-        <Loader2 className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    </main>
-  )
+  return <BoardGhost workspace={pairWorkspaceFor('spot')} />
 }

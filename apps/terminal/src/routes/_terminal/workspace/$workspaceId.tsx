@@ -2,17 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Loader2, Settings, Unplug } from 'lucide-react'
-
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Separator } from '@pairlens/ui/components/ui/separator'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { Layers, Settings } from 'lucide-react'
 
 import type {
   CustomWorkspaceDefinition,
   WorkspaceConfig,
 } from '@/lib/layout/types'
+import { HEADER_CHIP } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { MessageAction, PageMessage } from '@/components/chrome/page-message'
+import { PageTab } from '@/components/chrome/page-tab'
+import { BoardGhost } from '@/components/layout/board-ghost'
 import { LayoutShell } from '@/components/layout/layout-shell'
 import { LayoutToolbar } from '@/components/layout/layout-toolbar'
 import { PageHeader } from '@/components/page-header'
@@ -38,7 +39,6 @@ function CustomWorkspacePage() {
   const { t } = useTranslation()
   const { workspaceId } = Route.useParams()
   const { status: mdStatus, pluginsReady } = useMarketData()
-  const navigate = useNavigate()
   const [editOpen, setEditOpen] = useState(false)
 
   const workspace = useCustomWorkspacesStore((s) =>
@@ -57,51 +57,30 @@ function CustomWorkspacePage() {
   }, [workspace])
 
   if (mdStatus !== 'connected') {
-    if (!pluginsReady) {
-      return (
-        <main className={PAGE_FRAME}>
-          <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="size-6 animate-spin text-muted-foreground" />
-          </div>
-        </main>
-      )
-    }
-
-    return (
-      <main className={PAGE_FRAME}>
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
-          <Unplug className="size-10 opacity-40" />
-          <p className="text-sm font-medium">
-            {t('routes.noConnectors.title')}
-          </p>
-          <p className="max-w-xs text-center text-xs opacity-70">
-            {t('routes.noConnectors.description')}
-          </p>
-          <Link
-            to="/plugins"
-            search={{ tab: 'markets' }}
-            className="mt-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent/80"
-          >
-            {t('routes.noConnectors.manage')}
-          </Link>
-        </div>
-      </main>
+    return pluginsReady ? (
+      <PageMessage
+        title={t('routes.noConnectors.title')}
+        body={t('routes.noConnectors.description')}
+      >
+        <MessageAction
+          nativeButton={false}
+          render={<Link to="/plugins" search={{ tab: 'markets' }} />}
+        >
+          {t('routes.noConnectors.manage')}
+        </MessageAction>
+      </PageMessage>
+    ) : (
+      <BoardGhost workspace={workspaceConfig ?? undefined} />
     )
   }
 
   if (!workspace || !workspaceConfig) {
     return (
-      <main className={PAGE_FRAME}>
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-          <p>{t('routes.workspace.notFound')}</p>
-          <button
-            className="text-xs underline"
-            onClick={() => void navigate({ to: '/' })}
-          >
-            {t('routes.goHome')}
-          </button>
-        </div>
-      </main>
+      <PageMessage title={t('routes.workspace.notFound')}>
+        <MessageAction nativeButton={false} render={<Link to="/" />}>
+          {t('routes.goHome')}
+        </MessageAction>
+      </PageMessage>
     )
   }
 
@@ -157,16 +136,10 @@ function CustomWorkspaceTopBar({
     <PageHeader
       actions={
         <>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 gap-1.5 px-2 text-xs"
-            onClick={onEdit}
-          >
-            <Settings className="size-3.5" />
+          <button type="button" className={HEADER_CHIP} onClick={onEdit}>
+            <Settings className="size-[15px]" aria-hidden />
             {t('routes.workspace.edit')}
-          </Button>
-          <Separator orientation="vertical" className="self-stretch" />
+          </button>
           <LayoutToolbar
             open={workspacesOpen}
             onOpenChange={setWorkspacesOpen}
@@ -174,15 +147,14 @@ function CustomWorkspaceTopBar({
         </>
       }
     >
-      <h1 className="text-sm font-semibold">{workspace.name}</h1>
-      {workspace.description && (
-        <>
-          <Separator orientation="vertical" className="self-stretch" />
-          <span className="truncate text-xs text-muted-foreground">
-            {workspace.description}
-          </span>
-        </>
-      )}
+      <PageTab section="workspaces" icon={Layers}>
+        <span className="max-w-[32ch] truncate">{workspace.name}</span>
+      </PageTab>
+      {workspace.description ? (
+        <span className="min-w-0 truncate pl-1 text-[13px] text-muted-foreground">
+          {workspace.description}
+        </span>
+      ) : null}
     </PageHeader>
   )
 }
