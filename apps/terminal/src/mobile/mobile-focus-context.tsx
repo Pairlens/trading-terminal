@@ -80,8 +80,8 @@ export type MobileOverlay =
    */
   | { kind: 'connect'; market?: string; chain?: string }
   | { kind: 'news'; index: number }
-  /** Discover's "All markets" — the full list as its own screen. */
-  | { kind: 'markets' }
+  /** Discover's "All pairs", or one kind of market from its tile. */
+  | { kind: 'markets'; cls?: InstrumentClass }
   /** Discover's "All events" — every open prediction contract, as a screen. */
   | { kind: 'events' }
   /**

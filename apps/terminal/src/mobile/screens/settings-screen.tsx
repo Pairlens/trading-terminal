@@ -99,7 +99,6 @@ export default memo(function SettingsScreen({
   if (inviteOpen) {
     return (
       <FullScreenOverlay
-        anchor="screen"
         exitOnDismiss={false}
         onBack={closeInvite}
         title={t('mobile.desktopInvite.screenTitle')}
@@ -112,7 +111,6 @@ export default memo(function SettingsScreen({
   if (section) {
     return (
       <FullScreenOverlay
-        anchor="screen"
         exitOnDismiss={false}
         onBack={back}
         title={t(settingsSectionNameKey(section))}
@@ -133,8 +131,6 @@ export default memo(function SettingsScreen({
 
   return (
     <FullScreenOverlay
-      anchor="screen"
-      dismiss="close"
       onBack={onClose}
       title={t('mobile.shell.overlays.settings')}
     >

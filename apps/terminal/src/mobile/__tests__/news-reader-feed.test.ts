@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test'
 
 import {
   LOAD_AHEAD,
-  feedCounter,
+  feedPosition,
   filterNewsArticles,
   shouldLoadOlder,
   slideIndexFromScroll,
@@ -79,18 +79,14 @@ describe('slideIndexFromScroll', () => {
   })
 })
 
-describe('feedCounter', () => {
-  test('reads 1-based, and marks a feed with more pages behind it', () => {
-    expect(feedCounter(8, 50, true)).toBe('9 / 50+')
-    expect(feedCounter(8, 50, false)).toBe('9 / 50')
+describe('feedPosition', () => {
+  test('counts from one and marks a total that can still grow', () => {
+    expect(feedPosition(8, 50, true)).toEqual({ current: 9, total: '50+' })
+    expect(feedPosition(8, 50, false)).toEqual({ current: 9, total: '50' })
   })
 
-  test('the status slide holds at the last story instead of overcounting', () => {
-    expect(feedCounter(50, 50, false)).toBe('50 / 50')
-  })
-
-  test('an empty feed reads 0 / 0', () => {
-    expect(feedCounter(0, 0, true)).toBe('0 / 0')
+  test('holds at the last story on the slide after it', () => {
+    expect(feedPosition(50, 50, false)).toEqual({ current: 50, total: '50' })
   })
 })
 

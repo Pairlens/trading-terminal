@@ -214,7 +214,8 @@ export function useNewsFeedAnchor(
 }
 
 /** Why the feed could not be served, in one localized line. */
-function useUnavailableBody(error: unknown): string | null {
+/** Why there is no news, in the provider's own terms. Null when nothing broke. */
+export function useUnavailableBody(error: unknown): string | null {
   const { t } = useTranslation()
   if (!error) return null
   const reason = error instanceof NewsUnavailableError ? error.reason : 'error'

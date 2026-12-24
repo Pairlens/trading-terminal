@@ -284,6 +284,16 @@ export function headlineRunner(
   return named ?? runners[0] ?? null
 }
 
+/** The answer a one-line row names, and how likely it is. */
+export function favouriteOf(
+  event: Pick<PredictionEventSummary, 'markets'>,
+): { label: string; price: number | null } | null {
+  const runners = runnersOf(event)
+  const pick =
+    runners.length > 2 ? leadingRunners(runners, 1)[0] : headlineRunner(runners)
+  return pick ? { label: pick.label, price: runnerPrice(pick) } : null
+}
+
 /**
  * Which noun the field's count takes.
  *

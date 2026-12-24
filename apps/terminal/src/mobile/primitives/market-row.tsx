@@ -15,7 +15,8 @@
 import { memo, useCallback } from 'react'
 
 import { cn } from '@pairlens/ui'
-import { leavePrice, leftPrice } from '../lib/price-seed'
+import { leavePrice } from '../lib/price-seed'
+import { useLiveRowQuote } from '../lib/live-row-quote'
 import { PRESS } from './press'
 import { ClassMark } from './phone-kit'
 import type { ReactNode } from 'react'
@@ -168,13 +169,7 @@ function LiveQuote({
   pair: string
   quote: BulkQuote | null | undefined
 }) {
-  const { ticker } = useTickerStream({ market, pairKey: pair })
-  // Before its first tick: what the chart said a moment ago, so the price that
-  // is on its way here lands on a number and not on a blank.
-  const left = ticker ? null : leftPrice(market, pair)
-  const change = ticker?.change24h ?? left?.change ?? quote?.change24h ?? null
-  const price = ticker?.last ?? left?.price ?? quote?.price
-  return <Quote quote={price == null ? null : { price, change24h: change }} />
+  return <Quote quote={useLiveRowQuote(market, pair, quote)} />
 }
 
 /** The favourite's odds. The pinned price only fills the first moment. */

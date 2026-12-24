@@ -100,7 +100,6 @@ export default memo(function AccountDetailScreen({
   if (sealed) {
     return (
       <FullScreenOverlay
-        anchor="screen"
         onBack={onClose}
         title={t('mobile.accounts.sealedTitle')}
       >
@@ -127,7 +126,6 @@ export default memo(function AccountDetailScreen({
   if (!credential) {
     return (
       <FullScreenOverlay
-        anchor="screen"
         onBack={onClose}
         title={t('mobile.accounts.missingTitle')}
       >
@@ -246,7 +244,7 @@ function AccountDetail({
   const keyHint = apiKeyHint(credential.apiKey)
 
   return (
-    <FullScreenOverlay anchor="screen" onBack={onClose} title={name}>
+    <FullScreenOverlay onBack={onClose} title={name}>
       <div className="px-4 pb-8 pt-1">
         {/* Who this key belongs to */}
         <div className="flex items-center gap-3">

@@ -169,8 +169,10 @@ export function useMobileOrderbook(
     return addCumulative(grouped.slice(0, rowsPerSide), metric)
   }, [book?.bids, rowsPerSide, tickSize, metric])
 
-  const bestBid = bids[0]?.price ?? null
-  const bestAsk = asks[asks.length - 1]?.price ?? null
+  // From the book itself. A grouped row is rounded to its step, and a spread
+  // between two of them would be the step's size, not the market's.
+  const bestBid = book?.bids[0]?.price ?? null
+  const bestAsk = book?.asks[0]?.price ?? null
 
   const maxCumulative = useMemo(() => {
     const maxBid = bids[bids.length - 1]?.cumulative ?? 0

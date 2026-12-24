@@ -6660,7 +6660,8 @@
     "discover": {
       "featured": "Featured",
       "predictions": "Prediction markets",
-      "allEvents": "All events"
+      "allEvents": "All events",
+      "classes": "Kinds of market"
     },
     "fearGreed": {
       "historyLabel_one": "Last day",
@@ -6668,7 +6669,12 @@
       "noHistory": "No history yet",
       "chartAria": "Fear and Greed index over time",
       "bucketsLabel": "What the number means",
-      "aboutBody": "Built from volatility, momentum and volume, social chatter, Bitcoin dominance and search trends, boiled down to one number between 0 and 100. Low is fear, high is greed. It reads the mood, not the direction."
+      "aboutBody": "Built from volatility, momentum and volume, social chatter, Bitcoin dominance and search trends, boiled down to one number between 0 and 100. Low is fear, high is greed. It reads the mood, not the direction.",
+      "today": "Today",
+      "slide": "Slide to go back",
+      "daysAgo_one": "{{count}} day ago",
+      "daysAgo_other": "{{count}} days ago",
+      "range": "{{from}} to {{to}}"
     },
     "pnl": {
       "windowSince": "Since {{time}}",
@@ -6686,13 +6692,23 @@
       "noPositionsBody": "Balances appear here as soon as a connected account reports one.",
       "pricedFrom": "Valued from public venue snapshots, refreshed every minute.",
       "someUnpriced": "Holdings without a price right now are not counted in the totals.",
-      "noFxRate": "No {{currency}} rate right now, so amounts are shown without a value."
+      "noFxRate": "No {{currency}} rate right now, so amounts are shown without a value.",
+      "guardrailUnused": "Nothing lost of the {{cap}}% limit",
+      "tradesLabel": "Trades"
     },
     "markets": {
       "title": "All pairs",
       "filterPlaceholder": "Filter pairs",
       "matchCount_one": "{{count}} match",
-      "matchCount_other": "{{count}} matches"
+      "matchCount_other": "{{count}} matches",
+      "poolCount_one": "{{count}} pool",
+      "poolCount_other": "{{count}} pools",
+      "filterPools": "Filter pools",
+      "filterTokens": "Filter tokens",
+      "noPools": "No pool with that name.",
+      "noTokens": "No token with that name.",
+      "chain": "Chain",
+      "stage": "Stage"
     },
     "news": {
       "searchLabel": "Search news",
@@ -6710,7 +6726,13 @@
       "rankOutcomes_one": "Rank the outcome",
       "rankOutcomes_other": "Rank all {{count}} outcomes",
       "tailBelow_one": "Show 1 more, under {{price}}",
-      "tailBelow_other": "Show {{count}} more, all under {{price}}"
+      "tailBelow_other": "Show {{count}} more, all under {{price}}",
+      "closesIn": "Closes {{time}}",
+      "outcomeAria": "{{name}}, {{chance}}",
+      "venuePicks": "Venue",
+      "subjectPicks": "Subject",
+      "ladderLine_one": "{{count}} outcome on {{venue}}. A Yes pays $1 if it wins.",
+      "ladderLine_other": "{{count}} outcomes on {{venue}}. A Yes pays $1 if that one wins."
     },
     "trade": {
       "openBook": "Open the order book",
@@ -6759,7 +6781,9 @@
       "stakeAtRiskSell": "If {{outcome}} wins you lose the stake, and never more.",
       "paysBack": "Otherwise {{amount}} comes back, {{roi}} more.",
       "connectBodyWallet": "Prices and the book are live without it. Your wallet signs each order on this device.",
-      "vaultShut": "Your keys are locked. Unlock them to place an order."
+      "vaultShut": "Your keys are locked. Unlock them to place an order.",
+      "buyersShare": "{{pct}}% buyers",
+      "sellersShare": "{{pct}}% sellers"
     },
     "chart": {
       "pinned": "Pinned",

@@ -40,23 +40,11 @@ export type AccountsView = {
   symbol: string
 }
 
-export function useAccounts(): AccountsView {
-  const { subscribeTicker, availableMarkets, streamVersion } = useMarketData()
-  const { markets, defaultMarket } = useAvailableMarkets()
-  const { currency: wanted, symbol: wantedSymbol } = useDisplayCurrency()
+/** The keys and wallets on this device, as the accounts they are. */
+export function useAccountSources(): Array<AccountSource> {
   const credentials = useCredentialsStore((s) => s.credentials)
   const wallets = useWalletsStore((s) => s.wallets)
-  const balances = useSyncExternalStore(
-    subscribeBalances,
-    getBalances,
-    getBalances,
-  )
-
-  const reference = markets.some((m) => m.value === REFERENCE)
-    ? REFERENCE
-    : defaultMarket
-
-  const sources = useMemo<Array<AccountSource>>(
+  return useMemo<Array<AccountSource>>(
     () => [
       ...credentials.map((credential) => ({
         id: credential.id,
@@ -79,6 +67,23 @@ export function useAccounts(): AccountsView {
     ],
     [credentials, wallets],
   )
+}
+
+export function useAccounts(): AccountsView {
+  const { subscribeTicker, availableMarkets, streamVersion } = useMarketData()
+  const { markets, defaultMarket } = useAvailableMarkets()
+  const { currency: wanted, symbol: wantedSymbol } = useDisplayCurrency()
+  const balances = useSyncExternalStore(
+    subscribeBalances,
+    getBalances,
+    getBalances,
+  )
+
+  const reference = markets.some((m) => m.value === REFERENCE)
+    ? REFERENCE
+    : defaultMarket
+
+  const sources = useAccountSources()
 
   const prices = useRef(new Map<string, number>())
   const [painted, setPainted] = useState(0)

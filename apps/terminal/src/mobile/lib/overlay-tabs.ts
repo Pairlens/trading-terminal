@@ -28,9 +28,9 @@ export const OVERLAY_OWNING_TAB: Record<MobileOverlayKind, MobileTab | null> = {
   venuePicker: null,
   settings: null,
   connect: null,
-  news: null,
   // Same logic as the order book: opened from Discover, still browsing markets.
   markets: 'discover',
+  news: 'discover',
   events: 'discover',
   predictionEvent: 'discover',
   predictionLadder: 'discover',

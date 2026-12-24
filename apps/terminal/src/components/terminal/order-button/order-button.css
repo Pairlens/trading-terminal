@@ -9,9 +9,9 @@
   position: relative;
   display: block;
   width: 100%;
-  height: 48px;
+  height: var(--ob-h, 48px);
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--ob-r, 12px);
   background: var(--ob-c);
   color: var(--ob-on);
   font-family: var(--font-display);

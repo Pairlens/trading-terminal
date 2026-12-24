@@ -176,15 +176,15 @@ export function CopilotPlaceOrderCard({
   const over = state === 'done' && outcome !== null
 
   return (
-    <div className="assistant-tile px-3.5 pt-2.5 pb-3">
-      <div className="flex min-h-[34px] items-center justify-between gap-3">
-        <h3 className="min-w-0 font-display text-[23px] leading-none font-semibold tracking-[-0.04em] text-balance">
+    <div className="assistant-tile px-3.5 pt-2.5 pb-3 max-md:rounded-[18px] max-md:px-[15px] max-md:pt-4 max-md:pb-3.5">
+      <div className="flex min-h-[34px] items-center justify-between gap-3 max-md:flex-col max-md:items-stretch max-md:gap-3.5">
+        <h3 className="min-w-0 font-display text-[23px] leading-none font-semibold tracking-[-0.04em] text-balance max-md:text-[25px] max-md:tracking-[-0.05em]">
           {isBuy
             ? t('terminal.trade.buyAsset', { asset })
             : t('terminal.trade.sellAsset', { asset })}
         </h3>
         {over || autoApproved ? null : (
-          <div className="-mr-1 flex shrink-0 gap-0.5 rounded-chip bg-well p-[3px]">
+          <div className="-mr-1 flex shrink-0 gap-0.5 rounded-chip bg-well p-[3px] max-md:mr-0 max-md:rounded-board max-md:bg-card">
             {(['live', 'paper'] as const).map((m) => (
               <button
                 key={m}
@@ -192,7 +192,11 @@ export function CopilotPlaceOrderCard({
                 aria-pressed={mode === m}
                 disabled={state === 'placing'}
                 onClick={() => setMode(m)}
-                className={cn(PICK, 'h-[26px]', mode === m && PICK_ON)}
+                className={cn(
+                  PICK,
+                  'h-[26px] max-md:h-11 max-md:flex-1 max-md:rounded-[11px] max-md:text-[15px]',
+                  mode === m && PICK_ON,
+                )}
               >
                 {m === 'live' ? t('accounts.live') : t('accounts.paper')}
               </button>
@@ -295,7 +299,7 @@ export function CopilotPlaceOrderCard({
           <div className="grid grid-cols-[auto_1fr] items-start gap-2">
             <Button
               variant="secondary"
-              className="h-[46px] px-4"
+              className="h-[46px] px-4 max-md:h-14 max-md:rounded-2xl max-md:px-[18px] max-md:text-base"
               disabled={state === 'placing'}
               onClick={() => {
                 track('trade_proposal_decided', {
@@ -385,7 +389,7 @@ export function CopilotCancelOrderCard({
   }
 
   return (
-    <div className="assistant-tile px-3.5 pt-3 pb-3.5">
+    <div className="assistant-tile px-3.5 pt-3 pb-3.5 max-md:rounded-[18px] max-md:p-[15px]">
       <p className="text-[14.5px] leading-[1.42] break-words">
         {t('copilot.cancelOrderPrompt', {
           orderId: cancel.orderId,
@@ -409,7 +413,7 @@ export function CopilotCancelOrderCard({
         <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
           <Button
             variant="secondary"
-            className="h-[46px] px-4"
+            className="h-[46px] px-4 max-md:h-14 max-md:rounded-2xl max-md:px-[18px] max-md:text-base"
             disabled={state === 'working'}
             onClick={() => {
               setOutcome({ success: false, error: t('copilot.dismissed') })
@@ -421,7 +425,7 @@ export function CopilotCancelOrderCard({
           {/* Cream: cancelling moves no money. */}
           <Button
             variant="solid"
-            className="h-[46px]"
+            className="h-[46px] max-md:h-14 max-md:rounded-2xl max-md:text-base"
             disabled={state === 'working' || !actions}
             onClick={confirm}
           >

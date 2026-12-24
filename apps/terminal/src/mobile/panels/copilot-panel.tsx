@@ -37,31 +37,28 @@
  *     `interactive-widget=resizes-content` (the viewport meta) shrinks the
  *     layout viewport, the sheet's `bottom: 0` follows the keyboard up, and the
  *     composer comes with it.
- *  4. **The signed-out gate is compact.** `AuthRequiredPrompt` is drawn for a
- *     desktop pane; in a phone's panel slice its nested `p-6`s and gaps add up
- *     to more than the visible height on a Safari viewport, and the privacy
- *     note ended up under the tab bar. Padding and gaps are collapsed from
- *     here rather than in the shared component, which desktop also renders.
- *     Widening the card also costs it a line of description.
- *  5. **One magic hairline.** The sheet paints a gradient seam along its own
- *     rounded top edge. Any seam the mounted chat paints across the top of its
- *     column lands 21px lower, the grab strip's height, and the phone shows
- *     two. `.pl-copilot-mobile` suppresses the inner one and keeps the sheet's.
+ *  4. **The signed-out gate is compact.** Only in a build with hosted AI
+ *     switched on: `AuthRequiredPrompt` is drawn for a desktop pane, and in a
+ *     phone's panel its nested padding pushed the privacy note under the tab
+ *     bar. Collapsed from here rather than in the shared component.
  *
- * No context header: the design's `Co-pilot · BTC-USDT on OKX` line would
- * repeat the context bar 44px above it. What the phone does mount is a single
- * 32px strip carrying the two thread controls, because conversations are the
- * one part of the dock's chrome the phone cannot do without. History opens the
- * same list as the desktop's window, over this panel rather than in a nested
- * sheet, which vaul does not stack. Persona
+ * The page is the assistant's own colour until something has been asked, like
+ * the window on the desktop, and the ground of the sheets after that. The
+ * layer behind it stays iris either way: on the way in you go through the
+ * bubble, and the conversation is what you find inside.
+ *
+ * What the phone does mount above the conversation is one row: who answers,
+ * the earlier conversations, a new one. History opens over this panel. Persona
  * stays a desktop control and stays read from the stored preference.
  */
 import { memo, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 
+import { PRESS } from '../primitives/press'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
+import type { AssistantConversationMode } from '@/components/assistant-dock/assistant-conversation'
 import { AssistantConversation } from '@/components/assistant-dock/assistant-conversation'
 import { AiProviderChip } from '@/components/ai/ai-provider-chip'
 import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
@@ -88,24 +85,28 @@ export default memo(function MobileAssistantPanel() {
   }, [])
 
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [mode, setMode] = useState<AssistantConversationMode>('blank')
   const switcher = useAiSwitcher()
   const create = useAssistantConversationsStore((state) => state.create)
   const conversationCount = useAssistantConversationsStore(
     (state) => state.conversations.length,
   )
   const startNew = () => {
+    setHistoryOpen(false)
+    // An empty thread is a new conversation already.
+    if (mode === 'blank') return
     create()
     track('assistant_conversation_action', {
       action: 'created',
       count: conversationCount + 1,
       surface: 'mobile',
     })
-    setHistoryOpen(false)
   }
 
   return (
     <div
-      className="assistant pl-copilot-mobile relative flex h-full min-h-0 flex-col [&_[data-slot=empty-header]]:gap-2 [&_[data-slot=empty]>p]:mt-1 [&_[data-slot=empty]>span>button]:mt-3 [&_[data-slot=empty]]:max-w-[300px] [&_[data-slot=empty]]:gap-3 [&_[data-slot=empty]]:p-0 [&_form_button]:size-10 [&_form_button]:rounded-full [&_textarea]:min-h-10"
+      className="assistant pl-copilot-mobile relative flex h-full min-h-0 flex-col [&_[data-slot=empty-header]]:gap-2 [&_[data-slot=empty]>p]:mt-1 [&_[data-slot=empty]>span>button]:mt-3 [&_[data-slot=empty]]:max-w-[300px] [&_[data-slot=empty]]:gap-3 [&_[data-slot=empty]]:p-0"
+      data-mode={historyOpen && mode === 'blank' ? 'talk' : mode}
       onKeyDownCapture={swallowEnter}
     >
       <ThreadControls
@@ -114,13 +115,16 @@ export default memo(function MobileAssistantPanel() {
         onNew={startNew}
       />
 
-      <AssistantConversation surface="mobile" switcher={switcher} />
+      <AssistantConversation
+        onModeChange={setMode}
+        surface="mobile"
+        switcher={switcher}
+      />
 
-      {/* Over the panel, not beside it. Absolute rather than a second sheet:
-          the panel is already inside a vaul sheet and vaul does not stack, so
-          a nested one would trap the drag handle and the keyboard with it. */}
+      {/* Over the panel, not beside it, and not a sheet: it is another page of
+          the same place. */}
       {historyOpen ? (
-        <div className="bg-background absolute inset-0 z-20 flex flex-col">
+        <div className="pl-copilot-list absolute inset-0 z-20 flex flex-col">
           <AssistantConversationList
             size="md"
             surface="mobile"
@@ -148,21 +152,18 @@ function ThreadControls({
 }) {
   const { t } = useTranslation()
   return (
-    <div className="flex h-12 shrink-0 items-center gap-1 px-2.5">
-      <HistoryChip onOpen={onHistory} />
+    <div className="pl-copilot-head flex shrink-0 items-center gap-1.5 px-4">
       {/* Which AI answers, and the phone's way into the connect dialog. */}
-      <AiProviderChip
-        switcher={switcher}
-        surface="mobile"
-        className="ml-auto"
-      />
+      <AiProviderChip switcher={switcher} surface="mobile" />
+      <HistoryChip onOpen={onHistory} />
       <button
         type="button"
-        className="assistant-head-button"
+        className="pl-press-soft -mr-2.5 ml-auto flex size-11 shrink-0 items-center justify-center rounded-board"
         onClick={onNew}
         aria-label={t('assistantDock.conversations.new')}
+        {...PRESS}
       >
-        <Plus className="size-[17px]" />
+        <Plus className="size-6" />
       </button>
     </div>
   )

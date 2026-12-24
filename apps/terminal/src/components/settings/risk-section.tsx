@@ -26,17 +26,11 @@ import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { track } from '@/lib/analytics-events'
+import { windowLeft } from '@/lib/risk/window-left'
 import { TRADE_CONFIRM_MODES, tradeHoldMs } from '@/lib/settings/trade-confirm'
 import { CREDENTIAL_SCHEMAS } from '@/stores/credentials-store'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
 import { useTradeConsentStore } from '@/stores/trade-consent-store'
-
-const INTERVAL_MS: Record<ResetInterval, number> = {
-  '4h': 4 * 60 * 60 * 1000,
-  '12h': 12 * 60 * 60 * 1000,
-  daily: 24 * 60 * 60 * 1000,
-  weekly: 7 * 24 * 60 * 60 * 1000,
-}
 
 const RESET_INTERVALS: ReadonlyArray<{
   value: ResetInterval
@@ -47,14 +41,6 @@ const RESET_INTERVALS: ReadonlyArray<{
   { value: 'daily', labelKey: 'settings.risk.intervalDaily' },
   { value: 'weekly', labelKey: 'settings.risk.intervalWeekly' },
 ]
-
-function timeLeft(windowStart: number, interval: ResetInterval) {
-  const total = INTERVAL_MS[interval] ?? INTERVAL_MS.daily
-  const left = Math.max(0, total - (Date.now() - windowStart))
-  const hours = Math.floor(left / 3_600_000)
-  const minutes = Math.floor((left % 3_600_000) / 60_000)
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
-}
 
 /** A percentage with no zeros nobody needs: 0.8, 22, 3.25. */
 const short = (value: number) =>
@@ -326,7 +312,7 @@ function ResetWindow() {
         />
         <span>
           {t('settings.risk.timeRemaining', {
-            time: timeLeft(store.windowStart, store.resetInterval),
+            time: windowLeft(store.windowStart, store.resetInterval),
           })}
         </span>
         <span className="ml-auto flex gap-x-5">

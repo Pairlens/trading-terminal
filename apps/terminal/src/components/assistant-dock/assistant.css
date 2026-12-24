@@ -289,11 +289,23 @@
     text-wrap: balance;
   }
 
-  .assistant-order-button .order-button {
-    height: 46px;
+  .assistant-gutter {
+    padding-inline: 10px;
+  }
+
+  .assistant-asks {
+    gap: 5px;
+    padding: 0 10px 10px;
+  }
+
+  .assistant-order-button {
+    --ob-h: 46px;
   }
 
   /* Where you write. */
+  .assistant-ask-field {
+    padding: 0 10px 10px;
+  }
   .assistant-field {
     display: flex;
     align-items: flex-end;
@@ -303,6 +315,19 @@
     border-radius: 25px;
     background: var(--ai-tile);
     color: var(--foreground);
+  }
+  .assistant-field textarea {
+    margin: 8px 0;
+  }
+  /* The hint never makes the field two lines tall. */
+  .assistant-field textarea:placeholder-shown {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .assistant-field textarea::placeholder {
+    color: var(--quiet);
+    opacity: 1;
   }
   .assistant-send {
     display: flex;

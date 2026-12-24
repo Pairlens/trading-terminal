@@ -149,7 +149,6 @@ export default memo(function DesktopExperienceScreen({
   const { t } = useTranslation()
   return (
     <FullScreenOverlay
-      anchor="screen"
       onBack={onClose}
       title={t('mobile.desktopInvite.screenTitle')}
     >

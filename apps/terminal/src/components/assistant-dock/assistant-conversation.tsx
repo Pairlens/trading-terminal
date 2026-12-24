@@ -40,6 +40,7 @@ import {
 } from './assistant-research-card'
 import { AssistantApprovalCard } from './assistant-approval-card'
 import { AssistantMark } from './assistant-mark'
+import { LookingAt } from './looking-at'
 import { UserTurn } from './user-turn'
 import type { UIMessage } from 'ai'
 import type {
@@ -85,6 +86,7 @@ import {
   isVaultUnlocked,
 } from '@/lib/security/vault/vault-session'
 import { usePersistedState } from '@/hooks/use-persisted-state'
+import { fitTitle } from '@/lib/fit-title'
 import { AuthRequiredPrompt } from '@/components/capability-gate'
 import {
   BillingErrorNotice,
@@ -101,7 +103,10 @@ import {
 
 import { AssistantTransport } from '@/lib/assistant-core/assistant-transport'
 import { useAssistantDeps } from '@/lib/assistant-core/assistant-provider'
-import { useInstrumentInView } from '@/lib/assistant-core/use-looking-at'
+import {
+  useInstrumentInView,
+  useLookingAt,
+} from '@/lib/assistant-core/use-looking-at'
 import { executeClientTool } from '@/lib/assistant-core/client-tools'
 import { ASSISTANT_ALL_TOOL_LABELS } from '@/lib/assistant-core/tool-labels'
 import { humanizeToolName } from '@/lib/copilot/tool-labels'
@@ -939,7 +944,7 @@ function AssistantConversationInner({
             surface={surface}
           />
           {error ? (
-            <div className="shrink-0 px-2.5 pb-2">
+            <div className="assistant-gutter shrink-0 pb-2">
               {billingErrorCode ? (
                 <BillingErrorNotice code={billingErrorCode} />
               ) : (
@@ -1093,11 +1098,15 @@ function AssistantMessageList({
   if (messages.length === 0 && queued === null) {
     return (
       <div className="assistant-blank flex min-h-0 flex-auto flex-col justify-end overflow-y-auto">
-        <h2>{t('assistantDock.emptyTitle')}</h2>
+        {surface === 'mobile' ? (
+          <OpenPage title={t('assistantDock.emptyTitle')} />
+        ) : (
+          <h2>{t('assistantDock.emptyTitle')}</h2>
+        )}
         {/* The starters name what THIS screen can do: an instrument on a
             chart, a workflow on the workflows page. With no AI connected they
             work just the same, the question is kept while one is connected. */}
-        <div className="flex flex-col gap-[5px] px-2.5 pb-2.5">
+        <div className="assistant-asks flex flex-col">
           {quickActions.map((action, position) => (
             <button
               key={action}
@@ -1113,6 +1122,7 @@ function AssistantMessageList({
                 onQuickAction(action)
               }}
               className="assistant-ask"
+              data-rise
             >
               <span className="min-w-0">{action}</span>
               <ArrowUpRight className="size-4 shrink-0" />
@@ -1133,7 +1143,10 @@ function AssistantMessageList({
             scroller and watches this box for height changes, so putting it
             one level up breaks the follow silently: the observer ends up on
             a flex-sized box that never changes height. */}
-        <div className="flex flex-col gap-2 px-2.5 pb-2.5" ref={contentRef}>
+        <div
+          className="assistant-gutter flex flex-col gap-2 pb-2.5"
+          ref={contentRef}
+        >
           {messages.map((message) => {
             const voice = newVoices.get(message.id)
             const answerer = readAnswerer(message)
@@ -1193,6 +1206,43 @@ function AssistantMessageList({
         </button>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * The phone's blank page: what the assistant can see, and the question as big
+ * as the screen takes it. The window has a title line for the first and no
+ * room for the second. Each word is its own box, because they land one by one
+ * when the tab opens (`mobile/stage`).
+ */
+function OpenPage({ title }: { title: string }) {
+  const what = useLookingAt()
+  return (
+    <>
+      <div className="flex shrink-0 px-4 pb-3.5" data-rise>
+        <LookingAt what={what} />
+      </div>
+      <h2
+        data-move="ask-title"
+        style={{
+          fontSize: fitTitle(title, {
+            size: 71,
+            width: Math.min(window.innerWidth, 480) - 32,
+            height: window.innerHeight * 0.24,
+            leading: 0.87,
+          }),
+        }}
+      >
+        {title.split(' ').map((word, i) => (
+          <Fragment key={i}>
+            {i > 0 ? ' ' : null}
+            <span className="inline-block" data-word>
+              {word}
+            </span>
+          </Fragment>
+        ))}
+      </h2>
+    </>
   )
 }
 

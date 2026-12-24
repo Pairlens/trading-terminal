@@ -1,44 +1,37 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Discover (design screen 6) — sentiment, top tickers, event contracts and
- * news over the same chart and price as every other panel.
+ * Discover: a tile per kind of market, two numbers about today, the featured
+ * pairs, the open events and the news.
  *
- * Five data sources, none of them a pane: the discovery panes all want a
- * `@container/pane` ancestor and draw at desk widths. What is reused is the
- * layer underneath them — `fetchFearGreedWithFallback`, the Markets pane's
- * featured selection and quote cell, the `market-data:events` fan-out behind
- * the desktop event browser, and the desktop's news paging kit — so the phone
- * is a second layout over the same data rather than a second data path.
+ * None of it is a pane: the discovery panes want a `@container/pane` ancestor
+ * and draw at desk widths. What is shared is the layer under them, the
+ * featured pool of the Markets pane included, symbol for symbol, so the phone
+ * is a second layout over the same data and not a second data path.
  *
- * The prediction section is the one that can vanish: it gates itself on an
- * active plugin serving `market-data:events` and renders nothing, heading
- * included, when there is none. See `prediction-markets-section.tsx`.
- *
- * The featured strip is the Markets pane's, symbol for symbol: the same
- * `featured` instruments out of the discovery catalog, the same
- * `PairAvatar` logo pipeline, the same `MiniPriceChart` and the same
- * `PairQuote`. It used to be the raw top-coins feed, which arrives with a
- * `logoUrl` that is often missing and no trend line at all — rows that read as
- * unfinished next to the rest of the terminal.
+ * The events can vanish: that section gates itself on an active plugin serving
+ * `market-data:events` and draws nothing, heading included, without one.
  */
 import { memo, useCallback, useMemo } from 'react'
-import { X } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
 import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
-import { MobileRow } from '../primitives/mobile-row'
+import { BlockHead, IconButton } from '../primitives/phone-kit'
+import { MARKET_ROW_HEIGHT, MarketRow } from '../primitives/market-row'
 import { PRESS } from '../primitives/press'
-import { DiscoverFearGreedCard } from './discover-fear-greed-card'
-import { DiscoverPnlCard } from './discover-pnl-card'
+import { openFrom } from '../lib/open-from'
+import { ClassTiles } from './class-tiles'
+import { FearGreedCard, PnlCard } from './figure-cards'
 import { useMobileNewsFeed } from './use-mobile-news-feed'
-import { TrendQuoteCell } from './trend-quote-cell'
 import { orderFeatured } from './featured-order'
-import { SectionHeader } from './section-header'
 import { PredictionMarketsSection } from './prediction-markets-section'
+import type { MouseEvent } from 'react'
 import type { NewsArticle } from '@pairlens/shared/instrument-types'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
-import { haptic } from '@/lib/haptics'
+import type { SentimentDirection } from '@/components/news/news-shared'
+import { fitTitle } from '@/lib/fit-title'
 import { useTopCoinsSnapshot } from '@/hooks/use-top-coins-snapshot'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
@@ -48,27 +41,28 @@ import { entryToInstrumentRef } from '@/lib/market-ref/entry'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { quoteForPair } from '@/components/discovery/pair-quote'
 import {
-  ArticleBanner,
-  NewsFeedStatus,
   formatRelativeTime,
+  sentimentDirection,
+  sentimentWord,
+  useUnavailableBody,
 } from '@/components/news/news-shared'
 
-/** Design shows five rows; the rest lives behind "All pairs". */
+/** Five rows here; the rest lives behind "All pairs". */
 const FEATURED_COUNT = 5
-/** Enough to fill the sheet twice over without rendering a 50-row feed. */
+/** Enough to scroll through twice without drawing a 50-row feed. */
 const NEWS_ROW_COUNT = 12
 
 export default memo(function MobileDiscoverPanel() {
   const { t } = useTranslation()
-  const { dismissPanel, pushOverlay } = useMobileActions()
+  const { pushOverlay } = useMobileActions()
 
   const topCoins = useTopCoinsSnapshot()
   const quotes = useBulkTickerQuotes()
   const resolveMarket = usePreferredMarketResolver()
   const news = useMobileNewsFeed()
 
-  // The unfiltered catalog page — the same request the Markets pane makes, so
-  // opening Discover after Markets (or the reverse) is a cache read.
+  // The unfiltered catalog page: the same request the Markets pane makes, so
+  // "All pairs" after this is a cache read.
   const { items } = useMarketInstruments()
 
   // The Markets pane's featured pool, in its own order, except that anything
@@ -87,54 +81,56 @@ export default memo(function MobileDiscoverPanel() {
     () => pushOverlay({ kind: 'markets' }),
     [pushOverlay],
   )
-
   const openArticle = useCallback(
     (index: number) => pushOverlay({ kind: 'news', index }),
     [pushOverlay],
   )
+  const title = t('mobile.panels.discoverTitle')
 
-  // `pb-2` below is air, not clearance. The tab bar is drawn over the sheet
-  // (z-50 against z-40) and used to hide the last ~54px of this list — the
-  // final news row showed only its timestamp. That reserve now lives in
-  // `mobile-sheet.tsx`, which pads its scroll region by `--pl-tabbar-total`,
-  // so no panel adds it again: doing so here put 61px of dead space under the
-  // feed (measured).
   return (
-    <div className="flex flex-col pb-2">
-      <header className="flex items-center justify-between gap-3 px-4 pb-3 pt-1">
-        <h2 className="font-display text-[24px] font-semibold leading-none tracking-[-0.02em] text-foreground">
-          {t('mobile.panels.discoverTitle')}
-        </h2>
-        <button
-          aria-label={t('mobile.shell.dismiss')}
-          className="pl-hit-44 pl-press-soft -mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground"
-          onClick={dismissPanel}
-          type="button"
-          {...PRESS}
+    <div className="px-4 pt-5 pb-5">
+      <header className="mb-4 flex items-center gap-3">
+        <h1
+          className="-ml-[3px] min-w-0 flex-1 font-display leading-none font-bold tracking-[-0.055em]"
+          data-move="title"
+          style={{
+            fontSize: fitTitle(title, {
+              size: 56,
+              width: Math.min(window.innerWidth, 480) - 90,
+              height: 56,
+              leading: 1,
+            }),
+          }}
         >
-          <X className="size-5" />
-        </button>
+          {title}
+        </h1>
+        <IconButton
+          className="bg-card"
+          icon={Search}
+          label={t('mobile.panels.searchAnyPair')}
+          onClick={() => pushOverlay({ kind: 'pairPicker', autoFocus: true })}
+        />
       </header>
 
-      <div className="flex gap-2.5 px-4">
-        <DiscoverFearGreedCard />
-        <DiscoverPnlCard />
+      <ClassTiles />
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <PnlCard />
+        <FearGreedCard />
       </div>
 
-      <SectionHeader
-        action={t('mobile.panels.allMarkets')}
-        onAction={openAllMarkets}
-        title={t('mobile.discover.featured')}
-      />
-
-      {featured.length === 0
-        ? [0, 1, 2].map((row) => (
-            <div
-              className="h-[55px] border-t border-t-[color:var(--pl-hairline)]"
-              key={row}
-            />
-          ))
-        : featured.map((pair) => (
+      <section className="pt-6">
+        <BlockHead
+          more={t('mobile.panels.allMarkets')}
+          onMore={openAllMarkets}
+          title={t('mobile.discover.featured')}
+        />
+        <div
+          className="mt-1.5"
+          style={{
+            minHeight: featured.length === 0 ? MARKET_ROW_HEIGHT * 3 : 0,
+          }}
+        >
+          {featured.map((pair) => (
             <FeaturedRow
               key={pair.symbol}
               market={resolveMarket(pair.assetClass)}
@@ -142,53 +138,39 @@ export default memo(function MobileDiscoverPanel() {
               quote={quoteForPair(pair, quotes, topCoins)}
             />
           ))}
+        </div>
+      </section>
 
-      {/* Gates itself off, heading and all, when no active plugin serves
-          `market-data:events` — so a build without the predictions family
-          shows Featured straight into the news feed. */}
       <PredictionMarketsSection />
 
-      <SectionHeader title={t('news.title')} />
-
-      {news.articles.length === 0 ? (
-        news.isPending ? (
-          <div className="space-y-2 px-4 py-3">
-            {[0, 1, 2].map((i) => (
-              <div
-                className="h-[52px] animate-pulse rounded-lg bg-well"
-                key={i}
+      <section className="pt-6">
+        <BlockHead title={t('news.title')} />
+        {news.articles.length > 0 ? (
+          <div className="mt-1.5 divide-y divide-(--pane-rule)">
+            {news.articles.slice(0, NEWS_ROW_COUNT).map((article, index) => (
+              <NewsRow
+                article={article}
+                index={index}
+                key={article.url}
+                onOpen={openArticle}
               />
             ))}
           </div>
+        ) : news.isPending ? (
+          <div aria-hidden className="mt-3 flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <div className="h-[72px] rounded-board bg-card" key={i} />
+            ))}
+          </div>
         ) : (
-          <NewsFeedStatus
-            emptyBody={t('news.adjustFilters')}
-            error={news.error}
-          />
-        )
-      ) : (
-        news.articles
-          .slice(0, NEWS_ROW_COUNT)
-          .map((article, index) => (
-            <NewsRow
-              article={article}
-              index={index}
-              key={article.url}
-              onOpen={openArticle}
-            />
-          ))
-      )}
+          <NewsNote error={news.error} />
+        )}
+      </section>
     </div>
   )
 })
 
-/**
- * A featured tile from the Markets pane, folded into the phone's list row: the
- * same logo, trend line and quote, laid out for 402px instead of a 288px card.
- * Tapping focuses the pair and closes the panel, because Discover is a place
- * you leave — unlike the watchlist, where the panel stays open so a scan is a
- * sequence of taps.
- */
+/** Opening one leaves Discover: the point of the tap is the chart. */
 const FeaturedRow = memo(function FeaturedRow({
   pair,
   market,
@@ -198,16 +180,16 @@ const FeaturedRow = memo(function FeaturedRow({
   market: string
   quote: ReturnType<typeof quoteForPair>
 }) {
-  const { focusedVenue } = useMobileFocus()
+  const { focusedPair, focusedVenue } = useMobileFocus()
   const { setFocusedPair, setFocusedVenue, dismissPanel } = useMobileActions()
+  const { cls } = entryToInstrumentRef(pair)
 
   const handlePress = useCallback(() => {
-    haptic('selection')
     if (market !== focusedVenue) setFocusedVenue(market)
     // The class travels with the pair: `setFocusedPair` keeps the previous
-    // class when none is given, so a spot pick made while a prediction pair
-    // was focused minted /prediction/okx/ETH-USDT.
-    setFocusedPair(pair.symbol, entryToInstrumentRef(pair).cls)
+    // class when none is given, so a spot pick made while a prediction was on
+    // the chart minted /prediction/okx/ETH-USDT.
+    setFocusedPair(pair.symbol, cls)
     dismissPanel()
   }, [
     market,
@@ -215,28 +197,52 @@ const FeaturedRow = memo(function FeaturedRow({
     setFocusedVenue,
     setFocusedPair,
     pair,
+    cls,
     dismissPanel,
   ])
 
   return (
-    <MobileRow
-      leading={
+    <MarketRow
+      cls={cls}
+      coin={
         <PairAvatar
           assetClass={pair.assetClass}
           base={pair.base}
-          className="size-8"
+          className="size-[38px]"
+          market={market}
           size="md"
         />
       }
+      market={market}
+      on={pair.symbol === focusedPair && market === focusedVenue}
       onPress={handlePress}
-      subtitle={pair.name}
-      title={<span className="font-mono">{pair.symbol}</span>}
-      trailing={
-        <TrendQuoteCell market={market} pair={pair.symbol} quote={quote} />
-      }
+      pair={pair.symbol}
+      quote={quote}
+      title={pair.symbol}
+      where={pair.name}
     />
   )
 })
+
+/** Under the page's own heading a line is enough, whichever it is. */
+function NewsNote({ error }: { error: unknown }) {
+  const { t } = useTranslation()
+  const reason = useUnavailableBody(error)
+  return (
+    <p
+      className="mt-2 text-[15px] leading-normal text-pretty text-quiet"
+      role="status"
+    >
+      {reason ?? t('news.noneFound')}
+    </p>
+  )
+}
+
+const MOOD_BAR: Record<SentimentDirection, string> = {
+  bullish: 'bg-up-fill',
+  bearish: 'bg-down-fill',
+  neutral: 'bg-field-gold',
+}
 
 const NewsRow = memo(function NewsRow({
   article,
@@ -247,30 +253,31 @@ const NewsRow = memo(function NewsRow({
   index: number
   onOpen: (index: number) => void
 }) {
+  const mood = sentimentDirection(article.overallSentimentLabel)
+  const open = (event: MouseEvent<HTMLElement>) => {
+    openFrom(event.currentTarget)
+    onOpen(index)
+  }
   return (
     <button
-      className="pl-press-row flex w-full items-start gap-3 border-t border-t-[color:var(--pl-hairline)] px-4 py-3 text-left"
-      onClick={() => onOpen(index)}
+      className="pl-press-row flex w-full items-stretch gap-3.5 py-[13px] text-left"
+      onClick={open}
       type="button"
       {...PRESS}
     >
-      <span className="min-w-0 flex-1">
-        <span className="block text-[11px] leading-none text-muted-foreground">
-          {formatRelativeTime(article.timePublished)} · {article.source}
-        </span>
-        <span className="mt-1.5 block text-[13.5px] font-medium leading-[1.35] text-foreground">
+      <span
+        aria-hidden
+        className={cn('w-[9px] shrink-0 rounded-[5px]', MOOD_BAR[mood])}
+      />
+      <span className="min-w-0">
+        <span className="block font-display text-lg leading-[1.12] font-semibold tracking-[-0.035em] text-pretty">
           {article.title}
         </span>
-      </span>
-      {article.bannerImage ? (
-        <span className="size-[52px] shrink-0 overflow-hidden rounded-lg">
-          <ArticleBanner
-            fallbackClassName="size-full"
-            imgClassName="size-full object-cover"
-            src={article.bannerImage}
-          />
+        <span className="mt-[5px] block text-[13px] text-quiet">
+          {article.source}, {formatRelativeTime(article.timePublished)}
+          <span className="sr-only">, {sentimentWord(mood)}</span>
         </span>
-      ) : null}
+      </span>
     </button>
   )
 })

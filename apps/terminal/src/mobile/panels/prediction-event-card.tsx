@@ -1,223 +1,101 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * One event, as the phone draws it: artwork, the question, when it resolves,
- * and a price button per outcome.
+ * One event in the list of them: the question, when it is settled, and its
+ * leading answers as bars.
  *
- * Shared by the Discover strip and the events screen so the two never drift.
- * The only difference between them is how much of a big event they show, which
- * is what `compact` decides: Discover previews the leading market, the screen
- * carries a handful, and the full event lives one tap away in its own screen.
+ * The heading opens the event with every market in it. A bar opens the desk on
+ * that answer, which is why the bars are the tap targets and not the card.
  *
- * Both are BOUNDED. An event like "Democratic Presidential Nominee 2028"
- * carries thirty candidate markets with two sides each; drawn in full it is
- * sixty buttons on a 402px display and the rest of the board is unreachable
- * below it. The overflow is always counted rather than dropped silently.
+ * Three answers at most. A field of thirty candidates drawn in full puts the
+ * rest of the board out of reach; how many there are is said in the heading.
  *
- * The outcome IS the tap target, not the card. A prediction instrument is one
- * outcome of one market, so "open the event" cannot mean a chart — it means the
- * event screen, which is what the heading does. Prices are venue probabilities
- * in 0..1 shown in cents through the same `formatPredictionPrice` the chart
- * axis and the ticket use, so 62¢ reads the same everywhere. Yes and No carry
- * the terminal's up/down colours, because taking Yes is the long side.
- *
- * Nothing here subscribes to a streaming context. The board is a browse
- * surface fetched on a 60s stale window; a per-row ticker subscription would
- * put thirty sockets' worth of ticks through the Discover sheet for numbers
- * the user is scanning, not trading.
+ * Nothing here streams. The board is fetched on a 60s window, and thirty
+ * sockets' worth of ticks for numbers somebody is scanning buys nothing.
  */
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui'
+import { openFrom } from '../lib/open-from'
+import { eventEndMs, eventWhen } from '../lib/prediction-preview'
+import { OutcomeBars } from '../primitives/outcome-bars'
 import { PRESS } from '../primitives/press'
-import { eventEndMs } from '../lib/prediction-preview'
+import type { MouseEvent } from 'react'
 import type { PredictionEventRow } from '../lib/prediction-preview'
 import type { OpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
-import type { PredictionMarketSummary } from '@pairlens/shared/instrument-types'
 import { EventThumbnail } from '@/components/predictions/event-pieces'
-import { formatCompactUsd, formatPredictionPrice } from '@/lib/format-price'
-import { formatTimeUntil } from '@/lib/format-time'
-import { binarySideOf, shortLabelOf } from '@/lib/predictions/event-labels'
+import { formatCompactUsd } from '@/lib/format-price'
+import { leadingRunners, runnerPrice, runnersOf } from '@/lib/predictions/race'
 
-/** Markets drawn on a Discover card before the rest is left to the screen. */
-const COMPACT_MARKETS = 1
-/** Outcomes per market on a Discover card. Binary events fit exactly. */
-const COMPACT_OUTCOMES = 2
-/** Markets a full card draws before deferring to the event screen. */
-const FULL_MARKETS = 4
-/** Outcomes per market on a full card. */
-const FULL_OUTCOMES = 4
+const SHOWN = 3
 
 export const PredictionEventCard = memo(function PredictionEventCard({
   row,
-  compact = false,
   showVenue = false,
   onOutcome,
   onOpenEvent,
 }: {
   row: PredictionEventRow
-  /** Discover's preview shape: one market, two outcomes, no volume line. */
-  compact?: boolean
-  /** Name the venue on the card — only worth the line when two are listing. */
+  /** Name the venue: only worth the room when two of them are listed. */
   showVenue?: boolean
   onOutcome: OpenPredictionOutcome
-  /** Opens the whole event. Omit on a surface that IS the whole event. */
-  onOpenEvent?: (row: PredictionEventRow) => void
+  onOpenEvent: (row: PredictionEventRow) => void
 }) {
   const { t } = useTranslation()
   const { event } = row
-  const endMs = eventEndMs(event)
-  const maxMarkets = compact ? COMPACT_MARKETS : FULL_MARKETS
-  const maxOutcomes = compact ? COMPACT_OUTCOMES : FULL_OUTCOMES
-  const markets = event.markets.slice(0, maxMarkets)
-  const hiddenMarkets = event.markets.length - markets.length
-  const openEvent = onOpenEvent ? () => onOpenEvent(row) : undefined
+  const runners = useMemo(() => runnersOf(event), [event])
+  const leading = useMemo(() => leadingRunners(runners, SHOWN), [runners])
+
+  const facts = [
+    eventWhen(t, eventEndMs(event)),
+    runners.length > SHOWN
+      ? t('mobile.predictions.runnerCount', { count: runners.length })
+      : null,
+    event.volume !== undefined && event.volume > 0
+      ? t('events.volume', { value: formatCompactUsd(event.volume) })
+      : null,
+    showVenue ? row.label : null,
+  ].filter(Boolean)
+
+  const open = (press: MouseEvent<HTMLElement>) => {
+    openFrom(press.currentTarget.closest('article') ?? press.currentTarget)
+    onOpenEvent(row)
+  }
 
   return (
-    <article className="border-t border-t-[color:var(--pl-hairline)] px-4 py-3">
-      <header className="flex items-start gap-2.5">
-        {/* The heading is a button only where there is somewhere to go. On the
-            event screen itself it is a heading, because tapping it would push
-            a copy of the screen the user is already on. */}
-        {openEvent ? (
-          <button
-            className="pl-press flex min-w-0 flex-1 items-start gap-2.5 text-left"
-            onClick={openEvent}
-            type="button"
-            {...PRESS}
-          >
-            <EventThumbnail className="size-9" imageUrl={event.imageUrl} />
-            <h4 className="min-w-0 text-[13.5px] font-semibold leading-[1.35] text-foreground">
-              {event.title}
-            </h4>
-          </button>
-        ) : (
-          <>
-            <EventThumbnail className="size-9" imageUrl={event.imageUrl} />
-            <h4 className="min-w-0 flex-1 text-[13.5px] font-semibold leading-[1.35] text-foreground">
-              {event.title}
-            </h4>
-          </>
-        )}
-        <span className="flex shrink-0 flex-col items-end gap-0.5">
-          {endMs !== undefined ? (
-            <span className="font-mono text-[11px] leading-none tabular-nums text-muted-foreground">
-              {formatTimeUntil(endMs)}
-            </span>
-          ) : null}
-          {!compact && event.volume !== undefined && event.volume > 0 ? (
-            <span className="font-mono text-[11px] leading-none tabular-nums text-muted-foreground">
-              {t('events.volume', { value: formatCompactUsd(event.volume) })}
-            </span>
-          ) : null}
-          {showVenue ? (
-            <span className="font-mono text-[11px] leading-none text-muted-foreground">
-              {row.label}
-            </span>
-          ) : null}
+    <article className="rounded-[20px] bg-card p-3.5 pb-4">
+      <button
+        className="pl-press-row mb-3 flex w-full items-center gap-3 text-left"
+        onClick={open}
+        type="button"
+        {...PRESS}
+      >
+        <EventThumbnail
+          className="size-11 rounded-xl"
+          imageUrl={event.imageUrl}
+        />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-3 font-display text-[19px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
+            {event.title}
+          </span>
+          <span className="mt-1 flex flex-wrap gap-x-3 text-[13px] leading-snug text-quiet">
+            {facts.map((fact) => (
+              <span key={fact}>{fact}</span>
+            ))}
+          </span>
         </span>
-      </header>
-
-      <div className="mt-2 flex flex-col gap-1.5">
-        {markets.map((market) => (
-          <MarketBlock
-            event={event}
-            key={market.id}
-            market={market}
-            maxOutcomes={maxOutcomes}
-            onOutcome={onOutcome}
-            onOverflow={openEvent}
-            venue={row.market}
-          />
-        ))}
-      </div>
-
-      {hiddenMarkets > 0 ? (
-        <button
-          className="pl-field pl-press mt-2 flex h-8 w-full items-center justify-center rounded-[11px] text-[12px] font-medium text-muted-foreground"
-          onClick={openEvent}
-          type="button"
-          {...PRESS}
-        >
-          {t('events.moreMarkets', { count: hiddenMarkets })}
-        </button>
-      ) : null}
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-quiet" />
+      </button>
+      <OutcomeBars
+        items={leading.map((runner) => ({
+          key: runner.yes.pairKey,
+          label: runner.label,
+          price: runnerPrice(runner),
+          onPress: () =>
+            onOutcome(row.market, event, runner.market, runner.yes),
+        }))}
+      />
     </article>
   )
 })
-
-function MarketBlock({
-  event,
-  market,
-  maxOutcomes,
-  venue,
-  onOutcome,
-  onOverflow,
-}: {
-  event: PredictionEventRow['event']
-  market: PredictionMarketSummary
-  maxOutcomes: number
-  venue: string
-  onOutcome: OpenPredictionOutcome
-  onOverflow?: () => void
-}) {
-  const { t } = useTranslation()
-  // The venue's own short label first ("Gavin Newsom"); the question is a
-  // sentence and this row is one line on a phone.
-  const label = shortLabelOf(market, event.title, event.markets.length)
-  const outcomes = market.outcomes.slice(0, maxOutcomes)
-  const hidden = market.outcomes.length - outcomes.length
-
-  return (
-    <div className="flex flex-col gap-1">
-      {label ? (
-        <p className="truncate text-[11.5px] leading-snug text-muted-foreground">
-          {label}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap gap-1.5">
-        {outcomes.map((outcome) => {
-          const side = binarySideOf(outcome.label)
-          return (
-            <button
-              className={cn(
-                'pl-press pl-field flex min-w-[104px] flex-1 items-center justify-between gap-2',
-                'h-9 rounded-[11px] px-2.5 text-[12.5px] font-medium',
-                side === 'yes' && 'text-up',
-                side === 'no' && 'text-down',
-                side === null && 'text-foreground',
-              )}
-              key={outcome.pairKey}
-              onClick={() => onOutcome(venue, event, market, outcome)}
-              type="button"
-              {...PRESS}
-            >
-              <span className="min-w-0 truncate">{outcome.label}</span>
-              <span
-                className={cn(
-                  'shrink-0 font-mono tabular-nums',
-                  side === null && 'text-muted-foreground',
-                )}
-              >
-                {outcome.price !== undefined
-                  ? formatPredictionPrice(outcome.price)
-                  : '·'}
-              </span>
-            </button>
-          )
-        })}
-        {hidden > 0 ? (
-          <button
-            className="pl-press flex h-9 items-center rounded-[11px] border border-dashed border-[color:var(--pl-hairline)] px-2.5 text-[12px] text-muted-foreground"
-            onClick={onOverflow}
-            type="button"
-            {...PRESS}
-          >
-            {t('events.moreOutcomes', { count: hidden })}
-          </button>
-        ) : null}
-      </div>
-    </div>
-  )
-}

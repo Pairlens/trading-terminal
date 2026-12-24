@@ -222,8 +222,9 @@ function useWarmPanels(): ReadonlySet<PanelTab> {
  * also why `OverlayHost` must not carry its own inner `Suspense`: a boundary
  * that mounts during the transition is allowed to show its fallback.
  *
- * Closing is synchronous: unmounting cannot suspend, and the tap must feel
- * immediate.
+ * Closing keeps the screen for the moment it takes to fade, whatever closed
+ * it: the tab or the chart underneath has already changed by then. A sheet
+ * with an exit of its own, or a screen that has just played it, goes at once.
  */
 function useOverlayAdoption(
   top: MobileOverlay | undefined,
@@ -231,14 +232,26 @@ function useOverlayAdoption(
   const [shown, setShown] = useState<MobileOverlay | null>(null)
   const [, startTransition] = useTransition()
   useEffect(() => {
-    if (!top) {
+    if (top) {
+      // The same kind of screen again, caught on its way out.
+      screenOnTop('exit')?.setAttribute('data-pl-overlay', 'open')
+      startTransition(() => setShown(top))
+      return
+    }
+    const screen = screenOnTop('open')
+    if (!screen) {
       setShown(null)
       return
     }
-    startTransition(() => setShown(top))
+    screen.setAttribute('data-pl-overlay', 'exit')
+    const timer = window.setTimeout(() => setShown(null), 150)
+    return () => window.clearTimeout(timer)
   }, [top, startTransition])
   return shown
 }
+
+const screenOnTop = (phase: 'open' | 'exit') =>
+  document.querySelector(`.pl-overlay[data-pl-overlay='${phase}']`)
 
 /** One of the four panels, on stage or waiting behind it. */
 function StagePanel({

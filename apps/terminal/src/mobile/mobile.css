@@ -135,6 +135,95 @@
     :is(input, textarea, [contenteditable]:not([contenteditable='false'])) {
     font-size: 16px !important;
   }
+  .assistant.pl-copilot-mobile {
+    --ai-tile: var(--well);
+    --ai-tile-hover: var(--raised);
+    background: var(--card);
+    color: var(--foreground);
+    transition: background-color 0.24s;
+  }
+  .pl-copilot-mobile[data-mode='blank'] {
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+  .pl-copilot-list {
+    padding-top: var(--pl-safe-top);
+    background: var(--card);
+    color: var(--foreground);
+  }
+  .pl-copilot-head {
+    padding-top: calc(var(--pl-safe-top) + 14px);
+    padding-bottom: 10px;
+  }
+  .pl-copilot-head .assistant-chip {
+    height: 44px;
+    border-radius: 14px;
+    font-size: 16px;
+  }
+  .pl-copilot-head .assistant-chip svg {
+    width: 18px;
+    height: 18px;
+  }
+  .pl-copilot-mobile .assistant-blank h2 {
+    padding: 0 16px 24px 13px;
+    line-height: 0.87;
+    letter-spacing: -0.065em;
+  }
+  .pl-copilot-mobile .assistant-gutter {
+    padding-inline: 16px;
+  }
+  .pl-copilot-mobile .assistant-said {
+    padding: 12px 19px 15px;
+    border-radius: 26px 26px 26px 8px;
+  }
+  .pl-copilot-mobile .assistant-order-button {
+    --ob-h: 56px;
+    --ob-r: 16px;
+    --ob-lift: 57px;
+  }
+  .pl-copilot-mobile .assistant-asks {
+    gap: 6px;
+    padding: 0 16px 14px;
+  }
+  .pl-copilot-mobile .assistant-ask {
+    min-height: 52px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-size: 16px;
+  }
+  .pl-copilot-mobile .assistant-ask-field {
+    padding: 0 16px 14px;
+  }
+  .pl-copilot-mobile .assistant-field {
+    min-height: 52px;
+    padding: 6px 6px 6px 20px;
+    border-radius: 26px;
+  }
+  .pl-copilot-mobile .assistant-field textarea {
+    margin: 10px 0;
+  }
+  .pl-copilot-mobile .assistant-send {
+    width: 40px;
+    height: 40px;
+  }
+  /* Before anything has been asked the field is the page's one solid thing. */
+  .pl-copilot-mobile[data-mode='blank'] .assistant-field {
+    min-height: 64px;
+    padding: 8px 8px 8px 22px;
+    border-radius: 32px;
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .pl-copilot-mobile[data-mode='blank'] .assistant-field textarea {
+    margin: 14px 0;
+  }
+  .pl-copilot-mobile[data-mode='blank'] .assistant-field textarea::placeholder {
+    color: color-mix(in srgb, var(--cream) 72%, var(--ink));
+  }
+  .pl-copilot-mobile[data-mode='blank'] .assistant-send {
+    width: 48px;
+    height: 48px;
+  }
 
   /* ── Hit area and press ──────────────────────────────────────────
      A press is written on the node by PRESS, not kept in React: nothing on
@@ -150,6 +239,9 @@
   .pl-press,
   .pl-press-soft,
   .pl-press-row,
+  .pl-press-text {
+    -webkit-tap-highlight-color: transparent;
+  }
   /* The button that spends stays in reach while the ticket scrolls behind it. */
   .pl-ticket-foot {
     background: var(--card);
@@ -194,9 +286,6 @@
     letter-spacing: -0.06em;
   }
 
-  .pl-press-text {
-    -webkit-tap-highlight-color: transparent;
-  }
   .pl-press,
   .pl-press-soft {
     transition:
@@ -233,6 +322,72 @@
     transition-duration: 60ms;
   }
 
+  /* ── A story per screen ───────────────────────────────────────────
+     The picture never quite stands still, and lags behind the page while it
+     is swiped. The reading starts at neutral, where every story does. */
+  .pl-story-zoom {
+    animation: pl-story-zoom 14s ease-in-out infinite alternate;
+  }
+  @keyframes pl-story-zoom {
+    from {
+      scale: 1.02;
+    }
+    to {
+      scale: 1.13;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .pl-story {
+      view-timeline: --story block;
+    }
+    .pl-story-drift {
+      animation: pl-story-drift linear both;
+      animation-timeline: --story;
+    }
+  }
+  @keyframes pl-story-drift {
+    from {
+      transform: translateY(-38%);
+    }
+    to {
+      transform: translateY(38%);
+    }
+  }
+  .pl-story[data-current] .pl-story-knob {
+    animation: pl-story-knob 0.64s 0.14s cubic-bezier(0.3, 1.5, 0.5, 1)
+      backwards;
+  }
+  @keyframes pl-story-knob {
+    from {
+      left: 50%;
+    }
+  }
+  .pl-story-picture {
+    height: 37%;
+  }
+  .pl-story-about {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  /* A short phone gives the room to the words. */
+  @media (max-height: 740px) {
+    .pl-story-picture {
+      height: 28%;
+    }
+    .pl-story-about {
+      -webkit-line-clamp: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pl-story-zoom,
+    .pl-story-drift,
+    .pl-story[data-current] .pl-story-knob {
+      animation: none;
+    }
+  }
+
   /* ── Full-screen overlay motion ───────────────────────────────────
      Driven by [data-pl-overlay] from primitives/full-screen-overlay.tsx.
      Exit is shorter than entrance: leaving is a decision the user has already
@@ -247,6 +402,7 @@
     transform: translate3d(0, 14px, 0) scale(0.99);
   }
   .pl-overlay[data-pl-overlay='exit'] {
+    pointer-events: none;
     opacity: 0;
     transform: translate3d(0, 8px, 0) scale(0.995);
     transition-duration: 150ms;

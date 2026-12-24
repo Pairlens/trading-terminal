@@ -90,14 +90,27 @@ export function CopilotInput({
   // Grow the composer with its content so a long message wraps into a block
   // instead of scrolling away on one endless line. Measured rather than left to
   // `field-sizing: content`, which older WebKit (so older desktop builds) lacks.
+  // Measured again when the width changes: the phone draws this field before
+  // its tab is on screen, where everything is one letter wide.
   useLayoutEffect(() => {
     const el = inputRef.current
     if (!el) return
-    el.style.height = 'auto'
-    // scrollHeight is content + padding; borders sit outside it under
-    // border-box, and omitting them would leave the box 2px short of its text.
-    const borders = el.offsetHeight - el.clientHeight
-    el.style.height = `${Math.min(el.scrollHeight + borders, MAX_COMPOSER_HEIGHT)}px`
+    let width = 0
+    const fit = () => {
+      if (el.clientWidth === 0) return
+      width = el.clientWidth
+      el.style.height = 'auto'
+      // scrollHeight is content + padding; borders sit outside it under
+      // border-box, and omitting them would leave the box 2px short of its text.
+      const borders = el.offsetHeight - el.clientHeight
+      el.style.height = `${Math.min(el.scrollHeight + borders, MAX_COMPOSER_HEIGHT)}px`
+    }
+    fit()
+    const watch = new ResizeObserver(() => {
+      if (el.clientWidth !== width) fit()
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
   }, [value])
 
   const submit = useCallback(() => {
@@ -123,8 +136,9 @@ export function CopilotInput({
   }
 
   return (
-    <div className="shrink-0 px-2.5 pb-2.5">
+    <div className="assistant-ask-field shrink-0">
       <form
+        data-move="ask-field"
         onSubmit={handleSubmit}
         // Anywhere on the pill is the field, the way it looks.
         onClick={() => inputRef.current?.focus()}
@@ -145,7 +159,7 @@ export function CopilotInput({
               : (placeholder ?? t('copilot.placeholder'))
           }
           disabled={queued}
-          className="no-scrollbar my-2 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent text-[14px] leading-5 outline-none placeholder:text-muted-foreground placeholder:opacity-100"
+          className="no-scrollbar min-w-0 flex-1 resize-none overflow-y-auto bg-transparent text-[14px] leading-5 outline-none placeholder:opacity-100"
         />
         {isStreaming ? (
           <button

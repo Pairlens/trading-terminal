@@ -647,6 +647,11 @@ export class StageMoves {
       500,
       { easing: 'cubic-bezier(.4,.1,.25,1)' },
     )
+    // A conversation has its own ground: it comes up inside the bubble.
+    const talk = layer.querySelector(
+      ".pl-copilot-mobile:not([data-mode='blank'])",
+    )
+    this.move(talk, [{ opacity: 0 }, { opacity: 1 }], 260, { delay: 190 })
     layer
       .querySelectorAll('[data-move="ask-title"] [data-word]')
       .forEach((word, i) => {

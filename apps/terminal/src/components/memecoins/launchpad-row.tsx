@@ -53,6 +53,7 @@ import {
   formatTurnoverMultiple,
 } from '@/lib/launchpad-turnover'
 import { chartLinkProps } from '@/lib/market-ref/link'
+import { authorityOf } from '@/lib/memecoins/authority'
 import { activeFlow } from '@/lib/memecoins/board-prefs'
 
 /**
@@ -316,21 +317,12 @@ export function Volume({
 /** Whether its deployer still holds a key, how many hold it, where it talks. */
 function TokenFacts({ token }: { token: LaunchpadToken }) {
   const { t } = useTranslation()
-  const audit = token.audit
-  // Revoked means BOTH authorities are gone. One revoked and one unknown is
-  // unknown, and unknown draws nothing: the mark is a claim, and the safety
-  // pane makes the same refusal in words.
-  const live =
-    audit?.mintAuthorityDisabled === false ||
-    audit?.freezeAuthorityDisabled === false
-  const revoked =
-    audit?.mintAuthorityDisabled === true &&
-    audit.freezeAuthorityDisabled === true
+  const authority = authorityOf(token)
   const { telegram, twitter, website } = token.socials
 
   return (
     <>
-      {live && (
+      {authority === 'live' && (
         <Fact label={t('memecoins.row.authoritiesLive')}>
           <ShieldAlert className="size-[13px] text-caution" strokeWidth={2.4} />
         </Fact>
@@ -341,7 +333,7 @@ function TokenFacts({ token }: { token: LaunchpadToken }) {
           <span className="ml-[3px]">{formatCount(token.holders)}</span>
         </Fact>
       )}
-      {!live && revoked && (
+      {authority === 'revoked' && (
         <Fact label={t('memecoins.row.authoritiesRevoked')}>
           <ShieldCheck className="size-[13px]" />
         </Fact>
