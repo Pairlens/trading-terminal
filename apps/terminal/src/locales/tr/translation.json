@@ -5601,7 +5601,6 @@
       "orderCancelled": "Emir iptal edildi. Terminal kilitli.",
       "reason": {
         "startup": "Devam etmek için parolanı gir.",
-        "idle": "Bir süre hareketsiz kalınca kilitlendi.",
         "periodic": "Planlandığı gibi kilitlendi.",
         "wake": "Bilgisayar uykudayken kilitlendi.",
         "manual": "Terminali sen kilitledin.",

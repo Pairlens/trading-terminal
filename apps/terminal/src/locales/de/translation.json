@@ -5601,7 +5601,6 @@
       "orderCancelled": "Order abgebrochen. Das Terminal ist gesperrt.",
       "reason": {
         "startup": "Gib dein Passwort ein, um fortzufahren.",
-        "idle": "Nach einer Weile ohne Aktivität gesperrt.",
         "periodic": "Planmäßig gesperrt.",
         "wake": "Gesperrt, während der Rechner schlief.",
         "manual": "Du hast das Terminal gesperrt.",

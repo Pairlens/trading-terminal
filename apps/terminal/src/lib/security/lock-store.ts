@@ -25,6 +25,7 @@ import { useSyncExternalStore } from 'react'
 import { onLockMessage, postLock } from './lock-channel'
 import { getLockConfig, subscribeLockConfig } from './lock-config'
 import { isVaultEnrolled, isVaultUnlocked } from './vault/vault-session'
+import type { ChallengeOrder } from './challenge-order'
 import type { LockReason } from './lock-config'
 // vault-session imports the lock CHANNEL, not this module, so this direction
 // is the acyclic one. `hardLock` lives in its own module for the same reason.
@@ -34,7 +35,7 @@ import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 export type LockUiState =
   | { mode: 'unlocked' }
   | { mode: 'locked'; reason: LockReason; since: number }
-  | { mode: 'challenge'; prompt: 'trade' }
+  | { mode: 'challenge'; prompt: 'trade'; order?: ChallengeOrder }
 
 export type AttemptState = { fails: number; blockedUntil: number }
 
@@ -392,8 +393,12 @@ function settleChallenge(ok: boolean, outcome: ChallengeOutcome): void {
  * the grace window is still open. Otherwise it flips the store to
  * `challenge` and the dialog resolves it. Resolving `false` is what the
  * guarded order path turns into a cancelled order — never a silent success.
+ *
+ * `order` is only what the prompt shows; it decides nothing.
  */
-export function requireUnlockForTrade(): Promise<boolean> {
+export function requireUnlockForTrade(
+  order?: ChallengeOrder,
+): Promise<boolean> {
   ensureInit()
   // A sealed vault is a hard stop for INTERACTIVE trading regardless of the
   // lock's own configuration: the credential needed to sign the order cannot
@@ -415,8 +420,15 @@ export function requireUnlockForTrade(): Promise<boolean> {
     return Promise.resolve(true)
   }
 
-  // Two orders racing share one prompt.
-  if (pendingChallenge) return pendingChallenge.promise
+  // Two orders racing share one prompt, which then names neither: showing the
+  // first alone would have the second confirmed unseen.
+  if (pendingChallenge) {
+    if (state.mode === 'challenge' && state.order) {
+      state = { mode: 'challenge', prompt: 'trade' }
+      notify()
+    }
+    return pendingChallenge.promise
+  }
 
   let resolve!: (ok: boolean) => void
   const promise = new Promise<boolean>((res) => {
@@ -430,7 +442,7 @@ export function requireUnlockForTrade(): Promise<boolean> {
     settleChallenge(false, 'failed')
   }, CHALLENGE_TIMEOUT_MS)
   pendingChallenge = { promise, resolve, timer }
-  state = { mode: 'challenge', prompt: 'trade' }
+  state = { mode: 'challenge', prompt: 'trade', order }
   notify()
   return promise
 }

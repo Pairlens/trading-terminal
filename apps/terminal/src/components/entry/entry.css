@@ -75,6 +75,17 @@
   }
 }
 
+/* The keyhole closing behind you: from the whole screen to its own size. */
+.entry-shut {
+  animation: entry-shut 0.62s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes entry-shut {
+  from {
+    scale: 9;
+  }
+}
+
 /* The picture of a page that is being left: nothing in it starts over. */
 .entry-still,
 .entry-still * {
@@ -93,7 +104,8 @@ html[data-walk-in]::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   .entry-wipe,
   .entry-rise,
-  .entry-pop {
+  .entry-pop,
+  .entry-shut {
     animation: none;
   }
 }

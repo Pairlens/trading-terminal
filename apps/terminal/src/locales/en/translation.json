@@ -5504,12 +5504,15 @@
       "orderCancelled": "Order cancelled. The terminal is locked.",
       "reason": {
         "startup": "Enter your password to continue.",
-        "idle": "Locked after a spell of inactivity.",
         "periodic": "Locked on schedule.",
         "wake": "Locked while the computer was asleep.",
         "manual": "You locked the terminal.",
-        "hard": "You locked the vault. Live automations are paused."
-      }
+        "hard": "You locked the vault. Live automations are paused.",
+        "idle_one": "Locked after a minute without activity.",
+        "idle_other": "Locked after {{count}} minutes without activity."
+      },
+      "orPassword": "Or type your password",
+      "subtitleAnyWay": "Unlock to continue."
     },
     "challenge": {
       "title": "Confirm it's you",
@@ -5562,7 +5565,14 @@
       "botParkDetailSealed": "Your credential vault is locked. This bot resumes live trading as soon as you unlock Pairlens. Paper bots are unaffected.",
       "botParkDetailError": "Your stored credentials could not be read on this device. This bot resumes live trading as soon as they load. Paper bots are unaffected.",
       "onlyProtectorLeft": "This is the only way into your vault. Add another before removing it.",
-      "onlyBiometricProtectorLeft": "Touch ID cannot be the only way into your vault. Add a password or a passkey before removing this one."
+      "onlyBiometricProtectorLeft": "Touch ID cannot be the only way into your vault. Add a password or a passkey before removing this one.",
+      "recommended": "Recommended",
+      "ways_zero": "No way in yet",
+      "ways_one": "One way into your vault",
+      "ways_other": "{{count}} ways into your vault",
+      "readyTitle": "Your keys are protected",
+      "readySubtitle": "Any one of these opens your vault, so you can lose one and still get in.",
+      "paperBotsRun": "Paper bots keep running."
     }
   },
   "fullscreen": {

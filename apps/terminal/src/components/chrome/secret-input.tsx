@@ -20,12 +20,11 @@ export const FIELD = 'h-11 rounded-xl px-3.5 text-[15px] md:text-[15px]'
  */
 export function SecretInput({
   className,
+  eyeClassName,
   ...props
-}: Omit<ComponentProps<typeof Input>, 'type'>) {
-  const { t } = useTranslation()
+}: Omit<ComponentProps<typeof Input>, 'type'> & { eyeClassName?: string }) {
   const [shown, setShown] = useState(false)
   const open = shown && !props.disabled
-  const Icon = open ? Eye : EyeClosed
 
   return (
     <div className="relative">
@@ -37,15 +36,39 @@ export function SecretInput({
         type={open ? 'text' : 'password'}
         className={cn(FIELD, 'pr-12', open && 'font-mono', className)}
       />
-      <button
-        type="button"
-        onClick={() => setShown((was) => !was)}
-        aria-pressed={open}
-        aria-label={t(open ? 'common.hideSecret' : 'common.showSecret')}
-        className="absolute inset-y-0 right-1 flex w-10 cursor-pointer items-center justify-center rounded-chip text-muted-foreground transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Icon className="size-[18px]" aria-hidden />
-      </button>
+      <SecretEye
+        open={open}
+        onToggle={() => setShown((was) => !was)}
+        className={cn('absolute inset-y-0 right-1 w-10', eyeClassName)}
+      />
     </div>
+  )
+}
+
+/** The eye that shows a secret, and hides it again. */
+export function SecretEye({
+  open,
+  onToggle,
+  className,
+}: {
+  open: boolean
+  onToggle: () => void
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const Icon = open ? Eye : EyeClosed
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={open}
+      aria-label={t(open ? 'common.hideSecret' : 'common.showSecret')}
+      className={cn(
+        'flex cursor-pointer items-center justify-center rounded-chip text-muted-foreground transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+        className,
+      )}
+    >
+      <Icon className="size-[18px]" aria-hidden />
+    </button>
   )
 }

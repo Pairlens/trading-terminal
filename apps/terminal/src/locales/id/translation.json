@@ -5601,7 +5601,6 @@
       "orderCancelled": "Order dibatalkan. Terminal sedang terkunci.",
       "reason": {
         "startup": "Masukkan kata sandimu untuk lanjut.",
-        "idle": "Terkunci setelah beberapa saat tanpa aktivitas.",
         "periodic": "Terkunci sesuai jadwal.",
         "wake": "Terkunci saat komputer tidur.",
         "manual": "Kamu mengunci terminal.",

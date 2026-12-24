@@ -5601,7 +5601,6 @@
       "orderCancelled": "Đã huỷ lệnh. Terminal đang bị khoá.",
       "reason": {
         "startup": "Nhập mật khẩu để tiếp tục.",
-        "idle": "Đã khoá sau một lúc không hoạt động.",
         "periodic": "Đã khoá theo lịch.",
         "wake": "Đã khoá khi máy tính ngủ.",
         "manual": "Bạn đã khoá terminal.",

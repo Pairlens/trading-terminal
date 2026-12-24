@@ -5601,7 +5601,6 @@
       "orderCancelled": "Ordre annulé. Le terminal est verrouillé.",
       "reason": {
         "startup": "Saisis ton mot de passe pour continuer.",
-        "idle": "Verrouillé après un moment d'inactivité.",
         "periodic": "Verrouillé comme prévu.",
         "wake": "Verrouillé pendant la veille de l'ordinateur.",
         "manual": "Tu as verrouillé le terminal.",

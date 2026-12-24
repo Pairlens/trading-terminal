@@ -75,6 +75,7 @@ import {
 } from '@/stores/credentials-store'
 import { useWalletsStore } from '@/stores/wallets-store'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
+import { challengeOrder } from '@/lib/security/challenge-order'
 import { requireUnlockForTrade } from '@/lib/security/lock-store'
 import {
   VaultSealedError,
@@ -1879,7 +1880,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       // "your order was cancelled" is the wrong explanation for it — let the
       // guarded path below throw the sealed error, which says what to do.
       if (!isVaultEnrolled() || isVaultUnlocked()) {
-        const allowed = await requireUnlockForTrade()
+        const allowed = await requireUnlockForTrade(challengeOrder(params))
         if (!allowed) {
           throw new Error(i18n.t('security.lock.orderCancelled'))
         }

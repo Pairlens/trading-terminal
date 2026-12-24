@@ -3,7 +3,7 @@
 'use client'
 
 import * as React from 'react'
-import { Fingerprint } from 'lucide-react'
+import { FingerprintPattern } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -11,8 +11,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
 
@@ -54,22 +52,31 @@ export function VaultPasskeyNudgeDialog({
   return (
     <>
       <Dialog open={open && !enrollOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/20 ring-inset">
-              <Fingerprint className="size-5" />
-            </div>
-            <DialogTitle className="pt-1">
-              {t('security.vault.passkeyNudgeTitle')}
-            </DialogTitle>
-            <DialogDescription>
-              {t('security.vault.passkeyNudgeBody', { venue: venueLabel })}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent
+          showCloseButton={false}
+          className="block rounded-[24px] bg-field-iris p-6 text-ink sm:max-w-[460px]"
+        >
+          <FingerprintPattern className="size-12" aria-hidden />
+          <DialogTitle className="mt-7 text-[36px] leading-[0.92] font-bold tracking-[-0.06em] text-balance">
+            {t('security.vault.passkeyNudgeTitle')}
+          </DialogTitle>
+          <DialogDescription className="mt-3 text-[15px] leading-[1.42] font-medium text-ink">
+            {t('security.vault.passkeyNudgeBody', { venue: venueLabel })}
+          </DialogDescription>
 
-          <DialogFooter>
+          <div className="mt-6 flex flex-wrap gap-1.5">
+            <Button
+              className="h-[46px] rounded-[13px] bg-ink px-[18px] text-[15px] text-cream hover:bg-ink/90"
+              onClick={() => {
+                track('security_passkey_nudge', { action: 'accepted' })
+                setEnrollOpen(true)
+              }}
+            >
+              {t('security.vault.passkeyNudgeAction')}
+            </Button>
             <Button
               variant="ghost"
+              className="h-[46px] rounded-[13px] px-[18px] text-[15px] text-ink hover:bg-ink/10 hover:text-ink"
               onClick={() => {
                 track('security_passkey_nudge', { action: 'dismissed' })
                 onOpenChange(false)
@@ -77,16 +84,7 @@ export function VaultPasskeyNudgeDialog({
             >
               {t('security.vault.passkeyNudgeDismiss')}
             </Button>
-            <Button
-              onClick={() => {
-                track('security_passkey_nudge', { action: 'accepted' })
-                setEnrollOpen(true)
-              }}
-            >
-              <Fingerprint className="size-4" />
-              {t('security.vault.passkeyNudgeAction')}
-            </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 

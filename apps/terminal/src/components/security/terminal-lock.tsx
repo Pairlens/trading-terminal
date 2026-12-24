@@ -3,7 +3,7 @@
 'use client'
 
 import * as React from 'react'
-import { Fingerprint, LockKeyhole, ScanFace, ShieldAlert } from 'lucide-react'
+import { CircleAlert, FingerprintPattern, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@pairlens/ui/components/ui/alert-dialog'
+import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Dialog,
@@ -26,8 +27,17 @@ import { Input } from '@pairlens/ui/components/ui/input'
 import { Label } from '@pairlens/ui/components/ui/label'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
+import { DoorButton } from './door-button'
+import { Keyhole } from './keyhole'
 import { useBlockedSeconds } from './use-lock-attempts'
 import { useLockBiometric } from './use-lock-biometric'
+import type { ChallengeOrder } from '@/lib/security/challenge-order'
+import type { LockReason } from '@/lib/security/lock-config'
+import { SecretEye, SecretInput } from '@/components/chrome/secret-input'
+import { EntryMark } from '@/components/entry/entry-mark'
+import { shouldAutoFocusFields } from '@/components/sign-in-focus'
+import { throughKeyhole } from '@/lib/motion/through-keyhole'
+import { shake } from '@/lib/motion/travel'
 import {
   cancelTradeChallenge,
   getLockState,
@@ -35,9 +45,11 @@ import {
   unlockNow,
   useLockState,
 } from '@/lib/security/lock-store'
-import { setLockEnabled } from '@/lib/security/lock-config'
+import { getLockConfig, setLockEnabled } from '@/lib/security/lock-config'
 import { useVaultState } from '@/lib/security/vault/vault-session'
 import { track } from '@/lib/analytics-events'
+
+import '@/components/entry/entry.css'
 
 /** The literal a user types to confirm the destructive reset. Not localized
  * on purpose — a fixed token is unambiguous in every language. */
@@ -73,7 +85,9 @@ export function TerminalLock() {
   }, [state.mode])
 
   if (state.mode === 'unlocked') return null
-  if (state.mode === 'challenge') return <TradeChallengeDialog />
+  if (state.mode === 'challenge') {
+    return <TradeChallengeDialog order={state.order} />
+  }
   return <LockOverlay reason={state.reason} />
 }
 
@@ -98,16 +112,44 @@ type VerifyState =
    */
   | 'biometric-failed'
 
+/** Why it did not open. Nothing to say while it is still untried. */
+function useTrouble(status: VerifyState, blockedSeconds: number) {
+  const { t } = useTranslation()
+  if (blockedSeconds > 0) {
+    return t('security.lock.tooManyAttempts', { seconds: blockedSeconds })
+  }
+  if (status === 'wrong') return t('security.lock.wrongPassword')
+  if (status === 'unavailable') return t('security.lock.keychainUnavailable')
+  if (status === 'biometric-invalidated') {
+    return t('security.vault.biometricInvalidated')
+  }
+  if (status === 'biometric-failed') return t('security.lock.biometricFailed')
+  return null
+}
+
 // ── Full-screen lock ─────────────────────────────────────────────────
 
-function LockOverlay({ reason }: { reason: string }) {
+/** A way in that is not the password, in the order they are offered. */
+type Door = { id: string; label: string; open: () => void; dead?: boolean }
+
+function LockOverlay({ reason }: { reason: LockReason }) {
   const { t } = useTranslation()
   const [password, setPassword] = React.useState('')
   const [status, setStatus] = React.useState<VerifyState>('idle')
+  const [trying, setTrying] = React.useState<'password' | 'door'>('password')
   const [resetOpen, setResetOpen] = React.useState(false)
+  const [shown, setShown] = React.useState(false)
   const blockedSeconds = useBlockedSeconds()
   const vault = useVaultState()
   const { enrolled: biometricEnrolled } = useLockBiometric()
+  const page = React.useRef<HTMLDivElement | null>(null)
+  const keyhole = React.useRef<SVGSVGElement>(null)
+  const field = React.useRef<HTMLInputElement>(null)
+  const firstDoor = React.useRef<HTMLButtonElement>(null)
+  /** Somebody pressed "lock" a moment ago and is watching it close. */
+  const [closing] = React.useState(
+    () => reason === 'manual' || reason === 'hard',
+  )
 
   /**
    * Offered only when the vault has nothing better. A vault passkey or Touch ID
@@ -127,7 +169,22 @@ function LockOverlay({ reason }: { reason: string }) {
   // the 8s watchdog fired.
   React.useLayoutEffect(() => {
     dismissPrePaintShield()
+    // Whatever opened it, this window or another one, the lock leaves through
+    // its keyhole. Asked of the store because development mounts twice.
+    return () => {
+      if (page.current && getLockState().mode !== 'locked') {
+        // With the box that measures it, or the picture forgets that it was
+        // drawn for a phone.
+        const stage = page.current.closest<HTMLElement>('.entry-stage')
+        if (stage) throughKeyhole(stage)
+      }
+    }
   }, [])
+
+  const refused = (why: VerifyState) => {
+    setStatus(why)
+    shake(keyhole.current)
+  }
 
   /**
    * The non-password doors. WebAuthn user verification and a Touch ID gesture
@@ -136,6 +193,7 @@ function LockOverlay({ reason }: { reason: string }) {
    */
   const unlockWithProtector = async (kind: 'passkey' | 'biometric') => {
     if (status === 'checking' || blockedSeconds > 0) return
+    setTrying('door')
     setStatus('checking')
     try {
       const { unlockVault } =
@@ -164,10 +222,10 @@ function LockOverlay({ reason }: { reason: string }) {
       // The protector is dead rather than refused. Saying "wrong" here sends
       // someone who did nothing wrong toward the destructive reset.
       if (err instanceof VaultProtectorError && err.kind === 'invalidated') {
-        setStatus('biometric-invalidated')
+        refused('biometric-invalidated')
         return
       }
-      setStatus('wrong')
+      refused('wrong')
     }
   }
 
@@ -178,6 +236,7 @@ function LockOverlay({ reason }: { reason: string }) {
    */
   const unlockWithFace = async () => {
     if (status === 'checking' || blockedSeconds > 0) return
+    setTrying('door')
     setStatus('checking')
     try {
       const { refreshLockBiometric, verifyLockBiometric } =
@@ -204,19 +263,20 @@ function LockOverlay({ reason }: { reason: string }) {
         void refreshLockBiometric()
         return
       }
-      setStatus('biometric-failed')
+      refused('biometric-failed')
     } catch {
       // `verifyLockBiometric` swallows its own failures, so this is the chunk
       // load. Leaving `checking` set would wedge the overlay: the biometric
       // button AND the password submit are both disabled by it, and the only
       // way out would be a reload.
-      setStatus('biometric-failed')
+      refused('biometric-failed')
     }
   }
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (status === 'checking' || blockedSeconds > 0 || !password) return
+    setTrying('password')
     setStatus('checking')
     try {
       // PBKDF2, the vault unwrap and the reset routine are all pulled on
@@ -247,12 +307,74 @@ function LockOverlay({ reason }: { reason: string }) {
       }
       // The attempt is already counted — `attemptLockUnlock` owns that, since
       // the two paths behind it count differently.
-      setStatus('wrong')
+      refused('wrong')
     } catch {
       // The keychain BACKEND failed (locked login keychain, D-Bus down).
       // Distinct from 'missing': stay locked and offer a retry.
-      setStatus('unavailable')
+      refused('unavailable')
     }
+  }
+
+  const busy = status === 'checking'
+  const shut = busy || blockedSeconds > 0
+  const trouble = useTrouble(status, blockedSeconds)
+
+  // Offered only when the protector is actually enrolled: the record is what
+  // knows, and a button that cannot raise a prompt is worse than no button.
+  const doors: Array<Door> = []
+  if (vault.hasBiometric) {
+    doors.push({
+      id: 'biometric',
+      label: t('security.vault.unlockWithBiometric'),
+      open: () => void unlockWithProtector('biometric'),
+      // Once it is dead, keep it dead: re-prompting only produces the same
+      // failure and reads as a flaky sensor.
+      dead: status === 'biometric-invalidated',
+    })
+  }
+  if (vault.hasPasskey) {
+    doors.push({
+      id: 'passkey',
+      label: t('security.vault.unlockWithPasskey'),
+      open: () => void unlockWithProtector('passkey'),
+    })
+  }
+  if (showLockBiometric) {
+    doors.push({
+      id: 'lock-biometric',
+      label: t('security.lock.biometricUnlock'),
+      open: () => void unlockWithFace(),
+    })
+  }
+  const [mainDoor, ...otherDoors] = doors
+
+  // The record of a face or a fingerprint is read a moment after the lock is
+  // up. Nobody typed yet, so the way in that just appeared takes the focus.
+  const hasDoor = Boolean(mainDoor)
+  React.useEffect(() => {
+    if (!hasDoor || document.activeElement !== field.current) return
+    if (!field.current?.value) firstDoor.current?.focus()
+  }, [hasDoor])
+
+  const why =
+    reason === 'idle'
+      ? t('security.lock.reason.idle', {
+          count: getLockConfig().triggers.onIdle.minutes,
+        })
+      : reason === 'startup' && mainDoor
+        ? t('security.lock.subtitleAnyWay')
+        : t(`security.lock.reason.${reason}`, {
+            defaultValue: t('security.lock.subtitle'),
+          })
+
+  /** Somebody who types on the first door meant the password. */
+  const typeAnywhere = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const { key, ctrlKey, metaKey, altKey, target, currentTarget } = event
+    if (ctrlKey || metaKey || altKey || key.length !== 1 || key === ' ') return
+    // The reset question is drawn elsewhere, but its keys arrive here too.
+    if (!currentTarget.contains(target as Node)) return
+    if (target instanceof HTMLInputElement) return
+    field.current?.focus()
   }
 
   return (
@@ -261,156 +383,161 @@ function LockOverlay({ reason }: { reason: string }) {
     <Dialog open onOpenChange={() => undefined}>
       <DialogContent
         showCloseButton={false}
+        // Never the field on a phone, nor when there is a door above it:
+        // focusing that pops the keyboard over the button people came for.
+        initialFocus={
+          mainDoor
+            ? firstDoor
+            : shouldAutoFocusFields((query) => window.matchMedia(query))
+              ? field
+              : page
+        }
+        onKeyDown={typeAnywhere}
         // Opaque and full-bleed on purpose: the terminal is fully rendered
-        // behind this, and balances must not be legible through a blur.
-        className="bg-background inset-0 top-0 left-0 h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 items-center justify-center rounded-none p-0 ring-0 sm:max-w-none"
+        // behind this, and balances must not be legible through a blur, nor
+        // through a fade while it arrives.
+        className="entry-stage inset-0 top-0 left-0 block h-full max-h-none w-full max-w-none translate-x-0 translate-y-0 animate-none! rounded-none bg-background p-0 shadow-none ring-0 sm:max-w-none"
       >
-        <div className="flex h-full w-full flex-col items-center justify-center px-6">
-          <div className="w-full max-w-sm">
-            <div className="flex items-center gap-2">
-              <LockKeyhole className="size-4 text-muted-foreground" />
-              <span className="font-display text-lg font-semibold tracking-[-0.01em] text-foreground">
-                Pairlens
-              </span>
-            </div>
+        <div
+          ref={(node) => {
+            if (node) page.current = node
+          }}
+          tabIndex={-1}
+          className="absolute inset-0 overflow-hidden bg-background text-foreground outline-none"
+        >
+          <EntryMark className="absolute top-[calc(var(--u)*36)] left-[calc(var(--u)*52)] w-[calc(var(--u)*134)] @max-[640px]/entry:hidden" />
+          <Keyhole
+            ref={keyhole}
+            className={cn(
+              'absolute top-1/2 right-[calc(var(--u)*120)] h-[calc(var(--u)*720)] w-[calc(var(--u)*460)] -translate-y-1/2',
+              '@max-[640px]/entry:top-[calc(var(--u)*58)] @max-[640px]/entry:right-auto @max-[640px]/entry:left-1/2 @max-[640px]/entry:h-[calc(var(--u)*313)] @max-[640px]/entry:w-[calc(var(--u)*200)] @max-[640px]/entry:-translate-x-1/2 @max-[640px]/entry:translate-y-0',
+              closing && 'entry-shut',
+            )}
+          />
 
-            <DialogTitle className="mt-6 font-display text-2xl font-semibold tracking-[-0.02em]">
+          <div
+            data-leaves=""
+            className={cn(
+              'absolute bottom-[calc(var(--u)*52)] left-[calc(var(--u)*52)] w-[calc(var(--u)*600)]',
+              '@max-[640px]/entry:inset-x-[calc(var(--u)*18)] @max-[640px]/entry:bottom-[calc(var(--u)*14+env(safe-area-inset-bottom))] @max-[640px]/entry:w-auto',
+              'entry-rise',
+            )}
+          >
+            <DialogTitle className="-ml-[0.05em] font-display text-[calc(var(--u)*138)] leading-[0.84] font-bold tracking-[-0.08em] @max-[640px]/entry:text-[calc(var(--u)*82)]">
               {t('security.lock.title')}
             </DialogTitle>
-            <DialogDescription className="mt-1.5">
-              {t(`security.lock.reason.${reason}`, {
-                defaultValue: t('security.lock.subtitle'),
-              })}
+            <DialogDescription className="mt-[calc(var(--u)*22)] text-[calc(var(--u)*19)] font-medium text-quiet @max-[640px]/entry:mt-[calc(var(--u)*15)] @max-[640px]/entry:text-[calc(var(--u)*16.5)]">
+              {why}
             </DialogDescription>
 
             {/* Above the password field, not below it: on a phone this is the
-                way in, and a button under an autofocused input sits behind the
+                way in, and a button under a focused field sits behind the
                 software keyboard. */}
-            {showLockBiometric && (
-              <Button
-                className="mt-6 w-full"
-                disabled={status === 'checking' || blockedSeconds > 0}
-                onClick={() => void unlockWithFace()}
-              >
-                {status === 'checking' ? (
-                  <Spinner />
-                ) : (
-                  <ScanFace className="size-4" />
-                )}
-                {t('security.lock.biometricUnlock')}
-              </Button>
+            {mainDoor && (
+              <>
+                <DoorButton
+                  ref={firstDoor}
+                  reading={busy && trying === 'door'}
+                  disabled={shut || mainDoor.dead}
+                  onClick={mainDoor.open}
+                  className="mt-[calc(var(--u)*28)] h-[calc(var(--u)*84)] gap-[calc(var(--u)*15)] rounded-[calc(var(--u)*20)] text-[calc(var(--u)*25)] @max-[640px]/entry:mt-[calc(var(--u)*20)] @max-[640px]/entry:h-[calc(var(--u)*70)] @max-[640px]/entry:text-[calc(var(--u)*21.5)] [&>svg]:size-[calc(var(--u)*36)]"
+                >
+                  {mainDoor.label}
+                </DoorButton>
+                <p className="mx-0.5 mt-[calc(var(--u)*22)] mb-[calc(var(--u)*10)] text-[calc(var(--u)*15)] font-medium text-quiet @max-[640px]/entry:mt-[calc(var(--u)*15)] @max-[640px]/entry:mb-[calc(var(--u)*8)]">
+                  {t('security.lock.orPassword')}
+                </p>
+              </>
             )}
 
             <form
-              className={
-                showLockBiometric ? 'mt-3 space-y-3' : 'mt-6 space-y-3'
-              }
               onSubmit={submit}
+              className={cn(
+                'flex items-center bg-card outline-ring focus-within:outline-2',
+                mainDoor
+                  ? 'h-[calc(var(--u)*62)] rounded-[calc(var(--u)*20)] pr-[calc(var(--u)*8)] @max-[640px]/entry:h-[calc(var(--u)*58)]'
+                  : 'mt-[calc(var(--u)*26)] h-[calc(var(--u)*72)] rounded-[calc(var(--u)*20)] pr-[calc(var(--u)*8)] @max-[640px]/entry:mt-[calc(var(--u)*20)] @max-[640px]/entry:h-[calc(var(--u)*68)]',
+              )}
             >
               <Label htmlFor="pairlens-lock-password" className="sr-only">
                 {t('security.lock.passwordLabel')}
               </Label>
-              <Input
-                // Not with biometrics enrolled: focusing this pops the phone's
-                // keyboard over the button the user actually came for.
-                autoFocus={!showLockBiometric}
+              <input
+                ref={field}
                 id="pairlens-lock-password"
-                type="password"
+                data-secret=""
+                type={shown && !busy ? 'text' : 'password'}
                 autoComplete="current-password"
+                spellCheck={false}
                 placeholder={t('security.lock.passwordLabel')}
                 value={password}
-                disabled={status === 'checking'}
+                // Not disabled: that would drop the focus, and a wrong
+                // password is corrected in place.
+                readOnly={busy}
+                aria-invalid={status === 'wrong'}
+                aria-describedby="pairlens-lock-trouble"
                 onChange={(event) => {
                   setPassword(event.target.value)
                   if (status === 'wrong') setStatus('idle')
                 }}
+                className={cn(
+                  'h-full min-w-0 flex-1 bg-transparent pl-[calc(var(--u)*24)] font-display font-semibold tracking-[0.02em] outline-none placeholder:tracking-[-0.04em] placeholder:text-quiet @max-[640px]/entry:pl-[calc(var(--u)*18)]',
+                  mainDoor
+                    ? 'text-[max(16px,calc(var(--u)*19))]'
+                    : 'text-[max(16px,calc(var(--u)*26))]',
+                )}
               />
-
-              {status === 'wrong' && blockedSeconds === 0 && (
-                <p className="text-destructive text-xs">
-                  {t('security.lock.wrongPassword')}
-                </p>
-              )}
-              {blockedSeconds > 0 && (
-                <p className="text-destructive text-xs">
-                  {t('security.lock.tooManyAttempts', {
-                    seconds: blockedSeconds,
-                  })}
-                </p>
-              )}
-              {status === 'unavailable' && (
-                <p className="text-destructive text-xs">
-                  {t('security.lock.keychainUnavailable')}
-                </p>
-              )}
-              {status === 'biometric-invalidated' && (
-                <p className="text-destructive text-xs">
-                  {t('security.vault.biometricInvalidated')}
-                </p>
-              )}
-              {status === 'biometric-failed' && (
-                <p className="text-destructive text-xs">
-                  {t('security.lock.biometricFailed')}
-                </p>
-              )}
-
-              <Button
+              <SecretEye
+                open={shown && !busy}
+                onToggle={() => setShown((was) => !was)}
+                className="mr-1.5 size-10 shrink-0"
+              />
+              <button
                 type="submit"
-                // Secondary once there is a biometric button above: two filled
-                // buttons stacked read as two equal choices, and they are not.
-                variant={showLockBiometric ? 'outline' : 'default'}
-                className="w-full"
-                disabled={
-                  status === 'checking' || blockedSeconds > 0 || !password
-                }
+                disabled={shut || !password}
+                className={cn(
+                  'flex shrink-0 cursor-pointer items-center gap-2 font-display font-semibold tracking-[-0.035em] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-[3px] disabled:cursor-default',
+                  mainDoor
+                    ? 'h-[calc(var(--u)*46)] rounded-[calc(var(--u)*12)] bg-raised px-[calc(var(--u)*20)] text-[calc(var(--u)*17)]'
+                    : 'h-[calc(var(--u)*56)] rounded-[calc(var(--u)*14)] bg-field-gold px-[calc(var(--u)*26)] text-[calc(var(--u)*20)] text-ink @max-[640px]/entry:h-[calc(var(--u)*54)] @max-[640px]/entry:px-[calc(var(--u)*20)]',
+                )}
               >
-                {status === 'checking' && <Spinner />}
-                {status === 'checking'
+                {busy && trying === 'password' && <Spinner />}
+                {busy && trying === 'password'
                   ? t('security.lock.unlocking')
                   : t('security.lock.unlock')}
-              </Button>
+              </button>
             </form>
 
-            {/* Offered only when the protector is actually enrolled — the
-                record is what knows, and a button that cannot raise a prompt
-                is worse than no button. */}
-            {vault.hasPasskey && (
-              <Button
-                variant="outline"
-                className="mt-2 w-full"
-                disabled={status === 'checking' || blockedSeconds > 0}
-                onClick={() => void unlockWithProtector('passkey')}
-              >
-                <Fingerprint className="size-4" />
-                {t('security.vault.unlockWithPasskey')}
-              </Button>
-            )}
-
-            {vault.hasBiometric && (
-              <Button
-                variant="outline"
-                className="mt-2 w-full"
-                disabled={
-                  status === 'checking' ||
-                  blockedSeconds > 0 ||
-                  // Once it is dead, keep it dead: re-prompting only produces
-                  // the same failure and reads as a flaky sensor.
-                  status === 'biometric-invalidated'
-                }
-                onClick={() => void unlockWithProtector('biometric')}
-              >
-                <ScanFace className="size-4" />
-                {t('security.vault.unlockWithBiometric')}
-              </Button>
-            )}
-
-            <button
-              type="button"
-              className="text-muted-foreground hover:text-foreground mt-4 text-xs underline underline-offset-4"
-              onClick={() => setResetOpen(true)}
+            <p
+              id="pairlens-lock-trouble"
+              role="status"
+              className="mt-[calc(var(--u)*12)] min-h-[calc(var(--u)*22)] text-[max(13px,calc(var(--u)*15))] leading-snug font-semibold text-destructive"
             >
-              {t('security.lock.forgot')}
-            </button>
+              {trouble}
+            </p>
+
+            <div className="mt-[calc(var(--u)*10)] -ml-3.5 flex flex-wrap items-center gap-1 @max-[640px]/entry:mt-1 @max-[640px]/entry:ml-0 @max-[640px]/entry:justify-center">
+              {otherDoors.map((door) => (
+                <button
+                  key={door.id}
+                  type="button"
+                  disabled={shut || door.dead}
+                  onClick={door.open}
+                  className={QUIET_DOOR}
+                >
+                  <FingerprintPattern className="size-[18px]" aria-hidden />
+                  {door.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={QUIET_DOOR}
+                onClick={() => setResetOpen(true)}
+              >
+                {t('security.lock.forgot')}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -419,6 +546,9 @@ function LockOverlay({ reason }: { reason: string }) {
     </Dialog>
   )
 }
+
+const QUIET_DOOR =
+  'flex h-11 cursor-pointer items-center gap-2 rounded-[13px] px-3.5 text-[15px] font-semibold outline-none transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50'
 
 // ── Forgotten password: erase this device ────────────────────────────
 
@@ -444,8 +574,8 @@ function ResetDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
-            <ShieldAlert className="text-destructive size-4" />
+          <AlertDialogTitle className="flex items-center gap-2 text-[22px]">
+            <ShieldAlert className="size-5 text-destructive" />
             {t('settings.security.resetConfirmTitle')}
           </AlertDialogTitle>
           <AlertDialogDescription>
@@ -454,13 +584,14 @@ function ResetDialog({
         </AlertDialogHeader>
 
         <div className="space-y-2">
-          <Label htmlFor="pairlens-lock-reset-phrase" className="text-xs">
+          <Label htmlFor="pairlens-lock-reset-phrase">
             {t('settings.security.resetConfirmPhrase', {
               phrase: RESET_PHRASE,
             })}
           </Label>
           <Input
             id="pairlens-lock-reset-phrase"
+            className="h-10 font-mono"
             value={phrase}
             autoComplete="off"
             onChange={(event) => setPhrase(event.target.value)}
@@ -493,10 +624,11 @@ function ResetDialog({
  * A normal small modal, not the full-screen lock: gating one order should
  * not tear the whole UI down.
  */
-function TradeChallengeDialog() {
+function TradeChallengeDialog({ order }: { order?: ChallengeOrder }) {
   const { t } = useTranslation()
   const [password, setPassword] = React.useState('')
   const [status, setStatus] = React.useState<VerifyState>('idle')
+  const [trying, setTrying] = React.useState<'password' | 'door'>('password')
   const { enrolled: biometricEnrolled } = useLockBiometric()
 
   /**
@@ -506,6 +638,7 @@ function TradeChallengeDialog() {
    */
   const confirmWithFace = async () => {
     if (status === 'checking') return
+    setTrying('door')
     setStatus('checking')
     try {
       const { refreshLockBiometric, verifyLockBiometric } =
@@ -538,6 +671,7 @@ function TradeChallengeDialog() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (status === 'checking' || !password) return
+    setTrying('password')
     setStatus('checking')
     try {
       const { attemptLockUnlock } = await import('@/lib/security/lock-unlock')
@@ -559,6 +693,9 @@ function TradeChallengeDialog() {
     }
   }
 
+  const busy = status === 'checking'
+  const trouble = useTrouble(status, 0)
+
   return (
     <Dialog
       open
@@ -566,75 +703,100 @@ function TradeChallengeDialog() {
         if (!next) cancelTradeChallenge()
       }}
     >
-      <DialogContent showCloseButton={false} className="sm:max-w-sm">
-        <DialogTitle>{t('security.challenge.title')}</DialogTitle>
-        <DialogDescription>
+      <DialogContent
+        showCloseButton={false}
+        className="gap-0 rounded-[24px] p-6 sm:max-w-[440px]"
+      >
+        <DialogTitle className="text-[32px] leading-[0.95] font-bold tracking-[-0.055em]">
+          {t('security.challenge.title')}
+        </DialogTitle>
+        <DialogDescription className="mt-2.5 text-[15px] leading-snug">
           {t('security.challenge.description')}
         </DialogDescription>
 
+        {order && <AskedOrder order={order} />}
+
         {biometricEnrolled && (
           <Button
-            className="w-full"
-            disabled={status === 'checking'}
+            variant="secondary"
+            size="lg"
+            className="mt-4 w-full"
+            disabled={busy}
             onClick={() => void confirmWithFace()}
           >
-            {status === 'checking' ? (
+            {busy && trying === 'door' ? (
               <Spinner />
             ) : (
-              <ScanFace className="size-4" />
+              <FingerprintPattern className="size-[18px]" />
             )}
             {t('security.lock.biometricConfirm')}
           </Button>
         )}
 
-        <form className="space-y-3" onSubmit={submit}>
-          <Label htmlFor="pairlens-challenge-password" className="sr-only">
+        <form className="mt-4" onSubmit={submit}>
+          <Label htmlFor="pairlens-challenge-password">
             {t('security.lock.passwordLabel')}
           </Label>
-          <Input
-            autoFocus={!biometricEnrolled}
-            id="pairlens-challenge-password"
-            type="password"
-            autoComplete="current-password"
-            placeholder={t('security.lock.passwordLabel')}
-            value={password}
-            disabled={status === 'checking'}
-            onChange={(event) => {
-              setPassword(event.target.value)
-              if (status === 'wrong') setStatus('idle')
-            }}
-          />
-          {status === 'wrong' && (
-            <p className="text-destructive text-xs">
-              {t('security.lock.wrongPassword')}
+          <div className="mt-1.5">
+            <SecretInput
+              autoFocus={!biometricEnrolled}
+              id="pairlens-challenge-password"
+              autoComplete="current-password"
+              value={password}
+              disabled={busy}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                if (status === 'wrong') setStatus('idle')
+              }}
+            />
+          </div>
+          {trouble && (
+            <p
+              role="status"
+              className="mt-2 flex items-start gap-1.5 text-[13px] font-medium text-destructive"
+            >
+              <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              {trouble}
             </p>
           )}
-          {status === 'unavailable' && (
-            <p className="text-destructive text-xs">
-              {t('security.lock.keychainUnavailable')}
-            </p>
-          )}
-          {status === 'biometric-failed' && (
-            <p className="text-destructive text-xs">
-              {t('security.lock.biometricFailed')}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
+          <div className="mt-5 flex gap-2">
+            <Button type="submit" size="lg" disabled={busy || !password}>
+              {busy && trying === 'password' && <Spinner />}
+              {t('security.challenge.confirm')}
+            </Button>
             <Button
               type="button"
-              variant="outline"
-              disabled={status === 'checking'}
+              variant="secondary"
+              size="lg"
+              disabled={busy}
               onClick={() => cancelTradeChallenge()}
             >
               {t('security.challenge.cancel')}
-            </Button>
-            <Button type="submit" disabled={status === 'checking' || !password}>
-              {status === 'checking' && <Spinner />}
-              {t('security.challenge.confirm')}
             </Button>
           </div>
         </form>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** The order that waits for the answer. */
+function AskedOrder({ order }: { order: ChallengeOrder }) {
+  const { t, i18n } = useTranslation()
+  // To the last digit: this is the number that is being confirmed.
+  const amount = new Intl.NumberFormat(i18n.language, {
+    maximumFractionDigits: 10,
+  })
+  return (
+    <div className="mt-[18px] flex items-center gap-3 rounded-[14px] bg-card px-3.5 py-3 text-[15px] font-semibold">
+      <span className="min-w-0 truncate">
+        {t(`terminal.trade.${order.side}`)} {order.pair}
+      </span>
+      {order.amount && (
+        <span className="ml-auto shrink-0 font-mono text-sm font-medium">
+          {amount.format(order.amount.value)} {order.amount.unit}
+        </span>
+      )}
+    </div>
   )
 }

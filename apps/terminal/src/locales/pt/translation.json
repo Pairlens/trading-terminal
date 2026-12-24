@@ -5601,7 +5601,6 @@
       "orderCancelled": "Ordem cancelada. O terminal está bloqueado.",
       "reason": {
         "startup": "Introduz a tua palavra-passe para continuar.",
-        "idle": "Bloqueado após um período de inatividade.",
         "periodic": "Bloqueado conforme agendado.",
         "wake": "Bloqueado enquanto o computador esteve suspenso.",
         "manual": "Bloqueaste o terminal.",

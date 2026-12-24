@@ -5715,7 +5715,6 @@
       "orderCancelled": "Zlecenie anulowane. Terminal jest zablokowany.",
       "reason": {
         "startup": "Podaj hasło, aby kontynuować.",
-        "idle": "Zablokowano po okresie bezczynności.",
         "periodic": "Zablokowano zgodnie z harmonogramem.",
         "wake": "Zablokowano, gdy komputer spał.",
         "manual": "Terminal został zablokowany przez ciebie.",
