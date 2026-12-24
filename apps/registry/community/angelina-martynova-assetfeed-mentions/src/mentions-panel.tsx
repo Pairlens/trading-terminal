@@ -32,11 +32,12 @@ import {
 import {
   ASSET_CLASSES,
   DAY_CHOICES,
+  defaultClass,
   fetchSeries,
   identifierFor,
   readKey,
 } from './assetfeed'
-import { chartPoints, mergeRows, summarize } from './rows'
+import { chartPoints, lastDays, mergeRows, summarize } from './rows'
 import type { AssetClass, Outcome } from './assetfeed'
 
 const DAY_OPTIONS = DAY_CHOICES.map((d) => ({
@@ -44,7 +45,8 @@ const DAY_OPTIONS = DAY_CHOICES.map((d) => ({
   label: `${d}d`,
 }))
 
-const API_PAGE = 'https://assetfeed.com/market-data/api'
+const API_PAGE =
+  'https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=trading-terminal'
 
 /** The most an error banner can carry. */
 const BANNER_MAX = 240
@@ -75,20 +77,26 @@ export function MentionsPanel() {
   const apiKey = readKey(config.apiKey)
 
   const [days, setDays] = useState('7')
-  const [assetClass, setAssetClass] = useState<AssetClass>('crypto')
+  // A class picked by hand holds for that pair; the next pair starts afresh.
+  const [picked, setPicked] = useState<{ pair: string; value: AssetClass }>()
+  const pairId = pair ? `${pair.venue}:${pair.key}` : ''
+  const assetClass =
+    picked?.pair === pairId ? picked.value : defaultClass(pair?.venue ?? '')
 
-  const identifier = pair ? identifierFor(pair.base, assetClass) : null
-  const request = `${assetClass}:${identifier ?? ''}:${days}`
+  const identifier = pair
+    ? identifierFor(pair.base, assetClass, pair.quote)
+    : null
+  const request = `${assetClass}:${identifier ?? ''}`
 
   const loaded = useAsync<Loaded | null>(async () => {
     if (!apiKey || !identifier) return null
-    const base = { assetClass, identifier, days: Number(days) }
+    const base = { assetClass, identifier }
     const [mentions, index] = await Promise.all([
       fetchSeries(apiKey, { ...base, kind: 'mentions' }),
       fetchSeries(apiKey, { ...base, kind: 'index' }),
     ])
     return { request, mentions, index }
-  }, [apiKey, assetClass, identifier, days])
+  }, [apiKey, assetClass, identifier])
 
   const whole = useMemo(
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
@@ -122,11 +130,22 @@ export function MentionsPanel() {
     )
   }
 
+  if (!identifier) {
+    return (
+      <Empty
+        title="No ticker for this pair"
+        description="This pair is named by a contract address, so nothing is sent to AssetFeed."
+      />
+    )
+  }
+
   const data =
     loaded.value && loaded.value.request === request ? loaded.value : null
   const mentionsSeries = data?.mentions.ok ? data.mentions.series : null
   const indexSeries = data?.index.ok ? data.index.series : null
-  const rows = data ? mergeRows(mentionsSeries, indexSeries) : []
+  const rows = data
+    ? lastDays(mergeRows(mentionsSeries, indexSeries), Number(days))
+    : []
   const summary = summarize(rows)
   const errors = data ? failures(data) : []
   const matched = mentionsSeries ?? indexSeries
@@ -149,7 +168,7 @@ export function MentionsPanel() {
           options={ASSET_CLASSES}
           value={assetClass}
           onChange={(v) => {
-            if (isClass(v)) setAssetClass(v)
+            if (isClass(v)) setPicked({ pair: pairId, value: v })
           }}
         />
       </Line>
@@ -199,6 +218,10 @@ export function MentionsPanel() {
               hint={`${summary.daysWithoutIndex} days without`}
             />
           </Grid>
+
+          {summary.latestCountedDate && (
+            <Footnote>{`Mentions counted up to ${summary.latestCountedDate}`}</Footnote>
+          )}
 
           {mentionsSeries && (
             <Chart

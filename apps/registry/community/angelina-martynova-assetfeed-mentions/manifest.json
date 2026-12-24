@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "author": "AssetFeed",
   "description": "Daily counts of posts about the pair you are looking at, and a 0 to 100 sentiment index, from the AssetFeed API",
-  "homepage": "https://assetfeed.com/market-data/api",
+  "homepage": "https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=trading-terminal",
   "icon": "MessagesSquare",
   "capabilities": [],
   "config": {
