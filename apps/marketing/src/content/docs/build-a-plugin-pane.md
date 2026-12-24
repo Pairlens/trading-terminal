@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 4
 eyebrow: For builders
-updated: 16 DEC 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
@@ -99,6 +99,9 @@ export function createPlugin() {
 (up to 500 rows), `Chart` (bars, line or area, up to 1,000 points),
 `Sparkline`, `Button`, `SegmentedControl`, `Select`, `Switch`, `TextField`,
 `Empty`, `ErrorBanner`, `Skeleton`, `Spinner`, `Link` and `PairLink`.
+A `null` in a `Chart` or a `Sparkline` is a missing value: a line breaks there
+instead of joining its neighbours. A `Stat`'s `hint` shows on hover only, so
+keep anything the reader needs in visible text.
 
 **Hooks.** `usePanePair`, `useThemeMode`, `useLocale`, `usePluginConfig`,
 `useActions` and `useAsync`, plus the usual `useState`, `useEffect` and

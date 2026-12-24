@@ -1786,27 +1786,12 @@ async function runUpdateCheck(manager: PluginManager): Promise<void> {
   const loader = new PluginModuleLoader(registryUrl)
 
   const installed = manager.getInstalledPlugins()
-  const foundUpdates: Array<PluginUpdateInfo> = []
-
-  for (const plugin of installed) {
-    const update = await loader.checkForUpdate(
-      plugin.manifest.id,
-      plugin.manifest.version,
-    )
-    if (update) {
-      foundUpdates.push({
-        pluginId: plugin.manifest.id,
-        currentVersion: update.currentVersion,
-        latestVersion: update.latestVersion,
-        moduleUrl: update.moduleUrl,
-        moduleHash: update.moduleHash,
-        styleUrl: update.styleUrl,
-        styleHash: update.styleHash,
-        signature: update.signature,
-        publisherKeyId: update.publisherKeyId,
-      })
-    }
-  }
+  const foundUpdates: Array<PluginUpdateInfo> = await loader.checkForUpdates(
+    installed.map(({ manifest }) => ({
+      id: manifest.id,
+      version: manifest.version,
+    })),
+  )
 
   if (foundUpdates.length === 0) return
 

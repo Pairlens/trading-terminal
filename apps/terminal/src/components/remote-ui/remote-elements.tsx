@@ -29,6 +29,7 @@ import {
 import { cn } from '@pairlens/ui/lib/utils'
 import { CircleAlert, ExternalLink, Inbox } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { linePaths } from './line-paths'
 import type { ReactNode } from 'react'
 
 import type {
@@ -701,29 +702,18 @@ function LinePath({
   area: boolean
   height: number
 }) {
-  let d = ''
-  let first = -1
-  let last = -1
-  values.forEach((v, i) => {
-    if (v === null) return
-    d += `${first === -1 ? 'M' : 'L'}${x(i).toFixed(2)},${y(v).toFixed(2)}`
-    if (first === -1) first = i
-    last = i
-  })
+  const { line, fill } = linePaths(values, x, y, height)
   return (
     <>
-      {area && first !== -1 && (
-        <path
-          d={`${d}L${x(last).toFixed(2)},${height}L${x(first).toFixed(2)},${height}Z`}
-          fill="currentColor"
-          opacity={0.15}
-        />
+      {area && fill !== '' && (
+        <path d={fill} fill="currentColor" opacity={0.15} />
       )}
       <path
-        d={d}
+        d={line}
         fill="none"
         stroke="currentColor"
         strokeWidth={1.5}
+        strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
     </>
