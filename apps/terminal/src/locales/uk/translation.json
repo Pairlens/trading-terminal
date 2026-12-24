@@ -6391,8 +6391,7 @@
       "inspect": {
         "label": "Дані свічки",
         "close": "Сховати перехрестя",
-        "hint": "Натисніть і утримуйте, щоб прочитати свічку",
-        "volume": "Об. {{value}}"
+        "hint": "Натисніть і утримуйте, щоб прочитати свічку"
       }
     },
     "drawing": {
@@ -6400,7 +6399,6 @@
       "setPoint": "Задати точку",
       "cancel": "Скасувати",
       "done": "Готово",
-      "step": "Точка {{current}} з {{total}}",
       "dragHint": "Перетягніть на місце",
       "textLabel": "Текст підпису",
       "textPlaceholder": "Додайте підпис"
@@ -6492,7 +6490,6 @@
       "notListed": "немає на {{venue}}",
       "notListedCallout": "{{venue}} не лістить {{pair}}. Вибір цієї пари перемкне активний майданчик на {{other}}.",
       "availableVenues": "Доступні",
-      "otherClassVenues": "Як {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Потрібен десктоп-застосунок",
       "desktopOnlyVenue": "Лише десктоп",
       "predictions": "прогнози",

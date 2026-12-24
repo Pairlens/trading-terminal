@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "Detail bar",
         "close": "Sembunyikan crosshair",
-        "hint": "Sentuh dan tahan untuk membaca bar mana pun",
-        "volume": "Vol {{value}}"
+        "hint": "Sentuh dan tahan untuk membaca bar mana pun"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "Pasang titik",
       "cancel": "Batal",
       "done": "Selesai",
-      "step": "Titik {{current}} dari {{total}}",
       "dragHint": "Seret untuk mengatur posisi",
       "textLabel": "Teks label",
       "textPlaceholder": "Tambahkan label"
@@ -6366,7 +6364,6 @@
       "notListed": "tidak terdaftar di {{venue}}",
       "notListedCallout": "{{pair}} tidak terdaftar di {{venue}}. Memilihnya akan mengalihkan venue yang difokuskan ke {{other}}.",
       "availableVenues": "Tersedia",
-      "otherClassVenues": "Sebagai {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Butuh aplikasi desktop",
       "desktopOnlyVenue": "Hanya desktop",
       "predictions": "prediksi",

@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "봉 상세",
         "close": "십자선 숨기기",
-        "hint": "길게 눌러 원하는 봉을 확인하세요",
-        "volume": "거래량 {{value}}"
+        "hint": "길게 눌러 원하는 봉을 확인하세요"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "점 지정",
       "cancel": "취소",
       "done": "완료",
-      "step": "점 {{current}}/{{total}}",
       "dragHint": "드래그하여 위치 지정",
       "textLabel": "라벨 텍스트",
       "textPlaceholder": "라벨 추가"
@@ -6366,7 +6364,6 @@
       "notListed": "{{venue}}에 없음",
       "notListedCallout": "{{pair}}은(는) {{venue}}에 상장되어 있지 않습니다. 선택하면 포커스 거래소가 {{other}}(으)로 전환됩니다.",
       "availableVenues": "사용 가능",
-      "otherClassVenues": "{{cls}}로 · {{pair}}",
       "desktopOnlyVenues": "데스크톱 앱이 필요합니다",
       "desktopOnlyVenue": "데스크톱 전용",
       "predictions": "예측",

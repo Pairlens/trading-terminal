@@ -6391,8 +6391,7 @@
       "inspect": {
         "label": "Данные свечи",
         "close": "Скрыть перекрестие",
-        "hint": "Нажмите и удерживайте, чтобы прочитать свечу",
-        "volume": "Об. {{value}}"
+        "hint": "Нажмите и удерживайте, чтобы прочитать свечу"
       }
     },
     "drawing": {
@@ -6400,7 +6399,6 @@
       "setPoint": "Задать точку",
       "cancel": "Отмена",
       "done": "Готово",
-      "step": "Точка {{current}} из {{total}}",
       "dragHint": "Перетащите, чтобы разместить",
       "textLabel": "Текст подписи",
       "textPlaceholder": "Добавьте подпись"
@@ -6492,7 +6490,6 @@
       "notListed": "нет на {{venue}}",
       "notListedCallout": "{{pair}} не торгуется на {{venue}}. При выборе активная площадка переключится на {{other}}.",
       "availableVenues": "Доступно",
-      "otherClassVenues": "Как {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Только в десктоп-приложении",
       "desktopOnlyVenue": "Только десктоп",
       "predictions": "прогнозы",

@@ -154,6 +154,35 @@ export function reticleForTouch(
   )
 }
 
+export type BarPart = 'open' | 'high' | 'low' | 'close'
+
+/** How near the reticle has to be to one of the bar's prices, in px. */
+const MAGNET_REACH_PX = 14
+
+/**
+ * The magnet, for a finger: the price of the bar under the reticle it is
+ * closest to, or null when it is close to none of them.
+ *
+ * Highs and lows win a tie. They are what a trend line is drawn through, and
+ * on a bar without a wick they are the same number as the open or the close.
+ */
+export function nearestBarPrice(
+  bar: Record<BarPart, number>,
+  y: number,
+  toY: (price: number) => number | null | undefined,
+): { part: BarPart; price: number; y: number } | null {
+  let best: { part: BarPart; price: number; y: number } | null = null
+  for (const part of ['high', 'low', 'close', 'open'] as const) {
+    const at = toY(bar[part])
+    if (at == null) continue
+    const away = Math.abs(at - y)
+    if (away > MAGNET_REACH_PX) continue
+    if (best && away >= Math.abs(best.y - y)) continue
+    best = { part, price: bar[part], y: at }
+  }
+  return best
+}
+
 // ── Drawing construction ─────────────────────────────────────────────────
 
 /** `DEFAULT_DRAWING_COLOR` in the charts package's drawing models. */

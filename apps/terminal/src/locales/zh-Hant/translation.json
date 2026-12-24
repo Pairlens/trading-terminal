@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "K 線詳情",
         "close": "隱藏十字游標",
-        "hint": "長按即可查看任一根 K 線",
-        "volume": "量 {{value}}"
+        "hint": "長按即可查看任一根 K 線"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "設定點位",
       "cancel": "取消",
       "done": "完成",
-      "step": "第 {{current}} / {{total}} 點",
       "dragHint": "拖曳以定位",
       "textLabel": "標籤文字",
       "textPlaceholder": "新增標籤"
@@ -6366,7 +6364,6 @@
       "notListed": "未在 {{venue}} 上架",
       "notListedCallout": "{{pair}} 未在 {{venue}} 上架。選擇它會將目前使用中的交易所切換為 {{other}}。",
       "availableVenues": "可用",
-      "otherClassVenues": "作為 {{cls}} · {{pair}}",
       "desktopOnlyVenues": "需要桌面應用程式",
       "desktopOnlyVenue": "僅桌面版",
       "predictions": "預測",

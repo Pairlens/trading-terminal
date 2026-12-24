@@ -1,33 +1,32 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Crosshair placement mode — how a finger draws.
+ * Placing a drawing with a finger, one point at a time.
  *
- * Arming a tool parks a reticle on the chart. Dragging anywhere moves the
- * reticle, floated ~48px above the fingertip so the hand never covers the
- * thing it is aiming; the chart itself does not pan, because this layer eats
- * the gesture before the engine's canvas sees it. "Set point" commits the
- * reticle's (time, price); single-point tools finish there, two- and
- * three-point tools keep the reticle live for the next one.
+ * Arming a tool parks a reticle on the chart. The chart walks up to the row
+ * with the market, over the live price and the timeframes, and the room it
+ * leaves behind holds the price you are pointing at and the button that sets
+ * it. So nothing the finger needs is over the bars, and nothing is resized.
+ *
+ * Dragging anywhere moves the reticle, floated ~48px above the fingertip so
+ * the hand never covers the thing it is aiming; the chart itself does not pan,
+ * because this layer eats the gesture before the engine's canvas sees it. The
+ * magnet chip counts here too: near a bar's open, high, low or close the
+ * reticle takes exactly that price, and says which one it is.
  *
  * The completed object is created with an `addDrawing` command, which lands in
  * the same store, fires the same `drawingsChange` and is written by the same
- * debounced `handleDrawingsChange` as a drawing made with a mouse — a placed
+ * debounced `handleDrawingsChange` as a drawing made with a mouse: a placed
  * line survives a reload for exactly the reason a dragged one does. Shape
  * construction lives in `drawing-placement.ts`, pure and tested.
  *
- * Stacking: this layer is PORTALED to the body and positioned over the
- * measured chart rect, not rendered inside the chart wrapper. The wrapper is
- * `isolate`d (the engine's canvases climb to z-30) and the chart band paints a
- * 148px gradient scrim over its own top — a reticle inside that stacking
- * context would vanish under the scrim the moment it went near the highs.
- * z-36 puts it over the chart and its scrim, and under the sheet layer (40),
- * the popover scrim (45) and the full-screen overlays (60).
+ * It is PORTALED to the body and positioned over the measured chart rect: the
+ * chart wrapper is `isolate`d and the engine's canvases climb to z-30 in it.
  *
  * Per-tick discipline: nothing here subscribes to a stream context. The
  * readout is derived from the reticle's pixel position through the engine's
  * own `coordinateToPrice` / `coordinateToTime`, refreshed when the visible
- * range moves — so a streaming ticker costs this component zero renders.
+ * range moves, so a streaming ticker costs this component zero renders.
  */
 import {
   memo,
@@ -39,46 +38,71 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
 import { CHART_TIME_AXIS_HEIGHT } from '../lib/mobile-geometry'
-import { PRESS } from '../primitives/press'
+import { priceEms } from '../lib/price-width'
+import { useKeyboardInset } from '../lib/use-keyboard-inset'
+import { useMobileFocus } from '../mobile-focus-context'
+import { BigButton } from '../primitives/phone-kit'
+import { findBarByTs, showsClock } from './chart-inspect'
 import {
   buildPlacedDrawing,
   centreOfPlot,
   clampToPlot,
+  nearestBarPrice,
   placementPointCount,
   reticleForTouch,
   toolTakesContent,
 } from './drawing-placement'
-import type { PlacementFrame, ReticlePoint } from './drawing-placement'
+import { FingerMarks, useFrameRect } from './finger-marks'
+import type { BarPart, PlacementFrame, ReticlePoint } from './drawing-placement'
 import type {
+  ChartBar,
   DrawingPoint,
   DrawingToolType,
 } from '@pairlens/fast-financial-charts/types'
-import type { PointerEvent as ReactPointerEvent, RefObject } from 'react'
-import { haptic } from '@/lib/haptics'
+import type {
+  FormEvent,
+  PointerEvent as ReactPointerEvent,
+  RefObject,
+} from 'react'
 import { findDrawingTool } from '@/components/terminal/drawing-tool-catalog'
+import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
 import { drawingToolKey } from '@/lib/chart-drawing-tools'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
-import { formatChartPrice } from '@/lib/format-price'
+import {
+  formatChartPrice,
+  formatPredictionChartPrice,
+} from '@/lib/format-price'
+import { shortMoment } from '@/lib/format-time'
+import { haptic } from '@/lib/haptics'
+import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
 export type CrosshairPlacementProps = {
-  /** The chart's own box — measured, not assumed, so the reticle maps 1:1. */
+  /** The chart's own box: measured, not assumed, so the reticle maps 1:1. */
   frameRef: RefObject<HTMLDivElement | null>
   /** The price gutter, in px. Mirrors the theme `MobileChart` hands the engine. */
   priceAxisWidth: number
 }
 
-/** The reticle's centre dot and the confirmed-point handles, in px. */
-const HANDLE = 9
+/** The points already set, in px. */
+const HANDLE = 11
+
+const PART_KEY: Record<BarPart, string> = {
+  open: 'mobile.drawing.at.open',
+  high: 'mobile.drawing.at.high',
+  low: 'mobile.drawing.at.low',
+  close: 'mobile.drawing.at.close',
+}
 
 export default memo(function CrosshairPlacement({
   frameRef,
   priceAxisWidth,
 }: CrosshairPlacementProps) {
   const { activeTool, activeToolMeta } = useChartConfig()
+  useChartRaised(activeTool !== null)
   if (!activeTool) return null
   return (
     <PlacementLayer
@@ -93,7 +117,35 @@ export default memo(function CrosshairPlacement({
   )
 })
 
-type Rect = { top: number; left: number; width: number; height: number }
+/**
+ * The chart stands under the top bar for as long as this is on (stage.css).
+ *
+ * A class on the document, as reading a bar does it: the zone is two
+ * components above, and a re-render up there would redraw the whole chart.
+ * Leaving through another tab is not walked back: the stage measures the chart
+ * at that moment and moves it itself.
+ */
+function useChartRaised(on: boolean) {
+  useEffect(() => {
+    if (!on) return
+    const root = document.documentElement
+    root.classList.add('pl-chart-placing')
+    return () => root.classList.remove('pl-chart-placing')
+  }, [on])
+}
+
+/** Walks the chart back down when the drawing is done or given up. */
+function lowerChart() {
+  if (prefersReducedMotion()) return
+  const zone = document.querySelector<HTMLElement>('.pl-chart-zone')
+  if (!zone) return
+  const { translate } = getComputedStyle(zone)
+  if (translate === 'none') return
+  zone.animate([{ translate }, { translate: '0 0' }], {
+    duration: 320,
+    easing: 'cubic-bezier(.3,1.05,.4,1)',
+  })
+}
 
 function PlacementLayer({
   frameRef,
@@ -104,64 +156,53 @@ function PlacementLayer({
   tool: DrawingToolType
   meta: Record<string, unknown> | null
 }) {
-  const { t } = useTranslation()
-  const { chartRef, chartSeries, drawingStyleDefaults, drawingToolMode } =
-    useChartConfig()
+  const { t, i18n } = useTranslation()
+  const {
+    chartRef,
+    chartSeries,
+    chartTimeframe,
+    crosshairMode,
+    drawingStyleDefaults,
+    drawingToolMode,
+  } = useChartConfig()
   const { applyTool, runCommand } = useChartActions()
+  const { focusedPair, focusedVenue } = useMobileFocus()
+  const prediction = useIsPredictionPair(focusedPair, focusedVenue)
 
-  const [rect, setRect] = useState<Rect | null>(null)
+  const rect = useFrameRect(frameRef)
   const [reticle, setReticle] = useState<ReticlePoint | null>(null)
   const [placed, setPlaced] = useState<Array<DrawingPoint>>([])
   /** Non-null only during the text step of a text-bearing tool. */
   const [content, setContent] = useState<string | null>(null)
   // The reticle sits still while the chart scrolls under it, so the readout
-  // has to re-read on every visible-range change. A counter, not the range —
+  // has to re-read on every visible-range change. A counter, not the range:
   // the values are pulled imperatively from the engine.
   const [, refreshReadout] = useReducer((n: number) => n + 1, 0)
+  /** A tool that stays armed: what is drawn stays, so leaving is no cancel. */
+  const [drawn, setDrawn] = useState(false)
   const captureRef = useRef<HTMLDivElement | null>(null)
+  const keyboard = useKeyboardInset(content !== null)
+  // `data()` clones the whole buffer, and a drag is a stream of moves.
+  const bars = useRef<{ value: ReadonlyArray<ChartBar>; stale: boolean }>({
+    value: [],
+    stale: true,
+  })
 
   const needed = placementPointCount(tool)
-
-  // ── Measure the chart box ──
-  useEffect(() => {
-    const el = frameRef.current
-    if (!el) return
-    const measure = () => {
-      const box = el.getBoundingClientRect()
-      setRect((prev) =>
-        prev &&
-        prev.top === box.top &&
-        prev.left === box.left &&
-        prev.width === box.width &&
-        prev.height === box.height
-          ? prev
-          : {
-              top: box.top,
-              left: box.left,
-              width: box.width,
-              height: box.height,
-            },
-      )
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    window.addEventListener('resize', measure)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [frameRef])
 
   // ── Keep the readout honest while bars arrive ──
   useEffect(() => {
     const chart = chartRef.current
     if (!chart) return
     return chart.subscribe((event) => {
+      if (event.type === 'stateChange' && event.payload.reason === 'data') {
+        bars.current.stale = true
+      }
       if (
         event.type === 'visibleTimeRangeChange' ||
         event.type === 'sizeChange'
       ) {
+        bars.current.stale = true
         refreshReadout()
       }
     })
@@ -179,23 +220,36 @@ function PlacementLayer({
   // Until the first drag the reticle rests in the middle of the plot; after
   // one it is re-clamped every render so a viewport resize can never strand it
   // in the price gutter.
-  const cursor = frame
+  const at = frame
     ? reticle
       ? clampToPlot(reticle, frame)
       : centreOfPlot(frame)
     : null
 
-  const toPoint = useCallback(
-    (at: ReticlePoint): DrawingPoint | null => {
-      const chart = chartRef.current
-      if (!chart) return null
-      const price = chart.coordinateToPrice(at.y)
-      const ts = chart.coordinateToTime(at.x)
-      if (price == null || ts == null) return null
-      return { ts, price }
-    },
-    [chartRef],
-  )
+  /** What the reticle points at, once the bars and the magnet had their say. */
+  const aim = (): {
+    x: number
+    y: number
+    point: DrawingPoint
+    part: BarPart | null
+  } | null => {
+    const chart = chartRef.current
+    if (!chart || !at) return null
+    const ts = chart.coordinateToTime(at.x)
+    const price = chart.coordinateToPrice(at.y)
+    if (price == null || ts == null) return null
+    const x = chart.timeToCoordinate(ts) ?? at.x
+    if (bars.current.stale) bars.current = { value: chart.data(), stale: false }
+    const bar =
+      crosshairMode === 'magnet' ? findBarByTs(bars.current.value, ts) : null
+    const near = bar
+      ? nearestBarPrice(bar, at.y, (value) => chart.priceToCoordinate(value))
+      : null
+    return near
+      ? { x, y: near.y, point: { ts, price: near.price }, part: near.part }
+      : { x, y: at.y, point: { ts, price }, part: null }
+  }
+  const aimed = aim()
 
   const commit = useCallback(
     (points: Array<DrawingPoint>, text?: string) => {
@@ -224,10 +278,12 @@ function PlacementLayer({
       setPlaced([])
       setContent(null)
       setReticle(null)
+      setDrawn(true)
 
       // Mirrors the engine's post-draw behaviour: single-use disarms, sticky
       // stays armed for the next one, and measure is always sticky.
       if (drawingToolMode === 'single-use' && tool !== 'measure') {
+        lowerChart()
         applyTool(null)
       }
     },
@@ -243,12 +299,10 @@ function PlacementLayer({
     ],
   )
 
-  const confirmPoint = useCallback(() => {
-    if (!cursor) return
-    const point = toPoint(cursor)
-    if (!point) return
+  const confirmPoint = () => {
+    if (!aimed) return
     haptic('impact')
-    const next = [...placed, point]
+    const next = [...placed, aimed.point]
     if (next.length < needed) {
       setPlaced(next)
       return
@@ -259,9 +313,12 @@ function PlacementLayer({
       return
     }
     commit(next)
-  }, [commit, cursor, needed, placed, toPoint, tool])
+  }
 
-  const cancel = useCallback(() => applyTool(null), [applyTool])
+  const cancel = () => {
+    lowerChart()
+    applyTool(null)
+  }
 
   const movePointer = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -298,11 +355,20 @@ function PlacementLayer({
   )
   const toolLabel = option ? t(option.labelKey) : tool
 
-  if (!rect || !frame || !cursor || typeof document === 'undefined') return null
+  if (!rect || !frame || !at || typeof document === 'undefined') return null
 
-  const readoutPoint = toPoint(cursor)
   const plotWidth = Math.max(0, frame.width - frame.priceAxisWidth)
   const plotHeight = Math.max(0, frame.height - frame.timeAxisHeight)
+  const formatValue = prediction ? formatPredictionChartPrice : formatChartPrice
+  const price = aimed ? formatValue(aimed.point.price) : null
+  const when = aimed
+    ? showsClock(chartTimeframe)
+      ? shortMoment(aimed.point.ts, i18n.language)
+      : new Intl.DateTimeFormat(i18n.language, {
+          day: 'numeric',
+          month: 'short',
+        }).format(aimed.point.ts)
+    : null
 
   // Confirmed points come back to pixels through the engine so the guide
   // tracks the bars it was anchored to rather than the screen it was tapped on.
@@ -311,228 +377,175 @@ function PlacementLayer({
     const y = chartRef.current?.priceToCoordinate(point.price)
     return x == null || y == null ? [] : [{ x, y }]
   })
-  const guide = [...anchors, cursor]
+  const cursor = content === null ? (aimed ?? at) : null
+  const guide = cursor ? [...anchors, cursor] : anchors
 
   return createPortal(
-    <div
-      aria-label={t('mobile.drawing.placementLabel')}
-      className="pointer-events-none fixed z-[36]"
-      role="group"
-      style={{
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-      }}
-    >
-      {/* The guide through the points confirmed so far and the live reticle. */}
-      {guide.length > 1 ? (
-        <svg
-          aria-hidden
-          className="absolute inset-0 h-full w-full"
-          viewBox={`0 0 ${frame.width} ${frame.height}`}
-        >
-          <polyline
-            fill="none"
-            points={guide.map((p) => `${p.x},${p.y}`).join(' ')}
-            stroke="var(--primary)"
-            strokeDasharray="5 4"
-            strokeWidth={1.5}
-          />
-        </svg>
-      ) : null}
-
-      {anchors.map((anchor, index) => (
-        <span
-          aria-hidden
-          className="absolute rounded-[2px] border-[1.6px] border-primary bg-background"
-          key={index}
-          style={{
-            width: HANDLE,
-            height: HANDLE,
-            left: anchor.x - HANDLE / 2,
-            top: anchor.y - HANDLE / 2,
-          }}
-        />
-      ))}
-
-      {/* Reticle: two hairlines and a ring, bounded by the plot so they never
-          cut across the price scale. */}
-      <span
-        aria-hidden
-        className="absolute border-t border-dashed border-primary/70"
-        style={{ left: 0, width: plotWidth, top: cursor.y }}
-      />
-      <span
-        aria-hidden
-        className="absolute border-l border-dashed border-primary/70"
-        style={{ top: 0, height: plotHeight, left: cursor.x }}
-      />
-      <span
-        aria-hidden
-        className="absolute rounded-full border-2 border-primary"
-        style={{ width: 18, height: 18, left: cursor.x - 9, top: cursor.y - 9 }}
-      />
-      <span
-        aria-hidden
-        className="absolute rounded-full bg-primary"
-        style={{ width: 4, height: 4, left: cursor.x - 2, top: cursor.y - 2 }}
-      />
-
-      {readoutPoint ? (
-        <Readout
-          plotHeight={plotHeight}
-          plotWidth={plotWidth}
-          point={readoutPoint}
-          x={cursor.x}
-          y={cursor.y}
-        />
-      ) : null}
-
-      {/* Gesture capture. It is the whole chart rect on purpose: a placement
-          drag has to be catchable wherever the thumb happens to land, and the
-          engine must not receive it or the chart would pan under the reticle. */}
+    <div aria-label={t('mobile.drawing.placementLabel')} role="group">
       <div
-        className="pointer-events-auto absolute inset-0 touch-none"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        ref={captureRef}
-      />
+        className="pointer-events-none fixed z-[36] overflow-hidden"
+        style={{
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+        }}
+      >
+        {/* The guide through the points set so far and the reticle. */}
+        {guide.length > 1 ? (
+          <svg
+            aria-hidden
+            className="absolute inset-0 h-full w-full"
+            viewBox={`0 0 ${frame.width} ${frame.height}`}
+          >
+            <polyline
+              fill="none"
+              points={guide.map((p) => `${p.x},${p.y}`).join(' ')}
+              stroke="var(--primary)"
+              strokeDasharray="6 5"
+              strokeLinecap="round"
+              strokeWidth={2}
+            />
+          </svg>
+        ) : null}
 
-      <div className="pointer-events-auto absolute inset-x-2 bottom-2">
+        {cursor ? (
+          <FingerMarks
+            plotHeight={plotHeight}
+            plotWidth={plotWidth}
+            price={price}
+            priceAxisWidth={priceAxisWidth}
+            time={null}
+            x={cursor.x}
+            y={cursor.y}
+          />
+        ) : null}
+
+        {anchors.map((anchor, index) => (
+          <span
+            aria-hidden
+            className="pl-point-set absolute rounded-full bg-primary"
+            key={index}
+            style={{
+              width: HANDLE,
+              height: HANDLE,
+              left: anchor.x - HANDLE / 2,
+              top: anchor.y - HANDLE / 2,
+            }}
+          />
+        ))}
+        {cursor ? (
+          <span
+            aria-hidden
+            className="absolute flex size-[24px] items-center justify-center rounded-full bg-primary"
+            style={{ left: cursor.x - 12, top: cursor.y - 12 }}
+          >
+            <span className="size-2 rounded-full bg-primary-foreground" />
+          </span>
+        ) : null}
+
+        {/* It is the whole chart on purpose: a placement drag has to be
+            catchable wherever the thumb happens to land, and the engine must
+            not receive it or the chart would pan under the reticle. */}
         {content === null ? (
-          <div className="pl-popover flex items-center gap-2 p-1.5">
-            <button
-              aria-label={t('mobile.drawing.cancel')}
-              className="pl-press-soft flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground"
-              onClick={cancel}
-              type="button"
-              {...PRESS}
-            >
-              <X className="size-[18px]" />
-            </button>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-foreground">
-                {toolLabel}
-              </p>
-              <p className="truncate text-[11px] text-muted-foreground">
-                {needed > 1
-                  ? t('mobile.drawing.step', {
-                      current: placed.length + 1,
-                      total: needed,
-                    })
-                  : t('mobile.drawing.dragHint')}
-              </p>
-            </div>
-            <button
-              className="pl-press flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-[13.5px] font-semibold text-primary-foreground"
-              onClick={confirmPoint}
-              type="button"
-              {...PRESS}
-            >
-              <Check className="size-4" />
-              {t('mobile.drawing.setPoint')}
-            </button>
-          </div>
-        ) : (
-          <div className="pl-popover flex items-center gap-2 p-1.5">
-            <button
-              aria-label={t('mobile.drawing.cancel')}
-              className="pl-press-soft flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground"
-              onClick={cancel}
-              type="button"
-              {...PRESS}
-            >
-              <X className="size-[18px]" />
-            </button>
-            <div className="pl-field flex h-11 min-w-0 flex-1 items-center rounded-xl px-3">
-              <input
-                aria-label={t('mobile.drawing.textLabel')}
-                autoComplete="off"
-                autoFocus
-                className="min-w-0 flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
-                enterKeyHint="done"
-                onChange={(event) => setContent(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') commit(placed, content)
-                }}
-                placeholder={t('mobile.drawing.textPlaceholder')}
-                value={content}
-              />
-            </div>
-            <button
-              className="pl-press flex h-11 shrink-0 items-center rounded-xl bg-primary px-4 text-[13.5px] font-semibold text-primary-foreground"
-              onClick={() => commit(placed, content)}
-              type="button"
-              {...PRESS}
-            >
-              {t('mobile.drawing.done')}
-            </button>
-          </div>
-        )}
+          <div
+            className="pointer-events-auto absolute inset-0 touch-none"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            ref={captureRef}
+          />
+        ) : null}
       </div>
+
+      <form
+        className="pl-placing"
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault()
+          if (content === null) confirmPoint()
+          else commit(placed, content)
+        }}
+        style={keyboard > 0 ? { bottom: keyboard } : undefined}
+      >
+        {content === null ? (
+          <p className="grid gap-1.5">
+            <b
+              className="font-display leading-none font-semibold tracking-[-0.06em] tabular-nums"
+              style={{
+                fontSize: `min(56px, calc((100vw - 32px) / ${priceEms(price ?? '--')}))`,
+              }}
+            >
+              {price ?? '--'}
+            </b>
+            <span className="h-[1.4em] text-[13.5px] leading-[1.4] text-muted-foreground">
+              {when && aimed?.part ? t(PART_KEY[aimed.part], { when }) : when}
+            </span>
+          </p>
+        ) : (
+          <input
+            aria-label={t('mobile.drawing.textLabel')}
+            autoComplete="off"
+            autoFocus
+            className="h-14 w-full min-w-0 bg-transparent font-display text-[40px] font-semibold tracking-[-0.055em] text-foreground caret-primary outline-none placeholder:text-raised placeholder:opacity-100"
+            enterKeyHint="done"
+            onChange={(event) => setContent(event.target.value)}
+            placeholder={t('mobile.drawing.textPlaceholder')}
+            value={content}
+          />
+        )}
+
+        <p className="flex items-center gap-2.5 text-[15px] leading-tight font-medium">
+          {needed > 1 ? (
+            <span aria-hidden className="flex shrink-0 gap-1">
+              {Array.from({ length: needed }, (_, index) => (
+                <span
+                  className={cn(
+                    'h-2 rounded-full transition-colors duration-200',
+                    needed > 4 ? 'w-2.5' : 'w-[18px]',
+                    index < placed.length
+                      ? 'bg-primary'
+                      : index === placed.length
+                        ? 'bg-primary/55'
+                        : 'bg-raised',
+                  )}
+                  key={index}
+                />
+              ))}
+            </span>
+          ) : null}
+          <span className="min-w-0">
+            {needed > 1 && content === null
+              ? t('mobile.drawing.toolStep', {
+                  tool: toolLabel,
+                  current: placed.length + 1,
+                  total: needed,
+                })
+              : toolLabel}{' '}
+            {content === null ? (
+              <span className="font-normal text-muted-foreground">
+                {t('mobile.drawing.dragHint')}
+              </span>
+            ) : null}
+          </span>
+        </p>
+
+        <div className="flex gap-2">
+          <BigButton className="w-auto" onClick={cancel} tone="well">
+            {t(
+              drawn && placed.length === 0
+                ? 'mobile.drawing.done'
+                : 'mobile.drawing.cancel',
+            )}
+          </BigButton>
+          <BigButton className="flex-1" tone="primary" type="submit">
+            {t(
+              content === null
+                ? 'mobile.drawing.setPoint'
+                : 'mobile.drawing.done',
+            )}
+          </BigButton>
+        </div>
+      </form>
     </div>,
     document.body,
   )
-}
-
-/**
- * The price/time chip. It rides under the reticle, flipping above it near the
- * bottom of the plot and clamping horizontally so it is never half off-screen.
- */
-const Readout = memo(function Readout({
-  point,
-  x,
-  y,
-  plotWidth,
-  plotHeight,
-}: {
-  point: DrawingPoint
-  x: number
-  y: number
-  plotWidth: number
-  plotHeight: number
-}) {
-  // Fixed, because the chip is positioned before it is painted: a measured
-  // width would need a layout pass per reticle move to stay centred.
-  const width = 168
-  const height = 26
-  const left = Math.min(
-    Math.max(x - width / 2, 4),
-    Math.max(4, plotWidth - width - 4),
-  )
-  // Below the reticle, except at the bottom of the plot where "below" is off
-  // the chart — then it flips above, which is also where the finger is not.
-  const below = y + 16 + height <= plotHeight
-  const top = below ? y + 16 : y - 16 - height
-
-  return (
-    <div
-      className="pl-popover pointer-events-none absolute flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg px-2.5"
-      style={{ left, top, width, height }}
-    >
-      <span className="font-mono text-[12px] font-semibold tabular-nums text-foreground">
-        {formatChartPrice(point.price)}
-      </span>
-      <span className="text-[11px] text-muted-foreground">
-        {formatReticleTime(point.ts)}
-      </span>
-    </div>
-  )
-})
-
-// Two formatters rather than one: a combined `Intl` pattern puts a comma
-// between the date and the time in most locales, and the chip has one line.
-const dateFormat = new Intl.DateTimeFormat(undefined, {
-  month: 'short',
-  day: 'numeric',
-})
-const clockFormat = new Intl.DateTimeFormat(undefined, {
-  hour: 'numeric',
-  minute: '2-digit',
-})
-
-function formatReticleTime(ts: number): string {
-  const at = new Date(ts)
-  return `${dateFormat.format(at)} ${clockFormat.format(at)}`
 }

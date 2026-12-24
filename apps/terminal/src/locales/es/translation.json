@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "Detalles de la vela",
         "close": "Ocultar la cruz",
-        "hint": "Mantén pulsado para leer cualquier vela",
-        "volume": "Vol {{value}}"
+        "hint": "Mantén pulsado para leer cualquier vela"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "Fijar punto",
       "cancel": "Cancelar",
       "done": "Listo",
-      "step": "Punto {{current}} de {{total}}",
       "dragHint": "Arrastra para colocar",
       "textLabel": "Texto de la etiqueta",
       "textPlaceholder": "Añade una etiqueta"
@@ -6366,7 +6364,6 @@
       "notListed": "no cotiza en {{venue}}",
       "notListedCallout": "{{pair}} no cotiza en {{venue}}. Elegirlo cambiará el venue activo a {{other}}.",
       "availableVenues": "Disponibles",
-      "otherClassVenues": "Como {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Necesita la app de escritorio",
       "desktopOnlyVenue": "Solo escritorio",
       "predictions": "predicciones",

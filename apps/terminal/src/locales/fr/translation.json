@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "Détails de la bougie",
         "close": "Masquer le réticule",
-        "hint": "Appuyez longuement pour lire une bougie",
-        "volume": "Vol {{value}}"
+        "hint": "Appuyez longuement pour lire une bougie"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "Placer le point",
       "cancel": "Annuler",
       "done": "Terminé",
-      "step": "Point {{current}} sur {{total}}",
       "dragHint": "Glissez pour positionner",
       "textLabel": "Texte du libellé",
       "textPlaceholder": "Ajouter un libellé"
@@ -6366,7 +6364,6 @@
       "notListed": "pas sur {{venue}}",
       "notListedCallout": "{{pair}} n’est pas disponible sur {{venue}}. La sélectionner basculera la place de marché active vers {{other}}.",
       "availableVenues": "Disponibles",
-      "otherClassVenues": "En {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Nécessitent l’app de bureau",
       "desktopOnlyVenue": "Bureau uniquement",
       "predictions": "prédictions",

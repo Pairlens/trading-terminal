@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "รายละเอียดแท่งเทียน",
         "close": "ซ่อนเส้นเล็ง",
-        "hint": "แตะค้างไว้เพื่ออ่านแท่งเทียน",
-        "volume": "ปริมาณ {{value}}"
+        "hint": "แตะค้างไว้เพื่ออ่านแท่งเทียน"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "วางจุด",
       "cancel": "ยกเลิก",
       "done": "เสร็จสิ้น",
-      "step": "จุดที่ {{current}} จาก {{total}}",
       "dragHint": "ลากเพื่อจัดตำแหน่ง",
       "textLabel": "ข้อความกำกับ",
       "textPlaceholder": "ใส่ข้อความกำกับ"
@@ -6366,7 +6364,6 @@
       "notListed": "ไม่มีใน {{venue}}",
       "notListedCallout": "{{pair}} ไม่มีอยู่ในตลาด {{venue}} การเลือกคู่นี้จะสลับตลาดที่โฟกัสไปเป็น {{other}}",
       "availableVenues": "พร้อมใช้งาน",
-      "otherClassVenues": "ในรูปแบบ {{cls}} · {{pair}}",
       "desktopOnlyVenues": "ต้องใช้แอปเดสก์ท็อป",
       "desktopOnlyVenue": "เดสก์ท็อปเท่านั้น",
       "predictions": "พยากรณ์",

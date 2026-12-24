@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "足の詳細",
         "close": "十字線を隠す",
-        "hint": "長押しで任意の足を読む",
-        "volume": "出来高 {{value}}"
+        "hint": "長押しで任意の足を読む"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "点を設定",
       "cancel": "キャンセル",
       "done": "完了",
-      "step": "{{total}}点中{{current}}点目",
       "dragHint": "ドラッグして位置を調整",
       "textLabel": "ラベルのテキスト",
       "textPlaceholder": "ラベルを追加"
@@ -6366,7 +6364,6 @@
       "notListed": "{{venue}}の取り扱いなし",
       "notListedCallout": "{{pair}}は{{venue}}の取り扱いがありません。選択すると、フォーカス中の取引所が{{other}}に切り替わります。",
       "availableVenues": "利用可能",
-      "otherClassVenues": "{{cls}} として · {{pair}}",
       "desktopOnlyVenues": "デスクトップアプリが必要です",
       "desktopOnlyVenue": "デスクトップのみ",
       "predictions": "予測",

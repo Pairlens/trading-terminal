@@ -6802,7 +6802,12 @@
         "label": "Bar details",
         "close": "Hide crosshair",
         "hint": "Touch and hold to read any bar",
-        "volume": "Vol {{value}}"
+        "open": "Open",
+        "high": "High",
+        "low": "Low",
+        "vol": "Vol",
+        "closePrice": "Close",
+        "inBar": "in this bar, {{when}}"
       },
       "draw": "Draw"
     },
@@ -6811,10 +6816,16 @@
       "setPoint": "Set point",
       "cancel": "Cancel",
       "done": "Done",
-      "step": "Point {{current}} of {{total}}",
       "dragHint": "Drag to position",
       "textLabel": "Label text",
-      "textPlaceholder": "Add a label"
+      "textPlaceholder": "Add a label",
+      "at": {
+        "open": "Open of {{when}}",
+        "high": "High of {{when}}",
+        "low": "Low of {{when}}",
+        "close": "Close of {{when}}"
+      },
+      "toolStep": "{{tool}}, point {{current}} of {{total}}"
     },
     "settings": {
       "accountsHeader": "Accounts & connections",
@@ -6903,14 +6914,17 @@
       "notListed": "not on {{venue}}",
       "notListedCallout": "{{pair}} is not listed on {{venue}}. Picking it will switch the focused venue to {{other}}.",
       "availableVenues": "Available",
-      "otherClassVenues": "As {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Needs the desktop app",
       "desktopOnlyVenue": "Desktop only",
       "predictions": "predictions",
       "filterPredictions": "Predictions",
       "futures": "futures",
       "filterFutures": "Futures",
-      "nfts": "NFTs"
+      "nfts": "NFTs",
+      "asClass": "As {{cls}}",
+      "seeWhy": "See why",
+      "notListedHere": "Not listed",
+      "notInRegion": "Not in your region"
     },
     "hero": {
       "high": "High {{price}}",

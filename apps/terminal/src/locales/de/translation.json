@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "Kerzendetails",
         "close": "Fadenkreuz ausblenden",
-        "hint": "Gedrückt halten, um eine Kerze zu lesen",
-        "volume": "Vol. {{value}}"
+        "hint": "Gedrückt halten, um eine Kerze zu lesen"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "Punkt setzen",
       "cancel": "Abbrechen",
       "done": "Fertig",
-      "step": "Punkt {{current}} von {{total}}",
       "dragHint": "Zum Platzieren ziehen",
       "textLabel": "Beschriftung",
       "textPlaceholder": "Beschriftung hinzufügen"
@@ -6366,7 +6364,6 @@
       "notListed": "Nicht auf {{venue}}",
       "notListedCallout": "{{pair}} ist nicht auf {{venue}} gelistet. Bei Auswahl wechselt die fokussierte Venue zu {{other}}.",
       "availableVenues": "Verfügbar",
-      "otherClassVenues": "Als {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Braucht die Desktop-App",
       "desktopOnlyVenue": "Nur Desktop",
       "predictions": "Prognosen",

@@ -137,8 +137,8 @@ export const ContextBar = memo(function ContextBar({
           src={venue.iconUrl}
         />
       ) : null}
-      {/* The state gives way before the name does: when there is no room for
-          both it drops to a second line nobody sees. Unless something is
+      {/* The eye and the state give way before the name does: what there is no
+          room for drops to a second line nobody sees. Unless something is
           wrong, and then the name is what gets shorter. */}
       <span
         className={cn(
@@ -147,6 +147,13 @@ export const ContextBar = memo(function ContextBar({
         )}
       >
         <span className="max-w-full min-w-0 truncate">{venueLabel}</span>
+        {readOnly ? (
+          <Eye
+            aria-hidden
+            className="size-4 shrink-0 self-center text-muted-foreground"
+            strokeWidth={1.9}
+          />
+        ) : null}
         <span
           className={cn(
             'shrink-0 text-[13px] font-normal',
@@ -156,13 +163,6 @@ export const ContextBar = memo(function ContextBar({
           {onPaper ? t('accounts.paper') : t(LIVE_LABEL_KEY[liveState])}
         </span>
       </span>
-      {readOnly ? (
-        <Eye
-          aria-hidden
-          className="size-4 shrink-0 text-muted-foreground"
-          strokeWidth={1.9}
-        />
-      ) : null}
     </>
   )
 
@@ -226,7 +226,7 @@ export const ContextBar = memo(function ContextBar({
           {...PRESS}
         >
           {venueFace}
-          <ChevronDown className="size-4 shrink-0" />
+          <ChevronDown className="size-4 shrink-0 max-[389px]:hidden" />
         </button>
       )}
 

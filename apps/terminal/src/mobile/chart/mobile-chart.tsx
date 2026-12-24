@@ -275,7 +275,12 @@ export const MobileChart = memo(function MobileChart({
         />
       ) : null}
 
-      {inspectable && hint.visible && !inspect.armed ? <InspectHint /> : null}
+      {inspectable &&
+      hint.visible &&
+      !inspect.armed &&
+      (chartSeries[0]?.bars.length ?? 0) > 0 ? (
+        <InspectHint />
+      ) : null}
     </div>
   )
 })

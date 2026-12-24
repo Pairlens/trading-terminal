@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "Mum ayrıntıları",
         "close": "Nişangahı gizle",
-        "hint": "Bir mumu okumak için basılı tutun",
-        "volume": "Hac. {{value}}"
+        "hint": "Bir mumu okumak için basılı tutun"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "Noktayı koy",
       "cancel": "İptal",
       "done": "Bitti",
-      "step": "Nokta {{current}}/{{total}}",
       "dragHint": "Konumlandırmak için sürükle",
       "textLabel": "Etiket metni",
       "textPlaceholder": "Etiket ekle"
@@ -6366,7 +6364,6 @@
       "notListed": "{{venue}}'de listede yok",
       "notListedCallout": "{{pair}}, {{venue}}'de listede yok. Seçmen, odaktaki borsayı {{other}} olarak değiştirir.",
       "availableVenues": "Kullanılabilir",
-      "otherClassVenues": "{{cls}} olarak · {{pair}}",
       "desktopOnlyVenues": "Masaüstü uygulaması gerekiyor",
       "desktopOnlyVenue": "Yalnızca masaüstü",
       "predictions": "tahmin",

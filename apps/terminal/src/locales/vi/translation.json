@@ -6265,8 +6265,7 @@
       "inspect": {
         "label": "Chi tiết nến",
         "close": "Ẩn chữ thập",
-        "hint": "Chạm và giữ để xem bất kỳ cây nến nào",
-        "volume": "KL {{value}}"
+        "hint": "Chạm và giữ để xem bất kỳ cây nến nào"
       }
     },
     "drawing": {
@@ -6274,7 +6273,6 @@
       "setPoint": "Đặt điểm",
       "cancel": "Hủy",
       "done": "Xong",
-      "step": "Điểm {{current}}/{{total}}",
       "dragHint": "Kéo để định vị",
       "textLabel": "Nội dung nhãn",
       "textPlaceholder": "Thêm nhãn"
@@ -6366,7 +6364,6 @@
       "notListed": "không niêm yết trên {{venue}}",
       "notListedCallout": "{{pair}} không niêm yết trên {{venue}}. Chọn nó sẽ chuyển sàn đang chọn sang {{other}}.",
       "availableVenues": "Khả dụng",
-      "otherClassVenues": "Dưới dạng {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Cần ứng dụng máy tính",
       "desktopOnlyVenue": "Chỉ trên máy tính",
       "predictions": "dự đoán",

@@ -6391,8 +6391,7 @@
       "inspect": {
         "label": "Szczegóły świecy",
         "close": "Ukryj celownik",
-        "hint": "Naciśnij i przytrzymaj, aby odczytać świecę",
-        "volume": "Wol. {{value}}"
+        "hint": "Naciśnij i przytrzymaj, aby odczytać świecę"
       }
     },
     "drawing": {
@@ -6400,7 +6399,6 @@
       "setPoint": "Ustaw punkt",
       "cancel": "Anuluj",
       "done": "Gotowe",
-      "step": "Punkt {{current}} z {{total}}",
       "dragHint": "Przeciągnij na miejsce",
       "textLabel": "Tekst etykiety",
       "textPlaceholder": "Dodaj etykietę"
@@ -6492,7 +6490,6 @@
       "notListed": "niedostępne na {{venue}}",
       "notListedCallout": "{{pair}} nie jest notowana na {{venue}}. Wybranie jej przełączy aktywną giełdę na {{other}}.",
       "availableVenues": "Dostępne",
-      "otherClassVenues": "Jako {{cls}} · {{pair}}",
       "desktopOnlyVenues": "Wymaga aplikacji na komputer",
       "desktopOnlyVenue": "Tylko desktop",
       "predictions": "prognozy",
