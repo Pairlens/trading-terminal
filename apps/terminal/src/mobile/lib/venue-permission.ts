@@ -18,6 +18,7 @@
  * in it, and the caller's copy ("connect an account") would send someone who
  * already has keys off to enter them a second time.
  */
+import type { AccountSource } from '@/lib/accounts/account-values'
 import { useActiveWallet } from '@/lib/active-wallet-context'
 import { useMarketData } from '@/lib/market-data-provider'
 import {
@@ -51,6 +52,25 @@ export function useVenueTradePermission(market: string): VenueTradePermission {
     : hasCredentialForMarket(credentials, market)
 
   return hasKey ? 'trade' : 'read'
+}
+
+/**
+ * The same question about one account. A key belongs to a venue; a wallet
+ * signs on every venue of its chain, so any of them that trades will do.
+ */
+export function useAccountPermission(
+  account: Pick<AccountSource, 'kind' | 'venue'>,
+): VenueTradePermission {
+  const { availableMarkets } = useMarketData()
+  const here = availableMarkets.filter((market) =>
+    account.kind === 'wallet'
+      ? market.walletChain === account.venue
+      : market.marketId === account.venue,
+  )
+  if (here.length === 0) return 'none'
+  return here.some((market) => market.capabilities.includes('trade'))
+    ? 'trade'
+    : 'read'
 }
 
 /**

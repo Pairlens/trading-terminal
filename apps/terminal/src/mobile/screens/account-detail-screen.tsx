@@ -1,172 +1,147 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * One connected credential: rename, what it is allowed to do, disconnect.
+ * One connected account: what is in it, its name, what it may do here, and
+ * the way out of it.
  *
- * Before this screen the phone's credential rows dead-ended — the list said
- * "OKX · trading" and there was nothing behind it, so the only way to rename or
- * revoke a key was to open the desktop app. That is the wrong shape for the one
- * surface a user is most likely to reach for when something looks wrong.
+ * It opens out of its own tile in Settings and keeps the tile's colour: gold
+ * for an exchange, iris for a wallet, green for a broker, cream for paper.
  *
- * Everything here routes through the SAME store the desktop accounts page uses
- * (`useCredentialsStore`), which is what keeps the keychain/vault envelope the
- * single writer of credential state:
+ * Everything routes through the stores the Accounts page uses, which keeps the
+ * keychain and the vault behind one writer. A rename persists BEFORE it
+ * publishes, so a sealed vault (which throws on write) surfaces as a failure
+ * instead of a name that changed on screen and nowhere else.
  *
- *   - disconnect  → `removeCredential` + the `venue_disconnected` event, the
- *                   exact pair `accounts-page.tsx`'s `handleRemove` fires.
- *   - rename      → `renameCredential`, added to the store for this screen
- *                   because no rename path existed anywhere in the product.
- *                   It persists BEFORE it publishes, so a sealed vault (which
- *                   throws on write) surfaces as a failure instead of a label
- *                   that changed on screen and nowhere else.
- *
- * SEALED IS NOT EMPTY. A locked vault empties `credentials` in memory, so the
- * lookup by id finds nothing — and rendering "this account is gone" over keys
- * that are still on disk is exactly the lie the store's `sealed` flag exists to
- * prevent. Sealed gets its own state with the unlock flow, ahead of the
- * not-found one, mirroring the alert `accounts-page.tsx` puts above its list.
+ * SEALED IS NOT EMPTY. A locked vault empties the list in memory, so looking
+ * the account up finds nothing, and "this account is gone" over keys that are
+ * still on disk is the one lie this screen must not tell. Sealed comes first.
  */
 import { memo, useCallback, useEffect, useState } from 'react'
-import { KeyRound, Link2Off, Loader2, Lock, ShieldCheck } from 'lucide-react'
+import { ArrowLeftRight, Eye, Monitor, Unlink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@pairlens/ui/components/ui/alert-dialog'
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Input } from '@pairlens/ui/components/ui/input'
-import { useVenueTradePermission } from '../lib/venue-permission'
+import { priceEms } from '../lib/price-width'
+import { useValuedAccounts } from '../lib/use-valued-accounts'
+import { useAccountPermission } from '../lib/venue-permission'
+import { AskSheet } from '../primitives/ask-sheet'
+import { FactRow, FactRows } from '../primitives/fact-rows'
 import { FullScreenOverlay } from '../primitives/full-screen-overlay'
+import { NameField } from '../primitives/name-field'
+import { BigButton } from '../primitives/phone-kit'
+import { ScreenNote } from '../primitives/screen-note'
+import type { CSSProperties } from 'react'
+import type { VenueTradePermission } from '../lib/venue-permission'
+import type { ValuedAccounts } from '../lib/use-valued-accounts'
 import type { MobileOverlay } from '../mobile-focus-context'
-import type { ExchangeCredential } from '@/stores/credentials-store'
-import { toast } from '@/lib/messages'
+import type { Account } from '@/lib/accounts/account-values'
 import {
-  CREDENTIAL_SCHEMAS,
-  getExpiryStatus,
-  isBrokerMarket,
-  useCredentialsStore,
-} from '@/stores/credentials-store'
-import { ExchangeBadge } from '@/components/accounts/venue-badges'
+  AccountLogo,
+  accountFill,
+  venueName,
+} from '@/components/accounts/account-look'
+import {
+  CopyAddress,
+  KeyDays,
+  useSilence,
+} from '@/components/accounts/account-parts'
+import { EntitySelect } from '@/components/accounts/entity-select'
 import { StoredLocallyDisclosure } from '@/components/accounts/stored-locally-disclosure'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
-import { isVaultSealed } from '@/lib/security/vault/vault-errors'
+import { money } from '@/lib/accounts/account-money'
+import { maskedKey } from '@/lib/accounts/account-values'
 import { track } from '@/lib/analytics-events'
-
-type AccountDetailScreenProps = {
-  overlay: Extract<MobileOverlay, { kind: 'accountDetail' }>
-  onClose: () => void
-}
-
-function venueLabel(market: string): string {
-  return CREDENTIAL_SCHEMAS[market]?.label ?? market.toUpperCase()
-}
-
-/**
- * The key, recognisable but not readable. Same shape the desktop card uses —
- * enough to tell two keys on the same venue apart, not enough to be worth a
- * shoulder-surf.
- */
-function apiKeyHint(apiKey: string): string {
-  if (!apiKey) return ''
-  return apiKey.length >= 8
-    ? `${apiKey.slice(0, 4)}…${apiKey.slice(-4)}`
-    : '••••'
-}
+import { haptic } from '@/lib/haptics'
+import { toast } from '@/lib/messages'
+import { isVaultSealed } from '@/lib/security/vault/vault-errors'
+import {
+  CREDENTIAL_SCHEMAS,
+  useCredentialsStore,
+} from '@/stores/credentials-store'
+import { useWalletsStore } from '@/stores/wallets-store'
 
 export default memo(function AccountDetailScreen({
   overlay,
   onClose,
-}: AccountDetailScreenProps) {
-  const { t } = useTranslation()
-  const credential = useCredentialsStore((s) =>
-    s.credentials.find((c) => c.id === overlay.credentialId),
-  )
-  const sealed = useCredentialsStore((s) => s.sealed)
-  const load = useCredentialsStore((s) => s.load)
-  const [unlockOpen, setUnlockOpen] = useState(false)
-
-  useEffect(() => {
-    void load()
-  }, [load])
-
-  if (sealed) {
-    return (
-      <FullScreenOverlay
-        onBack={onClose}
-        title={t('mobile.accounts.sealedTitle')}
-      >
-        <div className="px-4 pt-3">
-          <StateCard
-            body={t('accounts.vaultSealedBody')}
-            icon={<KeyRound className="size-5 text-caution" />}
-            title={t('mobile.accounts.sealedTitle')}
-          >
-            <Button
-              className="mt-4 h-11 w-full"
-              onClick={() => setUnlockOpen(true)}
-            >
-              <Lock className="size-4" />
-              {t('security.vault.sealedBannerAction')}
-            </Button>
-          </StateCard>
-        </div>
-        <VaultUnlockDialog onOpenChange={setUnlockOpen} open={unlockOpen} />
-      </FullScreenOverlay>
-    )
-  }
-
-  if (!credential) {
-    return (
-      <FullScreenOverlay
-        onBack={onClose}
-        title={t('mobile.accounts.missingTitle')}
-      >
-        <div className="px-4 pt-3">
-          <StateCard
-            body={t('mobile.accounts.missingBody')}
-            icon={<Link2Off className="size-5 text-muted-foreground" />}
-            title={t('mobile.accounts.missingTitle')}
-          />
-        </div>
-      </FullScreenOverlay>
-    )
-  }
-
-  return <AccountDetail credential={credential} onClose={onClose} />
-})
-
-function AccountDetail({
-  credential,
-  onClose,
 }: {
-  credential: ExchangeCredential
+  overlay: Extract<MobileOverlay, { kind: 'accountDetail' }>
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const renameCredential = useCredentialsStore((s) => s.renameCredential)
-  const removeCredential = useCredentialsStore((s) => s.removeCredential)
-  const permission = useVenueTradePermission(credential.market)
-  const expiry = getExpiryStatus(credential)
-
-  const [label, setLabel] = useState(credential.label)
-  const [savingName, setSavingName] = useState(false)
-  const [confirmOpen, setConfirmOpen] = useState(false)
+  const sealed = useCredentialsStore((s) => s.sealed)
+  const loadCredentials = useCredentialsStore((s) => s.load)
+  const loadWallets = useWalletsStore((s) => s.load)
+  const valued = useValuedAccounts()
+  const account = [...valued.real, ...valued.paper].find(
+    ({ id }) => id === overlay.credentialId,
+  )
   const [unlockOpen, setUnlockOpen] = useState(false)
 
+  useEffect(() => {
+    void loadCredentials()
+    void loadWallets()
+  }, [loadCredentials, loadWallets])
+
+  if (account) {
+    return (
+      <FullScreenOverlay onBack={onClose} quietTitle title={account.label}>
+        <OneAccount account={account} onClose={onClose} view={valued} />
+      </FullScreenOverlay>
+    )
+  }
+
+  const title = t(
+    sealed ? 'mobile.accounts.sealedTitle' : 'mobile.accounts.missingTitle',
+  )
+  return (
+    <FullScreenOverlay onBack={onClose} quietTitle title={title}>
+      <div className="px-4">
+        {sealed ? (
+          <ScreenNote
+            action={t('security.vault.sealedBannerAction')}
+            body={t('accounts.vaultSealedBody')}
+            onAction={() => setUnlockOpen(true)}
+            title={title}
+          />
+        ) : (
+          <ScreenNote body={t('mobile.accounts.missingBody')} title={title} />
+        )}
+      </div>
+      <VaultUnlockDialog onOpenChange={setUnlockOpen} open={unlockOpen} />
+    </FullScreenOverlay>
+  )
+})
+
+function OneAccount({
+  account,
+  view,
+  onClose,
+}: {
+  account: Account
+  view: ValuedAccounts
+  onClose: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const { id, kind, paper } = account
+  const credential = useCredentialsStore((s) =>
+    s.credentials.find((c) => c.id === id),
+  )
+  const wallet = useWalletsStore((s) => s.wallets.find((w) => w.id === id))
+  const updateEntity = useCredentialsStore((s) => s.updateCredentialEntity)
+  const removeCredential = useCredentialsStore((s) => s.removeCredential)
+  const removeWallet = useWalletsStore((s) => s.removeWallet)
+  const silent = useSilence(account)
+  const [asking, setAsking] = useState(false)
+  const [unlockOpen, setUnlockOpen] = useState(false)
+  const [moving, setMoving] = useState(false)
+
+  const venue = venueName(kind, account.venue)
+  const entity = credential && CREDENTIAL_SCHEMAS[credential.market]?.entity
+
   /**
-   * A vault sealed DURING the session leaves the credential list in memory on
-   * purpose (`vault-bootstrap`: a seal protects the ciphertext, and blanking
-   * the page would gain nothing). So this screen can be open, fully populated,
-   * over a vault that will refuse the next write. The failure is not the user's
-   * to decode — sealed means "unlock", not "that didn't work".
+   * A vault that locks DURING the session leaves the list in memory on
+   * purpose, so this screen can stand here whole over a vault that will refuse
+   * the next write. That means "unlock", not "that didn't work".
    */
   const reportFailure = useCallback(
     (error: unknown, titleKey: string) => {
@@ -182,342 +157,294 @@ function AccountDetail({
     [t],
   )
 
-  // The field follows the store when the store changes underneath it (another
-  // window renamed the same key), but never while the user is mid-edit.
-  const stored = credential.label
-  useEffect(() => {
-    setLabel(stored)
-  }, [stored])
-
-  const trimmed = label.trim()
-  const dirty = trimmed.length > 0 && trimmed !== stored
-
-  const handleRename = useCallback(async () => {
-    if (!dirty) return
-    setSavingName(true)
+  const moveEntity = async (next: string) => {
+    setMoving(true)
     try {
-      await renameCredential(credential.id, trimmed)
-      toast.success(t('mobile.accounts.renameSaved'))
+      await updateEntity(id, next)
+      toast.success(t('accounts.accountEntityUpdatedFeedback'))
     } catch (error) {
-      // The store persists before it publishes, so a rejection means nothing
-      // moved — the field is put back to what is actually stored.
-      setLabel(stored)
-      reportFailure(error, 'mobile.accounts.renameFailed')
+      reportFailure(error, 'accounts.accountEntityUpdateFailed')
     } finally {
-      setSavingName(false)
+      setMoving(false)
     }
-  }, [
-    credential.id,
-    dirty,
-    renameCredential,
-    reportFailure,
-    stored,
-    t,
-    trimmed,
-  ])
+  }
 
-  const handleDisconnect = useCallback(() => {
-    // Leave FIRST, await after: the store publishes the removal synchronously
-    // before its keychain work, which unmounts this screen on the spot — an
-    // awaited continuation here would run against an unmounted tree (its
-    // spinner, disabled guards and local dialogs all dead), and the interim
-    // render would flash the "no longer connected" card mid-flow. The outcome
-    // reports through the global toast, which survives the unmount. The store
-    // call is exactly `accounts-page.tsx`'s `handleRemove` pair: keychain
-    // deletion, then the venue event. No second persistence path exists.
-    setConfirmOpen(false)
+  const disconnect = () => {
+    // Leave FIRST, wait after: the store publishes the removal before its
+    // keychain work, which would unmount this screen on the spot and flash
+    // "not connected" on the way out. The outcome reports through a message,
+    // which outlives the screen.
+    haptic('impact')
+    setAsking(false)
     onClose()
-    removeCredential(credential.id)
-      .then(() => {
-        track('venue_disconnected', { venue: credential.market })
-        toast.success(t('accounts.accountRemovedFeedback'))
-      })
-      .catch((error: unknown) => {
-        toast.error(t('accounts.accountRemoveFailed'), {
+    const gone = wallet
+      ? removeWallet(id).then(() => {
+          toast.success(t('accounts.walletRemovedFeedback'))
+        })
+      : removeCredential(id).then(() => {
+          track('venue_disconnected', { venue: account.venue })
+          toast.success(t('accounts.accountRemovedFeedback'))
+        })
+    gone.catch((error: unknown) => {
+      toast.error(
+        t(
+          wallet
+            ? 'accounts.walletRemoveFailed'
+            : 'accounts.accountRemoveFailed',
+        ),
+        {
           description:
             error instanceof Error ? error.message : t('common.unknownError'),
-        })
-      })
-  }, [credential.id, credential.market, onClose, removeCredential, t])
-
-  const name = venueLabel(credential.market)
-  const keyHint = apiKeyHint(credential.apiKey)
+        },
+      )
+    })
+  }
 
   return (
-    <FullScreenOverlay onBack={onClose} title={name}>
-      <div className="px-4 pb-8 pt-1">
-        {/* Who this key belongs to */}
-        <div className="flex items-center gap-3">
-          <ExchangeBadge market={credential.market} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[17px] font-semibold leading-tight text-foreground">
-              {name}
-            </p>
-            <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
-              {isBrokerMarket(credential.market)
-                ? t('accounts.typeBroker')
-                : t('accounts.typeExchange')}
-            </p>
-          </div>
-          <ModePill mode={credential.mode} />
+    <div className="px-3">
+      <AccountCard account={account} venue={venue} view={view} />
+
+      <div className="px-1">
+        {credential ? (
+          <Rename id={id} label={credential.label} onFailure={reportFailure} />
+        ) : null}
+        <Permission account={account} venue={venue} />
+
+        <div className="mt-2">
+          <FactRows>
+            <FactRow name={t('mobile.accounts.modeLabel')}>
+              {t(paper ? 'accounts.paper' : 'accounts.live')}
+            </FactRow>
+            {wallet ? (
+              <FactRow name={t('accounts.addressLabel')}>
+                <CopyAddress address={wallet.address} />
+              </FactRow>
+            ) : credential?.apiKey ? (
+              <FactRow name={t('mobile.accounts.apiKeyLabel')}>
+                <span className="font-mono text-sm">
+                  {maskedKey(credential.apiKey)}
+                </span>
+              </FactRow>
+            ) : null}
+            <FactRow name={t('mobile.accounts.connectedLabel')}>
+              {account.createdAt > 0
+                ? new Date(account.createdAt).toLocaleDateString(
+                    i18n.language,
+                    { day: 'numeric', month: 'short', year: 'numeric' },
+                  )
+                : t('accounts.unknownDate')}
+            </FactRow>
+            {entity ? (
+              // The only sign of a wrong one is the venue saying that the key
+              // does not exist, so the way out of that is here.
+              <FactRow name={t('accounts.entityLabel', { venue })}>
+                <EntitySelect
+                  align="end"
+                  aria-label={t('accounts.entityLabel', { venue })}
+                  brief
+                  className="h-11 bg-raised pr-2.5 pl-3.5 text-[15px]"
+                  disabled={moving}
+                  onChange={(next) => void moveEntity(next)}
+                  options={entity.options}
+                  value={credential.entity ?? ''}
+                />
+              </FactRow>
+            ) : null}
+          </FactRows>
         </div>
-
-        {/* Rename */}
-        <FieldLabel>{t('accounts.name')}</FieldLabel>
-        <div className="flex items-center gap-2">
-          <Input
-            aria-label={t('accounts.name')}
-            className="h-11 flex-1 text-[16px]"
-            enterKeyHint="done"
-            onChange={(event) => setLabel(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                void handleRename()
-              }
-            }}
-            value={label}
-          />
-          <Button
-            className="h-11 shrink-0 px-4"
-            disabled={!dirty || savingName}
-            onClick={() => void handleRename()}
-          >
-            {savingName ? <Loader2 className="size-4 animate-spin" /> : null}
-            {t('common.save')}
-          </Button>
-        </div>
-
-        {/* What it is allowed to do */}
-        <FieldLabel>{t('mobile.accounts.permissionsLabel')}</FieldLabel>
-        <PermissionCard permission={permission} />
-
-        {/* Metadata */}
-        <div className="mt-5 overflow-hidden rounded-xl bg-[color:var(--pl-wash)] shadow-[inset_0_0_0_1px_var(--pl-edge)]">
-          <MetaRow
-            label={t('mobile.accounts.modeLabel')}
-            value={
-              credential.mode === 'paper'
-                ? t('accounts.paper')
-                : t('accounts.live')
-            }
-          />
-          {keyHint ? (
-            <MetaRow
-              label={t('mobile.accounts.apiKeyLabel')}
-              mono
-              value={keyHint}
-            />
-          ) : null}
-          <MetaRow
-            label={t('mobile.accounts.connectedLabel')}
-            value={
-              credential.createdAt > 0
-                ? new Date(credential.createdAt).toLocaleDateString(undefined, {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })
-                : t('accounts.unknownDate')
-            }
-          />
-        </div>
-
-        {/* The venue's own key-expiry policy, when it has one */}
-        {expiry?.warning ? (
-          <p
-            className={cn(
-              'mt-3 rounded-lg px-3 py-2 text-[11.5px] leading-relaxed',
-              expiry.expired ? 'bg-down/10 text-down' : 'bg-well text-caution',
-            )}
-          >
-            {expiry.expired
-              ? t('accounts.keyExpiredWarning', {
-                  daysInactive: expiry.daysInactive,
-                  limitDays: expiry.policy.days,
-                })
-              : t('accounts.keyInactiveWarning', {
-                  daysInactive: expiry.daysInactive,
-                  limitDays: expiry.policy.days,
-                })}
+        {credential ? <KeyDays credential={credential} venue={venue} /> : null}
+        {silent ? (
+          <p className="border-t border-(--pane-rule) py-3 text-sm leading-[1.4] text-quiet">
+            {t(wallet ? 'accounts.walletSilent' : 'accounts.keySilent')}
           </p>
         ) : null}
 
-        <div className="mt-4">
+        <div className="mt-2 mb-4">
           <StoredLocallyDisclosure />
         </div>
-
-        {/* Disconnect */}
-        <Button
-          className="mt-7 h-11 w-full"
-          onClick={() => setConfirmOpen(true)}
-          variant="destructive"
+        <BigButton
+          className="bg-card text-down-text"
+          onClick={() => setAsking(true)}
         >
-          <Link2Off className="size-4" />
+          <Unlink aria-hidden className="size-[19px]" />
           {t('accounts.disconnect')}
-        </Button>
+        </BigButton>
       </div>
 
-      {/* The overlay this screen lives in is z-60 and the dialog's own backdrop
-          is z-50, so it would sit behind. One scrim of our own, and the popup
-          raised above it. */}
-      {confirmOpen ? (
-        <div aria-hidden className="pl-scrim fixed inset-0 z-[69]" />
-      ) : null}
-      <AlertDialog onOpenChange={setConfirmOpen} open={confirmOpen}>
-        <AlertDialogContent className="z-[70]" size="sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('mobile.accounts.disconnectTitle', { label: stored || name })}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('mobile.accounts.disconnectBody')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('accounts.keep')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(event) => {
-                event.preventDefault()
-                handleDisconnect()
-              }}
-              variant="destructive"
-            >
-              {t('accounts.disconnect')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
+      <AskSheet
+        body={t(
+          wallet
+            ? 'accounts.removeWalletBody'
+            : 'mobile.accounts.disconnectBody',
+        )}
+        danger
+        no={t('accounts.keep')}
+        onOpenChange={setAsking}
+        onYes={disconnect}
+        open={asking}
+        title={t('mobile.accounts.disconnectTitle', { label: account.label })}
+        yes={t('accounts.disconnect')}
+      />
       <VaultUnlockDialog onOpenChange={setUnlockOpen} open={unlockOpen} />
-    </FullScreenOverlay>
+    </div>
   )
 }
 
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="pb-2 pt-6 text-[11px] font-semibold leading-none text-muted-foreground">
-      {children}
-    </h3>
-  )
-}
+const KIND = {
+  exchange: 'accounts.typeExchange',
+  wallet: 'accounts.typeCrypto',
+  broker: 'accounts.typeBroker',
+} as const
 
-function ModePill({ mode }: { mode: 'paper' | 'live' }) {
+/** The tile you pressed, whole. */
+function AccountCard({
+  account,
+  venue,
+  view,
+}: {
+  account: Account
+  venue: string
+  view: ValuedAccounts
+}) {
   const { t } = useTranslation()
+  const value =
+    account.heard && view.rate !== null
+      ? money(view.symbol, account.usd * view.rate, 0)
+      : '--'
   return (
-    <span
+    <section
       className={cn(
-        'shrink-0 rounded-full border px-2 py-1 text-[11px] font-semibold leading-none',
-        mode === 'live'
-          ? 'border-up/50 text-up'
-          : 'border-transparent text-caution',
+        'flex h-[226px] flex-col justify-between rounded-[24px] p-[18px]',
+        accountFill(account),
       )}
     >
-      {mode === 'live' ? t('accounts.live') : t('accounts.paper')}
-    </span>
-  )
-}
-
-/**
- * What this key can do, said in a sentence rather than a badge. "read-only" on
- * its own reads as a fault; the reason is the part that stops a user hunting
- * for a permission toggle that is not theirs to flip.
- */
-function PermissionCard({
-  permission,
-}: {
-  permission: 'none' | 'read' | 'trade'
-}) {
-  const { t } = useTranslation()
-
-  const [title, body, tone] =
-    permission === 'trade'
-      ? ([
-          t('mobile.accounts.canTrade'),
-          t('mobile.accounts.canTradeHint'),
-          'up',
-        ] as const)
-      : permission === 'read'
-        ? ([
-            t('mobile.accounts.readOnlyTitle'),
-            t('mobile.accounts.readOnlyHint'),
-            'muted',
-          ] as const)
-        : ([
-            t('mobile.accounts.unavailableTitle'),
-            t('mobile.pickers.desktopOnlyVenue'),
-            'muted',
-          ] as const)
-
-  return (
-    <div className="flex items-start gap-2.5 rounded-xl bg-[color:var(--pl-wash)] px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--pl-edge)]">
-      {tone === 'up' ? (
-        <ShieldCheck className="mt-px size-4 shrink-0 text-up" />
-      ) : (
-        <Lock className="mt-px size-4 shrink-0 text-muted-foreground" />
-      )}
-      <span className="min-w-0">
+      <div className="flex items-center gap-2.5 text-[15px] font-semibold">
+        <AccountLogo kind={account.kind} size={40} venue={account.venue} />
+        <span className="min-w-0 flex-1 truncate">
+          {venue === account.label ? t(KIND[account.kind]) : venue}
+        </span>
         <span
           className={cn(
-            'block text-[13.5px] font-semibold leading-tight',
-            tone === 'up' ? 'text-up' : 'text-foreground',
+            'rounded-chip px-3 py-1.5 text-sm',
+            account.paper
+              ? 'bg-solid-foreground text-solid'
+              : 'bg-ink text-cream',
           )}
         >
-          {title}
+          {t(account.paper ? 'accounts.paper' : 'accounts.live')}
         </span>
-        <span className="mt-1 block text-[11.5px] leading-relaxed text-muted-foreground">
-          {body}
-        </span>
-      </span>
-    </div>
+      </div>
+      <div className="@container min-w-0">
+        <h3 className="truncate pb-1 font-display text-[25px] leading-none font-semibold tracking-[-0.05em]">
+          {account.label}
+        </h3>
+        <p
+          className="-ml-0.5 font-display text-[min(72px,calc(100cqw/var(--ems)))] leading-[0.9] font-bold tracking-[-0.07em] tabular-nums"
+          style={{ '--ems': priceEms(value) } as CSSProperties}
+        >
+          {value}
+        </p>
+      </div>
+    </section>
   )
 }
 
-function MetaRow({
+function Rename({
+  id,
   label,
-  value,
-  mono = false,
+  onFailure,
 }: {
+  id: string
   label: string
-  value: string
-  mono?: boolean
+  onFailure: (error: unknown, titleKey: string) => void
 }) {
+  const { t } = useTranslation()
+  const renameCredential = useCredentialsStore((s) => s.renameCredential)
+  const [name, setName] = useState(label)
+  const [saving, setSaving] = useState(false)
+  // Another window may have renamed the same key.
+  useEffect(() => setName(label), [label])
+
+  const typed = name.trim()
+  const save = async () => {
+    setSaving(true)
+    try {
+      await renameCredential(id, typed)
+      haptic('success')
+      toast.success(t('mobile.accounts.renameSaved'))
+    } catch (error) {
+      // Nothing moved, so the field says what is stored.
+      setName(label)
+      onFailure(error, 'mobile.accounts.renameFailed')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
-    <div className="flex min-h-11 items-center justify-between gap-3 border-t border-t-[color:var(--pl-hairline)] px-3.5 py-2 first:border-t-0">
-      <span className="text-[12.5px] text-muted-foreground">{label}</span>
+    <NameField
+      canSave={!saving && typed.length > 0 && typed !== label}
+      className="mt-[18px]"
+      label={t('accounts.name')}
+      onChange={setName}
+      onSave={() => void save()}
+      saving={saving}
+      value={name}
+    />
+  )
+}
+
+const PERMISSION = {
+  trade: {
+    icon: ArrowLeftRight,
+    fill: 'bg-up-fill text-(--money-ink)',
+    title: 'mobile.accounts.canTrade',
+    body: 'mobile.accounts.canTradeHint',
+  },
+  read: {
+    icon: Eye,
+    fill: 'bg-raised',
+    title: 'mobile.accounts.readOnlyTitle',
+    body: 'mobile.accounts.readOnlyHint',
+  },
+  none: {
+    icon: Monitor,
+    fill: 'bg-raised',
+    title: 'mobile.accounts.unavailableTitle',
+    body: 'mobile.accounts.unavailableBody',
+  },
+} as const satisfies Record<VenueTradePermission, object>
+
+/**
+ * What this key can do, in a sentence. "Read-only" on its own reads as a
+ * fault, and sends people looking for a switch that is not theirs to flip.
+ */
+function Permission({ account, venue }: { account: Account; venue: string }) {
+  const { t } = useTranslation()
+  const {
+    icon: Icon,
+    fill,
+    title,
+    body,
+  } = PERMISSION[useAccountPermission(account)]
+  return (
+    <section className="mt-4 flex gap-3.5 rounded-[18px] bg-card p-4">
       <span
         className={cn(
-          'min-w-0 truncate text-[12.5px] text-foreground',
-          mono && 'font-mono tabular-nums',
+          'flex size-11 shrink-0 items-center justify-center rounded-[14px]',
+          fill,
         )}
       >
-        {value}
+        <Icon aria-hidden className="size-[22px] stroke-[2.25]" />
       </span>
-    </div>
-  )
-}
-
-function StateCard({
-  icon,
-  title,
-  body,
-  children,
-}: {
-  icon: React.ReactNode
-  title: string
-  body: string
-  children?: React.ReactNode
-}) {
-  return (
-    <div className="rounded-xl bg-[color:var(--pl-wash)] px-4 py-5 text-center shadow-[inset_0_0_0_1px_var(--pl-edge)]">
-      <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-[color:var(--pl-wash)]">
-        {icon}
-      </span>
-      <p className="mt-3 text-[15px] font-semibold text-foreground">{title}</p>
-      <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
-        {body}
-      </p>
-      {children}
-    </div>
+      <div className="min-w-0">
+        <h3 className="font-display text-xl leading-[1.1] font-semibold tracking-[-0.04em]">
+          {t(title)}
+        </h3>
+        <p className="mt-1.5 text-sm leading-[1.4] text-quiet">
+          {t(body, { venue })}
+        </p>
+      </div>
+    </section>
   )
 }

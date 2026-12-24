@@ -31,10 +31,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 import { useMobileNewsFeed } from '../panels/use-mobile-news-feed'
-import {
-  useOverlayMotion,
-  useSheetFocusShield,
-} from '../primitives/full-screen-overlay'
+import { useOverlayMotion } from '../primitives/full-screen-overlay'
 import { BigButton } from '../primitives/phone-kit'
 import { PRESS } from '../primitives/press'
 import {
@@ -210,8 +207,7 @@ export default memo(function NewsReaderSheet({
   }, [])
 
   const rootRef = useRef<HTMLDivElement>(null)
-  useSheetFocusShield(rootRef)
-  const requestDismiss = useOverlayMotion(rootRef, onClose, true)
+  const requestDismiss = useOverlayMotion(rootRef, onClose)
 
   // Escape closes. The phone has the X; this is the narrow desktop window that
   // also lands on this shell, where the key is the reflex.

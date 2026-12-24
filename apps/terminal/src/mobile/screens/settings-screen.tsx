@@ -1,465 +1,401 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Settings (design screen 10) — list → detail, opened from the avatar and
- * never a tab.
+ * Settings: who you are, your accounts, and every section, opened from the
+ * person at the top right and never a tab.
  *
- * The list is derived from `SETTINGS_NAV_GROUPS` and the detail renders
- * `SettingsSectionBody`, both of which the desktop dialog also uses. That is
- * the whole point of extracting them: the phone reaches every section the
- * desktop reaches, in the same order, with the same visibility rules
- * (`isSectionVisible` hides the Tauri-only and App-Server-only ones), and a
- * section added tomorrow appears here without anyone remembering to.
+ * The sections come from `SETTINGS_NAV_GROUPS` and open `SettingsSectionBody`,
+ * both of which the desktop's dialog uses too. So the phone reaches every
+ * section the desktop reaches, in the same order and with the same visibility
+ * rules, and one added tomorrow appears here without anyone remembering to.
  *
- * Accounts is INLINE at the top rather than a detail row, following the
- * design: what a key is allowed to do is the first thing this screen answers,
- * and burying it one tap down would make "am I connected?" a navigation.
- * `/accounts` deep-links land here for the same reason.
+ * Accounts are the first thing on it and not a section of their own: what you
+ * have connected is the first thing this screen answers. `/accounts` links
+ * land here for the same reason.
+ *
+ * A section, an account and the profile open OVER the list, out of the block
+ * that was pressed, and go back into it. The list stays where it was. Opened
+ * from anywhere else, a section is the whole screen, and leaving it goes back
+ * to where it was opened from.
  */
 import { memo, useCallback, useEffect, useState } from 'react'
-import { ChevronRight, Lock, MonitorSmartphone, Plus, X } from 'lucide-react'
+import { ArrowRight, Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui'
+import { openFrom } from '../lib/open-from'
+import { useValuedAccounts } from '../lib/use-valued-accounts'
 import { useMobileActions } from '../mobile-focus-context'
-import { useVenueTradePermission } from '../lib/venue-permission'
 import { FullScreenOverlay } from '../primitives/full-screen-overlay'
-import { MobileRow } from '../primitives/mobile-row'
+import { BLOCK_TITLE, BigButton } from '../primitives/phone-kit'
 import { PRESS } from '../primitives/press'
-import { DesktopExperienceBody } from './desktop-experience-screen'
+import AccountDetailScreen from './account-detail-screen'
+import DesktopExperienceScreen from './desktop-experience-screen'
 import {
-  AvatarCircle,
+  ProfileMark,
   ProfileScreen,
   useProfileIdentity,
 } from './profile-screen'
-import type {
-  MobileOverlay,
-  MobileSettingsSection,
-} from '../mobile-focus-context'
-import type { ExchangeCredential } from '@/stores/credentials-store'
+import { AccountTiles } from './settings/account-tiles'
+import { useSectionValues } from './settings/use-section-values'
+import type { MouseEvent, ReactNode } from 'react'
+import type { MobileOverlay } from '../mobile-focus-context'
 import type { SettingsNavId } from '@/components/settings/settings-nav'
 import {
   VISIBLE_SETTINGS_NAV_GROUPS,
   settingsSectionNameKey,
 } from '@/components/settings/settings-nav'
 import { SettingsSectionBody } from '@/components/settings/settings-section-body'
+import { AccountLogo, PAPER_FILL } from '@/components/accounts/account-look'
 import { StoredLocallyDisclosure } from '@/components/accounts/stored-locally-disclosure'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
-import { ExchangeBadge } from '@/components/accounts/venue-badges'
 import {
   CREDENTIAL_SCHEMAS,
-  isBrokerMarket,
   useCredentialsStore,
 } from '@/stores/credentials-store'
-import { WALLET_SCHEMAS, useWalletsStore } from '@/stores/wallets-store'
-import { useRiskConfigStore } from '@/stores/risk-config-store'
-import { useDisplayCurrency } from '@/hooks/use-display-currency'
+import { useWalletsStore } from '@/stores/wallets-store'
 import { isStandalone } from '@/lib/platform'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { track } from '@/lib/analytics-events'
 
-type SettingsScreenProps = {
-  overlay: Extract<MobileOverlay, { kind: 'settings' }>
-  onClose: () => void
-}
-
-/** `accounts` is not a detail screen — it is the top of the list. */
-function initialSection(
-  section: MobileSettingsSection | undefined,
-): SettingsNavId | null {
-  if (!section || section === 'accounts') return null
-  return section
-}
+type Inside = { section: SettingsNavId } | { account: string }
 
 export default memo(function SettingsScreen({
   overlay,
   onClose,
-}: SettingsScreenProps) {
-  const { t } = useTranslation()
-  const [section, setSection] = useState<SettingsNavId | null>(() =>
-    initialSection(overlay.section),
-  )
-  const [unlockOpen, setUnlockOpen] = useState(false)
-  // A screen, not an overlay kind: it is reached from one banner on one
-  // screen, and a local branch keeps the whole feature inside two files that
-  // one workstream owns. Same shape the section detail already uses.
-  const [inviteOpen, setInviteOpen] = useState(false)
-
-  useEffect(() => {
-    if (section) track('settings_section_viewed', { section })
-  }, [section])
-
-  const back = useCallback(() => setSection(null), [])
-  const closeInvite = useCallback(() => setInviteOpen(false), [])
-
-  // One frame for all three states. Swapping the CHILDREN of a persistent
-  // `FullScreenOverlay` keeps the same element, so a step inside Settings is
-  // an instant swap; mounting a second frame would remount and play the
-  // entry animation over a 220ms hole with the chart showing through.
-  if (inviteOpen) {
-    return (
-      <FullScreenOverlay
-        exitOnDismiss={false}
-        onBack={closeInvite}
-        title={t('mobile.desktopInvite.screenTitle')}
-      >
-        <DesktopExperienceBody />
-      </FullScreenOverlay>
-    )
-  }
-
-  if (section) {
-    return (
-      <FullScreenOverlay
-        exitOnDismiss={false}
-        onBack={back}
-        title={t(settingsSectionNameKey(section))}
-      >
-        {/* Profile owns its own gutter: its rows are full-bleed, and the
-            shared `px-4` wrapper the desktop sections need would inset the
-            hairlines by a gutter the rest of the shell never has. */}
-        {section === 'profile' ? (
-          <ProfileScreen />
-        ) : (
-          <div className="px-4 pb-6 pt-1">
-            <SettingsSectionBody section={section} />
-          </div>
-        )}
-      </FullScreenOverlay>
-    )
-  }
-
-  return (
-    <FullScreenOverlay
-      onBack={onClose}
-      title={t('mobile.shell.overlays.settings')}
-    >
-      <DesktopInviteBanner onOpen={() => setInviteOpen(true)} />
-      <ProfileRow onOpen={() => setSection('profile')} />
-      <AccountsSection onUnlock={() => setUnlockOpen(true)} />
-      <VaultUnlockDialog onOpenChange={setUnlockOpen} open={unlockOpen} />
-
-      <SectionLabel>{t('mobile.settings.terminalHeader')}</SectionLabel>
-      {VISIBLE_SETTINGS_NAV_GROUPS.map((group, index) => (
-        <div className={cn(index > 0 && 'mt-3')} key={group[0].id}>
-          {group.map((item) => (
-            <SettingsNavRow
-              icon={<item.icon className="size-[18px] text-muted-foreground" />}
-              id={item.id}
-              key={item.id}
-              label={t(item.nameKey)}
-              onOpen={setSection}
-            />
-          ))}
-        </div>
-      ))}
-    </FullScreenOverlay>
+}: {
+  overlay: Extract<MobileOverlay, { kind: 'settings' }>
+  onClose: () => void
+}) {
+  // The accounts are not a section: they are the top of the list.
+  return overlay.section && overlay.section !== 'accounts' ? (
+    <Section onClose={onClose} section={overlay.section} />
+  ) : (
+    <SettingsList onClose={onClose} />
   )
 })
 
-/**
- * The invitation at the top of Settings.
- *
- * Dismissible, and the dismissal sticks: the phone is a companion surface,
- * and a permanent ad for the desktop at the top of a screen the user visits
- * to change a currency would wear out fast. It stays out of the way in the
- * desktop app for the obvious reason.
- *
- * The open and the dismiss are SIBLING buttons in one bordered row, not a
- * button inside a button: nested interactive elements are invalid, and the
- * inner one's taps are the ones that get eaten.
- */
-function DesktopInviteBanner({ onOpen }: { onOpen: () => void }) {
+/** One section, whole. Each has its own big title, so the frame has none. */
+function Section({
+  section,
+  onClose,
+}: {
+  section: SettingsNavId
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  // On a phone "desktop" is what a bigger screen adds, not a set of options.
+  const invitation = section === 'desktop' && !isStandalone
+
+  useEffect(() => {
+    if (!invitation) track('settings_section_viewed', { section })
+  }, [section, invitation])
+
+  if (invitation) return <DesktopExperienceScreen onClose={onClose} />
+  if (section === 'profile') return <ProfileScreen onClose={onClose} />
+  return (
+    <FullScreenOverlay
+      onBack={onClose}
+      quietTitle
+      title={t(settingsSectionNameKey(section))}
+    >
+      <div className="px-4 pt-1">
+        <SettingsSectionBody section={section} />
+      </div>
+    </FullScreenOverlay>
+  )
+}
+
+function SettingsList({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const { pushOverlay } = useMobileActions()
+  const [inside, setInside] = useState<Inside | null>(null)
+
+  const open = useCallback(
+    (next: Inside, event: MouseEvent<HTMLButtonElement>) => {
+      openFrom(event.currentTarget)
+      setInside(next)
+    },
+    [],
+  )
+  const openAccount = useCallback(
+    (account: string, event: MouseEvent<HTMLButtonElement>) =>
+      open({ account }, event),
+    [open],
+  )
+  const back = useCallback(() => setInside(null), [])
+
+  return (
+    <>
+      <FullScreenOverlay
+        inert={inside !== null}
+        lead={
+          <Person onOpen={(event) => open({ section: 'profile' }, event)} />
+        }
+        onBack={onClose}
+        title={t('mobile.shell.overlays.settings')}
+      >
+        <div className="grid grid-cols-1 gap-3.5 px-3 pt-2">
+          <Accounts
+            onConnect={() => pushOverlay({ kind: 'connect' })}
+            onOpen={openAccount}
+          />
+          <Invitation onOpen={(event) => open({ section: 'desktop' }, event)} />
+          <Sections onOpen={(section, event) => open({ section }, event)} />
+        </div>
+      </FullScreenOverlay>
+      {inside === null ? null : 'section' in inside ? (
+        <Section onClose={back} section={inside.section} />
+      ) : (
+        <AccountDetailScreen
+          onClose={back}
+          overlay={{ kind: 'accountDetail', credentialId: inside.account }}
+        />
+      )}
+    </>
+  )
+}
+
+type Open = (event: MouseEvent<HTMLButtonElement>) => void
+
+/** Who is signed in, and the way to their profile. */
+function Person({ onOpen }: { onOpen: Open }) {
+  const { t } = useTranslation()
+  const { session, name, email, avatarUrl } = useProfileIdentity()
+  return (
+    <button
+      className="pl-press-row flex w-full min-w-0 items-center gap-3 rounded-2xl p-1 text-left"
+      onClick={onOpen}
+      type="button"
+      {...PRESS}
+    >
+      <ProfileMark
+        name={session ? name : ''}
+        url={session ? avatarUrl : undefined}
+      />
+      <span className="min-w-0">
+        <b className="block truncate font-display text-[19px] leading-[1.15] font-semibold tracking-[-0.04em]">
+          {session ? name : t('settings.nav.profile')}
+        </b>
+        <span className="block truncate text-sm text-quiet">
+          {session ? email : t('settings.profile.notSignedIn')}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/** What a computer adds. Once closed it stays closed. */
+function Invitation({ onOpen }: { onOpen: Open }) {
   const { t } = useTranslation()
   const [dismissed, setDismissed] = usePersistedState(
     'mobile.desktopInviteDismissed',
     false,
   )
-
   if (dismissed || isStandalone) return null
 
+  // Two buttons side by side: one inside the other would eat its taps.
   return (
-    <div className="px-4 pb-1 pt-3">
-      <div
-        className="flex items-center rounded-2xl border border-primary/25"
-        style={{
-          background:
-            'linear-gradient(135deg, color-mix(in oklch, var(--primary) 14%, transparent), color-mix(in oklch, var(--primary) 4%, transparent))',
-        }}
+    <section className="relative">
+      <button
+        className="pl-press block w-full rounded-[18px] bg-field-iris py-3.5 pr-14 pl-4 text-left text-ink"
+        onClick={onOpen}
+        type="button"
+        {...PRESS}
       >
-        <button
-          className="pl-press-row flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 pr-1 text-left"
-          onClick={onOpen}
-          type="button"
-          {...PRESS}
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/15">
-            <MonitorSmartphone className="size-[18px] text-primary" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13.5px] font-semibold leading-snug text-foreground">
-              {t('mobile.desktopInvite.bannerTitle')}
-            </span>
-            <span className="mt-0.5 block text-[11.5px] leading-snug text-muted-foreground">
-              {t('mobile.desktopInvite.bannerBody')}
-            </span>
-          </span>
-          <ChevronRight className="size-4 shrink-0 text-primary" />
-        </button>
-        <button
-          aria-label={t('mobile.desktopInvite.bannerDismiss')}
-          className="pl-hit-44 pl-press-soft mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground"
-          onClick={() => setDismissed(true)}
-          type="button"
-          {...PRESS}
-        >
-          <X className="size-3.5" />
-        </button>
-      </div>
-    </div>
+        <b className="block font-display text-[19px] leading-[1.08] font-semibold tracking-[-0.045em] text-balance">
+          {t('mobile.desktopInvite.bannerTitle')}
+        </b>
+        <span className="mt-[5px] block text-sm leading-[1.35] font-medium">
+          {t('mobile.desktopInvite.bannerBody')}
+        </span>
+      </button>
+      <button
+        aria-label={t('mobile.desktopInvite.bannerDismiss')}
+        className="pl-press-soft absolute top-1 right-1 flex size-11 items-center justify-center rounded-xl text-ink"
+        onClick={() => setDismissed(true)}
+        type="button"
+        {...PRESS}
+      >
+        <X aria-hidden className="size-[19px] stroke-[2.25]" />
+      </button>
+    </section>
   )
 }
 
-function SectionLabel({
-  children,
-  action,
-  onAction,
-}: {
-  children: React.ReactNode
-  action?: string
-  onAction?: () => void
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 px-4 pb-1.5 pt-5">
-      <h3 className="text-[11px] font-semibold leading-none text-muted-foreground">
-        {children}
-      </h3>
-      {action && onAction ? (
-        <button
-          className="pl-hit-44 pl-press-text shrink-0 text-[12.5px] font-medium text-primary"
-          onClick={onAction}
-          type="button"
-          {...PRESS}
-        >
-          {action}
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
-const Chevron = <ChevronRight className="size-4 text-muted-foreground" />
-
-/**
- * The two rows whose current value is worth restating in the list. Kept to
- * settings a trader changes and then wants to confirm at a glance; a value for
- * every row would turn the list into a table.
- */
-function SettingsNavRow({
-  id,
-  label,
-  icon,
+function Sections({
   onOpen,
 }: {
-  id: SettingsNavId
-  label: string
-  icon: React.ReactNode
-  onOpen: (id: SettingsNavId) => void
+  onOpen: (section: SettingsNavId, event: MouseEvent<HTMLButtonElement>) => void
 }) {
   const { t } = useTranslation()
-  const { currency } = useDisplayCurrency()
-  const maxPositionSize = useRiskConfigStore((s) => s.maxPositionSize)
-
-  const value =
-    id === 'currency'
-      ? currency
-      : id === 'risk' && maxPositionSize > 0
-        ? t('mobile.settings.perOrder', { percent: maxPositionSize })
-        : null
-
+  const values = useSectionValues()
   return (
-    <MobileRow
-      leading={icon}
-      onPress={() => onOpen(id)}
-      title={label}
-      trailing={
-        <span className="flex items-center gap-1.5">
-          {value ? (
-            <span className="text-[12px] text-muted-foreground">{value}</span>
-          ) : null}
-          {Chevron}
-        </span>
-      }
-    />
+    <section>
+      <h2 className={`${BLOCK_TITLE} mx-1 mt-1.5 mb-2.5`}>
+        {t('mobile.settings.terminalHeader')}
+      </h2>
+      <div className="grid grid-cols-2 gap-1.5">
+        {VISIBLE_SETTINGS_NAV_GROUPS.flat().map(
+          ({ id, icon: Icon, nameKey }) => (
+            <button
+              className="pl-press flex min-h-14 min-w-0 items-center gap-[11px] rounded-[15px] bg-card px-[13px] py-2 text-left last:odd:col-span-2"
+              key={id}
+              onClick={(event) => onOpen(id, event)}
+              type="button"
+              {...PRESS}
+            >
+              <Icon aria-hidden className="size-5 shrink-0 text-quiet" />
+              <span className="min-w-0">
+                <b className="block text-[15px] leading-[1.15] font-semibold wrap-anywhere">
+                  {t(nameKey)}
+                </b>
+                {values[id] ? (
+                  <span className="mt-px block truncate text-[12.5px] leading-[1.3] text-quiet">
+                    {values[id]}
+                  </span>
+                ) : null}
+              </span>
+            </button>
+          ),
+        )}
+      </div>
+    </section>
   )
 }
 
-/**
- * The row carries the real avatar when there is one — the same picture the
- * desktop's account menu shows. It is the one place on the phone that can,
- * and a circle of initials over an uploaded photo reads as "not signed in".
- */
-function ProfileRow({ onOpen }: { onOpen: () => void }) {
+function Accounts({
+  onConnect,
+  onOpen,
+}: {
+  onConnect: () => void
+  onOpen: (id: string, event: MouseEvent<HTMLButtonElement>) => void
+}) {
   const { t } = useTranslation()
-  const { avatarUrl, email, initials, name, session } = useProfileIdentity()
-
-  return (
-    <MobileRow
-      className="border-t-0"
-      leading={
-        <AvatarCircle
-          initials={session ? initials : 'PL'}
-          size={40}
-          url={session ? avatarUrl : undefined}
-        />
-      }
-      onPress={onOpen}
-      subtitle={session ? email : t('settings.profile.notSignedIn')}
-      title={session ? name : t('settings.nav.profile')}
-      trailing={Chevron}
-    />
-  )
-}
-
-/**
- * Every key this device holds, in one list, each row saying what it is allowed
- * to do. The cards from the desktop accounts page are deliberately not reused:
- * each one opens its own portfolio subscription and draws a poster, which is a
- * lot of machinery for a row whose job is to answer "trade or read-only?".
- */
-function AccountsSection({ onUnlock }: { onUnlock: () => void }) {
-  const { t } = useTranslation()
-  const { pushOverlay } = useMobileActions()
-  const credentials = useCredentialsStore((s) => s.credentials)
-  const sealed = useCredentialsStore((s) => s.sealed)
-  const load = useCredentialsStore((s) => s.load)
-  const wallets = useWalletsStore((s) => s.wallets)
+  const view = useValuedAccounts()
   const loadWallets = useWalletsStore((s) => s.load)
+  const { sealed, loaded, status, load, reload } = useCredentialsStore()
+  const [unlockOpen, setUnlockOpen] = useState(false)
 
   useEffect(() => {
     void load()
     void loadWallets()
   }, [load, loadWallets])
 
-  const openConnect = useCallback(
-    () => pushOverlay({ kind: 'connect' }),
-    [pushOverlay],
-  )
+  const none = view.real.length + view.paper.length === 0
+
+  let body: ReactNode = null
+  if (sealed) {
+    // A sealed vault must never look like an empty list.
+    body = (
+      <Waiting
+        action={t('security.vault.sealedBannerAction')}
+        onAction={() => setUnlockOpen(true)}
+        text={t('accounts.sealedBody')}
+        title={t('accounts.sealedTitle')}
+      />
+    )
+  } else if (status === 'error') {
+    body = (
+      <Waiting
+        action={t('common.retry')}
+        onAction={() => void reload()}
+        text={t('accounts.unreadableBody')}
+        title={t('accounts.unreadableTitle')}
+      />
+    )
+  } else if (!none) {
+    body = <AccountTiles onOpen={onOpen} view={view} />
+  } else if (loaded) {
+    body = <FirstAccount onOpen={onConnect} />
+  } else {
+    body = <div className="h-[190px] rounded-[20px] bg-card" />
+  }
 
   return (
-    <>
-      <SectionLabel action={t('common.add')} onAction={openConnect}>
-        {t('mobile.settings.accountsHeader')}
-      </SectionLabel>
-
-      {sealed ? (
-        // A sealed vault is a row you can ACT on. Desktop puts an Unlock button
-        // in its banner; the phone shipped the same sentence with nothing
-        // behind it, which left "your accounts are still here" as a statement
-        // the user could read but not use.
-        <MobileRow
-          leading={<Lock className="size-[18px] text-muted-foreground" />}
-          onPress={onUnlock}
-          subtitle={t('accounts.vaultSealedBody')}
-          title={t('security.vault.sealedBannerAction')}
-          trailing={Chevron}
-        />
-      ) : credentials.length === 0 && wallets.length === 0 ? (
-        <MobileRow
-          leading={<Plus className="size-[18px] text-muted-foreground" />}
-          onPress={openConnect}
-          subtitle={t('accounts.noExchangeAccountsDesc')}
-          title={t('accounts.connect')}
-          trailing={Chevron}
-        />
-      ) : (
-        <>
-          {credentials.map((credential) => (
-            <CredentialRow credential={credential} key={credential.id} />
-          ))}
-          {wallets.map((wallet) => (
-            <MobileRow
-              badge={<Tag tone="neutral">{t('mobile.settings.connected')}</Tag>}
-              key={wallet.id}
-              leading={
-                <span className="flex size-9 items-center justify-center rounded-lg bg-well text-[11px] font-bold text-foreground">
-                  {wallet.chain.slice(0, 3)}
-                </span>
-              }
-              subtitle={`${t('accounts.typeCrypto')} · ${
-                WALLET_SCHEMAS[wallet.chain]?.label ?? wallet.chain
-              }`}
-              title={wallet.label}
-            />
-          ))}
-        </>
-      )}
-
-      <div className="px-4 pt-3">
-        <StoredLocallyDisclosure />
-      </div>
-    </>
+    <section>
+      <header className="mb-2.5 flex min-h-11 items-center justify-between gap-3 pl-1">
+        <h2 className={BLOCK_TITLE}>{t('mobile.settings.accountsHeader')}</h2>
+        {none && !sealed ? null : (
+          <button
+            className="pl-press flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-card pr-3.5 pl-2.5 text-[15px] font-semibold"
+            onClick={onConnect}
+            type="button"
+            {...PRESS}
+          >
+            <Plus aria-hidden className="size-[18px] stroke-[2.25]" />
+            {t('common.add')}
+          </button>
+        )}
+      </header>
+      {body}
+      <StoredLocallyDisclosure className="mt-1 -mb-1.5 px-1" />
+      <VaultUnlockDialog onOpenChange={setUnlockOpen} open={unlockOpen} />
+    </section>
   )
 }
 
-/**
- * A credential row is a door, not a label. The account detail behind it is
- * where rename and disconnect live — before it existed this row was the end of
- * the road on the phone and revoking a key meant opening the desktop app.
- */
-function CredentialRow({ credential }: { credential: ExchangeCredential }) {
-  const { t } = useTranslation()
-  const { pushOverlay } = useMobileActions()
-  const permission = useVenueTradePermission(credential.market)
-  const canTrade = permission === 'trade'
-
-  const open = useCallback(
-    () => pushOverlay({ kind: 'accountDetail', credentialId: credential.id }),
-    [credential.id, pushOverlay],
-  )
-
-  return (
-    <MobileRow
-      badge={
-        <Tag tone={canTrade ? 'up' : 'neutral'}>
-          {canTrade ? t('mobile.settings.trading') : t('mobile.shell.readOnly')}
-        </Tag>
-      }
-      leading={<ExchangeBadge market={credential.market} />}
-      onPress={open}
-      // The venue names the row and the user's own label is the sub-line: two
-      // keys on one venue are told apart by the name they were given.
-      subtitle={`${
-        credential.label ||
-        (isBrokerMarket(credential.market)
-          ? t('accounts.typeBroker')
-          : t('accounts.typeExchange'))
-      } · ${
-        credential.mode === 'paper' ? t('accounts.paper') : t('accounts.live')
-      }`}
-      title={CREDENTIAL_SCHEMAS[credential.market]?.label ?? credential.label}
-      trailing={Chevron}
-    />
-  )
-}
-
-function Tag({
-  tone,
-  children,
+/** The accounts are there and cannot be shown. Cream: it waits for you. */
+function Waiting({
+  title,
+  text,
+  action,
+  onAction,
 }: {
-  tone: 'up' | 'neutral'
-  children: React.ReactNode
+  title: string
+  text: string
+  action: string
+  onAction: () => void
 }) {
   return (
-    <span
-      className={cn(
-        'shrink-0 rounded border px-[5px] py-[3px] text-[11px] font-semibold leading-none',
-        tone === 'up'
-          ? 'border-up/50 text-up'
-          : 'border-border text-muted-foreground',
-      )}
+    <div className={`${PAPER_FILL} rounded-[20px] p-[18px] pt-5`} role="status">
+      <p className="font-display text-[34px] leading-[0.95] font-bold tracking-[-0.055em] text-balance">
+        {title}
+      </p>
+      <p className="mt-2.5 text-[15px] leading-[1.4] font-medium">{text}</p>
+      <BigButton
+        className="mt-[18px] bg-solid-foreground text-solid"
+        onClick={onAction}
+      >
+        {action}
+      </BigButton>
+    </div>
+  )
+}
+
+/** Four logos say "your exchange" faster than a sentence does. */
+const WELL_KNOWN = Object.keys(CREDENTIAL_SCHEMAS).slice(0, 5)
+
+function FirstAccount({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <button
+      className="pl-press flex min-h-[190px] w-full flex-col justify-between gap-6 rounded-[20px] bg-field-gold p-[18px] text-left text-ink"
+      onClick={onOpen}
+      type="button"
+      {...PRESS}
     >
-      {children}
-    </span>
+      <span className="flex w-full items-start justify-between pl-0.5">
+        <span className="flex">
+          {WELL_KNOWN.map((venue) => (
+            <AccountLogo
+              className="-mr-2 ring-[3px] ring-field-gold"
+              key={venue}
+              kind="exchange"
+              size={40}
+              venue={venue}
+            />
+          ))}
+        </span>
+        <ArrowRight aria-hidden className="size-6" />
+      </span>
+      <span>
+        <b className="block font-display text-[34px] leading-[0.95] font-bold tracking-[-0.055em]">
+          {t('accounts.connect')}
+        </b>
+        <span className="mt-2 block text-[15px] leading-[1.38] font-medium">
+          {t('accounts.noExchangeAccountsDesc')}
+        </span>
+      </span>
+    </button>
   )
 }

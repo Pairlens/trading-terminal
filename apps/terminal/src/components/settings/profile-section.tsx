@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useId, useRef, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useId, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   ArrowRight,
@@ -29,19 +28,12 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { sectionFill } from '@/components/chrome/rail-chrome'
 import { DeskDrawing } from '@/components/workspace-store/desk-drawing'
 import { DeskMaker } from '@/components/workspace-store/desk-maker'
+import { useProfileEditor } from '@/hooks/use-profile-editor'
 import { useResetTutorial } from '@/hooks/use-reset-tutorial'
-import { api, queryKeys } from '@/lib/api'
-import { authClient, hasAppServer } from '@/lib/auth-client'
-import {
-  ALLOWED_IMAGE_TYPES,
-  AVATAR_ACCEPT,
-  MAX_IMAGE_SIZE_BYTES,
-} from '@/lib/avatar'
+import { hasAppServer } from '@/lib/auth-client'
+import { AVATAR_ACCEPT } from '@/lib/avatar'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
-import {
-  PUBLIC_NAME_LENGTH,
-  posesAsPairlens,
-} from '@/lib/workspace-store/public-name'
+import { PUBLIC_NAME_LENGTH } from '@/lib/workspace-store/public-name'
 import { useWorkspaceTemplates } from '@/lib/workspace-store/use-workspace-templates'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 
@@ -71,98 +63,31 @@ function Account({
   customAvatarUrl,
 }: Omit<ProfileSectionProps, 'hasSession'>) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const id = useId()
   const file = useRef<HTMLInputElement>(null)
   const desksRef = useRef<HTMLUListElement>(null)
-
-  const [name, setName] = useState(userName)
-  const [avatarUrl, setAvatarUrl] = useState(customAvatarUrl ?? null)
-  const [said, setSaid] = useState<{ bad: boolean; text: string } | null>(null)
-  useEffect(() => setName(userName), [userName])
-  useEffect(() => setAvatarUrl(customAvatarUrl ?? null), [customAvatarUrl])
+  const editor = useProfileEditor({
+    userName,
+    customAvatarUrl,
+    onNameSaved: () => hop(desksRef.current),
+  })
+  const { name, avatarUrl, poses, canSave, busy, said } = editor
 
   const { templates } = useWorkspaceTemplates()
   const desks = templates.filter((template) => template.community?.mine)
 
-  const typed = name.trim()
-  const poses = posesAsPairlens(typed)
-  const dirty = typed !== userName.trim()
-
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser() }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.userSettings() }),
-    ])
-  const failed = (error: Error) => setSaid({ bad: true, text: error.message })
-
-  const saveName = useMutation({
-    mutationFn: async () => {
-      if (!typed) throw new Error(t('settings.profile.nameRequired'))
-      const result = await authClient.updateUser({ name: typed })
-      if (result.error) {
-        throw new Error(
-          result.error.message ?? t('settings.profile.nameUpdateFailed'),
-        )
-      }
-    },
-    onMutate: () => setSaid(null),
-    onSuccess: async () => {
-      // The desks carry the name too, so they are asked for again.
-      await Promise.all([
-        refresh(),
-        queryClient.invalidateQueries({ queryKey: queryKeys.workspaceStore() }),
-      ])
-      setSaid({ bad: false, text: t('settings.profile.savedSuccess') })
-      hop(desksRef.current)
-    },
-    onError: failed,
-  })
-
-  const uploadAvatar = useMutation({
-    mutationFn: async (picked: File) => {
-      if (!ALLOWED_IMAGE_TYPES.has(picked.type)) {
-        throw new Error(t('settings.profile.invalidImageType'))
-      }
-      if (picked.size > MAX_IMAGE_SIZE_BYTES) {
-        throw new Error(t('settings.profile.imageTooLarge'))
-      }
-      return api.uploadAvatar(picked)
-    },
-    onMutate: () => setSaid(null),
-    onSuccess: async (result) => {
-      setAvatarUrl(result.avatarUrl)
-      await refresh()
-      setSaid({ bad: false, text: t('settings.profile.imageUpdated') })
-    },
-    onError: failed,
-  })
-
-  const removeAvatar = useMutation({
-    mutationFn: () => api.removeAvatar(),
-    onMutate: () => setSaid(null),
-    onSuccess: async () => {
-      setAvatarUrl(null)
-      await refresh()
-      setSaid({ bad: false, text: t('settings.profile.imageRemoved') })
-    },
-    onError: failed,
-  })
-
-  const busy =
-    saveName.isPending || uploadAvatar.isPending || removeAvatar.isPending
   const picture = avatarUrl ?? userImage
-  const shownName = typed || t('settings.profile.namePlaceholder')
+  const shownName = name.trim() || t('settings.profile.namePlaceholder')
 
   const onPick = (event: ChangeEvent<HTMLInputElement>) => {
     const picked = event.target.files?.[0]
-    if (picked) uploadAvatar.mutate(picked)
+    if (picked) editor.upload(picked)
     event.target.value = ''
   }
 
   const onSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!poses && dirty) saveName.mutate()
+    editor.saveName()
   }
 
   return (
@@ -214,7 +139,7 @@ function Account({
               className="flex h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-ink px-3.5 text-[14.5px] font-semibold text-cream outline-hidden transition-transform focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-field-iris active:translate-y-0.5 disabled:opacity-60"
             >
               <Camera aria-hidden className="size-[18px]" />
-              {uploadAvatar.isPending
+              {editor.uploading
                 ? t('settings.profile.uploading')
                 : t('settings.profile.uploadImage')}
             </button>
@@ -222,7 +147,7 @@ function Account({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => removeAvatar.mutate()}
+                onClick={editor.removeAvatar}
                 className="flex h-[42px] cursor-pointer items-center rounded-xl px-3.5 text-[14.5px] font-semibold outline-hidden hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ink disabled:opacity-60"
               >
                 {t('settings.profile.remove')}
@@ -254,19 +179,16 @@ function Account({
           autoComplete="off"
           disabled={busy}
           placeholder={t('settings.profile.namePlaceholder')}
-          onChange={(event) => {
-            setName(event.target.value)
-            setSaid(null)
-          }}
+          onChange={(event) => editor.setName(event.target.value)}
           className="h-[52px] rounded-xl px-3.5 font-display text-xl font-semibold tracking-[-0.035em] md:text-xl"
         />
         <Button
           type="submit"
-          variant={dirty && !poses ? 'default' : 'secondary'}
-          disabled={busy || !dirty || poses}
+          variant={canSave ? 'default' : 'secondary'}
+          disabled={!canSave}
           className="h-[52px] rounded-xl px-5 text-[15px] font-semibold @[560px]/set:min-w-[150px]"
         >
-          {saveName.isPending
+          {editor.saving
             ? t('settings.profile.saving')
             : t('settings.profile.saveChanges')}
         </Button>

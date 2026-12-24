@@ -15,9 +15,11 @@ import {
   TriangleAlert,
   Workflow,
 } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
+import { Button } from '@pairlens/ui/components/ui/button'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 
 import {
@@ -37,6 +39,7 @@ import {
 import { useCloudSyncPreferences, useSyncStatus } from '@/hooks/use-cloud-sync'
 import { useOptimisticSession } from '@/lib/session'
 import { track } from '@/lib/analytics-events'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 
 /**
  * Cloud sync: what this device is willing to put in the account.
@@ -62,6 +65,12 @@ export function CloudSyncSection() {
   const { t } = useTranslation()
   const { session } = useOptimisticSession()
   const preferences = useCloudSyncPreferences()
+  const navigate = useNavigate()
+
+  const signIn = () => {
+    useSettingsDialogStore.getState().close()
+    void navigate({ to: '/sign-in' })
+  }
 
   // The nav entry is hidden without an App Server, so the only way to land
   // here with nothing to sync is being signed out.
@@ -72,6 +81,11 @@ export function CloudSyncSection() {
           title={t('settings.cloudSync.signedOutTitle')}
           description={t('settings.cloudSync.signedOut')}
         />
+        <div className="mt-5">
+          <Button size="lg" onClick={signIn}>
+            {t('settings.profile.signInButton')}
+          </Button>
+        </div>
       </SettingsPage>
     )
   }

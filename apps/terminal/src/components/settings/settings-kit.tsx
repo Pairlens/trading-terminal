@@ -311,6 +311,9 @@ export function Segments<T extends string>({
       onValueChange={(next) => onChange(next as T)}
       className={cn(
         'inline-flex w-auto max-w-full gap-0 overflow-x-auto rounded-[11px] bg-card p-[3px] [scrollbar-width:none]',
+        // Four words do not fit a phone in most languages, and half a word
+        // at an edge hides that there is more.
+        options.length === 4 && 'max-md:grid max-md:w-full max-md:grid-cols-2',
         className,
       )}
     >
@@ -318,7 +321,7 @@ export function Segments<T extends string>({
         <Radio.Root
           key={option.value}
           value={option.value}
-          className="flex h-[30px] shrink-0 cursor-pointer items-center rounded-pick px-[11px] text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-colors outline-hidden select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:bg-key data-checked:text-foreground"
+          className="flex h-[30px] shrink-0 cursor-pointer items-center rounded-pick px-[11px] text-[13px] font-medium whitespace-nowrap max-md:h-10 max-md:justify-center text-muted-foreground transition-colors outline-hidden select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:bg-key data-checked:text-foreground"
         >
           {option.label}
         </Radio.Root>

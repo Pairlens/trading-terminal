@@ -6835,11 +6835,12 @@
       "connected": "Connected",
       "perOrder": "{{percent}}% per order",
       "signOutTitle": "Sign out?",
-      "signOutBody": "Your connected accounts, watchlists and drawings stay on this device. Sign in again any time to keep syncing."
+      "signOutBody": "Your connected accounts, watchlists and drawings stay on this device. Sign in again any time to keep syncing.",
+      "venueCan": "{{venue}}, {{can}}"
     },
     "desktopInvite": {
       "bannerTitle": "The full terminal is on your computer",
-      "bannerBody": "Workspaces, bots, your own indicators and four more venues.",
+      "bannerBody": "Workspaces, bots, your own indicators and eight more venues.",
       "bannerDismiss": "Hide this",
       "screenTitle": "On a bigger screen",
       "lead": "Your phone carries the parts of Pairlens you want in your hand: the chart, the book, the ticket and the assistant. The rest of the terminal was built for a screen with room to spread out, and it is waiting for you there.",
@@ -6870,8 +6871,8 @@
         "body": "The desktop app hands your exchange keys to macOS Keychain, Windows Credential Manager or the Linux secret service instead of keeping them in browser storage."
       },
       "venues": {
-        "title": "Four more venues",
-        "body": "Coinbase, Gate, KuCoin and MEXC do not answer a browser. The desktop app reaches all fifteen."
+        "title": "Eight more venues",
+        "body": "Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures do not answer a browser. The desktop app reaches all of them."
       },
       "background": {
         "title": "Keeps running when you close it",
@@ -6881,7 +6882,7 @@
         "title": "More than one window",
         "body": "Pull a market out into a window of its own and put it on a second screen."
       },
-      "where": "Open terminal.pairlens.finance on your computer and everything above is one window away. There is a desktop app too, for macOS, Windows and Linux, and it is the one that unlocks the last four.",
+      "where": "Open terminal.pairlens.finance on your computer for the first five. The desktop app, for macOS, Windows and Linux, has all of it.",
       "continue": "Continue on your computer",
       "linkCopied": "Link copied. Open it on your computer."
     },
@@ -6901,7 +6902,8 @@
       "disconnectBody": "The key is removed from this device. Nothing changes on the exchange, and you can connect it again any time.",
       "sealedTitle": "Vault locked",
       "missingTitle": "Not connected",
-      "missingBody": "This account is no longer stored on this device."
+      "missingBody": "This account is no longer stored on this device.",
+      "unavailableBody": "{{venue}} does not answer a browser. This account works in the desktop app."
     },
     "pickers": {
       "searchPlaceholder": "Search any pair, ticker or name",
@@ -6953,6 +6955,16 @@
       },
       "notOnPhone": "Nothing on this phone has that name.",
       "wholeList": "See the whole list"
+    },
+    "profile": {
+      "photo": "Photo",
+      "photoSending": "Sending...",
+      "tutorial": "Tutorial",
+      "replay": "Replay",
+      "inBrowser": "Pairlens {{version}}, in this browser",
+      "onDesktop": "Pairlens {{version}}, desktop app",
+      "choosePhoto": "Choose a photo",
+      "removePhoto": "Remove your photo"
     }
   },
   "events": {

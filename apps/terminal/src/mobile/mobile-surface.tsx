@@ -234,24 +234,28 @@ function useOverlayAdoption(
   useEffect(() => {
     if (top) {
       // The same kind of screen again, caught on its way out.
-      screenOnTop('exit')?.setAttribute('data-pl-overlay', 'open')
+      setPhase('exit', 'open')
       startTransition(() => setShown(top))
       return
     }
-    const screen = screenOnTop('open')
-    if (!screen) {
+    if (!setPhase('open', 'exit')) {
       setShown(null)
       return
     }
-    screen.setAttribute('data-pl-overlay', 'exit')
     const timer = window.setTimeout(() => setShown(null), 150)
     return () => window.clearTimeout(timer)
   }, [top, startTransition])
   return shown
 }
 
-const screenOnTop = (phase: 'open' | 'exit') =>
-  document.querySelector(`.pl-overlay[data-pl-overlay='${phase}']`)
+/** All of them: a section of Settings lies over its list. */
+function setPhase(from: 'open' | 'exit', to: 'open' | 'exit'): boolean {
+  const screens = document.querySelectorAll(
+    `.pl-overlay[data-pl-overlay='${from}']`,
+  )
+  for (const screen of screens) screen.setAttribute('data-pl-overlay', to)
+  return screens.length > 0
+}
 
 /** One of the four panels, on stage or waiting behind it. */
 function StagePanel({
