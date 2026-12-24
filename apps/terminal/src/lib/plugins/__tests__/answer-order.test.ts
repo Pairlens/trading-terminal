@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { beforeEach, describe, expect, it, mock } from 'bun:test'
+import { afterAll, beforeEach, describe, expect, it, mock } from 'bun:test'
 import { PluginManager } from '@pairlens/plugin-system'
 import type { PluginManifest } from '@pairlens/plugin-system'
 
@@ -11,16 +11,32 @@ import type { PluginManifest } from '@pairlens/plugin-system'
  * no longer here.
  */
 
+// `mock.module` is process-global and bun runs every test file in one process,
+// in whatever order the disk lists them. A stand-in left behind here became the
+// sync tests' own preferences module, so both are put back at the end.
+const realApi = { ...(await import('@/lib/api')) }
+const realSyncPreferences = {
+  ...(await import('@/lib/sync/sync-preferences')),
+}
+const realStorage = globalThis.localStorage as Storage | undefined
+afterAll(() => {
+  void mock.module('@/lib/api', () => realApi)
+  void mock.module('@/lib/sync/sync-preferences', () => realSyncPreferences)
+  if (realStorage) globalThis.localStorage = realStorage
+})
+
 const setPluginPin = mock((_: unknown) => Promise.resolve({}))
 const removePluginPin = mock((_c: string, _m: string) =>
   Promise.resolve({ ok: true }),
 )
 void mock.module('@/lib/api', () => ({
+  ...realApi,
   api: { setPluginPin, removePluginPin },
 }))
 
 let syncOn = true
 void mock.module('@/lib/sync/sync-preferences', () => ({
+  ...realSyncPreferences,
   isDomainSyncEnabled: () => syncOn,
 }))
 
