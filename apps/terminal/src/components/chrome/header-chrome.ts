@@ -27,6 +27,12 @@ export const HEADER_BAR =
 /** Controls that belong together. */
 export const HEADER_GROUP = 'flex min-w-0 shrink items-center gap-1'
 
+/**
+ * The controls on the right. They keep their width and the tabs scroll: chips
+ * in a group that could shrink slid under the next one in a narrow window.
+ */
+export const HEADER_ACTIONS = 'flex shrink-0 items-center gap-1'
+
 /** A control on the bar. */
 export const HEADER_CHIP =
   'inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-chip border-0 bg-card px-[11px] text-[13px] font-medium whitespace-nowrap text-foreground shadow-none transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden data-[popup-open]:bg-raised'

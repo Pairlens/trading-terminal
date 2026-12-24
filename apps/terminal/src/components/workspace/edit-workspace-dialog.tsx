@@ -172,7 +172,7 @@ export function EditWorkspaceDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button onClick={handleSave} disabled={!name.trim()}>
+          <Button variant="solid" onClick={handleSave} disabled={!name.trim()}>
             {t('common.save')}
           </Button>
         </DialogFooter>

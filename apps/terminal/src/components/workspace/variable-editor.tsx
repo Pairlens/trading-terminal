@@ -96,7 +96,7 @@ function VariableRow({
   const { def } = row
 
   return (
-    <div className="grid gap-1.5 rounded-md border p-2">
+    <div className="grid gap-1.5 rounded-chip bg-raised/50 p-2.5">
       <div className="flex items-center gap-2">
         <Input
           value={def.label}
