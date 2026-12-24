@@ -4,7 +4,7 @@ description: The same web address on a phone opens a chart-first trading termina
 group: get-started
 order: 5
 eyebrow: Get started
-updated: 23 DEC 2026
+updated: 24 DEC 2026
 readTime: 9 min read
 ---
 
@@ -18,13 +18,13 @@ hides the browser chrome.
 
 ## Five tabs, one chart
 
-| Tab           | What it is                                                           |
-| ------------- | -------------------------------------------------------------------- |
-| **Watchlist** | Your lists, each row with a live price and a trend line              |
-| **Trade**     | The order ticket, with the order book above it                       |
-| **Chart**     | The chart on its own, with the drawing tools                         |
-| **Assistant** | The full AI assistant, same abilities as the desktop                 |
-| **Discover**  | Featured pairs, prediction markets, news, and today's profit or loss |
+| Tab           | What it is                                                              |
+| ------------- | ----------------------------------------------------------------------- |
+| **Watchlist** | Your lists, each row with a live price and a trend line                 |
+| **Trade**     | The order ticket, with the order book above it                          |
+| **Chart**     | The chart on its own, with the drawing tools                            |
+| **Assistant** | The full AI assistant, same abilities as the desktop                    |
+| **Discover**  | A tile per kind of market, today's profit or loss, featured pairs, news |
 
 The chart sits underneath all five. The other tabs are sheets that slide over
 it, so switching tabs never reloads anything and the chart keeps streaming
@@ -37,58 +37,62 @@ then leaves.
 
 ## The bar at the top
 
-**The pair chip** opens search across every venue. Pick something your current
-exchange does not list and it tells you before you commit, then switches
-exchange for you.
+**The pair chip** wears the colour of what you are trading: gold for spot, orange
+for perps, green for stocks. It opens search across every venue, with the kinds of
+market as chips above the results and shortcuts to accounts, news, events and
+settings below them. Pick something your current exchange does not list and it
+tells you before you commit, then switches exchange for you.
 
 **The venue chip** shows which exchange you are on and how the connection is
-doing: **LIVE** when prices are streaming, **DELAYED** when they have fallen
+doing: **Live** when prices are streaming, **Delayed** when they have fallen
 behind their own rhythm and the chart you are looking at is no longer current,
-**OFFLINE** for a venue your phone cannot reach. Delayed is the state that
+**Offline** for a venue your phone cannot reach. Delayed is the state that
 matters on a phone, where one bar of signal keeps the socket open and the data
 late. An eye icon means you can watch but not trade there.
 
-Tap it and every exchange in the list is asked, right then, whether it carries
-the pair you are looking at. A tick means it answered with data, a cross means
-it has never heard of the pair, and a crossed row cannot be tapped. Switching
-exchange costs a reconnect, so the list tells you which switch is worth making
-before you spend one.
+Tap it and every exchange is asked, right then, whether it carries the pair you are
+looking at. A tick means it answered with data. **Not listed** means it has never
+heard of the pair, and that tile cannot be tapped. Under them come the venues that
+trade the same coin as a perp. Switching exchange costs a reconnect, so the sheet
+tells you which switch is worth making before you spend one.
 
 **The avatar** opens Settings.
 
 ## The chart
 
 **Touch and hold to read any bar.** Phones have no mouse, so there is no
-crosshair following your pointer. Hold a finger on the chart for a moment and
-one appears underneath it, showing that bar's open, high, low and close, its
-percentage move, its volume, and its date. Drag without lifting to scrub bar by
-bar. Let go and the readout stays put so you can read it with your hand out of
-the way. Tap the ✕ to dismiss it.
+crosshair following your pointer. Hold a finger on the chart for a moment and the
+bar under it lights up. Its close takes the place of the big live price at the top,
+with its open, high, low, volume, percentage move and date under it. Drag without
+lifting to scrub bar by bar. Let go and the reading stays put so you can study it
+with your hand out of the way. Tap the ✕ to go back to the live price.
 
 **Pinch to zoom, drag to pan.** A pinch scales the time axis about the point
 between your fingers, so what you are looking at stays where you are looking.
 Move both fingers together and the chart pans with them. One finger drags the
 chart and it coasts when you let go.
 
-**Timeframes** live on a chip beside the price. Four are pinned by default (1m,
-1h, 1D, 1W) and the rest are one tap away. Long-press any of them to pin it.
+**Timeframes** sit in a row under the price. Four are pinned by default (1m, 1h,
+1D, 1W), the one you are on always has a place in the row, and the arrow at the end
+opens the rest. Long-press any of them there to pin it.
 
-**The toolbar** above the tabs holds eight chips: the cursor, two tool slots,
-indicators, the full tool sheet, snapping, undo and clear. The two slots are
-earned: pick anything from the tool sheet and it moves into the toolbar,
-pushing out whatever you use least. After a day, the toolbar is the two tools
-you actually draw with.
+**The toolbar** above the tabs holds eight buttons: the cursor, two tool slots,
+indicators, the full tool sheet, snapping, undo and clear. The tool sheet shows
+each tool as a small picture of what it draws. The two slots are earned: pick
+anything from the sheet and it moves into the toolbar, pushing out whatever you use
+least. After a day, the toolbar is the two tools you actually draw with.
 
 **Drawing uses a target, not your fingertip.** Your finger covers the exact spot
 you are trying to hit, so instead a crosshair parks in the middle of the chart
-with a price and time readout under it. Drag anywhere to move it, floated well
-above your finger, then tap **Set point**. Multi-point tools count the steps for
-you. Freehand tools (brush, highlighter, polyline) still draw directly under
+and the price it points at stands large under the bars. Drag anywhere to move it,
+floated well above your finger, then tap **Set point**. Multi-point tools count
+the steps for you. Freehand tools (brush, highlighter) still draw directly under
 your finger.
 
-The snap chip cycles **Magnet**, **Free** and **Hidden**. In Magnet your points
-land on the candle, which is what you want for a support level. In Free they
-land wherever you put them.
+The snap button cycles **Magnet**, **Free** and **Hidden**. In Magnet your points
+land on the candle, which is what you want for a support level, and the readout
+says which price it took: the open, high, low or close. In Free they land wherever
+you put them.
 
 **Prediction markets chart as odds, not candles.** Opening an event shows every
 possible answer on one time axis, each as a probability. Tap a name in the
@@ -102,8 +106,9 @@ to go back to ordinary candles for the single answer you are trading. See
 
 The Trade sheet is a real ticket, not a shortcut to one.
 
-Above it, the order book compressed to a single live row: best bid, best ask,
-the spread and a pressure bar. Tap it for the full ladder.
+Above it, the order book compressed to a single live row: best bid, best ask, the
+spread, and green against red behind them for who is pushing harder. Tap it for
+the full ladder.
 
 The ticket has Buy and Sell, a type of **Limit**, **Market** or **Stop**, an
 amount whose unit toggles between the coin and the dollars without opening the
@@ -115,7 +120,7 @@ where you want it.
 **For US stocks, the broker's clock and calendar set the order types.** Outside
 regular hours the sheet switches to Limit and disables Market and Stop. A note
 explains whether the market is closed or in an extended session. If the session
-changes during a hold, review the ticket and confirm again.
+changes while you slide, review the ticket and confirm again.
 
 **Extended hours** defaults to on during pre-market and after-hours. Tap it to
 change the setting for this limit order. Switching symbols or venues, leaving
@@ -125,38 +130,39 @@ Limit or closing the sheet clears your choice. See [US equities](/docs/equities)
 Move the line and the number changes; type a number and the line moves. It is an
 order, not a drawing, so it never turns up on your desktop chart.
 
-**Confirming is a press and hold.** The bar at the bottom fills as you hold and
-commits at the end: a little longer for real money than for practice. This is
-deliberate, because a mis-tap on a phone is easy and an accidental market order
-is expensive. If you prefer a single tap, change it in
-[Risk Management](/docs/risk-guardrails).
+**Confirming is a slide.** Drag the button at the bottom all the way across to send
+the order. Let go early and nothing is sent. The words on it say what is about to
+happen: **Slide to buy on OKX**, or **Slide to buy on paper** when no real money
+moves. This is deliberate, because a mis-tap on a phone is easy and an accidental
+market order is expensive. If you prefer a single tap, change it in
+[Risk management](/docs/risk-guardrails).
 
 Either way the order goes through exactly the same checks as on the desktop.
-Your position caps and daily loss caps apply, and the row above the confirm bar
-tells you how much of your cap this order would use before you commit.
+Your position caps and daily loss caps apply, and the row above the button tells
+you how much of your cap this order would use before you commit.
 
-If you have no key for the exchange, the ticket blurs behind a card offering to
-connect one, and the order book above it stays live so you can still watch.
+If you have no key for the exchange, the sheet offers to connect one, and the order
+book above it stays live so you can still watch.
 
 **On a prediction market the ticket takes dollars.** The question, its
 resolution date and the venue's own rules sit above the ticket. Under it, every
 possible answer as a chip with its price, favourites first. Tap another answer
 and the ticket, chart and book all follow without leaving the screen. Above the
-confirm bar is a payout card: what the trade returns if you are right, against
-what it costs.
+button is one bar cut in two: your stake, against the profit if you are right.
 
 ## Discover
 
-The browse sheet: a Fear & Greed reading and today's profit or loss as two
-cards, then featured pairs, prediction markets, and the news feed. News
-refreshes itself every couple of minutes while the app is in front, and new
-stories arrive at the top without a pull.
+Six coloured tiles open the markets of one kind: spot, stocks, perps, on-chain,
+predictions and memecoins. Under them, today's profit or loss and a Fear & Greed
+reading as two cards you can open, then featured pairs, prediction markets, and the
+news feed. News refreshes itself every couple of minutes while the app is in front,
+and new stories arrive at the top without a pull.
 
-**Prediction markets** get their own section: live events with their artwork,
-the question, time until it resolves, and a price per answer in cents. Tap an
-answer to load it in the chart and ticket. Tap the heading to open the whole
-event, where each question carries the venue's own resolution rules, collapsed
-until you want them.
+**Prediction markets** get their own section: live events with their artwork, the
+question, and the leading answer with its chance. Tap one to open the whole event,
+where every market has its Yes and its No and carries the venue's own resolution
+rules, collapsed until you want them. **All events** lists the rest, by venue or by
+subject.
 
 An event with more than two answers gets **Rank all N outcomes**, which opens
 the field as one ranked list with each runner's probability, its 24-hour move,
@@ -179,17 +185,17 @@ NFTs are on that list for an honest reason. Trading a collection means reading a
 bid ladder, a listings ladder, trait floors and a sweep ticket at the same time,
 and half of that on a phone screen would be worse than sending you to a laptop.
 
-Two smaller things are desktop-only: editing an indicator's settings, and
-reordering a watchlist.
+One smaller thing is desktop-only: making, renaming and sorting watchlists. Adding
+a market to one works on the phone.
 
 **Eight exchanges cannot be reached from any browser**, phone included:
 Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken
 Futures. They block web pages as a policy of their own, and only the
-[desktop app](/docs/desktop-app) can reach them. They appear in the venue picker
+[desktop app](/docs/desktop-app) can reach them. They appear in the venue sheet
 under **Needs the desktop app** rather than being hidden, so you can see what
 you are missing.
 
-The other fifteen work fine, so perpetual futures and Polymarket event contracts
+The other fourteen work fine, so perpetual futures and Polymarket event contracts
 both trade from a phone.
 
 When you want the rest, open Settings, tap "The full terminal is on your

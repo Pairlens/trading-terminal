@@ -111,7 +111,7 @@ instead, which is a different problem with a different fix.
 
 A busy market can print dozens of trades a second. The panel keeps up and stays
 readable, and unlike the other market panels it is never slowed down by the
-[Data Rate](/docs/settings#data-rate) setting. A tape with trades removed from
+[Data rate](/docs/settings#performance) setting. A tape with trades removed from
 it is a different instrument, not a cheaper one.
 
 ## Where to next

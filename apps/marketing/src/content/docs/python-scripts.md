@@ -76,13 +76,13 @@ before a chart tells you.
 
 ## Build with AI
 
-The assistant lives in a dock you can open from any page, and on this one it
-writes scripts with you. Describe what you want in plain words ("an RSI that
-colours red above 70", "a breakout strategy with a 3% stop") and it writes the
-Python straight into your editor, validates it in the runtime, and re-runs the
-preview so the result is on the chart before you reply. **Build with AI** in
-the **+** menu above the script list opens it with the request started, and an
-empty workbench offers the same thing above the template shelf.
+The assistant opens from its bubble on any page, and on this one it writes
+scripts with you. Describe what you want in plain words ("an RSI that colours red
+above 70", "a breakout strategy with a 3% stop") and it writes the Python
+straight into your editor, validates it in the runtime, and re-runs the preview
+so the result is on the chart before you reply. An empty workbench has a box for
+it at the top, **Describe it, and it gets built**. Once you have scripts, it is
+**Build with AI** above the list.
 
 It checks its own work. Every write goes through the Python runtime, and when
 the runtime rejects it the traceback comes back to the assistant, not to you:

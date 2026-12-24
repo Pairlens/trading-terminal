@@ -4,7 +4,7 @@ description: Rules that trade without you. Sizing, guards, paper mode, the live-
 group: traders
 order: 6
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 7 min read
 ---
 
@@ -38,7 +38,7 @@ operate. That is what keeps your keys and your logic yours. The tradeoff is
 real: quit Pairlens or let the machine sleep and your bots stop with it, and an
 open position is left unwatched until you come back.
 
-The Bots page has a **Keep this computer awake** toggle that blocks idle sleep
+The Bots page has a **Keep this computer awake** switch that blocks idle sleep
 while a bot is on. It is desktop-only, because a browser tab cannot make that
 promise. Turn it on before you leave a bot running.
 
@@ -48,12 +48,18 @@ closing. Everything else needs Pairlens running.
 
 ## Creating a bot
 
-Four steps.
+A new bot is one sentence, and every word in it can be pressed:
 
-### 1. Strategy
+> Run **EMA Cross** on **BTC-USDT** at **OKX**, every **1h** candle, with **10%**
+> of equity.
 
-Pick the script the bot will run. The step offers three ways in, so it never
-dead-ends:
+Below the sentence is what it would have done over the last 300 candles: every
+trade on the price, how many closed, won and lost, with fees included. Change a
+word and the picture follows. It is a look at the past, not a promise.
+
+### Strategy
+
+The script the bot will run. There are three ways in, so it never dead-ends:
 
 - **Your strategies.** Scripts declaring `meta = strategy(...)`, because only
   those say when to enter, when to exit, and how much to commit. An
@@ -66,13 +72,12 @@ dead-ends:
 - **Write your own.** The link at the bottom opens
   [Indicators & Strategies](/docs/strategies-and-backtests), the Python
   workbench where strategies are written. A strategy script there has a
-  **Deploy as bot** button that lands back in this dialog with the script
-  preselected.
+  **Deploy as bot** button that lands back here with the script already in the
+  sentence.
 
-There is also a fourth way that skips the dialog entirely: the assistant, one
-tap away on the sparkle button above the bot list or on its dock from any
-page. "Deploy my breakout strategy on OKX BTC-USDT, 1h" creates the bot in one
-exchange.
+There is also a fourth way that skips all of this: the assistant, from its bubble
+above the bot list or the one in the rail on any page. "Deploy my breakout
+strategy on OKX BTC-USDT, 1h" creates the bot in one message.
 
 It can start further back than that. A bot is a strategy on a market, so
 asking for one you have no script for ("a bot that buys pullbacks in an
@@ -87,12 +92,12 @@ asks you back when a choice is yours to make. See
 [Build with AI](/docs/python-scripts#build-with-ai) for how the assistant
 works and which AI providers it uses.
 
-### 2. Market
+### Market
 
-Choose a venue, a pair, and a timeframe. The bot evaluates on that pair's
-closed candles at that timeframe. A 1h bot makes at most one decision an hour.
+A venue, a pair, and a timeframe. The bot evaluates on that pair's closed candles
+at that timeframe. A 1h bot makes at most one decision an hour.
 
-### 3. Sizing
+### Size
 
 How much the bot commits when the strategy signals an entry:
 
@@ -102,20 +107,21 @@ How much the bot commits when the strategy signals an entry:
 | **Fixed quote amount** | A constant amount in the quote asset |
 | **Fixed base amount**  | A constant amount in the base asset  |
 
-### 4. Guards
+### Guards
 
-Limits enforced outside the strategy, by the bot runtime. Leave any blank for
-no limit.
+Limits enforced outside the strategy, by the bot runtime. Each is a bar you drag.
+At zero there is no limit. While you drag, the trades that guard would have
+stopped turn grey in the picture.
 
-| Guard                    | What it does                                                          |
-| ------------------------ | --------------------------------------------------------------------- |
-| **Daily loss cap (%)**   | Stops the bot once today's realized losses reach this share of equity |
-| **Max trades per day**   | Stops the bot after this many entries in a rolling 24 hours           |
-| **Max position (quote)** | Never hold more than this notional                                    |
-| **Cooldown bars**        | Wait this many closed bars after a losing exit before re-entering     |
-| **Max losing streak**    | Stops the bot after this many losing trades back to back              |
+| Guard                  | What it does                                                            |
+| ---------------------- | ----------------------------------------------------------------------- |
+| **Daily loss cap**     | Stops the bot once today's realized losses reach this share of equity   |
+| **Max trades per day** | No new entries after this many in one day (UTC). It carries on the next |
+| **Max position**       | Never hold more than this notional                                      |
+| **Wait after a loss**  | Wait this many closed candles after a losing exit before entering again |
+| **Max losing streak**  | Stops the bot after this many losing trades back to back                |
 
-Cooldown bars and max losing streak are the two that most often turn a
+The wait after a loss and the losing streak are the two that most often turn a
 theoretically profitable strategy into a survivable one. A strategy that is
 wrong is usually wrong several times in a row.
 
@@ -128,9 +134,9 @@ A new bot starts in **Paper** mode. Fills are simulated locally against the
 same closed candles the strategy sees, using the fee and slippage the script
 declared. Nothing reaches the venue.
 
-Leave it running for a week. The trade ledger and event log fill in, the P&L
-chart traces the running total as each round trip closes, and you get to judge
-the strategy on data that had not happened when you wrote it.
+Leave it running for a week. Its trades land on the price chart, the ledger and
+the event log fill in, and you get to judge the strategy on data that had not
+happened when you wrote it.
 
 ## Going live
 
@@ -148,24 +154,22 @@ Turning live trading back off stops the bot.
 
 ## Watching a bot
 
-The bot detail view has three tabs plus a header.
+Everything about one bot is on one page.
 
-**Header.** Status (Running, Warming up, Stopped, Error, or Halted by a guard),
-current position with unrealized and realized P&L, last bar, last price, venue,
-strategy, and timeframe.
+**Across the top**, what it is and what it made: its status (Running, Warming up,
+Stopped, Error, or Halted by a guard), what it holds right now with the profit or
+loss so far, and what it has realized since it started, with trades won and lost.
 
-**Trades.** The ledger: side, size, entry, exit, exit reason, mode, and P&L.
-Above it, a summary strip with closed trade count, win rate, value traded,
-average per trade, best, and worst.
+**In the middle**, its record. The price comes first with every trade on it,
+because that answers what a total cannot: where it was wrong. The same card shows
+realized P&L, value traded or trades per day. Below it are two lists. **Trades**
+is the ledger: side, size, entry, exit, exit reason, mode, and P&L. **Events** has
+signals, orders, and guard blocks, timestamped, and says which guard stopped a bot
+that halted.
 
-**Events.** Signals, orders, and guard blocks, timestamped. When a bot halts,
-this is where it says which guard stopped it.
-
-**Settings.** Strategy inputs, sizing, guards, the live toggle, and rename or
-delete.
-
-Three charts sit alongside: realized P&L over time, value traded, and trades
-per day.
+**On the side**, what you can change: the strategy's inputs, its size, the guards
+with how much of each is used up today, and the live switch. They are always on
+screen, because the reason to change a guard is usually the trade next to it.
 
 ## Halted, and re-arming
 
@@ -178,10 +182,10 @@ restarts itself is not a guard, it is a delay.
 
 ## Managing several
 
-The sidebar lists every bot with its mode and status, and the header summarises
-how many are deployed and how many are on. **Stop all** kills every running bot
-at once, which is the button you want when something is happening in the market
-that your strategies were not written for.
+The list on the left has every bot with its mode, what it made, and its switch.
+**Stop all** turns every running bot off at once, which is the button you want
+when something is happening in the market that your strategies were not written
+for.
 
 Duplicating a bot copies its configuration, which makes running the same
 strategy across three pairs a thirty-second job.

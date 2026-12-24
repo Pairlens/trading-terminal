@@ -4,7 +4,7 @@ description: Underneath the chart is a live market of people buying and selling.
 group: traders
 order: 2
 eyebrow: For traders
-updated: 26 AUG 2026
+updated: 24 DEC 2026
 readTime: 4 min read
 ---
 
@@ -69,9 +69,9 @@ next one.
 **Switching exchange keeps the old data on screen**, dimmed, until the new one's
 first snapshot lands. No blank flash.
 
-**Update frequency is yours to set.** [Data Rate](/docs/settings#data-rate)
+**Update frequency is yours to set.** [Data rate](/docs/settings#performance)
 trades freshness for battery life. Performance takes every update the exchange
-sends; Energy Saver drops the book and price to one update a second. On a laptop
+sends; Energy saver drops the book and price to one update a second. On a laptop
 watching six pairs that is the difference between a hot chassis and a quiet one.
 
 ## Where to next

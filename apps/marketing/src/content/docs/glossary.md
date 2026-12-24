@@ -4,7 +4,7 @@ description: 'Two lists: the words Pairlens uses in a particular way, and the or
 group: reference
 order: 1
 eyebrow: Reference
-updated: 16 DEC 2026
+updated: 24 DEC 2026
 readTime: 9 min read
 ---
 
@@ -22,8 +22,8 @@ connected. Stored on this device only. See
 proxy, and cloud panels. The terminal is fully functional without one. It never
 sees exchange credentials and is never in the order path.
 
-**Assistant.** The one AI chat in the terminal, docked at the bottom right or in
-the left nav rail, your choice, and mounted above every page. Its loop runs
+**Assistant.** The one AI chat in the terminal. It opens from a bubble in the left
+rail, or at the bottom right if you prefer, on every page. Its loop runs
 client-side over 113 tools, and its conversations are kept on your device unless
 you turn their sync on. It can propose trades. It cannot execute them unattended.
 See [the AI assistant](/docs/ai-copilot).
