@@ -98,18 +98,107 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>
 }
 
+type SandboxedInstance = PluginInstance & { remoteUi?: SandboxRemoteUi }
+
+/** One worker running the plugin. Once terminated it never comes back. */
+type SandboxSession = {
+  manifest: PluginManifest
+  instance: SandboxedInstance
+  isTerminated: () => boolean
+  dispose: () => void
+}
+
 /**
- * Evaluate a plugin module inside a fresh sandbox worker.
+ * Evaluate a plugin module inside a sandbox worker.
  *
  * Resolves once the worker has imported the module, validated its manifest,
  * and armed the network allowlist. Rejects on load errors or timeout (the
  * worker is terminated in that case).
+ *
+ * The instance outlives its worker. Deactivating a plugin destroys it, which
+ * terminates the worker, and activating it again calls `initialize` on the
+ * same instance: that is what saving a plugin's settings and switching it off
+ * and on both do. So `initialize` starts a new worker when the last one is
+ * gone, from the same verified module text and under the same policy.
  */
 export async function loadPluginInSandbox(
   moduleText: string,
   expected?: { id: string; version: string },
   policy?: SandboxLoadPolicy,
 ): Promise<SandboxedModule> {
+  const first = await startSandbox(moduleText, expected, policy)
+  const declared = JSON.stringify(first.manifest)
+  let current = first
+  let restarting: Promise<void> | null = null
+
+  const restart = async (): Promise<void> => {
+    const next = await startSandbox(moduleText, expected, policy)
+    // The user approved the manifest of the first load. A module that builds
+    // its manifest at run time must not come back asking for something else.
+    if (JSON.stringify(next.manifest) !== declared) {
+      next.dispose()
+      throw new Error('The plugin changed its manifest between loads')
+    }
+    current = next
+  }
+
+  const instance: SandboxedInstance = {
+    manifest: first.manifest,
+    status: 'installed',
+    config: {},
+    initialize: async (config) => {
+      if (current.isTerminated()) {
+        restarting ??= restart().finally(() => {
+          restarting = null
+        })
+        await restarting
+      }
+      await current.instance.initialize?.(config)
+    },
+    execute: (params) => current.instance.execute(params),
+    subscribe: (params, callback) => {
+      if (!current.instance.subscribe) {
+        throw new Error('Plugin sandbox does not support subscriptions')
+      }
+      return current.instance.subscribe(params, callback)
+    },
+    destroy: async () => {
+      // A worker still starting would otherwise outlive the deactivation.
+      await restarting?.catch(() => {})
+      await current.instance.destroy?.()
+    },
+    // No getContributedComponents / executeCommand / getStatusBarComponent /
+    // getSettingsComponent: React UI contributions require main-realm code
+    // (full trust). Panels declared `render: 'remote'` come through
+    // `remoteUi` instead.
+  }
+
+  const firstUi = first.instance.remoteUi
+  if (firstUi) {
+    instance.remoteUi = {
+      panels: firstUi.panels,
+      hardened: firstUi.hardened,
+      mount: (panelId, context, handlers) =>
+        (current.instance.remoteUi ?? firstUi).mount(
+          panelId,
+          context,
+          handlers,
+        ),
+    }
+  }
+
+  return {
+    manifest: first.manifest,
+    factory: () => instance,
+    dispose: () => current.dispose(),
+  }
+}
+
+async function startSandbox(
+  moduleText: string,
+  expected?: { id: string; version: string },
+  policy?: SandboxLoadPolicy,
+): Promise<SandboxSession> {
   const SandboxWorker = await getSandboxWorkerCtor()
   return new Promise((resolve, reject) => {
     const worker: Worker = new SandboxWorker({
@@ -287,7 +376,7 @@ export async function loadPluginInSandbox(
                 }
               : null
 
-          const instance: PluginInstance & { remoteUi?: SandboxRemoteUi } = {
+          const instance: SandboxedInstance = {
             manifest,
             status: 'installed',
             config: {},
@@ -321,16 +410,13 @@ export async function loadPluginInSandbox(
               }
               teardown('Plugin destroyed')
             },
-            // No getContributedComponents / executeCommand /
-            // getStatusBarComponent / getSettingsComponent: React UI
-            // contributions require main-realm code (full trust). Panels
-            // declared `render: 'remote'` come through `remoteUi` instead.
           }
           if (remoteUi) instance.remoteUi = remoteUi
 
           resolve({
             manifest,
-            factory: () => instance,
+            instance,
+            isTerminated: () => destroyed,
             dispose: () => teardown('Sandbox disposed'),
           })
           break
