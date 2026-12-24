@@ -218,21 +218,10 @@
       "volume": "成交額",
       "biggestMove": "漲跌最大"
     },
-    "unchanged": "無變化",
     "volumeUnknown": "未公布成交額",
     "liquidity": "流動性 {{value}}",
-    "outcomeCount_one": "1 個結果",
-    "outcomeCount_other": "{{count}} 個結果",
-    "topShare_one": "領先者占據 {{percent}} % 的機率份額。",
-    "topShare_other": "前 {{count}} 位占據 {{percent}} % 的機率份額。",
-    "openFullField_one": "開啟全部候選（還有 1 位）",
-    "openFullField_other": "開啟全部候選（還有 {{count}} 位）",
     "endsIn": "截止 {{when}}",
-    "openInterest": "未平倉 {{value}}",
-    "candidateCount_one": "1 位候選",
-    "candidateCount_other": "{{count}} 位候選",
-    "movedPoints_one": "{{arrow}} 今日 {{points}} 點",
-    "movedPoints_other": "{{arrow}} 今日 {{points}} 點"
+    "openInterest": "未平倉 {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "尚未選擇合約",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "最近",
       "toBeat": "目標價",
-      "now": "現價",
       "closesIn": "剩餘",
-      "settlesOn": "依 {{source}} 結算",
-      "model": "模型 {{value}}",
       "edge": "Edge {{value}}",
       "payout": "賠付 {{value}}×",
       "noBook": "暫無盤口",

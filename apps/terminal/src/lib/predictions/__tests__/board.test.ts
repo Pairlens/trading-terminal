@@ -350,7 +350,8 @@ describe('collectResolvingSoon', () => {
     })
     expect(rows).toHaveLength(1)
     expect(rows[0].marketSummary.id).toBe('b')
-    expect(rows[0].title).toBe('CPI in August · Above 2.5%')
+    expect(rows[0].title).toBe('CPI in August')
+    expect(rows[0].qualifier).toBe('Above 2.5%')
   })
 
   test('drops what has already settled', () => {

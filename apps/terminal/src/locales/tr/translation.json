@@ -218,21 +218,10 @@
       "volume": "Hacim",
       "biggestMove": "En büyük hareket"
     },
-    "unchanged": "değişmedi",
     "volumeUnknown": "Hacim yayımlanmadı",
     "liquidity": "Likidite {{value}}",
-    "outcomeCount_one": "1 sonuç",
-    "outcomeCount_other": "{{count}} sonuç",
-    "topShare_one": "Önde giden olasılığın {{percent}} %'sini elinde tutuyor.",
-    "topShare_other": "İlk {{count}} olasılığın {{percent}} %'sini elinde tutuyor.",
-    "openFullField_one": "Tüm listeyi aç (1 tane daha)",
-    "openFullField_other": "Tüm listeyi aç ({{count}} tane daha)",
     "endsIn": "bitiş {{when}}",
-    "openInterest": "OI {{value}}",
-    "candidateCount_one": "1 aday",
-    "candidateCount_other": "{{count}} aday",
-    "movedPoints_one": "{{arrow}} bugün {{points}} puan",
-    "movedPoints_other": "{{arrow}} bugün {{points}} puan"
+    "openInterest": "OI {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "Seçili sözleşme yok",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "Sıradaki",
       "toBeat": "Aşılacak",
-      "now": "Şimdi",
       "closesIn": "Kapanışa",
-      "settlesOn": "{{source}} üzerinden uzlaşır",
-      "model": "Model {{value}}",
       "edge": "Edge {{value}}",
       "payout": "{{value}}× öder",
       "noBook": "defter yok",

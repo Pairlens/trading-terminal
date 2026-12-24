@@ -8,7 +8,7 @@
  * dialog is not — so they are one set of pieces plus a cap, rather than two
  * renderings of the same data that drift on the next change.
  */
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Vote } from 'lucide-react'
 
@@ -36,23 +36,25 @@ export function EventThumbnail({
   imageUrl?: string
   className?: string
 }) {
-  if (!imageUrl) {
+  const [broken, setBroken] = useState<string | null>(null)
+  if (!imageUrl || broken === imageUrl) {
     return (
-      <div
+      <span
         className={cn(
-          'flex shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary',
+          'flex shrink-0 items-center justify-center rounded-chip bg-asset-prediction text-ink',
           className,
         )}
       >
         <Vote className="size-1/2" />
-      </div>
+      </span>
     )
   }
   return (
     <img
       alt=""
-      className={cn('shrink-0 rounded-md object-cover', className)}
+      className={cn('shrink-0 rounded-chip object-cover', className)}
       loading="lazy"
+      onError={() => setBroken(imageUrl)}
       src={imageUrl}
     />
   )

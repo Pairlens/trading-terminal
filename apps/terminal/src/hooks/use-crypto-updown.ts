@@ -227,27 +227,27 @@ export function useUpDownSpotVenue(pair: string): UpDownSpotVenue {
 }
 
 /**
- * Minute candles for the focused window, so its chart has a shape on mount.
+ * The bars the focused window's line starts from, so its chart has a shape on
+ * mount instead of growing one from the left edge.
  *
- * One pair at a time, and only the focused one: this is the one request the
- * focus card adds over the scanner it replaces, and it is what stops the chart
- * from growing a line out of the right edge over the first thirty seconds of
- * looking at it. Refreshed on the minute like the hourly series beside it; the
- * live tape carries everything finer.
+ * One pair at a time, and only the focused one. Asked for until it answers and
+ * not again: the live tape carries everything after that.
  */
-export function useUpDownMinuteCandles(
+export function useUpDownSeedCandles(
   pair: string | null,
   market: string,
+  timeframe: '1m' | '15m',
 ): Array<Candle> | undefined {
   const { fetchHistory } = useMarketData()
 
   const query = useQuery({
-    queryKey: ['updown-minutes', market, pair],
-    queryFn: () => fetchHistory(market, pair as string, '1m', CHART_SEED_BARS),
+    queryKey: ['updown-seed', market, pair, timeframe],
+    queryFn: () =>
+      fetchHistory(market, pair as string, timeframe, CHART_SEED_BARS),
     enabled: Boolean(pair),
-    refetchInterval: 60_000,
+    refetchInterval: ({ state }) => (state.data?.length ? false : 60_000),
     staleTime: 55_000,
-    gcTime: 5 * 60_000,
+    gcTime: 60_000,
     retry: 1,
   })
 

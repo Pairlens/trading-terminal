@@ -218,21 +218,10 @@
       "volume": "出来高",
       "biggestMove": "変動幅"
     },
-    "unchanged": "変化なし",
     "volumeUnknown": "出来高は非公開",
     "liquidity": "流動性 {{value}}",
-    "outcomeCount_one": "選択肢 1 件",
-    "outcomeCount_other": "選択肢 {{count}} 件",
-    "topShare_one": "首位が確率全体の {{percent}} % を占めています。",
-    "topShare_other": "上位 {{count}} 件が確率全体の {{percent}} % を占めています。",
-    "openFullField_one": "全候補を開く（他 1 件）",
-    "openFullField_other": "全候補を開く（他 {{count}} 件）",
     "endsIn": "締切 {{when}}",
-    "openInterest": "建玉 {{value}}",
-    "candidateCount_one": "候補 1 件",
-    "candidateCount_other": "候補 {{count}} 件",
-    "movedPoints_one": "{{arrow}} 本日 {{points}}pt",
-    "movedPoints_other": "{{arrow}} 本日 {{points}}pt"
+    "openInterest": "建玉 {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "契約が未選択です",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "次",
       "toBeat": "目標価格",
-      "now": "現在",
       "closesIn": "残り",
-      "settlesOn": "{{source}} で決済",
-      "model": "モデル {{value}}",
       "edge": "エッジ {{value}}",
       "payout": "{{value}}× の払い戻し",
       "noBook": "板なし",

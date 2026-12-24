@@ -213,47 +213,42 @@ export const PREDICTION_RACE_LAYOUT = {
  * Prediction Discovery — the home board for event markets. The scanner on the
  * default board reads a catalog of pairs, and prediction outcomes are never in
  * it: they are born and resolved daily. So the event board takes the wide
- * column here, with a category rail to narrow it and a right rail carrying the
- * biggest odds moves over what settles soonest.
+ * column here, with the categories that narrow it and what settles soonest on
+ * one side, and the live crypto windows over the biggest odds moves on the
+ * other.
  *
- * Prices render through `formatPredictionPrice` on the chips that trade; the
- * reading rails beside the board state probabilities, because there a price is
- * not what you pay, it is what the market believes. No dollar figure appears
- * beside either.
+ * Everything on it states probabilities: a price here is what the market
+ * believes. Cents appear on the two buttons that trade a crypto window, and no
+ * dollar figure appears beside either.
  */
 export const PREDICTION_DISCOVERY_LAYOUT = {
   version: 1,
   columns: [
     {
       id: 'col-categories',
-      widthPercent: 14,
+      widthPercent: 16,
       cells: [
         {
           id: 'cell-categories',
-          heightPercent: 100,
+          heightPercent: 71,
           activeTabIndex: 0,
           panes: [{ id: 'pane-categories', type: 'categories' }],
+        },
+        {
+          id: 'cell-resolving',
+          heightPercent: 29,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-resolving-soon', type: 'resolving-soon' }],
         },
       ],
     },
     {
       id: 'col-board',
-      widthPercent: 66,
+      widthPercent: 58,
       cells: [
-        // The recurring crypto windows lead, above the general board rather
-        // than behind a tab on it. They are the busiest contracts either venue
-        // lists and the only ones a trader comes back to on a schedule — a
-        // board that made you go looking for the thing that opens every
-        // fifteen minutes would have the wrong thing on screen.
-        {
-          id: 'cell-crypto-updown',
-          heightPercent: 38,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-crypto-updown', type: 'crypto-updown' }],
-        },
         {
           id: 'cell-event-board',
-          heightPercent: 62,
+          heightPercent: 100,
           activeTabIndex: 0,
           panes: [{ id: 'pane-event-board', type: 'event-board' }],
         },
@@ -261,19 +256,24 @@ export const PREDICTION_DISCOVERY_LAYOUT = {
     },
     {
       id: 'col-rail',
-      widthPercent: 20,
+      widthPercent: 26,
       cells: [
+        // The recurring crypto windows get the top of their own column rather
+        // than a tab. They are the busiest contracts either venue lists and
+        // the only ones a trader comes back to on a schedule: a board that
+        // made you go looking for the thing that opens every fifteen minutes
+        // would have the wrong thing on screen.
         {
-          id: 'cell-odds-movers',
-          heightPercent: 52,
+          id: 'cell-crypto-updown',
+          heightPercent: 72,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-odds-movers', type: 'odds-movers' }],
+          panes: [{ id: 'pane-crypto-updown', type: 'crypto-updown' }],
         },
         {
-          id: 'cell-resolving',
-          heightPercent: 48,
+          id: 'cell-odds-movers',
+          heightPercent: 28,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-resolving-soon', type: 'resolving-soon' }],
+          panes: [{ id: 'pane-odds-movers', type: 'odds-movers' }],
         },
       ],
     },

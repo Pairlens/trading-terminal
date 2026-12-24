@@ -218,21 +218,10 @@
       "volume": "Volumen",
       "biggestMove": "Größte Bewegung"
     },
-    "unchanged": "unverändert",
     "volumeUnknown": "Volumen nicht veröffentlicht",
     "liquidity": "Liq. {{value}}",
-    "outcomeCount_one": "1 Ergebnis",
-    "outcomeCount_other": "{{count}} Ergebnisse",
-    "topShare_one": "Der Favorit hält {{percent}} % der Wahrscheinlichkeitsmasse.",
-    "topShare_other": "Die Top {{count}} halten {{percent}} % der Wahrscheinlichkeitsmasse.",
-    "openFullField_one": "Gesamtes Feld öffnen (1 weiterer)",
-    "openFullField_other": "Gesamtes Feld öffnen ({{count}} weitere)",
     "endsIn": "endet {{when}}",
-    "openInterest": "OI {{value}}",
-    "candidateCount_one": "1 Kandidat",
-    "candidateCount_other": "{{count}} Kandidaten",
-    "movedPoints_one": "{{arrow}} {{points}} Punkt heute",
-    "movedPoints_other": "{{arrow}} {{points}} Punkte heute"
+    "openInterest": "OI {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "Kein Kontrakt ausgewählt",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "Nächstes",
       "toBeat": "Zu schlagen",
-      "now": "Jetzt",
       "closesIn": "Schließt in",
-      "settlesOn": "wird auf {{source}} abgerechnet",
-      "model": "Modell {{value}}",
       "edge": "Edge {{value}}",
       "payout": "zahlt {{value}}×",
       "noBook": "kein Buch",

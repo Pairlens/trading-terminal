@@ -7,8 +7,7 @@
  * percent and not in cents. A contract going from 64 to 78 moved fourteen
  * points; calling that "+21.9%" is arithmetically true and useless, because
  * the thing being measured is a probability and probabilities are compared by
- * subtraction. The cents live on the board's tradeable chips, where a price is
- * what you pay rather than what the market believes.
+ * subtraction.
  *
  * Every row leads with its EVENT. A rail titled from the market printed
  * "Harry Kane", "December 31" and "↓ 65,000" — three true strings, none of
@@ -112,12 +111,12 @@ export function OddsMoversPane() {
       {/* What the rail ranks, said once in the pane's own header row rather
           than as a strip of chrome above the rows. */}
       <PaneHeaderMetric>{t('oddsMovers.subtitle')}</PaneHeaderMetric>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 divide-y divide-(--pane-rule) overflow-y-auto">
         {rows.map((row) => {
           const up = row.change > 0
           return (
             <button
-              className="flex w-full flex-col gap-1.5 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-accent/40"
+              className="group/mover block w-full py-2.5 text-left outline-none"
               key={row.key}
               onClick={() =>
                 select.select({
@@ -130,41 +129,68 @@ export function OddsMoversPane() {
               }
               type="button"
             >
-              <span className="line-clamp-2 text-[11.5px] leading-snug">
-                {row.title}
-                {row.qualifier && (
-                  <span className="text-muted-foreground">
-                    {' · '}
-                    {row.qualifier}
-                  </span>
-                )}
-              </span>
-              <span className="flex items-center gap-2">
-                {/* The bar is the CURRENT probability, so the row reads as a
-                    level with a move on it rather than as a move alone. */}
-                <span className="h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-well">
-                  <span
-                    className={cn(
-                      'block h-full rounded-full',
-                      up ? 'bg-up' : 'bg-down',
-                    )}
-                    style={{ width: `${Math.round(row.price * 100)}%` }}
-                  />
+              <span className="flex items-start justify-between gap-3 text-[13.5px] leading-[1.25] font-medium">
+                <span className="line-clamp-2 min-w-0 decoration-1 underline-offset-2 group-hover/mover:underline group-focus-visible/mover:underline">
+                  {row.title}
+                  {row.qualifier && (
+                    <span className="text-muted-foreground">
+                      {' '}
+                      {row.qualifier}
+                    </span>
+                  )}
                 </span>
                 <span
                   className={cn(
-                    'shrink-0 font-mono text-[11px] tabular-nums',
+                    'shrink-0 font-mono font-semibold whitespace-nowrap tabular-nums',
                     up ? 'text-up' : 'text-down',
                   )}
                 >
                   {formatMovePoints(row.previous, row.price)}
                 </span>
               </span>
+              <MoveTrack from={row.previous} to={row.price} up={up} />
             </button>
           )
         })}
       </div>
       {footer}
     </div>
+  )
+}
+
+/** Nothing to certain, left to right: where it was, and where it stands. */
+function MoveTrack({
+  from,
+  to,
+  up,
+}: {
+  from: number
+  to: number
+  up: boolean
+}) {
+  const percent = (value: number) => `${(value * 100).toFixed(1)}%`
+  return (
+    <span
+      aria-hidden
+      className="relative mx-1.5 mt-2.5 mb-1 block h-1.5 rounded-full bg-raised"
+    >
+      <span
+        className={cn(
+          'absolute inset-y-0 rounded-full',
+          up ? 'bg-up/40' : 'bg-down/40',
+        )}
+        style={{
+          left: percent(Math.min(from, to)),
+          width: percent(Math.abs(to - from)),
+        }}
+      />
+      <span
+        className={cn(
+          'absolute -top-[3px] -ml-1.5 size-3 rounded-full transition-[left] duration-500',
+          up ? 'bg-up' : 'bg-down',
+        )}
+        style={{ left: percent(to) }}
+      />
+    </span>
   )
 }

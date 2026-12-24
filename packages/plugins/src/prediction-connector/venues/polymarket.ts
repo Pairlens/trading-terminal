@@ -273,6 +273,8 @@ export async function fetchPolymarketUpDownSeries(
  * `UpbitPatchable` in the spot bridge). Type position only.
  */
 declare class PolymarketPatchable {
+  constructor(config: Record<string, unknown>)
+  options: Record<string, unknown>
   clobPublicGetPricesHistory(params?: Record<string, unknown>): Promise<unknown>
   request(
     path: string,
@@ -300,6 +302,41 @@ export function toDataApiHistoryQuery(
     bucket_seconds: Number(fidelity) * 60,
     ...rest,
   }
+}
+
+const DAY_S = 86_400
+
+/** The widest `start` to `end` the venue answers; wider is a 400. */
+const HISTORY_WINDOW_S = 15 * DAY_S
+
+/**
+ * The requests that cover a window wider than the venue allows in one.
+ *
+ * Daily bars go out as one: `interval=max` returns a market's whole life at a
+ * point a day (509 points on a market from July 2025), where 200 days in
+ * windows would be fourteen requests. Everything finer is cut into 15-day
+ * windows, newest last, so the points stay in order.
+ */
+export function historyRequests(
+  params: Record<string, unknown>,
+): Array<Record<string, unknown>> {
+  const query = toDataApiHistoryQuery(params)
+  const start = Number(query['start'])
+  const end = Number(query['end'])
+  if (!(end - start > HISTORY_WINDOW_S)) return [query]
+  if (Number(query['bucket_seconds']) >= DAY_S) {
+    const { start: _start, end: _end, ...rest } = query
+    return [{ ...rest, interval: 'max' }]
+  }
+  const pages: Array<Record<string, unknown>> = []
+  for (let to = end; to > start; to -= HISTORY_WINDOW_S) {
+    pages.unshift({
+      ...query,
+      start: Math.max(start, to - HISTORY_WINDOW_S),
+      end: to,
+    })
+  }
+  return pages
 }
 
 /** The v2 answer, as the `{history: [{t, p}]}` ccxt's bucketing reads. */
@@ -337,12 +374,14 @@ const GAMMA_MAX_AGE_MS = 30_000
  * 2026-12-23), and it is the first call behind every Polymarket candle, so
  * every chart on the venue came up empty.
  *
- * Only the transport is replaced. The window ccxt works out carries over
- * unchanged, because the new route has the same 15-day cap on an explicit
- * window, and so does its client-side bucketing: the series ends on the latest
- * tick rather than on a bucket boundary, which is what fills the forming bar.
- * One page is always enough, since a page holds 10,000 points and we ask for
- * one point per bar.
+ * The new route has the same 15-day cap on an explicit window. ccxt answers it
+ * by shrinking the window, which left a daily chart with 15 bars and, while
+ * scrolling back, a hole between the oldest 15 days of a page and the bars
+ * already drawn. So its cap is lifted here and {@link historyRequests} covers
+ * the window it asked for. ccxt's client-side bucketing stays: the series ends
+ * on the latest tick rather than on a bucket boundary, which is what fills the
+ * forming bar. One page per request is always enough, since a page holds
+ * 10,000 points and we ask for one point per bar.
  *
  * Harmless once ccxt moves to the new route itself: the method overridden here
  * is then never called, and this can be deleted.
@@ -351,6 +390,11 @@ export function patchPolymarket(
   Base: PolymarketPatchableCtor,
 ): PolymarketPatchableCtor {
   return class PatchedPolymarket extends Base {
+    constructor(config: Record<string, unknown>) {
+      super(config)
+      this.options['maxPricesHistoryWindow'] = Number.MAX_SAFE_INTEGER
+    }
+
     override request(
       path: string,
       api: Array<string>,
@@ -368,14 +412,27 @@ export function patchPolymarket(
     override async clobPublicGetPricesHistory(
       params: Record<string, unknown> = {},
     ): Promise<unknown> {
-      const response = await this.request(
-        'v2/prices-history',
-        ['data', 'public'],
-        'GET',
-        toDataApiHistoryQuery(params),
-        { cost: 1 },
+      const pages = await Promise.all(
+        historyRequests(params).map(async (query) => {
+          const response = await this.request(
+            'v2/prices-history',
+            ['data', 'public'],
+            'GET',
+            query,
+            { cost: 1 },
+          )
+          return fromDataApiHistory(response).history
+        }),
       )
-      return fromDataApiHistory(response)
+      // `interval=max` ignores the window, so the window is applied here. The
+      // end is left open: the latest tick can be a second past the ask.
+      const from = Number(params['startTs'] ?? 0)
+      const to = Number(params['endTs'] ?? 0) + DAY_S
+      return {
+        history: pages
+          .flat()
+          .filter((point) => Number(point.t) >= from && Number(point.t) < to),
+      }
     }
   }
 }

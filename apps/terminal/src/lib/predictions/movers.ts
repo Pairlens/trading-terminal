@@ -157,17 +157,17 @@ function qualifierOf(
 }
 
 /**
- * The move, as the two probabilities it ran between: `64→78`.
+ * The move, as the two probabilities it ran between: `64 → 78%`.
  *
  * Points rather than cents, because this rail reads the market's opinion
  * rather than quoting a price — the cents belong on the buttons that trade.
  * Both endpoints take the same precision, and the tenth appears only on a move
- * small enough to vanish without it: `18.5→16.4` says something, `18→16` says
- * a different and rounder thing, and `64.0→78.0` is just noise in a 44px slot.
+ * small enough to vanish without it: `18.5 → 16.4%` says something, `18 → 16%`
+ * says a different and rounder thing, and `64.0 → 78.0%` is just noise.
  */
 export function formatMovePoints(previous: number, price: number): string {
   const digits = Math.abs(price - previous) * 100 < 5 ? 1 : 0
-  return `${(previous * 100).toFixed(digits)}→${(price * 100).toFixed(digits)}`
+  return `${(previous * 100).toFixed(digits)} → ${(price * 100).toFixed(digits)}%`
 }
 
 /** Biggest absolute 24h move anywhere in an event, for the board's sort chip. */

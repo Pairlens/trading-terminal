@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 
@@ -96,41 +96,16 @@ export type SparklineResult = {
 /** Stable identity so a pending row doesn't invalidate memos every render. */
 const NO_VALUES: Array<number> = []
 
-/**
- * A venue that can't answer (no history capability, desktop-only in a
- * browser, a pair it doesn't list) leaves the row without a chart. That is a
- * quiet outcome by design — the row still carries price and change, and the
- * chart slot keeps its size so nothing reflows.
- *
- * `enabled` is the visibility gate; pass whether the chart is actually on
- * screen. It may flip back and forth freely — the settle timer restarts with
- * it, and anything already fetched keeps rendering from cache.
- */
-export function useSparkline(
+type ProbeHistory = ReturnType<typeof useMarketData>['probeVenueHistory']
+
+function sparklineQuery(
+  probeVenueHistory: ProbeHistory,
   market: string | undefined,
   pair: string | undefined,
-  enabled = true,
-  historyWindow: SparklineWindow = DAY_WINDOW,
+  historyWindow: SparklineWindow,
   options?: SparklineOptions,
-): SparklineResult {
-  const { probeVenueHistory } = useMarketData()
-  const [settled, setSettled] = useState(false)
-
-  // Measured from becoming visible, not from mounting: in a grid that renders
-  // every loaded card up front, a mount-time timer would have long since
-  // fired by the time a card scrolls past, and every one would fetch.
-  useEffect(() => {
-    if (!enabled) {
-      setSettled(false)
-      return
-    }
-    const timer = setTimeout(() => setSettled(true), SETTLE_MS)
-    return () => clearTimeout(timer)
-  }, [enabled])
-
-  const active = enabled && settled && Boolean(market) && Boolean(pair)
-
-  const query = useQuery({
+) {
+  return queryOptions({
     // The window is part of the key: two panes asking the same pair for
     // different spans are two answers, and sharing one entry would give
     // whichever mounted second the other's line.
@@ -146,7 +121,7 @@ export function useSparkline(
       options?.allowWildcardProvider ? 'any' : 'venue',
       options?.poolAddress ?? null,
     ],
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal }): Promise<Array<number>> => {
       await acquireSlot()
       try {
         // The row may have scrolled away while this was queued.
@@ -180,29 +155,108 @@ export function useSparkline(
         releaseSlot()
       }
     },
-    enabled: active,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
     // One venue declining is an answer, not a blip, and retrying just
     // multiplies the request count across a list this long. A metered provider
     // that is out of budget has not answered at all: the one chart of a pool's
     // own panel waits for it, twice.
-    retry: (failures, error) =>
+    retry: (failures: number, error: Error) =>
       Boolean(options?.poolAddress) &&
       failures < 2 &&
       isProviderThrottledError(error),
     retryDelay: 9000,
     refetchOnWindowFocus: false,
   })
+}
 
-  // Cache first, and deliberately before the `active` check: a disabled query
-  // still reads its cache entry, so a row scrolled back into view repaints its
-  // chart on the same frame instead of flashing the placeholder for the length
-  // of another settle delay.
+/**
+ * True once `enabled` has held for the settle delay.
+ *
+ * Measured from becoming visible, not from mounting: in a grid that renders
+ * every loaded card up front, a mount-time timer would have long since fired
+ * by the time a card scrolls past, and every one would fetch.
+ */
+function useSettled(enabled: boolean): boolean {
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    if (!enabled) {
+      setSettled(false)
+      return
+    }
+    const timer = setTimeout(() => setSettled(true), SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [enabled])
+  return enabled && settled
+}
+
+/**
+ * Cache first, and deliberately before any look at whether the query is
+ * enabled: a disabled query still reads its cache entry, so a row scrolled
+ * back into view repaints its chart on the same frame instead of flashing the
+ * placeholder for the length of another settle delay.
+ */
+function sparklineResult(query: {
+  data: Array<number> | undefined
+  isError: boolean
+  isSuccess: boolean
+}): SparklineResult {
   const values = query.data ?? NO_VALUES
   if (values.length >= 2) return { values, state: 'ready' }
-  if (query.isError || query.isSuccess) {
-    return { values: NO_VALUES, state: 'unavailable' }
+  return {
+    values: NO_VALUES,
+    state: query.isError || query.isSuccess ? 'unavailable' : 'loading',
   }
-  return { values: NO_VALUES, state: 'loading' }
 }
+
+/**
+ * A venue that can't answer (no history capability, desktop-only in a
+ * browser, a pair it doesn't list) leaves the row without a chart. That is a
+ * quiet outcome by design — the row still carries price and change, and the
+ * chart slot keeps its size so nothing reflows.
+ *
+ * `enabled` is the visibility gate; pass whether the chart is actually on
+ * screen. It may flip back and forth freely — the settle timer restarts with
+ * it, and anything already fetched keeps rendering from cache.
+ */
+export function useSparkline(
+  market: string | undefined,
+  pair: string | undefined,
+  enabled = true,
+  historyWindow: SparklineWindow = DAY_WINDOW,
+  options?: SparklineOptions,
+): SparklineResult {
+  const { probeVenueHistory } = useMarketData()
+  const settled = useSettled(enabled)
+  const query = useQuery({
+    ...sparklineQuery(probeVenueHistory, market, pair, historyWindow, options),
+    enabled: settled && Boolean(market) && Boolean(pair),
+  })
+  return sparklineResult(query)
+}
+
+/** The same lines for several pairs of one venue that share one chart. */
+export function useSparklines(
+  market: string,
+  pairs: ReadonlyArray<string>,
+  enabled: boolean,
+  historyWindow: SparklineWindow,
+): Array<SparklineResult> {
+  const { probeVenueHistory } = useMarketData()
+  const settled = useSettled(enabled)
+  return useQueries({
+    queries: pairs.map((pair) => ({
+      ...sparklineQuery(probeVenueHistory, market, pair, historyWindow),
+      enabled: settled,
+    })),
+    combine: combineSparklines,
+  })
+}
+
+const combineSparklines = (
+  queries: Array<{
+    data: Array<number> | undefined
+    isError: boolean
+    isSuccess: boolean
+  }>,
+) => queries.map(sparklineResult)

@@ -218,21 +218,10 @@
       "volume": "거래량",
       "biggestMove": "변동 폭"
     },
-    "unchanged": "변동 없음",
     "volumeUnknown": "거래량 미공개",
     "liquidity": "유동성 {{value}}",
-    "outcomeCount_one": "선택지 1개",
-    "outcomeCount_other": "선택지 {{count}}개",
-    "topShare_one": "선두가 전체 확률의 {{percent}} %를 차지합니다.",
-    "topShare_other": "상위 {{count}}개가 전체 확률의 {{percent}} %를 차지합니다.",
-    "openFullField_one": "전체 후보 열기(1개 더)",
-    "openFullField_other": "전체 후보 열기({{count}}개 더)",
     "endsIn": "종료 {{when}}",
-    "openInterest": "미결제 {{value}}",
-    "candidateCount_one": "후보 1개",
-    "candidateCount_other": "후보 {{count}}개",
-    "movedPoints_one": "{{arrow}} 오늘 {{points}}pt",
-    "movedPoints_other": "{{arrow}} 오늘 {{points}}pt"
+    "openInterest": "미결제 {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "선택된 계약이 없습니다",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "다음",
       "toBeat": "목표가",
-      "now": "현재",
       "closesIn": "마감까지",
-      "settlesOn": "{{source}} 기준 정산",
-      "model": "모델 {{value}}",
       "edge": "엣지 {{value}}",
       "payout": "{{value}}× 지급",
       "noBook": "호가 없음",

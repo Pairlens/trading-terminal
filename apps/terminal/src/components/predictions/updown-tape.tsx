@@ -30,6 +30,7 @@ import { cn } from '@pairlens/ui'
 import type { Trade } from '@/hooks/use-trades-stream'
 import { printBarFraction, tapeFlow } from '@/lib/predictions/updown-focus'
 import { formatCompactUsd } from '@/lib/format-price'
+import { SplitBar } from '@/components/panes/figures'
 
 /**
  * Prints on screen.
@@ -41,9 +42,12 @@ import { formatCompactUsd } from '@/lib/format-price'
 export const TAPE_ROWS = 6
 
 export function UpDownTape({
+  prints,
   trades,
   venueLabel,
 }: {
+  /** Whether there is room for the single prints under the total. */
+  prints: boolean
   trades: ReadonlyArray<Trade>
   /** Which venue's tape this is, since it may not be the settlement venue. */
   venueLabel: string
@@ -52,51 +56,46 @@ export function UpDownTape({
   // Summed over everything the stream is holding, not just the visible rows: a
   // six-row window is a glance at the flow, not a measurement of it.
   const flow = useMemo(() => tapeFlow(trades), [trades])
-  const rows = trades.slice(0, TAPE_ROWS)
 
   return (
-    <div className="flex min-h-0 flex-col">
-      <p className="shrink-0 pb-1 font-mono text-[11px] text-muted-foreground">
-        {t('cryptoUpDown.focus.tapeLabel', { venue: venueLabel })}
-      </p>
-
+    <div className="flex min-h-0 flex-col text-[12.5px] leading-none">
+      <div className="flex shrink-0 justify-between gap-2 tabular-nums">
+        <span className="min-w-0 truncate text-muted-foreground">
+          {t('cryptoUpDown.focus.tapeLabel', { venue: venueLabel })}
+        </span>
+        {flow.buyShare === null ? (
+          <span className="text-muted-foreground">
+            {t('cryptoUpDown.focus.tapeWaiting')}
+          </span>
+        ) : (
+          <span className="flex shrink-0 gap-2.5 font-medium">
+            <span className="text-up">
+              {t('cryptoUpDown.focus.flowBought', {
+                value: formatCompactUsd(flow.buyUsd),
+              })}
+            </span>
+            <span className="text-down">
+              {t('cryptoUpDown.focus.flowSold', {
+                value: formatCompactUsd(flow.sellUsd),
+              })}
+            </span>
+          </span>
+        )}
+      </div>
+      {/* Both sides of the recent tape as one bar: which answer the flow is
+          currently paying for. */}
       {flow.buyShare === null ? (
-        <p className="font-mono text-[11px] text-muted-foreground">
-          {t('cryptoUpDown.focus.tapeWaiting')}
-        </p>
+        <span className="mt-2 block h-[5px] shrink-0 rounded-full bg-raised" />
       ) : (
-        <>
-          {/* Both sides of the recent tape as one bar. It is the number the
-              rows below only hint at, and the one that says which outcome the
-              flow is currently paying for. */}
-          <div className="shrink-0 pb-1.5">
-            <div className="flex h-1 w-full overflow-hidden rounded-full bg-well">
-              <span
-                className="bg-up transition-[width] duration-500"
-                style={{ width: `${Math.round(flow.buyShare * 100)}%` }}
-              />
-              <span className="flex-1 bg-down" />
-            </div>
-            <div className="mt-0.5 flex justify-between font-mono text-[11px] tabular-nums">
-              <span className="text-up">
-                {t('cryptoUpDown.focus.flowBought', {
-                  value: formatCompactUsd(flow.buyUsd),
-                })}
-              </span>
-              <span className="text-down">
-                {t('cryptoUpDown.focus.flowSold', {
-                  value: formatCompactUsd(flow.sellUsd),
-                })}
-              </span>
-            </div>
-          </div>
+        <SplitBar className="mt-2 shrink-0" upPercent={flow.buyShare * 100} />
+      )}
 
-          <div className="flex min-h-0 flex-col gap-px overflow-hidden">
-            {rows.map((trade) => (
-              <TapeRow key={trade.id} maxUsd={flow.maxUsd} trade={trade} />
-            ))}
-          </div>
-        </>
+      {prints && (
+        <div className="mt-2 flex min-h-0 flex-col gap-0.5 overflow-hidden">
+          {trades.slice(0, TAPE_ROWS).map((trade) => (
+            <TapeRow key={trade.id} maxUsd={flow.maxUsd} trade={trade} />
+          ))}
+        </div>
       )}
     </div>
   )
@@ -110,28 +109,27 @@ function TapeRow({ trade, maxUsd }: { trade: Trade; maxUsd: number }) {
   return (
     <div
       className={cn(
-        'relative flex items-center gap-1.5 overflow-hidden rounded-sm px-1 py-px font-mono text-[11px] tabular-nums',
-        'animate-in fade-in slide-in-from-right-2 duration-300',
+        'relative flex h-[22px] shrink-0 items-center gap-1.5 overflow-hidden rounded-md px-2 text-xs tabular-nums',
+        'animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none',
         buy ? 'text-up' : 'text-down',
       )}
     >
-      {/* The size, as width. Drawn from the side the money came from so a
-          sell grows leftward against a buy growing rightward, which is what
-          lets a burst of one-sided flow read as a shape rather than a list. */}
+      {/* The size, as width, drawn from the side the money came from, which is
+          what lets a burst of one-sided flow read as a shape. */}
       <span
         aria-hidden="true"
         className={cn(
-          'absolute inset-y-0 transition-[width] duration-300',
-          buy ? 'left-0 bg-up/12' : 'right-0 bg-down/12',
+          'absolute inset-y-0 rounded-md transition-[width] duration-300',
+          buy ? 'left-0 bg-up-wash' : 'right-0 bg-down-wash',
         )}
         style={{ width: `${printBarFraction(usd, maxUsd) * 100}%` }}
       />
-      <span className="relative shrink-0 font-semibold">
+      <span className="relative shrink-0 font-medium">
         {buy
           ? t('cryptoUpDown.focus.printBuy')
           : t('cryptoUpDown.focus.printSell')}
       </span>
-      <span className="relative flex-1 text-right">
+      <span className="relative flex-1 text-right font-mono">
         {formatCompactUsd(usd)}
       </span>
     </div>

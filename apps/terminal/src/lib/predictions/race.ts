@@ -215,6 +215,40 @@ export function topRunnerShare(
   return top / total
 }
 
+/** A field priced past this is not one race with one winner. */
+const ONE_WINNER_TOTAL = 1.25
+
+/**
+ * Whether more than one answer can come true.
+ *
+ * Both venues list "what price will Bitcoin hit" as one event, and every level
+ * it touches pays. Neither says so in a field we read, and the prices do: one
+ * winner means the answers add up to about 100%, a venue's margin included.
+ */
+export function severalCanWin(runners: Array<PredictionRunner>): boolean {
+  const total = runners.reduce((sum, r) => sum + (runnerPrice(r) ?? 0), 0)
+  return total > ONE_WINNER_TOTAL
+}
+
+/**
+ * The answers a card has room for.
+ *
+ * Where several can win, the ones already decided go last: three levels that
+ * were hit in March are not what anybody is still trading.
+ */
+export function leadingRunners(
+  runners: Array<PredictionRunner>,
+  n: number,
+): Array<PredictionRunner> {
+  const ranked = byProbability(runners)
+  if (!severalCanWin(runners)) return ranked.slice(0, n)
+  const decided = (r: PredictionRunner) => (runnerPrice(r) ?? 0) >= 0.9995
+  return [
+    ...ranked.filter((r) => !decided(r)),
+    ...ranked.filter(decided),
+  ].slice(0, n)
+}
+
 /** Runners by probability, richest first. Ties keep venue order (stable sort). */
 export function byProbability(
   runners: Array<PredictionRunner>,

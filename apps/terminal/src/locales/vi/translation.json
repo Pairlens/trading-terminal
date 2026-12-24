@@ -218,21 +218,10 @@
       "volume": "Khối lượng",
       "biggestMove": "Biến động lớn nhất"
     },
-    "unchanged": "không đổi",
     "volumeUnknown": "Sàn không công bố khối lượng",
     "liquidity": "Thanh khoản {{value}}",
-    "outcomeCount_one": "1 kết quả",
-    "outcomeCount_other": "{{count}} kết quả",
-    "topShare_one": "Người dẫn đầu nắm {{percent}} % tổng xác suất.",
-    "topShare_other": "Top {{count}} nắm {{percent}} % tổng xác suất.",
-    "openFullField_one": "Mở toàn bộ danh sách (thêm 1)",
-    "openFullField_other": "Mở toàn bộ danh sách (thêm {{count}})",
     "endsIn": "kết thúc {{when}}",
-    "openInterest": "OI {{value}}",
-    "candidateCount_one": "1 ứng viên",
-    "candidateCount_other": "{{count}} ứng viên",
-    "movedPoints_one": "{{arrow}} {{points}} điểm hôm nay",
-    "movedPoints_other": "{{arrow}} {{points}} điểm hôm nay"
+    "openInterest": "OI {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "Chưa chọn hợp đồng",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "Kế tiếp",
       "toBeat": "Mốc cần vượt",
-      "now": "Hiện tại",
       "closesIn": "Đóng sau",
-      "settlesOn": "thanh toán theo {{source}}",
-      "model": "Mô hình {{value}}",
       "edge": "Edge {{value}}",
       "payout": "trả {{value}}×",
       "noBook": "chưa có sổ lệnh",

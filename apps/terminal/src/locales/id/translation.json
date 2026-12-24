@@ -218,21 +218,10 @@
       "volume": "Volume",
       "biggestMove": "Pergerakan terbesar"
     },
-    "unchanged": "tidak berubah",
     "volumeUnknown": "Volume tidak dipublikasikan",
     "liquidity": "Lik. {{value}}",
-    "outcomeCount_one": "1 hasil",
-    "outcomeCount_other": "{{count}} hasil",
-    "topShare_one": "Pemuncak memegang {{percent}} % dari bobot probabilitas.",
-    "topShare_other": "{{count}} teratas memegang {{percent}} % dari bobot probabilitas.",
-    "openFullField_one": "Buka seluruh peserta (1 lagi)",
-    "openFullField_other": "Buka seluruh peserta ({{count}} lagi)",
     "endsIn": "berakhir {{when}}",
-    "openInterest": "OI {{value}}",
-    "candidateCount_one": "1 kandidat",
-    "candidateCount_other": "{{count}} kandidat",
-    "movedPoints_one": "{{arrow}} {{points}} poin hari ini",
-    "movedPoints_other": "{{arrow}} {{points}} poin hari ini"
+    "openInterest": "OI {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "Belum ada kontrak dipilih",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "Berikutnya",
       "toBeat": "Target",
-      "now": "Sekarang",
       "closesIn": "Tutup dalam",
-      "settlesOn": "diselesaikan di {{source}}",
-      "model": "Model {{value}}",
       "edge": "Edge {{value}}",
       "payout": "bayar {{value}}×",
       "noBook": "tanpa buku",

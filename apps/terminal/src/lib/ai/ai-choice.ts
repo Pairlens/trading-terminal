@@ -41,7 +41,7 @@ export function configuredModel(manifest: PluginManifest): string {
   const saved = getLedgerEntry(manifest.id)?.config?.['model']
   const own = typeof saved === 'string' ? saved.trim() : ''
   if (own) return own
-  const fallback = manifest.config['model']?.default
+  const fallback = manifest.config?.['model']?.default
   return typeof fallback === 'string' ? fallback.trim() : ''
 }
 

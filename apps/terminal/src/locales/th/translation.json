@@ -218,21 +218,10 @@
       "volume": "ปริมาณ",
       "biggestMove": "เคลื่อนไหวมากสุด"
     },
-    "unchanged": "ไม่เปลี่ยนแปลง",
     "volumeUnknown": "ไม่ได้เผยแพร่ปริมาณ",
     "liquidity": "สภาพคล่อง {{value}}",
-    "outcomeCount_one": "ผลลัพธ์ 1 แบบ",
-    "outcomeCount_other": "ผลลัพธ์ {{count}} แบบ",
-    "topShare_one": "ผู้นำถือครองความน่าจะเป็น {{percent}} %",
-    "topShare_other": "{{count}} อันดับแรกถือครองความน่าจะเป็น {{percent}} %",
-    "openFullField_one": "เปิดรายชื่อทั้งหมด (อีก 1 ราย)",
-    "openFullField_other": "เปิดรายชื่อทั้งหมด (อีก {{count}} ราย)",
     "endsIn": "สิ้นสุด {{when}}",
-    "openInterest": "OI {{value}}",
-    "candidateCount_one": "ผู้เข้าชิง 1 ราย",
-    "candidateCount_other": "ผู้เข้าชิง {{count}} ราย",
-    "movedPoints_one": "{{arrow}} วันนี้ {{points}} จุด",
-    "movedPoints_other": "{{arrow}} วันนี้ {{points}} จุด"
+    "openInterest": "OI {{value}}"
   },
   "eventHeader": {
     "noPairTitle": "ยังไม่ได้เลือกสัญญา",
@@ -703,10 +692,7 @@
     "focus": {
       "assetNext": "ถัดไป",
       "toBeat": "เป้าที่ต้องผ่าน",
-      "now": "ตอนนี้",
       "closesIn": "ปิดใน",
-      "settlesOn": "ชำระราคาที่ {{source}}",
-      "model": "โมเดล {{value}}",
       "edge": "Edge {{value}}",
       "payout": "จ่าย {{value}}×",
       "noBook": "ยังไม่มีคำสั่ง",

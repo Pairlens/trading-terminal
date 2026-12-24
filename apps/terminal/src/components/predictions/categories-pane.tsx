@@ -25,12 +25,11 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Vote } from 'lucide-react'
 import { cn } from '@pairlens/ui'
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import { CategoryRailSkeleton } from './prediction-skeletons'
 import type { LucideIcon } from 'lucide-react'
 import { DesktopOnlyBadge } from '@/components/venues/desktop-only-badge'
 
-import { PaneColumnHeader, PaneEmpty } from '@/components/panes/pane-primitives'
+import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import {
   usePredictionEvents,
@@ -94,9 +93,9 @@ export function CategoriesPane() {
   return (
     <div
       aria-busy={pending}
-      className="flex h-full flex-col overflow-y-auto py-0.5"
+      className="flex h-full flex-col overflow-y-auto pt-0.5"
     >
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col">
         {pending && <SkeletonStatus label={t('events.loading')} />}
         <CategoryRow
           active={category === null}
@@ -124,53 +123,50 @@ export function CategoriesPane() {
         ))}
         {pending && <CategoryRailSkeleton />}
         {counts.length === 0 && !isLoading && (
-          <p className="py-3 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="px-2.5 py-3 text-xs leading-relaxed text-muted-foreground">
             {t('predictionCategories.noneBody')}
           </p>
         )}
       </div>
 
-      <div className="mt-4">
-        <PaneColumnHeader>
+      <div className="mt-3 border-t border-(--pane-rule) pt-3">
+        <p className="pb-1 text-[12.5px] font-medium">
           {t('predictionCategories.venueHeading')}
-        </PaneColumnHeader>
+        </p>
         {venues.map((venue) => {
           const result = (data ?? []).find((r) => r.market === venue.market)
           const blocked = Boolean(result?.desktopOnly || result?.error)
+          const icon = venue.plugin.manifest.icon
           return (
             <div
-              className="flex items-center gap-2 py-1 text-[11.5px]"
+              className={cn(
+                'flex h-[34px] items-center gap-2 text-[13.5px] font-medium',
+                blocked && 'text-muted-foreground',
+              )}
               key={venue.market}
               title={result?.error ?? undefined}
             >
               <span
                 className={cn(
-                  'size-[7px] shrink-0 rounded-full',
-                  blocked ? 'bg-muted-foreground/50' : 'bg-up',
-                )}
-              />
-              <span
-                className={cn(
-                  'min-w-0 flex-1 truncate',
-                  blocked && 'text-muted-foreground',
+                  'flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-raised text-[11px] font-bold',
+                  blocked && 'opacity-60 grayscale',
                 )}
               >
-                {venue.label}
+                {icon ? (
+                  <img alt="" className="size-full object-cover" src={icon} />
+                ) : (
+                  venue.label.slice(0, 1)
+                )}
               </span>
+              <span className="min-w-0 flex-1 truncate">{venue.label}</span>
               {/* The venue picker's own mark, shared rather than restyled:
                   this row and that menu say the identical thing about the
-                  identical venue. The error mark beside it takes the badge
-                  shape too, because two different shapes in one slot in one
-                  row is the mismatch that made the first one look
-                  accidental. */}
+                  identical venue. */}
               {result?.desktopOnly && <DesktopOnlyBadge />}
               {!result?.desktopOnly && result?.error && (
-                <Badge
-                  className="h-4 shrink-0 px-1.5 text-[11px] text-caution"
-                  variant="outline"
-                >
+                <span className="shrink-0 text-xs text-caution">
                   {t('predictionCategories.venueError')}
-                </Badge>
+                </span>
               )}
             </div>
           )
@@ -198,27 +194,20 @@ function CategoryRow({
     <button
       aria-pressed={active}
       className={cn(
-        'flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-[11.5px] transition-colors',
+        'flex h-[34px] shrink-0 items-center gap-2.5 rounded-chip px-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
         active
-          ? 'bg-primary text-primary-foreground'
-          : 'text-foreground hover:bg-accent',
+          ? 'bg-raised text-foreground'
+          : 'text-muted-foreground hover:text-foreground',
       )}
       onClick={onSelect}
       type="button"
     >
-      <Icon className="size-3.5 shrink-0" />
+      <Icon className="size-[17px] shrink-0" />
       <span className="min-w-0 flex-1 truncate capitalize">{label}</span>
       {count === null ? (
-        // Dimmed on the selected row: a `--muted` block sitting on the primary
-        // chip is darker than the chip and reads as a hole punched in it.
-        <Shimmer className={cn('h-2.5 w-4 shrink-0', active && 'opacity-45')} />
+        <Shimmer className="h-2.5 w-4 shrink-0" />
       ) : (
-        <span
-          className={cn(
-            'shrink-0 font-mono text-[11px] tabular-nums',
-            active ? 'text-primary-foreground/80' : 'text-muted-foreground',
-          )}
-        >
+        <span className="shrink-0 font-mono text-xs font-normal tabular-nums">
           {count}
         </span>
       )}

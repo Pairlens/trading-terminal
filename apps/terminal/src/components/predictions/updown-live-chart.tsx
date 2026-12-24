@@ -1,32 +1,32 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The tape against the number it settles on, drawn as one picture.
+ * The price against the number it has to beat, as one shape.
  *
- * This is the whole reason the focus card exists. A probability and a countdown
- * are what both venues already show you; the line crossing a target line is what
- * neither of them can draw, because neither carries the spot market its own
- * contract settles against.
+ * While the price is over the line the shape stands on it in green, and while
+ * it is under the line it hangs from it in red, so who is winning and by how
+ * much needs no reading. The box is the whole window, open to close: the empty
+ * part on the right is the time that is left.
  *
- * Hand-rolled SVG rather than recharts, and the reason is the refresh rate: this
- * gains a point a second for the life of a window, and recharts re-lays-out
- * every series and axis it owns on each data change. The whole drawing here is
- * two paths and a line.
- *
- * The projection trick worth knowing: the viewBox is a fixed 1000x200 stretched
- * with `preserveAspectRatio="none"`, so nothing has to measure the pane. That
- * distorts anything with a shape, which is why strokes carry
- * `vector-effect="non-scaling-stroke"` and why the price dot, the target label
- * and the clock are HTML positioned over the box rather than SVG inside it.
+ * Hand-rolled SVG because of the refresh rate: this gains a point a second for
+ * the life of a window. The viewBox is a fixed 1000x200 stretched to fit, so
+ * nothing has to measure the pane; anything with a shape of its own (the dot,
+ * the label) is HTML placed over the box, or it would come out an ellipse.
  */
-import { useId, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
 
 import type { SeriesBounds, SpotPoint } from '@/lib/predictions/updown-focus'
-import { priceToY, seriesPath } from '@/lib/predictions/updown-focus'
-import { formatPrice } from '@/lib/format-price'
+import { clockTime } from '@/lib/dex/clock'
+import {
+  priceToY,
+  seriesPath,
+  spotText,
+  targetShapes,
+  windowTicks,
+} from '@/lib/predictions/updown-focus'
 
 /** The coordinate system the paths are built in. Stretched to fit by CSS. */
 const VIEW_W = 1000
@@ -35,16 +35,15 @@ const VIEW_H = 200
 export type UpDownLiveChartProps = {
   points: ReadonlyArray<SpotPoint>
   bounds: SeriesBounds | null
-  /** The settlement reference. Drawn as the dashed line, always in frame. */
+  /** The settlement reference. Always in frame. */
   reference: number | undefined
-  /** Whether the reference is exact, or a candle that merely contains it. */
+  /** False while the number is the terminal's own estimate. */
   referenceExact: boolean
+  /** What the `≈` means, said where the mark is. */
+  referenceNote: string
   fromMs: number
   toMs: number
-  /** Which side of the target the tape is on: decides every colour here. */
   side: 'above' | 'below' | 'at' | 'unknown'
-  /** Clock labels under the box, left to right. */
-  ticks: ReadonlyArray<{ ts: number; label: string }>
 }
 
 export function UpDownLiveChart({
@@ -52,132 +51,152 @@ export function UpDownLiveChart({
   bounds,
   reference,
   referenceExact,
+  referenceNote,
   fromMs,
   toMs,
   side,
-  ticks,
 }: UpDownLiveChartProps) {
   const { t } = useTranslation()
-  const gradientId = useId()
 
-  const tone =
-    side === 'below'
-      ? 'var(--down)'
-      : side === 'above'
-        ? 'var(--up)'
-        : 'var(--muted-foreground)'
-
-  const geometry = useMemo(() => {
-    if (!bounds) return null
-    const line = seriesPath(points, bounds, fromMs, toMs, VIEW_W, VIEW_H)
-    if (!line) return null
+  const drawing = useMemo(() => {
+    if (!bounds || points.length < 2) return null
     const last = points[points.length - 1]
     return {
-      line,
-      // The line closed down to the floor. Filling to the target instead would
-      // read better on a chart that never crosses it and turns into a pair of
-      // disjoint slivers on one that does, which is the case that matters.
-      area: `${line}L${VIEW_W} ${VIEW_H}L0 ${VIEW_H}Z`,
-      referenceY:
-        reference === undefined ? null : priceToY(reference, bounds, VIEW_H),
-      lastY: last ? priceToY(last.price, bounds, VIEW_H) : null,
+      shapes:
+        reference === undefined
+          ? null
+          : targetShapes(
+              points,
+              reference,
+              bounds,
+              fromMs,
+              toMs,
+              VIEW_W,
+              VIEW_H,
+            ),
+      // Nothing to stand on or hang from yet: the price alone.
+      line:
+        reference === undefined
+          ? seriesPath(points, bounds, fromMs, toMs, VIEW_W, VIEW_H)
+          : '',
+      target:
+        reference === undefined
+          ? null
+          : (priceToY(reference, bounds, VIEW_H) / VIEW_H) * 100,
+      tip: {
+        x: Math.min(100, ((last.ts - fromMs) / (toMs - fromMs)) * 100),
+        y: (priceToY(last.price, bounds, VIEW_H) / VIEW_H) * 100,
+      },
     }
   }, [points, bounds, reference, fromMs, toMs])
 
+  const ticks = useMemo(() => windowTicks(fromMs, toMs), [fromMs, toMs])
+  const under = side === 'below'
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative min-h-0 flex-1">
+    <div className="flex min-h-[132px] flex-1 flex-col">
+      <div
+        className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-well"
+        {...(drawing
+          ? {
+              role: 'img',
+              'aria-label': t('cryptoUpDown.focus.chartLabel', {
+                time: clockTime(fromMs),
+              }),
+            }
+          : {})}
+      >
         <svg
           aria-hidden="true"
           className="absolute inset-0 size-full"
           preserveAspectRatio="none"
+          strokeLinejoin="round"
+          strokeWidth={2}
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         >
-          <defs>
-            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor={tone} stopOpacity="0.28" />
-              <stop offset="100%" stopColor={tone} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {geometry ? (
-            <>
-              <path d={geometry.area} fill={`url(#${gradientId})`} />
-              {geometry.referenceY === null ? null : (
-                <line
-                  stroke="var(--muted-foreground)"
-                  strokeDasharray="6 5"
-                  strokeOpacity="0.75"
-                  strokeWidth="1"
-                  vectorEffect="non-scaling-stroke"
-                  x1="0"
-                  x2={VIEW_W}
-                  y1={geometry.referenceY}
-                  y2={geometry.referenceY}
-                />
-              )}
-              <path
-                d={geometry.line}
-                fill="none"
-                stroke={tone}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.75"
-                vectorEffect="non-scaling-stroke"
-              />
-            </>
-          ) : null}
+          {drawing?.shapes?.above && (
+            <path
+              d={drawing.shapes.above}
+              fill="var(--up)"
+              stroke="var(--up)"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          {drawing?.shapes?.below && (
+            <path
+              d={drawing.shapes.below}
+              fill="var(--down)"
+              stroke="var(--down)"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          {drawing?.line && (
+            <path
+              d={drawing.line}
+              fill="none"
+              stroke="var(--quiet)"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
         </svg>
 
-        {/* HTML, not SVG: the box is stretched, so anything with a shape has to
-            sit outside it or come out an ellipse. */}
-        {geometry?.referenceY !== null && geometry !== null ? (
-          <span
-            className="pointer-events-none absolute right-0 -translate-y-1/2 rounded-sm bg-well px-1 font-mono text-[11px] text-muted-foreground"
-            style={{ top: `${(geometry.referenceY / VIEW_H) * 100}%` }}
-          >
-            {referenceExact ? '' : '≈'}
-            {reference === undefined ? '' : formatPrice(reference)}
-          </span>
-        ) : null}
-
-        {geometry?.lastY !== null && geometry !== null ? (
-          // `left: 100%` and centred on it, NOT `right-0`. The path's last point
-          // lands exactly on the box's right edge, and `right-0` puts a dot's
-          // right EDGE there — leaving its centre half a dot inside the box,
-          // visibly behind the tip of the line it is supposed to be sitting on.
-          <span
-            className="pointer-events-none absolute left-full size-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{
-              top: `${(geometry.lastY / VIEW_H) * 100}%`,
-              background: tone,
-              boxShadow: `0 0 0 3px color-mix(in oklch, ${tone} 22%, transparent)`,
-            }}
-          >
-            {/* The pulse is the whole "live" signal. It is one element and a
-                CSS animation, so it costs a compositor layer and no renders. */}
+        {drawing && drawing.target !== null && reference !== undefined && (
+          <>
             <span
-              className="absolute inset-0 animate-ping rounded-full opacity-60"
-              style={{ background: tone }}
+              aria-hidden
+              className="absolute inset-x-0 -mt-px h-0.5 bg-foreground"
+              style={{ top: `${drawing.target}%` }}
+            />
+            {/* On the side the price is not on, so it never covers the shape. */}
+            <span
+              className="absolute right-2 flex h-6 items-center gap-1.5 rounded-[7px] bg-solid px-2 text-xs whitespace-nowrap text-solid-foreground transition-[top] duration-300"
+              style={{
+                top: under
+                  ? `max(4px, calc(${drawing.target}% - 32px))`
+                  : `min(calc(100% - 28px), calc(${drawing.target}% + 8px))`,
+              }}
+              title={referenceNote}
+            >
+              <span className="font-medium opacity-70">
+                {t('cryptoUpDown.focus.toBeat')}
+              </span>
+              <span className="font-mono font-semibold tabular-nums">
+                {referenceExact ? '' : '≈'}
+                {spotText(reference)}
+              </span>
+            </span>
+          </>
+        )}
+
+        {drawing && (
+          <span
+            aria-hidden
+            className="absolute -mt-1.5 -ml-1.5 size-3 rounded-full bg-foreground"
+            style={{ left: `${drawing.tip.x}%`, top: `${drawing.tip.y}%` }}
+          >
+            <span
+              className={cn(
+                'updown-pulse absolute inset-0 rounded-full',
+                side === 'above'
+                  ? 'bg-up'
+                  : side === 'below'
+                    ? 'bg-down'
+                    : 'bg-foreground',
+              )}
             />
           </span>
-        ) : null}
+        )}
 
-        {geometry === null ? (
-          <span className="absolute inset-0 flex items-center justify-center font-mono text-[11px] text-muted-foreground">
+        {!drawing && (
+          <span className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">
             {t('cryptoUpDown.focus.chartWaiting')}
           </span>
-        ) : null}
+        )}
       </div>
 
-      <div className="mt-1 flex shrink-0 justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
-        {ticks.map((tick, index) => (
-          <span
-            className={cn(index === 0 && 'text-left', 'truncate')}
-            key={tick.ts}
-          >
-            {tick.label}
-          </span>
+      <div className="mt-1.5 flex shrink-0 justify-between font-mono text-[11px] leading-none tabular-nums text-muted-foreground">
+        {ticks.map((ts) => (
+          <span key={ts}>{clockTime(ts)}</span>
         ))}
       </div>
     </div>
