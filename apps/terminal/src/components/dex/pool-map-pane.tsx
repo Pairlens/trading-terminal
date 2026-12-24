@@ -14,7 +14,10 @@
  * tiles rather than one that flickers between them. And a pool with no
  * publishable liquidity figure is off the map entirely: sizing by volume alone
  * put a six-thousand-dollar pool with a bot pointed at it on the largest tile.
- * The full listing, dust included, stays one click away behind the footer.
+ * The full listing, dust included, stays one click away.
+ *
+ * Colour is the move and nothing else: how green or red says how hard, and the
+ * figure at the foot of the tile says it again in digits.
  *
  * A click selects (feeding the detail and flow panes beside it); a double click
  * opens the pair. Both pin the base token's ADDRESS, never its ticker.
@@ -22,32 +25,46 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, ArrowUpRight, Droplets, RotateCw } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ArrowUpRight,
+  Droplets,
+  RotateCw,
+} from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
+import type { TFunction } from 'i18next'
 import type { PoolListingEntry } from '@pairlens/shared/instrument-types'
 
 import type { SelectedPool } from '@/lib/dex/discovery-store'
 import type { PoolTileMode } from '@/lib/dex/pool-math'
 import {
+  PANE_ROW_BUTTON,
+  PANE_TABLE_BODY,
   PaneEmpty,
   PaneErrorBanner,
   Th,
 } from '@/components/panes/pane-primitives'
 import { TreemapGrid } from '@/components/panes/treemap-grid'
-import { DexPaneHeader, ShareBar } from '@/components/dex/dex-pane-primitives'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import { ShareBar } from '@/components/dex/dex-pane-primitives'
 import { PoolMapSkeleton } from '@/components/dex/dex-skeletons'
 import { DISCOVERY_POOL_LISTING, usePoolListing } from '@/hooks/use-pool-stats'
 import { useDexChains } from '@/hooks/use-dex-chains'
 import { useDexDiscoveryStore } from '@/lib/dex/discovery-store'
 import {
+  MOVE_FULL_PCT,
   comparePoolsByTurnover,
   isRankablePool,
   measurableReserveUsd,
-  moveTintAlpha,
+  moveHeat,
+  poolTileFit,
   poolTileKey,
-  poolTileLines,
   tileSizeFor,
+  titleCaseVenue,
   volumeToTvl,
 } from '@/lib/dex/pool-math'
 import { poolChartTarget } from '@/lib/dex/pool-link'
@@ -202,16 +219,19 @@ export function PoolMapPane() {
     (pool: PoolListingEntry) => tileSizeFor(pool, activeMode),
     [activeMode],
   )
-  const tintFor = useCallback((pool: PoolListingEntry) => {
-    const alpha = moveTintAlpha(pool.change24hPct)
-    if (alpha <= 0) return 'var(--card)'
-    const base = (pool.change24hPct ?? 0) >= 0 ? 'var(--up)' : 'var(--down)'
-    return `color-mix(in oklch, ${base} ${alpha.toFixed(1)}%, var(--card))`
-  }, [])
-  const lines = useCallback(
-    (pool: PoolListingEntry, width: number, height: number) =>
-      poolTileLines(pool, width, height, formatCompactUsd),
-    [],
+  const describe = useCallback(
+    (pool: PoolListingEntry) =>
+      [
+        pool.name,
+        titleCaseVenue(pool.dexName),
+        ...tileFigures(t, pool, activeMode),
+        pool.change24hPct === null
+          ? t('poolMap.noMove')
+          : t('poolDetail.change24h', { value: signedMove(pool) }),
+      ]
+        .filter(Boolean)
+        .join(', '),
+    [t, activeMode],
   )
 
   if (!chain) {
@@ -268,61 +288,53 @@ export function PoolMapPane() {
         }
       />
 
-      {/* The chain, not the mode: the mode is what the pressed button says, and
-          the chain is the one thing the tiles never repeat. */}
-      <DexPaneHeader
-        subtitle={
-          chainName ? (
-            <>
-              {chainName}
-              {/* What the map is still doing, where it is doing something the
-                  tiles cannot show. Deepening means page one is drawn and the
-                  ranking is still widening; refreshing means these tiles were
-                  restored from the last visit and a live read is in flight.
-                  Neither is a loading state, and neither may look like one. */}
-              {deepening || revalidating ? (
-                <span className="ml-2 text-muted-foreground">
-                  {deepening ? t('poolMap.deepening') : t('poolMap.refreshing')}
-                </span>
-              ) : null}
-            </>
-          ) : null
-        }
-      >
-        {listView ? (
+      <PaneHeaderMetric>
+        {chainName ? (
+          <span className="mr-2.5 text-foreground">{chainName}</span>
+        ) : null}
+        {/* What the map is still doing, where it is doing something the tiles
+            cannot show. Deepening means page one is drawn and the ranking is
+            still widening; refreshing means these tiles were restored from the
+            last visit and a live read is in flight. Neither is a loading
+            state, and neither may look like one. */}
+        {deepening
+          ? t('poolMap.deepening')
+          : revalidating
+            ? t('poolMap.refreshing')
+            : listView
+              ? null
+              : t(MODE_LEGEND[activeMode])}
+      </PaneHeaderMetric>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-0.5 pb-2">
+        {modes.map((key) => (
           <button
+            aria-pressed={activeMode === key}
+            className={cn(PICK, activeMode === key && PICK_ON)}
+            key={key}
+            onClick={() => setMode(key)}
             type="button"
-            onClick={() => setView('map')}
-            className="flex h-6 items-center gap-1 rounded-md border border-border px-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="size-3" aria-hidden="true" />
-            {t('poolMap.backToMap')}
+            {t(MODE_LABEL[key])}
           </button>
-        ) : (
-          modes.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setMode(key)}
-              aria-pressed={activeMode === key}
-              className={cn(
-                'h-6 rounded-md px-2 text-[11px] transition-colors',
-                activeMode === key
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-border text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(MODE_LABEL[key])}
-            </button>
-          ))
-        )}
-      </DexPaneHeader>
+        ))}
+        <span className="ml-auto" />
+        {listView ? null : <MoveScale />}
+        <button
+          className={cn(PICK, 'ml-1')}
+          onClick={() => setView(listView ? 'map' : 'list')}
+          type="button"
+        >
+          {listView ? <ArrowLeft aria-hidden className="size-3.5" /> : null}
+          {listView ? t('poolMap.backToMap') : t('poolMap.morePools')}
+        </button>
+      </div>
 
       {/* A banner ABOVE data the reader can still use. With nothing to draw the
           refusal is the whole state, and it says so in the middle of the pane
           instead of as a strip over an empty box that contradicts it. */}
       {error && !refused ? (
-        <div className="pt-2">
+        <div className="pb-2">
           <PaneErrorBanner venue={chainName} message={error} />
         </div>
       ) : null}
@@ -351,7 +363,7 @@ export function PoolMapPane() {
                 <button
                   type="button"
                   onClick={retry}
-                  className="mt-3 flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                  className={cn(PANE_ROW_BUTTON, 'mt-3 h-7 gap-1.5')}
                 >
                   <RotateCw className="size-3" aria-hidden="true" />
                   {t('poolMap.retry')}
@@ -368,7 +380,7 @@ export function PoolMapPane() {
               <button
                 type="button"
                 onClick={() => setView('list')}
-                className="mt-3 rounded-lg border border-border px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                className={cn(PANE_ROW_BUTTON, 'mt-3 h-7')}
               >
                 {t('poolMap.morePools')}
               </button>
@@ -383,13 +395,13 @@ export function PoolMapPane() {
         )
       ) : listView ? (
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="w-full border-collapse">
+          <table className={cn('w-full border-collapse', PANE_TABLE_BODY)}>
             {/* `bg-card`, not `bg-background`: the pane sits on the column's
                 card, and a background-coloured band scrolling under the rows
                 is the wrong surface. */}
             <thead className="sticky top-0 z-10 bg-card">
               <tr>
-                <Th>{t('poolMap.columns.pool')}</Th>
+                <Th className="w-2/5">{t('poolMap.columns.pool')}</Th>
                 <Th align="right">{t('poolMap.columns.price')}</Th>
                 <Th align="right">{t('poolMap.columns.change')}</Th>
                 <Th align="right">{t('poolMap.columns.volume')}</Th>
@@ -414,18 +426,18 @@ export function PoolMapPane() {
       ) : (
         <TreemapGrid
           data={tiles}
-          sizeOf={sizeOf}
-          tintFor={tintFor}
+          describe={describe}
           keyOf={poolTileKey}
-          lines={lines}
-          selected={selectedTileKey}
-          onSelect={handleSelect}
           onActivate={handleActivate}
-          footerTile={{
-            label: t('poolMap.morePools'),
-            onClick: () => setView('list'),
-          }}
-        />
+          onSelect={handleSelect}
+          paint={paintTile}
+          selected={selectedTileKey}
+          sizeOf={sizeOf}
+        >
+          {(pool, box, on) => (
+            <PoolTile box={box} mode={activeMode} on={on} pool={pool} />
+          )}
+        </TreemapGrid>
       )}
     </div>
   )
@@ -462,6 +474,184 @@ function EmptyMapReport({
 
   return null
 }
+
+/** The fill for a day's move. Both sides start from the same neutral step. */
+function moveTint(change: number | null): string {
+  const side = (change ?? 0) >= 0 ? 'var(--up-fill)' : 'var(--down-fill)'
+  return `color-mix(in oklab, ${side} ${moveHeat(change).toFixed(0)}%, var(--raised))`
+}
+
+function paintTile(pool: PoolListingEntry) {
+  return {
+    background: moveTint(pool.change24hPct),
+    // From here on the fill is the theme's money colour more than it is the
+    // neutral one, and takes the ink that was chosen to read on it.
+    ...(moveHeat(pool.change24hPct) > 66 ? { color: 'var(--money-ink)' } : {}),
+  }
+}
+
+function signedMove(pool: PoolListingEntry): string {
+  const change = pool.change24hPct ?? 0
+  return `${change > 0 ? '+' : ''}${change.toFixed(1)}%`
+}
+
+/** A move without its sign, which the arrow carries. A token up fifty times has
+ *  no use for the decimal. */
+function moveSize(change: number): string {
+  const size = Math.abs(change)
+  return size >= 1000
+    ? `${Math.round(size).toLocaleString()}%`
+    : `${size.toFixed(1)}%`
+}
+
+/** Past a thousand times its own liquidity a pool's volume is painted, and how
+ *  many thousands says nothing more. */
+function ratioText(ratio: number): string {
+  return ratio > 999 ? '>999' : ratio.toFixed(1)
+}
+
+/** What a tile's area stands for, then the liquidity behind it. */
+function tileFigures(
+  t: TFunction,
+  pool: PoolListingEntry,
+  mode: PoolTileMode,
+): Array<string> {
+  const ratio = volumeToTvl(pool.volume24hUsd, pool.reserveUsd)
+  const reserve = measurableReserveUsd(pool.reserveUsd)
+  const volume =
+    pool.volume24hUsd === null ? null : formatCompactUsd(pool.volume24hUsd)
+  const depth =
+    reserve === null
+      ? null
+      : t('dexChains.liquidityValue', { value: formatCompactUsd(reserve) })
+  const lead =
+    mode === 'volume'
+      ? volume && t('poolMap.volumeValue', { value: volume })
+      : mode === 'trades'
+        ? t('poolMap.tradesValue', {
+            count: tradeCount(pool),
+            value: tradeCount(pool).toLocaleString(),
+          })
+        : mode === 'turnover'
+          ? ratio === null
+            ? null
+            : t('poolMap.turnoverLine', { value: ratioText(ratio) })
+          : null
+  return [lead, depth].filter((line): line is string => Boolean(line))
+}
+
+/** One tile's words, at the size its box allows. */
+function PoolTile({
+  pool,
+  mode,
+  box,
+  on,
+}: {
+  pool: PoolListingEntry
+  mode: PoolTileMode
+  box: { width: number; height: number }
+  on: boolean
+}) {
+  const { t } = useTranslation()
+  const change = pool.change24hPct
+  const moveText = change === null ? '' : moveSize(change)
+  const fit = poolTileFit(pool.name, moveText.length, box.width, box.height)
+  if (fit.layout === 'bare') return null
+
+  const Arrow = (change ?? 0) >= 0 ? ArrowUp : ArrowDown
+  const row = fit.layout === 'row'
+  const move =
+    change === null ? null : (
+      <span
+        className="flex shrink-0 items-center gap-[0.08em] font-display leading-[0.9] font-semibold tracking-[-0.05em] tabular-nums"
+        style={{ fontSize: fit.move }}
+      >
+        {Math.abs(change) >= 0.05 ? (
+          <Arrow
+            aria-hidden
+            className="size-[0.82em] shrink-0"
+            strokeWidth={3}
+          />
+        ) : null}
+        {moveText}
+      </span>
+    )
+
+  return (
+    <span
+      className={cn(
+        'absolute inset-0 flex',
+        row ? 'items-center justify-between gap-2' : 'flex-col items-start',
+      )}
+      style={{ padding: row ? `0 ${fit.padding}px` : fit.padding }}
+    >
+      <span
+        className={cn(
+          '-mx-[0.22em] rounded-[0.24em] px-[0.22em] pb-[0.1em] font-display leading-[0.95] font-semibold tracking-[-0.045em] transition-colors',
+          row ? 'min-w-0' : 'max-w-[calc(100%+0.44em)] shrink-0',
+          fit.nameLines === 2 ? 'line-clamp-2' : 'truncate',
+          // The pool the rest of the board is about, marked where the reader
+          // looks for its name.
+          on && 'bg-field-iris text-ink',
+        )}
+        style={{ fontSize: fit.name }}
+      >
+        {pool.name}
+      </span>
+      {row ? (
+        move
+      ) : (
+        <>
+          <span className="mt-1 w-full text-[12.5px] leading-4 opacity-80">
+            {[titleCaseVenue(pool.dexName), ...tileFigures(t, pool, mode)]
+              .filter(Boolean)
+              .slice(0, fit.details)
+              .map((line) => (
+                <span className="block truncate" key={line}>
+                  {line}
+                </span>
+              ))}
+          </span>
+          <span className="mt-auto">{move}</span>
+        </>
+      )}
+    </span>
+  )
+}
+
+/** What the colours mean, from a hard fall to a hard rise. */
+function MoveScale() {
+  return (
+    <span
+      aria-hidden
+      className="hidden items-center gap-2 px-1 font-mono text-[11.5px] text-muted-foreground @min-[640px]/pane:flex"
+    >
+      -{MOVE_FULL_PCT}%
+      <span className="flex gap-0.5">
+        {[-15, -7, -2, 0, 2, 7, 15].map((change) => (
+          <i
+            className="h-2.5 w-[18px] rounded-[3px]"
+            key={change}
+            style={{ background: moveTint(change) }}
+          />
+        ))}
+      </span>
+      +{MOVE_FULL_PCT}%
+    </span>
+  )
+}
+
+/** What size and colour stand for, per mode. */
+const MODE_LEGEND: Record<PoolTileMode, string> = {
+  volume: 'poolMap.legendVolume',
+  liquidity: 'poolMap.legendLiquidity',
+  trades: 'poolMap.legendTrades',
+  turnover: 'poolMap.legendTurnover',
+}
+
+/** Where the turnover bar is full. A pool of dust with a bot on it turns over a
+ *  hundred thousand times a day, and scaled to that every real one is a dot. */
+const FULL_RATIO = 20
 
 const MODE_LABEL: Record<PoolTileMode, string> = {
   volume: 'poolMap.sortVolume',
@@ -532,29 +722,27 @@ function PoolRow({
       onDoubleClick={() => target && void navigate(target)}
       aria-selected={selected}
       className={cn(
-        'cursor-pointer text-xs transition-colors hover:bg-well',
-        selected && 'bg-primary/10',
+        'cursor-pointer transition-colors hover:bg-well [&>td:first-child]:rounded-l-pick [&>td:first-child]:pl-2 [&>td:last-child]:rounded-r-pick',
+        selected && 'bg-raised hover:bg-raised',
       )}
     >
-      <td className="max-w-0 py-2 pr-3">
-        <div className="flex items-center gap-1.5">
-          <span className="min-w-0">
-            <span className="block truncate font-mono text-xs">
-              {pool.name}
-            </span>
-            <span className="block truncate text-[11px] text-muted-foreground">
-              {pool.dexName}
-            </span>
+      <td className="max-w-0 pr-3">
+        <div className="flex items-baseline gap-2 font-sans">
+          <span className="truncate font-display text-[13.5px] font-semibold tracking-[-0.02em]">
+            {pool.name}
+          </span>
+          <span className="shrink-[3] truncate text-xs text-muted-foreground">
+            {titleCaseVenue(pool.dexName)}
           </span>
           <PoolChartLink pool={pool} market={market} />
         </div>
       </td>
-      <td className="py-2 pr-3 text-right font-mono [font-variant-numeric:tabular-nums]">
+      <td className="pr-3 text-right">
         {pool.priceUsd === null ? '—' : formatPrice(pool.priceUsd)}
       </td>
       <td
         className={cn(
-          'py-2 pr-3 text-right font-mono [font-variant-numeric:tabular-nums]',
+          'pr-3 text-right',
           change === null
             ? 'text-muted-foreground'
             : change >= 0
@@ -566,25 +754,23 @@ function PoolRow({
           ? '—'
           : `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`}
       </td>
-      <td className="py-2 pr-3 text-right font-mono [font-variant-numeric:tabular-nums]">
+      <td className="pr-3 text-right">
         {pool.volume24hUsd === null ? '—' : formatCompactUsd(pool.volume24hUsd)}
       </td>
-      <td className="py-2 pr-3 text-right font-mono [font-variant-numeric:tabular-nums]">
+      <td className="pr-3 text-right">
         {reserveUsd === null ? '—' : formatCompactUsd(reserveUsd)}
       </td>
-      <td className="w-[104px] py-2">
+      <td className="w-[112px]">
         {ratio === null ? (
-          <span className="block text-right font-mono text-muted-foreground">
-            —
-          </span>
+          <span className="block text-right text-muted-foreground">—</span>
         ) : (
           <div className="flex items-center gap-1.5">
             <ShareBar
-              fraction={peakRatio > 0 ? ratio / peakRatio : 0}
-              tone={ratio >= 1 ? 'up' : 'muted'}
+              fraction={ratio / Math.min(peakRatio, FULL_RATIO)}
+              tone={ratio >= 1 ? 'accent' : 'muted'}
             />
-            <span className="w-10 shrink-0 text-right font-mono text-[11px] [font-variant-numeric:tabular-nums]">
-              {t('poolMap.turnoverValue', { value: ratio.toFixed(1) })}
+            <span className="w-11 shrink-0 text-right">
+              {t('poolMap.turnoverValue', { value: ratioText(ratio) })}
             </span>
           </div>
         )}
@@ -611,7 +797,7 @@ function PoolChartLink({
       onClick={(event) => event.stopPropagation()}
       title={t('poolMap.openPair')}
       aria-label={t('poolMap.openPair')}
-      className="shrink-0 rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+      className="shrink-0 self-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
     >
       <ArrowUpRight className="size-3.5" />
     </Link>

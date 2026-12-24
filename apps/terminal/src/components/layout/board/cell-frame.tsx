@@ -151,11 +151,13 @@ export const CellFrame = memo(function CellFrame({
             <span className="h-full flex-1" />
             {/* Shrinks far faster than the title: in a narrow column the
                 metric gives up its room first, and a pane never ends up
-                labelled "C..." beside a full sentence of metadata. */}
+                labelled "C..." beside a full sentence of metadata. By this
+                much, because a title short of a hundredth of a pixel already
+                ends in an ellipsis. */}
             <span
               ref={slot}
               className={cn(
-                'flex min-w-0 shrink-[99] items-center gap-2 overflow-hidden',
+                'flex min-w-0 shrink-[9999] items-center gap-2 overflow-hidden',
                 quiet && 'hidden',
               )}
             />

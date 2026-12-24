@@ -276,7 +276,7 @@ type MarketDataContextValue = {
     pair: string,
     timeframe: string,
     limit: number,
-    options?: { allowWildcardProvider?: boolean },
+    options?: { allowWildcardProvider?: boolean; poolAddress?: string },
   ) => Promise<Array<Candle>> | null
   placeOrder: (params: Record<string, unknown>) => Promise<OrderResult>
   /**
@@ -1628,7 +1628,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       pair: string,
       requestedTimeframe: string,
       limit: number,
-      options?: { allowWildcardProvider?: boolean },
+      options?: { allowWildcardProvider?: boolean; poolAddress?: string },
     ): Promise<Array<Candle>> | null => {
       // Clamped like every other egress. This probe decides whether a pair is
       // published as UNLISTED, so asking a venue for an interval it does not
@@ -1675,7 +1675,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       // question would hand the next caller the wrong market.
       return plugin.execute({
         capability: 'market-data:history',
-        params: { pair, timeframe, limit },
+        params: {
+          pair,
+          timeframe,
+          limit,
+          ...(options?.poolAddress ? { poolAddress: options.poolAddress } : {}),
+        },
         context: {
           ...pluginManager.getContext(),
           market,

@@ -78,8 +78,8 @@ export const PERPS_TERMINAL_LAYOUT = {
 /**
  * Perps Discovery — the home board for the futures section. It scans by cost
  * of carry rather than by price, which is the thing a perp desk actually
- * shops for: the funding matrix takes the wide column with the basis monitor
- * under it, and open interest sits beside them over the funding extremes.
+ * shops for: the funding matrix takes the wide column, and the funding
+ * extremes, open interest and the basis monitor share the narrow one.
  *
  * A price scanner already lives on the spot board, and repeating it here made
  * the section the same page a fifth time. All four panes read the

@@ -28,7 +28,8 @@ import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 //
 // Plain SVG, not the WebGL chart engine: a discovery list can have dozens of
 // these on screen at once. The line is a trend cue next to the 24h number, so
-// there are no axes and no fill: one line, and a dot where it stands now.
+// there are no axes: one line, and a dot where it stands now. A panel that is
+// ABOUT one instrument draws it large and asks for the wash under it (`area`).
 //
 // Two things make it survive a docked pane at 300px. The box is sized in CSS,
 // not props, with the path stretched to fit (`preserveAspectRatio="none"` plus
@@ -182,6 +183,7 @@ export function MiniPriceChartView({
   animate = true,
   className,
   tone = 'auto',
+  area = false,
   live,
   ref,
 }: {
@@ -200,6 +202,8 @@ export function MiniPriceChartView({
   animate?: boolean
   /** Sizing and responsive visibility: callers own the box. */
   className?: string
+  /** A wash under the line, for a chart big enough to have an under. */
+  area?: boolean
   /**
    * The price right now, from the same venue the closes came from. The line
    * ends on it, and a ring leaves the dot each time it moves.
@@ -271,6 +275,14 @@ export function MiniPriceChartView({
     >
       {geometry ? (
         <>
+          {area && (
+            <path
+              className="spark-fade-in"
+              d={geometry.area}
+              fill="currentColor"
+              fillOpacity={0.14}
+            />
+          )}
           <path {...STROKE} d={geometry.line} stroke="var(--raised)" />
           <path {...STROKE} ref={lineRef} d={geometry.line} />
           {live !== undefined && (
@@ -349,8 +361,10 @@ export const MiniPriceChart = memo(function MiniPriceChart({
   className,
   historyWindow,
   tone,
+  area,
   live,
   allowWildcardProvider,
+  poolAddress,
 }: {
   /** Venue to price the trend against — already resolved for the asset class. */
   market: string | undefined
@@ -358,6 +372,8 @@ export const MiniPriceChart = memo(function MiniPriceChart({
   className?: string
   /** Colour rule for the finished line; see `SparklineTone`. */
   tone?: SparklineTone
+  /** A wash under the line; see `MiniPriceChartView`. */
+  area?: boolean
   /** The price right now on `market`, so the line ends on it. */
   live?: number
   /**
@@ -372,6 +388,8 @@ export const MiniPriceChart = memo(function MiniPriceChart({
    * only one where the strict probe has nothing to resolve.
    */
   allowWildcardProvider?: boolean
+  /** The exact DEX pool to draw. */
+  poolAddress?: string
 }) {
   const [inView, setInView] = useState(false)
   const observerRef = useRef<IntersectionObserver | null>(null)
@@ -395,6 +413,7 @@ export const MiniPriceChart = memo(function MiniPriceChart({
 
   const { values, state } = useSparkline(market, pair, inView, historyWindow, {
     allowWildcardProvider: allowWildcardProvider ?? false,
+    ...(poolAddress ? { poolAddress } : {}),
   })
   return (
     <MiniPriceChartView
@@ -405,6 +424,7 @@ export const MiniPriceChart = memo(function MiniPriceChart({
       animate={inView}
       className={className}
       {...(tone ? { tone } : {})}
+      area={area ?? false}
       {...(live !== undefined ? { live } : {})}
     />
   )

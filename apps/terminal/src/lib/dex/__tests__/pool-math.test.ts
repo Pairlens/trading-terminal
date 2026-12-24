@@ -6,15 +6,17 @@ import {
   bucketNetFlow,
   buyShare,
   comparePoolsByTurnover,
+  flowScale,
+  flowWindowMinutes,
   impactBarFraction,
   impactTier,
   impactVsMid,
   isRankablePool,
   measurableReserveUsd,
-  moveTintAlpha,
+  moveHeat,
   peakAbsNet,
+  poolTileFit,
   poolTileKey,
-  poolTileLines,
   sumFlowSince,
   tileSizeFor,
   titleCaseVenue,
@@ -334,27 +336,28 @@ describe('tileSizeFor', () => {
   })
 })
 
-describe('moveTintAlpha', () => {
-  it('stays inside the design band', () => {
-    expect(moveTintAlpha(0.0001)).toBeGreaterThanOrEqual(8)
-    expect(moveTintAlpha(38)).toBe(34)
-    expect(moveTintAlpha(-38)).toBe(34)
-    expect(moveTintAlpha(1000)).toBe(34)
+describe('moveHeat', () => {
+  it('fills up at 15% and stays there', () => {
+    expect(moveHeat(15)).toBe(100)
+    expect(moveHeat(-38)).toBe(100)
   })
 
   it('rises monotonically with the size of the move, either direction', () => {
-    const ramp = [0.2, 1, 2, 5, 8, 12, 15].map(moveTintAlpha)
+    const ramp = [0.2, 1, 2, 5, 8, 12, 15].map(moveHeat)
     for (let i = 1; i < ramp.length; i++) {
       expect(ramp[i]).toBeGreaterThan(ramp[i - 1])
     }
-    expect(moveTintAlpha(-4.2)).toBeCloseTo(moveTintAlpha(4.2), 10)
+    expect(moveHeat(-4.2)).toBeCloseTo(moveHeat(4.2), 10)
   })
 
-  it('leaves an unpublished move untinted rather than flat-coloured', () => {
-    // A floor tint on a pool with no 24h figure is a claim that it did not
-    // move. The tile draws on plain card instead.
-    expect(moveTintAlpha(null)).toBe(0)
-    expect(moveTintAlpha(NaN)).toBe(0)
+  it('spends the ramp where most pools are', () => {
+    expect(moveHeat(1.6)).toBeGreaterThan(35)
+  })
+
+  it('paints neither a flat pool nor an unpublished move', () => {
+    expect(moveHeat(0)).toBe(0)
+    expect(moveHeat(null)).toBe(0)
+    expect(moveHeat(NaN)).toBe(0)
   })
 })
 
@@ -362,7 +365,7 @@ describe('titleCaseVenue', () => {
   it('turns a provider slug into a venue label', () => {
     expect(titleCaseVenue('orca')).toBe('Orca')
     expect(titleCaseVenue('uniswap_v3')).toBe('Uniswap V3')
-    expect(titleCaseVenue('pancakeswap-v2')).toBe('Pancakeswap V2')
+    expect(titleCaseVenue('pancakeswap-v2')).toBe('PancakeSwap V2')
   })
 
   it('has no label for a listing that named no venue', () => {
@@ -388,51 +391,91 @@ describe('poolTileKey', () => {
   })
 })
 
-describe('poolTileLines', () => {
-  const usd = (value: number) => `$${Math.round(value / 1e6)}M`
-  const pool = {
-    name: 'SOL / USDC',
-    dexName: 'orca',
-    change24hPct: 2.1,
-    reserveUsd: 84_200_000,
-  }
-
-  it('gives a large tile the venue, the liquidity and the move', () => {
-    const lines = poolTileLines(pool, 320, 180, usd)
-    expect(lines.layout).toBe('stack')
-    expect(lines.title).toBe('SOL / USDC')
-    expect(lines.subtitle).toBe('Orca · $84M')
-    expect(lines.value).toBe('+2.1%')
-    expect(lines.tone).toBe('up')
+describe('poolTileFit', () => {
+  it('gives a large tile all three quiet lines and a loud move', () => {
+    const fit = poolTileFit('SOL / USDC', 5, 250, 540)
+    expect(fit.layout).toBe('stack')
+    expect(fit.details).toBe(3)
+    expect(fit.name).toBeGreaterThan(30)
+    expect(fit.move).toBeGreaterThan(50)
   })
 
-  it('drops the subtitle once the tile is too small to carry three lines', () => {
-    const lines = poolTileLines(pool, 90, 64, usd)
-    expect(lines.layout).toBe('stack')
-    expect(lines.subtitle).toBeNull()
-    expect(lines.value).toBe('+2.1%')
+  it('drops the quiet lines before the name or the move', () => {
+    const fit = poolTileFit('SOL / USDC', 5, 90, 74)
+    expect(fit.layout).toBe('stack')
+    expect(fit.details).toBeLessThan(2)
+    expect(fit.name).toBeGreaterThanOrEqual(13)
   })
 
-  it('lays a wide short tile out as a row', () => {
-    const lines = poolTileLines(pool, 260, 44, usd)
-    expect(lines.layout).toBe('row')
-    expect(lines.subtitle).toBeNull()
+  it('never asks for more height than the tile has', () => {
+    for (const [w, h] of [
+      [90, 60],
+      [140, 90],
+      [200, 120],
+      [250, 540],
+    ]) {
+      const fit = poolTileFit('QUANTAPAWS / SOL', 5, w, h)
+      const used =
+        fit.padding * 2 +
+        (fit.layout === 'row'
+          ? fit.name
+          : fit.nameLines * fit.name + fit.move) +
+        fit.details * 16
+      expect(used).toBeLessThanOrEqual(h + 2)
+    }
   })
 
-  it('signs a fall and tones it down', () => {
-    const lines = poolTileLines({ ...pool, change24hPct: -8.4 }, 320, 180, usd)
-    expect(lines.value).toBe('-8.4%')
-    expect(lines.tone).toBe('down')
+  it('shrinks a five-digit move until it fits', () => {
+    const short = poolTileFit('SOLQ / SOL', 5, 148, 128)
+    const long = poolTileFit('SOLQ / SOL', 7, 148, 128)
+    expect(long.move).toBeLessThanOrEqual(short.move)
+    // The arrow and seven characters, at roughly 0.6 of the size each.
+    expect(long.move * (0.9 + 7 * 0.56)).toBeLessThan(148 - 9)
   })
 
-  it('says nothing about a move the listing did not publish', () => {
-    const lines = poolTileLines({ ...pool, change24hPct: null }, 320, 180, usd)
-    expect(lines.value).toBeNull()
-    expect(lines.tone).toBe('muted')
+  it('lays a wide short tile out as a row, and a speck as colour alone', () => {
+    expect(poolTileFit('SOL / USDC', 5, 260, 44).layout).toBe('row')
+    expect(poolTileFit('SOL / USDC', 5, 30, 30).layout).toBe('bare')
+  })
+})
+
+describe('flowScale', () => {
+  const now = 1_800_000_000_000
+  const feed = (count: number, spanMs: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      ts: now - (spanMs * i) / (count - 1),
+    }))
+
+  it('draws ninety minutes of five-minute bars for an ordinary pool', () => {
+    expect(flowScale(feed(80, 9e6), now)).toEqual({
+      bucketMs: 300_000,
+      bucketCount: 18,
+      coveredMs: null,
+    })
   })
 
-  it('falls back to the venue alone when liquidity is dust', () => {
-    const lines = poolTileLines({ ...pool, reserveUsd: 0.004 }, 320, 180, usd)
-    expect(lines.subtitle).toBe('Orca')
+  it('shrinks the bars until a cut feed fills the chart', () => {
+    const scale = flowScale(feed(300, 3 * 60_000), now)
+    expect(scale.bucketMs).toBe(10_000)
+    expect(scale.bucketCount).toBe(18)
+    expect(flowWindowMinutes(scale)).toBe(3)
+  })
+
+  it('never draws bars older than the feed', () => {
+    const scale = flowScale(feed(300, 14 * 60_000), now)
+    expect(scale.bucketMs * scale.bucketCount).toBeLessThanOrEqual(15 * 60_000)
+    expect(flowWindowMinutes(scale)).toBe(14)
+  })
+
+  it('calls it an hour once an hour is there', () => {
+    expect(flowWindowMinutes(flowScale(feed(300, 80 * 60_000), now))).toBe(60)
+    expect(flowWindowMinutes(flowScale([], now))).toBe(60)
+  })
+})
+
+describe('titleCaseVenue acronyms', () => {
+  it('keeps pool kinds and brand capitals', () => {
+    expect(titleCaseVenue('raydium-clmm')).toBe('Raydium CLMM')
+    expect(titleCaseVenue('pumpswap')).toBe('PumpSwap')
   })
 })

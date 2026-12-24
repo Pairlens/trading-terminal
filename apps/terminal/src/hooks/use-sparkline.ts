@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
+import { isProviderThrottledError } from '@pairlens/market-engine/errors'
+
 import { useMarketData } from '@/lib/market-data-provider'
 
 /**
@@ -28,6 +30,8 @@ export type SparklineOptions = {
    * on a venue's behalf, which is the question the probe exists to refuse.
    */
   allowWildcardProvider?: boolean
+  /** The exact DEX pool to draw, rather than the deepest one for the pair. */
+  poolAddress?: string
 }
 
 /**
@@ -140,6 +144,7 @@ export function useSparkline(
       // get two different answers — one a line, one nothing — so they are two
       // cache entries rather than whichever landed first.
       options?.allowWildcardProvider ? 'any' : 'venue',
+      options?.poolAddress ?? null,
     ],
     queryFn: async ({ signal }) => {
       await acquireSlot()
@@ -157,7 +162,12 @@ export function useSparkline(
           pair!,
           historyWindow.timeframe,
           historyWindow.limit,
-          { allowWildcardProvider: options?.allowWildcardProvider ?? false },
+          {
+            allowWildcardProvider: options?.allowWildcardProvider ?? false,
+            ...(options?.poolAddress
+              ? { poolAddress: options.poolAddress }
+              : {}),
+          },
         )
         if (!request) return NO_VALUES
         const candles = await request
@@ -173,9 +183,15 @@ export function useSparkline(
     enabled: active,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
-    // One venue declining is an answer, not a blip — retrying just multiplies
-    // the request count across a list this long.
-    retry: false,
+    // One venue declining is an answer, not a blip, and retrying just
+    // multiplies the request count across a list this long. A metered provider
+    // that is out of budget has not answered at all: the one chart of a pool's
+    // own panel waits for it, twice.
+    retry: (failures, error) =>
+      Boolean(options?.poolAddress) &&
+      failures < 2 &&
+      isProviderThrottledError(error),
+    retryDelay: 9000,
     refetchOnWindowFocus: false,
   })
 
