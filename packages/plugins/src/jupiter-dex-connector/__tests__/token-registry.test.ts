@@ -100,3 +100,29 @@ describe('lookupTokenByMint', () => {
     expect(calls).toEqual([])
   })
 })
+
+describe('resolveToken when a whole board asks at once', () => {
+  test('one search answers everybody', async () => {
+    const calls = stubSearch({
+      USDC: [{ id: REAL_USDC, symbol: 'USDC', name: 'USD Coin', decimals: 6 }],
+    })
+    const found = await Promise.all([
+      resolveToken('USDC'),
+      resolveToken('USDC'),
+      resolveToken('USDC'),
+    ])
+    expect(found.map((token) => token?.address)).toEqual([
+      REAL_USDC,
+      REAL_USDC,
+      REAL_USDC,
+    ])
+    expect(calls).toHaveLength(1)
+  })
+
+  test('a search that found nothing is asked again', async () => {
+    const calls = stubSearch({})
+    expect(await resolveToken('NOPE')).toBeNull()
+    expect(await resolveToken('NOPE')).toBeNull()
+    expect(calls).toHaveLength(2)
+  })
+})

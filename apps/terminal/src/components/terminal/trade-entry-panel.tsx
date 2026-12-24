@@ -49,7 +49,7 @@ import { SwapExecutionControls } from './swap-execution-controls'
 import { TradeConnectGate } from './trade-connect-gate'
 import { FundingEntryRow } from './funding-entry-row'
 import { PredictionOrderSummary } from './prediction-payout-card'
-import { CHAIN_NAME } from './wallet-selector'
+import { CHAIN_NAME, WalletSelector } from './wallet-selector'
 import type { ReactNode, RefObject } from 'react'
 import type { OrderReceiptData } from './ticket/order-receipt'
 
@@ -155,6 +155,9 @@ function useBalanceMap(credentialId?: string): Map<string, BalanceRecord> {
   }
   return map
 }
+
+/** The account choice, standing in the ticket as a field of it. */
+const ACCOUNT_ROW = 'w-full bg-well [&>svg:last-child]:ml-auto'
 
 function computeSellSize(available: string, pct: number): string {
   const n = parseFloat(available) * (pct / 100)
@@ -1627,27 +1630,21 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           walletsLoaded &&
           !selectedWallet &&
           chainWallets.length > 0 && (
-            <TicketNote>
-              <Link
-                to="/accounts"
-                className="underline-offset-2 hover:underline"
-              >
-                {t('terminal.wallet.selectWalletTopBar')}
-              </Link>
-            </TicketNote>
+            <WalletSelector
+              className={ACCOUNT_ROW}
+              leads={false}
+              market={market}
+            />
           )
         ) : (
           loaded &&
           !selectedCred &&
           marketCreds.length > 0 && (
-            <TicketNote>
-              <Link
-                to="/accounts"
-                className="underline-offset-2 hover:underline"
-              >
-                {t('terminal.wallet.selectAccountTopBar')}
-              </Link>
-            </TicketNote>
+            <WalletSelector
+              className={ACCOUNT_ROW}
+              leads={false}
+              market={market}
+            />
           )
         )}
 
@@ -1870,9 +1867,13 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           label={
             isPerp ? t('terminal.trade.contracts') : t('terminal.trade.amount')
           }
-          available={t('terminal.trade.available', {
-            amount: availableDisplay,
-          })}
+          // With no account picked the map holds whichever one answered last,
+          // and that number belongs to nobody in particular.
+          available={
+            hasAccount
+              ? t('terminal.trade.available', { amount: availableDisplay })
+              : undefined
+          }
           value={size}
           onChange={setSize}
           unit={
@@ -2145,17 +2146,24 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
 
   return (
     // The trade panel is as tall as its content, and the notice measures the
-    // panel, so somebody has to name a height.
+    // panel, so somebody has to name a height. The outer one is what it asks
+    // for, the inner one what a low column gave it: the button stays in sight.
     <div className="h-[340px]">
-      <TradeConnectGate
-        market={market}
-        pairKey={pairKey}
-        venueLabel={
-          !gateChain ? exchangeLabel : isPrediction ? '' : CHAIN_NAME[gateChain]
-        }
-        chain={gateChain}
-        readOnly={!marketInfo.capabilities.includes('trade')}
-      />
+      <div className="sticky top-0 h-[min(100%,var(--pane-room,100%))]">
+        <TradeConnectGate
+          market={market}
+          pairKey={pairKey}
+          venueLabel={
+            !gateChain
+              ? exchangeLabel
+              : isPrediction
+                ? ''
+                : CHAIN_NAME[gateChain]
+          }
+          chain={gateChain}
+          readOnly={!marketInfo.capabilities.includes('trade')}
+        />
+      </div>
     </div>
   )
 })

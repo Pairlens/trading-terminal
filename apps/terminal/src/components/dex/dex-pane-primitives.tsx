@@ -43,7 +43,7 @@ export function StatCell({
       {sub ? (
         <p
           className={cn(
-            'mt-1 truncate text-xs tabular-nums',
+            'mt-1 line-clamp-2 text-xs leading-snug text-pretty tabular-nums',
             subTone === 'up' && 'text-up',
             subTone === 'down' && 'text-down',
             subTone === 'caution' && 'text-caution',

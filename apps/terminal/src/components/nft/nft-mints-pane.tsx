@@ -33,6 +33,7 @@ import {
   formatNftCount,
   formatNftPrice,
   formatNftUsd,
+  nftRowKey,
   shortenAddress,
 } from '@/lib/nft/format'
 import { useNftSelect } from '@/lib/nft/navigate'
@@ -74,7 +75,7 @@ export function NftMintsPane() {
         <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-x-4 overflow-y-auto @min-[560px]/pane:grid-cols-2 @min-[900px]/pane:grid-cols-3">
           {collections.map((row) => (
             <MintRow
-              key={`${row.chain}:${row.contract}`}
+              key={nftRowKey(row)}
               onSelect={() =>
                 select({
                   chain: row.chain,

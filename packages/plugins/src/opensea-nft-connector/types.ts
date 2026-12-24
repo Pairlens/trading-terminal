@@ -14,7 +14,9 @@ import type { NftChain } from '@pairlens/shared/nft-types'
 export const OPENSEA_CHAIN: Readonly<Record<NftChain, string>> = {
   ethereum: 'ethereum',
   base: 'base',
-  polygon: 'matic',
+  // `matic` until late 2026. OpenSea still takes the old name in a request, and
+  // answers with this one.
+  polygon: 'polygon',
   arbitrum: 'arbitrum',
   optimism: 'optimism',
   // Present so the record is exhaustive. OpenSea does index Solana, but its

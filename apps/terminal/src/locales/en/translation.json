@@ -2318,9 +2318,6 @@
     "partiallyFilled": "Partial",
     "filled": "Filled",
     "canceled": "Canceled",
-    "selectWalletOrders": "Select a wallet to view orders",
-    "selectWalletFills": "Select a wallet to view fills",
-    "selectWalletBalances": "Select a wallet to view balances",
     "balances": "Balances",
     "noBalances": "No balance data",
     "total": "Total",
@@ -2334,7 +2331,10 @@
     "buy": "Buy",
     "sell": "Sell",
     "connectTitle": "Connect an account to see your orders",
-    "connectBody": "Open orders, fills and balances show up here, live."
+    "connectBody": "Open orders, fills and balances show up here, live.",
+    "pickAccountOrders": "Choose an account to see its orders",
+    "pickAccountFills": "Choose an account to see its fills",
+    "pickAccountBalances": "Choose an account to see its balances"
   },
   "pairInfo": {
     "unsupported": "Only coins and stocks have a profile. This is neither.",
@@ -3829,8 +3829,6 @@
       "groupWallet": "Crypto Wallet",
       "groupBroker": "Broker Account",
       "groupExchange": "Exchange Account",
-      "selectWalletTopBar": "Choose a wallet above the chart",
-      "selectAccountTopBar": "Choose an account above the chart",
       "gateNoTrading": "Market data only. Orders can't be placed here.",
       "tradeOn": "Trade on {{venue}}",
       "tradeOnOrConnect": "Trade on {{other}}, or connect {{venue}}",
@@ -7074,7 +7072,8 @@
     "liquidated": "liquidated",
     "flatBody": "This account is flat. Margin health appears with the first open position.",
     "noVenueTitle": "No perpetual venue active",
-    "noVenueBody": "Margin health reads the positions a futures connector reports. Install one to use this panel."
+    "noVenueBody": "Margin health reads the positions a futures connector reports. Install one to use this panel.",
+    "flatAll": "Open one and its margin ratio, liquidation price and stress test show up here."
   },
   "riskControls": {
     "maxDailyLoss": "Max daily loss",
@@ -7395,7 +7394,13 @@
     "allOn": "All on {{venue}}",
     "rank": "Rank {{rank}}",
     "ownMarketTitle": "Traded on its own market",
-    "ownMarketBody": "This collection is bought and sold on its own contract, so OpenSea has no listings or offers to show. Its floor and sales are still live."
+    "ownMarketBody": "This collection is bought and sold on its own contract, so OpenSea has no listings or offers to show. Its floor and sales are still live.",
+    "browseMarkets": "Browse NFT collections",
+    "openOnOpenSea": "Open on OpenSea",
+    "sharedTitle": "{{name}} doesn't open here yet",
+    "sharedBody": "It shares one contract with other collections, so its prices would get mixed up with theirs. OpenSea shows it on its own page.",
+    "unknownTitle": "Can't find {{name}}",
+    "unknownBody": "OpenSea gave no answer for this name on {{chain}}. Check the link, or look the collection up by searching."
   },
   "nftChains": {
     "subtitleShare": "24h volume share",
@@ -7636,7 +7641,11 @@
       "offer": "Offer {{price}}",
       "list": "Sell for {{price}}",
       "accept": "Sell for {{price}}"
-    }
+    },
+    "readOnlyTitle": "No trading on {{chain}} yet",
+    "readOnlyBody": "Pairlens buys and sells NFTs on Ethereum and Base. This collection's prices, offers and sales are live here all the same.",
+    "otherMoneyTitle": "Priced in {{currency}}",
+    "otherMoneyBody": "Pairlens pays for NFTs in ETH, so you can't trade this collection here yet. Its prices, offers and sales are live all the same."
   },
   "nftHoldings": {
     "noPairTitle": "No collection selected",

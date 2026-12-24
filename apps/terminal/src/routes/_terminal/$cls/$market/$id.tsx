@@ -26,6 +26,7 @@ import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import {
   formatInstrumentRef,
+  isTokenAddress,
   normalizeInstrumentClass,
   normalizeInstrumentId,
   toWatchlistRef,
@@ -41,6 +42,7 @@ import { MessageAction, PageMessage } from '@/components/chrome/page-message'
 import { BoardGhost } from '@/components/layout/board-ghost'
 import { LayoutShell } from '@/components/layout/layout-shell'
 import { NftItemPage } from '@/components/nft/nft-item-page'
+import { NftNamePage } from '@/components/nft/nft-name-page'
 import { useRecentPairs } from '@/lib/recent-tickers'
 import { InstrumentDeskProvider } from '@/lib/instrument-desk-context'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -148,7 +150,17 @@ function ChartTerminalPage() {
   // resolver is lenient: a link naming a venue the user has not installed
   // says so and offers the store, rather than quietly charting a different
   // venue's tape under the same address.
-  if (!markets.some((m) => m.value === marketId)) {
+  //
+  // A collection's venue is its CHAIN, and one connector answers for six of
+  // them under a single entry. Solana and Optimism are chains no swap venue
+  // here is named after, so asking the list alone refused every collection on
+  // them right after Discovery had offered it.
+  const served =
+    markets.some((m) => m.value === marketId) ||
+    (cls === 'nft' &&
+      isNftChain(marketId) &&
+      markets.some((m) => m.assetClasses.includes('nft')))
+  if (!served) {
     return (
       <PageMessage
         title={t('routes.unknownVenue.title')}
@@ -163,6 +175,11 @@ function ChartTerminalPage() {
     cls,
     market: marketId,
     id: normalizeInstrumentId(cls, params.id),
+  }
+
+  // Search knows a collection by its name, and only its contract has a board.
+  if (ref.cls === 'nft' && isNftChain(marketId) && !isTokenAddress(ref.id)) {
+    return <NftNamePage chain={marketId} name={params.id.toLowerCase()} />
   }
 
   const marketCreds = credentials.filter((c) => c.market === ref.market)

@@ -67,6 +67,7 @@ import {
   formatNftPrice,
   formatNftUsd,
   listedRatio,
+  nftRowKey,
 } from '@/lib/nft/format'
 import { useNftSelect } from '@/lib/nft/navigate'
 
@@ -321,7 +322,7 @@ function CollectionCards({
       {loading && roomy ? <NftCollectionHeroSkeleton /> : null}
       {lead && (
         <NftCollectionHero
-          key={lead.contract}
+          key={nftRowKey(lead)}
           onSelect={() => onOpen(lead)}
           onSelectItem={(item) => onOpenItem(lead, item)}
           row={lead}
@@ -340,7 +341,7 @@ function CollectionCards({
             ))
           : rest.map((row) => (
               <NftCollectionCard
-                key={`${row.chain}:${row.contract}`}
+                key={nftRowKey(row)}
                 onSelect={() => onOpen(row)}
                 row={row}
               />
@@ -396,7 +397,7 @@ function CollectionTable({
         ) : (
           rows.map((row, index) => (
             <CollectionRow
-              key={`${row.chain}:${row.contract}`}
+              key={nftRowKey(row)}
               listed={listed}
               onSelect={() => onOpen(row)}
               row={moved[index] ?? row}

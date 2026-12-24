@@ -211,10 +211,10 @@ export function poolTileFit(
   }
   const letters = name.replace(/\s*\/\s*/g, '').length + 3
   const nameSize = clamp((room / letters) * 1.62, 13, 46)
-  // An arrow and the digits have to share the width too, and a new token can
-  // be up five of them.
+  // An arrow (0.9 of the size) and the digits have to share the width too, and
+  // a new token can be up five of them.
   const move = clamp(
-    Math.min(room / Math.max(3.7, moveLength * 0.62), height * 0.2),
+    Math.min(room / Math.max(3.7, 0.9 + moveLength * 0.58), height * 0.2),
     12,
     64,
   )

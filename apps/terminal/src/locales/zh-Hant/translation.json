@@ -2318,9 +2318,6 @@
     "partiallyFilled": "部分成交",
     "filled": "已成交",
     "canceled": "已取消",
-    "selectWalletOrders": "請選擇要查看訂單的錢包",
-    "selectWalletFills": "請選擇要查看成交紀錄的錢包",
-    "selectWalletBalances": "請選擇要查看餘額的錢包",
     "balances": "餘額",
     "noBalances": "無餘額資料",
     "total": "總計",
@@ -2334,7 +2331,10 @@
     "buy": "買入",
     "sell": "賣出",
     "connectTitle": "連接帳戶，查看你的委託",
-    "connectBody": "未成交委託、成交紀錄與餘額會在這裡即時顯示。"
+    "connectBody": "未成交委託、成交紀錄與餘額會在這裡即時顯示。",
+    "pickAccountOrders": "選擇帳戶，查看它的委託",
+    "pickAccountFills": "選擇帳戶，查看它的成交紀錄",
+    "pickAccountBalances": "選擇帳戶，查看它的餘額"
   },
   "pairInfo": {
     "unsupported": "只有加密貨幣和股票才有資料，這個兩者都不是。",
@@ -3829,8 +3829,6 @@
       "groupWallet": "加密錢包",
       "groupBroker": "券商帳戶",
       "groupExchange": "交易所帳戶",
-      "selectWalletTopBar": "在圖表上方選擇錢包",
-      "selectAccountTopBar": "在圖表上方選擇帳戶",
       "gateNoTrading": "僅提供行情資料，無法在此交易。",
       "tradeOn": "在 {{venue}} 交易",
       "tradeOnOrConnect": "在 {{other}} 交易，或連接 {{venue}}",
@@ -7069,7 +7067,8 @@
     "liquidated": "已強制平倉",
     "flatBody": "此帳戶沒有部位。開出第一個部位後即可看到保證金狀況。",
     "noVenueTitle": "沒有啟用的永續合約交易所",
-    "noVenueBody": "保證金狀況讀取合約連接器回報的部位。安裝一個連接器即可使用此面板。"
+    "noVenueBody": "保證金狀況讀取合約連接器回報的部位。安裝一個連接器即可使用此面板。",
+    "flatAll": "開倉後，這裡會顯示保證金率、強平價與壓力測試。"
   },
   "riskControls": {
     "maxDailyLoss": "每日最大虧損",
@@ -7390,7 +7389,13 @@
     "allOn": "{{venue}} 上的全部",
     "rank": "稀有度第 {{rank}}",
     "ownMarketTitle": "在自己的市場上交易",
-    "ownMarketBody": "這個系列在自己的合約上買賣，所以 OpenSea 沒有掛單或出價可顯示。地板價與成交仍是即時的。"
+    "ownMarketBody": "這個系列在自己的合約上買賣，所以 OpenSea 沒有掛單或出價可顯示。地板價與成交仍是即時的。",
+    "browseMarkets": "瀏覽 NFT 系列",
+    "openOnOpenSea": "在 OpenSea 開啟",
+    "sharedTitle": "{{name}} 暫時無法在這裡開啟",
+    "sharedBody": "它與其他系列共用一個合約，價格會混在一起。OpenSea 上有它自己的頁面。",
+    "unknownTitle": "找不到 {{name}}",
+    "unknownBody": "OpenSea 沒有傳回 {{chain}} 上該名稱的結果。請檢查連結，或搜尋這個系列。"
   },
   "nftChains": {
     "subtitleShare": "24 小時成交額占比",
@@ -7631,7 +7636,11 @@
       "offer": "出價 {{price}}",
       "list": "以 {{price}} 賣出",
       "accept": "以 {{price}} 賣出"
-    }
+    },
+    "readOnlyTitle": "暫不支援在 {{chain}} 上交易",
+    "readOnlyBody": "Pairlens 支援在 Ethereum 和 Base 上買賣 NFT。這個系列的價格、出價和成交仍可在這裡即時查看。",
+    "otherMoneyTitle": "以 {{currency}} 計價",
+    "otherMoneyBody": "Pairlens 使用 ETH 購買 NFT，所以暫時無法在這裡交易這個系列。它的價格、出價和成交仍可即時查看。"
   },
   "nftHoldings": {
     "noPairTitle": "尚未選擇系列",

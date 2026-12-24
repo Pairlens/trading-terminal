@@ -95,17 +95,32 @@ function pinToken(token: JupiterToken): void {
   })
 }
 
+/** Lookups on their way, by exactly what was asked: a mint is case-sensitive. */
+const resolving = new Map<string, Promise<JupiterToken | null>>()
+
 /**
  * Resolve a symbol (e.g. "SOL") or a raw mint address to a Jupiter token via
  * the search endpoint.
+ *
+ * Everyone who asks while the answer is on its way shares it. An on-chain board
+ * opens with a chart, a ticket and three route quotes that all need the same
+ * two tokens, and six searches in one burst is what this host refuses.
  */
-export async function resolveToken(
-  symbol: string,
-): Promise<JupiterToken | null> {
-  const key = symbol.toUpperCase()
-  const cached = symbolIndex.get(key)
-  if (cached) return cached
+export function resolveToken(symbol: string): Promise<JupiterToken | null> {
+  const cached = symbolIndex.get(symbol.toUpperCase())
+  if (cached) return Promise.resolve(cached)
+  const pending = resolving.get(symbol)
+  if (pending) return pending
 
+  const lookup = searchToken(symbol).finally(() => {
+    resolving.delete(symbol)
+  })
+  resolving.set(symbol, lookup)
+  return lookup
+}
+
+async function searchToken(symbol: string): Promise<JupiterToken | null> {
+  const key = symbol.toUpperCase()
   const results = await fetchTokens(searchUrl(symbol))
   // Mint address queries match by address; symbol queries prefer an exact
   // symbol match. The API ranks by relevance/liquidity, so the first result
@@ -230,4 +245,5 @@ export function clearTokenCache(): void {
   topFetchTs = 0
   symbolIndex.clear()
   mintIndex.clear()
+  resolving.clear()
 }

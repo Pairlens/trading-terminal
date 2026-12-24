@@ -9,6 +9,7 @@
  * differs between the panes is the DATA, not the frame, so the frame lives
  * here and the icon is a prop.
  */
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
@@ -115,6 +116,35 @@ export function PaneFootnote({
  * panel: at one size, the same three lines fill a narrow column and get lost in
  * the middle of a wide one.
  */
+/**
+ * Whether what is inside is taller than the panel. Answered from the overflow
+ * itself, because how much a sentence needs depends on the language, and kept
+ * until the panel is tall enough again for what did not fit.
+ */
+function useTooLow(): [(el: HTMLElement | null) => void, boolean] {
+  const [low, setLow] = useState(false)
+  const observer = useRef<ResizeObserver | null>(null)
+  // Outlives the element: the low version is another tree.
+  const needed = useRef(0)
+  const ref = useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect()
+    observer.current = null
+    if (!el) return
+    const measure = () => {
+      const over = el.scrollHeight - el.clientHeight
+      // It is centred, so as much sticks out above as below.
+      if (over > 1) {
+        needed.current = Math.max(needed.current, el.clientHeight + over * 2)
+      }
+      setLow(el.clientHeight < needed.current)
+    }
+    measure()
+    observer.current = new ResizeObserver(measure)
+    observer.current.observe(el)
+  }, [])
+  return [ref, low]
+}
+
 export function PaneEmpty({
   title,
   body,
@@ -126,8 +156,36 @@ export function PaneEmpty({
   action?: React.ReactNode
   icon: LucideIcon
 }) {
+  const [ref, low] = useTooLow()
+
+  // No height for the mark, the sentence and the button one above the other:
+  // the mark goes, and the button stands beside the sentence.
+  if (low) {
+    return (
+      <div
+        className="flex h-full flex-wrap content-center items-center justify-center gap-x-6 gap-y-2.5 px-3"
+        ref={ref}
+      >
+        <div className="max-w-md min-w-0">
+          <p className="font-display text-base leading-[1.1] font-semibold tracking-[-0.03em]">
+            {title}
+          </p>
+          {body && (
+            <p className="mt-1 text-[13px] leading-snug text-pretty text-muted-foreground">
+              {body}
+            </p>
+          )}
+        </div>
+        {action}
+      </div>
+    )
+  }
+
   return (
-    <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+    <div
+      className="flex h-full flex-col items-center justify-center px-6 text-center"
+      ref={ref}
+    >
       <span
         aria-hidden
         className="mb-3 flex size-11 shrink-0 items-center justify-center rounded-[26%] bg-well text-quiet @min-[560px]/pane:mb-4 @min-[560px]/pane:size-14 @min-[860px]/pane:size-[72px]"

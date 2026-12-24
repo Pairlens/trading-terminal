@@ -17,7 +17,7 @@ nothing here is our copy of the truth. It is the exchange's own record.
 
 ## Positions
 
-Up to four tabs, bound to whichever connected account you pick above the chart.
+Up to four tabs, bound to whichever connected account you pick above the chart. With more than one and none picked yet, the panel and the ticket let you choose it right there.
 
 | Tab           | What it shows                                                 |
 | ------------- | ------------------------------------------------------------- |

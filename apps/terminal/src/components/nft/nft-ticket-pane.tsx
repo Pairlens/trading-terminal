@@ -45,7 +45,7 @@
  */
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ShoppingBasket } from 'lucide-react'
+import { ArrowUpRight, ShoppingBasket } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -62,6 +62,11 @@ import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
+import {
+  NoticeTiles,
+  PaneNotice,
+  PaneNoticeButton,
+} from '@/components/panes/pane-notice'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { TradeConnectGate } from '@/components/terminal/trade-connect-gate'
 import { OrderButton } from '@/components/terminal/order-button/order-button'
@@ -74,6 +79,7 @@ import {
 import {
   NFT_NO_VALUE,
   NftPaneFallback,
+  nftChainIcon,
   nftChainLabelKey,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
@@ -86,6 +92,7 @@ import {
   useNftBook,
   useNftCollection,
   useNftHoldings,
+  useNftReadOnly,
 } from '@/hooks/use-nft-market'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { useMarketData } from '@/lib/market-data-provider'
@@ -93,7 +100,9 @@ import {
   formatNftPrice,
   formatNftUsdFull,
   formatTokenId,
+  openSeaCollectionUrl,
 } from '@/lib/nft/format'
+import { openExternalUrl } from '@/lib/platform'
 import { track } from '@/lib/analytics-events'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 
@@ -187,6 +196,7 @@ export function NftTicket({
   const { t } = useTranslation()
   const { placeOrder } = useMarketData()
   const { wallet, sealed, loaded } = useNftBoardWallet(chain)
+  const readOnly = useNftReadOnly(chain)
 
   const [confirmMode] = useTradeConfirmMode()
   const owned = Boolean(
@@ -244,6 +254,49 @@ export function NftTicket({
       .sort((a, b) => b.price - a.price)
     return bids[0] ?? null
   }, [book])
+
+  // Orders are paid in the chain's own coin, ETH on both chains that take one.
+  // A collection priced in dollars looks the same on the ladder, and an offer
+  // of "5" on it would be five ether.
+  const pricedIn = book?.priceCurrency ?? collection?.priceCurrency
+  const otherMoney = pricedIn !== undefined && !/^w?eth$/i.test(pricedIn)
+
+  if (readOnly || otherMoney) {
+    const openSeaUrl = collection?.slug
+      ? openSeaCollectionUrl(collection.slug)
+      : null
+    return (
+      <div className={token ? 'h-[300px] shrink-0' : 'h-full min-h-0'}>
+        <PaneNotice
+          art={
+            <NoticeTiles
+              a={{ src: nftChainIcon(chain) }}
+              b={{ src: '/posters/opensea-nft-connector.png' }}
+            />
+          }
+          body={
+            readOnly
+              ? t('nftTicket.readOnlyBody')
+              : t('nftTicket.otherMoneyBody')
+          }
+          title={
+            readOnly
+              ? t('nftTicket.readOnlyTitle', {
+                  chain: t(nftChainLabelKey(chain)),
+                })
+              : t('nftTicket.otherMoneyTitle', { currency: pricedIn })
+          }
+        >
+          {openSeaUrl ? (
+            <PaneNoticeButton onClick={() => void openExternalUrl(openSeaUrl)}>
+              {t('nft.openOnOpenSea')}
+              <ArrowUpRight strokeWidth={2} />
+            </PaneNoticeButton>
+          ) : null}
+        </PaneNotice>
+      </div>
+    )
+  }
 
   // The manifest gates this pane on a wallet, but a sealed vault and a fresh
   // profile both reach it anyway, and they need different sentences.

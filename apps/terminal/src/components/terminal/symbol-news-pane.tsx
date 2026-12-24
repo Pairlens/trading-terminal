@@ -16,7 +16,10 @@ import type {
   NewsFeedResponse,
 } from '@pairlens/shared/instrument-types'
 
-import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import {
+  PaneHeaderMetric,
+  PaneHeaderSlot,
+} from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { NewsReaderDialog } from '@/components/news/news-reader'
 import {
@@ -118,21 +121,20 @@ function SymbolNewsPaneInner({ pairKey }: { pairKey: string }) {
       </PaneHeaderMetric>
 
       {/* Stories stay on screen when a poll fails, so the marker beside the
-          refresh is what says the refresh itself is what broke. It stays in
-          the pane rather than in the header slot, which a tabbed pane does
-          not draw. */}
-      <div className="flex shrink-0 items-center justify-end gap-2 pb-1.5">
+          refresh is what says the refresh itself is what broke. */}
+      <PaneHeaderSlot>
         <NewsRefreshError error={error} />
         <Button
           variant="ghost"
           size="icon"
-          className="size-6"
+          aria-label={t('news.refresh')}
+          className="-my-1 size-6 shrink-0"
           onClick={() => refetch()}
           disabled={isFetching}
         >
           <RefreshCw className={cn('size-3.5', isFetching && 'animate-spin')} />
         </Button>
-      </div>
+      </PaneHeaderSlot>
 
       {/* Content */}
       {view === 'loading' ? (

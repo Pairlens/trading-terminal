@@ -38,25 +38,25 @@ import {
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { fundingHistoryKey } from '@/hooks/use-funding-rates'
-import { useRoom } from '@/hooks/use-room'
+import { useFittingRows } from '@/hooks/use-room'
 import { formatCompactUsd } from '@/lib/format-price'
 import { primaryCell } from '@/lib/futures/funding-rows'
 
 /**
- * Assets asked about. Every extra one is a REST call per venue, twice, so only
- * a tall panel asks for more.
+ * Assets asked about. Every extra one is a REST call per venue, twice, so a
+ * panel asks for what it has room to show, in steps: a drag that adds a pixel
+ * is not a reason to ask again.
  */
-const ROWS = 6
-const ROWS_TALL = 14
-const TALL_PX = 400
+const ROW_STEPS = [14, 10, 6]
+const ROW_PX = 28
 
 export function OpenInterestPane() {
   const { t } = useTranslation()
   const { venues, results, rows, topCoins, isPending, isSettling, errors } =
     useFundingScanner()
   const openContract = useOpenContract()
-  const [roomRef, tall] = useRoom({ height: TALL_PX })
-  const rowLimit = tall ? ROWS_TALL : ROWS
+  const [roomRef, fitting] = useFittingRows(ROW_PX)
+  const rowLimit = ROW_STEPS.find((step) => step <= fitting) ?? 6
   const ghostBases = useGhostBases(topCoins, rowLimit)
 
   // One venue per asset: the OI question is asked of whichever venue is already

@@ -29,6 +29,7 @@ import {
   usePaneGrab,
 } from '@/components/layout/pane-header-slot'
 import { useDayStats } from '@/hooks/use-day-stats'
+import { useOptionalCandleData } from '@/lib/chart-terminal-context'
 import { useNftDayMove } from '@/hooks/use-nft-floor'
 import { useInstrumentsBySymbols } from '@/hooks/use-market-instruments'
 import { usePredictionDesk } from '@/lib/predictions/desk-context'
@@ -86,6 +87,7 @@ export const PriceHeader = memo(function PriceHeader({
             pairKey={pairKey}
             market={market}
             isPrediction={isPrediction}
+            crowded={desk !== null}
           />
         </div>
         <span className={cn('flex-1', desk && '@max-[520px]/price:hidden')} />
@@ -174,6 +176,8 @@ function InstrumentName({
   return (
     <>
       <PairAvatar
+        // A company's mark is asked for as a company's; a coin's is the default.
+        assetClass={known?.assetClass === 'stocks' ? 'stocks' : undefined}
         base={base}
         market={market}
         className="size-[38px] @max-[420px]/price:hidden"
@@ -234,18 +238,25 @@ function Price({
   pairKey,
   market,
   isPrediction,
+  crowded,
 }: {
   pairKey: string
   market: string
   isPrediction: boolean
+  crowded: boolean
 }) {
   const { t } = useTranslation()
   const { ticker } = useTickerStream({ market, pairKey })
   const day = useDayStats(market, pairKey, !isPrediction)
+  const candles = useOptionalCandleData()
   // An on-chain pool is asked for its price every ten seconds, so the first
-  // answer can take a while. Until it lands the newest hourly candle stands in,
-  // drawn quiet because it can be minutes old.
-  const last = ticker?.last ?? day?.close ?? null
+  // answer can take a while. Until it lands the chart's own last candle stands
+  // in, then the newest hourly one, drawn quiet because it can be minutes old.
+  const last =
+    ticker?.last ??
+    (isPrediction ? null : candles?.latestCandle?.close) ??
+    day?.close ??
+    null
   const isCollection = useNftDirectoryEntry(market, pairKey) !== null
   const format = isPrediction
     ? formatPredictionPrice
@@ -276,7 +287,26 @@ function Price({
         aria-live="off"
       >
         {last == null ? (
-          <span className="text-muted-foreground/40">--</span>
+          <>
+            <span
+              className={cn(
+                'text-muted-foreground/40',
+                crowded && '@min-[520px]/price:@max-[740px]/price:hidden',
+              )}
+            >
+              --
+            </span>
+            {/* The width that drops the name for the price. With no price to
+                give it up for, the name is what there is to say. */}
+            {crowded && !isPrediction && (
+              <PairSymbol
+                symbol={pairKey}
+                assetClass={isPerpPairKey(pairKey) ? 'perp' : undefined}
+                market={market}
+                className="hidden text-[22px] text-foreground @min-[520px]/price:@max-[740px]/price:block"
+              />
+            )}
+          </>
         ) : (
           format(last)
         )}

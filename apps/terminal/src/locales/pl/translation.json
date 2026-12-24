@@ -2378,9 +2378,6 @@
     "partiallyFilled": "Częściowe",
     "filled": "Zrealizowane",
     "canceled": "Anulowane",
-    "selectWalletOrders": "Wybierz portfel, aby zobaczyć zlecenia",
-    "selectWalletFills": "Wybierz portfel, aby zobaczyć realizacje",
-    "selectWalletBalances": "Wybierz portfel, aby zobaczyć salda",
     "balances": "Salda",
     "noBalances": "Brak danych o saldach",
     "total": "Razem",
@@ -2394,7 +2391,10 @@
     "buy": "Kupno",
     "sell": "Sprzedaż",
     "connectTitle": "Połącz konto, aby zobaczyć swoje zlecenia",
-    "connectBody": "Otwarte zlecenia, realizacje i salda pojawią się tutaj na żywo."
+    "connectBody": "Otwarte zlecenia, realizacje i salda pojawią się tutaj na żywo.",
+    "pickAccountOrders": "Wybierz konto, aby zobaczyć jego zlecenia",
+    "pickAccountFills": "Wybierz konto, aby zobaczyć jego realizacje",
+    "pickAccountBalances": "Wybierz konto, aby zobaczyć jego salda"
   },
   "pairInfo": {
     "unsupported": "Profil mają tylko kryptowaluty i akcje. To nie jest żadne z nich.",
@@ -3897,8 +3897,6 @@
       "groupWallet": "Portfel kryptowalut",
       "groupBroker": "Konto brokerskie",
       "groupExchange": "Konto giełdowe",
-      "selectWalletTopBar": "Wybierz portfel nad wykresem",
-      "selectAccountTopBar": "Wybierz konto nad wykresem",
       "gateNoTrading": "Tylko dane rynkowe. Tutaj nie można handlować.",
       "tradeOn": "Handluj na {{venue}}",
       "tradeOnOrConnect": "Handluj na {{other}} albo podłącz {{venue}}",
@@ -7263,7 +7261,8 @@
     "liquidated": "zlikwidowane",
     "flatBody": "To konto jest bez pozycji. Kondycja depozytu pojawi się z pierwszą otwartą pozycją.",
     "noVenueTitle": "Brak aktywnej giełdy kontraktów wieczystych",
-    "noVenueBody": "Kondycja depozytu czyta pozycje raportowane przez konektor futures. Zainstaluj jeden, aby użyć tego panelu."
+    "noVenueBody": "Kondycja depozytu czyta pozycje raportowane przez konektor futures. Zainstaluj jeden, aby użyć tego panelu.",
+    "flatAll": "Otwórz jakąś, a zobaczysz tu wskaźnik depozytu, cenę likwidacji i test skrajny."
   },
   "riskControls": {
     "maxDailyLoss": "Maks. dzienna strata",
@@ -7590,7 +7589,13 @@
     "allOn": "Wszystkie na {{venue}}",
     "rank": "Rzadkość nr {{rank}}",
     "ownMarketTitle": "Ma własny rynek",
-    "ownMarketBody": "Tę kolekcję kupuje się i sprzedaje przez jej własny kontrakt, więc OpenSea nie ma ogłoszeń ani ofert. Cena minimalna i sprzedaże są nadal na żywo."
+    "ownMarketBody": "Tę kolekcję kupuje się i sprzedaje przez jej własny kontrakt, więc OpenSea nie ma ogłoszeń ani ofert. Cena minimalna i sprzedaże są nadal na żywo.",
+    "browseMarkets": "Przeglądaj kolekcje NFT",
+    "openOnOpenSea": "Otwórz w OpenSea",
+    "sharedTitle": "Kolekcji {{name}} nie można tu jeszcze otworzyć",
+    "sharedBody": "Dzieli jeden kontrakt z innymi kolekcjami, więc ceny by się pomieszały. W OpenSea ma własną stronę.",
+    "unknownTitle": "Nie znaleziono {{name}}",
+    "unknownBody": "OpenSea nie zwróciło nic dla tej nazwy w sieci {{chain}}. Sprawdź link albo wyszukaj kolekcję."
   },
   "nftChains": {
     "subtitleShare": "Udział w wolumenie 24h",
@@ -7863,7 +7868,11 @@
       "offer": "Zaoferuj {{price}}",
       "list": "Sprzedaj za {{price}}",
       "accept": "Sprzedaj za {{price}}"
-    }
+    },
+    "readOnlyTitle": "W sieci {{chain}} nie można jeszcze handlować",
+    "readOnlyBody": "Pairlens kupuje i sprzedaje NFT w sieciach Ethereum i Base. Ceny, oferty i sprzedaże tej kolekcji i tak widać tu na żywo.",
+    "otherMoneyTitle": "Ceny w {{currency}}",
+    "otherMoneyBody": "Pairlens płaci za NFT w ETH, więc tą kolekcją nie można tu jeszcze handlować. Jej ceny, oferty i sprzedaże i tak widać na żywo."
   },
   "nftHoldings": {
     "noPairTitle": "Nie wybrano kolekcji",

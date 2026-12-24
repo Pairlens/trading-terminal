@@ -5,15 +5,19 @@
  * listed here, the venue wants a key first, or no browser may read it.
  *
  * Each says what happened in one large sentence and has its way out right
- * under it, in reach of a thumb. The words are the desktop's own.
+ * under it, in reach of a thumb. The words are the desktop's own, and the one
+ * that asks for a key looks like the same question on the Trade tab.
  */
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { KeyRound } from 'lucide-react'
 
 import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
 import { PRESS } from '../primitives/press'
 import type { ReactNode } from 'react'
 import type { MarketOption } from '@/hooks/use-available-markets'
+import { NoticeTiles } from '@/components/panes/pane-notice'
+import { venueTile } from '@/components/terminal/trade-connect-gate'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
@@ -30,15 +34,32 @@ import { usePairAvailabilityStore } from '@/stores/pair-availability-store'
 function ChartNotice({
   title,
   body,
+  market,
   children,
 }: {
   title: string
   body: string
+  /** The venue that wants its key: the two are drawn side by side. */
+  market?: string
   children: ReactNode
 }) {
   return (
     <div className="pl-chart-notice" role="status">
-      <h2>{title}</h2>
+      {market ? (
+        <div className="pl-connect-tiles">
+          <NoticeTiles
+            a={venueTile(market)}
+            b={{ fill: 'bg-(--section-accounts)', icon: KeyRound }}
+          />
+        </div>
+      ) : null}
+      <h2
+        style={{
+          fontSize: fitTitle(title, { size: 44, width: 350, height: 130 }),
+        }}
+      >
+        {title}
+      </h2>
       <p>{body}</p>
       {children}
     </div>
@@ -126,6 +147,7 @@ export const ChartCredentialsRequired = memo(function ChartCredentialsRequired({
       body={t('layout.paneCredentials.sealedDescription', {
         venue: venueLabel,
       })}
+      market={focusedVenue}
       title={t('layout.paneCredentials.sealedTitle', { venue: venueLabel })}
     >
       <NoticeAction onPress={() => setUnlockOpen(true)}>
@@ -138,11 +160,13 @@ export const ChartCredentialsRequired = memo(function ChartCredentialsRequired({
       body={t('layout.paneCredentials.missingDescription', {
         venue: venueLabel,
       })}
+      market={focusedVenue}
       title={t('layout.paneCredentials.missingTitle', { venue: venueLabel })}
     >
       <NoticeAction
         onPress={() => pushOverlay({ kind: 'connect', market: focusedVenue })}
       >
+        <KeyRound aria-hidden />
         {t('layout.paneCredentials.connectAction', { venue: venueLabel })}
       </NoticeAction>
     </ChartNotice>

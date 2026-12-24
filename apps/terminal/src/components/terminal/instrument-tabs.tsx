@@ -122,6 +122,7 @@ export function InstrumentTabs({ current, onPairHover }: InstrumentTabsProps) {
               <PairSwitcher
                 pairKey={current.id}
                 assetClass={current.cls}
+                market={current.market}
                 onPairHover={onPairHover}
                 trigger={
                   <TooltipTrigger
@@ -178,6 +179,7 @@ export function InstrumentTabs({ current, onPairHover }: InstrumentTabsProps) {
       <PairSwitcher
         pairKey={current.id}
         assetClass={current.cls}
+        market={current.market}
         onPairHover={onPairHover}
         trigger={
           <button

@@ -29,7 +29,14 @@ import {
   parseFloorPoints,
   parseRankedCollections,
 } from './parsers'
-import { primeSlug, resolveSlug } from './slug-resolver'
+import {
+  addressOf,
+  looksLikeAddress,
+  primeSlug,
+  resolveSlug,
+  withOwnIdentity,
+} from './slug-resolver'
+import { OPENSEA_CHAIN } from './types'
 
 import type {
   NftChain,
@@ -182,10 +189,10 @@ function rankingRequest(
   chain: NftChain | undefined,
   limit: number,
 ): string {
-  const chains = chain ? `&chains=${chain === 'polygon' ? 'matic' : chain}` : ''
+  const chains = chain ? `&chains=${OPENSEA_CHAIN[chain]}` : ''
   if (sort === 'newest') {
     // The only axis served by the plain listing, which orders by creation.
-    return `/collections?order_by=created_date&limit=${limit}${chain ? `&chain=${chain === 'polygon' ? 'matic' : chain}` : ''}`
+    return `/collections?order_by=created_date&limit=${limit}${chain ? `&chain=${OPENSEA_CHAIN[chain]}` : ''}`
   }
   if (sort === 'floorChange24h') {
     // OpenSea's own "what is moving" ranking. It publishes no per-row delta, so
@@ -239,7 +246,7 @@ export async function fetchBusiest(
     apiKey,
     rankingRequest('volume24h', chain, limit),
   )
-  const { rows } = parseRankedCollections(raw, chain)
+  const rows = withOwnIdentity(parseRankedCollections(raw, chain).rows)
   for (const row of rows) {
     if (row.slug) primeSlug(row.chain, row.contract, row.slug)
   }
@@ -257,7 +264,8 @@ export async function fetchCollections(
     apiKey,
     rankingRequest(sort, chain, Math.min(Math.max(limit, 1), 100)),
   )
-  const { rows, cursor } = parseRankedCollections(raw, chain)
+  const { rows: ranked, cursor } = parseRankedCollections(raw, chain)
+  const rows = withOwnIdentity(ranked)
   for (const row of rows) {
     if (row.slug) primeSlug(row.chain, row.contract, row.slug)
   }
@@ -309,7 +317,13 @@ export async function fetchCollection(
   ])
 
   const rate = usdRateFor(detail.summary.priceCurrency)
-  const summary = applyCollectionStats(detail.summary, stats, rate)
+  // A copy: without stats this is the cached detail itself.
+  const summary = { ...applyCollectionStats(detail.summary, stats, rate) }
+  // Asked by name: say the address it lives at, or that it has none of its own.
+  if (!looksLikeAddress(chain, contract)) {
+    summary.contract =
+      (await addressOf(apiKey, chain, slug, detail.summary.contract)) ?? slug
+  }
   if (topOffer) {
     summary.topOffer = topOffer.price
     if (topOffer.priceUsd !== undefined) summary.topOfferUsd = topOffer.priceUsd

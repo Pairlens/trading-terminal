@@ -2318,9 +2318,6 @@
     "partiallyFilled": "부분 체결",
     "filled": "체결됨",
     "canceled": "취소됨",
-    "selectWalletOrders": "주문을 보려면 지갑을 선택하세요",
-    "selectWalletFills": "체결을 보려면 지갑을 선택하세요",
-    "selectWalletBalances": "잔고를 보려면 지갑을 선택하세요",
     "balances": "잔고",
     "noBalances": "잔고 데이터가 없습니다",
     "total": "합계",
@@ -2334,7 +2331,10 @@
     "buy": "매수",
     "sell": "매도",
     "connectTitle": "계정을 연결하고 주문을 확인하세요",
-    "connectBody": "미체결 주문, 체결 내역, 잔고가 여기에 실시간으로 표시됩니다."
+    "connectBody": "미체결 주문, 체결 내역, 잔고가 여기에 실시간으로 표시됩니다.",
+    "pickAccountOrders": "계정을 선택해 주문을 확인하세요",
+    "pickAccountFills": "계정을 선택해 체결 내역을 확인하세요",
+    "pickAccountBalances": "계정을 선택해 잔고를 확인하세요"
   },
   "pairInfo": {
     "unsupported": "프로필은 코인과 주식에만 있습니다. 이 종목은 둘 다 아닙니다.",
@@ -3829,8 +3829,6 @@
       "groupWallet": "암호화폐 지갑",
       "groupBroker": "증권 계좌",
       "groupExchange": "거래소 계정",
-      "selectWalletTopBar": "차트 위에서 지갑 선택",
-      "selectAccountTopBar": "차트 위에서 계정 선택",
       "gateNoTrading": "시세 데이터 전용입니다. 여기서는 거래할 수 없습니다.",
       "tradeOn": "{{venue}}에서 거래",
       "tradeOnOrConnect": "{{other}}에서 거래하거나 {{venue}}를 연결하세요",
@@ -7069,7 +7067,8 @@
     "liquidated": "청산됨",
     "flatBody": "이 계정은 포지션이 없습니다. 첫 포지션이 열리면 증거금 상태가 표시됩니다.",
     "noVenueTitle": "활성화된 무기한 거래소 없음",
-    "noVenueBody": "증거금 상태는 선물 커넥터가 보고하는 포지션을 읽습니다. 이 패널을 쓰려면 커넥터를 설치하세요."
+    "noVenueBody": "증거금 상태는 선물 커넥터가 보고하는 포지션을 읽습니다. 이 패널을 쓰려면 커넥터를 설치하세요.",
+    "flatAll": "포지션을 열면 증거금 비율, 청산가, 스트레스 테스트가 여기에 표시됩니다."
   },
   "riskControls": {
     "maxDailyLoss": "일일 최대 손실",
@@ -7390,7 +7389,13 @@
     "allOn": "{{venue}}의 전체",
     "rank": "희귀도 {{rank}}위",
     "ownMarketTitle": "자체 마켓에서 거래됩니다",
-    "ownMarketBody": "이 컬렉션은 자체 컨트랙트에서 거래되어 OpenSea에는 보여줄 매물이나 오퍼가 없습니다. 바닥가와 판매 내역은 그대로 실시간입니다."
+    "ownMarketBody": "이 컬렉션은 자체 컨트랙트에서 거래되어 OpenSea에는 보여줄 매물이나 오퍼가 없습니다. 바닥가와 판매 내역은 그대로 실시간입니다.",
+    "browseMarkets": "NFT 컬렉션 둘러보기",
+    "openOnOpenSea": "OpenSea에서 열기",
+    "sharedTitle": "{{name}} 컬렉션은 아직 여기서 열 수 없습니다",
+    "sharedBody": "다른 컬렉션과 컨트랙트를 함께 써서 가격이 섞일 수 있습니다. OpenSea에는 전용 페이지가 있습니다.",
+    "unknownTitle": "{{name}} 컬렉션을 찾을 수 없습니다",
+    "unknownBody": "{{chain}}에서 이 이름에 대한 OpenSea의 응답이 없습니다. 링크를 확인하거나 컬렉션을 검색해 보세요."
   },
   "nftChains": {
     "subtitleShare": "24시간 거래대금 비중",
@@ -7631,7 +7636,11 @@
       "offer": "{{price}} 제안",
       "list": "{{price}}에 판매",
       "accept": "{{price}}에 판매"
-    }
+    },
+    "readOnlyTitle": "{{chain}}에서는 아직 거래할 수 없습니다",
+    "readOnlyBody": "Pairlens는 Ethereum과 Base에서 NFT를 사고팝니다. 이 컬렉션의 가격, 오퍼, 판매 내역은 여기서 그대로 실시간으로 볼 수 있습니다.",
+    "otherMoneyTitle": "{{currency}}로 가격이 매겨집니다",
+    "otherMoneyBody": "Pairlens는 NFT 대금을 ETH로 지불하므로 이 컬렉션은 아직 여기서 거래할 수 없습니다. 가격, 오퍼, 판매 내역은 그대로 실시간으로 볼 수 있습니다."
   },
   "nftHoldings": {
     "noPairTitle": "선택된 컬렉션 없음",

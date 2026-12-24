@@ -2318,9 +2318,6 @@
     "partiallyFilled": "一部約定",
     "filled": "約定済み",
     "canceled": "キャンセル済み",
-    "selectWalletOrders": "注文を表示するにはウォレットを選択してください",
-    "selectWalletFills": "約定を表示するにはウォレットを選択してください",
-    "selectWalletBalances": "残高を表示するにはウォレットを選択してください",
     "balances": "残高",
     "noBalances": "残高データがありません",
     "total": "合計",
@@ -2334,7 +2331,10 @@
     "buy": "買い",
     "sell": "売り",
     "connectTitle": "アカウントを接続して注文を表示",
-    "connectBody": "未約定の注文、約定、残高がここにリアルタイムで表示されます。"
+    "connectBody": "未約定の注文、約定、残高がここにリアルタイムで表示されます。",
+    "pickAccountOrders": "アカウントを選んで注文を表示",
+    "pickAccountFills": "アカウントを選んで約定を表示",
+    "pickAccountBalances": "アカウントを選んで残高を表示"
   },
   "pairInfo": {
     "unsupported": "プロフィールがあるのはコインと株だけです。これはどちらでもありません。",
@@ -3829,8 +3829,6 @@
       "groupWallet": "暗号資産ウォレット",
       "groupBroker": "ブローカー口座",
       "groupExchange": "取引所アカウント",
-      "selectWalletTopBar": "チャートの上でウォレットを選択",
-      "selectAccountTopBar": "チャートの上でアカウントを選択",
       "gateNoTrading": "マーケットデータのみ。ここでは取引できません。",
       "tradeOn": "{{venue}}で取引",
       "tradeOnOrConnect": "{{other}}で取引するか、{{venue}}を接続",
@@ -7069,7 +7067,8 @@
     "liquidated": "強制決済",
     "flatBody": "この口座はノーポジションです。最初のポジションを持つと証拠金の状況が表示されます。",
     "noVenueTitle": "無期限先物の取引所が有効ではありません",
-    "noVenueBody": "証拠金の健全性は先物コネクタが報告するポジションを読み取ります。使うにはコネクタを入れてください。"
+    "noVenueBody": "証拠金の健全性は先物コネクタが報告するポジションを読み取ります。使うにはコネクタを入れてください。",
+    "flatAll": "ポジションを持つと、証拠金維持率、清算価格、ストレステストがここに表示されます。"
   },
   "riskControls": {
     "maxDailyLoss": "1日の最大損失",
@@ -7390,7 +7389,13 @@
     "allOn": "{{venue}} のすべて",
     "rank": "レア度 {{rank}} 位",
     "ownMarketTitle": "独自のマーケットで取引されています",
-    "ownMarketBody": "このコレクションは独自のコントラクトで売買されるため、OpenSea には出品もオファーもありません。フロア価格と売買履歴は引き続きリアルタイムです。"
+    "ownMarketBody": "このコレクションは独自のコントラクトで売買されるため、OpenSea には出品もオファーもありません。フロア価格と売買履歴は引き続きリアルタイムです。",
+    "browseMarkets": "NFTコレクションを見る",
+    "openOnOpenSea": "OpenSeaで開く",
+    "sharedTitle": "{{name}} はまだここでは開けません",
+    "sharedBody": "ほかのコレクションと同じコントラクトを使っているため、価格が混ざってしまいます。OpenSea には専用のページがあります。",
+    "unknownTitle": "{{name}} が見つかりません",
+    "unknownBody": "{{chain}} のこの名前について、OpenSea から回答がありませんでした。リンクを確認するか、コレクションを検索してください。"
   },
   "nftChains": {
     "subtitleShare": "24時間出来高シェア",
@@ -7631,7 +7636,11 @@
       "offer": "{{price}} でオファー",
       "list": "{{price}} で売る",
       "accept": "{{price}} で売る"
-    }
+    },
+    "readOnlyTitle": "{{chain}} ではまだ取引できません",
+    "readOnlyBody": "Pairlens で NFT を売買できるのは Ethereum と Base です。このコレクションの価格、オファー、売買履歴はここでリアルタイムに見られます。",
+    "otherMoneyTitle": "価格は {{currency}} 建てです",
+    "otherMoneyBody": "Pairlens の NFT の支払いは ETH のみのため、このコレクションはまだここで取引できません。価格、オファー、売買履歴はリアルタイムで見られます。"
   },
   "nftHoldings": {
     "noPairTitle": "コレクションが未選択です",

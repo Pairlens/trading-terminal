@@ -93,6 +93,7 @@ describe('timestamps', () => {
 
 describe('chains, currencies and marketplaces', () => {
   test("OpenSea's own chain slugs map back", () => {
+    expect(chainFromVenue('polygon')).toBe('polygon')
     expect(chainFromVenue('matic')).toBe('polygon')
     expect(chainFromVenue('ethereum')).toBe('ethereum')
     expect(chainFromVenue('sui')).toBeUndefined()
@@ -102,6 +103,7 @@ describe('chains, currencies and marketplaces', () => {
     expect(isSettlementCurrency('WETH', 'ETH')).toBe(true)
     expect(isSettlementCurrency('ETH', 'ETH')).toBe(true)
     expect(isSettlementCurrency('USDC', 'ETH')).toBe(false)
+    expect(isSettlementCurrency('USDC', 'USDC.e')).toBe(true)
   })
 })
 
@@ -132,6 +134,23 @@ const collectionDetail = {
 }
 
 describe('collection detail', () => {
+  test('is priced in what its sellers ask in, not in the chain coin', () => {
+    const dollars = parseCollectionDetail(
+      {
+        ...collectionDetail,
+        pricing_currencies: {
+          listing_currency: { symbol: 'USDC', decimals: 6, usd_price: '1' },
+        },
+      },
+      'base',
+    )
+    expect(dollars?.summary.priceCurrency).toBe('USDC')
+    const { pricing_currencies: _, ...unpriced } = collectionDetail
+    expect(
+      parseCollectionDetail(unpriced, 'polygon')?.summary.priceCurrency,
+    ).toBe('POL')
+  })
+
   test('picks the contract for OUR chain, not the first listed', () => {
     const parsed = parseCollectionDetail(collectionDetail, 'ethereum')
     expect(parsed?.summary.contract).toBe(
@@ -221,6 +240,25 @@ describe('ranked collections', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]?.floorPrice).toBeUndefined()
     expect(rows[0]?.volume24h).toBeUndefined()
+  })
+
+  test('a collection on two chains is ranked on the one that was asked', () => {
+    const { rows } = parseRankedCollections(
+      {
+        collections: [
+          {
+            ...collectionDetail,
+            contracts: [
+              { address: '0xaaaa', chain: 'ethereum' },
+              { address: '0xbbbb', chain: 'polygon' },
+            ],
+          },
+        ],
+      },
+      'polygon',
+    )
+    expect(rows[0]?.chain).toBe('polygon')
+    expect(rows[0]?.contract).toBe('0xbbbb')
   })
 
   test('the rankings cursor rides out', () => {

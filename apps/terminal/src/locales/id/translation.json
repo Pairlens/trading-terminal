@@ -2318,9 +2318,6 @@
     "partiallyFilled": "Sebagian",
     "filled": "Terisi",
     "canceled": "Dibatalkan",
-    "selectWalletOrders": "Pilih dompet untuk melihat order",
-    "selectWalletFills": "Pilih dompet untuk melihat fill",
-    "selectWalletBalances": "Pilih dompet untuk melihat saldo",
     "balances": "Saldo",
     "noBalances": "Tidak ada data saldo",
     "total": "Total",
@@ -2334,7 +2331,10 @@
     "buy": "Beli",
     "sell": "Jual",
     "connectTitle": "Hubungkan akun untuk melihat order Anda",
-    "connectBody": "Order terbuka, eksekusi, dan saldo tampil langsung di sini."
+    "connectBody": "Order terbuka, eksekusi, dan saldo tampil langsung di sini.",
+    "pickAccountOrders": "Pilih akun untuk melihat ordernya",
+    "pickAccountFills": "Pilih akun untuk melihat eksekusinya",
+    "pickAccountBalances": "Pilih akun untuk melihat saldonya"
   },
   "pairInfo": {
     "unsupported": "Hanya koin dan saham yang punya profil. Yang ini bukan keduanya.",
@@ -3829,8 +3829,6 @@
       "groupWallet": "Wallet kripto",
       "groupBroker": "Akun broker",
       "groupExchange": "Akun bursa",
-      "selectWalletTopBar": "Pilih wallet di atas chart",
-      "selectAccountTopBar": "Pilih akun di atas chart",
       "gateNoTrading": "Hanya data pasar. Tidak bisa berdagang di sini.",
       "tradeOn": "Trading di {{venue}}",
       "tradeOnOrConnect": "Trading di {{other}} atau hubungkan {{venue}}",
@@ -7069,7 +7067,8 @@
     "liquidated": "terlikuidasi",
     "flatBody": "Akun ini kosong. Kesehatan margin muncul bersama posisi terbuka pertama.",
     "noVenueTitle": "Tidak ada bursa perpetual aktif",
-    "noVenueBody": "Kesehatan margin membaca posisi yang dilaporkan konektor futures. Pasang satu untuk memakai panel ini."
+    "noVenueBody": "Kesehatan margin membaca posisi yang dilaporkan konektor futures. Pasang satu untuk memakai panel ini.",
+    "flatAll": "Buka satu posisi, lalu rasio margin, harga likuidasi, dan uji stresnya muncul di sini."
   },
   "riskControls": {
     "maxDailyLoss": "Kerugian harian maks.",
@@ -7390,7 +7389,13 @@
     "allOn": "Semua di {{venue}}",
     "rank": "Peringkat {{rank}}",
     "ownMarketTitle": "Diperdagangkan di pasarnya sendiri",
-    "ownMarketBody": "Koleksi ini dijual beli di kontraknya sendiri, jadi OpenSea tidak punya listing atau penawaran untuk ditampilkan. Harga dasar dan penjualannya tetap langsung."
+    "ownMarketBody": "Koleksi ini dijual beli di kontraknya sendiri, jadi OpenSea tidak punya listing atau penawaran untuk ditampilkan. Harga dasar dan penjualannya tetap langsung.",
+    "browseMarkets": "Lihat koleksi NFT",
+    "openOnOpenSea": "Buka di OpenSea",
+    "sharedTitle": "{{name}} belum bisa dibuka di sini",
+    "sharedBody": "Koleksi ini berbagi satu kontrak dengan koleksi lain, jadi harganya akan tercampur. Di OpenSea koleksi ini punya halaman sendiri.",
+    "unknownTitle": "{{name}} tidak ditemukan",
+    "unknownBody": "OpenSea tidak memberi jawaban untuk nama ini di {{chain}}. Periksa tautannya atau cari koleksinya."
   },
   "nftChains": {
     "subtitleShare": "Pangsa volume 24j",
@@ -7631,7 +7636,11 @@
       "offer": "Tawar {{price}}",
       "list": "Jual seharga {{price}}",
       "accept": "Jual seharga {{price}}"
-    }
+    },
+    "readOnlyTitle": "Belum bisa trading di {{chain}}",
+    "readOnlyBody": "Pairlens membeli dan menjual NFT di Ethereum dan Base. Harga, penawaran, dan penjualan koleksi ini tetap tampil langsung di sini.",
+    "otherMoneyTitle": "Dihargai dalam {{currency}}",
+    "otherMoneyBody": "Pairlens membayar NFT dengan ETH, jadi koleksi ini belum bisa Anda perdagangkan di sini. Harga, penawaran, dan penjualannya tetap tampil langsung."
   },
   "nftHoldings": {
     "noPairTitle": "Belum ada koleksi dipilih",

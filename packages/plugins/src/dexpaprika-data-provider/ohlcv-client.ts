@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { restFetch as fetch } from '@pairlens/market-engine/http'
-import { isProviderThrottledError } from '@pairlens/market-engine/errors'
+import {
+  isProviderThrottledError,
+  isTransportError,
+} from '@pairlens/market-engine/errors'
 import { assertNotThrottled } from '@pairlens/market-engine/provider-throttle'
 import { DEXPAPRIKA_PROVIDER } from './throttle'
 import { resolvePool } from './pool-resolver'
@@ -101,7 +104,7 @@ export async function fetchOhlcv(
     if (group === 1) return candles.slice(-limit)
     return aggregate(candles, group).slice(-limit)
   } catch (err) {
-    if (isProviderThrottledError(err)) throw err
+    if (isProviderThrottledError(err) || isTransportError(err)) throw err
     return []
   }
 }

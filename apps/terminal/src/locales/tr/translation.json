@@ -2318,9 +2318,6 @@
     "partiallyFilled": "Kısmi",
     "filled": "Gerçekleşti",
     "canceled": "İptal edildi",
-    "selectWalletOrders": "Emirleri görüntülemek için bir cüzdan seç",
-    "selectWalletFills": "Gerçekleşmeleri görüntülemek için bir cüzdan seç",
-    "selectWalletBalances": "Bakiyeleri görüntülemek için bir cüzdan seç",
     "balances": "Bakiyeler",
     "noBalances": "Bakiye verisi yok",
     "total": "Toplam",
@@ -2334,7 +2331,10 @@
     "buy": "Alış",
     "sell": "Satış",
     "connectTitle": "Emirlerini görmek için bir hesap bağla",
-    "connectBody": "Açık emirler, gerçekleşenler ve bakiyeler burada canlı görünür."
+    "connectBody": "Açık emirler, gerçekleşenler ve bakiyeler burada canlı görünür.",
+    "pickAccountOrders": "Emirlerini görmek için bir hesap seç",
+    "pickAccountFills": "Gerçekleşen emirleri görmek için bir hesap seç",
+    "pickAccountBalances": "Bakiyelerini görmek için bir hesap seç"
   },
   "pairInfo": {
     "unsupported": "Yalnızca coin’lerin ve hisselerin profili var. Bu ikisi de değil.",
@@ -3829,8 +3829,6 @@
       "groupWallet": "Kripto cüzdanı",
       "groupBroker": "Aracı kurum hesabı",
       "groupExchange": "Borsa hesabı",
-      "selectWalletTopBar": "Grafiğin üstünden cüzdan seç",
-      "selectAccountTopBar": "Grafiğin üstünden hesap seç",
       "gateNoTrading": "Yalnızca piyasa verisi. Burada işlem yapılamaz.",
       "tradeOn": "{{venue}} ile işlem yap",
       "tradeOnOrConnect": "{{other}} ile işlem yapın ya da {{venue}} hesabı bağlayın",
@@ -7069,7 +7067,8 @@
     "liquidated": "tasfiye",
     "flatBody": "Bu hesapta pozisyon yok. Marj sağlığı ilk açık pozisyonla görünür.",
     "noVenueTitle": "Etkin vadesiz borsa yok",
-    "noVenueBody": "Marj sağlığı, bir vadeli işlem bağlayıcısının bildirdiği pozisyonları okur. Bu paneli kullanmak için bir tane kurun."
+    "noVenueBody": "Marj sağlığı, bir vadeli işlem bağlayıcısının bildirdiği pozisyonları okur. Bu paneli kullanmak için bir tane kurun.",
+    "flatAll": "Bir pozisyon açtığında marj oranı, likidasyon fiyatı ve stres testi burada görünür."
   },
   "riskControls": {
     "maxDailyLoss": "Günlük maks. zarar",
@@ -7390,7 +7389,13 @@
     "allOn": "{{venue}} üzerinde tümü",
     "rank": "Nadirlik {{rank}}",
     "ownMarketTitle": "Kendi pazarında el değiştiriyor",
-    "ownMarketBody": "Bu koleksiyon kendi sözleşmesi üzerinden alınıp satılıyor, bu yüzden OpenSea’de gösterilecek ilan veya teklif yok. Taban fiyat ve satışlar yine canlı."
+    "ownMarketBody": "Bu koleksiyon kendi sözleşmesi üzerinden alınıp satılıyor, bu yüzden OpenSea’de gösterilecek ilan veya teklif yok. Taban fiyat ve satışlar yine canlı.",
+    "browseMarkets": "NFT koleksiyonlarına göz at",
+    "openOnOpenSea": "OpenSea’de aç",
+    "sharedTitle": "{{name}} henüz burada açılamıyor",
+    "sharedBody": "Başka koleksiyonlarla aynı sözleşmeyi paylaşıyor, bu yüzden fiyatlar birbirine karışırdı. OpenSea’de kendi sayfası var.",
+    "unknownTitle": "{{name}} bulunamadı",
+    "unknownBody": "OpenSea, {{chain}} ağında bu ad için yanıt vermedi. Bağlantıyı kontrol edin veya koleksiyonu arayın."
   },
   "nftChains": {
     "subtitleShare": "24s hacim payı",
@@ -7631,7 +7636,11 @@
       "offer": "{{price}} teklif et",
       "list": "{{price}} karşılığında sat",
       "accept": "{{price}} karşılığında sat"
-    }
+    },
+    "readOnlyTitle": "{{chain}} üzerinde henüz işlem yapılamıyor",
+    "readOnlyBody": "Pairlens, Ethereum ve Base üzerinde NFT alıp satar. Bu koleksiyonun fiyatları, teklifleri ve satışları yine de burada canlı.",
+    "otherMoneyTitle": "Fiyatlar {{currency}} cinsinden",
+    "otherMoneyBody": "Pairlens NFT’leri ETH ile alır, bu yüzden bu koleksiyonda henüz burada işlem yapamazsınız. Fiyatları, teklifleri ve satışları yine de canlı."
   },
   "nftHoldings": {
     "noPairTitle": "Seçili koleksiyon yok",

@@ -137,7 +137,9 @@ search box and your recent pairs pinned at the top. Star a pair to add it to a
 watchlist without leaving the panel. Docked into a narrow column it switches to a
 compact form so it still earns its space.
 
-Pick an asset class along the top and the list follows it. Under **On-chain** it
+Pick an asset class along the top and the list follows it. Beside a chart it
+opens on the class you are charting: stocks next to a stock, pools next to a
+token. Under **On-chain** it
 lists the busiest pools, with a chip per chain to narrow them. Predictions and
 NFTs are not lists of pairs, so there the panel says which board holds them and
 opens it for you.

@@ -103,6 +103,17 @@ export function MarginHealthPane() {
     )
   }
 
+  // Nothing open anywhere is one thing to say, not one for every account.
+  if (results.every((r) => !r.error && r.positions.length === 0)) {
+    return (
+      <PaneEmpty
+        body={t('marginHealth.flatAll')}
+        icon={Gauge}
+        title={t('futuresPositions.emptyTitle')}
+      />
+    )
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto">
       {results.map((result) => (

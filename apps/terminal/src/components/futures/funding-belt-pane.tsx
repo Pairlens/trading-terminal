@@ -213,19 +213,18 @@ export function FundingBeltPane() {
           }
           width={168}
         >
-          <div className="flex items-baseline gap-3">
+          {/* Figure first, span of time under it, on the lines its neighbours
+              keep: a strip two lines high still shows the figure. */}
+          <div className="flex items-baseline gap-3 pt-[7px]">
             {windows.map((window) => {
               const summed = fundingOverWindow(points, window.ms, now)
               const cost =
                 summed === null ? null : fundingCost(costBase, summed, side)
               return (
                 <span className="min-w-0" key={window.key}>
-                  <span className="block text-xs text-muted-foreground">
-                    {window.key}
-                  </span>
                   <span
                     className={cn(
-                      'mt-0.5 block font-mono text-sm font-medium tabular-nums',
+                      'block font-mono text-sm font-medium tabular-nums',
                       cost === null
                         ? 'text-muted-foreground'
                         : cost > 0
@@ -236,6 +235,9 @@ export function FundingBeltPane() {
                     )}
                   >
                     {cost === null ? t('funding.na') : money(cost)}
+                  </span>
+                  <span className="mt-1.5 block text-[12.5px] text-muted-foreground">
+                    {window.key}
                   </span>
                 </span>
               )

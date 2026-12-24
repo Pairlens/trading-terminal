@@ -42,6 +42,7 @@ import {
   formatNftCount,
   formatNftPrice,
   formatNftUsd,
+  nftRowKey,
 } from '@/lib/nft/format'
 import { useNftSelect } from '@/lib/nft/navigate'
 
@@ -103,7 +104,7 @@ export function NftOverviewPane() {
           rows.map(({ row, volume }) => (
             <button
               className="group/bar min-w-0 cursor-pointer rounded-pick text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-              key={`${row.chain}:${row.contract}`}
+              key={nftRowKey(row)}
               onClick={() =>
                 select({
                   chain: row.chain,

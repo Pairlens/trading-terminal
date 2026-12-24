@@ -54,6 +54,14 @@ function directoryNetwork(geckoNetwork: string): string {
 const poolCache = new Map<string, { pool: PoolInfo; ts: number }>()
 const CACHE_TTL = 60 * 60 * 1000 // 1 hour
 
+/**
+ * Lookups already on their way. A board opens with the chart, the pool state,
+ * the swap tape and the day's candles all asking for the same pair's pool in
+ * the same second, and four requests out of a budget of thirty a minute, spaced
+ * over a second apart, is what made the last panel wait.
+ */
+const lookups = new Map<string, Promise<PoolInfo | null>>()
+
 type RawPool = {
   id: string
   attributes: {
@@ -131,6 +139,20 @@ export async function resolvePool(
   const cached = poolCache.get(cacheKey)
   if (cached && Date.now() - cached.ts < CACHE_TTL) return cached.pool
 
+  const going = lookups.get(cacheKey)
+  if (going) return going
+  const lookup = lookUpPool(pair, network, cacheKey).finally(() => {
+    if (lookups.get(cacheKey) === lookup) lookups.delete(cacheKey)
+  })
+  lookups.set(cacheKey, lookup)
+  return lookup
+}
+
+async function lookUpPool(
+  pair: string,
+  network: string,
+  cacheKey: string,
+): Promise<PoolInfo | null> {
   const [base, quote] = pair.split('-')
   if (!base || !quote) return null
 
@@ -204,4 +226,5 @@ export function notePool(
 
 export function clearPoolCache(): void {
   poolCache.clear()
+  lookups.clear()
 }

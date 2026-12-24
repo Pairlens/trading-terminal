@@ -2318,9 +2318,6 @@
     "partiallyFilled": "Khớp một phần",
     "filled": "Đã khớp",
     "canceled": "Đã hủy",
-    "selectWalletOrders": "Chọn ví để xem lệnh",
-    "selectWalletFills": "Chọn ví để xem khớp lệnh",
-    "selectWalletBalances": "Chọn ví để xem số dư",
     "balances": "Số dư",
     "noBalances": "Không có dữ liệu số dư",
     "total": "Tổng",
@@ -2334,7 +2331,10 @@
     "buy": "Mua",
     "sell": "Bán",
     "connectTitle": "Kết nối tài khoản để xem lệnh của bạn",
-    "connectBody": "Lệnh đang mở, lệnh đã khớp và số dư hiển thị trực tiếp tại đây."
+    "connectBody": "Lệnh đang mở, lệnh đã khớp và số dư hiển thị trực tiếp tại đây.",
+    "pickAccountOrders": "Chọn một tài khoản để xem lệnh",
+    "pickAccountFills": "Chọn một tài khoản để xem lệnh đã khớp",
+    "pickAccountBalances": "Chọn một tài khoản để xem số dư"
   },
   "pairInfo": {
     "unsupported": "Chỉ coin và cổ phiếu mới có hồ sơ. Đây không phải coin cũng không phải cổ phiếu.",
@@ -3829,8 +3829,6 @@
       "groupWallet": "Ví tiền mã hóa",
       "groupBroker": "Tài khoản môi giới",
       "groupExchange": "Tài khoản sàn",
-      "selectWalletTopBar": "Chọn ví ở phía trên biểu đồ",
-      "selectAccountTopBar": "Chọn tài khoản ở phía trên biểu đồ",
       "gateNoTrading": "Chỉ có dữ liệu thị trường. Không thể giao dịch ở đây.",
       "tradeOn": "Giao dịch trên {{venue}}",
       "tradeOnOrConnect": "Giao dịch trên {{other}} hoặc kết nối {{venue}}",
@@ -7069,7 +7067,8 @@
     "liquidated": "bị thanh lý",
     "flatBody": "Tài khoản này không có vị thế. Sức khỏe ký quỹ hiện ra cùng vị thế mở đầu tiên.",
     "noVenueTitle": "Chưa có sàn hợp đồng vĩnh cửu nào hoạt động",
-    "noVenueBody": "Sức khỏe ký quỹ đọc các vị thế mà trình kết nối futures báo về. Hãy cài một trình kết nối để dùng khung này."
+    "noVenueBody": "Sức khỏe ký quỹ đọc các vị thế mà trình kết nối futures báo về. Hãy cài một trình kết nối để dùng khung này.",
+    "flatAll": "Mở một vị thế để xem tỷ lệ ký quỹ, giá thanh lý và kiểm tra sức chịu đựng tại đây."
   },
   "riskControls": {
     "maxDailyLoss": "Lỗ tối đa mỗi ngày",
@@ -7390,7 +7389,13 @@
     "allOn": "Tất cả trên {{venue}}",
     "rank": "Hạng {{rank}}",
     "ownMarketTitle": "Giao dịch trên chợ riêng",
-    "ownMarketBody": "Bộ sưu tập này được mua bán trên hợp đồng riêng, nên OpenSea không có tin rao hay đề nghị để hiển thị. Giá sàn và giao dịch vẫn cập nhật trực tiếp."
+    "ownMarketBody": "Bộ sưu tập này được mua bán trên hợp đồng riêng, nên OpenSea không có tin rao hay đề nghị để hiển thị. Giá sàn và giao dịch vẫn cập nhật trực tiếp.",
+    "browseMarkets": "Xem các bộ sưu tập NFT",
+    "openOnOpenSea": "Mở trên OpenSea",
+    "sharedTitle": "Chưa thể mở {{name}} tại đây",
+    "sharedBody": "Bộ sưu tập này dùng chung hợp đồng với các bộ sưu tập khác nên giá sẽ bị lẫn vào nhau. Trên OpenSea nó có trang riêng.",
+    "unknownTitle": "Không tìm thấy {{name}}",
+    "unknownBody": "OpenSea không trả về kết quả nào cho tên này trên {{chain}}. Hãy kiểm tra liên kết hoặc tìm bộ sưu tập."
   },
   "nftChains": {
     "subtitleShare": "Tỷ trọng khối lượng 24h",
@@ -7631,7 +7636,11 @@
       "offer": "Chào mua {{price}}",
       "list": "Bán với giá {{price}}",
       "accept": "Bán với giá {{price}}"
-    }
+    },
+    "readOnlyTitle": "Chưa thể giao dịch trên {{chain}}",
+    "readOnlyBody": "Pairlens mua bán NFT trên Ethereum và Base. Giá, đề nghị và giao dịch của bộ sưu tập này vẫn cập nhật trực tiếp tại đây.",
+    "otherMoneyTitle": "Niêm yết bằng {{currency}}",
+    "otherMoneyBody": "Pairlens thanh toán NFT bằng ETH nên bạn chưa thể giao dịch bộ sưu tập này tại đây. Giá, đề nghị và giao dịch vẫn cập nhật trực tiếp."
   },
   "nftHoldings": {
     "noPairTitle": "Chưa chọn bộ sưu tập",

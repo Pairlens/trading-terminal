@@ -23,6 +23,7 @@ import { HEAD_GAP, HEAD_HEIGHT, headSpace } from './geometry'
 import { PaneMenu } from './pane-menu'
 import { usePaneName } from './pane-name'
 import type { Hand } from './hand'
+import type { CSSProperties } from 'react'
 import type { HeadKind, Rect } from './geometry'
 import type { LayoutCell, PaneInstance } from '@/lib/layout/types'
 import { PaneShownProvider } from '@/components/panes/notice-voice'
@@ -144,7 +145,16 @@ export const PaneBox = memo(function PaneBox({
     >
       <div
         className="board-pane-in flex flex-col"
-        style={{ width: rect.w, height: rect.h, paddingTop: space }}
+        style={
+          {
+            width: rect.w,
+            height: rect.h,
+            paddingTop: space,
+            // For a panel sized by its content that has something to fit in
+            // whatever the column could give it.
+            '--pane-room': `${rect.h - space}px`,
+          } as CSSProperties
+        }
       >
         {titled && (
           <div className="board-pane-title absolute inset-x-0 top-0 h-5 truncate text-[12.5px] leading-5 font-medium tracking-[-0.005em]">

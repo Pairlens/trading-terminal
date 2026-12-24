@@ -41,7 +41,7 @@ import { useNftFloorMoves } from '@/hooks/use-nft-floor'
 import { useNftCollections } from '@/hooks/use-nft-market'
 import { useFittingRows } from '@/hooks/use-room'
 import { useNftChainFilter } from '@/lib/nft/discovery-filter-store'
-import { formatNftChange, formatNftPrice } from '@/lib/nft/format'
+import { formatNftChange, formatNftPrice, nftRowKey } from '@/lib/nft/format'
 import { bothSides, floorMovers } from '@/lib/nft/movers'
 import { useNftSelect } from '@/lib/nft/navigate'
 
@@ -88,13 +88,13 @@ export function NftMoversPane() {
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto" ref={listRef}>
           {shown.gainers.map((row) => (
-            <MoverRow key={row.contract} row={row} />
+            <MoverRow key={nftRowKey(row)} row={row} />
           ))}
           {shown.gainers.length > 0 && shown.losers.length > 0 && (
             <div className="h-1.5" />
           )}
           {shown.losers.map((row) => (
-            <MoverRow key={row.contract} row={row} />
+            <MoverRow key={nftRowKey(row)} row={row} />
           ))}
           {shown.gainers.length + shown.losers.length < count && (
             <button

@@ -22,11 +22,13 @@ import {
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
 
+import { isNftChain } from '@pairlens/shared/nft-types'
 import type { WalletChain } from '@pairlens/market-engine/adapter'
 import {
   HEADER_CHIP,
   HEADER_CHIP_MUTED,
 } from '@/components/chrome/header-chrome'
+import { nftWalletChain } from '@/components/nft/nft-board-target'
 import { useActiveWallet } from '@/lib/active-wallet-context'
 import { useMarketData } from '@/lib/market-data-provider'
 import { credentialsForMarket } from '@/lib/venues/credential-alias'
@@ -40,6 +42,12 @@ type WalletSelectorProps = {
   market: string
   /** Where it stands: a chip on the ground, a well on a column. */
   className?: string
+  /**
+   * Keeps the account in step with the exchange: picks the only one there is,
+   * and lets go of one that belongs elsewhere. The board has one of these, in
+   * its header. The ones inside a panel only offer the choice.
+   */
+  leads?: boolean
 }
 
 /**
@@ -58,7 +66,11 @@ export const CHAIN_NAME: Record<WalletChain, string> = {
  *  its price keep the room. */
 const LABEL = '@max-[820px]/price:sr-only'
 
-export function WalletSelector({ market, className }: WalletSelectorProps) {
+export function WalletSelector({
+  market,
+  className,
+  leads = true,
+}: WalletSelectorProps) {
   const { t } = useTranslation()
   const { activeWallet, setActiveWallet } = useActiveWallet()
   const credentials = useCredentialsStore((s) => s.credentials)
@@ -79,7 +91,12 @@ export function WalletSelector({ market, className }: WalletSelectorProps) {
   // Determine if this market is DEX (needs crypto wallet) or CEX/broker
   // (needs credentials)
   const marketInfo = availableMarkets.find((m) => m.marketId === market)
-  const isDex = marketInfo?.walletChain != null
+  // Solana and Optimism collections live on chains no swap venue here is named
+  // after, so the list has no entry for them. They still take a wallet.
+  const walletChain =
+    marketInfo?.walletChain ??
+    (!marketInfo && isNftChain(market) ? nftWalletChain(market) : null)
+  const isDex = walletChain != null
   const isBroker = marketInfo?.assetClasses.includes('stocks') ?? false
 
   // For DEX: show crypto wallets matching the chain
@@ -87,7 +104,7 @@ export function WalletSelector({ market, className }: WalletSelectorProps) {
   // Alias-resolved: a futures venue's account is its spot sibling's key.
   const marketCreds = isDex ? [] : credentialsForMarket(credentials, market)
   const chainWallets = isDex
-    ? wallets.filter((w) => w.chain === marketInfo?.walletChain)
+    ? wallets.filter((w) => w.chain === walletChain)
     : []
 
   const items = isDex
@@ -107,7 +124,7 @@ export function WalletSelector({ market, className }: WalletSelectorProps) {
 
   // Auto-select when exactly one item for this market
   useEffect(() => {
-    if (!loaded) return
+    if (!leads || !loaded) return
     if (items.length === 1 && activeWallet?.walletId !== items[0].id) {
       setActiveWallet({
         walletId: items[0].id,
@@ -119,7 +136,7 @@ export function WalletSelector({ market, className }: WalletSelectorProps) {
 
   // Clear wallet if it no longer belongs to current market
   useEffect(() => {
-    if (!loaded || !activeWallet) return
+    if (!leads || !loaded || !activeWallet) return
     if (activeWallet.market !== market) {
       const match = items.length === 1 ? items[0] : null
       setActiveWallet(
@@ -134,11 +151,10 @@ export function WalletSelector({ market, className }: WalletSelectorProps) {
     // The chain/venue rides in as a placeholder rather than being glued to a
     // " wallet" / " account" suffix: that word order is English-only, and the
     // chain is not always known (an EVM connector with no wallet configured).
-    const chain = marketInfo?.walletChain
-    const connectHint = isDex
-      ? chain
-        ? t('terminal.wallet.connectHintWallet', { chain: CHAIN_NAME[chain] })
-        : t('terminal.wallet.connectHintWalletAny')
+    const connectHint = walletChain
+      ? t('terminal.wallet.connectHintWallet', {
+          chain: CHAIN_NAME[walletChain],
+        })
       : t('terminal.wallet.connectHintAccount', {
           // `CREDENTIAL_SCHEMAS` is keyed on the CREDENTIAL market, so a
           // venue that borrows another's key has no entry of its own and this

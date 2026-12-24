@@ -58,6 +58,30 @@ function gtPool(id: string, address: string, name: string, volume: number) {
   }
 }
 
+describe('resolvePool: one lookup for everybody who asks at once', () => {
+  it('spends one request on a board that opens with four panels', async () => {
+    const address = '0x532f27101965dd16442e59d40670faf5ebb142e4'
+    const { calls } = stubFetchRoutes([
+      {
+        match: `/networks/base/tokens/${address}/pools`,
+        json: { data: [gtPool('base_p1', 'p1', 'BRETT / USDC 1%', 900)] },
+      },
+    ])
+    const pools = await Promise.all(
+      Array.from({ length: 4 }, () => resolvePool(`${address}-USDC`, 'base')),
+    )
+    expect(pools.map((pool) => pool?.address)).toEqual(['p1', 'p1', 'p1', 'p1'])
+    expect(calls).toHaveLength(1)
+  })
+
+  it('asks again after a lookup that found nothing', async () => {
+    const { calls } = stubFetchRoutes([])
+    expect(await resolvePool('NOPE-USDC', 'base')).toBeNull()
+    expect(await resolvePool('NOPE-USDC', 'base')).toBeNull()
+    expect(calls).toHaveLength(2)
+  })
+})
+
 describe('networkForMarket — GeckoTerminal slugs', () => {
   it('maps markets to GeckoTerminal network slugs', () => {
     expect(networkForMarket('jupiter')).toBe('solana')

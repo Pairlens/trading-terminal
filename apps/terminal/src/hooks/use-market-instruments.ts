@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 
-import type {
-  Instrument,
-  InstrumentPage,
-} from '@pairlens/shared/instrument-types'
+import type { Instrument } from '@pairlens/shared/instrument-types'
 
+import { askCatalog } from '@/lib/instruments/ask-catalog'
 import {
   ensureLocalInstrumentIndex,
   getLocalInstrumentIndex,
@@ -120,11 +118,7 @@ export function useMarketInstruments(
       if (q) params['q'] = q
       if (symbols) params['symbols'] = symbols
 
-      const result = await pluginManager.execute(
-        'market-data:discovery',
-        params,
-      )
-      return result as InstrumentPage
+      return askCatalog(pluginManager, params)
     },
     initialPageParam: { offset: 0 },
     getNextPageParam: (lastPage, _allPages, lastPageParam) => {
