@@ -26,6 +26,8 @@ Launch in browser is the one button that does more, because pressing it is the m
 
 A word in the top bar does not look like a button, so it says so under the pointer: a block in the colour of the page it opens. There is one block, and it travels from word to word with `--ease-settle`. In the colour of the ground it stands on it would not be there, so then it is cream. The solid block is the page the reader is on, and the travelling one steps aside for it. Names in a list, like the pages of the docs, get a block in the colour of their section. Under a finger there is no pointer, and none of this is needed.
 
+The GitHub link hints at what to do there. Next to the count stands an empty star, the way GitHub shows one nobody has given yet. Under the pointer a gold one falls into it from above the page, hard enough to push the block down, and knocks five little ones out that come to lie on the edge of it. When the pointer leaves, all of it plays backwards and the place is empty again: the site never says that somebody starred the repository, and the count never moves. A finger is never on a link without pressing it, so there the star falls on the press, and the menu closes once it has landed. Under `prefers-reduced-motion` the star is simply gold.
+
 ## From page to page
 
 Every page of the site opens on a colour of its own, and going there is that colour. The link that was pressed opens into the next page: a shape grows out of it, with one small corner next to the link like a speech bubble, until it is the whole screen. By then the page is there, and its question drops onto the colour with `--ease-drop`. It takes under half a second and also covers the wait. When the wait is longer than that, the name of the page lands on the colour.
