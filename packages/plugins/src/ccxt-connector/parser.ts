@@ -199,9 +199,13 @@ export function parseCcxtBulkTickerRow(
  *
  * Zero-size levels are deletion markers ccxt has already applied; anything
  * left with a non-positive price is malformed and dropped.
+ *
+ * `units` is what one unit of size is worth in the base asset: 1 on spot, the
+ * contract size on a venue that counts contracts.
  */
 export function parseCcxtBookLevels(
   levels: Array<Array<number>>,
+  units = 1,
 ): Array<OrderbookLevel> {
   const out: Array<OrderbookLevel> = []
   for (const level of levels) {
@@ -209,7 +213,7 @@ export function parseCcxtBookLevels(
     const size = num(level[1])
     if (price === null || size === null) continue
     if (price <= 0 || size < 0) continue
-    out.push([price, size])
+    out.push([price, inBaseUnits(size, units)])
   }
   return out
 }
@@ -231,7 +235,7 @@ export function ccxtBookTimestamp(book: CcxtOrderBookLike): number {
  * ccxt propagates that, so the venue fan-out must re-check each venue against
  * live top-of-book before declaring `market-data:trades`.
  */
-export function parseCcxtTrade(raw: CcxtTradeLike): Trade | null {
+export function parseCcxtTrade(raw: CcxtTradeLike, units = 1): Trade | null {
   const id = raw['id']
   if (id === undefined || id === null || id === '') return null
   const price = num(raw['price'])
@@ -243,7 +247,7 @@ export function parseCcxtTrade(raw: CcxtTradeLike): Trade | null {
   return {
     id: String(id),
     price,
-    size,
+    size: inBaseUnits(size, units),
     side,
     ts: msTimestamp(raw['timestamp']),
   }
@@ -263,6 +267,11 @@ function num(value: unknown): number | null {
     return Number.isFinite(parsed) ? parsed : null
   }
   return null
+}
+
+/** Rounded to 12 digits, so 7 contracts of 0.01 read 0.07 and not 0.0700…01. */
+function inBaseUnits(size: number, units: number): number {
+  return units === 1 ? size : Number((size * units).toPrecision(12))
 }
 
 /**

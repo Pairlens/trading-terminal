@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 8
 eyebrow: For traders
-updated: 26 AUG 2026
+updated: 24 DEC 2026
 readTime: 13 min read
 ---
 
@@ -209,6 +209,11 @@ Where an exchange's contract is a fraction of the asset, a line under the field
 tells you what your count is worth. KuCoin's Bitcoin contract is 0.001 BTC, so
 ten contracts is 0.01 BTC. Reading that as ten Bitcoin is a
 three-orders-of-magnitude mistake worth one line of text to prevent.
+
+The order book and the trades list need no such line. Their sizes are in the
+coin on every exchange, so you can compare one book with another. The assistant
+works in the coin too: ask it to buy 1000 DOGE and its order card shows 1000
+DOGE, with the number of contracts that makes on that exchange.
 
 **A reduce-only toggle.** With it on, the exchange shrinks your open position and
 refuses to open the opposite side. This is what makes closing safe: a size larger

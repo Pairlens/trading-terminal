@@ -2561,6 +2561,7 @@
     "keep": "Giữ lại",
     "tradingUnavailable": "Giao dịch hiện không khả dụng.",
     "noCredentialsForMarket": "Chưa có thông tin xác thực nào được kết nối cho {{market}}. Thêm API key trong Accounts để giao dịch thật.",
+    "contractSizeUnknown": "Pairlens chưa đọc được quy mô hợp đồng của {{pair}} nên lệnh này chưa được gửi. Hãy mở {{pair}} trên biểu đồ rồi thử lại.",
     "scheduledCheckPrefix": "[Kiểm tra theo lịch: được đặt cách đây {{minutes}} phút]",
     "toolFailed": "Công cụ thất bại"
   },

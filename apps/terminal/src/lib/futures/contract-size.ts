@@ -96,6 +96,33 @@ export function contractSizeFor(market: string, pair: string): number {
 }
 
 /**
+ * An amount of the base asset as the size a venue takes the order in.
+ *
+ * Spot takes the base asset, a perp takes a contract count, and the ticket
+ * asks for whichever one its venue wants. The assistant does not: "buy 1000
+ * DOGE" is 1000 DOGE to the person and to the model, and on OKX one DOGE
+ * contract is 1000 DOGE. Sent as typed, that order was a million DOGE.
+ *
+ * Null when the contract size cannot be read. The caller must refuse then: a
+ * guess of 1 is the mistake above.
+ */
+export async function venueOrderSize(
+  market: string,
+  pair: string,
+  baseAmount: number,
+): Promise<{ size: string; contractSize?: number } | null> {
+  if (!isPerpPairKey(pair)) return { size: String(baseAmount) }
+  const key = keyOf(market, pair)
+  if (!sizes.has(key)) await warmContractSizes()
+  const contractSize = sizes.get(key)
+  if (contractSize === undefined) return null
+  // 12 digits, so 0.07 BTC at 0.01 is 7 contracts and not 7.000000000000001.
+  // The venue's own lot size is the connector's to round to.
+  const contracts = Number((baseAmount / contractSize).toPrecision(12))
+  return { size: String(contracts), contractSize }
+}
+
+/**
  * The contract size for the pair on screen, plus whether it is actually KNOWN.
  *
  * The two are separate answers on purpose. The hint under the size field is

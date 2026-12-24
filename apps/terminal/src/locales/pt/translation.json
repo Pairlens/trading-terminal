@@ -2561,6 +2561,7 @@
     "keep": "Manter",
     "tradingUnavailable": "O trading não está disponível.",
     "noCredentialsForMarket": "Nenhuma credencial conectada para {{market}}. Adicione chaves de API em Contas para operar no real.",
+    "contractSizeUnknown": "O Pairlens ainda não consegue ler o tamanho do contrato de {{pair}}, por isso esta ordem não foi enviada. Abra {{pair}} no gráfico e tente novamente.",
     "scheduledCheckPrefix": "[Verificação agendada: configurada há {{minutes}} min]",
     "toolFailed": "A ferramenta falhou"
   },

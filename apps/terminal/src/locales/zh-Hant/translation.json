@@ -2561,6 +2561,7 @@
     "keep": "保留",
     "tradingUnavailable": "目前無法交易。",
     "noCredentialsForMarket": "尚未連接 {{market}} 的憑證。請在「帳戶」中新增 API 金鑰以進行實盤交易。",
+    "contractSizeUnknown": "Pairlens 暫時無法讀取 {{pair}} 的合約面值，因此未送出此訂單。請在圖表中開啟 {{pair}} 後重試。",
     "scheduledCheckPrefix": "[排程檢查：於 {{minutes}} 分鐘前設定]",
     "toolFailed": "工具執行失敗"
   },

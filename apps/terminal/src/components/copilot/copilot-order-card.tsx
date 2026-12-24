@@ -8,6 +8,8 @@ import { Checkbox } from '@pairlens/ui/components/ui/checkbox'
 import { cn } from '@pairlens/ui/lib/utils'
 import { track } from '@/lib/analytics-events'
 import { useHoldConfirm } from '@/hooks/use-trade-confirm'
+import { useContractSize } from '@/lib/futures/contract-size'
+import { isPerpPairKey, splitPairAssets } from '@/lib/pairs'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 import {
   PROPOSAL_FRESHNESS_MS,
@@ -37,6 +39,7 @@ export type CopilotOrderRequest = {
   pair: string
   side: 'buy' | 'sell'
   type: 'market' | 'limit'
+  /** Base asset amount, on a perp too. Contracts on a prediction venue. */
   size: number
   price?: number | null
   reason?: string | null
@@ -108,6 +111,10 @@ export function CopilotPlaceOrderCard({
   const setLiveAutoApprove = useTradeConsentStore((s) => s.setLiveAutoApprove)
 
   const isBuy = order.side === 'buy'
+  // A perp order goes out in contracts, so the card says how many that is.
+  const perp = isPerpPairKey(order.pair)
+  const { contractSize, known } = useContractSize(order.market, order.pair)
+  const contracts = Number((order.size / contractSize).toPrecision(12))
 
   const confirm = async (
     execMode: 'paper' | 'live',
@@ -197,6 +204,15 @@ export function CopilotPlaceOrderCard({
           <dt>{t('copilot.fieldSize')}</dt>
           <dd className="text-foreground font-mono font-medium tabular-nums">
             {fmt(order.size)}
+            {perp ? ` ${splitPairAssets(order.pair).base}` : null}
+            {perp && known && contractSize !== 1 ? (
+              <span className="block text-right text-[10px] font-normal text-muted-foreground">
+                {t('terminal.trade.contractCount', {
+                  count: contracts,
+                  formatted: fmt(contracts),
+                })}
+              </span>
+            ) : null}
           </dd>
         </div>
         {order.type === 'limit' && order.price != null && (
