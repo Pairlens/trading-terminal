@@ -196,7 +196,9 @@ anything the assistant draws is a real drawing you can edit or delete.
 the built-in catalog, and you can name one by its title: "add Memecoin Pulse to
 this chart" works without anyone spelling out an id. Whatever it adds lands in
 the pane the indicator declares, with the author's default inputs, so the
-assistant's chart looks like the one you would have built from the picker.
+assistant's chart looks like the one you would have built from the picker. A name
+that is neither yours nor in the catalog is refused with the closest ones, and the
+chat shows that nothing was added.
 
 **Drawings (14).** `draw_horizontal_line`, `draw_vertical_line`, `draw_trendline`,
 `draw_rectangle`, `draw_circle`, `draw_fibonacci`, `annotate_chart`,
