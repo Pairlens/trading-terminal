@@ -1,0 +1,32 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * The battery on each data rate: how fast it runs down, and how much of it is
+ * left. The fuller rate empties it sooner and further.
+ */
+.rate-battery > i {
+  transform-origin: 0 50%;
+  animation: rate-battery var(--rate-time) linear infinite;
+}
+
+@keyframes rate-battery {
+  0%,
+  6% {
+    transform: scaleX(1);
+  }
+  88%,
+  96% {
+    transform: scaleX(var(--rate-left));
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rate-battery > i {
+    animation: none;
+    transform: scaleX(var(--rate-left));
+  }
+}

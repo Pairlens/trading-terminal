@@ -1,13 +1,25 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { anthropicModels, parseClaudeId } from '../lib/ai-models'
 import { loadAnthropic } from '../lib/ai-sdk-lazy'
 import { streamAnthropic } from '../lib/inference-sse'
+import { fetchModelRows } from '../lib/model-list'
+import { rewrittenModel } from '../lib/rewritten-model'
+import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
+import type { AiModel } from '@pairlens/shared/ai-models'
 import type { InferenceMessage } from '@pairlens/shared/plugin-types'
 import type {
   PluginExecuteParams,
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
+
+const DEFAULT_MODEL = 'claude-opus-5-6'
+/**
+ * The API insists on a limit, and thinking counts towards it: a tight one is
+ * spent before the first word of the answer.
+ */
+const DEFAULT_MAX_TOKENS = 16_000
 
 export const anthropicInferenceManifest: PluginManifest = {
   id: 'anthropic-inference',
@@ -37,7 +49,7 @@ export const anthropicInferenceManifest: PluginManifest = {
       type: 'string',
       label: 'Model',
       required: false,
-      default: 'claude-sonnet-4-6',
+      default: DEFAULT_MODEL,
     },
   },
 }
@@ -56,10 +68,50 @@ type InferenceResult = {
   }
 }
 
+/**
+ * From these versions on, a thinking block belongs to the exact conversation
+ * that produced it. Sent back after a different system prompt or tool list, it
+ * is a 400.
+ */
+function bindsThinking(id: string): boolean {
+  const parsed = parseClaudeId(id)
+  if (!parsed) return false
+  const { family, version } = parsed
+  return version >= (family === 'fable' || family === 'mythos' ? 5001 : 5005)
+}
+
+/**
+ * The assistant rewrites its system prompt every turn (what is on screen, the
+ * latest price) and shows the chart tools only while there is a chart. So ask
+ * for the other behaviour: leave out the blocks that no longer fit and answer.
+ */
+function withLooseThinking(
+  options: LanguageModelV4CallOptions,
+): LanguageModelV4CallOptions {
+  return {
+    ...options,
+    providerOptions: {
+      ...options.providerOptions,
+      anthropic: {
+        ...options.providerOptions?.['anthropic'],
+        thinking: {
+          type: 'adaptive',
+          display: 'summarized',
+          blockBinding: { prefixMismatchBehavior: 'drop_block' },
+        },
+      },
+    },
+  }
+}
+
 export function createAnthropicInferencePlugin(
   manifest: PluginManifest,
 ): PluginInstance {
   let config: Record<string, unknown> = {}
+
+  function configuredModel(): string {
+    return String(config['model'] ?? '').trim() || DEFAULT_MODEL
+  }
 
   async function execute(params: PluginExecuteParams): Promise<unknown> {
     const { capability, params: p } = params
@@ -71,17 +123,13 @@ export function createAnthropicInferencePlugin(
     }
 
     const apiKey = String(config['apiKey'] ?? '')
-    const model = String(
-      config['model'] ??
-        anthropicInferenceManifest.config['model']?.default ??
-        'claude-sonnet-4-6',
-    )
+    const model = configuredModel()
     const rawMessages = p['messages'] as Array<{
       role: string
       content: string
     }>
     const maxTokens =
-      p['maxTokens'] !== undefined ? Number(p['maxTokens']) : 1024
+      p['maxTokens'] !== undefined ? Number(p['maxTokens']) : DEFAULT_MAX_TOKENS
 
     // Anthropic separates system prompt from messages
     const systemMessages = rawMessages.filter((m) => m.role === 'system')
@@ -110,6 +158,8 @@ export function createAnthropicInferencePlugin(
           'Content-Type': 'application/json',
           'x-api-key': apiKey,
           'anthropic-version': '2023-06-01',
+          // Required for direct browser access with a user-provided key
+          'anthropic-dangerous-direct-browser-access': 'true',
         },
         body: JSON.stringify(body),
       })
@@ -160,31 +210,38 @@ export function createAnthropicInferencePlugin(
     const p = params.params
     return streamAnthropic({
       apiKey: String(config['apiKey'] ?? ''),
-      model: String(
-        config['model'] ??
-          anthropicInferenceManifest.config['model']?.default ??
-          'claude-sonnet-4-6',
-      ),
+      model: configuredModel(),
       messages: p['messages'] as Array<InferenceMessage>,
       maxTokens:
-        p['maxTokens'] !== undefined ? Number(p['maxTokens']) : undefined,
+        p['maxTokens'] !== undefined
+          ? Number(p['maxTokens'])
+          : DEFAULT_MAX_TOKENS,
       onEvent: callback,
     })
   }
 
   // AI SDK model for the host-run agentic loop (tools, multi-step). The
   // extra header opts into direct browser/webview access with a user key.
-  async function getLanguageModel(): Promise<unknown> {
+  async function getLanguageModel(
+    _purpose?: 'chat' | 'research',
+    choice?: { model?: string },
+  ): Promise<unknown> {
     const createAnthropic = await loadAnthropic()
-    return createAnthropic({
+    const id = choice?.model?.trim() || configuredModel()
+    const model = createAnthropic({
       apiKey: String(config['apiKey'] ?? ''),
       headers: { 'anthropic-dangerous-direct-browser-access': 'true' },
-    })(
-      String(
-        config['model'] ??
-          anthropicInferenceManifest.config['model']?.default ??
-          'claude-sonnet-4-6',
-      ),
+    })(id)
+    return bindsThinking(id) ? rewrittenModel(model, withLooseThinking) : model
+  }
+
+  async function listModels(): Promise<Array<AiModel>> {
+    return anthropicModels(
+      await fetchModelRows('https://api.anthropic.com/v1/models?limit=1000', {
+        'x-api-key': String(config['apiKey'] ?? ''),
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      }),
     )
   }
 
@@ -206,6 +263,7 @@ export function createAnthropicInferencePlugin(
     execute,
     subscribe,
     getLanguageModel,
+    listModels,
     initialize,
   }
 }

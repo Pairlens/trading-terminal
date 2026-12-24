@@ -189,6 +189,7 @@ export type NftItem = {
   traits?: Array<{ key: string; value: string }>
   /** Last sale price, in the settlement currency. */
   lastSalePrice?: number
+  description?: string
 }
 
 /**
@@ -303,6 +304,8 @@ export type NftReadAction =
   | 'offers'
   | 'sales'
   | 'items'
+  /** One token, with its rarity rank, its owner and its own text. */
+  | 'item'
   | 'traits'
   | 'series'
   | 'overview'

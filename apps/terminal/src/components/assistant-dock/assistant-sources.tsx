@@ -13,8 +13,9 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronRight, Globe } from 'lucide-react'
+import { Globe } from 'lucide-react'
 
+import { DidLine } from './did-line'
 import type { NormalizedToolPart } from '@/components/copilot/tool-part'
 import { ResearchSourceCard } from '@/components/research/research-source-card'
 
@@ -65,23 +66,16 @@ export function AssistantSources({
 
   return (
     <div className="w-full min-w-0">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 py-0.5 text-[11px]"
+      <DidLine
+        icon={<Globe />}
+        open={open}
+        onToggle={() => setOpen((value) => !value)}
       >
-        {open ? (
-          <ChevronDown className="size-3 shrink-0" />
-        ) : (
-          <ChevronRight className="size-3 shrink-0" />
-        )}
-        <Globe className="size-3 shrink-0" />
         {t('copilot.sourcesCount', { count: sources.length })}
-      </button>
+      </DidLine>
 
       {open ? (
-        <div className="mt-1.5 flex flex-col gap-1">
+        <div className="mt-1 flex flex-col gap-1">
           {sources.map((source, index) => (
             <ResearchSourceCard
               key={source.url}

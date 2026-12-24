@@ -1,0 +1,533 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Indicators: the panel beside the chart, and the block that hangs from a
+   name on it. The panel pushes the chart aside instead of covering it, so
+   what is pointed at in the list can be seen on the candles. */
+
+.indicators-slot {
+  --panel: 434px;
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition:
+    width 0.3s cubic-bezier(0.25, 0.9, 0.3, 1),
+    visibility 0s 0.3s;
+}
+.indicators-slot[data-open] {
+  width: calc(var(--panel) + 12px);
+  visibility: visible;
+  transition: width 0.3s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+.indicators-panel {
+  display: flex;
+  flex-direction: column;
+  width: var(--panel);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--well);
+}
+.indicators-body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 148px minmax(0, 1fr);
+}
+
+.indicators-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 4px 0 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.indicators-kind {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 9px;
+  color: var(--quiet);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+.indicators-kind[data-gap] {
+  margin-top: 10px;
+}
+.indicators-kind span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.indicators-kind:hover {
+  color: var(--foreground);
+}
+.indicators-kind[aria-pressed='true'] {
+  background: var(--key);
+  color: var(--foreground);
+}
+
+.indicators-list {
+  position: relative;
+  padding: 0 8px 8px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.indicators-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  margin-bottom: 2px;
+  padding: 0 9px 0 11px;
+  border-radius: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.indicators-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+.indicators-row-name em {
+  margin-left: 6px;
+  color: var(--quiet);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.indicators-row-name mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--field-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.indicators-row-value {
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.indicators-row-mark {
+  position: absolute;
+  right: 10px;
+  color: var(--quiet);
+  opacity: 0;
+}
+.indicators-row-mark svg {
+  width: 16px;
+  height: 16px;
+}
+.indicators-row-tools {
+  display: none;
+  gap: 2px;
+  margin-right: 22px;
+}
+.indicators-row-tools button {
+  padding: 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.indicators-row-tools button:hover {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.indicators-row-tools svg {
+  width: 15px;
+  height: 15px;
+}
+.indicators-row:hover,
+.indicators-row[data-at] {
+  background: var(--raised);
+}
+.indicators-row:hover .indicators-row-value,
+.indicators-row[data-at] .indicators-row-value {
+  opacity: 0;
+}
+.indicators-row:hover .indicators-row-mark,
+.indicators-row[data-at] .indicators-row-mark {
+  opacity: 1;
+}
+/* On the chart: solid, in the colour of its line. */
+.indicators-row[data-on] {
+  background: var(--line);
+  color: var(--ink);
+}
+.indicators-row[data-on] :is(em, .indicators-row-value, .indicators-row-mark) {
+  color: var(--ink);
+}
+.indicators-row[data-on] mark {
+  text-decoration-color: var(--ink);
+}
+.indicators-row[data-on]:is(:hover, [data-at]) .indicators-row-tools {
+  display: flex;
+}
+.indicators-row[data-on]:is(:hover, [data-at]) .indicators-row-value {
+  display: none;
+}
+
+.indicators-template {
+  position: relative;
+  margin-bottom: 6px;
+}
+.indicators-template-face {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--raised);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.indicators-template-face b {
+  display: block;
+  padding-right: 24px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+}
+.indicators-template-face span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+.indicators-template-face i {
+  padding: 4px 7px;
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.indicators-template:hover .indicators-template-face,
+.indicators-template-face:focus-visible {
+  background: var(--key);
+}
+.indicators-kind:focus-visible,
+.indicators-template-face:focus-visible,
+.indicators-link:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.indicators-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 10px;
+}
+.indicators-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 9px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+.indicators-link:hover {
+  background: var(--raised);
+}
+
+/* A narrow chart keeps more of its width: the kinds lie down above the list. */
+@container pane (max-width: 900px) {
+  .indicators-slot {
+    --panel: 288px;
+  }
+  .indicators-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .indicators-kinds {
+    flex-direction: row;
+    padding: 0 8px 8px;
+    overflow: auto hidden;
+  }
+  .indicators-kind[data-gap] {
+    margin-top: 0;
+  }
+  .indicators-list {
+    padding-left: 8px;
+  }
+  .indicators-write span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@container pane (max-width: 560px) {
+  .indicators-slot {
+    --panel: 232px;
+  }
+  .indicators-foot {
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+}
+
+/* The settings of one indicator. */
+.indicator-setup {
+  width: 268px;
+  max-height: var(--available-height);
+  padding: 14px 14px 12px;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: var(--line);
+  color: var(--ink);
+  outline: none;
+  scrollbar-width: none;
+  transform-origin: var(--transform-origin);
+  transition: background-color 0.2s;
+  animation: indicator-setup-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.indicator-setup[data-wide] {
+  width: 340px;
+}
+@keyframes indicator-setup-in {
+  from {
+    transform: scale(0.3, 0.12);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.03, 1.05);
+    opacity: 1;
+  }
+}
+.indicator-setup-bars {
+  display: grid;
+  gap: 6px;
+  margin-top: 13px;
+}
+.indicator-setup[data-wide] .indicator-setup-bars {
+  grid-template-columns: 1fr 1fr;
+}
+.indicator-setup-bar {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.indicator-setup-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.indicator-setup-bar > b {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  --figures: -0.05em;
+  line-height: 1;
+  transform-origin: 100% 50%;
+  transition: transform 0.12s;
+}
+.indicator-setup-bar[role='switch'] > b {
+  font-size: 22px;
+}
+.indicator-setup-bar:focus-visible,
+.indicator-setup-bar[data-dragging] {
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.indicator-setup-bar[data-dragging] > b {
+  transform: scale(1.12);
+}
+.indicator-setup-hue {
+  flex: 1;
+  height: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.12s;
+}
+.indicator-setup-hue:hover {
+  transform: scale(1.1);
+}
+.indicator-setup-hue[aria-pressed='true'],
+.indicator-setup-hue:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 4px var(--cream);
+  transform: scale(1.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicators-slot,
+  .indicators-slot[data-open],
+  .indicator-setup,
+  .indicator-setup-bar > b,
+  .indicator-setup-hue {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* On the phone it fills a sheet: the kinds lie down above the list, a row is
+   as high as a thumb, and what a pointer would uncover is simply there. */
+.indicators-slot[data-phone] {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: auto;
+  visibility: visible;
+  transition: none;
+}
+.indicators-slot[data-phone] .indicators-panel {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border-radius: 0;
+  background: none;
+}
+.indicators-slot[data-phone] header {
+  height: 58px;
+  padding: 0 14px 0 16px;
+}
+.indicators-slot[data-phone] header input {
+  font-size: 25px;
+}
+.indicators-slot[data-phone] header button {
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--foreground);
+}
+.indicators-slot[data-phone] .indicators-body {
+  display: flex;
+  flex-direction: column;
+}
+.indicators-slot[data-phone] .indicators-kinds {
+  flex: none;
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 16px 10px;
+  overflow: auto hidden;
+}
+.indicators-slot[data-phone] .indicators-kind {
+  height: 42px;
+  margin: 0;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--well);
+  font-size: 14px;
+  font-weight: 600;
+}
+.indicators-slot[data-phone] .indicators-kind[aria-pressed='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.indicators-slot[data-phone] .indicators-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 10px;
+}
+.indicators-slot[data-phone] .indicators-row {
+  gap: 4px;
+  height: 52px;
+  margin-bottom: 4px;
+  padding: 0 6px 0 14px;
+  border-radius: 14px;
+}
+.indicators-slot[data-phone] .indicators-row:not([data-on]) {
+  background: none;
+}
+.indicators-slot[data-phone] .indicators-row-name {
+  font-size: 17px;
+}
+.indicators-slot[data-phone] .indicators-row-value {
+  opacity: 1;
+  font-size: 13px;
+}
+.indicators-slot[data-phone] .indicators-row-mark {
+  position: static;
+  display: flex;
+  justify-content: center;
+  width: 34px;
+  opacity: 1;
+}
+.indicators-slot[data-phone] .indicators-row-mark svg,
+.indicators-slot[data-phone] .indicators-row-tools svg {
+  width: 19px;
+  height: 19px;
+}
+.indicators-slot[data-phone] .indicators-row[data-on] .indicators-row-tools {
+  display: flex;
+  margin: 0;
+}
+.indicators-slot[data-phone] .indicators-row[data-on] .indicators-row-value {
+  display: none;
+}
+.indicators-slot[data-phone] .indicators-row-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+}
+.indicators-slot[data-phone] .indicators-template-face {
+  padding: 15px;
+  border-radius: 16px;
+  background: var(--well);
+}
+.indicators-slot[data-phone] .indicators-template-face b {
+  font-size: 25px;
+}
+.indicators-slot[data-phone] .indicators-template-face i {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.indicators-slot[data-phone] .indicators-foot {
+  min-height: 58px;
+  padding: 0 14px 8px;
+}
+.indicators-slot[data-phone] .indicators-foot :is(button, input) {
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+/* iOS zooms the page into any field under 16px. */
+.indicators-slot[data-phone] .indicators-foot input {
+  font-size: 16px;
+}

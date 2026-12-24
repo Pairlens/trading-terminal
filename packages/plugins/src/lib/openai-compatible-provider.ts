@@ -1,17 +1,24 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // One factory for every `ai:inference` provider that speaks the OpenAI chat
-// completions dialect: xAI, Google Gemini's compatibility endpoint, and
-// whatever the user runs on their own machine (Ollama, LM Studio, vLLM,
-// llama.cpp). The older bundled providers (Groq, OpenAI, DeepSeek, OpenRouter)
-// each carry their own copy of this; new ones go through here so the next
-// provider is a manifest and four lines, not a fifth copy.
+// completions dialect: Groq, OpenAI, DeepSeek, OpenRouter, xAI, Google
+// Gemini's compatibility endpoint, and whatever the user runs on their own
+// machine (Ollama, LM Studio, vLLM, llama.cpp). The next provider is a manifest
+// and a few lines.
 //
 // The plugin only supplies the model. The agentic loop (tools, multi-step) is
 // the host's, run against `getLanguageModel()`; `execute` and `subscribe` are
-// the plain completion path older surfaces still call.
+// the plain completion path for callers that want one answer.
+//
+// Neither path sends a setting nobody asked for. A temperature or an answer
+// length picked here would be a 400 on models that think, or an answer cut
+// short before it began.
 import { loadOpenAiCompatible } from './ai-sdk-lazy'
+import { plainModels } from './ai-models'
 import { streamOpenAiCompatible } from './inference-sse'
+import { fetchModelRows } from './model-list'
+import type { ModelRow } from './ai-models'
+import type { AiModel } from '@pairlens/shared/ai-models'
 import type { InferenceMessage } from '@pairlens/shared/plugin-types'
 import type {
   PluginExecuteParams,
@@ -37,6 +44,21 @@ export type OpenAiCompatibleProviderSpec = {
    * never wins `ai:inference` resolution. A local server usually has none.
    */
   keyRequired: boolean
+  /** Read the vendor's `/models` answer. Without it: every id, as listed. */
+  models?: (rows: Array<ModelRow>) => Array<AiModel>
+  /**
+   * Last word on a request's body. For a vendor whose dialect says the same
+   * thing in another way: `reasoning_effort: 'none'` is `thinking: disabled`
+   * at DeepSeek.
+   */
+  transformBody?: (body: Record<string, unknown>) => Record<string, unknown>
+  /** What this vendor calls the answer's length limit. */
+  maxTokensField?: 'max_tokens' | 'max_completion_tokens'
+  /**
+   * For a vendor whose chat completions cannot do what the assistant needs:
+   * build the loop's model another way.
+   */
+  createModel?: (input: { apiKey: string; model: string }) => Promise<unknown>
 }
 
 type InferenceResult = {
@@ -69,6 +91,7 @@ export function createOpenAiCompatibleInferencePlugin(
   spec: OpenAiCompatibleProviderSpec,
 ): PluginInstance {
   let config: Record<string, unknown> = {}
+  const maxTokensField = spec.maxTokensField ?? 'max_tokens'
 
   function apiKey(): string {
     return String(config['apiKey'] ?? '').trim()
@@ -88,8 +111,8 @@ export function createOpenAiCompatibleInferencePlugin(
     return model || spec.defaultModel
   }
 
-  function requireModel(): string {
-    const model = configuredModel()
+  function requireModel(chosen?: string): string {
+    const model = chosen?.trim() || configuredModel()
     if (!model) {
       throw new Error(
         `${spec.label}: no model selected. Pick one in the provider settings.`,
@@ -110,10 +133,13 @@ export function createOpenAiCompatibleInferencePlugin(
 
     const model = requireModel()
     const messages = p['messages'] as Array<InferenceMessage>
-    const temperature =
-      p['temperature'] !== undefined ? Number(p['temperature']) : 0.7
-    const maxTokens =
-      p['maxTokens'] !== undefined ? Number(p['maxTokens']) : 1024
+    const body: Record<string, unknown> = { model, messages }
+    if (p['temperature'] !== undefined) {
+      body['temperature'] = Number(p['temperature'])
+    }
+    if (p['maxTokens'] !== undefined) {
+      body[maxTokensField] = Number(p['maxTokens'])
+    }
 
     try {
       const response = await fetch(`${spec.baseUrl(config)}/chat/completions`, {
@@ -122,12 +148,7 @@ export function createOpenAiCompatibleInferencePlugin(
           'Content-Type': 'application/json',
           Authorization: `Bearer ${bearer()}`,
         },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature,
-          max_tokens: maxTokens,
-        }),
+        body: JSON.stringify(body),
       })
 
       if (!response.ok) {
@@ -177,18 +198,32 @@ export function createOpenAiCompatibleInferencePlugin(
         p['temperature'] !== undefined ? Number(p['temperature']) : undefined,
       maxTokens:
         p['maxTokens'] !== undefined ? Number(p['maxTokens']) : undefined,
+      maxTokensField,
       onEvent: callback,
     })
   }
 
   // AI SDK model for the host-run agentic loop (assistant tools + research).
-  async function getLanguageModel(): Promise<unknown> {
+  async function getLanguageModel(
+    _purpose?: 'chat' | 'research',
+    choice?: { model?: string },
+  ): Promise<unknown> {
+    const model = requireModel(choice?.model)
+    if (spec.createModel) return spec.createModel({ apiKey: bearer(), model })
     const createOpenAICompatible = await loadOpenAiCompatible()
     return createOpenAICompatible({
       name: spec.name,
       baseURL: spec.baseUrl(config),
       apiKey: bearer(),
-    }).chatModel(requireModel())
+      transformRequestBody: spec.transformBody,
+    }).chatModel(model)
+  }
+
+  async function listModels(): Promise<Array<AiModel>> {
+    const rows = await fetchModelRows(`${spec.baseUrl(config)}/models`, {
+      Authorization: `Bearer ${bearer()}`,
+    })
+    return (spec.models ?? plainModels)(rows)
   }
 
   async function initialize(cfg: Record<string, unknown>): Promise<void> {
@@ -217,6 +252,7 @@ export function createOpenAiCompatibleInferencePlugin(
     execute,
     subscribe,
     getLanguageModel,
+    listModels,
     initialize,
   }
 }

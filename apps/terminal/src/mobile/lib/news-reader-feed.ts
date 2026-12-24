@@ -52,18 +52,19 @@ export function slideIndexFromScroll(
 }
 
 /**
- * The "9 / 50+" position line. The plus is the honest part: the feed pages, so
- * the total is a floor, not a count. Past the last story (the status slide)
- * the counter holds at the last story rather than reading one-too-many.
+ * "Story 9 of 50+". The plus is the honest part: the feed pages, so the total
+ * is a floor, not a count. Past the last story (the status slide) the counter
+ * holds at the last story rather than reading one-too-many.
  */
-export function feedCounter(
+export function feedPosition(
   activeIndex: number,
   total: number,
   hasMore: boolean,
-): string {
-  if (total <= 0) return '0 / 0'
-  const current = Math.min(Math.max(activeIndex + 1, 1), total)
-  return `${current} / ${total}${hasMore ? '+' : ''}`
+): { current: number; total: string } {
+  return {
+    current: Math.min(Math.max(activeIndex + 1, 1), Math.max(total, 0)),
+    total: `${total}${hasMore ? '+' : ''}`,
+  }
 }
 
 /**

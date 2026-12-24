@@ -23,25 +23,29 @@ import { ListOrdered } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
 import type { NftChain } from '@pairlens/shared/nft-types'
-import {
-  PANE_FOOTNOTE,
-  PANE_TABLE_BODY,
-  PaneEmpty,
-  Th,
-} from '@/components/panes/pane-primitives'
+import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
-  NFT_NO_VALUE,
   NftErrorBanner,
   NftPaneFallback,
-  NftThumbnail,
   nftMarketplaceLabelKey,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
+import {
+  NftTokenRow,
+  soleVenue,
+  useNftPictures,
+  useVenueNote,
+} from '@/components/nft/nft-rows'
 import { NftLoadingRows } from '@/components/nft/nft-board-skeletons'
 import { useNftPaneTarget } from '@/components/nft/nft-board-target'
 import { useNftListings } from '@/hooks/use-nft-market'
-import { formatNftPrice, formatNftUsd, formatTokenId } from '@/lib/nft/format'
+import {
+  formatNftCount,
+  formatNftPrice,
+  formatNftUsd,
+  formatTokenId,
+} from '@/lib/nft/format'
 import { formatTimeUntil } from '@/lib/format-time'
 
 export function NftListingsPane() {
@@ -77,6 +81,10 @@ function NftListingsInner({
     [listings],
   )
 
+  const pictures = useNftPictures(chain, contract)
+  const venue = soleVenue(sorted)
+  const venueNote = useVenueNote(venue)
+
   if (phase === 'loading') {
     return (
       <NftLoadingRows
@@ -109,73 +117,45 @@ function NftListingsInner({
       </PaneHeaderMetric>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <table className={cn('w-full', PANE_TABLE_BODY)}>
-          {/* The column's own card surface: a sticky bg-background head reads
-              as a hole once the pane sits on a --card column. */}
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr className="text-muted-foreground">
-              <Th>{t('nftListings.columns.item')}</Th>
-              <Th align="right">{t('nftListings.columns.price')}</Th>
-              <Th align="right">{t('nftListings.columns.rank')}</Th>
-              <Th>{t('nftListings.columns.venue')}</Th>
-              <Th align="right">{t('nftListings.columns.expires')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((listing, index) => (
-              <tr
-                className="border-none"
-                key={`${listing.tokenId}-${listing.orderId ?? index}`}
-              >
-                <td className="py-[3px] pr-3">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <NftThumbnail
-                      className="size-5 rounded-[4px]"
-                      imageUrl={listing.imageUrl}
-                    />
-                    <span className="truncate" title={listing.name}>
-                      {formatTokenId(listing.tokenId)}
-                    </span>
-                  </div>
-                </td>
-                <td className="py-[3px] pr-3 text-right">
-                  <div className="text-down">
-                    {formatNftPrice(listing.price, listing.priceCurrency)}
-                  </div>
-                  {listing.priceUsd != null && (
-                    <div className="text-[10px] text-muted-foreground">
-                      {formatNftUsd(listing.priceUsd)}
-                    </div>
-                  )}
-                </td>
-                <td className="py-[3px] pr-3 text-right text-muted-foreground">
-                  {listing.rarityRank != null
-                    ? `#${listing.rarityRank}`
-                    : NFT_NO_VALUE}
-                </td>
-                <td className="py-[3px] pr-3 text-[10px] uppercase tracking-[.04em] text-muted-foreground">
-                  {t(nftMarketplaceLabelKey(listing.marketplace))}
-                </td>
-                <td className="py-[3px] text-right text-muted-foreground">
-                  {listing.expiresMs
-                    ? formatTimeUntil(listing.expiresMs)
-                    : NFT_NO_VALUE}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {sorted.map((listing, index) => (
+          <NftTokenRow
+            chain={chain}
+            contract={contract}
+            detail={[
+              listing.rarityRank != null &&
+                t('nft.rank', { rank: formatNftCount(listing.rarityRank) }),
+              !venue && t(nftMarketplaceLabelKey(listing.marketplace)),
+              listing.expiresMs !== undefined &&
+                listing.expiresMs > Date.now() &&
+                t('nftListings.until', {
+                  when: formatTimeUntil(listing.expiresMs),
+                }),
+            ]
+              .filter(Boolean)
+              .join(', ')}
+            hint={listing.name}
+            imageUrl={listing.imageUrl ?? pictures.get(listing.tokenId)}
+            key={`${listing.tokenId}-${listing.orderId ?? index}`}
+            sub={
+              listing.priceUsd == null ? null : formatNftUsd(listing.priceUsd)
+            }
+            title={formatTokenId(listing.tokenId)}
+            tokenId={listing.tokenId}
+            value={formatNftPrice(listing.price, listing.priceCurrency)}
+          />
+        ))}
       </div>
 
-      <div
-        className={cn('flex shrink-0 items-center gap-2 pt-1.5', PANE_FOOTNOTE)}
-      >
-        <span className="min-w-0 flex-1 truncate">
-          {t('nftListings.footnote', {
+      <p className={cn('shrink-0 truncate pt-1.5', PANE_FOOTNOTE)}>
+        {[
+          t('nftListings.footnote', {
             floor: formatNftPrice(sorted[0]?.price, currency),
-          })}
-        </span>
-      </div>
+          }),
+          venueNote,
+        ]
+          .filter(Boolean)
+          .join('. ')}
+      </p>
 
       <NftErrorBanner phase={phase} status={status} />
     </div>

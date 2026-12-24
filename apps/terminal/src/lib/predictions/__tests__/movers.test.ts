@@ -288,16 +288,16 @@ describe('collectOddsMovers', () => {
 
 describe('formatMovePoints', () => {
   test('reads as two probabilities, not two prices', () => {
-    expect(formatMovePoints(0.64, 0.78)).toBe('64→78')
-    expect(formatMovePoints(0.27, 0.21)).toBe('27→21')
+    expect(formatMovePoints(0.64, 0.78)).toBe('64 → 78%')
+    expect(formatMovePoints(0.27, 0.21)).toBe('27 → 21%')
   })
 
   test('keeps the tenth on a move small enough to vanish without it', () => {
-    expect(formatMovePoints(0.185, 0.164)).toBe('18.5→16.4')
+    expect(formatMovePoints(0.185, 0.164)).toBe('18.5 → 16.4%')
   })
 
   test('drops it on a big one, where it is noise in a 44px slot', () => {
-    expect(formatMovePoints(0.641, 0.782)).toBe('64→78')
+    expect(formatMovePoints(0.641, 0.782)).toBe('64 → 78%')
   })
 })
 

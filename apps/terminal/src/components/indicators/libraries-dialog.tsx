@@ -112,18 +112,18 @@ export function LibrariesDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-3xl h-[min(680px,calc(100vh-4rem))] p-0 gap-0 flex flex-col overflow-hidden">
-        <DialogHeader className="px-4 pt-4 pb-3">
-          <DialogTitle className="text-base">
+      <DialogContent className="flex h-[min(680px,calc(100dvh-4rem))] flex-col gap-0 overflow-hidden rounded-[24px] p-0 sm:max-w-3xl">
+        <DialogHeader className="px-6 pt-5 pb-4">
+          <DialogTitle className="text-[22px]">
             {t('indicatorsPage.librariesTitle')}
           </DialogTitle>
-          <DialogDescription className="text-xs">
+          <DialogDescription className="max-w-[60ch] text-[13px]">
             {t('indicatorsPage.librariesDescription')}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-4 pb-3">
-          <div className="flex items-center gap-2 rounded-md border px-2.5 py-1.5 focus-within:border-ring">
+        <div className="px-6 pb-4">
+          <div className="flex h-10 items-center gap-2.5 rounded-xl bg-well px-3 focus-within:outline-2 focus-within:outline-ring">
             <Search className="text-muted-foreground size-4 shrink-0" />
             <input
               type="search"
@@ -132,15 +132,15 @@ export function LibrariesDialog({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t('indicatorsPage.librariesSearchPlaceholder')}
               aria-label={t('indicatorsPage.librariesSearchPlaceholder')}
-              className="placeholder:text-muted-foreground flex-1 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:appearance-none"
+              className="placeholder:text-muted-foreground flex-1 bg-transparent text-[13px] outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
-            <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+            <span className="text-muted-foreground shrink-0 font-mono text-xs">
               {curated.length + filtered.length}
             </span>
           </div>
         </div>
 
-        <ScrollArea className="min-h-0 flex-1 border-t">
+        <ScrollArea className="min-h-0 flex-1">
           {curated.length > 0 && (
             <section>
               <SectionHeading>
@@ -199,7 +199,7 @@ export function LibrariesDialog({
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="bg-background/95 text-muted-foreground sticky top-0 z-10 px-4 py-1.5 text-[11px] font-medium tracking-wider uppercase backdrop-blur-sm">
+    <h3 className="sticky top-0 z-10 bg-float px-6 py-2 text-[13px] font-semibold">
       {children}
     </h3>
   )
@@ -215,8 +215,8 @@ function SourceBadge({ source }: { source: CuratedLibrary['source'] }) {
         : t('indicatorsPage.librariesPypiBadge')
   return (
     <Badge
-      variant={source === 'preloaded' ? 'default' : 'secondary'}
-      className="shrink-0 text-[10px]"
+      variant={source === 'preloaded' ? 'outline' : 'secondary'}
+      className="shrink-0"
     >
       {label}
     </Badge>
@@ -238,7 +238,7 @@ function InsertButton({
       // SDK reference snippets — it lands on its own line.
       onClick={() => onInsert(`${snippet}\n`)}
       title={snippet}
-      className="text-muted-foreground hover:text-foreground hover:bg-muted ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors"
+      className="ml-auto inline-flex h-6 shrink-0 items-center gap-1 self-center rounded-pick px-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
     >
       <Plus className="size-3" />
       {t('indicatorsPage.librariesInsert')}
@@ -256,11 +256,9 @@ function CuratedRow({
   onInsert?: (snippet: string) => void
 }) {
   return (
-    <li className="hover:bg-muted/40 border-b px-4 py-2.5 transition-colors last:border-b-0">
+    <li className="mx-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-well">
       <div className="flex items-baseline gap-2">
-        <code className="text-foreground text-sm font-medium">
-          {library.dist}
-        </code>
+        <code className="text-[13px] font-semibold">{library.dist}</code>
         {version && (
           <code className="text-muted-foreground text-xs">{version}</code>
         )}
@@ -277,7 +275,7 @@ function CuratedRow({
           />
         )}
       </div>
-      <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+      <p className="text-muted-foreground mt-0.5 text-[13px] leading-normal">
         {library.blurb}
       </p>
     </li>
@@ -295,9 +293,9 @@ function RuntimeRow({
   // overwhelming majority of packages is the only one.
   const module = pkg.imports[0] ?? pkg.name
   return (
-    <li className="hover:bg-muted/40 border-b px-4 py-2 transition-colors last:border-b-0">
+    <li className="mx-3 rounded-xl px-3 py-1.5 transition-colors hover:bg-well">
       <div className="flex items-baseline gap-2">
-        <code className="text-foreground text-sm">{pkg.name}</code>
+        <code className="text-[13px] font-semibold">{pkg.name}</code>
         <code className="text-muted-foreground text-xs">{pkg.version}</code>
         {module !== pkg.name && (
           <code className="text-muted-foreground truncate text-xs">

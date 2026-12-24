@@ -1,13 +1,19 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, XCircle, Zap } from 'lucide-react'
+import { Check, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@pairlens/ui/components/ui/button'
 import { Checkbox } from '@pairlens/ui/components/ui/checkbox'
 import { cn } from '@pairlens/ui/lib/utils'
+import type { ReactNode } from 'react'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { OrderButton } from '@/components/terminal/order-button/order-button'
+import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { track } from '@/lib/analytics-events'
-import { useHoldConfirm } from '@/hooks/use-trade-confirm'
+import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
+import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
+import { refusalReason } from '@/lib/messages/refusal-reason'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 import {
   PROPOSAL_FRESHNESS_MS,
@@ -70,6 +76,9 @@ const CopilotOrderActionsContext = createContext<CopilotOrderActions | null>(
 
 export const CopilotOrderActionsProvider = CopilotOrderActionsContext.Provider
 
+const reasonOf = (outcome: OrderOutcome) =>
+  outcome.error === undefined ? undefined : refusalReason(outcome.error)
+
 export function useCopilotOrderActions(): CopilotOrderActions | null {
   return useContext(CopilotOrderActionsContext)
 }
@@ -108,12 +117,20 @@ export function CopilotPlaceOrderCard({
   const setLiveAutoApprove = useTradeConsentStore((s) => s.setLiveAutoApprove)
 
   const isBuy = order.side === 'buy'
+  const { markets } = useAvailableMarkets()
+  const venue =
+    markets.find((entry) => entry.value === order.market)?.label ?? order.market
+  const { name, symbol } = useInstrumentName(order.pair, order.market)
+  const asset = symbol ?? name
+  const [gesture] = useTradeConfirmMode()
 
+  /** Resolves true only when the order was taken. */
   const confirm = async (
     execMode: 'paper' | 'live',
     opts?: { grantConsent?: boolean; auto?: boolean },
-  ) => {
-    if (!actions || state !== 'idle') return
+  ): Promise<boolean> => {
+    if (!actions || state !== 'idle') return false
+    setOutcome(null)
     setState('placing')
     track('trade_proposal_decided', {
       decision: 'accepted',
@@ -125,31 +142,19 @@ export function CopilotPlaceOrderCard({
       if (execMode === 'paper') setPaperAutoApprove(true)
       else setLiveAutoApprove(order.market, true)
     }
-    try {
-      const result = await actions.placeOrder(order, execMode)
-      setOutcome(result)
-    } catch (err) {
-      setOutcome({
+    const result = await actions
+      .placeOrder(order, execMode)
+      .catch((err: unknown) => ({
         success: false,
         error: err instanceof Error ? err.message : String(err),
-      })
-    }
-    setState('done')
+      }))
+    setOutcome(result)
+    // Refused by hand goes back to the button, with the reason under it: the
+    // order never left, and most refusals are a thing you can fix. One that
+    // went by itself is over either way.
+    if (opts?.auto || !result.success) setState(opts?.auto ? 'done' : 'idle')
+    return result.success
   }
-
-  // Confirming here commits real (or paper) funds exactly like the ticket
-  // does, so it answers to the same gesture: press & hold by default, single
-  // click when the user has set that in Settings → Risk Management.
-  const {
-    mode: confirmGesture,
-    controlProps,
-    fillProps,
-  } = useHoldConfirm({
-    holdMs: tradeHoldMs(mode === 'live'),
-    disabled: !actions || state !== 'idle',
-    busy: state === 'placing',
-    onConfirm: () => void confirm(mode, { grantConsent: dontAskAgain }),
-  })
 
   // Auto-execute under standing consent — only for a fresh, never-executed
   // proposal, and only in the user's default trading mode.
@@ -170,166 +175,135 @@ export function CopilotPlaceOrderCard({
     // a mount-time decision, not a reactive one.
   }, [])
 
+  const isLive = mode === 'live'
+  const modeName = isLive ? t('accounts.live') : t('accounts.paper')
+  const over = state === 'done' && outcome !== null
+
   return (
-    <div className="border-border/60 bg-muted/40 elevated-panel rounded-lg border p-3 text-xs">
-      <div className="mb-2 flex items-center gap-2">
-        <span
-          className={cn(
-            'rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide',
-            isBuy ? 'bg-up/15 text-up' : 'bg-down/15 text-down',
-          )}
-        >
-          {order.side === 'buy'
-            ? t('positions.sideBuy')
-            : t('positions.sideSell')}
-        </span>
-        <span className="font-semibold">{order.pair}</span>
-        <span className="text-muted-foreground">
-          · {order.market} ·{' '}
-          {order.type === 'limit'
-            ? t('copilot.orderTypeLimit')
-            : t('copilot.orderTypeMarket')}
-        </span>
-      </div>
-
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-muted-foreground">
-        <div className="flex justify-between">
-          <dt>{t('copilot.fieldSize')}</dt>
-          <dd className="text-foreground font-mono font-medium tabular-nums">
-            {fmt(order.size)}
-          </dd>
-        </div>
-        {order.type === 'limit' && order.price != null && (
-          <div className="flex justify-between">
-            <dt>{t('copilot.orderTypeLimit')}</dt>
-            <dd className="text-foreground font-mono font-medium tabular-nums">
-              {fmt(order.price)}
-            </dd>
-          </div>
-        )}
-      </dl>
-
-      {order.reason && (
-        <p className="mt-2 text-[11px] italic text-muted-foreground">
-          {order.reason}
-        </p>
-      )}
-
-      {state === 'done' && outcome ? (
-        <>
-          <div
-            className={cn(
-              'mt-2 flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[11px]',
-              outcome.success ? 'bg-up/10 text-up' : 'bg-down/10 text-down',
-            )}
-          >
-            {outcome.success ? (
-              <>
-                <CheckCircle2 className="size-3.5" />
-                <span>
-                  {mode === 'paper'
-                    ? t('copilot.orderPlacedPaper')
-                    : t('copilot.orderPlaced')}
-                  {outcome.orderId ? ` · ${outcome.orderId}` : ''}
-                </span>
-              </>
-            ) : (
-              <>
-                <XCircle className="size-3.5" />
-                <span>{outcome.error ?? t('terminal.trade.orderFailed')}</span>
-              </>
-            )}
-          </div>
-          {autoApproved && (
-            <div className="mt-1.5 flex items-center justify-between text-[10px] text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Zap className="size-3 text-primary" />
-                {t('copilot.autoApprovedNote', {
-                  mode:
-                    mode === 'paper' ? t('accounts.paper') : t('accounts.live'),
-                })}
-              </span>
-              <button
-                type="button"
-                className="underline underline-offset-2 hover:text-foreground"
-                onClick={() =>
-                  mode === 'paper'
-                    ? setPaperAutoApprove(false)
-                    : setLiveAutoApprove(order.market, false)
-                }
-              >
-                {t('copilot.turnOff')}
-              </button>
-            </div>
-          )}
-        </>
-      ) : autoApproved ? (
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Zap className="size-3.5 text-primary" />
-          {t('copilot.autoApproving', {
-            mode: mode === 'paper' ? t('accounts.paper') : t('accounts.live'),
-          })}
-        </div>
-      ) : (
-        <div className="mt-2.5 space-y-2">
-          <div className="flex items-center gap-1 rounded-md bg-background/60 p-0.5">
-            {(['paper', 'live'] as const).map((m) => (
+    <div className="assistant-tile px-3.5 pt-2.5 pb-3 max-md:rounded-[18px] max-md:px-[15px] max-md:pt-4 max-md:pb-3.5">
+      <div className="flex min-h-[34px] items-center justify-between gap-3 max-md:flex-col max-md:items-stretch max-md:gap-3.5">
+        <h3 className="min-w-0 font-display text-[23px] leading-none font-semibold tracking-[-0.04em] text-balance max-md:text-[25px] max-md:tracking-[-0.05em]">
+          {isBuy
+            ? t('terminal.trade.buyAsset', { asset })
+            : t('terminal.trade.sellAsset', { asset })}
+        </h3>
+        {over || autoApproved ? null : (
+          <div className="-mr-1 flex shrink-0 gap-0.5 rounded-chip bg-well p-[3px] max-md:mr-0 max-md:rounded-board max-md:bg-card">
+            {(['live', 'paper'] as const).map((m) => (
               <button
                 key={m}
                 type="button"
+                aria-pressed={mode === m}
+                disabled={state === 'placing'}
                 onClick={() => setMode(m)}
                 className={cn(
-                  'flex-1 rounded px-2 py-1 text-[11px] font-medium capitalize transition-colors',
-                  mode === m
-                    ? m === 'live'
-                      ? 'bg-down/15 text-down'
-                      : 'bg-primary/15 text-primary'
-                    : 'text-muted-foreground hover:text-foreground',
+                  PICK,
+                  'h-[26px] max-md:h-11 max-md:flex-1 max-md:rounded-[11px] max-md:text-[15px]',
+                  mode === m && PICK_ON,
                 )}
               >
                 {m === 'live' ? t('accounts.live') : t('accounts.paper')}
               </button>
             ))}
           </div>
-          {mode === 'live' && (
-            <p className="flex items-center gap-1 text-[10px] text-amber-500">
-              <AlertTriangle className="size-3" />
+        )}
+      </div>
+
+      <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-[9px]">
+        <Fact
+          label={isBuy ? t('copilot.buyAt') : t('copilot.sellAt')}
+          value={
+            order.type === 'limit' && order.price != null
+              ? fmt(order.price)
+              : t('copilot.marketPrice')
+          }
+        />
+        <Fact
+          label={t('terminal.trade.amount')}
+          value={symbol ? `${fmt(order.size)} ${symbol}` : fmt(order.size)}
+        />
+        {order.type === 'limit' && order.price != null ? (
+          <Fact
+            label={t('positions.total')}
+            value={fmt(order.price * order.size)}
+          />
+        ) : null}
+        <Fact label={t('accounts.exchange')} value={venue} />
+      </dl>
+
+      {order.reason && (
+        <p className="mt-3 text-[13.5px] leading-[1.42] text-pretty text-muted-foreground">
+          {order.reason}
+        </p>
+      )}
+
+      {over ? (
+        <div className="mt-3">
+          <p
+            role="status"
+            className="flex items-start gap-2 text-[14.5px] leading-[1.42] font-semibold"
+          >
+            {outcome.success ? (
+              <Check className="mt-0.5 size-4 shrink-0" strokeWidth={2.25} />
+            ) : null}
+            <span className="min-w-0 break-words">
+              {outcome.success
+                ? isLive
+                  ? t('copilot.orderPlaced')
+                  : t('copilot.orderPlacedPaper')
+                : (reasonOf(outcome) ?? t('terminal.trade.orderFailed'))}
+              {outcome.success && outcome.orderId ? (
+                <span className="block truncate font-mono text-[12px] font-normal text-muted-foreground">
+                  {outcome.orderId}
+                </span>
+              ) : null}
+            </span>
+          </p>
+          {autoApproved && (
+            <div className="mt-2 flex items-center justify-between gap-3 text-[12.5px] text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Zap className="size-3.5 shrink-0" />
+                {t('copilot.autoApprovedNote', { mode: modeName })}
+              </span>
+              <button
+                type="button"
+                className="shrink-0 cursor-pointer font-semibold text-foreground underline underline-offset-3"
+                onClick={() =>
+                  isLive
+                    ? setLiveAutoApprove(order.market, false)
+                    : setPaperAutoApprove(false)
+                }
+              >
+                {t('copilot.turnOff')}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : autoApproved ? (
+        <p className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground">
+          <Zap className="size-4 shrink-0" />
+          {t('copilot.autoApproving', { mode: modeName })}
+        </p>
+      ) : (
+        <div className="mt-3.5">
+          {isLive && (
+            <p className="mb-2.5 text-[13px] leading-snug">
               {t('copilot.liveOrderWarning')}
             </p>
           )}
-          <label className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground">
+          <label className="mb-3 flex w-fit cursor-pointer items-center gap-2 text-[13px] text-muted-foreground">
             <Checkbox
               checked={dontAskAgain}
               onCheckedChange={(v) => setDontAskAgain(v === true)}
-              className="size-3.5"
             />
-            {mode === 'paper'
-              ? t('copilot.dontAskAgainPaper')
-              : t('copilot.dontAskAgainLive', { market: order.market })}
+            {isLive
+              ? t('copilot.dontAskAgainLive', { market: venue })
+              : t('copilot.dontAskAgainPaper')}
           </label>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-[auto_1fr] items-start gap-2">
             <Button
-              size="sm"
-              className="relative h-7 flex-1 overflow-hidden text-xs"
-              disabled={state === 'placing' || !actions}
-              {...controlProps}
-            >
-              {fillProps ? <span {...fillProps} /> : null}
-              <span className="relative">
-                {state === 'placing'
-                  ? t('copilot.placing')
-                  : t('copilot.confirmMode', {
-                      mode:
-                        mode === 'live'
-                          ? t('accounts.live')
-                          : t('accounts.paper'),
-                    })}
-              </span>
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 text-xs"
+              variant="secondary"
+              className="h-[46px] px-4 max-md:h-14 max-md:rounded-2xl max-md:px-[18px] max-md:text-base"
               disabled={state === 'placing'}
               onClick={() => {
                 track('trade_proposal_decided', {
@@ -343,14 +317,53 @@ export function CopilotPlaceOrderCard({
             >
               {t('common.dismiss')}
             </Button>
+            <OrderButton
+              key={mode}
+              className="assistant-order-button min-w-0"
+              label={t('copilot.confirmMode', { mode: modeName })}
+              tone={isLive ? order.side : 'paper'}
+              holdMs={tradeHoldMs(isLive)}
+              disabled={!actions}
+              sentLabel={
+                isLive
+                  ? t('terminal.trade.sentTo', { venue })
+                  : t('terminal.trade.placedOnPaper')
+              }
+              hint={t('terminal.trade.gestureAndMoney', {
+                gesture: t(
+                  gesture === 'hold'
+                    ? 'copilot.holdToConfirm'
+                    : 'copilot.clickToConfirm',
+                ),
+                money: isLive
+                  ? t('terminal.trade.realMoneyOn', { venue })
+                  : t('terminal.trade.noRealMoney'),
+              })}
+              onConfirm={() => confirm(mode, { grantConsent: dontAskAgain })}
+              onDone={() => setState('done')}
+            />
           </div>
-          {confirmGesture === 'hold' && state === 'idle' && (
-            <p className="text-center text-[10px] text-muted-foreground">
-              {t('copilot.holdToConfirm')}
+          {outcome && !outcome.success ? (
+            <p
+              role="alert"
+              className="mt-2 text-[13px] leading-snug font-semibold break-words"
+            >
+              {reasonOf(outcome) ?? t('terminal.trade.orderFailed')}
             </p>
-          )}
+          ) : null}
         </div>
       )}
+    </div>
+  )
+}
+
+function Fact({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[12px] text-muted-foreground">{label}</dt>
+      <dd className="truncate font-mono text-[14px] leading-[1.35] font-medium tabular-nums">
+        {value}
+      </dd>
     </div>
   )
 }
@@ -380,8 +393,8 @@ export function CopilotCancelOrderCard({
   }
 
   return (
-    <div className="border-border/60 bg-muted/40 elevated-panel rounded-lg border p-3 text-xs">
-      <p className="mb-2">
+    <div className="assistant-tile px-3.5 pt-3 pb-3.5 max-md:rounded-[18px] max-md:p-[15px]">
+      <p className="text-[14.5px] leading-[1.42] break-words">
         {t('copilot.cancelOrderPrompt', {
           orderId: cancel.orderId,
           pair: cancel.pair,
@@ -389,40 +402,22 @@ export function CopilotCancelOrderCard({
         })}
       </p>
       {state === 'done' && outcome ? (
-        <div
-          className={cn(
-            'flex items-center gap-1.5 text-[11px]',
-            outcome.success ? 'text-up' : 'text-down',
-          )}
+        <p
+          role="status"
+          className="mt-2.5 flex items-center gap-2 text-[14.5px] font-semibold"
         >
           {outcome.success ? (
-            <CheckCircle2 className="size-3.5" />
-          ) : (
-            <XCircle className="size-3.5" />
-          )}
-          <span>
-            {outcome.success
-              ? t('copilot.cancelled')
-              : (outcome.error ?? t('copilot.cancelFailed'))}
-          </span>
-        </div>
+            <Check className="size-4 shrink-0" strokeWidth={2.25} />
+          ) : null}
+          {outcome.success
+            ? t('copilot.cancelled')
+            : (reasonOf(outcome) ?? t('copilot.cancelFailed'))}
+        </p>
       ) : (
-        <div className="flex gap-2">
+        <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
           <Button
-            size="sm"
-            variant="destructive"
-            className="h-7 flex-1 text-xs"
-            disabled={state === 'working' || !actions}
-            onClick={confirm}
-          >
-            {state === 'working'
-              ? t('copilot.cancelling')
-              : t('copilot.confirmCancel')}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-7 text-xs"
+            variant="secondary"
+            className="h-[46px] px-4 max-md:h-14 max-md:rounded-2xl max-md:px-[18px] max-md:text-base"
             disabled={state === 'working'}
             onClick={() => {
               setOutcome({ success: false, error: t('copilot.dismissed') })
@@ -430,6 +425,17 @@ export function CopilotCancelOrderCard({
             }}
           >
             {t('copilot.keep')}
+          </Button>
+          {/* Cream: cancelling moves no money. */}
+          <Button
+            variant="solid"
+            className="h-[46px] max-md:h-14 max-md:rounded-2xl max-md:text-base"
+            disabled={state === 'working' || !actions}
+            onClick={confirm}
+          >
+            {state === 'working'
+              ? t('copilot.cancelling')
+              : t('copilot.confirmCancel')}
           </Button>
         </div>
       )}

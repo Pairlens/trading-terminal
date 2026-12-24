@@ -1,33 +1,49 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The install sheet for community plugins and for any plugin that brings its
+ * The install question for community plugins and for any plugin that brings its
  * own panes: what it adds, what it can see, where it can connect, and what it
- * cannot do. Shown before the plugin's code is downloaded, and again (as a
+ * cannot do. Asked before the plugin's code is downloaded, and again (as a
  * review) when an installed update asks for more than the user approved.
  *
- * `requestInstallConsent(target)` resolves to the user's answer; render
- * `dialog` once in the tree, like the full-trust consent next to it.
+ * `requestInstallConsent(target)` resolves to the user's answer. After a yes to
+ * an install the window stays and fills its button while the plugin comes in,
+ * until whoever asked calls `finishInstall`. A reason why it failed stays on
+ * screen, and the next request for the same plugin is the user pressing
+ * Install again.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Eye, Globe, LayoutPanelLeft, ShieldCheck } from 'lucide-react'
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@pairlens/ui/components/ui/alert-dialog'
-import type { ReactNode } from 'react'
+  Code2,
+  Eye,
+  Globe,
+  LayoutPanelLeft,
+  ShieldCheck,
+  X,
+} from 'lucide-react'
+import { Button } from '@pairlens/ui'
+import { AlertDialogAction } from '@pairlens/ui/components/ui/alert-dialog'
 
+import { InstallingButton } from './installing-button'
+import {
+  PluginQuestion,
+  QUESTION_ACTION,
+  QuestionAside,
+  QuestionRow,
+} from './plugin-question'
+import { usePendingQuestion } from './use-pending-question'
+import type { ReactNode } from 'react'
+import type { ThemePreviewColors } from './plugin-mark'
 import type { PluginPermissions } from '@/lib/plugins/plugin-ledger'
+import { shake } from '@/lib/motion/travel'
 
 export type InstallConsentTarget = {
+  id: string
   name: string
+  icon?: string
+  themeColors?: ThemePreviewColors
+  sourceUrl?: string
   author?: string
   /** Set for community plugins: the GitHub namespace that submitted it. */
   githubUser?: string
@@ -39,152 +55,197 @@ export type InstallConsentTarget = {
   mode: 'install' | 'review'
 }
 
-type Pending = InstallConsentTarget & { resolve: (ok: boolean) => void }
+type Phase = 'asking' | 'working' | 'done'
 
-function Section({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: typeof Globe
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <div className="flex gap-2.5">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium">{title}</p>
-        <div className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">
-          {children}
-        </div>
-      </div>
-    </div>
-  )
+/** Long enough to see the button reach its end. */
+const FILLED_MS = 200
+
+export type InstallConsent = {
+  requestInstallConsent: (target: InstallConsentTarget) => Promise<boolean>
+  /**
+   * The install that was allowed is over. Once it is `installed` this resolves
+   * with the plugin's mark, for the caller to send it on its way before the
+   * window is gone.
+   */
+  finishInstall: (
+    outcome: 'installed' | 'called-off' | { failed: string },
+  ) => Promise<HTMLElement | null>
+  dialog: ReactNode
 }
 
-export function usePluginInstallConsent(): {
-  requestInstallConsent: (target: InstallConsentTarget) => Promise<boolean>
-  dialog: ReactNode
-} {
+export function usePluginInstallConsent(): InstallConsent {
   const { t } = useTranslation()
-  const [pending, setPending] = useState<Pending | null>(null)
-  const pendingRef = useRef<Pending | null>(null)
-  pendingRef.current = pending
+  const { target, open, ask, settle, close } =
+    usePendingQuestion<InstallConsentTarget>()
+  const [phase, setPhase] = useState<Phase>('asking')
+  /** Why the last try failed, and whose try it was. */
+  const [failure, setFailure] = useState<{ id: string; why: string } | null>(
+    null,
+  )
+  const asked = useRef('')
+  const mark = useRef<HTMLSpanElement>(null)
+  const button = useRef<HTMLDivElement>(null)
 
   const requestInstallConsent = useCallback(
-    (target: InstallConsentTarget) =>
-      new Promise<boolean>((resolve) => {
-        pendingRef.current?.resolve(false)
-        setPending({ ...target, resolve })
-      }),
-    [],
-  )
-
-  const settle = useCallback((ok: boolean) => {
-    pendingRef.current?.resolve(ok)
-    pendingRef.current = null
-    setPending(null)
-  }, [])
-
-  useEffect(
-    () => () => {
-      pendingRef.current?.resolve(false)
-      pendingRef.current = null
+    (next: InstallConsentTarget) => {
+      asked.current = next.id
+      setPhase('asking')
+      return ask(next)
     },
-    [],
+    [ask],
   )
 
-  const p = pending
-  const review = p?.mode === 'review'
-  const panels = p?.permissions.panels ?? []
-  const hosts = p?.permissions.hosts ?? []
-  const seesPair = p?.permissions.context.includes('workspace:active-pair')
+  const refuse = () => {
+    // Too late to say no: it is being installed right now.
+    if (phase !== 'asking') return
+    setFailure(null)
+    settle(false)
+  }
+
+  const allow = () => {
+    const installs = target?.mode === 'install'
+    setFailure(null)
+    if (installs) setPhase('working')
+    settle(true, { keepOpen: installs })
+  }
+
+  const finishInstall = useCallback<InstallConsent['finishInstall']>(
+    async (outcome) => {
+      if (typeof outcome === 'object') {
+        setPhase('asking')
+        setFailure({ id: asked.current, why: outcome.failed })
+        shake(button.current)
+        return null
+      }
+      if (outcome === 'installed') {
+        setPhase('done')
+        await new Promise((next) => setTimeout(next, FILLED_MS))
+      }
+      close()
+      return mark.current
+    },
+    [close],
+  )
+
+  const review = target?.mode === 'review'
+  const panels = target?.permissions.panels ?? []
+  const hosts = target?.permissions.hosts ?? []
+  const seesPair = target?.permissions.context.includes('workspace:active-pair')
+  const name = target?.name ?? ''
 
   const dialog = (
-    <AlertDialog
-      open={p !== null}
-      onOpenChange={(open) => {
-        if (!open) settle(false)
-      }}
-    >
-      <AlertDialogContent className="sm:max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {review
-              ? t('pluginStore.installConsent.reviewTitle', {
-                  name: p?.name ?? '',
-                })
-              : t('pluginStore.installConsent.title', { name: p?.name ?? '' })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {review
-              ? t('pluginStore.installConsent.reviewDescription')
-              : p?.community
-                ? t('pluginStore.installConsent.community', {
-                    user: p.githubUser ?? p.author ?? '',
-                  })
-                : t('pluginStore.installConsent.publisher', {
-                    author: p?.author ?? '',
-                  })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <div className="space-y-3">
-          {panels.length > 0 && (
-            <Section
-              icon={LayoutPanelLeft}
-              title={t('pluginStore.installConsent.panes')}
-            >
-              {panels.map((id) => p?.panelLabels[id] ?? id).join(', ')}
-            </Section>
-          )}
-          {(!review || seesPair) && (
-            <Section icon={Eye} title={t('pluginStore.installConsent.sees')}>
-              {seesPair
-                ? t('pluginStore.installConsent.seesPair')
-                : t('pluginStore.installConsent.seesNothing')}
-            </Section>
-          )}
-          {(!review || hosts.length > 0) && (
-            <Section
-              icon={Globe}
-              title={t('pluginStore.installConsent.connects')}
-            >
-              {hosts.length > 0 ? (
-                <span className="font-mono text-[11.5px]">
-                  {hosts.join(', ')}
-                </span>
-              ) : (
-                t('pluginStore.installConsent.connectsNone')
-              )}
-            </Section>
-          )}
-          {/* Only the community tier is denied trading and credentials by
-              policy; another publisher's sandboxed plugin may serve them. */}
-          {p?.community && (
-            <Section
-              icon={ShieldCheck}
-              title={t('pluginStore.installConsent.cannot')}
-            >
-              {t('pluginStore.installConsent.cannotBody')}
-            </Section>
+    <PluginQuestion
+      open={open}
+      onRefuse={refuse}
+      face={target ?? undefined}
+      markRef={mark}
+      title={t(
+        review
+          ? 'pluginStore.installConsent.reviewTitle'
+          : 'pluginStore.installConsent.title',
+        { name },
+      )}
+      description={
+        review
+          ? t('pluginStore.installConsent.reviewDescription')
+          : target?.community
+            ? t('pluginStore.installConsent.community', {
+                user: target.githubUser ?? target.author ?? '',
+              })
+            : t('pluginStore.installConsent.publisher', {
+                author: target?.author ?? '',
+              })
+      }
+      error={failure?.id === target?.id ? failure?.why : null}
+      refuse={t('common.cancel')}
+      refuseDisabled={phase !== 'asking'}
+      action={
+        <div ref={button} className="flex">
+          {phase === 'asking' ? (
+            <AlertDialogAction className={QUESTION_ACTION} onClick={allow}>
+              {review
+                ? t('pluginStore.installConsent.allow')
+                : t('pluginStore.installConsent.install')}
+            </AlertDialogAction>
+          ) : (
+            <InstallingButton
+              done={phase === 'done'}
+              className={QUESTION_ACTION}
+            />
           )}
         </div>
-
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => settle(false)}>
-            {t('common.cancel')}
-          </AlertDialogCancel>
-          <AlertDialogAction onClick={() => settle(true)}>
-            {review
-              ? t('pluginStore.installConsent.allow')
-              : t('pluginStore.installConsent.install')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+      extra={
+        target?.sourceUrl ? (
+          <Button
+            variant="ghost"
+            className="h-11 rounded-xl px-3 text-[15px] text-muted-foreground"
+            nativeButton={false}
+            render={
+              <a
+                href={target.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <Code2 className="size-[17px]" aria-hidden />
+            {t('pluginStore.communityViewSource')}
+          </Button>
+        ) : null
+      }
+      aside={
+        // Only the community tier is denied trading and credentials by
+        // policy; another publisher's sandboxed plugin may serve them.
+        target?.community ? (
+          <QuestionAside
+            className="bg-solid text-solid-foreground"
+            icon={ShieldCheck}
+            title={t('pluginStore.installConsent.cannot')}
+            items={[
+              t('pluginStore.installConsent.cannotKeys'),
+              t('pluginStore.installConsent.cannotOrders'),
+              t('pluginStore.installConsent.cannotBalances'),
+              t('pluginStore.installConsent.cannotCode'),
+            ].map((text) => ({ icon: X, text }))}
+            note={t('pluginStore.installConsent.ownComponents')}
+          />
+        ) : null
+      }
+    >
+      <dl className="mt-[18px]">
+        {panels.length > 0 ? (
+          <QuestionRow
+            icon={LayoutPanelLeft}
+            label={t('pluginStore.installConsent.panes')}
+          >
+            {panels.map((id) => target?.panelLabels[id] ?? id).join(', ')}
+          </QuestionRow>
+        ) : null}
+        {!review || seesPair ? (
+          <QuestionRow icon={Eye} label={t('pluginStore.installConsent.sees')}>
+            {seesPair
+              ? t('pluginStore.installConsent.seesPair')
+              : t('pluginStore.installConsent.seesNothing')}
+          </QuestionRow>
+        ) : null}
+        {!review || hosts.length > 0 ? (
+          <QuestionRow
+            icon={Globe}
+            label={t('pluginStore.installConsent.connects')}
+          >
+            {hosts.length > 0 ? (
+              <span className="font-mono text-sm break-all">
+                {hosts.join(', ')}
+              </span>
+            ) : (
+              t('pluginStore.installConsent.connectsNone')
+            )}
+          </QuestionRow>
+        ) : null}
+      </dl>
+    </PluginQuestion>
   )
 
-  return { requestInstallConsent, dialog }
+  return { requestInstallConsent, finishInstall, dialog }
 }

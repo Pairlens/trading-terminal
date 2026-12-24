@@ -25,12 +25,19 @@ function injectStyleTag(vars: Record<string, string>, selector: string) {
  * `__root` restores on next load). The onboarding route mounts outside the
  * terminal shell and its plugin manager, and applies a theme through this
  * exact path rather than a parallel one.
+ *
+ * `trying` leaves the cache alone: a theme that is only being looked at must
+ * not be what the next load starts in.
  */
-export function applyTheme(theme: ThemeDefinition | null) {
+export function applyTheme(
+  theme: ThemeDefinition | null,
+  options?: { trying?: boolean },
+) {
   let tag = document.getElementById(STYLE_ID) as HTMLStyleElement | null
 
   if (!theme) {
     tag?.remove()
+    if (options?.trying) return
     try {
       localStorage.removeItem(CSS_CACHE_KEY)
     } catch {
@@ -49,6 +56,7 @@ export function applyTheme(theme: ThemeDefinition | null) {
   const darkCss = injectStyleTag(theme.dark, '.dark')
   const css = `${lightCss}\n${darkCss}`
   tag.textContent = css
+  if (options?.trying) return
 
   // Cache for the blocking script to restore on next page load
   try {

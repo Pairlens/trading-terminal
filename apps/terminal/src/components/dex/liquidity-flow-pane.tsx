@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Net taker flow through the selected pool, five minutes at a time.
+ * Net taker flow through the selected pool, a few minutes at a time.
  *
  * Named carefully, because the obvious reading is wrong. Neither data provider
  * has a liquidity-flow endpoint, so nothing here measures LP deposits or
@@ -13,46 +13,58 @@
  *
  * The design's version of this pane charts net liquidity added per CHAIN and
  * lists the biggest moves across all of them. Neither figure has a source: no
- * provider sells a signed liquidity delta at any grain. So the pane keeps the
- * design's two-column shape and fills it with the signed number that IS real,
- * scoped to the pool the board has selected. The bars say "net taker flow", the
- * biggest single swaps sit beside them as evidence, and nothing on this pane
- * claims to know about liquidity being added or pulled.
+ * provider sells a signed liquidity delta at any grain. So the pane draws the
+ * signed number that IS real, scoped to the pool the board has selected, and
+ * nothing on it claims to know about liquidity being added or pulled.
+ *
+ * The biggest single swaps are the evidence behind the bars. They sit beside
+ * the chart in a wide pane and under it in a tall one; on the Discovery board
+ * it is neither, and the pool detail next to it lists the same swaps.
  */
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownRight, ArrowUpRight, Waves } from 'lucide-react'
+import { Waves } from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 import type { PoolTrade } from '@pairlens/shared/instrument-types'
 
-import { PaneEmpty } from '@/components/panes/pane-primitives'
-import { DexPaneHeader } from '@/components/dex/dex-pane-primitives'
+import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { LiquidityFlowSkeleton } from '@/components/dex/dex-skeletons'
 import {
   DISCOVERY_POOL_LISTING,
   usePoolListing,
   usePoolTrades,
 } from '@/hooks/use-pool-stats'
+import { useRoom } from '@/hooks/use-room'
 import { useDexDiscoveryStore } from '@/lib/dex/discovery-store'
-import { bucketNetFlow, peakAbsNet, truncateAddress } from '@/lib/dex/pool-math'
+import { clockTime } from '@/lib/dex/clock'
+import {
+  bucketNetFlow,
+  flowScale,
+  flowWindowMinutes,
+  peakAbsNet,
+  sumFlowSince,
+  truncateAddress,
+} from '@/lib/dex/pool-math'
 import { formatCompactUsd } from '@/lib/format-price'
 import { poolPairKey } from '@/lib/dex/pool-pair'
 
-/** Five-minute buckets over the last hour: twelve bars, one screen wide. */
-const BUCKET_MS = 5 * 60_000
-const BUCKET_COUNT = 12
-/** Largest swaps listed beside the bars. */
-const TOP_SWAPS = 4
-/** Every third bar gets a clock label. Twelve of them would be a smear. */
-const AXIS_LABEL_EVERY = 3
+/** Largest swaps listed beside or under the bars. */
+const TOP_SWAPS = 6
+/** Every fourth bar gets a clock label. One under each would be a smear. */
+const AXIS_LABEL_EVERY = 4
+const HOUR_MS = 60 * 60_000
+/** The chart keeps this much for itself before anything else gets a place. */
+const ROOM_FOR_SWAPS = { height: 340 }
+const ROOM_FOR_NOTE = { height: 170 }
 
 /** Wallets are truncated hard here: the column is a quarter of a docked pane. */
 const WALLET_LEAD = 4
 const WALLET_TAIL = 4
 
 export function LiquidityFlowPane() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const pool = useDexDiscoveryStore((s) => s.selectedPool)
   const chain = useDexDiscoveryStore((s) => s.chain)
 
@@ -70,16 +82,23 @@ export function LiquidityFlowPane() {
     { enabled: Boolean(pool), poolAddress: pool?.address },
   )
 
-  const buckets = useMemo(
-    () => bucketNetFlow(trades, BUCKET_MS, BUCKET_COUNT, Date.now()),
-    [trades],
-  )
+  const { buckets, scale, minutes, netTotal } = useMemo(() => {
+    const now = Date.now()
+    const fit = flowScale(trades, now)
+    const { buyUsd, sellUsd } = sumFlowSince(trades, now - HOUR_MS)
+    return {
+      scale: fit,
+      buckets: bucketNetFlow(trades, fit.bucketMs, fit.bucketCount, now),
+      minutes: flowWindowMinutes(fit),
+      netTotal: buyUsd - sellUsd,
+    }
+  }, [trades])
   const peak = peakAbsNet(buckets)
-
-  const netTotal = useMemo(
-    () => buckets.reduce((sum, bucket) => sum + bucket.netUsd, 0),
-    [buckets],
-  )
+  const step = new Intl.NumberFormat(i18n.language, {
+    style: 'unit',
+    unit: scale.bucketMs < 60_000 ? 'second' : 'minute',
+    unitDisplay: 'long',
+  }).format(scale.bucketMs / (scale.bucketMs < 60_000 ? 1000 : 60_000))
 
   const biggest = useMemo(
     () =>
@@ -88,6 +107,16 @@ export function LiquidityFlowPane() {
         .sort((a, b) => b.amountUsd - a.amountUsd)
         .slice(0, TOP_SWAPS),
     [trades],
+  )
+
+  const [tallRef, tall] = useRoom(ROOM_FOR_SWAPS)
+  const [noteRef, note] = useRoom(ROOM_FOR_NOTE)
+  const measure = useCallback(
+    (el: HTMLElement | null) => {
+      tallRef(el)
+      noteRef(el)
+    },
+    [tallRef, noteRef],
   )
 
   if (!pool) {
@@ -120,26 +149,28 @@ export function LiquidityFlowPane() {
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col" ref={measure}>
       {/* Which pool, and the hour's signed total. Both belong beside the pane's
-          name rather than in a strip of their own, and the venue that used to
-          sit here is on the detail pane a click away. */}
-      <DexPaneHeader
-        subtitle={
+          name rather than in a strip of their own. */}
+      <PaneHeaderMetric>
+        {pool.name}
+        {trades.length > 0 ? (
           <>
-            {pool.name}
-            {trades.length > 0 ? (
-              <span
-                className={cn('ml-2', netTotal >= 0 ? 'text-up' : 'text-down')}
-              >
-                {t('liquidityFlow.netHour', {
-                  value: `${netTotal >= 0 ? '+' : '-'}${formatCompactUsd(Math.abs(netTotal))}`,
-                })}
-              </span>
-            ) : null}
+            <b
+              className={cn(
+                'mr-1.5 ml-3 font-display text-[15px] font-semibold tracking-[-0.02em]',
+                netTotal >= 0 ? 'text-up' : 'text-down',
+              )}
+            >
+              {netTotal >= 0 ? '+' : '-'}
+              {formatCompactUsd(Math.abs(netTotal))}
+            </b>
+            {minutes === 60
+              ? t('liquidityFlow.lastHour')
+              : t('liquidityFlow.lastMinutes', { count: minutes })}
           </>
-        }
-      />
+        ) : null}
+      </PaneHeaderMetric>
 
       {trades.length === 0 && !error && (isLoading || retrying) ? (
         <LiquidityFlowSkeleton poolName={pool.name} />
@@ -173,75 +204,67 @@ export function LiquidityFlowPane() {
           }
         />
       ) : (
-        <div className="flex min-h-0 flex-1 gap-4 py-2">
-          <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-x-5 gap-y-3 @min-[900px]/pane:flex-row">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {/* Bars grow from a shared midline so a sell-heavy bucket reads as
                 below zero rather than as a shorter buy. */}
-            <div className="flex min-h-0 flex-1 items-stretch gap-1">
-              {buckets.map((bucket) => {
-                const fraction = peak > 0 ? Math.abs(bucket.netUsd) / peak : 0
-                const up = bucket.netUsd >= 0
-                return (
-                  <div
-                    key={bucket.ts}
-                    className="flex min-w-0 flex-1 flex-col justify-center"
-                    title={t('liquidityFlow.bucketTooltip', {
-                      buy: formatCompactUsd(bucket.buyUsd),
-                      sell: formatCompactUsd(bucket.sellUsd),
-                    })}
-                  >
-                    <div className="flex h-1/2 items-end">
-                      {up ? (
-                        <span
-                          className="w-full rounded-t-sm bg-up"
-                          style={{ height: `${Math.max(fraction * 100, 2)}%` }}
-                        />
-                      ) : null}
-                    </div>
-                    <div className="h-px w-full bg-border" />
-                    <div className="flex h-1/2 items-start">
-                      {up ? null : (
-                        <span
-                          className="w-full rounded-b-sm bg-down"
-                          style={{ height: `${Math.max(fraction * 100, 2)}%` }}
-                        />
-                      )}
-                    </div>
-                  </div>
-                )
+            <div
+              aria-label={t('liquidityFlow.chartLabel', {
+                from: clockTime(buckets[0].ts),
+                to: clockTime(buckets[buckets.length - 1].ts + scale.bucketMs),
               })}
+              className="relative flex min-h-0 flex-1 items-stretch gap-[0.8%] before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-border"
+              role="img"
+            >
+              {buckets.map((bucket) => (
+                <FlowBar
+                  fraction={peak > 0 ? Math.abs(bucket.netUsd) / peak : 0}
+                  key={bucket.ts}
+                  title={t('liquidityFlow.bucketTooltip', {
+                    buy: formatCompactUsd(bucket.buyUsd),
+                    sell: formatCompactUsd(bucket.sellUsd),
+                  })}
+                  up={bucket.netUsd >= 0}
+                />
+              ))}
             </div>
 
             {/* A bucket chart with no clock under it reads as "recently" and
-                nothing more. Every third bar carries the time so the hour has
-                a scale without the labels colliding. */}
-            <div className="mt-1 flex gap-1">
+                nothing more. */}
+            <div className="mt-1.5 flex h-3 gap-[0.8%]">
               {buckets.map((bucket, index) => (
                 <span
+                  className="flex min-w-0 flex-1 justify-center font-mono text-[11px] leading-3 whitespace-nowrap text-muted-foreground"
                   key={bucket.ts}
-                  className="min-w-0 flex-1 truncate text-center text-[9px] text-muted-foreground [font-variant-numeric:tabular-nums]"
                 >
-                  {index % AXIS_LABEL_EVERY === 0 ? clockLabel(bucket.ts) : ''}
+                  {index % AXIS_LABEL_EVERY === 1
+                    ? clockTime(bucket.ts, scale.bucketMs < 60_000)
+                    : ''}
                 </span>
               ))}
             </div>
 
-            <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
-              {t('liquidityFlow.axisNote')}
-            </p>
+            {note ? (
+              <p className={cn(PANE_FOOTNOTE, 'mt-2 truncate')}>
+                {t('liquidityFlow.axisNote', { step })}
+              </p>
+            ) : null}
           </div>
 
-          {/* The board's own hairline, not a border: the chart and the swap
-              list are two datasets and the cut has to be visible. */}
-          <div className="w-px shrink-0 self-stretch bg-(--pane-rule)" />
-
-          <div className="flex w-[42%] min-w-0 shrink-0 flex-col gap-2">
-            <p className="text-[10px] text-muted-foreground">
+          <div
+            className={cn(
+              'min-w-0 shrink-0 @min-[900px]/pane:block @min-[900px]/pane:w-[280px]',
+              !tall && 'hidden',
+            )}
+          >
+            <p className="mb-1 text-[12.5px] font-medium">
               {t('liquidityFlow.biggestLabel')}
             </p>
-            {biggest.map((trade) => (
-              <BiggestSwapRow key={trade.id} trade={trade} />
-            ))}
+            <div className="grid gap-x-6 @min-[520px]/pane:grid-cols-2 @min-[900px]/pane:grid-cols-1">
+              {biggest.map((trade) => (
+                <BiggestSwapRow key={trade.id} trade={trade} />
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -249,40 +272,45 @@ export function LiquidityFlowPane() {
   )
 }
 
-/** `14:35`, in the reader's own locale and clock convention. */
-function clockLabel(ts: number): string {
-  return new Date(ts).toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+/** One five-minute bucket, above the line or under it. */
+function FlowBar({
+  fraction,
+  up,
+  title,
+}: {
+  fraction: number
+  up: boolean
+  title: string
+}) {
+  return (
+    <span className="group/bar relative min-w-0 flex-1" title={title}>
+      {fraction > 0 ? (
+        <span
+          className={cn(
+            'absolute inset-x-0 rounded-[3px] transition-[height] duration-500 ease-out group-hover/bar:brightness-110 motion-reduce:transition-none',
+            up ? 'bottom-1/2 bg-up' : 'top-1/2 bg-down',
+          )}
+          style={{ height: `max(2px, ${(fraction * 50).toFixed(1)}%)` }}
+        />
+      ) : null}
+    </span>
+  )
 }
 
 function BiggestSwapRow({ trade }: { trade: PoolTrade }) {
+  const { t } = useTranslation()
   const buy = trade.side === 'buy'
-  const Arrow = buy ? ArrowUpRight : ArrowDownRight
-  // Truncated at both ends, and only ever a raw address. A swap feed publishes
-  // a signer, not a name, and the row printing a full 44-character mint into a
-  // quarter-pane column was clipping it mid-string with no ellipsis to say so.
+  // Truncated at both ends, and only ever a raw address: a swap feed publishes
+  // a signer, not a name.
   const wallet = truncateAddress(trade.wallet, WALLET_LEAD, WALLET_TAIL)
 
   return (
-    <div className="flex items-center gap-2 text-xs">
-      <Arrow
-        className={cn('size-3 shrink-0', buy ? 'text-up' : 'text-down')}
-        aria-hidden="true"
-      />
-      <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
-        {wallet || '—'}
+    <div className="grid h-[27px] grid-cols-[2.75rem_1fr_auto] items-center gap-2 font-mono text-[12.5px] tabular-nums">
+      <span className={cn('font-semibold', buy ? 'text-up' : 'text-down')}>
+        {buy ? t('onchainTrades.buy') : t('onchainTrades.sell')}
       </span>
-      <span
-        className={cn(
-          'shrink-0 font-mono text-[11px] [font-variant-numeric:tabular-nums]',
-          buy ? 'text-up' : 'text-down',
-        )}
-      >
-        {buy ? '+' : '-'}
-        {formatCompactUsd(trade.amountUsd)}
-      </span>
+      <span className="truncate">{formatCompactUsd(trade.amountUsd)}</span>
+      <span className="text-muted-foreground">{wallet || '—'}</span>
     </div>
   )
 }

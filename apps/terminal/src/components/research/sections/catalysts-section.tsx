@@ -44,7 +44,7 @@ export function CatalystsSection({
     <div>
       <h3
         id={section.slug}
-        className="mb-3 flex items-center gap-1.5 scroll-mt-4 border-l-2 border-primary pl-2.5 text-[13px] font-bold uppercase tracking-wider text-primary"
+        className="mb-3 flex items-center gap-1.5 scroll-mt-4 border-l-2 border-primary pl-2.5 text-[13px] font-bold text-primary"
       >
         <Newspaper className="size-3.5" />
         {section.heading}

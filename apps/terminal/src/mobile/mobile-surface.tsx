@@ -1,19 +1,20 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The mobile terminal, assembled: context bar, chart floor, one docked panel,
- * the overlay stack, and the tab bar.
+ * The phone, assembled: the row on top, the price, the chart, one sheet for
+ * Watchlist and Trade, a page for Discover, the assistant's own room, and the
+ * five tabs. Full screens stack on top of all of it.
  *
- * Layout is absolute rather than flow because the chart is the floor and
- * everything else is a layer over it — the chart must keep its size while a
- * sheet slides across two thirds of it. Every offset resolves from the four
- * variables in `mobile.css`; no literal 402 × 874 measurement appears here.
+ * The chart is the floor and never goes away, so everything else is a layer
+ * over it with a place of its own in `stage/stage.css`. What happens between
+ * two places is in `stage/stage-moves.ts`.
  *
- * Panels are code-split through `lazyChunk` (never bare `React.lazy` — see
- * lib/lazy-chunk) and unmount when their tab is not active. The Trade draft
- * survives that because it lives in a store, not in the sheet.
+ * A panel is mounted once and kept. Out of sight it sits in a hidden
+ * `<Activity>`: its place in the list and what you typed stay, its
+ * subscriptions stop.
  */
 import {
+  Activity,
   Suspense,
   memo,
   useCallback,
@@ -26,27 +27,25 @@ import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
-  openPanelFor,
   useMobileActions,
   useMobileFocus,
   useMobileNav,
 } from './mobile-focus-context'
 import { useMobileRouteSync } from './use-mobile-route-sync'
-import {
-  EXPANDED_BAND,
-  SHEET_BAND,
-  TRADE_EXPANDED_BAND,
-} from './lib/mobile-geometry'
 import { litTab } from './lib/overlay-tabs'
-import { planPanelSwap } from './lib/panel-swap'
-import { useChartPaint } from './lib/chart-paint'
 import { ContextBar } from './primitives/context-bar'
-import { MobileSheet } from './primitives/mobile-sheet'
 import { MobileTabBar } from './primitives/mobile-tab-bar'
 import { MobileChartSurface } from './chart/mobile-chart-surface'
 import { MobileChartService } from './chart/mobile-chart-service'
+import { PaneScrollContext } from './stage/pane-scroll'
+import { listenForPull } from './stage/sheet-pull'
+import { StageRoot } from './stage/stage-root'
+import { groundTab, isLayer, sheetTab, useStage } from './stage/use-stage'
+import { useOrderDraftStore } from './lib/order-draft-store'
+import type { ComponentType, LazyExoticComponent, ReactNode } from 'react'
 import type { MobileOverlay, MobileTab } from './mobile-focus-context'
-import type { ComponentType, LazyExoticComponent } from 'react'
+import type { StageMoves } from './stage/stage-moves'
+import type { ChartToolSheetView } from './chart/chart-tool-sheet'
 import { importChunk, lazyChunk } from '@/lib/lazy-chunk'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 
@@ -56,73 +55,29 @@ type PanelTab = Exclude<MobileTab, 'chart'>
  * The panel modules, as bare factories.
  *
  * They are named rather than inlined into `lazyChunk` so the SAME specifier
- * can be warmed ahead of time (see `usePanelPrefetch`): `lazyChunk` wraps an
+ * can be warmed ahead of time (see `useWarmPanels`): `lazyChunk` wraps an
  * import, it does not expose it, and re-importing the identical specifier hits
  * the module cache instead of fetching twice. A cache-busted variant would
- * fork the module graph — the repo has paid for that lesson once already.
+ * fork the module graph.
  */
-const importWatchlistPanel = () => import('./panels/watchlist-panel')
-const importTradePanel = () => import('./panels/trade-panel')
-const importCopilotPanel = () => import('./panels/copilot-panel')
-const importDiscoverPanel = () => import('./panels/discover-panel')
-
-/**
- * The panel slot. Each module's DEFAULT export is the contract, and each file
- * is owned by another workstream — replacing a file's contents is the whole
- * integration, no edit here required.
- */
-const PANELS: Record<PanelTab, LazyExoticComponent<ComponentType>> = {
-  watchlist: lazyChunk(importWatchlistPanel),
-  trade: lazyChunk(importTradePanel),
-  copilot: lazyChunk(importCopilotPanel),
-  discover: lazyChunk(importDiscoverPanel),
-}
-
-/**
- * Sheet geometry and chart treatment per panel — one table, not per-panel CSS.
- *
- * `expandedBand` is the only entry that is not the same for everyone: the
- * expanded snap now stops a hairline under the chart top, because the price
- * readout and the timeframe chip fade out on the way up and stop needing a row
- * of their own. Trade is the exception — the draggable limit line's grab strip
- * has to stay whole, and that costs 44px of chart (see mobile-geometry.ts).
- */
-const PANEL_CHROME: Record<
+const PANEL_IMPORTS: Record<
   PanelTab,
-  {
-    band: number
-    expandedBand: number
-    chartOpacity: number
-    variant: 'default' | 'copilot'
-  }
+  () => Promise<{ default: ComponentType }>
 > = {
-  watchlist: {
-    band: SHEET_BAND.watchlist,
-    expandedBand: EXPANDED_BAND,
-    chartOpacity: 0.7,
-    variant: 'default',
-  },
-  trade: {
-    band: SHEET_BAND.trade,
-    expandedBand: TRADE_EXPANDED_BAND,
-    chartOpacity: 1,
-    variant: 'default',
-  },
-  copilot: {
-    band: SHEET_BAND.copilot,
-    expandedBand: EXPANDED_BAND,
-    chartOpacity: 1,
-    variant: 'copilot',
-  },
-  discover: {
-    band: SHEET_BAND.discover,
-    expandedBand: EXPANDED_BAND,
-    chartOpacity: 0.7,
-    variant: 'default',
-  },
+  watchlist: () => import('./panels/watchlist-panel'),
+  trade: () => import('./panels/trade-panel'),
+  copilot: () => import('./panels/copilot-panel'),
+  discover: () => import('./panels/discover-panel'),
 }
 
-/** Static keys — the i18n audit cannot follow a template literal. */
+const PANELS: Record<PanelTab, LazyExoticComponent<ComponentType>> = {
+  watchlist: lazyChunk(PANEL_IMPORTS.watchlist),
+  trade: lazyChunk(PANEL_IMPORTS.trade),
+  copilot: lazyChunk(PANEL_IMPORTS.copilot),
+  discover: lazyChunk(PANEL_IMPORTS.discover),
+}
+
+/** Static keys: the i18n audit cannot follow a template literal. */
 const PANEL_LABEL_KEY: Record<PanelTab, string> = {
   watchlist: 'mobile.shell.tabs.watchlist',
   trade: 'mobile.shell.tabs.trade',
@@ -133,8 +88,7 @@ const PANEL_LABEL_KEY: Record<PanelTab, string> = {
 /**
  * Overlay screens, one module per overlay kind. Each module's DEFAULT export
  * is the contract — `{ overlay, onClose }`, with the screen owning its own
- * frame (FullScreenOverlay or a full-height MobileSheet). Each file is owned
- * by one workstream; replacing a file's contents is the whole integration.
+ * frame (`FullScreenOverlay` or `PickerSheet`).
  */
 const importOrderbookScreen = () => import('./screens/orderbook-screen')
 const importPairPickerScreen = () => import('./screens/pair-picker-screen')
@@ -168,35 +122,35 @@ const AccountDetailScreen = lazyChunk(importAccountDetailScreen)
 const FearGreedScreen = lazyChunk(importFearGreedScreen)
 const PnlScreen = lazyChunk(importPnlScreen)
 
-/** Chart-band extras, owned by WS-D (toolbar, timeframe) and WS-C (limit line). */
-const importTimeframePopover = () => import('./chart/timeframe-popover')
-const importDrawingToolbar = () => import('./chart/drawing-toolbar')
+/** What stands on the chart itself. */
+const importChartTools = () => import('./chart/drawing-toolbar')
+const importChartToolSheet = () => import('./chart/chart-tool-sheet')
 const importLimitLine = () => import('./chart/limit-line-overlay')
 
-const TimeframePopoverChip = lazyChunk(importTimeframePopover)
-const MobileDrawingToolbar = lazyChunk(importDrawingToolbar)
+const ChartTools = lazyChunk(importChartTools)
+const ChartToolSheet = lazyChunk(importChartToolSheet)
 const LimitLineOverlay = lazyChunk(importLimitLine)
 
 /**
- * Everything a tap can reach without a network round trip, warmed once the
- * first screen is idle.
- *
- * A tab switch that stops on a Suspense spinner is the single loudest "this
- * is a page navigation" signal the shell can send, and it is entirely
- * avoidable: the four panel chunks together are small next to the chart engine
- * that has already loaded by the time this runs. Order is by likelihood of
- * being tapped, and they are awaited one at a time so the warm-up never
+ * Everything a tap can reach, fetched once the first screen is idle, in the
+ * order it is likely to be tapped. One at a time, so the warm-up never
  * competes with the market sockets for the connection.
+ *
+ * A panel is also rendered out of sight as soon as it is here, so its first
+ * opening is as quick as its tenth. The event screens are in the list on every
+ * build: reading the plugin ledger here would put a gate in the one place that
+ * must not care what is installed.
  */
-const PREFETCH: Array<() => Promise<unknown>> = [
-  importWatchlistPanel,
-  importTradePanel,
-  importDiscoverPanel,
-  importCopilotPanel,
-  importTimeframePopover,
-  importDrawingToolbar,
+const PANELS_BY_USE: Array<PanelTab> = [
+  'watchlist',
+  'trade',
+  'discover',
+  'copilot',
+]
+const SCREENS_BY_USE: Array<() => Promise<unknown>> = [
+  importChartTools,
+  importChartToolSheet,
   importLimitLine,
-  // Overlay screens after the panels: same reasoning, one tier less likely.
   importPairPickerScreen,
   importSettingsScreen,
   importVenuePickerScreen,
@@ -205,19 +159,9 @@ const PREFETCH: Array<() => Promise<unknown>> = [
   importNewsReaderSheet,
   importConnectAccountSheet,
   importAccountDetailScreen,
-  // Last tier: each is one tap deep from a Discover card or section, and none
-  // is on the path to a trade. The events board is warmed unconditionally
-  // rather than behind the venue check — the chunk is small, and reading the
-  // plugin ledger from a prefetch list would put a gate in the one place that
-  // must not care what is installed.
   importFearGreedScreen,
   importPnlScreen,
   importEventsScreen,
-  // Both are one tap from a prediction CHART now (the event strip), not only
-  // from a Discover card, so they are warmed for the same reason the panels
-  // are. Same unconditional treatment as the events board above: reading the
-  // plugin ledger from a prefetch list would put a gate in the one place that
-  // must not care what is installed.
   importPredictionEventScreen,
   importOutcomeLadderScreen,
 ]
@@ -236,15 +180,25 @@ function onIdle(run: () => void): () => void {
   return () => window.clearTimeout(timer)
 }
 
-function usePanelPrefetch(): void {
+const pause = () => new Promise<void>((done) => onIdle(done))
+
+/** Fetch everything while nothing else is going on; the panels that are in. */
+function useWarmPanels(): ReadonlySet<PanelTab> {
+  const [warm, setWarm] = useState<ReadonlySet<PanelTab>>(new Set())
   useEffect(() => {
     let cancelled = false
     const cancelIdle = onIdle(() => {
       void (async () => {
-        for (const load of PREFETCH) {
+        for (const tab of PANELS_BY_USE) {
+          // A warm-up that fails is nobody's problem: the real import tries
+          // again, and recovers, when the tab is tapped.
+          const loaded = await importChunk(PANEL_IMPORTS[tab]).catch(() => null)
           if (cancelled) return
-          // A warm-up that fails is not an error the user should ever see;
-          // the real import will retry (and recover) when the tab is tapped.
+          if (loaded) setWarm((now) => new Set(now).add(tab))
+          await pause()
+        }
+        for (const load of SCREENS_BY_USE) {
+          if (cancelled) return
           await importChunk(load).catch(() => undefined)
         }
       })()
@@ -254,88 +208,22 @@ function usePanelPrefetch(): void {
       cancelIdle()
     }
   }, [])
-}
-
-/**
- * Which panel the sheet is SHOWING, which is not always the one the tab bar
- * points at: the outgoing panel is held while it fades, and held again while
- * the sheet slides off screen. See lib/panel-swap.ts for the rule.
- *
- * Every adoption goes through `startTransition`, and that is what actually
- * removes the spinner. Warming the module is only half the job: a
- * `React.lazy` payload is still "uninitialized" until its component is
- * rendered for the first time, so the first render of a warm chunk suspends
- * anyway — and React then holds the fallback on screen for its
- * just-noticeable-difference window, measured here at ~300ms. Inside a
- * transition React keeps the CURRENT children instead of showing a fallback,
- * so the panel simply arrives (next frame, because the module is already
- * warm). `isPending` keeps the content faded for however long that takes, so
- * a cold tap on a slow connection reads as a beat rather than a spinner.
- */
-function usePanelSwap(requested: PanelTab | null): {
-  shown: PanelTab | null
-  leaving: boolean
-} {
-  const [shown, setShown] = useState<PanelTab | null>(requested)
-  const [fadingOut, setFadingOut] = useState(false)
-  const [isPending, startTransition] = useTransition()
-  // The INTENDED panel, which leads `shown` while a transition is in flight.
-  // Planning against the rendered value would re-plan a swap already underway.
-  const shownRef = useRef<PanelTab | null>(requested)
-
-  const adopt = useCallback(
-    (panel: PanelTab | null) => {
-      shownRef.current = panel
-      startTransition(() => setShown(panel))
-    },
-    [startTransition],
-  )
-
-  useEffect(() => {
-    const command = planPanelSwap(shownRef.current, requested)
-    if (command.kind === 'none') {
-      setFadingOut(false)
-      return
-    }
-    if (command.kind === 'show') {
-      setFadingOut(false)
-      adopt(command.panel)
-      return
-    }
-    if (command.kind === 'fadeThenShow') {
-      setFadingOut(true)
-      const timer = window.setTimeout(() => {
-        setFadingOut(false)
-        adopt(command.panel)
-      }, command.delay)
-      return () => window.clearTimeout(timer)
-    }
-    // clearAfter: the sheet is on its way out; keep the content until it is.
-    // The reset matters when a dismiss interrupts a panel→panel fade: without
-    // it `fadingOut` stays latched and the sheet slides away as an empty box —
-    // the exact defect SHEET_EXIT_MS exists to prevent. On a normal close the
-    // flag is already false and React bails out of the identical state.
-    setFadingOut(false)
-    const timer = window.setTimeout(() => adopt(null), command.delay)
-    return () => window.clearTimeout(timer)
-  }, [requested, adopt])
-
-  return { shown, leaving: fadingOut || isPending }
+  return warm
 }
 
 /**
  * Which overlay is MOUNTED, which trails the stack top by one transition.
  *
- * Same contract `usePanelSwap` gives the sheet, for the same reason: a lazy
- * payload stays uninitialized until first render even when the chunk is warm,
+ * A lazy payload stays uninitialized until first render even when the chunk is warm,
  * so a plain conditional mount suspends and flashes the full-screen spinner.
  * Adopting inside `startTransition` against an ALREADY-mounted boundary makes
  * React hold the current frame until the screen is ready instead — which is
  * also why `OverlayHost` must not carry its own inner `Suspense`: a boundary
  * that mounts during the transition is allowed to show its fallback.
  *
- * Closing is synchronous: unmounting cannot suspend, and the tap must feel
- * immediate.
+ * Closing keeps the screen for the moment it takes to fade, whatever closed
+ * it: the tab or the chart underneath has already changed by then. A sheet
+ * with an exit of its own, or a screen that has just played it, goes at once.
  */
 function useOverlayAdoption(
   top: MobileOverlay | undefined,
@@ -343,48 +231,130 @@ function useOverlayAdoption(
   const [shown, setShown] = useState<MobileOverlay | null>(null)
   const [, startTransition] = useTransition()
   useEffect(() => {
-    if (!top) {
+    if (top) {
+      // The same kind of screen again, caught on its way out.
+      setPhase('exit', 'open')
+      startTransition(() => setShown(top))
+      return
+    }
+    if (!setPhase('open', 'exit')) {
       setShown(null)
       return
     }
-    startTransition(() => setShown(top))
+    const timer = window.setTimeout(() => setShown(null), 150)
+    return () => window.clearTimeout(timer)
   }, [top, startTransition])
   return shown
+}
+
+/** All of them: a section of Settings lies over its list. */
+function setPhase(from: 'open' | 'exit', to: 'open' | 'exit'): boolean {
+  const screens = document.querySelectorAll(
+    `.pl-overlay[data-pl-overlay='${from}']`,
+  )
+  for (const screen of screens) screen.setAttribute('data-pl-overlay', to)
+  return screens.length > 0
+}
+
+/** One of the four panels, on stage or waiting behind it. */
+function StagePanel({
+  tab,
+  shown,
+  leaving,
+  warm,
+  children,
+}: {
+  tab: PanelTab
+  shown: boolean
+  leaving: boolean
+  warm: boolean
+  /** Its place on the stage. */
+  children: (panel: ReactNode) => ReactNode
+}) {
+  const [opened, setOpened] = useState(shown)
+  if (shown && !opened) setOpened(true)
+  if (!opened && !warm) return null
+  const Panel = PANELS[tab]
+  return (
+    <Activity mode={shown || leaving ? 'visible' : 'hidden'}>
+      {children(
+        <Suspense fallback={<PanelWait />}>
+          <Panel />
+        </Suspense>,
+      )}
+    </Activity>
+  )
+}
+
+/** The scroller of a sheet's panel, and the panel in it. */
+function DeskPane({
+  tab,
+  leaving,
+  children,
+}: {
+  tab: 'watchlist' | 'trade'
+  leaving: boolean
+  children: ReactNode
+}) {
+  const { t } = useTranslation()
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  return (
+    <section
+      aria-label={t(PANEL_LABEL_KEY[tab])}
+      className="pl-pane"
+      data-stage-pane={tab}
+      inert={leaving || undefined}
+    >
+      <div className="pl-pane-scroll" ref={scrollRef}>
+        <PaneScrollContext value={scrollRef}>{children}</PaneScrollContext>
+      </div>
+    </section>
+  )
 }
 
 export function MobileSurface() {
   const { t } = useTranslation()
   useMobileRouteSync()
-  usePanelPrefetch()
+  const warm = useWarmPanels()
 
   const { activeTab, overlays } = useMobileNav()
   const { focusedVenue } = useMobileFocus()
   const { selectTab, dismissPanel, pushOverlay, closeOverlay } =
     useMobileActions()
   const { markets } = useAvailableMarkets()
-  // The chart's own background and HUD ink, published as custom properties for
-  // the three pieces of chrome that sit ON the plot (see lib/chart-paint.ts).
-  // Theme-rate, not tick-rate.
-  const chartPaint = useChartPaint()
 
-  // The sheet owns its snap; this mirrors it for the two things ABOVE the
-  // sheet that have to react to it — the price readout's scale and the scrim's
-  // height. A drag, not a tick, so it is off the per-tick path entirely.
-  const [sheetExpanded, setSheetExpanded] = useState(false)
+  const { stage, played } = useStage(activeTab)
+  const movesRef = useRef<StageMoves | null>(null)
+  const deskRef = useRef<HTMLDivElement | null>(null)
 
-  const openPanel = openPanelFor(activeTab)
-  // The sheet's own idea of what it holds — it lags `openPanel` through the
-  // fade and through vaul's exit, which is what keeps the chrome still.
-  const { shown, leaving } = usePanelSwap(openPanel)
-  const Panel = shown ? PANELS[shown] : null
-  // Geometry follows the REQUEST (the sheet starts travelling the instant the
-  // tab changes) and falls back to the outgoing panel while it slides away, so
-  // a closing sheet never re-aims at a height nobody asked for.
-  const chrome = openPanel
-    ? PANEL_CHROME[openPanel]
-    : shown
-      ? PANEL_CHROME[shown]
-      : null
+  const ground = groundTab(stage)
+  const desk = sheetTab(ground) ?? sheetTab(stage.from)
+  const covered = isLayer(stage.tab) && stage.from === null
+
+  // An order with a price of its own is set on the chart, so a strip of it
+  // stays in view above the ticket.
+  const orderType = useOrderDraftStore((s) => s.orderType)
+  const ticketOpened = useOrderDraftStore((s) => s.ticketOpened)
+  const tradeReady = useOrderDraftStore((s) => s.tradeReady)
+  const priced = orderType !== 'market' && ticketOpened && tradeReady
+  const strip = ground === 'trade' && priced
+
+  // Drawing tools and indicators open over the chart, and belong to it.
+  const [toolSheet, setToolSheet] = useState<ChartToolSheetView | null>(null)
+  if (toolSheet !== null && activeTab !== 'chart') setToolSheet(null)
+  const [toolsOpened, setToolsOpened] = useState(false)
+  if (toolSheet !== null && !toolsOpened) setToolsOpened(true)
+  const closeTools = useCallback(() => setToolSheet(null), [])
+  // The settings of one indicator hang from its name on the chart.
+  const [setupId, setSetupId] = useState<string | null>(null)
+  if (setupId !== null && activeTab !== 'chart') setSetupId(null)
+
+  // The price stays big until a list has covered it.
+  const small =
+    ground === 'trade' ||
+    (ground === 'watchlist' && stage.from !== 'chart') ||
+    (ground === 'chart' && toolSheet !== null)
+
   const venueLabel =
     markets.find((m) => m.value === focusedVenue)?.label ??
     focusedVenue.toUpperCase()
@@ -405,12 +375,30 @@ export function MobileSurface() {
     [pushOverlay],
   )
 
-  const handleSheetOpenChange = useCallback(
-    (open: boolean) => {
-      if (!open) dismissPanel()
-    },
-    [dismissPanel],
-  )
+  // Pull the sheet down to get back to the chart. Beside the ticket the price
+  // grows with it, because that is where it is going.
+  const onSheet = sheetTab(activeTab)
+  useEffect(() => {
+    const sheet = deskRef.current
+    if (!sheet || !onSheet) return
+    return listenForPull(sheet, {
+      onStart: () => movesRef.current?.stop(),
+      onPull: (by) => movesRef.current?.pull(by, onSheet === 'trade'),
+      onEnd: (by, gone) => {
+        if (gone) dismissPanel()
+        else movesRef.current?.settle(by)
+      },
+    })
+  }, [onSheet, dismissPanel])
+
+  /** The tab you are on, pressed again: back to the top of it. */
+  const backToTop = useCallback((tab: MobileTab) => {
+    document
+      .querySelector(
+        `[data-stage-pane="${tab}"] .pl-pane-scroll, [data-layer="${tab}"] .pl-pane-scroll`,
+      )
+      ?.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   // Only the top of the stack is on screen. It IS a stack because
   // Settings → Add account → Connect and Trade → Connect → back both need one.
@@ -419,63 +407,78 @@ export function MobileSurface() {
 
   // Identity-addressed, and memoized on the SHOWN overlay: the screen's owed
   // close (deferred 500ms by `useSheetExit`) must remove the entry it was
-  // showing, not whatever is on top when the timer fires — a picker's exit is
-  // long enough for the user to have opened something else. Keying on
-  // `shownOverlay` also keeps `OverlayHost`'s memo effective: an inline arrow
-  // would hand it a fresh identity every time `sheetExpanded` settles.
+  // showing, not whatever is on top when the timer fires. A picker's exit is
+  // long enough for the user to have opened something else.
   const closeShown = useCallback(() => {
     if (shownOverlay) closeOverlay(shownOverlay)
   }, [closeOverlay, shownOverlay])
 
+  const layer = (tab: 'copilot' | 'discover', panel: ReactNode) => (
+    <section
+      aria-label={t(PANEL_LABEL_KEY[tab])}
+      className="pl-layer"
+      data-layer={tab}
+      data-move={tab}
+      inert={stage.tab !== tab || undefined}
+    >
+      {panel}
+    </section>
+  )
+
   return (
-    <div
-      className="pl-mobile-root relative flex h-svh w-full flex-col overflow-hidden bg-background"
-      style={chartPaint}
+    <StageRoot
+      movesRef={movesRef}
+      onPlayed={played}
+      pose={`${small}${strip}`}
+      tab={stage.tab}
     >
       {/* Renders nothing. It publishes the chart into the ServiceRegistry so
           the assistant, which mounts above the routed content where the chart
-          context does not reach, can drive the chart under the sheet. On
-          desktop `ChartPane` does this; the phone never mounts that pane. Kept
-          out here rather than inside the band so the handle survives the
-          states where the chart is replaced by an empty state. */}
+          context does not reach, can drive the chart. On desktop `ChartPane`
+          does this; the phone never mounts that pane. Out here rather than in
+          the chart, so it survives the states where there is no chart. */}
       <MobileChartService />
 
       <MobileChartSurface
-        band={openPanel ? 'compact' : 'full'}
-        dismissible={openPanel !== null}
-        expanded={sheetExpanded}
-        footer={
-          <Suspense fallback={null}>
-            <MobileDrawingToolbar docked={openPanel !== null} />
-          </Suspense>
-        }
-        onDismiss={dismissPanel}
+        covered={covered}
+        focus={ground === 'chart' && !toolSheet}
+        onDismiss={toolSheet ? closeTools : dismissPanel}
+        onSetup={setSetupId}
         onSwitchVenue={openVenuePicker}
-        opacity={chrome?.chartOpacity ?? 1}
-        overlay={
-          // The draggable price level exists to place stop/limit levels, and
-          // those live on the Trade ticket — a persisted draft must not leave
-          // a grab handle floating over the bare chart or any other panel.
-          openPanel === 'trade' ? (
+        overlay={(visible) =>
+          // The draggable price places the levels on the ticket, so it goes
+          // when the ticket does.
+          strip ? (
             <Suspense fallback={null}>
-              {/* The chart is full height under the sheet, so the line needs
-                  the one number the shell owns: how much of it is on screen.
-                  That is the sheet's snap expressed as a band of chart. */}
-              <LimitLineOverlay
-                stripHeight={
-                  sheetExpanded ? TRADE_EXPANDED_BAND : SHEET_BAND.trade
-                }
-              />
+              <LimitLineOverlay strip={visible} />
             </Suspense>
           ) : null
         }
-        timeframeSlot={
+        setupId={setupId}
+        small={small}
+        strip={strip}
+        tab={ground}
+        toolSheet={toolSheet}
+        tools={
           <Suspense fallback={null}>
-            <TimeframePopoverChip />
+            <ChartTools
+              onSheetChange={setToolSheet}
+              sheet={toolSheet}
+              usable={activeTab === 'chart'}
+            />
           </Suspense>
         }
         venueLabel={venueLabel}
       />
+      {toolsOpened ? (
+        <Suspense fallback={null}>
+          <ChartToolSheet
+            onClose={closeTools}
+            onSetup={setSetupId}
+            view={toolSheet}
+          />
+        </Suspense>
+      ) : null}
 
       <ContextBar
         onOpenPairPicker={openPairPicker}
@@ -483,32 +486,63 @@ export function MobileSurface() {
         onOpenVenuePicker={openVenuePicker}
       />
 
-      <MobileSheet
-        band={chrome?.band ?? SHEET_BAND.watchlist}
-        expandedBand={chrome?.expandedBand ?? EXPANDED_BAND}
-        label={t(
-          openPanel ? PANEL_LABEL_KEY[openPanel] : 'mobile.shell.tabs.label',
-        )}
-        onExpandedChange={setSheetExpanded}
-        onOpenChange={handleSheetOpenChange}
-        open={openPanel !== null}
-        swapping={leaving}
-        variant={chrome?.variant ?? 'default'}
+      <div
+        className="pl-desk"
+        data-move="desk"
+        data-off={desk === null ? '' : undefined}
+        data-pane={desk ?? undefined}
+        data-strip={desk === 'trade' && priced ? '' : undefined}
+        inert={onSheet === null || undefined}
+        ref={deskRef}
       >
-        {/* The boundary is mounted even with nothing in it. A boundary that
-            appears WITH its suspending child has no current children to keep,
-            so React must paint the fallback; one that is already there simply
-            holds what it has until the transition above resolves. */}
-        <Suspense fallback={<PanelFallback />}>
-          {Panel ? <Panel /> : null}
-        </Suspense>
-      </MobileSheet>
+        <div aria-hidden className="pl-grip" />
+        {(['watchlist', 'trade'] as const).map((tab) => (
+          <StagePanel
+            key={tab}
+            leaving={stage.from === tab}
+            shown={stage.tab === tab}
+            tab={tab}
+            warm={warm.has(tab)}
+          >
+            {(panel) => (
+              <DeskPane leaving={stage.tab !== tab} tab={tab}>
+                {panel}
+              </DeskPane>
+            )}
+          </StagePanel>
+        ))}
+      </div>
 
-      <MobileTabBar
-        active={lit}
-        onChange={selectTab}
-        variant={openPanel ? 'solid' : 'float'}
-      />
+      <StagePanel
+        leaving={stage.from === 'discover'}
+        shown={stage.tab === 'discover'}
+        tab="discover"
+        warm={warm.has('discover')}
+      >
+        {(panel) =>
+          layer(
+            'discover',
+            <>
+              <div aria-hidden className="pl-layer-ground" data-move="ground" />
+              <div className="pl-layer-body">
+                <div className="pl-pane-scroll">{panel}</div>
+              </div>
+            </>,
+          )
+        }
+      </StagePanel>
+      <StagePanel
+        leaving={stage.from === 'copilot'}
+        shown={stage.tab === 'copilot'}
+        tab="copilot"
+        warm={warm.has('copilot')}
+      >
+        {(panel) =>
+          layer('copilot', <div className="pl-layer-body">{panel}</div>)
+        }
+      </StagePanel>
+
+      <MobileTabBar active={lit} onAgain={backToTop} onChange={selectTab} />
 
       {/* Always mounted, empty or not: only a boundary that predates the
           adoption transition can hold the current frame instead of showing
@@ -518,14 +552,15 @@ export function MobileSurface() {
           <OverlayHost onClose={closeShown} overlay={shownOverlay} />
         ) : null}
       </Suspense>
-    </div>
+    </StageRoot>
   )
 }
 
-function PanelFallback() {
+/** For a tap that is faster than the network. */
+function PanelWait() {
   return (
     <div className="flex h-full items-center justify-center py-12">
-      <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+      <Loader2 className="size-6 animate-spin opacity-40" />
     </div>
   )
 }
@@ -580,7 +615,7 @@ const OverlayHost = memo(function OverlayHost({
 function OverlayFallback() {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center">
-      <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+      <Loader2 className="size-6 animate-spin text-muted-foreground" />
     </div>
   )
 }

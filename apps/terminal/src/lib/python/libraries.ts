@@ -79,7 +79,7 @@ export const CURATED_LIBRARIES: Array<CuratedLibrary> = [
     dist: 'numpy',
     source: 'preloaded',
     blurb:
-      'Array math over the candle series. Preloaded — every ctx column already is a numpy array.',
+      'Array math over the candle series. Preloaded: every ctx column already is a numpy array.',
   },
   {
     dist: 'pandas',
@@ -91,7 +91,7 @@ export const CURATED_LIBRARIES: Array<CuratedLibrary> = [
     dist: 'scipy',
     source: 'runtime',
     blurb:
-      'Signal processing, statistics, optimization — savgol filters, peak finding, curve fits.',
+      'Signal processing, statistics, optimization: savgol filters, peak finding, curve fits.',
   },
   {
     dist: 'scikit-learn',
@@ -115,7 +115,7 @@ export const CURATED_LIBRARIES: Array<CuratedLibrary> = [
     dist: 'ta',
     source: 'pypi',
     blurb:
-      'Pure-Python technical analysis library — dozens of indicators beyond pairlens.ta.',
+      'Pure-Python technical analysis library: dozens of indicators beyond pairlens.ta.',
   },
   {
     dist: 'pandas-ta',
@@ -128,7 +128,7 @@ export const CURATED_LIBRARIES: Array<CuratedLibrary> = [
     dist: 'sympy',
     source: 'runtime',
     blurb:
-      'Symbolic math — derive and simplify formulas before evaluating them.',
+      'Symbolic math: derive and simplify formulas before evaluating them.',
   },
   {
     dist: 'networkx',

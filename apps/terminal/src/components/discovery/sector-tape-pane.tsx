@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Rotation as a grid of rows: which sectors are bid, which are being sold, and
- * how one-sided each of those is. Each row is anchored by its own colour rail,
- * whose strength is the size of the move; the card frame that used to do that
- * job was a second border inside the column's own.
+ * Rotation as rows: which sectors are bid, which are being sold, and how
+ * one-sided each of those is.
  *
  * The aggregate percentage is capitalisation-weighted (see `sector-stats.ts`),
  * so a row says what holding the sector would have done rather than what the
@@ -25,15 +23,6 @@ import { useTranslation } from 'react-i18next'
 import { Boxes } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@pairlens/ui/components/ui/toggle-group'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@pairlens/ui/components/ui/tooltip'
 
 import type { InstrumentCategory } from '@pairlens/shared/instrument-types'
 import type { SectorSummary, SectorWindow } from '@/lib/sector-stats'
@@ -44,8 +33,10 @@ import {
   useTopCoinsSnapshotState,
 } from '@/hooks/use-top-coins-snapshot'
 import { usePersistedState } from '@/hooks/use-persisted-state'
-import { buildSparkline } from '@/lib/sparkline-path'
-import { PaneEmpty } from '@/components/panes/pane-primitives'
+import { MiniPriceChartView } from '@/components/discovery/mini-price-chart'
+import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
+import { SplitBar } from '@/components/panes/figures'
+import { PaneEmpty, PaneFootnote } from '@/components/panes/pane-primitives'
 
 const WINDOWS: ReadonlyArray<SectorWindow> = ['24h', '7d']
 
@@ -85,63 +76,42 @@ export function SectorTapePane() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* The pane's name is the shell's now, so the row it used to share with
-          the window toggle carries the caption instead: what the weighting is
-          and what the breadth bar counts. Truncated, with the full sentence on
-          hover, because on a docked rail the toggle is what has to fit. */}
-      <div className="flex shrink-0 items-center gap-2 pb-2">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <p className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground" />
-            }
-          >
-            {t('sectorTape.subtitle')}
-          </TooltipTrigger>
-          <TooltipContent>{t('sectorTape.subtitle')}</TooltipContent>
-        </Tooltip>
-        <ToggleGroup
+      <PaneHeaderSlot>
+        <div
+          role="group"
           aria-label={t('sectorTape.window')}
-          multiple={false}
-          size="sm"
-          value={[window]}
-          variant="outline"
-          className="shrink-0"
-          onValueChange={(next) => {
-            const value = next[0]
-            if (value && WINDOWS.includes(value as SectorWindow)) {
-              setWindow(value as SectorWindow)
-            }
-          }}
+          className="-mr-1 flex shrink-0"
         >
           {WINDOWS.map((id) => (
-            <ToggleGroupItem
+            <button
               key={id}
-              value={id}
-              className="h-6 min-w-6 px-1.5 font-mono text-[10px]"
+              type="button"
+              aria-pressed={window === id}
+              className={cn(
+                'h-6 cursor-pointer rounded-pick px-1.5 text-[12.5px] text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+                window === id && 'font-semibold text-foreground',
+              )}
+              onClick={() => setWindow(id)}
             >
               {id}
-            </ToggleGroupItem>
+            </button>
           ))}
-        </ToggleGroup>
-      </div>
+        </div>
+      </PaneHeaderSlot>
 
-      {/* Three columns, capped. The six curated sectors are meant to sit 3×2
-          and be read as a block; letting auto-fill run to five across at the
-          board's own width turned the tape into one long row of thin cells
-          with an orphan underneath. Below 31rem the cap lifts and the rows
-          fall back to filling whatever the dock gives them. */}
-      <div className="min-h-0 flex-1 overflow-y-auto pb-1">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-3 gap-y-1 @min-[31rem]/pane:grid-cols-3">
+      {/* One sector a row in a column, two or three side by side where a board
+          gives the panel the width of a page. */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="grid gap-x-6 @min-[38rem]/pane:grid-cols-2 @min-[60rem]/pane:grid-cols-3">
           {loading
             ? Array.from({ length: 6 }, (_, i) => (
                 <div
                   key={i}
-                  className="h-[4.25rem] animate-pulse rounded-md bg-muted/40"
+                  className="my-1 h-8 animate-pulse rounded-chip bg-well"
                 />
               ))
             : sectors.map((sector) => (
-                <SectorChip
+                <SectorRow
                   key={sector.category}
                   sector={sector}
                   selected={scannerCategory === sector.category}
@@ -153,12 +123,14 @@ export function SectorTapePane() {
                 />
               ))}
         </div>
+        {/* What the weighting is and what the split bar counts. */}
+        <PaneFootnote>{t('sectorTape.subtitle')}</PaneFootnote>
       </div>
     </div>
   )
 }
 
-function SectorChip({
+function SectorRow({
   sector,
   selected,
   onSelect,
@@ -170,13 +142,6 @@ function SectorChip({
   const { t } = useTranslation()
   const up = sector.changePct >= 0
   const moved = sector.advancing + sector.declining
-  // The rail is what a border and a tinted card used to do together, and it is
-  // the one thing on the row that is the sector's own colour. Its strength
-  // follows the size of the move, floored so a flat sector still has an anchor
-  // and capped at full so a violent day does not read as a different control.
-  const strength = Math.min(1, 0.35 + Math.abs(sector.changePct) * 0.13)
-  const geometry = buildSparkline(sector.trajectory, 60, 18, 1.5)
-
   const mover = up ? sector.leader : sector.laggard
 
   return (
@@ -185,82 +150,60 @@ function SectorChip({
       onClick={() => onSelect(sector.category)}
       aria-pressed={selected}
       className={cn(
-        'flex min-w-0 items-stretch gap-2.5 rounded-md px-1.5 py-1.5 text-left transition-colors hover:bg-accent/40',
-        selected && 'bg-muted/60',
+        '-mx-2 grid h-10 cursor-pointer grid-cols-[minmax(0,1fr)_58px] items-center gap-3.5 rounded-chip px-2 text-left outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring @min-[16rem]/pane:grid-cols-[minmax(0,1fr)_72px_58px]',
+        // Chosen: the movers and the scanner beside it show this sector only.
+        selected && 'bg-raised hover:bg-raised',
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          'w-[3px] shrink-0 rounded-full',
-          up ? 'bg-up' : 'bg-down',
-        )}
-        style={{ opacity: strength }}
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-[13.5px] font-semibold">
+          {t(`markets.category.${sector.category}`)}
+        </span>
+        <span className="block truncate text-[11.5px] text-muted-foreground">
+          {/* Three captions, because three things can be true. A sector with a
+              side names the name carrying it; one whose members split down the
+              middle says so, since picking a leader out of 6-up-5-down would be
+              a coin flip dressed as a finding. */}
+          {sector.split
+            ? t('sectorTape.splitTape', { total: sector.members })
+            : mover
+              ? t(up ? 'sectorTape.leads' : 'sectorTape.drags', {
+                  total: sector.members,
+                  symbol: mover.symbol,
+                })
+              : t('sectorTape.assets', { total: sector.members })}
+        </span>
+      </span>
+
+      <MiniPriceChartView
+        values={sector.trajectory}
+        state="ready"
+        tone={up ? 'up' : 'down'}
+        className="hidden h-[26px] w-full @min-[16rem]/pane:block"
       />
 
-      <span className="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-[12.5px] font-medium">
-            {t(`markets.category.${sector.category}`)}
-          </span>
-          <span
-            className={cn(
-              'shrink-0 font-mono text-[15px] font-semibold tabular-nums',
-              up ? 'text-up' : 'text-down',
-            )}
-          >
-            {up ? '+' : ''}
-            {sector.changePct.toFixed(1)}%
-          </span>
-        </span>
-
-        {/* Breadth: the up side fills a track the down side owns, so a sector
-            carried by one name reads differently from one moving together. */}
-        {moved > 0 && (
-          <span className="block h-1 overflow-hidden rounded-sm [background-color:var(--down)]">
-            <span
-              className="block h-full [background-color:var(--up)]"
-              style={{
-                width: `${((sector.advancing / moved) * 100).toFixed(1)}%`,
-              }}
-            />
-          </span>
-        )}
-
-        <span className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-[11px] text-muted-foreground">
-            {/* Three captions, because three things can be true. A sector with
-              a side names the name carrying it; one whose members split down
-              the middle says so, since picking a leader out of 6-up-5-down
-              would be a coin flip dressed as a finding. */}
-            {sector.split
-              ? t('sectorTape.splitTape', { total: sector.members })
-              : mover
-                ? t(up ? 'sectorTape.leads' : 'sectorTape.drags', {
-                    total: sector.members,
-                    symbol: mover.symbol,
-                  })
-                : t('sectorTape.assets', { total: sector.members })}
-          </span>
-          {geometry && (
-            <svg
-              viewBox="0 0 60 18"
-              preserveAspectRatio="none"
-              aria-hidden
-              className={cn('h-4 w-14 shrink-0', up ? 'text-up' : 'text-down')}
-            >
-              <path
-                d={geometry.line}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
+      <span className="text-right">
+        <span
+          className={cn(
+            'block font-mono text-[12.5px] leading-none font-semibold tabular-nums',
+            up ? 'text-up' : 'text-down',
           )}
+        >
+          {up ? '+' : ''}
+          {sector.changePct.toFixed(1)}%
         </span>
+        {/* How many went with the move, so a sector carried by one name reads
+            differently from one moving together. */}
+        {moved > 0 && (
+          <SplitBar
+            className="mt-1.5"
+            upPercent={(sector.advancing / moved) * 100}
+            label={t('sectorTape.split', {
+              up: sector.advancing,
+              total: sector.members,
+            })}
+          />
+        )}
       </span>
     </button>
   )

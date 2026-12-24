@@ -18,7 +18,7 @@ export function GridPicker({ onSelect }: GridPickerProps) {
 
   return (
     <div className="flex flex-col items-center gap-2 p-2">
-      <p className="text-[10px] text-muted-foreground">
+      <p className="text-[11px] text-muted-foreground">
         {t('layout.gridPickerHint')}
       </p>
       <div
@@ -40,7 +40,7 @@ export function GridPicker({ onSelect }: GridPickerProps) {
                 className={`size-6 rounded-sm border transition-colors ${
                   isHighlighted
                     ? 'border-primary bg-primary/20'
-                    : 'border-muted-foreground/20 bg-muted/40 hover:border-muted-foreground/40'
+                    : 'border-muted-foreground/20 bg-well hover:border-muted-foreground/40'
                 }`}
                 onMouseEnter={() => setHovered({ col: col + 1, row: row + 1 })}
                 onClick={() => onSelect(col + 1, row + 1)}

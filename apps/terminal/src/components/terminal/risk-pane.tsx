@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { Fragment, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Ban, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui/lib/utils'
@@ -20,28 +20,21 @@ type RiskMetric = {
   format: 'percent' | 'count'
 }
 
-function formatValue(m: RiskMetric) {
-  if (m.format === 'count') return `${m.current} / ${m.max}`
-  return `${m.current.toFixed(1)}% / ${m.max}%`
-}
-
-function statusColor(ratio: number) {
-  if (ratio >= 1) return { dot: 'bg-red-400', bar: 'bg-red-400' }
-  if (ratio >= 0.75) return { dot: 'bg-amber-400', bar: 'bg-amber-400' }
-  return { dot: 'bg-emerald-400', bar: 'bg-emerald-400' }
+/** The bar's fill: plain until it is close, then the warning, then the stop. */
+function barColor(ratio: number) {
+  if (ratio >= 1) return 'bg-down'
+  if (ratio >= 0.75) return 'bg-caution'
+  return 'bg-foreground'
 }
 
 function overallStatus(metrics: Array<RiskMetric>) {
-  if (metrics.length === 0) {
-    return { labelKey: 'risk.allClear', color: 'text-emerald-400' }
-  }
-  const maxRatio = Math.max(
+  const worst = Math.max(
+    0,
     ...metrics.map((m) => (m.max > 0 ? m.current / m.max : 0)),
   )
-  if (maxRatio >= 1) return { labelKey: 'risk.limitHit', color: 'text-red-400' }
-  if (maxRatio >= 0.75)
-    return { labelKey: 'risk.caution', color: 'text-amber-400' }
-  return { labelKey: 'risk.allClear', color: 'text-emerald-400' }
+  if (worst >= 1) return { labelKey: 'risk.limitHit', color: 'text-down' }
+  if (worst >= 0.75) return { labelKey: 'risk.caution', color: 'text-caution' }
+  return { labelKey: 'risk.allClear', color: 'text-muted-foreground' }
 }
 
 // ---------------------------------------------------------------------------
@@ -94,92 +87,85 @@ export function RiskPane() {
     })
   }
 
-  const hasLimits = metrics.length > 0
   const riskStatus = isLocked
-    ? { labelKey: 'risk.limitHit', color: 'text-red-400' }
+    ? { labelKey: 'risk.limitHit', color: 'text-down' }
     : overallStatus(metrics)
 
+  const openSettings = () => useSettingsDialogStore.getState().open('risk')
+
   return (
-    <div className="flex h-full items-center py-1.5">
-      {/* Risk section */}
-      <div className="mr-3 flex items-center gap-1.5">
-        <ShieldCheck className={cn('size-3.5', riskStatus.color)} />
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          {t('risk.title')}
-        </span>
-      </div>
+    <div className="flex h-full items-center gap-[18px] overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
+      <button
+        className="flex shrink-0 cursor-pointer items-center gap-2 rounded-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        onClick={openSettings}
+        title={t('risk.configurePrompt')}
+        type="button"
+      >
+        <ShieldCheck className="size-4" />
+        {t('risk.title')}
+      </button>
 
-      {/* Lock indicator */}
-      {isLocked && (
-        <div className="mr-3 flex items-center gap-1.5">
-          <Ban className="size-3 text-red-400" />
-          <span className="text-[10px] font-medium text-red-400">
-            {store.ordersLocked ? t('risk.ordersLocked') : t('risk.buysLocked')}
-          </span>
-        </div>
-      )}
-
-      {/* Risk metrics or configure prompt */}
-      {hasLimits ? (
-        <div className="hidden @3xs/pane:flex flex-wrap items-center">
-          {metrics.map((metric, i) => {
+      {/* The caps themselves. A row of numbers at rest, so the bar only takes
+          a colour once it has something to say. */}
+      {metrics.length > 0 ? (
+        <div className="hidden min-w-0 items-center gap-[18px] overflow-hidden @3xs/pane:flex">
+          {metrics.map((metric) => {
             const ratio = metric.max > 0 ? metric.current / metric.max : 0
-            const pct = Math.min(ratio * 100, 100)
-            const colors = statusColor(ratio)
-
             return (
-              <Fragment key={metric.labelKey}>
-                {i > 0 && <div className="mx-3 h-3 w-px bg-(--pane-rule)" />}
-                <div className="flex items-center gap-2">
+              <span
+                className="flex shrink-0 items-center gap-2"
+                key={metric.labelKey}
+              >
+                <span className="hidden @xs/pane:inline">
+                  {t(metric.labelKey)}
+                </span>
+                <span className="hidden h-1 w-[72px] overflow-hidden rounded-full bg-raised @sm/pane:block">
                   <span
                     className={cn(
-                      'size-[5px] rounded-full',
-                      colors.dot,
-                      ratio >= 0.75 &&
-                        'shadow-[0_0_6px_1px] shadow-current animate-pulse',
+                      'block h-full rounded-full transition-[width] duration-700 ease-out',
+                      barColor(ratio),
                     )}
+                    style={{ width: `${Math.min(ratio * 100, 100)}%` }}
                   />
-                  <span className="hidden @xs/pane:inline text-[11px] text-muted-foreground">
-                    {t(metric.labelKey)}
-                  </span>
-                  <span className="text-[11px] font-mono font-medium tabular-nums">
-                    {formatValue(metric)}
-                  </span>
-                  <div className="hidden @sm/pane:block h-[3px] w-10 overflow-hidden rounded-full bg-muted/40">
-                    <div
-                      className={cn(
-                        'h-full rounded-full transition-all duration-700 ease-out',
-                        colors.bar,
-                      )}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              </Fragment>
+                </span>
+                <span className="font-medium text-foreground tabular-nums">
+                  {metric.format === 'count'
+                    ? t('risk.countOf', {
+                        current: metric.current,
+                        max: metric.max,
+                      })
+                    : t('risk.percentOf', {
+                        current: metric.current.toFixed(1),
+                        max: metric.max,
+                      })}
+                </span>
+              </span>
             )
           })}
         </div>
       ) : (
         <button
-          className="hidden @3xs/pane:inline text-[10px] text-muted-foreground hover:text-foreground"
-          onClick={() => useSettingsDialogStore.getState().open('risk')}
+          className="hidden cursor-pointer truncate rounded-sm hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @3xs/pane:inline"
+          onClick={openSettings}
+          type="button"
         >
           {t('risk.configurePrompt')}
         </button>
       )}
 
-      {/* Right side: overall risk status */}
-      <div className="ml-auto flex items-center gap-1.5">
-        <span
-          className={cn(
-            'size-[5px] rounded-full',
-            riskStatus.color.replace('text-', 'bg-'),
-          )}
-        />
-        <span className={cn('text-[10px] font-medium', riskStatus.color)}>
-          {t(riskStatus.labelKey)}
-        </span>
-      </div>
+      <span
+        className={cn(
+          'ml-auto flex shrink-0 items-center gap-1.5',
+          riskStatus.color,
+        )}
+      >
+        {isLocked && <Ban className="size-3.5" />}
+        {isLocked
+          ? store.ordersLocked
+            ? t('risk.ordersLocked')
+            : t('risk.buysLocked')
+          : t(riskStatus.labelKey)}
+      </span>
     </div>
   )
 }

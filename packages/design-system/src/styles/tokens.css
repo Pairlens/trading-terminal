@@ -57,6 +57,19 @@
   --asset-prediction: var(--field-cyan);
   --asset-memecoin: var(--field-magenta);
 
+  /* Where you are in the terminal: the block under the icon of the page that is
+     open, with --ink on it. One per place on the rail, in both modes and in
+     every theme. Charts has none, it takes the colour of what is traded. */
+  --section-pairs: #63b7f3;
+  --section-notifications: var(--field-orange);
+  --section-workflows: #add658;
+  --section-indicators: var(--field-gold);
+  --section-bots: #af8ef6;
+  --section-accounts: var(--field-green);
+  --section-plugins: #f79497;
+  --section-workspaces: var(--field-magenta);
+  --section-workspace-store: #f786be;
+
   /* Motion. Pick by what the thing is doing (docs/motion.md). */
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1); /* opens, slides, swaps */
   --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1); /* appears for the first time */
@@ -119,6 +132,11 @@
      without knowing these names exist. */
   --well: color-mix(in oklab, var(--foreground) 6%, var(--card));
   --raised: color-mix(in oklab, var(--foreground) 13%, var(--card));
+  /* What lies over the page: a menu, a dialog, the assistant. Then a key you
+     can press, and the edge under it. */
+  --float: color-mix(in oklab, var(--foreground) 9%, var(--card));
+  --key: color-mix(in oklab, var(--foreground) 18%, var(--card));
+  --lip: color-mix(in oklab, var(--foreground) 34%, var(--card));
   --up-wash: color-mix(in oklab, var(--up) 17%, transparent);
   --down-wash: color-mix(in oklab, var(--down) 17%, transparent);
   --quiet: oklch(from var(--muted-foreground) min(l, 0.5) c h);
@@ -158,6 +176,9 @@
 
   --well: color-mix(in oklab, var(--foreground) 6%, var(--card));
   --raised: color-mix(in oklab, var(--foreground) 13%, var(--card));
+  --float: color-mix(in oklab, var(--foreground) 9%, var(--card));
+  --key: color-mix(in oklab, var(--foreground) 18%, var(--card));
+  --lip: color-mix(in oklab, var(--foreground) 34%, var(--card));
   --up-wash: color-mix(in oklab, var(--up) 17%, transparent);
   --down-wash: color-mix(in oklab, var(--down) 17%, transparent);
   --quiet: oklch(from var(--muted-foreground) max(l, 0.69) c h);

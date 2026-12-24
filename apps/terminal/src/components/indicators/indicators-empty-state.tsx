@@ -1,106 +1,115 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * What the workbench shows before the first script exists.
+ * The script editor before the first script.
  *
- * Same three states as Workflows and Notifications: not hydrated yet (blank,
- * so a returning user is never pitched at), scripts exist but none is open
- * (a one-line nudge), otherwise the full panel with the starter shelf.
- *
- * Three ways in, ranked by how likely each is to produce the script the user
- * actually wants: describe it to the assistant, adapt a template, or open an
- * empty file. Two shelves under the assistant, indicator templates above the
- * deployable strategies — so a first visit still teaches that this one
- * workbench writes both kinds of script.
+ * Two shelves, because this one page writes both kinds: something to look at
+ * on a chart, and something that can trade as a bot.
  */
-import { useCallback, useMemo, useState } from 'react'
-import { SquareFunction } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import { StarterEmptyState } from '../starter-empty-state'
-import { AssistantCta } from '../assistant/assistant-cta'
+import { AssistantAsk } from '../assistant/assistant-ask'
 import { botTemplates, ensureBotTemplateScript } from '../bots/bot-templates'
+import { ScriptPicture } from '../builders/script-picture'
+import { SCRIPT_PICTURES } from '../builders/template-pictures'
 import {
   applyIndicatorTemplate,
   indicatorTemplates,
 } from './indicator-templates'
 import type { StarterTemplate } from '../starter-empty-state'
+import { toast } from '@/lib/messages'
 import { BLANK_SCRIPT } from '@/lib/python/examples'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 
-export function IndicatorsEmptyState() {
-  const { t } = useTranslation()
-  const scripts = useIndicatorScriptsStore((s) => s.scripts)
-  const loaded = useIndicatorScriptsStore((s) => s.loaded)
-  const createScript = useIndicatorScriptsStore((s) => s.createScript)
+const HUE = 'var(--section-indicators)'
 
-  const templates = useMemo(() => indicatorTemplates(t), [t])
-  const strategyShelf = useMemo(() => botTemplates(t), [t])
+/** The words on a card are enough here; what the script imports is not. */
+const card = (template: StarterTemplate, width: number, height: number) => ({
+  ...template,
+  chips: [],
+  picture: (
+    <ScriptPicture
+      kind={SCRIPT_PICTURES[template.id]}
+      hue={HUE}
+      width={width}
+      height={height}
+    />
+  ),
+})
+
+export function IndicatorsEmptyState({ onImport }: { onImport: () => void }) {
+  const { t } = useTranslation()
+  const createScript = useIndicatorScriptsStore((s) => s.createScript)
   const [pendingId, setPendingId] = useState<string | null>(null)
 
-  const handlePick = useCallback(
-    (picked: StarterTemplate) => {
-      const full = templates.find((candidate) => candidate.id === picked.id)
-      if (full) applyIndicatorTemplate(full)
-    },
-    [templates],
+  const indicators = useMemo(() => indicatorTemplates(t), [t])
+  const strategies = useMemo(() => botTemplates(t), [t])
+  const indicatorCards = useMemo(
+    () => indicators.map((template) => card(template, 220, 96)),
+    [indicators],
   )
+  const strategyCards = useMemo(
+    () => strategies.map((template) => card(template, 440, 84)),
+    [strategies],
+  )
+
+  const pickIndicator = (id: string) => {
+    const template = indicators.find((one) => one.id === id)
+    if (template) applyIndicatorTemplate(template)
+  }
 
   /**
-   * A strategy template creates and registers its script — the same call the
-   * bots page makes, so the badge, the auto-run preview and the Deploy button
-   * are all live the moment the workbench opens it. The registration boots
-   * Pyodide, hence the pending spinner.
+   * A strategy is also registered, so the editor opens on one that can be
+   * deployed right away. That starts Python, which is what the spinner is for.
    */
-  const handlePickStrategy = useCallback(
-    (picked: StarterTemplate) => {
-      const full = strategyShelf.find((candidate) => candidate.id === picked.id)
-      if (!full || pendingId) return
-      setPendingId(full.id)
-      ensureBotTemplateScript(full)
-        .catch((err: unknown) => {
-          toast.error(t('botsPage.templateFailed'), {
-            description: err instanceof Error ? err.message : String(err),
-          })
+  const pickStrategy = (id: string) => {
+    const template = strategies.find((one) => one.id === id)
+    if (!template || pendingId) return
+    setPendingId(id)
+    ensureBotTemplateScript(template)
+      .catch((err: unknown) => {
+        toast.error(t('botsPage.templateFailed'), {
+          description: err instanceof Error ? err.message : String(err),
         })
-        .finally(() => setPendingId(null))
-    },
-    [strategyShelf, pendingId, t],
-  )
-
-  const handleBlank = useCallback(() => {
-    createScript(t('indicatorsPage.blankName'), BLANK_SCRIPT)
-  }, [createScript, t])
-
-  if (!loaded) return <div className="flex-1" />
-
-  if (scripts.length > 0) {
-    return (
-      <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground">
-        {t('indicatorsPage.pickScript')}
-      </div>
-    )
+      })
+      .finally(() => setPendingId(null))
   }
 
   return (
     <StarterEmptyState
-      eyebrow={t('nav.indicators')}
+      section="indicators"
       title={t('indicatorsPage.emptyTitle')}
       description={t('indicatorsPage.emptyDescription')}
-      icon={SquareFunction}
-      templates={templates}
-      onPickTemplate={handlePick}
+      ask={<AssistantAsk surface="indicators" />}
       pendingId={pendingId}
-      shelfLabel={t('indicatorsPage.templatesIndicators')}
-      secondaryLabel={t('indicatorsPage.templatesStrategies')}
-      secondaryTemplates={strategyShelf}
-      onPickSecondary={handlePickStrategy}
-      blankLabel={t('indicatorsPage.startFromScratch')}
-      onCreateBlank={handleBlank}
-      blankTone="quiet"
+      shelves={[
+        {
+          label: t('indicatorsPage.templatesIndicators'),
+          cards: indicatorCards,
+          onPick: pickIndicator,
+        },
+        {
+          label: t('indicatorsPage.templatesStrategies'),
+          cards: strategyCards,
+          onPick: pickStrategy,
+        },
+      ]}
+      actions={[
+        {
+          label: t('indicatorsPage.importTitle'),
+          icon: Download,
+          onClick: onImport,
+        },
+        {
+          label: t('indicatorsPage.startFromScratch'),
+          onClick: () =>
+            createScript(t('indicatorsPage.blankName'), BLANK_SCRIPT),
+        },
+      ]}
       footnote={t('indicatorsPage.emptyFootnote')}
-      hero={<AssistantCta surface="indicators" />}
     />
   )
 }

@@ -1,18 +1,16 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The bar that never leaves the screen: what is in focus, and on which venue.
+ * The row on top: what you are looking at, where it trades, and you.
  *
- * Everything it shows it reads itself, and everything it reads changes rarely.
- * It must NOT subscribe to a ticker — the LIVE badge is a connection state,
- * not a price — and it is `memo` so a streaming market leaves it at zero
- * re-renders (see the performance budget in the blueprint).
+ * The market is a solid block of its class colour, the same block the
+ * instrument tab is on the desktop, because "is this spot or a perpetual" is
+ * the one thing about a screen nobody should have to read. The venue says
+ * whether its prices are arriving, in words, and nothing here is in a colour
+ * that means money.
  *
- * Stream health is the one exception, and it earns it: the store behind
- * `useStreamHealth` recomputes on read but only notifies when the health
- * TRANSITIONS, which is a handful of times in a session. A per-tick cost it is
- * not, and the alternative is a phone on a weak link showing LIVE over a
- * frozen chart.
+ * Nothing in this row subscribes to a stream. The live state comes from the
+ * connection, not from the ticks.
  */
 import { memo } from 'react'
 import { ChevronDown, Eye, UserRound } from 'lucide-react'
@@ -21,7 +19,11 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@pairlens/ui'
 import { isVenueBoundClass } from '@pairlens/shared/market-ref'
 import { useMobileFocus } from '../mobile-focus-context'
-import { useVenueTradePermission } from '../lib/venue-permission'
+import {
+  useTradesOnPaper,
+  useVenueTradePermission,
+} from '../lib/venue-permission'
+import { openFrom } from '../lib/open-from'
 import { PRESS } from './press'
 import {
   PairAvatar,
@@ -35,6 +37,7 @@ import {
 import { useMarketData } from '@/lib/market-data-provider'
 import { useStreamHealth } from '@/hooks/use-stream-health'
 import { usePersistedState } from '@/hooks/use-persisted-state'
+import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { useOptimisticSession } from '@/lib/session'
 
 export type ContextBarProps = {
@@ -44,24 +47,16 @@ export type ContextBarProps = {
 }
 
 /**
- * What the venue chip claims about the data behind it.
+ * What the venue is doing right now.
  *
- * Three of the four states are read from facts the chip already has in hand,
- * all of which change on the order of once a session: whether the connectors
- * have come up at all, and whether THIS venue is one this build can reach. A
- * venue that declares `requiresDesktop` is present in the market list and
- * still serves nothing in a browser, so it is `offline` rather than `live` —
- * the old green dot said "connected" for all four of them.
- *
- * `delayed` is the fourth, and it is the only one that needs the data itself.
- * Capability alone cannot see a bad link: on a phone that has wandered to one
- * bar the sockets stay open and frames keep arriving late, so the badge said
- * LIVE over a chart that had stopped moving and only gave that up once the
- * connection dropped for good. This is the warning in between.
+ *  live        ticks are arriving
+ *  delayed     connected, but what is held on screen is not up to date
+ *  connecting  no answer yet
+ *  offline     a venue this device cannot reach at all
  */
 type VenueLiveState = 'live' | 'delayed' | 'connecting' | 'offline'
 
-/** Static keys — the i18n audit cannot follow a template literal. */
+/** Static keys: the i18n audit cannot follow a template literal. */
 const LIVE_LABEL_KEY: Record<VenueLiveState, string> = {
   live: 'mobile.shell.live.live',
   delayed: 'mobile.shell.live.delayed',
@@ -76,100 +71,7 @@ const LIVE_A11Y_KEY: Record<VenueLiveState, string> = {
   offline: 'mobile.shell.live.offlineA11y',
 }
 
-/**
- * The badge itself. Deliberately NOT uppercased in CSS: the label is a
- * translated string and how it is cased belongs to the translator, not to a
- * class name that assumes a bicameral script.
- */
-function LiveBadge({ state }: { state: VenueLiveState }) {
-  const { t } = useTranslation()
-  return (
-    <span
-      className={cn(
-        'pl-live-badge flex shrink-0 items-center gap-[3px] rounded border px-[4px] py-[2.5px] text-[8px] font-semibold leading-none tracking-[0.09em]',
-        state === 'live'
-          ? 'border-up/45 text-up'
-          : state === 'delayed'
-            ? 'border-amber-400/50 text-amber-400'
-            : 'border-border text-muted-foreground',
-      )}
-      data-state={state}
-    >
-      <span aria-hidden className="pl-live-mark" />
-      {t(LIVE_LABEL_KEY[state])}
-    </span>
-  )
-}
-
-/**
- * "You can watch this venue, you cannot trade on it."
- *
- * A TAG where there used to be a bare lowercase word hanging off the LIVE
- * badge: same 15px height, same radius, filled and muted where that one is
- * outlined and green. Two sibling status marks, one of them clearly the
- * quieter — which is what the second line failed to look like before.
- *
- * It carries no label, and that is arithmetic rather than taste. The venue
- * chip had ~3px of slack at 402px (measured: chip 144 against a row budget of
- * 279 it shares with a pair chip that fits `BTC-USDT` exactly), while the word
- * alone measured 37.9px in English and 51px in French — so any tag drawn
- * around it costs 20-35px the row does not have, and the pair symbol pays in
- * ellipsis. The glyph is 17px, so the chip HANDS BACK ~25px instead: English
- * gains headroom and French and Spanish stop truncating at all.
- *
- * The words survive where they can afford to: the chip's own aria-label says
- * them, and the venue picker one tap away spells out the capability in full.
- */
-function ViewOnlyTag() {
-  return (
-    <span className="pl-view-tag flex h-[15px] shrink-0 items-center justify-center rounded px-[3.5px]">
-      <Eye aria-hidden className="size-[10px]" strokeWidth={2.1} />
-    </span>
-  )
-}
-
-/**
- * The venue chip's frame, as a button or as a plain label.
- *
- * One component rather than two branches around the same forty lines of
- * content: the geometry (`min-w-fit`, the glass, the 44px hit height) is what
- * keeps the row degrading correctly, and it has to be identical either way or
- * the pair chip beside it changes width the moment the class does.
- */
-function VenueChip({
-  children,
-  interactive,
-  label,
-  onPress,
-}: {
-  children: React.ReactNode
-  interactive: boolean
-  label: string
-  onPress: () => void
-}) {
-  const frame =
-    'pl-glass pointer-events-auto flex h-11 min-w-fit flex-auto items-center justify-between gap-1.5 py-0 pl-[5px] pr-1.5'
-
-  // No aria-label on the static one: the venue name and its state are real
-  // text inside, and a label on a plain element is a promise of interactivity
-  // that a screen reader would then find nothing behind.
-  if (!interactive) return <div className={frame}>{children}</div>
-
-  return (
-    <button
-      aria-label={label}
-      className={cn(frame, 'pl-press')}
-      onClick={onPress}
-      type="button"
-      {...PRESS}
-    >
-      {children}
-      <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
-    </button>
-  )
-}
-
-/** '' when the name yields nothing to initial — the caller draws a person. */
+/** '' when the name yields nothing to initial, and then a person is drawn. */
 function initialsFrom(name: string): string {
   return name
     .split(/[\s.@_-]+/)
@@ -190,6 +92,7 @@ export const ContextBar = memo(function ContextBar({
   const { status } = useMarketData()
   const health = useStreamHealth()
   const permission = useVenueTradePermission(focusedVenue)
+  const paper = useTradesOnPaper(focusedVenue)
   const { session } = useOptimisticSession()
   const [assetClassMap] = usePersistedState<Record<string, string>>(
     'pair-picker.assetClassMap',
@@ -197,7 +100,6 @@ export const ContextBar = memo(function ContextBar({
   )
 
   const base = focusedPair.split('-')[0] ?? focusedPair
-  const pairClass = assetClassMap[focusedPair]
   const pairLabel = usePairDisplayLabel(focusedPair)
   const isPrediction = useIsPredictionPair(focusedPair, focusedVenue)
   const venue = markets.find((m) => m.value === focusedVenue)
@@ -205,7 +107,7 @@ export const ContextBar = memo(function ContextBar({
   const venueBound = isVenueBoundClass(focusedClass)
   // Delivery outranks capability, but only for a venue this build can
   // actually reach: a desktop-only venue in a browser is silent by design, and
-  // labelling that `delayed` would blame the link for a refusal.
+  // calling that "delayed" would blame the link for a refusal.
   const reachable = Boolean(venue && !venue.desktopOnly)
   const lagging = health === 'degraded' || health === 'stale'
   const liveState: VenueLiveState =
@@ -217,145 +119,134 @@ export const ContextBar = memo(function ContextBar({
           ? 'delayed'
           : 'live'
   const userName = session?.user.name ?? session?.user.email ?? ''
-  // Signed out there is nobody to initial, and the two letters the button used
-  // to fall back to were the PRODUCT's — a stranger reads "PL" as an account
-  // that is somehow already there. The desktop rail answers this with a person
-  // glyph (see `_terminal.tsx`), so the phone says the same thing.
   const initials = userName ? initialsFrom(userName) : ''
   const readOnly = permission === 'read' && liveState !== 'offline'
-  // The tag is a glyph (see ViewOnlyTag), so the words have to survive
-  // somewhere: the chip's accessible name is the only place left that a
-  // screen reader reaches without opening the picker.
-  const liveA11y = t(LIVE_A11Y_KEY[liveState])
+  // "View only" is an eye, so the words have to survive somewhere: the chip's
+  // accessible name is the only place a screen reader reaches them.
+  // On a practice account "Live" would be the wrong word to stand beside the
+  // name of the venue, whatever the prices are doing.
+  const onPaper = paper && liveState === 'live'
+  const liveA11y = onPaper ? t('accounts.paper') : t(LIVE_A11Y_KEY[liveState])
+
+  const venueFace = (
+    <>
+      {venue?.iconUrl ? (
+        <img
+          alt=""
+          className="size-[26px] shrink-0 rounded-[7px] object-cover"
+          src={venue.iconUrl}
+        />
+      ) : null}
+      {/* The eye and the state give way before the name does: what there is no
+          room for drops to a second line nobody sees. Unless something is
+          wrong, and then the name is what gets shorter. */}
+      <span
+        className={cn(
+          'flex h-[1.4em] min-w-0 items-baseline gap-x-[7px] overflow-hidden leading-[1.4]',
+          liveState === 'live' && 'flex-wrap',
+        )}
+      >
+        <span className="max-w-full min-w-0 truncate">{venueLabel}</span>
+        {readOnly ? (
+          <Eye
+            aria-hidden
+            className="size-4 shrink-0 self-center text-muted-foreground"
+            strokeWidth={1.9}
+          />
+        ) : null}
+        <span
+          className={cn(
+            'shrink-0 text-[13px] font-normal',
+            liveState === 'delayed' ? 'text-caution' : 'text-muted-foreground',
+          )}
+        >
+          {onPaper ? t('accounts.paper') : t(LIVE_LABEL_KEY[liveState])}
+        </span>
+      </span>
+    </>
+  )
 
   return (
-    <div
-      className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-[5px] px-[14px]"
-      style={{ paddingTop: 'max(var(--pl-safe-top), 8px)' }}
-    >
-      {/* Pair chip. The only element on the row allowed to truncate: at 402px
-          a 13-character symbol, a venue name, a read-only tag and the avatar
-          button do not all fit, and of those the symbol is the one the hero
-          price and the asset avatar both restate. (This chip IS the way into
-          search — it opens the pair picker, whose first row is the search
-          field — so the row carries no separate magnifier.)
-
-          `flex-auto`, NOT `flex-1`: basis `auto` is what lets the two chips
-          start at their own content widths and split only the LEFTOVER
-          between them. With `flex-1`'s basis of 0 the row would hand a short
-          pair the same width as a long venue name and both would sit in dead
-          air; with basis `auto` a caret pinned right stays a few pixels from
-          the text it belongs to, and a deficit still lands here because this
-          is the only chip that may shrink (`min-w-0` against the venue's
-          `min-w-fit`). */}
+    <div className="pl-top" data-move="top">
+      {/* The way into search: the picker it opens starts with the field. */}
       <button
         aria-label={t('mobile.shell.changePair')}
-        className="pl-glass pl-press pointer-events-auto flex h-11 min-w-0 flex-auto items-center justify-between gap-1.5 py-0 pl-[5px] pr-1.5"
-        onClick={onOpenPairPicker}
+        className={cn(
+          'pl-top-chip pl-press max-w-[46%] min-w-0 shrink-0',
+          assetClassVisual(focusedClass).fill,
+        )}
+        data-move="pair"
+        onClick={(event) => {
+          openFrom(event.currentTarget)
+          onOpenPairPicker()
+        }}
         type="button"
         {...PRESS}
       >
-        {/* The caret is `justify-between`'d to the chip's right edge, so
-            everything it is NOT has to be one group — three loose children
-            would spread the avatar away from the symbol instead. */}
-        <span className="flex min-w-0 items-center gap-[5px]">
+        <span className="flex shrink-0" data-move="coin">
           {isPrediction ? (
-            <PredictionAvatar className="size-[30px]" size="sm" />
+            <PredictionAvatar className="size-[26px]" size="sm" />
           ) : (
             <PairAvatar
-              assetClass={pairClass}
+              assetClass={assetClassMap[focusedPair]}
               base={base}
-              className="size-[30px] text-[9px]"
+              className="size-[26px] text-[10px]"
+              market={focusedVenue}
               size="sm"
             />
           )}
-          {/* The chip shows what the user picked. A prediction's routing key
-              is an event slug — truncated into 120px it reads as the first two
-              words of a headline, identical across every outcome of the same
-              event. `usePairDisplayLabel` gives it the subject and the side
-              instead, which is what actually tells two of them apart. */}
-          <span
-            className={cn(
-              'min-w-0 truncate text-[15px] font-semibold text-foreground',
-              isPrediction ? 'font-sans' : 'font-mono',
-            )}
-          >
-            {pairLabel}
-          </span>
         </span>
-        <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 truncate">{pairLabel}</span>
+        <ChevronDown className="size-4 shrink-0" />
       </button>
 
-      {/* Venue chip. `min-w-fit` is what makes the row degrade correctly:
-          it grows into any slack (the design's flex:1) but refuses to shrink
-          below its own content, so the deficit lands on the pair chip instead
-          of squeezing the venue name to "O…".
+      {/* A token and an event contract carry their venue in their own
+          identity, so for those two this is a label and not a way in: the
+          picker behind it could only offer venues that have never heard of
+          this market. */}
+      {venueBound ? (
+        <div className="pl-top-chip min-w-0 flex-1" data-move="venue">
+          {venueFace}
+        </div>
+      ) : (
+        <button
+          aria-label={t('mobile.shell.changeVenueA11y', {
+            venue: venueLabel,
+            status: readOnly
+              ? t('mobile.shell.readOnlyA11y', { status: liveA11y })
+              : liveA11y,
+          })}
+          className="pl-top-chip pl-press min-w-0 flex-1"
+          data-move="venue"
+          onClick={(event) => {
+            openFrom(event.currentTarget)
+            onOpenVenuePicker()
+          }}
+          type="button"
+          {...PRESS}
+        >
+          {venueFace}
+          <ChevronDown className="size-4 shrink-0 max-[389px]:hidden" />
+        </button>
+      )}
 
-          A token and an event contract carry their venue inside their own
-          identity, so for those two the chip is a label rather than a way in:
-          the picker behind it could only offer venues that have never heard
-          of this market, and picking one left the whole surface dark. It
-          keeps the glass, loses the caret and the press. */}
-      <VenueChip
-        interactive={!venueBound}
-        label={t('mobile.shell.changeVenueA11y', {
-          venue: venueLabel,
-          status: readOnly
-            ? t('mobile.shell.readOnlyA11y', { status: liveA11y })
-            : liveA11y,
-        })}
-        onPress={onOpenVenuePicker}
-      >
-        <span className="flex items-center gap-1.5">
-          <span className="pl-venue-mark shrink-0 text-[10px]">
-            {venue?.iconUrl ? (
-              <img
-                alt=""
-                className="size-full object-cover"
-                src={venue.iconUrl}
-              />
-            ) : (
-              venueLabel.slice(0, 3).toUpperCase()
-            )}
-          </span>
-          {/* Name over state. Stacking is what buys the badge its room: side
-              by side, `LIVE` plus a mode tag plus a long venue name is wider
-              than the chip's share of a 402px row, and this chip is the one
-              that refuses to shrink. Both lines stay `whitespace-nowrap` so
-              the deficit still lands on the pair chip, exactly as before. */}
-          <span className="flex shrink-0 flex-col items-start gap-[3px]">
-            <span className="whitespace-nowrap text-left text-[13.5px] font-semibold leading-none text-foreground">
-              {venueLabel}
-            </span>
-            <span className="flex items-center gap-1">
-              <LiveBadge state={liveState} />
-              {/* A venue that serves nothing is not "read-only", it is
-                  nothing — so an offline venue shows the liveness mark alone. */}
-              {readOnly ? <ViewOnlyTag /> : null}
-            </span>
-          </span>
-        </span>
-      </VenueChip>
-
-      {/* Avatar → Settings (Settings is not a tab).
-          Its fill and ring live in `.pl-ctx-avatar` rather than inline: a
-          press state is a `:active` rule, and an inline `style` wins over
-          every class it would be written in. */}
-      {/* Signed in the circle is primary-tinted — that tint is what says "this
-          is you". Signed out there is no you, so it drops to the same glass
-          the two chips beside it wear and carries a person instead. */}
       <button
         aria-label={t('mobile.shell.openSettings')}
         className={cn(
-          'pl-press pl-hit-44 pointer-events-auto flex size-10 shrink-0 items-center justify-center rounded-full text-[12.5px] font-semibold text-foreground',
-          initials ? 'pl-ctx-avatar' : 'pl-glass',
+          'pl-top-chip pl-press w-[46px] shrink-0 justify-center px-0',
+          !initials && 'text-muted-foreground',
         )}
-        onClick={onOpenSettings}
+        onClick={(event) => {
+          openFrom(event.currentTarget)
+          onOpenSettings()
+        }}
         type="button"
         {...PRESS}
       >
-        {initials || (
-          <UserRound className="size-[18px] text-muted-foreground" />
+        {initials ? (
+          <span className="text-[15px]">{initials}</span>
+        ) : (
+          <UserRound className="mx-auto size-[19px]" />
         )}
       </button>
     </div>

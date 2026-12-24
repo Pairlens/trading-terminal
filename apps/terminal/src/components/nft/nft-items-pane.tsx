@@ -28,12 +28,13 @@ import type { NftChain } from '@pairlens/shared/nft-types'
 import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
-  NFT_NO_VALUE,
   NftErrorBanner,
   NftPaneFallback,
   NftThumbnail,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
+import { useNftForSale } from '@/components/nft/nft-rows'
+import { useNftSelect } from '@/lib/nft/navigate'
 import { NftLoadingGrid } from '@/components/nft/nft-board-skeletons'
 import { useNftPaneTarget } from '@/components/nft/nft-board-target'
 import { useNftItems } from '@/hooks/use-nft-market'
@@ -64,7 +65,14 @@ function NftItemsInner({
   contract: string
 }) {
   const { t } = useTranslation()
-  const { items, ...status } = useNftItems(chain, contract)
+  const select = useNftSelect()
+  const { items: any, ...status } = useNftItems(chain, contract)
+  const { items: forSale } = useNftForSale(chain, contract)
+  // What is for sale first, then the rest of the collection.
+  const items = useMemo(() => {
+    const listed = new Set(forSale.map((item) => item.tokenId))
+    return [...forSale, ...any.filter((item) => !listed.has(item.tokenId))]
+  }, [any, forSale])
   const phase = nftPanePhase(status, items.length > 0)
 
   // Listed first, cheapest first within that: the tokens a reader can act on
@@ -106,36 +114,40 @@ function NftItemsInner({
       </PaneHeaderMetric>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-1.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-2.5 gap-y-3">
           {sorted.map((item) => (
-            <div className="min-w-0" key={item.tokenId}>
+            <button
+              className="group min-w-0 cursor-pointer rounded-chip text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              key={item.tokenId}
+              onClick={() => select({ chain, contract, tokenId: item.tokenId })}
+              title={item.name}
+              type="button"
+            >
               <NftThumbnail
-                className="aspect-square size-auto w-full rounded-lg"
+                className="aspect-square size-auto w-full rounded-chip transition-opacity group-hover:opacity-85"
                 imageUrl={item.imageUrl}
               />
-              <div className="mt-1 flex items-baseline justify-between gap-1 font-mono text-[10.5px] tabular-nums">
-                <span className="truncate" title={item.name}>
+              <span className="mt-1.5 flex items-baseline justify-between gap-1 text-[12.5px] leading-tight">
+                <span className="truncate font-medium">
                   {formatTokenId(item.tokenId)}
                 </span>
-                <span className="shrink-0 text-muted-foreground">
-                  {item.rarityRank != null
-                    ? `#${item.rarityRank}`
-                    : NFT_NO_VALUE}
-                </span>
-              </div>
-              <div
+                {item.rarityRank != null && (
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                    {t('nft.rank', { rank: formatNftCount(item.rarityRank) })}
+                  </span>
+                )}
+              </span>
+              <span
                 className={cn(
-                  'truncate font-mono text-[10.5px] tabular-nums',
-                  item.listPrice != null
-                    ? 'text-down'
-                    : 'text-muted-foreground',
+                  'mt-0.5 block truncate font-mono text-xs leading-tight tabular-nums',
+                  item.listPrice == null && 'text-muted-foreground',
                 )}
               >
                 {item.listPrice != null
                   ? formatNftPrice(item.listPrice, item.priceCurrency)
                   : t('nftItems.unlisted')}
-              </div>
-            </div>
+              </span>
+            </button>
           ))}
         </div>
       </div>

@@ -545,7 +545,7 @@ function WorkspaceItem({
                       workspace.icon === name ||
                         (!workspace.icon && name === 'Layers')
                         ? 'bg-primary text-primary-foreground'
-                        : 'hover:bg-muted',
+                        : 'hover:bg-well',
                     )}
                     onClick={() => onChangeIcon(workspace.id, name)}
                   >

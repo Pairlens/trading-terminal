@@ -3,18 +3,23 @@
 /**
  * Writing a whole step graph into a builder draft, the way a person would.
  *
- * Workflows and notification rules share one editing model: an open draft,
- * a running list of changes, and a commit bar that shows the diff and waits
- * for the user. The assistant has to write through THAT, not around it —
- * `setSteps`/`setEdges` would land the graph on the canvas while recording
- * no changes, so the commit bar would stay hidden and the work could never
- * be committed. So this diffs the desired graph against the draft and calls
- * the same granular actions the canvas calls when you drag a step in.
+ * Workflows and notification rules share one editing model: an open draft and
+ * a commit bar that shows what is different from the saved one and waits for
+ * the user. So this works out what has to change in the draft and calls the
+ * same granular actions the canvas calls when you add a step. A step that
+ * stays the same step keeps its place and its connections.
  *
  * The layout is ours too. Asking a model for pixel coordinates spends
  * tokens on something it cannot see; it gives us the shape (steps, edges)
  * and this lays it out top-down, one row per depth.
  */
+
+import {
+  ROW_GAP,
+  STEP_GAP,
+  STEP_WIDTH,
+  stepHeight,
+} from '@/lib/steps/graph-place'
 
 export type GraphStep = {
   id: string
@@ -60,9 +65,8 @@ export type GraphDraftAccess = {
   removeEdge: (edgeId: string) => void
 }
 
-const ROW_HEIGHT = 150
-const COLUMN_WIDTH = 280
-const ORIGIN = { x: 250, y: 40 }
+const COLUMN_WIDTH = STEP_WIDTH + STEP_GAP
+const ORIGIN = { x: 264, y: 44 }
 
 /**
  * Top-down layout: depth from the roots decides the row, position within
@@ -125,14 +129,19 @@ export function layoutGraph(
     rows.set(row, [...(rows.get(row) ?? []), step.id])
   }
 
+  const typeOf = new Map(steps.map((step) => [step.id, step.type]))
   const positions = new Map<string, { x: number; y: number }>()
-  for (const [row, ids] of rows) {
+  let y = ORIGIN.y
+  for (const [, ids] of [...rows].sort(([a], [b]) => a - b)) {
     ids.forEach((id, index) => {
       positions.set(id, {
         x: ORIGIN.x + (index - (ids.length - 1) / 2) * COLUMN_WIDTH,
-        y: ORIGIN.y + row * ROW_HEIGHT,
+        y,
       })
     })
+    // Under the tallest step of the row, with room for the wires.
+    y +=
+      ROW_GAP + Math.max(...ids.map((id) => stepHeight(typeOf.get(id) ?? '')))
   }
   return positions
 }
@@ -146,11 +155,8 @@ export type GraphApplyResult = {
 }
 
 /**
- * Canvases keep their own ReactFlow node state and only re-read the draft
- * when you switch to a different workflow — which is right for dragging, and
- * wrong for a rewrite that arrives from somewhere else. Without this the
- * assistant's edit would sit in the store, invisible, until the next drag
- * pushed the stale canvas back over it.
+ * Told right BEFORE a rewrite that did not come from the canvas, so the editor
+ * can remember the graph as it was: what the assistant did is one `undo` away.
  */
 const externalWriteListeners = new Set<() => void>()
 
@@ -181,6 +187,8 @@ export function applyGraphToDraft(
     edgesAdded: 0,
     edgesRemoved: 0,
   }
+
+  for (const listener of [...externalWriteListeners]) listener()
 
   const desiredIds = new Set(steps.map((step) => step.id))
   const existing = new Map(draft.currentSteps.map((step) => [step.id, step]))
@@ -243,6 +251,5 @@ export function applyGraphToDraft(
     result.edgesAdded += 1
   }
 
-  for (const listener of [...externalWriteListeners]) listener()
   return result
 }

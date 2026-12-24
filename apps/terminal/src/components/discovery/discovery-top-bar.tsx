@@ -3,8 +3,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Logo } from '@pairlens/design-system/logo'
-
 import type {
   DiscoverySection,
   DiscoverySectionId,
@@ -43,19 +41,8 @@ export function DiscoveryTopBar({
         </>
       }
     >
-      {/* Discovery is the front door, so the bar names it with the logo rather
-          than the word. The price in the lenses takes the colour of the tab
-          you are on. It holds still: real prices move all around it.
-
-          `peek="rest"` keeps the shades out of the way of somebody changing
-          tabs. They only drop after the pointer stayed on the logo itself for
-          five seconds.
-
-          The heading keeps its text for screen readers: the logo is the page
-          title visually, "Discovery" is the page title out loud. */}
-      <h1 aria-label={t('discovery.title')} className="shrink-0 leading-none">
-        <Logo glasses peek="rest" asset={activeSection} className="w-10" />
-      </h1>
+      {/* The tabs say where you are; a screen reader still gets a title. */}
+      <h1 className="sr-only">{t('discovery.title')}</h1>
       <div className={HEADER_GROUP}>
         <DiscoverySectionTabs
           sections={sections}

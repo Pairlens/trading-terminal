@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { Bot, X } from 'lucide-react'
 import { Suspense } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { HEADER_TITLE } from '@/components/chrome/header-chrome'
+import { HEADER_CHIP } from '@/components/chrome/header-chrome'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
+import { PageTab } from '@/components/chrome/page-tab'
 import { DesktopSurfaceNudge } from '@/components/feedback/desktop-nudge'
 import {
   MasterDetailSkeleton,
@@ -15,21 +17,25 @@ import { PageHeader } from '@/components/page-header'
 import { lazyPageChunk } from '@/lib/pending-pacing'
 import { parseEntityId } from '@/lib/routing/pages'
 
-// Lazy: the create flow pulls in the venue/pair pickers and the params
-// editors, none of which the rest of the terminal needs on first paint.
+// Lazy, and apart from each other: writing a bot replays strategies in Python,
+// which nobody needs to look at the ones they have.
 const BotsPage = lazyPageChunk(() =>
   import('@/components/bots/bots-page').then((m) => ({
     default: m.BotsPage,
   })),
 )
 
+const NewBot = lazyPageChunk(() =>
+  import('@/components/bots/new-bot').then((m) => ({ default: m.NewBot })),
+)
+
 /**
  * `bot` is which deployment the page is showing, written on every selection
  * so the address names the bot the user is watching.
  *
- * `create` deep-links into the create flow with a strategy preselected —
- * the workbench's "Deploy as bot" button sends the user here. It is consumed
- * once and stripped, because a cancelled dialog should stay cancelled.
+ * `create` puts the page that writes a new one in its place: `new` starts
+ * from nothing, a script's id from that strategy (the workbench's "Deploy as
+ * bot"). Being in the address is what makes Back the way out of it.
  */
 type BotsSearch = {
   bot?: string
@@ -46,14 +52,35 @@ export const Route = createFileRoute('/_terminal/bots')({
 
 function BotsRoute() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { bot, create } = Route.useSearch()
   return (
     <main className={PAGE_FRAME}>
       {/* Browser build only, once per device: a bot runs in this tab, and a
           browser throttles then suspends the tab you are not looking at. */}
       <DesktopSurfaceNudge surface="bots" />
-      <PageHeader>
-        <h1 className={HEADER_TITLE}>{t('nav.bots')}</h1>
+      <PageHeader
+        actions={
+          create ? (
+            <button
+              type="button"
+              className={HEADER_CHIP}
+              onClick={() =>
+                void navigate({
+                  to: '/bots',
+                  search: (prev) => ({ ...prev, create: undefined }),
+                })
+              }
+            >
+              <X className="size-4" strokeWidth={2.25} />
+              {t('common.cancel')}
+            </button>
+          ) : null
+        }
+      >
+        <PageTab section="bots" icon={Bot}>
+          {t('nav.bots')}
+        </PageTab>
       </PageHeader>
 
       <Suspense
@@ -63,7 +90,11 @@ function BotsRoute() {
           </PendingAfter>
         }
       >
-        <BotsPage botId={bot ?? null} deployScriptId={create ?? null} />
+        {create ? (
+          <NewBot key={create} create={create} />
+        ) : (
+          <BotsPage botId={bot ?? null} />
+        )}
       </Suspense>
     </main>
   )

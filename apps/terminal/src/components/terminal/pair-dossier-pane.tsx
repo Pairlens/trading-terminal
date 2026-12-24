@@ -51,6 +51,7 @@ import {
 import { summarizeSectors } from '@/lib/sector-stats'
 import { formatBookPrice, formatCompactUsd } from '@/lib/format-price'
 import { splitPairAssets } from '@/lib/pairs'
+import { Figure } from '@/components/panes/figures'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -159,9 +160,7 @@ function PairDossierPaneInner({
 
         {category && (
           <Tile label={t('pairDossier.sector')}>
-            <Value className="text-[13px]">
-              {t(`markets.category.${category}`)}
-            </Value>
+            <Value>{t(`markets.category.${category}`)}</Value>
             {sectorChange !== null && (
               <Sub className={sectorChange >= 0 ? 'text-up' : 'text-down'}>
                 {t('pairDossier.sectorMove', {
@@ -193,7 +192,7 @@ function PairDossierPaneInner({
       <div className="flex w-full shrink-0 flex-col gap-2 py-1 @min-[42rem]/pane:w-[15rem]">
         <Tooltip>
           <TooltipTrigger
-            render={<p className="text-[10.5px] text-muted-foreground" />}
+            render={<p className="text-[11px] text-muted-foreground" />}
           >
             {t('pairDossier.spreadByVenue')}
           </TooltipTrigger>
@@ -203,7 +202,7 @@ function PairDossierPaneInner({
         </Tooltip>
 
         {bars.length === 0 ? (
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground/70">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             {t('pairDossier.noBooks')}
           </p>
         ) : (
@@ -214,20 +213,20 @@ function PairDossierPaneInner({
                   <span className="w-14 shrink-0 truncate text-[11px]">
                     {labelFor(bar.market)}
                   </span>
-                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-muted">
+                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-well">
                     <span
-                      className="block h-full [background-color:var(--chart-3)]"
+                      className="block h-full bg-foreground"
                       style={{ width: `${(bar.width * 100).toFixed(1)}%` }}
                     />
                   </span>
-                  <span className="w-11 shrink-0 text-right font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                  <span className="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
                     {bar.bps.toFixed(1)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
               {bars.length > 1
                 ? t('pairDossier.sizingNote', {
                     tight: labelFor(bars[0].market),
@@ -302,7 +301,7 @@ function CandleTiles() {
             // Where the price sits in the day's range, drawn rather than
             // stated: the marker is read faster than "72% of range" and it
             // needs no unit.
-            <span className="relative mt-1.5 block h-1 rounded-sm bg-muted">
+            <span className="relative mt-1.5 block h-1 rounded-sm bg-well">
               <span
                 className="absolute top-0 h-1 w-0.5 -translate-x-1/2 rounded-sm bg-foreground"
                 style={{ left: `${(range.position * 100).toFixed(1)}%` }}
@@ -343,7 +342,7 @@ function Tile({
 }) {
   return (
     <div className="flex min-w-0 flex-col justify-center py-1.5">
-      <p className="truncate text-[10.5px] text-muted-foreground">{label}</p>
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
       {children}
     </div>
   )
@@ -357,13 +356,8 @@ function Value({
   className?: string
 }) {
   return (
-    <p
-      className={cn(
-        'mt-0.5 truncate font-mono text-[15px] font-semibold tabular-nums',
-        className,
-      )}
-    >
-      {children}
+    <p className="mt-1 truncate">
+      <Figure className={className}>{children}</Figure>
     </p>
   )
 }
@@ -376,9 +370,7 @@ function Sub({
   className?: string
 }) {
   return (
-    <p
-      className={cn('truncate text-[10.5px] text-muted-foreground', className)}
-    >
+    <p className={cn('truncate text-[11px] text-muted-foreground', className)}>
       {children}
     </p>
   )

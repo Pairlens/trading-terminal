@@ -14,15 +14,15 @@
  *
  * DEPTH-INTENSITY DECISION: the full book grades every level by size
  * (`magnitude-intensity.ts`); this strip deliberately does not. It renders no
- * levels — one best bid, one best ask, one spread and one pressure bar — and
+ * levels, only one best bid, one best ask, one spread and one split, and
  * an intensity ramp needs a column of neighbours to mean anything. The split
- * bar below already encodes which side is heavier, so tinting it by size would
+ * ground already encodes which side is heavier, so tinting it by size would
  * paint the same variable twice and make a wide spread look like a deep book.
  * The strip's job is to say "the book is there, tap it"; the grading lives one
  * tap away where there is something to compare against.
  */
 import { memo } from 'react'
-import { ChevronRight, Rows3 } from 'lucide-react'
+import { BookOpen, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useMobileOrderbook } from '../lib/use-mobile-orderbook'
@@ -77,7 +77,7 @@ export const TradeOrderbookStrip = memo(function TradeOrderbookStrip({
   onOpen: () => void
 }) {
   const { t } = useTranslation()
-  const { bestBid, bestAsk, spread, buyPct, sellPct, ready } =
+  const { bestBid, bestAsk, spread, buyPct, ready } =
     useMobileOrderbook(PRESSURE_ROWS)
   const { focusedPair, focusedVenue } = useMobileFocus()
   const prediction = useIsPredictionPair(focusedPair, focusedVenue)
@@ -85,55 +85,52 @@ export const TradeOrderbookStrip = memo(function TradeOrderbookStrip({
   return (
     <button
       aria-label={t('mobile.trade.openBook')}
-      className="pl-press-row flex w-full flex-col gap-2 rounded-xl bg-[color:var(--pl-wash)] px-3 pb-2.5 pt-[9px] text-left shadow-[inset_0_0_0_1px_var(--pl-edge)]"
+      className="pl-press relative flex h-[52px] w-full items-center gap-2.5 overflow-hidden rounded-board bg-well px-3.5 text-left"
       onClick={onOpen}
       type="button"
-      // Stateless DOM writes, so this stays off the render path — the strip is
+      // Stateless DOM writes, so this stays off the render path: the strip is
       // on the per-tick allowlist and re-renders on every book update.
       {...PRESS}
     >
-      <span className="flex min-w-0 items-center gap-2">
-        <Rows3
-          aria-hidden
-          className="size-3.5 shrink-0 text-muted-foreground"
+      {/* Which side is heavier, as the ground of the row. The same split as
+          the full book's own bar, so the two never disagree. */}
+      <span
+        aria-hidden
+        className="absolute inset-0 flex transition-opacity duration-300"
+        style={{ opacity: ready ? 1 : 0 }}
+      >
+        <span
+          className="bg-up-wash transition-[flex-basis] duration-500 ease-settle motion-reduce:transition-none"
+          style={{ flexBasis: `${ready ? buyPct : 50}%` }}
         />
-        <span className="shrink-0 text-[13px] font-semibold text-foreground">
+        <span className="flex-1 bg-down-wash" />
+      </span>
+      <BookOpen aria-hidden className="relative size-[18px] shrink-0" />
+      <span className="relative min-w-0 flex-1">
+        <span className="block truncate text-base leading-tight font-medium">
           {t('mobile.shell.overlays.orderbook')}
         </span>
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] font-normal tabular-nums text-muted-foreground">
+        <span className="block truncate text-xs leading-tight text-quiet tabular-nums">
           {spread
             ? t('mobile.trade.spread', {
                 value: formatSpread(spread.value, prediction),
               })
-            : null}
+            : t('mobile.trade.bookLoading')}
         </span>
-        <span className="shrink-0 font-mono text-[12px] font-medium tabular-nums">
-          <span className="text-up">
-            {bestBid == null ? '—' : formatStripPrice(bestBid, prediction)}
-          </span>
-          <span className="px-1 text-muted-foreground">/</span>
-          <span className="text-down">
-            {bestAsk == null ? '—' : formatStripPrice(bestAsk, prediction)}
-          </span>
+      </span>
+      <span className="relative shrink-0 font-mono text-[13.5px] font-medium tabular-nums">
+        <span className="text-up">
+          {bestBid == null ? '--' : formatStripPrice(bestBid, prediction)}
         </span>
-        <ChevronRight
-          aria-hidden
-          className="size-4 shrink-0 text-muted-foreground"
-        />
+        <span className="px-1 text-quiet">/</span>
+        <span className="text-down">
+          {bestAsk == null ? '--' : formatStripPrice(bestAsk, prediction)}
+        </span>
       </span>
-
-      {/* Depth split: the same construction as the full book's footer bar, so
-          the two never disagree about which side is heavier. */}
-      <span aria-hidden className="flex h-1 gap-[3px]">
-        <span
-          className="rounded-full bg-up transition-[flex-basis] duration-300"
-          style={{ flex: `0 0 ${ready ? buyPct : 50}%` }}
-        />
-        <span
-          className="flex-1 rounded-full bg-down transition-opacity duration-300"
-          style={{ opacity: ready || sellPct > 0 ? 1 : 0.6 }}
-        />
-      </span>
+      <ChevronRight
+        aria-hidden
+        className="relative size-4 shrink-0 text-quiet"
+      />
     </button>
   )
 })

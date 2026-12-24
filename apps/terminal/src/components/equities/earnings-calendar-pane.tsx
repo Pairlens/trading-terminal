@@ -3,10 +3,10 @@
 /**
  * What is coming: who reports, and what is about to list.
  *
- * Both views are grouped by day rather than sorted into a flat table, because
- * the only reading anyone wants from a calendar is "which day", and a table
- * sorted by symbol makes them scan for tomorrow. Today's group is named, so the
- * row that matters most needs no arithmetic.
+ * Everything is grouped by day rather than sorted into a flat table, because
+ * the only reading anyone wants from a calendar is "which day". With width the
+ * days stand side by side like a week on a wall; without it, or when there is
+ * only one day to show, they stack and every row says more about itself.
  *
  * Inside a day the rows split again, into before the bell, after the close and
  * the ones nobody stated a slot for. Two sources fill that: the provider's
@@ -16,63 +16,63 @@
  * the more plausible of the other two, because the slot is the one detail a
  * trader positions on.
  *
- * What a row does NOT carry is the half of the design that no free source
+ * What a row does NOT carry is the half of the picture that no free source
  * sells: there is no revenue estimate, no reported EPS, no beat or miss, and no
  * options-implied move. Each of those is a licensed product, and a calendar
- * that printed a plausible one would be read as fact. What is here instead is
- * what we hold — the consensus EPS the provider does publish, the fiscal period
- * the print covers, and the day's move on the ticker when a broker is streaming
- * one.
+ * that printed a plausible one would be read as fact.
  *
- * Three scopes on earnings, because the whole market reports about four hundred
- * times a week and nobody reads that: today, the week, and the one that is
- * actually useful, the next report for each name already on a watchlist. Today
- * is the default, and that also means the board's movers rail and this pane ask
- * for the same one-day window and share a single request. The IPO view has no
- * scopes: the entire forward pipeline is a few dozen rows, and filtering it by
- * watchlist is meaningless when nothing in it trades yet. Beyond a cap either
- * view stops drawing rows and says how many it left out rather than mounting a
+ * Three windows on earnings, because the whole market reports about four
+ * hundred times a week and nobody reads that: today, the week, and the one that
+ * is actually useful, the next report for each name already on a watchlist.
+ * Today is the default, and that also means the board's movers and this pane
+ * ask for the same one-day window and share a single request. Listings are the
+ * fourth choice: the entire forward pipeline is a few dozen rows. Past a cap a
+ * day stops drawing rows and says how many it left out rather than mounting a
  * thousand of them (each row also resolves a logo).
  *
  * Rows link at the chart through `chartLinkProps`, so a name in the calendar is
- * one click from its tape. IPO rows do not: there is no tape to link to until
+ * one click from its tape. Listings do not: there is no tape to link to until
  * the thing lists.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { CalendarDays, Rocket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 
 import { cn } from '@pairlens/ui'
-import { Tabs, TabsList, TabsTrigger } from '@pairlens/ui/components/ui/tabs'
 import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@pairlens/ui/components/ui/toggle-group'
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@pairlens/ui/components/ui/tabs'
 import type {
   EarningsCalendarEntry,
   IpoCalendarEntry,
 } from '@pairlens/shared/instrument-types'
 
 import type { BulkQuote } from '@/hooks/use-bulk-ticker-quotes'
-import type { EarningsSlot } from '@/lib/equities/earnings-schedule'
 import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
-import {
-  PANE_COLUMN_HEADER,
-  PANE_FOOTNOTE,
-  PaneEmpty,
-  Th,
-} from '@/components/panes/pane-primitives'
+import type {
+  EarningsDayGroup,
+  EarningsSlotGroup,
+} from '@/lib/equities/earnings-schedule'
+import { CalendarDay } from '@/components/equities/calendar-day'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import { PairAvatar } from '@/components/pair-picker/pair-avatar'
+import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import {
   useEarningsCalendar,
   useIpoCalendar,
 } from '@/hooks/use-equity-fundamentals'
 import { usePreferredMarketResolver } from '@/hooks/use-preferred-market'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
-import { useSymbolLogo } from '@/hooks/use-symbol-logo'
+import { useRoom } from '@/hooks/use-room'
+import { useWatchedEquities } from '@/hooks/use-watched-equities'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { entryToMarketRef } from '@/lib/market-ref/entry'
 import {
+  capSlots,
   earningsDayKind,
   groupEarningsByDate,
   groupEarningsBySlot,
@@ -80,18 +80,16 @@ import {
 } from '@/lib/equities/earnings-schedule'
 import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { formatIpoPriceRange } from '@/lib/equities/ipo-range'
-import { formatCalendarDay } from '@/lib/equities/economic-schedule'
-import { quarterLabel } from '@/lib/equities/quarter-label'
 import {
-  readWatchlistEntry,
-  useWatchlistsStore,
-} from '@/stores/watchlists-store'
+  calendarParts,
+  formatCalendarDay,
+} from '@/lib/equities/economic-schedule'
+import { quarterLabel } from '@/lib/equities/quarter-label'
 
 type ScopeId = 'today' | 'week' | 'watchlist'
+type ViewId = ScopeId | 'ipo'
 
-const SCOPES: ReadonlyArray<ScopeId> = ['today', 'week', 'watchlist']
-
-type SourceId = 'earnings' | 'ipo'
+const VIEWS: ReadonlyArray<ViewId> = ['today', 'week', 'watchlist', 'ipo']
 
 /** A quarter ahead for watched names: their next print, whenever it lands. */
 const WATCHLIST_DAYS = 92
@@ -99,68 +97,53 @@ const WATCHLIST_DAYS = 92
 /** Enough rows to scan, few enough to mount. */
 const MAX_ROWS = 80
 
-/**
- * The row shape, and what drops as the pane narrows.
- *
- * The design runs `1fr 92px 110px 110px 84px` with no header row, and it is the
- * missing header that makes the label column load-bearing: 'Cons. EPS' rides on
- * every row because there is nothing at the top of the pane naming the number
- * beside it. That label is the first thing to go in a narrow pane, then the
- * day's move — the estimate is what the pane is for and survives to the end.
- */
-const EARNINGS_GRID =
-  'grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-x-2.5 @min-[20rem]/pane:grid-cols-[minmax(0,1fr)_5rem_4.25rem] @min-[28rem]/pane:grid-cols-[minmax(0,1fr)_4.75rem_5rem_4.25rem]'
+/** The same idea for one of several days standing side by side. */
+const MAX_PER_DAY = 24
 
 export function EarningsCalendarPane() {
   const { t } = useTranslation()
-  const [source, setSource] = useState<SourceId>('earnings')
-  const [scope, setScope] = useState<ScopeId>('today')
+  const [view, setView] = useState<ViewId>('today')
+  const earnings = view !== 'ipo'
 
   return (
-    // One panel per source rather than TabsContent, because the two views share
-    // nothing but the day grouping and mounting only the active one keeps the
-    // idle view's query unsubscribed.
     <Tabs
       className="flex h-full min-h-0 flex-col gap-0 overflow-hidden"
-      onValueChange={(value) => setSource(value as SourceId)}
-      value={source}
+      onValueChange={(value) => setView(value as ViewId)}
+      value={view}
     >
-      <div className="flex shrink-0 items-center gap-2">
-        <TabsList
-          className="min-w-0 group-data-horizontal/tabs:h-5"
-          variant="line"
-        >
-          <TabsTrigger className="text-[11.5px] leading-none" value="earnings">
-            {t('earningsCalendar.title')}
-          </TabsTrigger>
-          <TabsTrigger className="text-[11.5px] leading-none" value="ipo">
-            {t('earningsCalendar.ipo.title')}
-          </TabsTrigger>
-        </TabsList>
-      </div>
-
-      {source === 'earnings' ? (
-        <EarningsView onScopeChange={setScope} scope={scope} />
-      ) : (
-        <IpoView />
+      {earnings && (
+        <PaneHeaderMetric>{t('earningsCalendar.epsHeader')}</PaneHeaderMetric>
       )}
+      <TabsList
+        aria-label={t('earningsCalendar.scopeLabel')}
+        className="no-scrollbar max-w-full shrink-0 justify-start overflow-x-auto py-1"
+        variant="line"
+      >
+        {VIEWS.map((id) => (
+          <TabsTrigger className="flex-none" key={id} value={id}>
+            {id === 'ipo'
+              ? t('earningsCalendar.ipo.title')
+              : t(`earningsCalendar.scopes.${id}`)}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+
+      {/* Only the view on screen is mounted, so the others ask for nothing. */}
+      <TabsContent className="min-h-0 flex-1" value={view}>
+        {earnings ? <EarningsView scope={view} /> : <IpoView />}
+      </TabsContent>
     </Tabs>
   )
 }
 
-function EarningsView({
-  onScopeChange,
-  scope,
-}: {
-  onScopeChange: (scope: ScopeId) => void
-  scope: ScopeId
-}) {
+function EarningsView({ scope }: { scope: ScopeId }) {
   const { t } = useTranslation()
-  const watched = useWatchedEquitySymbols()
+  const watched = useWatchedEquities()
   // One read of the broker's bulk snapshot for the whole view. Every row wants
   // the day's move on its ticker, and a hook per row would re-derive the same
   // map eighty times.
   const quotes = useBulkTickerQuotes()
+  const [room, wide] = useRoom({ width: 480, height: 150 })
 
   const isWatchlist = scope === 'watchlist'
   const { data, isLoading, unavailable } = useEarningsCalendar({
@@ -172,274 +155,204 @@ function EarningsView({
   })
 
   const entries = data?.entries ?? []
-  const shown = entries.slice(0, MAX_ROWS)
-  const groups = groupEarningsByDate(shown)
+  const days = groupEarningsByDate(entries)
+
+  if (unavailable) return <UnavailableState reason={unavailable} />
+  if (isWatchlist && watched.length === 0) {
+    return (
+      <PaneEmpty
+        body={t('earningsCalendar.noWatchedBody')}
+        icon={CalendarDays}
+        title={t('earningsCalendar.noWatchedTitle')}
+      />
+    )
+  }
+  if (isLoading) return <LoadingRows />
+  if (days.length === 0) {
+    return (
+      <PaneEmpty
+        body={t(`earningsCalendar.noneInWindowBody.${scope}`)}
+        icon={CalendarDays}
+        title={t('earningsCalendar.noneInWindowTitle')}
+      />
+    )
+  }
 
   return (
-    <>
-      {/* Scopes are an earnings idea: the IPO pipeline is short enough to read
-          whole, and nothing in it is on a watchlist yet. */}
-      <div className="flex shrink-0 items-center gap-2 py-1.5">
-        <ToggleGroup
-          aria-label={t('earningsCalendar.scopeLabel')}
-          className="shrink-0"
-          multiple={false}
-          onValueChange={(next) => {
-            const value = next[0]
-            if (SCOPES.includes(value as ScopeId))
-              onScopeChange(value as ScopeId)
-          }}
-          size="sm"
-          value={[scope]}
-          variant="outline"
-        >
-          {SCOPES.map((id) => (
-            <ToggleGroupItem className="h-6 text-[10px]" key={id} value={id}>
-              {t(`earningsCalendar.scopes.${id}`)}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {unavailable ? (
-          <UnavailableState reason={unavailable} />
-        ) : isWatchlist && watched.length === 0 ? (
-          <PaneEmpty
-            body={t('earningsCalendar.noWatchedBody')}
-            icon={CalendarDays}
-            title={t('earningsCalendar.noWatchedTitle')}
-          />
-        ) : isLoading ? (
-          <LoadingRows />
-        ) : groups.length === 0 ? (
-          <PaneEmpty
-            body={t(`earningsCalendar.noneInWindowBody.${scope}`)}
-            icon={CalendarDays}
-            title={t('earningsCalendar.noneInWindowTitle')}
-          />
-        ) : (
-          <>
-            {groups.map((group) => (
-              <DayGroup
-                date={group.date}
-                entries={group.entries}
-                key={group.date}
-                quotes={quotes}
-              />
-            ))}
-            {entries.length > shown.length && (
-              <p className={cn('py-2', PANE_FOOTNOTE)}>
-                {t('earningsCalendar.capped', {
-                  shown: shown.length,
-                  total: entries.length,
-                })}
-              </p>
-            )}
-          </>
-        )}
-      </div>
-    </>
+    <div className="h-full min-h-0" ref={room}>
+      {wide && days.length > 1 ? (
+        <DayColumns days={days} quotes={quotes} />
+      ) : (
+        <DayList quotes={quotes} total={entries.length} days={days} />
+      )}
+    </div>
   )
 }
 
-/**
- * The forward listings pipeline.
- *
- * The whole provider window, because a quarter of IPOs is a few dozen rows and
- * cutting it to a week would usually show nothing. An empty answer here is a
- * genuine drought and says so.
- */
-function IpoView() {
-  const { t } = useTranslation()
-  const { data, isLoading, unavailable } = useIpoCalendar()
-
-  const entries = data?.entries ?? []
-  const shown = entries.slice(0, MAX_ROWS)
-  const groups = groupIposByDate(shown)
-
-  return (
-    <>
-      <table className="w-full shrink-0 px-1.5 text-xs">
-        <thead>
-          <tr className="text-muted-foreground">
-            <Th>{t('earningsCalendar.columns.symbol')}</Th>
-            <Th>{t('earningsCalendar.columns.company')}</Th>
-            <Th>{t('earningsCalendar.ipo.columns.exchange')}</Th>
-            <Th align="right">
-              {t('earningsCalendar.ipo.columns.priceRange')}
-            </Th>
-          </tr>
-        </thead>
-      </table>
-
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {unavailable ? (
-          <IpoUnavailableState reason={unavailable} />
-        ) : isLoading ? (
-          <LoadingRows />
-        ) : groups.length === 0 ? (
-          <PaneEmpty
-            body={t('earningsCalendar.ipo.noneBody')}
-            icon={Rocket}
-            title={t('earningsCalendar.ipo.noneTitle')}
-          />
-        ) : (
-          <>
-            {groups.map((group) => (
-              <IpoDayGroup
-                date={group.date}
-                entries={group.entries}
-                key={group.date}
-              />
-            ))}
-            {entries.length > shown.length && (
-              <p className={cn('py-2', PANE_FOOTNOTE)}>
-                {t('earningsCalendar.ipo.capped', {
-                  shown: shown.length,
-                  total: entries.length,
-                })}
-              </p>
-            )}
-          </>
-        )}
-      </div>
-    </>
-  )
-}
+// ── Side by side ────────────────────────────────────────────────────
 
 /**
- * The equity tickers on any watchlist.
+ * The next days as columns: five at a time, and the rest a scroll away.
  *
- * Read by class rather than by symbol shape: a watchlist holds refs, and the
- * stocks arm is the one whose id IS the ticker, so nothing here has to parse a
- * pair key.
+ * The rows sit at the foot of a column so the big numbers keep one line across
+ * the top whatever each day holds.
  */
-function useWatchedEquitySymbols(): Array<string> {
-  const lists = useWatchlistsStore((s) => s.state.lists)
-  return useMemo(() => {
-    const symbols = new Set<string>()
-    for (const list of lists) {
-      for (const raw of list.symbols) {
-        const ref = readWatchlistEntry(raw)
-        if (ref.cls === 'stocks') symbols.add(ref.id.toUpperCase())
-      }
-    }
-    return [...symbols].sort()
-  }, [lists])
-}
-
-function DayGroup({
-  date,
-  entries,
+function DayColumns({
+  days,
   quotes,
 }: {
-  date: string
-  entries: Array<EarningsCalendarEntry>
+  days: Array<EarningsDayGroup>
   quotes: ReadonlyMap<string, BulkQuote>
 }) {
-  const slots = groupEarningsBySlot(entries)
-  // A day where no source stated a slot is one bucket, and heading it with a
-  // banner would put a caveat over every row instead of naming a section.
-  const banners = slots.length > 1 || slots[0]?.slot !== 'unstated'
-
   return (
-    <section>
-      <DayHeader count={entries.length} date={date} />
-      {slots.map((group) => (
-        <div key={group.slot}>
-          {banners && (
-            <SlotBanner count={group.entries.length} slot={group.slot} />
-          )}
-          {group.entries.map((entry) => (
-            <EarningsRow
-              entry={entry}
-              key={`${entry.symbol}:${entry.reportDate}`}
-              quote={quotes.get(entry.symbol.toUpperCase())}
-            />
-          ))}
-        </div>
+    <div className="grid h-full auto-cols-[calc((100%-16px)/3)] grid-flow-col gap-2 overflow-x-auto overscroll-x-contain pt-1 [scrollbar-width:thin] @min-[38rem]/pane:auto-cols-[calc((100%-32px)/5)]">
+      {days.map((day) => (
+        <DayColumn day={day} key={day.date} quotes={quotes} />
       ))}
-    </section>
+    </div>
   )
 }
 
-/**
- * Before the bell, after the close, or nobody said.
- *
- * The third one is spelled out rather than left as an unheaded remainder,
- * because a reader who has just scanned two labelled sections would otherwise
- * read the rows below them as belonging to the last label.
- */
-function SlotBanner({ count, slot }: { count: number; slot: EarningsSlot }) {
-  const { t } = useTranslation()
-  return (
-    <p
-      className={cn(
-        'flex items-baseline gap-2 px-1.5 pb-0.5 pt-2',
-        PANE_COLUMN_HEADER,
-        'font-normal tracking-[.1em] text-muted-foreground/70',
-      )}
-    >
-      {t(`earningsCalendar.slots.${slot}`)}
-      <span className="ml-auto tabular-nums tracking-normal">{count}</span>
-    </p>
-  )
-}
-
-function IpoDayGroup({
-  date,
-  entries,
+function DayColumn({
+  day,
+  quotes,
 }: {
-  date: string
-  entries: Array<IpoCalendarEntry>
+  day: EarningsDayGroup
+  quotes: ReadonlyMap<string, BulkQuote>
 }) {
+  const { t, i18n } = useTranslation()
+  const { day: number, month, weekday } = calendarParts(day.date, i18n.language)
+  const name = useDayName(day.date)
+  const { slots, left } = capSlots(
+    groupEarningsBySlot(day.entries),
+    MAX_PER_DAY,
+  )
+
   return (
-    <section>
-      <DayHeader count={entries.length} date={date} />
-      <table className="w-full px-1.5 text-xs">
-        <tbody>
-          {entries.map((entry) => (
-            <IpoRow entry={entry} key={`${entry.symbol}:${entry.date}`} />
+    <section className="flex min-h-0 min-w-0 flex-col rounded-xl bg-well p-3">
+      <h3 className="shrink-0">
+        <span className="block font-display text-[clamp(30px,6.5cqi,44px)] leading-[0.85] font-semibold tracking-[-0.055em]">
+          {number}
+        </span>
+        <span className="mt-1.5 block truncate text-[12px] text-muted-foreground">
+          {name ? (
+            <span className="font-semibold text-foreground">{name}</span>
+          ) : (
+            `${month}, ${weekday}`
+          )}
+        </span>
+      </h3>
+      <div className="no-scrollbar -mx-1.5 mt-2 flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="mt-auto grid gap-1">
+          {slots.map((group) => (
+            <div key={group.slot}>
+              <SlotName group={group} slots={slots.length} />
+              {group.entries.map((entry) => (
+                <EarningsCell
+                  entry={entry}
+                  key={entry.symbol}
+                  quote={quotes.get(entry.symbol.toUpperCase())}
+                />
+              ))}
+            </div>
           ))}
-        </tbody>
-      </table>
+          {left > 0 && (
+            <p className="px-1.5 pt-1 text-[12px] text-muted-foreground">
+              {t('earningsCalendar.more', { count: left })}
+            </p>
+          )}
+        </div>
+      </div>
     </section>
   )
 }
 
-/** The sticky day banner both views share: today named, everything else dated. */
-function DayHeader({ date, count }: { date: string; count: number }) {
-  const { t, i18n } = useTranslation()
-  const kind = earningsDayKind(date)
-  // Calendar dates, not instants: formatted in UTC so a reader west of UTC
-  // does not see every heading shifted to the day before.
-  const stamp = formatCalendarDay(date, i18n.language)
-  const label =
-    kind === 'today'
-      ? t('earningsCalendar.today')
-      : kind === 'tomorrow'
-        ? t('earningsCalendar.tomorrow')
-        : stamp
+/** Logo, ticker, the street's number. The rest is one hover or click away. */
+function EarningsCell({
+  entry,
+  quote,
+}: {
+  entry: EarningsCalendarEntry
+  quote?: BulkQuote
+}) {
+  const link = useChartLink(entry.symbol)
+  const about = useEntryAbout(entry)
+  const move = quote && formatMove(quote.change24h)
 
   return (
-    <p
-      className={cn(
-        'sticky top-0 z-10 flex items-baseline gap-2 bg-card/95 px-1.5 py-1 backdrop-blur-sm',
-        PANE_COLUMN_HEADER,
-        kind === 'today' && 'text-[var(--chart-4)]',
-      )}
+    <Link
+      {...link}
+      className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 rounded-chip px-1.5 outline-hidden transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      title={[about, move].filter(Boolean).join(', ') || undefined}
     >
-      {label}
-      {label !== stamp && (
-        <span className="tracking-normal text-muted-foreground/70">
-          {stamp}
+      <PairAvatar
+        assetClass="stocks"
+        base={entry.symbol}
+        className="rounded-[9px]"
+        size="md"
+      />
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-[13.5px] font-semibold">
+          {entry.symbol}
         </span>
-      )}
-      <span className="ml-auto tabular-nums tracking-normal text-muted-foreground/70">
-        {count}
+        <span className="block truncate font-mono text-[12.5px] text-muted-foreground tabular-nums">
+          <Estimate entry={entry} />
+        </span>
       </span>
-    </p>
+    </Link>
+  )
+}
+
+// ── Stacked ─────────────────────────────────────────────────────────
+
+function DayList({
+  days,
+  quotes,
+  total,
+}: {
+  days: Array<EarningsDayGroup>
+  quotes: ReadonlyMap<string, BulkQuote>
+  total: number
+}) {
+  const { t } = useTranslation()
+  let room = MAX_ROWS
+  const shown = days.flatMap((day) => {
+    if (room <= 0) return []
+    const entries = day.entries.slice(0, room)
+    room -= entries.length
+    return [{ date: day.date, slots: groupEarningsBySlot(entries) }]
+  })
+
+  return (
+    <div className="h-full overflow-y-auto">
+      {shown.map((day) => (
+        <NamedDay date={day.date} key={day.date}>
+          {day.slots.map((group) => (
+            <div key={group.slot}>
+              <SlotName
+                className="px-0"
+                group={group}
+                slots={day.slots.length}
+              />
+              <div className="grid gap-x-6 @min-[46rem]/pane:grid-cols-2">
+                {group.entries.map((entry) => (
+                  <EarningsRow
+                    entry={entry}
+                    key={entry.symbol}
+                    quote={quotes.get(entry.symbol.toUpperCase())}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </NamedDay>
+      ))}
+      {total > MAX_ROWS && (
+        <p className={cn('py-2', PANE_FOOTNOTE)}>
+          {t('earningsCalendar.capped', { shown: MAX_ROWS, total })}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -447,13 +360,8 @@ function DayHeader({ date, count }: { date: string; count: number }) {
  * One scheduled report: who, which period, the street's number, and what the
  * tape has done today.
  *
- * Two lines rather than four columns of small text. The name and the period it
- * is about belong together — 'NVIDIA · quarter to Jul 2026' is one thought —
- * and splitting them across a company column and a quarter-end column made a
- * reader join them back up on every row.
- *
- * The logo lookup is per row and shared through react-query, so the same name
- * in two panes costs one request.
+ * The name and the period it is about belong together, 'NVIDIA, quarter to Jul
+ * 2026' is one thought, so they share the second line.
  */
 function EarningsRow({
   entry,
@@ -464,95 +372,113 @@ function EarningsRow({
   quote?: BulkQuote
 }) {
   const { t, i18n } = useTranslation()
-  const resolveMarket = usePreferredMarketResolver()
-  const logoUrl = useSymbolLogo(entry.symbol, 'stocks')
-  const target = entryToMarketRef(
-    { symbol: entry.symbol, assetClass: 'stocks' },
-    resolveMarket('stocks'),
-  )
-  const estimate = formatMoneyPrecise(entry.epsEstimate, entry.currency)
-  const period = quarterLabel(entry.fiscalDateEnding, i18n.language)
-  const subtitle = [
-    entry.name,
-    period && t('earningsCalendar.quarterTo', { period }),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const link = useChartLink(entry.symbol)
+  const about = useEntryAbout(entry)
 
   return (
     <Link
-      {...chartLinkProps(target)}
-      className={cn(
-        'border-b border-border/40 px-1.5 py-1.5 text-[12px] last:border-0 hover:bg-accent/40',
-        EARNINGS_GRID,
-      )}
+      {...link}
+      className="-mx-1.5 flex min-h-11 items-center gap-2.5 rounded-chip px-1.5 outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      <span className="flex min-w-0 items-center gap-2.5">
-        {logoUrl ? (
-          <img alt="" className="size-6 shrink-0 rounded-full" src={logoUrl} />
-        ) : (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] text-muted-foreground">
-            {entry.symbol.slice(0, 2)}
-          </span>
-        )}
-        <span className="min-w-0">
-          <span className="block truncate font-mono text-[12.5px] font-semibold">
-            {entry.symbol}
-          </span>
-          {subtitle && (
-            <span
-              className="block truncate text-[10px] text-muted-foreground"
-              title={
-                entry.fiscalDateEnding
-                  ? t('earningsCalendar.periodEnded', {
-                      date: formatCalendarDay(
-                        entry.fiscalDateEnding,
-                        i18n.language,
-                      ),
-                    })
-                  : undefined
-              }
-            >
-              {subtitle}
-            </span>
-          )}
+      <PairAvatar
+        assetClass="stocks"
+        base={entry.symbol}
+        className="rounded-[8px]"
+        size="sm"
+      />
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block truncate text-[13.5px] font-semibold">
+          {entry.symbol}
         </span>
-      </span>
-
-      {/* The label rides on the row because the design has no header row to
-          carry it. It is the first cell to go when the pane narrows. */}
-      <span className="hidden truncate text-[11px] text-muted-foreground @min-[28rem]/pane:inline">
-        {t('earningsCalendar.consensusEps')}
-      </span>
-
-      <span className="whitespace-nowrap font-mono text-[12px] tabular-nums">
-        {/* No estimate is a stated absence, never a zero: the street publishes
-            consensus for the names it covers and nothing for the rest. */}
-        {estimate ?? (
-          <span className="text-[10px] text-muted-foreground/60">
-            {t('earningsCalendar.noEstimate')}
+        {about && (
+          <span
+            className="block truncate text-[12px] text-muted-foreground"
+            title={
+              entry.fiscalDateEnding
+                ? t('earningsCalendar.periodEnded', {
+                    date: formatCalendarDay(
+                      entry.fiscalDateEnding,
+                      i18n.language,
+                    ),
+                  })
+                : undefined
+            }
+          >
+            {about}
           </span>
         )}
       </span>
-
-      {/* The day's move, and only for a ticker the installed broker is actually
-          quoting. Every other row leaves the cell empty rather than showing a
-          dash that would read as "unchanged". */}
-      <span
-        className={cn(
-          'hidden justify-self-end whitespace-nowrap font-mono text-[11.5px] tabular-nums @min-[20rem]/pane:inline',
-          quote === undefined
-            ? undefined
-            : quote.change24h >= 0
-              ? 'text-up'
-              : 'text-down',
+      <span className="shrink-0 text-right font-mono text-[12.5px] leading-tight tabular-nums">
+        <span className="block font-semibold">
+          <Estimate entry={entry} />
+        </span>
+        {/* Only for a ticker the installed broker is actually quoting. Every
+            other row leaves it out rather than showing a dash that would read
+            as "unchanged". */}
+        {quote && (
+          <span
+            className={cn(
+              'block',
+              quote.change24h >= 0 ? 'text-up' : 'text-down',
+            )}
+          >
+            {formatMove(quote.change24h)}
+          </span>
         )}
-      >
-        {quote === undefined
-          ? ''
-          : `${quote.change24h >= 0 ? '+' : ''}${quote.change24h.toFixed(2)}%`}
       </span>
     </Link>
+  )
+}
+
+// ── Listings ────────────────────────────────────────────────────────
+
+/**
+ * The forward listings pipeline.
+ *
+ * The whole provider window, because a quarter of listings is a few dozen rows
+ * and cutting it to a week would usually show nothing. An empty answer here is
+ * a genuine drought and says so.
+ */
+function IpoView() {
+  const { t } = useTranslation()
+  const { data, isLoading, unavailable } = useIpoCalendar()
+
+  const entries = data?.entries ?? []
+  const shown = entries.slice(0, MAX_ROWS)
+  const groups = groupIposByDate(shown)
+
+  if (unavailable) return <IpoUnavailableState reason={unavailable} />
+  if (isLoading) return <LoadingRows />
+  if (groups.length === 0) {
+    return (
+      <PaneEmpty
+        body={t('earningsCalendar.ipo.noneBody')}
+        icon={Rocket}
+        title={t('earningsCalendar.ipo.noneTitle')}
+      />
+    )
+  }
+
+  return (
+    <div className="h-full overflow-y-auto">
+      {groups.map((group) => (
+        <NamedDay date={group.date} key={group.date}>
+          <div className="grid gap-x-6 gap-y-2 @min-[46rem]/pane:grid-cols-2">
+            {group.entries.map((entry) => (
+              <IpoRow entry={entry} key={entry.symbol} />
+            ))}
+          </div>
+        </NamedDay>
+      ))}
+      {entries.length > shown.length && (
+        <p className={cn('py-2', PANE_FOOTNOTE)}>
+          {t('earningsCalendar.ipo.capped', {
+            shown: shown.length,
+            total: entries.length,
+          })}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -572,21 +498,20 @@ function IpoRow({ entry }: { entry: IpoCalendarEntry }) {
   )
 
   return (
-    <tr className="border-b border-border/40 last:border-0">
-      <td className="py-1.5 pr-3 font-mono text-[11.5px] font-medium">
-        {entry.symbol}
-      </td>
-      <td className="max-w-[10rem] truncate pr-3 text-[11px] text-muted-foreground">
-        {entry.name}
-      </td>
-      <td className="max-w-[7rem] truncate pr-3 text-[11px] text-muted-foreground">
-        {entry.exchange ?? ''}
-      </td>
-      <td className="whitespace-nowrap text-right font-mono text-[11.5px] tabular-nums">
+    <div className="flex items-start gap-3 leading-tight">
+      <p className="min-w-0 flex-1">
+        <span className="block truncate text-[13.5px] font-semibold">
+          {entry.name}
+        </span>
+        <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
+          {[entry.symbol, entry.exchange].filter(Boolean).join(', ')}
+        </span>
+      </p>
+      <p className="shrink-0 pt-px text-right font-mono text-[12.5px] tabular-nums">
         {/* Most of a forward calendar has not priced. That is a stated
             absence, never a $0.00 range. */}
         {range.kind === 'unknown' ? (
-          <span className="text-[10px] text-muted-foreground/60">
+          <span className="font-sans text-[12px] text-muted-foreground">
             {t('earningsCalendar.ipo.priceTbd')}
           </span>
         ) : range.kind === 'single' ? (
@@ -594,9 +519,99 @@ function IpoRow({ entry }: { entry: IpoCalendarEntry }) {
         ) : (
           t('earningsCalendar.ipo.range', { low: range.low, high: range.high })
         )}
-      </td>
-    </tr>
+      </p>
+    </div>
   )
+}
+
+// ── Shared pieces ───────────────────────────────────────────────────
+
+/** 'Today' or 'Tomorrow', or nothing for a day that is only a date. */
+function useDayName(date: string): string | null {
+  const { t } = useTranslation()
+  const kind = earningsDayKind(date)
+  if (kind === 'today') return t('earningsCalendar.today')
+  return kind === 'tomorrow' ? t('earningsCalendar.tomorrow') : null
+}
+
+function NamedDay({
+  date,
+  children,
+}: {
+  date: string
+  children: React.ReactNode
+}) {
+  const { i18n } = useTranslation()
+  return (
+    <CalendarDay date={date} locale={i18n.language} name={useDayName(date)}>
+      {children}
+    </CalendarDay>
+  )
+}
+
+/**
+ * Before the bell, after the close, or nobody said.
+ *
+ * The third one is spelled out rather than left as an unheaded remainder,
+ * because a reader who has just scanned two named groups would otherwise read
+ * the rows below them as belonging to the last name. A day where no source
+ * stated a slot is one group, and naming that would put a caveat over every
+ * row instead.
+ */
+function SlotName({
+  group,
+  slots,
+  className,
+}: {
+  group: EarningsSlotGroup
+  slots: number
+  className?: string
+}) {
+  const { t } = useTranslation()
+  if (slots === 1 && group.slot === 'unstated') return null
+  return (
+    <p
+      className={cn(
+        'truncate px-1.5 pt-1.5 pb-1 text-[12px] leading-none text-muted-foreground',
+        className,
+      )}
+    >
+      {t(`earningsCalendar.slots.${group.slot}`)}
+    </p>
+  )
+}
+
+/** The consensus, or a stated absence. Never a zero: the street publishes a
+ *  number for the names it covers and nothing for the rest. */
+function Estimate({ entry }: { entry: EarningsCalendarEntry }) {
+  const { t } = useTranslation()
+  const estimate = formatMoneyPrecise(entry.epsEstimate, entry.currency)
+  return (
+    estimate ?? (
+      <span className="font-sans text-[12px] font-normal text-muted-foreground">
+        {t('earningsCalendar.noEstimate')}
+      </span>
+    )
+  )
+}
+
+function useEntryAbout(entry: EarningsCalendarEntry): string {
+  const { t, i18n } = useTranslation()
+  const period = quarterLabel(entry.fiscalDateEnding, i18n.language)
+  return [entry.name, period && t('earningsCalendar.quarterTo', { period })]
+    .filter(Boolean)
+    .join(', ')
+}
+
+function useChartLink(symbol: string) {
+  const resolveMarket = usePreferredMarketResolver()
+  return chartLinkProps(
+    entryToMarketRef({ symbol, assetClass: 'stocks' }, resolveMarket('stocks')),
+  )
+}
+
+function formatMove(percent: number): string {
+  return `${percent >= 0 ? '+' : ''}${percent.toFixed(2)}%`
 }
 
 /**
@@ -667,9 +682,15 @@ function IpoUnavailableState({ reason }: { reason: FundamentalsUnavailable }) {
 
 function LoadingRows() {
   return (
-    <div className="space-y-1.5 py-2">
+    <div className="space-y-2 py-2">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div className="h-6 animate-pulse rounded bg-muted" key={i} />
+        <div className="flex items-center gap-2.5" key={i}>
+          <span className="size-7 shrink-0 animate-pulse rounded-[8px] bg-well" />
+          <span
+            className="h-3.5 animate-pulse rounded bg-well"
+            style={{ width: `${58 - ((i * 13) % 30)}%` }}
+          />
+        </div>
       ))}
     </div>
   )

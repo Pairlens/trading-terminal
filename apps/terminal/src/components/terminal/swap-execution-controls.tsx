@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Settings2 } from 'lucide-react'
-import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Dialog,
@@ -13,6 +12,7 @@ import {
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
 import { Input } from '@pairlens/ui/components/ui/input'
+import { QuickPick, QuickRow } from './ticket/ticket-parts'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type {
   SwapMevProtection,
@@ -28,17 +28,7 @@ import {
   formatSlippage,
 } from '@/lib/trading/swap-presets'
 
-const CHIP =
-  'flex-1 rounded-md border px-1 py-0.5 font-mono text-[11.5px] tabular-nums transition-colors'
-const CHIP_IDLE =
-  'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground'
-const CHIP_ON = 'border-primary text-foreground'
-const CHIP_ON_STYLE = {
-  backgroundColor: 'color-mix(in oklch, var(--primary) 14%, transparent)',
-}
-
-const LABEL =
-  'font-mono text-[11px] uppercase tracking-[.16em] text-muted-foreground'
+const LABEL = 'text-xs text-muted-foreground'
 
 const PRIORITY_KEYS: Record<SwapPriorityLevel, string> = {
   medium: 'terminal.trade.priorityMedium',
@@ -89,77 +79,62 @@ export function SwapExecutionControls({
   const [editorOpen, setEditorOpen] = useState(false)
 
   return (
-    <div className="space-y-1.5">
+    <div className="grid gap-1.5">
       <div className="flex items-center justify-between">
         <span className={LABEL}>{t('terminal.trade.execution')}</span>
         <button
           type="button"
-          className="text-muted-foreground hover:text-foreground"
+          className="flex size-5 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           aria-label={t('terminal.trade.editPreset')}
+          title={t('terminal.trade.editPreset')}
           onClick={() => setEditorOpen(true)}
         >
-          <Settings2 className="size-3" />
+          <Settings2 className="size-3.5" />
         </button>
       </div>
 
-      <div className="flex gap-1" role="tablist">
+      <div className="flex gap-1.5" role="group">
         {presets.map((preset, i) => (
-          <button
+          <QuickPick
             key={i}
-            type="button"
-            role="tab"
-            aria-selected={i === activeIndex}
-            className={cn(
-              CHIP,
-              'flex flex-col items-center leading-tight',
-              i === activeIndex ? CHIP_ON : CHIP_IDLE,
-            )}
-            style={i === activeIndex ? CHIP_ON_STYLE : undefined}
+            on={i === activeIndex}
+            className="h-10 flex-col gap-0.5 leading-none"
             onClick={() => setActiveIndex(i)}
           >
-            <span className="truncate font-sans text-[11px] font-medium">
+            <span className="max-w-full truncate px-1 font-sans text-[13px]">
               {presetName(preset, i)}
             </span>
-            <span className="text-[10px] opacity-80">
+            <span className="text-[11px] text-muted-foreground">
               {formatSlippage(preset.slippageBps)}
             </span>
-          </button>
+          </QuickPick>
         ))}
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="mt-0.5 flex items-baseline justify-between text-xs">
         <span className={LABEL}>{t('terminal.trade.slippage')}</span>
-        <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+        <span className="font-mono font-medium tabular-nums">
           {formatSlippage(active.slippageBps)}
         </span>
       </div>
-      <div className="flex gap-1">
-        {SWAP_SLIPPAGE_CHIPS_BPS.map((bps) => (
-          <button
-            key={bps}
-            type="button"
-            className={cn(
-              CHIP,
-              active.slippageBps === bps ? CHIP_ON : CHIP_IDLE,
-            )}
-            style={active.slippageBps === bps ? CHIP_ON_STYLE : undefined}
-            onClick={() => updatePreset(activeIndex, { slippageBps: bps })}
-          >
-            {formatSlippage(bps)}
-          </button>
-        ))}
-      </div>
+      <QuickRow
+        label={t('terminal.trade.slippage')}
+        values={SWAP_SLIPPAGE_CHIPS_BPS}
+        active={(bps) => active.slippageBps === bps}
+        onPick={(bps) => updatePreset(activeIndex, { slippageBps: bps })}
+        render={(bps) => formatSlippage(bps)}
+      />
 
       {solana && (
-        <p className="font-mono text-[10px] leading-snug text-muted-foreground/80">
+        <p className="text-xs leading-snug text-muted-foreground">
           {active.priorityLevel
             ? `${t(PRIORITY_KEYS[active.priorityLevel])} ≤ ${active.maxPriorityFeeSol} SOL`
             : t('terminal.trade.priorityAuto')}
-          {' · '}
+          {', '}
           {t('terminal.trade.mevProtection')} {t(MEV_KEYS[active.mev])}
           {active.mev !== 'off' && (
             <>
-              {' · '}
+              {', '}
               {t('terminal.trade.tipShort', { sol: active.tipSol })}
             </>
           )}
@@ -263,7 +238,6 @@ function SwapPresetDialog({
         <div className="space-y-3">
           <Field label={t('terminal.trade.presetName')}>
             <Input
-              className="h-7 text-xs"
               value={draft.name}
               maxLength={24}
               placeholder={t(
@@ -285,7 +259,7 @@ function SwapPresetDialog({
               min={0.01}
               max={MAX_SLIPPAGE_BPS / 100}
               step={0.5}
-              className="h-7 font-mono text-xs"
+              className="font-mono"
               value={draft.slippagePct}
               onChange={(e) => patch({ slippagePct: e.target.value })}
             />
@@ -320,7 +294,7 @@ function SwapPresetDialog({
                     inputMode="decimal"
                     min={0}
                     step={0.001}
-                    className="h-7 font-mono text-xs"
+                    className="font-mono"
                     value={draft.maxPriorityFeeSol}
                     onChange={(e) =>
                       patch({ maxPriorityFeeSol: e.target.value })
@@ -356,7 +330,7 @@ function SwapPresetDialog({
                     inputMode="decimal"
                     min={0}
                     step={0.0005}
-                    className="h-7 font-mono text-xs"
+                    className="font-mono"
                     value={draft.tipSol}
                     aria-invalid={tipMissing || undefined}
                     onChange={(e) => patch({ tipSol: e.target.value })}
@@ -390,13 +364,11 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div className="space-y-1">
+    <div className="grid gap-1.5">
       <div className={LABEL}>{label}</div>
       {children}
       {hint && (
-        <p className="text-[10.5px] leading-snug text-muted-foreground/70">
-          {hint}
-        </p>
+        <p className="text-xs leading-snug text-muted-foreground">{hint}</p>
       )}
     </div>
   )
@@ -412,14 +384,8 @@ function Chip({
   children: React.ReactNode
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      className={cn(CHIP, on ? CHIP_ON : CHIP_IDLE)}
-      style={on ? CHIP_ON_STYLE : undefined}
-      onClick={onClick}
-    >
+    <QuickPick on={on} onClick={onClick} className="font-sans">
       {children}
-    </button>
+    </QuickPick>
   )
 }

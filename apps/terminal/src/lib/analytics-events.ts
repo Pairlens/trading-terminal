@@ -228,6 +228,8 @@ export interface AnalyticsEvents {
   assistant_message_sent: {
     provider: string
     model: string
+    /** How hard it was asked to think. Absent: the model has no setting. */
+    effort?: string
     surface?: 'indicators' | 'bots' | 'workflows' | 'notifications'
     persona?: string
   }
@@ -310,6 +312,18 @@ export interface AnalyticsEvents {
   assistant_sync_choice: { enabled: boolean; surface: 'dock' | 'mobile' }
   /** User pinned a provider plugin for a capability ('auto' = unpinned). */
   ai_provider_selected: { capability: string; plugin_id: string }
+  /** Someone changed who answers, in the switch at the top of the assistant.
+   * `changed` is which of the three it was. Answers whether people use more
+   * than one AI, more than one model, or the effort at all, which decides how
+   * much room each keeps in that panel. Sent once per visit to the panel with
+   * what it ended on, not per step of the effort. */
+  ai_switched: {
+    changed: 'provider' | 'model' | 'effort'
+    plugin_id: string
+    model: string
+    effort?: string
+    surface: 'dock' | 'mobile'
+  }
   /** An AI provider (model or web search) was activated. `method` says how
    * the credential arrived: a pasted key, a sign-in (OpenRouter, ChatGPT), or
    * a local server with none. The end of the connect funnel that
@@ -378,6 +392,11 @@ export interface AnalyticsEvents {
   /** Python workbench script run finished (script content never captured). */
   python_indicator_run: { outcome: 'success' | 'error' }
   python_indicator_saved: Record<string, never>
+  /**
+   * A number of a script was dragged to another value, in the code or on its
+   * tile. Once per drag. Says whether people find that the numbers move.
+   */
+  python_indicator_number_dragged: { from: 'code' | 'tile' }
   python_indicator_exported: Record<string, never>
   /** A script came in from a paste, a file, or a fork (content never captured). */
   python_indicator_imported: { source: 'paste' | 'file' | 'fork' }
@@ -597,6 +616,12 @@ export interface AnalyticsEvents {
   panel_added: { pane_type: string }
   panel_removed: Record<string, never>
   /**
+   * A panel already on the board was moved, by hand or from its menu. `move`
+   * is the kind of place it went to, which is what says whether people split,
+   * stack or lay things side by side.
+   */
+  panel_moved: { pane_type: string; move: 'tab' | 'top' | 'bottom' | 'column' }
+  /**
    * A panel was committed from the add-panel dialog. Separate from
    * `panel_added`, which also counts panels arriving from templates, presets
    * and the assistant — this one is only the picker, and it exists to answer
@@ -652,19 +677,23 @@ export interface AnalyticsEvents {
    * collection: an NFT holding is a public on-chain position and naming it
    * beside a session is more identifying than a ticker. */
   nft_collection_opened: { source: string }
+  /** One token's own page opened. Says whether people look at single items or
+   * stay with the collection as a book. The chain only: never the collection
+   * or the token, which name a public on-chain position. */
+  nft_item_opened: { chain: string }
   /** The ladder, read. The whole feature rests on the claim that a collection
    * is a book rather than a gallery, and this is the only signal that tests
    * it: if the items grid is opened ten times for every ladder interaction,
    * the claim is wrong and the board should be rearranged. `side` says which
    * half was engaged. */
   nft_ladder_engaged: { side: 'ask' | 'bid' }
-  /** An NFT ticket submitted, by intent. The four intents are genuinely
+  /** An NFT ticket submitted, by intent. The five intents are genuinely
    * different products (a sweep is a market order, a collection offer is a
-   * resting bid), and they cost different amounts to support, so we need to
+   * resting bid, `buy` is one named token), and they cost different amounts to support, so we need to
    * know which ones are used before investing further. `size` is an item
    * count, which is not a financial exposure; no price, no collection. */
   nft_order_submitted: {
-    intent: 'sweep' | 'offer' | 'list' | 'accept'
+    intent: 'sweep' | 'offer' | 'list' | 'accept' | 'buy'
     size: number
   }
   prediction_category_selected: { category: string | null }

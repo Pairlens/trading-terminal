@@ -52,7 +52,7 @@ import type { PredictionEventSummary } from '@pairlens/shared/instrument-types'
 import type { ShellEntries } from './lib/mobile-history'
 import type { AnyRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import type { SettingsNavId } from '@/components/user-settings-dialog'
+import type { SettingsNavId } from '@/components/settings/settings-nav'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 import { track } from '@/lib/analytics-events'
 
@@ -67,7 +67,7 @@ export type MobileSettingsSection = SettingsNavId | 'accounts'
 
 export type MobileOverlay =
   | { kind: 'orderbook' }
-  | { kind: 'pairPicker'; autoFocus?: boolean; mode?: 'focus' | 'watchlistAdd' }
+  | { kind: 'pairPicker'; mode?: 'focus' | 'watchlistAdd' }
   | { kind: 'venuePicker' }
   | { kind: 'settings'; section?: MobileSettingsSection }
   /**
@@ -80,8 +80,8 @@ export type MobileOverlay =
    */
   | { kind: 'connect'; market?: string; chain?: string }
   | { kind: 'news'; index: number }
-  /** Discover's "All markets" — the full list as its own screen. */
-  | { kind: 'markets' }
+  /** Discover's "All pairs", or one kind of market from its tile. */
+  | { kind: 'markets'; cls?: InstrumentClass }
   /** Discover's "All events" — every open prediction contract, as a screen. */
   | { kind: 'events' }
   /**
@@ -186,7 +186,8 @@ export type MobileActionsValue = {
   selectTab: (tab: MobileTab) => void
   /** Back to the bare chart: tap-the-chart, drag-down, a row that navigates. */
   dismissPanel: () => void
-  pushOverlay: (overlay: MobileOverlay) => void
+  /** `from` hands over to the new one: back does not return to it. */
+  pushOverlay: (overlay: MobileOverlay, from?: MobileOverlay) => void
   popOverlay: () => void
   /**
    * Identity-addressed close: removes THIS entry wherever it sits in the
@@ -407,12 +408,12 @@ export function MobileFocusProvider({
   }, [commitShell])
 
   const pushOverlay = useCallback(
-    (overlay: MobileOverlay) => {
+    (overlay: MobileOverlay, from?: MobileOverlay) => {
       // Picker → picker swaps the top entry instead of stacking; everything
       // else stacks. The rule and its rationale live in lib/overlay-stack.ts.
       commitShell({
         tab: tabRef.current,
-        overlays: stackWithOverlay(stackRef.current, overlay),
+        overlays: stackWithOverlay(stackRef.current, overlay, from),
         panelEntry: panelEntryRef.current,
       })
     },

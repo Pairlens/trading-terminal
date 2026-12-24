@@ -133,7 +133,7 @@ export function OutcomeSwitch({
     <Popover>
       <PopoverTrigger
         className={cn(
-          'shrink-0 text-[10.5px] text-primary hover:underline',
+          'shrink-0 cursor-pointer text-[13px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline',
           layout === 'row' && 'px-1',
         )}
         type="button"
@@ -141,7 +141,7 @@ export function OutcomeSwitch({
         {t('terminal.trade.allOutcomes', { total: legs.length })}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-0">
-        <div className="px-3 pb-1 pt-2 text-[11px] font-medium">
+        <div className="px-3.5 pt-3 pb-1 text-[13px] font-semibold">
           {t('terminal.trade.switchOutcome')}
         </div>
         <ScrollArea className="max-h-64">
@@ -171,12 +171,12 @@ export function OutcomeSwitch({
   return (
     <div
       className={cn(
-        'flex flex-col gap-0.5 rounded-lg bg-muted/40 px-2 py-1.5',
+        'flex flex-col gap-0.5 rounded-[12px] bg-well px-1.5 pt-2 pb-1.5',
         className,
       )}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[10.5px] text-muted-foreground">
+      <div className="mb-1 flex items-baseline justify-between gap-2 px-2">
+        <span className="text-xs text-muted-foreground">
           {t('terminal.trade.switchOutcome')}
         </span>
         {all}
@@ -206,12 +206,12 @@ function LegButton({
       <button
         aria-pressed={active}
         className={cn(
-          'inline-flex h-5 max-w-[190px] shrink-0 items-center gap-1.5 rounded-md px-2 text-[11px] transition-colors',
+          'inline-flex h-8 max-w-[210px] shrink-0 cursor-pointer items-center gap-2 rounded-chip px-3 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
           // The fill is the state. A ring around every leg turned the header
           // into a row of boxes on a board that draws one card per column.
           active
-            ? 'bg-primary/12 text-foreground'
-            : 'bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground',
+            ? 'bg-raised font-semibold text-foreground'
+            : 'bg-well text-muted-foreground hover:text-foreground',
         )}
         onClick={() => onSelect(leg)}
         title={leg.market.title}
@@ -222,7 +222,7 @@ function LegButton({
           style={{ background: runnerToken(colorIndex) }}
         />
         <span className="min-w-0 truncate">{leg.label}</span>
-        <span className="shrink-0 font-mono tabular-nums">{price}</span>
+        <span className="shrink-0 font-mono text-xs tabular-nums">{price}</span>
       </button>
     )
   }
@@ -231,10 +231,10 @@ function LegButton({
     <button
       aria-pressed={active}
       className={cn(
-        'flex w-full items-center gap-1.5 rounded-md px-1 py-[3px] text-left text-[11.5px] transition-colors',
+        'flex h-7 w-full cursor-pointer items-center gap-2 rounded-pick px-2 text-left text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
         active
-          ? 'bg-accent/60 text-foreground'
-          : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+          ? 'bg-raised text-foreground'
+          : 'text-muted-foreground hover:text-foreground',
       )}
       onClick={() => onSelect(leg)}
       title={leg.market.title}
@@ -245,7 +245,7 @@ function LegButton({
         style={{ background: runnerToken(colorIndex) }}
       />
       <span className="min-w-0 flex-1 truncate">{leg.label}</span>
-      <span className="shrink-0 font-mono tabular-nums">{price}</span>
+      <span className="shrink-0 font-mono text-xs tabular-nums">{price}</span>
     </button>
   )
 }

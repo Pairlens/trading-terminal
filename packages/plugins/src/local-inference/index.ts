@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { plainModels } from '../lib/ai-models'
 import {
   createOpenAiCompatibleInferencePlugin,
   normalizeBaseUrl,
@@ -79,5 +80,7 @@ export function createLocalInferencePlugin(
     baseUrl: (config) => normalizeBaseUrl(config['baseUrl']),
     defaultModel: '',
     keyRequired: false,
+    // LM Studio lists its embedding models too, and they answer nothing.
+    models: (rows) => plainModels(rows).filter(({ id }) => !/embed/i.test(id)),
   })
 }

@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
 import {
   Dialog,
@@ -16,8 +15,9 @@ import { ChartContextMenu } from './chart-context-menu'
 import { ChartDrawingProperties } from './chart-drawing-properties'
 import { ChartDrawingToolbar } from './chart-drawing-toolbar'
 import { ChartToolbar } from './chart-toolbar'
+import { PriceHeader } from './price-header'
 import { ReplayControls } from './replay-controls'
-import { IndicatorPicker } from './indicator-picker'
+import { IndicatorsPanel } from './indicators/indicators-panel'
 import { IntelligenceStrip } from './intelligence-strip'
 import { TerminalChart } from './terminal-chart'
 import { TextInputDialog } from './text-input-dialog'
@@ -28,12 +28,18 @@ import type {
 } from '@pairlens/fast-financial-charts/types'
 import type { CopilotMarketContext } from '@/lib/copilot/tool-deps'
 import type { ChartServiceHandle } from '@/lib/assistant-core/chart-service'
+import { toast } from '@/lib/messages'
+import {
+  formatChartPrice,
+  formatPredictionChartPrice,
+} from '@/lib/format-price'
 import {
   useOptionalCandleData,
   useOptionalChartActions,
   useOptionalChartConfig,
 } from '@/lib/chart-terminal-context'
 import { CHART_SERVICE_NAME } from '@/lib/assistant-core/chart-service'
+import { useChartInView } from '@/lib/assistant-core/use-chart-in-view'
 import { buildChartSnapshot } from '@/lib/assistant-core/client-tools'
 import { useChartPaneShortcuts } from '@/lib/chart-shortcuts'
 import { matchCommand } from '@/lib/keybindings/store'
@@ -144,12 +150,10 @@ const ChartPaneInner = memo(function ChartPaneInner({
     updateDrawingStyleDefault,
     runCommand,
     setContextMenuState,
-    removeIndicator,
     removeAllIndicators,
     setTextInputDialog,
     setIsFullscreen,
     setIndicatorPaletteOpen,
-    addIndicator,
     setTimeframe,
     setMarket,
     handleChartViewportChange,
@@ -158,6 +162,8 @@ const ChartPaneInner = memo(function ChartPaneInner({
   } = chartActions
 
   const { t } = useTranslation()
+  /** The indicator being set up, on the chart or from the list beside it. */
+  const [setupId, setSetupId] = useState<string | null>(null)
   const createPriceAlertRule = useNotificationStore(
     (s) => s.createPriceAlertRule,
   )
@@ -265,6 +271,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
     () => serviceRegistryRef.current.register(CHART_SERVICE_NAME, chartService),
     [chartService],
   )
+  useChartInView(chartConfig.market, pairKey, chartConfig.timeframe)
 
   // Keyboard shortcuts delivered by the window-level router — they work no
   // matter where DOM focus sits, targeting the active (last-used) chart pane.
@@ -293,7 +300,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
         if (supportedTimeframes.includes(requested)) setTimeframe(requested)
         else handled = false
       } else if (commandId === 'chart.indicators') {
-        setIndicatorPaletteOpen(true)
+        setIndicatorPaletteOpen((open) => !open)
       } else if (commandId === 'chart.undo') {
         runCommand({ type: 'undo', payload: {} })
       } else if (commandId === 'chart.redo') {
@@ -342,6 +349,11 @@ const ChartPaneInner = memo(function ChartPaneInner({
       tabIndex={-1}
       onPointerDown={() => containerRef.current?.focus()}
     >
+      <PriceHeader
+        pairKey={pairKey}
+        market={chartConfig.market}
+        isPrediction={predictionPrices}
+      />
       <ChartToolbar />
       {/* Backstop only: a venue that DECLARES `requiresDesktop` never gets
           here, because LayoutShell replaced the whole workspace before any
@@ -394,6 +406,20 @@ const ChartPaneInner = memo(function ChartPaneInner({
             onUndo={handleUndo}
             onRedo={handleRedo}
           />
+          <IndicatorsPanel
+            open={indicatorPaletteOpen}
+            onClose={() => {
+              setIndicatorPaletteOpen(false)
+              containerRef.current?.focus({ preventScroll: true })
+            }}
+            activeIndicators={activeIndicators}
+            chartRef={chartRef}
+            chartKey={`${chartConfig.market}:${pairKey}:${chartConfig.timeframe}`}
+            formatPrice={
+              predictionPrices ? formatPredictionChartPrice : formatChartPrice
+            }
+            onSetup={setSetupId}
+          />
           <TerminalChart
             chartRef={chartRef}
             series={chartSeries}
@@ -409,7 +435,8 @@ const ChartPaneInner = memo(function ChartPaneInner({
             pairKey={pairKey}
             predictionPrices={predictionPrices}
             onContextMenu={setContextMenuState}
-            onRemoveIndicator={removeIndicator}
+            setupId={setupId}
+            onSetup={setSetupId}
             onActiveToolChange={applyTool}
             onRequestTextInput={handleRequestTextInput}
             onViewportChange={handleChartViewportChange}
@@ -494,15 +521,6 @@ const ChartPaneInner = memo(function ChartPaneInner({
           }
         }}
       />
-
-      {/* Indicator command palette */}
-      <IndicatorPicker
-        open={indicatorPaletteOpen}
-        onOpenChange={setIndicatorPaletteOpen}
-        activeIndicators={activeIndicators}
-        onAddIndicator={addIndicator}
-        seriesId={pairKey}
-      />
     </>
   )
 
@@ -518,7 +536,9 @@ const ChartPaneInner = memo(function ChartPaneInner({
         >
           <DialogContent
             showCloseButton={false}
-            className="sm:max-w-none w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] p-0 gap-0"
+            // The chart's plain keys (timeframes, ⌘I) go on working in here.
+            initialFocus={containerRef}
+            className="h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] grid-rows-[minmax(0,1fr)] gap-0 bg-card p-3 sm:max-w-none"
           >
             <DialogTitle className="sr-only">
               {t('chart.fullscreenTitle')}

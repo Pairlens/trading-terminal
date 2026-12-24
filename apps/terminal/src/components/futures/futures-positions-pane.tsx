@@ -22,7 +22,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Layers, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { cn } from '@pairlens/ui'
 import {
@@ -39,6 +38,8 @@ import { Link } from '@tanstack/react-router'
 
 import type { NormalizedPosition } from '@pairlens/market-engine/types'
 import type { FuturesAccountPositions } from '@/hooks/use-futures-positions'
+import { toast } from '@/lib/messages'
+import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import {
   useFuturesAccounts,
   useFuturesPositions,
@@ -46,7 +47,10 @@ import {
 import { formatAmount, formatPrice } from '@/lib/format-price'
 import { contractsToBase } from '@/lib/futures/ticket-math'
 import { useMarketData } from '@/lib/market-data-provider'
+import { perpTicker } from '@/lib/pairs'
+import { paneNoticeButton } from '@/components/panes/pane-notice'
 import {
+  PANE_ROW_BUTTON,
   PANE_TABLE_BODY,
   PaneEmpty,
   PaneErrorBanner,
@@ -66,11 +70,8 @@ export function FuturesPositionsPane() {
     return (
       <PaneEmpty
         action={
-          <Link
-            className="mt-3 text-xs text-primary hover:underline"
-            to="/accounts"
-          >
-            {t('futuresPositions.connect')} →
+          <Link to="/accounts" {...paneNoticeButton()}>
+            {t('futuresPositions.connect')}
           </Link>
         }
         body={t('futuresPositions.noAccountsBody')}
@@ -85,7 +86,7 @@ export function FuturesPositionsPane() {
   if (isPending) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2">
-        <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+        <Loader2 className="size-5 animate-spin text-muted-foreground" />
         <p className="text-xs text-muted-foreground">
           {t('futuresPositions.loading')}
         </p>
@@ -128,7 +129,6 @@ export function FuturesPositionsPane() {
                 <Th align="right">{t('futuresPositions.colEntry')}</Th>
                 <Th align="right">{t('futuresPositions.colMark')}</Th>
                 <Th align="right">{t('futuresPositions.colLiquidation')}</Th>
-                <Th align="right">{t('futuresPositions.colLeverage')}</Th>
                 <Th align="right">{t('futuresPositions.colPnl')}</Th>
                 <Th align="right">{''}</Th>
               </tr>
@@ -196,49 +196,46 @@ function Row({
   const pnl = position.unrealizedPnl
 
   return (
-    <tr className="border-b border-border/30 last:border-0">
-      <td className="max-w-56 truncate py-1.5 pr-3" title={position.pair}>
+    <tr>
+      <td
+        className="max-w-56 truncate pr-3 font-sans text-[13px]"
+        title={position.pair}
+      >
         <Link
-          className="hover:underline"
+          className="font-medium underline-offset-4 hover:underline"
           params={{ pair: position.pair }}
           to="/pair/$pair"
         >
-          {position.pair}
+          {perpTicker(position.pair)}
         </Link>
-        <span className="ml-1.5 text-[10px] text-muted-foreground">
+        <span className="ml-1.5 text-xs text-muted-foreground">
           {result.account.venueLabel}
         </span>
       </td>
-      <td className="py-1.5 pr-3">
-        <span className={cn('font-medium', isLong ? 'text-up' : 'text-down')}>
+      <td className="pr-3">
+        {/* Which way it points is a word, not a gain: the money column is the
+            only one on this row that takes a colour. */}
+        <span className="font-sans text-[13px] font-medium">
           {isLong
             ? t('futuresPositions.sideLong')
             : t('futuresPositions.sideShort')}
+          {position.leverage != null ? ` ${position.leverage}x` : ''}
         </span>
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+      <td className="pr-3 text-right">
         {position.contracts}
         {baseEquivalent !== null && (
-          <span className="ml-1 text-[10px] text-muted-foreground">
+          <span className="ml-1 text-[11px] text-muted-foreground">
             ≈ {formatAmount(baseEquivalent)}
           </span>
         )}
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
-        {num(position.entryPrice)}
-      </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
-        {num(position.markPrice)}
-      </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-down">
-        {num(position.liquidationPrice)}
-      </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground">
-        {position.leverage != null ? `${position.leverage}x` : '—'}
-      </td>
+      <td className="pr-3 text-right">{num(position.entryPrice)}</td>
+      <td className="pr-3 text-right">{num(position.markPrice)}</td>
+      <td className="pr-3 text-right">{num(position.liquidationPrice)}</td>
       <td
         className={cn(
-          'py-1.5 pr-3 text-right font-mono tabular-nums',
+          'pr-3 text-right font-semibold',
           pnl == null ? '' : pnl > 0 ? 'text-up' : pnl < 0 ? 'text-down' : '',
         )}
       >
@@ -246,12 +243,8 @@ function Row({
           ? `${pnl > 0 ? '+' : ''}${pnl.toFixed(2)}`
           : '—'}
       </td>
-      <td className="py-1.5 text-right">
-        <button
-          className="rounded-[5px] px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          onClick={onClose}
-          type="button"
-        >
+      <td className="text-right">
+        <button className={PANE_ROW_BUTTON} onClick={onClose} type="button">
           {t('futuresPositions.close')}
         </button>
       </td>
@@ -282,6 +275,7 @@ function CloseDialog({
 
   const submit = async () => {
     if (!target) return
+    clearOrderTrouble()
     setSubmitting(true)
     try {
       const result = await placeOrder({
@@ -304,12 +298,13 @@ function CloseDialog({
         toast.success(t('futuresPositions.closeSubmitted'))
         onDone()
       } else {
-        toast.error(t('terminal.trade.orderRejected'), {
-          description: result.error ?? t('common.unknownError'),
-        })
+        orderTrouble(
+          t('terminal.trade.orderRejected'),
+          result.error ?? t('common.unknownError'),
+        )
       }
     } catch (err) {
-      toast.error(t('terminal.trade.orderFailed'), { description: String(err) })
+      orderTrouble(t('terminal.trade.orderFailed'), String(err))
     } finally {
       setSubmitting(false)
     }

@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 3
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
@@ -25,7 +25,7 @@ paragraph. The size follows from the stop, not from how confident you feel.
 
 Guardrails are the automated version. You decide your limits once, while calm,
 and the terminal enforces them later, when you are not. Find them in
-**Settings → Risk Management**.
+**Settings → Risk management**.
 
 ## What you can cap
 
@@ -42,7 +42,12 @@ only changes how much the exchange holds against it.
 that saves you from revenge trading, which is the specific failure of trying to
 win losses back immediately.
 
-Leave any of them unset for no limit.
+Leave any of them **Off** for no limit.
+
+Each one is a bar as long as the limit can go. The colour in it is where you are
+today: what you have lost, how many trades you placed, how much of your money sits
+in one asset. Choose what should happen on a breach, then drag the edge to where
+it should stop you.
 
 ## What happens on a breach
 
@@ -57,7 +62,9 @@ about trade count:
 | **Off**              | The limit is tracked but never acts       |
 
 When a limit blocks, a banner appears across the terminal and the Risk panel
-switches from **All clear** to **Limit hit**. Unlocking is a deliberate click.
+switches from **All clear** to **Limit hit**. Unlocking is a deliberate click. If
+the position limit is what stops an order, the ticket also offers the largest
+amount that still fits.
 
 **Blocking buys rather than everything is the underrated option.** A blown daily
 loss limit usually means you should stop opening new risk, not that you should
@@ -77,8 +84,9 @@ practice one. It costs half a second and it catches the order you did not mean
 to send.
 
 If that half second is in your way, the same settings page switches it to a
-single click. The note under the button always says which one is in force.
-Nothing else changes: the caps above are enforced identically either way.
+single click, with a button to try either one without sending anything. The line
+under the submit button always says which one is in force. Nothing else changes:
+the caps above are enforced identically either way.
 
 ## What the AI is allowed to do
 

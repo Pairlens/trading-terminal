@@ -18,6 +18,8 @@ export type AiProviderProbe = {
 }
 
 export type AiProviderInfo = {
+  /** What people call it. The plugin's own title says "OpenAI Inference". */
+  brand?: string
   /** Where this provider mints keys. */
   keyUrl?: string
   /** The provider has a free tier worth saying so on the row. */
@@ -49,10 +51,12 @@ export function cleanBaseUrl(raw: unknown): string {
 
 export const AI_PROVIDER_INFO: Record<string, AiProviderInfo> = {
   'openai-inference': {
+    brand: 'OpenAI',
     keyUrl: 'https://platform.openai.com/api-keys',
     probe: modelsAt('https://api.openai.com/v1'),
   },
   'anthropic-inference': {
+    brand: 'Anthropic',
     keyUrl: 'https://console.anthropic.com/settings/keys',
     probe: {
       url: () => 'https://api.anthropic.com/v1/models',
@@ -64,24 +68,29 @@ export const AI_PROVIDER_INFO: Record<string, AiProviderInfo> = {
     },
   },
   'gemini-inference': {
+    brand: 'Gemini',
     keyUrl: 'https://aistudio.google.com/apikey',
     freeTier: true,
     probe: modelsAt('https://generativelanguage.googleapis.com/v1beta/openai'),
   },
   'xai-inference': {
+    brand: 'xAI',
     keyUrl: 'https://console.x.ai',
     probe: modelsAt('https://api.x.ai/v1'),
   },
   'groq-inference': {
+    brand: 'Groq',
     keyUrl: 'https://console.groq.com/keys',
     freeTier: true,
     probe: modelsAt('https://api.groq.com/openai/v1'),
   },
   'deepseek-inference': {
+    brand: 'DeepSeek',
     keyUrl: 'https://platform.deepseek.com/api_keys',
     probe: modelsAt('https://api.deepseek.com'),
   },
   'openrouter-inference': {
+    brand: 'OpenRouter',
     keyUrl: 'https://openrouter.ai/keys',
     // `/models` is public there, so it would pass any string. `/key`
     // describes the key that asked.
@@ -97,9 +106,9 @@ export const AI_PROVIDER_INFO: Record<string, AiProviderInfo> = {
       headers: bearer,
     },
   },
-  'chatgpt-inference': { signIn: true },
-  'tavily-search': { keyUrl: 'https://app.tavily.com/home' },
-  'exa-search': { keyUrl: 'https://dashboard.exa.ai/api-keys' },
+  'chatgpt-inference': { brand: 'ChatGPT', signIn: true },
+  'tavily-search': { brand: 'Tavily', keyUrl: 'https://app.tavily.com/home' },
+  'exa-search': { brand: 'Exa', keyUrl: 'https://dashboard.exa.ai/api-keys' },
 }
 
 /**

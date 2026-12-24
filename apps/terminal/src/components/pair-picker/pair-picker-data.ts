@@ -56,9 +56,9 @@ export interface AssetClassTab {
 // 'crypto-perp' is spelled the connectors' way for exactly the same reason.
 export const ASSET_CLASSES: Array<AssetClassTab> = [
   { id: 'all', label: 'All', icon: LayoutGrid },
-  { id: 'crypto', label: 'Crypto', icon: Bitcoin },
-  { id: 'crypto-perp', label: 'Futures', icon: Layers },
-  { id: 'dex', label: 'DEX', icon: Flame },
+  { id: 'crypto', label: 'Spot', icon: Bitcoin },
+  { id: 'crypto-perp', label: 'Perps', icon: Layers },
+  { id: 'dex', label: 'On-chain', icon: Flame },
   { id: 'stocks', label: 'Stocks', icon: TrendingUp },
   { id: 'prediction', label: 'Predictions', icon: Vote },
   { id: 'nft', label: 'NFTs', icon: Gem },
@@ -231,9 +231,9 @@ export const REGIME_STYLES: Record<
   { border: string; bg: string; text: string }
 > = {
   Trend: {
-    border: 'border-emerald-500/30',
-    bg: 'bg-emerald-500/10',
-    text: 'text-emerald-700 dark:text-emerald-300',
+    border: 'border-transparent',
+    bg: 'bg-up-wash',
+    text: 'text-up',
   },
   Range: {
     border: 'border-blue-500/30',
@@ -241,9 +241,9 @@ export const REGIME_STYLES: Record<
     text: 'text-blue-700 dark:text-blue-300',
   },
   'High Volatility': {
-    border: 'border-amber-500/30',
-    bg: 'bg-amber-500/10',
-    text: 'text-amber-700 dark:text-amber-300',
+    border: 'border-transparent',
+    bg: 'bg-well',
+    text: 'text-caution',
   },
   Balanced: {
     border: 'border-violet-500/30',
@@ -251,9 +251,9 @@ export const REGIME_STYLES: Record<
     text: 'text-violet-700 dark:text-violet-300',
   },
   Chop: {
-    border: 'border-rose-500/30',
-    bg: 'bg-rose-500/10',
-    text: 'text-rose-700 dark:text-rose-300',
+    border: 'border-transparent',
+    bg: 'bg-down-wash',
+    text: 'text-down',
   },
 }
 

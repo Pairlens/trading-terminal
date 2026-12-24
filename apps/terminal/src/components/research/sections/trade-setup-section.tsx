@@ -31,11 +31,11 @@ const BIAS_CONFIG: Record<
 > = {
   long: {
     icon: TrendingUp,
-    className: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+    className: 'bg-up-wash text-up border-transparent',
   },
   short: {
     icon: TrendingDown,
-    className: 'bg-red-500/15 text-red-400 border-red-500/30',
+    className: 'bg-down-wash text-down border-transparent',
   },
   flat: {
     icon: Activity,
@@ -58,7 +58,7 @@ function LevelRow({
   return (
     <div className="flex items-baseline justify-between gap-3 px-3 py-2">
       <span
-        className={`flex shrink-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide ${accent}`}
+        className={`flex shrink-0 items-center gap-1.5 text-[11px] font-semibold ${accent}`}
       >
         <Icon className="size-3 translate-y-0.5" />
         {label}
@@ -95,7 +95,7 @@ export function TradeSetupSection({
     <div>
       <h3
         id={section.slug}
-        className="mb-3 flex items-center gap-1.5 scroll-mt-4 border-l-2 border-primary pl-2.5 text-[13px] font-bold uppercase tracking-wider text-primary"
+        className="mb-3 flex items-center gap-1.5 scroll-mt-4 border-l-2 border-primary pl-2.5 text-[13px] font-bold text-primary"
       >
         <Target className="size-3.5" />
         {section.heading}
@@ -111,7 +111,7 @@ export function TradeSetupSection({
       </h3>
 
       {hasCard && (
-        <div className="border-border/60 bg-muted/30 divide-border/40 mb-3 divide-y rounded-lg border">
+        <div className="border-border/60 bg-well divide-border/40 mb-3 divide-y rounded-lg border">
           {setup.entry && (
             <LevelRow
               icon={Crosshair}

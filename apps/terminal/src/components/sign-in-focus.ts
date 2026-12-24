@@ -3,9 +3,7 @@
 /**
  * The autofocus rule behind "I tap the sign-in field on my iPhone and the
  * keyboard never opens", pulled out of the components so it can be reasoned
- * about — and tested — without a DOM. (The other half of that bug, the vaul
- * sheet's stray Radix focus trap, is released by the shared `DialogContent` —
- * see packages/ui/src/lib/use-release-sheet-focus-traps.ts.)
+ * about — and tested — without a DOM.
  */
 
 /** Touch and stylus digitisers report `coarse`; mice and trackpads report `fine`. */

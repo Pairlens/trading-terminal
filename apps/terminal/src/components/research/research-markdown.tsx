@@ -84,7 +84,7 @@ function colorizeText(text: string): ReactNode {
     if (m[1]) {
       // Dollar prices
       parts.push(
-        <span key={key++} className="text-amber-400/90">
+        <span key={key++} className="text-caution">
           {m[0]}
         </span>,
       )
@@ -93,7 +93,7 @@ function colorizeText(text: string): ReactNode {
       parts.push(
         <span
           key={key++}
-          className="inline-flex items-baseline gap-0.5 text-emerald-400"
+          className="inline-flex items-baseline gap-0.5 text-up"
         >
           <TrendingUp className="size-3 translate-y-0.5" />
           {m[0]}
@@ -104,7 +104,7 @@ function colorizeText(text: string): ReactNode {
       parts.push(
         <span
           key={key++}
-          className="inline-flex items-baseline gap-0.5 text-red-400"
+          className="inline-flex items-baseline gap-0.5 text-down"
         >
           <TrendingDown className="size-3 translate-y-0.5" />
           {m[0]}
@@ -193,7 +193,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           return (
             <h3
               id={id}
-              className="mt-6 mb-2 scroll-mt-4 border-l-2 border-primary pl-2.5 text-sm font-semibold uppercase tracking-wider text-primary first:mt-0"
+              className="mt-6 mb-2 scroll-mt-4 border-l-2 border-primary pl-2.5 text-sm font-semibold text-primary first:mt-0"
             >
               {children}
             </h3>
@@ -205,7 +205,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           </h4>
         ),
         ul: ({ children }) => (
-          <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-muted-foreground/50">
+          <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-muted-foreground">
             {children}
           </ul>
         ),
@@ -243,7 +243,7 @@ export function ResearchMarkdown({ text, sources }: ResearchMarkdownProps) {
           </div>
         ),
         th: ({ children }) => (
-          <th className="border border-border/50 bg-muted/60 px-2.5 py-1.5 text-left font-semibold text-foreground">
+          <th className="border border-border/50 bg-well px-2.5 py-1.5 text-left font-semibold text-foreground">
             {children}
           </th>
         ),

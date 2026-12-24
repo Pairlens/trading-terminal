@@ -13,10 +13,10 @@ import { afterAll, describe, expect, mock, test } from 'bun:test'
  *
  *   1. `useTradeRisk` turns (order, portfolio, cap, action) into `blocks`.
  *   2. the ticket folds `blocks` into `canSubmit` and hands `!canSubmit` to
- *      `TradeSlideConfirm` — and refuses again inside `handleSubmit`, so a
+ *      `TradeSlideConfirm`, and refuses again inside `handleSubmit`, so a
  *      stale render cannot slip an order through.
- *   3. `useHoldConfirm` refuses both of its entry points while disabled, so a
- *      disabled bar cannot fire on a press OR on a click.
+ *   3. the order button refuses all three of its entry points while disabled,
+ *      so a disabled button cannot fire on a slide, a key OR a click.
  *
  * Link 1 is exercised for real below. Links 2 and 3 are wiring, and wiring is
  * what silently rots: this file pins the shape so that deleting `!riskBlocks`
@@ -178,10 +178,15 @@ function read(relative: string): string {
 describe('the ticket cannot submit while risk blocks', () => {
   const ticket = read('panels/trade-panel.tsx')
   const slide = read('panels/trade-slide-confirm.tsx')
-  const holdConfirm = readFileSync(
-    join(MOBILE_ROOT, '..', 'hooks', 'use-trade-confirm.ts'),
-    'utf8',
+  const buttonDir = join(
+    MOBILE_ROOT,
+    '..',
+    'components',
+    'terminal',
+    'order-button',
   )
+  const button = readFileSync(join(buttonDir, 'order-button.tsx'), 'utf8')
+  const motion = readFileSync(join(buttonDir, 'order-button-motion.ts'), 'utf8')
 
   test('the verdict reaches the ticket and nothing else does', () => {
     // The row reports one bit upward, on change — see trade-risk-row's header
@@ -212,24 +217,26 @@ describe('the ticket cannot submit while risk blocks', () => {
     expect(props).toContain('disabled={!canSubmit}')
   })
 
-  test('the bar hands disabled to the hook AND to the button', () => {
-    expect(slide).toMatch(/useHoldConfirm\(\{[\s\S]*?disabled,[\s\S]*?\}\)/)
-    expect(slide).toContain(
-      'const blocked = Boolean(disabled) || Boolean(busy)',
-    )
-    expect(slide).toContain('disabled={blocked}')
+  test('the bar hands disabled to the order button', () => {
+    const props = /<OrderButton([\s\S]*?)\/>/.exec(slide)?.[1] ?? ''
+    expect(props).toContain('disabled={disabled}')
+    expect(props).toContain('slide')
+    expect(props).toContain('onConfirm={confirm}')
   })
 
-  test('the confirm gesture refuses both of its entry points', () => {
-    // A hold that starts and a click that lands are two independent ways to
-    // commit; guarding only one would leave the disabled bar firing on tap.
-    const press = /const onPointerDown = useCallback\(([\s\S]*?)\n {2}\)/.exec(
-      holdConfirm,
-    )?.[1]
-    const click = /const onClick = useCallback\(([\s\S]*?)\n {2}\)/.exec(
-      holdConfirm,
-    )?.[1]
-    expect(press).toContain('if (blocked) return')
-    expect(click).toContain('if (blocked) return')
+  test('the order button hands it to the element AND to the gesture', () => {
+    expect(button).toContain('disabled={disabled && !sending}')
+    expect(button).toContain('disabled: disabled || sending')
+  })
+
+  test('the gesture refuses every one of its entry points', () => {
+    // A finger that lands, a key and a click are three independent ways to
+    // commit; guarding only some would leave a disabled button firing.
+    const entry = (name: string) =>
+      new RegExp(`const ${name} = \\([\\s\\S]*?\\n  }\\n`).exec(motion)?.[0] ??
+      ''
+    for (const name of ['onPointerDown', 'onKeyDown', 'onClick']) {
+      expect(entry(name)).toMatch(/if \([^)]*\bdisabled\b[^)]*\)\s*return/)
+    }
   })
 })

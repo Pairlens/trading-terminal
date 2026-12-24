@@ -12,18 +12,9 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowRight,
-  Clock,
-  LayoutGrid,
-  List,
-  Loader2,
-  Search,
-  Star,
-} from 'lucide-react'
+import { ArrowRight, Clock, LayoutGrid, List, Search, Star } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import { Button } from '@pairlens/ui/components/ui/button'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import {
@@ -34,10 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@pairlens/ui/components/ui/table'
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@pairlens/ui/components/ui/toggle-group'
+import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
 import { PREDICTION_DISCOVERY_TEMPLATE_ID } from '@pairlens/plugins/pairlens-predictions/workspaces'
 
@@ -52,7 +40,9 @@ import type { BulkQuote } from '@/hooks/use-bulk-ticker-quotes'
 import type { TopCoin } from '@pairlens/shared/instrument-types'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
+import { PICK, PICK_ICON, PICK_ON } from '@/components/chrome/picks'
 import { PANE_COLUMN_HEADER } from '@/components/panes/pane-primitives'
+import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { useOmniSearch } from '@/components/omni-search/omni-search-provider'
 import { useKeybindingLabel } from '@/hooks/use-keybindings'
@@ -82,6 +72,7 @@ import {
   entryToMarketRef,
   isEntryWatched,
 } from '@/lib/market-ref/entry'
+import { moveTone } from '@/lib/format-move'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { MiniPriceChart } from '@/components/discovery/mini-price-chart'
 // Extracted verbatim so the mobile lists render the same reserved column and
@@ -101,7 +92,7 @@ const SECTORED_ASSET_CLASSES = new Set<AssetClassFilter>(['all', 'crypto'])
  * What the shared `TableHead` needs to sit in a pane: the 40px row height it
  * was built for is a third of a pane's visible list.
  */
-const TABLE_HEAD = 'h-7 pb-1.5 align-bottom'
+const TABLE_HEAD = 'h-7 px-2 pb-1 align-middle'
 
 /**
  * The way out of the predictions empty state.
@@ -428,30 +419,24 @@ export function MarketsPane() {
       {/* The pane's name and its count are the shell's row now; what is left
           is the filter toolbar, with the view toggle riding on the end of the
           asset-class line rather than owning a row of its own. */}
-      <header className="shrink-0 space-y-1.5 pb-2">
+      <header className="shrink-0 space-y-0.5 pb-1.5">
         <PaneHeaderMetric>
           {t('markets.pairCount', { count: total })}
         </PaneHeaderMetric>
 
-        {/* Asset class filter: the same five colours the Discovery tabs and
-            the pair badge wear, so the chip a trader picks here matches the
-            badge on the pair it opens. */}
+        {/* The classes under the names and the marks the Discovery tabs give
+            them, so the pick here and the pair it opens agree. */}
         <div className="flex items-start gap-2">
-          <div className="flex min-w-0 flex-1 flex-wrap gap-1">
+          <div className="flex min-w-0 flex-1 flex-wrap gap-0.5">
             {ASSET_CLASSES.map((ac) => {
               const cls = normalizeInstrumentClass(ac.id)
-              const visual = cls ? assetClassVisual(cls) : null
               const selected = assetClassFilter === ac.id
               return (
-                <Button
+                <button
                   key={ac.id}
-                  size="xs"
-                  variant={selected && !visual ? 'default' : 'ghost'}
-                  className={cn(
-                    'gap-1 border border-transparent',
-                    selected &&
-                      visual && [visual.activeBg, visual.border, visual.text],
-                  )}
+                  type="button"
+                  aria-pressed={selected}
+                  className={cn(PICK, selected && PICK_ON)}
                   onClick={() => {
                     setAssetClassFilter(ac.id)
                     // Reset category when switching to a class the crypto sector
@@ -466,62 +451,51 @@ export function MarketsPane() {
                     }
                   }}
                 >
-                  <ac.icon className={cn('size-3', visual?.text)} />
+                  {cls ? (
+                    <ac.icon
+                      className={cn('size-3.5', assetClassVisual(cls).text)}
+                    />
+                  ) : null}
                   {t(`markets.assetClass.${ac.id}`, ac.label)}
-                </Button>
+                </button>
               )
             })}
           </div>
 
-          <ToggleGroup
+          <div
             aria-label={t('markets.viewMode')}
-            className="shrink-0"
-            multiple={false}
-            size="sm"
-            value={[viewMode]}
-            variant="outline"
-            onValueChange={(next) => {
-              const v = next[0]
-              if (v === 'list' || v === 'grid') setViewMode(v)
-            }}
+            className="flex shrink-0 gap-0.5"
+            role="group"
           >
-            <ToggleGroupItem aria-label={t('markets.listView')} value="list">
-              <List className="size-3.5" />
-            </ToggleGroupItem>
-            <ToggleGroupItem aria-label={t('markets.gridView')} value="grid">
-              <LayoutGrid className="size-3.5" />
-            </ToggleGroupItem>
-          </ToggleGroup>
+            {VIEW_MODES.map(({ id, icon: Icon, labelKey }) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={t(labelKey)}
+                aria-pressed={viewMode === id}
+                className={cn(PICK_ICON, viewMode === id && PICK_ON)}
+                onClick={() => setViewMode(id)}
+              >
+                <Icon />
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Category tabs (hidden for classes the crypto sector taxonomy doesn't
             describe: equities, prediction outcomes, perpetual contracts) */}
         {SECTORED_ASSET_CLASSES.has(assetClassFilter) && (
-          <div className="flex flex-wrap gap-1">
-            {CATEGORIES.map((cat) => (
-              <Button
-                key={cat.id}
-                size="xs"
-                variant={activeCategory === cat.id ? 'default' : 'outline'}
-                className="gap-1"
-                onClick={() => setActiveCategory(cat.id)}
-              >
-                <cat.icon className="size-3" />
-                {t(`markets.category.${cat.id}`, cat.label)}
-              </Button>
-            ))}
-          </div>
+          <CategoryPicks
+            active={activeCategory}
+            className="flex-wrap"
+            onChange={setActiveCategory}
+          />
         )}
       </header>
 
       <section ref={scrollContainerRef} className="flex-1 overflow-auto">
         {showLoader ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Loader2 className="mb-3 size-6 animate-spin text-muted-foreground/60" />
-            <p className="text-sm text-muted-foreground">
-              {t('markets.loading')}
-            </p>
-          </div>
+          <PairRowsSkeleton />
         ) : (
           <>
             {/* Prediction outcomes are never in the catalog this pane reads —
@@ -529,10 +503,10 @@ export function MarketsPane() {
                 an empty grid that reads as "no prediction markets exist". */}
             {assetClassFilter === 'prediction' && sortedPairs.length === 0 && (
               <div className="py-10 text-center">
-                <p className="text-sm font-medium">
+                <p className="text-[15px] font-semibold">
                   {t('markets.predictionsEmptyTitle')}
                 </p>
-                <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+                <p className="mx-auto mt-1 max-w-xs text-[13px] leading-snug text-muted-foreground">
                   {t('markets.predictionsEmptyBody')}
                 </p>
                 <PredictionsEmptyAction />
@@ -546,10 +520,10 @@ export function MarketsPane() {
                 that no futures venue is connected yet. */}
             {assetClassFilter === 'crypto-perp' && sortedPairs.length === 0 && (
               <div className="py-10 text-center">
-                <p className="text-sm font-medium">
+                <p className="text-[15px] font-semibold">
                   {t('markets.futuresEmptyTitle')}
                 </p>
-                <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+                <p className="mx-auto mt-1 max-w-xs text-[13px] leading-snug text-muted-foreground">
                   {t('markets.futuresEmptyBody')}
                 </p>
               </div>
@@ -557,26 +531,24 @@ export function MarketsPane() {
 
             {/* Recent strip */}
             {recentPairEntries.length > 0 && (
-              <div className="flex items-center gap-2 py-2">
-                <Clock className="size-3 shrink-0 text-muted-foreground" />
-                <span className="shrink-0 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 py-1.5">
+                <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <Clock className="size-3.5" />
                   {t('markets.recent')}
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {recentPairEntries.map((pair) => (
                     <Link
                       key={pair.symbol}
-                      className="inline-flex items-center gap-1 rounded-md bg-muted/40 px-2 py-0.5 text-xs transition-colors hover:bg-accent/40"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-chip bg-well pr-2.5 pl-1.5 text-xs transition-colors hover:bg-raised"
                       {...chartLinkProps(
                         entryToMarketRef(pair, resolveMarket(pair.assetClass)),
                       )}
                     >
                       <PairLogo
                         base={pair.base}
-                        quote={pair.quote}
                         assetClass={pair.assetClass}
-                        size="sm"
-                        className="mr-0.5"
+                        size="xs"
                       />
                       <PairSymbol
                         symbol={pair.symbol}
@@ -604,7 +576,7 @@ export function MarketsPane() {
                       // Its own container: how a tile lays out depends on how
                       // wide that tile ended up, which the pane's width alone
                       // no longer tells us.
-                      className="@container/tile group flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-muted/40 p-2.5 transition-colors hover:bg-accent/40"
+                      className="@container/tile flex flex-wrap items-center gap-x-3 gap-y-1 rounded-board bg-well px-3.5 py-3 transition-colors hover:bg-raised"
                       {...chartLinkProps(
                         entryToMarketRef(pair, resolveMarket(pair.assetClass)),
                       )}
@@ -612,7 +584,6 @@ export function MarketsPane() {
                     >
                       <PairLogo
                         base={pair.base}
-                        quote={pair.quote}
                         assetClass={pair.assetClass}
                         size="lg"
                       />
@@ -621,27 +592,27 @@ export function MarketsPane() {
                         <PairSymbol
                           symbol={pair.symbol}
                           assetClass={pair.assetClass}
-                          className="block truncate text-sm"
+                          className="block truncate text-[15px]"
                         />
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className="truncate text-[12.5px] text-muted-foreground">
                           {pair.name}
                         </p>
                       </div>
                       {/* Only once the tile is wide enough to hold logo,
-                          pair, chart and price on one line — below that the
-                          tile has already dropped its arrow to make room. */}
+                          pair, chart and price on one line. */}
                       <MiniPriceChart
                         market={resolveMarket(pair.assetClass)}
                         pair={pair.symbol}
-                        className="hidden h-6 w-10 @min-[19rem]/tile:block @min-[27rem]/tile:w-16"
+                        className="hidden h-7 w-14 @min-[19rem]/tile:block @min-[27rem]/tile:w-24"
+                        tone={moveTone(
+                          quoteForPair(pair, liveQuotes, coinsBySymbol)
+                            ?.change24h,
+                        )}
                       />
                       <PairQuote
                         quote={quoteForPair(pair, liveQuotes, coinsBySymbol)}
                         className="ml-auto shrink-0"
                       />
-                      {/* Decoration, and the first thing to go: below this
-                          the price has already wrapped to its own line. */}
-                      <ArrowRight className="hidden size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 @min-[21rem]/tile:block" />
                     </Link>
                   ))}
                 </div>
@@ -658,24 +629,24 @@ export function MarketsPane() {
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 {activeCategory === 'watchlists' ? (
                   <>
-                    <Star className="mb-3 size-8 text-muted-foreground/40" />
-                    <p className="text-sm font-medium">
+                    <Star className="mb-3 size-7 text-muted-foreground" />
+                    <p className="text-[15px] font-semibold">
                       {t('markets.noWatchedPairs')}
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="mt-1 text-[13px] text-muted-foreground">
                       {t('markets.starHint')}
                     </p>
                   </>
                 ) : (
                   <>
-                    <Search className="mb-3 size-8 text-muted-foreground/40" />
-                    <p className="text-sm font-medium">
+                    <Search className="mb-3 size-7 text-muted-foreground" />
+                    <p className="text-[15px] font-semibold">
                       {t('markets.noPairsFound')}
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="mt-1 text-[13px] text-muted-foreground">
                       {t('markets.tryDifferent')}{' '}
                       <button
-                        className="text-primary underline underline-offset-2"
+                        className="cursor-pointer font-medium text-foreground underline underline-offset-2"
                         onClick={() => setActiveCategory('all')}
                       >
                         {t('markets.showAll')}
@@ -687,14 +658,11 @@ export function MarketsPane() {
             ) : viewMode === 'list' ? (
               /* Table view */
               <div className="hidden @md/pane:block">
-                <Table className="[&_td:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0">
+                <Table>
                   {/* No rule under the head row: the board draws one line and
                       this is not it. */}
                   <TableHeader className="[&_tr]:border-0">
                     <TableRow>
-                      <TableHead
-                        className={cn(PANE_COLUMN_HEADER, TABLE_HEAD, 'w-10')}
-                      />
                       <TableHead className={cn(PANE_COLUMN_HEADER, TABLE_HEAD)}>
                         {t('markets.colPair')}
                       </TableHead>
@@ -734,7 +702,7 @@ export function MarketsPane() {
                         {t('markets.colCategory')}
                       </TableHead>
                       <TableHead
-                        className={cn(PANE_COLUMN_HEADER, TABLE_HEAD, 'w-10')}
+                        className={cn(PANE_COLUMN_HEADER, TABLE_HEAD, 'w-9')}
                       />
                     </TableRow>
                   </TableHeader>
@@ -794,12 +762,114 @@ export function MarketsPane() {
             <div ref={sentinelRef} className="h-1" />
             {isFetchingNextPage && (
               <div className="flex justify-center py-4">
-                <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+                <Spinner className="size-4 text-muted-foreground" />
               </div>
             )}
           </>
         )}
       </section>
+    </div>
+  )
+}
+
+// ── Shared pieces ──────────────────────────────────────────────────
+
+const VIEW_MODES = [
+  { id: 'list', icon: List, labelKey: 'markets.listView' },
+  { id: 'grid', icon: LayoutGrid, labelKey: 'markets.gridView' },
+] as const
+
+type CategoryId = PairCategory | 'all' | 'watchlists'
+
+/** The sectors, one of them on. The table lets them wrap, the rail scrolls. */
+function CategoryPicks({
+  active,
+  className,
+  onChange,
+}: {
+  active: CategoryId
+  className?: string
+  onChange: (category: CategoryId) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className={cn('flex gap-0.5', className)}>
+      {CATEGORIES.map((cat) => (
+        <button
+          key={cat.id}
+          type="button"
+          aria-pressed={active === cat.id}
+          className={cn(PICK, active === cat.id && PICK_ON)}
+          onClick={() => onChange(cat.id)}
+        >
+          {t(`markets.category.${cat.id}`, cat.label)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** A pair's sectors, as words: they describe the row, nothing presses them. */
+function CategoryNames({ ids }: { ids: ReadonlyArray<PairCategory> }) {
+  const { t } = useTranslation()
+  return (
+    <span className="min-w-0 truncate text-[12.5px] text-muted-foreground">
+      {CATEGORIES.filter(
+        (cat) =>
+          cat.id !== 'all' && cat.id !== 'watchlists' && ids.includes(cat.id),
+      )
+        .map((cat) => t(`markets.category.${cat.id}`, cat.label))
+        .join(', ')}
+    </span>
+  )
+}
+
+function StarButton({
+  pair,
+  watched,
+  onClick,
+}: {
+  pair: PairEntry
+  watched: boolean
+  onClick: (target: InstrumentRef) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Button
+      size="icon-xs"
+      variant="ghost"
+      aria-label={t('watchlist.addTitle')}
+      onClick={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        onClick(entryToInstrumentRef(pair))
+      }}
+    >
+      <Star
+        className={cn(
+          'size-3.5',
+          watched ? 'fill-foreground text-foreground' : 'text-muted-foreground',
+        )}
+      />
+    </Button>
+  )
+}
+
+function PairRowsSkeleton() {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col">
+      <SkeletonStatus label={t('markets.loading')} />
+      {Array.from({ length: 10 }, (_, i) => (
+        <div className="flex h-12 items-center gap-2.5 px-2" key={i}>
+          <Shimmer className="size-7 rounded-full" />
+          <div className="flex-1 space-y-1.5">
+            <Shimmer className="h-3 w-24" />
+            <Shimmer className="h-2.5 w-16" />
+          </div>
+          <Shimmer className="h-3.5 w-20" />
+        </div>
+      ))}
     </div>
   )
 }
@@ -862,53 +932,38 @@ function MarketsRail({
         <button
           type="button"
           onClick={open}
-          className="flex h-6 items-center gap-1.5 rounded-lg bg-muted/40 px-2 text-left transition-colors hover:bg-accent/40"
+          className="flex h-9 cursor-pointer items-center gap-2 rounded-chip bg-well px-2.5 text-left transition-colors hover:bg-raised"
         >
-          <Search className="size-3 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
             {t('markets.searchPairs', { count: total })}
           </span>
           {searchShortcut ? (
-            <Kbd className="shrink-0 text-[9.5px]">{searchShortcut}</Kbd>
+            <Kbd className="shrink-0">{searchShortcut}</Kbd>
           ) : null}
         </button>
 
         {/* One line, scrolled. Wrapping these cost the rail two rows of
             height and still truncated the last chip. */}
-        <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              aria-pressed={activeCategory === cat.id}
-              onClick={() => onCategoryChange(cat.id)}
-              className={cn(
-                'shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-medium transition-colors',
-                activeCategory === cat.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted/40 hover:bg-accent/50',
-              )}
-            >
-              {t(`markets.category.${cat.id}`, cat.label)}
-            </button>
-          ))}
-        </div>
+        <CategoryPicks
+          active={activeCategory}
+          className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onChange={onCategoryChange}
+        />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
-          <div className="flex items-center justify-center py-10">
-            <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
-          </div>
+          <PairRowsSkeleton />
         ) : rows.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-[13px] font-medium">
+            <p className="text-[15px] font-semibold">
               {t('markets.noPairsFound')}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 text-[13px] text-muted-foreground">
               {t('markets.tryDifferent')}{' '}
               <button
-                className="text-primary underline underline-offset-2"
+                className="cursor-pointer font-medium text-foreground underline underline-offset-2"
                 onClick={() => onCategoryChange('all')}
               >
                 {t('markets.showAll')}
@@ -931,12 +986,12 @@ function MarketsRail({
       <button
         type="button"
         onClick={open}
-        className="mt-1.5 flex shrink-0 items-center justify-between gap-2 rounded-md px-1.5 py-1 text-[11px] text-primary transition-colors hover:bg-accent/40"
+        className="mt-1.5 flex h-8 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-pick px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-well hover:text-foreground"
       >
         <span className="truncate">
           {t('markets.browseAll', { count: total })}
         </span>
-        <ArrowRight className="size-3 shrink-0" />
+        <ArrowRight className="size-3.5 shrink-0" />
       </button>
     </>
   )
@@ -955,26 +1010,18 @@ const PairRailRow = memo(function PairRailRow({
 }) {
   return (
     <Link
-      className="flex items-center gap-2 border-b border-border/40 px-1.5 py-1.5 transition-colors hover:bg-accent/40"
+      className="flex h-12 items-center gap-2.5 rounded-pick px-2 transition-colors hover:bg-well"
       {...chartLinkProps(entryToMarketRef(pair, market))}
       onClick={() => onNavigate(pair)}
     >
-      <PairLogo
-        base={pair.base}
-        quote={pair.quote}
-        assetClass={pair.assetClass}
-        size="sm"
-        className="size-[18px] text-[8px]"
-      />
+      <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
       <div className="min-w-0 flex-1">
         <PairSymbol
           symbol={pair.symbol}
           assetClass={pair.assetClass}
-          className="block truncate text-[11.5px]"
+          className="block truncate text-[13px]"
         />
-        <p className="truncate text-[10px] text-muted-foreground">
-          {pair.name}
-        </p>
+        <p className="truncate text-xs text-muted-foreground">{pair.name}</p>
       </div>
       <PairQuote quote={quote} variant="rail" className="shrink-0" />
     </Link>
@@ -997,53 +1044,24 @@ const PairTableRow = memo(function PairTableRow({
   onStarClick: (target: InstrumentRef) => void
   onNavigate: (pair: PairEntry) => void
 }) {
-  const { t } = useTranslation()
-  const categoryLabels = CATEGORIES.filter(
-    (c) =>
-      c.id !== 'all' && c.id !== 'watchlists' && pair.categories.includes(c.id),
-  )
-
   return (
-    <TableRow className="group cursor-pointer border-border/40">
-      <TableCell>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            onStarClick(entryToInstrumentRef(pair))
-          }}
-        >
-          <Star
-            className={cn(
-              'size-3.5',
-              isWatched
-                ? 'fill-amber-400 text-amber-400'
-                : 'text-muted-foreground',
-            )}
-          />
-        </Button>
-      </TableCell>
+    <TableRow className="h-[52px] cursor-pointer border-0 [&>td:first-child]:rounded-l-pick [&>td:last-child]:rounded-r-pick">
       <TableCell>
         <Link
           className="flex items-center gap-2.5"
           {...chartLinkProps(entryToMarketRef(pair, market))}
           onClick={() => onNavigate(pair)}
         >
-          <PairLogo
-            base={pair.base}
-            quote={pair.quote}
-            assetClass={pair.assetClass}
-            size="sm"
-          />
+          <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
           <div className="min-w-0">
             <PairSymbol
               symbol={pair.symbol}
               assetClass={pair.assetClass}
-              className="text-sm"
+              className="text-[13.5px]"
             />
-            <p className="text-xs text-muted-foreground">{pair.name}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {pair.name}
+            </p>
           </div>
         </Link>
       </TableCell>
@@ -1057,6 +1075,7 @@ const PairTableRow = memo(function PairTableRow({
             market={market}
             pair={pair.symbol}
             className="h-6 w-full"
+            tone={moveTone(quote?.change24h)}
           />
         </Link>
       </TableCell>
@@ -1064,21 +1083,10 @@ const PairTableRow = memo(function PairTableRow({
         <PairQuote quote={quote} />
       </TableCell>
       <TableCell className="hidden @min-[40rem]/pane:table-cell">
-        <div className="flex flex-wrap gap-1">
-          {categoryLabels.map((cat) => (
-            <Badge key={cat.id} variant="secondary" className="text-[10px]">
-              {t(`markets.category.${cat.id}`, cat.label)}
-            </Badge>
-          ))}
-        </div>
+        <CategoryNames ids={pair.categories} />
       </TableCell>
-      <TableCell>
-        <Link
-          {...chartLinkProps(entryToMarketRef(pair, market))}
-          onClick={() => onNavigate(pair)}
-        >
-          <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-        </Link>
+      <TableCell className="px-1">
+        <StarButton pair={pair} watched={isWatched} onClick={onStarClick} />
       </TableCell>
     </TableRow>
   )
@@ -1100,31 +1108,20 @@ const PairCard = memo(function PairCard({
   onStarClick: (target: InstrumentRef) => void
   onNavigate: (pair: PairEntry) => void
 }) {
-  const { t } = useTranslation()
-  const categoryLabels = CATEGORIES.filter(
-    (c) =>
-      c.id !== 'all' && c.id !== 'watchlists' && pair.categories.includes(c.id),
-  )
-
   return (
     <Link
-      className="group flex items-start gap-3 rounded-lg bg-muted/40 p-2.5 transition-colors hover:bg-accent/40"
+      className="flex items-start gap-3 rounded-board bg-well px-3.5 py-3 transition-colors hover:bg-raised"
       {...chartLinkProps(entryToMarketRef(pair, market))}
       onClick={() => onNavigate(pair)}
     >
-      <PairLogo
-        base={pair.base}
-        quote={pair.quote}
-        assetClass={pair.assetClass}
-        size="md"
-      />
+      <PairLogo base={pair.base} assetClass={pair.assetClass} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <PairSymbol
               symbol={pair.symbol}
               assetClass={pair.assetClass}
-              className="block truncate text-sm"
+              className="block truncate text-[13.5px]"
             />
             <p className="truncate text-xs text-muted-foreground">
               {pair.name}
@@ -1137,36 +1134,13 @@ const PairCard = memo(function PairCard({
         <MiniPriceChart
           market={market}
           pair={pair.symbol}
-          className="mt-2 h-6 w-full"
+          className="mt-2.5 h-8 w-full"
+          tone={moveTone(quote?.change24h)}
         />
-        <div className="mt-1.5 flex flex-wrap gap-1">
-          {categoryLabels.map((cat) => (
-            <Badge key={cat.id} variant="secondary" className="text-[10px]">
-              {t(`markets.category.${cat.id}`, cat.label)}
-            </Badge>
-          ))}
+        <div className="mt-2 flex h-6 items-center justify-between gap-2">
+          <CategoryNames ids={pair.categories} />
+          <StarButton pair={pair} watched={isWatched} onClick={onStarClick} />
         </div>
-      </div>
-      <div className="flex shrink-0 flex-col items-center gap-1">
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            onStarClick(entryToInstrumentRef(pair))
-          }}
-        >
-          <Star
-            className={cn(
-              'size-3.5',
-              isWatched
-                ? 'fill-amber-400 text-amber-400'
-                : 'text-muted-foreground',
-            )}
-          />
-        </Button>
-        <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
       </div>
     </Link>
   )

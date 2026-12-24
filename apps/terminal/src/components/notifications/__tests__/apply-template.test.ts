@@ -109,12 +109,12 @@ describe('applying a notification template', () => {
 
   it('leaves the rule open for editing with nothing pending', () => {
     const ruleId = applyNotificationTemplate(graphTemplates[0])
-    const { draft } = useNotificationStore.getState()
+    const { draft, pendingCount } = useNotificationStore.getState()
 
     // Still editable — but the pending list is clean, because the template's
     // own steps are already saved rather than sitting as unsaved changes.
     expect(draft?.ruleId).toBe(ruleId)
-    expect(draft?.pendingChanges).toEqual([])
+    expect(pendingCount()).toBe(0)
     expect(draft?.currentSteps.length).toBe(graphTemplates[0].steps.length)
   })
 

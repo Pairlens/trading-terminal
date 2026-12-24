@@ -4,21 +4,23 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 19 DEC 2026
-readTime: 11 min read
+updated: 24 DEC 2026
+readTime: 12 min read
 ---
 
 Open settings with <kbd>⌘,</kbd>, from the user menu, or by searching for a
 section in omni-search.
 
 Three sections are worth visiting on your first day, and you can ignore the rest
-until something prompts you: **Risk Management** for your loss and position caps,
+until something prompts you: **Risk management** for your loss and position caps,
 **Security** if you are going to store exchange keys, and **Country**, which
 decides how connectors reach exchanges that route by region.
 
 ## Profile
 
-Display name and profile image, when you are signed in. Purely cosmetic.
+Display name and profile image, when you are signed in. If you share workspaces
+in the Workspace Store, your display name is what people see on them, and a new
+name reaches the ones you already shared. Nobody sees your email.
 
 ## Assistant
 
@@ -37,20 +39,19 @@ without encryption and offers **Protect it with a vault**. See
 Pairlens no longer sells a hosted AI plan, so there is no Intelligence section.
 An account that still has a plan sees it here, with a link to the billing portal.
 
-**Placement.** Three choices. **Sidebar**, the default, docks the orb in the left
-nav rail with your other tools, where the suggestion flies out on hover or
-keyboard focus and appears on its own while a run is going. **Bottom bar** moves
-it to the bottom right in a strip below the workspace, suggestion readable, with
-the panes shrinking to make room so nothing is covered. **Floating** puts the
-same pill over the bottom right of your panes: the easiest to notice, and the
-only one that overlaps your layout. The orb moves as soon as you pick, no reload.
-Whichever you pick, the chat window drags anywhere you want it by its header. See
-[the AI assistant](/docs/ai-copilot).
-
 **Persona.** Mentor, Balanced, or Technical: how much the assistant explains
-when it answers. The dropdown in the chat window's header writes the same
-setting, and a change applies to your next message. On a phone this is the only
-place it can be set.
+when it answers. Each one shows the same answer in its own words, so you can read
+the difference before you pick. A change applies to your next message.
+
+**Assistant placement.** Three choices. **Sidebar**, the default, keeps the
+assistant's bubble in the left rail with your other tools, where the suggestion
+flies out on hover or keyboard focus and appears on its own while a run is going.
+**Bottom bar** moves it to the bottom right in a strip below the workspace,
+suggestion readable, with the panes shrinking to make room so nothing is covered.
+**Floating** puts the same pill over the bottom right of your panes: the easiest
+to notice, and the only one that overlaps your layout. The bubble moves as soon as
+you pick, no reload. Whichever you pick, the chat window drags anywhere you want
+it by its header. See [the AI assistant](/docs/ai-copilot).
 
 The persona rides the **Settings and preferences** sync domain below. The
 placement and wherever you dragged the window do not: they describe this screen,
@@ -90,8 +91,8 @@ has it.
 
 **Assistant conversations are the one domain that ships off.** Every other
 switch here starts on and turning it off is the opt-out; this one starts off and
-you turn it on. The assistant's own rail asks once, and the switch here is where
-you change your mind. While it is off, threads are kept on the device that made
+you turn it on. The assistant's list of conversations asks once, and the switch
+here is where you change your mind. While it is off, threads are kept on the device that made
 them and nothing is uploaded. See
 [the assistant](/docs/ai-copilot#where-they-are-stored).
 
@@ -112,8 +113,15 @@ so each device decides for itself.
 
 ## Plugins
 
-A shortcut into plugin management. See
-[plugins](/docs/plugins-for-traders).
+Where plugins come from, which publishers you trust beyond Pairlens, and whether
+updates install themselves, only notify you, or wait until you look. The plugins
+themselves live in the Plugin Store. See [plugins](/docs/plugins-for-traders).
+
+## Desktop
+
+Only in the desktop app. Alerts, bots and workflows run while Pairlens is running,
+so this section asks what closing the last window should do: **Quit Pairlens**, or
+**Keep running in the background**. Quitting always stops them, in either mode.
 
 ## Country
 
@@ -145,17 +153,19 @@ acknowledgments change, the terminal asks again before your next new order.
 Display currency for portfolio values and balances: USD, EUR, or GBP. It
 changes how values are shown, not what you hold.
 
-## Risk Management
+## Risk management
 
 Loss caps, position caps, trade caps, the breach action for each, the reset
-window, the gesture that commits an order, and the AI's trade permissions. This
-is the most important page in settings and it has its own guide:
-[risk guardrails](/docs/risk-guardrails).
+window, the gesture that commits an order, and the AI's trade permissions. Each
+limit is a bar that shows how much of it you have used, and you drag the end of it
+to move the limit. This is the most important page in settings and it has its own
+guide: [risk guardrails](/docs/risk-guardrails).
 
 **Order confirmation.** Press and hold is the default: you hold the submit
 button until it fills, and live orders hold longer than paper. Switch it to a
 single click if you place a lot of orders and want the ticket out of your way.
-Either way the risk limits above still apply.
+**Try it here** lets you feel either one without sending anything. The risk limits
+apply whichever you pick.
 
 ## Security
 
@@ -272,14 +282,14 @@ they were only ever on the device.
 
 ## Appearance
 
-**Colour mode.** Light, Dark, or System.
+**Color mode.** Light, Dark, or System.
 
-**Theme.** Eighteen bundled themes, plus any you have installed. Themes are
-independent of colour mode, and every bundled theme ships a light-mode chart
-palette too.
+**Theme.** Eighteen bundled themes, plus any you have installed, each shown as a
+small terminal wearing it. Themes are independent of color mode, and every bundled
+theme ships a light-mode chart palette too.
 
-**Recent tickers marquee.** A running strip of live prices for pairs you have
-been looking at, above the pair header.
+**Markets as tabs.** Keeps the markets you open as tabs in the top bar, each in the
+color of its kind. Turned off, the bar shows only the one you are on.
 
 ## Keyboard
 
@@ -321,26 +331,23 @@ Rows marked for chart panes follow the routing rule in the
 [shortcut reference](/docs/keyboard-shortcuts): they go to the chart pane you
 last pointed at, and they are suppressed while you are typing.
 
-## Data Rate
+## Performance
 
-How often connector plugins deliver updates. Lower rates mean less bandwidth
-and less CPU.
+**Data rate** is how often connector plugins deliver updates. Lower rates mean less
+bandwidth, less CPU, and a laptop battery that lasts longer.
 
-| Mode             | Behaviour                                                    |
-| ---------------- | ------------------------------------------------------------ |
-| **Performance**  | Full exchange rate. For active trading                       |
-| **Balanced**     | Ticker and book at 250ms, candles at 500ms                   |
-| **Energy Saver** | Ticker and book at 1s, candles at 2s. For laptops on battery |
+| Mode             | Behaviour                                                                   |
+| ---------------- | --------------------------------------------------------------------------- |
+| **Performance**  | Full exchange rate. For active trading. Drains a laptop battery the fastest |
+| **Balanced**     | Ticker and book at 250ms, candles at 500ms                                  |
+| **Energy saver** | Ticker and book at 1s, candles at 2s. For passive monitoring or on battery  |
 
-Energy Saver is worth knowing about before you conclude the app is heavy. On a
+Energy saver is worth knowing about before you conclude the app is heavy. On a
 laptop monitoring six pairs passively, it makes a visible difference to fan
 noise and battery.
 
-## Connection
-
-Live status of your market-data connections. Data streams directly from
-exchanges through the installed connector plugins, with no intermediate server,
-so this page tells you which live connections are actually up.
+**Inactivity disconnect** pauses the market streams after an hour without you and
+says so on screen. One click picks them up again.
 
 ## Language
 
@@ -365,6 +372,9 @@ when to ask is decided from counters that never leave this device: days
 active, pairs explored, orders placed, things built. It appears at most once
 every two weeks, "Maybe later" pauses it for three weeks, and "Don't ask
 again" is permanent.
+
+**Deeper search via Pairlens Cloud.** Whether what you type in search may leave the
+device to find pairs and tokens beyond the local index. Off, search stays here.
 
 **Export your data.** Downloads everything held for your account as one JSON
 file: profile, workspaces, chart layouts, trade journal, workflows, alerts,

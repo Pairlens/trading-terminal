@@ -3,18 +3,21 @@
 /**
  * The floors that moved: what is being bid up, and what is being sold into.
  *
- * Derived from the rankings the table beside it already fetched rather than
- * from its own request, and deliberately from the DEFAULT ranking rather than
- * whichever axis the reader last clicked. Two reasons. React Query keys on the
- * ranking axis, so following the table would open a second rankings query and
- * spend the shared provider budget twice on the same fifty collections. And
- * ranking the whole market by floor change surfaces whatever untraded thing
- * repriced by 400% on a single sale, which is noise wearing a headline: the
- * movers worth reading are the movers among collections that actually trade.
+ * Derived from the rankings the board already fetched, and deliberately from
+ * the DEFAULT ranking rather than whichever axis the reader last clicked. Two
+ * reasons. React Query keys on the ranking axis, so following the table would
+ * open a second rankings query and spend the shared provider budget twice on
+ * the same fifty collections. And ranking the whole market by floor change
+ * surfaces whatever untraded thing repriced by 400% on a single sale, which is
+ * noise wearing a headline: the movers worth reading are the movers among
+ * collections that actually trade.
  *
- * One list with a side toggle rather than two stacked halves. The pane is a
- * rail on a board that may give it eight rows, and half of eight is a list too
- * short to rank anything.
+ * OpenSea ranks without saying how far a floor moved, so for the busiest
+ * collections the move is read off the history their card draws anyway.
+ *
+ * One list, up above down, rather than two sides behind a toggle: "who fell"
+ * is half of the question, and it should not cost a press to see it. Where the
+ * pane is too short for everything, both sides give way.
  */
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,7 +25,6 @@ import { Gem } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 import {
-  NFT_VISUAL,
   NftChangeCell,
   NftErrorBanner,
   NftPaneFallback,
@@ -33,130 +35,101 @@ import {
 import type { NftCollectionSummary } from '@pairlens/shared/nft-types'
 
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import { PANE_ROW_BUTTON } from '@/components/panes/pane-primitives'
 import { SkeletonStatus } from '@/components/panes/pane-skeletons'
+import { useNftFloorMoves } from '@/hooks/use-nft-floor'
 import { useNftCollections } from '@/hooks/use-nft-market'
+import { useFittingRows } from '@/hooks/use-room'
 import { useNftChainFilter } from '@/lib/nft/discovery-filter-store'
 import { formatNftChange, formatNftPrice } from '@/lib/nft/format'
+import { bothSides, floorMovers } from '@/lib/nft/movers'
 import { useNftSelect } from '@/lib/nft/navigate'
 
-/** Rows before the rail stops being a summary. */
-const MAX_ROWS = 12
+/** The busiest collections, which are the ones whose floor means something. */
+const RANKED = 20
 
-type Side = 'gainers' | 'losers'
+const ROW_HEIGHT = 40
 
 export function NftMoversPane() {
   const { t } = useTranslation()
   const chain = useNftChainFilter()
-  const select = useNftSelect()
-  const [side, setSide] = useState<Side>('gainers')
 
   const { collections, ...status } = useNftCollections({ chain })
-
-  const rows = useMemo(() => {
-    const moved = collections.filter(
-      (c) => c.floorChange24h != null && Number.isFinite(c.floorChange24h),
-    )
-    const wanted = moved.filter((c) =>
-      side === 'gainers'
-        ? (c.floorChange24h ?? 0) > 0
-        : (c.floorChange24h ?? 0) < 0,
-    )
-    wanted.sort((a, b) =>
-      side === 'gainers'
-        ? (b.floorChange24h ?? 0) - (a.floorChange24h ?? 0)
-        : (a.floorChange24h ?? 0) - (b.floorChange24h ?? 0),
-    )
-    return wanted.slice(0, MAX_ROWS)
-  }, [collections, side])
-
-  const phase = nftPanePhase(status, rows.length > 0)
+  const busiest = useMemo(() => collections.slice(0, RANKED), [collections])
+  const { rows, isLoading } = useNftFloorMoves(busiest)
+  const moved = useMemo(() => floorMovers(rows), [rows])
+  const count = moved.gainers.length + moved.losers.length
+  const [listRef, fits] = useFittingRows(ROW_HEIGHT)
+  const [all, setAll] = useState(false)
+  const shown = all ? moved : bothSides(moved, fits)
+  const phase = nftPanePhase(
+    { ...status, isLoading: status.isLoading || isLoading },
+    count > 0,
+  )
 
   return (
     <div className="flex h-full flex-col">
       <PaneHeaderMetric>{t('nftMovers.subtitle')}</PaneHeaderMetric>
-
-      {/* Controls only: the shell header already names the pane. */}
-      <div className="flex shrink-0 items-center gap-1 pb-1.5">
-        {(['gainers', 'losers'] as const).map((option) => (
-          <button
-            aria-pressed={side === option}
-            className={cn(
-              'h-6 rounded-md px-2 text-[11px] transition-colors',
-              side === option
-                ? cn('font-medium', NFT_VISUAL.activeBg, NFT_VISUAL.text)
-                : 'bg-muted/40 text-muted-foreground hover:bg-accent hover:text-foreground',
-            )}
-            key={option}
-            onClick={() => setSide(option)}
-            type="button"
-          >
-            {option === 'gainers'
-              ? t('nftMovers.gainers')
-              : t('nftMovers.losers')}
-          </button>
-        ))}
-      </div>
-
       <NftErrorBanner phase={phase} status={status} />
 
       {phase === 'loading' ? (
         <div aria-busy className="min-h-0 flex-1 overflow-hidden">
           <SkeletonStatus label={t('nftMovers.loadingLabel')} />
-          <NftSkeletonList rows={6} />
+          <NftSkeletonList rows={8} />
         </div>
       ) : phase !== 'ready' ? (
         <NftPaneFallback
-          emptyBody={
-            side === 'gainers'
-              ? t('nftMovers.emptyGainersBody')
-              : t('nftMovers.emptyLosersBody')
-          }
+          emptyBody={t('nftMovers.emptyBody')}
           emptyTitle={t('nftMovers.emptyTitle')}
           icon={Gem}
           phase={phase}
           status={status}
         />
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {rows.map((row) => (
-            <MoverRow
-              key={`${row.chain}:${row.contract}`}
-              onSelect={() =>
-                select({
-                  chain: row.chain,
-                  contract: row.contract,
-                  summary: row,
-                })
-              }
-              row={row}
-            />
+        <div className="min-h-0 flex-1 overflow-y-auto" ref={listRef}>
+          {shown.gainers.map((row) => (
+            <MoverRow key={row.contract} row={row} />
           ))}
+          {shown.gainers.length > 0 && shown.losers.length > 0 && (
+            <div className="h-1.5" />
+          )}
+          {shown.losers.map((row) => (
+            <MoverRow key={row.contract} row={row} />
+          ))}
+          {shown.gainers.length + shown.losers.length < count && (
+            <button
+              className={cn(PANE_ROW_BUTTON, 'mt-1 ml-1')}
+              onClick={() => setAll(true)}
+              type="button"
+            >
+              {t('nftMovers.showAll', { count })}
+            </button>
+          )}
         </div>
       )}
     </div>
   )
 }
 
-function MoverRow({
-  row,
-  onSelect,
-}: {
-  row: NftCollectionSummary
-  onSelect: () => void
-}) {
+function MoverRow({ row }: { row: NftCollectionSummary }) {
+  const select = useNftSelect()
   return (
     <button
-      className="flex w-full items-center gap-2 rounded-sm px-1 py-1.5 text-left transition-colors hover:bg-muted/40"
-      onClick={onSelect}
+      className="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-chip px-1 text-left text-[13px] font-medium outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      onClick={() =>
+        select({ chain: row.chain, contract: row.contract, summary: row })
+      }
       type="button"
     >
-      <NftThumbnail imageUrl={row.imageUrl} />
-      <span className="min-w-0 flex-1 truncate text-[11.5px]">{row.name}</span>
-      <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
-        {formatNftPrice(row.floorPrice, row.priceCurrency)}
+      <NftThumbnail className="size-[30px]" imageUrl={row.imageUrl} />
+      <span className="min-w-0 flex-1 leading-tight @min-[380px]/pane:flex @min-[380px]/pane:items-baseline @min-[380px]/pane:justify-between @min-[380px]/pane:gap-3">
+        <span className="block truncate">{row.name}</span>
+        <span className="block shrink-0 font-mono text-xs font-normal text-muted-foreground tabular-nums">
+          {formatNftPrice(row.floorPrice, row.priceCurrency)}
+        </span>
       </span>
       <NftChangeCell
-        className="w-14 shrink-0 text-right font-mono text-[11px]"
+        className="min-w-[58px] shrink-0 text-right font-mono text-[13px] font-semibold"
         fraction={row.floorChange24h}
         text={formatNftChange(row.floorChange24h)}
       />

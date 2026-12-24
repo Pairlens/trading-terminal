@@ -4,7 +4,7 @@ description: Add exchanges, AI providers, panels, indicators and themes, or remo
 group: traders
 order: 9
 eyebrow: For traders
-updated: 18 DEC 2026
+updated: 24 DEC 2026
 readTime: 7 min read
 ---
 
@@ -43,11 +43,12 @@ Three routes:
 **From the store.** Browse or search, open a plugin's page, review what it
 declares, and install. One click.
 
-**From a zip.** **Import plugin** takes a `.zip` you were sent, or that you
-exported from the indicator workbench. Drag and drop onto the installed tab
-works too.
+**From a zip.** **Import plugin** on the **Installed** tab takes a `.zip` you were
+sent, or that you exported from the indicator workbench. Dropping the file on the
+tab works too.
 
-**From a URL.** For plugins hosted outside the registry.
+**From a URL.** **Install from URL**, next to it, for plugins hosted outside the
+registry.
 
 Installed plugins can be enabled, disabled, configured, or removed at any time.
 Disabling Pairlens Core is possible and will empty most of your terminal, so
@@ -97,8 +98,10 @@ Installed tab disables every member in one click.
 
 ## Families
 
-Every plugin we ship belongs to a family, and the **Installed** tab groups them
-that way rather than listing sixty-odd entries alphabetically.
+Every plugin we ship belongs to a family, and the **Installed** tab gives each
+family a row rather than listing seventy-odd entries alphabetically. The rows come
+in three groups: **Runs the terminal**, **What you can trade** and **AI and looks**.
+What you installed yourself has a group of its own, **Added by you**.
 
 | Family                 | What is in it                                                                                                         |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -110,13 +113,14 @@ that way rather than listing sixty-odd entries alphabetically.
 | **Memecoins**          | The keyless launchpad feed and Pairlens Memecoins for the four-column board and the memecoin layouts                  |
 | **Equities**           | Alpaca, and Pairlens Equities for the stock layouts                                                                   |
 | **Prediction Markets** | Kalshi, Polymarket, the event panels, the prediction layouts                                                          |
+| **NFTs**               | OpenSea, the CoinGecko floor feed, and Pairlens NFTs for the panels and layouts                                       |
 | **AI Providers**       | The model providers you can connect, the local model option, and web search                                           |
 | **Themes**             | The eighteen bundled themes                                                                                           |
 
-Each group carries one switch that enables or disables everything inside it, so
-turning off an asset class you never trade is one click rather than fourteen.
-Core and Pairlens Cloud carry no switch, because the terminal does not run
-without them.
+Each row carries one switch that enables or disables everything inside it, so
+turning off an asset class you never trade is one click rather than fourteen. A
+yellow dot marks a plugin that needs a key before it does anything. Core and
+Pairlens Cloud carry no switch, because the terminal does not run without them.
 
 Families are grouping and policy only. Nothing about a plugin's id, its
 capabilities, or your saved layouts depends on which family it is in, and
@@ -145,8 +149,8 @@ This is the part worth reading before you install something.
 core panels, the first-party AI providers.
 
 **Community.** Built by outside developers and reviewed lightly. The source is
-public in the Pairlens repo on GitHub for anyone to review, CI validates it, and the registry builds and signs
-it itself. Community plugins **always** run in the sandbox: they can reach only
+public in the Pairlens repo on GitHub for anyone to review, CI validates it, and the
+registry builds and signs it itself. Community plugins **always** run in the sandbox: they can reach only
 the network hosts they declare and you approve, and can never read your
 exchange keys, touch your wallets, or place a trade. A community plugin that
 asks for full access is refused rather than presented as a choice.
@@ -156,8 +160,8 @@ it adds, whether those panes can see the pair you are looking at, and every
 host it can reach. Its panes carry a small **Plugin** badge in their header,
 and the terminal draws them from its own components, so they cannot run code
 on the page. If an update asks for more, it keeps running with what you
-approved before and shows **Needs review** in the Installed tab until you
-allow the rest.
+approved before, and its row in the Installed tab says **asks for more access**
+until you allow the rest.
 
 The sandbox decides what a plugin can reach, not what it does with what you
 give it. A pane that can see your pair can send that pair to the hosts you
@@ -187,9 +191,11 @@ exchange's API is expected. A theme needing network access is not.
 
 Eighteen themes ship in the box, from **Terminal Classic** and **Zen Trading**
 through **Cyberpunk Neon**, **Sakura Bloom**, **Infrared**, **High Contrast**,
-and **Boomerg**, which turns the whole terminal amber-on-black and monospace. Apply one from the Plugin Store, or from
-**Settings → Appearance**, or with the omni-search **Theme** action. Light and
-dark modes are independent of the theme, and **System** follows your OS.
+and **Boomerg**, which turns the whole terminal amber-on-black and monospace. Point
+at one in the Plugin Store and a small terminal beside them wears it. Press it and
+the whole app does. **Settings → Appearance** and the omni-search **Theme** action
+do the same. Light and dark modes are independent of the theme, and **System**
+follows your OS.
 
 Custom Python indicators resolve semantic colours against the active theme, so
 your own indicators stay legible in all of them.
@@ -202,7 +208,6 @@ refuses to activate one on the wrong platform rather than failing at runtime.
 
 ## Building your own
 
-The Plugin Store has a **Build your own plugin** section with the scaffold
-command and the packaging steps. The host provides React, the Pairlens SDK, the
+The **Build** tab has the scaffold command and the packaging steps. The host provides React, the Pairlens SDK, the
 design system, and the charts engine at runtime, so your bundle stays small.
 Start at the [Plugin SDK](/docs/plugin-sdk).

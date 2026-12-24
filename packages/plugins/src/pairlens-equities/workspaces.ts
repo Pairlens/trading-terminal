@@ -222,58 +222,24 @@ export const EQUITIES_DESK_LAYOUT = {
 } satisfies ContributedWorkspaceLayout
 
 /**
- * Equities Discovery — the home board for stocks, built around the calendar
- * rather than the tape. The session state leads, earnings sit under it, macro
- * releases under those, with the movers and the news wire beside them.
+ * Equities Discovery, the home board for stocks.
+ *
+ * The session state leads the wide middle column with the earnings week under
+ * it, because on a stock desk "is it open, and until when" comes before "what
+ * is moving". The movers stand on the left, one column read top to bottom, and
+ * the macro releases share the right one with the news.
  *
  * The clock comes from the broker connector's own calendar rather than a
  * hardcoded 09:30, because holidays and half days are exactly the days it
- * matters. No sentiment gauge and no heatmap here — both read a crypto index
+ * matters. No sentiment gauge and no heatmap here: both read a crypto index
  * and would be quietly wrong above a list of tickers.
- *
- * ## The numbers
- *
- * The session strip is `fitContent`, so its 8% is nominal: it draws one row
- * and the two calendars split everything below it. As a percentage it banked
- * 16% of the board for 53px of content, which on a tall window was 200px of
- * empty card sitting above the earnings table.
- *
- * The two rails are equal at 24% each. News used to be the narrowest column
- * on the board at 19%, which is where a wire of full-sentence headlines wraps
- * to three and four lines and the board's third column reads as an
- * afterthought. The width comes out of the calendars, which lose the tail of
- * a company's legal name and nothing else.
  */
 export const EQUITIES_DISCOVERY_LAYOUT = {
   version: 1,
   columns: [
     {
-      id: 'col-session',
-      widthPercent: 52,
-      cells: [
-        {
-          id: 'cell-session',
-          heightPercent: 8,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-session', type: 'session' }],
-        },
-        {
-          id: 'cell-earnings',
-          heightPercent: 52,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-earnings-calendar', type: 'earnings-calendar' }],
-        },
-        {
-          id: 'cell-econ',
-          heightPercent: 40,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-economic-calendar', type: 'economic-calendar' }],
-        },
-      ],
-    },
-    {
       id: 'col-movers',
-      widthPercent: 24,
+      widthPercent: 25,
       cells: [
         {
           id: 'cell-movers',
@@ -284,12 +250,36 @@ export const EQUITIES_DISCOVERY_LAYOUT = {
       ],
     },
     {
-      id: 'col-news',
-      widthPercent: 24,
+      id: 'col-session',
+      widthPercent: 50.5,
       cells: [
         {
+          id: 'cell-session',
+          heightPercent: 55,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-session', type: 'session' }],
+        },
+        {
+          id: 'cell-earnings',
+          heightPercent: 45,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-earnings-calendar', type: 'earnings-calendar' }],
+        },
+      ],
+    },
+    {
+      id: 'col-econ',
+      widthPercent: 24.5,
+      cells: [
+        {
+          id: 'cell-econ',
+          heightPercent: 60,
+          activeTabIndex: 0,
+          panes: [{ id: 'pane-economic-calendar', type: 'economic-calendar' }],
+        },
+        {
           id: 'cell-news',
-          heightPercent: 100,
+          heightPercent: 40,
           activeTabIndex: 0,
           panes: [{ id: 'pane-news', type: 'news' }],
         },

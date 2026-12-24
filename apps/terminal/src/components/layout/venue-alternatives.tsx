@@ -27,10 +27,10 @@ import { Check, Loader2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui/lib/utils'
-import { Button } from '@pairlens/ui/components/ui/button'
 
 import type { MarketOption } from '@/hooks/use-available-markets'
 import type { VenueListingStatus } from '@/hooks/use-venue-listings'
+import { PaneNoticeButton } from '@/components/panes/pane-notice'
 import { track } from '@/lib/analytics-events'
 import { useVenueListings } from '@/hooks/use-venue-listings'
 
@@ -86,20 +86,18 @@ export function VenueAlternatives({
   const visible = ordered.slice(0, maxVisible)
 
   return (
-    <div className={cn('flex flex-col items-center gap-2', className)}>
-      <div className="flex flex-wrap justify-center gap-1.5">
-        {visible.map((m) => {
+    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
+      <div className="flex flex-wrap gap-1.5">
+        {visible.map((m, i) => {
           const status = statuses[m.value] ?? 'checking'
           const refused = status === 'unlisted' || status === 'blocked'
           return (
-            <Button
+            <PaneNoticeButton
               key={m.value}
               aria-label={venueStatusLabel(t, status, m.label, pairKey)}
-              className={cn(
-                'h-7 gap-1.5 px-2 text-xs',
-                refused && 'opacity-50',
-              )}
               disabled={refused}
+              // The one to take is solid, once the venue said it has the pair.
+              quiet={i > 0 || !settled || status !== 'listed'}
               onClick={() => {
                 // Only the clickable verdicts reach here — a crossed button is
                 // disabled — so the event carries what the check had said,
@@ -110,23 +108,18 @@ export function VenueAlternatives({
                 })
                 onSelect(m.value)
               }}
-              size="sm"
               title={venueStatusLabel(t, status, m.label, pairKey)}
-              variant="outline"
             >
               {m.iconUrl && (
                 <img
                   alt=""
-                  className={cn(
-                    'size-3.5 rounded-full',
-                    refused && 'grayscale',
-                  )}
+                  className={cn(refused && 'grayscale')}
                   src={m.iconUrl}
                 />
               )}
               {m.label}
               <VenueStatusMark status={status} />
-            </Button>
+            </PaneNoticeButton>
           )
         })}
       </div>
@@ -134,7 +127,7 @@ export function VenueAlternatives({
       {/* Only once every probe is in: a note that appears and then disappears
           as answers arrive reads as a glitch. */}
       {settled && !anyOffer && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {t('layout.venueCheck.noneListed')}
         </p>
       )}
@@ -143,17 +136,15 @@ export function VenueAlternatives({
 }
 
 /** The mark itself: spinner, check, cross, or nothing where nothing was proven. */
-function VenueStatusMark({ status }: { status: VenueListingStatus }) {
+export function VenueStatusMark({ status }: { status: VenueListingStatus }) {
   switch (status) {
     case 'checking':
-      return (
-        <Loader2 className="size-3 animate-spin text-muted-foreground/70" />
-      )
+      return <Loader2 className="size-3.5 animate-spin opacity-60" />
     case 'listed':
-      return <Check className="size-3 text-up" />
+      return <Check className="size-3.5" />
     case 'unlisted':
     case 'blocked':
-      return <X className="size-3 text-muted-foreground" />
+      return <X className="size-3.5" />
     // An unasked venue wears no mark rather than a mark that means "maybe":
     // the button is offered exactly as it was before any of this existed.
     default:

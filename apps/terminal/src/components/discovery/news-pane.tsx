@@ -4,10 +4,10 @@
  * The wire, scoped to what the reader owns.
  *
  * This is the column that explains the movers table beside it, so it is built
- * for scanning rather than for reading: no banner, no summary, and a mono lead
- * that carries the symbol AND its live 24h move. A headline is worth stopping
- * on when the asset it names has already moved, and that pairing is the one
- * thing a generic feed cannot tell you.
+ * for scanning: which asset, how the story reads for it and how that asset
+ * moved today, all before the headline. A headline is worth stopping on when
+ * the asset it names has already moved, and that pairing is the one thing a
+ * generic feed cannot tell you.
  *
  * Section-aware, exactly like the movers table: on the equities board the
  * chips are Earnings/Macro/All and the % join comes from the broker's bulk
@@ -65,6 +65,7 @@ import {
   useNewsFeedAutofill,
   useNewsFeedResume,
 } from '@/components/news/news-shared'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { useDiscoverySection } from '@/lib/discovery-section-context'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
@@ -387,19 +388,14 @@ function NewsFeed({
         </PaneHeaderMetric>
       )}
 
-      <div className="flex shrink-0 items-center gap-1.5 pb-2">
+      <div className="flex shrink-0 items-center gap-0.5 pt-1 pb-1">
         {chips.map((chip) => (
           <button
             key={chip.id}
             type="button"
             aria-pressed={scope === chip.id}
             onClick={() => onScopeChange(chip.id)}
-            className={cn(
-              'flex h-5 items-center rounded-full px-2 text-[11px] font-medium transition-colors',
-              scope === chip.id
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
-            )}
+            className={cn(PICK, scope === chip.id && PICK_ON)}
           >
             {chip.label}
           </button>
@@ -409,7 +405,7 @@ function NewsFeed({
         <Button
           variant="ghost"
           size="icon"
-          className="size-6 shrink-0"
+          className="-mr-1 size-7 shrink-0"
           aria-label={t('news.refresh')}
           onClick={() => refetch()}
           disabled={isFetching}
@@ -423,7 +419,7 @@ function NewsFeed({
         // paused while the tab was hidden is still loading, not an empty feed.
         <div className="min-h-0 flex-1 overflow-hidden">
           {Array.from({ length: 6 }, (_, i) => (
-            <ArticleRowSkeleton key={i} />
+            <ArticleRowSkeleton key={i} big={i === 0} />
           ))}
         </div>
       ) : view !== 'articles' ? (
@@ -439,11 +435,12 @@ function NewsFeed({
           }
         />
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2">
           {articles.map((article: NewsArticle, i: number) => (
             <ArticleRow
               key={article.url}
               article={article}
+              big={i === 0}
               tag={newsRowTag(article, changeFor)}
               mentions={countWatchedMentions(article, watchedSet)}
               onClick={() => setReaderIndex(i)}
@@ -457,8 +454,6 @@ function NewsFeed({
         </div>
       )}
 
-      {/* Immersive article reader — unchanged: the row is a way in, not a
-          second reading surface. */}
       {readerIndex !== null && (
         <NewsReaderDialog
           articles={articles}

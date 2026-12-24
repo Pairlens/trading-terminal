@@ -4,14 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import {
   AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
   Loader2,
   Minus,
   Newspaper,
-  TrendingDown,
-  TrendingUp,
 } from 'lucide-react'
 import type { NewsArticle } from '@pairlens/shared/instrument-types'
 
@@ -215,7 +214,8 @@ export function useNewsFeedAnchor(
 }
 
 /** Why the feed could not be served, in one localized line. */
-function useUnavailableBody(error: unknown): string | null {
+/** Why there is no news, in the provider's own terms. Null when nothing broke. */
+export function useUnavailableBody(error: unknown): string | null {
   const { t } = useTranslation()
   if (!error) return null
   const reason = error instanceof NewsUnavailableError ? error.reason : 'error'
@@ -327,9 +327,9 @@ export function sentimentDirection(label: string): SentimentDirection {
 
 /** Shared bullish/bearish/neutral color classes, keyed to the --up/--down tokens. */
 export const SENTIMENT_BADGE_CLASSES: Record<SentimentDirection, string> = {
-  bullish: 'border-up/40 bg-up/15 text-up',
-  bearish: 'border-down/40 bg-down/15 text-down',
-  neutral: 'border-border bg-muted/60 text-muted-foreground',
+  bullish: 'bg-raised text-up',
+  bearish: 'bg-raised text-down',
+  neutral: 'bg-raised text-muted-foreground',
 }
 
 /** Text-only tones — sentiment that colors a line of type rather than a block. */
@@ -339,12 +339,9 @@ export const SENTIMENT_TEXT_CLASSES: Record<SentimentDirection, string> = {
   neutral: 'text-muted-foreground',
 }
 
-const SENTIMENT_ICONS: Record<
-  SentimentDirection,
-  typeof TrendingUp | typeof TrendingDown | typeof Minus
-> = {
-  bullish: TrendingUp,
-  bearish: TrendingDown,
+export const SENTIMENT_ICONS: Record<SentimentDirection, typeof Minus> = {
+  bullish: ArrowUpRight,
+  bearish: ArrowDownRight,
   neutral: Minus,
 }
 
@@ -363,7 +360,7 @@ export function sentimentWord(direction: SentimentDirection): string {
 }
 
 /** Signed score, P&L-style: +0.24 / -0.31 — the sign repeats the direction. */
-function formatSentimentScore(score: number): string {
+export function formatSentimentScore(score: number): string {
   return `${score > 0 ? '+' : ''}${score.toFixed(2)}`
 }
 
@@ -429,7 +426,7 @@ export function SentimentTag({
         'inline-flex items-center gap-1 whitespace-nowrap font-medium',
         SENTIMENT_TEXT_CLASSES[direction],
         variant === 'overlay' &&
-          'rounded-full bg-background/75 px-1.5 py-0.5 text-[10px] backdrop-blur-sm',
+          'rounded-full bg-background/75 px-1.5 py-0.5 text-[11px] backdrop-blur-sm',
         className,
       )}
       title={label.replace(/[-_]/g, ' ')}
@@ -470,15 +467,12 @@ export function ArticleBanner({
     return (
       <div
         className={cn(
-          'flex items-center justify-center bg-gradient-to-br from-muted via-muted/50 to-muted/20',
+          'flex items-center justify-center bg-well',
           fallbackClassName,
         )}
         aria-hidden
       >
-        <Newspaper
-          className="size-7 text-muted-foreground/30"
-          strokeWidth={1.5}
-        />
+        <Newspaper className="size-7 text-muted-foreground" strokeWidth={1.5} />
       </div>
     )
   }
@@ -494,14 +488,11 @@ export function ArticleBanner({
   )
 }
 
-// ── Compact row (the discovery boards' feed) ────────────────────────
+// ── The row (every feed of stories on a board) ─────────────────────
 //
-// A sibling of `ArticleCard`, not a replacement: the reader still wants the
-// banner, the summary and the topic badges, because reading is what it is for.
-// A 26%-wide column beside a movers table is for scanning, and the two things
-// a scanner needs from a story are which of the reader's assets it is about
-// and how that asset moved. So the row drops the image and the summary and
-// spends the space it saves on a live price tag.
+// Which of the reader's assets a story is about, whether it reads well or
+// badly for it, and how that asset moved today, all before the headline. The
+// picture is the way in: it is what the reader grows out of.
 
 /**
  * The plain ticker inside a feed symbol.
@@ -602,163 +593,147 @@ export function countWatchedMentions(
 /** Below this a "mentions N of your pairs" line is noise, not a signal. */
 export const MENTIONS_THRESHOLD = 2
 
-const RAIL_CLASSES: Record<SentimentDirection, string> = {
-  bullish: 'bg-up',
-  bearish: 'bg-down',
-  neutral: 'bg-muted-foreground/40',
-}
-
-export function ArticleRowSkeleton() {
+export function ArticleRowSkeleton({ big = false }: { big?: boolean }) {
   return (
-    <div className="flex gap-2.5 border-b border-border/40 px-1.5 py-2.5">
-      <span className="w-[3px] shrink-0 rounded-sm bg-muted" />
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="h-2.5 w-24 animate-pulse rounded bg-muted" />
-        <div className="h-3 w-full animate-pulse rounded bg-muted" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
+    <div className="py-[9px]">
+      {big && (
+        <div className="mb-2.5 h-[122px] w-full animate-pulse rounded-[11px] bg-well" />
+      )}
+      <div className="flex gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="h-3 w-28 animate-pulse rounded bg-well" />
+          <div className="h-3.5 w-full animate-pulse rounded bg-well" />
+          <div className="h-3.5 w-2/3 animate-pulse rounded bg-well" />
+        </div>
+        {!big && (
+          <div className="h-[62px] w-[68px] shrink-0 animate-pulse rounded-[9px] bg-well" />
+        )}
       </div>
     </div>
   )
 }
 
 /**
- * One story, two lines of type and a colored edge.
+ * One story. The first of a list gets its picture across the whole column.
  *
- * The rail is the article's SENTIMENT and the tag is the asset's MOVE, which
- * are deliberately allowed to disagree: bearish news on a name that is up is
- * exactly the row worth stopping on, and collapsing both into one color would
- * hide it.
+ * The word is the story's SENTIMENT and the percentage is the asset's MOVE,
+ * and they are deliberately allowed to disagree: bearish news on a name that
+ * is up is exactly the row worth stopping on, and collapsing both into one
+ * would hide it.
  */
 export function ArticleRow({
   article,
   tag,
   mentions = 0,
+  big = false,
   onClick,
 }: {
   article: NewsArticle
   tag: ArticleRowTag
   /** Watchlist symbols this story names; rendered past MENTIONS_THRESHOLD. */
   mentions?: number
+  /** Lead with the picture, when there is one. */
+  big?: boolean
   onClick: () => void
 }) {
   const { t } = useTranslation()
+  const [broken, setBroken] = useState(false)
   const direction = sentimentDirection(article.overallSentimentLabel)
+  const Icon = SENTIMENT_ICONS[direction]
   const change = tag.changePct
+  // Many of these pictures are borrowed from publishers and disappear. A row
+  // without one is a shorter row, not a row with a hole in it.
+  const picture = broken ? null : article.bannerImage
+  const lead = big && picture !== null
+
+  const image = picture && (
+    <span
+      data-story-picture
+      className={cn(
+        'block overflow-hidden bg-well',
+        lead
+          ? 'mb-2.5 h-[122px] w-full rounded-[11px] @min-[30rem]/pane:h-[180px]'
+          : 'h-[62px] w-[68px] rounded-[9px]',
+      )}
+    >
+      <img
+        src={picture}
+        alt=""
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className="size-full object-cover transition-[scale] duration-350 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/story:scale-[1.09] motion-reduce:transition-none"
+      />
+    </span>
+  )
+
+  const words = (
+    <span className="block min-w-0">
+      <span className="mb-1 flex items-center gap-1.5 text-[12px] leading-tight whitespace-nowrap text-muted-foreground">
+        <span
+          className={cn(
+            '-ml-0.5 flex min-w-0 items-center gap-0.5 font-semibold',
+            SENTIMENT_TEXT_CLASSES[direction],
+          )}
+        >
+          <Icon className="size-[15px] shrink-0" strokeWidth={2.5} />
+          <span className="truncate">
+            {tag.label} {sentimentWord(direction)}
+          </span>
+        </span>
+        {change != null && (
+          <span
+            className={cn(
+              'shrink-0 font-mono text-[11.5px] tabular-nums',
+              change >= 0 ? 'text-up' : 'text-down',
+            )}
+          >
+            {change >= 0 ? '+' : ''}
+            {change.toFixed(1)}%
+          </span>
+        )}
+        <span className="shrink-0">
+          {formatRelativeTime(article.timePublished)}
+        </span>
+      </span>
+      <span
+        className={cn(
+          'block text-pretty',
+          lead
+            ? 'font-display text-[18px] leading-[1.08] font-semibold tracking-[-0.035em]'
+            : 'text-[14px] leading-[1.22] font-semibold tracking-[-0.01em]',
+        )}
+      >
+        {article.title}
+      </span>
+      <span className="mt-1 block truncate text-[12px] leading-tight text-muted-foreground">
+        {article.source}
+        {mentions >= MENTIONS_THRESHOLD &&
+          `, ${t('news.mentionsPairs', { count: mentions })}`}
+      </span>
+    </span>
+  )
 
   return (
     <button
       type="button"
+      data-story={article.url}
       onClick={onClick}
-      className="flex w-full gap-2.5 border-b border-border/40 px-1.5 py-2.5 text-left transition-colors hover:bg-accent/40"
-    >
-      <span
-        className={cn('w-[3px] shrink-0 rounded-sm', RAIL_CLASSES[direction])}
-        aria-hidden
-      />
-      <span className="min-w-0 flex-1">
-        <span className="mb-0.5 flex items-center gap-1.5">
-          <span
-            className={cn(
-              'truncate font-mono text-[11px] font-semibold tabular-nums',
-              change == null
-                ? 'text-muted-foreground'
-                : change >= 0
-                  ? 'text-up'
-                  : 'text-down',
-            )}
-          >
-            {tag.label}
-            {change != null &&
-              ` ${change >= 0 ? '+' : ''}${change.toFixed(1)}%`}
-          </span>
-          <span className="shrink-0 text-[11px] text-muted-foreground">
-            &middot; {formatRelativeTime(article.timePublished)}
-          </span>
-        </span>
-        <span className="block text-pretty text-[13px] font-medium leading-snug">
-          {article.title}
-        </span>
-        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-          {article.source}
-          {mentions >= MENTIONS_THRESHOLD &&
-            ` · ${t('news.mentionsPairs', { count: mentions })}`}
-        </span>
-      </span>
-    </button>
-  )
-}
-
-export function ArticleCardSkeleton() {
-  return (
-    <div className="mb-3 break-inside-avoid space-y-2 rounded-lg bg-muted/30 p-3">
-      <div className="h-28 w-full animate-pulse rounded bg-muted" />
-      <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-      <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
-      <div className="space-y-1">
-        <div className="h-3 w-full animate-pulse rounded bg-muted" />
-        <div className="h-3 w-full animate-pulse rounded bg-muted" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
-      </div>
-    </div>
-  )
-}
-
-export function ArticleCard({
-  article,
-  onClick,
-}: {
-  article: NewsArticle
-  onClick: () => void
-}) {
-  return (
-    <div
-      className="mb-3 break-inside-avoid cursor-pointer overflow-hidden rounded-lg bg-muted/30 transition-colors hover:bg-accent/50"
-      onClick={onClick}
-    >
-      {article.bannerImage && (
-        <div className="relative">
-          <ArticleBanner
-            src={article.bannerImage}
-            imgClassName="max-h-40 w-full object-cover"
-            fallbackClassName="h-28 w-full"
-          />
-          <SentimentTag
-            label={article.overallSentimentLabel}
-            score={article.overallSentimentScore}
-            variant="overlay"
-            className="absolute right-2 top-2"
-          />
-        </div>
+      className={cn(
+        'group/story -mx-2 block w-[calc(100%+16px)] cursor-pointer rounded-[12px] px-2 py-[9px] text-left outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        !lead && picture && 'grid grid-cols-[minmax(0,1fr)_68px] gap-x-3',
       )}
-      <div className="space-y-2 p-3">
-        <span className="text-sm font-bold">{article.title}</span>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>{article.source}</span>
-          <span>&middot;</span>
-          <span>{formatRelativeTime(article.timePublished)}</span>
-          {!article.bannerImage && (
-            <>
-              <span>&middot;</span>
-              <SentimentTag
-                label={article.overallSentimentLabel}
-                score={article.overallSentimentScore}
-              />
-            </>
-          )}
-        </div>
-        <p className="line-clamp-3 text-xs text-muted-foreground">
-          {article.summary}
-        </p>
-        {article.topics.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {article.topics.map((t) => (
-              <Badge key={t.topic} variant="secondary" className="text-[10px]">
-                {formatTopicLabel(t.topic)}
-              </Badge>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+    >
+      {lead ? (
+        <>
+          {image}
+          {words}
+        </>
+      ) : (
+        <>
+          {words}
+          {image}
+        </>
+      )}
+    </button>
   )
 }

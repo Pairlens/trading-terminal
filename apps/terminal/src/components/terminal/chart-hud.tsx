@@ -22,7 +22,7 @@ export function ChartHud({ hud }: ChartHudProps) {
   const isUp = close >= open
 
   return (
-    <div className="flex items-center gap-3 rounded-md border bg-card/90 px-2.5 py-1 text-xs font-mono shadow-sm backdrop-blur-sm">
+    <div className="flex items-center gap-3 rounded-chip bg-popover px-2.5 py-1.5 font-mono text-xs tabular-nums">
       <span>
         <span className="text-muted-foreground mr-1">O</span>
         {fmt(open)}
@@ -35,7 +35,7 @@ export function ChartHud({ hud }: ChartHudProps) {
         <span className="text-muted-foreground mr-1">L</span>
         {fmt(low)}
       </span>
-      <span className={isUp ? 'text-emerald-500' : 'text-red-400'}>
+      <span className={isUp ? 'text-up' : 'text-down'}>
         <span className="text-muted-foreground mr-1">C</span>
         {fmt(close)}
       </span>

@@ -39,6 +39,11 @@ const highFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 })
 
+const groupedFormatter = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
 /**
  * Format a price for display in the terminal UI.
  * Returns a plain string for most prices, or a string with Unicode subscript
@@ -94,7 +99,7 @@ export function formatTokenPrice(price: number): string {
  * Format a price for the chart Y-axis / crosshair (no $ prefix, more decimals).
  */
 export function formatChartPrice(price: number): string {
-  if (price >= 1000) return price.toFixed(2)
+  if (price >= 1000) return groupedFormatter.format(price)
   if (price >= 1) return price.toFixed(4)
   if (price >= 0.01) return price.toFixed(6)
   return price.toFixed(8)
@@ -202,6 +207,20 @@ export function formatValue(symbol: string, v: number): string {
   if (v >= 1_000_000) return `${symbol}${(v / 1_000_000).toFixed(2)}M`
   if (v >= 1_000) return `${symbol}${(v / 1_000).toFixed(2)}K`
   return `${symbol}${v.toFixed(2)}`
+}
+
+/**
+ * The size of one order, as someone would write it: 56 contracts, 0.2 BTC,
+ * 1,234.5 DOGE. Never abbreviated, because "1.23K" is not what was bought, and
+ * no zeros behind a whole number.
+ */
+export function formatOrderAmount(v: number, locale?: string): string {
+  return v.toLocaleString(
+    locale,
+    v < 1
+      ? { maximumSignificantDigits: 4 }
+      : { maximumFractionDigits: v >= 1_000_000 ? 0 : v >= 1_000 ? 2 : 4 },
+  )
 }
 
 /**

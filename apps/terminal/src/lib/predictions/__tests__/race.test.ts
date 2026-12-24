@@ -15,6 +15,7 @@ import {
   eventOverround,
   headlineRunner,
   isRaceEvent,
+  leadingRunners,
   massBarSegments,
   raceFieldKind,
   runnersOf,
@@ -237,6 +238,27 @@ describe('topRunnerShare', () => {
     expect(
       topRunnerShare(runnersOf(event([market('a', [{ label: 'Yes' }])])), 4),
     ).toBeNull()
+  })
+})
+
+describe('leadingRunners', () => {
+  const priced = (...prices: Array<number>) =>
+    runnersOf(
+      event(
+        prices.map((price, i) => market(`m${i}`, [{ label: 'Yes', price }])),
+      ),
+    )
+  const shown = (...prices: Array<number>) =>
+    leadingRunners(priced(...prices), 2).map((r) => r.yes.price)
+
+  test('one winner: the favourites, a decided one included', () => {
+    expect(shown(0.2, 0.5, 0.3)).toEqual([0.5, 0.3])
+    expect(shown(0.001, 0.9995, 0.001)).toEqual([0.9995, 0.001])
+  })
+
+  test('several can win: what is still open comes before what is decided', () => {
+    expect(shown(1, 1, 0.4, 0.08)).toEqual([0.4, 0.08])
+    expect(shown(1, 1, 0.4)).toEqual([0.4, 1])
   })
 })
 

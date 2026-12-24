@@ -13,21 +13,31 @@ import { cn } from '@pairlens/ui'
 import type { LucideIcon } from 'lucide-react'
 
 /**
- * A column header: mono, uppercase, tracked out, right-aligned for numbers.
+ * A column header: plain words in the text face, right-aligned over numbers.
  *
  * No rule under it. The board draws exactly one line, between two stacked
  * panes, and a second one under every table's first row was what made a
- * column of panes read as a spreadsheet. Separation here is the 6px of air
- * `pb-1.5` leaves, which is enough at this type size.
+ * column of panes read as a spreadsheet. The row is 24px, which leaves enough
+ * air at this type size.
  */
 export const PANE_COLUMN_HEADER =
-  'font-mono text-[9.5px] font-semibold uppercase tracking-[.16em] text-muted-foreground'
+  'font-sans text-[11.5px] font-normal text-muted-foreground'
 
 /** The quiet line a pane ends on: a total, a caveat, a source. */
-export const PANE_FOOTNOTE = 'font-mono text-[10px] text-muted-foreground'
+export const PANE_FOOTNOTE = 'text-xs text-muted-foreground'
 
-/** Table body: the board's data voice. */
-export const PANE_TABLE_BODY = 'font-mono text-[11px] tabular-nums'
+/**
+ * A table on a board: 30px rows of 12px figures under a 24px header, and no
+ * lines. The rows are what a table is; a rule under each one is a second table
+ * drawn on top of it. Sizes live here so a pane writes its cells and nothing
+ * else.
+ */
+export const PANE_TABLE_BODY =
+  'font-mono text-xs tabular-nums [&_tbody_tr]:h-[30px] [&_td]:py-0 [&_td]:align-middle'
+
+/** The small button at the end of a row: "Close", "Cancel". */
+export const PANE_ROW_BUTTON =
+  'inline-flex h-[22px] cursor-pointer items-center justify-center rounded-[7px] bg-well px-2.5 font-sans text-xs font-medium text-foreground transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default disabled:opacity-50'
 
 export function Th({
   children,
@@ -45,7 +55,7 @@ export function Th({
     <th
       title={title}
       className={cn(
-        'pb-1.5 pr-3 last:pr-0',
+        'h-6 pr-3 align-top last:pr-0',
         PANE_COLUMN_HEADER,
         align === 'right' ? 'text-right' : 'text-left',
         className,
@@ -111,9 +121,9 @@ export function PaneEmpty({
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-      <Icon className="mb-3 size-7 text-muted-foreground/40" />
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+      <Icon className="mb-3 size-6 text-muted-foreground" />
+      <p className="text-[15px] font-semibold">{title}</p>
+      <p className="mt-1 max-w-xs text-[13px] leading-snug text-pretty text-muted-foreground">
         {body}
       </p>
       {action}
@@ -135,8 +145,8 @@ export function PaneErrorBanner({
   message: string
 }) {
   return (
-    <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">
-      <span className="font-medium">{venue}</span> {message}
+    <p className="rounded-chip bg-well px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+      <span className="font-semibold text-caution">{venue}</span> {message}
     </p>
   )
 }

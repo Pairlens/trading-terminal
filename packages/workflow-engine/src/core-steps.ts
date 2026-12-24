@@ -309,6 +309,15 @@ const limitOrderStep: WorkflowStepTypeDefinition = {
   },
 }
 
+/**
+ * The price at which a position has moved `percent` in its own favour.
+ * Something that was sold gains when the price falls, so its take profit
+ * sits under the entry and its stop above it.
+ */
+function exitPrice(entry: number, percent: number, side: OrderSide): number {
+  return entry * (1 + ((side === 'buy' ? 1 : -1) * percent) / 100)
+}
+
 // ── Take Profit ──────────────────────────────────────────────────────
 
 const takeProfitStep: WorkflowStepTypeDefinition = {
@@ -401,7 +410,7 @@ const takeProfitStep: WorkflowStepTypeDefinition = {
     const referencePrice = entryPrice || currentPrice
     const triggerPrice =
       data.triggerMode === 'percent'
-        ? referencePrice * (1 + data.triggerValue / 100)
+        ? exitPrice(referencePrice, data.triggerValue, ctx.side)
         : data.triggerValue
 
     const result = await executor.placeConditionalOrder({
@@ -521,7 +530,7 @@ const stopLossStep: WorkflowStepTypeDefinition = {
     const referencePrice = entryPrice || currentPrice
     const triggerPrice =
       data.triggerMode === 'percent'
-        ? referencePrice * (1 - data.triggerValue / 100)
+        ? exitPrice(referencePrice, -data.triggerValue, ctx.side)
         : data.triggerValue
 
     const result = await executor.placeConditionalOrder({

@@ -34,7 +34,7 @@ function MissingPaneUI({ type }: { type: string }) {
             ? t('layout.missingPane.requiresPlugin', { pluginId })
             : t('layout.missingPane.notAvailable', { type })}
         </p>
-        <p className="mt-1 text-[10px] text-muted-foreground/60">
+        <p className="mt-1 text-[11px] text-muted-foreground">
           {t('layout.missingPane.description')}
         </p>
       </div>

@@ -1,125 +1,102 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+/**
+ * Writing an indicator or a strategy: the scripts, the code of one of them,
+ * and what it does on real candles.
+ *
+ * The code is the one place a number lives. Dragging it in the editor, or its
+ * tile under the chart or next to a backtest, types the new value into the
+ * code, and the picture follows. Nothing is saved until you save or run.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   BookOpen,
-  Bot,
-  CircleDot,
+  History,
   Library,
   Package,
   Play,
   Save,
-  SquareFunction,
   Wand2,
 } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import { Button } from '@pairlens/ui/components/ui/button'
+import { cn } from '@pairlens/ui'
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from '@pairlens/ui/components/ui/resizable'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@pairlens/ui/components/ui/select'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@pairlens/ui/components/ui/tooltip'
 
-import { BacktestPanel } from './backtest-panel'
+import { BacktestView } from './backtest-view'
 import { CodeEditor } from './code-editor'
-import { ConsolePanel } from './console-panel'
-import { DataWindow } from './data-window'
 import { ExportPluginDialog } from './export-plugin-dialog'
 import { FileTabs } from './file-tabs'
-import { IndicatorPreview } from './indicator-preview'
-import { MetaInspector } from './meta-inspector'
-import { PreviewPairPicker } from './preview-pair-picker'
-import { PreviewParamsBar, defaultPreviewParams } from './preview-params'
 import { ImportScriptDialog } from './import-script-dialog'
+import { IndicatorsAssistantSurface } from './indicators-assistant-surface'
 import { IndicatorsEmptyState } from './indicators-empty-state'
 import { LibrariesDialog } from './libraries-dialog'
 import { ScriptList } from './script-list'
+import { ScriptPreview } from './script-preview'
 import { SdkReferenceDialog } from './sdk-reference'
+import { DEFAULT_BAR_COUNT, TargetChips } from './target-chips'
+import { useScriptRun } from './use-script-run'
 import { VersionHistoryDialog } from './version-history'
 
-import { IndicatorsAssistantSurface } from './indicators-assistant-surface'
-import type { PreviewRun } from './indicator-preview'
-import type { PreviewParams } from './preview-params'
-import type {
-  ChartBar,
-  IndicatorValuePoint,
-  Timeframe,
-} from '@pairlens/fast-financial-charts/types'
-import type { PythonRuntimeStatus } from '@/lib/python/python-runtime'
-import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
+import type { ReactNode } from 'react'
+import type { Timeframe } from '@pairlens/fast-financial-charts/types'
+import type { RunTarget } from './use-script-run'
+import type { AssistantWorkbenchBridge } from '@/lib/assistant/assistant-tools'
+import type { KnobValue } from '@/lib/indicators/script-knobs'
 import type {
   IndicatorFile,
   IndicatorScript,
 } from '@/stores/indicator-scripts-store'
-import type { BacktestResult, BacktestSignals } from '@/lib/indicators/backtest'
-import type {
-  AssistantPreviewTarget,
-  AssistantWorkbenchBridge,
-} from '@/lib/assistant/assistant-tools'
-import { SCRIPT_EDITOR_SPOTLIGHT_ID } from '@/stores/ai-spotlight-store'
 import { AiSpotlight } from '@/components/assistant-dock/ai-spotlight'
-import { PAGE_COLUMN_FLUSH, PAGE_GROUND } from '@/components/chrome/page-chrome'
-import { runBacktest } from '@/lib/indicators/backtest'
-import { fetchHistoryDepth } from '@/lib/indicators/fetch-depth'
 import {
-  resolveRequestSeries,
-  toCandleArrays,
-} from '@/lib/indicators/request-data'
+  HEADER_CHIP,
+  HEADER_CHIP_MUTED,
+  HEADER_GROUP,
+  HEADER_ICON,
+  HEADER_TAB,
+} from '@/components/chrome/header-chrome'
+import { PAGE_COLUMN_FLUSH, PAGE_GROUND } from '@/components/chrome/page-chrome'
+import { usePythonConsole } from '@/hooks/use-python-console'
+import { useSearchSelection } from '@/hooks/use-search-selection'
 import { track } from '@/lib/analytics-events'
+import {
+  WORKBENCH_SERVICE_NAME,
+  WORKBENCH_SERVICE_OWNER,
+} from '@/lib/assistant-core/workbench-service'
+import {
+  applyChange,
+  knobChange,
+  metaWithKnobs,
+  numbersBack,
+  readKnobs,
+} from '@/lib/indicators/script-knobs'
+import { useMarketData } from '@/lib/market-data-provider'
+import { ABOUT, toast } from '@/lib/messages'
+import { usePairlens } from '@/lib/pairlens-provider'
+import { getPythonRuntime } from '@/lib/python/python-runtime'
+import { useServiceRegistry } from '@/lib/service-registry-context'
+import { SCRIPT_EDITOR_SPOTLIGHT_ID } from '@/stores/ai-spotlight-store'
 import {
   ENTRY_FILE,
   scriptFiles,
   useIndicatorScriptsStore,
 } from '@/stores/indicator-scripts-store'
-import {
-  PythonScriptError,
-  getPythonRuntime,
-} from '@/lib/python/python-runtime'
-import { useMarketData } from '@/lib/market-data-provider'
-import { useServiceRegistry } from '@/lib/service-registry-context'
-import {
-  WORKBENCH_SERVICE_NAME,
-  WORKBENCH_SERVICE_OWNER,
-} from '@/lib/assistant-core/workbench-service'
-import { useAvailableMarkets } from '@/hooks/use-available-markets'
-import { usePythonConsole } from '@/hooks/use-python-console'
-import { useSearchSelection } from '@/hooks/use-search-selection'
-import { MarketPicker } from '@/components/terminal/market-picker'
 
-/**
- * How much history the preview pulls. A long moving average needs real depth
- * before its output means anything, and a backtest over 300 bars tells you
- * almost nothing — but every extra bar is Python work on every recompute, so
- * this stays the user's call.
- */
-const BAR_COUNTS = [300, 500, 1000, 2000] as const
-const DEFAULT_BAR_COUNT = 500
-const DEFAULT_PAIR = 'BTC-USDT'
-const DEFAULT_MARKET = 'okx'
-/** Timeframes the chart engine understands — venue lists are filtered to these. */
+const DEFAULT_TARGET: RunTarget = {
+  market: 'okx',
+  pair: 'BTC-USDT',
+  timeframe: '1h',
+  bars: DEFAULT_BAR_COUNT,
+}
+
+/** Timeframes the chart engine understands; venue lists are cut to these. */
 const CHART_TIMEFRAMES: Array<Timeframe> = [
   '1m',
   '5m',
@@ -134,92 +111,28 @@ const CHART_TIMEFRAMES: Array<Timeframe> = [
   '1M',
 ]
 
-function usePythonRuntimeStatus(): PythonRuntimeStatus {
-  return useSyncExternalStore(
-    (onChange) => getPythonRuntime().subscribe(onChange),
-    () => getPythonRuntime().status,
-    () => 'idle' as const,
-  )
-}
+type View = 'code' | 'test'
 
-/**
- * Replay a `strategy(...)` script's signals into an equity curve. Returns null
- * for plain indicators, and for strategies whose compute() emitted none of the
- * recognised signal keys.
- */
-function runPreviewBacktest(
-  meta: CustomIndicatorMeta,
-  bars: Array<ChartBar>,
-  outputs: Record<string, Float64Array>,
-): BacktestResult | null {
-  if (!meta.strategy) return null
-  const signals: BacktestSignals = {
-    long: outputs.long,
-    short: outputs.short,
-    position: outputs.position,
-    entries: outputs.entries,
-    exits: outputs.exits,
-  }
-  if (Object.values(signals).every((series) => series === undefined)) {
-    return null
-  }
-  return runBacktest(bars, signals, meta.strategy)
-}
-
-/**
- * Carry the user's dialled-in params across a re-run: keys the script still
- * declares keep their value, anything it dropped falls away, and anything new
- * arrives at its declared default.
- */
-function mergePreviewParams(
-  meta: CustomIndicatorMeta,
-  previous: PreviewParams | undefined,
-): PreviewParams {
-  const params = defaultPreviewParams(meta)
-  if (!previous) return params
-  for (const input of meta.inputs) {
-    const value = previous[input.key]
-    if (value !== undefined && typeof value === typeof input.default) {
-      params[input.key] = value
-    }
-  }
-  return params
-}
-
-/** Map Python outputs onto chart value points; NaN becomes a gap. */
-function buildValuePoints(
-  bars: Array<ChartBar>,
-  outputs: Record<string, Float64Array>,
-): Array<IndicatorValuePoint> {
-  const keys = Object.keys(outputs)
-  return bars.map((bar, index) => {
-    const point: IndicatorValuePoint = { ts: bar.ts }
-    for (const key of keys) {
-      const value = outputs[key][index]
-      if (value !== undefined && Number.isFinite(value)) point[key] = value
-    }
-    return point
-  })
-}
-
-type RunError = { scriptId: string; message: string; traceback?: string }
-
-/** Drafts are per file, not per script — one editor buffer per open file. */
+/** Drafts are per file, not per script: one editor buffer per open file. */
 function draftKey(scriptId: string, path: string): string {
   return `${scriptId}::${path}`
 }
 
+const findScript = (id: string | null) =>
+  useIndicatorScriptsStore.getState().scripts.find((s) => s.id === id)
+
 export function IndicatorWorkbench({
   focusScriptId = null,
+  slot = null,
 }: {
   /**
-   * The script the URL names. Not a one-shot deep link any more: the
-   * workbench writes its selection back, so `?script=` is the durable
-   * record of which script is open rather than an instruction that
-   * evaporates on arrival.
+   * The script the URL names. The workbench writes its selection back, so
+   * `?script=` always says which script is open.
    */
   focusScriptId?: string | null
-} = {}) {
+  /** The end of the page's top bar, where the open script's actions go. */
+  slot?: HTMLElement | null
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const scripts = useIndicatorScriptsStore((s) => s.scripts)
@@ -230,38 +143,26 @@ export function IndicatorWorkbench({
   const addModule = useIndicatorScriptsStore((s) => s.addModule)
   const renameModule = useIndicatorScriptsStore((s) => s.renameModule)
   const deleteModule = useIndicatorScriptsStore((s) => s.deleteModule)
-
   const marketData = useMarketData()
-  const { markets: marketOptions } = useAvailableMarkets()
-  const runtimeStatus = usePythonRuntimeStatus()
+  const { pluginsReady } = usePairlens()
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [views, setViews] = useState<Record<string, View>>({})
   const [activePaths, setActivePaths] = useState<Record<string, string>>({})
   const [drafts, setDrafts] = useState<Record<string, string>>({})
-  const [running, setRunning] = useState(false)
-  const [runState, setRunState] = useState<PreviewRun | null>(null)
-  const [runError, setRunError] = useState<RunError | null>(null)
+  const [target, setTarget] = useState(DEFAULT_TARGET)
+
   const [exportScript, setExportScript] = useState<IndicatorScript | null>(null)
-  const [consoleOpen, setConsoleOpen] = useState(false)
-  /** Dialled-in input values per script, seeded from each meta's defaults. */
-  const [previewParams, setPreviewParams] = useState<
-    Record<string, PreviewParams>
-  >({})
-  /** Timestamp of the bar the preview crosshair is over. */
-  const [hoverTs, setHoverTs] = useState<number | null>(null)
+  const [historyScript, setHistoryScript] = useState<IndicatorScript | null>(
+    null,
+  )
+  const [importOpen, setImportOpen] = useState(false)
+  const [referenceOpen, setReferenceOpen] = useState(false)
+  const [librariesOpen, setLibrariesOpen] = useState(false)
+  const [formatting, setFormatting] = useState(false)
 
   const { lines: consoleLines, clear: clearConsole } =
     usePythonConsole(selectedId)
-
-  // Preview target
-  const [market, setMarket] = useState(DEFAULT_MARKET)
-  const [pair, setPair] = useState(DEFAULT_PAIR)
-  const [timeframe, setTimeframe] = useState<Timeframe>('1h')
-  const [barCount, setBarCount] = useState<number>(DEFAULT_BAR_COUNT)
-  // `run` reads this without taking it as a dependency — changing the depth
-  // re-runs explicitly rather than through a stale closure.
-  const barCountRef = useRef(barCount)
-  barCountRef.current = barCount
 
   useEffect(() => {
     load()
@@ -269,7 +170,7 @@ export function IndicatorWorkbench({
 
   const selected = scripts.find((s) => s.id === selectedId) ?? null
 
-  // Auto-select the first script once loaded (and keep selection valid).
+  // Open the first script once they are here, and never one that is gone.
   useEffect(() => {
     if (!loaded) return
     if (selectedId && scripts.some((s) => s.id === selectedId)) return
@@ -279,12 +180,10 @@ export function IndicatorWorkbench({
   // The URL and the selection are one thing: a link opens that script, and
   // picking another one in the list rewrites the address.
   const selectScriptFromUrl = useCallback((id: string) => {
-    if (!useIndicatorScriptsStore.getState().scripts.some((s) => s.id === id))
-      return false
+    if (!findScript(id)) return false
     setSelectedId(id)
     return true
   }, [])
-
   const writeScriptToUrl = useCallback(
     (id: string | null, { replace }: { replace: boolean }) => {
       void navigate({
@@ -295,7 +194,6 @@ export function IndicatorWorkbench({
     },
     [navigate],
   )
-
   useSearchSelection({
     param: focusScriptId,
     selected: selectedId,
@@ -304,30 +202,43 @@ export function IndicatorWorkbench({
     ready: loaded,
   })
 
-  // Default the market to the first available venue when okx isn't around.
+  // A strategy that has run before opens on its result, everything else on
+  // its code. Decided once: the first run of a new strategy must not take its
+  // code away from whoever is writing it.
+  const opensOn: View = selected?.meta?.strategy ? 'test' : 'code'
+  const chosen = selected ? views[selected.id] : undefined
   useEffect(() => {
-    if (marketData.availableMarkets.length === 0) return
-    const ids = marketData.availableMarkets.map((m) => m.marketId)
-    if (!ids.includes(market)) setMarket(ids[0])
-  }, [marketData.availableMarkets, market])
+    if (!selectedId || chosen) return
+    setViews((before) => ({ ...before, [selectedId]: opensOn }))
+  }, [selectedId, chosen, opensOn])
+  const showView = useCallback((id: string, view: View) => {
+    setViews((before) => ({ ...before, [id]: view }))
+  }, [])
+
+  const aim = useCallback((patch: Partial<RunTarget>) => {
+    setTarget((before) => ({ ...before, ...patch }))
+  }, [])
+
+  // The first venue there is, when the usual one is not installed.
+  const marketIds = marketData.availableMarkets.map((m) => m.marketId)
+  const hasMarket = marketIds.includes(target.market)
+  const firstMarket = marketIds.at(0)
+  useEffect(() => {
+    if (!hasMarket && firstMarket) aim({ market: firstMarket })
+  }, [hasMarket, firstMarket, aim])
 
   const timeframes = useMemo(() => {
-    const supported = marketData.getTimeframes(market)
-    const filtered = CHART_TIMEFRAMES.filter((tf) => supported.includes(tf))
-    return filtered.length > 0 ? filtered : CHART_TIMEFRAMES
-  }, [marketData, market])
-
-  // Keep the timeframe legal for the chosen venue — the same effect the bot
-  // dialog carries. Local state here, not a persisted preference, so it is
-  // corrected outright rather than clamped at the consumer: leaving the
-  // selector on an interval the picker no longer lists would preview a
-  // different series than the one named above it.
+    const supported = marketData.getTimeframes(target.market)
+    const usable = CHART_TIMEFRAMES.filter((tf) => supported.includes(tf))
+    return usable.length > 0 ? usable : CHART_TIMEFRAMES
+  }, [marketData, target.market])
+  // One the venue does not have would run on a series other than the one named.
+  const hasTimeframe = timeframes.includes(target.timeframe)
   useEffect(() => {
-    const first = timeframes[0]
-    if (first && !timeframes.includes(timeframe)) setTimeframe(first)
-  }, [timeframes, timeframe])
+    if (!hasTimeframe) aim({ timeframe: timeframes[0] })
+  }, [hasTimeframe, timeframes, aim])
 
-  // The script's files with unsaved editor buffers overlaid — what Run uses.
+  // The script's files with what is in the editor laid over them.
   const files: Array<IndicatorFile> = useMemo(() => {
     if (!selected) return []
     return scriptFiles(selected).map((file) => ({
@@ -335,26 +246,27 @@ export function IndicatorWorkbench({
       source: drafts[draftKey(selected.id, file.path)] ?? file.source,
     }))
   }, [selected, drafts])
-
   const dirtyPaths = useMemo(() => {
-    const set = new Set<string>()
-    if (!selected) return set
-    for (const saved of scriptFiles(selected)) {
-      const draft = drafts[draftKey(selected.id, saved.path)]
-      if (draft !== undefined && draft !== saved.source) set.add(saved.path)
-    }
-    return set
-  }, [selected, drafts])
-
+    const saved = selected ? scriptFiles(selected) : []
+    return new Set(
+      files
+        .filter(
+          (file) =>
+            saved.find((s) => s.path === file.path)?.source !== file.source,
+        )
+        .map((file) => file.path),
+    )
+  }, [selected, files])
   const dirty = dirtyPaths.size > 0
 
-  // Fall back to the entry when the open file was deleted or renamed away.
+  // Back to the entry when the open file was deleted or renamed away.
   const requestedPath = selected ? activePaths[selected.id] : undefined
   const activePath =
     requestedPath && files.some((f) => f.path === requestedPath)
       ? requestedPath
       : ENTRY_FILE
-  const draft = files.find((f) => f.path === activePath)?.source ?? ''
+  const sourceOf = (path: string) =>
+    files.find((file) => file.path === path)?.source ?? ''
 
   const selectFile = useCallback(
     (path: string) => {
@@ -363,275 +275,155 @@ export function IndicatorWorkbench({
     },
     [selectedId],
   )
-
-  const handleDraftChange = useCallback(
-    (value: string) => {
+  const writeDraft = useCallback(
+    (path: string, source: string) => {
       if (!selectedId) return
-      setDrafts((d) => ({ ...d, [draftKey(selectedId, activePath)]: value }))
+      setDrafts((d) => ({ ...d, [draftKey(selectedId, path)]: source }))
     },
-    [selectedId, activePath],
+    [selectedId],
   )
-
-  /** Persist every file whose buffer diverged from the store. */
-  const saveFiles = useCallback(
-    (script: IndicatorScript, next: Array<IndicatorFile>) => {
-      let changed = false
-      const saved = scriptFiles(script)
-      for (const file of next) {
-        const current = saved.find((f) => f.path === file.path)
-        if (!current || current.source === file.source) continue
-        setFileSource(script.id, file.path, file.source)
-        changed = true
-      }
-      return changed
-    },
-    [setFileSource],
-  )
-
-  const handleSave = useCallback(() => {
-    if (!selected) return
-    if (saveFiles(selected, files)) track('python_indicator_saved')
-  }, [selected, files, saveFiles])
-
-  /** Drop the editor buffer of a file that no longer exists under that path. */
+  /** Drop the buffer of a file that no longer exists under that path. */
   const forgetDraft = useCallback((scriptId: string, path: string) => {
     setDrafts((d) => {
-      const key = draftKey(scriptId, path)
-      if (!(key in d)) return d
       const next = { ...d }
-      delete next[key]
+      delete next[draftKey(scriptId, path)]
       return next
     })
   }, [])
 
-  const runningRef = useRef(false)
-  // Read without re-creating `run` on every keystroke in a param field.
-  const previewParamsRef = useRef(previewParams)
-  previewParamsRef.current = previewParams
-
-  const run = useCallback(
-    async (
-      script: IndicatorScript,
-      next: Array<IndicatorFile>,
-      /**
-       * Run against a target the state has not caught up with yet. React
-       * setters are async, so an assistant that re-points the preview and
-       * re-runs in one act would otherwise fetch the OLD pair.
-       */
-      override?: Partial<{
-        market: string
-        pair: string
-        timeframe: string
-        bars: number
-      }>,
-    ) => {
-      if (runningRef.current) return
-      runningRef.current = true
-      setRunning(true)
-      setRunError(null)
-      const runMarket = override?.market ?? market
-      const runPair = override?.pair ?? pair
-      const runTimeframe = (override?.timeframe ?? timeframe) as Timeframe
-      const runBars = override?.bars ?? barCountRef.current
-      // Console output belongs to the run that produced it.
-      clearConsole()
-      try {
-        // 1. Save the drafts — a run always operates on what you see.
-        saveFiles(script, next)
-
-        // 2. Validate + extract metadata in the Python runtime. The entry
-        //    executes with its helper modules importable next to it.
-        const entry = next.find((f) => f.path === ENTRY_FILE)?.source ?? ''
-        const modules = next.filter((f) => f.path !== ENTRY_FILE)
-        const runtime = getPythonRuntime()
-        const meta = await runtime.registerScript(script.id, entry, modules)
-        cacheMeta(script.id, { meta, metaError: null })
-
-        // 3. Preview candles (oldest-first for the chart + compute), plus any
-        //    higher-timeframe series the script declared.
-        const [bars, requestData] = await Promise.all([
-          // Paged: venues cap a single candles call (OKX at 300), so asking
-          // for real depth means walking backwards a page at a time.
-          fetchHistoryDepth(
-            (limit, endTs) =>
-              marketData.fetchHistory(
-                runMarket,
-                runPair,
-                runTimeframe,
-                limit,
-                endTs,
-              ),
-            runBars,
-          ),
-          resolveRequestSeries(meta.requests, {
-            market: runMarket,
-            pair: runPair,
-            timeframe: runTimeframe,
-          }),
-        ])
-        if (bars.length === 0) {
-          throw new Error(
-            t('indicatorsPage.noCandles', {
-              pair: runPair,
-              market: runMarket,
-            }),
-          )
-        }
-
-        // 4. Compute over fresh (transferable) buffers, keeping whatever the
-        //    user had dialled in for inputs the script still declares.
-        const params = mergePreviewParams(
-          meta,
-          previewParamsRef.current[script.id],
-        )
-        setPreviewParams((prev) => ({ ...prev, [script.id]: params }))
-        const result = await runtime.compute(
-          script.id,
-          toCandleArrays(bars),
-          params,
-          runPair,
-          runTimeframe,
-          requestData,
-        )
-
-        setRunState((prev) => ({
-          scriptId: script.id,
-          bars,
-          points: buildValuePoints(bars, result.outputs),
-          meta,
-          timeframe: runTimeframe,
-          palettes: result.palettes,
-          durationMs: result.durationMs,
-          backtest: runPreviewBacktest(meta, bars, result.outputs),
-          nonce: (prev?.nonce ?? 0) + 1,
-        }))
-        track('python_indicator_run', { outcome: 'success' })
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err)
-        const traceback =
-          err instanceof PythonScriptError ? err.traceback : undefined
-        // Only script failures poison the cached meta — infra errors
-        // (no candles, runtime timeout) don't invalidate the script.
-        if (err instanceof PythonScriptError) {
-          cacheMeta(script.id, { metaError: message })
-        }
-        setRunError({ scriptId: script.id, message, traceback })
-        track('python_indicator_run', { outcome: 'error' })
-      } finally {
-        runningRef.current = false
-        setRunning(false)
+  /** Persist every file whose buffer differs from what is stored. */
+  const saveFiles = useCallback(
+    (script: IndicatorScript, next: Array<IndicatorFile>) => {
+      const saved = scriptFiles(script)
+      const changed = next.filter((file) => {
+        const before = saved.find((f) => f.path === file.path)
+        return before !== undefined && before.source !== file.source
+      })
+      for (const file of changed) {
+        setFileSource(script.id, file.path, file.source)
       }
+      return changed.length > 0
     },
-    [
-      marketData,
-      market,
-      pair,
-      timeframe,
-      t,
-      cacheMeta,
-      saveFiles,
-      clearConsole,
-    ],
+    [setFileSource],
   )
 
-  const handleRun = useCallback(() => {
-    if (!selected) return
-    void run(selected, files)
-  }, [selected, files, run])
-
-  const [historyScript, setHistoryScript] = useState<IndicatorScript | null>(
-    null,
-  )
-  const [importOpen, setImportOpen] = useState(false)
-  const [referenceOpen, setReferenceOpen] = useState(false)
-  const [librariesOpen, setLibrariesOpen] = useState(false)
-
-  // ── Builder assistant bridge ──
-  // Send-time getters read refs, so assistant tool calls always see the
-  // editor buffers and preview target as they are NOW, not as they were
-  // when the chat transport was constructed.
-  const selectedIdRef = useRef(selectedId)
-  selectedIdRef.current = selectedId
-  const draftsRef = useRef(drafts)
-  draftsRef.current = drafts
-  const previewTargetRef = useRef<AssistantPreviewTarget>({
-    market,
-    pair,
-    timeframe,
-    bars: barCount,
+  const script = useScriptRun({
+    script: selected,
+    files,
+    target,
+    ready: pluginsReady && hasMarket && hasTimeframe,
+    onSave: saveFiles,
+    onStart: clearConsole,
   })
-  previewTargetRef.current = { market, pair, timeframe, bars: barCount }
+  const { run } = script
 
-  /** A script's files with unsaved editor buffers overlaid — what Run uses. */
+  const handleSave = () => {
+    if (!selected || !saveFiles(selected, files)) return
+    // Charts and bots read the description of the last run. Its numbers are
+    // the only part of it that can be known without running the code.
+    if (selected.meta) {
+      cacheMeta(selected.id, {
+        meta: metaWithKnobs(selected.meta, readKnobs(sourceOf(ENTRY_FILE))),
+      })
+    }
+    track('python_indicator_saved')
+  }
+  const handleRun = () => {
+    if (selected) void run(selected, files, { save: true })
+  }
+  const handleDeploy = async () => {
+    if (!selected) return
+    // A bot runs what is saved. Code that does not run is nothing to deploy.
+    if (dirty && !(await run(selected, files, { save: true }))) return
+    void navigate({ to: '/bots', search: { create: selected.id } })
+  }
+  const handleFormat = async () => {
+    if (!selected || formatting) return
+    const before = sourceOf(activePath)
+    setFormatting(true)
+    try {
+      const formatted = await getPythonRuntime().formatCode(before)
+      if (formatted !== before) writeDraft(activePath, formatted)
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : String(error),
+        ABOUT.indicators,
+      )
+    } finally {
+      setFormatting(false)
+    }
+  }
+
+  const setKnob = (id: string, value: KnobValue) => {
+    const source = sourceOf(ENTRY_FILE)
+    const change = knobChange(source, id, value)
+    if (change) writeDraft(ENTRY_FILE, applyChange(source, change))
+  }
+  const entrySource = sourceOf(ENTRY_FILE)
+  const savedSource = selected?.source ?? ''
+  const resetSource = useMemo(
+    () => numbersBack(entrySource, savedSource),
+    [entrySource, savedSource],
+  )
+  const tried = Object.keys(script.tried ?? {}).length > 0
+  const resetNumbers = () => {
+    script.forgetTried()
+    if (resetSource !== entrySource) writeDraft(ENTRY_FILE, resetSource)
+  }
+
+  // ── The assistant's way in ──
+  // Its tools read refs, so they always see the editor and the target as they
+  // are now and not as they were when the conversation started.
+  const now = useRef({ selectedId, drafts, target })
+  now.current = { selectedId, drafts, target }
+
   const overlaidFiles = useCallback((scriptId: string) => {
-    const script = useIndicatorScriptsStore
-      .getState()
-      .scripts.find((s) => s.id === scriptId)
-    if (!script) return null
-    return scriptFiles(script).map((file) => ({
+    const found = findScript(scriptId)
+    if (!found) return null
+    return scriptFiles(found).map((file) => ({
       path: file.path,
-      source: draftsRef.current[draftKey(scriptId, file.path)] ?? file.source,
+      source: now.current.drafts[draftKey(scriptId, file.path)] ?? file.source,
     }))
   }, [])
 
-  const assistantBridge = useMemo<AssistantWorkbenchBridge>(
-    () => ({
-      getSelectedScriptId: () => selectedIdRef.current,
+  const assistantBridge = useMemo<AssistantWorkbenchBridge>(() => {
+    const runNow = (scriptId: string | null, on?: RunTarget) => {
+      const found = findScript(scriptId)
+      const next = found ? overlaidFiles(found.id) : null
+      if (found && next) void run(found, next, { save: true, target: on })
+    }
+    return {
+      getSelectedScriptId: () => now.current.selectedId,
       selectScript: (id) => setSelectedId(id),
       getFiles: overlaidFiles,
       applyEdit: (scriptId, path, source) => {
-        // Persist like a user save (version history included) and drop any
-        // stale buffer so the editor shows the assistant's edit, not a draft
-        // that predates it.
+        // Kept like a save of the user's own, version history included. A
+        // buffer from before it would hide it, so that goes, and the code is
+        // brought up: the assistant's edits are there to be read.
         useIndicatorScriptsStore
           .getState()
           .setFileSource(scriptId, path, source)
         forgetDraft(scriptId, path)
+        showView(scriptId, 'code')
       },
       deleteFile: (scriptId, path) => {
         useIndicatorScriptsStore.getState().deleteModule(scriptId, path)
         forgetDraft(scriptId, path)
       },
-      runPreview: (scriptId) => {
-        const script = useIndicatorScriptsStore
-          .getState()
-          .scripts.find((s) => s.id === scriptId)
-        const next = overlaidFiles(scriptId)
-        if (!script || !next) return
-        void run(script, next)
-      },
-      getPreviewTarget: () => previewTargetRef.current,
+      runPreview: (scriptId) => runNow(scriptId),
+      getPreviewTarget: () => now.current.target,
       setPreviewTarget: (patch) => {
-        const next = { ...previewTargetRef.current, ...patch }
-        previewTargetRef.current = next
-        if (patch.market !== undefined) setMarket(patch.market)
-        if (patch.pair !== undefined) setPair(patch.pair)
-        if (patch.timeframe !== undefined) {
-          setTimeframe(patch.timeframe as Timeframe)
-        }
-        if (patch.bars !== undefined) {
-          setBarCount(patch.bars)
-          barCountRef.current = patch.bars
-        }
-        // Re-run against the new target explicitly: `run` reads the state
-        // this render closed over, which is still the old target.
-        const scriptId = selectedIdRef.current
-        if (!scriptId) return
-        const script = useIndicatorScriptsStore
-          .getState()
-          .scripts.find((s) => s.id === scriptId)
-        const nextFiles = overlaidFiles(scriptId)
-        if (!script || !nextFiles) return
-        void run(script, nextFiles, next)
+        const next = { ...now.current.target, ...patch } as RunTarget
+        now.current.target = next
+        setTarget(next)
+        // Handed over: the state still holds the old one.
+        runNow(now.current.selectedId, next)
       },
-    }),
-    [overlaidFiles, forgetDraft, run],
-  )
+    }
+  }, [overlaidFiles, forgetDraft, showView, run])
 
-  // The workbench is a route, so it renders below the outlet and its bridge
-  // is out of reach of anything mounted above one. Publish it on the same
-  // cross-surface registry the chart pane publishes to, which is how the
-  // assistant dock reaches into the editor at all.
+  // The workbench renders below the outlet, out of reach of the assistant
+  // above it, so its handle goes through the registry the chart uses too.
   const serviceRegistry = useServiceRegistry()
   useEffect(
     () =>
@@ -646,130 +438,32 @@ export function IndicatorWorkbench({
   /** Set by the editor once CodeMirror is live; null while it is not. */
   const insertRef = useRef<((text: string) => void) | null>(null)
 
-  const [formatting, setFormatting] = useState(false)
-  /** Reformat the open file in place; the buffer is left alone on failure. */
-  const handleFormat = useCallback(async () => {
-    if (!selectedId || formatting) return
-    const current = files.find((f) => f.path === activePath)?.source
-    if (current === undefined) return
-    setFormatting(true)
-    try {
-      const formatted = await getPythonRuntime().formatCode(current)
-      if (formatted !== current) {
-        setDrafts((d) => ({
-          ...d,
-          [draftKey(selectedId, activePath)]: formatted,
-        }))
-      }
-    } catch (err) {
-      setRunError({
-        scriptId: selectedId,
-        message: err instanceof Error ? err.message : String(err),
-        traceback: err instanceof PythonScriptError ? err.traceback : undefined,
-      })
-    } finally {
-      setFormatting(false)
-    }
-  }, [selectedId, activePath, files, formatting])
-
-  // ── Live params ──
-  // Changing an input recomputes against the bars already on screen: no
-  // re-registration, no history fetch, so dragging a length feels immediate.
-  const runStateRef = useRef(runState)
-  runStateRef.current = runState
-  const paramTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const recompute = useCallback(
-    async (scriptId: string, params: PreviewParams) => {
-      const current = runStateRef.current
-      if (!current || current.scriptId !== scriptId) return
-      try {
-        const requestData = await resolveRequestSeries(current.meta.requests, {
-          market,
-          pair,
-          timeframe,
-        })
-        const result = await getPythonRuntime().compute(
-          scriptId,
-          toCandleArrays(current.bars),
-          params,
-          pair,
-          timeframe,
-          requestData,
-        )
-        setRunState((prev) =>
-          prev && prev.scriptId === scriptId
-            ? {
-                ...prev,
-                points: buildValuePoints(prev.bars, result.outputs),
-                palettes: result.palettes,
-                durationMs: result.durationMs,
-                backtest: runPreviewBacktest(
-                  prev.meta,
-                  prev.bars,
-                  result.outputs,
-                ),
-                nonce: prev.nonce + 1,
-              }
-            : prev,
-        )
-        setRunError(null)
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err)
-        setRunError({
-          scriptId,
-          message,
-          traceback:
-            err instanceof PythonScriptError ? err.traceback : undefined,
-        })
-      }
-    },
-    [market, pair, timeframe],
-  )
-
-  const handleParamsChange = useCallback(
-    (params: PreviewParams) => {
-      if (!selected) return
-      const scriptId = selected.id
-      setPreviewParams((prev) => ({ ...prev, [scriptId]: params }))
-      if (paramTimerRef.current) clearTimeout(paramTimerRef.current)
-      paramTimerRef.current = setTimeout(() => {
-        void recompute(scriptId, params)
-      }, 200)
-    },
-    [selected, recompute],
-  )
-
-  useEffect(
-    () => () => {
-      if (paramTimerRef.current) clearTimeout(paramTimerRef.current)
-    },
-    [],
-  )
-
-  // Auto-run once per script per session when opening a script that already
-  // has metadata — the preview appears without pressing Run.
-  const autoRanRef = useRef(new Set<string>())
-  useEffect(() => {
-    if (!selected?.meta || running) return
-    if (autoRanRef.current.has(selected.id)) return
-    if (runState?.scriptId === selected.id) return
-    autoRanRef.current.add(selected.id)
-    void run(selected, files)
-  }, [selected, running, runState, files, run])
-
-  const selectedRun = runState?.scriptId === selected?.id ? runState : null
-  const selectedError = runError?.scriptId === selected?.id ? runError : null
-
-  const runtimeBusy =
-    runtimeStatus === 'booting' || runtimeStatus === 'installing'
-  const runtimeBadge = running
-    ? t('indicatorsPage.running')
-    : runtimeStatus === 'booting'
+  const busy = script.running || script.runtimeBusy
+  const doing =
+    script.status === 'booting'
       ? t('indicatorsPage.runtimeBooting')
-      : runtimeStatus === 'installing'
+      : script.status === 'installing'
         ? t('indicatorsPage.runtimeInstalling')
-        : null
+        : t('indicatorsPage.running')
+  // A script that ran before runs on its own, so it is already on its way.
+  const loading =
+    busy || (selected?.meta && !script.current && !script.error) ? doing : null
+
+  const { meta } = script
+  const view = meta?.strategy ? (chosen ?? opensOn) : 'code'
+  // Only once they are loaded: until then "no scripts" is a guess.
+  const empty = loaded && scripts.length === 0
+
+  const chips = (
+    <TargetChips target={target} timeframes={timeframes} onChange={aim} />
+  )
+  const numbers = {
+    knobs: script.knobs,
+    params: script.params,
+    onKnob: setKnob,
+    onTry: script.tryParam,
+    onDragged: () => track('python_indicator_number_dragged', { from: 'tile' }),
+  }
 
   return (
     <div className={PAGE_GROUND}>
@@ -779,382 +473,216 @@ export function IndicatorWorkbench({
         files={files.map((file) => file.path)}
         dirty={dirty}
         count={scripts.length}
-        preview={{ market, pair, timeframe }}
+        preview={target}
       />
-      <ScriptList
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-        onExport={setExportScript}
-        onShowHistory={setHistoryScript}
-        onImport={() => setImportOpen(true)}
-      />
-
-      <div className={`flex-1 ${PAGE_COLUMN_FLUSH}`}>
-        {selected ? (
-          <>
-            {/* Editor header. No rule under it: the seam a reader needs is the
-                one over the code, and the tab strip below already draws it. */}
-            <div className="flex items-center gap-2 px-3 py-1.5">
-              {selected.meta?.strategy ? (
-                <Bot className="size-4 shrink-0 text-muted-foreground" />
-              ) : (
-                <SquareFunction className="size-4 shrink-0 text-muted-foreground" />
-              )}
-              <span className="truncate text-sm font-medium">
-                {selected.name}
-              </span>
-              {/* Which kind this is decides whether it can be deployed as a
-                  bot, and nothing on screen used to say so — a user with a
-                  perfectly good indicator had no way to see why /bots wouldn't
-                  take it. The tooltip carries the fix, not just the label. */}
-              {selected.meta && (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Badge
-                        variant={
-                          selected.meta.strategy ? 'default' : 'secondary'
-                        }
-                        className="cursor-default text-[10px]"
-                      />
-                    }
-                  >
-                    {selected.meta.strategy
-                      ? t('indicatorsPage.kindStrategy')
-                      : t('indicatorsPage.kindIndicator')}
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-xs">
-                    {selected.meta.strategy
-                      ? t('indicatorsPage.strategyBadgeHint')
-                      : t('indicatorsPage.indicatorBadgeHint')}
-                  </TooltipContent>
-                </Tooltip>
-              )}
-              {dirty && (
-                <Badge variant="outline" className="gap-1 text-[10px]">
-                  <CircleDot className="size-2.5" />
-                  {t('indicatorsPage.unsaved')}
-                </Badge>
-              )}
-              {runtimeBadge && (
-                <Badge variant="secondary" className="gap-1.5 text-[10px]">
-                  <Spinner className="size-2.5" />
-                  {runtimeBadge}
-                </Badge>
-              )}
-              <div className="ml-auto flex items-center gap-1.5">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 gap-1.5 text-xs"
-                  onClick={() => setExportScript(selected)}
-                  disabled={!selected.meta}
+      {slot && selected
+        ? createPortal(
+            <div className={HEADER_GROUP}>
+              {meta?.strategy ? (
+                <div
+                  role="group"
+                  aria-label={t('indicatorsPage.views')}
+                  className="mr-1 flex gap-[3px]"
                 >
-                  <Package className="size-3.5" />
+                  {(
+                    [
+                      ['code', ENTRY_FILE],
+                      ['test', t('indicatorsPage.backtest')],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={view === id}
+                      onClick={() => showView(selected.id, id)}
+                      className={cn(
+                        HEADER_TAB,
+                        'px-3 font-semibold',
+                        view === id &&
+                          'bg-raised text-foreground hover:bg-raised',
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                disabled={!selected.meta}
+                onClick={() => setExportScript(selected)}
+                aria-label={t('indicatorsPage.export')}
+                title={t('indicatorsPage.export')}
+                className={cn(HEADER_CHIP_MUTED, OFF)}
+              >
+                <Package className="size-4" />
+                <span className="max-xl:hidden">
                   {t('indicatorsPage.export')}
-                </Button>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => setReferenceOpen(true)}
-                        aria-label={t('indicatorsPage.sdkRefTitle')}
-                      />
-                    }
-                  >
-                    <BookOpen className="size-3.5" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {t('indicatorsPage.sdkRefTitle')}
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => setLibrariesOpen(true)}
-                        aria-label={t('indicatorsPage.librariesTitle')}
-                      />
-                    }
-                  >
-                    <Library className="size-3.5" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {t('indicatorsPage.librariesTitle')}
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => void handleFormat()}
-                        disabled={formatting || runtimeBusy}
-                        aria-label={t('indicatorsPage.format')}
-                      />
-                    }
-                  >
-                    {formatting ? (
-                      <Spinner className="size-3.5" />
-                    ) : (
-                      <Wand2 className="size-3.5" />
-                    )}
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {t('indicatorsPage.formatHint')}
-                  </TooltipContent>
-                </Tooltip>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 gap-1.5 text-xs"
-                  onClick={handleSave}
-                  disabled={!dirty}
-                >
-                  <Save className="size-3.5" />
-                  {t('indicatorsPage.save')}
-                </Button>
-                <Button
-                  size="sm"
-                  className="h-7 gap-1.5 text-xs"
-                  onClick={handleRun}
-                  disabled={running || runtimeBusy}
-                >
-                  {running ? (
-                    <Spinner className="size-3.5" />
-                  ) : (
-                    <Play className="size-3.5" />
-                  )}
-                  {t('indicatorsPage.run')}
-                </Button>
-                {/* The payoff move for a strategy script, right where the
-                    badge says "can be deployed": one click lands in the
-                    bots page's create flow with this script preselected. */}
-                {selected.meta?.strategy && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 gap-1.5 text-xs"
-                    onClick={() =>
-                      void navigate({
-                        to: '/bots',
-                        search: { create: selected.id },
-                      })
-                    }
-                  >
-                    <Bot className="size-3.5" />
-                    {t('indicatorsPage.deployAsBot')}
-                  </Button>
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={!dirty}
+                onClick={handleSave}
+                className={cn(HEADER_CHIP, OFF)}
+              >
+                <Save className="size-4" />
+                {t('indicatorsPage.save')}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleRun}
+                className={cn(
+                  HEADER_CHIP,
+                  'bg-primary font-semibold text-primary-foreground hover:bg-primary hover:brightness-110 disabled:pointer-events-none',
                 )}
-              </div>
-            </div>
+              >
+                {busy ? (
+                  <Spinner className="size-[15px]" />
+                ) : (
+                  <Play className="size-[15px]" strokeWidth={2.5} />
+                )}
+                {busy ? doing : t('indicatorsPage.run')}
+              </button>
+            </div>,
+            slot,
+          )
+        : null}
 
-            <ResizablePanelGroup
-              orientation="horizontal"
-              className="min-h-0 flex-1"
+      {empty ? (
+        <IndicatorsEmptyState onImport={() => setImportOpen(true)} />
+      ) : (
+        <ScriptList
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onExport={setExportScript}
+          onShowHistory={setHistoryScript}
+          onImport={() => setImportOpen(true)}
+        />
+      )}
+
+      {selected && meta && view === 'test' ? (
+        <BacktestView
+          key={selected.id}
+          name={selected.name}
+          chips={chips}
+          run={script.current}
+          meta={meta}
+          result={script.backtest}
+          error={script.error}
+          loading={loading}
+          changed={tried || resetSource !== entrySource}
+          onReset={resetNumbers}
+          onDeploy={() => void handleDeploy()}
+          onOpenCode={() => showView(selected.id, 'code')}
+          {...numbers}
+        />
+      ) : selected ? (
+        <ResizablePanelGroup
+          orientation="horizontal"
+          className="min-h-0 min-w-0 flex-1"
+        >
+          <ResizablePanel defaultSize={49} minSize={30}>
+            {/* The spotlight rides the wrapper: the editor hands its container
+                to CodeMirror, which owns everything inside it. */}
+            <section
+              data-lit-host
+              data-lit-panel
+              aria-label={activePath}
+              className={cn(PAGE_COLUMN_FLUSH, 'relative isolate')}
             >
-              <ResizablePanel defaultSize={55} minSize={30}>
-                {/* The spotlight rides the wrapper, not CodeEditor: that
-                    component hands its container to CodeMirror, which
-                    owns everything inside it. Wrapping the tabs too is
-                    the right frame anyway — "here is the code" means the
-                    file you are in, not just the text area. */}
-                <div className="relative flex h-full min-h-0 flex-col">
-                  <AiSpotlight
-                    id={SCRIPT_EDITOR_SPOTLIGHT_ID}
-                    label={t('assistant.spotlight.scriptEditor')}
-                    description="The script editor in the indicator workbench. Point here after writing or changing code the user should read."
-                  />
-                  <FileTabs
-                    files={files}
-                    activePath={activePath}
-                    dirtyPaths={dirtyPaths}
-                    onSelect={selectFile}
-                    onAdd={(path) => addModule(selected.id, path)}
-                    onRename={(from, to) => {
-                      // Carry an unsaved buffer over to the new path.
-                      const buffer = drafts[draftKey(selected.id, from)]
-                      renameModule(selected.id, from, to)
-                      forgetDraft(selected.id, from)
-                      if (buffer !== undefined) {
-                        setDrafts((d) => ({
-                          ...d,
-                          [draftKey(selected.id, to)]: buffer,
-                        }))
-                      }
-                    }}
-                    onDelete={(path) => {
-                      deleteModule(selected.id, path)
-                      forgetDraft(selected.id, path)
-                    }}
-                  />
-                  <CodeEditor
-                    key={`${selected.id}:${activePath}`}
-                    value={draft}
-                    filePath={activePath}
-                    onChange={handleDraftChange}
-                    onSave={handleSave}
-                    onRun={handleRun}
-                    onInsertReady={(insert) => {
-                      insertRef.current = insert
-                    }}
-                    className="min-h-0 flex-1"
-                  />
-                </div>
-              </ResizablePanel>
-              {/* Editor and preview are two regions of one card, so the seam
-                  between them is the board's hairline. There is no ground
-                  inside a card for a column gutter to show through. */}
-              <ResizableHandle className="bg-(--pane-rule)" />
-              <ResizablePanel defaultSize={45} minSize={25}>
-                <div className="flex h-full min-h-0 flex-col">
-                  {/* Preview target controls — wraps rather than clipping
-                      Re-run when the pane is narrow. Same py-1.5 + h-7 recipe
-                      as the editor's file tabs, so both rows line up. */}
-                  <div className="flex flex-wrap items-center gap-1.5 border-y border-(--pane-rule) px-3 py-1.5">
-                    <MarketPicker
-                      market={market}
-                      marketOptions={marketOptions}
-                      onMarketChange={(value) => value && setMarket(value)}
-                      className="h-7"
-                      aria-label={t('indicatorsPage.market')}
-                    />
-                    <PreviewPairPicker
-                      market={market}
-                      pair={pair}
-                      onPairChange={setPair}
-                      onSubmit={handleRun}
-                    />
-                    <Select
-                      value={timeframe}
-                      onValueChange={(tf) => tf && setTimeframe(tf)}
-                    >
-                      <SelectTrigger
-                        size="sm"
-                        className="h-7 w-auto min-w-16 text-xs"
-                        aria-label={t('indicatorsPage.timeframe')}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {timeframes.map((tf) => (
-                          <SelectItem key={tf} value={tf}>
-                            {tf}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select
-                      value={String(barCount)}
-                      onValueChange={(value) => {
-                        if (!value) return
-                        setBarCount(Number(value))
-                        // Depth changes what gets fetched, so this is a full
-                        // run rather than a params-only recompute.
-                        if (selected) {
-                          barCountRef.current = Number(value)
-                          void run(selected, files)
-                        }
-                      }}
-                    >
-                      <SelectTrigger
-                        size="sm"
-                        className="h-7 w-auto min-w-16 text-xs"
-                        aria-label={t('indicatorsPage.barDepth')}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {BAR_COUNTS.map((count) => (
-                          <SelectItem key={count} value={String(count)}>
-                            {t('indicatorsPage.barCount', { count })}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {/* Icon-only: the toolbar is narrow and the editor
-                        header already carries a labelled Run. */}
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="size-7 shrink-0"
-                            onClick={handleRun}
-                            disabled={running || runtimeBusy}
-                            aria-label={t('indicatorsPage.rerun')}
-                          />
-                        }
-                      >
-                        <Play className="size-3" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {t('indicatorsPage.rerun')}
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-
-                  {selectedRun && !selectedError && (
-                    <PreviewParamsBar
-                      meta={selectedRun.meta}
-                      params={
-                        previewParams[selected.id] ??
-                        defaultPreviewParams(selectedRun.meta)
-                      }
-                      onChange={handleParamsChange}
-                      disabled={running || runtimeBusy}
-                    />
-                  )}
-
-                  <div className="min-h-0 flex-1">
-                    <IndicatorPreview
-                      run={selectedRun}
-                      error={selectedError}
-                      onHoverTsChange={setHoverTs}
-                    />
-                  </div>
-
-                  {selectedRun?.backtest && !selectedError && (
-                    <BacktestPanel result={selectedRun.backtest} />
-                  )}
-
-                  {selectedRun && !selectedError && (
-                    <DataWindow run={selectedRun} hoverTs={hoverTs} />
-                  )}
-
-                  {selected.meta && !selectedError && (
-                    <MetaInspector meta={selected.meta} />
-                  )}
-
-                  <ConsolePanel
-                    lines={consoleLines}
-                    open={consoleOpen}
-                    onOpenChange={setConsoleOpen}
-                    onClear={clearConsole}
-                  />
-                </div>
-              </ResizablePanel>
-            </ResizablePanelGroup>
-          </>
-        ) : (
-          <IndicatorsEmptyState />
-        )}
-      </div>
+              <AiSpotlight
+                id={SCRIPT_EDITOR_SPOTLIGHT_ID}
+                label={t('assistant.spotlight.scriptEditor')}
+                description="The script editor in the indicator workbench. Point here after writing or changing code the user should read."
+              />
+              <FileTabs
+                files={files}
+                activePath={activePath}
+                dirtyPaths={dirtyPaths}
+                onSelect={selectFile}
+                onAdd={(path) => addModule(selected.id, path)}
+                onRename={(from, to) => {
+                  // What was typed and not saved moves along with the file.
+                  const buffer = drafts[draftKey(selected.id, from)] as
+                    string | undefined
+                  renameModule(selected.id, from, to)
+                  forgetDraft(selected.id, from)
+                  if (buffer !== undefined) writeDraft(to, buffer)
+                }}
+                onDelete={(path) => {
+                  deleteModule(selected.id, path)
+                  forgetDraft(selected.id, path)
+                }}
+              >
+                <Tool
+                  label={t('indicatorsPage.sdkRefTitle')}
+                  onClick={() => setReferenceOpen(true)}
+                >
+                  <BookOpen />
+                </Tool>
+                <Tool
+                  label={t('indicatorsPage.librariesTitle')}
+                  onClick={() => setLibrariesOpen(true)}
+                >
+                  <Library />
+                </Tool>
+                <Tool
+                  label={t('indicatorsPage.formatHint')}
+                  disabled={formatting || script.runtimeBusy}
+                  onClick={() => void handleFormat()}
+                >
+                  {formatting ? <Spinner /> : <Wand2 />}
+                </Tool>
+                <Tool
+                  label={t('indicatorsPage.versionHistory')}
+                  onClick={() => setHistoryScript(selected)}
+                >
+                  <History />
+                </Tool>
+              </FileTabs>
+              <CodeEditor
+                key={`${selected.id}:${activePath}`}
+                value={sourceOf(activePath)}
+                filePath={activePath}
+                onChange={(value) => writeDraft(activePath, value)}
+                onSave={handleSave}
+                onRun={handleRun}
+                onKnobDragged={() =>
+                  track('python_indicator_number_dragged', { from: 'code' })
+                }
+                onInsertReady={(insert) => {
+                  insertRef.current = insert
+                }}
+                className="min-h-0 flex-1"
+              />
+            </section>
+          </ResizablePanel>
+          {/* Ground between two cards, and the whole of it can be dragged. */}
+          <ResizableHandle className="w-2.5 bg-transparent after:hidden hover:bg-transparent active:bg-transparent" />
+          <ResizablePanel defaultSize={51} minSize={30}>
+            <ScriptPreview
+              key={selected.id}
+              script={selected}
+              chips={chips}
+              run={script.current}
+              result={script.backtest}
+              error={script.error}
+              loading={loading}
+              lines={consoleLines}
+              onClearConsole={clearConsole}
+              onOpenBacktest={() => showView(selected.id, 'test')}
+              {...numbers}
+            />
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      ) : null}
 
       <ExportPluginDialog
         script={exportScript}
         onClose={() => setExportScript(null)}
       />
-
       <SdkReferenceDialog
         open={referenceOpen}
         onOpenChange={setReferenceOpen}
@@ -1163,7 +691,6 @@ export function IndicatorWorkbench({
           setReferenceOpen(false)
         }}
       />
-
       <LibrariesDialog
         open={librariesOpen}
         onOpenChange={setLibrariesOpen}
@@ -1172,13 +699,11 @@ export function IndicatorWorkbench({
           setLibrariesOpen(false)
         }}
       />
-
       <VersionHistoryDialog
         script={historyScript}
         open={historyScript !== null}
         onOpenChange={(open) => !open && setHistoryScript(null)}
       />
-
       <ImportScriptDialog
         open={importOpen}
         onOpenChange={setImportOpen}
@@ -1188,5 +713,33 @@ export function IndicatorWorkbench({
         }}
       />
     </div>
+  )
+}
+
+/** A chip on the bar with nothing to do yet. */
+const OFF = 'disabled:pointer-events-none disabled:opacity-50'
+
+function Tool({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled?: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(HEADER_ICON, OFF, 'hover:bg-raised [&_svg]:size-[17px]')}
+    >
+      {children}
+    </button>
   )
 }

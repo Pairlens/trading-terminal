@@ -26,8 +26,8 @@
  * updater owns that surface. Dev servers never check.
  */
 
-import { toast } from 'sonner'
-
+import { Download } from 'lucide-react'
+import { toast } from '@/lib/messages'
 import i18n from '@/lib/i18n'
 import { BUILD_ID, BUILD_VERSION } from '@/lib/app-version'
 import { isStandalone } from '@/lib/platform'
@@ -181,9 +181,10 @@ function promptRefresh(version: string): void {
 
   toast(t('updater.available', 'Update available'), {
     id: TOAST_ID,
+    icon: Download,
+    color: 'var(--section-pairs)',
     description,
     duration: Infinity,
-    closeButton: true,
     action: {
       label: t('updater.refreshNow', 'Refresh'),
       onClick: () => {

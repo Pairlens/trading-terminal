@@ -1,20 +1,27 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useMemo } from 'react'
-import { ExternalLink, Info } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import { Skeleton } from '@pairlens/ui/components/ui/skeleton'
 import { usePanePair } from '@pairlens/plugin-sdk'
 import { BottomPanelPlaceholder } from './bottom-panel-placeholder'
+import type { TickerOverview } from '@pairlens/shared/instrument-types'
+
 import type { LegacyAssetClassMap } from '@/lib/market-ref/legacy'
+import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { api } from '@/lib/api'
 import { hasAppServer } from '@/lib/auth-client'
+import {
+  formatCompactCount,
+  formatSectorLabel,
+} from '@/lib/equities/company-format'
+import { formatCompactUsd } from '@/lib/format-price'
+import { useSymbolLogo } from '@/hooks/use-symbol-logo'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { tickerOverviewTarget } from '@/lib/ticker-overview'
 
@@ -66,7 +73,7 @@ function PairInfoPaneInner({ pairKey }: { pairKey: string }) {
     return (
       <BottomPanelPlaceholder
         icon={Info}
-        title={t('pairInfo.title')}
+        title={t('panes.pairInfo')}
         description={t('pairInfo.unsupported')}
       />
     )
@@ -76,7 +83,7 @@ function PairInfoPaneInner({ pairKey }: { pairKey: string }) {
     return (
       <BottomPanelPlaceholder
         icon={Info}
-        title={t('pairInfo.title')}
+        title={t('panes.pairInfo')}
         description={t('pairInfo.standalone')}
       />
     )
@@ -85,18 +92,13 @@ function PairInfoPaneInner({ pairKey }: { pairKey: string }) {
   if (isLoading) {
     return (
       <div className="space-y-3 py-1">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-5 w-16" />
+        <SkeletonStatus label={t('common.loading')} />
+        <div className="flex items-center gap-2.5">
+          <Shimmer className="size-9 rounded-full" />
+          <Shimmer className="h-6 w-40" />
         </div>
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 pt-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-4 w-16" />
-        </div>
+        <Shimmer className="h-16 w-full" />
+        <Shimmer className="h-24 w-full" />
       </div>
     )
   }
@@ -105,170 +107,158 @@ function PairInfoPaneInner({ pairKey }: { pairKey: string }) {
     return (
       <BottomPanelPlaceholder
         icon={Info}
-        title={t('pairInfo.title')}
+        title={t('panes.pairInfo')}
         description={error ? t('pairInfo.loadError') : t('pairInfo.noData')}
       />
     )
   }
 
-  const facts: Array<{ label: string; value: string }> = []
-  if (overview.marketCap != null) {
-    facts.push({
-      label: t('pairInfo.marketCap'),
-      value: formatLargeNumber(overview.marketCap),
-    })
-  }
-  if (overview.primaryExchange) {
-    facts.push({
-      label: t('pairInfo.exchange'),
-      value: overview.primaryExchange,
-    })
-  }
-  if (overview.sicDescription) {
-    facts.push({
-      label: t('pairInfo.industry'),
-      value: overview.sicDescription,
-    })
-  }
-  if (overview.totalEmployees != null) {
-    facts.push({
-      label: t('pairInfo.employees'),
-      value: overview.totalEmployees.toLocaleString(),
-    })
-  }
-  if (overview.listDate) {
-    facts.push({ label: t('pairInfo.listed'), value: overview.listDate })
-  }
-  if (overview.dateLaunched) {
-    facts.push({
-      label: t('pairInfo.launched'),
-      value: overview.dateLaunched.split('T')[0],
-    })
-  }
-  if (overview.sharesOutstanding != null) {
-    facts.push({
-      label: t('pairInfo.sharesOutstanding'),
-      value: formatLargeNumber(overview.sharesOutstanding),
-    })
-  }
-  if (overview.currencyName) {
-    facts.push({ label: t('pairInfo.currency'), value: overview.currencyName })
-  }
+  return <PairProfile assetClass={target.assetClass} overview={overview} />
+}
+
+/**
+ * Who it is, the figures, then the words. In a wide panel the figures stand
+ * beside the words instead of between them.
+ */
+function PairProfile({
+  overview,
+  assetClass,
+}: {
+  overview: TickerOverview
+  assetClass: 'crypto' | 'stocks'
+}) {
+  const { t, i18n } = useTranslation()
+  const logoUrl = useSymbolLogo(overview.ticker, assetClass)
+  const day = (date: string) => longDay(date, i18n.language)
+
+  const facts: Array<[label: string, value: string | null]> = [
+    [
+      t('pairInfo.marketCap'),
+      overview.marketCap === null ? null : formatCompactUsd(overview.marketCap),
+    ],
+    [t('pairInfo.exchange'), overview.primaryExchange],
+    [t('pairInfo.industry'), formatSectorLabel(overview.sicDescription)],
+    [
+      t('pairInfo.employees'),
+      overview.totalEmployees?.toLocaleString(i18n.language) ?? null,
+    ],
+    [t('pairInfo.listed'), overview.listDate && day(overview.listDate)],
+    [
+      t('pairInfo.launched'),
+      overview.dateLaunched && day(overview.dateLaunched),
+    ],
+    [
+      t('pairInfo.sharesOutstanding'),
+      formatCompactCount(overview.sharesOutstanding),
+    ],
+    [t('pairInfo.currency'), overview.currencyName.toUpperCase() || null],
+  ]
+  const links: Array<[label: string, href: string | null | undefined]> = [
+    [hostOf(overview.homepageUrl) ?? '', overview.homepageUrl],
+    [t('pairInfo.twitter'), overview.urls?.twitter[0]],
+    [t('pairInfo.reddit'), overview.urls?.reddit[0]],
+    [t('pairInfo.source'), overview.urls?.sourceCode[0]],
+    [t('pairInfo.explorer'), overview.urls?.explorer[0]],
+  ]
+  const tags = overview.tags?.slice(0, 12) ?? []
 
   return (
-    <div className="h-full overflow-y-auto py-1">
-      {/* Header */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold">{overview.name}</span>
-        <Badge variant="outline" className="text-[10px] uppercase">
-          {overview.ticker}
-        </Badge>
-        <Badge
-          variant={overview.active ? 'secondary' : 'destructive'}
-          className="text-[10px]"
-        >
-          {overview.active ? t('pairInfo.active') : t('pairInfo.delisted')}
-        </Badge>
+    <div className="grid h-full auto-rows-min gap-x-8 gap-y-3 overflow-y-auto @min-[42rem]/pane:grid-cols-[minmax(0,1fr)_17rem]">
+      <header className="flex min-w-0 items-center gap-2.5">
+        {logoUrl && (
+          <img alt="" className="size-9 shrink-0 rounded-full" src={logoUrl} />
+        )}
+        <div className="min-w-0">
+          <h3 className="truncate font-display text-[21px] leading-tight font-semibold tracking-[-0.035em]">
+            {overview.name}
+          </h3>
+          <p className="truncate text-[12.5px] text-muted-foreground">
+            {overview.ticker}
+            {' · '}
+            {overview.active ? (
+              t('pairInfo.active')
+            ) : (
+              <b className="font-semibold text-foreground">
+                {t('pairInfo.delisted')}
+              </b>
+            )}
+          </p>
+        </div>
+      </header>
+
+      <dl className="@min-[42rem]/pane:col-start-2 @min-[42rem]/pane:row-span-2 @min-[42rem]/pane:row-start-1">
+        {facts.map(
+          ([label, value]) =>
+            value && (
+              <div
+                className="flex min-h-7 items-baseline justify-between gap-4 text-[13px]"
+                key={label}
+              >
+                <dt className="shrink-0 text-muted-foreground">{label}</dt>
+                <dd className="min-w-0 text-right text-[13px] font-medium tabular-nums">
+                  {value}
+                </dd>
+              </div>
+            ),
+        )}
+      </dl>
+
+      <div className="min-w-0 space-y-3">
+        {overview.description && (
+          <p className="text-[13px] leading-relaxed text-pretty">
+            {overview.description}
+          </p>
+        )}
+        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          {links.map(
+            ([label, href]) =>
+              label &&
+              href && (
+                <li key={label}>
+                  <a
+                    className="text-[13px] font-semibold underline-offset-4 hover:underline"
+                    href={href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ),
+          )}
+        </ul>
+        {tags.length > 0 && (
+          <ul className="flex flex-wrap gap-1">
+            {tags.map((tag) => (
+              <li
+                className="rounded-md bg-well px-1.5 py-0.5 text-[11.5px] text-muted-foreground"
+                key={tag}
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-
-      {/* Description */}
-      {overview.description && (
-        <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-muted-foreground">
-          {overview.description}
-        </p>
-      )}
-
-      {/* Facts grid */}
-      {facts.length > 0 && (
-        <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5">
-          {facts.map((fact) => (
-            <div key={fact.label} className="flex items-baseline gap-1.5">
-              <span className="text-[11px] text-muted-foreground/70">
-                {fact.label}
-              </span>
-              <span className="text-xs font-medium">{fact.value}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Tags */}
-      {overview.tags && overview.tags.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {overview.tags.slice(0, 12).map((tag: string) => (
-            <Badge
-              key={tag}
-              variant="outline"
-              className="text-[10px] font-normal text-muted-foreground"
-            >
-              {tag}
-            </Badge>
-          ))}
-        </div>
-      )}
-
-      {/* Links */}
-      {overview.homepageUrl && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <a
-            href={overview.homepageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <ExternalLink className="size-3" />
-            {new URL(overview.homepageUrl).hostname}
-          </a>
-          {overview.urls?.twitter?.[0] && (
-            <a
-              href={overview.urls.twitter[0]}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              {t('pairInfo.twitter')}
-            </a>
-          )}
-          {overview.urls?.reddit?.[0] && (
-            <a
-              href={overview.urls.reddit[0]}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              {t('pairInfo.reddit')}
-            </a>
-          )}
-          {overview.urls?.sourceCode?.[0] && (
-            <a
-              href={overview.urls.sourceCode[0]}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              {t('pairInfo.source')}
-            </a>
-          )}
-          {overview.urls?.explorer?.[0] && (
-            <a
-              href={overview.urls.explorer[0]}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              {t('pairInfo.explorer')}
-            </a>
-          )}
-        </div>
-      )}
     </div>
   )
 }
 
-function formatLargeNumber(n: number): string {
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`
-  if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`
-  return `$${n.toLocaleString()}`
+/** The site's name, or nothing when the address is not one. */
+function hostOf(url: string | null): string | null {
+  if (!url || !URL.canParse(url)) return null
+  return new URL(url).hostname.replace(/^www\./, '')
+}
+
+/** A calendar day, so read in UTC: it must not move with the reader's clock. */
+function longDay(date: string, language: string): string {
+  const ms = Date.parse(date)
+  return Number.isNaN(ms)
+    ? date
+    : new Date(ms).toLocaleDateString(language, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
 }

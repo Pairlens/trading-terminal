@@ -1,0 +1,350 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * Messages. A message is one block of colour, --msg on --msg-ink, and its
+ * tile is the same two the other way round. Movement: message-motion.ts.
+ */
+
+@layer components {
+  .msg-stack {
+    --msg-aside: 0px;
+    position: fixed;
+    z-index: 100;
+    bottom: 20px;
+    left: 70px;
+    width: 356px;
+    height: 0;
+    transform: translateX(var(--msg-aside));
+    transition: transform 0.3s var(--ease-settle);
+    pointer-events: none;
+  }
+  .msg-stack[data-place='top'] {
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    right: 6px;
+    bottom: auto;
+    left: 6px;
+    width: auto;
+  }
+
+  .msg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform-origin: 50% 100%;
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1.2, 0.36, 1),
+      opacity 0.2s;
+    outline: 0;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    pointer-events: auto;
+  }
+  /* The gap to the next one belongs to the pile, so crossing it never closes
+     a pile that is spread out. */
+  .msg::after {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 9px;
+    content: '';
+  }
+  [data-place='top'] > .msg {
+    top: 0;
+    bottom: auto;
+    transform-origin: 50% 0;
+    touch-action: none;
+  }
+
+  .msg-card {
+    --msg: var(--key);
+    --msg-ink: var(--foreground);
+    --msg-quiet: var(--quiet);
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--msg);
+    color: var(--msg-ink);
+    transition: height 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .msg:focus-visible .msg-card {
+    outline: 3px solid var(--ring);
+    outline-offset: -3px;
+  }
+  .msg[data-look='buy'] .msg-card {
+    --msg: var(--up-fill);
+    --msg-ink: var(--money-ink);
+    --msg-quiet: var(--money-ink);
+  }
+  .msg[data-look='sell'] .msg-card {
+    --msg: var(--down-fill);
+    --msg-ink: var(--money-ink);
+    --msg-quiet: var(--money-ink);
+  }
+  .msg[data-look='need'] .msg-card,
+  .msg-fill {
+    --msg: var(--solid);
+    --msg-ink: var(--solid-foreground);
+    --msg-quiet: color-mix(in srgb, var(--solid-foreground) 72%, var(--solid));
+  }
+  .msg[data-look='bell'] .msg-card {
+    --msg: var(--field-orange);
+    --msg-ink: var(--ink);
+    --msg-quiet: var(--ink);
+  }
+
+  .msg-body {
+    transition: opacity 0.16s;
+  }
+  .msg[data-tucked] :is(.msg-body, .msg-fill) {
+    opacity: 0;
+  }
+  /* The same words again on the fill, cut to how far it is. */
+  .msg-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--msg);
+    color: var(--msg-ink);
+    transition: clip-path 0.18s linear;
+    pointer-events: none;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px 12px 10px 10px;
+  }
+  .msg-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: flex-start;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--msg-ink);
+    color: var(--msg);
+  }
+  .msg-tile > svg {
+    width: 22px;
+    height: 22px;
+  }
+  .msg-tile > svg.lucide-loader-circle {
+    animation: spin 1s linear infinite;
+  }
+  .msg-tile[data-shape='coin'] {
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+  }
+  .msg-tile[data-shape='wide'] {
+    overflow: hidden;
+    width: 72px;
+    background: var(--float);
+  }
+  .msg-tile[data-shape='wide'] > * {
+    width: 72px;
+    height: 44px;
+    object-fit: cover;
+  }
+
+  .msg-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .msg-title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    /* A name somebody typed, or a reason a server wrote. */
+    max-height: 4.6em;
+    overflow: hidden;
+  }
+  .msg-detail {
+    display: block;
+    margin-top: 3px;
+    max-height: 8.1em;
+    overflow: hidden;
+    color: var(--msg-quiet);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  .msg-side {
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: flex-start;
+    gap: 2px;
+    min-height: 44px;
+  }
+  .msg-side > em,
+  .msg-steps em {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .msg-button {
+    position: relative;
+    height: 38px;
+    overflow: hidden;
+    padding: 0 14px;
+    border-radius: 11px;
+    background: var(--msg-ink);
+    color: var(--msg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .msg-button:active {
+    transform: translateY(2px);
+  }
+  .msg-button > span:last-child {
+    position: relative;
+  }
+  .msg-button[data-quiet] {
+    background: color-mix(in srgb, var(--msg-ink) 13%, transparent);
+    color: var(--msg-ink);
+  }
+  .msg-button[data-drains] {
+    background: color-mix(in srgb, var(--msg-ink) 62%, var(--msg));
+  }
+  .msg-drain {
+    position: absolute;
+    inset: 0;
+    background: var(--msg-ink);
+    transform-origin: 0 50%;
+    transition: transform 0.12s linear;
+  }
+  .msg-close {
+    display: none;
+    place-items: center;
+    width: 28px;
+    height: 38px;
+    margin-right: -8px;
+    border-radius: 9px;
+    color: var(--msg-ink);
+    cursor: pointer;
+  }
+  .msg-close > svg {
+    width: 15px;
+    height: 15px;
+  }
+  .msg[data-stays] .msg-close {
+    display: grid;
+  }
+  @media (hover: hover) {
+    [data-spread] .msg-close {
+      display: grid;
+    }
+  }
+  .msg :is(.msg-button, .msg-close):focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -3px;
+  }
+
+  .msg-below {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 0 12px 12px 66px;
+  }
+
+  .msg-steps {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 3px 16px 15px 66px;
+    list-style: none;
+  }
+  .msg-steps > li {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    line-height: 1.2;
+  }
+  .msg-steps i {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--msg-ink) 22%, transparent);
+  }
+  .msg-steps i > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .msg-steps em {
+    color: var(--msg-quiet);
+  }
+  .msg-steps [data-state='done'] > i {
+    background: var(--section-workflows);
+    color: var(--ink);
+  }
+  .msg-steps [data-state='failed'] > i {
+    background: var(--msg-ink);
+    color: var(--msg);
+  }
+  .msg-steps [data-state='going'] > i {
+    animation: msg-going 0.5s ease-in-out infinite alternate;
+  }
+
+  /* A finger needs more than a mouse does. */
+  [data-place='top'] .msg-row {
+    min-height: 60px;
+    padding: 8px 12px 8px 8px;
+  }
+  [data-place='top'] .msg-button {
+    height: 44px;
+  }
+  [data-place='top'] .msg-close {
+    width: 40px;
+    height: 44px;
+  }
+  .msg[data-folded] :is(.msg-detail, .msg-below, .msg-steps) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .msg-stack,
+    .msg,
+    .msg-card,
+    .msg-body,
+    .msg-button,
+    .msg-fill {
+      transition: none;
+    }
+    .msg-steps [data-state='going'] > i,
+    .msg-tile > svg.lucide-loader-circle {
+      animation: none;
+    }
+  }
+}
+
+@keyframes msg-going {
+  to {
+    transform: scale(0.55);
+  }
+}

@@ -15,7 +15,7 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, ShieldQuestion, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
@@ -49,25 +49,20 @@ export function AssistantApprovalCard({
   )
 
   return (
-    <div className="ai-tile rounded-[10px] p-3 text-xs">
-      <div className="flex items-center gap-1.5">
-        <ShieldQuestion
-          className="size-3.5 shrink-0"
-          style={{ color: 'var(--magic-1)' }}
-        />
-        <span className="font-medium">{title}</span>
-      </div>
-
-      <p className="text-muted-foreground mt-1 leading-relaxed">
+    <div className="assistant-tile px-3.5 pt-3 pb-3.5">
+      <h3 className="font-display text-[21px] leading-tight font-semibold tracking-[-0.035em]">
+        {title}
+      </h3>
+      <p className="text-muted-foreground mt-1.5 text-[13.5px] leading-[1.4]">
         {description}
       </p>
 
       {argEntries.length > 0 ? (
-        <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t border-[var(--ai-edge-soft)] pt-2.5 font-mono text-[10px]">
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
           {argEntries.map(([key, value]) => (
-            <div key={key} className="contents">
-              <dt className="text-muted-foreground">{key}</dt>
-              <dd className="truncate">
+            <div key={key} className="min-w-0">
+              <dt className="text-muted-foreground text-[12px]">{key}</dt>
+              <dd className="truncate font-mono text-[14px]">
                 {typeof value === 'string' ? value : JSON.stringify(value)}
               </dd>
             </div>
@@ -76,21 +71,32 @@ export function AssistantApprovalCard({
       ) : null}
 
       {outcome ? (
-        <p className="text-muted-foreground mt-2 flex items-center gap-1">
+        <p className="mt-3 flex items-center gap-2 text-[14px] font-semibold">
           {outcome === 'approved' ? (
-            <Check className="size-3" />
+            <Check className="size-4" strokeWidth={2.25} />
           ) : (
-            <X className="size-3" />
+            <X className="size-4" strokeWidth={2.25} />
           )}
           {outcome === 'approved'
             ? t('assistantDock.approvalApproved')
             : t('assistantDock.approvalDeclined')}
         </p>
       ) : (
-        <div className="mt-2 flex items-center gap-1.5">
+        <div className="mt-3.5 grid grid-cols-[auto_1fr] gap-2">
           <Button
-            size="sm"
-            className="h-7 gap-1 text-xs"
+            variant="secondary"
+            size="lg"
+            className="h-[46px]"
+            disabled={busy}
+            onClick={onDecline}
+          >
+            {t('assistantDock.approvalDecline')}
+          </Button>
+          {/* Cream, not green: nothing here moves money. */}
+          <Button
+            variant="solid"
+            size="lg"
+            className="h-[46px]"
             disabled={busy}
             onClick={async () => {
               setBusy(true)
@@ -101,22 +107,8 @@ export function AssistantApprovalCard({
               }
             }}
           >
-            {busy ? (
-              <Spinner className="size-3" />
-            ) : (
-              <Check className="size-3" />
-            )}
+            {busy ? <Spinner /> : null}
             {t('assistantDock.approvalApprove')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground h-7 gap-1 text-xs"
-            disabled={busy}
-            onClick={onDecline}
-          >
-            <X className="size-3" />
-            {t('assistantDock.approvalDecline')}
           </Button>
         </div>
       )}

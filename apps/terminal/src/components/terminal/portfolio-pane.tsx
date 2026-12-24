@@ -1,192 +1,160 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { Cell, Pie, PieChart, Tooltip } from 'recharts'
-import { Wallet } from 'lucide-react'
+/**
+ * What you hold and how much of it is one thing.
+ *
+ * It reads the Accounts page's own arithmetic, so the two can never disagree:
+ * every coin priced where it is held, the same coin in two accounts as one
+ * line, and paper money never added to real money.
+ */
+import { useMemo } from 'react'
+import { Link } from '@tanstack/react-router'
+import { KeyRound, Plug, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui/lib/utils'
-import { PANE_TABLE_BODY, Th } from '@/components/panes/pane-primitives'
+import type { CSSProperties } from 'react'
+
+import type { AccountHolding } from '@/lib/accounts/account-values'
+import type { AccountsView } from '@/hooks/use-accounts'
+import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import {
+  NoticeTiles,
+  PaneNotice,
+  paneNoticeButton,
+} from '@/components/panes/pane-notice'
+import { LeadNumber } from '@/components/panes/figures'
+import { useAccounts } from '@/hooks/use-accounts'
+import { holdingAmount, money, moneyParts } from '@/lib/accounts/account-money'
+import { accountsShown, mergeHoldings } from '@/lib/accounts/account-values'
 import { usePaneWallet } from '@/lib/layout/pane-context'
-import { usePortfolioValue } from '@/hooks/use-portfolio-value'
-import { formatAmount, formatValue } from '@/lib/format-price'
+import { USD_PEGGED } from '@/lib/risk/position-size'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
 
 export function PortfolioPane() {
   const { t } = useTranslation()
   const wallet = usePaneWallet()
-  const { holdings, totalValue, currencySymbol, displayCurrency } =
-    usePortfolioValue(wallet?.walletId)
+  const view = useAccounts()
+  const accounts = useMemo(
+    () => accountsShown(view.accounts, wallet?.walletId),
+    [view.accounts, wallet?.walletId],
+  )
+  const holdings = useMemo(
+    () => mergeHoldings(accounts.map((account) => account.holdings)),
+    [accounts],
+  )
+  const total = holdings.reduce((sum, h) => sum + (h.usd ?? 0), 0)
 
-  if (holdings.length === 0) {
+  if (accounts.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2">
-        <Wallet className="size-7 text-muted-foreground/40" />
-        <p className="text-xs text-muted-foreground">
-          {t('positions.noBalances', 'No balance data')}
-        </p>
-      </div>
+      <PaneNotice
+        art={
+          <NoticeTiles
+            a={{ fill: 'bg-cream', icon: Wallet }}
+            b={{ fill: 'bg-(--section-accounts)', icon: KeyRound }}
+          />
+        }
+        body={t('mobile.pnl.connectBody')}
+        title={t('accounts.connectAccountTitle')}
+      >
+        <Link to="/accounts" {...paneNoticeButton()}>
+          <Plug />
+          {t('terminal.wallet.connectAccount')}
+        </Link>
+      </PaneNotice>
     )
   }
 
-  // Use value for chart if available, otherwise amount
-  const chartData = holdings
-    .filter((h) => h.amount > 0)
-    .map((h) => ({
-      ...h,
-      chartValue: h.value ?? h.amount,
-    }))
-    .sort((a, b) => b.chartValue - a.chartValue)
-
+  const [whole, cents] = moneyParts(view.symbol, total * view.rate)
   return (
-    <div className="flex h-full flex-col gap-0 overflow-hidden">
-      {/* The total rides in the shell's header row; the donut repeats it in
-          its centre for the tabbed case, where the slot renders nothing. */}
-      {totalValue > 0 && (
-        <PaneHeaderMetric>
-          {formatValue(currencySymbol, totalValue)}
-        </PaneHeaderMetric>
+    <div className="@container flex h-full min-h-0 flex-col">
+      {accounts[0].paper && (
+        <PaneHeaderMetric>{t('accounts.paper')}</PaneHeaderMetric>
       )}
-
-      {/* Display currency, the only control this pane owns. */}
-      <div className="flex h-6 shrink-0 items-center justify-end">
+      <div className="flex shrink-0 items-end justify-between gap-3 pb-3">
+        <LeadNumber className="min-w-0 pr-[0.06em] text-[clamp(30px,13cqi,48px)] tabular-nums">
+          {holdings.length > 0 ? whole : '--'}
+          {holdings.length > 0 && (
+            <small className="text-[0.5em] text-muted-foreground">
+              {cents}
+            </small>
+          )}
+        </LeadNumber>
         <button
-          className="rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          type="button"
+          className="h-7 shrink-0 rounded-lg bg-raised px-2.5 text-xs font-semibold transition-transform active:translate-y-px"
           onClick={() => useSettingsDialogStore.getState().open('currency')}
         >
-          {displayCurrency}
+          {view.currency}
         </button>
       </div>
 
-      {/* Allocation bar */}
-      {totalValue > 0 && (
-        <div className="pt-1">
-          <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted/60">
-            {chartData.map((d) => {
-              const pct = d.value != null ? (d.value / totalValue) * 100 : 0
-              if (pct <= 0) return null
-              return (
-                <div
-                  key={d.currency}
-                  className="h-full first:rounded-l-full last:rounded-r-full"
-                  style={{ width: `${pct}%`, backgroundColor: d.color }}
-                  title={`${d.currency} ${pct.toFixed(1)}%`}
-                />
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Donut chart */}
-      <div className="flex items-center justify-center py-3">
-        <div className="relative">
-          <PieChart accessibilityLayer={false} width={160} height={160}>
-            <Pie
-              data={chartData}
-              dataKey="chartValue"
-              nameKey="currency"
-              cx="50%"
-              cy="50%"
-              innerRadius={45}
-              outerRadius={70}
-              strokeWidth={1}
-              // The gap between slices is the surface showing through, and
-              // the pane sits on the column's `--card`, not on the board.
-              stroke="var(--card)"
-            >
-              {chartData.map((entry) => (
-                <Cell key={entry.currency} fill={entry.color} />
-              ))}
-            </Pie>
-            <Tooltip
-              content={({ active, payload }) => {
-                if (!active || !payload?.[0]) return null
-                const d = payload[0].payload as (typeof chartData)[0]
-                return (
-                  <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md">
-                    <p className="font-medium">{d.currency}</p>
-                    <p className="font-mono">{formatAmount(d.amount)}</p>
-                    {d.value != null && (
-                      <p className="text-muted-foreground">
-                        {formatValue(currencySymbol, d.value)}
-                      </p>
-                    )}
-                  </div>
-                )
-              }}
+      {holdings.length === 0 ? (
+        <p className="flex flex-1 items-center justify-center px-6 text-center text-[13px] text-muted-foreground">
+          {t('accounts.noBalances')}
+        </p>
+      ) : (
+        <ul className="min-h-0 flex-1 overflow-y-auto">
+          {holdings.map((holding) => (
+            <HoldingRow
+              key={holding.currency}
+              holding={holding}
+              largest={(holdings[0].usd ?? 0) / (total || 1)}
+              share={total > 0 ? (holding.usd ?? 0) / total : 0}
+              view={view}
             />
-          </PieChart>
-          {/* Center label */}
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5">
-            {totalValue > 0 ? (
-              <>
-                <span className="font-mono text-[9px] uppercase tracking-[.16em] text-muted-foreground">
-                  {t('positions.total', 'Total')}
-                </span>
-                <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-                  {formatValue(currencySymbol, totalValue)}
-                </span>
-              </>
-            ) : (
-              <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                {chartData.length} assets
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Holdings legend table */}
-      <div className="flex-1 overflow-auto pt-2">
-        <table className={cn('w-full', PANE_TABLE_BODY)}>
-          <thead>
-            <tr>
-              <Th>{t('positions.asset', 'Asset')}</Th>
-              <Th align="right">{t('positions.total', 'Total')}</Th>
-              <Th align="right">{currencySymbol}</Th>
-              <Th align="right">%</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {chartData.map((d) => {
-              const pct =
-                totalValue > 0 && d.value != null
-                  ? (d.value / totalValue) * 100
-                  : 0
-              return (
-                <tr
-                  key={d.currency}
-                  className="border-b border-border/40 last:border-0"
-                >
-                  <td className="py-1.5 pr-3">
-                    <span className="flex items-center gap-1.5">
-                      <span
-                        className="inline-block size-2 rounded-full"
-                        style={{ backgroundColor: d.color }}
-                      />
-                      <span className="font-medium text-foreground">
-                        {d.currency}
-                      </span>
-                    </span>
-                  </td>
-                  <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground">
-                    {formatAmount(d.amount)}
-                  </td>
-                  <td className="py-1.5 pr-3 text-right font-mono tabular-nums text-foreground">
-                    {d.value != null
-                      ? formatValue(currencySymbol, d.value)
-                      : '—'}
-                  </td>
-                  <td className="py-1.5 text-right font-mono tabular-nums text-muted-foreground">
-                    {pct > 0 ? `${pct.toFixed(1)}%` : '—'}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </ul>
+      )}
     </div>
+  )
+}
+
+function HoldingRow({
+  holding,
+  share,
+  largest,
+  view,
+}: {
+  holding: AccountHolding
+  share: number
+  largest: number
+  view: AccountsView
+}) {
+  const amount = holdingAmount(
+    holding.amount,
+    USD_PEGGED.has(holding.currency.toUpperCase()),
+  )
+  return (
+    <li className="grid h-11 grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-2.5">
+      <b className="truncate font-display text-[15px] font-semibold tracking-[-0.02em]">
+        {holding.currency}
+      </b>
+      <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-muted-foreground">
+        {/* The coin sits at the end of its bar, so the bar starts one coin wide. */}
+        <span
+          className="flex h-7 w-(--bar) shrink-0 justify-end rounded-full bg-raised transition-[width] duration-400 ease-settle motion-reduce:transition-none"
+          style={
+            {
+              '--bar': `calc(28px + ${largest > 0 ? (share / largest).toFixed(4) : 0} * (100% - 80px))`,
+            } as CSSProperties
+          }
+        >
+          <PairAvatar base={holding.currency} size="sm" />
+        </span>
+        {holding.usd !== null && `${(share * 100).toFixed(1)}%`}
+      </span>
+      {/* Without a price there is still an amount, so the amount leads. */}
+      <span className="grid text-right font-mono leading-tight">
+        <span className="text-[13px] font-medium">
+          {holding.usd === null
+            ? amount
+            : money(view.symbol, holding.usd * view.rate)}
+        </span>
+        {holding.usd !== null && (
+          <span className="text-[11px] text-muted-foreground">{amount}</span>
+        )}
+      </span>
+    </li>
   )
 }

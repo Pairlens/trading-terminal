@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { buildSparkline, skeletonValues } from '../sparkline-path'
+import {
+  buildSparkline,
+  skeletonValues,
+  sparklineUpTo,
+} from '../sparkline-path'
 
 const W = 72
 const H = 22
@@ -88,5 +92,29 @@ describe('skeletonValues', () => {
       expect(new Set(values).size).toBeGreaterThan(1)
       expect(buildSparkline(values, W, H)).not.toBeNull()
     }
+  })
+})
+
+describe('sparklineUpTo', () => {
+  const line: Array<[number, number]> = [
+    [0, 10],
+    [10, 0],
+    [20, 10],
+  ]
+
+  test('stops between two points, on the line', () => {
+    const cut = sparklineUpTo(line, 0.25)
+    expect([cut.x, cut.y]).toEqual([5, 5])
+    expect(cut.line).toBe('M0,10L5,5')
+  })
+
+  test('all of it is all of it', () => {
+    const cut = sparklineUpTo(line, 1)
+    expect([cut.x, cut.y]).toEqual([20, 10])
+  })
+
+  test('a pointer past either end stays on the line', () => {
+    expect(sparklineUpTo(line, -3).x).toBe(0)
+    expect(sparklineUpTo(line, 9).x).toBe(20)
   })
 })

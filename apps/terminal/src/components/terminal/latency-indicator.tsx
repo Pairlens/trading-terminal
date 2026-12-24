@@ -37,14 +37,14 @@ import { useVenueLatency } from '@/hooks/use-venue-latency'
 // problem — dressing an ordinary transatlantic hop as a warning would train
 // people to ignore the colour entirely.
 const TIERS = [
-  { maxMs: 150, bars: 3, bar: 'bg-emerald-400', text: 'text-muted-foreground' },
-  { maxMs: 400, bars: 2, bar: 'bg-emerald-400', text: 'text-muted-foreground' },
-  { maxMs: 900, bars: 1, bar: 'bg-amber-400', text: 'text-amber-400' },
+  { maxMs: 150, bars: 3, bar: 'bg-up', text: 'text-muted-foreground' },
+  { maxMs: 400, bars: 2, bar: 'bg-up', text: 'text-muted-foreground' },
+  { maxMs: 900, bars: 1, bar: 'bg-caution', text: 'text-caution' },
   {
     maxMs: Number.POSITIVE_INFINITY,
     bars: 1,
-    bar: 'bg-red-400',
-    text: 'text-red-400',
+    bar: 'bg-down',
+    text: 'text-down',
   },
 ] as const
 
@@ -106,7 +106,7 @@ export function LatencyIndicator({
             proportional digits would jitter the whole header with it. */}
         <span
           className={cn(
-            'font-mono text-[10px] font-medium tabular-nums',
+            'font-mono text-[11px] font-medium tabular-nums',
             tier.text,
           )}
         >

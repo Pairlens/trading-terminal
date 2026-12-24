@@ -1,0 +1,104 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* A receipt comes out of a slot, is cream paper, and ends in a torn edge.
+   The tear itself is lib/motion/tear-receipt.ts. */
+.order-receipt-slot {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--raised);
+}
+.order-receipt-tray {
+  overflow: hidden;
+  margin: -6px 10px 0;
+}
+.order-receipt {
+  --teeth: 9;
+  padding: 24px 16px 22px;
+  background: var(--solid);
+  color: var(--solid-foreground);
+  /* 25 half teeth; the first one hangs. */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 9px),
+    96% 100%,
+    92% calc(100% - 9px),
+    88% 100%,
+    84% calc(100% - 9px),
+    80% 100%,
+    76% calc(100% - 9px),
+    72% 100%,
+    68% calc(100% - 9px),
+    64% 100%,
+    60% calc(100% - 9px),
+    56% 100%,
+    52% calc(100% - 9px),
+    48% 100%,
+    44% calc(100% - 9px),
+    40% 100%,
+    36% calc(100% - 9px),
+    32% 100%,
+    28% calc(100% - 9px),
+    24% 100%,
+    20% calc(100% - 9px),
+    16% 100%,
+    12% calc(100% - 9px),
+    8% 100%,
+    4% calc(100% - 9px),
+    0 100%
+  );
+  animation: order-receipt-print 0.6s steps(10);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* On the phone it fills the sheet, and the total is the last word. */
+.order-receipt[data-phone] {
+  --teeth: 11;
+  padding: 30px 22px 36px;
+}
+.order-receipt[data-phone] > h3 {
+  font-size: 46px;
+  line-height: max(0.96, var(--line-tight, 0));
+  letter-spacing: -0.055em;
+}
+.order-receipt[data-phone] > dl {
+  gap: 9px 12px;
+  margin: 22px 0 0;
+  font-size: 14.5px;
+}
+.order-receipt-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 3px dashed var(--solid-foreground);
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  --figures: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.order-receipt-total > small {
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@keyframes order-receipt-print {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-receipt {
+    animation: none;
+  }
+}

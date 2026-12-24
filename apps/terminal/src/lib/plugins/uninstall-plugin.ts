@@ -6,7 +6,7 @@
  *
  * Uninstalling is not a single call: the plugin has to leave the manager, the
  * ledger, the module cache, the desktop network allowlist, the App Server
- * state table and any capability pin aimed at it, and a theme has to hand the
+ * state table and every order it was put in, and a theme has to hand the
  * palette back before it goes. Three copies of that sequence drifted apart
  * before this file existed (the Store could only ever *disable* a bundled
  * plugin, nobody cleared pins, and only one surface released the theme), so
@@ -20,6 +20,7 @@ import type { PluginManager } from '@pairlens/plugin-system'
 import type { PluginModuleLoader } from '@/lib/plugins/plugin-module-loader'
 import { api } from '@/lib/api'
 import { track } from '@/lib/analytics-events'
+import { leaveAnswerOrders } from '@/lib/plugins/answer-order'
 import { removeFromLedger } from '@/lib/plugins/plugin-ledger'
 import { deletePluginSecrets } from '@/lib/plugins/plugin-secrets'
 import { revokeNetworkGrant } from '@/lib/plugins/network-grants'
@@ -45,6 +46,8 @@ export type UninstallPluginOptions = {
   pluginId: string
   /** Module loader whose IndexedDB cache holds the code (remote plugins). */
   moduleLoader?: PluginModuleLoader | null
+  /** Whether an account has to hear about it too. */
+  signedIn?: boolean
 }
 
 /**
@@ -59,19 +62,11 @@ export async function uninstallPluginEverywhere({
   manager,
   pluginId,
   moduleLoader,
+  signedIn = true,
 }: UninstallPluginOptions): Promise<void> {
   if (!canUninstallPlugin(pluginId)) {
     throw new PluginUninstallRefusedError(pluginId)
   }
-
-  // Read the pins BEFORE the resolver forgets the plugin: the server rows are
-  // keyed by capability + market, and we still need those keys to delete them.
-  // This is the ONE place pins are cleaned up. The resolver deliberately keeps
-  // them across `unregisterPlugin`, because that is also how a plugin under
-  // development gets replaced by a fresh zip.
-  const stalePins = manager
-    .getUserPins()
-    .filter((pin) => pin.pluginId === pluginId)
 
   // A theme cannot be removed while it paints the terminal: the style tag and
   // its cached CSS outlive the plugin.
@@ -89,10 +84,10 @@ export async function uninstallPluginEverywhere({
 
   removeFromLedger(pluginId)
 
-  for (const pin of stalePins) {
-    manager.unpinPlugin(pin.capability, pin.market)
-    api.removePluginPin(pin.capability, pin.market).catch(() => {})
-  }
+  // This is the ONE place that takes it out of the user's own orders. The
+  // resolver deliberately keeps them across `unregisterPlugin`, because that is
+  // also how a plugin under development gets replaced by a fresh zip.
+  leaveAnswerOrders(manager, pluginId, signedIn)
 
   await moduleLoader?.evict(pluginId)
   void revokeNetworkGrant(pluginId)

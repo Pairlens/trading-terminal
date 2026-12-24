@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useState } from 'react'
-import { Vote } from 'lucide-react'
+import { Gem, Vote } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
 import { isTokenAddress } from '@pairlens/shared/market-ref'
@@ -9,6 +9,8 @@ import { isTokenAddress } from '@pairlens/shared/market-ref'
 import type { PredictionOutcomeEntry } from '@/stores/prediction-directory-store'
 import { useSymbolLogo } from '@/hooks/use-symbol-logo'
 import { chainAbbr, tokenTicker } from '@/lib/dex/token-label'
+import { useNftDirectoryEntry } from '@/stores/nft-directory-store'
+import { perpTicker } from '@/lib/pairs'
 import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
 import {
   binarySideOf,
@@ -20,26 +22,6 @@ import {
   usePredictionPin,
 } from '@/stores/prediction-directory-store'
 
-const AVATAR_COLORS = [
-  { bg: 'bg-amber-500/20', text: 'text-amber-700 dark:text-amber-400' },
-  { bg: 'bg-blue-500/20', text: 'text-blue-700 dark:text-blue-400' },
-  { bg: 'bg-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-400' },
-  { bg: 'bg-violet-500/20', text: 'text-violet-700 dark:text-violet-400' },
-  { bg: 'bg-rose-500/20', text: 'text-rose-700 dark:text-rose-400' },
-  { bg: 'bg-cyan-500/20', text: 'text-cyan-700 dark:text-cyan-400' },
-  { bg: 'bg-orange-500/20', text: 'text-orange-700 dark:text-orange-400' },
-  { bg: 'bg-pink-500/20', text: 'text-pink-700 dark:text-pink-400' },
-] as const
-
-function hashString(str: string): number {
-  let hash = 0
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash << 5) - hash + str.charCodeAt(i)
-    hash |= 0
-  }
-  return Math.abs(hash)
-}
-
 const SIZE_CLASSES = {
   // `xs` is the top bar's: a 16px mark inside a 28px chip, so the pair reads
   // as one control rather than as a badge with a word beside it.
@@ -47,13 +29,6 @@ const SIZE_CLASSES = {
   sm: 'size-7 text-[10px]',
   md: 'size-9 text-xs',
   lg: 'size-11 text-sm',
-} as const
-
-const OVERLAY_CLASSES = {
-  xs: 'size-2.5 text-[5px]',
-  sm: 'size-3.5 text-[6px]',
-  md: 'size-4 text-[7px]',
-  lg: 'size-5 text-[8px]',
 } as const
 
 type PairAvatarProps = {
@@ -85,7 +60,6 @@ export function PairAvatar({
   const ticker = tokenTicker(base, pinned).label
   const resolvedUrl = useSymbolLogo(ticker, assetClass)
   const logoUrl = logoUrlProp ?? resolvedUrl
-  const color = AVATAR_COLORS[hashString(ticker) % AVATAR_COLORS.length]
   const [imgError, setImgError] = useState(false)
 
   const showLogo = logoUrl && !imgError
@@ -95,7 +69,9 @@ export function PairAvatar({
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full font-semibold',
         SIZE_CLASSES[size],
-        showLogo ? 'overflow-hidden' : [color.bg, color.text],
+        // No logo yet: the ticker on a plain key. Colours here would read as
+        // an asset class, or as money moving.
+        showLogo ? 'overflow-hidden' : 'bg-key text-foreground',
         className,
       )}
     >
@@ -183,29 +159,54 @@ export function PairSymbol({
       </span>
     )
   }
-  return <PlainSymbol symbol={symbol} className={className} market={market} />
+  return (
+    <PlainSymbol
+      symbol={symbol}
+      label={assetClass === 'perp' ? perpTicker(symbol) : symbol}
+      className={className}
+      market={market}
+    />
+  )
 }
 
 /**
  * `BASE-QUOTE`, where the base may have arrived as a contract address.
  *
- * The split stays on the FIRST dash, which is what keeps a perp key reading
- * `BTC` + `-USDT-USDT`. A DEX key has exactly one dash, so the two rules
- * agree there and neither arm needs to know about the other.
+ * The split stays on the FIRST dash. A caller that knows it holds a perp gets
+ * `BTC-USDT` (`perpTicker`); one that does not keeps the whole key, because
+ * nothing beside it says the row is a contract.
  */
-function PlainSymbol({ symbol, className, market }: PairSymbolProps) {
-  const idx = symbol.indexOf('-')
-  const rawBase = idx === -1 ? symbol : symbol.slice(0, idx)
-  const quote = idx === -1 ? '' : symbol.slice(idx + 1)
+function PlainSymbol({
+  symbol,
+  label: text,
+  className,
+  market,
+}: PairSymbolProps & { label: string }) {
+  const idx = text.indexOf('-')
+  const rawBase = idx === -1 ? text : text.slice(0, idx)
+  const quote = idx === -1 ? '' : text.slice(idx + 1)
   // Called for every ticker in the terminal, so the guard is the address test:
   // a CEX base never reaches the store at all.
   const pinned = useDisplayTokenByAddress(
     isTokenAddress(rawBase) ? rawBase : undefined,
     market,
   )
+  const collection = useNftDirectoryEntry(
+    isTokenAddress(rawBase) ? market : undefined,
+    symbol,
+  )
   const { label, isAddress } = tokenTicker(rawBase, pinned)
+  // A collection is a contract too, and what it is called is its name.
+  if (collection)
+    return (
+      <span className={cn('truncate', className)} title={collection.name}>
+        {collection.name}
+      </span>
+    )
   // Only ever set for a token leg, and only when the caller asked for it.
-  const chain = isTokenAddress(rawBase) ? chainAbbr(market) : null
+  // `BONK-SOL` already says Solana, and a second SOL beside it reads as a typo.
+  const abbr = isTokenAddress(rawBase) ? chainAbbr(market) : null
+  const chain = abbr === quote ? null : abbr
 
   // `truncate` on both arms, `min-w-0` from the caller, and the full key in a
   // `title`: a DEX pair opened from a link carries the raw mint address as its
@@ -262,7 +263,7 @@ function OutcomeSymbol({
       <span className="truncate font-medium">{subject}</span>
       <span
         className={cn(
-          'shrink-0 font-mono text-[0.85em] uppercase',
+          'shrink-0 font-mono text-[0.85em]',
           side === 'yes' && 'text-up',
           side === 'no' && 'text-down',
           side === null && 'text-muted-foreground',
@@ -276,7 +277,6 @@ function OutcomeSymbol({
 
 type PairLogoProps = {
   base: string
-  quote: string
   assetClass?: string
   /** Chain of a token base leg, when the caller knows it. */
   market?: string
@@ -286,9 +286,12 @@ type PairLogoProps = {
   imageUrl?: string | null
 }
 
+/**
+ * The mark of a pair in a list: the thing being traded, on its own. What it is
+ * priced in is written in the pair beside it.
+ */
 export function PairLogo({
   base,
-  quote,
   assetClass,
   market,
   size = 'md',
@@ -309,24 +312,64 @@ export function PairLogo({
       />
     )
   }
-  return (
-    <div className={cn('relative inline-flex shrink-0', className)}>
-      <PairAvatar
-        base={base}
-        assetClass={assetClass}
+  // A collection has a picture of its own, and no quote to put over it.
+  if (assetClass === 'nft') {
+    return (
+      <CollectionAvatar
+        className={className}
+        contract={base}
         market={market}
         size={size}
       />
-      <PairAvatar
-        base={quote}
-        assetClass={assetClass}
-        size={size}
-        className={cn(
-          'absolute -bottom-0.5 -right-0.5 ring-2 ring-background',
-          OVERLAY_CLASSES[size],
-        )}
-      />
-    </div>
+    )
+  }
+  return (
+    <PairAvatar
+      base={base}
+      assetClass={assetClass}
+      className={className}
+      market={market}
+      size={size}
+    />
+  )
+}
+
+/** A collection's own picture, or the class mark until one is known. */
+export function CollectionAvatar({
+  contract,
+  market,
+  size = 'md',
+  className,
+}: {
+  contract: string
+  market?: string
+  size?: keyof typeof SIZE_CLASSES
+  className?: string
+}) {
+  const entry = useNftDirectoryEntry(market, contract)
+  const [failed, setFailed] = useState<string | null>(null)
+  const src = entry?.imageUrl
+  const show = src !== undefined && failed !== src
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pick',
+        SIZE_CLASSES[size],
+        !show && 'bg-asset-nft text-asset-nft-foreground [&>svg]:size-[55%]',
+        className,
+      )}
+    >
+      {show ? (
+        <img
+          alt=""
+          className="size-full object-cover"
+          onError={() => setFailed(src)}
+          src={src}
+        />
+      ) : (
+        <Gem aria-hidden strokeWidth={2} />
+      )}
+    </span>
   )
 }
 

@@ -5,6 +5,13 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, Loader2 } from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@pairlens/ui/components/ui/dropdown-menu'
 import { usePanePair } from '@pairlens/plugin-sdk'
 import type { OrderBookLevel } from '@/hooks/use-orderbook-stream'
 import type { BookMetric } from '@/hooks/use-orderbook-metric'
@@ -21,6 +28,7 @@ import {
   magnitudeIntensity,
   magnitudeTextColor,
 } from '@/components/terminal/magnitude-intensity'
+import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneTransition } from '@/components/layout/pane-transition'
 import { PaneDataUnavailable } from '@/components/layout/pane-data-unavailable'
@@ -39,7 +47,7 @@ import { useSwitchTransition } from '@/hooks/use-switch-transition'
 import { usePairUnavailable } from '@/stores/pair-availability-store'
 // Market data now comes through plugin-based connectors
 
-const ROW_HEIGHT = 18
+const ROW_HEIGHT = 19
 
 function formatSize(size: number): string {
   if (size >= 1_000_000) return `${(size / 1_000_000).toFixed(2)}M`
@@ -61,6 +69,19 @@ function formatValue(value: number): string {
 /** Shared with the mobile book so both shells print a notional the same way. */
 export function formatAmount(amount: number, metric: BookMetric): string {
   return metric === 'value' ? formatValue(amount) : formatSize(amount)
+}
+
+/** A spread is a distance, so it drops the zeros a price keeps. */
+export function formatSpread(spread: number, prediction: boolean): string {
+  if (prediction) return formatPredictionBookPrice(spread)
+  return Number(spread.toPrecision(4)).toLocaleString('en-US', {
+    maximumFractionDigits: 10,
+  })
+}
+
+/** Two figures say it at any depth: 0.4% on a thin pair, 0.0002% on BTC. */
+export function formatSpreadPercent(percent: number, language: string): string {
+  return `${percent.toLocaleString(language, { maximumSignificantDigits: 2 })}%`
 }
 
 function formatTickSize(tick: number): string {
@@ -264,12 +285,11 @@ const OrderBookRow = memo(
     const intensity = magnitudeIntensity(row.amount, amountReference)
 
     return (
-      <div className="relative grid grid-cols-3 gap-1 py-[1px] font-mono text-[11px] leading-[18px]">
+      <div className="relative grid grid-cols-3 gap-1 font-mono text-xs leading-[19px]">
         <div
-          className="absolute inset-0"
+          className="absolute inset-y-px -left-1 rounded-[4px]"
           style={{
-            width: `${depthPct}%`,
-            [side === 'bid' ? 'left' : 'right']: 0,
+            width: `calc(${depthPct}% + 8px)`,
             backgroundColor: magnitudeFillColor(
               side === 'bid' ? 'up' : 'down',
               intensity,
@@ -326,66 +346,41 @@ function TickSelector({
   isAuto: boolean
   onChange: (index: number | null) => void
 }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [open])
-
-  const label = isAuto ? `Auto` : formatTickSize(options[selectedIndex])
+  const { t } = useTranslation()
+  const steps = (tick: number) =>
+    t('terminal.orderbook.steps', { size: formatTickSize(tick) })
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-mono text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-      >
-        {label}
-        <ChevronDown className="size-2.5" />
-      </button>
-      {open && (
-        <div className="absolute right-0 top-full z-50 mt-0.5 max-h-48 overflow-y-auto rounded-md border bg-popover py-0.5 shadow-md">
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
           <button
-            onClick={() => {
-              onChange(null)
-              setOpen(false)
-            }}
-            className={cn(
-              'block w-full px-3 py-0.5 text-left text-[10px] font-mono hover:bg-accent',
-              isAuto ? 'text-foreground font-medium' : 'text-muted-foreground',
-            )}
-          >
-            Auto
-          </button>
-          <div className="my-0.5 border-t border-border/50" />
+            type="button"
+            className="flex cursor-pointer items-center gap-1 rounded-[6px] text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+          />
+        }
+      >
+        {steps(options[selectedIndex] ?? options[0])}
+        <ChevronDown className="size-3" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-36">
+        <DropdownMenuRadioGroup
+          value={isAuto ? 'auto' : String(selectedIndex)}
+          onValueChange={(value) =>
+            onChange(value === 'auto' ? null : Number(value))
+          }
+        >
+          <DropdownMenuRadioItem value="auto">
+            {t('terminal.orderbook.stepsAuto')}
+          </DropdownMenuRadioItem>
           {options.map((tick, i) => (
-            <button
-              key={tick}
-              onClick={() => {
-                onChange(i)
-                setOpen(false)
-              }}
-              className={cn(
-                'block w-full px-3 py-0.5 text-left text-[10px] font-mono hover:bg-accent',
-                !isAuto && i === selectedIndex
-                  ? 'text-foreground font-medium'
-                  : 'text-muted-foreground',
-              )}
-            >
-              {formatTickSize(tick)}
-            </button>
+            <DropdownMenuRadioItem key={tick} value={String(i)}>
+              <span className="tabular-nums">{steps(tick)}</span>
+            </DropdownMenuRadioItem>
           ))}
-        </div>
-      )}
-    </div>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -403,9 +398,12 @@ function TickSelector({
  */
 function MetricHeader({
   metric,
+  unit,
   onToggle,
 }: {
   metric: BookMetric
+  /** What the number counts: the coin for sizes, its money for values. */
+  unit: string | null
   onToggle: () => void
 }) {
   const { t } = useTranslation()
@@ -418,11 +416,12 @@ function MetricHeader({
       aria-label={both}
       aria-pressed={metric === 'value'}
       title={both}
-      className="-mx-1 justify-self-end rounded px-1 uppercase whitespace-nowrap transition-colors hover:bg-accent hover:text-foreground"
+      className="min-w-0 cursor-pointer justify-self-end truncate rounded-[6px] transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
     >
       {metric === 'value'
         ? t('terminal.columns.value')
         : t('terminal.columns.size')}
+      {unit && <span className="@max-[15rem]/pane:hidden">, {unit}</span>}
     </button>
   )
 }
@@ -450,7 +449,7 @@ function OrderbookPaneInner({
   orderbookData: OrderbookStreamValue
   pairKey: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const {
     orderbook,
     baseTickSize: serverBaseTickSize,
@@ -485,11 +484,11 @@ function OrderbookPaneInner({
   // phone all follow it, and it survives a reload.
   const [metric, setMetric] = useOrderbookMetric()
 
-  // Measured, not guessed: column header 21px, spread row 29px, buy/sell bar
-  // 29px, plus the venue footer's 21px on the panes that render one. Re-measure
-  // if any of those three change shape; over-reserving here silently costs the
-  // book a row.
-  const chromeHeight = venue.isDistinct ? 100 : 79
+  // Measured, not guessed: column header 21px, the mid price 30px, the balance
+  // line 9px, plus the venue footer's 22px on the panes that render one.
+  // Re-measure if any of those change shape; over-reserving here silently
+  // costs the book a row.
+  const chromeHeight = venue.isDistinct ? 82 : 60
 
   // Measure available height for rows (callback ref so it works after loading state)
   useEffect(() => {
@@ -601,14 +600,28 @@ function OrderbookPaneInner({
     [bids, asks],
   )
 
+  // From the book itself. A grouped row is rounded to its step, and a spread
+  // between two of them would be the step's size, not the market's.
+  const bestBid = book?.bids[0]?.price
+  const bestAsk = book?.asks[0]?.price
   const spread = useMemo(() => {
-    if (!bids.length || !asks.length) return null
-    const bestBid = bids[0].price
-    const bestAsk = asks[asks.length - 1].price
-    const spreadValue = bestAsk - bestBid
-    const spreadPct = bestBid > 0 ? (spreadValue / bestBid) * 100 : 0
-    return { value: spreadValue, pct: spreadPct }
-  }, [bids, asks])
+    if (bestBid == null || bestAsk == null) return null
+    const value = bestAsk - bestBid
+    return {
+      value,
+      percent: bestBid > 0 ? (value / bestBid) * 100 : 0,
+      mid: (bestBid + bestAsk) / 2,
+    }
+  }, [bestBid, bestAsk])
+
+  const formatPriceCell = predictionPrices
+    ? formatPredictionBookPrice
+    : formatBookPrice
+  const [base = '', quote = ''] = pairKey.split('-')
+  // A contract address or a question is not a unit anybody reads.
+  const leg = metric === 'value' ? quote : base
+  const unit =
+    !predictionPrices && leg.length > 0 && leg.length <= 8 ? leg : null
 
   // The venue answered and both sides are bare. Distinct from `!book`, which
   // is "no answer yet", and it has to be said rather than drawn: an empty grid
@@ -711,23 +724,29 @@ function OrderbookPaneInner({
       marketLabel={marketChanged ? venue.label : undefined}
       ref={setContainerEl}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between gap-1 pb-1">
-        <div
-          className={cn('grid flex-1 grid-cols-3 gap-1', PANE_COLUMN_HEADER)}
-        >
-          <span>{t('terminal.columns.price')}</span>
-          <MetricHeader metric={metric} onToggle={handleMetricToggle} />
-          <span className="text-right">{t('terminal.columns.total')}</span>
-        </div>
-        {tickOptions.length > 0 && (
+      {tickOptions.length > 0 && (
+        <PaneHeaderSlot>
           <TickSelector
             options={tickOptions}
             selectedIndex={effectiveTickIndex}
             isAuto={isAuto}
             onChange={handleTickChange}
           />
+        </PaneHeaderSlot>
+      )}
+      <div
+        className={cn(
+          'grid shrink-0 grid-cols-3 gap-1 pb-1',
+          PANE_COLUMN_HEADER,
         )}
+      >
+        <span>{t('terminal.columns.price')}</span>
+        <MetricHeader
+          metric={metric}
+          unit={unit}
+          onToggle={handleMetricToggle}
+        />
+        <span className="text-right">{t('terminal.columns.total')}</span>
       </div>
 
       {/* Nothing resting on either side. One sentence beats two blank halves. */}
@@ -761,19 +780,19 @@ function OrderbookPaneInner({
             )}
           </div>
 
-          {/* Spread indicator */}
+          {/* The price between the two halves, and how far apart they are. */}
           {spread && (
-            <div className="flex items-center justify-center gap-2 bg-muted/45 py-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[.11em] text-muted-foreground">
-                Spread
+            <div className="flex h-[30px] shrink-0 items-baseline gap-2 pt-1.5">
+              <span className="font-display text-[19px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                {formatPriceCell(spread.mid)}
               </span>
-              <span className="font-mono text-[12.5px] font-medium text-foreground">
-                {predictionPrices
-                  ? formatPredictionBookPrice(spread.value)
-                  : formatBookPrice(spread.value)}
-              </span>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                · {spread.pct.toFixed(3)}%
+              <span className="truncate text-xs text-muted-foreground">
+                {t('terminal.orderbook.spread', {
+                  spread: formatSpread(spread.value, predictionPrices),
+                })}
+                <span className="ml-1.5 tabular-nums">
+                  {formatSpreadPercent(spread.percent, i18n.language)}
+                </span>
               </span>
             </div>
           )}
@@ -838,13 +857,13 @@ function BookSideEmpty({
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-0.5 px-3 text-center">
-      <span className="font-mono text-[10.5px] uppercase tracking-[.11em] text-muted-foreground">
+      <span className="font-mono text-[11px] text-muted-foreground">
         {side === 'asks'
           ? t('terminal.orderbook.noAsks')
           : t('terminal.orderbook.noBids')}
       </span>
       {predictionPrices && (
-        <span className="text-[10.5px] leading-snug text-muted-foreground/70">
+        <span className="text-[11px] leading-snug text-muted-foreground">
           {side === 'asks'
             ? t('terminal.orderbook.noAsksPrediction')
             : t('terminal.orderbook.noBidsPrediction')}
@@ -871,22 +890,23 @@ const BuySellBar = memo(
     const buyPct = (totalBid / total) * 100
     const sellPct = (totalAsk / total) * 100
 
+    // One 3px line. The rows above already show the walls; this says which
+    // side they add up to, and the figures are there for whoever hovers.
     return (
-      <div className="pt-1.5">
-        <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
-          <span className="text-up">B {buyPct.toFixed(1)}%</span>
-          <span className="text-down">{sellPct.toFixed(1)}% S</span>
-        </div>
-        <div className="flex h-1.5 gap-px overflow-hidden rounded-full">
-          <div
-            className="rounded-l-full bg-up transition-[width] duration-300"
-            style={{ width: `${buyPct}%` }}
-          />
-          <div
-            className="rounded-r-full bg-down transition-[width] duration-300"
-            style={{ width: `${sellPct}%` }}
-          />
-        </div>
+      <div
+        className="mt-1.5 flex h-[3px] shrink-0 gap-px overflow-hidden rounded-full"
+        role="img"
+        aria-label={`${buyPct.toFixed(1)}% / ${sellPct.toFixed(1)}%`}
+        title={`${buyPct.toFixed(1)}% / ${sellPct.toFixed(1)}%`}
+      >
+        <div
+          className="bg-up transition-[width] duration-300"
+          style={{ width: `${buyPct}%` }}
+        />
+        <div
+          className="bg-down transition-[width] duration-300"
+          style={{ width: `${sellPct}%` }}
+        />
       </div>
     )
   },

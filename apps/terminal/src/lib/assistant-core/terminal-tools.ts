@@ -77,7 +77,7 @@ export function buildNavigationTools(deps: AssistantDeps) {
         const opened = path.includes('=') ? (target ?? null) : null
         deps.navigate(path)
         // The screen just changed under someone who was reading it. The
-        // frame glows so the change is attributable: it says the
+        // ground lights up so the change is attributable: it says the
         // assistant did this, rather than leaving the user to wonder
         // what they clicked. Pending, because the page being navigated
         // to has not mounted its own targets yet.
@@ -86,7 +86,7 @@ export function buildNavigationTools(deps: AssistantDeps) {
         return {
           navigatedTo: path,
           openedTarget: opened,
-          note: 'The user is now on this page, and the terminal frame is glowing to show it changed. Actions that page offers become available on your next turn, as do its highlight targets.',
+          note: 'The user is now on this page, and the page lit up in your colour to show you opened it. Name it in your reply as a link to #show/shell, for example [Bots](#show/shell). Actions that page offers become available on your next turn, as do its highlight targets.',
         }
       },
     }),
@@ -153,19 +153,19 @@ export function buildNavigationTools(deps: AssistantDeps) {
           assetClass: cls,
           venue: market,
           instrument: id,
-          note: 'The instrument is on screen. Its board mounts on your next turn, and so do the tools and context that come with it. Read get_screen then if you need what it is showing.',
+          note: 'The instrument is on screen, and the page lit up in your colour to show you opened it. Name it in your reply as a link to #show/shell. Its board mounts on your next turn, and so do the tools and context that come with it. Read get_screen then if you need what it is showing.',
         }
       },
     }),
 
     highlight_ui: tool({
       description:
-        'Put a glow on part of the terminal for a few seconds, to show the user WHERE something you just did landed. Use it right after acting somewhere they may not be looking: adding indicators to a chart, writing a script, opening a record. Say what you did in your reply as well; the glow points, it does not explain. Do not use it to decorate an answer that changed nothing, and do not point at the same thing twice in a row. Call get_screen if you are unsure what is on screen.',
+        'Light up part of the terminal for a few seconds, to show the user WHERE something you just did landed. Use it right after acting somewhere they may not be looking: adding indicators to a chart, writing a script, opening a record. Then say what you did, and in that sentence write the name of the place as a link to #show/ and its id, for example "It is under the candles on your [chart](#show/pane:chart)". It lights up as the user reads that word, and pressing the word shows it again. Do not use it to decorate an answer that changed nothing, and do not point at the same thing twice in a row. Call get_screen if you are unsure what is on screen.',
       inputSchema: z.object({
         target: z
           .string()
           .describe(
-            'Id of the thing to glow. Use the exact id from the list this tool returns when it fails, from get_screen, or a pane id like "pane:chart". "shell" is the whole terminal frame and is always available.',
+            'Id of the thing to light up. Use the exact id from the list this tool returns when it fails, from get_screen, or a pane id like "pane:chart". "shell" is the whole terminal and is always available.',
           ),
       }),
       execute: ({ target }) => {
@@ -175,13 +175,13 @@ export function buildNavigationTools(deps: AssistantDeps) {
         // at an editor that did not exist when the run started. An enum
         // frozen at turn start would reject exactly the call that
         // matters most.
-        const landed = useAiSpotlightStore.getState().highlight(target)
+        const landed = useAiSpotlightStore.getState().point(target)
         track('assistant_highlighted', { target, landed })
 
         if (!landed) {
           const available = listSpotlightTargets()
           return {
-            error: `Nothing called '${target}' is on screen, so nothing was highlighted.`,
+            error: `Nothing called '${target}' is on screen, so nothing was lit up.`,
             availableTargets: available.map((entry) => ({
               id: entry.id,
               name: entry.label,
@@ -195,7 +195,7 @@ export function buildNavigationTools(deps: AssistantDeps) {
 
         return {
           highlighted: target,
-          note: 'The user can see it glowing. Tell them what changed there.',
+          note: `It lights up when your reply names it. Tell the user what changed there, and write the name of the place as a link: [its name](#show/${target}).`,
         }
       },
     }),
@@ -295,6 +295,7 @@ export function buildResearchTools(deps: AssistantDeps) {
               signals,
             },
             pluginManager: deps.pluginManager,
+            ai: deps.ai,
             abortSignal,
           })
 

@@ -1,15 +1,17 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useMemo } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from 'next-themes'
 
 import { parseInstrumentRef } from '@pairlens/shared/market-ref'
 import { rankItems } from './fuzzy'
 import { buildMarketResults } from './market-results'
+import { useSourceNames } from './search-sources'
 import type { MarketResults } from './market-results'
 import type {
   ActionResult,
+  IndicatorResult,
   NotificationResult,
   OmniSearchCategory,
   OmniSearchResult,
@@ -23,16 +25,18 @@ import type {
 } from './omni-search-types'
 import type { InstrumentRef } from '@pairlens/shared/market-ref'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
+import type { SearchSource } from '@/hooks/use-instrument-search'
 import {
   instrumentToPairEntry,
   pairEntryForRef,
 } from '@/components/pair-picker/pair-picker-data'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useInstrumentSearch } from '@/hooks/use-instrument-search'
-import { useKeybindingLabel } from '@/hooks/use-keybindings'
+import { useKeybindingLabels } from '@/hooks/use-keybindings'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useThemePluginContext } from '@/hooks/use-theme-plugin'
+import { HOUSE_THEME_COLORS } from '@/lib/theme/house-theme'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { toggleFullscreen } from '@/lib/fullscreen'
@@ -57,26 +61,32 @@ import {
   pluginDescription,
   pluginTitle,
 } from '@/lib/plugin-text'
+import { useChartService } from '@/hooks/use-chart-service'
+import {
+  INDICATOR_CATALOG,
+  buildCustomCatalogEntries,
+  entryLabel,
+  getCustomIndicatorsVersion,
+  subscribeToCustomIndicators,
+} from '@/lib/indicators/indicator-catalog'
 
 const MAX_PAIRS_IN_ALL = 8
 const MAX_MARKETS_IN_ALL = 5
 const MAX_ACTIONS_IN_ALL = 6
-
-/** VS Code-style query prefixes that scope the search to one category. */
-const PREFIX_CATEGORY: Record<string, OmniSearchCategory> = {
-  '>': 'actions',
-  '#': 'pairs',
-  '@': 'panes',
-}
+const MAX_INDICATORS_IN_ALL = 5
+/** What one chain or venue may add to the "All" list. */
+const MAX_PER_SOURCE_IN_ALL = 6
 
 type ScoredCategory<T> = { items: Array<T>; topScore: number }
 
 type UseOmniSearchResultsReturn = {
   groups: Array<ResultGroup>
   categoryCounts: Record<OmniSearchCategory, number>
-  isLoading: boolean
-  /** Category forced by a query prefix (>, #, @), or null. */
-  prefixCategory: OmniSearchCategory | null
+  /** Everyone asked beyond this device, in the order they are listed. */
+  sources: Array<SearchSource>
+  retryFailed: () => void
+  /** The pair rows are what this device knew before anyone was asked. */
+  isPairSearch: boolean
 }
 
 export function useOmniSearchResults(
@@ -97,29 +107,25 @@ export function useOmniSearchResults(
   const openSettings = useSettingsDialogStore((s) => s.open)
   const { availableThemes, activeThemeId, selectTheme } =
     useThemePluginContext()
-  // Read live rather than hardcoded: rebind the assistant in Keyboard
-  // settings and the palette row relabels itself.
-  const assistantShortcut = useKeybindingLabel('general.toggleAssistant')
+  // Read live rather than hardcoded: rebind a chord in Keyboard settings and
+  // its row relabels itself.
+  const shortcutOf = useKeybindingLabels()
 
-  // ── Query parsing ───────────────────────────────────────────────────
-  // A leading prefix character scopes the search to one category.
-  const trimmed = query.trim()
-  const prefixCategory = PREFIX_CATEGORY[trimmed[0]] ?? null
-  // Query used for fuzzy matching — spaces preserved, prefix stripped.
-  const q = (prefixCategory ? trimmed.slice(1) : trimmed).trim().toLowerCase()
-  const effectiveCategory = prefixCategory ?? activeCategory
+  const q = query.trim().toLowerCase()
 
   // Pair-flavored query: separators normalized so "btc usdt" → "btc-usdt".
   const pairQ = q.replace(/[\s/]+/g, '-')
   const pairSearchEnabled =
-    effectiveCategory === 'all' || effectiveCategory === 'pairs'
+    activeCategory === 'all' || activeCategory === 'pairs'
 
   // Pair search (server-backed, 2+ chars)
   const { items: instruments } = useMarketInstruments()
   const {
     data: searchResults,
     isSearchActive,
-    isLoading,
+    localCount,
+    sources,
+    retryFailed,
   } = useInstrumentSearch(pairSearchEnabled ? q : '')
   // The shared store: entries are refs, so a token here keeps its address.
   const [recentPairs] = useRecentPairs()
@@ -180,7 +186,10 @@ export function useOmniSearchResults(
 
     // Server search (2+ chars)
     if (isSearchActive && searchResults) {
+      // Only what this device knew. What the chains and venues find later is
+      // listed below, under whoever found it, so nothing here ever moves.
       const items = searchResults
+        .slice(0, localCount)
         .map(instrumentToPairEntry)
         .sort((a, b) => {
           const af = allSymbolsSet.has(a.symbol) ? 0 : 1
@@ -225,11 +234,29 @@ export function useOmniSearchResults(
     pairQ,
     isSearchActive,
     searchResults,
+    localCount,
     allPairs,
     pairsBySymbol,
     recentPairs,
     allSymbolsSet,
+    watchedRefs,
   ])
+
+  const laterResults = useMemo(
+    () =>
+      sources.map((source) => ({
+        id: source.id,
+        items: source.items.map((instrument): PairResult => {
+          const pair = instrumentToPairEntry(instrument)
+          return {
+            type: 'pair',
+            pair,
+            isWatched: isEntryWatched(pair, watchedRefs),
+          }
+        }),
+      })),
+    [sources, watchedRefs],
+  )
 
   // ── Markets (venues) ──────────────────────────────────────────────
   // Sourced from the active connector plugins, so the list follows whatever
@@ -256,6 +283,8 @@ export function useOmniSearchResults(
         type: 'page',
         id: 'discovery',
         name: t('discovery.title'),
+        description: t('search.pages.discovery'),
+        shortcut: shortcutOf('navigation.pairs'),
         icon: 'Home',
         path: '/',
         keywords: ['home', 'discovery', 'discover', 'markets', 'overview'],
@@ -264,6 +293,8 @@ export function useOmniSearchResults(
         type: 'page',
         id: 'plugins',
         name: t('nav.plugins'),
+        description: t('search.pages.plugins'),
+        shortcut: shortcutOf('navigation.plugins'),
         icon: 'Blocks',
         path: '/plugins',
         keywords: ['extensions', 'connectors', 'marketplace', 'store'],
@@ -272,6 +303,8 @@ export function useOmniSearchResults(
         type: 'page',
         id: 'accounts',
         name: t('nav.accounts'),
+        description: t('search.pages.accounts'),
+        shortcut: shortcutOf('navigation.accounts'),
         icon: 'Wallet',
         path: '/accounts',
         keywords: ['portfolio', 'wallet', 'balances', 'exchange', 'keys'],
@@ -280,14 +313,28 @@ export function useOmniSearchResults(
         type: 'page',
         id: 'workflows',
         name: t('nav.workflows'),
+        description: t('search.pages.workflows'),
+        shortcut: shortcutOf('navigation.workflows'),
         icon: 'Waypoints',
         path: '/workflows',
         keywords: ['automation', 'rules'],
       },
       {
         type: 'page',
+        id: 'indicators',
+        name: t('nav.indicators'),
+        description: t('search.pages.indicators'),
+        shortcut: shortcutOf('navigation.indicators'),
+        icon: 'SquareFunction',
+        path: '/indicators',
+        keywords: ['python', 'script', 'pine', 'strategy', 'backtest'],
+      },
+      {
+        type: 'page',
         id: 'bots',
         name: t('nav.bots'),
+        description: t('search.pages.bots'),
+        shortcut: shortcutOf('navigation.bots'),
         icon: 'Bot',
         path: '/bots',
         keywords: ['bots', 'automation', 'strategy', 'trading', 'algo'],
@@ -296,6 +343,8 @@ export function useOmniSearchResults(
         type: 'page',
         id: 'notifications',
         name: t('nav.notifications'),
+        description: t('search.pages.notifications'),
+        shortcut: shortcutOf('navigation.notifications'),
         icon: 'Bell',
         path: '/notifications',
         keywords: ['alerts', 'alarms'],
@@ -304,6 +353,8 @@ export function useOmniSearchResults(
         type: 'page',
         id: 'workspace-store',
         name: t('nav.workspaceStore'),
+        description: t('search.pages.workspaceStore'),
+        shortcut: shortcutOf('navigation.workspaceStore'),
         icon: 'Store',
         path: '/workspace-store',
         keywords: ['templates', 'gallery', 'layouts'],
@@ -321,7 +372,7 @@ export function useOmniSearchResults(
       })),
       topScore: ranked[0]?.score ?? 0,
     }
-  }, [q, t])
+  }, [q, shortcutOf, t])
 
   // ── Workspaces ────────────────────────────────────────────────────
 
@@ -332,6 +383,7 @@ export function useOmniSearchResults(
       name: ws.name,
       description: ws.description,
       icon: ws.icon,
+      layout: ws.defaultLayout,
     }))
     if (!q) return { items, topScore: 0 }
     const ranked = rankItems(q, items, {
@@ -404,9 +456,13 @@ export function useOmniSearchResults(
       .map(([key, def]) => ({
         type: 'pane' as const,
         paneType: key,
-        label: t(def.labelKey),
+        label: localizedText(def.label) ?? t(def.labelKey),
+        description: def.descriptionKey
+          ? t(def.descriptionKey)
+          : localizedText(def.description),
         icon: def.icon,
         category: def.category,
+        preview: def.preview,
       }))
     if (!q) return { items, topScore: 0 }
     const ranked = rankItems(q, items, {
@@ -423,6 +479,43 @@ export function useOmniSearchResults(
     }
   }, [paneDefinitions, q, t])
 
+  // ── Indicators ──────────────────────────────────────────────────────────
+  // For the chart on screen, so only where there is one.
+
+  const chart = useChartService()
+  const customIndicators = useSyncExternalStore(
+    subscribeToCustomIndicators,
+    getCustomIndicatorsVersion,
+    getCustomIndicatorsVersion,
+  )
+  const indicatorResults = useMemo<ScoredCategory<IndicatorResult>>(() => {
+    if (!chart) return { items: [], topScore: 0 }
+    const items = [...buildCustomCatalogEntries(), ...INDICATOR_CATALOG].map(
+      (entry): IndicatorResult => ({
+        type: 'indicator',
+        indicatorType: entry.type,
+        name: entryLabel(entry, t),
+        group: t(entry.categoryKey),
+        separate: entry.pane === 'separate',
+        // `BollingerBands` is found by "bollinger bands" too.
+        keywords: [entry.type.replace(/([a-z])([A-Z])/g, '$1 $2'), 'indicator'],
+      }),
+    )
+    if (!q) return { items, topScore: 0 }
+    const ranked = rankItems(q, items, {
+      primary: (i) => i.name,
+      secondary: (i) => i.group,
+      keywords: (i) => i.keywords,
+    })
+    return {
+      items: ranked.map(({ item, ranges }) => ({
+        ...item,
+        matchRanges: ranges,
+      })),
+      topScore: ranked[0]?.score ?? 0,
+    }
+  }, [chart, customIndicators, q, t])
+
   // ── Plugins ───────────────────────────────────────────────────────
 
   const pluginResults = useMemo<ScoredCategory<PluginResult>>(() => {
@@ -433,7 +526,7 @@ export function useOmniSearchResults(
       // Searched as well as shown — a German user types German.
       name: pluginTitle(p.manifest),
       description: pluginDescription(p.manifest),
-      icon: undefined,
+      themeColors: p.manifest.theme?.previewColors,
       enabled: p.status === 'active',
     }))
     if (!q) return { items, topScore: 0 }
@@ -465,7 +558,7 @@ export function useOmniSearchResults(
         id: 'open-assistant',
         label: t('assistantDock.open'),
         icon: 'Sparkles',
-        shortcut: assistantShortcut,
+        shortcut: shortcutOf('general.toggleAssistant'),
         keywords: ['ai', 'assistant', 'copilot', 'chat', 'ask', 'agent'],
         execute: () => openAssistantFrom('palette'),
       },
@@ -484,6 +577,7 @@ export function useOmniSearchResults(
         id: 'open-settings',
         label: t('search.actions.openSettings'),
         icon: 'Settings2',
+        shortcut: shortcutOf('general.settings'),
         keywords: ['preferences', 'options', 'config'],
         execute: openSettings,
       },
@@ -491,7 +585,9 @@ export function useOmniSearchResults(
         type: 'action',
         id: 'new-window',
         label: t('search.actions.newWindow'),
+        description: t('search.actionHints.newWindow'),
         icon: 'AppWindow',
+        shortcut: isStandalone ? shortcutOf('general.newWindow') : '',
         keywords: ['duplicate', 'window', 'tab'],
         // Duplicate the current view into a new window (browser-tab style)
         execute: () =>
@@ -503,6 +599,7 @@ export function useOmniSearchResults(
         type: 'action',
         id: 'reload-window',
         label: t('search.actions.reload'),
+        description: t('search.actionHints.reload'),
         icon: 'RefreshCw',
         keywords: ['refresh', 'restart'],
         execute: () => window.location.reload(),
@@ -514,6 +611,7 @@ export function useOmniSearchResults(
         type: 'action',
         id: 'check-updates',
         label: t('updater.checkNow'),
+        description: t('search.actionHints.checkUpdates'),
         icon: 'CloudDownload',
         keywords: ['update', 'updates', 'upgrade', 'version', 'latest'],
         execute: () => void manualUpdateCheck(),
@@ -527,6 +625,7 @@ export function useOmniSearchResults(
               id: 'toggle-fullscreen',
               label: t('search.actions.fullscreen'),
               icon: 'Maximize',
+              shortcut: shortcutOf('general.toggleFullscreen'),
               keywords: ['full screen', 'maximize', 'focus', 'zen'],
               execute: () => void toggleFullscreen(),
             } satisfies ActionResult,
@@ -535,6 +634,7 @@ export function useOmniSearchResults(
         type: 'action',
         id: 'new-workspace',
         label: t('nav.newWorkspace'),
+        description: t('search.actionHints.newWorkspace'),
         icon: 'SquarePlus',
         keywords: ['create workspace', 'add workspace', 'layout'],
         execute: () => useCreateWorkspaceDialogStore.getState().open(),
@@ -547,6 +647,7 @@ export function useOmniSearchResults(
         id: 'lock-terminal',
         label: t('menu.lockTerminal'),
         icon: 'Lock',
+        shortcut: shortcutOf('general.lockTerminal'),
         keywords: ['lock', 'screen', 'password', 'away', 'afk'],
         execute: () => {
           if (getLockConfig().enabled) lockNow('manual')
@@ -560,6 +661,7 @@ export function useOmniSearchResults(
         type: 'action',
         id: 'hard-lock',
         label: t('search.actions.hardLock'),
+        description: t('search.actionHints.hardLock'),
         icon: 'ShieldOff',
         keywords: ['lock', 'seal', 'vault', 'stop bots', 'panic'],
         execute: () => openSettings('security'),
@@ -706,6 +808,7 @@ export function useOmniSearchResults(
         label: t('search.actions.settingsSection', {
           name: t(section.nameKey),
         }),
+        description: t('search.actionHints.settings'),
         icon: section.icon,
         keywords: ['settings', 'preferences', ...section.keywords],
         execute: () => openSettings(section.id),
@@ -717,6 +820,7 @@ export function useOmniSearchResults(
         type: 'action',
         id: 'sign-out',
         label: t('search.actions.signOut'),
+        description: t('search.actionHints.signOut'),
         icon: 'LogOut',
         keywords: ['logout', 'log out'],
         execute: () => void authClient.signOut(),
@@ -725,14 +829,15 @@ export function useOmniSearchResults(
 
     // Theme switching actions
     if (availableThemes.length > 0) {
-      // "Reset to default" action when a theme is active
+      // The look the terminal has with no theme on, when one is.
       if (activeThemeId) {
         items.push({
           type: 'action',
           id: 'theme-reset',
-          label: t('search.actions.resetTheme'),
+          label: t('search.actions.switchTheme', { name: 'Pairlens' }),
           icon: 'Palette',
-          keywords: ['theme', 'default'],
+          theme: { id: null, name: 'Pairlens', colors: HOUSE_THEME_COLORS },
+          keywords: ['theme', 'default', 'reset', 'original'],
           execute: () => selectTheme(null),
         })
       }
@@ -744,6 +849,11 @@ export function useOmniSearchResults(
           id: `theme-${theme.id}`,
           label: t('search.actions.switchTheme', { name: theme.name }),
           icon: 'Palette',
+          theme: {
+            id: theme.id,
+            name: theme.name,
+            colors: theme.manifest.theme?.previewColors,
+          },
           keywords: ['theme', 'skin'],
           execute: () => selectTheme(theme.id),
         })
@@ -759,7 +869,7 @@ export function useOmniSearchResults(
     availableThemes,
     activeThemeId,
     selectTheme,
-    assistantShortcut,
+    shortcutOf,
     t,
   ])
 
@@ -823,15 +933,19 @@ export function useOmniSearchResults(
 
   // ── Build groups ──────────────────────────────────────────────────
 
+  const sourceName = useSourceNames()
   const { groups, categoryCounts } = useMemo(() => {
     const counts: Record<OmniSearchCategory, number> = {
       all: 0,
-      pairs: pairResults.items.length,
+      pairs:
+        pairResults.items.length +
+        laterResults.reduce((sum, source) => sum + source.items.length, 0),
       markets: marketResults.items.length,
       pages: pageResults.items.length,
       workspaces: workspaceResults.items.length,
       workflows: workflowResults.items.length,
       notifications: notificationResults.items.length,
+      indicators: indicatorResults.items.length,
       panes: paneResults.items.length,
       plugins: pluginResults.items.length,
       actions: allActionResults.items.length,
@@ -843,12 +957,25 @@ export function useOmniSearchResults(
       counts.workspaces +
       counts.workflows +
       counts.notifications +
+      counts.indicators +
       counts.panes +
       counts.plugins +
       counts.actions
 
+    // What came from beyond this device, under whoever found it, and always
+    // last: a row that is already there never moves for one that is not.
+    const laterGroups = (limit: number): Array<ResultGroup> =>
+      laterResults
+        .filter((source) => source.items.length > 0)
+        .map((source) => ({
+          category: 'pairs' as const,
+          label: t('search.onSource', { name: sourceName(source.id) }),
+          source: source.id,
+          results: source.items.slice(0, limit),
+        }))
+
     const buildGroups = (): Array<ResultGroup> => {
-      if (effectiveCategory !== 'all') {
+      if (activeCategory !== 'all') {
         const categoryMap: Record<
           Exclude<OmniSearchCategory, 'all'>,
           { label: string; results: Array<OmniSearchResult> }
@@ -877,6 +1004,10 @@ export function useOmniSearchResults(
             label: t('search.categories.notifications'),
             results: notificationResults.items,
           },
+          indicators: {
+            label: t('search.categories.indicators'),
+            results: indicatorResults.items,
+          },
           panes: {
             label: t('search.categories.panes'),
             results: paneResults.items,
@@ -890,16 +1021,20 @@ export function useOmniSearchResults(
             results: allActionResults.items,
           },
         }
-        const entry = categoryMap[effectiveCategory]
-        return entry.results.length > 0
-          ? [
-              {
-                category: effectiveCategory,
-                label: entry.label,
-                results: entry.results,
-              },
-            ]
-          : []
+        const entry = categoryMap[activeCategory]
+        const own: Array<ResultGroup> =
+          entry.results.length > 0
+            ? [
+                {
+                  category: activeCategory,
+                  label: entry.label,
+                  results: entry.results,
+                },
+              ]
+            : []
+        return activeCategory === 'pairs'
+          ? [...own, ...laterGroups(Infinity)]
+          : own
       }
 
       // "All" tab — pairs first, remaining groups ranked by best match.
@@ -913,6 +1048,7 @@ export function useOmniSearchResults(
               category: 'markets',
               label: t('search.categories.markets'),
               results: marketResults.items.slice(0, MAX_MARKETS_IN_ALL),
+              total: marketResults.items.length,
             }
           : null
 
@@ -929,6 +1065,7 @@ export function useOmniSearchResults(
               ? t('search.topMarkets')
               : t('search.recentAndWatched'),
           results: pairResults.items.slice(0, MAX_PAIRS_IN_ALL),
+          total: q ? pairResults.items.length : undefined,
         })
       }
 
@@ -960,6 +1097,7 @@ export function useOmniSearchResults(
           category: 'workflows',
           label: t('search.categories.workflows'),
           results: workflowResults.items.slice(0, 4),
+          total: workflowResults.items.length,
           topScore: workflowResults.topScore,
         })
       }
@@ -968,7 +1106,17 @@ export function useOmniSearchResults(
           category: 'notifications',
           label: t('search.categories.notifications'),
           results: notificationResults.items.slice(0, 4),
+          total: notificationResults.items.length,
           topScore: notificationResults.topScore,
+        })
+      }
+      if (indicatorResults.items.length > 0 && q) {
+        candidates.push({
+          category: 'indicators',
+          label: t('search.categories.indicators'),
+          results: indicatorResults.items.slice(0, MAX_INDICATORS_IN_ALL),
+          total: indicatorResults.items.length,
+          topScore: indicatorResults.topScore,
         })
       }
       if (paneResults.items.length > 0 && q) {
@@ -977,6 +1125,7 @@ export function useOmniSearchResults(
           category: 'panes',
           label: t('search.categories.panes'),
           results: paneResults.items.slice(0, 6),
+          total: paneResults.items.length,
           topScore: paneResults.topScore,
         })
       }
@@ -986,6 +1135,7 @@ export function useOmniSearchResults(
           category: 'plugins',
           label: t('search.categories.plugins'),
           results: pluginResults.items.slice(0, 4),
+          total: pluginResults.items.length,
           topScore: pluginResults.topScore,
         })
       }
@@ -994,6 +1144,7 @@ export function useOmniSearchResults(
           category: 'actions',
           label: t('search.categories.actions'),
           results: allActionResults.items.slice(0, MAX_ACTIONS_IN_ALL),
+          total: allActionResults.items.length,
           topScore: allActionResults.topScore,
         })
       }
@@ -1001,20 +1152,14 @@ export function useOmniSearchResults(
       // While searching, surface the strongest-matching group first.
       if (q) candidates.sort((a, b) => b.topScore - a.topScore)
 
-      for (const c of candidates) {
-        result.push({
-          category: c.category,
-          label: c.label,
-          results: c.results,
-        })
-      }
+      for (const { topScore: _, ...group } of candidates) result.push(group)
 
-      return result
+      return [...result, ...laterGroups(MAX_PER_SOURCE_IN_ALL)]
     }
 
     return { groups: buildGroups(), categoryCounts: counts }
   }, [
-    effectiveCategory,
+    activeCategory,
     q,
     pairResults,
     marketResults,
@@ -1022,11 +1167,20 @@ export function useOmniSearchResults(
     workspaceResults,
     workflowResults,
     notificationResults,
+    indicatorResults,
     paneResults,
     pluginResults,
     allActionResults,
+    laterResults,
+    sourceName,
     t,
   ])
 
-  return { groups, categoryCounts, isLoading, prefixCategory }
+  return {
+    groups,
+    categoryCounts,
+    sources,
+    retryFailed,
+    isPairSearch: isSearchActive && pairSearchEnabled,
+  }
 }

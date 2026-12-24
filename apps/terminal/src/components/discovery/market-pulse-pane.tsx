@@ -13,7 +13,7 @@
  * and a headline that re-renders at socket rate would put five setState
  * origins above a table of six hundred rows.
  */
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { Activity } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,25 +26,39 @@ import {
 import { usePluginFetch, usePluginQuery } from '@pairlens/plugin-sdk'
 import type { FearGreedResponse } from '@pairlens/shared/instrument-types'
 
+import type { MarketPulse } from '@/lib/spot-market-stats'
 import {
   useTopCoinsSnapshot,
   useTopCoinsSnapshotState,
 } from '@/hooks/use-top-coins-snapshot'
 import { useBulkTickerQuotes } from '@/hooks/use-bulk-ticker-quotes'
-import { summarizeMarket, summarizePairBreadth } from '@/lib/spot-market-stats'
+import {
+  breadthCells,
+  summarizeMarket,
+  summarizePairBreadth,
+} from '@/lib/spot-market-stats'
+import { LayoutContext } from '@/lib/layout/context'
+import { classificationKey } from '@/lib/fear-greed'
+import { hasPaneType } from '@/lib/layout/reducer'
 import { formatCompactUsd } from '@/lib/format-price'
 import { fetchFearGreedWithFallback } from '@/lib/public-market-data'
+import {
+  Caption,
+  Figure,
+  LeadNumber,
+  SplitBar,
+  TrackBar,
+} from '@/components/panes/figures'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
+import { formatMove, moveClass } from '@/lib/format-move'
 
-/**
- * Five across on the board's own width, folding to two on a docked rail.
- *
- * Ruled in both directions until the board stopped drawing lines. The gap is
- * what separates the tiles now: each one already leads with its own label, and
- * five figures behind a grid of rules was the strip reading as a table.
- */
-const TILE_GRID =
-  'grid h-full grid-cols-2 gap-x-5 gap-y-1 @min-[30rem]/pane:grid-cols-3 @min-[44rem]/pane:grid-cols-5'
+type Breadth = {
+  advancing: number
+  declining: number
+  total: number
+  /** Counted over listed pairs, rather than over the snapshot's coins. */
+  onPairs: boolean
+}
 
 export function MarketPulsePane() {
   const { t } = useTranslation()
@@ -56,7 +70,20 @@ export function MarketPulsePane() {
   const quotes = useBulkTickerQuotes()
 
   const pulse = useMemo(() => summarizeMarket(coins.values()), [coins])
-  const breadth = useMemo(() => summarizePairBreadth(quotes.values()), [quotes])
+  const breadth = useMemo((): Breadth => {
+    const pairs = summarizePairBreadth(quotes.values())
+    // No venue has answered yet (a fresh profile, every connector still
+    // handshaking): the snapshot's own breadth is the honest stand-in rather
+    // than a tile reading "0 up 0 down".
+    return pairs.total > 0
+      ? { ...pairs, onPairs: true }
+      : {
+          advancing: pulse.advancing,
+          declining: pulse.declining,
+          total: pulse.breadthCount,
+          onPairs: false,
+        }
+  }, [quotes, pulse])
 
   if (state === 'unavailable') {
     return (
@@ -69,90 +96,214 @@ export function MarketPulsePane() {
   }
 
   const loading = state === 'loading'
-  // No venue has answered yet (a fresh profile, every connector still
-  // handshaking): the snapshot's own breadth is the honest stand-in rather
-  // than a tile reading "0 up 0 down".
-  const onPairs = breadth.total > 0
-  const advancing = onPairs ? breadth.advancing : pulse.advancing
-  const declining = onPairs ? breadth.declining : pulse.declining
-  const breadthTotal = onPairs ? breadth.total : pulse.breadthCount
+
+  // Two shapes of one panel. In a column it is a page to read: the size of the
+  // market fills the width and the rest explains it. Across the top of a board
+  // it is a strip of five equal figures.
+  return (
+    <>
+      <PulseColumn pulse={pulse} breadth={breadth} loading={loading} />
+      <PulseStrip pulse={pulse} breadth={breadth} loading={loading} />
+    </>
+  )
+}
+
+type PulseProps = { pulse: MarketPulse; breadth: Breadth; loading: boolean }
+
+function PulseColumn({ pulse, breadth, loading }: PulseProps) {
+  const { t } = useTranslation()
+  // The board next to a Fear and Greed panel already says it, larger.
+  const layout = useContext(LayoutContext)?.layout
+  const hasFearGreedPane = !!layout && hasPaneType(layout, 'fear-greed')
+
+  if (loading) {
+    return (
+      <div className="space-y-4 overflow-hidden pt-4 @min-[30rem]/pane:hidden">
+        <div className="h-16 w-3/4 animate-pulse rounded-chip bg-well" />
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-6 animate-pulse rounded-pick bg-well" />
+        ))}
+      </div>
+    )
+  }
 
   return (
-    <div className={cn(TILE_GRID, 'overflow-hidden')}>
+    <div className="h-full overflow-y-auto pt-3 @min-[30rem]/pane:hidden">
+      <LeadNumber>{formatCompactUsd(pulse.totalCap)}</LeadNumber>
+      <p className="mt-2 flex items-baseline gap-[7px]">
+        {pulse.capChange24hPct !== null && (
+          <Figure className={moveClass(pulse.capChange24hPct)}>
+            {formatMove(pulse.capChange24hPct)}
+          </Figure>
+        )}
+        <Caption>{t('marketPulse.totalCap24h')}</Caption>
+      </p>
+
+      <div className="mt-4 grid grid-cols-2 gap-3.5">
+        <div className="min-w-0">
+          <Caption className="block truncate">
+            {t('marketPulse.volume24h')}
+          </Caption>
+          <Figure className="mt-1 block">
+            {formatCompactUsd(pulse.totalVolume24h)}
+          </Figure>
+          {turnoverPct(pulse) !== null && (
+            <>
+              <TrackBar
+                percent={turnoverPct(pulse) ?? 0}
+                className="mt-2 mb-1.5"
+              />
+              <Caption className="block">
+                {t('marketPulse.turnover', {
+                  pct: turnoverPct(pulse)?.toFixed(1),
+                })}
+              </Caption>
+            </>
+          )}
+        </div>
+        <div className="min-w-0">
+          <Caption className="block truncate">
+            {t('marketPulse.dominance')}
+          </Caption>
+          <Figure className="mt-1 block">{dominance(pulse)}</Figure>
+          {pulse.btcDominancePct !== null && (
+            <>
+              <TrackBar
+                percent={pulse.btcDominancePct}
+                fill="bg-field-gold"
+                className="mt-2 mb-1.5"
+              />
+              <Caption className="block">{t('marketPulse.ofTotalCap')}</Caption>
+            </>
+          )}
+        </div>
+      </div>
+
+      <p className="mt-5 flex items-baseline justify-between gap-2 text-[13.5px] font-semibold">
+        {t('marketPulse.breadthTitle')}
+        <Caption className="font-normal">{breadthOf(t, breadth)}</Caption>
+      </p>
+      {/* Above the squares: a short panel cuts what comes last, and the squares
+          say the same thing. */}
+      <p className="mt-1 flex justify-between">
+        <span className="flex items-baseline gap-1.5">
+          <Figure className="text-up">{breadth.advancing}</Figure>
+          <Caption>{t('marketPulse.up')}</Caption>
+        </span>
+        <span className="flex items-baseline gap-1.5">
+          <Caption>{t('marketPulse.down')}</Caption>
+          <Figure className="text-down">{breadth.declining}</Figure>
+        </span>
+      </p>
+      <BreadthWaffle breadth={breadth} />
+
+      {!hasFearGreedPane && (
+        <div className="mt-5">
+          <FearGreedTile />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The market as a hundred squares: every one is a hundredth of the pairs.
+ *
+ * A bar says "about half"; squares can be counted, and the grey ones in the
+ * middle are the pairs that did not move, which a two-sided bar has to hide.
+ */
+function BreadthWaffle({ breadth }: { breadth: Breadth }) {
+  const { t } = useTranslation()
+  const cells = breadthCells(breadth)
+  if (!cells) return null
+  return (
+    <div
+      role="img"
+      aria-label={t('marketPulse.breadthLabel', {
+        up: breadth.advancing,
+        down: breadth.declining,
+      })}
+      className="mt-2 mb-2 grid grid-cols-20 gap-[3px]"
+    >
+      {Array.from({ length: 100 }, (_, i) => (
+        <i
+          key={i}
+          className={cn(
+            'aspect-square rounded-[3px]',
+            i < cells.up
+              ? 'bg-up'
+              : i < 100 - cells.down
+                ? 'bg-raised'
+                : 'bg-down',
+          )}
+        />
+      ))}
+    </div>
+  )
+}
+
+function PulseStrip({ pulse, breadth, loading }: PulseProps) {
+  const { t } = useTranslation()
+  return (
+    <div className="hidden h-full grid-cols-3 content-center gap-x-6 gap-y-2.5 overflow-hidden @min-[30rem]/pane:grid @min-[44rem]/pane:grid-cols-5">
       <Tile label={t('marketPulse.totalCap')} loading={loading}>
         <Value>{formatCompactUsd(pulse.totalCap)}</Value>
         {pulse.capChange24hPct !== null && (
-          <Sub
-            className={pulse.capChange24hPct >= 0 ? 'text-up' : 'text-down'}
-            mono
-          >
-            {signed(pulse.capChange24hPct)} {t('marketPulse.window24h')}
-          </Sub>
+          <Caption className="mt-1 block truncate text-[12px] leading-tight">
+            <span
+              className={cn('font-semibold', moveClass(pulse.capChange24hPct))}
+            >
+              {formatMove(pulse.capChange24hPct)}
+            </span>{' '}
+            {t('marketPulse.window24h')}
+          </Caption>
         )}
       </Tile>
 
       <Tile label={t('marketPulse.volume24h')} loading={loading}>
         <Value>{formatCompactUsd(pulse.totalVolume24h)}</Value>
-        {pulse.totalCap > 0 && (
+        {turnoverPct(pulse) !== null && (
           // Not "versus the 30-day average", which no snapshot field can
           // support. Volume over capitalisation is the share of the market
           // that changed hands today, and it is exactly measurable here.
-          <Sub mono>
-            {t('marketPulse.turnover', {
-              pct: ((pulse.totalVolume24h / pulse.totalCap) * 100).toFixed(1),
-            })}
-          </Sub>
+          <Caption className="mt-1 block truncate text-[12px] leading-tight">
+            {t('marketPulse.turnover', { pct: turnoverPct(pulse)?.toFixed(1) })}
+          </Caption>
         )}
       </Tile>
 
       <Tile label={t('marketPulse.dominance')} loading={loading}>
-        <Value>
-          {pulse.btcDominancePct === null
-            ? '—'
-            : `${pulse.btcDominancePct.toFixed(1)}%`}
-        </Value>
+        <Value>{dominance(pulse)}</Value>
         {pulse.btcDominancePct !== null && (
-          <div className="mt-1.5 h-1 overflow-hidden rounded-sm bg-muted">
-            <span
-              className="block h-full [background-color:var(--chart-4)]"
-              style={{ width: `${pulse.btcDominancePct.toFixed(1)}%` }}
-            />
-          </div>
+          <TrackBar
+            percent={pulse.btcDominancePct}
+            fill="bg-field-gold"
+            className="mt-1.5"
+          />
         )}
       </Tile>
 
       {/* Breadth is counted over listed pairs when the venue tape is in, and
-          over the snapshot when it is not — the label says which, because
+          over the snapshot when it is not. The label says which, because
           "598 pairs" and "213 assets" are answers to different questions. */}
       <Tile
-        label={
-          onPairs
-            ? t('marketPulse.breadthPairs', { count: breadth.total })
-            : t('marketPulse.breadth', { total: pulse.breadthCount })
-        }
+        label={`${t('marketPulse.breadthTitle')}, ${breadthOf(t, breadth)}`}
         loading={loading}
       >
-        <p className="mt-0.5 flex items-baseline gap-1.5 font-mono text-[17px] font-semibold tabular-nums">
-          <span className="text-up">{advancing}</span>
-          <span className="font-sans text-[12px] font-normal text-muted-foreground">
-            {t('marketPulse.up')}
-          </span>
-          <span className="text-down">{declining}</span>
-          <span className="font-sans text-[12px] font-normal text-muted-foreground">
-            {t('marketPulse.down')}
-          </span>
+        <p className="flex items-baseline gap-1 overflow-hidden">
+          <Value className="text-up">{breadth.advancing}</Value>
+          <Caption className="text-[12px]">{t('marketPulse.up')}</Caption>
+          <Value className="ml-1 text-down">{breadth.declining}</Value>
+          <Caption className="text-[12px]">{t('marketPulse.down')}</Caption>
         </p>
-        {breadthTotal > 0 && (
-          // The bar IS the ratio: the down side is the track, the up side is
-          // what fills it, so a red-heavy tape is red at a glance.
-          <div className="mt-1.5 h-1 overflow-hidden rounded-sm [background-color:var(--down)]">
-            <span
-              className="block h-full [background-color:var(--up)]"
-              style={{
-                width: `${((advancing / breadthTotal) * 100).toFixed(1)}%`,
-              }}
-            />
-          </div>
+        {breadth.advancing + breadth.declining > 0 && (
+          <SplitBar
+            className="mt-1.5 h-2"
+            upPercent={
+              (breadth.advancing / (breadth.advancing + breadth.declining)) *
+              100
+            }
+          />
         )}
       </Tile>
 
@@ -161,8 +312,25 @@ export function MarketPulsePane() {
   )
 }
 
-function signed(value: number): string {
-  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
+function turnoverPct(pulse: MarketPulse): number | null {
+  return pulse.totalCap > 0
+    ? (pulse.totalVolume24h / pulse.totalCap) * 100
+    : null
+}
+
+function dominance(pulse: MarketPulse): string {
+  return pulse.btcDominancePct === null
+    ? '—'
+    : `${pulse.btcDominancePct.toFixed(1)}%`
+}
+
+function breadthOf(
+  t: ReturnType<typeof useTranslation>['t'],
+  breadth: Breadth,
+): string {
+  return breadth.onPairs
+    ? t('marketPulse.pairsCount', { count: breadth.total })
+    : t('marketPulse.assetsCount', { count: breadth.total })
 }
 
 function Tile({
@@ -175,10 +343,12 @@ function Tile({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-w-0 flex-col justify-center py-1">
-      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+    <div className="flex min-w-0 flex-col">
+      <Caption className="mb-1 truncate text-[12px] leading-tight">
+        {label}
+      </Caption>
       {loading ? (
-        <div className="mt-1.5 h-4 w-20 animate-pulse rounded bg-muted" />
+        <div className="h-6 w-24 animate-pulse rounded-pick bg-well" />
       ) : (
         children
       )}
@@ -186,34 +356,14 @@ function Tile({
   )
 }
 
-function Value({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mt-0.5 truncate font-mono text-[17px] font-semibold tabular-nums">
-      {children}
-    </p>
-  )
-}
-
-function Sub({
+function Value({
   children,
   className,
-  mono,
 }: {
   children: React.ReactNode
   className?: string
-  mono?: boolean
 }) {
-  return (
-    <p
-      className={cn(
-        'truncate text-[11px] text-muted-foreground',
-        mono && 'font-mono tabular-nums',
-        className,
-      )}
-    >
-      {children}
-    </p>
-  )
+  return <Figure className={cn('text-[24px]', className)}>{children}</Figure>
 }
 
 /**
@@ -246,72 +396,30 @@ function FearGreedTile() {
     <Tile label={t('marketPulse.fearGreed')} loading={isLoading}>
       {latest ? (
         <>
-          <p className="mt-0.5 flex items-baseline gap-1.5">
-            <span
-              className="font-mono text-[17px] font-semibold tabular-nums"
-              style={{ color: fearGreedColor(latest.value) }}
-            >
-              {latest.value}
-            </span>
-            <span className="truncate text-[12px]">
+          <p className="flex items-baseline gap-1.5">
+            <Value>{latest.value}</Value>
+            <Caption className="truncate">
               {t(
-                `fearGreed.classification.${classificationSlug(latest.valueClassification)}`,
+                classificationKey(latest.valueClassification),
                 latest.valueClassification,
               )}
-            </span>
+            </Caption>
           </p>
           <Tooltip>
-            <TooltipTrigger
-              render={<div className="relative mt-1.5 h-1 rounded-sm" />}
-            >
-              <div
-                className="h-1 rounded-sm"
-                style={{
-                  background:
-                    'linear-gradient(90deg,#ef4444,#f97316,#eab308,#84cc16,#22c55e)',
-                }}
-              />
-              <span
-                className="absolute -top-0.5 h-2 w-0.5 bg-foreground"
-                style={{ left: `${Math.min(99, Math.max(0, latest.value))}%` }}
-              />
+            <TooltipTrigger render={<div className="mt-1.5" />}>
+              <TrackBar percent={latest.value} />
             </TooltipTrigger>
             <TooltipContent>{t('marketPulse.fearGreedTooltip')}</TooltipContent>
           </Tooltip>
         </>
       ) : (
         <Tooltip>
-          <TooltipTrigger
-            render={
-              <p className="mt-0.5 font-mono text-[17px] font-semibold text-muted-foreground tabular-nums" />
-            }
-          >
-            —
+          <TooltipTrigger render={<span className="w-fit" />}>
+            <Value className="text-muted-foreground">—</Value>
           </TooltipTrigger>
           <TooltipContent>{t('marketPulse.fearGreedMissing')}</TooltipContent>
         </Tooltip>
       )}
     </Tile>
   )
-}
-
-/** The gauge's five bands, matching the Fear & Greed pane exactly. */
-function fearGreedColor(value: number): string {
-  if (value <= 25) return '#ef4444'
-  if (value <= 45) return '#f97316'
-  if (value <= 55) return '#eab308'
-  if (value <= 75) return '#84cc16'
-  return '#22c55e'
-}
-
-/** "Extreme Fear" → "extremeFear", the catalog's key shape. */
-function classificationSlug(classification: string): string {
-  return classification
-    .split(/\s+/)
-    .map((word, i) =>
-      i === 0
-        ? word.toLowerCase()
-        : word[0].toUpperCase() + word.slice(1).toLowerCase(),
-    )
-    .join('')
 }

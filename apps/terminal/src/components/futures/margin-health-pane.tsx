@@ -23,6 +23,7 @@ import type { NormalizedPosition } from '@pairlens/market-engine/types'
 
 import type { FuturesAccountPositions } from '@/hooks/use-futures-positions'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
+import { TrackBar } from '@/components/panes/figures'
 import {
   PANE_TABLE_BODY,
   PaneEmpty,
@@ -145,7 +146,7 @@ function AccountSection({
     return (
       <section className="flex flex-col gap-1">
         {multiple && <AccountLabel result={result} />}
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
           {t('marginHealth.flatBody')}
         </p>
       </section>
@@ -154,52 +155,43 @@ function AccountSection({
 
   const ratio = health.ratio
   return (
-    <section className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-3">
       {multiple && <AccountLabel result={result} />}
 
       <div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-[10px] text-muted-foreground">
-            {t('marginHealth.marginRatio')}
-          </span>
-          <span
-            className={cn(
-              'font-mono text-[15px] font-semibold tabular-nums',
-              ratioTone(ratio),
-            )}
-          >
+        <p className={cn('flex items-baseline gap-2', ratioTone(ratio))}>
+          <span className="font-display text-[42px] leading-none font-semibold tracking-[-0.05em] tabular-nums">
             {ratio === null ? t('funding.na') : `${(ratio * 100).toFixed(1)}%`}
           </span>
+          <span className="text-[12.5px] text-muted-foreground">
+            {t('marginHealth.marginRatio')}
+          </span>
+        </p>
+        {/* How much of the way to liquidation is gone, with the venue's own
+            warning marked on it: a gauge shows the distance, not a mood. */}
+        <div className="relative mt-3">
+          <TrackBar fill={ratioFill(ratio)} percent={(ratio ?? 0) * 100} />
+          <span
+            aria-hidden
+            className="absolute -inset-y-[3px] w-0.5 rounded-full bg-foreground/60"
+            style={{ left: `${MARGIN_CALL_RATIO * 100}%` }}
+          />
         </div>
-        {/* Green through amber to red across the whole track, with the marker
-            at the account's own ratio: the gauge has to show how much of the
-            distance is gone, not just a colour. */}
-        <div
-          className="relative mt-1.5 h-2 rounded-full"
-          style={{
-            background:
-              'linear-gradient(90deg, var(--chart-2), var(--chart-4) 62%, var(--destructive))',
-          }}
-        >
-          {ratio !== null && (
-            <span
-              // The ring is the surface behind the marker, and the pane sits
-              // on the column's `--card`, never on the board's background.
-              className="absolute -top-[3px] h-3.5 w-[3px] rounded-sm bg-foreground shadow-[0_0_0_1px_var(--card)]"
-              style={{ left: `${Math.min(ratio, 1) * 100}%` }}
-            />
-          )}
-        </div>
-        <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <div className="relative mt-1.5 flex justify-between text-xs text-muted-foreground">
           <span>{t('marginHealth.safe')}</span>
-          <span>{t('marginHealth.marginCall')}</span>
+          <span
+            className="absolute -translate-x-full pr-1.5 whitespace-nowrap"
+            style={{ left: `${MARGIN_CALL_RATIO * 100}%` }}
+          >
+            {t('marginHealth.marginCall')}
+          </span>
           <span>{t('marginHealth.liquidation')}</span>
         </div>
       </div>
 
       {/* Rows rather than tiles: three bordered boxes were a second card
           inside the column's own, and at pane width the labels wrapped. */}
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <Stat
           label={t('marginHealth.equity')}
           value={
@@ -229,7 +221,7 @@ function AccountSection({
         health.maintenance !== null &&
         health.notional > 0 && (
           <div className="flex flex-col gap-1.5">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="pt-1 text-[13px] font-medium">
               {t('marginHealth.stressLabel')}
             </p>
             {STRESS_MOVES.map((move) => {
@@ -242,24 +234,18 @@ function AccountSection({
               })
               const liquidated = projected !== null && projected >= 1
               return (
-                <div className="flex items-center gap-2" key={move}>
-                  <span className="w-11 shrink-0 font-mono text-[11px] tabular-nums">
+                <div className="flex h-6 items-center gap-2.5" key={move}>
+                  <span className="w-10 shrink-0 font-mono text-xs tabular-nums">
                     -{(move * 100).toFixed(0)}%
                   </span>
-                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-                    <span
-                      className="block h-full rounded-full"
-                      style={{
-                        width: `${(projected ?? 0) * 100}%`,
-                        background: liquidated
-                          ? 'var(--destructive)'
-                          : 'var(--chart-4)',
-                      }}
-                    />
-                  </span>
+                  <TrackBar
+                    className="min-w-0 flex-1"
+                    fill={ratioFill(projected)}
+                    percent={(projected ?? 0) * 100}
+                  />
                   <span
                     className={cn(
-                      'w-20 shrink-0 text-right font-mono text-[11px] tabular-nums',
+                      'w-20 shrink-0 text-right font-mono text-xs tabular-nums',
                       liquidated ? 'text-down' : 'text-muted-foreground',
                     )}
                   >
@@ -282,8 +268,11 @@ function AccountSection({
 
 function AccountLabel({ result }: { result: FuturesAccountPositions }) {
   return (
-    <p className="truncate text-[10px] font-medium text-muted-foreground">
-      {result.account.venueLabel} · {result.account.accountLabel}
+    <p className="truncate text-[13px] font-semibold">
+      {result.account.venueLabel}{' '}
+      <span className="font-normal text-muted-foreground">
+        {result.account.accountLabel}
+      </span>
     </p>
   )
 }
@@ -300,14 +289,14 @@ function Stat({
   const { t } = useTranslation()
   return (
     <div className="flex items-baseline justify-between gap-2">
-      <span className="truncate text-[10px] text-muted-foreground">
+      <span className="truncate text-[13px] text-muted-foreground">
         {label}
       </span>
       <span
         className={cn(
           'shrink-0 font-semibold',
           PANE_TABLE_BODY,
-          tone === 'caution' && value !== null && 'text-[var(--chart-4)]',
+          tone === 'caution' && value !== null && 'text-caution',
           value === null && 'text-muted-foreground',
         )}
       >
@@ -427,6 +416,11 @@ function positionNotional(position: NormalizedPosition): number {
 function ratioTone(ratio: number | null): string {
   if (ratio === null) return 'text-muted-foreground'
   if (ratio >= MARGIN_CALL_RATIO) return 'text-down'
-  if (ratio >= 0.5) return 'text-[var(--chart-4)]'
-  return 'text-up'
+  if (ratio >= 0.5) return 'text-caution'
+  return 'text-foreground'
+}
+
+function ratioFill(ratio: number | null): string {
+  if (ratio === null || ratio < 0.5) return 'bg-foreground'
+  return ratio >= MARGIN_CALL_RATIO ? 'bg-down' : 'bg-caution'
 }

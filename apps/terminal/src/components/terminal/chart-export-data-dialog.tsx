@@ -14,7 +14,6 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { FolderDown } from 'lucide-react'
 
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -42,6 +41,7 @@ import type {
   FastFinancialChartRef,
 } from '@pairlens/fast-financial-charts/types'
 import type { ChartCsvTimeFormat } from '@/lib/chart-csv'
+import { toast } from '@/lib/messages'
 import {
   barsInViewport,
   buildChartCsv,
@@ -353,7 +353,7 @@ export function ChartExportDataDialog({
           )}
 
           {/* Say what lands in the file, and where, before the click. */}
-          <p className="flex items-center gap-2 rounded-md bg-muted/50 px-2.5 py-2 text-[11px] text-muted-foreground">
+          <p className="flex items-center gap-2 rounded-md bg-well px-2.5 py-2 text-[11px] text-muted-foreground">
             <FolderDown className="size-3.5 shrink-0" aria-hidden />
             {t('chart.exportData.summary', { count: rowCount })}
           </p>

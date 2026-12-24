@@ -39,13 +39,20 @@ describe('memecoin loading states', () => {
     })
   }
 
-  test('the columns keep their table and headers while loading', () => {
-    // The header row is furniture rather than data, so it is known from the
-    // first frame. Gating the whole `<table>` on rows arriving is what made the
-    // pane rebuild itself instead of filling in.
+  test('the columns keep their heading and order while loading', () => {
+    // Both are furniture rather than data, so they are known from the first
+    // frame. Gating them on rows arriving is what made the pane rebuild itself
+    // instead of filling in.
     const source = read('launchpad-column-pane.tsx')
-    expect(source).toContain('{isLoading || rows.length > 0 ? (')
+    expect(source).toMatch(/\n {6}\{!tabbed && <ColumnTitle\s/)
+    expect(source).toMatch(/\n {6}<SortLine\s/)
     expect(source).toMatch(/<LaunchpadGhostRows\s+stage=\{stage\}/)
+  })
+
+  test('a waiting row stands in the grid of a real one', () => {
+    const grids = (file: string) => read(file).match(/grid-cols-\[44px[^\s']+/g)
+    expect(grids('launchpad-row.tsx')).toHaveLength(2)
+    expect(grids('memecoin-skeletons.tsx')).toEqual(grids('launchpad-row.tsx'))
   })
 
   test('the ghosts are sized to the pane and fade out at its bottom', () => {
@@ -74,21 +81,15 @@ describe('memecoin loading states', () => {
     expect(source.match(/skeleton=\{/g) ?? []).toHaveLength(3)
   })
 
-  test('the ghosts import the cell widths they stand in for', () => {
-    const source = read('memecoin-skeletons.tsx')
-    expect(source).toContain('CURVE_CELL_WIDTH')
-    expect(source).toContain('FLOW_CELL')
-    // A second copy of either number is the drift this test exists to catch.
-    expect(source).not.toContain('w-[68px]')
-    expect(source).not.toContain('width: 74')
+  test('the flow table waits in the row it will have', () => {
+    // One row component for both, so the columns cannot move when the first
+    // numbers land.
+    expect(read('memecoin-skeletons.tsx')).toContain('<FlowRow')
+    expect(read('memecoin-token-panes.tsx')).toContain('<FlowRow')
   })
 
-  test('the flow pill and the curve cell publish one width each', () => {
-    const source = read('memecoin-pane-primitives.tsx')
-    expect(source).toContain('export const FLOW_CELL')
-    expect(source).toContain('export const CURVE_CELL_WIDTH = 74')
-    // The curve's unknown state claims the same width from the same constant
-    // rather than repeating it.
-    expect(source).toContain('style={{ width: CURVE_CELL_WIDTH }}')
+  test('the number Token Stats leads with has one size, ghost or not', () => {
+    expect(read('memecoin-skeletons.tsx')).toContain('STATS_LEAD')
+    expect(read('memecoin-token-panes.tsx')).toContain('STATS_LEAD')
   })
 })

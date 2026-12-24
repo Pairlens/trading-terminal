@@ -242,8 +242,8 @@ export const DEX_DEGEN_LAYOUT = {
 
 /**
  * DEX Discovery — the home board for on-chain markets. Chain first, then pool:
- * a chain rail on the left, pools ranked by volume against liquidity in the
- * middle over the flow chart, and the selected pool's detail on the right.
+ * a chain rail on the left, the chain's pools as a map in the middle over the
+ * flow through the one you picked, and that pool's detail on the right.
  *
  * Chain rows come from the installed chain connectors, so a chain with no
  * connector is absent rather than a dead link, and the pool rows under it are
@@ -254,7 +254,7 @@ export const DEX_DISCOVERY_LAYOUT = {
   columns: [
     {
       id: 'col-chains',
-      widthPercent: 20,
+      widthPercent: 17,
       cells: [
         {
           id: 'cell-chains',
@@ -266,17 +266,17 @@ export const DEX_DISCOVERY_LAYOUT = {
     },
     {
       id: 'col-pools',
-      widthPercent: 58,
+      widthPercent: 58.5,
       cells: [
         {
           id: 'cell-pool-map',
-          heightPercent: 64,
+          heightPercent: 74,
           activeTabIndex: 0,
           panes: [{ id: 'pane-pool-map', type: 'pool-map' }],
         },
         {
           id: 'cell-flow',
-          heightPercent: 36,
+          heightPercent: 26,
           activeTabIndex: 0,
           panes: [{ id: 'pane-liquidity-flow', type: 'liquidity-flow' }],
         },
@@ -284,7 +284,7 @@ export const DEX_DISCOVERY_LAYOUT = {
     },
     {
       id: 'col-detail',
-      widthPercent: 22,
+      widthPercent: 24.5,
       cells: [
         {
           id: 'cell-pool-detail',
@@ -351,7 +351,7 @@ export const DEX_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'Flame',
     tagline: 'Pick the chain, then the pool.',
     description:
-      'The on-chain home board: a chain rail with gas and liquidity, pools ranked by volume against liquidity over the flow chart, and the selected pool on the right, one click from its chart and a swap. Chains you have no connector for never appear.',
+      'The on-chain home board: a chain rail with gas and 24h volume, its pools as a map sized by volume and colored by the move of the day, the money crossing the pool you pick, and its figures on the right, one click from its chart and a swap. Chains you have no connector for never appear.',
     facets: {
       traderTypes: ['dex-degen', 'day-trader'],
       assetClasses: ['dex'],

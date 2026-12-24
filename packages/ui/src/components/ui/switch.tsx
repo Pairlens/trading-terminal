@@ -18,14 +18,15 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        'data-checked:bg-primary data-unchecked:bg-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 dark:data-unchecked:bg-input/80 shrink-0 rounded-full border border-transparent focus-visible:ring-3 aria-invalid:ring-3 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] peer group/switch relative inline-flex items-center transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50',
+        // A rounded square, not a pill: the knob moves with a small spring.
+        'data-checked:bg-primary data-unchecked:bg-key focus-visible:ring-ring/50 aria-invalid:ring-destructive/40 shrink-0 focus-visible:ring-3 aria-invalid:ring-3 data-[size=default]:h-[22px] data-[size=default]:w-[36px] data-[size=default]:rounded-[calc(var(--radius)*7/12)] data-[size=sm]:h-[18px] data-[size=sm]:w-[30px] data-[size=sm]:rounded-[calc(var(--radius)/2)] peer group/switch relative inline-flex items-center px-[3px] transition-colors duration-200 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className,
       )}
       {...props}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground rounded-full group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 pointer-events-none block ring-0 transition-transform"
+        className="data-checked:bg-primary-foreground data-unchecked:bg-quiet group-data-[size=default]/switch:size-4 group-data-[size=default]/switch:rounded-[calc(var(--radius)*5/12)] group-data-[size=sm]/switch:size-3 group-data-[size=sm]/switch:rounded-[calc(var(--radius)/3)] group-data-[size=default]/switch:data-checked:translate-x-[14px] group-data-[size=sm]/switch:data-checked:translate-x-[12px] data-unchecked:translate-x-0 pointer-events-none block transition-[translate,transform,background-color] duration-[220ms] ease-[cubic-bezier(.3,1.4,.4,1)]"
       />
     </SwitchPrimitive.Root>
   )

@@ -9,15 +9,14 @@
  * rather than shown at "closed" — this pane is about what is still tradeable.
  *
  * The right-hand number is the probability, not the price. This is a reading
- * rail: it answers "where does the market have this, with hours to go", and
- * the cents belong on the board's own tradeable chips.
+ * rail: it answers "where does the market have this, with hours to go".
  *
  * Reads the same unfiltered events entry as the rest of the board and narrows
  * by the rail's category at render.
  */
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock, Timer } from 'lucide-react'
+import { CalendarClock } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 
@@ -31,25 +30,14 @@ import {
 import { collectResolvingSoon } from '@/lib/predictions/board'
 import { useDiscoveryCategory } from '@/lib/predictions/discovery-filter-store'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
+import { formatProbability } from '@/lib/predictions/odds-lines'
 import { formatTimeUntil } from '@/lib/format-time'
 
 /** Rows the rail has room for before it becomes a second board. */
 const MAX_ROWS = 25
 
-/** Inside this window the countdown is the headline, so it is painted as one. */
+/** Inside this window the countdown is the news, so it is written at full strength. */
 const URGENT_MS = 24 * 3_600_000
-
-/**
- * The probability, with a tenth only where the whole number would be zero.
- *
- * A long-shot resolving tomorrow sits at 0.4%, and rounding a live contract to
- * "0%" says it is already decided. Everything above a point keeps the round
- * number, because a column of "47.0%" is harder to scan than "47%".
- */
-function formatProbability(price: number): string {
-  const percent = price * 100
-  return percent < 1 ? `${percent.toFixed(1)}%` : `${Math.round(percent)}%`
-}
 
 export function ResolvingSoonPane() {
   const { t } = useTranslation()
@@ -100,12 +88,12 @@ export function ResolvingSoonPane() {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-full divide-y divide-(--pane-rule) overflow-y-auto">
       {rows.map((row) => {
         const urgent = row.endMs - Date.now() < URGENT_MS
         return (
           <button
-            className="flex w-full items-center gap-2.5 rounded-sm border-b border-border/40 px-1.5 py-1.5 text-left transition-colors last:border-0 hover:bg-accent/40"
+            className="group/row flex w-full items-start justify-between gap-3 py-2.5 text-left outline-none"
             key={row.key}
             onClick={() => {
               if (!row.outcome) return
@@ -119,32 +107,21 @@ export function ResolvingSoonPane() {
             }}
             type="button"
           >
-            <Timer
-              className={cn(
-                'size-3.5 shrink-0',
-                urgent ? 'text-[var(--chart-4)]' : 'text-muted-foreground',
-              )}
-            />
-            <span className="min-w-0 flex-1">
-              {/* Two lines, then an ellipsis. A single truncated line cut
-                  "CPI above 3.0% in August" down to the word "CPI", which is
-                  the one part of the question a reader could have guessed. */}
-              <span className="line-clamp-2 text-[11.5px] leading-snug">
+            <span className="min-w-0">
+              <span className="line-clamp-2 text-[13.5px] leading-[1.25] font-medium decoration-1 underline-offset-2 group-hover/row:underline group-focus-visible/row:underline">
                 {row.title}
               </span>
-              <span
-                className={cn(
-                  'mt-0.5 block font-mono text-[10px] tabular-nums',
-                  urgent ? 'text-[var(--chart-4)]' : 'text-muted-foreground',
-                )}
-              >
-                {t('resolvingSoon.resolves', {
-                  when: formatTimeUntil(row.endMs),
-                })}
+              <span className="mt-1 block text-[12.5px] leading-snug text-muted-foreground">
+                {row.qualifier && `${row.qualifier}. `}
+                <span className={cn(urgent && 'font-medium text-foreground')}>
+                  {t('resolvingSoon.resolves', {
+                    when: formatTimeUntil(row.endMs),
+                  })}
+                </span>
               </span>
             </span>
-            <span className="shrink-0 font-mono text-xs font-semibold tabular-nums">
-              {row.price === null ? '—' : formatProbability(row.price)}
+            <span className="shrink-0 font-mono text-[13.5px] leading-[1.25] font-semibold tabular-nums">
+              {row.price === null ? '–' : formatProbability(row.price)}
             </span>
           </button>
         )

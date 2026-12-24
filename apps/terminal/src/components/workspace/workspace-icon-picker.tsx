@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Popover,
@@ -19,9 +20,11 @@ import {
 export function WorkspaceIconPicker({
   value,
   onChange,
+  className,
 }: {
   value: string
   onChange: (icon: string) => void
+  className?: string
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -34,7 +37,7 @@ export function WorkspaceIconPicker({
           <Button
             variant="outline"
             size="icon"
-            className="size-9 shrink-0"
+            className={cn('size-9 shrink-0', className)}
             aria-label={t('common.chooseIcon')}
           />
         }
@@ -48,11 +51,11 @@ export function WorkspaceIconPicker({
               key={iconName}
               type="button"
               aria-label={iconName}
-              className={`flex size-8 items-center justify-center rounded-md transition-colors ${
-                value === iconName
-                  ? 'bg-primary text-primary-foreground'
-                  : 'hover:bg-muted'
-              }`}
+              aria-pressed={value === iconName}
+              className={cn(
+                'flex size-8 cursor-pointer items-center justify-center rounded-pick text-muted-foreground transition-colors hover:text-foreground',
+                value === iconName && 'bg-key text-foreground',
+              )}
               onClick={() => {
                 onChange(iconName)
                 setOpen(false)

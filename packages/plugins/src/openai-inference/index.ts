@@ -1,13 +1,24 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { loadOpenAiCompatible } from '../lib/ai-sdk-lazy'
-import { streamOpenAiCompatible } from '../lib/inference-sse'
-import type { InferenceMessage } from '@pairlens/shared/plugin-types'
+import { loadOpenAi } from '../lib/ai-sdk-lazy'
+import { openAiModels } from '../lib/ai-models'
+import { createOpenAiCompatibleInferencePlugin } from '../lib/openai-compatible-provider'
+import { rewrittenModel } from '../lib/rewritten-model'
+import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
 import type {
-  PluginExecuteParams,
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
+
+// OpenAI, with the user's own API key.
+//
+// The assistant's loop runs on the Responses API: since GPT-5.4, chat
+// completions refuses function tools together with any reasoning, and the
+// assistant is nothing but function tools. Responses keeps a copy of every
+// answer for 30 days unless it is told not to, so it is always told not to.
+
+const OPENAI_BASE_URL = 'https://api.openai.com/v1'
+const DEFAULT_MODEL = 'gpt-6.2-sol'
 
 export const openaiInferenceManifest: PluginManifest = {
   id: 'openai-inference',
@@ -37,164 +48,57 @@ export const openaiInferenceManifest: PluginManifest = {
       type: 'string',
       label: 'Model',
       required: false,
-      default: 'gpt-4o-mini',
+      default: DEFAULT_MODEL,
     },
   },
 }
 
-type ChatMessage = {
-  role: 'system' | 'user' | 'assistant'
-  content: string
+function withOpenAi(
+  options: LanguageModelV4CallOptions,
+  extra: Record<string, string | boolean | null>,
+): LanguageModelV4CallOptions {
+  return {
+    ...options,
+    providerOptions: {
+      ...options.providerOptions,
+      openai: { ...options.providerOptions?.['openai'], ...extra },
+    },
+  }
 }
 
-type InferenceResult = {
-  content: string
-  model: string
-  usage: {
-    promptTokens: number
-    completionTokens: number
-  }
+/**
+ * OpenAI only writes out a summary of the reasoning for organizations that
+ * have verified themselves. The answer needs no summary, so ask again
+ * without one instead of failing the question.
+ */
+function withoutSummary(
+  error: unknown,
+  options: LanguageModelV4CallOptions,
+): LanguageModelV4CallOptions | null {
+  const message = error instanceof Error ? error.message : ''
+  return /verified|reasoning\.summary/i.test(message)
+    ? withOpenAi(options, { reasoningSummary: null })
+    : null
 }
 
 export function createOpenaiInferencePlugin(
   manifest: PluginManifest,
 ): PluginInstance {
-  let config: Record<string, unknown> = {}
-
-  async function execute(params: PluginExecuteParams): Promise<unknown> {
-    const { capability, params: p } = params
-
-    if (capability !== 'ai:inference') {
-      throw new Error(
-        `openai-inference: unsupported capability '${capability}'`,
+  return createOpenAiCompatibleInferencePlugin(manifest, {
+    name: 'openai',
+    label: 'OpenAI',
+    baseUrl: () => OPENAI_BASE_URL,
+    defaultModel: DEFAULT_MODEL,
+    keyRequired: true,
+    maxTokensField: 'max_completion_tokens',
+    models: openAiModels,
+    createModel: async ({ apiKey, model }) => {
+      const createOpenAI = await loadOpenAi()
+      return rewrittenModel(
+        createOpenAI({ apiKey, baseURL: OPENAI_BASE_URL }).responses(model),
+        (options) => withOpenAi(options, { store: false }),
+        withoutSummary,
       )
-    }
-
-    const apiKey = String(config['apiKey'] ?? '')
-    const model = String(
-      config['model'] ??
-        openaiInferenceManifest.config['model']?.default ??
-        'gpt-4o-mini',
-    )
-    const messages = p['messages'] as Array<ChatMessage>
-    const temperature =
-      p['temperature'] !== undefined ? Number(p['temperature']) : 0.7
-    const maxTokens =
-      p['maxTokens'] !== undefined ? Number(p['maxTokens']) : 1024
-
-    try {
-      const response = await fetch(
-        'https://api.openai.com/v1/chat/completions',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model,
-            messages,
-            temperature,
-            max_tokens: maxTokens,
-          }),
-        },
-      )
-
-      if (!response.ok) {
-        const text = await response.text()
-        return {
-          content: `OpenAI API error ${response.status}: ${text}`,
-          model,
-          usage: { promptTokens: 0, completionTokens: 0 },
-        } satisfies InferenceResult
-      }
-
-      const data = (await response.json()) as {
-        choices: Array<{ message: { content: string } }>
-        model: string
-        usage: { prompt_tokens: number; completion_tokens: number }
-      }
-
-      const content = data.choices[0]?.message.content ?? ''
-      return {
-        content,
-        model: data.model,
-        usage: {
-          promptTokens: data.usage.prompt_tokens,
-          completionTokens: data.usage.completion_tokens,
-        },
-      } satisfies InferenceResult
-    } catch (err) {
-      return {
-        content: `openai-inference error: ${err instanceof Error ? err.message : String(err)}`,
-        model,
-        usage: { promptTokens: 0, completionTokens: 0 },
-      } satisfies InferenceResult
-    }
-  }
-
-  function subscribe(
-    params: PluginExecuteParams,
-    callback: (data: unknown) => void,
-  ): () => void {
-    if (params.capability !== 'ai:inference') {
-      throw new Error(
-        `openai-inference: unsupported capability '${params.capability}'`,
-      )
-    }
-    const p = params.params
-    return streamOpenAiCompatible({
-      url: 'https://api.openai.com/v1/chat/completions',
-      apiKey: String(config['apiKey'] ?? ''),
-      model: String(
-        config['model'] ??
-          openaiInferenceManifest.config['model']?.default ??
-          'gpt-4o-mini',
-      ),
-      messages: p['messages'] as Array<InferenceMessage>,
-      temperature:
-        p['temperature'] !== undefined ? Number(p['temperature']) : undefined,
-      maxTokens:
-        p['maxTokens'] !== undefined ? Number(p['maxTokens']) : undefined,
-      onEvent: callback,
-    })
-  }
-
-  // AI SDK model for the host-run agentic loop (tools, multi-step). Note:
-  // api.openai.com does not send CORS headers, so direct browser calls only
-  // work where CORS is not enforced (e.g. permissive webviews); the Tauri
-  // desktop app is the supported home for this connector.
-  async function getLanguageModel(): Promise<unknown> {
-    const createOpenAICompatible = await loadOpenAiCompatible()
-    return createOpenAICompatible({
-      name: 'openai',
-      baseURL: 'https://api.openai.com/v1',
-      apiKey: String(config['apiKey'] ?? ''),
-    }).chatModel(
-      String(
-        config['model'] ??
-          openaiInferenceManifest.config['model']?.default ??
-          'gpt-4o-mini',
-      ),
-    )
-  }
-
-  async function initialize(cfg: Record<string, unknown>): Promise<void> {
-    // Without a key every request fails — refuse to activate so a keyless
-    // install never wins ai:inference resolution or grants the copilot gate
-    if (String(cfg['apiKey'] ?? '').trim() === '') {
-      throw new Error('OpenAI API key required: add it in the plugin settings')
-    }
-    config = cfg
-  }
-
-  return {
-    manifest,
-    status: 'installed',
-    config,
-    execute,
-    subscribe,
-    getLanguageModel,
-    initialize,
-  }
+    },
+  })
 }

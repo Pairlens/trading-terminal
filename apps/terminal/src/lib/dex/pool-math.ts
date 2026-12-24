@@ -141,91 +141,98 @@ function positiveOrZero(value: number | null): number {
   return value
 }
 
-/** The design's tint band: nothing flatter than 8%, nothing louder than 34%. */
-const TINT_MIN = 8
-const TINT_MAX = 34
 /** Where the ramp saturates. A 15% day is already a very loud tile. */
-const TINT_FULL_PCT = 15
+export const MOVE_FULL_PCT = 15
 
 /**
- * How strongly a tile is tinted by its 24h move, as a `color-mix` percentage.
+ * How much of the green or the red a tile takes for its 24h move, 0 to 100.
  *
- * Monotonic in the absolute move and compressive rather than linear: most
- * pools on a normal day sit inside a couple of percent, and a linear ramp
- * would paint that whole population the same flat floor colour while reserving
- * the readable end of the band for the two rows that already stand out by
- * size. The square root spends the band where the pools are.
+ * Compressive rather than linear: most pools on a normal day sit inside a
+ * couple of percent, and a linear ramp would paint that whole population the
+ * same grey while saving the readable end for the two that already stand out
+ * by size.
  *
- * Zero for a pool with no published move, which the caller draws untinted. A
- * floor tint there would be a claim that the pool was flat.
+ * Zero both for a pool that did not move and for one whose move nobody
+ * published. The tile says which of the two it is in words.
  */
-export function moveTintAlpha(changePct: number | null): number {
+export function moveHeat(changePct: number | null): number {
   if (changePct === null || !Number.isFinite(changePct)) return 0
-  const magnitude = Math.min(Math.abs(changePct), TINT_FULL_PCT)
-  const ramp = Math.sqrt(magnitude / TINT_FULL_PCT)
-  return TINT_MIN + (TINT_MAX - TINT_MIN) * ramp
+  return 100 * Math.min(1, Math.abs(changePct) / MOVE_FULL_PCT) ** 0.42
 }
 
-/**
- * What a pool tile says at a given size.
- *
- * The progressive-disclosure rule, kept out of the component so the thresholds
- * can be checked rather than eyeballed at one window width. Three shapes: a
- * large tile carries the pair, its venue and liquidity, and the move; a wide
- * short tile puts the pair and the move on one line because there is no room
- * to stack them; a small tile keeps the pair and the move and drops the rest.
- *
- * The title is the pool's own name and the KEY is its address (see
- * `poolTileKey`) — a chain's map routinely lists two pools whose base tokens
- * share a ticker, and they have to render as two tiles that both say PYTH.
- */
-export type PoolTileLines = {
-  title: string
-  subtitle: string | null
-  value: string | null
-  tone: 'up' | 'down' | 'muted'
-  layout: 'stack' | 'row'
+/** What fits in a tile, and how big: everything in px. */
+export type PoolTileFit = {
+  /** `row` puts the name and the move on one line, for short tiles. */
+  layout: 'stack' | 'row' | 'bare'
+  name: number
+  /** How many lines the name may take before it is cut. */
+  nameLines: 1 | 2
+  move: number
+  padding: number
+  /** Quiet lines between the two: the venue first, then the figures. */
+  details: number
 }
 
-/** Below this a tile gets the pair and the move, and nothing else. */
-const TILE_SUBTITLE_MIN_H = 74
-const TILE_SUBTITLE_MIN_W = 104
-/** Short and wide: stacking three lines here would clip all three. */
-const TILE_ROW_MAX_H = 52
+/** Below this height three lines on top of each other would clip all three. */
+const TILE_ROW_MAX_H = 58
+const DETAIL_LINE = 16
+/** The display face runs about this fraction of its size wide per letter. */
+const DISPLAY_ASPECT = 0.56
 
-export function poolTileLines(
-  pool: {
-    name: string
-    dexName: string
-    change24hPct: number | null
-    reserveUsd: number | null
-  },
+export function poolTileFit(
+  name: string,
+  /** Characters in the move, its percent sign included. */
+  moveLength: number,
   width: number,
   height: number,
-  formatUsd: (value: number) => string,
-): PoolTileLines {
-  const change = pool.change24hPct
-  const tone = change === null ? 'muted' : change >= 0 ? 'up' : 'down'
-  const value =
-    change === null ? null : `${change >= 0 ? '+' : ''}${change.toFixed(1)}%`
+): PoolTileFit {
+  const padding = Math.min(width, height) < 110 ? 9 : 13
+  const room = width - padding * 2
+  if (room < 26 || height < 20) {
+    return {
+      layout: 'bare',
+      name: 0,
+      nameLines: 1,
+      move: 0,
+      padding,
+      details: 0,
+    }
+  }
+  if (height <= TILE_ROW_MAX_H) {
+    const size = clamp(height * 0.36, 11, 16)
+    return {
+      layout: 'row',
+      name: size,
+      nameLines: 1,
+      move: size,
+      padding,
+      details: 0,
+    }
+  }
+  const letters = name.replace(/\s*\/\s*/g, '').length + 3
+  const nameSize = clamp((room / letters) * 1.62, 13, 46)
+  // An arrow and the digits have to share the width too, and a new token can
+  // be up five of them.
+  const move = clamp(
+    Math.min(room / Math.max(3.7, moveLength * 0.62), height * 0.2),
+    12,
+    64,
+  )
+  const nameLines = name.length * nameSize * DISPLAY_ASPECT > room ? 2 : 1
+  const free =
+    height - padding * 2 - nameLines * nameSize - move - DETAIL_LINE / 2
+  return {
+    layout: 'stack',
+    name: nameSize,
+    nameLines,
+    move,
+    padding,
+    details: room < 58 ? 0 : clamp(Math.floor(free / DETAIL_LINE), 0, 3),
+  }
+}
 
-  const layout = height <= TILE_ROW_MAX_H ? 'row' : 'stack'
-  const roomForSubtitle =
-    layout === 'stack' &&
-    height >= TILE_SUBTITLE_MIN_H &&
-    width >= TILE_SUBTITLE_MIN_W
-
-  const reserve = measurableReserveUsd(pool.reserveUsd)
-  const venue = titleCaseVenue(pool.dexName)
-  const subtitle = !roomForSubtitle
-    ? null
-    : reserve !== null
-      ? venue
-        ? `${venue} · ${formatUsd(reserve)}`
-        : formatUsd(reserve)
-      : (venue ?? null)
-
-  return { title: pool.name, subtitle, value, tone, layout }
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
 }
 
 /**
@@ -246,8 +253,21 @@ export function poolTileKey(pool: {
  * `uniswap_v3` → `Uniswap V3`, `orca` → `Orca`.
  *
  * Provider dex slugs are lowercase and underscore-joined. Version segments
- * stay uppercase because `Uniswap v3` reads as a typo next to `Orca`.
+ * stay uppercase because `Uniswap v3` reads as a typo next to `Orca`, and so
+ * do the letters that stand for a kind of pool: `raydium-clmm` is Raydium CLMM.
  */
+const VENUE_WORDS: Record<string, string> = {
+  amm: 'AMM',
+  clmm: 'CLMM',
+  cpmm: 'CPMM',
+  dlmm: 'DLMM',
+  damm: 'DAMM',
+  pumpswap: 'PumpSwap',
+  pancakeswap: 'PancakeSwap',
+  sushiswap: 'SushiSwap',
+  quickswap: 'QuickSwap',
+}
+
 export function titleCaseVenue(dexName: string | null): string | null {
   if (!dexName) return null
   const words = dexName
@@ -256,7 +276,8 @@ export function titleCaseVenue(dexName: string | null): string | null {
     .map((word) =>
       /^v\d+$/i.test(word)
         ? word.toUpperCase()
-        : word.charAt(0).toUpperCase() + word.slice(1),
+        : (VENUE_WORDS[word.toLowerCase()] ??
+          word.charAt(0).toUpperCase() + word.slice(1)),
     )
   return words.length > 0 ? words.join(' ') : null
 }
@@ -431,6 +452,62 @@ export function bucketNetFlow(
     bucket.netUsd = bucket.buyUsd - bucket.sellUsd
   }
   return buckets
+}
+
+/**
+ * How much time a swap feed really covers, and the bars that suit it.
+ *
+ * Providers return the last few hundred swaps, not the last hour. For a pool
+ * that trades twice a minute that is a day; for the busiest pool on Solana it
+ * is three minutes, and calling the sum of three minutes "last hour" is wrong
+ * by a factor of twenty. So the feed says how far back it goes, and the bars
+ * shrink until it fills the chart.
+ */
+export type FlowScale = {
+  bucketMs: number
+  bucketCount: number
+  /** How far back the feed reaches, or null when it reaches further than asked. */
+  coveredMs: number | null
+}
+
+/** A feed this long was cut by the provider. Its cap is 300, minus the rows
+ *  that did not parse. */
+const FULL_FEED = 250
+const FLOW_STEPS_MS = [300_000, 60_000, 30_000, 10_000]
+const FLOW_BARS = 18
+const MIN_FLOW_BARS = 10
+
+export function flowScale(
+  trades: ReadonlyArray<{ ts: number }>,
+  now: number,
+): FlowScale {
+  const widest = { bucketMs: FLOW_STEPS_MS[0], bucketCount: FLOW_BARS }
+  if (trades.length < FULL_FEED) return { ...widest, coveredMs: null }
+  let oldest = now
+  for (const trade of trades) oldest = Math.min(oldest, trade.ts)
+  const coveredMs = now - oldest
+  if (coveredMs >= FLOW_STEPS_MS[0] * FLOW_BARS) {
+    return { ...widest, coveredMs: null }
+  }
+  const bucketMs =
+    FLOW_STEPS_MS.find((step) => coveredMs / step >= MIN_FLOW_BARS) ??
+    FLOW_STEPS_MS[FLOW_STEPS_MS.length - 1]
+  return {
+    bucketMs,
+    bucketCount: Math.min(
+      FLOW_BARS,
+      Math.max(MIN_FLOW_BARS, Math.ceil(coveredMs / bucketMs)),
+    ),
+    coveredMs,
+  }
+}
+
+/** The window a total over this feed can honestly be called: an hour, or the
+ *  minutes there are. */
+export function flowWindowMinutes(scale: FlowScale): number {
+  return scale.coveredMs === null
+    ? 60
+    : Math.min(60, Math.max(1, Math.round(scale.coveredMs / 60_000)))
 }
 
 /**

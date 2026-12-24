@@ -62,6 +62,9 @@ The site speaks English. The terminal speaks 17 languages, so every heading has 
 
 - Leave room for two lines and 40% more letters. German and Russian need it.
 - Space Grotesk has no Cyrillic, Thai, Chinese, Japanese or Korean letters. For those languages the heading classes drop the tracking and open the lines by themselves, through `:lang()`. Never set either per screen.
+- The terminal does the same for what it writes itself, in `apps/terminal/src/lib/writing-systems.css`. In a stylesheet, write a tight line as `line-height: max(0.92, var(--line-tight, 0))`, and give a big number `--figures` with its tracking, so it keeps it. Vietnamese has the letters but stacks its marks, so it gets the open lines too.
+- English inside another language, such as a plugin's own description, says so: `lang="en"`.
+- Look at a new heading in Japanese, Thai, Russian and German before calling it done.
 - Translate the idea of a short answer, not its words. If a language cannot say it in four words, use the plain sentence.
 - Never bake words into a picture.
 

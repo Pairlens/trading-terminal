@@ -36,10 +36,12 @@ import type { LpPositionEntry } from '@/lib/dex/lp-types'
 
 import {
   PANE_FOOTNOTE,
+  PANE_TABLE_BODY,
   PaneEmpty,
   PaneErrorBanner,
   Th,
 } from '@/components/panes/pane-primitives'
+import { Caption, Figure } from '@/components/panes/figures'
 import { DexPaneHeader } from '@/components/dex/dex-pane-primitives'
 import { RangeBadge } from '@/components/dex/lp-pane-primitives'
 import {
@@ -131,38 +133,40 @@ function FeeAccrualPaneInner({
       {/* The total, per token. Two lines at most: past that the table below is
           the readable form and a stacked list of ten symbols is not. */}
       <div className="shrink-0 pb-3">
-        <p className="text-[10px] text-muted-foreground">
-          {t('feeAccrual.claimableLabel')}
-        </p>
         {totals.length === 0 ? (
-          <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {t('feeAccrual.nothingClaimable')}
           </p>
         ) : (
-          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
             {totals.slice(0, 4).map((total) => (
-              <span
+              <Figure
                 key={total.symbol}
-                className="font-mono text-[15px] font-semibold text-up [font-variant-numeric:tabular-nums]"
+                className="text-[26px] tracking-[-0.045em] text-up"
               >
                 {formatAmount(total.amount)}
-                <span className="ml-1 text-[10.5px] font-normal text-muted-foreground">
+                <span className="ml-1.5 font-sans text-[13px] font-medium tracking-normal text-muted-foreground">
                   {total.symbol}
                 </span>
-              </span>
+              </Figure>
             ))}
           </div>
         )}
+        <Caption className="mt-1 block">
+          {t('feeAccrual.claimableLabel')}
+        </Caption>
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse">
+        <table className={cn('w-full', PANE_TABLE_BODY)}>
           {/* `bg-card`: the band that scrolls under the rows has to be the
               column's own surface, not the board's background. */}
           <thead className="sticky top-0 z-10 bg-card">
             <tr>
               <Th>{t('feeAccrual.columns.position')}</Th>
-              <Th align="right">{t('feeAccrual.columns.fee')}</Th>
+              <Th align="right" className="hidden @min-[340px]/pane:table-cell">
+                {t('feeAccrual.columns.fee')}
+              </Th>
               <Th align="right">{t('feeAccrual.columns.claimable')}</Th>
             </tr>
           </thead>
@@ -200,24 +204,24 @@ function FeeRow({
     (view.quoteFees !== null && view.quoteFees > 0)
 
   return (
-    <tr className="border-b border-border/40 text-xs">
-      <td className="py-1.5 pr-3">
-        <span className="flex items-center gap-1.5">
+    <tr className="h-11! hover:bg-well">
+      <td className="w-full max-w-0 pr-3 font-sans text-[13px]">
+        <span className="flex items-center gap-2">
           <span className="min-w-0 truncate">
             {view.baseSymbol}/{view.quoteSymbol}
           </span>
           <RangeBadge inRange={entry.inRange} compact />
         </span>
-        <span className="block truncate text-[10px] text-muted-foreground">
+        <span className="block truncate text-xs text-muted-foreground">
           {[entry.dexName, chain?.displayName].filter(Boolean).join(' · ')}
         </span>
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+      <td className="hidden pr-3 text-right text-muted-foreground @min-[340px]/pane:table-cell">
         {entry.feeTier === null ? '' : `${(entry.feeTier * 100).toFixed(2)}%`}
       </td>
-      <td className="py-1.5 text-right font-mono [font-variant-numeric:tabular-nums]">
+      <td className="text-right whitespace-nowrap">
         {view.baseFees === null && view.quoteFees === null ? (
-          <span className="text-[10.5px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {t('feeAccrual.notRead')}
           </span>
         ) : (
@@ -229,7 +233,7 @@ function FeeRow({
             </span>
             <span
               className={cn(
-                'block text-[10.5px]',
+                'block text-xs',
                 hasFees ? 'text-up' : 'text-muted-foreground',
               )}
             >
@@ -241,7 +245,7 @@ function FeeRow({
                 replays fee growth: it means this position's boundary ticks
                 could not be read, so only the settled amount is known. */}
             {entry.feesAsOf === 'last-touch' ? (
-              <span className="block text-[9.5px] font-normal text-muted-foreground">
+              <span className="block font-sans text-muted-foreground">
                 {t('feeAccrual.lastTouch')}
               </span>
             ) : null}

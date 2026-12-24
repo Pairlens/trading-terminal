@@ -139,6 +139,8 @@ export class NotificationRuntime {
           timestamp: Date.now(),
           channels: result.channelSteps.map((c) => c.def.type),
           deliveries,
+          event: payload.eventType,
+          pair: payload.pair,
         })
       }
     }
@@ -155,6 +157,9 @@ export type NotificationLogEntry = {
   timestamp: number
   channels: Array<string>
   deliveries?: Array<ChannelDeliveryResult>
+  /** What set it off, and on which pair. Entries from older builds have none. */
+  event?: string
+  pair?: string
 }
 
 /** Singleton instance */

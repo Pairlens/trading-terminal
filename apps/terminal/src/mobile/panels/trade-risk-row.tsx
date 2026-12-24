@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * "Risk used 1.6% of 2.0% cap" — the ticket's third summary row.
+ * "Risk used 1.6% of 2.0% cap", one line of the ticket's figures, and the card
+ * that takes the button's place when that is more than the user allows.
  *
- * The design calls this first-class and it is: the desk carries a persistent
- * risk bar, and a phone that quietly drops it would be the one surface where a
- * user cannot see how big the order they are about to place actually is.
+ * The line is first-class: the desk carries a persistent risk bar, and a phone
+ * that quietly drops it would be the one surface where a user cannot see how
+ * big the order they are about to place actually is.
  *
  * The numbers are the real ones. `orderNotionalUsd` + `evaluatePositionSize`
  * are the same pure functions the guarded order path enforces with
@@ -30,10 +31,13 @@ import { memo, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
+import { PRESS } from '../primitives/press'
 import {
   evaluatePositionSize,
+  lowerToLimit,
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
+import { haptic } from '@/lib/haptics'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
 
@@ -130,30 +134,104 @@ export const TradeRiskRow = memo(function TradeRiskRow({
     return () => onBlocksChange(false)
   }, [onBlocksChange])
 
-  const used = ratioPct == null ? '—' : `${ratioPct.toFixed(1)}%`
+  const used = ratioPct == null ? '--' : `${ratioPct.toFixed(1)}%`
   const value =
     ratioPct == null
       ? used
       : capPct > 0
         ? t('mobile.trade.riskUsedValue', {
             used,
-            cap: `${capPct.toFixed(1)}%`,
+            cap: `${capPct}%`,
           })
         : t('mobile.trade.riskUsedNoCap', { used })
 
   return (
-    <div className="flex items-baseline justify-between gap-3 text-[12px] leading-normal">
-      <span className="text-muted-foreground">
-        {t('mobile.trade.riskUsed')}
-      </span>
-      <span
+    <>
+      <dt className="text-quiet">{t('mobile.trade.riskUsed')}</dt>
+      <dd
         className={cn(
-          'font-mono tabular-nums',
-          exceeds ? 'font-semibold text-down' : 'text-foreground',
+          'text-right font-mono font-medium tabular-nums',
+          exceeds && 'text-caution',
         )}
       >
         {value}
-      </span>
+      </dd>
+    </>
+  )
+})
+
+/**
+ * The order the user's own limit stopped, where the button would be.
+ *
+ * Cream, because no money moves. Its button puts the most the limit allows in
+ * the amount and says how much that is. It never places the order.
+ *
+ * A leaf for the same reason the line above is one: it reads the portfolio.
+ */
+export const TradeRiskStop = memo(function TradeRiskStop({
+  amount,
+  decimals,
+  unit,
+  onLower,
+  onSettings,
+  ...input
+}: TradeRiskInput & {
+  /** What the amount field holds, in whatever it counts. */
+  amount: number
+  /** Decimals that amount may carry. */
+  decimals: number
+  unit: string
+  onLower: (amount: string) => void
+  onSettings: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const { ratioPct, capPct } = useTradeRisk(input)
+  const most =
+    ratioPct === null
+      ? null
+      : lowerToLimit({ amount, ratioPct, limitPct: capPct, decimals })
+
+  return (
+    <div
+      className="rounded-[18px] bg-solid p-[18px] text-solid-foreground"
+      role="alert"
+    >
+      <h3 className="font-display text-[28px] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">
+        {t('terminal.trade.stoppedTitle')}
+      </h3>
+      <p className="mt-2.5 mb-3.5 text-sm leading-[1.4]">
+        {t('common.positionSizeExceeded', {
+          ratioPct: ratioPct?.toFixed(1) ?? '--',
+          maxPositionSize: capPct,
+        })}
+      </p>
+      <div className="grid gap-2">
+        {most !== null ? (
+          <button
+            className="pl-press flex h-[50px] items-center justify-center rounded-board bg-solid-foreground px-4 font-display text-lg leading-none font-semibold tracking-[-0.02em] text-solid"
+            onClick={() => {
+              haptic('impact')
+              onLower(String(most))
+            }}
+            type="button"
+            {...PRESS}
+          >
+            <span className="truncate">
+              {t('terminal.trade.lowerTo', {
+                amount: `${most.toLocaleString(i18n.language, { maximumFractionDigits: 8 })} ${unit}`,
+              })}
+            </span>
+          </button>
+        ) : null}
+        <button
+          className="pl-press flex h-11 items-center justify-center rounded-board bg-solid-foreground/12 px-4 text-[15px] font-semibold"
+          onClick={onSettings}
+          type="button"
+          {...PRESS}
+        >
+          {t('terminal.trade.riskSettings')}
+        </button>
+      </div>
     </div>
   )
 })

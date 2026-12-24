@@ -59,7 +59,7 @@ export function NotificationsAssistantSurface({
           watching: bindings.map(
             (binding) => `${binding.pair} on ${binding.market}`,
           ),
-          uncommittedChanges: (draft?.pendingChanges.length ?? 0) > 0,
+          uncommittedChanges: draft !== null && state.hasPendingChanges(),
           savedAlerts: count,
         },
       }

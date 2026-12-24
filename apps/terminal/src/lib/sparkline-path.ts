@@ -10,10 +10,14 @@
  * reads as "no trend" when it should read as "no data" or "flat".
  */
 
+export type SparklinePoint = [x: number, y: number]
+
 export type SparklineGeometry = {
   /** `M…L…` path through every close, left to right. */
   line: string
-  /** The same path closed along the bottom edge, for the gradient fill. */
+  /** The points the line runs through, for a chart that draws part of it. */
+  points: Array<SparklinePoint>
+  /** The same path closed along the bottom edge, for a filled area. */
   area: string
   /** Where the window ends relative to where it started. */
   up: boolean
@@ -93,15 +97,45 @@ export function buildSparkline(
         : height - pad - ((value - min) / span) * usableHeight,
     )
 
-  const line = values
-    .map((value, i) => `${i === 0 ? 'M' : 'L'}${xAt(i)},${yAt(value)}`)
-    .join('')
+  const points = values.map((value, i): SparklinePoint => [xAt(i), yAt(value)])
+  const line = pathThrough(points)
 
   return {
     line,
+    points,
     area: `${line}L${round(width)},${round(height)}L0,${round(height)}Z`,
     up: last >= first,
     lastX: xAt(values.length - 1),
     lastY: yAt(last),
+  }
+}
+
+function pathThrough(points: Array<SparklinePoint>): string {
+  return points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join('')
+}
+
+/**
+ * The first part of a line, and the point where it stops.
+ *
+ * `fraction` runs over the points rather than over the length of the path, so
+ * 0.5 is the middle of the window in time, which is what somebody pointing at
+ * the middle of the chart is asking about.
+ */
+export function sparklineUpTo(
+  points: Array<SparklinePoint>,
+  fraction: number,
+): { line: string; x: number; y: number } {
+  const last = points.length - 1
+  const at = Math.min(1, Math.max(0, fraction)) * last
+  const whole = Math.min(last, Math.floor(at))
+  const rest = at - whole
+  const from = points[whole]
+  const to = points[Math.min(last, whole + 1)]
+  const x = round(from[0] + (to[0] - from[0]) * rest)
+  const y = round(from[1] + (to[1] - from[1]) * rest)
+  return {
+    line: pathThrough([...points.slice(0, whole + 1), [x, y]]),
+    x,
+    y,
   }
 }

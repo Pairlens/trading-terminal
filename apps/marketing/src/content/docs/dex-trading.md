@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 5
 eyebrow: For traders
-updated: 9 SEP 2026
+updated: 24 DEC 2026
 readTime: 15 min read
 ---
 
@@ -85,14 +85,14 @@ approved.
 
 ## Finding a pool
 
-The **DEX** Discovery tab goes chain first, then pool.
+The **On-chain** tab in Discovery goes chain first, then pool.
 
 **Chains** is the rail down the left: every chain, with its gas price, total
 liquidity and a day's volume. Chains you have no connector for still appear,
 dimmed, with an install link, because a chain that is simply missing looks like a
 gap in the product while a dimmed row is an answer.
 
-**Pool Map** draws the chain's top pools as a treemap: tiles sized by the day's
+**Pool map** draws the chain's top pools as a treemap: tiles sized by the day's
 volume and tinted by the day's move, so the biggest money and the biggest
 movement read in one glance. Switch the sizing to Liquidity, Trades, or
 **Turnover**, which is a day's volume against the liquidity backing it. Turnover
@@ -100,23 +100,25 @@ is the one that separates a pool actually trading from a pool merely large.
 
 Two filters decide which pools get a tile, and both exist because fake volume is
 cheap on-chain: a pool must hold at least $10,000 of published liquidity, and its
-claimed volume has to stay within plausible bounds for that liquidity. A footer
-opens the full ranked list, dust included.
+claimed volume has to stay within plausible bounds for that liquidity. **More
+pools on this chain** opens the full ranked list, dust included.
 
-Clicking a tile pins the token's **contract address** rather than its ticker,
-because a pool map is exactly where two tokens with the same symbol turn up next
-to each other.
+Click a tile to read that pool in the two panels beside the map. Double-click it,
+or press **Open chart and swap**, to trade it. Either way the token travels by its
+**contract address** rather than its ticker, because a pool map is exactly where
+two tokens with the same symbol turn up next to each other.
 
-**Liquidity Flow** charts net trading flow through the selected pool in
-five-minute buckets, with the biggest single swaps beside it. The name is
-careful: this measures money that crossed the pool, buys minus sells, not
-deposits or withdrawals. It is the number that moves price.
+**Liquidity flow** charts net trading flow through the selected pool over its
+latest swaps, in steps as short as the pool is busy; the line under the bars says
+how long each one is. The name is careful: this measures money that crossed the
+pool, buys minus sells, not deposits or withdrawals. It is the number that moves
+price.
 
-**Pool Detail** is the selected pool at a glance: both tokens, the price with the
+**Pool detail** is the selected pool at a glance: both tokens, the price with the
 day's and the hour's move, liquidity, volume, turnover, buys against sells, the
 price impact of a $10k swap, the fee tier, how old the pool is, and both sides'
-reserves. Under it, an hour of buy versus sell pressure and the pool's recent
-swaps over a dollar. The pool's own address links to the block explorer.
+reserves. Under it, buy versus sell pressure and the pool's swaps, by size or by
+time. The pool's own address links to the block explorer.
 
 Fields nobody publishes are left out rather than filled with dashes.
 
@@ -142,7 +144,7 @@ is what keeps a swap pointed at the PEPE you picked rather than the eightieth
 copy of it.
 
 The title above the chart is not that string. Pairlens remembers what a token was
-called on the row you picked it from, so the header reads `USDT-USDC`, the ticket
+called on the row you picked it from, so the header reads `USDT-USDC`, the button
 says Sell USDT, and the address is one hover away.
 
 Open a token from a link instead and the terminal has never seen it, so it shows
@@ -159,13 +161,13 @@ An on-chain pair has no order book, and the layout does not draw one. Some data
 providers synthesize a fake bid and ask around the pool price, and a book built
 from that would be fabricated depth. Three panels do the job instead.
 
-**Pool Stats** sits under the chart: value locked, both reserves, a day's volume,
+**Pool stats** sits under the chart: value locked, both reserves, a day's volume,
 the fee tier, and **price impact at $1,000, $10,000 and $100,000**. Those impact
 rows are the most useful numbers on the board, and they are live quotes rather
 than arithmetic on the reserves, which is why one can beat the pool's own curve:
 the router may split your order across pools this panel never read.
 
-**On-chain Trades** is the tape: every swap through the pool as it confirms. The
+**On-chain trades** is the tape: every swap through the pool as it confirms. The
 counterparty column is an address and nothing else. No wallet-labelling source is
 connected, and a badge reading "market maker" would be a guess about who is on
 the other side of your trade, so the address links to the explorer and you decide
@@ -177,7 +179,7 @@ pick rather than reading your ticket, and nothing on that path signs anything.
 
 ## The same token on every chain
 
-On the **Cross-Chain** board, the **Chain Ladder** prices a token on every chain
+On the **Cross-Chain** board, the **Chain ladder** prices a token on every chain
 and ranks by what actually lands: output value minus the chain's gas cost.
 
 That last column is the point. **The deepest pool is routinely not the best
@@ -231,7 +233,7 @@ that carries the execution preset. A stop-loss is refused rather than faked, for
 the reason [Build a workflow](/docs/build-a-workflow) gives: a resting limit
 below the market fills instantly, which is the opposite of a stop.
 
-The submit button carries an **ON-CHAIN** badge and holds for the full duration,
+The order button asks for the full hold and says under it that real money moves,
 because a swap is irreversible the moment it lands.
 
 ## Liquidity positions
@@ -250,7 +252,7 @@ move and you can hold less value than if you had simply held the two tokens and
 done nothing. Fees are meant to compensate for that, and often do not. Understand
 this before providing liquidity to a volatile pair.
 
-**LP Position** and **Fee Accrual** read your positions directly off the chain,
+**LP position** and **Fee accrual** read your positions directly off the chain,
 on all five EVM chains and on Solana: your price range, whether the pool is
 trading inside it, how much headroom is left, what your liquidity currently
 stands for in both tokens, and what fees you are owed.
@@ -272,7 +274,7 @@ closes a real position on.
 
 ## Managing a position
 
-**Manage Liquidity** does the three things you can do to a position without
+**Manage liquidity** does the three things you can do to a position without
 replacing it.
 
 **Collect** claims your earned fees, both tokens, to your wallet.
@@ -306,7 +308,7 @@ routine operation in crypto. Bridges have been the single largest category of
 hack by value. Move what you need, when you need it, rather than parking funds
 mid-flight.
 
-**Bridge Route** takes a source chain, a target chain and a size, and answers
+**Bridge route** takes a source chain, a target chain and a size, and answers
 with a live route: what lands, the guaranteed floor under that, the bridge's fee,
 the gas, and which bridge would carry it. Fee and gas stay separate because
 different things go wrong with each, and the floor sits beside the estimate
@@ -328,7 +330,7 @@ else. Nothing else of yours may move, and no account of yours may come away with
 a new spending permission it did not have before. A failing simulation is a
 refusal that quotes what the chain said.
 
-**In Flight** tracks what is still crossing. A bridge send outlives the tab it
+**In flight** tracks what is still crossing. A bridge send outlives the tab it
 was made in, so the rows are kept locally and polled until each transfer settles
 or fails.
 

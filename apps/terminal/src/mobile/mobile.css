@@ -2,1420 +2,387 @@
  * Copyright (c) 2026 Juan Ignacio Molina Estrada
  * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  *
- * Mobile "Focus" surface paint.
+ * The phone.
  *
- * Every glass/scrim treatment from the design handoff, expressed against the
- * theme tokens rather than against the Warm Precision literals it was drawn
- * in — see the Paint block below for the mapping and for the four literals
- * that survived it (the venue plate, the shadows, the pinned radii and the
- * scrim's black).
- *
- * These are utilities rather than a <Glass> component on purpose: a wrapper
- * div around forty elements fights flex layout for values that are pure paint.
+ * One chart that never goes away, and everything else on top of it: a sheet
+ * for Watchlist and Trade, a page for Discover, and the assistant's own room.
+ * Surfaces are flat, in the same three steps as a board on the desktop
+ * (`--background`, `--card`, then wells and raised chips), and colour means
+ * what it means there: money, an asset class, or the assistant.
  */
+
+@import './stage/stage.css';
 
 @layer components {
   /* ── Geometry ────────────────────────────────────────────────────
      One source of truth for the phone's bands. Components read the
      variables; nothing outside this file touches env(safe-area-inset-*).
 
-     Declared on :root as well as on the shell element because the sheet and
-     the overlays are PORTALED to <body> — a custom property that only exists
-     on .pl-mobile-root would not inherit down to them, and every sheet would
-     open at `top: 0`. Inert everywhere else: no desktop rule reads them. */
+     Declared on :root as well as on the shell element because the sheets and
+     the overlays are PORTALED to <body>, where a custom property that only
+     exists on .pl-mobile-root does not reach. Inert everywhere else: no
+     desktop rule reads them. */
   :root,
   .pl-mobile-root {
     --pl-safe-top: env(safe-area-inset-top, 0px);
     --pl-safe-bottom: env(safe-area-inset-bottom, 0px);
-    --pl-ctx-h: 44px;
+
+    /* The row with the market, the venue and you. */
+    --pl-ctx-h: 46px;
     --pl-chart-top: calc(max(var(--pl-safe-top), 8px) + var(--pl-ctx-h) + 6px);
-    --pl-tabbar-h: 46px;
-    /* The reserve under the bottom row.
 
-       On a home-indicator phone `env(safe-area-inset-bottom)` is ~34px and
-       wins. In Safari it is 0 or near it, because the browser's own bottom bar
-       already occupies that space — so the fallback is the gap the user sees
-       between our tab bar and the URL bar, and 30px of it read as dead air.
-       10px keeps the row off the chrome without stacking two paddings. */
-    --pl-bottom-inset: max(var(--pl-safe-bottom), 10px);
-    /* The tab bar's full footprint: 8px top padding + row + that reserve. The
-       chart floor stops here and sheets pad their scroll region by the same
-       amount. */
-    --pl-tabbar-total: calc(var(--pl-tabbar-h) + 8px + var(--pl-bottom-inset));
+    /* The five tabs. In Safari the browser's own bar already sits under ours
+       and the inset is 0; on a home-indicator phone the indicator may overlap
+       the last eight pixels, which is ground and nothing else. */
+    --pl-tabbar-h: 52px;
+    --pl-bottom-inset: max(12px, calc(var(--pl-safe-bottom) - 8px));
+    --pl-tabbar-total: calc(12px + var(--pl-tabbar-h) + var(--pl-bottom-inset));
 
-    /* vaul's release curve, restated once for everything that has to settle in
-       lockstep with the sheet. */
-    --pl-sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
-    --pl-sheet-dur: 0.5s;
+    /* The price. Drawn at 97px on a tall phone, and it gives way before the
+       chart does: a phone in Safari has 660px, not 874. */
+    --pl-price-size: clamp(50px, 11.1svh, 97px);
+    --pl-hero-h: calc(var(--pl-price-size) * 0.845 + 46px);
+    /* The same price beside a sheet. */
+    --pl-price-h: 62px;
+    --pl-times-h: clamp(52px, 7.1svh, 62px);
+    --pl-tools-h: clamp(48px, 6.4svh, 56px);
+    /* What is left of the chart above a ticket with a price of its own. */
+    --pl-strip: clamp(96px, 17.2svh, 150px);
+    --pl-indicators-h: clamp(320px, 50svh, 460px);
   }
 
-  /* ── Paint ───────────────────────────────────────────────────────
-     Every fill, line and wash the shell draws, derived from the shadcn tokens
-     a `theme:override` plugin sets. Picking a theme repaints the sheet, the
-     top bar, the tab bar and the chips with it, and a LIGHT theme inverts
-     them — which the old alpha-on-white literals could not do, because white
-     at 6% over paper is still white.
-
-     Three questions decide which variable a colour becomes:
-       an opaque fill              → a surface step, `--pl-surface*`
-       a 1px division              → `--pl-hairline` / `--pl-edge*`
-       a tint over another surface → `--pl-wash*`
-     Accents stay `--primary`, P&L stays `--up`/`--down`, and the AI gradient
-     stays `--magic-*`. Shadows stay black: they read as depth over any fill.
-
-     `:root` ONLY — deliberately NOT also `.pl-mobile-root` like the geometry
-     block above. Custom properties resolve by proximity before specificity, so
-     a copy declared on the shell element would beat the inherited
-     `:root.dark` value for the whole subtree and every dark lift below would
-     silently never apply. Nothing here is portaled-only, so `:root` is
-     enough for the sheet and the overlays on <body> as well. */
-  :root {
-    /* The elevation ladder, built from `--card` rather than walking
-       `--card` → `--popover` → `--secondary`: `--popover` is not reliably a
-       step ABOVE `--card` (cyberpunk-neon puts it below), and a popover over
-       a toolbar over a sheet needs the ladder to be monotonic whoever wrote
-       the theme.
-
-       Light themes take no lift at all — paper is already the top of the
-       ladder and cannot get brighter, so there the step is carried by
-       `--pl-edge` and the shadows instead. */
-    --pl-surface: var(--card);
-    --pl-surface-raised: var(--card);
-    --pl-surface-overlay: var(--card);
-    --pl-surface-float: var(--card);
-
-    /* The co-pilot's sheet: the same surface pulled toward `--accent`, the one
-       token every theme defines in its primary's hue. It is the fill half of
-       the magic hairline — an AI surface should read as one before the
-       gradient on its edge is noticed. */
-    --pl-surface-ai: color-mix(in oklab, var(--card) 70%, var(--accent) 30%);
-
-    /* Lines and washes are foreground-relative, so they invert for free: what
-       was white-on-charcoal becomes ink-on-paper. Light needs more of itself
-       than dark does to read at 1px, hence two sets rather than one. */
-    --pl-hairline: color-mix(in oklab, var(--foreground) 9%, transparent);
-    --pl-edge: color-mix(in oklab, var(--foreground) 12%, transparent);
-    --pl-edge-strong: color-mix(in oklab, var(--foreground) 20%, transparent);
-    --pl-wash: color-mix(in oklab, var(--foreground) 5%, transparent);
-    --pl-wash-strong: color-mix(in oklab, var(--foreground) 9%, transparent);
-    --pl-wash-heavy: color-mix(in oklab, var(--foreground) 14%, transparent);
-
-    /* A dismiss veil dims in both modes — a light theme does not want a white
-       scrim, it wants less black. */
-    --pl-scrim: rgb(0 0 0 / 0.3);
-    --pl-shadow-a: 0.16;
-    --pl-shadow-soft-a: 0.12;
-
-    /* The chart's own colours. Overwritten from JS on `.pl-mobile-root` (see
-       lib/chart-paint.ts): the chart engine reads concrete colours from the
-       theme plugin's `chart` block, NOT the CSS tokens, so anything that has
-       to disappear into the plot has to come from that same source or it
-       reads as a grey band. These two are the CSS equivalents of
-       use-chart-theme's own defaults, for the frames before the shell
-       mounts. */
-    --pl-chart-ink-rgb: 15 13 11;
-    --pl-chart-fg: var(--foreground);
-
-    /* Composed shadows, so a Tailwind arbitrary value stays one token. */
-    --pl-shadow-tag: 0 4px 14px rgb(0 0 0 / var(--pl-shadow-soft-a));
-    --pl-shadow-popover:
-      0 20px 54px rgb(0 0 0 / var(--pl-shadow-a)),
-      inset 0 0 0 1px var(--pl-edge);
-  }
-
-  /* Everything DERIVED from the chart's colours, declared on the shell and
-     not on `:root` — that placement is load-bearing, not tidiness.
-
-     A custom property whose value contains `var()` is substituted at
-     computed-value time on the element the declaration lands on. JS writes
-     `--pl-chart-ink-rgb` as an inline style on `.pl-mobile-root`, so a
-     `--pl-halo-*` declared up on `:root` would resolve against `:root`'s
-     value — the pre-mount fallback — and inherit that resolved token down
-     for good. Shipped exactly that once: a light theme with a black halo
-     stamped around the price.
-
-     Everything in here lives inside the shell (the readout and the timeframe
-     chip), so the shell element is the right and only home. */
-  .pl-mobile-root {
-    --pl-chart-edge: color-mix(in oklab, var(--pl-chart-fg) 16%, transparent);
-
-    /* The price readout's halo. Two layers: the tight one keeps a thin glyph
-       readable directly over a wick, the wide one is the falloff. Made of the
-       chart's ink so it thickens the plot behind the type instead of painting
-       black over a light chart. */
-    --pl-halo-tight:
-      0 1px 3px rgb(var(--pl-chart-ink-rgb) / 0.92),
-      0 2px 10px rgb(var(--pl-chart-ink-rgb) / 0.8);
-    --pl-halo-wide:
-      0 1px 3px rgb(var(--pl-chart-ink-rgb) / 0.92),
-      0 2px 14px rgb(var(--pl-chart-ink-rgb) / 0.8);
-  }
-
-  /* Dark themes elevate by adding light. The three lift percentages are
-     calibrated so Warm Precision — the default — resolves to the literals
-     this shell shipped with (sheet rgb(20,19,17), toolbar 24, popover 32,
-     glass 42): the sweep to tokens is not allowed to restyle the default
-     theme, only to let the other seventeen through. */
-  :root.dark {
-    --pl-surface: color-mix(in oklab, var(--card) 97%, var(--foreground) 3%);
-    --pl-surface-raised: color-mix(
-      in oklab,
-      var(--card) 94%,
-      var(--foreground) 6%
-    );
-    --pl-surface-overlay: color-mix(
-      in oklab,
-      var(--card) 90%,
-      var(--foreground) 10%
-    );
-    --pl-surface-float: color-mix(
-      in oklab,
-      var(--card) 85%,
-      var(--foreground) 15%
-    );
-
-    --pl-hairline: color-mix(in oklab, var(--foreground) 5.5%, transparent);
-    --pl-edge: color-mix(in oklab, var(--foreground) 8%, transparent);
-    --pl-edge-strong: color-mix(in oklab, var(--foreground) 16%, transparent);
-    --pl-wash: color-mix(in oklab, var(--foreground) 4.5%, transparent);
-    --pl-wash-strong: color-mix(in oklab, var(--foreground) 8%, transparent);
-    --pl-wash-heavy: color-mix(in oklab, var(--foreground) 12%, transparent);
-
-    --pl-scrim: rgb(8 8 10 / 0.5);
-    --pl-shadow-a: 0.65;
-    --pl-shadow-soft-a: 0.55;
-  }
-
-  /* The docked sheet's live position, written from a rAF in mobile-sheet.tsx.
-     0 → 1 as the sheet comes up to its default snap, then 0 → 1 again as it
-     goes on to the expanded one.
-
-     `:root` ONLY, unlike the geometry above. The rAF writes these as inline
-     styles on <html> and they reach the whole document by inheritance; a
-     second declaration on `.pl-mobile-root` would re-declare them as 0 for the
-     entire shell subtree and every consumer inside it would read the default
-     forever. (The chart band is inside the shell; the sheet is portaled to
-     <body>. Only `:root` covers both.) */
-  :root {
-    --pl-sheet-dock: 0;
-    --pl-sheet-expand: 0;
-  }
-
-  /* While a rAF is driving the two variables above, nothing derived from them
-     may also be running a transition — a transition chasing a target that
-     moves every frame lags the finger by its own duration. */
-  html.pl-sheet-driving .pl-readout,
-  html.pl-sheet-driving .pl-readout-hero,
-  html.pl-sheet-driving .pl-readout-compact,
-  html.pl-sheet-driving .pl-tf-chip,
-  html.pl-sheet-driving .pl-chart-scrim,
-  html.pl-sheet-driving .pl-chart-footer {
-    transition: none;
-  }
-
-  /* Resolves `--pl-chart-top` to px for the sheet's snap-point geometry (see
-     mobile-sheet.tsx). Measurable, invisible, never in flow. */
-  .pl-chart-top-probe {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: var(--pl-chart-top);
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  /* ── Surfaces ──────────────────────────────────────────────────── */
-  /* The ring is what carries the pill on a LIGHT theme, where the fill is
-     paper over paper and the top sheen has nothing to highlight. In dark it
-     lands within a couple of RGB of the fill it surrounds, so it costs the
-     default nothing.
-
-     The 99px radius is PINNED, here and on the tab bar and the sheet's top
-     corners: the shell's silhouette stays the same shape under every theme,
-     `--radius` or not. Themes get to recolour the phone, not restyle it. */
-  /* Unprefixed only, here and everywhere below. The build adds
-     `-webkit-backdrop-filter` itself; hand-writing the pair makes it emit the
-     prefixed property ALONE, which Chrome no longer understands. That is how
-     the phone's glass lost its blur in production while dev looked right.
-     See the same note in assistant-glass.css. */
-  .pl-glass {
-    background: color-mix(in oklab, var(--pl-surface-float) 86%, transparent);
-    backdrop-filter: blur(18px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 var(--pl-wash-strong),
-      inset 0 0 0 1px var(--pl-edge);
-    border-radius: 99px;
-  }
-
-  /* The sheet TRAVELS between panels instead of teleporting: watchlist 150 →
-     trade 160 → copilot 186 are three heights of one sheet, and a jump cut
-     between them is what made a tab switch read as a page navigation. Since
-     the snap-point rebuild that travel is vaul's own transform — the element's
-     `top` no longer moves, so the `top` transition that used to carry it is
-     gone. Background still travels, so the co-pilot's darker fill fades in
-     rather than blinking.
-
-     `!important` on the transition is not decoration. vaul owns this
-     element's inline `transition` — it writes `transform .5s …` on release
-     and `none` while dragging — so a plain class declaration is overwritten
-     the first time a sheet is dragged and never applies again. The important
-     rule therefore also has to RESTATE vaul's transform transition, or the
-     drag release would stop animating. The dragging class (higher
-     specificity, also important) hands control straight back for the duration
-     of the drag. */
-  /* Opaque, where the design drew 0.97.
-
-     That 3% was free when the chart stopped at the sheet's top edge: there was
-     nothing behind the sheet to show through. The chart now runs full height
-     underneath it, and 3% of a live plot is candle wicks and price-axis labels
-     crawling across the watchlist. Measured on device-sized screenshots — the
-     alpha is a regression the moment the chart stops resizing. */
-  /* `--pl-surface` is a mix of two opaque theme tokens, so it stays opaque —
-     which the note above makes mandatory rather than nice. A theme that
-     shipped an alpha `--card` would put candle wicks back under the
-     watchlist, so the token contract (shadcn surfaces are opaque) is what
-     this rule leans on.
-
-     The 24px top radius is PINNED, not `--radius`: see `.pl-glass`. */
-  .pl-sheet {
-    background: var(--pl-surface);
-    border-top: 1px solid var(--pl-edge);
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -20px 60px rgb(0 0 0 / var(--pl-shadow-a));
-    position: relative;
-    transition:
-      transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
-      background-color 240ms ease-out !important;
-  }
-
-  .pl-sheet.vaul-dragging {
-    transition: none !important;
-  }
-
-  /* The exit, owned outright.
-
-     It has to be an ANIMATION and not a transition: Radix's `Presence` keeps a
-     closing node mounted only while `animationName` is something, and waits
-     only for `animationend`. A transition-only exit is torn out of the DOM on
-     the close frame — the "it disappears all of a sudden" this rule fixes.
-
-     vaul ships such an animation (`slideToBottom`) and it is not usable here
-     for two reasons, both measured at 402×874:
-       · it travels to `--initial-transform` (default `100%` = the element's
-         OWN height). A snap sheet is `top: 0` and sized for its LARGEST snap,
-         so 100% left 66px of it still on screen when the animation ended and
-         the node vanished — while the drawing toolbar, which rides the sheet's
-         position, was still 10% out and finished its entrance alone afterwards.
-       · its start is IMPLICIT (a `to`-only keyframe), so it begins wherever
-         vaul's inline transform happens to be. On release vaul snaps the sheet
-         back to the nearest snap point before we get to close it — a drag of
-         more than 40% of the viewport teleported the sheet from the finger's
-         position back UP to its resting height and slid out from there.
-
-     So both ends are stated explicitly, in px the component computes: `from`
-     is where the sheet actually is at the moment of dismissal (the release
-     position for a drag, the resting snap otherwise) and `to` is the viewport.
-     Nothing vaul writes to the inline transform during the exit can move it.
-
-     `transition: none` alongside is not redundant: transitions outrank
-     animations in the cascade, and vaul's snap-back sets one on `transform` in
-     the same tick. Blink happens to skip a transition on a property an
-     animation already owns; WebKit is the shell's other engine and the spec is
-     on the transition's side, so the ambiguity is removed rather than relied
-     on.
-
-     `pointer-events` for the same reason the outgoing `.pl-sheet-scroll` drops
-     them mid-swap: half a second of a leaving sheet must not swallow a tap
-     meant for the chart it is uncovering. It carries `!important` for the same
-     reason the two declarations above it do: vaul's injected stylesheet is
-     UNLAYERED and outranks this whole layer regardless of specificity —
-     without it a leaving sheet computes `auto` and stays hit-testable for the
-     length of the exit (measured). */
-  .pl-sheet[data-state='closed'] {
-    animation: plSheetOut var(--pl-sheet-dur) var(--pl-sheet-ease) forwards !important;
-    transition: none !important;
-    pointer-events: none !important;
-  }
-
-  @keyframes plSheetOut {
-    from {
-      transform: translate3d(0, var(--pl-sheet-exit-from, 0px), 0);
-    }
-    to {
-      transform: translate3d(0, var(--pl-sheet-exit-to, 100%), 0);
-    }
-  }
-
-  /* The panel content fades through the swap; the sheet itself does not.
-
-     `padding-bottom` is the below-the-fold remainder of the largest snap (see
-     mobile-sheet.tsx) and eases on vaul's own curve, so a panel whose bottom
-     row is pinned by a percentage height — the co-pilot composer — travels
-     with the sheet instead of jumping to its new place half a second early.
-     A list never sees it: bottom padding moves nothing above it. */
-  .pl-sheet-scroll {
-    transition:
-      opacity 170ms ease-out,
-      padding-bottom 0.5s cubic-bezier(0.32, 0.72, 0, 1);
-  }
-
-  .pl-sheet-scroll[data-swapping='true'] {
-    opacity: 0;
-    /* Invisible must mean untouchable: without this the outgoing Trade
-       ticket's slide-to-confirm stays hit-testable at opacity 0 for the
-       length of the swap. The handle and edges live outside this element, so
-       vaul's drag is unaffected. */
-    pointer-events: none;
-    transition-duration: 110ms;
-  }
-
-  /* Co-pilot keeps the sheet geometry and swaps the fill, plus the 2px magic
-     hairline that marks every AI surface in this product. The hairline is
-     declared on every sheet and revealed by opacity so switching INTO the
-     co-pilot fades it in instead of popping a gradient bar into place.
-
-     The BOX is 24px tall — the corner radius — while the gradient it paints is
-     still only 2px. That is what keeps the hairline inside the sheet's rounded
-     silhouette: a 2px-tall box cannot hold a 24px vertical radius, so the
-     browser scales every corner down to ~2px and the strip squares off past
-     the curve, floating outside the sheet's own edge. At the radius' own
-     height the corners resolve unscaled and `border-radius` clips the
-     background to the curve. `pointer-events: none` because a 24px box over
-     the grab handle would otherwise be the drag target. */
-  .pl-sheet::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 24px;
-    border-radius: 24px 24px 0 0;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 240ms ease-out;
-    background: linear-gradient(
-        90deg,
-        var(--magic-1),
-        var(--magic-2),
-        var(--magic-3)
-      )
-      no-repeat top left / 100% 2px;
-  }
-
-  .pl-sheet-copilot {
-    background: var(--pl-surface-ai);
-  }
-
-  .pl-sheet-copilot::before {
-    opacity: 1;
-  }
-
-  /* ONE magic hairline per surface.
-
-     The desktop AI surfaces paint their own 3px `.magic-gradient` seam across
-     the top of their column, which is right in a pane or a window with nothing
-     above it. In the sheet that seam lands 21px lower (the grab strip's
-     height) and the phone shows two parallel gradients with the handle between
-     them. The sheet's wins: it is the one that follows the rounded silhouette
-     and fades in as the panel swaps. Scoped to the mobile wrapper, so every
-     desktop surface keeps its own, and it stays a guard rather than a
-     correction when the mounted chat happens to paint no seam at all.
-
-     The wrapper also pins every text field it can grow to 16px. iOS Safari
-     zooms the viewport when a focused field is under that, and this is the one
-     screen where the keyboard is guaranteed to open; pinning the ELEMENT KINDS
-     rather than today's `textarea` is what keeps that true when the composer
-     changes shape. `!important` because the utilities layer outranks this one,
-     and a `text-sm` on some future field would otherwise win. */
-  .pl-copilot-mobile .magic-gradient {
-    display: none;
-  }
-
-  .pl-copilot-mobile
-    :is(input, textarea, [contenteditable]:not([contenteditable='false'])) {
-    font-size: 16px !important;
-  }
-
-  /* A sheet-coloured sticky strip INSIDE a sheet's scroll region (the
-     watchlist's search/chips header): the sheet's own fill exactly, so rows
-     scrolling beneath cannot ghost through it, and free of the sheet's
-     hairline pseudo, transition and edge chrome. */
-  .pl-sheet-solid {
-    background: var(--pl-surface);
-  }
-
-  /* The grab strip. The bar is still the design's 40 × 4 at 9px from the top
-     and the block is still 21px tall, but the strip now spans the sheet: with
-     the scroll region opted out of dragging (see mobile-sheet.tsx) this is the
-     surface a drag-to-resize starts on, and a 40px-wide target is not one. */
+  /* The handle of a picker. It sits over the title's first letter, not in the
+     middle: the title is what you take hold of. */
   .pl-handle {
     position: relative;
     height: 21px;
     touch-action: none;
   }
-
   .pl-handle::before {
     content: '';
     position: absolute;
-    top: 9px;
-    left: 50%;
+    top: 10px;
+    left: 16px;
     width: 40px;
     height: 4px;
-    margin-left: -20px;
-    border-radius: 99px;
-    /* The one grab affordance on the surface, so it is a wash and not a
-       hairline — it has to be seen, not inferred. */
-    background: color-mix(in oklab, var(--foreground) 24%, transparent);
+    border-radius: 2px;
+    background: var(--raised);
   }
 
-  .pl-toolbar {
-    background: color-mix(in oklab, var(--pl-surface-raised) 92%, transparent);
-    backdrop-filter: blur(20px) saturate(180%);
-    border-top: 1px solid var(--pl-hairline);
+  /* ── The conversation ────────────────────────────────────────────
+     iOS zooms the page on focusing any field under 16px, and it never zooms
+     back. */
+  .pl-copilot-mobile
+    :is(input, textarea, [contenteditable]:not([contenteditable='false'])) {
+    font-size: 16px !important;
+  }
+  .assistant.pl-copilot-mobile {
+    --ai-tile: var(--well);
+    --ai-tile-hover: var(--raised);
+    background: var(--card);
+    color: var(--foreground);
+    transition: background-color 0.24s;
+  }
+  .pl-copilot-mobile[data-mode='blank'] {
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+  .pl-copilot-list {
+    padding-top: var(--pl-safe-top);
+    background: var(--card);
+    color: var(--foreground);
+  }
+  .pl-copilot-head {
+    padding-top: calc(var(--pl-safe-top) + 14px);
+    padding-bottom: 10px;
+  }
+  .pl-copilot-head .assistant-chip {
+    height: 44px;
+    border-radius: 14px;
+    font-size: 16px;
+  }
+  .pl-copilot-head .assistant-chip svg {
+    width: 18px;
+    height: 18px;
+  }
+  .pl-copilot-mobile .assistant-blank h2 {
+    padding: 0 16px 24px 13px;
+    line-height: max(0.87, var(--line-tight, 0));
+    letter-spacing: -0.065em;
+  }
+  .pl-copilot-mobile .assistant-gutter {
+    padding-inline: 16px;
+  }
+  .pl-copilot-mobile .assistant-said {
+    padding: 12px 19px 15px;
+    border-radius: 26px 26px 26px 8px;
+  }
+  .pl-copilot-mobile .assistant-order-button {
+    --ob-h: 56px;
+    --ob-r: 16px;
+    --ob-lift: 57px;
+  }
+  .pl-copilot-mobile .assistant-asks {
+    gap: 6px;
+    padding: 0 16px 14px;
+  }
+  .pl-copilot-mobile .assistant-ask {
+    min-height: 52px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-size: 16px;
+  }
+  .pl-copilot-mobile .assistant-ask-field {
+    padding: 0 16px 14px;
+  }
+  .pl-copilot-mobile .assistant-field {
+    min-height: 52px;
+    padding: 6px 6px 6px 20px;
+    border-radius: 26px;
+  }
+  .pl-copilot-mobile .assistant-field textarea {
+    margin: 10px 0;
+  }
+  .pl-copilot-mobile .assistant-send {
+    width: 40px;
+    height: 40px;
+  }
+  /* Before anything has been asked the field is the page's one solid thing. */
+  .pl-copilot-mobile[data-mode='blank'] .assistant-field {
+    min-height: 64px;
+    padding: 8px 8px 8px 22px;
+    border-radius: 32px;
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .pl-copilot-mobile[data-mode='blank'] .assistant-field textarea {
+    margin: 14px 0;
+  }
+  .pl-copilot-mobile[data-mode='blank'] .assistant-field textarea::placeholder {
+    color: color-mix(in srgb, var(--cream) 72%, var(--ink));
+  }
+  .pl-copilot-mobile[data-mode='blank'] .assistant-send {
+    width: 48px;
+    height: 48px;
   }
 
-  .pl-tabbar-float {
-    background: color-mix(in oklab, var(--pl-surface) 92%, transparent);
-    backdrop-filter: blur(20px) saturate(180%);
-    border-top: 1px solid var(--pl-hairline);
-  }
-
-  /* Solid means "a sheet is docked underneath me", and the bar is drawn OVER
-     that sheet — so it takes the sheet's own fill rather than raw `--card`,
-     or the two read as a seam across the bottom of every panel. */
-  .pl-tabbar-solid {
-    background: var(--pl-surface);
-    border-top: 1px solid var(--pl-edge);
-  }
-
-  .pl-popover {
-    background: color-mix(in oklab, var(--pl-surface-overlay) 98%, transparent);
-    backdrop-filter: blur(20px) saturate(180%);
-    box-shadow:
-      0 18px 48px rgb(0 0 0 / var(--pl-shadow-a)),
-      inset 0 1px 0 var(--pl-wash-strong),
-      inset 0 0 0 1px var(--pl-edge);
-    border-radius: 16px;
-  }
-
-  .pl-field {
-    background: var(--pl-wash);
-  }
-
-  .pl-chip-active {
-    background: var(--pl-wash-strong);
-  }
-
-  /* The count a toolbar chip carries — how many indicators are on the chart.
-     Anchored to the chip's own box (`.pl-press` chips are `relative`) and
-     tucked over the icon's top-right corner rather than the chip's, so it
-     stays clear of the 2px gap it would otherwise share with a neighbour.
-
-     `--primary` filled rather than outlined: at 9px a ring plus a numeral is
-     mush, and this badge has to survive against a candle chart. The ring is
-     the toolbar's own `--pl-surface-raised`, so the badge reads as punched
-     out of the bar rather than stuck on top of the icon.
-     `font-variant-numeric: tabular-nums` keeps 1 and 8 the same width, so the
-     badge does not twitch as indicators come and go. */
-  .pl-chip-badge {
-    position: absolute;
-    top: 3px;
-    left: 50%;
-    translate: 4px 0;
-    min-width: 13px;
-    height: 13px;
-    padding: 0 3px;
-    border-radius: 99px;
-    background: var(--primary);
-    color: var(--primary-foreground);
-    box-shadow: 0 0 0 1.5px var(--pl-surface-raised);
-    font-size: 9px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 13px;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  /* Inset rings as CLASSES, not `shadow-[…]` utilities, for one reason: a
-     Tailwind utility lives in the utilities layer, which is declared after
-     this one and wins the whole `box-shadow` property at any specificity —
-     silently deleting `.pl-press`'s pressed fill (the fill IS a box-shadow).
-     These sit in the same layer, earlier in source order, so the pressed
-     rule below wins the tie exactly as `.pl-field`/`.pl-chip-active` do for
-     `background`. */
-  .pl-ring {
-    box-shadow: inset 0 0 0 1px var(--pl-edge);
-  }
-
-  .pl-ring-chart {
-    box-shadow: inset 0 0 0 1px var(--pl-chart-edge);
-  }
-
-  .pl-ring-primary {
-    box-shadow: inset 0 0 0 1px
-      color-mix(in oklch, var(--primary) 46%, transparent);
-  }
-
-  .pl-scrim {
-    background: var(--pl-scrim);
-  }
-
-  /* Keeps the price readout legible over candles — and nothing more.
-
-     It used to be 148px tall with the first 98 of them FULLY opaque, which is
-     a solid black band across the top quarter of the plot: a series printing
-     near its high simply vanished under it. It is now the height of the
-     readout it protects plus a falloff, and it never reaches full opacity —
-     the readout's own text-shadow carries the last of the contrast, which is
-     what a scrim is supposed to be a backstop for rather than a replacement.
-     Candles under it are shaded, not erased.
-
-     It SCALES with the readout instead of switching between three heights:
-     `scaleY` on a gradient is the same picture at a different length and it
-     runs on the compositor, where a height would relayout. At the expanded
-     snap the readout is gone, so the scrim goes with it — the seam fade below
-     is what keeps the boundary soft once this has faded out.
-
-     Its ink is the CHART's background, not the UI's. The engine paints from
-     the theme plugin's `chart` block, which is a different colour from
-     `--background` under all eighteen themes, and shading candles with
-     anything else is a grey wash lying over the plot. The rgb triple comes
-     from JS (mobile-surface.tsx) so the last stop can hold the ink's hue at
-     alpha 0 rather than falling back to `transparent`, which is black. */
-  .pl-chart-scrim {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 88px;
-    transform-origin: top center;
-    transform: scaleY(
-      calc(
-        (1 - 0.18 * var(--pl-sheet-dock)) * (1 - 0.4 * var(--pl-sheet-expand))
-      )
-    );
-    opacity: calc(1 - var(--pl-sheet-expand));
-    background: linear-gradient(
-      180deg,
-      rgb(var(--pl-chart-ink-rgb) / 0.88) 0%,
-      rgb(var(--pl-chart-ink-rgb) / 0.7) 30%,
-      rgb(var(--pl-chart-ink-rgb) / 0.34) 62%,
-      rgb(var(--pl-chart-ink-rgb) / 0) 100%
-    );
-    pointer-events: none;
-    transition:
-      transform var(--pl-sheet-dur) var(--pl-sheet-ease),
-      opacity var(--pl-sheet-dur) var(--pl-sheet-ease);
-  }
-
-  /* The seam, and ONLY the seam.
-
-     Where the top chrome ends and the chart canvas begins there is a tonal
-     step — two different blacks meeting on a straight line, with the plot's
-     first gridline often right under it. The old answer was to make the
-     readout scrim tall enough to hide it, which cost a quarter of the plot.
-     This is 22px of the page's own background falling off to nothing: enough
-     to blur the boundary, short enough that a candle printing near the high is
-     shaded for a few px rather than swallowed. It never moves and never fades
-     — the seam exists in all five views.
-
-     The colour is `--background` — the shell root's own fill — and NOT the
-     chart ink the scrim above uses: starting at exactly the strip above it is
-     the whole point, or the fade just moves the step down 22px.
-
-     Mixed `in srgb` rather than used raw. A `transparent` stop against an
-     OKLCH colour renders as a fade through black in WKWebView (the desktop
-     webview this shell also runs in below 768px); `color-mix(in srgb, …)`
-     resolves the token to sRGB first, so every stop in the gradient is an
-     sRGB colour and premultiplied interpolation carries the hue down to
-     nothing on its own. That is what makes it work on a light theme, where
-     fading through black would print a bar. */
-  .pl-chart-seam {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 22px;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--background) 100%, transparent) 0%,
-      color-mix(in srgb, var(--background) 60%, transparent) 45%,
-      color-mix(in srgb, var(--background) 0%, transparent) 100%
-    );
-    pointer-events: none;
-  }
-
-  /* ── Reading a bar with a finger ───────────────────────────────────
-     The chart band is a control surface, not a document. A long press over it
-     used to raise the text-selection loupe and iOS's copy callout — the
-     gesture a trader reaches for to read a price was answered by selecting the
-     price as if it were prose. Nothing in this zone is prose: the chart is a
-     canvas, the readout is a live number, the toolbar is buttons. Article text
-     lives in the news reader and the assistant, both of which are sheets
-     mounted outside it and keep their selection.
-
-     The zone is the whole band on purpose (chart, readout, event strip,
-     overlays, toolbar) — a press that starts on the chart and drifts onto the
-     readout is one gesture, and half a rule would let it select there. */
-  .pl-chart-zone {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  /* The live readout stands down while the crosshair is up (see
-     chart-inspector.tsx). Two prices on one chart — the last trade in the
-     corner and the bar under the finger — is the one thing that makes a
-     crosshair harder to read than no crosshair. `pointer-events` goes with the
-     opacity, and it has to name the children too: the timeframe chip inside
-     opts back in with `pointer-events-auto`, so a chip faded to nothing would
-     still have opened its popover. */
-  .pl-chart-hud {
-    transition: opacity 140ms ease-out;
-  }
-
-  html.pl-chart-inspecting .pl-chart-hud {
-    opacity: 0;
-  }
-
-  html.pl-chart-inspecting .pl-chart-hud,
-  html.pl-chart-inspecting .pl-chart-hud * {
-    pointer-events: none;
-  }
-
-  /* The two axis tags: price in the gutter, date on the time axis. Filled
-     rather than outlined, because they sit ON the axis labels they are
-     temporarily replacing and have to win against them.
-
-     `--primary` and not the chart's own ink, here and on the hairlines this
-     class sits beside: the crosshair layer is PORTALED to the body, where
-     `--pl-chart-fg` resolves to the pre-mount fallback rather than to the value
-     chart-paint wrote on `.pl-mobile-root` (see the Paint block above). It is
-     the colour the placement reticle draws in too, which is right — both are
-     "the phone is pointing at something". */
-  .pl-xh-tag {
-    background: var(--primary);
-    color: var(--primary-foreground);
-    border-radius: 5px;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 10px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-    padding-inline: 3px;
-    white-space: nowrap;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  /* The price readout, tracking the sheet.
-
-     The hero and the compact line are both in the DOM (see price-readout.tsx)
-     and cross-fade on `--pl-sheet-dock`; the pair then fades out together on
-     `--pl-sheet-expand`, which is what buys the expanded snap its extra 56px.
-     Scales are linear in the SIZE, so the price line is the same pixels in
-     both copies at every value: 34·(1 − 0.353·d) = 22·(1.545 − 0.545·d). */
-  .pl-readout {
-    transform-origin: top left;
-    transform: scale(calc(1 - 0.12 * var(--pl-sheet-expand)));
-    opacity: calc(1 - var(--pl-sheet-expand));
-    transition:
-      transform var(--pl-sheet-dur) var(--pl-sheet-ease),
-      opacity var(--pl-sheet-dur) var(--pl-sheet-ease);
-  }
-
-  .pl-readout-hero,
-  .pl-readout-compact {
-    transform-origin: top left;
-    transition:
-      transform var(--pl-sheet-dur) var(--pl-sheet-ease),
-      opacity var(--pl-sheet-dur) var(--pl-sheet-ease);
-  }
-
-  .pl-readout-hero {
-    opacity: calc(1 - var(--pl-sheet-dock));
-    transform: scale(calc(1 - 0.353 * var(--pl-sheet-dock)));
-  }
-
-  .pl-readout-compact {
-    opacity: var(--pl-sheet-dock);
-    transform: scale(calc(1.545 - 0.545 * var(--pl-sheet-dock)));
-  }
-
-  /* The timeframe chip goes with the readout at the expanded snap: that is
-     what stops the limit-line tag colliding with it up there. */
-  .pl-tf-chip {
-    transform-origin: top right;
-    transform: scale(calc(1 - 0.08 * var(--pl-sheet-expand)));
-    opacity: calc(1 - var(--pl-sheet-expand));
-    transition:
-      transform var(--pl-sheet-dur) var(--pl-sheet-ease),
-      opacity var(--pl-sheet-dur) var(--pl-sheet-ease);
-  }
-
-  .pl-tf-chip[data-faded='true'] {
-    pointer-events: none;
-  }
-
-  /* The drawing toolbar's entrance IS the sheet's exit.
-
-     It is mounted in all five views and tucked behind the tab bar while a
-     panel is docked, so dismissing a sheet reveals a toolbar that is already
-     there instead of mounting one into space the drag has already uncovered.
-     Riding `--pl-sheet-dock` means the two motions cannot drift: it is one
-     number, written from the sheet's own transform. */
-  .pl-chart-footer {
-    transform: translate3d(0, calc(100% * var(--pl-sheet-dock)), 0);
-    opacity: calc(1 - var(--pl-sheet-dock));
-    transition:
-      transform var(--pl-sheet-dur) var(--pl-sheet-ease),
-      opacity var(--pl-sheet-dur) var(--pl-sheet-ease);
-  }
-
-  .pl-chart-footer[data-docked='true'] {
-    pointer-events: none;
-  }
-
-  /* ── Controls ──────────────────────────────────────────────────── */
-
-  /* The ≥44px expander: a visually smaller control keeps its geometry and
-     grows its hit area outward. The one sanctioned way to ship a sub-44px
-     chip (the 34px drawing-toolbar slots inside the 50px bar). */
+  /* ── Hit area and press ──────────────────────────────────────────
+     A press is written on the node by PRESS, not kept in React: nothing on
+     this surface may re-render because a finger landed on it. */
   .pl-hit-44 {
     position: relative;
   }
-
   .pl-hit-44::after {
     content: '';
     position: absolute;
     inset: -8px;
   }
-
-  /* Press feedback for the context bar's four controls.
-
-     A wash step PLUS a 0.965 scale, because on a phone either one alone is
-     invisible: the wash is under the thumb that caused it, and a scale that
-     small is easy to miss on a 44px chip — together they read instantly.
-     `--pl-wash-strong` is the same step MobileRow presses with, so a chip and
-     a list row answer a finger the same way.
-
-     `[data-pressed]` is the touch path and `:active` the keyboard one — see
-     the PRESS handlers in context-bar.tsx for why the attribute exists at
-     all. Neither is React state: a press is paint, and this bar is `memo`
-     precisely so a streaming market never re-renders it.
-
-     The fill is an inset shadow with a 999px spread rather than a
-     `background`, because `.pl-glass` owns `background` and replacing it
-     would drop the blur/saturate backdrop for the length of the press. It is
-     declared LAST so the ring and the sheen still paint over it (inset
-     shadows stack first-on-top). */
-  .pl-press {
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      transform 130ms cubic-bezier(0.32, 0.72, 0, 1),
-      box-shadow 130ms ease-out;
-  }
-
-  /* Fine pointers only. A touch device keeps `:hover` asserted on whatever it
-     last tapped, so a chip that opened a sheet would still look hovered when
-     the sheet closes — the classic sticky-hover bug. Declared BEFORE the
-     pressed rule: they tie on specificity, and a press on a fine pointer must
-     win by source order or the hover fill paints over it. */
-  @media (hover: hover) and (pointer: fine) {
-    .pl-press:hover {
-      box-shadow:
-        inset 0 1px 0 var(--pl-wash-strong),
-        inset 0 0 0 1px var(--pl-edge),
-        inset 0 0 0 999px var(--pl-wash);
-    }
-  }
-
-  .pl-press[data-pressed],
-  .pl-press:active {
-    transform: scale(0.965);
-    box-shadow:
-      inset 0 1px 0 var(--pl-wash-strong),
-      inset 0 0 0 1px var(--pl-edge-strong),
-      inset 0 0 0 999px var(--pl-wash-strong);
-    /* The press is the answer; the release is what eases. */
-    transition-duration: 60ms;
-  }
-
-  /* A selected chip's primary-tinted ring survives its own press — without
-     this, `.pl-press[data-pressed]` swaps it for the neutral ring and the
-     accent flashes off under the thumb on exactly the tile the user is most
-     likely to press. One specificity step above the pressed rule, same trick
-     `.pl-ctx-avatar` uses below. */
-  .pl-ring-primary.pl-press[data-pressed],
-  .pl-ring-primary.pl-press:active {
-    box-shadow:
-      inset 0 1px 0 var(--pl-wash-strong),
-      inset 0 0 0 1px color-mix(in oklch, var(--primary) 46%, transparent),
-      inset 0 0 0 999px var(--pl-wash-strong);
-  }
-
-  /* The settings avatar. Same press language, but it keeps its primary-tinted
-     ring through the press instead of taking `.pl-press`'s neutral one — the
-     rule is one specificity step above it for exactly that. */
-  .pl-ctx-avatar {
-    background: linear-gradient(
-      135deg,
-      color-mix(in oklch, var(--primary) 32%, transparent),
-      color-mix(in oklch, var(--primary) 9%, transparent)
-    );
-    box-shadow: inset 0 0 0 1px
-      color-mix(in oklch, var(--primary) 24%, transparent);
-  }
-
-  /* Before the pressed rule for the same source-order reason as `.pl-press`. */
-  @media (hover: hover) and (pointer: fine) {
-    .pl-ctx-avatar.pl-press:hover {
-      box-shadow:
-        inset 0 0 0 1px color-mix(in oklch, var(--primary) 34%, transparent),
-        inset 0 0 0 999px var(--pl-wash);
-    }
-  }
-
-  /* A heavier step than the glass chips take: 40px of round gradient shows a
-     0.965 squeeze far less than a 147px pill does, so the fill has to carry
-     more of the signal. */
-  .pl-ctx-avatar.pl-press[data-pressed],
-  .pl-ctx-avatar.pl-press:active {
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklch, var(--primary) 52%, transparent),
-      inset 0 0 0 999px var(--pl-wash-heavy);
-  }
-
-  /* `.pl-press` is chip-shaped — a squeeze plus a ring, drawn for something
-     with its own silhouette. Three other shapes on this surface answer a
-     finger differently, and each of them takes the same timing (60ms in,
-     130ms out: the press is the answer, the release is what eases) and the
-     same `[data-pressed]`-first contract. Hover rules for fine pointers are
-     declared BEFORE their pressed rule throughout — they tie on specificity
-     and source order is what decides.
-
-     ── Rows. A 44px row that spans the screen cannot scale: its hairline
-     would visibly detach from the ones above and below it. The wash step
-     carries the whole signal, one further than a chip's because no movement
-     is helping it read.
-
-     `!important` on the fill is a cascade-LAYER problem and not a specificity
-     one: Tailwind's utilities layer is declared after this file's, so the
-     `bg-[color:var(--pl-wash)]` a selected row and the order-book strip carry
-     would win at any weight. The resting rule sets no fill and needs none. */
-  .pl-press-row {
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 130ms ease-out;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pl-press-row:hover {
-      background-color: var(--pl-wash);
-    }
-  }
-
-  .pl-press-row[data-pressed],
-  .pl-press-row:active {
-    background-color: var(--pl-wash-strong) !important;
-    transition-duration: 60ms;
-  }
-
-  /* ── Small round controls: a 20px clear-X inside a search field, the 44px
-     chevron on an overlay header. A ring would draw a border around a glyph
-     that has no silhouette of its own, and 0.965 is invisible at that size —
-     so the squeeze is deeper and the fill is an inset shadow rather than a
-     background, which STACKS on what the control already carries. The clear-X
-     is a `--pl-wash-heavy` disc: replacing its fill would make it LIGHTER
-     under the thumb. */
-  .pl-press-soft {
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      transform 130ms cubic-bezier(0.32, 0.72, 0, 1),
-      box-shadow 130ms ease-out;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pl-press-soft:hover {
-      box-shadow: inset 0 0 0 999px var(--pl-wash);
-    }
-  }
-
-  .pl-press-soft[data-pressed],
-  .pl-press-soft:active {
-    transform: scale(0.94);
-    box-shadow: inset 0 0 0 999px var(--pl-wash-strong);
-    transition-duration: 60ms;
-  }
-
-  /* ── Bare text buttons — Cancel, "All markets", "See all". They have no box
-     to fill: a wash behind an unpadded label reads as a rectangle appearing
-     out of nowhere, which is why these get the platform answer instead, the
-     label itself dimming. Nothing moves, so nothing here needs a
-     reduced-motion variant. */
+  .pl-press,
+  .pl-press-soft,
+  .pl-press-row,
   .pl-press-text {
     -webkit-tap-highlight-color: transparent;
+  }
+  /* The button that spends stays in reach while the ticket scrolls behind it. */
+  .pl-ticket-foot {
+    background: var(--card);
+  }
+  .pl-ticket-foot::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 20px;
+    background: linear-gradient(to top, var(--card), transparent);
+    pointer-events: none;
+  }
+  .pl-ticket-foot .order-button {
+    --ob-lift: 70px;
+  }
+  /* Who is asking and what is missing, at the size of a phone. */
+  .pl-connect-tiles {
+    position: relative;
+    width: 218px;
+    height: 104px;
+    margin: 0 0 24px -2px;
+  }
+
+  /* The amount on the ticket: as big as its digits fit, and never taller
+     than a small phone can spare. `--ems` is how wide they are. */
+  .pl-amount {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    height: clamp(56px, 9.2svh, 78px);
+  }
+  .pl-amount > input {
+    height: 100%;
+    font-size: clamp(
+      24px,
+      calc(97cqw / max(var(--ems), 1)),
+      clamp(52px, 8.6svh, 74px)
+    );
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .pl-press,
+  .pl-press-soft {
+    transition:
+      translate 150ms cubic-bezier(0.2, 0.9, 0.25, 1),
+      scale 150ms cubic-bezier(0.2, 0.9, 0.25, 1),
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  .pl-press[data-pressed],
+  .pl-press:active {
+    translate: 0 2px;
+    scale: 0.985;
+    transition-duration: 60ms;
+  }
+  .pl-press-soft[data-pressed],
+  .pl-press-soft:active {
+    scale: 0.92;
+    transition-duration: 60ms;
+  }
+  .pl-press-row {
+    transition: background-color 130ms ease-out;
+  }
+  .pl-press-row[data-pressed],
+  .pl-press-row:active {
+    background-color: var(--well);
+    transition-duration: 60ms;
+  }
+  .pl-press-text {
     transition: opacity 130ms ease-out;
   }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pl-press-text:hover {
-      opacity: 0.75;
-    }
-  }
-
   .pl-press-text[data-pressed],
   .pl-press-text:active {
     opacity: 0.5;
     transition-duration: 60ms;
   }
 
-  /* The venue chip's LIVE tag.
-
-     It replaced a dot that faded to 0.35 and back forever, which is the one
-     thing a liveness mark must never do: something that DIMS on a loop reads
-     as a connection dying, and users read it that way on the first build. The
-     mark here never changes opacity — what moves is a ring travelling out of
-     it, so the presence signal is something arriving rather than something
-     fading. `connecting` is the only state that blinks, and it is transient
-     by definition. */
-  .pl-live-mark {
-    position: relative;
-    width: 4px;
-    height: 4px;
-    border-radius: 999px;
-    background: currentColor;
-    flex: none;
+  /* ── A story per screen ───────────────────────────────────────────
+     The picture never quite stands still, and lags behind the page while it
+     is swiped. The reading starts at neutral, where every story does. */
+  .pl-story-zoom {
+    animation: pl-story-zoom 14s ease-in-out infinite alternate;
   }
-
-  .pl-live-badge[data-state='live'] .pl-live-mark::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: 999px;
-    border: 1px solid currentColor;
-    animation: plLivePing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
-  .pl-live-badge[data-state='connecting'] .pl-live-mark {
-    animation: plLiveBlink 1.4s ease-in-out infinite;
-  }
-
-  /* `delayed` deliberately gets no rule of its own, and the absence is the
-     design. The ring above means something is ARRIVING; on a link that has
-     gone soft nothing is, so the mark just sits still in amber. Motion here
-     would say the opposite of what the state means. */
-
-  /* Hollow: nothing is arriving, and a filled mark in a muted colour still
-     reads as "on" at 4px. */
-  .pl-live-badge[data-state='offline'] .pl-live-mark {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px currentColor;
-  }
-
-  /* The venue chip's mode tag, sibling to the LIVE badge above.
-
-     Filled where that one is outlined, and muted where it is green: two marks
-     of the same height and radius, one of which is clearly the quieter. A
-     bare `--border` outline was the first attempt and it disappeared next to
-     the green ring — the glyph read as loose furniture rather than a tag.
-
-     ONE declaration for the chip's bare mark and the venue picker's labelled
-     one, and that is the whole point: the eye on the chip and the eye beside
-     the word `read-only` in the picker have to be the same badge, or the
-     glyph never becomes shorthand for the word. Two rules would drift on the
-     first theme tweak. */
-  .pl-view-tag,
-  .pl-row-tag-muted {
-    background: var(--pl-wash-heavy);
-    box-shadow: inset 0 0 0 1px var(--pl-edge);
-    color: color-mix(in oklab, var(--foreground) 72%, transparent);
-  }
-
-  /* ── List-row tags ───────────────────────────────────────────────
-     The venue picker's second line, where `spot · read-only` used to be a
-     plain sentence. The context bar spends its width on the venue name and
-     can only afford a bare glyph; this list has room, so it is the surface
-     that TEACHES what the glyph means — glyph and word, once, in the place
-     the user goes to change venues.
-
-     Geometry only; each tag below picks its own fill off the ladder. The
-     radius comes from the `rounded` utility at the call site, exactly like
-     `.pl-view-tag`, so the two can never round differently. */
-  .pl-row-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    height: 15px;
-    padding: 0 5px;
-    font-size: 9px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.07em;
-    /* Caps for the reason the watchlist's IN FOCUS badge takes them: at 9px
-       an even top line reads as a token, lowercase reads as clipped prose.
-       A no-op in every unicameral script. */
-    text-transform: uppercase;
-    white-space: nowrap;
-    flex: none;
-  }
-
-  /* What the venue TRADES. Descriptive rather than a status, so no ring and
-     the quieter wash — it must not compete with the capability beside it. */
-  .pl-row-tag-kind {
-    background: var(--pl-wash-strong);
-    color: color-mix(in oklab, var(--foreground) 55%, transparent);
-  }
-
-  /* What you may DO on it. Tinted with `--primary`, deliberately not `--up`:
-     green is the LIVE badge's and P&L's, and a second green mark in the same
-     row would claim the venue is streaming as well as tradable. */
-  .pl-row-tag-trade {
-    background: color-mix(in oklch, var(--primary) 10%, transparent);
-    box-shadow: inset 0 0 0 1px
-      color-mix(in oklch, var(--primary) 26%, transparent);
-    color: color-mix(in oklab, var(--primary) 78%, var(--foreground));
-  }
-
-  /* 28px CIRCULAR venue mark — white plate, dark short name.
-     The design drew an 8px rounded square; round is the shipped answer, so
-     that a venue and an asset read as the same kind of thing in the same row
-     (the pair avatar beside it is a circle, and a square next to it looked
-     like a different control). `overflow: hidden` is what crops a square
-     logo into the circle, so it stays.
-
-     The plate stays WHITE under every theme, and that is the point: venue
-     logos are third-party artwork drawn for a light background, and tinting
-     the plate would tint them. The ring is what stops it disappearing into a
-     light theme's paper. */
-  .pl-venue-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 999px;
-    background: #ffffff;
-    box-shadow: inset 0 0 0 1px var(--pl-edge);
-    color: #16130f;
-    font-weight: 700;
-    overflow: hidden;
-    flex: none;
-  }
-
-  /* ── Motion ────────────────────────────────────────────────────── */
-
-  /* The tab bar's active pill. Absolutely positioned and tracked to the live
-     geometry of the active item (see mobile-tab-bar.tsx), so it slides and
-     resizes in lockstep with the label reveal instead of guessing at where
-     the item will end up. */
-  /* 99px, pinned like the rest of the shell's silhouette — a theme with a
-     square `--radius` still gets a pill here. */
-  .pl-tab-pill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    border-radius: 99px;
-    background: var(--pl-wash-heavy);
-    pointer-events: none;
-    transition: opacity 180ms ease-out;
-    will-change: transform;
-  }
-
-  /* The label reveal. `0fr → 1fr` measures itself, which is what keeps the
-     pill honest in every locale — a max-width would finish early in English
-     and clip in German. */
-  .pl-tab-label {
-    display: grid;
-    grid-template-columns: 0fr;
-    transition: grid-template-columns 260ms cubic-bezier(0.32, 0.72, 0, 1);
-  }
-
-  .pl-tab-label[data-on='true'] {
-    grid-template-columns: 1fr;
-  }
-
-  .pl-tab-item {
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color 200ms ease-out,
-      box-shadow 130ms ease-out;
-  }
-
-  /* Before the pressed rule — source order, see `.pl-press`. */
-  @media (hover: hover) and (pointer: fine) {
-    .pl-tab-item:hover {
-      box-shadow: inset 0 0 0 999px var(--pl-wash);
-    }
-  }
-
-  /* The one control on this surface that must not scale under a finger: the
-     active pill is a SEPARATE element tracked to this button's live rect
-     every frame of a tab change (mobile-tab-bar.tsx), so a transform here
-     would haul the pill off the tab it is meant to be sitting on. A fill on
-     its own, then — and an inset shadow rather than a background because the
-     item paints after the pill and this has to land ON it, not behind it. */
-  .pl-tab-item[data-pressed],
-  .pl-tab-item:active {
-    box-shadow: inset 0 0 0 999px var(--pl-wash-strong);
-    transition-duration: 60ms;
-  }
-
-  /* The chart's box is a constant now (see mobile-chart-surface.tsx) — panels
-     cover it, they never resize it — so the height/bottom transitions this
-     rule used to run have nothing left to smooth. Only the dim behind
-     Watchlist and Discover remains. */
-  .pl-chart-band {
-    transition: opacity 200ms ease-out;
-  }
-
-  /* The "next market is loading" badge (chart-switch-indicator.tsx).
-
-     The delay is the feature. A venue that answers in 150ms — most taps
-     between two liquid pairs on a warm socket — must not flash a pill on its
-     way, or every watchlist tap blinks. So the badge spends its first 260ms
-     invisible and only then fades in, which means it appears exactly when a
-     switch has taken long enough to be worth explaining. `both` is what holds
-     it at opacity 0 through the delay; without it the pill paints instantly
-     and animates from full opacity.
-
-     A delayed CSS animation and not a JS timer: the element is mounted for the
-     whole wait either way, and a timer would put a setState on the path of
-     every pair switch to schedule something the compositor can do alone. */
-  .pl-chart-switch {
-    animation: plSwitchIn 160ms ease-out 260ms both;
-  }
-
-  .pl-chart-switch-spin {
-    animation: plSwitchSpin 900ms linear infinite;
-  }
-
-  @keyframes plSwitchIn {
+  @keyframes pl-story-zoom {
     from {
-      opacity: 0;
-      transform: translate3d(0, -4px, 0);
+      scale: 1.02;
     }
     to {
-      opacity: 1;
-      transform: none;
+      scale: 1.13;
     }
   }
-
-  @keyframes plSwitchSpin {
+  @supports (animation-timeline: view()) {
+    .pl-story {
+      view-timeline: --story block;
+    }
+    .pl-story-drift {
+      animation: pl-story-drift linear both;
+      animation-timeline: --story;
+    }
+  }
+  @keyframes pl-story-drift {
+    from {
+      transform: translateY(-38%);
+    }
     to {
-      transform: rotate(360deg);
+      transform: translateY(38%);
+    }
+  }
+  .pl-story[data-current] .pl-story-knob {
+    animation: pl-story-knob 0.64s 0.14s cubic-bezier(0.3, 1.5, 0.5, 1)
+      backwards;
+  }
+  @keyframes pl-story-knob {
+    from {
+      left: 50%;
+    }
+  }
+  .pl-story-picture {
+    height: 37%;
+  }
+  .pl-story-about {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  /* A short phone gives the room to the words. */
+  @media (max-height: 740px) {
+    .pl-story-picture {
+      height: 28%;
+    }
+    .pl-story-about {
+      -webkit-line-clamp: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pl-story-zoom,
+    .pl-story-drift,
+    .pl-story[data-current] .pl-story-knob {
+      animation: none;
     }
   }
 
   /* ── Full-screen overlay motion ───────────────────────────────────
-     Settings, the order book, All pairs and the account detail all wear
-     `FullScreenOverlay`, so one rule gives the shell a single way of
-     arriving instead of four screens that just appear.
-
-     Transform and opacity only. This box IS the chart band, so animating its
-     `top` or `height` would relayout every frame over a WebGL canvas that
-     never stops painting.
-
-     At rest the transform resolves to `none`, and that matters beyond
-     tidiness: a live transform makes the box a containing block AND a
-     stacking context, and two screens put `position: fixed` children inside
-     it (the order book's grouping popover, the account detail's confirm
-     scrim). No `will-change` for the same reason — it would pin the stacking
-     context permanently. */
+     Driven by [data-pl-overlay] from primitives/full-screen-overlay.tsx.
+     Exit is shorter than entrance: leaving is a decision the user has already
+     made, and a slow exit reads as lag. */
   .pl-overlay {
     transition:
       opacity 220ms cubic-bezier(0.32, 0.72, 0, 1),
       transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
   }
-
   .pl-overlay[data-pl-overlay='enter'] {
     opacity: 0;
     transform: translate3d(0, 14px, 0) scale(0.99);
   }
-
-  /* Shorter and on an accelerating curve: leaving should feel decided, and
-     the frame is on its way out anyway.
-
-     Deliberately NOT `pointer-events: none`. The frame is invisible for
-     150ms but it is still the thing the user was just touching, and letting
-     taps fall through would land them on the chart or a sheet underneath —
-     a dismissal that also pans the plot. Swallowing them is the predictable
-     answer; the dismiss control itself is idempotent while closing. */
   .pl-overlay[data-pl-overlay='exit'] {
+    pointer-events: none;
     opacity: 0;
     transform: translate3d(0, 8px, 0) scale(0.995);
     transition-duration: 150ms;
     transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
   }
 
-  @keyframes plLivePing {
-    0% {
-      opacity: 0.7;
-      transform: scale(1);
-    }
-    70%,
-    100% {
-      opacity: 0;
-      transform: scale(2.6);
-    }
-  }
-
-  @keyframes plLiveBlink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.3;
-    }
-  }
-
-  /* The reduced-motion exit. It cannot simply be `animation: none`: Radix's
-     Presence unmounts a closing sheet the instant it sees no animation, and
-     the node vanishing on the close frame is the flicker this round removed.
-     So the travel is REPLACED by a fade rather than dropped. */
-  @keyframes plSheetFadeOut {
-    to {
-      opacity: 0;
-    }
-  }
-
-  /* Reduced motion is a jump cut, not a slower cut: every one of these is a
-     position or a height change, and easing them slowly is worse for someone
-     who asked for less movement than not easing them at all. */
   @media (prefers-reduced-motion: reduce) {
-    .pl-live-badge[data-state='live'] .pl-live-mark::after,
-    .pl-live-badge[data-state='connecting'] .pl-live-mark {
-      animation: none;
-    }
-
-    /* A press still has to answer, so the fill stays and only the squeeze
-       goes — the one piece of this feedback that is movement. */
-    .pl-press {
-      transition: box-shadow 90ms ease-out;
-    }
-
     .pl-press[data-pressed],
     .pl-press:active {
-      transform: none;
+      translate: none;
+      scale: none;
     }
-
-    /* Same bargain for the small round controls. `.pl-press-row` and
-       `.pl-press-text` are already movement-free and keep their timings. */
-    .pl-press-soft {
-      transition: box-shadow 90ms ease-out;
-    }
-
     .pl-press-soft[data-pressed],
     .pl-press-soft:active {
-      transform: none;
+      scale: none;
     }
-
-    /* The one exception to the jump-cut rule above: a screen that replaces
-       the whole display still has to say it arrived, and a plain fade is
-       movement-free. The travel is what goes. */
     .pl-overlay[data-pl-overlay='enter'],
     .pl-overlay[data-pl-overlay='exit'] {
       transform: none;
     }
-
-    .pl-sheet {
-      transition: none !important;
-    }
-
-    /* `!important` and not specificity: vaul declares `slideToBottom` from an
-       injected, UNLAYERED stylesheet, which outranks anything in this layer
-       until importance flips the layer order. 140ms so the sheet is gone about
-       as fast as a jump cut, with just enough of a fade to say it left rather
-       than blinking out. */
-    .pl-sheet[data-state='closed'] {
-      animation-name: plSheetFadeOut !important;
-      animation-duration: 140ms !important;
-      animation-timing-function: linear !important;
-    }
-
-    .pl-sheet-scroll,
-    .pl-sheet::before,
-    .pl-tab-pill,
-    .pl-tab-label,
-    .pl-tab-item,
-    .pl-chart-band {
-      transition: none;
-    }
-
-    /* The chart band's sheet-tracked chrome degrades to a plain fade: the
-       drawing toolbar stops rising out of the tab bar, the readout stops
-       shrinking on its way to the expanded snap, and only opacity carries
-       the change. The hero/compact scales STAY — they are not motion, they
-       are how one number is two type sizes, and dropping them would stack a
-       34px price on a 22px one. */
-    .pl-readout,
-    .pl-readout-hero,
-    .pl-readout-compact,
-    .pl-tf-chip,
-    .pl-chart-scrim,
-    .pl-chart-footer {
-      transition: opacity 160ms linear;
-    }
-
-    .pl-readout,
-    .pl-tf-chip,
-    .pl-chart-scrim,
-    .pl-chart-footer {
-      transform: none;
-    }
-
-    /* The switch badge keeps its 260ms wait — that is timing, not motion, and
-       it is the whole reason a fast switch stays silent — and loses the 4px
-       it travelled in on. The spinner stops outright: an endlessly rotating
-       glyph is precisely what this preference is asking us not to draw, and
-       the badge says "Switching…" in words anyway. */
-    .pl-chart-switch {
-      animation: plSwitchFadeIn 160ms linear 260ms both;
-    }
-
-    .pl-chart-switch-spin {
-      animation: none;
-    }
-
-    @keyframes plSwitchFadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
   }
 }
 
-/* Backstop for the single frame before React branches: anything the desktop
-   shell owns is hidden the moment the document is stamped mobile. */
+/* The Connect-exchange dialog is a desktop component mounted on a phone, and
+   its "Continue on desktop app" button opens a download page for software an
+   iPhone cannot install. Hidden here rather than edited there: the dialog is
+   shared, and on desktop the button is exactly right. */
 html[data-viewport='mobile'] [data-pl-desktop-only] {
   display: none !important;
 }
 
-/* The TanStack devtools, which are mounted in `__root.tsx` above the shell
-   branch and are desktop-only for a load-bearing reason: their trigger is a
-   56px badge fixed 8px off the bottom-left corner, and on a phone that corner
-   is the Watchlist tab. It swallowed every tap on it, and the tap that did
-   land opened a 400px panel across the tab bar and the bottom half of whatever
-   sheet was up, so the shell read as frozen. Bottom-left is still right on the
-   desktop (bottom-right is the assistant orb) and the phone has no free corner
-   to move it to, so it steps aside below the breakpoint; widen the window and
-   it returns with the desktop shell.
-
-   Keyed on the devtools' own root because it mounts itself straight into
-   <body> rather than into the tree that renders it, so a wrapper element here
-   is not its ancestor and cannot hide it. `display: none` takes both fixed
-   children — badge and panel — with it, which also un-sticks a session that
-   left the panel open (that state persists in localStorage). Inert in a build
-   either way: the devtools Vite plugin strips the component on `build`. */
+/* Dev-only: the devtools launcher parks itself on the bottom-left corner,
+   which on this surface is the Watchlist tab. */
 html[data-viewport='mobile'] [data-testid='tanstack_devtools'] {
   display: none !important;
 }
 
-/* Shared dialogs portal to <body> at z-50, below the mobile overlay scale
-   (sheets 40, tab bar 50, full-screen overlays 60). On a phone every dialog is
-   the topmost interaction — vault unlock, destructive confirms — so the whole
-   dialog layer rides above the overlays. The floating primitives that can open
-   INSIDE a dialog (popover, select, dropdown) come along at the same level;
-   equal z-index resolves by portal order, which is the order they opened. */
+/* The app's own dialogs and popups open from inside the phone's overlays
+   (z-60) and have to land above them. */
 html[data-viewport='mobile'] [data-slot='dialog-overlay'],
 html[data-viewport='mobile'] [data-slot='dialog-content'],
 html[data-viewport='mobile'] [data-slot='alert-dialog-overlay'],
@@ -1426,34 +393,18 @@ html[data-viewport='mobile'] [data-slot='dropdown-menu-content'] {
   z-index: 70;
 }
 
-/* Pin the gesture surface: pan is the only browser-owned touch behavior, so
-   double-taps and stray pinches never zoom the page and rubber-banding never
-   drags the fixed chrome. The chart's own pinch-zoom is unaffected — the
-   engine implements it in JS on its canvas. */
+/* Unlayered so it beats the touch-action utilities. `manipulation` removes the
+   double-tap zoom and its delay; the chart band adds panning both ways, and
+   takes it back while the inspector holds the finger. */
 html[data-viewport='mobile'],
 html[data-viewport='mobile'] body {
-  /* `manipulation`, NOT `pan-x pan-y`: both kill double-tap zoom, but
-     `pan-x pan-y` also removes deliberate pinch-zoom from the whole document
-     on Chromium — an accessibility cost the accidental-zoom fix never needed.
-     Input-focus auto-zoom is solved at its real cause instead: every
-     focusable mobile field is ≥16px. */
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
 }
-
-/* The chart band is the one place a stray pinch is a gesture conflict, not a
-   zoom request — the engine implements its own pinch in JS on the canvas.
-   Belt and braces over the engine's preventDefault. */
-html[data-viewport='mobile'] .pl-chart-band {
+html[data-viewport='mobile'] .pl-plot {
   touch-action: pan-x pan-y;
 }
-
-/* While the crosshair is up the band owns every touch on it: a scrub is a
-   drag that must not be handed to the browser as a pan halfway through. The
-   value is read at touchstart, so this arms the NEXT gesture rather than the
-   one that raised the crosshair — which is the one that needs it, since that
-   one starts as a hold and never asks the compositor for anything. */
-html[data-viewport='mobile'].pl-chart-inspecting .pl-chart-band {
+html[data-viewport='mobile'].pl-chart-inspecting .pl-plot {
   touch-action: none;
 }

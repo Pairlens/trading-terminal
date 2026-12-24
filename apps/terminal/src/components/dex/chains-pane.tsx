@@ -22,15 +22,24 @@ import { Link2, Plus } from 'lucide-react'
 import { cn } from '@pairlens/ui/lib/utils'
 
 import type { DexChainRow } from '@/hooks/use-dex-chains'
-import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
+import {
+  PANE_ROW_BUTTON,
+  PaneEmpty,
+  PaneErrorBanner,
+} from '@/components/panes/pane-primitives'
 import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
-import { DexPaneHeader, ShareBar } from '@/components/dex/dex-pane-primitives'
+import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
+import { ShareBar } from '@/components/dex/dex-pane-primitives'
 import { PacedNote } from '@/components/dex/dex-skeletons'
 import { useChainGas, useDexChains } from '@/hooks/use-dex-chains'
 import { useChainStats } from '@/hooks/use-pool-stats'
+import { useRoom } from '@/hooks/use-room'
 import { useSlowLoad } from '@/hooks/use-slow-load'
 import { useDexDiscoveryStore } from '@/lib/dex/discovery-store'
 import { formatCompactUsd } from '@/lib/format-price'
+
+/** What one chain takes at full size, in px. */
+const ROOMY_ROW = 122
 
 export function ChainsPane() {
   const { t } = useTranslation()
@@ -91,6 +100,7 @@ export function ChainsPane() {
   // than one row, because what the note explains is the queue behind all of
   // them.
   const slow = useSlowLoad(pendingMarkets.size > 0)
+  const [roomRef, roomy] = useRoom({ height: ROOMY_ROW * rows.length })
 
   // Every provider row carries the same coverage, so the first one speaks for
   // the column.
@@ -108,23 +118,20 @@ export function ChainsPane() {
 
   return (
     <div className="flex h-full flex-col">
-      <DexPaneHeader
-        // The design's second line reads "24h volume · net liquidity". There is
-        // no signed 24h liquidity delta on any provider we can reach, at any
-        // grain, so the rail names what it actually summed and keeps absolute
-        // liquidity on the row's third line.
-        subtitle={
-          coverage === 'network'
-            ? t('dexChains.subtitleNetwork')
-            : t('dexChains.subtitleSampled')
-        }
-      />
+      {/* There is no signed 24h liquidity delta on any provider we can reach,
+          at any grain, so the rail names what it actually summed and keeps
+          absolute liquidity in the row. */}
+      <PaneHeaderMetric>
+        {coverage === 'network'
+          ? t('dexChains.subtitleNetwork')
+          : t('dexChains.subtitleSampled')}
+      </PaneHeaderMetric>
 
       {/* Only when the column is entirely blank. A rail that got five chains
           out of six shows the five and dashes the sixth; a banner over that
           would be louder than the gap it describes. */}
       {statsError && byMarket.size === 0 ? (
-        <div className="pt-2">
+        <div className="pb-2">
           <PaneErrorBanner
             venue={t('dexChains.volumesLabel')}
             // A throttle words itself; anything else is plumbing. Same rule,
@@ -135,27 +142,31 @@ export function ChainsPane() {
       ) : null}
 
       <div
-        className="min-h-0 flex-1 overflow-y-auto"
         aria-busy={pendingMarkets.size > 0}
+        className="min-h-0 flex-1 overflow-y-auto"
+        ref={roomRef}
       >
         {pendingMarkets.size > 0 ? (
           <SkeletonStatus label={t('dexChains.loadingLabel')} />
         ) : null}
-        {rows.map((row, index) => (
-          <ChainRow
-            key={row.market}
-            row={row}
-            index={index}
-            selected={row.market === chain}
-            onSelect={() => row.connected && setChain(row.market)}
-            volumeUsd={byMarket.get(row.market)?.volume24hUsd ?? null}
-            reserveUsd={byMarket.get(row.market)?.reserveUsd ?? null}
-            poolsCount={byMarket.get(row.market)?.poolsCount ?? null}
-            peakVolume={peakVolume}
-            gwei={gweiByMarket.get(row.market) ?? null}
-            pending={pendingMarkets.has(row.market)}
-          />
-        ))}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-2 gap-y-1.5 @min-[460px]/pane:grid-cols-2 @min-[820px]/pane:grid-cols-3">
+          {rows.map((row, index) => (
+            <ChainRow
+              key={row.market}
+              row={row}
+              index={index}
+              selected={row.market === chain}
+              onSelect={() => row.connected && setChain(row.market)}
+              volumeUsd={byMarket.get(row.market)?.volume24hUsd ?? null}
+              reserveUsd={byMarket.get(row.market)?.reserveUsd ?? null}
+              poolsCount={byMarket.get(row.market)?.poolsCount ?? null}
+              peakVolume={peakVolume}
+              gwei={gweiByMarket.get(row.market) ?? null}
+              pending={pendingMarkets.has(row.market)}
+              roomy={roomy}
+            />
+          ))}
+        </div>
         {/* Under the rows rather than over them, and only once the wait has
             earned it: the rail is already showing every chain's name, so the
             sentence explains the missing NUMBERS rather than an empty pane. */}
@@ -176,6 +187,7 @@ function ChainRow({
   peakVolume,
   gwei,
   pending,
+  roomy,
 }: {
   row: DexChainRow
   /** Position in the rail, which staggers the shimmer down the column. */
@@ -189,6 +201,8 @@ function ChainRow({
   gwei: number | null
   /** This chain's own read is still in flight. Per row, not per pane. */
   pending: boolean
+  /** Every chain fits at full size. */
+  roomy: boolean
 }) {
   const { t } = useTranslation()
   const share = peakVolume > 0 && volumeUsd ? volumeUsd / peakVolume : 0
@@ -198,56 +212,16 @@ function ChainRow({
 
   const body = (
     <>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <img
-            src={row.iconUrl}
-            alt=""
-            className="size-4 shrink-0 rounded-full"
-          />
-          <span className="truncate text-[13px] font-medium">
-            {row.displayName}
-          </span>
+      <span className="flex items-center gap-2">
+        <img
+          alt=""
+          className="size-6 shrink-0 rounded-full"
+          src={row.iconUrl}
+        />
+        <span className="min-w-0 flex-1 truncate font-display text-base font-semibold tracking-[-0.025em]">
+          {row.displayName}
         </span>
-        <span className="shrink-0 font-mono text-xs [font-variant-numeric:tabular-nums]">
-          {volumeUsd !== null ? (
-            formatCompactUsd(volumeUsd)
-          ) : waiting ? (
-            // A block where the figure goes, at the figure's own height. The
-            // old empty string was the whole complaint: a rail that had been
-            // told to wait looked exactly like a rail that had nothing to say.
-            <Shimmer delayIndex={index} className="h-3 w-14" />
-          ) : (
-            '—'
-          )}
-        </span>
-      </div>
-
-      <div className="mt-1.5">
-        {waiting ? (
-          <Shimmer delayIndex={index} className="h-1.5 w-full rounded-full" />
-        ) : (
-          <ShareBar fraction={share} tone={selected ? 'accent' : 'muted'} />
-        )}
-      </div>
-
-      <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-        <span className="flex min-w-0 truncate">
-          {reserveUsd !== null ? (
-            t('dexChains.liquidityValue', {
-              value: formatCompactUsd(reserveUsd),
-            })
-          ) : poolsCount !== null ? (
-            t('dexChains.poolsValue', { count: poolsCount })
-          ) : waiting ? (
-            <Shimmer delayIndex={index} className="my-[3px] h-2.5 w-20" />
-          ) : row.connected ? (
-            ''
-          ) : (
-            t('dexChains.notInstalled')
-          )}
-        </span>
-        <span className="shrink-0 font-mono [font-variant-numeric:tabular-nums]">
+        <span className="shrink-0 font-mono text-[11px] tracking-[-0.02em] text-muted-foreground tabular-nums">
           {row.hasGasPrice
             ? gwei !== null
               ? t('dexChains.gasValue', {
@@ -256,37 +230,92 @@ function ChainRow({
               : '—'
             : t('dexChains.gasPriority')}
         </span>
-      </div>
+      </span>
+
+      {row.connected ? (
+        <>
+          <span
+            className={cn(
+              'flex items-end justify-between gap-2',
+              roomy ? 'mt-3.5 mb-2.5' : 'mt-2 mb-1.5',
+            )}
+          >
+            <span
+              className={cn(
+                'font-display leading-[1.07] font-semibold tracking-[-0.05em] tabular-nums',
+                roomy ? 'text-[30px]' : 'text-[21px]',
+              )}
+            >
+              {volumeUsd !== null ? (
+                formatCompactUsd(volumeUsd)
+              ) : waiting ? (
+                // A block where the figure goes, at the figure's own height. A
+                // rail that had been told to wait looked exactly like a rail
+                // that had nothing to say.
+                <Shimmer
+                  className={roomy ? 'my-1 h-6 w-24' : 'my-0.5 h-[18px] w-16'}
+                  delayIndex={index}
+                />
+              ) : (
+                '—'
+              )}
+            </span>
+            <span className="line-clamp-2 min-w-0 pb-px text-right text-xs leading-[1.25] text-muted-foreground tabular-nums">
+              {reserveUsd !== null ? (
+                t('dexChains.liquidityValue', {
+                  value: formatCompactUsd(reserveUsd),
+                })
+              ) : poolsCount !== null ? (
+                t('dexChains.poolsValue', {
+                  count: poolsCount,
+                  value: poolsCount.toLocaleString(),
+                })
+              ) : waiting ? (
+                <Shimmer className="mb-1 h-2.5 w-14" delayIndex={index} />
+              ) : null}
+            </span>
+          </span>
+          {waiting ? (
+            <Shimmer className="h-2 w-full rounded" delayIndex={index} />
+          ) : (
+            <ShareBar fraction={share} tone={selected ? 'accent' : 'muted'} />
+          )}
+        </>
+      ) : null}
     </>
   )
 
+  const inset = roomy ? 'px-2 py-3.5' : 'px-2 py-2.5'
+
   if (!row.connected) {
     return (
-      <div className="border-b border-border/40 px-1.5 py-2.5 opacity-55">
-        {body}
-        <Link
-          to="/plugins"
-          search={{ manage: row.connectorPluginId }}
-          className="mt-2 inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <Plus className="size-3" />
-          {t('dexChains.installConnector')}
-        </Link>
+      <div className={inset}>
+        <div className="opacity-55">{body}</div>
+        <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="truncate">{t('dexChains.notInstalled')}</span>
+          <Link
+            className={cn(PANE_ROW_BUTTON, 'gap-1')}
+            search={{ manage: row.connectorPluginId }}
+            to="/plugins"
+          >
+            <Plus className="size-3" />
+            {t('dexChains.installConnector')}
+          </Link>
+        </div>
       </div>
     )
   }
 
   return (
     <button
-      type="button"
-      onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'w-full border-b border-border/40 px-1.5 py-2.5 text-left transition-colors hover:bg-muted/40',
-        // The accent bar eats its own 2px back out of the left pad so the
-        // selected row's text stays on the same column as every other row's.
-        selected && 'border-l-2 border-l-primary bg-primary/10 pl-1',
+        'w-full cursor-pointer rounded-xl text-left transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        inset,
+        selected ? 'bg-raised' : 'hover:bg-well',
       )}
+      onClick={onSelect}
+      type="button"
     >
       {body}
     </button>

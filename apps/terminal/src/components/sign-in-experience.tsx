@@ -1,33 +1,73 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useState } from 'react'
-import { ArrowRightIcon, MailIcon, RefreshCwIcon } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+/**
+ * Email, code, in. Three coloured pages that wipe over each other, on
+ * /sign-in, in the dialog inside the terminal, and full screen on a phone.
+ *
+ * The code tells how it is going by itself: its digits hop while it is
+ * checked, fall out when it is wrong, and turn into the loading bar of the
+ * last page when it is right.
+ */
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  CircleAlert,
+  Lock,
+  Mail,
+} from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 
 import { cn } from '@pairlens/ui/lib/utils'
-import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
-import { Button } from '@pairlens/ui/components/ui/button'
-import { ShimmeringText } from '@pairlens/ui/components/ui/shimmering-text'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
 import {
   InputOTP,
   InputOTPGroup,
-  InputOTPSeparator,
   InputOTPSlot,
 } from '@pairlens/ui/components/ui/input-otp'
 import type { ReactNode } from 'react'
 
 import { LegalNotice } from '@/components/legal-links'
 import { shouldAutoFocusFields } from '@/components/sign-in-focus'
+import { Bust } from '@/components/entry/bust'
+import { EntryMark } from '@/components/entry/entry-mark'
+import { ENTRY_TITLE, entryTitle } from '@/components/entry/entry-title'
+import { Letters } from '@/components/chrome/letters'
+import { dropOut, hopWhileWaiting, packInto } from '@/lib/motion/code-tiles'
+import { fallIn, nod } from '@/lib/motion/fall-in'
+import { middleWithin, spreadFrom } from '@/lib/motion/spread'
+import { haptic } from '@/lib/haptics'
 
-import './sign-in.css'
+import '@/components/entry/entry.css'
 
-const EASE = [0.22, 1, 0.36, 1] as const
 const OTP_LENGTH = 6
+/** How long "You're in." stays, once the bar is full. */
+const HOLD_MS = 700
+/** The page that is left stays put while the next one wipes over it. */
+const WIPE_S = 0.6
 
 export type SignInPhase = 'email' | 'otp' | 'success'
+
+const ORDER: Array<SignInPhase> = ['email', 'otp', 'success']
+
+const FIELD: Record<SignInPhase, string> = {
+  email: 'bg-field-iris',
+  otp: 'bg-field-cyan',
+  success: 'bg-field-gold',
+}
+
+const TITLE =
+  '-ml-[0.05em] font-display font-bold tracking-[-0.075em] text-balance'
+const BODY =
+  'font-medium text-[max(14px,calc(var(--u)*16.5))] leading-[1.4] @min-[640px]/entry:text-[max(14px,calc(var(--u)*19))]'
+/** Where the words stand: in the corner of the page, or along the bottom. */
+const CORNER =
+  'absolute z-[3] @min-[640px]/entry:bottom-[calc(var(--u)*44)] @min-[640px]/entry:left-[calc(var(--u)*44)]'
+const QUIET_LINK =
+  'cursor-pointer font-semibold underline decoration-1 underline-offset-4 outline-hidden transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ink disabled:cursor-default disabled:no-underline disabled:opacity-100'
 
 /**
  * Autofocus is a pointer-device courtesy, not a universal one — see
@@ -56,6 +96,8 @@ type SignInExperienceProps = {
   otp: string
   otpSentTo: string | null
   errorMessage: string | null
+  /** The code itself was refused: it is typed again from the start. */
+  codeRefused: boolean
   isSendingOtp: boolean
   isVerifyingOtp: boolean
   resendSecondsLeft: number
@@ -65,504 +107,469 @@ type SignInExperienceProps = {
   onVerify: () => void
   onBack: () => void
   onResend: () => void
-  /** 'page' fills the /sign-in panel; 'dialog' is the compact in-app card. */
-  variant?: 'page' | 'dialog'
+  /** What "Loading your workspace…" waits for. */
+  loading?: Promise<unknown>
+  /** The code became the bar and the bar is full: go. Called once. */
+  onArrived: (page: HTMLElement | null) => void
   /** Dialog only — dismisses instead of the page's "continue without" Link. */
   onSkip?: () => void
   /**
    * The security check's inline widget (`useSignInCheck().slot`). Rendered
-   * outside the phase transitions so one widget serves the first send and
-   * every resend. Invisible unless Cloudflare asks for a click.
+   * outside the pages so one widget serves the first send and every resend.
+   * Invisible unless Cloudflare asks for a click.
    */
   checkSlot?: ReactNode
+  className?: string
 }
 
-/**
- * The choreographed email → code → welcome flow in the spotlight-onboarding
- * design language: persistent orb, mono phase label, serif word-reveal
- * headings, blur-rise step transitions. Rendered full-bleed as the right
- * panel of /sign-in and compact inside the sign-in dialog.
- */
-export function SignInExperience({
-  phase,
-  email,
-  otp,
-  otpSentTo,
-  errorMessage,
-  isSendingOtp,
-  isVerifyingOtp,
-  resendSecondsLeft,
-  onEmailChange,
-  onOtpChange,
-  onSendOtp,
-  onVerify,
-  onBack,
-  onResend,
-  variant = 'page',
-  onSkip,
-  checkSlot,
-}: SignInExperienceProps) {
-  const { t } = useTranslation()
-  const reduceMotion = useReducedMotion() ?? false
-  const busy = isSendingOtp || isVerifyingOtp
-  const compact = variant === 'dialog'
-  const autoFocusFields = useAutoFocusFields()
-
-  const title =
-    phase === 'email'
-      ? t('signIn.heroTitle')
-      : phase === 'otp'
-        ? t('signIn.otpTitle')
-        : t('signIn.successTitle')
-
-  const bodyVariants = reduceMotion
-    ? {
-        initial: { opacity: 0 },
-        animate: { opacity: 1, transition: { duration: 0.24 } },
-        exit: { opacity: 0, transition: { duration: 0.16 } },
-      }
-    : {
-        initial: { opacity: 0, y: 22, filter: 'blur(8px)' },
-        animate: {
-          opacity: 1,
-          y: 0,
-          filter: 'blur(0px)',
-          transition: { duration: 0.5, ease: EASE },
-        },
-        exit: {
-          opacity: 0,
-          y: -14,
-          filter: 'blur(6px)',
-          transition: { duration: 0.22, ease: 'easeIn' as const },
-        },
-      }
+export function SignInExperience(props: SignInExperienceProps) {
+  const { phase, checkSlot, className } = props
+  const stage = useRef<HTMLDivElement>(null)
+  const step = ORDER.indexOf(phase)
+  const [turn, setTurn] = useState({ step, count: 0, back: false })
+  if (turn.step !== step) {
+    setTurn({ step, count: turn.count + 1, back: step < turn.step })
+  }
 
   return (
-    // overflow-clip (not -hidden): the aurora bleeds past the panel and the
-    // email autofocus would otherwise scroll the clipped overflow into view.
-    <div className="relative flex flex-col overflow-clip bg-background">
-      {/* Aurora wash — quieter sibling of the onboarding background */}
-      <div aria-hidden className="pointer-events-none absolute -inset-[12%]">
-        <div
-          className="pl-si-aurora absolute -top-[6%] right-[4%] h-[52%] w-[56%] rounded-full opacity-35 blur-[90px]"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--primary) 55%, transparent), transparent 68%)',
-            animation: 'pl-si-drift 21s ease-in-out infinite',
-          }}
-        />
-        <div
-          className="pl-si-aurora absolute -bottom-[8%] left-[2%] h-[48%] w-[46%] rounded-full opacity-25 blur-[100px]"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, oklch(60% .2 320 / .45), transparent 68%)',
-            animation: 'pl-si-drift2 26s ease-in-out infinite',
-          }}
-        />
-      </div>
-
-      {/* Top chrome — brand left, mono phase label right */}
-      <div
-        className={cn(
-          'relative z-10 flex items-center justify-between',
-          compact ? 'px-6 pt-5' : 'px-7 pt-6 lg:px-10 lg:pt-7',
-        )}
-      >
-        <span className="font-serif text-lg font-semibold tracking-[-0.01em] text-foreground">
-          Pairlens
-        </span>
-        <span
-          key={phase}
-          className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground"
-          style={{ animation: 'pl-si-fade .35s ease-out both' }}
-        >
-          {t(`signIn.phase.${phase}`)}
-        </span>
-      </div>
-
-      {/* Stage */}
-      <div
-        className={cn(
-          'relative z-10 flex flex-1 items-center justify-center px-6',
-          compact ? 'py-8' : 'py-10',
-        )}
-      >
-        <div className="flex w-full max-w-[400px] flex-col items-center gap-4 text-center">
-          {/* Orb — thinking while the wire is hot, ringed like onboarding */}
-          <div
-            className={cn(
-              'relative flex items-center justify-center',
-              compact ? 'size-[72px]' : 'size-[88px]',
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn(
-                'pl-si-ring absolute rounded-full border opacity-50',
-                compact ? 'size-[100px]' : 'size-[120px]',
-              )}
-              style={{
-                borderColor:
-                  'color-mix(in oklch, var(--primary) 26%, transparent)',
-                animation: 'pl-si-spin 26s linear infinite',
-              }}
-            />
-            {phase === 'success' && !reduceMotion && (
-              <>
-                <span
-                  aria-hidden
-                  className={cn(
-                    'absolute rounded-full border-2 border-primary',
-                    compact ? 'size-[72px]' : 'size-[88px]',
-                  )}
-                  style={{ animation: 'pl-si-ripple 1.1s ease-out both' }}
-                />
-                <span
-                  aria-hidden
-                  className={cn(
-                    'absolute rounded-full border border-primary',
-                    compact ? 'size-[72px]' : 'size-[88px]',
-                  )}
-                  style={{ animation: 'pl-si-ripple 1.1s ease-out .25s both' }}
-                />
-              </>
-            )}
-            <AiOrb
-              size={compact ? '72px' : '88px'}
-              state={busy || phase === 'success' ? 'thinking' : 'idle'}
-            />
-            {phase === 'success' && (
-              <span
-                aria-hidden
-                className="absolute -right-0.5 bottom-0.5 flex size-[26px] items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-[0_0_0_4px_color-mix(in_oklch,var(--primary)_18%,transparent)]"
-                style={{
-                  animation: reduceMotion
-                    ? undefined
-                    : 'pl-si-pop .5s cubic-bezier(.22,1,.36,1) .15s both',
-                }}
-              >
-                ✓
-              </span>
-            )}
-          </div>
-
-          {/* Heading */}
-          <WordRevealTitle
+    <div
+      ref={stage}
+      className={cn('entry-stage relative overflow-clip', className)}
+    >
+      <div className="absolute inset-0 text-ink">
+        <AnimatePresence initial={false}>
+          <motion.section
             key={phase}
-            text={title}
-            animate={!reduceMotion}
+            data-page={phase}
+            // It does not move: it only has to be there until it is covered.
+            initial={false}
+            exit={{ opacity: 0.999, transition: { duration: WIPE_S } }}
+            data-back={turn.back ? '' : undefined}
             className={cn(
-              'text-balance font-serif font-semibold leading-[1.07] tracking-[-0.02em] text-foreground',
-              compact ? 'text-[27px]' : 'text-[34px] max-md:text-[28px]',
+              'absolute inset-0 overflow-hidden',
+              FIELD[phase],
+              // The last page pours out of the code instead.
+              phase !== 'success' && 'entry-wipe',
             )}
-          />
-
-          {/* Sub */}
-          <div
-            key={`sub-${phase}`}
-            className="min-h-5 max-w-[42ch] text-pretty text-[14.5px] leading-[1.55] text-muted-foreground"
-            style={{ animation: 'pl-si-fade .5s ease-out .15s both' }}
+            style={{ zIndex: turn.count }}
           >
-            {phase === 'email' && t('signIn.description')}
-            {phase === 'otp' && (
-              <>
-                {t('signIn.verifyDescription')}{' '}
-                <span className="font-medium text-foreground">{otpSentTo}</span>
-              </>
+            {phase === 'email' ? (
+              <EmailPage {...props} />
+            ) : phase === 'otp' ? (
+              <CodePage {...props} />
+            ) : (
+              <InPage {...props} stage={stage} />
             )}
-            {phase === 'success' && (
-              <ShimmeringText
-                text={t('signIn.successSub')}
-                startOnView={false}
-                className="text-[14.5px]"
-              />
-            )}
+          </motion.section>
+        </AnimatePresence>
+        <EntryMark className="absolute top-[calc(var(--u)*30)] left-[calc(var(--u)*44)] z-[90] w-[max(96px,calc(var(--u)*134))] @max-[640px]/entry:hidden" />
+        {phase !== 'success' && (
+          <div className="absolute right-4 bottom-4 z-[91] @max-[640px]/entry:top-16 @max-[640px]/entry:bottom-auto">
+            {checkSlot}
           </div>
-
-          {/* Body */}
-          <div className="mt-1 w-full">
-            <AnimatePresence mode="wait" initial={false}>
-              {phase === 'email' && (
-                <motion.form
-                  key="email"
-                  {...bodyVariants}
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    onSendOtp()
-                  }}
-                  className="flex w-full flex-col gap-3"
-                >
-                  <label
-                    className={cn(
-                      'group flex w-full items-center gap-3 rounded-[13px] border border-border bg-card px-4 py-3.5 text-left',
-                      'transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(.22,1,.36,1)]',
-                      'focus-within:border-[color-mix(in_oklch,var(--primary)_55%,var(--border))] focus-within:shadow-[0_0_0_4px_color-mix(in_oklch,var(--primary)_12%,transparent)]',
-                    )}
-                  >
-                    <MailIcon className="size-4 flex-none text-muted-foreground transition-colors group-focus-within:text-primary" />
-                    {/* 16px below md is not a taste call: iOS Safari zooms the
-                        layout viewport when a focused field is under 16px,
-                        which would shove this dialog off-centre the moment the
-                        keyboard opens. */}
-                    <input
-                      autoComplete="email"
-                      autoFocus={autoFocusFields}
-                      className="min-w-0 flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground md:text-[15px]"
-                      onChange={(event) => onEmailChange(event.target.value)}
-                      placeholder={t('signIn.emailPlaceholder')}
-                      required
-                      type="email"
-                      value={email}
-                    />
-                  </label>
-
-                  {errorMessage && (
-                    <p
-                      className="text-center text-[12.5px] text-destructive"
-                      style={{ animation: 'pl-si-rise .3s ease-out both' }}
-                    >
-                      {errorMessage}
-                    </p>
-                  )}
-
-                  <Button
-                    className="group w-full"
-                    disabled={isSendingOtp}
-                    size="lg"
-                    type="submit"
-                  >
-                    {isSendingOtp ? (
-                      <>
-                        <Spinner className="size-4" />
-                        {t('signIn.sendingCode')}
-                      </>
-                    ) : (
-                      <>
-                        {t('signIn.continue')}
-                        <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                      </>
-                    )}
-                  </Button>
-
-                  {/* Floating reassurance chips — same float as the venue chips */}
-                  <div className="mt-3 flex flex-wrap justify-center gap-2">
-                    {(['passwordless', 'local', 'optional'] as const).map(
-                      (chip, i) => (
-                        <span
-                          key={chip}
-                          className="pl-si-chip rounded-full border border-border bg-card px-3 py-1.5 font-mono text-[11px] text-muted-foreground"
-                          style={{
-                            animation: 'pl-si-float 4.5s ease-in-out infinite',
-                            animationDelay: `${i * 0.55}s`,
-                          }}
-                        >
-                          {t(`signIn.chips.${chip}`)}
-                        </span>
-                      ),
-                    )}
-                  </div>
-                </motion.form>
-              )}
-
-              {phase === 'otp' && (
-                <motion.form
-                  key="otp"
-                  {...bodyVariants}
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    if (otp.trim().length < OTP_LENGTH || isVerifyingOtp) return
-                    onVerify()
-                  }}
-                  className="flex w-full flex-col items-center gap-4"
-                >
-                  {/* Keyed by error so a wrong code shakes the slots */}
-                  <div
-                    key={errorMessage ?? 'clean'}
-                    className="flex justify-center"
-                    style={
-                      errorMessage && !reduceMotion
-                        ? { animation: 'pl-si-shake .5s ease-in-out both' }
-                        : undefined
-                    }
-                  >
-                    <InputOTP
-                      autoFocus={autoFocusFields}
-                      maxLength={OTP_LENGTH}
-                      onChange={onOtpChange}
-                      value={otp}
-                    >
-                      <InputOTPGroup>
-                        {[0, 1, 2].map((index) => (
-                          <StaggeredSlot
-                            key={index}
-                            index={index}
-                            reduceMotion={reduceMotion}
-                          />
-                        ))}
-                      </InputOTPGroup>
-                      <InputOTPSeparator className="mx-2 text-muted-foreground" />
-                      <InputOTPGroup>
-                        {[3, 4, 5].map((index) => (
-                          <StaggeredSlot
-                            key={index}
-                            index={index}
-                            reduceMotion={reduceMotion}
-                          />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                  </div>
-
-                  <div className="min-h-5 text-center">
-                    {isVerifyingOtp ? (
-                      <ShimmeringText
-                        text={t('signIn.signingIn')}
-                        startOnView={false}
-                        className="text-sm"
-                      />
-                    ) : errorMessage ? (
-                      <p
-                        className="text-[12.5px] text-destructive"
-                        style={{ animation: 'pl-si-rise .3s ease-out both' }}
-                      >
-                        {errorMessage}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="flex w-full items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
-                    <span>
-                      {t('signIn.wrongEmail')}{' '}
-                      <button
-                        className="cursor-pointer text-primary underline-offset-4 transition-colors hover:underline"
-                        onClick={onBack}
-                        type="button"
-                      >
-                        {t('signIn.changeIt')}
-                      </button>
-                    </span>
-                    <button
-                      className="cursor-pointer font-mono text-[11.5px] transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50"
-                      disabled={isSendingOtp || resendSecondsLeft > 0}
-                      onClick={onResend}
-                      type="button"
-                    >
-                      <span className="inline-flex items-center gap-1.5">
-                        <RefreshCwIcon
-                          className={cn(
-                            'size-3',
-                            isSendingOtp && 'animate-spin',
-                          )}
-                        />
-                        {resendSecondsLeft > 0
-                          ? t('signIn.resendCodeTimer', {
-                              seconds: resendSecondsLeft,
-                            })
-                          : t('signIn.resendCode')}
-                      </span>
-                    </button>
-                  </div>
-                </motion.form>
-              )}
-
-              {phase === 'success' && (
-                <motion.div key="success" {...bodyVariants} className="h-10" />
-              )}
-            </AnimatePresence>
-            {phase !== 'success' && checkSlot}
-          </div>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div
-        className={cn(
-          'relative z-10 flex flex-col items-center gap-2.5 px-6',
-          compact ? 'pb-6' : 'pb-7',
         )}
-      >
-        {phase !== 'success' &&
-          (compact ? (
-            <button
-              className="cursor-pointer text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              onClick={onSkip}
-              type="button"
-            >
-              {t('signIn.skip')}
-            </button>
-          ) : (
-            <Link
-              className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              to="/"
-            >
-              {t('signIn.skip')}
-            </Link>
-          ))}
-        <LegalNotice
-          kind="signIn"
-          className="max-w-[46ch] text-center text-muted-foreground/70"
-        />
       </div>
     </div>
   )
 }
 
-/** OTP slot that rises in with a per-index stagger on mount. */
-function StaggeredSlot({
-  index,
-  reduceMotion,
-}: {
-  index: number
-  reduceMotion: boolean
-}) {
+// ── Your email ───────────────────────────────────────────────────────
+
+const CHIPS = [
+  { id: 'passwordless', Icon: Mail },
+  { id: 'local', Icon: Lock },
+  { id: 'optional', Icon: Check },
+] as const
+
+function EmailPage({
+  email,
+  errorMessage,
+  isSendingOtp,
+  onEmailChange,
+  onSendOtp,
+  onSkip,
+}: SignInExperienceProps) {
+  const { t } = useTranslation()
+  const title = t('signIn.heroTitle')
+  const autoFocusFields = useAutoFocusFields()
+  const skip =
+    'mt-[calc(var(--u)*16)] flex h-[max(44px,calc(var(--u)*54))] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[calc(var(--u)*19)] bg-ink/9 px-4 font-display text-[max(15px,calc(var(--u)*18))] font-semibold tracking-[-0.035em] outline-hidden transition-[background-color,transform] hover:bg-ink/15 focus-visible:ring-2 focus-visible:ring-ink active:translate-y-[3px] @min-[640px]/entry:mt-[calc(var(--u)*22)] @min-[640px]/entry:h-[max(40px,calc(var(--u)*62))] @min-[640px]/entry:bg-ink/13 @min-[640px]/entry:text-[max(14px,calc(var(--u)*20))] @min-[640px]/entry:hover:bg-ink/20'
+
   return (
-    <InputOTPSlot
-      className="h-12 w-11 text-xl"
-      index={index}
-      style={
-        reduceMotion
-          ? undefined
-          : {
-              animation: 'pl-si-rise .38s cubic-bezier(.22,1,.36,1) both',
-              animationDelay: `${index * 55}ms`,
-            }
-      }
-    />
+    <>
+      <Bust className="top-[calc(var(--u)*26)] left-[calc(50%-var(--u)*277)] w-[calc(var(--u)*560)] @min-[640px]/entry:top-auto @min-[640px]/entry:right-[calc(var(--u)*-100)] @min-[640px]/entry:bottom-[calc(var(--u)*-110)] @min-[640px]/entry:left-auto @min-[640px]/entry:w-[calc(var(--u)*980)]" />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSendOtp()
+        }}
+        className={cn(
+          CORNER,
+          'inset-x-0 bottom-0 rounded-t-[30px] bg-cream px-[18px] pt-6 pb-[max(16px,env(safe-area-inset-bottom))] @min-[640px]/entry:right-auto @min-[640px]/entry:w-[calc(var(--u)*600)] @min-[640px]/entry:rounded-none @min-[640px]/entry:bg-transparent @min-[640px]/entry:p-0',
+        )}
+      >
+        <h1
+          className={cn(TITLE, ENTRY_TITLE, 'entry-rise')}
+          style={entryTitle(title, {
+            page: { size: 118, width: 600, height: 410 },
+            phone: { size: 62, width: 360, height: 170 },
+          })}
+        >
+          {title}
+        </h1>
+        <p
+          className={cn(
+            BODY,
+            'mt-[calc(var(--u)*13)] max-w-[42ch] text-pretty @min-[640px]/entry:mt-[calc(var(--u)*22)]',
+          )}
+        >
+          {t('signIn.description')}
+        </p>
+
+        <label className="mt-[calc(var(--u)*18)] flex h-[max(52px,calc(var(--u)*68))] items-center rounded-[calc(var(--u)*21)] bg-ink pr-[calc(var(--u)*8)] pl-[calc(var(--u)*18)] text-cream focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2 focus-within:ring-offset-transparent @min-[640px]/entry:mt-[calc(var(--u)*26)] @min-[640px]/entry:h-[max(46px,calc(var(--u)*76))] @min-[640px]/entry:pl-[calc(var(--u)*24)]">
+          <span className="sr-only">{t('signIn.emailLabel')}</span>
+          {/* Never under 16px: iOS Safari zooms the page into a focused field
+              that is smaller, and shoves everything off centre with it. */}
+          <input
+            autoComplete="email"
+            autoFocus={autoFocusFields}
+            className="min-w-0 flex-1 bg-transparent font-display text-[max(16px,calc(var(--u)*21))] font-semibold tracking-[-0.04em] outline-none placeholder:text-cream/60 @min-[640px]/entry:text-[max(16px,calc(var(--u)*25))]"
+            onChange={(event) => onEmailChange(event.target.value)}
+            placeholder={t('signIn.emailPlaceholder')}
+            required
+            type="email"
+            value={email}
+          />
+          <button
+            type="submit"
+            disabled={isSendingOtp}
+            className="flex h-[calc(100%-var(--u)*16)] shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--u)*15)] bg-cream px-[calc(var(--u)*20)] font-display text-[max(14px,calc(var(--u)*18))] font-semibold tracking-[-0.03em] text-ink outline-hidden transition-transform focus-visible:ring-2 focus-visible:ring-field-iris active:translate-y-0.5 disabled:cursor-default @min-[640px]/entry:text-[max(14px,calc(var(--u)*20))]"
+          >
+            {isSendingOtp && <Spinner className="size-4" />}
+            {isSendingOtp ? t('signIn.sendingCode') : t('signIn.continue')}
+          </button>
+        </label>
+
+        <Problem className="mt-3">{errorMessage}</Problem>
+
+        <ul className="mt-[calc(var(--u)*15)] flex flex-wrap gap-x-[calc(var(--u)*18)] gap-y-1.5 text-[max(12.5px,calc(var(--u)*14))] font-semibold @min-[640px]/entry:mt-[calc(var(--u)*18)] @min-[640px]/entry:text-[max(12.5px,calc(var(--u)*15))]">
+          {CHIPS.map(({ id, Icon }) => (
+            <li
+              key={id}
+              className="flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Icon className="size-[1.15em]" strokeWidth={2.25} aria-hidden />
+              {t(`signIn.chips.${id}`)}
+            </li>
+          ))}
+        </ul>
+
+        {onSkip ? (
+          <button type="button" className={skip} onClick={onSkip}>
+            {t('signIn.skip')}
+          </button>
+        ) : (
+          <Link to="/" className={skip}>
+            {t('signIn.skip')}
+            <ArrowRight
+              className="size-[1.05em]"
+              strokeWidth={2.5}
+              aria-hidden
+            />
+          </Link>
+        )}
+        <LegalNotice
+          kind="signIn"
+          className="mt-[calc(var(--u)*11)] text-[max(12px,calc(var(--u)*13.5))] leading-[1.4] font-medium text-ink [&_a]:text-ink [&_a]:decoration-ink/50 [&_a]:hover:decoration-ink"
+        />
+      </form>
+    </>
   )
 }
 
-/**
- * Serif headings reveal one word at a time (staggered rise + deblur) — the
- * same treatment as the onboarding narrative titles. Key by phase so the
- * CSS animation re-runs on every phase change.
- */
-function WordRevealTitle({
-  text,
-  animate,
-  className,
-}: {
-  text: string
-  animate: boolean
-  className?: string
-}) {
-  if (!animate) return <h1 className={className}>{text}</h1>
-  const words = text.split(' ')
+// ── The code ─────────────────────────────────────────────────────────
+
+function CodePage({
+  otp,
+  otpSentTo,
+  errorMessage,
+  codeRefused,
+  isSendingOtp,
+  isVerifyingOtp,
+  resendSecondsLeft,
+  onOtpChange,
+  onVerify,
+  onBack,
+  onResend,
+}: SignInExperienceProps) {
+  const { t } = useTranslation()
+  const title = t('signIn.otpTitle')
+  const autoFocusFields = useAutoFocusFields()
+  const boxes = useRef<HTMLDivElement>(null)
+  // A refused code is wiped, and the reason has to outlive it.
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const tiles = () => [
+    ...(boxes.current?.querySelectorAll('[data-slot=input-otp-slot]') ?? []),
+  ]
+
+  useEffect(() => {
+    if (isVerifyingOtp) return hopWhileWaiting(tiles())
+  }, [isVerifyingOtp])
+
+  useLayoutEffect(() => {
+    if (!codeRefused) return
+    haptic('error')
+    dropOut(tiles())
+    setRefusal(errorMessage)
+    onOtpChange('')
+    boxes.current?.querySelector('input')?.focus()
+  }, [codeRefused, errorMessage, onOtpChange])
+
   return (
-    <h1 className={className} aria-label={text}>
-      {words.map((word, i) => (
-        <span key={`${word}-${i}`} aria-hidden>
-          {i > 0 && ' '}
-          <span
-            className="inline-block will-change-transform"
-            style={{
-              animation: 'pl-si-word 380ms cubic-bezier(.22,1,.36,1) both',
-              animationDelay: `${120 + i * 80}ms`,
+    <>
+      <Bust className="right-[calc(var(--u)*-100)] bottom-[calc(var(--u)*-110)] w-[calc(var(--u)*980)] @max-[640px]/entry:hidden" />
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label={t('common.back')}
+        className="absolute top-3 left-1 flex size-12 cursor-pointer items-center justify-center rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-ink @min-[640px]/entry:hidden"
+      >
+        <ChevronLeft className="size-6" strokeWidth={2.25} aria-hidden />
+      </button>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (otp.trim().length < OTP_LENGTH || isVerifyingOtp) return
+          onVerify()
+        }}
+        className={cn(
+          CORNER,
+          'inset-x-[18px] top-[calc(var(--u)*78)] @min-[640px]/entry:top-auto @min-[640px]/entry:right-auto @min-[640px]/entry:w-[calc(var(--u)*640)]',
+        )}
+      >
+        <h1
+          className={cn(TITLE, ENTRY_TITLE, 'entry-rise')}
+          style={entryTitle(title, {
+            page: { size: 118, width: 640, height: 310 },
+            phone: { size: 78, width: 360, height: 170 },
+          })}
+        >
+          {title}
+        </h1>
+        <p
+          className={cn(
+            BODY,
+            'mt-[calc(var(--u)*15)] @min-[640px]/entry:mt-[calc(var(--u)*22)]',
+          )}
+        >
+          {t('signIn.verifyDescription')}{' '}
+          <span className="font-bold break-words">{otpSentTo}</span>
+        </p>
+
+        <div ref={boxes} className="mt-[calc(var(--u)*24)]">
+          <InputOTP
+            autoFocus={autoFocusFields}
+            maxLength={OTP_LENGTH}
+            aria-label={t('signIn.codeLabel')}
+            onChange={(value) => {
+              setRefusal(null)
+              onOtpChange(value)
+            }}
+            value={otp}
+            containerClassName="w-full"
+          >
+            <InputOTPGroup className="grid w-full grid-cols-6 gap-[calc(var(--u)*7)] rounded-none @min-[640px]/entry:gap-[calc(var(--u)*9)]">
+              {Array.from({ length: OTP_LENGTH }, (_, index) => {
+                const filled = index < otp.length
+                return (
+                  <InputOTPSlot
+                    key={`${index}${filled}`}
+                    index={index}
+                    className={cn(
+                      'h-[calc(var(--u)*84)] w-full rounded-[calc(var(--u)*17)] border-0 bg-ink/14 font-display text-[calc(var(--u)*48)] font-bold tracking-[-0.05em] first:rounded-l-[calc(var(--u)*17)] first:border-l-0 last:rounded-r-[calc(var(--u)*17)] data-[active=true]:bg-ink/26 data-[active=true]:ring-0 dark:bg-ink/14 dark:data-[active=true]:bg-ink/26 @min-[640px]/entry:h-[calc(var(--u)*116)] @min-[640px]/entry:rounded-[calc(var(--u)*22)] @min-[640px]/entry:text-[calc(var(--u)*70)] @min-[640px]/entry:first:rounded-l-[calc(var(--u)*22)] @min-[640px]/entry:last:rounded-r-[calc(var(--u)*22)] [&_.animate-caret-blink]:h-[1em] [&_.animate-caret-blink]:bg-ink',
+                      filled &&
+                        'entry-pop bg-ink text-cream data-[active=true]:bg-ink dark:bg-ink dark:data-[active=true]:bg-ink',
+                    )}
+                  />
+                )
+              })}
+            </InputOTPGroup>
+          </InputOTP>
+        </div>
+
+        <Problem className="mt-4">{refusal ?? errorMessage}</Problem>
+        <p className="sr-only" role="status">
+          {isVerifyingOtp ? t('signIn.signingIn') : ''}
+        </p>
+
+        <div className="mt-[calc(var(--u)*20)] flex flex-wrap gap-x-[calc(var(--u)*26)] gap-y-2 text-[max(14px,calc(var(--u)*16))] font-medium">
+          <button
+            type="button"
+            className={QUIET_LINK}
+            disabled={isSendingOtp || resendSecondsLeft > 0}
+            onClick={() => {
+              setRefusal(null)
+              onResend()
             }}
           >
-            {word}
+            {isSendingOtp
+              ? t('signIn.sendingCode')
+              : resendSecondsLeft > 0
+                ? t('signIn.resendCodeTimer', { seconds: resendSecondsLeft })
+                : t('signIn.resendCode')}
+          </button>
+          <span>
+            {t('signIn.wrongEmail')}{' '}
+            <button type="button" className={QUIET_LINK} onClick={onBack}>
+              {t('signIn.changeIt')}
+            </button>
           </span>
-        </span>
-      ))}
-    </h1>
+        </div>
+      </form>
+    </>
+  )
+}
+
+// ── In ───────────────────────────────────────────────────────────────
+
+function InPage({
+  loading,
+  onArrived,
+  stage,
+}: SignInExperienceProps & { stage: React.RefObject<HTMLDivElement | null> }) {
+  const { t } = useTranslation()
+  const page = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
+  const fill = useRef<HTMLElement>(null)
+  const arrived = useRef(false)
+
+  const arrive = useRef(() => {})
+  arrive.current = () => {
+    if (arrived.current) return
+    arrived.current = true
+    onArrived(stage.current)
+  }
+
+  useLayoutEffect(() => {
+    const here = page.current
+    const boxes = stage.current?.querySelector('[data-slot=input-otp-group]')
+    const section = here?.parentElement
+    if (section && boxes) spreadFrom(section, middleWithin(boxes, section))
+  }, [stage])
+
+  useEffect(() => {
+    let live = true
+    let hold: ReturnType<typeof setTimeout>
+    // A frame later, so a mount that is undone at once has done nothing.
+    const start = requestAnimationFrame(() => {
+      haptic('success')
+      const bust = page.current?.querySelector<HTMLElement>('[data-bust]')
+      if (title.current) {
+        void fallIn(title.current, 160).then(() => live && nod(bust))
+      }
+      if (!bar.current || !fill.current) return
+      const tiles = [
+        ...(stage.current?.querySelectorAll<HTMLElement>(
+          '[data-slot=input-otp-slot]',
+        ) ?? []),
+      ]
+      void packInto(
+        tiles,
+        bar.current,
+        fill.current,
+        loading ?? Promise.resolve(),
+      ).then(() => {
+        if (live) hold = setTimeout(() => arrive.current(), HOLD_MS)
+      })
+    })
+    return () => {
+      live = false
+      cancelAnimationFrame(start)
+      clearTimeout(hold)
+    }
+  }, [loading, stage])
+
+  return (
+    <div ref={page} className="absolute inset-0">
+      <Bust className="bottom-[calc(var(--u)*-198)] left-[calc(50%-var(--u)*329)] w-[calc(var(--u)*700)] origin-bottom @min-[640px]/entry:right-[calc(var(--u)*-230)] @min-[640px]/entry:bottom-[calc(var(--u)*-330)] @min-[640px]/entry:left-auto @min-[640px]/entry:w-[calc(var(--u)*1240)]" />
+      <div
+        data-leaves=""
+        className={cn(
+          CORNER,
+          'inset-x-[18px] top-[calc(var(--u)*44)] @min-[640px]/entry:top-auto @min-[640px]/entry:right-auto @min-[640px]/entry:w-[calc(var(--u)*600)]',
+        )}
+      >
+        <h1
+          ref={title}
+          className={cn(
+            TITLE,
+            ENTRY_TITLE,
+            '[&_[data-letter]]:origin-[50%_86%]',
+          )}
+          style={entryTitle(t('signIn.successTitle'), {
+            page: { size: 190, width: 600, height: 335 },
+            phone: { size: 128, width: 360, height: 230 },
+          })}
+        >
+          <Letters>{t('signIn.successTitle')}</Letters>
+        </h1>
+        <p className={cn(BODY, 'mt-[calc(var(--u)*22)]')}>
+          {t('signIn.successSub')}
+        </p>
+        <div
+          ref={bar}
+          className="mt-[calc(var(--u)*24)] h-[calc(var(--u)*14)] overflow-hidden rounded-full bg-ink/16 @min-[640px]/entry:mt-[calc(var(--u)*34)]"
+        >
+          <i
+            ref={fill}
+            className="block h-full rounded-full bg-ink transition-[width] duration-150"
+            style={{ width: '0%' }}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => arrive.current()}
+          className="mt-[calc(var(--u)*22)] inline-flex h-[max(40px,calc(var(--u)*62))] cursor-pointer items-center gap-2.5 rounded-[calc(var(--u)*20)] bg-ink px-[calc(var(--u)*26)] font-display text-[max(14px,calc(var(--u)*20))] font-semibold tracking-[-0.035em] text-cream outline-hidden transition-transform focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 active:translate-y-[3px] @max-[640px]/entry:hidden"
+        >
+          {t('signIn.open')}
+          <ArrowRight className="size-[1.05em]" strokeWidth={2.5} aria-hidden />
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => arrive.current()}
+        className="absolute inset-x-4 bottom-[max(22px,env(safe-area-inset-bottom))] z-[4] flex h-[calc(var(--u)*60)] cursor-pointer items-center justify-center rounded-[calc(var(--u)*18)] bg-ink font-display text-[calc(var(--u)*21)] font-semibold tracking-[-0.035em] text-cream active:translate-y-[3px] @min-[640px]/entry:hidden"
+      >
+        {t('signIn.open')}
+      </button>
+    </div>
+  )
+}
+
+/** On these grounds red cannot be read, so the sign says it. */
+function Problem({
+  children,
+  className,
+}: {
+  children: string | null
+  className?: string
+}) {
+  if (!children) return null
+  return (
+    <p
+      role="alert"
+      className={cn(
+        'flex items-start gap-2 text-[max(14px,calc(var(--u)*17))] leading-[1.35] font-bold',
+        className,
+      )}
+    >
+      <CircleAlert
+        className="mt-[0.12em] size-[1.1em] shrink-0"
+        strokeWidth={2.5}
+        aria-hidden
+      />
+      {children}
+    </p>
   )
 }

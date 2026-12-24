@@ -7,11 +7,5 @@ import { BottomPanelPlaceholder } from './bottom-panel-placeholder'
 
 export function SocialPane() {
   const { t } = useTranslation()
-  return (
-    <BottomPanelPlaceholder
-      icon={Globe}
-      title={t('panes.social')}
-      description="Aggregated social sentiment and trending topics."
-    />
-  )
+  return <BottomPanelPlaceholder icon={Globe} title={t('panes.social')} />
 }

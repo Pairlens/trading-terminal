@@ -3,19 +3,57 @@
  * SPDX-License-Identifier: FSL-1.1-Apache-2.0
  */
 @import '@pairlens/ui/styles.css';
-/* The logo is the first thing here from the new design system. It needs none of
-   its tokens. */
-@import '@pairlens/design-system/logo.css';
+/* The design system, after the shadcn base it replaces the greys of, and before
+   a theme, which writes its colours at runtime (lib/theme/apply-theme.ts). */
+@import '@pairlens/design-system/terminal.css';
+@import '@pairlens/design-system/tailwind.css';
 /* Mobile "Focus" surface paint — glass, sheets, safe-area geometry. Inert
    until html[data-viewport='mobile'] and the .pl-mobile-root shell exist. */
 @import './mobile/mobile.css';
 /* Assistant glass — the dock's panel, pill, composer and bubbles. Shared with
    the mobile Assistant tab, which mounts the same conversation. */
-@import './components/assistant-dock/assistant-glass.css';
+@import './components/assistant-dock/assistant.css';
+@import './components/ai/ai-switch.css';
 /* Assistant spotlight — the glow it puts on a pane, the shell or an editor to
    point at what it just did. Attached anywhere via <AiSpotlight>. */
-@import './components/assistant-dock/assistant-spotlight.css';
+@import './lib/motion/light-up.css';
+@import './lib/writing-systems.css';
+@import './components/terminal/order-button/order-button.css';
+@import './components/terminal/ticket/order-receipt.css';
+@import './components/panes/pane-notice.css';
+@import './components/panes/figures.css';
+@import './components/predictions/predictions.css';
+@import './components/memecoins/memecoins.css';
+@import './components/news/news-reader.css';
+@import './components/layout/board/board.css';
+@import './components/messages/messages.css';
+@import './components/omni-search/omni-search.css';
+@import './components/terminal/indicators/indicators.css';
+@import './components/builders/builders.css';
 @source "./**/*.{ts,tsx}";
+
+/* What the shadcn names mean here.
+
+   Most of the 18 themes set --muted, --muted-foreground and the two money
+   colours too faint to read or to tell apart (packages/design-system,
+   docs/terminal.md). The design system works a readable shade out of each, and
+   these lines give it to every class that already asks for the shadcn name. So
+   `text-muted-foreground` and `text-up` are right to use, and nobody has to
+   remember which of the two names is the readable one.
+
+   Text and backgrounds only: a border or a ring keeps the raw colour. */
+@theme inline {
+  --text-color-muted-foreground: var(--quiet);
+  --text-color-accent-foreground: var(--foreground);
+  --text-color-popover-foreground: var(--foreground);
+  --text-color-up: var(--up-text);
+  --text-color-down: var(--down-text);
+  --text-color-destructive: var(--down-text);
+  --background-color-muted: var(--well);
+  --background-color-secondary: var(--raised);
+  --background-color-accent: var(--raised);
+  --background-color-popover: var(--float);
+}
 
 @utility no-scrollbar {
   -ms-overflow-style: none;
@@ -42,10 +80,19 @@ select,
 }
 
 /* While a layout pane is being dragged, force a consistent grabbing cursor
-   across the whole surface (dnd-kit only styles the drag overlay itself). */
+   across the whole surface, and keep its movement from selecting text. */
 body.is-dragging-pane,
 body.is-dragging-pane * {
   cursor: grabbing !important;
+  user-select: none;
+}
+
+/* A number in a script's code is being dragged. The block under the pointer is
+   redrawn with every step, so the cursor cannot come from the block. */
+html[data-scrubbing],
+html[data-scrubbing] * {
+  cursor: ew-resize !important;
+  user-select: none !important;
 }
 
 /* Hold-⌘ shortcut hints: <ShortcutHintListener> renders badges into a fixed
@@ -99,4 +146,42 @@ body[data-shortcut-hints] [data-slot='kbd']:not([data-shortcut-hint]) {
   --identity-to-c: 0.07;
   --identity-fg-l: 0.93;
   --identity-fg-c: 0.04;
+}
+
+/* One NFT's picture: the largest square that fits, standing on the bottom
+   edge, and its own edge pixels drawn out to the sides of the box. */
+.nft-stage {
+  container-type: size;
+}
+.nft-stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.nft-stage > span {
+  position: absolute;
+  background: var(--art) no-repeat;
+}
+.nft-stage > [data-edge='top'] {
+  inset: 0 0 auto;
+  height: calc(100cqh - min(100cqw, 100cqh) + 1px);
+  background-position: top;
+  background-size: 100% 100000px;
+}
+.nft-stage > [data-edge='left'],
+.nft-stage > [data-edge='right'] {
+  inset-block: 0;
+  width: calc((100cqw - min(100cqw, 100cqh)) / 2 + 1px);
+  background-size: 100000px 100%;
+}
+.nft-stage > [data-edge='left'] {
+  left: 0;
+  background-position: left;
+}
+.nft-stage > [data-edge='right'] {
+  right: 0;
+  background-position: right;
 }

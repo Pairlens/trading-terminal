@@ -1,0 +1,259 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The search. Everything that moves here moves because of the reader: the
+   block goes where they go, a late answer comes up from below. */
+
+.search-mark {
+  position: absolute;
+  inset: 0 0 auto;
+  border-radius: 14px 0 0 14px;
+}
+.search-mark[data-moved] {
+  transition:
+    transform 0.13s cubic-bezier(0.2, 0.9, 0.3, 1),
+    background-color 0.16s,
+    color 0.16s;
+}
+/* The two inner corners it meets the preview with. `color` is its own fill. */
+.search-mark::before,
+.search-mark::after {
+  position: absolute;
+  right: 0;
+  width: calc(var(--notch) + 3px);
+  height: calc(var(--notch) + 3px);
+  content: '';
+}
+.search-mark::before {
+  --notch: var(--notch-top, 16px);
+  top: calc(var(--notch) * -1);
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--notch) - 0.4px),
+    currentColor calc(var(--notch) + 0.1px)
+  );
+}
+.search-mark::after {
+  --notch: var(--notch-bottom, 16px);
+  bottom: calc(var(--notch) * -1);
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent calc(var(--notch) - 0.4px),
+    currentColor calc(var(--notch) + 0.1px)
+  );
+}
+
+.search-body {
+  height: min(440px, calc(100dvh - 256px));
+  grid-template-columns: minmax(0, 1fr) 408px;
+  transition: grid-template-columns 0.38s cubic-bezier(0.3, 1, 0.3, 1);
+}
+.search-body[data-seeking] {
+  grid-template-columns: minmax(0, 0fr) minmax(0, 1fr);
+}
+.search-block {
+  border-radius: 22px;
+  transition:
+    background-color 0.16s,
+    border-radius 0.13s;
+}
+
+/* A number on its way. */
+.search-bar {
+  display: block;
+  animation: search-breathe 0.75s ease-in-out infinite alternate;
+}
+.search-row:nth-child(3n) .search-bar {
+  animation-delay: 0.25s;
+}
+.search-row:nth-child(3n + 1) .search-bar {
+  animation-delay: 0.5s;
+}
+
+.search-line {
+  stroke-dasharray: 1;
+  animation: search-draw 0.42s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.search-dot {
+  animation: search-dot 0.56s cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+.search-stripe {
+  animation: search-stripe 0.34s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
+.search-hop {
+  display: block;
+  animation: search-hop 1.15s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+.search-arrives {
+  animation: search-arrives 0.28s cubic-bezier(0.2, 1.1, 0.3, 1) backwards;
+}
+.search-tail {
+  animation: search-tail 0.3s ease-out backwards;
+}
+.search-scope {
+  animation: search-pop 0.24s ease-out;
+}
+
+.search-asked {
+  animation: search-asked 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.search-veil {
+  animation: search-veil 0.16s linear;
+}
+.search-price {
+  animation: search-price 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+.search-number {
+  animation: search-number 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+
+/* Stands for the window, or for its block, while the real one is gone. */
+.search-stand-in {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.search-pour {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+}
+.search-pour > i {
+  position: absolute;
+  inset: 0;
+}
+
+/* Too narrow for two columns: the list keeps the window to itself. */
+@media (max-width: 900px) {
+  .search-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .search-block {
+    display: none;
+  }
+  .search-body[data-seeking] > .search-block {
+    display: block;
+  }
+  .search-body[data-seeking] > :first-child {
+    display: none;
+  }
+  .search-rows {
+    right: 0;
+  }
+  .search-mark {
+    border-radius: 14px;
+  }
+  .search-mark::before,
+  .search-mark::after {
+    content: none;
+  }
+}
+
+@keyframes search-asked {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes search-veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes search-price {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes search-number {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes search-breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes search-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes search-dot {
+  from {
+    left: 50%;
+  }
+}
+@keyframes search-stripe {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes search-arrives {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes search-tail {
+  from {
+    transform: translateY(60px);
+  }
+  70% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes search-pop {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+}
+@keyframes search-hop {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: translateY(-7px) scale(0.96, 1.06);
+  }
+  30% {
+    transform: scale(1.1, 0.88);
+  }
+  38% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-mark[data-moved],
+  .search-block,
+  .search-body {
+    transition: none;
+  }
+  .search-asked,
+  .search-veil,
+  .search-price,
+  .search-number,
+  .search-bar,
+  .search-line,
+  .search-dot,
+  .search-stripe,
+  .search-hop,
+  .search-arrives,
+  .search-tail,
+  .search-scope {
+    animation: none;
+  }
+}

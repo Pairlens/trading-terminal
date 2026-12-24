@@ -23,7 +23,7 @@ export const OFFICIAL_LOCAL_ENTRIES: Array<RegistryPluginEntry> = [
       version: '0.1.0',
       author: 'Pairlens',
       description:
-        'A starter plugin demonstrating the Plugin SDK — use as a template for building your own plugins',
+        'A starter plugin demonstrating the Plugin SDK. Use it as a template for building your own plugins',
       homepage: 'https://pairlens.finance',
       capabilities: [],
       config: {},
@@ -48,7 +48,7 @@ export const OFFICIAL_LOCAL_ENTRIES: Array<RegistryPluginEntry> = [
     },
     category: 'discovery',
     tagline:
-      'A starter plugin demonstrating the Plugin SDK — build your own plugins with this template',
+      'A starter plugin demonstrating the Plugin SDK. Build your own plugins with this template',
     longDescription:
       'The Dev Starter plugin is a minimal working example of a Pairlens plugin that uses the Plugin SDK. It contributes a single "Hello World" panel that demonstrates usePanePair(), useAuth(), useNotify(), and other SDK hooks. Use it as a starting point for building your own plugins.',
     moduleUrl: '/static/modules/dev-starter.js',
@@ -62,7 +62,7 @@ export const OFFICIAL_LOCAL_ENTRIES: Array<RegistryPluginEntry> = [
       version: '0.1.0',
       author: 'Pairlens',
       description:
-        'Demonstrates cross-panel communication via the Service Registry — one panel controls another',
+        'Demonstrates cross-panel communication via the Service Registry: one panel controls another',
       homepage: 'https://pairlens.finance',
       capabilities: [],
       config: {},
@@ -89,7 +89,7 @@ export const OFFICIAL_LOCAL_ENTRIES: Array<RegistryPluginEntry> = [
     },
     category: 'discovery',
     tagline:
-      'Cross-panel communication demo — one panel controls another via the Service Registry',
+      'Cross-panel communication demo: one panel controls another via the Service Registry',
     longDescription:
       'The Dev Sync plugin demonstrates cross-panel communication using the Service Registry. It contributes two panels: a Controller that discovers and calls a service, and a Display that registers the service. Open both panels to see real-time cross-panel sync with color changes, messages, and ping counts. Use this as a template for building plugins that need inter-panel communication.',
     moduleUrl: '/static/modules/dev-sync.js',

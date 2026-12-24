@@ -48,6 +48,16 @@ export function formatNftUsd(value: number | undefined | null): string {
   return `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
 }
 
+/** Every dollar of it, for the price of one thing somebody is about to buy. */
+export function formatNftUsdFull(value: number | undefined | null): string {
+  if (value == null || !Number.isFinite(value)) return '—'
+  const digits = Math.abs(value) >= 100 ? 0 : 2
+  return `$${value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })}`
+}
+
 /** A count: supply, holders, listings. */
 export function formatNftCount(value: number | undefined | null): string {
   if (value == null || !Number.isFinite(value)) return '—'
@@ -67,8 +77,18 @@ export function formatNftChange(
 ): string | null {
   if (fraction == null || !Number.isFinite(fraction)) return null
   const pct = fraction * 100
-  const sign = pct > 0 ? '+' : ''
-  return `${sign}${pct.toFixed(pct >= 100 || pct <= -100 ? 0 : 1)}%`
+  const direction = nftDirection(fraction)
+  if (direction === 0) return '0.0%'
+  return `${direction > 0 ? '+' : ''}${pct.toFixed(Math.abs(pct) >= 100 ? 0 : 1)}%`
+}
+
+/**
+ * Which way a move went, as far as it is printed: a floor three hundredths of
+ * a percent down reads 0.0%, and that must not be a red 0.0%.
+ */
+export function nftDirection(fraction: number | undefined | null): -1 | 0 | 1 {
+  if (fraction == null || Math.abs(fraction) < 0.0005) return 0
+  return fraction > 0 ? 1 : -1
 }
 
 /**

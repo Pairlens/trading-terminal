@@ -109,6 +109,9 @@ export function createGeckoterminalDataProviderPlugin(
         timeframe,
         limit,
         networkForMarket(context.market),
+        typeof p['poolAddress'] === 'string' && p['poolAddress'].length > 0
+          ? p['poolAddress']
+          : undefined,
       )
     }
 

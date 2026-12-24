@@ -1,59 +1,50 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The top bar's vocabulary: chips, space, and nothing else.
+ * The top bar's vocabulary: tabs on the left, chips on the right, no lines.
  *
- * The board below the bar draws no borders at all, so a row of outlined
- * buttons above it reads as a different product bolted on top. Every control
- * up here is the same thing instead: a soft `--card` fill with a 10px radius
- * and no border, which is the same surface a workspace column is painted
- * with. Two surfaces on the whole screen, and the bar belongs to them.
+ * The left end says where you are, as a solid block of colour with ink on it
+ * (`HEADER_TAB_ON`): the instrument you are trading in its asset class's
+ * colour, the Discovery section in the same, a page in its own. It is one of
+ * the three loud things on a board, together with the price and the button
+ * that spends money, so nothing else up here is allowed a colour.
  *
- * Grouping is done with space. Controls that belong together sit 7px apart
- * and groups sit 20px apart, which is far enough that the eye reads the gap
- * as a break without a rule having to draw one. There is no separator in this
- * file on purpose: a bar this dense turns into a row of boxes the moment you
- * start ruling it, and the whole point of the redesign was to stop doing
- * that. The bar carries no bottom rule either. What separates it from the
- * board is the 10px of ground above the first column, and the column's own
- * card edge under that.
+ * The right end holds the controls. Each one is a `--card` chip, the surface a
+ * column is painted with, and it draws no border. There is no separator in
+ * this file on purpose: a bar this dense turns into a row of boxes the moment
+ * you start ruling it. What separates the bar from the board is the ground
+ * showing above the first column.
  */
 
-/** The bar: 44px, 12px inset, one group-sized gap between its children. */
+/**
+ * The bar: 50px, with 10px of air at its right end and none at its left. The
+ * first tab starts on the pixel the first column starts on, straight after the
+ * rail.
+ */
 export const HEADER_BAR =
-  'flex h-11 shrink-0 items-center gap-5 overflow-hidden px-3'
+  'flex h-[50px] shrink-0 items-center gap-2 overflow-hidden pr-2.5'
 
-/** Controls that belong together. Every direct child of the bar is one. */
-export const HEADER_GROUP = 'flex min-w-0 shrink items-center gap-[7px]'
+/** Controls that belong together. */
+export const HEADER_GROUP = 'flex min-w-0 shrink items-center gap-1'
 
 /** A control on the bar. */
 export const HEADER_CHIP =
-  'inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-[5px] rounded-[10px] border-0 bg-card px-[9px] text-xs font-normal whitespace-nowrap text-foreground shadow-none transition-colors hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden data-[popup-open]:bg-muted'
+  'inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-chip border-0 bg-card px-[11px] text-[13px] font-medium whitespace-nowrap text-foreground shadow-none transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden data-[popup-open]:bg-raised'
 
 /** The same chip, for a control that names something secondary. */
 export const HEADER_CHIP_MUTED = `${HEADER_CHIP} text-muted-foreground hover:text-foreground`
 
-/**
- * The one tinted chip. The workspace is the piece of state the whole board
- * hangs off, so it is the only control up here that carries the accent.
- */
-export const HEADER_CHIP_PRIMARY =
-  'inline-flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] border-0 bg-primary/15 px-[9px] text-xs font-normal whitespace-nowrap text-primary shadow-none transition-colors hover:bg-primary/25 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden data-[popup-open]:bg-primary/25'
-
 /** A bare icon control: no fill until you reach for it. */
 export const HEADER_ICON =
-  'inline-flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent p-0 text-muted-foreground shadow-none transition-colors hover:bg-card hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden'
+  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-chip border-0 bg-transparent p-0 text-muted-foreground shadow-none transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden data-[popup-open]:bg-card'
+
+/** A tab that is not open: quiet, with its class icon as the only colour. */
+export const HEADER_TAB =
+  'inline-flex h-8 min-w-0 shrink-0 cursor-pointer items-center gap-2 rounded-chip border-0 bg-transparent pr-3 pl-2.5 text-[13px] font-medium whitespace-nowrap text-muted-foreground shadow-none transition-colors outline-hidden hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
 
 /**
- * A page's name on the bar.
- *
- * 13px/600, the same size and weight the pair chip's symbol wears on a trade
- * page and the same the Discovery bar already used, so whatever surface you
- * are on is named at one type size across the whole product.
- *
- * The pages used to prefix this with their section icon. The rail's current
- * chip carries that same glyph, on the same baseline, thirty pixels to the
- * left; the second copy said nothing the first had not.
+ * The open one. The caller adds the fill (an asset class's `visual.fill`, or
+ * `sectionFill()` for a page), which brings its own ink.
  */
-export const HEADER_TITLE =
-  'shrink-0 text-[13px] font-semibold tracking-[-0.01em]'
+export const HEADER_TAB_ON =
+  'inline-flex h-8 min-w-0 shrink-0 items-center gap-2 rounded-chip border-0 pr-3 pl-2.5 text-[13px] leading-none font-semibold whitespace-nowrap shadow-none outline-hidden focus-visible:ring-2 focus-visible:ring-ring'

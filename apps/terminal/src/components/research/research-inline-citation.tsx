@@ -34,7 +34,7 @@ export function ResearchInlineCitation({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="ml-0.5 inline-flex size-[18px] items-center justify-center rounded bg-primary/15 align-super text-[10px] font-medium leading-none text-primary no-underline transition-colors hover:bg-primary/25"
+        className="ml-0.5 inline-flex size-[18px] items-center justify-center rounded bg-primary/15 align-super text-[11px] font-medium leading-none text-primary no-underline transition-colors hover:bg-primary/25"
       >
         {index}
       </HoverCardTrigger>
@@ -43,7 +43,7 @@ export function ResearchInlineCitation({
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-start gap-2.5 rounded-lg p-3 transition-colors hover:bg-muted/40"
+          className="group flex items-start gap-2.5 rounded-lg p-3 transition-colors hover:bg-well"
         >
           <img
             src={faviconUrl}

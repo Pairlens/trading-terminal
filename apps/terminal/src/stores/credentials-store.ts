@@ -29,8 +29,6 @@ export type ExchangeCredential = {
 export type InactivityExpiryPolicy = {
   /** Days of inactivity before the exchange expires API keys. */
   days: number
-  /** Warning shown when creating/viewing wallets for this exchange. */
-  warning: string
 }
 
 /** Static credential schema registry — per-market field requirements. */
@@ -56,8 +54,6 @@ export const CREDENTIAL_SCHEMAS: Record<
      * fails with the venue's misleading "key doesn't exist" error.
      */
     entity?: {
-      label: string
-      help: string
       options: Array<{ value: string; label: string }>
     }
   }
@@ -70,10 +66,8 @@ export const CREDENTIAL_SCHEMAS: Record<
       { key: 'passphrase', label: 'Passphrase', required: true },
     ],
     entity: {
-      label: 'OKX account entity',
-      help: 'OKX API keys only work on the regional entity where the account was created. Pick the one this account belongs to — if unsure, leave Auto and switch when you see "API key doesn\'t exist" (50119).',
       options: [
-        { value: '', label: 'Auto (match my region)' },
+        { value: '', label: 'Auto' },
         { value: 'global', label: 'OKX Global (okx.com)' },
         { value: 'eea', label: 'OKX EEA (eea.okx.com)' },
         { value: 'us', label: 'OKX US (us.okx.com)' },
@@ -82,8 +76,6 @@ export const CREDENTIAL_SCHEMAS: Record<
     modes: ['paper', 'live'],
     inactivityExpiry: {
       days: 14,
-      warning:
-        'API keys with trade or withdraw permissions will expire after 14 days of inactivity.',
     },
   },
   binance: {

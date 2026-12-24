@@ -85,11 +85,11 @@ export function NftLoadingGrid({
   return (
     <div aria-busy className="flex h-full min-h-0 flex-col pt-1">
       <SkeletonStatus label={label} />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-1.5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-2.5 gap-y-3">
         {Array.from({ length: tiles }, (_, index) => (
           <div key={index}>
             <Shimmer
-              className="aspect-square w-full rounded-lg"
+              className="aspect-square w-full rounded-chip"
               delayIndex={index}
               still={index >= SWEPT_ROWS}
             />

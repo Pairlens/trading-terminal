@@ -17,14 +17,12 @@
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Cpu, KeyRound, LockKeyhole } from 'lucide-react'
+import { KeyRound, Lock, Monitor } from 'lucide-react'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-
+import { Door } from './connect-parts'
 import { useStartChatGptSignIn } from './use-chatgpt'
 import { startOpenRouterSignIn, useAiProviders } from './use-ai-connect'
 import type { AiConnectSurface } from '@/lib/analytics-events'
-import { PluginBrandTile } from '@/components/plugins/plugin-icon'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import { track } from '@/lib/analytics-events'
 import {
@@ -60,24 +58,16 @@ export function AiConnectCard({
 
   if (locked) {
     return (
-      <div
-        className="ai-tile flex flex-col gap-2.5 rounded-[10px] p-3"
-        data-testid="ai-connect-card"
-      >
-        <div className="flex items-start gap-2">
-          <LockKeyhole className="mt-0.5 size-3.5 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-[13px] font-medium">
-              {t('aiConnect.card.lockedTitle')}
-            </p>
-            <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
-              {t('aiConnect.card.lockedBody')}
-            </p>
-          </div>
+      <div className="ai-doors" data-testid="ai-connect-card">
+        <h3>{t('aiConnect.card.lockedTitle')}</h3>
+        <p>{t('aiConnect.card.lockedBody')}</p>
+        <div className="mt-4">
+          <Door
+            icon={<Lock />}
+            title={t('security.vault.sealedBannerAction')}
+            onClick={() => setUnlockOpen(true)}
+          />
         </div>
-        <Button size="sm" onClick={() => setUnlockOpen(true)}>
-          {t('security.vault.sealedBannerAction')}
-        </Button>
         <VaultUnlockDialog open={unlockOpen} onOpenChange={setUnlockOpen} />
       </div>
     )
@@ -95,98 +85,67 @@ export function AiConnectCard({
   }
 
   return (
-    <div
-      className="ai-tile flex flex-col gap-2.5 rounded-[10px] p-3 text-left"
-      data-testid="ai-connect-card"
-    >
-      <div>
-        <p className="text-[13px] font-medium">
-          {hasQuestion ? t('aiConnect.card.title') : t('aiConnect.title')}
-        </p>
-        <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
-          {hasQuestion ? t('aiConnect.card.body') : t('aiConnect.description')}
-        </p>
-      </div>
+    <div className="ai-doors" data-testid="ai-connect-card">
+      <h3>{hasQuestion ? t('aiConnect.card.title') : t('aiConnect.title')}</h3>
+      <p>
+        {hasQuestion ? t('aiConnect.card.body') : t('aiConnect.description')}
+      </p>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="mt-4 grid gap-[5px]">
         {has(CHATGPT_PLUGIN_ID) && (
-          <Button
-            size="sm"
-            className="justify-start gap-2 bg-black text-white hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85"
-            data-testid="ai-card-chatgpt"
-            data-oai-siwc-button
+          <Door
+            testId="ai-card-chatgpt"
+            siwc
+            logo="/posters/openai-inference.png"
+            title={t('aiConnect.chatgpt.title')}
+            detail={t('aiConnect.chatgpt.description')}
             onClick={() => {
               pick('chatgpt', CHATGPT_PLUGIN_ID)
               void startChatGpt()
               open({ target: 'chatgpt', surface })
             }}
-          >
-            <PluginBrandTile
-              id={CHATGPT_PLUGIN_ID}
-              name="ChatGPT"
-              src="/posters/openai-inference.png"
-              size={18}
-              iconSize={14}
-              className="rounded-[4px]"
-            />
-            {t('aiConnect.chatgpt.title')}
-          </Button>
+          />
         )}
         {has(OPENROUTER_PLUGIN_ID) && (
-          <Button
-            size="sm"
-            variant={has(CHATGPT_PLUGIN_ID) ? 'outline' : 'default'}
-            className="justify-start gap-2"
-            data-testid="ai-card-openrouter"
+          <Door
+            testId="ai-card-openrouter"
+            logo="/posters/openrouter-inference.png"
+            title={t('aiConnect.openrouter.title')}
+            detail={t('aiConnect.openrouter.description')}
             onClick={() => {
               pick('openrouter', OPENROUTER_PLUGIN_ID)
               // Inside the click: this is what opens the consent tab.
               startOpenRouterSignIn()
               open({ target: 'openrouter', surface })
             }}
-          >
-            <PluginBrandTile
-              id={OPENROUTER_PLUGIN_ID}
-              name="OpenRouter"
-              src="/posters/openrouter-inference.png"
-              size={18}
-              iconSize={12}
-              className="rounded-[4px]"
-            />
-            {t('aiConnect.openrouter.title')}
-          </Button>
+          />
         )}
-        <Button
-          size="sm"
-          variant="outline"
-          className="justify-start gap-2"
-          data-testid="ai-card-keys"
+        <Door
+          testId="ai-card-keys"
+          icon={<KeyRound />}
+          title={t('aiConnect.key.title')}
+          detail={t('aiConnect.key.description')}
           onClick={() => {
             pick('key')
             open({ target: 'keys', surface })
           }}
-        >
-          <KeyRound className="size-3.5" />
-          {t('aiConnect.key.title')}
-        </Button>
+        />
         {has(LOCAL_PLUGIN_ID) && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="justify-start gap-2"
-            data-testid="ai-card-local"
+          <Door
+            testId="ai-card-local"
+            icon={<Monitor />}
+            title={t('aiConnect.local.title')}
+            detail={t('aiConnect.local.description')}
             onClick={() => {
               pick('local', LOCAL_PLUGIN_ID)
               open({ target: 'local', surface })
             }}
-          >
-            <Cpu className="size-3.5" />
-            {t('aiConnect.local.title')}
-          </Button>
+          />
         )}
       </div>
 
-      <p className="text-muted-foreground text-[11px] leading-snug">
+      <p className="flex items-center gap-2 text-[13px]!">
+        <Lock className="size-4 shrink-0" strokeWidth={2.25} />
         {t('aiConnect.card.privacy')}
       </p>
     </div>

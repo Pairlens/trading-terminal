@@ -145,6 +145,23 @@ export function lookupNftCollection(
   )
 }
 
+/**
+ * What a contract is called, on whatever chain, for the places that only know
+ * the address: the chart's watermark, a label for a screen reader. Null when
+ * two chains call it differently.
+ */
+export function useNftNameByContract(contract: string): string | null {
+  return useNftDirectoryStore((s) => {
+    const suffix = `:${normalizeInstrumentId('nft', contract)}`
+    const names = new Set(
+      Object.entries(s.entries)
+        .filter(([key]) => key.endsWith(suffix))
+        .map(([, entry]) => entry.name),
+    )
+    return names.size === 1 ? [...names][0] : null
+  })
+}
+
 /** Reactive read, for a header that must repaint when the pin lands. */
 export function useNftDirectoryEntry(
   chain: string | undefined,

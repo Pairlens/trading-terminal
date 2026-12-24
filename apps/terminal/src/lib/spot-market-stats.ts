@@ -139,3 +139,28 @@ export function summarizePairBreadth(
 
   return { advancing, declining, total }
 }
+
+/**
+ * Breadth as a hundred squares.
+ *
+ * Rounding each side on its own can add up to 101, and a market with one pair
+ * down in eight thousand still has a down side, so each side that exists gets
+ * at least one square and the flat ones take what is left.
+ */
+export function breadthCells(breadth: {
+  advancing: number
+  declining: number
+  total: number
+}): { up: number; down: number } | null {
+  const total = Math.max(breadth.total, breadth.advancing + breadth.declining)
+  if (total <= 0) return null
+  const share = (count: number) =>
+    count > 0 ? Math.max(1, Math.round((count / total) * 100)) : 0
+  let up = share(breadth.advancing)
+  let down = share(breadth.declining)
+  if (up + down > 100) {
+    if (up >= down) up = 100 - down
+    else down = 100 - up
+  }
+  return { up, down }
+}

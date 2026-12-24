@@ -177,7 +177,7 @@ export function PairSearchResults({
       )}
 
       {hasQuery && !showSearchResults && (
-        <div className="px-3 py-6 text-center text-xs text-muted-foreground">
+        <div className="px-2 py-6 text-center text-[13px] text-muted-foreground">
           {t('pairPicker.noPairsFound')}
         </div>
       )}
@@ -185,7 +185,7 @@ export function PairSearchResults({
       {!hasQuery &&
         recentEntries.length === 0 &&
         watchedEntries.length === 0 && (
-          <div className="px-3 py-6 text-center text-xs text-muted-foreground">
+          <div className="px-2 py-6 text-center text-[13px] text-muted-foreground">
             {t('pairPicker.startTyping')}
           </div>
         )}
@@ -202,7 +202,7 @@ function ResultSection({
 }) {
   return (
     <div>
-      <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">
+      <div className="px-2 pt-2 pb-1 text-[12.5px] text-muted-foreground">
         {label}
       </div>
       {children}
@@ -236,15 +236,10 @@ const PairResultItem = memo(function PairResultItem({
   if (isPredictionEntry(pair)) {
     return (
       <button
-        className="flex w-full items-start gap-2 px-3 py-1.5 text-left hover:bg-accent transition-colors rounded-sm"
+        className="flex w-full cursor-pointer items-start gap-2.5 rounded-chip px-2 py-1.5 text-left transition-colors outline-none hover:bg-raised focus-visible:bg-raised"
         onClick={select}
       >
-        <PairLogo
-          base={pair.base}
-          quote={pair.quote}
-          assetClass={pair.assetClass}
-          size="sm"
-        />
+        <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm leading-5">
             {predictionQuestionOf(pair)}
@@ -255,7 +250,7 @@ const PairResultItem = memo(function PairResultItem({
           </span>
         </span>
         {isWatched && (
-          <Star className="mt-0.5 size-3 shrink-0 fill-amber-400 text-amber-400" />
+          <Star className="mt-0.5 size-3 shrink-0 fill-caution text-caution" />
         )}
       </button>
     )
@@ -263,15 +258,10 @@ const PairResultItem = memo(function PairResultItem({
 
   return (
     <button
-      className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-accent transition-colors rounded-sm"
+      className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-chip px-2 text-left transition-colors outline-none hover:bg-raised focus-visible:bg-raised"
       onClick={select}
     >
-      <PairLogo
-        base={pair.base}
-        quote={pair.quote}
-        assetClass={pair.assetClass}
-        size="sm"
-      />
+      <PairLogo base={pair.base} assetClass={pair.assetClass} size="sm" />
       <PairSymbol
         symbol={pair.symbol}
         assetClass={pair.assetClass}
@@ -285,7 +275,7 @@ const PairResultItem = memo(function PairResultItem({
       <TokenIdentityBadge entry={pair} />
       <VenueBadge symbol={pair.symbol} />
       {isWatched && (
-        <Star className="ml-auto size-3 fill-amber-400 text-amber-400" />
+        <Star className="ml-auto size-3 fill-caution text-caution" />
       )}
     </button>
   )

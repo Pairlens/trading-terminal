@@ -25,8 +25,6 @@ import { useTranslation } from 'react-i18next'
 
 import { usePanePair } from '@pairlens/plugin-sdk'
 import { cn } from '@pairlens/ui'
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import { Skeleton } from '@pairlens/ui/components/ui/skeleton'
 import type {
   CompanyFundamentals,
   EarningsCalendarEntry,
@@ -34,11 +32,9 @@ import type {
 
 import type { FundamentalsUnavailable } from '@/hooks/use-equity-fundamentals'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
-import {
-  PANE_COLUMN_HEADER,
-  PANE_TABLE_BODY,
-  PaneEmpty,
-} from '@/components/panes/pane-primitives'
+import { Caption, Figure } from '@/components/panes/figures'
+import { PaneEmpty } from '@/components/panes/pane-primitives'
+import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useSymbolLogo } from '@/hooks/use-symbol-logo'
@@ -109,27 +105,20 @@ function CompanyPaneInner({ pairKey }: { pairKey: string }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-2.5 pb-2">
+      <div className="flex shrink-0 items-center gap-2.5 pb-1">
         {logoUrl ? (
-          <img alt="" className="size-6 shrink-0 rounded-full" src={logoUrl} />
+          <img alt="" className="size-9 shrink-0 rounded-full" src={logoUrl} />
         ) : (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted">
-            <Building2 className="size-3.5 text-muted-foreground/70" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-well">
+            <Building2 className="size-4 text-muted-foreground" />
           </span>
         )}
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[12.5px] font-semibold">
-            {ticker}
-            {mic && (
-              <Badge className="font-mono text-[10px]" variant="outline">
-                {mic}
-              </Badge>
-            )}
-          </p>
-          <p className="truncate text-[11px] text-muted-foreground">
+          <p className="truncate text-sm font-semibold">
             {instrument?.name ?? fundamentals?.name ?? t('company.unknownName')}
-            {sector && ` · ${sector}`}
-            {venue.label && ` · ${venue.label}`}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {joinValues([ticker, mic ?? null, sector, venue.label || null])}
           </p>
         </div>
       </div>
@@ -216,12 +205,14 @@ function UnavailableState({ reason }: { reason: FundamentalsUnavailable }) {
 }
 
 function LoadingGrid() {
+  const { t } = useTranslation()
   return (
     <div className="space-y-3 py-2">
-      <Skeleton className="h-9 w-full" />
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+      <SkeletonStatus label={t('common.loading')} />
+      <Shimmer className="h-14 w-full rounded-board" />
+      <div className={STAT_GRID}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton className="h-7" key={i} />
+          <Shimmer className="h-9" key={i} />
         ))}
       </div>
     </div>
@@ -345,7 +336,7 @@ function FundamentalsGrid({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto py-2">
+    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto py-2">
       {nextEarnings && (
         <NextCatalyst currency={currency} nextEarnings={nextEarnings} />
       )}
@@ -355,7 +346,7 @@ function FundamentalsGrid({
           group.stats.length > 0 && (
             <section key={group.key}>
               <GroupTitle>{group.title}</GroupTitle>
-              <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-2">
+              <div className={cn('mt-1.5', STAT_GRID)}>
                 {group.stats.map((stat) => (
                   <Stat key={stat.label} {...stat} />
                 ))}
@@ -367,20 +358,18 @@ function FundamentalsGrid({
       {hasAnalyst && (
         <section>
           <GroupTitle>{t('company.groups.analyst')}</GroupTitle>
-          <div className="mt-1">
+          <div className="mt-1.5">
             {f.analystTargetPrice !== null && (
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[10px] text-muted-foreground">
-                  {t('company.targetPrice')}
-                </span>
-                <span className={cn('font-semibold', PANE_TABLE_BODY)}>
+              <div className="flex items-baseline gap-2">
+                <Figure>
                   {formatMoneyPrecise(f.analystTargetPrice, currency)}
-                </span>
+                </Figure>
+                <Caption>{t('company.targetPrice')}</Caption>
               </div>
             )}
             {consensus && (
-              <div className={cn(f.analystTargetPrice !== null && 'mt-2')}>
-                <div className="flex h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div className={cn(f.analystTargetPrice !== null && 'mt-2.5')}>
+                <div className="flex h-2 gap-px overflow-hidden rounded bg-raised">
                   <span
                     className="bg-up"
                     style={{
@@ -388,7 +377,7 @@ function FundamentalsGrid({
                     }}
                   />
                   <span
-                    className="bg-muted-foreground/50"
+                    className="bg-muted-foreground/40"
                     style={{
                       width: `${(consensus.hold / consensus.total) * 100}%`,
                     }}
@@ -400,7 +389,7 @@ function FundamentalsGrid({
                     }}
                   />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[10px]">
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs">
                   <span className="text-up">
                     {t('company.analystBuy', { count: consensus.buy })}
                   </span>
@@ -447,13 +436,13 @@ function NextCatalyst({
         : t('company.reportsInDays', { count: days })
 
   return (
-    <section className="flex items-center gap-2.5 rounded-lg bg-muted/40 px-2.5 py-2">
-      <CalendarClock className="size-4 shrink-0 text-[var(--chart-4)]" />
+    <section className="flex items-center gap-3 rounded-board bg-well px-3.5 py-3">
+      <CalendarClock className="size-4 shrink-0 text-caution" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t('company.nextReport')}
         </p>
-        <p className="truncate text-xs font-medium">
+        <p className="truncate text-[13px] font-semibold">
           {joinValues([
             when,
             formatResolutionDate(`${nextEarnings.reportDate}T00:00:00Z`),
@@ -462,10 +451,12 @@ function NextCatalyst({
       </div>
       {estimate && (
         <div className="shrink-0 text-right">
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t('company.consensusEps')}
           </p>
-          <p className={cn('font-semibold', PANE_TABLE_BODY)}>{estimate}</p>
+          <p className="font-mono text-[13px] font-semibold tabular-nums">
+            {estimate}
+          </p>
         </div>
       )}
     </section>
@@ -479,18 +470,21 @@ type StatSpec = {
 }
 
 function GroupTitle({ children }: { children: React.ReactNode }) {
-  return <p className={PANE_COLUMN_HEADER}>{children}</p>
+  return <p className="text-[13px] font-semibold">{children}</p>
 }
+
+/** As many columns as the pane has room for, two at its narrowest. */
+const STAT_GRID =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(7.5rem,45%),1fr))] gap-x-4 gap-y-2.5'
 
 /** Only ever rendered with a value: an absent figure removed its own cell. */
 function Stat({ label, value, tone }: StatSpec) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-[10px] text-muted-foreground">{label}</p>
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
-          'mt-0.5 font-semibold',
-          PANE_TABLE_BODY,
+          'mt-0.5 truncate font-mono text-[13px] font-semibold tabular-nums',
           tone === 'up' && 'text-up',
           tone === 'down' && 'text-down',
         )}

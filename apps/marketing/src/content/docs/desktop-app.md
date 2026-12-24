@@ -4,7 +4,7 @@ description: The free desktop app for macOS, Windows and Linux. Why it is the sa
 group: get-started
 order: 4
 eyebrow: Get started
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 3 min read
 ---
 

@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 4
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
@@ -97,6 +97,16 @@ Real cross-exchange arbitrage is done by desks that already hold inventory on
 both sides, so they never need to move anything. Treat the strip as a measure of
 how fragmented this asset is, which is genuinely useful, rather than a trade you
 can lift.
+
+## The short version: Venue ladder
+
+The **Venue ladder** answers the same question in a panel small enough to live
+above an order book: Venue, Bid and Ask, plus **bps** when there is room for it,
+which is how far each exchange is from the best one in hundredths of a percent.
+
+Press **Cheapest to buy first** to flip it to **Best to sell first**. The exchange
+you are charting is marked **yours**, and clicking another one moves the chart
+there, exactly as on the big board.
 
 ## A note on where the quotes come from
 

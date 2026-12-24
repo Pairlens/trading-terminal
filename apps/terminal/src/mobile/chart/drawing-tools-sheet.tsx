@@ -1,45 +1,33 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * The full drawing-tools panel — design screen 3.
+ * Every tool a finger can draw with, as a picture of what it leaves behind.
  *
- * The five sections are the design's groupings, not the catalog's nine
- * categories: a phone shows twenty tools, so they are grouped the way a hand
- * reaches for them (Lines · Channels & Fibonacci · Shapes · Annotate ·
- * Measure) rather than the way the desktop rail's flyouts enumerate them. Every
- * entry is still a `toolKey` looked up in `TOOL_CATEGORIES` — label, icon,
- * engine tool and path preset all come from the one catalog, so a tool that
- * changes there changes here.
- *
- * Picking closes the sheet and pushes the tool into the toolbar's LRU slots.
- *
- * The `MobileSheet` frame lives in `chart-tool-sheet.tsx`, shared with the
- * indicators panel — see the single-writer argument there.
+ * Grouped the way a hand reaches for them and not by the nine categories of
+ * the desktop's rail. Each entry is still a key of `TOOL_CATEGORIES`: name,
+ * engine tool and preset come from there, so a tool that changes there changes
+ * here. Picking one closes the sheet and puts it in the row under the chart.
  */
 import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui'
-import { Glyph } from '../primitives/glyphs'
 import { PRESS } from '../primitives/press'
 import { MOBILE_DRAWING_SECTIONS } from './drawing-sections'
-import { SLOT_GLYPHS } from './use-drawing-slots'
+import { ToolPicture } from './tool-pictures'
 import type { DrawingToolOption } from '@/components/terminal/drawing-tool-catalog'
 import { findDrawingTool } from '@/components/terminal/drawing-tool-catalog'
 import { drawingToolKey } from '@/lib/chart-drawing-tools'
 import { useChartActions, useChartConfig } from '@/lib/chart-terminal-context'
 
-export type DrawingToolsPanelProps = {
-  /** Dismisses the shared sheet once a tool is armed. */
-  onClose: () => void
-  /** Pushes the picked tool into the toolbar's LRU slots. */
-  onPick: (key: string) => void
-}
-
 export default memo(function DrawingToolsPanel({
   onClose,
   onPick,
-}: DrawingToolsPanelProps) {
+}: {
+  /** Puts the sheet away once a tool is in hand. */
+  onClose: () => void
+  /** Moves the tool into the row under the chart. */
+  onPick: (key: string) => void
+}) {
   const { t } = useTranslation()
   const { activeTool, activeToolMeta } = useChartConfig()
   const { applyTool } = useChartActions()
@@ -48,8 +36,7 @@ export default memo(function DrawingToolsPanel({
     ? drawingToolKey(activeTool, activeToolMeta)
     : null
 
-  // Resolved once: a key the catalog no longer ships is dropped rather than
-  // rendered as a blank tile (the same contract `findDrawingTool` documents).
+  // A key the catalog no longer has is dropped, not drawn as an empty tile.
   const sections = useMemo(
     () =>
       MOBILE_DRAWING_SECTIONS.map((section) => ({
@@ -64,9 +51,6 @@ export default memo(function DrawingToolsPanel({
 
   const pick = useCallback(
     (key: string, option: DrawingToolOption) => {
-      // `applyTool` is the one funnel every tool selection passes through —
-      // it records the recent tool (trackDrawingToolUse) and fires
-      // `drawing_tool_selected` itself, so neither is repeated here.
       applyTool(option.tool, option.meta)
       onPick(key)
       onClose()
@@ -74,67 +58,26 @@ export default memo(function DrawingToolsPanel({
     [applyTool, onClose, onPick],
   )
 
-  return (
-    <div className="px-4 pt-1">
-      {sections.map((section) => (
-        <section className="mb-2.5" key={section.labelKey}>
-          <p className="px-0.5 pb-2 text-[9.5px] font-semibold uppercase tracking-[.09em] text-muted-foreground">
-            {t(section.labelKey)}
-          </p>
-          <div className="grid grid-cols-4 gap-[7px]">
-            {section.tools.map(({ key, option }) => (
-              <ToolTile
-                key={key}
-                onPick={pick}
-                option={option}
-                selected={key === activeKey}
-                toolKeyValue={key}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  )
-})
-
-const ToolTile = memo(function ToolTile({
-  toolKeyValue,
-  option,
-  selected,
-  onPick,
-}: {
-  toolKeyValue: string
-  option: DrawingToolOption
-  selected: boolean
-  onPick: (key: string, option: DrawingToolOption) => void
-}) {
-  const { t } = useTranslation()
-  const glyph = SLOT_GLYPHS[toolKeyValue]
-  const Icon = option.icon
-
-  return (
-    <button
-      aria-pressed={selected}
-      className={cn(
-        'pl-press flex flex-col items-center gap-1.5 rounded-xl px-1 py-[9px]',
-        selected
-          ? 'pl-ring-primary bg-[color-mix(in_oklch,var(--primary)_20%,transparent)] text-foreground'
-          : 'pl-ring bg-[color:var(--pl-wash)] text-muted-foreground',
-      )}
-      onClick={() => onPick(toolKeyValue, option)}
-      type="button"
-      {...PRESS}
-    >
-      {glyph ? <Glyph name={glyph} size={20} /> : <Icon className="size-5" />}
-      <span
-        className={cn(
-          'text-center text-[10px] font-medium leading-tight',
-          selected ? 'text-foreground' : 'text-muted-foreground',
-        )}
-      >
-        {t(option.labelKey)}
-      </span>
-    </button>
-  )
+  return sections.map((section) => (
+    <section className="mt-3 first:mt-1" key={section.labelKey}>
+      <h2 className="mb-1.5 text-[13px] font-medium text-muted-foreground">
+        {t(section.labelKey)}
+      </h2>
+      <div className="grid grid-cols-4 gap-[7px]">
+        {section.tools.map(({ key, option }) => (
+          <button
+            aria-pressed={key === activeKey}
+            className="pl-draw-tile pl-press"
+            key={key}
+            onClick={() => pick(key, option)}
+            type="button"
+            {...PRESS}
+          >
+            <ToolPicture icon={option.icon} name={key} />
+            <span>{t(option.labelKey)}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  ))
 })

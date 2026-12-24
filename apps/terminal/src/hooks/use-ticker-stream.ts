@@ -85,6 +85,16 @@ export function useTickerStream(
   /** Identity-stable trading status; see `sameTradingStatus`. */
   const statusRef = useRef<TradingStatus | null>(null)
 
+  // Dropped in the very render that changes the market. An effect is a paint
+  // too late: one frame of the old price under the new name, and whatever is
+  // worked out from the two (it read "+3073%" once).
+  const streamKey = `${market}:${normalizedPairKey}`
+  const [heldFor, setHeldFor] = useState(streamKey)
+  if (heldFor !== streamKey) {
+    setHeldFor(streamKey)
+    setTicker(null)
+  }
+
   useEffect(() => {
     if (!enabled || normalizedPairKey.length === 0) {
       setTicker(null)

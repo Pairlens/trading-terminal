@@ -11,11 +11,12 @@
  */
 import { describe, expect, test } from 'bun:test'
 
+import type { Candle } from '@pairlens/shared/types'
 import type { UpDownRow } from '@/lib/predictions/crypto-updown'
 import {
   MAX_CHART_SPAN_MS,
   appendSample,
-  chartStart,
+  chartWindow,
   focusAssets,
   payoutMultiple,
   pickFocusRow,
@@ -25,8 +26,11 @@ import {
   seriesBounds,
   seriesPath,
   sideOfTarget,
+  spotText,
   tapeFlow,
-  windowProgress,
+  targetShapes,
+  windowTicks,
+  withCrossings,
 } from '@/lib/predictions/updown-focus'
 
 const NOW = 1_800_000_000_000
@@ -129,21 +133,6 @@ describe('payoutMultiple', () => {
   })
 })
 
-describe('windowProgress', () => {
-  test('is the fraction of the window that has run', () => {
-    expect(windowProgress(row({ msToClose: 15 * 60_000 }), NOW)).toBeCloseTo(0)
-    expect(windowProgress(row({ msToClose: 5 * 60_000 }), NOW)).toBeCloseTo(
-      10 / 15,
-      5,
-    )
-  })
-
-  test('clamps rather than going negative on a window not yet open', () => {
-    const future = row({ msToClose: 20 * 60_000 })
-    expect(windowProgress(future, NOW)).toBe(0)
-  })
-})
-
 describe('sideOfTarget', () => {
   test('says which side, and says nothing without both numbers', () => {
     expect(sideOfTarget(101, 100)).toBe('above')
@@ -172,25 +161,67 @@ describe('seedSeries', () => {
     expect(seedSeries(candles, 0, 9_999)[0]).toEqual({ ts: 1_000, price: 10 })
   })
 
+  test('puts each close where its bar ended, and starts on the first open', () => {
+    const bar = (ts: number, open: number, close: number) => ({
+      ts,
+      open,
+      high: close,
+      low: open,
+      close,
+      volume: 1,
+    })
+    expect(seedSeries([bar(0, 5, 6), bar(10, 6, 7)], 0, 15, 10)).toEqual([
+      { ts: 0, price: 5 },
+      { ts: 10, price: 6 },
+      { ts: 15, price: 7 },
+    ])
+  })
+
   test('is empty rather than undefined with nothing to seed from', () => {
     expect(seedSeries(undefined, 0, 1)).toEqual([])
     expect(seedSeries([], 0, 1)).toEqual([])
   })
 })
 
-describe('chartStart', () => {
-  test('shows a short window whole', () => {
+describe('chartWindow', () => {
+  test('draws a short window whole, up to its close and not up to now', () => {
     const quarter = row({ msToClose: 5 * 60_000 })
-    expect(chartStart(quarter, NOW)).toBe(quarter.meta.opensMs)
+    expect(chartWindow(quarter, NOW)).toMatchObject({
+      fromMs: quarter.meta.opensMs,
+      toMs: quarter.meta.closesMs,
+      seedTimeframe: '1m',
+    })
   })
 
-  test('caps a daily window at the run-up that decides it', () => {
-    const daily = row({
-      horizon: 'daily',
-      msToClose: 60_000,
-      opensMs: NOW - 23 * 60 * 60_000,
+  test('draws a day whole in coarse bars, then moves in on its end', () => {
+    const daily = (msToClose: number) =>
+      row({
+        horizon: 'daily',
+        msToClose,
+        opensMs: NOW + msToClose - 24 * 60 * 60_000,
+      })
+    const early = daily(10 * 60 * 60_000)
+    expect(chartWindow(early, NOW)).toMatchObject({
+      fromMs: early.meta.opensMs,
+      seedTimeframe: '15m',
     })
-    expect(chartStart(daily, NOW)).toBe(NOW - MAX_CHART_SPAN_MS)
+    const late = daily(60_000)
+    expect(chartWindow(late, NOW)).toMatchObject({
+      fromMs: late.meta.closesMs - MAX_CHART_SPAN_MS,
+      toMs: late.meta.closesMs,
+      seedTimeframe: '1m',
+    })
+  })
+})
+
+describe('windowTicks', () => {
+  test('lands on round minutes for every window the venues run', () => {
+    const minutes = (span: number) =>
+      windowTicks(0, span * 60_000).map((ts) => ts / 60_000)
+    expect(minutes(15)).toEqual([0, 5, 10, 15])
+    expect(minutes(60)).toEqual([0, 15, 30, 45, 60])
+    expect(minutes(90)).toEqual([0, 30, 60, 90])
+    expect(minutes(1440)).toEqual([0, 360, 720, 1080, 1440])
   })
 })
 
@@ -225,6 +256,18 @@ describe('appendSample', () => {
       from,
     )
     expect(next).toEqual([{ ts: 2, price: 12 }])
+  })
+
+  test('moves the tip instead of adding points closer than the step', () => {
+    const series = [
+      { ts: 0, price: 1 },
+      { ts: 60, price: 2 },
+    ]
+    expect(appendSample(series, { ts: 70, price: 3 }, 0, 100)).toEqual([
+      { ts: 0, price: 1 },
+      { ts: 70, price: 3 },
+    ])
+    expect(appendSample(series, { ts: 70, price: 3 }, 0, 60)).toHaveLength(3)
   })
 
   test('drops what has scrolled off the left edge', () => {
@@ -306,6 +349,44 @@ describe('seriesPath', () => {
         10,
       ),
     ).toBe('')
+  })
+})
+
+describe('targetShapes', () => {
+  const bounds = { min: 0, max: 20 }
+
+  test('adds the crossing, so the two fills meet and never overlap', () => {
+    const line = withCrossings(
+      [
+        { ts: 0, price: 14 },
+        { ts: 10, price: 6 },
+      ],
+      10,
+    )
+    expect(line).toEqual([
+      { ts: 0, price: 14 },
+      { ts: 5, price: 10 },
+      { ts: 10, price: 6 },
+    ])
+  })
+
+  test('closes each side on the target, and leaves out a side never seen', () => {
+    const points = [
+      { ts: 0, price: 10 },
+      { ts: 10, price: 15 },
+    ]
+    const shapes = targetShapes(points, 10, bounds, 0, 20, 100, 20)
+    expect(shapes.above).toBe('M0.00 10.00L0.00 10.00L50.00 5.00L50.00 10.00Z')
+    expect(shapes.below).toBe('')
+  })
+})
+
+describe('spotText', () => {
+  test('writes a gap with the decimals of the price it is measured from', () => {
+    expect(spotText(46792.644)).toBe('46,792.64')
+    expect(spotText(2.13)).toBe('2.1300')
+    expect(spotText(0.002, 0.1234)).toBe('0.002000')
+    expect(spotText(4.5, 46792)).toBe('4.50')
   })
 })
 

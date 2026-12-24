@@ -22,7 +22,9 @@ import { isTokenAddress } from '@pairlens/shared/market-ref'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { splitDexPairKey, tokenTicker } from '@/lib/dex/token-label'
 import { predictionTicker } from '@/lib/predictions/event-labels'
+import { perpTicker } from '@/lib/pairs'
 import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
+import { useNftNameByContract } from '@/stores/nft-directory-store'
 import {
   isPredictionEventEntry,
   usePredictionOutcome,
@@ -37,7 +39,8 @@ export { usePredictionOutcome }
  * a component: the chart's watermark (painted into WebGL), the copilot's
  * heading, an aria-label.
  *
- * A CEX pair key passes through untouched. A pinned prediction outcome becomes
+ * A spot pair key passes through untouched and a perp drops its repeated
+ * settle leg. A pinned prediction outcome becomes
  * `Gavin Newsom · Yes`, because the alternative is a hundred characters of
  * event slug drawn across the chart at 48px. A DEX key becomes `USDT-USDC`,
  * for the same reason in the other direction: its base leg is a contract
@@ -49,9 +52,12 @@ export function usePairDisplayLabel(pairKey: string): string {
   const token = useDisplayTokenByAddress(
     isTokenAddress(rawBase) ? rawBase : undefined,
   )
+  const collection = useNftNameByContract(pairKey)
   return useMemo(() => {
     if (!pinned) {
-      if (!isTokenAddress(rawBase)) return pairKey
+      if (!isTokenAddress(rawBase)) return perpTicker(pairKey)
+      // A collection is a contract as well, and it has a name.
+      if (collection) return collection
       const { label } = tokenTicker(rawBase, token)
       return quote ? `${label}-${quote}` : label
     }
@@ -60,7 +66,7 @@ export function usePairDisplayLabel(pairKey: string): string {
     if (isPredictionEventEntry(pinned)) return pinned.title || pairKey
     const { subject, outcome } = predictionTicker(pinned, pairKey)
     return outcome ? `${subject} · ${outcome}` : subject
-  }, [pinned, pairKey, rawBase, quote, token])
+  }, [pinned, pairKey, rawBase, quote, token, collection])
 }
 
 export function useIsPredictionPair(pairKey: string, market?: string): boolean {

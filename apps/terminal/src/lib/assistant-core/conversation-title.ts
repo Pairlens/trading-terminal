@@ -18,7 +18,7 @@ import { generateText } from 'ai'
 import type { LanguageModel } from 'ai'
 import type { PluginManager } from '@pairlens/plugin-system'
 import { normalizeTitle } from '@/stores/assistant-conversations-store'
-import { resolveAiProvider } from '@/lib/ai/preferred-provider'
+import { resolveAiChoice } from '@/lib/ai/ai-choice'
 
 /**
  * Short on purpose. A title is a label, not a summary, and a model given
@@ -46,14 +46,17 @@ const TIMEOUT_MS = 12_000
 export async function generateConversationTitle(
   pluginManager: PluginManager,
   firstMessage: string,
+  conversationId: string,
 ): Promise<string | null> {
   const seed = firstMessage.trim().slice(0, MAX_SEED_CHARS)
   if (!seed) return null
 
   try {
-    const provider = resolveAiProvider(pluginManager)
-    const model = await provider?.getLanguageModel?.('chat')
-    if (!model) return null
+    const ai = resolveAiChoice(pluginManager, conversationId)
+    const model = await ai?.provider.getLanguageModel?.('chat', {
+      model: ai.model.id || undefined,
+    })
+    if (!ai || !model) return null
 
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -62,9 +65,10 @@ export async function generateConversationTitle(
         model: model as LanguageModel,
         instructions: TITLE_PROMPT,
         prompt: seed,
-        // Six words plus whatever preamble a small model insists on.
-        maxOutputTokens: 32,
-        temperature: 0.2,
+        // Six words need no thinking. Where some is unavoidable it counts
+        // against the same limit, so there is room for it.
+        reasoning: ai.effort ? ai.model.efforts?.[0] : undefined,
+        maxOutputTokens: 1000,
         abortSignal: controller.signal,
       })
       return normalizeTitle(result.text)

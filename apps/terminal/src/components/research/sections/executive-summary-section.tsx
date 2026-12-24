@@ -20,18 +20,18 @@ const VERDICT_CONFIG: Record<
 > = {
   bullish: {
     icon: TrendingUp,
-    bg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    border: 'border-emerald-500/30 bg-emerald-500/[0.03]',
+    bg: 'bg-up-wash text-up border-transparent',
+    border: 'border-transparent bg-up-wash',
   },
   bearish: {
     icon: TrendingDown,
-    bg: 'bg-red-500/15 text-red-400 border-red-500/30',
-    border: 'border-red-500/30 bg-red-500/[0.03]',
+    bg: 'bg-down-wash text-down border-transparent',
+    border: 'border-transparent bg-down-wash',
   },
   neutral: {
     icon: Activity,
-    bg: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    border: 'border-amber-500/30 bg-amber-500/[0.03]',
+    bg: 'bg-well text-caution border-transparent',
+    border: 'border-transparent bg-well',
   },
 }
 
@@ -63,7 +63,7 @@ export function ExecutiveSummarySection({
       <div className="mb-3 flex items-center gap-2">
         <h3
           id={section.slug}
-          className="scroll-mt-4 text-[13px] font-bold uppercase tracking-wider text-primary"
+          className="scroll-mt-4 text-[13px] font-bold text-primary"
         >
           {section.heading}
         </h3>

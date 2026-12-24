@@ -1,118 +1,82 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ShieldAlert } from 'lucide-react'
+import { ArrowLeftRight, KeyRound, Plug, ShieldAlert } from 'lucide-react'
+
+import { AlertDialogAction } from '@pairlens/ui/components/ui/alert-dialog'
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@pairlens/ui/components/ui/alert-dialog'
+  PluginQuestion,
+  QUESTION_ACTION,
+  QuestionAside,
+} from './plugin-question'
+import { usePendingQuestion } from './use-pending-question'
 import type { ReactNode } from 'react'
+import type { PluginFace } from './plugin-question'
 
-type ConsentTarget = { name: string; author?: string }
-
-type Pending = ConsentTarget & { resolve: (granted: boolean) => void }
+export type FullTrustTarget = PluginFace & { name: string; author?: string }
 
 /**
- * Shared "grant full trust?" consent flow. `requestFullTrust({ name })` returns
- * a promise that resolves to the user's decision; render `dialog` somewhere in
- * the tree. Full trust means the plugin runs in the main app realm with no
- * sandbox — the warning spells out exactly what that exposes.
+ * Shared "grant full trust?" question. `requestFullTrust({ name })` resolves to
+ * the user's decision; render `dialog` somewhere in the tree. Full trust means
+ * the plugin runs in the main app realm with no sandbox, so what that opens up
+ * takes as much room as the question.
  */
 export function useFullTrustConsent(): {
-  requestFullTrust: (target: ConsentTarget) => Promise<boolean>
+  requestFullTrust: (target: FullTrustTarget) => Promise<boolean>
   dialog: ReactNode
 } {
   const { t } = useTranslation()
-  const [pending, setPending] = useState<Pending | null>(null)
-  // Track the live pending consent so we can resolve it if the component
-  // unmounts mid-flow (otherwise the caller's `await` would hang forever).
-  const pendingRef = useRef<Pending | null>(null)
-  pendingRef.current = pending
-
-  const requestFullTrust = useCallback(
-    (target: ConsentTarget) =>
-      new Promise<boolean>((resolve) => {
-        // Supersede any earlier prompt so its awaiter doesn't hang.
-        pendingRef.current?.resolve(false)
-        setPending({ ...target, resolve })
-      }),
-    [],
-  )
-
-  const settle = useCallback((granted: boolean) => {
-    pendingRef.current?.resolve(granted)
-    pendingRef.current = null
-    setPending(null)
-  }, [])
-
-  useEffect(
-    () => () => {
-      // Unmounted with a decision outstanding → treat as declined.
-      pendingRef.current?.resolve(false)
-      pendingRef.current = null
-    },
-    [],
-  )
+  const { target, open, ask, settle } = usePendingQuestion<FullTrustTarget>()
 
   const dialog = (
-    <AlertDialog
-      open={pending !== null}
-      onOpenChange={(open) => {
-        if (!open) settle(false)
-      }}
+    <PluginQuestion
+      open={open}
+      onRefuse={() => settle(false)}
+      face={target ?? undefined}
+      title={t('pluginStore.fullTrust.title', { name: target?.name ?? '' })}
+      description={t('pluginStore.fullTrust.description')}
+      refuse={t('common.cancel')}
+      action={
+        <AlertDialogAction
+          variant="solid"
+          className={QUESTION_ACTION}
+          onClick={() => settle(true)}
+        >
+          {t('pluginStore.fullTrust.grant')}
+        </AlertDialogAction>
+      }
+      aside={
+        <QuestionAside
+          className="bg-field-gold text-ink"
+          icon={ShieldAlert}
+          title={t('pluginStore.fullTrust.itCan')}
+          items={[
+            { icon: Plug, text: t('pluginStore.fullTrust.grantPlugins') },
+            {
+              icon: KeyRound,
+              text: t('pluginStore.fullTrust.grantCredentials'),
+            },
+            {
+              icon: ArrowLeftRight,
+              text: t('pluginStore.fullTrust.grantTrading'),
+            },
+          ]}
+        />
+      }
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
-            <ShieldAlert className="size-5 text-amber-500" />
-            {t('pluginStore.fullTrust.title', { name: pending?.name ?? '' })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {t('pluginStore.fullTrust.description')}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <div className="space-y-3 text-sm">
-          <p className="text-muted-foreground">
-            {t('pluginStore.fullTrust.itCan')}
-          </p>
-          <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-            <li>{t('pluginStore.fullTrust.grantPlugins')}</li>
-            <li>{t('pluginStore.fullTrust.grantCredentials')}</li>
-            <li>{t('pluginStore.fullTrust.grantTrading')}</li>
-          </ul>
-          {/* Two keys, not a concatenated tail: the author clause carries the
-              sentence's subject in several languages, so it cannot be bolted
-              on after a full stop. */}
-          <p className="text-muted-foreground">
-            {pending?.author
-              ? t('pluginStore.fullTrust.trustNoteAuthor', {
-                  author: pending.author,
-                })
-              : t('pluginStore.fullTrust.trustNote')}
-          </p>
-        </div>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => settle(false)}>
-            {t('common.cancel')}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => settle(true)}
-            className="bg-amber-500 text-black hover:bg-amber-400"
-          >
-            {t('pluginStore.fullTrust.grant')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      {/* Two keys, not a concatenated tail: the author clause carries the
+          sentence's subject in several languages, so it cannot be bolted on
+          after a full stop. */}
+      <p className="mt-3.5 text-[14.5px] leading-[1.45] font-medium text-pretty">
+        {target?.author
+          ? t('pluginStore.fullTrust.trustNoteAuthor', {
+              author: target.author,
+            })
+          : t('pluginStore.fullTrust.trustNote')}
+      </p>
+    </PluginQuestion>
   )
 
-  return { requestFullTrust, dialog }
+  return { requestFullTrust: ask, dialog }
 }

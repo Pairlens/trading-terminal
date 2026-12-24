@@ -1,71 +1,58 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Where the draggable limit line is allowed to sit.
+ * Where the draggable price of an order may sit.
  *
- * The chart stopped resizing when a panel docks: it is full height in every
- * view and the sheet simply covers it (see `mobile-chart-surface.tsx`'s
- * `CHART_FRAME`). The limit-line overlay shares that box, so the plot it maps
- * prices into is now ~700px tall while only the top `band` px of it — the strip
- * between the chart top and the sheet's top edge — is on screen. A level
- * anywhere below that strip would be drawn, correctly, underneath the sheet:
- * invisible and ungrabbable.
+ * A ticket with a price of its own leaves a strip of the chart in view, and
+ * the chart walks up behind it until the last price is in the middle of the
+ * strip. The plot itself is still as tall as it was, so most of it is behind
+ * the price on top or the sheet below. The line follows one rule for what is
+ * painted and for what a drag may reach:
  *
- * So the line has a USABLE RANGE that is shorter than the plot, and one rule
- * covers both what is painted and what a drag may reach:
+ *   - a price off the plot entirely, or one that cannot be mapped, is hidden;
+ *   - a price on the plot but out of the strip is PINNED to the strip's edge
+ *     and says which way it really is, so there is always something to grab;
+ *   - any other price is drawn where it is.
  *
- *   - price off the plot entirely (above the chart top, past the bottom of the
- *     plot, or unmappable) → hidden, exactly as before;
- *   - price on the plot but below the usable range → PINNED to the bottom of
- *     the range and flagged, so the affordance stays whole and reachable;
- *   - otherwise → drawn at its own y.
- *
- * The range stops `LIMIT_GRAB_HALF` short of the sheet because the grab strip
- * is centred on the line: pinning the line ON the sheet's edge would leave half
- * the tag and half the 44px touch target under a z-40 sheet, which is the
- * defect being fixed rather than a fix for it.
+ * The range stops `LIMIT_GRAB_HALF` short of the strip's edges because the
+ * grab area is centred on the line: on the edge itself, half of a 44px target
+ * would be under the sheet.
  */
 
-/**
- * Half the grab strip's height, in px — the overlay's strip is 44px tall and
- * centred on the line, and the price tag (26px, centred) fits inside it. It is
- * therefore both the touch target's reach below the line and the inset the
- * pinned line keeps from the sheet's edge, which is why it is one constant.
- */
+/** Half the grab area, in px. The price tag fits inside it. */
 export const LIMIT_GRAB_HALF = 22
 
 /**
- * How far a re-derived y may sit past the range's bottom before it counts as
- * pinned, in px. A drag that ends exactly at the bottom writes a ROUNDED price
- * back into the draft, and the rounded price maps a fraction of a pixel lower —
- * without the tolerance the line would flag itself pinned the instant the user
- * let go of it there.
+ * How far past the edge a price may map and still count as on it, in px. A
+ * drag that ends exactly there writes a ROUNDED price, which maps a fraction
+ * of a pixel further out.
  */
 const PIN_EPSILON_PX = 1
 
-/**
- * The lowest y the line may be drawn or dragged to.
- *
- * @param plotHeight  the chart's price-mapped box (slot height minus the time axis)
- * @param stripHeight chart band visible above the docked sheet; `Infinity` when
- *                    nothing covers the chart, which yields the plain plot
- */
-export function limitStripBottom(
-  plotHeight: number,
-  stripHeight: number,
-): number {
-  const usable = Number.isFinite(stripHeight)
-    ? stripHeight - LIMIT_GRAB_HALF
+/** The part of the plot on screen, in the plot's own pixels. */
+export type ChartStrip = { top: number; bottom: number }
+
+/** Nothing covers the chart. */
+export const WHOLE_PLOT: ChartStrip = { top: 0, bottom: Infinity }
+
+export type LimitRange = { from: number; to: number }
+
+/** The y a line may be drawn at or dragged to. */
+export function limitRange(plotHeight: number, strip: ChartStrip): LimitRange {
+  const from = strip.top > 0 ? strip.top + LIMIT_GRAB_HALF : 0
+  const to = Number.isFinite(strip.bottom)
+    ? Math.min(plotHeight, strip.bottom - LIMIT_GRAB_HALF)
     : plotHeight
-  return Math.max(0, Math.min(plotHeight, usable))
+  const low = Math.min(Math.max(0, from), plotHeight)
+  return { from: low, to: Math.max(low, to) }
 }
 
 export type LimitLinePlacement = {
   /** y within the plot to draw at. Meaningless when `visible` is false. */
   y: number
-  /** The price's own y is below the usable range; this y is the range's floor. */
-  pinned: boolean
-  /** False when the price is not on the plot at all — the overlay hides. */
+  /** Which way the price really is, when this y is only the strip's edge. */
+  pinned: 'above' | 'below' | null
+  /** False when the price is not on the plot at all. */
   visible: boolean
 }
 
@@ -73,21 +60,58 @@ export type LimitLinePlacement = {
 export function placeLimitLine(
   y: number | null,
   plotHeight: number,
-  stripHeight: number,
+  strip: ChartStrip,
 ): LimitLinePlacement {
   if (y == null || !Number.isFinite(y) || y < 0 || y > plotHeight) {
-    return { y: 0, pinned: false, visible: false }
+    return { y: 0, pinned: null, visible: false }
   }
-  const bottom = limitStripBottom(plotHeight, stripHeight)
-  if (y <= bottom) return { y, pinned: false, visible: true }
-  return { y: bottom, pinned: y - bottom > PIN_EPSILON_PX, visible: true }
+  const { from, to } = limitRange(plotHeight, strip)
+  if (y < from) {
+    return {
+      y: from,
+      pinned: from - y > PIN_EPSILON_PX ? 'above' : null,
+      visible: true,
+    }
+  }
+  if (y > to) {
+    return {
+      y: to,
+      pinned: y - to > PIN_EPSILON_PX ? 'below' : null,
+      visible: true,
+    }
+  }
+  return { y, pinned: null, visible: true }
 }
 
-/** Clamp a dragged y to the same range the placement above pins against. */
+/** Clamp a dragged y to the same range. */
 export function clampLimitDragY(
   y: number,
   plotHeight: number,
-  stripHeight: number,
+  strip: ChartStrip,
 ): number {
-  return Math.min(Math.max(y, 0), limitStripBottom(plotHeight, stripHeight))
+  const { from, to } = limitRange(plotHeight, strip)
+  return Math.min(Math.max(y, from), to)
+}
+
+/**
+ * How far the chart moves so a price ends up in the middle of the strip,
+ * without ever uncovering the end of it.
+ *
+ * @param priceY      where the price is in the plot, or null when unknown
+ * @param plotTop     the plot's top edge, from the top of the phone
+ * @param plotHeight  the price-mapped part of it
+ * @param from, to    the strip's edges, from the top of the phone
+ */
+export function stripShift(
+  priceY: number | null,
+  plotTop: number,
+  plotHeight: number,
+  from: number,
+  to: number,
+): number {
+  const highest = from - plotTop
+  const lowest = to - plotTop - plotHeight
+  const wanted =
+    (from + to) / 2 - plotTop - (priceY ?? Math.max(0, plotHeight / 2))
+  return Math.round(Math.min(highest, Math.max(lowest, wanted)))
 }

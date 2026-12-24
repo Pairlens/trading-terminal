@@ -30,46 +30,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import {
-  ArrowLeft,
   Check,
-  ChevronRight,
-  Cpu,
+  ChevronLeft,
   ExternalLink,
   Globe,
   KeyRound,
   LockKeyhole,
+  Monitor,
 } from 'lucide-react'
 
-import { Badge } from '@pairlens/ui/components/ui/badge'
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
-import { Input } from '@pairlens/ui/components/ui/input'
-import { Spinner } from '@pairlens/ui/components/ui/spinner'
 import { ChatGptView } from './chatgpt-view'
+import { Aside, Door, Go, Problem } from './connect-parts'
+import { CourierTrack, CourierWaiting } from './courier-track'
 import { planNoticeSeen, useStartChatGptSignIn } from './use-chatgpt'
 import {
   resetOpenRouterSignIn,
   startOpenRouterSignIn,
-  useActiveAiProvider,
   useAiProviders,
   useOpenRouterCompletion,
   useOpenRouterSignIn,
 } from './use-ai-connect'
+import { useAiChoice } from './use-ai-choice'
+import { useAiName } from './use-ai-name'
 import type { PluginManifest } from '@pairlens/plugin-system'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent, Ref, RefObject } from 'react'
+import type { WaitingHandle } from './courier-track'
 
 import type { AiProviderRow } from './use-ai-connect'
 import type { AiSetupTarget } from '@/stores/ai-setup-store'
 import type { ByokCapability } from '@/lib/plugins/byok-providers'
-import { PluginBrandTile } from '@/components/plugins/plugin-icon'
+import { ABOUT, toast } from '@/lib/messages'
+import { SecretEye } from '@/components/chrome/secret-input'
+import { pluginIconSrc } from '@/components/plugins/plugin-brand'
+import { PluginMark } from '@/components/plugins/plugin-mark'
 import { ConfigFieldInput } from '@/components/config-field-input'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
@@ -95,7 +96,7 @@ import {
   useChatGptSignInState,
 } from '@/lib/ai/chatgpt-sign-in'
 import { connectAiProvider } from '@/lib/ai/connect-provider'
-import { setPreferredAiProvider } from '@/lib/ai/preferred-provider'
+import { answerWith } from '@/lib/ai/ai-choice'
 import {
   AI_PROVIDER_INFO,
   CHATGPT_PLUGIN_ID,
@@ -104,7 +105,9 @@ import {
   cleanBaseUrl,
 } from '@/lib/ai/provider-catalog'
 import { verifyAiProvider } from '@/lib/ai/verify-provider'
+import { courier } from '@/lib/motion/courier'
 import { useAiSetupStore } from '@/stores/ai-setup-store'
+import { useAssistantConversationsStore } from '@/stores/assistant-conversations-store'
 
 /** Where the page about plans, keys and local models lives. */
 export const AI_DOCS_URL = 'https://pairlens.finance/docs/ai-providers'
@@ -116,6 +119,9 @@ export const AI_SUBSCRIPTIONS_DOCS_URL =
  * as a plugin id, so it can never collide with a plugin's own grant.
  */
 const AI_ENDPOINT_GRANT_KEY = 'core:ai-endpoint'
+
+/** Where there is a keyboard, the field is ready for it. */
+const hasKeys = () => window.innerWidth >= 768
 
 type View =
   | { kind: 'home' }
@@ -129,6 +135,12 @@ type AbandonStep =
   'home' | 'keys' | 'provider' | 'chatgpt' | 'openrouter' | 'search'
 
 function viewFor(target: AiSetupTarget): View {
+  if (target.startsWith('provider:'))
+    return {
+      kind: 'provider',
+      id: target.slice('provider:'.length),
+      capability: 'ai:inference',
+    }
   switch (target) {
     case 'keys':
       return { kind: 'keys' }
@@ -158,78 +170,20 @@ function isLoopback(hostname: string): boolean {
   )
 }
 
-/** A full-width choice: mark, two lines, chevron. */
-function ChoiceRow({
-  mark,
-  title,
-  description,
-  trailing,
-  onClick,
-  testId,
-}: {
-  mark: ReactNode
-  title: ReactNode
-  description?: ReactNode
-  trailing?: ReactNode
-  onClick: () => void
-  testId?: string
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-testid={testId}
-      className="hover:bg-muted/60 flex w-full items-center gap-3 rounded-lg border p-2.5 text-left transition-colors"
-    >
-      {mark}
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
-          {title}
-        </span>
-        {description ? (
-          <span className="text-muted-foreground line-clamp-2 block text-xs">
-            {description}
-          </span>
-        ) : null}
-      </span>
-      {trailing ?? (
-        <ChevronRight className="text-muted-foreground size-4 shrink-0" />
-      )}
-    </button>
-  )
-}
-
-function IconMark({ children }: { children: ReactNode }) {
-  return (
-    <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
-      {children}
-    </span>
-  )
-}
-
-function ProviderMark({ manifest }: { manifest: PluginManifest }) {
-  return (
-    <PluginBrandTile
-      id={manifest.id}
-      name={manifest.name}
-      src={manifest.icon}
-      size={36}
-      iconSize={20}
-      className="rounded-lg"
-    />
-  )
-}
-
 export function AiConnectDialog({
   open,
   onOpenChange,
+  waitingRef,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** The strip a sign-in waits on, for whoever hears that it finished. */
+  waitingRef?: Ref<WaitingHandle>
 }) {
   const { t } = useTranslation()
   const { pluginManager, notifyPluginStateChange } = usePairlens()
-  const { localizedText, pluginTitle, pluginDescription } = useLocalized()
+  const { localizedText } = useLocalized()
+  const aiName = useAiName()
   const queryClient = useQueryClient()
   const target = useAiSetupStore((s) => s.target)
   const surface = useAiSetupStore((s) => s.surface)
@@ -237,7 +191,8 @@ export function AiConnectDialog({
 
   const models = useAiProviders('ai:inference')
   const searches = useAiProviders('ai:web-search')
-  const active = useActiveAiProvider()
+  const conversation = useAssistantConversationsStore((s) => s.activeId)
+  const active = useAiChoice(conversation)?.provider.manifest ?? null
   const tier = usePluginSecretTier()
   const vault = useVaultState()
   const vaultSealed = vault.enrolled && !vault.unlocked
@@ -251,6 +206,8 @@ export function AiConnectDialog({
   const [enrollOpen, setEnrollOpen] = useState(false)
   /** Whether anything was connected during this opening of the dialog. */
   const connectedRef = useRef(false)
+  const fieldRef = useRef<HTMLInputElement>(null)
+  const trackRef = useRef<HTMLSpanElement>(null)
 
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
   const openRouter = useOpenRouterSignIn(
@@ -339,19 +296,6 @@ export function AiConnectDialog({
     setView({ kind: 'home' })
   }, [])
 
-  const back = useCallback(() => {
-    if (view.kind === 'provider' && view.id !== LOCAL_PLUGIN_ID) {
-      setError(null)
-      setView(
-        view.capability === 'ai:web-search'
-          ? { kind: 'search' }
-          : { kind: 'keys' },
-      )
-      return
-    }
-    goHome()
-  }, [view, goHome])
-
   const handleOpenChange = useCallback(
     (next: boolean) => {
       if (!next && !connectedRef.current) {
@@ -382,28 +326,11 @@ export function AiConnectDialog({
   const selectedInfo = selected ? AI_PROVIDER_INFO[selected.manifest.id] : null
   const isLocal = selectedInfo?.local === true
 
-  const handleSubmit = useCallback(
-    async (event: FormEvent) => {
-      event.preventDefault()
-      if (!selected || view.kind !== 'provider') return
-      const { manifest } = selected
-      const provider = pluginTitle(manifest)
-
-      if (vaultSealed) {
-        setUnlockOpen(true)
-        return
-      }
-
-      for (const [key, field] of Object.entries(manifest.config)) {
-        if (!field.required) continue
-        if (String(draft[key] ?? '').trim() !== '') continue
-        setError(
-          t('pluginStore.fieldRequired', {
-            label: localizedText(field.label) ?? key,
-          }),
-        )
-        return
-      }
+  /** Tries the key, and says what is wrong with it, or null when it works. */
+  const attempt = useCallback(
+    async (manifest: PluginManifest): Promise<string | null> => {
+      const provider = aiName(manifest)
+      if (view.kind !== 'provider') return null
 
       // A cleared optional field has to be absent, not ''. Providers read
       // their config as `config[key] ?? default`, and `??` treats '' as a
@@ -424,114 +351,139 @@ export function AiConnectDialog({
         config[key] = typeof value === 'string' ? value.trim() : value
       }
 
+      if (isLocal) {
+        const base = cleanBaseUrl(config['baseUrl'])
+        let url: URL
+        try {
+          url = new URL(base)
+        } catch {
+          return t('aiConnect.error.badUrl')
+        }
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+          return t('aiConnect.error.badUrl')
+        }
+        config['baseUrl'] = base
+        // The desktop webview only reaches hosts its CSP lists. Loopback is
+        // in the baseline; any other host the user typed is theirs to
+        // allow, and the widened policy applies on the next load.
+        if (isDesktopNetworkGoverned() && !isLoopback(url.hostname)) {
+          if (url.protocol !== 'https:') {
+            return t('aiConnect.error.desktopHttp')
+          }
+          const missing = await computeUngrantedHostList([url.hostname])
+          if (missing.length > 0) {
+            await grantNetworkHosts(AI_ENDPOINT_GRANT_KEY, [url.hostname])
+            return t('aiConnect.error.desktopReload', { host: url.hostname })
+          }
+        }
+      }
+
+      const outcome = await verifyAiProvider(manifest.id, config)
+      if (outcome.status === 'rejected') {
+        return outcome.detail
+          ? t('aiConnect.error.rejectedDetail', {
+              provider,
+              detail: outcome.detail,
+            })
+          : t('aiConnect.error.rejected', { provider })
+      }
+      if (outcome.status === 'unreachable') {
+        return isStandalone
+          ? t('aiConnect.error.unreachable')
+          : t('aiConnect.error.unreachableBrowser', {
+              origin: window.location.origin,
+            })
+      }
+      if (outcome.status === 'no-models') {
+        return t('aiConnect.error.noModels')
+      }
+      // A local server has no default model: take the first it lists.
+      if (
+        isLocal &&
+        outcome.status === 'ok' &&
+        !String(config['model'] ?? '').trim()
+      ) {
+        config['model'] = outcome.models[0]
+      }
+
+      await connectAiProvider(
+        { pluginManager, notifyPluginStateChange },
+        {
+          manifest,
+          config,
+          capability: view.capability,
+          method: isLocal ? 'local' : 'key',
+        },
+      )
+      return null
+    },
+    [aiName, view, draft, isLocal, pluginManager, notifyPluginStateChange, t],
+  )
+
+  const handleSubmit = useCallback(
+    async (event: FormEvent) => {
+      event.preventDefault()
+      if (!selected || view.kind !== 'provider' || busy) return
+      const { manifest } = selected
+
+      if (vaultSealed) {
+        setUnlockOpen(true)
+        return
+      }
+
+      for (const [key, field] of Object.entries(manifest.config)) {
+        if (!field.required) continue
+        if (String(draft[key] ?? '').trim() !== '') continue
+        setError(
+          t('pluginStore.fieldRequired', {
+            label: localizedText(field.label) ?? key,
+          }),
+        )
+        return
+      }
+
       setBusy(true)
       setError(null)
+      // The key sets off with the press, and runs until there is an answer.
+      const run = trackRef.current
+        ? courier(trackRef.current, fieldRef.current)
+        : null
+      let problem: string | null
       try {
-        if (isLocal) {
-          const base = cleanBaseUrl(config['baseUrl'])
-          let url: URL
-          try {
-            url = new URL(base)
-          } catch {
-            setError(t('aiConnect.error.badUrl'))
-            return
-          }
-          if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-            setError(t('aiConnect.error.badUrl'))
-            return
-          }
-          config['baseUrl'] = base
-          // The desktop webview only reaches hosts its CSP lists. Loopback is
-          // in the baseline; any other host the user typed is theirs to
-          // allow, and the widened policy applies on the next load.
-          if (isDesktopNetworkGoverned() && !isLoopback(url.hostname)) {
-            if (url.protocol !== 'https:') {
-              setError(t('aiConnect.error.desktopHttp'))
-              return
-            }
-            const missing = await computeUngrantedHostList([url.hostname])
-            if (missing.length > 0) {
-              await grantNetworkHosts(AI_ENDPOINT_GRANT_KEY, [url.hostname])
-              setError(
-                t('aiConnect.error.desktopReload', { host: url.hostname }),
-              )
-              return
-            }
-          }
-        }
-
-        const outcome = await verifyAiProvider(manifest.id, config)
-        if (outcome.status === 'rejected') {
-          setError(
-            outcome.detail
-              ? t('aiConnect.error.rejectedDetail', {
-                  provider,
-                  detail: outcome.detail,
-                })
-              : t('aiConnect.error.rejected', { provider }),
-          )
-          return
-        }
-        if (outcome.status === 'unreachable') {
-          setError(
-            isStandalone
-              ? t('aiConnect.error.unreachable')
-              : t('aiConnect.error.unreachableBrowser', {
-                  origin: window.location.origin,
-                }),
-          )
-          return
-        }
-        if (outcome.status === 'no-models') {
-          setError(t('aiConnect.error.noModels'))
-          return
-        }
-        // A local server has no default model: take the first it lists.
-        if (
-          isLocal &&
-          outcome.status === 'ok' &&
-          !String(config['model'] ?? '').trim()
-        ) {
-          config['model'] = outcome.models[0]
-        }
-
-        await connectAiProvider(
-          { pluginManager, notifyPluginStateChange },
-          {
-            manifest,
-            config,
-            capability: view.capability,
-            method: isLocal ? 'local' : 'key',
-          },
-        )
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.pluginStates(),
-        })
-        connectedRef.current = true
-        toast.success(t('aiProviders.connectedToast', { provider }))
-        close()
+        problem = await attempt(manifest)
       } catch (err) {
         // A config that can never work fails here, in `initialize`.
-        setError(
+        problem =
           err instanceof Error
             ? err.message
-            : t('pluginStore.configurationFailed'),
-        )
-      } finally {
-        setBusy(false)
+            : t('pluginStore.configurationFailed')
       }
+      if (problem !== null) {
+        await run?.reject()
+        setBusy(false)
+        setError(problem)
+        return
+      }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pluginStates() })
+      connectedRef.current = true
+      await run?.accept()
+      setBusy(false)
+      toast.success(
+        t('aiProviders.connectedToast', { provider: aiName(manifest) }),
+        ABOUT.assistant,
+      )
+      close()
     },
     [
       selected,
       view,
+      busy,
       vaultSealed,
       draft,
-      isLocal,
-      pluginManager,
-      notifyPluginStateChange,
+      attempt,
       queryClient,
       localizedText,
-      pluginTitle,
+      aiName,
       close,
       t,
     ],
@@ -586,13 +538,16 @@ export function AiConnectDialog({
 
   let title: string
   let description: string
-  if (view.kind === 'provider' && selected) {
-    title = pluginTitle(selected.manifest)
-    description = pluginDescription(selected.manifest)
-  } else if (view.kind === 'keys') {
+  const forSearch =
+    view.kind === 'search' ||
+    (view.kind === 'provider' && view.capability === 'ai:web-search')
+  if (view.kind === 'provider' && isLocal) {
+    title = t('aiConnect.local.title')
+    description = t('aiConnect.local.description')
+  } else if (view.kind === 'keys' || (view.kind === 'provider' && !forSearch)) {
     title = t('aiConnect.key.title')
     description = t('aiConnect.keysDescription')
-  } else if (view.kind === 'search') {
+  } else if (forSearch) {
     title = t('aiProviders.stepSearch')
     description = t('aiProviders.searchHint')
   } else if (view.kind === 'chatgpt') {
@@ -611,437 +566,445 @@ export function AiConnectDialog({
       ? t('aiConnect.storage.local')
       : tier === 'keychain'
         ? t('aiConnect.storage.keychain', {
-            provider: pluginTitle(selected.manifest),
+            provider: aiName(selected.manifest),
           })
         : tier === 'vault'
           ? t('aiConnect.storage.vault', {
-              provider: pluginTitle(selected.manifest),
+              provider: aiName(selected.manifest),
             })
           : t('aiConnect.storage.device', {
-              provider: pluginTitle(selected.manifest),
+              provider: aiName(selected.manifest),
             })
     : null
 
   const signIn = openRouter.state
 
+  /** What the chosen provider asks for: the field to run the key from first. */
+  const fields = selected ? Object.entries(selected.manifest.config) : []
+  const main =
+    fields.find(([, field]) => field.required && field.type === 'secret') ??
+    fields.find(([, field]) => field.required) ??
+    fields.at(0)
+  const rest = fields.filter((entry) => entry !== main)
+  const logo = selected
+    ? pluginIconSrc(selected.manifest.id, selected.manifest.icon)
+    : undefined
+  const waiting =
+    signIn.phase === 'idle' ||
+    signIn.phase === 'waiting' ||
+    signIn.phase === 'finishing'
+
   return (
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="sm:max-w-md" data-testid="ai-connect-dialog">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              {view.kind !== 'home' && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="-ml-1"
-                  aria-label={t('common.back')}
-                  onClick={back}
-                >
-                  <ArrowLeft className="size-4" />
-                </Button>
-              )}
-              {title}
-            </DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
+        <DialogContent
+          className="ai-connect bg-solid text-solid-foreground flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-y-auto rounded-[24px] p-5 sm:max-w-[480px]"
+          data-testid="ai-connect-dialog"
+        >
+          <DialogTitle className="flex items-start gap-1.5 pr-9 text-[34px] leading-[0.95] font-bold tracking-[-0.06em] text-balance">
+            {view.kind !== 'home' && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="-mt-px -ml-2 size-9 rounded-[11px] [&_svg]:size-6"
+                aria-label={t('common.back')}
+                onClick={goHome}
+              >
+                <ChevronLeft strokeWidth={2.5} />
+              </Button>
+            )}
+            {title}
+          </DialogTitle>
+          <DialogDescription className="mt-2.5 text-[14.5px] leading-[1.4] font-medium text-pretty text-foreground">
+            {description}
+          </DialogDescription>
 
-          {view.kind === 'home' && (
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                {chatgptProvider && (
-                  <ChoiceRow
-                    testId="ai-connect-chatgpt"
-                    mark={<ProviderMark manifest={chatgptProvider.manifest} />}
-                    title={t('aiConnect.chatgpt.title')}
-                    description={t('aiConnect.chatgpt.description')}
+          <div
+            className="ai-connect-step mt-4 flex flex-col gap-4"
+            data-step={view.kind === 'home' ? 'home' : 'in'}
+            key={
+              view.kind === 'provider' || view.kind === 'search'
+                ? 'keys'
+                : view.kind
+            }
+          >
+            {view.kind === 'home' && (
+              <>
+                <div className="flex flex-col gap-[5px]">
+                  {chatgptProvider && (
+                    <Door
+                      testId="ai-connect-chatgpt"
+                      siwc
+                      logo={pluginIconSrc(
+                        CHATGPT_PLUGIN_ID,
+                        chatgptProvider.manifest.icon,
+                      )}
+                      title={t('aiConnect.chatgpt.title')}
+                      detail={t('aiConnect.chatgpt.description')}
+                      onClick={() => {
+                        choose('chatgpt', CHATGPT_PLUGIN_ID)
+                        if (!chatgptProvider.connected) void startChatGpt()
+                        setView({ kind: 'chatgpt' })
+                      }}
+                    />
+                  )}
+                  {openRouterInstalled && (
+                    <Door
+                      testId="ai-connect-openrouter"
+                      logo={pluginIconSrc(OPENROUTER_PLUGIN_ID)}
+                      title={t('aiConnect.openrouter.title')}
+                      detail={t('aiConnect.openrouter.description')}
+                      onClick={() => {
+                        choose('openrouter', OPENROUTER_PLUGIN_ID)
+                        startOpenRouterSignIn()
+                        setView({ kind: 'openrouter' })
+                      }}
+                    />
+                  )}
+                  <Door
+                    testId="ai-connect-keys"
+                    icon={<KeyRound />}
+                    title={t('aiConnect.key.title')}
+                    detail={t('aiConnect.key.description')}
                     onClick={() => {
-                      choose('chatgpt', CHATGPT_PLUGIN_ID)
-                      if (!chatgptProvider.connected) void startChatGpt()
-                      setView({ kind: 'chatgpt' })
+                      choose('key')
+                      setView({ kind: 'keys' })
                     }}
                   />
-                )}
-                {openRouterInstalled && (
-                  <ChoiceRow
-                    testId="ai-connect-openrouter"
-                    mark={
-                      <PluginBrandTile
-                        id={OPENROUTER_PLUGIN_ID}
-                        name="OpenRouter"
-                        src="/posters/openrouter-inference.png"
-                        size={36}
-                        iconSize={20}
-                        className="rounded-lg"
-                      />
-                    }
-                    title={t('aiConnect.openrouter.title')}
-                    description={t('aiConnect.openrouter.description')}
-                    onClick={() => {
-                      choose('openrouter', OPENROUTER_PLUGIN_ID)
-                      startOpenRouterSignIn()
-                      setView({ kind: 'openrouter' })
-                    }}
-                  />
-                )}
-                <ChoiceRow
-                  testId="ai-connect-keys"
-                  mark={
-                    <IconMark>
-                      <KeyRound className="size-4" />
-                    </IconMark>
-                  }
-                  title={t('aiConnect.key.title')}
-                  description={t('aiConnect.key.description')}
-                  onClick={() => {
-                    choose('key')
-                    setView({ kind: 'keys' })
-                  }}
-                />
-                {localProvider && (
-                  <ChoiceRow
-                    testId="ai-connect-local"
-                    mark={
-                      <IconMark>
-                        <Cpu className="size-4" />
-                      </IconMark>
-                    }
-                    title={t('aiConnect.local.title')}
-                    description={t('aiConnect.local.description')}
-                    onClick={() => {
-                      choose('local', LOCAL_PLUGIN_ID)
-                      showProvider(localProvider, 'ai:inference')
-                    }}
-                  />
-                )}
-              </div>
+                  {localProvider && (
+                    <Door
+                      testId="ai-connect-local"
+                      icon={<Monitor />}
+                      title={t('aiConnect.local.title')}
+                      detail={t('aiConnect.local.description')}
+                      onClick={() => {
+                        choose('local', LOCAL_PLUGIN_ID)
+                        showProvider(localProvider, 'ai:inference')
+                      }}
+                    />
+                  )}
+                </div>
 
-              {connectedModels.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <p className="text-muted-foreground text-xs font-medium">
-                    {t('aiProviders.connected')}
-                  </p>
-                  {connectedModels.map((row) => {
-                    const answering = active?.id === row.manifest.id
-                    return (
-                      <div
-                        key={row.manifest.id}
-                        className="flex items-center gap-2.5 rounded-lg border p-2"
-                      >
-                        <PluginBrandTile
-                          id={row.manifest.id}
-                          name={row.manifest.name}
-                          src={row.manifest.icon}
-                          size={28}
-                          iconSize={16}
-                          className="rounded-md"
-                        />
-                        <span className="min-w-0 flex-1 truncate text-sm">
-                          {pluginTitle(row.manifest)}
-                        </span>
-                        {answering ? (
-                          <Badge variant="secondary" className="gap-1 py-0">
-                            <Check className="size-3" />
-                            {t('aiConnect.answering')}
-                          </Badge>
-                        ) : (
+                {connectedModels.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[13px] font-semibold">
+                      {t('aiProviders.connected')}
+                    </p>
+                    <ul className="-mx-2">
+                      {connectedModels.map((row) => (
+                        <li
+                          key={row.manifest.id}
+                          className="flex min-h-12 items-center gap-3 rounded-xl pr-1 pl-2 hover:bg-well"
+                        >
+                          <PluginMark
+                            id={row.manifest.id}
+                            icon={row.manifest.icon}
+                            size={30}
+                          />
+                          <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                            {aiName(row.manifest)}
+                          </span>
+                          {active?.id === row.manifest.id ? (
+                            <span className="flex items-center gap-1.5 px-2 text-[13px] font-semibold">
+                              <Check className="size-4" strokeWidth={2.5} />
+                              {t('aiConnect.answering')}
+                            </span>
+                          ) : (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                answerWith(
+                                  row.manifest.id,
+                                  pluginManager,
+                                  conversation,
+                                )
+                                track('ai_provider_selected', {
+                                  capability: 'ai:inference',
+                                  plugin_id: row.manifest.id,
+                                })
+                              }}
+                            >
+                              {t('aiConnect.use')}
+                            </Button>
+                          )}
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs"
-                            onClick={() => {
-                              setPreferredAiProvider(row.manifest.id)
-                              track('ai_provider_selected', {
-                                capability: 'ai:inference',
-                                plugin_id: row.manifest.id,
-                              })
-                            }}
+                            onClick={() =>
+                              row.manifest.id === CHATGPT_PLUGIN_ID
+                                ? setView({ kind: 'chatgpt' })
+                                : showProvider(row, 'ai:inference')
+                            }
                           >
-                            {t('aiConnect.use')}
+                            {t('aiConnect.edit')}
                           </Button>
-                        )}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          onClick={() =>
-                            row.manifest.id === CHATGPT_PLUGIN_ID
-                              ? setView({ kind: 'chatgpt' })
-                              : showProvider(row, 'ai:inference')
-                          }
-                        >
-                          {t('aiConnect.edit')}
-                        </Button>
-                      </div>
-                    )
-                  })}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="flex flex-col items-start gap-2.5">
+                  {searches.length > 0 && (
+                    <Aside
+                      data-testid="ai-connect-search"
+                      onClick={() => {
+                        choose('search')
+                        setView({ kind: 'search' })
+                      }}
+                    >
+                      <Globe />
+                      {connectedSearch.length > 0
+                        ? t('aiConnect.searchConnected', {
+                            provider: connectedSearch
+                              .map((p) => aiName(p.manifest))
+                              .join(', '),
+                          })
+                        : t('aiConnect.searchAdd')}
+                    </Aside>
+                  )}
+                  <Aside
+                    onClick={() =>
+                      void openExternalUrl(AI_SUBSCRIPTIONS_DOCS_URL)
+                    }
+                  >
+                    <ExternalLink />
+                    {chatgptProvider
+                      ? t('aiConnect.subscriptionHintDesktop')
+                      : t('aiConnect.subscriptionHint')}
+                  </Aside>
                 </div>
-              )}
+              </>
+            )}
 
-              {searches.length > 0 && (
-                <button
-                  type="button"
-                  data-testid="ai-connect-search"
-                  onClick={() => {
-                    choose('search')
-                    setView({ kind: 'search' })
-                  }}
-                  className="text-muted-foreground hover:text-foreground flex items-center gap-2 text-left text-xs transition-colors"
-                >
-                  <Globe className="size-3.5 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    {connectedSearch.length > 0
-                      ? t('aiConnect.searchConnected', {
-                          provider: connectedSearch
-                            .map((p) => pluginTitle(p.manifest))
-                            .join(', '),
-                        })
-                      : t('aiConnect.searchAdd')}
-                  </span>
-                  <ChevronRight className="size-3.5 shrink-0" />
-                </button>
-              )}
+            {(view.kind === 'keys' ||
+              view.kind === 'search' ||
+              (view.kind === 'provider' && !isLocal)) && (
+              <Providers
+                chosen={selected?.manifest.id ?? null}
+                disabled={busy}
+                rows={forSearch ? searches : keyProviders}
+                onPick={(row) => {
+                  choose(forSearch ? 'search' : 'key', row.manifest.id)
+                  showProvider(
+                    row,
+                    forSearch ? 'ai:web-search' : 'ai:inference',
+                  )
+                }}
+              />
+            )}
 
-              <button
-                type="button"
-                onClick={() => void openExternalUrl(AI_SUBSCRIPTIONS_DOCS_URL)}
-                className="text-muted-foreground hover:text-foreground flex items-center gap-2 text-left text-xs transition-colors"
+            {view.kind === 'provider' && selected && (
+              <form
+                className="flex flex-col gap-3.5"
+                key={selected.manifest.id}
+                onSubmit={handleSubmit}
               >
-                <ExternalLink className="size-3.5 shrink-0" />
-                <span className="min-w-0 flex-1">
-                  {chatgptProvider
-                    ? t('aiConnect.subscriptionHintDesktop')
-                    : t('aiConnect.subscriptionHint')}
-                </span>
-              </button>
-            </div>
-          )}
+                {main ? (
+                  <div>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                      <label
+                        className="text-[13.5px] font-semibold"
+                        htmlFor="ai-connect-main"
+                      >
+                        {localizedText(main[1].label) ?? main[0]}
+                      </label>
+                      {keyUrl ? (
+                        <Aside onClick={() => void openExternalUrl(keyUrl)}>
+                          <ExternalLink />
+                          {isLocal
+                            ? t('aiConnect.local.guide')
+                            : t('aiProviders.getKey')}
+                        </Aside>
+                      ) : null}
+                    </div>
+                    <KeyField
+                      busy={busy}
+                      fieldRef={fieldRef}
+                      logo={isLocal ? undefined : logo}
+                      onChange={(value) =>
+                        setDraft((prev) => ({ ...prev, [main[0]]: value }))
+                      }
+                      secret={main[1].type === 'secret'}
+                      trackRef={trackRef}
+                      value={String(draft[main[0]] ?? '')}
+                    />
+                  </div>
+                ) : null}
 
-          {(view.kind === 'keys' || view.kind === 'search') && (
-            <ProviderList
-              rows={view.kind === 'keys' ? keyProviders : searches}
-              onPick={(row) => {
-                const capability: ByokCapability =
-                  view.kind === 'keys' ? 'ai:inference' : 'ai:web-search'
-                choose(view.kind === 'keys' ? 'key' : 'search', row.manifest.id)
-                showProvider(row, capability)
-              }}
-            />
-          )}
+                {error && <Problem>{error}</Problem>}
 
-          {view.kind === 'chatgpt' && chatgptProvider && (
-            <ChatGptView
-              manifest={chatgptProvider.manifest}
-              connected={chatgptProvider.connected}
-              onUseKey={() => {
-                cancelChatGptSignIn()
-                setView({ kind: 'keys' })
-              }}
-              onDone={close}
-              onDisconnect={disconnect}
-            />
-          )}
+                {rest.map(([key, field]) => (
+                  <ConfigFieldInput
+                    key={key}
+                    fieldKey={key}
+                    field={field}
+                    value={draft[key]}
+                    disabled={busy}
+                    onChange={(value) =>
+                      setDraft((prev) => ({ ...prev, [key]: value }))
+                    }
+                  />
+                ))}
 
-          {view.kind === 'openrouter' && (
-            <div
-              className="flex flex-col gap-3"
-              data-testid="ai-connect-openrouter-view"
-            >
-              {(signIn.phase === 'idle' || signIn.phase === 'finishing') && (
-                <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                  <Spinner className="size-4" />
-                  {t('common.loading')}
+                <div className="flex items-center gap-3.5 pt-1">
+                  {vaultSealed ? (
+                    <>
+                      <Go onClick={() => setUnlockOpen(true)}>
+                        <LockKeyhole className="size-5" />
+                        {t('security.vault.sealedBannerAction')}
+                      </Go>
+                      <p className="text-[12.5px] leading-[1.35] font-medium">
+                        {t('aiConnect.vaultLocked')}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <Go disabled={busy} type="submit">
+                        {t('aiProviders.connect')}
+                      </Go>
+                      <p className="text-[12.5px] leading-[1.35] font-medium">
+                        {storageNote}{' '}
+                        {!isLocal && tier === 'device' && (
+                          <button
+                            type="button"
+                            className="font-semibold underline underline-offset-2 hover:decoration-2"
+                            onClick={() => setEnrollOpen(true)}
+                          >
+                            {t('aiConnect.storage.protect')}
+                          </button>
+                        )}
+                      </p>
+                    </>
+                  )}
                 </div>
-              )}
+                {selected.connected && (
+                  <Aside
+                    className="self-start"
+                    disabled={busy}
+                    onClick={() => void disconnect(selected.manifest)}
+                  >
+                    {t('accounts.disconnect')}
+                  </Aside>
+                )}
+              </form>
+            )}
 
-              {signIn.phase === 'waiting' && (
-                <>
-                  <div className="flex items-start gap-2.5 rounded-lg border p-3">
-                    <Spinner className="mt-0.5 size-4 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">
+            {view.kind === 'chatgpt' && chatgptProvider && (
+              <ChatGptView
+                manifest={chatgptProvider.manifest}
+                connected={chatgptProvider.connected}
+                onUseKey={() => {
+                  cancelChatGptSignIn()
+                  setView({ kind: 'keys' })
+                }}
+                onDone={close}
+                onDisconnect={disconnect}
+                waitingRef={waitingRef}
+              />
+            )}
+
+            {view.kind === 'openrouter' && (
+              <div
+                className="flex flex-col gap-4"
+                data-testid="ai-connect-openrouter-view"
+              >
+                {waiting && (
+                  <CourierWaiting
+                    logo={pluginIconSrc(OPENROUTER_PLUGIN_ID)}
+                    ref={waitingRef}
+                  />
+                )}
+                {signIn.phase === 'waiting' && (
+                  <>
+                    <div>
+                      <p className="text-[15px] font-semibold">
                         {t('aiConnect.openrouter.waitingTitle')}
                       </p>
-                      <p className="text-muted-foreground mt-0.5 text-xs">
+                      <p className="mt-1 text-sm leading-[1.4] font-medium">
                         {signIn.blocked
                           ? t('aiConnect.openrouter.blocked')
                           : t('aiConnect.openrouter.waitingBody')}
                       </p>
                     </div>
-                  </div>
-                  <Button
-                    variant={signIn.blocked ? 'default' : 'outline'}
-                    nativeButton={false}
-                    render={
-                      // A real link, so it works where a scripted window is
-                      // blocked. The callback tab does the rest.
-                      <a href={signIn.url} target="_blank" rel="noreferrer" />
-                    }
-                  >
-                    <ExternalLink className="size-3.5" />
-                    {t('aiConnect.openrouter.reopen')}
-                  </Button>
-                </>
-              )}
-
-              {signIn.phase === 'paste' && (
-                <form
-                  className="flex flex-col gap-3"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    void openRouter.submitCode(code)
-                  }}
-                >
-                  <p className="text-muted-foreground text-sm">
-                    {t('aiConnect.openrouter.pasteBody')}
-                  </p>
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="openrouter-code"
-                      className="text-sm font-medium"
+                    <Go
+                      className="self-start"
+                      nativeButton={false}
+                      render={
+                        // A real link, so it works where a scripted window is
+                        // blocked. The callback tab does the rest.
+                        <a href={signIn.url} target="_blank" rel="noreferrer" />
+                      }
                     >
-                      {t('aiConnect.openrouter.codeLabel')}
-                    </label>
-                    <Input
-                      id="openrouter-code"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={code}
-                      onChange={(event) => setCode(event.target.value)}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1.5 px-2"
-                      onClick={() => void openExternalUrl(signIn.url)}
-                    >
-                      <ExternalLink className="size-3.5" />
                       {t('aiConnect.openrouter.reopen')}
-                    </Button>
-                    <Button type="submit" disabled={!code.trim()}>
-                      {t('aiProviders.connect')}
-                    </Button>
-                  </div>
-                </form>
-              )}
+                    </Go>
+                  </>
+                )}
 
-              {signIn.phase === 'error' && (
-                <>
-                  <p className="text-destructive text-sm">
-                    {signIn.reason === 'expired'
-                      ? t('aiConnect.openrouter.expired')
-                      : t('aiConnect.openrouter.failed')}
-                  </p>
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => setView({ kind: 'keys' })}
-                    >
-                      {t('aiConnect.key.title')}
-                    </Button>
-                    <Button type="button" onClick={startOpenRouterSignIn}>
-                      {t('copilot.retry')}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {view.kind === 'provider' && selected && (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              {Object.entries(selected.manifest.config).map(([key, field]) => (
-                <ConfigFieldInput
-                  key={key}
-                  fieldKey={key}
-                  field={field}
-                  value={draft[key]}
-                  disabled={busy}
-                  onChange={(value) =>
-                    setDraft((prev) => ({ ...prev, [key]: value }))
-                  }
-                />
-              ))}
-
-              {error && (
-                <p className="text-destructive text-xs" role="alert">
-                  {error}
-                </p>
-              )}
-
-              {vaultSealed ? (
-                <div className="bg-muted/40 flex items-center gap-2 rounded-lg p-2.5 text-xs">
-                  <LockKeyhole className="size-3.5 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    {t('aiConnect.vaultLocked')}
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-7 px-2 text-xs"
-                    onClick={() => setUnlockOpen(true)}
+                {signIn.phase === 'paste' && (
+                  <form
+                    className="flex flex-col gap-3.5"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      void openRouter.submitCode(code)
+                    }}
                   >
-                    {t('security.vault.sealedBannerAction')}
-                  </Button>
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-[11px] leading-snug">
-                  {storageNote}{' '}
-                  {!isLocal && tier === 'device' && (
-                    <button
-                      type="button"
-                      className="text-foreground underline underline-offset-2"
-                      onClick={() => setEnrollOpen(true)}
-                    >
-                      {t('aiConnect.storage.protect')}
-                    </button>
-                  )}
-                </p>
-              )}
+                    <p className="text-sm leading-[1.4] font-medium">
+                      {t('aiConnect.openrouter.pasteBody')}
+                    </p>
+                    <div>
+                      <label
+                        htmlFor="openrouter-code"
+                        className="mb-1.5 block text-[13.5px] font-semibold"
+                      >
+                        {t('aiConnect.openrouter.codeLabel')}
+                      </label>
+                      <div className="ai-key-field">
+                        <input
+                          id="openrouter-code"
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={code}
+                          onChange={(event) => setCode(event.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <Go type="submit" disabled={!code.trim()}>
+                        {t('aiProviders.connect')}
+                      </Go>
+                      <Aside onClick={() => void openExternalUrl(signIn.url)}>
+                        <ExternalLink />
+                        {t('aiConnect.openrouter.reopen')}
+                      </Aside>
+                    </div>
+                  </form>
+                )}
 
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1">
-                  {keyUrl ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1.5 px-2"
-                      onClick={() => void openExternalUrl(keyUrl)}
-                    >
-                      <ExternalLink className="size-3.5" />
-                      {isLocal
-                        ? t('aiConnect.local.guide')
-                        : t('aiProviders.getKey')}
-                    </Button>
-                  ) : null}
-                  {selected.connected && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground hover:text-destructive px-2"
-                      disabled={busy}
-                      onClick={() => void disconnect(selected.manifest)}
-                    >
-                      {t('accounts.disconnect')}
-                    </Button>
-                  )}
-                </div>
-                <Button type="submit" disabled={busy}>
-                  {busy ? t('common.loading') : t('aiProviders.connect')}
-                </Button>
+                {signIn.phase === 'error' && (
+                  <>
+                    <Problem>
+                      {signIn.reason === 'expired'
+                        ? t('aiConnect.openrouter.expired')
+                        : t('aiConnect.openrouter.failed')}
+                    </Problem>
+                    <div className="flex items-center gap-4">
+                      <Go onClick={startOpenRouterSignIn}>
+                        {t('copilot.retry')}
+                      </Go>
+                      <Aside onClick={() => setView({ kind: 'keys' })}>
+                        {t('aiConnect.key.title')}
+                      </Aside>
+                    </div>
+                  </>
+                )}
               </div>
-            </form>
-          )}
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -1051,52 +1014,114 @@ export function AiConnectDialog({
   )
 }
 
-function ProviderList({
+/** Every provider that takes a key. The one you press asks for it below. */
+function Providers({
   rows,
+  chosen,
+  disabled,
   onPick,
 }: {
   rows: Array<AiProviderRow>
+  chosen: string | null
+  disabled: boolean
   onPick: (row: AiProviderRow) => void
 }) {
   const { t } = useTranslation()
-  const { pluginTitle, pluginDescription } = useLocalized()
+  const { pluginDescription } = useLocalized()
+  const aiName = useAiName()
 
   if (rows.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm">
-        {t('aiProviders.noneInstalled')}
-      </p>
+      <p className="text-sm font-medium">{t('aiProviders.noneInstalled')}</p>
     )
   }
 
+  const picked = rows.find((row) => row.manifest.id === chosen)
   return (
-    <div className="flex max-h-[min(60svh,420px)] flex-col gap-1.5 overflow-y-auto">
-      {rows.map((row) => (
-        <ChoiceRow
-          key={row.manifest.id}
-          testId={`ai-provider-${row.manifest.id}`}
-          mark={<ProviderMark manifest={row.manifest} />}
-          title={
-            <>
-              {pluginTitle(row.manifest)}
-              {row.connected && (
-                <Badge variant="secondary" className="gap-1 py-0">
-                  <Check className="size-3" />
-                  {t('aiProviders.connected')}
-                </Badge>
-              )}
-              {!row.connected &&
-                AI_PROVIDER_INFO[row.manifest.id]?.freeTier && (
-                  <Badge variant="outline" className="py-0">
-                    {t('aiConnect.freeTier')}
-                  </Badge>
-                )}
-            </>
-          }
-          description={pluginDescription(row.manifest)}
-          onClick={() => onPick(row)}
+    <div>
+      <div className="ai-providers">
+        {rows.map((row) => (
+          <button
+            aria-pressed={row.manifest.id === chosen}
+            className="ai-provider"
+            data-testid={`ai-provider-${row.manifest.id}`}
+            disabled={disabled}
+            key={row.manifest.id}
+            onClick={() => onPick(row)}
+            title={pluginDescription(row.manifest)}
+            type="button"
+          >
+            <PluginMark
+              id={row.manifest.id}
+              icon={row.manifest.icon}
+              size={30}
+            />
+            {aiName(row.manifest)}
+            {row.connected ? (
+              <small>
+                <Check
+                  aria-label={t('aiProviders.connected')}
+                  className="size-4"
+                  strokeWidth={2.75}
+                />
+              </small>
+            ) : AI_PROVIDER_INFO[row.manifest.id]?.freeTier ? (
+              <small>{t('aiConnect.free')}</small>
+            ) : null}
+          </button>
+        ))}
+      </div>
+      {picked ? (
+        <p className="mt-2.5 text-[13px] leading-[1.4] font-medium">
+          {pluginDescription(picked.manifest)}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** Where the key goes in, and the track it runs on while it is checked. */
+function KeyField({
+  value,
+  secret,
+  busy,
+  logo,
+  fieldRef,
+  trackRef,
+  onChange,
+}: {
+  value: string
+  secret: boolean
+  busy: boolean
+  logo?: string
+  fieldRef: RefObject<HTMLInputElement | null>
+  trackRef: RefObject<HTMLSpanElement | null>
+  onChange: (value: string) => void
+}) {
+  const [shown, setShown] = useState(false)
+  const open = shown && !busy
+  return (
+    <div className="ai-key-field">
+      <input
+        autoComplete="off"
+        autoFocus={hasKeys()}
+        data-secret={secret ? '' : undefined}
+        id="ai-connect-main"
+        onChange={(event) => onChange(event.target.value)}
+        readOnly={busy}
+        ref={fieldRef}
+        spellCheck={false}
+        type={secret && !open ? 'password' : 'text'}
+        value={value}
+      />
+      <CourierTrack logo={logo} ref={trackRef} />
+      {secret && !busy ? (
+        <SecretEye
+          className="absolute inset-y-0 right-2 w-11 text-solid/70 hover:text-solid focus-visible:ring-field-iris"
+          onToggle={() => setShown((was) => !was)}
+          open={open}
         />
-      ))}
+      ) : null}
     </div>
   )
 }
@@ -1109,6 +1134,18 @@ function ProviderList({
 export function AiSetupDialogHost() {
   const isOpen = useAiSetupStore((s) => s.isOpen)
   const setOpen = useAiSetupStore((s) => s.setOpen)
-  useOpenRouterCompletion(useCallback(() => setOpen(false), [setOpen]))
-  return <AiConnectDialog open={isOpen} onOpenChange={setOpen} />
+  const waitingRef = useRef<WaitingHandle>(null)
+  useOpenRouterCompletion(
+    useCallback(() => {
+      const landed = waitingRef.current?.accept() ?? Promise.resolve()
+      void landed.then(() => setOpen(false))
+    }, [setOpen]),
+  )
+  return (
+    <AiConnectDialog
+      open={isOpen}
+      onOpenChange={setOpen}
+      waitingRef={waitingRef}
+    />
+  )
 }

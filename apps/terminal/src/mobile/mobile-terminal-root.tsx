@@ -24,12 +24,12 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from '@tanstack/react-router'
-import { Loader2, Unplug } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { MobileFocusProvider } from './mobile-focus-context'
 import { MobilePredictionDesk } from './mobile-prediction-desk'
 import { MobileSurface } from './mobile-surface'
+import { StageGhost } from './stage/stage-ghost'
 import { isDesktopOnlyClass } from './lib/desktop-only-classes'
 import { marketRefFromPath } from './use-mobile-route-sync'
 import {
@@ -42,6 +42,7 @@ import {
 import { getInitialViewportMode } from './use-viewport-mode'
 import type { MobileFocusState } from './lib/prediction-focus'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
+import { MessageAction, MessageCard } from '@/components/chrome/page-message'
 import { useRecentPairs } from '@/lib/recent-tickers'
 import { ActivePairProvider } from '@/lib/active-pair-context'
 import { ActiveWalletProvider } from '@/lib/active-wallet-context'
@@ -125,35 +126,33 @@ export function MobileTerminalRoot() {
 
   if (status !== 'connected' || markets.length === 0) {
     if (!pluginsReady) {
-      return (
-        <div className="flex h-svh items-center justify-center bg-background">
-          <Loader2 className="size-6 animate-spin text-muted-foreground/60" />
-        </div>
-      )
+      return <StageGhost cls={focusedClass} id={focusedInstrument} />
     }
 
     // No link to /plugins: `_terminal.tsx` renders this shell INSTEAD of the
-    // <Outlet/> at mobile width, so that route can never mount here — the
+    // <Outlet/> at mobile width, so that route can never mount here. The
     // desktop twin's button would change the URL and repaint this same screen,
     // on a page with nothing else on it. What the phone can offer is a retry
     // and an honest sentence about where connectors are managed.
     return (
-      <div className="flex h-svh flex-col items-center justify-center gap-3 bg-background px-8 text-center text-muted-foreground">
-        <Unplug className="size-10 opacity-40" />
-        <p className="text-sm font-medium">{t('routes.noConnectors.title')}</p>
-        <p className="max-w-xs text-xs opacity-70">
-          {t('routes.noConnectors.description')}
-        </p>
-        <p className="max-w-xs text-xs opacity-70">
-          {t('mobile.shell.connectorsManagedOnDesktop')}
-        </p>
-        <button
-          className="mt-2 rounded-md bg-accent px-3 py-2 text-xs font-medium text-foreground"
-          onClick={() => window.location.reload()}
-          type="button"
+      <div className="flex h-svh items-end bg-background p-3 pb-[max(var(--pl-safe-bottom),12px)]">
+        <MessageCard
+          body={
+            <>
+              {t('routes.noConnectors.description')}{' '}
+              {t('mobile.shell.connectorsManagedOnDesktop')}
+            </>
+          }
+          className="max-w-none"
+          title={t('routes.noConnectors.title')}
         >
-          {t('common.retry')}
-        </button>
+          <MessageAction
+            className="h-14 w-full rounded-[18px] text-[17px]"
+            onClick={() => window.location.reload()}
+          >
+            {t('common.retry')}
+          </MessageAction>
+        </MessageCard>
       </div>
     )
   }

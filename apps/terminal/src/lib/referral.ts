@@ -22,9 +22,9 @@
 
 import { AFFILIATE_CODE_PATTERN } from '@pairlens/shared/affiliates'
 import { PAIRLENS_CLOUD_APP_SERVER } from '@/lib/sign-in-check/config'
+import { HOSTED_TERMINAL } from '@/lib/web-terminal'
 
 const STORAGE_KEY = 'pairlens.referral-code'
-const HOSTED_TERMINAL = 'https://terminal.pairlens.finance'
 
 export function getReferralCode(): string | null {
   if (typeof window === 'undefined') return null

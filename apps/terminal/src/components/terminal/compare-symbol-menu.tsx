@@ -28,6 +28,7 @@ import {
 } from '@pairlens/ui/components/ui/tooltip'
 import type { CompareMode } from '@pairlens/fast-financial-charts/types'
 import type { Instrument } from '@pairlens/shared/instrument-types'
+import { PICK } from '@/components/chrome/picks'
 import { compareSeriesId } from '@/hooks/use-chart-terminal-state'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
@@ -54,8 +55,11 @@ export function CompareMenu() {
     <>
       <MenubarMenu>
         <Tooltip>
-          <TooltipTrigger render={<MenubarTrigger className="gap-1 text-xs" />}>
-            <GitCompareArrows className="size-3.5" />
+          <TooltipTrigger render={<MenubarTrigger className={PICK} />}>
+            <GitCompareArrows className="size-4" />
+            <span className="@max-[760px]/pane:hidden">
+              {t('chart.compare.short')}
+            </span>
             {compareSymbols.length > 0 ? compareSymbols.length : null}
           </TooltipTrigger>
           <TooltipContent>{t('chart.compare.tooltip')}</TooltipContent>
@@ -84,7 +88,7 @@ export function CompareMenu() {
                   <span className="flex-1 font-mono text-xs">
                     {entry.pairKey}
                   </span>
-                  <span className="text-[10px] uppercase text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {entry.market}
                   </span>
                   <X className="size-3.5 text-muted-foreground" />
@@ -156,7 +160,7 @@ function CompareSymbolDialog({
         <DialogTitle className="sr-only">
           {t('chart.compare.addSymbol')}
         </DialogTitle>
-        <div className="border-b border-border/60 p-3">
+        <div className="p-3">
           <Input
             autoFocus
             value={query}
@@ -192,7 +196,7 @@ function CompareSymbolDialog({
                   {inst.name}
                 </span>
                 {added && (
-                  <span className="text-[10px] uppercase text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {t('chart.compare.added')}
                   </span>
                 )}

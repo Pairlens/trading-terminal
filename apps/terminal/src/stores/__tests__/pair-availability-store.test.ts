@@ -17,7 +17,7 @@ const isUnavailable = (market: string, pair: string) =>
   ] === true
 
 beforeEach(() => {
-  usePairAvailabilityStore.setState({ unavailable: {} })
+  usePairAvailabilityStore.setState({ unavailable: {}, trading: {} })
 })
 
 describe('pair availability verdicts', () => {
@@ -43,6 +43,17 @@ describe('pair availability verdicts', () => {
     clear('bitvavo', 'BTC-EUR')
 
     expect(isUnavailable('bitvavo', 'BTC-EUR')).toBe(false)
+  })
+
+  it('takes a book with levels as the last word', () => {
+    const { confirmTrading } = usePairAvailabilityStore.getState()
+    report('polymarket', '30829-OSSOFF')
+    confirmTrading('polymarket', '30829-OSSOFF')
+    expect(isUnavailable('polymarket', '30829-OSSOFF')).toBe(false)
+
+    // The history probe can answer after the book does.
+    report('polymarket', '30829-OSSOFF')
+    expect(isUnavailable('polymarket', '30829-OSSOFF')).toBe(false)
   })
 
   it('keeps a stable state object on no-op writes', () => {

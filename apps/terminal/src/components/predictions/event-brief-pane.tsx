@@ -42,11 +42,7 @@ import {
 import type { PredictionMarketSummary } from '@pairlens/shared/instrument-types'
 import type { PredictionEventContext } from '@/hooks/use-prediction-event'
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
-import {
-  PANE_COLUMN_HEADER,
-  PaneEmpty,
-  PaneErrorBanner,
-} from '@/components/panes/pane-primitives'
+import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { usePanePair } from '@/lib/layout/pane-context'
 import { usePredictionEventContext } from '@/hooks/use-prediction-event'
@@ -137,16 +133,14 @@ function Brief({ context }: { context: PredictionEventContext }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 pb-1 pt-2">
-        <p className="text-[10px] text-muted-foreground">
-          {t('eventBrief.criteria')}
-        </p>
+      <div className="flex min-h-8 items-center justify-between gap-2 pt-2 pb-1.5">
+        <p className="text-[13px] font-medium">{t('eventBrief.criteria')}</p>
         {documented.length > 1 && (
           <Select
             onValueChange={setSelectedId}
             value={selected?.id ?? undefined}
           >
-            <SelectTrigger className="h-6 max-w-[190px] text-[11px]" size="sm">
+            <SelectTrigger className="max-w-[60%]" size="sm">
               {/* The value is a venue condition id — sixty-six hex characters
                   on Polymarket — so the trigger has to render the market's
                   label rather than what it is keyed on. */}
@@ -170,23 +164,23 @@ function Brief({ context }: { context: PredictionEventContext }) {
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="pb-2">
+        <div className="pr-3.5 pb-2">
           {rules ? (
             <>
               {/* The contract the criteria settle, named. On a ladder the
                   event asks "Where does CPI land" and this says "above 3.2%",
                   and the prose below settles the second one. */}
               {selected && (
-                <p className="mb-1.5 text-[11.5px] font-medium leading-snug">
+                <p className="mb-2 font-display text-[17px] leading-[1.15] font-semibold tracking-[-0.03em] text-balance">
                   {selected.title}
                 </p>
               )}
-              <p className="whitespace-pre-line text-[11.5px] leading-relaxed text-muted-foreground">
+              <p className="text-[13px] leading-relaxed whitespace-pre-line text-muted-foreground">
                 {rules}
               </p>
             </>
           ) : (
-            <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
               {context.state === 'loading'
                 ? t('eventBrief.loading')
                 : t('eventBrief.noCriteria', { venue: context.venueLabel })}
@@ -233,7 +227,7 @@ function Facts({
   const status = context.market?.status
 
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 py-2 text-[11px] @sm/pane:grid-cols-3">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pb-1 @sm/pane:grid-cols-3">
       {endMs !== undefined && (
         <Fact
           label={t('eventBrief.resolves')}
@@ -267,7 +261,7 @@ function Facts({
               ? t('eventHeader.statusResolved')
               : t('eventHeader.statusClosed')
           }
-          valueClass="text-[var(--chart-4)]"
+          valueClass="text-caution"
         />
       )}
     </div>
@@ -287,15 +281,16 @@ function Fact({
 }) {
   return (
     <div className="min-w-0">
-      <p className={cn('truncate', PANE_COLUMN_HEADER)}>{label}</p>
-      <p className={cn('truncate font-mono tabular-nums', valueClass)}>
-        {value}
-        {sub && (
-          <span className="ml-1 font-sans text-[10px] text-muted-foreground">
-            {sub}
-          </span>
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
+      <p
+        className={cn(
+          'mt-0.5 truncate font-display text-[17px] leading-tight font-semibold tracking-[-0.03em] tabular-nums',
+          valueClass,
         )}
+      >
+        {value}
       </p>
+      {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
     </div>
   )
 }

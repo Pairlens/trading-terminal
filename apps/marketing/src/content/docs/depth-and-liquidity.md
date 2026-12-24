@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 3
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 6 min read
 ---
 
@@ -19,11 +19,11 @@ The difference between the price you expected and the price you got is called
 **slippage**, and it is one of the largest hidden costs in trading. Two panels
 exist to show it to you before you pay it.
 
-**Market Depth** shows the book as it is right now. **Liquidity Heatmap** shows
+**Market depth** shows the book as it is right now. **Liquidity heatmap** shows
 where it has been, which is the more useful of the two and the one most people
 never open.
 
-## Market Depth
+## Market depth
 
 The depth curve stacks up everything waiting in the book. Bids climb away to the
 left, asks climb away to the right, the current price sits in the middle. The
@@ -46,7 +46,11 @@ Exchanges publish wildly lopsided books, and drawing the whole thing would make
 every market look heavily one-sided regardless of what is happening near the
 price you would actually trade at. What you see is tradeable depth, not a census.
 
-## Liquidity Heatmap
+Under the curve stand the totals for each side, the current price and the spread.
+Point anywhere on the curve to read how much is waiting between the current price
+and that one.
+
+## Liquidity heatmap
 
 The heatmap draws the order book over time, behind your candles. Price runs up
 the vertical axis, time runs across, and colour is how much was resting at that
@@ -94,13 +98,13 @@ it for observed history.
 
 | You want to know                              | Use                                    |
 | --------------------------------------------- | -------------------------------------- |
-| What a market order will cost me right now    | Market Depth                           |
-| Whether this level has actually been defended | Liquidity Heatmap                      |
+| What a market order will cost me right now    | Market depth                           |
+| Whether this level has actually been defended | Liquidity heatmap                      |
 | Which side is heavier right at the price      | [Order book](/docs/order-book)         |
 | Whether anyone is trading through it          | [Time and sales](/docs/time-and-sales) |
 
-Both panels appear once per workspace, and both follow your active pair unless
-you pin them to something else.
+Both follow your active pair unless you pin them to something else. A workspace
+holds one Liquidity heatmap and as many Market depth panels as you like.
 
 ## Where to next
 

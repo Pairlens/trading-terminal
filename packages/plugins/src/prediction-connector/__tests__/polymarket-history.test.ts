@@ -23,7 +23,10 @@ const OPEN_BAR_S = 1_797_998_400
 
 type Point = { timestamp: number; price: number; resolution_seconds: number }
 
-async function polymarket(points: Array<Point>): Promise<{
+async function polymarket(
+  points: Array<Point>,
+  life: Array<Point> = points,
+): Promise<{
   exchange: PredictionExchangeLike
   requests: Array<URL>
 }> {
@@ -47,7 +50,7 @@ async function polymarket(points: Array<Point>): Promise<{
       )
     }
     return Response.json({
-      data: points,
+      data: url.searchParams.get('interval') === 'max' ? life : points,
       pagination: { limit: 10_000, offset: 0, has_more: false },
     })
   }
@@ -61,7 +64,6 @@ describe('polymarket price history', () => {
 
     await exchange.fetchOHLCV(TOKEN_ID, '1h', since, 200)
 
-    expect(requests.length).toBe(1)
     const url = requests[0]
     expect(`${url.origin}${url.pathname}`).toBe(
       'https://data-api.polymarket.com/v2/prices-history',
@@ -75,15 +77,53 @@ describe('polymarket price history', () => {
     })
   })
 
-  it('keeps an explicit window inside the 15 days the venue allows', async () => {
+  it('asks for the whole life of a market when it wants daily bars', async () => {
+    const day = 24 * HOUR_S
+    const { exchange, requests } = await polymarket(
+      Array.from({ length: 400 }, (_, i) => ({
+        timestamp: OPEN_BAR_S - (399 - i) * day,
+        price: 0.5,
+        resolution_seconds: day,
+      })),
+    )
+
+    const rows = await exchange.fetchOHLCV(TOKEN_ID, '1d', undefined, 200)
+
+    expect(requests.length).toBe(1)
+    expect(Object.fromEntries(requests[0].searchParams)).toEqual({
+      token_id: TOKEN_ID,
+      interval: 'max',
+      bucket_seconds: '86400',
+    })
+    expect(rows.length).toBe(200)
+  })
+
+  it('covers a wide window in steps the venue allows, without a hole', async () => {
     const { exchange, requests } = await polymarket([])
+    const hours = 500
 
-    await exchange.fetchOHLCV(TOKEN_ID, '1d', undefined, 300)
+    await exchange.fetchOHLCV(
+      TOKEN_ID,
+      '1h',
+      (OPEN_BAR_S - hours * HOUR_S) * 1_000,
+      hours,
+    )
 
-    const query = requests[0].searchParams
-    const span = Number(query.get('end')) - Number(query.get('start'))
-    expect(span).toBe(15 * 24 * HOUR_S)
-    expect(query.get('bucket_seconds')).toBe('86400')
+    // Sent side by side, so in no order worth pinning.
+    const windows = requests
+      .filter((url) => url.searchParams.has('start'))
+      .map((url) => ({
+        start: Number(url.searchParams.get('start')),
+        end: Number(url.searchParams.get('end')),
+      }))
+      .sort((a, b) => a.start - b.start)
+    expect(windows.length).toBe(2)
+    for (const { start, end } of windows) {
+      expect(end - start).toBeLessThanOrEqual(15 * 24 * HOUR_S)
+    }
+    expect(windows[0].start).toBe(OPEN_BAR_S - hours * HOUR_S)
+    expect(windows[0].end).toBe(windows[1].start)
+    expect(windows[1].end).toBe(OPEN_BAR_S)
   })
 
   it('turns the points into candles, the last tick filling the open bar', async () => {
@@ -99,7 +139,12 @@ describe('polymarket price history', () => {
     ])
 
     const candles = parsePredictionOhlcvBatch(
-      await exchange.fetchOHLCV(TOKEN_ID, '1h', undefined, 300),
+      await exchange.fetchOHLCV(
+        TOKEN_ID,
+        '1h',
+        (OPEN_BAR_S - 299 * HOUR_S) * 1_000,
+        299,
+      ),
     )
 
     expect(candles).toEqual([
@@ -120,5 +165,74 @@ describe('polymarket price history', () => {
         volume: 0,
       },
     ])
+  })
+
+  it('draws the bars in which nothing changed at the price that stood', async () => {
+    const { exchange } = await polymarket([
+      {
+        timestamp: OPEN_BAR_S - 5 * HOUR_S,
+        price: 0.14,
+        resolution_seconds: 0,
+      },
+      {
+        timestamp: OPEN_BAR_S - 2 * HOUR_S,
+        price: 0.15,
+        resolution_seconds: 0,
+      },
+    ])
+
+    const candles = parsePredictionOhlcvBatch(
+      await exchange.fetchOHLCV(
+        TOKEN_ID,
+        '1h',
+        (OPEN_BAR_S - 6 * HOUR_S) * 1_000,
+        6,
+      ),
+    )
+
+    // Nothing before the first price it knows: that page is asked for later.
+    expect(candles.map((c) => [c.ts / 1_000 - OPEN_BAR_S, c.close])).toEqual([
+      [-5 * HOUR_S, 0.14],
+      [-4 * HOUR_S, 0.14],
+      [-3 * HOUR_S, 0.14],
+      [-2 * HOUR_S, 0.15],
+      [-1 * HOUR_S, 0.15],
+      [0, 0.15],
+    ])
+  })
+
+  it('answers a window without a single change with the price before it', async () => {
+    const { exchange, requests } = await polymarket(
+      [],
+      [
+        {
+          timestamp: OPEN_BAR_S - 400 * HOUR_S,
+          price: 0.2,
+          resolution_seconds: 0,
+        },
+        {
+          timestamp: OPEN_BAR_S - 182 * HOUR_S,
+          price: 0.2275,
+          resolution_seconds: 0,
+        },
+      ],
+    )
+    const since = (OPEN_BAR_S - 24 * HOUR_S) * 1_000
+
+    const rows = parsePredictionOhlcvBatch(
+      await exchange.fetchOHLCV(TOKEN_ID, '1h', since, 24),
+    )
+
+    expect(rows.length).toBe(24)
+    expect(new Set(rows.map((row) => row.close))).toEqual(new Set([0.2275]))
+    expect(requests.length).toBe(2)
+  })
+
+  it('stays empty for a market with no price yet', async () => {
+    const { exchange } = await polymarket([])
+
+    const rows = await exchange.fetchOHLCV(TOKEN_ID, '1h', undefined, 24)
+
+    expect(rows).toEqual([])
   })
 })

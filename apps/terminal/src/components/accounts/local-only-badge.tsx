@@ -17,8 +17,7 @@ import { KeySecurityDialog } from '@/components/security/key-security-dialog'
 // It wears the bar's chip rather than an outlined badge: every control on a
 // page bar is a borderless `--card` chip at 10px (see chrome/header-chrome),
 // and a green-outlined pill was the loudest thing on a bar that draws no boxes
-// at all. The promise is still green — the shield keeps the colour, which is
-// what the eye reads here anyway.
+// at all.
 // ---------------------------------------------------------------------------
 
 export function LocalOnlyBadge() {
@@ -33,7 +32,7 @@ export function LocalOnlyBadge() {
         aria-label={t('accounts.localOnly.badgeAria')}
         className={HEADER_CHIP}
       >
-        <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+        <ShieldCheck className="size-3.5" />
         {t('accounts.localOnly.badge')}
       </button>
 

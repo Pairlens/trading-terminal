@@ -27,18 +27,15 @@ import { Gem } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 import { NFT_CHAINS } from '@pairlens/shared/nft-types'
 import {
-  NFT_NO_VALUE,
-  NFT_VISUAL,
   NftPaneFallback,
-  NftShareBar,
   formatNftShare,
+  nftChainIcon,
   nftChainLabelKey,
   nftPanePhase,
 } from './nft-pane-primitives'
 import type { NftChain } from '@pairlens/shared/nft-types'
 
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
-import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { useNftChains, useNftOverview } from '@/hooks/use-nft-market'
 import {
   useNftChainFilter,
@@ -90,29 +87,21 @@ export function NftChainsPane() {
     )
   }
 
-  const waiting = status.isLoading && shares.size === 0
-
+  // The names never wait for the shares, and a share that turns out not to be
+  // published leaves no hole behind: the rail is complete without the column.
   return (
-    <div className="flex h-full flex-col">
-      <PaneHeaderMetric>
-        {shares.size > 0 || waiting
-          ? t('nftChains.subtitleShare')
-          : t('nftChains.subtitle')}
-      </PaneHeaderMetric>
-
-      <div aria-busy={waiting} className="min-h-0 flex-1 overflow-y-auto">
-        {waiting ? (
-          <SkeletonStatus label={t('nftChains.loadingLabel')} />
-        ) : null}
-        {chains.map((row, index) => (
+    <div className="h-full overflow-y-auto">
+      {shares.size > 0 && (
+        <PaneHeaderMetric>{t('nftChains.subtitleShare')}</PaneHeaderMetric>
+      )}
+      <div className="grid grid-cols-1 gap-px @min-[420px]/pane:grid-cols-2 @min-[760px]/pane:grid-cols-3">
+        {chains.map((row) => (
           <ChainRow
             chain={row}
-            index={index}
             key={row}
             onSelect={() => setChain(row)}
             selected={row === chain}
             share={shares.get(row) ?? null}
-            waiting={waiting}
           />
         ))}
       </div>
@@ -122,63 +111,42 @@ export function NftChainsPane() {
 
 function ChainRow({
   chain,
-  index,
   onSelect,
   selected,
   share,
-  waiting,
 }: {
   chain: NftChain
-  /** Position in the rail, which staggers the shimmer down the column. */
-  index: number
   onSelect: () => void
   selected: boolean
   share: number | null
-  waiting: boolean
 }) {
   const { t } = useTranslation()
-  const label = t(nftChainLabelKey(chain))
 
   return (
     <button
       aria-pressed={selected}
       className={cn(
-        'w-full rounded-md px-1.5 py-2 text-left transition-colors',
-        selected ? NFT_VISUAL.activeBg : 'hover:bg-muted/40',
+        'flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-chip px-2 text-left text-sm font-medium outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        selected
+          ? 'bg-raised'
+          : 'text-muted-foreground hover:bg-well hover:text-foreground',
       )}
       onClick={onSelect}
       type="button"
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span
-          className={cn(
-            'truncate text-[13px]',
-            selected ? cn('font-medium', NFT_VISUAL.text) : '',
-          )}
-        >
-          {label}
+      <img
+        alt=""
+        className="size-[22px] shrink-0 rounded-full"
+        src={nftChainIcon(chain)}
+      />
+      <span className="min-w-0 flex-1 truncate">
+        {t(nftChainLabelKey(chain))}
+      </span>
+      {share !== null && (
+        <span className="shrink-0 font-mono text-xs font-medium tabular-nums">
+          {formatNftShare(share)}
         </span>
-        <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
-          {share !== null ? (
-            formatNftShare(share)
-          ) : waiting ? (
-            <Shimmer className="h-3 w-9" delayIndex={index} />
-          ) : (
-            NFT_NO_VALUE
-          )}
-        </span>
-      </div>
-
-      <div className="mt-1.5">
-        {share === null && waiting ? (
-          <Shimmer className="h-1.5 w-full rounded-full" delayIndex={index} />
-        ) : (
-          <NftShareBar
-            fraction={share ?? 0}
-            tone={selected ? 'accent' : 'muted'}
-          />
-        )}
-      </div>
+      )}
     </button>
   )
 }

@@ -5,7 +5,7 @@ group: traders
 parent: chart-panel
 order: 1
 eyebrow: For traders
-updated: 15 DEC 2026
+updated: 24 DEC 2026
 readTime: 6 min read
 ---
 
@@ -113,9 +113,10 @@ somewhere else in the app.
 
 ## Sticky and single-use tools
 
-By default a tool is **single-use**: draw once and you are back to select and
-pan. Hit the pin button for **sticky tools** and the tool stays armed, so you
+By default tools are **sticky**: the tool stays armed after each drawing, so you
 can lay down six levels without going back to the toolbar between each one.
+<kbd>Esc</kbd> drops it. Prefer to draw once and be back to select and pan? Turn
+the pin off at the bottom of the toolbar and tools become **single-use**.
 
 ## Magnet snapping
 
@@ -136,7 +137,7 @@ Fibonacci settings do not follow your trend lines.
 
 ## Clearing up
 
-The **Clear** menu offers three scopes: drawings, indicators, or both.
+The eraser in the toolbar offers three scopes: drawings, indicators, or both.
 
 Only **clear drawings** is undoable, so a mis-click costs you one
 <kbd>⌘Z</kbd>. Clearing indicators is not, and you will have to add them back by

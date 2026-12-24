@@ -200,7 +200,7 @@ function NewWindowButton() {
       <AppWindow className="size-3.5" />
       {t('titlebar.newWindow')}
       {newWindowShortcut ? (
-        <Kbd className="h-4 bg-transparent px-0 text-[10px] text-muted-foreground/70">
+        <Kbd className="h-4 bg-transparent px-0 text-[11px] text-muted-foreground">
           {newWindowShortcut}
         </Kbd>
       ) : null}

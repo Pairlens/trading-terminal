@@ -4,13 +4,14 @@ description: Every exchange connector in the Pairlens crypto trading terminal, 1
 group: builders
 order: 4
 eyebrow: For builders
-updated: 09 SEP 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
-**Trading rather than building?** The short version is that all 23 venues work
-in the desktop app and 15 of them work in a browser, and each asset class doc
-lists what its own venues support. This page is the developer's view.
+**Trading rather than building?** The short version is that all 22 trading venues
+work in the desktop app and 14 of them work in a browser, and each asset class doc
+lists what its own venues support. OpenSea, for NFTs, works in both. This page is
+the developer's view.
 
 Market connectors are plugins that stream data and route orders directly
 between your machine and the venue. Pairlens ships with connectors for major
@@ -62,8 +63,8 @@ floor, volume, supply and holders on every chain, and refuses the book, the
 tape, items, traits and history rather than returning empty ones, so a fresh
 install shows a real floor before anything is configured.
 
-All 23 venues work in the desktop app. In a browser, 15 of them do: Coinbase,
-Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
+All 22 trading venues work in the desktop app, and OpenSea with them. In a browser,
+14 of the 22 do: Coinbase, Gate, KuCoin, MEXC, Bitfinex, Kalshi, KuCoin Futures and Kraken Futures serve
 REST without CORS headers, so they require the desktop app and refuse cleanly
 with a typed error rather than presenting a dead chart. Binance, ByBit and
 OKX futures all reach a browser, so three of the five perpetual venues trade

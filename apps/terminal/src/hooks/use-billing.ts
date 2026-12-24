@@ -3,12 +3,12 @@
 import { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { INTELLIGENCE_PLANS } from '@pairlens/shared/billing-types'
 import type {
   CreditPackId,
   IntelligencePlanId,
 } from '@pairlens/shared/billing-types'
+import { toast } from '@/lib/messages'
 import { api, queryKeys } from '@/lib/api'
 import { hasAppServer } from '@/lib/auth-client'
 import { useOptimisticSession } from '@/lib/session'

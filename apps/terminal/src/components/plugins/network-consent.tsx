@@ -1,112 +1,75 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import { Globe } from 'lucide-react'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@pairlens/ui/components/ui/alert-dialog'
+import { AlertDialogAction } from '@pairlens/ui/components/ui/alert-dialog'
+
+import { PluginQuestion, QUESTION_ACTION } from './plugin-question'
+import { usePendingQuestion } from './use-pending-question'
 import type { ReactNode } from 'react'
+import type { PluginFace } from './plugin-question'
 
-type ConsentTarget = { name: string; hosts: Array<string> }
-
-type Pending = ConsentTarget & { resolve: (granted: boolean) => void }
+export type NetworkConsentTarget = PluginFace & {
+  name: string
+  hosts: Array<string>
+}
 
 /**
- * Shared "allow this plugin to reach external servers?" consent flow.
- * `requestNetworkConsent({ name, hosts })` returns a promise that resolves to the
- * user's decision; render `dialog` somewhere in the tree. On desktop the terminal
- * only permits network egress to hosts the user has explicitly allowed — this is
- * the "be upfront about what your terminal connects to" step. Approving persists a
+ * Shared "allow this plugin to reach external servers?" question.
+ * `requestNetworkConsent({ name, hosts })` resolves to the user's decision;
+ * render `dialog` somewhere in the tree. On desktop the terminal only permits
+ * network egress to hosts the user has explicitly allowed: this is the "be
+ * upfront about what your terminal connects to" step. Approving persists a
  * grant and reloads to apply the widened CSP (handled by the caller).
  */
 export function useNetworkConsent(): {
-  requestNetworkConsent: (target: ConsentTarget) => Promise<boolean>
+  requestNetworkConsent: (target: NetworkConsentTarget) => Promise<boolean>
   dialog: ReactNode
 } {
   const { t } = useTranslation()
-  const [pending, setPending] = useState<Pending | null>(null)
-  // Track the live pending consent so we can resolve it if the component
-  // unmounts mid-flow (otherwise the caller's `await` would hang forever).
-  const pendingRef = useRef<Pending | null>(null)
-  pendingRef.current = pending
-
-  const requestNetworkConsent = useCallback(
-    (target: ConsentTarget) =>
-      new Promise<boolean>((resolve) => {
-        // Supersede any earlier prompt so its awaiter doesn't hang.
-        pendingRef.current?.resolve(false)
-        setPending({ ...target, resolve })
-      }),
-    [],
-  )
-
-  const settle = useCallback((granted: boolean) => {
-    pendingRef.current?.resolve(granted)
-    pendingRef.current = null
-    setPending(null)
-  }, [])
-
-  useEffect(
-    () => () => {
-      // Unmounted with a decision outstanding → treat as declined.
-      pendingRef.current?.resolve(false)
-      pendingRef.current = null
-    },
-    [],
-  )
+  const { target, open, ask, settle } =
+    usePendingQuestion<NetworkConsentTarget>()
 
   const dialog = (
-    <AlertDialog
-      open={pending !== null}
-      onOpenChange={(open) => {
-        if (!open) settle(false)
-      }}
+    <PluginQuestion
+      open={open}
+      onRefuse={() => settle(false)}
+      face={target ?? undefined}
+      title={t('pluginStore.network.title', { name: target?.name ?? '' })}
+      description={t('pluginStore.network.description')}
+      refuse={t('pluginStore.network.deny')}
+      action={
+        <AlertDialogAction
+          className={QUESTION_ACTION}
+          onClick={() => settle(true)}
+        >
+          {t('pluginStore.network.allow')}
+        </AlertDialogAction>
+      }
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
-            <Globe className="size-5 text-sky-500" />
-            {t('pluginStore.network.title', { name: pending?.name ?? '' })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {t('pluginStore.network.description')}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <div className="space-y-3 text-sm">
-          <p className="text-muted-foreground">
-            {t('pluginStore.network.hostsIntro')}
-          </p>
-          <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border bg-muted/40 p-3 font-mono text-xs">
-            {pending?.hosts.map((host) => (
-              <li key={host} className="break-all">
-                {host}
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground">
-            {t('pluginStore.network.reloadNote')}
-          </p>
-        </div>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => settle(false)}>
-            {t('pluginStore.network.deny')}
-          </AlertDialogCancel>
-          <AlertDialogAction onClick={() => settle(true)}>
-            {t('pluginStore.network.allow')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      <p className="mt-5 text-sm text-muted-foreground">
+        {t('pluginStore.network.hostsIntro')}
+      </p>
+      <ul className="mt-2 grid max-h-44 gap-2 overflow-y-auto rounded-xl bg-well px-4 py-3.5 font-mono text-sm font-medium">
+        {target?.hosts.map((host) => (
+          <li
+            key={host}
+            className="grid grid-cols-[18px_minmax(0,1fr)] gap-2.5 break-all"
+          >
+            <Globe
+              className="mt-0.5 size-4 text-muted-foreground"
+              aria-hidden
+            />
+            {host}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-muted-foreground">
+        {t('pluginStore.network.reloadNote')}
+      </p>
+    </PluginQuestion>
   )
 
-  return { requestNetworkConsent, dialog }
+  return { requestNetworkConsent: ask, dialog }
 }

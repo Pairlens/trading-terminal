@@ -2,18 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, House, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 
-import { Button } from '@pairlens/ui/components/ui/button'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@pairlens/ui/components/ui/empty'
 import type { ErrorComponentProps } from '@tanstack/react-router'
+import { MessageAction, MessageCard } from '@/components/chrome/page-message'
 
 /**
  * The last stop for a render error anywhere in the app.
@@ -31,54 +23,42 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   const message = error instanceof Error ? error.message : String(error)
 
   return (
-    <div className="flex h-full min-h-0 items-center justify-center overflow-y-auto p-6">
-      <Empty className="max-w-lg">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <AlertTriangle className="size-5" />
-          </EmptyMedia>
-          <EmptyTitle>{t('routes.crash.title')}</EmptyTitle>
-          <EmptyDescription>{t('routes.crash.description')}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button variant="outline" className="gap-2" onClick={reset}>
-              <RefreshCw className="size-4" />
-              {t('common.retry')}
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
-              onClick={() => window.location.reload()}
+    <div className="flex min-h-svh items-center justify-center p-6">
+      <MessageCard
+        title={t('routes.crash.title')}
+        body={t('routes.crash.description')}
+        more={
+          <>
+            <button
+              type="button"
+              aria-expanded={showDetails}
+              className="mt-5 cursor-pointer text-[13px] font-medium underline decoration-current/40 underline-offset-4 hover:decoration-current"
+              onClick={() => setShowDetails((prev) => !prev)}
             >
-              <RefreshCw className="size-4" />
-              {t('routes.crash.reload')}
-            </Button>
-            <Button
-              className="gap-2"
-              onClick={() => window.location.assign('/')}
-            >
-              <House className="size-4" />
-              {t('routes.goHome')}
-            </Button>
-          </div>
-          <button
-            type="button"
-            className="mt-4 cursor-pointer text-xs text-muted-foreground underline-offset-2 hover:underline"
-            onClick={() => setShowDetails((prev) => !prev)}
-          >
-            {t('routes.crash.details')}
-          </button>
-          {showDetails && (
-            <pre className="mt-2 max-h-56 w-full overflow-auto rounded-md border border-border bg-muted/40 p-3 text-left text-[11px] leading-relaxed whitespace-pre-wrap text-muted-foreground">
-              {message}
-              {error instanceof Error && error.stack
-                ? `\n\n${error.stack}`
-                : ''}
-            </pre>
-          )}
-        </EmptyContent>
-      </Empty>
+              {t('routes.crash.details')}
+            </button>
+            {showDetails && (
+              <pre className="bg-solid-foreground/8 mt-3 max-h-56 w-full overflow-auto rounded-[12px] p-3 text-left font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap select-text">
+                {message}
+                {error instanceof Error && error.stack
+                  ? `\n\n${error.stack}`
+                  : ''}
+              </pre>
+            )}
+          </>
+        }
+      >
+        <MessageAction onClick={reset}>
+          <RefreshCw className="size-[18px]" aria-hidden />
+          {t('common.retry')}
+        </MessageAction>
+        <MessageAction quiet onClick={() => window.location.reload()}>
+          {t('routes.crash.reload')}
+        </MessageAction>
+        <MessageAction quiet onClick={() => window.location.assign('/')}>
+          {t('routes.goHome')}
+        </MessageAction>
+      </MessageCard>
     </div>
   )
 }

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { createContext, useCallback, useContext, useMemo } from 'react'
 
-import { useLayout } from './context'
+import { LayoutContext, useLayout } from './context'
+import { PANE_VIEW_SLOT } from './types'
 import {
   useOptionalWorkspaceVariables,
   useWorkspaceVarValue,
@@ -343,6 +344,27 @@ export function usePaneWallet(): ActiveWalletState | null {
   if (!paneCtx) return activeWallet
 
   return paneCtx.resolvedWallet
+}
+
+/**
+ * What this panel shows, for a panel with tabs of its own, kept on the panel
+ * itself: two lists of movers on one board can stand on two tabs. Undefined
+ * until somebody, or the board it came with, chose one.
+ */
+export function usePaneView(): [
+  view: string | undefined,
+  setView: (view: string) => void,
+] {
+  const ctx = useContext(PaneContext)
+  const layout = useContext(LayoutContext)?.layout
+  const pane = ctx && layout ? findPaneInstance(layout, ctx.paneId) : null
+  const view = pane?.overrides?.[PANE_VIEW_SLOT]
+  const setOverride = ctx?.setPaneOverride
+  const setView = useCallback(
+    (next: string) => setOverride?.(PANE_VIEW_SLOT, next),
+    [setOverride],
+  )
+  return [typeof view === 'string' ? view : undefined, setView]
 }
 
 /** Full pane context — only available inside PaneContextProvider. */

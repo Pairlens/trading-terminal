@@ -61,7 +61,7 @@ export const pairlensCoreManifest: PluginManifest = {
       },
       {
         id: 'data-log',
-        label: 'Data Log',
+        label: 'Data log',
         labelKey: 'panes.dataLog',
         descriptionKey: 'paneDescriptions.dataLog',
         icon: 'ScrollText',
@@ -72,7 +72,7 @@ export const pairlensCoreManifest: PluginManifest = {
       },
       {
         id: 'depth',
-        label: 'Market Depth',
+        label: 'Market depth',
         labelKey: 'panes.marketDepth',
         descriptionKey: 'paneDescriptions.marketDepth',
         icon: 'Layers',
@@ -83,7 +83,7 @@ export const pairlensCoreManifest: PluginManifest = {
       },
       {
         id: 'orderbook',
-        label: 'Order Book',
+        label: 'Order book',
         labelKey: 'panes.orderBook',
         descriptionKey: 'paneDescriptions.orderBook',
         icon: 'BookOpen',
@@ -116,7 +116,7 @@ export const pairlensCoreManifest: PluginManifest = {
       },
       {
         id: 'pair-info',
-        label: 'Pair Info',
+        label: 'Pair info',
         labelKey: 'panes.pairInfo',
         descriptionKey: 'paneDescriptions.pairInfo',
         icon: 'Info',
@@ -127,7 +127,7 @@ export const pairlensCoreManifest: PluginManifest = {
       },
       {
         id: 'venue-ladder',
-        label: 'Venue Ladder',
+        label: 'Venue ladder',
         labelKey: 'panes.venueLadder',
         descriptionKey: 'paneDescriptions.venueLadder',
         icon: 'ListOrdered',

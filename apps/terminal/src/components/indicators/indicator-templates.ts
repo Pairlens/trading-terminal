@@ -12,17 +12,7 @@
  * Strategy examples deliberately do not appear here: a strategy's home is the
  * Bots page, which creates the script and the paper deployment in one go.
  */
-import {
-  Activity,
-  BarChart3,
-  CalendarClock,
-  Layers,
-  TrendingUp,
-  Waves,
-} from 'lucide-react'
-
 import type { StarterTemplate } from '../starter-empty-state'
-import type { LucideIcon } from 'lucide-react'
 import type { ExampleScript } from '@/lib/python/examples'
 import { EXAMPLE_SCRIPTS } from '@/lib/python/examples'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
@@ -30,7 +20,6 @@ import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 /** Shelf order and dressing, keyed by the example's `name`. */
 type Dressing = {
   id: string
-  icon: LucideIcon
   /** i18n key for the one-line description under the title. */
   descriptionKey: string
   /** Short, technical, and safe to leave untranslated. */
@@ -40,37 +29,31 @@ type Dressing = {
 const DRESSING: Array<Dressing> = [
   {
     id: 'sma',
-    icon: TrendingUp,
     descriptionKey: 'indicatorsPage.templateSma',
     chips: ['ta.sma', 'overlay', 'input.int'],
   },
   {
     id: 'rsi',
-    icon: Activity,
     descriptionKey: 'indicatorsPage.templateRsi',
     chips: ['ta.rsi', 'sub-pane', 'alerts'],
   },
   {
     id: 'macd',
-    icon: BarChart3,
     descriptionKey: 'indicatorsPage.templateMacd',
     chips: ['ta.macd', 'histogram', 'per-bar color'],
   },
   {
     id: 'bollinger',
-    icon: Waves,
     descriptionKey: 'indicatorsPage.templateBollinger',
     chips: ['ta.bb', 'fill.between', 'two files'],
   },
   {
     id: 'supertrend',
-    icon: Layers,
     descriptionKey: 'indicatorsPage.templateSupertrend',
     chips: ['ta.supertrend', 'markers', 'plot()'],
   },
   {
     id: 'htf',
-    icon: CalendarClock,
     descriptionKey: 'indicatorsPage.templateHtf',
     chips: ['request.security', 'align()', 'background'],
   },
@@ -108,7 +91,6 @@ export function indicatorTemplates(
       id: dressing.id,
       title: example.name,
       description: t(dressing.descriptionKey),
-      icon: dressing.icon,
       chips: dressing.chips,
       example,
     })

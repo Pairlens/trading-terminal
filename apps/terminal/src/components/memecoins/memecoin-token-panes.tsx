@@ -31,21 +31,24 @@ import {
   PaneErrorBanner,
   Th,
 } from '@/components/panes/pane-primitives'
+import { SplitBar, TrackBar } from '@/components/panes/figures'
 import { SkeletonStatus } from '@/components/panes/pane-skeletons'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import {
   ChangeCell,
-  CurveBar,
-  FlowBar,
+  FlowRow,
+  STATS_LEAD,
   StatLine,
   formatAge,
   formatCount,
+  formatFlowCount,
   formatMcap,
 } from '@/components/memecoins/memecoin-pane-primitives'
 import { formatPrice } from '@/lib/format-price'
 import {
   FlowTableSkeleton,
   StatLinesSkeleton,
+  TokenStatsSkeleton,
 } from '@/components/memecoins/memecoin-skeletons'
 import { useLaunchpadToken } from '@/hooks/use-launchpad'
 import { usePanePair } from '@/lib/layout/pane-context'
@@ -169,34 +172,23 @@ const WINDOWS: ReadonlyArray<{ id: LaunchpadFlowWindow; labelKey: string }> = [
  *
  * Launchpad and organic score are absent from the list on purpose: both are
  * conditional on the answer (an EVM token has neither), so ghosting them would
- * promise two rows that then vanish. The five below are drawn unconditionally
+ * promise two rows that then vanish. The ones below are drawn unconditionally
  * by the real pane, so they are the honest shape to hold.
  */
 const STATS_SKELETON_KEYS: ReadonlyArray<string> = [
   'memecoins.stats.price',
-  'memecoins.stats.marketCap',
   'memecoins.stats.fdv',
   'memecoins.stats.liquidity',
   'memecoins.stats.volume24h',
   'memecoins.stats.holders',
   'memecoins.stats.age',
-  'memecoins.stats.curve',
 ]
 
-/** Market caps are wide, holder counts are not. */
-const STATS_VALUE_WIDTHS = [
-  'w-16',
-  'w-14',
-  'w-14',
-  'w-12',
-  'w-12',
-  'w-8',
-  'w-8',
-  'w-[74px]',
-]
+/** Prices are wide, holder counts are not. */
+const STATS_VALUE_WIDTHS = ['w-16', 'w-14', 'w-12', 'w-12', 'w-8', 'w-8']
 
 /**
- * The four moves, as chips across the top of the dossier. Every trenches
+ * The four moves, side by side under the number they move. Every trenches
  * terminal leads its token header with this row, and for a reason: the first
  * question about a memecoin is not what it is worth but which way it is
  * going, at the scale of the last five minutes and the last day at once.
@@ -206,33 +198,67 @@ function MoveChips({ token }: { token: LaunchpadToken }) {
   const windows = WINDOWS.filter((w) => token.flow[w.id])
   if (windows.length === 0) return null
   return (
-    <div className="mb-1.5 flex gap-1">
-      {windows.map((w) => {
-        const pct = token.flow[w.id]!.priceChangePercent
-        const tone =
-          pct === null
-            ? 'text-muted-foreground'
-            : pct > 0
-              ? 'text-up'
-              : pct < 0
-                ? 'text-down'
-                : 'text-muted-foreground'
-        return (
-          <div
-            key={w.id}
-            className="min-w-0 flex-1 rounded-md bg-muted/40 px-1.5 py-1 text-center"
-          >
-            <div className="font-mono text-[9.5px] uppercase tracking-[.12em] text-muted-foreground">
-              {t(w.labelKey)}
-            </div>
-            <div className={cn('font-mono text-[11.5px] tabular-nums', tone)}>
-              {pct === null
-                ? '·'
-                : `${pct > 0 ? '+' : ''}${Math.abs(pct) >= 100 ? Math.round(pct) : pct.toFixed(1)}%`}
-            </div>
+    <div className="mt-3 flex gap-1.5">
+      {windows.map((w) => (
+        <div
+          key={w.id}
+          className="min-w-0 flex-1 rounded-chip bg-well px-1.5 py-[7px] text-center"
+        >
+          <div className="text-xs leading-none text-muted-foreground">
+            {t(w.labelKey)}
           </div>
-        )
-      })}
+          <div className="mt-1.5 truncate font-mono text-[12.5px] leading-none font-medium tabular-nums">
+            <ChangeCell percent={token.flow[w.id]!.priceChangePercent} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * How far along its curve the token is, as a bar the width of the pane.
+ *
+ * A percentage the terminal worked out from the market cap, rather than one
+ * the venue published, wears a tilde: it is accurate to a fraction of a point
+ * in the middle of the curve and can drift a couple of points near the top,
+ * which is exactly where somebody decides whether to front-run a migration.
+ */
+function Curve({ token }: { token: LaunchpadToken }) {
+  const { t } = useTranslation()
+  if (token.graduatedAt || token.curveProgress === null) {
+    return (
+      <StatLine label={t('memecoins.stats.curve')}>
+        {token.graduatedAt ? (
+          t('memecoins.stats.graduated')
+        ) : (
+          <span
+            className="text-muted-foreground"
+            title={t('memecoins.curveUnknown')}
+          >
+            ·
+          </span>
+        )}
+      </StatLine>
+    )
+  }
+  const percent = Math.round(token.curveProgress * 100)
+  return (
+    <div className="mt-3 mb-1.5">
+      <div className="flex items-baseline justify-between gap-3 text-[13px]">
+        <span className="truncate text-muted-foreground">
+          {t('memecoins.stats.curve')}
+        </span>
+        <span className="font-mono text-[12.5px] font-medium tabular-nums">
+          {token.source === 'jupiter-gems' ? '' : '~'}
+          {percent}%
+        </span>
+      </div>
+      <TrackBar
+        percent={percent}
+        fill="bg-asset-memecoin"
+        className="mt-1.5 bg-well"
+      />
     </div>
   )
 }
@@ -245,23 +271,38 @@ export function MemeTokenStatsPane() {
       title={t('panes.memeTokenStats')}
       state={state}
       skeleton={
-        <StatLinesSkeleton
+        <TokenStatsSkeleton
           labels={STATS_SKELETON_KEYS.map((key) => t(key))}
           valueWidths={STATS_VALUE_WIDTHS}
         />
       }
     >
       {(token) => (
-        <>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <MoveChips token={token} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {token.marketCapUsd ? (
+            <>
+              <p
+                className={cn(
+                  STATS_LEAD,
+                  '-ml-[0.045em] truncate font-display leading-none font-semibold tracking-[-0.05em]',
+                )}
+              >
+                {formatMcap(token.marketCapUsd)}
+              </p>
+              <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+                {t('memecoins.stats.marketCap')}
+              </p>
+            </>
+          ) : (
+            <StatLine label={t('memecoins.stats.marketCap')}>·</StatLine>
+          )}
+          <MoveChips token={token} />
+          <Curve token={token} />
+          <div className="mt-1.5">
             <StatLine label={t('memecoins.stats.price')}>
               {token.priceUsd !== null && token.priceUsd > 0
                 ? formatPrice(token.priceUsd)
                 : '·'}
-            </StatLine>
-            <StatLine label={t('memecoins.stats.marketCap')}>
-              {formatMcap(token.marketCapUsd)}
             </StatLine>
             <StatLine label={t('memecoins.stats.fdv')}>
               {formatMcap(token.fdvUsd)}
@@ -283,25 +324,13 @@ export function MemeTokenStatsPane() {
                 {token.launchpad}
               </StatLine>
             ) : null}
-            <StatLine label={t('memecoins.stats.curve')}>
-              {token.graduatedAt ? (
-                <span className="text-up">
-                  {t('memecoins.stats.graduated')}
-                </span>
-              ) : (
-                <CurveBar
-                  progress={token.curveProgress}
-                  estimated={token.source !== 'jupiter-gems'}
-                />
-              )}
-            </StatLine>
             {token.organicScore !== null ? (
               <StatLine label={t('memecoins.stats.organicScore')}>
                 {Math.round(token.organicScore)}
               </StatLine>
             ) : null}
           </div>
-        </>
+        </div>
       )}
     </PaneFrame>
   )
@@ -326,7 +355,7 @@ export function MemeFlowPane() {
                 <Th>{t('memecoins.flow.window')}</Th>
                 <Th align="right">{t('memecoins.columns.change')}</Th>
                 <Th align="right">{t('memecoins.flow.volume')}</Th>
-                <Th align="right">{t('memecoins.columns.flow')}</Th>
+                <Th className="text-center">{t('memecoins.columns.flow')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -358,25 +387,36 @@ export function MemeFlowPane() {
                     <Th>{t('memecoins.flow.window')}</Th>
                     <Th align="right">{t('memecoins.columns.change')}</Th>
                     <Th align="right">{t('memecoins.flow.volume')}</Th>
-                    <Th align="right">{t('memecoins.columns.flow')}</Th>
+                    <Th className="text-center">
+                      {t('memecoins.columns.flow')}
+                    </Th>
                   </tr>
                 </thead>
                 <tbody>
                   {populated.map((w) => {
                     const flow = token.flow[w.id]!
                     return (
-                      <tr key={w.id} className="border-none">
-                        <td className="py-1 pr-3">{t(w.labelKey)}</td>
-                        <td className="py-1 pr-3 text-right">
+                      <FlowRow
+                        key={w.id}
+                        label={t(w.labelKey)}
+                        change={
                           <ChangeCell percent={flow.priceChangePercent} />
-                        </td>
-                        <td className="py-1 pr-3 text-right">
-                          {formatMcap(flow.volumeUsd)}
-                        </td>
-                        <td className="py-1 text-right">
-                          <FlowBar flow={flow} />
-                        </td>
-                      </tr>
+                        }
+                        volume={formatMcap(flow.volumeUsd)}
+                        buys={formatFlowCount(flow.buys)}
+                        sells={formatFlowCount(flow.sells)}
+                        bar={
+                          flow.buys + flow.sells > 0 ? (
+                            <SplitBar
+                              upPercent={
+                                (flow.buys / (flow.buys + flow.sells)) * 100
+                              }
+                            />
+                          ) : (
+                            <span className="block h-[5px] rounded-full bg-well" />
+                          )
+                        }
+                      />
                     )
                   })}
                 </tbody>
@@ -395,8 +435,9 @@ export function MemeFlowPane() {
  * One audit line, in three states rather than two.
  *
  * `null` is UNKNOWN and it renders as unknown. That distinction is the whole
- * point of the pane: a source that published no audit must never paint a green
- * check, because a green check here is read as permission to size up.
+ * point of the pane: a source that published no audit must never show a
+ * check, because a check here is read as permission to size up. Neither state is
+ * green or red: those two mean money made and lost.
  */
 function SafetyLine({
   label,
@@ -415,13 +456,13 @@ function SafetyLine({
       {safe === null ? (
         <span className="text-muted-foreground">{t('memecoins.unknown')}</span>
       ) : safe ? (
-        <span className="flex items-center gap-1 text-up">
-          <ShieldCheck className="size-3" />
+        <span className="flex items-center gap-1.5">
+          <ShieldCheck className="size-3.5 text-muted-foreground" />
           {safeText}
         </span>
       ) : (
-        <span className="flex items-center gap-1 text-down">
-          <ShieldAlert className="size-3" />
+        <span className="flex items-center gap-1.5 text-caution">
+          <ShieldAlert className="size-3.5" />
           {unsafeText}
         </span>
       )}
@@ -490,7 +531,7 @@ export function MemeSafetyPane() {
                     {t('memecoins.unknown')}
                   </span>
                 ) : (
-                  <span className={cn(concentrated && 'text-down')}>
+                  <span className={cn(concentrated && 'text-caution')}>
                     {(audit.topHoldersPercent * 100).toFixed(1)}%
                   </span>
                 )}

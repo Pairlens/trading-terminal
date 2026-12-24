@@ -467,9 +467,8 @@ const timeWindow: NotificationStepTypeDefinition = {
   ],
   validate: () => [],
   defaultData: () => ({ startHour: 9, endHour: 17 }),
-  evaluate: (data) => {
-    const now = new Date()
-    const hour = now.getUTCHours()
+  evaluate: (data, _payload, at = Date.now()) => {
+    const hour = new Date(at).getUTCHours()
     const start = Number(data.startHour)
     const end = Number(data.endHour)
     if (start <= end) {

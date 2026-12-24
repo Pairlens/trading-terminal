@@ -53,3 +53,23 @@ export function formatResolutionDate(when: string | number): string {
       date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
   })
 }
+
+/** "Dec 24, 06:00", in the reader's language, always on the 24 hour clock. */
+export function shortMoment(ts: number, language: string): string {
+  return new Intl.DateTimeFormat(language, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(ts)
+}
+
+/** "Dec 24". Days are counted in UTC, as the exchanges and the guards do. */
+export function shortDay(ts: number, language: string): string {
+  return new Intl.DateTimeFormat(language, {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(ts)
+}

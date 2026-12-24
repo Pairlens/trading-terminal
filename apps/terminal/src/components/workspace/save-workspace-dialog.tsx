@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Cloud, CloudOff, HardDrive, Save } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { Button } from '@pairlens/ui/components/ui/button'
 import {
@@ -23,11 +22,12 @@ import type {
   WorkspaceVariableDefinition,
 } from '@/lib/layout/types'
 import type { WorkspaceKind } from '@/lib/analytics-events'
+import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { workspaceParamsFromLayout } from '@/lib/layout/save-workspace'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { WorkspaceIconPicker } from '@/components/workspace/workspace-icon-picker'
-import { WorkspaceLayoutPreview } from '@/components/workspace-store/workspace-layout-preview'
+import { NamedDeskDrawing } from '@/components/workspace-store/desk-drawing'
 import { DEFAULT_WORKSPACE_ICON } from '@/components/workspace/workspace-icons'
 import { hasAppServer } from '@/lib/auth-client'
 import { useActivePair } from '@/lib/active-pair-context'
@@ -124,6 +124,7 @@ export function SaveWorkspaceDialog({
         defaultValue: '“{{name}}” saved to your workspaces.',
         name: trimmed,
       }),
+      ABOUT.workspaces,
     )
     void navigate({
       to: '/workspace/$workspaceId',
@@ -147,7 +148,7 @@ export function SaveWorkspaceDialog({
         </DialogHeader>
 
         <div className="grid gap-4 py-2">
-          <WorkspaceLayoutPreview layout={layout} detailed className="h-28" />
+          <NamedDeskDrawing layout={layout} className="h-[168px]" />
 
           <div className="grid gap-2">
             <Label htmlFor="save-ws-name">{t('common.name')}</Label>
@@ -180,7 +181,7 @@ export function SaveWorkspaceDialog({
 
           {/* Where it lands, said plainly — the difference between a device
               and an account is the whole point of naming something. */}
-          <div className="flex items-start gap-2 rounded-md bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">
+          <div className="flex items-start gap-2 rounded-md bg-well px-2.5 py-2 text-xs text-muted-foreground">
             {syncsToCloud ? (
               <>
                 <Cloud className="mt-px size-3.5 shrink-0 text-primary" />

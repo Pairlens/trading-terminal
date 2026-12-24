@@ -78,18 +78,18 @@ import { button } from '@pairlens/design-system/classes'
 
 - **After `@pairlens/ui`**, because it brings the default theme's new greys and the site's asset-class colours. Themes are written at runtime by `lib/theme/apply-theme.ts`, later than any stylesheet, so all 18 keep working.
 - **Every class sits in a layer.** A Tailwind utility on the same element always wins, the way it does over a shadcn component.
-- **The import alone changes what people see**: the greys and the seven asset-class colours. Add it with the first terminal step in [docs/migration.md](docs/migration.md), not before.
+- **Restyled primitives stay in `@pairlens/ui`** (menus, dialogs, tables, inputs). Its old class names point at the colours here, so `bg-muted` is the well.
 - For a class name on an element of your own, such as a Base UI trigger, use the functions in `/classes`: `className={button({ variant: 'second' })}`.
 
 ## The rules
 
-| Read                                   | Before you                                   |
-| -------------------------------------- | -------------------------------------------- |
-| [docs/look.md](docs/look.md)           | Pick a colour, a size or a corner            |
-| [docs/words.md](docs/words.md)         | Write a heading, a button or a sentence      |
-| [docs/motion.md](docs/motion.md)       | Move anything                                |
-| [docs/terminal.md](docs/terminal.md)   | Bring any of this into the terminal          |
-| [docs/migration.md](docs/migration.md) | Move a surface from the old look to this one |
+| Read                                   | Before you                                |
+| -------------------------------------- | ----------------------------------------- |
+| [docs/look.md](docs/look.md)           | Pick a colour, a size or a corner         |
+| [docs/words.md](docs/words.md)         | Write a heading, a button or a sentence   |
+| [docs/motion.md](docs/motion.md)       | Move anything                             |
+| [docs/terminal.md](docs/terminal.md)   | Bring any of this into the terminal       |
+| [docs/migration.md](docs/migration.md) | Move something still in the old look over |
 
 What a component is for, and what it is not for, is written on the component itself in `src/react/`.
 

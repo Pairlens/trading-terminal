@@ -273,6 +273,8 @@ export async function fetchPolymarketUpDownSeries(
  * `UpbitPatchable` in the spot bridge). Type position only.
  */
 declare class PolymarketPatchable {
+  constructor(config: Record<string, unknown>)
+  options: Record<string, unknown>
   clobPublicGetPricesHistory(params?: Record<string, unknown>): Promise<unknown>
   request(
     path: string,
@@ -302,17 +304,95 @@ export function toDataApiHistoryQuery(
   }
 }
 
+const DAY_S = 86_400
+
+/** The widest `start` to `end` the venue answers; wider is a 400. */
+const HISTORY_WINDOW_S = 15 * DAY_S
+
+/**
+ * The requests that cover a window wider than the venue allows in one.
+ *
+ * Daily bars go out as one: `interval=max` returns a market's whole life at a
+ * point a day (509 points on a market from July 2025), where 200 days in
+ * windows would be fourteen requests. Everything finer is cut into 15-day
+ * windows, newest last, so the points stay in order.
+ */
+export function historyRequests(
+  params: Record<string, unknown>,
+): Array<Record<string, unknown>> {
+  const query = toDataApiHistoryQuery(params)
+  const start = Number(query['start'])
+  const end = Number(query['end'])
+  if (!(end - start > HISTORY_WINDOW_S)) return [query]
+  if (Number(query['bucket_seconds']) >= DAY_S) {
+    const { start: _start, end: _end, ...rest } = query
+    return [{ ...rest, interval: 'max' }]
+  }
+  const pages: Array<Record<string, unknown>> = []
+  for (let to = end; to > start; to -= HISTORY_WINDOW_S) {
+    pages.unshift({
+      ...query,
+      start: Math.max(start, to - HISTORY_WINDOW_S),
+      end: to,
+    })
+  }
+  return pages
+}
+
+export type PricePoint = { t: number; p: number }
+
 /** The v2 answer, as the `{history: [{t, p}]}` ccxt's bucketing reads. */
 export function fromDataApiHistory(response: unknown): {
-  history: Array<{ t: unknown; p: unknown }>
+  history: Array<PricePoint>
 } {
   const data = (response as { data?: unknown } | null | undefined)?.data
   const points = Array.isArray(data)
     ? (data as Array<{ timestamp?: unknown; price?: unknown }>)
     : []
   return {
-    history: points.map((point) => ({ t: point.timestamp, p: point.price })),
+    history: points
+      .map((point) => ({ t: Number(point.timestamp), p: Number(point.price) }))
+      .filter((point) => Number.isFinite(point.t) && Number.isFinite(point.p)),
   }
+}
+
+/**
+ * One point for every bar of the window, the last price standing in for the
+ * bars that have none.
+ *
+ * The venue records a price only when it CHANGES. Measured 2026-12-24: an
+ * outcome of a 2028 nominee market had not moved for 182 hours, its last point
+ * was exactly the middle of its live book, and any window since then came back
+ * empty. An empty answer reads as "this venue does not list it", so the
+ * terminal hid a book of 240 levels and the ticket behind that. Quiet is a
+ * flat line, not a missing market.
+ *
+ * `before` is the price that stood when the window opened, for a window with no
+ * point of its own. Without one, the bars ahead of the first point stay empty:
+ * that is either a market that did not exist yet or a page the chart asks for
+ * next.
+ */
+export function holdLastPrice(
+  points: ReadonlyArray<PricePoint>,
+  before: number | undefined,
+  { from, to, step }: { from: number; to: number; step: number },
+): Array<PricePoint> {
+  if (!(step > 0) || !(to >= from)) return [...points]
+  const held: Array<PricePoint> = []
+  let price = before
+  let next = 0
+  for (let bar = Math.floor(from / step) * step; bar <= to; bar += step) {
+    const first = next
+    while (next < points.length && points[next].t < bar + step) {
+      held.push(points[next])
+      price = points[next].p
+      next += 1
+    }
+    if (next === first && price !== undefined) {
+      held.push({ t: Math.max(bar, from), p: price })
+    }
+  }
+  return [...held, ...points.slice(next)]
 }
 
 /** The oldest a gamma answer may be when it reaches a trader. */
@@ -337,12 +417,15 @@ const GAMMA_MAX_AGE_MS = 30_000
  * 2026-12-23), and it is the first call behind every Polymarket candle, so
  * every chart on the venue came up empty.
  *
- * Only the transport is replaced. The window ccxt works out carries over
- * unchanged, because the new route has the same 15-day cap on an explicit
- * window, and so does its client-side bucketing: the series ends on the latest
- * tick rather than on a bucket boundary, which is what fills the forming bar.
- * One page is always enough, since a page holds 10,000 points and we ask for
- * one point per bar.
+ * The new route has the same 15-day cap on an explicit window. ccxt answers it
+ * by shrinking the window, which left a daily chart with 15 bars and, while
+ * scrolling back, a hole between the oldest 15 days of a page and the bars
+ * already drawn. So its cap is lifted here and {@link historyRequests} covers
+ * the window it asked for. ccxt's client-side bucketing stays: the series ends
+ * on the latest tick rather than on a bucket boundary, which is what fills the
+ * forming bar. One page per request is always enough, since a page holds
+ * 10,000 points and we ask for one point per bar. It answers with changes only,
+ * so {@link holdLastPrice} draws the quiet bars.
  *
  * Harmless once ccxt moves to the new route itself: the method overridden here
  * is then never called, and this can be deleted.
@@ -351,6 +434,11 @@ export function patchPolymarket(
   Base: PolymarketPatchableCtor,
 ): PolymarketPatchableCtor {
   return class PatchedPolymarket extends Base {
+    constructor(config: Record<string, unknown>) {
+      super(config)
+      this.options['maxPricesHistoryWindow'] = Number.MAX_SAFE_INTEGER
+    }
+
     override request(
       path: string,
       api: Array<string>,
@@ -368,14 +456,35 @@ export function patchPolymarket(
     override async clobPublicGetPricesHistory(
       params: Record<string, unknown> = {},
     ): Promise<unknown> {
-      const response = await this.request(
-        'v2/prices-history',
-        ['data', 'public'],
-        'GET',
-        toDataApiHistoryQuery(params),
-        { cost: 1 },
-      )
-      return fromDataApiHistory(response)
+      const ask = async (query: Record<string, unknown>) =>
+        fromDataApiHistory(
+          await this.request(
+            'v2/prices-history',
+            ['data', 'public'],
+            'GET',
+            query,
+            { cost: 1 },
+          ),
+        ).history
+      const pages = await Promise.all(historyRequests(params).map(ask))
+      // `interval=max` ignores the window, so the window is applied here. The
+      // end is left open: the latest tick can be a second past the ask.
+      const from = Number(params['startTs'] ?? 0)
+      const to = Number(params['endTs'] ?? 0)
+      const step = Number(params['fidelity']) * 60
+      const points = pages
+        .flat()
+        .filter((point) => point.t >= from && point.t < to + DAY_S)
+      let before: number | undefined
+      if (points.length === 0) {
+        const life = await ask({
+          token_id: params['market'],
+          bucket_seconds: DAY_S,
+          interval: 'max',
+        })
+        before = life.filter((point) => point.t < from).at(-1)?.p
+      }
+      return { history: holdLastPrice(points, before, { from, to, step }) }
     }
   }
 }

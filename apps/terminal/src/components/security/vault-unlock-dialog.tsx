@@ -3,7 +3,7 @@
 'use client'
 
 import * as React from 'react'
-import { Fingerprint, LockKeyhole, ScanFace } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -11,15 +11,15 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
-import { Input } from '@pairlens/ui/components/ui/input'
 import { Label } from '@pairlens/ui/components/ui/label'
 import { Spinner } from '@pairlens/ui/components/ui/spinner'
 
+import { DoorButton } from './door-button'
 import { useBlockedSeconds } from './use-lock-attempts'
+import { SecretInput } from '@/components/chrome/secret-input'
+import { shake } from '@/lib/motion/travel'
 import { useVaultState } from '@/lib/security/vault/vault-session'
 import { VaultProtectorError } from '@/lib/security/vault/vault-errors'
 import { track } from '@/lib/analytics-events'
@@ -50,7 +50,11 @@ export function VaultUnlockDialog({
   const { t } = useTranslation()
   const vault = useVaultState()
   const [password, setPassword] = React.useState('')
-  const [busy, setBusy] = React.useState(false)
+  const [trying, setTrying] = React.useState<
+    'password' | 'passkey' | 'biometric' | null
+  >(null)
+  const busy = trying !== null
+  const popup = React.useRef<HTMLDivElement>(null)
   const [error, setError] = React.useState<string | null>(null)
   const blockedSeconds = useBlockedSeconds()
 
@@ -58,7 +62,7 @@ export function VaultUnlockDialog({
     if (!open) {
       setPassword('')
       setError(null)
-      setBusy(false)
+      setTrying(null)
     }
   }, [open])
 
@@ -94,7 +98,7 @@ export function VaultUnlockDialog({
 
   const run = async (kind: 'password' | 'passkey' | 'biometric') => {
     if (busy) return
-    setBusy(true)
+    setTrying(kind)
     setError(null)
     try {
       const { unlockVault } =
@@ -115,115 +119,113 @@ export function VaultUnlockDialog({
       onUnlocked?.()
     } catch (err) {
       setError(describe(err, kind))
+      shake(popup.current)
     } finally {
-      setBusy(false)
+      setTrying(null)
     }
   }
 
+  // Shown on what is enrolled, not on a platform check: the record is what
+  // knows whether there is a key to read, and a button offered without one is
+  // a prompt that cannot appear. Closed during a lockout for the same reason
+  // the password is: a penalty earned with wrong passwords must not be walked
+  // around.
+  const doors = [
+    vault.hasBiometric &&
+      (['biometric', 'security.vault.unlockWithBiometric'] as const),
+    vault.hasPasskey &&
+      (['passkey', 'security.vault.unlockWithPasskey'] as const),
+  ].filter((door) => door !== false)
+  const shut = busy || blockedSeconds > 0
+  const trouble =
+    blockedSeconds > 0
+      ? t('security.lock.tooManyAttempts', { seconds: blockedSeconds })
+      : error
+
   return (
     <Dialog open={open} onOpenChange={busy ? () => undefined : onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <div className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/20 ring-inset">
-            <LockKeyhole className="size-5" />
-          </div>
-          <DialogTitle className="pt-1">
+      <DialogContent className="block rounded-[24px] p-6 sm:max-w-[440px]">
+        <div ref={popup}>
+          <DialogTitle className="pr-8 text-[32px] leading-[0.95] font-bold tracking-[-0.055em]">
             {t('security.vault.unlockTitle')}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="mt-2.5 text-[15px] leading-snug">
             {t('security.vault.unlockSubtitle')}
           </DialogDescription>
-        </DialogHeader>
 
-        {vault.hasPasskey && (
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={busy || blockedSeconds > 0}
-            onClick={() => void run('passkey')}
-          >
-            <Fingerprint className="size-4" />
-            {t('security.vault.unlockWithPasskey')}
-          </Button>
-        )}
-
-        {/* Shown on `hasBiometric`, not on a platform check: the record is what
-            knows whether there is an OS key to read, and a button offered
-            without one is a prompt that cannot appear. Disabled during a
-            lockout for the same reason the passkey button is — a penalty
-            earned with wrong passwords must not be walked around. */}
-        {vault.hasBiometric && (
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={busy || blockedSeconds > 0}
-            onClick={() => void run('biometric')}
-          >
-            <ScanFace className="size-4" />
-            {t('security.vault.unlockWithBiometric')}
-          </Button>
-        )}
-
-        {vault.hasPassword && (
-          <form
-            className="space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault()
-              void run('password')
-            }}
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="pairlens-vault-unlock" className="sr-only">
-                {t('security.lock.passwordLabel')}
-              </Label>
-              <Input
-                autoFocus
-                id="pairlens-vault-unlock"
-                type="password"
-                autoComplete="current-password"
-                placeholder={t('security.lock.passwordLabel')}
-                value={password}
-                disabled={busy}
-                onChange={(event) => {
-                  setPassword(event.target.value)
-                  setError(null)
-                }}
-              />
+          {doors.length > 0 && (
+            <div className="mt-5 grid gap-2">
+              {doors.map(([kind, label]) => (
+                <DoorButton
+                  key={kind}
+                  reading={trying === kind}
+                  disabled={shut}
+                  onClick={() => void run(kind)}
+                >
+                  {t(label)}
+                </DoorButton>
+              ))}
             </div>
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={busy || !password || blockedSeconds > 0}
+          )}
+
+          {vault.hasPassword && (
+            <form
+              className="mt-5"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (!shut && password) void run('password')
+              }}
             >
-              {busy && <Spinner />}
-              {busy
-                ? t('security.vault.unlocking')
-                : t('security.vault.unlockWithPassword')}
-            </Button>
-          </form>
-        )}
+              <Label htmlFor="pairlens-vault-unlock">
+                {t(
+                  doors.length > 0
+                    ? 'security.lock.orPassword'
+                    : 'security.lock.passwordLabel',
+                )}
+              </Label>
+              <div className="mt-1.5 flex gap-2">
+                <div className="min-w-0 flex-1">
+                  <SecretInput
+                    autoFocus={doors.length === 0}
+                    id="pairlens-vault-unlock"
+                    aria-label={t('security.lock.passwordLabel')}
+                    autoComplete="current-password"
+                    value={password}
+                    disabled={busy}
+                    onChange={(event) => {
+                      setPassword(event.target.value)
+                      setError(null)
+                    }}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant={doors.length > 0 ? 'secondary' : 'default'}
+                  className="h-11 rounded-xl px-4 text-[15px]"
+                  disabled={shut || !password}
+                >
+                  {trying === 'password' && <Spinner />}
+                  {trying === 'password'
+                    ? t('security.vault.unlocking')
+                    : t('security.vault.unlockWithPassword')}
+                </Button>
+              </div>
+            </form>
+          )}
 
-        {blockedSeconds > 0 && (
-          <p className="text-destructive text-xs">
-            {t('security.lock.tooManyAttempts', { seconds: blockedSeconds })}
+          {trouble && (
+            <p
+              role="status"
+              className="mt-3 flex items-start gap-1.5 text-[13.5px] font-medium text-destructive"
+            >
+              <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              {trouble}
+            </p>
+          )}
+          <p className="mt-4 text-[13px] leading-snug text-muted-foreground">
+            {t('settings.security.vaultSharedBackoff')}
           </p>
-        )}
-        {error && blockedSeconds === 0 && (
-          <p className="text-destructive text-xs">{error}</p>
-        )}
-        <p className="text-xs text-muted-foreground">
-          {t('settings.security.vaultSharedBackoff')}
-        </p>
-
-        <DialogFooter>
-          <Button
-            variant="ghost"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
-          >
-            {t('common.cancel')}
-          </Button>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   )

@@ -12,13 +12,13 @@
  *
  * The floor is the one large number, because it is the only price on the board
  * that a buyer can act on without reading anything else. Everything after it is
- * a dense stat row rather than a grid of cards: seven facts, in the order they
- * change a decision. Listed share sits in there deliberately: 2% listed is a
+ * a plain list of facts, in the order they change a decision: beside the floor
+ * where the pane is wide, in two columns under it where it is not. Listed share sits in there deliberately: 2% listed is a
  * floor with conviction behind it, 30% listed is an exit queue, and the floor
  * alone cannot tell those apart.
  */
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck, Gem } from 'lucide-react'
+import { Gem } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 
@@ -30,11 +30,13 @@ import {
   NftErrorBanner,
   NftPaneFallback,
   NftThumbnail,
+  NftVerified,
   nftChainLabelKey,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
 import { NftLoadingHeader } from '@/components/nft/nft-board-skeletons'
 import { useNftPaneTarget } from '@/components/nft/nft-board-target'
+import { useNftFloor } from '@/hooks/use-nft-floor'
 import { useNftCollection } from '@/hooks/use-nft-market'
 import { useNftDirectoryEntry } from '@/stores/nft-directory-store'
 import {
@@ -42,6 +44,7 @@ import {
   formatNftCount,
   formatNftPrice,
   formatNftUsd,
+  formatNftUsdFull,
   listedRatio,
   shortenAddress,
 } from '@/lib/nft/format'
@@ -75,6 +78,7 @@ function NftCollectionHeaderInner({
   const { t } = useTranslation()
   const pinned = useNftDirectoryEntry(chain, contract)
   const { collection, ...status } = useNftCollection(chain, contract)
+  const floor = useNftFloor(collection)
 
   // The pin counts as something to draw. A header with the right name and no
   // numbers yet is the honest intermediate state; an empty pane is not.
@@ -101,119 +105,140 @@ function NftCollectionHeaderInner({
   const currency = collection?.priceCurrency ?? pinned?.priceCurrency
   const verified = collection?.verified ?? pinned?.verified ?? false
   const listed = listedRatio(collection?.listedCount, collection?.totalSupply)
-  // A rate, like `listed` right below it: both are fractions, so both reach a
+  const change = collection?.floorChange24h ?? floor.today
+  const changeText = formatNftChange(change)
+  // A rate, like `listed` right above it: both are fractions, so both reach a
   // percentage the same way.
   const royalty =
     collection?.royaltyRate != null ? collection.royaltyRate * 100 : null
 
   return (
-    <div className="flex h-full min-h-0 flex-col justify-between gap-2 py-0.5">
-      <div className="flex items-start gap-3">
-        <NftThumbnail className="size-10 rounded-lg" imageUrl={imageUrl} />
-
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto py-0.5">
+      <div className="flex items-center gap-3">
+        <NftThumbnail className="size-12 rounded-chip" imageUrl={imageUrl} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <h2
-              className="truncate text-base font-semibold leading-tight tracking-tight"
-              title={name}
-            >
+          <h2 className="flex items-center gap-1.5" title={name}>
+            <span className="truncate font-display text-[21px] leading-tight font-semibold tracking-[-0.035em]">
               {name}
-            </h2>
-            {verified && (
-              <BadgeCheck
-                aria-label={t('nftCollectionHeader.verified')}
-                className="size-3.5 shrink-0 text-primary"
-              />
-            )}
-          </div>
-          <div className="mt-1 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
-            <span>{t(nftChainLabelKey(chain))}</span>
-            <span title={contract}>{shortenAddress(contract)}</span>
-          </div>
-        </div>
-
-        <div className="shrink-0 text-right">
-          <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[.16em] text-muted-foreground">
-            {t('nftCollectionHeader.floor')}
-          </div>
-          <div className="mt-0.5 font-mono text-xl font-semibold leading-none tabular-nums">
-            {formatNftPrice(collection?.floorPrice, currency)}
-          </div>
-          <div className="mt-1 flex items-center justify-end gap-2 font-mono text-[10.5px] tabular-nums">
-            <NftChangeCell
-              fraction={collection?.floorChange24h}
-              text={formatNftChange(collection?.floorChange24h)}
-            />
-            <span className="text-muted-foreground">
-              {formatNftUsd(collection?.floorPriceUsd)}
             </span>
-          </div>
+            {verified && <NftVerified className="size-4 shrink-0" />}
+          </h2>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {t(nftChainLabelKey(chain))},{' '}
+            <span className="font-mono" title={contract}>
+              {shortenAddress(contract)}
+            </span>
+          </p>
         </div>
+        <Floor
+          change={change}
+          changeText={changeText}
+          className="hidden text-right @min-[520px]/pane:block"
+          currency={currency}
+          price={collection?.floorPrice}
+          usd={collection?.floorPriceUsd}
+        />
       </div>
 
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1.5">
-        <Stat
-          label={t('nftCollectionHeader.volume24h')}
-          value={formatNftPrice(collection?.volume24h, currency)}
-        />
-        <Stat
-          label={t('nftCollectionHeader.marketCap')}
-          value={
-            collection?.marketCapUsd != null
-              ? formatNftUsd(collection.marketCapUsd)
-              : formatNftPrice(collection?.marketCap, currency)
-          }
-        />
-        <Stat
-          label={t('nftCollectionHeader.supply')}
-          value={formatNftCount(collection?.totalSupply)}
-        />
-        <Stat
-          label={t('nftCollectionHeader.holders')}
-          value={formatNftCount(collection?.ownerCount)}
-        />
-        <Stat
-          label={t('nftCollectionHeader.listed')}
-          value={
-            listed === null
-              ? NFT_NO_VALUE
-              : t('nftCollectionHeader.listedValue', {
-                  percent: (listed * 100).toFixed(1),
-                  listed: formatNftCount(collection?.listedCount),
-                })
-          }
-        />
-        <Stat
-          label={t('nftCollectionHeader.topOffer')}
-          value={formatNftPrice(collection?.topOffer, currency)}
-        />
-        <Stat
-          label={t('nftCollectionHeader.royalty')}
-          value={royalty === null ? NFT_NO_VALUE : `${royalty.toFixed(2)}%`}
-        />
-      </div>
+      <Floor
+        change={change}
+        changeText={changeText}
+        className="@min-[520px]/pane:hidden"
+        currency={currency}
+        price={collection?.floorPrice}
+        usd={collection?.floorPriceUsd}
+      />
+
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 @min-[520px]/pane:flex @min-[520px]/pane:flex-wrap @min-[520px]/pane:gap-x-7">
+        <Stat label={t('nftCollectionHeader.topOffer')}>
+          {formatNftPrice(collection?.topOffer, currency)}
+        </Stat>
+        <Stat label={t('nftCollectionHeader.volume24h')}>
+          {formatNftPrice(collection?.volume24h, currency)}
+        </Stat>
+        <Stat label={t('nftCollectionHeader.marketCap')}>
+          {collection?.marketCapUsd != null
+            ? formatNftUsd(collection.marketCapUsd)
+            : formatNftPrice(collection?.marketCap, currency)}
+        </Stat>
+        <Stat label={t('nftCollectionHeader.supply')}>
+          {formatNftCount(collection?.totalSupply)}
+        </Stat>
+        <Stat label={t('nftCollectionHeader.holders')}>
+          {formatNftCount(collection?.ownerCount)}
+        </Stat>
+        {/* Not every provider counts what is for sale, and a dash under
+            "Listed" reads as nobody selling. */}
+        {listed !== null && (
+          <Stat label={t('nftCollectionHeader.listed')}>
+            {t('nftCollectionHeader.listedValue', {
+              percent: (listed * 100).toFixed(1),
+              listed: formatNftCount(collection?.listedCount),
+            })}
+          </Stat>
+        )}
+        <Stat label={t('nftCollectionHeader.royalty')}>
+          {royalty === null ? NFT_NO_VALUE : `${royalty.toFixed(2)}%`}
+        </Stat>
+      </dl>
 
       <NftErrorBanner phase={phase} status={status} />
     </div>
   )
 }
 
-/** One fact: its name above it, quiet, and the number in the board's voice. */
-function Stat({
-  label,
-  value,
+/** What the cheapest one costs, and how far that moved in a day. */
+function Floor({
+  price,
+  currency,
+  usd,
+  change,
+  changeText,
   className,
 }: {
-  label: string
-  value: string
+  price?: number
+  currency?: string
+  usd?: number
+  change?: number
+  changeText: string | null
   className?: string
 }) {
+  const { t } = useTranslation()
   return (
-    <div className={cn('min-w-0', className)}>
-      <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[.14em] text-muted-foreground">
-        {label}
-      </div>
-      <div className="mt-0.5 font-mono text-[12px] tabular-nums">{value}</div>
+    <div className={cn('shrink-0', className)}>
+      <p className="font-display text-[34px] leading-none font-semibold tracking-[-0.05em] tabular-nums">
+        {formatNftPrice(price)}{' '}
+        <span className="text-[17px] tracking-[-0.03em]">
+          {t('nftCollections.floorIn', { currency: currency ?? '' })}
+        </span>
+      </p>
+      <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+        {formatNftUsdFull(usd)}
+        {changeText !== null && (
+          <>
+            {', '}
+            <NftChangeCell fraction={change} text={changeText} />{' '}
+            {t('nftCollectionHeader.inADay')}
+          </>
+        )}
+      </p>
+    </div>
+  )
+}
+
+function Stat({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 truncate font-mono text-[13px] font-medium tabular-nums">
+        {children}
+      </dd>
     </div>
   )
 }

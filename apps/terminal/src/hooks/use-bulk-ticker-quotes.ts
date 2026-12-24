@@ -63,8 +63,12 @@ export function useBulkTickerSnapshots(): Array<BulkTickersResponse> {
   return data ?? EMPTY_SNAPSHOTS
 }
 
-/** Stable identity so `data ?? []` doesn't invalidate every memo downstream. */
-const EMPTY_SNAPSHOTS: Array<BulkTickersResponse> = []
+/**
+ * What a caller holds until the first answer. Exported so one can tell "not
+ * asked yet" from "nobody had a price"; its identity is stable, so
+ * `data ?? []` doesn't invalidate every memo downstream either.
+ */
+export const EMPTY_SNAPSHOTS: Array<BulkTickersResponse> = []
 
 /**
  * Live exchange quotes for every listed spot pair, keyed by canonical

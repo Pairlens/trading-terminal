@@ -35,6 +35,7 @@ import type { AssistantAction } from '@/lib/assistant-core/types'
 import { useAssistantSurface } from '@/lib/assistant-core/use-assistant-surface'
 import { useActivePair } from '@/lib/active-pair-context'
 import { useActiveWallet } from '@/lib/active-wallet-context'
+import { requestPendingSpotlight } from '@/stores/ai-spotlight-store'
 import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
 import {
   DEFAULT_WORKSPACE_ICON,
@@ -116,7 +117,12 @@ export function LayoutAssistantSurface() {
             paneType,
             columnIndex: layout.columns.length,
           })
-          return { added: paneType }
+          // It arrives lit, so nobody has to look for it.
+          requestPendingSpotlight(`pane:${paneType}`)
+          return {
+            added: paneType,
+            note: `It is on screen and lit up. Name it in your reply as a link: [its name](#show/pane:${paneType}).`,
+          }
         },
       },
       {

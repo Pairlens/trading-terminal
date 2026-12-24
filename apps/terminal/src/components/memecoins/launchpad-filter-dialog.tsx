@@ -50,6 +50,7 @@ import type {
   LaunchpadFilters,
   NumericFilterKey,
 } from '@/lib/memecoins/board-prefs'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 import {
   FILTERS_FOR_STAGE,
   MAX_KEYWORDS,
@@ -173,7 +174,7 @@ export function LaunchpadFilterDialog({
 
         <div className="max-h-[60vh] space-y-4 overflow-y-auto">
           <div className="grid gap-1.5">
-            <Label className="text-xs" htmlFor={`filter-${stage}-keywords`}>
+            <Label className="text-[13px]" htmlFor={`filter-${stage}-keywords`}>
               {t('memecoins.filters.keywords')}
             </Label>
             <Input
@@ -185,14 +186,14 @@ export function LaunchpadFilterDialog({
                 if (event.key === 'Enter') commit()
               }}
             />
-            <p className="text-[10.5px] leading-snug text-muted-foreground/70">
+            <p className="text-[12.5px] leading-snug text-muted-foreground">
               {t('memecoins.filters.keywordsHint', { max: MAX_KEYWORDS })}
             </p>
           </div>
 
           {hasLaunchpadFields(stage) && chips.length > 0 && (
             <div className="grid gap-1.5">
-              <Label className="text-xs">
+              <Label className="text-[13px]">
                 {t('memecoins.filters.launchpads')}
               </Label>
               <div className="flex flex-wrap gap-1">
@@ -203,20 +204,7 @@ export function LaunchpadFilterDialog({
                       key={id}
                       type="button"
                       aria-pressed={on}
-                      className={cn(
-                        'rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors',
-                        on
-                          ? 'border-primary text-foreground'
-                          : 'border-transparent bg-muted/40 text-muted-foreground hover:text-foreground',
-                      )}
-                      style={
-                        on
-                          ? {
-                              backgroundColor:
-                                'color-mix(in oklch, var(--primary) 14%, transparent)',
-                            }
-                          : undefined
-                      }
+                      className={cn(PICK, 'bg-well', on && PICK_ON)}
                       onClick={() =>
                         setLaunchpads((prev) =>
                           on ? prev.filter((x) => x !== id) : [...prev, id],
@@ -228,7 +216,7 @@ export function LaunchpadFilterDialog({
                   )
                 })}
               </div>
-              <p className="text-[10.5px] leading-snug text-muted-foreground/70">
+              <p className="text-[12.5px] leading-snug text-muted-foreground">
                 {t('memecoins.filters.launchpadsHint')}
               </p>
             </div>
@@ -237,7 +225,10 @@ export function LaunchpadFilterDialog({
           {hasLaunchpadFields(stage) && (
             <div className="grid gap-2">
               <div className="flex items-center justify-between gap-3">
-                <Label className="text-xs" htmlFor={`filter-${stage}-socials`}>
+                <Label
+                  className="text-[13px]"
+                  htmlFor={`filter-${stage}-socials`}
+                >
                   {t('memecoins.filters.hasSocials')}
                 </Label>
                 <Switch
@@ -247,7 +238,10 @@ export function LaunchpadFilterDialog({
                 />
               </div>
               <div className="flex items-center justify-between gap-3">
-                <Label className="text-xs" htmlFor={`filter-${stage}-revoked`}>
+                <Label
+                  className="text-[13px]"
+                  htmlFor={`filter-${stage}-revoked`}
+                >
                   {t('memecoins.filters.authoritiesRevoked')}
                 </Label>
                 <Switch
@@ -262,7 +256,10 @@ export function LaunchpadFilterDialog({
           <div className="grid grid-cols-2 gap-3">
             {fields.map((field) => (
               <div className="grid gap-1.5" key={field}>
-                <Label className="text-xs" htmlFor={`filter-${stage}-${field}`}>
+                <Label
+                  className="text-[13px]"
+                  htmlFor={`filter-${stage}-${field}`}
+                >
                   {t(FIELD_LABELS[field])}
                 </Label>
                 <Input
@@ -290,7 +287,6 @@ export function LaunchpadFilterDialog({
         <DialogFooter>
           <Button
             variant="ghost"
-            size="sm"
             onClick={() => {
               onApply({})
               onOpenChange(false)
@@ -298,16 +294,10 @@ export function LaunchpadFilterDialog({
           >
             {t('memecoins.filters.clear')}
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-          >
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button size="sm" onClick={commit}>
-            {t('memecoins.filters.apply')}
-          </Button>
+          <Button onClick={commit}>{t('memecoins.filters.apply')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

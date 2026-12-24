@@ -23,7 +23,7 @@
  *   - The only line is `PAGE_RULE`, horizontal, between two regions stacked
  *     inside one column.
  *   - A title row carries no rule under it. Six pixels of air is the seam.
- *   - The third surface step is a well (`bg-muted/40`, no border), and it is
+ *   - The third surface step is a well (`bg-well`, no border), and it is
  *     for inputs, tickets and quoted blocks — not for turning a list back
  *     into a stack of cards.
  */
@@ -38,11 +38,11 @@
 export const PAGE_FRAME = 'flex min-h-0 flex-1 flex-col overflow-hidden'
 
 /**
- * The ground the columns float on. Inset 10px from three edges and none from
- * the top, so the columns hang off the bar above them exactly as a board's do.
+ * The ground the columns float on. Inset 10px on the right and at the
+ * bottom, so the columns hang off the bar and the rail exactly as a board's do.
  */
 export const PAGE_GROUND =
-  'flex min-h-0 flex-1 gap-2.5 overflow-hidden bg-background px-2.5 pb-2.5'
+  'flex min-h-0 flex-1 gap-2.5 overflow-hidden pr-2.5 pb-2.5'
 
 /**
  * One column. `min-w-0` is load-bearing: these hold names, tables and code,
@@ -50,7 +50,7 @@ export const PAGE_GROUND =
  * than its share.
  */
 export const PAGE_COLUMN =
-  'flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] bg-card p-3'
+  'flex h-full min-w-0 flex-col overflow-hidden rounded-board bg-card p-3'
 
 /**
  * The same column for content that has to reach its own edges — a scrolling
@@ -58,7 +58,7 @@ export const PAGE_COLUMN =
  * padding and hands it to whatever inside wants it.
  */
 export const PAGE_COLUMN_FLUSH =
-  'flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] bg-card'
+  'flex h-full min-w-0 flex-col overflow-hidden rounded-board bg-card'
 
 /**
  * A column's name. The pane header's own metrics minus the drag chrome, so a

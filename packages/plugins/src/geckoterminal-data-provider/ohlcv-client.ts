@@ -42,9 +42,12 @@ export async function fetchOhlcv(
   timeframe: string,
   limit: number,
   network = 'solana',
+  /** The exact pool, where the caller knows it: one request less, and candles
+   *  of the pool on screen rather than of the deepest one for its pair. */
+  poolAddress?: string,
 ): Promise<Array<Candle>> {
-  const pool = await resolvePool(pair, network)
-  if (!pool) return []
+  const address = poolAddress ?? (await resolvePool(pair, network))?.address
+  if (!address) return []
 
   const config = TIMEFRAME_CONFIG[timeframe]
   if (!config) return []
@@ -57,7 +60,7 @@ export async function fetchOhlcv(
 
   try {
     const res = await fetch(
-      `${API_BASE}/networks/${network}/pools/${pool.address}/ohlcv/${config.path}?aggregate=${config.aggregate}&limit=${fetchLimit}&currency=usd`,
+      `${API_BASE}/networks/${network}/pools/${address}/ohlcv/${config.path}?aggregate=${config.aggregate}&limit=${fetchLimit}&currency=usd`,
     )
     if (!res.ok) return []
 

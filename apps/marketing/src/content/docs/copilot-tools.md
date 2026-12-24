@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 18 DEC 2026
+updated: 24 DEC 2026
 readTime: 13 min read
 ---
 
@@ -13,8 +13,9 @@ The assistant's agentic loop runs in the terminal, not on a server. These are
 the tools it can call. Every one of them executes on your machine, against data
 your connectors already hold or your credentials can reach.
 
-Tool calls are visible in the chat as labelled chips, so you can always see what
-was read and in what order. A turn runs up to 28 steps before it stops.
+Tool calls are visible in the chat: one line says how many it used and opens into
+the list, so you can always see what was read and in what order. A turn runs up
+to 28 steps before it stops.
 
 Two rules govern which of the 113 are actually on the table for a given step, and
 both are re-read on every step rather than fixed when the turn started:
@@ -59,18 +60,17 @@ pure deterministic math. The model reads its output; it does not invent it.
 | -------------------- | --------------------------------------------------------------- |
 | `get_top_coins`      | Top coins by market cap with 1h, 24h, and 7d change             |
 | `get_news`           | Recent news with sentiment, filterable by ticker                |
-| `get_fear_greed`     | The Fear and Greed index, current and recent                    |
+| `get_fear_greed`     | The Fear & Greed index, current and recent                      |
 | `get_asset_overview` | Fundamentals for an asset: description, supply, category, links |
 | `get_trade_journal`  | Your own logged trades and the reasoning attached to them       |
 | `web_search`         | Live web search, through your configured search provider        |
 | `deep_research`      | A full sourced report on one instrument, rendered as a card     |
 
-`deep_research` is what used to be the Research panel, and the panel's
-rendering came with it. It searches the web, pulls 200 daily and 200 hourly bars
-plus signals, and writes a structured report with citations, which lands in the
-chat as a collapsible card that keeps the per-section presentation: verdict
-badge, sparkline with levels, trade-setup card, source cards. It takes tens of
-seconds and costs accordingly. See [research reports](/docs/research-reports).
+`deep_research` searches the web, pulls 200 daily and 200 hourly bars plus
+signals, and writes a structured report with citations. It lands in the chat as a
+card you can open: verdict, sparkline with levels, trade setup, sources. It takes
+tens of seconds and costs accordingly. See
+[research reports](/docs/research-reports).
 
 `web_search` needs an `ai:web-search` provider: Tavily or Exa, with your own
 key. Whatever it finds is attributed: an answer built on a
@@ -271,8 +271,7 @@ frame on its own, so a page change you did not make is always attributable.
 
 ## Scripts and bots
 
-Fifteen tools, the ones that used to belong to the builder rail on
-**Indicators & Strategies** and **Bots**.
+Fifteen tools for the **Indicators & Strategies** workbench and **Bots**.
 
 | Tool                                               | What it does                                                                  |
 | -------------------------------------------------- | ----------------------------------------------------------------------------- |

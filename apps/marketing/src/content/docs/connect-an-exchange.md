@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 1
 eyebrow: For traders
-updated: 23 DEC 2026
+updated: 24 DEC 2026
 readTime: 6 min read
 ---
 
@@ -40,25 +40,33 @@ flow.
 **Prediction market.** Kalshi with an API key, or Polymarket with an Ethereum
 wallet. See [prediction markets](/docs/prediction-markets).
 
-## The wizard
+## Connecting one
 
-Open **Accounts** in the left nav and hit **Connect Account**.
+Open **Accounts** in the left rail. With nothing connected yet the page offers
+the three kinds: exchange, wallet, broker. After that, **Connect Account** sits
+in the top bar.
 
 The first account on a device starts with a short **Before you trade** step:
 the country you trade from, then eight acknowledgments, with the full
 [Terms & Conditions](https://pairlens.finance/terms) linked beside them. It
 applies to every key, paper and data-only included, and it only happens once.
-Close it and nothing is saved; the wizard simply waits until you finish it.
+Close it and nothing is saved; connecting simply waits until you finish it.
+
+Connecting reads as one sentence that fills in as you answer: "Connect OKX with
+real funds". Click a word in it to change your mind.
 
 1. **Pick the venue.** Only venues with an installed connector appear. If yours
-   is missing, install its plugin first.
-2. **Choose a trading mode.** **Paper** points at the exchange's own practice
+   is missing, install its plugin first. In a browser, venues that need the
+   desktop app are marked as such.
+2. **Say whether you already have an account there.** If you do not, the link
+   takes you to the venue's signup, and you come back here with your key.
+3. **Choose paper or live.** **Paper** points at the exchange's own practice
    environment, where one exists, so no real funds are involved. **Live** is the
    real thing.
-3. **Enter credentials.** Usually a key and a secret. Some venues want a
+4. **Enter credentials.** Usually a key and a secret. Some venues want a
    passphrase or an extra field; the form asks for exactly what that venue
-   needs.
-4. **Name it.** Useful once you run several accounts on one exchange.
+   needs. Secrets are hidden as you type, and the eye beside the field shows them.
+5. **Name it.** Useful once you run several accounts on one exchange.
 
 ## Which permissions to grant
 
@@ -128,14 +136,21 @@ failing in a confusing way.
 ## Checking it worked
 
 Once a key is saved, your balances load and the order ticket unlocks for that
-venue. The credential row shows where the secret is stored. If the exchange
-rejects the key, its own error message is shown to you word for word rather than
-hidden behind something generic.
+venue. Every account becomes a tile on the Accounts page, as big as its share of
+the total, and paper accounts stay apart from that total. Click one to see what it
+holds, when its key was last used, and where the secret is kept.
+
+If the exchange rejects the key, its own error message is shown to you word for
+word rather than hidden behind something generic.
+
+OKX deletes keys that sit unused for 14 days, so its accounts carry a count of the
+days since you last used them.
 
 ## Removing a key
 
-Delete the credential row and it is erased from your keychain or vault. Because
-nothing was ever synced anywhere, there is nothing to revoke on our side.
+Open the account and press **Disconnect**. The key is erased from your keychain
+or vault. Because nothing was ever synced anywhere, there is nothing to revoke on
+our side.
 
 If you think a key may have been exposed, revoke it at the exchange itself. That
 is the only action that truly invalidates it.

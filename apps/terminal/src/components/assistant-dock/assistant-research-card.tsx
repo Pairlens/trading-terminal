@@ -11,7 +11,8 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronRight, FileSearch } from 'lucide-react'
+import { ChevronRight, FileSearch } from 'lucide-react'
+import { cn } from '@pairlens/ui'
 
 import type { ResearchSource } from '@/lib/research-brain'
 import { ResearchSectionRenderer } from '@/components/research/research-section-renderer'
@@ -58,34 +59,36 @@ export function AssistantResearchCard({
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className="ai-tile overflow-hidden rounded-[10px]">
+    <div className="assistant-tile overflow-hidden">
       <button
         type="button"
         onClick={() => setExpanded((value) => !value)}
-        className="hover:bg-[var(--ai-inset-strong)] flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs"
+        className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 py-2 pr-3.5 pl-2.5 text-left hover:bg-(--ai-tile-hover)"
         aria-expanded={expanded}
       >
-        {expanded ? (
-          <ChevronDown className="size-3 shrink-0" />
-        ) : (
-          <ChevronRight className="size-3 shrink-0" />
-        )}
-        <FileSearch
-          className="size-3.5 shrink-0"
-          style={{ color: 'var(--magic-1)' }}
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-chip bg-field-iris text-ink">
+          <FileSearch className="size-[18px]" />
+        </span>
+        <span className="grid min-w-0 flex-1">
+          <span className="truncate text-[14.5px] font-semibold">
+            {pair
+              ? t('assistantDock.researchCardTitle', { pair, market })
+              : t('assistantDock.researchCardTitleGeneric')}
+          </span>
+          <span className="text-muted-foreground text-[12.5px]">
+            {t('assistantDock.researchCardSources', { count: sources.length })}
+          </span>
+        </span>
+        <ChevronRight
+          className={cn(
+            'size-4 shrink-0 transition-transform duration-150',
+            expanded && 'rotate-90',
+          )}
         />
-        <span className="font-medium">
-          {pair
-            ? t('assistantDock.researchCardTitle', { pair, market })
-            : t('assistantDock.researchCardTitleGeneric')}
-        </span>
-        <span className="text-muted-foreground ml-auto shrink-0">
-          {t('assistantDock.researchCardSources', { count: sources.length })}
-        </span>
       </button>
 
       {expanded ? (
-        <div className="border-t border-[var(--ai-edge-soft)] px-3 py-2.5">
+        <div className="px-3.5 pt-1 pb-3.5">
           {/* The same structured renderers the research pane used: an
               executive summary, price action with sparklines, catalysts,
               trade setup, risk factors. A plain markdown dump would have

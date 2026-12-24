@@ -12,11 +12,8 @@
  * the pending question rather than sending it as a new turn, so ignoring the
  * buttons is a valid way to answer rather than a way to strand the run.
  */
-import { CircleHelp } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-
-import { cn } from '@pairlens/ui'
-import { Button } from '@pairlens/ui/components/ui/button'
 
 export type AssistantQuestionOption = {
   label: string
@@ -36,66 +33,48 @@ export function AssistantQuestionCard({
   onAnswer: (answer: string) => void
 }) {
   const { t } = useTranslation()
-  const answered = answer !== null
 
-  return (
-    <div
-      className={cn(
-        'rounded-xl px-3 py-2.5 text-xs',
-        answered ? 'ai-tile' : 'border border-[var(--ai-ring)]',
-      )}
-      style={
-        answered
-          ? undefined
-          : {
-              background:
-                'linear-gradient(180deg, color-mix(in oklch, var(--magic-1) 9%, transparent), transparent)',
-            }
-      }
-    >
-      <div className="flex items-start gap-1.5">
-        <CircleHelp
-          className="mt-px size-3.5 shrink-0"
-          style={{ color: answered ? undefined : 'var(--magic-1)' }}
-        />
-        <p className="min-w-0 flex-1 leading-normal">{question}</p>
-      </div>
-
-      {answered ? (
-        <p className="mt-1.5 pl-5 text-[11px] text-muted-foreground">
+  if (answer !== null)
+    return (
+      <div className="px-1.5">
+        <p className="text-[14.5px] leading-[1.42]">{question}</p>
+        <p className="mt-1.5 flex items-center gap-2 text-[14px] font-semibold">
+          <Check className="size-4 shrink-0" strokeWidth={2.25} />
           {t('assistant.youAnswered', { answer })}
         </p>
-      ) : (
-        <>
-          {options.length > 0 && (
-            <div className="mt-2 grid gap-1">
-              {options.map((option) => (
-                <Button
-                  key={option.label}
-                  variant="outline"
-                  size="sm"
-                  className="h-auto w-full justify-start whitespace-normal px-2 py-1.5 text-left text-[11px] font-normal"
-                  onClick={() => onAnswer(option.label)}
-                >
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="font-medium">{option.label}</span>
-                    {option.description && (
-                      <span className="text-muted-foreground">
-                        {option.description}
-                      </span>
-                    )}
-                  </span>
-                </Button>
-              ))}
-            </div>
-          )}
-          <p className="mt-1.5 text-[10.5px] text-muted-foreground">
-            {options.length > 0
-              ? t('assistant.questionHint')
-              : t('assistant.questionHintOpen')}
-          </p>
-        </>
+      </div>
+    )
+
+  return (
+    // Cream, like everything that waits for you.
+    <div className="rounded-[18px] bg-solid px-2.5 pt-3.5 pb-2.5 text-solid-foreground">
+      <p className="px-1.5 font-display text-[21px] leading-[1.12] font-semibold tracking-[-0.035em] text-balance">
+        {question}
+      </p>
+      {options.length > 0 && (
+        <div className="mt-3 grid gap-1">
+          {options.map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              className="grid min-h-[42px] cursor-pointer content-center rounded-[12px] bg-solid-foreground/8 px-3.5 py-2 text-left transition-colors hover:bg-solid-foreground/14"
+              onClick={() => onAnswer(option.label)}
+            >
+              <span className="text-[14px] font-semibold">{option.label}</span>
+              {option.description && (
+                <span className="text-[13px] leading-snug opacity-75">
+                  {option.description}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
       )}
+      <p className="px-1.5 pt-2.5 text-[12.5px] opacity-75">
+        {options.length > 0
+          ? t('assistant.questionHint')
+          : t('assistant.questionHintOpen')}
+      </p>
     </div>
   )
 }

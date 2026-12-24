@@ -208,7 +208,7 @@ const performanceChoice: MenuChoice = {
 const marqueeToggle: MenuToggle = {
   kind: 'toggle',
   id: 'toggle-recent-tickers-marquee',
-  text: () => t('menu.recentTickersMarquee', 'Recent Tickers Marquee'),
+  text: () => t('menu.recentTickersMarquee', 'Markets as Tabs'),
   get: () => marqueeSetting.get(),
   set: (value) => marqueeSetting.set(value),
   subscribe: (onChange) => marqueeSetting.subscribe(() => onChange()),

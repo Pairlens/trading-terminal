@@ -20,7 +20,10 @@ import {
   unregisterStepTypes as unregisterNotifStepTypes,
 } from '@pairlens/notification-engine/step-registry'
 import { CORE_NOTIFICATION_STEPS } from '@pairlens/notification-engine/core-steps'
-import { toast } from 'sonner'
+import { useNavigate } from '@tanstack/react-router'
+import { LogIn } from 'lucide-react'
+import type * as NotificationSteps from '@/components/notifications/notification-steps'
+import type * as WorkflowSteps from '@/components/workflows/workflow-steps'
 import type { ComponentType, LazyExoticComponent } from 'react'
 
 import type { PluginLifecycleListener } from '@pairlens/plugin-system'
@@ -34,6 +37,7 @@ import type {
   PluginUpdateInfo,
 } from '@/stores/plugin-updates-store'
 import type { PluginModule } from '@/lib/plugins/plugin-module-loader'
+import { ABOUT, toast } from '@/lib/messages'
 import { startInstrumentIndexFill } from '@/lib/instruments/ttl-fill'
 import { ensureLocalInstrumentIndex } from '@/lib/instruments/local-index'
 import { syncInstrumentsSnapshot } from '@/lib/instruments/snapshot-sync'
@@ -54,7 +58,10 @@ import {
 } from '@/lib/plugins/bootstrap-bundle'
 import { activatesBeforeReady } from '@/lib/plugins/boot-activation'
 import { isFamilyExcluded } from '@/lib/plugins/plugin-families'
-import { applyServerPins } from '@/lib/plugins/apply-pins'
+import {
+  applyServerPins,
+  restoreAnswerOrders,
+} from '@/lib/plugins/answer-order'
 import { buildActivationConfig } from '@/lib/plugins/official-config'
 import {
   PluginFullTrustRequiredError,
@@ -622,145 +629,63 @@ const FIRST_PARTY_COMPONENTS: Record<
 
 type AnyLazy = LazyExoticComponent<ComponentType<any>>
 
+const workflowStep = (
+  pick: (steps: typeof WorkflowSteps) => ComponentType<any>,
+): AnyLazy =>
+  lazyChunk(() =>
+    import('@/components/workflows/workflow-steps').then((m) => ({
+      default: pick(m),
+    })),
+  )
+
 const FIRST_PARTY_WORKFLOW_COMPONENTS: Record<
   string,
   Record<string, AnyLazy>
 > = {
   'pairlens-core': {
-    trigger: lazyChunk(() =>
-      import('@/components/workflows/steps/trigger-step').then((m) => ({
-        default: m.TriggerStep,
-      })),
-    ),
-    'market-order': lazyChunk(() =>
-      import('@/components/workflows/steps/market-order-step').then((m) => ({
-        default: m.MarketOrderStep,
-      })),
-    ),
-    'limit-order': lazyChunk(() =>
-      import('@/components/workflows/steps/limit-order-step').then((m) => ({
-        default: m.LimitOrderStep,
-      })),
-    ),
-    'take-profit': lazyChunk(() =>
-      import('@/components/workflows/steps/take-profit-step').then((m) => ({
-        default: m.TakeProfitStep,
-      })),
-    ),
-    'stop-loss': lazyChunk(() =>
-      import('@/components/workflows/steps/stop-loss-step').then((m) => ({
-        default: m.StopLossStep,
-      })),
-    ),
-    condition: lazyChunk(() =>
-      import('@/components/workflows/steps/condition-step').then((m) => ({
-        default: m.ConditionStep,
-      })),
-    ),
-    split: lazyChunk(() =>
-      import('@/components/workflows/steps/split-step').then((m) => ({
-        default: m.SplitStep,
-      })),
-    ),
-    wait: lazyChunk(() =>
-      import('@/components/workflows/steps/wait-step').then((m) => ({
-        default: m.WaitStep,
-      })),
-    ),
+    trigger: workflowStep((m) => m.TriggerStep),
+    'market-order': workflowStep((m) => m.MarketOrderStep),
+    'limit-order': workflowStep((m) => m.LimitOrderStep),
+    'take-profit': workflowStep((m) => m.TakeProfitStep),
+    'stop-loss': workflowStep((m) => m.StopLossStep),
+    condition: workflowStep((m) => m.ConditionStep),
+    split: workflowStep((m) => m.SplitStep),
+    wait: workflowStep((m) => m.WaitStep),
   },
 }
 
 // ── First-party notification step component maps ─────────────────────
 
+const notificationStep = (
+  pick: (steps: typeof NotificationSteps) => ComponentType<any>,
+): AnyLazy =>
+  lazyChunk(() =>
+    import('@/components/notifications/notification-steps').then((m) => ({
+      default: pick(m),
+    })),
+  )
+
+// A core step without an entry here is skipped by the registry in silence
+// (registerPluginSteps drops definitions with no component): it never reaches
+// the palette, and on the canvas it is an empty box.
 const FIRST_PARTY_NOTIFICATION_COMPONENTS: Record<
   string,
   Record<string, AnyLazy>
 > = {
   'pairlens-core': {
-    'price-alert': lazyChunk(() =>
-      import('@/components/notifications/steps/price-alert-step').then((m) => ({
-        default: m.PriceAlertStep,
-      })),
-    ),
-    'percent-move': lazyChunk(() =>
-      import('@/components/notifications/steps/percent-move-step').then(
-        (m) => ({
-          default: m.PercentMoveStep,
-        }),
-      ),
-    ),
-    'order-executed': lazyChunk(() =>
-      import('@/components/notifications/steps/order-executed-step').then(
-        (m) => ({
-          default: m.OrderExecutedStep,
-        }),
-      ),
-    ),
-    'signal-generated': lazyChunk(() =>
-      import('@/components/notifications/steps/signal-generated-step').then(
-        (m) => ({
-          default: m.SignalGeneratedStep,
-        }),
-      ),
-    ),
-    // Without an entry here the registry silently skips the core step
-    // (registerPluginSteps drops definitions with no component), so it never
-    // reaches the palette and its canvas node renders as an empty box.
-    'indicator-alert': lazyChunk(() =>
-      import('@/components/notifications/steps/indicator-alert-step').then(
-        (m) => ({
-          default: m.IndicatorAlertStep,
-        }),
-      ),
-    ),
-    'candle-close': lazyChunk(() =>
-      import('@/components/notifications/steps/candle-close-step').then(
-        (m) => ({
-          default: m.CandleCloseStep,
-        }),
-      ),
-    ),
-    'price-condition': lazyChunk(() =>
-      import('@/components/notifications/steps/price-condition-step').then(
-        (m) => ({
-          default: m.PriceConditionStep,
-        }),
-      ),
-    ),
-    'percent-change': lazyChunk(() =>
-      import('@/components/notifications/steps/percent-change-step').then(
-        (m) => ({
-          default: m.PercentChangeStep,
-        }),
-      ),
-    ),
-    'time-window': lazyChunk(() =>
-      import('@/components/notifications/steps/time-window-step').then((m) => ({
-        default: m.TimeWindowStep,
-      })),
-    ),
-    'local-toast': lazyChunk(() =>
-      import('@/components/notifications/steps/local-toast-step').then((m) => ({
-        default: m.LocalToastStep,
-      })),
-    ),
-    'os-notification': lazyChunk(() =>
-      import('@/components/notifications/steps/os-notification-step').then(
-        (m) => ({
-          default: m.OsNotificationStep,
-        }),
-      ),
-    ),
-    webhook: lazyChunk(() =>
-      import('@/components/notifications/steps/webhook-step').then((m) => ({
-        default: m.WebhookStep,
-      })),
-    ),
-    telegram: lazyChunk(() =>
-      import('@/components/notifications/steps/telegram-step').then((m) => ({
-        default: m.TelegramStep,
-      })),
-    ),
+    'price-alert': notificationStep((m) => m.PriceAlertStep),
+    'percent-move': notificationStep((m) => m.PercentMoveStep),
+    'order-executed': notificationStep((m) => m.OrderExecutedStep),
+    'signal-generated': notificationStep((m) => m.SignalGeneratedStep),
+    'indicator-alert': notificationStep((m) => m.IndicatorAlertStep),
+    'candle-close': notificationStep((m) => m.CandleCloseStep),
+    'price-condition': notificationStep((m) => m.PriceConditionStep),
+    'percent-change': notificationStep((m) => m.PercentChangeStep),
+    'time-window': notificationStep((m) => m.TimeWindowStep),
+    'local-toast': notificationStep((m) => m.LocalToastStep),
+    'os-notification': notificationStep((m) => m.OsNotificationStep),
+    webhook: notificationStep((m) => m.WebhookStep),
+    telegram: notificationStep((m) => m.TelegramStep),
   },
 }
 
@@ -790,6 +715,7 @@ export function PairlensProvider({
   children,
   enabled = true,
 }: PairlensProviderProps) {
+  const navigate = useNavigate()
   const [pluginStateVersion, setPluginStateVersion] = useState(0)
   const [pluginsReady, setPluginsReady] = useState(false)
   const notifyPluginStateChange = useCallback(
@@ -830,14 +756,21 @@ export function PairlensProvider({
   // the user out — surface a notice so they know to re-authenticate.
   useEffect(() => {
     const onExpired = () => {
-      toast.error(i18n.t('common.sessionExpired'), {
+      toast.error(i18n.t('common.sessionExpiredTitle'), {
         id: 'session-expired',
+        icon: LogIn,
+        description: i18n.t('common.sessionExpiredBody'),
+        needsYou: true,
+        action: {
+          label: i18n.t('nav.signIn'),
+          onClick: () => void navigate({ to: '/sign-in' }),
+        },
       })
     }
     window.addEventListener('pairlens:session-expired', onExpired)
     return () =>
       window.removeEventListener('pairlens:session-expired', onExpired)
-  }, [])
+  }, [navigate])
 
   // Update AccessProvider auth state and re-fetch entitlements on session
   // change, and again when billing announces a subscription change
@@ -896,12 +829,13 @@ export function PairlensProvider({
     // manager and callbacks are stable
   }, [session?.user?.id, pluginsReady])
 
-  // Hydrate capability pins on session change. Plugin init races the session
-  // fetch on cold load, so pins saved on the server would otherwise be
-  // silently skipped when the session resolves after init reads it.
+  // The account's choice of who answers what, on session change. Plugin init
+  // races the session fetch on cold load, so pins saved on the server would
+  // otherwise be silently skipped when the session resolves after init reads
+  // them. It waits for the plugins: a pin is checked against what is installed.
   useEffect(() => {
     const manager = managerRef.current
-    if (!manager) return
+    if (!manager || !pluginsReady) return
 
     if (session) {
       api
@@ -910,15 +844,14 @@ export function PairlensProvider({
           if (applyServerPins(manager, pins) > 0) notifyPluginStateChange()
         })
         .catch(() => {
-          // Offline or App Server unavailable — pins stay local-only
+          // Offline or App Server unavailable: this device's own orders stand
         })
     } else {
-      // Signed out — server pins no longer apply on this device
-      manager.clearAllPins()
+      restoreAnswerOrders(manager)
       notifyPluginStateChange()
     }
-    // re-run only when the signed-in user changes
-  }, [session?.user?.id])
+    // re-run only when the signed-in user changes or plugins are in
+  }, [session?.user?.id, pluginsReady])
 
   const getManager = useCallback(() => {
     if (!managerRef.current) {
@@ -926,6 +859,7 @@ export function PairlensProvider({
         timeframe: '15m',
         mode: 'paper',
       })
+      restoreAnswerOrders(managerRef.current)
     }
     return managerRef.current
   }, [])
@@ -1439,11 +1373,6 @@ export function PairlensProvider({
         enabled: boolean
         config: Record<string, unknown>
       }>
-      const emptyPins = [] as Array<{
-        capability: string
-        market: string
-        pluginId: string
-      }>
       const emptyEntitlements = {
         entitlements: [] as Array<{
           pluginId: string
@@ -1457,8 +1386,8 @@ export function PairlensProvider({
           : Promise.resolve(emptyStates)
       const pinsPromise =
         hasAppServer && isSignedIn
-          ? api.getPluginPins().catch(() => emptyPins)
-          : Promise.resolve(emptyPins)
+          ? api.getPluginPins().catch(() => null)
+          : Promise.resolve(null)
       const entitlementsPromise =
         hasAppServer && isSignedIn
           ? api.getEntitlements().catch(() => emptyEntitlements)
@@ -1583,7 +1512,10 @@ export function PairlensProvider({
       }
 
       // ── 6. Apply pins ─────────────────────────────────────────────
-      applyServerPins(manager, await pinsPromise)
+      // Nothing from the server is not the same as "no pins": only an answer
+      // may undo what this device keeps.
+      const pins = await pinsPromise
+      if (pins) applyServerPins(manager, pins)
 
       // ── 7. Wire AccessProvider ────────────────────────────────────
       const { entitlements } = await entitlementsPromise
@@ -1823,6 +1755,7 @@ function getAutoUpdateSettings(): PluginAutoUpdateSettings {
 
 function showRestartToast(count: number): void {
   toast.info(i18n.t('connection.pluginUpdatesReady', { count }), {
+    ...ABOUT.plugins,
     description: i18n.t('connection.pluginUpdatesDescription'),
     duration: Infinity,
     id: 'plugin-updates-staged',
@@ -1853,27 +1786,12 @@ async function runUpdateCheck(manager: PluginManager): Promise<void> {
   const loader = new PluginModuleLoader(registryUrl)
 
   const installed = manager.getInstalledPlugins()
-  const foundUpdates: Array<PluginUpdateInfo> = []
-
-  for (const plugin of installed) {
-    const update = await loader.checkForUpdate(
-      plugin.manifest.id,
-      plugin.manifest.version,
-    )
-    if (update) {
-      foundUpdates.push({
-        pluginId: plugin.manifest.id,
-        currentVersion: update.currentVersion,
-        latestVersion: update.latestVersion,
-        moduleUrl: update.moduleUrl,
-        moduleHash: update.moduleHash,
-        styleUrl: update.styleUrl,
-        styleHash: update.styleHash,
-        signature: update.signature,
-        publisherKeyId: update.publisherKeyId,
-      })
-    }
-  }
+  const foundUpdates: Array<PluginUpdateInfo> = await loader.checkForUpdates(
+    installed.map(({ manifest }) => ({
+      id: manifest.id,
+      version: manifest.version,
+    })),
+  )
 
   if (foundUpdates.length === 0) return
 

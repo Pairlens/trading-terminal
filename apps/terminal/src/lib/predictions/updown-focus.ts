@@ -26,17 +26,17 @@ import type { UpDownRow } from '@/lib/predictions/crypto-updown'
 export type SpotPoint = { ts: number; price: number }
 
 /**
- * The widest run-up the chart will draw, whatever the contract's own length.
+ * The longest window the chart draws minute by minute.
  *
- * A fifteen-minute window fits whole. A daily one does not: 1,440 minute bars
- * is a request nobody wants and a line whose last four minutes — the only part
- * that decides anything — are three pixels wide. Ninety minutes is the
- * compromise, and the axis says what it is showing rather than implying the
- * whole window.
+ * A fifteen-minute or an hourly contract fits whole. A daily one does not:
+ * 1,440 minute bars is a request nobody wants. So a long window is drawn whole
+ * in coarse bars while there is time left, and once it is inside this span the
+ * chart moves in on the end of it, which is the only part that still decides
+ * anything.
  */
 export const MAX_CHART_SPAN_MS = 90 * 60_000
 
-/** Minute bars asked for to seed the line. Covers `MAX_CHART_SPAN_MS`. */
+/** Bars asked for to seed the line, enough for either way of drawing it. */
 export const CHART_SEED_BARS = 120
 
 /**
@@ -117,19 +117,6 @@ export function payoutMultiple(price: number | undefined): number | undefined {
   return 1 / price
 }
 
-/**
- * How much of the window has run, 0..1.
- *
- * Clamped at both ends: a row whose open is in the future (the venue listed the
- * next window early) reads as not started rather than as negative progress.
- */
-export function windowProgress(row: UpDownRow, now: number): number {
-  const span = row.meta.closesMs - row.meta.opensMs
-  if (!(span > 0)) return 0
-  const elapsed = now - row.meta.opensMs
-  return Math.min(Math.max(elapsed / span, 0), 1)
-}
-
 /** Which side of the target the tape is on. `at` only on an exact match. */
 export function sideOfTarget(
   spot: number | undefined,
@@ -142,34 +129,72 @@ export function sideOfTarget(
 }
 
 /**
- * Minute candles into the seed line, clipped to the window the chart draws.
+ * Candles into the line the chart starts from, clipped to what it draws.
  *
- * Closes rather than opens: a close is where the tape actually was at the end
- * of that minute, and the last seeded point has to sit continuous with the
- * first live sample or the line steps by a bar's range at the join.
+ * Closes, each at the moment its bar ENDED, which is `barMs` after the
+ * candle's own timestamp: a close is where the tape was at the end of the bar,
+ * and the last seeded point has to sit continuous with the first live sample
+ * or the line steps at the join. The first bar brings its open along, so the
+ * line begins where the window does.
  */
 export function seedSeries(
   candles: ReadonlyArray<Candle> | undefined,
   fromMs: number,
   toMs: number,
+  barMs = 0,
 ): Array<SpotPoint> {
   if (!candles || candles.length === 0) return []
-  const out: Array<SpotPoint> = []
-  for (const candle of candles) {
-    if (candle.ts < fromMs || candle.ts > toMs) continue
-    if (!Number.isFinite(candle.close)) continue
-    out.push({ ts: candle.ts, price: candle.close })
+  const inside = candles
+    .filter((c) => c.ts >= fromMs && c.ts <= toMs && Number.isFinite(c.close))
+    .sort((a, b) => a.ts - b.ts)
+  const out = inside.map((c) => ({
+    ts: Math.min(c.ts + barMs, toMs),
+    price: c.close,
+  }))
+  const first = inside[0] as Candle | undefined
+  if (barMs > 0 && first && Number.isFinite(first.open)) {
+    out.unshift({ ts: first.ts, price: first.open })
   }
-  out.sort((a, b) => a.ts - b.ts)
   return out
 }
 
+/** What the chart spans, and the bars its line starts from. */
+export type ChartWindow = {
+  fromMs: number
+  toMs: number
+  seedTimeframe: '1m' | '15m'
+  /** The least time between two points. The tip still follows every sample. */
+  stepMs: number
+}
+
 /**
- * Where the chart's left edge sits: the window's own open, or
- * `MAX_CHART_SPAN_MS` back, whichever is later.
+ * The stretch of time the chart draws: always up to the close, never up to
+ * now. What is empty on the right is the time that is left.
  */
-export function chartStart(row: UpDownRow, now: number): number {
-  return Math.max(row.meta.opensMs, now - MAX_CHART_SPAN_MS)
+export function chartWindow(row: UpDownRow, now: number): ChartWindow {
+  const { opensMs, closesMs } = row.meta
+  const long = closesMs - opensMs > MAX_CHART_SPAN_MS
+  const ending = closesMs - now <= MAX_CHART_SPAN_MS
+  const fromMs = long && ending ? closesMs - MAX_CHART_SPAN_MS : opensMs
+  return {
+    fromMs,
+    toMs: closesMs,
+    seedTimeframe: long && !ending ? '15m' : '1m',
+    stepMs: Math.max(SAMPLE_MS, (closesMs - fromMs) / 1200),
+  }
+}
+
+/**
+ * Clock labels under the chart, evenly spread and on round minutes: five for
+ * an hour, four for a quarter of an hour.
+ */
+export function windowTicks(fromMs: number, toMs: number): Array<number> {
+  const span = toMs - fromMs
+  const parts = [4, 3, 5, 2].find((n) => (span / n) % 300_000 === 0) ?? 4
+  return Array.from(
+    { length: parts + 1 },
+    (_, i) => fromMs + (span * i) / parts,
+  )
 }
 
 /**
@@ -185,8 +210,10 @@ export function appendSample(
   series: ReadonlyArray<SpotPoint>,
   sample: SpotPoint,
   fromMs: number,
+  stepMs = 0,
 ): Array<SpotPoint> {
-  const last = series[series.length - 1]
+  const last = series[series.length - 1] as SpotPoint | undefined
+  const before = series[series.length - 2] as SpotPoint | undefined
   if (last && sample.ts <= last.ts) {
     if (last.price === sample.price) return series as Array<SpotPoint>
     // Same second, new price: replace rather than append, so the series stays
@@ -196,6 +223,9 @@ export function appendSample(
     return next
   }
   const next = series.filter((point) => point.ts >= fromMs)
+  // Closer together than the chart can show: the tip moves, the line does not
+  // gain a point. A day-long window would collect eighty thousand of them.
+  if (last && before && last.ts - before.ts < stepMs) next.pop()
   next.push(sample)
   return next
 }
@@ -209,8 +239,9 @@ export type SeriesBounds = { min: number; max: number }
  * the target line off the top of the box, which is the single most misleading
  * thing this chart could do — the distance to the target IS the subject, and a
  * chart that crops it out shows a price going up with nothing to go up
- * against. Padding is a share of the range, with a floor so a dead-flat minute
- * does not divide by zero and draw a line of infinite thickness.
+ * against. Padding is a share of the range, wide enough for the target's own
+ * label to stand on either side of its line, with a floor so a dead-flat
+ * minute does not divide by zero and draw a line of infinite thickness.
  */
 export function seriesBounds(
   points: ReadonlyArray<SpotPoint>,
@@ -230,7 +261,7 @@ export function seriesBounds(
   const span = max - min
   // A tenth of a basis point of the level, when the range is zero. Small
   // enough that the line reads as flat, non-zero so the projection is defined.
-  const pad = span > 0 ? span * 0.12 : Math.max(Math.abs(max) * 1e-5, 1e-8)
+  const pad = span > 0 ? span * 0.2 : Math.max(Math.abs(max) * 1e-5, 1e-8)
   return { min: min - pad, max: max + pad }
 }
 
@@ -260,6 +291,67 @@ export function seriesPath(
     d += `${index === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`
   }
   return d
+}
+
+/**
+ * The line with a point added wherever it crosses the target, so each side can
+ * be filled on its own without the two fills overlapping at the crossing.
+ */
+export function withCrossings(
+  points: ReadonlyArray<SpotPoint>,
+  reference: number,
+): Array<SpotPoint> {
+  const out: Array<SpotPoint> = []
+  for (const point of points) {
+    const last = out[out.length - 1] as SpotPoint | undefined
+    if (
+      last &&
+      (last.price - reference) * (point.price - reference) < 0 &&
+      point.ts > last.ts
+    ) {
+      const share = (reference - last.price) / (point.price - last.price)
+      out.push({
+        ts: last.ts + (point.ts - last.ts) * share,
+        price: reference,
+      })
+    }
+    out.push(point)
+  }
+  return out
+}
+
+/**
+ * The two shapes of the chart: what stood above the target and what hung below
+ * it, each closed on the target's own line. Empty when that side never was.
+ */
+export function targetShapes(
+  points: ReadonlyArray<SpotPoint>,
+  reference: number,
+  bounds: SeriesBounds,
+  fromMs: number,
+  toMs: number,
+  width: number,
+  height: number,
+): { above: string; below: string } {
+  if (points.length < 2 || !(toMs > fromMs)) return { above: '', below: '' }
+  const line = withCrossings(points, reference)
+  const base = priceToY(reference, bounds, height).toFixed(2)
+  const x = (ts: number) =>
+    (((ts - fromMs) / (toMs - fromMs)) * width).toFixed(2)
+  const shape = (side: (price: number) => number) => {
+    if (!line.some((point) => side(point.price) !== reference)) return ''
+    const edge = line
+      .map(
+        (point) =>
+          `L${x(point.ts)} ${priceToY(side(point.price), bounds, height).toFixed(2)}`,
+      )
+      .join('')
+    return `M${x(line[0].ts)} ${base}${edge}L${x(line[line.length - 1].ts)} ${base}Z`
+  }
+  return {
+    above: shape((price) => Math.max(price, reference)),
+    below: shape((price) => Math.min(price, reference)),
+  }
 }
 
 /** Where a price sits in the box, top-down. Clamped so a stale seed cannot escape. */
@@ -339,4 +431,22 @@ export function tapeFlow(prints: ReadonlyArray<FlowPrint>): TapeFlow {
 export function printBarFraction(usd: number, maxUsd: number): number {
   if (!(maxUsd > 0) || !Number.isFinite(usd) || usd <= 0) return 0.04
   return Math.min(Math.max(usd / maxUsd, 0.04), 1)
+}
+
+/**
+ * Decimals for a price on this card, from the size of the price itself: a gap
+ * is written with as many as the number it is the gap to.
+ */
+export function spotDecimals(level: number): number {
+  const size = Math.abs(level)
+  return size >= 100 ? 2 : size >= 1 ? 4 : 6
+}
+
+/** A price or a gap in digits alone. The pane already says it is dollars. */
+export function spotText(value: number, level = value): string {
+  const digits = spotDecimals(level)
+  return value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
 }

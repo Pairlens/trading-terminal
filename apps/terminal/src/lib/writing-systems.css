@@ -1,0 +1,93 @@
+/* Copyright (c) 2026 Juan Ignacio Molina Estrada */
+/* SPDX-License-Identifier: FSL-1.1-Apache-2.0 */
+/*
+ * What the look asks of a language it was not drawn in.
+ *
+ * Headings here are Space Grotesk, squeezed: negative tracking and lines that
+ * nearly touch. It has no Cyrillic, Thai or CJK. Those headings fall back to
+ * another face, and squeezed the same way its letters run into each other and
+ * its marks into the line above. So they keep the size and the weight and give
+ * up the squeeze. The design system does this for its own classes
+ * (`components/type.css`); this is the same rule for everything the terminal
+ * writes itself.
+ *
+ * Numbers keep their tracking, because digits are Space Grotesk in every
+ * language: `tabular-nums` on the element says it is one, or `--figures` next
+ * to the `letter-spacing` of a rule in a stylesheet. A tight `line-height` in a
+ * stylesheet is written `max(0.92, var(--line-tight, 0))`.
+ *
+ * `:lang()` reads `<html lang>`, which `lib/i18n.ts` sets. `fitTitle` knows the
+ * same numbers, because it sizes a title before anything is drawn.
+ *
+ * `!important` because a tracking utility sits on the element itself.
+ */
+body
+  :is(:lang(ru), :lang(uk), :lang(th), :lang(zh), :lang(ja), :lang(ko)):not(
+    .tabular-nums,
+    .tabular-nums *,
+    input
+  ) {
+  letter-spacing: var(--figures, normal) !important;
+}
+
+/* Only the lines that are set tight. A paragraph has the room already. */
+:root:is(
+  :lang(vi),
+  :lang(ru),
+  :lang(uk),
+  :lang(th),
+  :lang(zh),
+  :lang(ja),
+  :lang(ko)
+) {
+  --line-tight: 1.14;
+}
+body
+  :is(
+    :lang(vi),
+    :lang(ru),
+    :lang(uk),
+    :lang(th),
+    :lang(zh),
+    :lang(ja),
+    :lang(ko)
+  ):is([class*='leading-[0.'], [class*='leading-[1.0']):not(.tabular-nums) {
+  line-height: var(--line-tight) !important;
+}
+
+/* English inside another language, such as a plugin's own words, says so with
+   `lang="en"` and is set as drawn. */
+[lang='en'] {
+  --line-tight: 0;
+}
+
+/* Thai stacks its marks two high. */
+:root:lang(th) {
+  --line-tight: 1.26;
+}
+
+/* The word you can change inside a big sentence is a block around the text
+   (`components/chrome/ask-word.tsx`). These letters stand taller on the line
+   than Latin ones, so the block does too. */
+:root:is(:lang(zh), :lang(ja), :lang(ko)) {
+  --word-rise: 0.08em;
+  --word-tall: 1.18em;
+  --sentence-line: 1.32;
+}
+:root:lang(th) {
+  --word-rise: 0.12em;
+  --word-tall: 1.34em;
+  --sentence-line: 1.5;
+}
+
+/* Korean puts spaces between words and expects lines to break at them. */
+:root:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* Japanese does not, so a heading breaks in the middle of a word. Chrome can
+   find the phrases; elsewhere this does nothing. */
+:root:lang(ja) body :is(h1, h2, h3, .font-display) {
+  word-break: auto-phrase;
+}

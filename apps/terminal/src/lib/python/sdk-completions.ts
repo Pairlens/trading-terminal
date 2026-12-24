@@ -32,7 +32,7 @@ export const PAIRLENS_COMPLETIONS: Array<SdkCompletion> = [
     type: 'function',
     detail:
       '(title, pane="overlay", inputs=None, series=None, hlines=None, markers=None, fills=None, alerts=None, requests=None, packages=None, min_bars=None, precision=None, format=None)',
-    info: 'Declare a chart indicator and assign it to a top-level `meta`. `title` names it in the chart legend and picker; `pane` is "overlay" to draw on the price chart or "sub" for its own pane below. `inputs` are `input.*` specs that become the settings UI, `series` are `series.*` specs — one per key your `compute()` returns. `hlines` adds static reference levels, `markers` stamps signal shapes, `fills` shades between plots, `alerts` exposes conditions to the alert engine, and `requests` pulls extra candle series read back through `ctx.data(key)`. `packages` lists pip requirements to install before the script runs, `min_bars` the warm-up bars needed before anything is plotted, and `precision`/`format` control how values are rendered.',
+    info: 'Declare a chart indicator and assign it to a top-level `meta`. `title` names it in the chart legend and picker; `pane` is "overlay" to draw on the price chart or "sub" for its own pane below. `inputs` are `input.*` specs that become the settings UI, `series` are `series.*` specs: one per key your `compute()` returns. `hlines` adds static reference levels, `markers` stamps signal shapes, `fills` shades between plots, `alerts` exposes conditions to the alert engine, and `requests` pulls extra candle series read back through `ctx.data(key)`. `packages` lists pip requirements to install before the script runs, `min_bars` the warm-up bars needed before anything is plotted, and `precision`/`format` control how values are rendered.',
   },
   {
     label: 'strategy',
@@ -52,31 +52,31 @@ export const PAIRLENS_COMPLETIONS: Array<SdkCompletion> = [
     type: 'namespace',
     detail:
       'series.line | stepline | histogram | columns | area | circles | cross | background',
-    info: 'Builders for the `series=[...]` list — one entry per plotted output. The `key` of each spec must match a key of the dict your `compute()` returns.',
+    info: 'Builders for the `series=[...]` list: one entry per plotted output. The `key` of each spec must match a key of the dict your `compute()` returns.',
   },
   {
     label: 'marker',
     type: 'namespace',
     detail: 'marker.shape | buy | sell',
-    info: 'Builders for the `markers=[...]` list — signal stamps drawn on individual bars wherever the named `compute()` output is nonzero.',
+    info: 'Builders for the `markers=[...]` list: signal stamps drawn on individual bars wherever the named `compute()` output is nonzero.',
   },
   {
     label: 'fill',
     type: 'namespace',
     detail: 'fill.between | level',
-    info: 'Builders for the `fills=[...]` list — shaded regions between two plotted series, or between a series and a constant level.',
+    info: 'Builders for the `fills=[...]` list: shaded regions between two plotted series, or between a series and a constant level.',
   },
   {
     label: 'alert',
     type: 'namespace',
     detail: 'alert.condition',
-    info: 'Builders for the `alerts=[...]` list — conditions the terminal watches on closing bars and turns into notifications.',
+    info: 'Builders for the `alerts=[...]` list: conditions the terminal watches on closing bars and turns into notifications.',
   },
   {
     label: 'request',
     type: 'namespace',
     detail: 'request.security',
-    info: 'Builders for the `requests=[...]` list — extra candle series (another timeframe, pair or venue) that the host fetches and hands back through `ctx.data(key)`.',
+    info: 'Builders for the `requests=[...]` list: extra candle series (another timeframe, pair or venue) that the host fetches and hands back through `ctx.data(key)`.',
   },
   {
     label: 'color',
@@ -94,13 +94,13 @@ export const PAIRLENS_COMPLETIONS: Array<SdkCompletion> = [
     label: 'ta',
     type: 'namespace',
     detail: 'from pairlens.ta import ema, rsi, crossover',
-    info: 'The Pairlens technical-analysis standard library. Every function takes 1-D float64 arrays (the OHLCV arrays hanging off `ctx`) and returns an array of the same length, NaN-padded over the warm-up period so results map 1:1 onto chart bars. A leading NaN run is skipped rather than propagated, so `sma(ema(close, 50), 10)` warms up once and then produces values — but interior NaN holes are never interpolated, so run `fill_forward` or `nz` first if a source may have them. Degenerate arguments never raise: a non-positive or oversized `length`, an empty series or an all-NaN source all give back an all-NaN array of the right length. Boolean helpers (`crossover`, `cross`, `rising`, `falling`) return 0.0/1.0 floats, and 0.0 rather than NaN during warm-up.',
+    info: 'The Pairlens technical-analysis standard library. Every function takes 1-D float64 arrays (the OHLCV arrays hanging off `ctx`) and returns an array of the same length, NaN-padded over the warm-up period so results map 1:1 onto chart bars. A leading NaN run is skipped rather than propagated, so `sma(ema(close, 50), 10)` warms up once and then produces values: but interior NaN holes are never interpolated, so run `fill_forward` or `nz` first if a source may have them. Degenerate arguments never raise: a non-positive or oversized `length`, an empty series or an all-NaN source all give back an all-NaN array of the right length. Boolean helpers (`crossover`, `cross`, `rising`, `falling`) return 0.0/1.0 floats, and 0.0 rather than NaN during warm-up.',
   },
   {
     label: 'hline',
     type: 'function',
     detail: '(value, color=None, label=None)',
-    info: 'A static horizontal reference level for the `hlines=[...]` list — the 70/30 lines on an RSI, a zero line on a histogram. `value` is the price or oscillator level, `label` the text shown on the axis.',
+    info: 'A static horizontal reference level for the `hlines=[...]` list: the 70/30 lines on an RSI, a zero line on a histogram. `value` is the price or oscillator level, `label` the text shown on the axis.',
   },
   {
     label: 'plot',
@@ -142,7 +142,7 @@ export const PAIRLENS_COMPLETIONS: Array<SdkCompletion> = [
     label: 'PairlensScriptError',
     type: 'class',
     detail: 'PairlensScriptError(message)',
-    info: 'Raised for indicator-script contract violations — a missing `meta`, a `compute()` that returns the wrong shape, a `ctx.data(key)` that was never requested. Raise it yourself to fail a script with a message the console shows verbatim.',
+    info: 'Raised for indicator-script contract violations: a missing `meta`, a `compute()` that returns the wrong shape, a `ctx.data(key)` that was never requested. Raise it yourself to fail a script with a message the console shows verbatim.',
   },
 ]
 
@@ -153,13 +153,13 @@ const INPUT_COMPLETIONS: Array<SdkCompletion> = [
     label: 'int',
     type: 'function',
     detail: '(key, default=0, min=None, max=None, step=None, label=None)',
-    info: 'A whole-number setting — lengths, lookbacks, smoothing periods. `key` is how you read it back (`ctx.params.<key>`), `min`/`max` clamp the control and `step` sets the increment. `label` overrides the humanized key in the settings panel.',
+    info: 'A whole-number setting: lengths, lookbacks, smoothing periods. `key` is how you read it back (`ctx.params.<key>`), `min`/`max` clamp the control and `step` sets the increment. `label` overrides the humanized key in the settings panel.',
   },
   {
     label: 'float',
     type: 'function',
     detail: '(key, default=0.0, min=None, max=None, step=None, label=None)',
-    info: 'A decimal setting — multipliers, thresholds, percentages. Same arguments as `input.int`; use `step` to make the control move in sensible increments (0.1, 0.25).',
+    info: 'A decimal setting: multipliers, thresholds, percentages. Same arguments as `input.int`; use `step` to make the control move in sensible increments (0.1, 0.25).',
   },
   {
     label: 'bool',
@@ -177,7 +177,7 @@ const INPUT_COMPLETIONS: Array<SdkCompletion> = [
     label: 'source',
     type: 'function',
     detail: '(key, default="close", label=None)',
-    info: 'A price-source picker (close, open, high, low, hl2, hlc3, ohlc4). The chart resolves the choice for you and hands the array over as `ctx.source` — prefer that over hardcoding `ctx.close`.',
+    info: 'A price-source picker (close, open, high, low, hl2, hlc3, ohlc4). The chart resolves the choice for you and hands the array over as `ctx.source`: prefer that over hardcoding `ctx.close`.',
   },
 ]
 
@@ -189,28 +189,28 @@ const SERIES_COMPLETIONS: Array<SdkCompletion> = [
     type: 'function',
     detail:
       '(key, title=None, color=None, width=None, style=None, palette=None, hidden=None)',
-    info: 'A connected polyline — the default plot. NaN values break the line into segments rather than interpolating. `style` is "solid" | "dashed" | "dotted", `palette` a color list your `compute()` can index into per bar, and `hidden=True` keeps the output off the chart while still exposing it to fills, markers and alerts.',
+    info: 'A connected polyline: the default plot. NaN values break the line into segments rather than interpolating. `style` is "solid" | "dashed" | "dotted", `palette` a color list your `compute()` can index into per bar, and `hidden=True` keeps the output off the chart while still exposing it to fills, markers and alerts.',
   },
   {
     label: 'stepline',
     type: 'function',
     detail:
       '(key, title=None, color=None, width=None, style=None, palette=None, hidden=None)',
-    info: 'A step-and-hold line: the value stays flat until it changes. Right for levels that only move on events — pivots, support/resistance, a trailing stop.',
+    info: 'A step-and-hold line: the value stays flat until it changes. Right for levels that only move on events: pivots, support/resistance, a trailing stop.',
   },
   {
     label: 'histogram',
     type: 'function',
     detail:
       '(key, title=None, color=None, up_down=None, palette=None, opacity=None, hidden=None)',
-    info: 'Thin vertical bars drawn from zero. `up_down=True` colors each bar by its sign using the theme up/down colors — the usual MACD histogram look.',
+    info: 'Thin vertical bars drawn from zero. `up_down=True` colors each bar by its sign using the theme up/down colors: the usual MACD histogram look.',
   },
   {
     label: 'columns',
     type: 'function',
     detail:
       '(key, title=None, color=None, up_down=None, palette=None, opacity=None, hidden=None)',
-    info: "Wide bars from zero (Pine's `style_columns`) — volume-style plots. Same coloring options as `series.histogram`.",
+    info: "Wide bars from zero (Pine's `style_columns`): volume-style plots. Same coloring options as `series.histogram`.",
   },
   {
     label: 'area',
@@ -231,7 +231,7 @@ const SERIES_COMPLETIONS: Array<SdkCompletion> = [
     type: 'function',
     detail:
       '(key, title=None, color=None, width=None, palette=None, hidden=None)',
-    info: 'One unconnected cross per bar — the same sparse plotting as `series.circles` with a different mark.',
+    info: 'One unconnected cross per bar: the same sparse plotting as `series.circles` with a different mark.',
   },
   {
     label: 'background',
@@ -255,13 +255,13 @@ const MARKER_COMPLETIONS: Array<SdkCompletion> = [
     label: 'buy',
     type: 'function',
     detail: '(key, text="BUY", color=None, title=None)',
-    info: 'Shorthand for an up triangle below the bar in the theme up color — the conventional long marker. Equivalent to `marker.shape(key, shape="triangle_up", position="below", ...)`.',
+    info: 'Shorthand for an up triangle below the bar in the theme up color: the conventional long marker. Equivalent to `marker.shape(key, shape="triangle_up", position="below", ...)`.',
   },
   {
     label: 'sell',
     type: 'function',
     detail: '(key, text="SELL", color=None, title=None)',
-    info: 'Shorthand for a down triangle above the bar in the theme down color — the conventional short marker.',
+    info: 'Shorthand for a down triangle above the bar in the theme down color: the conventional short marker.',
   },
 ]
 
@@ -272,13 +272,13 @@ const FILL_COMPLETIONS: Array<SdkCompletion> = [
     label: 'between',
     type: 'function',
     detail: '(a, b, color=None, palette=None, opacity=None, title=None)',
-    info: 'Shade the region between two plotted series, named by their series keys. Pass `palette=[above, below]` for a two-tone fill that flips when the series cross — the standard Ichimoku cloud or band fill.',
+    info: 'Shade the region between two plotted series, named by their series keys. Pass `palette=[above, below]` for a two-tone fill that flips when the series cross: the standard Ichimoku cloud or band fill.',
   },
   {
     label: 'level',
     type: 'function',
     detail: '(key, value, color=None, palette=None, opacity=None, title=None)',
-    info: 'Shade between one series and a constant price or oscillator level — an RSI against its 50 line, price against a fixed support.',
+    info: 'Shade between one series and a constant price or oscillator level: an RSI against its 50 line, price against a fixed support.',
   },
 ]
 
@@ -300,7 +300,7 @@ const REQUEST_COMPLETIONS: Array<SdkCompletion> = [
     label: 'security',
     type: 'function',
     detail: '(key, timeframe=None, pair=None, market=None)',
-    info: "Ask the host for another candle series — a higher timeframe, another pair, another venue — read back in `compute()` as `ctx.data(key)`. Omit a field to inherit the chart's own. Project the result onto the chart's bars with `ctx.data(key).align(values)` before returning it, or it will not line up.",
+    info: "Ask the host for another candle series: a higher timeframe, another pair, another venue, read back in `compute()` as `ctx.data(key)`. Omit a field to inherit the chart's own. Project the result onto the chart's bars with `ctx.data(key).align(values)` before returning it, or it will not line up.",
   },
 ]
 
@@ -311,7 +311,7 @@ const COLOR_COMPLETIONS: Array<SdkCompletion> = [
     label: 'primary',
     type: 'property',
     detail: "'token:primary'",
-    info: "The theme's accent hue — the default for a single-line indicator.",
+    info: "The theme's accent hue: the default for a single-line indicator.",
   },
   {
     label: 'up',
@@ -352,7 +352,7 @@ const LOG_COMPLETIONS: Array<SdkCompletion> = [
     label: 'warning',
     type: 'function',
     detail: '(*args, sep=" ")',
-    info: 'Write a warning-level line to the workbench console — highlighted, and filterable by severity.',
+    info: 'Write a warning-level line to the workbench console: highlighted, and filterable by severity.',
   },
   {
     label: 'error',
@@ -405,7 +405,7 @@ const CTX_COMPLETIONS: Array<SdkCompletion> = [
     label: 'source',
     type: 'property',
     detail: 'float64 array',
-    info: 'The price series the user picked with `input.source(...)`, already resolved — one of close/open/high/low or a computed hl2, hlc3 or ohlc4. Prefer it over `ctx.close` so the indicator can be retargeted from the settings panel.',
+    info: 'The price series the user picked with `input.source(...)`, already resolved: one of close/open/high/low or a computed hl2, hlc3 or ohlc4. Prefer it over `ctx.close` so the indicator can be retargeted from the settings panel.',
   },
   {
     label: 'params',
@@ -446,7 +446,7 @@ const TA_MOVING_AVERAGES: Array<SdkCompletion> = [
     label: 'sma',
     type: 'function',
     detail: '(src, length)',
-    info: 'Simple moving average of `src` over `length` bars — the unweighted mean of the window.',
+    info: 'Simple moving average of `src` over `length` bars: the unweighted mean of the window.',
   },
   {
     label: 'ema',
@@ -458,7 +458,7 @@ const TA_MOVING_AVERAGES: Array<SdkCompletion> = [
     label: 'rma',
     type: 'function',
     detail: '(src, length)',
-    info: "Wilder's smoothing (alpha = 1/length) — the average behind RSI, ATR and ADX. Reacts about half as fast as an EMA of the same length.",
+    info: "Wilder's smoothing (alpha = 1/length): the average behind RSI, ATR and ADX. Reacts about half as fast as an EMA of the same length.",
   },
   {
     label: 'wma',
@@ -470,7 +470,7 @@ const TA_MOVING_AVERAGES: Array<SdkCompletion> = [
     label: 'hma',
     type: 'function',
     detail: '(src, length)',
-    info: 'Hull moving average — a WMA blend that cuts lag without adding much noise. Fast enough to overshoot on turns.',
+    info: 'Hull moving average: a WMA blend that cuts lag without adding much noise. Fast enough to overshoot on turns.',
   },
   {
     label: 'vwma',
@@ -482,19 +482,19 @@ const TA_MOVING_AVERAGES: Array<SdkCompletion> = [
     label: 'dema',
     type: 'function',
     detail: '(src, length)',
-    info: 'Double exponential moving average — 2*EMA minus the EMA of that EMA, which cancels most of the EMA lag.',
+    info: 'Double exponential moving average: 2*EMA minus the EMA of that EMA, which cancels most of the EMA lag.',
   },
   {
     label: 'tema',
     type: 'function',
     detail: '(src, length)',
-    info: 'Triple exponential moving average — even less lag than DEMA at the cost of more overshoot.',
+    info: 'Triple exponential moving average: even less lag than DEMA at the cost of more overshoot.',
   },
   {
     label: 'alma',
     type: 'function',
     detail: '(src, length, offset=0.85, sigma=6.0)',
-    info: 'Arnaud Legoux moving average — a Gaussian window over the period. `offset` (0..1) slides the window toward the newest bar, trading smoothness for responsiveness; `sigma` controls how tight the bell is.',
+    info: 'Arnaud Legoux moving average: a Gaussian window over the period. `offset` (0..1) slides the window toward the newest bar, trading smoothness for responsiveness; `sigma` controls how tight the bell is.',
   },
   {
     label: 'swma',
@@ -515,45 +515,45 @@ const TA_BANDS: Array<SdkCompletion> = [
     label: 'bb',
     type: 'function',
     detail: '(src, length=20, mult=2.0) -> (middle, upper, lower)',
-    info: 'Bollinger Bands — an SMA basis with bands `mult` standard deviations either side. Returns the three series as a tuple.',
+    info: 'Bollinger Bands: an SMA basis with bands `mult` standard deviations either side. Returns the three series as a tuple.',
   },
   {
     label: 'bbw',
     type: 'function',
     detail: '(src, length=20, mult=2.0)',
-    info: 'Bollinger bandwidth — (upper - lower) / middle. A squeeze (low bandwidth) often precedes an expansion.',
+    info: 'Bollinger bandwidth: (upper - lower) / middle. A squeeze (low bandwidth) often precedes an expansion.',
   },
   {
     label: 'percent_b',
     type: 'function',
     detail: '(src, length=20, mult=2.0)',
-    info: 'Bollinger %B — where price sits inside the bands: 0 at the lower band, 1 at the upper, outside that range on a break.',
+    info: 'Bollinger %B: where price sits inside the bands: 0 at the lower band, 1 at the upper, outside that range on a break.',
   },
   {
     label: 'keltner',
     type: 'function',
     detail:
       '(high, low, close, length=20, mult=2.0, use_tr=True) -> (middle, upper, lower)',
-    info: 'Keltner Channels — an EMA basis with bands `mult` average-ranges either side. `use_tr=False` sizes the bands on plain high-low instead of true range.',
+    info: 'Keltner Channels: an EMA basis with bands `mult` average-ranges either side. `use_tr=False` sizes the bands on plain high-low instead of true range.',
   },
   {
     label: 'donchian',
     type: 'function',
     detail: '(high, low, length=20) -> (middle, upper, lower)',
-    info: 'Donchian Channels — the highest high and lowest low of the last `length` bars, plus their midpoint. The classic breakout channel.',
+    info: 'Donchian Channels: the highest high and lowest low of the last `length` bars, plus their midpoint. The classic breakout channel.',
   },
   {
     label: 'envelope',
     type: 'function',
     detail: '(src, length=20, percent=2.5) -> (middle, upper, lower)',
-    info: 'Percent envelope around an SMA — bands set a fixed `percent` above and below the basis.',
+    info: 'Percent envelope around an SMA: bands set a fixed `percent` above and below the basis.',
   },
   {
     label: 'supertrend',
     type: 'function',
     detail:
       '(high, low, close, length=10, mult=3.0) -> (trend_line, direction)',
-    info: "SuperTrend — an ATR-sized trailing stop that flips with the trend. Returns the stop level and a direction series, +1 uptrend and -1 downtrend. Note that the sign is inverted relative to Pine's `ta.supertrend`, which returns -1 for an uptrend: flip the comparison when porting a Pine script.",
+    info: "SuperTrend: an ATR-sized trailing stop that flips with the trend. Returns the stop level and a direction series, +1 uptrend and -1 downtrend. Note that the sign is inverted relative to Pine's `ta.supertrend`, which returns -1 for an uptrend: flip the comparison when porting a Pine script.",
   },
 ]
 
@@ -562,97 +562,97 @@ const TA_OSCILLATORS: Array<SdkCompletion> = [
     label: 'rsi',
     type: 'function',
     detail: '(src, length=14)',
-    info: 'Relative Strength Index (Wilder) — a 0..100 momentum oscillator; above 70 is conventionally overbought, below 30 oversold.',
+    info: 'Relative Strength Index (Wilder): a 0..100 momentum oscillator; above 70 is conventionally overbought, below 30 oversold.',
   },
   {
     label: 'stoch',
     type: 'function',
     detail: '(high, low, close, length=14, smooth_k=1, smooth_d=3) -> (k, d)',
-    info: 'Stochastic oscillator — where the close sits in the `length`-bar high/low range, 0..100. `smooth_k` smooths %K, `smooth_d` produces the %D signal line.',
+    info: 'Stochastic oscillator: where the close sits in the `length`-bar high/low range, 0..100. `smooth_k` smooths %K, `smooth_d` produces the %D signal line.',
   },
   {
     label: 'stoch_rsi',
     type: 'function',
     detail: '(src, length=14, rsi_length=14, smooth_k=3, smooth_d=3) -> (k, d)',
-    info: 'Stochastic RSI — the stochastic applied to the RSI series rather than to price. Much faster and noisier than a plain RSI.',
+    info: 'Stochastic RSI: the stochastic applied to the RSI series rather than to price. Much faster and noisier than a plain RSI.',
   },
   {
     label: 'macd',
     type: 'function',
     detail: '(src, fast=12, slow=26, signal=9) -> (macd, signal, histogram)',
-    info: 'MACD — the fast EMA minus the slow EMA, its signal EMA, and the histogram of the difference between the two.',
+    info: 'MACD: the fast EMA minus the slow EMA, its signal EMA, and the histogram of the difference between the two.',
   },
   {
     label: 'cci',
     type: 'function',
     detail: '(high, low, close, length=20)',
-    info: 'Commodity Channel Index — typical price against its own SMA, scaled by mean deviation. Roughly -100..100 in normal conditions.',
+    info: 'Commodity Channel Index: typical price against its own SMA, scaled by mean deviation. Roughly -100..100 in normal conditions.',
   },
   {
     label: 'mfi',
     type: 'function',
     detail: '(high, low, close, volume, length=14)',
-    info: 'Money Flow Index — a volume-weighted RSI on typical price, 0..100.',
+    info: 'Money Flow Index: a volume-weighted RSI on typical price, 0..100.',
   },
   {
     label: 'willr',
     type: 'function',
     detail: '(high, low, close, length=14)',
-    info: "Williams %R — -100 at the period low, 0 at the period high. The stochastic's %K on an inverted scale.",
+    info: "Williams %R: -100 at the period low, 0 at the period high. The stochastic's %K on an inverted scale.",
   },
   {
     label: 'roc',
     type: 'function',
     detail: '(src, length=9)',
-    info: 'Rate of change — the percent difference against the value `length` bars ago.',
+    info: 'Rate of change: the percent difference against the value `length` bars ago.',
   },
   {
     label: 'mom',
     type: 'function',
     detail: '(src, length=10)',
-    info: 'Momentum — `src` minus its value `length` bars ago, in price units rather than percent.',
+    info: 'Momentum: `src` minus its value `length` bars ago, in price units rather than percent.',
   },
   {
     label: 'tsi',
     type: 'function',
     detail: '(src, short_length=13, long_length=25)',
-    info: 'True Strength Index — double-smoothed momentum normalized by double-smoothed absolute momentum, roughly -100..100.',
+    info: 'True Strength Index: double-smoothed momentum normalized by double-smoothed absolute momentum, roughly -100..100.',
   },
   {
     label: 'cmo',
     type: 'function',
     detail: '(src, length=9)',
-    info: 'Chande Momentum Oscillator — (ups - downs) / (ups + downs) over the window, as a percent.',
+    info: 'Chande Momentum Oscillator: (ups - downs) / (ups + downs) over the window, as a percent.',
   },
   {
     label: 'uo',
     type: 'function',
     detail: '(high, low, close, fast=7, mid=14, slow=28)',
-    info: 'Ultimate Oscillator — buying pressure blended across three lookbacks (weights 4/2/1), 0..100. Less prone to false divergences than a single-period oscillator.',
+    info: 'Ultimate Oscillator: buying pressure blended across three lookbacks (weights 4/2/1), 0..100. Less prone to false divergences than a single-period oscillator.',
   },
   {
     label: 'ao',
     type: 'function',
     detail: '(high, low, fast=5, slow=34)',
-    info: 'Awesome Oscillator — SMA(hl2, fast) minus SMA(hl2, slow). Usually plotted as an up/down colored histogram.',
+    info: 'Awesome Oscillator: SMA(hl2, fast) minus SMA(hl2, slow). Usually plotted as an up/down colored histogram.',
   },
   {
     label: 'trix',
     type: 'function',
     detail: '(src, length=18)',
-    info: 'TRIX — the percent rate of change of a triple-smoothed EMA. A slow, low-noise trend oscillator centred on zero.',
+    info: 'TRIX: the percent rate of change of a triple-smoothed EMA. A slow, low-noise trend oscillator centred on zero.',
   },
   {
     label: 'ppo',
     type: 'function',
     detail: '(src, fast=12, slow=26, signal=9) -> (ppo, signal, histogram)',
-    info: 'Percentage Price Oscillator — MACD expressed as a percentage of the slow EMA, so it is comparable across instruments and price levels.',
+    info: 'Percentage Price Oscillator: MACD expressed as a percentage of the slow EMA, so it is comparable across instruments and price levels.',
   },
   {
     label: 'cmf',
     type: 'function',
     detail: '(high, low, close, volume, length=20)',
-    info: 'Chaikin Money Flow — money-flow volume over total volume across the window, roughly -1..1. Positive means closes are landing in the upper half of their bars on volume.',
+    info: 'Chaikin Money Flow: money-flow volume over total volume across the window, roughly -1..1. Positive means closes are landing in the upper half of their bars on volume.',
   },
 ]
 
@@ -661,19 +661,19 @@ const TA_VOLATILITY: Array<SdkCompletion> = [
     label: 'tr',
     type: 'function',
     detail: '(high, low, close, handle_na=True)',
-    info: 'True range — the largest of high-low, |high - previous close| and |low - previous close|. The first bar falls back to high-low unless `handle_na=False`, which makes it NaN.',
+    info: 'True range: the largest of high-low, |high - previous close| and |low - previous close|. The first bar falls back to high-low unless `handle_na=False`, which makes it NaN.',
   },
   {
     label: 'atr',
     type: 'function',
     detail: '(high, low, close, length=14)',
-    info: 'Average true range — Wilder-smoothed true range. The standard volatility unit for stops and position sizing.',
+    info: 'Average true range: Wilder-smoothed true range. The standard volatility unit for stops and position sizing.',
   },
   {
     label: 'natr',
     type: 'function',
     detail: '(high, low, close, length=14)',
-    info: 'Normalized ATR — the ATR as a percentage of close, so it is comparable across instruments.',
+    info: 'Normalized ATR: the ATR as a percentage of close, so it is comparable across instruments.',
   },
   {
     label: 'variance',
@@ -685,13 +685,13 @@ const TA_VOLATILITY: Array<SdkCompletion> = [
     label: 'stdev',
     type: 'function',
     detail: '(src, length, biased=True)',
-    info: "Rolling standard deviation over `length` bars — the square root of `variance`, and what sizes the Bollinger Bands. Population statistic by default (ddof=0), like Pine's `ta.stdev`; pass `biased=False` for the sample estimator.",
+    info: "Rolling standard deviation over `length` bars: the square root of `variance`, and what sizes the Bollinger Bands. Population statistic by default (ddof=0), like Pine's `ta.stdev`; pass `biased=False` for the sample estimator.",
   },
   {
     label: 'dev',
     type: 'function',
     detail: '(src, length)',
-    info: 'Mean absolute deviation from the SMA over `length` bars — the denominator of the CCI.',
+    info: 'Mean absolute deviation from the SMA over `length` bars: the denominator of the CCI.',
   },
   {
     label: 'range_',
@@ -707,38 +707,38 @@ const TA_TREND: Array<SdkCompletion> = [
     type: 'function',
     detail:
       '(high, low, close, length=14, adx_length=14) -> (adx, plus_di, minus_di)',
-    info: "Wilder's directional movement: trend strength (ADX, 0..100 — above ~25 is a trend) plus the +DI/-DI pair whose crossings give direction.",
+    info: "Wilder's directional movement: trend strength (ADX, 0..100, above ~25 is a trend) plus the +DI/-DI pair whose crossings give direction.",
   },
   {
     label: 'dmi',
     type: 'function',
     detail:
       '(high, low, close, length=14, adx_length=14) -> (adx, plus_di, minus_di)',
-    info: 'Directional Movement Index — an alias of `adx` under its other common name.',
+    info: 'Directional Movement Index: an alias of `adx` under its other common name.',
   },
   {
     label: 'aroon',
     type: 'function',
     detail: '(high, low, length=14) -> (up, down)',
-    info: 'Aroon — how recently the window made its high and its low, each 0..100. 100 means the extreme sits on the current bar.',
+    info: 'Aroon: how recently the window made its high and its low, each 0..100. 100 means the extreme sits on the current bar.',
   },
   {
     label: 'psar',
     type: 'function',
     detail: '(high, low, close, start=0.02, increment=0.02, maximum=0.2)',
-    info: "Parabolic SAR — Wilder's stop-and-reverse level. `start` is the initial acceleration, `increment` how much it grows on each new extreme, `maximum` its ceiling. NaN on the first bar.",
+    info: "Parabolic SAR: Wilder's stop-and-reverse level. `start` is the initial acceleration, `increment` how much it grows on each new extreme, `maximum` its ceiling. NaN on the first bar.",
   },
   {
     label: 'vortex',
     type: 'function',
     detail: '(high, low, close, length=14) -> (vi_plus, vi_minus)',
-    info: 'Vortex Indicator — upward and downward movement each normalized by true range. The lines crossing marks a trend change.',
+    info: 'Vortex Indicator: upward and downward movement each normalized by true range. The lines crossing marks a trend change.',
   },
   {
     label: 'chop',
     type: 'function',
     detail: '(high, low, close, length=14)',
-    info: 'Choppiness Index — near 100 while the market ranges, near 0 while it trends. A regime filter rather than a signal.',
+    info: 'Choppiness Index: near 100 while the market ranges, near 0 while it trends. A regime filter rather than a signal.',
   },
 ]
 
@@ -747,13 +747,13 @@ const TA_VOLUME: Array<SdkCompletion> = [
     label: 'obv',
     type: 'function',
     detail: '(close, volume)',
-    info: 'On-Balance Volume — a running total of volume signed by the close-to-close change. Divergence against price is the usual read.',
+    info: 'On-Balance Volume: a running total of volume signed by the close-to-close change. Divergence against price is the usual read.',
   },
   {
     label: 'ad',
     type: 'function',
     detail: '(high, low, close, volume)',
-    info: 'Accumulation/Distribution line — cumulative money-flow volume, weighting each bar by where its close sits inside its range.',
+    info: 'Accumulation/Distribution line: cumulative money-flow volume, weighting each bar by where its close sits inside its range.',
   },
   {
     label: 'vwap',
@@ -765,19 +765,19 @@ const TA_VOLUME: Array<SdkCompletion> = [
     label: 'pvt',
     type: 'function',
     detail: '(close, volume)',
-    info: 'Price-Volume Trend — cumulative volume scaled by the percent price change of each bar. A smoother relative of OBV.',
+    info: 'Price-Volume Trend: cumulative volume scaled by the percent price change of each bar. A smoother relative of OBV.',
   },
   {
     label: 'eom',
     type: 'function',
     detail: '(high, low, volume, length=14, divisor=10000.0)',
-    info: 'Ease of Movement — how far price travelled per unit of volume, SMA-smoothed. High values mean price moved on little volume.',
+    info: 'Ease of Movement: how far price travelled per unit of volume, SMA-smoothed. High values mean price moved on little volume.',
   },
   {
     label: 'force_index',
     type: 'function',
     detail: '(close, volume, length=13)',
-    info: 'Force Index — the EMA of the close-to-close change times volume; the size and conviction of each move in one series.',
+    info: 'Force Index: the EMA of the close-to-close change times volume; the size and conviction of each move in one series.',
   },
 ]
 
@@ -816,7 +816,7 @@ const TA_STATISTICS: Array<SdkCompletion> = [
     label: 'change',
     type: 'function',
     detail: '(src, length=1)',
-    info: 'Difference between the current value and the one `length` bars ago — the first difference of the series.',
+    info: 'Difference between the current value and the one `length` bars ago: the first difference of the series.',
   },
   {
     label: 'crossover',
@@ -876,13 +876,13 @@ const TA_STATISTICS: Array<SdkCompletion> = [
     label: 'percentrank',
     type: 'function',
     detail: '(src, length)',
-    info: 'Percent of the previous `length` values at or below the current one, 0..100 — a self-normalizing way to read any series.',
+    info: 'Percent of the previous `length` values at or below the current one, 0..100: a self-normalizing way to read any series.',
   },
   {
     label: 'median',
     type: 'function',
     detail: '(src, length)',
-    info: 'Rolling median over `length` bars — an outlier-resistant alternative to `sma`.',
+    info: 'Rolling median over `length` bars: an outlier-resistant alternative to `sma`.',
   },
   {
     label: 'mode_',
@@ -906,7 +906,7 @@ const TA_STATISTICS: Array<SdkCompletion> = [
     label: 'rescale',
     type: 'function',
     detail: '(src, old_min, old_max, new_min=0.0, new_max=1.0)',
-    info: 'Linearly map `src` from a known [old_min, old_max] range onto [new_min, new_max] — for overlaying an oscillator on price, for example.',
+    info: 'Linearly map `src` from a known [old_min, old_max] range onto [new_min, new_max]: for overlaying an oscillator on price, for example.',
   },
   {
     label: 'normalize',
@@ -924,7 +924,7 @@ const TA_STATISTICS: Array<SdkCompletion> = [
     label: 'fill_forward',
     type: 'function',
     detail: '(src)',
-    info: 'Carry the last finite value forward across NaN holes. Interior gaps in a source series are never interpolated automatically — this is the opt-in.',
+    info: 'Carry the last finite value forward across NaN holes. Interior gaps in a source series are never interpolated automatically: this is the opt-in.',
   },
 ]
 
@@ -933,31 +933,31 @@ const TA_PRICE: Array<SdkCompletion> = [
     label: 'hl2',
     type: 'function',
     detail: '(high, low)',
-    info: 'Midpoint of the bar — (high + low) / 2.',
+    info: 'Midpoint of the bar: (high + low) / 2.',
   },
   {
     label: 'hlc3',
     type: 'function',
     detail: '(high, low, close)',
-    info: 'Typical price — (high + low + close) / 3.',
+    info: 'Typical price: (high + low + close) / 3.',
   },
   {
     label: 'ohlc4',
     type: 'function',
     detail: '(open_, high, low, close)',
-    info: 'Average price — (open + high + low + close) / 4. The first argument is `open_` because `open` is a Python builtin.',
+    info: 'Average price: (open + high + low + close) / 4. The first argument is `open_` because `open` is a Python builtin.',
   },
   {
     label: 'hlcc4',
     type: 'function',
     detail: '(high, low, close)',
-    info: 'Close-weighted price — (high + low + close + close) / 4.',
+    info: 'Close-weighted price: (high + low + close + close) / 4.',
   },
   {
     label: 'heikin_ashi',
     type: 'function',
     detail: '(open_, high, low, close) -> (ha_open, ha_high, ha_low, ha_close)',
-    info: 'Heikin-Ashi candles — each bar averaged with the previous one to smooth the trend. Returns the four series as a tuple.',
+    info: 'Heikin-Ashi candles: each bar averaged with the previous one to smooth the trend. Returns the four series as a tuple.',
   },
 ]
 

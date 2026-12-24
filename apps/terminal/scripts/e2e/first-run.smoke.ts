@@ -63,6 +63,15 @@ async function start(page: Page, mobile = false) {
   ).toBeVisible()
   if (mobile) await decline.tap()
   else await decline.click()
+  if (!mobile) {
+    // The page's own tip has the floor, and the checklist waits for it. Close
+    // only this one: the Accounts tip must still be pending afterwards.
+    const tip = page.getByRole('dialog', { name: 'Every market, one list' })
+    await expect(tip).toBeVisible()
+    await expect(checklist(page)).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(tip).toBeHidden()
+  }
   await expect(checklist(page)).toBeVisible()
   // A missing styles-*.css left the shell mounted but unstyled in #48.
   await expect(checklist(page)).toHaveCSS('position', 'fixed')
@@ -98,11 +107,6 @@ test('the styled desktop boots with a content blocker and opens the account pick
   page,
 }) => {
   await start(page)
-  // Dismiss only the first Discovery tip. The Accounts tip must still be pending.
-  const discovery = page.getByRole('dialog', { name: 'Every market, one list' })
-  await expect(discovery).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(discovery).toBeHidden()
   await connect(page, false)
 })
 
@@ -128,7 +132,9 @@ test.describe('phone', () => {
       page.getByRole('heading', { name: 'Choose your language' }),
     ).toBeVisible()
     await expect(page).toHaveURL('/onboarding')
-    await page.getByRole('button', { name: /English/ }).tap()
+    await page.getByText('English', { exact: true }).tap()
+    await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
+    await page.getByRole('button', { name: 'Continue', exact: true }).tap()
     await expect(
       page.getByRole('button', { name: 'Begin setup' }),
     ).toBeVisible()

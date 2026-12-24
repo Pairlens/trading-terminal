@@ -5,16 +5,17 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   Laptop,
+  Layers,
   Layout,
   LayoutGrid,
-  LayoutTemplate,
   Monitor,
   MonitorPlay,
   Save,
+  Store,
   Tv,
 } from 'lucide-react'
-import { toast } from 'sonner'
 
 import {
   DropdownMenu,
@@ -37,13 +38,11 @@ import {
 } from '@pairlens/ui/components/ui/tooltip'
 
 import { normalizeInstrumentClass } from '@pairlens/shared/market-ref'
-import { PanesToolbar, PendingPanePlacementHint } from './panes-toolbar'
+import { PanesToolbar } from './panes-toolbar'
 import type { ScreenPresetGroup } from '@/lib/layout/types'
 import type { ShortcutDefinition } from '@/hooks/use-keyboard-shortcuts'
-import {
-  HEADER_CHIP_PRIMARY,
-  HEADER_GROUP,
-} from '@/components/chrome/header-chrome'
+import { ABOUT, toast } from '@/lib/messages'
+import { HEADER_CHIP, HEADER_GROUP } from '@/components/chrome/header-chrome'
 import { workspaceAnalyticsKind } from '@/lib/analytics-panels'
 import { track } from '@/lib/analytics-events'
 import { STORE_ASSET_CLASS_FOR } from '@/lib/workspace-store/catalog'
@@ -124,6 +123,7 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
         defaultValue: '“{{name}}” updated.',
         name: currentWorkspace.name,
       }),
+      ABOUT.workspaces,
     )
   }, [currentWorkspace, layout, onOpenChange, t, updateWorkspace])
 
@@ -181,8 +181,6 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
     // board", so they sit together and the bar's own gap holds them off the
     // search beside them.
     <div className={HEADER_GROUP}>
-      <PanesToolbar />
-
       <DropdownMenu open={open} onOpenChange={onOpenChange}>
         <Tooltip>
           <TooltipTrigger
@@ -191,20 +189,21 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
                 render={
                   <button
                     type="button"
-                    className={HEADER_CHIP_PRIMARY}
+                    className={HEADER_CHIP}
                     aria-label={t('layout.workspaces')}
                   />
                 }
               />
             }
           >
-            <Layout className="size-3.5" />
+            <Layers className="size-[15px]" />
             {/* The board's own name when it has one. A saved workspace IS the
                 arrangement on screen, so naming it here beats a menu label
                 that says the same word on every board. */}
             <span className="max-w-40 truncate">
               {currentWorkspace?.name ?? t('layout.workspaces')}
             </span>
+            <ChevronDown className="-mr-0.5 size-3.5 text-muted-foreground" />
             <ShortcutHint keys={menuShortcut} />
           </TooltipTrigger>
           <TooltipContent>
@@ -255,42 +254,34 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
             </>
           ) : null}
 
-          {/* Workspace Store — featured CTA, in the language of the
-              user-menu / sign-in CTAs: tinted card, iris glow, badge. */}
-          <div className="px-1 py-1">
-            <DropdownMenuItem
-              aria-label={t('layout.browseStore', 'Browse Workspace Store')}
-              onClick={() => {
-                onOpenChange?.(false)
-                // A pair workspace opens the store pre-filtered to its own
-                // asset class, so the suggestions match what is on screen.
-                const cls = normalizeInstrumentClass(workspace.assetClass)
-                void navigate({
-                  to: '/workspace-store',
-                  search: cls ? { assetClass: STORE_ASSET_CLASS_FOR[cls] } : {},
-                })
-              }}
-              className="group/store relative cursor-pointer gap-2.5 overflow-hidden rounded-[10px] border border-primary/15 bg-gradient-to-b from-primary/[0.09] via-primary/[0.03] to-transparent p-2 focus:border-primary/25 focus:bg-primary/[0.12] focus:text-foreground not-data-[variant=destructive]:focus:**:text-foreground"
-            >
-              {/* soft iris glow behind the badge */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -top-8 -right-5 size-20 rounded-full bg-primary/20 opacity-70 blur-2xl transition-opacity duration-200 group-focus/store:opacity-100"
-              />
-              <div className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-primary/5 text-primary ring-1 ring-inset ring-primary/15">
-                <LayoutTemplate className="size-4" />
-              </div>
-              <div className="relative grid flex-1 gap-0.5 leading-tight">
-                <span className="text-[13px] font-semibold tracking-[-0.01em] text-foreground">
-                  {t('layout.workspaceStore', 'Workspace Store')}
-                </span>
-                <span className="text-[11px] leading-tight text-muted-foreground">
-                  {t('layout.browseStoreSubtitle', 'Ready-made layouts')}
-                </span>
-              </div>
-              <ArrowRight className="relative size-3.5 shrink-0 self-center text-primary/70 transition-transform duration-200 group-focus/store:translate-x-0.5" />
-            </DropdownMenuItem>
-          </div>
+          <DropdownMenuSeparator />
+          {/* The way to more of them: one solid block in the store's own
+              colour, the same the rail wears once you are there. */}
+          <DropdownMenuItem
+            aria-label={t('layout.browseStore', 'Browse Workspace Store')}
+            onClick={() => {
+              onOpenChange?.(false)
+              // A pair workspace opens the store pre-filtered to its own
+              // asset class, so the suggestions match what is on screen.
+              const cls = normalizeInstrumentClass(workspace.assetClass)
+              void navigate({
+                to: '/workspace-store',
+                search: cls ? { assetClass: STORE_ASSET_CLASS_FOR[cls] } : {},
+              })
+            }}
+            className="group/store gap-3 rounded-chip bg-(--section-workspace-store) p-3 text-ink focus:bg-(--section-workspace-store) focus:text-ink not-data-[variant=destructive]:focus:**:text-ink"
+          >
+            <Store className="size-[18px]" strokeWidth={2.1} />
+            <span className="grid flex-1 gap-1 leading-none">
+              <span className="font-display text-[15px] font-semibold tracking-[-0.03em]">
+                {t('layout.workspaceStore', 'Workspace Store')}
+              </span>
+              <span className="text-xs font-medium">
+                {t('layout.browseStoreSubtitle', 'Ready-made layouts')}
+              </span>
+            </span>
+            <ArrowRight className="size-4 transition-transform duration-200 group-focus/store:translate-x-0.5" />
+          </DropdownMenuItem>
 
           {screenPresets && screenPresets.length > 0 && (
             <>
@@ -323,6 +314,8 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <PanesToolbar />
+
       <SaveWorkspaceDialog
         open={saveOpen}
         onOpenChange={setSaveOpen}
@@ -342,8 +335,6 @@ export function LayoutToolbar({ open, onOpenChange }: LayoutToolbarProps) {
         }
         suggestedIcon={currentWorkspace?.icon}
       />
-
-      <PendingPanePlacementHint />
     </div>
   )
 }

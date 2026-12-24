@@ -9,6 +9,7 @@ import type {
   PluginInstance,
   PluginLifecycleListener,
   PluginManifest,
+  UserPluginOrder,
   UserPluginPin,
 } from './types.ts'
 
@@ -340,6 +341,23 @@ export class PluginManager {
 
   unpinPlugin(capability: CapabilityId, market: string): void {
     this.resolver.removeUserPin(capability, market)
+  }
+
+  /** Everyone in the order the user wants them asked. An empty list resets. */
+  setUserOrder(
+    capability: CapabilityId,
+    market: string,
+    pluginIds: ReadonlyArray<string>,
+  ): void {
+    this.resolver.setUserOrder(capability, market, pluginIds)
+  }
+
+  getUserOrder(capability: CapabilityId, market: string): Array<string> {
+    return this.resolver.getUserOrder(capability, market)
+  }
+
+  getUserOrders(): Array<UserPluginOrder> {
+    return this.resolver.getUserOrders()
   }
 
   getUserPins(): Array<UserPluginPin> {

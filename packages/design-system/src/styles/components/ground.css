@@ -44,11 +44,29 @@
     background: var(--background);
     color: var(--ground-text);
   }
-  /* A pane, a dialog, a menu. */
+  /* A pane, or a card resting on something that floats. */
   .pds-panel {
+    --well: color-mix(in oklab, var(--foreground) 6%, var(--card));
+    --raised: color-mix(in oklab, var(--foreground) 13%, var(--card));
     --ground-back: var(--card);
+    --ground-second: var(--well);
     --ground-filled: var(--well);
     background: var(--card);
+    color: var(--ground-text);
+  }
+  /* What opens over the board: a menu, a dialog, the assistant. It is a step
+     lighter than a card, so a well inside it is the card again and a chosen
+     chip goes one step further up. */
+  .pds-float {
+    --well: var(--card);
+    --raised: var(--key);
+    --border: var(--key);
+    --pane-rule: var(--key);
+    --ground-back: var(--float);
+    --ground-second: var(--card);
+    --ground-filled: var(--card);
+    --ground-rule: var(--key);
+    background: var(--float);
     color: var(--ground-text);
   }
 

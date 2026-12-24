@@ -13,11 +13,10 @@
  *
  * TWO shapes, because there are two questions and a table only answers one.
  *
- * **Focus** is the default and it is one window: an asset switcher, the
- * settlement reference against the live tape drawn as a line approaching a
- * line, a countdown with the window's own progress under it, both legs as
- * buttons priced in cents, and the spot prints that will decide it arriving one
- * at a time. That is the question people actually open these contracts with —
+ * **Focus** is the default and it is one window: an asset switcher, the live
+ * price and the clock, a shape that stands on the settlement reference or hangs
+ * from it, both legs as buttons priced in cents, and the spot flow that will
+ * decide it. That is the question people actually open these contracts with —
  * "is BTC going to be above 71,860 in four minutes" — and it has no comparison
  * in it at all.
  *
@@ -50,14 +49,19 @@ import { Timer } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 
-import { UpDownBoardSkeleton, UpDownFocusSkeleton } from './updown-skeletons'
+import {
+  UpDownBoardHead,
+  UpDownBoardSkeleton,
+  UpDownFocusSkeleton,
+} from './updown-skeletons'
 import type { UpDownRow } from '@/lib/predictions/crypto-updown'
 import type { PredictionUpDownHorizon } from '@pairlens/shared/instrument-types'
 import { UpDownFocusCard } from '@/components/predictions/updown-focus-card'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
 import {
+  PANE_TABLE_BODY,
   PaneEmpty,
   PaneErrorBanner,
-  Th,
 } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
@@ -68,7 +72,7 @@ import {
 import { usePredictionVenues } from '@/hooks/use-prediction-events'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
-import { formatPredictionPrice, formatPrice } from '@/lib/format-price'
+import { formatPredictionPrice } from '@/lib/format-price'
 import { track } from '@/lib/analytics-events'
 import {
   UPDOWN_HORIZONS,
@@ -78,7 +82,11 @@ import {
   spotPairsOf,
   urgencyOf,
 } from '@/lib/predictions/crypto-updown'
-import { focusAssets, pickFocusRow } from '@/lib/predictions/updown-focus'
+import {
+  focusAssets,
+  pickFocusRow,
+  spotText,
+} from '@/lib/predictions/updown-focus'
 import { updownSpotPrice } from '@/lib/predictions/updown-spot-venue'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 
@@ -151,6 +159,10 @@ export function CryptoUpDownPane() {
   )
 
   const assets = useMemo(() => focusAssets(priced), [priced])
+  const mixed = useMemo(
+    () => new Set(priced.map((row) => row.venue)).size > 1,
+    [priced],
+  )
   // Falls back rather than latching: an asset whose last window just closed and
   // whose next one has not been listed yet would otherwise leave the card empty
   // with a chip still selected. Null means "whatever closes next", which is
@@ -189,47 +201,56 @@ export function CryptoUpDownPane() {
           : t('cryptoUpDown.windowCount', { count: priced.length })}
       </PaneHeaderMetric>
 
-      <div className="flex shrink-0 items-center justify-between gap-2 pb-1.5">
-        <div className="flex min-w-0 items-center gap-2">
-          {view === 'focus' && (loading || assets.length > 1) ? (
-            <>
-              {loading ? (
-                <AssetSwitcherSkeleton />
-              ) : (
-                <AssetSwitcher
-                  assets={assets}
-                  onChange={(next) => {
-                    setAsset(next)
-                    // Null is "whatever closes next" and is the default, so it
-                    // is reported as its own value rather than dropped: someone
-                    // returning to the default is a use of the switcher too.
-                    track('prediction_updown_asset_selected', {
-                      asset: next ?? 'next',
-                      horizon: horizon ?? 'all',
-                    })
-                  }}
-                  value={activeAsset}
-                />
-              )}
-              {/* Two filters in one row, and they are not the same kind of
-                  thing: one picks the asset, the other picks the window. With
-                  nothing between them the row reads as nine chips of one
-                  control and the boundary has to be worked out. */}
-              <span
-                aria-hidden="true"
-                className="h-3 w-px shrink-0 bg-(--pane-rule)"
-              />
-            </>
-          ) : null}
-          <HorizonFilter onChange={setHorizon} value={horizon} />
-        </div>
-        <ViewToggle
-          onChange={(next) => {
-            setView(next)
-            track('prediction_updown_view_changed', { view: next })
-          }}
-          value={view}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 pb-3">
+        {view === 'focus' && loading && <AssetSwitcherSkeleton />}
+        {view === 'focus' && !loading && assets.length > 1 && (
+          <Picks
+            label={t('cryptoUpDown.pickAsset')}
+            onChange={(next) => {
+              setAsset(next)
+              // Null is "whatever closes next" and is the default, so it is
+              // reported as its own value rather than dropped: someone
+              // returning to the default is a use of the switcher too.
+              track('prediction_updown_asset_selected', {
+                asset: next ?? 'next',
+                horizon: horizon ?? 'all',
+              })
+            }}
+            options={[
+              [null, t('cryptoUpDown.focus.assetNext')],
+              ...assets.map((name): [string, string] => [name, name]),
+            ]}
+            value={activeAsset}
+          />
+        )}
+        <Picks
+          label={t('cryptoUpDown.pickWindow')}
+          onChange={setHorizon}
+          options={[
+            [null, t('cryptoUpDown.horizonAll')],
+            ...UPDOWN_HORIZONS.map((h): [PredictionUpDownHorizon, string] => [
+              h,
+              t(`cryptoUpDown.horizon.${h}`),
+            ]),
+          ]}
+          value={horizon}
         />
+        <div className="ml-auto">
+          {/* Two words rather than an icon pair: the difference between them
+              is what they ANSWER, not how they look. */}
+          <Picks
+            label={t('cryptoUpDown.pickView')}
+            onChange={(next) => {
+              setView(next)
+              track('prediction_updown_view_changed', { view: next })
+            }}
+            options={[
+              ['focus', t('cryptoUpDown.viewFocus')],
+              ['board', t('cryptoUpDown.viewBoard')],
+            ]}
+            value={view}
+          />
+        </div>
       </div>
 
       <div
@@ -273,32 +294,19 @@ export function CryptoUpDownPane() {
               title={t('cryptoUpDown.focus.noWindowTitle')}
             />
           ) : (
-            <>
-              <FocusHeading row={focusRow} />
-              {/* Keyed on the window, so a settled contract rolling into the
-                  next one gets a fresh chart and a fresh subscription rather
-                  than a line that steps across the boundary. */}
-              <UpDownFocusCard key={focusRow.key} now={now} row={focusRow} />
-            </>
+            // Keyed on the window, so a settled contract rolling into the next
+            // one gets a fresh chart and a fresh subscription rather than a
+            // line that steps across the boundary.
+            <UpDownFocusCard key={focusRow.key} now={now} row={focusRow} />
           )
         ) : (
-          <table className="w-full text-[11px]">
-            <thead>
-              <tr className="text-muted-foreground">
-                <Th>{t('cryptoUpDown.colContract')}</Th>
-                <Th align="right">{t('cryptoUpDown.colCloses')}</Th>
-                <Th align="right">{t('cryptoUpDown.colReference')}</Th>
-                <Th align="right">{t('cryptoUpDown.colSpot')}</Th>
-                <Th align="right">{t('cryptoUpDown.colDistance')}</Th>
-                <Th align="right">{t('cryptoUpDown.colMarket')}</Th>
-                <Th align="right">{t('cryptoUpDown.colModel')}</Th>
-                <Th align="right">{t('cryptoUpDown.colEdge')}</Th>
-              </tr>
-            </thead>
+          <table className={cn('w-full', PANE_TABLE_BODY)}>
+            <UpDownBoardHead />
             <tbody>
               {priced.map((row) => (
                 <Row
                   key={row.key}
+                  mixed={mixed}
                   onOpen={() => {
                     track('prediction_updown_opened', {
                       venue: row.venue,
@@ -321,113 +329,51 @@ export function CryptoUpDownPane() {
 
 // ── Pieces ────────────────────────────────────────────────────────────
 
-/**
- * Which shape the pane is in.
- *
- * Two words rather than an icon pair: the difference between them is what they
- * ANSWER, not how they look, and a chart glyph beside a table glyph says the
- * second thing.
- */
-function ViewToggle({
+/** One row of choices where one is on. */
+function Picks<T extends string | null>({
+  label,
+  options,
   value,
   onChange,
 }: {
-  value: 'focus' | 'board'
-  onChange: (next: 'focus' | 'board') => void
+  label: string
+  options: Array<[value: NoInfer<T>, label: string]>
+  value: T
+  onChange: (next: T) => void
 }) {
-  const { t } = useTranslation()
-  const options: Array<['focus' | 'board', string]> = [
-    ['focus', t('cryptoUpDown.viewFocus')],
-    ['board', t('cryptoUpDown.viewBoard')],
-  ]
   return (
-    <div className="flex shrink-0 gap-0.5 rounded-md bg-muted/50 p-0.5">
-      {options.map(([option, label]) => (
+    <div aria-label={label} className="flex gap-0.5" role="group">
+      {options.map(([option, name]) => (
         <button
           aria-pressed={option === value}
-          className={cn(
-            'rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors',
-            option === value
-              ? 'bg-card text-foreground'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
-          key={option}
+          className={cn(PICK, 'px-2', option === value && PICK_ON)}
+          key={name}
           onClick={() => onChange(option)}
           type="button"
         >
-          {label}
+          {name}
         </button>
       ))}
     </div>
   )
 }
-
-/**
- * The asset the focus card is watching.
- *
- * `null` is a real option and the default: "whatever closes next", which is the
- * right thing to show someone who has not chosen and the right thing to fall
- * back to when a chosen asset's window settles before its successor is listed.
- */
-function AssetSwitcher({
-  assets,
-  value,
-  onChange,
-}: {
-  assets: Array<string>
-  value: string | null
-  onChange: (next: string | null) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <div className="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto">
-      <button
-        aria-pressed={value === null}
-        className={cn(assetChipClass, value === null && assetChipActiveClass)}
-        onClick={() => onChange(null)}
-        type="button"
-      >
-        {t('cryptoUpDown.focus.assetNext')}
-      </button>
-      {assets.map((asset) => (
-        <button
-          aria-pressed={asset === value}
-          className={cn(
-            assetChipClass,
-            asset === value && assetChipActiveClass,
-          )}
-          key={asset}
-          onClick={() => onChange(asset)}
-          type="button"
-        >
-          {asset}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-const assetChipClass =
-  'shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground'
-const assetChipActiveClass = 'bg-accent text-foreground'
 
 /**
  * The switcher before the venues have said which assets they are listing.
  *
- * "Next" is real and already selected, because it is the default and it does
- * not name an asset — it is the row the card will open on whatever comes back.
- * The chips beside it are ghosts at the real chip width, so the row does not
- * grow under the reader when four tickers land in it.
+ * "Next" is real and already on, because it is the default and it does not
+ * name an asset: it is whatever comes back. The picks beside it are ghosts at
+ * the real width, so the row does not grow under the reader.
  */
 function AssetSwitcherSkeleton() {
   const { t } = useTranslation()
   return (
-    <div className="flex min-w-0 shrink items-center gap-0.5">
-      <span className={cn(assetChipClass, assetChipActiveClass)}>
+    <div className="flex gap-0.5">
+      <span className={cn(PICK, 'px-2', PICK_ON)}>
         {t('cryptoUpDown.focus.assetNext')}
       </span>
       {[0, 1, 2, 3].map((index) => (
-        <span className="px-1.5 py-0.5" key={index}>
+        <span className="flex h-7 items-center px-2" key={index}>
           <Shimmer className="h-2.5 w-6" delayIndex={index} />
         </span>
       ))}
@@ -435,91 +381,51 @@ function AssetSwitcherSkeleton() {
   )
 }
 
-/** Which contract is on screen, in the venues' own words. */
-function FocusHeading({ row }: { row: UpDownRow }) {
-  const { t } = useTranslation()
-  return (
-    <div className="flex shrink-0 items-baseline gap-1.5 pb-1">
-      <span className="font-mono text-[12px] font-semibold">
-        {row.meta.asset}
-      </span>
-      <span className="rounded-sm bg-muted/60 px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-        {t(`cryptoUpDown.horizon.${row.meta.horizon}`)}
-      </span>
-      <span className="truncate text-[10px] text-muted-foreground">
-        {row.venueLabel}
-      </span>
-    </div>
-  )
-}
-
-function HorizonFilter({
-  value,
-  onChange,
+function Row({
+  mixed,
+  onOpen,
+  row,
 }: {
-  value: PredictionUpDownHorizon | null
-  onChange: (next: PredictionUpDownHorizon | null) => void
+  /** Whether the board carries more than one venue. */
+  mixed: boolean
+  onOpen: () => void
+  row: UpDownRow
 }) {
-  const { t } = useTranslation()
-  const options: Array<[PredictionUpDownHorizon | null, string]> = [
-    [null, t('cryptoUpDown.horizonAll')],
-    ...UPDOWN_HORIZONS.map(
-      (h) =>
-        [h, t(`cryptoUpDown.horizon.${h}`)] as [
-          PredictionUpDownHorizon,
-          string,
-        ],
-    ),
-  ]
-  return (
-    <div className="flex shrink-0 gap-1">
-      {options.map(([option, label]) => (
-        <button
-          className={cn(
-            'rounded-md px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors',
-            option === value
-              ? 'bg-accent text-foreground'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
-          key={label}
-          onClick={() => onChange(option)}
-          type="button"
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
   const { t } = useTranslation()
   const urgency = urgencyOf(row.msToClose)
 
   return (
     <tr
-      className="cursor-pointer border-b border-border/40 transition-colors last:border-0 hover:bg-accent/40"
+      className="cursor-pointer transition-colors [&>td]:hover:bg-raised/60 [&>td]:first:rounded-l-pick [&>td]:last:rounded-r-pick"
       onClick={onOpen}
     >
-      <td className="py-1.5 pr-3">
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-mono text-[11px] font-semibold">
-            {row.meta.asset}
-          </span>
-          <span className="rounded-sm bg-muted/60 px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+      <td className="pr-2 @min-[420px]/pane:pr-3">
+        <button
+          className="flex w-full items-baseline gap-1.5 text-left font-sans text-[13px] outline-none focus-visible:underline"
+          type="button"
+        >
+          <span className="font-semibold">{row.meta.asset}</span>
+          <span className="text-muted-foreground">
             {t(`cryptoUpDown.horizon.${row.meta.horizon}`)}
           </span>
-        </div>
-        <div className="truncate text-[10px] text-muted-foreground">
-          {row.venueLabel}
-        </div>
+          <span
+            className={cn(
+              'truncate text-xs text-muted-foreground',
+              // The same name on every row is the first thing a narrow pane
+              // can do without.
+              !mixed && 'hidden @min-[420px]/pane:inline',
+            )}
+          >
+            {row.venueLabel}
+          </span>
+        </button>
       </td>
 
       <td
         className={cn(
-          'py-1.5 pr-3 text-right font-mono tabular-nums',
-          urgency === 'closing' && 'font-semibold text-down',
-          urgency === 'soon' && 'text-foreground',
+          'pr-2 @min-[420px]/pane:pr-3 text-right',
+          // Time is not money: the last minute is loud, not red.
+          urgency === 'closing' && 'font-bold',
           urgency === 'open' && 'text-muted-foreground',
         )}
       >
@@ -527,7 +433,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
       </td>
 
       <td
-        className="py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground"
+        className="hidden pr-2 @min-[420px]/pane:pr-3 text-right text-muted-foreground @min-[560px]/pane:table-cell"
         title={
           row.meta.referenceExact
             ? t('cryptoUpDown.referenceTooltip', {
@@ -546,18 +452,18 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
                 footnote: the row beside it is exact and the two must not look
                 like the same claim. */}
             {row.meta.referenceExact ? '' : '≈'}
-            {formatPrice(row.reference)}
+            {spotText(row.reference)}
           </>
         )}
       </td>
 
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
-        {row.spot === undefined ? '–' : formatPrice(row.spot)}
+      <td className="hidden pr-2 @min-[420px]/pane:pr-3 text-right @min-[560px]/pane:table-cell">
+        {row.spot === undefined ? '–' : spotText(row.spot)}
       </td>
 
       <td
         className={cn(
-          'py-1.5 pr-3 text-right font-mono tabular-nums',
+          'pr-2 @min-[420px]/pane:pr-3 text-right',
           row.drift === undefined
             ? 'text-muted-foreground'
             : row.drift >= 0
@@ -568,7 +474,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
         {row.drift === undefined ? '–' : formatSignedPercent(row.drift)}
       </td>
 
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+      <td className="pr-2 @min-[420px]/pane:pr-3 text-right">
         {row.marketUp === undefined ? '–' : formatPredictionPrice(row.marketUp)}
       </td>
 
@@ -578,7 +484,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
           what it usually is. It does not earn a column of its own on a table
           this wide, so it rides the cell it explains. */}
       <td
-        className="py-1.5 pr-3 text-right font-mono tabular-nums text-muted-foreground"
+        className="hidden pr-2 @min-[420px]/pane:pr-3 text-right text-muted-foreground @min-[420px]/pane:table-cell"
         title={
           row.sigma === undefined
             ? undefined
@@ -592,7 +498,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
 
       <td
         className={cn(
-          'py-1.5 text-right font-mono tabular-nums',
+          'text-right',
           row.edge === undefined
             ? 'text-muted-foreground'
             : row.edge >= 0
@@ -617,7 +523,7 @@ function Row({ row, onOpen }: { row: UpDownRow; onOpen: () => void }) {
  */
 function Missing({ state }: { state: UpDownRow['referenceState'] }) {
   return (
-    <span className="text-muted-foreground/60">
+    <span className="text-muted-foreground">
       {state === 'pending' ? '···' : '–'}
     </span>
   )

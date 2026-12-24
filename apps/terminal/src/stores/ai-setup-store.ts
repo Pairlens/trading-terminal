@@ -19,7 +19,14 @@ import type { AiConnectSurface } from '@/lib/analytics-events'
  * asking the same question again.
  */
 export type AiSetupTarget =
-  'home' | 'chatgpt' | 'openrouter' | 'keys' | 'local' | 'search'
+  | 'home'
+  | 'chatgpt'
+  | 'openrouter'
+  | 'keys'
+  | 'local'
+  | 'search'
+  /** The settings of one model provider, by plugin id. */
+  | `provider:${string}`
 
 type AiSetupOpenOptions = {
   target?: AiSetupTarget

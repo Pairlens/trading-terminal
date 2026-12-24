@@ -28,7 +28,9 @@ import {
 import { formatPredictionPrice } from '@/lib/format-price'
 import { formatTimeUntil } from '@/lib/format-time'
 import { chartLinkProps } from '@/lib/market-ref/link'
+import { paneNoticeButton } from '@/components/panes/pane-notice'
 import {
+  PANE_TABLE_BODY,
   PaneEmpty,
   PaneErrorBanner,
   Th,
@@ -43,11 +45,8 @@ export function PredictionPositionsPane() {
     return (
       <PaneEmpty
         action={
-          <Link
-            className="mt-3 text-xs text-primary hover:underline"
-            to="/accounts"
-          >
-            {t('predictionPositions.connect')} →
+          <Link to="/accounts" {...paneNoticeButton()}>
+            {t('predictionPositions.connect')}
           </Link>
         }
         body={t('predictionPositions.noAccountsBody')}
@@ -60,7 +59,7 @@ export function PredictionPositionsPane() {
   if (isLoading) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2">
-        <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
+        <Loader2 className="size-5 animate-spin text-muted-foreground" />
         <p className="text-xs text-muted-foreground">
           {t('predictionPositions.loading')}
         </p>
@@ -94,9 +93,9 @@ export function PredictionPositionsPane() {
         ))}
 
         {rowCount > 0 && (
-          <table className="w-full text-[11px]">
+          <table className={cn('w-full', PANE_TABLE_BODY)}>
             <thead>
-              <tr className="text-muted-foreground">
+              <tr>
                 <Th>{t('predictionPositions.colMarket')}</Th>
                 <Th>{t('predictionPositions.colOutcome')}</Th>
                 <Th align="right">{t('predictionPositions.colContracts')}</Th>
@@ -144,13 +143,13 @@ function Row({
       : null
 
   return (
-    <tr className="border-b border-border/30 last:border-0">
+    <tr>
       <td
-        className="max-w-56 truncate py-1.5 pr-3"
+        className="max-w-56 truncate pr-3 font-sans text-[13px]"
         title={position.marketTitle}
       >
         <Link
-          className="hover:underline"
+          className="font-medium underline-offset-4 hover:underline"
           {...chartLinkProps({
             cls: 'prediction',
             market: result.account.market,
@@ -159,34 +158,32 @@ function Row({
         >
           {position.marketTitle || position.pairKey}
         </Link>
-        <span className="ml-1.5 text-[10px] text-muted-foreground">
+        <span className="ml-1.5 text-xs text-muted-foreground">
           {result.account.venueLabel}
         </span>
       </td>
-      <td className="py-1.5 pr-3">
+      <td className="pr-3">
         <span
           className={cn(
-            'font-medium',
+            'font-sans text-[13px] font-medium',
             position.side === 'long' ? 'text-up' : 'text-down',
           )}
         >
           {position.outcomeLabel}
         </span>
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
-        {position.contracts}
-      </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+      <td className="pr-3 text-right">{position.contracts}</td>
+      <td className="pr-3 text-right">
         {avgPrice !== null ? formatPredictionPrice(avgPrice) : '—'}
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono tabular-nums">
+      <td className="pr-3 text-right">
         {cost !== null ? `$${cost.toFixed(2)}` : '—'}
       </td>
-      <td className="py-1.5 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
+      <td className="text-right text-muted-foreground">
         {position.resolved ? (
           <span className="text-foreground">
             {t('predictionPositions.resolved')}
-            {position.payout ? ` · $${Number(position.payout).toFixed(2)}` : ''}
+            {position.payout ? `, $${Number(position.payout).toFixed(2)}` : ''}
           </span>
         ) : position.endMs !== undefined ? (
           formatTimeUntil(position.endMs)

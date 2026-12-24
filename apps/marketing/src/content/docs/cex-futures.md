@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 8
 eyebrow: For traders
-updated: 26 AUG 2026
+updated: 24 DEC 2026
 readTime: 13 min read
 ---
 
@@ -137,15 +137,15 @@ That third part is what tells the terminal this is a contract and not the spot
 pair sharing its name, everywhere from the chart address to the risk check. A
 perpetual can never be mistaken for spot.
 
-The pair picker grows a **Futures** tab. Contract lists come from each exchange's
-own table, so the tab fills in as you connect venues.
+The pair picker has a **Perps** tab. Contract lists come from each exchange's own
+table, so the tab fills in as you connect venues.
 
-You can also arrive from spot, from either chip in the header. Open the venue
-chip and under the exchange list sits a **PERP** group headed by BTC-USDT-USDT,
-holding all five futures venues; open the pair chip and an **Also as PERP** row
-sits under your recents with the contract itself. Either one adds the settle
-leg, swaps the board for the perps one, and opens the contract. Both are on the
-phone too, and both work in reverse from a contract back to the spot pair.
+You can also arrive from spot. Open the exchange beside the price, and under the
+spot list sits a **Perp** group headed by BTC-USDT-USDT, holding all five futures
+venues. Or open the pair in its tab at the top, and an **Also as Perp** row sits
+under your recents with the contract itself. Either one adds the settle leg,
+swaps the board for the perps one, and opens the contract. Both are on the phone
+too, and both work in reverse from a contract back to the spot pair.
 <kbd>⌘K</kbd> takes the venue half of that.
 
 ## The funding scanners
@@ -154,10 +154,10 @@ A perpetual desk does not shop by price. The same contract exists on five
 exchanges at effectively the same price and costs five different amounts to
 hold. That difference is the trade.
 
-So the **CEX Futures** Discovery tab opens on carry rather than on a price
-scanner, with four panels:
+So the **Perps** tab in Discovery opens on carry rather than on a price scanner,
+with four panels:
 
-**Funding Matrix.** Every asset against every connected exchange, one cell per
+**Funding matrix.** Every asset against every connected exchange, one cell per
 contract. Rates are shown annualised, because exchanges settle on different
 clocks (Kraken hourly, most others every eight hours) and their raw per-interval
 numbers are not comparable. Click a cell to open exactly the contract that quoted
@@ -167,12 +167,12 @@ Sorting stays on asset ranking until you click an exchange column, deliberately:
 sorting by rate just puts whichever illiquid contract printed an outlier at the
 top on every refresh.
 
-**Basis Monitor.** The gap between the perpetual and the spot price it tracks, in
+**Basis monitor.** The gap between the perpetual and the spot price it tracks, in
 basis points. This panel does not annualise, because extrapolating a momentary
 4 basis point discount produces a number like -196% a year, which is
 arithmetically true and completely useless. Measured carry is the matrix above.
 
-**Open Interest.** How much money is in each contract and which way it moved
+**Open interest.** How much money is in each contract and which way it moved
 today. Rising open interest with rising price means new money is coming in;
 rising price on falling open interest means people are closing shorts, which is
 a weaker move.
@@ -181,7 +181,7 @@ It is deliberately not summed across exchanges. Pairlens only sees the venues yo
 connected, so a "total" would mean one exchange's worth on a fresh install and
 five on a full one, under the same label.
 
-**Funding Extremes.** The dearest and cheapest carry, with each rate ranked
+**Funding extremes.** The dearest and cheapest carry, with each rate ranked
 against that contract's own 30-day range. A perpetual that funds at 40% a year
 every week is not news; one that has just tripled its usual rate is. Contracts
 under $1M of open interest are skipped so the list is not permanent dust.
@@ -189,7 +189,7 @@ under $1M of open interest are skipped so the list is not permanent dust.
 None of these panels open a live stream. Funding moves once per settlement, so
 they read a cached snapshot and only the countdown ticks.
 
-On a pair page, the **Carry** board adds a **Funding Belt** above the chart: the
+On a pair page, the **Carry** board adds a **Funding belt** above the chart: the
 countdown to the next payment, the current and predicted rate, what the last 8
 hours, 24 hours and 7 days paid or cost, and what holding is costing you. With a
 position open it prices your actual position.
@@ -230,7 +230,7 @@ All five venues use cross margin. Isolated margin is not exposed yet.
 
 ## Positions
 
-The **Futures Positions** panel lists what you hold across every connected
+The **Futures positions** panel lists what you hold across every connected
 futures account: the contract, which way it leans, size, entry price, current
 mark, liquidation level, leverage, and unrealised profit or loss.
 
@@ -245,7 +245,7 @@ Reduce-only is what makes a stale row safe to act on.
 
 The **Risk** board pairs the chart with three panels.
 
-### Liquidation Map
+### Liquidation map
 
 A heatmap over time and price showing where positions were actually
 force-closed. Big clusters of liquidations mark prices where a lot of leverage
@@ -281,14 +281,14 @@ Three things to know: it needs the desktop app, it needs Coinglass's Standard
 plan or above, and it shows liquidations above a size cutoff you set, so its
 counts are a lower bound. Where both can answer, the free collected feed wins.
 
-### Margin Health
+### Margin health
 
 One section per connected futures account, because a margin ratio is an account
 fact rather than a position fact. Cross margin pools every position against one
 balance, so a merged gauge across two exchanges would be a number neither of them
 would ever liquidate you on.
 
-### Risk Controls
+### Risk controls
 
 Your daily loss cap, trade count, maximum position size and kill switch, editable
 beside the chart instead of behind Settings. It is not a second risk system:

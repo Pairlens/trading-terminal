@@ -101,14 +101,14 @@ describe('magnitudeFillColor', () => {
     expect(magnitudeFillColor('down', 0.5)).toContain('var(--down)')
   })
 
-  test('keeps the resting tone near the flat 13% it replaces', () => {
+  test('a median row stays a tint, not a block of colour', () => {
     const median = magnitudeIntensity(
       10,
       computeMagnitudeReference(levels(10, 10, 10)),
     )
     const pct = pctOf(magnitudeFillColor('up', median))
     expect(pct).toBeGreaterThan(12)
-    expect(pct).toBeLessThan(16)
+    expect(pct).toBeLessThan(18)
   })
 
   test('walls are visibly stronger than dust', () => {

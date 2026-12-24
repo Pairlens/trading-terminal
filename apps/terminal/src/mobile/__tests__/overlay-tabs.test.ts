@@ -16,6 +16,12 @@ describe('litTab', () => {
     expect(litTab('watchlist', overlays)).toBeNull()
   })
 
+  it('stays on the tab the venue sheet was opened over', () => {
+    const overlays: Array<MobileOverlay> = [{ kind: 'venuePicker' }]
+    expect(litTab('chart', overlays)).toBe('chart')
+    expect(litTab('trade', overlays)).toBe('trade')
+  })
+
   it('keeps Trade lit for the order book', () => {
     const overlays: Array<MobileOverlay> = [{ kind: 'orderbook' }]
     expect(litTab('trade', overlays)).toBe('trade')
