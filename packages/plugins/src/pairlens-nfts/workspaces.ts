@@ -16,12 +16,14 @@ import type {
 } from '@pairlens/shared/plugin-types'
 
 /**
- * The NFT trade board.
+ * The NFT desk.
  *
  * Built around one claim: a collection is a market with a bid, an ask and a
- * tape, and the reason NFT trading feels like shopping rather than trading is
- * that every venue draws it as a grid of pictures. So the middle column is a
- * chart over a two-sided ladder, and the grid of pictures is demoted to a tab.
+ * tape. So the chart leads, as it does on every desk, with the ladder beside
+ * it (what it is made of is one tab away), and then the ticket with the
+ * wallet's own items under it, because selling starts from what you hold. What
+ * the collection is (supply, holders, royalty) shares that corner: it is read
+ * once, not watched.
  *
  * The chart is the ORDINARY chart pane, not a bespoke one. A floor price over
  * time is a candle series like any other, so the connector serves
@@ -29,40 +31,28 @@ import type {
  * its timeframe control all work unchanged. That is the opposite of the
  * prediction board, which needed its own chart because an event has many
  * outcomes at once and a single price line cannot say what it is doing.
- *
- * `nft-book` sits directly under the chart rather than in the right rail
- * because on an NFT market the ladder IS the liquidity story: a floor with two
- * items behind it and a floor with two hundred are the same number and
- * completely different markets.
  */
 export const NFT_TERMINAL_LAYOUT = {
   version: 1,
   columns: [
     {
       id: 'col-chart',
-      widthPercent: 57,
+      widthPercent: 55,
       cells: [
         {
-          id: 'cell-header',
-          heightPercent: 18,
-          activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-header', type: 'nft-collection-header' }],
-        },
-        {
           id: 'cell-chart',
-          heightPercent: 46,
+          heightPercent: 58,
           activeTabIndex: 0,
           panes: [{ id: 'pane-chart', type: 'chart' }],
         },
         {
           id: 'cell-tape',
-          heightPercent: 36,
+          heightPercent: 42,
           activeTabIndex: 0,
           panes: [
-            { id: 'pane-nft-sales', type: 'nft-sales' },
             { id: 'pane-nft-items', type: 'nft-items' },
+            { id: 'pane-nft-sales', type: 'nft-sales' },
             { id: 'pane-nft-traits', type: 'nft-traits' },
-            { id: 'pane-nft-holdings', type: 'nft-holdings' },
           ],
         },
       ],
@@ -73,33 +63,39 @@ export const NFT_TERMINAL_LAYOUT = {
       cells: [
         {
           id: 'cell-book',
-          heightPercent: 58,
+          heightPercent: 52,
           activeTabIndex: 0,
           panes: [{ id: 'pane-nft-book', type: 'nft-book' }],
         },
         {
-          id: 'cell-ticket',
-          heightPercent: 42,
+          id: 'cell-listings',
+          heightPercent: 48,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-ticket', type: 'nft-ticket' }],
+          panes: [
+            { id: 'pane-nft-listings', type: 'nft-listings' },
+            { id: 'pane-nft-offers', type: 'nft-offers' },
+          ],
         },
       ],
     },
     {
-      id: 'col-depth',
-      widthPercent: 21,
+      id: 'col-trade',
+      widthPercent: 23,
       cells: [
         {
-          id: 'cell-listings',
-          heightPercent: 50,
+          id: 'cell-ticket',
+          heightPercent: 60,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-listings', type: 'nft-listings' }],
+          panes: [{ id: 'pane-nft-ticket', type: 'nft-ticket' }],
         },
         {
-          id: 'cell-offers',
-          heightPercent: 50,
+          id: 'cell-collection',
+          heightPercent: 40,
           activeTabIndex: 0,
-          panes: [{ id: 'pane-nft-offers', type: 'nft-offers' }],
+          panes: [
+            { id: 'pane-nft-header', type: 'nft-collection-header' },
+            { id: 'pane-nft-holdings', type: 'nft-holdings' },
+          ],
         },
       ],
     },

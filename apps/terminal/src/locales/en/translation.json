@@ -3679,7 +3679,7 @@
     "wallet": {
       "connectWallet": "Connect wallet",
       "connectAccount": "Connect account",
-      "connectHintWallet": "Connect a {{chain}} wallet to trade",
+      "connectHintWallet": "Connect a wallet on {{chain}} to trade",
       "connectHintWalletAny": "Connect a wallet to trade",
       "connectHintAccount": "Connect your {{venue}} account to trade",
       "selectWallet": "Select wallet",
@@ -6995,7 +6995,9 @@
     },
     "needsKeyTitle": "Add an OpenSea key",
     "needsKeyBody": "Pairlens fetches a free OpenSea key automatically, but OpenSea would not issue one right now. Add your own key on the OpenSea plugin to carry on.",
-    "addKeyAction": "Add your key"
+    "addKeyAction": "Add your key",
+    "allOn": "All on {{venue}}",
+    "rank": "Rank {{rank}}"
   },
   "nftChains": {
     "subtitleShare": "24h volume share",
@@ -7093,7 +7095,6 @@
     "emptyBody": "This provider returned no state for the collection.",
     "loadingLabel": "Reading the collection",
     "verified": "Verified collection",
-    "floor": "Floor",
     "volume24h": "24h volume",
     "marketCap": "Market cap",
     "supply": "Supply",
@@ -7101,7 +7102,8 @@
     "listed": "Listed",
     "listedValue": "{{percent}}% ({{listed}})",
     "topOffer": "Top offer",
-    "royalty": "Royalty"
+    "royalty": "Royalty",
+    "inADay": "in a day"
   },
   "nftBook": {
     "noPairTitle": "No collection selected",
@@ -7110,18 +7112,19 @@
     "emptyBody": "Nothing is listed and nothing is bid on this collection right now.",
     "loadingLabel": "Reading both sides of the book",
     "asOf": "Read {{when}}",
-    "mid": "Mid",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
-    "collectionWide": "Any",
+    "collectionWide": "any item",
     "depthSummary": "{{asks}} listed, {{bids}} bid for",
     "columns": {
-      "price": "Price",
       "item": "Item",
       "rank": "Rank",
-      "venue": "Venue"
-    }
+      "venue": "Venue",
+      "priceIn": "Price, {{currency}}"
+    },
+    "wants_one": "Wants {{count}}, {{what}}",
+    "wants_other": "Wants {{count}}, {{what}}",
+    "between": "halfway, {{amount}} apart ({{percent}}%)",
+    "noBids": "cheapest one, nobody is bidding",
+    "noAsks": "best offer, nobody is selling"
   },
   "nftListings": {
     "noPairTitle": "No collection selected",
@@ -7132,13 +7135,7 @@
     "count_one": "1 listed",
     "count_other": "{{count}} listed",
     "footnote": "Floor {{floor}}",
-    "columns": {
-      "item": "Item",
-      "price": "Price",
-      "rank": "Rank",
-      "venue": "Venue",
-      "expires": "Expires"
-    }
+    "until": "ends {{when}}"
   },
   "nftOffers": {
     "noPairTitle": "No collection selected",
@@ -7148,16 +7145,11 @@
     "loadingLabel": "Reading the offers",
     "topBid": "Top bid {{price}}",
     "footnote": "{{value}} bid for in total",
-    "scopeCollection": "Collection",
-    "columns": {
-      "price": "Price",
-      "quantity": "Qty",
-      "value": "Value",
-      "scope": "Scope",
-      "venue": "Venue",
-      "bidder": "Bidder",
-      "expires": "Expires"
-    }
+    "anyItem": "For any item",
+    "wants_one": "Wants {{count}}",
+    "wants_other": "Wants {{count}}",
+    "wantsWorth_one": "Wants {{shown}}, {{value}}",
+    "wantsWorth_other": "Wants {{shown}}, {{value}}"
   },
   "nftSales": {
     "noPairTitle": "No collection selected",
@@ -7169,14 +7161,7 @@
     "prints_other": "{{count}} prints",
     "footnote_one": "1 print, {{average}} average",
     "footnote_other": "{{count}} prints, {{average}} average",
-    "columns": {
-      "time": "Time",
-      "item": "Item",
-      "price": "Price",
-      "venue": "Venue",
-      "buyer": "Buyer",
-      "seller": "Seller"
-    }
+    "parties": "{{buyer}} bought it from {{seller}}"
   },
   "nftItems": {
     "noPairTitle": "No collection selected",
@@ -7195,15 +7180,12 @@
     "emptyTitle": "No trait floors",
     "emptyBody": "This provider publishes no per-trait pricing for the collection.",
     "loadingLabel": "Reading the trait floors",
-    "groupCount_one": "1 trait",
-    "groupCount_other": "{{count}} traits",
     "footnote": "{{priced}} of {{total}} trait values have a floor",
-    "columns": {
-      "value": "Value",
-      "count": "Count",
-      "floor": "Floor",
-      "listed": "Listed"
-    }
+    "valueCount_one": "{{count}} kind",
+    "valueCount_other": "{{count}} kinds",
+    "pickOne": "Press one to see the cheapest with it",
+    "cheapest": "The cheapest ones with it",
+    "noneForSale": "None with it for sale right now"
   },
   "nftTicket": {
     "noPairTitle": "No collection selected",
@@ -7211,11 +7193,9 @@
     "emptyTitle": "No provider",
     "emptyBody": "Install an NFT market provider to trade collections.",
     "quantity": "Items",
-    "price": "Price {{currency}}",
     "token": "Token",
     "tokenPlaceholder": "Pick a token you own",
     "notional": "Total",
-    "notionalUsd": "Total (USD)",
     "averagePrice": "Average fill",
     "royalty": "Royalty",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -7225,22 +7205,40 @@
     "placedBody_one": "1 item on {{collection}}.",
     "placedBody_other": "{{count}} items on {{collection}}.",
     "intents": {
-      "sweep": "Sweep",
-      "offer": "Offer",
-      "list": "List",
-      "accept": "Accept"
+      "sweep": "Cheapest now",
+      "offer": "Make an offer",
+      "list": "Set a price",
+      "accept": "Best offer"
     },
     "mapping": {
-      "sweep": "Market buy. Takes the cheapest listings, one order per item.",
-      "offer": "Limit buy. A collection offer any holder can hit.",
-      "list": "Limit sell of a token you own, at your price.",
-      "accept": "Market sell of a token you own, into the best standing bid."
+      "sweep": "Buys the cheapest ones for sale, one order for each.",
+      "offer": "Any holder can take it with any item. It waits until somebody does.",
+      "list": "Puts one you own up for sale at your price.",
+      "accept": "Sells one you own to the best offer there is, now.",
+      "token": "Buys exactly this one, from the person selling it."
     },
     "placed": {
       "sweep": "Sweep submitted",
       "offer": "Offer submitted",
       "list": "Listing submitted",
-      "accept": "Sale submitted"
+      "accept": "Sale submitted",
+      "token": "Bought"
+    },
+    "offerEach": "Your offer for each",
+    "yourPrice": "Your price",
+    "youGet": "You sell for",
+    "youPay": "You pay",
+    "neverLess": "Never less than",
+    "neverMore": "Never more than",
+    "neverMoreEach": "Never more than, each",
+    "networkFee": "Network fee",
+    "onTop": "On top, paid to the network",
+    "notForSale": "Nobody is selling this one right now.",
+    "go": {
+      "sweep": "Buy for {{price}}",
+      "offer": "Offer {{price}}",
+      "list": "Sell for {{price}}",
+      "accept": "Sell for {{price}}"
     }
   },
   "nftHoldings": {
@@ -7251,13 +7249,9 @@
     "loadingLabel": "Reading your holdings",
     "footnote_one": "1 held, {{value}} at the bid",
     "footnote_other": "{{count}} held, {{value}} at the bid",
-    "columns": {
-      "item": "Item",
-      "acquired": "Acquired",
-      "basis": "Basis",
-      "mark": "Mark",
-      "pnl": "P/L"
-    }
+    "boughtFor": "Bought {{date}} for {{price}}",
+    "since": "Yours since {{date}}",
+    "cost": "Cost {{price}}"
   },
   "memecoins": {
     "loading": "Reading the launchpads",
@@ -7618,5 +7612,44 @@
     },
     "localModel": "Local model",
     "declined": "{{model}} declined to answer this. Ask it another way, or pick another model."
+  },
+  "nftItem": {
+    "missingTitle": "We could not find {{id}}",
+    "missingBody": "The collection has no item with this number, or the provider does not know it yet.",
+    "pictureLabel": "{{name}}, the picture",
+    "offerAny": "Want to pay less?",
+    "offerAnyLink": "Make an offer for any item of this collection",
+    "forSale": "For sale, cheapest first",
+    "countOf": "{{count}} of {{total}}",
+    "openPriced": "{{name}}, {{price}}",
+    "notForSale": "Not for sale",
+    "traits": "Traits",
+    "cheapestWith": "Cheapest one with it, {{currency}}",
+    "lastSale": "Last sale",
+    "owner": "Owner",
+    "you": "You",
+    "place": {
+      "none": "Its owner has not put a price on it.",
+      "floor": "The cheapest one for sale right now. That makes it the floor.",
+      "cheaper_one": "{{count}} cheaper one is for sale right now.",
+      "cheaper_other": "{{count}} cheaper ones are for sale right now.",
+      "after_one": "At least {{count}} cheaper one is for sale right now.",
+      "after_other": "At least {{count}} cheaper ones are for sale right now."
+    },
+    "rarity": "Rarity",
+    "rarest": "1, the rarest",
+    "commonest": "{{total}}, the most common",
+    "haveIt_one": "{{shown}} of {{total}} has it",
+    "haveIt_other": "{{shown}} of {{total}} have it",
+    "noneForSale": "None for sale",
+    "openTrait": "Open the cheapest one with {{trait}}: {{name}}, {{price}}",
+    "words": {
+      "floor": "Floor",
+      "floorBody": "The cheapest one of a collection that is for sale right now.",
+      "trait": "Trait",
+      "traitBody": "A feature only some of them have, like a red mohawk. A rare one costs more.",
+      "rarity": "Rarity",
+      "rarityBody": "How unusual its mix of traits is. It says nothing about what it will be worth."
+    }
   }
 }

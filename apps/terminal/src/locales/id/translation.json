@@ -6734,7 +6734,6 @@
     "emptyBody": "Penyedia ini tidak mengembalikan data apa pun untuk koleksi tersebut.",
     "loadingLabel": "Membaca koleksi",
     "verified": "Koleksi terverifikasi",
-    "floor": "Floor",
     "volume24h": "Volume 24j",
     "marketCap": "Kap. pasar",
     "supply": "Suplai",
@@ -6751,14 +6750,9 @@
     "emptyBody": "Saat ini tidak ada yang terdaftar dan tidak ada yang menawar koleksi ini.",
     "loadingLabel": "Membaca kedua sisi order book",
     "asOf": "Dibaca {{when}}",
-    "mid": "Tengah",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Apa pun",
     "depthSummary": "{{asks}} terdaftar, {{bids}} ditawar",
     "columns": {
-      "price": "Harga",
       "item": "Item",
       "rank": "Rank",
       "venue": "Bursa"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "Membaca listing",
     "count_one": "1 terdaftar",
     "count_other": "{{count}} terdaftar",
-    "footnote": "Floor {{floor}}",
-    "columns": {
-      "item": "Item",
-      "price": "Harga",
-      "rank": "Rank",
-      "venue": "Bursa",
-      "expires": "Kedaluwarsa"
-    }
+    "footnote": "Floor {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Belum ada koleksi dipilih",
@@ -6788,17 +6775,7 @@
     "emptyBody": "Saat ini tidak ada yang menawar koleksi ini.",
     "loadingLabel": "Membaca penawaran",
     "topBid": "Bid tertinggi {{price}}",
-    "footnote": "Total {{value}} ditawar",
-    "scopeCollection": "Koleksi",
-    "columns": {
-      "price": "Harga",
-      "quantity": "Jml",
-      "value": "Nilai",
-      "scope": "Cakupan",
-      "venue": "Bursa",
-      "bidder": "Penawar",
-      "expires": "Kedaluwarsa"
-    }
+    "footnote": "Total {{value}} ditawar"
   },
   "nftSales": {
     "noPairTitle": "Belum ada koleksi dipilih",
@@ -6809,15 +6786,7 @@
     "prints_one": "1 transaksi",
     "prints_other": "{{count}} transaksi",
     "footnote_one": "1 transaksi, rata-rata {{average}}",
-    "footnote_other": "{{count}} transaksi, rata-rata {{average}}",
-    "columns": {
-      "time": "Waktu",
-      "item": "Item",
-      "price": "Harga",
-      "venue": "Bursa",
-      "buyer": "Pembeli",
-      "seller": "Penjual"
-    }
+    "footnote_other": "{{count}} transaksi, rata-rata {{average}}"
   },
   "nftItems": {
     "noPairTitle": "Belum ada koleksi dipilih",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "Tidak ada floor per trait",
     "emptyBody": "Penyedia ini tidak mempublikasikan harga per trait untuk koleksi tersebut.",
     "loadingLabel": "Membaca floor per trait",
-    "groupCount_one": "1 trait",
-    "groupCount_other": "{{count}} trait",
-    "footnote": "{{priced}} dari {{total}} nilai trait punya floor",
-    "columns": {
-      "value": "Nilai",
-      "count": "Jumlah",
-      "floor": "Floor",
-      "listed": "Terdaftar"
-    }
+    "footnote": "{{priced}} dari {{total}} nilai trait punya floor"
   },
   "nftTicket": {
     "noPairTitle": "Belum ada koleksi dipilih",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "Tidak ada penyedia",
     "emptyBody": "Pasang penyedia market NFT untuk trading koleksi.",
     "quantity": "Item",
-    "price": "Harga {{currency}}",
     "token": "Token",
     "tokenPlaceholder": "Pilih token milik Anda",
     "notional": "Total",
-    "notionalUsd": "Total (USD)",
     "averagePrice": "Eksekusi rata-rata",
     "royalty": "Royalti",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -6891,14 +6850,7 @@
     "emptyBody": "Dompet ini tidak memiliki token di koleksi tersebut.",
     "loadingLabel": "Membaca kepemilikan Anda",
     "footnote_one": "1 dipegang, {{value}} di harga bid",
-    "footnote_other": "{{count}} dipegang, {{value}} di harga bid",
-    "columns": {
-      "item": "Item",
-      "acquired": "Diperoleh",
-      "basis": "Modal",
-      "mark": "Mark",
-      "pnl": "PnL"
-    }
+    "footnote_other": "{{count}} dipegang, {{value}} di harga bid"
   },
   "memecoins": {
     "loading": "Membaca launchpad",
@@ -7162,5 +7114,6 @@
       "title": "Paket {{plan}} Anda masih aktif",
       "body": "Asisten sekarang berjalan dengan AI yang Anda hubungkan di atas, dan Pairlens tidak lagi menjalankannya untuk Anda. Anda bisa membatalkan paket ini di portal penagihan."
     }
-  }
+  },
+  "nftItem": {}
 }

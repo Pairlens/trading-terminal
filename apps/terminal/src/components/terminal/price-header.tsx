@@ -19,12 +19,17 @@ import { cn } from '@pairlens/ui'
 
 import { InstrumentControls } from './instrument-controls'
 import { LatencyIndicator } from './latency-indicator'
-import { PairAvatar, PairSymbol } from '@/components/pair-picker/pair-avatar'
+import {
+  CollectionAvatar,
+  PairAvatar,
+  PairSymbol,
+} from '@/components/pair-picker/pair-avatar'
 import {
   PaneTitleSlot,
   usePaneGrab,
 } from '@/components/layout/pane-header-slot'
 import { useDayStats } from '@/hooks/use-day-stats'
+import { useNftDayMove } from '@/hooks/use-nft-floor'
 import { useInstrumentsBySymbols } from '@/hooks/use-market-instruments'
 import { usePredictionDesk } from '@/lib/predictions/desk-context'
 import { useTickerStream } from '@/hooks/use-ticker-stream'
@@ -33,6 +38,8 @@ import {
   formatBookPrice,
   formatPredictionPrice,
 } from '@/lib/format-price'
+import { formatNftPrice } from '@/lib/nft/format'
+import { useNftDirectoryEntry } from '@/stores/nft-directory-store'
 import { useClaimedDesk, useDeskMatches } from '@/lib/instrument-desk-context'
 
 export const PriceHeader = memo(function PriceHeader({
@@ -96,7 +103,9 @@ function InstrumentName({
   market: string
   isPrediction: boolean
 }) {
+  const { t } = useTranslation()
   const event = usePredictionDesk()?.event ?? null
+  const collection = useNftDirectoryEntry(market, pairKey)
   const symbols = useMemo(() => [pairKey], [pairKey])
   const { items } = useInstrumentsBySymbols(symbols)
   const known = items.find((item) => item.symbol === pairKey)
@@ -116,6 +125,30 @@ function InstrumentName({
           className="block max-w-[22rem] text-xs text-muted-foreground"
         />
       </div>
+    )
+  }
+
+  // The number beside it is a floor, not a trade, so the line under the name
+  // says so.
+  if (collection) {
+    return (
+      <>
+        <CollectionAvatar
+          className="size-[38px] rounded-chip @max-[420px]/price:hidden"
+          contract={pairKey}
+          market={market}
+        />
+        <div className="min-w-0 leading-tight">
+          <p className="truncate font-display text-[19px] leading-[1.1] font-semibold tracking-[-0.035em]">
+            {collection.name}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {t('nftCollections.floorIn', {
+              currency: collection.priceCurrency ?? '',
+            })}
+          </p>
+        </div>
+      </>
     )
   }
 
@@ -165,13 +198,24 @@ function Price({
   // answer can take a while. Until it lands the newest hourly candle stands in,
   // drawn quiet because it can be minutes old.
   const last = ticker?.last ?? day?.close ?? null
-  const format = isPrediction ? formatPredictionPrice : formatBookPrice
+  const isCollection = useNftDirectoryEntry(market, pairKey) !== null
+  const format = isPrediction
+    ? formatPredictionPrice
+    : isCollection
+      ? formatNftPrice
+      : formatBookPrice
 
   // The venue's own figure first. Where it publishes none, the day's open is
   // the same arithmetic it would have done.
-  const change =
-    ticker?.change24h ??
-    (day && last != null && day.open > 0 ? (last / day.open - 1) * 100 : null)
+  const floorMove = useNftDayMove(market, pairKey, isCollection)
+  const change = isCollection
+    ? floorMove === null
+      ? null
+      : floorMove * 100
+    : (ticker?.change24h ??
+      (day && last != null && day.open > 0
+        ? (last / day.open - 1) * 100
+        : null))
   const quote = pairKey.split('-')[1] ?? ''
 
   return (

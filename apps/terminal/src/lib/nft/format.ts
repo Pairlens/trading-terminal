@@ -48,6 +48,16 @@ export function formatNftUsd(value: number | undefined | null): string {
   return `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
 }
 
+/** Every dollar of it, for the price of one thing somebody is about to buy. */
+export function formatNftUsdFull(value: number | undefined | null): string {
+  if (value == null || !Number.isFinite(value)) return '—'
+  const digits = Math.abs(value) >= 100 ? 0 : 2
+  return `$${value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })}`
+}
+
 /** A count: supply, holders, listings. */
 export function formatNftCount(value: number | undefined | null): string {
   if (value == null || !Number.isFinite(value)) return '—'

@@ -6734,7 +6734,6 @@
     "emptyBody": "Este provedor não retornou nenhum estado para a coleção.",
     "loadingLabel": "Lendo a coleção",
     "verified": "Coleção verificada",
-    "floor": "Piso",
     "volume24h": "Volume 24h",
     "marketCap": "Capitalização",
     "supply": "Supply",
@@ -6751,14 +6750,9 @@
     "emptyBody": "Nesta coleção não há nada listado nem nenhuma oferta de compra agora.",
     "loadingLabel": "Lendo os dois lados do livro",
     "asOf": "Lido {{when}}",
-    "mid": "Meio",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Qualquer",
     "depthSummary": "{{asks}} listados, {{bids}} com oferta",
     "columns": {
-      "price": "Preço",
       "item": "Item",
       "rank": "Raridade",
       "venue": "Plataforma"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "Lendo as listagens",
     "count_one": "1 listado",
     "count_other": "{{count}} listados",
-    "footnote": "Piso {{floor}}",
-    "columns": {
-      "item": "Item",
-      "price": "Preço",
-      "rank": "Raridade",
-      "venue": "Plataforma",
-      "expires": "Expira"
-    }
+    "footnote": "Piso {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Nenhuma coleção selecionada",
@@ -6788,17 +6775,7 @@
     "emptyBody": "Ninguém está oferecendo por esta coleção agora.",
     "loadingLabel": "Lendo as ofertas",
     "topBid": "Melhor compra {{price}}",
-    "footnote": "{{value}} ofertados no total",
-    "scopeCollection": "Coleção",
-    "columns": {
-      "price": "Preço",
-      "quantity": "Qtd",
-      "value": "Valor",
-      "scope": "Escopo",
-      "venue": "Plataforma",
-      "bidder": "Ofertante",
-      "expires": "Expira"
-    }
+    "footnote": "{{value}} ofertados no total"
   },
   "nftSales": {
     "noPairTitle": "Nenhuma coleção selecionada",
@@ -6809,15 +6786,7 @@
     "prints_one": "1 negócio",
     "prints_other": "{{count}} negócios",
     "footnote_one": "1 negócio, média de {{average}}",
-    "footnote_other": "{{count}} negócios, média de {{average}}",
-    "columns": {
-      "time": "Hora",
-      "item": "Item",
-      "price": "Preço",
-      "venue": "Plataforma",
-      "buyer": "Comprador",
-      "seller": "Vendedor"
-    }
+    "footnote_other": "{{count}} negócios, média de {{average}}"
   },
   "nftItems": {
     "noPairTitle": "Nenhuma coleção selecionada",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "Sem pisos por atributo",
     "emptyBody": "Este provedor não publica preços por atributo para a coleção.",
     "loadingLabel": "Lendo os pisos por atributo",
-    "groupCount_one": "1 atributo",
-    "groupCount_other": "{{count}} atributos",
-    "footnote": "{{priced}} de {{total}} valores de atributo têm piso",
-    "columns": {
-      "value": "Valor",
-      "count": "Qtd",
-      "floor": "Piso",
-      "listed": "Listado"
-    }
+    "footnote": "{{priced}} de {{total}} valores de atributo têm piso"
   },
   "nftTicket": {
     "noPairTitle": "Nenhuma coleção selecionada",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "Nenhum provedor",
     "emptyBody": "Instale um provedor de mercado NFT para negociar coleções.",
     "quantity": "Itens",
-    "price": "Preço {{currency}}",
     "token": "Token",
     "tokenPlaceholder": "Escolha um token que você tem",
     "notional": "Total",
-    "notionalUsd": "Total (USD)",
     "averagePrice": "Preço médio",
     "royalty": "Royalties",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -6891,14 +6850,7 @@
     "emptyBody": "Esta carteira não tem nenhum token da coleção.",
     "loadingLabel": "Lendo suas posições",
     "footnote_one": "1 item, {{value}} na compra",
-    "footnote_other": "{{count}} itens, {{value}} na compra",
-    "columns": {
-      "item": "Item",
-      "acquired": "Adquirido",
-      "basis": "Custo",
-      "mark": "Marcação",
-      "pnl": "PnL"
-    }
+    "footnote_other": "{{count}} itens, {{value}} na compra"
   },
   "memecoins": {
     "loading": "Lendo os launchpads",
@@ -7162,5 +7114,6 @@
       "title": "Seu plano {{plan}} continua ativo",
       "body": "O assistente agora funciona com a IA que você conecta acima, e a Pairlens não roda mais nenhuma para você. Você pode cancelar este plano no portal de cobrança."
     }
-  }
+  },
+  "nftItem": {}
 }

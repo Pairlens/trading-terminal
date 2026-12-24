@@ -6734,7 +6734,6 @@
     "emptyBody": "Bu sağlayıcı koleksiyon için durum döndürmedi.",
     "loadingLabel": "Koleksiyon okunuyor",
     "verified": "Doğrulanmış koleksiyon",
-    "floor": "Taban",
     "volume24h": "24s hacim",
     "marketCap": "Piyasa değeri",
     "supply": "Arz",
@@ -6751,14 +6750,9 @@
     "emptyBody": "Şu anda bu koleksiyonda listelenen de teklif verilen de yok.",
     "loadingLabel": "Defterin iki tarafı okunuyor",
     "asOf": "{{when}} okundu",
-    "mid": "Orta",
-    "spread": "{{amount}} (%{{percent}})",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Herhangi",
     "depthSummary": "{{asks}} listede, {{bids}} için teklif var",
     "columns": {
-      "price": "Fiyat",
       "item": "Öğe",
       "rank": "Sıra",
       "venue": "Borsa"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "Listelemeler okunuyor",
     "count_one": "1 listede",
     "count_other": "{{count}} listede",
-    "footnote": "Taban {{floor}}",
-    "columns": {
-      "item": "Öğe",
-      "price": "Fiyat",
-      "rank": "Sıra",
-      "venue": "Borsa",
-      "expires": "Bitiş"
-    }
+    "footnote": "Taban {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Seçili koleksiyon yok",
@@ -6788,17 +6775,7 @@
     "emptyBody": "Şu anda bu koleksiyona teklif veren yok.",
     "loadingLabel": "Teklifler okunuyor",
     "topBid": "En yüksek teklif {{price}}",
-    "footnote": "Toplam {{value}} teklif var",
-    "scopeCollection": "Koleksiyon",
-    "columns": {
-      "price": "Fiyat",
-      "quantity": "Adet",
-      "value": "Değer",
-      "scope": "Kapsam",
-      "venue": "Borsa",
-      "bidder": "Teklif veren",
-      "expires": "Bitiş"
-    }
+    "footnote": "Toplam {{value}} teklif var"
   },
   "nftSales": {
     "noPairTitle": "Seçili koleksiyon yok",
@@ -6809,15 +6786,7 @@
     "prints_one": "1 işlem",
     "prints_other": "{{count}} işlem",
     "footnote_one": "1 işlem, ortalama {{average}}",
-    "footnote_other": "{{count}} işlem, ortalama {{average}}",
-    "columns": {
-      "time": "Saat",
-      "item": "Öğe",
-      "price": "Fiyat",
-      "venue": "Borsa",
-      "buyer": "Alıcı",
-      "seller": "Satıcı"
-    }
+    "footnote_other": "{{count}} işlem, ortalama {{average}}"
   },
   "nftItems": {
     "noPairTitle": "Seçili koleksiyon yok",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "Özellik tabanı yok",
     "emptyBody": "Bu sağlayıcı koleksiyon için özellik bazlı fiyatlama yayımlamıyor.",
     "loadingLabel": "Özellik tabanları okunuyor",
-    "groupCount_one": "1 özellik",
-    "groupCount_other": "{{count}} özellik",
-    "footnote": "{{total}} özellik değerinin {{priced}} tanesinin tabanı var",
-    "columns": {
-      "value": "Değer",
-      "count": "Adet",
-      "floor": "Taban",
-      "listed": "Listede"
-    }
+    "footnote": "{{total}} özellik değerinin {{priced}} tanesinin tabanı var"
   },
   "nftTicket": {
     "noPairTitle": "Seçili koleksiyon yok",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "Sağlayıcı yok",
     "emptyBody": "Koleksiyonlarda işlem yapmak için bir NFT piyasa sağlayıcısı kurun.",
     "quantity": "Öğe",
-    "price": "Fiyat {{currency}}",
     "token": "Token",
     "tokenPlaceholder": "Sahip olduğunuz bir token seçin",
     "notional": "Toplam",
-    "notionalUsd": "Toplam (USD)",
     "averagePrice": "Ort. gerçekleşme",
     "royalty": "Telif",
     "royaltyValue": "%{{percent}} ({{amount}})",
@@ -6891,14 +6850,7 @@
     "emptyBody": "Bu cüzdanın koleksiyonda token'ı yok.",
     "loadingLabel": "Varlıklarınız okunuyor",
     "footnote_one": "1 adet, alışta {{value}}",
-    "footnote_other": "{{count}} adet, alışta {{value}}",
-    "columns": {
-      "item": "Öğe",
-      "acquired": "Alındı",
-      "basis": "Maliyet",
-      "mark": "İşaret",
-      "pnl": "K/Z"
-    }
+    "footnote_other": "{{count}} adet, alışta {{value}}"
   },
   "memecoins": {
     "loading": "Launchpad'ler okunuyor",
@@ -7162,5 +7114,6 @@
       "title": "{{plan}} planın hâlâ etkin",
       "body": "Asistan artık yukarıda bağladığın yapay zekâyla çalışıyor ve Pairlens senin için bir tane çalıştırmıyor. Bu planı faturalandırma portalından iptal edebilirsin."
     }
-  }
+  },
+  "nftItem": {}
 }

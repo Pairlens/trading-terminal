@@ -6866,7 +6866,6 @@
     "emptyBody": "Провайдер не вернул состояние коллекции.",
     "loadingLabel": "Читаем коллекцию",
     "verified": "Проверенная коллекция",
-    "floor": "Флор",
     "volume24h": "Объём за 24ч",
     "marketCap": "Капитализация",
     "supply": "Тираж",
@@ -6883,16 +6882,11 @@
     "emptyBody": "Сейчас по этой коллекции ничего не выставлено и ничего не предложено.",
     "loadingLabel": "Читаем обе стороны стакана",
     "asOf": "Прочитано {{when}}",
-    "mid": "Мид",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1x",
     "bidQuantity_few": "{{count}}x",
     "bidQuantity_many": "{{count}}x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Любой",
     "depthSummary": "{{asks}} выставлено, {{bids}} в бидах",
     "columns": {
-      "price": "Цена",
       "item": "Предмет",
       "rank": "Ранг",
       "venue": "Площадка"
@@ -6908,14 +6902,7 @@
     "count_few": "{{count}} выставлено",
     "count_many": "{{count}} выставлено",
     "count_other": "{{count}} выставлено",
-    "footnote": "Флор {{floor}}",
-    "columns": {
-      "item": "Предмет",
-      "price": "Цена",
-      "rank": "Ранг",
-      "venue": "Площадка",
-      "expires": "Истекает"
-    }
+    "footnote": "Флор {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Коллекция не выбрана",
@@ -6924,17 +6911,7 @@
     "emptyBody": "Сейчас никто не даёт бид по этой коллекции.",
     "loadingLabel": "Читаем офферы",
     "topBid": "Лучший бид {{price}}",
-    "footnote": "Всего в бидах {{value}}",
-    "scopeCollection": "Коллекция",
-    "columns": {
-      "price": "Цена",
-      "quantity": "Кол-во",
-      "value": "Сумма",
-      "scope": "Охват",
-      "venue": "Площадка",
-      "bidder": "Покупатель",
-      "expires": "Истекает"
-    }
+    "footnote": "Всего в бидах {{value}}"
   },
   "nftSales": {
     "noPairTitle": "Коллекция не выбрана",
@@ -6949,15 +6926,7 @@
     "footnote_one": "1 сделка, в среднем {{average}}",
     "footnote_few": "{{count}} сделки, в среднем {{average}}",
     "footnote_many": "{{count}} сделок, в среднем {{average}}",
-    "footnote_other": "{{count}} сделки, в среднем {{average}}",
-    "columns": {
-      "time": "Время",
-      "item": "Предмет",
-      "price": "Цена",
-      "venue": "Площадка",
-      "buyer": "Покупатель",
-      "seller": "Продавец"
-    }
+    "footnote_other": "{{count}} сделки, в среднем {{average}}"
   },
   "nftItems": {
     "noPairTitle": "Коллекция не выбрана",
@@ -6978,17 +6947,9 @@
     "emptyTitle": "Нет флора по атрибутам",
     "emptyBody": "Провайдер не публикует цены по отдельным атрибутам этой коллекции.",
     "loadingLabel": "Читаем флор по атрибутам",
-    "groupCount_one": "1 атрибут",
     "groupCount_few": "{{count}} атрибута",
     "groupCount_many": "{{count}} атрибутов",
-    "groupCount_other": "{{count}} атрибута",
-    "footnote": "У {{priced}} из {{total}} значений атрибутов есть флор",
-    "columns": {
-      "value": "Значение",
-      "count": "Кол-во",
-      "floor": "Флор",
-      "listed": "Листинг"
-    }
+    "footnote": "У {{priced}} из {{total}} значений атрибутов есть флор"
   },
   "nftTicket": {
     "noPairTitle": "Коллекция не выбрана",
@@ -6996,11 +6957,9 @@
     "emptyTitle": "Нет провайдера",
     "emptyBody": "Установите провайдера рынка NFT, чтобы торговать коллекциями.",
     "quantity": "Предметы",
-    "price": "Цена {{currency}}",
     "token": "Токен",
     "tokenPlaceholder": "Выберите свой токен",
     "notional": "Итого",
-    "notionalUsd": "Итого (USD)",
     "averagePrice": "Средняя цена",
     "royalty": "Роялти",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -7041,14 +7000,7 @@
     "footnote_one": "1 предмет, {{value}} по биду",
     "footnote_few": "{{count}} предмета, {{value}} по биду",
     "footnote_many": "{{count}} предметов, {{value}} по биду",
-    "footnote_other": "{{count}} предмета, {{value}} по биду",
-    "columns": {
-      "item": "Предмет",
-      "acquired": "Получен",
-      "basis": "Базис",
-      "mark": "Марк",
-      "pnl": "PnL"
-    }
+    "footnote_other": "{{count}} предмета, {{value}} по биду"
   },
   "memecoins": {
     "loading": "Читаем площадки launchpad",
@@ -7312,5 +7264,6 @@
       "title": "Ваш тариф {{plan}} всё ещё активен",
       "body": "Ассистент теперь работает через ИИ, который вы подключаете выше, и Pairlens больше не запускает его за вас. Отменить этот тариф можно в платёжном портале."
     }
-  }
+  },
+  "nftItem": {}
 }

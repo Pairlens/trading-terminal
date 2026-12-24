@@ -8,6 +8,7 @@
  */
 import { useMemo } from 'react'
 
+import { isNftChain } from '@pairlens/shared/nft-types'
 import type {
   NftCollectionSummary,
   NftPriceSeries,
@@ -15,7 +16,11 @@ import type {
 } from '@pairlens/shared/nft-types'
 import type { FloorDay } from '@/lib/nft/floor'
 
-import { useNftSeries, useNftSeriesList } from '@/hooks/use-nft-market'
+import {
+  useNftCollection,
+  useNftSeries,
+  useNftSeriesList,
+} from '@/hooks/use-nft-market'
 import { floorByDay, moveOver, moveToday } from '@/lib/nft/floor'
 
 export type NftFloor = {
@@ -58,6 +63,21 @@ export function useNftFloor(
   const { series, isLoading } = useNftSeries(row, undefined, enabled)
   const floor = useMemo(() => floorOf(row, series), [row, series])
   return { ...floor, isLoading: isLoading || !enabled }
+}
+
+/**
+ * How far a collection's floor moved in a day, by its address alone. The price
+ * header, the collection panel and the ranking all have to say the same move.
+ */
+export function useNftDayMove(
+  chain: string,
+  contract: string,
+  enabled: boolean,
+): number | null {
+  const known = isNftChain(chain) ? chain : undefined
+  const { collection } = useNftCollection(known, contract, enabled)
+  const { today } = useNftFloor(collection, enabled)
+  return collection?.floorChange24h ?? today ?? null
 }
 
 /**

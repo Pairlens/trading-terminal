@@ -672,19 +672,23 @@ export interface AnalyticsEvents {
    * collection: an NFT holding is a public on-chain position and naming it
    * beside a session is more identifying than a ticker. */
   nft_collection_opened: { source: string }
+  /** One token's own page opened. Says whether people look at single items or
+   * stay with the collection as a book. The chain only: never the collection
+   * or the token, which name a public on-chain position. */
+  nft_item_opened: { chain: string }
   /** The ladder, read. The whole feature rests on the claim that a collection
    * is a book rather than a gallery, and this is the only signal that tests
    * it: if the items grid is opened ten times for every ladder interaction,
    * the claim is wrong and the board should be rearranged. `side` says which
    * half was engaged. */
   nft_ladder_engaged: { side: 'ask' | 'bid' }
-  /** An NFT ticket submitted, by intent. The four intents are genuinely
+  /** An NFT ticket submitted, by intent. The five intents are genuinely
    * different products (a sweep is a market order, a collection offer is a
-   * resting bid), and they cost different amounts to support, so we need to
+   * resting bid, `buy` is one named token), and they cost different amounts to support, so we need to
    * know which ones are used before investing further. `size` is an item
    * count, which is not a financial exposure; no price, no collection. */
   nft_order_submitted: {
-    intent: 'sweep' | 'offer' | 'list' | 'accept'
+    intent: 'sweep' | 'offer' | 'list' | 'accept' | 'buy'
     size: number
   }
   prediction_category_selected: { category: string | null }

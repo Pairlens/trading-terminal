@@ -25,20 +25,15 @@ import { Coins } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
 import type { NftChain, NftOffer } from '@pairlens/shared/nft-types'
-import {
-  PANE_FOOTNOTE,
-  PANE_TABLE_BODY,
-  PaneEmpty,
-  Th,
-} from '@/components/panes/pane-primitives'
+import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
-  NFT_NO_VALUE,
   NftErrorBanner,
   NftPaneFallback,
   nftMarketplaceLabelKey,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
+import { NftPlainRow, soleVenue, useVenueNote } from '@/components/nft/nft-rows'
 import { NftLoadingRows } from '@/components/nft/nft-board-skeletons'
 import { useNftPaneTarget } from '@/components/nft/nft-board-target'
 import { useNftOffers } from '@/hooks/use-nft-market'
@@ -83,6 +78,9 @@ function NftOffersInner({
     [offers],
   )
 
+  const venue = soleVenue(sorted)
+  const venueNote = useVenueNote(venue)
+
   if (phase === 'loading') {
     return (
       <NftLoadingRows
@@ -120,68 +118,53 @@ function NftOffersInner({
       </PaneHeaderMetric>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <table className={cn('w-full', PANE_TABLE_BODY)}>
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr className="text-muted-foreground">
-              <Th align="right">{t('nftOffers.columns.price')}</Th>
-              <Th align="right">{t('nftOffers.columns.quantity')}</Th>
-              <Th align="right">{t('nftOffers.columns.value')}</Th>
-              <Th>{t('nftOffers.columns.scope')}</Th>
-              <Th>{t('nftOffers.columns.venue')}</Th>
-              <Th>{t('nftOffers.columns.bidder')}</Th>
-              <Th align="right">{t('nftOffers.columns.expires')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((offer, index) => {
-              const quantity = Math.max(1, offer.quantity)
-              return (
-                <tr
-                  className="border-none"
-                  key={`${offer.price}-${offer.orderId ?? index}`}
-                >
-                  <td className="py-[3px] pr-3 text-right text-up">
-                    {formatNftPrice(offer.price, offer.priceCurrency)}
-                  </td>
-                  <td className="py-[3px] pr-3 text-right">
-                    {formatNftCount(quantity)}
-                  </td>
-                  <td className="py-[3px] pr-3 text-right text-muted-foreground">
-                    {formatNftPrice(
-                      offer.price * quantity,
-                      offer.priceCurrency,
-                    )}
-                  </td>
-                  <td className="max-w-[110px] truncate py-[3px] pr-3">
-                    <OfferScope offer={offer} />
-                  </td>
-                  <td className="py-[3px] pr-3 text-[11px] text-muted-foreground">
-                    {t(nftMarketplaceLabelKey(offer.marketplace))}
-                  </td>
-                  <td className="py-[3px] pr-3 text-muted-foreground">
-                    {shortenAddress(offer.bidder)}
-                  </td>
-                  <td className="py-[3px] text-right text-muted-foreground">
-                    {offer.expiresMs
-                      ? formatTimeUntil(offer.expiresMs)
-                      : NFT_NO_VALUE}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        {sorted.map((offer, index) => {
+          const quantity = Math.max(1, offer.quantity)
+          return (
+            <NftPlainRow
+              detail={offerScope(offer) ?? t('nftOffers.anyItem')}
+              key={`${offer.price}-${offer.orderId ?? index}`}
+              sub={[
+                offer.bidder && shortenAddress(offer.bidder),
+                !venue && t(nftMarketplaceLabelKey(offer.marketplace)),
+                offer.expiresMs !== undefined &&
+                  offer.expiresMs > Date.now() &&
+                  formatTimeUntil(offer.expiresMs),
+              ]
+                .filter(Boolean)
+                .join(', ')}
+              title={
+                <span className="font-mono text-up tabular-nums">
+                  {formatNftPrice(offer.price, offer.priceCurrency)}
+                </span>
+              }
+              value={
+                quantity > 1
+                  ? t('nftOffers.wantsWorth', {
+                      count: quantity,
+                      shown: formatNftCount(quantity),
+                      value: formatNftPrice(
+                        offer.price * quantity,
+                        offer.priceCurrency,
+                      ),
+                    })
+                  : t('nftOffers.wants', { count: quantity })
+              }
+            />
+          )
+        })}
       </div>
 
-      <div
-        className={cn('flex shrink-0 items-center gap-2 pt-1.5', PANE_FOOTNOTE)}
-      >
-        <span className="min-w-0 flex-1 truncate">
-          {t('nftOffers.footnote', {
+      <p className={cn('shrink-0 truncate pt-1.5', PANE_FOOTNOTE)}>
+        {[
+          t('nftOffers.footnote', {
             value: formatNftPrice(bidTotal, currency),
-          })}
-        </span>
-      </div>
+          }),
+          venueNote,
+        ]
+          .filter(Boolean)
+          .join('. ')}
+      </p>
 
       <NftErrorBanner phase={phase} status={status} />
     </div>
@@ -189,26 +172,11 @@ function NftOffersInner({
 }
 
 /**
- * Collection-wide, one trait, or one token. Said in words, because the
- * difference decides whether a holder's own token can take the bid.
+ * One trait, or one token, said in words: it decides whether a holder's own
+ * token can take the offer. Null for an offer any of them can take.
  */
-function OfferScope({ offer }: { offer: NftOffer }) {
-  const { t } = useTranslation()
-
-  if (offer.tokenId) {
-    return <span className="text-[11px]">{formatTokenId(offer.tokenId)}</span>
-  }
-  if (offer.trait) {
-    const label = `${offer.trait.key}: ${offer.trait.value}`
-    return (
-      <span className="text-[11px]" title={label}>
-        {label}
-      </span>
-    )
-  }
-  return (
-    <span className="text-[11px] text-muted-foreground">
-      {t('nftOffers.scopeCollection')}
-    </span>
-  )
+function offerScope(offer: NftOffer): string | null {
+  if (offer.tokenId) return formatTokenId(offer.tokenId)
+  if (offer.trait) return `${offer.trait.key}: ${offer.trait.value}`
+  return null
 }

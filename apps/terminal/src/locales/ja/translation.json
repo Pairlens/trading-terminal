@@ -6734,7 +6734,6 @@
     "emptyBody": "このプロバイダーは、コレクションの状態を返しませんでした。",
     "loadingLabel": "コレクションを読み込み中",
     "verified": "認証済みコレクション",
-    "floor": "フロア",
     "volume24h": "24時間出来高",
     "marketCap": "時価総額",
     "supply": "発行数",
@@ -6751,14 +6750,9 @@
     "emptyBody": "このコレクションには現在、出品も買い注文もありません。",
     "loadingLabel": "板の両サイドを読み込み中",
     "asOf": "取得 {{when}}",
-    "mid": "仲値",
-    "spread": "{{amount}}（{{percent}}%）",
-    "bidQuantity_one": "×1",
-    "bidQuantity_other": "×{{count}}",
     "collectionWide": "全体",
     "depthSummary": "出品 {{asks}}、買い注文 {{bids}}",
     "columns": {
-      "price": "価格",
       "item": "アイテム",
       "rank": "順位",
       "venue": "取引所"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "出品を読み込み中",
     "count_one": "出品 1 件",
     "count_other": "出品 {{count}} 件",
-    "footnote": "フロア {{floor}}",
-    "columns": {
-      "item": "アイテム",
-      "price": "価格",
-      "rank": "順位",
-      "venue": "取引所",
-      "expires": "期限"
-    }
+    "footnote": "フロア {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "コレクションが未選択です",
@@ -6788,17 +6775,7 @@
     "emptyBody": "このコレクションには現在、買い注文がありません。",
     "loadingLabel": "オファーを読み込み中",
     "topBid": "最高買値 {{price}}",
-    "footnote": "買い注文の合計 {{value}}",
-    "scopeCollection": "コレクション",
-    "columns": {
-      "price": "価格",
-      "quantity": "数量",
-      "value": "金額",
-      "scope": "対象",
-      "venue": "取引所",
-      "bidder": "入札者",
-      "expires": "期限"
-    }
+    "footnote": "買い注文の合計 {{value}}"
   },
   "nftSales": {
     "noPairTitle": "コレクションが未選択です",
@@ -6809,15 +6786,7 @@
     "prints_one": "約定 1 件",
     "prints_other": "約定 {{count}} 件",
     "footnote_one": "約定 1 件、平均 {{average}}",
-    "footnote_other": "約定 {{count}} 件、平均 {{average}}",
-    "columns": {
-      "time": "時刻",
-      "item": "アイテム",
-      "price": "価格",
-      "venue": "取引所",
-      "buyer": "買い手",
-      "seller": "売り手"
-    }
+    "footnote_other": "約定 {{count}} 件、平均 {{average}}"
   },
   "nftItems": {
     "noPairTitle": "コレクションが未選択です",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "属性フロアがありません",
     "emptyBody": "このプロバイダーは、コレクションの属性別価格を公開していません。",
     "loadingLabel": "属性フロアを読み込み中",
-    "groupCount_one": "属性 1 件",
-    "groupCount_other": "属性 {{count}} 件",
-    "footnote": "属性値 {{total}} 件のうち {{priced}} 件にフロアがあります",
-    "columns": {
-      "value": "属性値",
-      "count": "該当数",
-      "floor": "フロア",
-      "listed": "出品数"
-    }
+    "footnote": "属性値 {{total}} 件のうち {{priced}} 件にフロアがあります"
   },
   "nftTicket": {
     "noPairTitle": "コレクションが未選択です",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "プロバイダーがありません",
     "emptyBody": "コレクションを取引するには、NFTマーケットのプロバイダーをインストールしてください。",
     "quantity": "アイテム数",
-    "price": "価格 {{currency}}",
     "token": "トークン",
     "tokenPlaceholder": "保有トークンを選択",
     "notional": "合計",
-    "notionalUsd": "合計（USD）",
     "averagePrice": "平均約定価格",
     "royalty": "ロイヤリティ",
     "royaltyValue": "{{percent}}%（{{amount}}）",
@@ -6891,14 +6850,7 @@
     "emptyBody": "このウォレットは、コレクション内のトークンを保有していません。",
     "loadingLabel": "保有内容を読み込み中",
     "footnote_one": "保有 1 件、買値評価 {{value}}",
-    "footnote_other": "保有 {{count}} 件、買値評価 {{value}}",
-    "columns": {
-      "item": "アイテム",
-      "acquired": "取得日",
-      "basis": "取得価格",
-      "mark": "マーク価格",
-      "pnl": "損益"
-    }
+    "footnote_other": "保有 {{count}} 件、買値評価 {{value}}"
   },
   "memecoins": {
     "loading": "Launchpad を読み込み中",
@@ -7162,5 +7114,6 @@
       "title": "{{plan}} プランはまだ有効です",
       "body": "アシスタントは上で接続したAIで動くようになり、PairlensがAIを代わりに運用することはなくなりました。このプランは請求ポータルで解約できます。"
     }
-  }
+  },
+  "nftItem": {}
 }

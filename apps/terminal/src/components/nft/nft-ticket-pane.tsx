@@ -6,14 +6,19 @@
  *
  * The whole point of treating a collection as a book is that its trades are
  * ordinary orders, so this ticket refuses to invent a fifth grammar for them.
- * Each intent maps onto a side and a type, and the ticket SAYS which, in the
- * line under the tabs, because a trader who knows what a market buy is should
- * not have to guess what "sweep" does to their money:
+ * A side first, like every other ticket, and then whether you take the price
+ * that is there or name your own. The line underneath says what that does to
+ * your money, because nobody should have to guess:
  *
- *   Sweep N       market buy, size N. Takes the N cheapest listings.
- *   Make offer    limit buy at P, size N. A collection offer, any N tokens.
- *   List item     limit sell at P of one token you own.
- *   Accept bid    market sell of one token you own, into the best standing bid.
+ *   Buy, cheapest now    market buy, size N. Takes the N cheapest listings.
+ *   Buy, make an offer   limit buy at P, size N. A collection offer, any N.
+ *   Sell, best offer     market sell of one token you own, into the top bid.
+ *   Sell, set a price    limit sell at P of one token you own.
+ *
+ * Pointed at ONE token (its own page), it is that token's ticket: buy exactly
+ * this one, or sell it when it is yours. There is no offer there. The venue
+ * order this terminal can sign is a collection offer, which any holder can hit
+ * with any item, and somebody who opened #7897 did not ask for "one of them".
  *
  * Sizes are item counts, whole, because an NFT is indivisible and a fractional
  * size is a bug rather than a rounding artefact.
@@ -43,7 +48,6 @@ import { useTranslation } from 'react-i18next'
 import { ShoppingBasket } from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
-import { Input } from '@pairlens/ui/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -52,12 +56,21 @@ import {
   SelectValue,
 } from '@pairlens/ui/components/ui/select'
 
-import type { NftChain, NftListing } from '@pairlens/shared/nft-types'
+import type { NftChain, NftItem, NftListing } from '@pairlens/shared/nft-types'
+import type { TicketSide } from '@/components/terminal/ticket/ticket-parts'
 import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
-import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
+import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
+import { TradeConnectGate } from '@/components/terminal/trade-connect-gate'
 import { OrderButton } from '@/components/terminal/order-button/order-button'
+import {
+  AmountWell,
+  QuickPick,
+  SideKeys,
+  TicketRow,
+} from '@/components/terminal/ticket/ticket-parts'
 import {
   NFT_NO_VALUE,
   NftPaneFallback,
@@ -65,6 +78,7 @@ import {
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
 import {
+  nftWalletChain,
   useNftBoardWallet,
   useNftPaneTarget,
 } from '@/components/nft/nft-board-target'
@@ -73,12 +87,24 @@ import {
   useNftCollection,
   useNftHoldings,
 } from '@/hooks/use-nft-market'
+import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { useMarketData } from '@/lib/market-data-provider'
-import { formatNftPrice, formatNftUsd, formatTokenId } from '@/lib/nft/format'
+import {
+  formatNftPrice,
+  formatNftUsdFull,
+  formatTokenId,
+} from '@/lib/nft/format'
+import { track } from '@/lib/analytics-events'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 
 /** The four intents, and the order each one really is. */
 type NftIntent = 'sweep' | 'offer' | 'list' | 'accept'
+
+/** What each side can do, the price that is there first. */
+const SIDE_INTENTS: Record<TicketSide, ReadonlyArray<NftIntent>> = {
+  buy: ['sweep', 'offer'],
+  sell: ['accept', 'list'],
+}
 
 const INTENT_ORDER: Record<
   NftIntent,
@@ -89,8 +115,6 @@ const INTENT_ORDER: Record<
   list: { side: 'sell', type: 'limit' },
   accept: { side: 'sell', type: 'market' },
 }
-
-const INTENTS: Array<NftIntent> = ['sweep', 'offer', 'list', 'accept']
 
 /**
  * How far a market order's bound sits from the price the ticket quoted, as a
@@ -126,6 +150,13 @@ const INTENT_PLACED_KEYS: Record<NftIntent, string> = {
   accept: 'nftTicket.placed.accept',
 }
 
+const INTENT_GO_KEYS: Record<NftIntent, string> = {
+  sweep: 'nftTicket.go.sweep',
+  offer: 'nftTicket.go.offer',
+  list: 'nftTicket.go.list',
+  accept: 'nftTicket.go.accept',
+}
+
 export function NftTicketPane() {
   const { t } = useTranslation()
   const target = useNftPaneTarget()
@@ -140,24 +171,45 @@ export function NftTicketPane() {
     )
   }
 
-  return <NftTicketInner chain={target.chain} contract={target.contract} />
+  return <NftTicket chain={target.chain} contract={target.contract} />
 }
 
-function NftTicketInner({
+export function NftTicket({
   chain,
   contract,
+  token,
 }: {
   chain: NftChain
   contract: string
+  /** The one token this ticket is about. Absent on a collection's board. */
+  token?: NftItem
 }) {
   const { t } = useTranslation()
   const { placeOrder } = useMarketData()
   const { wallet, sealed, loaded } = useNftBoardWallet(chain)
 
-  const [intent, setIntent] = useState<NftIntent>('sweep')
+  const [confirmMode] = useTradeConfirmMode()
+  const owned = Boolean(
+    token?.owner &&
+    wallet &&
+    token.owner.toLowerCase() === wallet.address.toLowerCase(),
+  )
+
+  const [picked, setIntent] = useState<NftIntent>('sweep')
+  // One token is bought or, when it is this wallet's own, sold. Derived rather
+  // than corrected in an effect: a frame of the wrong side is a frame in which
+  // the button would have said it.
+  const intent: NftIntent = token
+    ? owned
+      ? picked === 'list'
+        ? 'list'
+        : 'accept'
+      : 'sweep'
+    : picked
   const [quantity, setQuantity] = useState('1')
   const [price, setPrice] = useState('')
-  const [tokenId, setTokenId] = useState('')
+  const [chosenToken, setChosenToken] = useState('')
+  const tokenId = token?.tokenId ?? chosenToken
   const [submitting, setSubmitting] = useState(false)
 
   const { book, ...bookStatus } = useNftBook(chain, contract)
@@ -168,12 +220,18 @@ function NftTicketInner({
     chain,
     wallet?.address,
     contract,
-    Boolean(wallet) && (intent === 'list' || intent === 'accept'),
+    Boolean(wallet) && !token && (intent === 'list' || intent === 'accept'),
   )
 
+  // One token has one ask: its own. The ladder under it is other tokens.
   const asks = useMemo(
-    () => [...(book?.asks ?? [])].sort((a, b) => a.price - b.price),
-    [book],
+    () =>
+      token
+        ? token.listPrice
+          ? [{ price: token.listPrice }]
+          : []
+        : [...(book?.asks ?? [])].sort((a, b) => a.price - b.price),
+    [book, token],
   )
   // Collection-wide bids only. A trait or single-token offer can sit at the top
   // of the book and the connector will still refuse to sell into it (its
@@ -190,14 +248,24 @@ function NftTicketInner({
   // The manifest gates this pane on a wallet, but a sealed vault and a fresh
   // profile both reach it anyway, and they need different sentences.
   if (sealed || (loaded && !wallet)) {
+    const venueLabel = t(nftChainLabelKey(chain))
     return (
-      <PaneCredentialsRequired
-        compact
-        kind="wallet"
-        market={chain}
-        state={sealed ? 'sealed' : 'missing'}
-        venueLabel={t(nftChainLabelKey(chain))}
-      />
+      <div className={token ? 'h-[300px] shrink-0' : 'h-full min-h-0'}>
+        {sealed ? (
+          <PaneCredentialsRequired
+            kind="wallet"
+            market={chain}
+            state="sealed"
+            venueLabel={venueLabel}
+          />
+        ) : (
+          <TradeConnectGate
+            chain={nftWalletChain(chain)}
+            market={chain}
+            venueLabel={venueLabel}
+          />
+        )}
+      </div>
     )
   }
 
@@ -225,9 +293,10 @@ function NftTicketInner({
       : null
 
   const { side, type } = INTENT_ORDER[intent]
-  const wantsQuantity = intent === 'sweep' || intent === 'offer'
+  const wantsQuantity = !token && (intent === 'sweep' || intent === 'offer')
   const wantsPrice = type === 'limit'
   const wantsToken = intent === 'list' || intent === 'accept'
+  const namesToken = wantsToken || Boolean(token)
 
   const count = wantsQuantity ? normalizeCount(quantity) : 1
   const limitPrice = wantsPrice ? normalizePrice(price) : null
@@ -250,7 +319,7 @@ function NftTicketInner({
     count > 0 &&
     orderPrice !== null &&
     orderPrice > 0 &&
-    (!wantsToken || tokenId.length > 0) &&
+    (!namesToken || tokenId.length > 0) &&
     (intent !== 'sweep' || asks.length > 0) &&
     (intent !== 'accept' || bestBid !== null)
 
@@ -267,8 +336,9 @@ function NftTicketInner({
         // Item counts, whole. The venue counts tokens, never fractions.
         size: String(count),
         price: String(orderPrice),
-        // Which token a sell names. A collection-wide buy carries none.
-        ...(wantsToken && tokenId ? { tokenId } : {}),
+        // Which token a sell names, and a buy of one token's own listing. A
+        // collection-wide buy carries none.
+        ...(namesToken && tokenId ? { tokenId } : {}),
         walletId: wallet.id,
         mode: 'live',
       })
@@ -282,11 +352,22 @@ function NftTicketInner({
           count: done,
           collection: collection?.name ?? contract,
         })
-        toast.success(t(INTENT_PLACED_KEYS[intent]), {
-          // A short fill carries its reason from the connector, in the same
-          // untranslated voice every other venue refusal reaches this pane in.
-          description: result.error ? `${body} ${result.error}` : body,
+        track('nft_order_submitted', {
+          intent: token && !owned ? 'buy' : intent,
+          size: done,
         })
+        toast.success(
+          t(
+            token && !owned
+              ? 'nftTicket.placed.token'
+              : INTENT_PLACED_KEYS[intent],
+          ),
+          {
+            // A short fill carries its reason from the connector, in the same
+            // untranslated voice every other venue refusal reaches this pane in.
+            description: result.error ? `${body} ${result.error}` : body,
+          },
+        )
         if (wantsQuantity) setQuantity('1')
         if (wantsPrice) setPrice('')
         return true
@@ -304,131 +385,181 @@ function NftTicketInner({
     return false
   }
 
-  return (
-    <div className="flex h-full min-h-0 flex-col gap-2 py-1">
-      <div className="grid shrink-0 grid-cols-4 gap-1">
-        {INTENTS.map((option) => (
-          <button
-            className={cn(
-              'rounded-md px-1 py-1 text-[11px] font-medium transition-colors',
-              option === intent
-                ? 'bg-well text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-            key={option}
-            onClick={() => setIntent(option)}
-            type="button"
-          >
-            {t(INTENT_LABEL_KEYS[option])}
-          </button>
-        ))}
-      </div>
+  const usd = (value: number | null) =>
+    usdPerUnit === null || value === null
+      ? NFT_NO_VALUE
+      : formatNftUsdFull(value * usdPerUnit)
+  const royalty = collection?.royaltyRate
+  const hold = confirmMode === 'hold'
+  const nothingToBuy = intent === 'sweep' && asks.length === 0
 
-      <p className="shrink-0 text-[11px] leading-relaxed text-muted-foreground">
-        {t(INTENT_MAPPING_KEYS[intent])}
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-2.5',
+        token ? 'shrink-0' : 'h-full min-h-0 overflow-y-auto pb-0.5',
+      )}
+    >
+      {!token && (
+        <SideKeys
+          buyLabel={t('terminal.trade.buy')}
+          className="shrink-0"
+          onChange={(next) => setIntent(SIDE_INTENTS[next][0])}
+          sellLabel={t('terminal.trade.sell')}
+          side={side}
+        />
+      )}
+
+      {(!token || owned) && (
+        <div className="flex shrink-0 flex-wrap gap-0.5">
+          {SIDE_INTENTS[side].map((option) => (
+            <button
+              aria-pressed={option === intent}
+              className={cn(PICK, option === intent && PICK_ON)}
+              key={option}
+              onClick={() => setIntent(option)}
+              type="button"
+            >
+              {t(INTENT_LABEL_KEYS[option])}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {wantsToken && !token && (
+        <Select
+          onValueChange={(value) => setChosenToken(value ?? '')}
+          value={chosenToken}
+        >
+          <SelectTrigger
+            aria-label={t('nftTicket.token')}
+            className="h-11! w-full shrink-0 rounded-xl border-transparent bg-well px-3 text-[13px]"
+          >
+            <SelectValue placeholder={t('nftTicket.tokenPlaceholder')} />
+          </SelectTrigger>
+          <SelectContent>
+            {holdings.map((holding) => (
+              <SelectItem key={holding.tokenId} value={holding.tokenId}>
+                {formatTokenId(holding.tokenId)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
+      {wantsPrice ? (
+        <AmountWell
+          below={usd(quote.notional)}
+          label={
+            intent === 'offer'
+              ? t('nftTicket.offerEach')
+              : t('nftTicket.yourPrice')
+          }
+          onChange={setPrice}
+          unit={currency ?? ''}
+          value={price}
+        />
+      ) : (
+        <div className="shrink-0 rounded-[12px] bg-well px-3 pt-[9px] pb-2.5">
+          <p className="text-xs text-muted-foreground">
+            {t(intent === 'accept' ? 'nftTicket.youGet' : 'nftTicket.youPay')}
+          </p>
+          <p className="mt-0.5 flex h-[42px] items-center gap-2">
+            <span className="min-w-0 flex-1 truncate font-display text-[34px] font-semibold tracking-[-0.045em] tabular-nums">
+              {formatNftPrice(quote.notional)}
+            </span>
+            <span className="text-[13px] font-semibold text-muted-foreground">
+              {currency}
+            </span>
+          </p>
+          <p className="h-4 truncate font-mono text-xs leading-4 text-muted-foreground tabular-nums">
+            {usd(quote.notional)}
+          </p>
+        </div>
+      )}
+
+      {wantsQuantity && <CountRow count={quantity} onChange={setQuantity} />}
+
+      <p className="shrink-0 text-xs leading-[1.4] text-muted-foreground">
+        {token && !owned
+          ? nothingToBuy
+            ? t('nftTicket.notForSale')
+            : t('nftTicket.mapping.token')
+          : t(INTENT_MAPPING_KEYS[intent])}
       </p>
 
-      <div className="flex shrink-0 flex-col gap-1.5">
-        {wantsQuantity && (
-          <Field label={t('nftTicket.quantity')}>
-            <Input
-              className="h-7 rounded-md border-transparent bg-well px-2 text-right font-mono text-[11.5px] tabular-nums"
-              inputMode="numeric"
-              onChange={(event) => setQuantity(event.target.value)}
-              placeholder="1"
-              value={quantity}
-            />
-          </Field>
+      <dl className="flex shrink-0 flex-col gap-1.5">
+        {intent === 'offer' && count > 1 && (
+          <TicketRow label={t('nftTicket.notional')}>
+            {formatNftPrice(quote.notional, currency)}
+          </TicketRow>
         )}
-
-        {wantsPrice && (
-          <Field
-            label={t('nftTicket.price', { currency: currency ?? '' }).trim()}
+        {quote.average !== null && count > 1 && intent === 'sweep' && (
+          <TicketRow label={t('nftTicket.averagePrice')}>
+            {formatNftPrice(quote.average, currency)}
+          </TicketRow>
+        )}
+        {quote.bound !== null && (
+          // The number that is actually signed for. A book that moves past it
+          // is refused by the connector, so it is what the reader agrees to.
+          <TicketRow
+            label={t(
+              intent === 'accept'
+                ? 'nftTicket.neverLess'
+                : count > 1
+                  ? 'nftTicket.neverMoreEach'
+                  : 'nftTicket.neverMore',
+            )}
           >
-            <Input
-              className="h-7 rounded-md border-transparent bg-well px-2 text-right font-mono text-[11.5px] tabular-nums"
-              inputMode="decimal"
-              onChange={(event) => setPrice(event.target.value)}
-              placeholder="0.00"
-              value={price}
-            />
-          </Field>
+            {formatNftPrice(quote.bound, currency)}
+          </TicketRow>
         )}
-
-        {wantsToken && (
-          <Field label={t('nftTicket.token')}>
-            <Select
-              onValueChange={(value) => setTokenId(value ?? '')}
-              value={tokenId}
-            >
-              <SelectTrigger className="h-7 w-full rounded-md border-transparent bg-well px-2 font-mono text-[11.5px]">
-                <SelectValue placeholder={t('nftTicket.tokenPlaceholder')} />
-              </SelectTrigger>
-              <SelectContent>
-                {holdings.map((holding) => (
-                  <SelectItem key={holding.tokenId} value={holding.tokenId}>
-                    {formatTokenId(holding.tokenId)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+        <TicketRow label={t('nftTicket.royalty')}>
+          {royalty == null
+            ? NFT_NO_VALUE
+            : t('nftTicket.royaltyValue', {
+                // A rate, not basis points: 0.025 IS 2.5%, so the percent is
+                // one multiplication and the amount is none at all.
+                percent: (royalty * 100).toFixed(2),
+                amount:
+                  quote.notional === null
+                    ? NFT_NO_VALUE
+                    : formatNftPrice(quote.notional * royalty, currency),
+              })}
+        </TicketRow>
+        {type === 'market' && (
+          <TicketRow label={t('nftTicket.networkFee')}>
+            <span className="font-sans font-medium">
+              {t('nftTicket.onTop')}
+            </span>
+          </TicketRow>
         )}
-      </div>
-
-      <div className="min-h-0 flex-1" />
-
-      <dl className="flex shrink-0 flex-col gap-[3px] rounded-lg bg-well px-2 py-1.5 text-[11px] text-muted-foreground">
-        <SummaryRow
-          label={t('nftTicket.notional')}
-          value={formatNftPrice(quote.notional, currency)}
-        />
-        <SummaryRow
-          label={t('nftTicket.notionalUsd')}
-          value={
-            usdPerUnit === null || quote.notional === null
-              ? NFT_NO_VALUE
-              : formatNftUsd(quote.notional * usdPerUnit)
-          }
-        />
-        {quote.average !== null && count > 1 && (
-          <SummaryRow
-            label={t('nftTicket.averagePrice')}
-            value={formatNftPrice(quote.average, currency)}
-          />
-        )}
-        <SummaryRow
-          label={t('nftTicket.royalty')}
-          value={
-            collection?.royaltyRate == null
-              ? NFT_NO_VALUE
-              : t('nftTicket.royaltyValue', {
-                  // A rate, not basis points: 0.025 IS 2.5%, so the percent is
-                  // one multiplication and the amount is none at all.
-                  percent: (collection.royaltyRate * 100).toFixed(2),
-                  amount:
-                    quote.notional === null
-                      ? NFT_NO_VALUE
-                      : formatNftPrice(
-                          quote.notional * collection.royaltyRate,
-                          currency,
-                        ),
-                })
-          }
-        />
       </dl>
 
-      {quote.shortfall > 0 && (
-        <p className={cn('shrink-0', PANE_FOOTNOTE)}>
+      {quote.shortfall > 0 && !token && (
+        <p className="shrink-0 text-xs text-caution">
           {t('nftTicket.thinBook', { count: quote.shortfall })}
         </p>
       )}
 
       <OrderButton
-        className="shrink-0"
+        className={cn('shrink-0', !token && 'mt-auto')}
         disabled={!canSubmit}
+        hint={t('terminal.trade.gestureAndMoney', {
+          gesture: t(
+            hold ? 'terminal.trade.holdToPlace' : 'terminal.trade.clickToPlace',
+          ),
+          money: t('terminal.trade.realMoneyOn', { venue: 'OpenSea' }),
+        })}
         holdMs={tradeHoldMs(true)}
-        label={t(INTENT_LABEL_KEYS[intent])}
+        key={`${contract}:${tokenId}:${intent}`}
+        label={
+          quote.notional === null
+            ? t(side === 'buy' ? 'terminal.trade.buy' : 'terminal.trade.sell')
+            : t(INTENT_GO_KEYS[intent], {
+                price: formatNftPrice(quote.notional, currency),
+              })
+        }
         onConfirm={submit}
         sentLabel={t('terminal.trade.sentTo', { venue: 'OpenSea' })}
         tone={side}
@@ -438,30 +569,38 @@ function NftTicketInner({
   )
 }
 
-function Field({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <label className="flex items-center gap-2">
-      <span className="w-[74px] shrink-0 font-mono text-[11px] font-semibold text-muted-foreground">
-        {label}
-      </span>
-      <span className="min-w-0 flex-1">{children}</span>
-    </label>
-  )
-}
+const COUNTS = ['1', '3', '5', '10'] as const
 
-function SummaryRow({ label, value }: { label: string; value: string }) {
+/** How many. The usual few are one press, any other number is typed. */
+function CountRow({
+  count,
+  onChange,
+}: {
+  count: string
+  onChange: (count: string) => void
+}) {
+  const { t } = useTranslation()
   return (
-    <div className="flex items-baseline justify-between gap-2">
-      <dt className="truncate">{label}</dt>
-      <dd className="shrink-0 font-mono tabular-nums text-foreground">
-        {value}
-      </dd>
+    <div className="flex shrink-0 items-center gap-1.5">
+      <label className="flex h-7 min-w-0 flex-[1.6] cursor-text items-center gap-1.5 rounded-pick bg-well px-2 text-xs text-muted-foreground has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring">
+        <span className="truncate">{t('nftTicket.quantity')}</span>
+        <input
+          className="w-full min-w-6 flex-1 bg-transparent text-right font-mono font-medium text-foreground tabular-nums outline-hidden"
+          inputMode="numeric"
+          onChange={(event) => onChange(event.target.value)}
+          placeholder="1"
+          value={count}
+        />
+      </label>
+      {COUNTS.map((value) => (
+        <QuickPick
+          key={value}
+          on={count.trim() === value}
+          onClick={() => onChange(value)}
+        >
+          {value}
+        </QuickPick>
+      ))}
     </div>
   )
 }
@@ -492,7 +631,7 @@ function quoteOrder({
   limitPrice,
 }: {
   intent: NftIntent
-  asks: Array<NftListing>
+  asks: Array<Pick<NftListing, 'price'>>
   bestBidPrice: number | null
   count: number
   limitPrice: number | null

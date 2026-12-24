@@ -6734,7 +6734,6 @@
     "emptyBody": "ผู้ให้บริการรายนี้ไม่ส่งสถานะของคอลเลกชันกลับมา",
     "loadingLabel": "กำลังอ่านคอลเลกชัน",
     "verified": "คอลเลกชันที่ยืนยันแล้ว",
-    "floor": "ราคาพื้น",
     "volume24h": "ปริมาณ 24 ชม.",
     "marketCap": "มูลค่าตลาด",
     "supply": "อุปทาน",
@@ -6751,14 +6750,9 @@
     "emptyBody": "ตอนนี้ไม่มีรายการลงขายและไม่มีการเสนอซื้อในคอลเลกชันนี้",
     "loadingLabel": "กำลังอ่านบุ๊กทั้งสองฝั่ง",
     "asOf": "อ่านเมื่อ {{when}}",
-    "mid": "ราคากลาง",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "ใดก็ได้",
     "depthSummary": "ลงขาย {{asks}} เสนอซื้อ {{bids}}",
     "columns": {
-      "price": "ราคา",
       "item": "ไอเทม",
       "rank": "อันดับ",
       "venue": "ตลาด"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "กำลังอ่านรายการขาย",
     "count_one": "ลงขาย 1 รายการ",
     "count_other": "ลงขาย {{count}} รายการ",
-    "footnote": "ราคาพื้น {{floor}}",
-    "columns": {
-      "item": "ไอเทม",
-      "price": "ราคา",
-      "rank": "อันดับ",
-      "venue": "ตลาด",
-      "expires": "หมดอายุ"
-    }
+    "footnote": "ราคาพื้น {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "ยังไม่ได้เลือกคอลเลกชัน",
@@ -6788,17 +6775,7 @@
     "emptyBody": "ตอนนี้ไม่มีใครเสนอซื้อคอลเลกชันนี้",
     "loadingLabel": "กำลังอ่านข้อเสนอ",
     "topBid": "เสนอซื้อสูงสุด {{price}}",
-    "footnote": "เสนอซื้อรวม {{value}}",
-    "scopeCollection": "คอลเลกชัน",
-    "columns": {
-      "price": "ราคา",
-      "quantity": "จำนวน",
-      "value": "มูลค่า",
-      "scope": "ขอบเขต",
-      "venue": "ตลาด",
-      "bidder": "ผู้เสนอซื้อ",
-      "expires": "หมดอายุ"
-    }
+    "footnote": "เสนอซื้อรวม {{value}}"
   },
   "nftSales": {
     "noPairTitle": "ยังไม่ได้เลือกคอลเลกชัน",
@@ -6809,15 +6786,7 @@
     "prints_one": "1 รายการ",
     "prints_other": "{{count}} รายการ",
     "footnote_one": "1 รายการ เฉลี่ย {{average}}",
-    "footnote_other": "{{count}} รายการ เฉลี่ย {{average}}",
-    "columns": {
-      "time": "เวลา",
-      "item": "ไอเทม",
-      "price": "ราคา",
-      "venue": "ตลาด",
-      "buyer": "ผู้ซื้อ",
-      "seller": "ผู้ขาย"
-    }
+    "footnote_other": "{{count}} รายการ เฉลี่ย {{average}}"
   },
   "nftItems": {
     "noPairTitle": "ยังไม่ได้เลือกคอลเลกชัน",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "ไม่มีราคาพื้นรายคุณลักษณะ",
     "emptyBody": "ผู้ให้บริการรายนี้ไม่เผยแพร่ราคาแยกตามคุณลักษณะของคอลเลกชัน",
     "loadingLabel": "กำลังอ่านราคาพื้นรายคุณลักษณะ",
-    "groupCount_one": "1 คุณลักษณะ",
-    "groupCount_other": "{{count}} คุณลักษณะ",
-    "footnote": "ค่าคุณลักษณะ {{priced}} จาก {{total}} มีราคาพื้น",
-    "columns": {
-      "value": "ค่า",
-      "count": "จำนวน",
-      "floor": "ราคาพื้น",
-      "listed": "ลงขาย"
-    }
+    "footnote": "ค่าคุณลักษณะ {{priced}} จาก {{total}} มีราคาพื้น"
   },
   "nftTicket": {
     "noPairTitle": "ยังไม่ได้เลือกคอลเลกชัน",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "ไม่มีผู้ให้บริการ",
     "emptyBody": "ติดตั้งผู้ให้บริการตลาด NFT เพื่อเทรดคอลเลกชัน",
     "quantity": "จำนวนไอเทม",
-    "price": "ราคา {{currency}}",
     "token": "โทเค็น",
     "tokenPlaceholder": "เลือกโทเค็นที่คุณถืออยู่",
     "notional": "รวม",
-    "notionalUsd": "รวม (USD)",
     "averagePrice": "ราคาจับคู่เฉลี่ย",
     "royalty": "ค่าลิขสิทธิ์",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -6891,14 +6850,7 @@
     "emptyBody": "วอลเล็ตนี้ไม่มีโทเค็นในคอลเลกชันนี้",
     "loadingLabel": "กำลังอ่านสิ่งที่คุณถืออยู่",
     "footnote_one": "ถือ 1 ชิ้น มูลค่า {{value}} ที่ราคาเสนอซื้อ",
-    "footnote_other": "ถือ {{count}} ชิ้น มูลค่า {{value}} ที่ราคาเสนอซื้อ",
-    "columns": {
-      "item": "ไอเทม",
-      "acquired": "ได้มาเมื่อ",
-      "basis": "ต้นทุน",
-      "mark": "ราคามาร์ก",
-      "pnl": "กำไร/ขาดทุน"
-    }
+    "footnote_other": "ถือ {{count}} ชิ้น มูลค่า {{value}} ที่ราคาเสนอซื้อ"
   },
   "memecoins": {
     "loading": "กำลังอ่านข้อมูล Launchpad",
@@ -7162,5 +7114,6 @@
       "title": "แพ็กเกจ {{plan}} ของคุณยังใช้งานอยู่",
       "body": "ตอนนี้ผู้ช่วยทำงานด้วย AI ที่คุณเชื่อมต่อด้านบน และ Pairlens ไม่ได้รัน AI ให้คุณอีกต่อไป คุณยกเลิกแพ็กเกจนี้ได้ในพอร์ทัลการเรียกเก็บเงิน"
     }
-  }
+  },
+  "nftItem": {}
 }

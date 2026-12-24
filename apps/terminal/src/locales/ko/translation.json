@@ -6734,7 +6734,6 @@
     "emptyBody": "이 제공자가 컬렉션 상태를 반환하지 않았습니다.",
     "loadingLabel": "컬렉션을 읽는 중",
     "verified": "인증된 컬렉션",
-    "floor": "바닥가",
     "volume24h": "24시간 거래대금",
     "marketCap": "시가총액",
     "supply": "발행량",
@@ -6751,14 +6750,9 @@
     "emptyBody": "지금 이 컬렉션에는 나온 매물도, 들어온 오퍼도 없습니다.",
     "loadingLabel": "호가창 양쪽을 읽는 중",
     "asOf": "{{when}} 기준",
-    "mid": "중간가",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1개",
-    "bidQuantity_other": "{{count}}개",
     "collectionWide": "전체",
     "depthSummary": "매물 {{asks}}, 오퍼 {{bids}}",
     "columns": {
-      "price": "가격",
       "item": "아이템",
       "rank": "희귀도",
       "venue": "거래소"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "매물을 읽는 중",
     "count_one": "매물 1개",
     "count_other": "매물 {{count}}개",
-    "footnote": "바닥가 {{floor}}",
-    "columns": {
-      "item": "아이템",
-      "price": "가격",
-      "rank": "희귀도",
-      "venue": "거래소",
-      "expires": "만료"
-    }
+    "footnote": "바닥가 {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "선택된 컬렉션 없음",
@@ -6788,17 +6775,7 @@
     "emptyBody": "지금 이 컬렉션에 오퍼를 넣은 사람이 없습니다.",
     "loadingLabel": "오퍼를 읽는 중",
     "topBid": "최고 오퍼 {{price}}",
-    "footnote": "오퍼 총액 {{value}}",
-    "scopeCollection": "컬렉션",
-    "columns": {
-      "price": "가격",
-      "quantity": "수량",
-      "value": "금액",
-      "scope": "범위",
-      "venue": "거래소",
-      "bidder": "매수자",
-      "expires": "만료"
-    }
+    "footnote": "오퍼 총액 {{value}}"
   },
   "nftSales": {
     "noPairTitle": "선택된 컬렉션 없음",
@@ -6809,15 +6786,7 @@
     "prints_one": "체결 1건",
     "prints_other": "체결 {{count}}건",
     "footnote_one": "체결 1건, 평균 {{average}}",
-    "footnote_other": "체결 {{count}}건, 평균 {{average}}",
-    "columns": {
-      "time": "시각",
-      "item": "아이템",
-      "price": "가격",
-      "venue": "거래소",
-      "buyer": "매수자",
-      "seller": "매도자"
-    }
+    "footnote_other": "체결 {{count}}건, 평균 {{average}}"
   },
   "nftItems": {
     "noPairTitle": "선택된 컬렉션 없음",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "속성 바닥가 없음",
     "emptyBody": "이 제공자는 컬렉션의 속성별 가격을 공개하지 않습니다.",
     "loadingLabel": "속성 바닥가를 읽는 중",
-    "groupCount_one": "속성 1개",
-    "groupCount_other": "속성 {{count}}개",
-    "footnote": "속성 값 {{total}}개 중 {{priced}}개에 바닥가가 있습니다",
-    "columns": {
-      "value": "값",
-      "count": "개수",
-      "floor": "바닥가",
-      "listed": "매물"
-    }
+    "footnote": "속성 값 {{total}}개 중 {{priced}}개에 바닥가가 있습니다"
   },
   "nftTicket": {
     "noPairTitle": "선택된 컬렉션 없음",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "제공자 없음",
     "emptyBody": "컬렉션을 거래하려면 NFT 마켓 제공자를 설치하세요.",
     "quantity": "아이템 수",
-    "price": "가격 {{currency}}",
     "token": "토큰",
     "tokenPlaceholder": "보유한 토큰을 선택하세요",
     "notional": "합계",
-    "notionalUsd": "합계 (USD)",
     "averagePrice": "평균 체결가",
     "royalty": "로열티",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -6891,14 +6850,7 @@
     "emptyBody": "이 지갑은 컬렉션의 토큰을 보유하고 있지 않습니다.",
     "loadingLabel": "보유 내역을 읽는 중",
     "footnote_one": "1개 보유, 오퍼 기준 {{value}}",
-    "footnote_other": "{{count}}개 보유, 오퍼 기준 {{value}}",
-    "columns": {
-      "item": "아이템",
-      "acquired": "취득",
-      "basis": "매입가",
-      "mark": "마크가",
-      "pnl": "손익"
-    }
+    "footnote_other": "{{count}}개 보유, 오퍼 기준 {{value}}"
   },
   "memecoins": {
     "loading": "Launchpad를 읽는 중",
@@ -7162,5 +7114,6 @@
       "title": "{{plan}} 플랜이 아직 활성 상태입니다",
       "body": "이제 어시스턴트는 위에서 연결한 AI로 작동하며, Pairlens는 더 이상 AI를 대신 운영하지 않습니다. 이 플랜은 결제 포털에서 해지할 수 있습니다."
     }
-  }
+  },
+  "nftItem": {}
 }

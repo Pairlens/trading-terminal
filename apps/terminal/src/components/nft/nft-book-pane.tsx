@@ -34,44 +34,45 @@ import type {
   NftBook,
   NftChain,
   NftListing,
+  NftMarketplace,
   NftOffer,
 } from '@pairlens/shared/nft-types'
-import { PANE_FOOTNOTE, PaneEmpty } from '@/components/panes/pane-primitives'
+import {
+  PANE_COLUMN_HEADER,
+  PANE_FOOTNOTE,
+  PaneEmpty,
+} from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import {
-  NFT_NO_VALUE,
   NftErrorBanner,
   NftPaneFallback,
+  NftThumbnail,
   nftMarketplaceLabelKey,
   nftPanePhase,
 } from '@/components/nft/nft-pane-primitives'
+import {
+  soleVenue,
+  useNftPictures,
+  useVenueNote,
+} from '@/components/nft/nft-rows'
 import { NftLoadingRows } from '@/components/nft/nft-board-skeletons'
 import { useNftPaneTarget } from '@/components/nft/nft-board-target'
 import { useNftBook } from '@/hooks/use-nft-market'
+import { useFittingRows } from '@/hooks/use-room'
 import {
   magnitudeFillColor,
   magnitudeIntensity,
 } from '@/components/terminal/magnitude-intensity'
-import { formatNftPrice, formatTokenId } from '@/lib/nft/format'
+import { track } from '@/lib/analytics-events'
+import { formatNftCount, formatNftPrice, formatTokenId } from '@/lib/nft/format'
+import { useNftSelect } from '@/lib/nft/navigate'
 import { formatRelativeTime } from '@/lib/format-time'
 
 /** Rungs drawn per side. Deeper than this is scroll, not information. */
-const MAX_RUNGS = 12
+const MAX_RUNGS = 20
+const RUNG_HEIGHT = 19
 
-export type NftBookSelection =
-  { side: 'ask'; listing: NftListing } | { side: 'bid'; offer: NftOffer }
-
-/**
- * `onSelect` is optional on purpose. The board mounts this pane by id and hands
- * it no props, so with nothing wired the rungs are plain rows rather than
- * buttons that go nowhere. A host that has somewhere to send a click (a ticket
- * prefill) passes the handler and the rows become targets.
- */
-export function NftBookPane({
-  onSelect,
-}: {
-  onSelect?: (selection: NftBookSelection) => void
-}) {
+export function NftBookPane() {
   const { t } = useTranslation()
   const target = useNftPaneTarget()
 
@@ -85,13 +86,7 @@ export function NftBookPane({
     )
   }
 
-  return (
-    <NftBookInner
-      chain={target.chain}
-      contract={target.contract}
-      onSelect={onSelect}
-    />
-  )
+  return <NftBookInner chain={target.chain} contract={target.contract} />
 }
 
 type Rung = {
@@ -107,13 +102,16 @@ type BidRung = Rung & { offer: NftOffer }
 function NftBookInner({
   chain,
   contract,
-  onSelect,
 }: {
   chain: NftChain
   contract: string
-  onSelect?: (selection: NftBookSelection) => void
 }) {
   const { t } = useTranslation()
+  const select = useNftSelect()
+  const pictures = useNftPictures(chain, contract)
+  // Both halves are the same height, so one is measured for the two of them.
+  const [roomRef, fitting] = useFittingRows(RUNG_HEIGHT)
+  const shown = Math.max(1, fitting)
   const { book, ...status } = useNftBook(chain, contract)
   const hasRows = Boolean(book && (book.asks.length || book.bids.length))
   const phase = nftPanePhase(status, hasRows)
@@ -123,10 +121,10 @@ function NftBookInner({
   if (phase === 'loading') {
     return (
       <NftLoadingRows
-        cells={['w-14', 'w-12', 'w-8', 'w-10']}
+        cells={['w-14', 'w-16']}
         label={t('nftBook.loadingLabel')}
         rows={10}
-        template="grid-cols-[1fr_auto_auto_auto]"
+        template="grid-cols-[1fr_auto]"
       />
     )
   }
@@ -150,90 +148,115 @@ function NftBookInner({
     bestAsk !== null && bestBid !== null ? (bestAsk + bestBid) / 2 : null
   const spread = bestAsk !== null && bestBid !== null ? bestAsk - bestBid : null
 
+  const showRank = asks.some((rung) => rung.listing.rarityRank != null)
+  const venue = soleVenue([
+    ...asks.map((rung) => rung.listing),
+    ...bids.map((rung) => rung.offer),
+  ])
+  const columns = cn(
+    'grid items-center gap-x-2',
+    showRank && !venue
+      ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_44px_58px]'
+      : showRank
+        ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_44px]'
+        : !venue
+          ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_58px]'
+          : 'grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]',
+  )
+  const row = { columns, maxCumulative, reference, showRank, venue }
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PaneHeaderMetric>
         {t('nftBook.asOf', { when: formatRelativeTime(book.asOfMs) })}
       </PaneHeaderMetric>
 
-      <div className="grid shrink-0 grid-cols-[1fr_auto_auto_auto] gap-x-2 pb-1 font-mono text-[11px] font-semibold text-muted-foreground">
-        <span>{t('nftBook.columns.price')}</span>
+      <div className={cn('shrink-0 pb-1', PANE_COLUMN_HEADER, columns)}>
+        <span className="truncate">
+          {t('nftBook.columns.priceIn', { currency: book.priceCurrency })}
+        </span>
         <span className="text-right">{t('nftBook.columns.item')}</span>
-        <span className="text-right">{t('nftBook.columns.rank')}</span>
-        <span className="text-right">{t('nftBook.columns.venue')}</span>
+        {showRank && (
+          <span className="text-right">{t('nftBook.columns.rank')}</span>
+        )}
+        {!venue && (
+          <span className="text-right">{t('nftBook.columns.venue')}</span>
+        )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        {/* Asks descend to the mid, so the best ask is the row touching the
-            spread. Same reading order as the CEX book. */}
-        <div className="flex flex-col justify-end">
-          {asks.map((rung) => (
-            <BookRow
-              currency={book.priceCurrency}
-              key={`${rung.listing.tokenId}-${rung.listing.orderId ?? rung.price}`}
-              maxCumulative={maxCumulative}
-              onClick={
-                onSelect
-                  ? () => onSelect({ side: 'ask', listing: rung.listing })
-                  : undefined
-              }
-              reference={reference}
-              rung={rung}
-              side="ask"
-            />
-          ))}
-        </div>
-
-        <div className="my-0.5 flex shrink-0 items-baseline justify-between gap-2 py-1 font-mono text-[11px] tabular-nums">
-          <span className="text-[11px] text-muted-foreground">
-            {t('nftBook.mid')}
-          </span>
-          <span className="font-semibold">
-            {formatNftPrice(mid, book.priceCurrency)}
-          </span>
-          <span className="text-muted-foreground">
-            {spread === null || mid === null || mid <= 0
-              ? NFT_NO_VALUE
-              : t('nftBook.spread', {
-                  amount: formatNftPrice(spread, book.priceCurrency),
-                  percent: ((spread / mid) * 100).toFixed(1),
-                })}
-          </span>
-        </div>
-
-        <div className="flex flex-col">
-          {bids.map((rung) => (
-            <BookRow
-              currency={book.priceCurrency}
-              key={`${rung.price}-${rung.offer.orderId ?? rung.offer.marketplace}`}
-              maxCumulative={maxCumulative}
-              onClick={
-                onSelect
-                  ? () => onSelect({ side: 'bid', offer: rung.offer })
-                  : undefined
-              }
-              reference={reference}
-              rung={rung}
-              side="bid"
-            />
-          ))}
-        </div>
-      </div>
-
+      {/* Two halves that meet in the middle, whatever the height: asks descend
+          to the mid, so what is cut off when there is no room is always the
+          far end of a side and never its best price. */}
       <div
-        className={cn('flex shrink-0 items-center gap-3 pt-1.5', PANE_FOOTNOTE)}
+        className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden"
+        ref={roomRef}
       >
-        <span className="min-w-0 flex-1 truncate">
-          {t('nftBook.depthSummary', {
+        {asks.slice(-shown).map((rung) => (
+          <BookRow
+            {...row}
+            imageUrl={
+              rung.listing.imageUrl ?? pictures.get(rung.listing.tokenId)
+            }
+            key={`${rung.listing.tokenId}-${rung.listing.orderId ?? rung.price}`}
+            onClick={() => {
+              track('nft_ladder_engaged', { side: 'ask' })
+              select({ chain, contract, tokenId: rung.listing.tokenId })
+            }}
+            rung={rung}
+            side="ask"
+          />
+        ))}
+      </div>
+
+      <p className="flex h-[30px] shrink-0 items-baseline gap-2 pt-1.5">
+        <span className="font-display text-[19px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+          {formatNftPrice(mid ?? bestAsk ?? bestBid)}
+        </span>
+        <span className="truncate text-xs text-muted-foreground">
+          {spread === null || mid === null || mid <= 0
+            ? t(bestAsk !== null ? 'nftBook.noBids' : 'nftBook.noAsks')
+            : t('nftBook.between', {
+                amount: formatNftPrice(spread),
+                percent: ((spread / mid) * 100).toFixed(1),
+              })}
+        </span>
+      </p>
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        {bids.slice(0, shown).map((rung) => (
+          <BookRow
+            {...row}
+            key={`${rung.price}-${rung.offer.orderId ?? rung.offer.marketplace}`}
+            rung={rung}
+            side="bid"
+          />
+        ))}
+      </div>
+
+      <p className={cn('shrink-0 truncate pt-1.5', PANE_FOOTNOTE)}>
+        <VenueNote
+          text={t('nftBook.depthSummary', {
             asks: asks.length,
             bids: bids.reduce((sum, r) => sum + r.quantity, 0),
           })}
-        </span>
-      </div>
+          venue={venue}
+        />
+      </p>
 
       <NftErrorBanner phase={phase} status={status} />
     </div>
   )
+}
+
+function VenueNote({
+  text,
+  venue,
+}: {
+  text: string
+  venue: NftMarketplace | null
+}) {
+  const note = useVenueNote(venue)
+  return <>{note ? `${text}. ${note}` : text}</>
 }
 
 /**
@@ -293,88 +316,111 @@ function buildLadder(book: NftBook | null): {
   return { asks, bids, maxCumulative, reference }
 }
 
+/**
+ * A rung. An ask is one named token, so it opens that token's page; a bid is
+ * somebody waiting for any of them, and there is nothing to open.
+ */
 function BookRow({
   rung,
   side,
-  currency,
+  columns,
   maxCumulative,
   reference,
+  showRank,
+  venue,
+  imageUrl,
   onClick,
 }: {
   rung: AskRung | BidRung
   side: 'ask' | 'bid'
-  currency: string
+  columns: string
   maxCumulative: number
   reference: number
+  showRank: boolean
+  /** The one marketplace the whole book is on; rows name theirs without it. */
+  venue: NftMarketplace | null
+  imageUrl?: string
   onClick?: () => void
 }) {
   const { t } = useTranslation()
-  const depthPct = (rung.cumulative / maxCumulative) * 100
-  const intensity = magnitudeIntensity(rung.quantity, reference)
   const listing = 'listing' in rung ? rung.listing : null
   const offer = 'offer' in rung ? rung.offer : null
   const marketplace = listing?.marketplace ?? offer?.marketplace ?? 'unknown'
+  const wanted = offer?.trait?.value
+    ? offer.trait.value
+    : offer?.tokenId
+      ? formatTokenId(offer.tokenId)
+      : t('nftBook.collectionWide')
 
-  return (
-    <div
-      className={cn(
-        'relative grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-2 py-[1px] font-mono text-[11px] leading-[18px]',
-        onClick && 'cursor-pointer',
-      )}
-      onClick={onClick}
-      onKeyDown={
-        onClick
-          ? (event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault()
-                onClick()
-              }
-            }
-          : undefined
-      }
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-    >
+  const inside = (
+    <>
       <span
         aria-hidden="true"
-        className="absolute inset-y-0"
+        className="absolute inset-y-px rounded-[4px]"
         style={{
-          width: `${depthPct}%`,
-          [side === 'bid' ? 'left' : 'right']: 0,
+          width: `${(rung.cumulative / maxCumulative) * 100}%`,
+          [side === 'bid' ? 'left' : 'right']: -4,
           backgroundColor: magnitudeFillColor(
             side === 'bid' ? 'up' : 'down',
-            intensity,
+            magnitudeIntensity(rung.quantity, reference),
           ),
           transition: 'width 300ms ease-out, background-color 300ms ease-out',
         }}
       />
       <span
         className={cn(
-          'relative z-10 truncate',
+          'relative z-10 truncate text-left',
           side === 'bid' ? 'text-up' : 'text-down',
         )}
       >
-        {formatNftPrice(rung.price, currency)}
+        {formatNftPrice(rung.price)}
       </span>
-      <span className="relative z-10 w-[62px] truncate text-right">
-        {listing
-          ? formatTokenId(listing.tokenId)
-          : t('nftBook.bidQuantity', { count: rung.quantity })}
-      </span>
-      <span className="relative z-10 w-[46px] truncate text-right text-muted-foreground">
-        {listing
-          ? listing.rarityRank != null
-            ? `#${listing.rarityRank}`
-            : NFT_NO_VALUE
-          : offer?.trait
-            ? offer.trait.value
-            : offer?.tokenId
-              ? formatTokenId(offer.tokenId)
-              : t('nftBook.collectionWide')}
-      </span>
-      <span className="relative z-10 w-[54px] truncate text-right text-[11px] text-muted-foreground">
-        {t(nftMarketplaceLabelKey(marketplace))}
-      </span>
-    </div>
+      {listing ? (
+        <span className="relative z-10 flex min-w-0 items-center justify-end gap-1.5">
+          <span className="truncate group-hover:underline">
+            {formatTokenId(listing.tokenId)}
+          </span>
+          <NftThumbnail
+            className="size-[15px] rounded-[4px]"
+            imageUrl={imageUrl}
+          />
+        </span>
+      ) : (
+        <span className="relative z-10 truncate text-right">
+          {t('nftBook.wants', { count: rung.quantity, what: wanted })}
+        </span>
+      )}
+      {showRank && (
+        <span className="relative z-10 truncate text-right text-muted-foreground">
+          {listing?.rarityRank != null
+            ? formatNftCount(listing.rarityRank)
+            : ''}
+        </span>
+      )}
+      {!venue && (
+        <span className="relative z-10 truncate text-right text-muted-foreground">
+          {t(nftMarketplaceLabelKey(marketplace))}
+        </span>
+      )}
+    </>
+  )
+  const box = cn(
+    'relative w-full shrink-0 font-mono text-xs leading-[19px] tabular-nums',
+    columns,
+  )
+
+  return onClick ? (
+    <button
+      className={cn(
+        box,
+        'group cursor-pointer rounded-[4px] outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+      )}
+      onClick={onClick}
+      type="button"
+    >
+      {inside}
+    </button>
+  ) : (
+    <div className={box}>{inside}</div>
   )
 }

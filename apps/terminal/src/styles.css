@@ -137,3 +137,41 @@ body[data-shortcut-hints] [data-slot='kbd']:not([data-shortcut-hint]) {
   --identity-fg-l: 0.93;
   --identity-fg-c: 0.04;
 }
+
+/* One NFT's picture: the largest square that fits, standing on the bottom
+   edge, and its own edge pixels drawn out to the sides of the box. */
+.nft-stage {
+  container-type: size;
+}
+.nft-stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.nft-stage > span {
+  position: absolute;
+  background: var(--art) no-repeat;
+}
+.nft-stage > [data-edge='top'] {
+  inset: 0 0 auto;
+  height: calc(100cqh - min(100cqw, 100cqh) + 1px);
+  background-position: top;
+  background-size: 100% 100000px;
+}
+.nft-stage > [data-edge='left'],
+.nft-stage > [data-edge='right'] {
+  inset-block: 0;
+  width: calc((100cqw - min(100cqw, 100cqh)) / 2 + 1px);
+  background-size: 100000px 100%;
+}
+.nft-stage > [data-edge='left'] {
+  left: 0;
+  background-position: left;
+}
+.nft-stage > [data-edge='right'] {
+  right: 0;
+  background-position: right;
+}

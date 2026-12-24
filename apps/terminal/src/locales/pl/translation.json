@@ -6866,7 +6866,6 @@
     "emptyBody": "Ten dostawca nie zwrócił żadnego stanu dla tej kolekcji.",
     "loadingLabel": "Odczytywanie kolekcji",
     "verified": "Zweryfikowana kolekcja",
-    "floor": "Floor",
     "volume24h": "Wolumen 24h",
     "marketCap": "Kapitalizacja",
     "supply": "Podaż",
@@ -6883,16 +6882,11 @@
     "emptyBody": "W tej kolekcji nic nie jest teraz wystawione ani licytowane.",
     "loadingLabel": "Odczytywanie obu stron księgi",
     "asOf": "Odczyt {{when}}",
-    "mid": "Mid",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1x",
     "bidQuantity_few": "{{count}}x",
     "bidQuantity_many": "{{count}}x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Dowolny",
     "depthSummary": "{{asks}} wystawionych, {{bids}} w ofertach",
     "columns": {
-      "price": "Cena",
       "item": "Przedmiot",
       "rank": "Ranga",
       "venue": "Giełda"
@@ -6908,14 +6902,7 @@
     "count_few": "{{count}} wystawione",
     "count_many": "{{count}} wystawionych",
     "count_other": "{{count}} wystawionych",
-    "footnote": "Floor {{floor}}",
-    "columns": {
-      "item": "Przedmiot",
-      "price": "Cena",
-      "rank": "Ranga",
-      "venue": "Giełda",
-      "expires": "Wygasa"
-    }
+    "footnote": "Floor {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Nie wybrano kolekcji",
@@ -6924,17 +6911,7 @@
     "emptyBody": "Nikt teraz nie licytuje tej kolekcji.",
     "loadingLabel": "Odczytywanie ofert",
     "topBid": "Najwyższa oferta {{price}}",
-    "footnote": "Łącznie {{value}} w ofertach",
-    "scopeCollection": "Kolekcja",
-    "columns": {
-      "price": "Cena",
-      "quantity": "Ilość",
-      "value": "Wartość",
-      "scope": "Zakres",
-      "venue": "Giełda",
-      "bidder": "Oferent",
-      "expires": "Wygasa"
-    }
+    "footnote": "Łącznie {{value}} w ofertach"
   },
   "nftSales": {
     "noPairTitle": "Nie wybrano kolekcji",
@@ -6949,15 +6926,7 @@
     "footnote_one": "1 realizacja, średnio {{average}}",
     "footnote_few": "{{count}} realizacje, średnio {{average}}",
     "footnote_many": "{{count}} realizacji, średnio {{average}}",
-    "footnote_other": "{{count}} realizacji, średnio {{average}}",
-    "columns": {
-      "time": "Czas",
-      "item": "Przedmiot",
-      "price": "Cena",
-      "venue": "Giełda",
-      "buyer": "Kupujący",
-      "seller": "Sprzedający"
-    }
+    "footnote_other": "{{count}} realizacji, średnio {{average}}"
   },
   "nftItems": {
     "noPairTitle": "Nie wybrano kolekcji",
@@ -6978,17 +6947,9 @@
     "emptyTitle": "Brak floorów cech",
     "emptyBody": "Ten dostawca nie publikuje wyceny dla poszczególnych cech tej kolekcji.",
     "loadingLabel": "Odczytywanie floorów cech",
-    "groupCount_one": "1 cecha",
     "groupCount_few": "{{count}} cechy",
     "groupCount_many": "{{count}} cech",
-    "groupCount_other": "{{count}} cechy",
-    "footnote": "{{priced}} z {{total}} wartości cech ma floor",
-    "columns": {
-      "value": "Wartość",
-      "count": "Liczba",
-      "floor": "Floor",
-      "listed": "Wystawione"
-    }
+    "footnote": "{{priced}} z {{total}} wartości cech ma floor"
   },
   "nftTicket": {
     "noPairTitle": "Nie wybrano kolekcji",
@@ -6996,11 +6957,9 @@
     "emptyTitle": "Brak dostawcy",
     "emptyBody": "Zainstaluj dostawcę rynku NFT, aby handlować kolekcjami.",
     "quantity": "Przedmioty",
-    "price": "Cena {{currency}}",
     "token": "Token",
     "tokenPlaceholder": "Wybierz token, który posiadasz",
     "notional": "Razem",
-    "notionalUsd": "Razem (USD)",
     "averagePrice": "Śr. cena realizacji",
     "royalty": "Tantiemy",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -7041,14 +7000,7 @@
     "footnote_one": "1 posiadany, {{value}} po stronie kupna",
     "footnote_few": "{{count}} posiadane, {{value}} po stronie kupna",
     "footnote_many": "{{count}} posiadanych, {{value}} po stronie kupna",
-    "footnote_other": "{{count}} posiadanych, {{value}} po stronie kupna",
-    "columns": {
-      "item": "Przedmiot",
-      "acquired": "Nabyto",
-      "basis": "Koszt",
-      "mark": "Mark",
-      "pnl": "PnL"
-    }
+    "footnote_other": "{{count}} posiadanych, {{value}} po stronie kupna"
   },
   "memecoins": {
     "loading": "Czytanie launchpadów",
@@ -7312,5 +7264,6 @@
       "title": "Twój plan {{plan}} jest nadal aktywny",
       "body": "Asystent działa teraz na AI, które podłączysz powyżej, a Pairlens nie prowadzi go już za Ciebie. Możesz anulować ten plan w portalu rozliczeń."
     }
-  }
+  },
+  "nftItem": {}
 }

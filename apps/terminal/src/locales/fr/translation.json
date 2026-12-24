@@ -6734,7 +6734,6 @@
     "emptyBody": "Ce fournisseur n'a renvoyé aucun état pour la collection.",
     "loadingLabel": "Chargement de la collection",
     "verified": "Collection vérifiée",
-    "floor": "Plancher",
     "volume24h": "Volume 24 h",
     "marketCap": "Capitalisation",
     "supply": "Supply",
@@ -6751,14 +6750,9 @@
     "emptyBody": "Rien n'est en vente et personne n'enchérit sur cette collection pour le moment.",
     "loadingLabel": "Chargement des deux côtés du carnet",
     "asOf": "Lu {{when}}",
-    "mid": "Milieu",
-    "spread": "{{amount}} ({{percent}} %)",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Tout",
     "depthSummary": "{{asks}} en vente, {{bids}} demandés",
     "columns": {
-      "price": "Prix",
       "item": "Objet",
       "rank": "Rang",
       "venue": "Plateforme"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "Chargement des mises en vente",
     "count_one": "1 en vente",
     "count_other": "{{count}} en vente",
-    "footnote": "Plancher {{floor}}",
-    "columns": {
-      "item": "Objet",
-      "price": "Prix",
-      "rank": "Rang",
-      "venue": "Plateforme",
-      "expires": "Expire"
-    }
+    "footnote": "Plancher {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Aucune collection sélectionnée",
@@ -6788,17 +6775,7 @@
     "emptyBody": "Personne n'enchérit sur cette collection pour le moment.",
     "loadingLabel": "Chargement des offres",
     "topBid": "Meilleure offre {{price}}",
-    "footnote": "{{value}} demandés au total",
-    "scopeCollection": "Collection",
-    "columns": {
-      "price": "Prix",
-      "quantity": "Qté",
-      "value": "Valeur",
-      "scope": "Portée",
-      "venue": "Plateforme",
-      "bidder": "Offrant",
-      "expires": "Expire"
-    }
+    "footnote": "{{value}} demandés au total"
   },
   "nftSales": {
     "noPairTitle": "Aucune collection sélectionnée",
@@ -6809,15 +6786,7 @@
     "prints_one": "1 exécution",
     "prints_other": "{{count}} exécutions",
     "footnote_one": "1 exécution, {{average}} en moyenne",
-    "footnote_other": "{{count}} exécutions, {{average}} en moyenne",
-    "columns": {
-      "time": "Heure",
-      "item": "Objet",
-      "price": "Prix",
-      "venue": "Plateforme",
-      "buyer": "Acheteur",
-      "seller": "Vendeur"
-    }
+    "footnote_other": "{{count}} exécutions, {{average}} en moyenne"
   },
   "nftItems": {
     "noPairTitle": "Aucune collection sélectionnée",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "Aucun plancher par trait",
     "emptyBody": "Ce fournisseur ne publie aucun prix par trait pour la collection.",
     "loadingLabel": "Chargement des planchers par trait",
-    "groupCount_one": "1 trait",
-    "groupCount_other": "{{count}} traits",
-    "footnote": "{{priced}} valeurs de trait sur {{total}} ont un plancher",
-    "columns": {
-      "value": "Valeur",
-      "count": "Nombre",
-      "floor": "Plancher",
-      "listed": "En vente"
-    }
+    "footnote": "{{priced}} valeurs de trait sur {{total}} ont un plancher"
   },
   "nftTicket": {
     "noPairTitle": "Aucune collection sélectionnée",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "Aucun fournisseur",
     "emptyBody": "Installez un fournisseur de marché NFT pour trader des collections.",
     "quantity": "Objets",
-    "price": "Prix {{currency}}",
     "token": "Token",
     "tokenPlaceholder": "Choisissez un token que vous détenez",
     "notional": "Total",
-    "notionalUsd": "Total (USD)",
     "averagePrice": "Prix moyen d'exécution",
     "royalty": "Redevance",
     "royaltyValue": "{{percent}} % ({{amount}})",
@@ -6891,14 +6850,7 @@
     "emptyBody": "Ce wallet ne détient aucun token de la collection.",
     "loadingLabel": "Chargement de vos avoirs",
     "footnote_one": "1 détenu, {{value}} à l'achat",
-    "footnote_other": "{{count}} détenus, {{value}} à l'achat",
-    "columns": {
-      "item": "Objet",
-      "acquired": "Acquis",
-      "basis": "Prix de revient",
-      "mark": "Marquage",
-      "pnl": "PnL"
-    }
+    "footnote_other": "{{count}} détenus, {{value}} à l'achat"
   },
   "memecoins": {
     "loading": "Lecture des launchpads",
@@ -7162,5 +7114,6 @@
       "title": "Votre offre {{plan}} est toujours active",
       "body": "L'assistant fonctionne désormais avec l'IA que vous connectez ci-dessus, et Pairlens n'en fait plus tourner pour vous. Vous pouvez résilier cette offre dans le portail de facturation."
     }
-  }
+  },
+  "nftItem": {}
 }

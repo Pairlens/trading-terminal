@@ -31,6 +31,7 @@ import {
   normalizeInstrumentId,
   toWatchlistRef,
 } from '@pairlens/shared/market-ref'
+import { isNftChain } from '@pairlens/shared/nft-types'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 
 import type { MarketOption } from '@/hooks/use-available-markets'
@@ -38,6 +39,7 @@ import { track } from '@/lib/analytics-events'
 import { PAGE_FRAME } from '@/components/chrome/page-chrome'
 import { TerminalTopBar } from '@/components/terminal/terminal-top-bar'
 import { LayoutShell } from '@/components/layout/layout-shell'
+import { NftItemPage } from '@/components/nft/nft-item-page'
 import { useRecentPairs } from '@/lib/recent-tickers'
 import { InstrumentDeskProvider } from '@/lib/instrument-desk-context'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -443,6 +445,14 @@ function ChartTerminalBody({
   const [workspacesOpen, setWorkspacesOpen] = useState(false)
   const [, trackRecentPair] = useRecentPairs()
 
+  // One token of a collection takes the board's place. The collection stays
+  // the instrument: same tab, same star, and its board one click back.
+  const { item: tokenId } = Route.useSearch()
+  const nftItem =
+    marketRef.cls === 'nft' && tokenId && isNftChain(marketRef.market)
+      ? { chain: marketRef.market, contract: marketRef.id, tokenId }
+      : null
+
   // Record every visited market — pickers only track their own navigations, so
   // direct links and marquee jumps must feed the recents history too.
   useEffect(() => {
@@ -501,9 +511,10 @@ function ChartTerminalBody({
           onPairHover={(p) => warmupMarket(market, p, timeframe)}
           workspacesOpen={workspacesOpen}
           onWorkspacesOpenChange={setWorkspacesOpen}
+          board={!nftItem}
         />
 
-        <LayoutShell />
+        {nftItem ? <NftItemPage {...nftItem} /> : <LayoutShell />}
       </main>
     </InstrumentDeskProvider>
   )

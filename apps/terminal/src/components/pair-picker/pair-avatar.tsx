@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useState } from 'react'
-import { Vote } from 'lucide-react'
+import { Gem, Vote } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 
 import { isTokenAddress } from '@pairlens/shared/market-ref'
@@ -9,6 +9,7 @@ import { isTokenAddress } from '@pairlens/shared/market-ref'
 import type { PredictionOutcomeEntry } from '@/stores/prediction-directory-store'
 import { useSymbolLogo } from '@/hooks/use-symbol-logo'
 import { chainAbbr, tokenTicker } from '@/lib/dex/token-label'
+import { useNftDirectoryEntry } from '@/stores/nft-directory-store'
 import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
 import {
   binarySideOf,
@@ -184,7 +185,18 @@ function PlainSymbol({ symbol, className, market }: PairSymbolProps) {
     isTokenAddress(rawBase) ? rawBase : undefined,
     market,
   )
+  const collection = useNftDirectoryEntry(
+    isTokenAddress(rawBase) ? market : undefined,
+    symbol,
+  )
   const { label, isAddress } = tokenTicker(rawBase, pinned)
+  // A collection is a contract too, and what it is called is its name.
+  if (collection)
+    return (
+      <span className={cn('truncate', className)} title={collection.name}>
+        {collection.name}
+      </span>
+    )
   // Only ever set for a token leg, and only when the caller asked for it.
   // `BONK-SOL` already says Solana, and a second SOL beside it reads as a typo.
   const abbr = isTokenAddress(rawBase) ? chainAbbr(market) : null
@@ -292,6 +304,17 @@ export function PairLogo({
       />
     )
   }
+  // A collection has a picture of its own, and no quote to put over it.
+  if (assetClass === 'nft') {
+    return (
+      <CollectionAvatar
+        className={className}
+        contract={base}
+        market={market}
+        size={size}
+      />
+    )
+  }
   return (
     <div className={cn('relative inline-flex shrink-0', className)}>
       <PairAvatar
@@ -310,6 +333,45 @@ export function PairLogo({
         )}
       />
     </div>
+  )
+}
+
+/** A collection's own picture, or the class mark until one is known. */
+export function CollectionAvatar({
+  contract,
+  market,
+  size = 'md',
+  className,
+}: {
+  contract: string
+  market?: string
+  size?: keyof typeof SIZE_CLASSES
+  className?: string
+}) {
+  const entry = useNftDirectoryEntry(market, contract)
+  const [failed, setFailed] = useState<string | null>(null)
+  const src = entry?.imageUrl
+  const show = src !== undefined && failed !== src
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pick',
+        SIZE_CLASSES[size],
+        !show && 'bg-asset-nft text-asset-nft-foreground [&>svg]:size-[55%]',
+        className,
+      )}
+    >
+      {show ? (
+        <img
+          alt=""
+          className="size-full object-cover"
+          onError={() => setFailed(src)}
+          src={src}
+        />
+      ) : (
+        <Gem aria-hidden strokeWidth={2} />
+      )}
+    </span>
   )
 }
 

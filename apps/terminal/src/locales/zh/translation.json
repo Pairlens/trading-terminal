@@ -6734,7 +6734,6 @@
     "emptyBody": "该数据提供方没有返回这个系列的任何状态。",
     "loadingLabel": "正在读取系列信息",
     "verified": "已认证系列",
-    "floor": "地板价",
     "volume24h": "24 小时成交额",
     "marketCap": "市值",
     "supply": "供应量",
@@ -6751,14 +6750,9 @@
     "emptyBody": "这个系列目前既没有挂单，也没有出价。",
     "loadingLabel": "正在读取盘口两侧",
     "asOf": "读取于 {{when}}",
-    "mid": "中间价",
-    "spread": "{{amount}}（{{percent}}%）",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "任意",
     "depthSummary": "{{asks}} 个挂单，{{bids}} 个出价",
     "columns": {
-      "price": "价格",
       "item": "单品",
       "rank": "排名",
       "venue": "交易所"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "正在读取挂单",
     "count_one": "1 个挂单",
     "count_other": "{{count}} 个挂单",
-    "footnote": "地板价 {{floor}}",
-    "columns": {
-      "item": "单品",
-      "price": "价格",
-      "rank": "排名",
-      "venue": "交易所",
-      "expires": "到期"
-    }
+    "footnote": "地板价 {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "尚未选择系列",
@@ -6788,17 +6775,7 @@
     "emptyBody": "目前没有人对这个系列出价。",
     "loadingLabel": "正在读取出价",
     "topBid": "最高出价 {{price}}",
-    "footnote": "合计求购 {{value}}",
-    "scopeCollection": "全系列",
-    "columns": {
-      "price": "价格",
-      "quantity": "数量",
-      "value": "金额",
-      "scope": "范围",
-      "venue": "交易所",
-      "bidder": "出价人",
-      "expires": "到期"
-    }
+    "footnote": "合计求购 {{value}}"
   },
   "nftSales": {
     "noPairTitle": "尚未选择系列",
@@ -6809,15 +6786,7 @@
     "prints_one": "1 笔成交",
     "prints_other": "{{count}} 笔成交",
     "footnote_one": "1 笔成交，均价 {{average}}",
-    "footnote_other": "{{count}} 笔成交，均价 {{average}}",
-    "columns": {
-      "time": "时间",
-      "item": "单品",
-      "price": "价格",
-      "venue": "交易所",
-      "buyer": "买方",
-      "seller": "卖方"
-    }
+    "footnote_other": "{{count}} 笔成交，均价 {{average}}"
   },
   "nftItems": {
     "noPairTitle": "尚未选择系列",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "没有特征地板价",
     "emptyBody": "该数据提供方不公布这个系列按特征划分的价格。",
     "loadingLabel": "正在读取特征地板价",
-    "groupCount_one": "1 个特征",
-    "groupCount_other": "{{count}} 个特征",
-    "footnote": "{{total}} 个特征值中有 {{priced}} 个有地板价",
-    "columns": {
-      "value": "特征值",
-      "count": "数量",
-      "floor": "地板价",
-      "listed": "已挂单"
-    }
+    "footnote": "{{total}} 个特征值中有 {{priced}} 个有地板价"
   },
   "nftTicket": {
     "noPairTitle": "尚未选择系列",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "没有数据提供方",
     "emptyBody": "安装一个 NFT 市场数据提供方即可交易系列。",
     "quantity": "数量",
-    "price": "价格 {{currency}}",
     "token": "代币",
     "tokenPlaceholder": "选择一个你持有的代币",
     "notional": "总计",
-    "notionalUsd": "总计（USD）",
     "averagePrice": "平均成交价",
     "royalty": "版税",
     "royaltyValue": "{{percent}}%（{{amount}}）",
@@ -6891,14 +6850,7 @@
     "emptyBody": "这个钱包在该系列中没有任何代币。",
     "loadingLabel": "正在读取你的持仓",
     "footnote_one": "持有 1 个，按出价计 {{value}}",
-    "footnote_other": "持有 {{count}} 个，按出价计 {{value}}",
-    "columns": {
-      "item": "单品",
-      "acquired": "买入时间",
-      "basis": "成本价",
-      "mark": "标记价",
-      "pnl": "盈亏"
-    }
+    "footnote_other": "持有 {{count}} 个，按出价计 {{value}}"
   },
   "memecoins": {
     "loading": "正在读取 Launchpad",
@@ -7162,5 +7114,6 @@
       "title": "你的 {{plan}} 套餐仍然有效",
       "body": "助手现在使用你在上面连接的 AI 运行，Pairlens 不再为你运行 AI。你可以在账单门户中取消这个套餐。"
     }
-  }
+  },
+  "nftItem": {}
 }

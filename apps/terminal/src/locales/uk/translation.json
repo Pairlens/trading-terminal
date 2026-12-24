@@ -6866,7 +6866,6 @@
     "emptyBody": "Цей провайдер не повернув стану колекції.",
     "loadingLabel": "Читаємо колекцію",
     "verified": "Перевірена колекція",
-    "floor": "Флор",
     "volume24h": "Обсяг за 24 год",
     "marketCap": "Капіталізація",
     "supply": "Тираж",
@@ -6883,16 +6882,11 @@
     "emptyBody": "Зараз у цій колекції нічого не розміщено і ніхто нічого не пропонує.",
     "loadingLabel": "Читаємо обидві сторони книги заявок",
     "asOf": "Прочитано {{when}}",
-    "mid": "Мід",
-    "spread": "{{amount}} ({{percent}} %)",
-    "bidQuantity_one": "1x",
     "bidQuantity_few": "{{count}}x",
     "bidQuantity_many": "{{count}}x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Будь-який",
     "depthSummary": "{{asks}} розміщено, на {{bids}} є попит",
     "columns": {
-      "price": "Ціна",
       "item": "Предмет",
       "rank": "Ранг",
       "venue": "Майданчик"
@@ -6908,14 +6902,7 @@
     "count_few": "{{count}} розміщено",
     "count_many": "{{count}} розміщено",
     "count_other": "{{count}} розміщено",
-    "footnote": "Флор {{floor}}",
-    "columns": {
-      "item": "Предмет",
-      "price": "Ціна",
-      "rank": "Ранг",
-      "venue": "Майданчик",
-      "expires": "Спливає"
-    }
+    "footnote": "Флор {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Колекцію не вибрано",
@@ -6924,17 +6911,7 @@
     "emptyBody": "Зараз ніхто не пропонує ціну за цю колекцію.",
     "loadingLabel": "Читаємо пропозиції",
     "topBid": "Найкращий бід {{price}}",
-    "footnote": "Загалом пропозицій на {{value}}",
-    "scopeCollection": "Колекція",
-    "columns": {
-      "price": "Ціна",
-      "quantity": "К-сть",
-      "value": "Сума",
-      "scope": "Охоплення",
-      "venue": "Майданчик",
-      "bidder": "Покупець",
-      "expires": "Спливає"
-    }
+    "footnote": "Загалом пропозицій на {{value}}"
   },
   "nftSales": {
     "noPairTitle": "Колекцію не вибрано",
@@ -6949,15 +6926,7 @@
     "footnote_one": "1 угода, середня {{average}}",
     "footnote_few": "{{count}} угоди, середня {{average}}",
     "footnote_many": "{{count}} угод, середня {{average}}",
-    "footnote_other": "{{count}} угоди, середня {{average}}",
-    "columns": {
-      "time": "Час",
-      "item": "Предмет",
-      "price": "Ціна",
-      "venue": "Майданчик",
-      "buyer": "Покупець",
-      "seller": "Продавець"
-    }
+    "footnote_other": "{{count}} угоди, середня {{average}}"
   },
   "nftItems": {
     "noPairTitle": "Колекцію не вибрано",
@@ -6978,17 +6947,9 @@
     "emptyTitle": "Немає флорів по трейтах",
     "emptyBody": "Цей провайдер не публікує цін по трейтах для цієї колекції.",
     "loadingLabel": "Читаємо флори трейтів",
-    "groupCount_one": "1 трейт",
     "groupCount_few": "{{count}} трейти",
     "groupCount_many": "{{count}} трейтів",
-    "groupCount_other": "{{count}} трейта",
-    "footnote": "Флор мають {{priced}} із {{total}} значень трейтів",
-    "columns": {
-      "value": "Значення",
-      "count": "К-сть",
-      "floor": "Флор",
-      "listed": "Розміщено"
-    }
+    "footnote": "Флор мають {{priced}} із {{total}} значень трейтів"
   },
   "nftTicket": {
     "noPairTitle": "Колекцію не вибрано",
@@ -6996,11 +6957,9 @@
     "emptyTitle": "Немає провайдера",
     "emptyBody": "Встановіть провайдера ринку NFT, щоб торгувати колекціями.",
     "quantity": "Предмети",
-    "price": "Ціна {{currency}}",
     "token": "Токен",
     "tokenPlaceholder": "Виберіть свій токен",
     "notional": "Разом",
-    "notionalUsd": "Разом (USD)",
     "averagePrice": "Середнє виконання",
     "royalty": "Роялті",
     "royaltyValue": "{{percent}} % ({{amount}})",
@@ -7041,14 +7000,7 @@
     "footnote_one": "1 у володінні, {{value}} за бідом",
     "footnote_few": "{{count}} у володінні, {{value}} за бідом",
     "footnote_many": "{{count}} у володінні, {{value}} за бідом",
-    "footnote_other": "{{count}} у володінні, {{value}} за бідом",
-    "columns": {
-      "item": "Предмет",
-      "acquired": "Придбано",
-      "basis": "Вхід",
-      "mark": "Марк",
-      "pnl": "P/L"
-    }
+    "footnote_other": "{{count}} у володінні, {{value}} за бідом"
   },
   "memecoins": {
     "loading": "Читаємо майданчики launchpad",
@@ -7312,5 +7264,6 @@
       "title": "Ваш тариф {{plan}} досі активний",
       "body": "Асистент тепер працює через ШІ, який ви підключаєте вище, і Pairlens більше не запускає його за вас. Скасувати цей тариф можна в платіжному порталі."
     }
-  }
+  },
+  "nftItem": {}
 }

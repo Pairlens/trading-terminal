@@ -23,6 +23,7 @@ import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { splitDexPairKey, tokenTicker } from '@/lib/dex/token-label'
 import { predictionTicker } from '@/lib/predictions/event-labels'
 import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
+import { useNftNameByContract } from '@/stores/nft-directory-store'
 import {
   isPredictionEventEntry,
   usePredictionOutcome,
@@ -49,9 +50,12 @@ export function usePairDisplayLabel(pairKey: string): string {
   const token = useDisplayTokenByAddress(
     isTokenAddress(rawBase) ? rawBase : undefined,
   )
+  const collection = useNftNameByContract(pairKey)
   return useMemo(() => {
     if (!pinned) {
       if (!isTokenAddress(rawBase)) return pairKey
+      // A collection is a contract as well, and it has a name.
+      if (collection) return collection
       const { label } = tokenTicker(rawBase, token)
       return quote ? `${label}-${quote}` : label
     }
@@ -60,7 +64,7 @@ export function usePairDisplayLabel(pairKey: string): string {
     if (isPredictionEventEntry(pinned)) return pinned.title || pairKey
     const { subject, outcome } = predictionTicker(pinned, pairKey)
     return outcome ? `${subject} · ${outcome}` : subject
-  }, [pinned, pairKey, rawBase, quote, token])
+  }, [pinned, pairKey, rawBase, quote, token, collection])
 }
 
 export function useIsPredictionPair(pairKey: string, market?: string): boolean {

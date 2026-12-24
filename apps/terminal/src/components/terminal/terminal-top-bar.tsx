@@ -14,6 +14,8 @@ type TerminalTopBarProps = {
   onPairHover?: (pair: string) => void
   workspacesOpen?: boolean
   onWorkspacesOpenChange?: (open: boolean) => void
+  /** False on a page that has no board under it, so nothing to arrange. */
+  board?: boolean
 }
 
 /**
@@ -29,16 +31,19 @@ export function TerminalTopBar({
   onPairHover,
   workspacesOpen,
   onWorkspacesOpenChange,
+  board = true,
 }: TerminalTopBarProps) {
   const desk = useUnclaimedDesk()
 
   return (
     <PageHeader
       actions={
-        <LayoutToolbar
-          open={workspacesOpen}
-          onOpenChange={onWorkspacesOpenChange}
-        />
+        board && (
+          <LayoutToolbar
+            open={workspacesOpen}
+            onOpenChange={onWorkspacesOpenChange}
+          />
+        )
       }
     >
       <InstrumentTabs current={current} onPairHover={onPairHover} />

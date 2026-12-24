@@ -28,18 +28,21 @@ export type NftSelection = {
   summary?: NftCollectionSummary
   /** One token of it: opens that token's own page. */
   tokenId?: string
+  /** Going from token to token is browsing: Back should leave, not rewind. */
+  replace?: boolean
 }
 
 export function useNftSelect(): (selection: NftSelection) => void {
   const navigate = useNavigate()
 
   return useCallback(
-    ({ chain, contract, summary, tokenId }: NftSelection) => {
+    ({ chain, contract, summary, tokenId, replace }: NftSelection) => {
       if (summary) registerNftCollection(chain, contract, summary)
       void navigate({
         to: '/$cls/$market/$id',
         params: { cls: 'nft', market: chain, id: contract },
         search: tokenId ? { item: tokenId } : {},
+        ...(replace ? { replace } : {}),
       })
     },
     [navigate],

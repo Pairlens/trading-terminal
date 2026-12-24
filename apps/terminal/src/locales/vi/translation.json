@@ -6734,7 +6734,6 @@
     "emptyBody": "Nhà cung cấp này không trả về trạng thái nào cho bộ sưu tập.",
     "loadingLabel": "Đang đọc bộ sưu tập",
     "verified": "Bộ sưu tập đã xác minh",
-    "floor": "Giá sàn",
     "volume24h": "Khối lượng 24h",
     "marketCap": "Vốn hóa",
     "supply": "Nguồn cung",
@@ -6751,14 +6750,9 @@
     "emptyBody": "Hiện không có gì niêm yết và không có chào mua nào cho bộ sưu tập này.",
     "loadingLabel": "Đang đọc cả hai phía sổ lệnh",
     "asOf": "Đọc lúc {{when}}",
-    "mid": "Giá giữa",
-    "spread": "{{amount}} ({{percent}}%)",
-    "bidQuantity_one": "1x",
-    "bidQuantity_other": "{{count}}x",
     "collectionWide": "Bất kỳ",
     "depthSummary": "{{asks}} niêm yết, {{bids}} chào mua",
     "columns": {
-      "price": "Giá",
       "item": "Vật phẩm",
       "rank": "Hạng",
       "venue": "Sàn"
@@ -6772,14 +6766,7 @@
     "loadingLabel": "Đang đọc danh sách niêm yết",
     "count_one": "1 niêm yết",
     "count_other": "{{count}} niêm yết",
-    "footnote": "Giá sàn {{floor}}",
-    "columns": {
-      "item": "Vật phẩm",
-      "price": "Giá",
-      "rank": "Hạng",
-      "venue": "Sàn",
-      "expires": "Hết hạn"
-    }
+    "footnote": "Giá sàn {{floor}}"
   },
   "nftOffers": {
     "noPairTitle": "Chưa chọn bộ sưu tập",
@@ -6788,17 +6775,7 @@
     "emptyBody": "Hiện chưa ai chào mua bộ sưu tập này.",
     "loadingLabel": "Đang đọc các chào mua",
     "topBid": "Giá mua cao nhất {{price}}",
-    "footnote": "Tổng {{value}} đang chào mua",
-    "scopeCollection": "Bộ sưu tập",
-    "columns": {
-      "price": "Giá",
-      "quantity": "Số lượng",
-      "value": "Giá trị",
-      "scope": "Phạm vi",
-      "venue": "Sàn",
-      "bidder": "Người chào mua",
-      "expires": "Hết hạn"
-    }
+    "footnote": "Tổng {{value}} đang chào mua"
   },
   "nftSales": {
     "noPairTitle": "Chưa chọn bộ sưu tập",
@@ -6809,15 +6786,7 @@
     "prints_one": "1 lượt khớp",
     "prints_other": "{{count}} lượt khớp",
     "footnote_one": "1 lượt khớp, TB {{average}}",
-    "footnote_other": "{{count}} lượt khớp, TB {{average}}",
-    "columns": {
-      "time": "Thời gian",
-      "item": "Vật phẩm",
-      "price": "Giá",
-      "venue": "Sàn",
-      "buyer": "Người mua",
-      "seller": "Người bán"
-    }
+    "footnote_other": "{{count}} lượt khớp, TB {{average}}"
   },
   "nftItems": {
     "noPairTitle": "Chưa chọn bộ sưu tập",
@@ -6836,15 +6805,7 @@
     "emptyTitle": "Không có giá sàn thuộc tính",
     "emptyBody": "Nhà cung cấp này không công bố giá theo từng thuộc tính cho bộ sưu tập.",
     "loadingLabel": "Đang đọc giá sàn theo thuộc tính",
-    "groupCount_one": "1 thuộc tính",
-    "groupCount_other": "{{count}} thuộc tính",
-    "footnote": "{{priced}} trong {{total}} giá trị thuộc tính có giá sàn",
-    "columns": {
-      "value": "Giá trị",
-      "count": "Số lượng",
-      "floor": "Giá sàn",
-      "listed": "Niêm yết"
-    }
+    "footnote": "{{priced}} trong {{total}} giá trị thuộc tính có giá sàn"
   },
   "nftTicket": {
     "noPairTitle": "Chưa chọn bộ sưu tập",
@@ -6852,11 +6813,9 @@
     "emptyTitle": "Không có nhà cung cấp",
     "emptyBody": "Cài một nhà cung cấp thị trường NFT để giao dịch bộ sưu tập.",
     "quantity": "Số vật phẩm",
-    "price": "Giá {{currency}}",
     "token": "Token",
     "tokenPlaceholder": "Chọn token bạn sở hữu",
     "notional": "Tổng",
-    "notionalUsd": "Tổng (USD)",
     "averagePrice": "Giá khớp TB",
     "royalty": "Phí bản quyền",
     "royaltyValue": "{{percent}}% ({{amount}})",
@@ -6891,14 +6850,7 @@
     "emptyBody": "Ví này không sở hữu token nào trong bộ sưu tập.",
     "loadingLabel": "Đang đọc số nắm giữ của bạn",
     "footnote_one": "Đang giữ 1, {{value}} theo giá mua",
-    "footnote_other": "Đang giữ {{count}}, {{value}} theo giá mua",
-    "columns": {
-      "item": "Vật phẩm",
-      "acquired": "Ngày mua",
-      "basis": "Giá vốn",
-      "mark": "Giá mark",
-      "pnl": "PnL"
-    }
+    "footnote_other": "Đang giữ {{count}}, {{value}} theo giá mua"
   },
   "memecoins": {
     "loading": "Đang đọc các launchpad",
@@ -7162,5 +7114,6 @@
       "title": "Gói {{plan}} của bạn vẫn đang hoạt động",
       "body": "Trợ lý giờ chạy trên AI bạn kết nối ở trên, và Pairlens không còn chạy AI thay bạn nữa. Bạn có thể hủy gói này trong cổng thanh toán."
     }
-  }
+  },
+  "nftItem": {}
 }

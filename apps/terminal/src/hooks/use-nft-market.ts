@@ -24,7 +24,7 @@
  * live; rankings reorder over hours. Every query is `enabled`-gated, so a pane
  * nobody has open costs no requests out of a budget the whole board shares.
  */
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
@@ -49,6 +49,7 @@ import type {
 
 import { usePairlens } from '@/lib/pairlens-provider'
 import { FLOOR_DAYS } from '@/lib/nft/floor'
+import { registerNftCollection } from '@/stores/nft-directory-store'
 
 /** A collection's own state: floor, volume, supply. Moves on every fill. */
 const COLLECTION_REFRESH_MS = 60_000
@@ -258,6 +259,15 @@ export function useNftCollection(
     retry: retryOnThrottle,
     retryDelay: throttleRetryDelay,
   })
+
+  // Teaches the tab, the watchlist row and the recents entry what this
+  // contract is called, also when the page was opened from a cold link.
+  const found = query.data
+  useEffect(() => {
+    if (chain && contract && found) {
+      registerNftCollection(chain, contract, found)
+    }
+  }, [chain, contract, found])
 
   return {
     collection: query.data ?? null,
