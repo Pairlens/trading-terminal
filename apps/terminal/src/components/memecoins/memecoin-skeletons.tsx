@@ -13,11 +13,8 @@
  * The rule is the one `pane-skeletons` states and the perps, prediction and
  * NFT boards already follow: a loading pane keeps its own shape. Every ghost
  * here sits inside the REAL element it stands in for — the real `<table>`, the
- * real `<Th>` row, the real `StatLine` — so the geometry cannot drift from the
- * pane it is impersonating. That is also why the cells claim measured widths
- * (`CURVE_CELL_WIDTH`, `FLOW_CELL`) rather than plausible ones: an auto-layout
- * table takes its column widths from its content, so a ghost that guesses
- * narrow makes the column jump the moment the first real row lands.
+ * real `<Th>` row, the real `StatLine` and `FlowRow` — so the geometry cannot
+ * drift from the pane it is impersonating.
  *
  * **What is already known stays real.** Column headers are furniture, not
  * data, and so are the four flow windows and every stat label. Ghosting them
@@ -32,8 +29,8 @@ import type { LaunchpadStage } from '@pairlens/shared/instrument-types'
 
 import { Shimmer } from '@/components/panes/pane-skeletons'
 import {
-  CURVE_CELL_WIDTH,
-  FLOW_CELL,
+  FlowRow,
+  STATS_LEAD,
   StatLine,
 } from '@/components/memecoins/memecoin-pane-primitives'
 
@@ -51,13 +48,12 @@ export const GHOST_FADE_START = 0.42
 /**
  * An estimate of a ghost row's height, deliberately low.
  *
- * A real row is a 16px mark inside 4px of padding either side, plus whatever
- * leading the board's 11px mono carries, so this under-counts by a few pixels
- * on purpose. Over-filling costs markup the mask has already taken to zero;
+ * A real row is 57px and 3px of air, so this under-counts by a few pixels on
+ * purpose. Over-filling costs markup the mask has already taken to zero;
  * under-filling puts a hard edge back in the middle of the pane, which is the
  * whole thing being fixed here.
  */
-const GHOST_ROW_HEIGHT = 42
+const GHOST_ROW_HEIGHT = 54
 
 /** A pane too short to have been measured yet still draws a stack. */
 const MIN_GHOST_ROWS = 10
@@ -139,49 +135,7 @@ const NAME_WIDTHS = ['46%', '68%', '32%', '58%', '74%', '40%', '62%', '52%']
 /** Same idea for market caps, which run from `$100` to `$14.19B`. */
 const MCAP_WIDTHS = ['w-10', 'w-12', 'w-8', 'w-14', 'w-11', 'w-12', 'w-9']
 
-/** The third cell, which is the one thing the four columns disagree about. */
-function GhostMetric({
-  stage,
-  row,
-  still,
-}: {
-  stage: LaunchpadStage
-  row: number
-  still: boolean
-}) {
-  if (stage === 'graduating') {
-    // The real CurveBar: a 32px track, 6px of gap, a 36px percentage.
-    return (
-      <span
-        className="inline-flex items-center justify-end gap-1.5"
-        style={{ width: CURVE_CELL_WIDTH }}
-      >
-        <Shimmer
-          className="h-1 w-8 shrink-0 rounded-full"
-          delayIndex={row}
-          still={still}
-        />
-        <Shimmer className="h-2.5 w-9" delayIndex={row} still={still} />
-      </span>
-    )
-  }
-  return (
-    <Shimmer
-      className={cn('h-2.5', stage === 'legendary' ? 'w-10' : 'w-6')}
-      delayIndex={row}
-      still={still}
-    />
-  )
-}
-
-/**
- * The rows of a launchpad column, waiting.
- *
- * Returns bare `<li>`s on purpose: the pane keeps its own list and its own
- * header row, and only the body swaps. The grid is the real row's grid, so
- * the mark, the stacked figures and the bolt already sit where the first
- * real row will put them.
- */
+/** The rows of a launchpad column, waiting, in the real row's own grid. */
 export function LaunchpadGhostRows({
   stage,
   rows = MIN_GHOST_ROWS,
@@ -190,152 +144,81 @@ export function LaunchpadGhostRows({
   stage: LaunchpadStage
   /** What `useGhostRowCount` measured for this pane. */
   rows?: number
-  /** The narrow shape: four bands under one mark, as the real rows draw. */
+  /** The narrow shape: the figures under the name, as the real rows draw. */
   stacked?: boolean
 }) {
   const swept = Math.min(MAX_SWEPT_ROWS, Math.ceil(rows * GHOST_SWEEP_DEPTH))
   return (
     <>
       {Array.from({ length: rows }, (_, row) => {
-        const still = row >= swept
+        const ghost = { delayIndex: row, still: row >= swept }
+        const figures = (
+          <>
+            <Shimmer
+              className={cn('h-3', MCAP_WIDTHS[row % MCAP_WIDTHS.length])}
+              {...ghost}
+            />
+            <Shimmer
+              className={cn('h-2', stage === 'legendary' ? 'w-10' : 'w-20')}
+              {...ghost}
+            />
+          </>
+        )
         return (
           <li
             className={cn(
-              'flex gap-2.5',
-              stacked ? 'py-1.5' : 'items-center py-1.5',
+              'mb-[3px] grid items-center gap-x-2.5',
+              stage === 'graduating' && 'px-1.5',
+              stacked
+                ? 'grid-cols-[44px_minmax(0,1fr)_38px] py-1.5'
+                : 'h-[57px] grid-cols-[44px_minmax(0,1fr)_auto_38px]',
             )}
             key={row}
           >
-            <Shimmer
-              className={cn(
-                'shrink-0 rounded-xl',
-                stacked ? 'size-10' : 'size-8',
-              )}
-              delayIndex={row}
-              still={still}
-            />
-            {stacked ? (
-              <span className="min-w-0 flex-1">
-                <span className="flex h-[18px] items-center justify-between gap-2">
-                  <Shimmer
-                    className="h-3"
-                    delayIndex={row}
-                    still={still}
-                    style={{ width: NAME_WIDTHS[row % NAME_WIDTHS.length] }}
-                  />
-                  <Shimmer
-                    className="h-7 w-7 shrink-0 rounded-md"
-                    delayIndex={row}
-                    still={still}
-                  />
-                </span>
-                <span className="flex h-3.5 items-center">
-                  <Shimmer
-                    className="h-2"
-                    delayIndex={row}
-                    still={still}
-                    style={{
-                      width: NAME_WIDTHS[(row + 3) % NAME_WIDTHS.length],
-                    }}
-                  />
-                </span>
-                <span className="flex h-4 items-center gap-2">
-                  <GhostMetric stage={stage} row={row} still={still} />
-                  <Shimmer className="h-2 w-6" delayIndex={row} still={still} />
-                </span>
-                <span className="flex h-4 items-center justify-between">
-                  <Shimmer
-                    className={cn(
-                      'h-2.5',
-                      MCAP_WIDTHS[row % MCAP_WIDTHS.length],
-                    )}
-                    delayIndex={row}
-                    still={still}
-                  />
-                  {stage === 'legendary' ? (
-                    <Shimmer
-                      className="h-2 w-14"
-                      delayIndex={row}
-                      still={still}
-                    />
-                  ) : (
-                    <Shimmer
-                      className={cn(FLOW_CELL, 'rounded-[3px]')}
-                      delayIndex={row}
-                      still={still}
-                    />
-                  )}
-                </span>
-              </span>
-            ) : (
-              <>
-                <span className="min-w-0 flex-1">
-                  <span className="flex h-4 items-center gap-2">
-                    <Shimmer
-                      className="h-2.5"
-                      delayIndex={row}
-                      still={still}
-                      style={{ width: NAME_WIDTHS[row % NAME_WIDTHS.length] }}
-                    />
-                    {stage !== 'graduating' ? (
-                      <GhostMetric stage={stage} row={row} still={still} />
-                    ) : null}
-                  </span>
-                  <span className="flex h-3.5 items-center gap-1.5">
-                    {stage === 'graduating' ? (
-                      <GhostMetric stage={stage} row={row} still={still} />
-                    ) : null}
-                    <Shimmer
-                      className="h-2"
-                      delayIndex={row}
-                      still={still}
-                      style={{
-                        width: NAME_WIDTHS[(row + 3) % NAME_WIDTHS.length],
-                      }}
-                    />
-                  </span>
-                </span>
-                <span className="flex flex-col items-end">
-                  <span className="flex h-4 items-center">
-                    <Shimmer
-                      className={cn(
-                        'h-2.5',
-                        MCAP_WIDTHS[row % MCAP_WIDTHS.length],
-                      )}
-                      delayIndex={row}
-                      still={still}
-                    />
-                  </span>
-                  <span className="flex h-3.5 items-center">
-                    {stage === 'legendary' ? (
-                      <Shimmer
-                        className="h-2 w-14"
-                        delayIndex={row}
-                        still={still}
-                      />
-                    ) : (
-                      // The pill's own width, in both of its states, so the
-                      // column is already the width the first real row needs.
-                      <Shimmer
-                        className={cn(FLOW_CELL, 'rounded-[3px]')}
-                        delayIndex={row}
-                        still={still}
-                      />
-                    )}
-                  </span>
-                </span>
-                {/* The quick-buy bolt's own size, so the column does not jump
-                    when the first real row lands with a button in it. */}
+            <Shimmer className="size-11 rounded-[11px]" {...ghost} />
+            <span className="min-w-0">
+              <span className="flex h-[19px] items-center">
                 <Shimmer
-                  className="h-7 w-[54px] shrink-0 rounded-md"
-                  delayIndex={row}
-                  still={still}
+                  className="h-3"
+                  style={{ width: NAME_WIDTHS[row % NAME_WIDTHS.length] }}
+                  {...ghost}
                 />
-              </>
+              </span>
+              <span className="mt-0.5 flex h-4 items-center">
+                <Shimmer
+                  className="h-2"
+                  style={{
+                    width: NAME_WIDTHS[(row + 3) % NAME_WIDTHS.length],
+                  }}
+                  {...ghost}
+                />
+              </span>
+            </span>
+            {!stacked && (
+              <span className="flex flex-col items-end gap-2">{figures}</span>
+            )}
+            <Shimmer className="size-[38px] rounded-[11px]" {...ghost} />
+            {stacked && (
+              <span className="col-span-2 col-start-2 mt-1.5 flex h-4 items-center justify-between">
+                {figures}
+              </span>
             )}
           </li>
         )
       })}
+    </>
+  )
+}
+
+/** The three blocks of the largest coins, waiting. */
+export function LegendaryTopGhost() {
+  return (
+    <>
+      <Shimmer className="h-[clamp(196px,77cqw,260px)] rounded-[16px]" />
+      <div className="mt-2 mb-[9px] grid grid-cols-2 gap-2">
+        <Shimmer className="h-[131px] rounded-board" delayIndex={1} />
+        <Shimmer className="h-[131px] rounded-board" delayIndex={2} />
+      </div>
     </>
   )
 }
@@ -369,6 +252,23 @@ export function StatLinesSkeleton({
   )
 }
 
+/** Token Stats, waiting: the number that leads, then its lines. */
+export function TokenStatsSkeleton({
+  labels,
+  valueWidths,
+}: {
+  labels: ReadonlyArray<string>
+  valueWidths: ReadonlyArray<string>
+}) {
+  return (
+    <>
+      <Shimmer className={cn(STATS_LEAD, 'w-3/5 rounded-lg')} delayIndex={0} />
+      <Shimmer className="mt-2 mb-3 h-3 w-20" delayIndex={1} />
+      <StatLinesSkeleton labels={labels} valueWidths={valueWidths} />
+    </>
+  )
+}
+
 /**
  * The flow table, waiting.
  *
@@ -385,21 +285,15 @@ export function FlowTableSkeleton({
   return (
     <>
       {windowLabels.map((label, row) => (
-        <tr className="border-none" key={label}>
-          <td className="py-1 pr-3">{label}</td>
-          <td className="py-1 pr-3 text-right">
-            <Shimmer className="ml-auto h-2.5 w-9" delayIndex={row} />
-          </td>
-          <td className="py-1 pr-3 text-right">
-            <Shimmer className="ml-auto h-2.5 w-12" delayIndex={row} />
-          </td>
-          <td className="py-1 text-right">
-            <Shimmer
-              className={cn(FLOW_CELL, 'rounded-[3px]')}
-              delayIndex={row}
-            />
-          </td>
-        </tr>
+        <FlowRow
+          key={label}
+          label={label}
+          change={<Shimmer className="ml-auto h-2.5 w-9" delayIndex={row} />}
+          volume={<Shimmer className="ml-auto h-2.5 w-12" delayIndex={row} />}
+          buys={<Shimmer className="ml-auto h-2.5 w-5" delayIndex={row} />}
+          bar={<Shimmer className="h-[5px] w-full" delayIndex={row} />}
+          sells={<Shimmer className="h-2.5 w-5" delayIndex={row} />}
+        />
       ))}
     </>
   )

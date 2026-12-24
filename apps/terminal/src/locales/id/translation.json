@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "digunakan oleh {{count}} panel",
       "confirmRemove": "Hapus?",
       "manage": "Kelola variabel",
-      "market": "Market",
       "noWallets": "Tidak ada dompet terhubung",
       "selectWallet": "Pilih dompet"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "Ikat ke variabel",
-      "boundTo": "Terikat ke <b>{{variable}}</b>",
       "market": "Market",
       "setPair": "Atur pair {{variable}}",
       "selectPair": "Pilih pair",
       "bindingHint": "Memilih pair akan memperbarui semua panel yang terikat ke {{variable}}",
-      "unbindFromVariable": "Lepas ikatan dari variabel",
-      "settingForAllPanes": "Mengatur <b>{{variable}}</b> untuk semua panel yang terikat"
+      "unbindFromVariable": "Lepas ikatan dari variabel"
     },
     "pane": {
       "close": "Tutup {{pane}}",

@@ -147,5 +147,9 @@ export function useQuickBuy(): {
     [inflight],
   )
 
-  return { readiness, isBuying, buy, explain }
+  // One object per change, so a row that did not change does not draw again.
+  return useMemo(
+    () => ({ readiness, isBuying, buy, explain }),
+    [readiness, isBuying, buy, explain],
+  )
 }

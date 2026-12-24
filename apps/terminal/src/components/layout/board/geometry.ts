@@ -36,10 +36,28 @@ type Definitions = Record<string, PaneDefinition>
 /**
  * Panes that have something better to say than their name. The chart is about
  * an instrument and its price, and a row reading "Chart" above that was the
- * one word on the board nobody needed. Not a manifest field on purpose: a
- * plugin's pane always says whose it is.
+ * one word on the board nobody needed. The four launchpad columns are a
+ * sequence read from left to right, so their names are the headings of it.
+ * Not a manifest field on purpose: a plugin's pane always says whose it is.
  */
-export const OWN_TITLE: ReadonlySet<string> = new Set(['chart'])
+export const OWN_TITLE: ReadonlySet<string> = new Set([
+  'chart',
+  'meme-new',
+  'meme-graduating',
+  'meme-graduated',
+  'meme-legendary',
+])
+
+/** Panes that colour the column they have to themselves. */
+const COLUMN_COLOR: Readonly<Record<string, string>> = {
+  'meme-legendary': 'var(--legendary)',
+}
+
+export function columnColor(column: LayoutColumn): string | undefined {
+  const [cell, ...others] = column.cells
+  if (others.length > 0 || cell?.panes.length !== 1) return undefined
+  return COLUMN_COLOR[cell.panes[0].type]
+}
 
 export type HeadKind = 'tabs' | 'name' | 'own' | 'none'
 

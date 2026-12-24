@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "{{count}} pano tarafından kullanılıyor",
       "confirmRemove": "Kaldırılsın mı?",
       "manage": "Değişkenleri yönet",
-      "market": "Piyasa",
       "noWallets": "Bağlı cüzdan yok",
       "selectWallet": "Cüzdan seç"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "Değişkene bağla",
-      "boundTo": "<b>{{variable}}</b> değişkenine bağlı",
       "market": "Piyasa",
       "setPair": "{{variable}} paritesini ayarla",
       "selectPair": "Bir parite seç",
       "bindingHint": "Bir parite seçmek, {{variable}} değişkenine bağlı tüm panoları güncelleyecektir",
-      "unbindFromVariable": "Değişken bağlantısını kaldır",
-      "settingForAllPanes": "Bağlı tüm panolar için <b>{{variable}}</b> ayarlanıyor"
+      "unbindFromVariable": "Değişken bağlantısını kaldır"
     },
     "pane": {
       "close": "{{pane}} kapat",

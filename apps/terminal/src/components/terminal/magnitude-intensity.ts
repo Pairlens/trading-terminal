@@ -114,9 +114,9 @@ const FILL_MIN_PCT = 9
 const FILL_MAX_PCT = 28
 
 /**
- * Directional tint for a row. A median row lands at ~14%, which is where the
- * order book's flat 13% tint used to sit — the familiar body tone is
- * preserved and only the extremes move.
+ * Directional tint for a row. A median row lands at ~17%, enough to see on the
+ * darker columns with the prices still easy to read, and only the extremes
+ * move from there.
  */
 export function magnitudeFillColor(
   direction: 'up' | 'down',

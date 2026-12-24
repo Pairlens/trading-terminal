@@ -18,10 +18,8 @@
  */
 import { useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Link2, Search } from 'lucide-react'
+import { ChevronDown, Link2 } from 'lucide-react'
 
-import { cn } from '@pairlens/ui'
-import { Input } from '@pairlens/ui/components/ui/input'
 import {
   Popover,
   PopoverContent,
@@ -33,16 +31,12 @@ import {
   TooltipTrigger,
 } from '@pairlens/ui/components/ui/tooltip'
 
-import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
+import type { PickedPair } from '@/components/pair-picker/pair-finder'
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
-import { PairSearchResults } from '@/components/pair-picker/pair-search-results'
-import { entryToMarketRef } from '@/lib/market-ref/entry'
+import { PairFinder } from '@/components/pair-picker/pair-finder'
 import { LayoutContext } from '@/lib/layout/context'
 import { PaneContext } from '@/lib/layout/pane-context'
 import { track } from '@/lib/analytics-events'
-import { useAvailableMarkets } from '@/hooks/use-available-markets'
-import { usePersistedState } from '@/hooks/use-persisted-state'
-import { useWatchlistsStore } from '@/stores/watchlists-store'
 import {
   lookupPredictionEvent,
   lookupPredictionOutcome,
@@ -75,62 +69,29 @@ export function ChartSymbolChip() {
   const { t } = useTranslation()
   const pane = useContext(PaneContext)
   const [open, setOpen] = useState(false)
-  const [searchValue, setSearchValue] = useState('')
-  const watchedSymbols = useWatchlistsStore((s) => s.allSymbolsSet)
-  const [, setAssetClassMap] = usePersistedState<Record<string, string>>(
-    'pair-picker.assetClassMap',
-    {},
-  )
-  const { markets, defaultMarket } = useAvailableMarkets()
   const chartCount = useChartPaneCount()
 
   const resolved = pane?.resolvedPair ?? null
   const source = pane?.pairSource ?? null
   const pinned = source === 'override' || source === 'variable'
 
-  const [selectedMarket, setSelectedMarket] = useState(
-    resolved?.market ?? defaultMarket,
-  )
-
-  const handleSelect = useCallback(
-    (entry: PairEntry) => {
+  const pick = useCallback(
+    (value: PickedPair) => {
       if (!pane) return
-      // A row's own venue wins where it has one: a token IS its chain and an
-      // outcome IS the venue that lists it. Everything else takes the venue
-      // picked above the list.
-      const ref = entryToMarketRef(entry, selectedMarket)
-      if (entry.assetClass) {
-        const cls = entry.assetClass
-        setAssetClassMap((prev) => ({ ...prev, [entry.symbol]: cls }))
-      }
-      const value = { pairKey: ref.id, market: ref.market }
       if (pane.boundVariableName) pane.setVariableValue(value)
       else pane.setPaneOverride('active-pair', value)
       track('chart_pane_pair_pinned', {
         scope: pane.boundVariableName ? 'variable' : 'pane',
       })
       setOpen(false)
-      setSearchValue('')
     },
-    [pane, selectedMarket, setAssetClassMap],
+    [pane],
   )
 
   const handleFollowBoard = useCallback(() => {
     pane?.clearPaneOverride('active-pair')
     setOpen(false)
-    setSearchValue('')
   }, [pane])
-
-  const handleOpenChange = useCallback(
-    (next: boolean) => {
-      setOpen(next)
-      if (next) {
-        setSearchValue('')
-        setSelectedMarket(resolved?.market ?? defaultMarket)
-      }
-    },
-    [resolved?.market, defaultMarket],
-  )
 
   if (!pane || !resolved) return null
   // One chart that follows the board is of what the page is of, and the price
@@ -142,7 +103,7 @@ export function ChartSymbolChip() {
   const assetClass = chipAssetClass(resolved.pairKey)
 
   return (
-    <Popover open={open} onOpenChange={handleOpenChange}>
+    <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
         <TooltipTrigger
           render={
@@ -176,7 +137,7 @@ export function ChartSymbolChip() {
           {pinned && (
             // The one thing a glance has to answer on a four-chart board:
             // which of these still follows the bar above them.
-            <span className="rounded-[3px] bg-well px-1 text-[11px] leading-[14px] text-muted-foreground">
+            <span className="rounded-[5px] bg-well px-1.5 text-[11.5px] leading-[18px] text-muted-foreground">
               {t('chart.symbolChip.pinnedBadge')}
             </span>
           )}
@@ -186,56 +147,16 @@ export function ChartSymbolChip() {
       </Tooltip>
 
       <PopoverContent align="start" className="w-80 gap-0 p-0">
-        <div className="border-b px-3 py-2">
-          <div className="relative">
-            <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder={t('layout.searchPairs')}
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              className="h-8 pl-7 text-sm"
-              autoFocus
-            />
-          </div>
-          {markets.length > 1 && (
-            <div className="mt-2 flex items-start gap-1.5">
-              <span className="py-0.5 text-[11px] text-muted-foreground">
-                {t('layout.panePicker.market')}
-              </span>
-              <div className="flex max-h-16 min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto">
-                {markets.map((m) => (
-                  <button
-                    key={m.value}
-                    type="button"
-                    className={cn(
-                      'rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors',
-                      selectedMarket === m.value
-                        ? 'border-primary/40 bg-primary/10 text-primary'
-                        : 'border-muted-foreground/20 text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground',
-                    )}
-                    onClick={() => setSelectedMarket(m.value)}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <PairFinder
+          className="max-h-[400px] p-2"
+          onPick={pick}
+          startMarket={resolved.market}
+        />
 
-        <div className="max-h-80 overflow-y-auto py-1">
-          <PairSearchResults
-            searchValue={searchValue}
-            watchedSymbols={watchedSymbols}
-            onSelect={handleSelect}
-            maxResults={16}
-          />
-        </div>
-
-        <div className="border-t px-3 py-2">
+        <div className="px-3 pb-3 text-[12.5px] leading-snug text-muted-foreground">
           {source === 'variable' ? (
-            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Link2 className="size-3" />
+            <p className="flex items-center gap-1.5">
+              <Link2 aria-hidden className="size-3.5" />
               {t('chart.symbolChip.boundTo', {
                 variable: pane.boundVariableLabel ?? pane.boundVariableName,
               })}
@@ -243,16 +164,14 @@ export function ChartSymbolChip() {
           ) : pinned ? (
             <button
               type="button"
-              className="flex items-center gap-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+              className="flex cursor-pointer items-center gap-1.5 transition-colors hover:text-foreground"
               onClick={handleFollowBoard}
             >
-              <Link2 className="size-3" />
+              <Link2 aria-hidden className="size-3.5" />
               {t('chart.symbolChip.followBoard')}
             </button>
           ) : (
-            <p className="text-[11px] leading-tight text-muted-foreground">
-              {t('chart.symbolChip.followingBoard')}
-            </p>
+            <p>{t('chart.symbolChip.followingBoard')}</p>
           )}
         </div>
       </PopoverContent>

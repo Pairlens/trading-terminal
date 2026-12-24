@@ -2308,7 +2308,6 @@
       "usedByPanes_other": "używane przez {{count}} paneli",
       "confirmRemove": "Usunąć?",
       "manage": "Zarządzaj zmiennymi",
-      "market": "Rynek",
       "noWallets": "Brak połączonych portfeli",
       "selectWallet": "Wybierz portfel"
     },
@@ -3782,13 +3781,11 @@
     },
     "panePicker": {
       "bindToVariable": "Powiąż ze zmienną",
-      "boundTo": "Powiązano ze zmienną <b>{{variable}}</b>",
       "market": "Rynek",
       "setPair": "Ustaw parę dla {{variable}}",
       "selectPair": "Wybierz parę",
       "bindingHint": "Wybranie pary zaktualizuje wszystkie panele powiązane ze zmienną {{variable}}",
-      "unbindFromVariable": "Odepnij od zmiennej",
-      "settingForAllPanes": "Ustawianie <b>{{variable}}</b> dla wszystkich powiązanych paneli"
+      "unbindFromVariable": "Odepnij od zmiennej"
     },
     "pane": {
       "close": "Zamknij {{pane}}",

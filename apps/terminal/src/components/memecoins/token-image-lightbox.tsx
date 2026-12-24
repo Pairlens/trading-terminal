@@ -114,7 +114,7 @@ export function TokenImageLightbox({
         >
           <motion.div
             aria-hidden
-            className="absolute inset-0 bg-background/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -126,7 +126,7 @@ export function TokenImageLightbox({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative w-full max-w-sm rounded-2xl border border-border/40 bg-card p-4 shadow-2xl"
+            className="pds-float relative w-full max-w-sm rounded-board bg-popover p-5 shadow-2xl"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -137,17 +137,17 @@ export function TokenImageLightbox({
               <div className="min-w-0">
                 <h2
                   id={titleId}
-                  className="flex items-center gap-2 text-base font-semibold leading-tight"
+                  className="flex items-center gap-2 font-display text-2xl leading-[1.1] font-semibold tracking-[-0.04em]"
                 >
                   <span className="truncate">{token.symbol}</span>
                   {token.launchpad ? (
-                    <span className="shrink-0 rounded-md bg-well px-1.5 py-0.5 font-mono text-[11px] font-normal text-muted-foreground">
+                    <span className="shrink-0 rounded-[7px] bg-well px-2 py-1 font-sans text-xs leading-none font-medium tracking-normal text-muted-foreground">
                       {token.launchpad}
                     </span>
                   ) : null}
                 </h2>
                 {token.name && token.name !== token.symbol ? (
-                  <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                  <p className="mt-1 truncate text-[13px] text-muted-foreground">
                     {token.name}
                   </p>
                 ) : null}
@@ -157,7 +157,7 @@ export function TokenImageLightbox({
                 autoFocus
                 onClick={onClose}
                 aria-label={t('memecoins.row.closeImage')}
-                className="-mr-1 -mt-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-well hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="-mr-1 -mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-pick text-muted-foreground outline-none transition-colors hover:bg-well hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -185,7 +185,7 @@ export function TokenImageLightbox({
             </motion.div>
 
             <p
-              className="mt-3 break-all font-mono text-[11px] leading-snug text-muted-foreground"
+              className="mt-3 break-all font-mono text-xs leading-snug text-muted-foreground"
               title={token.address}
             >
               {token.address}
@@ -220,7 +220,6 @@ export function TokenImageLightbox({
               </span>
               {chartLink ? (
                 <Button
-                  size="sm"
                   nativeButton={false}
                   render={<Link {...chartLink} onClick={onOpenChart} />}
                 >

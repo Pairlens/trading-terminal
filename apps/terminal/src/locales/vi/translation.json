@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "được dùng bởi {{count}} panel",
       "confirmRemove": "Xóa?",
       "manage": "Quản lý biến",
-      "market": "Thị trường",
       "noWallets": "Chưa có ví nào được kết nối",
       "selectWallet": "Chọn ví"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "Gắn với biến",
-      "boundTo": "Đã gắn với <b>{{variable}}</b>",
       "market": "Thị trường",
       "setPair": "Đặt cặp giao dịch cho {{variable}}",
       "selectPair": "Chọn cặp giao dịch",
       "bindingHint": "Chọn một cặp giao dịch sẽ cập nhật tất cả panel được gắn với {{variable}}",
-      "unbindFromVariable": "Bỏ gắn khỏi biến",
-      "settingForAllPanes": "Đang đặt <b>{{variable}}</b> cho tất cả panel đã gắn"
+      "unbindFromVariable": "Bỏ gắn khỏi biến"
     },
     "pane": {
       "close": "Đóng {{pane}}",

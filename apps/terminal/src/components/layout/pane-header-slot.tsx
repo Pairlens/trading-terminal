@@ -56,18 +56,28 @@ export function PaneHeaderMetric({ children }: { children: ReactNode }) {
  * whatever height it needs, and the same row whether it stands alone, sits
  * behind a tab or is in your hand: what it says is never built twice.
  */
-const PaneTitleSlotContext = createContext<PaneTitle>({ el: null, grab: {} })
+const PaneTitleSlotContext = createContext<PaneTitle>({
+  el: null,
+  grab: {},
+  tabbed: false,
+})
 
 type PaneTitle = {
   el: HTMLElement | null
   /** What makes a node a handle for picking this pane up. */
   grab: HTMLAttributes<HTMLElement>
+  /** Behind a tab, which already says the pane's name. */
+  tabbed: boolean
 }
 
 export const PaneTitleSlotProvider = PaneTitleSlotContext.Provider
 
 export function usePaneGrab(): HTMLAttributes<HTMLElement> {
   return useContext(PaneTitleSlotContext).grab
+}
+
+export function usePaneTabbed(): boolean {
+  return useContext(PaneTitleSlotContext).tabbed
 }
 
 export function PaneTitleSlot({

@@ -1165,7 +1165,6 @@
       "usedByPanes_other": "used by {{count}} panes",
       "confirmRemove": "Remove?",
       "manage": "Manage variables",
-      "market": "Market",
       "noWallets": "No wallets connected",
       "selectWallet": "Select wallet"
     },
@@ -2816,13 +2815,12 @@
     },
     "panePicker": {
       "bindToVariable": "Bind to variable",
-      "boundTo": "Bound to <b>{{variable}}</b>",
       "market": "Market",
       "setPair": "Set {{variable}} pair",
       "selectPair": "Select a pair",
       "bindingHint": "Selecting a pair will update all panes bound to {{variable}}",
       "unbindFromVariable": "Unbind from variable",
-      "settingForAllPanes": "Setting <b>{{variable}}</b> for all bound panes"
+      "title": "Which market goes here?"
     },
     "pane": {
       "close": "Close {{pane}}",
@@ -7271,24 +7269,28 @@
       "flowSortHint": "Sorts by net trades: buys minus sells."
     },
     "new": {
-      "title": "New Mints",
+      "title": "New mints",
       "emptyTitle": "Nothing minted yet",
-      "emptyBody": "New tokens appear here within seconds of their first trade."
+      "emptyBody": "New tokens appear here within seconds of their first trade.",
+      "subtitle": "Seconds after their first trade"
     },
     "graduating": {
       "title": "Graduating",
       "emptyTitle": "Nothing close to graduating",
-      "emptyBody": "Tokens appear here once they are a third of the way up their bonding curve."
+      "emptyBody": "Tokens appear here once they are a third of the way up their bonding curve.",
+      "subtitle": "The row fills as the curve does"
     },
     "graduated": {
       "title": "Graduated",
       "emptyTitle": "No recent graduations",
-      "emptyBody": "Tokens that complete their bonding curve land here."
+      "emptyBody": "Tokens that complete their bonding curve land here.",
+      "subtitle": "Now trading in a pool"
     },
     "legendary": {
       "title": "Legendary",
       "emptyTitle": "No large caps to show",
-      "emptyBody": "The market-cap ranking did not answer. It will retry on its own."
+      "emptyBody": "The market-cap ranking did not answer. It will retry on its own.",
+      "subtitle": "By market cap"
     },
     "token": {
       "emptyTitle": "Not a launchpad token",
@@ -7375,9 +7377,12 @@
       "telegram": "Telegram",
       "website": "Website",
       "viewImage": "Enlarge the image of {{symbol}}",
-      "closeImage": "Close the image"
+      "closeImage": "Close the image",
+      "volume": "vol {{value}}",
+      "traded24h": "{{value}} traded in 24h"
     },
-    "sortBy": "Sort by"
+    "sortBy": "Sort by",
+    "sortedBy": "Sorted by {{column}}"
   },
   "aiConnect": {
     "title": "Connect your AI",

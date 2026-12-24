@@ -11,6 +11,7 @@ import {
 import { PaneDesktopOnly } from '@/components/layout/pane-desktop-only'
 import { VenueAlternatives } from '@/components/layout/venue-alternatives'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { usePairDisplayLabel } from '@/hooks/use-prediction-pair'
 import { MAX_CHECKED_ALTERNATIVES } from '@/hooks/use-venue-listings'
 import { alternativeVenuesFor } from '@/lib/market-ref/resolve'
 import { usePredictionOutcome } from '@/stores/prediction-directory-store'
@@ -69,6 +70,7 @@ export function PaneDataUnavailable({
   // The pin, then the venue's own asset class: a shared link arrives with no
   // pin, and the venue still knows what it trades.
   const pinned = usePredictionOutcome(pairKey)
+  const pairLabel = usePairDisplayLabel(pairKey)
   const isPrediction =
     pinned !== null || (current?.assetClasses.includes('prediction') ?? false)
 
@@ -108,12 +110,13 @@ export function PaneDataUnavailable({
     )
   }
 
-  // What the user picked, not the routing key they never typed. The event
+  // What the user picked, not the routing key they never typed: a token by its
+  // ticker rather than its address, an outcome by its question. The event
   // heading is the backstop for a pin made before the label rules landed, or
   // by a venue that publishes no question at all.
   const label = pinned
     ? readablePinLabel(predictionQuestionOf(pinned), pinned.eventTitle)
-    : pairKey
+    : pairLabel
 
   return (
     <PaneNotice

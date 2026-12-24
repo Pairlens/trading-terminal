@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "被 {{count}} 个面板使用",
       "confirmRemove": "移除？",
       "manage": "管理变量",
-      "market": "市场",
       "noWallets": "没有已连接的钱包",
       "selectWallet": "选择钱包"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "绑定到变量",
-      "boundTo": "已绑定到 <b>{{variable}}</b>",
       "market": "市场",
       "setPair": "设置 {{variable}} 的交易对",
       "selectPair": "选择交易对",
       "bindingHint": "选择交易对将更新所有绑定到 {{variable}} 的面板",
-      "unbindFromVariable": "取消与变量的绑定",
-      "settingForAllPanes": "正在为所有已绑定的面板设置 <b>{{variable}}</b>"
+      "unbindFromVariable": "取消与变量的绑定"
     },
     "pane": {
       "close": "关闭 {{pane}}",

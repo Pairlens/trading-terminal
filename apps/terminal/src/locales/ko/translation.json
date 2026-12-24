@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "{{count}}개 패널에서 사용 중",
       "confirmRemove": "제거할까요?",
       "manage": "변수 관리",
-      "market": "마켓",
       "noWallets": "연결된 지갑이 없습니다",
       "selectWallet": "지갑 선택"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "변수에 바인딩",
-      "boundTo": "<b>{{variable}}</b>에 바인딩됨",
       "market": "마켓",
       "setPair": "{{variable}} 페어 설정",
       "selectPair": "페어 선택",
       "bindingHint": "페어를 선택하면 {{variable}}에 바인딩된 모든 패널이 업데이트됩니다",
-      "unbindFromVariable": "변수 바인딩 해제",
-      "settingForAllPanes": "바인딩된 모든 패널에 <b>{{variable}}</b> 설정 중"
+      "unbindFromVariable": "변수 바인딩 해제"
     },
     "pane": {
       "close": "{{pane}} 닫기",

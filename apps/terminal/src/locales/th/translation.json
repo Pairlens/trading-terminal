@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "ใช้งานโดย {{count}} แผง",
       "confirmRemove": "ลบออกหรือไม่?",
       "manage": "จัดการตัวแปร",
-      "market": "ตลาด",
       "noWallets": "ไม่มีวอลเล็ตที่เชื่อมต่อ",
       "selectWallet": "เลือกวอลเล็ต"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "ผูกกับตัวแปร",
-      "boundTo": "ผูกกับ <b>{{variable}}</b> แล้ว",
       "market": "ตลาด",
       "setPair": "ตั้งค่าคู่เทรดของ {{variable}}",
       "selectPair": "เลือกคู่เทรด",
       "bindingHint": "การเลือกคู่เทรดจะอัปเดตแผงทั้งหมดที่ผูกกับ {{variable}}",
-      "unbindFromVariable": "ยกเลิกการผูกกับตัวแปร",
-      "settingForAllPanes": "กำลังตั้งค่า <b>{{variable}}</b> สำหรับแผงที่ผูกไว้ทั้งหมด"
+      "unbindFromVariable": "ยกเลิกการผูกกับตัวแปร"
     },
     "pane": {
       "close": "ปิด {{pane}}",

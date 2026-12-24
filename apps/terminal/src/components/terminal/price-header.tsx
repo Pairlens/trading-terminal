@@ -161,7 +161,10 @@ function Price({
   const { t } = useTranslation()
   const { ticker } = useTickerStream({ market, pairKey })
   const day = useDayStats(market, pairKey, !isPrediction)
-  const last = ticker?.last ?? null
+  // An on-chain pool is asked for its price every ten seconds, so the first
+  // answer can take a while. Until it lands the newest hourly candle stands in,
+  // drawn quiet because it can be minutes old.
+  const last = ticker?.last ?? day?.close ?? null
   const format = isPrediction ? formatPredictionPrice : formatBookPrice
 
   // The venue's own figure first. Where it publishes none, the day's open is
@@ -174,7 +177,10 @@ function Price({
   return (
     <>
       <span
-        className="font-display text-[42px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[520px]/price:ml-2 @max-[900px]/price:text-[34px] @max-[620px]/price:text-[26px]"
+        className={cn(
+          'font-display text-[42px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[520px]/price:ml-2 @max-[900px]/price:text-[34px] @max-[620px]/price:text-[26px]',
+          !ticker && 'text-muted-foreground',
+        )}
         aria-live="off"
       >
         {last == null ? (

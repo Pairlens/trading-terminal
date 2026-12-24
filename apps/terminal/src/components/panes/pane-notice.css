@@ -16,6 +16,16 @@
   overflow: hidden;
 }
 
+/* A panel sized by its content has no height to measure, so the notice asks for
+   what a sentence and its button take. */
+.board-fit .pane-notice {
+  min-height: 172px;
+}
+
+.board-fit .pane-notice[data-hushed] {
+  min-height: 112px;
+}
+
 .pane-notice-in {
   position: relative;
   display: flex;

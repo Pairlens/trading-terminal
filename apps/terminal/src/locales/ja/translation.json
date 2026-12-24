@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "{{count}}個のペインで使用中",
       "confirmRemove": "削除しますか？",
       "manage": "変数を管理",
-      "market": "マーケット",
       "noWallets": "接続されたウォレットがありません",
       "selectWallet": "ウォレットを選択"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "変数にバインド",
-      "boundTo": "<b>{{variable}}</b> にバインド済み",
       "market": "マーケット",
       "setPair": "{{variable}} のペアを設定",
       "selectPair": "ペアを選択",
       "bindingHint": "ペアを選択すると、{{variable}} にバインドされたすべてのペインが更新されます",
-      "unbindFromVariable": "変数のバインドを解除",
-      "settingForAllPanes": "バインドされたすべてのペインに <b>{{variable}}</b> を設定しています"
+      "unbindFromVariable": "変数のバインドを解除"
     },
     "pane": {
       "close": "{{pane}} を閉じる",

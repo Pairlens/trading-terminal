@@ -2308,7 +2308,6 @@
       "usedByPanes_other": "используется {{count}} панелями",
       "confirmRemove": "Удалить?",
       "manage": "Управление переменными",
-      "market": "Рынок",
       "noWallets": "Нет подключённых кошельков",
       "selectWallet": "Выберите кошелёк"
     },
@@ -3782,13 +3781,11 @@
     },
     "panePicker": {
       "bindToVariable": "Привязать к переменной",
-      "boundTo": "Привязано к <b>{{variable}}</b>",
       "market": "Рынок",
       "setPair": "Задать пару для {{variable}}",
       "selectPair": "Выбрать пару",
       "bindingHint": "Выбор пары обновит все панели, привязанные к {{variable}}",
-      "unbindFromVariable": "Отвязать от переменной",
-      "settingForAllPanes": "Установка <b>{{variable}}</b> для всех привязанных панелей"
+      "unbindFromVariable": "Отвязать от переменной"
     },
     "pane": {
       "close": "Закрыть {{pane}}",

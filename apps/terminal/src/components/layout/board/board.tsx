@@ -28,7 +28,13 @@ import { cn } from '@pairlens/ui/lib/utils'
 import { Kbd } from '@pairlens/ui/components/ui/kbd'
 import { CellFrame } from './cell-frame'
 import { Gap } from './gap'
-import { NAME_HELD, NAME_PAD, OWN_TITLE, placeBoard } from './geometry'
+import {
+  NAME_HELD,
+  NAME_PAD,
+  OWN_TITLE,
+  columnColor,
+  placeBoard,
+} from './geometry'
 import { Hand, preview } from './hand'
 import { landPanel, settleName, thud } from './land'
 import { PaneBox } from './pane-box'
@@ -396,6 +402,7 @@ export function Board() {
                   top: column.y,
                   width: column.w,
                   height: column.h,
+                  background: columnColor(column.column),
                 }}
               />
             ))}

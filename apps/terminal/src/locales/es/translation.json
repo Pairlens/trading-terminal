@@ -2234,7 +2234,6 @@
       "usedByPanes_other": "usada por {{count}} paneles",
       "confirmRemove": "¿Quitar?",
       "manage": "Administrar variables",
-      "market": "Mercado",
       "noWallets": "Sin billeteras conectadas",
       "selectWallet": "Seleccionar billetera"
     },
@@ -3688,13 +3687,11 @@
     },
     "panePicker": {
       "bindToVariable": "Vincular a variable",
-      "boundTo": "Vinculado a <b>{{variable}}</b>",
       "market": "Mercado",
       "setPair": "Definir el par de {{variable}}",
       "selectPair": "Seleccionar un par",
       "bindingHint": "Seleccionar un par actualizará todos los paneles vinculados a {{variable}}",
-      "unbindFromVariable": "Desvincular de la variable",
-      "settingForAllPanes": "Estableciendo <b>{{variable}}</b> para todos los paneles vinculados"
+      "unbindFromVariable": "Desvincular de la variable"
     },
     "pane": {
       "close": "Cerrar {{pane}}",

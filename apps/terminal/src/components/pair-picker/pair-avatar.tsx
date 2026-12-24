@@ -186,7 +186,9 @@ function PlainSymbol({ symbol, className, market }: PairSymbolProps) {
   )
   const { label, isAddress } = tokenTicker(rawBase, pinned)
   // Only ever set for a token leg, and only when the caller asked for it.
-  const chain = isTokenAddress(rawBase) ? chainAbbr(market) : null
+  // `BONK-SOL` already says Solana, and a second SOL beside it reads as a typo.
+  const abbr = isTokenAddress(rawBase) ? chainAbbr(market) : null
+  const chain = abbr === quote ? null : abbr
 
   // `truncate` on both arms, `min-w-0` from the caller, and the full key in a
   // `title`: a DEX pair opened from a link carries the raw mint address as its

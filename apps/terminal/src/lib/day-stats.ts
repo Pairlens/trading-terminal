@@ -15,6 +15,8 @@ export type DayStats = {
   open: number
   high: number
   low: number
+  /** Where the newest hour stands. Minutes old, unlike a ticker. */
+  close: number
   /** In the quote currency, valued hour by hour at that hour's own close. */
   quoteVolume: number
 }
@@ -35,6 +37,7 @@ export function summarizeDay(
     open: day[0].open,
     high: Math.max(...day.map((bar) => bar.high)),
     low: Math.min(...day.map((bar) => bar.low)),
+    close: day[day.length - 1].close,
     quoteVolume: day.reduce((sum, bar) => sum + bar.volume * bar.close, 0),
   }
 }

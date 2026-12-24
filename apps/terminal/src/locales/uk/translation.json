@@ -2308,7 +2308,6 @@
       "usedByPanes_other": "використовується в {{count}} панелях",
       "confirmRemove": "Видалити?",
       "manage": "Керувати змінними",
-      "market": "Ринок",
       "noWallets": "Немає підключених гаманців",
       "selectWallet": "Виберіть гаманець"
     },
@@ -3782,13 +3781,11 @@
     },
     "panePicker": {
       "bindToVariable": "Прив'язати до змінної",
-      "boundTo": "Прив'язано до <b>{{variable}}</b>",
       "market": "Ринок",
       "setPair": "Встановити пару для {{variable}}",
       "selectPair": "Вибрати пару",
       "bindingHint": "Вибір пари оновить усі панелі, прив'язані до {{variable}}",
-      "unbindFromVariable": "Відв'язати від змінної",
-      "settingForAllPanes": "Встановлення <b>{{variable}}</b> для всіх прив'язаних панелей"
+      "unbindFromVariable": "Відв'язати від змінної"
     },
     "pane": {
       "close": "Закрити {{pane}}",

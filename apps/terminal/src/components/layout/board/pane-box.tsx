@@ -78,8 +78,9 @@ export const PaneBox = memo(function PaneBox({
     () => ({
       el: ownTitle ? titleSlot : null,
       grab: ownTitle ? { onPointerDown: grabWith(hand, pane.id) } : {},
+      tabbed,
     }),
-    [ownTitle, titleSlot, hand, pane.id],
+    [ownTitle, titleSlot, hand, pane.id, tabbed],
   )
 
   // What a content-sized panel would take if it could.
@@ -152,7 +153,9 @@ export const PaneBox = memo(function PaneBox({
           <div
             ref={content}
             className={
-              fit && !air ? 'flow-root' : 'flex min-h-0 flex-1 flex-col'
+              fit && !air
+                ? 'board-fit flow-root'
+                : 'flex min-h-0 flex-1 flex-col'
             }
           >
             <PaneTitleSlotProvider value={title}>
