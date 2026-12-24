@@ -1,994 +1,356 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+/**
+ * The optional Welcome tour: eleven pages, one colour each, that wipe over
+ * each other. This file is the frame around them: which page it is, the way
+ * on and back, and what is kept at the end.
+ *
+ * It asks nothing that gates anything. The country and the acknowledgments
+ * belong to "Before you trade", analytics to the first question of all.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight, ChevronLeft } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import { useReducedMotion } from 'motion/react'
 import { useTheme } from 'next-themes'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui'
-import { AiOrb } from '@pairlens/ui/components/ui/ai-orb'
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Progress } from '@pairlens/ui/components/ui/progress'
-import { ShimmeringText } from '@pairlens/ui/components/ui/shimmering-text'
-
-import './spotlight.css'
-
+import { AccountPage, AccountSignIn } from './spotlight-account'
+import { CurrencyPage, LanguagePage, ThemePage } from './spotlight-bodies'
 import {
-  AutoAdvanceHint,
-  OptionGrid,
-  OptionRows,
-  RotatingGreeting,
-  StoryPointsHorizontal,
-  StoryPointsVertical,
-  SummaryGrid,
-  ThemePalettes,
-  ThemeTiles,
-  VenueChips,
-  summaryValue,
-} from './spotlight-bodies'
-import { AccountStep } from './spotlight-account'
-import { WelcomeStatue } from './welcome-statue'
+  AssistantPage,
+  ClassesPage,
+  PrivacyPage,
+  RoutingPage,
+  WorkspacesPage,
+} from './story-scenes'
+import { ReadyPage, WelcomePage } from './welcome-statue'
 import { useOnboardingThemes } from './onboarding-themes'
-import {
-  LAYOUT_PRESETS,
-  LAYOUT_PRESETS_PORTRAIT,
-  ORB_COLORS,
-  STEPS,
-  layoutTypeOf,
-} from './spotlight-steps'
-import type { AccountView } from './spotlight-account'
-import type { RenderOption } from './spotlight-bodies'
-import type { OnboardingThemeOption } from './onboarding-themes'
-import type { LayoutPresetTable, SpotlightStep } from './spotlight-steps'
-import type { ReactNode } from 'react'
+import { STEPS } from './spotlight-steps'
+import type { ReceiptLine } from './welcome-statue'
 import type { ColorMode } from '@/lib/settings/color-mode'
-import type { OnboardingSelections } from '@/lib/onboarding-state'
-import type { StorySceneId } from './story-scenes'
 // The one mobile-owned module the desktop onboarding touches: the viewport
-// gate that picks the portrait layout presets (see the barrel's contract).
+// gate that picks the phone's drawing (see the barrel's contract).
 import { useViewportMode } from '@/mobile'
+import { EntryMark } from '@/components/entry/entry-mark'
+import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { useNeedsTitlebar } from '@/components/tauri-drag-region'
+import { SUPPORTED_LANGUAGES, applyLanguage } from '@/hooks/use-language'
+import { useDisplayCurrency } from '@/hooks/use-display-currency'
+import { analyticsSetting } from '@/lib/analytics'
+import { track } from '@/lib/analytics-events'
+import { hasAppServer } from '@/lib/auth-client'
 import { countryFlag, countryName } from '@/lib/countries'
+import { currencyName } from '@/lib/currency-name'
+import { walkIn } from '@/lib/motion/walk-in'
 import {
   markOnboardingComplete,
   saveOnboardingSelections,
 } from '@/lib/onboarding-state'
-import { SUPPORTED_LANGUAGES, applyLanguage } from '@/hooks/use-language'
-import {
-  DISPLAY_CURRENCIES,
-  DISPLAY_CURRENCY_KEY,
-} from '@/hooks/use-display-currency'
-import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
-import { analyticsSetting } from '@/lib/analytics'
-import { track } from '@/lib/analytics-events'
 import { getCountryState } from '@/lib/region-settings'
-import { emitWrite } from '@/lib/sync/sync-channel'
+import { useOptimisticSession } from '@/lib/session'
+import { shownThemeId } from '@/lib/theme/house-theme'
 import { warmTerminalRoutes } from '@/lib/warm-terminal'
-import { lazyChunk } from '@/lib/lazy-chunk'
 
-// Story-step vignettes pull in remotion — loaded only once the user moves
-// past the welcome frame, never on the onboarding page's first paint.
-const StoryMedia = lazyChunk(() => import('./story-media'))
+import '@/components/entry/entry.css'
+import './spotlight.css'
 
-const STORY_SCENE_IDS: ReadonlyArray<string> = [
-  'oneTerminal',
-  'privacy',
-  'routing',
-  'copilot',
-  'workspaces',
-]
+/** The page that is left stays put while the next one wipes over it. */
+const WIPE_S = 0.6
+/** As long as a real order asks for on a live account, near enough. */
+const HOLD_MS = 900
+/** Keys these take for themselves. */
+const KEEPS_ARROWS = 'input, [role=slider], [data-game], [contenteditable]'
 
-function isStorySceneId(id: string): id is StorySceneId {
-  return STORY_SCENE_IDS.includes(id)
-}
-
-const EASE = 'cubic-bezier(.22,1,.36,1)'
-const AUTO_ADVANCE_MS = 460
-const PULSE_MS = 900
-const SPLASH_MS = 1900
-
-// Story-step choreography: the orb opens big while the title reveals word by
-// word, then retreats small/top and hands the stage to the vignette.
-const WORD_BASE_DELAY_MS = 260
-const WORD_STAGGER_MS = 90
-const WORD_DURATION_MS = 380
-const STORY_HERO_BEAT_MS = 420
-const STORY_MEDIA_LAYOUT = { scale: 0.42, orbTop: '14%', stageTop: '25%' }
-
-/**
- * Width of the seat the welcome headline holds open for the shrunken orb
- * (132px × 0.24 ≈ 32px of orb, 43px counting its ring) — the slack is the
- * air between the last word and the orb.
- */
-const ORB_LOCKUP_WIDTH = 64
-
-type Timers = {
-  advance?: ReturnType<typeof setTimeout>
-  pulse?: ReturnType<typeof setTimeout>
-  splash?: ReturnType<typeof setTimeout>
-  story?: ReturnType<typeof setTimeout>
-}
+/** Without a server there is no account to offer. */
+const PAGES = STEPS.filter((step) => step.id !== 'account' || hasAppServer)
 
 export function OnboardingSpotlight() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const needsTitlebar = useNeedsTitlebar()
-  const { setTheme, resolvedTheme } = useTheme()
-  const reduceMotion = useReducedMotion() ?? false
-  // Portrait is the only thing the phone changes about onboarding: the same
-  // steps, the same copy, the same orb — moved and scaled for a 402px frame.
-  const presets: LayoutPresetTable =
-    useViewportMode() === 'mobile' ? LAYOUT_PRESETS_PORTRAIT : LAYOUT_PRESETS
-
-  const [stepIndex, setStepIndex] = useState(0)
-  const [selections, setSelections] = useState<OnboardingSelections>({
-    language: i18n.language,
-    theme: 'dark',
-  })
-  const [accountView, setAccountView] = useState<AccountView>('benefits')
-  const [launched, setLaunched] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [storyPhase, setStoryPhase] = useState<'hero' | 'media'>('hero')
-
-  const rootRef = useRef<HTMLDivElement>(null)
-  const orbRef = useRef<HTMLDivElement>(null)
-  const stageRef = useRef<HTMLDivElement>(null)
-  const lockupRef = useRef<HTMLSpanElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
-  const auroraRef = useRef<HTMLDivElement>(null)
-  const prevIndexRef = useRef(0)
-  const timersRef = useRef<Timers>({})
-
-  const step = STEPS[stepIndex]
-  const isNarrative = step.kind === 'welcome' || step.kind === 'story'
-
-  // One step from the end, start pulling the terminal down. Onboarding has
-  // exactly one exit and it is `/`, so by here the chunks are not a guess.
-  // Earlier than this would compete with the steps the visitor is actually
-  // reading; later would leave nothing but the splash delay to hide it.
   const router = useRouter()
-  useEffect(() => {
-    if (stepIndex >= STEPS.length - 2) warmTerminalRoutes(router)
-  }, [router, stepIndex])
+  const phone = useViewportMode() === 'mobile'
+  const needsTitlebar = useNeedsTitlebar()
+  const { theme: mode = 'dark', setTheme, resolvedTheme } = useTheme()
+  const { currency, setCurrency, option } = useDisplayCurrency()
+  const { session } = useOptimisticSession()
+  const stage = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const timers = timersRef.current
-    return () => {
-      clearTimeout(timers.advance)
-      clearTimeout(timers.pulse)
-      clearTimeout(timers.splash)
-    }
-  }, [])
+  const [turn, setTurn] = useState({ at: 0, count: 0, back: false })
+  const [signingIn, setSigningIn] = useState(false)
+  const step = PAGES[turn.at]
+  const isLast = turn.at === PAGES.length - 1
 
-  // ── Orb + stage morph ─────────────────────────────────────────────
+  const themes = useOnboardingThemes(turn.at > 0)
 
-  const applyLayout = useCallback(
-    (index: number, storyMedia = false) => {
-      const target = STEPS[index]
-      const mediaPhase = storyMedia && target.kind === 'story'
-      const preset = mediaPhase
-        ? STORY_MEDIA_LAYOUT
-        : presets[layoutTypeOf(target)]
-      const orb = orbRef.current
-      const stage = stageRef.current
-      const stageTop = target.stageTop ?? preset.stageTop
-      if (orb) {
-        orb.style.top = target.orbTop ?? preset.orbTop
-        // The horizontal drift is a hero-phase flourish; the retreated orb
-        // re-centers so it doesn't hang over the vignette.
-        orb.style.left = mediaPhase ? '50%' : (target.orbLeft ?? '50%')
-        orb.style.transform = `translate(-50%, -50%) scale(${target.orbScale ?? preset.scale})`
-        // The welcome lockup is measured, not guessed: the step's percentages
-        // only hold for one headline width, so short windows and the longer
-        // locales walked the orb onto the title. Take the seat the headline
-        // reserved (see ORB_LOCKUP_WIDTH) and land on its center instead.
-        if (target.kind === 'welcome') {
-          const seat = seatCenter(lockupRef.current, stage, stageTop)
-          if (seat) {
-            orb.style.left = `${seat.x}px`
-            orb.style.top = `${seat.y}px`
-          }
-        }
-      }
-      if (stage) stage.style.top = stageTop
-    },
-    [presets],
-  )
-
-  const applySplashLayout = useCallback(() => {
-    const orb = orbRef.current
-    const stage = stageRef.current
-    if (orb) {
-      orb.style.top = presets.splash.orbTop
-      orb.style.left = '50%'
-      orb.style.transform = `translate(-50%, -50%) scale(${presets.splash.scale})`
-    }
-    if (stage) stage.style.top = presets.splash.stageTop
-  }, [presets])
-
-  const pulse = useCallback(() => {
-    clearTimeout(timersRef.current.pulse)
-    setBusy(true)
-    timersRef.current.pulse = setTimeout(() => setBusy(false), PULSE_MS)
-  }, [])
-
-  const animateContent = useCallback(
-    (direction: 1 | -1) => {
-      const el = contentRef.current
-      if (!el) return
-      if (reduceMotion) {
-        el.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 240,
-          easing: 'ease',
-        })
-        return
-      }
-      el.animate(
-        [
-          {
-            opacity: 0,
-            transform: `translateY(${direction * 26}px) scale(.985)`,
-            filter: 'blur(8px)',
-          },
-          { opacity: 1, transform: 'none', filter: 'blur(0)' },
-        ],
-        { duration: 560, easing: EASE },
-      )
-    },
-    [reduceMotion],
-  )
-
-  // First mount: orb pops in, content rises.
-  useLayoutEffect(() => {
-    applyLayout(0)
-    const orb = orbRef.current
-    const content = contentRef.current
-    if (reduceMotion) return
-    if (orb) {
-      // Land exactly on the transform applyLayout just applied. Animating to
-      // scale(1) renders the orb full-size for 850ms and then snaps it down
-      // to the first step's resting scale the instant the animation ends.
-      const target = orb.style.transform
-      orb.animate(
-        [
-          { opacity: 0, transform: `${target} scale(.6)` },
-          { opacity: 1, transform: target },
-        ],
-        { duration: 850, easing: EASE },
-      )
-    }
-    content?.animate(
-      [
-        { opacity: 0, transform: 'translateY(24px)', filter: 'blur(8px)' },
-        { opacity: 1, transform: 'none', filter: 'blur(0)' },
-      ],
-      { duration: 750, delay: 120, easing: EASE, fill: 'backwards' },
+  const goTo = useCallback((next: number) => {
+    setTurn((now) =>
+      next === now.at || next < 0 || next >= PAGES.length
+        ? now
+        : { at: next, count: now.count + 1, back: next < now.at },
     )
   }, [])
+  const goOn = () => goTo(turn.at + 1)
+  const goBack = () => goTo(turn.at - 1)
 
-  // Step change: morph, parallax, one-shot content enter.
-  useLayoutEffect(() => {
-    if (stepIndex === prevIndexRef.current) return
-    const direction: 1 | -1 = stepIndex > prevIndexRef.current ? 1 : -1
-    prevIndexRef.current = stepIndex
-    applyLayout(stepIndex)
-    pulse()
-    animateContent(direction)
-    const aurora = auroraRef.current
-    if (aurora && !reduceMotion) {
-      aurora.style.transform = `translate(${stepIndex * -14}px, ${stepIndex * 10}px)`
-    }
-    // Story choreography: hero orb + word-by-word title first, then the orb
-    // retreats and the vignette takes the stage.
-    clearTimeout(timersRef.current.story)
-    setStoryPhase('hero')
-    const entered = STEPS[stepIndex]
-    // Warm the remotion chunk a full step ahead: the first story vignette is
-    // two taps from the welcome frame, and warming only on story entry left
-    // the hero beat racing the network on a cold cache.
-    if (entered.kind === 'welcome' && !reduceMotion) {
-      void import('./story-media')
-    }
-    if (
-      entered.kind === 'story' &&
-      !reduceMotion &&
-      isStorySceneId(entered.id)
-    ) {
-      void import('./story-media') // warm the chunk during the hero beat
-      const words = t(`onboarding.${entered.id}.title`).split(' ').length
-      const heroMs =
-        WORD_BASE_DELAY_MS +
-        words * WORD_STAGGER_MS +
-        WORD_DURATION_MS +
-        STORY_HERO_BEAT_MS
-      timersRef.current.story = setTimeout(() => setStoryPhase('media'), heroMs)
-    }
-  }, [stepIndex])
-
-  // The retreat itself: morph orb + stage to the media preset.
-  useLayoutEffect(() => {
-    if (storyPhase !== 'media') return
-    applyLayout(stepIndex, true)
-    pulse()
-  }, [storyPhase])
-
-  // Re-layout on any geometry change. Every other step is pure percentages
-  // and lands back on the same numbers, but the welcome lockup is measured in
-  // px — it would drift off the headline the moment the window resized or the
-  // title reflowed. Observing boxes rather than listening for `resize` also
-  // covers reflow with no viewport change (font swap, wrapping).
   useEffect(() => {
-    const frame = rootRef.current
-    const stage = stageRef.current
-    if (launched || !frame || !stage) return
-    const observer = new ResizeObserver(() =>
-      applyLayout(stepIndex, storyPhase === 'media'),
-    )
-    observer.observe(frame)
-    observer.observe(stage)
-    return () => observer.disconnect()
-  }, [applyLayout, launched, stepIndex, storyPhase])
+    track('onboarding_step_viewed', { step: step.id })
+  }, [step.id])
 
-  // ── Navigation + selection ────────────────────────────────────────
-
-  // Step by step, now that consent is asked on the first screen rather than
-  // at step 12: the tour finally has a funnel, from the people who opted in.
+  // One page from the end, start pulling the terminal down: the tour has one
+  // exit and it is `/`, so by here that is not a guess.
   useEffect(() => {
-    track('onboarding_step_viewed', { step: STEPS[stepIndex].id })
-  }, [stepIndex])
+    if (turn.at >= PAGES.length - 2) warmTerminalRoutes(router)
+  }, [router, turn.at])
 
-  // The tour is optional: one tap leaves it for the live terminal, from any
-  // step. Leaving is not finishing, so the Get started checklist keeps it.
-  const skip = useCallback(() => {
-    track('onboarding_skipped', { step: STEPS[stepIndex].id })
+  useEffect(() => {
+    if (signingIn) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.metaKey) return
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+      if (!move) return
+      if ((event.target as Element | null)?.closest?.(KEEPS_ARROWS)) return
+      goTo(turn.at + move)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [goTo, signingIn, turn.at])
+
+  const skip = () => {
+    track('onboarding_skipped', { step: step.id })
     void navigate({ to: '/', replace: true })
-  }, [navigate, stepIndex])
+  }
 
-  const go = useCallback((delta: number) => {
-    setStepIndex((current) =>
-      Math.max(0, Math.min(STEPS.length - 1, current + delta)),
-    )
-  }, [])
+  const colorMode: ColorMode =
+    mode === 'light' || mode === 'system' ? mode : 'dark'
 
-  const scheduleAdvance = useCallback(() => {
-    clearTimeout(timersRef.current.advance)
-    pulse()
-    timersRef.current.advance = setTimeout(() => go(1), AUTO_ADVANCE_MS)
-  }, [go, pulse])
-
-  const pickSingle = useCallback(
-    (field: 'language' | 'currency') => (value: string) => {
-      setSelections((prev) => ({ ...prev, [field]: value }))
-      if (field === 'language') applyLanguage(value)
-      scheduleAdvance()
-    },
-    [scheduleAdvance],
-  )
-
-  const pickTheme = useCallback(
-    (theme: ColorMode) => {
-      pulse()
-      setSelections((prev) => ({ ...prev, theme }))
-      // next-themes owns the color mode everywhere in the app — it persists
-      // the choice and toggles the `.dark` class, including the OS listener
-      // behind 'system'.
-      setTheme(theme)
-    },
-    [pulse, setTheme],
-  )
-
-  // Bundled `theme:override` plugins — loaded (and applied live) once the
-  // theme step is on stage.
-  const { themes, activeThemeId, selectTheme } = useOnboardingThemes(
-    step.kind === 'theme',
-  )
-
-  const pickPalette = useCallback(
-    (id: string | null) => {
-      pulse()
-      selectTheme(id)
-      setSelections((prev) => ({ ...prev, palette: id }))
-    },
-    [pulse, selectTheme],
-  )
-
-  // ── Finish ────────────────────────────────────────────────────────
-
-  const finish = useCallback(() => {
-    const sel = selections
-    // The tour writes only what it asks: language, currency, theme. It no
-    // longer touches the country, the acknowledgments or analytics consent;
-    // the trading gate and the first-run card own those, and writing them
-    // here would overwrite a real answer with a default.
-    if (sel.currency) {
-      try {
-        localStorage.setItem(
-          `${STORAGE_PREFIX}${DISPLAY_CURRENCY_KEY}`,
-          JSON.stringify(sel.currency),
-        )
-      } catch {
-        // Ignore storage errors.
-      }
-      emitWrite(DISPLAY_CURRENCY_KEY, sel.currency)
-    }
-    saveOnboardingSelections(sel)
+  const enter = () => {
+    saveOnboardingSelections({
+      language: i18n.language,
+      currency,
+      theme: colorMode,
+      palette: themes.activeThemeId,
+    })
     markOnboardingComplete()
     track('onboarding_completed')
-    pulse()
-    setLaunched(true)
-    applySplashLayout()
-    animateContent(1)
-    timersRef.current.splash = setTimeout(
-      () => void navigate({ to: '/', replace: true }),
-      reduceMotion ? 400 : SPLASH_MS,
-    )
-  }, [
-    animateContent,
-    applySplashLayout,
-    navigate,
-    pulse,
-    reduceMotion,
-    selections,
-  ])
+    void walkIn(stage.current, () => navigate({ to: '/', replace: true }))
+  }
 
-  // ── Per-step derived data ─────────────────────────────────────────
-
-  const options = useMemo<Array<RenderOption>>(() => {
-    if (step.kind !== 'choice') return []
-    switch (step.field) {
-      case 'language':
-        return SUPPORTED_LANGUAGES.map((lang) => ({
-          value: lang.code,
-          label: lang.nativeName,
-          sub: lang.name,
-          flag: lang.flag,
-          selected: selections.language === lang.code,
-          onSelect: () => pickSingle('language')(lang.code),
-        }))
-      case 'currency':
-        return DISPLAY_CURRENCIES.map((currency) => ({
-          value: currency.code,
-          label: currency.code,
-          sub: currency.label,
-          symbol: currency.symbol,
-          selected: selections.currency === currency.code,
-          onSelect: () => pickSingle('currency')(currency.code),
-        }))
-      default:
-        return []
-    }
-  }, [step, selections, t, pickSingle])
-
-  const summaryRows = useMemo(() => {
-    if (step.kind !== 'summary') return []
-    const language = SUPPORTED_LANGUAGES.find(
-      (l) => l.code === selections.language,
-    )?.nativeName
-    // Country and analytics are no longer asked here; the summary reports
-    // what the device already holds, from the gate and the consent card.
+  const lines = useMemo((): Array<ReceiptLine> => {
+    // Country and analytics are not asked here; the receipt reports what the
+    // device already holds, from the gate and the first question.
     const country = getCountryState()
-    const analytics = analyticsSetting.get()
+    const shown = shownThemeId(themes.activeThemeId)
     return [
       {
         label: t('onboarding.summary.labels.language'),
-        value: summaryValue(language),
+        value:
+          SUPPORTED_LANGUAGES.find((l) => l.code === i18n.language)
+            ?.nativeName ?? 'English',
       },
-      {
-        label: t('onboarding.summary.labels.country'),
-        value: summaryValue(
-          country.kind === 'declared'
-            ? `${countryFlag(country.code)} ${countryName(country.code, i18n.language)}`
-            : country.kind === 'declined'
-              ? t('onboarding.country.global')
-              : null,
-        ),
-      },
+      ...(country.kind === 'declared'
+        ? [
+            {
+              label: t('onboarding.summary.labels.country'),
+              value: `${countryFlag(country.code)} ${countryName(country.code, i18n.language)}`,
+            },
+          ]
+        : []),
       {
         label: t('onboarding.summary.labels.currency'),
-        value: summaryValue(selections.currency),
+        value: currencyName(currency, option.label, i18n.language),
       },
       {
         label: t('onboarding.summary.labels.theme'),
-        value: t(`onboarding.themeStep.${selections.theme}`),
+        value: t(`onboarding.themeStep.${colorMode}`),
       },
       {
         label: t('onboarding.summary.labels.palette'),
         value:
-          themes.find((theme) => theme.id === activeThemeId)?.name ??
-          'Pairlens',
+          themes.themes.find((theme) => theme.id === shown)?.name ?? 'Pairlens',
       },
       {
         label: t('onboarding.summary.labels.analytics'),
-        value: t(`onboarding.analytics.${analytics ? 'on' : 'off'}`),
+        value: t(
+          analyticsSetting.get()
+            ? 'onboarding.analytics.on'
+            : 'onboarding.analytics.off',
+        ),
       },
     ]
-  }, [step.kind, selections, themes, activeThemeId, t, i18n.language])
+  }, [
+    colorMode,
+    currency,
+    i18n.language,
+    option.label,
+    t,
+    themes.activeThemeId,
+    themes.themes,
+  ])
 
-  const showContinue = step.kind === 'story' || step.kind === 'theme'
-
-  const handleBack = useCallback(() => {
-    if (step.kind === 'connect' && accountView !== 'benefits') {
-      setAccountView(accountView === 'otp' ? 'email' : 'benefits')
-      return
+  const page = () => {
+    switch (step.id) {
+      case 'language':
+        return (
+          <LanguagePage
+            value={i18n.language}
+            onPick={(code) => void applyLanguage(code)}
+          />
+        )
+      case 'welcome':
+        return <WelcomePage phone={phone} />
+      case 'oneTerminal':
+        return <ClassesPage />
+      case 'routing':
+        return <RoutingPage phone={phone} />
+      case 'currency':
+        return <CurrencyPage value={currency} onPick={setCurrency} />
+      case 'copilot':
+        return <AssistantPage />
+      case 'themeStep':
+        return (
+          <ThemePage
+            mode={colorMode}
+            onMode={setTheme}
+            isDark={resolvedTheme !== 'light'}
+            themes={themes}
+          />
+        )
+      case 'workspaces':
+        return <WorkspacesPage phone={phone} />
+      case 'privacy':
+        return <PrivacyPage />
+      case 'account':
+        return <AccountPage signedInAs={session?.user.email ?? null} />
+      case 'summary':
+        return <ReadyPage phone={phone} lines={lines} />
     }
-    go(-1)
-  }, [accountView, go, step.kind])
+  }
 
-  // Top-right chrome shows a compact label for the current step (1–2 words).
-  const stepLabel = launched
-    ? t('onboarding.phase.ready')
-    : t(`onboarding.${step.id}.label`)
-
-  const progress = Math.round((stepIndex / (STEPS.length - 1)) * 100)
-
-  // ── Render ────────────────────────────────────────────────────────
+  const offersAccount = step.id === 'account' && !session
 
   return (
-    <div
-      ref={rootRef}
-      className="pl-onb-frame fixed inset-0 overflow-hidden bg-background font-sans text-foreground transition-colors duration-600"
-    >
-      {/* Aurora background. On coarse pointers the blur radius drops to ~28px:
-          an 80–90px filter over a viewport-sized layer is real tile memory on a
-          phone GPU (the lesson the marketing site already learned), and the
-          cost scales with the radius. It is not removed outright — verified at
-          402px, `blur-none` exposes the hard edge where each gradient meets its
-          own box, because a `circle` gradient in a tall ellipse is still ~60%
-          opaque at the left and right edges. 28px hides that seam. */}
-      <div
-        ref={auroraRef}
-        aria-hidden
-        className="pointer-events-none absolute -inset-[12%] z-0 transition-transform duration-1000 ease-[cubic-bezier(.22,1,.36,1)]"
-      >
-        <div
-          className="pl-onb-aurora absolute left-[16%] top-[2%] h-[60%] w-[52%] rounded-full opacity-50 blur-[80px] pointer-coarse:blur-[28px]"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, color-mix(in oklch, var(--primary) 60%, transparent), transparent 68%)',
-            animation: 'pl-onb-drift 19s ease-in-out infinite',
-          }}
-        />
-        <div
-          className="pl-onb-aurora absolute -bottom-[4%] right-[10%] h-[58%] w-[48%] rounded-full opacity-40 blur-[90px] pointer-coarse:blur-[28px]"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, oklch(60% .2 320 / .48), transparent 68%)',
-            animation: 'pl-onb-drift2 24s ease-in-out infinite',
-          }}
-        />
-      </div>
-
-      {/* Welcome-frame hero — sits above the aurora, under orb and stage. */}
-      <WelcomeStatue
-        active={!launched && step.kind === 'welcome'}
-        reduceMotion={reduceMotion}
-      />
-
-      {/* Titlebar drag strip — the onboarding route mounts outside the
-          terminal shell, so it provides its own drag region on desktop. */}
+    <div ref={stage} className="entry-stage fixed inset-0 overflow-hidden">
       {needsTitlebar && (
         <div
           data-tauri-drag-region
           className="fixed inset-x-0 top-0 z-[9999] h-8"
         />
       )}
-
-      {/* Top bar — pushed below the overlay titlebar (traffic lights) on desktop */}
       <div
-        className={cn(
-          'absolute inset-x-0 top-0 z-[8] px-[26px]',
-          needsTitlebar ? 'pt-11' : 'pt-4',
-        )}
+        className="tour"
+        data-phone={phone ? '' : undefined}
+        data-titlebar={needsTitlebar ? '' : undefined}
+        data-step={step.id}
+        data-ground={step.ground}
       >
-        <Progress value={progress} className="h-1 w-full" />
-        <div className="mt-[13px] flex items-center justify-between">
-          <span className="font-display text-lg font-semibold tracking-[-0.01em] text-foreground">
-            Pairlens
-          </span>
-          {/* Keyed remount + CSS fade: survives arbitrarily fast stepping,
-              unlike exit-orchestrated crossfades. */}
-          <div className="flex items-center gap-4">
-            <span
-              key={stepLabel}
-              className="font-mono text-[11px] text-muted-foreground"
-              style={{ animation: 'pl-onb-label .35s ease-out both' }}
+        <div className="tour-pages" inert={signingIn}>
+          <AnimatePresence initial={false}>
+            <motion.section
+              key={step.id}
+              className="tour-page entry-wipe"
+              data-ground={step.ground}
+              data-page={step.id}
+              data-back={turn.back ? '' : undefined}
+              aria-label={t('sectionTours.stepOf', {
+                step: turn.at + 1,
+                total: PAGES.length,
+              })}
+              // It does not move: it only has to be there until it is covered.
+              initial={false}
+              exit={{ opacity: 0.999, transition: { duration: WIPE_S } }}
+              style={{ zIndex: turn.count }}
             >
-              {stepLabel}
-            </span>
-            {!launched && (
-              <Button
-                className="h-7 px-2.5 text-xs"
-                onClick={skip}
-                variant="ghost"
+              {page()}
+            </motion.section>
+          </AnimatePresence>
+        </div>
+
+        <header className="tour-top" inert={signingIn} data-leaves="">
+          <EntryMark className="tour-mark" />
+          <nav aria-label={t('onboarding.nav.pages')}>
+            {PAGES.map((one, i) => (
+              <button
+                key={one.id}
+                type="button"
+                aria-label={t('sectionTours.stepOf', {
+                  step: i + 1,
+                  total: PAGES.length,
+                })}
+                aria-current={i === turn.at ? 'step' : undefined}
+                data-done={i <= turn.at ? '' : undefined}
+                onClick={() => goTo(i)}
               >
-                {t('onboarding.nav.skip')}
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Persistent orb — moved/scaled, never remounted */}
-      <div
-        ref={orbRef}
-        aria-hidden
-        className="pointer-events-none absolute z-[4] flex size-[132px] items-center justify-center"
-        style={{
-          transition: `top .72s ${EASE}, left .72s ${EASE}, transform .72s ${EASE}`,
-        }}
-      >
-        <span
-          className="absolute size-[180px] rounded-full border opacity-50"
-          style={{
-            borderColor: 'color-mix(in oklch, var(--primary) 26%, transparent)',
-            animation: 'pl-onb-spin 26s linear infinite',
-          }}
-        />
-        <AiOrb
-          size="132px"
-          state={busy ? 'thinking' : 'idle'}
-          colors={ORB_COLORS}
-        />
-      </div>
-
-      {/* Stage. On a phone and on any short frame it is also the scroll region:
-          a 17-language choice grid is taller than the viewport and the frame
-          itself is clipped, so without this the last options would be
-          unreachable. The scroll system (widths, gutters, sticky nav, gesture
-          scoping) lives in spotlight.css — it spans two media conditions, not
-          one breakpoint. On a full-size window the box is height-auto with no
-          scrolling, exactly as it was. */}
-      <div
-        ref={stageRef}
-        className="pl-onb-stage absolute left-1/2 z-[3] w-[min(760px,92vw)] -translate-x-1/2 text-center"
-        style={{ transition: `top .66s ${EASE}` }}
-      >
-        <div
-          ref={contentRef}
-          className="pl-onb-content flex flex-col items-center gap-4"
-        >
-          {launched ? (
-            <>
-              <span className="font-mono text-[11px] text-primary">
-                {t('onboarding.splash.eyebrow')}
-              </span>
-              <h2 className="text-balance font-display text-[46px] font-semibold leading-[1.03] tracking-[-0.02em]">
-                {t('onboarding.splash.title')}
-              </h2>
-              <p className="max-w-[42ch] text-[15.5px] text-muted-foreground">
-                {t('onboarding.splash.sub')}
-              </p>
-            </>
-          ) : (
-            <>
-              {/* Status / eyebrow. The welcome frame drops it — the statue
-                  hero + headline carry the moment on their own. */}
-              {step.kind === 'welcome' ? null : isNarrative ||
-                step.kind === 'summary' ? (
-                <span className="font-mono text-[11px] text-primary">
-                  {t(`onboarding.${step.id}.eyebrow`)}
-                </span>
-              ) : (
-                <div className="min-h-5">
-                  <ShimmeringText
-                    text={t(`onboarding.${step.id}.status`)}
-                    startOnView={false}
-                    className="text-sm"
-                  />
-                </div>
-              )}
-
-              {/* Heading + sub */}
-              <div className="flex w-full flex-col items-center gap-2.5">
-                {step.id === 'language' ? (
-                  <RotatingGreeting
-                    reduceMotion={reduceMotion}
-                    srLabel={t('onboarding.language.title')}
-                  />
-                ) : (
-                  <WordRevealTitle
-                    key={step.id}
-                    text={t(`onboarding.${step.id}.title`)}
-                    animate={isNarrative && !reduceMotion}
-                    className={cn(
-                      'text-balance font-display font-semibold tracking-[-0.02em] text-foreground',
-                      isNarrative || step.kind === 'summary'
-                        ? 'text-[44px] leading-[1.04] max-md:text-4xl'
-                        : 'text-[34px] leading-[1.07] max-md:text-[28px]',
-                    )}
-                    trailing={
-                      step.kind === 'welcome' ? (
-                        <span
-                          ref={lockupRef}
-                          aria-hidden
-                          className="inline-block align-middle"
-                          style={{
-                            // Glued to the last word: an inline seat the orb
-                            // is measured into, so the headline reflows around
-                            // it in every locale instead of running under it.
-                            width: `${ORB_LOCKUP_WIDTH}px`,
-                            height: '0.6em',
-                          }}
-                        />
-                      ) : undefined
-                    }
-                  />
-                )}
-                <p className="max-w-[52ch] text-pretty text-[15.5px] leading-[1.55] text-muted-foreground">
-                  {t(`onboarding.${step.id}.sub`)}
-                </p>
-              </div>
-
-              <StepBody
-                step={step}
-                reduceMotion={reduceMotion}
-                storyPhase={storyPhase}
-                options={options}
-                theme={selections.theme}
-                onPickTheme={pickTheme}
-                themes={themes}
-                activeThemeId={activeThemeId}
-                isDark={resolvedTheme !== 'light'}
-                onPickPalette={pickPalette}
-                accountView={accountView}
-                onAccountViewChange={setAccountView}
-                onAdvance={() => go(1)}
-                summaryRows={summaryRows}
-              />
-
-              {/* Nav. On a small frame it drops into thumb reach and sticks to
-                  the bottom edge — see `.pl-onb-nav` in spotlight.css. */}
-              <div className="pl-onb-nav mt-2 flex items-center justify-center gap-[11px]">
-                {stepIndex > 0 && (
-                  <Button variant="ghost" onClick={handleBack}>
-                    {t('onboarding.nav.back')}
-                  </Button>
-                )}
-                {step.kind === 'welcome' && (
-                  <Button size="lg" onClick={() => go(1)}>
-                    {t('onboarding.nav.begin')}
-                  </Button>
-                )}
-                {showContinue && (
-                  <Button size="lg" onClick={() => go(1)}>
-                    {t('onboarding.nav.continue')}
-                  </Button>
-                )}
-                {step.kind === 'summary' && (
-                  <Button size="lg" onClick={finish}>
-                    {t('onboarding.nav.enter')}
-                  </Button>
-                )}
-              </div>
-            </>
+                <i />
+              </button>
+            ))}
+          </nav>
+          {!isLast && (
+            <button type="button" className="tour-skip" onClick={skip}>
+              {t('onboarding.nav.skip')}
+            </button>
           )}
-        </div>
+        </header>
+
+        <footer className="tour-foot" inert={signingIn} data-leaves="">
+          {isLast ? (
+            <OrderButton
+              className="tour-enter"
+              label={t('onboarding.nav.enter')}
+              tone="paper"
+              holdMs={HOLD_MS}
+              slide={phone}
+              sentLabel={t('onboarding.nav.welcome')}
+              onConfirm={() => Promise.resolve(true)}
+              onDone={enter}
+            />
+          ) : (
+            <button
+              type="button"
+              className="tour-next"
+              onClick={() => (offersAccount ? setSigningIn(true) : goOn())}
+            >
+              {t(
+                step.id === 'welcome'
+                  ? 'onboarding.nav.begin'
+                  : offersAccount
+                    ? 'onboarding.account.create'
+                    : 'onboarding.nav.continue',
+              )}
+              <ArrowRight strokeWidth={2.5} aria-hidden />
+            </button>
+          )}
+          {offersAccount && (
+            <button type="button" className="tour-without" onClick={goOn}>
+              {t('onboarding.account.skip')}
+            </button>
+          )}
+          {turn.at > 0 && (
+            <button
+              type="button"
+              className="tour-back"
+              aria-label={phone ? t('onboarding.nav.back') : undefined}
+              onClick={goBack}
+            >
+              {phone ? (
+                <ChevronLeft strokeWidth={2.5} aria-hidden />
+              ) : (
+                t('onboarding.nav.back')
+              )}
+            </button>
+          )}
+        </footer>
+
+        {signingIn && (
+          <AccountSignIn
+            onBack={() => setSigningIn(false)}
+            onDone={() => {
+              setSigningIn(false)
+              goOn()
+            }}
+          />
+        )}
       </div>
     </div>
-  )
-}
-
-/**
- * Center of the seat the welcome headline holds open for the orb, in frame
- * coordinates — or null while the seat isn't mounted (every other step).
- *
- * Offsets, not client rects: this runs while the stage is still transitioning
- * to `stageTop` and the content carries its enter transform, so a rect would
- * report where the headline is rather than where it lands. offsetTop/offsetLeft
- * are pure layout, which is exactly the settled geometry we're aiming at.
- */
-function seatCenter(
-  seat: HTMLElement | null,
-  stage: HTMLElement | null,
-  stageTop: string,
-): { x: number; y: number } | null {
-  const frame = stage?.offsetParent
-  if (!seat || !stage || !(frame instanceof HTMLElement)) return null
-  const top = stageTop.trim().endsWith('%')
-    ? (parseFloat(stageTop) / 100) * frame.clientHeight
-    : parseFloat(stageTop)
-  if (!Number.isFinite(top)) return null
-
-  let x = seat.offsetWidth / 2
-  let y = seat.offsetHeight / 2
-  let node: HTMLElement | null = seat
-  while (node && node !== stage) {
-    x += node.offsetLeft
-    y += node.offsetTop
-    node = node.offsetParent instanceof HTMLElement ? node.offsetParent : null
-  }
-  if (node !== stage) return null
-
-  // The stage sits at left:50% with a -50% translate, so its offsetLeft is the
-  // frame's midline — back out half its width to reach its visual left edge.
-  return { x: stage.offsetLeft - stage.offsetWidth / 2 + x, y: top + y }
-}
-
-// ── Step body dispatch ────────────────────────────────────────────────
-
-function StepBody({
-  step,
-  reduceMotion,
-  storyPhase,
-  options,
-  theme,
-  onPickTheme,
-  themes,
-  activeThemeId,
-  isDark,
-  onPickPalette,
-  accountView,
-  onAccountViewChange,
-  onAdvance,
-  summaryRows,
-}: {
-  step: SpotlightStep
-  reduceMotion: boolean
-  storyPhase: 'hero' | 'media'
-  options: Array<RenderOption>
-  theme: ColorMode
-  onPickTheme: (theme: ColorMode) => void
-  themes: Array<OnboardingThemeOption>
-  activeThemeId: string | null
-  isDark: boolean
-  onPickPalette: (id: string | null) => void
-  accountView: AccountView
-  onAccountViewChange: (view: AccountView) => void
-  onAdvance: () => void
-  summaryRows: Array<{ label: string; value: string }>
-}) {
-  const { t } = useTranslation()
-
-  if (step.kind === 'welcome') return null
-
-  if (step.kind === 'story') {
-    const icons = step.points ?? []
-    const labels = icons.map((_, i) => t(`onboarding.${step.id}.points.${i}`))
-    const staticBody = (
-      <>
-        {icons.length > 0 &&
-          (step.pointsH ? (
-            <StoryPointsHorizontal icons={icons} labels={labels} />
-          ) : (
-            <StoryPointsVertical icons={icons} labels={labels} />
-          ))}
-        {step.chips && step.chips.length > 0 && (
-          <VenueChips chips={step.chips} />
-        )}
-      </>
-    )
-    // Animated vignette replaces the static list; the list remains the
-    // reduced-motion experience and the fallback while remotion loads.
-    if (reduceMotion || !isStorySceneId(step.id)) return staticBody
-    // Hero phase: reserve the vignette's box (no layout jump on handoff) but
-    // keep the stage clear — the orb and title own this beat.
-    if (storyPhase === 'hero') {
-      return (
-        <div
-          aria-hidden
-          className="mx-auto w-full max-w-[560px]"
-          style={{ aspectRatio: '560 / 200' }}
-        />
-      )
-    }
-    return (
-      <div
-        className="mx-auto w-full max-w-[560px]"
-        style={{
-          aspectRatio: '560 / 200',
-          animation: `pl-onb-fadeup .55s ${EASE} .18s both`,
-        }}
-      >
-        {/* Quiet fallback: the box is already reserved, so a still-loading
-            vignette shows nothing rather than flashing the static point list
-            and swapping it out mid-read. The list remains the reduced-motion
-            and non-scene experience via the early return above. */}
-        <Suspense fallback={null}>
-          <StoryMedia scene={step.id} />
-        </Suspense>
-      </div>
-    )
-  }
-
-  if (step.kind === 'choice') {
-    return (
-      <div className="mt-0.5 flex w-full flex-col items-center gap-3">
-        {step.layout === 'rows' ? (
-          <OptionRows options={options} />
-        ) : (
-          <OptionGrid options={options} />
-        )}
-        <AutoAdvanceHint />
-      </div>
-    )
-  }
-
-  if (step.kind === 'theme') {
-    return (
-      <div className="flex w-full flex-col items-center gap-[18px]">
-        <ThemeTiles theme={theme} onPick={onPickTheme} />
-        <ThemePalettes
-          themes={themes}
-          activeId={activeThemeId}
-          isDark={isDark}
-          onPick={onPickPalette}
-        />
-      </div>
-    )
-  }
-
-  if (step.kind === 'connect') {
-    return (
-      <AccountStep
-        view={accountView}
-        onViewChange={onAccountViewChange}
-        onAdvance={onAdvance}
-      />
-    )
-  }
-
-  if (step.kind === 'summary') {
-    return <SummaryGrid rows={summaryRows} />
-  }
-
-  return null
-}
-
-// ── Word-by-word title reveal ─────────────────────────────────────────
-
-/**
- * Narrative headings reveal one word at a time (staggered rise + deblur).
- * Real spaces between the inline-block spans keep line wrapping intact.
- * Key this by step so the CSS animation re-runs on every step change.
- *
- * `trailing` rides along at the end of the last line — the welcome frame
- * uses it to reserve the orb's seat inside the headline.
- */
-function WordRevealTitle({
-  text,
-  animate,
-  className,
-  trailing,
-}: {
-  text: string
-  animate: boolean
-  className?: string
-  trailing?: ReactNode
-}) {
-  if (!animate)
-    return (
-      <h2 className={className}>
-        {text}
-        {trailing}
-      </h2>
-    )
-  const words = text.split(' ')
-  return (
-    <h2 className={className} aria-label={text}>
-      {words.map((word, i) => (
-        <span key={`${word}-${i}`} aria-hidden>
-          {i > 0 && ' '}
-          <span
-            className="inline-block will-change-transform"
-            style={{
-              animation: `pl-onb-word ${WORD_DURATION_MS}ms ${EASE} both`,
-              animationDelay: `${WORD_BASE_DELAY_MS + i * WORD_STAGGER_MS}ms`,
-            }}
-          >
-            {word}
-          </span>
-        </span>
-      ))}
-      {trailing}
-    </h2>
   )
 }

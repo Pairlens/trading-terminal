@@ -17,6 +17,13 @@ describe('fitTitle', () => {
     expect(size).toBeGreaterThan(30)
   })
 
+  test('a word of wide letters is not cut either', () => {
+    // Measured in the browser: 7.6 times its size.
+    const size = fitTitle('Синхронизировать', ROOM)
+    expect(size * 7.6).toBeLessThan(ROOM.width * 1.16)
+    expect(size).toBeLessThan(fitTitle('illustrativelyli', ROOM))
+  })
+
   test('more words than there is height for make it smaller too', () => {
     const long = fitTitle(
       'Два коротких шага перед вашим первым ордером на бирже',

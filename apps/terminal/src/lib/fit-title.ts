@@ -6,16 +6,35 @@
  * running out of it.
  */
 
-/** Average advance of a letter of the display face, in ems, set this tight. */
-const LETTER = 0.47
-/** Scripts that are as wide as they are tall. */
-const WIDE =
-  /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/
+/** What the tight setting takes off every letter, in ems. */
+const TIGHT = 0.07
+/** Advances of the display face, and of what stands in for its Cyrillic. */
+const ADVANCES: Array<[RegExp, number]> = [
+  // Scripts that are as wide as they are tall.
+  [/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/, 1.06],
+  // Thai vowels and tones stand above and below the letter before them.
+  [/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/, 0],
+  [/[iljI.,:;!'’|іїì-ïÌ-Ï]/, 0.27],
+  [/[rtf1г-]/, 0.43],
+  [/[skvzEFLт]/, 0.53],
+  [/[mwMWжмшщыюфЖДМШЩЮФ]/, 0.87],
+  [/[A-ZÀ-ÞА-Я]/, 0.65],
+]
+const USUAL = 0.6
+/** Scripts that break between letters, not only at a space. */
+const BREAKS_ANYWHERE =
+  /[\u0e00-\u0e7f\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/
+const SPACE = 0.24
+/** What such a script leaves empty at the end of a line, on average. */
+const RAGGED = 0.8
 const SMALLEST = 0.4
 
 const advance = (text: string): number => {
   let ems = 0
-  for (const letter of text) ems += WIDE.test(letter) ? 0.96 : LETTER
+  for (const letter of text) {
+    const known = ADVANCES.find(([these]) => these.test(letter))?.[1] ?? USUAL
+    ems += Math.max(0, known - TIGHT)
+  }
   return ems
 }
 
@@ -24,21 +43,21 @@ function lines(text: string, room: number): number | null {
   let count = 1
   let used = 0
   for (const word of text.split(/\s+/)) {
-    let width = advance(word)
-    if (WIDE.test(word)) {
-      // These scripts break anywhere.
+    const width = advance(word)
+    if (BREAKS_ANYWHERE.test(word)) {
+      const full = Math.max(1, room - RAGGED)
       used += width
-      count += Math.floor(used / room)
-      used %= room
+      count += Math.floor(used / full)
+      used %= full
       continue
     }
     if (width > room) return null
-    if (used > 0) width += LETTER * 0.5
-    if (used + width > room) {
+    const space = used > 0 ? SPACE : 0
+    if (used + space + width > room) {
       count += 1
-      used = advance(word)
+      used = width
     } else {
-      used += width
+      used += space + width
     }
   }
   return count

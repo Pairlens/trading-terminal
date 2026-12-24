@@ -74,13 +74,13 @@
   transition: translate 0.3s cubic-bezier(0.3, 1.25, 0.4, 1);
 }
 .order-button [data-ob-tip] > b {
-  translate: 0 44px;
+  translate: 0 var(--ob-lift, 44px);
 }
 .order-button[data-tip] [data-ob-tip] > b {
   translate: 0 0;
 }
 .order-button[data-tip] [data-ob-row] > b {
-  translate: 0 -44px;
+  translate: 0 calc(-1 * var(--ob-lift, 44px));
 }
 .order-button [data-ob-fill] {
   position: absolute;

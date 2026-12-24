@@ -19,7 +19,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { BundledTheme } from '@/lib/theme/bundled-themes'
 import { applyTheme } from '@/lib/theme/apply-theme'
 import { loadBundledThemes } from '@/lib/theme/bundled-themes'
-import { HOUSE_THEME_ID, themeToKeep } from '@/lib/theme/house-theme'
+import { themeToKeep } from '@/lib/theme/house-theme'
 import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
 import { emitWrite } from '@/lib/sync/sync-channel'
 
@@ -54,8 +54,10 @@ function writeActiveThemeId(id: string | null): void {
 }
 
 export type OnboardingThemesState = {
+  /** All of them, the look of Pairlens itself included. */
   themes: Array<OnboardingThemeOption>
   activeThemeId: string | null
+  /** Null is the look of Pairlens itself. */
   selectTheme: (id: string | null) => void
 }
 
@@ -77,9 +79,7 @@ export function useOnboardingThemes(enabled: boolean): OnboardingThemesState {
     let cancelled = false
     void loadBundledThemes()
       .then((list) => {
-        // The picker's first chip is the look of Pairlens itself.
-        const others = list.filter((theme) => theme.id !== HOUSE_THEME_ID)
-        if (!cancelled) setThemes(others)
+        if (!cancelled) setThemes(list)
       })
       .catch(() => {
         requested.current = false

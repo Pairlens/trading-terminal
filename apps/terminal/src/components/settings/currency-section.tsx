@@ -11,22 +11,11 @@ import {
   SettingsTitle,
   THREE_UP,
 } from './settings-kit'
-import type { DisplayCurrency } from '@/hooks/use-display-currency'
 import {
   DISPLAY_CURRENCIES,
   useDisplayCurrency,
 } from '@/hooks/use-display-currency'
-
-/** "Euro", in the language of the terminal. */
-function currencyName(code: DisplayCurrency, fallback: string, locale: string) {
-  try {
-    const name = new Intl.DisplayNames([locale], { type: 'currency' }).of(code)
-    if (!name || name === code) return fallback
-    return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
-  } catch {
-    return fallback
-  }
-}
+import { currencyName } from '@/lib/currency-name'
 
 export function CurrencySection() {
   const { t, i18n } = useTranslation()

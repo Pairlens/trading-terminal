@@ -10,24 +10,35 @@
       "accept": "Accept & continue",
       "enter": "Enter Pairlens",
       "selectHint": "Select an option to continue",
-      "skip": "Skip tour"
+      "skip": "Skip tour",
+      "pages": "Pages of the tour",
+      "welcome": "Welcome"
     },
     "welcome": {
       "eyebrow": "Welcome",
       "title": "Meet Pairlens",
-      "sub": "The AI-native terminal for spot trading: private, local, and entirely yours. Let’s set it up in about a minute.",
+      "sub": "The AI-native trading terminal: private, local, and entirely yours. Let’s set it up in about a minute.",
       "label": "Welcome"
     },
     "oneTerminal": {
       "eyebrow": "Why Pairlens",
-      "title": "One terminal. Every market.",
-      "sub": "Trade centralized and on-chain spot side by side, with one AI assistant reading every setup.",
+      "title": "One terminal. Every asset class.",
+      "sub": "Crypto, stocks, perps, predictions and NFTs side by side, with one AI assistant reading every setup.",
       "points": {
         "0": "Centralized spot: OKX, Binance, Coinbase",
         "1": "On-chain DEX swaps, smart-routed",
         "2": "US equities & ETFs"
       },
-      "label": "Why Pairlens"
+      "label": "Why Pairlens",
+      "examples": {
+        "spot": "Bitcoin, spot on OKX",
+        "stocks": "Apple, on Alpaca",
+        "perp": "Ethereum perpetual, on OKX",
+        "dex": "Solana, straight from the chain",
+        "prediction": "A rate rise in January, on Polymarket",
+        "memecoin": "Dogecoin, by market cap",
+        "nft": "CryptoPunks floor, on OpenSea"
+      }
     },
     "language": {
       "status": "Setting your language",
@@ -56,7 +67,7 @@
     "privacy": {
       "eyebrow": "Private by design",
       "title": "Your keys. Your device. Full stop.",
-      "sub": "Pairlens runs local-first. Your credentials and data stay on this machine, never on our servers.",
+      "sub": "Your keys, wallets and balances stay on this device. They never reach our servers.",
       "points": {
         "0": "Keys and balances never leave this device",
         "1": "Non-custodial: Pairlens can’t move your funds",
@@ -65,7 +76,13 @@
       "scene": {
         "device": "Stays on this device",
         "servers": "Our servers",
-        "never": "never"
+        "never": "never",
+        "items": {
+          "keys": "API keys",
+          "wallets": "Wallets",
+          "balances": "Balances",
+          "ai": "AI keys"
+        }
       },
       "label": "Privacy"
     },
@@ -86,7 +103,8 @@
       },
       "scene": {
         "middleman": "No middleman",
-        "device": "Your device"
+        "device": "Your device",
+        "send": "Send the order to {{venue}}"
       },
       "label": "Routing"
     },
@@ -100,7 +118,15 @@
         "2": "Respects the guardrails you set"
       },
       "scene": {
-        "guardrail": "your risk limit"
+        "guardrail": "your risk limit",
+        "question": "Bitcoin broke above {{price}} on volume. Buy {{amount}}?",
+        "buy": "Buy",
+        "buyAt": "{{amount}} at {{price}}",
+        "stop": "Stop",
+        "target": "Target",
+        "limit": "Your limit for one order",
+        "within": "Within your limit",
+        "over": "Over your limit: blocked"
       },
       "label": "Assistant"
     },
@@ -143,7 +169,20 @@
         "1": "Create as many workspaces as you like",
         "2": "Simple views for starters, full desks for pros"
       },
-      "label": "Workspaces"
+      "label": "Workspaces",
+      "slider": "From simple to a full desk",
+      "game": {
+        "move": "Move a panel",
+        "moveHint": "Drag it anywhere",
+        "stack": "Stack two",
+        "stackHint": "Drop one on another",
+        "add": "Add one more",
+        "addHint": "From the row above",
+        "dragIn": "Drag one in",
+        "again": "Start over",
+        "won": "That is your desk.",
+        "wonHint": "Build as many as you like. Nothing here is permanent."
+      }
     },
     "analytics": {
       "status": "Your data, your call",
@@ -165,28 +204,39 @@
     },
     "account": {
       "status": "One last thing",
-      "title": "Keep it in sync?",
-      "sub": "Optional: everything you've seen works without one. An account adds cross-device sync and community workspaces. Your keys always stay on this machine.",
+      "title": "Take your setup to any device?",
+      "sub": "An account copies your settings and layouts to your other devices. It never copies a key: each device keeps its own. Optional, everything works without one.",
       "benefits": {
         "ai": {
           "title": "AI assistant & research",
           "sub": "Works across the whole terminal, included free"
         },
         "sync": {
-          "title": "Cloud sync",
-          "sub": "Settings & layouts across devices, keys stay local"
+          "title": "The same terminal everywhere",
+          "sub": "Settings, workspaces and watchlists follow you to your laptop and your phone."
         },
         "community": {
-          "title": "Community workspaces",
-          "sub": "Follow & fork strategies from top traders"
+          "title": "Desks from other traders",
+          "sub": "Add one you like with a click, or share your own."
         }
       },
       "create": "Create account",
-      "skip": "Skip: keep everything on this device",
+      "skip": "Continue without an account",
       "signedIn": "Signed in as {{email}}",
       "label": "Account",
       "otpSendFailed": "Failed to send OTP",
-      "signInFailed": "Failed to sign in"
+      "signInFailed": "Failed to sign in",
+      "scene": {
+        "device": "This device",
+        "keys": "API keys and wallets",
+        "keysStay": "Never leave it",
+        "settings": "Settings",
+        "workspaces": "Workspaces",
+        "watchlists": "Watchlists",
+        "laptop": "Your laptop",
+        "phone": "Your phone",
+        "ownKeys": "Add its own keys here"
+      }
     },
     "summary": {
       "eyebrow": "Ready",
@@ -200,7 +250,9 @@
         "palette": "Palette",
         "analytics": "Analytics"
       },
-      "label": "Ready"
+      "label": "Ready",
+      "hold": "Press and hold to go in. This is also how you send an order.",
+      "slide": "Slide to go in. This is also how you send an order."
     },
     "splash": {
       "eyebrow": "Welcome aboard",

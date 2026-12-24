@@ -1,717 +1,483 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Animated vignettes for the /onboarding story steps. Unlike the section-tour
- * scenes these render on a fully transparent stage — the page's aurora and
- * orb stay the hero; the vignette replaces the static value list.
- *
- * Deterministic (frame-driven) like all Remotion scenes. Copy inside scenes
- * comes from i18n via the global i18next instance.
+ * The pages of the tour that say what Pairlens is. None of them is a film:
+ * you open the stripes, send the orders, pull the limit and try to give your
+ * keys away.
  */
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Bot, Check, Coins, Hand, KeyRound, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { DeskGame } from './desk-game'
 import {
-  Candles,
-  CheckDot,
-  Chip,
-  Panel,
-  Pop,
-  Rise,
-  Sparkline,
-  Stage,
-  TickingPrice,
-} from '../spotlight-tour/scenes/primitives'
+  ASSETS,
+  ORDERS,
+  PanelMarks,
+  PullBar,
+  VENUES,
+  inWords,
+} from './story-media'
+import { TourWords, lineToFit } from './tour-words'
+import type { CSSProperties, PointerEvent } from 'react'
+import { PluginMark } from '@/components/plugins/plugin-mark'
+import { drawDesk } from '@/lib/workspace-store/desk-drawing'
+import { BUILTIN_WORKSPACE_TEMPLATES } from '@/lib/workspace-store/catalog'
+import { templateName } from '@/lib/workspace-store/template-labels'
+import { haptic } from '@/lib/haptics'
+import { kick, shake } from '@/lib/motion/travel'
+import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 
-import type { CSSProperties, FC } from 'react'
-
-export const STORY_SCENE_WIDTH = 560
-export const STORY_SCENE_HEIGHT = 200
-
-const mono: CSSProperties = {
-  fontFamily: 'var(--font-mono), monospace',
-  fontVariantNumeric: 'tabular-nums',
-}
-const muted: CSSProperties = { color: 'var(--muted-foreground)' }
-
-// ── One terminal — CEX, DEX and equities rows in a single list ──────
-
-const MARKET_ROWS = [
-  { pair: 'BTC-USDT', venue: 'OKX', tag: 'CEX', base: 67431, up: true },
-  { pair: 'SOL-USDC', venue: 'Jupiter', tag: 'DEX', base: 158.4, up: true },
-  { pair: 'AAPL', venue: 'Alpaca', tag: 'EQ', base: 226.1, up: false },
-]
-
-const StoryOneTerminal: FC = () => {
-  return (
-    <Stage style={{ padding: 12 }}>
-      <Panel style={{ width: 470, overflow: 'hidden' }}>
-        {MARKET_ROWS.map((row, i) => (
-          <Rise key={row.pair} delay={10 + i * 12}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '10px 14px',
-                borderBottom:
-                  i < MARKET_ROWS.length - 1
-                    ? '1px solid color-mix(in oklch, var(--border) 55%, transparent)'
-                    : 'none',
-                fontSize: 13,
-              }}
-            >
-              <span style={{ fontWeight: 600, width: 88, ...mono }}>
-                {row.pair}
-              </span>
-              <span style={{ fontSize: 11.5, width: 62, ...muted }}>
-                {row.venue}
-              </span>
-              <span style={{ flex: 1 }}>
-                <Sparkline
-                  width={130}
-                  height={20}
-                  seed={row.base % 7}
-                  rising={row.up}
-                  stroke={row.up ? 'var(--up)' : 'var(--down)'}
-                  delay={14 + i * 12}
-                  drawFrames={26}
-                />
-              </span>
-              <TickingPrice
-                base={row.base}
-                seed={row.base % 5}
-                style={{ fontSize: 12 }}
-              />
-              <span
-                style={{
-                  width: 34,
-                  textAlign: 'right',
-                  fontSize: 10,
-                  letterSpacing: '.06em',
-                  color: 'var(--primary)',
-                  ...mono,
-                }}
-              >
-                {row.tag}
-              </span>
-            </div>
-          </Rise>
-        ))}
-      </Panel>
-    </Stage>
-  )
+/** Goes through a list by itself until somebody takes over. */
+function useShowcase(count: number, everyMs: number) {
+  const [at, setAt] = useState(0)
+  const [taken, setTaken] = useState(false)
+  useEffect(() => {
+    if (taken || prefersReducedMotion()) return
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'hidden') setAt((n) => n + 1)
+    }, everyMs)
+    return () => clearInterval(timer)
+  }, [everyMs, taken])
+  return {
+    at: at % count,
+    turn: at,
+    pick: (next: number) => {
+      setTaken(true)
+      setAt((now) => now - (now % count) + next)
+    },
+    take: () => setTaken(true),
+  }
 }
 
-// ── Privacy — the key drops into the local vault, the cloud gets struck ──
+// ── Seven classes ────────────────────────────────────────────────────
 
-const StoryPrivacy: FC = () => {
-  const { t } = useTranslation()
-  const frame = useCurrentFrame()
-  const { fps } = useVideoConfig()
-  // The key falls from above and lands on the vault's lock. All geometry is
-  // fixed/absolute — nothing reflows during the sequence.
-  const drop = spring({
-    frame: frame - 10,
-    fps,
-    config: { damping: 13, stiffness: 110, mass: 0.9 },
-  })
-  const keyAppear = interpolate(frame, [6, 12], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  })
-  const landed = frame >= 46
-  const keyFade = interpolate(frame, [46, 56], [1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  })
-  const ringPulse = interpolate(frame, [48, 58, 78], [0, 1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  })
-  const strike = interpolate(frame, [66, 82], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  })
+export function ClassesPage() {
+  const { t, i18n } = useTranslation()
+  const show = useShowcase(ASSETS.length, 2600)
   return (
-    <Stage style={{ padding: 12 }}>
-      <div style={{ position: 'relative', width: 470, height: 176 }}>
-        {/* Device vault */}
-        <Pop delay={2} style={{ position: 'absolute', left: 12, top: 56 }}>
-          <div style={{ position: 'relative' }}>
-            <Panel
-              style={{
-                padding: '16px 20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                fontSize: 13,
-                borderColor: landed
-                  ? 'color-mix(in oklch, var(--up) 45%, var(--border))'
-                  : undefined,
-                boxShadow:
-                  ringPulse > 0
-                    ? `0 0 0 ${(4 * ringPulse).toFixed(2)}px color-mix(in oklch, var(--up) ${Math.round(28 * ringPulse)}%, transparent)`
-                    : undefined,
-              }}
-            >
-              <span style={{ fontSize: 20 }}>{landed ? '🔒' : '🔓'}</span>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontWeight: 600 }}>
-                  {t('onboarding.privacy.scene.device')}
-                </div>
-                <div style={{ fontSize: 11, marginTop: 2, ...mono, ...muted }}>
-                  {t('sectionTours.scenes.osKeychain')}
-                </div>
-              </div>
-            </Panel>
-            {landed && (
-              <span style={{ position: 'absolute', right: -7, top: -7 }}>
-                <CheckDot />
-              </span>
-            )}
-            {/* The falling key — lands on the lock, then sinks into it */}
-            <span
-              style={{
-                position: 'absolute',
-                left: 17,
-                top: 0,
-                fontSize: 18,
-                opacity: keyAppear * keyFade,
-                transform: `translateY(${(-64 + drop * 76).toFixed(1)}px) rotate(${((1 - drop) * -26).toFixed(1)}deg)`,
-                pointerEvents: 'none',
-              }}
-            >
-              🔑
+    <>
+      <TourWords id="oneTerminal" />
+      <div className="tour-stripes">
+        {ASSETS.map(({ id, Icon, fill, picture, round, price }, i) => (
+          <button
+            key={id}
+            type="button"
+            className={fill}
+            aria-pressed={show.at === i}
+            onClick={() => show.pick(i)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') show.pick(i)
+            }}
+          >
+            <Icon strokeWidth={2.25} aria-hidden />
+            <b>{t(`discovery.sections.${id}`)}</b>
+            <span>
+              <img src={picture} alt="" data-round={round ? '' : undefined} />
+              <strong>{price(i18n.language)}</strong>
+              <small>{t(`onboarding.oneTerminal.examples.${id}`)}</small>
             </span>
-          </div>
-        </Pop>
-
-        {/* Crossed-out cloud */}
-        <Pop delay={10} style={{ position: 'absolute', right: 12, top: 56 }}>
-          <div style={{ position: 'relative' }}>
-            <Panel
-              style={{
-                padding: '16px 20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                fontSize: 13,
-                opacity: strike > 0 ? 0.45 : 0.65,
-              }}
-            >
-              <span style={{ fontSize: 20 }}>☁️</span>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontWeight: 600 }}>
-                  {t('onboarding.privacy.scene.servers')}
-                </div>
-                <div style={{ fontSize: 11, marginTop: 2, ...mono, ...muted }}>
-                  {t('onboarding.privacy.scene.never')}
-                </div>
-              </div>
-            </Panel>
-            <svg
-              width="100%"
-              height="100%"
-              style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-            >
-              <line
-                x1={10}
-                y1={85}
-                x2={10 + 80 * strike}
-                y2={85 - 70 * strike}
-                stroke="var(--down)"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-          </div>
-        </Pop>
+          </button>
+        ))}
       </div>
-    </Stage>
+    </>
   )
 }
 
-// ── Direct routing — orders bypass the middleman to real venues ─────
+// ── Straight to the exchange ─────────────────────────────────────────
 
-/**
- * Compact venue marks drawn locally — the first-run page must work offline
- * and inside the desktop CSP, so no remote logo CDNs. Brand-inspired
- * stylizations, not exact assets.
- */
-function VenueMark({ venue }: { venue: string }) {
-  if (venue === 'OKX') {
-    // Checkerboard X of five squares
-    const filled = new Set([0, 2, 4, 6, 8])
-    return (
-      <span
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 4px)',
-          gridTemplateRows: 'repeat(3, 4px)',
-          flex: '0 0 auto',
-        }}
-      >
-        {Array.from({ length: 9 }, (_, i) => (
-          <span
-            key={i}
-            style={{
-              background: filled.has(i) ? 'var(--foreground)' : 'transparent',
-            }}
-          />
-        ))}
-      </span>
-    )
+/** Orders on the pile that can be seen under the first. */
+const PILE = 3
+
+export function RoutingPage({ phone }: { phone: boolean }) {
+  const { t, i18n } = useTranslation()
+  const [venue, setVenue] = useState(0)
+  const [sent, setSent] = useState(0)
+  const [mine, setMine] = useState(false)
+
+  const send = (to: number) => {
+    setVenue(to)
+    setSent((n) => n + 1)
   }
-  if (venue === 'Binance') {
-    // Five gold diamonds
-    const cells: Array<[number, number]> = [
-      [5, 0],
-      [0, 5],
-      [5, 5],
-      [10, 5],
-      [5, 10],
-    ]
-    return (
-      <span
-        style={{
-          position: 'relative',
-          width: 14,
-          height: 14,
-          flex: '0 0 auto',
-        }}
-      >
-        {cells.map(([x, y]) => (
-          <span
-            key={`${x}-${y}`}
-            style={{
-              position: 'absolute',
-              left: x,
-              top: y,
-              width: 4,
-              height: 4,
-              background: '#f3ba2f',
-              transform: 'rotate(45deg)',
-            }}
-          />
-        ))}
-      </span>
-    )
-  }
-  if (venue === 'Coinbase') {
-    return (
-      <span
-        style={{
-          width: 13,
-          height: 13,
-          borderRadius: '50%',
-          background: '#0052ff',
-          color: '#fff',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 8.5,
-          fontWeight: 700,
-          flex: '0 0 auto',
-        }}
-      >
-        C
-      </span>
-    )
-  }
-  // Jupiter — ringed planet
+  // It sends one itself every now and then until you press an exchange.
+  useEffect(() => {
+    if (mine || prefersReducedMotion()) return
+    const next = () => {
+      if (document.visibilityState === 'hidden') return
+      setSent((n) => {
+        setVenue(n % VENUES.length)
+        return n + 1
+      })
+    }
+    const first = setTimeout(next, 900)
+    const timer = setInterval(next, 2300)
+    return () => {
+      clearTimeout(first)
+      clearInterval(timer)
+    }
+  }, [mine])
+
+  const x = 81 + venue * 48
+  const y = 53 + venue * 130
+  const slips = Array.from({ length: PILE + 1 }, (_, i) => sent - 1 + i)
   return (
-    <span
-      style={{
-        position: 'relative',
-        width: 13,
-        height: 13,
-        flex: '0 0 auto',
-      }}
-    >
-      <span
-        style={{
-          position: 'absolute',
-          inset: 1,
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, #19d3aa, #c7f284)',
-        }}
-      />
-      <span
-        style={{
-          position: 'absolute',
-          left: -1,
-          right: -1,
-          top: 5,
-          height: 3,
-          borderRadius: '50%',
-          border: '1px solid rgba(199, 242, 132, .9)',
-          transform: 'rotate(-18deg)',
-        }}
-      />
-    </span>
-  )
-}
-
-const ROUTE_VENUES = ['OKX', 'Binance', 'Coinbase', 'Jupiter']
-
-const StoryRouting: FC = () => {
-  const { t } = useTranslation()
-  const frame = useCurrentFrame()
-  const width = 480
-  const height = 176
-  const startX = 128
-  const startY = height / 2
-  const endX = width - 112
-  const rowH = height / ROUTE_VENUES.length
-  return (
-    <Stage style={{ padding: 12 }}>
-      <div style={{ position: 'relative', width, height }}>
-        {/* Edges + traveling order pulses */}
+    <>
+      <TourWords id="routing" />
+      <div
+        className="tour-routing"
+        style={
+          {
+            '--dx': `calc(var(--u) * ${x - 201})`,
+            '--dy': `calc(var(--u) * ${y - 378})`,
+          } as CSSProperties
+        }
+      >
         <svg
-          width={width}
-          height={height}
-          style={{ position: 'absolute', inset: 0 }}
+          viewBox={phone ? '0 0 402 460' : '0 0 800 756'}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={phone ? 9 : 10}
+          strokeLinecap="round"
+          aria-hidden
         >
-          {ROUTE_VENUES.map((venue, i) => {
-            const endY = rowH * i + rowH / 2
-            const draw = interpolate(frame - 26 - i * 5, [0, 18], [0, 1], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-            })
-            const pathLen = 300
-            // Order pulse loops along the edge once drawn.
-            const pulseT = ((frame - 52 - i * 9) / 46) % 1
-            const showPulse = frame - 52 - i * 9 > 0 && pulseT >= 0
-            const cx = startX + (endX - startX) * pulseT
-            // Quadratic bezier point (control pulls toward the center row)
-            const cyCtrl = startY + (endY - startY) * 0.15
-            const py =
-              (1 - pulseT) * (1 - pulseT) * startY +
-              2 * (1 - pulseT) * pulseT * cyCtrl +
-              pulseT * pulseT * endY
-            return (
-              <g key={venue}>
-                <path
-                  d={`M ${startX} ${startY} Q ${(startX + endX) / 2} ${cyCtrl} ${endX} ${endY}`}
-                  fill="none"
-                  stroke="color-mix(in oklch, var(--primary) 55%, transparent)"
-                  strokeWidth={1.4}
-                  strokeDasharray={`${pathLen}`}
-                  strokeDashoffset={pathLen - pathLen * draw}
-                />
-                {showPulse && draw === 1 && (
-                  <circle
-                    cx={cx}
-                    cy={py}
-                    r={3}
-                    fill="var(--primary)"
-                    opacity={interpolate(
-                      pulseT,
-                      [0, 0.1, 0.9, 1],
-                      [0, 1, 1, 0],
-                    )}
-                  />
-                )}
-              </g>
-            )
-          })}
+          <path
+            style={{
+              d: `path("${
+                phone
+                  ? `M201 234C201 158 ${x} 192 ${x} 100`
+                  : `M240 378C410 378 390 ${y} 560 ${y}`
+              }")`,
+            }}
+          />
         </svg>
-
-        {/* Source node — explicitly the user's own machine */}
-        <Pop
-          delay={6}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: startY - 28,
-          }}
-        >
-          <Panel
-            style={{
-              padding: '10px 14px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              borderColor:
-                'color-mix(in oklch, var(--primary) 40%, var(--border))',
-            }}
-          >
-            <span style={{ fontSize: 18 }}>💻</span>
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600 }}>Pairlens</div>
-              <div
-                style={{
-                  fontSize: 10,
-                  marginTop: 1,
-                  letterSpacing: '.06em',
-                  textTransform: '',
-                  ...mono,
-                  ...muted,
-                }}
-              >
-                {t('onboarding.routing.scene.device')}
-              </div>
+        <div className="tour-device">
+          <b>{t('onboarding.routing.scene.device')}</b>
+        </div>
+        {slips.map((n) => {
+          if (n < 0) return null
+          const order = ORDERS[n % ORDERS.length]
+          const place = n - sent
+          return (
+            <div
+              key={n}
+              className="tour-slip"
+              data-place={place < 0 ? 'sent' : place}
+              aria-hidden={place !== 0}
+            >
+              <b>
+                {t(
+                  order.side === 'buy'
+                    ? 'terminal.trade.buyAsset'
+                    : 'terminal.trade.sellAsset',
+                  { asset: order.coin },
+                )}
+              </b>
+              <span>
+                {inWords(order.amount, i18n.language, order.decimals)}{' '}
+                {order.coin}
+              </span>
+              <span>{inWords(order.value, i18n.language)} USDT</span>
+              <span>
+                {order.limit === undefined
+                  ? t('terminal.trade.orderTypeMarket')
+                  : `${t('terminal.trade.orderTypeLimit')} ${inWords(order.limit, i18n.language, 4)}`}
+              </span>
+              <img src={order.picture} alt="" />
             </div>
-          </Panel>
-        </Pop>
-
-        {/* Bypassed middleman */}
-        <Rise
-          delay={78}
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: height - 28,
-            transform: 'translateX(-50%)',
-          }}
-        >
-          <Chip
-            style={{
-              textDecoration: 'line-through',
-              textDecorationColor: 'var(--down)',
-              opacity: 0.75,
-            }}
-          >
-            {t('onboarding.routing.scene.middleman')}
-          </Chip>
-        </Rise>
-
-        {/* Venue chips */}
-        {ROUTE_VENUES.map((venue, i) => (
-          <Pop
-            key={venue}
-            delay={30 + i * 5}
-            style={{
-              position: 'absolute',
-              right: 0,
-              top: rowH * i + rowH / 2 - 14,
-            }}
-          >
-            <Chip style={{ paddingLeft: 8 }}>
-              <VenueMark venue={venue} />
-              {venue}
-            </Chip>
-          </Pop>
-        ))}
-      </div>
-    </Stage>
-  )
-}
-
-// ── Co-pilot — verdicts land, the guardrail you drew holds ──────────
-
-const StoryCopilot: FC = () => {
-  const { t } = useTranslation()
-  const frame = useCurrentFrame()
-  const guardrailOpacity = interpolate(frame, [30, 44], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  })
-  return (
-    <Stage style={{ padding: 12 }}>
-      <div style={{ position: 'relative', width: 470, height: 176 }}>
-        <Panel style={{ width: '100%', height: '100%', padding: 14 }}>
-          <Sparkline
-            width={442}
-            height={110}
-            seed={5}
-            delay={4}
-            drawFrames={64}
-          />
-          {/* Guardrail the user just drew */}
-          <div
-            style={{
-              position: 'absolute',
-              left: 14,
-              right: 14,
-              top: 34,
-              borderTop:
-                '1.5px dashed color-mix(in oklch, var(--down) 60%, transparent)',
-              opacity: guardrailOpacity,
-            }}
-          />
-          <span
-            style={{
-              position: 'absolute',
-              right: 20,
-              top: 20,
-              fontSize: 10,
-              color: 'var(--down)',
-              opacity: guardrailOpacity,
-              ...mono,
-            }}
-          >
-            {t('onboarding.copilot.scene.guardrail')}
-          </span>
-        </Panel>
-        <Pop delay={48} style={{ position: 'absolute', left: 92, top: 96 }}>
-          <Chip tone="up">▲ APPROVE</Chip>
-        </Pop>
-        <Pop delay={70} style={{ position: 'absolute', left: 236, top: 66 }}>
-          <Chip tone="primary">● WATCH</Chip>
-        </Pop>
-        <Pop delay={94} style={{ position: 'absolute', right: 18, top: 40 }}>
-          <Chip tone="down">✕ BLOCK</Chip>
-        </Pop>
-      </div>
-    </Stage>
-  )
-}
-
-// ── Workspaces — one clean pane grows into a full pro desk ──────────
-
-const StoryWorkspaces: FC = () => {
-  const { t } = useTranslation()
-  const frame = useCurrentFrame()
-  const width = 470
-  const paneAreaHeight = 176
-  const morph = interpolate(frame, [56, 78], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-    easing: (x) => 1 - (1 - x) ** 3,
-  })
-  const sidePop = interpolate(frame, [64, 80], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  })
-  const bottomPop = interpolate(frame, [72, 88], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  })
-  const chartWidth = width - morph * (width * 0.38 + 10)
-  const chartHeight = paneAreaHeight - morph * 52
-  // New panes announce themselves in the flow's own language: the primary
-  // "selected" ring flashes on arrival, then settles.
-  const arrivalRing = (start: number): string | undefined => {
-    const p = interpolate(frame, [start, start + 8, start + 42], [0, 1, 0], {
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
-    })
-    if (p === 0) return undefined
-    return `inset 0 0 0 1.5px color-mix(in oklch, var(--primary) ${Math.round(85 * p)}%, transparent), 0 0 0 4px color-mix(in oklch, var(--primary) ${Math.round(16 * p)}%, transparent), 0 18px 40px -28px rgba(0,0,0,.6)`
-  }
-  const paneLabel: CSSProperties = {
-    width: '100%',
-    height: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: 10.5,
-    letterSpacing: '.08em',
-    textTransform: '',
-    ...mono,
-    ...muted,
-  }
-  return (
-    <Stage style={{ padding: 12 }}>
-      <div style={{ position: 'relative', width, height: paneAreaHeight }}>
-        {/* Chart pane — candles keep growing while the desk builds around it */}
-        <Pop
-          delay={6}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            width: chartWidth,
-            height: chartHeight,
-          }}
-        >
-          <Panel
-            style={{
-              width: '100%',
-              height: '100%',
-              padding: '10px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: 6,
-              overflow: 'hidden',
-            }}
-          >
-            <span
-              style={{
-                fontSize: 10.5,
-                letterSpacing: '.08em',
-                textTransform: '',
-                ...mono,
-                ...muted,
+          )
+        })}
+        <div className="tour-venues">
+          {VENUES.map(({ id, name }, i) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={t('onboarding.routing.scene.send', { venue: name })}
+              data-on={venue === i ? '' : undefined}
+              onClick={() => {
+                haptic('selection')
+                setMine(true)
+                send(i)
               }}
             >
-              {t('panes.chart')}
-            </span>
-            <Candles
-              width={Math.max(chartWidth - 28, 80)}
-              height={Math.max(chartHeight - 48, 40)}
-              delay={12}
-              count={12}
-              perCandle={3}
-            />
-          </Panel>
-        </Pop>
-        <div
-          style={{
-            position: 'absolute',
-            left: chartWidth + 10,
-            top: 0,
-            width: width - chartWidth - 10,
-            height: chartHeight * 0.55 - 5,
-            opacity: sidePop,
-          }}
-        >
-          <Panel style={{ ...paneLabel, boxShadow: arrivalRing(64) }}>
-            {t('panes.orderBook')}
-          </Panel>
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            left: chartWidth + 10,
-            top: chartHeight * 0.55 + 5,
-            width: width - chartWidth - 10,
-            height: chartHeight * 0.45 - 5,
-            opacity: sidePop,
-          }}
-        >
-          <Panel style={{ ...paneLabel, boxShadow: arrivalRing(70) }}>
-            {t('panes.trades')}
-          </Panel>
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: chartHeight + 10,
-            width,
-            height: paneAreaHeight - chartHeight - 10,
-            opacity: bottomPop,
-            transform: `translateY(${(1 - bottomPop) * 10}px)`,
-          }}
-        >
-          <Panel style={{ ...paneLabel, boxShadow: arrivalRing(78) }}>
-            {t('panes.positions')}
-          </Panel>
+              <PluginMark id={id} />
+              <b>{name}</b>
+            </button>
+          ))}
         </div>
       </div>
-    </Stage>
+    </>
   )
 }
 
-// ── Registry ────────────────────────────────────────────────────────
+// ── The limit ────────────────────────────────────────────────────────
 
-export type StorySceneId =
-  'oneTerminal' | 'privacy' | 'routing' | 'copilot' | 'workspaces'
+const ORDER_VALUE = 2500
+const LIMIT = { min: 500, max: 6000, step: 100, start: 4000 }
 
-export const STORY_SCENES: Record<
-  StorySceneId,
-  { component: FC; durationInFrames: number }
-> = {
-  oneTerminal: { component: StoryOneTerminal, durationInFrames: 130 },
-  privacy: { component: StoryPrivacy, durationInFrames: 120 },
-  routing: { component: StoryRouting, durationInFrames: 150 },
-  copilot: { component: StoryCopilot, durationInFrames: 140 },
-  workspaces: { component: StoryWorkspaces, durationInFrames: 150 },
+export function AssistantPage() {
+  const { t, i18n } = useTranslation()
+  const [limit, setLimit] = useState(LIMIT.start)
+  const allowed = limit >= ORDER_VALUE
+  const money = (value: number) => `${inWords(value, i18n.language, 0)} USDT`
+  const Verdict = allowed ? Check : Hand
+  return (
+    <>
+      <TourWords id="copilot" />
+      <div className="tour-assistant">
+        <p>
+          {t('onboarding.copilot.scene.question', {
+            price: inWords(47300, i18n.language, 0),
+            amount: money(ORDER_VALUE),
+          })}
+        </p>
+        <dl>
+          <dt>{t('onboarding.copilot.scene.buy')}</dt>
+          <dd>
+            {t('onboarding.copilot.scene.buyAt', {
+              amount: `${inWords(0.0527, i18n.language, 4)} BTC`,
+              price: inWords(47399.9, i18n.language),
+            })}
+          </dd>
+          <dt>{t('onboarding.copilot.scene.stop')}</dt>
+          <dd>{inWords(46480, i18n.language)}</dd>
+          <dt>{t('onboarding.copilot.scene.target')}</dt>
+          <dd>{inWords(49150, i18n.language)}</dd>
+        </dl>
+        <strong
+          key={String(allowed)}
+          role="status"
+          data-allowed={allowed ? '' : undefined}
+        >
+          <Verdict strokeWidth={allowed ? 3 : 2.5} aria-hidden />
+          {t(
+            allowed
+              ? 'onboarding.copilot.scene.within'
+              : 'onboarding.copilot.scene.over',
+          )}
+        </strong>
+      </div>
+      <div className="tour-limit">
+        <p>
+          <span>{t('onboarding.copilot.scene.limit')}</span>
+          <b>{money(limit)}</b>
+        </p>
+        <PullBar
+          label={t('onboarding.copilot.scene.limit')}
+          text={money(limit)}
+          value={limit}
+          min={LIMIT.min}
+          max={LIMIT.max}
+          step={LIMIT.step}
+          share={(value) => value / LIMIT.max}
+          valueAt={(share) => share * LIMIT.max}
+          onChange={(next) => {
+            if (next >= ORDER_VALUE !== allowed) haptic('impact')
+            setLimit(next)
+          }}
+          mark={ORDER_VALUE / LIMIT.max}
+        />
+      </div>
+    </>
+  )
+}
+
+// ── Desks ────────────────────────────────────────────────────────────
+
+/** From one chart to a wall of them. */
+const DESKS = [
+  'template:chart-focus',
+  'template:scalpers-cockpit',
+  'template:swing-overview',
+  'template:trading',
+  'template:command-center',
+].flatMap(
+  (id) => BUILTIN_WORKSPACE_TEMPLATES.find((one) => one.id === id) ?? [],
+)
+const DESK_SIZE = { width: 352, height: 232 }
+
+export function WorkspacesPage({ phone }: { phone: boolean }) {
+  const [won, setWon] = useState(false)
+  return (
+    <>
+      <TourWords id="workspaces" className={won ? 'tour-cheer' : undefined} />
+      {phone ? <DeskSlider /> : <DeskGame onWon={() => setWon(true)} />}
+    </>
+  )
+}
+
+/** A thumb is too thick to move a panel on a desk this small. */
+function DeskSlider() {
+  const { t } = useTranslation()
+  const [at, setAt] = useState(3)
+  const desk = DESKS[at]
+  const panes = useMemo(
+    () =>
+      drawDesk(desk.layout, {
+        ...DESK_SIZE,
+        gap: 5,
+        scale: 1.1,
+        seed: desk.id,
+      }),
+    [desk],
+  )
+  const name = templateName(t, desk)
+  const count = desk.layout.columns.reduce(
+    (sum, column) =>
+      sum + column.cells.reduce((all, cell) => all + cell.panes.length, 0),
+    0,
+  )
+  return (
+    <div className="tour-desks">
+      <svg
+        key={desk.id}
+        viewBox={`0 0 ${DESK_SIZE.width} ${DESK_SIZE.height}`}
+        aria-hidden
+      >
+        {panes.map((pane) => (
+          <g key={`${pane.x}:${pane.y}`} data-loud={pane.loud ? '' : undefined}>
+            <rect
+              x={pane.x}
+              y={pane.y}
+              width={pane.width}
+              height={pane.height}
+              rx={pane.radius}
+            />
+            <PanelMarks marks={pane.marks} />
+          </g>
+        ))}
+      </svg>
+      <p>
+        <b>{name}</b>
+        <span>{t('pluginStore.panelCount', { count })}</span>
+      </p>
+      <PullBar
+        label={t('onboarding.workspaces.slider')}
+        text={name}
+        value={at}
+        min={0}
+        max={DESKS.length - 1}
+        step={1}
+        share={(value) => 0.075 + value * 0.23}
+        valueAt={(share) => (share - 0.04) / 0.23}
+        onChange={(next) => {
+          haptic('selection')
+          setAt(next)
+        }}
+      >
+        {DESKS.map((one, i) => (
+          <em
+            key={one.id}
+            style={{ '--at': 0.04 + i * 0.23 } as CSSProperties}
+          />
+        ))}
+      </PullBar>
+    </div>
+  )
+}
+
+// ── What stays ───────────────────────────────────────────────────────
+
+const BELONGINGS = [
+  { id: 'keys', Icon: KeyRound, fill: 'bg-field-gold' },
+  { id: 'wallets', Icon: Wallet, fill: 'bg-field-iris' },
+  { id: 'balances', Icon: Coins, fill: 'bg-field-green' },
+  { id: 'ai', Icon: Bot, fill: 'bg-field-magenta' },
+] as const
+
+export function PrivacyPage() {
+  const { t } = useTranslation()
+  const servers = useRef<HTMLDivElement>(null)
+  const never = useRef<HTMLElement>(null)
+  const start = useRef({ x: 0, y: 0 })
+  const [held, setHeld] = useState<string | null>(null)
+  const [over, setOver] = useState(false)
+
+  const refuse = () => {
+    haptic('warning')
+    kick(never.current, 2)
+    shake(servers.current)
+  }
+  const isOver = (event: PointerEvent) => {
+    const box = servers.current?.getBoundingClientRect()
+    return (
+      !!box &&
+      event.clientX > box.left &&
+      event.clientX < box.right &&
+      event.clientY > box.top &&
+      event.clientY < box.bottom
+    )
+  }
+  const letGo = (event: PointerEvent<HTMLButtonElement>) => {
+    if (held === null) return
+    event.currentTarget.style.translate = ''
+    if (event.type === 'pointerup' && isOver(event)) refuse()
+    setHeld(null)
+    setOver(false)
+  }
+
+  return (
+    <>
+      <TourWords id="privacy" />
+      <div className="tour-private">
+        <div ref={servers} data-hot={over ? '' : undefined}>
+          <h2
+            style={lineToFit(
+              t('onboarding.privacy.scene.servers'),
+              { size: 38, width: 256 },
+              { size: 27, width: 330 },
+            )}
+          >
+            {t('onboarding.privacy.scene.servers')}
+          </h2>
+          <b ref={never}>{t('onboarding.privacy.scene.never')}</b>
+        </div>
+        <div>
+          <h2
+            style={lineToFit(
+              t('onboarding.privacy.scene.device'),
+              { size: 38, width: 374 },
+              { size: 27, width: 330 },
+            )}
+          >
+            {t('onboarding.privacy.scene.device')}
+          </h2>
+          <p>{t('onboarding.privacy.points.1')}</p>
+        </div>
+        {BELONGINGS.map(({ id, Icon, fill }, i) => (
+          <button
+            key={id}
+            type="button"
+            className={fill}
+            style={{ '--i': i } as CSSProperties}
+            data-held={held === id ? '' : undefined}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return
+              event.currentTarget.setPointerCapture(event.pointerId)
+              start.current = { x: event.clientX, y: event.clientY }
+              setHeld(id)
+            }}
+            onPointerMove={(event) => {
+              if (held !== id) return
+              const dx = event.clientX - start.current.x
+              const dy = event.clientY - start.current.y
+              event.currentTarget.style.translate = `${dx}px ${dy}px`
+              setOver(isOver(event))
+            }}
+            onPointerUp={letGo}
+            onPointerCancel={letGo}
+            // From the keyboard: it tries, and comes back.
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return
+              event.preventDefault()
+              shake(event.currentTarget)
+              refuse()
+            }}
+          >
+            <Icon strokeWidth={2.25} aria-hidden />
+            {t(`onboarding.privacy.scene.items.${id}`)}
+          </button>
+        ))}
+      </div>
+    </>
+  )
 }
