@@ -21,10 +21,10 @@ import {
   NodeNumber,
   NodeShare,
   NodeWord,
-  readNumber,
   useNodeData,
 } from '@/components/flow/flow-node'
 import { quoteOf } from '@/lib/bots/quote-money'
+import { readNumber } from '@/lib/read-number'
 import { checkIn, exitIn, limitIn, priceStep } from '@/lib/workflows/step-modes'
 import { percentText, plainNumber, stepNumber } from '@/lib/workflows/step-text'
 
@@ -312,8 +312,8 @@ export function ConditionStep(node: NodeProps) {
     <FlowNode
       node={node}
       outputs={[
-        { id: 'pass', label: t('workflows.node.yes') },
-        { id: 'fail', label: t('workflows.node.no') },
+        { id: 'pass', label: t('flow.yes') },
+        { id: 'fail', label: t('flow.no') },
       ]}
     >
       <NodeNumber

@@ -32,6 +32,7 @@ export type EvaluationResult = {
  * @param rule    The pair-agnostic notification flow
  * @param binding The binding that links this rule to a specific pair+market
  * @param payload The event payload to evaluate against
+ * @param at      When the event is judged. Only a replay says anything but now.
  *
  * 1. Check binding is enabled and pair/market matches
  * 2. Find event steps matching this payload's eventType
@@ -42,6 +43,7 @@ export function evaluateRule(
   rule: NotificationRuleDSL,
   binding: NotificationBinding,
   payload: NotificationEventPayload,
+  at: number = Date.now(),
 ): EvaluationResult {
   const noFire: EvaluationResult = {
     shouldFire: false,
@@ -134,7 +136,7 @@ export function evaluateRule(
     if (currentDef.category === 'condition' && currentDef.branching) {
       let passes: boolean
       try {
-        passes = currentDef.evaluate?.(currentStep.data, payload) ?? true
+        passes = currentDef.evaluate?.(currentStep.data, payload, at) ?? true
       } catch (err) {
         console.warn(
           `[notifications] Condition ${currentStep.type} threw during evaluate:`,
@@ -210,7 +212,7 @@ export async function dispatchNotification(
 // ── Helpers ──────────────────────────────────────────────────────────
 
 /** Event-specific matching (side/status filters — NOT pair/market). */
-function matchesEventFilter(
+export function matchesEventFilter(
   eventStep: NotificationStepDSL,
   payload: NotificationEventPayload,
 ): boolean {

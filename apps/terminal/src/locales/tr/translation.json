@@ -5196,14 +5196,9 @@
     "newFlow": "Yeni akış",
     "builder": {
       "sidebar": {
-        "tabRules": "Kurallar",
-        "noRules": "Henüz bildirim kuralı yok",
-        "newRuleTitle": "Yeni Bildirim Kuralı",
         "rulePlaceholder": "Kural adı",
         "renameRuleTitle": "Kuralı Yeniden Adlandır",
         "rename": "Yeniden adlandır",
-        "deleteRuleTitle": "Kuralı Sil",
-        "deleteRuleWarning": "Bu işlem geri alınamaz. Bildirim kuralı ve pariteye bağlantıları kalıcı olarak silinecek.",
         "pairsLabel": "Pariteler",
         "sendTest": "Test gönder",
         "testing": "Test ediliyor…",
@@ -5211,49 +5206,14 @@
         "noBindings": "Henüz hiçbir pariteye bağlı değil. Sen bir tane eklemeden kural tetiklenmez.",
         "testSent": "Test bildirimi gönderildi",
         "testFailed": "Test iletilemedi",
-        "noActivity": "Henüz tetiklenen bildirim yok",
         "clearActivity": "Etkinliği temizle",
-        "channelFailed": "{{channel}} başarısız oldu",
-        "recentLabel": "Son"
+        "channelFailed": "{{channel}} başarısız oldu"
       },
       "commitBar": {
-        "cycleDetected": "Döngü tespit edildi",
-        "issueCount_one": "{{count}} sorun",
-        "issueCount_other": "{{count}} sorun",
-        "moreIssues": "…ve {{count}} tane daha",
-        "pendingChangeCount_one": "{{count}} bekleyen değişiklik",
-        "pendingChangeCount_other": "{{count}} bekleyen değişiklik",
-        "noChanges": "Değişiklik yok",
-        "review": "İncele",
-        "discard": "Vazgeç",
-        "commit": "Kaydet",
-        "cannotSaveTitle": "Kural kaydedilemiyor",
-        "cycleError": "Kural döngüsel bir bağımlılık içeriyor. Kaydetmeden önce döngüyü (kırmızı kenarlar) kaldır.",
         "saved": "Kural kaydedildi",
         "webhookHostAllowed": "{{hosts}} erişimine izin verildi: webhook göndermeye başlamak için yeniden yükleyin",
         "webhookHostFailed": "Webhook sunucusuna izin verilemedi",
         "reload": "Yeniden yükle"
-      },
-      "diff": {
-        "title": "Değişiklikleri İncele ({{count}})",
-        "addedStep": "{{type}} adımı eklendi",
-        "removedStep": "{{type}} adımı kaldırıldı",
-        "modifiedStep": "{{type}} yapılandırması değişti",
-        "addedConnection": "Bağlantı eklendi",
-        "removedConnection": "Bağlantı kaldırıldı"
-      },
-      "canvas": {
-        "undoTitle": "Geri al (Cmd+Z)",
-        "redoTitle": "Yinele (Cmd+Shift+Z)",
-        "deleteStep": "Adımı sil",
-        "deleteConnection": "Bağlantıyı sil",
-        "cycleLabel": "döngü"
-      },
-      "palette": {
-        "addStep": "Adım Ekle",
-        "categoryEvents": "Olaylar",
-        "categoryConditions": "Koşullar",
-        "categoryChannels": "Kanallar"
       },
       "category": {
         "event": "Olay",
@@ -5261,9 +5221,7 @@
         "channel": "Kanal"
       },
       "emptyState": {
-        "pickRuleHint": "Sol taraftan bir kural seç, tuvalde açılsın.",
         "untitledRule": "Adsız kural",
-        "eyebrow": "Bildirimler",
         "title": "Piyasayı sen izlemeden Pairlens izlesin",
         "description": "Bir uyarı tek satırdır: geçilecek bir seviye ya da dikkate değer bir hareket. Pariteyi seç, devreye girsin. Akışlar gerisi için: koşullar, gerçekleşen emirler, gösterge uyarıları ve nereye iletileceği.",
         "startBlank": "Boş bir tuvalden başla",
@@ -5272,53 +5230,23 @@
       "direction": "Yön",
       "above": "Üzerinde",
       "below": "Altında",
-      "any": "Fark etmez",
-      "buy": "Al",
-      "sell": "Sat",
       "up": "Yukarı",
       "down": "Aşağı",
       "either": "İkisi de",
-      "toggleOn": "Açık",
-      "toggleOff": "Kapalı",
       "steps": {
-        "candleClose": {
-          "title": "Mum Kapanışı"
-        },
         "indicatorAlert": {
-          "title": "Gösterge Uyarısı",
           "indicator": "Gösterge (isteğe bağlı)",
           "anyIndicatorPlaceholder": "Herhangi bir gösterge",
           "condition": "Koşul (isteğe bağlı)",
           "anyConditionPlaceholder": "Herhangi bir koşul"
         },
-        "localToast": {
-          "title": "Toast Bildirimi",
-          "description": "Tetiklendiğinde uygulama içi toast gösterir"
-        },
-        "orderExecuted": {
-          "title": "Emir Gerçekleşti"
-        },
         "osNotification": {
-          "title": "Sistem Bildirimi",
           "sound": "Ses"
         },
-        "percentChange": {
-          "title": "Yüzde Değişimi",
-          "percent": "Yüzde"
-        },
-        "priceAlert": {
-          "title": "Fiyat Alarmı"
-        },
-        "priceCondition": {
-          "title": "Fiyat Koşulu"
-        },
         "signalGenerated": {
-          "title": "Sinyal Oluştu",
-          "signalType": "Sinyal Türü",
-          "anyTypePlaceholder": "Herhangi bir tür"
+          "signalType": "Sinyal Türü"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "Sohbet kimliği",
           "noChatLinked": "Bağlı sohbet yok",
           "linkChat": "Sohbet bağla",
@@ -5327,12 +5255,8 @@
           "connect": "Telegram'ı bağla"
         },
         "timeWindow": {
-          "title": "Zaman Aralığı",
           "start": "Başlangıç (UTC)",
           "end": "Bitiş (UTC)"
-        },
-        "percentMove": {
-          "title": "Fiyat Hareketi"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "bilinmiyor",
-      "priceAlert": {
-        "title": "Fiyat Alarmı: {{pair}}",
-        "body": "{{pair}} artık {{price}} {{direction}}, güncel: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "Emir Gerçekleşti",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "Mum Kapanışı",
         "body": "{{pair}} üzerinde {{timeframe}} mumu kapandı"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "Yeni uyarı",
       "newDescription": "Neyi izleyeceğini ve nasıl haber alacağını seç.",
-      "kindLevel": "Fiyat seviyesi",
-      "kindLevelHint": "Fiyat bir seviyeyi geçtiğinde haber ver.",
-      "kindMove": "Fiyat hareketi",
-      "kindMoveHint": "Bu kadar ve bu hızda hareket edince haber ver.",
-      "rises": "Şunun üstüne çıkarsa",
-      "drops": "Şunun altına inerse",
-      "currentPrice": "Şu an {{price}}",
-      "percent": "Şu kadar oynarsa",
       "within": "Şu sürede",
       "deliverLabel": "Şununla haber ver",
       "channelToast": "Uygulama içi",
@@ -5474,12 +5388,6 @@
       "osBlocked": "Sisteminiz Pairlens bildirimlerini engelliyor.",
       "create": "Uyarı oluştur",
       "created": "{{pair}} için uyarı devrede",
-      "summaryAbove": "{{venue}} borsasında {{pair}} {{price}} üzerinde işlem görünce haber verir.",
-      "summaryBelow": "{{venue}} borsasında {{pair}} {{price}} altında işlem görünce haber verir.",
-      "summaryUp": "{{venue}} borsasında {{pair}} {{window}} içinde %{{percent}} veya daha fazla yükselince haber verir.",
-      "summaryDown": "{{venue}} borsasında {{pair}} {{window}} içinde %{{percent}} veya daha fazla düşünce haber verir.",
-      "summaryEither": "{{venue}} borsasında {{pair}} {{window}} içinde iki yönde de %{{percent}} oynayınca haber verir.",
-      "watching": "İzleniyor",
       "addPair": "Parite ekle",
       "openInBuilder": "Akış düzenleyicide aç",
       "runsWhileOpen": "Değişiklikler anında kaydedilir. Uyarılar Pairlens açıkken değerlendirilir.",

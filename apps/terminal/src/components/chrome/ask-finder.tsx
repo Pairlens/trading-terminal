@@ -192,7 +192,7 @@ export function AskFinder<T extends string>({
           side="bottom"
           align="start"
           sideOffset={chip ? 6 : -1}
-          collisionAvoidance={{ side: 'none', align: 'shift' }}
+          collisionAvoidance={{ side: chip ? 'flip' : 'none', align: 'shift' }}
           className={ASK_POSITIONER}
         >
           <Popover.Popup

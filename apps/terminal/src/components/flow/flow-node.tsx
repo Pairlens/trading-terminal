@@ -20,12 +20,15 @@ import {
   DropdownMenuTrigger,
 } from '@pairlens/ui/components/ui/dropdown-menu'
 
+import { Switch } from '@pairlens/ui/components/ui/switch'
+
 import { useFlowActions } from './flow-editor'
 import type { NodeProps } from '@xyflow/react'
 import type { ReactNode } from 'react'
 import type { ScrubOptions } from '@/components/chrome/use-scrub'
 import type { StepTone } from '@/lib/steps/step-look'
 import { useScrub } from '@/components/chrome/use-scrub'
+import { readNumber } from '@/lib/read-number'
 import { stepTypeLabelById } from '@/lib/registry-labels'
 import { STEP_WIDTH } from '@/lib/steps/graph-place'
 import { stepLook } from '@/lib/steps/step-look'
@@ -195,17 +198,25 @@ export function useNodeData(id: string) {
 }
 
 /** The number a step is about. */
-export function NodeNumber(scrub: ScrubOptions) {
+export function NodeNumber({
+  half = false,
+  ...scrub
+}: ScrubOptions & {
+  /** One of two next to each other. */
+  half?: boolean
+}) {
   const { t } = useTranslation()
   const { typing, handle, field } = useScrub({ pixels: 9, ...scrub })
   const { text } = scrub
   const size = cn(
     'block w-full truncate font-display font-bold tracking-[-0.06em] tabular-nums',
-    text.length > 8
-      ? 'text-[32px] leading-[46px]'
-      : text.length > 5
-        ? 'text-[44px] leading-[52px]'
-        : 'text-[58px] leading-[56px]',
+    half
+      ? 'text-[46px] leading-[50px]'
+      : text.length > 8
+        ? 'text-[32px] leading-[46px]'
+        : text.length > 5
+          ? 'text-[44px] leading-[52px]'
+          : 'text-[58px] leading-[56px]',
   )
   return (
     <div
@@ -215,6 +226,7 @@ export function NodeNumber(scrub: ScrubOptions) {
         STEP_CONTROL,
         FOCUS,
         'mt-1.5 cursor-ew-resize touch-none rounded-lg',
+        half && 'w-14',
       )}
     >
       {typing ? (
@@ -439,6 +451,33 @@ export function NodeTrack<T extends string>({
   )
 }
 
+/** On or off, with its name in front. */
+export function NodeSwitch({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <label
+      className={cn(
+        STEP_CONTROL,
+        'mt-2 flex h-6 cursor-pointer items-center justify-between gap-2',
+      )}
+    >
+      <span className="min-w-0 truncate opacity-80">{label}</span>
+      <Switch
+        checked={checked}
+        onCheckedChange={onChange}
+        className="data-checked:bg-(--section)"
+      />
+    </label>
+  )
+}
+
 /** Something to type: an address, a chat id. */
 export function NodeText({
   label,
@@ -479,17 +518,4 @@ export function NodeText({
       )}
     />
   )
-}
-
-/** "+5 %", "5,5" and "47 407" are all numbers somebody may type. */
-export function readNumber(typed: string): number | null {
-  const plain = typed.replace(/[^\d.,+-]/g, '')
-  // A comma is the decimal sign when it is the only one and not in front of
-  // three digits, which is how thousands are grouped.
-  const text =
-    !plain.includes('.') && /^[^,]*,\d{1,2}$|^[+-]?0,\d+$/.test(plain)
-      ? plain.replace(',', '.')
-      : plain.replaceAll(',', '')
-  const value = Number.parseFloat(text)
-  return Number.isFinite(value) ? value : null
 }

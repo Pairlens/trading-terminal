@@ -23,6 +23,7 @@ import type { NotificationEventPayload } from '@pairlens/notification-engine/typ
 
 const EVENT_STEPS = [
   'price-alert',
+  'percent-move',
   'order-executed',
   'signal-generated',
   'indicator-alert',
@@ -60,6 +61,15 @@ describe('translated notification messages', () => {
       // An unsupplied interpolation leaves the braces behind.
       expect(part).not.toContain('{{')
     }
+  })
+
+  test('without a price it says nothing about one', () => {
+    const def = getStepType('price-alert')
+    const msg = def!.formatMessage!(
+      { direction: 'below', price: 58 },
+      payload({ price: undefined }),
+    )
+    expect(msg).toMatchObject({ title: 'BTC-USDT dropped below 58', body: '' })
   })
 
   test('enum fragments reuse the step config-option wording', () => {

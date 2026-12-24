@@ -42,12 +42,19 @@ export type ScrubOptions = {
   axis?: 'x' | 'y'
   /** Once, right before the first change of a drag, a key or a typed value. */
   onStart?: () => void
-  onChange: (value: number) => void
+  /** `held` while the hand is still on it: a key or a typed value is final. */
+  onChange: (value: number, held: boolean) => void
   /** Once, when the hand lets go after changing it. */
-  onDragged?: () => void
+  onDragged?: (value: number) => void
 }
 
-type Grab = { at: number; value: number; pixels: number; moved: boolean }
+type Grab = {
+  at: number
+  value: number
+  pixels: number
+  moved: boolean
+  last: number
+}
 
 const KEYS: Partial<Record<string, number>> = {
   ArrowRight: 1,
@@ -93,6 +100,7 @@ export function useScrub<TElement extends HTMLElement = HTMLDivElement>({
       value,
       pixels: typeof pixels === 'number' ? pixels : pixels(currentTarget),
       moved: false,
+      last: value,
     }
   }
   const move = (event: PointerEvent<TElement>) => {
@@ -112,19 +120,20 @@ export function useScrub<TElement extends HTMLElement = HTMLDivElement>({
       held.value,
       event.shiftKey ? steps * 10 : steps,
     )
-    if (next !== value) onChange(next)
+    held.last = next
+    if (next !== value) onChange(next, true)
   }
   const up = () => {
     const held = grab.current
     grab.current = null
     if (!held) return
-    if (held.moved) onDragged?.()
+    if (held.moved) onDragged?.(held.last)
     else setTyped(text)
   }
   const set = (next: number) => {
     if (next === value) return
     onStart?.()
-    onChange(next)
+    onChange(next, false)
   }
   const keyDown = (event: KeyboardEvent<TElement>) => {
     if (fixed || typed !== null) return

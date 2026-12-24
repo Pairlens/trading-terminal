@@ -5196,14 +5196,9 @@
     "newFlow": "新增流程",
     "builder": {
       "sidebar": {
-        "tabRules": "規則",
-        "noRules": "尚無通知規則",
-        "newRuleTitle": "新增通知規則",
         "rulePlaceholder": "規則名稱",
         "renameRuleTitle": "重新命名規則",
         "rename": "重新命名",
-        "deleteRuleTitle": "刪除規則",
-        "deleteRuleWarning": "此操作無法復原。此通知規則及其交易對綁定將被永久刪除。",
         "pairsLabel": "交易對",
         "sendTest": "傳送測試",
         "testing": "測試中…",
@@ -5211,49 +5206,14 @@
         "noBindings": "尚未綁定任何交易對。在你新增之前，規則不會觸發。",
         "testSent": "已傳送測試通知",
         "testFailed": "測試未送達",
-        "noActivity": "尚無已觸發的通知",
         "clearActivity": "清除活動",
-        "channelFailed": "{{channel}} 失敗",
-        "recentLabel": "最近"
+        "channelFailed": "{{channel}} 失敗"
       },
       "commitBar": {
-        "cycleDetected": "偵測到循環",
-        "issueCount_one": "{{count}} 個問題",
-        "issueCount_other": "{{count}} 個問題",
-        "moreIssues": "……還有 {{count}} 個",
-        "pendingChangeCount_one": "{{count}} 項待處理變更",
-        "pendingChangeCount_other": "{{count}} 項待處理變更",
-        "noChanges": "沒有變更",
-        "review": "檢視",
-        "discard": "捨棄",
-        "commit": "儲存",
-        "cannotSaveTitle": "無法儲存規則",
-        "cycleError": "此規則存在循環相依。請先移除循環（紅色連線），再儲存。",
         "saved": "規則已儲存",
         "webhookHostAllowed": "已允許存取 {{hosts}}，重新載入後開始傳送 webhook",
         "webhookHostFailed": "無法允許該 webhook 主機",
         "reload": "重新載入"
-      },
-      "diff": {
-        "title": "檢視變更（{{count}}）",
-        "addedStep": "已新增 {{type}} 步驟",
-        "removedStep": "已移除 {{type}} 步驟",
-        "modifiedStep": "已修改 {{type}} 設定",
-        "addedConnection": "已新增連線",
-        "removedConnection": "已移除連線"
-      },
-      "canvas": {
-        "undoTitle": "復原（Cmd+Z）",
-        "redoTitle": "重做（Cmd+Shift+Z）",
-        "deleteStep": "刪除步驟",
-        "deleteConnection": "刪除連線",
-        "cycleLabel": "循環"
-      },
-      "palette": {
-        "addStep": "新增步驟",
-        "categoryEvents": "事件",
-        "categoryConditions": "條件",
-        "categoryChannels": "管道"
       },
       "category": {
         "event": "事件",
@@ -5261,9 +5221,7 @@
         "channel": "管道"
       },
       "emptyState": {
-        "pickRuleHint": "在左側選擇一條規則，即可在畫布中開啟。",
         "untitledRule": "未命名規則",
-        "eyebrow": "通知",
         "title": "讓 Pairlens 替你盯盤",
         "description": "一則提醒只有一句話：穿越一個價位，或出現值得注意的波動。選好交易對就已生效。流程留給其餘情況：條件判斷、訂單成交、指標提醒，以及送達方式。",
         "startBlank": "從空白畫布開始",
@@ -5272,53 +5230,23 @@
       "direction": "方向",
       "above": "高於",
       "below": "低於",
-      "any": "任意",
-      "buy": "買入",
-      "sell": "賣出",
       "up": "上漲",
       "down": "下跌",
       "either": "任一方向",
-      "toggleOn": "開",
-      "toggleOff": "關",
       "steps": {
-        "candleClose": {
-          "title": "K 線收盤"
-        },
         "indicatorAlert": {
-          "title": "指標提醒",
           "indicator": "指標（選填）",
           "anyIndicatorPlaceholder": "任意指標",
           "condition": "條件（選填）",
           "anyConditionPlaceholder": "任意條件"
         },
-        "localToast": {
-          "title": "應用程式內提示",
-          "description": "觸發時在應用程式內顯示提示"
-        },
-        "orderExecuted": {
-          "title": "訂單成交"
-        },
         "osNotification": {
-          "title": "系統通知",
           "sound": "聲音"
         },
-        "percentChange": {
-          "title": "百分比變化",
-          "percent": "百分比"
-        },
-        "priceAlert": {
-          "title": "價格提醒"
-        },
-        "priceCondition": {
-          "title": "價格條件"
-        },
         "signalGenerated": {
-          "title": "訊號產生",
-          "signalType": "訊號類型",
-          "anyTypePlaceholder": "任意類型"
+          "signalType": "訊號類型"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "聊天 ID",
           "noChatLinked": "未連結聊天",
           "linkChat": "連結聊天",
@@ -5327,12 +5255,8 @@
           "connect": "連接 Telegram"
         },
         "timeWindow": {
-          "title": "時間視窗",
           "start": "開始（UTC）",
           "end": "結束（UTC）"
-        },
-        "percentMove": {
-          "title": "價格波動"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "未知",
-      "priceAlert": {
-        "title": "價格提醒：{{pair}}",
-        "body": "{{pair}} 現在{{direction}} {{price}}，目前：{{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "訂單成交",
         "body": "{{side}} {{pair}}：{{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "K 線收盤",
         "body": "{{pair}} 的 {{timeframe}} K 線已收盤"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "新增提醒",
       "newDescription": "選擇要盯住的行情，以及希望怎麼收到通知。",
-      "kindLevel": "價格水準",
-      "kindLevelHint": "價格穿越某個數字時通知我。",
-      "kindMove": "價格波動",
-      "kindMoveHint": "在這段時間內波動這麼多時通知我。",
-      "rises": "漲破",
-      "drops": "跌破",
-      "currentPrice": "目前 {{price}}",
-      "percent": "波動幅度",
       "within": "時間區間",
       "deliverLabel": "通知方式",
       "channelToast": "應用程式內",
@@ -5474,12 +5388,6 @@
       "osBlocked": "系統正在阻擋 Pairlens 的通知。",
       "create": "建立提醒",
       "created": "已為 {{pair}} 啟用提醒",
-      "summaryAbove": "當 {{pair}} 在 {{venue}} 上漲破 {{price}} 時通知你。",
-      "summaryBelow": "當 {{pair}} 在 {{venue}} 上跌破 {{price}} 時通知你。",
-      "summaryUp": "當 {{pair}} 在 {{venue}} 上於 {{window}} 內上漲 {{percent}}% 或更多時通知你。",
-      "summaryDown": "當 {{pair}} 在 {{venue}} 上於 {{window}} 內下跌 {{percent}}% 或更多時通知你。",
-      "summaryEither": "當 {{pair}} 在 {{venue}} 上於 {{window}} 內雙向波動 {{percent}}% 時通知你。",
-      "watching": "監控中",
       "addPair": "新增交易對",
       "openInBuilder": "在流程編輯器中開啟",
       "runsWhileOpen": "修改立即儲存。提醒只在 Pairlens 執行時評估。",

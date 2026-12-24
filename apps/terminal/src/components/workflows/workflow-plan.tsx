@@ -28,12 +28,7 @@ import type {
 import { StepTile } from '@/components/builders/step-kinds'
 import { useScrub } from '@/components/chrome/use-scrub'
 import { useFlowActions, useFlowState } from '@/components/flow/flow-editor'
-import {
-  NodeFigure,
-  NodeWord,
-  readNumber,
-  useNodeData,
-} from '@/components/flow/flow-node'
+import { NodeFigure, NodeWord, useNodeData } from '@/components/flow/flow-node'
 import { PairWord } from '@/components/pair-picker/pair-word'
 import { MarketPicker } from '@/components/terminal/market-picker'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
@@ -43,6 +38,7 @@ import { formatTokenPrice } from '@/lib/format-price'
 import { stepTypeLabelById } from '@/lib/registry-labels'
 import { readPlan, waitMs } from '@/lib/workflows/plan'
 import { spreadTags } from '@/lib/workflows/spread-tags'
+import { readNumber } from '@/lib/read-number'
 import { priceStep } from '@/lib/workflows/step-modes'
 import { percentText, spanMark, stepSummary } from '@/lib/workflows/step-text'
 

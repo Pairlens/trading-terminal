@@ -5302,14 +5302,9 @@
     "newFlow": "Новый поток",
     "builder": {
       "sidebar": {
-        "tabRules": "Правила",
-        "noRules": "Пока нет правил уведомлений",
-        "newRuleTitle": "Новое правило уведомления",
         "rulePlaceholder": "Название правила",
         "renameRuleTitle": "Переименовать правило",
         "rename": "Переименовать",
-        "deleteRuleTitle": "Удалить правило",
-        "deleteRuleWarning": "Это действие нельзя отменить. Правило уведомления и его привязки к парам будут удалены безвозвратно.",
         "pairsLabel": "Пары",
         "sendTest": "Отправить тест",
         "testing": "Тестирование…",
@@ -5317,49 +5312,14 @@
         "noBindings": "Ещё не привязано ни к одной паре. Правило не сработает, пока вы не добавите пару.",
         "testSent": "Тестовое уведомление отправлено",
         "testFailed": "Тест не удалось доставить",
-        "noActivity": "Уведомления ещё не срабатывали",
         "clearActivity": "Очистить активность",
-        "channelFailed": "Сбой: {{channel}}",
-        "recentLabel": "Недавние"
+        "channelFailed": "Сбой: {{channel}}"
       },
       "commitBar": {
-        "cycleDetected": "Обнаружен цикл",
-        "issueCount_one": "{{count}} проблема",
-        "issueCount_other": "{{count}} проблем",
-        "moreIssues": "…и ещё {{count}}",
-        "pendingChangeCount_one": "{{count}} несохранённое изменение",
-        "pendingChangeCount_other": "{{count}} несохранённых изменений",
-        "noChanges": "Нет изменений",
-        "review": "Просмотр",
-        "discard": "Отклонить",
-        "commit": "Сохранить",
-        "cannotSaveTitle": "Не удалось сохранить правило",
-        "cycleError": "Правило содержит циклическую зависимость. Уберите цикл (красные рёбра) перед сохранением.",
         "saved": "Правило сохранено",
         "webhookHostAllowed": "Доступ к {{hosts}} разрешён: перезагрузите, чтобы начать отправку вебхуков",
         "webhookHostFailed": "Не удалось разрешить хост вебхука",
         "reload": "Перезагрузить"
-      },
-      "diff": {
-        "title": "Просмотр изменений ({{count}})",
-        "addedStep": "Добавлен шаг {{type}}",
-        "removedStep": "Удалён шаг {{type}}",
-        "modifiedStep": "Изменена конфигурация {{type}}",
-        "addedConnection": "Добавлено соединение",
-        "removedConnection": "Удалено соединение"
-      },
-      "canvas": {
-        "undoTitle": "Отменить (Cmd+Z)",
-        "redoTitle": "Повторить (Cmd+Shift+Z)",
-        "deleteStep": "Удалить шаг",
-        "deleteConnection": "Удалить соединение",
-        "cycleLabel": "цикл"
-      },
-      "palette": {
-        "addStep": "Добавить шаг",
-        "categoryEvents": "События",
-        "categoryConditions": "Условия",
-        "categoryChannels": "Каналы"
       },
       "category": {
         "event": "Событие",
@@ -5367,9 +5327,7 @@
         "channel": "Канал"
       },
       "emptyState": {
-        "pickRuleHint": "Выберите правило слева, чтобы открыть его на холсте.",
         "untitledRule": "Правило без названия",
-        "eyebrow": "Уведомления",
         "title": "Следите за рынком, не следя за ним сами",
         "description": "Оповещение умещается в одну строку: отметка, которую надо пересечь, или заметное движение. Выбираете пару, и оно уже работает. Потоки нужны для всего остального: условия, исполнение ордеров, сигналы индикаторов и способы доставки.",
         "startBlank": "Начать с пустого холста",
@@ -5378,53 +5336,23 @@
       "direction": "Направление",
       "above": "Выше",
       "below": "Ниже",
-      "any": "Любая",
-      "buy": "Покупка",
-      "sell": "Продажа",
       "up": "Рост",
       "down": "Падение",
       "either": "Любое",
-      "toggleOn": "Вкл",
-      "toggleOff": "Выкл",
       "steps": {
-        "candleClose": {
-          "title": "Закрытие свечи"
-        },
         "indicatorAlert": {
-          "title": "Оповещение индикатора",
           "indicator": "Индикатор (опционально)",
           "anyIndicatorPlaceholder": "Любой индикатор",
           "condition": "Условие (опционально)",
           "anyConditionPlaceholder": "Любое условие"
         },
-        "localToast": {
-          "title": "Toast-уведомление",
-          "description": "Показывает toast-уведомление в приложении при срабатывании"
-        },
-        "orderExecuted": {
-          "title": "Ордер исполнен"
-        },
         "osNotification": {
-          "title": "Системное уведомление",
           "sound": "Звук"
         },
-        "percentChange": {
-          "title": "Изменение в процентах",
-          "percent": "Процент"
-        },
-        "priceAlert": {
-          "title": "Ценовой алерт"
-        },
-        "priceCondition": {
-          "title": "Ценовое условие"
-        },
         "signalGenerated": {
-          "title": "Сигнал сформирован",
-          "signalType": "Тип сигнала",
-          "anyTypePlaceholder": "Любой тип"
+          "signalType": "Тип сигнала"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "ID чата",
           "noChatLinked": "Чат не привязан",
           "linkChat": "Привязать чат",
@@ -5433,12 +5361,8 @@
           "connect": "Подключить Telegram"
         },
         "timeWindow": {
-          "title": "Временное окно",
           "start": "Начало (UTC)",
           "end": "Конец (UTC)"
-        },
-        "percentMove": {
-          "title": "Движение цены"
         }
       }
     },
@@ -5509,10 +5433,7 @@
     },
     "messages": {
       "unknownPair": "неизвестно",
-      "priceAlert": {
-        "title": "Ценовой алерт: {{pair}}",
-        "body": "{{pair}} теперь {{direction}} {{price}}, сейчас: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "Ордер исполнен",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5530,7 +5451,8 @@
       "candleClose": {
         "title": "Закрытие свечи",
         "body": "Свеча {{timeframe}} закрылась на {{pair}}"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5564,14 +5486,6 @@
     "simple": {
       "newTitle": "Новое оповещение",
       "newDescription": "Выберите, за чем следить и как об этом узнать.",
-      "kindLevel": "Уровень цены",
-      "kindLevelHint": "Сообщить, когда цена пересечёт отметку.",
-      "kindMove": "Движение цены",
-      "kindMoveHint": "Сообщить, когда цена сдвинется настолько и так быстро.",
-      "rises": "Поднимется выше",
-      "drops": "Опустится ниже",
-      "currentPrice": "Сейчас {{price}}",
-      "percent": "Изменится на",
       "within": "За",
       "deliverLabel": "Сообщить через",
       "channelToast": "В приложении",
@@ -5580,12 +5494,6 @@
       "osBlocked": "Система блокирует уведомления Pairlens.",
       "create": "Создать оповещение",
       "created": "Оповещение включено для {{pair}}",
-      "summaryAbove": "Сообщит, когда {{pair}} будет торговаться выше {{price}} на {{venue}}.",
-      "summaryBelow": "Сообщит, когда {{pair}} будет торговаться ниже {{price}} на {{venue}}.",
-      "summaryUp": "Сообщит, когда {{pair}} вырастет на {{percent}}% или больше за {{window}} на {{venue}}.",
-      "summaryDown": "Сообщит, когда {{pair}} упадёт на {{percent}}% или больше за {{window}} на {{venue}}.",
-      "summaryEither": "Сообщит, когда {{pair}} изменится на {{percent}}% в любую сторону за {{window}} на {{venue}}.",
-      "watching": "Отслеживается",
       "addPair": "Добавить пару",
       "openInBuilder": "Открыть в редакторе потоков",
       "runsWhileOpen": "Изменения сохраняются сразу. Оповещения работают, пока запущен Pairlens.",

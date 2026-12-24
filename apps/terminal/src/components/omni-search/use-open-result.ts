@@ -31,9 +31,7 @@ import { toast } from '@/lib/messages'
 import { shortenId } from '@/lib/predictions/event-labels'
 import { useRecentPairs } from '@/lib/recent-tickers'
 import { askAssistant, openAssistantFrom } from '@/stores/assistant-store'
-import { useNotificationStore } from '@/stores/notification-store'
 import { usePaneAddRequestStore } from '@/stores/pane-add-request-store'
-import { useWorkflowStore } from '@/stores/workflow-store'
 
 const MAX_RECENT_ACTIONS = 8
 
@@ -149,17 +147,12 @@ export function useOpenResult(): (result: SearchResult) => Landing {
           })
           return railMark('workspaces')
         case 'workflow': {
-          const { selectWorkflow, startEditing } = useWorkflowStore.getState()
-          selectWorkflow(result.id)
-          startEditing(result.id)
-          void navigate({ to: '/workflows' })
+          // The page opens it, and asks first when something there is unsaved.
+          void navigate({ to: '/workflows', search: { workflow: result.id } })
           return railMark('workflows')
         }
         case 'notification': {
-          const { selectRule, startEditing } = useNotificationStore.getState()
-          selectRule(result.id)
-          startEditing(result.id)
-          void navigate({ to: '/notifications' })
+          void navigate({ to: '/notifications', search: { alert: result.id } })
           return railMark('notifications')
         }
         case 'pane':

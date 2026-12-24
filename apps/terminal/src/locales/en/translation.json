@@ -4961,64 +4961,24 @@
     "newFlow": "New flow",
     "builder": {
       "sidebar": {
-        "tabRules": "Rules",
-        "noRules": "No notification rules yet",
-        "newRuleTitle": "New Notification Rule",
-        "rulePlaceholder": "Rule name",
-        "renameRuleTitle": "Rename Rule",
+        "rulePlaceholder": "Name",
+        "renameRuleTitle": "Rename",
         "rename": "Rename",
-        "deleteRuleTitle": "Delete Rule",
-        "deleteRuleWarning": "This action cannot be undone. The notification rule and its pair bindings will be permanently deleted.",
         "pairsLabel": "Pairs",
         "sendTest": "Send test",
         "testing": "Testing…",
         "pairAlreadyBound": "This pair is already bound to the rule",
-        "noBindings": "Not bound to any pair yet. The rule won't fire until you add one.",
+        "noBindings": "It watches no pair yet, so it cannot ring. Add one.",
         "testSent": "Test notification sent",
         "testFailed": "Test did not deliver",
-        "noActivity": "No notifications fired yet",
         "clearActivity": "Clear activity",
-        "channelFailed": "{{channel}} failed",
-        "recentLabel": "Recent"
+        "channelFailed": "{{channel}} failed"
       },
       "commitBar": {
-        "cycleDetected": "Cycle detected",
-        "issueCount_one": "{{count}} issue",
-        "issueCount_other": "{{count}} issues",
-        "moreIssues": "…and {{count}} more",
-        "pendingChangeCount_one": "{{count}} pending change",
-        "pendingChangeCount_other": "{{count}} pending changes",
-        "noChanges": "No changes",
-        "review": "Review",
-        "discard": "Discard",
-        "commit": "Commit",
-        "cannotSaveTitle": "Cannot save rule",
-        "cycleError": "The rule contains a circular dependency. Remove the cycle (red edges) before saving.",
-        "saved": "Rule saved",
+        "saved": "Saved",
         "webhookHostAllowed": "Allowed access to {{hosts}}: reload to start sending webhooks",
         "webhookHostFailed": "Could not allow the webhook host",
         "reload": "Reload"
-      },
-      "diff": {
-        "title": "Review Changes ({{count}})",
-        "addedStep": "Added {{type}} step",
-        "removedStep": "Removed {{type}} step",
-        "modifiedStep": "Modified {{type}} config",
-        "addedConnection": "Added connection",
-        "removedConnection": "Removed connection"
-      },
-      "canvas": {
-        "undoTitle": "Undo (Cmd+Z)",
-        "redoTitle": "Redo (Cmd+Shift+Z)",
-        "deleteStep": "Delete step",
-        "deleteConnection": "Delete connection",
-        "cycleLabel": "cycle"
-      },
-      "palette": {
-        "addStep": "Add Step",
-        "categoryEvents": "Events",
-        "categoryConditions": "Conditions",
-        "categoryChannels": "Channels"
       },
       "category": {
         "event": "Event",
@@ -5026,9 +4986,7 @@
         "channel": "Channel"
       },
       "emptyState": {
-        "pickRuleHint": "Pick a rule on the left to open it on the canvas.",
         "untitledRule": "Untitled rule",
-        "eyebrow": "Notifications",
         "title": "Watch the market so you don't have to",
         "description": "An alert is one line: a level to cross, or a move worth noticing. Name a pair and it is armed. Flows are for the rest: conditions, order fills, indicator alerts, and where they get delivered.",
         "startBlank": "Start from a blank canvas",
@@ -5037,53 +4995,23 @@
       "direction": "Direction",
       "above": "Above",
       "below": "Below",
-      "any": "Any",
-      "buy": "Buy",
-      "sell": "Sell",
       "up": "Up",
       "down": "Down",
       "either": "Either",
-      "toggleOn": "On",
-      "toggleOff": "Off",
       "steps": {
-        "candleClose": {
-          "title": "Candle Close"
-        },
         "indicatorAlert": {
-          "title": "Indicator Alert",
           "indicator": "Indicator (optional)",
           "anyIndicatorPlaceholder": "Any indicator",
           "condition": "Condition (optional)",
           "anyConditionPlaceholder": "Any condition"
         },
-        "localToast": {
-          "title": "Toast Notification",
-          "description": "Shows an in-app toast when triggered"
-        },
-        "orderExecuted": {
-          "title": "Order Executed"
-        },
         "osNotification": {
-          "title": "OS Notification",
           "sound": "Sound"
         },
-        "percentChange": {
-          "title": "Percent Change",
-          "percent": "Percent"
-        },
-        "priceAlert": {
-          "title": "Price Alert"
-        },
-        "priceCondition": {
-          "title": "Price Condition"
-        },
         "signalGenerated": {
-          "title": "Signal Generated",
-          "signalType": "Signal Type",
-          "anyTypePlaceholder": "Any type"
+          "signalType": "Signal Type"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "Chat ID",
           "noChatLinked": "No chat linked",
           "linkChat": "Link a chat",
@@ -5092,12 +5020,8 @@
           "connect": "Connect Telegram"
         },
         "timeWindow": {
-          "title": "Time Window",
           "start": "Start (UTC)",
           "end": "End (UTC)"
-        },
-        "percentMove": {
-          "title": "Price Move"
         }
       }
     },
@@ -5169,8 +5093,8 @@
     "messages": {
       "unknownPair": "unknown",
       "priceAlert": {
-        "title": "{{pair}} is now {{direction}} {{price}}",
-        "body": "Price alert, current: {{current}}"
+        "above": "{{pair}} rose above {{price}}",
+        "below": "{{pair}} dropped below {{price}}"
       },
       "orderExecuted": {
         "title": "Order Executed",
@@ -5189,7 +5113,12 @@
       "candleClose": {
         "title": "Candle Close",
         "body": "{{timeframe}} candle closed on {{pair}}"
-      }
+      },
+      "percentMove": {
+        "up": "{{pair}} is up {{percent}}% in {{window}}",
+        "down": "{{pair}} is down {{percent}}% in {{window}}"
+      },
+      "priceNow": "The price now is {{price}}."
     },
     "templates": {
       "volatile-candle": {
@@ -5223,14 +5152,6 @@
     "simple": {
       "newTitle": "New alert",
       "newDescription": "Pick what to watch and how you want to hear about it.",
-      "kindLevel": "Price level",
-      "kindLevelHint": "Tell me when the price crosses a number.",
-      "kindMove": "Price move",
-      "kindMoveHint": "Tell me when it moves this much, this fast.",
-      "rises": "Rises above",
-      "drops": "Drops below",
-      "currentPrice": "Now {{price}}",
-      "percent": "Moves by",
       "within": "Within",
       "deliverLabel": "Notify me with",
       "channelToast": "In-app",
@@ -5239,12 +5160,6 @@
       "osBlocked": "Your system is blocking notifications from Pairlens.",
       "create": "Create alert",
       "created": "Alert armed on {{pair}}",
-      "summaryAbove": "Notifies you when {{pair}} trades above {{price}} on {{venue}}.",
-      "summaryBelow": "Notifies you when {{pair}} trades below {{price}} on {{venue}}.",
-      "summaryUp": "Notifies you when {{pair}} gains {{percent}}% or more within {{window}} on {{venue}}.",
-      "summaryDown": "Notifies you when {{pair}} drops {{percent}}% or more within {{window}} on {{venue}}.",
-      "summaryEither": "Notifies you when {{pair}} moves {{percent}}% either way within {{window}} on {{venue}}.",
-      "watching": "Watching",
       "addPair": "Add pair",
       "openInBuilder": "Open in the flow builder",
       "runsWhileOpen": "Changes save as you make them. Alerts are evaluated while Pairlens is running.",
@@ -5282,6 +5197,109 @@
       "unread": "{{count}} new",
       "historyTitle": "Notification history",
       "historyDescription": "Everything your alerts have told you, newest first."
+    },
+    "node": {
+      "timeframe": "Candle length",
+      "price": "Price",
+      "percent": "Percent",
+      "side": "Buy or sell",
+      "status": "How far it got",
+      "anyFill": "Any fill",
+      "anySignal": "Any signal",
+      "signal": {
+        "breakout": "Breakout",
+        "ema_pullback": "EMA pullback",
+        "mean_reversion": "Mean reversion"
+      },
+      "until": "to",
+      "yourTime": "{{from}} to {{to}} where you are",
+      "inApp": "In Pairlens, on the screen you are looking at",
+      "address": "Address",
+      "method": "Method",
+      "withMessage": "Send the event data",
+      "noSound": "no sound"
+    },
+    "testTitle": "Test: {{title}}",
+    "write": {
+      "sentenceLevel": "Tell me when <pair/> on <venue/> <way/> <amount/>",
+      "sentenceMove": "Tell me when <pair/> on <venue/> <way/> <amount/> within <window/>",
+      "sentenceEither": "Tell me when <pair/> on <venue/> <way/> <amount/> either way within <window/>",
+      "way": "What it waits for",
+      "ways": {
+        "above": "rises above",
+        "below": "drops below",
+        "either": "moves",
+        "up": "gains",
+        "down": "loses"
+      },
+      "wayHints": {
+        "above": "A price you name",
+        "below": "A price you name",
+        "either": "By a percent, up or down",
+        "up": "By a percent, only up",
+        "down": "By a percent, only down"
+      },
+      "idea": {
+        "highest": "Highest in 7 days",
+        "roundUp": "Next round number up",
+        "now": "The price now",
+        "roundDown": "Next round number down",
+        "lowest": "Lowest in 7 days"
+      },
+      "rang_zero": "would not have rung",
+      "rang_one": "rang once",
+      "rang_other": "rang {{count}} times",
+      "typeOrDrag": "Or type any number, or drag the line on the chart.",
+      "typeAny": "Or type any percent.",
+      "times_one": "time in the last {{span}}",
+      "times_other": "times in the last {{span}}",
+      "timesCandles_one": "time in the last {{candles}} candles",
+      "timesCandles_other": "times in the last {{candles}} candles",
+      "blocks": "Every orange block is a move within {{window}} that would have told you.",
+      "levelIsPrice": "The level is the price now",
+      "levelAbove": "The level is {{percent}} above the price now",
+      "levelBelow": "The level is {{percent}} below the price now",
+      "runsWhileOpen": "Alerts are evaluated while Pairlens is running.",
+      "noChannel": "Pick at least one way to reach you.",
+      "isOff": "This alert is off, so it stays quiet.",
+      "turnOn": "Turn on",
+      "alsoWatching": "Also watching",
+      "howOften": "How often it rings",
+      "addEvent": "Add an event to the canvas to see what it would have caught.",
+      "addPair": "Add a pair to see what it would have caught.",
+      "candlesOn": "{{pair}}, {{timeframe}} candles on {{venue}}",
+      "pairOn": "{{pair}} on {{venue}}",
+      "reaches": "What reaches you",
+      "whyOrders": "It rings when an order of yours fills on this pair, from any of your accounts.",
+      "whyIndicators": "It rings when one of your Python indicators says so. The conditions are the ones in its code.",
+      "whyOthers": "It rings when it happens, so there is no past to count here.",
+      "noneInHours": "No candle closed in those hours.",
+      "biggest": "The biggest move was {{move}}.",
+      "lowerTo": "Lower to {{percent}}",
+      "noCandles": "{{venue}} has no candles for {{pair}} right now, so there is nothing to count. The alert works all the same."
+    },
+    "list": {
+      "above": "Rises above {{price}}",
+      "below": "Drops below {{price}}",
+      "either": "Moves {{percent}} within {{window}}",
+      "up": "Gains {{percent}} within {{window}}",
+      "down": "Loses {{percent}} within {{window}}",
+      "away": "{{percent}} away",
+      "past": "the price is past it now",
+      "nothing": "Nothing is armed yet.",
+      "deleteTitle": "Delete {{name}}?",
+      "flowsToStart": "Flows to start from",
+      "onOff": "{{name}}, on or off",
+      "silenced": "muted",
+      "silence": "Mute here",
+      "unsilence": "Unmute here",
+      "stopWatching": "Stop watching",
+      "deleteBody": "It stops watching right away, and this cannot be undone."
+    },
+    "errors": {
+      "blocked": "System notifications are blocked. Allow them for Pairlens, then try again.",
+      "unsupported": "This browser cannot show system notifications.",
+      "notEnabled": "System notifications are not enabled. Turn them on in Settings."
     }
   },
   "updater": {
@@ -5852,8 +5870,6 @@
       "aboveShort": "or higher",
       "below": "Price below",
       "belowShort": "or lower",
-      "yes": "Yes",
-      "no": "No",
       "branches": "things at once"
     },
     "list": {
@@ -8241,6 +8257,8 @@
     "unsavedTitle": "Keep your changes to {{name}}?",
     "unsavedBody": "They are not saved yet. Commit them, or go on without them.",
     "unsavedInvalid": "They are not saved yet, and a step is not finished, so they cannot be saved as they are.",
-    "stay": "Keep editing"
+    "stay": "Keep editing",
+    "yes": "Yes",
+    "no": "No"
   }
 }

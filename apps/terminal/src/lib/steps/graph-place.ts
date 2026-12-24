@@ -18,6 +18,19 @@ const HEIGHTS: Partial<Record<string, number>> = {
   'limit-order': 246,
   'take-profit': 196,
   'stop-loss': 196,
+  'price-alert': 178,
+  'percent-move': 228,
+  'order-executed': 152,
+  'signal-generated': 152,
+  'indicator-alert': 204,
+  'candle-close': 120,
+  'price-condition': 178,
+  'percent-change': 182,
+  'time-window': 152,
+  'local-toast': 91,
+  'os-notification': 91,
+  webhook: 172,
+  telegram: 115,
 }
 /** How tall a step comes out, for a layout made before it is on a canvas. */
 export const stepHeight = (type: string) => HEIGHTS[type] ?? STEP_HEIGHT

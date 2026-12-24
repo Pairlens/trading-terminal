@@ -5196,14 +5196,9 @@
     "newFlow": "Nuevo flujo",
     "builder": {
       "sidebar": {
-        "tabRules": "Reglas",
-        "noRules": "Aún no hay reglas de notificación",
-        "newRuleTitle": "Nueva regla de notificación",
         "rulePlaceholder": "Nombre de la regla",
         "renameRuleTitle": "Renombrar regla",
         "rename": "Renombrar",
-        "deleteRuleTitle": "Eliminar regla",
-        "deleteRuleWarning": "Esta acción no se puede deshacer. La regla de notificación y sus vinculaciones de pares se eliminarán permanentemente.",
         "pairsLabel": "Pares",
         "sendTest": "Enviar prueba",
         "testing": "Probando…",
@@ -5211,49 +5206,14 @@
         "noBindings": "Aún no está vinculada a ningún par. La regla no se activará hasta que agregues uno.",
         "testSent": "Notificación de prueba enviada",
         "testFailed": "La prueba no se entregó",
-        "noActivity": "Aún no se ha disparado ninguna notificación",
         "clearActivity": "Borrar actividad",
-        "channelFailed": "{{channel}} falló",
-        "recentLabel": "Reciente"
+        "channelFailed": "{{channel}} falló"
       },
       "commitBar": {
-        "cycleDetected": "Ciclo detectado",
-        "issueCount_one": "{{count}} problema",
-        "issueCount_other": "{{count}} problemas",
-        "moreIssues": "…y {{count}} más",
-        "pendingChangeCount_one": "{{count}} cambio pendiente",
-        "pendingChangeCount_other": "{{count}} cambios pendientes",
-        "noChanges": "Sin cambios",
-        "review": "Revisar",
-        "discard": "Descartar",
-        "commit": "Guardar",
-        "cannotSaveTitle": "No se puede guardar la regla",
-        "cycleError": "La regla contiene una dependencia circular. Elimina el ciclo (bordes rojos) antes de guardar.",
         "saved": "Regla guardada",
         "webhookHostAllowed": "Acceso permitido a {{hosts}}: recarga para empezar a enviar webhooks",
         "webhookHostFailed": "No se pudo permitir el host del webhook",
         "reload": "Recargar"
-      },
-      "diff": {
-        "title": "Revisar cambios ({{count}})",
-        "addedStep": "Paso {{type}} añadido",
-        "removedStep": "Paso {{type}} eliminado",
-        "modifiedStep": "Configuración de {{type}} modificada",
-        "addedConnection": "Conexión añadida",
-        "removedConnection": "Conexión eliminada"
-      },
-      "canvas": {
-        "undoTitle": "Deshacer (Cmd+Z)",
-        "redoTitle": "Rehacer (Cmd+Mayús+Z)",
-        "deleteStep": "Eliminar paso",
-        "deleteConnection": "Eliminar conexión",
-        "cycleLabel": "ciclo"
-      },
-      "palette": {
-        "addStep": "Añadir paso",
-        "categoryEvents": "Eventos",
-        "categoryConditions": "Condiciones",
-        "categoryChannels": "Canales"
       },
       "category": {
         "event": "Evento",
@@ -5261,9 +5221,7 @@
         "channel": "Canal"
       },
       "emptyState": {
-        "pickRuleHint": "Elige una regla a la izquierda para abrirla en el lienzo.",
         "untitledRule": "Regla sin título",
-        "eyebrow": "Notificaciones",
         "title": "Vigila el mercado para que tú no tengas que hacerlo",
         "description": "Una alerta cabe en una línea: un nivel que cruzar o un movimiento que merece atención; eliges el par y queda activa. Los flujos son para lo demás: condiciones, órdenes ejecutadas, alertas de indicadores y por dónde se entregan.",
         "startBlank": "Empezar con un lienzo en blanco",
@@ -5272,53 +5230,23 @@
       "direction": "Dirección",
       "above": "Por encima",
       "below": "Por debajo",
-      "any": "Cualquiera",
-      "buy": "Compra",
-      "sell": "Venta",
       "up": "Sube",
       "down": "Baja",
       "either": "Cualquiera",
-      "toggleOn": "Activado",
-      "toggleOff": "Desactivado",
       "steps": {
-        "candleClose": {
-          "title": "Cierre de vela"
-        },
         "indicatorAlert": {
-          "title": "Alerta de indicador",
           "indicator": "Indicador (opcional)",
           "anyIndicatorPlaceholder": "Cualquier indicador",
           "condition": "Condición (opcional)",
           "anyConditionPlaceholder": "Cualquier condición"
         },
-        "localToast": {
-          "title": "Notificación toast",
-          "description": "Muestra un toast dentro de la app al activarse"
-        },
-        "orderExecuted": {
-          "title": "Orden ejecutada"
-        },
         "osNotification": {
-          "title": "Notificación del sistema",
           "sound": "Sonido"
         },
-        "percentChange": {
-          "title": "Cambio porcentual",
-          "percent": "Porcentaje"
-        },
-        "priceAlert": {
-          "title": "Alerta de precio"
-        },
-        "priceCondition": {
-          "title": "Condición de precio"
-        },
         "signalGenerated": {
-          "title": "Señal generada",
-          "signalType": "Tipo de señal",
-          "anyTypePlaceholder": "Cualquier tipo"
+          "signalType": "Tipo de señal"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "ID de chat",
           "noChatLinked": "Sin chat vinculado",
           "linkChat": "Vincular un chat",
@@ -5327,12 +5255,8 @@
           "connect": "Conectar Telegram"
         },
         "timeWindow": {
-          "title": "Ventana horaria",
           "start": "Inicio (UTC)",
           "end": "Fin (UTC)"
-        },
-        "percentMove": {
-          "title": "Movimiento de precio"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "desconocido",
-      "priceAlert": {
-        "title": "Alerta de precio: {{pair}}",
-        "body": "{{pair}} está ahora {{direction}} {{price}}, actual: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "Orden ejecutada",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "Cierre de vela",
         "body": "Vela de {{timeframe}} cerrada en {{pair}}"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "Nueva alerta",
       "newDescription": "Elige qué vigilar y cómo quieres enterarte.",
-      "kindLevel": "Nivel de precio",
-      "kindLevelHint": "Avísame cuando el precio cruce un número.",
-      "kindMove": "Movimiento de precio",
-      "kindMoveHint": "Avísame cuando se mueva tanto, y tan rápido.",
-      "rises": "Sube por encima de",
-      "drops": "Cae por debajo de",
-      "currentPrice": "Ahora {{price}}",
-      "percent": "Se mueve un",
       "within": "En",
       "deliverLabel": "Avísame con",
       "channelToast": "En la app",
@@ -5474,12 +5388,6 @@
       "osBlocked": "Tu sistema está bloqueando las notificaciones de Pairlens.",
       "create": "Crear alerta",
       "created": "Alerta activada en {{pair}}",
-      "summaryAbove": "Te avisa cuando {{pair}} cotice por encima de {{price}} en {{venue}}.",
-      "summaryBelow": "Te avisa cuando {{pair}} cotice por debajo de {{price}} en {{venue}}.",
-      "summaryUp": "Te avisa cuando {{pair}} suba un {{percent}}% o más en {{window}} en {{venue}}.",
-      "summaryDown": "Te avisa cuando {{pair}} caiga un {{percent}}% o más en {{window}} en {{venue}}.",
-      "summaryEither": "Te avisa cuando {{pair}} se mueva un {{percent}}% en cualquier dirección en {{window}} en {{venue}}.",
-      "watching": "Vigilando",
       "addPair": "Añadir par",
       "openInBuilder": "Abrir en el editor de flujos",
       "runsWhileOpen": "Los cambios se guardan solos. Las alertas se evalúan mientras Pairlens está en marcha.",

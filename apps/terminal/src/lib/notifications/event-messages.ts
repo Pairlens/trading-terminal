@@ -24,7 +24,10 @@ import {
   registerStepType,
 } from '@pairlens/notification-engine/step-registry'
 
+import type { NotificationEventPayload } from '@pairlens/notification-engine/types'
+import { formatTokenPrice } from '@/lib/format-price'
 import i18n from '@/lib/i18n'
+import { plainNumber } from '@/lib/workflows/step-text'
 
 /** A step's config-option label, e.g. `filled` → "Filled". */
 function optionLabel(
@@ -40,6 +43,20 @@ function optionLabel(
     { defaultValue: raw },
   )
 }
+
+/** 58 is 58, not 58.0000. Only a tiny one gets the short form. */
+const priceText = (price: number) =>
+  price < 0.0001
+    ? formatTokenPrice(price)
+    : plainNumber(
+        Number(price >= 1000 ? price.toFixed(2) : price.toPrecision(6)),
+      )
+
+/** Nothing when nobody said: "The price now is ?" helps no one. */
+const priceNow = ({ price }: NotificationEventPayload) =>
+  price === undefined
+    ? ''
+    : i18n.t('notifications.messages.priceNow', { price: priceText(price) })
 
 const UNKNOWN_PAIR = () =>
   i18n.t('notifications.messages.unknownPair', { defaultValue: 'unknown' })
@@ -71,21 +88,42 @@ export function registerEventMessages(): void {
       ...priceAlert,
       formatMessage: (data, payload) => ({
         // The news first: a lock screen and a message both cut the second line.
-        title: i18n.t('notifications.messages.priceAlert.title', {
-          pair: String(payload.pair ?? UNKNOWN_PAIR()),
-          direction: optionLabel(
-            'price-alert',
-            'direction',
-            data.direction,
-            '',
-          ),
-          price: String(data.price),
-        }),
-        body: i18n.t('notifications.messages.priceAlert.body', {
-          current: String(payload.price ?? '?'),
-        }),
+        title: i18n.t(
+          data.direction === 'below'
+            ? 'notifications.messages.priceAlert.below'
+            : 'notifications.messages.priceAlert.above',
+          {
+            pair: payload.pair ?? UNKNOWN_PAIR(),
+            price: plainNumber(Number(data.price)),
+          },
+        ),
+        body: priceNow(payload),
         severity: 'info',
       }),
+    })
+  }
+
+  const percentMove = getStepType('percent-move')
+  if (percentMove) {
+    registerStepType({
+      ...percentMove,
+      formatMessage: (data, payload) => {
+        const change = Number(payload.data.percentChange ?? 0)
+        return {
+          title: i18n.t(
+            change < 0
+              ? 'notifications.messages.percentMove.down'
+              : 'notifications.messages.percentMove.up',
+            {
+              pair: payload.pair ?? UNKNOWN_PAIR(),
+              percent: plainNumber(Number(Math.abs(change).toFixed(2))),
+              window: firstText(payload.data.window, data.window) ?? '',
+            },
+          ),
+          body: priceNow(payload),
+          severity: change < 0 ? 'warning' : 'success',
+        }
+      },
     })
   }
 

@@ -36,10 +36,14 @@ export type NotificationStepTypeDefinition = {
     data: Record<string, unknown>,
     payload: NotificationEventPayload,
   ) => { title: string; body: string; severity: string }
-  /** Evaluate condition against an event payload (condition steps only) */
+  /**
+   * Evaluate condition against an event payload (condition steps only). `at`
+   * is when the event is judged: now, or the moment being replayed.
+   */
   evaluate?: (
     data: Record<string, unknown>,
     payload: NotificationEventPayload,
+    at?: number,
   ) => boolean
   /** Deliver a notification message (channel steps only) */
   deliver?: (

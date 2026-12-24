@@ -8,14 +8,12 @@
  * sentence for it, is a flow, one shelf down. Whoever only wants "tell me when
  * BTC hits 100k" never has to learn what a step is.
  */
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StarterEmptyState } from '../starter-empty-state'
 import { AssistantAsk } from '../assistant/assistant-ask'
 import { ScriptPicture } from '../builders/script-picture'
 import { StepKinds } from '../builders/step-kinds'
-import { NewAlertDialog } from './new-alert-dialog'
 import {
   NOTIFICATION_TEMPLATES,
   TEMPLATE_MARKET,
@@ -25,12 +23,15 @@ import {
 import type { SimpleAlertKind } from '@pairlens/notification-engine/simple-alerts'
 import { useNotificationStore } from '@/stores/notification-store'
 
-export function NotificationsEmptyState() {
+export function NotificationsEmptyState({
+  onAlert,
+}: {
+  /** Goes on to the sentence. */
+  onAlert: (kind: SimpleAlertKind) => void
+}) {
   const { t } = useTranslation()
   const createRule = useNotificationStore((s) => s.createRule)
-  const selectRule = useNotificationStore((s) => s.selectRule)
   const startEditing = useNotificationStore((s) => s.startEditing)
-  const [alertKind, setAlertKind] = useState<SimpleAlertKind | null>(null)
 
   const alerts = (['price-level', 'percent-move'] as const).map((kind) => ({
     id: kind,
@@ -72,49 +73,37 @@ export function NotificationsEmptyState() {
 
   const startBlank = () => {
     const id = createRule(t('notifications.builder.emptyState.untitledRule'))
-    selectRule(id)
     startEditing(id)
   }
 
   return (
-    <>
-      <StarterEmptyState
-        section="notifications"
-        title={t('notifications.builder.emptyState.title')}
-        description={t('notifications.builder.emptyState.description')}
-        ask={<AssistantAsk surface="notifications" />}
-        shelves={[
-          {
-            label: t('notifications.simple.shelfLabel'),
-            cards: alerts,
-            onPick: (id) => setAlertKind(id as SimpleAlertKind),
-          },
-          {
-            label: t('notifications.simple.flowShelfLabel'),
-            cards: flows,
-            onPick: pickFlow,
-          },
-        ]}
-        actions={[
-          {
-            label: t('notifications.builder.emptyState.startBlank'),
-            onClick: startBlank,
-          },
-        ]}
-        footnote={t('notifications.builder.emptyState.footnote', {
-          pair: TEMPLATE_PAIR,
-          market: TEMPLATE_MARKET.toUpperCase(),
-        })}
-      />
-      <NewAlertDialog
-        open={alertKind !== null}
-        onOpenChange={(next) => !next && setAlertKind(null)}
-        defaultKind={alertKind ?? 'price-level'}
-        onCreated={(id) => {
-          selectRule(id)
-          startEditing(id)
-        }}
-      />
-    </>
+    <StarterEmptyState
+      section="notifications"
+      title={t('notifications.builder.emptyState.title')}
+      description={t('notifications.builder.emptyState.description')}
+      ask={<AssistantAsk surface="notifications" />}
+      shelves={[
+        {
+          label: t('notifications.simple.shelfLabel'),
+          cards: alerts,
+          onPick: (id) => onAlert(id === 'percent-move' ? id : 'price-level'),
+        },
+        {
+          label: t('notifications.simple.flowShelfLabel'),
+          cards: flows,
+          onPick: pickFlow,
+        },
+      ]}
+      actions={[
+        {
+          label: t('notifications.builder.emptyState.startBlank'),
+          onClick: startBlank,
+        },
+      ]}
+      footnote={t('notifications.builder.emptyState.footnote', {
+        pair: TEMPLATE_PAIR,
+        market: TEMPLATE_MARKET.toUpperCase(),
+      })}
+    />
   )
 }

@@ -25,6 +25,7 @@ import type {
   NotificationStepDSL,
 } from '@pairlens/notification-engine/types'
 import type { TFunction } from 'i18next'
+import { layoutGraph } from '@/lib/assistant/graph-apply'
 import { useNotificationStore } from '@/stores/notification-store'
 import i18n from '@/lib/i18n'
 
@@ -35,7 +36,6 @@ export const TEMPLATE_MARKET = 'okx'
 type TemplateStep = {
   id: string
   type: string
-  position: { x: number; y: number }
   data: Record<string, unknown>
 }
 
@@ -61,25 +61,21 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
       {
         id: 'event',
         type: 'candle-close',
-        position: { x: 0, y: 100 },
         data: { timeframe: '1h' },
       },
       {
         id: 'move',
         type: 'percent-change',
-        position: { x: 300, y: 100 },
         data: { percent: 3, direction: 'either' },
       },
       {
         id: 'toast',
         type: 'local-toast',
-        position: { x: 620, y: 20 },
         data: {},
       },
       {
         id: 'os',
         type: 'os-notification',
-        position: { x: 620, y: 180 },
         data: { sound: true },
       },
     ],
@@ -99,19 +95,16 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
       {
         id: 'event',
         type: 'order-executed',
-        position: { x: 0, y: 100 },
         data: { side: 'any', status: 'filled' },
       },
       {
         id: 'os',
         type: 'os-notification',
-        position: { x: 340, y: 100 },
         data: { sound: true },
       },
       {
         id: 'toast',
         type: 'local-toast',
-        position: { x: 340, y: 260 },
         data: {},
       },
     ],
@@ -130,19 +123,16 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
       {
         id: 'event',
         type: 'indicator-alert',
-        position: { x: 0, y: 100 },
         data: { indicator: '', condition: '' },
       },
       {
         id: 'toast',
         type: 'local-toast',
-        position: { x: 340, y: 20 },
         data: {},
       },
       {
         id: 'os',
         type: 'os-notification',
-        position: { x: 340, y: 180 },
         data: { sound: true },
       },
     ],
@@ -161,25 +151,21 @@ export const NOTIFICATION_TEMPLATES: Array<NotificationTemplate> = [
       {
         id: 'event',
         type: 'candle-close',
-        position: { x: 0, y: 100 },
         data: { timeframe: '1h' },
       },
       {
         id: 'drop',
         type: 'percent-change',
-        position: { x: 300, y: 100 },
         data: { percent: 2, direction: 'down' },
       },
       {
         id: 'hours',
         type: 'time-window',
-        position: { x: 600, y: 100 },
         data: { startHour: 13, endHour: 21 },
       },
       {
         id: 'os',
         type: 'os-notification',
-        position: { x: 900, y: 100 },
         data: { sound: true },
       },
     ],
@@ -255,28 +241,30 @@ export function notificationTemplateGraph(template: NotificationTemplate): {
   edges: Array<NotificationEdgeDSL>
 } {
   const stepId = (local: string) => `tpl-${template.id}-${local}`
+  const steps = template.steps.map(({ id, type, data }) => ({
+    id: stepId(id),
+    type,
+    position: { x: 0, y: 0 },
+    data,
+  }))
+  const edges = template.edges.map((edge, index) => ({
+    id: `tpl-${template.id}-e${index}`,
+    source: stepId(edge.source),
+    sourceHandle: edge.sourceHandle,
+    target: stepId(edge.target),
+  }))
+  const spots = layoutGraph(steps, edges)
   return {
-    steps: template.steps.map((step) => ({
-      id: stepId(step.id),
-      type: step.type,
-      position: step.position,
-      data: step.data,
+    steps: steps.map((step) => ({
+      ...step,
+      position: spots.get(step.id) ?? step.position,
     })),
-    edges: template.edges.map((edge, index) => ({
-      id: `tpl-${template.id}-e${index}`,
-      source: stepId(edge.source),
-      sourceHandle: edge.sourceHandle,
-      target: stepId(edge.target),
-    })),
+    edges,
   }
 }
 
 /**
  * Create the rule, bind it to a pair, and open it in the editor pre-filled.
- *
- * Same store actions the sidebar and canvas already use — `createRule`,
- * `startEditing`, then `addStep`/`addEdge` per element exactly as a drop on
- * the canvas does.
  *
  * The graph is then committed, so the rule is armed the moment it appears.
  * Leaving it as an uncommitted draft meant the rule showed up in the list with
@@ -296,12 +284,9 @@ export function applyNotificationTemplate(
     }),
   )
   store.addBinding(ruleId, TEMPLATE_PAIR, TEMPLATE_MARKET)
-  store.selectRule(ruleId)
   store.startEditing(ruleId)
-
   const { steps, edges } = notificationTemplateGraph(template)
-  for (const step of steps) store.addStep(step)
-  for (const edge of edges) store.addEdge(edge)
+  store.replaceGraph(steps, edges)
   store.commitDraft()
 
   return ruleId

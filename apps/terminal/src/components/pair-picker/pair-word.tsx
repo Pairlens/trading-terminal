@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { AskFinder } from '@/components/chrome/ask-finder'
 import { usePairGroups } from '@/components/pair-picker/use-pair-groups'
+import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
 
 export function PairWord({
   market,
@@ -25,10 +26,11 @@ export function PairWord({
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const groups = usePairGroups(market, venue, query)
+  const { name } = useInstrumentName(pair, market)
   return (
     <AskFinder
       label={t('botsPage.write.pair')}
-      word={pair}
+      word={name || t('botsPage.write.pair')}
       value={pair}
       inline
       chip={chip}

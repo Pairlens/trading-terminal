@@ -5196,14 +5196,9 @@
     "newFlow": "Neuer Flow",
     "builder": {
       "sidebar": {
-        "tabRules": "Regeln",
-        "noRules": "Noch keine Benachrichtigungsregeln",
-        "newRuleTitle": "Neue Benachrichtigungsregel",
         "rulePlaceholder": "Regelname",
         "renameRuleTitle": "Regel umbenennen",
         "rename": "Umbenennen",
-        "deleteRuleTitle": "Regel löschen",
-        "deleteRuleWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Die Benachrichtigungsregel und ihre Paar-Zuordnungen werden dauerhaft gelöscht.",
         "pairsLabel": "Paare",
         "sendTest": "Test senden",
         "testing": "Wird getestet…",
@@ -5211,49 +5206,14 @@
         "noBindings": "Noch keinem Paar zugeordnet. Die Regel löst erst aus, wenn du eins hinzufügst.",
         "testSent": "Testbenachrichtigung gesendet",
         "testFailed": "Test konnte nicht zugestellt werden",
-        "noActivity": "Noch keine Benachrichtigungen ausgelöst",
         "clearActivity": "Aktivität löschen",
-        "channelFailed": "{{channel}} fehlgeschlagen",
-        "recentLabel": "Zuletzt"
+        "channelFailed": "{{channel}} fehlgeschlagen"
       },
       "commitBar": {
-        "cycleDetected": "Zyklus erkannt",
-        "issueCount_one": "{{count}} Problem",
-        "issueCount_other": "{{count}} Probleme",
-        "moreIssues": "…und {{count}} weitere",
-        "pendingChangeCount_one": "{{count}} ausstehende Änderung",
-        "pendingChangeCount_other": "{{count}} ausstehende Änderungen",
-        "noChanges": "Keine Änderungen",
-        "review": "Prüfen",
-        "discard": "Verwerfen",
-        "commit": "Speichern",
-        "cannotSaveTitle": "Regel kann nicht gespeichert werden",
-        "cycleError": "Die Regel enthält eine zirkuläre Abhängigkeit. Entferne den Zyklus (rote Kanten), bevor du speicherst.",
         "saved": "Regel gespeichert",
         "webhookHostAllowed": "Zugriff auf {{hosts}} erlaubt: zum Senden von Webhooks neu laden",
         "webhookHostFailed": "Webhook-Host konnte nicht freigegeben werden",
         "reload": "Neu laden"
-      },
-      "diff": {
-        "title": "Änderungen prüfen ({{count}})",
-        "addedStep": "{{type}}-Schritt hinzugefügt",
-        "removedStep": "{{type}}-Schritt entfernt",
-        "modifiedStep": "{{type}}-Konfiguration geändert",
-        "addedConnection": "Verbindung hinzugefügt",
-        "removedConnection": "Verbindung entfernt"
-      },
-      "canvas": {
-        "undoTitle": "Rückgängig (Cmd+Z)",
-        "redoTitle": "Wiederholen (Cmd+Umschalt+Z)",
-        "deleteStep": "Schritt löschen",
-        "deleteConnection": "Verbindung löschen",
-        "cycleLabel": "Zyklus"
-      },
-      "palette": {
-        "addStep": "Schritt hinzufügen",
-        "categoryEvents": "Ereignisse",
-        "categoryConditions": "Bedingungen",
-        "categoryChannels": "Kanäle"
       },
       "category": {
         "event": "Ereignis",
@@ -5261,9 +5221,7 @@
         "channel": "Kanal"
       },
       "emptyState": {
-        "pickRuleHint": "Wähle links eine Regel, um sie auf der Zeichenfläche zu öffnen.",
         "untitledRule": "Unbenannte Regel",
-        "eyebrow": "Benachrichtigungen",
         "title": "Beobachte den Markt, ohne selbst hinzuschauen",
         "description": "Eine Benachrichtigung ist eine Zeile: eine Marke, die gekreuzt wird, oder eine Bewegung, die auffällt. Paar nennen, fertig. Flows sind für den Rest: Bedingungen, ausgeführte Orders, Indikator-Alarme und die Zustellwege.",
         "startBlank": "Mit einer leeren Zeichenfläche beginnen",
@@ -5272,53 +5230,23 @@
       "direction": "Richtung",
       "above": "Über",
       "below": "Unter",
-      "any": "Beliebig",
-      "buy": "Kauf",
-      "sell": "Verkauf",
       "up": "Aufwärts",
       "down": "Abwärts",
       "either": "Beide",
-      "toggleOn": "An",
-      "toggleOff": "Aus",
       "steps": {
-        "candleClose": {
-          "title": "Kerze geschlossen"
-        },
         "indicatorAlert": {
-          "title": "Indikator-Alarm",
           "indicator": "Indikator (optional)",
           "anyIndicatorPlaceholder": "Beliebiger Indikator",
           "condition": "Bedingung (optional)",
           "anyConditionPlaceholder": "Beliebige Bedingung"
         },
-        "localToast": {
-          "title": "Toast-Benachrichtigung",
-          "description": "Zeigt beim Auslösen einen Toast in der App"
-        },
-        "orderExecuted": {
-          "title": "Order ausgeführt"
-        },
         "osNotification": {
-          "title": "Systembenachrichtigung",
           "sound": "Ton"
         },
-        "percentChange": {
-          "title": "Prozentuale Änderung",
-          "percent": "Prozent"
-        },
-        "priceAlert": {
-          "title": "Preisalarm"
-        },
-        "priceCondition": {
-          "title": "Preisbedingung"
-        },
         "signalGenerated": {
-          "title": "Signal erzeugt",
-          "signalType": "Signaltyp",
-          "anyTypePlaceholder": "Beliebiger Typ"
+          "signalType": "Signaltyp"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "Chat-ID",
           "noChatLinked": "Kein Chat verknüpft",
           "linkChat": "Chat verknüpfen",
@@ -5327,12 +5255,8 @@
           "connect": "Telegram verbinden"
         },
         "timeWindow": {
-          "title": "Zeitfenster",
           "start": "Start (UTC)",
           "end": "Ende (UTC)"
-        },
-        "percentMove": {
-          "title": "Preisbewegung"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "unbekannt",
-      "priceAlert": {
-        "title": "Preisalarm: {{pair}}",
-        "body": "{{pair}} ist jetzt {{direction}} {{price}}, aktuell: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "Order ausgeführt",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "Kerze geschlossen",
         "body": "{{timeframe}}-Kerze geschlossen auf {{pair}}"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "Neue Benachrichtigung",
       "newDescription": "Wähle, was beobachtet wird und wie du davon erfährst.",
-      "kindLevel": "Preisniveau",
-      "kindLevelHint": "Sag Bescheid, wenn der Preis eine Marke kreuzt.",
-      "kindMove": "Preisbewegung",
-      "kindMoveHint": "Sag Bescheid, wenn es so stark und so schnell schwankt.",
-      "rises": "Steigt über",
-      "drops": "Fällt unter",
-      "currentPrice": "Jetzt {{price}}",
-      "percent": "Bewegt sich um",
       "within": "Innerhalb",
       "deliverLabel": "Benachrichtige mich per",
       "channelToast": "In der App",
@@ -5474,12 +5388,6 @@
       "osBlocked": "Dein System blockiert Benachrichtigungen von Pairlens.",
       "create": "Benachrichtigung erstellen",
       "created": "Benachrichtigung für {{pair}} aktiv",
-      "summaryAbove": "Meldet sich, wenn {{pair}} auf {{venue}} über {{price}} handelt.",
-      "summaryBelow": "Meldet sich, wenn {{pair}} auf {{venue}} unter {{price}} handelt.",
-      "summaryUp": "Meldet sich, wenn {{pair}} auf {{venue}} innerhalb von {{window}} um {{percent}} % oder mehr steigt.",
-      "summaryDown": "Meldet sich, wenn {{pair}} auf {{venue}} innerhalb von {{window}} um {{percent}} % oder mehr fällt.",
-      "summaryEither": "Meldet sich, wenn {{pair}} auf {{venue}} innerhalb von {{window}} um {{percent}} % in eine der beiden Richtungen schwankt.",
-      "watching": "Beobachtet",
       "addPair": "Paar hinzufügen",
       "openInBuilder": "Im Flow-Editor öffnen",
       "runsWhileOpen": "Änderungen werden sofort gespeichert. Benachrichtigungen laufen, solange Pairlens läuft.",

@@ -114,6 +114,40 @@ function saveDraft(draft: NotificationDraft | null) {
   }
 }
 
+const draftDiff = (draft: NotificationDraft | null): NotificationDiff =>
+  diffGraph(draft?.baseSnapshot ?? { steps: [], edges: [] }, {
+    steps: draft?.currentSteps ?? [],
+    edges: draft?.currentEdges ?? [],
+  })
+
+/**
+ * The graph an edited alert becomes, on the steps it already has. A channel
+ * somebody set up on the canvas (another Telegram chat, no sound) must not
+ * lose that because the price changed.
+ */
+function editedAlertGraph(
+  spec: SimpleAlertSpec,
+  before: ReadonlyArray<NotificationStepDSL>,
+) {
+  const { steps, edges } = buildSimpleAlertGraph(spec)
+  const channels = new Set(edges.map((edge) => edge.target))
+  const ids = new Map<string, string>()
+  const kept = steps.map((step) => {
+    const old = before.find((one) => one.type === step.type)
+    if (!old) return step
+    ids.set(step.id, old.id)
+    return channels.has(step.id) ? old : { ...old, data: step.data }
+  })
+  return {
+    steps: kept,
+    edges: edges.map((edge) => ({
+      ...edge,
+      source: ids.get(edge.source) ?? edge.source,
+      target: ids.get(edge.target) ?? edge.target,
+    })),
+  }
+}
+
 // ── Store ────────────────────────────────────────────────────────────
 
 type NotificationStore = {
@@ -148,8 +182,15 @@ type NotificationStore = {
     market: string
     spec: SimpleAlertSpec
   }) => string
-  /** Rewrite a simple alert's graph in place from an edited spec. */
-  updateSimpleAlert: (ruleId: string, spec: SimpleAlertSpec) => void
+  /**
+   * Rewrite a simple alert's graph in place from an edited spec, and move it
+   * to another pair or exchange when `on` says so.
+   */
+  updateSimpleAlert: (
+    ruleId: string,
+    spec: SimpleAlertSpec,
+    on?: { pair: string; market: string },
+  ) => void
   createPriceAlertRule: (input: {
     pair: string
     market: string
@@ -160,7 +201,10 @@ type NotificationStore = {
   renameRule: (id: string, name: string) => void
   toggleRule: (id: string) => void
   selectRule: (id: string | null) => void
-  duplicateRule: (id: string) => void
+  /** Show a rule: an alert as its sentence, anything else on the canvas. */
+  openRule: (id: string) => void
+  /** A copy that watches the same pairs. Returns its id. */
+  duplicateRule: (id: string) => string | null
 
   // Binding CRUD
   addBinding: (
@@ -223,7 +267,14 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     if (get().loaded) return
     const rules = loadRules()
     const bindings = loadBindings()
-    const draft = loadDraft()
+    // Only work that was not saved is worth coming back to.
+    const kept = loadDraft()
+    const draft =
+      kept &&
+      rules.some((rule) => rule.id === kept.ruleId) &&
+      countDiff(draftDiff(kept)) > 0
+        ? kept
+        : null
     set({
       rules,
       bindings,
@@ -285,7 +336,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     return ruleId
   },
 
-  updateSimpleAlert(ruleId, spec) {
+  updateSimpleAlert(ruleId, spec, on) {
     const { rules, bindings, draft } = get()
     const rule = rules.find((r) => r.id === ruleId)
     if (!rule) return
@@ -293,16 +344,36 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     // Follow the name only while it is still the generated one. Someone who
     // renamed "BTC-USDT ≥ 100,000" to "take profit" means it.
     const previous = readSimpleAlert(rule)
-    const pair = bindings.find((b) => b.ruleId === ruleId)?.pair ?? ''
+    const binding = bindings.find((b) => b.ruleId === ruleId)
+    const pair = binding?.pair ?? ''
     const isGeneratedName =
       previous !== null && rule.name === simpleAlertName(previous, pair)
 
-    const { steps, edges } = buildSimpleAlertGraph(spec)
+    if (
+      binding &&
+      on &&
+      (on.pair !== binding.pair || on.market !== binding.market)
+    ) {
+      const moved = bindings
+        // It may already watch the place it moves to.
+        .filter(
+          (b) =>
+            b.id === binding.id ||
+            b.ruleId !== ruleId ||
+            b.pair !== on.pair ||
+            b.market !== on.market,
+        )
+        .map((b) => (b.id === binding.id ? { ...b, ...on } : b))
+      set({ bindings: moved })
+      saveBindings(moved)
+    }
+
     const updated: NotificationRuleDSL = {
       ...rule,
-      name: isGeneratedName ? simpleAlertName(spec, pair) : rule.name,
-      steps,
-      edges,
+      ...editedAlertGraph(spec, rule.steps),
+      name: isGeneratedName
+        ? simpleAlertName(spec, on?.pair ?? pair)
+        : rule.name,
       cooldown: simpleAlertCooldownSeconds(spec),
       updatedAt: Date.now(),
     }
@@ -392,10 +463,21 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
     set({ activeRuleId: id })
   },
 
+  openRule(id: string) {
+    const { rules, draft, advancedRuleIds, startEditing } = get()
+    const rule = rules.find((r) => r.id === id)
+    if (!rule) return
+    if (readSimpleAlert(rule) && !advancedRuleIds.includes(id)) {
+      set({ activeRuleId: id, draft: null })
+      saveDraft(null)
+    } else if (draft?.ruleId === id) set({ activeRuleId: id })
+    else startEditing(id)
+  },
+
   duplicateRule(id: string) {
-    const { rules } = get()
+    const { rules, bindings } = get()
     const source = rules.find((r) => r.id === id)
-    if (!source) return
+    if (!source) return null
 
     const now = Date.now()
     const newId = crypto.randomUUID()
@@ -412,18 +494,37 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       source: stepIdMap.get(e.source) ?? e.source,
       target: stepIdMap.get(e.target) ?? e.target,
     }))
+    // An alert named after what it waits for keeps doing that: the copy is
+    // there to be changed, and its name changes with it.
+    const watched = bindings.filter((b) => b.ruleId === id)
+    const spec = readSimpleAlert(source)
+    const generated =
+      spec !== null &&
+      source.name === simpleAlertName(spec, watched.at(0)?.pair ?? '')
     const clone: NotificationRuleDSL = {
-      version: 1,
+      // The cooldown and the switch are part of what it is.
+      ...source,
       id: newId,
-      name: `${source.name} (copy)`,
+      name: generated ? source.name : `${source.name} (copy)`,
       steps: clonedSteps,
       edges: clonedEdges,
       createdAt: now,
       updatedAt: now,
     }
-    const next = [...rules, clone]
-    set({ rules: next })
-    saveRules(next)
+    const nextRules = [...rules, clone]
+    const nextBindings = [
+      ...bindings,
+      ...watched.map((b) => ({
+        ...b,
+        id: crypto.randomUUID(),
+        ruleId: newId,
+        createdAt: now,
+      })),
+    ]
+    set({ rules: nextRules, bindings: nextBindings })
+    saveRules(nextRules)
+    saveBindings(nextBindings)
+    return newId
   },
 
   // ── Binding CRUD ────────────────────────────────────────────────────
@@ -645,11 +746,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   },
 
   getPendingDiff(): NotificationDiff {
-    const { draft } = get()
-    return diffGraph(draft?.baseSnapshot ?? { steps: [], edges: [] }, {
-      steps: draft?.currentSteps ?? [],
-      edges: draft?.currentEdges ?? [],
-    })
+    return draftDiff(get().draft)
   },
 }))
 

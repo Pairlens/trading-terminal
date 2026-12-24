@@ -5196,14 +5196,9 @@
     "newFlow": "Luồng mới",
     "builder": {
       "sidebar": {
-        "tabRules": "Quy tắc",
-        "noRules": "Chưa có quy tắc thông báo nào",
-        "newRuleTitle": "Quy tắc thông báo mới",
         "rulePlaceholder": "Tên quy tắc",
         "renameRuleTitle": "Đổi tên quy tắc",
         "rename": "Đổi tên",
-        "deleteRuleTitle": "Xóa quy tắc",
-        "deleteRuleWarning": "Không thể hoàn tác hành động này. Quy tắc thông báo và các liên kết cặp giao dịch của nó sẽ bị xóa vĩnh viễn.",
         "pairsLabel": "Cặp giao dịch",
         "sendTest": "Gửi thử",
         "testing": "Đang thử…",
@@ -5211,49 +5206,14 @@
         "noBindings": "Chưa liên kết với cặp giao dịch nào. Quy tắc sẽ không kích hoạt cho đến khi bạn thêm một cặp.",
         "testSent": "Đã gửi thông báo thử nghiệm",
         "testFailed": "Không gửi được thử nghiệm",
-        "noActivity": "Chưa có thông báo nào được kích hoạt",
         "clearActivity": "Xóa hoạt động",
-        "channelFailed": "{{channel}} thất bại",
-        "recentLabel": "Gần đây"
+        "channelFailed": "{{channel}} thất bại"
       },
       "commitBar": {
-        "cycleDetected": "Đã phát hiện vòng lặp",
-        "issueCount_one": "{{count}} vấn đề",
-        "issueCount_other": "{{count}} vấn đề",
-        "moreIssues": "…và {{count}} vấn đề khác",
-        "pendingChangeCount_one": "{{count}} thay đổi đang chờ",
-        "pendingChangeCount_other": "{{count}} thay đổi đang chờ",
-        "noChanges": "Không có thay đổi",
-        "review": "Xem lại",
-        "discard": "Hủy bỏ",
-        "commit": "Lưu",
-        "cannotSaveTitle": "Không thể lưu quy tắc",
-        "cycleError": "Quy tắc này chứa một phụ thuộc vòng tròn. Hãy loại bỏ vòng lặp (các cạnh màu đỏ) trước khi lưu.",
         "saved": "Đã lưu quy tắc",
         "webhookHostAllowed": "Đã cho phép truy cập {{hosts}}: tải lại để bắt đầu gửi webhook",
         "webhookHostFailed": "Không thể cho phép máy chủ webhook",
         "reload": "Tải lại"
-      },
-      "diff": {
-        "title": "Xem lại thay đổi ({{count}})",
-        "addedStep": "Đã thêm bước {{type}}",
-        "removedStep": "Đã xóa bước {{type}}",
-        "modifiedStep": "Đã sửa cấu hình {{type}}",
-        "addedConnection": "Đã thêm kết nối",
-        "removedConnection": "Đã xóa kết nối"
-      },
-      "canvas": {
-        "undoTitle": "Hoàn tác (Cmd+Z)",
-        "redoTitle": "Làm lại (Cmd+Shift+Z)",
-        "deleteStep": "Xóa bước",
-        "deleteConnection": "Xóa kết nối",
-        "cycleLabel": "vòng lặp"
-      },
-      "palette": {
-        "addStep": "Thêm bước",
-        "categoryEvents": "Sự kiện",
-        "categoryConditions": "Điều kiện",
-        "categoryChannels": "Kênh"
       },
       "category": {
         "event": "Sự kiện",
@@ -5261,9 +5221,7 @@
         "channel": "Kênh"
       },
       "emptyState": {
-        "pickRuleHint": "Chọn một quy tắc bên trái để mở nó trên khung vẽ.",
         "untitledRule": "Quy tắc chưa đặt tên",
-        "eyebrow": "Thông báo",
         "title": "Theo dõi thị trường để bạn không phải làm điều đó",
         "description": "Một cảnh báo gói gọn trong một dòng: một mốc để vượt qua, hoặc một biến động đáng chú ý. Chọn cặp là nó đã sẵn sàng. Luồng dành cho phần còn lại: điều kiện, lệnh khớp, cảnh báo chỉ báo và nơi chúng được gửi tới.",
         "startBlank": "Bắt đầu từ khung vẽ trống",
@@ -5272,53 +5230,23 @@
       "direction": "Hướng",
       "above": "Trên",
       "below": "Dưới",
-      "any": "Bất kỳ",
-      "buy": "Mua",
-      "sell": "Bán",
       "up": "Tăng",
       "down": "Giảm",
       "either": "Cả hai",
-      "toggleOn": "Bật",
-      "toggleOff": "Tắt",
       "steps": {
-        "candleClose": {
-          "title": "Nến đóng"
-        },
         "indicatorAlert": {
-          "title": "Cảnh báo chỉ báo",
           "indicator": "Chỉ báo (tùy chọn)",
           "anyIndicatorPlaceholder": "Bất kỳ chỉ báo nào",
           "condition": "Điều kiện (tùy chọn)",
           "anyConditionPlaceholder": "Bất kỳ điều kiện nào"
         },
-        "localToast": {
-          "title": "Thông báo Toast",
-          "description": "Hiển thị toast trong ứng dụng khi kích hoạt"
-        },
-        "orderExecuted": {
-          "title": "Lệnh khớp"
-        },
         "osNotification": {
-          "title": "Thông báo hệ thống",
           "sound": "Âm thanh"
         },
-        "percentChange": {
-          "title": "Thay đổi phần trăm",
-          "percent": "Phần trăm"
-        },
-        "priceAlert": {
-          "title": "Cảnh báo giá"
-        },
-        "priceCondition": {
-          "title": "Điều kiện giá"
-        },
         "signalGenerated": {
-          "title": "Tín hiệu được tạo",
-          "signalType": "Loại tín hiệu",
-          "anyTypePlaceholder": "Bất kỳ loại nào"
+          "signalType": "Loại tín hiệu"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "ID trò chuyện",
           "noChatLinked": "Chưa liên kết cuộc trò chuyện",
           "linkChat": "Liên kết cuộc trò chuyện",
@@ -5327,12 +5255,8 @@
           "connect": "Kết nối Telegram"
         },
         "timeWindow": {
-          "title": "Khung thời gian",
           "start": "Bắt đầu (UTC)",
           "end": "Kết thúc (UTC)"
-        },
-        "percentMove": {
-          "title": "Biến động giá"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "không rõ",
-      "priceAlert": {
-        "title": "Cảnh báo giá: {{pair}}",
-        "body": "{{pair}} hiện đang ở mức {{direction}} {{price}}, hiện tại: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "Lệnh khớp",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "Nến đóng",
         "body": "Nến {{timeframe}} đã đóng trên {{pair}}"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "Cảnh báo mới",
       "newDescription": "Chọn thứ cần theo dõi và cách bạn muốn được báo.",
-      "kindLevel": "Mức giá",
-      "kindLevelHint": "Báo cho tôi khi giá vượt một mốc.",
-      "kindMove": "Biến động giá",
-      "kindMoveHint": "Báo cho tôi khi giá dịch chuyển mạnh và nhanh như vậy.",
-      "rises": "Vượt lên trên",
-      "drops": "Rơi xuống dưới",
-      "currentPrice": "Hiện tại {{price}}",
-      "percent": "Biến động",
       "within": "Trong",
       "deliverLabel": "Báo cho tôi bằng",
       "channelToast": "Trong ứng dụng",
@@ -5474,12 +5388,6 @@
       "osBlocked": "Hệ thống của bạn đang chặn thông báo từ Pairlens.",
       "create": "Tạo cảnh báo",
       "created": "Đã bật cảnh báo cho {{pair}}",
-      "summaryAbove": "Báo cho bạn khi {{pair}} giao dịch trên {{price}} tại {{venue}}.",
-      "summaryBelow": "Báo cho bạn khi {{pair}} giao dịch dưới {{price}} tại {{venue}}.",
-      "summaryUp": "Báo cho bạn khi {{pair}} tăng {{percent}}% trở lên trong {{window}} tại {{venue}}.",
-      "summaryDown": "Báo cho bạn khi {{pair}} giảm {{percent}}% trở lên trong {{window}} tại {{venue}}.",
-      "summaryEither": "Báo cho bạn khi {{pair}} biến động {{percent}}% theo bất kỳ chiều nào trong {{window}} tại {{venue}}.",
-      "watching": "Đang theo dõi",
       "addPair": "Thêm cặp",
       "openInBuilder": "Mở trong trình dựng luồng",
       "runsWhileOpen": "Thay đổi được lưu ngay. Cảnh báo chạy khi Pairlens đang mở.",

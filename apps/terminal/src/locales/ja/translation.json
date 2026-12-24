@@ -5196,14 +5196,9 @@
     "newFlow": "新しいフロー",
     "builder": {
       "sidebar": {
-        "tabRules": "ルール",
-        "noRules": "通知ルールはまだありません",
-        "newRuleTitle": "新しい通知ルール",
         "rulePlaceholder": "ルール名",
         "renameRuleTitle": "ルール名を変更",
         "rename": "名前を変更",
-        "deleteRuleTitle": "ルールを削除",
-        "deleteRuleWarning": "この操作は取り消せません。この通知ルールとそのペアの紐付けは完全に削除されます。",
         "pairsLabel": "ペア",
         "sendTest": "テスト送信",
         "testing": "テスト中…",
@@ -5211,49 +5206,14 @@
         "noBindings": "まだどのペアにも紐付けられていません。ペアを追加するまでルールは発火しません。",
         "testSent": "テスト通知を送信しました",
         "testFailed": "テストを配信できませんでした",
-        "noActivity": "まだ通知は発火していません",
         "clearActivity": "アクティビティを消去",
-        "channelFailed": "{{channel}}が失敗しました",
-        "recentLabel": "最近"
+        "channelFailed": "{{channel}}が失敗しました"
       },
       "commitBar": {
-        "cycleDetected": "循環を検出",
-        "issueCount_one": "{{count}}件の問題",
-        "issueCount_other": "{{count}}件の問題",
-        "moreIssues": "…他{{count}}件",
-        "pendingChangeCount_one": "未保存の変更{{count}}件",
-        "pendingChangeCount_other": "未保存の変更{{count}}件",
-        "noChanges": "変更なし",
-        "review": "確認",
-        "discard": "破棄",
-        "commit": "保存",
-        "cannotSaveTitle": "ルールを保存できません",
-        "cycleError": "このルールには循環依存があります。保存する前に循環（赤いエッジ）を取り除いてください。",
         "saved": "ルールを保存しました",
         "webhookHostAllowed": "{{hosts}} へのアクセスを許可しました。再読み込みするとWebhookの送信を開始します",
         "webhookHostFailed": "Webhookのホストを許可できませんでした",
         "reload": "再読み込み"
-      },
-      "diff": {
-        "title": "変更内容の確認（{{count}}件）",
-        "addedStep": "{{type}}ステップを追加",
-        "removedStep": "{{type}}ステップを削除",
-        "modifiedStep": "{{type}}の設定を変更",
-        "addedConnection": "接続を追加",
-        "removedConnection": "接続を削除"
-      },
-      "canvas": {
-        "undoTitle": "元に戻す（Cmd+Z）",
-        "redoTitle": "やり直す（Cmd+Shift+Z）",
-        "deleteStep": "ステップを削除",
-        "deleteConnection": "接続を削除",
-        "cycleLabel": "循環"
-      },
-      "palette": {
-        "addStep": "ステップを追加",
-        "categoryEvents": "イベント",
-        "categoryConditions": "条件",
-        "categoryChannels": "チャンネル"
       },
       "category": {
         "event": "イベント",
@@ -5261,9 +5221,7 @@
         "channel": "チャンネル"
       },
       "emptyState": {
-        "pickRuleHint": "左のリストからルールを選ぶとキャンバスに開きます。",
         "untitledRule": "無題のルール",
-        "eyebrow": "通知",
         "title": "マーケットの監視はPairlensにおまかせ",
         "description": "アラートは一行で済みます。超えるべき水準か、見逃せない値動きか。ペアを指定すればすぐ有効です。フローはそれ以外のため: 条件、約定、インジケーターのアラート、そして届け先。",
         "startBlank": "空のキャンバスから始める",
@@ -5272,53 +5230,23 @@
       "direction": "方向",
       "above": "以上",
       "below": "以下",
-      "any": "指定なし",
-      "buy": "買い",
-      "sell": "売り",
       "up": "上昇",
       "down": "下落",
       "either": "どちらでも",
-      "toggleOn": "オン",
-      "toggleOff": "オフ",
       "steps": {
-        "candleClose": {
-          "title": "ローソク足確定"
-        },
         "indicatorAlert": {
-          "title": "インジケーターアラート",
           "indicator": "インジケーター (任意)",
           "anyIndicatorPlaceholder": "インジケーター指定なし",
           "condition": "条件 (任意)",
           "anyConditionPlaceholder": "条件指定なし"
         },
-        "localToast": {
-          "title": "トースト通知",
-          "description": "発火時にアプリ内トーストを表示します"
-        },
-        "orderExecuted": {
-          "title": "注文約定"
-        },
         "osNotification": {
-          "title": "システム通知",
           "sound": "サウンド"
         },
-        "percentChange": {
-          "title": "変化率",
-          "percent": "パーセント"
-        },
-        "priceAlert": {
-          "title": "価格アラート"
-        },
-        "priceCondition": {
-          "title": "価格条件"
-        },
         "signalGenerated": {
-          "title": "シグナル発生",
-          "signalType": "シグナルタイプ",
-          "anyTypePlaceholder": "任意のタイプ"
+          "signalType": "シグナルタイプ"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "チャットID",
           "noChatLinked": "チャット未連携",
           "linkChat": "チャットを連携",
@@ -5327,12 +5255,8 @@
           "connect": "Telegramを接続"
         },
         "timeWindow": {
-          "title": "時間帯",
           "start": "開始（UTC）",
           "end": "終了（UTC）"
-        },
-        "percentMove": {
-          "title": "価格の変動"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "不明",
-      "priceAlert": {
-        "title": "価格アラート: {{pair}}",
-        "body": "{{pair}}が{{price}}{{direction}}になりました、現在値: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "注文約定",
         "body": "{{side}} {{pair}}：{{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "ローソク足確定",
         "body": "{{pair}}で{{timeframe}}足が確定"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "新しいアラート",
       "newDescription": "何を見張るか、どう知らせるかを選んでください。",
-      "kindLevel": "価格ライン",
-      "kindLevelHint": "価格が指定した数値を超えたら知らせます。",
-      "kindMove": "価格の変動",
-      "kindMoveHint": "この幅を、この速さで動いたら知らせます。",
-      "rises": "上抜け",
-      "drops": "下抜け",
-      "currentPrice": "現在 {{price}}",
-      "percent": "変動幅",
       "within": "期間",
       "deliverLabel": "通知方法",
       "channelToast": "アプリ内",
@@ -5474,12 +5388,6 @@
       "osBlocked": "システムが Pairlens の通知をブロックしています。",
       "create": "アラートを作成",
       "created": "{{pair}} のアラートを有効にしました",
-      "summaryAbove": "{{venue}} の {{pair}} が {{price}} を上回ったら通知します。",
-      "summaryBelow": "{{venue}} の {{pair}} が {{price}} を下回ったら通知します。",
-      "summaryUp": "{{venue}} の {{pair}} が {{window}} 以内に {{percent}}% 以上上昇したら通知します。",
-      "summaryDown": "{{venue}} の {{pair}} が {{window}} 以内に {{percent}}% 以上下落したら通知します。",
-      "summaryEither": "{{venue}} の {{pair}} が {{window}} 以内に上下どちらかへ {{percent}}% 動いたら通知します。",
-      "watching": "監視中",
       "addPair": "ペアを追加",
       "openInBuilder": "フロービルダーで開く",
       "runsWhileOpen": "変更はその場で保存されます。アラートは Pairlens の起動中に判定されます。",

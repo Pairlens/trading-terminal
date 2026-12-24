@@ -5196,14 +5196,9 @@
     "newFlow": "Alur baru",
     "builder": {
       "sidebar": {
-        "tabRules": "Aturan",
-        "noRules": "Belum ada aturan notifikasi",
-        "newRuleTitle": "Aturan Notifikasi Baru",
         "rulePlaceholder": "Nama aturan",
         "renameRuleTitle": "Ganti Nama Aturan",
         "rename": "Ganti nama",
-        "deleteRuleTitle": "Hapus Aturan",
-        "deleteRuleWarning": "Tindakan ini tidak bisa dibatalkan. Aturan notifikasi dan pengikatan pairnya akan dihapus secara permanen.",
         "pairsLabel": "Pair",
         "sendTest": "Kirim tes",
         "testing": "Menguji…",
@@ -5211,49 +5206,14 @@
         "noBindings": "Belum terikat ke pair mana pun. Aturan tidak akan aktif sampai Anda menambahkan satu.",
         "testSent": "Notifikasi tes terkirim",
         "testFailed": "Tes tidak terkirim",
-        "noActivity": "Belum ada notifikasi yang terpicu",
         "clearActivity": "Hapus aktivitas",
-        "channelFailed": "{{channel}} gagal",
-        "recentLabel": "Terbaru"
+        "channelFailed": "{{channel}} gagal"
       },
       "commitBar": {
-        "cycleDetected": "Siklus terdeteksi",
-        "issueCount_one": "{{count}} masalah",
-        "issueCount_other": "{{count}} masalah",
-        "moreIssues": "…dan {{count}} lainnya",
-        "pendingChangeCount_one": "{{count}} perubahan tertunda",
-        "pendingChangeCount_other": "{{count}} perubahan tertunda",
-        "noChanges": "Tidak ada perubahan",
-        "review": "Tinjau",
-        "discard": "Abaikan",
-        "commit": "Simpan",
-        "cannotSaveTitle": "Aturan tidak dapat disimpan",
-        "cycleError": "Aturan ini mengandung dependensi melingkar. Hapus siklusnya (garis merah) sebelum menyimpan.",
         "saved": "Aturan disimpan",
         "webhookHostAllowed": "Akses ke {{hosts}} diizinkan: muat ulang untuk mulai mengirim webhook",
         "webhookHostFailed": "Tidak dapat mengizinkan host webhook",
         "reload": "Muat ulang"
-      },
-      "diff": {
-        "title": "Tinjau Perubahan ({{count}})",
-        "addedStep": "Langkah {{type}} ditambahkan",
-        "removedStep": "Langkah {{type}} dihapus",
-        "modifiedStep": "Konfigurasi {{type}} diubah",
-        "addedConnection": "Koneksi ditambahkan",
-        "removedConnection": "Koneksi dihapus"
-      },
-      "canvas": {
-        "undoTitle": "Urungkan (Cmd+Z)",
-        "redoTitle": "Ulangi (Cmd+Shift+Z)",
-        "deleteStep": "Hapus langkah",
-        "deleteConnection": "Hapus koneksi",
-        "cycleLabel": "siklus"
-      },
-      "palette": {
-        "addStep": "Tambah Langkah",
-        "categoryEvents": "Peristiwa",
-        "categoryConditions": "Kondisi",
-        "categoryChannels": "Saluran"
       },
       "category": {
         "event": "Peristiwa",
@@ -5261,9 +5221,7 @@
         "channel": "Saluran"
       },
       "emptyState": {
-        "pickRuleHint": "Pilih aturan di sebelah kiri untuk membukanya di kanvas.",
         "untitledRule": "Aturan tanpa judul",
-        "eyebrow": "Notifikasi",
         "title": "Pantau market agar Anda tidak perlu melakukannya sendiri",
         "description": "Satu peringatan cukup satu baris: level yang dilewati, atau pergerakan yang layak diperhatikan. Sebut pasangannya dan langsung aktif. Alur untuk sisanya: kondisi, order terisi, peringatan indikator, dan ke mana dikirimnya.",
         "startBlank": "Mulai dari kanvas kosong",
@@ -5272,53 +5230,23 @@
       "direction": "Arah",
       "above": "Di atas",
       "below": "Di bawah",
-      "any": "Apa saja",
-      "buy": "Beli",
-      "sell": "Jual",
       "up": "Naik",
       "down": "Turun",
       "either": "Keduanya",
-      "toggleOn": "Aktif",
-      "toggleOff": "Nonaktif",
       "steps": {
-        "candleClose": {
-          "title": "Penutupan Candle"
-        },
         "indicatorAlert": {
-          "title": "Peringatan Indikator",
           "indicator": "Indikator (opsional)",
           "anyIndicatorPlaceholder": "Indikator apa saja",
           "condition": "Kondisi (opsional)",
           "anyConditionPlaceholder": "Kondisi apa saja"
         },
-        "localToast": {
-          "title": "Notifikasi Toast",
-          "description": "Menampilkan toast di dalam app saat terpicu"
-        },
-        "orderExecuted": {
-          "title": "Order Tereksekusi"
-        },
         "osNotification": {
-          "title": "Notifikasi Sistem",
           "sound": "Suara"
         },
-        "percentChange": {
-          "title": "Perubahan Persentase",
-          "percent": "Persentase"
-        },
-        "priceAlert": {
-          "title": "Alert Harga"
-        },
-        "priceCondition": {
-          "title": "Kondisi Harga"
-        },
         "signalGenerated": {
-          "title": "Sinyal Terbentuk",
-          "signalType": "Tipe Sinyal",
-          "anyTypePlaceholder": "Tipe apa saja"
+          "signalType": "Tipe Sinyal"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "ID obrolan",
           "noChatLinked": "Belum ada obrolan tertaut",
           "linkChat": "Tautkan obrolan",
@@ -5327,12 +5255,8 @@
           "connect": "Hubungkan Telegram"
         },
         "timeWindow": {
-          "title": "Jendela Waktu",
           "start": "Mulai (UTC)",
           "end": "Selesai (UTC)"
-        },
-        "percentMove": {
-          "title": "Pergerakan Harga"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "tidak diketahui",
-      "priceAlert": {
-        "title": "Alert Harga: {{pair}}",
-        "body": "{{pair}} sekarang {{direction}} {{price}}, saat ini: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "Order Tereksekusi",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "Penutupan Candle",
         "body": "Candle {{timeframe}} ditutup pada {{pair}}"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "Peringatan baru",
       "newDescription": "Pilih apa yang dipantau dan bagaimana Anda ingin diberi tahu.",
-      "kindLevel": "Level harga",
-      "kindLevelHint": "Beri tahu saya saat harga melewati suatu angka.",
-      "kindMove": "Pergerakan harga",
-      "kindMoveHint": "Beri tahu saya saat bergerak sebanyak ini, secepat ini.",
-      "rises": "Naik di atas",
-      "drops": "Turun di bawah",
-      "currentPrice": "Kini {{price}}",
-      "percent": "Bergerak",
       "within": "Dalam",
       "deliverLabel": "Beri tahu lewat",
       "channelToast": "Dalam aplikasi",
@@ -5474,12 +5388,6 @@
       "osBlocked": "Sistem Anda memblokir notifikasi dari Pairlens.",
       "create": "Buat peringatan",
       "created": "Peringatan aktif di {{pair}}",
-      "summaryAbove": "Memberi tahu saat {{pair}} diperdagangkan di atas {{price}} di {{venue}}.",
-      "summaryBelow": "Memberi tahu saat {{pair}} diperdagangkan di bawah {{price}} di {{venue}}.",
-      "summaryUp": "Memberi tahu saat {{pair}} naik {{percent}}% atau lebih dalam {{window}} di {{venue}}.",
-      "summaryDown": "Memberi tahu saat {{pair}} turun {{percent}}% atau lebih dalam {{window}} di {{venue}}.",
-      "summaryEither": "Memberi tahu saat {{pair}} bergerak {{percent}}% ke arah mana pun dalam {{window}} di {{venue}}.",
-      "watching": "Memantau",
       "addPair": "Tambah pasangan",
       "openInBuilder": "Buka di editor alur",
       "runsWhileOpen": "Perubahan tersimpan otomatis. Peringatan dievaluasi selama Pairlens berjalan.",

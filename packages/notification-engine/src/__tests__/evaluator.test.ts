@@ -45,6 +45,44 @@ function makeBinding(
   }
 }
 
+describe('a time window', () => {
+  const at = (hour: number) => Date.UTC(2026, 5, 1, hour, 30)
+  const rule = makeRule({
+    steps: [
+      { id: 'e', type: 'candle-close', position: { x: 0, y: 0 }, data: {} },
+      {
+        id: 'w',
+        type: 'time-window',
+        position: { x: 0, y: 0 },
+        data: { startHour: 22, endHour: 6 },
+      },
+      { id: 'c', type: 'local-toast', position: { x: 0, y: 0 }, data: {} },
+    ],
+    edges: [
+      { id: '1', source: 'e', target: 'w' },
+      { id: '2', source: 'w', sourceHandle: 'pass', target: 'c' },
+    ],
+  })
+  const payload: NotificationEventPayload = {
+    eventType: 'candle-close',
+    timestamp: 0,
+    pair: 'BTC-USDT',
+    market: 'okx',
+    data: { timeframe: '1h' },
+  }
+
+  // A replay asks about candles of last week, not about now.
+  test.each([
+    [23, true],
+    [3, true],
+    [6, false],
+    [12, false],
+  ])('at %i:30 UTC of the moment asked about', (hour, fires) => {
+    const { shouldFire } = evaluateRule(rule, makeBinding(), payload, at(hour))
+    expect(shouldFire).toBe(fires)
+  })
+})
+
 describe('evaluateRule', () => {
   test('returns no-fire for disabled binding', () => {
     const rule = makeRule()

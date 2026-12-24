@@ -5196,14 +5196,9 @@
     "newFlow": "โฟลว์ใหม่",
     "builder": {
       "sidebar": {
-        "tabRules": "กฎ",
-        "noRules": "ยังไม่มีกฎการแจ้งเตือน",
-        "newRuleTitle": "กฎการแจ้งเตือนใหม่",
         "rulePlaceholder": "ชื่อกฎ",
         "renameRuleTitle": "เปลี่ยนชื่อกฎ",
         "rename": "เปลี่ยนชื่อ",
-        "deleteRuleTitle": "ลบกฎ",
-        "deleteRuleWarning": "การกระทำนี้ย้อนกลับไม่ได้ กฎการแจ้งเตือนและการผูกคู่เทรดของกฎนี้จะถูกลบอย่างถาวร",
         "pairsLabel": "คู่เทรด",
         "sendTest": "ส่งทดสอบ",
         "testing": "กำลังทดสอบ…",
@@ -5211,49 +5206,14 @@
         "noBindings": "ยังไม่ได้ผูกกับคู่เทรดใด กฎจะยังไม่ทำงานจนกว่าจะเพิ่มคู่เทรด",
         "testSent": "ส่งการแจ้งเตือนทดสอบแล้ว",
         "testFailed": "ส่งการทดสอบไม่สำเร็จ",
-        "noActivity": "ยังไม่มีการแจ้งเตือนเกิดขึ้น",
         "clearActivity": "ล้างกิจกรรม",
-        "channelFailed": "{{channel}} ล้มเหลว",
-        "recentLabel": "ล่าสุด"
+        "channelFailed": "{{channel}} ล้มเหลว"
       },
       "commitBar": {
-        "cycleDetected": "ตรวจพบการวนซ้ำ",
-        "issueCount_one": "{{count}} ปัญหา",
-        "issueCount_other": "{{count}} ปัญหา",
-        "moreIssues": "…และอีก {{count}} รายการ",
-        "pendingChangeCount_one": "{{count}} การเปลี่ยนแปลงที่รอดำเนินการ",
-        "pendingChangeCount_other": "{{count}} การเปลี่ยนแปลงที่รอดำเนินการ",
-        "noChanges": "ไม่มีการเปลี่ยนแปลง",
-        "review": "ตรวจสอบ",
-        "discard": "ละทิ้ง",
-        "commit": "บันทึก",
-        "cannotSaveTitle": "บันทึกกฎไม่ได้",
-        "cycleError": "กฎนี้มีการพึ่งพาแบบวนซ้ำ กรุณาลบวงจร (เส้นสีแดง) ก่อนบันทึก",
         "saved": "บันทึกกฎแล้ว",
         "webhookHostAllowed": "อนุญาตการเข้าถึง {{hosts}} แล้ว: โหลดใหม่เพื่อเริ่มส่ง webhook",
         "webhookHostFailed": "ไม่สามารถอนุญาตโฮสต์ของ webhook ได้",
         "reload": "โหลดใหม่"
-      },
-      "diff": {
-        "title": "ตรวจสอบการเปลี่ยนแปลง ({{count}})",
-        "addedStep": "เพิ่มขั้นตอน {{type}}",
-        "removedStep": "ลบขั้นตอน {{type}}",
-        "modifiedStep": "แก้ไขการตั้งค่า {{type}}",
-        "addedConnection": "เพิ่มการเชื่อมต่อ",
-        "removedConnection": "ลบการเชื่อมต่อ"
-      },
-      "canvas": {
-        "undoTitle": "เลิกทำ (Cmd+Z)",
-        "redoTitle": "ทำซ้ำ (Cmd+Shift+Z)",
-        "deleteStep": "ลบขั้นตอน",
-        "deleteConnection": "ลบการเชื่อมต่อ",
-        "cycleLabel": "วงจร"
-      },
-      "palette": {
-        "addStep": "เพิ่มขั้นตอน",
-        "categoryEvents": "เหตุการณ์",
-        "categoryConditions": "เงื่อนไข",
-        "categoryChannels": "ช่องทาง"
       },
       "category": {
         "event": "เหตุการณ์",
@@ -5261,9 +5221,7 @@
         "channel": "ช่องทาง"
       },
       "emptyState": {
-        "pickRuleHint": "เลือกกฎทางซ้ายเพื่อเปิดบนแคนวาส",
         "untitledRule": "กฎที่ยังไม่มีชื่อ",
-        "eyebrow": "การแจ้งเตือน",
         "title": "ให้ Pairlens จับตาตลาดแทนคุณ",
         "description": "การแจ้งเตือนหนึ่งอันคือหนึ่งบรรทัด: ระดับที่ต้องข้าม หรือการเคลื่อนไหวที่ควรรู้ เลือกคู่เทรดแล้วก็พร้อมทำงาน ส่วนโฟลว์ไว้สำหรับที่เหลือ: เงื่อนไข ออเดอร์ที่จับคู่แล้ว การแจ้งเตือนจากอินดิเคเตอร์ และช่องทางที่ส่งถึงคุณ",
         "startBlank": "เริ่มจากแคนวาสเปล่า",
@@ -5272,53 +5230,23 @@
       "direction": "ทิศทาง",
       "above": "สูงกว่า",
       "below": "ต่ำกว่า",
-      "any": "ใดก็ได้",
-      "buy": "ซื้อ",
-      "sell": "ขาย",
       "up": "ขึ้น",
       "down": "ลง",
       "either": "ทั้งสองทาง",
-      "toggleOn": "เปิด",
-      "toggleOff": "ปิด",
       "steps": {
-        "candleClose": {
-          "title": "แท่งเทียนปิด"
-        },
         "indicatorAlert": {
-          "title": "การแจ้งเตือนอินดิเคเตอร์",
           "indicator": "อินดิเคเตอร์ (ไม่บังคับ)",
           "anyIndicatorPlaceholder": "อินดิเคเตอร์ใดก็ได้",
           "condition": "เงื่อนไข (ไม่บังคับ)",
           "anyConditionPlaceholder": "เงื่อนไขใดก็ได้"
         },
-        "localToast": {
-          "title": "การแจ้งเตือนแบบทูสต์",
-          "description": "แสดงทูสต์ในแอปเมื่อทำงาน"
-        },
-        "orderExecuted": {
-          "title": "ออเดอร์ถูกดำเนินการ"
-        },
         "osNotification": {
-          "title": "การแจ้งเตือนของระบบ",
           "sound": "เสียง"
         },
-        "percentChange": {
-          "title": "การเปลี่ยนแปลงเปอร์เซ็นต์",
-          "percent": "เปอร์เซ็นต์"
-        },
-        "priceAlert": {
-          "title": "การแจ้งเตือนราคา"
-        },
-        "priceCondition": {
-          "title": "เงื่อนไขราคา"
-        },
         "signalGenerated": {
-          "title": "เกิดสัญญาณ",
-          "signalType": "ประเภทสัญญาณ",
-          "anyTypePlaceholder": "ประเภทใดก็ได้"
+          "signalType": "ประเภทสัญญาณ"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "ID แชท",
           "noChatLinked": "ยังไม่ได้เชื่อมแชท",
           "linkChat": "เชื่อมแชท",
@@ -5327,12 +5255,8 @@
           "connect": "เชื่อมต่อ Telegram"
         },
         "timeWindow": {
-          "title": "ช่วงเวลา",
           "start": "เริ่ม (UTC)",
           "end": "สิ้นสุด (UTC)"
-        },
-        "percentMove": {
-          "title": "การเคลื่อนไหวของราคา"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "ไม่ทราบ",
-      "priceAlert": {
-        "title": "แจ้งเตือนราคา: {{pair}}",
-        "body": "{{pair}} ตอนนี้ {{direction}} {{price}} ปัจจุบัน: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "ออเดอร์ดำเนินการแล้ว",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "แท่งเทียนปิด",
         "body": "แท่งเทียน {{timeframe}} ปิดบน {{pair}}"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "การแจ้งเตือนใหม่",
       "newDescription": "เลือกสิ่งที่จะเฝ้าดู และวิธีที่อยากให้แจ้ง",
-      "kindLevel": "ระดับราคา",
-      "kindLevelHint": "บอกฉันเมื่อราคาข้ามตัวเลขที่กำหนด",
-      "kindMove": "การเคลื่อนไหวของราคา",
-      "kindMoveHint": "บอกฉันเมื่อราคาขยับแรงและเร็วขนาดนี้",
-      "rises": "ขึ้นเหนือ",
-      "drops": "ลงต่ำกว่า",
-      "currentPrice": "ตอนนี้ {{price}}",
-      "percent": "ขยับ",
       "within": "ภายใน",
       "deliverLabel": "แจ้งฉันทาง",
       "channelToast": "ในแอป",
@@ -5474,12 +5388,6 @@
       "osBlocked": "ระบบของคุณกำลังบล็อกการแจ้งเตือนจาก Pairlens",
       "create": "สร้างการแจ้งเตือน",
       "created": "เปิดการแจ้งเตือนสำหรับ {{pair}} แล้ว",
-      "summaryAbove": "แจ้งคุณเมื่อ {{pair}} ซื้อขายเหนือ {{price}} บน {{venue}}",
-      "summaryBelow": "แจ้งคุณเมื่อ {{pair}} ซื้อขายต่ำกว่า {{price}} บน {{venue}}",
-      "summaryUp": "แจ้งคุณเมื่อ {{pair}} ขึ้น {{percent}}% ขึ้นไปภายใน {{window}} บน {{venue}}",
-      "summaryDown": "แจ้งคุณเมื่อ {{pair}} ลง {{percent}}% ขึ้นไปภายใน {{window}} บน {{venue}}",
-      "summaryEither": "แจ้งคุณเมื่อ {{pair}} ขยับ {{percent}}% ไปทางใดก็ได้ภายใน {{window}} บน {{venue}}",
-      "watching": "กำลังเฝ้าดู",
       "addPair": "เพิ่มคู่เทรด",
       "openInBuilder": "เปิดในตัวสร้างโฟลว์",
       "runsWhileOpen": "การแก้ไขบันทึกทันที การแจ้งเตือนทำงานขณะที่ Pairlens เปิดอยู่",

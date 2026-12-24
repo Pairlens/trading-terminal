@@ -22,6 +22,7 @@ import {
 import { CORE_NOTIFICATION_STEPS } from '@pairlens/notification-engine/core-steps'
 import { useNavigate } from '@tanstack/react-router'
 import { LogIn } from 'lucide-react'
+import type * as NotificationSteps from '@/components/notifications/notification-steps'
 import type * as WorkflowSteps from '@/components/workflows/workflow-steps'
 import type { ComponentType, LazyExoticComponent } from 'react'
 
@@ -655,95 +656,36 @@ const FIRST_PARTY_WORKFLOW_COMPONENTS: Record<
 
 // ── First-party notification step component maps ─────────────────────
 
+const notificationStep = (
+  pick: (steps: typeof NotificationSteps) => ComponentType<any>,
+): AnyLazy =>
+  lazyChunk(() =>
+    import('@/components/notifications/notification-steps').then((m) => ({
+      default: pick(m),
+    })),
+  )
+
+// A core step without an entry here is skipped by the registry in silence
+// (registerPluginSteps drops definitions with no component): it never reaches
+// the palette, and on the canvas it is an empty box.
 const FIRST_PARTY_NOTIFICATION_COMPONENTS: Record<
   string,
   Record<string, AnyLazy>
 > = {
   'pairlens-core': {
-    'price-alert': lazyChunk(() =>
-      import('@/components/notifications/steps/price-alert-step').then((m) => ({
-        default: m.PriceAlertStep,
-      })),
-    ),
-    'percent-move': lazyChunk(() =>
-      import('@/components/notifications/steps/percent-move-step').then(
-        (m) => ({
-          default: m.PercentMoveStep,
-        }),
-      ),
-    ),
-    'order-executed': lazyChunk(() =>
-      import('@/components/notifications/steps/order-executed-step').then(
-        (m) => ({
-          default: m.OrderExecutedStep,
-        }),
-      ),
-    ),
-    'signal-generated': lazyChunk(() =>
-      import('@/components/notifications/steps/signal-generated-step').then(
-        (m) => ({
-          default: m.SignalGeneratedStep,
-        }),
-      ),
-    ),
-    // Without an entry here the registry silently skips the core step
-    // (registerPluginSteps drops definitions with no component), so it never
-    // reaches the palette and its canvas node renders as an empty box.
-    'indicator-alert': lazyChunk(() =>
-      import('@/components/notifications/steps/indicator-alert-step').then(
-        (m) => ({
-          default: m.IndicatorAlertStep,
-        }),
-      ),
-    ),
-    'candle-close': lazyChunk(() =>
-      import('@/components/notifications/steps/candle-close-step').then(
-        (m) => ({
-          default: m.CandleCloseStep,
-        }),
-      ),
-    ),
-    'price-condition': lazyChunk(() =>
-      import('@/components/notifications/steps/price-condition-step').then(
-        (m) => ({
-          default: m.PriceConditionStep,
-        }),
-      ),
-    ),
-    'percent-change': lazyChunk(() =>
-      import('@/components/notifications/steps/percent-change-step').then(
-        (m) => ({
-          default: m.PercentChangeStep,
-        }),
-      ),
-    ),
-    'time-window': lazyChunk(() =>
-      import('@/components/notifications/steps/time-window-step').then((m) => ({
-        default: m.TimeWindowStep,
-      })),
-    ),
-    'local-toast': lazyChunk(() =>
-      import('@/components/notifications/steps/local-toast-step').then((m) => ({
-        default: m.LocalToastStep,
-      })),
-    ),
-    'os-notification': lazyChunk(() =>
-      import('@/components/notifications/steps/os-notification-step').then(
-        (m) => ({
-          default: m.OsNotificationStep,
-        }),
-      ),
-    ),
-    webhook: lazyChunk(() =>
-      import('@/components/notifications/steps/webhook-step').then((m) => ({
-        default: m.WebhookStep,
-      })),
-    ),
-    telegram: lazyChunk(() =>
-      import('@/components/notifications/steps/telegram-step').then((m) => ({
-        default: m.TelegramStep,
-      })),
-    ),
+    'price-alert': notificationStep((m) => m.PriceAlertStep),
+    'percent-move': notificationStep((m) => m.PercentMoveStep),
+    'order-executed': notificationStep((m) => m.OrderExecutedStep),
+    'signal-generated': notificationStep((m) => m.SignalGeneratedStep),
+    'indicator-alert': notificationStep((m) => m.IndicatorAlertStep),
+    'candle-close': notificationStep((m) => m.CandleCloseStep),
+    'price-condition': notificationStep((m) => m.PriceConditionStep),
+    'percent-change': notificationStep((m) => m.PercentChangeStep),
+    'time-window': notificationStep((m) => m.TimeWindowStep),
+    'local-toast': notificationStep((m) => m.LocalToastStep),
+    'os-notification': notificationStep((m) => m.OsNotificationStep),
+    webhook: notificationStep((m) => m.WebhookStep),
+    telegram: notificationStep((m) => m.TelegramStep),
   },
 }
 

@@ -5196,14 +5196,9 @@
     "newFlow": "새 플로우",
     "builder": {
       "sidebar": {
-        "tabRules": "규칙",
-        "noRules": "아직 알림 규칙이 없습니다",
-        "newRuleTitle": "새 알림 규칙",
         "rulePlaceholder": "규칙 이름",
         "renameRuleTitle": "규칙 이름 변경",
         "rename": "이름 변경",
-        "deleteRuleTitle": "규칙 삭제",
-        "deleteRuleWarning": "이 작업은 되돌릴 수 없습니다. 알림 규칙과 페어 연결이 영구적으로 삭제됩니다.",
         "pairsLabel": "페어",
         "sendTest": "테스트 전송",
         "testing": "테스트 중…",
@@ -5211,49 +5206,14 @@
         "noBindings": "아직 연결된 페어가 없습니다. 페어를 추가할 때까지 규칙이 실행되지 않습니다.",
         "testSent": "테스트 알림을 전송했습니다",
         "testFailed": "테스트를 전달하지 못했습니다",
-        "noActivity": "아직 발생한 알림이 없습니다",
         "clearActivity": "활동 지우기",
-        "channelFailed": "{{channel}} 실패",
-        "recentLabel": "최근"
+        "channelFailed": "{{channel}} 실패"
       },
       "commitBar": {
-        "cycleDetected": "순환 감지됨",
-        "issueCount_one": "문제 {{count}}개",
-        "issueCount_other": "문제 {{count}}개",
-        "moreIssues": "…외 {{count}}개",
-        "pendingChangeCount_one": "대기 중인 변경 {{count}}개",
-        "pendingChangeCount_other": "대기 중인 변경 {{count}}개",
-        "noChanges": "변경 사항 없음",
-        "review": "검토",
-        "discard": "변경 취소",
-        "commit": "저장",
-        "cannotSaveTitle": "규칙을 저장할 수 없습니다",
-        "cycleError": "규칙에 순환 종속성이 있습니다. 저장하기 전에 순환(빨간색 연결선)을 제거하세요.",
         "saved": "규칙을 저장했습니다",
         "webhookHostAllowed": "{{hosts}} 접근을 허용했습니다. 다시 불러오면 웹훅 전송이 시작됩니다",
         "webhookHostFailed": "웹훅 호스트를 허용하지 못했습니다",
         "reload": "다시 불러오기"
-      },
-      "diff": {
-        "title": "변경 사항 검토 ({{count}}건)",
-        "addedStep": "{{type}} 단계 추가됨",
-        "removedStep": "{{type}} 단계 삭제됨",
-        "modifiedStep": "{{type}} 설정 변경됨",
-        "addedConnection": "연결 추가됨",
-        "removedConnection": "연결 삭제됨"
-      },
-      "canvas": {
-        "undoTitle": "실행 취소 (Cmd+Z)",
-        "redoTitle": "다시 실행 (Cmd+Shift+Z)",
-        "deleteStep": "단계 삭제",
-        "deleteConnection": "연결 삭제",
-        "cycleLabel": "순환"
-      },
-      "palette": {
-        "addStep": "단계 추가",
-        "categoryEvents": "이벤트",
-        "categoryConditions": "조건",
-        "categoryChannels": "채널"
       },
       "category": {
         "event": "이벤트",
@@ -5261,9 +5221,7 @@
         "channel": "채널"
       },
       "emptyState": {
-        "pickRuleHint": "왼쪽에서 규칙을 선택하면 캔버스에서 열립니다.",
         "untitledRule": "제목 없는 규칙",
-        "eyebrow": "알림",
         "title": "시장 감시는 Pairlens에 맡기세요",
         "description": "알림은 한 줄이면 됩니다. 넘어야 할 레벨이나 눈여겨볼 움직임. 페어만 고르면 바로 작동합니다. 플로우는 나머지를 위한 것입니다: 조건, 주문 체결, 지표 알림, 그리고 전달 경로.",
         "startBlank": "빈 캔버스에서 시작",
@@ -5272,53 +5230,23 @@
       "direction": "방향",
       "above": "이상",
       "below": "이하",
-      "any": "전체",
-      "buy": "매수",
-      "sell": "매도",
       "up": "상승",
       "down": "하락",
       "either": "둘 다",
-      "toggleOn": "켜짐",
-      "toggleOff": "꺼짐",
       "steps": {
-        "candleClose": {
-          "title": "캔들 마감"
-        },
         "indicatorAlert": {
-          "title": "지표 알림",
           "indicator": "지표 (선택)",
           "anyIndicatorPlaceholder": "지표 전체",
           "condition": "조건 (선택)",
           "anyConditionPlaceholder": "조건 전체"
         },
-        "localToast": {
-          "title": "토스트 알림",
-          "description": "트리거되면 앱 내 토스트를 표시합니다"
-        },
-        "orderExecuted": {
-          "title": "주문 체결"
-        },
         "osNotification": {
-          "title": "시스템 알림",
           "sound": "소리"
         },
-        "percentChange": {
-          "title": "퍼센트 변동",
-          "percent": "퍼센트"
-        },
-        "priceAlert": {
-          "title": "가격 알림"
-        },
-        "priceCondition": {
-          "title": "가격 조건"
-        },
         "signalGenerated": {
-          "title": "시그널 발생",
-          "signalType": "시그널 유형",
-          "anyTypePlaceholder": "모든 유형"
+          "signalType": "시그널 유형"
         },
         "telegram": {
-          "title": "Telegram",
           "chatId": "채팅 ID",
           "noChatLinked": "연결된 채팅 없음",
           "linkChat": "채팅 연결",
@@ -5327,12 +5255,8 @@
           "connect": "텔레그램 연결"
         },
         "timeWindow": {
-          "title": "시간대",
           "start": "시작 (UTC)",
           "end": "종료 (UTC)"
-        },
-        "percentMove": {
-          "title": "가격 변동"
         }
       }
     },
@@ -5403,10 +5327,7 @@
     },
     "messages": {
       "unknownPair": "알 수 없음",
-      "priceAlert": {
-        "title": "가격 알림: {{pair}}",
-        "body": "{{pair}}이(가) 이제 {{price}} {{direction}}입니다, 현재가: {{current}}"
-      },
+      "priceAlert": {},
       "orderExecuted": {
         "title": "주문 체결",
         "body": "{{side}} {{pair}}: {{status}}"
@@ -5424,7 +5345,8 @@
       "candleClose": {
         "title": "캔들 마감",
         "body": "{{pair}}에서 {{timeframe}} 캔들 마감"
-      }
+      },
+      "percentMove": {}
     },
     "templates": {
       "volatile-candle": {
@@ -5458,14 +5380,6 @@
     "simple": {
       "newTitle": "새 알림",
       "newDescription": "무엇을 지켜볼지, 어떻게 알릴지 고르세요.",
-      "kindLevel": "가격 레벨",
-      "kindLevelHint": "가격이 지정한 숫자를 넘으면 알려 줍니다.",
-      "kindMove": "가격 변동",
-      "kindMoveHint": "이만큼, 이렇게 빠르게 움직이면 알려 줍니다.",
-      "rises": "이상으로 상승",
-      "drops": "이하로 하락",
-      "currentPrice": "현재 {{price}}",
-      "percent": "변동 폭",
       "within": "기간",
       "deliverLabel": "알림 방법",
       "channelToast": "앱 내",
@@ -5474,12 +5388,6 @@
       "osBlocked": "시스템이 Pairlens 알림을 차단하고 있습니다.",
       "create": "알림 만들기",
       "created": "{{pair}} 알림을 켰습니다",
-      "summaryAbove": "{{venue}}에서 {{pair}}가 {{price}} 위로 거래되면 알려 줍니다.",
-      "summaryBelow": "{{venue}}에서 {{pair}}가 {{price}} 아래로 거래되면 알려 줍니다.",
-      "summaryUp": "{{venue}}에서 {{pair}}가 {{window}} 안에 {{percent}}% 이상 오르면 알려 줍니다.",
-      "summaryDown": "{{venue}}에서 {{pair}}가 {{window}} 안에 {{percent}}% 이상 내리면 알려 줍니다.",
-      "summaryEither": "{{venue}}에서 {{pair}}가 {{window}} 안에 어느 방향으로든 {{percent}}% 움직이면 알려 줍니다.",
-      "watching": "감시 중",
       "addPair": "페어 추가",
       "openInBuilder": "플로우 빌더에서 열기",
       "runsWhileOpen": "변경은 바로 저장됩니다. 알림은 Pairlens가 실행 중일 때 평가됩니다.",

@@ -21,6 +21,7 @@ import type { BotGuardConfig, BotSizing } from '@pairlens/bot-engine/types'
 import { readLimit } from '@/components/settings/risk-limit'
 import { Segments } from '@/components/settings/settings-kit'
 import { quoteMoney } from '@/lib/bots/quote-money'
+import { readAmount } from '@/lib/read-number'
 
 export type GuardKey = keyof BotGuardConfig
 
@@ -431,7 +432,4 @@ function SizeNumber({
 }
 
 /** A typed size, or null when it is not one. There is no size of nothing. */
-export function readSize(text: string): number | null {
-  const value = Number(text.trim().replace(',', '.').replace(/%$/, '').trim())
-  return Number.isFinite(value) && value > 0 ? value : null
-}
+export const readSize = (text: string) => readAmount(text)

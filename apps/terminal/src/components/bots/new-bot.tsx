@@ -39,7 +39,7 @@ import type { BotGuardConfig, BotSizing } from '@pairlens/bot-engine/types'
 import type { PreviewParams } from '@/components/indicators/preview-params'
 import type { GuardCode, Rehearsal } from '@/lib/bots/rehearsal'
 import { PairWord } from '@/components/pair-picker/pair-word'
-import { AccountLogo } from '@/components/accounts/account-look'
+import { VenueWord } from '@/components/pair-picker/venue-word'
 import { AskFinder, FinderMove } from '@/components/chrome/ask-finder'
 import { AskField, AskWord } from '@/components/chrome/ask-word'
 import { PAGE_COLUMN_FLUSH } from '@/components/chrome/page-chrome'
@@ -55,7 +55,6 @@ import {
   DEFAULT_SIZING,
   useBotsStore,
 } from '@/stores/bots-store'
-import { useDesktopCtaStore } from '@/stores/desktop-cta-store'
 import { useIndicatorScriptsStore } from '@/stores/indicator-scripts-store'
 
 /** Timeframes a bot can run on. Each venue's own list is cut down to these. */
@@ -92,7 +91,6 @@ export function NewBot({ create }: { create: string }) {
   const marketData = useMarketData()
   const { markets, defaultMarket } = useAvailableMarkets()
   const { mine, ready, cannot } = useStrategyChoices()
-  const askForDesktop = useDesktopCtaStore((s) => s.open)
 
   useEffect(() => {
     loadScripts()
@@ -270,39 +268,7 @@ export function NewBot({ create }: { create: string }) {
               />
             ),
             venue: (
-              <AskFinder
-                label={t('botsPage.venue')}
-                word={venueName}
-                value={market}
-                inline
-                groups={[
-                  {
-                    label: t('botsPage.venue'),
-                    rows: venues.map((venue) => ({
-                      value: venue.value,
-                      label: venue.label,
-                      icon: (
-                        <AccountLogo
-                          kind="exchange"
-                          venue={venue.value}
-                          size={28}
-                        />
-                      ),
-                      ...(venue.desktopOnly
-                        ? {
-                            instead: {
-                              text: t('botsPage.write.needsDesktop'),
-                              onPress: () => askForDesktop(),
-                            },
-                          }
-                        : {}),
-                    })),
-                  },
-                ]}
-                placeholder={t('botsPage.write.searchVenues')}
-                none={t('botsPage.write.noVenue')}
-                onChange={setVenue}
-              />
+              <VenueWord market={market} venues={venues} onChange={setVenue} />
             ),
             timeframe: (
               <AskWord
