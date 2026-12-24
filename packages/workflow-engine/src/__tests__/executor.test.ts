@@ -229,6 +229,52 @@ describe('executeWorkflow', () => {
     expect((slCall!.params as ConditionalOrderParams).side).toBe('sell')
   })
 
+  it('puts the exits of a sell on the other side of its entry', async () => {
+    const executor = createMockExecutor()
+    const exit = (id: string, type: string, triggerValue: number) => ({
+      id,
+      type,
+      position: { x: 0, y: 0 },
+      data: {
+        triggerMode: 'percent',
+        triggerValue,
+        sizePercent: 100,
+        orderType: 'market',
+      },
+    })
+    await executeWorkflow(
+      makeWorkflow({
+        steps: [
+          {
+            id: 'trigger',
+            type: 'trigger',
+            position: { x: 0, y: 0 },
+            data: {},
+          },
+          exit('tp', 'take-profit', 5),
+          exit('sl', 'stop-loss', 3),
+        ],
+        edges: [
+          { id: 'e1', source: 'trigger', target: 'tp' },
+          { id: 'e2', source: 'trigger', target: 'sl' },
+        ],
+      }),
+      { ...defaultCtx, side: 'sell' },
+      executor,
+    )
+    const exits = executor.calls
+      .filter((c) => c.method === 'placeConditionalOrder')
+      .map((c) => c.params as ConditionalOrderParams)
+    // Sold at 50,000: five percent in its favour is 47,500, and three
+    // against it is 51,500. Both close by buying.
+    expect(
+      exits.map((c) => [c.triggerType, c.side, Number(c.triggerPrice)]),
+    ).toEqual([
+      ['tp', 'buy', 47_500],
+      ['sl', 'buy', 51_500],
+    ])
+  })
+
   it('handles order failure gracefully', async () => {
     const executor = createMockExecutor({
       placeMarketOrder: async () => ({
