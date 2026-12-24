@@ -1440,6 +1440,7 @@
     "keep": "保留",
     "tradingUnavailable": "交易当前不可用。",
     "noCredentialsForMarket": "尚未连接 {{market}} 的凭证。请在“账户”中添加 API 密钥以进行实盘交易。",
+    "contractSizeUnknown": "Pairlens 暂时无法读取 {{pair}} 的合约面值，因此未发送此订单。请在图表中打开 {{pair}} 后重试。",
     "scheduledCheckPrefix": "[定时检查：于 {{minutes}} 分钟前设置]",
     "toolFailed": "工具执行失败",
     "buyAt": "买入价",

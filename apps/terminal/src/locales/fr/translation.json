@@ -1440,6 +1440,7 @@
     "keep": "Conserver",
     "tradingUnavailable": "Le trading n’est pas disponible.",
     "noCredentialsForMarket": "Aucun identifiant connecté pour {{market}}. Ajoutez des clés API dans Comptes pour trader en réel.",
+    "contractSizeUnknown": "Pairlens ne peut pas encore lire la taille du contrat {{pair}}, cet ordre n'a donc pas été envoyé. Ouvrez {{pair}} sur le graphique et réessayez.",
     "scheduledCheckPrefix": "[Vérification planifiée : programmée il y a {{minutes}} min]",
     "toolFailed": "Échec de l’outil",
     "buyAt": "Acheter à",

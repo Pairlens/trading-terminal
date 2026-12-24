@@ -10,14 +10,13 @@ import {
 } from 'react'
 
 import type { PluginManifest } from '@pairlens/plugin-system'
-import type {
-  ThemeChartPalette,
-  ThemeDefinition,
-} from '@pairlens/plugins/themes'
+import type { ThemeChartPalette } from '@pairlens/plugins/themes'
 
 import { usePairlens } from '@/lib/pairlens-provider'
 import { usePersistedState } from '@/hooks/use-persisted-state'
+import { mayStillStart } from '@/lib/plugins/plugin-ledger'
 import { applyTheme } from '@/lib/theme/apply-theme'
+import { cleanTheme } from '@/lib/theme/clean-theme'
 import { HOUSE_THEME_ID, themeToKeep } from '@/lib/theme/house-theme'
 
 // Re-exported so existing callers keep one import path. New code outside the
@@ -106,12 +105,15 @@ export function useThemePlugin(): UseThemePluginReturn {
     // pluginStateVersion is the re-run trigger; pluginManager reads are non-reactive
   }, [pluginManager, pluginStateVersion])
 
-  // Clear selection when the active theme plugin is no longer available
+  // Clear selection when the active theme plugin is no longer available. One
+  // from the Plugin Store starts after the bundled ones on every load, so it
+  // gets to finish loading before anyone calls it gone.
   useEffect(() => {
     if (
       activeThemeId &&
       availableThemes.length > 0 &&
-      !availableThemes.some((t) => t.id === activeThemeId)
+      !availableThemes.some((t) => t.id === activeThemeId) &&
+      !mayStillStart(activeThemeId)
     ) {
       setActiveThemeId(null)
     }
@@ -141,7 +143,7 @@ export function useThemePlugin(): UseThemePluginReturn {
       }
 
       try {
-        const def = (await plugin.execute({
+        const answer = await plugin.execute({
           capability: 'theme:override',
           params: {},
           context: {
@@ -151,14 +153,15 @@ export function useThemePlugin(): UseThemePluginReturn {
             mode: 'paper',
             country: '',
           },
-        })) as ThemeDefinition
+        })
 
         if (cancelled) return
 
+        const def = cleanTheme(wornThemeId, answer)
         applyTheme(def, { trying })
         setChartOverrides({
-          dark: def.chart ?? null,
-          light: def.chartLight ?? null,
+          dark: def?.chart ?? null,
+          light: def?.chartLight ?? null,
         })
       } catch {
         if (!cancelled) {

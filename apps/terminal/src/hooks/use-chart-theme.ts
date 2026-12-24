@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { useMemo } from 'react'
-import { useTheme } from 'next-themes'
 
 import type { ChartThemeInput } from '@pairlens/fast-financial-charts/types'
 
+import { usePaintedMode } from '@/hooks/use-painted-mode'
 import { useThemePluginContext } from '@/hooks/use-theme-plugin'
 
 /**
@@ -66,7 +66,9 @@ export type ChartSurface = 'card' | 'background'
 export function usePairlensChartTheme(
   surface: ChartSurface = 'card',
 ): ChartThemeInput {
-  const { resolvedTheme } = useTheme()
+  // The mode the page is painted in, not the one just asked for: the surface
+  // colour below is measured, and the two differ for the length of a commit.
+  const resolvedTheme = usePaintedMode()
   const { activeChartOverrides } = useThemePluginContext()
 
   return useMemo<ChartThemeInput>(() => {

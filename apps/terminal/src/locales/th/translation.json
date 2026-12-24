@@ -1440,6 +1440,7 @@
     "keep": "เก็บไว้",
     "tradingUnavailable": "ไม่สามารถใช้งานการเทรดได้",
     "noCredentialsForMarket": "ไม่มีข้อมูลรับรองที่เชื่อมต่อกับ {{market}} เพิ่ม API key ในหน้า Accounts เพื่อเทรดจริง",
+    "contractSizeUnknown": "Pairlens ยังอ่านขนาดสัญญาของ {{pair}} ไม่ได้ จึงไม่ได้ส่งคำสั่งนี้ เปิด {{pair}} บนกราฟแล้วลองอีกครั้ง",
     "scheduledCheckPrefix": "[ตรวจสอบตามกำหนดเวลา: ตั้งไว้เมื่อ {{minutes}} นาทีก่อน]",
     "toolFailed": "เครื่องมือทำงานล้มเหลว",
     "buyAt": "ซื้อที่",

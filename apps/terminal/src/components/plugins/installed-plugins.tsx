@@ -583,7 +583,7 @@ function Stripe({
       )}
     >
       {colors.map((color, i) => (
-        <i key={i} style={{ background: color }} />
+        <i key={i} style={{ backgroundColor: color }} />
       ))}
     </span>
   )

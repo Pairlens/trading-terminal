@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 6
 eyebrow: For builders
-updated: 16 DEC 2026
+updated: 24 DEC 2026
 readTime: 8 min read
 ---
 
@@ -179,8 +179,13 @@ own receiver parses every record field by field before anything is drawn:
 - **No secrets.** `TextField` has no password mode, because a plugin pane never
   asks for one.
 
-Source: `apps/terminal/src/lib/plugins/remote-ui/` and
-`packages/plugin-ui/src/schema.ts`.
+A theme has no pane, and its answer is checked the same way. The terminal takes
+CSS variables set to colours, sizes and fonts, plus a chart palette. Anything
+else is left out, so that token keeps its default, and the console names it.
+
+Source: `apps/terminal/src/lib/plugins/remote-ui/`,
+`packages/plugin-ui/src/schema.ts` and
+`apps/terminal/src/lib/theme/clean-theme.ts`.
 [How plugin panes are sandboxed](/docs/plugin-pane-security) goes through this
 step in depth: why panes render in the worker, every message that crosses the
 boundary, and what the receiver does with each one.

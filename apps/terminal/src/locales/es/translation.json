@@ -1440,6 +1440,7 @@
     "keep": "Mantener",
     "tradingUnavailable": "El trading no está disponible.",
     "noCredentialsForMarket": "No hay credenciales conectadas para {{market}}. Añade tus claves de API en Cuentas para operar en real.",
+    "contractSizeUnknown": "Pairlens aún no puede leer el tamaño del contrato de {{pair}}, así que esta orden no se envió. Abre {{pair}} en el gráfico y vuelve a intentarlo.",
     "scheduledCheckPrefix": "[Revisión programada: la configuraste hace {{minutes}} min]",
     "toolFailed": "La herramienta falló",
     "buyAt": "Comprar a",
