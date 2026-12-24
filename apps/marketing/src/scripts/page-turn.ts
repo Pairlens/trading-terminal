@@ -127,6 +127,7 @@ function secondBar(): HTMLElement | undefined {
   const copy = bar?.cloneNode(true) as HTMLElement | undefined
   copy?.removeAttribute('data-bar')
   copy?.querySelector('.pds-header-pill')?.remove()
+  copy?.querySelector('[data-star]')?.removeAttribute('data-star')
   copy?.querySelector('details')?.removeAttribute('open')
   return copy
 }

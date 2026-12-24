@@ -116,6 +116,8 @@ test('without a star count the header shows none', () => {
     )
   expect(header()).not.toContain('pds-stars')
   expect(header(1234)).toContain('1,234')
+  // The empty star, and the gold one that falls into it.
+  expect(header(1234)).toContain('pds-star-gold')
   expect(header()).toContain('aria-current="page"')
   expect(header()).toContain('<a class="pds-cyan" href="/docs"')
 })
