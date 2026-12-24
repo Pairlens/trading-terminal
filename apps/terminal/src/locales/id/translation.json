@@ -2274,30 +2274,10 @@
     "otpTitle": "Periksa kotak masuk Anda.",
     "successTitle": "Anda sudah masuk.",
     "successSub": "Memuat ruang kerja Anda…",
-    "benefitsEyebrow": "Kenapa masuk",
-    "phase": {
-      "email": "Masuk",
-      "otp": "Verifikasi",
-      "success": "Siap"
-    },
     "chips": {
       "passwordless": "Tanpa kata sandi",
       "local": "Kunci tetap di perangkat ini",
       "optional": "Selalu opsional"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Preferensi cloud",
-        "description": "Pengaturan Anda tersimpan di akun Anda: perangkat apa pun terasa seperti milik Anda dalam hitungan detik."
-      },
-      "sync": {
-        "title": "Sinkronisasi lintas perangkat",
-        "description": "Ruang kerja, daftar pantauan, dan tata letak mengikuti Anda di desktop dan web."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Pasang connector, sinyal, dan bot dari store komunitas."
-      }
     },
     "codeSent": "Kode terkirim ke {{email}}. Periksa kotak masuk Anda.",
     "verifyDescription": "Masukkan kode verifikasi yang dikirim ke",

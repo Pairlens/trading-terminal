@@ -1231,30 +1231,10 @@
     "otpTitle": "Check your inbox.",
     "successTitle": "You're in.",
     "successSub": "Loading your workspace…",
-    "benefitsEyebrow": "Why sign in",
-    "phase": {
-      "email": "Sign in",
-      "otp": "Verify",
-      "success": "Ready"
-    },
     "chips": {
       "passwordless": "Passwordless",
       "local": "Keys stay on this device",
       "optional": "Always optional"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Cloud preferences",
-        "description": "Your settings live in your account: any machine feels like yours in seconds."
-      },
-      "sync": {
-        "title": "Cross-device sync",
-        "description": "Workspaces, watchlists and layouts follow you across desktop and web."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Install connectors, signals and bots from the community store."
-      }
     },
     "codeSent": "Code sent to {{email}}. Check your inbox.",
     "verifyDescription": "Enter the verification code sent to",
@@ -1276,6 +1256,17 @@
       "failed": "The security check didn't finish. Try again.",
       "timeout": "The security check timed out. Try again.",
       "unsupported": "This browser can't run the security check. Try another browser or the desktop app."
+    },
+    "emailLabel": "Your email",
+    "codeLabel": "The six digits from the email",
+    "open": "Open Pairlens",
+    "errors": {
+      "wrongCode": "That code is wrong. Check the email and type it again.",
+      "expired": "That code has expired. Ask for a new one.",
+      "tooMany": "Too many tries. Ask for a new code.",
+      "unreachable": "Couldn't reach {{host}}. Check your connection and try again.",
+      "signIn": "Couldn't sign you in. Try again.",
+      "send": "Couldn't send the code. Try again."
     }
   },
   "idle": {

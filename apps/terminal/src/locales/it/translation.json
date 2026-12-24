@@ -2274,30 +2274,10 @@
     "otpTitle": "Controlla la tua casella di posta.",
     "successTitle": "Sei dentro.",
     "successSub": "Caricamento del tuo spazio di lavoro…",
-    "benefitsEyebrow": "Perché accedere",
-    "phase": {
-      "email": "Accedi",
-      "otp": "Verifica",
-      "success": "Pronto"
-    },
     "chips": {
       "passwordless": "Senza password",
       "local": "Le chiavi restano su questo dispositivo",
       "optional": "Sempre facoltativo"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Preferenze cloud",
-        "description": "Le tue impostazioni vivono nel tuo account: qualsiasi macchina diventa la tua in pochi secondi."
-      },
-      "sync": {
-        "title": "Sincronizzazione multi-dispositivo",
-        "description": "Spazi di lavoro, watchlist e layout ti seguono su desktop e web."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Installa connettori, segnali e bot dallo store della community."
-      }
     },
     "codeSent": "Codice inviato a {{email}}. Controlla la tua casella di posta.",
     "verifyDescription": "Inserisci il codice di verifica inviato a",

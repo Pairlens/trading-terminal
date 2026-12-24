@@ -2348,30 +2348,10 @@
     "otpTitle": "Sprawdź skrzynkę odbiorczą.",
     "successTitle": "Jesteś zalogowany/a.",
     "successSub": "Ładowanie obszaru roboczego…",
-    "benefitsEyebrow": "Dlaczego warto się zalogować",
-    "phase": {
-      "email": "Logowanie",
-      "otp": "Weryfikacja",
-      "success": "Gotowe"
-    },
     "chips": {
       "passwordless": "Bez hasła",
       "local": "Klucze pozostają na tym urządzeniu",
       "optional": "Zawsze opcjonalne"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Preferencje w chmurze",
-        "description": "Twoje ustawienia żyją na Twoim koncie: każde urządzenie w kilka sekund staje się Twoim."
-      },
-      "sync": {
-        "title": "Synchronizacja między urządzeniami",
-        "description": "Obszary robocze, listy obserwowanych i układy podążają za Tobą między desktopem a przeglądarką."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Instaluj konektory, sygnały i boty ze sklepu społeczności."
-      }
     },
     "codeSent": "Kod wysłany na {{email}}. Sprawdź skrzynkę odbiorczą.",
     "verifyDescription": "Wprowadź kod weryfikacyjny wysłany na",

@@ -2274,30 +2274,10 @@
     "otpTitle": "Confira sua caixa de entrada.",
     "successTitle": "Você entrou.",
     "successSub": "Carregando seu workspace…",
-    "benefitsEyebrow": "Por que entrar",
-    "phase": {
-      "email": "Entrar",
-      "otp": "Verificar",
-      "success": "Pronto"
-    },
     "chips": {
       "passwordless": "Sem senha",
       "local": "Chaves permanecem neste dispositivo",
       "optional": "Sempre opcional"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Preferências na nuvem",
-        "description": "Suas configurações vivem na sua conta: qualquer máquina parece sua em segundos."
-      },
-      "sync": {
-        "title": "Sincronização entre dispositivos",
-        "description": "Workspaces, watchlists e layouts acompanham você entre desktop e web."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Instale conectores, sinais e bots da loja da comunidade."
-      }
     },
     "codeSent": "Código enviado para {{email}}. Confira sua caixa de entrada.",
     "verifyDescription": "Digite o código de verificação enviado para",

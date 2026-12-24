@@ -2274,30 +2274,10 @@
     "otpTitle": "Consultez votre boîte de réception.",
     "successTitle": "C’est bon, vous êtes connecté.",
     "successSub": "Chargement de votre espace de travail…",
-    "benefitsEyebrow": "Pourquoi se connecter",
-    "phase": {
-      "email": "Connexion",
-      "otp": "Vérification",
-      "success": "Prêt"
-    },
     "chips": {
       "passwordless": "Sans mot de passe",
       "local": "Les clés restent sur cet appareil",
       "optional": "Toujours facultatif"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Préférences dans le cloud",
-        "description": "Vos paramètres vivent dans votre compte : chaque machine ressemble à la vôtre en quelques secondes."
-      },
-      "sync": {
-        "title": "Synchronisation multi-appareils",
-        "description": "Espaces de travail, listes de suivi et mises en page vous suivent entre le bureau et le web."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Installez connecteurs, signaux et bots depuis le store communautaire."
-      }
     },
     "codeSent": "Code envoyé à {{email}}. Consultez votre boîte de réception.",
     "verifyDescription": "Saisissez le code de vérification envoyé à",

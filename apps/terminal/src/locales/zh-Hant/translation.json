@@ -2274,30 +2274,10 @@
     "otpTitle": "請查看你的收件匣。",
     "successTitle": "登入成功。",
     "successSub": "正在載入你的工作區…",
-    "benefitsEyebrow": "為什麼要登入",
-    "phase": {
-      "email": "登入",
-      "otp": "驗證",
-      "success": "完成"
-    },
     "chips": {
       "passwordless": "免密碼",
       "local": "金鑰留在這台裝置上",
       "optional": "永遠可選"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "雲端偏好設定",
-        "description": "你的設定會存放在帳號中：換一台裝置，幾秒內就像自己的一樣。"
-      },
-      "sync": {
-        "title": "跨裝置同步",
-        "description": "工作區、自選清單與版面在桌面與網頁版之間同步。"
-      },
-      "plugins": {
-        "title": "外掛商店",
-        "description": "從社群商店安裝連接器、訊號與交易機器人。"
-      }
     },
     "codeSent": "驗證碼已寄送至 {{email}}，請查看你的收件匣。",
     "verifyDescription": "請輸入寄送至以下地址的驗證碼",

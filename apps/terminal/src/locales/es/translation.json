@@ -2274,30 +2274,10 @@
     "otpTitle": "Revisa tu correo.",
     "successTitle": "Ya estás dentro.",
     "successSub": "Cargando tu espacio de trabajo…",
-    "benefitsEyebrow": "Por qué iniciar sesión",
-    "phase": {
-      "email": "Iniciar sesión",
-      "otp": "Verificar",
-      "success": "Listo"
-    },
     "chips": {
       "passwordless": "Sin contraseñas",
       "local": "Tus claves no salen de tu equipo",
       "optional": "Siempre opcional"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Preferencias en la nube",
-        "description": "Tu configuración vive en tu cuenta: cualquier equipo se siente tuyo en segundos."
-      },
-      "sync": {
-        "title": "Sincronización entre dispositivos",
-        "description": "Espacios de trabajo, listas y diseños te siguen entre escritorio y web."
-      },
-      "plugins": {
-        "title": "Tienda de Plugins",
-        "description": "Instala conectores, señales y bots desde la tienda de la comunidad."
-      }
     },
     "codeSent": "Código enviado a {{email}}. Revisa tu bandeja de entrada.",
     "verifyDescription": "Ingresa el código de verificación enviado a",

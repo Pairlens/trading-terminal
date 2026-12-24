@@ -2274,30 +2274,10 @@
     "otpTitle": "受信トレイをご確認ください。",
     "successTitle": "サインインしました。",
     "successSub": "ワークスペースを読み込み中…",
-    "benefitsEyebrow": "サインインする理由",
-    "phase": {
-      "email": "サインイン",
-      "otp": "確認",
-      "success": "準備完了"
-    },
     "chips": {
       "passwordless": "パスワード不要",
       "local": "鍵はこのデバイスに保持",
       "optional": "常に任意"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "クラウド設定",
-        "description": "設定がアカウントに保存され、どのマシンでも数秒であなたの環境に。"
-      },
-      "sync": {
-        "title": "クロスデバイス同期",
-        "description": "ワークスペース、ウォッチリスト、レイアウトがデスクトップとウェブ間で同期されます。"
-      },
-      "plugins": {
-        "title": "プラグインストア",
-        "description": "コミュニティストアからコネクタ、シグナル、ボットをインストールできます。"
-      }
     },
     "codeSent": "{{email}} にコードを送信しました。受信トレイをご確認ください。",
     "verifyDescription": "送信された確認コードを入力してください：",

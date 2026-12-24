@@ -48,7 +48,7 @@ export function shake(element: Element | null | undefined): void {
 }
 
 /** Lift a picture of an element off the page, over everything else. */
-function lift(element: Element): { node: HTMLElement; box: DOMRect } {
+export function liftOff(element: Element): { node: HTMLElement; box: DOMRect } {
   const box = element.getBoundingClientRect()
   const node = element.cloneNode(true) as HTMLElement
   node.removeAttribute('id')
@@ -64,6 +64,9 @@ function lift(element: Element): { node: HTMLElement; box: DOMRect } {
     zIndex: '80',
     pointerEvents: 'none',
   })
+  // The pages before the terminal are drawn in a unit of their own.
+  const unit = getComputedStyle(element).getPropertyValue('--u')
+  if (unit) node.style.setProperty('--u', unit)
   document.body.append(node)
   return { node, box }
 }
@@ -91,7 +94,7 @@ export async function jumpTo(
   if (target.width === 0) return
   const [part, parts] = options.slice ?? [0, 1]
   const width = target.width / parts
-  const { node, box } = lift(from)
+  const { node, box } = liftOff(from)
   const dx = target.left + width * (part + 0.5) - (box.left + box.width / 2)
   const dy = target.top + target.height / 2 - (box.top + box.height / 2)
   const scale = [width / box.width, target.height / box.height]

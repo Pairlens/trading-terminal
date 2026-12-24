@@ -2274,30 +2274,10 @@
     "otpTitle": "받은편지함을 확인하세요.",
     "successTitle": "로그인되었습니다.",
     "successSub": "워크스페이스를 불러오는 중…",
-    "benefitsEyebrow": "로그인해야 하는 이유",
-    "phase": {
-      "email": "로그인",
-      "otp": "인증",
-      "success": "준비 완료"
-    },
     "chips": {
       "passwordless": "비밀번호 불필요",
       "local": "키는 이 기기에만 저장",
       "optional": "항상 선택 사항"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "클라우드 환경설정",
-        "description": "설정이 계정에 저장되어 어떤 기기든 몇 초 만에 내 것처럼 느껴집니다."
-      },
-      "sync": {
-        "title": "기기 간 동기화",
-        "description": "워크스페이스, 관심 목록, 레이아웃이 데스크톱과 웹을 넘나들며 따라옵니다."
-      },
-      "plugins": {
-        "title": "플러그인 스토어",
-        "description": "커뮤니티 스토어에서 커넥터, 시그널, 봇을 설치하세요."
-      }
     },
     "codeSent": "{{email}}로 코드를 보냈습니다. 받은편지함을 확인하세요.",
     "verifyDescription": "다음으로 전송된 인증 코드를 입력하세요",

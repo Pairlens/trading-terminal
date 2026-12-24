@@ -2274,30 +2274,10 @@
     "otpTitle": "Kiểm tra hộp thư của bạn.",
     "successTitle": "Bạn đã vào được rồi.",
     "successSub": "Đang tải không gian làm việc của bạn…",
-    "benefitsEyebrow": "Vì sao nên đăng nhập",
-    "phase": {
-      "email": "Đăng nhập",
-      "otp": "Xác minh",
-      "success": "Sẵn sàng"
-    },
     "chips": {
       "passwordless": "Không cần mật khẩu",
       "local": "Khóa ở lại trên thiết bị này",
       "optional": "Luôn tùy chọn"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Tùy chọn trên đám mây",
-        "description": "Cài đặt của bạn sống trong tài khoản: bất kỳ máy nào cũng cảm giác như của bạn chỉ trong vài giây."
-      },
-      "sync": {
-        "title": "Đồng bộ đa thiết bị",
-        "description": "Không gian làm việc, danh sách theo dõi và bố cục theo bạn trên cả desktop và web."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Cài đặt connector, tín hiệu và bot từ store cộng đồng."
-      }
     },
     "codeSent": "Mã đã gửi đến {{email}}. Kiểm tra hộp thư của bạn.",
     "verifyDescription": "Nhập mã xác minh đã gửi đến",

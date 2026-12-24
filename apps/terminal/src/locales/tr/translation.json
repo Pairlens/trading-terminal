@@ -2274,30 +2274,10 @@
     "otpTitle": "Gelen kutunu kontrol et.",
     "successTitle": "İçeridesin.",
     "successSub": "Çalışma alanın yükleniyor…",
-    "benefitsEyebrow": "Neden giriş yapmalı",
-    "phase": {
-      "email": "Giriş yap",
-      "otp": "Doğrula",
-      "success": "Hazır"
-    },
     "chips": {
       "passwordless": "Şifresiz",
       "local": "Anahtarlar bu cihazda kalır",
       "optional": "Her zaman isteğe bağlı"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Bulut tercihleri",
-        "description": "Ayarların hesabında yaşar: her makine saniyeler içinde senin gibi hissettirir."
-      },
-      "sync": {
-        "title": "Cihazlar arası senkronizasyon",
-        "description": "Çalışma alanları, izleme listeleri ve düzenler masaüstü ve web'de seni takip eder."
-      },
-      "plugins": {
-        "title": "Eklenti Mağazası",
-        "description": "Topluluk mağazasından bağlayıcılar, sinyaller ve botlar kur."
-      }
     },
     "codeSent": "Kod {{email}} adresine gönderildi. Gelen kutunu kontrol et.",
     "verifyDescription": "Gönderilen doğrulama kodunu gir",

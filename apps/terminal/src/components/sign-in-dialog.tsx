@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useReducedMotion } from 'motion/react'
 
 import {
   Dialog,
@@ -16,13 +15,8 @@ import {
   SignInExperience,
   useAutoFocusFields,
 } from '@/components/sign-in-experience'
-import { SignInStatueScene } from '@/components/sign-in-statue'
 import { useOptimisticSession } from '@/lib/session'
 import { useSignInFlow } from '@/hooks/use-sign-in-flow'
-
-// Success splash beat before the dialog closes — a touch quicker than the
-// full page's since the user is mid-task.
-const SPLASH_MS = 1600
 
 type SignInDialogProps = {
   children: React.ReactNode
@@ -36,25 +30,13 @@ export function SignInDialog({ children }: SignInDialogProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const { session } = useOptimisticSession()
-  const reduceMotion = useReducedMotion() ?? false
-  // A fresh sign-in holds the dialog for a "You're in." beat before closing.
+  // A fresh sign-in holds the dialog for "You're in." before it closes.
   const [celebrating, setCelebrating] = useState(false)
-  const splashTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const autoFocusFields = useAutoFocusFields()
+  const flow = useSignInFlow({ onSignedIn: () => setCelebrating(true) })
+  const close = useCallback(() => setOpen(false), [])
 
-  const flow = useSignInFlow({
-    onSignedIn: () => {
-      setCelebrating(true)
-      splashTimerRef.current = setTimeout(
-        () => setOpen(false),
-        reduceMotion ? 400 : SPLASH_MS,
-      )
-    },
-  })
-
-  useEffect(() => () => clearTimeout(splashTimerRef.current), [])
-
-  // Signed in from elsewhere (another tab, /sign-in) — close without a splash.
+  // Signed in from elsewhere (another tab, /sign-in): nothing to celebrate.
   useEffect(() => {
     if (session && open && !celebrating) {
       setOpen(false)
@@ -62,7 +44,6 @@ export function SignInDialog({ children }: SignInDialogProps) {
   }, [session, open, celebrating])
 
   const openFresh = () => {
-    clearTimeout(splashTimerRef.current)
     setCelebrating(false)
     flow.reset()
     setOpen(true)
@@ -86,7 +67,7 @@ export function SignInDialog({ children }: SignInDialogProps) {
             `document.activeElement`, so it fires no focus event and raises no
             keyboard either. Pointer devices keep the courtesy. */}
         <DialogContent
-          className="gap-0 overflow-clip p-0 sm:max-w-md md:max-w-[760px]"
+          className="block h-[min(560px,calc(100dvh-2rem))] gap-0 overflow-clip rounded-[24px] p-0 max-md:h-dvh max-md:max-w-none max-md:rounded-none md:max-w-[min(880px,calc(100%-2rem))]"
           initialFocus={autoFocusFields}
           showCloseButton={false}
         >
@@ -94,38 +75,13 @@ export function SignInDialog({ children }: SignInDialogProps) {
           <DialogDescription className="sr-only">
             {t('signIn.dialogDescription')}
           </DialogDescription>
-          {/* Statue band + form: the /sign-in page composition at dialog
-              scale. The statue column only appears at md+; mobile keeps the
-              single-column form. */}
-          <div className="relative grid md:grid-cols-[280px_1fr]">
-            <SignInStatueScene className="hidden md:block" />
-            <SignInExperience
-              variant="dialog"
-              phase={phase}
-              email={flow.email}
-              otp={flow.otp}
-              otpSentTo={flow.otpSentTo}
-              errorMessage={flow.errorMessage}
-              isSendingOtp={flow.isSendingOtp}
-              isVerifyingOtp={flow.isVerifyingOtp}
-              resendSecondsLeft={flow.resendSecondsLeft}
-              onEmailChange={flow.onEmailChange}
-              onOtpChange={flow.onOtpChange}
-              onSendOtp={flow.onSendOtp}
-              onVerify={flow.onVerify}
-              onBack={flow.onBack}
-              onResend={flow.onResend}
-              onSkip={() => setOpen(false)}
-              checkSlot={flow.checkSlot}
-            />
-            {/* Seam blend — melts the statue band into the form's background.
-                Outside the scene's `dark` scope so it targets the actual
-                (theme-aware) form background. */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-[280px] hidden w-20 -translate-x-full bg-gradient-to-r from-transparent to-background md:block"
-            />
-          </div>
+          <SignInExperience
+            {...flow}
+            phase={phase}
+            onSkip={close}
+            onArrived={close}
+            className="size-full"
+          />
         </DialogContent>
       </Dialog>
     </>

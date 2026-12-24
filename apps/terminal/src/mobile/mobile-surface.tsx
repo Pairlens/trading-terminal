@@ -429,6 +429,7 @@ export function MobileSurface() {
 
   return (
     <div
+      data-terminal-shell=""
       className="pl-mobile-root relative flex h-svh w-full flex-col overflow-hidden bg-background"
       style={chartPaint}
     >

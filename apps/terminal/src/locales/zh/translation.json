@@ -2274,30 +2274,10 @@
     "otpTitle": "查看你的收件箱。",
     "successTitle": "登录成功。",
     "successSub": "正在加载你的工作区……",
-    "benefitsEyebrow": "为什么登录",
-    "phase": {
-      "email": "登录",
-      "otp": "验证",
-      "success": "已就绪"
-    },
     "chips": {
       "passwordless": "无需密码",
       "local": "密钥保留在本设备",
       "optional": "始终可选"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "云端偏好设置",
-        "description": "你的设置保存在账户中：任何设备几秒钟内就能变成你熟悉的样子。"
-      },
-      "sync": {
-        "title": "跨设备同步",
-        "description": "工作区、自选列表和布局在桌面端和网页端之间同步。"
-      },
-      "plugins": {
-        "title": "插件商店",
-        "description": "从社区商店安装连接器、信号和机器人。"
-      }
     },
     "codeSent": "验证码已发送至 {{email}}。请查看你的收件箱。",
     "verifyDescription": "输入发送至以下地址的验证码",

@@ -2274,30 +2274,10 @@
     "otpTitle": "Sieh in deinem Postfach nach.",
     "successTitle": "Du bist drin.",
     "successSub": "Dein Workspace wird geladen…",
-    "benefitsEyebrow": "Warum anmelden",
-    "phase": {
-      "email": "Anmelden",
-      "otp": "Verifizieren",
-      "success": "Bereit"
-    },
     "chips": {
       "passwordless": "Passwortlos",
       "local": "Keys bleiben auf diesem Gerät",
       "optional": "Immer optional"
-    },
-    "benefits": {
-      "cloud": {
-        "title": "Cloud-Einstellungen",
-        "description": "Deine Einstellungen leben in deinem Konto: jedes Gerät fühlt sich in Sekunden wie deins an."
-      },
-      "sync": {
-        "title": "Geräteübergreifende Synchronisierung",
-        "description": "Workspaces, Watchlists und Layouts folgen dir zwischen Desktop und Web."
-      },
-      "plugins": {
-        "title": "Plugin Store",
-        "description": "Installiere Connectors, Signale und Bots aus dem Community-Store."
-      }
     },
     "codeSent": "Code an {{email}} gesendet. Sieh in deinem Postfach nach.",
     "verifyDescription": "Gib den Bestätigungscode ein, der gesendet wurde an",

@@ -347,6 +347,8 @@ function TerminalLayout() {
                     </Suspense>
                   ) : (
                     <SidebarProvider
+                      // The one thing `lib/motion/walk-in` waits for.
+                      data-terminal-shell=""
                       className={cn(
                         'h-svh overflow-hidden',
                         needsTitlebar && 'pt-8',
