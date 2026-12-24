@@ -47,6 +47,8 @@ function layers(host: HTMLElement) {
   // These two only show something. The pointer belongs to the layers that listen.
   elements.gridCanvas.style.pointerEvents = 'none'
   elements.overlayCanvas.style.pointerEvents = 'none'
+  // For a chart that paints its own candles over them.
+  elements.mainCanvas.dataset.candles = ''
   host.append(box)
   return elements
 }

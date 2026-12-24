@@ -49,12 +49,14 @@ One thing on the site takes over the whole window: the demo on /charts. It is a 
 - It changes size for real. A picture that is scaled up has blurry words and fat lines, and the reader sees the swap to the real thing. A chart shows more of the past instead, with candles of the same size.
 - It goes where the scroll says, with a lag of a few hundredths of a second, so a mouse wheel does not make it stutter. It never holds the scroll: the page moves on with every turn of the wheel and every finger, wherever they are.
 - What only fits in the big size comes in when it is nearly there, and has left before it is a card again. Until then it is `inert`.
-- The way out is as visible as the way in. The hint under the chart says that scrolling on folds it back.
+- The way out is as visible as the way in. When the window is full, nothing else on the screen says that the page goes on, so a sign springs in from the bottom right corner: "Keep scrolling", what comes next, and a ring that fills with every bit of scrolling. Its arrow nods three times and then holds still. On a phone it is only the ring, at the end of the last row.
 - For a reader who asked for less motion, and without scripts, there is nothing to scroll through.
 
 The arithmetic is in `apps/marketing/src/components/charts/play/stage.ts`, and `useStage.ts` moves the box. Only one of these on the site.
 
 A change of clothes starts at the button that was pressed: the new look pours out of it over the old one, with an edge in the colour of its text (`wash.ts`). A change of data goes from left to right, the way a chart is read.
+
+The section under it wears whatever its chart wears: the ground, the letters, what is behind the candles. Along its rail the looks follow the finger at once, with no animation in between, and a press pours the new one out of where the finger is. Nothing changes size with the letters, so the page never jumps.
 
 ## What is moved by hand
 

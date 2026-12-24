@@ -53,9 +53,14 @@
         "@astrojs/mdx": "^8.2.0",
         "@astrojs/react": "^7.1.10",
         "@astrojs/sitemap": "^3.7.8",
+        "@fontsource-variable/caveat": "^5.3.1",
         "@fontsource-variable/hanken-grotesk": "^5.3.1",
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@fontsource/audiowide": "^5.3.1",
+        "@fontsource/bangers": "^5.3.1",
+        "@fontsource/press-start-2p": "^5.3.1",
+        "@fontsource/rye": "^5.3.1",
         "@pairlens/design-system": "workspace:*",
         "@pairlens/fast-financial-charts": "^2.0.0",
         "@pairlens/shared": "workspace:*",
@@ -678,6 +683,8 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
+    "@fontsource-variable/caveat": ["@fontsource-variable/caveat@5.3.1", "", {}, "sha512-8fgFbsdZ9haWtTiHyBpojgjfTp+fKiy6zJYS7dLCFS9eY5gm+qbmBk/+u4V0OhfXHR3mokwuyOq5NLqG88rVHA=="],
+
     "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.1", "", {}, "sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w=="],
 
     "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@5.3.1", "", {}, "sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA=="],
@@ -685,6 +692,14 @@
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
 
     "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@5.3.1", "", {}, "sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg=="],
+
+    "@fontsource/audiowide": ["@fontsource/audiowide@5.3.1", "", {}, "sha512-4IXduNq4xnH7lltESqFwBrnEkL6e9XwYsybIpaS2k42hvEETYLPS8bLdDhm71meQVkDXaqJRIC8HlOsS6aoj8Q=="],
+
+    "@fontsource/bangers": ["@fontsource/bangers@5.3.1", "", {}, "sha512-L1n8Io4bVm2JwEMvjq3wjlkR40faOhC1/LH7A/3aIKVG8+6j/ynoCKjIoWN8riIP2cHdi4oMZ0Z8nvMD/AWIkg=="],
+
+    "@fontsource/press-start-2p": ["@fontsource/press-start-2p@5.3.1", "", {}, "sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA=="],
+
+    "@fontsource/rye": ["@fontsource/rye@5.3.1", "", {}, "sha512-/Sk7cj1qK4VjW9l3xpWsY/HWQF9eaCR7kBl3fgDgV/hsECxSdEg0N3UBWw3kpwv08jqH1qb5/+qoWej04FFLlw=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

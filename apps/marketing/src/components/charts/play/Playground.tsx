@@ -38,6 +38,7 @@ import {
   useRunning,
 } from '../market'
 import { Names } from './Names'
+import { Onward } from './Onward'
 import { Toybox } from './Toybox'
 import { ALL_DRAWINGS } from './drawings'
 import { Dresser, dressedIn } from './dress'
@@ -256,7 +257,6 @@ export default function Playground() {
   ) : open ? (
     <>
       <strong>All yours.</strong> Press anything, draw on it, drag it, pinch it.
-      {!reducedMotion() && ' Scroll on and it folds back into the page.'}
     </>
   ) : (
     <>
@@ -266,7 +266,8 @@ export default function Playground() {
   )
 
   return (
-    <div ref={road} className="charts-road">
+    // The README of the library links to this name.
+    <div ref={road} id="play" className="charts-road">
       <div className="charts-stage">
         <div
           ref={box}
@@ -500,9 +501,6 @@ export default function Playground() {
             />
           </div>
 
-          <p className="charts-hint" aria-live="polite">
-            {hint}
-          </p>
           <ChipGroup
             filled
             label="Chart type"
@@ -511,6 +509,10 @@ export default function Playground() {
             value={type}
             onValueChange={pickType}
           />
+          <p className="charts-hint" aria-live="polite">
+            {hint}
+          </p>
+          <Onward open={open} road={road} />
         </div>
       </div>
     </div>

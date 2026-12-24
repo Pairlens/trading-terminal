@@ -64,6 +64,7 @@ export function Chart({ bars }) {
       chartType="${type}"
       theme={theme}
       indicators={indicators}
+      style={{ height: 480 }}
     />
   )
 }

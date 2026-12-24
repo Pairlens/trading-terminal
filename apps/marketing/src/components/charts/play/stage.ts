@@ -45,6 +45,8 @@ export function wayAt(past: number, { view, before, run }: Room) {
   return {
     grown: clamp((past + reach) / reach),
     folded: clamp((past - (run - fold)) / fold),
+    /** How much of its time as the whole window is over. */
+    passed: clamp(past / Math.max(1, run - fold)),
   }
 }
 

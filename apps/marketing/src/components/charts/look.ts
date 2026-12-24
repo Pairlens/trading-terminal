@@ -284,7 +284,7 @@ export function contrast(one: string, other: string): number {
   const [low, high] = [brightness(one), brightness(other)].sort((a, b) => a - b)
   return (high + 0.05) / (low + 0.05)
 }
-const blend = (from: string, to: string, share: number) => {
+export const blend = (from: string, to: string, share: number) => {
   const other = channels(to)
   return `#${channels(from)
     .map((value, at) => Math.round(value + (other[at] - value) * share))

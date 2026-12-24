@@ -1,23 +1,25 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// How many ticks a second the library takes. The first number is our own test;
-// the button runs the same one on the device that reads the page.
+// How many ticks a second the library takes. The first number is what this very
+// button gave us on an Apple M4 Pro; pressing it runs the same test on the device
+// that reads the page.
 import { Bubble, Button } from '@pairlens/design-system'
 import { cx, type } from '@pairlens/design-system/classes'
 import { useEffect, useRef, useState } from 'react'
 import { draw } from './LiveChart'
+import { Scale } from './Scale'
 import { HOUSE, themeOf } from './look'
 import { SERIES, makeBars } from './market'
 import type { TickUpdate } from '@pairlens/fast-financial-charts'
 import { track } from '@/scripts/analytics-events'
 
-const OURS = 765_000
+const OURS = 2_300_000
 const NOTES = {
-  ours: 'That is our own test. Press the button and this page sends ticks to a real chart for a moment and counts what your device does.',
+  ours: 'That is our own test, on an Apple M4 Pro. Press the button and this page sends ticks to a real chart for a moment and counts what your device does.',
   counting: 'Counting on this device.',
-  theirs: `That is this device, just now. Our own test gave ${OURS.toLocaleString('en-US')}.`,
+  theirs: `That is this device, just now. Our own test, on an Apple M4 Pro, gave ${OURS.toLocaleString('en-US')}.`,
   impossible:
-    'That is our own test. It cannot be measured here, because WebGL2 is off in this browser.',
+    'That is our own test, on an Apple M4 Pro. It cannot be measured here, because WebGL2 is off in this browser.',
 }
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -66,6 +68,7 @@ async function measure(report: (rate: number) => void): Promise<void> {
 export default function Rate() {
   const [rate, setRate] = useState(OURS)
   const [stage, setStage] = useState<keyof typeof NOTES>('ours')
+  const [race, setRace] = useState(0)
   const here = useRef(true)
   useEffect(() => {
     here.current = true
@@ -78,7 +81,9 @@ export default function Rate() {
     track('chart_skin_changed', { control: 'speed', value: 'measured' })
     try {
       await measure((now) => here.current && setRate(now))
-      if (here.current) setStage('theirs')
+      if (!here.current) return
+      setStage('theirs')
+      setRace((before) => before + 1)
     } catch {
       if (!here.current) return
       setRate(OURS)
@@ -104,6 +109,7 @@ export default function Rate() {
               : 'Measure it here'}
         </Button>
       </div>
+      <Scale rate={rate} race={race} />
     </>
   )
 }

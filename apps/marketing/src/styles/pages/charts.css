@@ -47,6 +47,11 @@
   /* The demo has a piece of road to itself. Its window sticks to the top of the
      screen, and the card in it grows to fill that window, stays, and folds back
      before the road ends: play/useStage.ts moves it. */
+  /* A link to the demo opens it as the whole window. */
+  .charts-road,
+  .wardrobe-stage {
+    scroll-margin-top: 0;
+  }
   .charts-road {
     position: relative;
     height: 260vh;
@@ -341,9 +346,107 @@
     font-size: 15px;
     color: var(--ground-quiet);
   }
+  .charts-types {
+    margin-top: 12px;
+  }
   .charts-hint {
-    margin: 12px 2px;
+    margin: 12px 2px 0;
     font-size: 17px;
+    transition: padding var(--time-open) var(--ease-settle);
+  }
+  /* Next to the sign that the page goes on. */
+  .charts-bench[data-open] .charts-hint {
+    padding: 15px 300px 15px 0;
+  }
+
+  /* ── The page goes on ── */
+  .charts-onward {
+    position: absolute;
+    z-index: 3;
+    right: 16px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--foreground);
+    font: 500 15px / 1.25 var(--font-text);
+    text-align: right;
+    cursor: pointer;
+    /* It drops out of the window with the rest of the demo, and springs in from
+       its corner. */
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(40px, 24px) scale(0.6);
+    transform-origin: 100% 100%;
+    transition:
+      transform var(--time-switch) var(--ease-settle),
+      opacity var(--time-move),
+      visibility 0s var(--time-switch);
+  }
+  .charts-bench[data-open] .charts-onward {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      transform var(--time-open) var(--ease-drop) 0.5s,
+      opacity var(--time-move) 0.5s,
+      visibility 0s 0.5s;
+  }
+  .charts-onward strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .charts-onward > span {
+    color: var(--ground-quiet);
+  }
+  .charts-onward > span > strong {
+    color: var(--foreground);
+  }
+  .charts-onward > svg:first-of-type {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--raised);
+    transform: rotate(-90deg);
+  }
+  .charts-onward circle {
+    fill: none;
+    stroke: var(--ground-track);
+    stroke-width: 5;
+  }
+  .charts-onward circle + circle {
+    stroke: var(--foreground);
+    stroke-dasharray: calc(var(--passed, 0) * 1) 1;
+    /* A round end would show a dot before anybody scrolls. */
+    stroke-linecap: butt;
+  }
+  .charts-onward > svg:last-of-type {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 20px;
+    height: 20px;
+    transform: rotate(180deg);
+  }
+  /* Three nods once it is there, and then it holds still. */
+  .charts-bench[data-open] .charts-onward > svg:last-of-type {
+    animation: charts-nod 0.9s var(--ease-settle) 1.6s 3;
+  }
+  @keyframes charts-nod {
+    40% {
+      transform: translateY(6px) rotate(180deg);
+    }
+  }
+  @media (hover: hover) {
+    .charts-onward:hover > svg:last-of-type {
+      animation: charts-nod 0.5s var(--ease-settle);
+    }
   }
   .charts-hint > strong {
     font-weight: 700;
@@ -602,7 +705,7 @@
     text-underline-offset: 3px;
     cursor: pointer;
   }
-  .charts-dials-one input {
+  :is(.charts-dials-one, .wardrobe-slide) input {
     appearance: none;
     width: 100%;
     height: 32px;
@@ -610,20 +713,20 @@
     background: none;
     cursor: grab;
   }
-  .charts-dials-one input:active {
+  :is(.charts-dials-one, .wardrobe-slide) input:active {
     cursor: grabbing;
   }
-  .charts-dials-one input::-webkit-slider-runnable-track {
+  :is(.charts-dials-one, .wardrobe-slide) input::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 3px;
     background: var(--ground-track);
   }
-  .charts-dials-one input::-moz-range-track {
+  :is(.charts-dials-one, .wardrobe-slide) input::-moz-range-track {
     height: 6px;
     border-radius: 3px;
     background: var(--ground-track);
   }
-  .charts-dials-one input::-webkit-slider-thumb {
+  :is(.charts-dials-one, .wardrobe-slide) input::-webkit-slider-thumb {
     appearance: none;
     width: 24px;
     height: 24px;
@@ -632,7 +735,7 @@
     border-radius: 50%;
     background: var(--foreground);
   }
-  .charts-dials-one input::-moz-range-thumb {
+  :is(.charts-dials-one, .wardrobe-slide) input::-moz-range-thumb {
     width: 24px;
     height: 24px;
     border: 0;
@@ -788,64 +891,13 @@
       inset: 0;
       border-radius: 0;
     }
+    .charts-onward > svg {
+      animation: none !important;
+    }
   }
 
   .charts-page .pds-band > h2 {
     margin-bottom: 34px;
-  }
-
-  /* ── One market, three looks ── */
-  .charts-outfits-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px 32px;
-    margin-bottom: 34px;
-  }
-  .charts-outfits-head > p {
-    flex: 0 1 640px;
-    margin: 0;
-    font: 400 20px / 1.45 var(--font-text);
-    color: var(--ground-quiet);
-    text-wrap: pretty;
-  }
-  .charts-outfits {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-tile);
-  }
-  .charts-outfit {
-    min-width: 0;
-    padding: 26px 24px 22px;
-    overflow: hidden;
-    transition:
-      border-radius var(--time-open) var(--ease-settle),
-      background-color var(--time-open),
-      color var(--time-open);
-  }
-  .charts-outfit > h3 {
-    margin: 0;
-    padding: 0 6px;
-    font-size: clamp(28px, 2.7vw, 40px);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-  .charts-outfit > p {
-    margin: 8px 0 14px;
-    padding: 0 6px;
-    font-size: 17px;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-  .charts-flat {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.5;
-    stroke-linejoin: round;
   }
 
   /* ── Two steps ── */
@@ -942,7 +994,8 @@
   /* ── Ticks a second ── */
   .charts-rate.pds-answer {
     margin-top: 30px;
-    font: 700 clamp(76px, 20.5vw, 296px) / 0.82 var(--font-display);
+    /* Seven figures and two commas on one line, on a small phone too. */
+    font: 700 clamp(60px, 20vw, 296px) / 0.82 var(--font-display);
     letter-spacing: -0.07em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -967,6 +1020,83 @@
     margin: 0;
     font: 500 22px / 1.38 var(--font-text);
     text-wrap: pretty;
+  }
+
+  /* What that is in days on the stock market. */
+  .charts-scale {
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 2px solid var(--ground-line, currentcolor);
+  }
+  .charts-scale > div {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .charts-scale h3 {
+    max-width: 21ch;
+    margin: 0;
+    font: 700 clamp(34px, 5.4vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .charts-scale p {
+    max-width: 780px;
+    margin: 18px 0 0;
+    font: 500 22px / 1.38 var(--font-text);
+    text-wrap: pretty;
+  }
+  .charts-scale > ul {
+    display: grid;
+    gap: 40px;
+    margin: 44px 0 36px;
+    padding: 0;
+    list-style: none;
+  }
+  .charts-scale li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0 20px;
+  }
+  .charts-scale h4,
+  .charts-scale strong {
+    margin: 0;
+    font: 700 clamp(26px, 3.2vw, 44px) / 1.1 var(--font-display);
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+  .charts-scale li > i {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    height: clamp(44px, 5vw, 72px);
+    margin-top: 12px;
+    border-radius: var(--radius-control);
+    background: var(--ground-track);
+  }
+  .charts-scale li b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: currentcolor;
+    /* Slides in from the side and keeps its round end. */
+    transform: translateX(calc((var(--done, 1) - 1) * 100%));
+  }
+  .charts-scale li > p {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin-top: 12px;
+    font-size: 18px;
+  }
+  .charts-scale li > p > :first-child {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .charts-scale a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* ── What is in the box ── */
@@ -1167,6 +1297,20 @@
       width: auto;
       height: 248px;
     }
+    /* Only the ring, at the end of the last row of the tray. */
+    .charts-onward {
+      right: 12px;
+    }
+    .charts-onward > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .charts-toys-foot {
+      padding-right: 56px;
+    }
     .charts-toys-tabs > button {
       padding: 0 4px;
       font-size: 15px;
@@ -1301,7 +1445,6 @@
       grid-template-columns: 64px minmax(0, 1fr) 34px;
       height: 42px;
     }
-    .charts-outfits,
     .charts-facts {
       grid-template-columns: minmax(0, 1fr);
     }

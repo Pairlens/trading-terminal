@@ -1,0 +1,19 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Only Latin letters: they say names of looks, numbers and one short line. */
+@import '@fontsource/audiowide/latin.css';
+@import '@fontsource/bangers/latin.css';
+@import '@fontsource/press-start-2p/latin.css';
+@import '@fontsource/rye/latin.css';
+
+/* The package has no stylesheet for Latin alone. */
+@font-face {
+  font-family: 'Caveat Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2')
+    format('woff2-variations');
+}

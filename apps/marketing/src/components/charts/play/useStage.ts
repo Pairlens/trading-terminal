@@ -35,7 +35,7 @@ export function useStage(
 
     let room: Room = { view: 0, gutter: 0, rest: 0, before: 0, run: 0 }
     let width = 0
-    let now = { grown: 0, folded: 0 }
+    let now = { grown: 0, folded: 0, passed: 0 }
     let frame = 0
     let before = 0
     let isOpen = false
@@ -77,11 +77,13 @@ export function useStage(
           'top',
           'border-radius',
           '--open',
+          '--passed',
         ])
           card.style.removeProperty(side)
       } else {
         const { open: how, top, height, side } = boxAt(now, room)
         card.style.setProperty('--open', how.toFixed(3))
+        card.style.setProperty('--passed', now.passed.toFixed(3))
         card.style.top = `${top}px`
         card.style.height = `${height}px`
         card.style.left = card.style.right = `${side}px`
@@ -105,9 +107,13 @@ export function useStage(
       now = {
         grown: jump ? to.grown : follow(now.grown, to.grown, ms),
         folded: jump ? to.folded : follow(now.folded, to.folded, ms),
+        passed: follow(now.passed, to.passed, ms),
       }
       draw()
-      const there = now.grown === to.grown && now.folded === to.folded
+      const there =
+        now.grown === to.grown &&
+        now.folded === to.folded &&
+        now.passed === to.passed
       frame = there ? 0 : requestAnimationFrame(step)
       if (there) before = 0
     }
