@@ -20,7 +20,7 @@ import { createSyncedSetting } from '@/lib/settings/synced-setting'
 export const RECENT_PAIRS_KEY = 'pair-picker.recent'
 export const RECENT_PAIRS_LIMIT = 10
 
-// Visibility of the recent-tickers marquee on the /pair page. Toggled from
+// Whether the top bar keeps the other open markets as tabs. Toggled from
 // the settings dialog and the desktop View menu.
 export const RECENT_TICKERS_MARQUEE_KEY = 'terminal.recentTickersMarquee'
 const MARQUEE_DEFAULT = true

@@ -285,7 +285,7 @@ export const CEX_FUTURES_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'TrendingUp',
     tagline: 'Scan by cost of carry, not by price.',
     description:
-      'The futures home board: the funding matrix across your venues, with the funding extremes, open interest and the basis monitor beside it. It ranks perps by what holding them costs, which is the question a price scanner never answers.',
+      'The futures home board: the funding matrix takes the wide side, with the funding extremes, open interest and the basis monitor beside it. It ranks perps by what holding them costs, which is the question a price scanner never answers.',
     facets: {
       traderTypes: ['day-trader', 'scalper'],
       assetClasses: ['crypto-perp'],

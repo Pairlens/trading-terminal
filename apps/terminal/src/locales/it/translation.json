@@ -606,8 +606,8 @@
       "system": "Sistema",
       "theme": "Tema",
       "themeDescription": "Seleziona un tema di colore per l’interfaccia del terminale.",
-      "recentTickers": "Barra scorrevole dei ticker recenti",
-      "recentTickersDescription": "Mostra le coppie visualizzate di recente con i prezzi in tempo reale in una barra scorrevole sopra l’intestazione della coppia.",
+      "recentTickers": "Mercati come schede",
+      "recentTickersDescription": "I mercati che apri restano come schede nella barra in alto. Se lo disattivi, vedi solo quello attuale.",
       "haptics": "Feedback aptico",
       "hapticsDescription": "Un breve tocco quando cambi coppia, exchange o scheda nel terminale mobile."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Impostazioni…",
     "managePlugins": "Gestisci plugin…",
-    "recentTickersMarquee": "Barra scorrevole ticker recenti",
+    "recentTickersMarquee": "Mercati come schede",
     "inactivityDisconnect": "Disconnessione per inattività",
     "trading": "Trading",
     "configureRisk": "Configura rischio…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Wallet cripto",
       "groupBroker": "Account broker",
       "groupExchange": "Account exchange",
-      "selectWalletTopBar": "Seleziona il wallet nella barra superiore",
-      "selectAccountTopBar": "Seleziona l’account nella barra superiore",
+      "selectWalletTopBar": "Scegli il wallet sopra il grafico",
+      "selectAccountTopBar": "Scegli l’account sopra il grafico",
       "gateNoTrading": "Solo dati di mercato. Qui non si può operare."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Scoperta Spot",
         "tagline": "Si apre su cosa si è mosso, e perché.",
-        "description": "La dashboard di partenza per lo spot: una barra del battito del mercato sopra la tabella dei mover e la barra dei settori, con lo scanner completo accanto e le notizie sopra la tua watchlist. Tutto funziona senza account.",
+        "description": "La dashboard di partenza per lo spot: a sinistra il battito del mercato, Fear & Greed e i settori, al centro i mover, a destra la tua watchlist sopra le notizie. Tutto funziona senza account.",
         "menuLabel": "Predefinito"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Scoperta previsioni",
         "tagline": "Sfoglia i mercati di eventi dal vivo, non un catalogo di coppie.",
-        "description": "Una board iniziale costruita per i contratti su eventi: una colonna di categorie accanto alla dashboard degli eventi, con i maggiori movimenti di quote sopra i contratti più vicini alla risoluzione. Installa una piattaforma di previsioni come Kalshi o Polymarket per riempirla.",
+        "description": "Una board iniziale costruita per i contratti su eventi: le categorie sopra ciò che si risolve prima, la dashboard degli eventi al centro e le finestre cripto su o giù sopra i maggiori movimenti di quote. Installa una piattaforma di previsioni come Kalshi o Polymarket per riempirla.",
         "menuLabel": "Predefinito"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Scoperta perpetui",
         "tagline": "Scansiona per costo del carry, non per prezzo.",
-        "description": "La board iniziale dei futures: la matrice di funding sopra il monitor della base, con l’open interest e gli estremi di funding accanto. Classifica i perpetui in base a quanto costa mantenerli, la domanda a cui uno scanner di prezzo non risponde mai.",
+        "description": "La board iniziale dei futures: la matrice di funding occupa il lato largo, con accanto gli estremi di funding, le posizioni aperte e il monitor della base. Classifica i perpetui in base a quanto costa mantenerli, la domanda a cui uno scanner di prezzo non risponde mai.",
         "menuLabel": "Predefinito"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Predefinito",
         "tagline": "Una collezione come un book, non come una galleria.",
-        "description": "Grafico del floor sopra una scala a due lati, con inserzioni e offerte sulla collezione come profondità reale. Il nastro delle vendite, la griglia degli oggetti e i floor per tratto condividono le schede sotto."
+        "description": "Grafico del floor con accanto una scala a due lati, dove inserzioni e offerte sulla collezione sono la profondità reale. La griglia degli oggetti, il nastro delle vendite e i floor per tratto condividono le schede sotto il grafico."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Importo acquisto rapido",
-      "amountHint": "Quanto spendono i fulmini di questa colonna, in SOL, dal tuo wallet Solana tramite il preset di esecuzione attivo. Tieni premuto un fulmine per comprare, o un solo clic se lo hai scelto in Impostazioni › Rischio.",
+      "amountHint": "Quanto spendono i fulmini di questa colonna, in SOL, dal tuo wallet Solana tramite il preset di esecuzione attivo. Tieni premuto un fulmine per comprare, o un solo clic se lo hai scelto in Impostazioni › Gestione del rischio.",
       "amountLabel": "Importo (SOL)",
       "buy": "Compra {{symbol}} per {{sol}} SOL",
       "bought": "{{symbol}} comprato per {{sol}} SOL",

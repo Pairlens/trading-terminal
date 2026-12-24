@@ -606,8 +606,8 @@
       "system": "System",
       "theme": "Design",
       "themeDescription": "Wähle ein Farbdesign für die Terminal-Oberfläche.",
-      "recentTickers": "Marquee zuletzt angesehener Ticker",
-      "recentTickersDescription": "Zeige zuletzt angesehene Paare mit Live-Kursen in einem Laufband über dem Paar-Header.",
+      "recentTickers": "Märkte als Tabs",
+      "recentTickersDescription": "Geöffnete Märkte bleiben als Tabs in der oberen Leiste. Ausgeschaltet siehst du nur den aktuellen.",
       "haptics": "Haptisches Feedback",
       "hapticsDescription": "Ein kurzes Tippen, wenn du im mobilen Terminal Paar, Börse oder Tab wechselst."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Einstellungen…",
     "managePlugins": "Plugins verwalten…",
-    "recentTickersMarquee": "Laufband zuletzt angesehener Ticker",
+    "recentTickersMarquee": "Märkte als Tabs",
     "inactivityDisconnect": "Trennung bei Inaktivität",
     "trading": "Handel",
     "configureRisk": "Risiko konfigurieren…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Krypto-Wallet",
       "groupBroker": "Broker-Konto",
       "groupExchange": "Börsenkonto",
-      "selectWalletTopBar": "Wallet in der oberen Leiste auswählen",
-      "selectAccountTopBar": "Konto in der oberen Leiste auswählen",
+      "selectWalletTopBar": "Wallet über dem Chart auswählen",
+      "selectAccountTopBar": "Konto über dem Chart auswählen",
       "gateNoTrading": "Nur Marktdaten. Hier kann nicht gehandelt werden."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Spot-Discovery",
         "tagline": "Startet mit dem, was sich bewegt hat, und warum.",
-        "description": "Das Spot-Startboard: eine Marktpuls-Leiste über der Movers-Tabelle und der Sektor-Leiste, mit dem vollen Scanner daneben und News über deiner Watchlist. Alles darauf funktioniert ohne Konto.",
+        "description": "Das Spot-Startboard: links Marktpuls, Fear & Greed und die Sektoren, in der Mitte die Movers, rechts deine Watchlist über den News. Alles darauf funktioniert ohne Konto.",
         "menuLabel": "Standard"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Prognose-Discovery",
         "tagline": "Durchsuche laufende Event-Märkte statt einer Paarliste.",
-        "description": "Ein Startboard, gebaut für Event-Kontrakte: eine Kategorie-Spalte neben dem Event-Board, mit den größten Quotenbewegungen über den Kontrakten kurz vor der Abrechnung. Installiere eine Prognosebörse wie Kalshi oder Polymarket, um es zu füllen.",
+        "description": "Ein Startboard, gebaut für Event-Kontrakte: Kategorien über dem, was als Nächstes abgerechnet wird, das Event-Board in der Mitte und die Krypto-Fenster Auf/Ab über den größten Quotenbewegungen. Installiere eine Prognosebörse wie Kalshi oder Polymarket, um es zu füllen.",
         "menuLabel": "Standard"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Perps-Discovery",
         "tagline": "Scanne nach Carry-Kosten, nicht nach Preis.",
-        "description": "Das Futures-Startboard: die Funding-Matrix über dem Basis-Monitor, mit Open Interest und den Funding-Extremen daneben. Es rankt Perps danach, was das Halten kostet, die Frage, die ein Preis-Scanner nie beantwortet.",
+        "description": "Das Futures-Startboard: die Funding-Matrix nimmt die breite Seite ein, daneben stehen die Funding-Extreme, die offenen Positionen und der Basis-Monitor. Es rankt Perps danach, was das Halten kostet, die Frage, die ein Preis-Scanner nie beantwortet.",
         "menuLabel": "Standard"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Standard",
         "tagline": "Eine Kollektion als Buch, nicht als Galerie.",
-        "description": "Floor-Chart über einer zweiseitigen Ladder, mit Listings und Kollektions-Geboten als echter Tiefe. Verkaufs-Tape, Items-Grid und Trait-Floors teilen sich die Tabs darunter."
+        "description": "Floor-Chart mit einer zweiseitigen Ladder daneben, in der Listings und Kollektions-Gebote die echte Tiefe sind. Items-Grid, Verkaufs-Tape und Trait-Floors teilen sich die Tabs unter dem Chart."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Schnellkauf-Betrag",
-      "amountHint": "Was die Blitze dieser Spalte ausgeben, in SOL, aus deiner Solana-Wallet über das aktive Ausführungsprofil. Blitz gedrückt halten zum Kaufen, oder ein Klick, wenn du das in Einstellungen › Risiko gewählt hast.",
+      "amountHint": "Was die Blitze dieser Spalte ausgeben, in SOL, aus deiner Solana-Wallet über das aktive Ausführungsprofil. Blitz gedrückt halten zum Kaufen, oder ein Klick, wenn du das in Einstellungen › Risikomanagement gewählt hast.",
       "amountLabel": "Betrag (SOL)",
       "buy": "{{symbol}} für {{sol}} SOL kaufen",
       "bought": "{{symbol}} für {{sol}} SOL gekauft",

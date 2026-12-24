@@ -147,7 +147,7 @@ what it costs.
 
 ## Discover
 
-The browse sheet: a Fear and Greed reading and today's profit or loss as two
+The browse sheet: a Fear & Greed reading and today's profit or loss as two
 cards, then featured pairs, prediction markets, and the news feed. News
 refreshes itself every couple of minutes while the app is in front, and new
 stories arrive at the top without a pull.

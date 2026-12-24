@@ -130,7 +130,9 @@ export function PortfolioPane() {
               </>
             ) : (
               <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                {chartData.length} assets
+                {t('marketPulse.assetsCount', {
+                  count: chartData.length,
+                })}
               </span>
             )}
           </div>

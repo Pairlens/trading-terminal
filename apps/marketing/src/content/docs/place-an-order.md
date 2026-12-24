@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 2
 eyebrow: For traders
-updated: 19 DEC 2026
+updated: 24 DEC 2026
 readTime: 9 min read
 ---
 
@@ -48,9 +48,9 @@ sends anything.
 
 ## The ticket
 
-The Trade Entry panel is the order ticket. Add it to any workspace, or use a
-preset that already has one. It follows your active pair and whichever account
-you select.
+The **Trade** panel is the order ticket. Add it to any workspace, or use a
+preset that already has one. It follows your active pair and the account you
+choose above the chart, next to the price.
 
 **Buy and Sell.** Two tabs at the top. The whole ticket recolours, so you can
 never be in doubt which side you are on.
@@ -62,21 +62,32 @@ quoting the size in the asset (0.05 BTC) and in money (2,000 USDT). Your
 available balance for the current side is shown right above.
 
 **Presets.** On the buy side, a row of one-click amounts. Configure them with
-the gear button, so if you always ladder in at 250 / 500 / 1000 you can make
-that the row.
+the button at the end of the row, so if you always ladder in at 250 / 500 / 1000
+you can make that the row.
 
-**Sell percentage.** On the sell side, a slider plus 25 / 50 / 75 / 100 buttons
-that size the order from what you actually hold.
+**Sell percentage.** On the sell side, 25%, 50%, 75% and 100% buttons that size
+the order from what you actually hold.
 
 **Press and hold to submit.** There is no separate confirmation dialog. The
-submit button is a hold-to-confirm control, and it holds longer for real money
-than for practice. The badge on it reads **PAPER**, **ON-CHAIN**, or nothing at
-all for a live exchange order, so the last thing you look at before committing
-tells you what kind of money is at stake.
+submit button fills while you hold it, and it takes longer for real money than for
+practice. Let go early and nothing is sent.
+
+The button also says what kind of money is at stake. Green buys and red sells with
+real money, and the line under it names the venue: "Real money on OKX." On a
+practice account the button is cream, reads **Buy BTC on paper**, and the line says
+"No real money moves."
 
 If the hold is in your way, switch it to a single click in **Settings → Risk
-Management**. The note under the button always says which is in force. Your risk
+management**. The line under the button always says which is in force. Your risk
 limits apply identically either way.
+
+**The receipt.** Once the order is sent, the ticket turns into its receipt: what
+you bought or sold, the price, the venue's fee once it reports the fill, and what
+is left of your balance. **New order** brings the empty ticket back.
+
+**When one of your own limits stops the order**, the ticket says which limit, and
+where a smaller size would pass it offers one: **Lower to 7,254 USDT**. The button
+only changes the amount. Placing the order is still up to you.
 
 The limit price field prefills with the best available price and updates live,
 so an aggressive limit is one keystroke away from a patient one.
@@ -175,9 +186,10 @@ listing deep costs the sum of five asks, not five times the floor. See
 
 ## Watching the order
 
-Add the **Positions** panel for three tabs: **Positions** for what you hold with
+Add the **Positions** panel for four tabs: **Positions** for what you hold with
 entry price and profit and loss, **Orders** for anything still waiting with a
-cancel button, and **Fills** for your trade history including fees. See
+cancel button, **Fills** for your trade history including fees, and **Balances**
+for what is on the account. See
 [positions and portfolio](/docs/positions-and-portfolio).
 
 ## Orders the assistant proposes
@@ -189,7 +201,7 @@ moment of approval, with paper preselected.
 
 Ticking **Don't ask again** creates a standing grant: practice trades
 everywhere, or live trades on that one exchange. Every grant is listed and
-revocable in **Settings → Risk Management**. Even an auto-approved order is
+revocable in **Settings → Risk management**. Even an auto-approved order is
 still checked against your [risk guardrails](/docs/risk-guardrails).
 
 ## Every route ends the same way

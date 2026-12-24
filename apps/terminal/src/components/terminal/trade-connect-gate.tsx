@@ -55,7 +55,11 @@ export function TradeConnectGate({
   readOnly = false,
 }: {
   market: string
-  /** Exchange or broker name, or the chain name for a DEX venue. */
+  /**
+   * Exchange or broker name, or the chain name for a DEX venue. Leave it empty
+   * where the trade does not settle on the wallet's own chain: Polymarket takes
+   * an Ethereum wallet and settles on Polygon.
+   */
   venueLabel: string
   /** Set for DEX venues — they sign with a chain wallet, not API keys. */
   chain?: WalletChain
@@ -110,7 +114,9 @@ export function TradeConnectGate({
         }
         title={
           isDex
-            ? t('terminal.wallet.connectHintWallet', { chain: venueLabel })
+            ? venueLabel
+              ? t('terminal.wallet.connectHintWallet', { chain: venueLabel })
+              : t('terminal.wallet.connectHintWalletAny')
             : t('terminal.wallet.connectHintAccount', { venue: venueLabel })
         }
       >

@@ -606,8 +606,8 @@
       "system": "Sistem",
       "theme": "Tema",
       "themeDescription": "Terminal arayüzü için bir renk teması seç.",
-      "recentTickers": "Son görülen paritelerin kayan bandı",
-      "recentTickersDescription": "Parite başlığının üstünde canlı fiyatlarla son görüntülenen pariteleri kayan bant olarak göster.",
+      "recentTickers": "Piyasalar sekme olarak",
+      "recentTickersDescription": "Açtığın piyasalar üst çubukta sekme olarak kalır. Kapatırsan yalnızca bulunduğun piyasa görünür.",
       "haptics": "Dokunsal geri bildirim",
       "hapticsDescription": "Mobil terminalde parite, borsa veya sekme değiştirdiğinizde kısa bir titreşim."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Ayarlar…",
     "managePlugins": "Eklentileri Yönet…",
-    "recentTickersMarquee": "Son Görülen Paritelerin Kayan Bandı",
+    "recentTickersMarquee": "Piyasalar sekme olarak",
     "inactivityDisconnect": "Hareketsizlikte Bağlantıyı Kes",
     "trading": "İşlem",
     "configureRisk": "Riski Yapılandır…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Kripto cüzdanı",
       "groupBroker": "Aracı kurum hesabı",
       "groupExchange": "Borsa hesabı",
-      "selectWalletTopBar": "Üst çubuktan cüzdan seç",
-      "selectAccountTopBar": "Üst çubuktan hesap seç",
+      "selectWalletTopBar": "Grafiğin üstünden cüzdan seç",
+      "selectAccountTopBar": "Grafiğin üstünden hesap seç",
       "gateNoTrading": "Yalnızca piyasa verisi. Burada işlem yapılamaz."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Spot Keşfi",
         "tagline": "Neyin hareket ettiğiyle aç, ve nedenini.",
-        "description": "Spot ana sayfa panosu: hareket edenler tablosunun ve sektör şeridinin üzerinde bir piyasa nabzı rayı, yanında tam tarayıcı, ve izleme listenin üzerinde haberler. Üzerindeki her şey hesap olmadan çalışır.",
+        "description": "Spot ana sayfa panosu: solda piyasa nabzı, Fear & Greed ve sektörler, ortada hareket edenler, sağda haberlerin üzerinde izleme listen. Üzerindeki her şey hesap olmadan çalışır.",
         "menuLabel": "Varsayılan"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Tahmin Keşfi",
         "tagline": "Parite listesi değil, canlı olay piyasalarına göz atın.",
-        "description": "Olay kontratları için kurulmuş bir ana pano: olay panosunun yanında bir kategori rayı, sonuçlanmaya en yakın kontratların üzerinde en büyük olasılık hareketleri. Doldurmak için Kalshi ya da Polymarket gibi bir tahmin borsası kur.",
+        "description": "Olay kontratları için kurulmuş bir ana pano: en yakında sonuçlanacakların üzerinde kategoriler, ortada olay panosu, en büyük olasılık hareketlerinin üzerinde kripto yukarı/aşağı pencereleri. Doldurmak için Kalshi ya da Polymarket gibi bir tahmin borsası kur.",
         "menuLabel": "Varsayılan"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Perp Keşfi",
         "tagline": "Fiyata değil, taşıma maliyetine göre tara.",
-        "description": "Vadeli işlemler ana panosu: bazis takibinin üzerinde fonlama matrisi, yanlarında açık pozisyon ve fonlama uçları. Perp’leri onları tutmanın maliyetine göre sıralar; bu da bir fiyat tarayıcısının asla yanıtlamadığı sorudur.",
+        "description": "Vadeli işlemler ana panosu: geniş tarafta fonlama matrisi, yanında fonlama uçları, açık pozisyon ve bazis takibi. Perp’leri onları tutmanın maliyetine göre sıralar; bu da bir fiyat tarayıcısının asla yanıtlamadığı sorudur.",
         "menuLabel": "Varsayılan"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Varsayılan",
         "tagline": "Bir koleksiyon, galeri değil defter olarak.",
-        "description": "Çift taraflı bir sıralamanın üzerinde taban grafiği; listelemeler ve koleksiyon teklifleri gerçek derinlik olarak. Satış akışı, öğe ızgarası ve özellik tabanları aşağıdaki sekmeleri paylaşır."
+        "description": "Taban grafiği ve yanında çift taraflı bir sıralama; gerçek derinlik listelemeler ve koleksiyon teklifleridir. Öğe ızgarası, satış akışı ve özellik tabanları grafiğin altındaki sekmeleri paylaşır."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Hızlı alım tutarı",
-      "amountHint": "Bu sütundaki şimşeklerin Solana cüzdanınızdan etkin yürütme profiliyle harcadığı SOL tutarı. Almak için şimşeğe basılı tutun ya da Ayarlar › Risk’te seçtiyseniz tek tık.",
+      "amountHint": "Bu sütundaki şimşeklerin Solana cüzdanınızdan etkin yürütme profiliyle harcadığı SOL tutarı. Almak için şimşeğe basılı tutun ya da Ayarlar › Risk yönetimi’nde seçtiyseniz tek tık.",
       "amountLabel": "Tutar (SOL)",
       "buy": "{{sol}} SOL karşılığında {{symbol}} al",
       "bought": "{{sol}} SOL karşılığında {{symbol}} alındı",

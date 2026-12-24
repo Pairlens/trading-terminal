@@ -376,7 +376,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'Vote',
     tagline: 'Browse live event markets, not a catalog of pairs.',
     description:
-      'A home board built for event contracts: a category rail beside the event board, with the biggest odds moves over the contracts closest to settling. Install a prediction venue such as Kalshi or Polymarket to fill it.',
+      "A home board built for event contracts: categories over what settles soonest, the event board in the middle, and crypto's up and down windows over the biggest odds moves. Install a prediction venue such as Kalshi or Polymarket to fill it.",
     facets: {
       traderTypes: ['news-trader', 'swing-trader'],
       assetClasses: ['predictions'],

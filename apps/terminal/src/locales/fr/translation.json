@@ -606,8 +606,8 @@
       "system": "Système",
       "theme": "Thème",
       "themeDescription": "Sélectionnez un thème de couleur pour l’interface du terminal.",
-      "recentTickers": "Bandeau des tickers récents",
-      "recentTickersDescription": "Afficher les paires récemment consultées avec leurs prix en direct dans un bandeau au-dessus de l’en-tête de paire.",
+      "recentTickers": "Marchés en onglets",
+      "recentTickersDescription": "Les marchés que vous ouvrez restent en onglets dans la barre du haut. Désactivé, seul le marché actuel s’affiche.",
       "haptics": "Retour haptique",
       "hapticsDescription": "Une brève impulsion quand vous changez de paire, de plateforme ou d’onglet sur le terminal mobile."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Paramètres…",
     "managePlugins": "Gérer les plugins…",
-    "recentTickersMarquee": "Bandeau des tickers récents",
+    "recentTickersMarquee": "Marchés en onglets",
     "inactivityDisconnect": "Déconnexion pour inactivité",
     "trading": "Trading",
     "configureRisk": "Configurer le risque…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Wallet crypto",
       "groupBroker": "Compte broker",
       "groupExchange": "Compte d’exchange",
-      "selectWalletTopBar": "Sélectionnez le portefeuille dans la barre supérieure",
-      "selectAccountTopBar": "Sélectionnez le compte dans la barre supérieure",
+      "selectWalletTopBar": "Choisissez le portefeuille au-dessus du graphique",
+      "selectAccountTopBar": "Choisissez le compte au-dessus du graphique",
       "gateNoTrading": "Données de marché uniquement. Impossible de trader ici."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Découverte Spot",
         "tagline": "Ouvre sur ce qui a bougé, et pourquoi.",
-        "description": "Le tableau d’accueil spot : un bandeau de pouls du marché au-dessus du tableau des mouvements et du bandeau sectoriel, avec le scanner complet à côté et les actualités au-dessus de votre watchlist. Tout y fonctionne sans compte.",
+        "description": "Le tableau d’accueil spot : à gauche le pouls du marché, Fear & Greed et les secteurs, au centre les mouvements, à droite votre watchlist au-dessus des actualités. Tout y fonctionne sans compte.",
         "menuLabel": "Par défaut"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Découverte des prédictions",
         "tagline": "Parcourez les marchés d’événements en direct, pas un catalogue de paires.",
-        "description": "Un tableau d’accueil conçu pour les contrats d’événements : une colonne de catégories à côté du tableau des événements, avec les plus gros mouvements de cotes au-dessus des contrats les plus proches de leur échéance. Installez une plateforme de prédiction comme Kalshi ou Polymarket pour le remplir.",
+        "description": "Un tableau d’accueil conçu pour les contrats d’événements : les catégories au-dessus de ce qui se règle le plus tôt, le tableau des événements au centre, et les fenêtres crypto hausse ou baisse au-dessus des plus gros mouvements de cotes. Installez une plateforme de prédiction comme Kalshi ou Polymarket pour le remplir.",
         "menuLabel": "Par défaut"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Découverte des perpétuels",
         "tagline": "Scannez par coût du carry, pas par prix.",
-        "description": "Le tableau d’accueil des futures : la matrice de financement au-dessus du moniteur de base, avec l’open interest et les extrêmes de financement à côté. Il classe les perpétuels selon ce que coûte leur détention, la question à laquelle un scanner de prix ne répond jamais.",
+        "description": "Le tableau d’accueil des futures : la matrice de financement occupe le côté large, avec à côté les extrêmes de financement, les positions ouvertes et le moniteur de base. Il classe les perpétuels selon ce que coûte leur détention, la question à laquelle un scanner de prix ne répond jamais.",
         "menuLabel": "Par défaut"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Par défaut",
         "tagline": "Une collection comme un carnet, pas comme une galerie.",
-        "description": "Le graphique du plancher au-dessus d’une échelle à deux côtés, avec les mises en vente et les offres de collection comme véritable profondeur. Le fil des ventes, la grille des objets et les planchers par trait se partagent les onglets du bas."
+        "description": "Le graphique du plancher avec, à côté, une échelle à deux côtés où les mises en vente et les offres de collection sont la vraie profondeur. La grille des objets, le fil des ventes et les planchers par trait se partagent les onglets sous le graphique."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Montant d’achat rapide",
-      "amountHint": "Ce que dépensent les éclairs de cette colonne, en SOL, depuis votre portefeuille Solana via le préréglage d’exécution actif. Maintenez un éclair pour acheter, ou un seul clic si vous l’avez choisi dans Réglages › Risque.",
+      "amountHint": "Ce que dépensent les éclairs de cette colonne, en SOL, depuis votre portefeuille Solana via le préréglage d’exécution actif. Maintenez un éclair pour acheter, ou un seul clic si vous l’avez choisi dans Réglages › Gestion du risque.",
       "amountLabel": "Montant (SOL)",
       "buy": "Acheter {{symbol}} pour {{sol}} SOL",
       "bought": "{{symbol}} acheté pour {{sol}} SOL",

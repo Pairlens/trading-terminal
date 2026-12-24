@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 7
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 24 DEC 2026
 readTime: 5 min read
 ---
 
@@ -17,7 +17,7 @@ nothing here is our copy of the truth. It is the exchange's own record.
 
 ## Positions
 
-Four tabs, bound to whichever connected account you pick in the panel header.
+Four tabs, bound to whichever connected account you pick above the chart.
 
 | Tab           | What it shows                                                 |
 | ------------- | ------------------------------------------------------------- |
@@ -31,12 +31,12 @@ trading sense is something you opened with borrowed money and will have to close
 to realise. Buying Bitcoin outright is not a position, it is just owning
 Bitcoin, and that shows up under Balances.
 
-Rather than draw a plausible-looking empty table, the tab says "Spot mode, no
+Rather than draw a plausible-looking empty table, the tab says "Spot mode: no
 margin positions" so you know nothing is missing.
 
-Leveraged positions get their own panels. **Futures Positions** lists your open
+Leveraged positions get their own panels. **Futures positions** lists your open
 perpetuals with entry, mark, liquidation level and unrealised profit and loss.
-**Prediction Positions** lists event contracts. Both are separate panels because
+**Prediction positions** lists event contracts. Both are separate panels because
 a position with a liquidation price and a contract that settles on a real-world
 event need genuinely different columns.
 
@@ -69,16 +69,16 @@ Portfolio appears once per workspace.
 
 ## Risk
 
-A compact readout of your current window against the caps you set. It sits in a
-corner and says one of:
+A compact readout of your current window against the caps you set. On most boards
+it is one line under the chart, and it says one of:
 
 | State             | Meaning                                      |
 | ----------------- | -------------------------------------------- |
 | **All clear**     | Inside every limit                           |
 | **Caution**       | Approaching one                              |
 | **Limit hit**     | A cap has been breached                      |
-| **Buys Locked**   | New buys are blocked by the action you chose |
-| **Orders Locked** | All new orders are blocked                   |
+| **Buys locked**   | New buys are blocked by the action you chose |
+| **Orders locked** | All new orders are blocked                   |
 
 Alongside it: the window's profit and loss, your trade count, and your exposure.
 

@@ -606,8 +606,8 @@
       "system": "Sistema",
       "theme": "Tema",
       "themeDescription": "Selecciona un tema de color para la interfaz del terminal.",
-      "recentTickers": "Marquesina de tickers recientes",
-      "recentTickersDescription": "Muestra los pares vistos recientemente con precios en vivo en una marquesina sobre el encabezado del par.",
+      "recentTickers": "Mercados en pestañas",
+      "recentTickersDescription": "Los mercados que abres quedan como pestañas en la barra superior. Si lo desactivas, solo se ve el actual.",
       "haptics": "Respuesta háptica",
       "hapticsDescription": "Un toque breve al cambiar de par, de exchange o de pestaña en el terminal móvil."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Configuración…",
     "managePlugins": "Gestionar plugins…",
-    "recentTickersMarquee": "Marquesina de tickers recientes",
+    "recentTickersMarquee": "Mercados en pestañas",
     "inactivityDisconnect": "Desconexión por inactividad",
     "trading": "Trading",
     "configureRisk": "Configurar riesgo…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Wallet cripto",
       "groupBroker": "Cuenta de bróker",
       "groupExchange": "Cuenta de exchange",
-      "selectWalletTopBar": "Selecciona la wallet en la barra superior",
-      "selectAccountTopBar": "Selecciona la cuenta en la barra superior",
+      "selectWalletTopBar": "Elige la wallet encima del gráfico",
+      "selectAccountTopBar": "Elige la cuenta encima del gráfico",
       "gateNoTrading": "Solo datos de mercado. Aquí no se puede operar."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Descubrimiento Spot",
         "tagline": "Empieza por lo que se movió, y por qué.",
-        "description": "El tablero de inicio de spot: un carril de pulso de mercado sobre la tabla de movers y el carril sectorial, con el escáner completo al lado y noticias sobre tu watchlist. Todo en él funciona sin cuenta.",
+        "description": "El tablero de inicio de spot: a la izquierda el pulso del mercado, Miedo y codicia y los sectores, en el centro los movers y a la derecha tu watchlist sobre las noticias. Todo en él funciona sin cuenta.",
         "menuLabel": "Predeterminado"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Descubrimiento de predicciones",
         "tagline": "Explora mercados de eventos en vivo, no un catálogo de pares.",
-        "description": "Un tablero de inicio hecho para contratos de eventos: una columna de categorías junto al tablero de eventos, con los mayores movimientos de cuotas sobre los contratos más cercanos a resolverse. Instala una plataforma de predicciones como Kalshi o Polymarket para llenarlo.",
+        "description": "Un tablero de inicio hecho para contratos de eventos: las categorías sobre lo que se resuelve antes, el tablero de eventos en el centro y las ventanas de cripto sube o baja sobre los mayores movimientos de cuotas. Instala una plataforma de predicciones como Kalshi o Polymarket para llenarlo.",
         "menuLabel": "Predeterminado"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Descubrimiento de perpetuos",
         "tagline": "Escanea por coste de carry, no por precio.",
-        "description": "El tablero de inicio de futuros: la matriz de financiación sobre el monitor de base, con el open interest y los extremos de financiación al lado. Clasifica los perpetuos por lo que cuesta mantenerlos, la pregunta que un escáner de precios nunca responde.",
+        "description": "El tablero de inicio de futuros: la matriz de financiación ocupa el lado ancho, con los extremos de financiación, el interés abierto y el monitor de base al lado. Clasifica los perpetuos por lo que cuesta mantenerlos, la pregunta que un escáner de precios nunca responde.",
         "menuLabel": "Predeterminado"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Predeterminado",
         "tagline": "Una colección como un libro, no como una galería.",
-        "description": "Gráfico del suelo sobre una escalera de dos lados, con listados y ofertas de colección como profundidad real. La cinta de ventas, la cuadrícula de artículos y los suelos por rasgo comparten las pestañas de abajo."
+        "description": "Gráfico del suelo con una escalera de dos lados junto a él, donde los listados y las ofertas de colección son la profundidad real. La cuadrícula de artículos, la cinta de ventas y los suelos por rasgo comparten las pestañas bajo el gráfico."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Importe de compra rápida",
-      "amountHint": "Lo que gastan los rayos de esta columna, en SOL, desde tu monedero de Solana a través del preajuste de ejecución activo. Mantén pulsado un rayo para comprar, o un solo clic si lo elegiste en Ajustes › Riesgo.",
+      "amountHint": "Lo que gastan los rayos de esta columna, en SOL, desde tu monedero de Solana a través del preajuste de ejecución activo. Mantén pulsado un rayo para comprar, o un solo clic si lo elegiste en Ajustes › Gestión de riesgo.",
       "amountLabel": "Importe (SOL)",
       "buy": "Comprar {{symbol}} por {{sol}} SOL",
       "bought": "{{symbol}} comprado por {{sol}} SOL",

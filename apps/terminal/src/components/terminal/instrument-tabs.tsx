@@ -17,8 +17,14 @@ import { Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatMarketRef } from '@pairlens/shared/market-ref'
 import { cn } from '@pairlens/ui'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@pairlens/ui/components/ui/tooltip'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import type { TickDirection } from '@/hooks/use-live-pair-price'
+import type { SessionPhase } from '@/lib/equities/session'
 
 import {
   HEADER_ICON,
@@ -27,6 +33,7 @@ import {
 } from '@/components/chrome/header-chrome'
 import { PairSymbol } from '@/components/pair-picker/pair-avatar'
 import { PairSwitcher } from '@/components/pair-picker/pair-switcher'
+import { useEquitySession } from '@/hooks/use-equity-session'
 import { useLivePairPrice } from '@/hooks/use-live-pair-price'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { assetClassIcon } from '@/lib/asset-class/icons'
@@ -99,6 +106,7 @@ export function InstrumentTabs({ current, onPairHover }: InstrumentTabsProps) {
 
   const visual = assetClassVisual(current.cls)
   const Icon = assetClassIcon(current.cls)
+  const detail = useSessionDetail(current)
 
   return (
     <div className="flex min-w-0 shrink items-center gap-1">
@@ -110,37 +118,53 @@ export function InstrumentTabs({ current, onPairHover }: InstrumentTabsProps) {
       >
         {tabs.map((ref) =>
           sameInstrument(ref, current) ? (
-            <PairSwitcher
-              key="open"
-              pairKey={current.id}
-              assetClass={current.cls}
-              onPairHover={onPairHover}
-              trigger={
-                <button
-                  type="button"
-                  data-open-tab={formatMarketRef(current)}
-                  aria-current="page"
-                  // `min-w-0` + `max-w`, not `shrink-0`: a prediction title is
-                  // as long as its question, and one that refuses to shrink
-                  // pushes everything else off the bar.
-                  className={cn(
-                    HEADER_TAB_ON,
-                    visual.fill,
-                    'max-w-[min(26rem,40vw)] cursor-pointer',
-                  )}
-                  aria-label={t('pairPicker.switchPair')}
-                />
-              }
-            >
-              <Icon className="size-4 shrink-0" strokeWidth={2.25} />
-              <PairSymbol
-                symbol={current.id}
+            <Tooltip key="open">
+              <PairSwitcher
+                pairKey={current.id}
                 assetClass={current.cls}
-                market={current.market}
-                className="min-w-0 font-sans font-bold *:text-inherit!"
-              />
-              <span className="shrink-0">{t(visual.labelKey)}</span>
-            </PairSwitcher>
+                onPairHover={onPairHover}
+                trigger={
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        data-open-tab={formatMarketRef(current)}
+                        aria-current="page"
+                        // `min-w-0` + `max-w`, not `shrink-0`: a prediction
+                        // title is as long as its question, and one that
+                        // refuses to shrink pushes everything else off the bar.
+                        className={cn(
+                          HEADER_TAB_ON,
+                          visual.fill,
+                          'max-w-[min(26rem,40vw)] cursor-pointer',
+                        )}
+                        aria-label={t('pairPicker.switchPair')}
+                      />
+                    }
+                  />
+                }
+              >
+                <Icon className="size-4 shrink-0" strokeWidth={2.25} />
+                <PairSymbol
+                  symbol={current.id}
+                  assetClass={current.cls}
+                  market={current.market}
+                  className="min-w-0 font-sans font-bold *:text-inherit!"
+                />
+                <span className="shrink-0">{t(visual.labelKey)}</span>
+                {detail && (
+                  <span className="shrink-0 font-normal">{detail}</span>
+                )}
+              </PairSwitcher>
+              {/* The class changes what a click costs you, so what it means
+                  is one hover away. */}
+              <TooltipContent side="bottom" align="start">
+                <p className="font-medium">{t(visual.nameKey)}</p>
+                <p className="max-w-56 text-xs text-muted-foreground">
+                  {t(visual.descriptionKey)}
+                </p>
+              </TooltipContent>
+            </Tooltip>
           ) : (
             <OtherTab
               key={formatMarketRef(ref)}
@@ -168,6 +192,26 @@ export function InstrumentTabs({ current, onPairHover }: InstrumentTabsProps) {
       </PairSwitcher>
     </div>
   )
+}
+
+/** Static keys, because the i18n audit cannot follow a template literal. */
+const SESSION_DETAIL: Record<SessionPhase, string | null> = {
+  pre: 'session.statePre',
+  // Said only when it is the exception: this order is going into pre-market.
+  rth: null,
+  post: 'session.statePost',
+  closed: 'session.stateClosed',
+}
+
+/** A market out of hours changes the trade. (A token's chain is already said by
+ *  its symbol.) */
+function useSessionDetail(ref: MarketRef): string | null {
+  const { t } = useTranslation()
+  // Only a stock pays for the calendar; elsewhere the hook is inert.
+  const session = useEquitySession({ enabled: ref.cls === 'stocks' })
+  if (ref.cls !== 'stocks' || !session.state) return null
+  const key = SESSION_DETAIL[session.state.phase]
+  return key ? t(key) : null
 }
 
 // Memoized: each tab re-renders on its own tick only, so one busy pair never

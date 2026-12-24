@@ -606,8 +606,8 @@
       "system": "Sistem",
       "theme": "Tema",
       "themeDescription": "Pilih tema warna untuk antarmuka terminal.",
-      "recentTickers": "Marquee ticker terbaru",
-      "recentTickersDescription": "Tampilkan pair yang baru dilihat dengan harga live dalam marquee di atas header pair.",
+      "recentTickers": "Pasar sebagai tab",
+      "recentTickersDescription": "Pasar yang Anda buka tetap ada sebagai tab di bilah atas. Jika dimatikan, hanya yang sedang dibuka yang tampil.",
       "haptics": "Umpan balik haptik",
       "hapticsDescription": "Ketukan singkat saat kamu mengganti pair, bursa, atau tab di terminal mobile."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Pengaturan…",
     "managePlugins": "Kelola Plugin…",
-    "recentTickersMarquee": "Marquee Ticker Terbaru",
+    "recentTickersMarquee": "Pasar sebagai tab",
     "inactivityDisconnect": "Putuskan Saat Tidak Aktif",
     "trading": "Trading",
     "configureRisk": "Konfigurasi Risiko…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Wallet kripto",
       "groupBroker": "Akun broker",
       "groupExchange": "Akun bursa",
-      "selectWalletTopBar": "Pilih wallet di bilah atas",
-      "selectAccountTopBar": "Pilih akun di bilah atas",
+      "selectWalletTopBar": "Pilih wallet di atas chart",
+      "selectAccountTopBar": "Pilih akun di atas chart",
       "gateNoTrading": "Hanya data pasar. Tidak bisa berdagang di sini."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Penemuan Spot",
         "tagline": "Buka dengan apa yang bergerak, dan kenapa.",
-        "description": "Papan beranda spot: strip denyut market di atas tabel penggerak dan pita sektor, dengan scanner lengkap di sampingnya dan berita di atas daftar pantauan Anda. Semua di dalamnya berfungsi tanpa akun.",
+        "description": "Papan beranda spot: di kiri denyut market, Fear & Greed, dan sektor, di tengah para penggerak, di kanan daftar pantauan Anda di atas berita. Semua di dalamnya berfungsi tanpa akun.",
         "menuLabel": "Default"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Penjelajahan Prediksi",
         "tagline": "Jelajahi pasar peristiwa langsung, bukan katalog pasangan.",
-        "description": "Papan beranda yang dibuat untuk kontrak acara: rel kategori di samping papan acara, dengan pergerakan peluang terbesar di atas kontrak yang paling dekat dengan penyelesaian. Pasang venue prediksi seperti Kalshi atau Polymarket untuk mengisinya.",
+        "description": "Papan beranda yang dibuat untuk kontrak acara: kategori di atas yang paling cepat selesai, papan acara di tengah, dan jendela kripto naik atau turun di atas pergerakan peluang terbesar. Pasang venue prediksi seperti Kalshi atau Polymarket untuk mengisinya.",
         "menuLabel": "Default"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Penjelajahan Perps",
         "tagline": "Pindai berdasarkan biaya carry, bukan harga.",
-        "description": "Papan beranda futures: matriks funding di atas monitor basis, dengan open interest dan funding ekstrem di sampingnya. Ini memeringkat perp berdasarkan biaya menahannya, pertanyaan yang tidak pernah dijawab oleh scanner berbasis harga.",
+        "description": "Papan beranda futures: matriks funding mengisi sisi yang lebar, dengan funding ekstrem, minat terbuka, dan monitor basis di sampingnya. Ini memeringkat perp berdasarkan biaya menahannya, pertanyaan yang tidak pernah dijawab oleh scanner berbasis harga.",
         "menuLabel": "Default"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Default",
         "tagline": "Koleksi sebagai order book, bukan galeri.",
-        "description": "Grafik floor di atas tangga dua sisi, dengan listing dan penawaran koleksi sebagai kedalaman nyata. Pita penjualan, grid item, dan floor per trait berbagi tab di bawahnya."
+        "description": "Grafik floor dengan tangga dua sisi di sampingnya, di mana listing dan penawaran koleksi adalah kedalaman yang sebenarnya. Grid item, pita penjualan, dan floor per trait berbagi tab di bawah grafik."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Jumlah beli cepat",
-      "amountHint": "Jumlah SOL yang dibelanjakan ikon petir di kolom ini dari dompet Solana Anda lewat preset eksekusi aktif. Tahan petir untuk membeli, atau sekali klik jika Anda memilihnya di Pengaturan › Risiko.",
+      "amountHint": "Jumlah SOL yang dibelanjakan ikon petir di kolom ini dari dompet Solana Anda lewat preset eksekusi aktif. Tahan petir untuk membeli, atau sekali klik jika Anda memilihnya di Pengaturan › Manajemen risiko.",
       "amountLabel": "Jumlah (SOL)",
       "buy": "Beli {{symbol}} seharga {{sol}} SOL",
       "bought": "{{symbol}} dibeli seharga {{sol}} SOL",

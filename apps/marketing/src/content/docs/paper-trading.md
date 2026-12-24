@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 4
 eyebrow: For traders
-updated: 15 DEC 2026
+updated: 24 DEC 2026
 readTime: 4 min read
 ---
 
@@ -31,7 +31,7 @@ they simulate different amounts of reality.
 
 ## 1. A paper credential
 
-When you connect an exchange, the wizard asks for a trading mode. **Paper**
+When you connect an exchange, you choose **Paper** or **Live**. **Paper**
 points at that exchange's own practice environment, using demo keys you generate
 on the venue's own site.
 
@@ -49,8 +49,9 @@ live only, because the contracts being signed against are the real ones. Asking
 for a paper credential there is refused with a message rather than quietly sent
 to production.
 
-The ticket shows a **PAPER** badge on the submit button whenever the selected
-account is a practice one.
+You can tell the two apart at a glance. With a practice account selected, the
+submit button is cream instead of green or red and says **Buy BTC on paper**, and
+the line under it says "No real money moves."
 
 A paper key goes through the same one-time **Before you trade** step as a live
 one (your country and the acknowledgments), because it uses the same connect
@@ -71,7 +72,7 @@ Going live is a separate, deliberate gate. You type **ARM LIVE** to confirm.
 ## 3. Assistant paper trades
 
 The AI's order proposals default to paper on the confirmation card, and
-**Settings → Risk Management** lets you auto-approve practice trades so the
+**Settings → Risk management** lets you auto-approve practice trades so the
 assistant can act without interrupting you. Live auto-approval is a separate
 grant, per exchange, and you can only give it from a live order card.
 

@@ -1024,7 +1024,7 @@ const PRESET_TEMPLATES: Array<WorkspaceTemplate> = [
     icon: 'Home',
     tagline: 'Open on what moved, and why.',
     description:
-      'The spot home board: a market pulse strip over the movers table and the sector tape, with the full scanner beside it and news over your watchlist. Everything on it works without an account.',
+      'The spot home board: market pulse, Fear & Greed and the sectors down the left, the movers in the middle, and your watchlist over the news. Everything on it works without an account.',
     facets: {
       traderTypes: ['day-trader', 'swing-trader', 'news-trader'],
       assetClasses: ['crypto-spot'],

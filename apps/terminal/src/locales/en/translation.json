@@ -606,8 +606,8 @@
       "system": "System",
       "theme": "Theme",
       "themeDescription": "Select a color theme for the terminal interface.",
-      "recentTickers": "Recent tickers marquee",
-      "recentTickersDescription": "Show recently viewed pairs with live prices in a marquee above the pair header.",
+      "recentTickers": "Markets as tabs",
+      "recentTickersDescription": "Keep the markets you open as tabs in the top bar. Off shows only the one you are on.",
       "haptics": "Haptic feedback",
       "hapticsDescription": "A short tap when you switch pairs, venues or tabs on the mobile terminal."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Settings…",
     "managePlugins": "Manage Plugins…",
-    "recentTickersMarquee": "Recent Tickers Marquee",
+    "recentTickersMarquee": "Markets as Tabs",
     "inactivityDisconnect": "Inactivity Disconnect",
     "trading": "Trading",
     "configureRisk": "Configure Risk…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Crypto Wallet",
       "groupBroker": "Broker Account",
       "groupExchange": "Exchange Account",
-      "selectWalletTopBar": "Select wallet in top bar",
-      "selectAccountTopBar": "Select account in top bar",
+      "selectWalletTopBar": "Choose a wallet above the chart",
+      "selectAccountTopBar": "Choose an account above the chart",
       "gateNoTrading": "Market data only. Orders can't be placed here."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Spot Discovery",
         "tagline": "Open on what moved, and why.",
-        "description": "The spot home board: a market pulse strip over the movers table and the sector tape, with the full scanner beside it and news over your watchlist. Everything on it works without an account.",
+        "description": "The spot home board: market pulse, Fear & Greed and the sectors down the left, the movers in the middle, and your watchlist over the news. Everything on it works without an account.",
         "menuLabel": "Default"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Prediction Discovery",
         "tagline": "Browse live event markets, not a catalog of pairs.",
-        "description": "A home board built for event contracts: a category rail beside the event board, with the biggest odds moves over the contracts closest to settling. Install a prediction venue such as Kalshi or Polymarket to fill it.",
+        "description": "A home board built for event contracts: categories over what settles soonest, the event board in the middle, and crypto's up and down windows over the biggest odds moves. Install a prediction venue such as Kalshi or Polymarket to fill it.",
         "menuLabel": "Default"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Perps Discovery",
         "tagline": "Scan by cost of carry, not by price.",
-        "description": "The futures home board: the funding matrix over the basis monitor, with open interest and the funding extremes beside them. It ranks perps by what holding them costs, which is the question a price scanner never answers.",
+        "description": "The futures home board: the funding matrix takes the wide side, with the funding extremes, open interest and the basis monitor beside it. It ranks perps by what holding them costs, which is the question a price scanner never answers.",
         "menuLabel": "Default"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Default",
         "tagline": "A collection as a book, not a gallery.",
-        "description": "Floor chart over a two-sided ladder, with listings and collection offers as real depth. The sales tape, the items grid and trait floors share the tabs below."
+        "description": "Floor chart with a two-sided ladder beside it, where listings and collection offers are the real depth. The items grid, the sales tape and trait floors share the tabs below the chart."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7734,7 +7734,7 @@
     },
     "quickBuy": {
       "amountTitle": "Quick buy amount",
-      "amountHint": "What the bolts in this column spend, in SOL, from your Solana wallet through the active execution preset. Press and hold a bolt to buy, or click once if you chose that in Settings › Risk.",
+      "amountHint": "What the bolts in this column spend, in SOL, from your Solana wallet through the active execution preset. Press and hold a bolt to buy, or click once if you chose that in Settings › Risk management.",
       "amountLabel": "Amount (SOL)",
       "buy": "Buy {{symbol}} for {{sol}} SOL",
       "bought": "Bought {{symbol}} for {{sol}} SOL",

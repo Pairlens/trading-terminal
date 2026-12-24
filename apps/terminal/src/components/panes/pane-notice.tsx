@@ -27,6 +27,7 @@ export function PaneNotice({
   body,
   keep,
   hushed = false,
+  row = false,
   children,
   className,
 }: {
@@ -36,6 +37,8 @@ export function PaneNotice({
   /** One more quiet line, first to go when the panel is short. */
   keep?: ReactNode
   hushed?: boolean
+  /** Its parent gives it one row, so it never asks for more. */
+  row?: boolean
   /** The way out: `PaneNoticeButton`s, the main one first. */
   children?: ReactNode
   className?: string
@@ -44,6 +47,7 @@ export function PaneNotice({
     <div
       className={cn('pane-notice', className)}
       data-hushed={hushed ? '' : undefined}
+      data-row={row ? '' : undefined}
     >
       <div className="pane-notice-in">
         {art && !hushed ? <div className="pane-notice-art">{art}</div> : null}

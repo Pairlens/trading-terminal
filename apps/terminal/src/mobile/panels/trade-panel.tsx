@@ -1638,6 +1638,7 @@ export default memo(function MobileTradePanel() {
             chain={walletChain}
             market={focusedVenue}
             onConnect={openConnect}
+            prediction={isPrediction}
             readOnly={!marketInfo?.capabilities.includes('trade')}
             venueLabel={venueLabel}
           />
@@ -1719,6 +1720,7 @@ function ConnectNotice({
   market,
   venueLabel,
   chain,
+  prediction,
   readOnly,
   onConnect,
 }: {
@@ -1726,6 +1728,8 @@ function ConnectNotice({
   /** Venue name, or the CHAIN name for a swap venue. */
   venueLabel: string
   chain?: WalletChain
+  /** Polymarket takes an Ethereum wallet and settles on Polygon. */
+  prediction: boolean
   readOnly: boolean
   onConnect: () => void
 }) {
@@ -1735,7 +1739,9 @@ function ConnectNotice({
   const title = readOnly
     ? venueLabel
     : wallet
-      ? t('terminal.wallet.connectHintWallet', { chain: venueLabel })
+      ? prediction
+        ? t('terminal.wallet.connectHintWalletAny')
+        : t('terminal.wallet.connectHintWallet', { chain: venueLabel })
       : t('terminal.wallet.connectHintAccount', { venue: venueLabel })
 
   return (

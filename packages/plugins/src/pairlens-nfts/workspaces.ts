@@ -286,7 +286,7 @@ export const NFT_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'Gem',
     tagline: 'A collection as a book, not a gallery',
     description:
-      'Floor chart over a two-sided ladder, with listings and collection offers as real depth. The sales tape, the items grid and trait floors share the tabs below.',
+      'Floor chart with a two-sided ladder beside it, where listings and collection offers are the real depth. The items grid, the sales tape and trait floors share the tabs below the chart.',
     facets: {
       traderTypes: ['active', 'swing'],
       assetClasses: ['nfts'],

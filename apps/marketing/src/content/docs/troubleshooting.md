@@ -92,9 +92,9 @@ vault is sealed, which is what happens in a browser after every reload. One
 unlock and the chart, the book, and the watchlist quotes fill in without a
 refresh.
 
-Account panels word it differently on purpose. **Your Position** asks you to
+Account panels word it differently on purpose. **Your position** asks you to
 connect Alpaca to see your account, because what a key unlocks there is your own
-shares, cost basis and P&L rather than a price feed. Margin Health does the same
+shares, cost basis and P&L rather than a price feed. Margin health does the same
 on the futures boards.
 
 In a browser you can make that unlock a single touch by enrolling a passkey in
@@ -137,7 +137,7 @@ blank.
 
 ## Panels are missing from the catalogue
 
-News, Top Coins, Heatmap, and Fear and Greed read from the App Server. In
+News, Top coins, Heatmap, and Fear & Greed read from the App Server. In
 [standalone mode](/docs/self-hosting#standalone-mode), or with
 `VITE_APP_SERVER_URL` explicitly empty, they are hidden rather than broken.
 

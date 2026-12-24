@@ -26,6 +26,11 @@
   min-height: 112px;
 }
 
+/* One that already stands in a row of its own height. */
+.board-fit .pane-notice[data-row] {
+  min-height: 0;
+}
+
 .pane-notice-in {
   position: relative;
   display: flex;
@@ -188,6 +193,7 @@
 @container (max-height: 84px) {
   .pane-notice-in {
     display: flex;
+    align-items: stretch;
     justify-content: center;
   }
 
@@ -232,6 +238,8 @@
 /* A panel whose neighbour already carries the button says the sentence and
    stops: no drawing, no second line, nothing to press. */
 .pane-notice[data-hushed] .pane-notice-in {
+  display: flex;
+  align-items: stretch;
   justify-content: center;
 }
 

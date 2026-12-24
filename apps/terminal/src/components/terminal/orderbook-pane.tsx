@@ -79,6 +79,11 @@ function formatSpread(spread: number, prediction: boolean): string {
   })
 }
 
+/** Two figures say it at any depth: 0.4% on a thin pair, 0.0002% on BTC. */
+export function formatSpreadPercent(percent: number, language: string): string {
+  return `${percent.toLocaleString(language, { maximumSignificantDigits: 2 })}%`
+}
+
 function formatTickSize(tick: number): string {
   if (tick >= 1) return tick.toLocaleString()
   // Show meaningful decimals without trailing zeros
@@ -444,7 +449,7 @@ function OrderbookPaneInner({
   orderbookData: OrderbookStreamValue
   pairKey: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const {
     orderbook,
     baseTickSize: serverBaseTickSize,
@@ -595,13 +600,19 @@ function OrderbookPaneInner({
     [bids, asks],
   )
 
+  // From the book itself. A grouped row is rounded to its step, and a spread
+  // between two of them would be the step's size, not the market's.
+  const bestBid = book?.bids[0]?.price
+  const bestAsk = book?.asks[0]?.price
   const spread = useMemo(() => {
-    if (!bids.length || !asks.length) return null
-    const bestBid = bids[0].price
-    const bestAsk = asks[asks.length - 1].price
-    const spreadValue = bestAsk - bestBid
-    return { value: spreadValue, mid: (bestBid + bestAsk) / 2 }
-  }, [bids, asks])
+    if (bestBid == null || bestAsk == null) return null
+    const value = bestAsk - bestBid
+    return {
+      value,
+      percent: bestBid > 0 ? (value / bestBid) * 100 : 0,
+      mid: (bestBid + bestAsk) / 2,
+    }
+  }, [bestBid, bestAsk])
 
   const formatPriceCell = predictionPrices
     ? formatPredictionBookPrice
@@ -779,6 +790,9 @@ function OrderbookPaneInner({
                 {t('terminal.orderbook.spread', {
                   spread: formatSpread(spread.value, predictionPrices),
                 })}
+                <span className="ml-1.5 tabular-nums">
+                  {formatSpreadPercent(spread.percent, i18n.language)}
+                </span>
               </span>
             </div>
           )}

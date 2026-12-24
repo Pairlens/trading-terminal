@@ -44,7 +44,10 @@ import { formatPredictionBookPrice } from '@/lib/format-price'
 import { useOrderbookMetric } from '@/hooks/use-orderbook-metric'
 import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
 import { useOptionalTickerData } from '@/lib/chart-terminal-context'
-import { formatAmount } from '@/components/terminal/orderbook-pane'
+import {
+  formatAmount,
+  formatSpreadPercent,
+} from '@/components/terminal/orderbook-pane'
 import {
   magnitudeFillColor,
   magnitudeIntensity,
@@ -281,7 +284,7 @@ export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
                           ),
                     })}
                     <span className="block tabular-nums">
-                      {`${spread.pct.toLocaleString(i18n.language, { maximumFractionDigits: 3 })}%`}
+                      {formatSpreadPercent(spread.pct, i18n.language)}
                     </span>
                   </span>
                 ) : null}

@@ -164,7 +164,7 @@ function Brief({ context }: { context: PredictionEventContext }) {
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="pb-2">
+        <div className="pr-3.5 pb-2">
           {rules ? (
             <>
               {/* The contract the criteria settle, named. On a ladder the

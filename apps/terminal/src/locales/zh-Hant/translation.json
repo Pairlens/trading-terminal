@@ -606,8 +606,8 @@
       "system": "跟隨系統",
       "theme": "佈景主題",
       "themeDescription": "為終端機介面選擇一個配色主題。",
-      "recentTickers": "近期行情跑馬燈",
-      "recentTickersDescription": "在交易對標頭上方以跑馬燈顯示近期查看過的交易對即時報價。",
+      "recentTickers": "以分頁顯示市場",
+      "recentTickersDescription": "開啟過的市場會以分頁留在頂部列。關閉後只顯示目前的市場。",
       "haptics": "觸覺回饋",
       "hapticsDescription": "在行動終端機切換交易對、交易所或分頁時輕微震動。"
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "設定…",
     "managePlugins": "管理外掛…",
-    "recentTickersMarquee": "近期行情跑馬燈",
+    "recentTickersMarquee": "以分頁顯示市場",
     "inactivityDisconnect": "閒置自動斷線",
     "trading": "交易",
     "configureRisk": "設定風險…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "加密錢包",
       "groupBroker": "券商帳戶",
       "groupExchange": "交易所帳戶",
-      "selectWalletTopBar": "在頂部列選擇錢包",
-      "selectAccountTopBar": "在頂部列選擇帳戶",
+      "selectWalletTopBar": "在圖表上方選擇錢包",
+      "selectAccountTopBar": "在圖表上方選擇帳戶",
       "gateNoTrading": "僅提供行情資料，無法在此交易。"
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "現貨探索",
         "tagline": "打開就看到誰在動，為什麼動。",
-        "description": "現貨首頁看板：市場脈動條，其下方是漲跌幅排行榜和產業欄，旁邊是完整掃描器，自選清單之上是新聞。全部功能無需帳戶即可使用。",
+        "description": "現貨首頁看板：左側是市場脈動、Fear & Greed 和產業，中間是漲跌幅排行榜，右側是自選清單和下方的新聞。全部功能無需帳戶即可使用。",
         "menuLabel": "預設"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "預測市場探索",
         "tagline": "瀏覽正在進行的事件市場，而不是交易對目錄。",
-        "description": "為事件合約打造的首頁看板：事件看板旁邊是分類欄，最大的機率變動，其下方是即將結算的合約。安裝 Kalshi 或 Polymarket 等預測平台即可填滿看板。",
+        "description": "為事件合約打造的首頁看板：左側是分類和即將結算的合約，中間是事件看板，右側是加密漲跌和最大的機率變動。安裝 Kalshi 或 Polymarket 等預測平台即可填滿看板。",
         "menuLabel": "預設"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "永續合約探索",
         "tagline": "按持倉成本掃描，而不是按價格。",
-        "description": "期貨首頁看板：資金費率矩陣，其下方是基差監控，旁邊是未平倉量與資金費極值。它按持有成本給永續合約排名，這正是價格掃描器永遠回答不了的問題。",
+        "description": "期貨首頁看板：較寬的一側是資金費率矩陣，旁邊是資金費極值、未平倉量和基差監控。它按持有成本給永續合約排名，這正是價格掃描器永遠回答不了的問題。",
         "menuLabel": "預設"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "預設",
         "tagline": "把系列當成盤口，而不是畫廊。",
-        "description": "地板價圖表下方是雙邊階梯，掛售與系列出價構成真實深度。成交明細、物品清單與屬性地板價共用下方的分頁。"
+        "description": "地板價圖表旁邊是雙邊階梯，掛售與系列出價構成真實深度。物品清單、成交明細與屬性地板價共用圖表下方的分頁。"
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "快速買入金額",
-      "amountHint": "本欄閃電按鈕透過目前的執行預設從你的 Solana 錢包花費的 SOL 數量。長按閃電買入；若在設定 › 風險中選擇了單擊，則單擊即可。",
+      "amountHint": "本欄閃電按鈕透過目前的執行預設從你的 Solana 錢包花費的 SOL 數量。長按閃電買入；若在設定 › 風險管理中選擇了單擊，則單擊即可。",
       "amountLabel": "金額 (SOL)",
       "buy": "用 {{sol}} SOL 買入 {{symbol}}",
       "bought": "已用 {{sol}} SOL 買入 {{symbol}}",

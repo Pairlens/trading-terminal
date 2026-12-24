@@ -606,8 +606,8 @@
       "system": "跟随系统",
       "theme": "主题",
       "themeDescription": "为终端界面选择一个配色主题。",
-      "recentTickers": "最近查看行情跑马灯",
-      "recentTickersDescription": "在交易对标题上方以跑马灯形式显示最近查看的交易对及其实时价格。",
+      "recentTickers": "以标签页显示市场",
+      "recentTickersDescription": "打开过的市场会以标签页留在顶部栏。关闭后只显示当前市场。",
       "haptics": "触感反馈",
       "hapticsDescription": "在移动终端切换交易对、交易所或标签页时轻微震动。"
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "设置……",
     "managePlugins": "管理插件……",
-    "recentTickersMarquee": "最近行情跑马灯",
+    "recentTickersMarquee": "以标签页显示市场",
     "inactivityDisconnect": "闲置断开连接",
     "trading": "交易",
     "configureRisk": "配置风险……",
@@ -3812,8 +3812,8 @@
       "groupWallet": "加密钱包",
       "groupBroker": "券商账户",
       "groupExchange": "交易所账户",
-      "selectWalletTopBar": "在顶部栏选择钱包",
-      "selectAccountTopBar": "在顶部栏选择账户",
+      "selectWalletTopBar": "在图表上方选择钱包",
+      "selectAccountTopBar": "在图表上方选择账户",
       "gateNoTrading": "仅提供行情数据，无法在此交易。"
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "现货发现",
         "tagline": "打开就看到谁在动，为什么动。",
-        "description": "现货首页看板：市场脉搏条，其下方是涨跌幅榜和板块栏，旁边是完整扫描器，自选列表之上是新闻。全部功能无需账户即可使用。",
+        "description": "现货首页看板：左侧是市场脉搏、Fear & Greed 和板块，中间是涨跌幅榜，右侧是自选列表和下方的新闻。全部功能无需账户即可使用。",
         "menuLabel": "默认"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "预测市场发现",
         "tagline": "浏览正在进行的事件市场，而不是交易对目录。",
-        "description": "为事件合约打造的首页看板：事件看板旁边是分类栏，最大的概率变动，其下方是即将结算的合约。安装 Kalshi 或 Polymarket 等预测平台即可填满看板。",
+        "description": "为事件合约打造的首页看板：左侧是分类和即将结算的合约，中间是事件看板，右侧是加密涨跌和最大的概率变动。安装 Kalshi 或 Polymarket 等预测平台即可填满看板。",
         "menuLabel": "默认"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "永续合约发现",
         "tagline": "按持仓成本扫描，而不是按价格。",
-        "description": "期货首页看板：资金费率矩阵，其下方是基差监控，旁边是持仓量与资金费极值。它按持有成本给永续合约排名，这正是价格扫描器永远回答不了的问题。",
+        "description": "期货首页看板：较宽的一侧是资金费率矩阵，旁边是资金费极值、未平仓量和基差监控。它按持有成本给永续合约排名，这正是价格扫描器永远回答不了的问题。",
         "menuLabel": "默认"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "默认",
         "tagline": "把系列当成盘口，而不是画廊。",
-        "description": "地板价图表配上双边阶梯，挂单和系列出价构成真实深度。成交明细、单品网格和特征地板价共用下方的标签页。"
+        "description": "地板价图表旁边是双边阶梯，挂单和系列出价构成真实深度。单品网格、成交明细和特征地板价共用图表下方的标签页。"
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "快速买入金额",
-      "amountHint": "本列闪电按钮通过当前执行预设从你的 Solana 钱包花费的 SOL 数量。长按闪电买入；若在设置 › 风险中选择了单击，则单击即可。",
+      "amountHint": "本列闪电按钮通过当前执行预设从你的 Solana 钱包花费的 SOL 数量。长按闪电买入；若在设置 › 风险管理中选择了单击，则单击即可。",
       "amountLabel": "金额 (SOL)",
       "buy": "用 {{sol}} SOL 买入 {{symbol}}",
       "bought": "已用 {{sol}} SOL 买入 {{symbol}}",

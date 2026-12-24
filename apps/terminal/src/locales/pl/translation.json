@@ -610,8 +610,8 @@
       "system": "Systemowy",
       "theme": "Motyw",
       "themeDescription": "Wybierz motyw kolorystyczny interfejsu terminala.",
-      "recentTickers": "Pasek ostatnich tickerów",
-      "recentTickersDescription": "Pokaż ostatnio przeglądane pary z cenami na żywo w pasku nad nagłówkiem pary.",
+      "recentTickers": "Rynki jako karty",
+      "recentTickersDescription": "Otwarte rynki zostają jako karty na górnym pasku. Po wyłączeniu widać tylko bieżący.",
       "haptics": "Wibracje dotykowe",
       "hapticsDescription": "Krótkie stuknięcie przy zmianie pary, giełdy lub karty w terminalu mobilnym."
     },
@@ -1108,7 +1108,7 @@
   "menu": {
     "settings": "Ustawienia…",
     "managePlugins": "Zarządzaj wtyczkami…",
-    "recentTickersMarquee": "Pasek ostatnich tickerów",
+    "recentTickersMarquee": "Rynki jako karty",
     "inactivityDisconnect": "Rozłączanie przy bezczynności",
     "trading": "Handel",
     "configureRisk": "Skonfiguruj ryzyko…",
@@ -3880,8 +3880,8 @@
       "groupWallet": "Portfel kryptowalut",
       "groupBroker": "Konto brokerskie",
       "groupExchange": "Konto giełdowe",
-      "selectWalletTopBar": "Wybierz portfel na górnym pasku",
-      "selectAccountTopBar": "Wybierz konto na górnym pasku",
+      "selectWalletTopBar": "Wybierz portfel nad wykresem",
+      "selectAccountTopBar": "Wybierz konto nad wykresem",
       "gateNoTrading": "Tylko dane rynkowe. Tutaj nie można handlować."
     },
     "trade": {
@@ -4438,7 +4438,7 @@
       "home-pulse": {
         "name": "Odkrywanie Spot",
         "tagline": "Otwórz na tym, co się poruszyło, i dlaczego.",
-        "description": "Domyślny pulpit spot: pasek pulsu rynku nad tabelą liderów rynku i wstęgą sektorów, ze skanerem pełnym obok i wiadomościami nad Twoją listą obserwowanych. Wszystko na nim działa bez konta.",
+        "description": "Domyślny pulpit spot: po lewej puls rynku, Fear & Greed i sektory, pośrodku liderzy rynku, a po prawej Twoja lista obserwowanych nad wiadomościami. Wszystko na nim działa bez konta.",
         "menuLabel": "Domyślny"
       },
       "laptop-focus": {
@@ -4494,7 +4494,7 @@
       "prediction-discovery": {
         "name": "Odkrywanie predykcji",
         "tagline": "Przeglądaj żywe rynki zdarzeń, a nie katalog par.",
-        "description": "Pulpit startowy stworzony dla kontraktów na zdarzenia: pasek kategorii obok pulpitu wydarzeń, z największymi ruchami szans nad kontraktami najbliższymi rozliczeniu. Zainstaluj giełdę predykcji, taką jak Kalshi lub Polymarket, aby go wypełnić.",
+        "description": "Pulpit startowy stworzony dla kontraktów na zdarzenia: kategorie nad tym, co rozliczy się najwcześniej, pulpit wydarzeń pośrodku, a okna krypto w górę lub w dół nad największymi ruchami szans. Zainstaluj giełdę predykcji, taką jak Kalshi lub Polymarket, aby go wypełnić.",
         "menuLabel": "Domyślny"
       },
       "quad-charts": {
@@ -4554,7 +4554,7 @@
       "perps-discovery": {
         "name": "Odkrywanie perps",
         "tagline": "Skanuj według kosztu utrzymania pozycji, nie według ceny.",
-        "description": "Domyślny pulpit futures: macierz finansowania nad monitorem bazy, z otwartymi kontraktami i ekstremami finansowania obok. Szereguje kontrakty wieczyste według tego, ile kosztuje ich trzymanie, a to pytanie, na które skaner cen nigdy nie odpowiada.",
+        "description": "Domyślny pulpit futures: macierz finansowania zajmuje szeroką stronę, a obok są ekstrema finansowania, otwarte pozycje i monitor bazy. Szereguje kontrakty wieczyste według tego, ile kosztuje ich trzymanie, a to pytanie, na które skaner cen nigdy nie odpowiada.",
         "menuLabel": "Domyślny"
       },
       "dex-discovery": {
@@ -4621,7 +4621,7 @@
         "name": "NFT Desk",
         "menuLabel": "Domyślny",
         "tagline": "Kolekcja jako księga zleceń, a nie galeria.",
-        "description": "Wykres floora nad dwustronną drabinką, gdzie wystawione przedmioty i oferty na kolekcję dają prawdziwą głębokość. Wstęga sprzedaży, siatka przedmiotów i floory cech dzielą zakładki poniżej."
+        "description": "Wykres floora, a obok dwustronna drabinka, w której wystawione przedmioty i oferty na kolekcję to prawdziwa głębokość. Siatka przedmiotów, wstęga sprzedaży i floory cech dzielą zakładki pod wykresem."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7963,7 +7963,7 @@
     },
     "quickBuy": {
       "amountTitle": "Kwota szybkiego zakupu",
-      "amountHint": "Ile wydają błyskawice w tej kolumnie, w SOL, z Twojego portfela Solana przez aktywny profil wykonania. Przytrzymaj błyskawicę, by kupić, lub jedno kliknięcie, jeśli tak wybrano w Ustawienia › Ryzyko.",
+      "amountHint": "Ile wydają błyskawice w tej kolumnie, w SOL, z Twojego portfela Solana przez aktywny profil wykonania. Przytrzymaj błyskawicę, by kupić, lub jedno kliknięcie, jeśli tak wybrano w Ustawienia › Zarządzanie ryzykiem.",
       "amountLabel": "Kwota (SOL)",
       "buy": "Kup {{symbol}} za {{sol}} SOL",
       "bought": "Kupiono {{symbol}} za {{sol}} SOL",

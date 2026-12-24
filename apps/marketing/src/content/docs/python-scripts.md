@@ -4,11 +4,11 @@ description: Optional, and only for when the indicator you want does not exist. 
 group: traders
 order: 5
 eyebrow: For traders
-updated: 19 DEC 2026
+updated: 24 DEC 2026
 readTime: 6 min read
 ---
 
-**You do not need this page to use Pairlens.** Ninety indicators and every
+**You do not need this page to use Pairlens.** Ninety-one indicators and every
 drawing tool ship built in, and most traders never write a line of code. This
 section is for when the thing you want does not exist yet.
 

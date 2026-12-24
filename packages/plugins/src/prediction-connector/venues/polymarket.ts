@@ -339,17 +339,60 @@ export function historyRequests(
   return pages
 }
 
+export type PricePoint = { t: number; p: number }
+
 /** The v2 answer, as the `{history: [{t, p}]}` ccxt's bucketing reads. */
 export function fromDataApiHistory(response: unknown): {
-  history: Array<{ t: unknown; p: unknown }>
+  history: Array<PricePoint>
 } {
   const data = (response as { data?: unknown } | null | undefined)?.data
   const points = Array.isArray(data)
     ? (data as Array<{ timestamp?: unknown; price?: unknown }>)
     : []
   return {
-    history: points.map((point) => ({ t: point.timestamp, p: point.price })),
+    history: points
+      .map((point) => ({ t: Number(point.timestamp), p: Number(point.price) }))
+      .filter((point) => Number.isFinite(point.t) && Number.isFinite(point.p)),
   }
+}
+
+/**
+ * One point for every bar of the window, the last price standing in for the
+ * bars that have none.
+ *
+ * The venue records a price only when it CHANGES. Measured 2026-12-24: an
+ * outcome of a 2028 nominee market had not moved for 182 hours, its last point
+ * was exactly the middle of its live book, and any window since then came back
+ * empty. An empty answer reads as "this venue does not list it", so the
+ * terminal hid a book of 240 levels and the ticket behind that. Quiet is a
+ * flat line, not a missing market.
+ *
+ * `before` is the price that stood when the window opened, for a window with no
+ * point of its own. Without one, the bars ahead of the first point stay empty:
+ * that is either a market that did not exist yet or a page the chart asks for
+ * next.
+ */
+export function holdLastPrice(
+  points: ReadonlyArray<PricePoint>,
+  before: number | undefined,
+  { from, to, step }: { from: number; to: number; step: number },
+): Array<PricePoint> {
+  if (!(step > 0) || !(to >= from)) return [...points]
+  const held: Array<PricePoint> = []
+  let price = before
+  let next = 0
+  for (let bar = Math.floor(from / step) * step; bar <= to; bar += step) {
+    const first = next
+    while (next < points.length && points[next].t < bar + step) {
+      held.push(points[next])
+      price = points[next].p
+      next += 1
+    }
+    if (next === first && price !== undefined) {
+      held.push({ t: Math.max(bar, from), p: price })
+    }
+  }
+  return [...held, ...points.slice(next)]
 }
 
 /** The oldest a gamma answer may be when it reaches a trader. */
@@ -381,7 +424,8 @@ const GAMMA_MAX_AGE_MS = 30_000
  * the window it asked for. ccxt's client-side bucketing stays: the series ends
  * on the latest tick rather than on a bucket boundary, which is what fills the
  * forming bar. One page per request is always enough, since a page holds
- * 10,000 points and we ask for one point per bar.
+ * 10,000 points and we ask for one point per bar. It answers with changes only,
+ * so {@link holdLastPrice} draws the quiet bars.
  *
  * Harmless once ccxt moves to the new route itself: the method overridden here
  * is then never called, and this can be deleted.
@@ -412,27 +456,35 @@ export function patchPolymarket(
     override async clobPublicGetPricesHistory(
       params: Record<string, unknown> = {},
     ): Promise<unknown> {
-      const pages = await Promise.all(
-        historyRequests(params).map(async (query) => {
-          const response = await this.request(
+      const ask = async (query: Record<string, unknown>) =>
+        fromDataApiHistory(
+          await this.request(
             'v2/prices-history',
             ['data', 'public'],
             'GET',
             query,
             { cost: 1 },
-          )
-          return fromDataApiHistory(response).history
-        }),
-      )
+          ),
+        ).history
+      const pages = await Promise.all(historyRequests(params).map(ask))
       // `interval=max` ignores the window, so the window is applied here. The
       // end is left open: the latest tick can be a second past the ask.
       const from = Number(params['startTs'] ?? 0)
-      const to = Number(params['endTs'] ?? 0) + DAY_S
-      return {
-        history: pages
-          .flat()
-          .filter((point) => Number(point.t) >= from && Number(point.t) < to),
+      const to = Number(params['endTs'] ?? 0)
+      const step = Number(params['fidelity']) * 60
+      const points = pages
+        .flat()
+        .filter((point) => point.t >= from && point.t < to + DAY_S)
+      let before: number | undefined
+      if (points.length === 0) {
+        const life = await ask({
+          token_id: params['market'],
+          bucket_seconds: DAY_S,
+          interval: 'max',
+        })
+        before = life.filter((point) => point.t < from).at(-1)?.p
       }
+      return { history: holdLastPrice(points, before, { from, to, step }) }
     }
   }
 }

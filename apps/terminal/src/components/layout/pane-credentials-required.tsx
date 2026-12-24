@@ -135,7 +135,7 @@ export function PaneCredentialsRequired({
     return (
       <div className="flex h-full min-h-0 flex-1 flex-col justify-center">
         <div className="h-16">
-          <PaneNotice title={title}>
+          <PaneNotice row title={title}>
             {sealed ? (
               <PaneNoticeButton onClick={() => setUnlockOpen(true)}>
                 {t('security.vault.sealedBannerAction')}

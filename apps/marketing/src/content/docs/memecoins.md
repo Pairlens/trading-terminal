@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 9 SEP 2026
+updated: 24 DEC 2026
 readTime: 12 min read
 ---
 
@@ -21,7 +21,7 @@ everything at once. The chart goes vertical then straight to zero, in minutes.
 **A honeypot.** The token's code lets you buy and quietly prevents you from
 selling. You watch it go up and cannot get out.
 
-The Token Safety panel below exists to check for exactly these before you trade.
+The Token safety panel below exists to check for exactly these before you trade.
 Read it every time. And size every memecoin position as money you have already
 decided to lose, because there is no thesis that survives the creator minting
 another billion tokens.
@@ -62,12 +62,16 @@ panels.
 Equal widths on purpose: which stage deserves your attention is a decision about
 your own risk tolerance, not one a layout should make for you.
 
-**New Mints** is what was minted in the last six hours, newest first, with the
+The top three of Legendary get the room their size earns. The largest coin wears
+a crown.
+
+**New mints** is what was minted in the last six hours, newest first, with the
 holder count beside the ticker. Rows appear within seconds of a token's first
 trade, and the age column counts in seconds while that matters.
 
-**Graduating** ranks everything currently climbing a curve by how close it is,
-shown as a bar and a percentage. Tokens enter this column a third of the way up.
+**Graduating** ranks everything currently climbing a curve by how close it is. The
+row itself is the bar: its colour fills from left to right as the curve does, with
+the percentage under the name. Tokens enter this column a third of the way up.
 
 **Graduated** is everything that completed a curve in the last seven days and now
 trades on a real pool.
@@ -95,17 +99,19 @@ Clicking a row opens that token's chart and swap ticket.
 
 ## Sorting and filtering
 
-Every column header sorts. Click once for descending, again for ascending, and a
-third time to go back to the column's own ranking, which is a real answer rather
-than an absence: "closest to graduating" cannot be reproduced from any single
-field once a published curve and a reconstructed one are mixed in the same list.
+The line under a column's title is its order. Click it and pick what to sort by:
+the token, the stage figure, market cap, or buys against sells. Pick the same one
+again to flip it, and a third time to go back to the column's own ranking, which
+is a real answer rather than an absence: "closest to graduating" cannot be
+reproduced from any single field once a published curve and a reconstructed one
+are mixed in the same list.
 
-The fourth column sorts by net trades, buys minus sells, so descending is what is
-being bought and ascending is what is being dumped. Total activity would rank a
-token being sold off above one being accumulated, which is the opposite of what
-anyone sorting that column is asking.
+Buys against sells sorts by net trades, so descending is what is being bought and
+ascending is what is being dumped. Total activity would rank a token being sold
+off above one being accumulated, which is the opposite of what anyone sorting by
+it is asking.
 
-The funnel in a column's header sets bounds on it: a market cap floor or ceiling,
+The funnel beside a column's title sets bounds on it: a market cap floor or ceiling,
 a liquidity or holder minimum, a curve range on Graduating, a maximum age on New
 Mints, a 24-hour volume floor on Legendary. Leave a field empty for no bound.
 Rows the feed published no figure for do not pass a bound, because a token whose
@@ -120,22 +126,18 @@ social link, and only rows whose deployer has revoked both mint and freeze
 authority; an unknown audit fails that switch, for the same reason the safety
 panel refuses to paint a green check on one.
 
-Every row is a card and carries what the filters read. The ticker has a dot
-beside it: green when both authorities are revoked, red when the deployer can
-still mint or freeze, no dot when the feed published no audit. The name sits
-under the ticker, then the stage figure (age, curve, time since migration or
-the day's move) with the holder count and the social links, then market cap
-against buys and sells. On a wide column the card is two lines with the figures
-beside the text; on a narrow one it stacks to four, so nothing is cut to make
-room for something else. The chart link's tooltip names the launchpad.
+Every row carries what the filters read. Beside the holder count sits a shield: a
+quiet one with a tick when both authorities are revoked, an amber one with a mark
+when the deployer can still mint or freeze, none when the feed published no audit.
+The name follows the ticker, under them come the stage figure (age, curve, time
+since migration or the day's move), the holders and the social links, and at the
+right market cap over buys and sells.
 
 The picture is the pitch on a memecoin, so the mark is larger here than
 anywhere else in the terminal, and clicking it grows the mark out of its row
 into the image at full size, with the token's address and links under it.
 Closing shrinks it back into the row it came from, so you never lose track of
-which of thirty rows you just opened. The row above the list is a sort
-bar rather than column headers: chips for the ticker, the stage figure, market
-cap and flow, with the caret on the one in force.
+which of thirty rows you just opened.
 
 A column filtered down to nothing says so, and offers to clear the bounds, rather
 than showing you the same empty pane a quiet market would.
@@ -166,7 +168,7 @@ the swap ticket at the right edge with your positions under it. Every pane on
 the board is sized to what it holds, so the dossier draws its rows and hands
 the rest of its column to the pool rather than to empty space.
 
-**Token Stats** is the dossier. It leads with the four moves (5 minutes, 1 hour,
+**Token stats** is the dossier. It leads with the four moves (5 minutes, 1 hour,
 6 hours, 24 hours) as chips, then price, market cap, fully diluted value,
 liquidity, 24-hour volume, holder count, age, the launchpad that minted it,
 and curve progress.
@@ -181,20 +183,20 @@ read as a dash on a token opened on Ethereum, Base, BSC, Arbitrum or Polygon.
 That is most of the Legendary column. A curve is a launchpad's own mechanic, and
 nobody publishes one for a coin that has been trading on Uniswap since 2021.
 
-**Buy / Sell Flow** puts buys against sells over 5 minutes, 1 hour, 6 hours and
+**Buy / sell flow** puts buys against sells over 5 minutes, 1 hour, 6 hours and
 24 hours, each with the price move and the volume behind it. Counts are trades,
 not traders, which matters here: one wallet can be a hundred trades. It shares
-a tab with the **On-chain Trades** tape under the chart: the strip is the four
+a tab with the **On-chain trades** tape under the chart: the strip is the four
 windows, the tape is the last two hundred prints with the wallet behind each.
 
-**Pool Stats** sits under the audit and reads the pool the token migrated into:
+**Pool stats** sits under the audit and reads the pool the token migrated into:
 reserves, fee tier and price impact at a probe size. While a token is still on
 its curve there is no pool, and the pane says so rather than inventing one.
 
 **Positions** sits under the ticket and shows what the wallet holds, the open
 resting orders, and the fills the terminal journaled for it.
 
-**Token Safety** is the panel to read before an order:
+**Token safety** is the panel to read before an order:
 
 - **Mint authority.** Revoked means the creator cannot create more supply. Not
   revoked means your holding can be diluted at will.
@@ -285,7 +287,7 @@ what the public lane at 1% fails on.
 ### Quick buy
 
 Every Solana row on the board ends in a bolt. Press and hold it (or click once,
-if that is the gesture you chose in Settings › Risk) and the column's amount of
+if that is the gesture you chose in Settings → Risk management) and the column's amount of
 SOL buys that token through the active execution preset, without opening the
 chart or the ticket. The amount is the number in the column's header; click it
 to change it, per column, so a fresh mint and a graduated pool can be sized

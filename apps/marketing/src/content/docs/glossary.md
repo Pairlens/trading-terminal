@@ -65,7 +65,7 @@ Distinct from the terminal lock, which only covers the screen. See
 assembled from a curated catalog, cached venue tables, and an optional cloud
 snapshot of listings metadata.
 
-**Pane / panel.** A panel is a kind of view (Chart, Order Book, Watchlist). A pane
+**Pane / panel.** A panel is a kind of view (Chart, Order book, Watchlist). A pane
 is one instance of it in a workspace layout. Some panels are singletons: one per
 workspace. See [panels](/docs/panels).
 

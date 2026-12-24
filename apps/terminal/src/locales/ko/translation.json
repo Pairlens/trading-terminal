@@ -606,8 +606,8 @@
       "system": "시스템",
       "theme": "테마",
       "themeDescription": "터미널 인터페이스의 색상 테마를 선택하세요.",
-      "recentTickers": "최근 티커 마퀴",
-      "recentTickersDescription": "페어 헤더 위에 최근에 본 페어를 실시간 가격과 함께 마퀴로 표시합니다.",
+      "recentTickers": "마켓을 탭으로 표시",
+      "recentTickersDescription": "연 마켓을 상단 바에 탭으로 남겨둡니다. 끄면 지금 보는 마켓만 표시됩니다.",
       "haptics": "햅틱 피드백",
       "hapticsDescription": "모바일 터미널에서 페어, 거래소, 탭을 전환할 때 짧게 진동합니다."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "설정…",
     "managePlugins": "플러그인 관리…",
-    "recentTickersMarquee": "최근 티커 마퀴",
+    "recentTickersMarquee": "마켓을 탭으로 표시",
     "inactivityDisconnect": "비활성 시 연결 해제",
     "trading": "거래",
     "configureRisk": "리스크 설정…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "암호화폐 지갑",
       "groupBroker": "증권 계좌",
       "groupExchange": "거래소 계정",
-      "selectWalletTopBar": "상단 바에서 지갑 선택",
-      "selectAccountTopBar": "상단 바에서 계정 선택",
+      "selectWalletTopBar": "차트 위에서 지갑 선택",
+      "selectAccountTopBar": "차트 위에서 계정 선택",
       "gateNoTrading": "시세 데이터 전용입니다. 여기서는 거래할 수 없습니다."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "현물 탐색",
         "tagline": "무엇이 움직였는지, 그리고 왜.",
-        "description": "현물 홈 보드: 마켓 펄스 스트립, 그 아래 무버스 테이블과 섹터 레일, 옆에는 전체 스캐너, 관심 목록 위에 뉴스. 모두 계정 없이 작동합니다.",
+        "description": "현물 홈 보드: 왼쪽에 마켓 펄스, Fear & Greed, 섹터, 가운데에 무버스, 오른쪽에 관심 목록과 그 아래 뉴스. 모두 계정 없이 작동합니다.",
         "menuLabel": "기본"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "예측 마켓 탐색",
         "tagline": "페어 목록이 아니라, 진행 중인 이벤트 시장을 살펴보세요.",
-        "description": "이벤트 계약을 위해 만든 홈 보드: 이벤트 보드 옆에 카테고리 레일, 그리고 가장 큰 확률 변동, 그 아래 정산이 임박한 계약. Kalshi나 Polymarket 같은 예측 거래소를 설치하면 보드가 채워집니다.",
+        "description": "이벤트 계약을 위해 만든 홈 보드: 왼쪽에 카테고리와 정산이 임박한 계약, 가운데에 이벤트 보드, 오른쪽에 암호화폐 상승/하락과 가장 큰 확률 변동. Kalshi나 Polymarket 같은 예측 거래소를 설치하면 보드가 채워집니다.",
         "menuLabel": "기본"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "무기한 선물 탐색",
         "tagline": "가격이 아니라 보유 비용으로 스캔.",
-        "description": "선물 홈 보드: 펀딩 매트릭스, 그 아래 베이시스 모니터, 옆에는 미결제약정과 펀딩비 극값. 무기한 계약을 보유 비용 기준으로 순위 매기는데, 이는 가격 스캐너가 결코 답하지 못하는 질문입니다.",
+        "description": "선물 홈 보드: 넓은 쪽에 펀딩 매트릭스, 옆에 펀딩비 극값, 미결제약정, 베이시스 모니터. 무기한 계약을 보유 비용 기준으로 순위 매기는데, 이는 가격 스캐너가 결코 답하지 못하는 질문입니다.",
         "menuLabel": "기본"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "기본",
         "tagline": "컬렉션을 갤러리가 아니라 호가창으로.",
-        "description": "바닥가 차트 아래에 양방향 래더, 매물과 컬렉션 오퍼가 실제 심도로 들어갑니다. 그 아래 탭에는 체결 내역, 아이템 그리드, 속성별 바닥가."
+        "description": "바닥가 차트 옆에 양방향 래더, 매물과 컬렉션 오퍼가 실제 심도로 들어갑니다. 아이템 그리드, 체결 내역, 속성별 바닥가는 차트 아래 탭에 있습니다."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "빠른 매수 금액",
-      "amountHint": "이 열의 번개 버튼이 활성 실행 프리셋으로 Solana 지갑에서 쓰는 SOL 금액입니다. 번개를 길게 눌러 매수하거나, 설정 › 리스크에서 선택했다면 한 번 클릭합니다.",
+      "amountHint": "이 열의 번개 버튼이 활성 실행 프리셋으로 Solana 지갑에서 쓰는 SOL 금액입니다. 번개를 길게 눌러 매수하거나, 설정 › 리스크 관리에서 선택했다면 한 번 클릭합니다.",
       "amountLabel": "금액 (SOL)",
       "buy": "{{sol}} SOL로 {{symbol}} 매수",
       "bought": "{{sol}} SOL로 {{symbol}} 매수함",

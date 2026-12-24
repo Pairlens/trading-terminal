@@ -5,8 +5,8 @@ group: traders
 parent: market-data
 order: 5
 eyebrow: For traders
-updated: 26 AUG 2026
-readTime: 7 min read
+updated: 24 DEC 2026
+readTime: 9 min read
 ---
 
 Twenty-three exchanges, tens of thousands of crypto pairs, an endless tail of
@@ -34,9 +34,19 @@ the others.
 Results arrive in stages. The first batch appears instantly from an index
 already on your machine, with no network and no spinner. A moment later,
 on-chain tokens and live prediction contracts join from the venues that hold
-those catalogues themselves. Later results only ever append below or annotate
-what is already there, never reshuffle, so the list does not reorder under a
-finger already moving down it.
+those catalogues themselves. The strip at the bottom of the list names who is
+still looking and who did not answer. Later results only ever append below or
+annotate what is already there, never reshuffle, so the list does not reorder
+under a finger already moving down it.
+
+The row you are on answers for itself. Beside the list, omni-search draws what
+it is before you open it: a market shows its price, its day and where that price
+sits between the day's high and low, a theme puts itself on the terminal while
+you look at it, and a page or a panel says what it is for. <kbd>Enter</kbd> does
+the thing written on the button.
+
+Start with <kbd>#</kbd> to search only pairs, <kbd>@</kbd> only panels, and
+<kbd>&gt;</kbd> only commands.
 
 ### Why tokens show a contract address
 
@@ -48,14 +58,14 @@ So every token row carries its chain and a short form of its contract address,
 and selecting one pins that exact address. The ticker is a label. The address is
 the identity.
 
-### Two tabs that read differently
+### Two kinds of row that read differently
 
-**Predictions** rows show the question rather than a ticker, because nobody
+**Predictions** show the question rather than a ticker, because nobody
 scans a contract key looking for "will the Fed cut rates in March".
 
-**Futures** rows are perpetual contracts, written with a third segment so
-`BTC-USDT-USDT` can never be mistaken for the ordinary spot `BTC-USDT`. That tab
-stays empty until you connect a futures exchange, because the contract list
+**Perps** are written with a third segment so `BTC-USDT-USDT` can never be
+mistaken for the ordinary spot `BTC-USDT`. In the Markets panel their list
+stays empty until a futures exchange has been reached, because the contract list
 comes from the exchange itself.
 
 ## Discovery boards
@@ -67,19 +77,19 @@ things there. Only one of them is a plain list of pairs:
 
 | Board           | What it opens on                                   |
 | --------------- | -------------------------------------------------- |
-| **CEX Spot**    | Movers, heatmaps and the scanner                   |
-| **Futures**     | Funding rates and basis across all five venues     |
+| **Spot**        | The market's pulse, the movers and your watchlist  |
+| **Stocks**      | Movers, the session and the earnings calendar      |
+| **Perps**       | Funding rates and basis across all five venues     |
 | **On-chain**    | Chains and pools, ranked by turnover               |
-| **Memecoins**   | Four launchpad columns by curve progress           |
-| **Equities**    | The session clock and the earnings calendar        |
 | **Predictions** | The event board, by category and time to resolve   |
+| **Memecoins**   | Four launchpad columns by curve progress           |
 | **NFTs**        | Collections by floor and how much supply is listed |
 
 The reasoning is simple: what you want to see first is genuinely different per
 market. On a perpetual it is who is paying whom to hold a position. On a stock
 it is whether the market is even open.
 
-The **CEX Spot** board carries an exchange button on its bar. Spot rows are
+The **Spot** board carries an exchange button in the top bar. Spot rows are
 priced and opened on whichever exchange you last picked there.
 
 ## Watchlists

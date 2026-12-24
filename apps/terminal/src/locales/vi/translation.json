@@ -606,8 +606,8 @@
       "system": "Hệ thống",
       "theme": "Giao diện",
       "themeDescription": "Chọn một giao diện màu cho terminal.",
-      "recentTickers": "Băng chạy mã gần đây",
-      "recentTickersDescription": "Hiển thị các cặp xem gần đây với giá trực tiếp trong băng chạy phía trên tiêu đề cặp.",
+      "recentTickers": "Thị trường dạng thẻ",
+      "recentTickersDescription": "Các thị trường bạn mở được giữ thành thẻ trên thanh trên cùng. Khi tắt, chỉ hiện thị trường đang xem.",
       "haptics": "Phản hồi rung",
       "hapticsDescription": "Rung nhẹ khi bạn đổi cặp, sàn hoặc tab trên terminal di động."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Cài đặt…",
     "managePlugins": "Quản lý plugin…",
-    "recentTickersMarquee": "Băng chạy mã gần đây",
+    "recentTickersMarquee": "Thị trường dạng thẻ",
     "inactivityDisconnect": "Ngắt kết nối khi không hoạt động",
     "trading": "Giao dịch",
     "configureRisk": "Cấu hình rủi ro…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Ví tiền mã hóa",
       "groupBroker": "Tài khoản môi giới",
       "groupExchange": "Tài khoản sàn",
-      "selectWalletTopBar": "Chọn ví ở thanh trên cùng",
-      "selectAccountTopBar": "Chọn tài khoản ở thanh trên cùng",
+      "selectWalletTopBar": "Chọn ví ở phía trên biểu đồ",
+      "selectAccountTopBar": "Chọn tài khoản ở phía trên biểu đồ",
       "gateNoTrading": "Chỉ có dữ liệu thị trường. Không thể giao dịch ở đây."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Khám Phá Spot",
         "tagline": "Mở ra với những gì đã biến động, và vì sao.",
-        "description": "Bảng trang chủ spot: một dải nhịp đập thị trường phía trên bảng các mã biến động mạnh và dải lĩnh vực, với bộ quét đầy đủ bên cạnh và tin tức phía trên danh sách theo dõi của bạn. Mọi thứ trên đó hoạt động mà không cần tài khoản.",
+        "description": "Bảng trang chủ spot: bên trái là nhịp đập thị trường, Fear & Greed và các lĩnh vực, ở giữa là các mã biến động mạnh, bên phải là danh sách theo dõi của bạn phía trên tin tức. Mọi thứ trên đó hoạt động mà không cần tài khoản.",
         "menuLabel": "Mặc định"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Khám phá thị trường dự đoán",
         "tagline": "Duyệt các thị trường sự kiện đang mở, không phải danh mục cặp giao dịch.",
-        "description": "Một bảng trang chủ được xây dựng cho hợp đồng sự kiện: một dải danh mục bên cạnh bảng sự kiện, với những biến động tỷ lệ lớn nhất phía trên các hợp đồng gần tất toán nhất. Cài một sàn dự đoán như Kalshi hoặc Polymarket để lấp đầy nó.",
+        "description": "Một bảng trang chủ được xây dựng cho hợp đồng sự kiện: danh mục phía trên những gì sắp tất toán, bảng sự kiện ở giữa, và các khung crypto lên hoặc xuống phía trên những biến động tỷ lệ lớn nhất. Cài một sàn dự đoán như Kalshi hoặc Polymarket để lấp đầy nó.",
         "menuLabel": "Mặc định"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Khám phá Perps",
         "tagline": "Quét theo chi phí carry, không phải theo giá.",
-        "description": "Bảng trang chủ futures: ma trận funding phía trên khu vực theo dõi basis, với open interest và funding cực trị bên cạnh. Nó xếp hạng các perp theo chi phí nắm giữ chúng, câu hỏi mà một bộ quét theo giá không bao giờ trả lời được.",
+        "description": "Bảng trang chủ futures: ma trận funding chiếm phía rộng, bên cạnh là funding cực trị, hợp đồng mở và theo dõi basis. Nó xếp hạng các perp theo chi phí nắm giữ chúng, câu hỏi mà một bộ quét theo giá không bao giờ trả lời được.",
         "menuLabel": "Mặc định"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Mặc định",
         "tagline": "Một bộ sưu tập như một sổ lệnh, không phải phòng trưng bày.",
-        "description": "Biểu đồ giá sàn nằm trên bảng giá hai chiều, với niêm yết và chào mua bộ sưu tập là độ sâu thật. Dòng khớp lệnh, lưới vật phẩm và giá sàn theo thuộc tính dùng chung các tab bên dưới."
+        "description": "Biểu đồ giá sàn với bảng giá hai chiều bên cạnh, trong đó niêm yết và chào mua bộ sưu tập là độ sâu thật. Lưới vật phẩm, dòng khớp lệnh và giá sàn theo thuộc tính dùng chung các tab dưới biểu đồ."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Số tiền mua nhanh",
-      "amountHint": "Số SOL mà các nút tia chớp trong cột này chi từ ví Solana của bạn qua cấu hình thực thi đang dùng. Giữ nút tia chớp để mua, hoặc một lần nhấp nếu bạn đã chọn trong Cài đặt › Rủi ro.",
+      "amountHint": "Số SOL mà các nút tia chớp trong cột này chi từ ví Solana của bạn qua cấu hình thực thi đang dùng. Giữ nút tia chớp để mua, hoặc một lần nhấp nếu bạn đã chọn trong Cài đặt › Quản lý rủi ro.",
       "amountLabel": "Số tiền (SOL)",
       "buy": "Mua {{symbol}} với {{sol}} SOL",
       "bought": "Đã mua {{symbol}} với {{sol}} SOL",

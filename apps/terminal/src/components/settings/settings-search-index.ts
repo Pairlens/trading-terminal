@@ -276,7 +276,7 @@ export const SETTINGS_SEARCH_INDEX: ReadonlyArray<SettingsSearchEntry> = [
     section: 'appearance',
     titleKey: 'settings.appearance.recentTickers',
     descriptionKey: 'settings.appearance.recentTickersDescription',
-    keywords: ['marquee', 'tickers', 'recent', 'pairs'],
+    keywords: ['tabs', 'marquee', 'tickers', 'recent', 'pairs', 'markets'],
   },
   // Gated on the same hardware check as the card itself. A search hit that
   // opens Appearance and shows nothing is worse than no hit at all, and on a

@@ -606,8 +606,8 @@
       "system": "Sistema",
       "theme": "Tema",
       "themeDescription": "Selecione um tema de cores para a interface do terminal.",
-      "recentTickers": "Faixa de tickers recentes",
-      "recentTickersDescription": "Mostrar pares vistos recentemente com preços em tempo real em uma faixa acima do cabeçalho do par.",
+      "recentTickers": "Mercados em abas",
+      "recentTickersDescription": "Os mercados que você abre ficam como abas na barra superior. Desativado, só aparece o atual.",
       "haptics": "Retorno tátil",
       "hapticsDescription": "Um toque curto ao trocar de par, corretora ou aba no terminal móvel."
     },
@@ -1098,7 +1098,7 @@
   "menu": {
     "settings": "Configurações…",
     "managePlugins": "Gerenciar Plugins…",
-    "recentTickersMarquee": "Faixa de Tickers Recentes",
+    "recentTickersMarquee": "Mercados em abas",
     "inactivityDisconnect": "Desconexão por Inatividade",
     "trading": "Trading",
     "configureRisk": "Configurar Risco…",
@@ -3812,8 +3812,8 @@
       "groupWallet": "Carteira cripto",
       "groupBroker": "Conta de corretora",
       "groupExchange": "Conta de exchange",
-      "selectWalletTopBar": "Selecione a carteira na barra superior",
-      "selectAccountTopBar": "Selecione a conta na barra superior",
+      "selectWalletTopBar": "Escolha a carteira acima do gráfico",
+      "selectAccountTopBar": "Escolha a conta acima do gráfico",
       "gateNoTrading": "Apenas dados de mercado. Não é possível operar aqui."
     },
     "trade": {
@@ -4358,7 +4358,7 @@
       "home-pulse": {
         "name": "Descoberta Spot",
         "tagline": "Abra no que se moveu, e por quê.",
-        "description": "O painel inicial spot: uma faixa de pulso do mercado sobre a tabela de movers e a fita setorial, com o scanner completo ao lado e notícias sobre sua watchlist. Tudo nele funciona sem conta.",
+        "description": "O painel inicial spot: à esquerda o pulso do mercado, Fear & Greed e os setores, no meio os movers e à direita sua watchlist acima das notícias. Tudo nele funciona sem conta.",
         "menuLabel": "Padrão"
       },
       "laptop-focus": {
@@ -4414,7 +4414,7 @@
       "prediction-discovery": {
         "name": "Descoberta de previsões",
         "tagline": "Navegue por mercados de eventos ao vivo, não por um catálogo de pares.",
-        "description": "Um painel inicial feito para contratos de eventos: uma barra de categorias ao lado do painel de eventos, com os maiores movimentos de odds sobre os contratos mais próximos de resolver. Instale uma exchange de previsão como Kalshi ou Polymarket para preenchê-lo.",
+        "description": "Um painel inicial feito para contratos de eventos: as categorias acima do que resolve primeiro, o painel de eventos no meio e as janelas de cripto sobe ou desce acima dos maiores movimentos de odds. Instale uma exchange de previsão como Kalshi ou Polymarket para preenchê-lo.",
         "menuLabel": "Padrão"
       },
       "quad-charts": {
@@ -4474,7 +4474,7 @@
       "perps-discovery": {
         "name": "Descoberta de perpétuos",
         "tagline": "Escaneie pelo custo de carregar a posição, não pelo preço.",
-        "description": "O painel inicial de futuros: a matriz de financiamento sobre o monitor de base, com o interesse em aberto e os extremos de financiamento ao lado. Ele ranqueia os perpétuos pelo que custa mantê-los, que é a pergunta que um scanner de preço nunca responde.",
+        "description": "O painel inicial de futuros: a matriz de financiamento ocupa o lado largo, com os extremos de financiamento, os contratos em aberto e o monitor de base ao lado. Ele ranqueia os perpétuos pelo que custa mantê-los, que é a pergunta que um scanner de preço nunca responde.",
         "menuLabel": "Padrão"
       },
       "dex-discovery": {
@@ -4541,7 +4541,7 @@
         "name": "NFT Desk",
         "menuLabel": "Padrão",
         "tagline": "Uma coleção como livro de ofertas, não como galeria.",
-        "description": "O gráfico do piso sobre uma escada de dois lados, com listagens e ofertas de coleção como profundidade real. A fita de vendas, a grade de itens e os pisos por atributo dividem as abas abaixo."
+        "description": "O gráfico do piso com uma escada de dois lados ao lado, onde listagens e ofertas de coleção são a profundidade real. A grade de itens, a fita de vendas e os pisos por atributo dividem as abas abaixo do gráfico."
       },
       "nft-collector": {
         "name": "Collector",
@@ -7729,7 +7729,7 @@
     },
     "quickBuy": {
       "amountTitle": "Valor da compra rápida",
-      "amountHint": "O que os raios desta coluna gastam, em SOL, da tua carteira Solana através da predefinição de execução ativa. Mantém um raio premido para comprar, ou um único clique se o escolheste em Definições › Risco.",
+      "amountHint": "O que os raios desta coluna gastam, em SOL, da tua carteira Solana através da predefinição de execução ativa. Mantém um raio premido para comprar, ou um único clique se o escolheste em Definições › Gestão de risco.",
       "amountLabel": "Valor (SOL)",
       "buy": "Comprar {{symbol}} por {{sol}} SOL",
       "bought": "{{symbol}} comprado por {{sol}} SOL",
