@@ -5,8 +5,8 @@
  *
  * A cell of the layout rather than chart chrome, which is the point: a trader
  * who does not care about carry removes the pane and the chart takes the height
- * back. It is 96px tall on the reference board and scrolls sideways below that,
- * so nothing here may wrap into a second row.
+ * back. Under a chart it is one row, 96px tall. In a column it wraps, and where
+ * there is height left over every payment of the last week gets a bar.
  *
  * What it costs to hold is stated two ways, and never both at once. With a
  * position open it prices THAT size, which is the number that matters. With no
@@ -21,14 +21,21 @@
  */
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Timer } from 'lucide-react'
 import { usePanePair } from '@pairlens/plugin-sdk'
 
 import { cn } from '@pairlens/ui/lib/utils'
 
-import { FundingCountdown, ratePercent, signedPercent } from './funding-scanner'
+import {
+  FundingCountdown,
+  VenuesSilent,
+  ratePercent,
+  signedPercent,
+} from './funding-scanner'
 import type { FundingCell } from '@/lib/futures/funding-rows'
-import { PaneEmpty } from '@/components/panes/pane-primitives'
+import type { FundingPoint } from '@/lib/futures/funding-math'
+import { useRoom } from '@/hooks/use-room'
+import { PaneNotice } from '@/components/panes/pane-notice'
+import { Shimmer, SkeletonStatus } from '@/components/panes/pane-skeletons'
 import {
   annualizedFunding,
   fundingCost,
@@ -73,12 +80,14 @@ export function FundingBeltPane() {
   const { data: history } = useFundingHistory(venue, isPerp ? pairKey : '')
 
   const cells = useMemo(() => {
-    const rows = buildFundingRows(results ?? [], () => 0)
+    const rows = buildFundingRows(results, () => 0)
     const row = rows.find((r) => r.base === base)
     return row ? Object.values(row.cells) : []
   }, [results, base])
 
   const own = cells.find((c) => c.market === market) ?? null
+
+  const [ref, roomy] = useRoom({ height: 260 })
 
   const accounts = useFuturesAccounts()
   const { data: positions } = useFuturesPositions(accounts)
@@ -93,19 +102,26 @@ export function FundingBeltPane() {
 
   if (!activePair || !isPerp || !venue) {
     return (
-      <PaneEmpty
+      <PaneNotice
         body={t('fundingBelt.emptyBody')}
-        icon={Timer}
         title={t('fundingBelt.emptyTitle')}
       />
     )
   }
 
+  const asked = results.find((r) => r.market === market)
+
+  if (!own && asked?.pending) return <BeltSkeleton />
+
+  // It did not answer, which is not the same as having no rate to give.
+  if (!own && asked?.error) {
+    return <VenuesSilent venues={[venue]} />
+  }
+
   if (!own) {
     return (
-      <PaneEmpty
+      <PaneNotice
         body={t('fundingBelt.noRateBody', { venue: venue.label })}
-        icon={Timer}
         title={t('fundingBelt.noRateTitle')}
       />
     )
@@ -129,120 +145,128 @@ export function FundingBeltPane() {
     { key: '24h', ms: 24 * HOUR_MS },
     { key: '7d', ms: 7 * 24 * HOUR_MS },
   ] as const
+  const week = points.filter((p) => p.ts >= now - 7 * 24 * HOUR_MS)
   const weekAverage = averageAnnualized(points, own.intervalHours, now)
 
   return (
-    <div className="flex h-full min-h-0 items-stretch gap-5 overflow-x-auto">
-      <Cell
-        label={t('fundingBelt.now', { hours: own.intervalHours })}
-        width={148}
-      >
-        <p
-          className={cn(
-            BELT_FIGURE,
-            own.rate >= 0 ? 'text-asset-perp-text' : 'text-foreground',
-          )}
+    <div
+      className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto"
+      ref={ref}
+    >
+      <div className="flex shrink-0 flex-wrap gap-x-6 gap-y-5">
+        <Cell
+          label={t('fundingBelt.now', { hours: own.intervalHours })}
+          width={148}
         >
-          {own.rate > 0 ? '+' : ''}
-          {ratePercent(own.rate)}
-        </p>
-        <p className="truncate text-[12.5px] text-muted-foreground">
-          {own.rate >= 0
-            ? t('fundingBelt.longsPay')
-            : t('fundingBelt.shortsPay')}
-        </p>
-      </Cell>
+          <p
+            className={cn(
+              BELT_FIGURE,
+              own.rate >= 0 ? 'text-asset-perp-text' : 'text-foreground',
+            )}
+          >
+            {own.rate > 0 ? '+' : ''}
+            {ratePercent(own.rate)}
+          </p>
+          <p className="truncate text-[12.5px] text-muted-foreground">
+            {own.rate >= 0
+              ? t('fundingBelt.longsPay')
+              : t('fundingBelt.shortsPay')}
+          </p>
+        </Cell>
 
-      <Cell label={t('fundingBelt.nextPayment')} width={132}>
-        <p className={BELT_FIGURE}>
-          <FundingCountdown toMs={own.nextFundingMs ?? null} />
-        </p>
-        <p className="truncate text-[12.5px] text-muted-foreground">
-          {nextCost === null
-            ? t('funding.na')
-            : sized
-              ? t('fundingBelt.costYou', { amount: money(nextCost) })
-              : t('fundingBelt.costPerReference', {
-                  amount: money(nextCost),
-                  notional: REFERENCE_NOTIONAL.toLocaleString(),
+        <Cell label={t('fundingBelt.nextPayment')} width={132}>
+          <p className={BELT_FIGURE}>
+            <FundingCountdown toMs={own.nextFundingMs ?? null} />
+          </p>
+          <p className="truncate text-[12.5px] text-muted-foreground">
+            {nextCost === null
+              ? t('funding.na')
+              : sized
+                ? t('fundingBelt.costYou', { amount: money(nextCost) })
+                : t('fundingBelt.costPerReference', {
+                    amount: money(nextCost),
+                    notional: REFERENCE_NOTIONAL.toLocaleString(),
+                  })}
+          </p>
+        </Cell>
+
+        <Cell label={t('fundingBelt.annualised')} width={124}>
+          <p className={BELT_FIGURE}>
+            {annual === null ? t('funding.na') : signedPercent(annual)}
+          </p>
+          <p className="truncate text-[12.5px] text-muted-foreground">
+            {weekAverage === null
+              ? t('fundingBelt.noHistory')
+              : t('fundingBelt.weekAverage', {
+                  value: signedPercent(weekAverage),
                 })}
-        </p>
-      </Cell>
+          </p>
+        </Cell>
 
-      <Cell label={t('fundingBelt.annualised')} width={124}>
-        <p className={BELT_FIGURE}>
-          {annual === null ? t('funding.na') : signedPercent(annual)}
-        </p>
-        <p className="truncate text-[12.5px] text-muted-foreground">
-          {weekAverage === null
-            ? t('fundingBelt.noHistory')
-            : t('fundingBelt.weekAverage', {
-                value: signedPercent(weekAverage),
-              })}
-        </p>
-      </Cell>
+        <Cell
+          label={
+            sized
+              ? t('fundingBelt.paidLabel')
+              : t('fundingBelt.paidLabelReference', {
+                  notional: REFERENCE_NOTIONAL.toLocaleString(),
+                })
+          }
+          width={168}
+        >
+          <div className="flex items-baseline gap-3">
+            {windows.map((window) => {
+              const summed = fundingOverWindow(points, window.ms, now)
+              const cost =
+                summed === null ? null : fundingCost(costBase, summed, side)
+              return (
+                <span className="min-w-0" key={window.key}>
+                  <span className="block text-xs text-muted-foreground">
+                    {window.key}
+                  </span>
+                  <span
+                    className={cn(
+                      'mt-0.5 block font-mono text-sm font-medium tabular-nums',
+                      cost === null
+                        ? 'text-muted-foreground'
+                        : cost > 0
+                          ? 'text-down'
+                          : cost < 0
+                            ? 'text-up'
+                            : undefined,
+                    )}
+                  >
+                    {cost === null ? t('funding.na') : money(cost)}
+                  </span>
+                </span>
+              )
+            })}
+          </div>
+        </Cell>
 
-      <Cell
-        label={
-          sized
-            ? t('fundingBelt.paidLabel')
-            : t('fundingBelt.paidLabelReference', {
-                notional: REFERENCE_NOTIONAL.toLocaleString(),
-              })
-        }
-        width={168}
-      >
-        <div className="flex items-baseline gap-3">
-          {windows.map((window) => {
-            const summed = fundingOverWindow(points, window.ms, now)
-            const cost =
-              summed === null ? null : fundingCost(costBase, summed, side)
-            return (
-              <span className="min-w-0" key={window.key}>
-                <span className="block text-xs text-muted-foreground">
-                  {window.key}
-                </span>
-                <span
-                  className={cn(
-                    'mt-0.5 block font-mono text-sm font-medium tabular-nums',
-                    cost === null
-                      ? 'text-muted-foreground'
-                      : cost > 0
-                        ? 'text-down'
-                        : cost < 0
-                          ? 'text-up'
-                          : undefined,
-                  )}
-                >
-                  {cost === null ? t('funding.na') : money(cost)}
-                </span>
+        <div className="min-w-[220px] flex-1">
+          <p className="text-[12.5px] text-muted-foreground">
+            {t('fundingBelt.otherVenues')}
+          </p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {cells.length === 1 ? (
+              <span className="text-[13px] text-muted-foreground">
+                {t('fundingBelt.onlyVenue')}
               </span>
-            )
-          })}
-        </div>
-      </Cell>
-
-      <div className="flex min-w-[220px] flex-1 flex-col justify-center">
-        <p className="text-[12.5px] text-muted-foreground">
-          {t('fundingBelt.otherVenues')}
-        </p>
-        <div className="mt-1.5 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
-          {cells.length === 1 ? (
-            <span className="text-[13px] text-muted-foreground">
-              {t('fundingBelt.onlyVenue')}
-            </span>
-          ) : (
-            cells.map((cell) => (
-              <VenueChip
-                cell={cell}
-                cheapest={cheapestOf(cells) === cell.market}
-                current={cell.market === market}
-                key={cell.market}
-              />
-            ))
-          )}
+            ) : (
+              cells.map((cell) => (
+                <VenueChip
+                  cell={cell}
+                  cheapest={cheapestOf(cells) === cell.market}
+                  current={cell.market === market}
+                  key={cell.market}
+                />
+              ))
+            )}
+          </div>
         </div>
       </div>
+
+      {roomy && week.length > 1 && <PaymentBars points={week} />}
     </div>
   )
 }
@@ -260,16 +284,87 @@ function Cell({
 }) {
   return (
     <div
-      // Separated by air, not by a rule: the vertical hairlines between these
-      // columns were the board's old chrome, and the widths were always what
-      // kept the belt readable.
-      className="flex shrink-0 flex-col justify-center"
-      style={{ width }}
+      // Separated by air, not by a rule. The width is what the figure needs,
+      // and in a column the cells share the row out evenly.
+      className="min-w-0 grow @min-[620px]/pane:grow-0"
+      style={{ flexBasis: width }}
     >
       <p className="mb-1 truncate text-[12.5px] text-muted-foreground">
         {label}
       </p>
       {children}
+    </div>
+  )
+}
+
+/**
+ * What every payment of the last week was: above the line longs paid, below it
+ * shorts did.
+ */
+function PaymentBars({ points }: { points: Array<FundingPoint> }) {
+  const { t, i18n } = useTranslation()
+  const top = Math.max(0, ...points.map((p) => p.rate))
+  const bottom = Math.min(0, ...points.map((p) => p.rate))
+  const span = top - bottom || 1
+  const zero = (top / span) * 100
+
+  return (
+    <figure className="flex max-h-[560px] min-h-0 flex-1 flex-col">
+      <figcaption className="mb-2 shrink-0 text-[12.5px] text-muted-foreground">
+        {t('fundingBelt.history')}
+      </figcaption>
+      <div className="relative flex min-h-0 flex-1 gap-[3px]">
+        <span
+          aria-hidden
+          className="absolute inset-x-0 h-px bg-(--pane-rule)"
+          style={{ top: `${zero}%` }}
+        />
+        {points.map((point) => {
+          const size = (Math.abs(point.rate) / span) * 100
+          return (
+            <span
+              className="group relative min-w-0 flex-1"
+              key={point.ts}
+              title={`${new Date(point.ts).toLocaleString(i18n.language, {
+                weekday: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}  ${ratePercent(point.rate)}`}
+            >
+              <span
+                className={cn(
+                  'absolute inset-x-0 rounded-[3px] transition-opacity group-hover:opacity-70',
+                  point.rate >= 0 ? 'bg-asset-perp' : 'bg-foreground/45',
+                )}
+                style={{
+                  top: `${point.rate >= 0 ? zero - size : zero}%`,
+                  height: `max(2px, ${size}%)`,
+                }}
+              />
+            </span>
+          )
+        })}
+      </div>
+    </figure>
+  )
+}
+
+/** The row's own shape while the venue answers. */
+function BeltSkeleton() {
+  const { t } = useTranslation()
+  return (
+    <div
+      aria-busy
+      className="flex h-full flex-wrap content-start gap-x-6 gap-y-5"
+    >
+      <SkeletonStatus label={t('funding.loading')} />
+      {[148, 132, 124, 168].map((width, i) => (
+        <span className="block" key={width} style={{ width }}>
+          <Shimmer className="h-3 w-3/4" delayIndex={i} />
+          <Shimmer className="mt-2.5 h-6 w-4/5" delayIndex={i} />
+          <Shimmer className="mt-2.5 h-3 w-3/5" delayIndex={i} />
+        </span>
+      ))}
     </div>
   )
 }

@@ -101,7 +101,7 @@ export function SectorTapePane() {
 
       {/* One sector a row in a column, two or three side by side where a board
           gives the panel the width of a page. */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2">
         <div className="grid gap-x-6 @min-[38rem]/pane:grid-cols-2 @min-[60rem]/pane:grid-cols-3">
           {loading
             ? Array.from({ length: 6 }, (_, i) => (

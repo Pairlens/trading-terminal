@@ -63,7 +63,7 @@ function formatSize(size: number): string {
  * significant digits say more than a fixed two decimals would.
  */
 function formatNotional(value: number): string {
-  if (!Number.isFinite(value)) return '—'
+  if (!Number.isFinite(value)) return '--'
   // Each unit is picked from the ROUNDED figure, not the raw one: 999.999
   // renders as "1000.00" at two decimals, which is both a unit behind the row
   // above it and the widest string the track would ever have to hold.

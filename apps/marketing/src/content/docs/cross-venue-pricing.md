@@ -54,7 +54,8 @@ that needs the desktop app.
 ## How rows are ranked
 
 Live prices first, cheapest at the top. Then quotes that have gone stale, then
-exchanges still connecting, then the ones that plainly do not list the pair. The
+exchanges still connecting, then the ones that do not list the pair or do not
+serve your country. The
 part of the board you can act on is always at the top.
 
 **A stale quote never gets crowned "Best".** A thin exchange that last printed
@@ -63,17 +64,23 @@ cheapest reads as a recommendation and that price may no longer exist. This is
 not hypothetical: a thin Bitcoin market once sat apparently best at 64,352 while
 every live exchange was trading 64,8xx.
 
+**Neither does a price that has nothing to do with the rest.** A pair nobody has
+traded on an exchange for months still carries its last print, sent with today's
+date on it. When three or more exchanges have a price and one of them is more
+than 10% away from the middle, its row stays, in grey, and nothing is ranked or
+measured against it.
+
 ## The badges
 
-| Badge          | Meaning                                               |
-| -------------- | ----------------------------------------------------- |
-| **Best**       | Cheapest live price on the board                      |
-| **High**       | Most expensive live price on the board                |
-| **Stale**      | This exchange has stopped publishing recently enough  |
-| **Delayed**    | The feed is behind                                    |
-| **No prints**  | Connected, but nothing is trading                     |
-| **Desktop**    | This venue needs the [desktop app](/docs/desktop-app) |
-| **Not listed** | This exchange does not carry the pair                 |
+| Badge                  | Meaning                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| **Best**               | Cheapest live price on the board                          |
+| **Stale**              | This exchange has stopped publishing recently enough      |
+| **Delayed**            | The feed is behind                                        |
+| **No answer**          | Connected, and it has not sent a price                    |
+| **Desktop**            | This venue needs the [desktop app](/docs/desktop-app)     |
+| **Not listed**         | This exchange does not carry the pair                     |
+| **Not in your region** | This exchange does not serve the country in your settings |
 
 Some exchanges refuse connections from web pages entirely, so in the browser
 terminal they show a Desktop badge rather than an empty row. See

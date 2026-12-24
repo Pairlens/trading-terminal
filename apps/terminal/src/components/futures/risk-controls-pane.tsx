@@ -88,12 +88,12 @@ export function RiskControlsPane() {
   const locked = ordersLocked || buyOrdersLocked
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto">
+    <div className="grid h-full min-h-0 content-start gap-x-10 gap-y-3 overflow-y-auto @[620px]/pane:grid-cols-2 @[620px]/pane:gap-y-6 @[1000px]/pane:grid-cols-3">
       {/* The one well left in this pane. A tripped limit is the state the
           trader has to see from across the room, and a tint carries it
           without a second card inside the column's own. */}
       {locked && (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-solid p-2.5 pl-3 text-solid-foreground">
+        <div className="col-span-full flex items-center justify-between gap-2 rounded-xl bg-solid p-2.5 pl-3 text-solid-foreground">
           <span className="flex min-w-0 items-center gap-2">
             <Lock className="size-4 shrink-0" />
             <span className="truncate text-[13px] font-semibold">
@@ -142,12 +142,12 @@ export function RiskControlsPane() {
         value={maxPositionSize}
       />
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Label className="text-[13px] font-medium">
             {t('riskControls.resetWindow')}
           </Label>
-          <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
+          <p className="mt-0.5 text-[12.5px] leading-snug text-pretty text-muted-foreground">
             {t('riskControls.resetIn', {
               time: formatRemaining(windowStart, resetInterval),
             })}
@@ -178,7 +178,7 @@ export function RiskControlsPane() {
       {/* The kill switch writes the SAME flag a breach sets, which is what
           makes "unlock" one concept rather than two: a manual halt and a
           tripped limit are cleared by the same button. */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-[13px] font-medium">
             {/* The halted state used to be a red border on this box. With the
@@ -192,7 +192,7 @@ export function RiskControlsPane() {
             />
             {t('riskControls.killSwitch')}
           </p>
-          <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
+          <p className="mt-0.5 text-[12.5px] leading-snug text-pretty text-muted-foreground">
             {t('riskControls.killSwitchHint')}
           </p>
         </div>
@@ -278,7 +278,7 @@ function LimitRow({
         <span className="truncate text-[12.5px] text-muted-foreground">
           {value > 0
             ? (used ?? t('riskControls.perOrder'))
-            : t('riskControls.off')}
+            : t('riskControls.noLimit')}
         </span>
         <Select
           items={Object.fromEntries(

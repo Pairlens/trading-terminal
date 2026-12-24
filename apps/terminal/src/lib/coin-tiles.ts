@@ -25,6 +25,11 @@ export type CoinTileFit = {
   move: number
 }
 
+/** The symbol's line with the space over it, for a font size of 1. */
+const LINE = 1.2
+/** Least air between the symbol and the move, in px. */
+const AIR = 4
+
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value))
 
@@ -53,10 +58,10 @@ export function coinTileFit(
     12,
     150,
   )
-  return {
-    padding,
-    logo: side > 74 ? Math.min(64, side * 0.3) : 0,
-    symbol: size,
-    move: height > 54 ? clamp(size * 0.52, 12, 60) : 0,
-  }
+  const move = height > 54 ? clamp(size * 0.52, 12, 60) : 0
+  // The logo takes what the two lines leave, so the move is never pushed out
+  // of the bottom of the tile.
+  const left = height - padding * 2 - size * LINE - move - AIR
+  const logo = side > 74 ? Math.min(64, side * 0.3, left) : 0
+  return { padding, logo: logo >= 14 ? logo : 0, symbol: size, move }
 }

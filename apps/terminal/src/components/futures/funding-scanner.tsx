@@ -23,6 +23,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { RotateCw } from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 import { marketRefToPath } from '@pairlens/shared/market-ref'
@@ -45,6 +47,7 @@ import {
 } from '@/hooks/use-top-coins-snapshot'
 import { formatCountdown as formatDuration } from '@/components/equities/session-pieces'
 import { PaneErrorBanner } from '@/components/panes/pane-primitives'
+import { PaneNotice, PaneNoticeButton } from '@/components/panes/pane-notice'
 import { openInterestValue } from '@/lib/futures/funding-math'
 import { buildFundingRows } from '@/lib/futures/funding-rows'
 import { isMachineText } from '@/lib/messages/machine-text'
@@ -340,7 +343,7 @@ export function NullGlyph({ className }: { className?: string }) {
       aria-label={t('funding.na')}
       className={cn('text-muted-foreground', className)}
     >
-      —
+      --
     </span>
   )
 }
@@ -353,18 +356,57 @@ export function NullGlyph({ className }: { className?: string }) {
  * without it, where a slightly stiff list beats a thrown error above a working
  * pane.
  */
-export function joinVenueNames(names: Array<string>, language: string): string {
+export function joinVenueNames(
+  names: Array<string>,
+  language: string,
+  type: 'conjunction' | 'disjunction' = 'conjunction',
+): string {
   if (typeof Intl.ListFormat === 'function') {
     try {
       return new Intl.ListFormat(language, {
         style: 'long',
-        type: 'conjunction',
+        type,
       }).format(names)
     } catch {
       // An unsupported tag: fall through rather than lose the line.
     }
   }
   return names.join(', ')
+}
+
+/**
+ * Every venue asked and none answered. Not the same as having nothing to show,
+ * which is what a panel's own empty state says.
+ */
+export function VenuesSilent({
+  venues,
+}: {
+  venues: Array<Pick<FundingVenueResult, 'label'>>
+}) {
+  const { t, i18n } = useTranslation()
+  const queryClient = useQueryClient()
+  return (
+    <PaneNotice
+      title={t('search.tail.failed', {
+        names: joinVenueNames(
+          venues.map((venue) => venue.label),
+          i18n.language,
+        ),
+      })}
+    >
+      <PaneNoticeButton
+        onClick={() => {
+          void queryClient.invalidateQueries({ queryKey: ['futures-funding'] })
+          void queryClient.invalidateQueries({
+            queryKey: ['futures-open-interest'],
+          })
+        }}
+      >
+        <RotateCw strokeWidth={2} />
+        {t('search.tail.retry')}
+      </PaneNoticeButton>
+    </PaneNotice>
+  )
 }
 
 /** One line for every venue that failed the same way, not one line each. */

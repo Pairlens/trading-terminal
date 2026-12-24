@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "주문을 보려면 지갑을 선택하세요",
     "selectWalletFills": "체결을 보려면 지갑을 선택하세요",
     "selectWalletBalances": "잔고를 보려면 지갑을 선택하세요",
-    "spotNoPositions": "현물 모드: 마진 포지션 없음",
     "balances": "잔고",
     "noBalances": "잔고 데이터가 없습니다",
     "total": "합계",
@@ -2333,7 +2332,9 @@
     "sideBuy": "매수",
     "sideSell": "매도",
     "buy": "매수",
-    "sell": "매도"
+    "sell": "매도",
+    "connectTitle": "계정을 연결하고 주문을 확인하세요",
+    "connectBody": "미체결 주문, 체결 내역, 잔고가 여기에 실시간으로 표시됩니다."
   },
   "pairInfo": {
     "unsupported": "프로필은 코인과 주식에만 있습니다. 이 종목은 둘 다 아닙니다.",
@@ -2770,17 +2771,17 @@
     "sellAt": "{{venue}}에서 매도",
     "edgeTooltip": "최저 매도호가와 최고 매수호가의 총 차이입니다. 수수료, 전송 시간, 호가창 최상단 아래는 반영하지 않습니다.",
     "best": "최저",
-    "high": "최고",
     "stale": "오래됨",
     "delayed": "지연",
     "desktop": "데스크톱",
     "notListed": "미상장",
-    "quiet": "체결 없음",
+    "quiet": "응답 없음",
     "noVenues": "이 자산군을 취급하는 다른 거래소가 없습니다",
     "feesFooter": "가격에 수수료, 스프레드, 전송 시간은 반영되지 않습니다",
     "feesTooltip": "여기 표시된 모든 가격과 비율은 총액 기준입니다. 거래소 수수료, 출금 비용, 전송 시간, 호가창 최상단 아래의 물량은 각각 지금 보고 있는 차이보다 클 수 있습니다. 실행 전에 확인하세요.",
     "desktopOnlyRow": "{{venue}}은(는) 데스크톱 앱이 필요합니다",
-    "switchTo": "{{venue}}에서 이 페어 보기"
+    "switchTo": "{{venue}}에서 이 페어 보기",
+    "notHere": "이 지역에서는 이용 불가"
   },
   "recentTickers": {
     "empty": "아직 최근에 본 페어가 없습니다",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}}에는 공개 시세 피드가 없습니다. 계정을 연결하면 차트와 호가창, 시세가 계정에서 바로 전송됩니다.",
       "accountSealedDescription": "잔고와 포지션, 주문은 {{venue}} API 키로 읽는데 지금은 그 키가 잠겨 있습니다.",
       "accountMissingTitle": "계정을 보려면 {{venue}}를 연결하세요",
-      "accountMissingDescription": "잔고와 포지션, 주문은 {{venue}} API 키로만 읽습니다. 키는 이 기기에 남아 있습니다.",
+      "accountMissingDescription": "계정을 연결하면 잔고, 포지션, 주문이 여기에 표시됩니다. 키는 이 기기에만 남습니다.",
       "walletMissingTitle": "지갑 연결",
       "walletMissingDescription": "이 패널은 연결된 지갑과 함께 작동합니다. 지갑을 연결하면 포지션, 수수료, 전송 내역이 여기에 표시됩니다.",
       "walletSealedDescription": "지갑 키가 잠긴 금고에 있습니다. 잠금을 해제하면 이 패널이 해당 지갑을 읽고 서명할 수 있습니다.",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "4K 커맨드 센터",
         "tagline": "4K 디스플레이를 위한 완전한 커맨드 센터.",
-        "description": "4K 모니터 화면을 가득 채우는 모든 것: 호가창과 페어 정보, 리스크 바를 곁들인 차트, 포지션과 소셜, 그리고 거래 티켓 컬럼."
+        "description": "4K 모니터 화면을 가득 채우는 모든 것: 호가창과 페어 정보, 리스크 바를 곁들인 차트, 포지션과 페어 뉴스, 그리고 거래 티켓 컬럼."
       },
       "cross-venue-desk": {
         "name": "멀티 거래소 데스크",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX 디젠",
-        "tagline": "온체인 차트, 스왑, 소셜 피드.",
-        "description": "온체인 헌팅을 위해 만들었습니다: 스왑 티켓이 딸린 차트, 신규 상장을 포착하는 최근 티커, 알파를 위한 소셜 피드. Jupiter 같은 DEX 커넥터로 스왑을 라우팅하세요."
+        "tagline": "온체인 차트, 스왑, 실시간 체결.",
+        "description": "온체인 헌팅을 위해 만들었습니다: 스왑 티켓이 딸린 차트, 확정되는 즉시 뜨는 풀의 모든 거래, 마지막으로 본 페어들. Jupiter 같은 DEX 커넥터로 스왑을 라우팅하세요."
       },
       "dex-terminal": {
         "name": "DEX 터미널",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "풀 {{value}}개",
     "poolsValue_other": "풀 {{value}}개",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "우선 수수료",
     "notInstalled": "커넥터 미설치",
     "installConnector": "커넥터 설치",
     "emptyTitle": "탐색할 체인 없음",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "이 이벤트에는 현재 열린 마켓이 없습니다."
   },
   "predictionPositions": {
-    "connect": "계정 연결",
     "noAccountsTitle": "연결된 예측 계정이 없습니다",
     "noAccountsBody": "Kalshi API 키나 Polygon 지갑을 추가하면 보유 계약이 표시됩니다.",
     "loading": "포지션 불러오는 중…",
@@ -6920,9 +6919,8 @@
     "hint": "각 항목은 실제 지정가 주문입니다."
   },
   "futuresPositions": {
-    "connect": "계정 연결",
     "noAccountsTitle": "연결된 선물 계정이 없습니다",
-    "noAccountsBody": "Binance, KuCoin 또는 Kraken Futures API 키를 추가하면 미결제 포지션이 표시됩니다.",
+    "noAccountsBody": "{{venues}} API 키를 추가하면 열린 포지션이 표시됩니다.",
     "loading": "포지션 불러오는 중…",
     "emptyTitle": "미결제 포지션 없음",
     "emptyBody": "주문이 체결되면 바로 여기에 포지션이 표시됩니다.",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "무기한 계약을 선택하세요",
     "emptyBody": "이 벨트는 무기한 하나를 추적합니다. 비율, 정산 시각, 보유 비용. 무기한 페어를 열면 채워집니다.",
     "noRateTitle": "펀딩 미공개",
-    "noRateBody": "{{venue}}가 이 계약의 펀딩 비율을 반환하지 않았습니다."
+    "noRateBody": "{{venue}}가 이 계약의 펀딩 비율을 반환하지 않았습니다.",
+    "history": "최근 7일간의 모든 지급"
   },
   "liquidationMap": {
     "sourceLabel": "데이터 소스",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "공급업체 키가 필요합니다",
     "planRequiredCaption": "이 거래소의 클러스터는 Coinglass 키를 통해 들어옵니다. 키를 추가하거나 청산 주문을 포함하는 Coinglass 플랜으로 변경하면 맵이 채워집니다.",
     "planRequiredAction": "Coinglass 플러그인 관리",
-    "alternateSourcePrompt": "위에서 {{venue}}를 선택하면 다른 거래소의 체결을 이 차트 위에서 볼 수 있습니다. 소스는 절대 합쳐지지 않습니다. 피드가 담는 내용이 다르기 때문입니다.",
     "standaloneCaption": "시장 클러스터는 이 빌드가 사용하지 않는 Pairlens 클라우드 또는 아직 추가하지 않은 데이터 공급업체 키에서 옵니다.",
     "collectingTitle": "아직 채워지고 있습니다",
     "collectingCaption": "시장 클러스터를 아직 모으는 중입니다. {{since}}부터 수집하고 있습니다.",
     "collectingJustStarted": "방금",
     "noCandlesTitle": "겹쳐 놓을 캔들이 없습니다",
-    "noCandlesBody": "이 거래소가 해당 계약의 가격 이력을 제공하지 않아 청산을 얹을 바탕이 없습니다."
+    "noCandlesBody": "이 거래소가 해당 계약의 가격 이력을 제공하지 않아 청산을 얹을 바탕이 없습니다.",
+    "showVenue": "{{venue}} 보기"
   },
   "marginHealth": {
     "title": "증거금 상태",
@@ -7079,13 +7078,13 @@
     "usedPercent": "{{value}}% 사용",
     "usedCount": "{{value}}건 주문",
     "perOrder": "모든 주문에서 확인",
-    "off": "끔",
     "resetWindow": "초기화 주기",
     "resetIn": "{{time}} 후 초기화",
     "killSwitch": "긴급 정지",
     "killSwitchHint": "재개할 때까지 모든 주문을 차단",
     "haltOrders": "주문 정지",
-    "resumeOrders": "재개"
+    "resumeOrders": "재개",
+    "noLimit": "한도 없음"
   },
   "session": {
     "noVenueTitle": "연결된 브로커 없음",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "매수 {{buys}}건 · 매도 {{sells}}건",
-    "span_one": "{{count}}일",
-    "span_other": "{{count}}일",
     "buy": "매수",
     "sell": "매도",
-    "noValue": "금액 없음",
+    "noValue": "가격 없음: 주식 보상, 증여 또는 세금으로 원천징수된 주식",
     "columns": {
       "date": "날짜",
       "insider": "내부자",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "내부자 신고를 불러오지 못했습니다",
     "providerErrorBody": "제공사가 쓸 수 없는 응답을 보냈습니다. 계정이나 커넥터에는 문제가 없습니다.",
     "notEquityTitle": "내부자 신고에는 주식이 필요합니다",
-    "notEquityBody": "이런 신고는 상장기업만 합니다. {{venue}}는 주식 거래소가 아니며, 같은 티커라도 그곳에서는 다른 자산입니다."
+    "notEquityBody": "이런 신고는 상장기업만 합니다. {{venue}}는 주식 거래소가 아니며, 같은 티커라도 그곳에서는 다른 자산입니다.",
+    "since": "{{date}} 이후",
+    "unpriced_one": "가격 없음 {{count}}건",
+    "unpriced_other": "가격 없음 {{count}}건",
+    "received": "수령",
+    "gave": "반납"
   },
   "yourPosition": {
     "noVenueTitle": "연결된 브로커 없음",
     "noVenueBody": "주식 브로커를 연결하면 이 종목의 보유 내역이 표시됩니다.",
     "noAccountsTitle": "증권 계좌 없음",
     "noAccountsBody": "브로커 API 키를 추가하면 보유 내역이 보입니다. 모의투자 키도 사용할 수 있습니다.",
-    "connect": "계좌 연결",
     "flatTitle": "{{symbol}} 보유 없음",
     "flatBody": "이 종목의 체결 내역이 여기에 표시됩니다.",
     "shares_one": "{{shares}}주",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens가 무료 OpenSea 키를 자동으로 가져오지만 지금은 OpenSea가 발급하지 않습니다. 계속하려면 OpenSea 플러그인에 직접 키를 추가하세요.",
     "addKeyAction": "내 키 추가",
     "allOn": "{{venue}}의 전체",
-    "rank": "희귀도 {{rank}}위"
+    "rank": "희귀도 {{rank}}위",
+    "ownMarketTitle": "자체 마켓에서 거래됩니다",
+    "ownMarketBody": "이 컬렉션은 자체 컨트랙트에서 거래되어 OpenSea에는 보여줄 매물이나 오퍼가 없습니다. 바닥가와 판매 내역은 그대로 실시간입니다."
   },
   "nftChains": {
     "subtitleShare": "24시간 거래대금 비중",

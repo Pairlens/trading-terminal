@@ -93,7 +93,9 @@ export function LayoutAssistantSurface() {
               cell.panes.map((pane) => ({ id: pane.id, type: pane.type })),
             ),
           ),
-          available: Object.keys(registry.getDefinitions()),
+          available: Object.values(registry.getDefinitions())
+            .filter((def) => def.unlisted !== true)
+            .map((def) => def.type),
         }),
       },
       {

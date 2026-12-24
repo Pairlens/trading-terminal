@@ -119,7 +119,7 @@ const ROW_LIMIT = 50
 const SECTOR_CATEGORY_KEY = 'pair-picker.category'
 
 /** What an unpublished figure renders as, matching the other panes. */
-const DASH = '—'
+const DASH = '--'
 
 // Ticker, change, trend, price, volume. Columns join as the pane widens: the
 // change is the point, price is the next thing anyone checks, and the trend

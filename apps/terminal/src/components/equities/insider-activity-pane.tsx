@@ -8,15 +8,15 @@
  * reason to open this pane is to compare it against your own position, and
  * 'disposal' is a word nobody puts next to a short.
  *
- * The summary line leads with counts and the SPAN they cover, because the
+ * The summary line leads with counts and SINCE WHEN they count, because the
  * counts alone lie. A company files nothing for two years and then eleven sales
- * in a week; '2 buys, 40 sells' with no span reads like this month either way.
- * The span is the range actually loaded (the server keeps the newest 200
- * filings), never a window we claim to have asked for.
+ * in a week; '2 buys, 40 sells' with no date reads like this month either way.
+ * It is the oldest filing actually loaded (the server keeps the newest 200),
+ * never a window we claim to have asked for.
  *
- * Value is shares times price and is BLANK on a grant, because a grant has no
- * price and a $0 sitting in a column of dollars reads as a worthless trade
- * rather than as one that was never a purchase.
+ * A grant is not a buy. It is filed as an acquisition like one, so whatever
+ * moved without a price gets a quiet word of its own, no value, and no place
+ * among the buys and sells.
  *
  * Filings come from the App Server (`/api/insider-transactions`), not from a
  * connector: a broker fills orders, it does not publish Form 4s. The venue is
@@ -50,7 +50,9 @@ import {
   formatMoneyPrecise,
 } from '@/lib/equities/company-format'
 import {
+  insiderName,
   insiderValue,
+  isPriced,
   summarizeInsiderActivity,
 } from '@/lib/equities/insider-activity'
 import { formatResolutionDate } from '@/lib/format-time'
@@ -88,16 +90,19 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
           the pane's only piece of chrome. */}
       {transactions.length > 0 && (
         <PaneHeaderMetric>
-          {t('insiderActivity.summary', {
-            buys: summary.buys,
-            sells: summary.sells,
-          })}
-          {summary.spanDays !== null && (
-            <span className="text-muted-foreground">
-              {' · '}
-              {t('insiderActivity.span', { count: summary.spanDays })}
-            </span>
-          )}
+          {[
+            summary.buys + summary.sells > 0 &&
+              t('insiderActivity.summary', {
+                buys: summary.buys,
+                sells: summary.sells,
+              }),
+            summary.unpriced > 0 &&
+              t('insiderActivity.unpriced', { count: summary.unpriced }),
+            summary.since &&
+              t('insiderActivity.since', { date: filedOn(summary.since) }),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </PaneHeaderMetric>
       )}
 
@@ -158,6 +163,8 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
   )
 }
 
+const filedOn = (day: string) => formatResolutionDate(`${day}T00:00:00Z`)
+
 /**
  * One filing.
  *
@@ -168,7 +175,10 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
 function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
   const { t } = useTranslation()
   const isBuy = transaction.type === 'acquisition'
-  const value = insiderValue(transaction.shares, transaction.sharePrice)
+  const priced = isPriced(transaction)
+  const value = priced
+    ? insiderValue(transaction.shares, transaction.sharePrice)
+    : null
 
   return (
     <tr className="h-10! hover:bg-well">
@@ -177,12 +187,20 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
           <span
             className={cn(
               'shrink-0 text-[13px] font-semibold',
-              isBuy ? 'text-up' : 'text-down',
+              !priced
+                ? 'text-muted-foreground'
+                : isBuy
+                  ? 'text-up'
+                  : 'text-down',
             )}
           >
-            {isBuy ? t('insiderActivity.buy') : t('insiderActivity.sell')}
+            {priced
+              ? t(isBuy ? 'insiderActivity.buy' : 'insiderActivity.sell')
+              : t(isBuy ? 'insiderActivity.received' : 'insiderActivity.gave')}
           </span>
-          <span className="truncate text-[13px]">{transaction.name}</span>
+          <span className="truncate text-[13px]">
+            {insiderName(transaction.name)}
+          </span>
         </p>
         {transaction.title && (
           <p className="truncate text-xs text-muted-foreground">
@@ -195,7 +213,7 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
       </td>
       <td className="hidden pr-3 text-right whitespace-nowrap text-muted-foreground @min-[480px]/pane:table-cell">
         {/* A grant has no price. Blank, never zero. */}
-        {formatMoneyPrecise(transaction.sharePrice, null) ?? ''}
+        {priced ? formatMoneyPrecise(transaction.sharePrice, null) : null}
       </td>
       <td
         className={cn(
@@ -204,7 +222,7 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
         )}
       >
         {value === null ? (
-          <span className="font-sans">{t('insiderActivity.noValue')}</span>
+          <span title={t('insiderActivity.noValue')}>--</span>
         ) : (
           // USD is not a guess: these are SEC Form 4 filings, and the wire
           // carries no currency because there is only one.
@@ -212,7 +230,7 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
         )}
       </td>
       <td className="text-right whitespace-nowrap text-muted-foreground">
-        {formatResolutionDate(`${transaction.date}T00:00:00Z`)}
+        {filedOn(transaction.date)}
       </td>
     </tr>
   )

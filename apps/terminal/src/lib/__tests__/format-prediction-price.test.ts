@@ -30,7 +30,7 @@ describe('formatPredictionPrice', () => {
 
   it('has a reading for zero and none for a non-number', () => {
     expect(formatPredictionPrice(0)).toBe('0¢')
-    expect(formatPredictionPrice(Number.NaN)).toBe('—')
+    expect(formatPredictionPrice(Number.NaN)).toBe('--')
   })
 
   it('is the same reading on the axis and in the book', () => {

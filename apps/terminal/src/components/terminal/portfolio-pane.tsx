@@ -8,8 +8,6 @@
  * line, and paper money never added to real money.
  */
 import { useMemo } from 'react'
-import { Link } from '@tanstack/react-router'
-import { KeyRound, Plug, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { CSSProperties } from 'react'
@@ -18,13 +16,10 @@ import type { AccountHolding } from '@/lib/accounts/account-values'
 import type { AccountsView } from '@/hooks/use-accounts'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
-import {
-  NoticeTiles,
-  PaneNotice,
-  paneNoticeButton,
-} from '@/components/panes/pane-notice'
+import { ConnectNotice } from '@/components/panes/connect-notice'
 import { LeadNumber } from '@/components/panes/figures'
 import { useAccounts } from '@/hooks/use-accounts'
+import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { holdingAmount, money, moneyParts } from '@/lib/accounts/account-money'
 import { accountsShown, mergeHoldings } from '@/lib/accounts/account-values'
 import { usePaneWallet } from '@/lib/layout/pane-context'
@@ -35,6 +30,7 @@ export function PortfolioPane() {
   const { t } = useTranslation()
   const wallet = usePaneWallet()
   const view = useAccounts()
+  const { markets } = useAvailableMarkets()
   const accounts = useMemo(
     () => accountsShown(view.accounts, wallet?.walletId),
     [view.accounts, wallet?.walletId],
@@ -47,21 +43,13 @@ export function PortfolioPane() {
 
   if (accounts.length === 0) {
     return (
-      <PaneNotice
-        art={
-          <NoticeTiles
-            a={{ fill: 'bg-cream', icon: Wallet }}
-            b={{ fill: 'bg-(--section-accounts)', icon: KeyRound }}
-          />
-        }
+      <ConnectNotice
         body={t('mobile.pnl.connectBody')}
         title={t('accounts.connectAccountTitle')}
-      >
-        <Link to="/accounts" {...paneNoticeButton()}>
-          <Plug />
-          {t('terminal.wallet.connectAccount')}
-        </Link>
-      </PaneNotice>
+        venues={markets
+          .filter((m) => m.assetClasses.includes('crypto-spot'))
+          .map((m) => m.value)}
+      />
     )
   }
 

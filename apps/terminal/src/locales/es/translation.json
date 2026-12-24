@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "Selecciona una wallet para ver las órdenes",
     "selectWalletFills": "Selecciona una wallet para ver las ejecuciones",
     "selectWalletBalances": "Selecciona una wallet para ver los balances",
-    "spotNoPositions": "Modo spot: sin posiciones de margen",
     "balances": "Balances",
     "noBalances": "Sin datos de balance",
     "total": "Total",
@@ -2333,7 +2332,9 @@
     "sideBuy": "compra",
     "sideSell": "venta",
     "buy": "Compra",
-    "sell": "Venta"
+    "sell": "Venta",
+    "connectTitle": "Conecta una cuenta para ver tus órdenes",
+    "connectBody": "Aquí verás en vivo tus órdenes abiertas, ejecuciones y saldos."
   },
   "pairInfo": {
     "unsupported": "Solo las criptomonedas y las acciones tienen ficha. Esto no es ninguna de las dos.",
@@ -2770,17 +2771,17 @@
     "sellAt": "Vende en {{venue}}",
     "edgeTooltip": "Diferencia bruta entre el ask más bajo y el bid más alto. Antes de comisiones, tiempos de transferencia y todo lo que haya más allá del tope del libro.",
     "best": "Mejor",
-    "high": "Alto",
     "stale": "Desfasado",
     "delayed": "Con retraso",
     "desktop": "Escritorio",
     "notListed": "No listado",
-    "quiet": "Sin operaciones",
+    "quiet": "Sin respuesta",
     "noVenues": "Ningún otro exchange opera esta clase de activo",
     "feesFooter": "Los precios no incluyen comisiones, spread ni tiempo de transferencia",
     "feesTooltip": "Todos los precios y porcentajes aquí son brutos. Las comisiones del exchange, los costes de retirada, el tiempo de transferencia y la profundidad más allá del tope del libro pueden ser mayores que la diferencia que estás viendo. Compruébalos antes de actuar.",
     "desktopOnlyRow": "{{venue}} requiere la app de escritorio",
-    "switchTo": "Ver este par en {{venue}}"
+    "switchTo": "Ver este par en {{venue}}",
+    "notHere": "No en tu región"
   },
   "recentTickers": {
     "empty": "Aún no hay pares vistos recientemente",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} no tiene un feed de precios público. Conecta tu cuenta y el gráfico, el libro de órdenes y las cotizaciones llegarán directamente desde ella.",
       "accountSealedDescription": "Tus claves API de {{venue}} son las que leen saldos, posiciones y órdenes, y ahora mismo están bloqueadas.",
       "accountMissingTitle": "Conecta {{venue}} para ver tu cuenta",
-      "accountMissingDescription": "Tus claves API son las que leen los saldos, las posiciones y las órdenes de {{venue}}. Se quedan en este dispositivo.",
+      "accountMissingDescription": "Conecta tu cuenta y verás aquí sus saldos, posiciones y órdenes. Tus claves se quedan en este dispositivo.",
       "walletMissingTitle": "Conecta una wallet",
       "walletMissingDescription": "Este panel funciona con tu wallet conectada. Vincula una y sus posiciones, comisiones y transferencias aparecen aquí.",
       "walletSealedDescription": "La clave de tu wallet está en la bóveda bloqueada. Desbloquéala y este panel podrá leer y firmar por esa wallet.",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "Centro de Mando 4K",
         "tagline": "El centro de mando completo para una pantalla 4K.",
-        "description": "Todo en pantalla para un monitor 4K: libro de órdenes e información del par, gráfico con la barra de riesgo, posiciones y social, y una columna con el ticket de operación."
+        "description": "Todo en pantalla para un monitor 4K: libro de órdenes e información del par, gráfico con la barra de riesgo, las posiciones sobre las noticias del par, y una columna con el ticket de operación."
       },
       "cross-venue-desk": {
         "name": "Mesa Multiexchange",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "Gráficos on-chain, swaps y el feed social.",
-        "description": "Hecho para la caza on-chain: un gráfico con ticket de swap, tickers recientes para detectar nuevos listings, y el feed social para alpha. Enruta los swaps a través de un conector DEX como Jupiter."
+        "tagline": "Gráficos on-chain, swaps y las operaciones en vivo.",
+        "description": "Hecho para la caza on-chain: un gráfico con ticket de swap, cada operación del pool en cuanto se confirma y los últimos pares que miraste. Enruta los swaps a través de un conector DEX como Jupiter."
       },
       "dex-terminal": {
         "name": "Terminal DEX",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} pool",
     "poolsValue_other": "{{value}} pools",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "tarifa de prioridad",
     "notInstalled": "Sin conector instalado",
     "installConnector": "Instalar conector",
     "emptyTitle": "No hay cadenas disponibles",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "Este evento no tiene mercados abiertos ahora mismo."
   },
   "predictionPositions": {
-    "connect": "Conectar una cuenta",
     "noAccountsTitle": "Ninguna cuenta de predicción conectada",
     "noAccountsBody": "Añade claves de API de Kalshi o una cartera de Polygon para ver los contratos que tienes.",
     "loading": "Cargando posiciones…",
@@ -6920,9 +6919,8 @@
     "hint": "Cada pata es una orden límite real."
   },
   "futuresPositions": {
-    "connect": "Conectar una cuenta",
     "noAccountsTitle": "Ninguna cuenta de futuros conectada",
-    "noAccountsBody": "Añade claves API de Binance, KuCoin o Kraken Futures para ver tus posiciones abiertas.",
+    "noAccountsBody": "Añade claves API de {{venues}} para ver tus posiciones abiertas.",
     "loading": "Cargando posiciones…",
     "emptyTitle": "Sin posiciones abiertas",
     "emptyBody": "Las posiciones aparecen aquí en cuanto se ejecuta una orden.",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "Elige un contrato perpetuo",
     "emptyBody": "La franja sigue un perpetuo: su tasa, su reloj y lo que cuesta mantenerlo. Abre un par perpetuo para llenarla.",
     "noRateTitle": "Sin financiación publicada",
-    "noRateBody": "{{venue}} no devolvió tasa de financiación para este contrato."
+    "noRateBody": "{{venue}} no devolvió tasa de financiación para este contrato.",
+    "history": "Todos los pagos de los últimos 7 días"
   },
   "liquidationMap": {
     "sourceLabel": "Fuente de datos",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "Aquí hace falta una clave de proveedor",
     "planRequiredCaption": "Los clústeres de este exchange llegan mediante una clave de Coinglass. Añade una, o cambia a un plan de Coinglass que cubra las órdenes de liquidación, y el mapa se llena.",
     "planRequiredAction": "Gestionar el plugin de Coinglass",
-    "alternateSourcePrompt": "Elige {{venue}} arriba para leer las ejecuciones de otro exchange sobre este gráfico. Las fuentes nunca se combinan: sus feeds no llevan lo mismo.",
     "standaloneCaption": "Los clústeres de mercado vienen de la nube de Pairlens, que esta versión no utiliza, o de una clave de proveedor de datos que no has añadido.",
     "collectingTitle": "Todavía llenándose",
     "collectingCaption": "Los clústeres de mercado aún se están llenando. Recopilando desde {{since}}.",
     "collectingJustStarted": "ahora mismo",
     "noCandlesTitle": "Sin velas sobre las que mapear",
-    "noCandlesBody": "Este exchange no sirvió historial de precios para el contrato, así que no hay nada donde colgar las liquidaciones."
+    "noCandlesBody": "Este exchange no sirvió historial de precios para el contrato, así que no hay nada donde colgar las liquidaciones.",
+    "showVenue": "Ver {{venue}}"
   },
   "marginHealth": {
     "title": "Salud del margen",
@@ -7079,13 +7078,13 @@
     "usedPercent": "{{value}} % usado",
     "usedCount": "{{value}} colocadas",
     "perOrder": "Se comprueba en cada orden",
-    "off": "Desactivado",
     "resetWindow": "Ventana de reinicio",
     "resetIn": "Se reinicia en {{time}}",
     "killSwitch": "Interruptor de emergencia",
     "killSwitchHint": "Bloquea toda orden hasta que reanudes",
     "haltOrders": "Detener órdenes",
-    "resumeOrders": "Reanudar"
+    "resumeOrders": "Reanudar",
+    "noLimit": "Sin límite"
   },
   "session": {
     "noVenueTitle": "Ningún bróker conectado",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "{{buys}} compras · {{sells}} ventas",
-    "span_one": "{{count}} día",
-    "span_other": "{{count}} días",
     "buy": "Compra",
     "sell": "Venta",
-    "noValue": "sin valor",
+    "noValue": "Sin precio: una asignación, una donación o acciones retenidas por impuestos",
     "columns": {
       "date": "Fecha",
       "insider": "Insider",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "Las declaraciones no cargaron",
     "providerErrorBody": "El proveedor respondió con algo inservible. No pasa nada con tus cuentas ni con tus conectores.",
     "notEquityTitle": "Las declaraciones necesitan una acción",
-    "notEquityBody": "Solo una empresa cotizada presenta esto. {{venue}} no es un mercado de acciones, y allí el mismo ticker es otro activo."
+    "notEquityBody": "Solo una empresa cotizada presenta esto. {{venue}} no es un mercado de acciones, y allí el mismo ticker es otro activo.",
+    "since": "desde el {{date}}",
+    "unpriced_one": "{{count}} sin precio",
+    "unpriced_other": "{{count}} sin precio",
+    "received": "Recibió",
+    "gave": "Entregó"
   },
   "yourPosition": {
     "noVenueTitle": "Ningún bróker conectado",
     "noVenueBody": "Conecta un bróker de acciones para ver lo que tienes en este símbolo.",
     "noAccountsTitle": "Sin cuenta de valores",
     "noAccountsBody": "Añade claves API del bróker para ver tus posiciones. Las claves de práctica también sirven.",
-    "connect": "Conectar una cuenta",
     "flatTitle": "Sin posición en {{symbol}}",
     "flatBody": "Las ejecuciones en este símbolo aparecen aquí.",
     "shares_one": "{{shares}} acción",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens obtiene una clave gratuita de OpenSea automáticamente, pero ahora mismo OpenSea no emite ninguna. Añade la tuya en el plugin de OpenSea para continuar.",
     "addKeyAction": "Agrega tu clave",
     "allOn": "Todos en {{venue}}",
-    "rank": "Rareza n.º {{rank}}"
+    "rank": "Rareza n.º {{rank}}",
+    "ownMarketTitle": "Se negocia en su propio mercado",
+    "ownMarketBody": "Esta colección se compra y se vende en su propio contrato, así que OpenSea no tiene ofertas que mostrar. El precio suelo y las ventas sí están en vivo."
   },
   "nftChains": {
     "subtitleShare": "Cuota de volumen 24h",

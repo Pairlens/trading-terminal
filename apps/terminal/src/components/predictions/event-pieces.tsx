@@ -103,7 +103,7 @@ export const OutcomeButton = memo(function OutcomeButton({
       >
         {outcome.price !== undefined
           ? formatPredictionPrice(outcome.price)
-          : '—'}
+          : '--'}
       </span>
     </button>
   )

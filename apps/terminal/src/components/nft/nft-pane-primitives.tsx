@@ -34,6 +34,7 @@ import {
   paneNoticeButton,
 } from '@/components/panes/pane-notice'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
+import { hasOwnMarket } from '@/lib/nft/own-market'
 import { Shimmer } from '@/components/panes/pane-skeletons'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { dexChain } from '@/lib/dex/chain-catalog'
@@ -132,12 +133,15 @@ export function NftPaneFallback({
   icon,
   emptyTitle,
   emptyBody,
+  offersOf,
 }: {
   phase: NftPanePhase
   status: NftQueryState
   icon: LucideIcon
   emptyTitle: string
   emptyBody: string
+  /** The collection whose listings and offers this panel is about. */
+  offersOf?: string
 }) {
   const { t } = useTranslation()
 
@@ -189,6 +193,16 @@ export function NftPaneFallback({
         title={
           status.throttled ? t('nft.throttledTitle') : t('nft.unavailableTitle')
         }
+      />
+    )
+  }
+
+  if (offersOf !== undefined && hasOwnMarket(offersOf)) {
+    return (
+      <PaneEmpty
+        body={t('nft.ownMarketBody')}
+        icon={icon}
+        title={t('nft.ownMarketTitle')}
       />
     )
   }

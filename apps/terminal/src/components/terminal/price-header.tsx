@@ -59,10 +59,21 @@ export const PriceHeader = memo(function PriceHeader({
 
   return (
     <PaneTitleSlot className="@container/price">
-      <div className="flex h-12 min-w-0 items-center gap-3">
+      {/* In a narrow column the controls take a row of their own, under the
+          name and the price. On one row there is no room for either. */}
+      <div
+        className={cn(
+          'flex h-12 min-w-0 items-center gap-3',
+          desk &&
+            '@max-[520px]/price:h-auto @max-[520px]/price:flex-wrap @max-[520px]/price:gap-y-1.5',
+        )}
+      >
         {/* Inert, so it doubles as a wide handle for moving the pane. */}
         <div
-          className="flex min-w-0 cursor-grab items-center gap-3 select-none active:cursor-grabbing"
+          className={cn(
+            'flex min-w-0 cursor-grab items-center gap-3 select-none active:cursor-grabbing',
+            desk && '@max-[520px]/price:h-11 @max-[520px]/price:w-full',
+          )}
           {...grab}
         >
           <InstrumentName
@@ -77,7 +88,7 @@ export const PriceHeader = memo(function PriceHeader({
             isPrediction={isPrediction}
           />
         </div>
-        <span className="flex-1" />
+        <span className={cn('flex-1', desk && '@max-[520px]/price:hidden')} />
         {desk && (
           <>
             <span className="hidden @min-[1180px]/price:block">
@@ -192,8 +203,9 @@ function InstrumentName({
 /**
  * Two letters and an ellipsis name nothing, and the tab above says what this
  * is. So the name shortens down to a width that still reads, and below it wraps
- * onto a second row that is not shown. A crowded row that narrow has no room
- * for it at all, and drops it whole rather than leave the hole it stood in.
+ * onto a second row that is not shown. A row it shares with the controls has no
+ * room for it at all, and drops it whole rather than leave the hole it stood
+ * in. Narrower still, the controls stand on their own row and it is back.
  */
 function NameOrNothing({
   crowded,
@@ -206,7 +218,7 @@ function NameOrNothing({
     <div
       className={cn(
         'flex h-[38px] min-w-0 flex-wrap overflow-hidden',
-        crowded && '@max-[740px]/price:hidden',
+        crowded && '@min-[520px]/price:@max-[740px]/price:hidden',
       )}
     >
       <span aria-hidden className="h-full w-px" />
@@ -272,7 +284,7 @@ function Price({
       {change != null && !isPrediction && (
         <span
           className={cn(
-            'font-display text-[17px] leading-none font-semibold tracking-[-0.02em] tabular-nums @max-[480px]/price:hidden',
+            'font-display text-[17px] leading-none font-semibold tracking-[-0.02em] tabular-nums @max-[330px]/price:hidden',
             moveClass(change),
           )}
         >

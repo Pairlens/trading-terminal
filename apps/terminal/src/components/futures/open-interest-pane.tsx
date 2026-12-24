@@ -21,6 +21,7 @@ import { cn } from '@pairlens/ui/lib/utils'
 
 import {
   NullGlyph,
+  VenuesSilent,
   answeringVenues,
   perpVenueName,
   signedPercent,
@@ -37,18 +38,26 @@ import {
 import { PaneEmpty } from '@/components/panes/pane-primitives'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { fundingHistoryKey } from '@/hooks/use-funding-rates'
+import { useRoom } from '@/hooks/use-room'
 import { formatCompactUsd } from '@/lib/format-price'
 import { primaryCell } from '@/lib/futures/funding-rows'
 
-/** Assets asked about. Every extra one is a REST call per venue, twice. */
-const ROW_LIMIT = 6
+/**
+ * Assets asked about. Every extra one is a REST call per venue, twice, so only
+ * a tall panel asks for more.
+ */
+const ROWS = 6
+const ROWS_TALL = 14
+const TALL_PX = 400
 
 export function OpenInterestPane() {
   const { t } = useTranslation()
-  const { venues, results, rows, topCoins, isPending, isSettling } =
+  const { venues, results, rows, topCoins, isPending, isSettling, errors } =
     useFundingScanner()
   const openContract = useOpenContract()
-  const ghostBases = useGhostBases(topCoins, ROW_LIMIT)
+  const [roomRef, tall] = useRoom({ height: TALL_PX })
+  const rowLimit = tall ? ROWS_TALL : ROWS
+  const ghostBases = useGhostBases(topCoins, rowLimit)
 
   // One venue per asset: the OI question is asked of whichever venue is already
   // quoting the contract on this board, so the call count stays at one per row
@@ -72,10 +81,10 @@ export function OpenInterestPane() {
         pair: cell.pair,
         ...(cell.markPrice !== undefined ? { mark: cell.markPrice } : {}),
       })
-      if (out.length >= ROW_LIMIT) break
+      if (out.length >= rowLimit) break
     }
     return out
-  }, [rows, results])
+  }, [rows, results, rowLimit])
 
   const {
     readings,
@@ -104,6 +113,9 @@ export function OpenInterestPane() {
     oiRows.length === 0 && (isPending || isSettling || interestPending)
 
   if (oiRows.length === 0 && silent.length === 0 && !loading) {
+    if (rows.length === 0 && errors.length > 0) {
+      return <VenuesSilent venues={errors} />
+    }
     return (
       <PaneEmpty
         body={t('openInterest.emptyBody')}
@@ -123,7 +135,7 @@ export function OpenInterestPane() {
   const changes = loading || oiRows.some((row) => row.change24h !== null)
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col" ref={roomRef}>
       <PaneHeaderMetric>
         {!changes
           ? mixed
@@ -136,12 +148,12 @@ export function OpenInterestPane() {
 
       <div
         aria-busy={loading || undefined}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2"
       >
         {loading && (
           <>
             <SkeletonStatus label={t('funding.loading')} />
-            <OpenInterestSkeleton bases={ghostBases} rows={ROW_LIMIT} />
+            <OpenInterestSkeleton bases={ghostBases} rows={rowLimit} />
           </>
         )}
 

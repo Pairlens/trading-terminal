@@ -206,11 +206,11 @@ export function PoolDetailPane() {
   const age = formatPoolAge(view.createdAt, t)
   const price =
     view.priceUsd === null
-      ? '—'
+      ? '--'
       : // Cents are enough from ten dollars up; under it a pool's price is told
         // apart in the decimals.
         view.priceUsd >= 10
-        ? (formatMoneyPrecise(view.priceUsd, 'USD') ?? '—')
+        ? (formatMoneyPrecise(view.priceUsd, 'USD') ?? '--')
         : formatPrice(view.priceUsd)
   const sides = view.trades24h
   const tradeCount = sides ? sides.buys + sides.sells : 0
@@ -565,7 +565,7 @@ function Stat({ label, value }: { label: string; value: string | null }) {
             value === null && 'text-muted-foreground',
           )}
         >
-          {value ?? '—'}
+          {value ?? '--'}
         </Figure>
       </dd>
     </div>
@@ -605,7 +605,7 @@ function StatLine({
           value !== null && tone === 'caution' && 'text-caution',
         )}
       >
-        {value ?? '—'}
+        {value ?? '--'}
       </dd>
     </div>
   )

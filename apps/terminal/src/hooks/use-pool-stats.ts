@@ -49,7 +49,11 @@ import {
 import { learnedTokenPin } from '@/lib/dex/token-label'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { getCountrySetting } from '@/lib/region-settings'
-import { registerDisplayToken } from '@/stores/token-directory-store'
+import { isDexPairKey } from '@/lib/pairs'
+import {
+  registerDisplayToken,
+  useDisplayToken,
+} from '@/stores/token-directory-store'
 
 /** Pool state moves with the price; a minute is well inside the budget. */
 const STATS_REFRESH_MS = 60_000
@@ -255,6 +259,27 @@ function useLearnedTokenLabel(
     const pin = learnedTokenPin(market, pairKey, { baseSymbol, quoteSymbol })
     if (pin) registerDisplayToken(pin)
   }, [market, pairKey, baseSymbol, quoteSymbol])
+}
+
+/**
+ * Learn what a token is called when nobody has said yet.
+ *
+ * A pair opened from a list arrives with its name. One opened by a link has
+ * only a contract, and on a board without a pool panel nothing ever asked, so
+ * every place that names it said "So1111…1112". One read, only while there is
+ * no name, under the key the pool panels share.
+ */
+export function useLearnTokenName(
+  market: string | undefined,
+  pairKey: string | undefined,
+): void {
+  const base = pairKey?.split('-').at(0)
+  const known = useDisplayToken(market, base)
+  usePoolStats(
+    market,
+    pairKey,
+    Boolean(pairKey && isDexPairKey(pairKey) && !known),
+  )
 }
 
 export type PoolTradesResult = {

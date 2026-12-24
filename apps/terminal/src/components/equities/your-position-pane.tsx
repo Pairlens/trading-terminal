@@ -17,7 +17,6 @@
  */
 import { Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
 
 import { usePanePair } from '@pairlens/plugin-sdk'
 import { cn } from '@pairlens/ui'
@@ -25,8 +24,8 @@ import type { NormalizedPosition } from '@pairlens/market-engine/types'
 
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
+import { ConnectNotice } from '@/components/panes/connect-notice'
 import { Caption, Figure, StatRow } from '@/components/panes/figures'
-import { paneNoticeButton } from '@/components/panes/pane-notice'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import {
   equityTickerOf,
@@ -82,15 +81,11 @@ function YourPositionPaneInner({ pairKey }: { pairKey: string }) {
 
   if (accounts.length === 0) {
     return (
-      <PaneEmpty
-        action={
-          <Link to="/accounts" {...paneNoticeButton()}>
-            {t('yourPosition.connect')}
-          </Link>
-        }
+      <ConnectNotice
         body={t('yourPosition.noAccountsBody')}
-        icon={Wallet}
+        connect={venue.market}
         title={t('yourPosition.noAccountsTitle')}
+        venues={[venue.market]}
       />
     )
   }

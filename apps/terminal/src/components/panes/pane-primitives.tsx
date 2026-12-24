@@ -122,7 +122,7 @@ export function PaneEmpty({
   icon: Icon,
 }: {
   title: string
-  body: string
+  body?: string
   action?: React.ReactNode
   icon: LucideIcon
 }) {
@@ -137,10 +137,12 @@ export function PaneEmpty({
       <p className="font-display text-base leading-[1.1] font-semibold tracking-[-0.03em] text-balance @min-[560px]/pane:text-[22px] @min-[860px]/pane:text-[30px]">
         {title}
       </p>
-      <p className="mt-1.5 max-w-xs text-[13px] leading-snug text-pretty text-muted-foreground @min-[560px]/pane:max-w-sm @min-[560px]/pane:text-sm @min-[860px]/pane:text-[15px]">
-        {body}
-      </p>
-      {action}
+      {body && (
+        <p className="mt-1.5 max-w-xs text-[13px] leading-snug text-pretty text-muted-foreground @min-[560px]/pane:max-w-sm @min-[560px]/pane:text-sm @min-[860px]/pane:text-[15px]">
+          {body}
+        </p>
+      )}
+      {action && <div className="mt-4 @min-[860px]/pane:mt-5">{action}</div>}
     </div>
   )
 }

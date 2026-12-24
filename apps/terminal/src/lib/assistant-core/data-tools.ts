@@ -422,6 +422,9 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
             summary: {
               buys: summary.buys,
               sells: summary.sells,
+              // Grants, gifts and shares kept for tax: nobody's decision to
+              // buy or sell, so never part of the two counts above.
+              withoutPrice: summary.unpriced,
               // Stating the span is what stops "2 buys, 40 sells" reading as
               // a month of selling when it is three years of it.
               spanDays: summary.spanDays,

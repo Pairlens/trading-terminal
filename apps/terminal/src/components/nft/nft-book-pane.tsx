@@ -134,6 +134,7 @@ function NftBookInner({
       <NftPaneFallback
         emptyBody={t('nftBook.emptyBody')}
         emptyTitle={t('nftBook.emptyTitle')}
+        offersOf={contract}
         icon={BookOpen}
         phase={phase}
         status={status}

@@ -310,7 +310,7 @@ function BiggestSwapRow({ trade }: { trade: PoolTrade }) {
         {buy ? t('onchainTrades.buy') : t('onchainTrades.sell')}
       </span>
       <span className="truncate">{formatCompactUsd(trade.amountUsd)}</span>
-      <span className="text-muted-foreground">{wallet || '—'}</span>
+      <span className="text-muted-foreground">{wallet || '--'}</span>
     </div>
   )
 }

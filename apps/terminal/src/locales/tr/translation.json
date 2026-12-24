@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "Emirleri görüntülemek için bir cüzdan seç",
     "selectWalletFills": "Gerçekleşmeleri görüntülemek için bir cüzdan seç",
     "selectWalletBalances": "Bakiyeleri görüntülemek için bir cüzdan seç",
-    "spotNoPositions": "Spot mod: marj pozisyonu yok",
     "balances": "Bakiyeler",
     "noBalances": "Bakiye verisi yok",
     "total": "Toplam",
@@ -2333,7 +2332,9 @@
     "sideBuy": "alış",
     "sideSell": "satış",
     "buy": "Alış",
-    "sell": "Satış"
+    "sell": "Satış",
+    "connectTitle": "Emirlerini görmek için bir hesap bağla",
+    "connectBody": "Açık emirler, gerçekleşenler ve bakiyeler burada canlı görünür."
   },
   "pairInfo": {
     "unsupported": "Yalnızca coin’lerin ve hisselerin profili var. Bu ikisi de değil.",
@@ -2770,17 +2771,17 @@
     "sellAt": "{{venue}} borsasında sat",
     "edgeTooltip": "En düşük ask ile en yüksek bid arasındaki brüt fark. Komisyonlar, transfer süresi ve defterin ilk kademesinin ötesi hariç.",
     "best": "En iyi",
-    "high": "Yüksek",
     "stale": "Eski",
     "delayed": "Gecikmeli",
     "desktop": "Masaüstü",
     "notListed": "Listede yok",
-    "quiet": "İşlem yok",
+    "quiet": "Yanıt yok",
     "noVenues": "Bu varlık sınıfını işleyen başka borsa yok",
     "feesFooter": "Fiyatlara komisyon, spread ve transfer süresi dahil değildir",
     "feesTooltip": "Buradaki her fiyat ve yüzde brüttür. Borsa komisyonları, çekim maliyetleri, transfer süresi ve defterin ilk kademesinin ötesindeki derinlik, baktığınız farktan tek başına büyük olabilir. Harekete geçmeden önce kontrol edin.",
     "desktopOnlyRow": "{{venue}} masaüstü uygulaması gerektiriyor",
-    "switchTo": "Bu pariteyi {{venue}} üzerinde aç"
+    "switchTo": "Bu pariteyi {{venue}} üzerinde aç",
+    "notHere": "Bölgende yok"
   },
   "recentTickers": {
     "empty": "Henüz yakın zamanda görüntülenen parite yok",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} için herkese açık bir fiyat akışı yok. Hesabınızı bağlayın; grafik, emir defteri ve kotasyonlar doğrudan oradan gelsin.",
       "accountSealedDescription": "Bakiyeler, pozisyonlar ve emirler {{venue}} API anahtarlarınızla okunuyor ve anahtarlar şu anda kilitli.",
       "accountMissingTitle": "Hesabınızı görmek için {{venue}} bağlayın",
-      "accountMissingDescription": "Bakiyeleri, pozisyonları ve emirleri yalnızca {{venue}} API anahtarlarınız okuyabilir. Anahtarlar bu cihazda kalır.",
+      "accountMissingDescription": "Hesabını bağla; bakiyelerin, pozisyonların ve emirlerin burada görünsün. Anahtarların bu cihazda kalır.",
       "walletMissingTitle": "Cüzdan bağlayın",
       "walletMissingDescription": "Bu panel bağlı cüzdanınızla çalışır. Bir tane bağlayın; pozisyonları, ücretleri ve transferleri burada görünür.",
       "walletSealedDescription": "Cüzdan anahtarınız kilitli kasada. Kilidini açın, bu panel o cüzdan için okuyup imzalayabilsin.",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "4K Komuta Merkezi",
         "tagline": "4K bir ekran için tam komuta merkezi.",
-        "description": "4K bir monitör için ekrandaki her şey: emir defteri ve parite bilgisi, risk çubuğuyla grafik, pozisyonlar ve sosyal, ve bir işlem paneli sütunu."
+        "description": "4K bir monitör için ekrandaki her şey: emir defteri ve parite bilgisi, risk çubuğuyla grafik, pozisyonların altında paritenin haberleri, ve bir işlem paneli sütunu."
       },
       "cross-venue-desk": {
         "name": "Çoklu Borsa Masası",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "Zincir üstü grafikler, takaslar ve sosyal akış.",
-        "description": "Zincir üstü avlanmak için tasarlandı: bir takas paneli olan bir grafik, yeni listelemeleri yakalamak için son görülen pariteler ve alfa için sosyal akış. Takasları Jupiter gibi bir DEX bağlayıcısı üzerinden yönlendir."
+        "tagline": "Zincir üstü grafikler, takaslar ve canlı işlemler.",
+        "description": "Zincir üstü avlanmak için tasarlandı: takas paneli olan bir grafik, onaylandığı anda havuzdaki her işlem ve son baktığın pariteler. Takasları Jupiter gibi bir DEX bağlayıcısı üzerinden yönlendir."
       },
       "dex-terminal": {
         "name": "DEX Terminali",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} havuz",
     "poolsValue_other": "{{value}} havuz",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "öncelik ücreti",
     "notInstalled": "Konektör kurulu değil",
     "installConnector": "Konektörü kur",
     "emptyTitle": "Gezilecek zincir yok",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "Bu etkinliğin şu anda açık piyasası yok."
   },
   "predictionPositions": {
-    "connect": "Hesap bağla",
     "noAccountsTitle": "Bağlı tahmin hesabı yok",
     "noAccountsBody": "Elinizdeki kontratları görmek için Kalshi API anahtarı ya da bir Polygon cüzdanı ekleyin.",
     "loading": "Pozisyonlar yükleniyor…",
@@ -6920,9 +6919,8 @@
     "hint": "Her bacak gerçek bir limit emridir."
   },
   "futuresPositions": {
-    "connect": "Hesap bağla",
     "noAccountsTitle": "Bağlı vadeli işlem hesabı yok",
-    "noAccountsBody": "Açık pozisyonlarını görmek için Binance, KuCoin veya Kraken Futures API anahtarlarını ekle.",
+    "noAccountsBody": "Açık pozisyonlarını görmek için API anahtarı ekle: {{venues}}.",
     "loading": "Pozisyonlar yükleniyor…",
     "emptyTitle": "Açık pozisyon yok",
     "emptyBody": "Bir emir gerçekleştiği anda pozisyonlar burada görünür.",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "Bir vadesiz sözleşme seçin",
     "emptyBody": "Bu şerit tek bir vadesizi izler: oranı, saati ve tutmanın maliyeti. Doldurmak için bir vadesiz parite açın.",
     "noRateTitle": "Fonlama yayınlanmadı",
-    "noRateBody": "{{venue}} bu sözleşme için fonlama oranı döndürmedi."
+    "noRateBody": "{{venue}} bu sözleşme için fonlama oranı döndürmedi.",
+    "history": "Son 7 günün tüm ödemeleri"
   },
   "liquidationMap": {
     "sourceLabel": "Veri kaynağı",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "Burada bir sağlayıcı anahtarı gerekiyor",
     "planRequiredCaption": "Bu borsanın kümeleri bir Coinglass anahtarından gelir. Bir anahtar ekleyin ya da tasfiye emirlerini kapsayan bir Coinglass planına geçin; harita dolacaktır.",
     "planRequiredAction": "Coinglass eklentisini yönet",
-    "alternateSourcePrompt": "Başka bir borsanın kayıtlarını bu grafiğe göre okumak için yukarıdan {{venue}} seçin. Kaynaklar asla birleştirilmez: akışları aynı şeyi taşımaz.",
     "standaloneCaption": "Piyasa kümeleri, bu sürümün kullanmadığı Pairlens bulutundan ya da eklemediğiniz bir veri sağlayıcı anahtarından gelir.",
     "collectingTitle": "Hâlâ doluyor",
     "collectingCaption": "Piyasa kümeleri hâlâ doluyor. {{since}} tarihinden beri toplanıyor.",
     "collectingJustStarted": "az önce",
     "noCandlesTitle": "Eşleştirilecek mum yok",
-    "noCandlesBody": "Bu borsa kontrat için fiyat geçmişi vermedi, dolayısıyla tasfiyeleri asacak bir yer yok."
+    "noCandlesBody": "Bu borsa kontrat için fiyat geçmişi vermedi, dolayısıyla tasfiyeleri asacak bir yer yok.",
+    "showVenue": "{{venue}} göster"
   },
   "marginHealth": {
     "title": "Marj sağlığı",
@@ -7079,13 +7078,13 @@
     "usedPercent": "%{{value}} kullanıldı",
     "usedCount": "{{value}} verildi",
     "perOrder": "Her emirde kontrol edilir",
-    "off": "Kapalı",
     "resetWindow": "Sıfırlama penceresi",
     "resetIn": "{{time}} sonra sıfırlanır",
     "killSwitch": "Acil durdurma",
     "killSwitchHint": "Siz devam ettirene kadar tüm emirleri engeller",
     "haltOrders": "Emirleri durdur",
-    "resumeOrders": "Devam et"
+    "resumeOrders": "Devam et",
+    "noLimit": "Limit yok"
   },
   "session": {
     "noVenueTitle": "Bağlı aracı kurum yok",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "{{buys}} alış · {{sells}} satış",
-    "span_one": "{{count}} gün",
-    "span_other": "{{count}} gün",
     "buy": "Alış",
     "sell": "Satış",
-    "noValue": "tutar yok",
+    "noValue": "Fiyat yok: hisse tahsisi, bağış veya vergi için tutulan hisseler",
     "columns": {
       "date": "Tarih",
       "insider": "Bildiren",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "İçeriden işlem bildirimleri yüklenemedi",
     "providerErrorBody": "Sağlayıcı kullanılamayacak bir yanıt verdi. Hesaplarınızda veya bağlayıcılarınızda bir sorun yok.",
     "notEquityTitle": "İçeriden işlem bildirimleri hisse ister",
-    "notEquityBody": "Bunu yalnızca halka açık bir şirket sunar. {{venue}} bir hisse borsası değil ve oradaki aynı sembol başka bir varlık."
+    "notEquityBody": "Bunu yalnızca halka açık bir şirket sunar. {{venue}} bir hisse borsası değil ve oradaki aynı sembol başka bir varlık.",
+    "since": "{{date}} tarihinden beri",
+    "unpriced_one": "{{count}} fiyatsız",
+    "unpriced_other": "{{count}} fiyatsız",
+    "received": "Aldı",
+    "gave": "Verdi"
   },
   "yourPosition": {
     "noVenueTitle": "Bağlı aracı kurum yok",
     "noVenueBody": "Bu sembolde ne taşıdığını görmek için bir hisse aracı kurumu bağla.",
     "noAccountsTitle": "Yatırım hesabı yok",
     "noAccountsBody": "Pozisyonlarını görmek için aracı kurum API anahtarlarını ekle. Demo anahtarlar da çalışır.",
-    "connect": "Hesap bağla",
     "flatTitle": "{{symbol}} üzerinde pozisyon yok",
     "flatBody": "Bu semboldeki gerçekleşen emirler burada görünür.",
     "shares_one": "{{shares}} adet",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens ücretsiz bir OpenSea anahtarını otomatik alır, ama OpenSea şu anda anahtar vermiyor. Devam etmek için kendi anahtarını OpenSea eklentisine ekle.",
     "addKeyAction": "Anahtarını ekle",
     "allOn": "{{venue}} üzerinde tümü",
-    "rank": "Nadirlik {{rank}}"
+    "rank": "Nadirlik {{rank}}",
+    "ownMarketTitle": "Kendi pazarında el değiştiriyor",
+    "ownMarketBody": "Bu koleksiyon kendi sözleşmesi üzerinden alınıp satılıyor, bu yüzden OpenSea’de gösterilecek ilan veya teklif yok. Taban fiyat ve satışlar yine canlı."
   },
   "nftChains": {
     "subtitleShare": "24s hacim payı",

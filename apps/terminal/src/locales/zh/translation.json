@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "选择一个钱包以查看订单",
     "selectWalletFills": "选择一个钱包以查看成交记录",
     "selectWalletBalances": "选择一个钱包以查看余额",
-    "spotNoPositions": "现货模式：无保证金仓位",
     "balances": "余额",
     "noBalances": "没有余额数据",
     "total": "总计",
@@ -2333,7 +2332,9 @@
     "sideBuy": "买入",
     "sideSell": "卖出",
     "buy": "买入",
-    "sell": "卖出"
+    "sell": "卖出",
+    "connectTitle": "连接账户，查看你的订单",
+    "connectBody": "未成交订单、成交记录和余额会在这里实时显示。"
   },
   "pairInfo": {
     "unsupported": "只有加密货币和股票才有资料，这个两者都不是。",
@@ -2770,17 +2771,17 @@
     "sellAt": "在 {{venue}} 卖出",
     "edgeTooltip": "最低卖价与最高买价之间的毛差。未计手续费、转账时间以及盘口首档之外的深度。",
     "best": "最优",
-    "high": "最高",
     "stale": "过时",
     "delayed": "延迟",
     "desktop": "桌面版",
     "notListed": "未上架",
-    "quiet": "暂无成交",
+    "quiet": "无响应",
     "noVenues": "没有其他交易所交易该资产类别",
     "feesFooter": "价格未计手续费、点差和转账时间",
     "feesTooltip": "此处所有价格和百分比均为毛值。交易所手续费、提现成本、转账时间以及盘口首档之外的深度，任何一项都可能大于你看到的价差。行动前请先核对。",
     "desktopOnlyRow": "{{venue}} 需要桌面应用",
-    "switchTo": "在 {{venue}} 查看该交易对"
+    "switchTo": "在 {{venue}} 查看该交易对",
+    "notHere": "你所在地区不可用"
   },
   "recentTickers": {
     "empty": "还没有最近查看的交易对",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} 没有公开行情源。连接你的账户后，图表、订单簿和报价将直接从中推送。",
       "accountSealedDescription": "余额、持仓和订单都通过你的 {{venue}} API 密钥读取，而密钥目前处于锁定状态。",
       "accountMissingTitle": "连接 {{venue}} 以查看你的账户",
-      "accountMissingDescription": "只有你的 {{venue}} API 密钥才能读取余额、持仓和订单。密钥只保存在本设备。",
+      "accountMissingDescription": "连接账户后，余额、持仓和订单都会显示在这里。密钥只保存在本设备。",
       "walletMissingTitle": "连接钱包",
       "walletMissingDescription": "此面板与已连接的钱包配合使用。连接一个钱包后，其持仓、手续费和转账会显示在这里。",
       "walletSealedDescription": "你的钱包密钥在已锁定的保险库中。解锁后，此面板即可为该钱包读取和签名。",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "4K 指挥中心",
         "tagline": "为 4K 显示器打造的完整指挥中心。",
-        "description": "为 4K 显示器铺满全部内容：订单簿与交易对信息、带风险条的图表、持仓与社交动态，以及下单面板栏。"
+        "description": "为 4K 显示器铺满全部内容：订单簿与交易对信息、带风险条的图表、持仓与该交易对的新闻，以及下单面板栏。"
       },
       "cross-venue-desk": {
         "name": "多平台交易台",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "链上图表、兑换与社交动态。",
-        "description": "为链上猎寻而生：图表搭配兑换面板、用于捕捉新上线代币的最近行情，以及提供 alpha 情报的社交动态。通过 Jupiter 等 DEX 连接器路由兑换。"
+        "tagline": "链上图表、兑换与实时成交。",
+        "description": "为链上猎寻而生：图表搭配兑换面板、资金池每一笔确认的成交，以及你最近看过的交易对。通过 Jupiter 等 DEX 连接器路由兑换。"
       },
       "dex-terminal": {
         "name": "DEX 终端",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} 个池子",
     "poolsValue_other": "{{value}} 个池子",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "优先费",
     "notInstalled": "未安装连接器",
     "installConnector": "安装连接器",
     "emptyTitle": "没有可浏览的链",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "该事件目前没有开放的市场。"
   },
   "predictionPositions": {
-    "connect": "连接账户",
     "noAccountsTitle": "尚未连接预测账户",
     "noAccountsBody": "添加 Kalshi API 密钥或 Polygon 钱包，即可查看你持有的合约。",
     "loading": "正在加载持仓…",
@@ -6920,9 +6919,8 @@
     "hint": "每条腿都是真实的限价单。"
   },
   "futuresPositions": {
-    "connect": "连接账户",
     "noAccountsTitle": "尚未连接期货账户",
-    "noAccountsBody": "添加 Binance、KuCoin 或 Kraken Futures 的 API 密钥即可查看未平仓仓位。",
+    "noAccountsBody": "添加 {{venues}} 的 API 密钥即可查看未平仓仓位。",
     "loading": "正在加载持仓…",
     "emptyTitle": "没有未平仓仓位",
     "emptyBody": "订单成交后，仓位会立即显示在这里。",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "请选择一个永续合约",
     "emptyBody": "该条只跟踪一个永续合约：费率、结算时钟和持仓成本。打开一个永续交易对即可填充。",
     "noRateTitle": "未公布资金费率",
-    "noRateBody": "{{venue}} 未返回该合约的资金费率。"
+    "noRateBody": "{{venue}} 未返回该合约的资金费率。",
+    "history": "最近 7 天的每一笔支付"
   },
   "liquidationMap": {
     "sourceLabel": "数据来源",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "这里需要供应商密钥",
     "planRequiredCaption": "该交易所的聚集区来自 Coinglass 密钥。添加一个密钥，或改用包含强平订单的 Coinglass 套餐，地图便会填满。",
     "planRequiredAction": "管理 Coinglass 插件",
-    "alternateSourcePrompt": "在上方选择 {{venue}}，即可在这张图上读另一家交易所的成交。数据源永不合并：它们的推送内容并不相同。",
     "standaloneCaption": "市场聚集区来自本版本未使用的 Pairlens 云，或来自你尚未添加的数据供应商密钥。",
     "collectingTitle": "仍在积累",
     "collectingCaption": "市场聚集区仍在积累。自 {{since}} 起开始采集。",
     "collectingJustStarted": "刚刚",
     "noCandlesTitle": "没有可对照的K线",
-    "noCandlesBody": "该交易所没有提供此合约的价格历史，强平数据无处附着。"
+    "noCandlesBody": "该交易所没有提供此合约的价格历史，强平数据无处附着。",
+    "showVenue": "查看 {{venue}}"
   },
   "marginHealth": {
     "title": "保证金状况",
@@ -7079,13 +7078,13 @@
     "usedPercent": "已用 {{value}}%",
     "usedCount": "已下 {{value}} 单",
     "perOrder": "每笔订单都会检查",
-    "off": "关闭",
     "resetWindow": "重置周期",
     "resetIn": "{{time}} 后重置",
     "killSwitch": "紧急停止",
     "killSwitchHint": "在你恢复之前阻止所有订单",
     "haltOrders": "停止下单",
-    "resumeOrders": "恢复"
+    "resumeOrders": "恢复",
+    "noLimit": "无上限"
   },
   "session": {
     "noVenueTitle": "未连接券商",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "买入 {{buys}} 笔 · 卖出 {{sells}} 笔",
-    "span_one": "{{count}} 天",
-    "span_other": "{{count}} 天",
     "buy": "买入",
     "sell": "卖出",
-    "noValue": "无金额",
+    "noValue": "无价格：股权授予、赠与或为缴税扣留的股票",
     "columns": {
       "date": "日期",
       "insider": "申报人",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "内部人申报加载失败",
     "providerErrorBody": "提供方返回了无法使用的内容。你的账户和连接器都没有问题。",
     "notEquityTitle": "内部人申报需要股票",
-    "notEquityBody": "只有上市公司才会提交这类申报。{{venue}} 不是股票市场，同名代码在那里是另一种资产。"
+    "notEquityBody": "只有上市公司才会提交这类申报。{{venue}} 不是股票市场，同名代码在那里是另一种资产。",
+    "since": "自 {{date}}",
+    "unpriced_one": "{{count}} 笔无价格",
+    "unpriced_other": "{{count}} 笔无价格",
+    "received": "获得",
+    "gave": "转出"
   },
   "yourPosition": {
     "noVenueTitle": "未连接券商",
     "noVenueBody": "连接股票券商后即可查看你在该标的上的持仓。",
     "noAccountsTitle": "没有证券账户",
     "noAccountsBody": "添加券商 API 密钥即可查看持仓，模拟账户密钥同样可用。",
-    "connect": "连接账户",
     "flatTitle": "没有 {{symbol}} 的持仓",
     "flatBody": "该标的的成交会显示在这里。",
     "shares_one": "{{shares}} 股",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens 会自动获取免费的 OpenSea 密钥，但 OpenSea 目前没有签发。请在 OpenSea 插件中添加你自己的密钥以继续。",
     "addKeyAction": "添加你的密钥",
     "allOn": "{{venue}} 上的全部",
-    "rank": "稀有度第 {{rank}}"
+    "rank": "稀有度第 {{rank}}",
+    "ownMarketTitle": "在自己的市场上交易",
+    "ownMarketBody": "这个系列在自己的合约上买卖，所以 OpenSea 没有挂单或出价可显示。地板价和成交仍是实时的。"
   },
   "nftChains": {
     "subtitleShare": "24 小时成交额占比",

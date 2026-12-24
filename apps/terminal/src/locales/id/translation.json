@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "Pilih dompet untuk melihat order",
     "selectWalletFills": "Pilih dompet untuk melihat fill",
     "selectWalletBalances": "Pilih dompet untuk melihat saldo",
-    "spotNoPositions": "Mode spot: tidak ada posisi margin",
     "balances": "Saldo",
     "noBalances": "Tidak ada data saldo",
     "total": "Total",
@@ -2333,7 +2332,9 @@
     "sideBuy": "beli",
     "sideSell": "jual",
     "buy": "Beli",
-    "sell": "Jual"
+    "sell": "Jual",
+    "connectTitle": "Hubungkan akun untuk melihat order Anda",
+    "connectBody": "Order terbuka, eksekusi, dan saldo tampil langsung di sini."
   },
   "pairInfo": {
     "unsupported": "Hanya koin dan saham yang punya profil. Yang ini bukan keduanya.",
@@ -2770,17 +2771,17 @@
     "sellAt": "Jual di {{venue}}",
     "edgeTooltip": "Selisih kotor antara ask terendah dan bid tertinggi. Belum termasuk biaya, waktu transfer, dan apa pun di bawah level teratas order book.",
     "best": "Terbaik",
-    "high": "Tinggi",
     "stale": "Usang",
     "delayed": "Tertunda",
     "desktop": "Desktop",
     "notListed": "Tidak terdaftar",
-    "quiet": "Tanpa transaksi",
+    "quiet": "Tidak ada jawaban",
     "noVenues": "Tidak ada bursa lain yang memperdagangkan kelas aset ini",
     "feesFooter": "Harga belum termasuk biaya, spread, dan waktu transfer",
     "feesTooltip": "Setiap harga dan persentase di sini bersifat kotor. Biaya bursa, ongkos penarikan, waktu transfer, dan kedalaman di bawah level teratas order book masing-masing bisa lebih besar dari selisih yang Anda lihat. Periksa dulu sebelum bertindak.",
     "desktopOnlyRow": "{{venue}} butuh aplikasi desktop",
-    "switchTo": "Buka pasangan ini di {{venue}}"
+    "switchTo": "Buka pasangan ini di {{venue}}",
+    "notHere": "Tidak di wilayah Anda"
   },
   "recentTickers": {
     "empty": "Belum ada pair yang baru dilihat",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} tidak punya umpan harga publik. Hubungkan akun Anda dan grafik, order book, serta kuotasi akan mengalir langsung dari sana.",
       "accountSealedDescription": "Saldo, posisi, dan order dibaca lewat kunci API {{venue}} Anda, dan kunci itu sedang terkunci.",
       "accountMissingTitle": "Hubungkan {{venue}} untuk melihat akun Anda",
-      "accountMissingDescription": "Hanya kunci API {{venue}} Anda yang bisa membaca saldo, posisi, dan order. Kunci itu tetap di perangkat ini.",
+      "accountMissingDescription": "Hubungkan akun Anda, lalu saldo, posisi, dan ordernya muncul di sini. Kunci Anda tetap di perangkat ini.",
       "walletMissingTitle": "Hubungkan dompet",
       "walletMissingDescription": "Panel ini bekerja dengan dompet yang terhubung. Tautkan satu dan posisi, biaya, serta transfernya muncul di sini.",
       "walletSealedDescription": "Kunci dompet Anda berada di brankas yang terkunci. Buka kuncinya dan panel ini dapat membaca serta menandatangani untuk dompet itu.",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "Pusat Komando 4K",
         "tagline": "Pusat komando lengkap untuk layar 4K.",
-        "description": "Semuanya di layar untuk monitor 4K: order book dan info pair, chart dengan bar risiko, posisi dan sosial, serta kolom berisi tiket order."
+        "description": "Semuanya di layar untuk monitor 4K: order book dan info pair, chart dengan bar risiko, posisi di atas berita pair ini, serta kolom berisi tiket order."
       },
       "cross-venue-desk": {
         "name": "Meja Multi-Bursa",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "Chart on-chain, swap, dan feed sosial.",
-        "description": "Dibuat untuk perburuan on-chain: chart dengan tiket swap, ticker terbaru untuk menangkap listing baru, dan feed sosial untuk alpha. Rutekan swap melalui konektor DEX seperti Jupiter."
+        "tagline": "Chart on-chain, swap, dan transaksi langsung.",
+        "description": "Dibuat untuk perburuan on-chain: chart dengan tiket swap, setiap transaksi di pool begitu terkonfirmasi, dan pair yang terakhir Anda lihat. Rutekan swap melalui konektor DEX seperti Jupiter."
       },
       "dex-terminal": {
         "name": "Terminal DEX",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} pool",
     "poolsValue_other": "{{value}} pool",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "biaya prioritas",
     "notInstalled": "Konektor belum dipasang",
     "installConnector": "Pasang konektor",
     "emptyTitle": "Tidak ada chain untuk dijelajahi",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "Acara ini belum memiliki pasar terbuka saat ini."
   },
   "predictionPositions": {
-    "connect": "Hubungkan akun",
     "noAccountsTitle": "Belum ada akun prediksi yang terhubung",
     "noAccountsBody": "Tambahkan kunci API Kalshi atau dompet Polygon untuk melihat kontrak yang Anda pegang.",
     "loading": "Memuat posisi…",
@@ -6920,9 +6919,8 @@
     "hint": "Tiap kaki adalah order limit sungguhan."
   },
   "futuresPositions": {
-    "connect": "Hubungkan akun",
     "noAccountsTitle": "Belum ada akun futures terhubung",
-    "noAccountsBody": "Tambahkan kunci API Binance, KuCoin atau Kraken Futures untuk melihat posisi terbuka Anda.",
+    "noAccountsBody": "Tambahkan kunci API {{venues}} untuk melihat posisi terbuka Anda.",
     "loading": "Memuat posisi…",
     "emptyTitle": "Tidak ada posisi terbuka",
     "emptyBody": "Posisi muncul di sini begitu ada order yang terisi.",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "Pilih kontrak perpetual",
     "emptyBody": "Bilah ini mengikuti satu perp: tingkatnya, jam bayarnya, dan biaya menahannya. Buka pasangan perpetual untuk mengisinya.",
     "noRateTitle": "Pendanaan tidak dipublikasikan",
-    "noRateBody": "{{venue}} tidak mengembalikan tingkat pendanaan untuk kontrak ini."
+    "noRateBody": "{{venue}} tidak mengembalikan tingkat pendanaan untuk kontrak ini.",
+    "history": "Semua pembayaran 7 hari terakhir"
   },
   "liquidationMap": {
     "sourceLabel": "Sumber data",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "Di sini perlu kunci vendor",
     "planRequiredCaption": "Klaster bursa ini datang lewat kunci Coinglass. Tambahkan satu, atau pindah ke paket Coinglass yang mencakup order likuidasi, dan peta akan terisi.",
     "planRequiredAction": "Kelola plugin Coinglass",
-    "alternateSourcePrompt": "Pilih {{venue}} di atas untuk membaca cetakan bursa lain di grafik ini. Sumber tidak pernah digabung: isi feed-nya berbeda.",
     "standaloneCaption": "Klaster pasar datang dari cloud Pairlens, yang tidak dipakai build ini, atau dari kunci vendor data yang belum kamu tambahkan.",
     "collectingTitle": "Masih terisi",
     "collectingCaption": "Klaster pasar masih terisi. Mengumpulkan sejak {{since}}.",
     "collectingJustStarted": "baru saja",
     "noCandlesTitle": "Tidak ada candle sebagai dasar",
-    "noCandlesBody": "Bursa ini tidak menyajikan riwayat harga untuk kontrak tersebut, jadi tidak ada tempat menyandarkan likuidasinya."
+    "noCandlesBody": "Bursa ini tidak menyajikan riwayat harga untuk kontrak tersebut, jadi tidak ada tempat menyandarkan likuidasinya.",
+    "showVenue": "Tampilkan {{venue}}"
   },
   "marginHealth": {
     "title": "Kesehatan margin",
@@ -7079,13 +7078,13 @@
     "usedPercent": "{{value}} % terpakai",
     "usedCount": "{{value}} ditempatkan",
     "perOrder": "Diperiksa pada setiap order",
-    "off": "Mati",
     "resetWindow": "Jendela reset",
     "resetIn": "Reset dalam {{time}}",
     "killSwitch": "Sakelar darurat",
     "killSwitchHint": "Memblokir semua order sampai kamu melanjutkan",
     "haltOrders": "Hentikan order",
-    "resumeOrders": "Lanjutkan"
+    "resumeOrders": "Lanjutkan",
+    "noLimit": "Tanpa batas"
   },
   "session": {
     "noVenueTitle": "Belum ada broker terhubung",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "{{buys}} beli · {{sells}} jual",
-    "span_one": "{{count}} hari",
-    "span_other": "{{count}} hari",
     "buy": "Beli",
     "sell": "Jual",
-    "noValue": "tanpa nilai",
+    "noValue": "Tanpa harga: pemberian saham, hibah, atau saham yang ditahan untuk pajak",
     "columns": {
       "date": "Tanggal",
       "insider": "Orang dalam",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "Laporan orang dalam gagal dimuat",
     "providerErrorBody": "Penyedia menjawab dengan sesuatu yang tidak terpakai. Tidak ada masalah pada akun atau konektor Anda.",
     "notEquityTitle": "Laporan orang dalam butuh saham",
-    "notEquityBody": "Hanya perusahaan tercatat yang mengajukan ini. {{venue}} bukan bursa saham, dan ticker yang sama di sana adalah aset lain."
+    "notEquityBody": "Hanya perusahaan tercatat yang mengajukan ini. {{venue}} bukan bursa saham, dan ticker yang sama di sana adalah aset lain.",
+    "since": "sejak {{date}}",
+    "unpriced_one": "{{count}} tanpa harga",
+    "unpriced_other": "{{count}} tanpa harga",
+    "received": "Menerima",
+    "gave": "Menyerahkan"
   },
   "yourPosition": {
     "noVenueTitle": "Belum ada broker terhubung",
     "noVenueBody": "Hubungkan broker saham untuk melihat kepemilikanmu pada simbol ini.",
     "noAccountsTitle": "Belum ada akun sekuritas",
     "noAccountsBody": "Tambahkan kunci API broker untuk melihat kepemilikanmu. Kunci paper juga bisa.",
-    "connect": "Hubungkan akun",
     "flatTitle": "Tidak ada posisi di {{symbol}}",
     "flatBody": "Eksekusi pada simbol ini akan muncul di sini.",
     "shares_one": "{{shares}} lembar saham",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens mengambil kunci OpenSea gratis secara otomatis, tetapi saat ini OpenSea tidak menerbitkannya. Tambahkan kunci Anda sendiri di plugin OpenSea untuk melanjutkan.",
     "addKeyAction": "Tambahkan kunci Anda",
     "allOn": "Semua di {{venue}}",
-    "rank": "Peringkat {{rank}}"
+    "rank": "Peringkat {{rank}}",
+    "ownMarketTitle": "Diperdagangkan di pasarnya sendiri",
+    "ownMarketBody": "Koleksi ini dijual beli di kontraknya sendiri, jadi OpenSea tidak punya listing atau penawaran untuk ditampilkan. Harga dasar dan penjualannya tetap langsung."
   },
   "nftChains": {
     "subtitleShare": "Pangsa volume 24j",

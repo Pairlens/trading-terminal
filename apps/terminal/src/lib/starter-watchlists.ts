@@ -50,7 +50,7 @@ const STARTER_WATCHLISTS: Array<StarterWatchlist> = [
       'SUI-USDT',
       'BCH-USDT',
       'HBAR-USDT',
-      'TON-USDT',
+      'GRAM-USDT',
       'LTC-USDT',
       'SHIB-USDT',
       'DOT-USDT',

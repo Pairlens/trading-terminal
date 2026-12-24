@@ -448,7 +448,7 @@ export function useOmniSearchResults(
   const paneDefinitions = registry.getDefinitions()
   const paneResults = useMemo<ScoredCategory<PaneResult>>(() => {
     const items: Array<PaneResult> = Object.entries(paneDefinitions)
-      .filter(([key]) => key !== 'empty')
+      .filter(([key, def]) => key !== 'empty' && def.unlisted !== true)
       // Desktop-only panes are dropped here rather than badged: every result
       // in this list is one keystroke from being added, and the add-pane
       // dialog is the surface that shows what the desktop app adds.

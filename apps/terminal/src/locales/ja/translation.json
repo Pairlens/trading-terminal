@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "注文を表示するにはウォレットを選択してください",
     "selectWalletFills": "約定を表示するにはウォレットを選択してください",
     "selectWalletBalances": "残高を表示するにはウォレットを選択してください",
-    "spotNoPositions": "現物モード：証拠金ポジションなし",
     "balances": "残高",
     "noBalances": "残高データがありません",
     "total": "合計",
@@ -2333,7 +2332,9 @@
     "sideBuy": "買い",
     "sideSell": "売り",
     "buy": "買い",
-    "sell": "売り"
+    "sell": "売り",
+    "connectTitle": "アカウントを接続して注文を表示",
+    "connectBody": "未約定の注文、約定、残高がここにリアルタイムで表示されます。"
   },
   "pairInfo": {
     "unsupported": "プロフィールがあるのはコインと株だけです。これはどちらでもありません。",
@@ -2770,17 +2771,17 @@
     "sellAt": "{{venue}} で売り",
     "edgeTooltip": "最安アスクと最高ビッドの差（グロス）。手数料・送金時間・板の最良気配より下は含みません。",
     "best": "最安",
-    "high": "最高",
     "stale": "古い",
     "delayed": "遅延",
     "desktop": "デスクトップ",
     "notListed": "未上場",
-    "quiet": "取引なし",
+    "quiet": "応答なし",
     "noVenues": "この資産クラスを扱う他の取引所はありません",
     "feesFooter": "価格に手数料・スプレッド・送金時間は含まれません",
     "feesTooltip": "ここに表示される価格と割合はすべてグロスです。取引所手数料、出金コスト、送金時間、板の最良気配より下の厚みは、いずれも今見えている差より大きくなり得ます。動く前に確認してください。",
     "desktopOnlyRow": "{{venue}} はデスクトップアプリが必要です",
-    "switchTo": "このペアを {{venue}} で表示"
+    "switchTo": "このペアを {{venue}} で表示",
+    "notHere": "お住まいの地域では利用不可"
   },
   "recentTickers": {
     "empty": "最近見たペアはまだありません",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} には公開の価格フィードがありません。アカウントを接続すると、チャート、板情報、気配値がそこから直接配信されます。",
       "accountSealedDescription": "残高、ポジション、注文は {{venue}} の API キーで読み取りますが、そのキーが今ロックされています。",
       "accountMissingTitle": "口座を表示するには {{venue}} を接続してください",
-      "accountMissingDescription": "残高、ポジション、注文を読み取れるのは {{venue}} の API キーだけです。キーはこの端末に保存されます。",
+      "accountMissingDescription": "アカウントを接続すると、残高、ポジション、注文がここに表示されます。キーはこの端末に保存されます。",
       "walletMissingTitle": "ウォレットを接続",
       "walletMissingDescription": "このパネルは接続済みウォレットと連動します。接続すると、ポジション、手数料、送金がここに表示されます。",
       "walletSealedDescription": "ウォレットの鍵はロックされた保管庫にあります。解除すると、このパネルがそのウォレットの読み取りと署名を行えます。",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "4Kコマンドセンター",
         "tagline": "4Kディスプレイのためのフル装備コマンドセンター。",
-        "description": "4Kモニター向けに画面を埋め尽くす全部盛り：オーダーブックとペア情報、リスクバーを添えたチャート、ポジションとソーシャル、そして取引チケットのカラム。"
+        "description": "4Kモニター向けに画面を埋め尽くす全部盛り：オーダーブックとペア情報、リスクバーを添えたチャート、ポジションとペアのニュース、そして取引チケットのカラム。"
       },
       "cross-venue-desk": {
         "name": "マルチ取引所デスク",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "オンチェーンチャート、スワップ、ソーシャルフィード。",
-        "description": "オンチェーンハンティングのために作られています：スワップチケット付きチャート、新規上場を捉える最近見たティッカー、アルファのためのソーシャルフィード。Jupiterのような DEX コネクタでスワップをルーティング。"
+        "tagline": "オンチェーンチャート、スワップ、リアルタイムの約定。",
+        "description": "オンチェーンハンティングのために作られています：スワップチケット付きチャート、確定と同時に流れるプール内のすべての取引、最近見たペア。Jupiterのような DEX コネクタでスワップをルーティング。"
       },
       "dex-terminal": {
         "name": "DEXターミナル",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} プール",
     "poolsValue_other": "{{value}} プール",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "優先手数料",
     "notInstalled": "コネクタ未インストール",
     "installConnector": "コネクタをインストール",
     "emptyTitle": "表示できるチェーンがありません",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "このイベントには現在オープンなマーケットがありません。"
   },
   "predictionPositions": {
-    "connect": "アカウントを接続",
     "noAccountsTitle": "予測アカウントが接続されていません",
     "noAccountsBody": "Kalshi の API キーまたは Polygon ウォレットを追加すると、保有契約が表示されます。",
     "loading": "ポジションを読み込み中…",
@@ -6920,9 +6919,8 @@
     "hint": "各明細は実際の指値注文です。"
   },
   "futuresPositions": {
-    "connect": "アカウントを接続",
     "noAccountsTitle": "先物アカウントが接続されていません",
-    "noAccountsBody": "Binance、KuCoin、Kraken Futures の API キーを追加すると未決済ポジションが表示されます。",
+    "noAccountsBody": "{{venues}} の API キーを追加すると、保有中のポジションが表示されます。",
     "loading": "ポジションを読み込み中…",
     "emptyTitle": "未決済ポジションはありません",
     "emptyBody": "注文が約定するとすぐにポジションがここに表示されます。",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "無期限先物の契約を選択",
     "emptyBody": "このベルトは無期限先物を1つ追跡します。レート、精算時刻、保有コスト。無期限先物のペアを開くと表示されます。",
     "noRateTitle": "ファンディングは未公開",
-    "noRateBody": "{{venue}} はこの契約のファンディングレートを返しませんでした。"
+    "noRateBody": "{{venue}} はこの契約のファンディングレートを返しませんでした。",
+    "history": "過去7日間のすべての支払い"
   },
   "liquidationMap": {
     "sourceLabel": "データソース",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "ベンダーキーが必要です",
     "planRequiredCaption": "この取引所のクラスタは Coinglass のキー経由で届きます。キーを追加するか、清算注文を含む Coinglass プランに変更すると、マップが埋まります。",
     "planRequiredAction": "Coinglass プラグインを管理",
-    "alternateSourcePrompt": "上で {{venue}} を選ぶと、別の取引所の約定をこのチャートに重ねて読めます。ソースは決して統合されません。フィードの内容が異なるためです。",
     "standaloneCaption": "市場クラスタは、このビルドが使わない Pairlens クラウド、またはまだ追加していないデータベンダーのキーから届きます。",
     "collectingTitle": "収集中です",
     "collectingCaption": "市場クラスターはまだ蓄積中です。{{since}} から収集しています。",
     "collectingJustStarted": "たった今",
     "noCandlesTitle": "重ねるローソク足がありません",
-    "noCandlesBody": "この取引所は当銘柄の価格履歴を返さなかったため、清算を重ねる土台がありません。"
+    "noCandlesBody": "この取引所は当銘柄の価格履歴を返さなかったため、清算を重ねる土台がありません。",
+    "showVenue": "{{venue}} を表示"
   },
   "marginHealth": {
     "title": "証拠金の健全性",
@@ -7079,13 +7078,13 @@
     "usedPercent": "{{value}}% 使用",
     "usedCount": "{{value}} 件発注",
     "perOrder": "毎回の注文で確認",
-    "off": "オフ",
     "resetWindow": "リセット周期",
     "resetIn": "{{time}} 後にリセット",
     "killSwitch": "緊急停止",
     "killSwitchHint": "再開するまですべての注文をブロック",
     "haltOrders": "注文を停止",
-    "resumeOrders": "再開"
+    "resumeOrders": "再開",
+    "noLimit": "上限なし"
   },
   "session": {
     "noVenueTitle": "ブローカー未接続",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "買い {{buys}} 件 · 売り {{sells}} 件",
-    "span_one": "{{count}} 日間",
-    "span_other": "{{count}} 日間",
     "buy": "買い",
     "sell": "売り",
-    "noValue": "金額なし",
+    "noValue": "価格なし：株式報酬、贈与、または納税のための源泉徴収分",
     "columns": {
       "date": "日付",
       "insider": "届出者",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "インサイダー届出を読み込めませんでした",
     "providerErrorBody": "提供元が利用できない応答を返しました。アカウントやコネクタに問題はありません。",
     "notEquityTitle": "インサイダー届出には株式が必要です",
-    "notEquityBody": "届出を行うのは上場企業だけです。{{venue}} は株式市場ではなく、同じティッカーでも別の資産を指します。"
+    "notEquityBody": "届出を行うのは上場企業だけです。{{venue}} は株式市場ではなく、同じティッカーでも別の資産を指します。",
+    "since": "{{date}} 以降",
+    "unpriced_one": "価格なし {{count}} 件",
+    "unpriced_other": "価格なし {{count}} 件",
+    "received": "受取",
+    "gave": "譲渡"
   },
   "yourPosition": {
     "noVenueTitle": "ブローカー未接続",
     "noVenueBody": "株式ブローカーを接続すると、この銘柄の保有状況が表示されます。",
     "noAccountsTitle": "証券口座がありません",
     "noAccountsBody": "ブローカーのAPIキーを登録すると保有状況が表示されます。ペーパー用のキーでも構いません。",
-    "connect": "口座を接続",
     "flatTitle": "{{symbol}}のポジションはありません",
     "flatBody": "この銘柄の約定はここに表示されます。",
     "shares_one": "{{shares}}株",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens は無料の OpenSea キーを自動で取得しますが、今は OpenSea が発行してくれません。続けるには OpenSea プラグインに自分のキーを追加してください。",
     "addKeyAction": "キーを追加",
     "allOn": "{{venue}} のすべて",
-    "rank": "レア度 {{rank}} 位"
+    "rank": "レア度 {{rank}} 位",
+    "ownMarketTitle": "独自のマーケットで取引されています",
+    "ownMarketBody": "このコレクションは独自のコントラクトで売買されるため、OpenSea には出品もオファーもありません。フロア価格と売買履歴は引き続きリアルタイムです。"
   },
   "nftChains": {
     "subtitleShare": "24時間出来高シェア",

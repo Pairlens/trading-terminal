@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 
 import { usePanePair } from '@pairlens/plugin-sdk'
+import { cn } from '@pairlens/ui/lib/utils'
 import { BottomPanelPlaceholder } from './bottom-panel-placeholder'
 import type { TickerOverview } from '@pairlens/shared/instrument-types'
 
@@ -22,6 +23,7 @@ import {
 } from '@/lib/equities/company-format'
 import { formatCompactUsd } from '@/lib/format-price'
 import { useSymbolLogo } from '@/hooks/use-symbol-logo'
+import { logoPlate } from '@/components/pair-picker/pair-avatar'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { tickerOverviewTarget } from '@/lib/ticker-overview'
 
@@ -166,7 +168,14 @@ function PairProfile({
     <div className="grid h-full auto-rows-min gap-x-8 gap-y-3 overflow-y-auto @min-[42rem]/pane:grid-cols-[minmax(0,1fr)_17rem]">
       <header className="flex min-w-0 items-center gap-2.5">
         {logoUrl && (
-          <img alt="" className="size-9 shrink-0 rounded-full" src={logoUrl} />
+          <img
+            alt=""
+            className={cn(
+              'size-9 shrink-0 rounded-full',
+              logoPlate(assetClass),
+            )}
+            src={logoUrl}
+          />
         )}
         <div className="min-w-0">
           <h3 className="truncate font-display text-[21px] leading-tight font-semibold tracking-[-0.035em]">

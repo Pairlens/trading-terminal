@@ -21,6 +21,7 @@ import {
   PaneNoticeButton,
   paneNoticeButton,
 } from '@/components/panes/pane-notice'
+import { useHushed } from '@/components/panes/notice-voice'
 import {
   VenueStatusMark,
   venueStatusLabel,
@@ -92,6 +93,8 @@ export function TradeConnectGate({
   readOnly?: boolean
 }) {
   const { t } = useTranslation()
+  // The panels beside the ticket leave the button to it.
+  useHushed(`${readOnly ? 'readonly' : 'missing'}:${market}`, false)
 
   if (readOnly) {
     return (
@@ -122,7 +125,7 @@ export function TradeConnectGate({
           b={{ fill: 'bg-(--section-accounts)', icon: Plus }}
         />
       }
-      keep={<KeysStayHere />}
+      keep={<KeysStayHere wallet />}
       title={
         venueLabel
           ? t('terminal.wallet.connectHintWallet', { chain: venueLabel })
@@ -272,7 +275,7 @@ function OtherExchanges({
  * the Accounts badge opens is one tap away right where they are being asked to
  * hand over an API key.
  */
-function KeysStayHere() {
+function KeysStayHere({ wallet = false }: { wallet?: boolean }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
@@ -285,7 +288,7 @@ function KeysStayHere() {
         className="flex cursor-pointer items-center gap-1.5 rounded-sm text-left underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <Shield className="size-3.5 shrink-0" />
-        {t('accounts.storedSecurely')}
+        {wallet ? t('accounts.keyKeptPrivate') : t('accounts.storedSecurely')}
       </button>
       <KeySecurityDialog open={open} onOpenChange={setOpen} />
     </>

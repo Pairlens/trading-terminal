@@ -73,7 +73,9 @@ function usePanels(): Array<PanePickerEntry> {
     }
     return PANE_CATEGORIES.flatMap((category) =>
       Object.entries(defs)
-        .filter(([, def]) => def.category === category.id)
+        .filter(
+          ([, def]) => def.category === category.id && def.unlisted !== true,
+        )
         .map(([type, def]) => ({
           type,
           def,

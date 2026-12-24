@@ -25,6 +25,7 @@ import { usePaneName } from './pane-name'
 import type { Hand } from './hand'
 import type { HeadKind, Rect } from './geometry'
 import type { LayoutCell, PaneInstance } from '@/lib/layout/types'
+import { PaneShownProvider } from '@/components/panes/notice-voice'
 
 type PaneBoxProps = {
   pane: PaneInstance
@@ -172,7 +173,9 @@ export const PaneBox = memo(function PaneBox({
           >
             <PaneTitleSlotProvider value={title}>
               <PaneHeaderSlotProvider value={behind ? null : headerSlot}>
-                <PaneContent type={pane.type} paneId={pane.id} />
+                <PaneShownProvider value={!behind}>
+                  <PaneContent type={pane.type} paneId={pane.id} />
+                </PaneShownProvider>
               </PaneHeaderSlotProvider>
             </PaneTitleSlotProvider>
           </div>

@@ -754,7 +754,7 @@ function PoolRow({
       </td>
       <td className="w-[112px]">
         {ratio === null ? (
-          <span className="block text-right text-muted-foreground">—</span>
+          <span className="block text-right text-muted-foreground">--</span>
         ) : (
           <div className="flex items-center gap-1.5">
             <ShareBar

@@ -87,17 +87,28 @@ export function PaneNoticeButton({
 export type NoticeTile =
   { src: string } | { icon: LucideIcon; fill: string } | { node: ReactNode }
 
+/** A mark that does not fill a square stands on the ground it was drawn for. */
+export function NoticeMark({ src }: { src: string }) {
+  const ground = MARK_GROUNDS[src]
+  return (
+    <span
+      className="flex size-full items-center justify-center"
+      style={ground ? { background: ground.fill } : undefined}
+    >
+      <img
+        alt=""
+        className={cn('size-full object-cover', ground?.bare && 'scale-[0.62]')}
+        src={src}
+      />
+    </span>
+  )
+}
+
 function Tile({ tile }: { tile: NoticeTile }) {
   if ('src' in tile) {
-    // A mark that does not fill a square gets the ground it was drawn for.
-    const ground = MARK_GROUNDS[tile.src]
     return (
-      <span style={ground ? { background: ground.fill } : undefined}>
-        <img
-          alt=""
-          className={ground?.bare ? 'scale-[0.62]' : undefined}
-          src={tile.src}
-        />
+      <span>
+        <NoticeMark src={tile.src} />
       </span>
     )
   }

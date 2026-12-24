@@ -417,7 +417,7 @@ function NewsFeed({
       {view === 'loading' ? (
         // Covers every pending shape, not just an active fetch: a retry that
         // paused while the tab was hidden is still loading, not an empty feed.
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-hidden @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <ArticleRowSkeleton key={i} big={i === 0} />
           ))}
@@ -435,7 +435,7 @@ function NewsFeed({
           }
         />
       ) : (
-        <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2">
+        <div className="-mx-2 grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-y-auto px-2 @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
           {articles.map((article: NewsArticle, i: number) => (
             <ArticleRow
               key={article.url}
@@ -447,6 +447,7 @@ function NewsFeed({
             />
           ))}
           <NewsFeedEnd
+            className="col-span-full"
             hasMore={hasNextPage}
             isLoadingMore={isFetchingNextPage}
             onLoadMore={() => void fetchNextPage()}

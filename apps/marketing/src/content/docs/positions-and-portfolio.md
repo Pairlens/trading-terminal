@@ -17,22 +17,20 @@ nothing here is our copy of the truth. It is the exchange's own record.
 
 ## Positions
 
-Four tabs, bound to whichever connected account you pick above the chart.
+Up to four tabs, bound to whichever connected account you pick above the chart.
 
 | Tab           | What it shows                                                 |
 | ------------- | ------------------------------------------------------------- |
-| **Positions** | Leveraged positions. Empty on a spot account, and it says so  |
+| **Positions** | Your open perpetuals, once a futures account is connected     |
 | **Orders**    | Orders still waiting to fill, with a cancel button per row    |
 | **Fills**     | Your trade history: side, pair, price, size, fee and time     |
 | **Balances**  | Every asset on the account, totalled in your display currency |
 
-**Why the Positions tab is empty on a spot account.** A "position" in the
+**Why there is no Positions tab with only spot accounts.** A "position" in the
 trading sense is something you opened with borrowed money and will have to close
 to realise. Buying Bitcoin outright is not a position, it is just owning
-Bitcoin, and that shows up under Balances.
-
-Rather than draw a plausible-looking empty table, the tab says "Spot mode: no
-margin positions" so you know nothing is missing.
+Bitcoin, and that shows up under Balances. So the panel opens on Orders, and the
+Positions tab joins the other three when you connect a futures account.
 
 Leveraged positions get their own panels. **Futures positions** lists your open
 perpetuals with entry, mark, liquidation level and unrealised profit and loss.

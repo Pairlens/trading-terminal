@@ -226,22 +226,16 @@ function MoveChips({ token }: { token: LaunchpadToken }) {
  */
 function Curve({ token }: { token: LaunchpadToken }) {
   const { t } = useTranslation()
-  if (token.graduatedAt || token.curveProgress === null) {
+  if (token.graduatedAt) {
     return (
       <StatLine label={t('memecoins.stats.curve')}>
-        {token.graduatedAt ? (
-          t('memecoins.stats.graduated')
-        ) : (
-          <span
-            className="text-muted-foreground"
-            title={t('memecoins.curveUnknown')}
-          >
-            ·
-          </span>
-        )}
+        {t('memecoins.stats.graduated')}
       </StatLine>
     )
   }
+  // Most tokens never had one, and a line with nothing on it says less than
+  // no line.
+  if (token.curveProgress === null) return null
   const percent = Math.round(token.curveProgress * 100)
   return (
     <div className="mt-3 mb-1.5">

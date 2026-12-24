@@ -31,6 +31,14 @@ const SIZE_CLASSES = {
   lg: 'size-11 text-sm',
 } as const
 
+/**
+ * What a logo stands on. A company's is often dark ink on nothing, which on a
+ * dark board is not there at all; a coin's brings its own disc.
+ */
+export function logoPlate(assetClass: string | undefined): string {
+  return assetClass === 'stocks' ? 'bg-white' : ''
+}
+
 type PairAvatarProps = {
   base: string
   logoUrl?: string | null
@@ -79,7 +87,7 @@ export function PairAvatar({
         <img
           src={logoUrl}
           alt={ticker}
-          className="size-full object-cover"
+          className={cn('size-full object-cover', logoPlate(assetClass))}
           onError={() => setImgError(true)}
         />
       ) : (

@@ -528,6 +528,11 @@ export function useCandleStream(
         })
       }
       setStreamError((err as Error)?.message ?? 'Subscription failed')
+      // Nothing is left that could answer: the stream never opened and the
+      // probe was called off above. Said as a verdict, or the pane waits for a
+      // price that cannot come.
+      setNoData(true)
+      usePairAvailabilityStore.getState().report(market, normalizedPairKey)
       return
     }
 

@@ -110,7 +110,9 @@ function Question({ context }: { context: PredictionEventContext }) {
   const grab = usePaneGrab()
   return (
     <PaneTitleSlot className="@container/question">
-      <div className="flex min-w-0 items-center gap-4">
+      {/* In a narrow column the price goes under the question: side by side
+          neither has room to be read. */}
+      <div className="flex min-w-0 items-center gap-4 @max-[460px]/question:flex-col @max-[460px]/question:items-start @max-[460px]/question:gap-2.5">
         <div
           className="flex min-w-0 flex-1 cursor-grab items-center gap-3.5 select-none active:cursor-grabbing"
           {...grab}
@@ -120,7 +122,7 @@ function Question({ context }: { context: PredictionEventContext }) {
             imageUrl={context.event?.imageUrl}
           />
           <h2
-            className="line-clamp-2 min-w-0 font-display text-[clamp(18px,4cqi,28px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance"
+            className="line-clamp-2 min-w-0 @max-[460px]/question:line-clamp-3 font-display text-[clamp(18px,4cqi,28px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance"
             title={context.title}
           >
             {context.title}
@@ -144,7 +146,7 @@ function Price({ context }: { context: PredictionEventContext }) {
   if (price === null) return null
 
   return (
-    <div className="shrink-0 text-right">
+    <div className="shrink-0 text-right @max-[460px]/question:flex @max-[460px]/question:items-baseline @max-[460px]/question:gap-2.5">
       <p className="font-display text-[34px] leading-none font-semibold tracking-[-0.05em] tabular-nums">
         {formatPredictionPrice(price)}
       </p>
@@ -263,7 +265,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
  */
 function formatResolution(endMs: number): string {
   const date = new Date(endMs)
-  if (!Number.isFinite(date.getTime())) return '—'
+  if (!Number.isFinite(date.getTime())) return '--'
   return date.toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',

@@ -197,7 +197,7 @@ function DefaultValueControl({
             onUpdate({ defaultValue: e.target.value || undefined })
           }
           className="h-6 w-24 text-[11px]"
-          placeholder="—"
+          placeholder="--"
         />
       </span>
     )

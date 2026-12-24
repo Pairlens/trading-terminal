@@ -2321,7 +2321,6 @@
     "selectWalletOrders": "Chọn ví để xem lệnh",
     "selectWalletFills": "Chọn ví để xem khớp lệnh",
     "selectWalletBalances": "Chọn ví để xem số dư",
-    "spotNoPositions": "Chế độ giao ngay: không có vị thế ký quỹ",
     "balances": "Số dư",
     "noBalances": "Không có dữ liệu số dư",
     "total": "Tổng",
@@ -2333,7 +2332,9 @@
     "sideBuy": "mua",
     "sideSell": "bán",
     "buy": "Mua",
-    "sell": "Bán"
+    "sell": "Bán",
+    "connectTitle": "Kết nối tài khoản để xem lệnh của bạn",
+    "connectBody": "Lệnh đang mở, lệnh đã khớp và số dư hiển thị trực tiếp tại đây."
   },
   "pairInfo": {
     "unsupported": "Chỉ coin và cổ phiếu mới có hồ sơ. Đây không phải coin cũng không phải cổ phiếu.",
@@ -2770,17 +2771,17 @@
     "sellAt": "Bán trên {{venue}}",
     "edgeTooltip": "Chênh lệch gộp giữa ask thấp nhất và bid cao nhất. Chưa tính phí, thời gian chuyển và phần nằm sâu hơn mức đầu sổ lệnh.",
     "best": "Tốt nhất",
-    "high": "Cao",
     "stale": "Cũ",
     "delayed": "Trễ",
     "desktop": "Máy tính",
     "notListed": "Không niêm yết",
-    "quiet": "Chưa có khớp",
+    "quiet": "Không phản hồi",
     "noVenues": "Không sàn nào khác giao dịch loại tài sản này",
     "feesFooter": "Giá chưa gồm phí, spread và thời gian chuyển",
     "feesTooltip": "Mọi mức giá và phần trăm ở đây đều là số gộp. Phí sàn, chi phí rút, thời gian chuyển và độ sâu nằm dưới mức đầu sổ lệnh đều có thể lớn hơn khoảng chênh bạn đang thấy. Hãy kiểm tra trước khi hành động.",
     "desktopOnlyRow": "{{venue}} cần ứng dụng máy tính",
-    "switchTo": "Xem cặp này trên {{venue}}"
+    "switchTo": "Xem cặp này trên {{venue}}",
+    "notHere": "Không có ở khu vực của bạn"
   },
   "recentTickers": {
     "empty": "Chưa có cặp nào được xem gần đây",
@@ -2858,7 +2859,7 @@
       "missingDescription": "{{venue}} không có nguồn giá công khai. Kết nối tài khoản của bạn và biểu đồ, sổ lệnh cùng báo giá sẽ chạy thẳng từ đó.",
       "accountSealedDescription": "Số dư, vị thế và lệnh đều đọc qua khóa API {{venue}} của bạn, và khóa đang bị khóa lúc này.",
       "accountMissingTitle": "Kết nối {{venue}} để xem tài khoản của bạn",
-      "accountMissingDescription": "Chỉ khóa API {{venue}} của bạn đọc được số dư, vị thế và lệnh. Khóa vẫn nằm trên thiết bị này.",
+      "accountMissingDescription": "Kết nối tài khoản để xem số dư, vị thế và lệnh tại đây. Khóa của bạn vẫn nằm trên thiết bị này.",
       "walletMissingTitle": "Kết nối ví",
       "walletMissingDescription": "Bảng này hoạt động với ví đã kết nối. Liên kết một ví và các vị thế, phí và giao dịch chuyển sẽ hiển thị ở đây.",
       "walletSealedDescription": "Khóa ví của bạn nằm trong kho đã khóa. Mở khóa và bảng này có thể đọc và ký cho ví đó.",
@@ -4334,7 +4335,7 @@
       "command-center": {
         "name": "Trung Tâm Chỉ Huy 4K",
         "tagline": "Trung tâm chỉ huy đầy đủ cho màn hình 4K.",
-        "description": "Mọi thứ trên màn hình cho một màn hình 4K: sổ lệnh và thông tin cặp, biểu đồ với thanh rủi ro, vị thế và mạng xã hội, và một cột phiếu đặt lệnh."
+        "description": "Mọi thứ trên màn hình cho một màn hình 4K: sổ lệnh và thông tin cặp, biểu đồ với thanh rủi ro, vị thế phía trên tin tức về cặp, và một cột phiếu đặt lệnh."
       },
       "cross-venue-desk": {
         "name": "Bàn Đa Sàn",
@@ -4348,8 +4349,8 @@
       },
       "dex-degen": {
         "name": "DEX Degen",
-        "tagline": "Biểu đồ on-chain, swap và luồng mạng xã hội.",
-        "description": "Được tạo ra để săn lùng on-chain: một biểu đồ với phiếu swap, các mã gần đây để bắt kịp niêm yết mới, và luồng mạng xã hội để tìm alpha. Định tuyến swap qua một bộ kết nối DEX như Jupiter."
+        "tagline": "Biểu đồ on-chain, swap và giao dịch trực tiếp.",
+        "description": "Được tạo ra để săn lùng on-chain: một biểu đồ với phiếu swap, mọi giao dịch trong pool ngay khi được xác nhận, và các cặp bạn vừa xem. Định tuyến swap qua một bộ kết nối DEX như Jupiter."
       },
       "dex-terminal": {
         "name": "Terminal DEX",
@@ -5694,7 +5695,6 @@
     "poolsValue_one": "{{value}} pool",
     "poolsValue_other": "{{value}} pool",
     "gasValue": "{{gwei}} gwei",
-    "gasPriority": "phí ưu tiên",
     "notInstalled": "Chưa cài connector",
     "installConnector": "Cài connector",
     "emptyTitle": "Không có chuỗi nào để xem",
@@ -6632,7 +6632,6 @@
     "noMarketsBody": "Sự kiện này hiện chưa có thị trường nào đang mở."
   },
   "predictionPositions": {
-    "connect": "Kết nối tài khoản",
     "noAccountsTitle": "Chưa kết nối tài khoản dự đoán",
     "noAccountsBody": "Thêm khóa API Kalshi hoặc ví Polygon để xem hợp đồng bạn đang giữ.",
     "loading": "Đang tải vị thế…",
@@ -6920,9 +6919,8 @@
     "hint": "Mỗi chân là một lệnh giới hạn thật."
   },
   "futuresPositions": {
-    "connect": "Kết nối tài khoản",
     "noAccountsTitle": "Chưa kết nối tài khoản futures",
-    "noAccountsBody": "Thêm khoá API của Binance, KuCoin hoặc Kraken Futures để xem các vị thế đang mở.",
+    "noAccountsBody": "Thêm khóa API của {{venues}} để xem các vị thế đang mở.",
     "loading": "Đang tải vị thế…",
     "emptyTitle": "Không có vị thế đang mở",
     "emptyBody": "Vị thế sẽ xuất hiện ở đây ngay khi có lệnh khớp.",
@@ -7017,7 +7015,8 @@
     "emptyTitle": "Chọn một hợp đồng vĩnh cửu",
     "emptyBody": "Dải này theo dõi một hợp đồng vĩnh cửu: mức phí, đồng hồ thanh toán và chi phí nắm giữ. Mở một cặp vĩnh cửu để lấp đầy nó.",
     "noRateTitle": "Không công bố funding",
-    "noRateBody": "{{venue}} không trả về phí funding cho hợp đồng này."
+    "noRateBody": "{{venue}} không trả về phí funding cho hợp đồng này.",
+    "history": "Mọi khoản thanh toán trong 7 ngày qua"
   },
   "liquidationMap": {
     "sourceLabel": "Nguồn dữ liệu",
@@ -7048,13 +7047,13 @@
     "planRequiredTitle": "Chỗ này cần khóa của nhà cung cấp",
     "planRequiredCaption": "Cụm thanh lý của sàn này đến qua khóa Coinglass. Hãy thêm một khóa, hoặc chuyển sang gói Coinglass có bao gồm lệnh thanh lý, rồi bản đồ sẽ đầy lên.",
     "planRequiredAction": "Quản lý plugin Coinglass",
-    "alternateSourcePrompt": "Chọn {{venue}} ở trên để đọc dữ liệu khớp lệnh của một sàn khác trên đồ thị này. Các nguồn không bao giờ được gộp: luồng của chúng mang nội dung khác nhau.",
     "standaloneCaption": "Cụm thanh lý thị trường đến từ cloud Pairlens, thứ mà bản dựng này không dùng, hoặc từ khóa nhà cung cấp dữ liệu mà bạn chưa thêm.",
     "collectingTitle": "Vẫn đang thu thập",
     "collectingCaption": "Cụm thị trường vẫn đang được tích lũy. Thu thập từ {{since}}.",
     "collectingJustStarted": "vừa xong",
     "noCandlesTitle": "Không có nến để đối chiếu",
-    "noCandlesBody": "Sàn này không trả về lịch sử giá cho hợp đồng, nên không có gì để gắn dữ liệu thanh lý lên."
+    "noCandlesBody": "Sàn này không trả về lịch sử giá cho hợp đồng, nên không có gì để gắn dữ liệu thanh lý lên.",
+    "showVenue": "Xem {{venue}}"
   },
   "marginHealth": {
     "title": "Sức khỏe ký quỹ",
@@ -7079,13 +7078,13 @@
     "usedPercent": "đã dùng {{value}} %",
     "usedCount": "đã đặt {{value}}",
     "perOrder": "Kiểm tra ở mỗi lệnh",
-    "off": "Tắt",
     "resetWindow": "Chu kỳ đặt lại",
     "resetIn": "Đặt lại sau {{time}}",
     "killSwitch": "Công tắc khẩn",
     "killSwitchHint": "Chặn mọi lệnh cho tới khi bạn tiếp tục",
     "haltOrders": "Dừng lệnh",
-    "resumeOrders": "Tiếp tục"
+    "resumeOrders": "Tiếp tục",
+    "noLimit": "Không giới hạn"
   },
   "session": {
     "noVenueTitle": "Chưa kết nối nhà môi giới",
@@ -7308,11 +7307,9 @@
   },
   "insiderActivity": {
     "summary": "{{buys}} lệnh mua · {{sells}} lệnh bán",
-    "span_one": "{{count}} ngày",
-    "span_other": "{{count}} ngày",
     "buy": "Mua",
     "sell": "Bán",
-    "noValue": "không có giá trị",
+    "noValue": "Không có giá: cổ phiếu được cấp, được tặng hoặc giữ lại để nộp thuế",
     "columns": {
       "date": "Ngày",
       "insider": "Người báo cáo",
@@ -7329,14 +7326,18 @@
     "providerErrorTitle": "Không tải được báo cáo nội bộ",
     "providerErrorBody": "Nhà cung cấp trả về dữ liệu không dùng được. Tài khoản và trình kết nối của bạn không có vấn đề gì.",
     "notEquityTitle": "Báo cáo nội bộ cần một cổ phiếu",
-    "notEquityBody": "Chỉ công ty niêm yết mới nộp loại báo cáo này. {{venue}} không phải sàn cổ phiếu, và cùng mã đó ở đây là một tài sản khác."
+    "notEquityBody": "Chỉ công ty niêm yết mới nộp loại báo cáo này. {{venue}} không phải sàn cổ phiếu, và cùng mã đó ở đây là một tài sản khác.",
+    "since": "từ {{date}}",
+    "unpriced_one": "{{count}} không có giá",
+    "unpriced_other": "{{count}} không có giá",
+    "received": "Được nhận",
+    "gave": "Chuyển đi"
   },
   "yourPosition": {
     "noVenueTitle": "Chưa kết nối nhà môi giới",
     "noVenueBody": "Kết nối nhà môi giới cổ phiếu để xem bạn đang nắm giữ gì ở mã này.",
     "noAccountsTitle": "Chưa có tài khoản chứng khoán",
     "noAccountsBody": "Thêm khóa API của nhà môi giới để xem danh mục. Khóa tài khoản thử nghiệm cũng dùng được.",
-    "connect": "Kết nối tài khoản",
     "flatTitle": "Không có vị thế ở {{symbol}}",
     "flatBody": "Các lệnh khớp ở mã này sẽ hiện tại đây.",
     "shares_one": "{{shares}} cổ phiếu",
@@ -7387,7 +7388,9 @@
     "needsKeyBody": "Pairlens tự động lấy khóa OpenSea miễn phí, nhưng hiện OpenSea không cấp khóa. Thêm khóa của riêng bạn trong plugin OpenSea để tiếp tục.",
     "addKeyAction": "Thêm khóa của bạn",
     "allOn": "Tất cả trên {{venue}}",
-    "rank": "Hạng {{rank}}"
+    "rank": "Hạng {{rank}}",
+    "ownMarketTitle": "Giao dịch trên chợ riêng",
+    "ownMarketBody": "Bộ sưu tập này được mua bán trên hợp đồng riêng, nên OpenSea không có tin rao hay đề nghị để hiển thị. Giá sàn và giao dịch vẫn cập nhật trực tiếp."
   },
   "nftChains": {
     "subtitleShare": "Tỷ trọng khối lượng 24h",

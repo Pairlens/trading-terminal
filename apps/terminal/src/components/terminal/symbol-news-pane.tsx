@@ -138,7 +138,7 @@ function SymbolNewsPaneInner({ pairKey }: { pairKey: string }) {
       {view === 'loading' ? (
         // Covers every pending shape, not just an active fetch: a retry that
         // paused while the tab was hidden is still loading, not an empty feed.
-        <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-y-auto @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
+        <div className="-mx-2 grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-y-auto px-2 @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <ArticleRowSkeleton key={i} />
           ))}
@@ -149,7 +149,7 @@ function SymbolNewsPaneInner({ pairKey }: { pairKey: string }) {
           emptyBody={t('news.noRecentFor', { symbol: baseSymbol })}
         />
       ) : (
-        <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-y-auto @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
+        <div className="-mx-2 grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-x-6 overflow-y-auto px-2 @lg/pane:grid-cols-2 @4xl/pane:grid-cols-3">
           {articles.map((article: NewsArticle, i: number) => (
             <ArticleRow
               key={article.url}

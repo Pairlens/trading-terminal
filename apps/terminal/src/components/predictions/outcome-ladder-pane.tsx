@@ -246,7 +246,12 @@ function Ladder({
             <tr>
               <Th className="w-7 pl-1">{t('outcomeLadder.columns.rank')}</Th>
               <Th>{t('outcomeLadder.columns.outcome')}</Th>
-              <Th align="right" className="w-[68px]">
+              {/* The Yes chip carries the same number, so in a narrow column
+                  this one gives its width to the names. */}
+              <Th
+                align="right"
+                className="hidden w-[68px] @min-[480px]/pane:table-cell"
+              >
                 {t('outcomeLadder.columns.yes')}
               </Th>
               <Th
@@ -268,9 +273,24 @@ function Ladder({
                   case is a 5-letter word ("Tidak", "Không") plus the longest
                   price a 0..1 contract can print, "99.9¢". The two are
                   `flex-1` and split the column evenly, so the Yes chips line
-                  up down the pane instead of going ragged. */}
-              <Th align="right" className="w-[236px] pr-0">
-                {t('outcomeLadder.columns.trade')}
+                  up down the pane instead of going ragged. Narrow, the words
+                  go up here and the chips keep the price. */}
+              <Th
+                align="right"
+                className="w-[164px] pr-0 @min-[480px]/pane:w-[236px]"
+              >
+                <span className="hidden @min-[480px]/pane:inline">
+                  {t('outcomeLadder.columns.trade')}
+                </span>
+                <span className="flex gap-1.5 pr-1 text-center @min-[480px]/pane:hidden">
+                  <span className="flex-1">
+                    {t('outcomeLadder.columns.yes')}
+                  </span>
+                  <span className="flex-1">
+                    {t('outcomeLadder.columns.no')}
+                  </span>
+                  <span className="w-7" />
+                </span>
               </Th>
             </tr>
           </thead>
@@ -377,6 +397,28 @@ function sortRunners(
     .map((entry) => entry.runner)
 }
 
+/** "Yes 62¢", or in a narrow column the price alone: the header has the word. */
+function SidePrice({
+  price,
+  sentence,
+}: {
+  price: number | null
+  sentence: 'outcomeLadder.yesChip' | 'outcomeLadder.noChip'
+}) {
+  const { t } = useTranslation()
+  const shown = price === null ? '--' : formatPredictionPrice(price)
+  return (
+    <>
+      <span aria-hidden className="@min-[480px]/pane:hidden">
+        {shown}
+      </span>
+      <span className="sr-only @min-[480px]/pane:not-sr-only">
+        {t(sentence, { price: shown })}
+      </span>
+    </>
+  )
+}
+
 const LadderRow = memo(function LadderRow({
   runner,
   rank,
@@ -462,8 +504,8 @@ const LadderRow = memo(function LadderRow({
           </span>
         </button>
       </td>
-      <td className="pr-3 text-right font-display text-[17px] font-semibold tracking-[-0.03em] tabular-nums">
-        {price === null ? '—' : formatPredictionPrice(price)}
+      <td className="hidden pr-3 text-right font-display text-[17px] font-semibold tracking-[-0.03em] tabular-nums @min-[480px]/pane:table-cell">
+        {price === null ? '--' : formatPredictionPrice(price)}
       </td>
       <td
         className={cn(
@@ -476,7 +518,7 @@ const LadderRow = memo(function LadderRow({
         )}
       >
         {change === undefined
-          ? '—'
+          ? '--'
           : `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatPredictionPrice(Math.abs(change))}`}
       </td>
       <td className="hidden pr-3 pl-1 @min-[620px]/pane:table-cell">
@@ -488,7 +530,7 @@ const LadderRow = memo(function LadderRow({
         />
       </td>
       <td className="hidden pr-3 text-right font-mono text-xs text-muted-foreground tabular-nums @min-[560px]/pane:table-cell">
-        {typeof volume === 'number' ? formatCompactUsd(volume) : '—'}
+        {typeof volume === 'number' ? formatCompactUsd(volume) : '--'}
       </td>
       <td className="pr-1">
         <div className="flex items-center justify-end gap-1.5">
@@ -501,9 +543,7 @@ const LadderRow = memo(function LadderRow({
             }}
             type="button"
           >
-            {t('outcomeLadder.yesChip', {
-              price: price === null ? '—' : formatPredictionPrice(price),
-            })}
+            <SidePrice price={price} sentence="outcomeLadder.yesChip" />
           </button>
           <button
             className="h-7 flex-1 cursor-pointer rounded-pick bg-down-wash px-2 font-mono text-xs font-semibold whitespace-nowrap text-down-text transition-colors hover:bg-down/30 disabled:opacity-40"
@@ -515,9 +555,7 @@ const LadderRow = memo(function LadderRow({
             }}
             type="button"
           >
-            {t('outcomeLadder.noChip', {
-              price: noPrice === null ? '—' : formatPredictionPrice(noPrice),
-            })}
+            <SidePrice price={noPrice} sentence="outcomeLadder.noChip" />
           </button>
           {/* Smaller and separate from the chips on purpose: staking must not
               be a thing a user does while reaching for a runner. */}

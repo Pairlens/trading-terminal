@@ -7,9 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-// Empty-state glyphs follow the pane vocabulary in `pairlens-core`: Layers is
-// what the registry hands the Positions pane, Receipt is what it hands Trades.
-import { Layers, ListOrdered, Loader2, Receipt, Wallet } from 'lucide-react'
+import { ListOrdered, Loader2, Receipt, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -25,17 +23,24 @@ import {
 import { cn } from '@pairlens/ui/lib/utils'
 
 import { PICK, PICK_ON } from '@/components/chrome/picks'
+import { FuturesPositionsPane } from '@/components/futures/futures-positions-pane'
 import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
+import { ConnectNotice } from '@/components/panes/connect-notice'
 import {
   PANE_COLUMN_HEADER,
   PANE_ROW_BUTTON,
   PANE_TABLE_BODY,
+  PaneEmpty,
   Th,
 } from '@/components/panes/pane-primitives'
 import { registerFillPanel } from '@/lib/trading/reveal-fill'
 import { useMarketData } from '@/lib/market-data-provider'
 import { usePaneWallet } from '@/lib/layout/pane-context'
+import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { useFuturesAccounts } from '@/hooks/use-futures-positions'
 import { usePortfolioValue } from '@/hooks/use-portfolio-value'
+import { useCredentialsStore } from '@/stores/credentials-store'
+import { useWalletsStore } from '@/stores/wallets-store'
 import {
   getOrderEvents,
   subscribeOrderEvents,
@@ -63,25 +68,9 @@ type OrderUpdateEvent = {
 
 // Order events are capped at 100 in the store
 
-function EmptyState({
-  icon: Icon,
-  message,
-}: {
-  icon: React.ComponentType<{ className?: string }>
-  message: string
-}) {
-  return (
-    <div className="flex h-full items-center justify-center">
-      <div className="text-center">
-        <Icon className="mx-auto mb-2 size-6 text-muted-foreground" />
-        <p className="text-[13px] text-muted-foreground">{message}</p>
-      </div>
-    </div>
-  )
-}
-
-const VIEWS = ['positions', 'orders', 'fills', 'balances'] as const
-type View = (typeof VIEWS)[number]
+type View = 'positions' | 'orders' | 'fills' | 'balances'
+const VIEWS: ReadonlyArray<View> = ['positions', 'orders', 'fills', 'balances']
+const SPOT_VIEWS: ReadonlyArray<View> = ['orders', 'fills', 'balances']
 
 /**
  * Which list this pane shows. It lives in the pane's header row, at the far
@@ -90,10 +79,12 @@ type View = (typeof VIEWS)[number]
  */
 function ViewPicks({
   view,
+  views,
   counts,
   onChange,
 }: {
   view: View
+  views: ReadonlyArray<View>
   counts: Record<View, number>
   onChange: (view: View) => void
 }) {
@@ -101,7 +92,7 @@ function ViewPicks({
   return (
     <PaneHeaderSlot>
       <div className="flex gap-0.5" role="tablist">
-        {VIEWS.map((id) => (
+        {views.map((id) => (
           <button
             aria-selected={id === view}
             className={cn(PICK, 'h-6 px-2 text-xs', id === view && PICK_ON)}
@@ -299,6 +290,14 @@ export function PositionsPane() {
   const { cancelOrder: cancelMarketOrder } = useMarketData()
   const wallet = usePaneWallet()
   const hasWallet = !!wallet
+  const { markets } = useAvailableMarkets()
+  const venues = useMemo(
+    () =>
+      markets
+        .filter((m) => m.assetClasses.includes('crypto-spot'))
+        .map((m) => m.value),
+    [markets],
+  )
 
   // Order events from exchange (REST backfill + private WS updates).
   // Managed by MarketDataProvider — just read from the store here.
@@ -375,10 +374,29 @@ export function PositionsPane() {
     [cancelMarketOrder],
   )
 
-  const [view, setView] = useState<View>('positions')
+  // Spot has no positions to speak of, only what you hold and what is working.
+  // With a futures account connected there are some, and they come first.
+  const futures = useFuturesAccounts()
+  const views = futures.length > 0 ? VIEWS : SPOT_VIEWS
+  const [picked, setView] = useState<View | null>(null)
+  const view = picked && views.includes(picked) ? picked : views[0]
 
   // "See the fill" on the order's receipt lands here.
   useEffect(() => registerFillPanel(() => setView('fills')), [])
+
+  const hasKeys = useCredentialsStore((s) => s.credentials.length > 0)
+  const hasWallets = useWalletsStore((s) => s.wallets.length > 0)
+  const loaded = useCredentialsStore((s) => s.loaded)
+
+  if (loaded && !hasKeys && !hasWallets) {
+    return (
+      <ConnectNotice
+        body={t('positions.connectBody')}
+        title={t('positions.connectTitle')}
+        venues={venues}
+      />
+    )
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -391,27 +409,23 @@ export function PositionsPane() {
         }}
         onChange={setView}
         view={view}
+        views={views}
       />
 
       <div className="min-h-0 flex-1 overflow-hidden">
         {/* Positions tab */}
-        {view === 'positions' && (
-          <EmptyState icon={Layers} message={t('positions.spotNoPositions')} />
-        )}
+        {view === 'positions' && <FuturesPositionsPane />}
 
         {/* Orders tab */}
         {view === 'orders' && (
           <div className="h-full overflow-auto">
             {!hasWallet ? (
-              <EmptyState
+              <PaneEmpty
                 icon={ListOrdered}
-                message={t('positions.selectWalletOrders')}
+                title={t('positions.selectWalletOrders')}
               />
             ) : sortedOrders.length === 0 ? (
-              <EmptyState
-                icon={ListOrdered}
-                message={t('positions.noOrders')}
-              />
+              <PaneEmpty icon={ListOrdered} title={t('positions.noOrders')} />
             ) : (
               <table className={cn('w-full', PANE_TABLE_BODY)}>
                 <TableHeader>
@@ -488,12 +502,12 @@ export function PositionsPane() {
         {view === 'fills' && (
           <div className="h-full overflow-auto">
             {!hasWallet ? (
-              <EmptyState
+              <PaneEmpty
                 icon={Receipt}
-                message={t('positions.selectWalletFills')}
+                title={t('positions.selectWalletFills')}
               />
             ) : fills.length === 0 ? (
-              <EmptyState icon={Receipt} message={t('positions.noFills')} />
+              <PaneEmpty icon={Receipt} title={t('positions.noFills')} />
             ) : (
               <table className={cn('w-full', PANE_TABLE_BODY)}>
                 <TableHeader>
@@ -535,14 +549,14 @@ export function PositionsPane() {
         {view === 'balances' && (
           <div className="h-full overflow-auto">
             {!hasWallet ? (
-              <EmptyState
+              <PaneEmpty
                 icon={Wallet}
-                message={t('positions.selectWalletBalances')}
+                title={t('positions.selectWalletBalances')}
               />
             ) : holdings.length === 0 ? (
-              <EmptyState
+              <PaneEmpty
                 icon={Wallet}
-                message={t('positions.noBalances', 'No balance data')}
+                title={t('positions.noBalances', 'No balance data')}
               />
             ) : (
               <>
@@ -581,7 +595,7 @@ export function PositionsPane() {
                         <td className="pr-3 text-right text-foreground">
                           {h.value != null
                             ? `${currencySymbol}${h.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
-                            : '—'}
+                            : '--'}
                         </td>
                       </tr>
                     ))}

@@ -17,23 +17,14 @@
  *    is not quoted against a Solana AMM, and vice versa),
  *  - the four CORS-closed venues are listed but never subscribed in a browser,
  *    carrying the same Desktop mark the picker uses,
- *  - a venue that does not list the pair says so instead of spinning.
+ *  - a venue that does not list the pair, or does not serve this country,
+ *    says so instead of spinning.
  */
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ArrowRight,
-  ArrowUpDown,
-  Info,
-  Monitor,
-  Pause,
-  Play,
-  Scale,
-} from 'lucide-react'
+import { memo, useCallback, useMemo, useState } from 'react'
+import { ArrowRight, ArrowUpDown, Monitor, Pause, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui/lib/utils'
-import { Badge } from '@pairlens/ui/components/ui/badge'
-import { Button } from '@pairlens/ui/components/ui/button'
 import {
   Tooltip,
   TooltipContent,
@@ -41,17 +32,23 @@ import {
 } from '@pairlens/ui/components/ui/tooltip'
 
 import { usePanePair } from '@pairlens/plugin-sdk'
+import type { ArbEdge, SpreadSummary } from '@/lib/venue-spread'
 import type { MarketOption } from '@/hooks/use-available-markets'
 import type { VenueQuote } from '@/hooks/use-venue-quotes'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useVenueQuotes } from '@/hooks/use-venue-quotes'
 import { usePersistedState } from '@/hooks/use-persisted-state'
+import { usePriceTick } from '@/hooks/use-price-tick'
 import { findArbEdge, premiumPct, summarizeQuotes } from '@/lib/venue-spread'
 import { formatBookPrice } from '@/lib/format-price'
 import { useSwitchVenue } from '@/hooks/use-switch-venue'
 import { DesktopDownloadDialog } from '@/components/feedback/desktop-download-dialog'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
-import { PANE_COLUMN_HEADER } from '@/components/panes/pane-primitives'
+import { PaneHeaderSlot } from '@/components/layout/pane-header-slot'
+import {
+  PANE_COLUMN_HEADER,
+  PANE_FOOTNOTE,
+} from '@/components/panes/pane-primitives'
 import { formatMove, moveClass } from '@/lib/format-move'
 
 type SortMode = 'price' | 'venue'
@@ -60,8 +57,8 @@ type SortMode = 'price' | 'venue'
 // fixed tracks alone outgrow it: venue + price is the floor (at 11rem the
 // three-column version left the venue track at zero and the name vanished
 // entirely), the premium joins at 16rem, and 24h at 24rem. Every column past
-// the floor is a comparison the BEST/HIGH badge already makes qualitatively,
-// so dropping them costs emphasis rather than meaning.
+// the floor is a comparison the order of the rows already makes, so dropping
+// them costs emphasis rather than meaning.
 const VENUE_GRID =
   'grid grid-cols-[minmax(0,1fr)_5.25rem] items-center gap-2 @min-[16rem]/pane:grid-cols-[minmax(0,1fr)_5.5rem_4rem] @min-[24rem]/pane:grid-cols-[minmax(0,1fr)_5.75rem_4.25rem_4.25rem]'
 
@@ -122,17 +119,12 @@ function MultiPricePaneInner({
   const summary = useMemo(() => summarizeQuotes(fresh), [fresh])
   const arb = useMemo(() => findArbEdge(fresh), [fresh])
 
-  const labelFor = useCallback(
-    (venue: string) =>
-      comparable.find((m) => m.value === venue)?.label ?? venue,
-    [comparable],
-  )
-
   const optionByMarket = useMemo(() => {
     const map = new Map<string, MarketOption>()
     for (const option of comparable) map.set(option.value, option)
     return map
   }, [comparable])
+  const labelFor = (venue: string) => optionByMarket.get(venue)?.label ?? venue
 
   // Live prices first (cheapest at the top), then prices that have gone
   // stale, then everything still waiting, then the definite "not here"
@@ -155,165 +147,70 @@ function MultiPricePaneInner({
     return ordered
   }, [quotes, sortMode])
 
+  if (comparable.length === 0) {
+    return (
+      <p className="flex h-full items-center justify-center px-4 text-center text-[13px] text-muted-foreground">
+        {t('multiPrice.noVenues')}
+      </p>
+    )
+  }
+
+  const LiveIcon = live ? Pause : Play
+
   return (
-    <div className="relative flex h-full flex-col overflow-hidden text-xs">
-      {/* Header: what is being compared, how far apart the venues are, and
-          the two controls that change the answer's shape. */}
-      <div className="flex items-center gap-1.5 pb-1">
-        <span className="truncate font-mono text-[11px] font-medium">
-          {pairKey}
-        </span>
-        {/* Priced over total rather than a sentence: it fits the narrowest
-            pane, and "9/14" needs no plural rules in seventeen languages. */}
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground" />
-            }
-          >
-            {summary.pricedCount}/{quotes.length}
-          </TooltipTrigger>
-          <TooltipContent>
-            {t('multiPrice.quoting', {
-              priced: summary.pricedCount,
-              total: quotes.length,
-            })}
-          </TooltipContent>
-        </Tooltip>
-
-        <span className="ml-auto flex shrink-0 items-center gap-1">
-          {summary.pricedCount > 1 && (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Badge
-                    variant="outline"
-                    className="h-4 gap-1 px-1.5 font-mono text-[11px] tabular-nums"
-                  />
-                }
-              >
-                <Scale className="size-2.5" />
-                {summary.spreadPct.toFixed(2)}%
-              </TooltipTrigger>
-              <TooltipContent>
-                {t('multiPrice.spreadTooltip', {
-                  low: labelFor(summary.low?.market ?? ''),
-                  high: labelFor(summary.high?.market ?? ''),
-                })}
-              </TooltipContent>
-            </Tooltip>
-          )}
-
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={t('multiPrice.sortBy')}
-            title={
-              sortMode === 'price'
-                ? t('multiPrice.sortedByPrice')
-                : t('multiPrice.sortedByVenue')
-            }
+    // Beside each other once the panel is wide: the answer on the left, the
+    // board it was read off on the right.
+    <div className="flex h-full min-h-0 flex-col @min-[720px]/pane:grid @min-[720px]/pane:grid-cols-[minmax(240px,2fr)_5fr] @min-[720px]/pane:gap-x-10">
+      <PaneHeaderSlot>
+        <span className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            className="flex min-w-0 cursor-pointer items-center gap-1 rounded-[6px] text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+            title={t('multiPrice.sortBy')}
             onClick={() =>
               setSortMode(sortMode === 'price' ? 'venue' : 'price')
             }
           >
-            <ArrowUpDown
-              className={cn(
-                'size-3',
-                sortMode === 'price' ? 'text-primary' : 'text-muted-foreground',
-              )}
-            />
-          </Button>
-
-          <Button
-            size="icon-xs"
-            variant="ghost"
+            <span className="truncate">
+              {sortMode === 'price'
+                ? t('multiPrice.sortedByPrice')
+                : t('multiPrice.sortedByVenue')}
+            </span>
+            <ArrowUpDown className="size-3 shrink-0" />
+          </button>
+          <button
+            type="button"
+            className="shrink-0 cursor-pointer rounded-[6px] text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
             aria-label={live ? t('multiPrice.pause') : t('multiPrice.resume')}
             title={live ? t('multiPrice.pause') : t('multiPrice.resume')}
             onClick={() => setLive((prev) => !prev)}
           >
-            {live ? (
-              <Pause className="size-3 text-muted-foreground" />
-            ) : (
-              <Play className="size-3 text-primary" />
-            )}
-          </Button>
+            <LiveIcon className="size-3.5" />
+          </button>
         </span>
-      </div>
+      </PaneHeaderSlot>
 
-      {/* The executable spread, when two venues publish real books. Gross of
-          fees and transfer time, which the tooltip says out loud — a number
-          this suggestive has to carry its own caveat. */}
-      {arb && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <div
-                className={cn(
-                  'flex items-center gap-1.5 px-1.5 py-1 font-mono text-[11px] tabular-nums',
-                  arb.edgePct > 0
-                    ? '[background-color:color-mix(in_oklch,var(--up)_10%,transparent)]'
-                    : 'text-muted-foreground',
-                )}
-              />
-            }
-          >
-            {/* The venue rides inside the phrase rather than being glued to
-                the front of it — "Buy on Binance" and "Binance borsasından
-                al" are not the same word order. Only the price, which is a
-                number in every language, is appended, and it drops out
-                below 22rem rather than truncating both venue names to
-                initials; the edge percentage is the point of the strip. */}
-            <span className="truncate">
-              {t('multiPrice.buyAt', { venue: labelFor(arb.buyMarket) })}
-              <span className="hidden @min-[22rem]/pane:inline">
-                {' '}
-                {formatBookPrice(arb.buyAsk)}
-              </span>
-            </span>
-            <ArrowRight className="size-2.5 shrink-0 text-muted-foreground" />
-            <span className="truncate">
-              {t('multiPrice.sellAt', { venue: labelFor(arb.sellMarket) })}
-              <span className="hidden @min-[22rem]/pane:inline">
-                {' '}
-                {formatBookPrice(arb.sellBid)}
-              </span>
-            </span>
-            <span
-              className={cn(
-                'ml-auto shrink-0 font-medium',
-                arb.edgePct > 0 ? 'text-up' : 'text-down',
-              )}
-            >
-              {arb.edgePct >= 0 ? '+' : ''}
-              {arb.edgePct.toFixed(3)}%
-            </span>
-          </TooltipTrigger>
-          <TooltipContent className="max-w-64">
-            {t('multiPrice.edgeTooltip')}
-          </TooltipContent>
-        </Tooltip>
-      )}
+      <Answer
+        arb={arb}
+        labelFor={labelFor}
+        summary={summary}
+        total={quotes.length}
+      />
 
-      {/* Column header */}
-      <div className={cn('px-1.5 pb-1', PANE_COLUMN_HEADER, VENUE_GRID)}>
-        <span className="truncate">{t('multiPrice.venue')}</span>
-        <span className="text-right">{t('terminal.columns.price')}</span>
-        <span className="hidden truncate text-right @min-[16rem]/pane:inline">
-          {t('multiPrice.vsBest')}
-        </span>
-        <span className="hidden text-right @min-[24rem]/pane:inline">
-          {t('multiPrice.change24h')}
-        </span>
-      </div>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className={cn('shrink-0 pb-1', PANE_COLUMN_HEADER, VENUE_GRID)}>
+          <span className="truncate">{t('multiPrice.venue')}</span>
+          <span className="text-right">{t('terminal.columns.price')}</span>
+          <span className="hidden truncate text-right @min-[16rem]/pane:inline">
+            {t('multiPrice.vsBest')}
+          </span>
+          <span className="hidden text-right @min-[24rem]/pane:inline">
+            {t('multiPrice.change24h')}
+          </span>
+        </div>
 
-      <div className="flex-1 overflow-y-auto">
-        {rows.length === 0 ? (
-          <div className="flex h-full items-center justify-center px-4 text-center text-[11px] text-muted-foreground">
-            {t('multiPrice.noVenues')}
-          </div>
-        ) : (
-          rows.map((quote) => (
+        <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2">
+          {rows.map((quote) => (
             <VenueRow
               key={quote.market}
               quote={quote}
@@ -322,40 +219,13 @@ function MultiPricePaneInner({
               isBest={
                 summary.pricedCount > 1 && summary.low?.market === quote.market
               }
-              isWorst={
-                summary.pricedCount > 1 && summary.high?.market === quote.market
-              }
               reference={summary.low?.price ?? null}
               onSelect={switchVenue}
               onWantDesktop={() => setDownloadOpen(true)}
             />
-          ))
-        )}
+          ))}
+        </div>
       </div>
-
-      {/* Every number in this pane is gross, and the gaps it surfaces are
-          routinely smaller than a taker fee — a 0.05% venue premium is inside
-          what most venues charge to cross. So the caveat is permanent chrome
-          rather than a tooltip on the arbitrage strip: it applies to the whole
-          board, including the ordinary case where there is no crossing edge
-          and someone is simply picking where to buy.
-
-          This is the footer slot the desktop notice used to hold. Nothing was
-          lost by taking it: the unreachable venues each carry their own
-          Desktop mark, and their rows still open the download dialog. */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <div className="flex shrink-0 items-center gap-1.5 pt-1.5 text-[11px] text-muted-foreground" />
-          }
-        >
-          <Info className="size-3 shrink-0" />
-          <span className="truncate">{t('multiPrice.feesFooter')}</span>
-        </TooltipTrigger>
-        <TooltipContent className="max-w-72">
-          {t('multiPrice.feesTooltip')}
-        </TooltipContent>
-      </Tooltip>
 
       <DesktopDownloadDialog
         open={downloadOpen}
@@ -365,10 +235,113 @@ function MultiPricePaneInner({
   )
 }
 
-/** Live prices, then stale ones, then everything without a price at all. */
+/**
+ * How far apart the venues are, and between which two. A row of the table can
+ * only say where it stands; this is the sentence the table is read for.
+ */
+function Answer({
+  summary,
+  arb,
+  total,
+  labelFor,
+}: {
+  summary: SpreadSummary
+  arb: ArbEdge | null
+  total: number
+  labelFor: (venue: string) => string
+}) {
+  const { t } = useTranslation()
+  const compared = summary.pricedCount > 1
+
+  return (
+    <div className="flex shrink-0 flex-col gap-2 pb-3 @min-[720px]/pane:pb-0">
+      <div className="flex items-center gap-3 @min-[720px]/pane:flex-col @min-[720px]/pane:items-start @min-[720px]/pane:gap-2">
+        <span
+          className={cn(
+            'font-display text-[26px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[720px]/pane:text-[52px]',
+            !compared && 'text-muted-foreground/40',
+          )}
+        >
+          {compared ? `${summary.spreadPct.toFixed(2)}%` : '--'}
+        </span>
+        <p className="min-w-0 text-[12.5px] leading-[1.3] text-balance">
+          {compared && (
+            <span className="block font-medium">
+              {t('multiPrice.spreadTooltip', {
+                low: labelFor(summary.low?.market ?? ''),
+                high: labelFor(summary.high?.market ?? ''),
+              })}
+            </span>
+          )}
+          <span className="block text-muted-foreground">
+            {t('multiPrice.quoting', { priced: summary.pricedCount, total })}
+          </span>
+        </p>
+      </div>
+
+      {/* The executable spread, when two venues publish real books. Gross of
+          fees and transfer time, which the line under it says out loud: a
+          number this suggestive has to carry its own caveat. */}
+      {arb && arb.edgePct > 0 && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 rounded-chip bg-up-wash px-2.5 py-1.5 text-[12.5px] leading-[1.35]" />
+            }
+          >
+            {/* The venue rides inside the phrase rather than being glued to
+                the front of it — "Buy on Binance" and "Binance borsasından
+                al" are not the same word order. */}
+            <span>
+              {t('multiPrice.buyAt', { venue: labelFor(arb.buyMarket) })}{' '}
+              <span className="font-mono text-xs tabular-nums">
+                {formatBookPrice(arb.buyAsk)}
+              </span>
+            </span>
+            <ArrowRight className="size-3 shrink-0 text-muted-foreground" />
+            <span>
+              {t('multiPrice.sellAt', { venue: labelFor(arb.sellMarket) })}{' '}
+              <span className="font-mono text-xs tabular-nums">
+                {formatBookPrice(arb.sellBid)}
+              </span>
+            </span>
+            <span className="ml-auto font-mono text-xs font-semibold text-up-text tabular-nums">
+              +{arb.edgePct.toFixed(3)}%
+            </span>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-64">
+            {t('multiPrice.edgeTooltip')}
+          </TooltipContent>
+        </Tooltip>
+      )}
+
+      {/* Every number in this pane is gross, and the gaps it surfaces are
+          routinely smaller than a taker fee — a 0.05% venue premium is inside
+          what most venues charge to cross. So the caveat is always on screen
+          rather than on the strip above it: it applies to the whole board,
+          including the ordinary case where there is no crossing edge and
+          someone is simply picking where to buy. */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <p className={cn('w-fit text-left text-pretty', PANE_FOOTNOTE)} />
+          }
+        >
+          {t('multiPrice.feesFooter')}
+        </TooltipTrigger>
+        <TooltipContent className="max-w-72">
+          {t('multiPrice.feesTooltip')}
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  )
+}
+
+/** Live prices, then the ones that do not count, then no price at all. */
 function priceBucket(quote: VenueQuote): number {
-  if (quote.last === null) return 2
-  return quote.status === 'live' ? 0 : 1
+  if (quote.last === null) return 3
+  if (quote.status === 'live') return 0
+  return quote.status === 'stray' ? 2 : 1
 }
 
 /**
@@ -377,27 +350,24 @@ function priceBucket(quote: VenueQuote): number {
  */
 function rankUnpriced(quote: VenueQuote): number {
   switch (quote.status) {
-    case 'pending':
-      return 0
     case 'no-data':
       return 1
     case 'unlisted':
       return 2
-    case 'desktop-only':
+    case 'refused':
       return 3
+    case 'desktop-only':
+      return 4
     default:
       return 0
   }
 }
-
-type TickDirection = 'up' | 'down' | null
 
 const VenueRow = memo(function VenueRow({
   quote,
   option,
   isCharted,
   isBest,
-  isWorst,
   reference,
   onSelect,
   onWantDesktop,
@@ -406,7 +376,6 @@ const VenueRow = memo(function VenueRow({
   option: MarketOption | undefined
   isCharted: boolean
   isBest: boolean
-  isWorst: boolean
   /** Cheapest venue's price — what the premium column measures against. */
   reference: number | null
   onSelect: (market: string) => void
@@ -414,72 +383,54 @@ const VenueRow = memo(function VenueRow({
 }) {
   const { t } = useTranslation()
   const label = option?.label ?? quote.market
+  // Off the published price rather than the raw socket, so the flash runs at
+  // the pane's cadence instead of the venue's.
+  const direction = usePriceTick(quote.last)
 
-  // Flash on change, same vocabulary as the watchlist. Derived from the
-  // published price rather than the raw socket, so the animation runs at the
-  // pane's cadence instead of the venue's.
-  const [direction, setDirection] = useState<TickDirection>(null)
-  const previousRef = useRef<number | null>(quote.last)
-  const flashTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  useEffect(() => {
-    const price = quote.last
-    if (price === null) return
-    const previous = previousRef.current
-    if (previous !== null && price !== previous) {
-      setDirection(price > previous ? 'up' : 'down')
-      clearTimeout(flashTimerRef.current)
-      flashTimerRef.current = setTimeout(() => setDirection(null), 700)
-    }
-    previousRef.current = price
-  }, [quote.last])
-
-  useEffect(() => () => clearTimeout(flashTimerRef.current), [])
-
+  const counts = quote.status === 'live'
   const premium = premiumPct(quote.last, reference)
   const unreachable = quote.status === 'desktop-only'
   // A venue that does not carry the pair is not somewhere to chart it: the
   // click would land on an empty chart, which is a worse answer than the row
   // already gives.
-  const unlisted = quote.status === 'unlisted'
+  const absent = quote.status === 'unlisted' || quote.status === 'refused'
   const handleActivate = useCallback(() => {
     if (unreachable) {
       onWantDesktop()
       return
     }
-    if (unlisted) return
+    if (absent) return
     onSelect(quote.market)
-  }, [unreachable, unlisted, onWantDesktop, onSelect, quote.market])
+  }, [unreachable, absent, onWantDesktop, onSelect, quote.market])
 
   return (
     <button
       type="button"
       onClick={handleActivate}
-      disabled={unlisted}
+      disabled={absent}
       title={
         unreachable
           ? t('multiPrice.desktopOnlyRow', { venue: label })
-          : unlisted
-            ? t('multiPrice.notListed')
-            : t('multiPrice.switchTo', { venue: label })
+          : quote.status === 'refused'
+            ? t('layout.venueCheck.blocked', { venue: label })
+            : absent
+              ? t('multiPrice.notListed')
+              : t('multiPrice.switchTo', { venue: label })
       }
       className={cn(
-        'w-full px-1.5 py-1.5 text-left transition-colors',
-        !unlisted &&
-          'hover:[background-color:color-mix(in_oklch,var(--primary)_8%,transparent)]',
+        '-mx-2 h-7 w-[calc(100%+16px)] rounded-pick px-2 text-left text-[13px] transition-colors',
+        !absent && 'cursor-pointer hover:bg-well',
         VENUE_GRID,
-        isCharted &&
-          '[background-color:color-mix(in_oklch,var(--primary)_10%,transparent)]',
+        isCharted && 'bg-well',
       )}
     >
-      {/* Venue */}
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex min-w-0 items-center gap-2">
         {option?.iconUrl && (
           <img
             src={option.iconUrl}
             alt=""
             className={cn(
-              'size-3.5 shrink-0 rounded-full',
+              'size-4 shrink-0 rounded-[4px]',
               unreachable && 'opacity-40 grayscale',
             )}
           />
@@ -487,86 +438,82 @@ const VenueRow = memo(function VenueRow({
         <span
           className={cn(
             'truncate font-medium',
-            unreachable && 'text-muted-foreground',
+            quote.last === null && 'text-muted-foreground',
           )}
         >
           {label}
         </span>
-        {isBest && (
-          <span className="shrink-0 rounded-sm bg-up/15 px-1 text-[11px] font-medium leading-[14px] text-up">
-            {t('multiPrice.best')}
-          </span>
-        )}
-        {isWorst && !isBest && (
-          <span className="shrink-0 rounded-sm bg-down/15 px-1 text-[11px] font-medium leading-[14px] text-down">
-            {t('multiPrice.high')}
-          </span>
-        )}
         {/* Freshness markers yield the row's width to the venue name below
-            20rem — a rank badge and a marker together squeeze "Bitfinex"
-            down to "B…", and the name is what the row is for. The price
-            column carries no such claim either way, so nothing is lost. */}
+            20rem: the name is what the row is for. */}
         {quote.status === 'stale' && (
-          <span className="hidden shrink-0 text-[11px] text-muted-foreground @min-[20rem]/pane:inline">
+          <span className="hidden shrink-0 text-xs text-muted-foreground @min-[20rem]/pane:inline">
             {t('multiPrice.stale')}
           </span>
         )}
         {/* A price that came from the 60s REST snapshot rather than the
             socket is real but not live, and the pane must not imply
             otherwise. */}
-        {quote.fromSnapshot && quote.last !== null && (
-          <span className="hidden shrink-0 text-[11px] text-muted-foreground @min-[20rem]/pane:inline">
+        {quote.fromSnapshot && counts && quote.last !== null && (
+          <span className="hidden shrink-0 text-xs text-muted-foreground @min-[20rem]/pane:inline">
             {t('multiPrice.delayed')}
           </span>
         )}
       </span>
 
-      {/* Price */}
-      <span
-        className={cn(
-          'tick-cell justify-self-end font-mono tabular-nums transition-colors duration-700',
-          direction === 'up'
-            ? 'tick-up text-up'
-            : direction === 'down'
-              ? 'tick-down text-down'
-              : 'text-foreground',
-        )}
-      >
-        {quote.last !== null ? (
-          formatBookPrice(quote.last)
-        ) : (
+      {quote.last === null ? (
+        <span className="col-[2/-1] justify-self-end truncate text-xs text-muted-foreground">
           <VenueBlank status={quote.status} />
-        )}
-      </span>
+        </span>
+      ) : (
+        <>
+          <span
+            className={cn(
+              'tick-cell justify-self-end font-mono text-xs tabular-nums transition-colors duration-700',
+              direction === 'up'
+                ? 'tick-up text-up'
+                : direction === 'down'
+                  ? 'tick-down text-down'
+                  : counts
+                    ? 'text-foreground'
+                    : 'text-muted-foreground',
+            )}
+          >
+            {formatBookPrice(quote.last)}
+          </span>
 
-      {/* Premium over the cheapest LIVE venue. Usually positive, since the
-          reference is the minimum — but a stale row is excluded from that
-          reference and can sit below it, so the sign is rendered rather than
-          assumed (the assumption printed "+-0.80%"). */}
-      <span
-        className={cn(
-          'hidden justify-self-end font-mono tabular-nums @min-[16rem]/pane:inline',
-          premium === null || premium === 0
-            ? 'text-muted-foreground/40'
-            : premium > 0
-              ? 'text-down'
-              : 'text-muted-foreground',
-        )}
-      >
-        {premium === null || premium === 0
-          ? '—'
-          : `${premium > 0 ? '+' : '−'}${Math.abs(premium).toFixed(2)}%`}
-      </span>
+          {/* Premium over the cheapest LIVE venue. Usually positive, since the
+              reference is the minimum, but a price that does not count is
+              left out of that reference and can sit below it, so the sign is
+              written rather than assumed. */}
+          <span
+            className={cn(
+              'hidden justify-self-end font-mono text-xs tabular-nums @min-[16rem]/pane:inline',
+              isBest
+                ? 'font-sans font-semibold text-up-text'
+                : counts && premium !== null && premium > 0
+                  ? 'text-down'
+                  : 'text-muted-foreground',
+            )}
+          >
+            {isBest
+              ? t('multiPrice.best')
+              : premium === null
+                ? '--'
+                : `${premium >= 0 ? '+' : '−'}${Math.abs(premium).toFixed(2)}%`}
+          </span>
 
-      {/* 24h change */}
-      <span
-        className={cn(
-          'hidden justify-self-end font-mono tabular-nums @min-[24rem]/pane:inline',
-          moveClass(quote.change24h ?? 0),
-        )}
-      >
-        {quote.change24h == null ? '--' : formatMove(quote.change24h)}
-      </span>
+          <span
+            className={cn(
+              'hidden justify-self-end font-mono text-xs tabular-nums @min-[24rem]/pane:inline',
+              counts
+                ? moveClass(quote.change24h ?? 0)
+                : 'text-muted-foreground',
+            )}
+          >
+            {quote.change24h == null ? '--' : formatMove(quote.change24h)}
+          </span>
+        </>
+      )}
     </button>
   )
 })
@@ -575,29 +522,23 @@ const VenueRow = memo(function VenueRow({
 function VenueBlank({ status }: { status: VenueQuote['status'] }) {
   const { t } = useTranslation()
 
-  if (status === 'desktop-only') {
-    return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-normal text-muted-foreground">
-        <Monitor className="size-2.5" />
-        {t('multiPrice.desktop')}
-      </span>
-    )
+  switch (status) {
+    case 'desktop-only':
+      return (
+        <span className="inline-flex items-center gap-1">
+          <Monitor className="size-3" />
+          {t('multiPrice.desktop')}
+        </span>
+      )
+    case 'refused':
+      return t('multiPrice.notHere')
+    case 'unlisted':
+      return t('multiPrice.notListed')
+    case 'no-data':
+      return t('multiPrice.quiet')
+    default:
+      return (
+        <span className="inline-block h-3 w-14 animate-pulse rounded bg-well align-middle" />
+      )
   }
-  if (status === 'unlisted') {
-    return (
-      <span className="text-[11px] font-normal text-muted-foreground">
-        {t('multiPrice.notListed')}
-      </span>
-    )
-  }
-  if (status === 'no-data') {
-    return (
-      <span className="text-[11px] font-normal text-muted-foreground">
-        {t('multiPrice.quiet')}
-      </span>
-    )
-  }
-  return (
-    <span className="inline-block h-3 w-14 animate-pulse rounded bg-well align-middle" />
-  )
 }

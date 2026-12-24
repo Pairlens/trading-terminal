@@ -121,7 +121,7 @@ export function ResolvingSoonPane() {
               </span>
             </span>
             <span className="shrink-0 font-mono text-[13.5px] leading-[1.25] font-semibold tabular-nums">
-              {row.price === null ? '–' : formatProbability(row.price)}
+              {row.price === null ? '--' : formatProbability(row.price)}
             </span>
           </button>
         )

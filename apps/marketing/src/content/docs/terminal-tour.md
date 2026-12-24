@@ -60,7 +60,7 @@ to move it: the board opens the place it would land in and says what will
 happen, a new column, a split or a tab. **Panels** in the top bar lists everything
 you can add.
 
-Sixty-eight panels ship in the box. You will use six of them daily. Broadly:
+Ninety-two panels ship in the box. You will use six of them daily. Broadly:
 
 **Finding something to trade.** Scanner, watchlist, movers, heatmaps, the
 funding and basis scanners for perps, the launchpad columns for memecoins, the
@@ -73,7 +73,7 @@ stats on-chain, the session clock on a stock, the probability chart on an event.
 **Trading it.** Trade entry, positions, portfolio, risk, and the class-specific
 tickets like the NFT sweep ticket or the prediction basket.
 
-**Context.** News, symbol news, social, and What moved it.
+**Context.** News, symbol news, the pair dossier, and What moved it.
 
 Full catalogue in [panels](/docs/panels); the layout model in
 [workspaces](/docs/workspaces).

@@ -1005,7 +1005,7 @@ const PRESET_TEMPLATES: Array<WorkspaceTemplate> = [
     icon: 'Diamond',
     tagline: 'The full command center for a 4K display.',
     description:
-      'Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions and social, and a trade ticket rail.',
+      'Everything on screen for a 4K monitor: order book and pair info, chart with the risk bar, positions over the news on this pair, and a trade ticket rail.',
     facets: {
       traderTypes: ['day-trader'],
       assetClasses: ['crypto-spot', 'multi-asset'],

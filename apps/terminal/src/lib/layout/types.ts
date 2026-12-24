@@ -29,6 +29,7 @@ export type PaneDefinition = {
   requires?: Array<string> // 'workspace:*' for context, CapabilityId for data
   requiredAccessLevel?: string // subscription tier required (e.g. 'pro', 'max')
   requiresDesktop?: boolean // only functional inside the Tauri desktop app
+  unlisted?: boolean // opens on boards that have it, offered to nobody
   /**
    * Drawn by a sandboxed plugin through remote UI. The header marks it, so
    * a plugin's pane can never pass for one of the terminal's own.

@@ -199,7 +199,7 @@ function LegButton({
   layout: 'row' | 'stack'
   onSelect: (leg: SwitchLeg) => void
 }) {
-  const price = leg.price === null ? '—' : formatPredictionPrice(leg.price)
+  const price = leg.price === null ? '--' : formatPredictionPrice(leg.price)
 
   if (layout === 'row') {
     return (

@@ -458,7 +458,7 @@ function Row({
       </td>
 
       <td className="hidden pr-2 @min-[420px]/pane:pr-3 text-right @min-[560px]/pane:table-cell">
-        {row.spot === undefined ? '–' : spotText(row.spot)}
+        {row.spot === undefined ? '--' : spotText(row.spot)}
       </td>
 
       <td
@@ -471,11 +471,13 @@ function Row({
               : 'text-down',
         )}
       >
-        {row.drift === undefined ? '–' : formatSignedPercent(row.drift)}
+        {row.drift === undefined ? '--' : formatSignedPercent(row.drift)}
       </td>
 
       <td className="pr-2 @min-[420px]/pane:pr-3 text-right">
-        {row.marketUp === undefined ? '–' : formatPredictionPrice(row.marketUp)}
+        {row.marketUp === undefined
+          ? '--'
+          : formatPredictionPrice(row.marketUp)}
       </td>
 
       {/* The volatility is what the model column MEANS. Without it a
@@ -493,7 +495,7 @@ function Row({
               })
         }
       >
-        {row.modelUp === undefined ? '–' : formatPredictionPrice(row.modelUp)}
+        {row.modelUp === undefined ? '--' : formatPredictionPrice(row.modelUp)}
       </td>
 
       <td
@@ -509,7 +511,7 @@ function Row({
         // has to be sayable: a dash here otherwise reads as "no edge".
         title={row.quoteStale ? t('cryptoUpDown.oddsStaleTooltip') : undefined}
       >
-        {row.edge === undefined ? '–' : formatEdgePoints(row.edge)}
+        {row.edge === undefined ? '--' : formatEdgePoints(row.edge)}
       </td>
     </tr>
   )
@@ -524,7 +526,7 @@ function Row({
 function Missing({ state }: { state: UpDownRow['referenceState'] }) {
   return (
     <span className="text-muted-foreground">
-      {state === 'pending' ? '···' : '–'}
+      {state === 'pending' ? '···' : '--'}
     </span>
   )
 }

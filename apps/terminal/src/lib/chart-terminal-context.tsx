@@ -7,6 +7,7 @@ import type { MarketOption } from '@/hooks/use-available-markets'
 import { CompareFeeds } from '@/components/terminal/compare-feeds'
 import { useChartTerminalState } from '@/hooks/use-chart-terminal-state'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { useLearnTokenName } from '@/hooks/use-pool-stats'
 import { useActivePair } from '@/lib/active-pair-context'
 
 export type ChartTerminalStateValue = ReturnType<typeof useChartTerminalState>
@@ -168,6 +169,7 @@ export function ChartTerminalProvider({
     instrumentClass,
     onMarketChange,
   })
+  useLearnTokenName(state.market, pairKey)
 
   const tickerStream = useMemo<TickerStreamValue>(
     () => ({

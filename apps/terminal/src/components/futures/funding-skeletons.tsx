@@ -42,6 +42,9 @@ export const GHOST_ROWS = 12
  */
 export const SWEPT_ROWS = 16
 
+/** Nobody lists a perpetual on the dollar. */
+const DOLLAR = /^(USD|DAI$|FDUSD$|PYUSD$)/i
+
 /**
  * The assets a skeleton row is labelled with.
  *
@@ -57,6 +60,7 @@ export function useGhostBases(
 ): Array<string | null> {
   return useMemo(() => {
     const ranked = [...topCoins.values()]
+      .filter((coin) => !DOLLAR.test(coin.symbol))
       .sort((a, b) => a.rank - b.rank)
       .slice(0, count)
     if (ranked.length === 0) return Array.from({ length: count }, () => null)
