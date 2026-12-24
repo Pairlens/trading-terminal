@@ -767,54 +767,32 @@ function GaugePreview() {
   )
 }
 
+/** What you hold: each asset at the end of a bar as long as its share. */
 function DonutPreview() {
-  const slices = [
-    { name: 'BTC', pct: 42, dot: 'bg-primary', arc: 'text-primary' },
-    { name: 'ETH', pct: 27, dot: 'bg-up', arc: 'text-up' },
-    { name: 'SOL', pct: 18, dot: 'bg-down', arc: 'text-down' },
-    {
-      name: 'Cash',
-      pct: 13,
-      dot: 'bg-muted-foreground',
-      arc: 'text-muted-foreground',
-    },
+  const held = [
+    { name: 'BTC', pct: 42 },
+    { name: 'ETH', pct: 27 },
+    { name: 'SOL', pct: 18 },
+    { name: 'USDT', pct: 13 },
   ]
-  const circumference = 2 * Math.PI * 30
-  let offset = 0
   return (
-    <div className="flex h-full items-center justify-center gap-4">
-      <svg viewBox="0 0 80 80" className="size-[104px] shrink-0 -rotate-90">
-        {slices.map((slice) => {
-          const dash = (slice.pct / 100) * circumference
-          const el = (
-            <circle
-              key={slice.name}
-              cx={40}
-              cy={40}
-              r={30}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={11}
-              className={slice.arc}
-              strokeDasharray={`${dash} ${circumference - dash}`}
-              strokeDashoffset={-offset}
-            />
-          )
-          offset += dash
-          return el
-        })}
-      </svg>
-      <div className="flex flex-col gap-1">
-        {slices.map((slice) => (
-          <span key={slice.name} className="flex items-center gap-2">
-            <span className={cn('size-2 rounded-full', slice.dot)} />
-            <span className="w-9 text-[11px]">{slice.name}</span>
-            <span className={cn(MONO, 'text-[11px] text-muted-foreground')}>
-              {slice.pct}%
+    <div className="flex h-full flex-col justify-center gap-1.5">
+      {held.map(({ name, pct }) => (
+        <span key={name} className="flex items-center gap-2">
+          <b className="w-10 font-display text-[13px] font-semibold">{name}</b>
+          <span className="flex h-5 min-w-0 flex-1">
+            <span
+              className="flex justify-end rounded-full bg-raised"
+              style={{ width: `${(pct / held[0].pct) * 100}%` }}
+            >
+              <span className="grid size-5 place-items-center rounded-full bg-foreground text-[10px] font-bold text-background">
+                {name[0]}
+              </span>
             </span>
           </span>
-        ))}
-      </div>
+          <span className={cn(MONO, 'w-8 text-right text-[11px]')}>{pct}%</span>
+        </span>
+      ))}
     </div>
   )
 }

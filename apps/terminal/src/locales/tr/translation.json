@@ -2328,11 +2328,10 @@
     "sell": "Satış"
   },
   "pairInfo": {
-    "title": "Parite Bilgisi",
-    "unsupported": "Ticker genel bakışı yalnızca hisse senedi ve kripto pariteleri için kullanılabilir.",
-    "loadError": "Ticker genel bakışı yüklenemedi.",
-    "noData": "Bu ticker için genel bakış verisi yok.",
-    "standalone": "Ticker özetleri, bu sürümün kullanmadığı App Server’dan gelir.",
+    "unsupported": "Yalnızca coin’lerin ve hisselerin profili var. Bu ikisi de değil.",
+    "loadError": "Profil yüklenemedi. Birazdan tekrar deneyin.",
+    "noData": "Bunun için henüz bir profil yok.",
+    "standalone": "Profiller App Server’dan gelir, bu sürüm ise onu kullanmıyor.",
     "marketCap": "Piyasa Değeri",
     "exchange": "Borsa",
     "industry": "Sektör",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Korku ve Açgözlülük Endeksi’ne dayalı piyasa duyarlılığı göstergesi",
     "chart": "Göstergeler ve çizim araçlarıyla mum grafiği",
     "trade": "Risk kontrolleriyle piyasa, limit ve stop emirleri ver",
-    "dataLog": "Aktif parite için ham sinyal ve olay akışı",
+    "dataLog": "Grafiğin son 20 mumu rakamlarla: açılış, en yüksek, en düşük, kapanış ve hacim",
     "positions": "Açık pozisyonları, kâr/zararı ve işlem geçmişini izle",
     "portfolio": "Dağılım kırılımıyla hesap varlıkları",
     "orderBook": "Alış/satış derinliği görselleştirmesiyle canlı emir defteri",
     "trades": "Her genel gerçekleşmeyi anlık gösteren canlı işlem akışı",
     "marketDepth": "Aktif parite için kümülatif piyasa derinliği grafiği",
-    "pairInfo": "Aktif parite için önemli istatistikler, fonlama oranı ve meta veri",
+    "pairInfo": "Coin’in ya da şirketin ne olduğu: açıklama, büyüklük, yaş ve bağlantılar",
     "multiPrice": "Aynı parite tüm borsalarda aynı anda, en iyi gerçekleşme için sıralanmış",
     "social": "Bir parite için sosyal duyarlılık ve topluluk aktivitesi",
     "risk": "Portföy risk ölçümleri ve sınır yapılandırması",
@@ -3943,9 +3942,7 @@
       "price": "Fiyat",
       "size": "Miktar",
       "value": "Değer",
-      "total": "Toplam",
-      "open": "Açılış",
-      "close": "Kapanış"
+      "total": "Toplam"
     },
     "orderbook": {
       "noAsks": "Satış yok",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Defterini görmek için listeden bir yanıt seçin.",
       "steps": "{{size}} adımlarla",
       "stepsAuto": "Otomatik adımlar",
-      "spread": "Makas {{spread}}"
+      "spread": "Makas {{spread}}",
+      "depthLabel": "Alıcılar solda, satıcılar sağda"
     },
     "sort": {
       "by": "{{column}} ölçütüne göre sırala",

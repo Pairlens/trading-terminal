@@ -2328,11 +2328,10 @@
     "sell": "Bán"
   },
   "pairInfo": {
-    "title": "Thông tin cặp giao dịch",
-    "unsupported": "Tổng quan ticker chỉ khả dụng cho cổ phiếu và cặp crypto.",
-    "loadError": "Không thể tải tổng quan ticker.",
-    "noData": "Không có dữ liệu tổng quan cho ticker này.",
-    "standalone": "Thông tin tổng quan về ticker đến từ App Server, thứ mà bản dựng này không dùng.",
+    "unsupported": "Chỉ coin và cổ phiếu mới có hồ sơ. Đây không phải coin cũng không phải cổ phiếu.",
+    "loadError": "Không tải được hồ sơ. Hãy thử lại sau giây lát.",
+    "noData": "Chưa có hồ sơ cho cặp này.",
+    "standalone": "Hồ sơ đến từ App Server, và phiên bản này không dùng nó.",
     "marketCap": "Vốn hóa thị trường",
     "exchange": "Sàn giao dịch",
     "industry": "Ngành",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Đồng hồ đo tâm lý thị trường dựa trên chỉ số Sợ hãi & Tham lam",
     "chart": "Biểu đồ nến với chỉ báo và công cụ vẽ",
     "trade": "Đặt lệnh thị trường, giới hạn và dừng với kiểm soát rủi ro",
-    "dataLog": "Luồng tín hiệu và sự kiện thô cho cặp đang hoạt động",
+    "dataLog": "20 nến gần nhất của biểu đồ bằng số: mở cửa, cao nhất, thấp nhất, đóng cửa và khối lượng",
     "positions": "Theo dõi vị thế mở, lãi/lỗ và lịch sử giao dịch",
     "portfolio": "Số dư tài khoản với phân bổ chi tiết",
     "orderBook": "Sổ lệnh trực tiếp với trực quan hóa độ sâu mua/bán",
     "trades": "Dòng khớp lệnh trực tiếp với mọi giao dịch công khai theo thời gian thực",
     "marketDepth": "Biểu đồ độ sâu thị trường tích lũy cho cặp đang hoạt động",
-    "pairInfo": "Số liệu chính, tỷ lệ funding và metadata cho cặp đang hoạt động",
+    "pairInfo": "Coin hoặc công ty này là gì: mô tả, quy mô, tuổi đời và liên kết",
     "multiPrice": "Cùng một cặp trên mọi sàn cùng lúc, sắp xếp để tìm mức khớp tốt nhất",
     "social": "Tâm lý mạng xã hội và hoạt động cộng đồng cho một cặp",
     "risk": "Chỉ số rủi ro danh mục và cấu hình giới hạn bảo vệ",
@@ -3943,9 +3942,7 @@
       "price": "Giá",
       "size": "Khối lượng",
       "value": "Giá trị",
-      "total": "Tổng",
-      "open": "Mở cửa",
-      "close": "Đóng cửa"
+      "total": "Tổng"
     },
     "orderbook": {
       "noAsks": "Không có lệnh bán",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Chọn một đáp án trong bảng để xem sổ lệnh của nó.",
       "steps": "Bước {{size}}",
       "stepsAuto": "Bước tự động",
-      "spread": "Chênh lệch {{spread}}"
+      "spread": "Chênh lệch {{spread}}",
+      "depthLabel": "Bên mua ở bên trái, bên bán ở bên phải"
     },
     "sort": {
       "by": "Sắp xếp theo {{column}}",

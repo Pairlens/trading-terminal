@@ -72,7 +72,7 @@ export function formatAmount(amount: number, metric: BookMetric): string {
 }
 
 /** A spread is a distance, so it drops the zeros a price keeps. */
-function formatSpread(spread: number, prediction: boolean): string {
+export function formatSpread(spread: number, prediction: boolean): string {
   if (prediction) return formatPredictionBookPrice(spread)
   return Number(spread.toPrecision(4)).toLocaleString('en-US', {
     maximumFractionDigits: 10,

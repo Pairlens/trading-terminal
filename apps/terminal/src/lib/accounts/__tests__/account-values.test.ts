@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import {
+  accountsShown,
   maskedKey,
   mergeHoldings,
   priceSource,
@@ -141,4 +142,34 @@ describe('mergeHoldings', () => {
 it('never shows a short key', () => {
   expect(maskedKey('9f3c5b1e27a4e27a')).toBe('9f3c…e27a')
   expect(maskedKey('short')).toBe('****')
+})
+
+describe('the accounts a panel adds up', () => {
+  const all = value(
+    [
+      account({ id: 'a' }),
+      account({ id: 'b', venue: 'okx' }),
+      account({ id: 'p', paper: true }),
+    ],
+    [holds('a', 'USDT', 10), holds('b', 'USDT', 20), holds('p', 'USDT', 999)],
+  )
+  const ids = (picked?: string) =>
+    accountsShown(all, picked)
+      .map((a) => a.id)
+      .sort()
+
+  it('is the one that is picked, practice money included', () => {
+    expect(ids('b')).toEqual(['b'])
+    expect(ids('p')).toEqual(['p'])
+  })
+
+  it('is everything real when none is, or when it is gone', () => {
+    expect(ids()).toEqual(['a', 'b'])
+    expect(ids('removed')).toEqual(['a', 'b'])
+  })
+
+  it('is practice money only when there is nothing else', () => {
+    const paper = all.filter((a) => a.paper)
+    expect(accountsShown(paper, undefined)).toEqual(paper)
+  })
 })

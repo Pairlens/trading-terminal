@@ -2328,11 +2328,10 @@
     "sell": "Vente"
   },
   "pairInfo": {
-    "title": "Informations sur la paire",
-    "unsupported": "L’aperçu du ticker n’est disponible que pour les actions et les paires crypto.",
-    "loadError": "Échec du chargement de l’aperçu du ticker.",
-    "noData": "Aucune donnée d’aperçu disponible pour ce ticker.",
-    "standalone": "Les aperçus de ticker viennent de l’App Server, que cette version n’utilise pas.",
+    "unsupported": "Seules les cryptos et les actions ont une fiche. Ici, ce n’est ni l’une ni l’autre.",
+    "loadError": "La fiche ne s’est pas chargée. Réessayez dans un instant.",
+    "noData": "Il n’y a pas encore de fiche pour cette paire.",
+    "standalone": "Les fiches viennent de l’App Server, que cette version n’utilise pas.",
     "marketCap": "Capitalisation boursière",
     "exchange": "Exchange",
     "industry": "Secteur",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Jauge de sentiment de marché basée sur l’indice Peur & Avidité",
     "chart": "Graphique en chandeliers avec indicateurs et outils de dessin",
     "trade": "Passez des ordres au marché, à cours limité et stop avec contrôles de risque",
-    "dataLog": "Flux brut de signaux et d’événements pour la paire active",
+    "dataLog": "Les 20 dernières bougies du graphique en chiffres : ouverture, plus haut, plus bas, clôture et volume",
     "positions": "Surveillez les positions ouvertes, le P&L et l’historique des trades",
     "portfolio": "Avoirs du compte avec répartition de l’allocation",
     "orderBook": "Carnet d’ordres en direct avec visualisation de la profondeur bid/ask",
     "trades": "Historique des transactions en direct avec chaque exécution publique",
     "marketDepth": "Graphique de profondeur de marché cumulative pour la paire active",
-    "pairInfo": "Statistiques clés, taux de financement et métadonnées pour la paire active",
+    "pairInfo": "Ce qu’est la crypto ou l’entreprise : description, taille, ancienneté et liens",
     "multiPrice": "La même paire cotée sur tous les exchanges en même temps, classée pour repérer la meilleure exécution",
     "social": "Sentiment social et activité communautaire pour une paire",
     "risk": "Métriques de risque du portefeuille et configuration des garde-fous",
@@ -3943,9 +3942,7 @@
       "price": "Prix",
       "size": "Taille",
       "value": "Valeur",
-      "total": "Total",
-      "open": "Ouverture",
-      "close": "Clôture"
+      "total": "Total"
     },
     "orderbook": {
       "noAsks": "Aucune vente",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Choisissez une réponse dans l’échelle pour voir son carnet.",
       "steps": "Pas de {{size}}",
       "stepsAuto": "Pas automatique",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Acheteurs à gauche, vendeurs à droite"
     },
     "sort": {
       "by": "Trier par {{column}}",

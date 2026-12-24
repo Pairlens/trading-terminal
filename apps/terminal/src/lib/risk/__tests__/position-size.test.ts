@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'bun:test'
 import {
   evaluatePositionSize,
+  lowerToLimit,
   orderNotionalUsd,
   priceUsdFor,
 } from '../position-size'
@@ -251,5 +252,48 @@ describe('evaluatePositionSize', () => {
     expect(evaluatePositionSize(30000, 100000, 0).exceeds).toBe(false)
     expect(evaluatePositionSize(30000, 0, 25).exceeds).toBe(false)
     expect(evaluatePositionSize(null, 100000, 25).exceeds).toBe(false)
+  })
+})
+
+describe('lowerToLimit', () => {
+  /** What the offered amount comes to, judged by the rule that refused it. */
+  const share = (amount: number, was: number, ratioPct: number) =>
+    (amount / was) * ratioPct
+
+  it('offers an amount the same limit then lets through', () => {
+    for (const [amount, ratioPct, limitPct, decimals] of [
+      [30_000, 30, 25, 2],
+      [0.5, 41.7, 10, 8],
+      [7_260, 25.001, 25, 0],
+      [3, 26, 25, 0],
+    ]) {
+      const lowered = lowerToLimit({ amount, ratioPct, limitPct, decimals })
+      expect(lowered).not.toBeNull()
+      expect(lowered as number).toBeLessThan(amount)
+      expect(share(lowered as number, amount, ratioPct)).toBeLessThan(limitPct)
+    }
+  })
+
+  it('gives up little more than a price tick', () => {
+    const lowered = lowerToLimit({
+      amount: 30_000,
+      ratioPct: 30,
+      limitPct: 25,
+      decimals: 2,
+    })
+    expect(lowered).toBe(24_975)
+  })
+
+  it('has nothing to offer when no whole contract fits', () => {
+    expect(
+      lowerToLimit({ amount: 1, ratioPct: 80, limitPct: 25, decimals: 0 }),
+    ).toBeNull()
+  })
+
+  it('has nothing to offer when the share or the limit is unknown', () => {
+    const at = { amount: 100, decimals: 2 }
+    expect(lowerToLimit({ ...at, ratioPct: 0, limitPct: 25 })).toBeNull()
+    expect(lowerToLimit({ ...at, ratioPct: NaN, limitPct: 25 })).toBeNull()
+    expect(lowerToLimit({ ...at, ratioPct: 30, limitPct: 0 })).toBeNull()
   })
 })

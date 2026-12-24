@@ -2328,11 +2328,10 @@
     "sell": "Venta"
   },
   "pairInfo": {
-    "title": "Información del par",
-    "unsupported": "La información del ticker solo está disponible para acciones y pares cripto.",
-    "loadError": "Error al cargar la información del ticker.",
-    "noData": "No hay datos disponibles para este ticker.",
-    "standalone": "Las fichas de ticker vienen del App Server, que esta versión no utiliza.",
+    "unsupported": "Solo las criptomonedas y las acciones tienen ficha. Esto no es ninguna de las dos.",
+    "loadError": "No se ha podido cargar la ficha. Inténtalo de nuevo en un momento.",
+    "noData": "Todavía no hay ficha para este par.",
+    "standalone": "Las fichas vienen del App Server, y esta versión no lo usa.",
     "marketCap": "Cap. de mercado",
     "exchange": "Exchange",
     "industry": "Industria",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Indicador de sentimiento basado en el índice Fear & Greed",
     "chart": "Gráfico de velas con indicadores y herramientas de dibujo",
     "trade": "Coloca órdenes de mercado, límite y stop con controles de riesgo",
-    "dataLog": "Feed de señales y eventos en crudo para el par activo",
+    "dataLog": "Las últimas 20 velas del gráfico en números: apertura, máximo, mínimo, cierre y volumen",
     "positions": "Monitorea posiciones abiertas, P&L e historial de operaciones",
     "portfolio": "Tenencias de la cuenta con desglose de asignación",
     "orderBook": "Libro de órdenes en vivo con visualización de profundidad",
     "trades": "Cinta de operaciones en vivo con cada ejecución pública en tiempo real",
     "marketDepth": "Gráfico de profundidad de mercado acumulada para el par activo",
-    "pairInfo": "Estadísticas clave, tasa de financiación y metadatos del par activo",
+    "pairInfo": "Qué es la moneda o la empresa: descripción, tamaño, antigüedad y enlaces",
     "multiPrice": "El mismo par cotizado en todos los exchanges a la vez, ordenado para encontrar la mejor ejecución",
     "social": "Sentimiento social y actividad de la comunidad para un par",
     "risk": "Métricas de riesgo del portafolio y configuración de límites",
@@ -3943,9 +3942,7 @@
       "price": "Precio",
       "size": "Tamaño",
       "value": "Valor",
-      "total": "Total",
-      "open": "Apertura",
-      "close": "Cierre"
+      "total": "Total"
     },
     "orderbook": {
       "noAsks": "Sin ventas",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Elige una respuesta en la escalera para ver su libro.",
       "steps": "Pasos de {{size}}",
       "stepsAuto": "Pasos automáticos",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Compradores a la izquierda, vendedores a la derecha"
     },
     "sort": {
       "by": "Ordenar por {{column}}",

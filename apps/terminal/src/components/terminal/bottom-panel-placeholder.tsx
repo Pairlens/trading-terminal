@@ -3,6 +3,8 @@
 import { useTranslation } from 'react-i18next'
 import type { LucideIcon } from 'lucide-react'
 
+import { PaneEmpty } from '@/components/panes/pane-primitives'
+
 type BottomPanelPlaceholderProps = {
   icon: LucideIcon
   title: string
@@ -10,20 +12,16 @@ type BottomPanelPlaceholderProps = {
 }
 
 export function BottomPanelPlaceholder({
-  icon: Icon,
+  icon,
   title,
   description,
 }: BottomPanelPlaceholderProps) {
   const { t } = useTranslation()
   return (
-    <div className="flex h-full items-center justify-center p-6">
-      <div className="text-center">
-        <Icon className="mx-auto mb-2 size-8 text-muted-foreground/40" />
-        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {description ?? t('common.comingSoon')}
-        </p>
-      </div>
-    </div>
+    <PaneEmpty
+      body={description ?? t('common.comingSoon')}
+      icon={icon}
+      title={title}
+    />
   )
 }

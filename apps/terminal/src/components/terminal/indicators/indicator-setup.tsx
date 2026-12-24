@@ -308,6 +308,10 @@ function Setting({
       <div className={BAR}>
         <span className={BAR_LABEL}>{label}</span>
         <Select
+          items={(spec.options ?? []).map((option) => ({
+            value: option.value,
+            label: option.label ?? t(option.labelKey),
+          }))}
           value={typeof value === 'string' ? value : ''}
           onValueChange={(next) => {
             if (next !== null) onPut(next)

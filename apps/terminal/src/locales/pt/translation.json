@@ -2328,11 +2328,10 @@
     "sell": "Venda"
   },
   "pairInfo": {
-    "title": "Informações do Par",
-    "unsupported": "A visão geral do ticker está disponível apenas para ações e pares cripto.",
-    "loadError": "Falha ao carregar a visão geral do ticker.",
-    "noData": "Nenhum dado de visão geral disponível para este ticker.",
-    "standalone": "As fichas de ticker vêm do App Server, que esta versão não utiliza.",
+    "unsupported": "Só criptomoedas e ações têm perfil. Isto não é nenhuma das duas.",
+    "loadError": "Não foi possível carregar o perfil. Tente de novo daqui a pouco.",
+    "noData": "Ainda não há perfil para este par.",
+    "standalone": "Os perfis vêm do App Server, e esta versão não o usa.",
     "marketCap": "Capitalização de Mercado",
     "exchange": "Exchange",
     "industry": "Setor",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Medidor de sentimento de mercado baseado no Índice de Medo e Ganância",
     "chart": "Gráfico de candlestick com indicadores e ferramentas de desenho",
     "trade": "Envie ordens a mercado, limitadas e stop com controles de risco",
-    "dataLog": "Feed bruto de sinais e eventos do par ativo",
+    "dataLog": "Os últimos 20 candles do gráfico em números: abertura, máxima, mínima, fechamento e volume",
     "positions": "Monitore posições abertas, P&L e histórico de negociações",
     "portfolio": "Saldos da conta com detalhamento de alocação",
     "orderBook": "Livro de ofertas ao vivo com visualização de profundidade de compra/venda",
     "trades": "Fluxo de negócios ao vivo com cada execução pública em tempo real",
     "marketDepth": "Gráfico de profundidade de mercado acumulada para o par ativo",
-    "pairInfo": "Estatísticas principais, taxa de financiamento e metadados do par ativo",
+    "pairInfo": "O que é a moeda ou a empresa: descrição, tamanho, idade e links",
     "multiPrice": "O mesmo par cotado em todas as exchanges ao mesmo tempo, ordenado para achar a melhor execução",
     "social": "Sentimento social e atividade da comunidade para um par",
     "risk": "Métricas de risco do portfólio e configuração de proteções",
@@ -3943,9 +3942,7 @@
       "price": "Preço",
       "size": "Tamanho",
       "value": "Valor",
-      "total": "Total",
-      "open": "Abertura",
-      "close": "Fechamento"
+      "total": "Total"
     },
     "orderbook": {
       "noAsks": "Sem vendas",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Escolha uma resposta na escada para ver o seu livro.",
       "steps": "Passos de {{size}}",
       "stepsAuto": "Passos automáticos",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Compradores à esquerda, vendedores à direita"
     },
     "sort": {
       "by": "Ordenar por {{column}}",

@@ -2388,11 +2388,10 @@
     "sell": "Sprzedaż"
   },
   "pairInfo": {
-    "title": "Informacje o parze",
-    "unsupported": "Przegląd tickera jest dostępny tylko dla akcji i par kryptowalutowych.",
-    "loadError": "Nie udało się załadować przeglądu tickera.",
-    "noData": "Brak danych przeglądu dla tego tickera.",
-    "standalone": "Przeglądy tickerów pochodzą z App Servera, którego ta wersja nie używa.",
+    "unsupported": "Profil mają tylko kryptowaluty i akcje. To nie jest żadne z nich.",
+    "loadError": "Nie udało się wczytać profilu. Spróbuj ponownie za chwilę.",
+    "noData": "Nie ma jeszcze profilu dla tej pary.",
+    "standalone": "Profile pochodzą z App Servera, a ta wersja z niego nie korzysta.",
     "marketCap": "Kapitalizacja rynkowa",
     "exchange": "Giełda",
     "industry": "Branża",
@@ -2578,13 +2577,13 @@
     "fearGreed": "Wskaźnik nastrojów rynkowych oparty na Indeksie Strachu i Chciwości",
     "chart": "Wykres świecowy z wskaźnikami i narzędziami rysowania",
     "trade": "Składaj zlecenia rynkowe, z limitem i stop z kontrolą ryzyka",
-    "dataLog": "Surowy strumień sygnałów i zdarzeń dla aktywnej pary",
+    "dataLog": "Ostatnie 20 świec wykresu w liczbach: otwarcie, maksimum, minimum, zamknięcie i wolumen",
     "positions": "Monitoruj otwarte pozycje, zysk/stratę i historię transakcji",
     "portfolio": "Aktywa konta z podziałem alokacji",
     "orderBook": "Arkusz zleceń na żywo z wizualizacją głębokości bid/ask",
     "trades": "Wstęga transakcji na żywo z każdą publiczną realizacją w czasie rzeczywistym",
     "marketDepth": "Skumulowany wykres głębokości rynku dla aktywnej pary",
-    "pairInfo": "Kluczowe statystyki, stopa finansowania i metadane dla aktywnej pary",
+    "pairInfo": "Czym jest ta moneta lub firma: opis, wielkość, wiek i linki",
     "multiPrice": "Ta sama para wyceniana jednocześnie na wszystkich giełdach, posortowana pod najlepsze wykonanie",
     "social": "Nastroje społeczne i aktywność społeczności dla pary",
     "risk": "Metryki ryzyka portfela i konfiguracja zabezpieczeń",
@@ -4013,9 +4012,7 @@
       "price": "Cena",
       "size": "Wielkość",
       "value": "Wartość",
-      "total": "Razem",
-      "open": "Otwarcie",
-      "close": "Zamknięcie"
+      "total": "Razem"
     },
     "orderbook": {
       "noAsks": "Brak ofert sprzedaży",
@@ -4028,7 +4025,8 @@
       "noOutcomeBody": "Wybierz odpowiedź z drabinki, aby zobaczyć jej księgę.",
       "steps": "Kroki po {{size}}",
       "stepsAuto": "Kroki automatyczne",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Kupujący po lewej, sprzedający po prawej"
     },
     "sort": {
       "by": "Sortuj według: {{column}}",

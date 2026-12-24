@@ -2328,18 +2328,17 @@
     "sell": "Sell"
   },
   "pairInfo": {
-    "title": "Pair Information",
-    "unsupported": "Ticker overview is only available for stocks and crypto pairs.",
-    "loadError": "Failed to load ticker overview.",
-    "noData": "No overview data available for this ticker.",
-    "standalone": "Ticker overviews come from the App Server, which this build is not using.",
-    "marketCap": "Market Cap",
+    "unsupported": "Only coins and stocks have a profile. This is neither.",
+    "loadError": "The profile did not load. Try again in a moment.",
+    "noData": "There is no profile for this one yet.",
+    "standalone": "Profiles come from the App Server, and this version does not use it.",
+    "marketCap": "Market cap",
     "exchange": "Exchange",
     "industry": "Industry",
     "employees": "Employees",
     "listed": "Listed",
     "launched": "Launched",
-    "sharesOutstanding": "Shares Outstanding",
+    "sharesOutstanding": "Shares outstanding",
     "currency": "Currency",
     "active": "Active",
     "delisted": "Delisted",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Market sentiment gauge based on the Fear & Greed Index",
     "chart": "Candlestick chart with indicators and drawing tools",
     "trade": "Place market, limit, and stop orders with risk controls",
-    "dataLog": "Raw signal and event feed for the active pair",
+    "dataLog": "The chart’s last 20 bars as numbers: open, high, low, close and volume",
     "positions": "Monitor open positions, P&L, and trade history",
     "portfolio": "Account holdings with allocation breakdown",
     "orderBook": "Live order book with bid/ask depth visualization",
     "trades": "Live trade tape with every public execution as it prints",
     "marketDepth": "Cumulative market depth chart for the active pair",
-    "pairInfo": "Key stats, funding rate, and metadata for the active pair",
+    "pairInfo": "What the coin or company is: a description, its size, its age and its links",
     "multiPrice": "The same pair priced on every exchange at once, ranked to spot the best fill",
     "social": "Social sentiment and community activity for a pair",
     "risk": "Portfolio risk metrics and guardrail configuration",
@@ -3943,9 +3942,7 @@
       "price": "Price",
       "size": "Size",
       "value": "Value",
-      "total": "Total",
-      "open": "Open",
-      "close": "Close"
+      "total": "Total"
     },
     "orderbook": {
       "noAsks": "No asks",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Pick an answer in the ladder to see its book.",
       "steps": "Steps of {{size}}",
       "stepsAuto": "Automatic steps",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Buyers on the left, sellers on the right"
     },
     "sort": {
       "by": "Sort by {{column}}",

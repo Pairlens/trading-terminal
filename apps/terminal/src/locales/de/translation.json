@@ -2328,11 +2328,10 @@
     "sell": "Verkauf"
   },
   "pairInfo": {
-    "title": "Paar-Informationen",
-    "unsupported": "Die Ticker-Übersicht ist nur für Aktien und Krypto-Paare verfügbar.",
-    "loadError": "Ticker-Übersicht konnte nicht geladen werden.",
-    "noData": "Keine Übersichtsdaten für diesen Ticker verfügbar.",
-    "standalone": "Ticker-Übersichten kommen vom App Server, den dieser Build nicht nutzt.",
+    "unsupported": "Nur Coins und Aktien haben ein Profil. Das hier ist keins von beiden.",
+    "loadError": "Das Profil wurde nicht geladen. Versuch es gleich noch einmal.",
+    "noData": "Dafür gibt es noch kein Profil.",
+    "standalone": "Profile kommen vom App Server, und diese Version nutzt ihn nicht.",
     "marketCap": "Marktkapitalisierung",
     "exchange": "Exchange",
     "industry": "Branche",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Marktstimmungs-Anzeige basierend auf dem Angst-&-Gier-Index",
     "chart": "Kerzenchart mit Indikatoren und Zeichenwerkzeugen",
     "trade": "Platziere Market-, Limit- und Stop-Orders mit Risikokontrollen",
-    "dataLog": "Rohdaten-Feed für Signale und Ereignisse des aktiven Paars",
+    "dataLog": "Die letzten 20 Kerzen des Charts als Zahlen: Eröffnung, Hoch, Tief, Schluss und Volumen",
     "positions": "Überwache offene Positionen, P&L und Handelshistorie",
     "portfolio": "Kontobestände mit Allokationsaufschlüsselung",
     "orderBook": "Live-Orderbuch mit Geld/Brief-Tiefenvisualisierung",
     "trades": "Live-Handelsticker mit jeder öffentlichen Ausführung in Echtzeit",
     "marketDepth": "Kumulatives Marktiefe-Chart für das aktive Paar",
-    "pairInfo": "Wichtige Kennzahlen, Funding-Rate und Metadaten für das aktive Paar",
+    "pairInfo": "Was hinter dem Coin oder der Firma steckt: Beschreibung, Größe, Alter und Links",
     "multiPrice": "Dasselbe Paar gleichzeitig an allen Börsen, sortiert für die beste Ausführung",
     "social": "Social-Stimmung und Community-Aktivität für ein Paar",
     "risk": "Portfolio-Risikokennzahlen und Guardrail-Konfiguration",
@@ -3943,9 +3942,7 @@
       "price": "Preis",
       "size": "Größe",
       "value": "Wert",
-      "total": "Gesamt",
-      "open": "Eröffnung",
-      "close": "Schluss"
+      "total": "Gesamt"
     },
     "orderbook": {
       "noAsks": "Keine Verkäufe",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Wähle eine Antwort in der Leiter, um ihr Orderbuch zu sehen.",
       "steps": "Schritte von {{size}}",
       "stepsAuto": "Automatische Schritte",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Käufer links, Verkäufer rechts"
     },
     "sort": {
       "by": "Nach {{column}} sortieren",

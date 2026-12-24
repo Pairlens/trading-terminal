@@ -2328,11 +2328,10 @@
     "sell": "賣出"
   },
   "pairInfo": {
-    "title": "交易對資訊",
-    "unsupported": "商品總覽僅適用於股票與加密貨幣交易對。",
-    "loadError": "載入商品總覽失敗。",
-    "noData": "此商品目前沒有可用的總覽資料。",
-    "standalone": "行情概覽來自 App Server，而此版本沒有使用它。",
+    "unsupported": "只有加密貨幣和股票才有資料，這個兩者都不是。",
+    "loadError": "資料沒有載入，請稍後再試。",
+    "noData": "這個交易對還沒有資料。",
+    "standalone": "資料來自 App Server，而此版本沒有使用它。",
     "marketCap": "市值",
     "exchange": "交易所",
     "industry": "產業",
@@ -2518,13 +2517,13 @@
     "fearGreed": "以恐懼與貪婪指數呈現市場情緒",
     "chart": "含指標與繪圖工具的 K 線圖",
     "trade": "以風險控管下達市價、限價與停損訂單",
-    "dataLog": "目前交易對的原始訊號與事件動態",
+    "dataLog": "圖表最近 20 根 K 線的數字：開盤、最高、最低、收盤和成交量",
     "positions": "監控未平倉部位、損益與交易紀錄",
     "portfolio": "帳戶持倉與配置分析",
     "orderBook": "含買賣深度視覺化的即時委託簿",
     "trades": "即時成交明細，顯示每一筆公開成交",
     "marketDepth": "目前交易對的累積市場深度圖",
-    "pairInfo": "目前交易對的關鍵數據、資金費率與詮釋資料",
+    "pairInfo": "這個幣或公司是什麼：簡介、規模、歷史和連結",
     "multiPrice": "同一交易對在所有交易所的即時價格，依最佳成交排序",
     "social": "交易對的社群情緒與討論動態",
     "risk": "投資組合風險指標與護欄設定",
@@ -3943,9 +3942,7 @@
       "price": "價格",
       "size": "數量",
       "value": "金額",
-      "total": "累計",
-      "open": "開盤",
-      "close": "收盤"
+      "total": "累計"
     },
     "orderbook": {
       "noAsks": "無賣單",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "在清單中選擇一個答案即可查看它的盤口。",
       "steps": "每檔 {{size}}",
       "stepsAuto": "自動檔位",
-      "spread": "價差 {{spread}}"
+      "spread": "價差 {{spread}}",
+      "depthLabel": "左側為買方，右側為賣方"
     },
     "sort": {
       "by": "依{{column}}排序",

@@ -46,6 +46,10 @@ Exchanges publish wildly lopsided books, and drawing the whole thing would make
 every market look heavily one-sided regardless of what is happening near the
 price you would actually trade at. What you see is tradeable depth, not a census.
 
+Under the curve stand the totals for each side, the current price and the spread.
+Point anywhere on the curve to read how much is waiting between the current price
+and that one.
+
 ## Liquidity heatmap
 
 The heatmap draws the order book over time, behind your candles. Price runs up

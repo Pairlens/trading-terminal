@@ -244,6 +244,21 @@ export function valueAccounts(
     .sort((a, b) => b.usd - a.usd || a.createdAt - b.createdAt)
 }
 
+/**
+ * The accounts a panel adds up: the one that is picked, or everything real.
+ * Practice money is only ever shown by itself, when it is picked or when there
+ * is nothing else.
+ */
+export function accountsShown(
+  accounts: ReadonlyArray<Account>,
+  picked: string | undefined,
+): Array<Account> {
+  const one = accounts.find((account) => account.id === picked)
+  if (one) return [one]
+  const real = accounts.filter((account) => !account.paper)
+  return real.length > 0 ? real : [...accounts]
+}
+
 /** `9f3c…e27a`: enough to recognise a key by, never the key. */
 export function maskedKey(key: string): string {
   if (!key) return ''

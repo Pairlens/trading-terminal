@@ -2328,11 +2328,10 @@
     "sell": "Jual"
   },
   "pairInfo": {
-    "title": "Informasi Pair",
-    "unsupported": "Ringkasan ticker hanya tersedia untuk pair saham dan kripto.",
-    "loadError": "Gagal memuat ringkasan ticker.",
-    "noData": "Tidak ada data ringkasan untuk ticker ini.",
-    "standalone": "Ikhtisar ticker berasal dari App Server, yang tidak dipakai build ini.",
+    "unsupported": "Hanya koin dan saham yang punya profil. Yang ini bukan keduanya.",
+    "loadError": "Profil gagal dimuat. Coba lagi sebentar lagi.",
+    "noData": "Belum ada profil untuk yang ini.",
+    "standalone": "Profil berasal dari App Server, dan versi ini tidak memakainya.",
     "marketCap": "Kapitalisasi Pasar",
     "exchange": "Exchange",
     "industry": "Industri",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Pengukur sentimen market berdasarkan Fear & Greed Index",
     "chart": "Chart candlestick dengan indikator dan alat gambar",
     "trade": "Tempatkan order market, limit, dan stop dengan kontrol risiko",
-    "dataLog": "Feed sinyal dan event mentah untuk pair aktif",
+    "dataLog": "20 candle terakhir di chart dalam angka: open, high, low, close, dan volume",
     "positions": "Pantau posisi terbuka, P&L, dan riwayat trade",
     "portfolio": "Kepemilikan akun dengan rincian alokasi",
     "orderBook": "Order book live dengan visualisasi kedalaman bid/ask",
     "trades": "Aliran transaksi langsung dengan setiap eksekusi publik secara real-time",
     "marketDepth": "Chart kedalaman market kumulatif untuk pair aktif",
-    "pairInfo": "Statistik utama, funding rate, dan metadata untuk pair aktif",
+    "pairInfo": "Apa itu koin atau perusahaannya: deskripsi, ukuran, umur, dan tautan",
     "multiPrice": "Pasangan yang sama di semua bursa sekaligus, diurutkan untuk menemukan eksekusi terbaik",
     "social": "Sentimen sosial dan aktivitas komunitas untuk sebuah pair",
     "risk": "Metrik risiko portofolio dan konfigurasi guardrail",
@@ -3943,9 +3942,7 @@
       "price": "Harga",
       "size": "Ukuran",
       "value": "Nilai",
-      "total": "Total",
-      "open": "Pembukaan",
-      "close": "Penutupan"
+      "total": "Total"
     },
     "orderbook": {
       "noAsks": "Tidak ada jual",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Pilih satu jawaban di tangga untuk melihat bukunya.",
       "steps": "Langkah {{size}}",
       "stepsAuto": "Langkah otomatis",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Pembeli di kiri, penjual di kanan"
     },
     "sort": {
       "by": "Urutkan menurut {{column}}",

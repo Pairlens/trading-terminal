@@ -53,17 +53,22 @@ you a blank. Connect one under [Accounts](/docs/connect-an-exchange).
 
 ## Portfolio
 
-Your holdings as a donut with a ranked list beside it: every asset, its share of
-the total, and its value in your display currency (USD, EUR or GBP, set in
-[settings](/docs/settings#currency)).
+What everything is worth, and under it one row for each asset: a bar for its
+share of the total, its value in your display currency (USD, EUR or GBP, set in
+[settings](/docs/settings#currency)) and how much of it you hold. The largest
+comes first.
+
+It shows the account that is picked above the chart. With none picked it adds up
+every real account, and the same coin in two of them is one row. Paper money is
+never added to real money.
 
 This panel answers one question the Balances tab technically answers but does
 not make visible: **am I concentrated?** If one asset is 70% of your portfolio,
 you are not really diversified, you are making one bet with extra steps. Seeing
 it as a picture makes that obvious in a way a list of numbers does not.
 
-Assets with no available price fall back to their raw amount rather than
-silently dropping out of your total.
+An asset with no price available keeps its row and shows its amount. It is not
+part of the total.
 
 Portfolio appears once per workspace.
 

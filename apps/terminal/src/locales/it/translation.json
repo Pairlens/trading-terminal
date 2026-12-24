@@ -2328,11 +2328,10 @@
     "sell": "Vendita"
   },
   "pairInfo": {
-    "title": "Informazioni sulla coppia",
-    "unsupported": "La panoramica del ticker è disponibile solo per azioni e coppie crypto.",
-    "loadError": "Impossibile caricare la panoramica del ticker.",
-    "noData": "Nessun dato di panoramica disponibile per questo ticker.",
-    "standalone": "Le schede del ticker arrivano dall’App Server, che questa build non utilizza.",
+    "unsupported": "Solo le crypto e le azioni hanno una scheda. Questa non è nessuna delle due.",
+    "loadError": "La scheda non si è caricata. Riprova tra un momento.",
+    "noData": "Per questa coppia non c’è ancora una scheda.",
+    "standalone": "Le schede arrivano dall’App Server, che questa versione non usa.",
     "marketCap": "Capitalizzazione di mercato",
     "exchange": "Exchange",
     "industry": "Settore",
@@ -2518,13 +2517,13 @@
     "fearGreed": "Indicatore del sentiment di mercato basato sull’indice Paura e Avidità",
     "chart": "Grafico a candele con indicatori e strumenti di disegno",
     "trade": "Effettua ordini a mercato, limite e stop con controlli di rischio",
-    "dataLog": "Flusso grezzo di segnali ed eventi per la coppia attiva",
+    "dataLog": "Le ultime 20 candele del grafico in numeri: apertura, massimo, minimo, chiusura e volume",
     "positions": "Monitora posizioni aperte, P&L e cronologia di trading",
     "portfolio": "Saldi del conto con ripartizione dell’allocazione",
     "orderBook": "Order book in tempo reale con visualizzazione della profondità bid/ask",
     "trades": "Flusso delle operazioni in tempo reale con ogni esecuzione pubblica",
     "marketDepth": "Grafico della profondità di mercato cumulativa per la coppia attiva",
-    "pairInfo": "Statistiche chiave, tasso di funding e metadati per la coppia attiva",
+    "pairInfo": "Che cos’è la moneta o l’azienda: descrizione, dimensioni, età e link",
     "multiPrice": "La stessa coppia quotata su tutti gli exchange insieme, ordinata per trovare la migliore esecuzione",
     "social": "Sentiment social e attività della community per una coppia",
     "risk": "Metriche di rischio del portafoglio e configurazione dei limiti di sicurezza",
@@ -3943,9 +3942,7 @@
       "price": "Prezzo",
       "size": "Dimensione",
       "value": "Valore",
-      "total": "Totale",
-      "open": "Apertura",
-      "close": "Chiusura"
+      "total": "Totale"
     },
     "orderbook": {
       "noAsks": "Nessuna vendita",
@@ -3958,7 +3955,8 @@
       "noOutcomeBody": "Scegli una risposta nella scala per vederne il libro.",
       "steps": "Passi da {{size}}",
       "stepsAuto": "Passi automatici",
-      "spread": "Spread {{spread}}"
+      "spread": "Spread {{spread}}",
+      "depthLabel": "Compratori a sinistra, venditori a destra"
     },
     "sort": {
       "by": "Ordina per {{column}}",

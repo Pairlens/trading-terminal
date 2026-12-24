@@ -51,6 +51,7 @@ import {
 import { summarizeSectors } from '@/lib/sector-stats'
 import { formatBookPrice, formatCompactUsd } from '@/lib/format-price'
 import { splitPairAssets } from '@/lib/pairs'
+import { Figure } from '@/components/panes/figures'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -159,9 +160,7 @@ function PairDossierPaneInner({
 
         {category && (
           <Tile label={t('pairDossier.sector')}>
-            <Value className="text-[13px]">
-              {t(`markets.category.${category}`)}
-            </Value>
+            <Value>{t(`markets.category.${category}`)}</Value>
             {sectorChange !== null && (
               <Sub className={sectorChange >= 0 ? 'text-up' : 'text-down'}>
                 {t('pairDossier.sectorMove', {
@@ -216,7 +215,7 @@ function PairDossierPaneInner({
                   </span>
                   <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-sm bg-well">
                     <span
-                      className="block h-full [background-color:var(--chart-3)]"
+                      className="block h-full bg-foreground"
                       style={{ width: `${(bar.width * 100).toFixed(1)}%` }}
                     />
                   </span>
@@ -357,13 +356,8 @@ function Value({
   className?: string
 }) {
   return (
-    <p
-      className={cn(
-        'mt-0.5 truncate font-mono text-[15px] font-semibold tabular-nums',
-        className,
-      )}
-    >
-      {children}
+    <p className="mt-1 truncate">
+      <Figure className={className}>{children}</Figure>
     </p>
   )
 }
