@@ -33,6 +33,7 @@ import type { SessionAxis, SessionWeekDay } from '@/lib/equities/session-week'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { Figure, LeadNumber } from '@/components/panes/figures'
+import { paneNoticeButton } from '@/components/panes/pane-notice'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import {
   HalfDayBadge,
@@ -80,11 +81,8 @@ export function SessionPane() {
     return (
       <PaneEmpty
         action={
-          <Link
-            className="mt-3 text-[13px] font-semibold hover:underline"
-            to="/plugins"
-          >
-            {t('session.noVenueAction')} →
+          <Link to="/plugins" {...paneNoticeButton()}>
+            {t('session.noVenueAction')}
           </Link>
         }
         body={t('session.noVenueBody')}

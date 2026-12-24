@@ -69,6 +69,31 @@ export function Caption({
   )
 }
 
+/** One line of a list of facts: what it is on the left, the value on the right. */
+export function StatRow({
+  label,
+  children,
+  className,
+}: {
+  label: React.ReactNode
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        'flex min-h-7 items-center justify-between gap-3 text-[13px]',
+        className,
+      )}
+    >
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="min-w-0 truncate text-right font-mono text-xs font-medium tabular-nums">
+        {children}
+      </span>
+    </div>
+  )
+}
+
 /** A share of a whole. The number beside it says the same thing in digits. */
 export function TrackBar({
   percent,

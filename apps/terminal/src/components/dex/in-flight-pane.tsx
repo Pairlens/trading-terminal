@@ -23,6 +23,7 @@ import { usePanePair } from '@pairlens/plugin-sdk'
 
 import type { BridgeTransfer } from '@/lib/dex/bridge-types'
 import { PaneEmpty } from '@/components/panes/pane-primitives'
+import { TrackBar } from '@/components/panes/figures'
 import { DexPaneHeader } from '@/components/dex/dex-pane-primitives'
 import { useLpSourceState } from '@/components/dex/use-lp-source-state'
 import { useBridgeTransferTracking } from '@/hooks/use-bridge'
@@ -72,7 +73,7 @@ function InFlightPaneInner({ walletAddress }: { walletAddress: string }) {
       <DexPaneHeader
         subtitle={t('inFlight.pendingCount', { count: pending.length })}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
         {transfers.map((transfer) => (
           <TransferRow key={transfer.id} transfer={transfer} />
         ))}
@@ -112,21 +113,21 @@ function TransferRow({ transfer }: { transfer: BridgeTransfer }) {
     transfer.updatedAt - transfer.startedAt > transfer.etaSeconds * 3_000
 
   return (
-    <div className="py-2">
+    <div className="shrink-0 rounded-board bg-well px-3.5 py-3">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="truncate font-mono text-xs [font-variant-numeric:tabular-nums]">
+        <span className="truncate font-display text-[17px] font-semibold tracking-[-0.03em] tabular-nums">
           {`${formatAmount(transfer.amount)} ${transfer.symbol}`}
         </span>
         <span
           className={cn(
-            'shrink-0 font-mono text-[11px] [font-variant-numeric:tabular-nums]',
-            overdue ? 'text-[var(--chart-4)]' : 'text-muted-foreground',
+            'shrink-0 font-mono text-xs tabular-nums',
+            overdue ? 'text-caution' : 'text-muted-foreground',
           )}
         >
           {elapsed}
         </span>
       </div>
-      <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
         <span className="truncate">
           {t('inFlight.route', {
             from: from?.displayName ?? transfer.fromMarket,
@@ -135,13 +136,27 @@ function TransferRow({ transfer }: { transfer: BridgeTransfer }) {
         </span>
         <StatusChip transfer={transfer} />
       </div>
-      <div className="mt-1 flex items-center gap-2 text-[11px]">
+      {/* Full only once it lands: the estimate is the bridge's, and a bar that
+          reached the end by itself would say the money had arrived. */}
+      {transfer.status === 'pending' && transfer.etaSeconds ? (
+        <TrackBar
+          className="mt-2"
+          fill={overdue ? 'bg-caution' : 'bg-field-iris'}
+          percent={Math.min(
+            94,
+            ((transfer.updatedAt - transfer.startedAt) /
+              (transfer.etaSeconds * 1000)) *
+              100,
+          )}
+        />
+      ) : null}
+      <div className="mt-2 flex items-center gap-3 text-xs">
         {sourceUrl ? (
           <a
             href={sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            className="font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             {t('inFlight.sourceTx')}
           </a>
@@ -151,13 +166,13 @@ function TransferRow({ transfer }: { transfer: BridgeTransfer }) {
             href={destinationUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            className="font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             {t('inFlight.destinationTx')}
           </a>
         ) : null}
         {transfer.tool ? (
-          <span className="ml-auto shrink-0 font-mono text-muted-foreground">
+          <span className="ml-auto shrink-0 text-muted-foreground">
             {transfer.tool}
           </span>
         ) : null}
@@ -170,8 +185,8 @@ function StatusChip({ transfer }: { transfer: BridgeTransfer }) {
   const { t } = useTranslation()
   if (transfer.status === 'confirmed') {
     return (
-      <span className="flex shrink-0 items-center gap-1 text-up">
-        <CheckCircle2 className="size-3" />
+      <span className="flex shrink-0 items-center gap-1 text-foreground">
+        <CheckCircle2 className="size-3.5" />
         {transfer.amountOut === null
           ? t('inFlight.landed')
           : t('inFlight.landedAmount', {
@@ -182,15 +197,15 @@ function StatusChip({ transfer }: { transfer: BridgeTransfer }) {
   }
   if (transfer.status === 'failed') {
     return (
-      <span className="flex shrink-0 items-center gap-1 text-down">
-        <XCircle className="size-3" />
+      <span className="flex shrink-0 items-center gap-1 text-destructive">
+        <XCircle className="size-3.5" />
         {t('inFlight.failed')}
       </span>
     )
   }
   return (
     <span className="flex shrink-0 items-center gap-1">
-      <Loader2 className="size-3 animate-spin" />
+      <Loader2 className="size-3.5 animate-spin" />
       {/* The provider's stage, translated where we know it, and stated as
           "confirming" where a later API version invents a new one. */}
       {t(`inFlight.substatus.${transfer.substatus ?? 'PENDING'}`, {

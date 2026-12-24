@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui/lib/utils'
 
+import { StatRow } from '@/components/panes/figures'
 import { rangePosition } from '@/lib/dex/lp-display'
 import { formatChartPrice } from '@/lib/format-price'
 
@@ -21,7 +22,7 @@ import { formatChartPrice } from '@/lib/format-price'
  * In range / out of range, or nothing at all.
  *
  * `null` means the pool did not answer, and that renders as a neutral "pool
- * unread" chip: green would claim the position is earning and amber would claim
+ * unread" label: iris would claim the position is earning and amber would claim
  * it is not, and neither is known.
  */
 export function RangeBadge({
@@ -41,19 +42,18 @@ export function RangeBadge({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 font-medium',
-        compact ? 'text-[11px]' : 'text-[11px]',
-        inRange === null && 'bg-well text-muted-foreground',
-        inRange === true && 'bg-up/15 text-up',
-        inRange === false && 'bg-[var(--chart-4)]/15 text-[var(--chart-4)]',
+        'inline-flex shrink-0 items-center gap-1.5 font-medium',
+        compact ? 'text-xs' : 'text-[13px]',
+        inRange === null && 'text-muted-foreground',
+        inRange === false && 'text-caution',
       )}
     >
       <span
         className={cn(
-          'size-[5px] rounded-full',
+          'size-1.5 rounded-full',
           inRange === null && 'bg-muted-foreground',
-          inRange === true && 'bg-up',
-          inRange === false && 'bg-[var(--chart-4)]',
+          inRange === true && 'bg-field-iris',
+          inRange === false && 'bg-caution',
         )}
       />
       {label}
@@ -84,15 +84,15 @@ export function RangeBar({
   const inside = at !== null && at > 0 && at < 1
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="relative h-2.5 rounded-full bg-[var(--chart-3)]/40">
+      <div className="relative h-2.5 rounded bg-field-iris/45">
         {at === null ? null : (
           <span
-            className="absolute -top-[3px] w-[3px] rounded-sm bg-foreground shadow-[0_0_0_1px_var(--background)]"
+            className="absolute -top-[3px] w-[3px] rounded-sm bg-foreground shadow-[0_0_0_2px_var(--card)]"
             style={{ left: `${at * 100}%`, height: 16 }}
           />
         )}
       </div>
-      <div className="flex items-baseline justify-between font-mono text-[11px] text-muted-foreground [font-variant-numeric:tabular-nums]">
+      <div className="flex items-baseline justify-between font-mono text-xs text-muted-foreground tabular-nums">
         <span>{lower === null ? '' : formatChartPrice(lower)}</span>
         <span className={cn(inside && 'text-foreground')}>
           {current === null ? '' : formatChartPrice(current)}
@@ -119,19 +119,15 @@ export function LpStatLine({
   tone?: 'default' | 'muted' | 'up'
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <span className="shrink-0 text-[11px] text-muted-foreground">
-        {label}
-      </span>
+    <StatRow className="min-h-6" label={label}>
       <span
         className={cn(
-          'min-w-0 truncate font-mono text-[11.5px] [font-variant-numeric:tabular-nums]',
           tone === 'muted' && 'text-muted-foreground',
           tone === 'up' && 'text-up',
         )}
       >
         {value}
       </span>
-    </div>
+    </StatRow>
   )
 }

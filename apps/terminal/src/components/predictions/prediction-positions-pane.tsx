@@ -45,7 +45,7 @@ export function PredictionPositionsPane() {
     return (
       <PaneEmpty
         action={
-          <Link className={cn(paneNoticeButton(true), 'mt-3')} to="/accounts">
+          <Link to="/accounts" {...paneNoticeButton()}>
             {t('predictionPositions.connect')}
           </Link>
         }

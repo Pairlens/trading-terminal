@@ -25,12 +25,9 @@ import type { NormalizedPosition } from '@pairlens/market-engine/types'
 
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
-import {
-  PANE_COLUMN_HEADER,
-  PANE_TABLE_BODY,
-  PaneEmpty,
-  PaneErrorBanner,
-} from '@/components/panes/pane-primitives'
+import { Caption, Figure, StatRow } from '@/components/panes/figures'
+import { paneNoticeButton } from '@/components/panes/pane-notice'
+import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import {
   equityTickerOf,
   useEquityAccounts,
@@ -38,12 +35,12 @@ import {
   useEquityTradingVenue,
 } from '@/hooks/use-equity-positions'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
+import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import {
   formatMoney,
   formatShares,
   formatSignedMoney,
 } from '@/lib/equities/format'
-import { formatPrice } from '@/lib/format-price'
 
 export function YourPositionPane() {
   const activePair = usePanePair()
@@ -87,11 +84,8 @@ function YourPositionPaneInner({ pairKey }: { pairKey: string }) {
     return (
       <PaneEmpty
         action={
-          <Link
-            className="mt-3 text-xs text-primary hover:underline"
-            to="/accounts"
-          >
-            {t('yourPosition.connect')} →
+          <Link to="/accounts" {...paneNoticeButton()}>
+            {t('yourPosition.connect')}
           </Link>
         }
         body={t('yourPosition.noAccountsBody')}
@@ -123,7 +117,7 @@ function YourPositionPaneInner({ pairKey }: { pairKey: string }) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto py-2">
+    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto py-1">
       {held.map(({ result, position }) => (
         <AccountSection
           accountLabel={result.account.accountLabel}
@@ -157,11 +151,11 @@ function AccountSection({
 
   return (
     <section className="flex flex-col gap-2">
-      {multiple && <p className={PANE_COLUMN_HEADER}>{accountLabel}</p>}
+      {multiple && <p className="text-[13px] font-semibold">{accountLabel}</p>}
       {error && <PaneErrorBanner message={error} venue={venueLabel} />}
       {position && <PositionCard position={position} />}
       {!position && !error && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t('yourPosition.flatBody')}
         </p>
       )}
@@ -185,67 +179,60 @@ function PositionCard({ position }: { position: NormalizedPosition }) {
       : null
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground">
+    <div className="@container flex flex-col gap-2">
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <Figure
+          className={cn('text-[28px] tracking-[-0.045em]', signClass(pnl))}
+        >
+          {signed(pnl)}
+        </Figure>
+        {pnlPct !== null && (
+          <Caption>
+            <span
+              className={cn('font-mono text-xs font-semibold', signClass(pnl))}
+            >
+              {pnlPct > 0 ? '+' : ''}
+              {pnlPct.toFixed(2)}%
+            </span>{' '}
+            {t('yourPosition.openPnlPercent')}
+          </Caption>
+        )}
+        <Caption className="ml-auto text-foreground">
           {t(isShort ? 'yourPosition.sharesShort' : 'yourPosition.shares', {
             count: position.contracts,
             shares: formatShares(position.contracts),
           })}
-        </span>
-        <span
-          className={cn(
-            'font-mono text-[13px] font-semibold tabular-nums',
-            signClass(pnl),
-          )}
-        >
-          {signed(pnl)}
-        </span>
+        </Caption>
       </div>
 
-      {pnlPct !== null && (
-        <Row label={t('yourPosition.openPnlPercent')}>
-          <span className={signClass(pnl)}>
-            {pnlPct > 0 ? '+' : ''}
-            {pnlPct.toFixed(2)}%
+      <div className="grid grid-cols-1 gap-x-6 @min-[380px]:grid-cols-2">
+        <StatRow label={t('yourPosition.dayChange')}>
+          <span className={signClass(position.intradayPnl)}>
+            {signed(position.intradayPnl)}
+            {position.changeToday != null && (
+              <span className="ml-1.5 text-muted-foreground">
+                {position.changeToday > 0 ? '+' : ''}
+                {(position.changeToday * 100).toFixed(2)}%
+              </span>
+            )}
           </span>
-        </Row>
-      )}
-      <Row label={t('yourPosition.avgCost')}>
-        {position.entryPrice != null ? formatPrice(position.entryPrice) : '—'}
-      </Row>
-      <Row label={t('yourPosition.mark')}>
-        {position.markPrice != null ? formatPrice(position.markPrice) : '—'}
-      </Row>
-      <Row label={t('yourPosition.marketValue')}>
-        {position.notionalUsd != null ? formatMoney(position.notionalUsd) : '—'}
-      </Row>
-      <Row label={t('yourPosition.dayChange')}>
-        <span className={signClass(position.intradayPnl)}>
-          {signed(position.intradayPnl)}
-          {position.changeToday != null && (
-            <span className="ml-1 text-muted-foreground">
-              {position.changeToday > 0 ? '+' : ''}
-              {(position.changeToday * 100).toFixed(2)}%
-            </span>
-          )}
-        </span>
-      </Row>
-    </div>
-  )
-}
-
-function Row({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-      <span>{label}</span>
-      <span className={cn('text-foreground', PANE_TABLE_BODY)}>{children}</span>
+        </StatRow>
+        <StatRow label={t('yourPosition.marketValue')}>
+          {position.notionalUsd != null
+            ? formatMoney(position.notionalUsd)
+            : '--'}
+        </StatRow>
+        <StatRow label={t('yourPosition.avgCost')}>
+          {position.entryPrice != null
+            ? formatMoneyPrecise(position.entryPrice, 'USD')
+            : '--'}
+        </StatRow>
+        <StatRow label={t('yourPosition.mark')}>
+          {position.markPrice != null
+            ? formatMoneyPrecise(position.markPrice, 'USD')
+            : '--'}
+        </StatRow>
+      </div>
     </div>
   )
 }
@@ -256,7 +243,7 @@ function Row({
  * position as flat.
  */
 function signed(value: number | undefined): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return '--'
   return formatSignedMoney(value)
 }
 

@@ -36,14 +36,14 @@ export function StatCell({
     // neighbours with a gap, and the column's own inset already holds it off
     // the pane edge.
     <div className={cn('min-w-0 py-1.5', className)}>
-      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
-      <p className="mt-0.5 truncate font-mono text-[15px] font-semibold [font-variant-numeric:tabular-nums]">
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 truncate font-display text-[19px] leading-none font-semibold tracking-[-0.035em] tabular-nums">
         {value}
       </p>
       {sub ? (
         <p
           className={cn(
-            'truncate text-[11px] [font-variant-numeric:tabular-nums]',
+            'mt-1 truncate text-xs tabular-nums',
             subTone === 'up' && 'text-up',
             subTone === 'down' && 'text-down',
             subTone === 'caution' && 'text-caution',
@@ -109,7 +109,7 @@ export function PaneAwaitingSource({
         {body}
       </p>
       {reads ? (
-        <p className="mt-3 max-w-xs rounded-lg bg-well px-2.5 py-1.5 font-mono text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-xs rounded-chip bg-well px-3 py-2 font-mono text-xs leading-relaxed text-muted-foreground">
           {reads}
         </p>
       ) : null}

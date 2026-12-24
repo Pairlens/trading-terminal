@@ -30,7 +30,8 @@ import type { TradingStatus } from '@pairlens/market-engine/types'
 import { PaneCredentialsRequired } from '@/components/layout/pane-credentials-required'
 import { PaneDataUnavailable } from '@/components/layout/pane-data-unavailable'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
-import { PANE_TABLE_BODY, PaneEmpty } from '@/components/panes/pane-primitives'
+import { Figure, StatRow } from '@/components/panes/figures'
+import { PaneEmpty } from '@/components/panes/pane-primitives'
 import {
   useOptionalCandleData,
   useOptionalChartConfig,
@@ -41,9 +42,9 @@ import { useEquitySession } from '@/hooks/use-equity-session'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 import { usePaneVenue } from '@/hooks/use-pane-venue'
 import { usePairUnavailable } from '@/stores/pair-availability-store'
+import { formatMoneyPrecise } from '@/lib/equities/company-format'
 import { formatShares } from '@/lib/equities/format'
 import { dayEndMs, dayStartMs, sessionRange } from '@/lib/equities/session'
-import { formatPrice } from '@/lib/format-price'
 
 export function Level1Pane() {
   const activePair = usePanePair()
@@ -126,7 +127,7 @@ function Level1PaneInner({ pairKey }: { pairKey: string }) {
       : null
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5 overflow-y-auto py-2">
+    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto py-1">
       {/* Only when the venue has spoken; see the module note. */}
       {tickerData?.tradingStatus && (
         <TradingStatusRow status={tickerData.tradingStatus} />
@@ -147,12 +148,12 @@ function Level1PaneInner({ pairKey }: { pairKey: string }) {
         />
       </div>
 
-      <Row label={t('level1.spread')}>
+      <StatRow label={t('level1.spread')}>
         {spread === null ? (
-          '—'
+          '--'
         ) : (
           <>
-            {formatPrice(spread)}
+            {formatMoneyPrecise(spread, 'USD')}
             {spreadBps !== null && (
               <span className="ml-1.5 text-muted-foreground">
                 {spreadBps.toFixed(1)} {t('level1.bps')}
@@ -160,25 +161,24 @@ function Level1PaneInner({ pairKey }: { pairKey: string }) {
             )}
           </>
         )}
-      </Row>
+      </StatRow>
 
       {range && (
         <div>
-          <div className="mb-1 flex justify-between text-[11px] text-muted-foreground">
+          <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
             <span className="font-mono tabular-nums">
-              {formatPrice(range.low)}
+              {formatMoneyPrecise(range.low, 'USD')}
             </span>
             <span>{t('level1.dayRange')}</span>
             <span className="font-mono tabular-nums">
-              {formatPrice(range.high)}
+              {formatMoneyPrecise(range.high, 'USD')}
             </span>
           </div>
-          <div className="relative h-1.5 rounded-full bg-well">
-            <span className="absolute inset-0 rounded-full bg-[color-mix(in_oklch,var(--chart-3)_55%,transparent)]" />
+          <div className="relative h-2 rounded bg-raised">
             {rangePosition !== null && (
               <span
                 aria-hidden
-                className="absolute -top-1 h-3.5 w-[3px] rounded-sm bg-foreground"
+                className="absolute -top-1 h-4 w-[3px] -translate-x-1/2 rounded-sm bg-foreground"
                 style={{ left: `${(rangePosition * 100).toFixed(2)}%` }}
               />
             )}
@@ -186,10 +186,12 @@ function Level1PaneInner({ pairKey }: { pairKey: string }) {
         </div>
       )}
 
-      <Row label={t('level1.feed')}>{venue.label}</Row>
+      <StatRow label={t('level1.feed')}>
+        <span className="font-sans">{venue.label}</span>
+      </StatRow>
 
       {/* The honest footnote, not a fake second level. */}
-      <p className="text-[11px] leading-snug text-muted-foreground">
+      <p className="text-xs leading-snug text-muted-foreground">
         {t('level1.depthNote')}
       </p>
     </div>
@@ -218,25 +220,23 @@ function TradingStatusRow({ status }: { status: TradingStatus }) {
         })
 
   return (
-    <div className="flex flex-col gap-1 rounded-lg bg-well px-2.5 py-2">
+    <div className="flex flex-col gap-1 rounded-chip bg-well px-3 py-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-[13px] text-muted-foreground">
           {t('level1.status')}
         </span>
         {status.state === 'active' ? (
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[13px] text-muted-foreground">
             {t('level1.statusTrading')}
           </span>
         ) : (
           <span
             className={cn(
-              'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium',
-              status.state === 'halted'
-                ? 'bg-destructive/15 text-destructive'
-                : 'bg-[color-mix(in_oklch,var(--chart-4)_20%,transparent)] text-[var(--chart-4)]',
+              'inline-flex items-center gap-1 text-[13px] font-semibold',
+              status.state === 'halted' ? 'text-destructive' : 'text-caution',
             )}
           >
-            <OctagonAlert aria-hidden className="size-3" />
+            <OctagonAlert aria-hidden className="size-3.5" />
             {status.state === 'halted'
               ? t('level1.statusHalted')
               : t('level1.statusPaused')}
@@ -244,7 +244,7 @@ function TradingStatusRow({ status }: { status: TradingStatus }) {
         )}
       </div>
       {(status.reason || since) && (
-        <p className="text-[11px] leading-snug text-muted-foreground">
+        <p className="text-xs leading-snug text-muted-foreground">
           {status.reason}
           {status.reason && since ? ' · ' : ''}
           {since && t('level1.statusSince', { time: since })}
@@ -268,44 +268,26 @@ function QuoteCard({
   return (
     <div
       className={cn(
-        'min-w-0 flex-1 rounded-lg px-2.5 py-2',
-        side === 'bid' ? 'bg-up/10' : 'bg-down/10',
+        'min-w-0 flex-1 rounded-board px-3.5 py-3',
+        side === 'bid' ? 'bg-up-wash' : 'bg-down-wash',
       )}
     >
-      <p className="truncate text-[11px] text-muted-foreground">
+      <p className="flex justify-between gap-2 text-xs text-muted-foreground">
         {label}
         {size !== undefined && (
-          <span className="ml-1 font-mono tabular-nums">
-            · {formatShares(size)}
+          <span className="truncate font-mono tabular-nums">
+            {formatShares(size)}
           </span>
         )}
       </p>
-      <p
+      <Figure
         className={cn(
-          'mt-0.5 font-semibold',
-          PANE_TABLE_BODY,
+          'mt-1.5 block truncate',
           side === 'bid' ? 'text-up' : 'text-down',
         )}
       >
-        {price === undefined ? '—' : formatPrice(price)}
-      </p>
-    </div>
-  )
-}
-
-function Row({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-      <span>{label}</span>
-      <span className={cn('truncate text-foreground', PANE_TABLE_BODY)}>
-        {children}
-      </span>
+        {price === undefined ? '--' : formatMoneyPrecise(price, 'USD')}
+      </Figure>
     </div>
   )
 }

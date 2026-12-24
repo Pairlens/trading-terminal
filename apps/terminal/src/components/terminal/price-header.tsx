@@ -39,6 +39,7 @@ import {
   formatPredictionPrice,
 } from '@/lib/format-price'
 import { formatNftPrice } from '@/lib/nft/format'
+import { isPerpPairKey } from '@/lib/pairs'
 import { useNftDirectoryEntry } from '@/stores/nft-directory-store'
 import { useClaimedDesk, useDeskMatches } from '@/lib/instrument-desk-context'
 
@@ -110,6 +111,7 @@ function InstrumentName({
   const { items } = useInstrumentsBySymbols(symbols)
   const known = items.find((item) => item.symbol === pairKey)
   const [base = ''] = pairKey.split('-')
+  const isPerp = isPerpPairKey(pairKey)
 
   // A question is a sentence and its answer is what the price belongs to.
   if (isPrediction) {
@@ -168,6 +170,7 @@ function InstrumentName({
         )}
         <PairSymbol
           symbol={pairKey}
+          assetClass={isPerp ? 'perp' : undefined}
           market={market}
           className={cn(
             'block',

@@ -27,6 +27,7 @@ import type { SwapRouteQuote } from '@pairlens/market-engine/types'
 
 import {
   PANE_FOOTNOTE,
+  PANE_TABLE_BODY,
   PaneEmpty,
   Th,
 } from '@/components/panes/pane-primitives'
@@ -44,6 +45,11 @@ import { formatAmount, formatCompactUsd } from '@/lib/format-price'
  */
 const LADDER_USD = 250_000
 const QUOTE_STALE_MS = 60_000
+
+/** Which columns go first as the pane narrows. The last one never does. */
+const HIDE_IMPACT = 'hidden @min-[300px]/pane:table-cell'
+const HIDE_GAS = 'hidden @min-[360px]/pane:table-cell'
+const HIDE_PRICE = 'hidden @min-[430px]/pane:table-cell'
 
 export function ChainLadderPane() {
   const activePair = usePanePair()
@@ -181,15 +187,21 @@ function ChainLadderPaneInner({ pairKey }: { pairKey: string }) {
       />
 
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse">
+        <table className={cn('w-full', PANE_TABLE_BODY)}>
           {/* `bg-card`: the header band scrolls over the column's own surface,
               which is no longer the board background. */}
           <thead className="sticky top-0 z-10 bg-card">
             <tr>
               <Th>{t('chainLadder.columns.chain')}</Th>
-              <Th align="right">{t('chainLadder.columns.price')}</Th>
-              <Th align="right">{t('chainLadder.columns.impact')}</Th>
-              <Th align="right">{t('chainLadder.columns.gas')}</Th>
+              <Th align="right" className={HIDE_PRICE}>
+                {t('chainLadder.columns.price')}
+              </Th>
+              <Th align="right" className={HIDE_IMPACT}>
+                {t('chainLadder.columns.impact')}
+              </Th>
+              <Th align="right" className={HIDE_GAS}>
+                {t('chainLadder.columns.gas')}
+              </Th>
               <Th align="right">{t('chainLadder.columns.youReceive')}</Th>
             </tr>
           </thead>
@@ -230,14 +242,14 @@ function LadderRowView({
 
   if (!quote) {
     return (
-      <tr className="text-xs opacity-55">
-        <td className="py-1.5 pr-3">
-          <span className="flex items-center gap-1.5">
-            <img src={row.iconUrl} alt="" className="size-4 rounded-full" />
+      <tr className="h-10! text-muted-foreground">
+        <td className="w-full max-w-0 pr-3 font-sans text-[13px]">
+          <span className="flex items-center gap-2">
+            <img src={row.iconUrl} alt="" className="size-5 rounded-full" />
             <span className="truncate">{row.displayName}</span>
           </span>
         </td>
-        <td className="py-1.5 text-right text-muted-foreground" colSpan={4}>
+        <td className="text-right font-sans" colSpan={4}>
           {row.isLoading
             ? ''
             : t('chainLadder.notFound', { asset: baseSymbol })}
@@ -253,34 +265,34 @@ function LadderRowView({
       : null
 
   return (
-    <tr className={cn('text-xs', isBest && 'bg-up/8')}>
-      <td className="py-1.5 pr-3">
-        <span className="flex items-center gap-1.5">
-          <img src={row.iconUrl} alt="" className="size-4 rounded-full" />
+    <tr className="h-10! hover:bg-well">
+      <td className="w-full max-w-0 pr-3 font-sans text-[13px]">
+        <span className="flex items-center gap-2">
+          <img src={row.iconUrl} alt="" className="size-5 rounded-full" />
           <span className="truncate">{row.displayName}</span>
         </span>
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono [font-variant-numeric:tabular-nums]">
+      <td className={cn('pr-3 text-right', HIDE_PRICE)}>
         {quote.executionPrice && quote.executionPrice > 0
           ? formatAmount(1 / quote.executionPrice)
-          : '—'}
+          : '--'}
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono text-muted-foreground [font-variant-numeric:tabular-nums]">
+      <td className={cn('pr-3 text-right text-muted-foreground', HIDE_IMPACT)}>
         {quote.priceImpact === null
-          ? '—'
+          ? '--'
           : `${(quote.priceImpact * 100).toFixed(2)}%`}
       </td>
-      <td className="py-1.5 pr-3 text-right font-mono text-muted-foreground [font-variant-numeric:tabular-nums]">
-        {row.gasUsd === null ? '—' : formatCompactUsd(row.gasUsd)}
+      <td className={cn('pr-3 text-right text-muted-foreground', HIDE_GAS)}>
+        {row.gasUsd === null ? '--' : formatCompactUsd(row.gasUsd)}
       </td>
-      <td className="py-1.5 text-right font-mono [font-variant-numeric:tabular-nums]">
-        <span className="block">
-          {row.netOut === null ? '—' : formatAmount(row.netOut)}
+      <td className="text-right">
+        <span className={cn('block', isBest && 'font-semibold')}>
+          {row.netOut === null ? '--' : formatAmount(row.netOut)}
         </span>
         <span
           className={cn(
-            'block text-[11px]',
-            isBest ? 'text-up' : 'text-muted-foreground',
+            'block font-sans',
+            isBest ? 'font-medium' : 'text-muted-foreground',
           )}
         >
           {isBest

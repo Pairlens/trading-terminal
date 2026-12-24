@@ -47,6 +47,8 @@ import {
 import { formatAmount, formatPrice } from '@/lib/format-price'
 import { contractsToBase } from '@/lib/futures/ticket-math'
 import { useMarketData } from '@/lib/market-data-provider'
+import { perpTicker } from '@/lib/pairs'
+import { paneNoticeButton } from '@/components/panes/pane-notice'
 import {
   PANE_ROW_BUTTON,
   PANE_TABLE_BODY,
@@ -68,11 +70,8 @@ export function FuturesPositionsPane() {
     return (
       <PaneEmpty
         action={
-          <Link
-            className="mt-3 text-xs text-primary hover:underline"
-            to="/accounts"
-          >
-            {t('futuresPositions.connect')} →
+          <Link to="/accounts" {...paneNoticeButton()}>
+            {t('futuresPositions.connect')}
           </Link>
         }
         body={t('futuresPositions.noAccountsBody')}
@@ -207,7 +206,7 @@ function Row({
           params={{ pair: position.pair }}
           to="/pair/$pair"
         >
-          {position.pair}
+          {perpTicker(position.pair)}
         </Link>
         <span className="ml-1.5 text-xs text-muted-foreground">
           {result.account.venueLabel}

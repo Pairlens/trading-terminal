@@ -10,6 +10,7 @@ import type { PredictionOutcomeEntry } from '@/stores/prediction-directory-store
 import { useSymbolLogo } from '@/hooks/use-symbol-logo'
 import { chainAbbr, tokenTicker } from '@/lib/dex/token-label'
 import { useNftDirectoryEntry } from '@/stores/nft-directory-store'
+import { perpTicker } from '@/lib/pairs'
 import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
 import {
   binarySideOf,
@@ -165,20 +166,32 @@ export function PairSymbol({
       </span>
     )
   }
-  return <PlainSymbol symbol={symbol} className={className} market={market} />
+  return (
+    <PlainSymbol
+      symbol={symbol}
+      label={assetClass === 'perp' ? perpTicker(symbol) : symbol}
+      className={className}
+      market={market}
+    />
+  )
 }
 
 /**
  * `BASE-QUOTE`, where the base may have arrived as a contract address.
  *
- * The split stays on the FIRST dash, which is what keeps a perp key reading
- * `BTC` + `-USDT-USDT`. A DEX key has exactly one dash, so the two rules
- * agree there and neither arm needs to know about the other.
+ * The split stays on the FIRST dash. A caller that knows it holds a perp gets
+ * `BTC-USDT` (`perpTicker`); one that does not keeps the whole key, because
+ * nothing beside it says the row is a contract.
  */
-function PlainSymbol({ symbol, className, market }: PairSymbolProps) {
-  const idx = symbol.indexOf('-')
-  const rawBase = idx === -1 ? symbol : symbol.slice(0, idx)
-  const quote = idx === -1 ? '' : symbol.slice(idx + 1)
+function PlainSymbol({
+  symbol,
+  label: text,
+  className,
+  market,
+}: PairSymbolProps & { label: string }) {
+  const idx = text.indexOf('-')
+  const rawBase = idx === -1 ? text : text.slice(0, idx)
+  const quote = idx === -1 ? '' : text.slice(idx + 1)
   // Called for every ticker in the terminal, so the guard is the address test:
   // a CEX base never reaches the store at all.
   const pinned = useDisplayTokenByAddress(

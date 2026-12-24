@@ -88,27 +88,26 @@ export function RiskControlsPane() {
   const locked = ordersLocked || buyOrdersLocked
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto">
+    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto">
       {/* The one well left in this pane. A tripped limit is the state the
           trader has to see from across the room, and a tint carries it
           without a second card inside the column's own. */}
       {locked && (
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-destructive/10 px-2.5 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-solid p-2.5 pl-3 text-solid-foreground">
           <span className="flex min-w-0 items-center gap-2">
-            <Lock className="size-3.5 shrink-0 text-destructive" />
-            <span className="truncate text-[11px] font-medium text-destructive">
+            <Lock className="size-4 shrink-0" />
+            <span className="truncate text-[13px] font-semibold">
               {ordersLocked
                 ? t('settings.risk.lockBanner')
                 : t('settings.risk.lockBannerBuys')}
             </span>
           </span>
           <Button
-            className="h-6 shrink-0 gap-1 px-2 text-[11px]"
+            className="shrink-0 bg-solid-foreground text-solid hover:bg-solid-foreground/85"
             onClick={() => unlock()}
             size="sm"
-            variant="outline"
           >
-            <Unlock className="size-3" />
+            <Unlock />
             {t('settings.risk.unlockOrders')}
           </Button>
         </div>
@@ -145,10 +144,10 @@ export function RiskControlsPane() {
 
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <Label className="text-[11px] font-medium">
+          <Label className="text-[13px] font-medium">
             {t('riskControls.resetWindow')}
           </Label>
-          <p className="truncate text-[11px] text-muted-foreground">
+          <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
             {t('riskControls.resetIn', {
               time: formatRemaining(windowStart, resetInterval),
             })}
@@ -163,7 +162,7 @@ export function RiskControlsPane() {
           }
           value={resetInterval}
         >
-          <SelectTrigger className="h-6 w-[104px] shrink-0 text-[11px]">
+          <SelectTrigger className="shrink-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -181,24 +180,24 @@ export function RiskControlsPane() {
           tripped limit are cleared by the same button. */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[11px] font-medium">
+          <p className="flex items-center gap-1.5 text-[13px] font-medium">
             {/* The halted state used to be a red border on this box. With the
                 box gone the icon carries it, and the banner above says it in
                 words. */}
             <ShieldAlert
               className={cn(
-                'size-3.5',
+                'size-4',
                 ordersLocked ? 'text-destructive' : 'text-muted-foreground',
               )}
             />
             {t('riskControls.killSwitch')}
           </p>
-          <p className="truncate text-[11px] text-muted-foreground">
+          <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
             {t('riskControls.killSwitchHint')}
           </p>
         </div>
         <Button
-          className="h-6 shrink-0 px-2.5 text-[11px]"
+          className="shrink-0"
           onClick={() =>
             ordersLocked ? unlock() : updateConfig({ ordersLocked: true })
           }
@@ -246,12 +245,15 @@ function LimitRow({
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <Label className="min-w-0 truncate text-[11px] font-medium">
+        <Label className="min-w-0 truncate text-[13px] font-medium">
           {label}
         </Label>
-        <div className="relative w-[74px] shrink-0">
+        <div className="relative w-[92px] shrink-0">
           <Input
-            className={cn('h-6 text-[11px]', suffix && 'pr-5')}
+            className={cn(
+              'h-8 text-right font-mono text-[13px]',
+              suffix && 'pr-7',
+            )}
             min={0}
             onChange={(event) => {
               const next = event.target.value
@@ -266,14 +268,14 @@ function LimitRow({
             value={draft}
           />
           {suffix && (
-            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
+            <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[13px] text-muted-foreground">
               {suffix}
             </span>
           )}
         </div>
       </div>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="truncate text-[11px] text-muted-foreground">
+      <div className="mt-1.5 flex items-center justify-between gap-2">
+        <span className="truncate text-[12.5px] text-muted-foreground">
           {value > 0
             ? (used ?? t('riskControls.perOrder'))
             : t('riskControls.off')}
@@ -285,7 +287,7 @@ function LimitRow({
           onValueChange={(next) => onAction(next as BreachAction)}
           value={action}
         >
-          <SelectTrigger className="h-6 w-[112px] shrink-0 text-[11px]">
+          <SelectTrigger className="shrink-0" size="sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

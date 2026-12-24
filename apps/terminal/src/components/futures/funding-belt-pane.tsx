@@ -50,6 +50,9 @@ const REFERENCE_NOTIONAL = 1_000
 
 const HOUR_MS = 3_600_000
 
+const BELT_FIGURE =
+  'font-display text-[26px] leading-none font-semibold tracking-[-0.04em] tabular-nums pb-1'
+
 export function FundingBeltPane() {
   const { t } = useTranslation()
   const activePair = usePanePair()
@@ -136,14 +139,14 @@ export function FundingBeltPane() {
       >
         <p
           className={cn(
-            'font-mono text-[19px] font-semibold tabular-nums',
-            own.rate >= 0 ? 'text-down' : 'text-up',
+            BELT_FIGURE,
+            own.rate >= 0 ? 'text-asset-perp-text' : 'text-foreground',
           )}
         >
           {own.rate > 0 ? '+' : ''}
           {ratePercent(own.rate)}
         </p>
-        <p className="truncate text-[11px] text-muted-foreground">
+        <p className="truncate text-[12.5px] text-muted-foreground">
           {own.rate >= 0
             ? t('fundingBelt.longsPay')
             : t('fundingBelt.shortsPay')}
@@ -151,10 +154,10 @@ export function FundingBeltPane() {
       </Cell>
 
       <Cell label={t('fundingBelt.nextPayment')} width={132}>
-        <p className="font-mono text-[19px] font-semibold tabular-nums">
+        <p className={BELT_FIGURE}>
           <FundingCountdown toMs={own.nextFundingMs ?? null} />
         </p>
-        <p className="truncate text-[11px] text-muted-foreground">
+        <p className="truncate text-[12.5px] text-muted-foreground">
           {nextCost === null
             ? t('funding.na')
             : sized
@@ -167,10 +170,10 @@ export function FundingBeltPane() {
       </Cell>
 
       <Cell label={t('fundingBelt.annualised')} width={124}>
-        <p className="font-mono text-[19px] font-semibold tabular-nums">
+        <p className={BELT_FIGURE}>
           {annual === null ? t('funding.na') : signedPercent(annual)}
         </p>
-        <p className="truncate text-[11px] text-muted-foreground">
+        <p className="truncate text-[12.5px] text-muted-foreground">
           {weekAverage === null
             ? t('fundingBelt.noHistory')
             : t('fundingBelt.weekAverage', {
@@ -196,17 +199,19 @@ export function FundingBeltPane() {
               summed === null ? null : fundingCost(costBase, summed, side)
             return (
               <span className="min-w-0" key={window.key}>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-xs text-muted-foreground">
                   {window.key}
                 </span>
                 <span
                   className={cn(
-                    'block font-mono text-[13px] tabular-nums',
+                    'mt-0.5 block font-mono text-sm font-medium tabular-nums',
                     cost === null
                       ? 'text-muted-foreground'
                       : cost > 0
                         ? 'text-down'
-                        : 'text-up',
+                        : cost < 0
+                          ? 'text-up'
+                          : undefined,
                   )}
                 >
                   {cost === null ? t('funding.na') : money(cost)}
@@ -217,13 +222,13 @@ export function FundingBeltPane() {
         </div>
       </Cell>
 
-      <div className="min-w-[220px] flex-1 py-2">
-        <p className="text-[11px] text-muted-foreground">
+      <div className="flex min-w-[220px] flex-1 flex-col justify-center">
+        <p className="text-[12.5px] text-muted-foreground">
           {t('fundingBelt.otherVenues')}
         </p>
-        <div className="mt-1 flex gap-1.5 overflow-x-auto">
+        <div className="mt-1.5 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
           {cells.length === 1 ? (
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-[13px] text-muted-foreground">
               {t('fundingBelt.onlyVenue')}
             </span>
           ) : (
@@ -261,7 +266,9 @@ function Cell({
       className="flex shrink-0 flex-col justify-center"
       style={{ width }}
     >
-      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+      <p className="mb-1 truncate text-[12.5px] text-muted-foreground">
+        {label}
+      </p>
       {children}
     </div>
   )
@@ -279,24 +286,24 @@ function VenueChip({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-0.5 text-[11px]',
-        current
-          ? 'bg-well'
-          : cheapest
-            ? 'border-[var(--chart-2)] bg-[color-mix(in_oklch,var(--chart-2)_12%,transparent)]'
-            : 'bg-well',
+        'inline-flex h-7 shrink-0 items-center gap-2 rounded-pick bg-well px-2.5 text-[13px] whitespace-nowrap',
+        current && 'bg-raised font-semibold',
+        !current && cheapest && 'bg-asset-perp text-ink',
       )}
     >
       {cell.venueLabel}
       <span
         className={cn(
-          'font-mono tabular-nums',
-          cell.rate >= 0 ? 'text-down' : 'text-up',
+          'font-mono text-xs tabular-nums',
+          !cheapest || current
+            ? cell.rate >= 0
+              ? 'text-asset-perp-text'
+              : 'text-foreground'
+            : undefined,
         )}
       >
         {ratePercent(cell.rate, 3)}
       </span>
-      {current && <span className="size-1.5 rounded-full bg-foreground/50" />}
     </span>
   )
 }
