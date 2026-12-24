@@ -3,12 +3,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ArrowRight, Check, TriangleAlert } from 'lucide-react'
-
-import { Button } from '@pairlens/ui/components/ui/button'
-import { Spinner } from '@pairlens/ui/components/ui/spinner'
+import { ArrowRight, Unplug } from 'lucide-react'
 
 import type { OpenRouterChannelMessage } from '@/lib/ai/openrouter-oauth'
+import type { WaitingHandle } from '@/components/ai/courier-track'
+import { CourierWaiting } from '@/components/ai/courier-track'
+import {
+  LandingButton,
+  LandingPage,
+  LandingText,
+} from '@/components/chrome/landing-page'
+import { pluginIconSrc } from '@/components/plugins/plugin-brand'
 import {
   OPENROUTER_CHANNEL,
   recordCallbackCode,
@@ -45,6 +50,7 @@ export const Route = createFileRoute('/connect/openrouter')({
 function OpenRouterCallbackPage() {
   const { t } = useTranslation()
   const [phase, setPhase] = useState<Phase>('working')
+  const courier = useRef<WaitingHandle>(null)
 
   // Read once. The address bar is wiped right after, and an effect can run
   // twice (StrictMode), so the second run must not find it empty.
@@ -83,6 +89,7 @@ function OpenRouterCallbackPage() {
       if (event.data.type !== 'ack' || event.data.state !== state) return
       window.clearTimeout(timer)
       setPhase('done')
+      void courier.current?.accept()
       // Works when the browser still counts this tab as opened by the
       // terminal. When it does not, the message below stays on screen.
       window.close()
@@ -99,53 +106,43 @@ function OpenRouterCallbackPage() {
   }, [])
 
   return (
-    <div
-      className="bg-background flex min-h-svh flex-col items-center justify-center p-6"
+    <LandingPage
+      ground={phase === 'invalid' ? 'cream' : 'iris'}
+      picture={
+        phase === 'invalid' ? (
+          <span className="bg-ink text-cream flex size-[72px] items-center justify-center rounded-[20px]">
+            <Unplug className="size-9" strokeWidth={2} aria-hidden />
+          </span>
+        ) : (
+          <CourierWaiting
+            ref={courier}
+            logo={pluginIconSrc('openrouter-inference')}
+            className="w-full max-w-[420px]"
+          />
+        )
+      }
+      title={
+        phase === 'working'
+          ? t('aiConnect.callback.working')
+          : phase === 'done'
+            ? t('aiConnect.callback.done')
+            : t('aiConnect.callback.invalid')
+      }
       data-testid="openrouter-callback"
       data-phase={phase}
     >
-      <div className="flex w-full max-w-sm flex-col items-center text-center">
-        {phase === 'working' ? (
-          <>
-            <Spinner className="size-6" />
-            <p className="text-muted-foreground mt-4 text-sm">
-              {t('aiConnect.callback.working')}
-            </p>
-          </>
-        ) : phase === 'done' ? (
-          <>
-            <span className="bg-primary text-primary-foreground flex size-10 items-center justify-center rounded-full">
-              <Check className="size-5" strokeWidth={3} />
-            </span>
-            <h1 className="text-foreground mt-4 text-xl font-semibold tracking-tight">
-              {t('aiConnect.callback.done')}
-            </h1>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              {t('aiConnect.callback.doneBody')}
-            </p>
-          </>
-        ) : (
-          <>
-            <span className="bg-well text-foreground flex size-10 items-center justify-center rounded-full">
-              <TriangleAlert className="size-5" />
-            </span>
-            <h1 className="text-foreground mt-4 text-xl font-semibold tracking-tight">
-              {t('aiConnect.callback.invalid')}
-            </h1>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              {t('aiConnect.callback.invalidBody')}
-            </p>
-            <Button
-              className="mt-6 gap-2"
-              nativeButton={false}
-              render={<Link to="/" />}
-            >
-              {t('aiConnect.callback.back')}
-              <ArrowRight className="size-4" />
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
+      {phase === 'done' && (
+        <LandingText>{t('aiConnect.callback.doneBody')}</LandingText>
+      )}
+      {phase === 'invalid' && (
+        <>
+          <LandingText>{t('aiConnect.callback.invalidBody')}</LandingText>
+          <LandingButton render={<Link to="/" />}>
+            {t('aiConnect.callback.back')}
+            <ArrowRight aria-hidden />
+          </LandingButton>
+        </>
+      )}
+    </LandingPage>
   )
 }
