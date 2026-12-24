@@ -191,7 +191,7 @@ function FearGreedHistory({
         />
       </div>
 
-      <div className="-mx-[7px] mt-2 flex shrink-0 justify-between">
+      <div className="-mx-[7px] mt-2 flex shrink-0 flex-wrap justify-between">
         {AGO.filter((ago) => ago.days <= last).map((ago) => {
           const index = last - ago.days
           return (
