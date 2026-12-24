@@ -33,6 +33,7 @@ import {
   countryName,
 } from '@/lib/countries'
 import { COLOR_MODES } from '@/lib/settings/color-mode'
+import { HOUSE_THEME_COLORS } from '@/lib/theme/house-theme'
 
 // ── Shared bits ─────────────────────────────────────────────────────
 
@@ -641,12 +642,6 @@ export function ThemeTiles({
 // is chosen. Names and swatches come from each plugin's manifest, so this
 // row shows exactly what Settings → Appearance shows later.
 
-/** The stock Warm Precision look — mirrors the settings section's chips. */
-const DEFAULT_SWATCHES = {
-  light: ['#2e2c27', '#e8e4d9', '#9a9589'],
-  dark: ['#e8e4d9', '#1a1a1a', '#9a9589'],
-}
-
 export function ThemePalettes({
   themes,
   activeId,
@@ -667,8 +662,8 @@ export function ThemePalettes({
   const chips = [
     {
       id: null,
-      name: t('onboarding.themeStep.defaultTheme'),
-      colors: DEFAULT_SWATCHES[mode],
+      name: 'Pairlens',
+      colors: HOUSE_THEME_COLORS[mode].slice(0, 3),
     },
     ...themes.map((theme) => ({
       id: theme.id,
@@ -682,7 +677,7 @@ export function ThemePalettes({
       <span className="font-mono text-[11px] text-muted-foreground">
         {t('onboarding.themeStep.paletteTitle')}
       </span>
-      {/* Eighteen bundled themes plus the stock look: three rows sit on stage,
+      {/* Eighteen bundled themes, ours first: three rows sit on stage,
           the rest scroll — the bottom fade is the only hint the step needs. */}
       <div
         className="flex max-h-[min(178px,25vh)] w-full flex-wrap justify-center gap-2 overflow-y-auto overflow-x-hidden px-1 pb-1"

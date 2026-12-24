@@ -823,7 +823,6 @@
       "dark": "มืด",
       "system": "อัตโนมัติ",
       "paletteTitle": "จานสี",
-      "defaultTheme": "ค่าเริ่มต้น",
       "label": "ธีม"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "ระบบ",
       "theme": "ธีม",
       "themeDescription": "เลือกธีมสีสำหรับอินเทอร์เฟซเทอร์มินัล",
-      "defaultTheme": "ค่าเริ่มต้น",
       "recentTickers": "แถบวิ่งเหรียญล่าสุด",
       "recentTickersDescription": "แสดงคู่เทรดที่ดูล่าสุดพร้อมราคาสดในแถบวิ่งเหนือส่วนหัวคู่เทรด",
       "haptics": "การตอบสนองแบบสัมผัส",
@@ -2330,8 +2328,7 @@
     "reconnect": "เชื่อมต่อใหม่"
   },
   "configField": {
-    "selectLabel": "เลือก {{label}}",
-    "enterSecret": "ป้อนค่าลับ"
+    "selectLabel": "เลือก {{label}}"
   },
   "connection": {
     "live": "สด",
@@ -4368,7 +4365,9 @@
       "badge": "ต้องตรวจสอบ",
       "button": "ตรวจสอบสิทธิ์",
       "approvedToast": "อนุญาตสิทธิ์แล้ว รีสตาร์ทเพื่อใช้งาน"
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "ปลั๊กอิน",

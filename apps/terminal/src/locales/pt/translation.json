@@ -823,7 +823,6 @@
       "dark": "Escuro",
       "system": "Automático",
       "paletteTitle": "Paleta",
-      "defaultTheme": "Padrão",
       "label": "Tema"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "Sistema",
       "theme": "Tema",
       "themeDescription": "Selecione um tema de cores para a interface do terminal.",
-      "defaultTheme": "Padrão",
       "recentTickers": "Faixa de tickers recentes",
       "recentTickersDescription": "Mostrar pares vistos recentemente com preços em tempo real em uma faixa acima do cabeçalho do par.",
       "haptics": "Retorno tátil",
@@ -2330,8 +2328,7 @@
     "reconnect": "Reconectar"
   },
   "configField": {
-    "selectLabel": "Selecionar {{label}}",
-    "enterSecret": "Digite o valor secreto"
+    "selectLabel": "Selecionar {{label}}"
   },
   "connection": {
     "live": "Ao vivo",
@@ -4368,7 +4365,9 @@
       "badge": "Precisa de revisão",
       "button": "Revisar acesso",
       "approvedToast": "Acesso permitido. Reinicie para aplicar."
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "Plugin",

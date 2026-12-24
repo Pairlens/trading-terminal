@@ -823,7 +823,6 @@
       "dark": "Dunkel",
       "system": "Automatisch",
       "paletteTitle": "Palette",
-      "defaultTheme": "Standard",
       "label": "Design"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "System",
       "theme": "Design",
       "themeDescription": "Wähle ein Farbdesign für die Terminal-Oberfläche.",
-      "defaultTheme": "Standard",
       "recentTickers": "Marquee zuletzt angesehener Ticker",
       "recentTickersDescription": "Zeige zuletzt angesehene Paare mit Live-Kursen in einem Laufband über dem Paar-Header.",
       "haptics": "Haptisches Feedback",
@@ -2330,8 +2328,7 @@
     "reconnect": "Erneut verbinden"
   },
   "configField": {
-    "selectLabel": "{{label}} auswählen",
-    "enterSecret": "Geheimen Wert eingeben"
+    "selectLabel": "{{label}} auswählen"
   },
   "connection": {
     "live": "Live",
@@ -4368,7 +4365,9 @@
       "badge": "Prüfung nötig",
       "button": "Zugriff prüfen",
       "approvedToast": "Zugriff erlaubt. Starte neu, um ihn zu übernehmen."
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "Plugin",

@@ -1,0 +1,72 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/*
+ * The open plugin on the Installed tab.
+ *
+ * Its icon and its details are one shape: the icon's ground runs down into the
+ * panel under the row, with a rounded inner corner on each side. The two
+ * corners are cut out of the same colour by the gradients below.
+ */
+.installed-open {
+  background: var(--raised);
+  border-radius: 14px 14px 0 0;
+}
+
+.installed-open::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: -14px;
+  bottom: -4.5px;
+  left: -14px;
+  height: 14.5px;
+  pointer-events: none;
+  --corner-left: radial-gradient(
+      circle at 0 0,
+      transparent 13.5px,
+      var(--raised) 14px
+    )
+    0 0 / 14px 14.5px no-repeat;
+  --corner-right: radial-gradient(
+      circle at 100% 0,
+      transparent 13.5px,
+      var(--raised) 14px
+    )
+    100% 0 / 14px 14.5px no-repeat;
+  --middle: linear-gradient(var(--raised), var(--raised));
+  background:
+    var(--corner-left),
+    var(--corner-right),
+    var(--middle) 50% 0 / calc(100% - 28px) 100% no-repeat;
+}
+
+/* At either end of a line there is no corner on that side: the edge of the
+   icon is the edge of the panel. */
+.installed-open[data-end='first']::after {
+  left: 0;
+  background:
+    var(--corner-right),
+    var(--middle) 0 0 / calc(100% - 14px) 100% no-repeat;
+}
+
+.installed-open[data-end='last']::after {
+  right: 0;
+  background:
+    var(--corner-left),
+    var(--middle) 100% 0 / calc(100% - 14px) 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .installed-details {
+    animation: installed-details 0.26s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+}
+
+@keyframes installed-details {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-14px);
+  }
+}

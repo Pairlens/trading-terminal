@@ -823,7 +823,6 @@
       "dark": "ダーク",
       "system": "自動",
       "paletteTitle": "パレット",
-      "defaultTheme": "デフォルト",
       "label": "テーマ"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "システム",
       "theme": "テーマ",
       "themeDescription": "ターミナルインターフェースのカラーテーマを選択します。",
-      "defaultTheme": "デフォルト",
       "recentTickers": "最近見たティッカーのマーキー",
       "recentTickersDescription": "ペアヘッダーの上部に、最近表示したペアをライブ価格付きのマーキーで表示します。",
       "haptics": "触覚フィードバック",
@@ -2330,8 +2328,7 @@
     "reconnect": "再接続"
   },
   "configField": {
-    "selectLabel": "{{label}}を選択",
-    "enterSecret": "シークレット値を入力"
+    "selectLabel": "{{label}}を選択"
   },
   "connection": {
     "live": "ライブ",
@@ -4368,7 +4365,9 @@
       "badge": "要確認",
       "button": "アクセスを確認",
       "approvedToast": "アクセスを許可しました。適用するには再起動してください。"
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "プラグイン",

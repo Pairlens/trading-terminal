@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
 /* Indicators: the panel beside the chart, and the block that hangs from a
    name on it. The panel pushes the chart aside instead of covering it, so
    what is pointed at in the list can be seen on the candles. */

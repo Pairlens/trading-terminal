@@ -823,7 +823,6 @@
       "dark": "Koyu",
       "system": "Otomatik",
       "paletteTitle": "Palet",
-      "defaultTheme": "Varsayılan",
       "label": "Tema"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "Sistem",
       "theme": "Tema",
       "themeDescription": "Terminal arayüzü için bir renk teması seç.",
-      "defaultTheme": "Varsayılan",
       "recentTickers": "Son görülen paritelerin kayan bandı",
       "recentTickersDescription": "Parite başlığının üstünde canlı fiyatlarla son görüntülenen pariteleri kayan bant olarak göster.",
       "haptics": "Dokunsal geri bildirim",
@@ -2330,8 +2328,7 @@
     "reconnect": "Yeniden bağlan"
   },
   "configField": {
-    "selectLabel": "{{label}} seç",
-    "enterSecret": "Gizli değer gir"
+    "selectLabel": "{{label}} seç"
   },
   "connection": {
     "live": "Canlı",
@@ -4368,7 +4365,9 @@
       "badge": "İnceleme gerekli",
       "button": "Erişimi incele",
       "approvedToast": "Erişime izin verildi. Uygulamak için yeniden başlatın."
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "Eklenti",

@@ -12,6 +12,7 @@ import {
 } from '@pairlens/ui/components/ui/select'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 import type { PluginConfigField } from '@pairlens/plugin-system'
+import { FIELD, SecretInput } from '@/components/chrome/secret-input'
 import { useLocalized } from '@/lib/plugin-text'
 
 export function ConfigFieldInput({
@@ -33,10 +34,20 @@ export function ConfigFieldInput({
   // A plugin's own field label, in whatever languages its author wrote.
   const label = localizedText(field.label) ?? fieldKey
 
+  const name = (
+    <label
+      htmlFor={id}
+      className="mb-1.5 block text-[13px] font-medium text-muted-foreground"
+    >
+      {label}
+      {field.required ? <span aria-hidden> *</span> : null}
+    </label>
+  )
+
   if (field.type === 'boolean') {
     return (
-      <div className="flex items-center justify-between">
-        <label htmlFor={id} className="text-sm font-medium">
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <label htmlFor={id} className="text-[15px] font-medium">
           {label}
         </label>
         <Switch
@@ -51,17 +62,21 @@ export function ConfigFieldInput({
 
   if (field.type === 'select' && field.options) {
     return (
-      <div className="space-y-1.5">
-        <label htmlFor={id} className="text-sm font-medium">
-          {label}
-          {field.required && <span className="text-destructive"> *</span>}
-        </label>
+      <div>
+        {name}
         <Select
+          items={field.options.map((option) => ({
+            value: option,
+            label: option,
+          }))}
           value={String(value ?? '')}
           onValueChange={onChange}
           disabled={disabled}
         >
-          <SelectTrigger id={id}>
+          <SelectTrigger
+            id={id}
+            className="w-full rounded-xl px-3.5 text-[15px] data-[size=default]:h-11"
+          >
             <SelectValue
               placeholder={t('configField.selectLabel', {
                 label: label.toLowerCase(),
@@ -69,9 +84,9 @@ export function ConfigFieldInput({
             />
           </SelectTrigger>
           <SelectContent>
-            {field.options.map((opt) => (
-              <SelectItem key={opt} value={opt}>
-                {opt}
+            {field.options.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
               </SelectItem>
             ))}
           </SelectContent>
@@ -80,31 +95,36 @@ export function ConfigFieldInput({
     )
   }
 
-  const inputType =
-    field.type === 'secret'
-      ? 'password'
-      : field.type === 'number'
-        ? 'number'
-        : 'text'
+  if (field.type === 'secret') {
+    return (
+      <div>
+        {name}
+        <SecretInput
+          id={id}
+          disabled={disabled}
+          aria-required={field.required}
+          value={String(value ?? '')}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-        {field.required && <span className="text-destructive"> *</span>}
-      </label>
+    <div>
+      {name}
       <Input
         id={id}
-        type={inputType}
+        type={field.type === 'number' ? 'number' : 'text'}
         autoComplete="off"
         disabled={disabled}
         value={String(value ?? '')}
-        placeholder={
-          field.type === 'secret' ? t('configField.enterSecret') : undefined
-        }
-        onChange={(e) =>
+        className={FIELD}
+        onChange={(event) =>
           onChange(
-            field.type === 'number' ? Number(e.target.value) : e.target.value,
+            field.type === 'number'
+              ? Number(event.target.value)
+              : event.target.value,
           )
         }
       />

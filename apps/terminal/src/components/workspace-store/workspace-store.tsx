@@ -29,9 +29,9 @@ import type { AssetClass, WorkspaceTemplate } from '@/lib/workspace-store/types'
 import { ABOUT, toast } from '@/lib/messages'
 import { track } from '@/lib/analytics-events'
 import { HEADER_CHIP, HEADER_GROUP } from '@/components/chrome/header-chrome'
+import { HeaderSearch } from '@/components/chrome/header-search'
 import { PageHeader } from '@/components/page-header'
 import { PageTab } from '@/components/chrome/page-tab'
-import { StoreSearchChip } from '@/components/store/store-shell'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { analyzeTemplateDependencies } from '@/lib/workspace-store/dependency-analysis'
@@ -201,7 +201,7 @@ export function WorkspaceStore({
               </>
             ) : (
               <>
-                <StoreSearchChip
+                <HeaderSearch
                   value={search}
                   onChange={setSearch}
                   placeholder={t('workspaceStore.searchPlaceholder')}

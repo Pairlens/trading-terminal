@@ -823,7 +823,6 @@
       "dark": "Gelap",
       "system": "Otomatis",
       "paletteTitle": "Palet",
-      "defaultTheme": "Default",
       "label": "Tema"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "Sistem",
       "theme": "Tema",
       "themeDescription": "Pilih tema warna untuk antarmuka terminal.",
-      "defaultTheme": "Default",
       "recentTickers": "Marquee ticker terbaru",
       "recentTickersDescription": "Tampilkan pair yang baru dilihat dengan harga live dalam marquee di atas header pair.",
       "haptics": "Umpan balik haptik",
@@ -2330,8 +2328,7 @@
     "reconnect": "Sambungkan ulang"
   },
   "configField": {
-    "selectLabel": "Pilih {{label}}",
-    "enterSecret": "Masukkan nilai rahasia"
+    "selectLabel": "Pilih {{label}}"
   },
   "connection": {
     "live": "Live",
@@ -4368,7 +4365,9 @@
       "badge": "Perlu ditinjau",
       "button": "Tinjau akses",
       "approvedToast": "Akses diizinkan. Mulai ulang untuk menerapkannya."
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "Plugin",

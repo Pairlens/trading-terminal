@@ -98,8 +98,8 @@ import { useSwapPresets } from '@/hooks/use-swap-presets'
 import { swapExecutionOf } from '@/lib/trading/swap-presets'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
-import { PluginBrandTile } from '@/components/plugins/plugin-icon'
-import { venuePluginId, venuePosterSrc } from '@/components/accounts/venue-art'
+import { PluginMark } from '@/components/plugins/plugin-mark'
+import { venuePluginId } from '@/components/accounts/venue-art'
 import { CHAIN_NAME } from '@/components/terminal/wallet-selector'
 import {
   centsToPrice,
@@ -1759,12 +1759,7 @@ function ConnectCard({
   return (
     <div className="absolute inset-0 flex items-center justify-center px-6">
       <div className="flex w-full flex-col items-center gap-[13px] rounded-[18px] bg-[color:var(--pl-surface-overlay)] px-5 pb-[18px] pt-[22px] text-center shadow-[var(--pl-shadow-popover)]">
-        <PluginBrandTile
-          id={venuePluginId(market)}
-          name={venueLabel}
-          size={52}
-          src={venuePosterSrc(market)}
-        />
+        <PluginMark id={venuePluginId(market)} name={venueLabel} size={52} />
         <p className="text-[16px] font-semibold leading-[1.35] text-foreground">
           {readOnly
             ? t('terminal.wallet.gateNoTrading')

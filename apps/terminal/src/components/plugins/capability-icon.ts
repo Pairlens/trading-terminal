@@ -1,0 +1,71 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import {
+  Activity,
+  ArrowLeftRight,
+  Bell,
+  BookOpen,
+  Building2,
+  CalendarClock,
+  ChartCandlestick,
+  Coins,
+  Compass,
+  Droplets,
+  Flame,
+  FunctionSquare,
+  Globe,
+  History,
+  Image,
+  Layers,
+  LayoutGrid,
+  ListOrdered,
+  Palette,
+  Percent,
+  Plug,
+  Rocket,
+  Search,
+  Sparkles,
+  Split,
+  Vote,
+  Wallet,
+  Workflow,
+  Zap,
+} from 'lucide-react'
+
+import type { LucideIcon } from 'lucide-react'
+
+const ICONS: Record<string, LucideIcon> = {
+  'market-data:candles': ChartCandlestick,
+  'market-data:ticker': Activity,
+  'market-data:ticker-snapshot': Layers,
+  'market-data:orderbook': BookOpen,
+  'market-data:trades': ListOrdered,
+  'market-data:history': History,
+  'market-data:events': Vote,
+  'market-data:nft': Image,
+  'market-data:pool-stats': Droplets,
+  'market-data:launchpad': Rocket,
+  'market-data:session': Building2,
+  'market-data:funding': Percent,
+  'market-data:liquidations': Flame,
+  'market-data:bridge': Split,
+  'market-data:discovery': Compass,
+  'market-data:discovery:search': Search,
+  'market-data:symbol-logo': Coins,
+  'ai:inference': Sparkles,
+  'ai:web-search': Globe,
+  'trading:orders': ArrowLeftRight,
+  'trading:balances': Wallet,
+  'trading:positions': CalendarClock,
+  'trading:bridge': Split,
+  'rpc:solana': Zap,
+  'workflow:step-types': Workflow,
+  'notification:channel': Bell,
+  'theme:override': Palette,
+  'chart:indicator': FunctionSquare,
+  'workspace-store:catalog': LayoutGrid,
+}
+
+export function capabilityIcon(id: string): LucideIcon {
+  return ICONS[id] ?? Plug
+}

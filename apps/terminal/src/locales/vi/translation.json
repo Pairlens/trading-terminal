@@ -823,7 +823,6 @@
       "dark": "Tối",
       "system": "Tự động",
       "paletteTitle": "Bảng màu",
-      "defaultTheme": "Mặc định",
       "label": "Giao diện"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "Hệ thống",
       "theme": "Giao diện",
       "themeDescription": "Chọn một giao diện màu cho terminal.",
-      "defaultTheme": "Mặc định",
       "recentTickers": "Băng chạy mã gần đây",
       "recentTickersDescription": "Hiển thị các cặp xem gần đây với giá trực tiếp trong băng chạy phía trên tiêu đề cặp.",
       "haptics": "Phản hồi rung",
@@ -2330,8 +2328,7 @@
     "reconnect": "Kết nối lại"
   },
   "configField": {
-    "selectLabel": "Chọn {{label}}",
-    "enterSecret": "Nhập giá trị bí mật"
+    "selectLabel": "Chọn {{label}}"
   },
   "connection": {
     "live": "Trực tiếp",
@@ -4368,7 +4365,9 @@
       "badge": "Cần xem xét",
       "button": "Xem xét quyền truy cập",
       "approvedToast": "Đã cho phép truy cập. Khởi động lại để áp dụng."
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "Plugin",

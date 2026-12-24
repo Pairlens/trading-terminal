@@ -875,7 +875,6 @@
       "dark": "Ciemny",
       "system": "Automatyczny",
       "paletteTitle": "Paleta",
-      "defaultTheme": "Domyślny",
       "label": "Motyw"
     },
     "legal": {
@@ -1716,7 +1715,6 @@
       "system": "Systemowy",
       "theme": "Motyw",
       "themeDescription": "Wybierz motyw kolorystyczny interfejsu terminala.",
-      "defaultTheme": "Domyślny",
       "recentTickers": "Pasek ostatnich tickerów",
       "recentTickersDescription": "Pokaż ostatnio przeglądane pary z cenami na żywo w pasku nad nagłówkiem pary.",
       "haptics": "Wibracje dotykowe",
@@ -2404,8 +2402,7 @@
     "reconnect": "Połącz ponownie"
   },
   "configField": {
-    "selectLabel": "Wybierz {{label}}",
-    "enterSecret": "Wprowadź wartość tajną"
+    "selectLabel": "Wybierz {{label}}"
   },
   "connection": {
     "live": "Na żywo",
@@ -4466,7 +4463,9 @@
       "badge": "Wymaga przeglądu",
       "button": "Przejrzyj dostęp",
       "approvedToast": "Dostęp przyznany. Uruchom ponownie, aby go zastosować."
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "Wtyczka",

@@ -504,7 +504,7 @@ export function OnboardingSpotlight() {
         label: t('onboarding.summary.labels.palette'),
         value:
           themes.find((theme) => theme.id === activeThemeId)?.name ??
-          t('onboarding.themeStep.defaultTheme'),
+          'Pairlens',
       },
       {
         label: t('onboarding.summary.labels.analytics'),

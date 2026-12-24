@@ -118,6 +118,7 @@ import {
 import { useMarketData } from '@/lib/market-data-provider'
 import { useRegistrySettings } from '@/components/plugins/use-registry-settings'
 import { useThemePluginContext } from '@/hooks/use-theme-plugin'
+import { HOUSE_THEME_COLORS } from '@/lib/theme/house-theme'
 import { useLanguage } from '@/hooks/use-language'
 import {
   PERFORMANCE_MODES,
@@ -701,11 +702,6 @@ export function ConnectionSection() {
 
 // ── Appearance Section ──────────────────────────────────────────────
 
-const DEFAULT_PREVIEW_COLORS = {
-  light: ['#2e2c27', '#e8e4d9', '#9a9589', '#6b6558', '#faf8f5'],
-  dark: ['#e8e4d9', '#1a1a1a', '#9a9589', '#4a4840', '#2e2c27'],
-}
-
 // Icons stay UI-local; the value + label list is shared with the desktop menu
 // via COLOR_MODES so both layers render the same choices.
 const COLOR_MODE_ICONS: Record<ColorMode, typeof Sun> = {
@@ -762,12 +758,10 @@ export function AppearanceSection() {
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <ThemeCard
-            name={t('settings.appearance.defaultTheme')}
+            name="Pairlens"
             author="Pairlens"
             previewColors={
-              isDark
-                ? DEFAULT_PREVIEW_COLORS.dark
-                : DEFAULT_PREVIEW_COLORS.light
+              isDark ? HOUSE_THEME_COLORS.dark : HOUSE_THEME_COLORS.light
             }
             isSelected={activeThemeId === null}
             onSelect={() => selectTheme(null)}

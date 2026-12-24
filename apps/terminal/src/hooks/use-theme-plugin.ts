@@ -18,6 +18,7 @@ import type {
 import { usePairlens } from '@/lib/pairlens-provider'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { applyTheme } from '@/lib/theme/apply-theme'
+import { HOUSE_THEME_ID, themeToKeep } from '@/lib/theme/house-theme'
 
 // Re-exported so existing callers keep one import path. New code outside the
 // terminal shell should import `@/lib/theme/apply-theme` directly: reaching it
@@ -42,7 +43,9 @@ export type ActiveChartOverrides = {
 }
 
 export type UseThemePluginReturn = {
+  /** `null` is the look of Pairlens itself. */
   activeThemeId: string | null
+  /** The ones to choose from besides that look. */
   availableThemes: Array<ThemePluginInfo>
   activeChartOverrides: ActiveChartOverrides | null
   selectTheme: (id: string | null) => void
@@ -51,6 +54,8 @@ export type UseThemePluginReturn = {
    * is stored; `undefined` puts the kept one back, and so does keeping one.
    */
   tryTheme: (id: string | null | undefined) => void
+  /** The one being tried on, if any. */
+  triedThemeId: string | null | undefined
 }
 
 const defaultThemePluginValue: UseThemePluginReturn = {
@@ -59,6 +64,7 @@ const defaultThemePluginValue: UseThemePluginReturn = {
   activeChartOverrides: null,
   selectTheme: () => {},
   tryTheme: () => {},
+  triedThemeId: undefined,
 }
 
 export const ThemePluginContext = createContext<UseThemePluginReturn>(
@@ -71,11 +77,13 @@ export function useThemePluginContext() {
 
 export function useThemePlugin(): UseThemePluginReturn {
   const { pluginManager, pluginStateVersion } = usePairlens()
-  const [activeThemeId, setActiveThemeId] = usePersistedState<string | null>(
+  const [keptThemeId, setActiveThemeId] = usePersistedState<string | null>(
     'theme.activePluginId',
     null,
   )
-  const [tried, tryTheme] = useState<string | null | undefined>(undefined)
+  // A profile from before the two were one can still hold its id.
+  const activeThemeId = themeToKeep(keptThemeId)
+  const [tried, setTried] = useState<string | null | undefined>(undefined)
   const trying = tried !== undefined && tried !== activeThemeId
   const wornThemeId = trying ? tried : activeThemeId
   const [chartOverrides, setChartOverrides] =
@@ -84,8 +92,10 @@ export function useThemePlugin(): UseThemePluginReturn {
   const availableThemes = useMemo<Array<ThemePluginInfo>>(() => {
     const plugins = pluginManager.getActivePlugins()
     return plugins
-      .filter((p) =>
-        p.manifest.capabilities.some((c) => c.id === 'theme:override'),
+      .filter(
+        (p) =>
+          p.manifest.id !== HOUSE_THEME_ID &&
+          p.manifest.capabilities.some((c) => c.id === 'theme:override'),
       )
       .map((p) => ({
         id: p.manifest.id,
@@ -168,10 +178,15 @@ export function useThemePlugin(): UseThemePluginReturn {
 
   const selectTheme = useCallback(
     (id: string | null) => {
-      setActiveThemeId(id)
-      tryTheme(undefined)
+      setActiveThemeId(themeToKeep(id))
+      setTried(undefined)
     },
     [setActiveThemeId],
+  )
+  const tryTheme = useCallback(
+    (id: string | null | undefined) =>
+      setTried(id === undefined ? undefined : themeToKeep(id)),
+    [],
   )
 
   return {
@@ -180,5 +195,6 @@ export function useThemePlugin(): UseThemePluginReturn {
     activeChartOverrides: chartOverrides,
     selectTheme,
     tryTheme,
+    triedThemeId: tried,
   }
 }

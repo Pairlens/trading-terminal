@@ -112,7 +112,6 @@
       "dark": "Dark",
       "system": "Auto",
       "paletteTitle": "Palette",
-      "defaultTheme": "Default",
       "label": "Theme"
     },
     "legal": {
@@ -394,7 +393,9 @@
     "done": "Done",
     "sessionExpiredTitle": "Your session expired",
     "sessionExpiredBody": "Please sign in again.",
-    "close": "Close"
+    "close": "Close",
+    "showSecret": "Show it",
+    "hideSecret": "Hide it"
   },
   "legal": {
     "terms": "Terms & Conditions",
@@ -631,7 +632,6 @@
       "system": "System",
       "theme": "Theme",
       "themeDescription": "Select a color theme for the terminal interface.",
-      "defaultTheme": "Default",
       "recentTickers": "Recent tickers marquee",
       "recentTickersDescription": "Show recently viewed pairs with live prices in a marquee above the pair header.",
       "haptics": "Haptic feedback",
@@ -1261,8 +1261,7 @@
     "reconnect": "Reconnect"
   },
   "configField": {
-    "selectLabel": "Select {{label}}",
-    "enterSecret": "Enter secret value"
+    "selectLabel": "Select {{label}}"
   },
   "connection": {
     "live": "Live",
@@ -2929,7 +2928,7 @@
     "operationFailed": "Operation failed",
     "activatedWithConfig": "Activated with new configuration",
     "activationFailed": "Activation failed",
-    "desktopOnly": "Desktop Only",
+    "desktopOnly": "Desktop only",
     "browserOnly": "Browser Only",
     "platformIncompatible": "This plugin is {{badge}} and cannot be activated here.",
     "showMore": "Show all",
@@ -3189,7 +3188,7 @@
       },
       "pairlens": {
         "title": "Pairlens",
-        "description": "The signature Pairlens theme: crisp black & white with rainbow prism accents"
+        "description": "The look of Pairlens itself: graphite in dark, paper in light, iris for what you press"
       },
       "zen-trading": {
         "title": "Zen Trading",
@@ -3514,6 +3513,97 @@
       "badge": "Needs review",
       "button": "Review access",
       "approvedToast": "Access allowed. Restart to apply it."
+    },
+    "line": {
+      "account": "Your {{name}} account",
+      "chatgpt": "The ChatGPT plan you already have",
+      "groq": "Very fast answers",
+      "openrouter": "One key, hundreds of models",
+      "local": "Runs on this device",
+      "bridge": "Moves tokens between chains",
+      "bestPrice": "Best price across {{chain}}",
+      "webSearch": "Web search for research",
+      "stocks": "US stocks and ETFs",
+      "perps": "Perpetual futures, long and short",
+      "predictions": "Trade the odds of real events",
+      "venue": "Market data and trading"
+    },
+    "shelf": {
+      "ai": "The assistant runs on an account you already have",
+      "themes": "One preview, {{total}} palettes. Point at one to see it, press it and the whole terminal wears it.",
+      "community": "Community",
+      "communityLine": "Made by outside developers. Always runs inside the plugin sandbox.",
+      "yours": "Your own",
+      "yoursLine": "Plugins you brought in yourself, from a file or an address.",
+      "other": "More"
+    },
+    "all": "All",
+    "showAllOf": "Show all {{total}}",
+    "wall": {
+      "now": "How your terminal looks now",
+      "would": "How it would look in {{name}}",
+      "goBack": "Go back"
+    },
+    "off": "Off",
+    "updatedBadge": "Updated",
+    "newBadge": "New",
+    "backToTheStore": "Back to the store",
+    "back": "Back",
+    "page": {
+      "connect": "Connect {{name}}",
+      "settings": "Settings",
+      "installName": "Install {{name}}",
+      "getKey": "Get a key at {{name}}",
+      "panels": "Panels it adds",
+      "reaches": "What it can reach",
+      "wearing": "You are wearing it",
+      "desktopNote": "This one only works in the desktop app: its servers refuse requests from a browser.",
+      "account": "Connect an account",
+      "ready": "It is on, and it needs nothing else from you.",
+      "offNote": "It is off. Its panels and its data stay out of the terminal until you turn it on.",
+      "installNote": "It installs in a moment, and you can remove it whenever you want.",
+      "asks": "What it asks for",
+      "does": "What it does",
+      "tryNote": "It dresses the whole terminal, charts included. You can change back at any time.",
+      "isOn": "On your terminal",
+      "isOff": "Turned off",
+      "alwaysOn": "Always on. The terminal has no panels without it.",
+      "keysHere": "Your keys are stored only on this device.",
+      "manageAi": "Change its key or its model",
+      "readyVenue": "Its prices need no account. To trade here, connect yours.",
+      "readyWallet": "Its prices need no account. To trade here, connect a wallet.",
+      "needsAccount": "Its prices and its orders both come through an account of yours. Your keys are stored only on this device.",
+      "connected": "Your account is connected.",
+      "wallet": "Connect a wallet",
+      "accounts": "See your accounts"
+    },
+    "free": "Free",
+    "installedGroup": {
+      "runs": "Runs the terminal",
+      "runsLine": "Leave these on: almost nothing works without them.",
+      "trade": "What you can trade",
+      "tradeLine": "Switch off a whole row and that market leaves the terminal: its panels, its workspaces and its page in Discovery.",
+      "looks": "AI and looks",
+      "yours": "Added by you",
+      "yoursLine": "From a file, from an address or from other developers in the store.",
+      "files": "Files and addresses",
+      "store": "From the store"
+    },
+    "onOf": "{{on}} of {{total}} on",
+    "needsAKey": "needs a key",
+    "needsALook": "asks for more access",
+    "newVersion": "new version",
+    "alwaysOn": "Always on",
+    "themesWorn": "{{total}}, you are wearing {{name}}",
+    "tryThem": "Try them",
+    "configure": "Configure",
+    "dropHere": "Drop it to install it",
+    "updateTo": "Update to {{version}}",
+    "about": {
+      "builtIn": "Built in, version {{version}}",
+      "registry": "From the store, version {{version}}",
+      "url": "From an address, version {{version}}",
+      "local": "From your plugins folder, version {{version}}"
     }
   },
   "remotePanel": {
@@ -5854,71 +5944,71 @@
     "market-data": {
       "pool-stats": {
         "label": "Pool Stats",
-        "description": "AMM pool state, its swaps, and a chain's ranked pools"
+        "description": "Pools, swaps and rankings"
       },
       "candles": {
         "label": "Candles",
-        "description": "Live OHLCV candle streams for charts and signals"
+        "description": "Charts and signals"
       },
       "ticker": {
         "label": "Ticker",
-        "description": "Real-time last price and 24h change streams"
+        "description": "Last price and 24h change"
       },
       "ticker-snapshot": {
         "label": "Ticker Snapshot",
-        "description": "Bulk one-shot ticker quotes via REST, without opening streams"
+        "description": "Many prices in one go"
       },
       "orderbook": {
         "label": "Order Book",
-        "description": "Live order book depth streams"
+        "description": "Live bids and asks"
       },
       "history": {
         "label": "History",
-        "description": "Historical candle backfill for charts"
+        "description": "Older candles for charts"
       },
       "discovery": {
         "label": "Discovery",
-        "description": "Browse available trading instruments",
+        "description": "Which instruments exist",
         "search": {
           "label": "Search",
-          "description": "Search instruments by name or symbol"
+          "description": "Finding them by name"
         }
       },
       "symbol-logo": {
         "label": "Symbol Logo",
-        "description": "Logo/icon images for trading symbols"
+        "description": "Logos of coins and stocks"
       },
       "trades": {
         "label": "Trades",
-        "description": "Live time-and-sales trade tape streams"
+        "description": "Every trade as it happens"
       },
       "events": {
         "label": "Events",
-        "description": "Browse prediction-market events and their outcomes"
+        "description": "Prediction events and their outcomes"
       },
       "session": {
         "label": "Session Calendar",
-        "description": "Trading-day clock and calendar, including holidays and half days"
+        "description": "When the stock market is open"
       },
       "funding": {
         "label": "Funding",
-        "description": "Perpetual funding rates, mark and index prices, and open interest"
+        "description": "Funding rates and open interest"
       },
       "liquidations": {
         "label": "Liquidations",
-        "description": "Aggregated liquidation history for perpetual futures pairs"
+        "description": "Where positions were force-closed"
       },
       "bridge": {
         "label": "Bridge Quotes",
-        "description": "Cross-chain route quotes and transfer status tracking"
+        "description": "What moving tokens between chains costs"
       },
       "nft": {
         "label": "NFT Markets",
-        "description": "Collection rankings, floor prices, listings, offers and the sales tape"
+        "description": "Floors, listings and offers"
       },
       "launchpad": {
         "label": "Launchpad Tokens",
-        "description": "Newly minted tokens, bonding-curve progress, graduations and large-cap memecoins"
+        "description": "New tokens and how close they are to graduating"
       }
     },
     "domains": {
@@ -5934,65 +6024,65 @@
     "ai": {
       "inference": {
         "label": "Inference",
-        "description": "LLM inference for the AI assistant"
+        "description": "Answers in the assistant"
       },
       "web-search": {
         "label": "Web Search",
-        "description": "Web search grounding for AI research reports"
+        "description": "Looking things up on the web"
       }
     },
     "trading": {
       "orders": {
         "label": "Orders",
-        "description": "Place and manage orders on the connected venue"
+        "description": "Buying, selling and canceling"
       },
       "balances": {
         "label": "Balances",
-        "description": "Fetch account asset balances from the connected exchange"
+        "description": "What your account holds"
       },
       "positions": {
         "label": "Positions",
-        "description": "Read open positions and settlements from the connected venue"
+        "description": "What you have open"
       },
       "bridge": {
         "label": "Bridge Execution",
-        "description": "Executes cross-chain transfers with the connected wallet"
+        "description": "Moving tokens between chains with your wallet"
       }
     },
     "rpc": {
       "solana": {
         "label": "Solana RPC",
-        "description": "JSON-RPC access to the Solana network for reads and sends"
+        "description": "Reading and sending on Solana"
       }
     },
     "workflow": {
       "step-types": {
         "label": "Workflow Steps",
-        "description": "Custom step types for automation workflows"
+        "description": "Steps for your workflows"
       }
     },
     "notification": {
       "channel": {
         "label": "Notification Channels",
-        "description": "Delivery channels for alerts and notifications"
+        "description": "Where alerts are sent"
       }
     },
     "theme": {
       "override": {
         "label": "Theme",
-        "description": "Custom terminal theme and styling overrides"
+        "description": "How the terminal looks"
       }
     },
     "chart": {
       "indicator": {
         "label": "Custom Indicators",
-        "description": "Script-defined chart indicators run in the local Python runtime"
+        "description": "Indicators for the chart"
       }
     },
     "workspace-store": {
       "catalog": {
         "label": "Store Catalog",
-        "description": "Provide a browsable catalog of workspace templates"
+        "description": "Workspaces to browse in the store"
       }
     }
   },
@@ -7545,9 +7635,9 @@
     "subscriptionHintDesktop": "Can I use my Claude or Grok subscription?",
     "freeTier": "Free tier",
     "storage": {
-      "keychain": "Stored in this computer's keychain and sent only to {{provider}}. Pairlens never receives it.",
-      "vault": "Stored encrypted in your vault on this device and sent only to {{provider}}. Pairlens never receives it.",
-      "device": "Saved in this browser without encryption and sent only to {{provider}}. Pairlens never receives it.",
+      "keychain": "Stored in this computer's keychain and sent only to {{provider}}. Pairlens servers never receive it.",
+      "vault": "Stored encrypted in your vault on this device and sent only to {{provider}}. Pairlens servers never receive it.",
+      "device": "Saved in this browser without encryption and sent only to {{provider}}. Pairlens servers never receive it.",
       "local": "Saved on this device. Requests go only to the address above.",
       "protect": "Protect it with a vault"
     },

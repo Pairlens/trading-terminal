@@ -38,6 +38,33 @@ export function pluginIconSrc(id: string, icon?: string): string | undefined {
   return BUNDLED_POSTERS[id] ?? icon
 }
 
+/**
+ * The logos that do not fill a square. `fill` is what goes behind one: the
+ * colour of its own circle, so the circle becomes the tile. `bare` is a shape
+ * with nothing around it, which gets a ground it reads on and room to breathe.
+ */
+export const MARK_GROUNDS: Record<string, { fill: string; bare?: boolean }> = {
+  '/posters/alpaca-market-connector.png': { fill: '#fcd700' },
+  '/posters/arbitrum-dex-connector.png': { fill: '#2c374b' },
+  '/posters/base-dex-connector.png': { fill: '#0052ff' },
+  '/posters/bsc-dex-connector.png': { fill: '#0b0e11' },
+  '/posters/coinglass-liquidations.png': { fill: '#000000' },
+  '/posters/groq-inference.png': { fill: '#f43e01' },
+  '/posters/jupiter-dex-connector.png': { fill: '#141726' },
+  '/posters/kraken-market-connector.png': { fill: '#7132f5' },
+  '/posters/opensea-nft-connector.png': { fill: '#0086ff' },
+  '/posters/polygon-dex-connector.png': { fill: '#6100ff' },
+  '/posters/tavily-search.png': { fill: '#1f1e1e' },
+  '/posters/xai-inference.png': { fill: '#050505' },
+  '/posters/binance-market-connector.png': { fill: '#1e2026', bare: true },
+  '/posters/bitvavo-market-connector.png': { fill: '#ffffff', bare: true },
+  '/posters/coinbase-market-connector.png': { fill: '#ffffff', bare: true },
+  '/posters/cryptocom-market-connector.png': { fill: '#ffffff' },
+  '/posters/ethereum-dex-connector.png': { fill: '#ffffff', bare: true },
+  '/posters/gemini-inference.png': { fill: '#ffffff', bare: true },
+  '/posters/mexc-market-connector.png': { fill: '#ffffff', bare: true },
+}
+
 export type PluginBrand = {
   /** 2–3 letter monogram shown on the poster tile. */
   mono: string

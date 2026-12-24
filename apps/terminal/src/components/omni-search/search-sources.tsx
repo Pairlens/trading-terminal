@@ -8,7 +8,7 @@ import { useCallback, useState } from 'react'
 
 import { cn } from '@pairlens/ui'
 
-import { PluginIcon } from '@/components/plugins/plugin-icon'
+import { PluginMark } from '@/components/plugins/plugin-mark'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { CLOUD_SOURCE } from '@/hooks/use-instrument-search'
 import { DEX_CHAINS } from '@/lib/dex/chain-catalog'
@@ -40,10 +40,9 @@ export function SourceLogo({
   const [failed, setFailed] = useState(false)
   if (id === CLOUD_SOURCE) {
     return (
-      <PluginIcon
+      <PluginMark
         id="pairlens-intelligence"
-        name=""
-        className={cn('size-5 rounded-full object-cover', className)}
+        className={cn('size-5 rounded-full', className)}
       />
     )
   }

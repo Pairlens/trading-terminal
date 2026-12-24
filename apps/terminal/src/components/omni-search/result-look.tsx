@@ -50,14 +50,14 @@ import type { InstrumentClass } from '@pairlens/shared/market-ref'
 
 import type { AskResult, OmniSearchResult } from './omni-search-types'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
-import type { ThemePreviewColors } from '@/components/plugins/plugin-icon'
+import type { ThemePreviewColors } from '@/components/plugins/plugin-mark'
 import { AssistantMark } from '@/components/assistant-dock/assistant-mark'
 import {
   PairAvatar,
   PredictionAvatar,
 } from '@/components/pair-picker/pair-avatar'
 import { predictionQuestionOf } from '@/components/pair-picker/pair-picker-data'
-import { PluginIcon } from '@/components/plugins/plugin-icon'
+import { PluginMark } from '@/components/plugins/plugin-mark'
 import { getWorkspaceIcon } from '@/components/workspace/workspace-icons'
 import { entryToInstrumentRef } from '@/lib/market-ref/entry'
 import { getPaneIcon } from '@/lib/layout/pane-icons'
@@ -293,11 +293,10 @@ export function ResultFace({
       )
     case 'plugin':
       return (
-        <PluginIcon
+        <PluginMark
           id={result.id}
-          name=""
           themeColors={result.themeColors}
-          className={cn(box, 'shrink-0 [&>svg]:size-3/5')}
+          className={box}
         />
       )
     case 'ask':

@@ -36,6 +36,7 @@ import { useKeybindingLabels } from '@/hooks/use-keybindings'
 import { useMarketInstruments } from '@/hooks/use-market-instruments'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useThemePluginContext } from '@/hooks/use-theme-plugin'
+import { HOUSE_THEME_COLORS } from '@/lib/theme/house-theme'
 import { usePaneRegistry } from '@/lib/layout/pane-registry'
 import { usePairlens } from '@/lib/pairlens-provider'
 import { toggleFullscreen } from '@/lib/fullscreen'
@@ -835,7 +836,7 @@ export function useOmniSearchResults(
           id: 'theme-reset',
           label: t('search.actions.switchTheme', { name: 'Pairlens' }),
           icon: 'Palette',
-          theme: { id: null, name: 'Pairlens' },
+          theme: { id: null, name: 'Pairlens', colors: HOUSE_THEME_COLORS },
           keywords: ['theme', 'default', 'reset', 'original'],
           execute: () => selectTheme(null),
         })

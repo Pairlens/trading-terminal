@@ -24,10 +24,15 @@ import {
 } from '@pairlens/ui/components/ui/alert-dialog'
 import type { ReactNode } from 'react'
 
+import type { ThemePreviewColors } from './plugin-mark'
 import type { PluginPermissions } from '@/lib/plugins/plugin-ledger'
 
 export type InstallConsentTarget = {
+  id: string
   name: string
+  icon?: string
+  themeColors?: ThemePreviewColors
+  sourceUrl?: string
   author?: string
   /** Set for community plugins: the GitHub namespace that submitted it. */
   githubUser?: string

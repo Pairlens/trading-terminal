@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import type { AssetClass } from '@pairlens/market-engine'
 import type { IndicatorType } from '@pairlens/fast-financial-charts/types'
-import type { ThemePreviewColors } from '@/components/plugins/plugin-icon'
+import type { ThemePreviewColors } from '@/components/plugins/plugin-mark'
 import type { TerminalLayout } from '@/lib/layout/types'
 import type { PairEntry } from '@/components/pair-picker/pair-picker-data'
 

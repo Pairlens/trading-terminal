@@ -34,7 +34,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import type { AiSwitcher } from './use-ai-switcher'
 import type { AiChoice } from '@/lib/ai/ai-choice'
 import type { ModelRow } from '@/lib/ai/model-rows'
-import { PluginBrandTile } from '@/components/plugins/plugin-icon'
+import { PluginMark } from '@/components/plugins/plugin-mark'
 import { boxIn } from '@/lib/motion/question-flight'
 import { prefersReducedMotion } from '@/lib/motion/reduced-motion'
 import { aiChoiceOf, pickAiChoice } from '@/lib/ai/ai-choice'
@@ -508,13 +508,7 @@ export function AiLogo({
 }) {
   return (
     <span className="ai-logo" aria-hidden>
-      <PluginBrandTile
-        id={id}
-        name={name}
-        src={icon}
-        size={size}
-        iconSize={size}
-      />
+      <PluginMark id={id} name={name} icon={icon} size={size} />
     </span>
   )
 }

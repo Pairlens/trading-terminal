@@ -70,7 +70,7 @@ import type { AiProviderRow } from './use-ai-connect'
 import type { AiSetupTarget } from '@/stores/ai-setup-store'
 import type { ByokCapability } from '@/lib/plugins/byok-providers'
 import { ABOUT, toast } from '@/lib/messages'
-import { PluginBrandTile } from '@/components/plugins/plugin-icon'
+import { PluginMark } from '@/components/plugins/plugin-mark'
 import { ConfigFieldInput } from '@/components/config-field-input'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
@@ -216,16 +216,7 @@ function IconMark({ children }: { children: ReactNode }) {
 }
 
 function ProviderMark({ manifest }: { manifest: PluginManifest }) {
-  return (
-    <PluginBrandTile
-      id={manifest.id}
-      name={manifest.name}
-      src={manifest.icon}
-      size={36}
-      iconSize={20}
-      className="rounded-lg"
-    />
-  )
+  return <PluginMark id={manifest.id} icon={manifest.icon} size={36} />
 }
 
 export function AiConnectDialog({
@@ -679,16 +670,7 @@ export function AiConnectDialog({
                 {openRouterInstalled && (
                   <ChoiceRow
                     testId="ai-connect-openrouter"
-                    mark={
-                      <PluginBrandTile
-                        id={OPENROUTER_PLUGIN_ID}
-                        name="OpenRouter"
-                        src="/posters/openrouter-inference.png"
-                        size={36}
-                        iconSize={20}
-                        className="rounded-lg"
-                      />
-                    }
+                    mark={<PluginMark id={OPENROUTER_PLUGIN_ID} size={36} />}
                     title={t('aiConnect.openrouter.title')}
                     description={t('aiConnect.openrouter.description')}
                     onClick={() => {
@@ -742,13 +724,10 @@ export function AiConnectDialog({
                         key={row.manifest.id}
                         className="flex items-center gap-2.5 rounded-lg border p-2"
                       >
-                        <PluginBrandTile
+                        <PluginMark
                           id={row.manifest.id}
-                          name={row.manifest.name}
-                          src={row.manifest.icon}
+                          icon={row.manifest.icon}
                           size={28}
-                          iconSize={16}
-                          className="rounded-md"
                         />
                         <span className="min-w-0 flex-1 truncate text-sm">
                           {aiName(row.manifest)}

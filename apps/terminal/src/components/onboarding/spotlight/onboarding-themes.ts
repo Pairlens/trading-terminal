@@ -16,98 +16,24 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type {
-  PluginInstance,
-  PluginManifest,
-} from '@pairlens/plugin-system/types'
-import type * as themeExports from '@pairlens/plugins/themes'
-import type { ThemeDefinition } from '@pairlens/plugins/themes'
+import type { BundledTheme } from '@/lib/theme/bundled-themes'
 import { applyTheme } from '@/lib/theme/apply-theme'
+import { loadBundledThemes } from '@/lib/theme/bundled-themes'
+import { HOUSE_THEME_ID, themeToKeep } from '@/lib/theme/house-theme'
 import { STORAGE_PREFIX } from '@/hooks/use-persisted-state'
 import { emitWrite } from '@/lib/sync/sync-channel'
 
 /** The same persisted key `useThemePlugin` uses (via usePersistedState). */
 const ACTIVE_THEME_KEY = 'theme.activePluginId'
 
-export type OnboardingThemeOption = {
-  id: string
-  name: string
-  swatches: { light: Array<string>; dark: Array<string> }
-  definition: ThemeDefinition
-}
-
-type ThemesModule = typeof themeExports
-type ThemeFactory = (manifest: PluginManifest) => PluginInstance
-
-/**
- * The bundled `theme:override` plugins, mirroring BOOTSTRAP_THEME_PLUGINS.
- * Listed here rather than imported from the bootstrap bundle because that
- * module pulls in every market connector — far too much for a first-run
- * page that only needs eighteen maps of CSS variables.
- */
-function bundledEntries(
-  m: ThemesModule,
-): Array<[PluginManifest, ThemeFactory]> {
-  return [
-    [m.pairlensThemeManifest, m.createPairlensThemePlugin],
-    [m.zenTradingManifest, m.createZenTradingPlugin],
-    [m.cyberpunkNeonManifest, m.createCyberpunkNeonPlugin],
-    [m.earthTonesManifest, m.createEarthTonesPlugin],
-    [m.terminalClassicManifest, m.createTerminalClassicPlugin],
-    [m.cryptoGoldManifest, m.createCryptoGoldPlugin],
-    [m.arcticBlueManifest, m.createArcticBluePlugin],
-    [m.infraredManifest, m.createInfraredPlugin],
-    [m.emeraldMatrixManifest, m.createEmeraldMatrixPlugin],
-    [m.royalVioletManifest, m.createRoyalVioletPlugin],
-    [m.midnightEmberManifest, m.createMidnightEmberPlugin],
-    [m.sakuraBloomManifest, m.createSakuraBloomPlugin],
-    [m.electricLimeManifest, m.createElectricLimePlugin],
-    [m.burntOrangeManifest, m.createBurntOrangePlugin],
-    [m.nightCityManifest, m.createNightCityPlugin],
-    [m.eyeComfortManifest, m.createEyeComfortPlugin],
-    [m.highContrastManifest, m.createHighContrastPlugin],
-    [m.boomergManifest, m.createBoomergPlugin],
-  ]
-}
-
-/** Theme plugins ignore the context; they resolve to a static definition. */
-const EXECUTE_CONTEXT = {
-  pair: '',
-  market: '',
-  timeframe: '',
-  mode: 'paper',
-  country: '',
-} as const
-
-async function loadBundledThemes(): Promise<Array<OnboardingThemeOption>> {
-  const themes = await import('@pairlens/plugins/themes')
-  const out: Array<OnboardingThemeOption> = []
-  for (const [manifest, factory] of bundledEntries(themes)) {
-    try {
-      const definition = (await factory(manifest).execute({
-        capability: 'theme:override',
-        params: {},
-        context: EXECUTE_CONTEXT,
-      })) as ThemeDefinition
-      out.push({
-        id: manifest.id,
-        name: manifest.name,
-        swatches: manifest.theme?.previewColors ?? { light: [], dark: [] },
-        definition,
-      })
-    } catch {
-      // A theme that fails to resolve simply isn't offered.
-    }
-  }
-  return out
-}
+export type OnboardingThemeOption = BundledTheme
 
 function readActiveThemeId(): string | null {
   try {
     const raw = localStorage.getItem(`${STORAGE_PREFIX}${ACTIVE_THEME_KEY}`)
     if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
-    return typeof parsed === 'string' ? parsed : null
+    return typeof parsed === 'string' ? themeToKeep(parsed) : null
   } catch {
     return null
   }
@@ -151,7 +77,9 @@ export function useOnboardingThemes(enabled: boolean): OnboardingThemesState {
     let cancelled = false
     void loadBundledThemes()
       .then((list) => {
-        if (!cancelled) setThemes(list)
+        // The picker's first chip is the look of Pairlens itself.
+        const others = list.filter((theme) => theme.id !== HOUSE_THEME_ID)
+        if (!cancelled) setThemes(others)
       })
       .catch(() => {
         requested.current = false

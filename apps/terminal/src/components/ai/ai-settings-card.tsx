@@ -26,7 +26,7 @@ import { openChatGptUsage, useChatGptAccount } from './use-chatgpt'
 import { useAiProviders } from './use-ai-connect'
 import { useAiChoice } from './use-ai-choice'
 import { useAiName } from './use-ai-name'
-import { PluginBrandTile } from '@/components/plugins/plugin-icon'
+import { PluginMark } from '@/components/plugins/plugin-mark'
 import { VaultEnrollmentDialog } from '@/components/security/vault-enrollment-dialog'
 import { track } from '@/lib/analytics-events'
 import { CHATGPT_PLUGIN_ID } from '@/lib/ai/provider-catalog'
@@ -66,13 +66,7 @@ export function AiSettingsCard() {
 
       {active ? (
         <div className="mt-4 flex items-center gap-3">
-          <PluginBrandTile
-            id={active.id}
-            name={active.name}
-            src={active.icon}
-            size={32}
-            iconSize={20}
-          />
+          <PluginMark id={active.id} icon={active.icon} size={32} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium">{aiName(active)}</div>
             <div className="text-muted-foreground truncate text-xs">

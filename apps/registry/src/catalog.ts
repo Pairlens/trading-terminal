@@ -112,7 +112,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     manifest: pairlensCoreManifest,
     category: 'platform',
     tagline:
-      'Core trading terminal — charts, order books, trade entry, and market discovery',
+      'The core of the terminal: charts, order books, trade entry, and market discovery',
     longDescription:
       'The structural backbone of the Pairlens terminal. Provides all core UI panels including candlestick charts, order books, market depth, trade entry, positions, risk guardrails, markets browser, watchlists, and a web pane. Also includes a hardcoded catalog of popular crypto trading pairs for offline browsing.',
     featured: true,
@@ -120,7 +120,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
       'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0',
     featuredTitle: 'The complete trading terminal',
     featuredText:
-      'Charts, order books, trade entry, risk guardrails, and market discovery — everything you need for spot trading in one plugin.',
+      'Charts, order books, trade entry, risk guardrails, and market discovery. Everything you need to trade, in one plugin.',
     bundled: true,
   },
   {
@@ -212,7 +212,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     manifest: binanceMarketConnectorManifest,
     category: 'exchange',
     tagline:
-      "Market data and spot trading via Binance — the world's largest exchange",
+      "Market data and spot trading via Binance, the world's largest exchange",
     longDescription:
       'Stream live candles, order books, and ticker data directly from Binance. Place and manage spot orders with full trading support. Automatically routes to Binance US for US-based users. Paper trading supported via Binance testnet.',
     bundled: true,
@@ -229,7 +229,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     manifest: bitvavoMarketConnectorManifest,
     category: 'exchange',
     tagline:
-      'Market data and spot trading via Bitvavo — the EUR-focused EU exchange',
+      'Market data and spot trading via Bitvavo, the EU exchange built around the euro',
     longDescription:
       'Stream live candles, order books, and ticker data directly from Bitvavo, the Amsterdam-based, DNB-registered exchange with deep EUR liquidity. Place and manage spot orders with full trading support. Uses HMAC-SHA256 authentication. Not available in the US.',
     bundled: true,
@@ -319,11 +319,11 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'broker',
     tagline: 'US stocks and ETFs via the Alpaca broker API',
     longDescription:
-      'Trade US equities and ETFs through Alpaca with first-class paper trading. Streams real-time IEX market data over WebSocket and places market and limit orders via the commission-free Trading API. Requires a free Alpaca account — API keys stay on your device.',
+      'Trade US equities and ETFs through Alpaca with first-class paper trading. Streams real-time IEX market data over WebSocket and places market and limit orders via the commission-free Trading API. Requires a free Alpaca account. API keys stay on your device.',
     featured: true,
     featuredTitle: 'Trade US equities, commission-free',
     featuredText:
-      'US stocks and ETFs through Alpaca with first-class paper trading and real-time IEX market data. Requires a free Alpaca account — API keys stay on your device.',
+      'US stocks and ETFs through Alpaca with first-class paper trading and real-time IEX market data. Requires a free Alpaca account. API keys stay on your device.',
     bundled: true,
   },
   // --- Prediction markets ---
@@ -332,7 +332,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'predictions',
     tagline: 'Event browser and contract positions for prediction markets',
     longDescription:
-      "The surfaces that make an event contract findable and holdable: an Events panel that browses every connected prediction venue's board by category and question, and a Positions panel that shows the contracts you hold, what they cost, when they resolve and what they paid. Contributes panels only — the prices and the trading come from whichever prediction connector you have installed.",
+      "The surfaces that make an event contract findable and holdable: an Events panel that browses every connected prediction venue's board by category and question, and a Positions panel that shows the contracts you hold, what they cost, when they resolve and what they paid. It brings panels only: the prices and the trading come from whichever prediction connector you have installed.",
     bundled: true,
   },
   {
@@ -345,7 +345,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     featured: true,
     featuredTitle: 'Trade what happens next',
     featuredText:
-      'Regulated event contracts on rates, inflation, elections and weather — charted, booked and traded in the same terminal as your spot pairs.',
+      'Regulated event contracts on rates, inflation, elections and weather, charted, booked and traded in the same terminal as your spot pairs.',
     bundled: true,
   },
   {
@@ -353,7 +353,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'predictions',
     tagline: 'Event contracts on the Polymarket CLOB, settled in USDC',
     longDescription:
-      'The largest prediction market, wired straight into the terminal. Streams live outcome prices, order books and trades over WebSocket, and signs orders with your own Polygon wallet — no exchange account and no API keys. Positions and USDC collateral report alongside the rest of your portfolio. Not available for US persons to trade.',
+      'The largest prediction market, wired straight into the terminal. Streams live outcome prices, order books and trades over WebSocket, and signs orders with your own Polygon wallet. No exchange account and no API keys. Positions and USDC collateral report alongside the rest of your portfolio. Not available for US persons to trade.',
     bundled: true,
   },
   // --- Themes ---
@@ -426,7 +426,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Warm dark charcoal with glowing orange-amber accents',
     longDescription:
-      'Like a fireplace in a dark room — deep charcoal backgrounds with warm orange ember accents that glow without overwhelming. Amber up-candles and muted steel down-candles create a cozy, focused trading atmosphere.',
+      'Like a fireplace in a dark room: deep charcoal backgrounds with warm orange ember accents that glow without overwhelming. Amber up-candles and muted steel down-candles create a cozy, focused trading atmosphere.',
     bundled: true,
   },
   {

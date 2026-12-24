@@ -36,7 +36,7 @@ import {
 import type { PluginManifest } from '@pairlens/plugin-system'
 
 import type { ChatGptSignInReason } from '@/lib/ai/chatgpt-oauth'
-import { PluginBrandTile } from '@/components/plugins/plugin-icon'
+import { PluginMark } from '@/components/plugins/plugin-mark'
 import {
   cancelChatGptSignIn,
   useChatGptSignInState,
@@ -300,14 +300,7 @@ function ContinueWithChatGpt({ onClick }: { onClick: () => void }) {
       data-oai-siwc-button
       onClick={onClick}
     >
-      <PluginBrandTile
-        id="chatgpt-inference"
-        name="ChatGPT"
-        src="/posters/openai-inference.png"
-        size={18}
-        iconSize={14}
-        className="rounded-[4px]"
-      />
+      <PluginMark id="chatgpt-inference" size={18} />
       {t('aiConnect.chatgpt.title')}
     </Button>
   )

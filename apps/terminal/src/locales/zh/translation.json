@@ -823,7 +823,6 @@
       "dark": "深色",
       "system": "跟随系统",
       "paletteTitle": "配色",
-      "defaultTheme": "默认",
       "label": "主题"
     },
     "legal": {
@@ -1650,7 +1649,6 @@
       "system": "跟随系统",
       "theme": "主题",
       "themeDescription": "为终端界面选择一个配色主题。",
-      "defaultTheme": "默认",
       "recentTickers": "最近查看行情跑马灯",
       "recentTickersDescription": "在交易对标题上方以跑马灯形式显示最近查看的交易对及其实时价格。",
       "haptics": "触感反馈",
@@ -2330,8 +2328,7 @@
     "reconnect": "重新连接"
   },
   "configField": {
-    "selectLabel": "选择{{label}}",
-    "enterSecret": "输入密钥值"
+    "selectLabel": "选择{{label}}"
   },
   "connection": {
     "live": "实时",
@@ -4368,7 +4365,9 @@
       "badge": "需要审核",
       "button": "审核访问权限",
       "approvedToast": "已允许访问。重启以应用。"
-    }
+    },
+    "page": {},
+    "wall": {}
   },
   "remotePanel": {
     "badge": "插件",

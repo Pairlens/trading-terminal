@@ -65,3 +65,35 @@ export function useFittingRows(
 
   return [ref, rows]
 }
+
+/**
+ * How many columns of a `repeat(auto-fill, minmax(…, 1fr))` grid fit.
+ *
+ * For a shelf that shows two full rows and keeps the rest behind a button: the
+ * browser knows how many tiles make a row, and does not tell.
+ */
+export function useFittingColumns(
+  columnWidth: number,
+  gap: number,
+): [ref: (el: HTMLElement | null) => void, columns: number] {
+  const [columns, setColumns] = useState(1)
+  const observer = useRef<ResizeObserver | null>(null)
+
+  const ref = useCallback(
+    (el: HTMLElement | null) => {
+      observer.current?.disconnect()
+      observer.current = null
+      if (!el) return
+      const measure = () =>
+        setColumns(
+          Math.max(1, Math.floor((el.clientWidth + gap) / (columnWidth + gap))),
+        )
+      measure()
+      observer.current = new ResizeObserver(measure)
+      observer.current.observe(el)
+    },
+    [columnWidth, gap],
+  )
+
+  return [ref, columns]
+}
