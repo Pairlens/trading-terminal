@@ -58,7 +58,8 @@ describe('cellMinHeight', () => {
 })
 
 describe('fitCellMaxHeight', () => {
-  const cap = (...cells: Array<LayoutCell>) => fitCellMaxHeight(cells, 800, DEFS)
+  const cap = (...cells: Array<LayoutCell>) =>
+    fitCellMaxHeight(cells, 800, DEFS)
 
   test('reserves each flex cell its own minHeight plus the rules between', () => {
     // The spot default rail: venue ladder, book, then the ticket.
