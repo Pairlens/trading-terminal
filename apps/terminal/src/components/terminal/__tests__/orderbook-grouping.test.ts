@@ -23,6 +23,7 @@ import {
   MAX_PREDICTION_TICK,
   addCumulative,
   computeAutoTickIndex,
+  computeBookTickIndex,
   computePredictionTickOptions,
   computeTickOptions,
 } from '@/components/terminal/orderbook-pane'
@@ -81,6 +82,40 @@ describe('computeAutoTickIndex', () => {
     const options = [0.5, 1, 2]
     const levels = ladder(1, 0.5, 40)
     expect(computeAutoTickIndex(options, levels, ROWS)).toBe(0)
+  })
+})
+
+describe('computeBookTickIndex', () => {
+  const options = computeTickOptions(0.1, 49_000)
+  const bids = ladder(49_500, 4, 400)
+  const asks = (count: number, step: number): Array<OrderBookLevel> =>
+    Array.from({ length: count }, (_, i) => ({
+      price: 49_500.1 + i * step,
+      size: 1,
+    }))
+
+  it('does not coarsen the step because the pane is short', () => {
+    // Room for three rows a side is what a laptop leaves the default board.
+    const book = { bids, asks: asks(400, 4) }
+    const short = options[computeBookTickIndex(options, book, 3)]
+    expect(short).toBe(options[computeBookTickIndex(options, book, 10)])
+    expect(short).toBeLessThanOrEqual(1600 / 10)
+  })
+
+  it('fits the side that reaches less far', () => {
+    const book = { bids, asks: asks(400, 1) }
+    const step = options[computeBookTickIndex(options, book, 10)]
+    expect(step).toBeLessThanOrEqual(400 / 9)
+  })
+
+  it('leaves a side with only a handful of levels out of it', () => {
+    const wide = computeBookTickIndex(options, { bids, asks: asks(3, 1) }, 10)
+    expect(wide).toBe(computeBookTickIndex(options, { bids, asks: [] }, 10))
+    expect(options[wide]).toBeGreaterThan(0.1)
+  })
+
+  it('has nothing to fit in an empty book', () => {
+    expect(computeBookTickIndex(options, { bids: [], asks: [] }, 10)).toBe(0)
   })
 })
 

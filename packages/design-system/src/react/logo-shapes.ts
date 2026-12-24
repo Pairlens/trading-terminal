@@ -6,7 +6,7 @@
  * and bold, as shapes, so it needs no font.
  *
  * This is the drawing for small sizes, with a thick line and thick eyes. Above
- * 70px of glasses use the files in docs/assets/logo/, where the line is finer.
+ * 70px of glasses use the files in logo/ (this package), where the line is finer.
  */
 
 /** The outline of the glasses. */

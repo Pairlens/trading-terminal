@@ -540,7 +540,7 @@
     min-height: 0;
   }
   .home-cell .pds-tile-picture > .home-alert {
-    object-position: 62% 40%;
+    object-position: 0 100%;
   }
   .home-expand {
     position: absolute;

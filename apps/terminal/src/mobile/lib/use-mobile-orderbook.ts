@@ -5,7 +5,7 @@
  * show it: the Trade panel's strip and the full-screen order book.
  *
  * The maths is NOT reimplemented here. `computeTickOptions`,
- * `computeAutoTickIndex`, `groupLevels` and `addCumulative` are the desktop
+ * `computeBookTickIndex`, `groupLevels` and `addCumulative` are the desktop
  * pane's own pure helpers, exported for this hook — a second copy of the
  * grouping rules would drift the moment a venue's tick size changed. What the
  * hook adds is everything the pane keeps entangled with its markup: the
@@ -22,7 +22,7 @@ import type { OrderBookLevel } from '@/hooks/use-orderbook-stream'
 import type { BookMetric } from '@/hooks/use-orderbook-metric'
 import {
   addCumulative,
-  computeAutoTickIndex,
+  computeBookTickIndex,
   computePredictionTickOptions,
   computeTickOptions,
   groupLevels,
@@ -146,9 +146,9 @@ export function useMobileOrderbook(
   const [autoTickIndex, setAutoTickIndex] = useState(0)
   useEffect(() => {
     if (phase !== 'live') return
-    const bids = bookRef.current?.bids
-    if (!bids?.length || tickOptions.length === 0) return
-    setAutoTickIndex(computeAutoTickIndex(tickOptions, bids, rowsPerSide))
+    const current = bookRef.current
+    if (!current?.bids.length || tickOptions.length === 0) return
+    setAutoTickIndex(computeBookTickIndex(tickOptions, current, rowsPerSide))
   }, [phase, market, tickOptions, rowsPerSide])
 
   const isAuto = tickIndex === null

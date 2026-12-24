@@ -18,7 +18,7 @@
  * Purely presentational: no data, no chat state. The parent owns placement and
  * every string arrives translated.
  */
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { cn } from '@pairlens/ui'
@@ -137,6 +137,29 @@ export function AssistantChatWindow({
     if (frame && growthRef.current?.playState !== 'running')
       sizeRef.current = { width: frame.offsetWidth, height: frame.offsetHeight }
   })
+
+  // Whoever opens it wants to write, so the caret is already there (and Escape
+  // closes it again). Not on the first render: a window that was left open must
+  // not take the keyboard from the page it comes back on.
+  const wasOpenRef = useRef(open)
+  useEffect(() => {
+    const opened = open && !wasOpenRef.current
+    wasOpenRef.current = open
+    if (!opened) return
+    // It is `visibility: hidden` until its opening motion has started, and a
+    // hidden field refuses the caret: ask again on the next few frames.
+    let frameId = 0
+    let tries = 0
+    const take = () => {
+      const frame = frameRef.current
+      if (!frame || frame.contains(document.activeElement)) return
+      frame.querySelector('textarea')?.focus({ preventScroll: true })
+      tries += 1
+      if (tries < 6) frameId = requestAnimationFrame(take)
+    }
+    frameId = requestAnimationFrame(take)
+    return () => cancelAnimationFrame(frameId)
+  }, [open, frameRef])
 
   // Escape closes only when focus sits inside the window, and only when nothing
   // nested (a menu, the list) already handled the key. Everything else keeps
