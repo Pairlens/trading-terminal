@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
 
-import type { WalletChain } from '@pairlens/market-engine/adapter'
 import { assertListRead } from './assert-list-read'
+import type { WalletChain } from '@pairlens/market-engine/adapter'
 import { deleteCredential, getCredential, saveCredential } from '@/lib/keychain'
 import i18n from '@/lib/i18n'
 import { isVaultSealed } from '@/lib/security/vault/vault-errors'
