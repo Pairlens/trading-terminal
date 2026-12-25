@@ -1,0 +1,28 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// "What if mine is not there?", with the code for it and what that code does.
+import { Answer, CodeBlock, Ground } from '@pairlens/design-system'
+import { ScriptCode } from '../ScriptCode'
+import Mine from './Mine'
+import { OWN } from './yours'
+import type { OwnKind } from './yours'
+
+interface Props {
+  kind: OwnKind
+}
+
+const { kind } = Astro.props
+const { question, answer, text, code } = OWN[kind]
+---
+
+<Ground on="cream" band aria-labelledby="own">
+  <Answer id="own" question={question}>{answer}</Answer>
+  <p class="catalog-own-text">{text} <slot /></p>
+  <div class="catalog-own">
+    <CodeBlock copyText={code}><ScriptCode source={code} /></CodeBlock>
+    <div class="dark pds-panel catalog-own-chart">
+      <Mine client:visible={{ rootMargin: '300px' }} kind={kind} />
+    </div>
+  </div>
+</Ground>

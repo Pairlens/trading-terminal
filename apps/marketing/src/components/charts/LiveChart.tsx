@@ -140,7 +140,15 @@ export function LiveChart({
         })
         if (gone) return chart.dispose()
         stops.push(chart.dispose)
-        if (moves) stops.push(follow((tick) => chart.engine.applyTick(tick)))
+        if (moves)
+          stops.push(
+            follow((tick) => {
+              // It may show another market by now, and a trade in one it does
+              // not show would add that to it.
+              if (chart.engine.seriesOrder().includes(tick.seriesId))
+                chart.engine.applyTick(tick)
+            }),
+          )
         const stop = latest.current.onReady?.(chart.engine)
         if (stop) stops.push(stop)
       } catch {

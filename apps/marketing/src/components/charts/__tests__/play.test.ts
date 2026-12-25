@@ -62,10 +62,10 @@ describe('the indicators to pick from', () => {
       ),
     )
 
-  test('are the 90 the library talks about, each of them once', () => {
-    expect(ALL).toHaveLength(90)
-    expect(new Set(ALL.map(({ type }) => type)).size).toBe(90)
-    expect(new Set(ALL.map(({ name }) => name)).size).toBe(90)
+  test('are the 91 the library has, each of them once', () => {
+    expect(ALL).toHaveLength(91)
+    expect(new Set(ALL.map(({ type }) => type)).size).toBe(91)
+    expect(new Set(ALL.map(({ name }) => name)).size).toBe(91)
   })
 
   for (const { type, name, pane, dials } of ALL)
@@ -89,7 +89,7 @@ describe('the indicators to pick from', () => {
     expect(names('rsi')).toContain('RSI')
     expect(names(' Band ')).toContain('BollingerBands')
     expect(names('no such thing')).toEqual([])
-    expect(names('')).toHaveLength(90)
+    expect(names('')).toHaveLength(91)
   })
 
   test('come in an ink nobody else on the chart wears', () => {

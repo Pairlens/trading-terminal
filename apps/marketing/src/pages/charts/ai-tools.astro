@@ -1,0 +1,70 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Every tool an AI agent gets from Fast Financial Charts, each one with a button
+// that runs it on the chart of the page.
+import { CHART_MCP_TOOLS } from '@pairlens/fast-financial-charts/mcp'
+import { Answer, CodeBlock, Ground } from '@pairlens/design-system'
+import { type } from '@pairlens/design-system/classes'
+import { ScriptCode } from '@/components/charts/ScriptCode'
+import Catalog from '@/components/charts/catalog/Catalog.astro'
+import ToolList from '@/components/charts/catalog/ToolList.astro'
+import { AI_TOOLS } from '@/components/charts/catalog/tools'
+import { SITE } from '@/lib/site'
+
+const HAND_OVER = `import { createChartMcpAdapter }
+  from '@pairlens/fast-financial-charts/mcp'
+
+const chart = createChartMcpAdapter(chartRef.current)
+
+// What your model can ask for.
+const tools = chart.getSchema()
+
+// What it asked for, and what it gets back.
+const answer = chart.execute('addIndicator', {
+  type: 'RSI',
+  seriesId: 'BTC-USD',
+  pane: 'separate',
+})`
+
+/** The shortest one that takes something. */
+const asked = CHART_MCP_TOOLS.find(({ name }) => name === 'scrollToPosition')
+const reads = JSON.stringify(asked, null, 2)
+---
+
+<Catalog
+  catalog="tools"
+  title="52 chart tools for AI agents, over MCP"
+  description="Let an agent add indicators, draw, scroll, read candles and take a picture of a trading chart. Run all 52 tools of Fast Financial Charts in your browser."
+  ask="Can my agent use the chart?"
+  answer="It has 52 tools."
+  shelves={AI_TOOLS.map(({ name, on, tools }) => ({
+    name,
+    on,
+    items: tools.map((tool) => ({ slug: tool.name, name: tool.name })),
+  }))}
+>
+  <p slot="lead">
+    Whatever you can do on <a class={type.link} href={SITE.chartsRepo}
+      >Fast Financial Charts</a
+    > with a mouse, an agent can do with a call. Run any of them here and read
+    what it sends and gets back.
+  </p>
+  <ToolList />
+  <Ground slot="own" on="cream" band aria-labelledby="own">
+    <Answer id="own" question="How do I hand them over?">A list and a call.</Answer>
+    <p class="catalog-own-text">
+      On the left is all the code. On the right is what your model reads about
+      one of the tools. It works with any model that can call a function. <a
+        class={type.link}
+        href="/docs/chart-mcp">Read the docs</a
+      >, or see <a class={type.link} href="/ai">what the assistant in the
+        Pairlens terminal does</a
+      > with the same 52.
+    </p>
+    <div class="catalog-own">
+      <CodeBlock copyText={HAND_OVER}><ScriptCode source={HAND_OVER} /></CodeBlock>
+      <CodeBlock copyText={reads}><ScriptCode source={reads} /></CodeBlock>
+    </div>
+  </Ground>
+</Catalog>

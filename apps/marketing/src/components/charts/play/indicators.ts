@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// All 90 indicators of the library, with the numbers you can turn. A test
+// All 91 indicators of the library, with the numbers you can turn. A test
 // compares this list with the library's own.
 import { SERIES } from '../market'
 import type { Look } from '../look'
@@ -229,6 +229,7 @@ export const GROUPS: ReadonlyArray<{
       under('OBV', 'OBV'),
       under('AD', 'A/D'),
       under('CMF', 'Chaikin money flow', length(20)),
+      under('ChaikinOscillator', 'Chaikin oscillator', fast(3), slow(10)),
       under('KlingerOscillator', 'Klinger', fast(34), slow(55)),
       under('PVT', 'PVT'),
       under('EaseOfMovement', 'Ease of movement', length(14)),

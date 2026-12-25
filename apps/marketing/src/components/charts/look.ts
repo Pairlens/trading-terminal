@@ -84,6 +84,13 @@ export const HOUSE: Look = {
   inks: LIGHT_INKS,
 }
 
+/** The candles step back, so that what stands on them is what you see. */
+export const QUIET: Look = {
+  ...HOUSE,
+  rises: '#8b857e',
+  falls: '#4d4842',
+}
+
 export const OUTFITS: ReadonlyArray<Outfit> = [
   {
     name: 'A Sunday paper',

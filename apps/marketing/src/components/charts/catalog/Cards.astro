@@ -1,0 +1,95 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The shelves of a page of the catalog: a section for each, with a card for
+// every thing on it. A card is a link to itself, and Stage.tsx opens it.
+import { Answer, ExpandIcon, Ground } from '@pairlens/design-system'
+import { cellsOf, inkOn, shelfId } from './shelves'
+import type { Cells, Item, Shelf } from './shelves'
+import type { Shown } from './showcase'
+
+interface Props {
+  kind: Shown['kind']
+  shelves: ReadonlyArray<Shelf<any>>
+  /** The picture on a card, as an SVG. */
+  picture: (item: any, color: string, cells: Cells) => string
+}
+
+const { kind, shelves, picture } = Astro.props
+---
+
+{
+  shelves.map((shelf) => {
+    const id = shelfId(shelf)
+    const color = inkOn(shelf)
+    const cells = cellsOf(shelf.items.length)
+    return (
+      <Ground
+        on={shelf.on}
+        band
+        id={id}
+        className="catalog-shelf"
+        data-shelf={shelf.name}
+        aria-labelledby={`${id}-title`}
+      >
+        <Answer id={`${id}-title`} question={shelf.question}>
+          {shelf.answer}
+        </Answer>
+        <div class="catalog-room">
+          <ul class="catalog-cards">
+            {shelf.items.map((item: Item, at: number) => (
+              <li data-cells={cells[at]} data-item={item.type}>
+                <a
+                  id={item.slug}
+                  class="catalog-card"
+                  href={`#${item.slug}`}
+                  data-card
+                  data-kind={kind}
+                  data-type={item.type}
+                  data-on={shelf.on}
+                  data-color={color}
+                >
+                  <span
+                    class="catalog-plate"
+                    set:html={picture(item, color, cells[at])}
+                  />
+                  <span class="catalog-open">
+                    <ExpandIcon />
+                  </span>
+                  <h3 class="catalog-name">{item.name}</h3>
+                  <p class="catalog-says">{item.says}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Ground>
+    )
+  })
+}
+
+<script>
+  import { reducedMotion } from '@pairlens/design-system/behaviors'
+
+  // A picture that is not on the screen yet draws itself when it gets there, and
+  // only once most of it can be seen.
+  if (!reducedMotion()) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue
+          target.closest('[data-wait]')?.removeAttribute('data-wait')
+          seen.unobserve(target)
+        }
+      },
+      { threshold: 0.55 },
+    )
+    for (const card of document.querySelectorAll('[data-card]')) {
+      const plate = card.querySelector('.catalog-plate')
+      if (!plate?.querySelector('.catalog-drawn')) continue
+      if (plate.getBoundingClientRect().top < innerHeight) continue
+      card.setAttribute('data-wait', '')
+      seen.observe(plate)
+    }
+  }
+</script>

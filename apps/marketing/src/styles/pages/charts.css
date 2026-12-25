@@ -326,26 +326,6 @@
   .charts-plot-main[data-drawing] {
     touch-action: none;
   }
-  .charts-host {
-    position: absolute;
-    inset: 0;
-    /* The chart stacks its canvases up to 10 and more. Keep that in here, or it
-       draws over the open menu. */
-    isolation: isolate;
-  }
-  .charts-still {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 0 4px 6px;
-    background: var(--card);
-  }
-  .charts-still > p {
-    margin: 6px 4px 0;
-    font-size: 15px;
-    color: var(--ground-quiet);
-  }
   .charts-types {
     margin-top: 12px;
   }
@@ -1151,36 +1131,6 @@
     }
   }
 
-  /* ── What is in the box ── */
-  .charts-box {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--space-tile);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .charts-box > li {
-    grid-column: span 3;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 236px;
-    padding: 18px 24px 22px;
-    border-radius: var(--radius-tile);
-    font: 600 20px / 1.2 var(--font-text);
-  }
-  .charts-box strong {
-    font: 700 clamp(84px, 9.6vw, 144px) / 0.84 var(--font-display);
-    letter-spacing: -0.07em;
-  }
-  .charts-box > li:nth-child(-n + 2) {
-    grid-column: span 6;
-  }
-  .charts-box > li:nth-child(-n + 2) strong {
-    font-size: clamp(84px, 13.4vw, 200px);
-  }
-
   /* ── MIT, for good ── */
   .charts-facts {
     display: grid;
@@ -1207,11 +1157,6 @@
   .charts-clip-note {
     margin: 16px 0 0;
     font: 500 19px / 1.4 var(--font-text);
-  }
-  .charts-door-note {
-    margin-top: auto;
-    padding-top: 30px;
-    font: 500 19px / 1.35 var(--font-text);
   }
 
   @media (max-width: 1100px) {
@@ -1515,14 +1460,6 @@
     }
     .charts-result {
       min-height: 360px;
-    }
-    .charts-box > li,
-    .charts-box > li:nth-child(-n + 2) {
-      grid-column: span 6;
-      min-height: 170px;
-    }
-    .charts-box > li:nth-child(-n + 2) {
-      grid-column: span 12;
     }
     .charts-install pre {
       padding: 20px 104px 20px 20px;

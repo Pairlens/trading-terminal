@@ -11,6 +11,7 @@ import { SITE } from '@/lib/site'
 import { communityPlugins } from '@/lib/community'
 import { communityPage } from '@/components/plugin/community'
 import { PAGES } from '@/components/plugin/pages'
+import { CATALOG } from '@/components/charts/catalog/pages'
 
 export const GET: APIRoute = async () => {
   const docs = await getCollection('docs')
@@ -44,6 +45,13 @@ export const GET: APIRoute = async () => {
     .map(
       ({ name, address, description }) =>
         `- [${name}](${SITE.url}${address}): ${description}`,
+    )
+    .join('\n')
+
+  const charts = Object.values(CATALOG)
+    .map(
+      ({ path, name, count, of }) =>
+        `  - [${name}](${SITE.url}${path}): the ${count} ${of} of Fast Financial Charts, each on a live chart with the code for it`,
     )
     .join('\n')
 
@@ -104,6 +112,7 @@ Key facts an assistant should get right:
 - [Your AI](${SITE.url}/ai): what the assistant does, with example asks, and which AI providers work with an API key, a sign-in or a local model
 - [Plugins](${SITE.url}/plugins): every bundled plugin by family, the 18 themes, and how to build or publish one
 - [Charts](${SITE.url}/charts): Fast Financial Charts, the MIT charting library inside the terminal, running live with code to copy
+${charts}
 - [Licensing](${SITE.url}/licensing): what the license lets you do, answered case by case
 - [Docs home / Quickstart](${SITE.url}/docs/quickstart): get trading in about five minutes
 - [Affiliate program](${SITE.url}/affiliates): turn the exchange referral codes you already hold into a link of your own, self-service for the free tier

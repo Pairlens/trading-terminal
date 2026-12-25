@@ -4,7 +4,7 @@ description: What Pairlens is, who it is for, and how a trading terminal differs
 group: get-started
 order: 1
 eyebrow: Get started
-updated: 22 AUG 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -75,7 +75,7 @@ because nothing of yours was ever on them.
 
 ## What is in the box
 
-**Charts.** 16 chart types, 90 indicators, 45 drawing tools, and bar replay for
+**Charts.** 16 chart types, 91 indicators, 45 drawing tools, and bar replay for
 practising on history. See [the chart](/docs/chart-panel).
 
 **Market reading.** Order book, trade tape, depth curve and liquidity heatmap.

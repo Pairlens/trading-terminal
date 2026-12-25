@@ -1,0 +1,45 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Every indicator of Fast Financial Charts, on a card and on a running chart.
+import { type } from '@pairlens/design-system/classes'
+import Cards from '@/components/charts/catalog/Cards.astro'
+import Catalog from '@/components/charts/catalog/Catalog.astro'
+import Own from '@/components/charts/catalog/Own.astro'
+import Stage from '@/components/charts/catalog/Stage'
+import Symbols from '@/components/charts/catalog/Symbols.astro'
+import { INDICATORS } from '@/components/charts/catalog/indicators'
+import { indicatorPicture } from '@/components/charts/catalog/picture'
+import { INDICATOR_SCENES, sceneFor } from '@/components/charts/catalog/scenes'
+import type { IndicatorItem } from '@/components/charts/catalog/indicators'
+import type { Cells } from '@/components/charts/catalog/shelves'
+import { SITE } from '@/lib/site'
+
+const picture = (item: IndicatorItem, color: string, cells: Cells) =>
+  indicatorPicture(item.indicator, color, sceneFor(item.type, cells), cells)
+---
+
+<Catalog
+  catalog="indicators"
+  title="91 free chart indicators for JavaScript, MIT licensed"
+  description="Every indicator in Fast Financial Charts, from the RSI to Ichimoku: what it does, a picture, and a live chart to try it on. Free and open source."
+  ask="Do you have the RSI?"
+  answer="And 90 more."
+  shelves={INDICATORS}
+>
+  <p slot="lead">
+    Everything <a class={type.link} href={SITE.chartsRepo}
+      >Fast Financial Charts</a
+    > can work out about a price. Press one to see it on a running chart, turn its
+    numbers, and take the code. The market is made up, the math is not.
+  </p>
+  <Symbols scenes={INDICATOR_SCENES} />
+  <Cards kind="indicator" shelves={INDICATORS} picture={picture} />
+  <Stage client:load catalog="indicators" />
+  <Own slot="own" kind="indicators">
+    In the Pairlens terminal you can write one <a
+      class={type.link}
+      href="/docs/python-scripts">in Python</a
+    >.
+  </Own>
+</Catalog>

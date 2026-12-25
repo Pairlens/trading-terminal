@@ -1,0 +1,792 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* The pages under /charts that show everything of one kind. */
+@layer page {
+  .catalog-hero {
+    padding: 4px var(--space-gutter) clamp(32px, 4vw, 56px);
+  }
+  .catalog-hero .pds-answer {
+    margin: 22px 0 26px;
+    font: 700 clamp(60px, 13vw, 200px) / 0.86 var(--font-display);
+    letter-spacing: -0.065em;
+  }
+  .catalog-lead p {
+    max-width: 760px;
+    margin: 0;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+
+  /* ── The search and the shelves, on top of everything that scrolls ── */
+  .catalog-strip {
+    position: sticky;
+    z-index: 5;
+    top: var(--bar-back);
+    padding: 12px var(--space-gutter);
+    transition: top var(--time-switch) var(--ease-settle);
+  }
+  .catalog-finder {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .catalog-finder > form {
+    display: flex;
+    flex: 0 0 300px;
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    padding: 0 4px 0 18px;
+    border-radius: var(--radius-control);
+    background: var(--cream);
+    color: var(--ink);
+    transition: flex-basis var(--time-switch) var(--ease-settle);
+  }
+  .catalog-finder > form:focus-within {
+    box-shadow:
+      0 0 0 3px var(--background),
+      0 0 0 6px var(--cream);
+  }
+  .catalog-finder svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+  .catalog-finder input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: 600 20px / 1 var(--font-text);
+    letter-spacing: -0.02em;
+    appearance: none;
+  }
+  .catalog-finder input::placeholder {
+    color: color-mix(in srgb, var(--ink) 62%, var(--cream));
+    opacity: 1;
+  }
+  .catalog-finder input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .catalog-finder form > button {
+    flex: none;
+    background: var(--ink);
+    color: var(--white);
+  }
+  .catalog-finder form > button svg {
+    width: auto;
+    height: auto;
+  }
+  .catalog-finder > nav {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  /* ── A shelf, and the cards on it ── */
+  .catalog-shelf,
+  .catalog-card,
+  #own {
+    scroll-margin-top: calc(76px + 72px);
+  }
+  .catalog-shelf {
+    scroll-margin-top: 76px;
+  }
+  /* There are up to nine of these on a page, and the cards matter more. */
+  .catalog-shelf > .pds-heading .pds-answer {
+    font: 700 clamp(46px, 7.4vw, 108px) / 0.92 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+  .catalog-room {
+    container-type: inline-size;
+    margin-top: clamp(28px, 3.4vw, 48px);
+  }
+  .catalog-cards {
+    --columns: 4;
+    --gap: 20px;
+    /* One of the columns, and how high a picture is that fills it. */
+    --cell: calc((100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns));
+    --high: calc(var(--cell) * 0.65);
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 34px var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .catalog-cards > li[data-cells='2'] {
+    grid-column: span 2;
+  }
+  .catalog-cards > li[data-cells='4'] {
+    grid-area: span 2 / span 2;
+  }
+  .catalog-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: var(--radius-tile);
+    color: inherit;
+    text-decoration: none;
+  }
+  .catalog-plate {
+    display: block;
+    height: var(--high);
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+    overflow: hidden;
+  }
+  li[data-cells='4'] .catalog-plate {
+    flex: 1;
+    min-height: calc(2 * var(--high));
+  }
+  .catalog-plate > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .catalog-name {
+    margin: 14px 0 0;
+    font: 700 23px / 1.08 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .catalog-says {
+    margin: 6px 0 0;
+    font: 500 16px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+  li[data-cells='4'] .catalog-name {
+    margin-top: 18px;
+    font-size: clamp(30px, 3.1vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  li[data-cells='4'] .catalog-says {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+  /* It says that a card opens, as soon as somebody points at it. */
+  .catalog-open {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--hue);
+    color: var(--ink);
+    place-items: center;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity var(--time-move),
+      transform var(--time-move) var(--ease-settle);
+  }
+  .catalog-card:is(:hover, :focus-visible) .catalog-open {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: none) {
+    .catalog-open {
+      display: none;
+    }
+  }
+  .catalog-symbols {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* What an indicator or a tool adds to the candles comes in from the left, the
+     way it would on a chart: once when the card is there to be seen, and again
+     under the pointer. */
+  @media (prefers-reduced-motion: no-preference) {
+    .catalog-drawn {
+      transition: clip-path 900ms var(--ease-settle);
+      clip-path: inset(-50% -10% -50% -10%) view-box;
+    }
+    [data-wait] .catalog-drawn {
+      clip-path: inset(-50% 100% -50% -10%) view-box;
+    }
+    @media (hover: hover) {
+      .catalog-card:hover .catalog-drawn {
+        animation: catalog-draw 900ms var(--ease-settle);
+      }
+    }
+  }
+  @keyframes catalog-draw {
+    from {
+      clip-path: inset(-50% 100% -50% -10%) view-box;
+    }
+  }
+
+  /* ── What the search found ── */
+  .catalog-none {
+    display: none;
+  }
+  .catalog-none > p {
+    max-width: 640px;
+    margin: 22px 0 26px;
+    font: 500 21px / 1.4 var(--font-text);
+  }
+  [data-nothing] .catalog-none {
+    display: block;
+    min-height: 60vh;
+  }
+  [data-looking] .catalog-shelf {
+    padding-block: 22px;
+  }
+  [data-looking] .catalog-shelf > .pds-heading {
+    display: none;
+  }
+  [data-looking] .catalog-room {
+    margin-top: 0;
+  }
+  [data-looking] .catalog-cards {
+    gap: 24px var(--gap);
+  }
+  [data-looking] .catalog-cards > li {
+    grid-area: auto;
+  }
+  [data-looking] li[data-cells] .catalog-plate {
+    flex: none;
+    height: var(--high);
+    min-height: 0;
+  }
+  [data-looking] li[data-cells='4'] .catalog-name {
+    margin-top: 14px;
+    font-size: 23px;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+  [data-looking] li[data-cells='4'] .catalog-says {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .catalog [hidden] {
+    display: none;
+  }
+
+  /* ── One of them, as big as the window ── */
+  html[data-staged] {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  .catalog-stage {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 20px;
+    border: 0;
+    outline: none;
+    overflow: hidden;
+  }
+  .catalog-stage[open] {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(
+        300px,
+        27vw,
+        420px
+      );
+    gap: 0 28px;
+  }
+  .catalog-stage::backdrop {
+    background: none;
+  }
+  .stage-plate {
+    touch-action: none;
+    position: relative;
+    grid-row: 1 / -1;
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .stage-plate[data-held] {
+    cursor: crosshair;
+  }
+  .stage-still {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .stage-still[data-gone] {
+    opacity: 0;
+    transition: opacity 260ms;
+  }
+  .stage-still > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .stage-side {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 76px 4px 24px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .stage-name {
+    margin: 0;
+    font: 700 clamp(36px, 3.7vw, 60px) / 0.96 var(--font-display);
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .stage-says {
+    margin: 0;
+    font: 500 20px / 1.38 var(--font-text);
+    text-wrap: pretty;
+  }
+  .stage-dials {
+    display: grid;
+    gap: 4px;
+  }
+  .stage-dials > label {
+    display: grid;
+    grid-template-columns: minmax(74px, auto) minmax(0, 1fr) 46px;
+    align-items: center;
+    gap: 14px;
+    height: 44px;
+    font: 600 17px / 1.1 var(--font-text);
+  }
+  .stage-dials input {
+    width: 100%;
+    accent-color: var(--ink);
+  }
+  .stage-dials output {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .stage-draw .pds-chips {
+    gap: 6px;
+  }
+  .stage-draw > p {
+    margin: 12px 0 0;
+    font: 500 17px / 1.35 var(--font-text);
+  }
+  .stage-code pre {
+    padding: 18px 20px;
+    padding-right: 84px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .stage-foot {
+    display: flex;
+    grid-column: 2;
+    gap: 8px;
+  }
+  .stage-foot > .pds-round,
+  .stage-close {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .stage-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+  }
+  .stage-before {
+    transform: rotate(-90deg);
+  }
+  .stage-next {
+    transform: rotate(90deg);
+  }
+  @starting-style {
+    .stage-side > :not(.stage-name),
+    .stage-foot,
+    .stage-close {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .stage-side > :not(.stage-name),
+  .stage-foot,
+  .stage-close {
+    transition:
+      opacity 300ms 140ms,
+      transform 420ms 140ms var(--ease-settle);
+  }
+  [data-closing]
+    :is(.stage-side > :not(.stage-name), .stage-foot, .stage-close) {
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  /* ── One that is not in the library ── */
+  .catalog-own-text {
+    max-width: 760px;
+    margin: 22px 0 28px;
+    font: 500 21px / 1.4 var(--font-text);
+    text-wrap: pretty;
+  }
+  .catalog-own {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-tile);
+  }
+  .catalog-own pre {
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .catalog-own-chart {
+    position: relative;
+    min-height: 460px;
+    border-radius: var(--radius-tile);
+    overflow: hidden;
+  }
+
+  /* ── The tools of an agent, and the chart they run on ── */
+  .ai-tools {
+    /* What the bar and the strip take from the window. */
+    --over: calc(var(--bar-back) + 76px);
+    --rail: 47%;
+    position: relative;
+  }
+  .ai-tools > .catalog-shelf > * {
+    max-width: calc(100% - var(--rail) - 40px);
+  }
+  /* The last one leaves room for all of the chart. */
+  .ai-tools > .catalog-shelf:last-child {
+    min-height: calc(100dvh - 76px);
+  }
+  .ai-tools > .catalog-shelf > .pds-heading .pds-answer {
+    font-size: clamp(40px, 5vw, 76px);
+  }
+  /* It lies over all the shelves, next to their lists. */
+  .ai-rail {
+    position: absolute;
+    z-index: 2;
+    top: 20px;
+    bottom: 20px;
+    right: var(--space-gutter);
+    width: calc((100% - 2 * var(--space-gutter)) * 0.47);
+    pointer-events: none;
+  }
+  .ai-rail > astro-island {
+    display: contents;
+  }
+  .ai-bench {
+    position: sticky;
+    top: calc(var(--over) + 20px);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 210px;
+    height: calc(100dvh - 76px - 40px);
+    max-height: 860px;
+    border-radius: var(--radius-tile);
+    background: var(--ink);
+    overflow: hidden;
+    pointer-events: auto;
+    transition: top var(--time-switch) var(--ease-settle);
+  }
+  .ai-chart {
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-notes {
+    padding: 16px 20px 20px;
+    background: var(--well);
+    font: 500 15px / 1.5 var(--font-mono);
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .ai-notes > p {
+    margin: 0;
+  }
+  .ai-notes > p + p {
+    margin-top: 8px;
+  }
+  .ai-notes b {
+    font-weight: 700;
+  }
+  .ai-notes > [data-note='before'] {
+    color: var(--quiet);
+  }
+  .ai-notes > [data-note='own'] b {
+    color: var(--field-gold);
+  }
+  .ai-notes > [data-note='heard'] b {
+    color: var(--field-iris);
+  }
+  .ai-notes > [data-note='answer'] {
+    color: var(--field-green);
+  }
+  .ai-notes > [data-note='trouble'] {
+    color: var(--red);
+  }
+  .ai-notes > p:has(> img) {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .ai-notes img {
+    flex: none;
+    align-self: start;
+    max-width: 50%;
+    height: 118px;
+    border-radius: var(--radius-control);
+  }
+  /* The place a tool answered with. */
+  .ai-level,
+  .ai-moment {
+    position: absolute;
+    z-index: 40;
+    background: var(--cream);
+    color: var(--ink);
+    font: 700 14px / 1 var(--font-mono);
+    white-space: nowrap;
+  }
+  .ai-level {
+    left: 0;
+    padding: 8px 10px;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    transform: translateY(-50%);
+  }
+  .ai-moment {
+    top: 0;
+    padding: 8px 10px;
+    border-radius: 0 0 var(--radius-control) var(--radius-control);
+    transform: translateX(-50%);
+  }
+  .ai-level::after,
+  .ai-moment::after {
+    position: absolute;
+    background: inherit;
+    content: '';
+  }
+  .ai-level::after {
+    top: calc(50% - 1px);
+    left: 100%;
+    width: 100vw;
+    height: 2px;
+  }
+  .ai-moment::after {
+    top: 100%;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 100vh;
+  }
+  .ai-list {
+    margin: clamp(24px, 3vw, 40px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ai-list > li {
+    scroll-margin-top: calc(76px + 72px);
+    border-top: 2px solid var(--ink);
+  }
+  .ai-list button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ai-list code {
+    display: block;
+    font: 700 20px / 1.2 var(--font-mono);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  .ai-says {
+    display: block;
+    margin-top: 5px;
+    font: 500 17px / 1.35 var(--font-text);
+    text-wrap: pretty;
+  }
+  .ai-go {
+    display: grid;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--ink);
+    place-items: center;
+    transition:
+      background-color var(--time-move),
+      color var(--time-move),
+      transform var(--time-move) var(--ease-settle);
+  }
+  .ai-go svg {
+    transform: translateX(1px);
+  }
+  .ai-list button:is(:hover, :focus-visible) .ai-go,
+  .ai-list [aria-current] .ai-go {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .ai-list button:active .ai-go {
+    transform: scale(0.88);
+  }
+
+  @media (max-width: 1100px) {
+    .catalog-cards {
+      --columns: 2;
+      --gap: 14px;
+      gap: 28px var(--gap);
+    }
+    .catalog-own {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 860px) {
+    /* The chart is stuck over the list, and everything else goes under it. */
+    .ai-tools {
+      --over: calc(var(--bar-back) + 64px);
+    }
+    .ai-tools > .catalog-shelf > * {
+      max-width: none;
+    }
+    .ai-rail {
+      position: sticky;
+      inset: auto;
+      top: var(--over);
+      width: auto;
+      background: var(--ink);
+      transition: top var(--time-switch) var(--ease-settle);
+    }
+    .ai-bench {
+      position: static;
+      grid-template-rows: minmax(0, 1fr) 84px;
+      height: 44dvh;
+      border-radius: 0;
+    }
+    .ai-notes {
+      padding: 10px var(--space-gutter);
+      font-size: 13px;
+    }
+    .ai-notes img {
+      height: 64px;
+    }
+    .ai-list > li {
+      scroll-margin-top: calc(64px + 44dvh + 12px);
+    }
+    .ai-tools > .catalog-shelf {
+      scroll-margin-top: calc(64px + 44dvh);
+    }
+    .ai-list code {
+      font-size: 18px;
+    }
+
+    .catalog-lead p,
+    .catalog-own-text {
+      font-size: 19px;
+    }
+    .catalog-strip {
+      padding-block: 8px;
+    }
+    /* One row: the field gets all of it while somebody types. */
+    .catalog-finder {
+      gap: 6px;
+    }
+    .catalog-finder > form {
+      flex-basis: 150px;
+      gap: 9px;
+      height: 48px;
+      padding-left: 14px;
+    }
+    .catalog-finder > form:is(:focus-within, :has(> button)) {
+      flex-basis: 100%;
+    }
+    .catalog-finder input {
+      font-size: 17px;
+    }
+    .catalog-finder > nav {
+      flex-wrap: nowrap;
+      margin-right: calc(-1 * var(--space-gutter));
+      padding-right: var(--space-gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .catalog-finder .pds-chip {
+      flex: none;
+      height: 48px;
+    }
+    .catalog-cards {
+      gap: 22px var(--gap);
+    }
+    .catalog-name {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+    li[data-cells='1'] .catalog-says,
+    [data-looking] .catalog-says {
+      display: none;
+    }
+    li[data-cells='2'] .catalog-says {
+      font-size: 17px;
+    }
+    li[data-cells='4'] .catalog-says {
+      font-size: 17px;
+    }
+    li[data-cells='4'] .catalog-plate {
+      min-height: calc(2.6 * var(--high));
+    }
+    [data-looking] li[data-cells='4'] .catalog-name {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+
+    .catalog-stage {
+      padding: 12px;
+    }
+    .catalog-stage[open] {
+      grid-template: 46dvh minmax(0, 1fr) auto / minmax(0, 1fr);
+      gap: 0;
+    }
+    .stage-plate {
+      grid-row: auto;
+    }
+    .stage-side {
+      gap: 16px;
+      padding: 18px 4px 16px;
+    }
+    .stage-name {
+      font-size: 34px;
+    }
+    .stage-says {
+      font-size: 18px;
+    }
+    .stage-foot {
+      grid-column: 1;
+      padding-top: 10px;
+    }
+    .stage-close {
+      top: auto;
+      right: 12px;
+      bottom: 12px;
+    }
+    .catalog-own-chart {
+      min-height: 380px;
+    }
+    .catalog-own pre {
+      font-size: 14px;
+    }
+  }
+}

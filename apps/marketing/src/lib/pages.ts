@@ -30,16 +30,24 @@ export const isDocs = (path: string) => /^\/docs(\/|$)/.test(path)
 /** The page of one plugin, and not the one with all of them. */
 export const isPlugin = (path: string) => /^\/plugins\/[^/?#]/.test(path)
 
+/** One of the pages with everything that is in the charting library. */
+const isCatalog = (path: string) => /^\/charts\/[^/?#]/.test(path)
+
+/** A page that belongs to another one, and has a link back to it. */
+export const isInside = (path: string) => isPlugin(path) || isCatalog(path)
+
 /** The page at a path, whichever article of the docs it is. A plugin's page
- * counts as Plugins here, and says its own name and colour in `data-page` and
- * `data-page-on`. Nothing for an address that is not a page of the site, like
- * /llms.txt. */
+ * counts as Plugins here, one under /charts as Charts, and both say their own
+ * name and colour in `data-page` and `data-page-on`. Nothing for an address that
+ * is not a page of the site, like /llms.txt. */
 export function pageAt(path: string): Page | undefined {
   const address = path.replace(/[?#].*$/, '')
   if (isDocs(address)) return PAGES['/docs']
   if (isPlugin(address)) return PAGES['/plugins']
+  if (isCatalog(address)) return PAGES['/charts']
   return PAGES[address.replace(/(?<=.)\/$/, '')]
 }
 
-/** Every address but the articles of the docs and the pages of the plugins. */
+/** Every address but the articles of the docs, the pages of the plugins and the
+ * ones under /charts. */
 export const ADDRESSES = Object.keys(PAGES)

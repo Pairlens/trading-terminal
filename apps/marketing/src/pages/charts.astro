@@ -11,17 +11,18 @@ import {
   Bubble,
   Button,
   CodeBlock,
-  Door,
   FactList,
   Ground,
   Step,
 } from '@pairlens/design-system'
-import { cx, ground, type } from '@pairlens/design-system/classes'
+import { type } from '@pairlens/design-system/classes'
 import SiteLayout from '@/layouts/SiteLayout.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
 import PlayingClip from '@/components/PlayingClip'
+import Box from '@/components/charts/Box.astro'
 import Examples from '@/components/charts/Examples'
+import GetIt from '@/components/charts/GetIt.astro'
 import Install from '@/components/charts/Install'
 import Playground from '@/components/charts/play/Playground'
 import Speed from '@/components/charts/Speed'
@@ -33,8 +34,7 @@ import { SITE } from '@/lib/site'
 const title =
   'Fast Financial Charts: free, MIT-licensed WebGL2 charting library'
 const description =
-  'The WebGL2 charting engine inside Pairlens, on its own and free. 90 indicators, 42 drawing tools, 16 chart types, multi-pane layouts, React bindings, and 52 tools for an AI agent. No license tiers, no watermark.'
-const NPM = `https://www.npmjs.com/package/${PACKAGE}`
+  'The WebGL2 charting engine inside Pairlens, on its own and free. 91 indicators, 42 drawing tools, 16 chart types, multi-pane layouts, React bindings, and 52 tools for an AI agent. No license tiers, no watermark.'
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -129,15 +129,7 @@ const PROMISES = [
 
     <Ground on="page" band aria-labelledby="box">
       <Answer id="box" question="What comes in the box?">All of it.</Answer>
-      <ul class="charts-box">
-        {
-          BOX.map(({ count, of, on }) => (
-            <li class={cx(on !== 'cream' && 'pds-field', ground(on))}>
-              <strong>{count}</strong> {of}
-            </li>
-          ))
-        }
-      </ul>
+      <Box things={BOX} />
     </Ground>
 
     <Ground on="orange" band aria-labelledby="sell">
@@ -157,18 +149,7 @@ const PROMISES = [
       </p>
     </Ground>
 
-    <section class="site-launch" aria-labelledby="get">
-      <h2 id="get" class={type.heading}><Bubble>Where do I get it?</Bubble></h2>
-      <div class="pds-launch">
-        <Door main title="Get the code" href={SITE.chartsRepo} />
-        <Door title="Install from npm" href={NPM}>
-          <span class="charts-door-note">
-            React bindings included. Without a framework it works too, straight
-            from the engine.
-          </span>
-        </Door>
-      </div>
-    </section>
+    <GetIt />
   </main>
   <SiteFooter />
 </SiteLayout>
