@@ -4,7 +4,11 @@
 // contributions) are owned by @pairlens/shared/plugin-types — the wire format
 // shared with the registry, app-server, and manifest validation. They are
 // re-exported here so plugin-system consumers keep a single import surface.
-import type { AiModel } from '@pairlens/shared/ai-models'
+import type {
+  AiModel,
+  AiRequestCost,
+  AiRequestUsage,
+} from '@pairlens/shared/ai-models'
 import type {
   CapabilityId,
   PluginManifest,
@@ -130,6 +134,12 @@ export type PluginInstance = {
     request: WebSearchRequest,
     options?: { model?: string; signal?: AbortSignal },
   ) => Promise<WebSearchResponse>
+  /**
+   * ai:inference plugins may say what a request cost the user, from the bill in
+   * the vendor's answer or, failing that, from the vendor's published prices.
+   * Null when neither is known; the host then shows tokens and no amount.
+   */
+  costOf?: (usage: AiRequestUsage) => AiRequestCost | null
   initialize?: (config: Record<string, unknown>) => Promise<void>
   destroy?: () => Promise<void>
   // UI panel components — values are framework-specific (e.g. React lazy components)

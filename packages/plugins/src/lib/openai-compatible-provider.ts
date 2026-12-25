@@ -60,6 +60,8 @@ export type OpenAiCompatibleProviderSpec = {
    * build the loop's model another way.
    */
   createModel?: (input: { apiKey: string; model: string }) => Promise<unknown>
+  /** What a request cost, where the vendor's answer or price list says. */
+  cost?: PluginInstance['costOf']
   /**
    * For a vendor that can search the web on the same key, over its Responses
    * API: the small model that reads the pages, and what the request needs on
@@ -226,6 +228,8 @@ export function createOpenAiCompatibleInferencePlugin(
       name: spec.name,
       baseURL: spec.baseUrl(config),
       apiKey: bearer(),
+      // Without it a stream ends with no word about what it took.
+      includeUsage: true,
       transformRequestBody: spec.transformBody,
     }).chatModel(model)
   }
@@ -281,6 +285,7 @@ export function createOpenAiCompatibleInferencePlugin(
     getLanguageModel,
     listModels,
     ...(searchWeb ? { searchWeb } : {}),
+    ...(spec.cost ? { costOf: spec.cost } : {}),
     initialize,
   }
 }

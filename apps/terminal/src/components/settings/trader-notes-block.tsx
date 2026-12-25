@@ -4,6 +4,7 @@ import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Textarea } from '@pairlens/ui/components/ui/textarea'
+import { cn } from '@pairlens/ui/lib/utils'
 
 import { SettingsBlock } from './settings-kit'
 import type { TraderNotes } from '@/lib/ai/trader-notes'
@@ -57,6 +58,11 @@ export function TraderNotesBlock() {
         <Note
           {...field}
           label={t('settings.ai.notes.trade')}
+          phrases={[
+            t('settings.ai.notes.phrases.trade1'),
+            t('settings.ai.notes.phrases.trade2'),
+            t('settings.ai.notes.phrases.trade3'),
+          ]}
           name="trade"
           onChange={change}
           placeholder={t('settings.ai.notes.tradeExample')}
@@ -65,6 +71,11 @@ export function TraderNotesBlock() {
         <Note
           {...field}
           label={t('settings.ai.notes.answer')}
+          phrases={[
+            t('settings.ai.notes.phrases.answer1'),
+            t('settings.ai.notes.phrases.answer2'),
+            t('settings.ai.notes.phrases.answer3'),
+          ]}
           name="answer"
           onChange={change}
           placeholder={t('settings.ai.notes.answerExample')}
@@ -81,11 +92,21 @@ export function TraderNotesBlock() {
   )
 }
 
+const withLine = (note: string, line: string) =>
+  note.trim() ? `${note.trimEnd()}\n${line}` : line
+
+/** Takes the phrase out and leaves the rest as it was typed. */
+const without = (note: string, line: string) =>
+  note
+    .replace(note.includes(`\n${line}`) ? `\n${line}` : line, '')
+    .replace(/^\n/, '')
+
 function Note({
   label,
   name,
   value,
   placeholder,
+  phrases,
   onChange,
   onFocus,
   onBlur,
@@ -94,6 +115,8 @@ function Note({
   name: keyof TraderNotes
   value: string
   placeholder: string
+  /** Things people often want to say, for whoever stares at an empty box. */
+  phrases: Array<string>
   onChange: (change: Partial<TraderNotes>) => void
   onFocus: () => void
   onBlur: () => void
@@ -125,6 +148,36 @@ function Note({
         placeholder={placeholder}
         value={value}
       />
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {phrases.map((phrase) => {
+          const said = value.includes(phrase)
+          return (
+            <button
+              aria-pressed={said}
+              className={cn(
+                'min-h-8 cursor-pointer rounded-chip px-3 py-1 text-left text-[13px] font-medium transition-colors disabled:cursor-default disabled:opacity-50',
+                said
+                  ? 'bg-field-iris text-ink'
+                  : 'bg-well text-quiet hover:text-foreground',
+              )}
+              disabled={!said && value.length + phrase.length >= NOTE_LIMIT}
+              key={phrase}
+              onBlur={onBlur}
+              onClick={() =>
+                onChange({
+                  [name]: said
+                    ? without(value, phrase)
+                    : withLine(value, phrase),
+                })
+              }
+              onFocus={onFocus}
+              type="button"
+            >
+              {phrase}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

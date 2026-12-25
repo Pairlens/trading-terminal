@@ -8,7 +8,7 @@ import { noteBlock } from './ai/trader-notes'
 import { resolveWebSearch } from './ai/web-search'
 import type { AiEffort } from '@pairlens/shared/ai-models'
 import type { AiChoice } from './ai/ai-choice'
-import type { LanguageModel } from 'ai'
+import type { LanguageModel, LanguageModelUsage } from 'ai'
 import type { CopilotCandle } from './copilot/tool-deps'
 import type { PluginInstance, PluginManager } from '@pairlens/plugin-system'
 import type {
@@ -341,6 +341,8 @@ export type RunResearchOptions = {
   ai?: AiChoice
   /** The user's own note about how they trade, from Settings. */
   howITrade?: string
+  /** What the report took, once it is written. Not what the search took. */
+  onUsage?: (usage: LanguageModelUsage) => void
   abortSignal?: AbortSignal
   // Fires when the web-search phase resolves (possibly with zero sources)
   onSources?: (sources: Array<ResearchSource>) => void
@@ -448,6 +450,7 @@ async function streamReport(
   if (streamErr) {
     throw streamErr instanceof Error ? streamErr : new Error(String(streamErr))
   }
+  if (opts.onUsage) opts.onUsage(await result.usage)
   return report
 }
 

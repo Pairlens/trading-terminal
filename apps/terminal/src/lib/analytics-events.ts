@@ -285,6 +285,12 @@ export interface AnalyticsEvents {
    * tell it how they trade, or only how to talk?
    */
   assistant_notes_changed: { trade: boolean; answer: boolean }
+  /**
+   * Somebody opened the count behind the figure under an answer: do people
+   * watch what their AI costs? `priced` is whether it was money or only
+   * tokens. Never how much.
+   */
+  assistant_usage_opened: { provider: string; priced: boolean }
   /** The assistant took the user to a page. `with_target` is the question
    * this event exists for: pages now accept the id of the record to open,
    * and a run that keeps navigating without one is dropping people on a

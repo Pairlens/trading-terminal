@@ -50,6 +50,7 @@ import type { OpenToolsOutput, ToolSetId } from './tool-sets'
 import type {
   ChatTransport,
   LanguageModel,
+  LanguageModelUsage,
   ToolSet,
   UIMessage,
   UIMessageChunk,
@@ -61,6 +62,7 @@ import {
   NO_TOOL_MODEL_MESSAGE,
 } from '@/lib/ai/messages'
 import { answererOf } from '@/lib/ai/answered-by'
+import { readAnswerUsage, withRequest } from '@/lib/ai/answer-usage'
 import { resolveAiChoice, settleAiChoice } from '@/lib/ai/ai-choice'
 import { providerErrorMessage } from '@/lib/ai/provider-error'
 
@@ -156,12 +158,18 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       }
     }
 
+    // Picked up after a card was answered, it is still the same answer.
+    let used = readAnswerUsage(messages.at(-1))
+    const count = (usage: LanguageModelUsage) => {
+      used = withRequest(used, usage, ai)
+    }
+
     const tools: ToolSet = {
       ...buildOpenToolsTool({
         guideText,
         open: (sets) => this.openSets(prefix, sets),
       }),
-      ...buildAssistantToolSet({ ...deps, ai }),
+      ...buildAssistantToolSet({ ...deps, ai, onUsage: count }),
     }
     const toolNames = Object.keys(tools)
 
@@ -202,12 +210,16 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
     return toUIMessageStream({
       stream: result.stream,
       tools,
-      messageMetadata: ({ part }) =>
-        part.type === 'start'
-          ? { ai: answererOf(ai) }
-          : part.type === 'finish' && part.finishReason === 'content-filter'
-            ? { declined: true }
-            : undefined,
+      messageMetadata: ({ part }) => {
+        if (part.type === 'start') return { ai: answererOf(ai) }
+        if (part.type === 'finish-step') {
+          count(part.usage)
+          return used ? { usage: used } : undefined
+        }
+        if (part.type === 'finish' && part.finishReason === 'content-filter')
+          return { declined: true }
+        return undefined
+      },
       onError: providerErrorMessage,
     }).pipeThrough(withoutProviderParts())
   }

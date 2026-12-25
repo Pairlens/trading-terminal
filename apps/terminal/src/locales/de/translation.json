@@ -440,7 +440,15 @@
         "answerExample": "Kurz. Erst die Level, dann der Grund. Was ein RSI ist, weiß ich.",
         "keptDevice": "Sie bleiben auf diesem Gerät.",
         "keptSynced": "Sie liegen auf diesem Gerät und in deinem Pairlens-Konto, weil du den Assistenten synchronisierst.",
-        "goes": "Sie gehen zusammen mit deinen Fragen an die KI, die du verbunden hast. Eine Notiz ändert nie deine Limits und gibt nie eine Order frei."
+        "goes": "Sie gehen zusammen mit deinen Fragen an die KI, die du verbunden hast. Eine Notiz ändert nie deine Limits und gibt nie eine Order frei.",
+        "phrases": {
+          "trade1": "Nur Spot, kein Hebel.",
+          "trade2": "Ich halte Tage, nicht Minuten.",
+          "trade3": "Verlierer kaufe ich nie nach.",
+          "answer1": "Fass dich kurz.",
+          "answer2": "Nenne immer einen Stop.",
+          "answer3": "Erklär die Begriffe, die du benutzt."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "Kaufen zu",
     "sellAt": "Verkaufen zu",
     "marketPrice": "Marktpreis",
-    "clickToConfirm": "Zum Bestätigen klicken"
+    "clickToConfirm": "Zum Bestätigen klicken",
+    "usage": {
+      "open": "Was diese Antwort verbraucht hat",
+      "tokens": "{{tokens}} Tokens",
+      "about": "etwa {{cost}}",
+      "read": "Gelesene Tokens",
+      "cached": "Davon aus dem Cache",
+      "written": "Geschriebene Tokens",
+      "requests": "Anfragen",
+      "listPrice": "Geschätzt nach den Preisen, die {{provider}} veröffentlicht.",
+      "billed": "Den Betrag hat {{provider}} gemeldet.",
+      "plan": "Das zählt zu deinem ChatGPT-Tarif. Wie viel davon übrig ist, verrät OpenAI anderen Apps nicht.",
+      "searches": "Websuchen werden extra berechnet."
+    }
   },
   "chart": {
     "quickMeasure": {

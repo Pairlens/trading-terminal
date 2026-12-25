@@ -440,7 +440,15 @@
         "answerExample": "짧게. 가격대를 먼저, 이유는 그다음. RSI가 뭔지는 압니다.",
         "keptDevice": "이 기기에 보관됩니다.",
         "keptSynced": "어시스턴트를 동기화하고 있어 이 기기와 Pairlens 계정에 보관됩니다.",
-        "goes": "질문과 함께 연결한 AI로 전송됩니다. 메모가 한도를 바꾸거나 주문을 승인하는 일은 없습니다."
+        "goes": "질문과 함께 연결한 AI로 전송됩니다. 메모가 한도를 바꾸거나 주문을 승인하는 일은 없습니다.",
+        "phrases": {
+          "trade1": "현물만, 레버리지 없이.",
+          "trade2": "몇 분이 아니라 며칠씩 보유합니다.",
+          "trade3": "손실 중인 포지션에는 절대 추가하지 않습니다.",
+          "answer1": "짧게 답해 주세요.",
+          "answer2": "항상 손절가를 알려 주세요.",
+          "answer3": "쓰는 용어를 설명해 주세요."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "매수 가격",
     "sellAt": "매도 가격",
     "marketPrice": "시장가",
-    "clickToConfirm": "클릭해서 확정"
+    "clickToConfirm": "클릭해서 확정",
+    "usage": {
+      "open": "이 답변의 사용량",
+      "tokens": "{{tokens}} 토큰",
+      "about": "약 {{cost}}",
+      "read": "읽은 토큰",
+      "cached": "그중 캐시",
+      "written": "쓴 토큰",
+      "requests": "요청",
+      "listPrice": "{{provider}}에서 공개한 요금으로 계산한 추정치입니다.",
+      "billed": "{{provider}}에서 알려 준 금액입니다.",
+      "plan": "ChatGPT 요금제 사용량에 포함됩니다. 요금제가 얼마나 남았는지는 OpenAI가 다른 앱에 알려 주지 않습니다.",
+      "searches": "웹 검색은 따로 청구됩니다."
+    }
   },
   "chart": {
     "quickMeasure": {

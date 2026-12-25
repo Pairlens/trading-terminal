@@ -72,6 +72,12 @@ If the vendor can search the web on the same key, add `searchWeb(request, option
 It takes and answers what an `ai:web-search` plugin does. The host calls it only on
 the AI that is answering, and only when no search provider is connected.
 
+If you know what a request cost, add `costOf(usage)`. It gets the tokens of one
+request and the vendor's own usage object in `usage.raw`, and answers
+`{ usd, estimated }`. Set `estimated` when you worked it out from a price list, and
+return `null` when you do not know: the terminal then shows tokens instead of an
+amount.
+
 ## What the host provides
 
 Mark these as build externals. The host supplies its own instances at runtime,

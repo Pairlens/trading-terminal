@@ -440,7 +440,15 @@
         "answerExample": "Singkat. Level dulu, baru alasannya. Saya sudah tahu apa itu RSI.",
         "keptDevice": "Disimpan di perangkat ini.",
         "keptSynced": "Disimpan di perangkat ini dan di akun Pairlens Anda, karena Anda menyinkronkan asisten.",
-        "goes": "Catatan ini dikirim ke AI yang Anda hubungkan, bersama pertanyaan Anda. Catatan tidak pernah mengubah batas Anda dan tidak pernah menyetujui order."
+        "goes": "Catatan ini dikirim ke AI yang Anda hubungkan, bersama pertanyaan Anda. Catatan tidak pernah mengubah batas Anda dan tidak pernah menyetujui order.",
+        "phrases": {
+          "trade1": "Hanya spot, tanpa leverage.",
+          "trade2": "Saya menahan posisi berhari-hari, bukan hitungan menit.",
+          "trade3": "Saya tidak pernah menambah posisi yang rugi.",
+          "answer1": "Jawab singkat saja.",
+          "answer2": "Selalu sebutkan stop-nya.",
+          "answer3": "Jelaskan istilah yang dipakai."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "Beli di",
     "sellAt": "Jual di",
     "marketPrice": "Harga pasar",
-    "clickToConfirm": "Klik untuk konfirmasi"
+    "clickToConfirm": "Klik untuk konfirmasi",
+    "usage": {
+      "open": "Yang dipakai jawaban ini",
+      "tokens": "{{tokens}} token",
+      "about": "sekitar {{cost}}",
+      "read": "Token dibaca",
+      "cached": "Di antaranya dari cache",
+      "written": "Token ditulis",
+      "requests": "Permintaan",
+      "listPrice": "Perkiraan berdasarkan harga yang diumumkan {{provider}}.",
+      "billed": "Jumlah ini dilaporkan oleh {{provider}}.",
+      "plan": "Ini dihitung dari paket ChatGPT Anda. OpenAI tidak memberi tahu aplikasi lain berapa sisa paketnya.",
+      "searches": "Pencarian web ditagih terpisah."
+    }
   },
   "chart": {
     "quickMeasure": {

@@ -40,6 +40,7 @@ import {
   CopilotCancelOrderCard,
   CopilotPlaceOrderCard,
 } from './copilot-order-card'
+import { AnswerUsageDetails, useUsageFigure } from './answer-usage'
 import { asToolPart } from './tool-part'
 import type { NormalizedToolPart } from './tool-part'
 import type {
@@ -50,6 +51,7 @@ import type { Components } from 'react-markdown'
 import type { ReactNode } from 'react'
 import type { UIMessage } from 'ai'
 import type { WorkItem } from '@/components/assistant-dock/work'
+import type { AnswerUsage } from '@/lib/ai/answer-usage'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
 import { AssistantCodeBlock } from '@/components/assistant-dock/assistant-code-block'
 import {
@@ -59,6 +61,8 @@ import {
 import { AssistantWork } from '@/components/assistant-dock/assistant-work'
 import { ShowWord, shownBy } from '@/components/assistant-dock/show-word'
 import { UserTurn } from '@/components/assistant-dock/user-turn'
+import { readAnswerer } from '@/lib/ai/answered-by'
+import { readAnswerUsage } from '@/lib/ai/answer-usage'
 import { track } from '@/lib/analytics-events'
 import { OPEN_TOOLS } from '@/lib/assistant-core/tool-sets'
 
@@ -106,6 +110,8 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
       ),
     [message.parts],
   )
+
+  const usage = readAnswerUsage(message)
 
   // An answer that has not begun takes no room, or the assistant's mark under
   // it would jump up the moment the first part arrives.
@@ -173,8 +179,14 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
         <AssistantSources sources={sources} />
       ) : null}
 
-      {!isUser && answerText ? (
-        <MessageActions text={answerText} onRegenerate={onRegenerate} />
+      {!isUser && (answerText || (usage && !live)) ? (
+        <MessageActions
+          text={answerText}
+          onRegenerate={onRegenerate}
+          usage={live ? null : usage}
+          provider={readAnswerer(message)?.provider ?? ''}
+          searched={message.parts.some(looksUpTheWeb)}
+        />
       ) : null}
     </div>
   )
@@ -320,11 +332,20 @@ export function toMessageBlocks(
 function MessageActions({
   text,
   onRegenerate,
+  usage,
+  provider,
+  searched,
 }: {
+  /** '' for an answer without words, which has nothing to copy. */
   text: string
   onRegenerate?: () => void
+  usage: AnswerUsage | null
+  provider: string
+  searched: boolean
 }) {
   const { t } = useTranslation()
+  const figure = useUsageFigure(usage)
+  const [showsUsage, setShowsUsage] = useState(false)
   const [copied, setCopied] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -349,25 +370,55 @@ function MessageActions({
       })
   }, [text])
 
-  const buttonClass =
-    'text-muted-foreground hover:text-foreground flex size-[30px] cursor-pointer items-center justify-center rounded-[9px] opacity-0 transition-opacity hover:bg-(--ai-tile) focus-visible:opacity-100 group-hover/message:opacity-100'
+  const buttonClass = cn(
+    'text-muted-foreground hover:text-foreground flex size-[30px] cursor-pointer items-center justify-center rounded-[9px] opacity-0 transition-opacity hover:bg-(--ai-tile) focus-visible:opacity-100 group-hover/message:opacity-100',
+    // A finger cannot hover, so the newest answer has them on show there.
+    onRegenerate && 'pointer-coarse:opacity-100',
+  )
 
-  return (
+  const actions = (
     <div className="-my-1.5 flex items-center gap-0.5">
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={
-          copied ? t('copilot.messageCopied') : t('copilot.copyMessage')
-        }
-        className={buttonClass}
-      >
-        {copied ? (
-          <Check className="size-[15px]" />
-        ) : (
-          <Copy className="size-[15px]" />
-        )}
-      </button>
+      {figure ? (
+        <button
+          type="button"
+          aria-expanded={showsUsage}
+          aria-label={`${t('copilot.usage.open')}: ${figure}`}
+          onClick={() => {
+            if (!showsUsage)
+              track('assistant_usage_opened', {
+                provider,
+                priced: usage?.usd !== null,
+              })
+            setShowsUsage(!showsUsage)
+          }}
+          className={cn(
+            'h-[30px] cursor-pointer rounded-[9px] px-1.5 text-[13px] text-quiet tabular-nums transition-opacity hover:text-foreground',
+            // On show under the newest answer, and with the rest of the row
+            // under the older ones.
+            !onRegenerate &&
+              !showsUsage &&
+              'opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100',
+          )}
+        >
+          {figure}
+        </button>
+      ) : null}
+      {text ? (
+        <button
+          type="button"
+          onClick={copy}
+          aria-label={
+            copied ? t('copilot.messageCopied') : t('copilot.copyMessage')
+          }
+          className={buttonClass}
+        >
+          {copied ? (
+            <Check className="size-[15px]" />
+          ) : (
+            <Copy className="size-[15px]" />
+          )}
+        </button>
+      ) : null}
       {onRegenerate ? (
         <button
           type="button"
@@ -380,6 +431,31 @@ function MessageActions({
       ) : null}
     </div>
   )
+  return (
+    <>
+      {actions}
+      {usage && showsUsage ? (
+        <AnswerUsageDetails
+          usage={usage}
+          provider={provider}
+          searched={searched}
+        />
+      ) : null}
+    </>
+  )
+}
+
+/** A finished search, its own or a report's: billed apart from the answer. */
+function looksUpTheWeb(part: UIMessage['parts'][number]): boolean {
+  const tool = asToolPart(part)
+  if (tool?.state !== 'output-available') return false
+  const found =
+    tool.toolName === 'web_search'
+      ? tool.output?.results
+      : tool.toolName === 'deep_research'
+        ? tool.output?.sources
+        : null
+  return Array.isArray(found) && found.length > 0
 }
 
 // ── Markdown ─────────────────────────────────────────────────────────

@@ -440,7 +440,15 @@
         "answerExample": "Court. Les niveaux d’abord, la raison ensuite. Je sais ce qu’est un RSI.",
         "keptDevice": "Conservées sur cet appareil.",
         "keptSynced": "Conservées sur cet appareil et dans votre compte Pairlens, car vous synchronisez l’assistant.",
-        "goes": "Elles partent avec vos questions vers l’IA que vous avez connectée. Une note ne change jamais vos limites et n’approuve jamais un ordre."
+        "goes": "Elles partent avec vos questions vers l’IA que vous avez connectée. Une note ne change jamais vos limites et n’approuve jamais un ordre.",
+        "phrases": {
+          "trade1": "Du spot uniquement, sans levier.",
+          "trade2": "Je garde des jours, pas des minutes.",
+          "trade3": "Je ne renforce jamais une position perdante.",
+          "answer1": "Faites court.",
+          "answer2": "Donnez toujours un stop.",
+          "answer3": "Expliquez les termes que vous employez."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "Acheter à",
     "sellAt": "Vendre à",
     "marketPrice": "Prix du marché",
-    "clickToConfirm": "Cliquez pour confirmer"
+    "clickToConfirm": "Cliquez pour confirmer",
+    "usage": {
+      "open": "Ce que cette réponse a consommé",
+      "tokens": "{{tokens}} tokens",
+      "about": "environ {{cost}}",
+      "read": "Tokens lus",
+      "cached": "Dont en cache",
+      "written": "Tokens écrits",
+      "requests": "Requêtes",
+      "listPrice": "Estimation d’après les tarifs publiés par {{provider}}.",
+      "billed": "C’est le montant communiqué par {{provider}}.",
+      "plan": "C’est décompté de votre forfait ChatGPT. OpenAI n’indique pas aux autres applications ce qu’il en reste.",
+      "searches": "Les recherches web sont facturées en plus."
+    }
   },
   "chart": {
     "quickMeasure": {

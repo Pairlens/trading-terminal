@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { anthropicModels, parseClaudeId } from '../lib/ai-models'
+import { ANTHROPIC_PRICES, costAtListPrice } from '../lib/ai-prices'
 import { loadAnthropic } from '../lib/ai-sdk-lazy'
 import { streamAnthropic } from '../lib/inference-sse'
 import { fetchModelRows } from '../lib/model-list'
@@ -325,6 +326,7 @@ export function createAnthropicInferencePlugin(
     getLanguageModel,
     listModels,
     searchWeb,
+    costOf: (usage) => costAtListPrice(ANTHROPIC_PRICES, usage),
     initialize,
   }
 }

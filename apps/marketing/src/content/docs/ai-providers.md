@@ -203,9 +203,25 @@ These choices stay on the device you made them on.
 
 ## What a question costs
 
-You pay your provider, so the terminal tries to send as little as it can. An answer
-can take up to 28 steps, and every step sends the conversation again. Two things
-keep that small:
+You pay your provider, so the terminal shows what each answer took. The figure is
+under the answer, and a tap opens the tokens it read and wrote, how many of them
+came from the cache, and how many requests it made. What the figure says depends on
+the provider:
+
+| Provider                 | What you see                                             |
+| ------------------------ | -------------------------------------------------------- |
+| OpenRouter, xAI          | The amount the provider reported                         |
+| OpenAI, Anthropic        | An estimate from the prices they publish, marked "about" |
+| ChatGPT plan             | Tokens. OpenAI does not tell other apps what is left     |
+| Gemini, Groq, DeepSeek   | Tokens                                                   |
+| A model on your computer | Tokens                                                   |
+
+A model too new for our price list shows tokens as well, until we add it. Web
+searches are billed on top, and so is the name each new conversation gets, which is
+a request of its own.
+
+The terminal also sends as little as it can. An answer can take up to 28 steps, and
+every step sends the conversation again. Two things keep that small:
 
 - **Only the tools the job needs.** About 40 everyday tools go along with every
   step. The other 70 or so wait until the screen or your question calls for them.

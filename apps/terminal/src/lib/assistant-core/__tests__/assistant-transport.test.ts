@@ -154,8 +154,14 @@ function pretend(scripts: Array<Script>) {
       abortSignal: undefined,
     })
     let answer: UIMessage | undefined
-    for await (const message of readUIMessageStream({ stream }))
+    const last = messages.at(-1)
+    const going = last?.role === 'assistant' ? last : undefined
+    for await (const message of readUIMessageStream({
+      stream,
+      message: going && structuredClone(going),
+    }))
       answer = message
+    if (going) messages = messages.slice(0, -1)
     if (answer)
       messages = [...messages, { ...answer, id: `a${messages.length}` }]
   }
@@ -178,6 +184,23 @@ function pretend(scripts: Array<Script>) {
       messages = messages.slice(0, -1)
       return run('regenerate-message')
     },
+    /** The run parks on a card; the answer goes in and it carries on. */
+    answerCard: (output: unknown) => {
+      messages = messages.map((message, nth) =>
+        nth < messages.length - 1
+          ? message
+          : {
+              ...message,
+              parts: message.parts.map((part) =>
+                'toolCallId' in part && part.state === 'input-available'
+                  ? ({ ...part, state: 'output-available', output } as never)
+                  : part,
+              ),
+            },
+      )
+      return run('submit-message')
+    },
+    messages: () => messages,
     names: (nth: number) => sent[nth].tools?.map(({ name }) => name) ?? [],
     /** A request's messages, without the marks a provider's SDK leaves. */
     lines: (nth: number) =>
@@ -231,6 +254,37 @@ test('the notes about the user go along, as they are when the question is asked'
   await chat.ask('Hello again')
   expect(chat.lines(0)[0]).not.toContain('Only BTC')
   expect(chat.lines(1)[0]).toContain('Only BTC, on the 4h.')
+})
+
+describe('what an answer used', () => {
+  const used = (message: UIMessage) =>
+    (message.metadata as { usage?: { requests: number; read: number } }).usage
+
+  test('adds up over its requests, and starts again with the next', async () => {
+    const chat = pretend([
+      call('list_markets', {}),
+      say('Two venues.'),
+      say('It went up.'),
+    ])
+    await chat.ask('Which venues?')
+    await chat.ask('And now?')
+    expect(used(chat.messages()[1])).toMatchObject({ requests: 2, read: 2 })
+    expect(used(chat.messages()[3])).toMatchObject({ requests: 1, read: 1 })
+  })
+
+  test('goes on counting once a card is answered', async () => {
+    const chat = pretend([
+      call('ask_user', {
+        question: 'Which?',
+        options: [{ label: 'BTC' }, { label: 'ETH' }],
+      }),
+      say('BTC it is.'),
+    ])
+    await chat.ask('Pick one')
+    expect(used(chat.messages()[1])?.requests).toBe(1)
+    await chat.answerCard({ choice: 'BTC' })
+    expect(used(chat.messages()[1])?.requests).toBe(2)
+  })
 })
 
 describe('tools that arrive when a job needs them', () => {

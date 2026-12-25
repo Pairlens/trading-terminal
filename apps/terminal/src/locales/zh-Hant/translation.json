@@ -440,7 +440,15 @@
         "answerExample": "簡短。先說價位，再說理由。RSI 是什麼我知道。",
         "keptDevice": "保存在這台裝置上。",
         "keptSynced": "你開啟了助理同步，所以保存在這台裝置和你的 Pairlens 帳戶裡。",
-        "goes": "它們會隨你的問題一起傳給你連接的 AI。筆記絕不會改變你的風控限額，也絕不會核准訂單。"
+        "goes": "它們會隨你的問題一起傳給你連接的 AI。筆記絕不會改變你的風控限額，也絕不會核准訂單。",
+        "phrases": {
+          "trade1": "只做現貨，不開槓桿。",
+          "trade2": "持倉以天計，不是幾分鐘。",
+          "trade3": "虧損的倉位絕不加碼。",
+          "answer1": "回答簡短些。",
+          "answer2": "每次都給出停損價。",
+          "answer3": "用到的術語請解釋一下。"
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "買入價",
     "sellAt": "賣出價",
     "marketPrice": "市價",
-    "clickToConfirm": "點擊確認"
+    "clickToConfirm": "點擊確認",
+    "usage": {
+      "open": "這則回答用了多少",
+      "tokens": "{{tokens}} token",
+      "about": "約 {{cost}}",
+      "read": "讀取的 token",
+      "cached": "其中來自快取",
+      "written": "寫出的 token",
+      "requests": "請求次數",
+      "listPrice": "依 {{provider}} 公布的價格估算。",
+      "billed": "金額由 {{provider}} 提供。",
+      "plan": "計入你的 ChatGPT 方案。方案還剩多少，OpenAI 不會告訴其他應用程式。",
+      "searches": "網頁搜尋另外計費。"
+    }
   },
   "chart": {
     "quickMeasure": {

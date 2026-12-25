@@ -440,7 +440,15 @@
         "answerExample": "Short. Levels first, then the reason. I know what an RSI is.",
         "keptDevice": "The notes are kept on this device.",
         "keptSynced": "The notes are kept on this device and in your Pairlens account, because you sync the assistant.",
-        "goes": "They go to the AI you connected, along with your questions. A note never changes your limits and never approves an order."
+        "goes": "They go to the AI you connected, along with your questions. A note never changes your limits and never approves an order.",
+        "phrases": {
+          "trade1": "Spot only, no leverage.",
+          "trade2": "I hold for days, not minutes.",
+          "trade3": "I never add to a loser.",
+          "answer1": "Keep it short.",
+          "answer2": "Always name a stop.",
+          "answer3": "Explain the terms you use."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "Buy at",
     "sellAt": "Sell at",
     "marketPrice": "Market price",
-    "clickToConfirm": "Click to confirm"
+    "clickToConfirm": "Click to confirm",
+    "usage": {
+      "open": "What this answer used",
+      "tokens": "{{tokens}} tokens",
+      "about": "about {{cost}}",
+      "read": "Tokens read",
+      "cached": "Of those, from the cache",
+      "written": "Tokens written",
+      "requests": "Requests",
+      "listPrice": "Estimated from the prices {{provider}} publishes.",
+      "billed": "The amount is the one {{provider}} reported.",
+      "plan": "It counts against your ChatGPT plan. OpenAI does not tell other apps how much of the plan is left.",
+      "searches": "Web searches are billed on top."
+    }
   },
   "chart": {
     "quickMeasure": {

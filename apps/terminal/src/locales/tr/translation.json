@@ -440,7 +440,15 @@
         "answerExample": "Kısa. Önce seviyeler, sonra nedeni. RSI’ın ne olduğunu biliyorum.",
         "keptDevice": "Bu cihazda saklanır.",
         "keptSynced": "Asistanı eşitlediğin için bu cihazda ve Pairlens hesabında saklanır.",
-        "goes": "Sorularınla birlikte bağladığın yapay zekâya gider. Bir not limitlerini asla değiştirmez, hiçbir emri onaylamaz."
+        "goes": "Sorularınla birlikte bağladığın yapay zekâya gider. Bir not limitlerini asla değiştirmez, hiçbir emri onaylamaz.",
+        "phrases": {
+          "trade1": "Yalnızca spot, kaldıraç yok.",
+          "trade2": "Dakikalar değil, günler boyu tutarım.",
+          "trade3": "Zarardaki pozisyona asla ekleme yapmam.",
+          "answer1": "Kısa tut.",
+          "answer2": "Her zaman bir stop belirt.",
+          "answer3": "Kullandığın terimleri açıkla."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "Alış fiyatı",
     "sellAt": "Satış fiyatı",
     "marketPrice": "Piyasa fiyatı",
-    "clickToConfirm": "Onaylamak için tıkla"
+    "clickToConfirm": "Onaylamak için tıkla",
+    "usage": {
+      "open": "Bu yanıt ne kadar kullandı",
+      "tokens": "{{tokens}} token",
+      "about": "yaklaşık {{cost}}",
+      "read": "Okunan token",
+      "cached": "Bunun önbellekten gelen kısmı",
+      "written": "Yazılan token",
+      "requests": "İstek",
+      "listPrice": "{{provider}} tarafından yayımlanan fiyatlara göre tahmin.",
+      "billed": "Tutarı {{provider}} bildirdi.",
+      "plan": "ChatGPT planından düşer. OpenAI, planda ne kadar kaldığını başka uygulamalara bildirmiyor.",
+      "searches": "Web aramaları ayrıca ücretlendirilir."
+    }
   },
   "chart": {
     "quickMeasure": {

@@ -440,7 +440,15 @@
         "answerExample": "In breve. Prima i livelli, poi il motivo. So cos’è un RSI.",
         "keptDevice": "Restano su questo dispositivo.",
         "keptSynced": "Restano su questo dispositivo e nel tuo account Pairlens, perché sincronizzi l’assistente.",
-        "goes": "Vanno all’IA che hai collegato, insieme alle tue domande. Una nota non cambia mai i tuoi limiti e non approva mai un ordine."
+        "goes": "Vanno all’IA che hai collegato, insieme alle tue domande. Una nota non cambia mai i tuoi limiti e non approva mai un ordine.",
+        "phrases": {
+          "trade1": "Solo spot, niente leva.",
+          "trade2": "Tengo per giorni, non per minuti.",
+          "trade3": "Non incremento mai una posizione in perdita.",
+          "answer1": "Sii breve.",
+          "answer2": "Indica sempre uno stop.",
+          "answer3": "Spiega i termini che usi."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "Compra a",
     "sellAt": "Vendi a",
     "marketPrice": "Prezzo di mercato",
-    "clickToConfirm": "Fai clic per confermare"
+    "clickToConfirm": "Fai clic per confermare",
+    "usage": {
+      "open": "Quanto ha usato questa risposta",
+      "tokens": "{{tokens}} token",
+      "about": "circa {{cost}}",
+      "read": "Token letti",
+      "cached": "Di cui dalla cache",
+      "written": "Token scritti",
+      "requests": "Richieste",
+      "listPrice": "Stima basata sui prezzi pubblicati da {{provider}}.",
+      "billed": "È l’importo comunicato da {{provider}}.",
+      "plan": "Conta sul tuo piano ChatGPT. OpenAI non comunica alle altre app quanto ne resta.",
+      "searches": "Le ricerche web si pagano a parte."
+    }
   },
   "chart": {
     "quickMeasure": {

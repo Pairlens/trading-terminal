@@ -440,7 +440,15 @@
         "answerExample": "Ngắn gọn. Nêu mức giá trước, rồi đến lý do. Tôi biết RSI là gì.",
         "keptDevice": "Được giữ trên thiết bị này.",
         "keptSynced": "Được giữ trên thiết bị này và trong tài khoản Pairlens của bạn, vì bạn đang đồng bộ trợ lý.",
-        "goes": "Chúng được gửi tới AI bạn đã kết nối, cùng với câu hỏi của bạn. Ghi chú không bao giờ thay đổi giới hạn của bạn và không bao giờ duyệt lệnh."
+        "goes": "Chúng được gửi tới AI bạn đã kết nối, cùng với câu hỏi của bạn. Ghi chú không bao giờ thay đổi giới hạn của bạn và không bao giờ duyệt lệnh.",
+        "phrases": {
+          "trade1": "Chỉ giao ngay, không đòn bẩy.",
+          "trade2": "Tôi giữ lệnh vài ngày, không phải vài phút.",
+          "trade3": "Tôi không bao giờ nhồi thêm vào lệnh lỗ.",
+          "answer1": "Trả lời ngắn gọn.",
+          "answer2": "Luôn nêu mức stop.",
+          "answer3": "Giải thích các thuật ngữ bạn dùng."
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "Mua ở giá",
     "sellAt": "Bán ở giá",
     "marketPrice": "Giá thị trường",
-    "clickToConfirm": "Nhấn để xác nhận"
+    "clickToConfirm": "Nhấn để xác nhận",
+    "usage": {
+      "open": "Câu trả lời này đã dùng bao nhiêu",
+      "tokens": "{{tokens}} token",
+      "about": "khoảng {{cost}}",
+      "read": "Token đã đọc",
+      "cached": "Trong đó từ bộ nhớ đệm",
+      "written": "Token đã viết",
+      "requests": "Số yêu cầu",
+      "listPrice": "Ước tính theo giá {{provider}} công bố.",
+      "billed": "Số tiền do {{provider}} báo.",
+      "plan": "Tính vào gói ChatGPT của bạn. OpenAI không cho ứng dụng khác biết gói còn lại bao nhiêu.",
+      "searches": "Tìm kiếm web được tính phí riêng."
+    }
   },
   "chart": {
     "quickMeasure": {

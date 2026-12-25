@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { loadOpenAi } from '../lib/ai-sdk-lazy'
 import { openAiModels } from '../lib/ai-models'
+import { OPENAI_PRICES, costAtListPrice } from '../lib/ai-prices'
 import { createOpenAiCompatibleInferencePlugin } from '../lib/openai-compatible-provider'
 import { rewrittenModel } from '../lib/rewritten-model'
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
@@ -94,6 +95,7 @@ export function createOpenaiInferencePlugin(
     keyRequired: true,
     maxTokensField: 'max_completion_tokens',
     models: openAiModels,
+    cost: (usage) => costAtListPrice(OPENAI_PRICES, usage),
     search: {
       model: SEARCH_MODEL,
       body: ({ small, budget }) => ({

@@ -440,7 +440,15 @@
         "answerExample": "简短。先说价位，再说理由。RSI 是什么我知道。",
         "keptDevice": "保存在这台设备上。",
         "keptSynced": "你开启了助手同步，所以保存在这台设备和你的 Pairlens 账户里。",
-        "goes": "它们会随你的问题一起发给你连接的 AI。笔记绝不会改变你的风控限额，也绝不会批准订单。"
+        "goes": "它们会随你的问题一起发给你连接的 AI。笔记绝不会改变你的风控限额，也绝不会批准订单。",
+        "phrases": {
+          "trade1": "只做现货，不加杠杆。",
+          "trade2": "持仓以天计，不是几分钟。",
+          "trade3": "亏损的仓位绝不加仓。",
+          "answer1": "回答简短些。",
+          "answer2": "每次都给出止损价。",
+          "answer3": "用到的术语请解释一下。"
+        }
       }
     },
     "privacy": {
@@ -1465,7 +1473,20 @@
     "buyAt": "买入价",
     "sellAt": "卖出价",
     "marketPrice": "市价",
-    "clickToConfirm": "点击确认"
+    "clickToConfirm": "点击确认",
+    "usage": {
+      "open": "这条回答用了多少",
+      "tokens": "{{tokens}} token",
+      "about": "约 {{cost}}",
+      "read": "读取的 token",
+      "cached": "其中来自缓存",
+      "written": "写出的 token",
+      "requests": "请求次数",
+      "listPrice": "按 {{provider}} 公布的价格估算。",
+      "billed": "金额由 {{provider}} 提供。",
+      "plan": "计入你的 ChatGPT 套餐。套餐还剩多少，OpenAI 不会告诉其他应用。",
+      "searches": "网页搜索另外计费。"
+    }
   },
   "chart": {
     "quickMeasure": {

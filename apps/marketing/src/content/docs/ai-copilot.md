@@ -98,9 +98,15 @@ workbench** action that puts the script in your library ready to run.
 
 **Chart screenshots land in the conversation** rather than being described.
 
+**Under each answer is what it used.** A dollar amount when the cost is known, and
+a number of tokens when it is not. Tap it for the count behind it.
+[What a question costs](/docs/ai-providers#what-a-question-costs) says which
+providers show which.
+
 Hover any answer for a copy button, which is the fastest way to get a level out
-of the chat and into an order ticket. Failed runs carry a **Retry** rather than
-making you retype, and every answer has a regenerate button.
+of the chat and into an order ticket. On a phone, the newest answer always shows
+it. Failed runs carry a **Retry** rather than making you retype, and the newest
+answer has a regenerate button.
 
 ## While it is working
 
@@ -200,7 +206,8 @@ Full list in the [assistant tool reference](/docs/copilot-tools).
 
 Two short notes in your own words, under **Settings → Assistant**. The assistant
 reads both with every question, so you say it once instead of in every
-conversation. The empty chat has a shortcut to them.
+conversation. The empty chat has a shortcut to them, and under each note are a few
+common phrases to tap if a blank box is a hard place to start.
 
 **How I trade.** Your markets, your timeframes, the rules you keep. "BTC and ETH
 perps on the 4h chart, 1% per trade, flat before the weekend" is enough for it to
