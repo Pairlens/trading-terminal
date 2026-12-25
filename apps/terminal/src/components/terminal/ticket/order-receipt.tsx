@@ -21,6 +21,7 @@ import { fitTitle } from '@/lib/fit-title'
 import {
   formatAmount,
   formatOrderAmount,
+  formatOrderTotal,
   formatPrice,
 } from '@/lib/format-price'
 import { revealFill, useCanRevealFill } from '@/lib/trading/reveal-fill'
@@ -94,6 +95,8 @@ export function OrderReceipt({
     amount !== null && price !== null
       ? amount * price * (receipt.contractSize ?? 1)
       : null
+  const totalText =
+    total !== null ? formatOrderTotal(total, receipt.quote, i18n.language) : ''
   const what =
     amount === null
       ? receipt.unit
@@ -224,7 +227,7 @@ export function OrderReceipt({
             )}
             {total !== null && !phone && (
               <Line label={t('positions.total')}>
-                {formatMoney(total)} {receipt.quote}
+                {totalText} {receipt.quote}
               </Line>
             )}
             {fill?.fee != null && (
@@ -239,7 +242,7 @@ export function OrderReceipt({
             total !== null && (
               <div className="order-receipt-total">
                 <span className="sr-only">{t('positions.total')}</span>
-                {formatMoney(total)}
+                {totalText}
                 <small>{receipt.quote}</small>
               </div>
             )
@@ -283,12 +286,4 @@ function Line({
       <dd className="text-right">{children}</dd>
     </>
   )
-}
-
-function formatMoney(value: number): string {
-  const digits = Math.abs(value) >= 1 ? 2 : 6
-  return value.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: digits,
-  })
 }

@@ -86,6 +86,7 @@ import { tokenTicker } from '@/lib/dex/token-label'
 import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
 import {
   formatOrderAmount,
+  formatOrderTotal,
   formatPredictionPrice,
   formatPrice,
 } from '@/lib/format-price'
@@ -229,14 +230,6 @@ function scaleAmount(available: string, pct: number): string {
 /** Base size for a quote-denominated amount at a price. */
 function baseSizeAt(amount: number, price: number): string {
   return (amount / price).toFixed(8).replace(/\.?0+$/, '')
-}
-
-/** A money figure the ticket prints: two decimals, or more for small coins. */
-function formatMoneyFigure(value: number, locale: string): string {
-  return value.toLocaleString(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: Math.abs(value) < 1 ? 6 : 2,
-  })
 }
 
 function formatAvailable(value: string): string {
@@ -1190,14 +1183,14 @@ export default memo(function MobileTradePanel() {
           : `${formatOrderAmount(perpBaseEquivalent, i18n.language)} ${baseLabel}`,
         perpNotionalValue === null
           ? null
-          : `${formatMoneyFigure(perpNotionalValue, i18n.language)} ${quoteAsset}`,
+          : `${formatOrderTotal(perpNotionalValue, quoteAsset, i18n.language)} ${quoteAsset}`,
       ]
       return parts.filter((part) => part !== null).join(', ')
     }
     if (referencePrice === null) return null
     return sizeCcy === 'quote'
       ? `${formatOrderAmount(sizeNumber / referencePrice, i18n.language)} ${baseLabel}`
-      : `${formatMoneyFigure(sizeNumber * referencePrice, i18n.language)} ${quoteAsset}`
+      : `${formatOrderTotal(sizeNumber * referencePrice, quoteAsset, i18n.language)} ${quoteAsset}`
   })()
 
   const available = isPrediction
@@ -1230,7 +1223,7 @@ export default memo(function MobileTradePanel() {
             value:
               perpNotionalValue === null
                 ? '--'
-                : `${formatMoneyFigure(perpNotionalValue, i18n.language)} ${quoteAsset}`,
+                : `${formatOrderTotal(perpNotionalValue, quoteAsset, i18n.language)} ${quoteAsset}`,
           },
           {
             key: 'margin',
@@ -1238,7 +1231,7 @@ export default memo(function MobileTradePanel() {
             value:
               perpNotionalValue === null
                 ? '--'
-                : `${formatMoneyFigure(perpNotionalValue / leverage, i18n.language)} ${quoteAsset}`,
+                : `${formatOrderTotal(perpNotionalValue / leverage, quoteAsset, i18n.language)} ${quoteAsset}`,
           },
         ]
       : isPrediction
@@ -1259,7 +1252,7 @@ export default memo(function MobileTradePanel() {
               value:
                 orderValue === null
                   ? '--'
-                  : `${formatMoneyFigure(orderValue, i18n.language)} ${quoteAsset}`,
+                  : `${formatOrderTotal(orderValue, quoteAsset, i18n.language)} ${quoteAsset}`,
             },
             {
               key: 'available',
