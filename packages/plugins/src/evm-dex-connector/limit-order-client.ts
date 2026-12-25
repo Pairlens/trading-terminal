@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { scaleAmount, scaleAmountProduct } from '@pairlens/market-engine/amount'
+import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { notSent } from '../lib/fetch-answer'
 import { getViemChain } from './chains'
 import { ERC20_ABI } from './swap-executor'
 import { resolveToken } from './token-client'
@@ -330,6 +332,7 @@ export async function createLimitOrder(opts: {
     }
     return { success: true, orderId: String(createJson.data?.id ?? '') }
   } catch (err) {
+    if (isProviderThrottledError(err)) return notSent(err)
     return {
       success: false,
       error: err instanceof Error ? err.message : 'Limit order failed',
@@ -440,13 +443,17 @@ export async function toNormalizedLimitOrder(
   const baseAddress = isBuy ? raw.takerAsset : raw.makerAsset
   const quoteAddress = isBuy ? raw.makerAsset : raw.takerAsset
 
-  const baseToken: EvmToken = (await resolveToken(chain, baseAddress)) ?? {
+  const baseToken: EvmToken = (await resolveToken(chain, baseAddress).catch(
+    () => null,
+  )) ?? {
     address: baseAddress,
     symbol: baseAddress.slice(0, 6),
     name: baseAddress,
     decimals: 18,
   }
-  const quoteToken: EvmToken = (await resolveToken(chain, quoteAddress)) ?? {
+  const quoteToken: EvmToken = (await resolveToken(chain, quoteAddress).catch(
+    () => null,
+  )) ?? {
     address: quoteAddress,
     symbol: quoteAddress.slice(0, 6),
     name: quoteAddress,

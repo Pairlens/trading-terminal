@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { notSent } from '../lib/fetch-answer'
 import { refusePaperOnLive } from '../lib/order-mode'
 import {
   clearTokenCache,
@@ -409,42 +410,47 @@ export function createJupiterDexConnectorPlugin(
         })
       }
 
-      // Resolve tokens for mint addresses + decimal scaling
-      const mints = await resolvePairMints(pair)
-      if (!mints) {
-        return { success: false, error: `Cannot resolve pair: ${pair}` }
-      }
-
-      // Scale amount to token's smallest unit (e.g. SOL → lamports)
-      const [base, quote_] = pair.split('-')
-      const inputSymbol = side === 'buy' ? quote_ : base
-      const inputToken = await resolveToken(inputSymbol)
-      if (!inputToken) {
-        return {
-          success: false,
-          error: `Cannot resolve token: ${inputSymbol}`,
+      try {
+        // Resolve tokens for mint addresses + decimal scaling
+        const mints = await resolvePairMints(pair)
+        if (!mints) {
+          return { success: false, error: `Cannot resolve pair: ${pair}` }
         }
-      }
-      const scaledAmount = String(
-        Math.round(parseFloat(size) * 10 ** inputToken.decimals),
-      )
 
-      // Get quote (getQuote validates the response against the request)
-      const quote = await getQuote(pair, side, scaledAmount, slippageBps)
-      if (!quote) {
-        return { success: false, error: 'Failed to get Jupiter quote' }
-      }
+        // Scale amount to token's smallest unit (e.g. SOL → lamports)
+        const [base, quote_] = pair.split('-')
+        const inputSymbol = side === 'buy' ? quote_ : base
+        const inputToken = await resolveToken(inputSymbol)
+        if (!inputToken) {
+          return {
+            success: false,
+            error: `Cannot resolve token: ${inputSymbol}`,
+          }
+        }
+        const scaledAmount = String(
+          Math.round(parseFloat(size) * 10 ** inputToken.decimals),
+        )
 
-      // Execute swap. The execution options ride on the order verbatim from
-      // the ticket; anything malformed is refused inside `executeSwap`
-      // before a key is read, so a bad preset costs a toast and not a swap.
-      return executeSwap(
-        quote,
-        slot.address,
-        getKey,
-        slot.rpcUrl,
-        swapExecutionOf(p['swap']),
-      )
+        // Get quote (getQuote validates the response against the request)
+        const quote = await getQuote(pair, side, scaledAmount, slippageBps)
+        if (!quote) {
+          return { success: false, error: 'Failed to get Jupiter quote' }
+        }
+
+        // Execute swap. The execution options ride on the order verbatim from
+        // the ticket; anything malformed is refused inside `executeSwap`
+        // before a key is read, so a bad preset costs a toast and not a swap.
+        return executeSwap(
+          quote,
+          slot.address,
+          getKey,
+          slot.rpcUrl,
+          swapExecutionOf(p['swap']),
+        )
+      } catch (error) {
+        // Only the questions above throw. `executeSwap` reports for itself.
+        return notSent(error)
+      }
     }
 
     if (capability === 'trading:balances') {
