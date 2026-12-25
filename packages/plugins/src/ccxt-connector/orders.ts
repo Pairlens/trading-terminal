@@ -9,12 +9,14 @@
  * `fetchOpenOrders` / `fetchClosedOrders` / `fetchBalance`, so what is left for
  * the bridge is the part ccxt does NOT unify:
  *
- * - **Nothing may throw.** The terminal's guarded order path treats
+ * - **An order never throws.** The terminal's guarded order path treats
  *   `trading:orders` as side-effecting and never re-routes it, so a rejection
  *   has to come back as `{success:false, error}` — a thrown error surfaces as
  *   "All candidates failed" with the venue's reason buried inside. ccxt throws
- *   for everything, including a bad symbol, so every entry point here is a
- *   try/catch that ends in an `OrderResult` or an empty array.
+ *   for everything, including a bad symbol, so placing and cancelling are a
+ *   try/catch that ends in an `OrderResult`. Reading is the other way round:
+ *   open orders and balances throw, because an empty list is an answer ("you
+ *   have none") and a venue that did not respond has not given one.
  * - **Capability is per-venue and lives in `has`.** Trigger orders exist on 13
  *   of 14 venues, stop-market on 11, quote-denominated market buys on 12. Rather
  *   than a hand-kept table, every branch reads the flag ccxt already publishes
@@ -539,6 +541,9 @@ export class CcxtTradingRuntime {
    * only trigger orders: a venue that ignores the flag answers with the regular
    * book again, and two copies of one order in the terminal's order pane is
    * indistinguishable from two real orders.
+   *
+   * Throws when the venue does not answer: "nothing resting" is a different
+   * thing to tell somebody.
    */
   async fetchOpenOrders(
     slot: CexSlot<CexCredentials>,
@@ -570,8 +575,7 @@ export class CcxtTradingRuntime {
       }
       return out
     } catch (error) {
-      this.warn('open-orders', error, slot)
-      return []
+      throw this.warn('open-orders', error, slot)
     }
   }
 
@@ -609,6 +613,7 @@ export class CcxtTradingRuntime {
     }
   }
 
+  /** Throws when the venue does not answer: no money is a different answer. */
   async fetchBalances(
     slot: CexSlot<CexCredentials>,
   ): Promise<Array<NormalizedBalance>> {
@@ -618,8 +623,7 @@ export class CcxtTradingRuntime {
       const raw = await exchange.fetchBalance()
       return normalizeCcxtBalances(raw)
     } catch (error) {
-      this.warn('balances', error, slot)
-      return []
+      throw this.warn('balances', error, slot)
     }
   }
 
@@ -841,7 +845,7 @@ export class CcxtTradingRuntime {
     scope: string,
     error: unknown,
     slot: CexSlot<CexCredentials>,
-  ): void {
+  ): Error {
     const message = this.describe(
       redactSecrets(
         error instanceof Error ? error.message : String(error),
@@ -849,7 +853,9 @@ export class CcxtTradingRuntime {
       ),
       slot,
     )
-    this.opts.onError?.(scope, new Error(message))
+    const reported = new Error(message)
+    this.opts.onError?.(scope, reported)
+    return reported
   }
 
   /** Venue's chance to turn an unactionable rejection into an actionable one. */

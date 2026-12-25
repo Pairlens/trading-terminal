@@ -1,0 +1,51 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/** An exchange that does not answer is not an account with nothing in it. */
+import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
+import { toast } from 'sonner'
+
+import { loadBalances } from '../account-balances'
+import { clearBalances, getBalances } from '@/stores/balances-store'
+
+const usdt = { currency: 'USDT', available: '100', frozen: '0', total: '100' }
+const load = (read: () => Promise<unknown>) =>
+  loadBalances({ read, scope: 'cred', market: 'binance', venue: 'Binance' })
+const down = async () => {
+  throw new Error('timed out')
+}
+const held = () => getBalances().map((b) => [b.currency, b.total])
+
+const notice = spyOn(toast, 'error')
+const warn = spyOn(console, 'warn')
+
+beforeEach(() => {
+  clearBalances()
+  notice.mockReset()
+  warn.mockImplementation(() => {})
+})
+afterEach(clearBalances)
+
+describe('loadBalances', () => {
+  it('replaces what was there with what the exchange says', async () => {
+    await load(async () => [usdt])
+    await load(async () => [{ ...usdt, currency: 'BTC', total: '2' }])
+    expect(held()).toEqual([['BTC', '2']])
+    await load(async () => [])
+    expect(held()).toEqual([])
+  })
+
+  it('keeps the last answer when the exchange does not give one', async () => {
+    await load(async () => [usdt])
+    await load(down)
+    expect(held()).toEqual([['USDT', '100']])
+    expect(notice).not.toHaveBeenCalled()
+  })
+
+  it('says so when there is no answer to keep', async () => {
+    await load(down)
+    expect(notice).toHaveBeenCalledTimes(1)
+    expect(notice.mock.calls[0]?.[1]).toMatchObject({
+      id: 'account-unread:binance',
+    })
+  })
+})

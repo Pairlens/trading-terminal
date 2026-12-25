@@ -379,6 +379,8 @@
     "ordersLockedRiskLimit": "Orders are locked due to a risk limit breach. Unlock in Settings > Risk Management.",
     "buyOrdersLockedRiskLimit": "Buy orders are locked due to a risk limit breach. Unlock in Settings > Risk Management.",
     "positionSizeExceeded": "Order blocked by risk limit: position is {{ratioPct}}% of portfolio, over your {{maxPositionSize}}% max. Adjust in Settings > Risk Management.",
+    "accountUnread": "Couldn't read your {{venue}} account",
+    "accountUnreadBody": "Orders and balances there may be missing or out of date. Check the exchange itself before you trade.",
     "sessionExpired": "Your session expired. Please sign in again.",
     "startFromTemplate": "Start from a template",
     "chips": {

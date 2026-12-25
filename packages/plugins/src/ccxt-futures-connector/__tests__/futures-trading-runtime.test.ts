@@ -266,13 +266,21 @@ describe('fetchPositions', () => {
     ])
   })
 
-  it('degrades to an empty list rather than failing the whole pane', async () => {
+  // An empty list reads as "you hold nothing", so none of these may turn a
+  // venue that did not answer into one.
+  const down = async () => {
+    throw new Error('rate limited')
+  }
+  it('says so when the venue does not answer', async () => {
     const { exchange } = fakeExchange({
-      fetchPositions: async () => {
-        throw new Error('rate limited')
-      },
+      fetchPositions: down,
+      fetchBalance: down,
+      fetchOpenOrders: down,
     })
-    expect(await runtime(exchange).fetchPositions(slot())).toEqual([])
+    const r = runtime(exchange)
+    expect(r.fetchPositions(slot())).rejects.toThrow('rate limited')
+    expect(r.fetchBalances(slot())).rejects.toThrow('rate limited')
+    expect(r.fetchOpenOrders(slot())).rejects.toThrow('rate limited')
   })
 })
 

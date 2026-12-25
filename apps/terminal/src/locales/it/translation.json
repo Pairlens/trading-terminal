@@ -1391,6 +1391,8 @@
     "ordersLockedRiskLimit": "Gli ordini sono bloccati per il superamento di un limite di rischio. Sbloccali in Impostazioni > Gestione del rischio.",
     "buyOrdersLockedRiskLimit": "Gli acquisti sono bloccati per il superamento di un limite di rischio. Sbloccali in Impostazioni > Gestione del rischio.",
     "positionSizeExceeded": "Ordine bloccato dal limite di rischio: la posizione è pari al {{ratioPct}}% del portafoglio, oltre il tuo massimo del {{maxPositionSize}}%. Modifica in Impostazioni > Gestione del rischio.",
+    "accountUnread": "Impossibile leggere il tuo conto {{venue}}",
+    "accountUnreadBody": "Ordini e saldi potrebbero mancare o non essere aggiornati. Controlla direttamente sull'exchange prima di operare.",
     "sessionExpired": "La tua sessione è scaduta. Accedi di nuovo.",
     "startFromTemplate": "Inizia da un modello",
     "chips": {

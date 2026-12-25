@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 7
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -25,6 +25,10 @@ Four tabs, bound to whichever connected account you pick in the panel header.
 | **Orders**    | Orders still waiting to fill, with a cancel button per row    |
 | **Fills**     | Your trade history: side, pair, price, size, fee and time     |
 | **Balances**  | Every asset on the account, totalled in your display currency |
+
+**When an exchange does not answer.** You get a notice that your account there
+could not be read, because an empty Orders tab would look like nothing is
+waiting to fill. Balances keep the last figures the exchange gave.
 
 **Why the Positions tab is empty on a spot account.** A "position" in the
 trading sense is something you opened with borrowed money and will have to close

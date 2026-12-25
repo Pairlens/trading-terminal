@@ -1391,6 +1391,8 @@
     "ordersLockedRiskLimit": "Las órdenes están bloqueadas por haberse superado un límite de riesgo. Desbloquéalas en Configuración > Gestión de riesgo.",
     "buyOrdersLockedRiskLimit": "Las compras están bloqueadas por haberse superado un límite de riesgo. Desbloquéalas en Configuración > Gestión de riesgo.",
     "positionSizeExceeded": "Orden bloqueada por límite de riesgo: la posición es el {{ratioPct}}% de tu cartera, por encima de tu máximo del {{maxPositionSize}}%. Ajústalo en Configuración > Gestión de riesgo.",
+    "accountUnread": "No se pudo leer tu cuenta de {{venue}}",
+    "accountUnreadBody": "Puede que falten órdenes y saldos o que no estén al día. Compruébalo en el propio exchange antes de operar.",
     "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "startFromTemplate": "Empezar con una plantilla",
     "chips": {

@@ -1457,6 +1457,8 @@
     "ordersLockedRiskLimit": "Zlecenia są zablokowane z powodu przekroczenia limitu ryzyka. Odblokuj je w Ustawienia > Zarządzanie ryzykiem.",
     "buyOrdersLockedRiskLimit": "Zakupy są zablokowane z powodu przekroczenia limitu ryzyka. Odblokuj je w Ustawienia > Zarządzanie ryzykiem.",
     "positionSizeExceeded": "Zlecenie zablokowane przez limit ryzyka: pozycja stanowi {{ratioPct}}% portfela, powyżej maksimum {{maxPositionSize}}%. Dostosuj to w Ustawienia > Zarządzanie ryzykiem.",
+    "accountUnread": "Nie udało się odczytać konta {{venue}}",
+    "accountUnreadBody": "Zlecenia i salda mogą być niepełne lub nieaktualne. Przed transakcją sprawdź je bezpośrednio na giełdzie.",
     "sessionExpired": "Twoja sesja wygasła. Zaloguj się ponownie.",
     "startFromTemplate": "Zacznij od szablonu",
     "chips": {

@@ -1325,4 +1325,22 @@ describe('refusals', () => {
     expect(result.success).toBe(false)
     expect(result.error).toContain("Unknown credential 'nope'")
   })
+
+  it('has no balances to report for an account that is not signed in', async () => {
+    const plugin = await track(
+      await build(
+        binanceCcxtVenue,
+        binanceMarketConnectorManifest,
+        BINANCE_MARKET,
+        { mode: 'live' },
+      ),
+    )
+    await expect(
+      plugin.execute({
+        capability: 'trading:balances',
+        params: { action: 'fetch', credentialId: 'nope' },
+        context: context(''),
+      }),
+    ).rejects.toThrow('not connected to Binance')
+  })
 })

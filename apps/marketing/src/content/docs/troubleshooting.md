@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 20 DEC 2026
+updated: 25 DEC 2026
 readTime: 8 min read
 ---
 
@@ -179,6 +179,17 @@ sign in again. Keys never do, because they were only ever here. See
 **Touch ID stopped working on macOS.** macOS invalidates the key whenever the
 fingerprints on the Mac change. Your password still works, and Touch ID can be
 re-enrolled. This is why Touch ID can never be your only way in.
+
+## My account could not be read
+
+The notice **Couldn't read your account** means the exchange did not answer when
+Pairlens asked for your orders or balances. What you see for that exchange may
+be missing or out of date, so check the exchange itself before you trade on it.
+
+A dropped connection is the usual cause, and restarting the app asks again. If
+it comes back every time, the API key is the likely one: it may have expired, or
+it may lack permission to read the account. Create a new key and
+[connect it again](/docs/connect-an-exchange).
 
 ## An order will not submit
 

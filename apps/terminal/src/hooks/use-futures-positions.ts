@@ -19,6 +19,7 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 
+import type { Query } from '@tanstack/react-query'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type { NormalizedPosition } from '@pairlens/market-engine/types'
 
@@ -138,7 +139,10 @@ export function useFuturesPositions(accounts: Array<FuturesAccount>) {
       // Positions move when an order fills, not per tick. Refetched on focus
       // so a fill placed from the ticket shows up without a manual reload.
       staleTime: 30_000,
-      refetchInterval: 60_000,
+      // An account that did not answer is asked again sooner: right after a
+      // start it is usually still signing in.
+      refetchInterval: (query: Query<FuturesAccountPositions>) =>
+        query.state.data?.error ? 5_000 : 60_000,
     })),
     combine: (results) => ({
       // Rows as they land: a venue still in flight contributes nothing rather
