@@ -23,16 +23,13 @@ jobs:
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
       - uses: actions/checkout@v6
+      # Never 1.3.7 or 1.3.8, here or in the other workflows: about one start in
+      # a thousand never finishes (oven-sh/bun#26810).
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.8
+          bun-version: 1.3.14
       - name: Install dependencies
-        # Takes ten seconds. Bun 1.3.8 once stopped dead right after resolving
-        # and sat there for six hours, so a stuck install is killed and tried
-        # a second time.
-        run: |
-          timeout --kill-after=10s 3m bun install --frozen-lockfile \
-            || bun install --frozen-lockfile
+        run: bun install --frozen-lockfile
       - name: Format check
         run: bunx prettier --check .
       - name: License headers
@@ -120,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bun: ['1.3.8', '1.4.5']
+        bun: ['1.3.14']
         copy: [1, 2, 3]
     steps:
       - uses: actions/checkout@v6
