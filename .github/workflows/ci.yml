@@ -79,8 +79,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Desktop (Tauri) Rust gate — cargo check + clippy (-D warnings) on the
-  # src-tauri crate. Blocking; cargo artifacts are cached so it stays fast.
+  # Desktop (Tauri) Rust gate: cargo check, clippy (-D warnings) for Linux and
+  # macOS, and the unit tests of the src-tauri crate. Blocking; cargo artifacts
+  # are cached so it stays fast.
   rust:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -99,6 +100,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+          targets: aarch64-apple-darwin
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri
@@ -114,3 +116,14 @@ jobs:
         run: cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Clippy
         run: cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings
+      # The code behind cfg(target_os = "macos"), the keychain included, only
+      # exists for this target. Clippy never links, so the few dependencies
+      # that bring Objective-C can have a compiler that does nothing.
+      - name: Clippy (macOS)
+        env:
+          CC_aarch64_apple_darwin: 'true'
+          AR_aarch64_apple_darwin: 'true'
+          RANLIB_aarch64_apple_darwin: 'true'
+        run: cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --target aarch64-apple-darwin --all-targets -- -D warnings
+      - name: Cargo test
+        run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --lib

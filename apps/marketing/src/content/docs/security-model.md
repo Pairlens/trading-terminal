@@ -4,7 +4,7 @@ description: Seven security guarantees, each with the mechanism that enforces it
 group: institutions
 order: 2
 eyebrow: For institutions
-updated: 18 DEC 2026
+updated: 26 DEC 2026
 readTime: 7 min read
 ---
 
@@ -33,7 +33,8 @@ to or stored on a Pairlens server, in any deployment, signed in or not.
 
 **Enforcement.** On desktop they are written to the OS keychain (macOS
 Keychain, Windows Credential Manager, Linux Secret Service) through Tauri
-commands backed by the Rust `keyring` crate. In a browser they live in the
+commands. On macOS that is the data protection keychain, which opens an item
+only to apps signed by us for that purpose. In a browser they live in the
 credential vault: AES-256-GCM ciphertext in localStorage under a single data
 key, which every protector the user enrolls (a vault password, a passkey via
 PRF, or Touch ID on macOS) wraps a copy of. Enrolling a protector is a
