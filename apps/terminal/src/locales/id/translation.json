@@ -7832,8 +7832,8 @@
       "bought": "{{value}} dibeli",
       "sold": "{{value}} dijual",
       "traders": "Trader",
-      "low24h": "Rendah 24h {{price}}",
-      "high24h": "Tinggi 24h {{price}}",
+      "low24h": "Min 24h {{price}}",
+      "high24h": "Maks 24h {{price}}",
       "group": {
         "top10": "Top 10",
         "creator": "Pembuat",

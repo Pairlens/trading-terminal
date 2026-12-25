@@ -7832,8 +7832,8 @@
       "bought": "{{value}} alındı",
       "sold": "{{value}} satıldı",
       "traders": "Traderlar",
-      "low24h": "24h düşük {{price}}",
-      "high24h": "24h yüksek {{price}}",
+      "low24h": "24h dip {{price}}",
+      "high24h": "24h zirve {{price}}",
       "group": {
         "top10": "İlk 10",
         "creator": "Kurucu",
