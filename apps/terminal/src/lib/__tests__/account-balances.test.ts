@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { toast } from 'sonner'
 
 import { loadBalances } from '../account-balances'
+import { nextReadMs } from '@/hooks/use-futures-positions'
 import { clearBalances, getBalances } from '@/stores/balances-store'
 
 const usdt = { currency: 'USDT', available: '100', frozen: '0', total: '100' }
@@ -47,5 +48,18 @@ describe('loadBalances', () => {
     expect(notice.mock.calls[0]?.[1]).toMatchObject({
       id: 'account-unread:binance',
     })
+  })
+
+  it('stays quiet where the user may never have opened an account', async () => {
+    await loadBalances({ read: down, scope: 'cred', market: 'polymarket' })
+    expect(notice).not.toHaveBeenCalled()
+  })
+})
+
+describe('asking an account for its positions again', () => {
+  it('tries soon a few times, then once a minute', () => {
+    expect([0, 1, 2, 3, 4, 5, 500].map(nextReadMs)).toEqual([
+      60_000, 5_000, 5_000, 5_000, 5_000, 60_000, 60_000,
+    ])
   })
 })

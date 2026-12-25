@@ -938,10 +938,14 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 err,
               )
               // Resting orders the user cannot see are worse than a notice.
-              tellAccountUnread(
-                venueMarket,
-                venueNameOf(pluginManager.getActivePlugins(), venueMarket),
-              )
+              // Not for the futures side of a spot key, which most people
+              // never opened: there the positions panel names the account.
+              if (venueMarket === cred.market) {
+                tellAccountUnread(
+                  venueMarket,
+                  venueNameOf(pluginManager.getActivePlugins(), venueMarket),
+                )
+              }
             })
 
           // REST backfill — fetch account balances
@@ -1028,7 +1032,6 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           }),
         scope: dexBalanceCredentialKey(walletId, market),
         market,
-        venue: venueNameOf(pluginManager.getActivePlugins(), market),
       })
     },
     [pluginManager],
@@ -1929,7 +1932,10 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           }),
         scope: scope ?? credentialId,
         market,
-        venue: venueNameOf(pluginManager.getActivePlugins(), market),
+        // A scope of its own means the futures side of a spot key.
+        ...((scope ?? credentialId) === credentialId && {
+          venue: venueNameOf(pluginManager.getActivePlugins(), market),
+        }),
       })
     },
     [pluginManager],

@@ -19,7 +19,7 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 
-import type { Query } from '@tanstack/react-query'
+import type { Query, QueryFunctionContext } from '@tanstack/react-query'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type { NormalizedPosition } from '@pairlens/market-engine/types'
 
@@ -46,6 +46,18 @@ export type FuturesAccountPositions = {
   positions: Array<NormalizedPosition>
   /** What the venue said went wrong, verbatim. */
   error: string | null
+  /** Reads in a row that got no answer. */
+  failedReads: number
+}
+
+/**
+ * When to ask an account again. One that did not answer is asked sooner: right
+ * after a start it is usually still signing in. Only a few times, though. A key
+ * without futures permission never answers, and an exchange can block an
+ * address that keeps sending requests it refuses.
+ */
+export function nextReadMs(failedReads: number): number {
+  return failedReads > 0 && failedReads < 5 ? 5_000 : 60_000
 }
 
 export function useFuturesAccounts(): Array<FuturesAccount> {
@@ -105,7 +117,10 @@ export function useFuturesPositions(accounts: Array<FuturesAccount>) {
         account.credentialId,
         account.mode,
       ],
-      queryFn: async (): Promise<FuturesAccountPositions> => {
+      queryFn: async ({
+        client,
+        queryKey,
+      }: QueryFunctionContext): Promise<FuturesAccountPositions> => {
         try {
           const result = await account.plugin.execute({
             capability: 'trading:positions',
@@ -127,22 +142,25 @@ export function useFuturesPositions(accounts: Array<FuturesAccount>) {
               ? (result as Array<NormalizedPosition>)
               : [],
             error: null,
+            failedReads: 0,
           }
         } catch (err) {
           return {
             account,
             positions: [],
             error: err instanceof Error ? err.message : String(err),
+            failedReads:
+              1 +
+              (client.getQueryData<FuturesAccountPositions>(queryKey)
+                ?.failedReads ?? 0),
           }
         }
       },
       // Positions move when an order fills, not per tick. Refetched on focus
       // so a fill placed from the ticket shows up without a manual reload.
       staleTime: 30_000,
-      // An account that did not answer is asked again sooner: right after a
-      // start it is usually still signing in.
       refetchInterval: (query: Query<FuturesAccountPositions>) =>
-        query.state.data?.error ? 5_000 : 60_000,
+        nextReadMs(query.state.data?.failedReads ?? 0),
     })),
     combine: (results) => ({
       // Rows as they land: a venue still in flight contributes nothing rather

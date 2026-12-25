@@ -28,8 +28,13 @@ export async function loadBalances({
   /** Where the records land in the store. */
   scope: string
   market: string
-  /** The venue as the user knows it. */
-  venue: string
+  /**
+   * The venue as the user knows it, for the notice when it does not answer.
+   * Leave it out where silence is normal: one key also signs in at the
+   * exchange's futures side and one wallet on every chain, and most people
+   * never opened an account there.
+   */
+  venue?: string
 }): Promise<void> {
   try {
     const records = await read()
@@ -49,7 +54,7 @@ export async function loadBalances({
   } catch (err) {
     console.warn(`[market-data] Balance fetch failed for ${market}:`, err)
     // The last answer is still on screen. Only an empty one misleads.
-    if (!hasBalancesFor(scope)) tellAccountUnread(market, venue)
+    if (venue && !hasBalancesFor(scope)) tellAccountUnread(market, venue)
   }
 }
 
