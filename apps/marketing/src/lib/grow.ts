@@ -26,16 +26,22 @@ export interface Spot {
   x: number
   y: number
   scale: number
+  /** How much of its left side the twin cuts off, in its own pixels. */
+  cut?: number
 }
 
-/** The picture of a tile fills its frame from the top left corner, and what
- * does not fit is cut off. This is the whole of it. */
-export function pictureSpot(big: Rect, small: Rect): Spot {
+/** The picture of a tile fills its frame from the top, and what does not fit is
+ * cut off. `across` is its `object-position`: 0 keeps the left side of it, 1
+ * the right side. This is the whole of it. */
+export function pictureSpot(big: Rect, small: Rect, across = 0): Spot {
   const width = Math.max(small.width, (small.height * big.width) / big.height)
+  const scale = width / big.width
+  const off = (width - small.width) * across
   return {
-    x: small.left - big.left,
+    x: small.left - off - big.left,
     y: small.top - big.top,
-    scale: width / big.width,
+    scale,
+    cut: off / scale,
   }
 }
 
@@ -93,10 +99,16 @@ function movesOf({ stage, tile, pictures, words }: Twins): Array<Move> {
     one.left - all.left,
   ].map((edge) => `${edge}px`)
 
-  const moveOf = (part: HTMLElement, { x, y, scale }: Spot): Move => ({
+  const moveOf = (part: HTMLElement, { x, y, scale, cut }: Spot): Move => ({
     part,
-    small: { transform: `translate(${x}px, ${y}px) scale(${scale})` },
-    big: { transform: 'translate(0px, 0px) scale(1)' },
+    small: {
+      transform: `translate(${x}px, ${y}px) scale(${scale})`,
+      ...(cut && { clipPath: `inset(0px 0px 0px ${cut}px)` }),
+    },
+    big: {
+      transform: 'translate(0px, 0px) scale(1)',
+      ...(cut && { clipPath: 'inset(0px 0px 0px 0px)' }),
+    },
   })
   const pairs = (
     names: Twins['words'],
@@ -115,7 +127,11 @@ function movesOf({ stage, tile, pictures, words }: Twins): Array<Move> {
       big: { clipPath: `inset(0px 0px 0px 0px round ${round})` },
     },
     ...pairs(pictures, (part, twin) =>
-      pictureSpot(part.getBoundingClientRect(), twin.getBoundingClientRect()),
+      pictureSpot(
+        part.getBoundingClientRect(),
+        twin.getBoundingClientRect(),
+        parseFloat(getComputedStyle(twin).objectPosition) / 100,
+      ),
     ),
     ...pairs(words, (part, twin) => wordsSpot(lineOf(part), lineOf(twin))),
   ]
@@ -154,7 +170,7 @@ export async function shrink(twins: Twins): Promise<void> {
     running.map(({ effect }) => {
       const part = (effect as KeyframeEffect).target as HTMLElement
       const { transform, clipPath } = getComputedStyle(part)
-      return [part, part === stage ? { clipPath } : { transform }]
+      return [part, part === stage ? { clipPath } : { transform, clipPath }]
     }),
   )
   // Measured at full size.

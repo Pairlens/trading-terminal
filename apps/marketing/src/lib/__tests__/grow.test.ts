@@ -15,13 +15,19 @@ describe('where the parts of an open clip come from', () => {
 
   test('a picture as wide as its frame', () => {
     const spot = pictureSpot(big, rect(100, 50, 800, 400))
-    expect(spot).toEqual({ x: 40, y: -150, scale: 0.5 })
+    expect(spot).toEqual({ x: 40, y: -150, scale: 0.5, cut: 0 })
   })
 
   test('a picture that is cut off on the right', () => {
     // 500 high needs 800 of width, and the frame has 300.
     const spot = pictureSpot(big, rect(60, 200, 300, 500))
-    expect(spot).toEqual({ x: 0, y: 0, scale: 0.5 })
+    expect(spot).toEqual({ x: 0, y: 0, scale: 0.5, cut: 0 })
+  })
+
+  test('a picture that is cut off on the left', () => {
+    // The 500 that do not fit are on the other side of it: 1000 at full size.
+    const spot = pictureSpot(big, rect(60, 200, 300, 500), 1)
+    expect(spot).toEqual({ x: -500, y: 0, scale: 0.5, cut: 1000 })
   })
 
   test('words, with the middle of their first lines on each other', () => {
