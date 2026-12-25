@@ -50,11 +50,11 @@ on:
         default: false
 
 # Everything else drops to none the moment this block exists: `contents` writes
-# the tag, `checks` reads whether CI passed on HEAD. The bump commit goes to
+# the tag, `actions` reads whether CI passed on HEAD. The bump commit goes to
 # main with the RELEASE_DEPLOY_KEY deploy key instead (see the checkout below).
 permissions:
   contents: write
-  checks: read
+  actions: read
 
 # Two of these overlapping would race on the same version bump.
 concurrency:
@@ -133,24 +133,25 @@ jobs:
         run: |
           set -euo pipefail
           SHA=$(git rev-parse HEAD)
-          RUNS=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '.check_runs')
-          # This job is itself a check run on HEAD, and it is still running
-          # while it asks. Counting it made the guard block every run from
-          # its first day ("still running: decide"), so nothing was ever cut.
-          # A run's jobs all link to /actions/runs/<its id>/, so drop those.
-          RUNS=$(jq --arg own "/actions/runs/$GITHUB_RUN_ID/" \
-            '[.[] | select((.details_url // "") | contains($own) | not)]' <<< "$RUNS")
-          FAILED=$(jq -r '[.[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name] | join(", ")' <<< "$RUNS")
-          BUSY=$(jq -r '[.[] | select(.status != "completed") | .name] | join(", ")' <<< "$RUNS")
-          BLOCK=""
-          if [ -n "$FAILED" ]; then BLOCK="failing: $FAILED"; fi
-          if [ -n "$BUSY" ]; then BLOCK="${BLOCK:+$BLOCK; }still running: $BUSY"; fi
-          # No checks at all is not evidence of breakage — the release commit
-          # itself never triggers CI, since a GITHUB_TOKEN push cannot.
+          # CI's own runs and nothing else. Asking for every check on the commit
+          # blocked releases twice: this job found itself "still running", and
+          # the nightly run, which starts minutes earlier, is red whenever an
+          # exchange is down. A pull request can share this commit (main into
+          # another branch), and its result is about that branch.
+          CI=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=100" \
+            --jq '[.workflow_runs[] | select(.event != "pull_request")][0]
+              | if . then "\(.status) \(.conclusion)" else "" end')
+          case "$CI" in
+            '' | 'completed success') BLOCK="" ;;
+            completed*) BLOCK="CI ended with: ${CI#completed }" ;;
+            *) BLOCK="CI is still running" ;;
+          esac
+          # No run at all is not evidence of breakage: a push with GITHUB_TOKEN
+          # starts none.
           if [ -n "$BLOCK" ] && [ "$FORCE" != "true" ]; then
             echo "blocked=true" >> "$GITHUB_OUTPUT"
-            echo "### Skipped: checks on \`${SHA:0:7}\` — $BLOCK" >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::Release due, but checks on $SHA are not green ($BLOCK)."
+            echo "### Skipped: \`${SHA:0:7}\` is not green. $BLOCK" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Release due, but $SHA is not green. $BLOCK."
           fi
 
       - name: Dry run — stop before tagging

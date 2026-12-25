@@ -13,6 +13,7 @@ import type {
 } from '../assistant-tools'
 import type { CustomIndicatorMeta } from '@pairlens/shared/plugin-types'
 import type { ToolExecutionOptions } from 'ai'
+import type { BotDefinition } from '@/stores/bots-store'
 import { formatToolLabel } from '@/lib/copilot/tool-labels'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { useBotRunsStore } from '@/stores/bot-runs-store'
@@ -217,6 +218,122 @@ describe('update_bot', () => {
     expect(bot.params).toEqual({ length: 30 })
     expect(bot.mode).toBe('paper')
     expect(bot.enabled).toBe(false)
+  })
+})
+
+describe('a live bot is the user’s to change', () => {
+  const SOURCE = 'meta = ...\ndef compute(ctx): ...'
+
+  function seedBot(state: Partial<BotDefinition>) {
+    const scriptId = seedScript(strategyMeta('live'))
+    const botId = useBotsStore.getState().createBot({
+      name: 'Trend',
+      scriptId,
+      market: 'okx',
+      pair: 'BTC-USDT',
+      timeframe: '1h',
+      params: { length: 14 },
+    })
+    useBotsStore.getState().updateBot(botId, state)
+    return { botId, scriptId }
+  }
+
+  const botNow = (id: string) =>
+    useBotsStore.getState().bots.find((b) => b.id === id)!
+  const sourceNow = (id: string) =>
+    useIndicatorScriptsStore.getState().scripts.find((s) => s.id === id)!.source
+
+  const running = { mode: 'live', enabled: true } as const
+  // How the same bot reads in a second window, and after a restart.
+  const waiting = { mode: 'live', enabled: false, needsRearm: true } as const
+
+  for (const [state, bot] of Object.entries({ running, waiting })) {
+    test(`its size, params and guards stay as they are (${state})`, async () => {
+      const { botId } = seedBot(bot)
+      const before = botNow(botId)
+      const tools = buildAssistantTools(makeDeps())
+
+      for (const change of [
+        { sizing: { kind: 'percent-equity' as const, value: 1 } },
+        { params: { length: 2 } },
+        { guards: {} },
+        { name: 'Renamed', params: { length: 2 } },
+      ]) {
+        const result = (await tools.update_bot.execute(
+          { botId, ...change },
+          callOpts,
+        )) as { error?: string }
+        expect(result.error).toContain('real money')
+        expect(result.error).toContain('"Trend"')
+        expect(botNow(botId)).toEqual(before)
+      }
+    })
+
+    test(`its strategy code stays as it is (${state})`, async () => {
+      const { scriptId } = seedBot(bot)
+      useIndicatorScriptsStore.getState().addModule(scriptId, 'helpers.py', 'x')
+      const applied: Array<string> = []
+      const bridge = makeBridge({
+        applyEdit: () => applied.push('edit'),
+        deleteFile: () => applied.push('delete'),
+      })
+
+      // With the workbench open the edit goes through the editor instead.
+      for (const getWorkbench of [() => null, () => bridge]) {
+        const tools = buildAssistantTools(makeDeps({ getWorkbench }))
+        for (const path of ['main.py', 'helpers.py', 'new.py']) {
+          const result = (await tools.update_script.execute(
+            { scriptId, path, source: 'something else' },
+            callOpts,
+          )) as { error?: string }
+          expect(result.error).toContain('real money')
+        }
+        const deleted = (await tools.delete_file.execute(
+          { scriptId, path: 'helpers.py' },
+          callOpts,
+        )) as { error?: string }
+        expect(deleted.error).toContain('real money')
+      }
+
+      expect(applied).toEqual([])
+      expect(sourceNow(scriptId)).toBe(SOURCE)
+      const script = useIndicatorScriptsStore
+        .getState()
+        .scripts.find((s) => s.id === scriptId)!
+      expect(script.modules).toEqual([{ path: 'helpers.py', source: 'x' }])
+    })
+  }
+
+  test('it can still be renamed', async () => {
+    const { botId } = seedBot(running)
+    const tools = buildAssistantTools(makeDeps())
+    const result = (await tools.update_bot.execute(
+      { botId, name: 'Trend 1h' },
+      callOpts,
+    )) as { error?: string }
+    expect(result.error).toBeUndefined()
+    expect(botNow(botId).name).toBe('Trend 1h')
+    expect(botNow(botId).enabled).toBe(true)
+  })
+
+  test('a running paper bot and other scripts can still be changed', async () => {
+    seedBot(running)
+    const paper = seedBot({ mode: 'paper', enabled: true })
+    const tools = buildAssistantTools(makeDeps())
+
+    const tuned = (await tools.update_bot.execute(
+      { botId: paper.botId, params: { length: 30 } },
+      callOpts,
+    )) as { error?: string }
+    expect(tuned.error).toBeUndefined()
+    expect(botNow(paper.botId).params).toEqual({ length: 30 })
+
+    const edited = (await tools.update_script.execute(
+      { scriptId: paper.scriptId, source: 'something else' },
+      callOpts,
+    )) as { error?: string }
+    expect(edited.error).toBeUndefined()
+    expect(sourceNow(paper.scriptId)).toBe('something else')
   })
 })
 

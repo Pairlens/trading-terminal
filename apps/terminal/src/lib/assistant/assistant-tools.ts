@@ -13,7 +13,10 @@
  * Safety is structural, not prompt-deep: `create_bot` goes through the bots
  * store, whose `createBot` hardcodes paper mode and disabled; `update_bot`'s
  * schema simply has no `mode` or `enabled` field. The assistant can build and
- * tune a bot but arming stays a human act in the ARM LIVE dialog.
+ * tune a bot but arming stays a human act in the ARM LIVE dialog. Once a bot
+ * is live, its size, params, guards and strategy code are out of reach too
+ * (`liveBotRefusal`): the runtime reads all four fresh on every bar, so an
+ * edit would change what trades real money with nobody asked.
  *
  * The Python runtime is injected (`deps.getPython`) rather than imported:
  * `python-runtime.ts` pulls the worker in through a Vite-only `?worker`
@@ -36,6 +39,7 @@ import type {
   CustomIndicatorModule,
 } from '@pairlens/shared/plugin-types'
 import type { BacktestSignals } from '@/lib/indicators/backtest'
+import type { BotDefinition } from '@/stores/bots-store'
 import {
   ENTRY_FILE,
   isValidModulePath,
@@ -44,6 +48,7 @@ import {
 } from '@/stores/indicator-scripts-store'
 import { useBotRunsStore } from '@/stores/bot-runs-store'
 import { useBotsStore } from '@/stores/bots-store'
+import { botsUsingScript } from '@/lib/bots/bot-script-link'
 import { fetchHistoryDepth } from '@/lib/indicators/fetch-depth'
 import { customIndicatorType } from '@/lib/indicators/custom-indicator-registry'
 import { normalizePairKey } from '@/lib/pairs'
@@ -249,6 +254,44 @@ function resolveScript(
   return script
 }
 
+/**
+ * The refusal for a change that would reach a live bot, or null when none of
+ * these bots is live.
+ *
+ * `mode` alone decides, not `enabled`. A bot armed in another window arrives
+ * here as switched off and waiting to be re-armed, and so does every live bot
+ * after a restart, while the user typed ARM LIVE for exactly these settings.
+ */
+function liveBotRefusal(
+  bots: Array<BotDefinition>,
+  what: string,
+): { error: string } | null {
+  const live = bots.filter((bot) => bot.mode === 'live')
+  if (live.length === 0) return null
+  const names = live.map((bot) => `"${bot.name}" (id ${bot.id})`).join(', ')
+  return {
+    error: `Nothing was changed. ${what} real money: ${names}. Only the user changes a live bot. Tell them what you would change and why, so they can do it themselves, or offer to do it after they switch Live trading off in the bot's settings.`,
+  }
+}
+
+/** Every bot, read from storage first when no page has done that yet. */
+function allBots(): Array<BotDefinition> {
+  useBotsStore.getState().load()
+  return useBotsStore.getState().bots
+}
+
+/** The same refusal for a script: editing it edits every bot that runs it. */
+function liveScriptRefusal(scriptId: string): { error: string } | null {
+  const refusal = liveBotRefusal(
+    botsUsingScript(allBots(), scriptId),
+    'This strategy runs a bot that trades',
+  )
+  if (!refusal) return null
+  return {
+    error: `${refusal.error} You can also write the new version as a separate script with create_script and deploy that as a paper bot.`,
+  }
+}
+
 /** The script's files, preferring the workbench's live editor buffers. */
 function currentFiles(
   deps: AssistantToolDeps,
@@ -442,7 +485,7 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
 
     update_script: tool({
       description:
-        'Replace the full content of one file of a script, then validate it in the runtime. A new module path creates the file. Edits are saved with version history, so the user can always roll back. Returns the validation outcome — on a Python error, read the traceback and fix it with another update_script call.',
+        'Replace the full content of one file of a script, then validate it in the runtime. A new module path creates the file. Edits are saved with version history, so the user can always roll back. Refused while a live bot runs the script. Returns the validation outcome — on a Python error, read the traceback and fix it with another update_script call.',
       inputSchema: z.object({
         scriptId: z
           .string()
@@ -462,6 +505,8 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
             error: `'${path}' is not a valid module path (lowercase .py, importable name).`,
           }
         }
+        const refusal = liveScriptRefusal(script.id)
+        if (refusal) return refusal
 
         const workbench = deps.getWorkbench()
         const store = useIndicatorScriptsStore.getState()
@@ -493,7 +538,7 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
 
     delete_file: tool({
       description:
-        'Delete one helper module from a script and re-validate what is left. Use it when a module you added is no longer imported. main.py is the entry point and can only be rewritten, never removed.',
+        'Delete one helper module from a script and re-validate what is left. Use it when a module you added is no longer imported. main.py is the entry point and can only be rewritten, never removed. Refused while a live bot runs the script.',
       inputSchema: z.object({
         scriptId: z
           .string()
@@ -515,6 +560,8 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
             error: `'${path}' is not a file of this script. It has: ${files.map((f) => f.path).join(', ')}.`,
           }
         }
+        const refusal = liveScriptRefusal(script.id)
+        if (refusal) return refusal
 
         const workbench = deps.getWorkbench()
         if (workbench) workbench.deleteFile(script.id, path)
@@ -905,7 +952,7 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
 
     update_bot: tool({
       description:
-        "Edit a bot's name, strategy params, sizing, or guards. Sizing and guards REPLACE the existing config when given; params merge onto the declared inputs. Cannot change mode, enabled state, market, pair, timeframe, or script — those are the user's, on the bots page.",
+        "Edit a bot's name, strategy params, sizing, or guards. Sizing and guards REPLACE the existing config when given; params merge onto the declared inputs. On a live bot only the name can be changed. Cannot change mode, enabled state, market, pair, timeframe, or script — those are the user's, on the bots page.",
       inputSchema: z.object({
         botId: z.string(),
         name: z.string().min(1).max(80).optional(),
@@ -914,9 +961,17 @@ export function buildAssistantTools(deps: AssistantToolDeps) {
         guards: guardsSchema.optional(),
       }),
       execute: async ({ botId, name, params, sizing, guards }) => {
-        const store = useBotsStore.getState()
-        const bot = store.bots.find((b) => b.id === botId)
+        const bot = allBots().find((b) => b.id === botId)
         if (!bot) return { error: `No bot with id '${botId}'. Use list_bots.` }
+        if (
+          params !== undefined ||
+          sizing !== undefined ||
+          guards !== undefined
+        ) {
+          const refusal = liveBotRefusal([bot], 'This bot trades')
+          if (refusal) return refusal
+        }
+        const store = useBotsStore.getState()
         const script = findScript(bot.scriptId)
         const patch: Parameters<typeof store.updateBot>[1] = {}
         if (name !== undefined) patch.name = name
