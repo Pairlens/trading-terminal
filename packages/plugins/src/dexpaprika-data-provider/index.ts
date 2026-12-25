@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { fetchOhlcv } from './ohlcv-client'
 import { closeAllConnections, subscribeTicker } from './ticker-client'
-import { clearPoolCache, networkForMarket } from './pool-resolver'
+import {
+  clearPoolCache,
+  networkForMarket,
+  priceNetworkForMarket,
+} from './pool-resolver'
 import { fetchNetworkStats, fetchPoolStats } from './pool-stats-client'
 import type { CandleUpdate, TickerUpdate } from '@pairlens/market-engine/types'
 import type {
@@ -79,7 +83,7 @@ export function createDexpaprikaDataProviderPlugin(
         pair,
         timeframe,
         limit,
-        networkForMarket(context.market),
+        priceNetworkForMarket(context.market),
       )
     }
 
@@ -137,7 +141,7 @@ export function createDexpaprikaDataProviderPlugin(
     if (capability === 'market-data:candles') {
       const pair = String(p['pair'] ?? context.pair)
       const timeframe = String(p['timeframe'] ?? context.timeframe)
-      const network = networkForMarket(context.market)
+      const network = priceNetworkForMarket(context.market)
       const key = `${network}:${pair}:${timeframe}`
 
       const push = async (type: 'snapshot' | 'update', limit: number) => {
@@ -171,7 +175,7 @@ export function createDexpaprikaDataProviderPlugin(
 
     if (capability === 'market-data:ticker') {
       const pair = String(p['pair'] ?? context.pair)
-      const network = networkForMarket(context.market)
+      const network = priceNetworkForMarket(context.market)
       let unsub: (() => void) | null = null
       let aborted = false
 
