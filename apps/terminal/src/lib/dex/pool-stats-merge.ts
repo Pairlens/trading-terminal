@@ -12,7 +12,7 @@
  * successfully, so a lower-priority provider is never consulted. A supplement
  * has to be a second, explicit read.
  *
- * Three rules make that safe, and each one is a way this goes wrong:
+ * Four rules make that safe, and each one is a way this goes wrong:
  *
  *  1. **Same pool, or no merge.** Two providers resolve pools independently and
  *     do not agree: for SOL/USDC, GeckoTerminal picks a Raydium pool and
@@ -28,11 +28,16 @@
  *     row claims to BE. A merged row that reported DexScreener's `source` would
  *     make every other number look like DexScreener measured it.
  *
+ *  4. **Same coin first.** Two providers can name one pool the other way round,
+ *     and then one's base reserve is the other's quote reserve. The supplement
+ *     is turned before it fills anything.
+ *
  * The one honest wrinkle: the two providers sampled at slightly different
  * moments, so a filled window figure can be a few seconds out of step with its
  * neighbours. That is a smaller distortion than a dash, and provenance is
  * reported so the pane can say where a cell came from.
  */
+import { sameSymbol, turnPoolStats } from '@pairlens/market-engine/pool-leg'
 import type {
   PoolStats,
   PoolStatsSource,
@@ -78,6 +83,15 @@ export function samePool(a: PoolStats, b: PoolStats): boolean {
   return left.length > 0 && left === right
 }
 
+/** Whether the two name the pool's coins in opposite order. */
+function namedTheOtherWay(a: PoolStats, b: PoolStats): boolean {
+  return (
+    !sameSymbol(a.baseSymbol, b.baseSymbol) &&
+    (sameSymbol(a.baseSymbol, b.quoteSymbol) ||
+      sameSymbol(a.quoteSymbol, b.baseSymbol))
+  )
+}
+
 /** Does this row still owe the pane both-side reserves? */
 export function needsReserves(stats: PoolStats | null): boolean {
   if (!stats) return false
@@ -94,12 +108,15 @@ export function needsReserves(stats: PoolStats | null): boolean {
  */
 export function mergePoolStats(
   primary: PoolStats | null,
-  supplement: PoolStats | null,
+  other: PoolStats | null,
 ): PoolStatsMerge {
   if (!primary) return NOTHING_MERGED
-  if (!supplement || !samePool(primary, supplement)) {
+  if (!other || !samePool(primary, other)) {
     return { stats: primary, filledBy: null, filled: [] }
   }
+  const supplement = namedTheOtherWay(primary, other)
+    ? turnPoolStats(other)
+    : other
 
   const filled: Array<keyof PoolStats> = []
   const merged = { ...primary }

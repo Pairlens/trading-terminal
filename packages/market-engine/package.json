@@ -37,6 +37,7 @@
     "./provider-throttle": "./src/provider-throttle.ts",
     "./request-limiter": "./src/request-limiter.ts",
     "./token-directory": "./src/token-directory.ts",
+    "./pool-leg": "./src/pool-leg.ts",
     "./amount": "./src/amount.ts"
   },
   "dependencies": {

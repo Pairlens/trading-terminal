@@ -2,12 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, it } from 'bun:test'
 
-import {
-  feeTierFromName,
-  numberOrNull,
-  parsePoolStats,
-  splitPoolName,
-} from '../pool-stats-client'
+import { feeTierFromName, parsePoolStats } from '../pool-stats-client'
+import { numberOrNull, splitPoolName } from '../raw-pool'
 import type { RawGeckoPool } from '../pool-stats-client'
 
 /** Trimmed from a live `/networks/solana/pools/{address}` response. */

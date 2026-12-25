@@ -19,8 +19,9 @@
  * null, never a derived stand-in, for the same reason the sibling providers do
  * it: a number the user could size against has to be one somebody measured.
  */
+import { legOf, turnPoolStats } from '@pairlens/market-engine/pool-leg'
 import { chainIdForMarket } from './chains'
-import { resolvePool } from './pool-resolver'
+import { pairCoin, resolvePool } from './pool-resolver'
 import { dexscreenerFetch as fetch } from './rate-limiter'
 import type { PoolStats } from '@pairlens/shared/instrument-types'
 
@@ -183,6 +184,8 @@ export function parsePoolStats(
 export async function fetchPoolByAddress(
   chainId: string,
   poolAddress: string,
+  /** Whose pool it is: the answer is told from this pair's own coin. */
+  pair?: string,
 ): Promise<PoolStats | null> {
   const res = await fetch(
     `${API_BASE}/latest/dex/pairs/${encodeURIComponent(chainId)}/${encodeURIComponent(poolAddress)}`,
@@ -194,7 +197,14 @@ export async function fetchPoolByAddress(
   const json = (await res.json()) as RawDexScreenerPairsResponse
   const row = json.pair ?? json.pairs?.[0] ?? null
   if (!row) return null
-  return parsePoolStats(row, chainId)
+  const stats = parsePoolStats(row, chainId)
+  const leg = pair
+    ? legOf(pairCoin(pair, chainId), {
+        base: row.baseToken ?? {},
+        quote: row.quoteToken ?? {},
+      })
+    : null
+  return stats && leg === 'quote' ? turnPoolStats(stats) : stats
 }
 
 /**
@@ -212,5 +222,5 @@ export async function fetchPoolStats(
   if (!chainId) return null
   const pool = await resolvePool(pair, chainId)
   if (!pool) return null
-  return fetchPoolByAddress(chainId, pool.pairAddress)
+  return fetchPoolByAddress(chainId, pool.pairAddress, pair)
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
+import { coinOfPair } from '@pairlens/market-engine/pool-leg'
 import { resolvePool } from './pool-resolver'
 import { geckoFetch as fetch } from './rate-limiter'
 import type { Candle } from '@pairlens/shared/types'
@@ -46,8 +47,13 @@ export async function fetchOhlcv(
    *  of the pool on screen rather than of the deepest one for its pair. */
   poolAddress?: string,
 ): Promise<Array<Candle>> {
-  const address = poolAddress ?? (await resolvePool(pair, network))?.address
+  const pool = poolAddress ? null : await resolvePool(pair, network)
+  const address = poolAddress ?? pool?.address
   if (!address) return []
+  // Which of the pool's two coins to draw. An exact pool was picked off a list
+  // that calls it by its first coin; a pair that names a token by its address
+  // says it outright.
+  const coin = pool?.leg ?? coinOfPair(pair).address ?? 'base'
 
   const config = TIMEFRAME_CONFIG[timeframe]
   if (!config) return []
@@ -60,7 +66,7 @@ export async function fetchOhlcv(
 
   try {
     const res = await fetch(
-      `${API_BASE}/networks/${network}/pools/${address}/ohlcv/${config.path}?aggregate=${config.aggregate}&limit=${fetchLimit}&currency=usd`,
+      `${API_BASE}/networks/${network}/pools/${address}/ohlcv/${config.path}?aggregate=${config.aggregate}&limit=${fetchLimit}&currency=usd&token=${coin}`,
     )
     if (!res.ok) return []
 

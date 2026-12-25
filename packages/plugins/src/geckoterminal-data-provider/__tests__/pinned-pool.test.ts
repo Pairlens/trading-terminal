@@ -121,7 +121,7 @@ describe('pinned pool reads', () => {
             ],
           },
     )
-    await fetchPoolStats('NVDAMINT-SOL', 'solana')
+    await fetchPoolStats('NVDA-SOL', 'solana')
     // Two requests: find a pool, then read it. That is the cost the pinned
     // path removes, and the pool it lands on is the resolver's pick.
     expect(calls.length).toBe(2)
