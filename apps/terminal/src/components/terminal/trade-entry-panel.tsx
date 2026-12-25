@@ -47,13 +47,13 @@ import { PredictionOrderSummary } from './prediction-payout-card'
 import { CHAIN_NAME } from './wallet-selector'
 import type { RefObject } from 'react'
 
-import type { NormalizedBalance } from '@pairlens/market-engine/types'
 import type { BalanceRecord } from '@/stores/balances-store'
 import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
 import { track } from '@/lib/analytics-events'
 import { useSwapPresets } from '@/hooks/use-swap-presets'
 import { swapExecutionOf } from '@/lib/trading/swap-presets'
 import { createTicketExecutor } from '@/lib/workflows/ticket-executor'
+import { coinsHeld, tokensHeld } from '@/lib/workflows/held-coins'
 
 import { splitPairAssets } from '@/lib/pairs'
 import { tokenTicker } from '@/lib/dex/token-label'
@@ -1094,17 +1094,23 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                     market,
                     country: getCountrySetting(),
                   })
-                  const rows = (await pluginManager.execute(
-                    'trading:balances',
-                    usesWallet
-                      ? { walletId: account.id, pair: pairKey }
-                      : { action: 'fetch', credentialId: account.id },
-                  )) as Array<NormalizedBalance>
-                  // No rows at all is a venue that did not answer. Rows
-                  // without this coin are an account that has none of it yet.
-                  if (!Array.isArray(rows) || rows.length === 0) return null
-                  const row = rows.find((b) => b.currency === baseAsset)
-                  return row ? Number(row.available) : 0
+                  if (!usesWallet) {
+                    return coinsHeld(
+                      await pluginManager.execute('trading:balances', {
+                        action: 'fetch',
+                        credentialId: account.id,
+                      }),
+                      baseAsset,
+                    )
+                  }
+                  return tokensHeld(
+                    await pluginManager.execute('trading:balances', {
+                      walletId: account.id,
+                      pair: pairKey,
+                    }),
+                    baseAsset,
+                    baseLabel,
+                  )
                 },
               }),
         })
