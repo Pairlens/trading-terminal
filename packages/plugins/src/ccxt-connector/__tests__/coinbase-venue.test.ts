@@ -29,7 +29,6 @@ describe('coinbase manifest parity', () => {
       'Direct market data and trading via Coinbase Advanced Trade APIs',
     )
     expect(manifest.metadata?.['abbr']).toBe('CB')
-    expect(manifest.metadata?.['gradient']).toBe('from-blue-500 to-indigo-600')
     expect(manifest.metadata?.['requiresDesktop']).toBe(true)
     expect(manifest.metadata?.['triggerOrders']).toBe(true)
   })

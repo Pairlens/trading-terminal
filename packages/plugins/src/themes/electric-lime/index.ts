@@ -7,7 +7,7 @@ import type {
 } from '@pairlens/plugin-system/types'
 import type { ThemeDefinition } from '../types.ts'
 
-// Electric Lime — vivid lime sidebar with clean B&W content areas
+// Electric Lime: black and white, with lime on what you press.
 const theme: ThemeDefinition = {
   id: 'electric-lime',
   name: 'Electric Lime',
@@ -37,19 +37,6 @@ const theme: ThemeDefinition = {
     '--chart-3': 'oklch(0.50 0.15 265)',
     '--chart-4': 'oklch(0.60 0.12 85)',
     '--chart-5': 'oklch(0.45 0 0)',
-    '--sidebar': 'oklch(0.50 0.22 135)',
-    '--sidebar-foreground': 'oklch(0.10 0 0)',
-    '--sidebar-primary': 'oklch(0.10 0 0)',
-    '--sidebar-primary-foreground': 'oklch(0.50 0.22 135)',
-    '--sidebar-accent': 'oklch(0.55 0.24 135)',
-    '--sidebar-accent-foreground': 'oklch(0.10 0 0)',
-    '--sidebar-border': 'oklch(0.45 0.20 135)',
-    '--sidebar-ring': 'oklch(0.10 0 0)',
-    '--orb-bg': 'transparent',
-    '--orb-c1': 'oklch(0.65 0.24 135)',
-    '--orb-c2': 'oklch(0.55 0.18 100)',
-    '--orb-c3': 'oklch(0.60 0.15 160)',
-    '--noise-opacity': '0.06',
     '--radius': '0.5rem',
   },
   dark: {
@@ -77,19 +64,6 @@ const theme: ThemeDefinition = {
     '--chart-3': 'oklch(0.60 0.15 265)',
     '--chart-4': 'oklch(0.70 0.12 85)',
     '--chart-5': 'oklch(0.50 0 0)',
-    '--sidebar': 'oklch(0.30 0.16 135)',
-    '--sidebar-foreground': 'oklch(0.92 0.04 135)',
-    '--sidebar-primary': 'oklch(0.92 0.04 135)',
-    '--sidebar-primary-foreground': 'oklch(0.15 0.08 135)',
-    '--sidebar-accent': 'oklch(0.35 0.18 135)',
-    '--sidebar-accent-foreground': 'oklch(0.92 0.04 135)',
-    '--sidebar-border': 'oklch(0.25 0.12 135)',
-    '--sidebar-ring': 'oklch(0.92 0.04 135)',
-    '--orb-bg': 'transparent',
-    '--orb-c1': 'oklch(0.75 0.24 135)',
-    '--orb-c2': 'oklch(0.65 0.18 100)',
-    '--orb-c3': 'oklch(0.70 0.15 160)',
-    '--noise-opacity': '0.12',
     '--radius': '0.5rem',
   },
   chart: {
@@ -127,7 +101,7 @@ export const electricLimeManifest: PluginManifest = {
   name: 'Electric Lime',
   version: '0.1.0',
   author: 'Pairlens',
-  description: 'Vivid lime green sidebar with clean monochrome content areas',
+  description: 'Plain black and white, with lime on everything you press',
   capabilities: [
     {
       id: 'theme:override',

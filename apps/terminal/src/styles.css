@@ -7,10 +7,10 @@
    a theme, which writes its colours at runtime (lib/theme/apply-theme.ts). */
 @import '@pairlens/design-system/terminal.css';
 @import '@pairlens/design-system/tailwind.css';
-/* Mobile "Focus" surface paint — glass, sheets, safe-area geometry. Inert
+/* The phone's own surfaces: sheets, tabs, safe-area geometry. Inert
    until html[data-viewport='mobile'] and the .pl-mobile-root shell exist. */
 @import './mobile/mobile.css';
-/* Assistant glass — the dock's panel, pill, composer and bubbles. Shared with
+/* The assistant: the dock's window, pill, composer and bubbles. Shared with
    the mobile Assistant tab, which mounts the same conversation. */
 @import './components/assistant-dock/assistant.css';
 @import './components/ai/ai-switch.css';
@@ -125,10 +125,8 @@ html[data-scrubbing] * {
    advertise their shortcut. Overlay badges carry data-shortcut-hint and are
    excluded — they style themselves. */
 body[data-shortcut-hints] [data-slot='kbd']:not([data-shortcut-hint]) {
-  color: var(--primary);
-  background-color: color-mix(in oklab, var(--primary) 15%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in oklab, var(--primary) 30%, transparent);
+  color: var(--primary-foreground);
+  background-color: var(--primary);
 }
 
 /* Workspace chrome — the board's one line.
@@ -144,29 +142,23 @@ body[data-shortcut-hints] [data-slot='kbd']:not([data-shortcut-hint]) {
   --pane-rule: color-mix(in oklch, var(--border) 45%, transparent);
 }
 
-/* Identity chips — the four numbers a themed gradient is built from.
+/* Identity chips: the four numbers a chip's colour is built from.
 
-   `lib/identity-gradient.ts` hashes a name into a HUE and nothing else; the
+   `lib/identity-colors.ts` hashes a name into a HUE and nothing else; the
    lightness and chroma live here so a chip follows the colour mode and any
-   theme can take it over by redeclaring four values. Light mode is a pale tint
+   theme can take it over by redeclaring four values. Light mode is a pale fill
    with dark text on it, dark mode a deep one with light text, and the contrast
-   in both comes from the gap between `--identity-fg-l` and the two fill stops.
-   Declared here rather than in @pairlens/ui for the same reason `--pane-rule`
-   is: this is terminal chrome, not a design-system surface. */
+   in both comes from the gap between the two lightnesses. */
 :root {
-  --identity-from-l: 0.92;
-  --identity-from-c: 0.075;
-  --identity-to-l: 0.85;
-  --identity-to-c: 0.11;
-  --identity-fg-l: 0.42;
+  --identity-l: 0.88;
+  --identity-c: 0.095;
+  --identity-fg-l: 0.4;
   --identity-fg-c: 0.13;
 }
 
 .dark {
-  --identity-from-l: 0.42;
-  --identity-from-c: 0.09;
-  --identity-to-l: 0.31;
-  --identity-to-c: 0.07;
+  --identity-l: 0.38;
+  --identity-c: 0.085;
   --identity-fg-l: 0.93;
   --identity-fg-c: 0.04;
 }

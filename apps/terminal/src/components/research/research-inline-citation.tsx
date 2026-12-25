@@ -34,7 +34,7 @@ export function ResearchInlineCitation({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="ml-0.5 inline-flex size-[18px] items-center justify-center rounded bg-primary/15 align-super text-[11px] font-medium leading-none text-primary no-underline transition-colors hover:bg-primary/25"
+        className="ml-0.5 inline-flex size-[18px] items-center justify-center rounded-[5px] bg-well align-super text-[11px] font-semibold leading-none no-underline transition-colors hover:bg-raised"
       >
         {index}
       </HoverCardTrigger>
@@ -43,7 +43,7 @@ export function ResearchInlineCitation({
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-start gap-2.5 rounded-lg p-3 transition-colors hover:bg-well"
+          className="group flex items-start gap-2.5 rounded-chip p-3 transition-colors hover:bg-raised"
         >
           <img
             src={faviconUrl}
@@ -57,7 +57,7 @@ export function ResearchInlineCitation({
           />
           <ExternalLink className="mt-0.5 hidden size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-xs font-medium text-foreground group-hover:text-primary">
+            <p className="line-clamp-2 text-xs font-medium text-foreground">
               {title}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-muted-foreground">

@@ -23,18 +23,21 @@
   left: -14px;
   height: 14.5px;
   pointer-events: none;
+  /* look-ok: the corner, cut out of one colour */
   --corner-left: radial-gradient(
       circle at 0 0,
       transparent 13.5px,
       var(--raised) 14px
     )
     0 0 / 14px 14.5px no-repeat;
+  /* look-ok: the other corner */
   --corner-right: radial-gradient(
       circle at 100% 0,
       transparent 13.5px,
       var(--raised) 14px
     )
     100% 0 / 14px 14.5px no-repeat;
+  /* look-ok: one colour, as a layer that can be placed */
   --middle: linear-gradient(var(--raised), var(--raised));
   background:
     var(--corner-left),

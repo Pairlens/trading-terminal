@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// ── The orb, in a strip under the terminal ───────────────────────────
+// ── The bubble, in a strip under the terminal ───────────────────────────
 //
-// Floating, without the overlap. The orb keeps the same bottom-right
+// Floating, without the overlap. The bubble keeps the same bottom-right
 // corner it has when floating, so switching between the two placements
 // does not move it, and the suggestion stays readable the whole time
 // rather than waiting for a hover. What changes is what is underneath:
@@ -14,18 +14,16 @@
 // rest stays inert so a chat window dragged down here is still the
 // thing you hit.
 //
-// It is the same glass pill the floating placement uses, unchanged. The
-// glass reads as a defined control against the flat shell background,
-// the way the rail's own flyout does, and keeping one pill means the
-// busy halo works in every placement.
+// It is the same pill the floating placement uses, unchanged, so what it
+// does while a run is going works in every placement.
 
 import { cn } from '@pairlens/ui'
 
-import { AssistantOrbButton } from './assistant-orb-button'
-import type { AssistantOrbButtonProps } from './assistant-orb-button'
+import { AssistantBubbleButton } from './assistant-bubble-button'
+import type { AssistantBubbleButtonProps } from './assistant-bubble-button'
 import { ASSISTANT_BAR } from '@/lib/assistant-core/placement'
 
-export function AssistantBottomBar(props: AssistantOrbButtonProps) {
+export function AssistantBottomBar(props: AssistantBubbleButtonProps) {
   return (
     <div
       data-assistant-bar=""
@@ -37,7 +35,7 @@ export function AssistantBottomBar(props: AssistantOrbButtonProps) {
       )}
     >
       <div className="pointer-events-auto">
-        <AssistantOrbButton {...props} />
+        <AssistantBubbleButton {...props} />
       </div>
     </div>
   )

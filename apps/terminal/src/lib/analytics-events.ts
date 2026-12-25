@@ -243,8 +243,8 @@ export interface AnalyticsEvents {
   }
   /** The chat went from collapsed to open, and how. The reason it carries
    * `via`: the assistant is reachable by chord, by palette row and by
-   * clicking the orb, and only the orb is visible without knowing it
-   * exists. If the chord stays near zero after being advertised on the orb
+   * clicking the bubble, and only the bubble is visible without knowing it
+   * exists. If the chord stays near zero after being advertised on the bubble
    * and in the palette, the chord is not the answer and the surface needs a
    * different affordance. */
   assistant_opened: { via: AssistantOpenSource }

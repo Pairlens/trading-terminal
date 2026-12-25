@@ -29,14 +29,6 @@ target/
 target-shared/
 .gitnexus
 
-# design-sync (claude.ai/design system sync)
-/.ds-sync/
-/ds-bundle/
-.design-sync/.cache/
-.design-sync/learnings/
-.design-sync/node_modules
-packages/ui/.ds-tmp/
-
 # Local editor/agent tooling config (leaks internal dashboard URLs)
 .codex/
 

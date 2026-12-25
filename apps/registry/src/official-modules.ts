@@ -20,7 +20,7 @@ export const OFFICIAL_LOCAL_ENTRIES: Array<RegistryPluginEntry> = [
     manifest: {
       id: 'dev-starter',
       name: 'Dev Starter',
-      version: '0.1.0',
+      version: '0.1.1',
       author: 'Pairlens',
       description:
         'A starter plugin demonstrating the Plugin SDK. Use it as a template for building your own plugins',
@@ -52,14 +52,14 @@ export const OFFICIAL_LOCAL_ENTRIES: Array<RegistryPluginEntry> = [
     longDescription:
       'The Dev Starter plugin is a minimal working example of a Pairlens plugin that uses the Plugin SDK. It contributes a single "Hello World" panel that demonstrates usePanePair(), useAuth(), useNotify(), and other SDK hooks. Use it as a starting point for building your own plugins.',
     moduleUrl: '/static/modules/dev-starter.js',
-    latestVersion: '0.1.0',
+    latestVersion: '0.1.1',
     bundled: false,
   },
   {
     manifest: {
       id: 'dev-sync',
       name: 'Dev Sync',
-      version: '0.1.0',
+      version: '0.1.1',
       author: 'Pairlens',
       description:
         'Demonstrates cross-panel communication via the Service Registry: one panel controls another',
@@ -93,7 +93,7 @@ export const OFFICIAL_LOCAL_ENTRIES: Array<RegistryPluginEntry> = [
     longDescription:
       'The Dev Sync plugin demonstrates cross-panel communication using the Service Registry. It contributes two panels: a Controller that discovers and calls a service, and a Display that registers the service. Open both panels to see real-time cross-panel sync with color changes, messages, and ping counts. Use this as a template for building plugins that need inter-panel communication.',
     moduleUrl: '/static/modules/dev-sync.js',
-    latestVersion: '0.1.0',
+    latestVersion: '0.1.1',
     bundled: false,
   },
 ]

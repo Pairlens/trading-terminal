@@ -24,6 +24,13 @@ import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { PluginCandle } from '@/hooks/use-candle-stream'
 import { track } from '@/lib/analytics-events'
 import { trackDrawingToolUse } from '@/lib/chart-drawing-tools'
+import {
+  DRAWING_HUE,
+  MAIN_SERIES_HUE,
+  drawingStyles,
+  nextCompareHue,
+  withCompareHues,
+} from '@/lib/drawing-look'
 import { emitWrite, onHydrate, onWrite } from '@/lib/sync/sync-channel'
 import {
   chartBucketMs,
@@ -172,16 +179,6 @@ export type CompareSymbol = { pairKey: string; market: string; color: string }
 
 const COMPARE_STORAGE_KEY = 'pairlens:terminal.compareSymbols'
 
-/** Palette for compare series — first entries mirror the drawing presets. */
-const COMPARE_COLORS = [
-  '#ffb020',
-  '#a855f7',
-  '#22c55e',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316',
-]
-
 export const compareSeriesId = (entry: {
   market: string
   pairKey: string
@@ -192,7 +189,7 @@ function loadCompareSymbolsForPair(pairKey: string): Array<CompareSymbol> {
     const stored = localStorage.getItem(COMPARE_STORAGE_KEY)
     if (stored) {
       const map = JSON.parse(stored) as Record<string, Array<CompareSymbol>>
-      return map[pairKey] ?? []
+      return withCompareHues(map[pairKey] ?? [])
     }
   } catch {
     // Ignore parse errors
@@ -529,14 +526,18 @@ export function useChartTerminalState(
   > | null>(null)
   // Last-used style per drawing tool — flows to the engine as a prop and is
   // applied to newly created drawings ("draw the next fib in purple too").
-  const [drawingStyleDefaults, setDrawingStyleDefaults] =
+  const [pickedDrawingStyles, setPickedDrawingStyles] =
     useState<DrawingStyleDefaults>(() => loadDrawingStyleDefaults())
+  const drawingStyleDefaults = useMemo(
+    () => drawingStyles(pickedDrawingStyles),
+    [pickedDrawingStyles],
+  )
   const updateDrawingStyleDefault = useCallback(
     (
       type: DrawingToolType,
       style: { color?: string; lineWidth?: number; lineStyle?: LineStyleType },
     ) => {
-      setDrawingStyleDefaults((prev) => {
+      setPickedDrawingStyles((prev) => {
         const next = { ...prev, [type]: { ...prev[type], ...style } }
         saveDrawingStyleDefaults(next)
         return next
@@ -976,10 +977,7 @@ export function useChartTerminalState(
         ) {
           return prev
         }
-        const used = new Set(prev.map((s) => s.color))
-        const color =
-          COMPARE_COLORS.find((c) => !used.has(c)) ??
-          COMPARE_COLORS[prev.length % COMPARE_COLORS.length]
+        const color = nextCompareHue(prev.map((s) => s.color))
         return [...prev, { ...entry, color }]
       })
     },
@@ -1334,7 +1332,7 @@ export function useChartTerminalState(
         if (price <= 0) continue
         lines.push({
           price,
-          color: '#ffb020',
+          color: DRAWING_HUE,
           lineWidth: 1,
           lineStyle: 'dashed',
           title: 'Alert',
@@ -1378,7 +1376,7 @@ export function useChartTerminalState(
     const main = {
       id: pairKey,
       label: pairKey,
-      color: '#4aa8ff',
+      color: MAIN_SERIES_HUE,
       pricePrecision: 8,
       priceLines: alertPriceLines,
       bars,

@@ -13,7 +13,7 @@ import {
 // ships; for your own ad-hoc layout, use inline styles / CSS vars (as below) or
 // ship a `styles.css` with your plugin — arbitrary Tailwind utilities authored
 // inside a plugin are not part of the host's compiled CSS.
-import { Badge, Button, Separator } from '@pairlens/ui'
+import { Badge, Button } from '@pairlens/ui'
 
 export function HelloWorldPanel() {
   const pair = usePanePair()
@@ -34,9 +34,8 @@ export function HelloWorldPanel() {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontSize: 16 }}>Dev Starter Plugin</span>
-        <Badge variant="secondary">v0.1.0</Badge>
+        <Badge variant="secondary">v0.1.1</Badge>
       </div>
-      <Separator />
 
       <div
         style={{
@@ -44,7 +43,7 @@ export function HelloWorldPanel() {
           flexDirection: 'column',
           gap: 8,
           fontSize: 13,
-          color: 'var(--muted-foreground)',
+          color: 'var(--quiet)',
         }}
       >
         <div>
@@ -105,7 +104,7 @@ export function HelloWorldPanel() {
         style={{
           marginTop: 'auto',
           fontSize: 10,
-          color: 'var(--muted-foreground)',
+          color: 'var(--quiet)',
           opacity: 0.5,
         }}
       >

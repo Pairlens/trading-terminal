@@ -195,6 +195,7 @@
     bottom: 100%;
     left: 0;
     height: 20px;
+    /* look-ok: the ticket fades out behind the button */
     background: linear-gradient(to top, var(--card), transparent);
     pointer-events: none;
   }

@@ -81,7 +81,6 @@ export const coingeckoNftManifest: PluginManifest = {
     assetClass: 'nft',
     family: 'nfts',
     chains: ['ethereum', 'base', 'polygon', 'arbitrum', 'optimism', 'solana'],
-    gradient: 'from-lime-400 to-green-500',
     abbr: 'CG',
   },
   capabilities: [

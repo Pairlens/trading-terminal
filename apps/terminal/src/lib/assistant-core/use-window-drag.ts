@@ -5,7 +5,7 @@
 // Until the user drags it, the window is positioned by CSS at whichever
 // anchor its placement implies, so it stays responsive: an anchor
 // expressed in pixels would need recomputing on every resize and would
-// drift out of step with the orb it is supposed to grow from.
+// drift out of step with the bubble it is supposed to grow from.
 //
 // The first drag switches it to absolute viewport coordinates, read off
 // the element's own rect, so it does not jump when the mode changes.

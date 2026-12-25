@@ -70,6 +70,7 @@ Run the full checklist and make sure everything passes:
 ```bash
 bun run typecheck   # zero TypeScript errors
 bun run lint        # zero ESLint warnings
+bun run check-look  # only colours and styles from packages/design-system
 bun run format      # Prettier (auto-fixes)
 bun run test        # all tests pass
 ```

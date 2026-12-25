@@ -116,7 +116,7 @@ describe('buildPlacedDrawing', () => {
       type: 'line',
       points: two,
       visible: true,
-      color: '#ffb020',
+      color: '#ddb049',
       lineWidth: 1.5,
     })
   })
@@ -210,10 +210,10 @@ describe('buildPlacedDrawing', () => {
   test('position tools keep their own paint', () => {
     expect(
       buildPlacedDrawing({ tool: 'long-position', points: two }),
-    ).toMatchObject({ color: '#22c55e', lineWidth: 1 })
+    ).toMatchObject({ color: '#40c786', lineWidth: 1 })
     expect(
       buildPlacedDrawing({ tool: 'short-position', points: two }),
-    ).toMatchObject({ color: '#ef4444', lineWidth: 1 })
+    ).toMatchObject({ color: '#e94f55', lineWidth: 1 })
   })
 
   test("the user's last-used style beats the built-in default", () => {
