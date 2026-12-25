@@ -433,7 +433,11 @@
     "providerErrorTitle": "Las declaraciones no cargaron",
     "providerErrorBody": "El proveedor respondió con algo inservible. No pasa nada con tus cuentas ni con tus conectores.",
     "notEquityTitle": "Las declaraciones necesitan una acción",
-    "notEquityBody": "Solo una empresa cotizada presenta esto. {{venue}} no es un mercado de acciones, y allí el mismo ticker es otro activo."
+    "notEquityBody": "Solo una empresa cotizada presenta esto. {{venue}} no es un mercado de acciones, y allí el mismo ticker es otro activo.",
+    "unpriced_one": "{{count}} sin precio",
+    "unpriced_other": "{{count}} sin precio",
+    "received": "Recibió",
+    "gave": "Entregó"
   },
   "level1": {
     "emptyTitle": "Todavía sin cotización",
@@ -6991,7 +6995,9 @@
       "offer": "Oferta enviada",
       "list": "Listado enviado",
       "accept": "Venta enviada"
-    }
+    },
+    "otherMoneyTitle": "Se vende en {{currency}}",
+    "otherMoneyBody": "Pairlens paga los NFT en ETH, así que todavía no puedes operar esta colección aquí. Sus precios, ofertas y ventas sí se ven en vivo."
   },
   "nftHoldings": {
     "noPairTitle": "Ninguna colección seleccionada",

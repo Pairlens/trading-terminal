@@ -433,7 +433,11 @@
     "providerErrorTitle": "Os registros de insiders não carregaram",
     "providerErrorBody": "O provedor respondeu com algo inutilizável. Não há nada errado com suas contas nem com seus conectores.",
     "notEquityTitle": "Registros de insiders precisam de uma ação",
-    "notEquityBody": "Só uma empresa listada arquiva isso. {{venue}} não é uma bolsa de ações, e o mesmo ticker lá é outro ativo."
+    "notEquityBody": "Só uma empresa listada arquiva isso. {{venue}} não é uma bolsa de ações, e o mesmo ticker lá é outro ativo.",
+    "unpriced_one": "{{count}} sem preço",
+    "unpriced_other": "{{count}} sem preço",
+    "received": "Recebeu",
+    "gave": "Entregou"
   },
   "level1": {
     "emptyTitle": "Ainda sem cotação",
@@ -6991,7 +6995,9 @@
       "offer": "Oferta enviada",
       "list": "Listagem enviada",
       "accept": "Venda enviada"
-    }
+    },
+    "otherMoneyTitle": "Preços em {{currency}}",
+    "otherMoneyBody": "O Pairlens paga NFTs em ETH, então ainda não dá para negociar esta coleção aqui. Os preços, as ofertas e as vendas continuam ao vivo."
   },
   "nftHoldings": {
     "noPairTitle": "Nenhuma coleção selecionada",

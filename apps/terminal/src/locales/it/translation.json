@@ -433,7 +433,11 @@
     "providerErrorTitle": "Le comunicazioni non si sono caricate",
     "providerErrorBody": "Il fornitore ha risposto con qualcosa di inutilizzabile. Non c'è nulla che non va nei tuoi account o nei tuoi connettori.",
     "notEquityTitle": "Le comunicazioni richiedono un'azione",
-    "notEquityBody": "Solo una società quotata le deposita. {{venue}} non è un mercato azionario, e lì lo stesso ticker è un altro strumento."
+    "notEquityBody": "Solo una società quotata le deposita. {{venue}} non è un mercato azionario, e lì lo stesso ticker è un altro strumento.",
+    "unpriced_one": "{{count}} senza prezzo",
+    "unpriced_other": "{{count}} senza prezzo",
+    "received": "Ricevute",
+    "gave": "Cedute"
   },
   "level1": {
     "emptyTitle": "Nessuna quotazione",
@@ -6991,7 +6995,9 @@
       "offer": "Offerta inviata",
       "list": "Inserzione inviata",
       "accept": "Vendita inviata"
-    }
+    },
+    "otherMoneyTitle": "Prezzi in {{currency}}",
+    "otherMoneyBody": "Pairlens paga gli NFT in ETH, quindi non puoi ancora negoziare questa collezione qui. Prezzi, offerte e vendite si vedono comunque in tempo reale."
   },
   "nftHoldings": {
     "noPairTitle": "Nessuna collezione selezionata",

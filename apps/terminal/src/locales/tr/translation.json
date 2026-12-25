@@ -433,7 +433,11 @@
     "providerErrorTitle": "İçeriden işlem bildirimleri yüklenemedi",
     "providerErrorBody": "Sağlayıcı kullanılamayacak bir yanıt verdi. Hesaplarınızda veya bağlayıcılarınızda bir sorun yok.",
     "notEquityTitle": "İçeriden işlem bildirimleri hisse ister",
-    "notEquityBody": "Bunu yalnızca halka açık bir şirket sunar. {{venue}} bir hisse borsası değil ve oradaki aynı sembol başka bir varlık."
+    "notEquityBody": "Bunu yalnızca halka açık bir şirket sunar. {{venue}} bir hisse borsası değil ve oradaki aynı sembol başka bir varlık.",
+    "unpriced_one": "{{count}} fiyatsız",
+    "unpriced_other": "{{count}} fiyatsız",
+    "received": "Aldı",
+    "gave": "Verdi"
   },
   "level1": {
     "emptyTitle": "Henüz kotasyon yok",
@@ -6991,7 +6995,9 @@
       "offer": "Teklif gönderildi",
       "list": "Listeleme gönderildi",
       "accept": "Satış gönderildi"
-    }
+    },
+    "otherMoneyTitle": "Fiyatlar {{currency}} cinsinden",
+    "otherMoneyBody": "Pairlens NFT’leri ETH ile alır, bu yüzden bu koleksiyonda henüz burada işlem yapamazsınız. Fiyatları, teklifleri ve satışları yine de canlı."
   },
   "nftHoldings": {
     "noPairTitle": "Seçili koleksiyon yok",

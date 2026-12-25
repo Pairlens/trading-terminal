@@ -433,7 +433,11 @@
     "providerErrorTitle": "Les déclarations n'ont pas chargé",
     "providerErrorBody": "Le fournisseur a répondu quelque chose d'inexploitable. Vos comptes et vos connecteurs ne sont pas en cause.",
     "notEquityTitle": "Les déclarations exigent une action",
-    "notEquityBody": "Seule une société cotée en dépose. {{venue}} n'est pas une place actions, et le même ticker y désigne un autre actif."
+    "notEquityBody": "Seule une société cotée en dépose. {{venue}} n'est pas une place actions, et le même ticker y désigne un autre actif.",
+    "unpriced_one": "{{count}} sans prix",
+    "unpriced_other": "{{count}} sans prix",
+    "received": "Reçu",
+    "gave": "Cédé"
   },
   "level1": {
     "emptyTitle": "Pas encore de cotation",
@@ -6991,7 +6995,9 @@
       "offer": "Offre envoyée",
       "list": "Mise en vente envoyée",
       "accept": "Vente envoyée"
-    }
+    },
+    "otherMoneyTitle": "Vendue en {{currency}}",
+    "otherMoneyBody": "Pairlens paie les NFT en ETH : cette collection ne peut pas encore se trader ici. Ses prix, offres et ventes restent visibles en direct."
   },
   "nftHoldings": {
     "noPairTitle": "Aucune collection sélectionnée",

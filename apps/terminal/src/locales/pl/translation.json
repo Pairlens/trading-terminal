@@ -477,7 +477,13 @@
     "providerErrorTitle": "Nie udało się wczytać zgłoszeń insiderów",
     "providerErrorBody": "Dostawca odpowiedział czymś nieużytecznym. Z twoimi kontami ani konektorami wszystko jest w porządku.",
     "notEquityTitle": "Zgłoszenia insiderów wymagają akcji",
-    "notEquityBody": "Składa je wyłącznie spółka giełdowa. {{venue}} nie jest giełdą akcji, a ten sam ticker oznacza tam inny instrument."
+    "notEquityBody": "Składa je wyłącznie spółka giełdowa. {{venue}} nie jest giełdą akcji, a ten sam ticker oznacza tam inny instrument.",
+    "unpriced_one": "{{count}} bez ceny",
+    "unpriced_other": "{{count}} bez ceny",
+    "received": "Otrzymane",
+    "gave": "Oddane",
+    "unpriced_few": "{{count}} bez ceny",
+    "unpriced_many": "{{count}} bez ceny"
   },
   "level1": {
     "emptyTitle": "Brak kwotowania",
@@ -7139,7 +7145,9 @@
       "offer": "Wysłano ofertę",
       "list": "Wysłano wystawienie",
       "accept": "Wysłano sprzedaż"
-    }
+    },
+    "otherMoneyTitle": "Ceny w {{currency}}",
+    "otherMoneyBody": "Pairlens płaci za NFT w ETH, więc tą kolekcją nie można tu jeszcze handlować. Jej ceny, oferty i sprzedaże i tak widać na żywo."
   },
   "nftHoldings": {
     "noPairTitle": "Nie wybrano kolekcji",

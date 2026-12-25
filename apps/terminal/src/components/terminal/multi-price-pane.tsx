@@ -364,10 +364,14 @@ function MultiPricePaneInner({
   )
 }
 
-/** Live prices, then stale ones, then everything without a price at all. */
+/**
+ * Live prices, then stale ones, then a print from another market (`stray`),
+ * then everything without a price at all.
+ */
 function priceBucket(quote: VenueQuote): number {
-  if (quote.last === null) return 2
-  return quote.status === 'live' ? 0 : 1
+  if (quote.last === null) return 3
+  if (quote.status === 'live') return 0
+  return quote.status === 'stray' ? 2 : 1
 }
 
 /**
@@ -528,7 +532,9 @@ const VenueRow = memo(function VenueRow({
             ? 'tick-up text-up'
             : direction === 'down'
               ? 'tick-down text-down'
-              : 'text-foreground',
+              : quote.status === 'stray'
+                ? 'text-muted-foreground'
+                : 'text-foreground',
         )}
       >
         {quote.last !== null ? (

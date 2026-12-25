@@ -433,7 +433,11 @@
     "providerErrorTitle": "インサイダー届出を読み込めませんでした",
     "providerErrorBody": "提供元が利用できない応答を返しました。アカウントやコネクタに問題はありません。",
     "notEquityTitle": "インサイダー届出には株式が必要です",
-    "notEquityBody": "届出を行うのは上場企業だけです。{{venue}} は株式市場ではなく、同じティッカーでも別の資産を指します。"
+    "notEquityBody": "届出を行うのは上場企業だけです。{{venue}} は株式市場ではなく、同じティッカーでも別の資産を指します。",
+    "unpriced_one": "価格なし {{count}} 件",
+    "unpriced_other": "価格なし {{count}} 件",
+    "received": "受取",
+    "gave": "譲渡"
   },
   "level1": {
     "emptyTitle": "気配値がまだありません",
@@ -6991,7 +6995,9 @@
       "offer": "オファーを送信しました",
       "list": "出品を送信しました",
       "accept": "売却を送信しました"
-    }
+    },
+    "otherMoneyTitle": "価格は {{currency}} 建てです",
+    "otherMoneyBody": "Pairlens の NFT の支払いは ETH のみのため、このコレクションはまだここで取引できません。価格、オファー、売買履歴はリアルタイムで見られます。"
   },
   "nftHoldings": {
     "noPairTitle": "コレクションが未選択です",

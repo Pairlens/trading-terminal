@@ -46,6 +46,7 @@ import {
 } from '@/lib/equities/company-format'
 import {
   insiderValue,
+  isPriced,
   summarizeInsiderActivity,
 } from '@/lib/equities/insider-activity'
 import { formatResolutionDate } from '@/lib/format-time'
@@ -88,6 +89,12 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
               buys: summary.buys,
               sells: summary.sells,
             })}
+            {summary.unpriced > 0 && (
+              <>
+                {' · '}
+                {t('insiderActivity.unpriced', { count: summary.unpriced })}
+              </>
+            )}
             {summary.spanDays !== null && (
               <span className="text-muted-foreground/70">
                 {' · '}
@@ -158,7 +165,10 @@ function InsiderActivityPaneInner({ pairKey }: { pairKey: string }) {
 function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
   const { t } = useTranslation()
   const isBuy = transaction.type === 'acquisition'
-  const value = insiderValue(transaction.shares, transaction.sharePrice)
+  const priced = isPriced(transaction)
+  const value = priced
+    ? insiderValue(transaction.shares, transaction.sharePrice)
+    : null
 
   return (
     <tr className="border-b border-border/40 align-top last:border-0 hover:bg-accent/40">
@@ -170,10 +180,16 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
           <span
             className={cn(
               'shrink-0 rounded px-1 py-px text-[9.5px] font-medium uppercase tracking-wide',
-              isBuy ? 'bg-up/15 text-up' : 'bg-down/15 text-down',
+              !priced
+                ? 'bg-muted text-muted-foreground'
+                : isBuy
+                  ? 'bg-up/15 text-up'
+                  : 'bg-down/15 text-down',
             )}
           >
-            {isBuy ? t('insiderActivity.buy') : t('insiderActivity.sell')}
+            {priced
+              ? t(isBuy ? 'insiderActivity.buy' : 'insiderActivity.sell')
+              : t(isBuy ? 'insiderActivity.received' : 'insiderActivity.gave')}
           </span>
           <span className="truncate text-[11.5px]">{transaction.name}</span>
         </p>
@@ -188,7 +204,7 @@ function InsiderRow({ transaction }: { transaction: InsiderTransaction }) {
       </td>
       <td className="whitespace-nowrap pr-3 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
         {/* A grant has no price. Blank, never zero. */}
-        {formatMoneyPrecise(transaction.sharePrice, null) ?? ''}
+        {priced ? formatMoneyPrecise(transaction.sharePrice, null) : null}
       </td>
       <td
         className={cn(

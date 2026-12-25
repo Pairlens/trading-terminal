@@ -433,7 +433,11 @@
     "providerErrorTitle": "内部人申报加载失败",
     "providerErrorBody": "提供方返回了无法使用的内容。你的账户和连接器都没有问题。",
     "notEquityTitle": "内部人申报需要股票",
-    "notEquityBody": "只有上市公司才会提交这类申报。{{venue}} 不是股票市场，同名代码在那里是另一种资产。"
+    "notEquityBody": "只有上市公司才会提交这类申报。{{venue}} 不是股票市场，同名代码在那里是另一种资产。",
+    "unpriced_one": "{{count}} 笔无价格",
+    "unpriced_other": "{{count}} 笔无价格",
+    "received": "获得",
+    "gave": "转出"
   },
   "level1": {
     "emptyTitle": "暂无报价",
@@ -6991,7 +6995,9 @@
       "offer": "出价已提交",
       "list": "挂单已提交",
       "accept": "卖出已提交"
-    }
+    },
+    "otherMoneyTitle": "以 {{currency}} 计价",
+    "otherMoneyBody": "Pairlens 使用 ETH 购买 NFT，所以暂时无法在这里交易这个系列。它的价格、出价和成交仍可实时查看。"
   },
   "nftHoldings": {
     "noPairTitle": "尚未选择系列",
