@@ -9,7 +9,15 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import {
   AFFILIATE_VENUES,
@@ -25,6 +33,7 @@ import {
   terminalLink,
 } from '../referral'
 import { rememberAffiliate } from '@/hooks/use-affiliate'
+import { api } from '@/lib/api'
 
 const PUBLIC_DIR = join(import.meta.dir, '..', '..', '..', 'public')
 const SOURCE = readFileSync(join(PUBLIC_DIR, 'go.js'), 'utf8')
@@ -96,6 +105,7 @@ beforeEach(() => {
 afterEach(() => {
   globalThis.window = originalWindow
   globalThis.fetch = originalFetch
+  mock.restore()
 })
 
 describe('a sign-up from the desktop app', () => {
@@ -207,20 +217,20 @@ test('the link a phone sends to a computer brings the affiliate along', () => {
 })
 
 test('an account hears of the affiliate once, and only when somebody signs in', async () => {
-  const told: Array<unknown> = []
-  globalThis.fetch = ((_url: string, init: RequestInit) => {
-    told.push(JSON.parse(String(init.body)))
-    return Promise.resolve(Response.json({ ref: 'crypto-jane' }))
-  }) as unknown as typeof fetch
+  // At the call rather than at `fetch`: a write leaves the device only with a
+  // session (lib/signed-out-write.ts), and there is none to have in here.
+  const tell = spyOn(api, 'shareAffiliate').mockResolvedValue({
+    ref: 'crypto-jane',
+  })
   const queryClient = new QueryClient()
   openAffiliateLink('crypto-jane')
 
   rememberAffiliate('', undefined, queryClient)
-  expect(told).toEqual([])
+  expect(tell).not.toHaveBeenCalled()
 
   rememberAffiliate('', 'user-1', queryClient)
   await Bun.sleep(0)
   rememberAffiliate('', 'user-1', queryClient)
   await Bun.sleep(0)
-  expect(told).toEqual([{ ref: 'crypto-jane' }])
+  expect(tell.mock.calls).toEqual([['crypto-jane']])
 })

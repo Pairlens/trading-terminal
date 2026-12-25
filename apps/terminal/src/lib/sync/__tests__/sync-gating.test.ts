@@ -131,6 +131,19 @@ describe('push gating', () => {
     expect(Number(stamp)).toBeGreaterThan(0)
   })
 
+  test('a session that ended before the flush sends no write', async () => {
+    coordinator.destroy()
+    coordinator = new SyncCoordinator('https://server.test', async () => null)
+    await coordinator.setSession('user-1')
+    calls = []
+
+    coordinator.markDirty('language', 'es')
+    coordinator.markDirty('workflows', [{ id: 'w1', updatedAt: 2 }])
+    await wait(TIER1_DEBOUNCE_MS + 300)
+
+    expect(calls).toEqual([])
+  })
+
   test('other domains keep syncing while one is off', async () => {
     setDomainSyncEnabled('preferences', false)
 

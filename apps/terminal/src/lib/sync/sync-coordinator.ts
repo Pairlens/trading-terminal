@@ -36,6 +36,7 @@ import { appServerFetch } from '@/lib/app-server-fetch'
 import { APP_SERVER_CREDENTIALS } from '@/lib/auth-client'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
 import { stripSecretConfig } from '@/lib/plugins/plugin-secret-fields'
+import { refuseSignedOutWrite } from '@/lib/signed-out-write'
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error'
 
@@ -879,6 +880,9 @@ export class SyncCoordinator {
     if (token) {
       headers['Authorization'] = `Bearer ${token}`
     }
+    // The session can go between a write being queued and being sent.
+    const refused = refuseSignedOutWrite(init.method, new Headers(headers))
+    if (refused) return refused
     const response = await appServerFetch(`${this.appServerUrl}${path}`, {
       ...init,
       headers,
