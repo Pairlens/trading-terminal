@@ -377,18 +377,23 @@ export function StoppedSlip({
 export function SlipButton({
   quiet = false,
   onClick,
+  onPointerDown,
   children,
 }: {
   quiet?: boolean
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void
+  onPointerDown?: (event: React.PointerEvent<HTMLButtonElement>) => void
   children: ReactNode
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      onPointerDown={onPointerDown}
       className={cn(
-        'inline-flex h-9 cursor-pointer items-center justify-center rounded-chip px-3.5 text-[13px] font-semibold whitespace-nowrap transition-transform active:translate-y-0.5 focus-visible:ring-2 focus-visible:ring-solid-foreground focus-visible:outline-hidden',
+        // It goes down 2 px while it is pressed. The strip above it keeps a press
+        // on its top edge on the button, or letting go would land next to it.
+        'relative inline-flex h-9 cursor-pointer items-center justify-center rounded-chip px-3.5 text-[13px] font-semibold whitespace-nowrap transition-transform before:absolute before:inset-x-0 before:bottom-full before:h-0.5 active:translate-y-0.5 focus-visible:ring-2 focus-visible:ring-solid-foreground focus-visible:outline-hidden',
         quiet ? 'bg-solid-foreground/12' : 'bg-solid-foreground text-solid',
       )}
     >

@@ -34,9 +34,10 @@
  *   and `mcap: null`. It has left the curve, so the curve fields are gone; the
  *   parser treats that as "completed", never as zero.
  */
+import { parseAudit } from './audit'
 import { jupiterFetch } from './rate-limiter'
+import type { RawAudit } from './audit'
 import type {
-  LaunchpadAudit,
   LaunchpadFlow,
   LaunchpadFlowWindow,
   LaunchpadSocials,
@@ -88,13 +89,7 @@ export type RawAsset = {
   graduatedAt?: string
   graduatedPool?: string
   firstPool?: { id?: string; createdAt?: string }
-  audit?: {
-    mintAuthorityDisabled?: boolean
-    freezeAuthorityDisabled?: boolean
-    topHoldersPercentage?: number
-    devMints?: number
-    devMigrations?: number
-  }
+  audit?: RawAudit
   stats5m?: RawStats
   stats1h?: RawStats
   stats6h?: RawStats
@@ -147,27 +142,6 @@ function parseFlow(raw: RawStats | undefined): LaunchpadFlow | undefined {
     // A percentage already, same as the published API. See the note in
     // `jupiter-client.ts`: scaling it here would be a hundredfold error.
     priceChangePercent: numberOrNull(raw.priceChange),
-  }
-}
-
-function parseAudit(raw: RawAsset['audit']): LaunchpadAudit | null {
-  if (!raw) return null
-  return {
-    mintAuthorityDisabled:
-      typeof raw.mintAuthorityDisabled === 'boolean'
-        ? raw.mintAuthorityDisabled
-        : null,
-    freezeAuthorityDisabled:
-      typeof raw.freezeAuthorityDisabled === 'boolean'
-        ? raw.freezeAuthorityDisabled
-        : null,
-    // Published as a percentage (22.12); the contract wants a 0..1 ratio.
-    topHoldersPercent:
-      raw.topHoldersPercentage === undefined
-        ? null
-        : raw.topHoldersPercentage / 100,
-    devMints: numberOrNull(raw.devMints),
-    devMigrations: numberOrNull(raw.devMigrations),
   }
 }
 

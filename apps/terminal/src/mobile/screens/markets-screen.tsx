@@ -28,6 +28,8 @@ export default memo(function MarketsScreen({
   onClose: () => void
 }) {
   if (overlay.cls === 'dex') return <PoolList onClose={onClose} />
-  if (overlay.cls === 'memecoin') return <LaunchpadList onClose={onClose} />
+  if (overlay.cls === 'memecoin') {
+    return <LaunchpadList coin={overlay.coin ?? null} onClose={onClose} />
+  }
   return <CatalogList cls={overlay.cls} onClose={onClose} />
 })

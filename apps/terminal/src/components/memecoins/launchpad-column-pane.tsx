@@ -80,11 +80,9 @@ import {
   usePaneGrab,
   usePaneTabbed,
 } from '@/components/layout/pane-header-slot'
+import { CoinHover } from '@/components/memecoins/coin-preview/coin-hover'
 import { LaunchpadFilterDialog } from '@/components/memecoins/launchpad-filter-dialog'
-import {
-  LaunchpadRow,
-  VENUE_BY_CHAIN,
-} from '@/components/memecoins/launchpad-row'
+import { LaunchpadRow } from '@/components/memecoins/launchpad-row'
 import { LegendaryTop } from '@/components/memecoins/legendary-top'
 import { formatAge } from '@/components/memecoins/memecoin-pane-primitives'
 import {
@@ -97,11 +95,14 @@ import {
 import { QuickBuyAmountDialog } from '@/components/memecoins/quick-buy'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { SkeletonStatus } from '@/components/panes/pane-skeletons'
+import { useTrendBars } from '@/hooks/use-coin-trend'
+import { useHeldRows } from '@/hooks/use-held-rows'
 import { useLaunchpadColumn } from '@/hooks/use-launchpad'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useQuickBuy } from '@/hooks/use-quick-buy'
 import { useSlowLoad } from '@/hooks/use-slow-load'
-import { turnoverKey, turnoverMultiples } from '@/lib/launchpad-turnover'
+import { useTick } from '@/hooks/use-tick'
+import { turnoverMultiples } from '@/lib/launchpad-turnover'
 import {
   MEMECOIN_BOARD_PREFS_KEY,
   activeFilterCount,
@@ -109,6 +110,8 @@ import {
   nextSort,
   quickBuySolOf,
 } from '@/lib/memecoins/board-prefs'
+import { coinKey } from '@/lib/memecoins/coin-key'
+import { VENUE_BY_CHAIN } from '@/lib/memecoins/venue-by-chain'
 import { registerDisplayToken } from '@/stores/token-directory-store'
 
 /**
@@ -187,24 +190,6 @@ const COLUMNS: Readonly<Record<LaunchpadStage, ColumnConfig>> = {
   },
 }
 
-/**
- * A clock the rows share.
- *
- * Ages are recomputed on a tick rather than per render, and one interval for
- * the whole column rather than one per row: thirty rows each holding their own
- * timer is thirty timers, and they would drift against each other so two rows
- * a second apart could read the same age.
- */
-function useTick(active: boolean): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!active) return
-    const id = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(id)
-  }, [active])
-  return now
-}
-
 function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
   const { t } = useTranslation()
   const config = COLUMNS[stage]
@@ -246,7 +231,7 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
     return [...seen].sort()
   }, [tokens])
 
-  const rows = useMemo(
+  const arranged = useMemo(
     () => arrangeTokens(tokens, stage, stagePrefs, Date.now()),
     // `now` is in the deps on purpose: an age filter has to be re-measured as
     // the clock moves, and on the two columns that tick it re-runs each
@@ -254,6 +239,13 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
 
     [tokens, stage, stagePrefs, now],
   )
+  // Nothing moves under a reader: the list waits until they leave it.
+  const { arriving, rows, waiting } = useHeldRows(
+    arranged,
+    scrollRef,
+    stagePrefs,
+  )
+  useTrendBars(scrollRef, rows, stage)
 
   // Only Legendary spends a cell on this: the other three columns rank tokens
   // minutes old, whose "usual" volume does not exist yet.
@@ -266,7 +258,7 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
     [stage, rows],
   )
   const turnoverOf = (token: LaunchpadToken) =>
-    turnover.get(turnoverKey(token)) ?? null
+    turnover.get(coinKey(token)) ?? null
 
   // Blocks sized by market cap mean something only in that order.
   const byMarketCap =
@@ -352,6 +344,7 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
         onSort={(next) => setStagePrefs({ sort: next })}
         sort={sort}
         stage={stage}
+        waiting={waiting}
       >
         {(tabbed || stacked) && tools}
       </SortLine>
@@ -457,7 +450,8 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
             <ul>
               {rows.slice(blocks).map((token) => (
                 <LaunchpadRow
-                  key={turnoverKey(token)}
+                  key={coinKey(token)}
+                  arriving={arriving.has(coinKey(token))}
                   age={
                     stage === 'new'
                       ? formatAge(token.createdAt, now)
@@ -479,6 +473,7 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
       </div>
 
       {isLoading && <MemecoinPacedNote show={slow} />}
+      <CoinHover list={scrollRef} rows={rows} stage={stage} />
     </div>
   )
 }
@@ -572,12 +567,15 @@ function SortLine({
   onSort,
   sort,
   stage,
+  waiting,
 }: {
   /** The column's tools, when its heading has no room for them. */
   children: React.ReactNode
   onSort: (sort: LaunchpadSort) => void
   sort: LaunchpadSort
   stage: LaunchpadStage
+  /** How many coins are held back while somebody reads the list. */
+  waiting: number
 }) {
   const { t } = useTranslation()
   const { metricKey, subtitleKey } = COLUMNS[stage]
@@ -600,10 +598,20 @@ function SortLine({
         children ? 'h-7' : 'h-5',
       )}
     >
+      {waiting > 0 && (
+        <span className="mr-auto flex h-[22px] min-w-0 items-center rounded-[7px] bg-field-magenta px-[9px] text-[12px] font-semibold text-ink tabular-nums">
+          <span className="truncate">
+            {t('memecoins.preview.waiting', { count: waiting })}
+          </span>
+        </span>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={t('memecoins.sortBy')}
-          className="group/sort mr-auto flex min-w-0 items-center gap-1 rounded-[6px] text-[12.5px] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:text-foreground"
+          className={cn(
+            'group/sort mr-auto flex min-w-0 items-center gap-1 rounded-[6px] text-[12.5px] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:text-foreground',
+            waiting > 0 && 'hidden',
+          )}
         >
           {sort ? (
             <>

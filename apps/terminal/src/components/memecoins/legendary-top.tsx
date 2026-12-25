@@ -28,6 +28,7 @@ import {
   UNUSUAL_TURNOVER,
   formatTurnoverMultiple,
 } from '@/lib/launchpad-turnover'
+import { coinKey } from '@/lib/memecoins/coin-key'
 
 type BlockProps = {
   token: LaunchpadToken
@@ -83,7 +84,11 @@ function King({
   const volume = token.flow.h24?.volumeUsd ?? null
 
   return (
-    <article className="king group/row relative flex h-[clamp(196px,77cqw,260px)] flex-col rounded-[16px] bg-field-magenta p-4 text-ink">
+    <article
+      className="king group/row relative flex h-[clamp(196px,77cqw,260px)] flex-col rounded-[16px] bg-field-magenta p-4 text-ink"
+      data-coin={coinKey(token)}
+      data-coin-block=""
+    >
       <TokenLink
         className="self-start pr-28 text-[clamp(24px,11cqw,38px)] leading-none tracking-[-0.05em]"
         stage="legendary"
@@ -155,7 +160,11 @@ function King({
 function RunnerUp({ token, turnover }: BlockProps) {
   const cap = formatMcap(token.marketCapUsd ?? token.fdvUsd)
   return (
-    <article className="group/row relative min-w-0 rounded-board bg-(--curve-nearly) p-3">
+    <article
+      className="group/row relative min-w-0 rounded-board bg-(--curve-nearly) p-3"
+      data-coin={coinKey(token)}
+      data-coin-block=""
+    >
       <div className="flex items-center gap-[9px]">
         <TokenPicture
           className="size-10"

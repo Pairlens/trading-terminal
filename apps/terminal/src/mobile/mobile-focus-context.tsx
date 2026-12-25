@@ -80,8 +80,14 @@ export type MobileOverlay =
    */
   | { kind: 'connect'; market?: string; chain?: string }
   | { kind: 'news'; index: number }
-  /** Discover's "All pairs", or one kind of market from its tile. */
-  | { kind: 'markets'; cls?: InstrumentClass }
+  /**
+   * Discover's "All pairs", or one kind of market from its tile.
+   *
+   * With a `coin` it is the same list with a closer look at one memecoin open
+   * over it: an entry of its own, so that the phone's back closes the sheet
+   * and leaves the list.
+   */
+  | { kind: 'markets'; cls?: InstrumentClass; coin?: string }
   /** Discover's "All events" — every open prediction contract, as a screen. */
   | { kind: 'events' }
   /**

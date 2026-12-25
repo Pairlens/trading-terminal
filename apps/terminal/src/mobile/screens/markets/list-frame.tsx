@@ -18,8 +18,11 @@ export function ListFrame({
   onFilter,
   filterLabel,
   picks,
+  tip,
   scrollRef,
+  sheet,
   onClose,
+  onCloseSheet,
   children,
 }: {
   title: string
@@ -29,30 +32,48 @@ export function ListFrame({
   filterLabel: string
   /** A row that picks a chain or a stage. */
   picks?: ReactNode
+  /** One line on what else the list can do. */
+  tip?: ReactNode
   scrollRef?: Ref<HTMLDivElement>
+  /** What opens over the list, from the bottom of the phone. */
+  sheet?: ReactNode
   onClose: () => void
+  /** Given while the sheet is open: the way back closes it first. */
+  onCloseSheet?: () => void
   children: ReactNode
 }) {
   return (
-    <FullScreenOverlay actions={count} onBack={onClose} title={title}>
+    <FullScreenOverlay
+      actions={count}
+      onBack={onClose}
+      onBackInside={onCloseSheet}
+      title={title}
+    >
       <div className="-mb-6 flex h-[calc(100%+24px)] flex-col">
-        <div className="shrink-0 px-4 pt-1 pb-2">
-          <FilterField
-            capitals
-            label={filterLabel}
-            onChange={onFilter}
-            value={filter}
-          />
-        </div>
-        {picks ? <div className="shrink-0 pb-1.5">{picks}</div> : null}
         <div
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
+          className="pl-list-top shrink-0"
+          inert={onCloseSheet !== undefined || undefined}
+        >
+          <div className="px-4 pt-1 pb-2">
+            <FilterField
+              capitals
+              label={filterLabel}
+              onChange={onFilter}
+              value={filter}
+            />
+          </div>
+          {picks ? <div className="pb-1.5">{picks}</div> : null}
+          {tip}
+        </div>
+        <div
+          className="pl-list-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
           data-markets-rows
           ref={scrollRef}
         >
           {children}
         </div>
       </div>
+      {sheet}
     </FullScreenOverlay>
   )
 }

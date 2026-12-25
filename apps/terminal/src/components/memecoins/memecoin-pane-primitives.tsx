@@ -3,13 +3,9 @@
 /**
  * The vocabulary the memecoin panes share.
  *
- * Two things here do real work beyond saving keystrokes. `CurveBar` is the
- * only place a bonding-curve percentage is drawn, so the rule that an
- * UNKNOWN progress renders as a dash rather than an empty bar is enforced
- * once — an empty bar is a claim that a token has not moved, and that claim
- * would be wrong for every launchpad we hold no curve for. And `FlowBar` is
- * the only place buys are put against sells, so the two panes that show flow
- * cannot end up disagreeing about which side is which colour.
+ * `FlowPair` is the only place on a board where buys are put against sells, so
+ * the panes that show flow cannot end up disagreeing about which side is which
+ * colour.
  */
 
 import { cn } from '@pairlens/ui/lib/utils'
@@ -51,6 +47,16 @@ export function formatMcap(value: number | null): string {
   if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`
   if (value >= 1e3) return `$${(value / 1e3).toFixed(1)}k`
   return `$${Math.round(value)}`
+}
+
+/**
+ * What a whole coin is worth, where that is the first thing said about it. A
+ * coin whose pool was emptied is worth nothing, which is not the same as
+ * nobody knowing.
+ */
+export function formatWorth(value: number | null): string {
+  if (value === null) return '--'
+  return value < 1 ? '$0' : formatMcap(value)
 }
 
 export function formatCount(value: number | null): string {

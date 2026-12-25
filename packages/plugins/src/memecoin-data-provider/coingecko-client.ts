@@ -39,16 +39,19 @@ import {
   coingeckoLimiter,
 } from './rate-limiter'
 import { resolveLegendaryLinks } from './legendary-links'
-import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
+import type {
+  LaunchpadHistory,
+  LaunchpadToken,
+} from '@pairlens/shared/instrument-types'
 
 const ENDPOINT =
   'https://api.coingecko.com/api/v3/coins/markets' +
   '?vs_currency=usd&category=meme-token&order=market_cap_desc' +
-  '&per_page=30&page=1&price_change_percentage=1h,24h'
+  '&per_page=30&page=1&price_change_percentage=1h,24h,7d&sparkline=true'
 
 export const COINGECKO_SOURCE = 'coingecko'
 
-type RawCoin = {
+export type RawCoin = {
   id?: string
   symbol?: string
   name?: string
@@ -59,6 +62,12 @@ type RawCoin = {
   total_volume?: number
   price_change_percentage_1h_in_currency?: number
   price_change_percentage_24h_in_currency?: number
+  price_change_percentage_7d_in_currency?: number
+  high_24h?: number
+  low_24h?: number
+  ath_change_percentage?: number
+  /** One price an hour. */
+  sparkline_in_7d?: { price?: Array<unknown> }
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -67,6 +76,34 @@ function numberOrNull(value: unknown): number | null {
 
 function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null
+}
+
+/**
+ * The week behind a coin, for the preview.
+ *
+ * Every other hour and five digits of each price: the line is 300 pixels wide,
+ * and these rows are kept in localStorage, where thirty coins at full
+ * precision would take more room than everything else on the board together.
+ */
+function parseHistory(raw: RawCoin): LaunchpadHistory {
+  const hours = Array.isArray(raw.sparkline_in_7d?.price)
+    ? raw.sparkline_in_7d.price
+    : []
+  const week = hours
+    .filter((_, at) => at % 2 === 0)
+    .map(numberOrNull)
+    .filter((price): price is number => price !== null && price > 0)
+    .map((price) => Number(price.toPrecision(5)))
+  const now = numberOrNull(raw.current_price)
+  if (week.length > 0 && now !== null) week.push(now)
+  const fromHigh = numberOrNull(raw.ath_change_percentage)
+  return {
+    week,
+    weekChangePercent: numberOrNull(raw.price_change_percentage_7d_in_currency),
+    low24hUsd: numberOrNull(raw.low_24h),
+    high24hUsd: numberOrNull(raw.high_24h),
+    fromHighPercent: fromHigh === null ? null : Math.min(0, fromHigh),
+  }
 }
 
 /**
@@ -83,7 +120,7 @@ function stringOrNull(value: unknown): string | null {
  * `curveProgress` is null and stays null. These coins never had a curve, and a
  * full progress bar would claim they graduated from one.
  */
-function parseCoin(raw: RawCoin): LaunchpadToken | null {
+export function parseCoin(raw: RawCoin): LaunchpadToken | null {
   const id = stringOrNull(raw.id)
   const symbol = stringOrNull(raw.symbol)
   if (!id || !symbol) return null
@@ -139,6 +176,7 @@ function parseCoin(raw: RawCoin): LaunchpadToken | null {
       },
     },
     socials: { twitter: null, telegram: null, website: null },
+    history: parseHistory(raw),
     stage: 'legendary',
     source: COINGECKO_SOURCE,
   }

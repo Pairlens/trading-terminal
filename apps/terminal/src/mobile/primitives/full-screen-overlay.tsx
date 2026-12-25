@@ -160,6 +160,8 @@ export type FullScreenOverlayProps = {
   /** For a screen whose own content already says it, big: only read out. */
   quietTitle?: boolean
   onBack: () => void
+  /** Something is open inside the screen, and the way back closes that first. */
+  onBackInside?: () => void
   /** Rendered right of the title: one line of words, or one or two buttons. */
   actions?: ReactNode
   /**
@@ -177,6 +179,7 @@ export const FullScreenOverlay = memo(function FullScreenOverlay({
   title,
   quietTitle = false,
   onBack,
+  onBackInside,
   actions,
   lead,
   inert,
@@ -215,7 +218,7 @@ export const FullScreenOverlay = memo(function FullScreenOverlay({
             <button
               aria-label={t('common.back')}
               className="pl-press-soft flex size-11 shrink-0 items-center justify-center rounded-xl text-foreground"
-              onClick={requestDismiss}
+              onClick={onBackInside ?? requestDismiss}
               type="button"
               {...PRESS}
             >

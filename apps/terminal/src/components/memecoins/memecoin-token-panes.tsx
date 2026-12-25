@@ -52,6 +52,7 @@ import {
 } from '@/components/memecoins/memecoin-skeletons'
 import { useLaunchpadToken } from '@/hooks/use-launchpad'
 import { usePanePair } from '@/lib/layout/pane-context'
+import { HOLDER_LIMITS } from '@/lib/memecoins/verdict'
 import { registerDisplayToken } from '@/stores/token-directory-store'
 
 /**
@@ -503,7 +504,8 @@ export function MemeSafetyPane() {
           )
         }
         const concentrated =
-          audit.topHoldersPercent !== null && audit.topHoldersPercent > 0.3
+          audit.topHoldersPercent !== null &&
+          audit.topHoldersPercent > HOLDER_LIMITS.top10
         return (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto">
