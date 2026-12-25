@@ -26,24 +26,23 @@ import PluginFinder from '@/components/plugins/PluginFinder'
 import TheBox from '@/components/plugins/TheBox'
 import ThemeShow from '@/components/plugins/ThemeShow'
 import { PluginCard } from '@/components/plugins/PluginCard'
-import { FAMILIES, TOTAL } from '@/components/plugins/catalog'
-import { COMMUNITY, FAQ, FILES, NEVER } from '@/components/plugins/content'
+import {
+  FAMILIES,
+  TOTAL,
+  linkTo,
+  slugOf,
+} from '@/components/plugins/catalog'
+import { EXAMPLES, FAQ, FILES, NEVER } from '@/components/plugins/content'
+import { linkToCommunity, tidy } from '@/components/plugin/community'
+import { communityPlugins } from '@/lib/community'
 import { faqJsonLd } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 
 const title = `${TOTAL} trading terminal plugins, installed and free | Pairlens`
 const description = `Every plugin that ships with Pairlens: 14 crypto exchanges, futures, on-chain trading, memecoins, US stocks, prediction markets, NFTs, your own AI and 18 themes. Switch off what you do not trade, or write one of your own.`
 
-const PICTURED = [
-  'okx',
-  'coinbase',
-  'polymarket',
-  'ethereum',
-  'anthropic',
-  'alpaca',
-  'opensea',
-]
-const CORE = FAMILIES.core.plugins.length
+const CORE = FAMILIES.core.plugins
+const community = await communityPlugins()
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 ---
 
@@ -61,6 +60,9 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
     <Ground on="page" band aria-labelledby="mine">
       <h2 id="mine"><Bubble>Is mine in there?</Bubble></h2>
       <PluginFinder client:visible>
+        <p class="plug-hint">
+          Or look around. Each of them opens a page of its own.
+        </p>
         <div class="plug-shelf">
           <PluginCard
             family={FAMILIES.exchanges}
@@ -135,16 +137,27 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
             <h3 id="official" class="plug-medium">All {TOTAL} are official</h3>
             <p>
               We build them, ship them with the terminal and keep them up to
-              date. Above are {TOTAL - CORE} of them. The other {NUMBERS[CORE]} run
-              the terminal itself.
+              date. Above are {TOTAL - CORE.length} of them. The other {
+                NUMBERS[CORE.length]
+              } run the terminal itself.
             </p>
-            <div class="plug-fan" aria-hidden="true">
+            <ul class="plug-core">
               {
-                PICTURED.map((logo) => (
-                  <LogoTile src={`/logos/${logo}.webp`} alt="" size={64} />
+                CORE.map((plugin) => (
+                  <li>
+                    <a {...linkTo(plugin)}>
+                      <LogoTile
+                        src={plugin.logo}
+                        alt=""
+                        size={64}
+                        data-travels={slugOf(plugin.id)}
+                      />
+                      <b>{plugin.name}</b>
+                    </a>
+                  </li>
                 ))
               }
-            </div>
+            </ul>
             <Button href={`${SITE.repo}/tree/main/packages/plugins/src`}>
               Read their code
             </Button>
@@ -162,11 +175,14 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
             </p>
             <ul class="plug-copies">
               {
-                COMMUNITY.map(({ name, text, href }) => (
+                community.map(({ manifest, store }) => (
                   <li>
-                    <a href={href}>
-                      <b>{name}</b>
-                      <span>{text}</span>
+                    <a {...linkToCommunity(manifest)}>
+                      <b>{manifest.name}</b>
+                      <span>
+                        {EXAMPLES[manifest.id] ??
+                          tidy(store.tagline).replace(/\.$/, '')}
+                      </span>
                       <ArrowOutIcon size={22} />
                     </a>
                   </li>

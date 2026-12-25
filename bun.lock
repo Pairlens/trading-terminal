@@ -76,6 +76,7 @@
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
+        "@pairlens/registry": "workspace:*",
         "@types/hast": "^3.0.5",
         "@types/matter-js": "^0.20.2",
         "@types/react": "^19.3.4",

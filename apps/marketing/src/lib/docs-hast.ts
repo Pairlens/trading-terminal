@@ -4,6 +4,7 @@
 // The articles stay plain Markdown, which is also what /llms-full.txt serves.
 import { hue } from '@pairlens/design-system/classes'
 import { defineHastPlugin } from 'satteri'
+import { PLUGINS, linkTo } from '../components/plugins/catalog'
 import type { Element, ElementContent } from 'hast'
 import type { Field } from '@pairlens/design-system/classes'
 
@@ -40,6 +41,19 @@ const element = (
 export const docsHast = defineHastPlugin({
   name: 'docs-look',
   element: [
+    {
+      // A plugin's page opens in its own colour (scripts/page-turn.ts).
+      filter: ['a'],
+      visit(node, ctx) {
+        const plugin = PLUGINS.find(
+          (it) => linkTo(it).href === node.properties.href,
+        )
+        if (!plugin) return
+        const link = linkTo(plugin)
+        ctx.setProperty(node, 'dataPage', link['data-page'])
+        ctx.setProperty(node, 'dataPageOn', link['data-page-on'])
+      },
+    },
     {
       filter: ['h2'],
       visit(node, ctx) {

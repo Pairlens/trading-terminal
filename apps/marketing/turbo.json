@@ -12,6 +12,10 @@
         "PUBLIC_POSTHOG_HOST",
         "PUBLIC_APP_SERVER_URL"
       ]
-    }
+    },
+    // The tests compare the site with the terminal's own files, which Turbo
+    // does not count as this package's: a kept "pass" would hide a page that
+    // fell behind. They take a second, so they always run.
+    "test": { "cache": false }
   }
 }

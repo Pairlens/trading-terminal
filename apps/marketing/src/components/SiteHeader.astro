@@ -7,6 +7,7 @@ import { HeaderBar } from '@/components/HeaderBar'
 import { getRepoStars } from '@/lib/github'
 import { pageAt } from '@/lib/pages'
 import { NAV, SITE } from '@/lib/site'
+import type { Field } from '@pairlens/design-system/classes'
 
 interface Props {
   /** Whether the button is there from the start. Home has it next to its first
@@ -15,16 +16,14 @@ interface Props {
 }
 
 const { launch = true } = Astro.props
-const path = Astro.url.pathname.replace(/\/$/, '')
+const here = pageAt(Astro.url.pathname)
 const links = NAV.map(({ label, href }) => {
-  const on = pageAt(href)?.on
+  const page = pageAt(href)
   return {
     label,
     href,
-    current: href.startsWith('/docs')
-      ? path.startsWith('/docs')
-      : path === href,
-    hue: on === 'page' ? undefined : on,
+    current: page !== undefined && page === here,
+    hue: page?.on === 'page' ? undefined : (page?.on as Field | undefined),
   }
 })
 const stars = await getRepoStars()

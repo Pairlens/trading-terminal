@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The 18 themes on a photo of the real terminal. It changes on its own while
 // somebody looks at it, until they pick one.
-import { Button } from '@pairlens/design-system'
+import { ArrowOutIcon, Button } from '@pairlens/design-system'
 import { useEffect, useRef, useState } from 'react'
+import { FAMILIES, linkTo } from './catalog'
 import { THEMES, TOUR, themePhoto } from './themes'
 import type { CSSProperties } from 'react'
 import { PauseToggle } from '@/components/PauseToggle'
@@ -74,6 +75,7 @@ export default function ThemeShow() {
   }
 
   const shown = THEMES.find(({ id }) => id === photo.now.id) ?? THEMES[0]
+  const plugin = FAMILIES.themes.plugins.find(({ id }) => id === shown.id)!
   return (
     <section
       className="pds-field plug-card plug-themes"
@@ -147,29 +149,33 @@ export default function ThemeShow() {
           )
         })}
       </div>
-      <div
-        ref={screen}
-        className="plug-photo"
-        role="img"
-        aria-label={`The Pairlens terminal in the ${shown.name} theme, ${photo.now.light ? 'light' : 'dark'}`}
-      >
-        <img
-          src={themePhoto(photo.before.id, photo.before.light)}
-          alt=""
-          width={2400}
-          height={1235}
-          loading="lazy"
-        />
-        {photo.turn > 0 && (
+      <div ref={screen} className="plug-photo">
+        <div
+          role="img"
+          aria-label={`The Pairlens terminal in the ${shown.name} theme, ${photo.now.light ? 'light' : 'dark'}`}
+        >
           <img
-            key={photo.turn}
-            className="plug-photo-next"
-            src={themePhoto(photo.now.id, photo.now.light)}
+            src={themePhoto(photo.before.id, photo.before.light)}
             alt=""
             width={2400}
             height={1235}
+            loading="lazy"
           />
-        )}
+          {photo.turn > 0 && (
+            <img
+              key={photo.turn}
+              className="plug-photo-next"
+              src={themePhoto(photo.now.id, photo.now.light)}
+              alt=""
+              width={2400}
+              height={1235}
+            />
+          )}
+        </div>
+        <a {...linkTo(plugin)}>
+          More about {shown.name}
+          <ArrowOutIcon size={18} />
+        </a>
       </div>
     </section>
   )

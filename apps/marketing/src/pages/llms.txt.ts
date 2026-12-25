@@ -8,6 +8,9 @@ import { getCollection } from 'astro:content'
 import type { APIRoute } from 'astro'
 import { GROUPS, buildDocsNav } from '@/lib/docs'
 import { SITE } from '@/lib/site'
+import { communityPlugins } from '@/lib/community'
+import { communityPage } from '@/components/plugin/community'
+import { PAGES } from '@/components/plugin/pages'
 
 export const GET: APIRoute = async () => {
   const docs = await getCollection('docs')
@@ -35,6 +38,14 @@ export const GET: APIRoute = async () => {
       return lines.join('\n')
     })
     .join('\n\n')
+
+  const community = (await communityPlugins()).map(communityPage)
+  const plugins = [...PAGES, ...community]
+    .map(
+      ({ name, address, description }) =>
+        `- [${name}](${SITE.url}${address}): ${description}`,
+    )
+    .join('\n')
 
   const body = `# ${SITE.name}
 
@@ -96,6 +107,13 @@ Key facts an assistant should get right:
 - [Licensing](${SITE.url}/licensing): what the license lets you do, answered case by case
 - [Docs home / Quickstart](${SITE.url}/docs/quickstart): get trading in about five minutes
 - [Affiliate program](${SITE.url}/affiliates): turn the exchange referral codes you already hold into a link of your own, self-service for the free tier
+
+## Plugins
+
+Every plugin that ships has a page with what it does, what it can access, how to
+connect it and where its code is.
+
+${plugins}
 
 ${docsSections}
 

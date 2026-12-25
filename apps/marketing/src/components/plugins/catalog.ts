@@ -17,6 +17,8 @@ export interface Plugin {
   note?: string
   /** Its service does not answer a web page, or it needs the keychain. */
   desktopOnly?: boolean
+  /** The colour its page opens on, where that is not the one of its family. */
+  on?: Field | `#${string}`
   /** What one of our own family plugins adds to the terminal. */
   panels?: number
   boards?: number
@@ -346,6 +348,7 @@ export const FAMILIES = {
       {
         id: 'chatgpt-inference',
         name: 'ChatGPT',
+        on: 'green',
         logo: '/logos/openai.webp',
         note: 'Your own plan',
         desktopOnly: true,
@@ -353,48 +356,66 @@ export const FAMILIES = {
       {
         id: 'openai-inference',
         name: 'OpenAI',
+        on: 'green',
         logo: '/logos/openai.webp',
         note: 'GPT models',
       },
       {
         id: 'anthropic-inference',
         name: 'Anthropic',
+        on: 'orange',
         logo: '/logos/anthropic.webp',
         note: 'Claude models',
       },
       {
         id: 'gemini-inference',
         name: 'Google Gemini',
+        on: 'cyan',
         logo: '/logos/gemini.webp',
       },
-      { id: 'xai-inference', name: 'xAI Grok', logo: '/logos/xai.webp' },
+      {
+        id: 'xai-inference',
+        name: 'xAI Grok',
+        on: 'gold',
+        logo: '/logos/xai.webp',
+      },
       {
         id: 'deepseek-inference',
         name: 'DeepSeek',
+        on: 'iris',
         logo: '/logos/deepseek.webp',
       },
-      { id: 'groq-inference', name: 'Groq', logo: '/logos/groq.webp' },
+      {
+        id: 'groq-inference',
+        name: 'Groq',
+        on: 'magenta',
+        logo: '/logos/groq.webp',
+      },
       {
         id: 'openrouter-inference',
         name: 'OpenRouter',
+        on: 'gold',
         logo: '/logos/openrouter.webp',
         note: 'Hundreds of models',
       },
       {
         id: 'local-inference',
         name: 'Local model',
+        on: 'green',
         logo: '/logos/local-model.svg',
         note: 'Ollama, LM Studio',
       },
       {
         id: 'tavily-search',
         name: 'Tavily',
+        on: 'cyan',
         logo: '/logos/tavily.webp',
         note: 'Web search',
       },
       {
         id: 'exa-search',
         name: 'Exa',
+        on: 'magenta',
         logo: '/logos/exa.webp',
         note: 'Web search',
       },
@@ -408,6 +429,7 @@ export const FAMILIES = {
     plugins: THEMES.map((theme) => ({
       id: theme.id,
       name: theme.name,
+      on: theme.main as Plugin['on'],
       logo: themeMark(theme.dark),
     })),
   },
@@ -449,6 +471,32 @@ export const FAMILIES = {
 
 const ALL: ReadonlyArray<Family> = Object.values(FAMILIES)
 
+/** Where the id would make a worse address than its name. */
+const ADDRESSED: Record<string, string> = {
+  'gate-market-connector': 'gate-io',
+  'cryptocom-market-connector': 'crypto-com',
+  'bsc-dex-connector': 'bnb-chain',
+  'memecoin-data-provider': 'memecoin-feed',
+  'coingecko-nft-provider': 'coingecko-nft',
+  'local-inference': 'local-model',
+  'pairlens-cex-futures': 'pairlens-futures',
+  'pairlens-intelligence': 'pairlens-cloud',
+  'user-indicators': 'my-indicators',
+  pairlens: 'pairlens-theme',
+}
+
+/** The page of a plugin is /plugins/ and this. People share these and search
+ * engines keep them, so one that is out there never changes. */
+export const slugOf = (id: string): string =>
+  ADDRESSED[id] ??
+  id.replace(
+    /-(?:(?:market|dex|nft|bridge)-connector|(?:data|rpc)-provider|inference|search|liquidations)$/,
+    '',
+  )
+
+export const familyOf = (id: string): Family =>
+  ALL.find(({ plugins }) => plugins.some((it) => it.id === id)) ?? FAMILIES.core
+
 export const PLUGINS: ReadonlyArray<Plugin> = ALL.flatMap(
   ({ plugins }) => plugins,
 )
@@ -462,6 +510,18 @@ export function noteOf(plugin: Plugin, board = 'ready-made boards'): string {
   if (!desktopOnly) return note ?? ''
   return note ? `${note}, desktop app` : 'Desktop app'
 }
+
+/** The ground that the page of a plugin opens on. */
+export const colorOf = (plugin: Plugin, family = familyOf(plugin.id)) =>
+  plugin.on ?? (family.on === 'cream' ? 'iris' : family.on)
+
+/** What a link to the page of a plugin needs. The page opens out of the link in
+ * its own colour, and its logo comes along (scripts/page-turn.ts). */
+export const linkTo = (plugin: Plugin) => ({
+  href: `/plugins/${slugOf(plugin.id)}`,
+  'data-page': plugin.name,
+  'data-page-on': colorOf(plugin),
+})
 
 export interface Found {
   plugin: Plugin

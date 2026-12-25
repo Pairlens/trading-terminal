@@ -606,13 +606,25 @@
     font: 700 30px / 1 var(--font-display);
     letter-spacing: -0.045em;
   }
-  .ai-providers tbody th {
+  .ai-providers tbody a {
     display: flex;
     align-items: center;
     gap: 16px;
+    color: inherit;
+    text-decoration: none;
   }
-  .ai-providers tbody th > span:last-child {
+  .ai-providers tbody a > span:last-child {
     min-width: 0;
+  }
+  .ai-providers a > .pds-logo {
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  .ai-providers a:hover > .pds-logo {
+    transform: rotate(-5deg) scale(1.08);
+  }
+  .ai-providers a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
   }
   .ai-providers tbody strong {
     display: block;

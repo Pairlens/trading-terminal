@@ -5,7 +5,7 @@
 import { CloseIcon, LogoTile, RoundButton } from '@pairlens/design-system'
 import { cx, ground, type } from '@pairlens/design-system/classes'
 import { useEffect, useRef, useState } from 'react'
-import { findPlugins } from './catalog'
+import { findPlugins, linkTo, slugOf } from './catalog'
 import type { ReactNode } from 'react'
 import { track } from '@/scripts/analytics-events'
 
@@ -15,6 +15,17 @@ export default function PluginFinder({ children }: { children?: ReactNode }) {
   const looking = typed.trim() !== ''
   const found = looking ? findPlugins(typed) : []
   const nothing = looking && found.length === 0
+
+  // Back from a plugin, the search is as they left it. The words stay out of
+  // the address, so they are never part of a page view.
+  useEffect(() => {
+    const { searched } = (history.state ?? {}) as { searched?: string }
+    if (searched) setTyped(searched)
+  }, [])
+  const search = (words: string) => {
+    setTyped(words)
+    history.replaceState({ ...history.state, searched: words }, '')
+  }
 
   // Once they stop typing, whether the search ended well. Never the words.
   useEffect(() => {
@@ -51,13 +62,13 @@ export default function PluginFinder({ children }: { children?: ReactNode }) {
           autoComplete="off"
           spellCheck={false}
           value={typed}
-          onChange={(event) => setTyped(event.target.value)}
+          onChange={(event) => search(event.target.value)}
         />
         {looking && (
           <RoundButton
             label="Clear the search"
             onClick={() => {
-              setTyped('')
+              search('')
               input.current?.focus()
             }}
           >
@@ -72,12 +83,19 @@ export default function PluginFinder({ children }: { children?: ReactNode }) {
       {found.length > 0 && (
         <ul className="plug-found">
           {found.map(({ plugin, on, note }) => (
-            <li key={plugin.id} className={ground(on)}>
-              <LogoTile src={plugin.logo} alt="" size={72} />
-              <span>
-                <b>{plugin.name}</b>
-                {note}
-              </span>
+            <li key={plugin.id}>
+              <a className={ground(on)} {...linkTo(plugin)}>
+                <LogoTile
+                  src={plugin.logo}
+                  alt=""
+                  size={72}
+                  data-travels={slugOf(plugin.id)}
+                />
+                <span>
+                  <b>{plugin.name}</b>
+                  {note}
+                </span>
+              </a>
             </li>
           ))}
         </ul>

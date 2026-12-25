@@ -7,7 +7,7 @@ import { Answer, Button } from '@pairlens/design-system'
 import { onScreen, reducedMotion } from '@pairlens/design-system/behaviors'
 import { cx, hue } from '@pairlens/design-system/classes'
 import { useEffect, useRef, useState } from 'react'
-import { PLUGINS, TOTAL } from './catalog'
+import { PLUGINS, TOTAL, linkTo, slugOf } from './catalog'
 import type { ReactNode } from 'react'
 import type { Pile } from './pile'
 import { LaunchButton } from '@/components/LaunchButton'
@@ -16,6 +16,13 @@ import { LaunchButton } from '@/components/LaunchButton'
 const MIXED = PLUGINS.map((plugin, n) => ({ plugin, key: (n * 47) % TOTAL }))
   .sort((a, b) => a.key - b.key)
   .map(({ plugin }) => plugin)
+
+/** The names of all of them are links further down, and these are to play with,
+ * so they are images and not links. */
+async function openPage(logo: HTMLImageElement) {
+  const { navigate } = await import('astro:transitions/client')
+  await navigate(logo.dataset.href!, { sourceElement: logo })
+}
 
 /** `children` is the site's top bar, which sits in the same colour. */
 export default function TheBox({ children }: { children?: ReactNode }) {
@@ -39,7 +46,9 @@ export default function TheBox({ children }: { children?: ReactNode }) {
       if (gone) return
       pile.current?.stop()
       width = element.clientWidth
-      pile.current = tipOut(Matter, element, name, logos)
+      pile.current = tipOut(Matter, element, name, logos, (n) => {
+        void openPage(logos[n])
+      })
       setOpen(true)
     }
     const unwatch = onScreen(element, (visible) => {
@@ -93,17 +102,27 @@ export default function TheBox({ children }: { children?: ReactNode }) {
         data-open={open ? '' : undefined}
         aria-hidden="true"
       >
-        {MIXED.map(({ id, name, logo }) => (
-          <img
-            key={id}
-            src={logo}
-            alt=""
-            width={72}
-            height={72}
-            draggable={false}
-            data-name={name}
-          />
-        ))}
+        {MIXED.map((plugin) => {
+          const { href, ...page } = linkTo(plugin)
+          return (
+            <img
+              key={plugin.id}
+              src={plugin.logo}
+              alt=""
+              width={72}
+              height={72}
+              draggable={false}
+              data-name={plugin.name}
+              data-href={href}
+              data-travels={slugOf(plugin.id)}
+              {...page}
+              onClick={({ currentTarget }) => {
+                // The pile tells a press from a throw itself.
+                if (!pile.current) void openPage(currentTarget)
+              }}
+            />
+          )
+        })}
         <b ref={tag} />
       </div>
     </div>

@@ -32,11 +32,16 @@ import {
   PROVIDERS,
   WAYS,
 } from '@/components/ai/content'
+import { PLUGINS, linkTo } from '@/components/plugins/catalog'
 import { faqJsonLd } from '@/lib/seo'
 
 const title = 'The Pairlens AI assistant, on the AI you already use'
 const description =
   'Connect your ChatGPT plan (desktop app), OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter or a local model, and the Pairlens assistant reads your charts, draws your levels, researches with sources, writes Python, backtests and drafts trades you approve. Free, with no Pairlens server in between.'
+
+/** Every one of them is a plugin with a page. */
+const pluginOf = ({ logo = 'local' }: { logo?: string }) =>
+  linkTo(PLUGINS.find(({ id }) => id === `${logo}-inference`)!)
 
 const COLUMNS = [
   { id: 'key', name: 'API key' },
@@ -113,17 +118,23 @@ const COLUMNS = [
             PROVIDERS.map((provider) => (
               <tr>
                 <th scope="row">
-                  {provider.logo ? (
-                    <LogoTile src={`/logos/${provider.logo}.webp`} alt="" />
-                  ) : (
-                    <span class="pds-logo">
-                      <LaptopIcon size={52} />
+                  <a {...pluginOf(provider)}>
+                    {provider.logo ? (
+                      <LogoTile
+                        src={`/logos/${provider.logo}.webp`}
+                        alt=""
+                        data-travels={provider.logo}
+                      />
+                    ) : (
+                      <span class="pds-logo">
+                        <LaptopIcon size={52} />
+                      </span>
+                    )}
+                    <span>
+                      <strong>{provider.name}</strong>
+                      {provider.models}
                     </span>
-                  )}
-                  <span>
-                    <strong>{provider.name}</strong>
-                    {provider.models}
-                  </span>
+                  </a>
                 </th>
                 {COLUMNS.map(({ id, name }) => {
                   const cell = provider[id]

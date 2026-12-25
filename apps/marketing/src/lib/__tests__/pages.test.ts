@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
-import { ADDRESSES, isDocs, pageAt } from '../pages'
+import { ADDRESSES, isDocs, isPlugin, pageAt } from '../pages'
+import { travellerTo } from '@/scripts/logo-flight'
 
 const src = join(import.meta.dir, '../..')
 const read = (path: string) => readFileSync(join(src, path), 'utf8')
@@ -40,6 +41,23 @@ describe('which page is at an address', () => {
     expect(pageAt('/docs/quickstart')?.name).toBe('Docs')
     expect(isDocs('/docs')).toBe(true)
     expect(isDocs('/docsify')).toBe(false)
+  })
+
+  test('every plugin is Plugins', () => {
+    const paths = ['/plugins/kraken', '/plugins/community/jane-colors/']
+    for (const path of paths) {
+      expect(pageAt(path)).toBe(pageAt('/plugins')!)
+      expect(isPlugin(path)).toBe(true)
+    }
+    for (const path of ['/plugins', '/plugins/', '/plugins/#community'])
+      expect(isPlugin(path)).toBe(false)
+  })
+
+  test('the logo that goes there', () => {
+    expect(travellerTo('/plugins/kraken')).toBe('kraken')
+    expect(travellerTo('/plugins/community/jane-colors/')).toBe('jane-colors')
+    expect(travellerTo('/plugins/')).toBeUndefined()
+    expect(travellerTo('/docs/plugins/kraken')).toBeUndefined()
   })
 
   test('nothing, for what is not a page', () => {

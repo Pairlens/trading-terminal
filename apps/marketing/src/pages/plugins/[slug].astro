@@ -1,0 +1,14 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// One page per plugin. What each says is put together in components/plugin.
+import PluginPage from '@/components/plugin/PluginPage.astro'
+import { PAGES } from '@/components/plugin/pages'
+
+export const getStaticPaths = () =>
+  PAGES.map((page) => ({ params: { slug: page.slug }, props: { page } }))
+
+const { page } = Astro.props
+---
+
+<PluginPage page={page} />

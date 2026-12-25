@@ -191,16 +191,24 @@ export function Logos({ className, ...rest }: ComponentProps<'div'>) {
   return <div className={cx('pds-logos', className)} {...rest} />
 }
 
-export interface LogoTileProps {
+export interface LogoTileProps extends Omit<
+  ComponentProps<'img'>,
+  'width' | 'height' | 'style'
+> {
   src: string
   /** The company's name. Pass an empty string when it is written next to it. */
   alt: string
   size?: 38 | 46 | 52 | 64 | 72
-  className?: string
 }
 
 /** A real logo on a white plate. Never recoloured, never redrawn. */
-export function LogoTile({ src, alt, size = 52, className }: LogoTileProps) {
+export function LogoTile({
+  src,
+  alt,
+  size = 52,
+  className,
+  ...rest
+}: LogoTileProps) {
   return (
     <img
       className={cx('pds-logo', className)}
@@ -211,6 +219,7 @@ export function LogoTile({ src, alt, size = 52, className }: LogoTileProps) {
       loading="lazy"
       decoding="async"
       style={vars({ '--plate': `${size}px` })}
+      {...rest}
     />
   )
 }

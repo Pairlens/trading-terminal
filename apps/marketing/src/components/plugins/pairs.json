@@ -1,0 +1,200 @@
+{
+  "day": "2026-12-25",
+  "venues": {
+    "binance": {
+      "pairs": 1389,
+      "coins": 542,
+      "quotes": {
+        "USDT": 541,
+        "TRY": 303,
+        "USDC": 255,
+        "U": 48,
+        "USD1": 31
+      }
+    },
+    "binance-futures": {
+      "pairs": 833,
+      "coins": 778,
+      "quotes": {
+        "USDT": 775,
+        "USDC": 52,
+        "USD1": 3,
+        "U": 2,
+        "BTC": 1
+      }
+    },
+    "bitfinex": {
+      "pairs": 182,
+      "coins": 83,
+      "quotes": {
+        "USD": 81,
+        "USDT": 67,
+        "BTC": 21,
+        "EUR": 5,
+        "GBP": 5
+      }
+    },
+    "bitget": {
+      "pairs": 3648,
+      "coins": 3582,
+      "quotes": {
+        "USDT": 3581,
+        "USDC": 31,
+        "EUR": 11,
+        "USD1": 6,
+        "BRL": 4
+      }
+    },
+    "bitvavo": {
+      "pairs": 428,
+      "coins": 418,
+      "quotes": {
+        "EUR": 418,
+        "USDC": 10
+      }
+    },
+    "bybit": {
+      "pairs": 489,
+      "coins": 377,
+      "quotes": {
+        "USDT": 376,
+        "USDC": 62,
+        "EUR": 18,
+        "BTC": 7,
+        "AED": 4
+      }
+    },
+    "bybit-futures": {
+      "pairs": 904,
+      "coins": 842,
+      "quotes": {
+        "USDT": 841,
+        "USDC": 63
+      }
+    },
+    "coinbase": {
+      "pairs": 899,
+      "coins": 403,
+      "quotes": {
+        "USDC": 402,
+        "USD": 398,
+        "EUR": 32,
+        "GBP": 20,
+        "USDT": 17
+      }
+    },
+    "cryptocom": {
+      "pairs": 517,
+      "coins": 387,
+      "quotes": {
+        "USD": 386,
+        "USDT": 106,
+        "BTC": 14,
+        "EUR": 7,
+        "CRO": 2
+      }
+    },
+    "gate": {
+      "pairs": 2092,
+      "coins": 1943,
+      "quotes": {
+        "USDT": 1943,
+        "USDC": 66,
+        "ETH": 27,
+        "BTC": 21,
+        "USD1": 13
+      }
+    },
+    "htx": {
+      "pairs": 635,
+      "coins": 622,
+      "quotes": {
+        "USDT": 620,
+        "BTC": 7,
+        "ETH": 3,
+        "USDC": 3,
+        "USDD": 1
+      }
+    },
+    "kraken": {
+      "pairs": 1341,
+      "coins": 625,
+      "quotes": {
+        "USD": 624,
+        "EUR": 483,
+        "USDC": 46,
+        "USDT": 44,
+        "BTC": 31
+      }
+    },
+    "kraken-futures": {
+      "pairs": 195,
+      "coins": 195,
+      "quotes": {
+        "USD": 195
+      }
+    },
+    "kucoin": {
+      "pairs": 968,
+      "coins": 817,
+      "quotes": {
+        "USDT": 816,
+        "USDC": 57,
+        "BTC": 54,
+        "ETH": 17,
+        "USD1": 10
+      }
+    },
+    "kucoin-futures": {
+      "pairs": 730,
+      "coins": 725,
+      "quotes": {
+        "USDT": 725,
+        "USDC": 5
+      }
+    },
+    "mexc": {
+      "pairs": 1462,
+      "coins": 1156,
+      "quotes": {
+        "USDT": 1154,
+        "USDC": 216,
+        "USD1": 36,
+        "BTC": 18,
+        "EUR": 16
+      }
+    },
+    "okx": {
+      "pairs": 1260,
+      "coins": 506,
+      "quotes": {
+        "USDT": 503,
+        "USDC": 312,
+        "EUR": 271,
+        "TRY": 135,
+        "BRL": 11
+      }
+    },
+    "okx-futures": {
+      "pairs": 558,
+      "coins": 558,
+      "quotes": {
+        "USDT": 558
+      }
+    },
+    "upbit": {
+      "pairs": 941,
+      "coins": 387,
+      "quotes": {
+        "BTC": 356,
+        "KRW": 308,
+        "USDT": 277
+      },
+      "sites": {
+        "Singapore": 13,
+        "Indonesia": 497,
+        "Thailand": 266
+      }
+    }
+  }
+}

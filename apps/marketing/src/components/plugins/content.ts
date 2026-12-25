@@ -2,29 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { DESKTOP_ONLY, TOTAL } from './catalog'
 import type { FaqItem } from '@pairlens/design-system'
-import { SITE } from '@/lib/site'
 
-/** The community plugins that are ours, written to be copied. */
-export const COMMUNITY = [
-  {
-    name: 'Aurora Borealis',
-    text: 'A theme with green and violet candles',
-    folder: 'pairlens-aurora-theme',
-  },
-  {
-    name: 'Example Indicators',
-    text: 'Three chart indicators written in Python',
-    folder: 'pairlens-example-indicators',
-  },
-  {
-    name: 'Mentions Example',
-    text: 'A panel with Hacker News stories about your pair',
-    folder: 'pairlens-example-panel',
-  },
-].map(({ folder, ...rest }) => ({
-  ...rest,
-  href: `${SITE.repo}/tree/main/apps/registry/community/${folder}`,
-}))
+/** The community plugins that are ours, in a few words. Everybody else's are
+ * listed with what their author wrote. */
+export const EXAMPLES: Record<string, string> = {
+  'pairlens-aurora-theme': 'A theme with green and violet candles',
+  'pairlens-example-indicators': 'Three chart indicators written in Python',
+  'pairlens-example-panel': 'A panel with Hacker News stories about your pair',
+}
 
 export const FILES = [
   { name: 'manifest.json', what: 'What it does, and the sites it connects to' },

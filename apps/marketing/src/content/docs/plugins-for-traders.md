@@ -4,7 +4,7 @@ description: Add exchanges, AI providers, panels, indicators and themes, or remo
 group: traders
 order: 9
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 7 min read
 ---
 
@@ -18,7 +18,9 @@ waiting for an app update. And **you can remove what you do not use**, which is
 how you get rid of a whole asset class you never trade rather than scrolling past
 it forever.
 
-Open **Plugins** in the left nav.
+Open **Plugins** in the left nav. To look around first, every plugin has
+[a page on this site](/plugins), with a picture of it at work, what it can
+access, who made it and a link to its code.
 
 ## What plugins can add
 
@@ -168,7 +170,9 @@ give it. A pane that can see your pair can send that pair to the hosts you
 approved, and its numbers are only as good as its source. If one misbehaves,
 [open an issue](https://github.com/Pairlens/trading-terminal/issues) and it can
 be delisted. [Community plugin security](/docs/community-plugin-security) has
-the full picture.
+the full picture. Each one also has
+[a page on this site](/plugins#community), which lists its hosts, its panes and
+its author, and has a button that opens it in your Plugin Store.
 
 **Third-party.** Published to the registry by a developer with their own
 signing key. Installs sandboxed by default. Full access is an explicit grant

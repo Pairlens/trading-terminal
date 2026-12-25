@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { LogoTile } from '@pairlens/design-system'
 import { cx, ground } from '@pairlens/design-system/classes'
-import { noteOf } from './catalog'
+import { linkTo, noteOf, slugOf } from './catalog'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Family } from './catalog'
 
-/** One family on the shelf: how many, what they do, and every logo. */
+/** One family on the shelf: how many, what they do, and every logo. Each opens
+ * the page of its plugin. */
 export function PluginCard({
   family,
   title,
@@ -48,11 +49,18 @@ export function PluginCard({
           const note = noteOf(plugin, rows ? undefined : 'boards')
           return (
             <li key={plugin.id}>
-              <LogoTile src={plugin.logo} alt="" size={72} />
-              <span>
-                <b>{plugin.name}</b>
-                {note}
-              </span>
+              <a {...linkTo(plugin)}>
+                <LogoTile
+                  src={plugin.logo}
+                  alt=""
+                  size={72}
+                  data-travels={slugOf(plugin.id)}
+                />
+                <span>
+                  <b>{plugin.name}</b>
+                  {note}
+                </span>
+              </a>
             </li>
           )
         })}

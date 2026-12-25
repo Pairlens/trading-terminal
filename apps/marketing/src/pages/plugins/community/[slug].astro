@@ -1,0 +1,22 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// One page per plugin in apps/registry/community. A name that an author picks
+// can never land on the address of one of our own plugins, because these have a
+// folder of their own.
+import PluginPage from '@/components/plugin/PluginPage.astro'
+import { communityPage } from '@/components/plugin/community'
+import { communityPlugins } from '@/lib/community'
+
+export async function getStaticPaths() {
+  const plugins = await communityPlugins()
+  return plugins.map((plugin) => ({
+    params: { slug: plugin.manifest.id },
+    props: { page: communityPage(plugin) },
+  }))
+}
+
+const { page } = Astro.props
+---
+
+<PluginPage page={page} />

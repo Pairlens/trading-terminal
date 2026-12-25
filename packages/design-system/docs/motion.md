@@ -33,12 +33,13 @@ The GitHub link hints at what to do there. Next to the count stands an empty sta
 Every page of the site opens on a colour of its own, and going there is that colour. The link that was pressed opens into the next page: a shape grows out of it, with one small corner next to the link like a speech bubble, until it is the whole screen. By then the page is there, and its question drops onto the colour with `--ease-drop`. It takes under half a second and also covers the wait. When the wait is longer than that, the name of the page lands on the colour.
 
 - Going back plays it backwards. The page closes into the link it came out of, or into the Menu button when that link was in the phone's menu.
+- The logo of a plugin comes along to its page. It is picked up where it was pressed, waits on the colour, and lands next to the name. "All 76 plugins" sends it home into its card, to the spot of the list the reader left. Give a logo `data-travels` and it takes part.
 - The top bar stays where it is and changes colour as the edge of the shape passes over it. Launch in browser flies to where the next page has it.
 - A phone that shows the way back under the finger has already done it. There is no second movement.
 - From one article of the docs to another only the article changes. The list keeps its place and its open sections, the solid block travels to the new name, and the article leaves and arrives in the same direction as the block.
 - A link to a part of the same page scrolls there.
 
-A new page needs one line in `apps/marketing/src/lib/pages.ts`: its name and the ground it opens on. A test compares it with the page. The movement is in `apps/marketing/src/scripts/page-turn.ts` and `docs-turn.ts`.
+A new page needs one line in `apps/marketing/src/lib/pages.ts`: its name and the ground it opens on. A test compares it with the page. The page of a plugin has no line there: the link itself says its name and colour, in `data-page` and `data-page-on`. The movement is in `apps/marketing/src/scripts/page-turn.ts` and `docs-turn.ts`.
 
 ## What follows the scroll
 
