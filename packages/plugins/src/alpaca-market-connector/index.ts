@@ -23,7 +23,6 @@ import {
   fetchAlpacaClock,
   shiftExchangeDate,
 } from './session-client'
-import { toPairKey } from './parser'
 import type { AlpacaCredentials } from './rest-client'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {
@@ -277,7 +276,9 @@ export function createAlpacaMarketConnectorPlugin(
 
       const orderParams = {
         market: 'alpaca',
-        pair: toPairKey(String(p['pair'] ?? context.pair)),
+        // As it came: the catalog says 'AAPL' and our own positions say
+        // 'AAPL-USD', and the executor reads both.
+        pair: String(p['pair'] ?? context.pair),
         side: String(p['side'] ?? 'buy') as 'buy' | 'sell',
         type: String(p['type'] ?? 'market') as 'market' | 'limit',
         size: String(p['size'] ?? '0'),
