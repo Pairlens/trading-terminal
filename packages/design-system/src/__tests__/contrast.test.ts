@@ -116,6 +116,11 @@ describe('the brand colours, which no theme may touch', () => {
     expect(ratio(root, '--cream-muted', '--paper')).toBeGreaterThan(AA)
   })
 
+  test('the GitHub link at night', () => {
+    expect(ratio(root, '--white', '--night')).toBeGreaterThan(AA)
+    expect(ratio(root, '--field-gold', '--night')).toBeGreaterThan(AA)
+  })
+
   test('the tints of a code block', () => {
     for (const tint of ['text', 'quiet', 'key', 'string', 'number']) {
       expect(ratio(root, `--code-${tint}`, '--code-ground')).toBeGreaterThan(AA)
@@ -124,7 +129,7 @@ describe('the brand colours, which no theme may touch', () => {
 
   test('are not set by any bundled theme', () => {
     const brand = Object.keys(root).filter((name) =>
-      /^--(field|ink|white|cream|paper|iris-deep|code|asset|section|solid)/.test(
+      /^--(field|ink|white|cream|paper|iris-deep|night|code|asset|section|solid)/.test(
         name,
       ),
     )

@@ -38,6 +38,8 @@
   --paper: #fefdfa;
   /* The question bubble on cream, with white text. */
   --iris-deep: #575ac2;
+  /* The sky behind the GitHub link, with white text. */
+  --night: #211f5e;
 
   /* Code, the same in both modes. */
   --code-ground: var(--ink);

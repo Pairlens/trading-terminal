@@ -26,7 +26,7 @@ Launch in browser is the one button that does more, because pressing it is the m
 
 A word in the top bar does not look like a button, so it says so under the pointer: a block in the colour of the page it opens. There is one block, and it travels from word to word with `--ease-settle`. In the colour of the ground it stands on it would not be there, so then it is cream. The solid block is the page the reader is on, and the travelling one steps aside for it. Names in a list, like the pages of the docs, get a block in the colour of their section. Under a finger there is no pointer, and none of this is needed.
 
-The GitHub link hints at what to do there. Next to the count stands an empty star, the way GitHub shows one nobody has given yet. Under the pointer a gold one falls into it from above the page, hard enough to push the block down, and knocks five little ones out that come to lie on the edge of it. When the pointer leaves, all of it plays backwards and the place is empty again: the site never says that somebody starred the repository, and the count never moves. A finger is never on a link without pressing it, so there the star falls on the press, and the menu closes once it has landed. Under `prefers-reduced-motion` the star is simply gold.
+The GitHub link hints at what to do there. Under the pointer night opens out of the star next to the count, and one star after the other joins up into a constellation. It is a chart going up: it goes under the word, through the star, which turns gold when the line gets there, and over the count, and its last star keeps moving like a live price. When the pointer leaves, all of it goes back the way it came. The site never says that somebody starred the repository, and the count never moves. In the phone's menu the night falls on the press, over all of the menu, and the menu closes once the last star is lit: until the press the other names stay readable. Under `prefers-reduced-motion` the whole constellation is simply there, and the menu stays as it is.
 
 ## From page to page
 
@@ -56,6 +56,8 @@ One thing on the site takes over the whole window: the demo on /charts. It is a 
 - For a reader who asked for less motion, and without scripts, there is nothing to scroll through.
 
 The arithmetic is in `apps/marketing/src/components/charts/play/stage.ts`, and `useStage.ts` moves the box. Only one of these on the site.
+
+A number that is measured in front of the reader starts when most of its picture is on the screen, begins again if they leave in the middle, and can be run again with a press. If the answer to a press is above the screen, the page scrolls to it first (`apps/marketing/src/components/charts/Speed.tsx`).
 
 A change of clothes starts at the button that was pressed: the new look pours out of it over the old one, with an edge in the colour of its text (`wash.ts`). A change of data goes from left to right, the way a chart is read.
 

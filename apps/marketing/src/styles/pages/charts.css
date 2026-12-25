@@ -971,112 +971,164 @@
     overflow-wrap: anywhere;
   }
 
-  /* ── Ticks a second ── */
-  .charts-rate.pds-answer {
-    margin-top: 30px;
-    /* Seven figures and two commas on one line, on a small phone too. */
-    font: 700 clamp(60px, 20vw, 296px) / 0.82 var(--font-display);
+  /* ── A whole trading day ── */
+  .charts-speed.pds-answer {
+    margin-top: 26px;
+    font: 700 clamp(30px, 5.3vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  /* The clock. Its figures all have one width, so nothing moves while it runs. */
+  .charts-speed-time {
+    display: block;
+    width: fit-content;
+    margin-top: 0.05em;
+    /* Room for the bar, which comes back on the way up. */
+    scroll-margin-top: 76px;
+    /* "12.4 seconds" on one line, on a small phone too. */
+    font-size: clamp(48px, 15.4vw, 190px);
+    line-height: 0.88;
     letter-spacing: -0.07em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    transform-origin: 0 60%;
   }
-  .charts-rate > span {
-    display: block;
-    margin-top: 0.12em;
-    font-size: 0.4em;
-    line-height: 0.95;
-    letter-spacing: -0.06em;
+  .charts-day {
+    display: flex;
+    flex-direction: column;
+    height: clamp(330px, 33vw, 480px);
+    margin-top: clamp(24px, 2.6vw, 38px);
+    border-radius: var(--radius-tile);
+    overflow: hidden;
+    background: #110e0b;
+    color: var(--cream);
   }
-  .charts-rate-foot {
+  .charts-day-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 20px 40px;
-    margin-top: 34px;
+    gap: 0 24px;
+    padding: 18px 22px 8px;
   }
-  .charts-rate-foot > p {
-    flex: 0 1 780px;
+  .charts-day-head p {
     margin: 0;
-    font: 500 22px / 1.38 var(--font-text);
-    text-wrap: pretty;
+    font: 500 19px / 1.2 var(--font-text);
   }
-
-  /* What that is in days on the stock market. */
-  .charts-scale {
-    margin-top: 56px;
-    padding-top: 40px;
-    border-top: 2px solid var(--ground-line, currentcolor);
-  }
-  .charts-scale > div {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    gap: 20px;
-  }
-  .charts-scale h3 {
-    max-width: 21ch;
-    margin: 0;
-    font: 700 clamp(34px, 5.4vw, 76px) / 1 var(--font-display);
+  .charts-day-head strong {
+    margin-right: 0.12em;
+    font: 700 clamp(26px, 3.4vw, 46px) / 1.1 var(--font-display);
     letter-spacing: -0.045em;
-    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
   }
-  .charts-scale p {
-    max-width: 780px;
-    margin: 18px 0 0;
-    font: 500 22px / 1.38 var(--font-text);
-    text-wrap: pretty;
+  .charts-day-plot {
+    position: relative;
+    flex: 1;
+    min-height: 0;
   }
-  .charts-scale > ul {
+  .charts-days {
     display: grid;
-    gap: 40px;
-    margin: 44px 0 36px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-tile);
+    margin: var(--space-tile) 0 0;
     padding: 0;
     list-style: none;
   }
-  .charts-scale li {
+  .charts-days button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0 20px;
-  }
-  .charts-scale h4,
-  .charts-scale strong {
-    margin: 0;
-    font: 700 clamp(26px, 3.2vw, 44px) / 1.1 var(--font-display);
-    letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums;
-  }
-  .charts-scale li > i {
-    grid-column: 1 / -1;
-    overflow: hidden;
-    height: clamp(44px, 5vw, 72px);
-    margin-top: 12px;
-    border-radius: var(--radius-control);
-    background: var(--ground-track);
-  }
-  .charts-scale li b {
-    display: block;
+    align-content: space-between;
+    gap: 10px 12px;
+    width: 100%;
     height: 100%;
-    border-radius: inherit;
-    background: currentcolor;
-    /* Slides in from the side and keeps its round end. */
-    transform: translateX(calc((var(--done, 1) - 1) * 100%));
+    min-height: 104px;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--cream);
+    color: var(--ink);
+    font: 500 18px / 1.25 var(--font-text);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color var(--time-press),
+      color var(--time-press),
+      transform var(--time-press);
   }
-  .charts-scale li > p {
-    grid-column: 1 / -1;
-    max-width: none;
-    margin-top: 12px;
-    font-size: 18px;
+  .charts-days button:active {
+    transform: translateY(var(--press));
   }
-  .charts-scale li > p > :first-child {
+  .charts-days button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .charts-days span:first-child {
+    font: 700 clamp(20px, 2vw, 28px) / 1.05 var(--font-display);
+    letter-spacing: -0.035em;
+  }
+  .charts-days svg {
+    margin-top: 4px;
+  }
+  .charts-days span:last-child {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .charts-scale a {
+  .charts-speed-foot > p {
+    max-width: 780px;
+    margin: 30px 0 0;
+    font: 500 22px / 1.38 var(--font-text);
+    text-wrap: pretty;
+  }
+  .charts-speed-foot > p + p {
+    margin-top: 18px;
+    font-size: 18px;
+  }
+  .charts-speed-foot a {
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  .charts-speed-foot code {
+    font: 500 0.92em var(--font-mono);
+  }
+  @media (max-width: 860px) {
+    .charts-days {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .charts-days button {
+      gap: 4px 8px;
+      padding: 14px;
+      font-size: clamp(14px, 4.1vw, 16px);
+    }
+    .charts-days span:first-child {
+      font-size: clamp(16px, 4.6vw, 24px);
+    }
+    /* The time has a line of its own, kept free until there is one. */
+    .charts-days button span:nth-of-type(n + 2) {
+      grid-column: 1 / -1;
+    }
+    .charts-days span:last-child {
+      min-height: 1.25em;
+    }
+    /* Two lines for every day, so that the chart stays where it is. */
+    .charts-speed span span {
+      display: block;
+    }
+    .charts-day-head {
+      padding: 14px 14px 4px;
+    }
+    .charts-day-head p {
+      font-size: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The clock stops: the number lands. */
+    .charts-speed-time[data-phase='done'] {
+      animation: charts-speed-stop 0.42s var(--ease-drop);
+    }
+  }
+  @keyframes charts-speed-stop {
+    from {
+      transform: scale(1.035);
+    }
   }
 
   /* ── MIT, for good ── */

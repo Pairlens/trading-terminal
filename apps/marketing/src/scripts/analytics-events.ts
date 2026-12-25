@@ -138,7 +138,8 @@ export interface MarketingAnalyticsEvents {
 
   // ── /charts, the developer-facing product page ────────────────────
   /** Somebody played with the charts on the page. `control` is what they used
-   * (tool, type, indicator, market, look, speed), `value` the choice. The demo
+   * (tool, type, indicator, market, look, speed), `value` the choice (for speed,
+   * the trading day that was sent through the chart). The demo
    * that fills the window adds `window` (it did, once per page load, or its sign
    * to scroll on was pressed), `set` (a ready-made one), `surprise` and `code`
    * (copied, there or from the looks). The section with the 36 looks adds
