@@ -40,6 +40,7 @@ import {
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { usePasskeySupported } from '@/hooks/use-protector-support'
 import { useMarketData } from '@/lib/market-data-provider'
+import { credentialMarketFor } from '@/lib/venues/credential-alias'
 import { useVaultState } from '@/lib/security/vault/vault-session'
 import {
   isVaultEnrollmentRequired,
@@ -262,12 +263,15 @@ export function useConnectWizardState({
         // the connector never wanted. DEX venues arrive through `openForChain`
         // instead; anything else that gets here (a third-party connector, say)
         // is better served by the type picker than by the wrong form.
-        if (!(market in CREDENTIAL_SCHEMAS)) {
+        // OKX Futures and its like trade with the key of their spot sibling,
+        // so that is the account to connect.
+        const account = credentialMarketFor(market)
+        if (!(account in CREDENTIAL_SCHEMAS)) {
           setShowTypePicker(true)
           return
         }
-        setFormKind(isBrokerMarket(market) ? 'broker' : 'exchange')
-        setWizardInitialMarket(market)
+        setFormKind(isBrokerMarket(account) ? 'broker' : 'exchange')
+        setWizardInitialMarket(account)
         setShowForm(true)
       })
     },

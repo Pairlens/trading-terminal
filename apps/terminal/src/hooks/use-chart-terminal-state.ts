@@ -363,8 +363,12 @@ export function useChartTerminalState(
   // venue PREFERENCE, which discovery panes and pickers read to decide where
   // to price a row they have no venue for. Only the chart's own venue moved
   // into the URL.
+  /** The venue as of the last word on it, which a render can be behind. */
+  const newestMarketRef = useRef(market)
+  newestMarketRef.current = market
   const setMarket = useCallback(
     (next: string) => {
+      newestMarketRef.current = next
       setPersistedMarket(next)
       onMarketChange?.(next)
     },
@@ -460,7 +464,10 @@ export function useChartTerminalState(
       defaultMarket,
       settled: pluginsReady,
     })
-    if (corrected) setMarket(corrected)
+    // The phone reads the venue out of a link as it mounts, before this runs
+    // and after the render it closes over. Correcting the old venue then sent
+    // every link to a futures pair to the first futures exchange in the list.
+    if (corrected && newestMarketRef.current === market) setMarket(corrected)
   }, [
     market,
     instrumentClass,

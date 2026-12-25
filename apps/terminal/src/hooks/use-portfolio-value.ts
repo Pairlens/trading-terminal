@@ -10,6 +10,7 @@ import {
 
 import { useDisplayCurrency } from './use-display-currency'
 import { useMarketData } from '@/lib/market-data-provider'
+import { ownedBalances } from '@/lib/venues/credential-alias'
 import { getBalances, subscribeBalances } from '@/stores/balances-store'
 
 // USD-pegged stablecoins: 1 unit ≈ 1 USDT
@@ -78,7 +79,7 @@ export function usePortfolioValue(credentialId?: string) {
     () =>
       credentialId
         ? allBalances.filter((b) => b.credentialId === credentialId)
-        : allBalances,
+        : ownedBalances(allBalances),
     [allBalances, credentialId],
   )
 

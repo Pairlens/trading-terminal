@@ -18,7 +18,7 @@
  * The card is a door: tapping it opens the P&L screen, where the same figure
  * gets its window, its guardrail and the holdings behind it.
  */
-import { memo, useCallback, useSyncExternalStore } from 'react'
+import { memo, useCallback, useMemo, useSyncExternalStore } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,6 +27,7 @@ import { useMobileActions } from '../mobile-focus-context'
 import { PRESS } from '../primitives/press'
 import type { ReactNode } from 'react'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
+import { ownedBalances } from '@/lib/venues/credential-alias'
 import { getBalances, subscribeBalances } from '@/stores/balances-store'
 
 /**
@@ -85,11 +86,12 @@ export const DiscoverPnlCard = memo(function DiscoverPnlCard() {
   const { t } = useTranslation()
   const { pushOverlay } = useMobileActions()
   const dailyPnl = useRiskConfigStore((s) => s.dailyPnl)
-  const balances = useSyncExternalStore(
+  const allBalances = useSyncExternalStore(
     subscribeBalances,
     getBalances,
     getBalances,
   )
+  const balances = useMemo(() => ownedBalances(allBalances), [allBalances])
 
   const positions = balances.length
   const venues = new Set(balances.map((b) => b.market)).size

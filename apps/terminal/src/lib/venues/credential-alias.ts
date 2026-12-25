@@ -31,18 +31,33 @@
  * the ordinary answer for every venue that owns its own key.
  */
 import type { PluginInstance } from '@pairlens/plugin-system/types'
+import type { BalanceRecord } from '@/stores/balances-store'
 import { venueBalanceCredentialKey } from '@/stores/balances-store'
+
+/**
+ * A venue, the credential market that provisions it, and whether both are one
+ * account at the exchange.
+ */
+export type CredentialAlias = [
+  venue: string,
+  credentialMarket: string,
+  oneAccount?: boolean,
+]
 
 /** venue marketId → the credential market that provisions it. */
 const aliases = new Map<string, string>()
+/** Venues whose balance is their spot sibling's, read again. */
+const oneAccountVenues = new Set<string>()
 let populated = false
-let source: (() => Array<[string, string]>) | null = null
+let source: (() => Array<CredentialAlias>) | null = null
 
 /** Replace the alias map. Called once per venue-table rebuild. */
-export function setCredentialAliases(entries: Array<[string, string]>): void {
+export function setCredentialAliases(entries: Array<CredentialAlias>): void {
   aliases.clear()
-  for (const [venue, credentialMarket] of entries) {
+  oneAccountVenues.clear()
+  for (const [venue, credentialMarket, oneAccount] of entries) {
     aliases.set(venue, credentialMarket)
+    if (oneAccount) oneAccountVenues.add(venue)
   }
   populated = true
 }
@@ -55,16 +70,16 @@ export function setCredentialAliases(entries: Array<[string, string]>): void {
  * gate over an account the user already connected.
  */
 export function setCredentialAliasSource(
-  read: () => Array<[string, string]>,
+  read: () => Array<CredentialAlias>,
 ): void {
   source = read
 }
 
-/** The (venue, credential market) pairs a set of connector manifests declare. */
+/** The aliases a set of connector manifests declare. */
 export function credentialAliasEntries(
   plugins: Array<PluginInstance>,
-): Array<[string, string]> {
-  const entries: Array<[string, string]> = []
+): Array<CredentialAlias> {
+  const entries: Array<CredentialAlias> = []
   for (const plugin of plugins) {
     const alias = plugin.manifest.metadata?.['credentialAlias']
     if (typeof alias !== 'string' || alias.length === 0) continue
@@ -73,7 +88,9 @@ export function credentialAliasEntries(
         (c.id === 'market-data:candles' || c.id === 'market-data:discovery') &&
         !c.markets.includes('*'),
     )?.markets[0]
-    if (marketId) entries.push([marketId, alias])
+    if (!marketId) continue
+    const oneAccount = plugin.manifest.metadata?.['oneAccount'] === true
+    entries.push([marketId, alias, oneAccount])
   }
   return entries
 }
@@ -131,4 +148,28 @@ export function balanceScopeFor(credentialId: string, market: string): string {
   return isAliasedVenue(market)
     ? venueBalanceCredentialKey(credentialId, market)
     : credentialId
+}
+
+/**
+ * Every balance once, for adding up what someone owns.
+ *
+ * OKX and ByBit keep one account for spot and futures, and the terminal reads
+ * it from both sides because the futures ticket needs its own figure. Added
+ * together, an account holding 90,000 USDT read as 180,000. The futures side
+ * counts only when the spot side has nothing on record, which is what happens
+ * when its connector is switched off.
+ */
+export function ownedBalances(
+  records: Array<BalanceRecord>,
+): Array<BalanceRecord> {
+  ensurePopulated()
+  const scopes = new Set(records.map((record) => record.credentialId))
+  return records.filter(({ credentialId, market }) => {
+    if (!oneAccountVenues.has(market)) return true
+    const account = credentialId.slice(
+      0,
+      -venueBalanceCredentialKey('', market).length,
+    )
+    return !scopes.has(account)
+  })
 }
