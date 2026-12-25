@@ -96,6 +96,14 @@ import i18n from '@/lib/i18n'
 
 export type MarketDataStatus = 'disconnected' | 'connecting' | 'connected'
 
+export type ProbeHistoryOptions = {
+  /** Also ask a provider that declares every market. For a chain. */
+  allowWildcardProvider?: boolean
+  poolAddress?: string
+  /** Only candles older than this, in epoch milliseconds. */
+  endTs?: number
+}
+
 // How long a speculative warmup (see warmupMarket) holds its streams open
 // waiting for the user to complete the switch. Long enough to cover
 // hover-then-decide, short enough that hovering the whole dropdown doesn't
@@ -293,7 +301,7 @@ type MarketDataContextValue = {
     pair: string,
     timeframe: string,
     limit: number,
-    options?: { allowWildcardProvider?: boolean; poolAddress?: string },
+    options?: ProbeHistoryOptions,
   ) => Promise<Array<Candle>> | null
   placeOrder: (params: Record<string, unknown>) => Promise<OrderResult>
   /**
@@ -1677,7 +1685,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       pair: string,
       requestedTimeframe: string,
       limit: number,
-      options?: { allowWildcardProvider?: boolean; poolAddress?: string },
+      options?: ProbeHistoryOptions,
     ): Promise<Array<Candle>> | null => {
       // Clamped like every other egress. This probe decides whether a pair is
       // published as UNLISTED, so asking a venue for an interval it does not
@@ -1729,6 +1737,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           timeframe,
           limit,
           ...(options?.poolAddress ? { poolAddress: options.poolAddress } : {}),
+          ...(options?.endTs !== undefined ? { endTs: options.endTs } : {}),
         },
         context: {
           ...pluginManager.getContext(),

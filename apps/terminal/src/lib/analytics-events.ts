@@ -288,6 +288,18 @@ export interface AnalyticsEvents {
    */
   assistant_notes_changed: { trade: boolean; answer: boolean }
   /**
+   * The assistant asked whether to remember something. Which of the three
+   * kinds, never the words: whether it asks about the right things shows in
+   * how many are answered with yes.
+   */
+  assistant_memory_asked: {
+    kind: 'rule' | 'answer' | 'idea'
+    replaces: boolean
+    limit: boolean
+  }
+  /** Something remembered was forgotten, in the chat or in the list. */
+  assistant_memory_forgotten: { count: number; via: 'chat' | 'list' }
+  /**
    * Somebody opened the count behind the figure under an answer: do people
    * watch what their AI costs? `priced` is whether it was money or only
    * tokens. Never how much.

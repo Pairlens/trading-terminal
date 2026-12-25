@@ -193,7 +193,7 @@ export function AssistantDock() {
                   }}
                   onAsk={(text) => {
                     startNew()
-                    askAssistant(text)
+                    askAssistant(text, { typed: true })
                   }}
                 />
               ) : null

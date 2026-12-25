@@ -20,6 +20,8 @@ export type TurnRecord = {
   state: string
   /** The guides it carried, so that no later turn repeats them. */
   guides: ReadonlyArray<string>
+  /** The memory it told, or null when it left it at what was told before. */
+  memory?: string | null
 }
 
 export class ConversationPrefix {
@@ -45,6 +47,12 @@ export class ConversationPrefix {
   knowsGuide(key: string): boolean {
     if (this.handedOver.has(key)) return true
     return [...this.turns.values()].some(({ guides }) => guides.includes(key))
+  }
+
+  /** What the model was last told that it remembers. */
+  toldMemory(): string | null {
+    const told = [...this.turns.values()].flatMap(({ memory }) => memory ?? [])
+    return told.at(-1) ?? null
   }
 
   /** Drop what belongs to messages that were edited away or cleared. */

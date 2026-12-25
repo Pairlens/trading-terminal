@@ -56,6 +56,8 @@ export type AssistantDeps = {
   onUsage?: (usage: LanguageModelUsage) => void
   /** Has text from the web reached this conversation? See outside-text.ts. */
   readOutside?: () => boolean
+  /** Started without anything about the user: tools leave it out as well. */
+  fromNothing?: boolean
   /** Arms a follow-up turn. Owned by the dock, which survives navigation. */
   scheduleCheck?: (minutes: number, instruction: string) => void
 }

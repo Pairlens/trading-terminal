@@ -127,7 +127,9 @@ import { executeClientTool } from '@/lib/assistant-core/client-tools'
 import { ASSISTANT_ALL_TOOL_LABELS } from '@/lib/assistant-core/tool-labels'
 import { accountForOrder, tradesFromWallet } from '@/lib/copilot/order-account'
 import { humanizeToolName } from '@/lib/copilot/tool-labels'
+import { endsOnQuestion } from '@/lib/assistant-core/memory-tools'
 import { runSurfaceAction } from '@/lib/assistant-core/surface-tools'
+import { TYPED } from '@/lib/assistant-memory/own-words'
 import { deriveRunStatus } from '@/lib/assistant-core/run-status'
 import { hasParkedToolCall } from '@/lib/assistant-core/run-gate'
 import { AssistantChatSessions } from '@/lib/assistant-core/chat-sessions'
@@ -144,6 +146,17 @@ const MAX_SCHEDULED_CHECKS = 8
 
 /** Stable identity for an unread thread, so the chat is not rebuilt for it. */
 const EMPTY_THREAD: Array<UIMessage> = []
+
+type Outgoing = {
+  text: string
+  /** The user's own words, which is what may be remembered of them. */
+  typed: boolean
+}
+
+const asMessage = ({ text, typed }: Outgoing) => ({
+  text,
+  ...(typed ? { metadata: TYPED } : {}),
+})
 
 /**
  * How long after the last change a thread is written to storage. Long
@@ -291,7 +304,11 @@ function AssistantConversationInner({
   // old pane-bound copilot a scheduled follow-up actually survives the
   // user walking to another page.
   const handleSendRef = useRef<
-    (text: string, origin?: 'message' | 'starter' | 'seed') => void
+    (
+      text: string,
+      origin?: 'message' | 'starter' | 'seed',
+      typed?: boolean,
+    ) => void
   >(() => {})
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
   useEffect(() => {
@@ -307,6 +324,8 @@ function AssistantConversationInner({
       timersRef.current.delete(timer)
       handleSendRef.current(
         `${i18n.t('copilot.scheduledCheckPrefix', { minutes })} ${instruction}`,
+        'message',
+        false,
       )
     }, minutes * 60_000)
     timersRef.current.add(timer)
@@ -335,7 +354,7 @@ function AssistantConversationInner({
   const runStatsRef = useRef(
     new Map<string, { start: number; tools: number }>(),
   )
-  const queuedByIdRef = useRef(new Map<string, string>())
+  const queuedByIdRef = useRef(new Map<string, Outgoing>())
   const [queuedEpoch, setQueuedEpoch] = useState(0)
 
   const onScreenRef = useRef(conversationId)
@@ -356,8 +375,8 @@ function AssistantConversationInner({
         useAssistantConversationsStore.getState().setMessages(id, messages)
       },
       onReady: (id, chat) => {
-        const text = queuedByIdRef.current.get(id)
-        if (!text) {
+        const waiting = queuedByIdRef.current.get(id)
+        if (!waiting) {
           // Somebody else's thread is on screen, so History carries the news.
           if (id !== onScreenRef.current && chat.status !== 'error')
             useAssistantStore
@@ -379,7 +398,7 @@ function AssistantConversationInner({
         queuedByIdRef.current.delete(id)
         setQueuedEpoch((n) => n + 1)
         runStatsRef.current.set(id, { start: Date.now(), tools: 0 })
-        void chat.sendMessage({ text })
+        void chat.sendMessage(asMessage(waiting))
       },
       create: (id) =>
         new Chat({
@@ -392,7 +411,11 @@ function AssistantConversationInner({
           // the run parks on them and resumes by itself once every call
           // in the last message carries a result. Must live on the Chat:
           // useChat does not refresh these callbacks when `chat` is passed.
-          sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+          // An answer that ends on a memory card is done, though: the card is
+          // for the user and says nothing the model still needs.
+          sendAutomaticallyWhen: (options) =>
+            lastAssistantMessageIsCompleteWithToolCalls(options) &&
+            !endsOnQuestion(options.messages.at(-1)),
           onToolCall: ({ toolCall }) => {
             const stats = runStatsRef.current.get(id) ?? {
               start: 0,
@@ -566,13 +589,13 @@ function AssistantConversationInner({
   const jumpToLatest = useCallback(() => setJumpSignal((n) => n + 1), [])
 
   const send = useCallback(
-    (text: string) => {
+    (outgoing: Outgoing) => {
       runStatsRef.current.set(conversationId, {
         start: Date.now(),
         tools: 0,
       })
       jumpToLatest()
-      sendMessage({ text })
+      sendMessage(asMessage(outgoing))
     },
     [sendMessage, jumpToLatest, conversationId],
   )
@@ -588,9 +611,9 @@ function AssistantConversationInner({
     queuedEpoch < 0 ? null : (queuedByIdRef.current.get(conversationId) ?? null)
 
   const setQueued = useCallback(
-    (text: string | null) => {
-      if (text === null) queuedByIdRef.current.delete(conversationId)
-      else queuedByIdRef.current.set(conversationId, text)
+    (outgoing: Outgoing | null) => {
+      if (outgoing === null) queuedByIdRef.current.delete(conversationId)
+      else queuedByIdRef.current.set(conversationId, outgoing)
       setQueuedEpoch((n) => n + 1)
     },
     [conversationId],
@@ -609,7 +632,11 @@ function AssistantConversationInner({
 
   const closeSwitch = switcher?.close
   const handleSend = useCallback(
-    (text: string, origin: 'message' | 'starter' | 'seed' = 'message') => {
+    (
+      text: string,
+      origin: 'message' | 'starter' | 'seed' = 'message',
+      typed = origin === 'message',
+    ) => {
       closeSwitch?.()
       // No AI connected: keep the question in the thread and show the
       // connect card under it. It is sent by itself once a provider
@@ -619,7 +646,7 @@ function AssistantConversationInner({
         if (promptAtRef.current === null) promptAtRef.current = Date.now()
         track('ai_connect_prompt_shown', { surface, trigger: origin })
         jumpToLatest()
-        setQueued(text)
+        setQueued({ text, typed })
         return
       }
       // A typed message while a question is open answers it. Sending a
@@ -640,10 +667,10 @@ function AssistantConversationInner({
         // view above it would show nothing for the message they just
         // typed, which reads as the composer having swallowed it.
         jumpToLatest()
-        setQueued(text)
+        setQueued({ text, typed })
         return
       }
-      send(text)
+      send({ text, typed })
     },
     [
       send,
@@ -685,7 +712,7 @@ function AssistantConversationInner({
     const taken = consumeSeed()
     if (!taken || !taken.prompt.trim()) return
     if (taken.send) {
-      handleSend(taken.prompt, 'seed')
+      handleSend(taken.prompt, 'seed', taken.typed)
       return
     }
     setComposerSeed((previous) => ({
@@ -981,7 +1008,7 @@ function AssistantConversationInner({
             quickActions={quickActions}
             onQuickAction={(text) => handleSend(text, 'starter')}
             starterContext={instrument ? 'chart' : 'global'}
-            queued={queued}
+            queued={queued?.text ?? null}
             jumpSignal={jumpSignal}
             onRegenerate={status === 'ready' ? handleRegenerate : undefined}
             aiConnected={aiConnected}
@@ -1083,7 +1110,7 @@ function AssistantConversationInner({
         {surface === 'dock' ? aiSwitch : null}
       </div>
       <CopilotInput
-        onSend={handleSend}
+        onSend={(text) => handleSend(text)}
         status={status}
         onStop={stop}
         // A question held for want of an AI can be replaced by a rephrasing,

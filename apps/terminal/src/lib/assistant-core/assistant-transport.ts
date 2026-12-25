@@ -24,9 +24,11 @@ import {
   wrapLanguageModel,
 } from 'ai'
 
+import { formatMarketRef } from '@pairlens/shared/market-ref'
 import { buildAssistantSystemPrompt, buildTurnState } from './assistant-brain'
 import { ConversationPrefix } from './conversation-prefix'
 import { guideText, guidesFor } from './guides'
+import { buildMemoryTools, refOnScreen, saidAndAsked } from './memory-tools'
 import {
   buildScreenContextBlock,
   buildSurfaceActionBlock,
@@ -56,6 +58,13 @@ import type {
   UIMessageChunk,
 } from 'ai'
 import type { TraderNotes } from '@/lib/ai/trader-notes'
+import type { AssistantMemory } from '@/lib/assistant-memory/memory'
+import { NO_NOTES } from '@/lib/ai/trader-notes'
+import {
+  NOTHING_REMEMBERED,
+  buildMemoryBlock,
+} from '@/lib/assistant-memory/memory-block'
+import { NO_MEMORY, isUsedIn } from '@/lib/assistant-memory/memory'
 import { track } from '@/lib/analytics-events'
 import {
   NO_AI_PROVIDER_MESSAGE,
@@ -87,6 +96,8 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       getPersona: () => AssistantPersona
       /** What the user told the assistant about themselves. */
       getNotes: () => TraderNotes
+      /** What they agreed to have remembered. Left out, there is no memory. */
+      getMemory?: () => AssistantMemory
     },
   ) {}
 
@@ -124,6 +135,10 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
 
     const prefix = this.prefixOf(options.chatId)
     const { messages } = options
+    const memory = this.opts.getMemory?.()
+    const hasMemory = memory ? isUsedIn(memory, options.chatId) : false
+    // Started from nothing means without the notes as well.
+    const fromNothing = memory?.without.includes(options.chatId) ?? false
     prefix.keepOnly(messages)
     prefix.handedOver = guidesHandedOver(messages)
     for (const set of [...toolSetsOnScreen(deps), ...toolSetsUsed(messages)])
@@ -142,9 +157,15 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
           prefix.sets,
           deps.getWorkbench() !== null,
         ).filter((key) => !prefix.knowsGuide(key))
+        // Switched off halfway, the list it was told before is over as well.
+        const remembered = memory
+          ? tellMemory(hasMemory ? memory : NO_MEMORY, deps, prefix)
+          : null
         prefix.setTurn(question.id, {
           guides,
+          memory: remembered,
           state: buildTurnState({
+            memory: remembered,
             screen: buildScreenContextBlock(deps.registry),
             surfaceActions: buildSurfaceActionBlock(deps.registry, (name) => {
               const set = toolSetOf(name)
@@ -177,7 +198,15 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
         ai,
         onUsage: count,
         readOutside: () => readOutside,
+        fromNothing,
       }),
+      ...(hasMemory
+        ? buildMemoryTools({
+            ...deps,
+            conversationId: options.chatId,
+            messages,
+          })
+        : {}),
     }
     const toolNames = Object.keys(tools)
 
@@ -185,7 +214,11 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       model: onlyDescribing(model as LanguageModel, prefix.sets),
       // One word for every provider; each plugin says it its own way.
       reasoning: ai.effort ?? undefined,
-      instructions: buildAssistantSystemPrompt(persona, this.opts.getNotes()),
+      instructions: buildAssistantSystemPrompt(
+        persona,
+        fromNothing ? NO_NOTES : this.opts.getNotes(),
+        hasMemory,
+      ),
       messages: await convertToModelMessages(prefix.apply(messages), { tools }),
       tools,
       // Re-read per step: a navigation in step 2 should put the chart
@@ -209,7 +242,10 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
         }
         return { activeTools: activeToolsFor(now, toolNames, CHART_TOOLS) }
       },
-      stopWhen: isStepCount(MAX_STEPS),
+      stopWhen: [
+        isStepCount(MAX_STEPS),
+        ({ steps }) => saidAndAsked(steps.at(-1)),
+      ],
       onStepEnd: (step) => {
         for (const call of step.toolCalls) {
           track('assistant_tool_used', { tool: call.toolName })
@@ -276,6 +312,21 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
         : {}),
     }
   }
+}
+
+/** The list, when it is not the one the model was told last. */
+function tellMemory(
+  memory: AssistantMemory,
+  deps: AssistantDeps,
+  prefix: ConversationPrefix,
+): string | null {
+  const screen = refOnScreen(deps)
+  const told = prefix.toldMemory()
+  const list =
+    buildMemoryBlock(memory, screen && formatMarketRef(screen), Date.now()) ??
+    // All of it was forgotten since, so the list further up is over.
+    (told ? NOTHING_REMEMBERED : null)
+  return list === told ? null : list
 }
 
 /**

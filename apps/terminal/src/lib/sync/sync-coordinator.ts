@@ -37,6 +37,11 @@ import { APP_SERVER_CREDENTIALS } from '@/lib/auth-client'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
 import { stripSecretConfig } from '@/lib/plugins/plugin-secret-fields'
 import { refuseSignedOutWrite } from '@/lib/signed-out-write'
+import {
+  MEMORY_KEY,
+  mergeMemory,
+  readMemory,
+} from '@/lib/assistant-memory/memory'
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error'
 
@@ -760,13 +765,23 @@ export class SyncCoordinator {
       const localTs = localTsStr ? parseInt(localTsStr, 10) : 0
 
       if (remote.updatedAt > localTs) {
+        // Newest wins, except for a list that two devices both add to: there
+        // the newest copy would take out what the other one had just kept.
+        const local = key === MEMORY_KEY ? readLocalValue(key) : undefined
+        const value =
+          local === undefined ? remote.value : mergeMemory(local, remote.value)
         try {
-          localStorage.setItem(`pairlens:${key}`, JSON.stringify(remote.value))
+          localStorage.setItem(`pairlens:${key}`, JSON.stringify(value))
           localStorage.setItem(`${TS_PREFIX}${key}`, String(remote.updatedAt))
         } catch {
           // Ignore storage errors
         }
-        emitHydrate(key, remote.value)
+        emitHydrate(key, value)
+        if (
+          local !== undefined &&
+          JSON.stringify(value) !== JSON.stringify(readMemory(remote.value))
+        )
+          this.markDirty(key, value)
       }
     }
   }

@@ -26,6 +26,8 @@ export type AssistantSeed = {
    * button that opens a chat and then waits reads as broken.
    */
   send?: boolean
+  /** The user wrote it, in a field somewhere else. Not a button's own words. */
+  typed?: boolean
 }
 
 /** Top-left corner of the chat window, in viewport pixels. */
@@ -175,8 +177,11 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
  * pane header. Replaces the per-surface `requestAssistant` intents:
  * there is only one assistant now, so there is only one door.
  */
-export function askAssistant(prompt: string, options?: { send?: boolean }) {
-  useAssistantStore.getState().open({ prompt, send: options?.send ?? true })
+export function askAssistant(
+  prompt: string,
+  options?: Omit<AssistantSeed, 'prompt'>,
+) {
+  useAssistantStore.getState().open({ prompt, send: true, ...options })
 }
 
 /**

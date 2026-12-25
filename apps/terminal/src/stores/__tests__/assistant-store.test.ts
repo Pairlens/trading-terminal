@@ -45,6 +45,13 @@ describe('the assistant dock store', () => {
     expect(seed).toEqual({ prompt: 'Build me an alert', send: true })
   })
 
+  test('words written in another field stay the user’s, a button’s are not', () => {
+    askAssistant('I never trade on Fridays', { typed: true })
+    expect(useAssistantStore.getState().consumeSeed()?.typed).toBe(true)
+    askAssistant('Build me an alert')
+    expect(useAssistantStore.getState().consumeSeed()?.typed).toBeUndefined()
+  })
+
   test('askAssistant can seed the composer instead of sending', () => {
     askAssistant('Write an indicator that', { send: false })
     expect(useAssistantStore.getState().seed).toEqual({

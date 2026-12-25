@@ -10,6 +10,7 @@
  */
 
 import { TRADER_NOTES_KEY } from '@/lib/ai/trader-notes'
+import { MEMORY_KEY } from '@/lib/assistant-memory/memory'
 
 // Tier 1 keys (flat preferences stored in user_configs.preferences JSONB)
 export const TIER1_KEYS: ReadonlySet<string> = new Set([
@@ -32,6 +33,8 @@ export const TIER1_KEYS: ReadonlySet<string> = new Set([
   // Carried with the preferences, but owned by the assistant domain, so it
   // stays on this device until that switch is turned on.
   TRADER_NOTES_KEY,
+  // What they agreed to have remembered, on the same terms.
+  MEMORY_KEY,
   'pair-picker.assetClass',
   'pair-picker.category',
   // How each memecoin column is sorted and what it filters out. A handful of
@@ -275,7 +278,11 @@ export function domainForSyncKey(key: string): SyncDomainId | null {
   // The single aggregate key the conversation store publishes. The
   // per-thread keys (`assistant.thread.<id>`) deliberately route nowhere:
   // they are pushed as part of this one bulk payload, never one PUT each.
-  if (key === ASSISTANT_CONVERSATIONS_KEY || key === TRADER_NOTES_KEY) {
+  if (
+    key === ASSISTANT_CONVERSATIONS_KEY ||
+    key === TRADER_NOTES_KEY ||
+    key === MEMORY_KEY
+  ) {
     return 'assistant'
   }
   if (TIER1_KEYS.has(key) || key.startsWith('pair-picker.assetClass.')) {

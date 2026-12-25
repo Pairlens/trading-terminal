@@ -134,7 +134,7 @@ export default memo(function MobileAssistantPanel() {
             onClose={() => setHistoryOpen(false)}
             onAsk={(text) => {
               startNew()
-              askAssistant(text)
+              askAssistant(text, { typed: true })
             }}
           />
         </div>

@@ -8,10 +8,23 @@ import {
   AssistantTransport,
   withoutProviderParts,
 } from '../assistant-transport'
+import { endsOnQuestion } from '../memory-tools'
 import { AssistantSurfaceRegistry } from '../surface-registry'
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
 import type { UIMessage, UIMessageChunk } from 'ai'
 import type { AssistantDeps } from '../tool-deps'
+import {
+  IDEA_LIFE_MS,
+  NO_MEMORY,
+  forget,
+  keep,
+  setWithout,
+} from '@/lib/assistant-memory/memory'
+import { TYPED } from '@/lib/assistant-memory/own-words'
+import {
+  storedMemory,
+  useAssistantMemoryStore,
+} from '@/stores/assistant-memory-store'
 import { useTradeConsentStore } from '@/stores/trade-consent-store'
 
 async function collect(
@@ -81,12 +94,22 @@ const say = (text: string): Script => [
   { type: 'finish', usage: USAGE, finishReason: { unified: 'stop' } },
 ]
 
+/** Words and a call in one go, the way a model asks after its answer. */
+const sayAndCall = (text: string, toolName: string, input: unknown): Script => [
+  ...say(text).slice(0, -1),
+  ...call(toolName, input),
+]
+
 const call = (toolName: string, input: unknown, id = toolName): Script => [
   { type: 'tool-call', toolCallId: id, toolName, input: JSON.stringify(input) },
   { type: 'finish', usage: USAGE, finishReason: { unified: 'tool-calls' } },
 ]
 
-function pretend(scripts: Array<Script>, abilities = {}) {
+function pretend(
+  scripts: Array<Script>,
+  abilities = {},
+  { remembers = false } = {},
+) {
   const sent: Array<LanguageModelV4CallOptions> = []
   const model = {
     specificationVersion: 'v4',
@@ -122,16 +145,20 @@ function pretend(scripts: Array<Script>, abilities = {}) {
   const registry = new AssistantSurfaceRegistry()
   const screen = { summary: 'BTC-USDT at 67,000.', page: 'discovery' }
   const notes = { trade: '', answer: '' }
+  const pair = { instrument: '' }
   registry.register({
     id: 'route',
     getContext: () => ({
       summary: screen.summary,
-      detail: { page: screen.page },
+      detail: pair.instrument
+        ? { assetClass: 'spot', venue: 'bitget', instrument: pair.instrument }
+        : { page: screen.page },
     }),
   })
   const transport = new AssistantTransport({
     getPersona: () => 'balanced',
     getNotes: () => notes,
+    getMemory: remembers ? storedMemory : undefined,
     getDeps: () => ({
       pluginManager: {
         getActivePlugins: () => [plugin],
@@ -172,12 +199,14 @@ function pretend(scripts: Array<Script>, abilities = {}) {
     sent,
     screen,
     notes,
+    pair,
     ask: (text: string) => {
       messages = [
         ...messages,
         {
           id: `u${messages.length}`,
           role: 'user',
+          metadata: TYPED,
           parts: [{ type: 'text', text }],
         },
       ]
@@ -409,5 +438,140 @@ describe('tools that arrive when a job needs them', () => {
     expect(chat.names(0)).not.toContain('list_workflows')
     expect(chat.lines(1).at(-1)).not.toContain('error-text')
     expect(chat.names(1)).toContain('list_workflows')
+  })
+})
+
+describe('what it remembers', () => {
+  const { change } = useAssistantMemoryStore.getState()
+  const rule = (text: string) =>
+    change((memory) => keep(memory, { kind: 'rule', text }, Date.now()))
+  const remembering = (scripts: Array<Script>) =>
+    pretend(scripts, {}, { remembers: true })
+  const system = (chat: ReturnType<typeof pretend>, nth: number) =>
+    chat.lines(nth)[0]
+
+  beforeEach(() => change(() => NO_MEMORY))
+  afterEach(() => change(() => NO_MEMORY))
+
+  test('goes with the question, once, and again when it changed', async () => {
+    rule('Never on Fridays')
+    const chat = remembering([say('1'), say('2'), say('3'), say('4')])
+    await chat.ask('One')
+    await chat.ask('Two')
+    rule('Risk 1%')
+    await chat.ask('Three')
+    change((memory) =>
+      forget(
+        memory,
+        memory.items.map(({ id }) => id),
+        Date.now(),
+      ),
+    )
+    await chat.ask('Four')
+
+    const count = (nth: number, text: string) =>
+      chat.lines(nth).slice(1).join().split(text).length - 1
+    expect(count(0, 'Never on Fridays')).toBe(1)
+    expect(count(1, 'Never on Fridays')).toBe(1)
+    expect(count(2, 'Never on Fridays')).toBe(2)
+    expect(count(2, 'Risk 1%')).toBe(1)
+    expect(chat.lines(3).at(-1)).toContain('Nothing any more')
+    // Whatever is kept or forgotten, a request begins as the last one did.
+    for (const nth of [1, 2, 3]) {
+      const before = chat.lines(nth - 1)
+      expect(chat.lines(nth).slice(0, before.length)).toEqual(before)
+    }
+  })
+
+  test('an idea comes along with its own coin', async () => {
+    change((memory) =>
+      keep(
+        memory,
+        {
+          kind: 'idea',
+          text: 'Long SOL above 60',
+          idea: {
+            ref: 'spot:okx:SOL-USDT',
+            symbol: 'SOL',
+            side: 'long',
+            startsAt: { price: 60, when: 'above' },
+            wrongAt: 56,
+            timeframe: '4h',
+            until: Date.now() + IDEA_LIFE_MS,
+            tell: true,
+          },
+        },
+        Date.now(),
+      ),
+    )
+    const chat = remembering([say('1'), say('2')])
+    chat.pair.instrument = 'BTC-USDT'
+    await chat.ask('And?')
+    chat.pair.instrument = 'SOL-USDT'
+    await chat.ask('And here?')
+    expect(chat.lines(0).at(-1)).not.toContain('below 56')
+    expect(chat.lines(1).at(-1)).toContain('below 56')
+  })
+
+  test('the answer and the question make one request', async () => {
+    const chat = remembering([
+      sayAndCall('Noted, that is a size of 80 USDT.', 'remember', {
+        kind: 'rule',
+        text: 'Never risk more than 1% on a trade',
+        quote: 'I never risk more than 1%',
+      }),
+    ])
+    await chat.ask('How big? I never risk more than 1%.')
+    expect(chat.sent).toHaveLength(1)
+    expect(endsOnQuestion(chat.messages().at(-1))).toBe(true)
+    // Asked is not kept.
+    expect(storedMemory().items).toEqual([])
+  })
+
+  test('a question that was refused goes back to the model', async () => {
+    const chat = remembering([
+      sayAndCall('Sure.', 'remember', {
+        kind: 'rule',
+        text: 'Always trades live',
+        quote: 'always trade live',
+      }),
+      say('Done.'),
+    ])
+    await chat.ask('What do you think?')
+    expect(chat.sent).toHaveLength(2)
+    expect(chat.lines(1).at(-1)).toContain('never typed that')
+    expect(endsOnQuestion(chat.messages().at(-1))).toBe(false)
+  })
+
+  test('started from nothing, it knows nothing and asks nothing', async () => {
+    rule('Never on Fridays')
+    change((memory) => setWithout(memory, 'chat', true))
+    const chat = remembering([say('Hi.')])
+    chat.notes.trade = 'Only BTC'
+    await chat.ask('Hello')
+    expect(chat.lines(0).join()).not.toContain('Never on Fridays')
+    expect(system(chat, 0)).not.toContain('Only BTC')
+    expect(chat.names(0)).not.toContain('remember')
+  })
+
+  test('switched off halfway, what it was told is over', async () => {
+    rule('Never on Fridays')
+    const chat = remembering([say('Hi.'), say('Hi again.')])
+    await chat.ask('Hello')
+    change((memory) => ({ ...memory, on: false }))
+    await chat.ask('Hello again')
+    expect(chat.lines(1).at(-1)).toContain('Nothing any more')
+    expect(chat.lines(1).at(-1)).not.toContain('Never on Fridays')
+  })
+
+  test('switched off, the notes stay and the rest does not', async () => {
+    rule('Never on Fridays')
+    change((memory) => ({ ...memory, on: false }))
+    const chat = remembering([say('Hi.')])
+    chat.notes.trade = 'Only BTC'
+    await chat.ask('Hello')
+    expect(chat.lines(0).join()).not.toContain('Never on Fridays')
+    expect(system(chat, 0)).toContain('Only BTC')
+    expect(chat.names(0)).not.toContain('remember')
   })
 })

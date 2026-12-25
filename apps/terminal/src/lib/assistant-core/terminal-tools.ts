@@ -297,7 +297,7 @@ export function buildResearchTools(deps: AssistantDeps) {
             },
             pluginManager: deps.pluginManager,
             ai: deps.ai,
-            howITrade: storedTraderNotes().trade,
+            howITrade: deps.fromNothing ? '' : storedTraderNotes().trade,
             onUsage: deps.onUsage,
             abortSignal,
           })
