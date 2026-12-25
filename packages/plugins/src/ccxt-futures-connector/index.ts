@@ -234,6 +234,7 @@ class CcxtFuturesVenueRuntime {
       venue: this.venue,
       ensureMarkets: (exchange) => this.ensureMarkets(exchange),
       symbolToPair: fromFuturesSymbol,
+      oneAccount: this.venue.oneAccount,
       onError: (scope, error) => warn(this.venue.marketId, scope, error),
       ...this.options.privateStream,
     })

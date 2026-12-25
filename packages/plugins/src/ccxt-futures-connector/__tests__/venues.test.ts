@@ -194,21 +194,6 @@ describe('per-venue platform and credential posture', () => {
     ).toBeUndefined()
   })
 
-  it('says where spot and futures are one account', () => {
-    // Read twice and added up, the same money would show twice.
-    const oneAccount = [
-      binanceFuturesMarketConnectorManifest,
-      bybitFuturesMarketConnectorManifest,
-      okxFuturesMarketConnectorManifest,
-      kucoinFuturesMarketConnectorManifest,
-      krakenFuturesMarketConnectorManifest,
-    ].filter((manifest) => manifest.metadata?.['oneAccount'])
-    expect(oneAccount).toEqual([
-      bybitFuturesMarketConnectorManifest,
-      okxFuturesMarketConnectorManifest,
-    ])
-  })
-
   it('asks OKX for the passphrase and carries the account-entity override', () => {
     // The alias hands the SPOT credential to this venue, so every key the spot
     // venue stores has to be accepted here — the optional `entity` included,

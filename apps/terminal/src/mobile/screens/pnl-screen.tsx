@@ -53,8 +53,11 @@ import type { ExchangeCredential } from '@/stores/credentials-store'
 import type { MobileOverlay } from '../mobile-focus-context'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
-import { ownedBalances } from '@/lib/venues/credential-alias'
-import { getBalances, subscribeBalances } from '@/stores/balances-store'
+import {
+  getBalances,
+  ownedBalances,
+  subscribeBalances,
+} from '@/stores/balances-store'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import { useWalletsStore } from '@/stores/wallets-store'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'

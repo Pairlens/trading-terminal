@@ -22,7 +22,6 @@ import {
   credentialsForMarket,
   hasCredentialForMarket,
   isAliasedVenue,
-  ownedBalances,
   setCredentialAliases,
 } from '../credential-alias'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
@@ -40,17 +39,12 @@ const CREDENTIALS = [
   { id: 'c3', market: 'kraken-futures' },
 ]
 
-function asPlugin(
-  id: string,
-  market: string,
-  alias?: string,
-  oneAccount?: boolean,
-): PluginInstance {
+function asPlugin(id: string, market: string, alias?: string): PluginInstance {
   return {
     manifest: {
       id,
       capabilities: [{ id: 'market-data:candles', markets: [market] }],
-      metadata: alias ? { credentialAlias: alias, oneAccount } : {},
+      metadata: alias ? { credentialAlias: alias } : {},
     },
   } as unknown as PluginInstance
 }
@@ -65,7 +59,6 @@ beforeEach(() => {
         'binance',
       ),
       asPlugin('kucoin-futures-market-connector', 'kucoin-futures', 'kucoin'),
-      asPlugin('okx-futures-market-connector', 'okx-futures', 'okx', true),
       // Kraken Futures issues its own keys, so it declares no alias.
       asPlugin('kraken-futures-market-connector', 'kraken-futures'),
     ]),
@@ -207,50 +200,13 @@ describe('the provisioning effect', () => {
     expect(provider).toContain('balanceScopeFor(credentialId, market)')
   })
 
+  test('a streamed balance keeps the mark of a shared account', () => {
+    // Without it the next update counts the same money twice.
+    expect(provider).toContain('sameAsSpot: b.sameAsSpot')
+  })
+
   test('the guard resolves a contract size the caller did not send', () => {
     // Copilot and bot orders arrive hintless.
     expect(provider).toContain('contractSizeFor(market, pair)')
-  })
-})
-
-describe('what someone owns', () => {
-  const holds = (credentialId: string, market: string, total: string) => ({
-    currency: 'USDT',
-    available: total,
-    frozen: '0',
-    total,
-    market,
-    credentialId,
-    updatedAt: 1,
-  })
-
-  test('an exchange with one account for both sides counts once', () => {
-    const spot = holds('o1', 'okx', '90000')
-    const futures = holds('o1@okx-futures', 'okx-futures', '90000')
-    expect(ownedBalances([futures, spot])).toEqual([spot])
-  })
-
-  test('two accounts at that exchange both count', () => {
-    const paper = holds('o2', 'okx', '5')
-    const live = holds('o1', 'okx', '90000')
-    expect(
-      ownedBalances([
-        live,
-        holds('o1@okx-futures', 'okx-futures', '90000'),
-        paper,
-        holds('o2@okx-futures', 'okx-futures', '5'),
-      ]),
-    ).toEqual([live, paper])
-  })
-
-  test('the futures side counts when the spot side is switched off', () => {
-    const futures = holds('o1@okx-futures', 'okx-futures', '90000')
-    expect(ownedBalances([futures])).toEqual([futures])
-  })
-
-  test('a futures wallet of its own is more money, not the same', () => {
-    const spot = holds('b1', 'binance', '100')
-    const margin = holds('b1@binance-futures', 'binance-futures', '100')
-    expect(ownedBalances([spot, margin])).toEqual([spot, margin])
   })
 })

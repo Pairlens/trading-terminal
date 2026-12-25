@@ -121,7 +121,6 @@ export const okxFuturesMarketConnectorManifest: PluginManifest =
     // One OKX key signs every instrument type on its home entity; without the
     // alias the user would be asked to enter the same credential twice.
     credentialAlias: 'okx',
-    oneAccount: true,
     headerImage:
       'https://s.yimg.com/ny/api/res/1.2/YcL1Jo0JCQlMJdZnj6SkYg--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTY0MTtjZj13ZWJw/https://media.zenfs.com/en/reuters-finance.com/852f3f6259d5f775f388a1786a9f4a17',
   })
@@ -130,6 +129,7 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   exchangeId: 'okx',
   marketId: 'okx-futures',
   displayName: 'OKX Futures',
+  oneAccount: () => true,
   credentialKeys: [
     { key: 'apiKey', required: true },
     { key: 'apiSecret', required: true },

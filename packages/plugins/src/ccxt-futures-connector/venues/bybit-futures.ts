@@ -112,7 +112,6 @@ export const bybitFuturesMarketConnectorManifest: PluginManifest =
     // One v5 key signs spot and derivatives alike; without the alias the user
     // would be asked to enter the same credential twice.
     credentialAlias: 'bybit',
-    oneAccount: true,
     headerImage:
       'https://cdn.prod.website-files.com/67ed326db9d26b1dc1df7929/680180233aeb270c28777c41_67b3e61a44517e3aa323445d_bybit%2520supported%2520and%2520restricted%2520countries.webp',
   })
@@ -121,6 +120,11 @@ export const bybitFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   exchangeId: 'bybit',
   marketId: 'bybit-futures',
   displayName: 'ByBit Futures',
+  // A unified account is one wallet. The older classic account keeps two, and
+  // ccxt asks each for its own. These are the switches it decides that by.
+  oneAccount: ({ options }) =>
+    options['enableUnifiedAccount'] === true ||
+    options['enableUnifiedMargin'] === true,
   credentialKeys: [
     { key: 'apiKey', required: true },
     { key: 'apiSecret', required: true },

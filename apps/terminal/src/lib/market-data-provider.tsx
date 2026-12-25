@@ -651,15 +651,20 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   // Derive available markets from active connector plugins
   const refreshMarkets = useCallback(() => {
     const markets: Array<MarketAdapterInfo> = []
-    const active = pluginManager.getActivePlugins()
-    for (const p of active) {
+    // Same pass, same manifests, same resolved market id: which venue borrows
+    // which venue's credential is collected here so that a lookup anywhere
+    // else is always at least as fresh as the venue table rendered beside it.
+    const aliases: Array<[string, string]> = []
+    for (const p of pluginManager.getActivePlugins()) {
       const info = getConnectorAdapterInfo(p)
-      if (info) markets.push(info)
+      if (!info) continue
+      markets.push(info)
+      const alias = p.manifest.metadata?.['credentialAlias']
+      if (typeof alias === 'string' && alias.length > 0) {
+        aliases.push([info.marketId, alias])
+      }
     }
-    // Same pass, same manifests: which venue borrows which venue's credential
-    // is collected here so that a lookup anywhere else is always at least as
-    // fresh as the venue table rendered beside it.
-    setCredentialAliases(credentialAliasEntries(active))
+    setCredentialAliases(aliases)
     setAvailableMarkets(markets)
   }, [pluginManager])
 
@@ -986,6 +991,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                     market: venueMarket,
                     credentialId: balanceScope,
                     updatedAt: Date.now(),
+                    sameAsSpot: b.sameAsSpot,
                   })
                 }
               },

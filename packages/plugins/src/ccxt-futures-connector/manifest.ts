@@ -97,13 +97,6 @@ export type CexFuturesManifestOptions = {
    * minted on futures.kraken.com and are not the spot account's.
    */
   credentialAlias?: string
-  /**
-   * The exchange keeps one account for spot and futures, so this venue's
-   * balance is the spot one read again: the same money, not more of it. OKX
-   * and ByBit work that way. Binance and KuCoin hold futures margin in a
-   * wallet of its own.
-   */
-  oneAccount?: boolean
 }
 
 export function createCexFuturesConnectorManifest(
@@ -147,7 +140,6 @@ export function createCexFuturesConnectorManifest(
       ...(opts.credentialAlias
         ? { credentialAlias: opts.credentialAlias }
         : {}),
-      ...(opts.oneAccount ? { oneAccount: true } : {}),
     },
     config: {},
   }

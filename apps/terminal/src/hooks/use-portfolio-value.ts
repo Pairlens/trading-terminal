@@ -11,8 +11,11 @@ import {
 import { marketServesClass } from '@pairlens/shared/market-ref'
 import { useDisplayCurrency } from './use-display-currency'
 import { useMarketData } from '@/lib/market-data-provider'
-import { ownedBalances } from '@/lib/venues/credential-alias'
-import { getBalances, subscribeBalances } from '@/stores/balances-store'
+import {
+  getBalances,
+  ownedBalances,
+  subscribeBalances,
+} from '@/stores/balances-store'
 
 // USD-pegged stablecoins: 1 unit ≈ 1 USDT
 const USD_PEGGED = new Set([

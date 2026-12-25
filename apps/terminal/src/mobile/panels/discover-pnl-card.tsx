@@ -27,8 +27,11 @@ import { useMobileActions } from '../mobile-focus-context'
 import { PRESS } from '../primitives/press'
 import type { ReactNode } from 'react'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
-import { ownedBalances } from '@/lib/venues/credential-alias'
-import { getBalances, subscribeBalances } from '@/stores/balances-store'
+import {
+  getBalances,
+  ownedBalances,
+  subscribeBalances,
+} from '@/stores/balances-store'
 
 /**
  * The shared shell of both Discover stat cards: label, then whatever the card

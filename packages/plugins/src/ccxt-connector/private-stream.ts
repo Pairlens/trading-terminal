@@ -78,6 +78,8 @@ export type CcxtPrivateStreamOptions = {
    * reverse it with.
    */
   symbolToPair?: (symbol: string) => string
+  /** See `CcxtFuturesVenueConfig.oneAccount`. */
+  oneAccount?: (exchange: CcxtExchangeLike) => boolean
   onError?: (scope: string, error: unknown) => void
   /** Injectable so the lifecycle suite can drive a fake exchange. */
   createHost?: (
@@ -288,7 +290,11 @@ export class CcxtPrivateStream implements CexPrivateWsClient<CexCredentials> {
         if (lease.generation !== host.generation) continue
 
         this.noteSuccess(state)
-        if (raw) this.onBalances?.(normalizeCcxtBalances(raw))
+        if (raw) {
+          this.onBalances?.(
+            normalizeCcxtBalances(raw, this.opts.oneAccount?.(exchange)),
+          )
+        }
       } catch (error) {
         if (!this.isCurrent(host)) return
         state.firstSuccessAt = null
