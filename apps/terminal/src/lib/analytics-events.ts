@@ -253,6 +253,10 @@ export interface AnalyticsEvents {
    * their space, and which of the two sets does the work. The starter's
    * text is deliberately not sent: on a chart it names the pair. */
   assistant_starter_used: { position: number; context: 'chart' | 'global' }
+  /** Somebody opened the line that hides the thinking and the tool calls.
+   * It is closed by default since 0.11.0, so this says whether that was
+   * right: opened during most runs, it should have stayed open. */
+  assistant_work_opened: { while_running: boolean }
   /** An answer was copied out of the thread. The one signal that the chat
    * is producing something the user takes elsewhere. */
   assistant_answer_copied: Record<string, never>

@@ -32,6 +32,16 @@ export type AssistantSeed = {
 export type AssistantWindowPosition = { x: number; y: number }
 
 const POSITION_KEY = 'pairlens:assistant.windowPosition'
+const WATCHES_WORK_KEY = 'pairlens:assistant.watchesWork'
+
+function readWatchesWork(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return localStorage.getItem(WATCHES_WORK_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 /**
  * A dragged window outlives the session: someone who moved it onto their
@@ -65,6 +75,13 @@ type AssistantStore = {
    */
   windowPosition: AssistantWindowPosition | null
   /**
+   * Whether the work behind an answer (thinking, tool calls) opens by itself
+   * while it happens. Off until somebody opens it mid-run, and remembered:
+   * the line is closed by default because it moves under the reader, not
+   * because nobody may watch.
+   */
+  watchesWork: boolean
+  /**
    * What the run is doing, published by the conversation so the orb can
    * report it. It lives here rather than in a context because the orb
    * may be rendered in the nav rail, far from the chat, and a context
@@ -87,6 +104,7 @@ type AssistantStore = {
   toggle: () => void
   consumeSeed: () => AssistantSeed | null
   setWindowPosition: (position: AssistantWindowPosition | null) => void
+  setWatchesWork: (watches: boolean) => void
   setRunStatus: (phase: AssistantRunPhase, toolName: string | null) => void
 }
 
@@ -108,6 +126,7 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
         : { isOpen: true, focusSignal: state.focusSignal + 1 },
     ),
   windowPosition: readStoredPosition(),
+  watchesWork: readWatchesWork(),
   runPhase: 'idle',
   runToolName: null,
   setRunStatus: (runPhase, runToolName) => set({ runPhase, runToolName }),
@@ -126,6 +145,15 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
     const { seed } = get()
     if (seed) set({ seed: null })
     return seed
+  },
+  setWatchesWork: (watchesWork) => {
+    set({ watchesWork })
+    try {
+      if (watchesWork) localStorage.setItem(WATCHES_WORK_KEY, '1')
+      else localStorage.removeItem(WATCHES_WORK_KEY)
+    } catch {
+      // Same as the position below: it holds for this session.
+    }
   },
   setWindowPosition: (position) => {
     set({ windowPosition: position })

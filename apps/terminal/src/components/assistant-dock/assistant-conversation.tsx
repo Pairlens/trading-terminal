@@ -96,7 +96,10 @@ import {
   BillingErrorNotice,
   IntelligenceUpgradePrompt,
 } from '@/components/billing/intelligence-upsell'
-import { CopilotChatMessage } from '@/components/copilot/copilot-chat-message'
+import {
+  CopilotChatMessage,
+  endsInWork,
+} from '@/components/copilot/copilot-chat-message'
 import { CopilotInput } from '@/components/copilot/copilot-input'
 import { asToolPart } from '@/components/copilot/tool-part'
 import { CopilotOrderActionsProvider } from '@/components/copilot/copilot-order-card'
@@ -1125,7 +1128,13 @@ function AssistantMessageList({
   const { contentRef, scrollToBottom, isPinned, hasUnseen } = useStickToBottom({
     enabled: isStreaming,
   })
-  const lastId = messages[messages.length - 1]?.id
+  const last = messages.at(-1)
+  const lastId = last?.id
+  // The line above the answer already carries the assistant's own mark.
+  const saysWhatItDoes =
+    isStreaming &&
+    last?.role === 'assistant' &&
+    endsInWork(last, renderToolPart)
 
   // Runs after the render that added the message, so the height it scrolls
   // to already includes it. Skips the initial value so opening a thread
@@ -1217,6 +1226,7 @@ function AssistantMessageList({
                       ? onRegenerate
                       : undefined
                   }
+                  live={isStreaming && message.id === lastId}
                 />
                 {wasDeclined(message) && answerer ? (
                   <AboutTheAi
@@ -1233,7 +1243,7 @@ function AssistantMessageList({
           {!aiConnected ? (
             <AiConnectCard surface={surface} hasQuestion={queued !== null} />
           ) : null}
-          {isStreaming ? <TypingIndicator /> : null}
+          {isStreaming && !saysWhatItDoes ? <TypingIndicator /> : null}
         </div>
       </div>
 
@@ -1343,7 +1353,8 @@ function AboutTheAi({ by, text }: { by: AnsweredBy; text: string }) {
 /** The assistant's own bubble with its dots going: still working. */
 function TypingIndicator() {
   return (
-    <div className="px-1.5 py-1" aria-hidden>
+    // Where the live line's own mark will be, so it stands still.
+    <div className="px-1.5" aria-hidden>
       <AssistantMark size={30} busy />
     </div>
   )

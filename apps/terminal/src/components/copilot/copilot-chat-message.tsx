@@ -13,10 +13,9 @@
 // scannable.
 //
 // The parts do not render one-to-one. A message is first folded into
-// blocks, because a 28-step run arrives as thirty sibling tool parts that
-// belong together, and because reasoning, sources and code each need
-// their own treatment rather than being dropped (reasoning and files
-// were, silently, until this pass).
+// blocks, because a 28-step run arrives as thirty sibling parts of thinking
+// and tool calls that belong together, and because sources and code each
+// need their own treatment.
 //
 // Memoized because useChat's replaceMessage keeps every prior UIMessage
 // object. A streaming token must not walk the whole thread and re-parse
@@ -50,14 +49,14 @@ import type {
 import type { Components } from 'react-markdown'
 import type { ReactNode } from 'react'
 import type { UIMessage } from 'ai'
+import type { WorkItem } from '@/components/assistant-dock/work'
 import type { ToolLabelMap } from '@/lib/copilot/tool-labels'
 import { AssistantCodeBlock } from '@/components/assistant-dock/assistant-code-block'
-import { AssistantReasoning } from '@/components/assistant-dock/assistant-reasoning'
 import {
   AssistantSources,
   readSearchSources,
 } from '@/components/assistant-dock/assistant-sources'
-import { AssistantToolActivity } from '@/components/assistant-dock/assistant-tool-activity'
+import { AssistantWork } from '@/components/assistant-dock/assistant-work'
 import { ShowWord, shownBy } from '@/components/assistant-dock/show-word'
 import { UserTurn } from '@/components/assistant-dock/user-turn'
 import { track } from '@/lib/analytics-events'
@@ -77,21 +76,23 @@ type CopilotChatMessageProps = {
   renderToolPart?: (tool: NormalizedToolPart) => ReactNode | null
   /** Offered on the last assistant message only. */
   onRegenerate?: () => void
+  /** The answer is still being written. Only ever the last message. */
+  live?: boolean
 }
 
 /** What a message folds down to before anything is rendered. */
 type Block =
   | { kind: 'text'; key: string; text: string }
-  | { kind: 'reasoning'; key: string; text: string; streaming: boolean }
   | { kind: 'image'; key: string; url: string; alt: string }
   | { kind: 'node'; key: string; node: ReactNode }
-  | { kind: 'tools'; key: string; tools: Array<NormalizedToolPart> }
+  | { kind: 'work'; key: string; items: Array<WorkItem> }
 
 export const CopilotChatMessage = memo(function CopilotChatMessage({
   message,
   toolLabels,
   renderToolPart,
   onRegenerate,
+  live = false,
 }: CopilotChatMessageProps) {
   const isUser = message.role === 'user'
   const blocks = toMessageBlocks(message, renderToolPart)
@@ -104,6 +105,10 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
       ),
     [message.parts],
   )
+
+  // An answer that has not begun takes no room, or the assistant's mark under
+  // it would jump up the moment the first part arrives.
+  if (blocks.length === 0) return null
 
   // The whole answer, for the copy control. Tool chatter is not part of it.
   const answerText = blocks
@@ -123,7 +128,7 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
       )}
       data-role={message.role}
     >
-      {blocks.map((block) => {
+      {blocks.map((block, index) => {
         switch (block.kind) {
           case 'text':
             return isUser ? (
@@ -135,14 +140,6 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
               >
                 <MarkdownContent text={block.text} />
               </div>
-            )
-          case 'reasoning':
-            return (
-              <AssistantReasoning
-                key={block.key}
-                text={block.text}
-                streaming={block.streaming}
-              />
             )
           case 'image':
             return (
@@ -159,12 +156,13 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
                 {block.node}
               </div>
             )
-          case 'tools':
+          case 'work':
             return (
-              <AssistantToolActivity
+              <AssistantWork
                 key={block.key}
-                tools={block.tools}
+                items={block.items}
                 toolLabels={toolLabels}
+                live={live && index === blocks.length - 1}
               />
             )
         }
@@ -182,24 +180,39 @@ export const CopilotChatMessage = memo(function CopilotChatMessage({
 })
 
 /**
+ * Whether the message ends in work. While the run is going that stretch says
+ * what is happening, so the chat needs no second sign that it is busy.
+ */
+export function endsInWork(
+  message: UIMessage,
+  renderToolPart?: (tool: NormalizedToolPart) => ReactNode | null,
+): boolean {
+  return toMessageBlocks(message, renderToolPart).at(-1)?.kind === 'work'
+}
+
+/**
  * Fold a message's parts into renderable blocks.
  *
- * The only interesting rule is the tool run: consecutive tool parts that
- * fall through to the standard chip are gathered into one activity group,
- * and a tool that claims its own card (an order, a question, a report)
- * breaks the run, because it is content rather than progress.
+ * The only interesting rule is the stretch of work: consecutive thinking and
+ * tool calls are gathered into one, and a tool that claims its own card (an
+ * order, a question, a report) breaks it, because it is content rather than
+ * progress.
  */
-function toMessageBlocks(
+export function toMessageBlocks(
   message: UIMessage,
   renderToolPart?: (tool: NormalizedToolPart) => ReactNode | null,
 ): Array<Block> {
   const blocks: Array<Block> = []
-  let run: Array<NormalizedToolPart> | null = null
+  // Keyed by the part it starts at, never by where it ends: the end moves with
+  // every step, and a new key would close the line under the reader's cursor.
+  let work: Extract<Block, { kind: 'work' }> | null = null
 
-  const flush = (index: number) => {
-    if (!run?.length) return
-    blocks.push({ kind: 'tools', key: `tools-${index}`, tools: run })
-    run = null
+  const addWork = (item: WorkItem, index: number) => {
+    if (!work) {
+      work = { kind: 'work', key: `work-${index}`, items: [] }
+      blocks.push(work)
+    }
+    work.items.push(item)
   }
 
   message.parts.forEach((part, index) => {
@@ -207,19 +220,13 @@ function toMessageBlocks(
       // Models emit stray "\n\n" around tool calls, which would otherwise
       // render as empty bubbles.
       if (!part.text.trim()) return
-      flush(index)
+      work = null
       blocks.push({ kind: 'text', key: `text-${index}`, text: part.text })
       return
     }
 
     if (part.type === 'reasoning') {
-      flush(index)
-      blocks.push({
-        kind: 'reasoning',
-        key: `reasoning-${index}`,
-        text: part.text,
-        streaming: part.state !== 'done',
-      })
+      addWork({ kind: 'reasoning', text: part.text }, index)
       return
     }
 
@@ -230,7 +237,7 @@ function toMessageBlocks(
         filename?: string
       }
       if (!file.url || !file.mediaType?.startsWith('image/')) return
-      flush(index)
+      work = null
       blocks.push({
         kind: 'image',
         key: `file-${index}`,
@@ -245,7 +252,7 @@ function toMessageBlocks(
 
     const custom = renderToolPart?.(tool)
     if (custom) {
-      flush(index)
+      work = null
       blocks.push({ kind: 'node', key: `custom-${index}`, node: custom })
       return
     }
@@ -254,7 +261,7 @@ function toMessageBlocks(
     // Trading tools render an interactive confirmation card instead of a
     // status chip — the order only executes when the user confirms.
     if (toolName === 'place_order' && output?.order) {
-      flush(index)
+      work = null
       blocks.push({
         kind: 'node',
         key: `order-${index}`,
@@ -277,7 +284,7 @@ function toMessageBlocks(
       return
     }
     if (toolName === 'cancel_order' && output?.cancel) {
-      flush(index)
+      work = null
       blocks.push({
         kind: 'node',
         key: `cancel-${index}`,
@@ -290,11 +297,9 @@ function toMessageBlocks(
       return
     }
 
-    run ??= []
-    run.push(tool)
+    addWork({ kind: 'tool', tool }, index)
   })
 
-  flush(message.parts.length)
   return blocks
 }
 

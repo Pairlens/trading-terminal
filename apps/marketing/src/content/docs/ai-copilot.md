@@ -76,14 +76,19 @@ do here.
 One question can trigger a lot of work, so the chat shows you what it did rather
 than a spinner.
 
-**Thinking is visible.** On a reasoning model you see the reasoning as it
-arrives, folded to "Reasoned for 12s" once the answer starts.
+**One line says what it is doing.** "Reading the order book, ETH-USDT", then
+"Thinking", then the next thing. It stays closed, so nothing scrolls past while
+you wait for the answer. When the answer starts, the line changes to what was
+done: "Used 6 tools", or "Reasoned for 12s" if it only had to think.
 
-**Tool calls fold into one line**, "Used 6 tools". Open it, and any call in it,
-to see the arguments it was given and the result it got back, which is how you
-check what the assistant actually read before forming an opinion. This matters:
-an AI answer you cannot audit is an opinion, and an AI answer with its inputs
-visible is a workflow.
+**Everything is behind that line.** Open it to read the reasoning and every tool
+call in the order they happened. Open a call to see the arguments it was given
+and the result it got back, which is how you check what the assistant actually
+read before forming an opinion. This matters: an AI answer you cannot audit is
+an opinion, and an AI answer with its inputs visible is a workflow.
+
+If you prefer to watch, open the line while it is working. It then opens by
+itself on the next question, until you close one the same way.
 
 **Answers that searched the web carry their sources.** If it tells you a listing
 is confirmed, you can see where it read that.
