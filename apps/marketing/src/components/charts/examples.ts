@@ -34,8 +34,8 @@ export function Minimal({ bars }) {
   {
     file: 'indicators.tsx',
     runs: 'indicators',
-    note: 'Two of the 90 indicators. The average sits on the price, RSI gets a pane of its own.',
-    code: `// 90 built in. Each one names the
+    note: 'Two of the 91 indicators. The average sits on the price, RSI gets a pane of its own.',
+    code: `// 91 built in. Each one names the
 // series it reads, and its pane.
 <FastFinancialChart
   series={[{ id: 'BTC-USD', bars }]}
@@ -126,8 +126,8 @@ const chart = new ChartEngine({
   {
     file: 'indicators.js',
     runs: 'indicators',
-    note: 'Two of the 90 indicators. The average sits on the price, RSI gets a pane of its own.',
-    code: `// 90 built in. Each one names the
+    note: 'Two of the 91 indicators. The average sits on the price, RSI gets a pane of its own.',
+    code: `// 91 built in. Each one names the
 // series it reads, and its pane.
 chart.setIndicators([
   { type: 'EMA', seriesId: 'BTC-USD',

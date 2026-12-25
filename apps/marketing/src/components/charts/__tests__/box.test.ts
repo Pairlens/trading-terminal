@@ -23,18 +23,10 @@ const count = (of: string) => BOX.find((one) => one.of === of)?.count
 
 describe('what comes in the box, on /charts', () => {
   test('is what the installed library has', () => {
-    // The number the library gives itself. Its code has one more, the Chaikin
-    // Oscillator, which its own list leaves out.
-    const documented = readFileSync(
-      join(LIBRARY, '../../INDICATORS.md'),
-      'utf8',
-    )
-    expect(documented).toContain(
-      `Supported (${count('indicators built in')} / `,
-    )
-    expect(
+    // Its own INDICATORS.md says one less: it leaves out the Chaikin Oscillator.
+    expect(count('indicators')).toBe(
       words('indicators.d.ts', 'BuiltInIndicatorType').length,
-    ).toBeGreaterThanOrEqual(count('indicators built in') ?? Infinity)
+    )
     // The cursor is a tool to the library, and draws nothing.
     expect(count('drawing tools')).toBe(
       words('drawings.d.ts', 'BuiltInDrawingToolType').filter(

@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
-import { ADDRESSES, isDocs, isPlugin, pageAt } from '../pages'
+import { ADDRESSES, isDocs, isInside, isPlugin, pageAt } from '../pages'
+import { CATALOG } from '@/components/charts/catalog/pages'
 import { travellerTo } from '@/scripts/logo-flight'
 
 const src = join(import.meta.dir, '../..')
@@ -51,6 +52,15 @@ describe('which page is at an address', () => {
     }
     for (const path of ['/plugins', '/plugins/', '/plugins/#community'])
       expect(isPlugin(path)).toBe(false)
+  })
+
+  test('every page about the charts is Charts', () => {
+    for (const { path } of Object.values(CATALOG)) {
+      expect(pageAt(`${path}/#rsi`)).toBe(pageAt('/charts')!)
+      expect(isInside(path)).toBe(true)
+    }
+    for (const path of ['/charts', '/charts/', '/charts#style'])
+      expect(isInside(path)).toBe(false)
   })
 
   test('the logo that goes there', () => {

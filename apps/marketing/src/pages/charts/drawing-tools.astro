@@ -1,0 +1,40 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Every drawing tool of Fast Financial Charts, on a card and on a running chart.
+import { type } from '@pairlens/design-system/classes'
+import Cards from '@/components/charts/catalog/Cards.astro'
+import Catalog from '@/components/charts/catalog/Catalog.astro'
+import Own from '@/components/charts/catalog/Own.astro'
+import Stage from '@/components/charts/catalog/Stage'
+import Symbols from '@/components/charts/catalog/Symbols.astro'
+import { DRAWING_TOOLS, SHAPES } from '@/components/charts/catalog/drawings'
+import { FAR, NEAR, exampleOf } from '@/components/charts/catalog/drawn'
+import { BARS, drawingPicture } from '@/components/charts/catalog/picture'
+import type { DrawingItem } from '@/components/charts/catalog/drawings'
+import type { Cells } from '@/components/charts/catalog/shelves'
+import { SITE } from '@/lib/site'
+
+const picture = (item: DrawingItem, color: string, cells: Cells) =>
+  drawingPicture(exampleOf(item.type, BARS, color), item.scene, cells)
+---
+
+<Catalog
+  catalog="drawings"
+  title="42 drawing tools for JavaScript charts, MIT licensed"
+  description="Trend lines, Fibonacci, pitchforks, Elliott waves and a brush: every drawing tool in Fast Financial Charts, on a live chart. Free and open source."
+  ask="Can I draw on it?"
+  answer="In 42 ways."
+  shelves={DRAWING_TOOLS}
+>
+  <p slot="lead">
+    Every tool in <a class={type.link} href={SITE.chartsRepo}
+      >Fast Financial Charts</a
+    >, with something drawn with it. Press one to open it on a running chart and
+    draw one yourself. The market is made up.
+  </p>
+  <Symbols scenes={[NEAR, FAR]} />
+  <Cards kind="drawing" shelves={DRAWING_TOOLS} picture={picture} />
+  <Stage client:load catalog="drawings" shapes={SHAPES} />
+  <Own slot="own" kind="drawings" />
+</Catalog>

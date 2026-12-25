@@ -5,7 +5,7 @@ group: traders
 parent: chart-panel
 order: 2
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -61,7 +61,8 @@ anything. Click to keep it. <kbd>Esc</kbd> closes the panel.
 ## What ships built in
 
 Ninety-one indicators, computed off the main thread so a busy chart never
-stutters.
+stutters. [See every one of them drawn on a chart](/charts/indicators), with a
+sentence about what it works out.
 
 | Category         | Count | Examples                                                           |
 | ---------------- | ----- | ------------------------------------------------------------------ |

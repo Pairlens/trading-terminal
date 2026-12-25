@@ -101,6 +101,102 @@ diff --git a/dist/cjs/core/indicators/presenters/utils.js b/dist/cjs/core/indica
      ctx.save();
      ctx.textAlign = 'left';
      ctx.fillStyle = color;
+diff --git a/dist/cjs/core/mcp/executor.js b/dist/cjs/core/mcp/executor.js
+index d8a015c45632c2415aeee6faa8bce186d4cd952c..da1d912084f3fbb91611e65a6e2f102938df6f48 100644
+--- a/dist/cjs/core/mcp/executor.js
++++ b/dist/cjs/core/mcp/executor.js
+@@ -407,6 +407,91 @@ class ChartMcpExecutor {
+                             includeOverlays: payload.includeOverlays,
+                         },
+                     });
++                // Panes, primitives and custom series: the engine checks what is
++                // in them, so only what the schema calls required is checked here.
++                case 'addPane':
++                    return this.controller?.executeCommand({
++                        type: 'addPane',
++                        payload: payload,
++                    });
++                case 'removePane':
++                    return this.controller?.executeCommand({
++                        type: 'removePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'swapPanes':
++                    return this.controller?.executeCommand({
++                        type: 'swapPanes',
++                        payload: {
++                            paneId1: asString(payload.paneId1, 'paneId1', toolName, {
++                                required: true,
++                            }),
++                            paneId2: asString(payload.paneId2, 'paneId2', toolName, {
++                                required: true,
++                            }),
++                        },
++                    });
++                case 'updatePane':
++                    return this.controller?.executeCommand({
++                        type: 'updatePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            patch: assertObject(payload.patch, toolName),
++                        },
++                    });
++                case 'getPaneLayout':
++                    return this.controller?.executeCommand({
++                        type: 'getPaneLayout',
++                        payload: {},
++                    });
++                case 'addPrimitive':
++                    asString(payload.seriesId, 'seriesId', toolName, { required: true });
++                    return this.controller?.executeCommand({
++                        type: 'addPrimitive',
++                        payload: payload,
++                    });
++                case 'removePrimitive':
++                    return this.controller?.executeCommand({
++                        type: 'removePrimitive',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'listPrimitives':
++                    return this.controller?.executeCommand({
++                        type: 'listPrimitives',
++                        payload: {},
++                    });
++                case 'addCustomSeries':
++                    asString(payload.id, 'id', toolName, { required: true });
++                    asString(payload.type, 'type', toolName, { required: true });
++                    asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName));
++                    return this.controller?.executeCommand({
++                        type: 'addCustomSeries',
++                        payload: payload,
++                    });
++                case 'removeCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'removeCustomSeries',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'updateCustomSeriesData':
++                    return this.controller?.executeCommand({
++                        type: 'updateCustomSeriesData',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            bars: asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName)),
++                        },
++                    });
++                case 'listCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'listCustomSeries',
++                        payload: {},
++                    });
+                 default:
+                     throw new Error(`Unsupported MCP tool: ${toolName}`);
+             }
 diff --git a/dist/cjs/core/render/canvas2d/grid-pass.js b/dist/cjs/core/render/canvas2d/grid-pass.js
 --- a/dist/cjs/core/render/canvas2d/grid-pass.js
 +++ b/dist/cjs/core/render/canvas2d/grid-pass.js
@@ -474,6 +570,102 @@ diff --git a/dist/esm/core/indicators/presenters/utils.js b/dist/esm/core/indica
      ctx.save();
      ctx.textAlign = 'left';
      ctx.fillStyle = color;
+diff --git a/dist/esm/core/mcp/executor.js b/dist/esm/core/mcp/executor.js
+index 00151318cd04ca9009f409f780f70b114d0c4c0e..0b4f2f513521bbebd606c122dedbe5d58ad441a3 100644
+--- a/dist/esm/core/mcp/executor.js
++++ b/dist/esm/core/mcp/executor.js
+@@ -404,6 +404,91 @@ export class ChartMcpExecutor {
+                             includeOverlays: payload.includeOverlays,
+                         },
+                     });
++                // Panes, primitives and custom series: the engine checks what is
++                // in them, so only what the schema calls required is checked here.
++                case 'addPane':
++                    return this.controller?.executeCommand({
++                        type: 'addPane',
++                        payload: payload,
++                    });
++                case 'removePane':
++                    return this.controller?.executeCommand({
++                        type: 'removePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'swapPanes':
++                    return this.controller?.executeCommand({
++                        type: 'swapPanes',
++                        payload: {
++                            paneId1: asString(payload.paneId1, 'paneId1', toolName, {
++                                required: true,
++                            }),
++                            paneId2: asString(payload.paneId2, 'paneId2', toolName, {
++                                required: true,
++                            }),
++                        },
++                    });
++                case 'updatePane':
++                    return this.controller?.executeCommand({
++                        type: 'updatePane',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            patch: assertObject(payload.patch, toolName),
++                        },
++                    });
++                case 'getPaneLayout':
++                    return this.controller?.executeCommand({
++                        type: 'getPaneLayout',
++                        payload: {},
++                    });
++                case 'addPrimitive':
++                    asString(payload.seriesId, 'seriesId', toolName, { required: true });
++                    return this.controller?.executeCommand({
++                        type: 'addPrimitive',
++                        payload: payload,
++                    });
++                case 'removePrimitive':
++                    return this.controller?.executeCommand({
++                        type: 'removePrimitive',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'listPrimitives':
++                    return this.controller?.executeCommand({
++                        type: 'listPrimitives',
++                        payload: {},
++                    });
++                case 'addCustomSeries':
++                    asString(payload.id, 'id', toolName, { required: true });
++                    asString(payload.type, 'type', toolName, { required: true });
++                    asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName));
++                    return this.controller?.executeCommand({
++                        type: 'addCustomSeries',
++                        payload: payload,
++                    });
++                case 'removeCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'removeCustomSeries',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                        },
++                    });
++                case 'updateCustomSeriesData':
++                    return this.controller?.executeCommand({
++                        type: 'updateCustomSeriesData',
++                        payload: {
++                            id: asString(payload.id, 'id', toolName, { required: true }),
++                            bars: asArray(payload.bars, 'bars', toolName, (bar) => assertObject(bar, toolName)),
++                        },
++                    });
++                case 'listCustomSeries':
++                    return this.controller?.executeCommand({
++                        type: 'listCustomSeries',
++                        payload: {},
++                    });
+                 default:
+                     throw new Error(`Unsupported MCP tool: ${toolName}`);
+             }
 diff --git a/dist/esm/core/render/canvas2d/grid-pass.js b/dist/esm/core/render/canvas2d/grid-pass.js
 --- a/dist/esm/core/render/canvas2d/grid-pass.js
 +++ b/dist/esm/core/render/canvas2d/grid-pass.js
@@ -732,3 +924,161 @@ diff --git a/dist/esm/types/theme.d.ts b/dist/esm/types/theme.d.ts
      fontSizeAxis: number;
      fontSizeHud: number;
      menuZ: number;
+diff --git a/dist/cjs/core/data/scales.js b/dist/cjs/core/data/scales.js
+index 7baa86f..2c73307 100644
+--- a/dist/cjs/core/data/scales.js
++++ b/dist/cjs/core/data/scales.js
+@@ -39,6 +39,18 @@ exports.computePriceRange = computePriceRange;
+  * before computing min/max.
+  */
+ const computePriceRangeForMode = (bars, mode, paddingRatio = 0.05) => {
++    if (mode === 'logarithmic') {
++        // The padding is a share of what is drawn, and that is the logarithm. A
++        // share of the prices ends below zero once they span enough.
++        const range = (0, exports.computePriceRange)(bars, 0);
++        if (range.min > 0) {
++            const padding = Math.log(range.max / range.min) * paddingRatio;
++            return {
++                min: range.min * Math.exp(-padding),
++                max: range.max * Math.exp(padding),
++            };
++        }
++    }
+     if (mode === 'normal' || mode === 'logarithmic') {
+         return (0, exports.computePriceRange)(bars, paddingRatio);
+     }
+@@ -218,18 +230,27 @@ exports.inverseScaleTransform = inverseScaleTransform;
+  * This makes the data occupy only the middle portion of the chart.
+  * When inverted, the range is flipped (min > max) so higher prices appear at the bottom.
+  */
+-const expandRangeForMargins = (range, margins, inverted) => {
++const expandRangeForMargins = (range, margins, inverted, mode = 'normal') => {
+     let result = range;
+     if (margins) {
+         const topRatio = Math.max(0, Math.min(0.5, margins.top));
+         const bottomRatio = Math.max(0, Math.min(0.5, margins.bottom));
+         if (topRatio !== 0 || bottomRatio !== 0) {
+-            const spread = range.max - range.min;
+             const usable = Math.max(0.1, 1 - topRatio - bottomRatio);
+-            result = {
+-                min: range.min - spread * (bottomRatio / usable),
+-                max: range.max + spread * (topRatio / usable),
+-            };
++            if (mode === 'logarithmic' && range.min > 0) {
++                const spread = Math.log(range.max / range.min);
++                result = {
++                    min: range.min * Math.exp(-spread * (bottomRatio / usable)),
++                    max: range.max * Math.exp(spread * (topRatio / usable)),
++                };
++            }
++            else {
++                const spread = range.max - range.min;
++                result = {
++                    min: range.min - spread * (bottomRatio / usable),
++                    max: range.max + spread * (topRatio / usable),
++                };
++            }
+         }
+     }
+     if (inverted) {
+diff --git a/dist/cjs/core/render/webgl/passes/price-pass.js b/dist/cjs/core/render/webgl/passes/price-pass.js
+index 3e7259e..2c535ea 100644
+--- a/dist/cjs/core/render/webgl/passes/price-pass.js
++++ b/dist/cjs/core/render/webgl/passes/price-pass.js
+@@ -521,7 +521,7 @@ const renderPricePass = (input) => {
+     const primaryVisibleBars = (0, viewport_slicer_js_1.getVisibleBars)(primarySeries.bars, input.viewport);
+     // For percentage/indexed modes, compute the range in the transformed space
+     const computedPrimaryRange = (0, scales_js_1.computePriceRangeForMode)(primaryVisibleBars, mode);
+-    const marginedRange = (0, scales_js_1.expandRangeForMargins)(computedPrimaryRange, input.scaleMargins, input.inverted);
++    const marginedRange = (0, scales_js_1.expandRangeForMargins)(computedPrimaryRange, input.scaleMargins, input.inverted, mode);
+     const yRange = input.yRangeOverride ?? marginedRange;
+     // Base price for percentage/indexed transforms (first visible bar's close)
+     const basePrice = primaryVisibleBars[0]?.close ?? 0;
+@@ -602,7 +602,7 @@ const renderPricePass = (input) => {
+             : [];
+         const transformedRange = (0, scales_js_1.computePriceRangeForMode)(transformedVisibleBars, mode);
+         const transformedYRange = input.yRangeOverride ??
+-            (0, scales_js_1.expandRangeForMargins)(transformedRange, input.scaleMargins, input.inverted);
++            (0, scales_js_1.expandRangeForMargins)(transformedRange, input.scaleMargins, input.inverted, mode);
+         const transformedUniforms = (0, viewport_uniforms_js_1.computeViewportUniforms)(input.viewport, transformedYRange, mode, transformedVisibleBars[0]?.close ?? basePrice, input.canvasPixelWidth, input.canvasPixelHeight);
+         if (!isViewportOnly) {
+             state.cachedCandleInstanceCount = fillCandleInstances(transformedBars, 'candles', input.candleProgram, indexOffset);
+diff --git a/dist/esm/core/data/scales.js b/dist/esm/core/data/scales.js
+index 9825eec..e0e1799 100644
+--- a/dist/esm/core/data/scales.js
++++ b/dist/esm/core/data/scales.js
+@@ -34,6 +34,18 @@ export const computePriceRange = (bars, paddingRatio = 0.05) => {
+  * before computing min/max.
+  */
+ export const computePriceRangeForMode = (bars, mode, paddingRatio = 0.05) => {
++    if (mode === 'logarithmic') {
++        // The padding is a share of what is drawn, and that is the logarithm. A
++        // share of the prices ends below zero once they span enough.
++        const range = computePriceRange(bars, 0);
++        if (range.min > 0) {
++            const padding = Math.log(range.max / range.min) * paddingRatio;
++            return {
++                min: range.min * Math.exp(-padding),
++                max: range.max * Math.exp(padding),
++            };
++        }
++    }
+     if (mode === 'normal' || mode === 'logarithmic') {
+         return computePriceRange(bars, paddingRatio);
+     }
+@@ -202,18 +214,27 @@ export const inverseScaleTransform = (screenY, height, margins, inverted) => {
+  * This makes the data occupy only the middle portion of the chart.
+  * When inverted, the range is flipped (min > max) so higher prices appear at the bottom.
+  */
+-export const expandRangeForMargins = (range, margins, inverted) => {
++export const expandRangeForMargins = (range, margins, inverted, mode = 'normal') => {
+     let result = range;
+     if (margins) {
+         const topRatio = Math.max(0, Math.min(0.5, margins.top));
+         const bottomRatio = Math.max(0, Math.min(0.5, margins.bottom));
+         if (topRatio !== 0 || bottomRatio !== 0) {
+-            const spread = range.max - range.min;
+             const usable = Math.max(0.1, 1 - topRatio - bottomRatio);
+-            result = {
+-                min: range.min - spread * (bottomRatio / usable),
+-                max: range.max + spread * (topRatio / usable),
+-            };
++            if (mode === 'logarithmic' && range.min > 0) {
++                const spread = Math.log(range.max / range.min);
++                result = {
++                    min: range.min * Math.exp(-spread * (bottomRatio / usable)),
++                    max: range.max * Math.exp(spread * (topRatio / usable)),
++                };
++            }
++            else {
++                const spread = range.max - range.min;
++                result = {
++                    min: range.min - spread * (bottomRatio / usable),
++                    max: range.max + spread * (topRatio / usable),
++                };
++            }
+         }
+     }
+     if (inverted) {
+diff --git a/dist/esm/core/render/webgl/passes/price-pass.js b/dist/esm/core/render/webgl/passes/price-pass.js
+index ad35dc8..5123429 100644
+--- a/dist/esm/core/render/webgl/passes/price-pass.js
++++ b/dist/esm/core/render/webgl/passes/price-pass.js
+@@ -516,7 +516,7 @@ export const renderPricePass = (input) => {
+     const primaryVisibleBars = getVisibleBars(primarySeries.bars, input.viewport);
+     // For percentage/indexed modes, compute the range in the transformed space
+     const computedPrimaryRange = computePriceRangeForMode(primaryVisibleBars, mode);
+-    const marginedRange = expandRangeForMargins(computedPrimaryRange, input.scaleMargins, input.inverted);
++    const marginedRange = expandRangeForMargins(computedPrimaryRange, input.scaleMargins, input.inverted, mode);
+     const yRange = input.yRangeOverride ?? marginedRange;
+     // Base price for percentage/indexed transforms (first visible bar's close)
+     const basePrice = primaryVisibleBars[0]?.close ?? 0;
+@@ -597,7 +597,7 @@ export const renderPricePass = (input) => {
+             : [];
+         const transformedRange = computePriceRangeForMode(transformedVisibleBars, mode);
+         const transformedYRange = input.yRangeOverride ??
+-            expandRangeForMargins(transformedRange, input.scaleMargins, input.inverted);
++            expandRangeForMargins(transformedRange, input.scaleMargins, input.inverted, mode);
+         const transformedUniforms = computeViewportUniforms(input.viewport, transformedYRange, mode, transformedVisibleBars[0]?.close ?? basePrice, input.canvasPixelWidth, input.canvasPixelHeight);
+         if (!isViewportOnly) {
+             state.cachedCandleInstanceCount = fillCandleInstances(transformedBars, 'candles', input.candleProgram, indexOffset);

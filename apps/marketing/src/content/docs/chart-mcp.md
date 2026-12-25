@@ -5,7 +5,7 @@ group: builders
 parent: charts
 order: 1
 eyebrow: For builders
-updated: 15 AUG 2026
+updated: 25 DEC 2026
 readTime: 4 min read
 ---
 
@@ -42,6 +42,9 @@ call with the same arguments produces the same chart state.
 The React binding `useFastChartMcp` gives you the same adapter from a hook.
 
 ## The 52 tools
+
+You can [run every one of them on a live chart](/charts/ai-tools) and read what
+it takes and what it answers.
 
 **Indicators (4).** `addIndicator`, `updateIndicator`, `removeIndicator`,
 `removeAllIndicators`

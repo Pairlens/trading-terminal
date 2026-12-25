@@ -1,0 +1,28 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// What is in the box, as numbers. Every number goes to the page that has all of
+// them.
+import '@/styles/pages/charts-shared.css'
+import { ArrowUpIcon } from '@pairlens/design-system'
+import { cx, ground } from '@pairlens/design-system/classes'
+import type { Boxed } from './box'
+
+interface Props {
+  things: ReadonlyArray<Boxed>
+}
+---
+
+<ul class="charts-box" data-things={Astro.props.things.length}>
+  {
+    Astro.props.things.map(({ count, of, on, href, page }) => (
+      <li class={cx(on !== 'cream' && 'pds-field', ground(on))}>
+        <a href={href} data-page={page?.name} data-page-on={page?.on}>
+          <strong>{count}</strong>
+          <span>{of}</span>
+          <ArrowUpIcon size={30} />
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,143 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// A page under /charts that shows everything of one kind, from the question on
+// top to where to get it. What is on the shelves goes into it.
+import '@/styles/pages/charts-shared.css'
+import '@/styles/pages/catalog.css'
+import {
+  Answer,
+  ArrowUpIcon,
+  Bubble,
+  Button,
+  Ground,
+} from '@pairlens/design-system'
+import { ground } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import { HEX } from '@/components/plugin/page'
+import { SITE } from '@/lib/site'
+import Box from '../Box.astro'
+import GetIt from '../GetIt.astro'
+import { PAGES_IN_THE_BOX } from '../box'
+import Finder from './Finder'
+import { CATALOG } from './pages'
+import { shelfId } from './shelves'
+import type { Field } from '@pairlens/design-system/classes'
+import type { CatalogName } from './pages'
+
+interface Props {
+  catalog: CatalogName
+  title: string
+  description: string
+  ask: string
+  answer: string
+  /** Everything on the shelves, for the search and for a search engine. */
+  shelves: ReadonlyArray<{
+    name: string
+    on: Field
+    items: ReadonlyArray<{ slug: string; name: string }>
+  }>
+}
+
+const { catalog, title, description, ask, answer, shelves } = Astro.props
+const page = CATALOG[catalog]
+const own = `/og${page.path}.png`
+const at = (path: string) => new URL(path, Astro.site).href
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: 'Charts', path: '/charts/' },
+      { name: page.name, path: `${page.path}/` },
+    ].map(({ name, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: at(path),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `The ${page.count} ${page.of} of Fast Financial Charts`,
+    description,
+    numberOfItems: shelves.flatMap(({ items }) => items).length,
+    itemListElement: shelves
+      .flatMap(({ items }) => items)
+      .map(({ slug, name }, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name,
+        url: at(`${page.path}/#${slug}`),
+      })),
+  },
+]
+const others = PAGES_IN_THE_BOX.filter((one) => one.page !== page)
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  image={own}
+  jsonLd={jsonLd}
+  themeColor={HEX[page.on]}
+>
+  <main class="catalog" data-page={page.name} data-page-on={page.on}>
+    <div class={ground(page.on)}>
+      <SiteHeader />
+      <div class="catalog-hero">
+        <a class="site-back" href="/charts" data-back>
+          <ArrowUpIcon size={22} />
+          Charts
+        </a>
+        <h1 class="pds-heading">
+          <Bubble>{ask}</Bubble>{' '}
+          <span class="pds-answer">{answer}</span>
+        </h1>
+        <div class="catalog-lead"><slot name="lead" /></div>
+      </div>
+    </div>
+
+    <div class="catalog-strip dark pds-ground">
+      <Finder
+        client:load
+        catalog={catalog}
+        one={page.one}
+        shelves={shelves.map((shelf) => ({
+          id: shelfId(shelf),
+          name: shelf.name,
+          on: shelf.on,
+        }))}
+      />
+    </div>
+
+    <slot />
+
+    <Ground on="page" band className="catalog-none" aria-labelledby="none">
+      <Answer id="none" question="Is it not there?">Not yet.</Answer>
+      <p>
+        You can make it yourself, or tell us what is missing.
+      </p>
+      <div class="pds-row">
+        <Button href="#own">Make it yourself</Button>
+        <Button href={`${SITE.chartsRepo}/issues`} variant="second"
+          >Tell us on GitHub</Button
+        >
+      </div>
+    </Ground>
+
+    <slot name="own" />
+
+    <Ground on="page" band aria-labelledby="else">
+      <Answer id="else" question="What else is in the box?">There is more.</Answer>
+      <Box things={others} />
+    </Ground>
+
+    <GetIt />
+  </main>
+  <SiteFooter />
+</SiteLayout>

@@ -26,7 +26,7 @@ The question is what a visitor would ask out loud, with their doubt left in. The
 | Send us a folder. | Build it. We ship it.             | The reader cares what happens to their plugin, not how files travel.           |
 | Same address.     | Open the same link on your phone. | Say what to do. Do not make people decode it.                                  |
 | Seven markets.    | Seven asset classes.              | Crypto, stocks and predictions are classes. A market is one pair on one venue. |
-| 90                | 90 indicators built in            | A number without its unit means nothing.                                       |
+| 91                | 91 indicators built in            | A number without its unit means nothing.                                       |
 
 ## Say it plainly
 

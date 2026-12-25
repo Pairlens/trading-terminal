@@ -5,7 +5,7 @@ group: traders
 parent: workspaces
 order: 1
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 15 min read
 ---
 
@@ -42,7 +42,7 @@ leave with it, which is how you drop a whole asset class you do not trade. See
 
 | Panel                 | What it shows                                                                                                                                                                                            |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Chart**             | The main chart: 16 types, 90 indicators, 45 drawing tools. See [the chart](/docs/chart-panel)                                                                                                            |
+| **Chart**             | The main chart: 16 types, 91 indicators, 45 drawing tools. See [the chart](/docs/chart-panel)                                                                                                            |
 | **Order book**        | Live bids and asks. See [the order book](/docs/order-book)                                                                                                                                               |
 | **Trades**            | The live tape. See [time and sales](/docs/time-and-sales)                                                                                                                                                |
 | **Market depth**      | The cumulative depth curve. See [depth and liquidity](/docs/depth-and-liquidity)                                                                                                                         |

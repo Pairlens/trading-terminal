@@ -144,6 +144,15 @@ export interface MarketingAnalyticsEvents {
    * (copied, there or from the looks). The section with the 36 looks adds
    * `wardrobe`: the name of our own look, or which part of it was changed. */
   chart_skin_changed: { control: string; value: string }
+  /** Somebody typed into the search of a page under /charts. Never what they
+   * typed, only whether the page had it. */
+  catalog_searched: { catalog: string; found: boolean }
+  /** An indicator, a drawing tool or a chart type was opened big, from its card,
+   * from its address or from the one next to it. `item` is our own name for
+   * it. */
+  catalog_item_opened: { catalog: string; item: string }
+  /** One of the 52 tools ran on the chart of /charts/ai-tools. */
+  catalog_tool_run: { tool: string }
   /** A code-example tab was switched. */
   code_example_viewed: { example: string }
 

@@ -82,6 +82,25 @@
     letter-spacing: -0.06em;
   }
 
+  /* ── From one of many back to all of them ── */
+  .site-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    margin-bottom: 12px;
+    color: inherit;
+    font: 600 17px / 1 var(--font-text);
+    text-decoration: none;
+  }
+  .site-back > svg {
+    transform: rotate(-90deg);
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  .site-back:hover > svg {
+    transform: translateX(-4px) rotate(-90deg);
+  }
+
   /* ── The block that closes a page ── */
   .site-launch {
     padding: 56px var(--space-gutter) 14px;

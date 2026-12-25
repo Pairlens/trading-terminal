@@ -18,7 +18,7 @@ import type { Field } from '@pairlens/design-system/classes'
 import type { Flight } from './logo-flight'
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
 import type { Page } from '@/lib/pages'
-import { isDocs, isPlugin, pageAt } from '@/lib/pages'
+import { isDocs, isInside, pageAt } from '@/lib/pages'
 
 /** How long a page takes to open out of its link, and to close into it. */
 const OPEN = 420
@@ -202,7 +202,8 @@ function land() {
 }
 
 /** What a page of a plugin is called and which colour it opens on. There are
- * too many to list, so its `<main>` says it, and every link to it. */
+ * too many to list, so its `<main>` says it, and every link to it. So does a page
+ * under /charts. */
 function told(element: Element | null | undefined): Page | undefined {
   const { page, pageOn } = (element as HTMLElement | null)?.dataset ?? {}
   return page && pageOn ? { name: page, on: pageOn as Page['on'] } : undefined
@@ -393,7 +394,7 @@ function glide({ target }: MouseEvent) {
 }
 
 /** The link from a plugin to all of them goes back to where the reader was, when
- * that is where they came from. */
+ * that is where they came from. So does the one from a page under /charts. */
 function goBack(event: MouseEvent) {
   const link = (event.target as Element).closest<HTMLAnchorElement>(
     'a[data-back]',
@@ -404,7 +405,7 @@ function goBack(event: MouseEvent) {
   let step = here
   let path = paths.get(step)
   // A step without an address went to a part of the same page.
-  while (step > 0 && (!path || isPlugin(path))) path = paths.get(--step)
+  while (step > 0 && (!path || isInside(path))) path = paths.get(--step)
   if (step === here || !path || pageAt(path) !== pageAt(link.pathname)) return
   event.preventDefault()
   history.go(step - here)

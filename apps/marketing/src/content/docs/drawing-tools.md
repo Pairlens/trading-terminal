@@ -5,7 +5,7 @@ group: traders
 parent: chart-panel
 order: 1
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 6 min read
 ---
 
@@ -59,6 +59,8 @@ horizontal levels at 38.2%, 50% and 61.8% of the move. Plenty of traders watch
 those levels, which is a large part of why they sometimes work.
 
 ## The full catalogue
+
+[See each of them drawn on a chart](/charts/drawing-tools), and try it there.
 
 Forty-five tools in nine groups, on the toolbar down the left edge of the chart.
 

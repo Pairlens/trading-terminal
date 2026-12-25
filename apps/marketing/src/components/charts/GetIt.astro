@@ -1,0 +1,26 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// "Where do I get it?" and the two doors to the library, at the end of the
+// Charts page and of every page under it.
+import '@/styles/pages/charts-shared.css'
+import { Bubble, Door } from '@pairlens/design-system'
+import { type } from '@pairlens/design-system/classes'
+import { PACKAGE } from './examples'
+import { SITE } from '@/lib/site'
+
+const NPM = `https://www.npmjs.com/package/${PACKAGE}`
+---
+
+<section class="site-launch" aria-labelledby="get">
+  <h2 id="get" class={type.heading}><Bubble>Where do I get it?</Bubble></h2>
+  <div class="pds-launch">
+    <Door main title="Get the code" href={SITE.chartsRepo} />
+    <Door title="Install from npm" href={NPM}>
+      <span class="charts-door-note">
+        React bindings included. Without a framework it works too, straight from
+        the engine.
+      </span>
+    </Door>
+  </div>
+</section>

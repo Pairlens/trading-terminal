@@ -19,23 +19,6 @@
   .plugin-hero:last-child {
     padding-bottom: clamp(40px, 5vw, 72px);
   }
-  .plugin-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    margin-bottom: 12px;
-    color: inherit;
-    font: 600 17px / 1 var(--font-text);
-    text-decoration: none;
-  }
-  .plugin-back > svg {
-    transform: rotate(-90deg);
-    transition: transform var(--time-move) var(--ease-settle);
-  }
-  .plugin-back:hover > svg {
-    transform: translateX(-4px) rotate(-90deg);
-  }
   .plugin-hero > h1 {
     margin: 0;
     container-type: inline-size;

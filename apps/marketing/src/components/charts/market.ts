@@ -12,6 +12,13 @@ export const MINUTE = 60_000
 /** What the price keeps coming back to. */
 export const MIDDLE = 63_200
 
+/** It is always two in the morning here (UTC), so that there is a day before for
+ * the indicators that ask for one. */
+const closing = () => {
+  const [hour, day] = [60 * MINUTE, 24 * 60 * MINUTE]
+  return Math.floor((Date.now() - 2 * hour) / day) * day + 2 * hour
+}
+
 /** Where the price is drawn to, `at` bars from when the page was built. */
 const swing = (at: number) =>
   MIDDLE + 2300 * Math.sin(at / 34 + 1.2) + 900 * Math.sin(at / 9)
@@ -24,7 +31,7 @@ export function makeBars(count: number): Array<ChartBar> {
     seed = (seed * 1664525 + 1013904223) % 4294967296
     return seed / 4294967296
   }
-  const start = Math.floor(Date.now() / MINUTE) * MINUTE - (count - 1) * MINUTE
+  const start = closing() - (count - 1) * MINUTE
   const bars: Array<ChartBar> = []
   let price = MIDDLE
   for (let i = 0; i < count; i++) {

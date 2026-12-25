@@ -1,0 +1,49 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// Every chart type and every price scale of Fast Financial Charts, on a card and
+// on a running chart.
+import { type } from '@pairlens/design-system/classes'
+import Cards from '@/components/charts/catalog/Cards.astro'
+import Catalog from '@/components/charts/catalog/Catalog.astro'
+import Own from '@/components/charts/catalog/Own.astro'
+import Stage from '@/components/charts/catalog/Stage'
+import { CHART_TYPES, SCALES } from '@/components/charts/catalog/types'
+import {
+  scalePicture,
+  typePicture,
+} from '@/components/charts/catalog/types-picture'
+import type { Cells } from '@/components/charts/catalog/shelves'
+import type { ScaleItem, TypeItem } from '@/components/charts/catalog/types'
+import { SITE } from '@/lib/site'
+---
+
+<Catalog
+  catalog="types"
+  title="16 chart types for JavaScript, from candles to Renko"
+  description="Candles, Heikin Ashi, Renko, Kagi, point and figure, lines and areas: every chart type and price scale in Fast Financial Charts, on a live chart. MIT."
+  ask="Just candles?"
+  answer="Pick one of 16."
+  shelves={[...CHART_TYPES, SCALES]}
+>
+  <p slot="lead">
+    Every way <a class={type.link} href={SITE.chartsRepo}
+      >Fast Financial Charts</a
+    > can draw a price. Press one to see it move. It is the same made-up market
+    each time, so what you see is the difference.
+  </p>
+  <Cards
+    kind="type"
+    shelves={CHART_TYPES}
+    picture={(item: TypeItem, _: string, cells: Cells) =>
+      typePicture(item.type, cells)}
+  />
+  <Cards
+    kind="scale"
+    shelves={[SCALES]}
+    picture={(item: ScaleItem, _: string, cells: Cells) =>
+      scalePicture(item.type, cells)}
+  />
+  <Stage client:load catalog="types" />
+  <Own slot="own" kind="types" />
+</Catalog>

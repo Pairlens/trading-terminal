@@ -52,7 +52,7 @@ const wears = (color: string, ...classes: Array<string>) =>
     : { class: cx(ground(color as Field), ...classes) }
 const lines = linesOf(`${name}.`)
 const wide = Math.max(...lines.map(lineWidth))
-/** The picture of a shared link (scripts/plugin-cards.ts). A plugin that has
+/** The picture of a shared link (scripts/page-cards.ts). A plugin that has
  * none yet takes the one of the site. */
 const own = `/og/plugins/${page.slug}.png`
 const card = existsSync(`public${own}`) ? own : '/og.png'
@@ -79,7 +79,7 @@ const near = page.near.map((id) => {
     <div {...wears(on, 'plugin-top')}>
       <SiteHeader />
       <div class="plugin-hero">
-        <a class="plugin-back" href="/plugins" data-back>
+        <a class="site-back" href="/plugins" data-back>
           <ArrowUpIcon size={22} />
           All {TOTAL} plugins
         </a>
