@@ -33,6 +33,10 @@ on:
         description: 'Exchanges to check, comma-separated (blank = every one)'
         required: false
         default: ''
+      test_push:
+        description: 'Only send a test message to the phone'
+        type: boolean
+        default: false
   pull_request:
     paths:
       - .github/workflows/nightly.yml
@@ -60,8 +64,26 @@ env:
   OUT: nightly-out
 
 jobs:
+  # For the day the secret is new or has changed.
+  test-push:
+    name: test-push
+    if: ${{ inputs.test_push }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Send it
+        env:
+          ALERT_PUSH_URL: ${{ secrets.ALERT_PUSH_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bun scripts/nightly/report.ts --test-push
+
   live:
     name: ${{ matrix.part }}
+    if: ${{ !inputs.test_push }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -89,6 +111,7 @@ jobs:
 
   desktop:
     name: desktop
+    if: ${{ !inputs.test_push }}
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -123,6 +146,7 @@ jobs:
   # release cannot be looked into, so this only says that its window opens.
   release-windows:
     name: release-windows
+    if: ${{ !inputs.test_push }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -159,6 +183,7 @@ jobs:
   # for itself what is wrong and the report of the night does not wait for it.
   release-mac:
     name: release-mac (${{ matrix.arch }})
+    if: ${{ !inputs.test_push }}
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 15
     strategy:
@@ -207,7 +232,7 @@ jobs:
   report:
     name: report
     needs: [live, desktop, release-windows]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.test_push }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
