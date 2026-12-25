@@ -51,6 +51,7 @@ export {
   validateWorkflow,
   topologicalSort,
   findCycleEdgeIds,
+  findExitsWithoutEntry,
 } from './validator'
 
 export type { WorkflowProgressCallback } from './executor'
@@ -59,4 +60,5 @@ export {
   resolveSide,
   resolveSize,
   resolvePrice,
+  toBaseSize,
 } from './executor'

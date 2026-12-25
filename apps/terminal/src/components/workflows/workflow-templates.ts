@@ -8,10 +8,10 @@
  * condition, wait) and every one validates as-is — picking a template opens a
  * runnable draft, not a homework assignment with blanks in it.
  *
- * A workflow hangs off an order: the trigger step is the order the user places
- * from the trade panel, and everything downstream reacts to that fill. So the
- * templates are order plans — bracket, ladder, scale-out — not price watchers.
- * Price watchers are Notifications, one section up.
+ * A workflow runs from the order ticket. The trigger step carries what the
+ * ticket says and places nothing, so a plan with exits starts with a market
+ * order. The templates are order plans (bracket, ladder, scale-out), not price
+ * watchers. Price watchers are Notifications, one section up.
  */
 import { ArrowDownWideNarrow, Layers, Timer, Wallet } from 'lucide-react'
 
@@ -49,6 +49,14 @@ export type WorkflowTemplate = StarterTemplate & {
   edges: Array<TemplateEdge>
 }
 
+/** Buys or sells what the ticket says. Exits close what this order sent. */
+const entry = (position: { x: number; y: number }): TemplateStep => ({
+  id: 'entry',
+  type: 'market-order',
+  position,
+  data: { side: 'inherit', sizeMode: 'percent', size: 100 },
+})
+
 export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
   {
     id: 'bracket',
@@ -59,10 +67,11 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     chips: ['Take profit +5%', 'Stop loss -3%'],
     triggerPosition: { x: 250, y: 40 },
     steps: [
+      entry({ x: 250, y: 240 }),
       {
         id: 'tp',
         type: 'take-profit',
-        position: { x: 20, y: 240 },
+        position: { x: 20, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 5,
@@ -74,7 +83,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       {
         id: 'sl',
         type: 'stop-loss',
-        position: { x: 480, y: 240 },
+        position: { x: 480, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 3,
@@ -85,8 +94,11 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'tp' },
-      { source: TRIGGER_ID, target: 'sl' },
+      { source: TRIGGER_ID, target: 'entry' },
+      // The stop first: an exchange that holds the coins for one exit refuses
+      // the next, and that must not be the stop.
+      { source: 'entry', target: 'sl' },
+      { source: 'entry', target: 'tp' },
     ],
   },
   {
@@ -98,10 +110,11 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     chips: ['+2% / 33%', '+5% / 33%', '+10% / 34%'],
     triggerPosition: { x: 250, y: 40 },
     steps: [
+      entry({ x: 250, y: 240 }),
       {
         id: 'tp1',
         type: 'take-profit',
-        position: { x: -60, y: 240 },
+        position: { x: -60, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 2,
@@ -113,7 +126,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       {
         id: 'tp2',
         type: 'take-profit',
-        position: { x: 250, y: 240 },
+        position: { x: 250, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 5,
@@ -125,7 +138,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       {
         id: 'tp3',
         type: 'take-profit',
-        position: { x: 560, y: 240 },
+        position: { x: 560, y: 440 },
         data: {
           triggerMode: 'percent',
           triggerValue: 10,
@@ -136,16 +149,17 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'tp1' },
-      { source: TRIGGER_ID, target: 'tp2' },
-      { source: TRIGGER_ID, target: 'tp3' },
+      { source: TRIGGER_ID, target: 'entry' },
+      { source: 'entry', target: 'tp1' },
+      { source: 'entry', target: 'tp2' },
+      { source: 'entry', target: 'tp3' },
     ],
   },
   {
     id: 'ladder-entry',
     title: 'Ladder the entry',
     description:
-      'Rest half the size 1% under the fill and half 2.5% under it, so a dip adds instead of hurting.',
+      'Rest half the size 1% under the current price and half 2.5% under it, so a dip adds instead of hurting.',
     icon: Wallet,
     chips: ['50% at -1%', '50% at -2.5%'],
     triggerPosition: { x: 250, y: 40 },
@@ -189,27 +203,29 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     chips: ['Wait 15m', 'Down 1%', 'Market out'],
     triggerPosition: { x: 250, y: 20 },
     steps: [
+      entry({ x: 250, y: 200 }),
       {
         id: 'pause',
         type: 'wait',
-        position: { x: 250, y: 200 },
+        position: { x: 250, y: 400 },
         data: { duration: 15, unit: 'minutes' },
       },
       {
         id: 'check',
         type: 'condition',
-        position: { x: 250, y: 380 },
+        position: { x: 250, y: 580 },
         data: { conditionType: 'percent-change', value: -1 },
       },
       {
         id: 'exit',
         type: 'market-order',
-        position: { x: 130, y: 600 },
+        position: { x: 130, y: 800 },
         data: { side: 'opposite', sizeMode: 'percent', size: 100 },
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'pause' },
+      { source: TRIGGER_ID, target: 'entry' },
+      { source: 'entry', target: 'pause' },
       { source: 'pause', target: 'check' },
       { source: 'check', sourceHandle: 'pass', target: 'exit' },
     ],

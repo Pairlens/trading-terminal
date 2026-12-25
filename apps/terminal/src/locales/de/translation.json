@@ -1263,7 +1263,7 @@
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automatisiere die Routine",
-        "description": "Verknüpfe Trigger, Bedingungen und Aktionen zu wiederholbaren Abläufen: ein Breakout-Signal kann selbstständig das Volumen prüfen, dich alarmieren und das Setup im Journal festhalten."
+        "description": "Fasse Einstieg, Ausstiege und zeitgesteuerte Prüfungen in einem Plan zusammen und starte ihn über das Handelspanel in jeder Größe."
       },
       "runs": {
         "title": "Jeder Lauf, dokumentiert",
@@ -2414,7 +2414,7 @@
     "starterTitle": "Beschreib es, und es wird gebaut",
     "starterBodyIndicators": "Sag, was du im Chart sehen willst. Der Assistent schreibt das Python, validiert es und startet die Vorschau, damit du es beurteilen kannst.",
     "starterBodyBots": "Sag, was der Bot tun soll. Der Assistent schreibt die Strategie, backtestet sie und setzt sie als Paper-Bot ein. Das Scharfschalten bleibt bei dir.",
-    "starterBodyWorkflows": "Sag, was nach der Ausführung deiner Order passieren soll. Der Assistent verdrahtet die Schritte auf der Canvas; du prüfst das Diff und committest.",
+    "starterBodyWorkflows": "Sag, wie du in einen Trade ein- und wieder aussteigen willst. Der Assistent verdrahtet die Schritte auf der Canvas; du prüfst das Diff und committest.",
     "starterBodyNotifications": "Sag, worüber du Bescheid wissen willst. Der Assistent baut den Alarm, wählt eine sinnvolle Abklingzeit und schaltet ihn scharf.",
     "starterIdeaIndicator1": "Volumengewichtetes Trendband",
     "starterIdeaIndicator2": "Divergenz-Finder",
@@ -4558,8 +4558,7 @@
       "swapFailed": "Swap fehlgeschlagen",
       "switchOutcome": "Ergebnis wechseln",
       "workflowUnsupported": "Workflow auf diesem Markt nicht unterstützt",
-      "workflowPaused": "Workflows mit echtem Geld sind pausiert",
-      "workflowPausedBody": "Wir beheben einen Fehler in den gesendeten Mengen. Es wurde keine Order gesendet. Platziere die Order und ihre Ausstiege bis dahin einzeln.",
+      "workflowNoEntry": "Dieser Plan schließt einen Trade, eröffnet aber keinen. Füge vor den Ausstiegen eine Market-Order hinzu.",
       "orderBlocked": "Order durch Risikolimit blockiert",
       "orderRejected": "Order abgelehnt",
       "orderFailed": "Order fehlgeschlagen",
@@ -6066,9 +6065,9 @@
       "pickWorkflow": "Wähle links einen Workflow, um ihn auf der Canvas zu öffnen.",
       "eyebrow": "Workflows",
       "title": "Jede Order kann ihren eigenen Plan mitbringen",
-      "description": "Ein Workflow hängt an einer Order, die du über das Handelspanel platzierst. Sobald sie ausgeführt wird, laufen die Schritte darunter automatisch ab (Brackets, Leitern, gestaffelte Exits, zeitgesteuerte Prüfungen), der Plan steht also schon fest, statt etwas zu sein, an das du dich später erinnern musst.",
+      "description": "Ein Workflow startet über das Handelspanel. Seine erste Order eröffnet den Trade, und die Schritte danach laufen automatisch ab (Brackets, Leitern, gestaffelte Exits, zeitgesteuerte Prüfungen), der Plan steht also schon fest, statt etwas zu sein, an das du dich später erinnern musst.",
       "blankLabel": "Mit leerer Canvas beginnen",
-      "footnote": "Vorlagen öffnen sich als Entwurf: Bearbeite einen Schritt und klicke dann auf Übernehmen, um zu speichern. Verknüpfe einen gespeicherten Workflow über das Handelspanel mit einer Order, um ihn auszuführen.",
+      "footnote": "Vorlagen öffnen sich als Entwurf: Bearbeite einen Schritt und klicke dann auf Übernehmen, um zu speichern. Wähle einen gespeicherten Workflow im Handelspanel aus, um ihn auszuführen.",
       "untitledWorkflow": "Unbenannter Workflow"
     },
     "steps": {
@@ -6170,7 +6169,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket für die Ausführung",
-        "description": "Was sich jede Position wünscht: ein Ausstieg oberhalb und ein Ausstieg unterhalb, beide ruhend, sobald die Order ausgeführt wird."
+        "description": "Was sich jede Position wünscht: eine Market-Order zum Einstieg, dann ein Ausstieg darüber und einer darunter."
       },
       "scale-out": {
         "title": "In drei Stufen aussteigen",
@@ -6178,7 +6177,7 @@
       },
       "ladder-entry": {
         "title": "Einstieg staffeln",
-        "description": "Platziere die Hälfte der Größe 1 % unter der Ausführung und die andere Hälfte 2,5 % darunter, sodass ein Rücksetzer die Position aufstockt, statt wehzutun."
+        "description": "Platziere die Hälfte der Größe 1 % unter dem aktuellen Kurs und die andere Hälfte 2,5 % darunter, sodass ein Rücksetzer die Position aufstockt, statt wehzutun."
       },
       "cut-if-stalls": {
         "title": "Abbrechen, wenn es stockt",

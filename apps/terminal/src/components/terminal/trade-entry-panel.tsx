@@ -37,6 +37,7 @@ import { Switch } from '@pairlens/ui/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '@pairlens/ui/components/ui/tabs'
 import { executeWorkflow } from '@pairlens/workflow-engine/executor'
 import { checkWorkflowMarketCompat } from '@pairlens/workflow-engine/market-compat'
+import { findExitsWithoutEntry } from '@pairlens/workflow-engine/validator'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 import { TradeConfirmButton } from './trade-confirm-button'
 import { SwapExecutionControls } from './swap-execution-controls'
@@ -46,12 +47,13 @@ import { PredictionOrderSummary } from './prediction-payout-card'
 import { CHAIN_NAME } from './wallet-selector'
 import type { RefObject } from 'react'
 
-import type { OrderExecutor } from '@pairlens/workflow-engine/types'
+import type { NormalizedBalance } from '@pairlens/market-engine/types'
 import type { BalanceRecord } from '@/stores/balances-store'
 import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
 import { track } from '@/lib/analytics-events'
 import { useSwapPresets } from '@/hooks/use-swap-presets'
 import { swapExecutionOf } from '@/lib/trading/swap-presets'
+import { createTicketExecutor } from '@/lib/workflows/ticket-executor'
 
 import { splitPairAssets } from '@/lib/pairs'
 import { tokenTicker } from '@/lib/dex/token-label'
@@ -93,6 +95,7 @@ import {
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
 
 import { useMarketData } from '@/lib/market-data-provider'
+import { usePairlens } from '@/lib/pairlens-provider'
 import {
   useOptionalCandleData,
   useOptionalTickerData,
@@ -105,7 +108,7 @@ import {
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
 import { usePaneWallet } from '@/lib/layout/pane-context'
-import { isRegionExplicitlySet } from '@/lib/region-settings'
+import { getCountrySetting, isRegionExplicitlySet } from '@/lib/region-settings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
@@ -446,6 +449,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     availableMarkets,
     refreshWalletBalances,
   } = useMarketData()
+  const { pluginManager } = usePairlens()
   const wallet = usePaneWallet()
   const credentials = useCredentialsStore((s) => s.credentials)
   const loaded = useCredentialsStore((s) => s.loaded)
@@ -556,6 +560,13 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     if (!workflow) return []
     return checkWorkflowMarketCompat(workflow, marketInfo)
   }, [orderType, selectedWorkflowId, wfWorkflows, marketInfo])
+
+  // A plan saved with exits and no order before them would sell what the user
+  // already holds, or open a position the other way.
+  const workflowOpensNothing = useMemo(() => {
+    const workflow = wfWorkflows.find((w) => w.id === selectedWorkflowId)
+    return workflow !== undefined && findExitsWithoutEntry(workflow).length > 0
+  }, [selectedWorkflowId, wfWorkflows])
 
   useEffect(() => {
     load()
@@ -888,6 +899,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           : Number(limitPrice) > 0)) ||
       (orderType === 'workflow' &&
         selectedWorkflowId !== null &&
+        !workflowOpensNothing &&
         workflowCompatIssues.length === 0))
 
   // Live funds (DEX swaps are always on-chain; CEX honors the credential mode)
@@ -1023,19 +1035,14 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       const runMode: 'paper' | 'live' = usesWallet
         ? 'live'
         : (selectedCred?.mode ?? 'paper')
-      // Stopgap: a run reads an amount typed in dollars as a number of coins,
-      // and a ready-made plan sends its exits without ever buying. Lifted by
-      // the change that fixes both.
-      if (runMode === 'live') {
-        toast.error(t('terminal.trade.workflowPaused'), {
-          description: t('terminal.trade.workflowPausedBody'),
-        })
-        return
-      }
       setSubmitting(true)
       try {
         // Safety net behind the disabled submit button: never start a run
-        // whose steps this venue cannot execute.
+        // whose steps this venue cannot execute, or that only closes.
+        if (findExitsWithoutEntry(workflow).length > 0) {
+          toast.error(t('terminal.trade.workflowNoEntry'))
+          return
+        }
         if (marketInfo) {
           const compatIssues = checkWorkflowMarketCompat(workflow, marketInfo)
           if (compatIssues.length > 0) {
@@ -1063,141 +1070,44 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           return
         }
 
-        // What every order in the run carries: the credential on an exchange,
-        // the wallet on-chain. A swap leg also carries the execution preset,
-        // because it is a swap like any other the ticket sends.
-        const identity: Record<string, unknown> = usesWallet
-          ? {
-              walletId: account.id,
-              mode: 'live',
-              slippageBps,
-              ...(swapExecution ? { swap: swapExecution } : {}),
-            }
-          : { credentialId: account.id }
-
-        // Build OrderExecutor from plugin manager
-        const orderExecutor: OrderExecutor = {
-          placeMarketOrder: async (params) => {
-            let orderSize = params.size
-            if (usesWallet) {
-              // A swap's size is the INPUT token. The engine sizes in the
-              // ticket's currency, so a base-denominated buy or a
-              // quote-denominated sell converts at the live price first,
-              // exactly as the swap branch below does.
-              const px = pricesRef.current.latestPrice
-              const ccy = params.tgtCcy ?? 'base_ccy'
-              if (params.side === 'buy' && ccy === 'base_ccy') {
-                if (!px) throw new Error('No live price to convert base amount')
-                orderSize = (Number(params.size) * px).toFixed(8)
-              } else if (params.side === 'sell' && ccy === 'quote_ccy') {
-                if (!px)
-                  throw new Error('No live price to convert quote amount')
-                orderSize = (Number(params.size) / px).toFixed(8)
+        const orderExecutor = createTicketExecutor({
+          placeOrder: placeUnattendedOrder,
+          latestPrice: () => pricesRef.current.latestPrice,
+          triggerOrders: marketInfo?.triggerOrders === true,
+          account: usesWallet
+            ? {
+                walletId: account.id,
+                slippageBps,
+                ...(swapExecution ? { swap: swapExecution } : {}),
               }
-            }
-            const r = await placeUnattendedOrder({
-              market: params.market,
-              pair: params.pair,
-              side: params.side,
-              type: 'market',
-              size: orderSize,
-              ...(usesWallet ? {} : { tgtCcy: params.tgtCcy ?? 'base_ccy' }),
-              ...identity,
-              analyticsSource: 'workflow',
-            })
-            if (usesWallet && r.success) {
-              // A swap fills atomically and no order stream echoes it back,
-              // so the run journals its own leg the way the swap branch does.
-              const px = pricesRef.current.latestPrice ?? 0
-              const baseFill =
-                params.side === 'buy'
-                  ? px > 0
-                    ? Number(orderSize) / px
-                    : 0
-                  : Number(orderSize)
-              upsertOrderEvent({
-                orderId: r.orderId ?? crypto.randomUUID(),
-                market: params.market,
-                pair: params.pair,
-                side: params.side,
-                type: 'market',
-                size: baseFill.toFixed(8),
-                price: String(px),
-                fillSize: baseFill.toFixed(8),
-                avgPrice: String(px),
-                mode: 'live',
-                status: 'filled',
-                fee: '0',
-                feeCcy: '',
-                ts: Date.now(),
-              })
-            }
-            return r
-          },
-          placeLimitOrder: async (params) => {
-            const r = await placeUnattendedOrder({
-              market: params.market,
-              pair: params.pair,
-              side: params.side,
-              type: 'limit',
-              size: params.size,
-              price: params.price,
-              ...identity,
-              analyticsSource: 'workflow',
-            })
-            return r
-          },
-          placeConditionalOrder: async (params) => {
-            // Connectors advertising triggerOrders place a real exchange-
-            // native trigger order that rests on the venue and activates at
-            // the trigger price (market or limit execution).
-            if (marketInfo?.triggerOrders) {
-              const r = await placeUnattendedOrder({
-                market: params.market,
-                pair: params.pair,
-                side: params.side,
-                type: params.orderType,
-                size: params.size,
-                price:
-                  params.orderType === 'limit' ? params.limitPrice : undefined,
-                trigger: {
-                  triggerPrice: params.triggerPrice,
-                  triggerType: params.triggerType,
+            : { credentialId: account.id },
+          ...(isPerp
+            ? {
+                perp: {
+                  reduceOnly,
+                  ...(leverageDirty ? { leverage } : {}),
                 },
-                ...identity,
-                analyticsSource: 'workflow',
-              })
-              return r
-            }
-
-            // Fallback for venues without native trigger orders. A
-            // take-profit is safely representable as a resting limit order
-            // (exit price is on the far side of the market, so it rests
-            // until the trigger level trades). A stop-loss is NOT — a limit
-            // at a below-market trigger fills immediately at market price,
-            // which is the opposite of what the user asked for. Fail it
-            // loudly instead of silently placing the wrong order.
-            if (params.triggerType === 'sl') {
-              return {
-                success: false,
-                error:
-                  'Stop-loss needs exchange-native trigger orders, which this connector does not support — no order was placed',
               }
-            }
-            const r = await placeUnattendedOrder({
-              market: params.market,
-              pair: params.pair,
-              side: params.side,
-              type: 'limit',
-              size: params.size,
-              price: params.limitPrice ?? params.triggerPrice,
-              ...identity,
-              analyticsSource: 'workflow',
-            })
-            return r
-          },
-          getCurrentPrice: async () => pricesRef.current.latestPrice ?? 0,
-        }
+            : {
+                heldCoins: async () => {
+                  pluginManager.setContext({
+                    market,
+                    country: getCountrySetting(),
+                  })
+                  const rows = (await pluginManager.execute(
+                    'trading:balances',
+                    usesWallet
+                      ? { walletId: account.id, pair: pairKey }
+                      : { action: 'fetch', credentialId: account.id },
+                  )) as Array<NormalizedBalance>
+                  // No rows at all is a venue that did not answer. Rows
+                  // without this coin are an account that has none of it yet.
+                  if (!Array.isArray(rows) || rows.length === 0) return null
+                  const row = rows.find((b) => b.currency === baseAsset)
+                  return row ? Number(row.available) : 0
+                },
+              }),
+        })
 
         // Show live toast immediately, feed it progress as steps execute
         const { onStepComplete, onComplete } = showLiveWorkflowToast(
@@ -1212,7 +1122,8 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             pair: pairKey,
             side,
             amount: size,
-            tgtCcy: sizeCcy === 'base' ? 'base_ccy' : 'quote_ccy',
+            // A perp is sized in contracts whichever currency spot was left on.
+            tgtCcy: isPerp || sizeCcy === 'base' ? 'base_ccy' : 'quote_ccy',
             mode: runMode,
           },
           orderExecutor,
@@ -1750,6 +1661,12 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                     </option>
                   ))}
                 </select>
+                {workflowOpensNothing && (
+                  <div className="flex items-start gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[10px] text-amber-600 dark:text-amber-400">
+                    <AlertTriangle className="mt-px size-3 shrink-0" />
+                    {t('terminal.trade.workflowNoEntry')}
+                  </div>
+                )}
                 {workflowCompatIssues.length > 0 && (
                   <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1.5">
                     <div className="flex items-center gap-1 text-[10px] font-medium text-amber-600 dark:text-amber-400">

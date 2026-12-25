@@ -1263,7 +1263,7 @@
       "eyebrow": "Workflow",
       "intro": {
         "title": "Otomatiskan rutinitas",
-        "description": "Rangkai trigger, kondisi, dan aksi menjadi alur yang bisa diulang: sinyal breakout dapat memeriksa volume, memberi tahu Anda, dan mencatat setup secara otomatis."
+        "description": "Gabungkan entry, exit, dan pengecekan terjadwal dalam satu rencana, lalu jalankan dari panel trading dengan ukuran berapa pun."
       },
       "runs": {
         "title": "Setiap eksekusi, tercatat",
@@ -2414,7 +2414,7 @@
     "starterTitle": "Jelaskan, dan langsung dibuatkan",
     "starterBodyIndicators": "Katakan apa yang ingin Anda lihat di chart. Asisten menulis Python-nya, memvalidasinya, dan menjalankan pratinjau agar Anda bisa menilainya.",
     "starterBodyBots": "Katakan apa yang harus dilakukan bot. Asisten menulis strateginya, mem-backtest-nya, dan memasangnya sebagai bot paper. Mengaktifkannya ke live tetap di tangan Anda.",
-    "starterBodyWorkflows": "Sebutkan apa yang harus terjadi setelah order kamu terisi. Asisten merangkai langkahnya di kanvas; kamu tinjau diff-nya lalu commit.",
+    "starterBodyWorkflows": "Sebutkan bagaimana kamu ingin masuk dan keluar dari sebuah trade. Asisten merangkai langkahnya di kanvas; kamu tinjau diff-nya lalu commit.",
     "starterBodyNotifications": "Sebutkan hal yang ingin kamu ketahui. Asisten membuat peringatannya, memilih jeda yang masuk akal, lalu mengaktifkannya.",
     "starterIdeaIndicator1": "Pita tren berbobot volume",
     "starterIdeaIndicator2": "Pendeteksi divergensi",
@@ -4558,8 +4558,7 @@
       "swapFailed": "Swap gagal",
       "switchOutcome": "Ganti hasil",
       "workflowUnsupported": "Workflow tidak didukung di pasar ini",
-      "workflowPaused": "Workflow dengan uang sungguhan dijeda",
-      "workflowPausedBody": "Kami sedang memperbaiki kesalahan pada jumlah yang dikirim. Tidak ada order yang dikirim. Sementara itu, pasang order dan exit-nya satu per satu.",
+      "workflowNoEntry": "Rencana ini menutup trade tetapi tidak pernah membukanya. Tambahkan Market Order sebelum exit-nya.",
       "orderBlocked": "Order diblokir oleh batas risiko",
       "orderRejected": "Order ditolak",
       "orderFailed": "Order gagal",
@@ -6066,9 +6065,9 @@
       "pickWorkflow": "Pilih workflow di sebelah kiri untuk membukanya di kanvas.",
       "eyebrow": "Workflow",
       "title": "Setiap order bisa punya rencananya sendiri",
-      "description": "Workflow menempel pada order yang Anda pasang dari panel trading. Begitu order terisi, langkah-langkah di bawahnya langsung berjalan sendiri (bracket, tangga harga, exit bertahap, pengecekan terjadwal), jadi rencananya sudah siap, bukan sesuatu yang harus Anda ingat lagi nanti.",
+      "description": "Workflow dijalankan dari panel trading. Order pertamanya membuka posisi, lalu langkah-langkah berikutnya berjalan sendiri (bracket, tangga harga, exit bertahap, pengecekan terjadwal), jadi rencananya sudah siap, bukan sesuatu yang harus Anda ingat lagi nanti.",
       "blankLabel": "Mulai dari kanvas kosong",
-      "footnote": "Template terbuka sebagai draf: edit langkah mana pun, lalu klik Terapkan untuk menyimpannya. Kaitkan workflow tersimpan ke sebuah order dari panel trading untuk menjalankannya.",
+      "footnote": "Template terbuka sebagai draf: edit langkah mana pun, lalu klik Terapkan untuk menyimpannya. Pilih workflow tersimpan di panel trading untuk menjalankannya.",
       "untitledWorkflow": "Workflow tanpa judul"
     },
     "steps": {
@@ -6170,7 +6169,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket saat terisi",
-        "description": "Yang diinginkan setiap posisi: exit di atas dan exit di bawah, keduanya mengendap begitu order terisi."
+        "description": "Yang diinginkan setiap posisi: Market Order untuk masuk, lalu satu exit di atas dan satu di bawahnya."
       },
       "scale-out": {
         "title": "Keluar bertahap dalam tiga langkah",
@@ -6178,7 +6177,7 @@
       },
       "ladder-entry": {
         "title": "Buat tangga entry",
-        "description": "Endapkan separuh ukuran 1% di bawah harga terisi dan separuh lagi 2,5% di bawahnya, jadi penurunan menambah posisi, bukan merugikan."
+        "description": "Endapkan separuh ukuran 1% di bawah harga saat ini dan separuh lagi 2,5% di bawahnya, jadi penurunan menambah posisi, bukan merugikan."
       },
       "cut-if-stalls": {
         "title": "Potong jika macet",

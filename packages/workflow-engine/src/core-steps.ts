@@ -5,7 +5,7 @@
 // These ship with pairlens-core. Third-party plugins can register
 // additional step types via the 'workflow:step-types' capability.
 
-import { resolvePrice, resolveSide, resolveSize } from './executor'
+import { resolvePrice, resolveSide, resolveSize, toBaseSize } from './executor'
 import type {
   StepMarketCompat,
   WorkflowMarketInfo,
@@ -15,7 +15,9 @@ import type {
   ConditionStepData,
   LimitOrderStepData,
   MarketOrderStepData,
+  OrderResult,
   OrderSide,
+  StepExecutionResult,
   StopLossStepData,
   TakeProfitStepData,
   WaitStepData,
@@ -116,6 +118,33 @@ const triggerStep: WorkflowStepTypeDefinition = {
   }),
 }
 
+/** An order against the one that opened the trade. */
+function closes(
+  stepSide: MarketOrderStepData['side'],
+  side: OrderSide,
+  openedSide: OrderSide | undefined,
+): boolean {
+  return openedSide === undefined
+    ? stepSide === 'opposite'
+    : side !== openedSide
+}
+
+/** What the exits after an opening order have to close. */
+function openedBy(
+  result: OrderResult,
+  side: OrderSide,
+  size: string,
+  tgtCcy: 'base_ccy' | 'quote_ccy',
+  currentPrice: number,
+): StepExecutionResult['opened'] {
+  // A connector answers with an order id and no fill, so the live price when
+  // the order went out is the nearest thing to what it paid.
+  const price = result.fillPrice ?? currentPrice
+  return result.fillSize === undefined
+    ? { side, size, tgtCcy, price }
+    : { side, size: result.fillSize, tgtCcy: 'base_ccy', price }
+}
+
 // ── Market Order ─────────────────────────────────────────────────────
 
 const marketOrderStep: WorkflowStepTypeDefinition = {
@@ -169,11 +198,27 @@ const marketOrderStep: WorkflowStepTypeDefinition = {
     ...requireNumber(data, 'size', 'Size', { positive: true }),
   ],
   defaultData: () => ({ side: 'inherit', sizeMode: 'percent', size: 100 }),
-  execute: async ({ step, ctx, executor, effectiveSize, tgtCcy }) => {
+  execute: async ({
+    step,
+    ctx,
+    executor,
+    effectiveSize,
+    tgtCcy,
+    entryPrice,
+    currentPrice,
+    openedSide,
+  }) => {
     const data = step.data as unknown as MarketOrderStepData
     const side = resolveSide(data.side, ctx.side)
-    const size = resolveSize(data.sizeMode, data.size, effectiveSize)
-    const finalTgtCcy = data.sizeMode === 'percent' ? tgtCcy : 'base_ccy'
+    const closing = closes(data.side, side, openedSide)
+    const asked = resolveSize(data.sizeMode, data.size, effectiveSize)
+    const askedCcy = data.sizeMode === 'percent' ? tgtCcy : 'base_ccy'
+    // Money buys more or fewer coins by the time an order closes, so what it
+    // closes is the coins the entry came to.
+    const size = closing
+      ? toBaseSize(asked, askedCcy, entryPrice || currentPrice)
+      : asked
+    const finalTgtCcy = closing ? 'base_ccy' : askedCcy
 
     const result = await executor.placeMarketOrder({
       market: ctx.market,
@@ -181,6 +226,7 @@ const marketOrderStep: WorkflowStepTypeDefinition = {
       side,
       size,
       tgtCcy: finalTgtCcy,
+      ...(closing ? { reduceOnly: true } : {}),
     })
 
     return {
@@ -192,6 +238,11 @@ const marketOrderStep: WorkflowStepTypeDefinition = {
       fillPrice: result.fillPrice,
       fillSize: result.fillSize,
       error: result.error,
+      ...(closing
+        ? {}
+        : {
+            opened: openedBy(result, side, size, finalTgtCcy, currentPrice),
+          }),
     }
   },
 }
@@ -203,6 +254,7 @@ const limitOrderStep: WorkflowStepTypeDefinition = {
   label: 'Limit Order',
   icon: 'Clock',
   category: 'order',
+  rests: true,
   compat: restingLimitCompat,
   handles: {
     inputs: [{ id: 'in' }],
@@ -282,11 +334,24 @@ const limitOrderStep: WorkflowStepTypeDefinition = {
     priceMode: 'offset-percent',
     priceValue: 0,
   }),
-  execute: async ({ step, ctx, executor, effectiveSize, currentPrice }) => {
+  execute: async ({
+    step,
+    ctx,
+    executor,
+    effectiveSize,
+    tgtCcy,
+    currentPrice,
+    openedSide,
+  }) => {
     const data = step.data as unknown as LimitOrderStepData
     const side = resolveSide(data.side, ctx.side)
-    const size = resolveSize(data.sizeMode, data.size, effectiveSize)
+    const closing = closes(data.side, side, openedSide)
     const price = resolvePrice(data.priceMode, data.priceValue, currentPrice)
+    const size = toBaseSize(
+      resolveSize(data.sizeMode, data.size, effectiveSize),
+      data.sizeMode === 'percent' ? tgtCcy : 'base_ccy',
+      price,
+    )
 
     const result = await executor.placeLimitOrder({
       market: ctx.market,
@@ -294,6 +359,7 @@ const limitOrderStep: WorkflowStepTypeDefinition = {
       side,
       size,
       price: String(price),
+      ...(closing ? { reduceOnly: true } : {}),
     })
 
     return {
@@ -305,8 +371,20 @@ const limitOrderStep: WorkflowStepTypeDefinition = {
       fillPrice: result.fillPrice,
       fillSize: result.fillSize,
       error: result.error,
+      ...(closing || result.fillSize === undefined
+        ? {}
+        : { opened: openedBy(result, side, size, 'base_ccy', price) }),
     }
   },
+}
+
+/**
+ * The price at which a position has moved `percent` in its own favour.
+ * Something that was sold gains when the price falls, so its take profit
+ * sits under the entry and its stop above it.
+ */
+function exitPrice(entry: number, percent: number, side: OrderSide): number {
+  return entry * (1 + ((side === 'buy' ? 1 : -1) * percent) / 100)
 }
 
 // ── Take Profit ──────────────────────────────────────────────────────
@@ -391,17 +469,23 @@ const takeProfitStep: WorkflowStepTypeDefinition = {
     ctx,
     executor,
     effectiveSize,
+    tgtCcy,
     entryPrice,
     currentPrice,
+    openedSide = ctx.side,
   }) => {
     const data = step.data as unknown as TakeProfitStepData
-    const exitSide: OrderSide = ctx.side === 'buy' ? 'sell' : 'buy'
-    const size = resolveSize('percent', data.sizePercent, effectiveSize)
+    const exitSide: OrderSide = openedSide === 'buy' ? 'sell' : 'buy'
 
     const referencePrice = entryPrice || currentPrice
+    const size = toBaseSize(
+      resolveSize('percent', data.sizePercent, effectiveSize),
+      tgtCcy,
+      referencePrice,
+    )
     const triggerPrice =
       data.triggerMode === 'percent'
-        ? referencePrice * (1 + data.triggerValue / 100)
+        ? exitPrice(referencePrice, data.triggerValue, openedSide)
         : data.triggerValue
 
     const result = await executor.placeConditionalOrder({
@@ -412,6 +496,7 @@ const takeProfitStep: WorkflowStepTypeDefinition = {
       triggerPrice: String(triggerPrice),
       triggerType: 'tp',
       orderType: data.orderType,
+      reduceOnly: true,
       limitPrice:
         data.orderType === 'limit' && data.limitPrice
           ? String(data.limitPrice)
@@ -511,17 +596,23 @@ const stopLossStep: WorkflowStepTypeDefinition = {
     ctx,
     executor,
     effectiveSize,
+    tgtCcy,
     entryPrice,
     currentPrice,
+    openedSide = ctx.side,
   }) => {
     const data = step.data as unknown as StopLossStepData
-    const exitSide: OrderSide = ctx.side === 'buy' ? 'sell' : 'buy'
-    const size = resolveSize('percent', data.sizePercent, effectiveSize)
+    const exitSide: OrderSide = openedSide === 'buy' ? 'sell' : 'buy'
 
     const referencePrice = entryPrice || currentPrice
+    const size = toBaseSize(
+      resolveSize('percent', data.sizePercent, effectiveSize),
+      tgtCcy,
+      referencePrice,
+    )
     const triggerPrice =
       data.triggerMode === 'percent'
-        ? referencePrice * (1 - data.triggerValue / 100)
+        ? exitPrice(referencePrice, -data.triggerValue, openedSide)
         : data.triggerValue
 
     const result = await executor.placeConditionalOrder({
@@ -532,6 +623,7 @@ const stopLossStep: WorkflowStepTypeDefinition = {
       triggerPrice: String(triggerPrice),
       triggerType: 'sl',
       orderType: data.orderType,
+      reduceOnly: true,
       limitPrice:
         data.orderType === 'limit' && data.limitPrice
           ? String(data.limitPrice)
