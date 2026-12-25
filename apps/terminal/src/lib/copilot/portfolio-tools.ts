@@ -49,7 +49,8 @@ export function buildPortfolioTools(_deps: CopilotToolDeps) {
         includeHistory: z.boolean().optional().default(false),
       }),
       execute: async ({ pair, includeHistory }) => {
-        const all = getOrderEvents()
+        // Which account holds an order is ours to know, not the model's.
+        const all = getOrderEvents().map(({ account: _account, ...o }) => o)
         const match = (o: { pair: string }) =>
           !pair || o.pair.toUpperCase() === pair.toUpperCase()
         const open = all.filter(

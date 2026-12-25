@@ -140,6 +140,16 @@ export type CcxtFuturesVenueConfig = CcxtVenueConfig & {
    */
   maxLeverage: number
   /**
+   * For a venue that wants the margin mode on each order, read from the
+   * account. When the answer carries `leverage`, that is where the venue takes
+   * it from, and the separate leverage call is skipped.
+   */
+  marginTerms?: (
+    exchange: CcxtFuturesExchangeLike,
+    symbol: string,
+    leverage?: number,
+  ) => Promise<Record<string, unknown>>
+  /**
    * The venue has no sandbox at all, so a paper credential cannot be honoured.
    * Refused with this sentence rather than routed to the live matching engine.
    */

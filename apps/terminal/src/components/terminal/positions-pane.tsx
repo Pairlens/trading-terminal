@@ -37,6 +37,7 @@ import { WalletSelector } from '@/components/terminal/wallet-selector'
 import { registerFillPanel } from '@/lib/trading/reveal-fill'
 import { useMarketData } from '@/lib/market-data-provider'
 import { usePanePair, usePaneWallet } from '@/lib/layout/pane-context'
+import { orderTrouble } from '@/lib/messages/order-messages'
 import { isPerpPairKey } from '@/lib/pairs'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
 import { useFuturesAccounts } from '@/hooks/use-futures-positions'
@@ -213,20 +214,13 @@ function CancelButton({
   orderId,
   pair,
   side,
-  trigger,
   onCancel,
 }: {
   market: string
   orderId: string
   pair: string
   side: string
-  trigger?: boolean
-  onCancel: (
-    market: string,
-    orderId: string,
-    pair: string,
-    trigger?: boolean,
-  ) => Promise<void>
+  onCancel: (market: string, orderId: string, pair: string) => Promise<void>
 }) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
@@ -236,7 +230,7 @@ function CancelButton({
     setConfirmOpen(false)
     setLoading(true)
     try {
-      await onCancel(market, orderId, pair, trigger)
+      await onCancel(market, orderId, pair)
     } finally {
       setLoading(false)
     }
@@ -359,21 +353,18 @@ export function PositionsPane() {
   }, [orderEvents])
 
   const handleCancel = useCallback(
-    async (
-      market: string,
-      orderId: string,
-      pair: string,
-      trigger?: boolean,
-    ) => {
-      await cancelMarketOrder(
-        market,
-        orderId,
-        pair,
-        undefined,
-        trigger ? { trigger: true } : undefined,
+    async (market: string, orderId: string, pair: string) => {
+      const result = await cancelMarketOrder(market, orderId, pair).catch(
+        (err: unknown) => ({
+          success: false,
+          error: err instanceof Error ? err.message : String(err),
+        }),
       )
+      if (!result.success) {
+        orderTrouble(t('copilot.cancelFailed'), result.error)
+      }
     },
-    [cancelMarketOrder],
+    [cancelMarketOrder, t],
   )
 
   // Spot has no positions to speak of, only what you hold and what is working.
@@ -496,7 +487,6 @@ export function PositionsPane() {
                             orderId={order.ordId}
                             pair={order.instId}
                             side={order.side}
-                            trigger={order.triggerOrder}
                             onCancel={handleCancel}
                           />
                         </td>
