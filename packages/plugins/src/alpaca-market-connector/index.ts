@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { stockSymbols } from '../catalog'
+import { refusePaperOnLive } from '../lib/order-mode'
 import { AlpacaWsClient } from './ws-client'
 import { AlpacaOrderPoller } from './order-poller'
 import {
@@ -259,6 +260,9 @@ export function createAlpacaMarketConnectorPlugin(
         const orderId = String(p['orderId'] ?? '')
         return cancelAlpacaOrder(orderId, slot.credentials, slot.mode)
       }
+
+      const refused = refusePaperOnLive(p['mode'], slot.mode)
+      if (refused) return refused
 
       const rawTrigger = p['trigger'] as
         { triggerPrice?: unknown; triggerType?: unknown } | undefined

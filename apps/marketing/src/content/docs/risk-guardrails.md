@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 3
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -93,7 +93,8 @@ the caps above are enforced identically either way.
 The same page controls what the assistant may do without asking.
 
 **Auto-approve paper trades.** Simulated funds only. The assistant places
-practice orders with no confirmation card.
+practice orders on your paper accounts without waiting for you. If an exchange
+only has a live account, the order waits on its card instead.
 
 **Auto-approve live trades.** Off by default, and granted one exchange at a
 time. The only way to grant it is to tick **Don't ask again** on a live order

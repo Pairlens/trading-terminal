@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { refusePaperOnLive } from '../lib/order-mode'
 import {
   clearTokenCache,
   getTopTokens,
@@ -364,6 +365,9 @@ export function createJupiterDexConnectorPlugin(
       }
 
       // Place order (market swap or resting limit order)
+      const refused = refusePaperOnLive(p['mode'], 'live')
+      if (refused) return refused
+
       const slot = getSlot(params)
       if (!slot) {
         return {

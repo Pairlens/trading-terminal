@@ -110,6 +110,7 @@ import {
 } from '@/lib/assistant-core/use-looking-at'
 import { executeClientTool } from '@/lib/assistant-core/client-tools'
 import { ASSISTANT_ALL_TOOL_LABELS } from '@/lib/assistant-core/tool-labels'
+import { accountForOrder, tradesFromWallet } from '@/lib/copilot/order-account'
 import { humanizeToolName } from '@/lib/copilot/tool-labels'
 import { runSurfaceAction } from '@/lib/assistant-core/surface-tools'
 import { deriveRunStatus } from '@/lib/assistant-core/run-status'
@@ -697,15 +698,31 @@ function AssistantConversationInner({
             error: i18n.t('security.vault.orderBlocked'),
           }
         }
-        const cred = useCredentialsStore
-          .getState()
-          .getCredentialForMarket(credentialMarketFor(req.market))
-        if (mode === 'live' && !cred) {
+        const venue =
+          md.availableMarkets.find((info) => info.marketId === req.market)
+            ?.displayName ?? req.market
+        // `place_order` already refuses these. Cards from an older chat still
+        // reach here.
+        if (tradesFromWallet(md.availableMarkets, req.market)) {
           return {
             success: false,
-            error: i18n.t('copilot.noCredentialsForMarket', {
-              market: req.market,
-            }),
+            error: i18n.t('copilot.walletUseTicket', { market: venue }),
+          }
+        }
+        const cred = accountForOrder(
+          useCredentialsStore.getState().credentials,
+          req.market,
+          mode,
+        )
+        if (!cred) {
+          return {
+            success: false,
+            error: i18n.t(
+              mode === 'live'
+                ? 'copilot.noCredentialsForMarket'
+                : 'copilot.noPaperAccount',
+              { market: venue },
+            ),
           }
         }
         // The proposal is in the base asset; a perp venue counts contracts.
@@ -723,9 +740,9 @@ function AssistantConversationInner({
           type: req.type,
           ...sized,
           mode,
+          credentialId: cred.id,
           analyticsSource: 'copilot',
         }
-        if (cred) params.credentialId = cred.id
         if (req.type === 'limit' && req.price != null) {
           params.price = String(req.price)
         }

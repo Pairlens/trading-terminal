@@ -4,7 +4,7 @@ description: An assistant that can see your screen, read any market, draw on you
 group: traders
 order: 4
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 10 min read
 ---
 
@@ -239,9 +239,12 @@ assistant moved you or you clicked something.
 ## Order proposals, and the boundary
 
 **The assistant cannot place an order.** What it can do is prepare one: a card in
-the chat with the pair, side, size and price, its reasoning above it, and paper
-preselected. Nothing is sent until you confirm, with the same press-and-hold
-gesture as the order ticket.
+the chat with the pair, side, size and price, and its reasoning above it. Paper is
+preselected, unless every account you have on that exchange is live. Nothing is
+sent until you confirm, with the same press-and-hold gesture as the order ticket.
+
+It prepares orders for exchanges and brokers, not for anything you trade from a
+wallet. For an on-chain swap, Polymarket or an NFT it sends you to the ticket.
 
 Ticking **Don't ask again** turns that into a standing grant, either for practice
 trades generally or for live trades on one exchange. Grants are listed and

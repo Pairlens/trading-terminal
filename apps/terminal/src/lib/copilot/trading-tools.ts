@@ -3,6 +3,7 @@
 import { tool } from 'ai'
 import { z } from 'zod'
 import { useTradeConsentStore } from '../../stores/trade-consent-store'
+import { tradesFromWallet } from './order-account'
 import { resolveTarget } from './tool-deps'
 import type { CopilotToolDeps } from './tool-deps'
 
@@ -27,7 +28,7 @@ export function buildTradingTools(deps: CopilotToolDeps) {
   return {
     place_order: tool({
       description:
-        'Prepare an order for the user to confirm, on whichever venue is active (exchange, on-chain or prediction market). This does NOT place the order — it returns a proposal that the user must explicitly approve (paper or live) in the chat. Every order is enforced against the user’s risk guardrails. Use get_risk_limits / get_portfolio first when sizing.',
+        'Prepare an order for the user to confirm, on whichever exchange or broker is active. Venues traded from a wallet (on-chain swaps, Polymarket, NFTs) are not supported: point the user to the trade ticket. This does NOT place the order — it returns a proposal that the user must explicitly approve (paper or live) in the chat. Every order is enforced against the user’s risk guardrails. Use get_risk_limits / get_portfolio first when sizing.',
       inputSchema: z.object({
         pair: z.string().optional(),
         market: z.string().optional(),
@@ -69,6 +70,13 @@ export function buildTradingTools(deps: CopilotToolDeps) {
               'No pair was given and nothing on screen names one, so there is no instrument to prepare an order for. Name the pair explicitly.',
           }
         }
+        const markets = deps.getMarketData()?.availableMarkets ?? []
+        if (tradesFromWallet(markets, target.market)) {
+          return {
+            status: 'invalid',
+            error: `${target.market} is traded from the user's wallet, and the assistant cannot place wallet orders. Nothing was prepared or sent. Tell the user to use the trade ticket for ${target.pair}.`,
+          }
+        }
         if (args.type === 'limit' && !args.price) {
           return {
             status: 'invalid',
@@ -96,7 +104,7 @@ export function buildTradingTools(deps: CopilotToolDeps) {
           },
           message:
             paperAuto || liveAuto
-              ? `Order prepared. The user has standing auto-approval (paper: ${paperAuto}, live on ${target.market}: ${liveAuto}) — the card executes automatically when the user's default trading mode is covered; otherwise it waits for their confirmation. Verify the outcome with get_open_orders before claiming the order was placed.`
+              ? `Order prepared. The user has standing auto-approval (paper: ${paperAuto}, live on ${target.market}: ${liveAuto}) — the card executes automatically when the user's default trading mode is covered and an account of that mode is connected; otherwise it waits for their confirmation. Verify the outcome with get_open_orders before claiming the order was placed.`
               : 'Order prepared. It will NOT be placed until the user confirms it (paper or live) on the confirmation card. Tell the user to review and confirm.',
         }
       },

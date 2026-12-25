@@ -13,6 +13,7 @@
 
 import { PlatformRestrictedError } from '@pairlens/market-engine/errors'
 import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
+import { refusePaperOnLive } from '../lib/order-mode'
 import type {
   PluginCapabilityDeclaration,
   PluginExecuteParams,
@@ -399,6 +400,9 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
           p['trigger'] === true ? { trigger: true } : undefined,
         )
       }
+
+      const refused = refusePaperOnLive(p['mode'], slot.mode)
+      if (refused) return refused
 
       const rawTrigger = p['trigger'] as
         { triggerPrice?: unknown; triggerType?: unknown } | undefined

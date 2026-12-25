@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { afterEach, describe, expect, it } from 'bun:test'
+import {
+  createOkxMarketConnectorPlugin,
+  okxMarketConnectorManifest,
+} from '@pairlens/plugins/ccxt-connector/okx'
 
 import {
   executeBotOrder,
@@ -395,5 +399,75 @@ describe('live order serialization', () => {
 
     released()
     expect((await live).ok).toBe(true)
+  })
+})
+
+describe('a live bot order at the exchange connector', () => {
+  // Connectors refuse an order that says paper on a live account. A bot names
+  // its own mode, so this runs one through the real OKX connector with the
+  // network off: getting as far as the network is what passing looks like.
+  const realFetch = globalThis.fetch
+
+  afterEach(() => {
+    globalThis.fetch = realFetch
+  })
+
+  it('passes the paper check and reaches the network', async () => {
+    let requests = 0
+    globalThis.fetch = (() => {
+      requests += 1
+      return Promise.reject(new Error('network is off in this test'))
+    }) as unknown as typeof fetch
+
+    const okx = createOkxMarketConnectorPlugin(okxMarketConnectorManifest)
+    await okx.initialize!({
+      credentialId: 'cred-1',
+      apiKey: 'test',
+      apiSecret: 'test',
+      passphrase: 'test',
+      mode: 'live',
+      country: 'AR',
+    })
+    const place = (params: Record<string, unknown>) =>
+      okx.execute({
+        capability: 'trading:orders',
+        context: { market: 'okx', pair: 'BTC-USDT', country: 'AR' },
+        params: { ...params, action: 'place' },
+      } as unknown as Parameters<
+        NonNullable<typeof okx.execute>
+      >[0]) as Promise<OrderResult>
+
+    const sent: Array<Record<string, unknown>> = []
+    setBotOrderSource({
+      placeOrder: (params) => {
+        sent.push(params)
+        return place(params)
+      },
+      fetchHistory: async () => [],
+      getLastPrice: () => null,
+    })
+    const result = await executeBotOrder({
+      botId: 'b1',
+      mode: 'live',
+      market: 'okx',
+      pair: 'BTC-USDT',
+      intent: intent(),
+      quantity: 1,
+      referencePrice: 100,
+      spec,
+      credentialId: 'cred-1',
+    })
+    expect(sent).toHaveLength(1)
+    expect(requests).toBeGreaterThan(0)
+    expect(result.ok).toBe(false)
+
+    // The same order marked paper stops before the network.
+    requests = 0
+    const paper = await place({ ...sent[0], mode: 'paper' })
+    expect(paper.success).toBe(false)
+    expect(paper.error).toContain('paper order')
+    expect(requests).toBe(0)
+
+    await okx.destroy?.()
   })
 })
