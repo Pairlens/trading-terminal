@@ -430,7 +430,18 @@
       "personaDescription": "How much the assistant explains when it answers. Changing it applies to your next message.",
       "sampleMentor": "The price is far above its 50 bar average, and a stretched price often comes back to it. So wait for a dip near 46,700 instead of buying the top.",
       "sampleBalanced": "Stretched above the 50 bar average. A dip to 46,700 is a better entry.",
-      "sampleTechnical": "Close 47,407. EMA 50 at 46,750. Entry 46,700, stop 46,200."
+      "sampleTechnical": "Close 47,407. EMA 50 at 46,750. Entry 46,700, stop 46,200.",
+      "notes": {
+        "title": "What it should know about you",
+        "description": "The assistant reads both notes with every question you ask.",
+        "trade": "How I trade",
+        "tradeExample": "BTC and ETH perps, mostly on the 4h chart. I risk 1% per trade and close everything before the weekend.",
+        "answer": "How to answer me",
+        "answerExample": "Short. Levels first, then the reason. I know what an RSI is.",
+        "keptDevice": "The notes are kept on this device.",
+        "keptSynced": "The notes are kept on this device and in your Pairlens account, because you sync the assistant.",
+        "goes": "They go to the AI you connected, along with your questions. A note never changes your limits and never approves an order."
+      }
     },
     "privacy": {
       "title": "Usage analytics",
@@ -512,9 +523,9 @@
           "description": "Which plugins you have enabled, their settings and the source you put first for each job. API keys are never included, and neither are AI provider keys: they stay on each device, so a new device asks for them again. The rest of the order stays on this device."
         },
         "assistant": {
-          "title": "Assistant conversations",
-          "description": "Your chat threads with the assistant, and everything in them.",
-          "caveat": "Off by default. While this is off, conversations are kept on this device and nothing is uploaded."
+          "title": "Assistant",
+          "description": "Your conversations with the assistant, everything in them, and your notes about how you trade.",
+          "caveat": "Off by default. While this is off, conversations and notes are kept on this device and nothing is uploaded."
         },
         "trades": {
           "title": "Trade journal",
@@ -1363,7 +1374,7 @@
       "older": "Older",
       "synced": "Synced to your account",
       "syncTitle": "Sync conversations?",
-      "syncDescription": "Keep them on this device, or carry them to your other devices through your account.",
+      "syncDescription": "Keep them and your notes on this device, or carry both to your other devices through your account.",
       "syncEnable": "Turn on sync",
       "syncDecline": "Not now",
       "syncChangeLater": "Change this any time in Settings, under Cloud Sync.",
@@ -1387,7 +1398,11 @@
       "instrument": "{{name}} on {{venue}}",
       "terminal": "the terminal"
     },
-    "quickPlan": "Plan a long on {{symbol}} with a stop"
+    "quickPlan": "Plan a long on {{symbol}} with a stop",
+    "notes": {
+      "add": "Tell it how you trade",
+      "edit": "What it knows about you"
+    }
   },
   "copilot": {
     "placeholder": "Ask your lens...",

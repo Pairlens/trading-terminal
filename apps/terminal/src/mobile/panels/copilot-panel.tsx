@@ -55,6 +55,7 @@ import { memo, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 
+import { useMobileActions } from '../mobile-focus-context'
 import { PRESS } from '../primitives/press'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
@@ -87,6 +88,7 @@ export default memo(function MobileAssistantPanel() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const [mode, setMode] = useState<AssistantConversationMode>('blank')
   const switcher = useAiSwitcher()
+  const { pushOverlay } = useMobileActions()
   const create = useAssistantConversationsStore((state) => state.create)
   const conversationCount = useAssistantConversationsStore(
     (state) => state.conversations.length,
@@ -119,6 +121,7 @@ export default memo(function MobileAssistantPanel() {
         onModeChange={setMode}
         surface="mobile"
         switcher={switcher}
+        onOpenNotes={() => pushOverlay({ kind: 'settings', section: 'ai' })}
       />
 
       {/* Over the panel, not beside it, and not a sheet: it is another page of

@@ -430,7 +430,18 @@
       "personaDescription": "Asistanın yanıt verirken ne kadar açıkladığı. Değişiklik bir sonraki mesajından itibaren geçerli olur.",
       "sampleMentor": "Fiyat 50 mumluk ortalamasının çok üzerinde ve bu kadar gerilen fiyat çoğu zaman ortalamaya döner. Tepeden almak yerine 46.700 civarına bir düşüş bekle.",
       "sampleBalanced": "50 mumluk ortalamanın üzerinde gerilmiş. 46.700’e bir düşüş daha iyi bir giriş.",
-      "sampleTechnical": "Kapanış 47.407. EMA 50 46.750’de. Giriş 46.700, stop 46.200."
+      "sampleTechnical": "Kapanış 47.407. EMA 50 46.750’de. Giriş 46.700, stop 46.200.",
+      "notes": {
+        "title": "Senin hakkında bilmesi gerekenler",
+        "description": "Asistan her sorunda iki notu da okur.",
+        "trade": "Nasıl işlem yapıyorum",
+        "tradeExample": "BTC ve ETH perpetual, çoğunlukla 4s grafikte. İşlem başına %1 risk alırım ve hafta sonundan önce her şeyi kapatırım.",
+        "answer": "Bana nasıl yanıt vermeli",
+        "answerExample": "Kısa. Önce seviyeler, sonra nedeni. RSI’ın ne olduğunu biliyorum.",
+        "keptDevice": "Bu cihazda saklanır.",
+        "keptSynced": "Asistanı eşitlediğin için bu cihazda ve Pairlens hesabında saklanır.",
+        "goes": "Sorularınla birlikte bağladığın yapay zekâya gider. Bir not limitlerini asla değiştirmez, hiçbir emri onaylamaz."
+      }
     },
     "privacy": {
       "title": "Kullanım analitiği",
@@ -512,9 +523,9 @@
           "description": "Hangi eklentileri açtığın, ayarları ve her iş için ilk sıraya koyduğun kaynak. API anahtarları asla dahil edilmez, yapay zekâ sağlayıcılarınınkiler de: her cihazda kalırlar, bu yüzden yeni bir cihaz onları tekrar ister. Sıralamanın geri kalanı bu cihazda kalır."
         },
         "assistant": {
-          "title": "Asistan sohbetleri",
-          "description": "Asistanla sohbet başlıklarınız ve içindeki her şey.",
-          "caveat": "Varsayılan olarak kapalı. Kapalıyken sohbetler bu cihazda kalır ve hiçbir şey yüklenmez."
+          "title": "Asistan",
+          "description": "Asistanla sohbetlerin, içlerindeki her şey ve nasıl işlem yaptığına dair notların.",
+          "caveat": "Varsayılan olarak kapalı. Kapalıyken sohbetler ve notlar bu cihazda kalır ve hiçbir şey yüklenmez."
         },
         "trades": {
           "title": "İşlem günlüğü",
@@ -1363,7 +1374,7 @@
       "older": "Daha eski",
       "synced": "Hesabınızla eşitlendi",
       "syncTitle": "Sohbetler eşitlensin mi?",
-      "syncDescription": "Bu cihazda tutun ya da hesabınız üzerinden diğer cihazlarınıza taşıyın.",
+      "syncDescription": "Notlarınla birlikte bu cihazda tut ya da hepsini hesabın üzerinden diğer cihazlarına taşı.",
       "syncEnable": "Eşitlemeyi aç",
       "syncDecline": "Şimdi değil",
       "syncChangeLater": "Ayarlar içindeki Bulut Eşitleme bölümünden istediğiniz zaman değiştirin.",
@@ -1387,7 +1398,11 @@
       "instrument": "{{venue}} üzerinde {{name}}",
       "terminal": "terminal"
     },
-    "quickPlan": "{{symbol}} için stoplu bir long planla"
+    "quickPlan": "{{symbol}} için stoplu bir long planla",
+    "notes": {
+      "add": "Nasıl işlem yaptığını anlat",
+      "edit": "Senin hakkında bildikleri"
+    }
   },
   "copilot": {
     "placeholder": "Merceğine sor...",

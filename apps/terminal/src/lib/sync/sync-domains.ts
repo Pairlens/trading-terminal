@@ -9,6 +9,8 @@
  * catalog, so there is exactly one place that decides what "Chart setup" means.
  */
 
+import { TRADER_NOTES_KEY } from '@/lib/ai/trader-notes'
+
 // Tier 1 keys (flat preferences stored in user_configs.preferences JSONB)
 export const TIER1_KEYS: ReadonlySet<string> = new Set([
   'plugin-registry-settings',
@@ -26,6 +28,10 @@ export const TIER1_KEYS: ReadonlySet<string> = new Set([
   'terminal.drawingFavorites',
   'terminal.orderbookMetric',
   'copilot.persona',
+  // What the user told the assistant about themselves (lib/ai/trader-notes.ts).
+  // Carried with the preferences, but owned by the assistant domain, so it
+  // stays on this device until that switch is turned on.
+  TRADER_NOTES_KEY,
   'pair-picker.assetClass',
   'pair-picker.category',
   // How each memecoin column is sorted and what it filters out. A handful of
@@ -269,7 +275,9 @@ export function domainForSyncKey(key: string): SyncDomainId | null {
   // The single aggregate key the conversation store publishes. The
   // per-thread keys (`assistant.thread.<id>`) deliberately route nowhere:
   // they are pushed as part of this one bulk payload, never one PUT each.
-  if (key === ASSISTANT_CONVERSATIONS_KEY) return 'assistant'
+  if (key === ASSISTANT_CONVERSATIONS_KEY || key === TRADER_NOTES_KEY) {
+    return 'assistant'
+  }
   if (TIER1_KEYS.has(key) || key.startsWith('pair-picker.assetClass.')) {
     return 'preferences'
   }

@@ -430,7 +430,18 @@
       "personaDescription": "Wie viel der Assistent erklärt, wenn er antwortet. Die Änderung gilt ab deiner nächsten Nachricht.",
       "sampleMentor": "Der Kurs liegt weit über seinem 50-Kerzen-Schnitt, und so ein überdehnter Kurs kommt oft dorthin zurück. Warte also lieber auf einen Rücksetzer bei 46.700, statt oben zu kaufen.",
       "sampleBalanced": "Überdehnt über dem 50-Kerzen-Schnitt. Ein Rücksetzer auf 46.700 ist der bessere Einstieg.",
-      "sampleTechnical": "Schluss 47.407. EMA 50 bei 46.750. Einstieg 46.700, Stop 46.200."
+      "sampleTechnical": "Schluss 47.407. EMA 50 bei 46.750. Einstieg 46.700, Stop 46.200.",
+      "notes": {
+        "title": "Was er über dich wissen soll",
+        "description": "Der Assistent liest beide Notizen bei jeder deiner Fragen mit.",
+        "trade": "Wie ich trade",
+        "tradeExample": "BTC- und ETH-Perps, meist im 4h-Chart. Ich riskiere 1 % pro Trade und schließe vor dem Wochenende alles.",
+        "answer": "Wie du mir antworten sollst",
+        "answerExample": "Kurz. Erst die Level, dann der Grund. Was ein RSI ist, weiß ich.",
+        "keptDevice": "Sie bleiben auf diesem Gerät.",
+        "keptSynced": "Sie liegen auf diesem Gerät und in deinem Pairlens-Konto, weil du den Assistenten synchronisierst.",
+        "goes": "Sie gehen zusammen mit deinen Fragen an die KI, die du verbunden hast. Eine Notiz ändert nie deine Limits und gibt nie eine Order frei."
+      }
     },
     "privacy": {
       "title": "Nutzungsanalyse",
@@ -512,9 +523,9 @@
           "description": "Welche Plugins du aktiviert hast, ihre Einstellungen und welche Quelle du für welche Aufgabe an erste Stelle gesetzt hast. API-Schlüssel sind nie dabei, auch nicht die deiner KI-Anbieter: Sie bleiben auf jedem Gerät, ein neues Gerät fragt also erneut danach. Der Rest der Reihenfolge bleibt auf diesem Gerät."
         },
         "assistant": {
-          "title": "Assistent-Unterhaltungen",
-          "description": "Deine Chat-Verläufe mit dem Assistenten und alles darin.",
-          "caveat": "Standardmäßig aus. Solange das aus ist, bleiben Unterhaltungen auf diesem Gerät und nichts wird hochgeladen."
+          "title": "Assistent",
+          "description": "Deine Unterhaltungen mit dem Assistenten, alles darin und deine Notizen dazu, wie du tradest.",
+          "caveat": "Standardmäßig aus. Solange das aus ist, bleiben Unterhaltungen und Notizen auf diesem Gerät und nichts wird hochgeladen."
         },
         "trades": {
           "title": "Trade-Journal",
@@ -1363,7 +1374,7 @@
       "older": "Älter",
       "synced": "Mit deinem Konto synchronisiert",
       "syncTitle": "Unterhaltungen synchronisieren?",
-      "syncDescription": "Behalte sie auf diesem Gerät oder nimm sie über dein Konto auf deine anderen Geräte mit.",
+      "syncDescription": "Behalte sie samt deinen Notizen auf diesem Gerät oder nimm beides über dein Konto auf deine anderen Geräte mit.",
       "syncEnable": "Sync aktivieren",
       "syncDecline": "Jetzt nicht",
       "syncChangeLater": "Jederzeit in den Einstellungen unter Cloud-Sync änderbar.",
@@ -1387,7 +1398,11 @@
       "instrument": "{{name}} auf {{venue}}",
       "terminal": "das Terminal"
     },
-    "quickPlan": "Long auf {{symbol}} mit Stop planen"
+    "quickPlan": "Long auf {{symbol}} mit Stop planen",
+    "notes": {
+      "add": "Sag ihm, wie du tradest",
+      "edit": "Was er über dich weiß"
+    }
   },
   "copilot": {
     "placeholder": "Frag deine Lens...",

@@ -430,7 +430,18 @@
       "personaDescription": "Trợ lý giải thích nhiều đến đâu khi trả lời. Thay đổi sẽ áp dụng từ tin nhắn tiếp theo của bạn.",
       "sampleMentor": "Giá đang cao hơn nhiều so với trung bình 50 nến, và giá căng như vậy thường quay về đó. Vì thế hãy chờ nhịp giảm quanh 46.700 thay vì mua ở đỉnh.",
       "sampleBalanced": "Căng trên trung bình 50 nến. Nhịp giảm về 46.700 là điểm vào tốt hơn.",
-      "sampleTechnical": "Đóng cửa 47.407. EMA 50 ở 46.750. Vào 46.700, cắt lỗ 46.200."
+      "sampleTechnical": "Đóng cửa 47.407. EMA 50 ở 46.750. Vào 46.700, cắt lỗ 46.200.",
+      "notes": {
+        "title": "Điều trợ lý nên biết về bạn",
+        "description": "Trợ lý đọc cả hai ghi chú mỗi khi bạn đặt câu hỏi.",
+        "trade": "Cách tôi giao dịch",
+        "tradeExample": "Perp BTC và ETH, chủ yếu trên khung 4h. Tôi chịu rủi ro 1% mỗi lệnh và đóng hết trước cuối tuần.",
+        "answer": "Cách trả lời tôi",
+        "answerExample": "Ngắn gọn. Nêu mức giá trước, rồi đến lý do. Tôi biết RSI là gì.",
+        "keptDevice": "Được giữ trên thiết bị này.",
+        "keptSynced": "Được giữ trên thiết bị này và trong tài khoản Pairlens của bạn, vì bạn đang đồng bộ trợ lý.",
+        "goes": "Chúng được gửi tới AI bạn đã kết nối, cùng với câu hỏi của bạn. Ghi chú không bao giờ thay đổi giới hạn của bạn và không bao giờ duyệt lệnh."
+      }
     },
     "privacy": {
       "title": "Phân tích sử dụng",
@@ -512,9 +523,9 @@
           "description": "Những plugin bạn đã bật, cài đặt của chúng và nguồn bạn đặt đầu tiên cho mỗi việc. API key không bao giờ được đưa vào, khóa của nhà cung cấp AI cũng vậy: chúng ở lại trên từng thiết bị, nên thiết bị mới sẽ hỏi lại. Phần thứ tự còn lại nằm trên thiết bị này."
         },
         "assistant": {
-          "title": "Cuộc trò chuyện với trợ lý",
-          "description": "Các luồng trò chuyện của bạn với trợ lý và mọi thứ trong đó.",
-          "caveat": "Mặc định tắt. Khi còn tắt, các cuộc trò chuyện được giữ trên thiết bị này và không có gì được tải lên."
+          "title": "Trợ lý",
+          "description": "Các cuộc trò chuyện của bạn với trợ lý, mọi thứ trong đó và ghi chú về cách bạn giao dịch.",
+          "caveat": "Mặc định tắt. Khi còn tắt, các cuộc trò chuyện và ghi chú được giữ trên thiết bị này và không có gì được tải lên."
         },
         "trades": {
           "title": "Nhật ký giao dịch",
@@ -1363,7 +1374,7 @@
       "older": "Cũ hơn",
       "synced": "Đã đồng bộ với tài khoản của bạn",
       "syncTitle": "Đồng bộ các cuộc trò chuyện?",
-      "syncDescription": "Giữ trên thiết bị này, hoặc mang sang các thiết bị khác qua tài khoản của bạn.",
+      "syncDescription": "Giữ chúng cùng ghi chú trên thiết bị này, hoặc mang cả hai sang các thiết bị khác qua tài khoản của bạn.",
       "syncEnable": "Bật đồng bộ",
       "syncDecline": "Để sau",
       "syncChangeLater": "Đổi bất cứ lúc nào trong Cài đặt, mục Đồng bộ đám mây.",
@@ -1387,7 +1398,11 @@
       "instrument": "{{name}} trên {{venue}}",
       "terminal": "terminal"
     },
-    "quickPlan": "Lên kế hoạch long {{symbol}} kèm cắt lỗ"
+    "quickPlan": "Lên kế hoạch long {{symbol}} kèm cắt lỗ",
+    "notes": {
+      "add": "Kể cho trợ lý cách bạn giao dịch",
+      "edit": "Điều trợ lý biết về bạn"
+    }
   },
   "copilot": {
     "placeholder": "Hỏi lens của bạn...",

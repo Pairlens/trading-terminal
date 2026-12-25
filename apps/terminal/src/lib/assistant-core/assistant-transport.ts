@@ -54,6 +54,7 @@ import type {
   UIMessage,
   UIMessageChunk,
 } from 'ai'
+import type { TraderNotes } from '@/lib/ai/trader-notes'
 import { track } from '@/lib/analytics-events'
 import {
   NO_AI_PROVIDER_MESSAGE,
@@ -81,6 +82,8 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       /** Read at send time so the tools see the terminal as it is now. */
       getDeps: () => AssistantDeps
       getPersona: () => AssistantPersona
+      /** What the user told the assistant about themselves. */
+      getNotes: () => TraderNotes
     },
   ) {}
 
@@ -166,7 +169,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       model: onlyDescribing(model as LanguageModel, prefix.sets),
       // One word for every provider; each plugin says it its own way.
       reasoning: ai.effort ?? undefined,
-      instructions: buildAssistantSystemPrompt(persona),
+      instructions: buildAssistantSystemPrompt(persona, this.opts.getNotes()),
       messages: await convertToModelMessages(prefix.apply(messages), { tools }),
       tools,
       // Re-read per step: a navigation in step 2 should put the chart

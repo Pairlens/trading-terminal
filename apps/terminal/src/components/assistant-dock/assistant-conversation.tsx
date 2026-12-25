@@ -29,7 +29,14 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { Chat, useChat } from '@ai-sdk/react'
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai'
-import { ArrowDown, ArrowUpRight, Gauge, Plug, RefreshCw } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Gauge,
+  Plug,
+  RefreshCw,
+  UserRound,
+} from 'lucide-react'
 
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
@@ -109,6 +116,8 @@ import {
 } from '@/components/assistant/assistant-question-card'
 
 import { AssistantTransport } from '@/lib/assistant-core/assistant-transport'
+import { storedTraderNotes } from '@/lib/ai/trader-notes'
+import { useTraderNotes } from '@/hooks/use-trader-notes'
 import { useAssistantDeps } from '@/lib/assistant-core/assistant-provider'
 import {
   useInstrumentInView,
@@ -166,6 +175,8 @@ export type AssistantConversationProps = {
   switcher?: AiSwitcher
   /** Which shell mounted this. */
   surface?: Extract<AiConnectSurface, 'dock' | 'mobile'>
+  /** Opens Settings at the notes about the user; each shell has its own way. */
+  onOpenNotes?: () => void
 }
 
 /**
@@ -244,6 +255,7 @@ function AssistantConversationInner({
   onModeChange,
   switcher,
   surface = 'dock',
+  onOpenNotes,
   conversationId,
 }: AssistantConversationProps & { conversationId: string }) {
   const { t } = useTranslation()
@@ -309,6 +321,7 @@ function AssistantConversationInner({
       new AssistantTransport({
         getDeps: () => depsRef.current,
         getPersona: () => personaRef.current,
+        getNotes: storedTraderNotes,
       }),
     [],
   )
@@ -973,6 +986,7 @@ function AssistantConversationInner({
             onRegenerate={status === 'ready' ? handleRegenerate : undefined}
             aiConnected={aiConnected}
             surface={surface}
+            onOpenNotes={onOpenNotes}
           />
           {error ? (
             <div className="assistant-gutter shrink-0 pb-2">
@@ -1091,6 +1105,24 @@ function AssistantConversationInner({
 
 // ── Message list ─────────────────────────────────────────────────────
 
+/** The way to the notes about the user, under what they could ask. */
+function AboutYou({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation()
+  const [notes] = useTraderNotes()
+  const known = notes.trade.trim() !== '' || notes.answer.trim() !== ''
+  return (
+    <button
+      className="assistant-about-you"
+      data-rise
+      onClick={onOpen}
+      type="button"
+    >
+      <UserRound className="size-4 shrink-0" />
+      {known ? t('assistantDock.notes.edit') : t('assistantDock.notes.add')}
+    </button>
+  )
+}
+
 function AssistantMessageList({
   messages,
   newVoices,
@@ -1104,6 +1136,7 @@ function AssistantMessageList({
   onRegenerate,
   aiConnected,
   surface,
+  onOpenNotes,
 }: {
   messages: Array<UIMessage>
   /** Questions that somebody else than before answers, by message id. */
@@ -1122,6 +1155,7 @@ function AssistantMessageList({
   /** False while no provider resolves: the list then carries the connect card. */
   aiConnected: boolean
   surface: Extract<AiConnectSurface, 'dock' | 'mobile'>
+  onOpenNotes?: () => void
 }) {
   const { t } = useTranslation()
   const isStreaming = status === 'streaming' || status === 'submitted'
@@ -1185,6 +1219,7 @@ function AssistantMessageList({
               <ArrowUpRight className="size-4 shrink-0" />
             </button>
           ))}
+          {onOpenNotes ? <AboutYou onOpen={onOpenNotes} /> : null}
         </div>
       </div>
     )

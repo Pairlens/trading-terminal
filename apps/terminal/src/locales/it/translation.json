@@ -430,7 +430,18 @@
       "personaDescription": "Quanto l’assistente spiega quando risponde. La modifica vale dal tuo prossimo messaggio.",
       "sampleMentor": "Il prezzo è molto sopra la sua media a 50 candele, e un prezzo così tirato spesso ci ritorna. Meglio aspettare un calo intorno a 46.700 invece di comprare sul massimo.",
       "sampleBalanced": "Tirato sopra la media a 50 candele. Un calo a 46.700 è un ingresso migliore.",
-      "sampleTechnical": "Chiusura 47.407. EMA 50 a 46.750. Ingresso 46.700, stop 46.200."
+      "sampleTechnical": "Chiusura 47.407. EMA 50 a 46.750. Ingresso 46.700, stop 46.200.",
+      "notes": {
+        "title": "Cosa deve sapere di te",
+        "description": "L’assistente legge entrambe le note a ogni tua domanda.",
+        "trade": "Come faccio trading",
+        "tradeExample": "Perpetual su BTC ed ETH, quasi sempre sul grafico a 4h. Rischio l’1% per operazione e chiudo tutto prima del weekend.",
+        "answer": "Come rispondermi",
+        "answerExample": "In breve. Prima i livelli, poi il motivo. So cos’è un RSI.",
+        "keptDevice": "Restano su questo dispositivo.",
+        "keptSynced": "Restano su questo dispositivo e nel tuo account Pairlens, perché sincronizzi l’assistente.",
+        "goes": "Vanno all’IA che hai collegato, insieme alle tue domande. Una nota non cambia mai i tuoi limiti e non approva mai un ordine."
+      }
     },
     "privacy": {
       "title": "Analisi di utilizzo",
@@ -512,9 +523,9 @@
           "description": "Quali plugin hai attivato, le loro impostazioni e la fonte che hai messo per prima per ogni compito. Le chiavi API non sono mai incluse, e nemmeno quelle dei provider IA: restano su ogni dispositivo, quindi uno nuovo te le chiederà di nuovo. Il resto dell’ordine resta su questo dispositivo."
         },
         "assistant": {
-          "title": "Conversazioni dell’assistente",
-          "description": "I tuoi thread di chat con l’assistente e tutto quello che contengono.",
-          "caveat": "Disattivato di default. Finché lo è, le conversazioni restano su questo dispositivo e non viene caricato nulla."
+          "title": "Assistente",
+          "description": "Le tue conversazioni con l’assistente, tutto quello che contengono e le tue note su come fai trading.",
+          "caveat": "Disattivato di default. Finché lo è, le conversazioni e le note restano su questo dispositivo e non viene caricato nulla."
         },
         "trades": {
           "title": "Diario delle operazioni",
@@ -1363,7 +1374,7 @@
       "older": "Meno recenti",
       "synced": "Sincronizzate con il tuo account",
       "syncTitle": "Sincronizzare le conversazioni?",
-      "syncDescription": "Tienile su questo dispositivo, oppure portale sugli altri tramite il tuo account.",
+      "syncDescription": "Tienile su questo dispositivo insieme alle tue note, oppure porta tutto sugli altri tramite il tuo account.",
       "syncEnable": "Sincronizza",
       "syncDecline": "Non ora",
       "syncChangeLater": "Modificabile quando vuoi in Impostazioni, sezione Sincronizzazione cloud.",
@@ -1387,7 +1398,11 @@
       "instrument": "{{name}} su {{venue}}",
       "terminal": "il terminale"
     },
-    "quickPlan": "Pianifica un long su {{symbol}} con stop"
+    "quickPlan": "Pianifica un long su {{symbol}} con stop",
+    "notes": {
+      "add": "Raccontagli come fai trading",
+      "edit": "Cosa sa di te"
+    }
   },
   "copilot": {
     "placeholder": "Chiedi alla tua lente...",

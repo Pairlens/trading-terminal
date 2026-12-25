@@ -15,6 +15,7 @@ import {
   SettingsTitle,
   THREE_UP,
 } from './settings-kit'
+import { TraderNotesBlock } from './trader-notes-block'
 import type { AssistantPlacement } from '@/lib/assistant-core/placement'
 import type { Persona } from '@/components/copilot/persona-menu'
 import { AiSettingsCard } from '@/components/ai/ai-settings-card'
@@ -78,6 +79,8 @@ export function AiSection() {
       <AiSettingsCard />
 
       {hostedAiEnabled() ? null : <LegacyPlanCard />}
+
+      <TraderNotesBlock />
 
       <SettingsBlock
         title={t('settings.ai.persona')}

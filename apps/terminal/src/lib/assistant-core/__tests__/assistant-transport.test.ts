@@ -119,6 +119,7 @@ function pretend(scripts: Array<Script>) {
   }
   const registry = new AssistantSurfaceRegistry()
   const screen = { summary: 'BTC-USDT at 67,000.', page: 'discovery' }
+  const notes = { trade: '', answer: '' }
   registry.register({
     id: 'route',
     getContext: () => ({
@@ -128,6 +129,7 @@ function pretend(scripts: Array<Script>) {
   })
   const transport = new AssistantTransport({
     getPersona: () => 'balanced',
+    getNotes: () => notes,
     getDeps: () => ({
       pluginManager: {
         getActivePlugins: () => [plugin],
@@ -160,6 +162,7 @@ function pretend(scripts: Array<Script>) {
   return {
     sent,
     screen,
+    notes,
     ask: (text: string) => {
       messages = [
         ...messages,
@@ -219,6 +222,15 @@ describe('a conversation begins the same way every time', () => {
     expect(chat.lines(1).join()).toContain('68,000')
     expect(chat.lines(1).join()).not.toContain('67,000')
   })
+})
+
+test('the notes about the user go along, as they are when the question is asked', async () => {
+  const chat = pretend([say('Hi.'), say('Hi again.')])
+  await chat.ask('Hello')
+  chat.notes.trade = 'Only BTC, on the 4h.'
+  await chat.ask('Hello again')
+  expect(chat.lines(0)[0]).not.toContain('Only BTC')
+  expect(chat.lines(1)[0]).toContain('Only BTC, on the 4h.')
 })
 
 describe('tools that arrive when a job needs them', () => {

@@ -56,6 +56,9 @@ import {
   useAssistantStore,
 } from '@/stores/assistant-store'
 import { useAssistantConversationsStore } from '@/stores/assistant-conversations-store'
+import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
+
+const openNotes = () => useSettingsDialogStore.getState().open('ai')
 
 export function AssistantDock() {
   const { t } = useTranslation()
@@ -201,6 +204,7 @@ export function AssistantDock() {
               switcher={switcher}
               onStatusChange={handleStatusChange}
               onModeChange={setMode}
+              onOpenNotes={openNotes}
             />
           </AssistantChatWindow>
         </div>

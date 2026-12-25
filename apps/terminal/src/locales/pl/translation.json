@@ -432,7 +432,18 @@
       "personaDescription": "Jak dużo asystent tłumaczy w odpowiedziach. Zmiana obowiązuje od następnej wiadomości.",
       "sampleMentor": "Cena jest daleko powyżej średniej z 50 świec, a tak naciągnięta cena często do niej wraca. Lepiej poczekać na spadek w okolice 46 700, niż kupować na szczycie.",
       "sampleBalanced": "Naciągnięta ponad średnią z 50 świec. Spadek do 46 700 to lepsze wejście.",
-      "sampleTechnical": "Zamknięcie 47 407. EMA 50 na 46 750. Wejście 46 700, stop 46 200."
+      "sampleTechnical": "Zamknięcie 47 407. EMA 50 na 46 750. Wejście 46 700, stop 46 200.",
+      "notes": {
+        "title": "Co powinien o tobie wiedzieć",
+        "description": "Asystent czyta obie notatki przy każdym twoim pytaniu.",
+        "trade": "Jak handluję",
+        "tradeExample": "Perpy na BTC i ETH, zwykle na wykresie 4h. Ryzykuję 1% na transakcję i zamykam wszystko przed weekendem.",
+        "answer": "Jak mi odpowiadać",
+        "answerExample": "Krótko. Najpierw poziomy, potem powód. Wiem, czym jest RSI.",
+        "keptDevice": "Zostają na tym urządzeniu.",
+        "keptSynced": "Są na tym urządzeniu i na twoim koncie Pairlens, bo synchronizujesz asystenta.",
+        "goes": "Trafiają do połączonej AI razem z twoimi pytaniami. Notatka nigdy nie zmienia limitów i nigdy nie zatwierdza zlecenia."
+      }
     },
     "privacy": {
       "title": "Analityka użytkowania",
@@ -514,9 +525,9 @@
           "description": "Które wtyczki masz włączone, ich ustawienia i źródło ustawione jako pierwsze dla każdego zadania. Kluczy API nigdy tu nie ma, kluczy dostawców AI też nie: zostają na każdym urządzeniu, więc nowe urządzenie poprosi o nie ponownie. Reszta kolejności zostaje na tym urządzeniu."
         },
         "assistant": {
-          "title": "Rozmowy z asystentem",
-          "description": "Twoje wątki rozmów z asystentem i wszystko, co w nich jest.",
-          "caveat": "Domyślnie wyłączone. Dopóki jest wyłączone, rozmowy zostają na tym urządzeniu i nic nie jest wysyłane."
+          "title": "Asystent",
+          "description": "Twoje rozmowy z asystentem, wszystko, co w nich jest, i notatki o tym, jak handlujesz.",
+          "caveat": "Domyślnie wyłączone. Dopóki jest wyłączone, rozmowy i notatki zostają na tym urządzeniu i nic nie jest wysyłane."
         },
         "trades": {
           "title": "Dziennik transakcji",
@@ -1377,7 +1388,7 @@
       "older": "Starsze",
       "synced": "Zsynchronizowane z kontem",
       "syncTitle": "Synchronizować rozmowy?",
-      "syncDescription": "Zostaw je na tym urządzeniu albo zabierz na pozostałe przez swoje konto.",
+      "syncDescription": "Zostaw je na tym urządzeniu razem z notatkami albo zabierz wszystko na pozostałe przez swoje konto.",
       "syncEnable": "Synchronizuj",
       "syncDecline": "Nie teraz",
       "syncChangeLater": "Możesz to zmienić w Ustawieniach, w sekcji Synchronizacja w chmurze.",
@@ -1401,7 +1412,11 @@
       "instrument": "{{name}} na {{venue}}",
       "terminal": "terminal"
     },
-    "quickPlan": "Zaplanuj longa na {{symbol}} ze stopem"
+    "quickPlan": "Zaplanuj longa na {{symbol}} ze stopem",
+    "notes": {
+      "add": "Powiedz mu, jak handlujesz",
+      "edit": "Co o tobie wie"
+    }
   },
   "copilot": {
     "placeholder": "Zapytaj swój lens...",

@@ -279,6 +279,12 @@ export interface AnalyticsEvents {
   /** A message was typed during a run and queued rather than lost. Tells us
    * whether unlocking the composer mattered. */
   assistant_message_queued: Record<string, never>
+  /**
+   * Somebody changed what the assistant should know about them. Which of the
+   * two notes have anything in them, and never a word or a length: do people
+   * tell it how they trade, or only how to talk?
+   */
+  assistant_notes_changed: { trade: boolean; answer: boolean }
   /** The assistant took the user to a page. `with_target` is the question
    * this event exists for: pages now accept the id of the record to open,
    * and a run that keeps navigating without one is dropping people on a

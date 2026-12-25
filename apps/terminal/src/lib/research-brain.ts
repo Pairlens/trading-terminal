@@ -4,6 +4,7 @@ import { streamText } from 'ai'
 import { summarizeCandles } from './copilot/tool-deps'
 import { NO_AI_PROVIDER_MESSAGE } from './ai/messages'
 import { resolveAiChoice } from './ai/ai-choice'
+import { noteBlock } from './ai/trader-notes'
 import { resolveWebSearch } from './ai/web-search'
 import type { AiEffort } from '@pairlens/shared/ai-models'
 import type { AiChoice } from './ai/ai-choice'
@@ -75,10 +76,28 @@ function summarizeForPrompt(candles: Array<CopilotCandle>) {
   return summary
 }
 
+/**
+ * What the reader wrote about how they trade. It picks the timeframe and what
+ * the setup has to respect, never the verdict: a report that leans towards
+ * what somebody already does is worth nothing to them.
+ */
+function readerSection(howITrade: string): Array<string> {
+  const block = noteBlock('how_i_trade', howITrade)
+  if (!block) return []
+  return [
+    '',
+    '## Who reads it',
+    'What the reader told you about how they trade:',
+    block,
+    'Write for their timeframe, and make the Trade Setup fit their rules, or say which rule it breaks. The verdict comes from the evidence alone, and every rule above still holds.',
+  ]
+}
+
 export function buildResearchSystemPrompt(ctx: {
   market: string
   pair: string
   marketData: ResearchMarketData
+  howITrade?: string
 }): string {
   const { market, pair, marketData } = ctx
   const baseAsset = pair.split('-')[0] ?? pair
@@ -215,6 +234,7 @@ export function buildResearchSystemPrompt(ctx: {
     '- Dollar amounts ($67,432.50) and signed percentages (+2.34%).',
     '- No report title (UI renders it). Start with Executive Summary.',
     '- End with: *This report is for informational purposes only and does not constitute financial advice.*',
+    ...readerSection(ctx.howITrade ?? ''),
   ].join('\n')
 }
 
@@ -319,6 +339,8 @@ export type RunResearchOptions = {
   pluginManager: PluginManager
   /** Who writes it. Left out, whoever would answer a new conversation. */
   ai?: AiChoice
+  /** The user's own note about how they trade, from Settings. */
+  howITrade?: string
   abortSignal?: AbortSignal
   // Fires when the web-search phase resolves (possibly with zero sources)
   onSources?: (sources: Array<ResearchSource>) => void
@@ -328,7 +350,8 @@ export type RunResearchOptions = {
 export async function runResearch(
   opts: RunResearchOptions,
 ): Promise<{ report: string; sources: Array<ResearchSource> }> {
-  const { market, pair, marketData, pluginManager, abortSignal } = opts
+  const { market, pair, marketData, howITrade, pluginManager, abortSignal } =
+    opts
 
   const ai = opts.ai ?? resolveAiChoice(pluginManager)
   if (!ai) {
@@ -362,7 +385,12 @@ export async function runResearch(
   opts.onSources?.(sources)
 
   // Phase 2: stream the report from the resolved inference provider
-  const system = buildResearchSystemPrompt({ market, pair, marketData })
+  const system = buildResearchSystemPrompt({
+    market,
+    pair,
+    marketData,
+    howITrade,
+  })
   const prompt = buildResearchUserPrompt(
     market,
     pair,

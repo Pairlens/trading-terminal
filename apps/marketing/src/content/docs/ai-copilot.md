@@ -5,7 +5,7 @@ group: traders
 order: 4
 eyebrow: For traders
 updated: 26 DEC 2026
-readTime: 10 min read
+readTime: 11 min read
 ---
 
 Most "AI in a trading app" is a chatbot in a sidebar that cannot see anything you
@@ -152,7 +152,8 @@ you discover.
 
 With sync off, threads never leave the machine, and clearing your browser data
 deletes them for good. With sync on, your 25 most recent conversations travel
-between your signed-in devices whole.
+between your signed-in devices whole, and so do your
+[notes about how you trade](#tell-it-how-you-trade).
 
 The model sees your messages either way, because it has to answer them. Which
 model, and who runs it, is your choice. See [AI providers](/docs/ai-providers).
@@ -195,6 +196,32 @@ of it, from scratch, from a template, or from the board you are looking at. See
 
 Full list in the [assistant tool reference](/docs/copilot-tools).
 
+## Tell it how you trade
+
+Two short notes in your own words, under **Settings → Assistant**. The assistant
+reads both with every question, so you say it once instead of in every
+conversation. The empty chat has a shortcut to them.
+
+**How I trade.** Your markets, your timeframes, the rules you keep. "BTC and ETH
+perps on the 4h chart, 1% per trade, flat before the weekend" is enough for it to
+open the right chart, size a plan your way, and tell you when an idea breaks a
+rule of yours. It tells you in one sentence and then does what you asked: the
+rule is yours to break. Research reports read this note too, for the timeframe
+and the trade setup, never for the verdict.
+
+**How to answer me.** Length, order, tone, what to leave out. "Short. Levels
+first, then the reason."
+
+A note can hold 1,500 characters. Both are kept on your device, and go to the AI
+you connected along with your questions. They reach your Pairlens account only if
+you sync the assistant, which is [off until you turn it on](#where-they-are-stored).
+
+A note is a wish, not a setting. The code that checks an order never reads one,
+so nothing you write there can raise a limit, switch you to live trading or
+approve an order. Limits that must hold belong in **Settings → Risk management**.
+
+Leave out what an AI has no use for: account numbers, passwords, keys.
+
 ## Three personas
 
 Pick one in **Settings → Assistant**. Each shows how it would answer the same
@@ -208,7 +235,8 @@ are learning why a setup is a setup.
 **Technical.** Data and structure, terse. Key levels, percentages, one sentence
 per point. Best when you already know what you are looking at.
 
-The persona changes how it writes, not what it can do. All the tools and all the
+Your own note about how to answer you comes on top of the persona. The persona
+changes how it writes, not what it can do. All the tools and all the
 safety rules are identical in each.
 
 ## It can see what you are looking at

@@ -430,7 +430,18 @@
       "personaDescription": "Seberapa banyak asisten menjelaskan saat menjawab. Perubahan berlaku mulai pesan Anda berikutnya.",
       "sampleMentor": "Harga jauh di atas rata-rata 50 candle, dan harga yang sejauh itu sering kembali ke rata-ratanya. Jadi tunggu penurunan di sekitar 46.700, jangan beli di puncak.",
       "sampleBalanced": "Terlalu jauh di atas rata-rata 50 candle. Penurunan ke 46.700 adalah titik masuk yang lebih baik.",
-      "sampleTechnical": "Penutupan 47.407. EMA 50 di 46.750. Masuk 46.700, stop 46.200."
+      "sampleTechnical": "Penutupan 47.407. EMA 50 di 46.750. Masuk 46.700, stop 46.200.",
+      "notes": {
+        "title": "Yang perlu diketahuinya tentang Anda",
+        "description": "Asisten membaca kedua catatan ini setiap kali Anda bertanya.",
+        "trade": "Cara saya trading",
+        "tradeExample": "Perp BTC dan ETH, kebanyakan di grafik 4j. Risiko saya 1% per transaksi dan semuanya saya tutup sebelum akhir pekan.",
+        "answer": "Cara menjawab saya",
+        "answerExample": "Singkat. Level dulu, baru alasannya. Saya sudah tahu apa itu RSI.",
+        "keptDevice": "Disimpan di perangkat ini.",
+        "keptSynced": "Disimpan di perangkat ini dan di akun Pairlens Anda, karena Anda menyinkronkan asisten.",
+        "goes": "Catatan ini dikirim ke AI yang Anda hubungkan, bersama pertanyaan Anda. Catatan tidak pernah mengubah batas Anda dan tidak pernah menyetujui order."
+      }
     },
     "privacy": {
       "title": "Analitik penggunaan",
@@ -512,9 +523,9 @@
           "description": "Plugin mana yang Anda aktifkan, pengaturannya, dan sumber yang Anda taruh di urutan pertama untuk tiap tugas. Kunci API tidak pernah disertakan, begitu juga kunci penyedia AI Anda: kunci tetap di setiap perangkat, jadi perangkat baru akan memintanya lagi. Urutan selebihnya tetap di perangkat ini."
         },
         "assistant": {
-          "title": "Percakapan asisten",
-          "description": "Utas obrolan Anda dengan asisten, beserta seluruh isinya.",
-          "caveat": "Mati secara bawaan. Selama mati, percakapan tersimpan di perangkat ini dan tidak ada yang diunggah."
+          "title": "Asisten",
+          "description": "Percakapan Anda dengan asisten, seluruh isinya, dan catatan tentang cara Anda trading.",
+          "caveat": "Mati secara bawaan. Selama mati, percakapan dan catatan tersimpan di perangkat ini dan tidak ada yang diunggah."
         },
         "trades": {
           "title": "Jurnal transaksi",
@@ -1363,7 +1374,7 @@
       "older": "Lebih lama",
       "synced": "Tersinkron ke akun Anda",
       "syncTitle": "Sinkronkan percakapan?",
-      "syncDescription": "Simpan di perangkat ini, atau bawa ke perangkat lain lewat akun Anda.",
+      "syncDescription": "Simpan di perangkat ini bersama catatan Anda, atau bawa keduanya ke perangkat lain lewat akun Anda.",
       "syncEnable": "Sinkronkan",
       "syncDecline": "Nanti saja",
       "syncChangeLater": "Bisa diubah kapan saja di Pengaturan, bagian Sinkronisasi Cloud.",
@@ -1387,7 +1398,11 @@
       "instrument": "{{name}} di {{venue}}",
       "terminal": "terminal"
     },
-    "quickPlan": "Rencanakan long {{symbol}} dengan stop"
+    "quickPlan": "Rencanakan long {{symbol}} dengan stop",
+    "notes": {
+      "add": "Ceritakan cara Anda trading",
+      "edit": "Yang diketahuinya tentang Anda"
+    }
   },
   "copilot": {
     "placeholder": "Tanyakan lens Anda...",
@@ -5418,7 +5433,7 @@
     "stepSearch": "Pencarian web",
     "searchHint": "Opsional. Mendasarkan riset dan jawaban pada sumber web langsung. AI tetap bekerja tanpanya.",
     "manage": "Kelola penyedia",
-    "searchHintOwn": "{{provider}} sudah mencari di web untukmu, dan setiap pencarian dihitung di akunmu di sana. Hubungkan salah satu layanan ini untuk memakainya sebagai gantinya."
+    "searchHintOwn": "{{provider}} sudah mencari di web untuk Anda, dan setiap pencarian dihitung di akun Anda di sana. Hubungkan salah satu layanan ini untuk memakainya sebagai gantinya."
   },
   "geoRestriction": {
     "title": "{{exchange}} tidak tersedia di sini",

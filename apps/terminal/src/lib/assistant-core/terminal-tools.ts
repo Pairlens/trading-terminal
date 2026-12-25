@@ -26,6 +26,7 @@ import {
   pageLink,
 } from '@/lib/routing/pages'
 import { runResearch } from '@/lib/research-brain'
+import { storedTraderNotes } from '@/lib/ai/trader-notes'
 import { track } from '@/lib/analytics-events'
 import {
   SHELL_SPOTLIGHT_ID,
@@ -296,6 +297,7 @@ export function buildResearchTools(deps: AssistantDeps) {
             },
             pluginManager: deps.pluginManager,
             ai: deps.ai,
+            howITrade: storedTraderNotes().trade,
             abortSignal,
           })
 
