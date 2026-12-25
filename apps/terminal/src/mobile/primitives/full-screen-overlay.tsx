@@ -223,7 +223,7 @@ export const FullScreenOverlay = memo(function FullScreenOverlay({
             </button>
             <h2
               className={cn(
-                'min-w-0 flex-1 truncate font-display text-[25px] leading-tight font-semibold tracking-[-0.045em]',
+                'min-w-0 flex-1 truncate font-display text-[min(25px,calc(25px-(402px-100vw)*0.11))] leading-tight font-semibold tracking-[-0.045em]',
                 quietTitle && 'sr-only',
               )}
             >
