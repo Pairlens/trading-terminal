@@ -256,21 +256,27 @@ describe('buildCcxtOrderCall', () => {
     ).toEqual({ kind: 'reject', error: "Invalid order size 'abc'" })
   })
 
-  it('maps a trigger to triggerPrice when the venue declares createTriggerOrder', () => {
-    const call = buildCcxtOrderCall(
-      {
-        ...BASE_ORDER,
-        type: 'limit',
-        price: '60000',
-        trigger: { triggerPrice: '61000', triggerType: 'sl' },
-      },
+  it('says stop loss and take profit whatever the venue declares', () => {
+    // `has` is no guide here. Kraken declares neither, reads only these two
+    // names, and filled a stop loss at once when it was sent `stopPrice`.
+    for (const has of [
       { createTriggerOrder: true },
-      VENUE,
-    )
-    expect(call.kind === 'order' && call.params['triggerPrice']).toBe(61000)
+      { createStopOrder: true, createStopMarketOrder: true },
+    ]) {
+      const trigger = (triggerType: 'sl' | 'tp') => {
+        const call = buildCcxtOrderCall(
+          { ...BASE_ORDER, trigger: { triggerPrice: '61000', triggerType } },
+          has,
+          VENUE,
+        )
+        return call.kind === 'order' ? call.params : null
+      }
+      expect(trigger('sl')).toEqual({ stopLossPrice: 61000 })
+      expect(trigger('tp')).toEqual({ takeProfitPrice: 61000 })
+    }
   })
 
-  it('falls back to the TP/SL spelling where that is what the venue declares', () => {
+  it('uses the TP/SL spelling where that is what the venue declares', () => {
     const tp = buildCcxtOrderCall(
       {
         ...BASE_ORDER,

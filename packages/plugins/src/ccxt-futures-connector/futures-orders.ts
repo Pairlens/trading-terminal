@@ -34,6 +34,7 @@ import {
   CcxtExchangeHost,
   toCcxtCredentials,
 } from '../ccxt-connector/exchange-host'
+import { explicitTriggerParams } from '../ccxt-connector/trigger-params'
 import {
   callOrThrow,
   normalizeCcxtBalances,
@@ -206,26 +207,7 @@ export function buildCcxtFuturesOrderCall(
         error: `${label} only accepts trigger orders with a limit price: set one and resubmit`,
       }
     }
-    // The explicit TP/SL spelling comes FIRST: a Pairlens trigger always
-    // carries the tp/sl semantic and only `takeProfitPrice`/`stopLossPrice`
-    // preserve it. The generic `triggerPrice` collapses both into the venue's
-    // conditional-order default, which inverts a take-profit's trigger
-    // direction on Binance and is rejected with "would trigger immediately".
-    if (
-      order.trigger.triggerType === 'tp' &&
-      has['createTakeProfitOrder'] === true
-    ) {
-      params['takeProfitPrice'] = triggerPrice
-    } else if (
-      order.trigger.triggerType === 'sl' &&
-      has['createStopLossOrder'] === true
-    ) {
-      params['stopLossPrice'] = triggerPrice
-    } else if (has['createTriggerOrder'] === true) {
-      params['triggerPrice'] = triggerPrice
-    } else {
-      params['stopPrice'] = triggerPrice
-    }
+    Object.assign(params, explicitTriggerParams(order.trigger))
   }
 
   return {

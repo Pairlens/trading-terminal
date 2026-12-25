@@ -11,6 +11,7 @@
  */
 
 import type { CexCredentials, CexSlot } from '../cex-connector'
+import type { OrderTrigger } from './trigger-params'
 import type { WatchChannel } from './watch-driver'
 
 /** A ccxt unified OHLCV row: [ts, open, high, low, close, volume]. */
@@ -622,6 +623,25 @@ export type CcxtVenueConfig = {
    * and true everywhere else in the fleet.
    */
   supportsTriggerOrders?: boolean
+  /**
+   * How this venue's ccxt class spells a stop loss and a take profit, where it
+   * does not read `stopLossPrice`/`takeProfitPrice`. Default:
+   * `explicitTriggerParams`. A param the class does not read is not an error,
+   * it is a plain order that fills at once, so check a new entry against
+   * `__tests__/order-wire.test.ts`.
+   */
+  triggerParams?: (
+    trigger: OrderTrigger,
+    side: 'buy' | 'sell',
+  ) => Record<string, unknown>
+  /** Trigger orders need a limit price, where `exchange.has` does not say so. */
+  triggerNeedsLimitPrice?: boolean
+  /**
+   * The venue has stops and no take profit type. A take profit rests as a
+   * limit order instead: its price is on the far side of the market, so it
+   * waits there until the market gets to it.
+   */
+  takeProfitRestsAsLimit?: boolean
   /**
    * REST poll cadence for the private state ccxt cannot stream on this venue
    * (Coinbase has no `watchBalance`). Default 15 s, and only while a private

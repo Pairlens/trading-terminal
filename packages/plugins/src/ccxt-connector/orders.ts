@@ -38,6 +38,7 @@
 
 import { normalizePair, toCcxtSymbol } from './parser'
 import { CcxtExchangeHost, toCcxtCredentials } from './exchange-host'
+import { explicitTriggerParams } from './trigger-params'
 import type { CcxtCredentialSet } from './exchange-host'
 import type { CcxtExchangeLike, CcxtVenueConfig } from './types'
 import type { CexCredentials, CexSlot } from '../cex-connector'
@@ -234,6 +235,8 @@ export type CcxtOrderCall =
        * fill `price` with a reference price before making the call.
        */
       needsReferencePrice?: true
+      /** Waits at the venue for its trigger price. Always goes by REST. */
+      trigger?: true
     }
   | {
       kind: 'cost'
@@ -262,6 +265,9 @@ export function buildCcxtOrderCall(
     | 'orderParams'
     | 'supportsTriggerOrders'
     | 'marketBuyRequiresPrice'
+    | 'triggerParams'
+    | 'triggerNeedsLimitPrice'
+    | 'takeProfitRestsAsLimit'
   >,
 ): CcxtOrderCall {
   const label = venue.displayName
@@ -303,34 +309,31 @@ export function buildCcxtOrderCall(
         error: `${label} does not support trigger (TP/SL) orders`,
       }
     }
-    if (order.type === 'market' && has['createStopMarketOrder'] === false) {
+    if (
+      order.type === 'market' &&
+      (venue.triggerNeedsLimitPrice === true ||
+        has['createStopMarketOrder'] === false)
+    ) {
       return {
         kind: 'reject',
         error: `${label} only accepts trigger orders with a limit price: set one and resubmit`,
       }
     }
-    // The explicit TP/SL spelling comes FIRST: a Pairlens trigger always
-    // carries the tp/sl semantic, and only `takeProfitPrice`/`stopLossPrice`
-    // preserve it. The generic `triggerPrice` collapses both into the venue's
-    // conditional-order default — on Binance that is STOP_LOSS_LIMIT, which
-    // inverts the trigger direction of a take-profit and gets rejected live
-    // with "Stop price would trigger immediately" (found by the testnet E2E).
-    // `stopPrice` is the pre-4.2 name a couple of parsers still read.
-    if (
-      order.trigger.triggerType === 'tp' &&
-      has['createTakeProfitOrder'] === true
-    ) {
-      params['takeProfitPrice'] = triggerPrice
-    } else if (
-      order.trigger.triggerType === 'sl' &&
-      has['createStopLossOrder'] === true
-    ) {
-      params['stopLossPrice'] = triggerPrice
-    } else if (has['createTriggerOrder'] === true) {
-      params['triggerPrice'] = triggerPrice
-    } else {
-      params['stopPrice'] = triggerPrice
+    if (order.trigger.triggerType === 'tp' && venue.takeProfitRestsAsLimit) {
+      return {
+        kind: 'order',
+        symbol,
+        type: 'limit',
+        side: order.side,
+        amount: size,
+        price: order.type === 'limit' ? price : triggerPrice,
+        params,
+      }
     }
+    Object.assign(
+      params,
+      (venue.triggerParams ?? explicitTriggerParams)(order.trigger, order.side),
+    )
     return {
       kind: 'order',
       symbol,
@@ -339,6 +342,7 @@ export function buildCcxtOrderCall(
       amount: size,
       price,
       params,
+      trigger: true,
       ...(needsReferencePrice ? { needsReferencePrice: true as const } : {}),
     }
   }
@@ -472,10 +476,10 @@ export class CcxtTradingRuntime {
         price = reference
       }
 
-      const params =
-        order.mode === 'paper' && !host.paperActive
-          ? { ...call.params, ...this.opts.venue.paperOrderParams }
-          : call.params
+      const dryRun = order.mode === 'paper' && !host.paperActive
+      const params = dryRun
+        ? { ...call.params, ...this.opts.venue.paperOrderParams }
+        : call.params
 
       const raw =
         call.kind === 'cost'
@@ -483,7 +487,14 @@ export class CcxtTradingRuntime {
               cost: call.cost,
               params,
             })
-          : await this.createOverWire(exchange, call, price, params)
+          : // ccxt's socket builders are not the REST ones. Kraken's leaves an
+            // extra param such as `validate` beside the order instead of in
+            // it, which makes a paper order a real one, and Gate's sends a
+            // trigger order to the plain order channel. Neither gains
+            // anything from the socket.
+            await this.createOverWire(exchange, call, price, params, {
+              restOnly: dryRun || call.trigger === true,
+            })
 
       const orderId = stringOf(raw['id'])
       return orderId ? { success: true, orderId } : { success: true }
@@ -678,6 +689,7 @@ export class CcxtTradingRuntime {
     call: { symbol: string; type: string; side: string; amount: number },
     price: number | undefined,
     params: Record<string, unknown>,
+    { restOnly }: { restOnly: boolean },
   ): Promise<Record<string, unknown>> {
     const rest = () =>
       callOrThrow(
@@ -687,6 +699,7 @@ export class CcxtTradingRuntime {
       )(call.symbol, call.type, call.side, call.amount, price, params)
 
     const wsCapable =
+      !restOnly &&
       this.opts.venue.wsOrders === true &&
       exchange.has['createOrderWs'] === true &&
       typeof exchange.createOrderWs === 'function'
