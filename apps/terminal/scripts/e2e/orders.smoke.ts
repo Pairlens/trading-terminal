@@ -160,7 +160,8 @@ test('a live futures order, and the one that closes it', async ({
   })
   expect(okx.orders[0]?.body).not.toHaveProperty('reduceOnly')
 
-  await page.getByRole('button', { name: 'New order' }).click()
+  // Pressed for as long as a person does, on a receipt still being printed.
+  await page.getByRole('button', { name: 'New order' }).click({ delay: 150 })
   await page.getByRole('button', { name: 'Sell', exact: true }).click()
   await page.getByRole('switch', { name: 'Reduce only' }).click()
   await page.getByLabel('Contracts', { exact: true }).fill('3')
