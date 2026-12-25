@@ -225,10 +225,22 @@ apps pick it up on their next check (on launch + every 4 h, or App menu →
 
 - The **leader window** checks 15 s after launch and every 4 hours
   (`apps/terminal/src/lib/updater.ts`).
-- An available update shows a persistent toast; clicking **Restart & update**
-  downloads (with progress), verifies the signature, installs, and relaunches.
-  On Windows the NSIS installer runs in passive mode and restarts the app
-  itself.
+- **Recommended (every release).** An available update shows one message that
+  waits; clicking **Restart & update** downloads (with progress), verifies the
+  signature, installs, and relaunches. On Windows the NSIS installer runs in
+  passive mode and restarts the app itself. Closing the message snoozes it for
+  24 hours on that device. "Check for Updates…" always answers.
+- **Mandatory.** The App Server can refuse accounts to versions older than its
+  `MIN_APP_VERSION`. Those terminals get a 426 `UPDATE_REQUIRED` on account
+  routes, the sign-in page becomes "Update to sign in", and somebody signed in
+  sees a message that returns every hour. Public data, exchanges and orders are
+  not touched, and nothing restarts by itself. The words are in
+  `apps/terminal/src/lib/update-prompt.ts`.
+- **Order matters for a mandatory update:** publish the release, wait until the
+  web terminal serves it, then raise `MIN_APP_VERSION`. The other way round,
+  people are asked for a version they cannot get.
+- Versions up to 0.9.0 do not know about mandatory updates. They show the
+  server's sentence as an error in the sign-in form.
 - Linux auto-update applies to the **AppImage** only. `.deb`/`.rpm` users
   update through their package manager / manual download (the updater plugin
   doesn't patch system-managed packages).

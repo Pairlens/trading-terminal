@@ -40,6 +40,18 @@ import { dropOut, hopWhileWaiting, packInto } from '@/lib/motion/code-tiles'
 import { fallIn, nod } from '@/lib/motion/fall-in'
 import { middleWithin, spreadFrom } from '@/lib/motion/spread'
 import { haptic } from '@/lib/haptics'
+import { isStandalone, openExternalUrl } from '@/lib/platform'
+import { checkUpdatePolicy } from '@/lib/update-policy'
+import {
+  INSTALL_PAGE,
+  acceptMandatoryUpdate,
+  updateButtonKey,
+} from '@/lib/update-prompt'
+import {
+  setUpdateRun,
+  useUpdateRequired,
+  useUpdateStore,
+} from '@/stores/update-store'
 
 import '@/components/entry/entry.css'
 
@@ -123,7 +135,14 @@ type SignInExperienceProps = {
 }
 
 export function SignInExperience(props: SignInExperienceProps) {
-  const { phase, checkSlot, className } = props
+  const { checkSlot, className } = props
+  // Too old for an account: there is no code to ask for, on any page but the
+  // last, where the person is already in.
+  const outdated = useUpdateRequired() && props.phase !== 'success'
+  const phase = outdated ? 'email' : props.phase
+  useEffect(() => {
+    void checkUpdatePolicy()
+  }, [])
   const stage = useRef<HTMLDivElement>(null)
   const step = ORDER.indexOf(phase)
   const [turn, setTurn] = useState({ step, count: 0, back: false })
@@ -153,7 +172,9 @@ export function SignInExperience(props: SignInExperienceProps) {
             )}
             style={{ zIndex: turn.count }}
           >
-            {phase === 'email' ? (
+            {outdated ? (
+              <UpdatePage onSkip={props.onSkip} />
+            ) : phase === 'email' ? (
               <EmailPage {...props} />
             ) : phase === 'otp' ? (
               <CodePage {...props} />
@@ -163,7 +184,7 @@ export function SignInExperience(props: SignInExperienceProps) {
           </motion.section>
         </AnimatePresence>
         <EntryMark className="absolute top-[calc(var(--u)*30)] left-[calc(var(--u)*44)] z-[90] w-[max(96px,calc(var(--u)*134))] @max-[640px]/entry:hidden" />
-        {phase !== 'success' && (
+        {phase !== 'success' && !outdated && (
           <div className="absolute right-4 bottom-4 z-[91] @max-[640px]/entry:top-16 @max-[640px]/entry:bottom-auto">
             {checkSlot}
           </div>
@@ -174,6 +195,12 @@ export function SignInExperience(props: SignInExperienceProps) {
 }
 
 // ── Your email ───────────────────────────────────────────────────────
+
+const FIRST_BUST =
+  'top-[calc(var(--u)*26)] left-[calc(50%-var(--u)*277)] w-[calc(var(--u)*560)] @min-[640px]/entry:top-auto @min-[640px]/entry:right-[calc(var(--u)*-100)] @min-[640px]/entry:bottom-[calc(var(--u)*-110)] @min-[640px]/entry:left-auto @min-[640px]/entry:w-[calc(var(--u)*980)]'
+/** A sheet along the bottom of a phone, the corner of a wider page. */
+const FIRST_SHEET =
+  'inset-x-0 bottom-0 rounded-t-[30px] bg-cream px-[18px] pt-6 pb-[max(16px,env(safe-area-inset-bottom))] @min-[640px]/entry:right-auto @min-[640px]/entry:w-[calc(var(--u)*600)] @min-[640px]/entry:rounded-none @min-[640px]/entry:bg-transparent @min-[640px]/entry:p-0'
 
 const CHIPS = [
   { id: 'passwordless', Icon: Mail },
@@ -192,39 +219,18 @@ function EmailPage({
   const { t } = useTranslation()
   const title = t('signIn.heroTitle')
   const autoFocusFields = useAutoFocusFields()
-  const skip =
-    'mt-[calc(var(--u)*16)] flex h-[max(44px,calc(var(--u)*54))] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[calc(var(--u)*19)] bg-ink/9 px-4 font-display text-[max(15px,calc(var(--u)*18))] font-semibold tracking-[-0.035em] outline-hidden transition-[background-color,transform] hover:bg-ink/15 focus-visible:ring-2 focus-visible:ring-ink active:translate-y-[3px] @min-[640px]/entry:mt-[calc(var(--u)*22)] @min-[640px]/entry:h-[max(40px,calc(var(--u)*62))] @min-[640px]/entry:bg-ink/13 @min-[640px]/entry:text-[max(14px,calc(var(--u)*20))] @min-[640px]/entry:hover:bg-ink/20'
 
   return (
     <>
-      <Bust className="top-[calc(var(--u)*26)] left-[calc(50%-var(--u)*277)] w-[calc(var(--u)*560)] @min-[640px]/entry:top-auto @min-[640px]/entry:right-[calc(var(--u)*-100)] @min-[640px]/entry:bottom-[calc(var(--u)*-110)] @min-[640px]/entry:left-auto @min-[640px]/entry:w-[calc(var(--u)*980)]" />
+      <Bust className={FIRST_BUST} />
       <form
         onSubmit={(event) => {
           event.preventDefault()
           onSendOtp()
         }}
-        className={cn(
-          CORNER,
-          'inset-x-0 bottom-0 rounded-t-[30px] bg-cream px-[18px] pt-6 pb-[max(16px,env(safe-area-inset-bottom))] @min-[640px]/entry:right-auto @min-[640px]/entry:w-[calc(var(--u)*600)] @min-[640px]/entry:rounded-none @min-[640px]/entry:bg-transparent @min-[640px]/entry:p-0',
-        )}
+        className={cn(CORNER, FIRST_SHEET)}
       >
-        <h1
-          className={cn(TITLE, ENTRY_TITLE, 'entry-rise')}
-          style={entryTitle(title, {
-            page: { size: 118, width: 600, height: 410 },
-            phone: { size: 62, width: 360, height: 170 },
-          })}
-        >
-          {title}
-        </h1>
-        <p
-          className={cn(
-            BODY,
-            'mt-[calc(var(--u)*13)] max-w-[42ch] text-pretty @min-[640px]/entry:mt-[calc(var(--u)*22)]',
-          )}
-        >
-          {t('signIn.description')}
-        </p>
+        <FirstWords title={title}>{t('signIn.description')}</FirstWords>
 
         <label className="mt-[calc(var(--u)*18)] flex h-[max(52px,calc(var(--u)*68))] items-center rounded-[calc(var(--u)*21)] bg-ink pr-[calc(var(--u)*8)] pl-[calc(var(--u)*18)] text-cream focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2 focus-within:ring-offset-transparent @min-[640px]/entry:mt-[calc(var(--u)*26)] @min-[640px]/entry:h-[max(46px,calc(var(--u)*76))] @min-[640px]/entry:pl-[calc(var(--u)*24)]">
           <span className="sr-only">{t('signIn.emailLabel')}</span>
@@ -264,25 +270,135 @@ function EmailPage({
           ))}
         </ul>
 
-        {onSkip ? (
-          <button type="button" className={skip} onClick={onSkip}>
-            {t('signIn.skip')}
-          </button>
-        ) : (
-          <Link to="/" className={skip}>
-            {t('signIn.skip')}
-            <ArrowRight
-              className="size-[1.05em]"
-              strokeWidth={2.5}
-              aria-hidden
-            />
-          </Link>
-        )}
+        <Skip onSkip={onSkip} />
         <LegalNotice
           kind="signIn"
           className="mt-[calc(var(--u)*11)] text-[max(12px,calc(var(--u)*13.5))] leading-[1.4] font-medium text-ink [&_a]:text-ink [&_a]:decoration-ink/50 [&_a]:hover:decoration-ink"
         />
       </form>
+    </>
+  )
+}
+
+function FirstWords({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <>
+      <h1
+        className={cn(TITLE, ENTRY_TITLE, 'entry-rise')}
+        style={entryTitle(title, {
+          page: { size: 118, width: 600, height: 410 },
+          phone: { size: 62, width: 360, height: 170 },
+        })}
+      >
+        {title}
+      </h1>
+      <p
+        className={cn(
+          BODY,
+          'mt-[calc(var(--u)*13)] max-w-[42ch] text-pretty @min-[640px]/entry:mt-[calc(var(--u)*22)]',
+        )}
+      >
+        {children}
+      </p>
+    </>
+  )
+}
+
+/** The account is optional, and this is the way on without one. */
+function Skip({ onSkip }: { onSkip?: () => void }) {
+  const { t } = useTranslation()
+  const className =
+    'mt-[calc(var(--u)*16)] flex h-[max(44px,calc(var(--u)*54))] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[calc(var(--u)*19)] bg-ink/9 px-4 font-display text-[max(15px,calc(var(--u)*18))] font-semibold tracking-[-0.035em] outline-hidden transition-[background-color,transform] hover:bg-ink/15 focus-visible:ring-2 focus-visible:ring-ink active:translate-y-[3px] @min-[640px]/entry:mt-[calc(var(--u)*22)] @min-[640px]/entry:h-[max(40px,calc(var(--u)*62))] @min-[640px]/entry:bg-ink/13 @min-[640px]/entry:text-[max(14px,calc(var(--u)*20))] @min-[640px]/entry:hover:bg-ink/20'
+
+  return onSkip ? (
+    <button type="button" className={className} onClick={onSkip}>
+      {t('signIn.skip')}
+    </button>
+  ) : (
+    <Link to="/" className={className}>
+      {t('signIn.skip')}
+      <ArrowRight className="size-[1.05em]" strokeWidth={2.5} aria-hidden />
+    </Link>
+  )
+}
+
+// ── Too old for an account ───────────────────────────────────────────
+
+/**
+ * In place of the email field while the App Server asks for a newer version.
+ * It has to say how the update is going by itself: on /sign-in there are no
+ * messages in the corner.
+ */
+function UpdatePage({ onSkip }: { onSkip?: () => void }) {
+  const { t } = useTranslation()
+  const run = useUpdateStore((s) => s.run)
+  const working =
+    run.step === 'checking' ||
+    run.step === 'downloading' ||
+    run.step === 'installing'
+  // How an earlier try went is not news to whoever opens the page now.
+  useEffect(() => {
+    const { step } = useUpdateStore.getState().run
+    if (step === 'not-ready' || step === 'failed') {
+      setUpdateRun({ step: 'idle' })
+    }
+  }, [])
+
+  return (
+    <>
+      <Bust className={FIRST_BUST} />
+      <div className={cn(CORNER, FIRST_SHEET)}>
+        <FirstWords title={t('updater.signInTitle')}>
+          {t('updater.signInDesc')}
+        </FirstWords>
+        <button
+          type="button"
+          disabled={working}
+          onClick={acceptMandatoryUpdate}
+          className="mt-[calc(var(--u)*18)] flex h-[max(52px,calc(var(--u)*68))] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[calc(var(--u)*21)] bg-ink px-4 font-display text-[max(16px,calc(var(--u)*21))] font-semibold tracking-[-0.035em] text-cream tabular-nums outline-hidden transition-transform focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 active:translate-y-[3px] disabled:cursor-default @min-[640px]/entry:mt-[calc(var(--u)*26)] @min-[640px]/entry:h-[max(46px,calc(var(--u)*76))] @min-[640px]/entry:text-[max(16px,calc(var(--u)*25))]"
+        >
+          {working && <Spinner className="size-4" />}
+          {run.step === 'downloading'
+            ? `${t('updater.downloading')}${run.percent === null ? '' : ` ${run.percent}%`}`
+            : run.step === 'installing'
+              ? t('updater.installing')
+              : t(updateButtonKey)}
+        </button>
+        {(run.step === 'not-ready' || run.step === 'failed') && (
+          <>
+            <Problem className="mt-3">
+              {t(
+                run.step === 'failed'
+                  ? 'updater.installFailed'
+                  : 'updater.notReadyTitle',
+              )}
+            </Problem>
+            <p className="mt-1 text-[max(14px,calc(var(--u)*17))] leading-[1.4] font-medium">
+              {t(
+                isStandalone
+                  ? 'updater.tryAgainOrDownload'
+                  : 'updater.tryAgain',
+              )}{' '}
+              {isStandalone && (
+                <button
+                  type="button"
+                  className={QUIET_LINK}
+                  onClick={() => void openExternalUrl(INSTALL_PAGE)}
+                >
+                  {t('updater.download')}
+                </button>
+              )}
+            </p>
+          </>
+        )}
+        <Skip onSkip={onSkip} />
+      </div>
     </>
   )
 }

@@ -4,7 +4,7 @@ description: 'Fixes for the problems people actually hit: a venue that will not 
 group: reference
 order: 2
 eyebrow: Reference
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 8 min read
 ---
 
@@ -158,8 +158,12 @@ and it is there because scripts once used the sign-in form to burn through the
 day's email allowance. In the browser it runs inside the sign-in form and only
 asks for a click when Cloudflare is unsure. The desktop app opens a small
 Security check window that closes by itself. If the check cannot load, a content
-blocker is the usual cause: allow `challenges.cloudflare.com` and try again. A
-desktop app too old to run the check is told to update.
+blocker is the usual cause: allow `challenges.cloudflare.com` and try again.
+
+**"Update to sign in"** means this version is too old for an account. Update with
+the button on that page. If it says the new version is not out yet, try again in
+a few minutes. You can keep charting and trading without an account meanwhile.
+See [updates](/docs/desktop-app#updates).
 
 ## The vault will not open
 

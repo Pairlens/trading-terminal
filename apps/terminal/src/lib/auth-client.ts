@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { emailOTPClient } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
+import { appServerFetch } from '@/lib/app-server-fetch'
 
 /** True when an App Server URL is explicitly configured. */
 export const hasAppServer = Boolean(import.meta.env.VITE_APP_SERVER_URL)
@@ -67,6 +68,7 @@ const createAppServerAuthClient = () =>
     baseURL: getAuthBaseURL(),
     plugins: [emailOTPClient()],
     fetchOptions: {
+      customFetchImpl: appServerFetch,
       credentials: APP_SERVER_CREDENTIALS,
       auth: {
         type: 'Bearer',

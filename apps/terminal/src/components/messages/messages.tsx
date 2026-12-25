@@ -293,7 +293,8 @@ export function Messages({ place }: { place: MessagePlace }) {
     >
       {messages.map((message) => (
         <MessageCard
-          key={message.id}
+          // One may come back while the last one with its id is still closing.
+          key={`${message.id}:${message.born}`}
           message={message}
           place={place}
           folded={place === 'top' && folded.has(message.id)}

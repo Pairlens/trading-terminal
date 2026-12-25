@@ -852,6 +852,16 @@ export interface AnalyticsEvents {
   }
   signed_in: Record<string, never>
   signed_out: Record<string, never>
+  /**
+   * An update was offered. `recommended` is every release; `required` is the
+   * App Server refusing accounts to this version. Accepted over shown says
+   * whether putting it away for a day is too gentle, or a mandatory one too
+   * easy to ignore.
+   */
+  update_prompt: {
+    kind: 'recommended' | 'required'
+    action: 'shown' | 'accepted' | 'closed'
+  }
   theme_changed: { theme: string }
   /** UI language switched; steady-state language rides on every event as
    * the `app_language` super property. */

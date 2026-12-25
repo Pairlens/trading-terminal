@@ -5103,7 +5103,16 @@
     "installing": "Installing…",
     "refreshNow": "Refresh",
     "restarting": "Restarting…",
-    "upToDate": "You're on the latest version."
+    "upToDate": "You're on the latest version.",
+    "requiredTitle": "Update to keep using your account",
+    "requiredDesc": "Sign-in, sync and sharing are paused until you do. Charts, exchanges and orders keep working.",
+    "signInTitle": "Update to sign in",
+    "signInDesc": "This version of Pairlens is too old to use an account. Charts, exchanges and orders work without one.",
+    "notReadyTitle": "The new version is not out yet",
+    "tryAgain": "Try again in a few minutes.",
+    "tryAgainOrDownload": "Try again in a few minutes, or download it from our site.",
+    "download": "Download it",
+    "syncPaused": "Paused until you update Pairlens."
   },
   "time": {
     "justNow": "just now",

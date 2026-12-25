@@ -49,10 +49,13 @@ describe('say', () => {
 
   test('a name whose message is still closing can be used again', () => {
     say({ title: 'Order rejected' }, 'order')
+    const { born } = open()[0]
     hush('order')
     say({ title: 'Order failed' }, 'order')
     expect(list()).toHaveLength(1)
     expect(open()[0].title).toBe('Order failed')
+    // Drawn as a new one, or it would go on closing with the old one.
+    expect(open()[0].born).not.toBe(born)
   })
 })
 

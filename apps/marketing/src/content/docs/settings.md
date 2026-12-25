@@ -4,7 +4,7 @@ description: 'Every setting in the terminal, and the three worth visiting first:
 group: traders
 order: 10
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 12 min read
 ---
 
@@ -67,7 +67,9 @@ here.
 The switch at the top pauses everything without touching the switches below it,
 which is what you want for a machine you are borrowing. Under it is a live
 status line: syncing, up to date, nothing to send, or a failed attempt that will
-retry on your next change.
+retry on your next change. If this version of Pairlens is too old for your
+account, the line says so and puts the update next to it. See
+[updates](/docs/desktop-app#updates).
 
 Then one switch per domain:
 

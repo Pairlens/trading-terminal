@@ -104,6 +104,8 @@ export type Message = MessageContent & {
   look: MessageLook
   actions: Array<MessageAction>
   ms: number
+  /** Tells two apart that had the same id, one after the other. */
+  born: number
   /** Goes up each time its content is replaced. */
   revision: number
   /** Goes up each time its time starts over. */
@@ -159,6 +161,7 @@ export function say(content: MessageContent, id?: string): string {
     look: content.look ?? 'note',
     actions: content.actions ?? [],
     ms: content.ms ?? MESSAGE_MS,
+    born: open?.born ?? ++count,
     revision: (open?.revision ?? 0) + 1,
     clock: (open?.clock ?? 0) + 1,
   }

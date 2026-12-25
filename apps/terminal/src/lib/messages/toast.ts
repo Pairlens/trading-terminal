@@ -28,6 +28,7 @@ export type ToastOptions = Pick<
   | 'home'
   | 'icon'
   | 'needsYou'
+  | 'onGone'
   | 'picture'
   | 'pictureShape'
   | 'progress'

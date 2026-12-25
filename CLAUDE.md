@@ -284,6 +284,8 @@ The App Server runs BetterAuth at `/api/auth` with email OTP login. The Terminal
 
 When an App Server runs locally on :4046 (maintainers run it from its repo), OTP codes are printed to its console (no SMTP setup required). Look for `[auth] OTP for <email> (sign-in): <code>`. Against Pairlens Cloud (the dev default when no local server runs), OTP codes are emailed — sign in with your real email.
 
+**Every App Server request goes through `appServerFetch`** (`apps/terminal/src/lib/app-server-fetch.ts`). It says which terminal is asking (`X-Pairlens-Client: desktop/0.10.0`; left off public GETs, which would otherwise need a preflight) and reads the 426 `UPDATE_REQUIRED` that the server answers when its `MIN_APP_VERSION` is newer. That is a mandatory update: it pauses account features only, never charts, exchanges or orders. Every other release is a recommended update. What both say, and how often, is `lib/update-prompt.ts`; the version rules shared with the App Server are `packages/shared/src/client-version.ts` (mirrored there).
+
 #### Signing in during development
 
 1. `bun run dev` — by default the terminal targets Pairlens Cloud (sign in with your real email; the OTP is emailed), or a local App Server on :4046 when one runs (maintainers; use `ai.agent@pairlens.finance` — the OTP prints to the **App Server console**)

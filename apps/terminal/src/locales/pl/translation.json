@@ -5194,7 +5194,16 @@
     "installing": "Instalowanie…",
     "refreshNow": "Odśwież",
     "restarting": "Restartowanie…",
-    "upToDate": "Masz najnowszą wersję."
+    "upToDate": "Masz najnowszą wersję.",
+    "requiredTitle": "Zaktualizuj, aby dalej korzystać z konta",
+    "requiredDesc": "Do tego czasu logowanie, synchronizacja i udostępnianie są wstrzymane. Wykresy, giełdy i zlecenia działają dalej.",
+    "signInTitle": "Zaktualizuj, aby się zalogować",
+    "signInDesc": "Ta wersja Pairlens jest zbyt stara, by korzystać z konta. Wykresy, giełdy i zlecenia działają i bez niego.",
+    "notReadyTitle": "Nowa wersja nie jest jeszcze dostępna",
+    "tryAgain": "Spróbuj ponownie za kilka minut.",
+    "tryAgainOrDownload": "Spróbuj ponownie za kilka minut albo pobierz ją z naszej strony.",
+    "download": "Pobierz",
+    "syncPaused": "Wstrzymana do czasu aktualizacji Pairlens."
   },
   "time": {
     "justNow": "przed chwilą",

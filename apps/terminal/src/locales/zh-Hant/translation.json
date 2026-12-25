@@ -5098,7 +5098,16 @@
     "installing": "安裝中…",
     "refreshNow": "重新整理",
     "restarting": "重新啟動中…",
-    "upToDate": "你目前使用的已是最新版本。"
+    "upToDate": "你目前使用的已是最新版本。",
+    "requiredTitle": "更新後才能繼續使用帳號",
+    "requiredDesc": "在此之前，登入、同步和分享會暫停。圖表、交易所和下單照常可用。",
+    "signInTitle": "更新後即可登入",
+    "signInDesc": "這個版本的 Pairlens 太舊，無法使用帳號。沒有帳號，圖表、交易所和下單也照常可用。",
+    "notReadyTitle": "新版本尚未推出",
+    "tryAgain": "請過幾分鐘再試。",
+    "tryAgainOrDownload": "請過幾分鐘再試，或從我們的網站下載。",
+    "download": "下載",
+    "syncPaused": "已暫停，更新 Pairlens 後恢復。"
   },
   "time": {
     "justNow": "剛剛",

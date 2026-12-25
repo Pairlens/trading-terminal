@@ -5098,7 +5098,16 @@
     "installing": "Instalando…",
     "refreshNow": "Atualizar",
     "restarting": "Reiniciando…",
-    "upToDate": "Você está na versão mais recente."
+    "upToDate": "Você está na versão mais recente.",
+    "requiredTitle": "Atualize para continuar a usar a sua conta",
+    "requiredDesc": "Até lá, o início de sessão, a sincronização e a partilha ficam em pausa. Os gráficos, as corretoras e as ordens continuam a funcionar.",
+    "signInTitle": "Atualize para entrar",
+    "signInDesc": "Esta versão do Pairlens é demasiado antiga para usar uma conta. Os gráficos, as corretoras e as ordens funcionam sem ela.",
+    "notReadyTitle": "A nova versão ainda não está disponível",
+    "tryAgain": "Tente novamente dentro de alguns minutos.",
+    "tryAgainOrDownload": "Tente novamente dentro de alguns minutos ou transfira-a do nosso site.",
+    "download": "Transferir",
+    "syncPaused": "Em pausa até atualizar o Pairlens."
   },
   "time": {
     "justNow": "agora mesmo",
