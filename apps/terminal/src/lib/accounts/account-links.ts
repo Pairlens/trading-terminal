@@ -17,8 +17,9 @@ const signsOn = ({ kind, venue }: Place, market: string): boolean =>
     : market === venue || market === `${venue}-futures`
 
 /**
- * What was last on screen there, or else the first thing to look at. Null for
- * a venue without one market to start from: Discovery lists them.
+ * What was last on screen there (`recent`, newest first), or else the first
+ * thing to look at. Null for a venue without one market to start from:
+ * Discovery lists them.
  */
 export function tradeRefFor(
   account: Place,

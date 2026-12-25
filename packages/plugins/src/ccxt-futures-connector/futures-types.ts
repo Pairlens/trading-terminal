@@ -150,6 +150,13 @@ export type CcxtFuturesVenueConfig = CcxtVenueConfig & {
     leverage?: number,
   ) => Promise<Record<string, unknown>>
   /**
+   * Whether spot and futures are one account at the exchange, so the balance
+   * read here is the spot one again. Asked after the read, because ByBit only
+   * says which kind of account a key opens once it is signed in. Binance and
+   * KuCoin hold futures margin in a wallet of its own.
+   */
+  oneAccount?: (exchange: CcxtExchangeLike) => boolean
+  /**
    * The venue has no sandbox at all, so a paper credential cannot be honoured.
    * Refused with this sentence rather than routed to the live matching engine.
    */

@@ -14,7 +14,9 @@
 import { describe, expect, it } from 'bun:test'
 import { CcxtFuturesTradingRuntime } from '../futures-orders'
 import { binanceFuturesCcxtVenue } from '../venues/binance-futures'
+import { bybitFuturesCcxtVenue } from '../venues/bybit-futures'
 import { kucoinFuturesCcxtVenue } from '../venues/kucoin-futures'
+import { okxFuturesCcxtVenue } from '../venues/okx-futures'
 import type { CcxtExchangeHost } from '../../ccxt-connector/exchange-host'
 import type { CexCredentials, CexSlot } from '../../cex-connector'
 import type {
@@ -281,6 +283,60 @@ describe('fetchPositions', () => {
     expect(r.fetchPositions(slot())).rejects.toThrow('rate limited')
     expect(r.fetchBalances(slot())).rejects.toThrow('rate limited')
     expect(r.fetchOpenOrders(slot())).rejects.toThrow('rate limited')
+  })
+})
+
+// The portfolio adds up every balance it is given. The real ByBit class
+// answers here, because it alone knows which kind of account a key opens.
+describe('one account for spot and futures', () => {
+  const usdt = { free: { USDT: 100 }, total: { USDT: 100 } }
+
+  async function bybit(uta: 0 | 1) {
+    const Bybit = await bybitFuturesCcxtVenue.loadExchangeClass()
+    const exchange = new Bybit({
+      ...bybitFuturesCcxtVenue.options,
+      apiKey: 'key',
+      secret: SECRET,
+    }) as unknown as CcxtFuturesExchangeLike & {
+      fetch: (url: string) => Promise<unknown>
+    }
+    const asked: Array<string | null> = []
+    exchange.markets = {}
+    exchange.fetch = async (url) => {
+      if (url.includes('query-api')) return { result: { uta, unified: 0 } }
+      if (!url.includes('wallet-balance')) return { result: {} }
+      const accountType = new URL(url).searchParams.get('accountType')
+      asked.push(accountType)
+      const coin = [{ coin: 'USDT', walletBalance: '100', locked: '0' }]
+      return { result: { list: [{ accountType, coin }] } }
+    }
+    const [row] = await runtime(exchange, bybitFuturesCcxtVenue).fetchBalances(
+      slot(),
+    )
+    return { asked, row }
+  }
+
+  it('says so for a unified ByBit account', async () => {
+    const { asked, row } = await bybit(1)
+    expect(asked).toEqual(['UNIFIED'])
+    expect(row).toMatchObject({ total: '100', sameAsSpot: true })
+  })
+
+  it('counts the futures wallet of a classic ByBit account', async () => {
+    const { asked, row } = await bybit(0)
+    expect(asked).toEqual(['CONTRACT'])
+    expect(row).toMatchObject({ total: '100' })
+    expect(row?.sameAsSpot).toBeUndefined()
+  })
+
+  it('is always so on OKX and never on Binance', async () => {
+    const { exchange } = fakeExchange({ fetchBalance: async () => usdt })
+    const [okx] = await runtime(exchange, okxFuturesCcxtVenue).fetchBalances(
+      slot(),
+    )
+    const [binance] = await runtime(exchange).fetchBalances(slot())
+    expect(okx?.sameAsSpot).toBe(true)
+    expect(binance?.sameAsSpot).toBeUndefined()
   })
 })
 

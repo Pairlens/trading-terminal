@@ -454,7 +454,7 @@ export class CcxtFuturesTradingRuntime {
       const { exchange } = await this.acquire(slot)
       if (typeof exchange.fetchBalance !== 'function') return []
       const raw = await exchange.fetchBalance()
-      return normalizeCcxtBalances(raw)
+      return normalizeCcxtBalances(raw, this.opts.venue.oneAccount?.(exchange))
     } catch (error) {
       throw this.warn('balances', error, slot)
     }

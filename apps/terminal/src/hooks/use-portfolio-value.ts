@@ -8,9 +8,14 @@ import {
   useSyncExternalStore,
 } from 'react'
 
+import { marketServesClass } from '@pairlens/shared/market-ref'
 import { useDisplayCurrency } from './use-display-currency'
 import { useMarketData } from '@/lib/market-data-provider'
-import { getBalances, subscribeBalances } from '@/stores/balances-store'
+import {
+  getBalances,
+  ownedBalances,
+  subscribeBalances,
+} from '@/stores/balances-store'
 
 // USD-pegged stablecoins: 1 unit ≈ 1 USDT
 const USD_PEGGED = new Set([
@@ -25,6 +30,38 @@ const USD_PEGGED = new Set([
 
 // Fiat currencies: use USDT-{fiat} to get the rate, then invert
 const FIAT_CURRENCIES = new Set(['EUR', 'GBP'])
+
+/**
+ * Who knows what a dollar is in euros and pounds. Kraken lists both that way
+ * round. Binance lists only EUR-USDT and OKX has no pound, and without a rate
+ * the page showed dollars under a euro sign.
+ */
+const FIAT_VENUE = 'kraken'
+
+/**
+ * The exchange a portfolio is priced at: the spot one with the largest balance.
+ *
+ * A futures exchange, a stock broker or a chain cannot name a price for every
+ * coin. With one of those on top, everything else had no price and was missing
+ * from the total. The spot side of a futures account can stand in for it.
+ */
+export function pricingVenue(
+  balances: Array<{ market: string }>,
+  venues: Array<{ marketId: string; assetClasses: ReadonlyArray<string> }>,
+): string {
+  const spot = new Set(
+    venues
+      .filter(({ assetClasses }) => marketServesClass(assetClasses, 'spot'))
+      .map(({ marketId }) => marketId),
+  )
+  return (
+    balances
+      .map(({ market }) => market.replace(/-futures$/, ''))
+      .find((market) => spot.has(market)) ??
+    balances[0]?.market ??
+    'okx'
+  )
+}
 
 export type HoldingValue = {
   currency: string
@@ -66,7 +103,7 @@ const getColors = getChartColors
  * on re-render to avoid subscribe/unsubscribe loops.
  */
 export function usePortfolioValue(credentialId?: string) {
-  const { subscribeTicker } = useMarketData()
+  const { subscribeTicker, availableMarkets } = useMarketData()
   const { currency: displayCurrency, symbol: currencySymbol } =
     useDisplayCurrency()
   const allBalances = useSyncExternalStore(
@@ -78,9 +115,18 @@ export function usePortfolioValue(credentialId?: string) {
     () =>
       credentialId
         ? allBalances.filter((b) => b.credentialId === credentialId)
-        : allBalances,
+        : ownedBalances(allBalances),
     [allBalances, credentialId],
   )
+
+  const venue = useMemo(
+    () => pricingVenue(balances, availableMarkets),
+    [balances, availableMarkets],
+  )
+  const askedVenueRef = useRef(venue)
+  const fiatVenue = availableMarkets.some((m) => m.marketId === FIAT_VENUE)
+    ? FIAT_VENUE
+    : venue
 
   const pricesRef = useRef(new Map<string, number>())
   const [, setVersion] = useState(0)
@@ -93,12 +139,14 @@ export function usePortfolioValue(credentialId?: string) {
   useEffect(() => {
     const unsubs = unsubsRef.current
     const held = new Set(balances.map((b) => b.currency))
-    const market = balances[0]?.market ?? 'okx'
+    const moved = askedVenueRef.current !== venue
+    askedVenueRef.current = venue
 
-    // Unsubscribe removed assets
+    // Unsubscribe removed assets, and ask a new venue for what the last one
+    // had no price for.
     for (const [key, unsub] of unsubs) {
       if (key === '__fx__') continue
-      if (!held.has(key)) {
+      if (!held.has(key) || (moved && !pricesRef.current.has(key))) {
         unsub()
         unsubs.delete(key)
         pricesRef.current.delete(key)
@@ -116,7 +164,8 @@ export function usePortfolioValue(credentialId?: string) {
       const pair = FIAT_CURRENCIES.has(ccy) ? `USDT-${ccy}` : `${ccy}-USDT`
       const isFiat = FIAT_CURRENCIES.has(ccy)
 
-      const unsub = subscribeTicker(market, pair, (data) => {
+      const askAt = isFiat ? fiatVenue : venue
+      const unsub = subscribeTicker(askAt, pair, (data) => {
         const px = (data as { ticker?: { last: number } })?.ticker?.last
         if (px && px > 0) {
           pricesRef.current.set(ccy, isFiat ? 1 / px : px)
@@ -128,7 +177,7 @@ export function usePortfolioValue(credentialId?: string) {
 
     // Bump to render USD-pegged prices on first mount
     bump()
-  }, [balances, subscribeTicker])
+  }, [balances, venue, fiatVenue, subscribeTicker])
 
   // Full teardown on unmount only
   useEffect(() => {
@@ -151,8 +200,8 @@ export function usePortfolioValue(credentialId?: string) {
       bump()
       return
     }
-    const market = balances[0]?.market ?? 'okx'
-    const unsub = subscribeTicker(market, `USDT-${displayCurrency}`, (data) => {
+    const pair = `USDT-${displayCurrency}`
+    const unsub = subscribeTicker(fiatVenue, pair, (data) => {
       const px = (data as { ticker?: { last: number } })?.ticker?.last
       if (px && px > 0) {
         fxRateRef.current = px
@@ -160,7 +209,7 @@ export function usePortfolioValue(credentialId?: string) {
       }
     })
     unsubs.set('__fx__', unsub)
-  }, [displayCurrency, balances, subscribeTicker])
+  }, [displayCurrency, fiatVenue, subscribeTicker])
 
   // Compute holdings
   const effectiveRate = fxRateRef.current || 1
