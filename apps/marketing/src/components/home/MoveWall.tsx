@@ -31,7 +31,7 @@ interface Feature {
   hue: Field
   title: string
   text: string
-  clip?: { name: string; label: string }
+  clip?: { name: string; label: string; className?: string }
 }
 
 const FEATURES: ReadonlyArray<Feature> = [
@@ -44,7 +44,7 @@ const FEATURES: ReadonlyArray<Feature> = [
     clip: {
       name: 'indicators-wide',
       label:
-        'A clip: a number in a SuperTrend script is dragged, and the chart next to it redraws as it changes',
+        'A clip: one number in a Python script is dragged, and a rainbow of averages opens and closes on a live Bitcoin chart',
     },
   },
   {
@@ -70,7 +70,9 @@ const FEATURES: ReadonlyArray<Feature> = [
     clip: {
       name: 'workflows-wide',
       label:
-        'A clip: a stop loss joins three take profits on a canvas, and its level is dragged on the chart',
+        'A clip: a stop loss joins two take profits on a canvas, and its level is dragged on the chart',
+      // The chart is on the right of it, and a tile does not show all of it.
+      className: 'home-clip-right',
     },
   },
   {
@@ -82,7 +84,7 @@ const FEATURES: ReadonlyArray<Feature> = [
     clip: {
       name: 'plugins-wide',
       label:
-        'A clip: the Polymarket connector is installed and the prediction board fills with its markets',
+        'A clip: Polymarket is installed from its page in the store, and the prediction board fills with its markets',
     },
   },
   {
@@ -94,7 +96,7 @@ const FEATURES: ReadonlyArray<Feature> = [
     clip: {
       name: 'workspaces-wide',
       label:
-        'A clip: a market heatmap is added to a desk and the whole terminal turns violet',
+        'A clip: a panel is dragged to the other side of a market heatmap, then five saved desks open one after the other',
     },
   },
 ]

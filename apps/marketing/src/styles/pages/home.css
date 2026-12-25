@@ -542,6 +542,9 @@
   .home-cell .pds-tile-picture > .home-alert {
     object-position: 0 100%;
   }
+  .home-cell .pds-tile-picture > .home-clip-right {
+    object-position: 100% 0;
+  }
   .home-expand {
     position: absolute;
     right: 12px;

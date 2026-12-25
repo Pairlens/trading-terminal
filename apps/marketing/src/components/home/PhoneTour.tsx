@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // "Does it work on my phone?": the five tabs of the phone terminal, written
-// large, next to a phone that shows the one that was picked. One recording
-// covers the chart, the watchlist and Discover. The order and the chat are
-// stills, laid over it.
+// large, next to a phone that shows the one that was picked. One recording goes
+// through all five. Until it runs (no autoplay, less motion), each tab has a
+// still, taken from that same recording.
 import { Answer, PhoneFrame } from '@pairlens/design-system'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -15,8 +15,9 @@ interface Tab {
   name: string
   still: string
   alt: string
-  /** Where the recording shows it, in seconds. Left out, the still does. */
-  film?: readonly [from: number, to: number]
+  /** The part of the recording a press on the tab plays, in seconds. It stops
+   * up to a quarter of a second late, so it ends well before the next tab. */
+  film: readonly [from: number, to: number]
 }
 
 const TABS: ReadonlyArray<Tab> = [
@@ -24,42 +25,48 @@ const TABS: ReadonlyArray<Tab> = [
     name: 'Watchlist',
     still: 'watchlist',
     alt: 'The watchlist, with a small chart and the price of each coin',
-    film: [1.45, 3],
+    film: [2.15, 2.8],
   },
   {
     name: 'Trade',
     still: 'trade',
-    alt: 'An order ticket to buy Bitcoin, with the order book above it',
+    alt: 'A ticket to buy 500 USDT of Ethereum, with a button that slides to send it',
+    film: [9.6, 13.95],
   },
   {
     name: 'Chart',
     still: 'chart',
     alt: 'Bitcoin on a full-screen chart on the phone',
-    film: [3.6, 5],
+    film: [0, 1.7],
   },
   {
     name: 'Assistant',
     still: 'assistant',
     alt: 'The assistant with a planned order, waiting to be confirmed',
+    film: [4.5, 9.2],
   },
   {
     name: 'Discover',
     still: 'discover',
     alt: 'The Discover screen, with a tile for each kind of market, the market mood and featured coins',
-    film: [5.25, 60],
+    film: [14.35, 16.4],
   },
 ]
 const [WATCHLIST, TRADE, CHART, ASSISTANT, DISCOVER] = TABS.keys()
 
+/** The second at which the recording opens each tab, last one first. */
+const OPENS: ReadonlyArray<readonly [second: number, tab: number]> = [
+  [14.3, DISCOVER],
+  [9.55, TRADE],
+  [4.45, ASSISTANT],
+  [3.15, CHART],
+  [2.1, WATCHLIST],
+]
+
 /** Which tab the recording shows at a given second. */
 function tabAt(second: number): number {
-  if (second < 1.35) return CHART
-  if (second < 3.1) return WATCHLIST
-  return second < 5.1 ? CHART : DISCOVER
+  return OPENS.find(([from]) => second >= from)?.[1] ?? CHART
 }
-
-/** After the recording, the two tabs it does not have. */
-const STILL_MS: Record<number, number> = { [TRADE]: 2400, [ASSISTANT]: 2600 }
 
 export default function PhoneTour({ children }: { children?: ReactNode }) {
   const phone = useRef<HTMLDivElement>(null)
@@ -85,28 +92,18 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
       return
     }
     until.current = null
-    const still = STILL_MS[tab]
-    if (!still) {
-      video.play().catch(() => setPlaying(false))
-      return
-    }
-    const timer = setTimeout(() => {
-      if (tab === TRADE) return setTab(ASSISTANT)
-      video.currentTime = 0
-      setTab(CHART)
-    }, still)
-    return () => clearTimeout(timer)
-  }, [playing, visible, tab, setPlaying])
+    video.play().catch(() => setPlaying(false))
+  }, [playing, visible, setPlaying])
 
   const pick = (index: number) => {
     track('phone_tab_opened', { tab: TABS[index].name })
     setTab(index)
     setPlaying(false)
     const video = film.current
-    const span = TABS[index].film
-    if (!video || !rolling || !span) return
-    until.current = span[1]
-    video.currentTime = span[0]
+    if (!video || !rolling) return
+    const [from, to] = TABS[index].film
+    until.current = to
+    video.currentTime = from
     video.play().catch(() => {})
   }
 
@@ -170,7 +167,7 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
                 muted
                 playsInline
                 preload="none"
-                aria-label="A recording of the terminal on a phone, moving between the chart, the watchlist and Discover"
+                aria-label="A recording of the terminal on a phone: a finger reads the chart, the watchlist opens Ethereum, the assistant plans an order, another one is sent with a slide of the finger, and Discover opens"
                 className={rolling ? undefined : 'home-film-waiting'}
                 onPlaying={() => setRolling(true)}
                 onTimeUpdate={({ currentTarget: video }) => {
@@ -179,8 +176,10 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
                     if (video.currentTime >= stop) video.pause()
                   } else if (!video.paused) setTab(tabAt(video.currentTime))
                 }}
-                onEnded={() => {
-                  if (until.current === null) setTab(TRADE)
+                onEnded={({ currentTarget: video }) => {
+                  if (until.current !== null) return
+                  video.currentTime = 0
+                  video.play().catch(() => setPlaying(false))
                 }}
               >
                 <source
@@ -189,8 +188,8 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
                 />
                 <source src="/screens/mobile.mp4" type="video/mp4" />
               </video>
-              {TABS.map(({ still, alt, film: filmed }, index) =>
-                index === CHART || (rolling && filmed) ? null : (
+              {TABS.map(({ still, alt }, index) =>
+                index === CHART || rolling ? null : (
                   <img
                     key={still}
                     className="home-sheet"
