@@ -7955,7 +7955,12 @@
       "title": "Paket {{plan}} Anda masih aktif",
       "body": "Asisten sekarang berjalan dengan AI yang Anda hubungkan di atas, dan Pairlens tidak lagi menjalankannya untuk Anda. Anda bisa membatalkan paket ini di portal penagihan."
     },
-    "free": "Gratis"
+    "free": "Gratis",
+    "done": {
+      "title": "{{provider}} terhubung.",
+      "body": "Mulai sekarang, AI ini menjawab di asisten, riset, dan semua fitur AI lainnya.",
+      "search": "Mulai sekarang, asisten dan riset bisa mencari di web."
+    }
   },
   "messages": {
     "region": "Pesan",

@@ -23,6 +23,7 @@ import { Door } from './connect-parts'
 import { useStartChatGptSignIn } from './use-chatgpt'
 import { startOpenRouterSignIn, useAiProviders } from './use-ai-connect'
 import type { AiConnectSurface } from '@/lib/analytics-events'
+import type { AiSetupTarget } from '@/stores/ai-setup-store'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import { track } from '@/lib/analytics-events'
 import {
@@ -73,6 +74,9 @@ export function AiConnectCard({
     )
   }
 
+  const setUp = (target: AiSetupTarget) =>
+    open({ target, surface, forQuestion: hasQuestion })
+
   const pick = (
     option: 'chatgpt' | 'openrouter' | 'key' | 'local',
     pluginId?: string,
@@ -102,7 +106,7 @@ export function AiConnectCard({
             onClick={() => {
               pick('chatgpt', CHATGPT_PLUGIN_ID)
               void startChatGpt()
-              open({ target: 'chatgpt', surface })
+              setUp('chatgpt')
             }}
           />
         )}
@@ -116,7 +120,7 @@ export function AiConnectCard({
               pick('openrouter', OPENROUTER_PLUGIN_ID)
               // Inside the click: this is what opens the consent tab.
               startOpenRouterSignIn()
-              open({ target: 'openrouter', surface })
+              setUp('openrouter')
             }}
           />
         )}
@@ -127,7 +131,7 @@ export function AiConnectCard({
           detail={t('aiConnect.key.description')}
           onClick={() => {
             pick('key')
-            open({ target: 'keys', surface })
+            setUp('keys')
           }}
         />
         {has(LOCAL_PLUGIN_ID) && (
@@ -138,7 +142,7 @@ export function AiConnectCard({
             detail={t('aiConnect.local.description')}
             onClick={() => {
               pick('local', LOCAL_PLUGIN_ID)
-              open({ target: 'local', surface })
+              setUp('local')
             }}
           />
         )}

@@ -7955,7 +7955,12 @@
       "title": "Votre offre {{plan}} est toujours active",
       "body": "L’assistant fonctionne désormais avec l’IA que vous connectez ci-dessus, et Pairlens n’en fait plus tourner pour vous. Vous pouvez résilier cette offre dans le portail de facturation."
     },
-    "free": "Gratuit"
+    "free": "Gratuit",
+    "done": {
+      "title": "{{provider}} est connecté.",
+      "body": "Il répond désormais dans l’assistant, dans la recherche et dans toutes les autres fonctions d’IA.",
+      "search": "L’assistant et la recherche peuvent désormais chercher sur le web."
+    }
   },
   "messages": {
     "region": "Messages",

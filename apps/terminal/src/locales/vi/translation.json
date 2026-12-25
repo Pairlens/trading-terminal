@@ -7955,7 +7955,12 @@
       "title": "Gói {{plan}} của bạn vẫn đang hoạt động",
       "body": "Trợ lý giờ chạy trên AI bạn kết nối ở trên, và Pairlens không còn chạy AI thay bạn nữa. Bạn có thể hủy gói này trong cổng thanh toán."
     },
-    "free": "Miễn phí"
+    "free": "Miễn phí",
+    "done": {
+      "title": "Đã kết nối {{provider}}.",
+      "body": "Từ giờ, AI này trả lời trong trợ lý, trong nghiên cứu và mọi tính năng AI khác.",
+      "search": "Từ giờ, trợ lý và nghiên cứu có thể tra cứu trên web."
+    }
   },
   "messages": {
     "region": "Tin nhắn",

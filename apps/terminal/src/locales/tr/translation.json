@@ -7955,7 +7955,12 @@
       "title": "{{plan}} planın hâlâ etkin",
       "body": "Asistan artık yukarıda bağladığın yapay zekâyla çalışıyor ve Pairlens senin için bir tane çalıştırmıyor. Bu planı faturalandırma portalından iptal edebilirsin."
     },
-    "free": "Ücretsiz"
+    "free": "Ücretsiz",
+    "done": {
+      "title": "{{provider}} bağlandı.",
+      "body": "Artık asistanda, araştırmada ve diğer tüm yapay zekâ özelliklerinde yanıtları o veriyor.",
+      "search": "Artık asistan ve araştırma web’de arama yapabiliyor."
+    }
   },
   "messages": {
     "region": "Mesajlar",

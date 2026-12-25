@@ -44,7 +44,8 @@ API bill.
 
 1. Choose **Continue with ChatGPT**. Your browser opens OpenAI's page.
 2. Sign in and allow plan usage for Pairlens.
-3. Come back. The terminal connects by itself and picks a model.
+3. Come back. The terminal connects by itself, picks a model and tells you which
+   one answers from now on.
 
 Your password and any verification code stay between you and OpenAI. The terminal
 never sees them.
@@ -71,7 +72,8 @@ your own OpenRouter credit and lists free models too.
 
 1. Choose **Sign in with OpenRouter**.
 2. Approve the request on OpenRouter's page.
-3. Come back. The key arrives by itself and the assistant is ready.
+3. Come back. The key arrives by itself, and the terminal says which model
+   answers from now on.
 
 In a browser the approval opens in a new tab that closes when it is done. In the
 desktop app it opens your browser and shows a short code to paste back. A code

@@ -8189,7 +8189,12 @@
       "title": "Twój plan {{plan}} jest nadal aktywny",
       "body": "Asystent działa teraz na AI, które podłączysz powyżej, a Pairlens nie prowadzi go już za Ciebie. Możesz anulować ten plan w portalu rozliczeń."
     },
-    "free": "Bezpłatny"
+    "free": "Bezpłatny",
+    "done": {
+      "title": "{{provider}}: połączono.",
+      "body": "Od teraz odpowiada w asystencie, w researchu i we wszystkich pozostałych funkcjach AI.",
+      "search": "Od teraz asystent i research mogą szukać informacji w sieci."
+    }
   },
   "messages": {
     "region": "Wiadomości",

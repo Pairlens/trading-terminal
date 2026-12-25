@@ -11,18 +11,15 @@ import {
   useRef,
   useSyncExternalStore,
 } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 
 import type { PluginManifest } from '@pairlens/plugin-system'
 
 import type { ByokCapability } from '@/lib/plugins/byok-providers'
 import type { OpenRouterChannelMessage } from '@/lib/ai/openrouter-oauth'
-import { ABOUT, toast } from '@/lib/messages'
 import { queryKeys } from '@/lib/api'
 import { isStandalone, openExternalUrl } from '@/lib/platform'
 import { usePairlens } from '@/lib/pairlens-provider'
-import { pluginTitle } from '@/lib/plugin-text'
 import { isByokProvider } from '@/lib/plugins/byok-providers'
 import { getLedgerEntry } from '@/lib/plugins/plugin-ledger'
 import {
@@ -110,8 +107,7 @@ export type OpenRouterSignInState =
   | { phase: 'finishing' }
   | { phase: 'error'; reason: 'expired' | 'failed' }
 
-function useFinishOpenRouter(onConnected?: () => void) {
-  const { t } = useTranslation()
+function useFinishOpenRouter(onConnected: () => Promise<void>) {
   const { pluginManager, notifyPluginStateChange } = usePairlens()
   const queryClient = useQueryClient()
 
@@ -150,15 +146,11 @@ function useFinishOpenRouter(onConnected?: () => void) {
         },
       )
       void queryClient.invalidateQueries({ queryKey: queryKeys.pluginStates() })
-      toast.success(
-        t('aiProviders.connectedToast', {
-          provider: pluginTitle(plugin.manifest),
-        }),
-        ABOUT.assistant,
-      )
-      onConnected?.()
+      // The sign-in is over once its ending has played, not before: the strip
+      // it plays on goes with the state.
+      await onConnected()
     },
-    [pluginManager, notifyPluginStateChange, queryClient, onConnected, t],
+    [pluginManager, notifyPluginStateChange, queryClient, onConnected],
   )
 }
 
@@ -243,7 +235,7 @@ function subscribeSignIn(listener: () => void): () => void {
 }
 
 /** The sign-in's progress, plus the desktop "paste the code" step. */
-export function useOpenRouterSignIn(onConnected?: () => void) {
+export function useOpenRouterSignIn(onConnected: () => Promise<void>) {
   const state = useSyncExternalStore(
     subscribeSignIn,
     () => signInState,
@@ -275,9 +267,9 @@ export function useOpenRouterSignIn(onConnected?: () => void) {
 }
 
 /**
- * Finishes a browser sign-in. Mounted once, in the dialog host, because the
- * dialog itself may be closed (or the whole terminal freshly booted) by the
- * time the consent tab comes back.
+ * Finishes a browser sign-in. Mounted once, with the dialog, whose window may
+ * be closed (or the whole terminal freshly booted) by the time the consent tab
+ * comes back.
  *
  * Two ways the code arrives:
  *   - The callback tab announces it on the channel. Only the tab that began
@@ -286,7 +278,9 @@ export function useOpenRouterSignIn(onConnected?: () => void) {
  *     navigated into the terminal, and the pending record already holds the
  *     code when this mounts.
  */
-export function useOpenRouterCompletion(onConnected?: () => void): void {
+export function useOpenRouterCompletion(
+  onConnected: () => Promise<void>,
+): void {
   const finish = useFinishOpenRouter(onConnected)
   const finishRef = useRef(finish)
   finishRef.current = finish

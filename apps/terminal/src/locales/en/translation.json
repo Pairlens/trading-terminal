@@ -7960,7 +7960,12 @@
       "title": "Your {{plan}} plan is still active",
       "body": "The assistant now runs on the AI you connect above, and Pairlens no longer runs one for you. You can cancel this plan in the billing portal."
     },
-    "free": "Free"
+    "free": "Free",
+    "done": {
+      "title": "{{provider}} is connected.",
+      "body": "From now on it answers in the assistant, in research and in every other AI feature.",
+      "search": "From now on the assistant and research can look things up on the web."
+    }
   },
   "messages": {
     "region": "Messages",

@@ -7955,7 +7955,12 @@
       "title": "Dein {{plan}}-Plan ist noch aktiv",
       "body": "Der Assistent läuft jetzt über die KI, die du oben verbindest, und Pairlens betreibt keine mehr für dich. Du kannst diesen Plan im Abrechnungsportal kündigen."
     },
-    "free": "Kostenlos"
+    "free": "Kostenlos",
+    "done": {
+      "title": "{{provider}} ist verbunden.",
+      "body": "Ab jetzt antwortet es im Assistenten, im Research und in allen anderen KI-Funktionen.",
+      "search": "Ab jetzt können Assistent und Research im Web nachschlagen."
+    }
   },
   "messages": {
     "region": "Nachrichten",
