@@ -544,6 +544,65 @@ describe('kalshi search-entry adapter', () => {
   })
 })
 
+describe('kalshi prices on the board', () => {
+  /** ccxt's own Kalshi, with the feed answering what `markets` says. */
+  async function board(markets: Array<Record<string, unknown>>) {
+    const Exchange = await kalshiPredictionVenue.loadExchangeClass()
+    const exchange = Object.assign(new Exchange({}), {
+      electionsPublicGetSearchSeries: async (
+        params?: Record<string, unknown>,
+      ) => ({
+        current_page:
+          params?.['category'] === 'Economics'
+            ? [{ ...SEARCH_ENTRY, markets }]
+            : [],
+      }),
+    })
+    const response = await fetchPredictionEvents(
+      exchange,
+      {
+        venue: kalshiPredictionVenue,
+        resolver: new OutcomeResolver(
+          kalshiPredictionVenue,
+          new OutcomeKeyMap('kalshi', memoryStorage()),
+        ),
+      },
+      {},
+    )
+    return response.events[0]?.markets[0]?.outcomes
+  }
+  const [market] = SEARCH_ENTRY.markets
+
+  it('prices both legs, which ccxt leaves to a request per outcome', async () => {
+    const [yes, no] = (await board([market])) ?? []
+    expect(yes).toMatchObject({ price: 0.73, bid: 0.72, ask: 0.73 })
+    expect(no).toMatchObject({ price: 0.27, bid: 0.27, ask: 0.28 })
+  })
+
+  it('says nothing about a market nobody has traded or quoted', async () => {
+    const [yes, no] =
+      (await board([
+        {
+          ...market,
+          last_price_dollars: '0.0000',
+          yes_bid_dollars: '0.0000',
+          yes_ask_dollars: '1.0000',
+        },
+      ])) ?? []
+    for (const leg of [yes, no]) {
+      expect(leg?.price).toBeUndefined()
+      expect(leg?.bid).toBeUndefined()
+      expect(leg?.ask).toBeUndefined()
+    }
+  })
+
+  it('prices a settled leg at what it paid', async () => {
+    const [yes, no] = (await board([{ ...market, result: 'no' }])) ?? []
+    expect(yes?.price).toBe(0)
+    expect(no?.price).toBe(1)
+  })
+})
+
 describe('kalshi cold-open merge', () => {
   const entry = (category: string, rank: number, volume: number) => ({
     event_ticker: `${category}-${rank}`,
