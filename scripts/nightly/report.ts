@@ -19,7 +19,7 @@
  * Env: ALERT_PUSH_URL (an ntfy topic; its name is the secret, never print it),
  * RUN_URL, GITHUB_STEP_SUMMARY.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export type Failure = { name: string; why?: string }
@@ -48,15 +48,20 @@ export function summarize(
     // Green because nothing was asked is not green.
     return report.checked === 0 ? [{ name: `${part}: checked nothing` }] : []
   })
-  const failures = [...unfinished, ...reports.flatMap(({ failed }) => failed)]
+  const failed = reports.flatMap((report) => report.failed)
+  const failures = [...unfinished, ...failed]
   const checked = reports.reduce((sum, report) => sum + report.checked, 0)
+  const wrong = [
+    failed.length > 0 && `${failed.length} of ${checked} checks failed`,
+    unfinished.length > 0 &&
+      `${unfinished.length} of ${parts.length} parts did not finish`,
+  ].filter(Boolean)
   return {
     ok: failures.length === 0,
     finished: unfinished.length === 0,
-    title:
-      failures.length === 0
-        ? `Nightly run: all ${checked} checks passed`
-        : `Nightly run: ${failures.length} of ${checked} checks failed`,
+    title: `Nightly run: ${
+      wrong.length > 0 ? wrong.join(', ') : `all ${checked} checks passed`
+    }`,
     lines: failures.map(({ name, why }) => (why ? `${name} (${why})` : name)),
   }
 }
@@ -119,6 +124,8 @@ async function main(): Promise<void> {
     process.env.RUN_URL ?? '',
   ].join('\n')
   console.log(text)
+  // Not there when nothing ran at all, which is when it matters most.
+  mkdirSync(folder, { recursive: true })
   writeFileSync(join(folder, 'summary.md'), text)
   if (process.env.GITHUB_STEP_SUMMARY) {
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, text, { flag: 'a' })

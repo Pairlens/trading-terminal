@@ -60,12 +60,13 @@ describe('the message', () => {
   })
 
   it('counts a part that left no report, and one that checked nothing', () => {
-    const { ok, finished, lines } = summarize(
+    const { ok, finished, title, lines } = summarize(
       ['exchanges', 'sources', 'windows'],
       [fine, { part: 'sources', checked: 0, failed: [] }],
     )
     expect(ok).toBe(false)
     expect(finished).toBe(false)
+    expect(title).toBe('Nightly run: 2 of 3 parts did not finish')
     expect(lines).toEqual([
       'sources: checked nothing',
       'windows: did not finish',
@@ -73,11 +74,16 @@ describe('the message', () => {
   })
 
   it('tells an exchange that failed from a part that broke', () => {
-    const { ok, finished } = summarize(
+    const summary = summarize(
       ['exchanges'],
       [{ part: 'exchanges', checked: 20, failed: [{ name: 'okx: is down' }] }],
     )
-    expect({ ok, finished }).toEqual({ ok: false, finished: true })
+    expect(summary).toEqual({
+      ok: false,
+      finished: true,
+      title: 'Nightly run: 1 of 20 checks failed',
+      lines: ['okx: is down'],
+    })
   })
 
   it('fits a phone', () => {
