@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** The figures of the coin preview that need a decision rather than a format. */
 import { coinKey } from './coin-key'
+import { MOST_BARS } from './preview-chart'
 import type {
+  LaunchpadChart,
   LaunchpadFlow,
   LaunchpadFlowWindow,
   LaunchpadToken,
@@ -36,6 +38,18 @@ const traded = (flow: LaunchpadFlow | undefined): boolean =>
   flow !== undefined && (flow.buys + flow.sells > 0 || flow.volumeUsd > 0)
 
 /**
+ * How far it moved in a window, in per cent. Nobody traded in it: not at all.
+ * Null when somebody did and the feed does not say how far.
+ */
+export function changeIn(
+  token: LaunchpadToken,
+  id: LaunchpadFlowWindow,
+): number | null {
+  const percent = token.flow[id]?.priceChangePercent ?? null
+  return percent === null && !traded(token.flow[id]) ? 0 : percent
+}
+
+/**
  * The windows a coin is old enough to have, and since its launch.
  *
  * A mint of three minutes has no "1h": the feed answers that window with the
@@ -57,10 +71,8 @@ export function movesOf(token: LaunchpadToken, now: number): Array<CoinMove> {
   const moves: Array<CoinMove> = []
   for (const { id, ms } of SHORT) {
     if (age === null || age <= ms) continue
-    const percent = token.flow[id]?.priceChangePercent ?? null
+    const percent = changeIn(token, id)
     if (percent !== null) moves.push({ id, percent })
-    // Nobody traded in that window, so the price did not move in it.
-    else if (!traded(token.flow[id])) moves.push({ id, percent: 0 })
   }
   const day = token.flow.h24?.priceChangePercent ?? null
   if (day !== null) {
@@ -70,6 +82,23 @@ export function movesOf(token: LaunchpadToken, now: number): Array<CoinMove> {
     })
   }
   return moves
+}
+
+/**
+ * The most the whole coin was ever worth: the top of its chart, in the money
+ * of its market cap. Null for a coin older than its chart.
+ */
+export function peakOf(
+  token: LaunchpadToken,
+  { bars, barMs }: LaunchpadChart,
+  readAt: number,
+): number | null {
+  const age = ageMsOf(token, readAt)
+  const cap = token.marketCapUsd ?? token.fdvUsd
+  if (!cap || !token.priceUsd || bars.length === 0) return null
+  if (age === null || age > barMs * MOST_BARS) return null
+  const top = Math.max(token.priceUsd, ...bars.map((bar) => bar.high))
+  return (top / token.priceUsd) * cap
 }
 
 /** What was traded lately: five minutes, or the hour when those were quiet. */

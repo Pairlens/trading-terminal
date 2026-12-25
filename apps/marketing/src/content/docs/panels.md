@@ -220,7 +220,7 @@ kept locally so a revisit paints before the network answers. See
 [DEX and wallets](/docs/dex-trading) for the detail.
 
 Every row of the four memecoin lists opens into a preview when you rest on it: the
-chart, the money going in and out, who holds the coin, and what is wrong with it.
+coin's picture, its market cap, the chart, the money going in and out, who holds the coin, and what is wrong with it.
 See [look inside a coin](/docs/memecoins#look-inside-a-coin).
 
 ## News and sentiment

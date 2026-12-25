@@ -7,6 +7,7 @@
 .coin-read {
   --coin-type: 12.5px;
   --coin-chart: 84px;
+  --coin-picture: 84px;
   --coin-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   font-size: var(--coin-type);
   line-height: 1.2;
@@ -22,6 +23,18 @@
 }
 .coin-down {
   color: var(--coin-down);
+}
+
+/* On a memecoin the picture is the pitch. */
+.coin-head {
+  font-size: var(--coin-type);
+  line-height: 1.2;
+}
+.coin-picture {
+  width: var(--coin-picture);
+  height: var(--coin-picture);
+  border-radius: 14px;
+  font-size: 22px;
 }
 
 .coin-chart {

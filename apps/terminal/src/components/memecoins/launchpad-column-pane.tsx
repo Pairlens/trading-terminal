@@ -95,6 +95,7 @@ import {
 import { QuickBuyAmountDialog } from '@/components/memecoins/quick-buy'
 import { PaneEmpty, PaneErrorBanner } from '@/components/panes/pane-primitives'
 import { SkeletonStatus } from '@/components/panes/pane-skeletons'
+import { useTrendBars } from '@/hooks/use-coin-trend'
 import { useHeldRows } from '@/hooks/use-held-rows'
 import { useLaunchpadColumn } from '@/hooks/use-launchpad'
 import { usePersistedState } from '@/hooks/use-persisted-state'
@@ -244,6 +245,7 @@ function LaunchpadColumn({ stage }: { stage: LaunchpadStage }) {
     scrollRef,
     stagePrefs,
   )
+  useTrendBars(scrollRef, rows, stage)
 
   // Only Legendary spends a cell on this: the other three columns rank tokens
   // minutes old, whose "usual" volume does not exist yet.

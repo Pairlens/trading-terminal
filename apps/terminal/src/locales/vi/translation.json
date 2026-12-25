@@ -7822,6 +7822,7 @@
       "old": "{{age}} trước",
       "sevenDays": "7 ngày",
       "bars": "nến {{length}}",
+      "peak": "Đỉnh {{value}}",
       "week": "7d",
       "launch": "Ra mắt",
       "sinceLaunch": "Từ khi ra mắt",

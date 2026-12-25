@@ -15,13 +15,12 @@ import { BigButton, IconButton } from '../../primitives/phone-kit'
 import type { Ref } from 'react'
 import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
 import {
+  CoinHead,
   CoinRead,
-  useCoinOrigin,
 } from '@/components/memecoins/coin-preview/coin-read'
 import { copyCoinAddress } from '@/components/memecoins/coin-preview/preview-events'
 import { useCoinChart, useLookAlikes } from '@/hooks/use-coin-preview'
 import { useTick } from '@/hooks/use-tick'
-import { formatPrice } from '@/lib/format-price'
 import { haptic } from '@/lib/haptics'
 import { coinKey } from '@/lib/memecoins/coin-key'
 import { VENUE_BY_CHAIN } from '@/lib/memecoins/venue-by-chain'
@@ -49,7 +48,6 @@ export const CoinSheet = memo(function CoinSheet({
   const now = useTick()
   const chart = useCoinChart(token)
   const lookAlikes = useLookAlikes(token)
-  const origin = useCoinOrigin(token, now)
   const coin = coinKey(token)
   // A chain that no connector routes has nothing to open.
   const routed = token.chain in VENUE_BY_CHAIN
@@ -69,15 +67,8 @@ export const CoinSheet = memo(function CoinSheet({
         <div className="grid">
           {tallest && <Room token={tallest} />}
           <div className="flex flex-col [grid-area:1/1]">
-            <p className="flex h-[30px] shrink-0 items-baseline gap-2.5">
-              <strong className="font-display text-[26px] leading-none font-semibold tracking-[-0.045em] tabular-nums">
-                {token.priceUsd === null ? '--' : formatPrice(token.priceUsd)}
-              </strong>
-              <span className="ml-auto min-w-0 truncate text-[13.5px] text-quiet">
-                {origin}
-              </span>
-            </p>
             <div className="coin-read flex flex-1 flex-col">
+              <CoinHead named={false} now={now} token={token} />
               <CoinRead
                 chart={chart}
                 checking={checking}
@@ -120,8 +111,9 @@ const NO_CHART = { state: 'none' } as const
 const Room = memo(function Room({ token }: { token: LaunchpadToken }) {
   const lookAlikes = useLookAlikes(token)
   return (
-    <div aria-hidden className="invisible pt-[30px] [grid-area:1/1]" inert>
+    <div aria-hidden className="invisible [grid-area:1/1]" inert>
       <div className="coin-read">
+        <CoinHead named={false} now={0} token={token} />
         <CoinRead
           chart={NO_CHART}
           checking={false}

@@ -7822,6 +7822,7 @@
       "old": "il y a {{age}}",
       "sevenDays": "7 jours",
       "bars": "bougies {{length}}",
+      "peak": "Pic {{value}}",
       "week": "7d",
       "launch": "Début",
       "sinceLaunch": "Depuis le lancement",

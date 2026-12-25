@@ -8056,6 +8056,7 @@
       "old": "{{age}} назад",
       "sevenDays": "7 дней",
       "bars": "свечи {{length}}",
+      "peak": "Пик {{value}}",
       "week": "7d",
       "launch": "Старт",
       "sinceLaunch": "Со старта",

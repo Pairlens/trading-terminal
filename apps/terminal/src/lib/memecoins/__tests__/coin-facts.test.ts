@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
 
-import { lookAlikesOf, movesOf, tradedLately } from '../coin-facts'
+import { lookAlikesOf, movesOf, peakOf, tradedLately } from '../coin-facts'
 import { NOW, coin, flow } from './coin'
 
 const aged = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString()
@@ -121,5 +121,24 @@ describe('lookAlikesOf', () => {
   test('a coin in two lists at once is not its own copy, nor two', () => {
     const twice = other({ symbol: 'SPEEDY' })
     expect(lookAlikesOf(mine, [mine, twice, twice, mine]).count).toBe(1)
+  })
+})
+
+describe('peakOf', () => {
+  const bar = (high: number) => ({ time: NOW, open: 1, high, low: 1, close: 1 })
+  const chart = { bars: [bar(3), bar(5)], barMs: 5 * 60_000 }
+  const worth = { priceUsd: 2, marketCapUsd: 20_000 }
+
+  test('the top of its chart, in the money of its market cap', () => {
+    expect(peakOf(coin(worth), chart, NOW)).toBe(50_000)
+    // Higher now than in any bar that was read.
+    expect(peakOf(coin({ ...worth, priceUsd: 10 }), chart, NOW)).toBe(20_000)
+  })
+
+  test('nobody can say for a coin older than its chart', () => {
+    const old = coin({ ...worth, createdAt: aged(301) })
+    expect(peakOf(old, chart, NOW)).toBeNull()
+    expect(peakOf(coin({ ...worth, createdAt: null }), chart, NOW)).toBeNull()
+    expect(peakOf(coin({ ...worth, priceUsd: null }), chart, NOW)).toBeNull()
   })
 })

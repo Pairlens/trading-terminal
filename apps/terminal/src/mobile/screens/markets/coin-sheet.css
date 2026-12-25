@@ -102,9 +102,10 @@
 }
 .pl-coin-sheet .coin-read {
   --coin-type: 14px;
-  --coin-chart: 88px;
+  --coin-chart: 80px;
+  --coin-picture: 72px;
 }
-.pl-coin-sheet .coin-chart {
+.pl-coin-sheet .coin-head {
   margin-top: 4px;
 }
 /* A phone in Safari has 660px. What is left of the chart still says up or
@@ -115,7 +116,8 @@
   }
   .pl-coin-sheet .coin-read {
     --coin-type: 13px;
-    --coin-chart: 52px;
+    --coin-chart: 40px;
+    --coin-picture: 52px;
   }
 }
 /* What a shorter coin leaves over goes to its last block. */

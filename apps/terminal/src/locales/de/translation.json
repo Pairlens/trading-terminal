@@ -7822,6 +7822,7 @@
       "old": "{{age}} alt",
       "sevenDays": "7 Tage",
       "bars": "{{length}}-Kerzen",
+      "peak": "Hoch {{value}}",
       "week": "7d",
       "launch": "Start",
       "sinceLaunch": "Seit dem Start",

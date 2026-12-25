@@ -7827,6 +7827,7 @@
       "old": "{{age}} old",
       "sevenDays": "7 days",
       "bars": "{{length}} bars",
+      "peak": "Peak {{value}}",
       "week": "7d",
       "launch": "Launch",
       "sinceLaunch": "Since launch",

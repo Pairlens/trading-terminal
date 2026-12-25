@@ -9,7 +9,7 @@
  * the Legendary coins, asked for once for the whole list.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type {
   LaunchpadChart,
@@ -17,6 +17,7 @@ import type {
   LaunchpadListing,
   LaunchpadToken,
 } from '@pairlens/shared/instrument-types'
+import type { PluginManager } from '@pairlens/plugin-system/manager'
 
 import type { LookAlikes } from '@/lib/memecoins/coin-facts'
 import { usePairlens } from '@/lib/pairlens-provider'
@@ -45,13 +46,13 @@ export type CoinChartState =
   /** `at` is when it was read: the bars run up to then. */
   | { state: 'ready'; chart: LaunchpadChart; at: number }
 
-export function useCoinChart(token: LaunchpadToken): CoinChartState {
-  const { pluginManager, pluginsReady } = usePairlens()
-  const { address, chain, createdAt } = token
-  const settled = useSettled(address)
-  const { data, dataUpdatedAt, status } = useQuery({
+/** The bars of a coin: one answer for its card and for the line on its row. */
+export function coinChartQuery(
+  pluginManager: PluginManager,
+  { address, chain, createdAt }: LaunchpadToken,
+) {
+  return queryOptions({
     queryKey: ['launchpad-chart', chain, address],
-    enabled: pluginsReady && settled && token.stage !== 'legendary',
     queryFn: async (): Promise<LaunchpadChart | null> => {
       const result = await pluginManager.execute('market-data:launchpad', {
         action: 'chart',
@@ -60,10 +61,19 @@ export function useCoinChart(token: LaunchpadToken): CoinChartState {
       })
       return (result as LaunchpadChart | null) ?? null
     },
-    refetchInterval: CHART_REFRESH_MS,
     staleTime: CHART_REFRESH_MS / 2,
     // A second try is another request out of the ticket's budget.
     retry: false,
+  })
+}
+
+export function useCoinChart(token: LaunchpadToken): CoinChartState {
+  const { pluginManager, pluginsReady } = usePairlens()
+  const settled = useSettled(token.address)
+  const { data, dataUpdatedAt, status } = useQuery({
+    ...coinChartQuery(pluginManager, token),
+    enabled: pluginsReady && settled && token.stage !== 'legendary',
+    refetchInterval: CHART_REFRESH_MS,
   })
   return useMemo(() => {
     if (data) {

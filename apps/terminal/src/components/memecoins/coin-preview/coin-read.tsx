@@ -26,9 +26,19 @@ import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
 import type { CoinChartState } from '@/hooks/use-coin-preview'
 import type { CoinMove, LookAlikes } from '@/lib/memecoins/coin-facts'
 import type { CoinVerdict, HolderBar } from '@/lib/memecoins/verdict'
-import { formatCount } from '@/components/memecoins/memecoin-pane-primitives'
+import {
+  TokenMark,
+  formatCount,
+  formatWorth,
+} from '@/components/memecoins/memecoin-pane-primitives'
 import { formatPrice } from '@/lib/format-price'
-import { ageMsOf, movesOf, tradedLately } from '@/lib/memecoins/coin-facts'
+import {
+  ageMsOf,
+  movesOf,
+  peakOf,
+  tradedLately,
+} from '@/lib/memecoins/coin-facts'
+import { worthOf } from '@/lib/memecoins/coin-trend'
 import {
   CHART_HEIGHT,
   CHART_WIDTH,
@@ -67,7 +77,7 @@ export function formatLife(ms: number): string {
 }
 
 /** Where it comes from and how old it is, or the chain it lives on. */
-export function useCoinOrigin(token: LaunchpadToken, now: number): string {
+function useCoinOrigin(token: LaunchpadToken, now: number): string {
   const { t } = useTranslation()
   if (token.stage === 'legendary') return chainNameOf(token) ?? token.symbol
   const age = ageMsOf(token, now)
@@ -76,29 +86,65 @@ export function useCoinOrigin(token: LaunchpadToken, now: number): string {
   return token.launchpad ? `${token.launchpad}, ${old}` : old
 }
 
-/** What it is, where it comes from and what it costs. */
+/**
+ * The coin itself: its picture, and what the whole of it is worth.
+ *
+ * The market cap leads because it is the number that compares: a price says
+ * nothing until you know how many tokens there are. It is still there, for
+ * whoever is about to pay it.
+ */
 export function CoinHead({
+  named = true,
   now,
   token,
 }: {
+  /** False where the row that says its name is still in sight. */
+  named?: boolean
   now: number
   token: LaunchpadToken
 }) {
+  const { t } = useTranslation()
   const origin = useCoinOrigin(token, now)
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        {/* A name can carry marks that turn the text around it. */}
-        <bdi className="block truncate font-display text-[15px] leading-[1.2] font-semibold tracking-[-0.025em]">
-          {token.name || token.symbol}
-        </bdi>
-        <span className="mt-0.5 block truncate text-[12px] leading-[1.2] text-quiet">
-          {origin}
-        </span>
+    <div className="coin-head flex items-center gap-3">
+      <TokenMark
+        address={token.address}
+        className="coin-picture"
+        iconUrl={token.iconUrl}
+        // Of its own, or the last coin's picture stays until this one is here.
+        key={token.address}
+        symbol={token.symbol}
+      />
+      <div className="min-w-0 flex-1">
+        {named && (
+          // A name can carry marks that turn the text around it.
+          <bdi className="block truncate font-display text-[1.2em] leading-[1.2] font-semibold tracking-[-0.025em]">
+            {token.name || token.symbol}
+          </bdi>
+        )}
+        {named && (
+          <span className="mt-0.5 block truncate text-[0.96em] text-quiet">
+            {origin}
+          </span>
+        )}
+        <p className={cn('flex items-baseline gap-[7px]', named && 'mt-[7px]')}>
+          <strong className="font-display text-[2.24em] leading-none font-semibold tracking-[-0.045em] tabular-nums">
+            {formatWorth(worthOf(token))}
+          </strong>
+          <span className="min-w-0 truncate text-quiet">
+            {t('memecoins.stats.marketCap')}
+          </span>
+        </p>
+        <p className="mt-[5px] flex items-baseline gap-[5px] text-quiet">
+          {t('memecoins.stats.price')}
+          <span className="font-mono text-[0.96em] text-foreground tabular-nums">
+            {token.priceUsd === null ? '--' : formatPrice(token.priceUsd)}
+          </span>
+          {!named && (
+            <span className="ml-auto min-w-0 truncate pl-2">{origin}</span>
+          )}
+        </p>
       </div>
-      <strong className="shrink-0 font-display text-[22px] leading-none font-semibold tracking-[-0.045em] tabular-nums">
-        {token.priceUsd === null ? '--' : formatPrice(token.priceUsd)}
-      </strong>
     </div>
   )
 }
@@ -213,12 +259,16 @@ function Moves({
   token: LaunchpadToken
 }) {
   const { t } = useTranslation()
-  const scale =
+  const peak =
+    chart.state === 'ready' ? peakOf(token, chart.chart, chart.at) : null
+  const note =
     token.stage === 'legendary'
       ? t('memecoins.preview.sevenDays')
-      : chart.state === 'ready'
-        ? t('memecoins.preview.bars', { length: length(chart.chart.barMs) })
-        : null
+      : peak !== null
+        ? t('memecoins.preview.peak', { value: formatWorth(peak) })
+        : chart.state === 'ready'
+          ? t('memecoins.preview.bars', { length: length(chart.chart.barMs) })
+          : null
   const nameOf = ({ id }: CoinMove) => {
     if (id === 'week') return t('memecoins.preview.week')
     if (id !== 'launch') return t(`memecoins.flow.${id}`)
@@ -227,7 +277,7 @@ function Moves({
       : t('memecoins.preview.sinceLaunch')
   }
   return (
-    // One line. What the bars are is the first thing to go when it is short.
+    // One line. The note at its end is the first thing to go.
     <p className="coin-moves flex flex-wrap items-baseline gap-x-3 overflow-hidden whitespace-nowrap text-quiet">
       {moves.map((move) => (
         <span key={move.id}>
@@ -237,7 +287,7 @@ function Moves({
           </b>
         </span>
       ))}
-      {scale && <span className="ml-auto">{scale}</span>}
+      {note && <span className="ml-auto">{note}</span>}
     </p>
   )
 }

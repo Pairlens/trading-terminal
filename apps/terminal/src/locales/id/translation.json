@@ -7822,6 +7822,7 @@
       "old": "{{age}} lalu",
       "sevenDays": "7 hari",
       "bars": "candle {{length}}",
+      "peak": "Puncak {{value}}",
       "week": "7d",
       "launch": "Rilis",
       "sinceLaunch": "Sejak rilis",

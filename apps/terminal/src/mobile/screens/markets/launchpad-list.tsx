@@ -4,9 +4,9 @@
  * Memecoins, one stage of their life at a time.
  *
  * The desktop shows the four stages as four columns. Here they are four picks
- * over one list, and only the picked one asks its feed. The bar at the end of
- * a row says the one thing its stage is about: how far up the curve a token
- * is, who is buying and who is selling, or how a large one did today.
+ * over one list, and only the picked one asks its feed. At the end of a row is
+ * where the coin is going. A new mint has not been anywhere yet, so that list
+ * shows who is buying and who is selling instead.
  *
  * Holding a row, or tapping its picture, opens a closer look at the coin
  * (`coin-sheet.tsx`). The list keeps its order for as long as that is open.
@@ -18,15 +18,9 @@ import { normalizeInstrumentId } from '@pairlens/shared/market-ref'
 
 import { cn } from '@pairlens/ui'
 import { useMobileActions, useMobileFocus } from '../../mobile-focus-context'
-import { swingScale } from '../../lib/swing-scale'
 import { Picks } from '../../primitives/phone-kit'
 import { ScreenNote } from '../../primitives/screen-note'
-import {
-  CurveBar,
-  FlowBar,
-  MoveBar,
-  SwingRow,
-} from '../../primitives/swing-row'
+import { FlowBar, SwingRow } from '../../primitives/swing-row'
 import { CoinSheet } from './coin-sheet'
 import { ListFrame, ListSkeleton, useOpenOnChart } from './list-frame'
 import { useCoinWheel } from './use-coin-wheel'
@@ -35,20 +29,24 @@ import type {
   LaunchpadToken,
 } from '@pairlens/shared/instrument-types'
 import {
+  ChangeCell,
   TokenMark,
   formatAge,
   formatFlowCount,
-  formatMcap,
+  formatWorth,
 } from '@/components/memecoins/memecoin-pane-primitives'
+import { CoinTrendLine } from '@/components/memecoins/coin-trend-line'
 import { countPreview } from '@/components/memecoins/coin-preview/preview-events'
 import { VerdictIcon } from '@/components/memecoins/coin-preview/verdict-icon'
 import { verdictWords } from '@/components/memecoins/coin-preview/verdict-words'
 import { useLegendHolders } from '@/hooks/use-coin-preview'
+import { useCoinTrend, useTrendBars } from '@/hooks/use-coin-trend'
 import { useLaunchpadColumn } from '@/hooks/use-launchpad'
 import { assetClassVisual } from '@/lib/asset-class/visuals'
 import { haptic } from '@/lib/haptics'
 import { activeFlow } from '@/lib/memecoins/board-prefs'
 import { coinKey } from '@/lib/memecoins/coin-key'
+import { worthOf } from '@/lib/memecoins/coin-trend'
 import { holdRows } from '@/lib/memecoins/held-rows'
 import { VENUE_BY_CHAIN } from '@/lib/memecoins/venue-by-chain'
 import { judgeCoin, mostToSay } from '@/lib/memecoins/verdict'
@@ -111,10 +109,6 @@ export function LaunchpadList({
         : tokens,
     [tokens, wanted],
   )
-  const scale = useMemo(
-    () => swingScale(tokens.map((token) => token.flow.h24?.priceChangePercent)),
-    [tokens],
-  )
 
   const look = useCallback(
     (coin: string) => {
@@ -135,6 +129,7 @@ export function LaunchpadList({
     () => (held ? holdRows(held, found).rows : found),
     [held, found],
   )
+  useTrendBars(wheel.list, rows, stage)
   const token = rows.find((row) => coinKey(row) === wheel.coin)
   const holders = useLegendHolders(rows, wheel.coin !== null)
   const tallest = useMemo(
@@ -209,7 +204,6 @@ export function LaunchpadList({
             key={coinKey(row)}
             onOpen={open}
             readAt={fetchedAt}
-            scale={scale}
             selected={`${focusedVenue}:${focusedPair}`}
             stage={stage}
             token={row}
@@ -236,48 +230,34 @@ export function LaunchpadList({
 const TokenRow = memo(function TokenRow({
   token,
   stage,
-  scale,
   selected,
   readAt,
   onOpen,
 }: {
   token: LaunchpadToken
   stage: LaunchpadStage
-  scale: number
   /** The market on the chart, `venue:pair`. */
   selected: string
   /** When the feed answered: an age is counted from there. */
   readAt: number | null
   onOpen: (token: LaunchpadToken) => void
 }) {
+  const trend = useCoinTrend(token)
   const flow = activeFlow(token, stage)
-  // What is new about it: minted a minute ago, or graduated one.
-  const born =
-    stage === 'new'
-      ? token.createdAt
-      : stage === 'graduated'
-        ? token.graduatedAt
-        : null
   return (
     <div className="pl-coin-row" data-coin={coinKey(token)}>
       <SwingRow
         bar={
-          stage === 'graduating' ? (
-            <CurveBar
-              progress={token.curveProgress}
-              rebuilt={token.source !== 'jupiter-gems'}
-            />
-          ) : stage === 'legendary' ? (
-            <MoveBar
-              change={token.flow.h24?.priceChangePercent}
-              scale={scale}
-            />
+          trend && stage !== 'new' ? (
+            <CoinTrendLine height={34} trend={trend} width={112} />
           ) : (
-            <FlowBar
-              buys={flow?.buys ?? 0}
-              format={formatFlowCount}
-              sells={flow?.sells ?? 0}
-            />
+            stage !== 'legendary' && (
+              <FlowBar
+                buys={flow?.buys ?? 0}
+                format={formatFlowCount}
+                sells={flow?.sells ?? 0}
+              />
+            )
           )
         }
         coin={
@@ -306,17 +286,54 @@ const TokenRow = memo(function TokenRow({
         under={
           <>
             <span className="font-mono text-foreground tabular-nums">
-              {formatMcap(token.marketCapUsd ?? token.fdvUsd)}
+              {formatWorth(worthOf(token))}
             </span>
-            <span className="min-w-0 truncate text-[13px]">
-              {born && readAt ? formatAge(born, readAt) : token.name}
-            </span>
+            <StageFact readAt={readAt} stage={stage} token={token} />
           </>
         }
       />
     </div>
   )
 })
+
+/** The one thing its stage is about, and its name where that leaves room. */
+function StageFact({
+  readAt,
+  stage,
+  token,
+}: {
+  readAt: number | null
+  stage: LaunchpadStage
+  token: LaunchpadToken
+}) {
+  if (stage === 'new' || stage === 'graduated') {
+    const born = stage === 'new' ? token.createdAt : token.graduatedAt
+    return (
+      <span className="min-w-0 truncate text-[13px]">
+        {born && readAt ? formatAge(born, readAt) : token.name}
+      </span>
+    )
+  }
+  return (
+    <>
+      {stage === 'legendary' ? (
+        <ChangeCell
+          className="font-mono text-[13px] font-medium tabular-nums"
+          percent={token.flow.h24?.priceChangePercent ?? null}
+        />
+      ) : (
+        token.curveProgress !== null && (
+          <span className="font-mono text-[13px] font-medium text-asset-memecoin-text tabular-nums">
+            {/* A curve worked out from the price rather than published. */}
+            {token.source === 'jupiter-gems' ? '' : '~'}
+            {Math.round(token.curveProgress * 100)}%
+          </span>
+        )
+      )}
+      <span className="min-w-0 truncate text-[13px]">{token.name}</span>
+    </>
+  )
+}
 
 /** The same answer as the sheet it opens, down to the words. */
 function TokenVerdict({ token }: { token: LaunchpadToken }) {

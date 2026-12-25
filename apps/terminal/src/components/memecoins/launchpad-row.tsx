@@ -3,7 +3,8 @@
 /**
  * One token of a launchpad column.
  *
- * Its picture, its name, what it is worth and who is buying. The whole row
+ * Its picture, its name, what it is worth and where that is going. A new mint
+ * has not been anywhere yet, so it shows who is buying instead. The whole row
  * opens the chart; the picture, the social links and the bolt sit on top of
  * that link as controls of their own, because a link inside a link is not
  * HTML.
@@ -15,7 +16,15 @@ import { memo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'motion/react'
-import { AtSign, CandlestickChart, Globe, Send, Users } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  AtSign,
+  CandlestickChart,
+  Globe,
+  Send,
+  Users,
+} from 'lucide-react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 import { normalizeInstrumentId } from '@pairlens/shared/market-ref'
@@ -25,6 +34,7 @@ import type {
 } from '@pairlens/shared/instrument-types'
 
 import type { useQuickBuy } from '@/hooks/use-quick-buy'
+import { CoinTrendLine } from '@/components/memecoins/coin-trend-line'
 import { VerdictIcon } from '@/components/memecoins/coin-preview/verdict-icon'
 import { verdictWords } from '@/components/memecoins/coin-preview/verdict-words'
 import {
@@ -34,6 +44,7 @@ import {
   TokenMark,
   formatCount,
   formatMcap,
+  formatWorth,
 } from '@/components/memecoins/memecoin-pane-primitives'
 import { QuickBuyButton } from '@/components/memecoins/quick-buy'
 import {
@@ -41,6 +52,7 @@ import {
   TokenImageLightbox,
   tokenMarkLayoutId,
 } from '@/components/memecoins/token-image-lightbox'
+import { useCoinTrend } from '@/hooks/use-coin-trend'
 import { track } from '@/lib/analytics-events'
 import {
   UNUSUAL_TURNOVER,
@@ -49,6 +61,7 @@ import {
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { activeFlow } from '@/lib/memecoins/board-prefs'
 import { coinKey } from '@/lib/memecoins/coin-key'
+import { worthOf } from '@/lib/memecoins/coin-trend'
 import { VENUE_BY_CHAIN } from '@/lib/memecoins/venue-by-chain'
 import { judgeCoin } from '@/lib/memecoins/verdict'
 
@@ -89,26 +102,36 @@ export const LaunchpadRow = memo(function LaunchpadRow({
   const progress = stage === 'graduating' ? token.curveProgress : null
   const nearly = progress !== null && progress >= NEARLY_THERE
 
-  const worth = token.marketCapUsd ?? token.fdvUsd
+  // Off its list before it has a line worth drawing.
+  const trend = useCoinTrend(token)
+  const line = stage === 'new' ? null : trend
+  const worth = worthOf(token)
 
   const action = (
     <RowAction quickBuy={quickBuy} quickBuySol={quickBuySol} token={token} />
   )
   const cap = (
-    <span className="block font-display text-[14px] leading-[1.15] font-semibold tracking-[-0.02em]">
-      {worth && worth >= 1 ? (
-        formatMcap(worth)
-      ) : (
-        <span className="text-muted-foreground">--</span>
+    <span
+      className={cn(
+        'flex items-center gap-0.5 font-display text-[14px] leading-[1.15] font-semibold tracking-[-0.02em]',
+        !worth && 'text-muted-foreground',
       )}
+    >
+      {stage === 'new' && <SinceLaunch token={token} />}
+      {formatWorth(worth)}
     </span>
   )
   const under =
     stage === 'legendary' ? (
-      <ChangeCell
-        className="font-mono text-[11.5px] leading-none font-medium"
-        percent={token.flow.h24?.priceChangePercent ?? null}
-      />
+      <span className="flex items-center gap-1.5">
+        {line && <CoinTrendLine height={20} trend={line} width={40} />}
+        <ChangeCell
+          className="font-mono text-[11.5px] leading-none font-medium"
+          percent={token.flow.h24?.priceChangePercent ?? null}
+        />
+      </span>
+    ) : line ? (
+      <CoinTrendLine height={22} trend={line} width={78} />
     ) : (
       <FlowPair flow={activeFlow(token, stage)} />
     )
@@ -166,11 +189,20 @@ export const LaunchpadRow = memo(function LaunchpadRow({
             turnover={turnover}
           />
           <TokenFacts token={token} />
+          {/* Last, so it is what goes when the column has no room for it. */}
+          {line && stage !== 'legendary' && (
+            <FlowPair flow={activeFlow(token, stage)} />
+          )}
         </span>
       </span>
 
       {!stacked && (
-        <span className="relative flex flex-col items-end gap-[5px] whitespace-nowrap tabular-nums">
+        <span
+          className={cn(
+            'relative flex flex-col items-end whitespace-nowrap tabular-nums',
+            line ? 'gap-0.5' : 'gap-[5px]',
+          )}
+        >
           {cap}
           {under}
         </span>
@@ -187,6 +219,26 @@ export const LaunchpadRow = memo(function LaunchpadRow({
     </li>
   )
 })
+
+/** Up or down from its first price, which is all the past a new mint has. */
+function SinceLaunch({ token }: { token: LaunchpadToken }) {
+  const { t } = useTranslation()
+  const percent = Math.round(token.flow.h24?.priceChangePercent ?? 0)
+  if (percent === 0) return null
+  const Arrow = percent > 0 ? ArrowUp : ArrowDown
+  return (
+    <>
+      <Arrow
+        aria-hidden
+        className={cn('size-3', percent > 0 ? 'text-up' : 'text-down')}
+        strokeWidth={3}
+      />
+      <span className="sr-only">
+        {t('memecoins.preview.sinceLaunch')} <ChangeCell percent={percent} />
+      </span>
+    </>
+  )
+}
 
 /** The bolt where one press can buy, a chart where it can only be looked at. */
 export function RowAction({

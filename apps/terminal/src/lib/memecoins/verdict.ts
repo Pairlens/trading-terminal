@@ -148,7 +148,7 @@ export function isFactory(token: LaunchpadToken): boolean | null {
   return made > MANY_COINS && graduated < made * FEW_GRADUATE
 }
 
-const isDrained = (token: LaunchpadToken): boolean =>
+export const isDrained = (token: LaunchpadToken): boolean =>
   token.liquidityUsd !== null && token.liquidityUsd < DRAINED_USD
 
 function isThin(token: LaunchpadToken): boolean | null {

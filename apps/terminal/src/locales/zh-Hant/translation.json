@@ -7822,6 +7822,7 @@
       "old": "{{age}}前",
       "sevenDays": "7 天",
       "bars": "{{length}} K 線",
+      "peak": "最高 {{value}}",
       "week": "7d",
       "launch": "發行",
       "sinceLaunch": "發行以來",

@@ -8056,6 +8056,7 @@
       "old": "{{age}} temu",
       "sevenDays": "7 dni",
       "bars": "świece {{length}}",
+      "peak": "Szczyt {{value}}",
       "week": "7d",
       "launch": "Start",
       "sinceLaunch": "Od startu",

@@ -171,10 +171,12 @@ and the sum of every price so you can see whether the field is collectively
 priced above or below a fair 100%. A 128-candidate race read one market at a
 time never answers "who is winning". This does.
 
-**Memecoins** open on the same four stages as the desktop board. Hold a coin for a
+**Memecoins** open on the same four stages as the desktop board, with the market cap
+under each name and [the same line](/docs/memecoins#the-board) of where it has been at
+the end of the row. New mints show buys against sells there. Hold a coin for a
 moment, or tap its picture, and its row slides to the top and becomes the head of a
 sheet with everything [the desktop preview](/docs/memecoins#look-inside-a-coin)
-shows: the chart, the money going in and out, who holds it and the eight checks. The
+shows: its picture, market cap and price, the chart, the money going in and out, who holds it and the eight checks. The
 list above it turns like a wheel, so you go through coins without closing anything.
 Swipe the sheet sideways for the next one, or pull it down to go back to where you
 were. A plain tap on a row still opens the chart.

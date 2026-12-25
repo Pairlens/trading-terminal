@@ -82,12 +82,24 @@ multiple: `$310M · 1.4×` means the coin traded 1.4 times as much of itself tod
 as the median coin in the column. Volume alone cannot say that, because $310M is
 enormous for a $500M coin and a quiet day for a $14B one. Past 3× it is marked.
 
-Every row on the other three columns carries market cap and a buy/sell bar: the
-buy count on the left, the sell count on the right, and between them a bar whose
-green-to-red boundary is the ratio. The counts are there because 8 buys to 1 sell
-and 800 to 100 are the same ratio and very different events. Every part of that
-cell is a fixed width, so the same ratio lands in the same place all the way down
-the column. On a narrow pane the counts drop and the bar stays.
+**Every row leads with market cap, not price.** A price says nothing until you know
+how many tokens there are: SHIB trades below a thousandth of a cent and is worth more
+than a billion dollars. The price is one glance away in
+[the preview](#look-inside-a-coin).
+
+**Under the market cap is where it has been.** On Graduating and Graduated the line
+covers the last hour, or the coin's whole life when it is younger than that. On
+Legendary it covers the last 24 hours and stands beside the day's move. Green went
+up, red went down, and grey moved less than 1%. A cliff at the end of a line is a
+pool that somebody emptied, and that row reads `$0`.
+
+A coin is on New mints for about a minute, which is too short to have a past, so
+that column shows who is buying instead: the buy count on the left, the sell count
+on the right, and between them a bar whose green-to-red boundary is the ratio. The
+counts are there because 8 buys to 1 sell and 800 to 100 are the same ratio and very
+different events. The arrow beside the market cap says whether the coin is above or
+below its first price. Graduating and Graduated carry the same bar beside the holders
+when the column is wide enough for it.
 
 A token with no picture gets a coloured mark instead of a grey one. It is
 generated from the token's own address, so it is the same mark on every device
@@ -104,7 +116,8 @@ Rest the pointer on any row for a quarter of a second and the row opens into a
 card beside its list. It answers the questions you would otherwise open five tabs
 for, and it never covers the list you are reading.
 
-From the top: the price, a small chart, and the moves that matter at that age.
+From the top: the coin's picture, its market cap and its price, a small chart, the
+moves that matter at that age, and the highest market cap the coin ever had.
 Then what was traded in the last five minutes, split into bought and sold, with
 the liquidity, the holders and the traders behind it. Then who holds the coin, who
 made it, and whether another coin on the board carries the same ticker.
@@ -194,7 +207,7 @@ holder count is the verdict of [the eight checks](#the-eight-checks): plain when
 they found something, and a question mark when there is not enough to tell.
 The name follows the ticker, under them come the stage figure (age, curve, time
 since migration or the day's move), the holders and the social links, and at the
-right market cap over buys and sells.
+right market cap over the line of where it has been.
 
 The picture is the pitch on a memecoin, so the mark is larger here than
 anywhere else in the terminal, and clicking it grows the mark out of its row
@@ -308,9 +321,13 @@ the token trades in, which is the number you want for a token rather than for a
 particular pool, and it needs one request where a pool lookup needs two. On
 chains other than Solana the chart still comes from the pool providers.
 
-**The preview** asks for one more thing than the list already carries: the small
-chart, one request per coin, and only once you rest on it. Who holds the coin comes
-in the same Jupiter answer that fills the columns. Legendary coins bring their seven
+**The lines and the preview** need one more thing than the list already carries: the
+bars of a coin, one request each. Pairlens asks for the coins you can see on
+Graduating and Graduated, a few at once when the board opens and then one every four
+seconds, and for any other coin when you rest on it. Until those bars arrive the line
+is drawn from the 5 minute and 1 hour moves in the list, and every refresh adds a
+point to it. Who holds the coin comes in the same Jupiter answer that fills the
+columns. Legendary coins bring their seven
 days of price from CoinGecko, and the ones on Solana get their holders from Jupiter
 in a single request for the whole column.
 

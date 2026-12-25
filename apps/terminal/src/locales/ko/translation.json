@@ -7822,6 +7822,7 @@
       "old": "{{age}} 전",
       "sevenDays": "7일",
       "bars": "{{length}} 봉",
+      "peak": "최고 {{value}}",
       "week": "7d",
       "launch": "출시",
       "sinceLaunch": "출시 이후",

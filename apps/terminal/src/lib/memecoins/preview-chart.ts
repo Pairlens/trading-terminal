@@ -14,7 +14,7 @@ export const CHART_HEIGHT = 84
 const PAD = 4
 
 /** Bars there is room for. */
-const MOST = 60
+export const MOST_BARS = 60
 /** A chart of three bars is not three walls. */
 const FEWEST = 24
 
@@ -47,7 +47,7 @@ export function fillBars(
   const slot = (time: number) => Math.floor(time / barMs)
   const bySlot = new Map(bars.map((bar) => [slot(bar.time), bar]))
   const last = Math.max(slot(now), slot(bars[bars.length - 1].time))
-  const from = Math.max(slot(bars[0].time), last - MOST + 1)
+  const from = Math.max(slot(bars[0].time), last - MOST_BARS + 1)
   // What it was worth when the first of the sixty opened.
   let price = bars[0].open
   for (const bar of bars) if (slot(bar.time) < from) price = bar.close
