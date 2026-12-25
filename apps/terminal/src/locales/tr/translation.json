@@ -5417,7 +5417,8 @@
     "noneInstalled": "Bu adım için yüklü sağlayıcı eklentisi yok. Eklentiler sayfasından bir tane ekle.",
     "stepSearch": "Web araması",
     "searchHint": "İsteğe bağlı. Research’ü ve yanıtları canlı web kaynaklarına dayandırır. Yapay zekâ onsuz da çalışır.",
-    "manage": "Sağlayıcıları yönet"
+    "manage": "Sağlayıcıları yönet",
+    "searchHintOwn": "{{provider}} zaten senin için web’de arama yapıyor ve her arama oradaki hesabına yazılıyor. Onun yerine kullanmak için bunlardan birini bağla."
   },
   "geoRestriction": {
     "title": "{{exchange}} burada kullanılamıyor",

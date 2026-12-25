@@ -5417,7 +5417,8 @@
     "noneInstalled": "No hay plugins de proveedores instalados para este paso. Agrega uno desde la página Plugins.",
     "stepSearch": "Búsqueda web",
     "searchHint": "Opcional. Fundamenta el research y las respuestas en fuentes web en vivo; la IA funciona sin esto.",
-    "manage": "Gestionar proveedores"
+    "manage": "Gestionar proveedores",
+    "searchHintOwn": "{{provider}} ya busca en la web por ti, y cada búsqueda cuenta en tu cuenta de allí. Conecta uno de estos para usarlo en su lugar."
   },
   "geoRestriction": {
     "title": "{{exchange}} no está disponible aquí",

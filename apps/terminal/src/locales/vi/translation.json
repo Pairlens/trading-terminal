@@ -5417,7 +5417,8 @@
     "noneInstalled": "Chưa cài plugin nhà cung cấp nào cho bước này. Thêm một plugin từ trang Plugin.",
     "stepSearch": "Tìm kiếm web",
     "searchHint": "Tùy chọn. Neo phần nghiên cứu và câu trả lời vào nguồn web trực tiếp. AI vẫn hoạt động khi không có.",
-    "manage": "Quản lý nhà cung cấp"
+    "manage": "Quản lý nhà cung cấp",
+    "searchHintOwn": "{{provider}} đã tự tìm kiếm trên web cho bạn, và mỗi lượt tìm được tính vào tài khoản của bạn ở đó. Kết nối một trong các dịch vụ này để dùng thay thế."
   },
   "geoRestriction": {
     "title": "{{exchange}} không khả dụng ở đây",

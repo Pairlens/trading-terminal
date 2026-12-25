@@ -5,6 +5,7 @@ import { loadAnthropic } from '../lib/ai-sdk-lazy'
 import { streamAnthropic } from '../lib/inference-sse'
 import { fetchModelRows } from '../lib/model-list'
 import { rewrittenModel } from '../lib/rewritten-model'
+import { searchWithAnthropic } from '../lib/vendor-web-search'
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
 import type { AiModel } from '@pairlens/shared/ai-models'
 import type { InferenceMessage } from '@pairlens/shared/plugin-types'
@@ -15,6 +16,8 @@ import type {
 } from '@pairlens/plugin-system/types'
 
 const DEFAULT_MODEL = 'claude-opus-5-6'
+/** Reads the pages of a web search, whichever Claude answers. */
+const SEARCH_MODEL = 'claude-haiku-5-5'
 /**
  * The API insists on a limit, and thinking counts towards it: a tight one is
  * spent before the first word of the answer.
@@ -276,6 +279,22 @@ export function createAnthropicInferencePlugin(
     )
   }
 
+  const searchWeb: PluginInstance['searchWeb'] = (request, options) =>
+    searchWithAnthropic(
+      {
+        label: 'Anthropic',
+        url: 'https://api.anthropic.com/v1/messages',
+        headers: {
+          'x-api-key': String(config['apiKey'] ?? ''),
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        signal: options?.signal,
+      },
+      request,
+      [SEARCH_MODEL, options?.model?.trim() || configuredModel()],
+    )
+
   async function listModels(): Promise<Array<AiModel>> {
     return anthropicModels(
       await fetchModelRows('https://api.anthropic.com/v1/models?limit=1000', {
@@ -305,6 +324,7 @@ export function createAnthropicInferencePlugin(
     subscribe,
     getLanguageModel,
     listModels,
+    searchWeb,
     initialize,
   }
 }

@@ -5529,7 +5529,8 @@
     "noneInstalled": "Do tego kroku nie zainstalowano żadnych wtyczek dostawców. Dodaj jedną na stronie Wtyczki.",
     "stepSearch": "Wyszukiwanie w sieci",
     "searchHint": "Opcjonalne. Osadza research i odpowiedzi w aktualnych źródłach z sieci. AI działa też bez tego.",
-    "manage": "Zarządzaj dostawcami"
+    "manage": "Zarządzaj dostawcami",
+    "searchHintOwn": "{{provider}} już sam szuka dla ciebie w sieci, a każde wyszukiwanie liczy się na twoim koncie u niego. Połącz jedną z tych usług, żeby używać jej zamiast tego."
   },
   "geoRestriction": {
     "title": "{{exchange}} nie jest tu dostępne",

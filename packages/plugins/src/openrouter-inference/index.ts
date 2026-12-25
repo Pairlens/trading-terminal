@@ -13,6 +13,8 @@ import type {
 // webview alike.
 
 const DEFAULT_MODEL = 'openrouter/auto'
+/** Reads the pages of a web search, whoever answers the conversation. */
+const SEARCH_MODEL = 'openai/gpt-6-luna'
 
 export const openrouterInferenceManifest: PluginManifest = {
   id: 'openrouter-inference',
@@ -99,5 +101,13 @@ export function createOpenrouterInferencePlugin(
     keyRequired: true,
     models: openRouterModels,
     transformBody: openRouterBody,
+    search: {
+      model: SEARCH_MODEL,
+      body: ({ small, budget }) => ({
+        tools: [{ type: 'openrouter:web_search' }],
+        max_tool_calls: budget,
+        ...(small ? { reasoning: { effort: 'low' } } : {}),
+      }),
+    },
   })
 }

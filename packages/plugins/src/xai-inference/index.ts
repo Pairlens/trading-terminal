@@ -16,6 +16,8 @@ import type {
 
 const XAI_BASE_URL = 'https://api.x.ai/v1'
 const DEFAULT_MODEL = 'grok-4.7'
+/** Reads the pages of a web search. The cheapest Grok. */
+const SEARCH_MODEL = 'grok-4.3'
 
 export const xaiInferenceManifest: PluginManifest = {
   id: 'xai-inference',
@@ -61,5 +63,10 @@ export function createXaiInferencePlugin(
     defaultModel: DEFAULT_MODEL,
     keyRequired: true,
     models: xaiModels,
+    search: {
+      model: SEARCH_MODEL,
+      // xAI counts rounds, and one round can hold several searches.
+      body: () => ({ tools: [{ type: 'web_search' }], max_turns: 2 }),
+    },
   })
 }

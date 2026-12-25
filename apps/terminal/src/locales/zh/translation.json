@@ -5417,7 +5417,8 @@
     "noneInstalled": "此步骤尚未安装服务商插件。可在插件页面添加。",
     "stepSearch": "网页搜索",
     "searchHint": "可选。让研究报告和回答基于实时网络来源。没有它 AI 也能工作。",
-    "manage": "管理服务商"
+    "manage": "管理服务商",
+    "searchHintOwn": "{{provider}} 已经会自己为你搜索网页，每次搜索都会计入你在那边的账户。想改用其他服务，就从这里连接一个。"
   },
   "geoRestriction": {
     "title": "{{exchange}} 在此不可用",

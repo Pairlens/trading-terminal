@@ -73,6 +73,7 @@ export function toCopilotDeps(deps: AssistantDeps): CopilotToolDeps {
     getMarketData: () => deps.getMarketData(),
     pluginManager: deps.pluginManager,
     getChartSnapshot: () => deps.getChart()?.getSnapshot?.() ?? null,
+    ai: deps.ai,
   }
 }
 

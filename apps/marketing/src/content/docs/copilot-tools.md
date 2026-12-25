@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 14 min read
 ---
 
@@ -82,7 +82,7 @@ pure deterministic math. The model reads its output; it does not invent it.
 | `get_fear_greed`     | The Fear & Greed index, current and recent                      |
 | `get_asset_overview` | Fundamentals for an asset: description, supply, category, links |
 | `get_trade_journal`  | Your own logged trades and the reasoning attached to them       |
-| `web_search`         | Live web search, through your configured search provider        |
+| `web_search`         | Live web search, through your AI or a search provider           |
 | `deep_research`      | A full sourced report on one instrument, rendered as a card     |
 
 `deep_research` searches the web, pulls 200 daily and 200 hourly bars plus
@@ -91,8 +91,9 @@ card you can open: verdict, sparkline with levels, trade setup, sources. It take
 tens of seconds and costs accordingly. See
 [research reports](/docs/research-reports).
 
-`web_search` needs an `ai:web-search` provider: Tavily or Exa, with your own
-key. Whatever it finds is attributed: an answer built on a
+`web_search` runs on the AI you connected when that AI can search, and on Tavily
+or Exa when you connected one. [AI providers](/docs/ai-providers#web-search)
+says which can and what it costs. Whatever it finds is attributed: an answer built on a
 search carries a source count under it that opens into the list of pages. The
 rest of this family reads from the App Server and is unavailable in
 [standalone mode](/docs/self-hosting#standalone-mode).

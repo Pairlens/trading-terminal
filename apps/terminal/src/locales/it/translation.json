@@ -5417,7 +5417,8 @@
     "noneInstalled": "Nessun plugin di provider installato per questo passaggio. Aggiungine uno dalla pagina Plugin.",
     "stepSearch": "Ricerca web",
     "searchHint": "Facoltativo. Ancora research e risposte a fonti web in tempo reale: l’IA funziona anche senza.",
-    "manage": "Gestisci provider"
+    "manage": "Gestisci provider",
+    "searchHintOwn": "{{provider}} cerca già sul web per te, e ogni ricerca viene conteggiata sul tuo account lì. Collega uno di questi per usarlo al suo posto."
   },
   "geoRestriction": {
     "title": "{{exchange}} non è disponibile qui",

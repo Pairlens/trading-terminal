@@ -4,7 +4,7 @@ description: An assistant that can see your screen, read any market, draw on you
 group: traders
 order: 4
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 10 min read
 ---
 

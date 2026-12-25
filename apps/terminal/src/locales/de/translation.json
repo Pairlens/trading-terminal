@@ -5417,7 +5417,8 @@
     "noneInstalled": "Für diesen Schritt sind keine Anbieter-Plugins installiert. Füge auf der Seite Plugins eines hinzu.",
     "stepSearch": "Websuche",
     "searchHint": "Optional. Verankert Research und Antworten in aktuellen Webquellen. Die KI funktioniert auch ohne.",
-    "manage": "Anbieter verwalten"
+    "manage": "Anbieter verwalten",
+    "searchHintOwn": "{{provider}} sucht bereits selbst im Web für dich, und jede Suche zählt auf dein Konto dort. Verbinde einen dieser Dienste, um stattdessen ihn zu nutzen."
   },
   "geoRestriction": {
     "title": "{{exchange}} ist hier nicht verfügbar",

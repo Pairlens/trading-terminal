@@ -5417,7 +5417,8 @@
     "noneInstalled": "Nenhum plugin de provedor instalado para esta etapa. Adicione um na página Plugins.",
     "stepSearch": "Busca na web",
     "searchHint": "Opcional. Embasa o research e as respostas em fontes da web em tempo real. A IA funciona sem isso.",
-    "manage": "Gerenciar provedores"
+    "manage": "Gerenciar provedores",
+    "searchHintOwn": "{{provider}} já pesquisa na web para você, e cada pesquisa conta na sua conta de lá. Conecte um destes para usá-lo no lugar."
   },
   "geoRestriction": {
     "title": "{{exchange}} não está disponível aqui",

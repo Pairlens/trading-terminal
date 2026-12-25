@@ -5,8 +5,8 @@ group: traders
 parent: ai-copilot
 order: 2
 eyebrow: For traders
-updated: 25 DEC 2026
-readTime: 8 min read
+updated: 26 DEC 2026
+readTime: 9 min read
 ---
 
 Pairlens does not sell AI. The assistant, research reports and every other AI
@@ -149,13 +149,29 @@ server, the connect dialog says so, and the desktop app is the reliable route.
 Local models vary a lot in how well they call tools. The assistant drives the
 chart and reads markets through tool calls, so pick a model that supports them.
 
-## Web search, when you want it
+## Web search
 
-Web search is optional and separate. Without it the assistant and research
-reports work from market data. With it they can cite live sources.
+OpenAI, Anthropic, OpenRouter, xAI and the ChatGPT plan can search the web
+themselves, so with one of those connected the assistant and research reports
+cite live sources with nothing else to set up. Nothing is searched until a
+question needs it.
 
-Add one from **Settings → Assistant → Add web search**: [Tavily](/plugins/tavily)
-or [Exa](/plugins/exa), each with its own key.
+Pairlens sends the search as a request of its own, to the vendor's small model
+(the model you picked, on a ChatGPT plan). That model reads the pages and hands
+back short points with their sources. It sees the search and nothing else: not
+your conversation, not your account, and it has no tools.
+
+Searches are billed by the vendor. In December 2026 OpenAI and Anthropic ask $10
+per 1,000 searches and xAI $5, plus the tokens of what is read. That is one or two
+cents each time the assistant looks something up, and up to five for a research
+report. OpenRouter passes on the price of whoever runs the search. On a ChatGPT plan it counts towards the
+plan's usage.
+
+Groq, Google Gemini, DeepSeek and local models have no search here. For those,
+or if you prefer a dedicated search engine, connect [Tavily](/plugins/tavily) or
+[Exa](/plugins/exa) from the web search button in **Settings → Assistant**, each
+with its own key. Once one is connected, every search goes there. Without any search the
+assistant works from market data and says so.
 
 ## Choose the AI, its model and its effort
 

@@ -4,6 +4,7 @@ import { streamText } from 'ai'
 import { summarizeCandles } from './copilot/tool-deps'
 import { NO_AI_PROVIDER_MESSAGE } from './ai/messages'
 import { resolveAiChoice } from './ai/ai-choice'
+import { resolveWebSearch } from './ai/web-search'
 import type { AiEffort } from '@pairlens/shared/ai-models'
 import type { AiChoice } from './ai/ai-choice'
 import type { LanguageModel } from 'ai'
@@ -334,18 +335,15 @@ export async function runResearch(
     throw new Error(NO_AI_PROVIDER_MESSAGE)
   }
 
-  // Phase 1: web search — optional. Signed-out BYOK users have no
-  // ai:web-search provider; the report degrades to market-data-only.
+  // Phase 1: web search — optional. With nothing to search the web, the
+  // report degrades to market-data-only.
   let results: Array<WebSearchResult> = []
-  const searchProvider = pluginManager.getPluginForCapability('ai:web-search')
-  if (searchProvider) {
+  const search = resolveWebSearch(pluginManager, ai)
+  if (search) {
     try {
-      const searchResponse = await searchProvider.execute({
-        capability: 'ai:web-search',
-        params: buildSearchRequest(market, pair),
-        context: pluginManager.getContext(),
-      })
-      results = parseWebSearchResponse(searchResponse)
+      results = parseWebSearchResponse(
+        await search.run(buildSearchRequest(market, pair), abortSignal),
+      )
     } catch (err) {
       console.warn('[research] web search failed, continuing without:', err)
     }

@@ -4,7 +4,7 @@ description: Extend Pairlens with capability-based plugins for connectors, AI pr
 group: builders
 order: 1
 eyebrow: For builders
-updated: 24 DEC 2026
+updated: 26 DEC 2026
 readTime: 5 min read
 ---
 
@@ -67,6 +67,10 @@ optional `shortName`, `efforts` (the thinking levels the model takes, such as
 without it still works, and the picker shows the one model it is set to. Reject
 with an error that carries the HTTP `status`, so a refused key can be told from a
 server that is down.
+
+If the vendor can search the web on the same key, add `searchWeb(request, options)`.
+It takes and answers what an `ai:web-search` plugin does. The host calls it only on
+the AI that is answering, and only when no search provider is connected.
 
 ## What the host provides
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { z } from 'zod'
 import type { PluginManager } from '@pairlens/plugin-system'
+import type { AiChoice } from '@/lib/ai/ai-choice'
 
 // ---------------------------------------------------------------------------
 // Shared copilot tool primitives.
@@ -292,6 +293,8 @@ export type CopilotToolDeps = {
   pluginManager: PluginManager
   /** Chart snapshot pushed from the terminal for chart-query tools. */
   getChartSnapshot: () => CopilotChartSnapshot | null
+  /** Who answers this run. Searches the web when no search is connected. */
+  ai?: AiChoice
 }
 
 /**

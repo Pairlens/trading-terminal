@@ -5417,7 +5417,8 @@
     "noneInstalled": "Belum ada plugin penyedia untuk langkah ini. Tambahkan satu dari halaman Plugin.",
     "stepSearch": "Pencarian web",
     "searchHint": "Opsional. Mendasarkan riset dan jawaban pada sumber web langsung. AI tetap bekerja tanpanya.",
-    "manage": "Kelola penyedia"
+    "manage": "Kelola penyedia",
+    "searchHintOwn": "{{provider}} sudah mencari di web untukmu, dan setiap pencarian dihitung di akunmu di sana. Hubungkan salah satu layanan ini untuk memakainya sebagai gantinya."
   },
   "geoRestriction": {
     "title": "{{exchange}} tidak tersedia di sini",

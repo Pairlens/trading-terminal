@@ -17,4 +17,4 @@ export const NO_TOOL_MODEL_MESSAGE =
   'The connected AI provider does not expose a model the assistant can drive tools with. Connect a different provider in Settings, Assistant.'
 
 export const NO_WEB_SEARCH_MESSAGE =
-  'No web search provider is connected. Answer from market data, and tell the user they can connect Tavily or Exa in Settings, Assistant, if they want live web sources.'
+  'The connected AI has no web search of its own and no search provider is connected. Answer from market data, and tell the user they can connect Tavily or Exa in Settings, Assistant, if they want live web sources.'

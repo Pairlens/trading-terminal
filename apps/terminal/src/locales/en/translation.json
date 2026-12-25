@@ -5422,7 +5422,8 @@
     "noneInstalled": "No provider plugins are installed for this step. Add one from the Plugins page.",
     "stepSearch": "Web search",
     "searchHint": "Optional. Grounds research and answers in live web sources. The AI works without it.",
-    "manage": "Manage providers"
+    "manage": "Manage providers",
+    "searchHintOwn": "{{provider}} already searches the web for you, and each search counts on your account there. Connect one of these to use it instead."
   },
   "geoRestriction": {
     "title": "{{exchange}} isn’t available here",

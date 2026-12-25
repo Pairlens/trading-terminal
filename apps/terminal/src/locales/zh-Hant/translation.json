@@ -5417,7 +5417,8 @@
     "noneInstalled": "此步驟尚未安裝服務商外掛。可在外掛頁面新增。",
     "stepSearch": "網頁搜尋",
     "searchHint": "選用。讓研究報告與回答以即時網路來源為依據。沒有它 AI 也能運作。",
-    "manage": "管理服務商"
+    "manage": "管理服務商",
+    "searchHintOwn": "{{provider}} 已經會自己為你搜尋網頁，每次搜尋都會計入你在那邊的帳戶。想改用其他服務，就從這裡連接一個。"
   },
   "geoRestriction": {
     "title": "{{exchange}} 在此不可用",
