@@ -692,6 +692,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
     clearBalancesForScope(entry.balanceScope)
   }, [])
 
+  /** The Solana endpoint each connector was given, by plugin id. */
+  const solanaRpcRef = useRef(new Map<string, string>())
+
   // Listen for plugin lifecycle events
   useEffect(() => {
     refreshMarkets() // initial scan
