@@ -4,7 +4,7 @@ description: Earn a share of the exchange fees when someone you referred signs u
 group: traders
 order: 11
 eyebrow: For traders
-updated: 23 DEC 2026
+updated: 25 DEC 2026
 readTime: 2 min read
 ---
 
@@ -30,8 +30,8 @@ other than the exchange's own signup. Nobody can be routed anywhere unexpected.
 | Gold   | 10               | A Gold code from us, for 100,000 followers and up |
 
 Silver and Gold codes come from [@pairlens on X](https://x.com/pairlens): the
-affiliate page writes the message for you. Each code is made for one person and
-works once.
+affiliate page writes the message for you. Each code is made for one person,
+works once, and has to be used within 30 days.
 
 ## Getting your link
 

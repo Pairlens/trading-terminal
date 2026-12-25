@@ -195,6 +195,7 @@ const REFUSALS: Record<string, string> = {
     'That name sounds like us, or like a venue. Pick one that sounds like you.',
   INVITE_INVALID:
     'We do not know that Pairlens code, or somebody already used it. Check it, or ask us on X.',
+  INVITE_EXPIRED: 'That Pairlens code is too old. Ask us for a new one on X.',
   SUSPENDED: 'This link is switched off. Write to @pairlens on X.',
 }
 
