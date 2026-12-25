@@ -230,7 +230,7 @@
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automatiza la rutina",
-        "description": "Un workflow va unido a una orden. En cuanto la orden se ejecuta, tus take profits, stops y comprobaciones con hora salen solos."
+        "description": "Reúne una entrada, sus salidas y las comprobaciones programadas en un solo plan, y ejecútalo desde el panel de operaciones con cualquier tamaño."
       },
       "runs": {
         "title": "Cada ejecución, registrada",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Descríbelo y se construye",
     "starterBodyIndicators": "Di qué quieres ver en el gráfico. El asistente escribe el Python, lo valida y ejecuta la vista previa para que puedas juzgarlo.",
     "starterBodyBots": "Di qué debe hacer el bot. El asistente escribe la estrategia, la prueba con datos pasados y la pone en marcha en paper. El dinero real lo decides tú.",
-    "starterBodyWorkflows": "Di qué debe pasar cuando se ejecute tu orden. El asistente dibuja los pasos en el lienzo y tú los guardas.",
+    "starterBodyWorkflows": "Di cómo quieres entrar y salir de una operación. El asistente dibuja los pasos en el lienzo y tú los guardas.",
     "starterBodyNotifications": "Di de qué quieres enterarte. El asistente crea la alerta, elige un enfriamiento sensato y la activa.",
     "starterIdeaIndicator1": "Cinta de tendencia ponderada por volumen",
     "starterIdeaIndicator2": "Detector de divergencias",
@@ -3946,7 +3946,8 @@
       "margin": "Margen",
       "liquidationAway": "{{price}}, a {{percent}}% de distancia",
       "amountBack": "Recuperas {{amount}}",
-      "thatIsMaxLoss": "Es la pérdida máxima"
+      "thatIsMaxLoss": "Es la pérdida máxima",
+      "workflowNoEntry": "Este plan cierra una operación, pero nunca la abre. Añade una orden de mercado antes de sus salidas."
     },
     "status": {
       "connecting": "Conectando…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Cada orden puede traer su propio plan",
-      "description": "Un flujo de trabajo se engancha a una orden que colocas desde el panel de operaciones. En cuanto se ejecuta, los pasos que cuelgan de ella se disparan solos (brackets, escaleras, salidas escalonadas, comprobaciones programadas), así el plan ya está listo en lugar de algo que tienes que recordar hacer después.",
+      "description": "Un flujo de trabajo se ejecuta desde el panel de operaciones. Su primera orden abre la operación y los pasos siguientes se ejecutan solos (brackets, escaleras, salidas escalonadas, comprobaciones programadas), así el plan ya está listo en lugar de algo que tienes que recordar hacer después.",
       "blankLabel": "Empezar con un lienzo en blanco",
-      "footnote": "Las plantillas se abren como borrador: edita cualquier paso y luego pulsa Confirmar para guardarlo. Vincula un flujo de trabajo guardado a una orden desde el panel de operaciones para ejecutarlo.",
+      "footnote": "Las plantillas se abren como borrador: edita cualquier paso y luego pulsa Confirmar para guardarlo. Elige un flujo de trabajo guardado en el panel de operaciones para ejecutarlo.",
       "untitledWorkflow": "Flujo de trabajo sin título",
       "shelf": "Empezar con un plan"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket para la ejecución",
-        "description": "Lo que toda posición quiere: una salida por encima y una por debajo, ambas pendientes en cuanto se ejecuta la orden."
+        "description": "Lo que toda posición quiere: una orden de mercado para entrar, y luego una salida por encima y otra por debajo."
       },
       "scale-out": {
         "title": "Salir en tres tramos",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Escalonar la entrada",
-        "description": "Coloca la mitad del tamaño un 1% por debajo de la ejecución y la otra mitad un 2,5% más abajo, para que una caída sume en vez de doler."
+        "description": "Coloca la mitad del tamaño un 1% por debajo del precio actual y la otra mitad un 2,5% más abajo, para que una caída sume en vez de doler."
       },
       "cut-if-stalls": {
         "title": "Córtalo si se estanca",
@@ -5598,10 +5599,10 @@
       }
     },
     "node": {
-      "start": "Tu orden, en cuanto se ejecuta",
+      "start": "El lado y el monto que eliges",
       "oppositeHint": "Vende después de una compra, compra después de una venta",
-      "inheritHint": "Compra después de una compra, vende después de una venta",
-      "ofTheOrder": "de la orden",
+      "inheritHint": "El lado que eliges en el panel de operaciones",
+      "ofTheOrder": "del monto",
       "fixedAmount": "un monto fijo",
       "percentFromPrice": "Porcentaje desde el precio",
       "distanceFromPrice": "Distancia desde el precio",
@@ -5625,7 +5626,7 @@
       "workflows": "Workflows",
       "runs": "Ejecuciones",
       "deleteTitle": "¿Eliminar {{name}}?",
-      "noRuns": "Todavía no se ejecutó nada. Vincula un workflow a una orden en el panel de trading, y lo que hizo aparece aquí."
+      "noRuns": "Todavía no se ejecutó nada. Ejecuta un workflow desde el panel de trading, y lo que hizo aparece aquí."
     },
     "runs": {
       "completed": "Completada",
@@ -5643,7 +5644,7 @@
       "title": "El plan",
       "onChart": "El plan en el gráfico",
       "inTime": "El plan en el tiempo",
-      "empty": "Todavía no pasa nada después de tu orden. Agrega un paso al lienzo y aparece aquí.",
+      "empty": "Este plan todavía no hace nada. Agrega una orden de mercado al lienzo y aparece aquí.",
       "noPrice": "Ningún paso tiene precio, así que no hay nada que dibujar en un gráfico.",
       "offChart": "Fuera del gráfico, estos no tienen precio",
       "average": "Entrada media si se ejecutan todas las órdenes",
@@ -5651,8 +5652,8 @@
       "stallUp": "{{after}} después de la ejecución, si el precio ha subido {{move}} o más, se cierra {{share}} a mercado. Si no, no pasa nada.",
       "addStop": "Agregar stop loss",
       "venue": "Exchange",
-      "sentence": "Las últimas {{hours}} horas, y qué pasa después de <side/> <amount/> a {{price}}. Arrastra un nivel.",
-      "sentenceBare": "Qué pasa después de <side/> <amount/>. Arrastra un nivel.",
+      "sentence": "Las últimas {{hours}} horas, y qué pasa al <side/> <amount/> con este plan. Arrastra un nivel.",
+      "sentenceBare": "Qué pasa al <side/> <amount/> con este plan. Arrastra un nivel.",
       "buy": "comprar",
       "sell": "vender",
       "amount": "Monto de la orden",
@@ -5675,7 +5676,8 @@
         "partial": {
           "falls": "Cierra {{covered}}, y el resto queda abierto si el precio cae.",
           "rises": "Cierra {{covered}}, y el resto queda abierto si el precio sube."
-        }
+        },
+        "entry": "El panel de operaciones no coloca ninguna orden por sí solo, así que las salidas no tienen nada que cerrar."
       },
       "gain": "Si se ejecutan todos los take profit",
       "loss": "Si salta el stop loss",
@@ -5689,13 +5691,16 @@
       "buys": "{{move}} comprar {{share}}",
       "sells": "{{move}} vender {{share}}",
       "after": "después de {{time}}",
-      "fills": "Se ejecuta tu orden",
       "buysThen": "Compra {{share}}",
       "sellsThen": "Vende {{share}}",
       "whateverPrice": "al precio que haya en ese momento",
       "nothing": "no pasa nada",
       "closes": "Cerrar {{size}}",
-      "show": "Ver el plan"
+      "show": "Ver el plan",
+      "priceNow": "Precio ahora",
+      "starts": "Lo ejecutas",
+      "noEntry": "Nada abre la operación.",
+      "addEntry": "Agregar orden de mercado"
     }
   },
   "dexChains": {
@@ -8113,7 +8118,8 @@
       "unknown": "Este paso viene de un plugin que no está instalado.",
       "settings": "Revisa sus ajustes. {{detail}}",
       "noEvent": "Todavía nada lo activa. Agrega un evento.",
-      "noChannel": "Todavía no tiene cómo avisarte. Agrega un canal."
+      "noChannel": "Todavía no tiene cómo avisarte. Agrega un canal.",
+      "noEntry": "Nada abre la operación antes de este paso, así que no tiene nada que cerrar. Agrega antes una orden de mercado."
     },
     "actionsFor": "Más para {{name}}",
     "unsavedTitle": "¿Guardar tus cambios en {{name}}?",

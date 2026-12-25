@@ -230,7 +230,7 @@
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automatisiere die Routine",
-        "description": "Ein Workflow hängt an einer Order. Sobald sie ausgeführt ist, gehen Take-Profits, Stops und zeitgesteuerte Prüfungen von selbst raus."
+        "description": "Fasse Einstieg, Ausstiege und zeitgesteuerte Prüfungen in einem Plan zusammen und starte ihn über das Handelspanel in jeder Größe."
       },
       "runs": {
         "title": "Jeder Lauf, dokumentiert",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Beschreib es, und es wird gebaut",
     "starterBodyIndicators": "Sag, was du im Chart sehen willst. Der Assistent schreibt das Python, validiert es und startet die Vorschau, damit du es beurteilen kannst.",
     "starterBodyBots": "Sag, was der Bot tun soll. Der Assistent schreibt die Strategie, macht einen Backtest und startet sie im Paper-Modus. Über echtes Geld entscheidest du.",
-    "starterBodyWorkflows": "Sag, was nach der Ausführung deiner Order passieren soll. Der Assistent zeichnet die Schritte auf die Fläche, und du speicherst sie.",
+    "starterBodyWorkflows": "Sag, wie du in einen Trade ein- und wieder aussteigen willst. Der Assistent zeichnet die Schritte auf die Fläche, und du speicherst sie.",
     "starterBodyNotifications": "Sag, worüber du Bescheid wissen willst. Der Assistent baut den Alarm, wählt eine sinnvolle Abklingzeit und schaltet ihn scharf.",
     "starterIdeaIndicator1": "Volumengewichtetes Trendband",
     "starterIdeaIndicator2": "Divergenz-Finder",
@@ -3946,7 +3946,8 @@
       "margin": "Margin",
       "liquidationAway": "{{price}}, {{percent}} % entfernt",
       "amountBack": "{{amount}} zurück",
-      "thatIsMaxLoss": "Das ist der maximale Verlust"
+      "thatIsMaxLoss": "Das ist der maximale Verlust",
+      "workflowNoEntry": "Dieser Plan schließt einen Trade, eröffnet aber keinen. Füge vor den Ausstiegen eine Market-Order hinzu."
     },
     "status": {
       "connecting": "Verbinde…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Jede Order kann ihren eigenen Plan mitbringen",
-      "description": "Ein Workflow hängt an einer Order, die du über das Handelspanel platzierst. Sobald sie ausgeführt wird, laufen die Schritte darunter automatisch ab (Brackets, Leitern, gestaffelte Exits, zeitgesteuerte Prüfungen), der Plan steht also schon fest, statt etwas zu sein, an das du dich später erinnern musst.",
+      "description": "Ein Workflow startet über das Handelspanel. Seine erste Order eröffnet den Trade, und die Schritte danach laufen automatisch ab (Brackets, Leitern, gestaffelte Exits, zeitgesteuerte Prüfungen), der Plan steht also schon fest, statt etwas zu sein, an das du dich später erinnern musst.",
       "blankLabel": "Mit leerer Canvas beginnen",
-      "footnote": "Vorlagen öffnen sich als Entwurf: Bearbeite einen Schritt und klicke dann auf Übernehmen, um zu speichern. Verknüpfe einen gespeicherten Workflow über das Handelspanel mit einer Order, um ihn auszuführen.",
+      "footnote": "Vorlagen öffnen sich als Entwurf: Bearbeite einen Schritt und klicke dann auf Übernehmen, um zu speichern. Wähle einen gespeicherten Workflow im Handelspanel aus, um ihn auszuführen.",
       "untitledWorkflow": "Unbenannter Workflow",
       "shelf": "Mit einem Plan starten"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket für die Ausführung",
-        "description": "Was sich jede Position wünscht: ein Ausstieg oberhalb und ein Ausstieg unterhalb, beide ruhend, sobald die Order ausgeführt wird."
+        "description": "Was sich jede Position wünscht: eine Market-Order zum Einstieg, dann ein Ausstieg darüber und einer darunter."
       },
       "scale-out": {
         "title": "In drei Stufen aussteigen",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Einstieg staffeln",
-        "description": "Platziere die Hälfte der Größe 1 % unter der Ausführung und die andere Hälfte 2,5 % darunter, sodass ein Rücksetzer die Position aufstockt, statt wehzutun."
+        "description": "Platziere die Hälfte der Größe 1 % unter dem aktuellen Kurs und die andere Hälfte 2,5 % darunter, sodass ein Rücksetzer die Position aufstockt, statt wehzutun."
       },
       "cut-if-stalls": {
         "title": "Abbrechen, wenn es stockt",
@@ -5598,10 +5599,10 @@
       }
     },
     "node": {
-      "start": "Deine Order, sobald sie ausgeführt ist",
+      "start": "Seite und Betrag, die du wählst",
       "oppositeHint": "Verkauft nach einem Kauf, kauft nach einem Verkauf",
-      "inheritHint": "Kauft nach einem Kauf, verkauft nach einem Verkauf",
-      "ofTheOrder": "der Order",
+      "inheritHint": "Die Seite, die du im Handelspanel wählst",
+      "ofTheOrder": "des Betrags",
       "fixedAmount": "ein fester Betrag",
       "percentFromPrice": "Prozent vom Preis",
       "distanceFromPrice": "Abstand vom Preis",
@@ -5625,7 +5626,7 @@
       "workflows": "Workflows",
       "runs": "Durchläufe",
       "deleteTitle": "{{name}} löschen?",
-      "noRuns": "Noch ist nichts gelaufen. Hänge im Handelspanel einen Workflow an eine Order, dann siehst du hier, was er getan hat."
+      "noRuns": "Noch ist nichts gelaufen. Starte einen Workflow im Handelspanel, dann siehst du hier, was er getan hat."
     },
     "runs": {
       "completed": "Abgeschlossen",
@@ -5643,7 +5644,7 @@
       "title": "Der Plan",
       "onChart": "Der Plan im Chart",
       "inTime": "Der Plan im Zeitverlauf",
-      "empty": "Nach deiner Order passiert noch nichts. Füge der Zeichenfläche einen Schritt hinzu, dann erscheint er hier.",
+      "empty": "Dieser Plan tut noch nichts. Füge der Zeichenfläche eine Market-Order hinzu, dann erscheint sie hier.",
       "noPrice": "Kein Schritt hat hier einen Preis, also gibt es im Chart nichts zu zeichnen.",
       "offChart": "Nicht im Chart, diese haben keinen Preis",
       "average": "Durchschnittlicher Einstieg, wenn alle Orders ausgeführt werden",
@@ -5651,10 +5652,10 @@
       "stallUp": "{{after}} nach der Ausführung: Liegt der Preis {{move}} oder mehr im Plus, werden {{share}} zum Marktpreis geschlossen. Sonst passiert nichts.",
       "addStop": "Stop-Loss hinzufügen",
       "venue": "Exchange",
-      "sentence": "Die letzten {{hours}} Stunden und was passiert, nachdem du <amount/> zu {{price}} <side/> hast. Zieh an einem Niveau.",
-      "sentenceBare": "Was passiert, nachdem du <amount/> <side/> hast. Zieh an einem Niveau.",
-      "buy": "gekauft",
-      "sell": "verkauft",
+      "sentence": "Die letzten {{hours}} Stunden und was passiert, wenn du mit diesem Plan <amount/> <side/>. Zieh an einem Niveau.",
+      "sentenceBare": "Was passiert, wenn du mit diesem Plan <amount/> <side/>. Zieh an einem Niveau.",
+      "buy": "kaufst",
+      "sell": "verkaufst",
       "amount": "Orderbetrag",
       "noCandles": "{{venue}} hat keine Kerzen für {{pair}}, deshalb werden nur die Prozentwerte gezeichnet.",
       "noStop": "Kein Stop-Loss.",
@@ -5675,7 +5676,8 @@
         "partial": {
           "falls": "Er schließt {{covered}}, der Rest bleibt offen, wenn der Preis fällt.",
           "rises": "Er schließt {{covered}}, der Rest bleibt offen, wenn der Preis steigt."
-        }
+        },
+        "entry": "Das Handelspanel platziert von sich aus keine Order. Die Ausstiege hier haben also nichts zu schließen."
       },
       "gain": "Wenn jeder Take-Profit ausgeführt wird",
       "loss": "Wenn der Stop-Loss greift",
@@ -5689,13 +5691,16 @@
       "buys": "{{move}} {{share}} kaufen",
       "sells": "{{move}} {{share}} verkaufen",
       "after": "nach {{time}}",
-      "fills": "Deine Order wird ausgeführt",
       "buysThen": "Kauft {{share}}",
       "sellsThen": "Verkauft {{share}}",
       "whateverPrice": "zum Preis, der dann gilt",
       "nothing": "nichts passiert",
       "closes": "{{size}} schließen",
-      "show": "Plan ansehen"
+      "show": "Plan ansehen",
+      "priceNow": "Preis jetzt",
+      "starts": "Du startest ihn",
+      "noEntry": "Nichts eröffnet den Trade.",
+      "addEntry": "Market-Order hinzufügen"
     }
   },
   "dexChains": {
@@ -8113,7 +8118,8 @@
       "unknown": "Dieser Schritt kommt aus einem Plugin, das nicht installiert ist.",
       "settings": "Prüfe seine Einstellungen. {{detail}}",
       "noEvent": "Noch löst ihn nichts aus. Füge ein Ereignis hinzu.",
-      "noChannel": "Er kann dich noch nicht erreichen. Füge einen Kanal hinzu."
+      "noChannel": "Er kann dich noch nicht erreichen. Füge einen Kanal hinzu.",
+      "noEntry": "Vor diesem Schritt eröffnet nichts den Trade, also hat er nichts zu schließen. Setze eine Market-Order davor."
     },
     "actionsFor": "Mehr für {{name}}",
     "unsavedTitle": "Änderungen an {{name}} behalten?",

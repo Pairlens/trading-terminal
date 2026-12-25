@@ -230,7 +230,7 @@
       "eyebrow": "工作流",
       "intro": {
         "title": "让常规操作自动化",
-        "description": "工作流附着在订单上。订单一成交，你的止盈、止损和定时检查就会自动发出。"
+        "description": "把入场、离场和定时检查放进同一个计划，然后从交易面板以任意数量运行。"
       },
       "runs": {
         "title": "每次运行都有记录",
@@ -1281,7 +1281,7 @@
     "starterTitle": "你来描述，它来构建",
     "starterBodyIndicators": "说出你想在图表上看到什么。助手会写好 Python、完成校验并运行预览，好让你自己判断。",
     "starterBodyBots": "告诉助手这个机器人要做什么。它会写好策略、做回测，然后以模拟方式启动。要不要用真钱，由你决定。",
-    "starterBodyWorkflows": "告诉助手订单成交后要发生什么。它会在画布上画出步骤，由你来保存。",
+    "starterBodyWorkflows": "告诉助手你想如何进出一笔交易。它会在画布上画出步骤，由你来保存。",
     "starterBodyNotifications": "说明你想被提醒什么。助手会建好提醒，选一个合理的冷却时间并启用它。",
     "starterIdeaIndicator1": "成交量加权趋势带",
     "starterIdeaIndicator2": "背离侦测器",
@@ -3946,7 +3946,8 @@
       "margin": "保证金",
       "liquidationAway": "{{price}}，距离 {{percent}}%",
       "amountBack": "收回 {{amount}}",
-      "thatIsMaxLoss": "这就是最大亏损"
+      "thatIsMaxLoss": "这就是最大亏损",
+      "workflowNoEntry": "这个计划只平仓，从未开仓。请在平仓步骤前添加市价单。"
     },
     "status": {
       "connecting": "连接中…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "每一笔订单都可以带上自己的计划",
-      "description": "工作流挂在你从交易面板下的订单上。订单一旦成交，下面的步骤就会自动运行（括号单、阶梯单、分批离场、定时检查）计划早已就位，而不是留到以后再靠自己记住去做。",
+      "description": "工作流从交易面板运行。它的第一笔订单负责开仓，之后的步骤会自动运行（括号单、阶梯单、分批离场、定时检查），计划早已就位，而不是留到以后再靠自己记住去做。",
       "blankLabel": "从空白画布开始",
-      "footnote": "模板会以草稿形式打开：编辑任意步骤，然后点击提交保存。从交易面板把已保存的工作流关联到某笔订单即可运行它。",
+      "footnote": "模板会以草稿形式打开：编辑任意步骤，然后点击提交保存。在交易面板中选择已保存的工作流即可运行它。",
       "untitledWorkflow": "未命名工作流",
       "shelf": "从一个计划开始"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "给成交加上括号单",
-        "description": "每个仓位都想要的配置：一个上方离场，一个下方离场，订单一成交就同时挂上。"
+        "description": "每个仓位都想要的配置：先用市价单入场，再在上方和下方各放一个离场。"
       },
       "scale-out": {
         "title": "分三批离场",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "阶梯式建仓",
-        "description": "把一半仓位挂在成交价下方 1%，另一半挂在下方 2.5%，回调不再伤人，反而帮你加仓。"
+        "description": "把一半仓位挂在现价下方 1%，另一半挂在下方 2.5%，回调不再伤人，反而帮你加仓。"
       },
       "cut-if-stalls": {
         "title": "横盘就砍仓",
@@ -5598,10 +5599,10 @@
       }
     },
     "node": {
-      "start": "你的订单成交的那一刻",
+      "start": "你选择的方向和金额",
       "oppositeHint": "买入后卖出，卖出后买入",
-      "inheritHint": "买入后买入，卖出后卖出",
-      "ofTheOrder": "占订单",
+      "inheritHint": "你在交易面板里选的方向",
+      "ofTheOrder": "占金额",
       "fixedAmount": "固定金额",
       "percentFromPrice": "相对价格的百分比",
       "distanceFromPrice": "与价格的距离",
@@ -5625,7 +5626,7 @@
       "workflows": "工作流",
       "runs": "运行记录",
       "deleteTitle": "删除 {{name}}？",
-      "noRuns": "还没有运行过。在交易面板里给订单附上一个工作流，它做了什么就会显示在这里。"
+      "noRuns": "还没有运行过。在交易面板里运行一个工作流，它做了什么就会显示在这里。"
     },
     "runs": {
       "completed": "已完成",
@@ -5643,7 +5644,7 @@
       "title": "计划",
       "onChart": "图表上的计划",
       "inTime": "按时间看计划",
-      "empty": "你的订单之后还没有任何动作。在画布上添加一个步骤，它就会显示在这里。",
+      "empty": "这个计划还不会做任何事。在画布上添加一个市价单，它就会显示在这里。",
       "noPrice": "这里没有带价格的步骤，所以图表上没有可画的内容。",
       "offChart": "不在图表上，这些没有价格",
       "average": "所有订单成交后的平均入场价",
@@ -5651,8 +5652,8 @@
       "stallUp": "成交后 {{after}}，如果价格上涨 {{move}} 或更多，就以市价平掉 {{share}}。否则什么都不会发生。",
       "addStop": "添加止损",
       "venue": "交易所",
-      "sentence": "过去 {{hours}} 小时，以及你在 {{price}} <side/> <amount/> 之后会发生什么。拖动价位试试。",
-      "sentenceBare": "你<side/> <amount/> 之后会发生什么。拖动价位试试。",
+      "sentence": "过去 {{hours}} 小时，以及你按这个计划<side/> <amount/> 会发生什么。拖动价位试试。",
+      "sentenceBare": "你按这个计划<side/> <amount/> 会发生什么。拖动价位试试。",
       "buy": "买入",
       "sell": "卖出",
       "amount": "订单金额",
@@ -5675,7 +5676,8 @@
         "partial": {
           "falls": "它会平掉 {{covered}}，如果价格下跌，其余部分仍然开着。",
           "rises": "它会平掉 {{covered}}，如果价格上涨，其余部分仍然开着。"
-        }
+        },
+        "entry": "交易面板本身不会下单，所以这里的离场步骤没有可平的仓位。"
       },
       "gain": "如果所有止盈都成交",
       "loss": "如果触发止损",
@@ -5689,13 +5691,16 @@
       "buys": "{{move}} 买入 {{share}}",
       "sells": "{{move}} 卖出 {{share}}",
       "after": "{{time}} 后",
-      "fills": "你的订单成交",
       "buysThen": "买入 {{share}}",
       "sellsThen": "卖出 {{share}}",
       "whateverPrice": "按当时的价格",
       "nothing": "什么都不会发生",
       "closes": "平掉 {{size}}",
-      "show": "查看计划"
+      "show": "查看计划",
+      "priceNow": "当前价格",
+      "starts": "你运行计划",
+      "noEntry": "没有任何步骤会开仓。",
+      "addEntry": "添加市价单"
     }
   },
   "dexChains": {
@@ -8113,7 +8118,8 @@
       "unknown": "这个步骤来自一个未安装的插件。",
       "settings": "检查它的设置。{{detail}}",
       "noEvent": "还没有东西会触发它。添加一个事件。",
-      "noChannel": "它还没有办法通知你。添加一个渠道。"
+      "noChannel": "它还没有办法通知你。添加一个渠道。",
+      "noEntry": "这一步之前没有任何步骤开仓，所以它没有可平的仓位。请在它前面添加一个市价单。"
     },
     "actionsFor": "{{name}}的更多操作",
     "unsavedTitle": "保留你对{{name}}的更改吗？",

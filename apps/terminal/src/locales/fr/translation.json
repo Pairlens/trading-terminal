@@ -230,7 +230,7 @@
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automatisez la routine",
-        "description": "Un workflow est attaché à un ordre. Dès que l’ordre est exécuté, vos take profits, stops et vérifications à heure fixe partent tout seuls."
+        "description": "Réunissez une entrée, ses sorties et des vérifications programmées dans un seul plan, puis lancez-le depuis le panneau de trading, quelle que soit la taille."
       },
       "runs": {
         "title": "Chaque exécution, tracée",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Décrivez-le, et il est construit",
     "starterBodyIndicators": "Dites ce que vous voulez voir sur le graphique. L’assistant écrit le Python, le valide et lance l’aperçu pour que vous puissiez juger.",
     "starterBodyBots": "Dites ce que le bot doit faire. L’assistant écrit la stratégie, la teste sur le passé et la lance en simulation. L’argent réel, c’est vous qui décidez.",
-    "starterBodyWorkflows": "Dites ce qui doit se passer une fois votre ordre exécuté. L’assistant dessine les étapes sur le canevas, et vous les enregistrez.",
+    "starterBodyWorkflows": "Dites comment vous voulez entrer dans un trade et en sortir. L’assistant dessine les étapes sur le canevas, et vous les enregistrez.",
     "starterBodyNotifications": "Dis ce dont tu veux être averti. L’assistant crée l’alerte, choisit un délai de répétition sensé et l’arme.",
     "starterIdeaIndicator1": "Ruban de tendance pondéré par le volume",
     "starterIdeaIndicator2": "Détecteur de divergences",
@@ -3946,7 +3946,8 @@
       "margin": "Marge",
       "liquidationAway": "{{price}}, à {{percent}} %",
       "amountBack": "{{amount}} récupérés",
-      "thatIsMaxLoss": "C’est la perte maximale"
+      "thatIsMaxLoss": "C’est la perte maximale",
+      "workflowNoEntry": "Ce plan ferme une position sans jamais l’ouvrir. Ajoutez un ordre au marché avant ses sorties."
     },
     "status": {
       "connecting": "Connexion…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Chaque ordre peut avoir son propre plan",
-      "description": "Un workflow se rattache à un ordre que vous placez depuis le panneau de trading. Dès son exécution, les étapes qui en dépendent se déclenchent d’elles-mêmes (brackets, échelles, sorties échelonnées, vérifications programmées), le plan est donc déjà en place, plutôt qu’une chose à faire vous-même plus tard.",
+      "description": "Un workflow se lance depuis le panneau de trading. Son premier ordre ouvre la position, puis les étapes suivantes se déclenchent d’elles-mêmes (brackets, échelles, sorties échelonnées, vérifications programmées), le plan est donc déjà en place, plutôt qu’une chose à faire vous-même plus tard.",
       "blankLabel": "Partir d’un canevas vierge",
-      "footnote": "Les modèles s’ouvrent en brouillon : modifiez une étape, puis cliquez sur Valider pour enregistrer. Associez un workflow enregistré à un ordre depuis le panneau de trading pour l’exécuter.",
+      "footnote": "Les modèles s’ouvrent en brouillon : modifiez une étape, puis cliquez sur Valider pour enregistrer. Choisissez un workflow enregistré dans le panneau de trading pour l’exécuter.",
       "untitledWorkflow": "Workflow sans titre",
       "shelf": "Partir d’un plan"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket autour de l’exécution",
-        "description": "Ce que veut toute position : une sortie au-dessus et une en dessous, toutes deux en attente dès que l’ordre est exécuté."
+        "description": "Ce que veut toute position : un ordre au marché pour entrer, puis une sortie au-dessus et une en dessous."
       },
       "scale-out": {
         "title": "Sortir en trois paliers",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Échelonner l’entrée",
-        "description": "Placez la moitié de la taille 1 % sous l’exécution et l’autre moitié 2,5 % plus bas, pour qu’un repli renforce la position au lieu de faire mal."
+        "description": "Placez la moitié de la taille 1 % sous le prix actuel et l’autre moitié 2,5 % plus bas, pour qu’un repli renforce la position au lieu de faire mal."
       },
       "cut-if-stalls": {
         "title": "Coupez si ça stagne",
@@ -5598,10 +5599,10 @@
       }
     },
     "node": {
-      "start": "Votre ordre, dès qu’il est exécuté",
+      "start": "Le sens et le montant choisis",
       "oppositeHint": "Vend après un achat, achète après une vente",
-      "inheritHint": "Achète après un achat, vend après une vente",
-      "ofTheOrder": "de l’ordre",
+      "inheritHint": "Le sens choisi dans le panneau de trading",
+      "ofTheOrder": "du montant",
       "fixedAmount": "un montant fixe",
       "percentFromPrice": "Pourcentage par rapport au prix",
       "distanceFromPrice": "Distance par rapport au prix",
@@ -5625,7 +5626,7 @@
       "workflows": "Workflows",
       "runs": "Exécutions",
       "deleteTitle": "Supprimer {{name}} ?",
-      "noRuns": "Rien n’a encore tourné. Attachez un workflow à un ordre dans le panneau de trading, et ce qu’il a fait s’affiche ici."
+      "noRuns": "Rien n’a encore tourné. Lancez un workflow depuis le panneau de trading, et ce qu’il a fait s’affiche ici."
     },
     "runs": {
       "completed": "Terminé",
@@ -5643,7 +5644,7 @@
       "title": "Le plan",
       "onChart": "Le plan sur le graphique",
       "inTime": "Le plan dans le temps",
-      "empty": "Rien ne se passe encore après votre ordre. Ajoutez une étape au canevas, et elle s’affiche ici.",
+      "empty": "Ce plan ne fait encore rien. Ajoutez un ordre au marché au canevas, et il s’affiche ici.",
       "noPrice": "Aucune étape n’a de prix ici, il n’y a donc rien à dessiner sur un graphique.",
       "offChart": "Hors du graphique, celles-ci n’ont pas de prix",
       "average": "Entrée moyenne si tous les ordres sont exécutés",
@@ -5651,10 +5652,10 @@
       "stallUp": "{{after}} après l’exécution, si le prix a monté de {{move}} ou plus, {{share}} est fermé au marché. Sinon, rien ne se passe.",
       "addStop": "Ajouter un stop loss",
       "venue": "Exchange",
-      "sentence": "Les {{hours}} dernières heures, et ce qui se passe après avoir <side/> <amount/> à {{price}}. Faites glisser un niveau.",
-      "sentenceBare": "Ce qui se passe après avoir <side/> <amount/>. Faites glisser un niveau.",
-      "buy": "acheté",
-      "sell": "vendu",
+      "sentence": "Les {{hours}} dernières heures, et ce qui se passe si vous <side/> <amount/> avec ce plan. Faites glisser un niveau.",
+      "sentenceBare": "Ce qui se passe si vous <side/> <amount/> avec ce plan. Faites glisser un niveau.",
+      "buy": "achetez",
+      "sell": "vendez",
       "amount": "Montant de l’ordre",
       "noCandles": "{{venue}} n’a pas de bougies pour {{pair}}, seuls les pourcentages sont donc dessinés.",
       "noStop": "Pas de stop loss.",
@@ -5675,7 +5676,8 @@
         "partial": {
           "falls": "Il ferme {{covered}}, et le reste demeure ouvert si le prix baisse.",
           "rises": "Il ferme {{covered}}, et le reste demeure ouvert si le prix monte."
-        }
+        },
+        "entry": "Le panneau de trading ne passe aucun ordre de lui-même : les sorties n’ont donc rien à fermer."
       },
       "gain": "Si tous les take profits sont exécutés",
       "loss": "Si le stop loss est touché",
@@ -5689,13 +5691,16 @@
       "buys": "{{move}} acheter {{share}}",
       "sells": "{{move}} vendre {{share}}",
       "after": "après {{time}}",
-      "fills": "Votre ordre est exécuté",
       "buysThen": "Achète {{share}}",
       "sellsThen": "Vend {{share}}",
       "whateverPrice": "au prix du moment",
       "nothing": "rien ne se passe",
       "closes": "Fermer {{size}}",
-      "show": "Voir le plan"
+      "show": "Voir le plan",
+      "priceNow": "Prix actuel",
+      "starts": "Vous le lancez",
+      "noEntry": "Rien n’ouvre le trade.",
+      "addEntry": "Ajouter un ordre au marché"
     }
   },
   "dexChains": {
@@ -8113,7 +8118,8 @@
       "unknown": "Cette étape vient d’un plugin qui n’est pas installé.",
       "settings": "Vérifiez ses réglages. {{detail}}",
       "noEvent": "Rien ne le déclenche pour l’instant. Ajoutez un événement.",
-      "noChannel": "Il n’a encore aucun moyen de vous joindre. Ajoutez un canal."
+      "noChannel": "Il n’a encore aucun moyen de vous joindre. Ajoutez un canal.",
+      "noEntry": "Rien n’ouvre le trade avant cette étape, elle n’a donc rien à fermer. Ajoutez un ordre au marché avant elle."
     },
     "actionsFor": "Plus pour {{name}}",
     "unsavedTitle": "Garder vos modifications de {{name}} ?",

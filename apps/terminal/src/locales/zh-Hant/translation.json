@@ -230,7 +230,7 @@
       "eyebrow": "工作流程",
       "intro": {
         "title": "自動化例行事務",
-        "description": "工作流程附著在委託上。委託一成交，你的停利、停損和定時檢查就會自動送出。"
+        "description": "把進場、出場和定時檢查放進同一個計畫，再從交易面板以任意數量執行。"
       },
       "runs": {
         "title": "每一次執行都有紀錄",
@@ -1281,7 +1281,7 @@
     "starterTitle": "你來描述，它來打造",
     "starterBodyIndicators": "說出你想在圖表上看到什麼。助理會寫好 Python、完成驗證並執行預覽，好讓你自己判斷。",
     "starterBodyBots": "告訴助理這個機器人要做什麼。它會寫好策略、做回測，然後以模擬方式啟動。要不要用真錢，由你決定。",
-    "starterBodyWorkflows": "告訴助理委託成交後要發生什麼。它會在畫布上畫出步驟，由你來儲存。",
+    "starterBodyWorkflows": "告訴助理你想如何進出一筆交易。它會在畫布上畫出步驟，由你來儲存。",
     "starterBodyNotifications": "說明你想被提醒什麼。助手會建好提醒，選一個合理的冷卻時間並啟用它。",
     "starterIdeaIndicator1": "成交量加權趨勢帶",
     "starterIdeaIndicator2": "背離偵測器",
@@ -3946,7 +3946,8 @@
       "margin": "保證金",
       "liquidationAway": "{{price}}，距離 {{percent}}%",
       "amountBack": "收回 {{amount}}",
-      "thatIsMaxLoss": "這就是最大虧損"
+      "thatIsMaxLoss": "這就是最大虧損",
+      "workflowNoEntry": "這個計畫只平倉，從未開倉。請在出場步驟前加入市價單。"
     },
     "status": {
       "connecting": "連線中…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "每一筆委託都能帶上自己的計畫",
-      "description": "工作流程掛在你從交易面板送出的委託上。委託一旦成交，底下的步驟就會自動執行（括號單、階梯單、分批出場、定時檢查）計畫早已備妥，而不是留到之後才要自己記得去做。",
+      "description": "工作流程從交易面板執行。它的第一筆委託負責開倉，之後的步驟會自動執行（括號單、階梯單、分批出場、定時檢查），計畫早已備妥，而不是留到之後才要自己記得去做。",
       "blankLabel": "從空白畫布開始",
-      "footnote": "範本會以草稿形式開啟：編輯任一步驟，然後按下提交即可儲存。從交易面板把已儲存的工作流程連結到某筆委託，即可執行它。",
+      "footnote": "範本會以草稿形式開啟：編輯任一步驟，然後按下提交即可儲存。在交易面板中選擇已儲存的工作流程，即可執行它。",
       "untitledWorkflow": "未命名工作流程",
       "shelf": "從一個計畫開始"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "為成交加上括號單",
-        "description": "每個部位都想要的配置：一個上方出場，一個下方出場，委託一成交就同時掛上。"
+        "description": "每個部位都想要的配置：先用市價單進場，再在上方和下方各放一個出場。"
       },
       "scale-out": {
         "title": "分三批出場",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "階梯式建倉",
-        "description": "把一半部位掛在成交價下方 1%，另一半掛在下方 2.5%，回檔不再傷人，反而幫你加碼。"
+        "description": "把一半部位掛在現價下方 1%，另一半掛在下方 2.5%，回檔不再傷人，反而幫你加碼。"
       },
       "cut-if-stalls": {
         "title": "橫盤就砍倉",
@@ -5598,10 +5599,10 @@
       }
     },
     "node": {
-      "start": "你的訂單成交的那一刻",
+      "start": "你選擇的方向和金額",
       "oppositeHint": "買入後賣出，賣出後買入",
-      "inheritHint": "買入後買入，賣出後賣出",
-      "ofTheOrder": "佔訂單",
+      "inheritHint": "你在交易面板裡選的方向",
+      "ofTheOrder": "佔金額",
       "fixedAmount": "固定金額",
       "percentFromPrice": "相對價格的百分比",
       "distanceFromPrice": "與價格的距離",
@@ -5625,7 +5626,7 @@
       "workflows": "工作流程",
       "runs": "執行紀錄",
       "deleteTitle": "刪除 {{name}}？",
-      "noRuns": "還沒有執行過。在交易面板裡為訂單附上一個工作流程，它做了什麼就會顯示在這裡。"
+      "noRuns": "還沒有執行過。在交易面板裡執行一個工作流程，它做了什麼就會顯示在這裡。"
     },
     "runs": {
       "completed": "已完成",
@@ -5643,7 +5644,7 @@
       "title": "計畫",
       "onChart": "圖表上的計畫",
       "inTime": "按時間看計畫",
-      "empty": "你的訂單之後還沒有任何動作。在畫布上新增一個步驟，它就會顯示在這裡。",
+      "empty": "這個計畫還不會做任何事。在畫布上新增一個市價單，它就會顯示在這裡。",
       "noPrice": "這裡沒有帶價格的步驟，所以圖表上沒有可畫的內容。",
       "offChart": "不在圖表上，這些沒有價格",
       "average": "所有訂單成交後的平均進場價",
@@ -5651,8 +5652,8 @@
       "stallUp": "成交後 {{after}}，如果價格上漲 {{move}} 或更多，就以市價平掉 {{share}}。否則什麼都不會發生。",
       "addStop": "新增停損",
       "venue": "交易所",
-      "sentence": "過去 {{hours}} 小時，以及你在 {{price}} <side/> <amount/> 之後會發生什麼。拖曳價位試試。",
-      "sentenceBare": "你<side/> <amount/> 之後會發生什麼。拖曳價位試試。",
+      "sentence": "過去 {{hours}} 小時，以及你按這個計畫<side/> <amount/> 會發生什麼。拖曳價位試試。",
+      "sentenceBare": "你按這個計畫<side/> <amount/> 會發生什麼。拖曳價位試試。",
       "buy": "買入",
       "sell": "賣出",
       "amount": "訂單金額",
@@ -5675,7 +5676,8 @@
         "partial": {
           "falls": "它會平掉 {{covered}}，如果價格下跌，其餘部分仍然開著。",
           "rises": "它會平掉 {{covered}}，如果價格上漲，其餘部分仍然開著。"
-        }
+        },
+        "entry": "交易面板本身不會下單，所以這裡的出場步驟沒有可平的部位。"
       },
       "gain": "如果所有停利都成交",
       "loss": "如果觸發停損",
@@ -5689,13 +5691,16 @@
       "buys": "{{move}} 買入 {{share}}",
       "sells": "{{move}} 賣出 {{share}}",
       "after": "{{time}} 後",
-      "fills": "你的訂單成交",
       "buysThen": "買入 {{share}}",
       "sellsThen": "賣出 {{share}}",
       "whateverPrice": "按當時的價格",
       "nothing": "什麼都不會發生",
       "closes": "平掉 {{size}}",
-      "show": "查看計畫"
+      "show": "查看計畫",
+      "priceNow": "目前價格",
+      "starts": "你執行計畫",
+      "noEntry": "沒有任何步驟會開倉。",
+      "addEntry": "新增市價單"
     }
   },
   "dexChains": {
@@ -8113,7 +8118,8 @@
       "unknown": "這個步驟來自一個未安裝的外掛。",
       "settings": "檢查它的設定。{{detail}}",
       "noEvent": "還沒有東西會觸發它。新增一個事件。",
-      "noChannel": "它還沒有辦法通知你。新增一個管道。"
+      "noChannel": "它還沒有辦法通知你。新增一個管道。",
+      "noEntry": "這一步之前沒有任何步驟開倉，所以它沒有可平的部位。請在它前面新增一個市價單。"
     },
     "actionsFor": "{{name}}的更多操作",
     "unsavedTitle": "保留你對{{name}}的變更嗎？",

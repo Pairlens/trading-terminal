@@ -137,6 +137,11 @@ describe('get_step_reference', () => {
         steps: [
           { id: 'trigger', type: 'trigger', data: defaultsFor('trigger') },
           {
+            id: 'entry',
+            type: 'market-order',
+            data: { ...defaultsFor('market-order'), side: 'inherit' },
+          },
+          {
             id: 'tp',
             type: 'take-profit',
             data: { ...defaultsFor('take-profit'), triggerValue: 10 },
@@ -148,8 +153,9 @@ describe('get_step_reference', () => {
           },
         ],
         edges: [
-          { source: 'trigger', target: 'tp' },
-          { source: 'trigger', target: 'sl' },
+          { source: 'trigger', target: 'entry' },
+          { source: 'entry', target: 'tp' },
+          { source: 'entry', target: 'sl' },
         ],
       },
       callOpts,
@@ -215,6 +221,11 @@ describe('create_workflow', () => {
         steps: [
           { id: 'trigger', type: 'trigger' },
           {
+            id: 'entry',
+            type: 'market-order',
+            data: { side: 'inherit', sizeMode: 'percent', size: 100 },
+          },
+          {
             id: 'tp',
             type: 'take-profit',
             data: {
@@ -225,7 +236,10 @@ describe('create_workflow', () => {
             },
           },
         ],
-        edges: [{ source: 'trigger', target: 'tp' }],
+        edges: [
+          { source: 'trigger', target: 'entry' },
+          { source: 'entry', target: 'tp' },
+        ],
       },
       callOpts,
     )) as { workflowId: string; validation: { valid: boolean } }
@@ -237,6 +251,7 @@ describe('create_workflow', () => {
     expect(saved.steps.map((s) => s.id)).toEqual(['trigger'])
     expect(state.draft?.workflowId).toBe(result.workflowId)
     expect(state.draft?.currentSteps.map((s) => s.id).sort()).toEqual([
+      'entry',
       'tp',
       'trigger',
     ])

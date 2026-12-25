@@ -39,6 +39,8 @@ type StepState = {
   tgtCcy: 'base_ccy' | 'quote_ccy'
   /** Entry price used for TP/SL % calculations */
   entryPrice: number
+  /** Side of the order that opened the trade on the way here, if any has */
+  openedSide?: OrderSide
   /** Number of parent edges that haven't resolved yet (completed, failed, or skipped) */
   pendingParents: number
   /** Whether at least one parent completed on a live (non-skipped) path */
@@ -68,6 +70,22 @@ export function resolveSize(
   const base = parseFloat(parentSize)
   if (!Number.isFinite(base) || base <= 0) return '0'
   return String(base * (value / 100))
+}
+
+/**
+ * A size in the coin. A limit order and an exit take nothing else, while the
+ * ticket takes money by default: 100 USDT read as coins is 100 SOL.
+ */
+export function toBaseSize(
+  size: string,
+  tgtCcy: 'base_ccy' | 'quote_ccy',
+  price: number,
+): string {
+  if (tgtCcy === 'base_ccy') return size
+  if (!(price > 0)) {
+    throw new Error('No live price to work out the size of this order')
+  }
+  return (Number(size) / price).toFixed(8)
 }
 
 export function resolvePrice(
@@ -283,6 +301,7 @@ export async function executeWorkflow(
             effectiveSize: state.effectiveSize,
             tgtCcy: state.tgtCcy,
             entryPrice: state.entryPrice,
+            openedSide: state.openedSide,
             signal,
           })
         } else {
@@ -346,9 +365,13 @@ export async function executeWorkflow(
 function propagateState(parent: StepState, child: StepState): void {
   const parentResult = parent.result
   if (!parentResult) return
-  child.effectiveSize = parentResult.fillSize ?? parent.effectiveSize
-  child.tgtCcy = parent.tgtCcy
-  child.entryPrice = parentResult.fillPrice ?? parent.entryPrice
+  const { opened } = parentResult
+  child.effectiveSize =
+    opened?.size ?? parentResult.fillSize ?? parent.effectiveSize
+  child.tgtCcy = opened?.tgtCcy ?? parent.tgtCcy
+  child.entryPrice =
+    opened?.price || parentResult.fillPrice || parent.entryPrice
+  child.openedSide = opened?.side ?? parent.openedSide
 }
 
 // ── Skip Step ────────────────────────────────────────────────────────

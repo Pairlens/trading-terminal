@@ -230,7 +230,7 @@
       "eyebrow": "Workflowy",
       "intro": {
         "title": "Zautomatyzuj rutynę",
-        "description": "Workflow jest przypięty do zlecenia. Gdy tylko zlecenie się zrealizuje, take profity, stopy i kontrole czasowe ruszają same."
+        "description": "Połącz wejście, wyjścia i sprawdzenia czasowe w jeden plan, a potem uruchom go z panelu transakcyjnego w dowolnej wielkości."
       },
       "runs": {
         "title": "Każde uruchomienie, na zapisie",
@@ -1295,7 +1295,7 @@
     "starterTitle": "Opisz to, a powstanie",
     "starterBodyIndicators": "Powiedz, co chcesz zobaczyć na wykresie. Asystent napisze Pythona, zweryfikuje go i uruchomi podgląd, żebyś mógł to ocenić.",
     "starterBodyBots": "Powiedz, co ma robić bot. Asystent napisze strategię, zrobi backtest i uruchomi ją na demo. O prawdziwych pieniądzach decydujesz ty.",
-    "starterBodyWorkflows": "Powiedz, co ma się stać po realizacji zlecenia. Asystent rozrysuje kroki, a ty je zapisujesz.",
+    "starterBodyWorkflows": "Powiedz, jak chcesz wejść w transakcję i z niej wyjść. Asystent rozrysuje kroki, a ty je zapisujesz.",
     "starterBodyNotifications": "Powiedz, o czym chcesz wiedzieć. Asystent zbuduje alert, dobierze rozsądny odstęp i go uzbroi.",
     "starterIdeaIndicator1": "Wstęga trendu ważona wolumenem",
     "starterIdeaIndicator2": "Wykrywacz dywergencji",
@@ -4016,7 +4016,8 @@
       "margin": "Depozyt",
       "liquidationAway": "{{price}}, {{percent}}% stąd",
       "amountBack": "{{amount}} z powrotem",
-      "thatIsMaxLoss": "To maksymalna strata"
+      "thatIsMaxLoss": "To maksymalna strata",
+      "workflowNoEntry": "Ten plan zamyka transakcję, ale nigdy jej nie otwiera. Dodaj zlecenie rynkowe przed wyjściami."
     },
     "status": {
       "connecting": "Łączenie…",
@@ -5618,9 +5619,9 @@
     },
     "emptyState": {
       "title": "Każde zlecenie może mieć własny plan",
-      "description": "Workflow jest podpięty pod zlecenie złożone z panelu transakcyjnego. Gdy tylko się zrealizuje, kroki pod nim uruchamiają się same (bracket, drabinki, etapowe wyjścia, sprawdzenia czasowe), więc plan jest już gotowy, zamiast być czymś, o czym trzeba pamiętać później.",
+      "description": "Workflow uruchamiasz z panelu transakcyjnego. Pierwsze zlecenie otwiera pozycję, a kolejne kroki uruchamiają się same (bracket, drabinki, etapowe wyjścia, sprawdzenia czasowe), więc plan jest już gotowy, zamiast być czymś, o czym trzeba pamiętać później.",
       "blankLabel": "Zacznij od pustego płótna",
-      "footnote": "Szablony otwierają się jako szkic: edytuj dowolny krok, a potem kliknij Zatwierdź, aby zapisać. Podepnij zapisany workflow pod zlecenie z panelu transakcyjnego, aby go uruchomić.",
+      "footnote": "Szablony otwierają się jako szkic: edytuj dowolny krok, a potem kliknij Zatwierdź, aby zapisać. Wybierz zapisany workflow w panelu transakcyjnym, aby go uruchomić.",
       "untitledWorkflow": "Workflow bez nazwy",
       "shelf": "Zacznij od planu"
     },
@@ -5691,7 +5692,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket przy realizacji",
-        "description": "Ten, którego chce każda pozycja: wyjście powyżej i wyjście poniżej, oba czekające już w momencie realizacji zlecenia."
+        "description": "Ten, którego chce każda pozycja: zlecenie rynkowe na wejście, a potem jedno wyjście powyżej i jedno poniżej."
       },
       "scale-out": {
         "title": "Wychodź w trzech transzach",
@@ -5699,7 +5700,7 @@
       },
       "ladder-entry": {
         "title": "Rozłóż wejście na etapy",
-        "description": "Zostaw połowę wielkości zlecenia 1% poniżej ceny wejścia, a drugą połowę 2,5% poniżej, żeby spadek dokładał pozycję, zamiast szkodzić."
+        "description": "Zostaw połowę wielkości zlecenia 1% poniżej bieżącej ceny, a drugą połowę 2,5% poniżej, żeby spadek dokładał pozycję, zamiast szkodzić."
       },
       "cut-if-stalls": {
         "title": "Zamknij, jeśli utknie",
@@ -5710,10 +5711,10 @@
       }
     },
     "node": {
-      "start": "Twoje zlecenie, w chwili realizacji",
+      "start": "Strona i kwota, które wybierasz",
       "oppositeHint": "Sprzedaje po kupnie, kupuje po sprzedaży",
-      "inheritHint": "Kupuje po kupnie, sprzedaje po sprzedaży",
-      "ofTheOrder": "zlecenia",
+      "inheritHint": "Strona wybrana w panelu transakcyjnym",
+      "ofTheOrder": "kwoty",
       "fixedAmount": "stała kwota",
       "percentFromPrice": "Procent od ceny",
       "distanceFromPrice": "Odległość od ceny",
@@ -5737,7 +5738,7 @@
       "workflows": "Workflowy",
       "runs": "Uruchomienia",
       "deleteTitle": "Usunąć {{name}}?",
-      "noRuns": "Nic się jeszcze nie uruchomiło. Dołącz workflow do zlecenia w panelu handlu, a tutaj zobaczysz, co zrobił."
+      "noRuns": "Nic się jeszcze nie uruchomiło. Uruchom workflow w panelu handlu, a tutaj zobaczysz, co zrobił."
     },
     "runs": {
       "completed": "Zakończony",
@@ -5755,7 +5756,7 @@
       "title": "Plan",
       "onChart": "Plan na wykresie",
       "inTime": "Plan w czasie",
-      "empty": "Po twoim zleceniu nic się jeszcze nie dzieje. Dodaj krok na płótno, a pojawi się tutaj.",
+      "empty": "Ten plan jeszcze nic nie robi. Dodaj na płótno zlecenie rynkowe, a pojawi się tutaj.",
       "noPrice": "Żaden krok nie ma tu ceny, więc nie ma czego rysować na wykresie.",
       "offChart": "Poza wykresem, te nie mają ceny",
       "average": "Średnie wejście, jeśli zrealizują się wszystkie zlecenia",
@@ -5763,10 +5764,10 @@
       "stallUp": "{{after}} po realizacji, jeśli cena wzrosła o {{move}} lub więcej, {{share}} zostaje zamknięte po cenie rynkowej. W przeciwnym razie nic się nie dzieje.",
       "addStop": "Dodaj stop loss",
       "venue": "Giełda",
-      "sentence": "Ostatnie {{hours}} godzin i to, co się stanie po <side/> <amount/> po {{price}}. Przeciągnij poziom.",
-      "sentenceBare": "Co się stanie po <side/> <amount/>. Przeciągnij poziom.",
-      "buy": "kupnie",
-      "sell": "sprzedaży",
+      "sentence": "Ostatnie {{hours}} godzin i to, co się stanie, gdy z tym planem <side/> <amount/>. Przeciągnij poziom.",
+      "sentenceBare": "Co się stanie, gdy z tym planem <side/> <amount/>. Przeciągnij poziom.",
+      "buy": "kupisz",
+      "sell": "sprzedasz",
       "amount": "Kwota zlecenia",
       "noCandles": "{{venue}} nie ma świec dla {{pair}}, więc rysowane są tylko procenty.",
       "noStop": "Brak stop lossa.",
@@ -5787,7 +5788,8 @@
         "partial": {
           "falls": "Zamyka {{covered}}, a reszta zostaje otwarta, jeśli cena spadnie.",
           "rises": "Zamyka {{covered}}, a reszta zostaje otwarta, jeśli cena wzrośnie."
-        }
+        },
+        "entry": "Panel transakcyjny sam nie składa zlecenia, więc wyjścia nie mają czego zamknąć."
       },
       "gain": "Jeśli zrealizują się wszystkie take profity",
       "loss": "Jeśli zadziała stop loss",
@@ -5801,13 +5803,16 @@
       "buys": "{{move}} kup {{share}}",
       "sells": "{{move}} sprzedaj {{share}}",
       "after": "po {{time}}",
-      "fills": "Twoje zlecenie się realizuje",
       "buysThen": "Kupuje {{share}}",
       "sellsThen": "Sprzedaje {{share}}",
       "whateverPrice": "po cenie z tamtej chwili",
       "nothing": "nic się nie dzieje",
       "closes": "Zamknij {{size}}",
-      "show": "Zobacz plan"
+      "show": "Zobacz plan",
+      "priceNow": "Cena teraz",
+      "starts": "Uruchamiasz go",
+      "noEntry": "Nic nie otwiera transakcji.",
+      "addEntry": "Dodaj zlecenie rynkowe"
     }
   },
   "dexChains": {
@@ -8357,7 +8362,8 @@
       "unknown": "Ten krok pochodzi z wtyczki, która nie jest zainstalowana.",
       "settings": "Sprawdź jego ustawienia. {{detail}}",
       "noEvent": "Nic go jeszcze nie uruchamia. Dodaj zdarzenie.",
-      "noChannel": "Nie ma jeszcze jak cię powiadomić. Dodaj kanał."
+      "noChannel": "Nie ma jeszcze jak cię powiadomić. Dodaj kanał.",
+      "noEntry": "Przed tym krokiem nic nie otwiera transakcji, więc nie ma czego zamknąć. Dodaj przed nim zlecenie rynkowe."
     },
     "actionsFor": "Więcej dla {{name}}",
     "unsavedTitle": "Zachować zmiany w {{name}}?",

@@ -355,3 +355,69 @@ describe('topologicalSort', () => {
     expect(sorted[0].id).toBe('trigger')
   })
 })
+
+describe('exits with nothing bought before them', () => {
+  const at = { x: 0, y: 0 }
+  const order = (id: string, type: string, side: string) => ({
+    id,
+    type,
+    position: at,
+    data:
+      type === 'limit-order'
+        ? {
+            side,
+            sizeMode: 'percent',
+            size: 100,
+            priceMode: 'offset-percent',
+            priceValue: -1,
+          }
+        : { side, sizeMode: 'percent', size: 100 },
+  })
+  const stop = {
+    id: 'stop',
+    type: 'stop-loss',
+    position: at,
+    data: {
+      triggerMode: 'percent',
+      triggerValue: 3,
+      sizePercent: 100,
+      orderType: 'market',
+    },
+  }
+  const codes = (steps: WorkflowDSL['steps']) => {
+    const all = [{ id: 't', type: 'trigger', position: at, data: {} }, ...steps]
+    return validateWorkflow(
+      makeWorkflow({
+        steps: all,
+        edges: all.slice(1).map((step, i) => ({
+          id: `e${i}`,
+          source: all[i].id,
+          target: step.id,
+        })),
+      }),
+    ).errors.map((e) => [e.stepId, e.code])
+  }
+
+  it('refuses an exit right after the trigger', () => {
+    expect(codes([stop])).toEqual([['stop', 'no-entry']])
+    expect(codes([order('out', 'market-order', 'opposite')])).toEqual([
+      ['out', 'no-entry'],
+    ])
+  })
+
+  it('refuses an exit after a limit order, which has not filled yet', () => {
+    expect(codes([order('in', 'limit-order', 'inherit'), stop])).toEqual([
+      ['stop', 'no-entry'],
+    ])
+  })
+
+  it('takes an exit after a market order, whatever sits in between', () => {
+    expect(
+      codes([
+        order('in', 'market-order', 'inherit'),
+        order('rung', 'limit-order', 'inherit'),
+        stop,
+      ]),
+    ).toEqual([])
+  })
+})

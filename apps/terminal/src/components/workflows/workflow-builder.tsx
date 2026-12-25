@@ -208,6 +208,12 @@ function Unsaved({
   )
 }
 
+/**
+ * The order that opens the trade. The ticket brings a side and an amount and
+ * places nothing by itself, so the first market order of a plan is this one.
+ */
+const ENTRY = { side: 'inherit', sizeMode: 'percent', size: 100 }
+
 /** What a new step is set to, where the engine's own default says nothing. */
 const START: Partial<Record<string, Record<string, unknown>>> = {
   'market-order': { side: 'opposite', sizeMode: 'percent', size: 100 },
@@ -239,7 +245,14 @@ function OpenWorkflow() {
       define: (type) => registry.getDefinition(type),
       isRoot: (step) => step.type === 'trigger',
       isFixed: (step) => step.type === 'trigger',
-      startData: (type) => (START[type] ? { ...START[type] } : undefined),
+      startData: (type) => {
+        const opened = readDraft()?.steps.some(
+          (step) =>
+            step.type === 'market-order' && step.data.side !== 'opposite',
+        )
+        if (type === 'market-order' && !opened) return { ...ENTRY }
+        return START[type] ? { ...START[type] } : undefined
+      },
     }),
     [registry],
   )

@@ -8,10 +8,10 @@
  * condition, wait) and every one validates as-is — picking a template opens a
  * runnable draft, not a homework assignment with blanks in it.
  *
- * A workflow hangs off an order: the trigger step is the order the user places
- * from the trade panel, and everything downstream reacts to that fill. So the
- * templates are order plans — bracket, ladder, scale-out — not price watchers.
- * Price watchers are Notifications, one section up.
+ * A workflow runs from the order ticket. The trigger step carries what the
+ * ticket says and places nothing, so a plan with exits starts with a market
+ * order. The templates are order plans (bracket, ladder, scale-out), not price
+ * watchers. Price watchers are Notifications, one section up.
  */
 import type { StarterTemplate } from '../starter-empty-state'
 import type {
@@ -45,14 +45,25 @@ export type WorkflowTemplate = StarterTemplate & {
   edges: Array<TemplateEdge>
 }
 
+/**
+ * The order that opens the trade. The ticket only brings a side and an amount
+ * and places nothing by itself, so a plan with exits starts with this.
+ */
+const ENTRY: TemplateStep = {
+  id: 'entry',
+  type: 'market-order',
+  data: { side: 'inherit', sizeMode: 'percent', size: 100 },
+}
+
 export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
   {
     id: 'bracket',
     title: 'Bracket the fill',
     description:
-      'The one every position wants: an exit above and an exit below, both resting the moment the order fills.',
+      'The one every position wants: a market order to get in, then an exit above it and an exit below it.',
     chips: ['Take profit +5%', 'Stop loss -3%'],
     steps: [
+      ENTRY,
       {
         id: 'tp',
         type: 'take-profit',
@@ -77,8 +88,11 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'tp' },
-      { source: TRIGGER_ID, target: 'sl' },
+      { source: TRIGGER_ID, target: 'entry' },
+      // The stop goes out first: where a venue holds the coins for one exit
+      // and refuses the other, it is not the stop that is missing.
+      { source: 'entry', target: 'sl' },
+      { source: 'entry', target: 'tp' },
     ],
   },
   {
@@ -88,6 +102,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       'Take a third off at each of three levels instead of guessing one exit and living with it.',
     chips: ['+2% / 33%', '+5% / 33%', '+10% / 34%'],
     steps: [
+      ENTRY,
       {
         id: 'tp1',
         type: 'take-profit',
@@ -123,16 +138,17 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'tp1' },
-      { source: TRIGGER_ID, target: 'tp2' },
-      { source: TRIGGER_ID, target: 'tp3' },
+      { source: TRIGGER_ID, target: 'entry' },
+      { source: 'entry', target: 'tp1' },
+      { source: 'entry', target: 'tp2' },
+      { source: 'entry', target: 'tp3' },
     ],
   },
   {
     id: 'ladder-entry',
     title: 'Ladder the entry',
     description:
-      'Rest half the size 1% under the fill and half 2.5% under it, so a dip adds instead of hurting.',
+      'Rest half the size 1% under the current price and half 2.5% under it, so a dip adds instead of hurting.',
     chips: ['50% at -1%', '50% at -2.5%'],
     steps: [
       {
@@ -170,6 +186,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       'Wait fifteen minutes, and if the trade is underwater by then, close it at market and move on.',
     chips: ['Wait 15m', 'Down 1%', 'Market out'],
     steps: [
+      ENTRY,
       {
         id: 'pause',
         type: 'wait',
@@ -187,7 +204,8 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'pause' },
+      { source: TRIGGER_ID, target: 'entry' },
+      { source: 'entry', target: 'pause' },
       { source: 'pause', target: 'check' },
       { source: 'check', sourceHandle: 'pass', target: 'exit' },
     ],

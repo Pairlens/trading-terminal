@@ -230,7 +230,7 @@
       "eyebrow": "Workflow",
       "intro": {
         "title": "Otomatiskan rutinitas",
-        "description": "Workflow menempel pada sebuah order. Begitu order tereksekusi, take profit, stop, dan pemeriksaan berjadwal terkirim sendiri."
+        "description": "Gabungkan entry, exit, dan pengecekan terjadwal dalam satu rencana, lalu jalankan dari panel trading dengan ukuran berapa pun."
       },
       "runs": {
         "title": "Setiap eksekusi, tercatat",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Jelaskan, dan langsung dibuatkan",
     "starterBodyIndicators": "Katakan apa yang ingin Anda lihat di chart. Asisten menulis Python-nya, memvalidasinya, dan menjalankan pratinjau agar Anda bisa menilainya.",
     "starterBodyBots": "Katakan apa yang harus dilakukan bot. Asisten menulis strateginya, mengujinya dengan data lama, lalu menjalankannya di mode paper. Soal uang sungguhan, Anda yang memutuskan.",
-    "starterBodyWorkflows": "Katakan apa yang harus terjadi setelah order Anda tereksekusi. Asisten menggambar langkah-langkahnya di kanvas, dan Anda menyimpannya.",
+    "starterBodyWorkflows": "Katakan bagaimana Anda ingin masuk dan keluar dari sebuah trade. Asisten menggambar langkah-langkahnya di kanvas, dan Anda menyimpannya.",
     "starterBodyNotifications": "Sebutkan hal yang ingin kamu ketahui. Asisten membuat peringatannya, memilih jeda yang masuk akal, lalu mengaktifkannya.",
     "starterIdeaIndicator1": "Pita tren berbobot volume",
     "starterIdeaIndicator2": "Pendeteksi divergensi",
@@ -3946,7 +3946,8 @@
       "margin": "Margin",
       "liquidationAway": "{{price}}, berjarak {{percent}}%",
       "amountBack": "{{amount}} kembali",
-      "thatIsMaxLoss": "Itu kerugian maksimalnya"
+      "thatIsMaxLoss": "Itu kerugian maksimalnya",
+      "workflowNoEntry": "Rencana ini menutup trade tetapi tidak pernah membukanya. Tambahkan Market Order sebelum exit-nya."
     },
     "status": {
       "connecting": "Menghubungkan…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Setiap order bisa punya rencananya sendiri",
-      "description": "Workflow menempel pada order yang Anda pasang dari panel trading. Begitu order terisi, langkah-langkah di bawahnya langsung berjalan sendiri (bracket, tangga harga, exit bertahap, pengecekan terjadwal), jadi rencananya sudah siap, bukan sesuatu yang harus Anda ingat lagi nanti.",
+      "description": "Workflow dijalankan dari panel trading. Order pertamanya membuka posisi, lalu langkah-langkah berikutnya berjalan sendiri (bracket, tangga harga, exit bertahap, pengecekan terjadwal), jadi rencananya sudah siap, bukan sesuatu yang harus Anda ingat lagi nanti.",
       "blankLabel": "Mulai dari kanvas kosong",
-      "footnote": "Template terbuka sebagai draf: edit langkah mana pun, lalu klik Terapkan untuk menyimpannya. Kaitkan workflow tersimpan ke sebuah order dari panel trading untuk menjalankannya.",
+      "footnote": "Template terbuka sebagai draf: edit langkah mana pun, lalu klik Terapkan untuk menyimpannya. Pilih workflow tersimpan di panel trading untuk menjalankannya.",
       "untitledWorkflow": "Workflow tanpa judul",
       "shelf": "Mulai dari rencana"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket saat terisi",
-        "description": "Yang diinginkan setiap posisi: exit di atas dan exit di bawah, keduanya mengendap begitu order terisi."
+        "description": "Yang diinginkan setiap posisi: Market Order untuk masuk, lalu satu exit di atas dan satu di bawahnya."
       },
       "scale-out": {
         "title": "Keluar bertahap dalam tiga langkah",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Buat tangga entry",
-        "description": "Endapkan separuh ukuran 1% di bawah harga terisi dan separuh lagi 2,5% di bawahnya, jadi penurunan menambah posisi, bukan merugikan."
+        "description": "Endapkan separuh ukuran 1% di bawah harga saat ini dan separuh lagi 2,5% di bawahnya, jadi penurunan menambah posisi, bukan merugikan."
       },
       "cut-if-stalls": {
         "title": "Potong jika macet",
@@ -5598,10 +5599,10 @@
       }
     },
     "node": {
-      "start": "Order Anda, begitu tereksekusi",
+      "start": "Sisi dan jumlah pilihan Anda",
       "oppositeHint": "Menjual setelah beli, membeli setelah jual",
-      "inheritHint": "Membeli setelah beli, menjual setelah jual",
-      "ofTheOrder": "dari order",
+      "inheritHint": "Sisi yang Anda pilih di panel trading",
+      "ofTheOrder": "dari jumlah",
       "fixedAmount": "jumlah tetap",
       "percentFromPrice": "Persen dari harga",
       "distanceFromPrice": "Jarak dari harga",
@@ -5625,7 +5626,7 @@
       "workflows": "Workflow",
       "runs": "Eksekusi",
       "deleteTitle": "Hapus {{name}}?",
-      "noRuns": "Belum ada yang berjalan. Pasang workflow ke order di panel trading, dan apa yang dilakukannya muncul di sini."
+      "noRuns": "Belum ada yang berjalan. Jalankan workflow dari panel trading, dan apa yang dilakukannya muncul di sini."
     },
     "runs": {
       "completed": "Selesai",
@@ -5643,7 +5644,7 @@
       "title": "Rencana",
       "onChart": "Rencana di grafik",
       "inTime": "Rencana menurut waktu",
-      "empty": "Belum ada yang terjadi setelah order Anda. Tambahkan langkah ke kanvas, dan akan muncul di sini.",
+      "empty": "Rencana ini belum melakukan apa pun. Tambahkan market order ke kanvas, dan akan muncul di sini.",
       "noPrice": "Tidak ada langkah di sini yang punya harga, jadi tidak ada yang digambar di grafik.",
       "offChart": "Tidak di grafik, yang ini tidak punya harga",
       "average": "Harga masuk rata-rata jika semua order tereksekusi",
@@ -5651,8 +5652,8 @@
       "stallUp": "{{after}} setelah eksekusi, jika harga naik {{move}} atau lebih, {{share}} ditutup di harga pasar. Jika tidak, tidak terjadi apa-apa.",
       "addStop": "Tambahkan stop loss",
       "venue": "Exchange",
-      "sentence": "{{hours}} jam terakhir, dan apa yang terjadi setelah Anda <side/> <amount/> di {{price}}. Geser sebuah level.",
-      "sentenceBare": "Apa yang terjadi setelah Anda <side/> <amount/>. Geser sebuah level.",
+      "sentence": "{{hours}} jam terakhir, dan apa yang terjadi jika Anda <side/> <amount/> dengan rencana ini. Geser sebuah level.",
+      "sentenceBare": "Apa yang terjadi jika Anda <side/> <amount/> dengan rencana ini. Geser sebuah level.",
       "buy": "membeli",
       "sell": "menjual",
       "amount": "Jumlah order",
@@ -5675,7 +5676,8 @@
         "partial": {
           "falls": "Menutup {{covered}}, dan sisanya tetap terbuka jika harga turun.",
           "rises": "Menutup {{covered}}, dan sisanya tetap terbuka jika harga naik."
-        }
+        },
+        "entry": "Panel trading tidak memasang order dengan sendirinya, jadi langkah keluar di sini tidak punya apa pun untuk ditutup."
       },
       "gain": "Jika semua take profit tereksekusi",
       "loss": "Jika stop loss tersentuh",
@@ -5689,13 +5691,16 @@
       "buys": "{{move}} beli {{share}}",
       "sells": "{{move}} jual {{share}}",
       "after": "setelah {{time}}",
-      "fills": "Order Anda tereksekusi",
       "buysThen": "Membeli {{share}}",
       "sellsThen": "Menjual {{share}}",
       "whateverPrice": "di harga saat itu",
       "nothing": "tidak terjadi apa-apa",
       "closes": "Tutup {{size}}",
-      "show": "Lihat rencana"
+      "show": "Lihat rencana",
+      "priceNow": "Harga sekarang",
+      "starts": "Anda menjalankannya",
+      "noEntry": "Tidak ada yang membuka trade.",
+      "addEntry": "Tambahkan market order"
     }
   },
   "dexChains": {
@@ -8113,7 +8118,8 @@
       "unknown": "Langkah ini berasal dari plugin yang tidak terpasang.",
       "settings": "Periksa pengaturannya. {{detail}}",
       "noEvent": "Belum ada yang memicunya. Tambahkan peristiwa.",
-      "noChannel": "Belum ada cara untuk memberi tahu Anda. Tambahkan saluran."
+      "noChannel": "Belum ada cara untuk memberi tahu Anda. Tambahkan saluran.",
+      "noEntry": "Tidak ada yang membuka trade sebelum langkah ini, jadi tidak ada yang bisa ditutup. Tambahkan market order sebelumnya."
     },
     "actionsFor": "Lainnya untuk {{name}}",
     "unsavedTitle": "Simpan perubahan Anda di {{name}}?",

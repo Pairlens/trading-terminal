@@ -4,7 +4,7 @@
  * The same plan again, on the price.
  *
  * Left of the middle is what the market did in the last hours, right of it is
- * what the workflow does from the fill on. The levels are the steps: dragging
+ * what the workflow does once you run it. The levels are the steps: dragging
  * one here changes the number on the canvas, and the other way round. A plan
  * without a price in it has nothing to put on a chart, so it is drawn in time
  * instead.
@@ -51,7 +51,7 @@ export function WorkflowPlan({ className }: { className?: string }) {
   const { t } = useTranslation()
   const order = usePlanOrder()
   const { steps, edges } = useFlowState()
-  const { rules, add } = useFlowActions()
+  const { rules, add, insert } = useFlowActions()
   if (!order) throw new Error('WorkflowPlan needs a PlanProvider')
   const { entry, side, value, pair } = order
 
@@ -64,6 +64,20 @@ export function WorkflowPlan({ className }: { className?: string }) {
   const quote = quoteOf(pair)
   const root = steps.find((step) => rules.isRoot(step))?.id
   const bare = steps.length < 2
+  /** What a stop would close: a limit order may not have filled. */
+  const bought = plan.entries.find((one) => !one.rests)?.stepId
+
+  /** Puts the missing order between the ticket and the exits it is for. */
+  const addEntry = () => {
+    if (!root) return
+    const reaches = (from: string) => {
+      const seen = new Set([from])
+      for (const id of seen)
+        for (const edge of edges) if (edge.source === id) seen.add(edge.target)
+      return plan.missing.some((id) => seen.has(id))
+    }
+    insert('market-order', { after: root, before: reaches })
+  }
 
   return (
     <aside
@@ -149,11 +163,19 @@ export function WorkflowPlan({ className }: { className?: string }) {
             <p className="text-pretty">
               <Warning warning={plan.warning} side={side} />
             </p>
-            {plan.warning.kind !== 'partial' ? (
+            {plan.warning.kind === 'entry' ? (
+              <Button
+                size="lg"
+                className="bg-(--section) text-ink hover:bg-(--section) hover:brightness-110"
+                onClick={addEntry}
+              >
+                {t('workflows.plan.addEntry')}
+              </Button>
+            ) : plan.warning.kind !== 'partial' && bought ? (
               <Button
                 size="lg"
                 className="bg-down-fill text-money-ink hover:bg-down-fill hover:brightness-110"
-                onClick={() => add('stop-loss', { from: root })}
+                onClick={() => add('stop-loss', { from: bought })}
               >
                 {t('workflows.plan.addStop')}
               </Button>
@@ -208,7 +230,7 @@ function Example() {
               ? 'workflows.plan.sentence'
               : 'workflows.plan.sentenceBare'
           }
-          values={{ hours: PLAN_HOURS, price: formatTokenPrice(entry) }}
+          values={{ hours: PLAN_HOURS }}
           components={{
             side: (
               <NodeWord<PlanSide>
@@ -256,6 +278,13 @@ function Example() {
 
 function Warning({ warning, side }: { warning: PlanWarning; side: PlanSide }) {
   const { t } = useTranslation()
+  if (warning.kind === 'entry')
+    return (
+      <>
+        <b className="font-bold">{t('workflows.plan.noEntry')}</b>{' '}
+        {t('workflows.plan.warn.entry')}
+      </>
+    )
   // A sell loses money when the price goes the other way.
   const way = side === 'buy' ? 'falls' : 'rises'
   const text =
@@ -335,6 +364,9 @@ function Money({ plan, quote }: { plan: Plan; quote: string }) {
 
 // ── On the price ─────────────────────────────────────────────────────
 
+const shareText = (share: number) =>
+  percentText(Math.round(share * 1000) / 10, false)
+
 const TONE = {
   profit: {
     zone: 'bg-up-wash',
@@ -357,13 +389,12 @@ const TONE = {
 type Range = { low: number; high: number }
 
 function PlanChart({ plan }: { plan: Plan }) {
-  const { t } = useTranslation()
   const order = usePlanOrder()
   const frame = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
   // Under the hand the scale stands still, or the level would run away.
   const [held, setHeld] = useState<Range | null>(null)
-  const { candles = [], entry = 0, side = 'buy', state } = order ?? {}
+  const { candles = [], entry = 0, state } = order ?? {}
 
   useLayoutEffect(() => {
     const element = frame.current
@@ -386,7 +417,7 @@ function PlanChart({ plan }: { plan: Plan }) {
       : []
   }, [candles, entry])
 
-  const { levels, stall } = plan
+  const { levels, stall, opening } = plan
   const range = useMemo<Range>(() => {
     if (held) return held
     const moves = levels.map((level) => level.move)
@@ -412,7 +443,7 @@ function PlanChart({ plan }: { plan: Plan }) {
     wicks.push(`M${left + 0.34 * wide} ${y(bar.high)}V${y(bar.low)}`)
   })
 
-  /** From the fill to the furthest level of a kind that is sure to run. */
+  /** From the price to the furthest level of a kind that is sure to run. */
   const zone = (kind: 'profit' | 'loss' | 'add') => {
     const far = levels
       .filter((level) => level.kind === kind && level.checks.length === 0)
@@ -517,23 +548,10 @@ function PlanChart({ plan }: { plan: Plan }) {
         style={{ top: `${y(0)}%` }}
       />
       <span
-        className="absolute right-2.5 flex h-[30px] -translate-y-1/2 items-center rounded-chip bg-solid px-[11px] text-[13px] font-semibold whitespace-nowrap text-solid-foreground"
+        className="absolute right-2.5 flex h-[30px] -translate-y-1/2 items-center gap-[7px] rounded-chip bg-solid px-[11px] text-[13px] font-semibold whitespace-nowrap text-solid-foreground"
         style={{ top: spots[0] }}
       >
-        {entry > 0
-          ? t(
-              side === 'buy'
-                ? 'workflows.plan.youBuyAt'
-                : 'workflows.plan.youSellAt',
-              {
-                price: formatTokenPrice(entry),
-              },
-            )
-          : t(
-              side === 'buy'
-                ? 'workflows.plan.youBuy'
-                : 'workflows.plan.youSell',
-            )}
+        <Opening opening={opening} entry={entry} />
       </span>
       {levels.map((level, index) => (
         <LevelTag
@@ -547,6 +565,39 @@ function PlanChart({ plan }: { plan: Plan }) {
         />
       ))}
     </div>
+  )
+}
+
+/** What happens at the price itself: it buys there, or it only starts there. */
+function Opening({
+  opening,
+  entry,
+}: {
+  opening: Plan['opening']
+  entry: number
+}) {
+  const { t } = useTranslation()
+  const price = formatTokenPrice(entry)
+  const small = 'font-mono text-xs font-medium opacity-80'
+  if (!opening)
+    return (
+      <>
+        {t('workflows.plan.priceNow')}
+        {entry > 0 ? <span className={small}>{price}</span> : null}
+      </>
+    )
+  const buys = opening.side === 'buy'
+  return (
+    <>
+      {entry > 0
+        ? t(buys ? 'workflows.plan.youBuyAt' : 'workflows.plan.youSellAt', {
+            price,
+          })
+        : t(buys ? 'workflows.plan.youBuy' : 'workflows.plan.youSell')}
+      {Math.abs(opening.share - 1) > 0.0005 ? (
+        <span className={small}>{shareText(opening.share)}</span>
+      ) : null}
+    </>
   )
 }
 
@@ -621,7 +672,7 @@ function LevelTag({
       else write({ [key]: unit === 'price' ? Math.max(grain, next) : next })
     },
   })
-  const size = percentText(Math.round(share * 1000) / 10, false)
+  const size = shareText(share)
   const move = percentText(Math.round(level.move * 10) / 10)
   return (
     <div
@@ -675,7 +726,14 @@ function PlanTimeline({ plan }: { plan: Plan }) {
   return (
     <div className="mx-[18px] mt-4 mb-3.5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-width:none]">
       <div className={cn(block, 'bg-(--section) text-ink')}>
-        {t('workflows.plan.fills')}
+        {plan.opening
+          ? t(
+              plan.opening.side === 'buy'
+                ? 'workflows.plan.buysThen'
+                : 'workflows.plan.sellsThen',
+              { share: shareText(plan.opening.share) },
+            )
+          : t('workflows.plan.starts')}
       </div>
       {plan.timeline.map((row, index) => {
         if (row.kind === 'wait') {
@@ -693,7 +751,7 @@ function PlanTimeline({ plan }: { plan: Plan }) {
           )
         }
         const { moment } = row
-        const share = percentText(Math.round(moment.share * 1000) / 10, false)
+        const share = shareText(moment.share)
         return (
           <div
             key={moment.stepId}
