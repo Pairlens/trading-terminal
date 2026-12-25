@@ -1,0 +1,147 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * OKX, as far as a browser needs it to connect an account and place an order.
+ * Nothing leaves the machine: every request to okx.com is answered here, and
+ * every order is kept for the test to read.
+ */
+import type { BrowserContext, WebSocketRoute } from '@playwright/test'
+
+/** What an order said when it arrived. */
+export type SentOrder = {
+  /** The header OKX reads to tell a practice order from a real one. */
+  paper: boolean
+  body: Record<string, unknown>
+}
+
+const PRICE = 60_000
+
+const cors = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': '*',
+}
+
+const instrument = {
+  SPOT: {
+    instType: 'SPOT',
+    instId: 'BTC-USDT',
+    baseCcy: 'BTC',
+    quoteCcy: 'USDT',
+    lotSz: '0.00000001',
+    minSz: '0.00001',
+  },
+  SWAP: {
+    instType: 'SWAP',
+    instId: 'BTC-USDT-SWAP',
+    uly: 'BTC-USDT',
+    instFamily: 'BTC-USDT',
+    settleCcy: 'USDT',
+    ctType: 'linear',
+    ctVal: '0.01',
+    ctMult: '1',
+    ctValCcy: 'BTC',
+    lotSz: '0.01',
+    minSz: '0.01',
+  },
+}
+
+const quote = (instId: string) => ({
+  instId,
+  last: String(PRICE),
+  askPx: String(PRICE + 1),
+  bidPx: String(PRICE - 1),
+  open24h: String(PRICE),
+  ts: String(Date.now()),
+})
+
+/** What OKX answers a read with, by the end of the address. */
+function answer({ pathname, searchParams }: URL): Array<unknown> {
+  const now = Date.now()
+  if (pathname.endsWith('/public/instruments')) {
+    const listed =
+      instrument[searchParams.get('instType') as keyof typeof instrument]
+    return listed
+      ? [{ ...listed, tickSz: '0.1', lever: '100', state: 'live' }]
+      : []
+  }
+  if (pathname.endsWith('candles')) {
+    return Array.from({ length: 100 }, (_, i) =>
+      [now - (now % 900_000) - i * 900_000, PRICE, PRICE + 50, PRICE - 50]
+        .concat(PRICE, 10, 600_000, 600_000, 1)
+        .map(String),
+    )
+  }
+  if (/\/market\/tickers?$/.test(pathname)) {
+    return [quote(searchParams.get('instId') ?? 'BTC-USDT')]
+  }
+  if (pathname.endsWith('/account/balance')) {
+    const held = (ccy: string, amount: string) => ({
+      ccy,
+      availBal: amount,
+      availEq: amount,
+      cashBal: amount,
+      eq: amount,
+      frozenBal: '0',
+    })
+    return [{ details: [held('USDT', '90000'), held('BTC', '2')] }]
+  }
+  if (pathname.endsWith('/account/config')) return [{ posMode: 'net_mode' }]
+  if (pathname.endsWith('/public/time')) return [{ ts: String(now) }]
+  return []
+}
+
+/** A socket that lets everyone in, and keeps saying the price. */
+function answerSocket(socket: WebSocketRoute) {
+  const priced = new Map<string, { channel: string; instId: string }>()
+  const ticks = setInterval(() => {
+    for (const arg of priced.values()) {
+      socket.send(JSON.stringify({ arg, data: [quote(arg.instId)] }))
+    }
+  }, 500)
+  socket.onClose(() => clearInterval(ticks))
+  socket.onMessage((message) => {
+    if (message === 'ping') return socket.send('pong')
+    const { op, args = [] } = JSON.parse(String(message))
+    if (op === 'login') {
+      return socket.send(JSON.stringify({ event: 'login', code: '0' }))
+    }
+    for (const arg of args) {
+      socket.send(JSON.stringify({ event: op, arg }))
+      if (arg.channel !== 'tickers') continue
+      if (op === 'subscribe') priced.set(arg.instId, arg)
+      else priced.delete(arg.instId)
+    }
+  })
+}
+
+/** Puts it on the other end of okx.com. Hands back what is sent there. */
+export async function fakeOkx(context: BrowserContext) {
+  const orders: Array<SentOrder> = []
+  const leverage: Array<Record<string, unknown>> = []
+  await context.routeWebSocket(/^wss:\/\/[^/]*okx\.com/, answerSocket)
+  await context.route(/^https:\/\/[^/]*okx\.com\//, (route) => {
+    const request = route.request()
+    if (request.method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: cors })
+    }
+    const say = (data: Array<unknown>) =>
+      route.fulfill({ headers: cors, json: { code: '0', msg: '', data } })
+    const url = new URL(request.url())
+    if (request.method() !== 'POST') return say(answer(url))
+
+    const sent = request.postDataJSON()
+    // OKX places a single order through its batch address too.
+    const body = Array.isArray(sent) ? sent[0] : sent
+    if (url.pathname.includes('leverage')) {
+      leverage.push(body)
+      return say([body])
+    }
+    orders.push({
+      paper: request.headers()['x-simulated-trading'] === '1',
+      body,
+    })
+    return say([{ ordId: String(orders.length), sCode: '0', sMsg: '' }])
+  })
+  return { orders, leverage }
+}
