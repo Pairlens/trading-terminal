@@ -4,7 +4,7 @@ description: Every exchange connector in the Pairlens crypto trading terminal, 1
 group: builders
 order: 4
 eyebrow: For builders
-updated: 09 SEP 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -55,7 +55,8 @@ read and send in the terminal goes through. Bring your own key, or run keyless
 against the public node.
 
 **DEX data.** GeckoTerminal as primary and DexPaprika as fallback, both
-read-only.
+read-only. Their prices are for chains only. When an exchange doesn't answer you
+get its error, never the price of a pool with the same name.
 
 **NFT data.** CoinGecko NFT, keyless and read-only. It answers a collection's
 floor, volume, supply and holders on every chain, and refuses the book, the

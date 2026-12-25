@@ -38,6 +38,25 @@ export function networkForMarket(market: string | undefined): string {
 }
 
 /**
+ * The network to read a PRICE from, for candles and tickers.
+ *
+ * This provider declares every market, so the plugin manager also walks here
+ * when an exchange's own connector fails. Its pools say nothing about that
+ * exchange. Read as Solana, "BTC-USDT on Binance" came back as the deepest
+ * Solana pool with a matching name: 62,242 while Bitcoin traded at 49,397, and
+ * bots, alerts and the assistant read the same answer. So it refuses, and the
+ * exchange's own error is what the caller gets.
+ */
+export function priceNetworkForMarket(market: string | undefined): string {
+  if (market && !Object.hasOwn(MARKET_NETWORKS, market)) {
+    throw new Error(
+      `GeckoTerminal has no prices for '${market}', it is not a chain`,
+    )
+  }
+  return networkForMarket(market)
+}
+
+/**
  * The shared token directory is keyed by Pairlens network names (which match
  * DexPaprika slugs); map GeckoTerminal slugs back for lookups.
  */

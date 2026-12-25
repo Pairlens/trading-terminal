@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 import { fetchOhlcv } from './ohlcv-client'
-import { clearPoolCache, networkForMarket, resolvePool } from './pool-resolver'
+import {
+  clearPoolCache,
+  networkForMarket,
+  priceNetworkForMarket,
+  resolvePool,
+} from './pool-resolver'
 import { fetchPoolStats } from './pool-stats-client'
 import { fetchPoolTrades } from './pool-trades-client'
 import {
@@ -108,7 +113,7 @@ export function createGeckoterminalDataProviderPlugin(
         pair,
         timeframe,
         limit,
-        networkForMarket(context.market),
+        priceNetworkForMarket(context.market),
       )
     }
 
@@ -263,7 +268,7 @@ export function createGeckoterminalDataProviderPlugin(
     if (capability === 'market-data:candles') {
       const pair = String(p['pair'] ?? context.pair)
       const timeframe = String(p['timeframe'] ?? context.timeframe)
-      const network = networkForMarket(context.market)
+      const network = priceNetworkForMarket(context.market)
       const key = `${network}:${pair}:${timeframe}`
 
       // Initial snapshot. GeckoTerminal's free tier rate-limits aggressively
@@ -320,7 +325,7 @@ export function createGeckoterminalDataProviderPlugin(
 
     if (capability === 'market-data:ticker') {
       const pair = String(p['pair'] ?? context.pair)
-      const network = networkForMarket(context.market)
+      const network = priceNetworkForMarket(context.market)
       const pollerKey = `${network}:${pair}`
 
       // GeckoTerminal doesn't have SSE — poll REST. 10s keeps one active
