@@ -4558,6 +4558,8 @@
       "swapFailed": "スワップに失敗しました",
       "switchOutcome": "結果を切り替え",
       "workflowUnsupported": "この市場ではワークフローに対応していません",
+      "workflowPaused": "実資金でのワークフローは一時停止中です",
+      "workflowPausedBody": "送信される数量の誤りを修正しています。注文は送信されていません。それまでは、注文と決済注文を1つずつ出してください。",
       "orderBlocked": "リスク上限により注文がブロックされました",
       "orderRejected": "注文が拒否されました",
       "orderFailed": "注文に失敗しました",

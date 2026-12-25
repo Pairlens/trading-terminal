@@ -4558,6 +4558,8 @@
       "swapFailed": "Swap başarısız",
       "switchOutcome": "Sonucu değiştir",
       "workflowUnsupported": "Bu piyasada iş akışı desteklenmiyor",
+      "workflowPaused": "Gerçek parayla çalışan iş akışları duraklatıldı",
+      "workflowPausedBody": "Gönderilen miktarlardaki bir hatayı düzeltiyoruz. Hiçbir emir gönderilmedi. O zamana kadar emri ve çıkışlarını tek tek girin.",
       "orderBlocked": "Emir risk limiti tarafından engellendi",
       "orderRejected": "Emir reddedildi",
       "orderFailed": "Emir başarısız",

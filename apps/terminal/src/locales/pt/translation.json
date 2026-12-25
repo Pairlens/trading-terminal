@@ -4558,6 +4558,8 @@
       "swapFailed": "O swap falhou",
       "switchOutcome": "Trocar de resultado",
       "workflowUnsupported": "Workflow não suportado neste mercado",
+      "workflowPaused": "Os workflows com dinheiro real estão pausados",
+      "workflowPausedBody": "Estamos corrigindo um erro nas quantidades que eles enviam. Nenhuma ordem foi enviada. Até lá, coloque a ordem e as saídas uma por uma.",
       "orderBlocked": "Ordem bloqueada pelo limite de risco",
       "orderRejected": "Ordem rejeitada",
       "orderFailed": "A ordem falhou",

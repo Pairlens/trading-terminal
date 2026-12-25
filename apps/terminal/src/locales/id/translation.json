@@ -4558,6 +4558,8 @@
       "swapFailed": "Swap gagal",
       "switchOutcome": "Ganti hasil",
       "workflowUnsupported": "Workflow tidak didukung di pasar ini",
+      "workflowPaused": "Workflow dengan uang sungguhan dijeda",
+      "workflowPausedBody": "Kami sedang memperbaiki kesalahan pada jumlah yang dikirim. Tidak ada order yang dikirim. Sementara itu, pasang order dan exit-nya satu per satu.",
       "orderBlocked": "Order diblokir oleh batas risiko",
       "orderRejected": "Order ditolak",
       "orderFailed": "Order gagal",

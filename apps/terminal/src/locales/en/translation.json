@@ -3554,6 +3554,8 @@
       "limitOrderFailed": "Limit order failed",
       "swapFailed": "Swap failed",
       "workflowUnsupported": "Workflow not supported on this market",
+      "workflowPaused": "Workflows with real money are paused",
+      "workflowPausedBody": "We are fixing a mistake in the amounts they send. No order was sent. Until then, place the order and its exits one by one.",
       "orderBlocked": "Order blocked by risk limit",
       "orderRejected": "Order rejected",
       "orderFailed": "Order failed",

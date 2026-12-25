@@ -4658,6 +4658,8 @@
       "swapFailed": "Swap nie powiódł się",
       "switchOutcome": "Zmień wynik",
       "workflowUnsupported": "Workflow nieobsługiwany na tym rynku",
+      "workflowPaused": "Workflowy z prawdziwymi pieniędzmi są wstrzymane",
+      "workflowPausedBody": "Naprawiamy błąd w wysyłanych kwotach. Nie wysłano żadnego zlecenia. Do tego czasu składaj zlecenie i jego wyjścia osobno.",
       "orderBlocked": "Zlecenie zablokowane przez limit ryzyka",
       "orderRejected": "Zlecenie odrzucone",
       "orderFailed": "Zlecenie nie powiodło się",
