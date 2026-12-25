@@ -56,6 +56,12 @@
  *   history in the fleet — and `until` maps to Bitfinex's `end`, which is
  *   INCLUSIVE, so the cursor is nudged with `pageEndMs` and the page filtered
  *   by `olderThan`.
+ * - **Weekly bars are `1W`, never ccxt's `7D`.** Bitfinex answers both, on REST
+ *   and on the socket, and its `7D` is broken: weeks open on a Thursday and
+ *   miss days of trading. Measured 2026-12-25 against the venue's own daily
+ *   bars, 19 of 19 closed `7D` bars had the wrong volume and mostly the wrong
+ *   high or low (BTC/USDT, week of 3 Dec: low 46,824 against a real 40,847),
+ *   and 0 of 19 `1W` bars did. `1W` opens on Monday like every other venue.
  * - **No client ping**, and ccxt explicitly skips the per-channel `hb` frames
  *   (`pro/bitfinex.js:1281`) rather than treating them as liveness. They still
  *   reach the host's wrapped `routeMessage`, which sits at the socket's entry
@@ -165,6 +171,8 @@ export const bitfinexCcxtVenue: CcxtVenueConfig = {
     // owns it: the inbound-silence watchdog, fed by Bitfinex's own `hb`.
     streaming: { keepAlive: 0 },
   },
+  // ccxt's `7D` is a broken series on this venue. See the header.
+  timeframeOverrides: { '1w': '1W' },
   // 25 or 100 only — anything else throws ExchangeError.
   orderbookDepth: 25,
   // The book channel's subscribe snapshot trails 1.7-2.3 s behind the other
