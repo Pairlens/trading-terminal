@@ -31,6 +31,7 @@ import { Chat, useChat } from '@ai-sdk/react'
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai'
 import { ArrowDown, ArrowUpRight, Gauge, Plug, RefreshCw } from 'lucide-react'
 
+import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import { parseBillingErrorCode } from '@pairlens/shared/billing-types'
 
@@ -60,7 +61,10 @@ import i18n from '@/lib/i18n'
 import { track } from '@/lib/analytics-events'
 import { useCapabilityAccess } from '@/hooks/use-capability-access'
 import { hostedAiEnabled } from '@/lib/hosted-ai'
-import { classifyProviderError } from '@/lib/ai/provider-error'
+import {
+  classifyProviderError,
+  providerErrorReason,
+} from '@/lib/ai/provider-error'
 import {
   answererOf,
   lastAnswerer,
@@ -907,6 +911,13 @@ function AssistantConversationInner({
   // the provider's, and "try again" is the wrong advice for most of them.
   const providerErrorKind: AiProviderErrorKind | null =
     error && !billingErrorCode ? classifyProviderError(error) : null
+  // The provider's own words, under ours. A rejected key and a plan have a
+  // full sentence already, and their raw text is a key fragment or a code.
+  const providerReason =
+    providerErrorKind &&
+    ['quota', 'rate-limit', 'model', 'unknown'].includes(providerErrorKind)
+      ? providerErrorReason(error)
+      : null
   const providerName = aiChoice ? aiName(aiChoice.provider.manifest) : null
   const trackedErrorRef = useRef<unknown>(null)
   useEffect(() => {
@@ -983,7 +994,13 @@ function AssistantConversationInner({
                   data-testid="assistant-error"
                   data-error-kind={providerErrorKind ?? undefined}
                 >
-                  <span className="min-w-0 flex-1 basis-40">
+                  <span
+                    className={cn(
+                      'min-w-0 flex-1',
+                      // Two voices need the whole line; the buttons go under.
+                      providerReason ? 'basis-full' : 'basis-40',
+                    )}
+                  >
                     {providerErrorKind && providerErrorKind !== 'unknown'
                       ? providerErrorText(
                           providerErrorKind,
@@ -991,9 +1008,23 @@ function AssistantConversationInner({
                             t('aiConnect.providerError.yourProvider'),
                           t,
                         )
-                      : t('assistantDock.genericError')}
+                      : providerReason
+                        ? t('aiConnect.providerError.refused', {
+                            provider:
+                              providerName ??
+                              t('aiConnect.providerError.yourProvider'),
+                          })
+                        : t('assistantDock.genericError')}
+                    {providerReason ? (
+                      <span
+                        className="text-muted-foreground mt-0.5 block break-words"
+                        data-testid="assistant-error-reason"
+                      >
+                        {providerReason}
+                      </span>
+                    ) : null}
                   </span>
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="ml-auto flex shrink-0 items-center gap-1">
                     {providerErrorKind === 'plan-limit' ? (
                       <Button
                         size="sm"
@@ -1350,7 +1381,8 @@ function ConnectAiButton({
 
 /**
  * One sentence per kind, as whole literals so the i18n audit can see them.
- * `unknown` never reaches here: it keeps the generic line.
+ * `unknown` never reaches here: it has the provider's own reason, or the
+ * generic line.
  */
 function providerErrorText(
   kind: Exclude<AiProviderErrorKind, 'unknown'>,

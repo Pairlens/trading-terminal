@@ -40,6 +40,7 @@ import {
   clearPending,
   exchangeOpenRouterCode,
   extractCode,
+  openRouterStartingModel,
   readPending,
 } from '@/lib/ai/openrouter-oauth'
 import { OPENROUTER_PLUGIN_ID, providerRank } from '@/lib/ai/provider-catalog'
@@ -135,6 +136,9 @@ function useFinishOpenRouter(onConnected?: () => void) {
       const config: Record<string, unknown> = { apiKey: key }
       if (typeof saved['model'] === 'string' && saved['model'].trim()) {
         config['model'] = saved['model']
+      } else {
+        const model = await openRouterStartingModel(key)
+        if (model) config['model'] = model
       }
       await connectAiProvider(
         { pluginManager, notifyPluginStateChange },

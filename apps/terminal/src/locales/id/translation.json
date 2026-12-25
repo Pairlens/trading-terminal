@@ -7919,6 +7919,7 @@
       "rateLimit": "{{provider}} sedang membatasi laju permintaan akun Anda. Tunggu sebentar lalu coba lagi, atau ganti ke AI lain.",
       "model": "{{provider}} tidak menyediakan model yang diatur. Pilih model lain di pengaturannya.",
       "network": "Tidak bisa menjangkau {{provider}}. Periksa koneksi Anda, atau apakah server berjalan.",
+      "refused": "{{provider}} tidak dapat menjawab permintaan ini.",
       "planLimit": "Batas penggunaan {{provider}} tercapai. Kelola penggunaan Anda di sana, atau beralih ke AI lain.",
       "planIneligible": "Akun {{provider}} ini tidak dapat menggunakan paketnya di Pairlens. Beralih ke AI lain, atau tempel kunci API.",
       "signedOut": "Sesi {{provider}} Anda telah berakhir. Masuk lagi untuk melanjutkan.",
