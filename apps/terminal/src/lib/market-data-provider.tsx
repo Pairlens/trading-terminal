@@ -465,7 +465,7 @@ export function manifestWalletChains(
 }
 
 /**
- * Every installed connector one credential provisions.
+ * Every running connector one credential provisions.
  *
  * Historically exactly one: `${market}-market-connector`. A futures venue may
  * also declare `metadata.credentialAlias` naming the SPOT venue whose key it
@@ -475,16 +475,22 @@ export function manifestWalletChains(
  * paste. Kraken Futures deliberately declares no alias: its API keys are
  * issued separately from spot Kraken's, so it carries its own credential
  * schema instead.
+ *
+ * `active` and not merely installed: a connector that is switched off must not
+ * be handed a key. It used to be, which also marked it as holding one, so the
+ * new instance that comes back when it is switched on again was skipped and
+ * refused every order until a reload.
  */
-function connectorsForCredential(
-  installed: Array<PluginInstance>,
+export function connectorsForCredential(
+  plugins: Array<PluginInstance>,
   market: string,
 ): Array<PluginInstance> {
   const primaryId = `${market}-market-connector`
-  return installed.filter(
+  return plugins.filter(
     (p) =>
-      p.manifest.id === primaryId ||
-      p.manifest.metadata?.['credentialAlias'] === market,
+      p.status === 'active' &&
+      (p.manifest.id === primaryId ||
+        p.manifest.metadata?.['credentialAlias'] === market),
   )
 }
 
