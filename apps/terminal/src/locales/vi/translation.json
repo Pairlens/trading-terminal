@@ -7243,6 +7243,7 @@
       "rateLimit": "{{provider}} đang giới hạn tốc độ yêu cầu của tài khoản bạn. Chờ một lát rồi thử lại, hoặc chuyển sang AI khác.",
       "model": "{{provider}} không cung cấp mô hình đã đặt. Chọn mô hình khác trong phần cài đặt của nó.",
       "network": "Không kết nối được tới {{provider}}. Kiểm tra kết nối của bạn hoặc xem máy chủ có đang chạy không.",
+      "refused": "{{provider}} không thể trả lời yêu cầu này.",
       "planLimit": "Đã đạt giới hạn sử dụng của {{provider}}. Quản lý mức sử dụng tại đó, hoặc chuyển sang AI khác.",
       "planIneligible": "Tài khoản {{provider}} này không thể dùng gói trong Pairlens. Chuyển sang AI khác, hoặc dán khóa API.",
       "signedOut": "Phiên đăng nhập {{provider}} đã kết thúc. Đăng nhập lại để tiếp tục.",

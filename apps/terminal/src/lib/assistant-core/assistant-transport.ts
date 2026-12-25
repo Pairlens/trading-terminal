@@ -48,6 +48,7 @@ import {
   NO_TOOL_MODEL_MESSAGE,
 } from '@/lib/ai/messages'
 import { resolveAiProvider } from '@/lib/ai/preferred-provider'
+import { providerErrorMessage } from '@/lib/ai/provider-error'
 
 /**
  * Higher than the copilot's old 16. One turn now legitimately spans
@@ -132,8 +133,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
     return toUIMessageStream({
       stream: result.stream,
       tools,
-      onError: (error) =>
-        error instanceof Error ? error.message : String(error),
+      onError: providerErrorMessage,
     }).pipeThrough(withoutProviderParts())
   }
 

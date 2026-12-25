@@ -5,7 +5,7 @@ group: traders
 parent: ai-copilot
 order: 2
 eyebrow: For traders
-updated: 19 DEC 2026
+updated: 25 DEC 2026
 readTime: 7 min read
 ---
 
@@ -79,6 +79,12 @@ lasts ten minutes and works once.
 
 Nothing of Pairlens sits in that exchange: the key is issued to your device and
 stored like one you pasted.
+
+**You can start without paying.** An account that has never bought credit starts
+on `openrouter/free`, which picks one of OpenRouter's free models for each
+question. OpenRouter limits how many free requests you get per day, and free
+models vary in how well they call tools. An account with credit starts on
+`openrouter/auto`. Change the model at any time with **Edit** beside OpenRouter.
 
 ## Paste an API key
 
