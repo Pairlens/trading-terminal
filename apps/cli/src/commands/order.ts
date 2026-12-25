@@ -29,13 +29,13 @@ export async function order(args: {
 
   const manager = await createConnector(args.market, check.country, args.mode)
 
-  // Re-activate with credentials
-  const connectorId = `${args.market}-market-connector`
-  await manager.deactivatePlugin(connectorId)
-  await manager.activatePlugin(connectorId, {
+  // Sign in. The mode goes with the keys, because that is the one a connector
+  // trades with: left out, eight venues without a demo account assume live.
+  await manager.activatePlugin(`${args.market}-market-connector`, {
     apiKey: args.apiKey,
     apiSecret: args.apiSecret,
     passphrase: args.passphrase,
+    mode: args.mode,
   })
 
   manager.setContext({
@@ -46,6 +46,7 @@ export async function order(args: {
 
   const result = (await manager.execute('trading:orders', {
     action: 'place',
+    mode: args.mode,
     pair: args.pair,
     side: args.side,
     type: args.type,

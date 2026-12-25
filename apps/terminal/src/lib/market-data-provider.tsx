@@ -703,6 +703,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
     clearBalancesForScope(entry.balanceScope)
   }, [])
 
+  /** The Solana endpoint each connector was given, by plugin id. */
+  const solanaRpcRef = useRef(new Map<string, string>())
+
   // Listen for plugin lifecycle events
   useEffect(() => {
     refreshMarkets() // initial scan
@@ -727,6 +730,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
             walletProvisionedRef.current.delete(key)
           }
         }
+        solanaRpcRef.current.delete(pluginId)
       },
       onUninstalled: () => refreshMarkets(),
     }
@@ -1062,19 +1066,21 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   // know its endpoint whether or not a wallet is connected, and re-resolving on
   // `pluginStateVersion` is what applies a key the user just enrolled without
   // a reload. The ref makes it idempotent — an unchanged URL re-initializes
-  // nothing.
-  const solanaRpcRef = useRef<string | null>(null)
+  // nothing. It is kept per plugin, because a connector that was switched off
+  // and on is a new instance that never heard the endpoint.
   useEffect(() => {
     if (!pluginsReady) return
     let cancelled = false
     void resolveSolanaRpcEndpoint(pluginManager).then((endpoint) => {
       if (cancelled || !endpoint) return
-      if (endpoint.url === solanaRpcRef.current) return
-      solanaRpcRef.current = endpoint.url
       for (const plugin of pluginManager.getActivePlugins()) {
         const chains = manifestWalletChains(plugin.manifest.metadata)
         if (!chains.includes('solana')) continue
         if (!plugin.initialize) continue
+        if (solanaRpcRef.current.get(plugin.manifest.id) === endpoint.url) {
+          continue
+        }
+        solanaRpcRef.current.set(plugin.manifest.id, endpoint.url)
         // Endpoint only. No wallet id, no key accessor — a connector's existing
         // slots keep the accessor they were provisioned with.
         plugin.initialize({ rpcUrl: endpoint.url }).catch((err) => {
@@ -1188,11 +1194,15 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           )
       }
     }
+    // `pluginStateVersion` re-runs this when a connector is switched on again,
+    // the same as for the credentials above. Without it a wallet exchange came
+    // back with no wallet, until a reload.
   }, [
     wallets,
     walletsLoaded,
     pluginsReady,
     pluginManager,
+    pluginStateVersion,
     getPrivateKey,
     refreshWalletBalances,
   ])

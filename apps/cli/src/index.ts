@@ -58,6 +58,22 @@ function flag(
   return val
 }
 
+/** A flag that takes one of a few words. Anything else ends the command. */
+function oneOf<T extends string>(
+  flags: Record<string, string>,
+  key: string,
+  allowed: ReadonlyArray<T>,
+  fallback?: T,
+): T {
+  const val = flag(flags, key, fallback)
+  const match = allowed.find((word) => word === val)
+  if (match === undefined) {
+    console.error(`--${key} must be ${allowed.join(' or ')}, not "${val}"`)
+    process.exit(1)
+  }
+  return match
+}
+
 const HELP = `
 Pairlens CLI: interact with markets from the command line.
 
@@ -133,11 +149,11 @@ async function main() {
       return order({
         market: flag(f, 'market', 'okx'),
         pair: flag(f, 'pair'),
-        side: flag(f, 'side') as 'buy' | 'sell',
-        type: flag(f, 'type', 'market') as 'market' | 'limit',
+        side: oneOf(f, 'side', ['buy', 'sell']),
+        type: oneOf(f, 'type', ['market', 'limit'], 'market'),
         size: flag(f, 'size'),
         price: f['price'],
-        mode: flag(f, 'mode', 'paper') as 'paper' | 'live',
+        mode: oneOf(f, 'mode', ['paper', 'live'], 'paper'),
         country: f['country'],
         apiKey: flag(f, 'api-key', process.env.OKX_API_KEY ?? ''),
         apiSecret: flag(f, 'api-secret', process.env.OKX_API_SECRET ?? ''),

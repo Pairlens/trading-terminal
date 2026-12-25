@@ -44,8 +44,9 @@ Alpaca is the easiest place to start: free practice keys in minutes. Kalshi has
 a practice environment too, and so do Binance, ByBit, OKX and Kraken for
 [perpetual futures](/docs/cex-futures).
 
-Not every venue offers one. On-chain wallets, Polymarket and KuCoin Futures are
-live only, because the contracts being signed against are the real ones. Asking
+Not every venue offers one. On-chain wallets and Polymarket are live only,
+because the contracts being signed against are the real ones. Bitfinex, Bitvavo,
+HTX, KuCoin Futures, MEXC and Upbit have no practice environment either. Asking
 for a paper credential there is refused with a message rather than quietly sent
 to production.
 
