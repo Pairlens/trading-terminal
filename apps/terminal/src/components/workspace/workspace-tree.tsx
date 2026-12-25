@@ -41,12 +41,8 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '@pairlens/ui/components/ui/context-menu'
-import {
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-} from '@pairlens/ui/components/ui/sidebar'
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core'
+import type { ComponentProps } from 'react'
 
 import type {
   CustomWorkspaceDefinition,
@@ -250,8 +246,8 @@ function RootDropZone() {
     <div
       ref={setNodeRef}
       className={cn(
-        'mx-2 mt-1 flex items-center justify-center rounded-md border border-dashed px-2 py-1.5 text-xs text-muted-foreground transition-colors',
-        isOver && 'border-accent bg-accent/10 text-accent-foreground',
+        'mt-1 flex items-center justify-center rounded-chip bg-well px-2 py-1.5 text-xs text-muted-foreground transition-colors',
+        isOver && 'bg-raised text-foreground',
       )}
     >
       {t('workspace.moveToRoot')}
@@ -263,10 +259,33 @@ function DragOverlayContent({ item }: { item: DragItem }) {
   const Icon = item.type === 'folder' ? Folder : getWorkspaceIcon(item.icon)
 
   return (
-    <div className="flex items-center gap-1.5 rounded-md bg-card px-2 py-1 text-sm shadow-md ring-1 ring-border">
+    <div className="flex items-center gap-1.5 rounded-chip bg-float px-2 py-1 text-sm">
       <Icon className="size-3.5 shrink-0" />
       <span className="truncate">{item.name}</span>
     </div>
+  )
+}
+
+/** A folder or a workspace: one row, moved in by how deep it is. */
+function TreeRow({
+  depth,
+  active = false,
+  className,
+  style,
+  ...props
+}: ComponentProps<'button'> & { depth: number; active?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'flex h-8 w-full items-center gap-1.5 overflow-hidden rounded-chip pr-2 text-left text-sm outline-hidden transition-colors hover:bg-well focus-visible:ring-2 focus-visible:ring-ring',
+        active && 'bg-raised font-medium hover:bg-raised',
+        className,
+      )}
+      style={{ paddingLeft: `${depth * 12 + 8}px`, ...style }}
+      {...props}
+    />
   )
 }
 
@@ -334,15 +353,15 @@ function FolderItem({
   }, [isOver, isExpanded, isDragging, expandFolder, folder.id])
 
   return (
-    <SidebarMenuItem
+    <li
       ref={(el) => {
         setDragRef(el)
         setDropRef(el)
       }}
       className={cn(
-        'rounded-md transition-colors',
+        'rounded-chip transition-colors',
         isSelfDragging && 'opacity-40',
-        isOver && isDragging && 'bg-accent/20 ring-1 ring-inset ring-accent/60',
+        isOver && isDragging && 'bg-raised',
       )}
       {...attributes}
       {...listeners}
@@ -353,16 +372,7 @@ function FolderItem({
       >
         <ContextMenu>
           <ContextMenuTrigger
-            render={
-              <CollapsibleTrigger
-                render={
-                  <SidebarMenuButton
-                    className="gap-1.5 pr-2"
-                    style={{ paddingLeft: `${depth * 12 + 8}px` }}
-                  />
-                }
-              />
-            }
+            render={<CollapsibleTrigger render={<TreeRow depth={depth} />} />}
           >
             <ChevronRight
               className={cn(
@@ -429,11 +439,8 @@ function FolderItem({
           </ContextMenuContent>
         </ContextMenu>
         <CollapsibleContent>
-          {/* No SidebarMenuSubItem wrapper: TreeNodeItem already renders its
-              own SidebarMenuItem (an <li>), so wrapping would nest <li> inside
-              <li> — invalid HTML that React reports as a hydration error. The
-              root-level map does the same thing. */}
-          <SidebarMenuSub className="ml-0 translate-x-0 border-l-0 pl-0">
+          {/* Each TreeNodeItem brings its own <li>. */}
+          <ul className="flex min-w-0 flex-col gap-1 py-0.5">
             {children.map((child) => (
               <TreeNodeItem
                 key={
@@ -448,10 +455,10 @@ function FolderItem({
                 {...props}
               />
             ))}
-          </SidebarMenuSub>
+          </ul>
         </CollapsibleContent>
       </Collapsible>
-    </SidebarMenuItem>
+    </li>
   )
 }
 
@@ -493,7 +500,7 @@ function WorkspaceItem({
   })
 
   return (
-    <SidebarMenuItem
+    <li
       ref={setNodeRef}
       className={cn(isSelfDragging && 'opacity-40')}
       {...attributes}
@@ -502,11 +509,10 @@ function WorkspaceItem({
       <ContextMenu>
         <ContextMenuTrigger
           render={
-            <SidebarMenuButton
-              isActive={activeWorkspaceId === workspace.id}
+            <TreeRow
+              depth={depth}
+              active={activeWorkspaceId === workspace.id}
               onClick={() => onNavigate(workspace.id)}
-              className="gap-1.5 pr-2"
-              style={{ paddingLeft: `${depth * 12 + 8}px` }}
             />
           }
         >
@@ -601,6 +607,6 @@ function WorkspaceItem({
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
-    </SidebarMenuItem>
+    </li>
   )
 }

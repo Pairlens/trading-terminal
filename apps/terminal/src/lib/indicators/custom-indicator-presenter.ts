@@ -27,6 +27,7 @@ import type {
   CustomIndicatorMarkerSpec,
   CustomIndicatorSeriesSpec,
 } from '@pairlens/shared/plugin-types'
+import { INDICATOR_HUES } from '@/lib/indicators/indicator-hues'
 
 export type CustomIndicatorRenderSpec = {
   series: Array<CustomIndicatorSeriesSpec>
@@ -39,16 +40,6 @@ export type CustomIndicatorRenderSpec = {
 
 type NumericRange = { min: number; max: number }
 type ScreenPoint = { x: number; y: number }
-
-/** Colors for series that declared none, indexed by position in the spec. */
-const DEFAULT_SERIES_PALETTE = [
-  '#4aa8ff',
-  '#f5a623',
-  '#a78bfa',
-  '#2dd4bf',
-  '#f472b6',
-  '#facc15',
-]
 
 const LINE_DASH_SOLID: Array<number> = []
 const LINE_DASH_DASHED = [6, 4]
@@ -160,10 +151,7 @@ export const resolveSeriesColor = (
   seriesIndex: number,
   theme: SeriesColorTheme,
 ): string => {
-  const fallback =
-    DEFAULT_SERIES_PALETTE[
-      Math.abs(seriesIndex) % DEFAULT_SERIES_PALETTE.length
-    ]
+  const fallback = INDICATOR_HUES[Math.abs(seriesIndex) % INDICATOR_HUES.length]
   if (!color) return fallback
   if (!color.startsWith('token:')) return color
   switch (color) {

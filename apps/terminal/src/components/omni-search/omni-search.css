@@ -28,6 +28,7 @@
 .search-mark::before {
   --notch: var(--notch-top, 16px);
   top: calc(var(--notch) * -1);
+  /* look-ok: the corner, cut out of one colour */
   background: radial-gradient(
     circle at 0 0,
     transparent calc(var(--notch) - 0.4px),
@@ -37,6 +38,7 @@
 .search-mark::after {
   --notch: var(--notch-bottom, 16px);
   bottom: calc(var(--notch) * -1);
+  /* look-ok: the corner, cut out of one colour */
   background: radial-gradient(
     circle at 0 100%,
     transparent calc(var(--notch) - 0.4px),

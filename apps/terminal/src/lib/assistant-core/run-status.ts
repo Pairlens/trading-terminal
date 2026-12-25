@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// ── What the orb says while it works ─────────────────────────────────
+// ── What the bubble says while it works ─────────────────────────────────
 //
-// The companion line beside the orb is the only progress signal a user
+// The companion line beside the bubble is the only progress signal a user
 // gets once the chat window is minimized, so it reports what the run is
 // actually doing rather than a generic spinner word.
 

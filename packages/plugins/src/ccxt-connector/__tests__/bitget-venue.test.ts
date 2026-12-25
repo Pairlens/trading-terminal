@@ -38,7 +38,6 @@ describe('bitget manifest', () => {
     expect(bitgetMarketConnectorManifest.metadata).toMatchObject({
       assetClass: 'crypto-spot',
       abbr: 'BG',
-      gradient: 'from-cyan-400 to-teal-500',
       triggerOrders: true,
     })
     expect(bitgetMarketConnectorManifest.metadata?.['requiresDesktop']).toBe(

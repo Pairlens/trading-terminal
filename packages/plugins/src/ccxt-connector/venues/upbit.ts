@@ -94,7 +94,6 @@ export const upbitMarketConnectorManifest: PluginManifest =
     displayName: 'Upbit Global',
     marketId: 'upbit',
     icon: ICON_URL,
-    gradient: 'from-blue-500 to-blue-700',
     abbr: 'UPB',
     tickerSnapshot: true,
     headerImage:

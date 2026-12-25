@@ -44,7 +44,6 @@ export type CexManifestOptions = {
   description?: string
   marketId: string
   icon: string
-  gradient: string
   abbr: string
   headerImage?: string
   /**
@@ -138,7 +137,6 @@ export function createCexConnectorManifest(
     metadata: {
       family: 'cex-spot',
       assetClass: 'crypto-spot',
-      gradient: opts.gradient,
       abbr: opts.abbr,
       logoUrl: opts.icon,
       ...(opts.headerImage ? { headerImage: opts.headerImage } : {}),

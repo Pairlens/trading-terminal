@@ -5,7 +5,7 @@ Pairlens is an AI-native trading terminal for crypto spot, perpetual futures, pr
 **Full project guidance — architecture, commands, code style, environment, key patterns — lives in [CLAUDE.md](CLAUDE.md). Read it before working in this repo.** The essentials:
 
 - `bun install` to set up, `bun run dev` to start the terminal, `bun test packages/<name>` for individual suites.
-- Before finalizing any work: `bun run typecheck && bun run lint && bun run format && bun run test` — all must pass.
+- Before finalizing any work: `bun run typecheck && bun run lint && bun run check-look && bun run format && bun run test` — all must pass.
 - Code style: Prettier (no semicolons, single quotes), TypeScript strict, Bun as the package manager (never npm/yarn).
 - Exchange credentials are local-only — the OS keychain on desktop, the encrypted credential vault in a browser — and must never be sent to or stored on the App Server.
 - The 14 CEX spot connectors are a bridge over a pinned, patched `ccxt@4.5.97` (`packages/plugins/src/ccxt-connector/`; patch in `patches/`), and the three perpetual-futures venues ride a sibling factory on the same pinned ccxt (`packages/plugins/src/ccxt-futures-connector/`). Never import the ccxt barrel — venues deep-import `ccxt/js/src/pro/<id>.js` — and after any ccxt bump, re-verify the venue-local bug patches and browser-verify the binary-frame venues (HTX, Upbit, MEXC): bun tests cannot catch browser-only frame handling. See the "CCXT bridge" section in CLAUDE.md.

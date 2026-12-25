@@ -39,7 +39,7 @@ import type {
 } from '@pairlens/shared/market-ref'
 import type { RailSection } from './rail-chrome'
 
-import { AssistantSidebarOrbItem } from '@/components/assistant-dock/assistant-sidebar-orb'
+import { AssistantSidebarBubbleItem } from '@/components/assistant-dock/assistant-sidebar-bubble'
 import {
   PairAvatar,
   PairSymbol,
@@ -111,7 +111,7 @@ export function TerminalRail({
       />
       {/* The default placement, and the only one the shell hosts itself. The
           other two live in the dock. */}
-      <AssistantSidebarOrbItem />
+      <AssistantSidebarBubbleItem />
 
       <hr className={RAIL_SEPARATOR} />
       <RailButton

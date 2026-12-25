@@ -98,7 +98,6 @@ export const coinglassLiquidationsManifest: PluginManifest = {
     assetClass: 'crypto-perp',
     // No CORS headers on any Coinglass origin, and the preflight 403s.
     requiresDesktop: true,
-    gradient: 'from-rose-500 to-orange-500',
     abbr: 'CG',
   },
   capabilities: [

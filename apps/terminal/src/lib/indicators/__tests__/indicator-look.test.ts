@@ -6,7 +6,6 @@ import { INDICATOR_CATALOG } from '../indicator-catalog'
 import { findIndicators } from '../find-indicators'
 import { indicatorNow } from '../indicator-now'
 import {
-  INDICATOR_HUES,
   formatIndicatorNumber,
   freeHue,
   indicatorChipLabel,
@@ -14,6 +13,7 @@ import {
   sameIndicator,
   withHues,
 } from '../indicator-look'
+import { INDICATOR_HUES } from '../indicator-hues'
 import type { NamedIndicator } from '../find-indicators'
 
 describe('colours', () => {

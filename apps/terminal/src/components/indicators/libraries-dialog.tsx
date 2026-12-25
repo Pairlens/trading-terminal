@@ -164,18 +164,18 @@ export function LibrariesDialog({
               {t('indicatorsPage.librariesRuntime')}
             </SectionHeading>
             {runtime.state === 'loading' && (
-              <div className="text-muted-foreground flex items-center gap-2 px-4 py-6 text-sm">
+              <div className="text-muted-foreground flex items-center gap-2 px-6 py-6 text-sm">
                 <Spinner className="size-3.5" />
                 {t('indicatorsPage.librariesLoading')}
               </div>
             )}
             {runtime.state === 'error' && (
-              <p className="text-muted-foreground px-4 py-6 text-sm">
+              <p className="text-muted-foreground px-6 py-6 text-sm">
                 {t('indicatorsPage.librariesError')}
               </p>
             )}
             {runtime.state === 'ready' && filtered.length === 0 && (
-              <p className="text-muted-foreground px-4 py-6 text-sm">
+              <p className="text-muted-foreground px-6 py-6 text-sm">
                 {t('indicatorsPage.librariesEmpty', { query: query.trim() })}
               </p>
             )}
@@ -188,7 +188,7 @@ export function LibrariesDialog({
             )}
           </section>
 
-          <p className="text-muted-foreground border-t px-4 py-3 text-xs leading-relaxed">
+          <p className="px-6 py-3 text-xs leading-relaxed text-muted-foreground">
             {t('indicatorsPage.librariesPypiNote')}
           </p>
         </ScrollArea>

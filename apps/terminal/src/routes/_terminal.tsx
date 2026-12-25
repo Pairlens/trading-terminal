@@ -11,7 +11,6 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
-import { SidebarProvider } from '@pairlens/ui/components/ui/sidebar'
 import { parseMarketRefPath } from '@pairlens/shared/market-ref'
 import type { ReactNode } from 'react'
 import type { ShortcutDefinition } from '@/hooks/use-keyboard-shortcuts'
@@ -348,18 +347,18 @@ function TerminalLayout() {
                       <MobileTerminalRoot />
                     </Suspense>
                   ) : (
-                    <SidebarProvider
+                    <div
                       // The one thing `lib/motion/walk-in` waits for.
                       data-terminal-shell=""
                       className={cn(
-                        'h-svh overflow-hidden',
+                        'relative flex h-svh w-full overflow-hidden',
                         needsTitlebar && 'pt-8',
                         // One frame, everywhere. The rail sits on the same
                         // value as the content beside it and dissolves into
                         // it, so moving between a board and a page never
                         // repaints the left edge of the window.
                         'bg-background',
-                        // The bottom placement hangs the orb in a strip
+                        // The bottom placement hangs the bubble in a strip
                         // under the shell. Padding here is what keeps it
                         // OUTSIDE the panes: the rail and the inset both
                         // shrink by exactly the bar's height, so nothing
@@ -367,7 +366,6 @@ function TerminalLayout() {
                         assistantPlacement === 'bottom' &&
                           ASSISTANT_BAR.reserve,
                       )}
-                      defaultOpen
                     >
                       <TauriDragRegion sectionLabel={sectionLabel} />
                       <SectionTour key={activeItem} sectionId={activeItem} />
@@ -448,7 +446,7 @@ function TerminalLayout() {
                         </div>
                         <StatusBar />
                       </div>
-                    </SidebarProvider>
+                    </div>
                   )}
                   {/* Outside the content area on both shells. On a phone the
                     dock renders nothing: there is no room for a floating

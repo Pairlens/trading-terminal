@@ -258,7 +258,6 @@ describe('futures private stream', () => {
       displayName: 'Fake Perp',
       marketId: 'fake-perp',
       icon: '',
-      gradient: '',
       abbr: 'FP',
       timeframes: ['1h'],
       maxLeverage: 20,

@@ -9,14 +9,11 @@ import { colour, distance, varsOn } from './css.ts'
  * The `pairlens` theme is the look of the terminal with no theme on, written
  * down a second time so that it can be named, previewed and put on a single
  * element. A second copy drifts unless something holds it to the first.
+ *
+ * The first is two files that never set the same name: `tokens.css` here, and
+ * `@pairlens/ui`'s stylesheet for the names only shadcn components ask for.
  */
-const TOKENS = [
-  '--background',
-  '--foreground',
-  '--card',
-  '--primary',
-  '--primary-foreground',
-]
+const SHADCN = '../../../ui/src/styles.css'
 
 const pairlens = (await loadThemes()).find((theme) => theme.id === 'pairlens')
 
@@ -25,15 +22,24 @@ describe('the pairlens theme is the design system', () => {
     ['light', ':root'],
     ['dark', '.dark'],
   ] as const) {
-    test(`${mode}: same colours as tokens.css`, () => {
-      const tokens = varsOn('tokens.css', selector)
+    const tokens = varsOn('tokens.css', selector)
+    const shadcn = varsOn(SHADCN, selector)
+
+    test(`${mode}: the same colours as the stylesheets`, () => {
+      const vars = { ...shadcn, ...tokens }
       const theme = pairlens?.[mode] ?? {}
-      const drifted = TOKENS.filter(
+      const colours = Object.keys(theme).filter((name) => name !== '--radius')
+      expect(colours.length).toBeGreaterThan(20)
+      const drifted = colours.filter(
         (name) =>
-          distance(colour(tokens[name], tokens), colour(theme[name], theme)) >
+          distance(colour(vars[name], vars), colour(theme[name], theme)) >
           0.001,
       )
       expect(drifted).toEqual([])
+    })
+
+    test(`${mode}: no name is set in both files`, () => {
+      expect(Object.keys(shadcn).filter((name) => name in tokens)).toEqual([])
     })
   }
 })

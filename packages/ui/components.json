@@ -6,7 +6,7 @@
   "tailwind": {
     "config": "",
     "css": "src/styles.css",
-    "baseColor": "zinc",
+    "baseColor": "stone",
     "cssVariables": true,
     "prefix": ""
   },
@@ -20,8 +20,5 @@
     "ui": "@pairlens/ui/components/ui",
     "lib": "@pairlens/ui/lib",
     "hooks": "@pairlens/ui/hooks"
-  },
-  "registries": {
-    "@lucide-animated": "https://lucide-animated.com/r/{name}.json"
   }
 }

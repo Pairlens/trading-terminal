@@ -51,7 +51,7 @@ export type AssistantAction<TSchema extends z.ZodType = z.ZodType<any>> = {
 // ── Context ──────────────────────────────────────────────────────────
 
 /**
- * The companion line beside the orb. Surfaces return a translation key
+ * The companion line beside the bubble. Surfaces return a translation key
  * (plus interpolation values) rather than a finished string, so the
  * suggestion stays translated in all seventeen locales.
  */
@@ -96,7 +96,7 @@ export type AssistantSurfaceRegistration = {
   id: string
   /**
    * Ranks this surface against the others currently mounted. The
-   * highest-priority surface wins name collisions and owns the orb's
+   * highest-priority surface wins name collisions and owns the bubble's
    * companion suggestion. Read live, so a pane can raise it on focus.
    */
   getPriority?: () => number
@@ -108,7 +108,7 @@ export type AssistantSurfaceRegistration = {
    * below — most surfaces are not about one instrument.
    */
   getFocus?: () => AssistantSurfaceFocus | null
-  /** The orb's idle prompt while this surface leads. */
+  /** The bubble's idle prompt while this surface leads. */
   getSuggestion?: () => AssistantSuggestion | null
   /** Tools this surface can run. Read live so the set can change. */
   getActions?: () => Array<AssistantAction>
@@ -119,7 +119,7 @@ export type AssistantSurfaceRegistration = {
    * the only signal it needs, and surfaces with a fixed shape omit it.
    *
    * A chart pane that switches pair without remounting is the case
-   * this exists for: the orb's line must follow the pair.
+   * this exists for: the bubble's line must follow the pair.
    */
   revision?: string
 }

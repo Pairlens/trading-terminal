@@ -113,7 +113,6 @@ export const htxMarketConnectorManifest: PluginManifest =
     displayName: 'HTX (formerly Huobi)',
     marketId: 'htx',
     icon: ICON_URL,
-    gradient: 'from-blue-600 to-blue-800',
     abbr: 'HTX',
     tickerSnapshot: true,
     triggerOrders: true,

@@ -95,7 +95,6 @@ export const okxMarketConnectorManifest: PluginManifest =
     displayName: 'OKX',
     marketId: 'okx',
     icon: ICON_URL,
-    gradient: 'from-zinc-800 to-zinc-900 dark:from-zinc-200 dark:to-zinc-300',
     abbr: 'OKX',
     triggerOrders: true,
     tickerSnapshot: true,

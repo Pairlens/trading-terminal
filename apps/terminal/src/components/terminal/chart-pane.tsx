@@ -42,6 +42,7 @@ import { CHART_SERVICE_NAME } from '@/lib/assistant-core/chart-service'
 import { useChartInView } from '@/lib/assistant-core/use-chart-in-view'
 import { buildChartSnapshot } from '@/lib/assistant-core/client-tools'
 import { useChartPaneShortcuts } from '@/lib/chart-shortcuts'
+import { DRAWING_HUE } from '@/lib/drawing-look'
 import { matchCommand } from '@/lib/keybindings/store'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { PaneTransition } from '@/components/layout/pane-transition'
@@ -477,7 +478,7 @@ const ChartPaneInner = memo(function ChartPaneInner({
             payload: {
               type: 'hline',
               price,
-              color: '#ffb020',
+              color: DRAWING_HUE,
               lineWidth: 1,
               visible: true,
             },

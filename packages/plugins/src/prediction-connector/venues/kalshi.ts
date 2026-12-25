@@ -183,7 +183,6 @@ export const kalshiMarketConnectorManifest: PluginManifest =
       'Event contracts on Kalshi, the CFTC-regulated prediction exchange',
     marketId: 'kalshi',
     icon: ICON_URL,
-    gradient: 'from-teal-500 to-emerald-600',
     abbr: 'KA',
     timeframes: [...KALSHI_TIMEFRAMES],
     requiresDesktop: true,

@@ -12,7 +12,7 @@ import type { SyncDisplayService } from './controller'
  */
 export function DisplayPanel() {
   const registry = useServiceRegistry()
-  const [color, setColor] = useState('#06b6d4')
+  const [color, setColor] = useState('#4fc4cf')
   const [message, setMessage] = useState('Waiting for commands...')
   const [pingCount, setPingCount] = useState(0)
   const [flash, setFlash] = useState(false)
@@ -56,8 +56,6 @@ export function DisplayPanel() {
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          borderBottom: '1px solid var(--border)',
-          paddingBottom: 12,
         }}
       >
         <span style={{ fontSize: 14, fontWeight: 600 }}>Sync Display</span>
@@ -66,8 +64,8 @@ export function DisplayPanel() {
             fontSize: 10,
             padding: '1px 6px',
             borderRadius: 9999,
-            background: 'color-mix(in srgb, var(--chart-2) 20%, transparent)',
-            color: 'var(--chart-2)',
+            background: 'var(--secondary)',
+            color: 'var(--secondary-foreground)',
           }}
         >
           service registered
@@ -83,9 +81,8 @@ export function DisplayPanel() {
           alignItems: 'center',
           justifyContent: 'center',
           gap: 16,
-          borderRadius: 12,
-          border: `2px solid ${color}`,
-          background: `color-mix(in srgb, ${color} 8%, transparent)`,
+          borderRadius: 'calc(var(--radius) * 7 / 6)',
+          background: 'var(--well)',
           transition: 'all 0.3s',
         }}
       >
@@ -96,7 +93,6 @@ export function DisplayPanel() {
             borderRadius: '50%',
             background: color,
             transition: 'background 0.3s',
-            boxShadow: `0 0 20px color-mix(in srgb, ${color} 40%, transparent)`,
           }}
         />
         <div
@@ -113,7 +109,7 @@ export function DisplayPanel() {
           <div
             style={{
               fontSize: 11,
-              color: 'var(--muted-foreground)',
+              color: 'var(--quiet)',
               fontFamily: 'monospace',
             }}
           >
@@ -125,7 +121,7 @@ export function DisplayPanel() {
       <div
         style={{
           fontSize: 10,
-          color: 'var(--muted-foreground)',
+          color: 'var(--quiet)',
           opacity: 0.5,
         }}
       >

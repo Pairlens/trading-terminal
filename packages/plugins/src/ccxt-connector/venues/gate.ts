@@ -80,7 +80,6 @@ export const gateMarketConnectorManifest: PluginManifest =
     displayName: 'Gate.io',
     marketId: 'gate',
     icon: ICON_URL,
-    gradient: 'from-sky-500 to-blue-600',
     abbr: 'GT',
     requiresDesktop: true,
     tickerSnapshot: true,

@@ -247,7 +247,6 @@ export const krakenFuturesMarketConnectorManifest: PluginManifest =
     displayName: 'Kraken Futures',
     marketId: 'kraken-futures',
     icon: ICON_URL,
-    gradient: 'from-purple-500 to-indigo-700',
     abbr: 'KRF',
     timeframes: [...KRAKEN_FUTURES_TIMEFRAMES],
     maxLeverage: KRAKEN_FUTURES_MAX_LEVERAGE,
