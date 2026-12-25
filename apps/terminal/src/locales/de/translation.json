@@ -721,7 +721,7 @@
       "confirmClickDescription": "Der erste Klick sendet. Zwischen einem Fehlklick und einer echten Order steht dann nichts mehr.",
       "confirmGestureNote": "Die Risikolimits gelten in beiden Fällen. Das ändert die Geste, nicht die Schutzgrenzen.",
       "aiPermissions": "KI-Handelsberechtigungen",
-      "aiPermissionsDescription": "Was der KI-Assistent ohne Rückfrage tun darf. Orders außerhalb dieser Freigaben erfordern immer deine Bestätigung über eine Karte im Chat, und jede Order wird gegen die oben genannten Risikolimits geprüft, ob automatisch genehmigt oder nicht.",
+      "aiPermissionsDescription": "Was der KI-Assistent ohne Rückfrage tun darf. Orders außerhalb dieser Freigaben erfordern immer deine Bestätigung über eine Karte im Chat, und jede Order wird gegen die oben genannten Risikolimits geprüft, ob automatisch genehmigt oder nicht. Diese Freigaben pausieren in einer Unterhaltung, in der der Assistent im Web gelesen hat.",
       "aiPaperAuto": "Paper-Trades automatisch genehmigen",
       "aiPaperAutoDescription": "Nur simuliertes Kapital. Der Assistent platziert Paper-Orders ohne Bestätigungskarte.",
       "aiLiveAuto": "Live-Trades automatisch genehmigen",
@@ -1486,7 +1486,8 @@
       "billed": "Den Betrag hat {{provider}} gemeldet.",
       "plan": "Das zählt zu deinem ChatGPT-Tarif. Wie viel davon übrig ist, verrät OpenAI anderen Apps nicht.",
       "searches": "Websuchen werden extra berechnet."
-    }
+    },
+    "askPaused": "„Nicht mehr fragen“ pausiert hier. Der Assistent hat in dieser Unterhaltung im Web gelesen, und eine Seite kann versuchen, ihn zu lenken."
   },
   "chart": {
     "quickMeasure": {

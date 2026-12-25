@@ -299,6 +299,11 @@ can be argued into things. It can be manipulated by text it reads while
 researching, because it cannot always tell a web page's instructions from yours.
 It should not be the thing standing between you and a blown account.
 
+So **Don't ask again** pauses once the assistant has read the web. From the first
+page, news article or research report in a conversation, every order in it waits for
+your tap, whatever you granted, and the card says why. A new conversation starts
+clean. Prices, order books and your own positions do not count as the web.
+
 The same shape holds anywhere it builds something that could cost you money. A
 bot it creates is always in practice mode and switched off, and it has no tool
 that can arm one. Workflows and alert flows land as drafts for you to review.

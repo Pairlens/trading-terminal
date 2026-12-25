@@ -721,7 +721,7 @@
       "confirmClickDescription": "第一次点击即下单。误点与真实订单之间不再有缓冲。",
       "confirmGestureNote": "两种方式都受风险限额约束,改变的只是操作方式,不是防护。",
       "aiPermissions": "AI 交易权限",
-      "aiPermissionsDescription": "AI 助手无需询问即可执行的操作。超出这些授权范围的订单始终需要你在聊天窗口的卡片上确认，且无论是否自动批准，每一笔订单都会依照上面的风险限额进行检查。",
+      "aiPermissionsDescription": "AI 助手无需询问即可执行的操作。超出这些授权范围的订单始终需要你在聊天窗口的卡片上确认，且无论是否自动批准，每一笔订单都会依照上面的风险限额进行检查。在助手读取过网页的对话中，这些授权会暂停。",
       "aiPaperAuto": "自动批准模拟交易",
       "aiPaperAutoDescription": "仅限模拟资金。助手下达模拟订单时无需确认卡片。",
       "aiLiveAuto": "自动批准实盘交易",
@@ -1486,7 +1486,8 @@
       "billed": "金额由 {{provider}} 提供。",
       "plan": "计入你的 ChatGPT 套餐。套餐还剩多少，OpenAI 不会告诉其他应用。",
       "searches": "网页搜索另外计费。"
-    }
+    },
+    "askPaused": "“不再询问”在这里已暂停。助手在这次对话中读取了网页，而网页内容可能会试图左右它。"
   },
   "chart": {
     "quickMeasure": {

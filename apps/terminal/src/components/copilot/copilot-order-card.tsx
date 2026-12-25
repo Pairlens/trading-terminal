@@ -48,7 +48,8 @@ import {
 // (trade-consent-store) — paper globally, live per market. Auto-execution is
 // restricted to FRESH proposals (proposalId + proposedAt from the tool call,
 // within PROPOSAL_FRESHNESS_MS) that were never executed before, so re-rendered
-// chat history can never replay an order. Consent is revocable on the card.
+// chat history can never replay an order. Consent is revocable on the card, and
+// paused once the conversation has read the web (lib/copilot/outside-text).
 // ---------------------------------------------------------------------------
 
 export type CopilotOrderRequest = {
@@ -111,11 +112,14 @@ export function CopilotPlaceOrderCard({
   order,
   proposalId,
   proposedAt,
+  readOutside,
 }: {
   order: CopilotOrderRequest
   /** Set by place_order for fresh proposals; absent on legacy history. */
   proposalId?: string
   proposedAt?: number
+  /** The conversation had read the web by then. Not said counts as yes. */
+  readOutside?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const actions = useCopilotOrderActions()
@@ -136,6 +140,12 @@ export function CopilotPlaceOrderCard({
   const liveConsent = useTradeConsentStore((s) =>
     s.liveMarkets.includes(order.market.toLowerCase()),
   )
+  // A grant given before this card, that it may not use. Read once, so that
+  // granting one here does not change what the card says while it is sent.
+  const [paused] = useState(() => ({
+    paper: readOutside === true && paperConsent,
+    live: readOutside === true && liveConsent,
+  }))
   const setPaperAutoApprove = useTradeConsentStore((s) => s.setPaperAutoApprove)
   const setLiveAutoApprove = useTradeConsentStore((s) => s.setLiveAutoApprove)
 
@@ -173,6 +183,7 @@ export function CopilotPlaceOrderCard({
       decision: 'accepted',
       mode: execMode,
       auto_approved: opts?.auto ?? false,
+      grant_paused: paused[execMode],
     })
     if (proposalId) markProposalExecuted(proposalId)
     if (opts?.grantConsent) {
@@ -206,6 +217,7 @@ export function CopilotPlaceOrderCard({
       defaultMode: actions.tradingMode,
       paperConsent,
       liveConsent,
+      readOutside: readOutside !== false,
       accounts,
       market: order.market,
     })
@@ -358,15 +370,21 @@ export function CopilotPlaceOrderCard({
               {t('copilot.liveOrderWarning')}
             </p>
           )}
-          <label className="mb-3 flex w-fit cursor-pointer items-center gap-2 text-[13px] text-muted-foreground">
-            <Checkbox
-              checked={dontAskAgain}
-              onCheckedChange={(v) => setDontAskAgain(v === true)}
-            />
-            {isLive
-              ? t('copilot.dontAskAgainLive', { market: venue })
-              : t('copilot.dontAskAgainPaper')}
-          </label>
+          {paused[mode] ? (
+            <p className="mb-3 text-[13px] leading-snug text-pretty text-muted-foreground">
+              {t('copilot.askPaused')}
+            </p>
+          ) : (
+            <label className="mb-3 flex w-fit cursor-pointer items-center gap-2 text-[13px] text-muted-foreground">
+              <Checkbox
+                checked={dontAskAgain}
+                onCheckedChange={(v) => setDontAskAgain(v === true)}
+              />
+              {isLive
+                ? t('copilot.dontAskAgainLive', { market: venue })
+                : t('copilot.dontAskAgainPaper')}
+            </label>
+          )}
           <div className="grid grid-cols-[auto_1fr] items-start gap-2">
             <Button
               variant="secondary"
@@ -377,6 +395,7 @@ export function CopilotPlaceOrderCard({
                   decision: 'rejected',
                   mode,
                   auto_approved: false,
+                  grant_paused: paused[mode],
                 })
                 setOutcome({ success: false, error: t('copilot.dismissed') })
                 setState('done')

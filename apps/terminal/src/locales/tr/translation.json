@@ -721,7 +721,7 @@
       "confirmClickDescription": "İlk tıklama emri gönderir. Yanlış bir tıklama ile gerçek bir emir arasında hiçbir şey kalmaz.",
       "confirmGestureNote": "Risk sınırları her iki durumda da geçerli. Değişen hareket, koruma değil.",
       "aiPermissions": "Yapay zeka işlem izinleri",
-      "aiPermissionsDescription": "Yapay zekâ asistanının sormadan yapabilecekleri. Bu izinlerin dışındaki emirler her zaman sohbetteki bir kartla onayını gerektirir ve otomatik onaylı olsun ya da olmasın her emir yukarıdaki risk sınırlarına göre uygulanır.",
+      "aiPermissionsDescription": "Yapay zekâ asistanının sormadan yapabilecekleri. Bu izinlerin dışındaki emirler her zaman sohbetteki bir kartla onayını gerektirir ve otomatik onaylı olsun ya da olmasın her emir yukarıdaki risk sınırlarına göre uygulanır. Asistanın web’den bir şey okuduğu bir sohbette bu izinler duraklatılır.",
       "aiPaperAuto": "Kağıt üzerinde işlemleri otomatik onayla",
       "aiPaperAutoDescription": "Yalnızca simüle edilmiş fonlar. Asistan, onay kartı olmadan kağıt üzerinde emirler verir.",
       "aiLiveAuto": "Gerçek işlemleri otomatik onayla",
@@ -1486,7 +1486,8 @@
       "billed": "Tutarı {{provider}} bildirdi.",
       "plan": "ChatGPT planından düşer. OpenAI, planda ne kadar kaldığını başka uygulamalara bildirmiyor.",
       "searches": "Web aramaları ayrıca ücretlendirilir."
-    }
+    },
+    "askPaused": "“Bir daha sorma” burada duraklatıldı. Asistan bu sohbette web’den bir şeyler okudu ve bir sayfa onu yönlendirmeye çalışabilir."
   },
   "chart": {
     "quickMeasure": {

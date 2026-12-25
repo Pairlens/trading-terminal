@@ -721,7 +721,7 @@
       "confirmClickDescription": "第一次點擊即送出。誤點與真實訂單之間不再有緩衝。",
       "confirmGestureNote": "兩種方式都受風險限額約束，改變的只是操作方式，不是防護。",
       "aiPermissions": "AI 交易權限",
-      "aiPermissionsDescription": "AI 助理在未經詢問下可執行的動作。超出這些授權範圍的訂單一律需要你在聊天中的卡片上確認，且無論是否自動核准，每筆訂單都會依上述風險限額執行檢核。",
+      "aiPermissionsDescription": "AI 助理在未經詢問下可執行的動作。超出這些授權範圍的訂單一律需要你在聊天中的卡片上確認，且無論是否自動核准，每筆訂單都會依上述風險限額執行檢核。在助理讀取過網頁的對話中，這些授權會暫停。",
       "aiPaperAuto": "自動核准模擬交易",
       "aiPaperAutoDescription": "僅限模擬資金。助理下達模擬訂單時不需要確認卡片。",
       "aiLiveAuto": "自動核准實盤交易",
@@ -1486,7 +1486,8 @@
       "billed": "金額由 {{provider}} 提供。",
       "plan": "計入你的 ChatGPT 方案。方案還剩多少，OpenAI 不會告訴其他應用程式。",
       "searches": "網頁搜尋另外計費。"
-    }
+    },
+    "askPaused": "「不再詢問」在這裡已暫停。助理在這次對話中讀取了網頁，而網頁內容可能會試圖左右它。"
   },
   "chart": {
     "quickMeasure": {

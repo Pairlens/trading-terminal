@@ -727,7 +727,7 @@
       "confirmClickDescription": "Pierwsze kliknięcie składa zlecenie. Między pomyłką a prawdziwym zleceniem nie ma już nic.",
       "confirmGestureNote": "Limity ryzyka działają tak samo. Zmienia się gest, nie zabezpieczenia.",
       "aiPermissions": "Uprawnienia handlowe AI",
-      "aiPermissionsDescription": "Co asystent AI może zrobić bez pytania. Zlecenia poza tymi uprawnieniami zawsze wymagają Twojego potwierdzenia na karcie w czacie, a każde zlecenie, automatycznie zatwierdzone lub nie, jest egzekwowane wobec powyższych limitów ryzyka.",
+      "aiPermissionsDescription": "Co asystent AI może zrobić bez pytania. Zlecenia poza tymi uprawnieniami zawsze wymagają Twojego potwierdzenia na karcie w czacie, a każde zlecenie, automatycznie zatwierdzone lub nie, jest egzekwowane wobec powyższych limitów ryzyka. Te uprawnienia są wstrzymane w rozmowie, w której asystent czytał strony z sieci.",
       "aiPaperAuto": "Automatycznie zatwierdzaj zlecenia demo",
       "aiPaperAutoDescription": "Tylko symulowane środki. Asystent składa zlecenia demo bez karty potwierdzenia.",
       "aiLiveAuto": "Automatycznie zatwierdzaj zlecenia live",
@@ -1500,7 +1500,8 @@
       "billed": "Kwotę podaje {{provider}}.",
       "plan": "Wlicza się do twojego planu ChatGPT. OpenAI nie podaje innym aplikacjom, ile z niego zostało.",
       "searches": "Wyszukiwanie w sieci jest płatne osobno."
-    }
+    },
+    "askPaused": "„Nie pytaj ponownie” jest tu wstrzymane. Asystent czytał w tej rozmowie strony z sieci, a strona może próbować nim pokierować."
   },
   "chart": {
     "quickMeasure": {

@@ -1,0 +1,47 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * Has text from the web reached this conversation?
+ *
+ * A page can be written to steer the model that reads it, and a model cannot
+ * always tell a page's instructions from the user's. The prompt tells it to,
+ * which is not a guarantee. So from the first read on, every order in that
+ * conversation waits for a tap, "don't ask again" or not.
+ *
+ * It counts articles, pages and reports. The names of tokens and collections
+ * are written by strangers too, but are a few words long and in nearly every
+ * market read; counting those would pause everything, always.
+ */
+import type { UIMessage } from 'ai'
+
+export const OUTSIDE_TEXT_TOOLS = ['web_search', 'deep_research', 'get_news']
+
+/** For the model, wherever it asks about "don't ask again". */
+export const AUTO_APPROVAL_PAUSED =
+  'Their don’t-ask-again permission is paused for the rest of this conversation, because it has read text from the web.'
+
+/** A read that failed brought nothing in. One we cannot see counts. */
+export function bringsOutsideText(toolName: string, output: unknown): boolean {
+  if (!OUTSIDE_TEXT_TOOLS.includes(toolName)) return false
+  return !(typeof output === 'object' && output !== null && 'error' in output)
+}
+
+/**
+ * True for the rest of the conversation. Every later answer carries the mark in
+ * its metadata, so it outlives the message with the read in it: a long thread
+ * loses its oldest messages.
+ */
+export function readOutsideText(messages: ReadonlyArray<UIMessage>): boolean {
+  return messages.some(
+    ({ metadata, parts }) =>
+      (metadata as { readOutside?: unknown } | undefined)?.readOutside ===
+        true ||
+      parts.some(
+        (part) =>
+          part.type.startsWith('tool-') &&
+          'state' in part &&
+          part.state === 'output-available' &&
+          bringsOutsideText(part.type.slice('tool-'.length), part.output),
+      ),
+  )
+}

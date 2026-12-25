@@ -295,6 +295,8 @@ export type CopilotToolDeps = {
   getChartSnapshot: () => CopilotChartSnapshot | null
   /** Who answers this run. Searches the web when no search is connected. */
   ai?: AiChoice
+  /** Has text from the web reached the conversation? Nobody to ask means yes. */
+  readOutside?: () => boolean
 }
 
 /**

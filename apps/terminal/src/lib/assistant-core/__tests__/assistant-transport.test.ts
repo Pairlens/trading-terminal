@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import { describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 
 import { readUIMessageStream } from 'ai'
 
@@ -12,6 +12,7 @@ import { AssistantSurfaceRegistry } from '../surface-registry'
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
 import type { UIMessage, UIMessageChunk } from 'ai'
 import type { AssistantDeps } from '../tool-deps'
+import { useTradeConsentStore } from '@/stores/trade-consent-store'
 
 async function collect(
   chunks: Array<UIMessageChunk>,
@@ -85,7 +86,7 @@ const call = (toolName: string, input: unknown, id = toolName): Script => [
   { type: 'finish', usage: USAGE, finishReason: { unified: 'tool-calls' } },
 ]
 
-function pretend(scripts: Array<Script>) {
+function pretend(scripts: Array<Script>, abilities = {}) {
   const sent: Array<LanguageModelV4CallOptions> = []
   const model = {
     specificationVersion: 'v4',
@@ -116,6 +117,7 @@ function pretend(scripts: Array<Script>) {
       capabilities: [{ id: 'ai:inference' }],
     },
     getLanguageModel: () => Promise.resolve(model),
+    ...abilities,
   }
   const registry = new AssistantSurfaceRegistry()
   const screen = { summary: 'BTC-USDT at 67,000.', page: 'discovery' }
@@ -133,7 +135,8 @@ function pretend(scripts: Array<Script>) {
     getDeps: () => ({
       pluginManager: {
         getActivePlugins: () => [plugin],
-        getPluginForCapability: () => plugin,
+        getPluginForCapability: (capability: string) =>
+          capability === 'ai:inference' ? plugin : null,
       } as unknown as AssistantDeps['pluginManager'],
       getMarketData: () => null,
       getChart: () => null,
@@ -201,6 +204,10 @@ function pretend(scripts: Array<Script>) {
       return run('submit-message')
     },
     messages: () => messages,
+    /** The oldest go first when a thread outgrows its budget. */
+    forget: (count: number) => {
+      messages = messages.slice(count)
+    },
     names: (nth: number) => sent[nth].tools?.map(({ name }) => name) ?? [],
     /** A request's messages, without the marks a provider's SDK leaves. */
     lines: (nth: number) =>
@@ -284,6 +291,80 @@ describe('what an answer used', () => {
     expect(used(chat.messages()[1])?.requests).toBe(1)
     await chat.answerCard({ choice: 'BTC' })
     expect(used(chat.messages()[1])?.requests).toBe(2)
+  })
+})
+
+describe("orders after reading the web, with don't ask again on", () => {
+  type Proposal = {
+    readOutside: boolean
+    autoApproval: { paper: boolean; live: boolean }
+    message: string
+  }
+  const proposals = (messages: Array<UIMessage>) =>
+    messages.flatMap(({ parts }) =>
+      parts.flatMap((part) =>
+        part.type === 'tool-place_order' && 'output' in part
+          ? [part.output as Proposal]
+          : [],
+      ),
+    )
+  const order = (id: string) =>
+    call(
+      'place_order',
+      { market: 'okx', pair: 'BTC-USDT', side: 'buy', size: 0.01 },
+      id,
+    )
+  const page = { results: [{ title: 'BTC', url: 'https://x.test', text: '' }] }
+
+  beforeEach(() => useTradeConsentStore.setState({ paper: true }))
+  afterEach(() => useTradeConsentStore.setState({ paper: false }))
+
+  test('one that came before runs by itself, one that came after waits', async () => {
+    const chat = pretend(
+      [
+        order('before'),
+        call('web_search', { query: 'btc' }),
+        order('after'),
+        say('Both are ready.'),
+      ],
+      { searchWeb: () => Promise.resolve(page) },
+    )
+    await chat.ask('Buy, read the news, buy')
+
+    const [before, after] = proposals(chat.messages())
+    expect(before.autoApproval.paper).toBe(true)
+    expect(before.readOutside).toBe(false)
+    expect(after.autoApproval.paper).toBe(false)
+    expect(after.readOutside).toBe(true)
+    expect(after.message).toContain('paused')
+  })
+
+  test('it stays that way when the message with the page is gone', async () => {
+    const chat = pretend(
+      [
+        call('web_search', { query: 'btc' }),
+        say('It is up.'),
+        say('Sure.'),
+        order('later'),
+        say('Ready.'),
+      ],
+      { searchWeb: () => Promise.resolve(page) },
+    )
+    await chat.ask('Any news?')
+    await chat.ask('Thanks')
+    chat.forget(2)
+    await chat.ask('Buy')
+    expect(proposals(chat.messages())[0].readOutside).toBe(true)
+  })
+
+  test('a search that found no way to search changes nothing', async () => {
+    const chat = pretend([
+      call('web_search', { query: 'btc' }),
+      order('after'),
+      say('Ready.'),
+    ])
+    await chat.ask('Any news? Buy anyway')
+    expect(proposals(chat.messages())[0].autoApproval.paper).toBe(true)
   })
 })
 

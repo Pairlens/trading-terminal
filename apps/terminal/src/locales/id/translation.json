@@ -721,7 +721,7 @@
       "confirmClickDescription": "Klik pertama langsung mengirim. Tidak ada jeda antara salah klik dan order sungguhan.",
       "confirmGestureNote": "Batas risiko tetap berlaku. Yang berubah caranya, bukan pengamannya.",
       "aiPermissions": "Izin trading AI",
-      "aiPermissionsDescription": "Apa yang boleh dilakukan asisten AI tanpa bertanya. Order di luar izin ini selalu memerlukan konfirmasi Anda pada kartu di chat, dan setiap order, disetujui otomatis atau tidak, tetap diberlakukan sesuai batas risiko di atas.",
+      "aiPermissionsDescription": "Apa yang boleh dilakukan asisten AI tanpa bertanya. Order di luar izin ini selalu memerlukan konfirmasi Anda pada kartu di chat, dan setiap order, disetujui otomatis atau tidak, tetap diberlakukan sesuai batas risiko di atas. Dalam percakapan di mana asisten sudah membaca web, izin ini dijeda.",
       "aiPaperAuto": "Setujui otomatis trade paper",
       "aiPaperAutoDescription": "Hanya dana simulasi. Asisten menempatkan order paper tanpa kartu konfirmasi.",
       "aiLiveAuto": "Setujui otomatis trade live",
@@ -1486,7 +1486,8 @@
       "billed": "Jumlah ini dilaporkan oleh {{provider}}.",
       "plan": "Ini dihitung dari paket ChatGPT Anda. OpenAI tidak memberi tahu aplikasi lain berapa sisa paketnya.",
       "searches": "Pencarian web ditagih terpisah."
-    }
+    },
+    "askPaused": "“Jangan tanya lagi” dijeda di sini. Asisten sudah membaca web dalam percakapan ini, dan sebuah halaman bisa mencoba mengarahkannya."
   },
   "chart": {
     "quickMeasure": {

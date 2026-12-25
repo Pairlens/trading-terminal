@@ -381,6 +381,10 @@ Polymarket or an NFT, `place_order` declines and points to the trade ticket.
 Paper or live on the card decides which of your accounts gets the order. With no
 account of that kind on the exchange, the order is refused and nothing is sent.
 
+An order you allowed to run without asking still waits for your tap once the
+conversation has read the web (`web_search`, `deep_research` or `get_news`).
+[Why](/docs/ai-copilot#order-proposals-and-the-boundary).
+
 The model is told to call `get_risk_limits` and `get_portfolio` before sizing
 anything, and the limits are enforced regardless of whether it did.
 

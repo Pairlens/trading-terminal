@@ -54,6 +54,8 @@ export type AssistantDeps = {
   ai?: AiChoice
   /** Where such a tool says what that took, to go on the same answer. */
   onUsage?: (usage: LanguageModelUsage) => void
+  /** Has text from the web reached this conversation? See outside-text.ts. */
+  readOutside?: () => boolean
   /** Arms a follow-up turn. Owned by the dock, which survives navigation. */
   scheduleCheck?: (minutes: number, instruction: string) => void
 }
@@ -77,6 +79,7 @@ export function toCopilotDeps(deps: AssistantDeps): CopilotToolDeps {
     pluginManager: deps.pluginManager,
     getChartSnapshot: () => deps.getChart()?.getSnapshot?.() ?? null,
     ai: deps.ai,
+    readOutside: deps.readOutside,
   }
 }
 

@@ -721,7 +721,7 @@
       "confirmClickDescription": "The first click submits. Nothing stands between a misclick and a real order.",
       "confirmGestureNote": "Risk limits are enforced either way. This changes the gesture, not the guardrails.",
       "aiPermissions": "AI trade permissions",
-      "aiPermissionsDescription": "What the AI assistant may do without asking. Orders outside these grants always require your confirmation on a card in the chat, and every order, auto-approved or not, is enforced against the risk limits above.",
+      "aiPermissionsDescription": "What the AI assistant may do without asking. Orders outside these grants always require your confirmation on a card in the chat, and every order, auto-approved or not, is enforced against the risk limits above. These grants pause in a conversation where the assistant has read the web.",
       "aiPaperAuto": "Auto-approve paper trades",
       "aiPaperAutoDescription": "Simulated funds only. The assistant places paper orders without a confirmation card.",
       "aiLiveAuto": "Auto-approve live trades",
@@ -1486,7 +1486,8 @@
       "billed": "The amount is the one {{provider}} reported.",
       "plan": "It counts against your ChatGPT plan. OpenAI does not tell other apps how much of the plan is left.",
       "searches": "Web searches are billed on top."
-    }
+    },
+    "askPaused": "“Don’t ask again” is paused here. The assistant read the web in this conversation, and a page can try to steer it."
   },
   "chart": {
     "quickMeasure": {

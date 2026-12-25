@@ -64,6 +64,7 @@ import {
 import { answererOf } from '@/lib/ai/answered-by'
 import { readAnswerUsage, withRequest } from '@/lib/ai/answer-usage'
 import { resolveAiChoice, settleAiChoice } from '@/lib/ai/ai-choice'
+import { bringsOutsideText, readOutsideText } from '@/lib/copilot/outside-text'
 import { providerErrorMessage } from '@/lib/ai/provider-error'
 
 /**
@@ -164,12 +165,19 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       used = withRequest(used, usage, ai)
     }
 
+    let readOutside = readOutsideText(messages)
+
     const tools: ToolSet = {
       ...buildOpenToolsTool({
         guideText,
         open: (sets) => this.openSets(prefix, sets),
       }),
-      ...buildAssistantToolSet({ ...deps, ai, onUsage: count }),
+      ...buildAssistantToolSet({
+        ...deps,
+        ai,
+        onUsage: count,
+        readOutside: () => readOutside,
+      }),
     }
     const toolNames = Object.keys(tools)
 
@@ -183,6 +191,9 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       // Re-read per step: a navigation in step 2 should put the chart
       // tools back on the table for step 3.
       prepareStep: ({ steps }) => {
+        // Before the model is asked again, with what it has just read.
+        for (const { toolName, output } of steps.at(-1)?.toolResults ?? [])
+          readOutside ||= bringsOutsideText(toolName, output)
         const now = this.opts.getDeps()
         // A set with a guide waits for `open_tools`, which hands both over.
         for (const set of toolSetsOnScreen(now))
@@ -211,7 +222,11 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       stream: result.stream,
       tools,
       messageMetadata: ({ part }) => {
-        if (part.type === 'start') return { ai: answererOf(ai) }
+        if (part.type === 'start')
+          return {
+            ai: answererOf(ai),
+            ...(readOutside ? { readOutside } : {}),
+          }
         if (part.type === 'finish-step') {
           count(part.usage)
           return used ? { usage: used } : undefined

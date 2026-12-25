@@ -116,6 +116,8 @@ export interface AnalyticsEvents {
     mode: TradeMode
     /** Standing consent executed the proposal without a click. */
     auto_approved: boolean
+    /** Consent covered it, but the conversation had read the web, so it waited. */
+    grant_paused: boolean
   }
 
   // ── Market exploration ────────────────────────────────────────────

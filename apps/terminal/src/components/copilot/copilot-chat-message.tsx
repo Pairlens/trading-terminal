@@ -292,6 +292,11 @@ export function toMessageBlocks(
                 ? output.proposedAt
                 : undefined
             }
+            readOutside={
+              typeof output.readOutside === 'boolean'
+                ? output.readOutside
+                : undefined
+            }
           />
         ),
       })

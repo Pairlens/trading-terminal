@@ -721,7 +721,7 @@
       "confirmClickDescription": "Il primo clic invia. Tra un clic sbagliato e un ordine reale non resta più nulla.",
       "confirmGestureNote": "I limiti di rischio valgono in entrambi i casi. Cambia il gesto, non le protezioni.",
       "aiPermissions": "Permessi di trading dell’AI",
-      "aiPermissionsDescription": "Cosa può fare l’assistente IA senza chiedere. Gli ordini al di fuori di queste autorizzazioni richiedono sempre la tua conferma su una card nella chat, e ogni ordine, approvato automaticamente o meno, viene verificato rispetto ai limiti di rischio sopra indicati.",
+      "aiPermissionsDescription": "Cosa può fare l’assistente IA senza chiedere. Gli ordini al di fuori di queste autorizzazioni richiedono sempre la tua conferma su una card nella chat, e ogni ordine, approvato automaticamente o meno, viene verificato rispetto ai limiti di rischio sopra indicati. Queste autorizzazioni sono in pausa in una conversazione in cui l’assistente ha letto il web.",
       "aiPaperAuto": "Approva automaticamente gli ordini paper",
       "aiPaperAutoDescription": "Solo fondi simulati. L’assistente effettua ordini paper senza una card di conferma.",
       "aiLiveAuto": "Approva automaticamente gli ordini live",
@@ -1486,7 +1486,8 @@
       "billed": "È l’importo comunicato da {{provider}}.",
       "plan": "Conta sul tuo piano ChatGPT. OpenAI non comunica alle altre app quanto ne resta.",
       "searches": "Le ricerche web si pagano a parte."
-    }
+    },
+    "askPaused": "“Non chiedere più” qui è in pausa. L’assistente ha letto il web in questa conversazione, e una pagina può provare a manovrarlo."
   },
   "chart": {
     "quickMeasure": {

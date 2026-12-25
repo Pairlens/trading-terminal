@@ -721,7 +721,7 @@
       "confirmClickDescription": "Nhấp đầu tiên là gửi lệnh. Không còn gì ngăn giữa một cú nhấp nhầm và một lệnh thật.",
       "confirmGestureNote": "Giới hạn rủi ro vẫn áp dụng như nhau. Chỉ thay đổi thao tác, không thay đổi lớp bảo vệ.",
       "aiPermissions": "Quyền giao dịch của AI",
-      "aiPermissionsDescription": "Những gì trợ lý AI có thể làm mà không cần hỏi. Lệnh nằm ngoài các quyền này luôn cần bạn xác nhận trên thẻ trong khung chat, và mọi lệnh, dù tự động duyệt hay không, đều được kiểm soát theo các giới hạn rủi ro ở trên.",
+      "aiPermissionsDescription": "Những gì trợ lý AI có thể làm mà không cần hỏi. Lệnh nằm ngoài các quyền này luôn cần bạn xác nhận trên thẻ trong khung chat, và mọi lệnh, dù tự động duyệt hay không, đều được kiểm soát theo các giới hạn rủi ro ở trên. Trong cuộc trò chuyện mà trợ lý đã đọc web, các quyền này tạm dừng.",
       "aiPaperAuto": "Tự động duyệt lệnh giả lập",
       "aiPaperAutoDescription": "Chỉ dùng quỹ giả lập. Trợ lý đặt lệnh giả lập mà không cần thẻ xác nhận.",
       "aiLiveAuto": "Tự động duyệt lệnh thật",
@@ -1486,7 +1486,8 @@
       "billed": "Số tiền do {{provider}} báo.",
       "plan": "Tính vào gói ChatGPT của bạn. OpenAI không cho ứng dụng khác biết gói còn lại bao nhiêu.",
       "searches": "Tìm kiếm web được tính phí riêng."
-    }
+    },
+    "askPaused": "“Không hỏi lại” đang tạm dừng ở đây. Trợ lý đã đọc web trong cuộc trò chuyện này, và một trang web có thể tìm cách điều khiển nó."
   },
   "chart": {
     "quickMeasure": {

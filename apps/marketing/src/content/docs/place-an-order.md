@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 2
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 9 min read
 ---
 
@@ -214,7 +214,9 @@ and NFTs stay on the ticket.
 Ticking **Don't ask again** creates a standing grant: practice trades
 everywhere, or live trades on that one exchange. Every grant is listed and
 revocable in **Settings → Risk management**. Even an auto-approved order is
-still checked against your [risk guardrails](/docs/risk-guardrails).
+still checked against your [risk guardrails](/docs/risk-guardrails). A grant
+pauses in a conversation where the assistant has read the web, because
+[a page can try to steer it](/docs/ai-copilot#order-proposals-and-the-boundary).
 
 ## Every route ends the same way
 
