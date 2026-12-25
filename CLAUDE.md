@@ -236,8 +236,8 @@ rehearsal: red only when a part did not finish.
 - **Try a part locally:** `PAIRLENS_LIVE_FROM_US=1 bun scripts/nightly/live.ts exchanges out`
   (leave the variable out from a non-US address: it reads Binance where Americans
   can and skips ByBit). `PAIRLENS_LIVE_MARKETS=okx,kalshi` narrows it.
-- The desktop part reads `data-phase` (`pane-transition.tsx`): a panel that shows
-  market data without a `PaneTransition` is invisible to it.
+- The desktop part reads `data-phase` (`pane-transition.tsx`, and the order book's
+  loading state): a panel that waits for market data without it is invisible there.
 - It places no order and holds no key.
 
 ### CCXT bridge

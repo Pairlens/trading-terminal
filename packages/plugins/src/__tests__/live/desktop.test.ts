@@ -183,17 +183,20 @@ describe.skipIf(!LIVE)('the desktop app', () => {
 
         const until = Date.now() + DATA_WITHIN
         let page: Page = { path: '', panels: [], text: '' }
+        // Twice in a row: a panel that is not there yet waits for nothing.
+        let filled = 0
         do {
           await Bun.sleep(1_000)
           // Between two pages there is nobody to answer.
           page = await app.evaluate<Page>(READ_PAGE).catch(() => page)
-        } while ((page.path !== path || !arrived(page)) && Date.now() < until)
+          filled = page.path === path && arrived(page) ? filled + 1 : 0
+        } while (filled < 2 && Date.now() < until)
         await app.screenshot(driver.name)
 
         expect(
-          page.path === path && arrived(page),
+          filled,
           `${driver.name}: ${page.path === path ? whatIsThere(page) : `the app shows ${page.path} instead`}`,
-        ).toBe(true)
+        ).toBe(2)
       },
       DATA_WITHIN + 60_000,
     )
