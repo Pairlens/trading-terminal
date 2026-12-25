@@ -107,8 +107,8 @@ describe('getRoute — KyberSwap aggregator request/response', () => {
     expect(route).toBeNull()
   })
 
-  it('returns null on HTTP failure', async () => {
-    stubFetch({ message: 'oops' }, 500)
+  it('returns null when the aggregator refuses the pair', async () => {
+    stubFetch({ message: 'token not found' }, 400)
     const route = await getRoute(chain, NATIVE_TOKEN_ADDRESS, '0xdead', 1n)
     expect(route).toBeNull()
   })

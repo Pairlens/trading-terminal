@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { scaleAmount, scaleAmountProduct } from '@pairlens/market-engine/amount'
+import { isProviderThrottledError } from '@pairlens/market-engine/errors'
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { notSent } from '../lib/fetch-answer'
 import { getKnownTokenByMint, resolveToken } from './token-registry'
 import type { NormalizedOrderUpdate } from '@pairlens/market-engine/types'
 
@@ -125,6 +127,7 @@ export async function createTriggerOrder(opts: {
       json.order,
     )
   } catch (err) {
+    if (isProviderThrottledError(err)) return notSent(err)
     return {
       success: false,
       error: err instanceof Error ? err.message : 'Limit order failed',

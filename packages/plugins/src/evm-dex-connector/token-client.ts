@@ -5,6 +5,7 @@ import {
   registerToken,
 } from '@pairlens/market-engine/token-directory'
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { fetchAnswer } from '../lib/fetch-answer'
 import { EVM_CHAINS } from './chains'
 import type { EvmChainConfig } from './chains'
 import type { EvmToken } from './types'
@@ -207,23 +208,20 @@ export async function searchTokens(
   limit = 50,
 ): Promise<Array<EvmToken>> {
   if (!query) return []
-  try {
-    const res = await fetch(
-      `${API_BASE}/search/pools?query=${encodeURIComponent(query)}&network=${chain.geckoNetwork}&page=1&include=base_token,quote_token`,
-    )
-    if (!res.ok) return []
+  const res = await fetchAnswer(
+    'GeckoTerminal',
+    `${API_BASE}/search/pools?query=${encodeURIComponent(query)}&network=${chain.geckoNetwork}&page=1&include=base_token,quote_token`,
+  )
+  if (!res) return []
 
-    const tokens = extractBaseTokens(
-      (await res.json()) as RawGtPoolPage,
-      chain.geckoNetwork,
-    ).slice(0, limit)
-    for (const token of tokens) {
-      pinToken(chain.market, token)
-    }
-    return tokens
-  } catch {
-    return []
+  const tokens = extractBaseTokens(
+    (await res.json()) as RawGtPoolPage,
+    chain.geckoNetwork,
+  ).slice(0, limit)
+  for (const token of tokens) {
+    pinToken(chain.market, token)
   }
+  return tokens
 }
 
 // ── Resolution (for order execution) ────────────────────────────────
@@ -233,16 +231,12 @@ async function fetchTokenByAddress(
   chain: EvmChainConfig,
   address: string,
 ): Promise<EvmToken | null> {
-  try {
-    const res = await fetch(
-      `${API_BASE}/networks/${chain.geckoNetwork}/tokens/${address}`,
-    )
-    if (!res.ok) return null
-    const json = (await res.json()) as { data?: RawGtToken }
-    return normalize(json.data ?? {})
-  } catch {
-    return null
-  }
+  const res = await fetchAnswer(
+    'GeckoTerminal',
+    `${API_BASE}/networks/${chain.geckoNetwork}/tokens/${address}`,
+  )
+  const json = (await res?.json()) as { data?: RawGtToken } | undefined
+  return normalize(json?.data ?? {})
 }
 
 /**
@@ -250,7 +244,7 @@ async function fetchTokenByAddress(
  * the chain's main tokens → pinned tokens → top-tokens cache →
  * address lookup → network-filtered search.
  *
- * Exactly that token or none. The search answers with whatever is closest, and
+ * Exactly that token or none, and a throw when nobody answered. The search answers with whatever is closest, and
  * the closest thing to a coin the chain does not have is a different coin:
  * "BNB" on BNB Chain, where it is WBNB, was answered with BNBTiger.
  */

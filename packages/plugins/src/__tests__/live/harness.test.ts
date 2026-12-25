@@ -54,6 +54,8 @@ function fakeClient(emissions: Array<Emission>): WsClientLike {
 function driver(rest: Array<Candle> | Error): LiveDriver {
   return {
     name: 'fake',
+    pluginId: 'fake',
+    market: 'test',
     pair: 'BTC-USDT',
     timeframe: '1m',
     country: '',

@@ -3,11 +3,10 @@
 /**
  * Per-connector drivers for the live conformance harness.
  *
- * Every CEX now reads through the ccxt bridge, which exposes one uniform
- * surface — the plugin instance — instead of the WsClient-class-plus-loose-REST
- * -function pair each native connector used to ship. So this file is a single
- * adapter over `PluginInstance` plus a table of venues, rather than fourteen
- * hand-written wrappers.
+ * Every venue is read through one uniform surface, the plugin instance, so this
+ * file is a single adapter over `PluginInstance` plus a table of venues: spot,
+ * futures and prediction markets alike. `every-exchange.test.ts` fails when a
+ * bundled exchange is missing from the table.
  *
  * Driving the PLUGIN rather than some inner client is also the more honest
  * instrument: it is the exact surface the terminal talks to, so a venue that
@@ -15,34 +14,55 @@
  */
 
 import {
+  binanceFuturesMarketConnectorManifest,
   binanceMarketConnectorManifest,
   bitfinexMarketConnectorManifest,
   bitgetMarketConnectorManifest,
+  bitvavoMarketConnectorManifest,
+  bybitFuturesMarketConnectorManifest,
   bybitMarketConnectorManifest,
   coinbaseMarketConnectorManifest,
+  createBinanceFuturesMarketConnectorPlugin,
   createBinanceMarketConnectorPlugin,
   createBitfinexMarketConnectorPlugin,
   createBitgetMarketConnectorPlugin,
+  createBitvavoMarketConnectorPlugin,
+  createBybitFuturesMarketConnectorPlugin,
   createBybitMarketConnectorPlugin,
   createCoinbaseMarketConnectorPlugin,
   createCryptocomMarketConnectorPlugin,
   createGateMarketConnectorPlugin,
   createHtxMarketConnectorPlugin,
+  createKalshiMarketConnectorPlugin,
+  createKrakenFuturesMarketConnectorPlugin,
   createKrakenMarketConnectorPlugin,
+  createKucoinFuturesMarketConnectorPlugin,
   createKucoinMarketConnectorPlugin,
   createMexcMarketConnectorPlugin,
+  createOkxFuturesMarketConnectorPlugin,
   createOkxMarketConnectorPlugin,
+  createPolymarketMarketConnectorPlugin,
   createUpbitMarketConnectorPlugin,
   cryptocomMarketConnectorManifest,
   gateMarketConnectorManifest,
   htxMarketConnectorManifest,
+  kalshiMarketConnectorManifest,
+  krakenFuturesMarketConnectorManifest,
   krakenMarketConnectorManifest,
+  kucoinFuturesMarketConnectorManifest,
   kucoinMarketConnectorManifest,
   mexcMarketConnectorManifest,
+  okxFuturesMarketConnectorManifest,
   okxMarketConnectorManifest,
+  polymarketMarketConnectorManifest,
   upbitMarketConnectorManifest,
 } from '../../index'
+import { createCcxtConnectorPlugin } from '../../ccxt-connector'
+import { binanceCcxtVenue } from '../../ccxt-connector/venues/binance'
+import { createCcxtFuturesConnectorPlugin } from '../../ccxt-futures-connector'
+import { binanceFuturesCcxtVenue } from '../../ccxt-futures-connector/venues/binance-futures'
 import type { LiveDriver, WsClientLike } from './harness'
+import type { PredictionEventsResponse } from '@pairlens/shared/instrument-types'
 import type { Candle } from '@pairlens/shared/types'
 import type {
   CapabilityId,
@@ -56,6 +76,45 @@ import type {
 const PAIR = 'BTC-USDT'
 const TF = '1m'
 const COUNTRY = ''
+
+/**
+ * The run leaves from an American address, as every GitHub runner's does.
+ *
+ * Binance and ByBit refuse those outright, so without this the two largest
+ * exchanges were the two nobody checked. Binance is read where it serves the
+ * same data to everybody (below). ByBit has no such place: its rows are named
+ * as not checked.
+ */
+const FROM_US = process.env.PAIRLENS_LIVE_FROM_US === '1'
+
+/** `data-api.binance.vision`: Binance's own public-data copy of the spot API. */
+const binanceFromUs: MakePlugin = (manifest) =>
+  createCcxtConnectorPlugin(
+    {
+      ...binanceCcxtVenue,
+      applyUrls: (exchange, country, ctx) => {
+        binanceCcxtVenue.applyUrls?.(exchange, country, ctx)
+        const api = exchange.urls['api'] as Record<string, unknown>
+        api['public'] = 'https://data-api.binance.vision/api/v3'
+        const ws = api['ws'] as Record<string, unknown>
+        ws['spot'] = 'wss://data-stream.binance.vision/ws'
+      },
+    },
+    manifest,
+  )
+
+/** Futures have no copy. Their test exchange speaks the same protocol. */
+const binanceFuturesFromUs: MakePlugin = (manifest) =>
+  createCcxtFuturesConnectorPlugin(
+    {
+      ...binanceFuturesCcxtVenue,
+      applyUrls: (exchange, country, ctx) => {
+        binanceFuturesCcxtVenue.applyUrls?.(exchange, country, ctx)
+        exchange.urls['api'] = exchange.urls['test']
+      },
+    },
+    manifest,
+  )
 
 type MakePlugin = (manifest: PluginManifest) => PluginInstance
 
@@ -102,22 +161,36 @@ function pluginClient(
   }
 }
 
+type Overrides = Partial<
+  Pick<
+    LiveDriver,
+    | 'pair'
+    | 'timeframe'
+    | 'country'
+    | 'pickQuestion'
+    | 'refusesUs'
+    | 'minHistory'
+  >
+>
+
 function driver(
   name: string,
   make: MakePlugin,
   manifest: PluginManifest,
-  overrides: Partial<Pick<LiveDriver, 'pair' | 'timeframe' | 'country'>> = {},
+  overrides: Overrides = {},
 ): LiveDriver {
-  const pair = overrides.pair ?? PAIR
-  const timeframe = overrides.timeframe ?? TF
-  const country = overrides.country ?? COUNTRY
+  const { pair = PAIR, timeframe = TF, country = COUNTRY } = overrides
+  const market = marketOf(manifest)
 
   return {
+    ...overrides,
     name,
+    pluginId: manifest.id,
+    market,
     pair,
     timeframe,
     country,
-    makeClient: () => pluginClient(make(manifest), name, timeframe),
+    makeClient: () => pluginClient(make(manifest), market, timeframe),
     fetchHistory: async (p, tf, limit, c): Promise<Array<Candle>> => {
       const plugin = make(manifest)
       try {
@@ -126,7 +199,7 @@ function driver(
           params: { pair: p, timeframe: tf, limit },
           context: {
             pair: p,
-            market: name,
+            market,
             timeframe: tf,
             mode: 'paper',
             country: c,
@@ -139,17 +212,102 @@ function driver(
   }
 }
 
+function marketOf(manifest: PluginManifest): string {
+  const market = manifest.capabilities.flatMap((c) => c.markets ?? [])[0]
+  if (!market) throw new Error(`${manifest.id} names no market`)
+  return market
+}
+
+/**
+ * A question people are trading right now.
+ *
+ * A prediction market closes, so no pair can be written down here. The busiest
+ * open question with both outcomes still in play is asked for instead, which
+ * also makes the venue's own list of events part of the check: no price on it,
+ * no pair.
+ */
+function busiestQuestion(
+  make: MakePlugin,
+  manifest: PluginManifest,
+): NonNullable<LiveDriver['pickQuestion']> {
+  return async () => {
+    const market = marketOf(manifest)
+    const plugin = make(manifest)
+    try {
+      const page = (await plugin.execute({
+        capability: 'market-data:events',
+        params: { limit: 40 },
+        context: {
+          pair: '',
+          market,
+          timeframe: TF,
+          mode: 'paper',
+          country: COUNTRY,
+        },
+      })) as PredictionEventsResponse
+      const questions = page.events
+        .flatMap(({ id, markets }) =>
+          markets.map((question) => ({ ...question, eventId: id })),
+        )
+        .filter(({ status, outcomes }) => {
+          const price = outcomes[0]?.price ?? 0
+          return status !== 'closed' && price > 0.1 && price < 0.9
+        })
+        .sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0))
+      const [question] = questions
+      const pair = question?.outcomes[0]?.pairKey
+      if (!pair) {
+        throw new Error(
+          `${market} listed ${page.events.length} events and none has a ` +
+            `question with a price between 10 and 90 cents`,
+        )
+      }
+      return { pair, eventId: question.eventId }
+    } finally {
+      await plugin.destroy?.()
+    }
+  }
+}
+
+function predictionDriver(
+  name: string,
+  make: MakePlugin,
+  manifest: PluginManifest,
+): LiveDriver {
+  return driver(name, make, manifest, {
+    pickQuestion: busiestQuestion(make, manifest),
+    // One-minute bars exist only for minutes somebody traded in.
+    minHistory: 1,
+  })
+}
+
+const PERP = { pair: 'BTC-USDT-USDT' }
+
 export const LIVE_DRIVERS: Array<LiveDriver> = [
   driver('okx', createOkxMarketConnectorPlugin, okxMarketConnectorManifest),
   driver(
     'binance',
+    FROM_US ? binanceFromUs : createBinanceMarketConnectorPlugin,
+    binanceMarketConnectorManifest,
+  ),
+  // The other Binance: what somebody in the US gets, on its own hosts.
+  driver(
+    'binance-us',
     createBinanceMarketConnectorPlugin,
     binanceMarketConnectorManifest,
+    { country: 'US' },
   ),
   driver(
     'bybit',
     createBybitMarketConnectorPlugin,
     bybitMarketConnectorManifest,
+    { refusesUs: true },
+  ),
+  driver(
+    'bitvavo',
+    createBitvavoMarketConnectorPlugin,
+    bitvavoMarketConnectorManifest,
+    { pair: 'BTC-EUR' },
   ),
   driver(
     'coinbase',
@@ -212,26 +370,55 @@ export const LIVE_DRIVERS: Array<LiveDriver> = [
     createBitfinexMarketConnectorPlugin,
     bitfinexMarketConnectorManifest,
   ),
+  driver(
+    'okx-futures',
+    createOkxFuturesMarketConnectorPlugin,
+    okxFuturesMarketConnectorManifest,
+    PERP,
+  ),
+  driver(
+    'binance-futures',
+    FROM_US ? binanceFuturesFromUs : createBinanceFuturesMarketConnectorPlugin,
+    binanceFuturesMarketConnectorManifest,
+    PERP,
+  ),
+  driver(
+    'bybit-futures',
+    createBybitFuturesMarketConnectorPlugin,
+    bybitFuturesMarketConnectorManifest,
+    { ...PERP, refusesUs: true },
+  ),
+  driver(
+    'kucoin-futures',
+    createKucoinFuturesMarketConnectorPlugin,
+    kucoinFuturesMarketConnectorManifest,
+    PERP,
+  ),
+  driver(
+    'kraken-futures',
+    createKrakenFuturesMarketConnectorPlugin,
+    krakenFuturesMarketConnectorManifest,
+    { pair: 'BTC-USD-USD' },
+  ),
+  predictionDriver(
+    'kalshi',
+    createKalshiMarketConnectorPlugin,
+    kalshiMarketConnectorManifest,
+  ),
+  predictionDriver(
+    'polymarket',
+    createPolymarketMarketConnectorPlugin,
+    polymarketMarketConnectorManifest,
+  ),
 ]
 
 /**
- * Optional comma-separated allowlist of connector names; empty means all.
- *
- * This is about WHERE the run happens, not what is worth testing. Some venues
- * refuse whole countries — Binance answers a US address with HTTP 451, ByBit
- * and MEXC are region-gated the same way — and GitHub's hosted runners are
- * US-based. Run the full set there and those rows fail every night for a
- * reason no commit caused, which is how a nightly job becomes noise and then
- * gets muted.
- *
- * So narrowing the nightly is a statement about the runner's address and
- * nothing else. It is also a real coverage gap rather than a fix: nothing
- * watches the excluded venues for contract drift until the job runs somewhere
- * that can reach them.
+ * Optional comma-separated allowlist of connector names; empty means every one
+ * this address can reach.
  *
  * It lives here, beside the drivers, because both live suites iterate them and
- * a filter applied in only one is worse than none — the run looks narrowed
- * while the other file quietly calls every venue anyway.
+ * a filter applied in only one is worse than none: the run looks narrowed while
+ * the other file quietly calls every venue anyway.
  */
 const ONLY = (process.env.PAIRLENS_LIVE_MARKETS ?? '')
   .split(',')
@@ -253,7 +440,7 @@ if (UNKNOWN.length > 0) {
 export const SELECTED_DRIVERS: Array<LiveDriver> =
   ONLY.length > 0
     ? LIVE_DRIVERS.filter((d) => ONLY.includes(d.name))
-    : LIVE_DRIVERS
+    : LIVE_DRIVERS.filter((d) => !(FROM_US && d.refusesUs))
 
 /** Named so a narrowed run can never be read as a full sweep. */
 export const SKIPPED_DRIVER_NAMES: Array<string> = LIVE_DRIVERS.filter(

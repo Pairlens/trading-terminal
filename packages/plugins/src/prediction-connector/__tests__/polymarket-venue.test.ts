@@ -734,3 +734,69 @@ describe('bulk registration costs one write', () => {
     expect(registrations).toBe(2)
   })
 })
+
+describe('a link to one answer, on a device that never saw the question', () => {
+  const KEY = 'NOMINEE-2028-JON-OSSOFF-WIN-YES'
+  const event = fakeEvent({
+    id: '30829',
+    title: 'Nominee 2028',
+    marketId: 'm1',
+    marketTitle: 'Will Jon Ossoff win?',
+    outcomes: [
+      {
+        outcome: 'NOMINEE_2028_JON_OSSOFF_WIN:YES',
+        outcomeId: '7001',
+        label: 'Yes',
+      },
+    ],
+  })
+
+  function ask(
+    eventId: string,
+    fetchEvents: (
+      scope: Record<string, unknown>,
+    ) => Promise<Array<Record<string, unknown>>>,
+  ) {
+    return fetchPredictionEvents(
+      fakeExchange({
+        fetchEvents: (scope) => fetchEvents(scope ?? {}),
+      }),
+      { venue: polymarketPredictionVenue, resolver: resolver() },
+      { eventId },
+    )
+  }
+
+  it('finds the event by the words of the key', async () => {
+    const scopes: Array<Record<string, unknown>> = []
+    const { events } = await ask(KEY, async (scope) => {
+      scopes.push(scope)
+      return [event]
+    })
+    expect(events.map(({ id }) => id)).toEqual(['30829'])
+    // Gamma takes numbers for an event's id and answered the key with a 422.
+    expect(scopes).toEqual([{ query: 'nominee jon', limit: 10 }])
+  })
+
+  it('does not settle for an event without that answer', async () => {
+    const { events } = await ask('NOMINEE-2028-SOMEBODY-ELSE-WIN-YES', () =>
+      Promise.resolve([event]),
+    )
+    expect(events).toEqual([])
+  })
+
+  it('says so when the venue refused every search', async () => {
+    await expect(
+      ask(KEY, () => Promise.reject(new Error('gamma is down'))),
+    ).rejects.toThrow('gamma is down')
+  })
+
+  it("asks for an event's own id as it is", async () => {
+    const scopes: Array<Record<string, unknown>> = []
+    await ask('30829', async (scope) => {
+      scopes.push(scope)
+      return [event]
+    })
+    expect(scopes).toHaveLength(1)
+    expect(scopes[0]).toMatchObject({ eventId: '30829' })
+  })
+})

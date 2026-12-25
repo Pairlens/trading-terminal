@@ -60,8 +60,6 @@ export function usePredictionDeskState({
   })
 
   const event = lookup.event
-  /** The leg the address itself named, when it named one. */
-  const legKey = outcomePin ? eventKey : ''
 
   // Re-pin on every fresh answer: the title, the close time and above all the
   // favourite move, and a marquee chip reading last week's favourite is the
@@ -76,8 +74,9 @@ export function usePredictionDeskState({
   const runners = useMemo(() => (event ? runnersOf(event) : []), [event])
 
   const selected = useMemo(
-    () => resolveSelection(runners, event, selectedKey || legKey),
-    [runners, event, selectedKey, legKey],
+    // The address itself may name the leg. An event's own id names none.
+    () => resolveSelection(runners, event, selectedKey || eventKey),
+    [runners, event, selectedKey, eventKey],
   )
 
   // The leg travels alone into fills, positions and the risk guard, so it gets
