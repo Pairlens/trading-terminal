@@ -1,7 +1,15 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /** An exchange that does not answer is not an account with nothing in it. */
-import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  spyOn,
+} from 'bun:test'
 
 import { loadBalances } from '../account-balances'
 import { nextReadMs } from '@/hooks/use-futures-positions'
@@ -25,6 +33,11 @@ beforeEach(() => {
   warn.mockImplementation(() => {})
 })
 afterEach(clearBalances)
+// Every file shares one process: the next one needs the real ones back.
+afterAll(() => {
+  notice.mockRestore()
+  warn.mockRestore()
+})
 
 describe('loadBalances', () => {
   it('replaces what was there with what the exchange says', async () => {
