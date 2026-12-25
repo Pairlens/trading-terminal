@@ -124,11 +124,10 @@ Wire the market order off the trigger, and both exits off the market order. Save
 exits from one action, at a 2:1 reward-to-risk ratio you can read off the
 canvas.
 
-Two things to know on a spot account. Some exchanges set your coins aside for
-the first exit and refuse the second, so wire the stop loss first. And if the
-exchange takes its fee out of the coins you buy, you end up with slightly less
-than you ordered, and an exit for 100% can be refused. 99% avoids that. The run
-tells you when a step was refused.
+One thing to know on a spot account. Some exchanges set your coins aside for the
+first exit and refuse the second, so wire the stop loss first. The run tells you
+when a step was refused. If the exchange takes its fee out of the coins you
+bought, the exits sell what is left, so 100% works.
 
 ## A worked example: scaling out
 

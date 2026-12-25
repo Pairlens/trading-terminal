@@ -47,6 +47,7 @@ import { PredictionOrderSummary } from './prediction-payout-card'
 import { CHAIN_NAME } from './wallet-selector'
 import type { RefObject } from 'react'
 
+import type { NormalizedBalance } from '@pairlens/market-engine/types'
 import type { BalanceRecord } from '@/stores/balances-store'
 import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
 import { track } from '@/lib/analytics-events'
@@ -94,6 +95,7 @@ import {
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
 
 import { useMarketData } from '@/lib/market-data-provider'
+import { usePairlens } from '@/lib/pairlens-provider'
 import {
   useOptionalCandleData,
   useOptionalTickerData,
@@ -106,7 +108,7 @@ import {
   orderNotionalUsd,
 } from '@/lib/risk/position-size'
 import { usePaneWallet } from '@/lib/layout/pane-context'
-import { isRegionExplicitlySet } from '@/lib/region-settings'
+import { getCountrySetting, isRegionExplicitlySet } from '@/lib/region-settings'
 import { usePersistedState } from '@/hooks/use-persisted-state'
 import { useEquitySessionPhase } from '@/hooks/use-equity-session'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
@@ -447,6 +449,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     availableMarkets,
     refreshWalletBalances,
   } = useMarketData()
+  const { pluginManager } = usePairlens()
   const wallet = usePaneWallet()
   const credentials = useCredentialsStore((s) => s.credentials)
   const loaded = useCredentialsStore((s) => s.loaded)
@@ -1085,7 +1088,25 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                   ...(leverageDirty ? { leverage } : {}),
                 },
               }
-            : {}),
+            : {
+                heldCoins: async () => {
+                  pluginManager.setContext({
+                    market,
+                    country: getCountrySetting(),
+                  })
+                  const rows = (await pluginManager.execute(
+                    'trading:balances',
+                    usesWallet
+                      ? { walletId: account.id, pair: pairKey }
+                      : { action: 'fetch', credentialId: account.id },
+                  )) as Array<NormalizedBalance>
+                  // No rows at all is a venue that did not answer. Rows
+                  // without this coin are an account that has none of it yet.
+                  if (!Array.isArray(rows) || rows.length === 0) return null
+                  const row = rows.find((b) => b.currency === baseAsset)
+                  return row ? Number(row.available) : 0
+                },
+              }),
         })
 
         // Show live toast immediately, feed it progress as steps execute

@@ -45,11 +45,20 @@ const exit = (type: 'take-profit' | 'stop-loss', percent: number): Step => [
   },
 ]
 
-/** Runs the steps one after another at a price of 200. */
+/**
+ * Runs the steps one after another at a price of 200, or at the price the
+ * market has moved to by each step. The last one stays.
+ */
 async function run(
   steps: Array<Step>,
-  ticket: { side?: OrderSide; amount?: string; quote?: boolean } = {},
+  ticket: {
+    side?: OrderSide
+    amount?: string
+    quote?: boolean
+    prices?: Array<number>
+  } = {},
 ): Promise<Array<Sent>> {
+  const prices = [...(ticket.prices ?? [200])]
   const sent: Array<Sent> = []
   const take =
     (type: string): OrderExecutor['placeConditionalOrder'] =>
@@ -98,7 +107,8 @@ async function run(
       placeMarketOrder: take('market') as OrderExecutor['placeMarketOrder'],
       placeLimitOrder: take('limit') as OrderExecutor['placeLimitOrder'],
       placeConditionalOrder: take('conditional'),
-      getCurrentPrice: async () => 200,
+      getCurrentPrice: async () =>
+        prices.length > 1 ? prices.shift()! : prices[0],
     },
   )
   expect(result.status).toBe('completed')
@@ -184,6 +194,18 @@ describe('an exit', () => {
     expect(entry.side).toBe('buy')
     expect([stop.side, stop.at]).toEqual(['sell', 194])
     expect([target.side, target.at]).toEqual(['sell', 210])
+  })
+
+  it('measures from the price the entry went out at, not the start of the run', async () => {
+    // The run starts at 100, and by the time the entry goes out it is 90. A
+    // stop measured from 100 would sit above the market and fire at once.
+    const [, stop, target] = await run(
+      [market(), exit('stop-loss', 2), exit('take-profit', 10)],
+      { prices: [100, 90, 91] },
+    )
+    expect(stop.at).toBeCloseTo(88.2, 6)
+    expect(stop.size).toBeCloseTo(100 / 90, 6)
+    expect(target.at).toBeCloseTo(99, 6)
   })
 
   it('works from the market order when a limit order rests in between', async () => {

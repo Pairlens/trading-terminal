@@ -30,7 +30,22 @@ export type TicketExecutorOptions = {
       }
   /** Set on a perpetual: what the ticket's futures controls say. */
   perp?: { reduceOnly: boolean; leverage?: number }
+  /**
+   * Coins of the pair the account can sell right now, or null when that is not
+   * known. Left out on a perpetual, where an exit closes a position.
+   */
+  heldCoins?: () => Promise<number | null>
+  /** Between two looks at the balance, for a venue that books a buy late. */
+  settleMs?: number
 }
+
+/** More than this short of the size, and it is not a fee or a price move. */
+const FEE_TOLERANCE = 0.95
+const SETTLE_TRIES = 4
+/** A stop loss does not wait longer than this for a balance. */
+const HELD_TIMEOUT_MS = 3_000
+
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 export function createTicketExecutor({
   placeOrder,
@@ -38,6 +53,8 @@ export function createTicketExecutor({
   triggerOrders,
   account,
   perp,
+  heldCoins,
+  settleMs = 500,
 }: TicketExecutorOptions): OrderExecutor {
   const wallet = 'walletId' in account
   // What every order in the run carries. A swap leg also carries the execution
@@ -60,7 +77,44 @@ export function createTicketExecutor({
     return perp.leverage === undefined ? {} : { leverage: perp.leverage }
   }
 
-  return {
+  /**
+   * How much of an exit there is to sell. Most venues take the fee out of the
+   * coins that were bought, so 100 USDT buys a little under 100 USDT of them,
+   * and an exit for all of it is refused for want of that little.
+   */
+  const sellable = async (size: string): Promise<string> => {
+    const wanted = Number(size)
+    for (let tries = 0; heldCoins && tries < SETTLE_TRIES; tries++) {
+      if (tries > 0) await pause(settleMs)
+      const held = await Promise.race([
+        heldCoins().catch(() => null),
+        pause(HELD_TIMEOUT_MS).then(() => null),
+      ])
+      if (held === null || held >= wanted) return size
+      if (held >= wanted * FEE_TOLERANCE) {
+        return (Math.floor(held * 1e8) / 1e8).toFixed(8)
+      }
+    }
+    // Something else holds the coins. The venue's own refusal says so.
+    return size
+  }
+
+  // One exit at a time: each looks at what the one before it left, and they
+  // reach the venue in the order the plan has them, the stop loss first.
+  let exits: Promise<unknown> = Promise.resolve()
+  const placeExit = (
+    order: { side: string; size: string; reduceOnly?: boolean },
+    place: (size: string) => Promise<OrderResult>,
+  ): Promise<OrderResult> => {
+    if (!order.reduceOnly || order.side !== 'sell' || !heldCoins) {
+      return place(order.size)
+    }
+    const sent = exits.then(async () => place(await sellable(order.size)))
+    exits = sent.catch(() => undefined)
+    return sent
+  }
+
+  const executor: OrderExecutor = {
     placeMarketOrder: async (params) => {
       let size = params.size
       if (wallet) {
@@ -175,5 +229,19 @@ export function createTicketExecutor({
       })
     },
     getCurrentPrice: async () => latestPrice() ?? 0,
+  }
+
+  const withExits =
+    <T extends { side: string; size: string; reduceOnly?: boolean }>(
+      place: (params: T) => Promise<OrderResult>,
+    ) =>
+    (params: T) =>
+      placeExit(params, (size) => place({ ...params, size }))
+
+  return {
+    ...executor,
+    placeMarketOrder: withExits(executor.placeMarketOrder),
+    placeLimitOrder: withExits(executor.placeLimitOrder),
+    placeConditionalOrder: withExits(executor.placeConditionalOrder),
   }
 }

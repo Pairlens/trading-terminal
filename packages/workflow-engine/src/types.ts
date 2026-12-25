@@ -157,12 +157,15 @@ export type StepExecutionResult = {
   error?: string
   /**
    * What an order that opens hands to the steps after it: a stop loss at 100%
-   * closes what was sent, not what was typed in the ticket.
+   * closes what was sent, not what was typed in the ticket, and measures from
+   * the price at that moment, which after a wait is not the one the run
+   * started at.
    */
   opened?: {
     side: OrderSide
     size: string
     tgtCcy: 'base_ccy' | 'quote_ccy'
+    price: number
   }
 }
 

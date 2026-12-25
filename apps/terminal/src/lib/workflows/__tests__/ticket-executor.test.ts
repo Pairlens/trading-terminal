@@ -42,6 +42,8 @@ async function run(
     perp?: TicketExecutorOptions['perp']
     account?: TicketExecutorOptions['account']
     triggerOrders?: boolean
+    /** Coins the account has to sell, read after each order. */
+    held?: (orders: Array<Order>) => number | null
   },
 ): Promise<Array<Order>> {
   const template = WORKFLOW_TEMPLATES.find((t) => t.id === templateId)!
@@ -74,6 +76,8 @@ async function run(
       triggerOrders: ticket.triggerOrders ?? true,
       account: ticket.account ?? { credentialId: 'cred' },
       ...(ticket.perp ? { perp: ticket.perp } : {}),
+      ...(ticket.held ? { heldCoins: async () => ticket.held!(orders) } : {}),
+      settleMs: 1,
     }),
   )
   return orders
@@ -186,5 +190,54 @@ describe('ready-made plans from a wallet', () => {
     // The stop is refused on a venue without trigger orders, so this is next.
     expect(target).toMatchObject({ type: 'limit', side: 'sell', price: '210' })
     expect(Number(target['size'])).toBe(0.5)
+  })
+})
+
+describe('an exit after the venue took its fee out of the coins', () => {
+  const ticket = { side: 'buy', amount: '100', quote: true } as const
+  const sold = (orders: Array<Order>) =>
+    orders.filter((o) => o['side'] === 'sell').map((o) => o['size'])
+
+  it('sells what there is, not a little more', async () => {
+    const orders = await run('bracket', { ...ticket, held: () => 0.4995 })
+    expect(sold(orders)).toEqual(['0.49950000', '0.49950000'])
+  })
+
+  it('leaves the last part of a staged exit with what the others left', async () => {
+    const orders = await run('scale-out', {
+      ...ticket,
+      // A venue that sets coins aside for each resting exit.
+      held: (sent) =>
+        0.4995 - sold(sent).reduce((sum, size) => sum + Number(size), 0),
+    })
+    const total = sold(orders).reduce((sum, size) => sum + Number(size), 0)
+    expect(total).toBeCloseTo(0.4995, 6)
+  })
+
+  it('waits for a buy that is booked a moment later', async () => {
+    let looks = 0
+    const orders = await run('bracket', {
+      ...ticket,
+      held: () => (++looks < 3 ? 0 : 0.4995),
+    })
+    expect(sold(orders)[0]).toBe('0.49950000')
+  })
+
+  it('sends the full size when the balance is unknown, or is no fee', async () => {
+    const full = ['0.50000000', '0.50000000']
+    expect(sold(await run('bracket', { ...ticket, held: () => null }))).toEqual(
+      full,
+    )
+    expect(sold(await run('bracket', { ...ticket, held: () => 0.2 }))).toEqual(
+      full,
+    )
+    expect(sold(await run('bracket', { ...ticket, held: () => 9 }))).toEqual(
+      full,
+    )
+  })
+
+  it('still sends the stop loss first', async () => {
+    const orders = await run('bracket', { ...ticket, held: () => 0.4995 })
+    expect(orders.map((o) => trigger(o)?.[0])).toEqual([undefined, 'sl', 'tp'])
   })
 })

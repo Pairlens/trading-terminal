@@ -135,10 +135,14 @@ function openedBy(
   side: OrderSide,
   size: string,
   tgtCcy: 'base_ccy' | 'quote_ccy',
+  currentPrice: number,
 ): StepExecutionResult['opened'] {
+  // A connector answers with an order id and no fill, so the live price when
+  // the order went out is the nearest thing to what it paid.
+  const price = result.fillPrice ?? currentPrice
   return result.fillSize === undefined
-    ? { side, size, tgtCcy }
-    : { side, size: result.fillSize, tgtCcy: 'base_ccy' }
+    ? { side, size, tgtCcy, price }
+    : { side, size: result.fillSize, tgtCcy: 'base_ccy', price }
 }
 
 // ── Market Order ─────────────────────────────────────────────────────
@@ -234,7 +238,11 @@ const marketOrderStep: WorkflowStepTypeDefinition = {
       fillPrice: result.fillPrice,
       fillSize: result.fillSize,
       error: result.error,
-      ...(closing ? {} : { opened: openedBy(result, side, size, finalTgtCcy) }),
+      ...(closing
+        ? {}
+        : {
+            opened: openedBy(result, side, size, finalTgtCcy, currentPrice),
+          }),
     }
   },
 }
@@ -365,7 +373,7 @@ const limitOrderStep: WorkflowStepTypeDefinition = {
       error: result.error,
       ...(closing || result.fillSize === undefined
         ? {}
-        : { opened: openedBy(result, side, size, 'base_ccy') }),
+        : { opened: openedBy(result, side, size, 'base_ccy', price) }),
     }
   },
 }

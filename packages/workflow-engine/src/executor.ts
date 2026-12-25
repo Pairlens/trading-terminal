@@ -369,7 +369,8 @@ function propagateState(parent: StepState, child: StepState): void {
   child.effectiveSize =
     opened?.size ?? parentResult.fillSize ?? parent.effectiveSize
   child.tgtCcy = opened?.tgtCcy ?? parent.tgtCcy
-  child.entryPrice = parentResult.fillPrice ?? parent.entryPrice
+  child.entryPrice =
+    opened?.price || parentResult.fillPrice || parent.entryPrice
   child.openedSide = opened?.side ?? parent.openedSide
 }
 
