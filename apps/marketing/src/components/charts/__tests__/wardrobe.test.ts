@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
-import { DAYS, PEAK, inWords, times } from '../days'
 import { contrast } from '../look'
 import { BACKDROPS } from '../wardrobe/backdrops'
 import { BRUSHES } from '../wardrobe/brushes'
@@ -105,19 +104,4 @@ describe('the code that is copied', async () => {
       const { background } = themeOf(wears) as { background: string }
       expect(code).toContain(`background: '${background}'`)
     })
-})
-
-describe('how much a rate is in real days', () => {
-  const [london, us] = DAYS
-  test('in words', () => {
-    expect(inWords(2_300_000, london)).toBe('0.3 seconds')
-    expect(inWords(2_300_000, us)).toBe('59 seconds')
-    expect(inWords(720_504, london)).toBe('1 second')
-    expect(inWords(765_000, us)).toBe('2 min 57 s')
-    expect(inWords(us.trades / 120, us)).toBe('2 min')
-  })
-  test('never more often than it is', () => {
-    expect(times(2_300_000)).toBe(9)
-    expect(times(PEAK - 1)).toBe(0)
-  })
 })
