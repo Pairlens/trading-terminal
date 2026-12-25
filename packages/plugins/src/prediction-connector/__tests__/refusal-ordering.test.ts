@@ -243,9 +243,9 @@ describe('slot provisioning fails closed', () => {
     // slot that exists, resolves, and cannot sign.
     const plugin = polymarket()
     await plugin.initialize?.({ credentialId: 'c1' })
-    expect(
-      await plugin.execute(params('polymarket', 'DE', 'trading:balances')),
-    ).toEqual([])
+    await expect(
+      plugin.execute(params('polymarket', 'DE', 'trading:balances')),
+    ).rejects.toThrow('not connected')
   })
 })
 

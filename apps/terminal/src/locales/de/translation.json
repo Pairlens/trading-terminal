@@ -1391,6 +1391,8 @@
     "ordersLockedRiskLimit": "Orders sind wegen einer Risikolimit-Überschreitung gesperrt. Entsperre sie unter Einstellungen > Risikomanagement.",
     "buyOrdersLockedRiskLimit": "Käufe sind wegen einer Risikolimit-Überschreitung gesperrt. Entsperre sie unter Einstellungen > Risikomanagement.",
     "positionSizeExceeded": "Order durch Risikolimit blockiert: Die Position entspricht {{ratioPct}}% deines Portfolios, über deinem Maximum von {{maxPositionSize}}%. Passe das unter Einstellungen > Risikomanagement an.",
+    "accountUnread": "Dein {{venue}}-Konto konnte nicht gelesen werden",
+    "accountUnreadBody": "Orders und Guthaben dort können fehlen oder veraltet sein. Prüfe sie direkt bei der Börse, bevor du handelst.",
     "sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "startFromTemplate": "Mit einer Vorlage beginnen",
     "chips": {

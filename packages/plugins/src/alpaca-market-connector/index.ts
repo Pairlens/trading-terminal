@@ -295,7 +295,7 @@ export function createAlpacaMarketConnectorPlugin(
 
     if (capability === 'trading:balances') {
       const slot = getSlot(params)
-      if (!slot) return []
+      if (!slot) throw missingCredentialsError()
       return fetchAlpacaBalances(slot.credentials, slot.mode)
     }
 

@@ -1391,6 +1391,8 @@
     "ordersLockedRiskLimit": "Lệnh bị khóa do vi phạm giới hạn rủi ro. Mở khóa tại Cài đặt > Quản lý rủi ro.",
     "buyOrdersLockedRiskLimit": "Lệnh mua bị khóa do vi phạm giới hạn rủi ro. Mở khóa tại Cài đặt > Quản lý rủi ro.",
     "positionSizeExceeded": "Lệnh bị chặn do giới hạn rủi ro: vị thế chiếm {{ratioPct}}% danh mục, vượt mức tối đa {{maxPositionSize}}% của bạn. Điều chỉnh tại Cài đặt > Quản lý rủi ro.",
+    "accountUnread": "Không đọc được tài khoản {{venue}} của bạn",
+    "accountUnreadBody": "Lệnh và số dư ở đó có thể bị thiếu hoặc đã cũ. Hãy kiểm tra trực tiếp trên sàn trước khi giao dịch.",
     "sessionExpired": "Phiên đăng nhập của bạn đã hết hạn. Vui lòng đăng nhập lại.",
     "startFromTemplate": "Bắt đầu từ mẫu",
     "chips": {

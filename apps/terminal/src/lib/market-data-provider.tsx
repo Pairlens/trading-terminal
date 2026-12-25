@@ -44,6 +44,7 @@ import type {
 } from '@pairlens/plugin-system/types'
 import type { TradeEventProps, TradeFailReason } from '@/lib/analytics-events'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
+import { loadBalances, tellAccountUnread } from '@/lib/account-balances'
 import { getOrderEvents, upsertOrderEvent } from '@/stores/order-events-store'
 import {
   clearBalancesForCredential,
@@ -342,6 +343,15 @@ function readManifestTimeframes(value: unknown): Array<Timeframe> {
   if (!Array.isArray(value)) return DEFAULT_TIMEFRAMES
   const valid = value.filter(isTimeframe)
   return valid.length > 0 ? valid : DEFAULT_TIMEFRAMES
+}
+
+/** The venue as the user knows it, or its id for one no plugin serves. */
+function venueNameOf(plugins: Array<PluginInstance>, market: string): string {
+  for (const plugin of plugins) {
+    const info = getConnectorAdapterInfo(plugin)
+    if (info?.marketId === market) return info.displayName
+  }
+  return market
 }
 
 /** Exported for the manifest-walking test; not part of the provider's API. */
@@ -922,12 +932,21 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 recordOrderEvent(order, venueMarket, cred.mode)
               }
             })
-            .catch((err) =>
+            .catch((err) => {
               console.warn(
                 `[market-data] Order history backfill failed for ${venueMarket}:`,
                 err,
-              ),
-            )
+              )
+              // Resting orders the user cannot see are worse than a notice.
+              // Not for the futures side of a spot key, which most people
+              // never opened: there the positions panel names the account.
+              if (venueMarket === cred.market) {
+                tellAccountUnread(
+                  venueMarket,
+                  venueNameOf(pluginManager.getActivePlugins(), venueMarket),
+                )
+              }
+            })
 
           // REST backfill — fetch account balances
           fetchBalancesForCredential(venueMarket, cred.id, balanceScope)
@@ -1005,34 +1024,15 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   const refreshWalletBalances = useCallback(
     (market: string, walletId: string, pair?: string) => {
       pluginManager.setContext({ market, country: getCountrySetting() })
-      pluginManager
-        .execute('trading:balances', {
-          walletId,
-          ...(pair ? { pair } : {}),
-        })
-        .then((result) => {
-          const records = result as Array<NormalizedBalance>
-          if (!Array.isArray(records)) return
-          const credentialKey = dexBalanceCredentialKey(walletId, market)
-          clearBalancesForCredential(credentialKey)
-          for (const b of records) {
-            upsertBalance({
-              currency: b.currency,
-              available: b.available,
-              frozen: b.frozen,
-              total: b.total,
-              market,
-              credentialId: credentialKey,
-              updatedAt: Date.now(),
-            })
-          }
-        })
-        .catch((err) =>
-          console.warn(
-            `[market-data] DEX balance fetch failed for ${market}:`,
-            err,
-          ),
-        )
+      void loadBalances({
+        read: () =>
+          pluginManager.execute('trading:balances', {
+            walletId,
+            ...(pair ? { pair } : {}),
+          }),
+        scope: dexBalanceCredentialKey(walletId, market),
+        market,
+      })
     },
     [pluginManager],
   )
@@ -1923,32 +1923,20 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
      * spot balances held under the same key.
      */
     (market: string, credentialId: string, scope?: string) => {
-      const balanceScope = scope ?? credentialId
       pluginManager.setContext({ market, country: getCountrySetting() })
-      pluginManager
-        .execute('trading:balances', { action: 'fetch', credentialId })
-        .then((result) => {
-          const records = result as Array<NormalizedBalance>
-          if (!Array.isArray(records)) return
-          clearBalancesForCredential(balanceScope)
-          for (const b of records) {
-            upsertBalance({
-              currency: b.currency,
-              available: b.available,
-              frozen: b.frozen,
-              total: b.total,
-              market,
-              credentialId: balanceScope,
-              updatedAt: Date.now(),
-            })
-          }
-        })
-        .catch((err) =>
-          console.warn(
-            `[market-data] Balance fetch failed for ${market}:`,
-            err,
-          ),
-        )
+      void loadBalances({
+        read: () =>
+          pluginManager.execute('trading:balances', {
+            action: 'fetch',
+            credentialId,
+          }),
+        scope: scope ?? credentialId,
+        market,
+        // A scope of its own means the futures side of a spot key.
+        ...((scope ?? credentialId) === credentialId && {
+          venue: venueNameOf(pluginManager.getActivePlugins(), market),
+        }),
+      })
     },
     [pluginManager],
   )

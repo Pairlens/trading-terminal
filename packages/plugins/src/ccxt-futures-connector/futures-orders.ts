@@ -379,7 +379,8 @@ export class CcxtFuturesTradingRuntime {
    * Resting orders, including the trigger-order id space where the venue keeps
    * one behind a flag. Deduped by order id rather than trusted: a venue that
    * ignores the flag answers with the regular book again, and two copies of one
-   * order is indistinguishable from two real orders.
+   * order is indistinguishable from two real orders. Throws when the venue does
+   * not answer: "nothing resting" is a different thing to tell somebody.
    */
   async fetchOpenOrders(
     slot: CexSlot<CexCredentials>,
@@ -415,8 +416,7 @@ export class CcxtFuturesTradingRuntime {
       }
       return out
     } catch (error) {
-      this.warn('open-orders', error, slot)
-      return []
+      throw this.warn('open-orders', error, slot)
     }
   }
 
@@ -452,6 +452,7 @@ export class CcxtFuturesTradingRuntime {
     }
   }
 
+  /** Throws when the venue does not answer: no money is a different answer. */
   async fetchBalances(
     slot: CexSlot<CexCredentials>,
   ): Promise<Array<NormalizedBalance>> {
@@ -461,15 +462,14 @@ export class CcxtFuturesTradingRuntime {
       const raw = await exchange.fetchBalance()
       return normalizeCcxtBalances(raw)
     } catch (error) {
-      this.warn('balances', error, slot)
-      return []
+      throw this.warn('balances', error, slot)
     }
   }
 
   /**
-   * Open positions. An empty array on failure, like the other read hooks — the
-   * positions pane refetches on a timer, and a thrown error there would take
-   * every other connected account's rows down with it.
+   * Open positions. A failure is thrown, because an empty list means "you hold
+   * nothing": the pane reads each account on its own and says which one did
+   * not answer.
    */
   async fetchPositions(
     slot: CexSlot<CexCredentials>,
@@ -480,8 +480,7 @@ export class CcxtFuturesTradingRuntime {
       const rows = await exchange.fetchPositions()
       return normalizeCcxtPositions(rows)
     } catch (error) {
-      this.warn('positions', error, slot)
-      return []
+      throw this.warn('positions', error, slot)
     }
   }
 
@@ -642,7 +641,7 @@ export class CcxtFuturesTradingRuntime {
     scope: string,
     error: unknown,
     slot: CexSlot<CexCredentials>,
-  ): void {
+  ): Error {
     const message = this.describe(
       redactSecrets(
         error instanceof Error ? error.message : String(error),
@@ -650,7 +649,9 @@ export class CcxtFuturesTradingRuntime {
       ),
       slot,
     )
-    this.opts.onError?.(scope, new Error(message))
+    const reported = new Error(message)
+    this.opts.onError?.(scope, reported)
+    return reported
   }
 
   /** Venue's chance to turn an unactionable rejection into an actionable one. */
