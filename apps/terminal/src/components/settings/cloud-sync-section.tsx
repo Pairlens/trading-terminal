@@ -39,7 +39,9 @@ import {
 import { useCloudSyncPreferences, useSyncStatus } from '@/hooks/use-cloud-sync'
 import { useOptimisticSession } from '@/lib/session'
 import { track } from '@/lib/analytics-events'
+import { acceptMandatoryUpdate, updateButtonKey } from '@/lib/update-prompt'
 import { useSettingsDialogStore } from '@/stores/settings-dialog-store'
+import { useUpdateRequired } from '@/stores/update-store'
 
 /**
  * Cloud sync: what this device is willing to put in the account.
@@ -65,6 +67,7 @@ export function CloudSyncSection() {
   const { t } = useTranslation()
   const { session } = useOptimisticSession()
   const preferences = useCloudSyncPreferences()
+  const outdated = useUpdateRequired()
   const navigate = useNavigate()
 
   const signIn = () => {
@@ -110,8 +113,15 @@ export function CloudSyncSection() {
       />
       <SettingsRows>
         <SettingsRow
-          title={<SyncStatusLine paused={!master} />}
+          title={<SyncStatusLine paused={!master} outdated={outdated} />}
           labelFor="cloud-sync"
+          below={
+            outdated ? (
+              <Button className="mt-2.5" onClick={acceptMandatoryUpdate}>
+                {t(updateButtonKey)}
+              </Button>
+            ) : null
+          }
         >
           <Switch
             id="cloud-sync"
@@ -190,33 +200,42 @@ export function CloudSyncSection() {
 /**
  * What the transport is doing right now. Paused wins over the last status:
  * "Synced" under a switch the user just turned off would read as a promise
- * that it is still keeping up.
+ * that it is still keeping up. An account that refuses this version comes
+ * next: nothing syncs until the update, whatever the last request said.
  */
-function SyncStatusLine({ paused }: { paused: boolean }) {
+function SyncStatusLine({
+  paused,
+  outdated,
+}: {
+  paused: boolean
+  outdated: boolean
+}) {
   const { t } = useTranslation()
   const status = useSyncStatus()
   const [Icon, text] = paused
     ? [CloudOff, t('settings.cloudSync.pausedNotice')]
-    : status === 'error'
-      ? [TriangleAlert, t('settings.cloudSync.status.error')]
-      : status === 'syncing'
-        ? [RefreshCw, t('settings.cloudSync.status.syncing')]
-        : status === 'synced'
-          ? [CircleCheck, t('settings.cloudSync.status.synced')]
-          : [Cloud, t('settings.cloudSync.status.idle')]
+    : outdated
+      ? [CloudOff, t('updater.syncPaused')]
+      : status === 'error'
+        ? [TriangleAlert, t('settings.cloudSync.status.error')]
+        : status === 'syncing'
+          ? [RefreshCw, t('settings.cloudSync.status.syncing')]
+          : status === 'synced'
+            ? [CircleCheck, t('settings.cloudSync.status.synced')]
+            : [Cloud, t('settings.cloudSync.status.idle')]
 
   return (
     <span
       className={cn(
         'flex items-center gap-2.5',
-        !paused && status === 'error' && 'text-caution',
+        !paused && (outdated || status === 'error') && 'text-caution',
       )}
     >
       <Icon
         aria-hidden
         className={cn(
           'size-[18px] shrink-0',
-          !paused && status === 'syncing' && 'animate-spin',
+          !paused && !outdated && status === 'syncing' && 'animate-spin',
         )}
       />
       {text}

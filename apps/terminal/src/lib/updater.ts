@@ -10,10 +10,12 @@
  *
  *   - the leader window checks shortly after launch and every few hours
  *     (multi-window sessions must not double-toast or race two installs)
- *   - an update surfaces as a persistent toast with a "Restart & update"
+ *   - an update surfaces as a persistent message with a "Restart & update"
  *     action; installing shows download progress, then relaunches
  *   - `checkForUpdates({ manual: true })` backs the macOS menu entry and
  *     gives explicit "you're up to date" feedback
+ *
+ * What is said, how often, and what a mandatory update is: update-prompt.ts.
  *
  * Browser builds: every export is a no-op (`isStandalone` guard).
  */
@@ -23,19 +25,23 @@ import type { Update } from '@tauri-apps/plugin-updater'
 import { toast } from '@/lib/messages'
 import i18n from '@/lib/i18n'
 import { isStandalone } from '@/lib/platform'
+import {
+  UPDATE_COLOR,
+  UPDATE_MESSAGE,
+  recommendUpdate,
+  sayCheckFailed,
+  sayUpToDate,
+  sayUpdateFailed,
+  sayUpdateNotReady,
+} from '@/lib/update-prompt'
 import { whenWindowVisible } from '@/lib/window-visibility'
 import { onWindowLeader } from '@/lib/window-leader'
+import { setUpdateRun, useUpdateStore } from '@/stores/update-store'
 
 const FIRST_CHECK_DELAY_MS = 15_000
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000
 
-/** Single toast slot — periodic re-checks update it instead of stacking. */
-const TOAST_ID = 'app-update'
-/** The home page's blue: an update is about the app, not about one of its pages. */
-const UPDATE_COLOR = 'var(--section-pairs)'
-
-const t = (key: string, fallback: string): string =>
-  i18n.t(key, { defaultValue: fallback })
+const t = (key: string): string => i18n.t(`updater.${key}`)
 
 let initialized = false
 let installing = false
@@ -59,6 +65,11 @@ export function initUpdater(): void {
   })
 }
 
+async function findUpdate(): Promise<Update | null> {
+  const { check } = await import('@tauri-apps/plugin-updater')
+  return check()
+}
+
 /**
  * Check the release manifest. With `manual: true` (menu action) the result is
  * always surfaced — including "up to date" and failures; background checks
@@ -69,51 +80,45 @@ export async function checkForUpdates(
 ): Promise<void> {
   if (!isStandalone || installing) return
   try {
-    const { check } = await import('@tauri-apps/plugin-updater')
-    const update = await check()
+    const update = await findUpdate()
     if (installing) return
     if (!update) {
-      if (opts.manual) {
-        toast.success(t('updater.upToDate', "You're on the latest version."), {
-          id: TOAST_ID,
-        })
-      }
+      if (!opts.manual) return
+      // "You're on the latest version" is no answer while the account asks
+      // for a newer one.
+      if (useUpdateStore.getState().required) sayUpdateNotReady()
+      else sayUpToDate()
       return
     }
-    promptInstall(update)
+    // In background mode the window can be hidden for weeks. A "Restart &
+    // update" message in a window nobody can see is an update that never gets
+    // applied — hold it until the window is back on screen.
+    whenWindowVisible(() => {
+      if (installing) return
+      recommendUpdate({
+        version: update.version,
+        accept: () => void install(update),
+        asked: opts.manual,
+      })
+    })
   } catch (err) {
     console.warn('[updater] check failed:', err)
-    if (opts.manual) {
-      toast.error(t('updater.checkFailed', 'Could not check for updates.'), {
-        id: TOAST_ID,
-        description: String(err),
-      })
-    }
+    if (opts.manual) sayCheckFailed(err)
   }
 }
 
-function promptInstall(update: Update): void {
-  // In background mode the window can be hidden for weeks. A "Restart &
-  // update" toast rendered into a window nobody can see is an update that
-  // never gets applied — hold it until the window is back on screen.
-  whenWindowVisible(() => showUpdatePrompt(update))
-}
-
-function showUpdatePrompt(update: Update): void {
-  if (installing) return
-  toast(t('updater.available', 'Update available'), {
-    id: TOAST_ID,
-    icon: Download,
-    color: UPDATE_COLOR,
-    description: `${t('updater.availableDesc', 'Pairlens')} ${update.version}`,
-    duration: Infinity,
-    action: {
-      label: t('updater.installNow', 'Restart & update'),
-      onClick: () => {
-        void install(update)
-      },
-    },
-  })
+/** For a button that already said "Restart & update". */
+export async function installNewest(): Promise<void> {
+  if (!isStandalone || installing) return
+  setUpdateRun({ step: 'checking' })
+  try {
+    const update = await findUpdate()
+    if (update) await install(update)
+    else sayUpdateNotReady()
+  } catch (err) {
+    console.error('[updater] check failed:', err)
+    sayUpdateFailed(err)
+  }
 }
 
 async function install(update: Update): Promise<void> {
@@ -121,8 +126,9 @@ async function install(update: Update): Promise<void> {
   installing = true
 
   const showProgress = (percent: number | null) => {
-    toast.loading(t('updater.downloading', 'Downloading update…'), {
-      id: TOAST_ID,
+    setUpdateRun({ step: 'downloading', percent })
+    toast.loading(t('downloading'), {
+      id: UPDATE_MESSAGE,
       icon: Download,
       color: UPDATE_COLOR,
       // The message itself fills up.
@@ -154,8 +160,9 @@ async function install(update: Update): Promise<void> {
           break
         }
         case 'Finished':
-          toast.loading(t('updater.installing', 'Installing…'), {
-            id: TOAST_ID,
+          setUpdateRun({ step: 'installing' })
+          toast.loading(t('installing'), {
+            id: UPDATE_MESSAGE,
             color: UPDATE_COLOR,
             description: undefined,
             duration: Infinity,
@@ -166,16 +173,12 @@ async function install(update: Update): Promise<void> {
 
     // On Windows the installer exits the app itself; on macOS/Linux the new
     // bundle is staged and takes effect on relaunch.
-    toast.success(t('updater.restarting', 'Restarting…'), { id: TOAST_ID })
+    toast.success(t('restarting'), { id: UPDATE_MESSAGE })
     const { relaunch } = await import('@tauri-apps/plugin-process')
     await relaunch()
   } catch (err) {
     installing = false
     console.error('[updater] install failed:', err)
-    toast.error(t('updater.installFailed', 'Update failed'), {
-      id: TOAST_ID,
-      description: String(err),
-      duration: 10_000,
-    })
+    sayUpdateFailed(err)
   }
 }

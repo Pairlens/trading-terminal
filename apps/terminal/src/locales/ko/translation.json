@@ -5098,7 +5098,16 @@
     "installing": "설치 중…",
     "refreshNow": "새로고침",
     "restarting": "재시작 중…",
-    "upToDate": "최신 버전을 사용 중입니다."
+    "upToDate": "최신 버전을 사용 중입니다.",
+    "requiredTitle": "계정을 계속 사용하려면 업데이트하세요",
+    "requiredDesc": "업데이트할 때까지 로그인, 동기화, 공유가 일시 중지됩니다. 차트, 거래소, 주문은 그대로 작동합니다.",
+    "signInTitle": "로그인하려면 업데이트하세요",
+    "signInDesc": "이 버전의 Pairlens는 너무 오래되어 계정을 사용할 수 없습니다. 차트, 거래소, 주문은 계정 없이도 작동합니다.",
+    "notReadyTitle": "새 버전이 아직 나오지 않았습니다",
+    "tryAgain": "몇 분 후에 다시 시도하세요.",
+    "tryAgainOrDownload": "몇 분 후에 다시 시도하거나 웹사이트에서 다운로드하세요.",
+    "download": "다운로드",
+    "syncPaused": "Pairlens를 업데이트할 때까지 일시 중지됩니다."
   },
   "time": {
     "justNow": "방금 전",

@@ -32,6 +32,7 @@ import {
 import { emitHydrate, onWrite } from './sync-channel'
 import type { SyncDomainId } from './sync-domains'
 import { handleUnauthorized } from '@/lib/api'
+import { appServerFetch } from '@/lib/app-server-fetch'
 import { APP_SERVER_CREDENTIALS } from '@/lib/auth-client'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
 import { stripSecretConfig } from '@/lib/plugins/plugin-secret-fields'
@@ -878,7 +879,7 @@ export class SyncCoordinator {
     if (token) {
       headers['Authorization'] = `Bearer ${token}`
     }
-    const response = await fetch(`${this.appServerUrl}${path}`, {
+    const response = await appServerFetch(`${this.appServerUrl}${path}`, {
       ...init,
       headers,
       credentials: APP_SERVER_CREDENTIALS,

@@ -35,6 +35,7 @@ import {
 } from '@/lib/assistant-core/placement'
 import { toggleAssistantFrom } from '@/stores/assistant-store'
 import { SectionTour } from '@/components/onboarding/section-tour'
+import { MandatoryUpdateHost } from '@/components/updates/mandatory-update-host'
 import { TradingGateHost } from '@/components/trading-gate/trading-gate'
 import { FirstRunCard } from '@/components/first-run/first-run-card'
 import { usePersistedState } from '@/hooks/use-persisted-state'
@@ -297,6 +298,7 @@ function TerminalLayout() {
       <PairlensProvider>
         <Messages place={viewport === 'mobile' ? 'top' : 'corner'} />
         <MessageNews />
+        <MandatoryUpdateHost />
         <MarketDataProvider>
           <ThemePluginBridge>
             <WatchlistsProvider>

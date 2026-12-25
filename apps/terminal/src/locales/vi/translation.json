@@ -5098,7 +5098,16 @@
     "installing": "Đang cài đặt…",
     "refreshNow": "Tải lại",
     "restarting": "Đang khởi động lại…",
-    "upToDate": "Bạn đang dùng phiên bản mới nhất."
+    "upToDate": "Bạn đang dùng phiên bản mới nhất.",
+    "requiredTitle": "Cập nhật để tiếp tục dùng tài khoản",
+    "requiredDesc": "Đăng nhập, đồng bộ và chia sẻ tạm dừng cho đến khi bạn cập nhật. Biểu đồ, sàn giao dịch và lệnh vẫn hoạt động.",
+    "signInTitle": "Cập nhật để đăng nhập",
+    "signInDesc": "Phiên bản Pairlens này quá cũ để dùng tài khoản. Biểu đồ, sàn giao dịch và lệnh vẫn hoạt động mà không cần tài khoản.",
+    "notReadyTitle": "Phiên bản mới chưa có",
+    "tryAgain": "Hãy thử lại sau vài phút.",
+    "tryAgainOrDownload": "Hãy thử lại sau vài phút hoặc tải về từ trang web của chúng tôi.",
+    "download": "Tải về",
+    "syncPaused": "Đã tạm dừng cho đến khi bạn cập nhật Pairlens."
   },
   "time": {
     "justNow": "vừa xong",

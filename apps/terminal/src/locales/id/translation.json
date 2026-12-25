@@ -5098,7 +5098,16 @@
     "installing": "Memasang…",
     "refreshNow": "Muat ulang",
     "restarting": "Memulai ulang…",
-    "upToDate": "Anda menggunakan versi terbaru."
+    "upToDate": "Anda menggunakan versi terbaru.",
+    "requiredTitle": "Perbarui untuk terus memakai akunmu",
+    "requiredDesc": "Sampai saat itu, masuk, sinkronisasi, dan berbagi dijeda. Grafik, bursa, dan order tetap berjalan.",
+    "signInTitle": "Perbarui untuk masuk",
+    "signInDesc": "Versi Pairlens ini terlalu lama untuk memakai akun. Grafik, bursa, dan order tetap berjalan tanpa akun.",
+    "notReadyTitle": "Versi baru belum tersedia",
+    "tryAgain": "Coba lagi dalam beberapa menit.",
+    "tryAgainOrDownload": "Coba lagi dalam beberapa menit, atau unduh dari situs kami.",
+    "download": "Unduh",
+    "syncPaused": "Dijeda sampai kamu memperbarui Pairlens."
   },
   "time": {
     "justNow": "baru saja",

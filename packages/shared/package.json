@@ -43,6 +43,7 @@
     "./account-types": "./src/account-types.ts",
     "./localized-text": "./src/localized-text.ts",
     "./legal-acknowledgments": "./src/legal-acknowledgments.ts",
-    "./ai-models": "./src/ai-models.ts"
+    "./ai-models": "./src/ai-models.ts",
+    "./client-version": "./src/client-version.ts"
   }
 }

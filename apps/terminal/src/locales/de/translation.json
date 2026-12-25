@@ -5098,7 +5098,16 @@
     "installing": "Wird installiert…",
     "refreshNow": "Aktualisieren",
     "restarting": "Wird neu gestartet…",
-    "upToDate": "Du hast die neueste Version."
+    "upToDate": "Du hast die neueste Version.",
+    "requiredTitle": "Aktualisiere, um dein Konto weiter zu nutzen",
+    "requiredDesc": "Bis dahin pausieren Anmeldung, Synchronisierung und Teilen. Charts, Börsen und Orders laufen weiter.",
+    "signInTitle": "Zum Anmelden aktualisieren",
+    "signInDesc": "Diese Version von Pairlens ist zu alt, um ein Konto zu nutzen. Charts, Börsen und Orders funktionieren auch ohne.",
+    "notReadyTitle": "Die neue Version ist noch nicht verfügbar",
+    "tryAgain": "Versuche es in ein paar Minuten noch einmal.",
+    "tryAgainOrDownload": "Versuche es in ein paar Minuten noch einmal oder lade sie von unserer Website.",
+    "download": "Herunterladen",
+    "syncPaused": "Pausiert, bis du Pairlens aktualisierst."
   },
   "time": {
     "justNow": "gerade eben",

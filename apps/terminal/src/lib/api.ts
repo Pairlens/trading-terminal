@@ -22,6 +22,7 @@ import type {
   NewListingsResponse,
   TickerOverviewResponse,
 } from '@pairlens/shared/instrument-types'
+import { appServerFetch } from '@/lib/app-server-fetch'
 import {
   APP_SERVER_CREDENTIALS,
   authClient,
@@ -154,7 +155,7 @@ export async function authFetch(
     headers.set('Authorization', `Bearer ${token}`)
   }
 
-  const response = await fetch(input, {
+  const response = await appServerFetch(input, {
     ...init,
     credentials: APP_SERVER_CREDENTIALS,
     headers,

@@ -5098,7 +5098,16 @@
     "installing": "Kuruluyor…",
     "refreshNow": "Yenile",
     "restarting": "Yeniden başlatılıyor…",
-    "upToDate": "En son sürümdesin."
+    "upToDate": "En son sürümdesin.",
+    "requiredTitle": "Hesabını kullanmaya devam etmek için güncelle",
+    "requiredDesc": "O zamana kadar giriş, eşitleme ve paylaşım duraklatıldı. Grafikler, borsalar ve emirler çalışmaya devam ediyor.",
+    "signInTitle": "Giriş yapmak için güncelle",
+    "signInDesc": "Pairlens’in bu sürümü hesap kullanmak için fazla eski. Grafikler, borsalar ve emirler hesapsız da çalışır.",
+    "notReadyTitle": "Yeni sürüm henüz çıkmadı",
+    "tryAgain": "Birkaç dakika sonra tekrar dene.",
+    "tryAgainOrDownload": "Birkaç dakika sonra tekrar dene ya da sitemizden indir.",
+    "download": "İndir",
+    "syncPaused": "Pairlens’i güncelleyene kadar duraklatıldı."
   },
   "time": {
     "justNow": "az önce",

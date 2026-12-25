@@ -5098,7 +5098,16 @@
     "installing": "インストール中…",
     "refreshNow": "更新",
     "restarting": "再起動中…",
-    "upToDate": "最新バージョンを利用中です。"
+    "upToDate": "最新バージョンを利用中です。",
+    "requiredTitle": "アカウントを使い続けるにはアップデートが必要です",
+    "requiredDesc": "アップデートするまで、サインイン、同期、共有は一時停止します。チャート、取引所、注文はそのまま使えます。",
+    "signInTitle": "サインインするにはアップデート",
+    "signInDesc": "このバージョンの Pairlens は古いため、アカウントを使えません。チャート、取引所、注文はアカウントなしでも使えます。",
+    "notReadyTitle": "新しいバージョンはまだ公開されていません",
+    "tryAgain": "数分後にもう一度お試しください。",
+    "tryAgainOrDownload": "数分後にもう一度試すか、公式サイトからダウンロードしてください。",
+    "download": "ダウンロード",
+    "syncPaused": "Pairlens をアップデートするまで一時停止中です。"
   },
   "time": {
     "justNow": "たった今",
