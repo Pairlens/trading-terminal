@@ -128,34 +128,36 @@ export function OrderReceipt({
     return createTear(node, fromRight, next)
   }
 
-  const tearOff = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const keyboard = event.detail === 0
-    const next = () => onNew(keyboard ? 'keyboard' : 'pointer')
-    const tear = begin(keyboard ? null : event.clientX, next)
+  /** From the keyboard there is no x. */
+  const tearOff = (clientX: number | null) => {
+    const next = () => onNew(clientX === null ? 'keyboard' : 'pointer')
+    const tear = begin(clientX, next)
     if (tear) tear.go()
     else if (!tearing.current) next()
   }
 
-  // While it is still being printed, the paper stands still under a press.
-  // Otherwise a button has moved on by the time you let go of it, and the
-  // browser makes no click of a press that ends somewhere else.
-  const holdPrint = () => {
-    const printing = paper.current?.getAnimations() ?? []
-    if (printing.length === 0) return
-    printing.forEach((animation) => animation.pause())
-    const resume = () => {
-      window.removeEventListener('pointerup', resume)
-      window.removeEventListener('pointercancel', resume)
-      printing.forEach((animation) => animation.play())
-    }
-    window.addEventListener('pointerup', resume)
-    window.addEventListener('pointercancel', resume)
-  }
+  /**
+   * A button on paper that is still being printed answers the press itself. It
+   * moves on with the paper, so by the time you let go you may be next to it,
+   * and the browser makes no click of a press that ends somewhere else.
+   */
+  const answered = useRef(false)
+  const onPaper = (act: (clientX: number | null) => void) => ({
+    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      const printing = (paper.current?.getAnimations().length ?? 0) > 0
+      answered.current = printing && event.button === 0
+      if (answered.current) act(event.clientX)
+    },
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      const keyboard = event.detail === 0
+      if (answered.current && !keyboard) return
+      act(keyboard ? null : event.clientX)
+    },
+  })
 
   // The paper also comes off by hand: pull it down and it tears as far as you
   // pull. Let go early and it swings back.
   const pullOff = (event: ReactPointerEvent<HTMLDivElement>) => {
-    holdPrint()
     if (event.button !== 0 || prefersReducedMotion() || tearing.current) return
     if ((event.target as HTMLElement).closest('button')) return
     const startX = event.clientX
@@ -265,11 +267,14 @@ export function OrderReceipt({
             )
           ) : (
             <div className="flex flex-wrap gap-1.5">
-              <SlipButton onClick={tearOff}>
+              <SlipButton {...onPaper(tearOff)}>
                 {t('terminal.receipt.newOrder')}
               </SlipButton>
               {canReveal && done && (
-                <SlipButton quiet onClick={() => revealFill(receipt.orderId)}>
+                <SlipButton
+                  quiet
+                  {...onPaper(() => revealFill(receipt.orderId))}
+                >
                   {t('terminal.receipt.seeFill')}
                 </SlipButton>
               )}
@@ -281,7 +286,9 @@ export function OrderReceipt({
         <button
           type="button"
           className="mt-auto flex h-14 w-full shrink-0 items-center justify-center rounded-2xl bg-well font-display text-lg leading-none font-semibold tracking-[-0.02em] transition-transform active:scale-[0.98]"
-          onClick={tearOff}
+          onClick={(event) =>
+            tearOff(event.detail === 0 ? null : event.clientX)
+          }
         >
           {t('terminal.receipt.newOrder')}
         </button>
