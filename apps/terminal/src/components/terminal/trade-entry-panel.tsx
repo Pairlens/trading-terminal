@@ -76,6 +76,7 @@ import {
   balanceScopeFor,
   credentialsForMarket,
 } from '@/lib/venues/credential-alias'
+import { leverageLabel } from '@/lib/futures/leverage-label'
 import {
   clampLeverage,
   contractsToBase,
@@ -585,23 +586,24 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   // `extendedHours` is not: 25x left over from last night is a decision the
   // trader stopped thinking about, and a reduce-only flag carried onto a
   // market where nothing is open turns the next order into a rejection.
-  const [leverage, setLeverage] = useState(1)
-  // Whether the user MOVED the selector on this market and pair. Leverage is
-  // account state at the venue, not an order field: sending the ticket's
-  // default 1x would quietly rewrite a 20x symbol the trader set up elsewhere,
-  // and would do it on orders that are only closing a position. So it rides
-  // only on a deliberate choice, and never on a reduce-only order.
-  const [leverageDirty, setLeverageDirty] = useState(false)
+  //
+  // Null until the user picks one on this market and pair, and the ticket says
+  // so. Leverage is account state at the venue: sending a default 1x would
+  // quietly rewrite a 20x symbol the trader set up elsewhere, and SHOWING one
+  // would promise a margin the order does not have. So it rides only on a
+  // deliberate choice, and never on a reduce-only order.
+  const [leverage, setLeverage] = useState<number | null>(null)
   const [reduceOnly, setReduceOnly] = useState(false)
   useEffect(() => {
     // Both reset on every venue or contract change. The clamp is separate
     // from the reset because a venue switch can also LOWER the ceiling, and
     // 100x silently surviving onto a 20x venue is a rejection at submit.
-    setLeverage((current) => clampLeverage(current, maxLeverage))
+    setLeverage((current) =>
+      current === null ? null : clampLeverage(current, maxLeverage),
+    )
   }, [maxLeverage])
   useEffect(() => {
-    setLeverage(1)
-    setLeverageDirty(false)
+    setLeverage(null)
     setReduceOnly(false)
   }, [market, pairKey])
 
@@ -1144,7 +1146,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             ? {
                 perp: {
                   reduceOnly,
-                  ...(leverageDirty ? { leverage } : {}),
+                  ...(leverage !== null ? { leverage } : {}),
                 },
               }
             : {
@@ -1464,7 +1466,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         // moved the selector and never on a reduce-only order: it is account
         // state at the venue, and a close should not rewrite it. Matches the
         // positions pane, which closes without leverage for the same reason.
-        ...(isPerp && leverageDirty && !reduceOnly ? { leverage } : {}),
+        ...(isPerp && leverage !== null && !reduceOnly ? { leverage } : {}),
         ...(isPerp && contractSizeKnown ? { contractSize } : {}),
         ...(isPerp && reduceOnly ? { reduceOnly: true } : {}),
       })
@@ -1508,10 +1510,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
   }
 
   // What the order does, on the button. Leverage rides along because it is the
-  // difference between losing the margin and losing a tenth of it.
+  // difference between losing the margin and losing a tenth of it, and only
+  // where the order carries it.
   const buttonAsset = isPrediction
     ? outcomeLabel || t('terminal.trade.contracts')
-    : isPerp && leverage > 1 && leverageDirty
+    : isPerp && leverage !== null && leverage > 1 && !reduceOnly
       ? `${baseLabel} ${leverage}x`
       : baseLabel
   const buttonLabel =
@@ -1924,17 +1927,24 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             Never persisted — see the state declaration. */}
         {isPerp && maxLeverage > 1 && (
           <div className="grid gap-1.5">
-            <span className="text-xs text-muted-foreground">
-              {t('terminal.trade.leverage')}
-            </span>
+            <div className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+              <span>{t('terminal.trade.leverage')}</span>
+              {leverage === null && (
+                <span className="text-right">
+                  {leverageLabel(
+                    t,
+                    leverage,
+                    exchangeLabel,
+                    marketInfo?.leverageOnOrder,
+                  )}
+                </span>
+              )}
+            </div>
             <QuickRow
               label={t('terminal.trade.leverage')}
               values={leveragePresets(maxLeverage)}
               active={(lev) => leverage === lev}
-              onPick={(lev) => {
-                setLeverage(lev)
-                setLeverageDirty(true)
-              }}
+              onPick={setLeverage}
               render={(lev) => `${lev}x`}
             />
           </div>
@@ -1999,8 +2009,11 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                     {formatTicketAmount(perpNotionalValue, 2)} {quoteAsset}
                   </TicketRow>
                   <TicketRow label={t('terminal.trade.margin')}>
-                    {formatTicketAmount(perpNotionalValue / leverage, 2)}{' '}
-                    {quoteAsset}
+                    {/* The account's own leverage is not the ticket's to
+                        guess, and neither is the margin it leaves. */}
+                    {leverage === null
+                      ? '--'
+                      : `${formatTicketAmount(perpNotionalValue / leverage, 2)} ${quoteAsset}`}
                   </TicketRow>
                 </>
               )}

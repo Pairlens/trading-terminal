@@ -3883,6 +3883,8 @@
       "thisOutcome": "Kết quả này",
       "priceCentsRange": "Nhập giá từ 0¢ đến 100¢",
       "leverage": "Đòn bẩy",
+      "leverageAsSet": "Theo cài đặt trên {{venue}}",
+      "leverageOnOrder": "1x (ký quỹ chéo: theo cài đặt)",
       "reduceOnly": "Chỉ giảm vị thế",
       "reduceOnlyHint": "Chỉ giảm vị thế đang mở và không bao giờ mở chiều ngược lại.",
       "notional": "Giá trị danh nghĩa",

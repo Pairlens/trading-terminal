@@ -3883,6 +3883,8 @@
       "thisOutcome": "Hasil ini",
       "priceCentsRange": "Masukkan harga antara 0¢ dan 100¢",
       "leverage": "Leverage",
+      "leverageAsSet": "Sesuai pengaturan di {{venue}}",
+      "leverageOnOrder": "1x (cross margin: sesuai pengaturan)",
       "reduceOnly": "Reduce only",
       "reduceOnlyHint": "Mengecilkan posisi terbuka dan tidak pernah membuka sisi berlawanan.",
       "notional": "Nosional",

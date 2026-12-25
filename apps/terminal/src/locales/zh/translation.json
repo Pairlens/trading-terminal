@@ -3883,6 +3883,8 @@
       "thisOutcome": "当前结果",
       "priceCentsRange": "请输入 0¢ 到 100¢ 之间的价格",
       "leverage": "杠杆",
+      "leverageAsSet": "以 {{venue}} 上的设置为准",
+      "leverageOnOrder": "1x（全仓以设置为准）",
       "reduceOnly": "只减仓",
       "reduceOnlyHint": "仅减少已有仓位，绝不会反向开仓。",
       "notional": "名义价值",

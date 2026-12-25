@@ -3883,6 +3883,8 @@
       "thisOutcome": "Questo esito",
       "priceCentsRange": "Inserisci un prezzo tra 0¢ e 100¢",
       "leverage": "Leva",
+      "leverageAsSet": "Quella impostata su {{venue}}",
+      "leverageOnOrder": "1x (margine incrociato: quella impostata)",
       "reduceOnly": "Solo riduzione",
       "reduceOnlyHint": "Riduce una posizione aperta e non apre mai il lato opposto.",
       "notional": "Nozionale",

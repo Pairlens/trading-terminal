@@ -3883,6 +3883,8 @@
       "thisOutcome": "Dieses Ergebnis",
       "priceCentsRange": "Preis zwischen 0¢ und 100¢ eingeben",
       "leverage": "Hebel",
+      "leverageAsSet": "Wie bei {{venue}} eingestellt",
+      "leverageOnOrder": "1x (Cross Margin: wie eingestellt)",
       "reduceOnly": "Nur reduzieren",
       "reduceOnlyHint": "Verkleinert eine offene Position und eröffnet nie die Gegenseite.",
       "notional": "Nominalwert",

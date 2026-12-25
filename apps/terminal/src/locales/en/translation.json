@@ -3883,6 +3883,8 @@
       "thisOutcome": "This outcome",
       "priceCentsRange": "Enter a price between 0¢ and 100¢",
       "leverage": "Leverage",
+      "leverageAsSet": "As set on {{venue}}",
+      "leverageOnOrder": "1x (cross margin: as set)",
       "reduceOnly": "Reduce only",
       "reduceOnlyHint": "Shrinks an open position and never opens the opposite side.",
       "notional": "Notional",

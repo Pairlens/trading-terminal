@@ -3951,6 +3951,8 @@
       "thisOutcome": "Цей результат",
       "priceCentsRange": "Вкажіть ціну від 0¢ до 100¢",
       "leverage": "Плече",
+      "leverageAsSet": "Як задано на {{venue}}",
+      "leverageOnOrder": "1x (крос-маржа: як задано)",
       "reduceOnly": "Лише зменшення",
       "reduceOnlyHint": "Зменшує відкриту позицію і ніколи не відкриває протилежну.",
       "notional": "Номінал",

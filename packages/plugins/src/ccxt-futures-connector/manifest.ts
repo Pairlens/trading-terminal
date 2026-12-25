@@ -67,6 +67,8 @@ export type CexFuturesManifestOptions = {
   timeframes: Array<Timeframe>
   /** Highest leverage the venue accepts; the ticket clamps its selector here. */
   maxLeverage: number
+  /** See `MarketAdapterInfo.leverageOnOrder`. */
+  leverageOnOrder?: boolean
   /**
    * Whether a paper credential can be honoured here. Stamped only when the
    * answer is known and load-bearing: `false` says the venue has NO sandbox, so
@@ -125,6 +127,7 @@ export function createCexFuturesConnectorManifest(
       assetClass: 'crypto-perp',
       timeframes: [...opts.timeframes],
       maxLeverage: opts.maxLeverage,
+      ...(opts.leverageOnOrder ? { leverageOnOrder: true } : {}),
       ...(opts.paperTrading !== undefined
         ? { paperTrading: opts.paperTrading }
         : {}),

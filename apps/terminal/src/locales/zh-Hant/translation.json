@@ -3883,6 +3883,8 @@
       "thisOutcome": "目前結果",
       "priceCentsRange": "請輸入 0¢ 到 100¢ 之間的價格",
       "leverage": "槓桿",
+      "leverageAsSet": "以 {{venue}} 上的設定為準",
+      "leverageOnOrder": "1x（全倉以設定為準）",
       "reduceOnly": "只減倉",
       "reduceOnlyHint": "僅減少既有部位，絕不會反向開倉。",
       "notional": "名目價值",

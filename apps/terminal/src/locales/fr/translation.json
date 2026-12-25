@@ -3883,6 +3883,8 @@
       "thisOutcome": "Ce résultat",
       "priceCentsRange": "Saisissez un prix entre 0¢ et 100¢",
       "leverage": "Levier",
+      "leverageAsSet": "Celui réglé sur {{venue}}",
+      "leverageOnOrder": "1x (marge croisée : celui réglé)",
       "reduceOnly": "Réduction seule",
       "reduceOnlyHint": "Réduit une position ouverte et n’ouvre jamais le sens opposé.",
       "notional": "Notionnel",

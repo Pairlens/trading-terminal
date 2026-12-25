@@ -96,6 +96,7 @@ import {
   balanceScopeFor,
   credentialsForMarket,
 } from '@/lib/venues/credential-alias'
+import { leverageLabel } from '@/lib/futures/leverage-label'
 import {
   clampLeverage,
   contractsToBase,
@@ -531,21 +532,22 @@ export default memo(function MobileTradePanel() {
   // not: 25x inherited from last night is a decision nobody is making now,
   // and a reduce-only flag carried onto a market with nothing open turns the
   // next order into a rejection.
-  const [leverage, setLeverage] = useState(1)
-  // Whether the user MOVED the selector on this market and pair. Leverage is
-  // account state at the venue, not an order field: sending the ticket's
-  // default 1x would quietly rewrite a 20x symbol set up elsewhere, and would
-  // do it on orders that are only closing a position.
-  const [leverageDirty, setLeverageDirty] = useState(false)
+  //
+  // Null until the user picks one on this market and pair, and the summary says
+  // so. Leverage is account state at the venue: sending a default 1x would
+  // quietly rewrite a 20x symbol set up elsewhere, and showing one would
+  // promise a margin the order does not have.
+  const [leverage, setLeverage] = useState<number | null>(null)
   const [reduceOnly, setReduceOnly] = useState(false)
   useEffect(() => {
     // Separate from the reset below: a venue switch can LOWER the ceiling, and
     // a leverage above it is a rejection at submit rather than a UI problem.
-    setLeverage((current) => clampLeverage(current, maxLeverage))
+    setLeverage((current) =>
+      current === null ? null : clampLeverage(current, maxLeverage),
+    )
   }, [maxLeverage])
   useEffect(() => {
-    setLeverage(1)
-    setLeverageDirty(false)
+    setLeverage(null)
     setReduceOnly(false)
   }, [focusedVenue, focusedPair])
 
@@ -871,7 +873,7 @@ export default memo(function MobileTradePanel() {
         // the risk guard's hint and is sent only when the venue published one
         // — passed as 1 on an unknown it would overstate a 0.001 BTC contract
         // a thousandfold.
-        if (leverageDirty && !reduceOnly) params['leverage'] = leverage
+        if (leverage !== null && !reduceOnly) params['leverage'] = leverage
         if (contractSizeKnown) params['contractSize'] = contractSize
         if (reduceOnly) params['reduceOnly'] = true
         if (orderType === 'limit') {
@@ -1027,7 +1029,6 @@ export default memo(function MobileTradePanel() {
     isPrediction,
     isPerp,
     leverage,
-    leverageDirty,
     reduceOnly,
     contractSize,
     contractSizeKnown,
@@ -1125,7 +1126,7 @@ export default memo(function MobileTradePanel() {
             ? 'mobile.trade.slideToBuyReduce'
             : 'mobile.trade.slideToSellReduce',
         )
-      : isPerp && leverageDirty
+      : isPerp && leverage !== null
         ? // Only a leverage that is actually sent with the order is named here.
           t(
             buying ? 'mobile.trade.slideToBuyAt' : 'mobile.trade.slideToSellAt',
@@ -1230,7 +1231,7 @@ export default memo(function MobileTradePanel() {
             key: 'margin',
             name: t('terminal.trade.margin'),
             value:
-              perpNotionalValue === null
+              perpNotionalValue === null || leverage === null
                 ? '--'
                 : `${formatOrderTotal(perpNotionalValue / leverage, quoteAsset, i18n.language)} ${quoteAsset}`,
           },
@@ -1480,9 +1481,19 @@ export default memo(function MobileTradePanel() {
           of the range is visible rather than implied. */}
       {isPerp && maxLeverage > 1 ? (
         <section>
-          <h3 className="mb-[7px] text-sm text-quiet">
-            {t('terminal.trade.leverage')}
-          </h3>
+          <div className="mb-[7px] flex items-baseline justify-between gap-3 text-sm text-quiet">
+            <h3>{t('terminal.trade.leverage')}</h3>
+            {leverage === null ? (
+              <span className="text-right">
+                {leverageLabel(
+                  t,
+                  leverage,
+                  venueLabel,
+                  marketInfo?.leverageOnOrder,
+                )}
+              </span>
+            ) : null}
+          </div>
           <div className="flex gap-[5px]" role="group">
             {leveragePresets(maxLeverage).map((lev) => (
               <button
@@ -1497,7 +1508,6 @@ export default memo(function MobileTradePanel() {
                 onClick={() => {
                   haptic('selection')
                   setLeverage(lev)
-                  setLeverageDirty(true)
                 }}
                 type="button"
                 {...PRESS}

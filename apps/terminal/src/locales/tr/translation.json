@@ -3883,6 +3883,8 @@
       "thisOutcome": "Bu sonuç",
       "priceCentsRange": "0¢ ile 100¢ arasında bir fiyat girin",
       "leverage": "Kaldıraç",
+      "leverageAsSet": "{{venue}} ayarındaki gibi",
+      "leverageOnOrder": "1x (çapraz marjin: ayardaki gibi)",
       "reduceOnly": "Yalnızca azalt",
       "reduceOnlyHint": "Açık pozisyonu küçültür, ters yönde pozisyon açmaz.",
       "notional": "Nominal",
