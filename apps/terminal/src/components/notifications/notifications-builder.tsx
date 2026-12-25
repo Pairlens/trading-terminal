@@ -53,6 +53,7 @@ import { alertStepSummary } from '@/lib/notifications/step-text'
 import { syncWebhookHostGrants } from '@/lib/notifications/webhook-grants'
 import { reloadForGrants } from '@/lib/plugins/network-grants'
 import { stepTypeLabel } from '@/lib/registry-labels'
+import { notificationStep } from '@/lib/steps/step-chunks'
 import { stepLook } from '@/lib/steps/step-look'
 import { useNotificationLogStore } from '@/stores/notification-log-store'
 import { useNotificationStore } from '@/stores/notification-store'
@@ -350,6 +351,8 @@ const PRICE = [
 function OpenFlow({ shownId }: { shownId: string | null }) {
   const { t } = useTranslation()
   const registry = useNotificationStepRegistry()
+  // A new flow opens empty, so nothing on it has asked for the steps yet.
+  useEffect(() => notificationStep.warm(), [])
   const rule = useDraftRule()
   const saved = useNotificationStore((s) => s.draft?.baseSnapshot)
   const { shown } = useFlowPairs(rule?.id ?? '', shownId)

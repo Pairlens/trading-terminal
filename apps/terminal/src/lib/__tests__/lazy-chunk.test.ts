@@ -81,4 +81,14 @@ describe('lazyChunkParts', () => {
     expect(renderToString(createElement(Second))).toBe('<b>second</b>')
     expect(loads).toBe(1)
   })
+
+  test('a page can ask for the chunk before it draws a part', async () => {
+    const part = lazyChunkParts(async () => ({
+      Only: () => createElement('i', null, 'only'),
+    }))
+    const Only = part((chunk) => chunk.Only)
+    part.warm()
+    await new Promise((done) => setTimeout(done, 0))
+    expect(renderToString(createElement(Only))).toBe('<i>only</i>')
+  })
 })

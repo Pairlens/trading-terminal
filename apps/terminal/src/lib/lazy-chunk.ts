@@ -157,21 +157,31 @@ export function lazyChunk<T extends React.ComponentType<any>>(
  * module that loaded long ago, and that is enough to send the page back to its
  * skeleton. The canvas did that every time a kind of step was added for the
  * first time.
+ *
+ * `warm` fetches the chunk ahead of the first one, for a page that opens
+ * without any of them.
  */
 export function lazyChunkParts<TChunk extends object>(
   factory: () => Promise<TChunk>,
-): <T extends React.ComponentType<any>>(
-  pick: (chunk: TChunk) => T,
-) => React.LazyExoticComponent<T> {
+) {
   let here: TChunk | null = null
-  return (pick) =>
-    React.lazy(() => {
-      if (here) return ready({ default: pick(here) })
-      return importChunk(factory).then((chunk) => {
-        here = chunk
-        return { default: pick(chunk) }
-      })
-    })
+  const load = async () => (here = await importChunk(factory))
+
+  const part = <T extends React.ComponentType<any>>(
+    pick: (chunk: TChunk) => T,
+  ): React.LazyExoticComponent<T> =>
+    React.lazy(() =>
+      here
+        ? ready({ default: pick(here) })
+        : load().then((chunk) => ({ default: pick(chunk) })),
+    )
+
+  return Object.assign(part, {
+    warm: () => {
+      // One that fails here is asked for again, and reported, when it is drawn.
+      if (!here) load().catch(() => {})
+    },
+  })
 }
 
 /** A promise that has its answer already, and gives it without waiting. */

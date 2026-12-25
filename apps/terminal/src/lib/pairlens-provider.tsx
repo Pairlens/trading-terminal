@@ -40,7 +40,8 @@ import { startInstrumentIndexFill } from '@/lib/instruments/ttl-fill'
 import { ensureLocalInstrumentIndex } from '@/lib/instruments/local-index'
 import { syncInstrumentsSnapshot } from '@/lib/instruments/snapshot-sync'
 import i18n from '@/lib/i18n'
-import { lazyChunk, lazyChunkParts } from '@/lib/lazy-chunk'
+import { lazyChunk } from '@/lib/lazy-chunk'
+import { notificationStep, workflowStep } from '@/lib/steps/step-chunks'
 import { api, appServerUrl, getSessionToken } from '@/lib/api'
 import { hasAppServer } from '@/lib/auth-client'
 import { useOptimisticSession } from '@/lib/session'
@@ -627,10 +628,6 @@ const FIRST_PARTY_COMPONENTS: Record<
 
 type AnyLazy = LazyExoticComponent<ComponentType<any>>
 
-const workflowStep = lazyChunkParts(
-  () => import('@/components/workflows/workflow-steps'),
-)
-
 const FIRST_PARTY_WORKFLOW_COMPONENTS: Record<
   string,
   Record<string, AnyLazy>
@@ -648,10 +645,6 @@ const FIRST_PARTY_WORKFLOW_COMPONENTS: Record<
 }
 
 // ── First-party notification step component maps ─────────────────────
-
-const notificationStep = lazyChunkParts(
-  () => import('@/components/notifications/notification-steps'),
-)
 
 // A core step without an entry here is skipped by the registry in silence
 // (registerPluginSteps drops definitions with no component): it never reaches
