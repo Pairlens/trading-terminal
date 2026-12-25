@@ -317,3 +317,40 @@ describe('ChatGPT models', () => {
     ])
   })
 })
+
+// OpenAI's answers to a plan's token carry no CORS header the packaged app's
+// webview accepts, so nothing here may leave through the webview's own fetch.
+describe('ChatGPT in the desktop app', () => {
+  // In its own process: `restFetch` resolves the Rust side once and keeps it,
+  // so a desktop window here would follow every test that runs after it.
+  test('the model list and the answers go through Rust', async () => {
+    const run = Bun.spawn(
+      [process.execPath, `${import.meta.dir}/chatgpt-desktop-fixture.ts`],
+      { stdout: 'pipe', stderr: 'pipe' },
+    )
+    const [out, err] = await Promise.all([
+      new Response(run.stdout).text(),
+      new Response(run.stderr).text(),
+    ])
+    expect(err).toBe('')
+    expect(JSON.parse(out)).toEqual({
+      viaRust: [
+        'https://api.openai.com/v1/models',
+        'https://api.openai.com/v1/responses',
+      ],
+      viaWebview: [],
+      models: [{ slug: 'a', name: 'a' }],
+      text: 'Hello',
+    })
+  })
+
+  test('the app is allowed to reach OpenAI that way', async () => {
+    const capabilities = await Bun.file(
+      new URL(
+        '../../../../apps/desktop/src-tauri/capabilities/default.json',
+        import.meta.url,
+      ),
+    ).text()
+    expect(capabilities).toContain('"https://api.openai.com/v1/*"')
+  })
+})
