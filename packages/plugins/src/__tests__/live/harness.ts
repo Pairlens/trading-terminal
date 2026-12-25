@@ -65,6 +65,17 @@ export type LiveDriver = {
   pair: string
   timeframe: string
   country: string
+  pluginId: string
+  /** What the terminal calls this exchange, in a chart's address for one. */
+  market: string
+  /** Finds what to look at when nothing can be written down. See `ready`. */
+  pickQuestion?: () => Promise<{ pair: string; eventId: string }>
+  /** The event the pair is an outcome of. Its page is the event's. */
+  eventId?: string
+  /** Refuses an American address, whoever asks. */
+  refusesUs?: boolean
+  /** Bars a hundred asked for must bring back. */
+  minHistory?: number
   makeClient: () => WsClientLike
   fetchHistory: (
     pair: string,
@@ -72,6 +83,12 @@ export type LiveDriver = {
     limit: number,
     country: string,
   ) => Promise<Array<Candle>>
+}
+
+/** The driver with a pair that exists today. */
+export async function ready(driver: LiveDriver): Promise<LiveDriver> {
+  if (!driver.pickQuestion) return driver
+  return { ...driver, ...(await driver.pickQuestion()) }
 }
 
 export type CheckResult = {
@@ -110,6 +127,8 @@ const CLOCK_SKEW_MS = 2_000
 // Bars asked of the venue when the stream proved nothing, to tell a market
 // that did not trade from a stream that did not deliver.
 const IDLE_PROBE_BARS = 5
+// How far a venue's own two readings of one bar's volume may sit apart.
+const VOLUME_ROUNDING = 0.001
 
 const pass = (info: string): CheckResult => ({ ok: true, info })
 const failed = (info: string): CheckResult => ({ ok: false, info })
@@ -164,10 +183,9 @@ function collect<TUpdate>(
 async function checkRestHistory(d: LiveDriver): Promise<CheckResult> {
   try {
     const candles = await d.fetchHistory(d.pair, d.timeframe, 100, d.country)
-    if (!candles || candles.length < HISTORY_MIN) {
-      return failed(
-        `only ${candles?.length ?? 0} candles (need ≥${HISTORY_MIN})`,
-      )
+    const enough = d.minHistory ?? HISTORY_MIN
+    if (!candles || candles.length < enough) {
+      return failed(`only ${candles?.length ?? 0} candles (need ≥${enough})`)
     }
     for (const c of candles) {
       const v = validateCandle(c)
@@ -276,15 +294,15 @@ export async function checkCandles(
   let updates = 0
   // The newest bar the stream delivered by either route. When nothing forms,
   // this is what the venue's own REST bars are held against.
-  let newestStreamed: number | null = null
+  let newestStreamed: Candle | null = null
   // Open bucket ts → times it was delivered while still open. Twice means the
   // bar is moving in place, and only an update can take it there.
   const openSeen = new Map<number, number>()
 
   const noteStreamed = (candles: Array<Candle>) => {
     for (const c of candles) {
-      if (newestStreamed === null || c.ts > newestStreamed) {
-        newestStreamed = c.ts
+      if (newestStreamed === null || c.ts >= newestStreamed.ts) {
+        newestStreamed = c
       }
     }
   }
@@ -350,8 +368,8 @@ export async function checkCandles(
  * Nothing formed in the window. Either the stream is broken, or the market
  * gave it nothing to deliver, and the two look identical from the socket. The
  * venue's own REST bars tell them apart: if it traded in a bar newer than
- * anything the stream delivered, the stream missed it. If not, there was
- * nothing to miss.
+ * anything the stream delivered, or traded more in the newest one, the stream
+ * missed it. If not, there was nothing to miss.
  *
  * That distinction is the whole of Upbit's row. Every Upbit Global market is
  * too thin for a 40 s window (measured 2026-12-17: Singapore's BTC-USDT had
@@ -362,7 +380,7 @@ export async function checkCandles(
 async function explainNoFormingBar(
   d: LiveDriver,
   updates: number,
-  newestStreamed: number | null,
+  newestStreamed: Candle | null,
   windowMs: number,
 ): Promise<CheckResult> {
   let bars: Array<Candle>
@@ -375,19 +393,22 @@ async function explainNoFormingBar(
     )
   }
 
-  let newestTraded: number | null = null
+  let newestTraded: Candle | null = null
   for (const bar of bars) {
-    if (bar.volume > 0 && (newestTraded === null || bar.ts > newestTraded)) {
-      newestTraded = bar.ts
+    if (bar.volume > 0 && (newestTraded === null || bar.ts > newestTraded.ts)) {
+      newestTraded = bar
     }
   }
 
   if (
     newestTraded !== null &&
-    (newestStreamed === null || newestTraded > newestStreamed)
+    (newestStreamed === null ||
+      newestTraded.ts > newestStreamed.ts ||
+      (newestTraded.ts === newestStreamed.ts &&
+        newestTraded.volume > newestStreamed.volume * (1 + VOLUME_ROUNDING)))
   ) {
     return failed(
-      `the venue traded in the ${barTime(newestTraded)} bar but the stream ` +
+      `the venue traded in the ${barTime(newestTraded.ts)} bar but the stream ` +
         `never delivered it` +
         (updates > 0
           ? ' (updates arrived: close-only or mis-aligned ts?)'
@@ -398,7 +419,7 @@ async function explainNoFormingBar(
   const level =
     newestTraded === null
       ? 'no traded bar'
-      : `newest traded bar ${barTime(newestTraded)}`
+      : `newest traded bar ${barTime(newestTraded.ts)}`
   if (updates === 0) {
     return idle(
       `no trades in ${windowMs / 1000}s (${level}), so no bar could form`,

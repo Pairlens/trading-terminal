@@ -147,7 +147,7 @@ describe('candles command', () => {
   // What it was actually asking — does Binance still answer the way our parser
   // expects — is a live question, and it now lives with the other live
   // questions: the connector conformance suite in packages/plugins covers
-  // Binance, and .github/workflows/live-connectors.yml runs that daily.
+  // Binance, and .github/workflows/nightly.yml runs that every night.
 
   liveOnly(
     'fetches candles from the live OKX API',

@@ -17,7 +17,7 @@
 import { afterAll, describe, expect, it } from 'bun:test'
 
 import { SELECTED_DRIVERS, SKIPPED_DRIVER_NAMES } from './drivers'
-import { formatMatrix, rowFailures, runConnectorChecks } from './harness'
+import { formatMatrix, ready, rowFailures, runConnectorChecks } from './harness'
 import type { ConnectorResults } from './harness'
 
 const LIVE = process.env.PAIRLENS_LIVE_CONNECTORS === '1'
@@ -40,9 +40,9 @@ describe.skipIf(!LIVE)('live connector conformance', () => {
 
   for (const driver of SELECTED_DRIVERS) {
     it(
-      `${driver.name} conforms on ${driver.pair}`,
+      `${driver.name}: history, price, book and candles arrive`,
       async () => {
-        const result = await runConnectorChecks(driver)
+        const result = await runConnectorChecks(await ready(driver))
         rows.push(result)
 
         const failures = rowFailures(result)

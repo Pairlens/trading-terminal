@@ -45,6 +45,8 @@ export function PaneTransition({
     <motion.div
       ref={ref}
       className={className ?? 'relative h-full w-full'}
+      // How the nightly run knows that the data arrived (desktop.test.ts).
+      data-phase={phase}
       animate={{ opacity: switching ? 0.45 : 1 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
     >
