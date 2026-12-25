@@ -14,6 +14,8 @@
  * Everything on a page is usable without any of this. Under
  * `prefers-reduced-motion` nothing moves by itself.
  */
+import { SKY_MS, nightSky } from './constellation.ts'
+import type { Place } from './constellation.ts'
 
 export type Stop = () => void
 type Behavior = (element: HTMLElement) => Stop
@@ -437,63 +439,126 @@ const play = (element: Element, name: string, rate: number) =>
     }),
   )
 
-/** The star that a finger gave stays this long after it. */
-const STAR_MS = 1400
+/** The night that a finger brought stays this long after it. */
+const NIGHT_STAYS_MS = 1700
 
-/** The GitHub link. A star falls into the empty place next to the count while
- * the pointer or the keyboard is on it, and leaves the way it came. A finger is
- * never on a link without pressing it, so there it falls on the press. This only
- * says when, in `data-star`: the movement is in frame.css. */
+/** The GitHub link. While the pointer or the keyboard is on it, night opens out
+ * of the star next to the count, and a constellation is drawn through it: see
+ * constellation.ts. In the menu of a phone that happens on the press and over
+ * all of the menu, because until then somebody may be looking for another name.
+ * `data-star` says how far it is, for frame.css. Without a count there is no
+ * star, and nothing to open. */
 export const star: Behavior = (element) => {
-  // The block behind the link moves with it, and it belongs to the list.
-  const all = element.closest('nav') ?? element
+  const mark = element.querySelector('svg')
+  const count = mark?.parentElement
+  const name = count?.previousSibling
+  if (!mark || !count || !name) return NOTHING
+  const sheet = element.closest<HTMLElement>('.pds-menu-sheet')
+  const details = sheet?.closest('details')
+  const canvas = document.createElement('canvas')
+  canvas.className = 'pds-sky'
+  canvas.setAttribute('aria-hidden', 'true')
+  ;(sheet ?? element).prepend(canvas)
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const give = () => {
-    clearTimeout(timer)
-    if (element.dataset.star === 'in') return
-    element.dataset.star = 'in'
-    void play(all, 'pds-star', 1)
-  }
-  const back = async () => {
-    clearTimeout(timer)
-    if (element.dataset.star !== 'in') return
-    element.dataset.star = 'back'
-    await play(all, 'pds-star', GOING_BACK)
-    // The pointer may have come back on the way.
-    if (element.dataset.star === 'back') delete element.dataset.star
+  const sky = nightSky(canvas, (stage) => {
+    if (stage) element.dataset.star = stage
+    else delete element.dataset.star
+  })
+
+  const measure = (): Place => {
+    if (sheet) {
+      // A low screen scrolls inside the menu, and the sky is what can be seen.
+      canvas.style.top = `${sheet.scrollTop}px`
+      canvas.style.height = `${sheet.clientHeight}px`
+    }
+    const box = canvas.getBoundingClientRect()
+    const star = mark.getBoundingClientRect()
+    const word = document.createRange()
+    word.selectNode(name)
+    const letters = word.getBoundingClientRect()
+    // They are lower than their line.
+    const trim = sheet ? letters.height * 0.2 : 0
+    return {
+      width: box.width,
+      height: box.height,
+      star: {
+        x: star.left + star.width / 2 - box.left,
+        // The middle of a star is a little below the middle of its drawing.
+        y: star.top + star.height * 0.52 - box.top,
+      },
+      words: {
+        left: letters.left - box.left,
+        top: letters.top + trim - box.top,
+        right: count.getBoundingClientRect().right - box.left,
+        bottom: letters.bottom - trim - box.top,
+      },
+      unit: sheet ? Math.min(2.6, star.height / 10.5) : 1,
+      tall: sheet !== null,
+    }
   }
 
-  const enter = ({ pointerType }: PointerEvent) => {
-    if (pointerType !== 'touch') give()
+  const open = () => {
+    clearTimeout(timer)
+    // A whole menu that changes at once is a movement too.
+    if (sheet && reducedMotion()) return
+    sky.open(measure(), reducedMotion())
+  }
+  const close = () => {
+    clearTimeout(timer)
+    sky.close(reducedMotion())
+  }
+
+  const enter = (event: PointerEvent) => {
+    if (sheet || event.pointerType === 'touch') return
+    move(event)
+    open()
+  }
+  const move = ({ clientX, clientY, pointerType }: PointerEvent) => {
+    if (pointerType === 'touch' || reducedMotion()) return
+    const { left, top, width, height } = element.getBoundingClientRect()
+    sky.look(
+      ((clientX - left) / width) * 2 - 1,
+      ((clientY - top) / height) * 2 - 1,
+    )
   }
   const down = ({ pointerType }: PointerEvent) => {
-    if (pointerType === 'touch') give()
+    if (sheet || pointerType === 'touch') open()
   }
   const leave = ({ pointerType }: PointerEvent) => {
-    if (pointerType !== 'touch') return void back()
+    if (pointerType !== 'touch') return close()
     clearTimeout(timer)
-    timer = setTimeout(back, STAR_MS)
+    timer = setTimeout(close, NIGHT_STAYS_MS)
   }
   const focus = () => {
-    if (element.matches(':focus-visible')) give()
+    if (!sheet && element.matches(':focus-visible')) open()
+  }
+  const toggle = () => {
+    if (details?.open) return
+    clearTimeout(timer)
+    sky.clear()
   }
   element.addEventListener('pointerenter', enter)
+  element.addEventListener('pointermove', move)
   element.addEventListener('pointerdown', down)
   element.addEventListener('pointerleave', leave)
   // It was a scroll, not a press.
-  element.addEventListener('pointercancel', back)
+  element.addEventListener('pointercancel', close)
   element.addEventListener('focus', focus)
-  element.addEventListener('blur', back)
+  element.addEventListener('blur', close)
+  details?.addEventListener('toggle', toggle)
   return () => {
     clearTimeout(timer)
-    delete element.dataset.star
+    sky.clear()
+    canvas.remove()
     element.removeEventListener('pointerenter', enter)
+    element.removeEventListener('pointermove', move)
     element.removeEventListener('pointerdown', down)
     element.removeEventListener('pointerleave', leave)
-    element.removeEventListener('pointercancel', back)
+    element.removeEventListener('pointercancel', close)
     element.removeEventListener('focus', focus)
-    element.removeEventListener('blur', back)
+    element.removeEventListener('blur', close)
+    details?.removeEventListener('toggle', toggle)
   }
 }
 
@@ -518,11 +583,9 @@ export const menu: Behavior = (element) => {
     element.removeAttribute('data-closing')
   }
   const follow = async (link: Element) => {
-    // GitHub takes a moment to come, and the star is seen to land first.
+    // GitHub takes a moment to come, and its night is seen first.
     if (link.hasAttribute('data-star'))
-      await Promise.allSettled(
-        link.getAnimations({ subtree: true }).map(({ finished }) => finished),
-      )
+      await new Promise((done) => setTimeout(done, SKY_MS))
     await close()
   }
 
@@ -541,11 +604,9 @@ export const menu: Behavior = (element) => {
     if (isClosing()) open()
     else void close()
   }
-  // A browser may keep the movement of a closed <details> where it ended, and
-  // the star of the GitHub link stops on its way out.
+  // A browser may keep the movement of a closed <details> where it ended.
   const toggle = () => {
     if (isOpen()) open()
-    else element.querySelector('[data-star]')?.removeAttribute('data-star')
   }
   document.addEventListener('keydown', key)
   element.addEventListener('click', click)
