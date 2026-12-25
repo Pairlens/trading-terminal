@@ -126,7 +126,6 @@ export const jupiterDexConnectorManifest: PluginManifest = {
     assetClass: 'dex',
     walletChain: 'solana',
     dexLimitOrders: true,
-    gradient: 'from-emerald-400 to-teal-500',
     abbr: 'JUP',
     logoUrl: '/posters/jupiter-dex-connector.png',
   },

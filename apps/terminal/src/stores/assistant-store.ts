@@ -14,7 +14,7 @@ import { track } from '@/lib/analytics-events'
  * surface uses to hand the assistant a prompt.
  *
  * The dock is mounted for the whole session and never unmounts, so
- * "closed" here means collapsed to the orb — a run in flight keeps
+ * "closed" here means collapsed to the bubble — a run in flight keeps
  * going, and reopening shows it mid-stream. That is the whole point of
  * living outside the content area.
  */
@@ -82,8 +82,8 @@ type AssistantStore = {
    */
   watchesWork: boolean
   /**
-   * What the run is doing, published by the conversation so the orb can
-   * report it. It lives here rather than in a context because the orb
+   * What the run is doing, published by the conversation so the bubble can
+   * report it. It lives here rather than in a context because the bubble
    * may be rendered in the nav rail, far from the chat, and a context
    * high enough to reach both would re-render the terminal on every
    * phase change.
@@ -181,7 +181,7 @@ export function askAssistant(prompt: string, options?: { send?: boolean }) {
 
 /**
  * Toggle from one of the three affordances that exist only to reach the
- * assistant: the orb, the chord, the palette row. The counting lives here
+ * assistant: the bubble, the chord, the palette row. The counting lives here
  * rather than in each caller so the collapsed→open transition is recorded
  * once, in one place, and a toggle that only collapses the window is never
  * counted as an open.

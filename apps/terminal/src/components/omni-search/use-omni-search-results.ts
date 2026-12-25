@@ -551,7 +551,7 @@ export function useOmniSearchResults(
     const isDark = resolvedTheme === 'dark'
     const items: Array<ActionResult> = [
       // First in the list on purpose. The assistant is the one surface with
-      // no icon in the shell chrome to click when the orb sits collapsed in
+      // no icon in the shell chrome to click when the bubble sits collapsed in
       // the rail, so the palette is where most people will meet its chord.
       {
         type: 'action',

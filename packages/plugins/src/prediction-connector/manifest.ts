@@ -47,7 +47,6 @@ export type PredictionManifestOptions = {
   description?: string
   marketId: string
   icon: string
-  gradient: string
   abbr: string
   headerImage?: string
   /**
@@ -115,7 +114,6 @@ export function createPredictionConnectorManifest(
       assetClass: 'prediction',
       family: 'predictions',
       timeframes: [...opts.timeframes],
-      gradient: opts.gradient,
       abbr: opts.abbr,
       logoUrl: opts.icon,
       ...(opts.headerImage ? { headerImage: opts.headerImage } : {}),

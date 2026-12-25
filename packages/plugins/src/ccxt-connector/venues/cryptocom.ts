@@ -82,7 +82,6 @@ export const cryptocomMarketConnectorManifest: PluginManifest =
     displayName: 'Crypto.com',
     marketId: 'cryptocom',
     icon: ICON_URL,
-    gradient: 'from-blue-700 to-indigo-900',
     abbr: 'CDC',
     tickerSnapshot: true,
     triggerOrders: true,

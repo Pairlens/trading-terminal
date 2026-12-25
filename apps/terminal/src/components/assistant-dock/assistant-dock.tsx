@@ -9,10 +9,10 @@
 // in a pane.
 //
 // Three placements, and this file owns two of them. Floating puts the
-// orb and its suggestion over the bottom-right of the workspace; bottom
+// bubble and its suggestion over the bottom-right of the workspace; bottom
 // puts the same pair in a reserved strip below it (see
-// AssistantBottomBar). For the nav rail the shell renders the orb
-// itself (see AssistantSidebarOrb) and only the window lives here.
+// AssistantBottomBar). For the nav rail the shell renders the bubble
+// itself (see AssistantSidebarBubble) and only the window lives here.
 // Either way the user can drag the window wherever they want it.
 //
 // Earlier conversations open inside the window, over the one on screen.
@@ -27,7 +27,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus, RotateCcw } from 'lucide-react'
 
-import { AssistantOrbButton } from './assistant-orb-button'
+import { AssistantBubbleButton } from './assistant-bubble-button'
 import { AssistantBottomBar } from './assistant-bottom-bar'
 import { AssistantChatWindow } from './assistant-chat-window'
 import { AssistantConversation } from './assistant-conversation'
@@ -46,7 +46,7 @@ import {
   useAssistantPlacement,
 } from '@/lib/assistant-core/placement'
 import { useLookingAt } from '@/lib/assistant-core/use-looking-at'
-import { useAssistantOrbLabel } from '@/lib/assistant-core/use-orb-label'
+import { useAssistantBubbleLabel } from '@/lib/assistant-core/use-bubble-label'
 import { useQuestionFlight } from '@/lib/assistant-core/use-question-flight'
 import { useWindowDrag } from '@/lib/assistant-core/use-window-drag'
 import { useAssistantWindowOrigin } from '@/lib/assistant-core/use-window-origin'
@@ -68,7 +68,7 @@ export function AssistantDock() {
   const [mode, setMode] = useState<AssistantConversationMode>('blank')
   const switcher = useAiSwitcher()
   const lookingAt = useLookingAt()
-  const { label, busy } = useAssistantOrbLabel()
+  const { label, busy } = useAssistantBubbleLabel()
   const shortcut = useKeybindingLabel('general.toggleAssistant')
   const drag = useWindowDrag()
   // Read off the wrapper below rather than the window itself, which
@@ -88,16 +88,16 @@ export function AssistantDock() {
     })
   }
 
-  // Straight into the store, so the nav-rail orb sees the same phase
+  // Straight into the store, so the nav-rail bubble sees the same phase
   // without the shell that hosts it re-rendering per token.
   const handleStatusChange = useCallback(
     (status: AssistantRunStatus) => setRunStatus(status.phase, status.toolName),
     [setRunStatus],
   )
 
-  // The same orb whichever of the two placements below renders it. Only
+  // The same bubble whichever of the two placements below renders it. Only
   // the surface it sits on differs, and that is the bar's business.
-  const orbProps = {
+  const bubbleProps = {
     label,
     busy,
     open: isOpen,
@@ -209,12 +209,12 @@ export function AssistantDock() {
       {placement === 'floating' ? (
         <div className="pointer-events-none fixed right-4 bottom-4 z-40 flex justify-end">
           <div className="pointer-events-auto">
-            <AssistantOrbButton {...orbProps} />
+            <AssistantBubbleButton {...bubbleProps} />
           </div>
         </div>
       ) : null}
 
-      {placement === 'bottom' ? <AssistantBottomBar {...orbProps} /> : null}
+      {placement === 'bottom' ? <AssistantBottomBar {...bubbleProps} /> : null}
     </>
   )
 }

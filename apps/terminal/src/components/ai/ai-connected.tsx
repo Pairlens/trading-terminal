@@ -58,7 +58,7 @@ export function connectedFrom(assistant: Element | null): ConnectedFrom | null {
 /** Long enough to read the title before the answer takes over. */
 const GOES_AFTER_MS = 2600
 /** The assistant on the rail, or its tab on a phone. */
-const HOME = '[data-assistant-orb-core], [data-tab-icon="copilot"]'
+const HOME = '[data-assistant-bubble-core], [data-tab-icon="copilot"]'
 
 /** As big as the window has room for: 480px wide, or a phone's width. */
 function titleSize(text: string): number {

@@ -96,7 +96,7 @@ const LOCK_SHIELD_SCRIPT = `(function(){
     if (!locked) return;
     var s = document.createElement('style');
     s.id = 'pairlens-lock-shield';
-    s.textContent = 'html::before{content:"";position:fixed;inset:0;z-index:2147483647;background:var(--background,#0b0b0c)}';
+    s.textContent = 'html::before{content:"";position:fixed;inset:0;z-index:2147483647;background:var(--background,#0a0806)}';
     document.head.appendChild(s);
     setTimeout(function(){
       var e = document.getElementById('pairlens-lock-shield');
@@ -484,7 +484,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <TanStackDevtools
           config={{
             // Bottom-left, because bottom-right is the assistant dock and
-            // the devtools badge sat right on top of the orb.
+            // the devtools badge sat right on top of the bubble.
             position: 'bottom-left',
           }}
           plugins={[

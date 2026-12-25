@@ -88,7 +88,7 @@ export function AssistantResearchCard({
       </button>
 
       {expanded ? (
-        <div className="px-3.5 pt-1 pb-3.5">
+        <div className="px-3.5 pt-3.5 pb-3.5">
           {/* The same structured renderers the research pane used: an
               executive summary, price action with sparklines, catalysts,
               trade setup, risk factors. A plain markdown dump would have

@@ -72,12 +72,15 @@ export type HoldingValue = {
 }
 
 // Resolve CSS chart colors from the theme (--chart-1 through --chart-5).
-// Falls back to hardcoded values for SSR / non-browser contexts.
+// With no document to read, the names themselves: the browser fills them in.
 const CHART_VAR_COUNT = 5
 
 function getChartColors(): Array<string> {
   if (typeof document === 'undefined') {
-    return ['#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ef4444']
+    return Array.from(
+      { length: CHART_VAR_COUNT },
+      (_, i) => `var(--chart-${i + 1})`,
+    )
   }
   const style = getComputedStyle(document.documentElement)
   const colors: Array<string> = []

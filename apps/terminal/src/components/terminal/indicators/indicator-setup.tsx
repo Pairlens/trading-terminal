@@ -29,7 +29,7 @@ import type {
   IndicatorParams,
 } from '@pairlens/fast-financial-charts/types'
 import type { IndicatorParamSpec } from '../indicator-params'
-import { INDICATOR_HUES } from '@/lib/indicators/indicator-look'
+import { INDICATOR_HUES } from '@/lib/indicators/indicator-hues'
 import {
   customIndicatorDefaultParams,
   getIndicatorDisplayLabel,

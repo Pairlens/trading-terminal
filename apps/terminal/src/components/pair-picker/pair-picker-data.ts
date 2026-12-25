@@ -242,37 +242,6 @@ export const CATEGORIES: Array<CategoryTab> = [
   { id: 'infrastructure', label: 'Infra', icon: Server },
 ]
 
-export const REGIME_STYLES: Record<
-  Regime,
-  { border: string; bg: string; text: string }
-> = {
-  Trend: {
-    border: 'border-transparent',
-    bg: 'bg-up-wash',
-    text: 'text-up',
-  },
-  Range: {
-    border: 'border-blue-500/30',
-    bg: 'bg-blue-500/10',
-    text: 'text-blue-700 dark:text-blue-300',
-  },
-  'High Volatility': {
-    border: 'border-transparent',
-    bg: 'bg-well',
-    text: 'text-caution',
-  },
-  Balanced: {
-    border: 'border-violet-500/30',
-    bg: 'bg-violet-500/10',
-    text: 'text-violet-700 dark:text-violet-300',
-  },
-  Chop: {
-    border: 'border-transparent',
-    bg: 'bg-down-wash',
-    text: 'text-down',
-  },
-}
-
 export function instrumentToPairEntry(inst: Instrument): PairEntry {
   return {
     id: inst.id || inst.symbol,

@@ -71,6 +71,7 @@ import { PaneHeaderMetric } from '@/components/layout/pane-header-slot'
 import { PanePairPicker } from '@/components/layout/pane-pair-picker'
 import { track } from '@/lib/analytics-events'
 import { CHART_LOCALIZATION, CHART_PRICE_SCALE } from '@/lib/chart-scale'
+import { DRAWING_DOWN, DRAWING_UP } from '@/lib/drawing-look'
 import { formatCompactUsd } from '@/lib/format-price'
 import { liquidationDistance } from '@/lib/futures/funding-math'
 import {
@@ -625,8 +626,8 @@ function LiquidationMapChart({
         price: band.price,
         color:
           band.side === 'long'
-            ? (theme.downCandle ?? '#e94f55')
-            : (theme.upCandle ?? '#40c786'),
+            ? (theme.downCandle ?? DRAWING_DOWN)
+            : (theme.upCandle ?? DRAWING_UP),
         lineWidth: 1 + Math.round(band.weight * 2),
         lineStyle: 'dashed' as const,
         title:

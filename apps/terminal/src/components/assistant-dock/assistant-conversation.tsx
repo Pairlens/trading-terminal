@@ -160,7 +160,7 @@ export type AssistantConversationMode = 'blank' | 'talk' | 'connect'
 export type AssistantConversationProps = {
   /** Called when the thread starts showing something else. */
   onModeChange?: (mode: AssistantConversationMode) => void
-  /** Reports run phase up to the orb. Only called when the phase moves. */
+  /** Reports run phase up to the bubble. Only called when the phase moves. */
   onStatusChange?: (status: AssistantRunStatus) => void
   /** The switch for who answers. It is drawn over the conversation. */
   switcher?: AiSwitcher
@@ -463,11 +463,11 @@ function AssistantConversationInner({
     [],
   )
 
-  // ── Run status, reported up to the orb ────────────────────────────
+  // ── Run status, reported up to the bubble ────────────────────────────
   //
   // Prefer the thread on screen, then any Chat still working in the
   // background, so switching away from a live answer does not make the
-  // orb look idle.
+  // bubble look idle.
   const bgRevision = useSyncExternalStore(
     sessions.subscribe,
     sessions.getSnapshot,

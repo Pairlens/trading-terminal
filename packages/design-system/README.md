@@ -1,8 +1,8 @@
 # Pairlens design system
 
-The new look, for the marketing site and the terminal. Same colours, same type, same components, at two sizes: huge for a visitor with a minute to spare, small and calm for a trader with money at risk.
+What Pairlens looks like, on the marketing site and in the terminal. Same colours, same type, same components, at two sizes: huge for a visitor with a minute to spare, small and calm for a trader with money at risk.
 
-It lives next to `@pairlens/ui` while the two apps move over, one surface at a time. Nothing in the old package changes, and an app that imports neither stylesheet from here looks the way it did.
+There are two packages and one look. The colours, the rules, the logo and the loud components are here. `@pairlens/ui` holds the parts that come from shadcn (menus, dialogs, tables, inputs), and it takes its colours from here.
 
 ```bash
 cd packages/design-system
@@ -60,7 +60,7 @@ Used without a `client:` directive, a component ships as plain HTML and no React
 
 `AskBox` is the exception: it takes functions, which Astro cannot pass. Wrap it in a small component that holds its state, and load that with `client:visible`.
 
-Do not import this and `@pairlens/ui/styles.css` in the same page: both style the page itself. Move a page over whole.
+The site does not use `@pairlens/ui`. Importing its stylesheet too would style the page twice.
 
 ## In the terminal
 
@@ -76,20 +76,21 @@ import { Answer, Button, Ground } from '@pairlens/design-system'
 import { button } from '@pairlens/design-system/classes'
 ```
 
-- **After `@pairlens/ui`**, because it brings the default theme's new greys and the site's asset-class colours. Themes are written at runtime by `lib/theme/apply-theme.ts`, later than any stylesheet, so all 18 keep working.
+- **After `@pairlens/ui`**, because `tokens.css` is where the colours are decided, and `@pairlens/ui` only adds the shadcn names it does not have. Themes are written at runtime by `lib/theme/apply-theme.ts`, later than any stylesheet, so all 18 keep working.
 - **Every class sits in a layer.** A Tailwind utility on the same element always wins, the way it does over a shadcn component.
-- **Restyled primitives stay in `@pairlens/ui`** (menus, dialogs, tables, inputs). Its old class names point at the colours here, so `bg-muted` is the well.
+- **shadcn names mean the colours here.** `bg-muted` is the well, `bg-accent` is raised and `text-muted-foreground` is the quiet text, so a component pasted from shadcn is already in the look. In your own code write `bg-well`, `bg-raised` and `text-quiet`: they say what they are.
 - For a class name on an element of your own, such as a Base UI trigger, use the functions in `/classes`: `className={button({ variant: 'second' })}`.
 
 ## The rules
 
-| Read                                   | Before you                                |
-| -------------------------------------- | ----------------------------------------- |
-| [docs/look.md](docs/look.md)           | Pick a colour, a size or a corner         |
-| [docs/words.md](docs/words.md)         | Write a heading, a button or a sentence   |
-| [docs/motion.md](docs/motion.md)       | Move anything                             |
-| [docs/terminal.md](docs/terminal.md)   | Bring any of this into the terminal       |
-| [docs/migration.md](docs/migration.md) | Move something still in the old look over |
+| Read                                 | Before you                              |
+| ------------------------------------ | --------------------------------------- |
+| [docs/look.md](docs/look.md)         | Pick a colour, a size or a corner       |
+| [docs/words.md](docs/words.md)       | Write a heading, a button or a sentence |
+| [docs/motion.md](docs/motion.md)     | Move anything                           |
+| [docs/terminal.md](docs/terminal.md) | Draw or change anything in the terminal |
+
+`bun run check-look`, at the root of the repo, holds the ones a machine can read. It runs in CI and before every push, and it names the file, the line and what to use instead: Tailwind's own colours, colours written by hand, gradients, glass, glows, small spaced capitals, names that are gone, a shadcn component nothing uses, and a plugin bundle older than its components.
 
 What a component is for, and what it is not for, is written on the component itself in `src/react/`.
 
@@ -105,7 +106,7 @@ What a component is for, and what it is not for, is written on the component its
 | The logo               | `Logo`                                                                                    |                               |
 | Around the page (site) | `SiteHeader` `LegalFooter`                                                                |                               |
 
-Not in it yet: menus, dialogs, tables, tooltips and the other shadcn parts of `@pairlens/ui`. They move with the terminal, once its screens are designed.
+Menus, dialogs, tables, tooltips and the other shadcn parts are in `@pairlens/ui`. Add one with `bunx shadcn add` when a screen needs it, not before: `check-look` refuses a component nothing uses.
 
 ## Changing it
 

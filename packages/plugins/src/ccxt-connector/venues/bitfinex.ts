@@ -129,7 +129,6 @@ export const bitfinexMarketConnectorManifest: PluginManifest =
     displayName: 'Bitfinex',
     marketId: 'bitfinex',
     icon: ICON_URL,
-    gradient: 'from-green-600 to-emerald-800',
     abbr: 'BFX',
     tickerSnapshot: true,
     triggerOrders: true,

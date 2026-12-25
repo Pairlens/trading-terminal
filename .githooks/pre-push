@@ -1,6 +1,6 @@
 #!/bin/sh
-# Pre-push quality gate — mirrors the first two CI steps so a push that
-# would fail CI is rejected locally first.
+# Pre-push quality gate — mirrors the quick CI steps so a push that would
+# fail CI is rejected locally first.
 #
 #   bypass in an emergency:  git push --no-verify
 #
@@ -10,6 +10,9 @@ set -e
 
 echo '[pre-push] prettier --check .'
 bunx prettier --check .
+
+echo '[pre-push] bun run check-look'
+bun run check-look
 
 echo '[pre-push] bun run lint'
 bun run lint

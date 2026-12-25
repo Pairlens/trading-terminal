@@ -3,6 +3,7 @@
 
 /* The tiles a workflow is made of, on the dots of the canvas they come from. */
 .step-kinds {
+  /* look-ok: the dots */
   background: radial-gradient(var(--key) 1.1px, transparent 1.3px) 7px 7px /
     22px 22px;
 }

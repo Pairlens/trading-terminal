@@ -81,7 +81,7 @@ export const SETTINGS_SEARCH_INDEX: ReadonlyArray<SettingsSearchEntry> = [
     keywords: [
       'assistant',
       'ai',
-      'orb',
+      'bubble',
       'copilot',
       'placement',
       'floating',

@@ -15,12 +15,6 @@ import {
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
 import { Input } from '@pairlens/ui/components/ui/input'
-import {
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarMenu,
-} from '@pairlens/ui/components/ui/sidebar'
 
 import { useCreateWorkspaceDialogStore } from '@/stores/create-workspace-dialog-store'
 import { useCustomWorkspacesStore } from '@/stores/custom-workspaces-store'
@@ -153,7 +147,7 @@ export function WorkspaceTreeSidebar() {
           </Button>
         </div>
       </header>
-      <SidebarContent>
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-auto">
         {workspaces.length === 0 && folders.length === 0 ? (
           <div className="flex flex-col px-3 pt-2">
             <div className="rounded-board bg-(--section-workspaces) p-3">
@@ -185,47 +179,43 @@ export function WorkspaceTreeSidebar() {
             </Button>
           </div>
         ) : (
-          <SidebarGroup className="px-0">
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <WorkspaceTree
-                  workspaces={workspaces}
-                  folders={folders}
-                  activeWorkspaceId={activeWorkspaceId}
-                  onNavigate={(wsId) =>
-                    void navigate({
-                      to: '/workspace/$workspaceId',
-                      params: { workspaceId: wsId },
-                    })
-                  }
-                  onRenameWorkspace={(id, name) => {
-                    setRenameTarget({ id, name, type: 'workspace' })
-                    setRenameDraft(name)
-                  }}
-                  onChangeIcon={(wsId, iconName) =>
-                    updateWorkspace(wsId, { icon: iconName })
-                  }
-                  onEditVariables={(wsId) => setEditTargetId(wsId)}
-                  onShareWorkspace={(wsId) => setShareTargetId(wsId)}
-                  onDeleteWorkspace={(id, name) =>
-                    setDeleteTarget({ id, name, type: 'workspace' })
-                  }
-                  onMoveWorkspace={moveWorkspace}
-                  onRenameFolder={(id, name) => {
-                    setRenameTarget({ id, name, type: 'folder' })
-                    setRenameDraft(name)
-                  }}
-                  onDeleteFolder={(id, name) =>
-                    setDeleteTarget({ id, name, type: 'folder' })
-                  }
-                  onNewSubfolder={(parentId) => setNewFolderParentId(parentId)}
-                  onMoveFolder={moveFolder}
-                />
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          <ul className="flex w-full min-w-0 flex-col px-2 py-2">
+            <WorkspaceTree
+              workspaces={workspaces}
+              folders={folders}
+              activeWorkspaceId={activeWorkspaceId}
+              onNavigate={(wsId) =>
+                void navigate({
+                  to: '/workspace/$workspaceId',
+                  params: { workspaceId: wsId },
+                })
+              }
+              onRenameWorkspace={(id, name) => {
+                setRenameTarget({ id, name, type: 'workspace' })
+                setRenameDraft(name)
+              }}
+              onChangeIcon={(wsId, iconName) =>
+                updateWorkspace(wsId, { icon: iconName })
+              }
+              onEditVariables={(wsId) => setEditTargetId(wsId)}
+              onShareWorkspace={(wsId) => setShareTargetId(wsId)}
+              onDeleteWorkspace={(id, name) =>
+                setDeleteTarget({ id, name, type: 'workspace' })
+              }
+              onMoveWorkspace={moveWorkspace}
+              onRenameFolder={(id, name) => {
+                setRenameTarget({ id, name, type: 'folder' })
+                setRenameDraft(name)
+              }}
+              onDeleteFolder={(id, name) =>
+                setDeleteTarget({ id, name, type: 'folder' })
+              }
+              onNewSubfolder={(parentId) => setNewFolderParentId(parentId)}
+              onMoveFolder={moveFolder}
+            />
+          </ul>
         )}
-      </SidebarContent>
+      </div>
 
       {/* Dialogs */}
       <CreateWorkspaceDialog open={createOpen} onOpenChange={setCreateOpen} />

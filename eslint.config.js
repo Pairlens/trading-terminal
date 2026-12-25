@@ -23,11 +23,6 @@ export default [
       'apps/registry/static/**',
       'apps/desktop/src-tauri/target/**',
       'apps/desktop/src-tauri/gen/**',
-      // design-sync tooling + its (gitignored) build artifacts — preview
-      // fixtures and scripts that live outside every package tsconfig.
-      '.design-sync/**',
-      'ds-bundle/**',
-      'packages/ui/.ds-tmp/**',
       'documents/**',
       // Design handoff bundles: HTML prototypes + prototype runtime, reference
       // material only — never production code.

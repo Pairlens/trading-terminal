@@ -51,7 +51,7 @@ export function ResearchSectionRenderer({
   )
 
   return (
-    <div className="divide-y divide-border/30 text-sm leading-relaxed text-foreground">
+    <div className="divide-y divide-(--pane-rule) text-sm leading-relaxed text-foreground">
       {sections.map((section, i) => {
         const Renderer = SECTION_RENDERERS[section.slug] ?? DefaultSection
         return (

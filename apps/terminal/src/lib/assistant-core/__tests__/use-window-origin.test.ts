@@ -11,9 +11,9 @@ import {
 /** The window as the three placements park it, 616x660. */
 const FRAME = { left: 820, top: 100, width: 616, height: 660 }
 
-function origin(orb: { left: number; top: number }) {
+function origin(bubble: { left: number; top: number }) {
   const result = assistantWindowOrigin(FRAME, {
-    ...orb,
+    ...bubble,
     width: 30,
     height: 30,
   })
@@ -27,15 +27,15 @@ function parse(value: string) {
 }
 
 describe('assistant window origin', () => {
-  test('the origin is the orb centre in the window’s coordinates', () => {
-    // Floating: the orb sits just under the window's bottom-right corner.
+  test('the origin is the bubble centre in the window’s coordinates', () => {
+    // Floating: the bubble sits just under the window's bottom-right corner.
     const point = parse(origin({ left: 1215, top: 775 }).transformOrigin)
     expect(point.x).toBe(1215 + 15 - FRAME.left)
     expect(point.y).toBe(775 + 15 - FRAME.top)
   })
 
-  test('the collapsed window travels toward the orb, not just down', () => {
-    // Rail placement: the orb is up and to the LEFT, so the panel has to
+  test('the collapsed window travels toward the bubble, not just down', () => {
+    // Rail placement: the bubble is up and to the LEFT, so the panel has to
     // fold that way. The old fixed `y: 12` sent it downward from every
     // placement, which is the bug this whole module exists to fix.
     const rail = origin({ left: 20, top: 140 })
@@ -47,7 +47,7 @@ describe('assistant window origin', () => {
     expect(floating.offset.y).toBeGreaterThan(0)
   })
 
-  test('a window dragged across the screen still only leans at the orb', () => {
+  test('a window dragged across the screen still only leans at the bubble', () => {
     // Otherwise the panel swoops the width of the display, which reads as
     // a bug rather than as an origin.
     const far = origin({ left: 0, top: 0 })

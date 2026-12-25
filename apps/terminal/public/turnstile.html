@@ -17,70 +17,97 @@
     <meta name="referrer" content="no-referrer" />
     <title>Security check</title>
     <style>
+      /* A page of its own, with no build step and no stylesheet: the numbers
+         are copied from packages/design-system/src/styles/tokens.css. */
       :root {
         color-scheme: light dark;
-        --bg: #ffffff;
-        --fg: #1a1714;
-        --muted: #6b655e;
+        --background: #f6f3ee;
+        --foreground: #231e19;
+        --quiet: #69625b;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: rgb(10, 8, 6);
-          --fg: #ece8e3;
-          --muted: #9a948d;
+          --background: #0a0806;
+          --foreground: #edebe7;
+          --quiet: #a09b95;
         }
       }
       :root[data-theme='light'] {
         color-scheme: light;
-        --bg: #ffffff;
-        --fg: #1a1714;
-        --muted: #6b655e;
+        --background: #f6f3ee;
+        --foreground: #231e19;
+        --quiet: #69625b;
       }
       :root[data-theme='dark'] {
         color-scheme: dark;
-        --bg: rgb(10, 8, 6);
-        --fg: #ece8e3;
-        --muted: #9a948d;
+        --background: #0a0806;
+        --foreground: #edebe7;
+        --quiet: #a09b95;
       }
       html,
       body {
         margin: 0;
         height: 100%;
-        background: var(--bg);
-        color: var(--fg);
+        background: var(--background);
+        color: var(--foreground);
         font-family:
-          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
-          Arial, sans-serif;
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
       }
       main {
         box-sizing: border-box;
         min-height: 100%;
+        max-width: 420px;
+        margin: 0 auto;
         display: flex;
         flex-direction: column;
-        align-items: center;
         justify-content: center;
-        gap: 10px;
-        padding: 24px;
-        text-align: center;
+        padding: 28px;
       }
-      .brand {
-        margin: 0;
-        font-family: Georgia, 'Times New Roman', serif;
-        font-size: 17px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+      img {
+        width: 132px;
+        margin-bottom: 32px;
+      }
+      /* The logo is drawn once for each ground. */
+      .on-dark {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .on-dark {
+          display: block;
+        }
+        .on-light {
+          display: none;
+        }
+      }
+      [data-theme='light'] .on-light,
+      [data-theme='dark'] .on-dark {
+        display: block;
+      }
+      [data-theme='light'] .on-dark,
+      [data-theme='dark'] .on-light {
+        display: none;
       }
       h1 {
-        margin: 4px 0 0;
-        font-size: 20px;
-        font-weight: 600;
+        margin: 0 0 10px;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+      /* Tight spacing is for Latin letters. */
+      :root:is(:lang(ja), :lang(ko), :lang(ru), :lang(th), :lang(uk), :lang(zh))
+        h1 {
+        line-height: 1.25;
+        letter-spacing: 0;
       }
       #sub {
-        margin: 0 0 8px;
-        max-width: 34ch;
-        font-size: 13.5px;
+        margin: 0 0 24px;
+        font-size: 14px;
         line-height: 1.5;
-        color: var(--muted);
+        color: var(--quiet);
       }
       #widget {
         min-height: 65px;
@@ -89,7 +116,8 @@
   </head>
   <body>
     <main>
-      <p class="brand">Pairlens</p>
+      <img class="on-light" src="/logo-on-light.svg" alt="Pairlens" />
+      <img class="on-dark" src="/logo-on-dark.svg" alt="Pairlens" />
       <h1 id="title">Security check</h1>
       <p id="sub">
         Making sure a person, not a script, is asking for a sign-in code. This

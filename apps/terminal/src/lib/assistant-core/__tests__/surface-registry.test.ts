@@ -138,7 +138,7 @@ describe('AssistantSurfaceRegistry', () => {
       id: 'chart',
       getPriority: () => 50,
       // Mounted but with nothing to suggest: the page's line should win
-      // rather than the orb falling silent.
+      // rather than the bubble falling silent.
       getSuggestion: () => null,
     })
     expect(registry.getSuggestion()).toEqual({ key: 'suggest.page' })

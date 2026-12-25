@@ -36,25 +36,35 @@ A bubble replaces the small capitals above a heading. It never joins them.
 
 ## Colours a theme can break, and the ones it cannot
 
-A theme sets `--muted`, `--muted-foreground`, `--chart-2` and `--destructive`, and many of the 18 set them too faint. Measured on their own card on 23 December 2026:
+A theme sets `--muted`, `--muted-foreground`, `--chart-2` and `--destructive`, and many of the 18 set them too faint. On their own card:
 
 - `--muted` can barely be told from `--card` in 15 dark themes. In eye-comfort and crypto-gold it is as good as the same colour.
 - `--muted-foreground` is under 4.5:1 in 15 dark themes, down to 3.6 in eye-comfort.
 - `--up` is under 4.5:1 in 15 light themes, down to 1.9 in cyberpunk-neon. `--down` is in seven light and seven dark ones.
-- `--primary-foreground` on `--primary` is under 4.5:1 in nine themes. In dark: royal-violet (2.9), arctic-blue (3.0), infrared and terminal-classic (3.4). In light: sakura-bloom (3.7), emerald-matrix (4.1), arctic-blue and midnight-ember (4.3), electric-lime (4.4) and burnt-orange (4.5, just under).
 
-These names work the readable shade out from whatever the theme brought, so use them and leave the raw ones alone:
+So the readable shade is worked out from whatever the theme brought:
 
-| For                                    | Use                          | Not                      |
-| -------------------------------------- | ---------------------------- | ------------------------ |
-| A surface inside a card                | `--well` (`bg-well`)         | `bg-muted/40`            |
-| A chosen chip, a row under the pointer | `--raised`                   | `bg-accent`              |
-| Second-level text                      | `--quiet` (`text-quiet`)     | `text-muted-foreground`  |
-| A gain or a loss, as text              | `--up-text`, `--down-text`   | `text-up`, `text-down`   |
-| Behind the rows of an order book       | `--up-wash`, `--down-wash`   | a percentage of your own |
-| A buy or sell button                   | `button({ variant: 'buy' })` | `bg-up`                  |
+| For                                    | In a class                   | In a stylesheet            | Not                      |
+| -------------------------------------- | ---------------------------- | -------------------------- | ------------------------ |
+| A surface inside a card                | `bg-well`                    | `--well`                   | `--muted`, `bg-muted/40` |
+| A chosen chip, a row under the pointer | `bg-raised`                  | `--raised`                 | `--accent`               |
+| Second-level text                      | `text-quiet`                 | `--quiet`                  | `--muted-foreground`     |
+| A gain or a loss, as text              | `text-up`, `text-down`       | `--up-text`, `--down-text` | `--up`, `--down`         |
+| Behind the rows of an order book       | `bg-up-wash`, `bg-down-wash` | `--up-wash`, `--down-wash` | a percentage of your own |
+| A buy or sell button                   | `button({ variant: 'buy' })` | `--up-fill`, `--down-fill` | `bg-up`                  |
 
-They read at 4.5:1 or better in every theme. The main button's text is the one gap left: it takes `--primary` as the theme has it, so those nine themes need a new `--primary-foreground` in the terminal's first step.
+They read at 4.5:1 or better in every theme, and so does the text of the main button. The tests of this package measure both.
+
+The shadcn names are safe **in a class** (`bg-muted`, `bg-accent`, `text-muted-foreground`): `apps/terminal/src/styles.css` points each one at the shade above, because pasted components come with them. In a stylesheet the raw name is still the faint one.
+
+## shadcn
+
+Menus, dialogs, tables and inputs come from shadcn and live in `packages/ui`, restyled in place. After `bunx shadcn add`, before anything uses the new component:
+
+- Corners: a multiple of `--radius` (`rounded-pick`, `rounded-chip`, `rounded-board`), so the square themes stay square.
+- No outline and no shadow, unless it floats over the page. A menu, a popover or a dialog sits on `bg-float` and keeps its shadow.
+- A chosen or hovered row is `bg-raised`, an input is `bg-well`.
+- If plugins should have it, export it from `packages/ui/src/plugin-surface.ts` and run `bun run build:plugin-surface` in that package.
 
 ## Seventeen languages
 
@@ -71,3 +81,13 @@ The site speaks English. The terminal speaks 17 languages, so every heading has 
 ## On the phone
 
 The shell stamps `data-viewport="mobile"` on `<html>`, and everything a thumb hits grows to 44px, 48px for buy and sell. Type and colours stay.
+
+## Check every change
+
+- `bun run check-look`, then your eyes.
+- All 18 themes, dark and light. Boomerg first: square corners and its own fonts.
+- English, German and Japanese on every surface with a heading: the longest, and one without Space Grotesk.
+- 1440px wide, 800px wide, then the phone.
+- Reduced motion on.
+- A board next to its old self: every price and every row in the same place, at the same frame rate.
+- The docs pages that show the surface, with new screenshots, in the same change.

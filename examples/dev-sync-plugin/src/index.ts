@@ -11,10 +11,10 @@ import type {
 export const manifest: PluginManifest = {
   id: 'dev-sync',
   name: 'Dev Sync',
-  version: '0.1.0',
+  version: '0.1.1',
   author: 'Pairlens',
   description:
-    'Demonstrates cross-panel communication via the Service Registry — one panel controls another',
+    'Demonstrates cross-panel communication via the Service Registry: one panel controls another',
   homepage: 'https://pairlens.finance',
   capabilities: [],
   config: {},

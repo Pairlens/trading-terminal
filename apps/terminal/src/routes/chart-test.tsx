@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 
 import { FastFinancialChart } from '@pairlens/fast-financial-charts/react'
+import { Button } from '@pairlens/ui/components/ui/button'
 import type {
   BuiltInIndicatorType,
   ChartBar,
@@ -13,6 +14,10 @@ import type {
   IndicatorInstanceInput,
   Timeframe,
 } from '@pairlens/fast-financial-charts/types'
+import { usePairlensChartTheme } from '@/hooks/use-chart-theme'
+import { MAIN_SERIES_HUE, drawingStyles } from '@/lib/drawing-look'
+
+const DRAWING_STYLES = drawingStyles({})
 
 // Generate realistic-looking mock OHLCV data
 function generateMockBars(count: number): Array<ChartBar> {
@@ -83,6 +88,7 @@ function ChartTestPage() {
     [],
   )
   const timeframe: Timeframe = '5m'
+  const theme = usePairlensChartTheme('background')
 
   const toggleIndicator = (type: BuiltInIndicatorType) => {
     setIndicators((prev) => {
@@ -101,120 +107,66 @@ function ChartTestPage() {
   }
 
   return (
-    <div
-      style={{
-        width: '100vw',
-        height: '100vh',
-        background: '#0a0a0f',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
+    <div className="flex h-screen w-screen flex-col bg-background">
       {/* Toolbar */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 8,
-          padding: 8,
-          background: '#111',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
-        <span style={{ color: '#888', fontSize: 12 }}>Chart Type:</span>
+      <div className="flex flex-wrap items-center gap-2 bg-card p-2 text-xs">
+        <span className="text-muted-foreground">Chart type</span>
         {CHART_TYPES.map((type) => (
-          <button
+          <Button
             key={type}
+            size="xs"
+            variant={chartType === type ? 'solid' : 'outline'}
             onClick={() => setChartType(type)}
-            style={{
-              padding: '4px 8px',
-              fontSize: 11,
-              cursor: 'pointer',
-              background: chartType === type ? '#4aa8ff' : '#222',
-              color: chartType === type ? '#fff' : '#888',
-              border: 'none',
-              borderRadius: 4,
-            }}
           >
             {type}
-          </button>
+          </Button>
         ))}
 
-        <span style={{ color: '#333', margin: '0 4px' }}>|</span>
-        <span style={{ color: '#888', fontSize: 12 }}>Tools:</span>
+        <span className="ml-3 text-muted-foreground">Tools</span>
         {DRAWING_TOOLS.map((tool) => (
-          <button
+          <Button
             key={tool}
+            size="xs"
+            variant={activeTool === tool ? 'solid' : 'outline'}
             onClick={() => setActiveTool(activeTool === tool ? null : tool)}
-            style={{
-              padding: '4px 8px',
-              fontSize: 11,
-              cursor: 'pointer',
-              background: activeTool === tool ? '#34d399' : '#222',
-              color: activeTool === tool ? '#000' : '#888',
-              border: 'none',
-              borderRadius: 4,
-            }}
           >
             {tool}
-          </button>
+          </Button>
         ))}
 
-        <span style={{ color: '#333', margin: '0 4px' }}>|</span>
-        <span style={{ color: '#888', fontSize: 12 }}>Indicators:</span>
+        <span className="ml-3 text-muted-foreground">Indicators</span>
         {(['RSI', 'MACD'] as const).map((type) => (
-          <button
+          <Button
             key={type}
+            size="xs"
+            variant={
+              indicators.some((i) => i.type === type) ? 'solid' : 'outline'
+            }
             onClick={() => toggleIndicator(type)}
-            style={{
-              padding: '4px 8px',
-              fontSize: 11,
-              cursor: 'pointer',
-              background: indicators.some((i) => i.type === type)
-                ? '#ffb020'
-                : '#222',
-              color: indicators.some((i) => i.type === type) ? '#000' : '#888',
-              border: 'none',
-              borderRadius: 4,
-            }}
           >
             {type}
-          </button>
+          </Button>
         ))}
 
-        <span style={{ color: '#333', margin: '0 4px' }}>|</span>
-        <button
+        <Button
+          size="xs"
+          variant="ghost"
+          className="ml-3"
           onClick={() => chartRef.current?.executeCommand({ type: 'undo' })}
-          style={{
-            padding: '4px 8px',
-            fontSize: 11,
-            cursor: 'pointer',
-            background: '#222',
-            color: '#888',
-            border: 'none',
-            borderRadius: 4,
-          }}
         >
           Undo
-        </button>
-        <button
+        </Button>
+        <Button
+          size="xs"
+          variant="ghost"
           onClick={() => chartRef.current?.executeCommand({ type: 'redo' })}
-          style={{
-            padding: '4px 8px',
-            fontSize: 11,
-            cursor: 'pointer',
-            background: '#222',
-            color: '#888',
-            border: 'none',
-            borderRadius: 4,
-          }}
         >
           Redo
-        </button>
+        </Button>
       </div>
 
       {/* Chart */}
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div className="min-h-0 flex-1">
         <FastFinancialChart
           ref={chartRef}
           compareMode="indexed"
@@ -229,11 +181,13 @@ function ChartTestPage() {
               id: 'BTC-MOCK',
               label: 'BTC/USD',
               bars,
-              color: '#4aa8ff',
+              color: MAIN_SERIES_HUE,
               pricePrecision: 2,
             },
           ]}
           style={{ width: '100%', height: '100%' }}
+          theme={theme}
+          drawingStyleDefaults={DRAWING_STYLES}
           timeframe={timeframe}
         />
       </div>
