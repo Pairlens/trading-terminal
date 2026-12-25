@@ -276,6 +276,7 @@ export const KUCOIN_FUTURES_ADAPTER_INFO: MarketAdapterInfo = {
   iconUrl: ICON_URL,
   triggerOrders: true,
   maxLeverage: KUCOIN_FUTURES_MAX_LEVERAGE,
+  leverageOnOrder: true,
 }
 
 export const kucoinFuturesMarketConnectorManifest: PluginManifest =
@@ -289,6 +290,7 @@ export const kucoinFuturesMarketConnectorManifest: PluginManifest =
     abbr: 'KCF',
     timeframes: [...KUCOIN_FUTURES_TIMEFRAMES],
     maxLeverage: KUCOIN_FUTURES_MAX_LEVERAGE,
+    leverageOnOrder: true,
     // No sandbox at all (see the header). Machine-readable so the terminal
     // never fans a paper-mode credential here and initializes the connector
     // against the PRODUCTION host.

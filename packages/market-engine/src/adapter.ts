@@ -92,6 +92,11 @@ export type MarketAdapterInfo = {
    * the selector, and the venue still owns the final refusal.
    */
   maxLeverage?: number
+  /**
+   * In isolated margin the venue reads the leverage off the order, so one that
+   * names none is 1x. Everywhere else it is the account's own setting.
+   */
+  leverageOnOrder?: boolean
 }
 
 export interface MarketAdapter {

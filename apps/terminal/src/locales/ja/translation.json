@@ -4600,6 +4600,8 @@
       "thisOutcome": "この結果",
       "priceCentsRange": "0¢ から 100¢ の価格を入力してください",
       "leverage": "レバレッジ",
+      "leverageAsSet": "{{venue}}での設定どおり",
+      "leverageOnOrder": "1x（クロスマージンは設定どおり）",
       "reduceOnly": "リデュースオンリー",
       "reduceOnlyHint": "既存ポジションを減らすだけで、反対側を建てることはありません。",
       "notional": "想定元本",

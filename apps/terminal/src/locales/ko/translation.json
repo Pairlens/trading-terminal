@@ -4600,6 +4600,8 @@
       "thisOutcome": "이 결과",
       "priceCentsRange": "0¢에서 100¢ 사이의 가격을 입력하세요",
       "leverage": "레버리지",
+      "leverageAsSet": "{{venue}}에 설정된 값",
+      "leverageOnOrder": "1x (교차 마진은 설정된 값)",
       "reduceOnly": "리듀스온리",
       "reduceOnlyHint": "보유 포지션을 줄이기만 하며 반대 포지션은 열지 않습니다.",
       "notional": "명목 가치",

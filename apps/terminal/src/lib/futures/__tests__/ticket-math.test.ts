@@ -61,6 +61,16 @@ describe('perpNotional', () => {
 })
 
 describe('estimateLiquidationPrice', () => {
+  test("has no answer while the leverage is the account's own", () => {
+    expect(
+      estimateLiquidationPrice({
+        entryPrice: 60_000,
+        leverage: null,
+        side: 'buy',
+      }),
+    ).toBeNull()
+  })
+
   test('a long liquidates below entry, a short above', () => {
     const long = estimateLiquidationPrice({
       entryPrice: 60000,

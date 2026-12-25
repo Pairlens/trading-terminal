@@ -439,6 +439,7 @@ export function getConnectorAdapterInfo(
     limitOnly,
     ...(marketOrders ? { marketOrders } : {}),
     ...(maxLeverage !== undefined ? { maxLeverage } : {}),
+    ...(meta?.['leverageOnOrder'] === true ? { leverageOnOrder: true } : {}),
     requiresDesktop,
     credentialedMarketData,
   }
