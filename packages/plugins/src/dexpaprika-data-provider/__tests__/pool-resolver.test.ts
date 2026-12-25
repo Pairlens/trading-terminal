@@ -182,3 +182,29 @@ describe('resolvePool — address-based long-tail path', () => {
     expect(calls).toHaveLength(3)
   })
 })
+
+describe('resolvePool when the request never got through', () => {
+  const mint = 'So11111111111111111111111111111111111111112'
+
+  it('throws, because "no pool" would stop the next provider being asked', async () => {
+    // What a browser answers for a host that sends no CORS header.
+    globalThis.fetch = mock(async () => {
+      throw new TypeError('Failed to fetch')
+    }) as unknown as typeof fetch
+    await expect(resolvePool(`${mint}-USDC`, 'solana')).rejects.toThrow(
+      'Failed to fetch',
+    )
+  })
+
+  it('throws on a refusal, and still reads an empty answer as no pool', async () => {
+    globalThis.fetch = mock(
+      async () => new Response('slow down', { status: 429 }),
+    ) as unknown as typeof fetch
+    await expect(resolvePool(`${mint}-USDC`, 'solana')).rejects.toThrow()
+
+    globalThis.fetch = mock(
+      async () => new Response(JSON.stringify({ results: [] })),
+    ) as unknown as typeof fetch
+    expect(await resolvePool(`${mint}-USDC`, 'solana')).toBeNull()
+  })
+})

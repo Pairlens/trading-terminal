@@ -43,9 +43,14 @@ import type {
   PluginLifecycleListener,
 } from '@pairlens/plugin-system/types'
 import type { TradeEventProps, TradeFailReason } from '@/lib/analytics-events'
+import type { OrderAccount } from '@/stores/order-events-store'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
 import { loadBalances, tellAccountUnread } from '@/lib/account-balances'
-import { getOrderEvents, upsertOrderEvent } from '@/stores/order-events-store'
+import {
+  cancelParams,
+  getOrderEvents,
+  upsertOrderEvent,
+} from '@/stores/order-events-store'
 import {
   clearBalancesForCredential,
   clearBalancesForScope,
@@ -300,10 +305,6 @@ type MarketDataContextValue = {
     market: string,
     orderId: string,
     pair: string,
-    credentialId?: string,
-    /** Set for trigger (TP/SL) orders — routes to the venue's
-     * trigger-order cancel endpoint where that differs. */
-    opts?: { trigger?: boolean },
   ) => Promise<OrderResult>
   refreshWalletBalances: (
     market: string,
@@ -499,6 +500,7 @@ function recordOrderEvent(
   order: NormalizedOrderUpdate,
   market: string,
   mode: 'paper' | 'live',
+  account: OrderAccount,
 ) {
   upsertOrderEvent({
     orderId: order.orderId,
@@ -515,6 +517,7 @@ function recordOrderEvent(
     fee: order.fee,
     feeCcy: order.feeCcy,
     ts: order.ts,
+    account,
     ...(order.triggerOrder ? { triggerOrder: true } : {}),
     ...(order.triggerPrice ? { triggerPrice: order.triggerPrice } : {}),
   })
@@ -901,7 +904,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               (data) => {
                 const order = data as NormalizedOrderUpdate
                 if (!order?.orderId) return
-                recordOrderEvent(order, venueMarket, cred.mode)
+                recordOrderEvent(order, venueMarket, cred.mode, {
+                  credentialId: cred.id,
+                })
 
                 // Feed realized PnL from this fill into the daily-loss guard.
                 // Only live-stream fills are counted — REST history backfill is
@@ -941,7 +946,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               ]
               for (const order of orders) {
                 if (!order.orderId) continue
-                recordOrderEvent(order, venueMarket, cred.mode)
+                recordOrderEvent(order, venueMarket, cred.mode, {
+                  credentialId: cred.id,
+                })
               }
             })
             .catch((err) => {
@@ -1173,7 +1180,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 ]
                 for (const order of orders) {
                   if (!order.orderId) continue
-                  recordOrderEvent(order, marketId, 'live')
+                  recordOrderEvent(order, marketId, 'live', {
+                    walletId: wallet.id,
+                  })
                 }
               })
               .catch((err) =>
@@ -1907,17 +1916,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       market: string,
       orderId: string,
       pair: string,
-      credentialId?: string,
-      opts?: { trigger?: boolean },
     ): Promise<OrderResult> => {
       pluginManager.setContext({ market, country: getCountrySetting() })
-      const result = (await pluginManager.execute('trading:orders', {
-        action: 'cancel',
-        orderId,
-        pair,
-        ...(credentialId ? { credentialId } : {}),
-        ...(opts?.trigger ? { trigger: true } : {}),
-      })) as OrderResult
+      const result = (await pluginManager.execute(
+        'trading:orders',
+        cancelParams(orderId, pair),
+      )) as OrderResult
       // Optimistically reflect the cancel in the local journal. CEX private
       // streams echo it anyway; DEX venues have no stream, so without this
       // the order would show as live until the next backfill.

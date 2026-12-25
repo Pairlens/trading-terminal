@@ -179,4 +179,18 @@ export type CcxtFuturesVenueConfig = CcxtVenueConfig & {
     exchange: CcxtFuturesExchangeLike,
     symbols: Array<string>,
   ) => Promise<Array<Record<string, unknown>>>
+  /**
+   * Mark and index prices, keyed by ccxt symbol, for venues whose funding rows
+   * carry neither.
+   *
+   * Without them a contract has a rate and nothing to measure a basis from.
+   * OKX is the case it exists for: it publishes both, on endpoints of their
+   * own, one call each for the whole venue.
+   */
+  ratePrices?: (
+    exchange: CcxtFuturesExchangeLike,
+  ) => Promise<Map<string, RatePrices>>
 }
+
+/** What a perp trades at, and the spot price it is measured against. */
+export type RatePrices = { markPrice?: number; indexPrice?: number }

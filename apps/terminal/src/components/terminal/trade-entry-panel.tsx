@@ -1226,6 +1226,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               fee: '0',
               feeCcy: '',
               ts: Date.now(),
+              account: { walletId: selectedWallet.id },
             })
             showTradeToast({
               side,
