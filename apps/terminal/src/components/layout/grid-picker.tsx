@@ -37,10 +37,8 @@ export function GridPicker({ onSelect }: GridPickerProps) {
               <button
                 key={`${col}-${row}`}
                 type="button"
-                className={`size-6 rounded-sm border transition-colors ${
-                  isHighlighted
-                    ? 'border-primary bg-primary/20'
-                    : 'border-muted-foreground/20 bg-well hover:border-muted-foreground/40'
+                className={`size-6 rounded-[6px] transition-colors ${
+                  isHighlighted ? 'bg-primary' : 'bg-key'
                 }`}
                 onMouseEnter={() => setHovered({ col: col + 1, row: row + 1 })}
                 onClick={() => onSelect(col + 1, row + 1)}

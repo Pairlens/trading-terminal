@@ -94,7 +94,6 @@ export const bybitMarketConnectorManifest: PluginManifest =
     displayName: 'ByBit',
     marketId: 'bybit',
     icon: ICON_URL,
-    gradient: 'from-orange-500 to-orange-600',
     abbr: 'BB',
     tickerSnapshot: true,
     triggerOrders: true,

@@ -14,11 +14,11 @@ export type SyncDisplayService = {
 }
 
 const COLORS = [
-  { label: 'Cyan', value: '#06b6d4' },
-  { label: 'Green', value: '#22c55e' },
-  { label: 'Amber', value: '#f59e0b' },
-  { label: 'Rose', value: '#f43f5e' },
-  { label: 'Violet', value: '#8b5cf6' },
+  { label: 'Cyan', value: '#4fc4cf' },
+  { label: 'Green', value: '#8fcf5a' },
+  { label: 'Amber', value: '#ddb049' },
+  { label: 'Rose', value: '#ff5da2' },
+  { label: 'Violet', value: '#a99bff' },
 ]
 
 const MESSAGES = [
@@ -60,8 +60,6 @@ export function ControllerPanel() {
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          borderBottom: '1px solid var(--border)',
-          paddingBottom: 12,
         }}
       >
         <span style={{ fontSize: 14, fontWeight: 600 }}>Sync Controller</span>
@@ -70,10 +68,8 @@ export function ControllerPanel() {
             fontSize: 10,
             padding: '1px 6px',
             borderRadius: 9999,
-            background: connected
-              ? 'color-mix(in srgb, var(--chart-2) 20%, transparent)'
-              : 'color-mix(in srgb, var(--destructive) 20%, transparent)',
-            color: connected ? 'var(--chart-2)' : 'var(--destructive)',
+            background: connected ? 'var(--secondary)' : 'var(--well)',
+            color: connected ? 'var(--secondary-foreground)' : 'var(--quiet)',
           }}
         >
           {connected ? 'connected' : 'waiting for display'}
@@ -89,7 +85,7 @@ export function ControllerPanel() {
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            color: 'var(--muted-foreground)',
+            color: 'var(--quiet)',
             fontSize: 12,
             textAlign: 'center',
           }}
@@ -106,11 +102,8 @@ export function ControllerPanel() {
           <div>
             <div
               style={{
-                fontSize: 10,
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                color: 'var(--muted-foreground)',
+                fontSize: 11,
+                color: 'var(--quiet)',
                 marginBottom: 6,
               }}
             >
@@ -124,9 +117,9 @@ export function ControllerPanel() {
                   style={{
                     padding: '4px 10px',
                     fontSize: 11,
-                    borderRadius: 6,
-                    border: '1px solid var(--border)',
-                    background: 'transparent',
+                    borderRadius: 'calc(var(--radius) * 5 / 6)',
+                    border: 'none',
+                    background: 'var(--well)',
                     color: c.value,
                     cursor: 'pointer',
                   }}
@@ -141,11 +134,8 @@ export function ControllerPanel() {
           <div>
             <div
               style={{
-                fontSize: 10,
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                color: 'var(--muted-foreground)',
+                fontSize: 11,
+                color: 'var(--quiet)',
                 marginBottom: 6,
               }}
             >
@@ -165,9 +155,9 @@ export function ControllerPanel() {
                   style={{
                     padding: '4px 10px',
                     fontSize: 11,
-                    borderRadius: 6,
-                    border: '1px solid var(--border)',
-                    background: 'transparent',
+                    borderRadius: 'calc(var(--radius) * 5 / 6)',
+                    border: 'none',
+                    background: 'var(--well)',
                     color: 'var(--foreground)',
                     cursor: 'pointer',
                     textAlign: 'left',
@@ -186,8 +176,8 @@ export function ControllerPanel() {
               style={{
                 padding: '6px 14px',
                 fontSize: 12,
-                borderRadius: 6,
-                border: '1px solid var(--border)',
+                borderRadius: 'calc(var(--radius) * 5 / 6)',
+                border: 'none',
                 background: 'var(--primary)',
                 color: 'var(--primary-foreground)',
                 cursor: 'pointer',
@@ -203,7 +193,7 @@ export function ControllerPanel() {
       <div
         style={{
           fontSize: 10,
-          color: 'var(--muted-foreground)',
+          color: 'var(--quiet)',
           opacity: 0.5,
         }}
       >

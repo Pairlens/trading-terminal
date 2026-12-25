@@ -117,20 +117,21 @@ Everything above runs without any Pairlens server. Optional cloud conveniences (
 
 ## Development
 
-| Command                    | What it does                                     |
-| -------------------------- | ------------------------------------------------ |
-| `bun run dev`              | Terminal (Vite dev server)                       |
-| `bun run dev:desktop`      | Tauri desktop app (requires Rust toolchain)      |
-| `bun run dev:terminal`     | Terminal only                                    |
-| `bun run dev:registry`     | Plugin registry only                             |
-| `bun run build`            | Build all workspaces (Turborepo)                 |
-| `bun run typecheck`        | TypeScript strict check across all workspaces    |
-| `bun run lint`             | ESLint across all workspaces                     |
-| `bun run test`             | All TypeScript tests                             |
-| `bun run test:conformance` | Cross-connector market-data/order contract suite |
-| `bun run conformance`      | Same suite, live per-connector grid              |
-| `bun run format`           | Prettier format                                  |
-| `bun run create:plugin`    | Scaffold a new plugin                            |
+| Command                    | What it does                                         |
+| -------------------------- | ---------------------------------------------------- |
+| `bun run dev`              | Terminal (Vite dev server)                           |
+| `bun run dev:desktop`      | Tauri desktop app (requires Rust toolchain)          |
+| `bun run dev:terminal`     | Terminal only                                        |
+| `bun run dev:registry`     | Plugin registry only                                 |
+| `bun run build`            | Build all workspaces (Turborepo)                     |
+| `bun run typecheck`        | TypeScript strict check across all workspaces        |
+| `bun run lint`             | ESLint across all workspaces                         |
+| `bun run check-look`       | Colours and styles that are not in the design system |
+| `bun run test`             | All TypeScript tests                                 |
+| `bun run test:conformance` | Cross-connector market-data/order contract suite     |
+| `bun run conformance`      | Same suite, live per-connector grid                  |
+| `bun run format`           | Prettier format                                      |
+| `bun run create:plugin`    | Scaffold a new plugin                                |
 
 Run a single package's tests with `bun test packages/<name>`. Every git worktree gets its own derived dev ports, so multiple checkouts can run `bun run dev` in parallel.
 
@@ -167,8 +168,8 @@ packages/
   notification-engine/     Notification rules and delivery
   persistence/             Local/remote persistence adapters
   shared/                  Shared types (client/server API contract)
-  ui/                      ShadCN + Tailwind v4 component library
-  design-system/           The new look, for the site and the terminal (being adopted)
+  ui/                      shadcn primitives in our look
+  design-system/           The look: colours, components and rules, for the site and the terminal
 examples/                  Example third-party plugins
 ```
 

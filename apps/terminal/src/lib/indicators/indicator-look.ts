@@ -10,29 +10,12 @@
  */
 import { getIndicatorDisplayLabel } from './custom-indicator-definitions'
 import { isCustomIndicatorType } from './custom-indicator-registry'
+import { INDICATOR_HUES } from './indicator-hues'
 import type {
   IndicatorInstanceInput,
   IndicatorParams,
   IndicatorValuePoint,
 } from '@pairlens/fast-financial-charts/types'
-
-/**
- * The colours a line can take, in the order they are handed out.
- *
- * The same eight in dark and in light: each carries ink text, so a line, its
- * name and its settings block can all be one colour. Green and red are not
- * here, because on a chart those two mean up and down.
- */
-export const INDICATOR_HUES = [
-  '#929bf5',
-  '#a09b95',
-  '#ef852e',
-  '#53cae1',
-  '#d58be6',
-  '#add658',
-  '#ddb049',
-  '#f79497',
-] as const
 
 /** The first colour nothing on the chart is using. */
 export function freeHue(taken: Iterable<string | undefined>): string {

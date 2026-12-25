@@ -93,7 +93,7 @@ describe('the published run phase', () => {
     expect(useAssistantStore.getState().runPhase).toBe('idle')
     useAssistantStore.getState().setRunStatus('tool', 'get_candles')
     expect(useAssistantStore.getState().runPhase).toBe('tool')
-    // The nav-rail orb reads this to decide whether to show its label
+    // The nav-rail bubble reads this to decide whether to show its label
     // unprompted, which is the only way a run announces itself there.
     expect(useAssistantStore.getState().runToolName).toBe('get_candles')
   })

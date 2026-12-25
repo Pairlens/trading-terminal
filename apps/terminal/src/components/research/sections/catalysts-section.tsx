@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { Newspaper } from 'lucide-react'
 
+import { ResearchHeading } from '../research-heading'
 import { ResearchMarkdown } from '../research-markdown'
 import { ResearchSourceCard } from '../research-source-card'
 import { DefaultSection } from './default-section'
@@ -42,13 +43,9 @@ export function CatalystsSection({
 
   return (
     <div>
-      <h3
-        id={section.slug}
-        className="mb-3 flex items-center gap-1.5 scroll-mt-4 border-l-2 border-primary pl-2.5 text-[13px] font-bold text-primary"
-      >
-        <Newspaper className="size-3.5" />
+      <ResearchHeading id={section.slug} icon={Newspaper}>
         {section.heading}
-      </h3>
+      </ResearchHeading>
 
       {/* Horizontally scrollable news row */}
       <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">

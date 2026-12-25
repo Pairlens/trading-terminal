@@ -5,9 +5,8 @@
  *
  * The survey is an `api`-type PostHog survey: PostHog owns the questions and
  * the aggregated results, we own the pixels. That is the whole point of the
- * api type — `renderSurvey()` would drop PostHog's own popover chrome into a
- * Warm Precision dialog, so instead we fetch the definition and draw it with
- * our components.
+ * api type — `renderSurvey()` would drop PostHog's own popover chrome into our
+ * dialog, so instead we fetch the definition and draw it with our components.
  *
  * What makes the responses show up in PostHog's Surveys results UI is the
  * event contract, not the UI. These helpers replicate exactly what posthog-js

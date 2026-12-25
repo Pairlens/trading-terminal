@@ -362,7 +362,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Vibrant cyans, magentas, and electric purples',
     longDescription:
-      'A dark-forward theme inspired by neon-lit cityscapes. Electric cyan candles glow against deep purple backgrounds, with magenta accents and high-contrast UI elements. Perfect for late-night trading sessions.',
+      'A dark-forward theme inspired by neon-lit cityscapes. Electric cyan candles stand out against deep purple backgrounds, with magenta accents and high-contrast UI elements. Perfect for late-night trading sessions.',
     bundled: true,
   },
   {
@@ -370,7 +370,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Warm greens, sage accents, and terracotta touches',
     longDescription:
-      'A nature-inspired palette with warm greens, earthy browns, and soft sage tones. Rounded corners and low noise give a calm, organic feel. Ideal for traders who prefer a softer, less aggressive aesthetic.',
+      'A nature-inspired palette with warm greens, earthy browns, and soft sage tones. Generous rounded corners give a calm, organic feel. Ideal for traders who prefer a softer, less aggressive aesthetic.',
     bundled: true,
   },
   {
@@ -394,7 +394,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Cool blue monochrome with icy undertones',
     longDescription:
-      'A serene, ice-inspired palette with cool blues ranging from deep navy to pale frost. Rounded UI elements and low noise opacity create a clean, focused environment. Cyan-tinted candles against arctic backgrounds.',
+      'A serene, ice-inspired palette with cool blues ranging from deep navy to pale frost. Rounded corners and flat surfaces keep it clean and focused. Cyan-tinted candles against arctic backgrounds.',
     bundled: true,
   },
   {
@@ -410,7 +410,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Deep green with vivid emerald tones and terminal-hacker energy',
     longDescription:
-      'Inspired by the digital rain of cyberpunk terminals. Vivid green candles glow against deep forest backgrounds with emerald accents throughout. For traders who want their charts to feel like a command center.',
+      'Inspired by the digital rain of cyberpunk terminals. Vivid green candles stand out against deep forest backgrounds with emerald accents throughout. For traders who want their charts to feel like a command center.',
     bundled: true,
   },
   {
@@ -418,7 +418,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Rich purple with violet accents and lavender highlights',
     longDescription:
-      'A regal palette of deep plums and bright violets. Lavender up-candles and soft pink down-candles create an elegant, distinctive look. Deep purple sidebars and subtle noise give a luxurious feel.',
+      'A regal palette of deep plums and bright violets. Lavender up-candles and soft pink down-candles create an elegant, distinctive look. Deep purple panels carry it across the whole terminal.',
     bundled: true,
   },
   {
@@ -434,7 +434,7 @@ export const CATALOG: Array<RegistryPluginEntry> = [
     category: 'themes',
     tagline: 'Delicate cherry blossom pinks with soft rose accents',
     longDescription:
-      'A gentle, airy theme inspired by Japanese cherry blossoms. Soft pinks and rose tones with generous corner radii create a light, delicate aesthetic. Low noise opacity keeps the UI clean and inviting.',
+      'A gentle, airy theme inspired by Japanese cherry blossoms. Soft pinks and rose tones with generous corner radii create a light, delicate aesthetic. Flat, quiet surfaces keep it clean and inviting.',
     bundled: true,
   },
   {

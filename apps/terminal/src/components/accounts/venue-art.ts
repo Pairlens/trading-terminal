@@ -15,7 +15,7 @@ export function venuePluginId(market: string): string {
   return `${market}-market-connector`
 }
 
-/** Brand identity (tint, monogram, glow) for a venue's connector. */
+/** Brand identity (tint and letters) for a venue's connector. */
 export function venueBrand(market: string, label?: string): PluginBrand {
   return pluginBrand(venuePluginId(market), label ?? market)
 }

@@ -49,26 +49,37 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Sidebar */
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  /* Money: a gain, a loss, a buy or a sell. Nothing else. */
+  --color-up: var(--up-text);
+  --color-down: var(--down-text);
+  --color-up-wash: var(--up-wash);
+  --color-down-wash: var(--down-wash);
 
-  /* Orb (animated gradient sphere) */
-  --color-orb-bg: var(--orb-bg);
-  --color-orb-c1: var(--orb-c1);
-  --color-orb-c2: var(--orb-c2);
-  --color-orb-c3: var(--orb-c3);
+  /* Surfaces, from a card up: a well inside it, what the pointer is over, a
+     menu, a key you press. Worked out from the theme, so they read in all of
+     them. */
+  --color-well: var(--well);
+  --color-raised: var(--raised);
+  --color-float: var(--float);
+  --color-key: var(--key);
+  --color-quiet: var(--quiet);
+
+  /* The shadcn names mean the same thing here as in the terminal: most themes
+     set the raw ones too faint to tell from a card, or to read. */
+  --background-color-muted: var(--well);
+  --background-color-secondary: var(--raised);
+  --background-color-accent: var(--raised);
+  --background-color-popover: var(--float);
+  --text-color-muted-foreground: var(--quiet);
+  --text-color-accent-foreground: var(--foreground);
+  --text-color-popover-foreground: var(--foreground);
+  --text-color-destructive: var(--down-text);
 
   /* ── Typography ─────────────────────────────────────────────────── */
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
+  /* A heading or one big number. */
+  --font-display: var(--font-display);
 
   /* ── Border radius ──────────────────────────────────────────────── */
   --radius-sm: calc(var(--radius) - 4px);
@@ -78,6 +89,10 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  /* A choice inside a row, a chip or a tab, a column on the board. */
+  --radius-pick: calc(var(--radius) * 2 / 3);
+  --radius-chip: calc(var(--radius) * 5 / 6);
+  --radius-board: calc(var(--radius) * 7 / 6);
 
   /* ── Shadows ────────────────────────────────────────────────────── */
   --shadow-2xs: var(--shadow-2xs);

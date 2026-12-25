@@ -31,9 +31,7 @@
 /**
  * The page under its top bar: the column that holds the bar and the ground.
  *
- * A `<main>` in practice — the routed pages were `SidebarInset`s, which still
- * carried the shell's old inset geometry (`m-2`, `rounded-xl`, `shadow-sm`)
- * even though nothing was left to inset them from.
+ * A `<main>` in practice, with no inset, no radius and no shadow of its own.
  */
 export const PAGE_FRAME = 'flex min-h-0 flex-1 flex-col overflow-hidden'
 

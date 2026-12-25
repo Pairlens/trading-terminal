@@ -440,7 +440,7 @@ export function TokenLink({
 /**
  * The picture. Bigger than anywhere else in the terminal, because on a
  * memecoin the picture IS the pitch, and a tap opens it at a size the pitch
- * can be judged at. Only a real image is a button: a gradient with two letters
+ * can be judged at. Only a real image is a button: a flat tile with two letters
  * has nothing to enlarge.
  *
  * The button is a shared-layout element: the lightbox draws the same

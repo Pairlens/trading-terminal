@@ -29,6 +29,7 @@ import type { ChartServiceHandle } from './chart-service'
 import { legacySymbolToInstrumentRef } from '@/lib/market-ref/legacy'
 import { chartLinkProps } from '@/lib/market-ref/link'
 import { normalizePair, normalizeTimeframe } from '@/lib/copilot/tool-deps'
+import { DRAWING_DOWN, DRAWING_HUE, DRAWING_UP } from '@/lib/drawing-look'
 import {
   resolveIndicatorRequest,
   unknownIndicator,
@@ -40,7 +41,6 @@ type NavigateFn = ReturnType<typeof useNavigate>
 // Map per-type drawing tools to addDrawing command payloads.
 // DrawingBase requires visible, color, and lineWidth — the chart engine
 // does NOT default these, so we must always provide them.
-const DEFAULT_COLOR = '#ffb020'
 const DEFAULT_LINE_WIDTH = 1.5
 
 const drawingToolMap: Record<
@@ -54,14 +54,14 @@ const drawingToolMap: Record<
     type: 'hline',
     price: p.price,
     visible: true,
-    color: p.color ?? DEFAULT_COLOR,
+    color: p.color ?? DRAWING_HUE,
     lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_vertical_line: (p) => ({
     type: 'vline',
     ts: p.ts,
     visible: true,
-    color: p.color ?? DEFAULT_COLOR,
+    color: p.color ?? DRAWING_HUE,
     lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_trendline: (p) => ({
@@ -69,14 +69,14 @@ const drawingToolMap: Record<
     points: [p.start, p.end],
     extend: p.extend,
     visible: true,
-    color: p.color ?? DEFAULT_COLOR,
+    color: p.color ?? DRAWING_HUE,
     lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_rectangle: (p) => ({
     type: 'rectangle',
     points: [p.start, p.end],
     visible: true,
-    color: p.color ?? '#ffb02040',
+    color: p.color ?? `${DRAWING_HUE}40`,
     lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
   }),
   draw_circle: (p, chart) => {
@@ -95,7 +95,7 @@ const drawingToolMap: Record<
       type: 'circle',
       points: [center, edge],
       visible: true,
-      color: p.color ?? DEFAULT_COLOR,
+      color: p.color ?? DRAWING_HUE,
       lineWidth: p.lineWidth ?? DEFAULT_LINE_WIDTH,
     }
   },
@@ -104,7 +104,7 @@ const drawingToolMap: Record<
     points: [p.start, p.end],
     levels: p.levels,
     visible: true,
-    color: p.color ?? DEFAULT_COLOR,
+    color: p.color ?? DRAWING_HUE,
     lineWidth: DEFAULT_LINE_WIDTH,
   }),
   annotate_chart: (p) => ({
@@ -113,28 +113,28 @@ const drawingToolMap: Record<
     content: p.text,
     fontSize: p.fontSize,
     visible: true,
-    color: p.color ?? DEFAULT_COLOR,
+    color: p.color ?? DRAWING_HUE,
     lineWidth: 1,
   }),
   draw_stop_loss: (p) => ({
     type: 'hline',
     price: p.price,
     visible: true,
-    // Warm Precision --down / --up / --primary (WebGL needs concrete hex)
-    color: '#e94f55',
+    color: DRAWING_DOWN,
     lineWidth: 2,
   }),
   draw_take_profit: (p) => ({
     type: 'hline',
     price: p.price,
     visible: true,
-    color: '#40c786',
+    color: DRAWING_UP,
     lineWidth: 2,
   }),
   draw_entry_price: (p) => ({
     type: 'hline',
     price: p.price,
     visible: true,
+    // --primary of the default theme, as hex: WebGL cannot read a CSS token.
     color: '#929bf5',
     lineWidth: 2,
   }),

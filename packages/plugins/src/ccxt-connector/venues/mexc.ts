@@ -86,7 +86,6 @@ export const mexcMarketConnectorManifest: PluginManifest =
     displayName: 'MEXC',
     marketId: 'mexc',
     icon: ICON_URL,
-    gradient: 'from-blue-600 to-blue-800',
     abbr: 'MX',
     requiresDesktop: true,
     tickerSnapshot: true,

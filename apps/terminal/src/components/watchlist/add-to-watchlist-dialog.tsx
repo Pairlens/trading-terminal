@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react'
 import { Check, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import { Checkbox } from '@pairlens/ui/components/ui/checkbox'
 import {
@@ -14,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@pairlens/ui/components/ui/dialog'
+import { Input } from '@pairlens/ui/components/ui/input'
 
 import { formatInstrumentRef } from '@pairlens/shared/market-ref'
 
@@ -92,9 +92,7 @@ export function AddToWatchlistDialog() {
             return (
               <label
                 key={list.id}
-                className={cn(
-                  'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-accent/40',
-                )}
+                className="flex cursor-pointer items-center gap-3 rounded-chip px-3 py-2 text-sm transition-colors hover:bg-raised"
               >
                 <Checkbox
                   checked={isChecked}
@@ -119,9 +117,9 @@ export function AddToWatchlistDialog() {
               handleCreate()
             }}
           >
-            <input
+            <Input
               autoFocus
-              className="min-w-0 flex-1 rounded border bg-background px-2 py-1 text-sm outline-none focus:border-primary"
+              className="min-w-0 flex-1"
               placeholder={t('watchlist.listNamePlaceholder')}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
@@ -132,8 +130,13 @@ export function AddToWatchlistDialog() {
                 }
               }}
             />
-            <Button size="icon-xs" variant="ghost" type="submit">
-              <Check className="size-3.5" />
+            <Button
+              size="icon"
+              variant="secondary"
+              type="submit"
+              aria-label={t('watchlist.newWatchlist')}
+            >
+              <Check className="size-4" />
             </Button>
           </form>
         ) : (

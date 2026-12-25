@@ -30,6 +30,7 @@
 
 @media (width >= 48rem) {
   .gate[data-step='country'] {
+    /* look-ok: two halves, one colour each */
     background-image: linear-gradient(
       90deg,
       var(--cream) 50%,

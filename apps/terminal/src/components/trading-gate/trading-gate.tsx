@@ -523,6 +523,7 @@ function Country({
         </div>
       </div>
       <Wall country={picked} />
+      {/* look-ok: the list fades out behind the buttons */}
       <div className="sticky bottom-0 hidden flex-none bg-float px-[calc(var(--u)*18)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-float dark:before:from-background pb-[max(calc(var(--u)*22),env(safe-area-inset-bottom))] text-foreground max-md:block dark:max-md:bg-background">
         <div className="flex flex-row-reverse gap-2">
           <CountryButtons

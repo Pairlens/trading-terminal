@@ -96,7 +96,6 @@ export const coinbaseMarketConnectorManifest: PluginManifest =
       'Direct market data and trading via Coinbase Advanced Trade APIs',
     marketId: 'coinbase',
     icon: ICON_URL,
-    gradient: 'from-blue-500 to-indigo-600',
     abbr: 'CB',
     requiresDesktop: true,
     tickerSnapshot: true,

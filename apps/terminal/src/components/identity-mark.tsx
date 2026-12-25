@@ -10,10 +10,10 @@
  * a prediction outcome all land in the same place, and they should all land on
  * the same mark rather than on three near-identical fallbacks.
  *
- * The gradient itself and the reasoning behind it live in
- * `lib/identity-gradient.ts`. What this file adds is the two behaviours a
+ * The colours and the reasoning behind them live in
+ * `lib/identity-colors.ts`. What this file adds is the two behaviours a
  * fallback needs to be usable in a table: the image is only trusted until it
- * fails, and the failure is silent. `onError` swaps to the gradient rather than
+ * fails, and the failure is silent. `onError` swaps to the flat mark rather than
  * leaving a broken-image glyph, and `referrerPolicy` is set because these URLs
  * point at hosts we have no relationship with.
  */
@@ -21,10 +21,10 @@ import { useState } from 'react'
 
 import { cn } from '@pairlens/ui/lib/utils'
 
-import { identityGradient, identityInitials } from '@/lib/identity-gradient'
+import { identityColors, identityInitials } from '@/lib/identity-colors'
 
 export function IdentityMark({
-  /** What the mark is FOR. Decides the gradient and the letters. */
+  /** What the mark is FOR. Decides the colour and the letters. */
   name,
   /**
    * A stabler identity than the name, when the caller has one.
@@ -47,7 +47,6 @@ export function IdentityMark({
 }) {
   const [failed, setFailed] = useState(false)
   const showImage = !!imageUrl && !failed
-  const gradient = identityGradient(seed || name)
 
   return (
     <span
@@ -55,10 +54,10 @@ export function IdentityMark({
         'relative flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full text-[11px] font-semibold leading-none',
         className,
       )}
-      // The gradient is painted even under an image that has not failed yet:
+      // The colour is painted even under an image that has not failed yet:
       // an IPFS icon can take a second, and a grey hole is a worse first frame
       // than the mark the row will keep if the icon never arrives.
-      style={gradient}
+      style={identityColors(seed || name)}
     >
       {identityInitials(name, initials)}
       {showImage ? (
