@@ -23,12 +23,9 @@
  */
 import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
 
-export { UNUSUAL_TURNOVER } from '@/lib/spot-movers'
+import { coinKey } from '@/lib/memecoins/coin-key'
 
-/** Chain plus address, the same identity the rows are keyed on. */
-export function turnoverKey(token: LaunchpadToken): string {
-  return `${token.chain}:${token.address}`
-}
+export { UNUSUAL_TURNOVER } from '@/lib/spot-movers'
 
 function isPositive(value: number | null | undefined): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0
@@ -72,7 +69,7 @@ export function turnoverMultiples(
   const measured = new Map<string, number>()
   for (const token of tokens) {
     const turnover = turnoverOf(token)
-    if (turnover !== null) measured.set(turnoverKey(token), turnover)
+    if (turnover !== null) measured.set(coinKey(token), turnover)
   }
   const out = new Map<string, number>()
   if (measured.size < 3) return out

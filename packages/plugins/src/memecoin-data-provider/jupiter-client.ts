@@ -28,9 +28,10 @@
  * column — the marginal cost is small against a per-IP budget, and the
  * alternative is a Graduating column with four rows in it.
  */
+import { parseAudit } from './audit'
 import { jupiterFetch } from './rate-limiter'
+import type { RawAudit } from './audit'
 import type {
-  LaunchpadAudit,
   LaunchpadFlow,
   LaunchpadFlowWindow,
   LaunchpadSocials,
@@ -78,13 +79,7 @@ type RawToken = {
   graduatedAt?: string
   graduatedPool?: string
   firstPool?: { id?: string; createdAt?: string }
-  audit?: {
-    mintAuthorityDisabled?: boolean
-    freezeAuthorityDisabled?: boolean
-    topHoldersPercentage?: number
-    devMints?: number
-    devMigrations?: number
-  }
+  audit?: RawAudit
   stats5m?: RawStats
   stats1h?: RawStats
   stats6h?: RawStats
@@ -113,33 +108,6 @@ function parseFlow(raw: RawStats | undefined): LaunchpadFlow | undefined {
     // same scale and the contract wants that one as a 0..1 ratio. Scaling this
     // one too would have put every move off by a factor of a hundred.
     priceChangePercent: numberOrNull(raw.priceChange),
-  }
-}
-
-/**
- * The audit, or null when the source published none.
- *
- * Deliberately NOT defaulted to "safe". A missing `mintAuthorityDisabled` is
- * not a disabled mint authority, and the safety pane paints an unknown as an
- * unknown for exactly that reason.
- */
-function parseAudit(raw: RawToken['audit']): LaunchpadAudit | null {
-  if (!raw) return null
-  return {
-    mintAuthorityDisabled:
-      typeof raw.mintAuthorityDisabled === 'boolean'
-        ? raw.mintAuthorityDisabled
-        : null,
-    freezeAuthorityDisabled:
-      typeof raw.freezeAuthorityDisabled === 'boolean'
-        ? raw.freezeAuthorityDisabled
-        : null,
-    topHoldersPercent:
-      raw.topHoldersPercentage === undefined
-        ? null
-        : raw.topHoldersPercentage / 100,
-    devMints: numberOrNull(raw.devMints),
-    devMigrations: numberOrNull(raw.devMigrations),
   }
 }
 

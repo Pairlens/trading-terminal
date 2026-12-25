@@ -12,6 +12,7 @@
  */
 
 @import './stage/stage.css';
+@import './screens/markets/coin-sheet.css';
 
 @layer components {
   /* ── Geometry ────────────────────────────────────────────────────

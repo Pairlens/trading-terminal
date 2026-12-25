@@ -563,6 +563,27 @@ export interface AnalyticsEvents {
     chain: string
   }
   /**
+   * A trader opened the closer look at a coin, by resting on its row or, on a
+   * phone, by holding it.
+   *
+   * Once per list and visit, because the question is whether anybody finds it
+   * and on which of the four lists it earns its place. How many cards one
+   * reader goes through is their business and says nothing we would act on.
+   */
+  memecoin_preview_opened: {
+    stage: 'new' | 'graduating' | 'graduated' | 'legendary'
+    surface: 'desktop' | 'mobile'
+  }
+  /**
+   * A coin's address was copied from that closer look. The one thing it offers
+   * besides reading, so it says whether people take coins elsewhere from here.
+   * Never which coin.
+   */
+  memecoin_address_copied: {
+    stage: 'new' | 'graduating' | 'graduated' | 'legendary'
+    surface: 'desktop' | 'mobile'
+  }
+  /**
    * The venue a Discovery section is pointed at was changed from its bar.
    *
    * Answers whether the picker is used at all — the preference was only

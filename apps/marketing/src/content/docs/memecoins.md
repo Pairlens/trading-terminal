@@ -1,12 +1,12 @@
 ---
 title: Memecoins
-description: What a bonding curve is, why graduation matters, and how to read a launchpad token before you buy it. Then the four-column Pairlens board, the safety panel, and where the data comes from.
+description: What a bonding curve is, why graduation matters, and how to read a launchpad token before you buy it. Then the four-column Pairlens board, the preview that opens on every coin, the safety panel, and where the data comes from.
 group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 24 DEC 2026
-readTime: 12 min read
+updated: 25 DEC 2026
+readTime: 15 min read
 ---
 
 ## Before anything else
@@ -95,7 +95,70 @@ and in every session, and it follows the theme rather than fighting it. On a
 column where half the rows are anonymous, that is the difference between reading
 tickers and recognising rows.
 
-Clicking a row opens that token's chart and swap ticket.
+Resting the pointer on a row opens [a preview of that coin](#look-inside-a-coin).
+Clicking it opens the token's chart and swap ticket.
+
+## Look inside a coin
+
+Rest the pointer on any row for a quarter of a second and the row opens into a
+card beside its list. It answers the questions you would otherwise open five tabs
+for, and it never covers the list you are reading.
+
+From the top: the price, a small chart, and the moves that matter at that age.
+Then what was traded in the last five minutes, split into bought and sold, with
+the liquidity, the holders and the traders behind it. Then who holds the coin, who
+made it, and whether another coin on the board carries the same ticker.
+
+Move down the list and the card stays put while the coin inside it changes. You
+can move the pointer onto the card too. The arrow keys walk the list, <kbd>C</kbd>
+copies the address of the coin you are looking at, and <kbd>Esc</kbd> closes the
+card.
+
+**The list holds still while you read.** New tokens arrive every few seconds, and
+a row that moves under the pointer is how you buy the wrong coin. While the pointer
+is over a column its new rows wait, the column says how many, and they drop in when
+you leave.
+
+### The eight checks
+
+The band in the middle of the card is a verdict. It names the worst thing it found
+and counts the rest. Eight checks go into it, and each one has a limit you can hold
+it to:
+
+| Check               | Warns when                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| **Top 10**          | The ten largest wallets hold more than 30% of the supply                                            |
+| **Creator**         | The wallet that made the coin holds more than 10%                                                   |
+| **Insiders**        | Wallets that bought in the very first block, or were sent coins by one that did, hold more than 10% |
+| **Snipers**         | Wallets that bought in the first three blocks hold more than 20%                                    |
+| **Bundles**         | Wallets that bought together, in one bundle of transactions, hold more than 20%                     |
+| **Creator history** | The creator made more than 20 coins and fewer than 5% of them graduated                             |
+| **Mint and freeze** | The creator can still mint more supply or freeze a wallet                                           |
+| **Liquidity**       | The pool holds less than 5% of the market cap, or it has been emptied                               |
+
+Jupiter decides who counts as an insider, a sniper or a bundle. The limits are ours.
+
+One warning is written in gold. Two or more fill the whole band. The shield on the
+row says the same thing before you open anything: an outline for one warning, solid
+gold for two or more.
+
+**It never says a coin is safe.** The best answer it has is "No warnings", followed
+by how many checks that rests on. None of these checks can see a creator who used
+fifty fresh wallets.
+
+**A question mark means nobody reported the number.** The feed leaves out what it
+does not know, and it leaves out zeros as well, so the card cannot tell the two
+apart and does not pretend to. With more than two checks missing it says "Not enough
+to tell". With fewer than 25 holders it says "Too early to tell", because the ten
+largest of twelve wallets hold everything on every coin there is.
+
+**Do not add the shares up.** They overlap. A creator who sniped their own launch is
+counted under Creator, Insiders and Snipers at once.
+
+Legendary coins get a shorter card: seven days of price, where today's price sits
+between the day's low and high, and how far the coin is below its highest price
+ever. The ones on Solana carry the holder checks too. On Ethereum, Base and the
+other chains our sources do not say who holds a coin, and neither does the card.
 
 ## Sorting and filtering
 
@@ -126,9 +189,9 @@ social link, and only rows whose deployer has revoked both mint and freeze
 authority; an unknown audit fails that switch, for the same reason the safety
 panel refuses to paint a green check on one.
 
-Every row carries what the filters read. Beside the holder count sits a shield: a
-quiet one with a tick when both authorities are revoked, an amber one with a mark
-when the deployer can still mint or freeze, none when the feed published no audit.
+Every row carries what the filters read. Outside Legendary, the shield beside the
+holder count is the verdict of [the eight checks](#the-eight-checks): plain when they found nothing, gold when
+they found something, and a question mark when there is not enough to tell.
 The name follows the ticker, under them come the stage figure (age, curve, time
 since migration or the day's move), the holders and the social links, and at the
 right market cap over buys and sells.
@@ -244,6 +307,12 @@ is on screen from the first trade. Off the curve it also aggregates every pool
 the token trades in, which is the number you want for a token rather than for a
 particular pool, and it needs one request where a pool lookup needs two. On
 chains other than Solana the chart still comes from the pool providers.
+
+**The preview** asks for one more thing than the list already carries: the small
+chart, one request per coin, and only once you rest on it. Who holds the coin comes
+in the same Jupiter answer that fills the columns. Legendary coins bring their seven
+days of price from CoinGecko, and the ones on Solana get their holders from Jupiter
+in a single request for the whole column.
 
 **One token**, which is what the three trade-board panes read, comes from Jupiter
 on Solana and from DexScreener everywhere else. The split is forced by the

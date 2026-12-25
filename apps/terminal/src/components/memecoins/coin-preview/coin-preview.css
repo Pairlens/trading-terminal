@@ -1,0 +1,161 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* A closer look at a coin, on a board and on a phone. */
+
+.coin-read {
+  --coin-type: 12.5px;
+  --coin-chart: 84px;
+  --coin-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-size: var(--coin-type);
+  line-height: 1.2;
+  /* It stands on --float, a step lighter than the grounds that the quiet and
+     the money colours are measured on. Leaned towards the text they pass 4.5:1
+     there too, in every theme. */
+  --quiet: color-mix(in oklab, var(--foreground) 72%, var(--float));
+  --coin-up: color-mix(in oklab, var(--up-text) 90%, var(--foreground));
+  --coin-down: color-mix(in oklab, var(--down-text) 90%, var(--foreground));
+}
+.coin-up {
+  color: var(--coin-up);
+}
+.coin-down {
+  color: var(--coin-down);
+}
+
+.coin-chart {
+  display: flex;
+  height: var(--coin-chart);
+  margin-top: 10px;
+}
+.coin-waiting {
+  background: var(--key);
+  animation: coin-waiting 1s ease-in-out infinite alternate;
+}
+@keyframes coin-waiting {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.coin-moves {
+  height: 1.4em;
+  margin-top: 9px;
+  font-size: 0.96em;
+  line-height: 1.4;
+}
+
+/* Lengths slide to the next coin's, and numbers never do. */
+.coin-slide {
+  transition:
+    flex 0.18s var(--coin-ease),
+    height 0.18s var(--coin-ease),
+    left 0.18s var(--coin-ease);
+}
+.coin-share {
+  background: color-mix(in oklab, var(--foreground) 62%, var(--raised));
+}
+.coin-limit {
+  border-top: 2px dotted var(--well);
+}
+/* Nobody said. Hatched wherever that is the answer. */
+.coin-unknown {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--raised) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+/* ── The verdict ──────────────────────────────────────────────────── */
+
+.coin-verdict > h4 {
+  min-height: 3.5em;
+  background: var(--key);
+}
+.coin-verdict[data-tone='bad'] > h4 {
+  background: var(--field-gold);
+  color: var(--ink);
+}
+.coin-verdict[data-tone='one'] > h4 :is(svg, .coin-verdict-title) {
+  color: color-mix(in oklab, var(--asset-spot-text) 70%, var(--foreground));
+}
+.coin-verdict[data-tone='unknown'] > h4 {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--key) 0 5px,
+    color-mix(in oklab, var(--key) 62%, var(--float)) 5px 10px
+  );
+}
+
+/* ── Beside its row ───────────────────────────────────────────────── */
+
+/* The row and the card are one surface while it is open. */
+.coin-row[data-look],
+.coin-row[data-look]:hover {
+  --quiet: color-mix(in oklab, var(--foreground) 72%, var(--float));
+  --row-chip: var(--key);
+  background: var(--float);
+}
+.coin-row[data-look='right'] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.coin-row[data-look='left'] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+/* What it stands on steps back, so the two lists never read as one. */
+.coin-veil {
+  opacity: 0.78;
+  animation: coin-veil 0.16s;
+}
+@keyframes coin-veil {
+  from {
+    opacity: 0;
+  }
+}
+.coin-corner {
+  background: radial-gradient(
+    circle at var(--at),
+    transparent 9.5px,
+    var(--float) 10px
+  );
+}
+.coin-corner[data-side='right'] {
+  --at: left var(--end);
+}
+.coin-corner[data-side='left'] {
+  --at: right var(--end);
+}
+.coin-corner[data-end='top'] {
+  --end: top;
+}
+.coin-corner[data-end='bottom'] {
+  --end: bottom;
+}
+
+.coin-row-in {
+  animation: coin-row-in 0.42s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+@keyframes coin-row-in {
+  from {
+    height: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-veil,
+  .coin-row-in {
+    animation: none;
+  }
+  .coin-slide {
+    transition: none;
+  }
+  .coin-waiting {
+    animation: none;
+  }
+}
