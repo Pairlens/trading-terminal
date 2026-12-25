@@ -167,6 +167,25 @@ describe('the provisioning effect', () => {
     expect(provider).not.toContain('`${cred.market}-market-connector` ===')
   })
 
+  test('a connector switched off and on gets its keys and wallets back', () => {
+    // It comes back as a new instance that holds neither. Keys had this from
+    // the start; wallets did not, so Polymarket and the DEXs came back signed
+    // out, until a reload.
+    const effectAfter = (from: string) => {
+      const start = provider.indexOf(from)
+      expect(start, from).toBeGreaterThan(-1)
+      const deps = provider.indexOf('\n  }, [', start)
+      return provider.slice(deps, provider.indexOf('])', deps))
+    }
+    expect(effectAfter('function provisionConnector(')).toContain(
+      'pluginStateVersion',
+    )
+    expect(effectAfter('walletProvisionedRef.current.add(')).toContain(
+      'pluginStateVersion',
+    )
+    expect(provider).toContain('solanaRpcRef.current.delete(pluginId)')
+  })
+
   test('an aliased venue with no sandbox is skipped in paper mode', () => {
     // Provisioning it anyway pointed a paper-labelled credential at the
     // venue's PRODUCTION host.
