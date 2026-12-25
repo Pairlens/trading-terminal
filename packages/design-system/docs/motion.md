@@ -57,6 +57,8 @@ One thing on the site takes over the whole window: the demo on /charts. It is a 
 
 The arithmetic is in `apps/marketing/src/components/charts/play/stage.ts`, and `useStage.ts` moves the box. Only one of these on the site.
 
+A number that is measured in front of the reader starts when most of its picture is on the screen, begins again if they leave in the middle, and can be run again with a press. If the answer to a press is above the screen, the page scrolls to it first (`apps/marketing/src/components/charts/Speed.tsx`).
+
 A change of clothes starts at the button that was pressed: the new look pours out of it over the old one, with an edge in the colour of its text (`wash.ts`). A change of data goes from left to right, the way a chart is read.
 
 The section under it wears whatever its chart wears: the ground, the letters, what is behind the candles. Along its rail the looks follow the finger at once, with no animation in between, and a press pours the new one out of where the finger is. Nothing changes size with the letters, so the page never jumps.
