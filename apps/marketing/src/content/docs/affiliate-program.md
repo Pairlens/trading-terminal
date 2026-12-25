@@ -30,8 +30,8 @@ other than the exchange's own signup. Nobody can be routed anywhere unexpected.
 | Gold   | 10               | A Gold code from us, for 100,000 followers and up |
 
 Silver and Gold codes come from [@pairlens on X](https://x.com/pairlens): the
-affiliate page writes the message for you. Each code is made for one person,
-works once, and has to be used within 30 days.
+affiliate page writes the message for you. Each code is made for one person and
+works once. If it has to be used by a certain day, we tell you when we send it.
 
 ## Getting your link
 
