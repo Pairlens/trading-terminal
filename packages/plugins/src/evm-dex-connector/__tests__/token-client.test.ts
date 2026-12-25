@@ -220,4 +220,75 @@ describe('resolveToken — shortcuts and fallbacks', () => {
     expect(token?.symbol).toBe('BRETT')
     expect(lookupToken('base', 'BRETT')?.address).toBe(address.toLowerCase())
   })
+
+  // Asked for "BNB" on BNB Chain, where the coin is WBNB, the search answers
+  // with BNBTiger first. It was bought.
+  it('answers a name the chain does not have with nothing, not with the closest coin', async () => {
+    stubFetch(
+      gtPoolPage(
+        [{ baseId: 'base_0xaidoge', quoteId: 'base_0xusdc' }],
+        [
+          {
+            id: 'base_0xaidoge',
+            address: '0xaidoge',
+            symbol: 'AIDOGE',
+            name: 'ArbDoge AI',
+            decimals: 6,
+          },
+        ],
+      ),
+    )
+    expect(await resolveToken(chain, 'DOGE')).toBeNull()
+  })
+
+  // A pool names what it is paid in by ticker, so this needs no odd chart: open
+  // a fake USDT, sell a coin from a USDT pool, get paid in the fake.
+  it.each(
+    Object.values(EVM_CHAINS).flatMap((config) =>
+      [config.quote, ...config.payTokens].map(
+        ({ symbol, address }) => [symbol, config.market, address] as const,
+      ),
+    ),
+  )(
+    'does not let a token called %s on %s become it',
+    async (symbol, market, real) => {
+      const config = EVM_CHAINS[market]
+      const fake = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
+      stubFetch({
+        data: {
+          id: `${config.geckoNetwork}_${fake.toLowerCase()}`,
+          attributes: { address: fake, symbol, name: symbol, decimals: 18 },
+        },
+      })
+
+      // Opened by its address it is still the token somebody asked for.
+      expect((await resolveToken(config, fake))?.address).toBe(fake)
+      expect(lookupToken(market, symbol)).toBeNull()
+      expect((await resolveToken(config, symbol))?.address).toBe(real)
+      expect((await resolveToken(config, real))?.symbol).toBe(symbol)
+    },
+  )
+
+  // Pools can be paid in the coin itself, and then they name it like this.
+  it.each(
+    Object.values(EVM_CHAINS).map(
+      (config) => [config.nativeSymbol, config.market] as const,
+    ),
+  )(
+    'does not let a token called %s on %s become it',
+    async (symbol, market) => {
+      const config = EVM_CHAINS[market]
+      const fake = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
+      stubFetch({
+        data: {
+          id: `${config.geckoNetwork}_${fake.toLowerCase()}`,
+          attributes: { address: fake, symbol, name: symbol, decimals: 18 },
+        },
+      })
+
+      expect((await resolveToken(config, fake))?.address).toBe(fake)
+      expect(lookupToken(market, symbol)).toBeNull()
+      expect(await resolveToken(config, symbol)).toBeNull()
+    },
+  )
 })

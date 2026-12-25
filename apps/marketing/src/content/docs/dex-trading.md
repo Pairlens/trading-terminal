@@ -150,6 +150,12 @@ Open a token from a link instead and the terminal has never seen it, so it shows
 address are always kept when shortened, because tokens from one deployer share a
 prefix and a leading-only cut makes different contracts look identical.
 
+A link or the assistant can also open a token by its ticker. A swap from there goes
+to a token with exactly that ticker, and is refused when the chain has none: "BNB"
+on BNB Chain is refused, because the token there is WBNB. The coins that pools are
+paid in (USDC, USDT, and each chain's own and wrapped coins) always mean the real
+ones, whatever other tokens call themselves.
+
 In lists that mix chains, the chain rides along after the ticker: `WETH-USDC
 BASE` beside `WETH-USDC ARB`, because those are different tokens.
 
