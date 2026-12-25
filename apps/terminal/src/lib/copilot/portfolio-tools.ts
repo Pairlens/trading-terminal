@@ -3,7 +3,7 @@
 import { tool } from 'ai'
 import { z } from 'zod'
 import { api } from '../api'
-import { getBalances } from '../../stores/balances-store'
+import { getBalances, ownedBalances } from '../../stores/balances-store'
 import { getOrderEvents } from '../../stores/order-events-store'
 import { useRiskConfigStore } from '../../stores/risk-config-store'
 import { useTradeConsentStore } from '../../stores/trade-consent-store'
@@ -22,7 +22,7 @@ export function buildPortfolioTools(_deps: CopilotToolDeps) {
         'Get the user’s current account holdings across connected exchanges/wallets (currency, available, total). Requires connected credentials.',
       inputSchema: z.object({}),
       execute: async () => {
-        const balances = getBalances()
+        const balances = ownedBalances(getBalances())
           .filter((b) => Number(b.total) > 0)
           .map((b) => ({
             currency: b.currency,

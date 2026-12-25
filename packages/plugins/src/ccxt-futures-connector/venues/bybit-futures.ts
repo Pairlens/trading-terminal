@@ -120,6 +120,11 @@ export const bybitFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   exchangeId: 'bybit',
   marketId: 'bybit-futures',
   displayName: 'ByBit Futures',
+  // A unified account is one wallet. The older classic account keeps two, and
+  // ccxt asks each for its own. These are the switches it decides that by.
+  oneAccount: ({ options }) =>
+    options['enableUnifiedAccount'] === true ||
+    options['enableUnifiedMargin'] === true,
   credentialKeys: [
     { key: 'apiKey', required: true },
     { key: 'apiSecret', required: true },

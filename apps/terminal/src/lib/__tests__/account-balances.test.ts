@@ -6,7 +6,11 @@ import { toast } from 'sonner'
 
 import { loadBalances } from '../account-balances'
 import { nextReadMs } from '@/hooks/use-futures-positions'
-import { clearBalances, getBalances } from '@/stores/balances-store'
+import {
+  clearBalances,
+  getBalances,
+  ownedBalances,
+} from '@/stores/balances-store'
 
 const usdt = { currency: 'USDT', available: '100', frozen: '0', total: '100' }
 const load = (read: () => Promise<unknown>) =>
@@ -53,6 +57,35 @@ describe('loadBalances', () => {
   it('stays quiet where the user may never have opened an account', async () => {
     await loadBalances({ read: down, scope: 'cred', market: 'polymarket' })
     expect(notice).not.toHaveBeenCalled()
+  })
+})
+
+describe('what someone owns', () => {
+  const read = (market: string, scope: string, sameAsSpot?: boolean) =>
+    loadBalances({ read: async () => [{ ...usdt, sameAsSpot }], scope, market })
+  const owned = () =>
+    ownedBalances(getBalances())
+      .map((b) => b.credentialId)
+      .sort()
+
+  it('counts an account once that serves spot and futures', async () => {
+    await read('okx', 'a')
+    await read('okx-futures', 'a@okx-futures', true)
+    await read('okx', 'b')
+    await read('okx-futures', 'b@okx-futures', true)
+    expect(owned()).toEqual(['a', 'b'])
+  })
+
+  it('counts the futures side when the spot side is switched off', async () => {
+    await read('okx', 'a')
+    await read('okx-futures', 'b@okx-futures', true)
+    expect(owned()).toEqual(['a', 'b@okx-futures'])
+  })
+
+  it('counts a futures wallet of its own as more money', async () => {
+    await read('binance', 'a')
+    await read('binance-futures', 'a@binance-futures')
+    expect(owned()).toEqual(['a', 'a@binance-futures'])
   })
 })
 

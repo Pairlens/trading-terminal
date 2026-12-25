@@ -53,7 +53,11 @@ import type { ExchangeCredential } from '@/stores/credentials-store'
 import type { MobileOverlay } from '../mobile-focus-context'
 import { VaultUnlockDialog } from '@/components/security/vault-unlock-dialog'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
-import { getBalances, subscribeBalances } from '@/stores/balances-store'
+import {
+  getBalances,
+  ownedBalances,
+  subscribeBalances,
+} from '@/stores/balances-store'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import { useWalletsStore } from '@/stores/wallets-store'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
@@ -127,11 +131,12 @@ export default memo(function PnlScreen({
   // The whole risk store: every field read here changes on a fill or on a
   // settings edit, never on a tick.
   const risk = useRiskConfigStore()
-  const balances = useSyncExternalStore(
+  const allBalances = useSyncExternalStore(
     subscribeBalances,
     getBalances,
     getBalances,
   )
+  const balances = useMemo(() => ownedBalances(allBalances), [allBalances])
   const credentials = useCredentialsStore((s) => s.credentials)
   const credentialsSealed = useCredentialsStore((s) => s.sealed)
   const credentialsLoaded = useCredentialsStore((s) => s.loaded)
