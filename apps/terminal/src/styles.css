@@ -24,6 +24,7 @@
 @import './components/panes/figures.css';
 @import './components/predictions/predictions.css';
 @import './components/memecoins/memecoins.css';
+@import './components/memecoins/coin-preview/coin-preview.css';
 @import './components/news/news-reader.css';
 @import './components/layout/board/board.css';
 @import './components/messages/messages.css';

@@ -133,42 +133,6 @@ export function LivePrice({
   return <>{live ? format(live.price) : '--'}</>
 }
 
-/** How far a token is up its launchpad's curve. */
-export function CurveBar({
-  progress,
-  rebuilt,
-}: {
-  progress: number | null
-  /** Worked out from the price rather than published: it gets a tilde. */
-  rebuilt: boolean
-}) {
-  return (
-    <span className={BAR}>
-      {progress === null ? null : (
-        <i
-          aria-hidden
-          className="absolute inset-y-0 left-0 rounded-[9px] bg-asset-memecoin transition-[width] duration-500 ease-settle motion-reduce:transition-none"
-          style={{ width: `${Math.max(3, progress * 100).toFixed(1)}%` }}
-        />
-      )}
-      <span
-        className={cn(
-          'absolute inset-y-0 left-2.5',
-          progress === null
-            ? 'text-quiet'
-            : progress > 0.45
-              ? 'text-ink'
-              : 'right-2.5 left-auto text-foreground',
-        )}
-      >
-        {progress === null
-          ? '--'
-          : `${rebuilt ? '~' : ''}${Math.round(progress * 100)}%`}
-      </span>
-    </span>
-  )
-}
-
 /** Buys against sells, sharing one bar. */
 export function FlowBar({
   buys,
