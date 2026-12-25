@@ -116,6 +116,42 @@ describe('unknown actions', () => {
   })
 })
 
+describe('a coin Solana does not have', () => {
+  test('is not swapped for the closest one', async () => {
+    const { instance, touched, restore } = provisioned()
+    globalThis.fetch = (async (input: unknown) => {
+      touched.fetches.push(String(input))
+      return Response.json([
+        { id: 'USFFmint', symbol: 'USFF', name: 'USFF', decimals: 6 },
+      ])
+    }) as typeof fetch
+    try {
+      await instance.initialize?.({
+        walletId: 'w1',
+        address: 'GVweUCKW5R9xtpgfVUGcehZ7V1ymnKBpnMmUdtAmvoFx',
+        chain: 'solana',
+        getPrivateKey: async () => {
+          touched.key += 1
+          return 'not-a-real-key'
+        },
+      })
+      const result = await instance.execute({
+        capability: 'trading:orders',
+        params: { pair: 'UNI-USDC', side: 'buy', size: '100' },
+        context,
+      })
+      expect(result).toEqual({
+        success: false,
+        error: 'Cannot resolve pair: UNI-USDC',
+      })
+      expect(touched.key).toBe(0)
+      expect(touched.fetches.filter((url) => url.includes('/swap'))).toEqual([])
+    } finally {
+      restore()
+    }
+  })
+})
+
 describe('lp-positions', () => {
   test('refuses an address that is not base58 without reaching the chain', async () => {
     const { instance, touched, restore } = provisioned()

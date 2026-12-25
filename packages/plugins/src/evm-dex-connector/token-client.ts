@@ -5,6 +5,7 @@ import {
   registerToken,
 } from '@pairlens/market-engine/token-directory'
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { EVM_CHAINS } from './chains'
 import type { EvmChainConfig } from './chains'
 import type { EvmToken } from './types'
 
@@ -45,7 +46,26 @@ const topCache = new Map<string, { tokens: Array<EvmToken>; ts: number }>()
  */
 const pinned = new Map<string, Map<string, EvmToken>>()
 
+/**
+ * A token that goes by the name of the chain's dollar or of its wrapped coin
+ * and is not it. Anybody can deploy one, and it must not become what the name
+ * means for the chart.
+ */
+function isImpostor(network: string, token: EvmToken): boolean {
+  const chain = EVM_CHAINS[network]
+  if (!chain) return false
+  const symbol = token.symbol.toUpperCase()
+  const real =
+    symbol === chain.quote.symbol.toUpperCase()
+      ? chain.quote.address
+      : symbol === `W${chain.nativeSymbol}`.toUpperCase()
+        ? chain.wrappedNativeAddress
+        : null
+  return real !== null && real.toLowerCase() !== token.address.toLowerCase()
+}
+
 function pinToken(network: string, token: EvmToken): void {
+  if (isImpostor(network, token)) return
   let byNetwork = pinned.get(network)
   if (!byNetwork) {
     byNetwork = new Map()
@@ -131,6 +151,7 @@ export async function getTopTokens(
       chain.geckoNetwork,
     )
     for (const token of tokens) {
+      if (isImpostor(chain.market, token)) continue
       registerToken({
         network: chain.market,
         symbol: token.symbol,
@@ -204,6 +225,10 @@ async function fetchTokenByAddress(
  * Resolve a pair leg (symbol or contract address) to a token. Priority:
  * chain quote/native shortcuts → pinned tokens → top-tokens cache →
  * address lookup → network-filtered search.
+ *
+ * Exactly that token or none. The search answers with whatever is closest, and
+ * the closest thing to a coin the chain does not have is a different coin:
+ * "BNB" on BNB Chain, where it is WBNB, was answered with BNBTiger.
  */
 export async function resolveToken(
   chain: EvmChainConfig,
@@ -250,9 +275,7 @@ export async function resolveToken(
   }
 
   const results = await searchTokens(chain, symbolOrAddress, 10)
-  return (
-    results.find((t) => t.symbol.toUpperCase() === key) ?? results[0] ?? null
-  )
+  return results.find((t) => t.symbol.toUpperCase() === key) ?? null
 }
 
 export function clearTokenCaches(): void {

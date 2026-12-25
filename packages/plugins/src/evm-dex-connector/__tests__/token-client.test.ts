@@ -220,4 +220,41 @@ describe('resolveToken — shortcuts and fallbacks', () => {
     expect(token?.symbol).toBe('BRETT')
     expect(lookupToken('base', 'BRETT')?.address).toBe(address.toLowerCase())
   })
+
+  // Asked for "BNB" on BNB Chain, where the coin is WBNB, the search answers
+  // with BNBTiger first. It was bought.
+  it('answers a name the chain does not have with nothing, not with the closest coin', async () => {
+    stubFetch(
+      gtPoolPage(
+        [{ baseId: 'base_0xaidoge', quoteId: 'base_0xusdc' }],
+        [
+          {
+            id: 'base_0xaidoge',
+            address: '0xaidoge',
+            symbol: 'AIDOGE',
+            name: 'ArbDoge AI',
+            decimals: 6,
+          },
+        ],
+      ),
+    )
+    expect(await resolveToken(chain, 'DOGE')).toBeNull()
+  })
+
+  it('does not let a token called USDC become USDC', async () => {
+    const address = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
+    stubFetch({
+      data: {
+        id: `base_${address.toLowerCase()}`,
+        attributes: { address, symbol: 'USDC', name: 'USDC', decimals: 18 },
+      },
+    })
+
+    // Opened by its address it is still the token somebody asked for.
+    expect((await resolveToken(chain, address))?.address).toBe(address)
+    expect(lookupToken('base', 'USDC')).toBeNull()
+    expect((await resolveToken(chain, 'USDC'))?.address).toBe(
+      chain.quote.address,
+    )
+  })
 })

@@ -100,3 +100,33 @@ describe('lookupTokenByMint', () => {
     expect(calls).toEqual([])
   })
 })
+
+describe('resolveToken', () => {
+  test('answers a name Solana does not have with nothing, not with the closest coin', async () => {
+    stubSearch({ UNI: [token(FAKE_USDC, 'USFF')] })
+    expect(await resolveToken('UNI')).toBeNull()
+  })
+
+  test('takes a mint for that mint only', async () => {
+    stubSearch({ [FAKE_USDC]: [token(REAL_USDC, 'USDC')] })
+    expect(await resolveToken(FAKE_USDC)).toBeNull()
+  })
+
+  test('knows what everything is paid in without asking', async () => {
+    const calls = stubSearch({ USDC: [token(FAKE_USDC, 'USDC')] })
+    expect((await resolveToken('usdc'))?.address).toBe(REAL_USDC)
+    expect((await resolveToken('SOL'))?.decimals).toBe(9)
+    expect((await resolveToken('USDT'))?.symbol).toBe('USDT')
+    expect(calls).toEqual([])
+  })
+
+  // Opening one was enough: from then on "SOL to USDC" bought the other one.
+  test('does not let a token called USDC become USDC', async () => {
+    stubSearch({ [FAKE_USDC]: [token(FAKE_USDC, 'USDC')] })
+    await resolveToken('USDC')
+    expect((await resolveToken(FAKE_USDC))?.address).toBe(FAKE_USDC)
+
+    expect((await resolveToken('USDC'))?.address).toBe(REAL_USDC)
+    expect(lookupToken('solana', 'USDC')?.address).toBe(REAL_USDC)
+  })
+})
