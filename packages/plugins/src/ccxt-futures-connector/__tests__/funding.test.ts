@@ -132,6 +132,37 @@ describe('funding rates', () => {
     expect(entry.nextFundingMs).toBe(1_800_000_000_000)
   })
 
+  it('returns the whole market, however long and in whatever order', async () => {
+    const provider = new CcxtFundingProvider(VENUE)
+    const markets: Record<string, unknown> = {}
+    const rows: Array<Record<string, unknown>> = []
+    const list = (base: string, quote: string) => {
+      const symbol = `${base}/${quote}:${quote}`
+      markets[symbol] = { swap: true, base, quote }
+      rows.push(rateRow(symbol))
+    }
+    list('ETH', 'BTC')
+    for (let i = 0; i < 1200; i++) list(`COIN${i}`, 'USDT')
+    list('ETH', 'USDT')
+    const exchange = fakeExchange(
+      { fetchFundingRates: true },
+      { fetchFundingRates: async () => rows },
+      markets,
+    )
+
+    const snap = (await provider.handle(exchange, {
+      action: 'funding-rates',
+    })) as FundingSnapshotResponse
+    expect(snap.entries).toHaveLength(1202)
+    expect(snap.entries.at(-1)?.pair).toBe('ETH-USDT-USDT')
+
+    const few = (await new CcxtFundingProvider(VENUE).handle(exchange, {
+      action: 'funding-rates',
+      limit: 3,
+    })) as FundingSnapshotResponse
+    expect(few.entries).toHaveLength(3)
+  })
+
   it("prefers the row's own period, then the venue's interval table", async () => {
     const provider = new CcxtFundingProvider(VENUE)
     const exchange = fakeExchange(

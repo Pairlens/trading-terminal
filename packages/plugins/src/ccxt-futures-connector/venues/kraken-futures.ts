@@ -149,14 +149,27 @@ export function repairKrakenFuturesWsTicker(
  * method shorthand inside a type. A `declare class` is both, and emits nothing.
  */
 declare class KrakenFuturesPatchable {
+  markets_by_id?: Record<string, unknown>
   parseWsTicker(ticker: unknown, market?: unknown): Record<string, unknown>
+  parseFundingRate(
+    row: Record<string, unknown>,
+    market?: unknown,
+  ): Record<string, unknown>
 }
 
 type KrakenFuturesPatchableCtor = new (
   config: Record<string, unknown>,
 ) => KrakenFuturesPatchable
 
-/** A Kraken Futures Pro class whose WS tickers carry a time and a percent. */
+/**
+ * A Kraken Futures Pro class whose WS tickers carry a time and a percent, and
+ * whose funding sweep survives a contract it does not know.
+ *
+ * Kraken answers the sweep with its dated futures included, and the market list
+ * kept between launches holds perpetuals only. ccxt looks every row up and
+ * throws on the first miss, which lost the whole venue. A row with no market
+ * comes back without a rate, and the funding provider drops it.
+ */
 export function patchKrakenFutures(
   Base: KrakenFuturesPatchableCtor,
 ): KrakenFuturesPatchableCtor {
@@ -169,6 +182,17 @@ export function patchKrakenFutures(
         ticker,
         super.parseWsTicker(ticker, market),
       )
+    }
+
+    override parseFundingRate(
+      row: Record<string, unknown>,
+      market?: unknown,
+    ): Record<string, unknown> {
+      const known = this.markets_by_id
+      if (known && !(String(row['symbol']) in known)) {
+        return { symbol: row['symbol'], info: row }
+      }
+      return super.parseFundingRate(row, market)
     }
   }
 }

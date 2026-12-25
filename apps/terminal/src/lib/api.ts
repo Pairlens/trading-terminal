@@ -677,7 +677,8 @@ export const api = {
 
   // ---- Cloud data (read-only) — surfaced to the copilot as tools ----
 
-  getTopCoins: () => fetchApi<Array<TopCoin>>('/api/top-coins'),
+  getTopCoins: async (): Promise<Array<TopCoin>> =>
+    (await fetchApi<{ coins: Array<TopCoin> }>('/api/top-coins')).coins,
 
   getHeatmap: () =>
     fetchApi<{ items: Array<TopCoin>; updatedAt?: number }>('/api/heatmap'),
