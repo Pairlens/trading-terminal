@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { restFetch as fetch } from '@pairlens/market-engine/http'
 import { base64ToBytes } from '../lib/base64'
+import { fetchAnswer } from '../lib/fetch-answer'
 import { resolvePairMints } from './token-registry'
 import type { JupiterQuote } from './types'
 import type { SwapExecution } from '@pairlens/market-engine/types'
@@ -169,6 +170,8 @@ export function validateQuote(
  * Get a swap quote from the Jupiter Swap API. The response is validated
  * against the request (fail closed) before it is returned, so a quote
  * obtained here is safe to hand to executeSwap.
+ *
+ * Null when there is no route. Throws when Jupiter did not answer.
  */
 export async function getQuote(
   pair: string,
@@ -184,32 +187,27 @@ export async function getQuote(
   const inputMint = side === 'buy' ? mints.outputMint : mints.inputMint
   const outputMint = side === 'buy' ? mints.inputMint : mints.outputMint
 
-  try {
-    const params = new URLSearchParams({
-      inputMint,
-      outputMint,
-      amount,
-      slippageBps: String(slippageBps),
-      swapMode: 'ExactIn',
-    })
-
-    const res = await fetch(`${JUPITER_API}/quote?${params}`)
-    if (!res.ok) return null
-    const quote = (await res.json()) as JupiterQuote
-    const mismatch = validateQuote(quote, {
-      inputMint,
-      outputMint,
-      amount,
-      slippageBps,
-    })
-    if (mismatch) {
-      console.warn(`[jupiter-dex] rejected quote: ${mismatch}`)
-      return null
-    }
-    return quote
-  } catch {
+  const params = new URLSearchParams({
+    inputMint,
+    outputMint,
+    amount,
+    slippageBps: String(slippageBps),
+    swapMode: 'ExactIn',
+  })
+  const res = await fetchAnswer('Jupiter', `${JUPITER_API}/quote?${params}`)
+  if (!res) return null
+  const quote = (await res.json()) as JupiterQuote
+  const mismatch = validateQuote(quote, {
+    inputMint,
+    outputMint,
+    amount,
+    slippageBps,
+  })
+  if (mismatch) {
+    console.warn(`[jupiter-dex] rejected quote: ${mismatch}`)
     return null
   }
+  return quote
 }
 
 /**

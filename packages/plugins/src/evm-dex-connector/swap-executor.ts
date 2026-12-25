@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { fetchAnswer } from '../lib/fetch-answer'
 import { getViemChain } from './chains'
 import type { EvmChainConfig } from './chains'
 import type { KyberRoute } from './types'
@@ -67,49 +68,51 @@ export const ERC20_ABI = [
 
 export { scaleAmount } from '@pairlens/market-engine/amount'
 
-/** Get the best swap route from the KyberSwap aggregator. */
+/**
+ * Get the best swap route from the KyberSwap aggregator. Null when there is
+ * none. Throws when KyberSwap did not answer.
+ */
 export async function getRoute(
   chain: EvmChainConfig,
   tokenIn: string,
   tokenOut: string,
   amountIn: bigint,
 ): Promise<KyberRoute | null> {
-  try {
-    const params = new URLSearchParams({
-      tokenIn,
-      tokenOut,
-      amountIn: amountIn.toString(),
-    })
-    const res = await fetch(
-      `${KYBER_API}/${chain.kyberSlug}/api/v1/routes?${params}`,
-      { headers: { 'x-client-id': CLIENT_ID } },
-    )
-    if (!res.ok) return null
-    const json = (await res.json()) as {
-      code?: number
-      data?: KyberRoute
-    }
-    if (json.code !== 0 || !json.data?.routeSummary || !json.data.routerAddress)
-      return null
-    // The route is untrusted input — anchor it to the exact swap the user
-    // asked for (tokens + amount) and to a known router before it can reach
-    // the signing path. Fail closed on any mismatch.
-    const summary = json.data.routeSummary
-    if (
-      String(summary.tokenIn).toLowerCase() !== tokenIn.toLowerCase() ||
-      String(summary.tokenOut).toLowerCase() !== tokenOut.toLowerCase() ||
-      String(summary.amountIn) !== amountIn.toString() ||
-      !isAllowedRouter(json.data.routerAddress)
-    ) {
-      console.warn(
-        '[evm-dex] rejected aggregator route: response does not match the requested swap or names an unknown router',
-      )
-      return null
-    }
-    return json.data
-  } catch {
+  const params = new URLSearchParams({
+    tokenIn,
+    tokenOut,
+    amountIn: amountIn.toString(),
+  })
+  const res = await fetchAnswer(
+    'KyberSwap',
+    `${KYBER_API}/${chain.kyberSlug}/api/v1/routes?${params}`,
+    { headers: { 'x-client-id': CLIENT_ID } },
+  )
+  const json = (await res?.json()) as
+    { code?: number; data?: KyberRoute } | undefined
+  if (
+    json?.code !== 0 ||
+    !json.data?.routeSummary ||
+    !json.data.routerAddress
+  ) {
     return null
   }
+  // The route is untrusted input — anchor it to the exact swap the user
+  // asked for (tokens + amount) and to a known router before it can reach
+  // the signing path. Fail closed on any mismatch.
+  const summary = json.data.routeSummary
+  if (
+    String(summary.tokenIn).toLowerCase() !== tokenIn.toLowerCase() ||
+    String(summary.tokenOut).toLowerCase() !== tokenOut.toLowerCase() ||
+    String(summary.amountIn) !== amountIn.toString() ||
+    !isAllowedRouter(json.data.routerAddress)
+  ) {
+    console.warn(
+      '[evm-dex] rejected aggregator route: response does not match the requested swap or names an unknown router',
+    )
+    return null
+  }
+  return json.data
 }
 
 /**
