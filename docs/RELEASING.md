@@ -109,8 +109,8 @@ compromised download host alone cannot ship malicious updates.
 
    Then Settings, Rules, Rulesets, `main-protection`, Bypass list, Add bypass,
    **Deploy keys**, Always allow, Save changes. The job still refuses to tag
-   unless the checks on main's HEAD are green, and the commit it pushes only
-   touches the four version files. Without the key or the bypass, "Bump, tag
+   unless CI on main's HEAD is green, and the commit it pushes only touches
+   the four version files. Without the key or the bypass, "Bump, tag
    and push" fails with a repository rule violation and nothing is released.
 
 5. _(Optional)_ **Windows code signing** (SmartScreen reputation): Azure
@@ -161,9 +161,10 @@ Overdue means: a change that ships **inside the app** has been on main for
 
 Two guards stop it from making things worse. It skips while any draft release
 is still unpublished, because that human gate has not been passed yet and a
-second draft would only stack. And it skips when checks on the head commit are
-failing or still running, because those installers would auto-update users into
-a broken build.
+second draft would only stack. And it skips when CI on the head commit failed or
+is still running, because those installers would auto-update users into a broken
+build. Only the CI workflow counts. The Nightly run on the same commit does not:
+it is red when an exchange is down, and that must not hold back a release.
 
 Either way it says so in the run summary and as a workflow warning, and tries
 again the next day.
@@ -269,10 +270,10 @@ names.
 - **Auto Release ran but cut nothing.** Read its job summary. It prints the
   baseline tag, how many unreleased commits it counted, how many of those ship
   inside the app, and the age of the oldest one. The usual answers are an
-  unpublished draft, checks that are not green on main, or a week that has not
-  passed yet. Until December 2026 the CI guard also counted the job's own
-  `decide` run as "still running", so it skipped every day; it now ignores
-  the jobs of its own run.
+  unpublished draft, CI that is not green on main, or a week that has not
+  passed yet. Until December 2026 the CI guard read every check on the commit
+  and found its own `decide` job "still running", so it skipped every day; it
+  now asks only for the runs of the CI workflow.
 - **"Bump, tag and push" fails with a repository rule violation.** The
   `RELEASE_DEPLOY_KEY` secret is missing, or deploy keys are not on the
   `main-protection` bypass list (one-time setup, step 4).

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import { onlyThese, readJunit } from '../live'
-import { pushText, summarize } from '../report'
+import { push, pushText, summarize } from '../report'
 
 const XML = `<?xml version="1.0" encoding="UTF-8"?>
 <testsuites name="bun test" tests="4" failures="2">
@@ -97,5 +97,55 @@ describe('the message', () => {
     expect(text.split('\n')).toHaveLength(7)
     expect(text).toEndWith('and 3 more')
     expect(text.length).toBeLessThan(1_000)
+  })
+})
+
+describe('the push', () => {
+  const message = { title: 'a title', tag: 'tag', body: 'two\nlines' }
+
+  it('carries the title, the text and the way to the run', async () => {
+    let got: Record<string, string | null> = {}
+    const server = Bun.serve({
+      port: 0,
+      fetch: async (request) => {
+        got = {
+          title: request.headers.get('title'),
+          click: request.headers.get('click'),
+          body: await request.text(),
+        }
+        return new Response('ok')
+      },
+    })
+    await push(`http://localhost:${server.port}/topic`, {
+      ...message,
+      click: 'https://example.com/run',
+    })
+    await server.stop(true)
+    expect(got).toEqual({
+      title: 'Pairlens: a title',
+      click: 'https://example.com/run',
+      body: 'two\nlines',
+    })
+  })
+
+  // The run log is public and the address is the secret.
+  it('fails without naming the address', async () => {
+    const server = Bun.serve({
+      port: 0,
+      fetch: () => new Response('no', { status: 403 }),
+    })
+    const refused = `http://localhost:${server.port}/secret-topic`
+    const said = async (url: string) =>
+      push(url, message).then(
+        () => 'sent',
+        (error: unknown) => Bun.inspect(error),
+      )
+    const answers = [await said(refused)]
+    await server.stop(true)
+    answers.push(await said(refused), await said('secret-topic'))
+    expect(answers[0]).toContain('The push was not sent (403)')
+    expect(answers[1]).toContain('The push was not sent (no answer)')
+    expect(answers[2]).toContain('The push was not sent (no answer)')
+    expect(answers.join()).not.toContain('secret-topic')
   })
 })
