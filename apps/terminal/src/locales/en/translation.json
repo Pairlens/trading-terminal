@@ -1444,6 +1444,8 @@
     "keep": "Keep",
     "tradingUnavailable": "Trading is unavailable.",
     "noCredentialsForMarket": "No credentials connected for {{market}}. Add API keys in Accounts to trade live.",
+    "noPaperAccount": "You have no paper account for {{market}}, so nothing was sent. Connect one in Accounts to practice.",
+    "walletUseTicket": "The assistant can’t place orders from a wallet. Nothing was sent. Use the trade ticket for {{market}}.",
     "contractSizeUnknown": "Pairlens can't read the contract size of {{pair}} yet, so this order was not sent. Open {{pair}} on the chart and try again.",
     "scheduledCheckPrefix": "[Scheduled check: you set this {{minutes}} min ago]",
     "toolFailed": "Tool failed"

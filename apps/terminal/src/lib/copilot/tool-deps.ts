@@ -214,6 +214,8 @@ export type MarketInfo = {
   assetClasses?: Array<string>
   supportedTimeframes?: Array<string>
   capabilities?: Array<string>
+  /** Set on a venue traded from a wallet rather than an exchange account. */
+  walletChain?: string
 }
 
 /**
