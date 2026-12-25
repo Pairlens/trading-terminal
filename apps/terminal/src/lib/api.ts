@@ -28,6 +28,7 @@ import {
   clearStoredAuthToken,
   hasAppServer,
 } from '@/lib/auth-client'
+import { refuseSignedOutWrite } from '@/lib/signed-out-write'
 import { isDomainSyncEnabled } from '@/lib/sync/sync-preferences'
 import { getInstallableEntries } from '@/lib/plugins/plugin-ledger'
 import {
@@ -139,6 +140,8 @@ export const resolveUrl = (
 // can read the body incrementally. All App Server calls — JSON, FormData,
 // streams — must go through this instead of raw fetch.
 //
+// A write with nobody signed in is not sent (lib/signed-out-write.ts).
+//
 // The bearer token is the credential; see APP_SERVER_CREDENTIALS for why
 // asking for cookies cross-origin is what breaks the browser build.
 // ---------------------------------------------------------------------------
@@ -153,6 +156,12 @@ export async function authFetch(
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`)
   }
+
+  const refused = refuseSignedOutWrite(
+    init?.method ?? (input instanceof Request ? input.method : undefined),
+    headers,
+  )
+  if (refused) return refused
 
   const response = await fetch(input, {
     ...init,
