@@ -16,7 +16,7 @@
     "preview": "bun ../../scripts/env/with-worktree-env.ts -- astro preview",
     "typecheck": "bun ../../scripts/env/with-worktree-env.ts -- astro check",
     "test": "bun test src",
-    "facts": "bun ../../scripts/plugin-facts.ts"
+    "facts": "bun --cwd=../terminal ../../scripts/plugin-facts.ts"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",
