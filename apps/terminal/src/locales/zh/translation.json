@@ -4558,6 +4558,8 @@
       "swapFailed": "兑换失败",
       "switchOutcome": "切换结果",
       "workflowUnsupported": "该市场不支持工作流",
+      "workflowPaused": "真实资金的工作流已暂停",
+      "workflowPausedBody": "我们正在修复发送数量的错误。没有发送任何订单。在此之前，请逐一下单和设置平仓单。",
       "orderBlocked": "订单被风险限额拦截",
       "orderRejected": "订单被拒绝",
       "orderFailed": "下单失败",

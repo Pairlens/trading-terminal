@@ -4558,6 +4558,8 @@
       "swapFailed": "兌換失敗",
       "switchOutcome": "切換結果",
       "workflowUnsupported": "該市場不支援工作流",
+      "workflowPaused": "真實資金的工作流已暫停",
+      "workflowPausedBody": "我們正在修正送出數量的錯誤。沒有送出任何訂單。在此之前，請逐一下單及設定出場單。",
       "orderBlocked": "訂單被風險限額攔截",
       "orderRejected": "訂單被拒絕",
       "orderFailed": "下單失敗",

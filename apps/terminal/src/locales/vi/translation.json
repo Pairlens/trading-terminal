@@ -4558,6 +4558,8 @@
       "swapFailed": "Swap thất bại",
       "switchOutcome": "Đổi kết quả",
       "workflowUnsupported": "Sàn này không hỗ trợ workflow",
+      "workflowPaused": "Workflow dùng tiền thật đang tạm dừng",
+      "workflowPausedBody": "Chúng tôi đang sửa lỗi về khối lượng mà workflow gửi đi. Chưa có lệnh nào được gửi. Trong lúc chờ, hãy đặt lệnh và các lệnh thoát từng cái một.",
       "orderBlocked": "Lệnh bị chặn bởi giới hạn rủi ro",
       "orderRejected": "Lệnh bị từ chối",
       "orderFailed": "Lệnh thất bại",

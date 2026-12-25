@@ -1023,6 +1023,15 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       const runMode: 'paper' | 'live' = usesWallet
         ? 'live'
         : (selectedCred?.mode ?? 'paper')
+      // Stopgap: a run reads an amount typed in dollars as a number of coins,
+      // and a ready-made plan sends its exits without ever buying. Lifted by
+      // the change that fixes both.
+      if (runMode === 'live') {
+        toast.error(t('terminal.trade.workflowPaused'), {
+          description: t('terminal.trade.workflowPausedBody'),
+        })
+        return
+      }
       setSubmitting(true)
       try {
         // Safety net behind the disabled submit button: never start a run

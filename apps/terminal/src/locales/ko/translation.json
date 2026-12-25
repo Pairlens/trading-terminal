@@ -4558,6 +4558,8 @@
       "swapFailed": "스왑 실패",
       "switchOutcome": "결과 전환",
       "workflowUnsupported": "이 마켓에서는 워크플로를 지원하지 않습니다",
+      "workflowPaused": "실제 자금 워크플로가 일시 중지되었습니다",
+      "workflowPausedBody": "전송되는 수량의 오류를 수정하고 있습니다. 주문은 전송되지 않았습니다. 그때까지 주문과 청산 주문을 하나씩 넣어 주세요.",
       "orderBlocked": "리스크 한도로 주문이 차단되었습니다",
       "orderRejected": "주문이 거부되었습니다",
       "orderFailed": "주문 실패",
