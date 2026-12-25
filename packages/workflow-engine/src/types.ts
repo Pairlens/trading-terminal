@@ -96,6 +96,7 @@ export type ConditionalOrderParams = {
   triggerType: 'tp' | 'sl'
   orderType: 'market' | 'limit'
   limitPrice?: string
+  reduceOnly?: boolean
 }
 
 export type OrderResult = {
@@ -106,6 +107,12 @@ export type OrderResult = {
   error?: string
 }
 
+/**
+ * `reduceOnly` marks an order that closes: every take profit and stop loss,
+ * and an order against the one that opened. Spot has no such thing. On a venue
+ * with positions it must reach the exchange, because the exit left behind by
+ * the one that filled would open the opposite position instead.
+ */
 export type OrderExecutor = {
   placeMarketOrder: (params: {
     market: string
@@ -113,6 +120,7 @@ export type OrderExecutor = {
     side: OrderSide
     size: string
     tgtCcy?: 'base_ccy' | 'quote_ccy'
+    reduceOnly?: boolean
   }) => Promise<OrderResult>
   placeLimitOrder: (params: {
     market: string
@@ -120,6 +128,7 @@ export type OrderExecutor = {
     side: OrderSide
     size: string
     price: string
+    reduceOnly?: boolean
   }) => Promise<OrderResult>
   placeConditionalOrder: (
     params: ConditionalOrderParams,
@@ -146,6 +155,15 @@ export type StepExecutionResult = {
   fillPrice?: number
   fillSize?: string
   error?: string
+  /**
+   * What an order that opens hands to the steps after it: a stop loss at 100%
+   * closes what was sent, not what was typed in the ticket.
+   */
+  opened?: {
+    side: OrderSide
+    size: string
+    tgtCcy: 'base_ccy' | 'quote_ccy'
+  }
 }
 
 export type WorkflowExecutionResult = {

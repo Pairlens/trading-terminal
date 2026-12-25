@@ -1263,7 +1263,7 @@
       "eyebrow": "İş akışları",
       "intro": {
         "title": "Rutini otomatikleştir",
-        "description": "Tetikleyicileri, koşulları ve eylemleri tekrarlanabilir akışlara bağla: bir kırılım sinyali hacmi kontrol edebilir, seni uyarabilir ve kurulumu kendi başına günlüğe kaydedebilir."
+        "description": "Bir girişi, çıkışlarını ve zamanlı kontrolleri tek planda topla, sonra işlem panelinden istediğin büyüklükte çalıştır."
       },
       "runs": {
         "title": "Her çalıştırma kayıt altında",
@@ -2414,7 +2414,7 @@
     "starterTitle": "Anlat, gerisini o yazsın",
     "starterBodyIndicators": "Grafikte ne görmek istediğini söyle. Asistan Python’ı yazar, doğrular ve önizlemeyi çalıştırır; sen de sonucu değerlendirirsin.",
     "starterBodyBots": "Botun ne yapmasını istediğini söyle. Asistan stratejiyi yazar, geriye dönük test eder ve kağıt bot olarak kurar. Canlıya alma kararı sende kalır.",
-    "starterBodyWorkflows": "Emrin gerçekleştikten sonra ne olması gerektiğini söyle. Asistan adımları tuvale bağlar; farkı sen inceleyip işlersin.",
+    "starterBodyWorkflows": "Bir işleme nasıl girip çıkmak istediğini söyle. Asistan adımları tuvale bağlar; farkı sen inceleyip işlersin.",
     "starterBodyNotifications": "Neyden haberdar olmak istediğini söyle. Asistan uyarıyı kurar, makul bir bekleme süresi seçer ve devreye alır.",
     "starterIdeaIndicator1": "Hacim ağırlıklı trend şeridi",
     "starterIdeaIndicator2": "Uyumsuzluk avcısı",
@@ -4558,8 +4558,7 @@
       "swapFailed": "Swap başarısız",
       "switchOutcome": "Sonucu değiştir",
       "workflowUnsupported": "Bu piyasada iş akışı desteklenmiyor",
-      "workflowPaused": "Gerçek parayla çalışan iş akışları duraklatıldı",
-      "workflowPausedBody": "Gönderilen miktarlardaki bir hatayı düzeltiyoruz. Hiçbir emir gönderilmedi. O zamana kadar emri ve çıkışlarını tek tek girin.",
+      "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin.",
       "orderBlocked": "Emir risk limiti tarafından engellendi",
       "orderRejected": "Emir reddedildi",
       "orderFailed": "Emir başarısız",
@@ -6066,9 +6065,9 @@
       "pickWorkflow": "Kanvasta açmak için soldan bir iş akışı seçin.",
       "eyebrow": "İş Akışları",
       "title": "Her emir kendi planını taşıyabilir",
-      "description": "Bir iş akışı, işlem panelinden verdiğin bir emre bağlanır. Emir gerçekleştiği anda altındaki adımlar kendiliğinden çalışır (bracket'lar, kademeli emirler, aşamalı çıkışlar, zamanlı kontroller), böylece plan, sonradan hatırlaman gereken bir şey olmak yerine baştan hazır olur.",
+      "description": "Bir iş akışı işlem panelinden çalışır. İlk emri işlemi açar, sonraki adımlar kendiliğinden çalışır (bracket'lar, kademeli emirler, aşamalı çıkışlar, zamanlı kontroller), böylece plan, sonradan hatırlaman gereken bir şey olmak yerine baştan hazır olur.",
       "blankLabel": "Boş kanvastan başla",
-      "footnote": "Şablonlar taslak olarak açılır: herhangi bir adımı düzenleyin, ardından kaydetmek için Uygula'ya tıklayın. Kaydedilen bir iş akışını çalıştırmak için işlem panelinden bir emre bağlayın.",
+      "footnote": "Şablonlar taslak olarak açılır: herhangi bir adımı düzenleyin, ardından kaydetmek için Uygula'ya tıklayın. Kaydedilen bir iş akışını çalıştırmak için onu işlem panelinde seçin.",
       "untitledWorkflow": "Adsız iş akışı"
     },
     "steps": {
@@ -6170,7 +6169,7 @@
     "templates": {
       "bracket": {
         "title": "Doluşu bracket'la",
-        "description": "Her pozisyonun istediği o şablon: emir gerçekleştiği an bekleyen bir üst çıkış ve bir alt çıkış."
+        "description": "Her pozisyonun istediği o şablon: girmek için bir Piyasa Emri, ardından üstte bir çıkış ve altta bir çıkış."
       },
       "scale-out": {
         "title": "Üçe bölerek çık",
@@ -6178,7 +6177,7 @@
       },
       "ladder-entry": {
         "title": "Girişi merdivenle",
-        "description": "Büyüklüğün yarısını doluşun %1 altında, diğer yarısını %2,5 altında bekletir; böylece bir düşüş zarar vermek yerine ekler."
+        "description": "Büyüklüğün yarısını güncel fiyatın %1 altında, diğer yarısını %2,5 altında bekletir; böylece bir düşüş zarar vermek yerine ekler."
       },
       "cut-if-stalls": {
         "title": "Duraklarsa kes",

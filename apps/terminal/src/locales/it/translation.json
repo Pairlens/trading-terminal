@@ -1263,7 +1263,7 @@
       "eyebrow": "Workflow",
       "intro": {
         "title": "Automatizza la routine",
-        "description": "Collega trigger, condizioni e azioni in flussi ripetibili: un segnale di breakout può verificare il volume, avvisarti e registrare il setup da solo."
+        "description": "Riunisci un ingresso, le sue uscite e i controlli a tempo in un unico piano, poi avvialo dal pannello di trading con qualsiasi importo."
       },
       "runs": {
         "title": "Ogni esecuzione, tracciata",
@@ -2414,7 +2414,7 @@
     "starterTitle": "Descrivilo, e viene costruito",
     "starterBodyIndicators": "Dimmi cosa vuoi vedere sul grafico. L’assistente scrive il Python, lo valida ed esegue l’anteprima così puoi giudicarlo.",
     "starterBodyBots": "Dimmi cosa deve fare il bot. L’assistente scrive la strategia, la backtesta e la distribuisce in paper. Armarla resta a te.",
-    "starterBodyWorkflows": "Di' cosa deve succedere dopo l'esecuzione del tuo ordine. L'assistente collega i passi sulla tela; tu rivedi il diff e confermi.",
+    "starterBodyWorkflows": "Di' come vuoi entrare e uscire da un'operazione. L'assistente collega i passi sulla tela; tu rivedi il diff e confermi.",
     "starterBodyNotifications": "Di' di cosa vuoi essere avvisato. L'assistente crea l'avviso, sceglie una pausa sensata e lo attiva.",
     "starterIdeaIndicator1": "Nastro di trend pesato per volume",
     "starterIdeaIndicator2": "Rilevatore di divergenze",
@@ -4558,8 +4558,7 @@
       "swapFailed": "Swap fallito",
       "switchOutcome": "Cambia esito",
       "workflowUnsupported": "Workflow non supportato su questo mercato",
-      "workflowPaused": "I workflow con denaro reale sono in pausa",
-      "workflowPausedBody": "Stiamo correggendo un errore negli importi inviati. Nessun ordine è stato inviato. Nel frattempo, inserisci l'ordine e le sue uscite uno alla volta.",
+      "workflowNoEntry": "Questo piano chiude un'operazione ma non la apre mai. Aggiungi un ordine di mercato prima delle sue uscite.",
       "orderBlocked": "Ordine bloccato dal limite di rischio",
       "orderRejected": "Ordine rifiutato",
       "orderFailed": "Ordine fallito",
@@ -6066,9 +6065,9 @@
       "pickWorkflow": "Scegli un workflow a sinistra per aprirlo sulla canvas.",
       "eyebrow": "Workflow",
       "title": "Ogni ordine può avere il suo piano",
-      "description": "Un workflow si aggancia a un ordine che piazzi dal pannello di trading. Non appena viene eseguito, i passaggi sottostanti partono da soli (bracket, scalette, uscite scaglionate, controlli a tempo), così il piano è già pronto invece di essere qualcosa che devi ricordarti di fare dopo.",
+      "description": "Un workflow si avvia dal pannello di trading. Il suo primo ordine apre l'operazione e i passaggi successivi partono da soli (bracket, scalette, uscite scaglionate, controlli a tempo), così il piano è già pronto invece di essere qualcosa che devi ricordarti di fare dopo.",
       "blankLabel": "Parti da una canvas vuota",
-      "footnote": "I modelli si aprono come bozza: modifica un passaggio, poi premi Applica per salvarlo. Collega un workflow salvato a un ordine dal pannello di trading per eseguirlo.",
+      "footnote": "I modelli si aprono come bozza: modifica un passaggio, poi premi Applica per salvarlo. Scegli un workflow salvato nel pannello di trading per eseguirlo.",
       "untitledWorkflow": "Workflow senza titolo"
     },
     "steps": {
@@ -6170,7 +6169,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket sull'esecuzione",
-        "description": "Quello che ogni posizione desidera: un'uscita sopra e una sotto, entrambe già in attesa nel momento in cui l'ordine viene eseguito."
+        "description": "Quello che ogni posizione desidera: un ordine di mercato per entrare, poi un'uscita sopra e una sotto."
       },
       "scale-out": {
         "title": "Esci in tre tranche",
@@ -6178,7 +6177,7 @@
       },
       "ladder-entry": {
         "title": "Scagliona l'ingresso",
-        "description": "Lascia in attesa metà della quantità all'1% sotto il prezzo di ingresso e l'altra metà al 2,5% sotto, così un ribasso aggiunge posizione invece di danneggiarla."
+        "description": "Lascia in attesa metà della quantità all'1% sotto il prezzo attuale e l'altra metà al 2,5% sotto, così un ribasso aggiunge posizione invece di danneggiarla."
       },
       "cut-if-stalls": {
         "title": "Chiudila se si blocca",
