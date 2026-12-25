@@ -4,7 +4,7 @@ import {
   isSolanaAddress,
   registerToken,
 } from '@pairlens/market-engine/token-directory'
-import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { fetchAnswer } from '../lib/fetch-answer'
 import type { JupiterToken } from './types'
 
 // Jupiter Token API v2 (free "lite" tier — no API key required).
@@ -40,14 +40,9 @@ function normalize(raw: RawV2Token): JupiterToken {
 }
 
 async function fetchTokens(url: string): Promise<Array<JupiterToken>> {
-  try {
-    const res = await fetch(url)
-    if (!res.ok) return []
-    const raw = (await res.json()) as Array<RawV2Token>
-    return Array.isArray(raw) ? raw.map(normalize) : []
-  } catch {
-    return []
-  }
+  const res = await fetchAnswer('Jupiter', url)
+  const raw = (await res?.json()) as Array<RawV2Token> | undefined
+  return Array.isArray(raw) ? raw.map(normalize) : []
 }
 
 // ── Top-traded cache (discovery) ────────────────────────────────────
@@ -61,13 +56,13 @@ async function ensureTopLoaded(): Promise<void> {
   if (topLoading) return topLoading
 
   topLoading = (async () => {
-    const tokens = await fetchTokens(TOP_TRADED_URL)
+    // On failure keep the existing cache (possibly empty — discovery degrades
+    // to an empty page rather than throwing).
+    const tokens = await fetchTokens(TOP_TRADED_URL).catch(() => [])
     if (tokens.length > 0) {
       topTokens = tokens
       topFetchTs = Date.now()
     }
-    // On failure keep the existing cache (possibly empty — discovery degrades
-    // to an empty page rather than throwing).
   })().finally(() => {
     topLoading = null
   })

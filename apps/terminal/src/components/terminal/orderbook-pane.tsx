@@ -693,7 +693,11 @@ function OrderbookPaneInner({
 
   if (!book) {
     return (
-      <div className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground">
+      <div
+        className="flex h-full items-center justify-center gap-2 text-xs text-muted-foreground"
+        // As in PaneTransition: the nightly run waits for the book too.
+        data-phase="loading"
+      >
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
         <span>
           {status === 'connecting'

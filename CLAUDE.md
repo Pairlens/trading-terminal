@@ -220,6 +220,26 @@ fills in the ticket, holds the button, on a wide screen and on a phone, and
 reads what arrives at a pretend OKX (`fake-okx.ts`). A change to the ticket or
 to the connect flow that breaks either fails there.
 
+### The nightly run
+
+`.github/workflows/nightly.yml` is the half CI cannot be: every exchange, on-chain
+source and prediction venue asked live, a chart of each exchange opened in the real
+desktop app on a Windows runner, and the published release installed and opened on
+Windows and macOS. What fails is asked again five minutes later; what fails twice
+is one push to a phone (`ALERT_PUSH_URL` secret) and one rolling issue (label
+`nightly`). It never gates a merge. On a PR that touches its own files it is a
+rehearsal: red only when a part did not finish.
+
+- **A new connector or data source must be in it.** `__tests__/live/every-exchange.test.ts`
+  runs in CI and fails until the plugin is in `drivers.ts`, in `sources.ts`, or in
+  `NOT_CHECKED` with the reason.
+- **Try a part locally:** `PAIRLENS_LIVE_FROM_US=1 bun scripts/nightly/live.ts exchanges out`
+  (leave the variable out from a non-US address: it reads Binance where Americans
+  can and skips ByBit). `PAIRLENS_LIVE_MARKETS=okx,kalshi` narrows it.
+- The desktop part reads `data-phase` (`pane-transition.tsx`, and the order book's
+  loading state): a panel that waits for market data without it is invisible there.
+- It places no order and holds no key.
+
 ### CCXT bridge
 
 The 14 spot CEX connectors ride on **ccxt@4.5.97, pinned in `packages/plugins` only** (the 3 futures venues ride the same pinned ccxt through the sibling `ccxt-futures-connector/` factory; the 2 prediction venues ride a **separate runtime**, `prediction-connector/` — the spot bridge assumes symbols, base/quote and spot markets throughout, so do not try to host a `PredictionExchange` on it) and patched via bun's patch mechanism (`patches/ccxt@4.5.97.patch`). The patch has exactly three items: `./js/src/*.js` subpath exports (the key must carry `.js` — bun is lenient, Vite is strict), `fflate` added to ccxt's deps (isolated-linker resolution for browser WS gunzip), and an `onMessage` fix normalizing browser `ArrayBuffer` frames to `Uint8Array` (ccxt assumes Node Buffers; without it HTX is completely dead in a browser and Upbit/MEXC binary frames parse wrong). 4.5.97 normalizes only the plain-binary branch upstream, so the gzip (HTX) and decompressBinary (Upbit) branches still need the patch. Rules that keep it working:

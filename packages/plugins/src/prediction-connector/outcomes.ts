@@ -17,7 +17,7 @@ import type { OutcomeKeyMap } from './outcome-keys'
 import type { PredictionExchangeLike, PredictionVenueConfig } from './types'
 
 /** How many events a cold-miss recovery search is allowed to pull. */
-const RECOVERY_SEARCH_LIMIT = 10
+export const RECOVERY_SEARCH_LIMIT = 10
 
 /**
  * Word counts to try, in order, when recovering a cold key by search.

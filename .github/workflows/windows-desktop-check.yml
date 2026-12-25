@@ -31,6 +31,7 @@ on:
       - apps/terminal/src/lib/sign-in-check/**
       - apps/terminal/src/components/web-pane.tsx
       - apps/terminal/src/lib/webview2-args.ts
+      - .github/actions/windows-check-app/**
       - .github/workflows/windows-desktop-check.yml
 
 concurrency:
@@ -63,45 +64,17 @@ jobs:
           if (-not (Test-Path $exe)) { throw "Pairlens.exe not found after installing $env:TAG" }
           "PAIRLENS_EXE=$exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
-      - uses: oven-sh/setup-bun@v2
-        if: env.TAG == ''
-        with:
-          bun-version: 1.3.14
-
-      - uses: dtolnay/rust-toolchain@stable
-        if: env.TAG == ''
-
-      - uses: Swatinem/rust-cache@v2
-        if: env.TAG == ''
-        with:
-          workspaces: apps/desktop/src-tauri
-
-      # A debug build without installers: the same webviews and windows as a
-      # release, in a fraction of the compile time. WebView2's own automation
-      # hooks never reach this app's browser process, so the check build
-      # appends --remote-debugging-port=9222 to WEBVIEW2_ARGS, in the Rust
-      # const and its TS copy alike, so every webview still matches.
       - name: Build the app
+        if: env.TAG == ''
+        id: app
+        uses: ./.github/actions/windows-check-app
+
+      - name: Use the build
         if: env.TAG == ''
         shell: pwsh
         env:
-          NODE_OPTIONS: --max-old-space-size=6144
-          VITE_APP_SERVER_URL: https://api.pairlens.finance
-        run: |
-          foreach ($file in 'apps/desktop/src-tauri/src/lib.rs', 'apps/terminal/src/lib/webview2-args.ts') {
-            $text = Get-Content -Raw $file
-            $patched = $text -replace "occluded-windows(['""])", 'occluded-windows --remote-debugging-port=9222$1'
-            if ($patched -eq $text) { throw "WEBVIEW2 args not found in $file" }
-            Set-Content -NoNewline -Path $file -Value $patched
-          }
-          Select-String -Path apps/desktop/src-tauri/src/lib.rs, apps/terminal/src/lib/webview2-args.ts -Pattern 'remote-debugging-port'
-          bun install --frozen-lockfile
-          Push-Location apps/desktop
-          bunx tauri build --debug --no-bundle
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Pop-Location
-          $exe = (Resolve-Path apps\desktop\src-tauri\target\debug\Pairlens.exe).Path
-          "PAIRLENS_EXE=$exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          EXE: ${{ steps.app.outputs.exe }}
+        run: '"PAIRLENS_EXE=$env:EXE" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV'
 
       - name: Runner details
         shell: pwsh
