@@ -73,6 +73,15 @@ const place = placeWith(app)
 
 beforeAll(async () => {
   openTheApp()
+  // What the app remembers of each venue's contracts. It goes in first: a
+  // connector reads it as it starts, and another test may have left its own.
+  const remembered = defaultFuturesMarketsStorage()
+  for (const { exchangeId, listing } of PERPS) {
+    await remembered.set(futuresMarketsCacheKey(exchangeId), {
+      savedAt: Date.now(),
+      markets: [listing as never],
+    })
+  }
   for (const { manifest, create } of connectors) {
     await app.installPlugin(manifest, create)
     for (const mode of ['paper', 'live'] as const) {
@@ -83,14 +92,6 @@ beforeAll(async () => {
         country: 'ES',
       })
     }
-  }
-  // What the app remembers of each venue's contracts.
-  const remembered = defaultFuturesMarketsStorage()
-  for (const { exchangeId, listing } of PERPS) {
-    await remembered.set(futuresMarketsCacheKey(exchangeId), {
-      savedAt: Date.now(),
-      markets: [listing as never],
-    })
   }
 })
 
