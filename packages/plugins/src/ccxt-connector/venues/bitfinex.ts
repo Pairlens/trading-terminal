@@ -165,6 +165,10 @@ export const bitfinexCcxtVenue: CcxtVenueConfig = {
     // owns it: the inbound-silence watchdog, fed by Bitfinex's own `hb`.
     streaming: { keepAlive: 0 },
   },
+  // Bitfinex has stops and no take profit type, and ccxt sends every trigger
+  // as a stop. A stop above the market on a sell fires the moment it lands.
+  triggerParams: (trigger) => ({ triggerPrice: Number(trigger.triggerPrice) }),
+  takeProfitRestsAsLimit: true,
   // 25 or 100 only — anything else throws ExchangeError.
   orderbookDepth: 25,
   // The book channel's subscribe snapshot trails 1.7-2.3 s behind the other

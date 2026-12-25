@@ -112,6 +112,10 @@ export const mexcCcxtVenue: CcxtVenueConfig = {
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
     return withMexcQuirks(Base)
   },
+  // MEXC's spot API has no trigger orders. ccxt's `has` is about its futures,
+  // and on spot the trigger is passed along unread: a plain order that fills
+  // at once. The manifest never offered them.
+  supportsTriggerOrders: false,
   // Market data is gated on the app-level country, before slot resolution.
   geoCheck: (country, capability) => {
     if (!capability.startsWith('market-data:')) return

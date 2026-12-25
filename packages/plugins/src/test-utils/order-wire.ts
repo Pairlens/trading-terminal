@@ -1,0 +1,282 @@
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+/**
+ * Reads an order the way the venue would: off the wire.
+ *
+ * A fake exchange can only confirm that ccxt was CALLED with a stop loss. It
+ * cannot tell you that the class then dropped it, and that is how a stop loss
+ * on Kraken spent months going out as a market sell with a passing test behind
+ * it. So this runs the venue's real ccxt class, with its own request builder
+ * and its own sandbox switch, and takes the message at the last step before
+ * the network.
+ *
+ * `tapVenue` returns a copy of the venue config, so it works at both heights:
+ * under a trading runtime (`placeOnWire`, below) or under a whole plugin
+ * through `createCcxtConnectorPlugin(tap.venue, manifest)`.
+ */
+
+import { trimMarket } from '../ccxt-connector/markets'
+import { CcxtTradingRuntime } from '../ccxt-connector/orders'
+import { trimFuturesMarket } from '../ccxt-futures-connector/futures-markets'
+import { CcxtFuturesTradingRuntime } from '../ccxt-futures-connector/futures-orders'
+import type { CcxtVenueConfig } from '../ccxt-connector/types'
+import type { CcxtFuturesVenueConfig } from '../ccxt-futures-connector/futures-types'
+import type { OrderParams, OrderResult } from '@pairlens/market-engine/types'
+
+export type WireMessage = {
+  via: 'rest' | 'socket'
+  host: string
+  path: string
+  /** Headers a venue reads its demo mode from, lower-cased. */
+  headers: Record<string, string>
+  /**
+   * What the venue parses: the JSON or form body and the query together, or
+   * the whole socket frame. A field in the wrong place inside a frame is a
+   * field the venue does not read, so frames are left exactly as sent.
+   */
+  body: Record<string, unknown>
+}
+
+export type VenueTap<TVenue> = {
+  venue: TVenue
+  sent: Array<WireMessage>
+}
+
+type AnyVenue = CcxtVenueConfig | CcxtFuturesVenueConfig
+
+/** The price every tapped venue quotes, for the orders that need one. */
+export const WIRE_PRICE = 60_000
+
+export const WIRE_CREDENTIALS = {
+  apiKey: 'Qk81PzL0aaaaaaaaaaaaa77Xw',
+  apiSecret: 'c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0',
+  passphrase: 'phrase',
+}
+
+/** How each venue spells BTC against its quote, where it is not `BTCUSDT`. */
+const MARKET_IDS: Record<string, string> = {
+  okx: 'BTC-USDT',
+  gate: 'BTC_USDT',
+  kucoin: 'BTC-USDT',
+  bitvavo: 'BTC-EUR',
+  coinbase: 'BTC-USD',
+  cryptocom: 'BTC_USD',
+  htx: 'btcusdt',
+  bitfinex: 'tBTCUST',
+  'okx-futures': 'BTC-USDT-SWAP',
+  'kucoin-futures': 'XBTUSDTM',
+  'kraken-futures': 'PF_XBTUSD',
+}
+
+const QUOTES: Record<string, string> = {
+  bitvavo: 'EUR',
+  coinbase: 'USD',
+  cryptocom: 'USD',
+  'kraken-futures': 'USD',
+}
+
+/** The pair a tapped venue lists. */
+export function wirePair(venue: AnyVenue, futures = false): string {
+  const quote = QUOTES[venue.marketId] ?? 'USDT'
+  return futures ? `BTC-${quote}-${quote}` : `BTC-${quote}`
+}
+
+/**
+ * The venue, with everything it sends handed back instead of sent.
+ *
+ * An order is answered with an error by default, because a test about what
+ * goes out needs no reply. Pass `answer` to return the venue's response body
+ * and let the connector carry on.
+ */
+export function tapVenue<TVenue extends AnyVenue>(
+  venue: TVenue,
+  {
+    futures = false,
+    answer,
+  }: {
+    futures?: boolean
+    answer?: (message: WireMessage) => unknown
+  } = {},
+): VenueTap<TVenue> {
+  const sent: Array<WireMessage> = []
+  const reply = (message: WireMessage): unknown => {
+    sent.push(message)
+    if (answer) return answer(message)
+    throw new Error('order-wire: read, not sent')
+  }
+
+  const load = venue.loadExchangeClass as () => Promise<
+    new (config: object) => any
+  >
+  const loadExchangeClass = async () => {
+    const Base = await load()
+    return class Tapped extends Base {
+      constructor(config: object) {
+        super(config)
+        // On the instance and not the prototype: some venue classes come
+        // wrapped (Kraken's candle guard) and build a plain ccxt object.
+        Object.assign(this, wireOverrides(this))
+      }
+    }
+  }
+
+  /** What stands in for the network on one exchange instance. */
+  const wireOverrides = (exchange: any) => ({
+    loadMarkets: async () => {
+      if (exchange.markets === undefined) {
+        const market = exchange.safeMarketStructure(wireMarket(venue, futures))
+        // The trimmed row, because that is all an order ever gets to see.
+        exchange.setMarkets([
+          futures ? trimFuturesMarket(market) : trimMarket(market),
+        ])
+      }
+      return exchange.markets
+    },
+    fetchTicker: async () => ({ last: WIRE_PRICE }),
+    authenticate: async () => 'token',
+    fetch: async (
+      url: string,
+      method = 'GET',
+      headers?: Record<string, string>,
+      body?: string,
+    ) => {
+      // Reads an order needs along the way (accounts, position mode).
+      if (method === 'GET') return {}
+      const { host, pathname, searchParams } = new URL(url)
+      return reply({
+        via: 'rest',
+        host,
+        path: pathname,
+        headers: lowerKeys({ ...exchange.headers, ...headers }),
+        body: { ...Object.fromEntries(searchParams), ...parseBody(body) },
+      })
+    },
+    watch: async (url: string, _hash: string, frame?: object) => {
+      const { host, pathname } = new URL(url)
+      return reply({
+        via: 'socket',
+        host,
+        path: pathname,
+        headers: {},
+        body: { ...frame },
+      })
+    },
+  })
+
+  return {
+    venue: { ...venue, loadExchangeClass } as unknown as TVenue,
+    sent,
+  }
+}
+
+/** Places one order and hands back what it put on the wire. */
+export async function placeOnWire(
+  venue: AnyVenue,
+  order: Partial<OrderParams> & { mode: 'paper' | 'live' },
+  { futures = false }: { futures?: boolean } = {},
+): Promise<{ sent: Array<WireMessage>; result: OrderResult }> {
+  const tap = tapVenue(venue, { futures })
+  const ensureMarkets = async (exchange: {
+    loadMarkets: () => Promise<unknown>
+  }) => void (await exchange.loadMarkets())
+  const runtime = futures
+    ? new CcxtFuturesTradingRuntime({
+        venue: tap.venue as CcxtFuturesVenueConfig,
+        ensureMarkets,
+      })
+    : new CcxtTradingRuntime({
+        venue: tap.venue,
+        ensureMarkets,
+      })
+  try {
+    const result = await runtime.placeOrder(
+      {
+        market: venue.marketId,
+        pair: wirePair(venue, futures),
+        side: 'sell',
+        type: 'market',
+        size: '10',
+        ...(futures ? {} : { tgtCcy: 'base_ccy' as const }),
+        ...order,
+      },
+      {
+        id: 'wire',
+        credentials: { ...WIRE_CREDENTIALS },
+        mode: order.mode,
+        country: 'ES',
+        privateWsClient: null,
+        orderCallback: null,
+        balanceCallback: null,
+        currentPair: '',
+      },
+    )
+    return { sent: tap.sent, result }
+  } finally {
+    await runtime.destroy()
+  }
+}
+
+function wireMarket(venue: AnyVenue, futures: boolean) {
+  const quote = QUOTES[venue.marketId] ?? 'USDT'
+  const id = MARKET_IDS[venue.marketId] ?? `BTC${quote}`
+  // Bitfinex counts significant digits and everyone else takes a step.
+  const precision =
+    venue.marketId === 'bitfinex'
+      ? { amount: 8, price: 5 }
+      : { amount: futures ? 1 : 0.00001, price: 0.1, cost: 0.01 }
+  return {
+    id,
+    lowercaseId: id.toLowerCase(),
+    symbol: futures ? `BTC/${quote}:${quote}` : `BTC/${quote}`,
+    base: 'BTC',
+    quote,
+    baseId: 'BTC',
+    quoteId: quote,
+    type: futures ? 'swap' : 'spot',
+    spot: !futures,
+    swap: futures,
+    contract: futures,
+    active: true,
+    ...(futures
+      ? {
+          settle: quote,
+          settleId: quote,
+          linear: true,
+          inverse: false,
+          contractSize: 0.001,
+        }
+      : {}),
+    precision,
+    limits: { amount: {}, price: {}, cost: {}, leverage: {} },
+    // Binance reads the order types a symbol takes off its own market row, and
+    // KuCoin the step for a buy sized in money.
+    info: {
+      quoteIncrement: '0.000001',
+      orderTypes: [
+        'LIMIT',
+        'MARKET',
+        'STOP_LOSS_LIMIT',
+        'TAKE_PROFIT_LIMIT',
+        'STOP',
+        'STOP_MARKET',
+        'TAKE_PROFIT',
+        'TAKE_PROFIT_MARKET',
+      ],
+    },
+  }
+}
+
+function parseBody(body: string | undefined): Record<string, unknown> {
+  if (!body) return {}
+  if (!/^\s*[[{]/.test(body))
+    return Object.fromEntries(new URLSearchParams(body))
+  const parsed: unknown = JSON.parse(body)
+  // OKX places a single order through its batch endpoint.
+  return (Array.isArray(parsed) ? parsed[0] : parsed) as Record<string, unknown>
+}
+
+function lowerKeys(headers: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value]),
+  )
+}

@@ -203,6 +203,17 @@ also subscribed, it must call the unsubscribe AND await `destroy()`. And a
 test that COUNTS requests must filter the stub to its own host, or a foreign
 continuation lands in its window and inflates the count.
 
+**What an order looks like is tested on the wire, not at the ccxt call.**
+`src/test-utils/order-wire.ts` runs a venue's real ccxt class and hands back the
+message it was about to send; `src/__tests__/order-wire.test.ts` reads it for
+every venue (paper mark, stop loss, take profit) and fails when a venue has no
+entry. A fake exchange that records `createOrder` calls cannot see ccxt drop a
+param, which is how a stop loss on Kraken went out as a market sell and a paper
+order as a real one. Two rules came out of it: never pick a param name from
+`exchange.has` (a param the class does not read is a plain order, not an error),
+and orders that carry a paper flag or a trigger go by REST, never over the
+trading socket.
+
 ### CCXT bridge
 
 The 14 spot CEX connectors ride on **ccxt@4.5.97, pinned in `packages/plugins` only** (the 3 futures venues ride the same pinned ccxt through the sibling `ccxt-futures-connector/` factory; the 2 prediction venues ride a **separate runtime**, `prediction-connector/` — the spot bridge assumes symbols, base/quote and spot markets throughout, so do not try to host a `PredictionExchange` on it) and patched via bun's patch mechanism (`patches/ccxt@4.5.97.patch`). The patch has exactly three items: `./js/src/*.js` subpath exports (the key must carry `.js` — bun is lenient, Vite is strict), `fflate` added to ccxt's deps (isolated-linker resolution for browser WS gunzip), and an `onMessage` fix normalizing browser `ArrayBuffer` frames to `Uint8Array` (ccxt assumes Node Buffers; without it HTX is completely dead in a browser and Upbit/MEXC binary frames parse wrong). 4.5.97 normalizes only the plain-binary branch upstream, so the gzip (HTX) and decompressBinary (Upbit) branches still need the patch. Rules that keep it working:
