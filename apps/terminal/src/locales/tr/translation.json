@@ -7243,6 +7243,7 @@
       "rateLimit": "{{provider}} hesabının istek hızını sınırlıyor. Biraz bekleyip yeniden dene ya da başka bir yapay zekâya geç.",
       "model": "{{provider}} ayarlı modeli sunmuyor. Ayarlarından başka bir model seç.",
       "network": "{{provider}} sağlayıcısına ulaşılamadı. Bağlantını ya da sunucunun çalıştığını kontrol et.",
+      "refused": "{{provider}} bu isteği yanıtlayamadı.",
       "planLimit": "{{provider}} kullanım sınırına ulaşıldı. Kullanımını orada yönet ya da başka bir yapay zekaya geç.",
       "planIneligible": "Bu {{provider}} hesabı planını Pairlens'te kullanamıyor. Başka bir yapay zekaya geç ya da bir API anahtarı yapıştır.",
       "signedOut": "{{provider}} oturumun sona erdi. Devam etmek için yeniden oturum aç.",

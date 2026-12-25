@@ -7243,6 +7243,7 @@
       "rateLimit": "{{provider}} drosselt gerade dein Konto. Warte kurz und versuch es erneut, oder wechsle zu einer anderen KI.",
       "model": "{{provider}} bietet das eingestellte Modell nicht an. Wähle in den Einstellungen ein anderes Modell.",
       "network": "{{provider}} ist nicht erreichbar. Prüfe deine Verbindung oder ob der Server läuft.",
+      "refused": "{{provider}} konnte diese Anfrage nicht beantworten.",
       "planLimit": "Nutzungslimit bei {{provider}} erreicht. Verwalte deine Nutzung dort oder wechsle zu einer anderen KI.",
       "planIneligible": "Dieses {{provider}}-Konto kann seinen Tarif nicht in Pairlens nutzen. Wechsle zu einer anderen KI oder füge einen API-Schlüssel ein.",
       "signedOut": "Deine Anmeldung bei {{provider}} ist beendet. Melde dich erneut an, um fortzufahren.",

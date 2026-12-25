@@ -7243,6 +7243,7 @@
       "rateLimit": "{{provider}} 正在限制你账号的请求频率。稍等片刻再重试，或切换到其他 AI。",
       "model": "{{provider}} 不提供当前设置的模型。请在它的设置里选择其他模型。",
       "network": "无法连接 {{provider}}。请检查你的网络，或服务器是否在运行。",
+      "refused": "{{provider}} 无法回答此请求。",
       "planLimit": "{{provider}} 已达到用量上限。请在那里管理用量，或切换到其他 AI。",
       "planIneligible": "此 {{provider}} 账户无法在 Pairlens 中使用套餐。请切换到其他 AI，或粘贴 API 密钥。",
       "signedOut": "你的 {{provider}} 登录已结束。请重新登录以继续。",

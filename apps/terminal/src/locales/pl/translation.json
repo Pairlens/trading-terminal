@@ -7393,6 +7393,7 @@
       "rateLimit": "{{provider}} ogranicza liczbę zapytań z Twojego konta. Odczekaj chwilę i spróbuj ponownie albo przełącz się na inne AI.",
       "model": "{{provider}} nie oferuje ustawionego modelu. Wybierz inny model w jego ustawieniach.",
       "network": "Nie udało się połączyć z {{provider}}. Sprawdź połączenie albo czy serwer działa.",
+      "refused": "{{provider}} nie może odpowiedzieć na to zapytanie.",
       "planLimit": "Osiągnięto limit użycia {{provider}}. Zarządzaj użyciem w usłudze albo przełącz się na inną AI.",
       "planIneligible": "To konto {{provider}} nie może używać planu w Pairlens. Przełącz się na inną AI albo wklej klucz API.",
       "signedOut": "Sesja {{provider}} się zakończyła. Zaloguj się ponownie, aby kontynuować.",

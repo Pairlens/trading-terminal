@@ -7243,6 +7243,7 @@
       "rateLimit": "{{provider}} sta limitando le richieste del tuo account. Aspetta un momento e riprova, oppure passa a un'altra IA.",
       "model": "{{provider}} non offre il modello impostato. Scegline un altro nelle sue impostazioni.",
       "network": "Impossibile raggiungere {{provider}}. Controlla la connessione, o che il server sia in esecuzione.",
+      "refused": "{{provider}} non è riuscito a rispondere a questa richiesta.",
       "planLimit": "Limite di utilizzo raggiunto per {{provider}}. Gestisci l'utilizzo lì o passa a un'altra IA.",
       "planIneligible": "Questo account {{provider}} non può usare il suo piano in Pairlens. Passa a un'altra IA o incolla una chiave API.",
       "signedOut": "Il tuo accesso a {{provider}} è terminato. Accedi di nuovo per continuare.",
