@@ -46,22 +46,38 @@ const topCache = new Map<string, { tokens: Array<EvmToken>; ts: number }>()
  */
 const pinned = new Map<string, Map<string, EvmToken>>()
 
+/** The coins a chain's pools are paid in, which no search decides about. */
+function mainTokens(chain: EvmChainConfig): Array<EvmToken> {
+  return [
+    {
+      address: chain.wrappedNativeAddress,
+      symbol: `W${chain.nativeSymbol}`,
+      name: `Wrapped ${chain.nativeSymbol}`,
+      decimals: 18,
+    },
+    ...[chain.quote, ...chain.payTokens].map((token) => ({
+      ...token,
+      name: token.symbol,
+    })),
+  ]
+}
+
 /**
- * A token that goes by the name of the chain's dollar or of its wrapped coin
- * and is not it. Anybody can deploy one, and it must not become what the name
- * means for the chart.
+ * A token that goes by the name of one of the main ones and is not it. Opening
+ * one was enough to make "USDT" mean it for the rest of the session, and a coin
+ * sold from a USDT pool after that would have been paid in it.
  */
 function isImpostor(network: string, token: EvmToken): boolean {
   const chain = EVM_CHAINS[network]
-  if (!chain) return false
-  const symbol = token.symbol.toUpperCase()
   const real =
-    symbol === chain.quote.symbol.toUpperCase()
-      ? chain.quote.address
-      : symbol === `W${chain.nativeSymbol}`.toUpperCase()
-        ? chain.wrappedNativeAddress
-        : null
-  return real !== null && real.toLowerCase() !== token.address.toLowerCase()
+    chain &&
+    mainTokens(chain).find(
+      ({ symbol }) => symbol.toUpperCase() === token.symbol.toUpperCase(),
+    )
+  return (
+    real !== undefined &&
+    real.address.toLowerCase() !== token.address.toLowerCase()
+  )
 }
 
 function pinToken(network: string, token: EvmToken): void {
@@ -223,7 +239,7 @@ async function fetchTokenByAddress(
 
 /**
  * Resolve a pair leg (symbol or contract address) to a token. Priority:
- * chain quote/native shortcuts → pinned tokens → top-tokens cache →
+ * the chain's main tokens → pinned tokens → top-tokens cache →
  * address lookup → network-filtered search.
  *
  * Exactly that token or none. The search answers with whatever is closest, and
@@ -236,28 +252,15 @@ export async function resolveToken(
 ): Promise<EvmToken | null> {
   const key = symbolOrAddress.toUpperCase()
 
-  // Chain constants resolve without a network call — by symbol or address
-  if (
-    key === chain.quote.symbol.toUpperCase() ||
-    key === chain.quote.address.toUpperCase()
-  ) {
-    return {
-      address: chain.quote.address,
-      symbol: chain.quote.symbol,
-      name: chain.quote.symbol,
-      decimals: chain.quote.decimals,
-    }
-  }
-  if (
-    key === `W${chain.nativeSymbol}`.toUpperCase() ||
-    key === chain.wrappedNativeAddress.toUpperCase()
-  ) {
-    return {
-      address: chain.wrappedNativeAddress,
-      symbol: `W${chain.nativeSymbol}`,
-      name: `Wrapped ${chain.nativeSymbol}`,
-      decimals: 18,
-    }
+  // Written down, so without a network call, by symbol or by address.
+  const main = mainTokens(chain).find(
+    ({ symbol, address }) =>
+      symbol.toUpperCase() === key || address.toUpperCase() === key,
+  )
+  if (main) {
+    // Whose balance is read follows from the pins.
+    pinToken(chain.market, main)
+    return main
   }
 
   const pinnedHit = pinned.get(chain.market)?.get(key)

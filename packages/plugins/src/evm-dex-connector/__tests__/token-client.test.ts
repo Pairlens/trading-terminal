@@ -241,20 +241,31 @@ describe('resolveToken — shortcuts and fallbacks', () => {
     expect(await resolveToken(chain, 'DOGE')).toBeNull()
   })
 
-  it('does not let a token called USDC become USDC', async () => {
-    const address = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
-    stubFetch({
-      data: {
-        id: `base_${address.toLowerCase()}`,
-        attributes: { address, symbol: 'USDC', name: 'USDC', decimals: 18 },
-      },
-    })
+  // A pool names what it is paid in by ticker, so this needs no odd chart: open
+  // a fake USDT, sell a coin from a USDT pool, get paid in the fake.
+  it.each(
+    Object.values(EVM_CHAINS).flatMap((config) =>
+      [config.quote, ...config.payTokens].map(
+        ({ symbol, address }) => [symbol, config.market, address] as const,
+      ),
+    ),
+  )(
+    'does not let a token called %s on %s become it',
+    async (symbol, market, real) => {
+      const config = EVM_CHAINS[market]
+      const fake = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
+      stubFetch({
+        data: {
+          id: `${config.geckoNetwork}_${fake.toLowerCase()}`,
+          attributes: { address: fake, symbol, name: symbol, decimals: 18 },
+        },
+      })
 
-    // Opened by its address it is still the token somebody asked for.
-    expect((await resolveToken(chain, address))?.address).toBe(address)
-    expect(lookupToken('base', 'USDC')).toBeNull()
-    expect((await resolveToken(chain, 'USDC'))?.address).toBe(
-      chain.quote.address,
-    )
-  })
+      // Opened by its address it is still the token somebody asked for.
+      expect((await resolveToken(config, fake))?.address).toBe(fake)
+      expect(lookupToken(market, symbol)).toBeNull()
+      expect((await resolveToken(config, symbol))?.address).toBe(real)
+      expect((await resolveToken(config, real))?.symbol).toBe(symbol)
+    },
+  )
 })
