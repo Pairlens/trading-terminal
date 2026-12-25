@@ -93,10 +93,21 @@ const SNAPSHOT: InstrumentsIndexSnapshot = {
 }
 
 const manager = {
-  execute: async () => ({
-    items: CATALOG,
-    total: CATALOG.length,
-    hasMore: false,
+  getPluginsForCapability: () => [
+    {
+      execute: async () => ({
+        items: CATALOG,
+        total: CATALOG.length,
+        hasMore: false,
+      }),
+    },
+  ],
+  getContext: () => ({
+    pair: '',
+    market: 'jupiter',
+    timeframe: '1h',
+    mode: 'paper' as const,
+    country: '',
   }),
 }
 

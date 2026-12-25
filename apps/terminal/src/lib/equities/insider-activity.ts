@@ -16,6 +16,9 @@
  * few weeks and for a quiet one it is years. Stating the span alongside the
  * counts is what stops '2 buys, 40 sells' reading as a month of selling when it
  * is three years of it.
+ *
+ * An award of stock options is filed as an acquisition too. It is nobody buying
+ * the company, so what moved without a price is counted apart.
  */
 import type { InsiderTransaction } from '@pairlens/shared/instrument-types'
 
@@ -29,9 +32,17 @@ export function insiderValue(
   return Number.isFinite(value) ? value : null
 }
 
+/** Money changed hands. A grant, a gift and shares kept for tax have no price. */
+export function isPriced(tx: InsiderTransaction): boolean {
+  return tx.sharePrice !== null && tx.sharePrice > 0
+}
+
 export type InsiderSummary = {
+  /** Shares paid for. */
   buys: number
   sells: number
+  /** Shares that moved without a price: grants, gifts, tax. */
+  unpriced: number
   /** Inclusive days between the oldest and newest filing; null when empty. */
   spanDays: number | null
 }
@@ -41,17 +52,19 @@ export function summarizeInsiderActivity(
 ): InsiderSummary {
   let buys = 0
   let sells = 0
+  let unpriced = 0
   let oldest: string | null = null
   let newest: string | null = null
 
   for (const tx of transactions) {
-    if (tx.type === 'acquisition') buys++
+    if (!isPriced(tx)) unpriced++
+    else if (tx.type === 'acquisition') buys++
     else sells++
     if (oldest === null || tx.date < oldest) oldest = tx.date
     if (newest === null || tx.date > newest) newest = tx.date
   }
 
-  return { buys, sells, spanDays: inclusiveDays(oldest, newest) }
+  return { buys, sells, unpriced, spanDays: inclusiveDays(oldest, newest) }
 }
 
 /** Both dates included, so a single filing spans one day rather than zero. */

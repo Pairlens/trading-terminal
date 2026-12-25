@@ -168,8 +168,10 @@ export function isSettlementCurrency(
   settlement: string,
 ): boolean {
   if (!symbol) return false
-  const a = symbol.toUpperCase()
-  const b = settlement.toUpperCase()
+  // Polygon's bridged dollar is `USDC.e` on the collection and `USDC` on its
+  // sales.
+  const a = symbol.toUpperCase().replace(/\.E$/, '')
+  const b = settlement.toUpperCase().replace(/\.E$/, '')
   if (a === b) return true
   return a === `W${b}` || `W${a}` === b
 }
@@ -286,6 +288,11 @@ export function parseCollectionDetail(
     if (symbol && price !== undefined) rates.push([symbol.toUpperCase(), price])
   }
 
+  // What its sellers ask in. The chain's own coin is only the usual answer:
+  // nearly everything on Polygon is priced in WETH, and some collections on
+  // Base in USDC, where "5 ETH" for a five dollar item is a costly misprint.
+  const listedIn = asString(asObject(pricing?.['listing_currency'])?.['symbol'])
+
   const rarity = asObject(body['rarity'])
   const supply =
     asNumber(body['total_supply']) ??
@@ -297,7 +304,7 @@ export function parseCollectionDetail(
     contract,
     slug,
     name: asString(body['name']) ?? slug,
-    priceCurrency: currencyForChain(chain),
+    priceCurrency: listedIn ?? currencyForChain(chain),
   }
   const imageUrl = asString(body['image_url'])
   if (imageUrl) summary.imageUrl = imageUrl

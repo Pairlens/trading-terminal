@@ -433,7 +433,11 @@
     "providerErrorTitle": "Không tải được báo cáo nội bộ",
     "providerErrorBody": "Nhà cung cấp trả về dữ liệu không dùng được. Tài khoản và trình kết nối của bạn không có vấn đề gì.",
     "notEquityTitle": "Báo cáo nội bộ cần một cổ phiếu",
-    "notEquityBody": "Chỉ công ty niêm yết mới nộp loại báo cáo này. {{venue}} không phải sàn cổ phiếu, và cùng mã đó ở đây là một tài sản khác."
+    "notEquityBody": "Chỉ công ty niêm yết mới nộp loại báo cáo này. {{venue}} không phải sàn cổ phiếu, và cùng mã đó ở đây là một tài sản khác.",
+    "unpriced_one": "{{count}} không có giá",
+    "unpriced_other": "{{count}} không có giá",
+    "received": "Được nhận",
+    "gave": "Chuyển đi"
   },
   "level1": {
     "emptyTitle": "Chưa có báo giá",
@@ -6991,7 +6995,9 @@
       "offer": "Đã gửi chào mua",
       "list": "Đã gửi niêm yết",
       "accept": "Đã gửi lệnh bán"
-    }
+    },
+    "otherMoneyTitle": "Niêm yết bằng {{currency}}",
+    "otherMoneyBody": "Pairlens thanh toán NFT bằng ETH nên bạn chưa thể giao dịch bộ sưu tập này tại đây. Giá, đề nghị và giao dịch vẫn cập nhật trực tiếp."
   },
   "nftHoldings": {
     "noPairTitle": "Chưa chọn bộ sưu tập",

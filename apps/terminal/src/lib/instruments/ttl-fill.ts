@@ -26,15 +26,12 @@ import {
 } from '@pairlens/market-engine/errors'
 import { isCorsConstrained } from '@pairlens/market-engine/platform'
 import { rebuildLocalInstrumentIndex } from './local-index'
+import type { CatalogManager } from './ask-catalog'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import { getCountrySetting } from '@/lib/region-settings'
 
-type ManagerLike = {
+type ManagerLike = CatalogManager & {
   getActivePlugins: () => Array<PluginInstance>
-  execute: (
-    capability: never,
-    params: Record<string, unknown>,
-  ) => Promise<unknown>
 }
 
 const INITIAL_DELAY_MS = 25_000

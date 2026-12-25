@@ -101,6 +101,7 @@ describe('chains, currencies and marketplaces', () => {
     expect(isSettlementCurrency('WETH', 'ETH')).toBe(true)
     expect(isSettlementCurrency('ETH', 'ETH')).toBe(true)
     expect(isSettlementCurrency('USDC', 'ETH')).toBe(false)
+    expect(isSettlementCurrency('USDC', 'USDC.e')).toBe(true)
   })
 })
 
@@ -131,6 +132,23 @@ const collectionDetail = {
 }
 
 describe('collection detail', () => {
+  test('is priced in what its sellers ask in, not in the chain coin', () => {
+    const dollars = parseCollectionDetail(
+      {
+        ...collectionDetail,
+        pricing_currencies: {
+          listing_currency: { symbol: 'USDC', decimals: 6, usd_price: '1' },
+        },
+      },
+      'base',
+    )
+    expect(dollars?.summary.priceCurrency).toBe('USDC')
+    const { pricing_currencies: _, ...unpriced } = collectionDetail
+    expect(
+      parseCollectionDetail(unpriced, 'polygon')?.summary.priceCurrency,
+    ).toBe('POL')
+  })
+
   test('picks the contract for OUR chain, not the first listed', () => {
     const parsed = parseCollectionDetail(collectionDetail, 'ethereum')
     expect(parsed?.summary.contract).toBe(

@@ -433,7 +433,11 @@
     "providerErrorTitle": "Insider-Meldungen konnten nicht geladen werden",
     "providerErrorBody": "Der Anbieter hat etwas Unbrauchbares geliefert. An deinen Konten oder Connectors liegt es nicht.",
     "notEquityTitle": "Insider-Meldungen brauchen eine Aktie",
-    "notEquityBody": "Nur ein börsennotiertes Unternehmen meldet so etwas. {{venue}} ist keine Aktienbörse, und dasselbe Kürzel ist dort ein anderer Wert."
+    "notEquityBody": "Nur ein börsennotiertes Unternehmen meldet so etwas. {{venue}} ist keine Aktienbörse, und dasselbe Kürzel ist dort ein anderer Wert.",
+    "unpriced_one": "{{count}} ohne Preis",
+    "unpriced_other": "{{count}} ohne Preis",
+    "received": "Erhalten",
+    "gave": "Abgegeben"
   },
   "level1": {
     "emptyTitle": "Noch keine Quotierung",
@@ -6991,7 +6995,9 @@
       "offer": "Gebot gesendet",
       "list": "Listing gesendet",
       "accept": "Verkauf gesendet"
-    }
+    },
+    "otherMoneyTitle": "Preise in {{currency}}",
+    "otherMoneyBody": "Pairlens bezahlt NFTs in ETH, deshalb kannst du diese Kollektion hier noch nicht handeln. Preise, Gebote und Verkäufe siehst du trotzdem live."
   },
   "nftHoldings": {
     "noPairTitle": "Keine Kollektion ausgewählt",

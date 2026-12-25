@@ -349,8 +349,14 @@ describe('get_insider_activity', () => {
       limit: 1,
     })
 
-    // The summary covers both filings even though one row came back.
-    expect(result.summary).toEqual({ buys: 1, sells: 1, spanDays: 71 })
+    // The summary covers both filings even though one row came back, and a
+    // grant nobody paid for is not a buy.
+    expect(result.summary).toEqual({
+      buys: 0,
+      sells: 1,
+      withoutPrice: 1,
+      spanDays: 71,
+    })
     expect((result.transactions as Array<unknown>).length).toBe(1)
     expect(result.total).toBe(2)
     expect(result.truncated).toBe(true)
@@ -372,7 +378,12 @@ describe('get_insider_activity', () => {
     })
     const result = await run('get_insider_activity', { symbol: 'QUIET' })
     expect(result.unavailable).toBeUndefined()
-    expect(result.summary).toEqual({ buys: 0, sells: 0, spanDays: null })
+    expect(result.summary).toEqual({
+      buys: 0,
+      sells: 0,
+      withoutPrice: 0,
+      spanDays: null,
+    })
   })
 })
 

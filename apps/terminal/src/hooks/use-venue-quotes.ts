@@ -11,6 +11,7 @@ import type { VenuePrice } from '@/lib/venue-spread'
 import { useBulkTickerSnapshots } from '@/hooks/use-bulk-ticker-quotes'
 import { useMarketData } from '@/lib/market-data-provider'
 import { normalizePairKey } from '@/lib/pairs'
+import { strayMarkets } from '@/lib/venue-spread'
 import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
 
 /**
@@ -54,6 +55,10 @@ import { topOfBookState, wantsFallbackBook } from '@/lib/venue-top-of-book'
  *  - `no-data` — subscribed, listed (or unknown), and still silent. Illiquid
  *    pairs genuinely go minutes between prints, so this is worded as silence
  *    rather than absence.
+ *
+ * And one reason a price that is there does not count: `stray`, a last print
+ * nowhere near the rest of the market's (`strayMarkets`). It is shown, and
+ * nothing is ranked or measured against it.
  */
 
 /** How often the accumulated ticks are published to React. */
@@ -76,7 +81,13 @@ const SILENCE_AFTER_MS = 15_000
 const MAX_BOOK_FALLBACKS = 4
 
 export type VenueQuoteStatus =
-  'pending' | 'live' | 'stale' | 'unlisted' | 'no-data' | 'desktop-only'
+  | 'pending'
+  | 'live'
+  | 'stale'
+  | 'stray'
+  | 'unlisted'
+  | 'no-data'
+  | 'desktop-only'
 
 export type VenueQuote = VenuePrice & {
   status: VenueQuoteStatus
@@ -346,7 +357,7 @@ export function useVenueQuotes({
       // Venues that have ticked long enough without ever quoting a book.
       const bookNeeded: Array<string> = []
 
-      const next = marketsRef.current.map((option): VenueQuote => {
+      const found = marketsRef.current.map((option): VenueQuote => {
         const market = option.value
         const live = liveRef.current.get(market)
         const listed = listingRef.current.get(market)
@@ -387,7 +398,7 @@ export function useVenueQuotes({
           status = now - since > SILENCE_AFTER_MS ? 'no-data' : 'pending'
         }
 
-        const quote: VenueQuote = {
+        return {
           market,
           status,
           last: source?.last ?? null,
@@ -402,8 +413,12 @@ export function useVenueQuotes({
           // settles into an answer instead of a permanent spinner.
           bookPending: bookState === 'chasing' && bid === null && ask === null,
         }
+      })
 
-        const before = byMarket.get(market)
+      const strays = strayMarkets(found)
+      const next = found.map((quote): VenueQuote => {
+        if (strays.has(quote.market)) quote.status = 'stray'
+        const before = byMarket.get(quote.market)
         if (before && sameQuote(before, quote)) return before
         changed = true
         return quote

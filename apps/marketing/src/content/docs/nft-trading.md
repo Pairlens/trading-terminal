@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 10
 eyebrow: For traders
-updated: 09 SEP 2026
+updated: 25 DEC 2026
 readTime: 11 min read
 ---
 
@@ -85,9 +85,13 @@ Solana NFTs are read-only here: they are indexed, but their orders settle throug
 a different system entirely, so there is no transaction this connector could
 build. A ticket that cannot fill is worse than one that says it will not try.
 
-Floors are quoted in the chain's own currency, never converted for you: ETH,
-POL on Polygon, SOL on Solana. A dollar figure rides alongside where the provider
-published one, and an absent one means the provider did not say, not zero.
+Floors are quoted in what the collection's sellers ask for, never converted for
+you: ETH on Ethereum and Base, usually WETH on Polygon, SOL on Solana. A dollar
+figure rides alongside where the provider published one, and an absent one means
+the provider did not say, not zero.
+
+Some collections ask in a stablecoin. Pairlens pays for NFTs in ETH, so those are
+read-only too, on every chain.
 
 ## Two data sources
 

@@ -433,7 +433,11 @@
     "providerErrorTitle": "내부자 신고를 불러오지 못했습니다",
     "providerErrorBody": "제공사가 쓸 수 없는 응답을 보냈습니다. 계정이나 커넥터에는 문제가 없습니다.",
     "notEquityTitle": "내부자 신고에는 주식이 필요합니다",
-    "notEquityBody": "이런 신고는 상장기업만 합니다. {{venue}}는 주식 거래소가 아니며, 같은 티커라도 그곳에서는 다른 자산입니다."
+    "notEquityBody": "이런 신고는 상장기업만 합니다. {{venue}}는 주식 거래소가 아니며, 같은 티커라도 그곳에서는 다른 자산입니다.",
+    "unpriced_one": "가격 없음 {{count}}건",
+    "unpriced_other": "가격 없음 {{count}}건",
+    "received": "수령",
+    "gave": "반납"
   },
   "level1": {
     "emptyTitle": "아직 호가 없음",
@@ -6991,7 +6995,9 @@
       "offer": "오퍼를 보냈습니다",
       "list": "매물 등록을 보냈습니다",
       "accept": "매도 주문을 보냈습니다"
-    }
+    },
+    "otherMoneyTitle": "{{currency}}로 가격이 매겨집니다",
+    "otherMoneyBody": "Pairlens는 NFT 대금을 ETH로 지불하므로 이 컬렉션은 아직 여기서 거래할 수 없습니다. 가격, 오퍼, 판매 내역은 그대로 실시간으로 볼 수 있습니다."
   },
   "nftHoldings": {
     "noPairTitle": "선택된 컬렉션 없음",

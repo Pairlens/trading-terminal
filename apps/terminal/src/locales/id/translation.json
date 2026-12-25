@@ -433,7 +433,11 @@
     "providerErrorTitle": "Laporan orang dalam gagal dimuat",
     "providerErrorBody": "Penyedia menjawab dengan sesuatu yang tidak terpakai. Tidak ada masalah pada akun atau konektor Anda.",
     "notEquityTitle": "Laporan orang dalam butuh saham",
-    "notEquityBody": "Hanya perusahaan tercatat yang mengajukan ini. {{venue}} bukan bursa saham, dan ticker yang sama di sana adalah aset lain."
+    "notEquityBody": "Hanya perusahaan tercatat yang mengajukan ini. {{venue}} bukan bursa saham, dan ticker yang sama di sana adalah aset lain.",
+    "unpriced_one": "{{count}} tanpa harga",
+    "unpriced_other": "{{count}} tanpa harga",
+    "received": "Menerima",
+    "gave": "Menyerahkan"
   },
   "level1": {
     "emptyTitle": "Belum ada kuotasi",
@@ -6991,7 +6995,9 @@
       "offer": "Penawaran terkirim",
       "list": "Listing terkirim",
       "accept": "Penjualan terkirim"
-    }
+    },
+    "otherMoneyTitle": "Dihargai dalam {{currency}}",
+    "otherMoneyBody": "Pairlens membayar NFT dengan ETH, jadi koleksi ini belum bisa Anda perdagangkan di sini. Harga, penawaran, dan penjualannya tetap tampil langsung."
   },
   "nftHoldings": {
     "noPairTitle": "Belum ada koleksi dipilih",

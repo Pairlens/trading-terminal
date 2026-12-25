@@ -5,7 +5,7 @@ group: traders
 parent: market-data
 order: 4
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -62,6 +62,12 @@ ninety seconds ago is worth seeing, and its number is real, but calling it the
 cheapest reads as a recommendation and that price may no longer exist. This is
 not hypothetical: a thin Bitcoin market once sat apparently best at 64,352 while
 every live exchange was trading 64,8xx.
+
+**Neither does a price that has nothing to do with the rest.** A pair nobody has
+traded on an exchange for months still carries its last print, sent with today's
+date on it. When three or more exchanges have a price and one of them is more
+than 10% away from the middle, its row stays, in grey, and nothing is ranked or
+measured against it.
 
 ## The badges
 

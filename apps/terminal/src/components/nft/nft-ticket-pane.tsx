@@ -74,6 +74,7 @@ import {
 } from '@/hooks/use-nft-market'
 import { useMarketData } from '@/lib/market-data-provider'
 import { formatNftPrice, formatNftUsd, formatTokenId } from '@/lib/nft/format'
+import { pricedInOtherMoney } from '@/lib/nft/ticket-money'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 
 /** The four intents, and the order each one really is. */
@@ -186,6 +187,17 @@ function NftTicketInner({
     return bids[0] ?? null
   }, [book])
 
+  const currency = book?.priceCurrency ?? collection?.priceCurrency
+  if (pricedInOtherMoney(currency)) {
+    return (
+      <PaneEmpty
+        body={t('nftTicket.otherMoneyBody')}
+        icon={ShoppingBasket}
+        title={t('nftTicket.otherMoneyTitle', { currency })}
+      />
+    )
+  }
+
   // The manifest gates this pane on a wallet, but a sealed vault and a fresh
   // profile both reach it anyway, and they need different sentences.
   if (sealed || (loaded && !wallet)) {
@@ -212,8 +224,6 @@ function NftTicketInner({
       />
     )
   }
-
-  const currency = book?.priceCurrency ?? collection?.priceCurrency ?? undefined
 
   // The one honest FX rate on this board: whatever the provider itself used to
   // price the floor. Deriving it here rather than fetching a second source is

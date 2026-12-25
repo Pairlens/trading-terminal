@@ -422,6 +422,7 @@ export function buildDataTools(deps: AssistantDeps): ToolSet {
             summary: {
               buys: summary.buys,
               sells: summary.sells,
+              withoutPrice: summary.unpriced,
               // Stating the span is what stops "2 buys, 40 sells" reading as
               // a month of selling when it is three years of it.
               spanDays: summary.spanDays,

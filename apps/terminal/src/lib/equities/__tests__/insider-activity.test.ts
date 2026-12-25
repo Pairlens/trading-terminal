@@ -45,6 +45,18 @@ describe('summarizeInsiderActivity', () => {
     expect(summary.spanDays).toBe(91)
   })
 
+  it('does not count a grant as somebody buying', () => {
+    const summary = summarizeInsiderActivity([
+      tx({ type: 'acquisition', sharePrice: null }),
+      tx({ type: 'acquisition', sharePrice: 0 }),
+      tx({ type: 'disposal', sharePrice: null }),
+      tx({ type: 'acquisition' }),
+    ])
+    expect(summary.buys).toBe(1)
+    expect(summary.sells).toBe(0)
+    expect(summary.unpriced).toBe(3)
+  })
+
   it('spans one day for a single filing, not zero', () => {
     expect(summarizeInsiderActivity([tx()]).spanDays).toBe(1)
   })
@@ -53,6 +65,7 @@ describe('summarizeInsiderActivity', () => {
     expect(summarizeInsiderActivity([])).toEqual({
       buys: 0,
       sells: 0,
+      unpriced: 0,
       spanDays: null,
     })
   })

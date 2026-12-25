@@ -433,7 +433,11 @@
     "providerErrorTitle": "內部人申報載入失敗",
     "providerErrorBody": "提供方回傳了無法使用的內容。你的帳戶與連接器都沒有問題。",
     "notEquityTitle": "內部人申報需要股票",
-    "notEquityBody": "只有上市公司才會提交這類申報。{{venue}} 不是股票市場，同名代號在那裡是另一種資產。"
+    "notEquityBody": "只有上市公司才會提交這類申報。{{venue}} 不是股票市場，同名代號在那裡是另一種資產。",
+    "unpriced_one": "{{count}} 筆無價格",
+    "unpriced_other": "{{count}} 筆無價格",
+    "received": "取得",
+    "gave": "轉出"
   },
   "level1": {
     "emptyTitle": "尚無報價",
@@ -6991,7 +6995,9 @@
       "offer": "出價已送出",
       "list": "掛售已送出",
       "accept": "賣出已送出"
-    }
+    },
+    "otherMoneyTitle": "以 {{currency}} 計價",
+    "otherMoneyBody": "Pairlens 使用 ETH 購買 NFT，所以暫時無法在這裡交易這個系列。它的價格、出價和成交仍可即時查看。"
   },
   "nftHoldings": {
     "noPairTitle": "尚未選擇系列",

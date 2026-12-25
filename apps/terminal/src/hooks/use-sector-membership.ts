@@ -18,11 +18,9 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
-import type {
-  InstrumentCategory,
-  InstrumentPage,
-} from '@pairlens/shared/instrument-types'
+import type { InstrumentCategory } from '@pairlens/shared/instrument-types'
 
+import { askCatalog } from '@/lib/instruments/ask-catalog'
 import { usePairlens } from '@/lib/pairlens-provider'
 
 /**
@@ -61,11 +59,11 @@ export function useSectorMembership(): SectorMembership {
   const { data } = useQuery({
     queryKey: ['sector-membership', pluginStateVersion],
     queryFn: async () => {
-      const page = (await pluginManager.execute('market-data:discovery', {
+      const page = await askCatalog(pluginManager, {
         assetClass: 'crypto',
         offset: 0,
         limit: CATALOG_LIMIT,
-      })) as InstrumentPage
+      })
       return page.items ?? []
     },
     enabled: hasDiscovery && pluginsReady,

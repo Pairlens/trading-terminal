@@ -119,12 +119,7 @@ export function summarizeQuotes(
     if (q.last > high.last) high = q
   }
 
-  const sorted = priced.map((q) => q.last).sort((a, b) => a - b)
-  const mid = sorted.length >> 1
-  const median =
-    sorted.length % 2 === 1
-      ? sorted[mid]
-      : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2
+  const median = medianOf(priced.map((q) => q.last))
 
   const spreadAbs = high.last - low.last
 
@@ -136,6 +131,46 @@ export function summarizeQuotes(
     spreadPct: (spreadAbs / low.last) * 100,
     pricedCount: priced.length,
   }
+}
+
+/**
+ * How far from the middle of the pack a price can be and still be the same
+ * market. Venues trading one pair sit a fraction of a percent apart, and a
+ * suspended transfer can stretch that to a few.
+ */
+const STRAY_SHARE = 0.1
+
+/**
+ * Venues whose price has nothing to do with everyone else's.
+ *
+ * A pair nobody has traded on a venue for months still carries its last print,
+ * and the venue sends it with today's date on it: Crypto.com had BTC-USDC at
+ * 20,100 with the rest of the market at 48,500, which made it the cheapest
+ * place on earth and every other venue 140% dear. A ticker that names a
+ * different token on one venue reads the same way.
+ *
+ * Needs three prices: between two that disagree there is no telling which one
+ * is off.
+ */
+export function strayMarkets(
+  quotes: ReadonlyArray<Pick<VenuePrice, 'market' | 'last'>>,
+): ReadonlySet<string> {
+  const priced = quotes.filter((q) => isPositive(q.last))
+  const strays = new Set<string>()
+  if (priced.length < 3) return strays
+  const middle = medianOf(priced.map((q) => q.last!))
+  for (const q of priced) {
+    if (Math.abs(q.last! / middle - 1) > STRAY_SHARE) strays.add(q.market)
+  }
+  return strays
+}
+
+function medianOf(values: Array<number>): number {
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = sorted.length >> 1
+  return sorted.length % 2 === 1
+    ? sorted[mid]
+    : (sorted[mid - 1] + sorted[mid]) / 2
 }
 
 /**

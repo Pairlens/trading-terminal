@@ -6701,7 +6701,11 @@
     "providerErrorTitle": "Insider filings did not load",
     "providerErrorBody": "The provider answered with something unusable. Nothing is wrong with your accounts or your connectors.",
     "notEquityTitle": "Insider filings need a stock",
-    "notEquityBody": "Only a listed company files these. {{venue}} is not a stock venue, and the same ticker there is a different asset."
+    "notEquityBody": "Only a listed company files these. {{venue}} is not a stock venue, and the same ticker there is a different asset.",
+    "unpriced_one": "{{count}} without a price",
+    "unpriced_other": "{{count}} without a price",
+    "received": "Received",
+    "gave": "Gave up"
   },
   "yourPosition": {
     "noVenueTitle": "No broker connected",
@@ -6991,7 +6995,9 @@
       "offer": "Offer submitted",
       "list": "Listing submitted",
       "accept": "Sale submitted"
-    }
+    },
+    "otherMoneyTitle": "Priced in {{currency}}",
+    "otherMoneyBody": "Pairlens pays for NFTs in ETH, so you can't trade this collection here yet. Its prices, offers and sales are live all the same."
   },
   "nftHoldings": {
     "noPairTitle": "No collection selected",

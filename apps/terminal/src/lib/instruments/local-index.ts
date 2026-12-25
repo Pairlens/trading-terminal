@@ -19,19 +19,12 @@ import {
   readCcxtKv,
 } from '@pairlens/plugins/ccxt-connector'
 import { readCachedFuturesListings } from '@pairlens/plugins/ccxt-futures-connector'
+import { askCatalog } from './ask-catalog'
 import type {
   Instrument,
-  InstrumentPage,
   InstrumentsIndexSnapshot,
 } from '@pairlens/shared/instrument-types'
-
-/** Minimal structural view of the plugin manager the index needs. */
-type DiscoveryExecutor = {
-  execute: (
-    capability: never,
-    params: Record<string, unknown>,
-  ) => Promise<unknown>
-}
+import type { CatalogManager } from './ask-catalog'
 
 export type IndexedInstrument = {
   inst: Instrument
@@ -84,14 +77,14 @@ function publish(next: LocalInstrumentIndex): void {
 
 /** Build once; concurrent callers share the in-flight build. */
 export function ensureLocalInstrumentIndex(
-  manager: DiscoveryExecutor,
+  manager: CatalogManager,
 ): Promise<void> {
   if (index) return Promise.resolve()
   return rebuildLocalInstrumentIndex(manager)
 }
 
 export function rebuildLocalInstrumentIndex(
-  manager: DiscoveryExecutor,
+  manager: CatalogManager,
 ): Promise<void> {
   if (building) return building
   building = (async () => {
@@ -119,12 +112,10 @@ export function rebuildLocalInstrumentIndex(
 }
 
 async function fetchCatalog(
-  manager: DiscoveryExecutor,
+  manager: CatalogManager,
 ): Promise<Array<Instrument>> {
   try {
-    const page = (await manager.execute('market-data:discovery' as never, {
-      limit: 10_000,
-    })) as InstrumentPage
+    const page = await askCatalog(manager, { limit: 10_000 })
     return Array.isArray(page?.items) ? page.items : []
   } catch {
     return []
