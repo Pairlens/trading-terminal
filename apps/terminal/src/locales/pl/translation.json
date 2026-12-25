@@ -4661,6 +4661,7 @@
       "switchOutcome": "Zmień wynik",
       "workflowUnsupported": "Workflow nieobsługiwany na tym rynku",
       "workflowNoEntry": "Ten plan zamyka transakcję, ale nigdy jej nie otwiera. Dodaj zlecenie rynkowe przed wyjściami.",
+      "workflowNeedsLimit": "{{venue}} wymaga ceny limit przy stop lossie i take proficie, a wyjścia w tym planie są po cenie rynkowej. Zostałyby odrzucone, więc plan nie może tu ruszyć.",
       "orderBlocked": "Zlecenie zablokowane przez limit ryzyka",
       "orderRejected": "Zlecenie odrzucone",
       "orderFailed": "Zlecenie nie powiodło się",

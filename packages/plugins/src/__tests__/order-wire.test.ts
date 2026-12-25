@@ -343,6 +343,27 @@ describe('orders on the wire', () => {
     })
   }
 
+  it('says up front where an exit needs a limit price', async () => {
+    // The ticket reads this from the manifest and does not start a workflow
+    // whose exits would be refused after its entry has filled.
+    const said: Array<string> = []
+    const refused: Array<string> = []
+    for (const [name, { futures, sell }] of Object.entries(CASES)) {
+      if (sell.slMarket === NEEDS_LIMIT) refused.push(name)
+      const dir = futures ? FUTURES_VENUES : SPOT_VENUES
+      const module = (await import(join(dir, `${name}.ts`))) as Record<
+        string,
+        { metadata?: Record<string, unknown> } | undefined
+      >
+      const manifest = Object.entries(module).find(([key]) =>
+        key.endsWith('Manifest'),
+      )?.[1]
+      expect(manifest).toBeDefined()
+      if (manifest?.metadata?.triggerNeedsLimitPrice === true) said.push(name)
+    }
+    expect(said).toEqual(refused)
+  })
+
   it('waits on the other side for a short', async () => {
     const buy = async (name: string, trigger: typeof sl | typeof tp) => {
       const { sent } = await placeOnWire(await venueConfig(name), {

@@ -4561,6 +4561,7 @@
       "switchOutcome": "結果を切り替え",
       "workflowUnsupported": "この市場ではワークフローに対応していません",
       "workflowNoEntry": "このプランは取引を決済しますが、建てる注文がありません。決済の前に成行注文を追加してください。",
+      "workflowNeedsLimit": "{{venue}}のストップロスとテイクプロフィットには指値が必要ですが、このプランの決済は成行です。注文が拒否されるため、ここでは実行できません。",
       "orderBlocked": "リスク上限により注文がブロックされました",
       "orderRejected": "注文が拒否されました",
       "orderFailed": "注文に失敗しました",

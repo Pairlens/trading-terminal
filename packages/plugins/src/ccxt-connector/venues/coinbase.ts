@@ -84,6 +84,7 @@ export const COINBASE_ADAPTER_INFO: MarketAdapterInfo = {
   ],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  triggerNeedsLimitPrice: true,
 }
 
 export const coinbaseMarketConnectorManifest: PluginManifest =
@@ -100,6 +101,7 @@ export const coinbaseMarketConnectorManifest: PluginManifest =
     requiresDesktop: true,
     tickerSnapshot: true,
     triggerOrders: true,
+    triggerNeedsLimitPrice: true,
     headerImage:
       'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=600&q=80',
     trades: true,

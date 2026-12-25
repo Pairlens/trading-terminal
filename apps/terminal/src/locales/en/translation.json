@@ -3557,6 +3557,7 @@
       "swapFailed": "Swap failed",
       "workflowUnsupported": "Workflow not supported on this market",
       "workflowNoEntry": "This plan closes a trade but never opens one. Add a market order before its exits.",
+      "workflowNeedsLimit": "{{venue}} needs a limit price on a stop loss or take profit, and this plan's exits are at market. They would be refused, so it can't run here.",
       "orderBlocked": "Order blocked by risk limit",
       "orderRejected": "Order rejected",
       "orderFailed": "Order failed",

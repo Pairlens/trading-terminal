@@ -36,7 +36,10 @@ import { Slider } from '@pairlens/ui/components/ui/slider'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '@pairlens/ui/components/ui/tabs'
 import { executeWorkflow } from '@pairlens/workflow-engine/executor'
-import { checkWorkflowMarketCompat } from '@pairlens/workflow-engine/market-compat'
+import {
+  checkWorkflowMarketCompat,
+  findExitsWithoutLimitPrice,
+} from '@pairlens/workflow-engine/market-compat'
 import { findExitsWithoutEntry } from '@pairlens/workflow-engine/validator'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 import { TradeConfirmButton } from './trade-confirm-button'
@@ -568,6 +571,16 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     return workflow !== undefined && findExitsWithoutEntry(workflow).length > 0
   }, [selectedWorkflowId, wfWorkflows])
 
+  // The entry would fill and every exit would be refused, so it never starts.
+  const workflowNeedsLimit = useMemo(() => {
+    const workflow = wfWorkflows.find((w) => w.id === selectedWorkflowId)
+    return (
+      workflow !== undefined &&
+      marketInfo !== undefined &&
+      findExitsWithoutLimitPrice(workflow, marketInfo).length > 0
+    )
+  }, [selectedWorkflowId, wfWorkflows, marketInfo])
+
   useEffect(() => {
     load()
     loadWallets()
@@ -900,6 +913,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       (orderType === 'workflow' &&
         selectedWorkflowId !== null &&
         !workflowOpensNothing &&
+        !workflowNeedsLimit &&
         workflowCompatIssues.length === 0))
 
   // Live funds (DEX swaps are always on-chain; CEX honors the credential mode)
@@ -1041,6 +1055,17 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
         // whose steps this venue cannot execute, or that only closes.
         if (findExitsWithoutEntry(workflow).length > 0) {
           toast.error(t('terminal.trade.workflowNoEntry'))
+          return
+        }
+        if (
+          marketInfo &&
+          findExitsWithoutLimitPrice(workflow, marketInfo).length > 0
+        ) {
+          toast.error(
+            t('terminal.trade.workflowNeedsLimit', {
+              venue: marketInfo.displayName,
+            }),
+          )
           return
         }
         if (marketInfo) {
@@ -1671,6 +1696,14 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                   <div className="flex items-start gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[10px] text-amber-600 dark:text-amber-400">
                     <AlertTriangle className="mt-px size-3 shrink-0" />
                     {t('terminal.trade.workflowNoEntry')}
+                  </div>
+                )}
+                {workflowNeedsLimit && (
+                  <div className="flex items-start gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[10px] text-amber-600 dark:text-amber-400">
+                    <AlertTriangle className="mt-px size-3 shrink-0" />
+                    {t('terminal.trade.workflowNeedsLimit', {
+                      venue: marketInfo?.displayName ?? market,
+                    })}
                   </div>
                 )}
                 {workflowCompatIssues.length > 0 && (

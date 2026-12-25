@@ -4561,6 +4561,7 @@
       "switchOutcome": "Ganti hasil",
       "workflowUnsupported": "Workflow tidak didukung di pasar ini",
       "workflowNoEntry": "Rencana ini menutup trade tetapi tidak pernah membukanya. Tambahkan Market Order sebelum exit-nya.",
+      "workflowNeedsLimit": "{{venue}} mewajibkan harga limit untuk stop loss dan take profit, sedangkan exit di rencana ini memakai harga pasar. Exit itu akan ditolak, jadi rencana ini tidak bisa dijalankan di sini.",
       "orderBlocked": "Order diblokir oleh batas risiko",
       "orderRejected": "Order ditolak",
       "orderFailed": "Order gagal",
