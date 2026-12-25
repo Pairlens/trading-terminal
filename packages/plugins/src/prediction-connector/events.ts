@@ -37,6 +37,8 @@ import {
   classifyUpDown,
   openWindows,
 } from './crypto-updown'
+import { sanitizeOutcomeKey } from './outcome-keys'
+import { RECOVERY_SEARCH_LIMIT, outcomeSearchQueries } from './outcomes'
 import type {
   Instrument,
   InstrumentPage,
@@ -97,6 +99,14 @@ export async function fetchPredictionEvents(
         `${ctx.venue.displayName} does not publish an event index`,
       )
     }
+    if (isOutcomeKey(ctx.venue, eventId)) {
+      const event = await findEventOf(exchange, ctx, eventId)
+      return {
+        market: ctx.venue.marketId,
+        events: event ? [event] : [],
+        ts: Date.now(),
+      }
+    }
     raw = await exchange.fetchEvents(buildScope(ctx.venue, query, limit))
   } else if (
     !text &&
@@ -125,6 +135,54 @@ export async function fetchPredictionEvents(
   // One persist for the whole browse rather than one per key.
   ctx.resolver.flush()
   return { market: ctx.venue.marketId, events, ts: Date.now() }
+}
+
+/**
+ * Whether an address names one answer instead of the question.
+ *
+ * The phone's links do, and so do alerts and older desktop links. A device that
+ * has opened the question before knows which event that is; on any other the
+ * address arrives here as it is. Polymarket numbers its events, so letters give
+ * it away. Kalshi's tickers for both look alike and are asked for as they are.
+ */
+function isOutcomeKey(venue: PredictionVenueConfig, id: string): boolean {
+  return venue.outcomeAddressing === 'mapped' && /[a-z]/i.test(id)
+}
+
+/** The event with this answer in it, found the way a cold key is resolved. */
+async function findEventOf(
+  exchange: PredictionExchangeLike,
+  ctx: PredictionEventsContext,
+  pairKey: string,
+): Promise<PredictionEventSummary | null> {
+  const wanted = sanitizeOutcomeKey(pairKey)
+  let answered = false
+  let refusal: unknown
+  for (const query of outcomeSearchQueries(pairKey)) {
+    let found: Array<Record<string, unknown>>
+    try {
+      found = await exchange.fetchEvents!({
+        query,
+        limit: RECOVERY_SEARCH_LIMIT,
+      })
+      answered = true
+    } catch (error) {
+      refusal = error
+      continue
+    }
+    const event = found
+      .map((entry) => toEventSummary(entry, ctx))
+      .find((summary) =>
+        summary?.markets.some(({ outcomes }) =>
+          outcomes.some((outcome) => outcome.pairKey === wanted),
+        ),
+      )
+    ctx.resolver.flush()
+    if (event) return event
+  }
+  // A venue that refused every search has not said that there is no such event.
+  if (refusal && !answered) throw refusal
+  return null
 }
 
 /**

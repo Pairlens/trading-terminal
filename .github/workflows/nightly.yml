@@ -1,0 +1,271 @@
+# Every night, the real thing: every exchange, every on-chain source and the
+# desktop app itself.
+#
+# CI proves our code speaks each exchange's protocol. It cannot prove that the
+# exchange still answers the way we think, or that the packaged app opens,
+# because everything in CI is deterministic by design. This is the other half.
+# It drives the real clients against the real exchanges, opens a chart of each
+# one in the desktop app on a Windows machine, and installs the published
+# release to see that it opens on Windows and on a Mac.
+#
+# When something is wrong it sends one push to a phone (the ALERT_PUSH_URL
+# secret) and keeps one issue open until the next good night. The check this
+# replaced failed every day for four months and only wrote it down.
+#
+# It never gates a merge: a check that is red because an exchange is down
+# teaches people to ignore red. On a pull request that changes the run itself
+# it is a rehearsal. Everything runs, a failed check is only printed, and the
+# pull request is red when a part of the run did not finish.
+#
+# What it cannot see: ByBit, which refuses the American address these machines
+# have, and whatever needs an account or a key (NOT_CHECKED in
+# packages/plugins/src/__tests__/live/sources.ts). No order is sent.
+name: Nightly
+
+on:
+  schedule:
+    # 07:23 in Madrid in winter. Early enough to be read before the day starts,
+    # late enough not to wake anybody. Off the full hour, when GitHub is busy.
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+    inputs:
+      markets:
+        description: 'Exchanges to check, comma-separated (blank = every one)'
+        required: false
+        default: ''
+  pull_request:
+    paths:
+      - .github/workflows/nightly.yml
+      - .github/actions/windows-check-app/**
+      - scripts/nightly/**
+      - packages/plugins/src/__tests__/live/**
+      - apps/desktop/scripts/macos-check/**
+      - apps/desktop/scripts/windows-check/launch.ps1
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  # A new push makes the rehearsal of the old one pointless. A night that is
+  # halfway through has already paid for its data.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # GitHub's machines are in the US: which exchanges refuse them, and where
+  # Binance is read instead, is in __tests__/live/drivers.ts.
+  PAIRLENS_LIVE_FROM_US: '1'
+  PAIRLENS_LIVE_MARKETS: ${{ inputs.markets }}
+  PAIRLENS_NIGHTLY_REHEARSAL: ${{ github.event_name == 'pull_request' && '1' || '' }}
+  OUT: nightly-out
+
+jobs:
+  live:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [exchanges, switching, sources, predictions]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Ask the real thing
+        env:
+          PART: ${{ matrix.part }}
+        run: bun scripts/nightly/live.ts "$PART" "$OUT"
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nightly-${{ matrix.part }}
+          path: ${{ env.OUT }}
+          retention-days: 14
+
+  desktop:
+    name: desktop
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the app
+        id: app
+        uses: ./.github/actions/windows-check-app
+      - name: Open a chart of every exchange
+        shell: pwsh
+        env:
+          EXE: ${{ steps.app.outputs.exe }}
+          PAIRLENS_DESKTOP_SCREENSHOTS: ${{ env.OUT }}/desktop
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:OUT | Out-Null
+          $app = Start-Process -FilePath $env:EXE -PassThru `
+            -RedirectStandardOutput "$env:OUT\desktop-stdout.txt" `
+            -RedirectStandardError "$env:OUT\desktop-stderr.txt"
+          bun scripts/nightly/live.ts desktop $env:OUT
+          $code = $LASTEXITCODE
+          if ($app.HasExited) { Write-Output "The app is gone (exit code $($app.ExitCode))" }
+          else { Stop-Process -Id $app.Id -Force }
+          exit $code
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nightly-desktop
+          path: ${{ env.OUT }}
+          retention-days: 14
+
+  # The version people download today, installed the way they install it. A
+  # release cannot be looked into, so this only says that its window opens.
+  release-windows:
+    name: release-windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern '*_x64-setup.exe' --dir "$env:RUNNER_TEMP\installer"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\installer\*_x64-setup.exe" | Select-Object -First 1
+          Write-Output $setup.Name
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
+      - name: Open it
+        shell: pwsh
+        run: |
+          bun scripts/nightly/opens.ts release-windows $env:OUT -- `
+            pwsh -File apps\desktop\scripts\windows-check\launch.ps1 `
+            -Exe "$env:LOCALAPPDATA\Pairlens\Pairlens.exe" -OutDir $env:OUT
+          exit $LASTEXITCODE
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: nightly-release-windows
+          path: ${{ env.OUT }}
+          retention-days: 14
+
+  # GitHub's Macs are scarce and a job can wait hours for one, so this one says
+  # for itself what is wrong and the report of the night does not wait for it.
+  release-mac:
+    name: release-mac (${{ matrix.arch }})
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: macos-latest
+            arch: aarch64
+          - machine: macos-15-intel
+            arch: x64
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern "*_$ARCH.dmg" --dir "$RUNNER_TEMP/dmg"
+          ls "$RUNNER_TEMP/dmg"
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/pairlens" "$RUNNER_TEMP"/dmg/*.dmg
+          cp -R "$RUNNER_TEMP/pairlens/Pairlens.app" /Applications/
+          hdiutil detach "$RUNNER_TEMP/pairlens"
+      - name: Open it
+        continue-on-error: true
+        run: |
+          bun scripts/nightly/opens.ts release-mac "$OUT" -- \
+            apps/desktop/scripts/macos-check/launch.sh /Applications/Pairlens.app "$OUT"
+      - name: Say what is wrong
+        if: ${{ !cancelled() }}
+        env:
+          ALERT_PUSH_URL: ${{ github.event_name != 'pull_request' && secrets.ALERT_PUSH_URL || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bun scripts/nightly/report.ts "$OUT" release-mac
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mac-${{ matrix.arch }}
+          path: ${{ env.OUT }}
+          retention-days: 14
+
+  report:
+    name: report
+    needs: [live, desktop, release-windows]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      LABEL: nightly
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - uses: actions/download-artifact@v7
+        # A report that is missing is news for the next step, not the end.
+        continue-on-error: true
+        with:
+          pattern: nightly-*
+          path: ${{ env.OUT }}
+          merge-multiple: true
+
+      - name: Say what is wrong
+        id: report
+        continue-on-error: true
+        env:
+          ALERT_PUSH_URL: ${{ github.event_name != 'pull_request' && secrets.ALERT_PUSH_URL || '' }}
+        run: >-
+          bun scripts/nightly/report.ts "$OUT"
+          exchanges switching sources predictions desktop release-windows
+
+      # One issue that stays open until a good night, not a new one every
+      # morning, which would bury the first and most informative report.
+      - name: Write it down
+        if: github.event_name != 'pull_request' && steps.report.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          existing=$(gh issue list --label "$LABEL" --state open --limit 1 \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$OUT/summary.md"
+          else
+            gh label create "$LABEL" --color B60205 \
+              --description 'Something the nightly run found' 2>/dev/null || true
+            gh issue create --label "$LABEL" --body-file "$OUT/summary.md" \
+              --title "The nightly run found something ($(date -u '+%Y-%m-%d'))"
+          fi
+
+      - name: Close the issue after a good night
+        if: github.event_name != 'pull_request' && inputs.markets == '' && steps.report.outcome == 'success'
+        run: |
+          set -euo pipefail
+          for number in $(gh issue list --label "$LABEL" --state open \
+            --json number --jq '.[].number'); do
+            gh issue close "$number" \
+              --comment "Everything passed on $(date -u '+%Y-%m-%d'). $RUN_URL"
+          done
+
+      - name: Fail the run
+        if: steps.report.outcome == 'failure'
+        run: exit 1

@@ -14,6 +14,7 @@
 import { afterAll, describe, expect, it } from 'bun:test'
 
 import { SELECTED_DRIVERS, SKIPPED_DRIVER_NAMES } from './drivers'
+import { ready } from './harness'
 import { formatReliabilityMatrix, runReliabilityCheck } from './reliability'
 import type { ReliabilityResult } from './reliability'
 
@@ -35,9 +36,9 @@ describe.skipIf(!LIVE)('connector switch reliability', () => {
 
   for (const driver of SELECTED_DRIVERS) {
     it(
-      `${driver.name} keeps streaming across resubscribe cycles`,
+      `${driver.name}: keeps streaming when you leave and come back`,
       async () => {
-        const result = await runReliabilityCheck(driver, 4)
+        const result = await runReliabilityCheck(await ready(driver), 4)
         rows.push(result)
         expect(
           result.ok,

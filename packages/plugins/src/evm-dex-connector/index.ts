@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { notSent } from '../lib/fetch-answer'
 import { refusePaperOnLive } from '../lib/order-mode'
 import { EVM_CHAINS } from './chains'
 import {
@@ -372,42 +373,47 @@ export function createEvmDexConnectorPlugin(
         })
       }
 
-      const baseToken = await resolveToken(chain, base)
-      const quoteToken = await resolveToken(chain, quote)
-      if (!baseToken || !quoteToken) {
-        return { success: false, error: `Cannot resolve pair: ${pair}` }
-      }
-
-      // Size is denominated in the INPUT token: buy spends quote, sell
-      // spends base (mirrors the Jupiter connector contract).
-      const inputToken = side === 'buy' ? quoteToken : baseToken
-      const outputToken = side === 'buy' ? baseToken : quoteToken
-      const amountIn = scaleAmount(size, inputToken.decimals)
-      if (amountIn <= 0n) {
-        return { success: false, error: `Invalid size: ${size}` }
-      }
-
-      const route = await getRoute(
-        chain,
-        inputToken.address,
-        outputToken.address,
-        amountIn,
-      )
-      if (!route) {
-        return {
-          success: false,
-          error: `No route found for ${pair} on ${chain.displayName}`,
+      try {
+        const baseToken = await resolveToken(chain, base)
+        const quoteToken = await resolveToken(chain, quote)
+        if (!baseToken || !quoteToken) {
+          return { success: false, error: `Cannot resolve pair: ${pair}` }
         }
-      }
 
-      return executeSwap({
-        chain,
-        route,
-        walletAddress: slot.address,
-        getPrivateKey: getKey,
-        rpcUrl: slot.rpcUrl,
-        slippageBps,
-      })
+        // Size is denominated in the INPUT token: buy spends quote, sell
+        // spends base (mirrors the Jupiter connector contract).
+        const inputToken = side === 'buy' ? quoteToken : baseToken
+        const outputToken = side === 'buy' ? baseToken : quoteToken
+        const amountIn = scaleAmount(size, inputToken.decimals)
+        if (amountIn <= 0n) {
+          return { success: false, error: `Invalid size: ${size}` }
+        }
+
+        const route = await getRoute(
+          chain,
+          inputToken.address,
+          outputToken.address,
+          amountIn,
+        )
+        if (!route) {
+          return {
+            success: false,
+            error: `No route found for ${pair} on ${chain.displayName}`,
+          }
+        }
+
+        return executeSwap({
+          chain,
+          route,
+          walletAddress: slot.address,
+          getPrivateKey: getKey,
+          rpcUrl: slot.rpcUrl,
+          slippageBps,
+        })
+      } catch (error) {
+        // Only the questions above throw. `executeSwap` reports for itself.
+        return notSent(error)
+      }
     }
 
     if (capability === 'trading:balances') {
@@ -421,7 +427,8 @@ export function createEvmDexConnectorPlugin(
         const [base, quote] = pair.split('-')
         for (const leg of [base, quote]) {
           if (!leg) continue
-          const token = await resolveToken(chain, leg)
+          // The other balances do not depend on what this one is called.
+          const token = await resolveToken(chain, leg).catch(() => null)
           if (token) extraTokens.push(token)
         }
       }
