@@ -202,6 +202,13 @@ Select a perpetual and the order ticket changes.
 per order, and it is never remembered between sessions or carried across a market
 switch. 25x inherited from last night is a decision nobody is making now.
 
+Until you pick one, the row reads "As set on Binance Futures" (or whichever
+exchange you are on) and your order uses the leverage your account already has
+there. Pairlens does not change it behind your back, and shows no estimated
+liquidation price, because that depends on a number you set somewhere else.
+KuCoin is the exception: in isolated margin it takes the leverage from the order
+itself, so an order without a choice goes out at 1x, and the row says that.
+
 **Contracts, not amounts.** Size is a contract count. There is no sell-percentage
 slider, because selling here opens a short rather than disposing of a holding.
 

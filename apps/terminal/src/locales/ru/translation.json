@@ -4700,6 +4700,8 @@
       "thisOutcome": "Этот исход",
       "priceCentsRange": "Укажите цену от 0¢ до 100¢",
       "leverage": "Плечо",
+      "leverageAsSet": "Как задано на {{venue}}",
+      "leverageOnOrder": "1x (кросс-маржа: как задано)",
       "reduceOnly": "Только уменьшение",
       "reduceOnlyHint": "Уменьшает открытую позицию и никогда не открывает противоположную.",
       "notional": "Номинал",

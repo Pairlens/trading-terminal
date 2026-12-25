@@ -4700,6 +4700,8 @@
       "thisOutcome": "Ten wynik",
       "priceCentsRange": "Podaj cenę między 0¢ a 100¢",
       "leverage": "Dźwignia",
+      "leverageAsSet": "Ustawiona na {{venue}}",
+      "leverageOnOrder": "1x (cross margin: jak ustawiono)",
       "reduceOnly": "Tylko redukcja",
       "reduceOnlyHint": "Zmniejsza otwartą pozycję i nigdy nie otwiera przeciwnej strony.",
       "notional": "Nominał",

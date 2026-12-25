@@ -4600,6 +4600,8 @@
       "thisOutcome": "ผลลัพธ์นี้",
       "priceCentsRange": "กรอกราคาระหว่าง 0¢ ถึง 100¢",
       "leverage": "เลเวอเรจ",
+      "leverageAsSet": "ตามที่ตั้งไว้บน {{venue}}",
+      "leverageOnOrder": "1x (cross margin: ตามที่ตั้งไว้)",
       "reduceOnly": "ลดสถานะเท่านั้น",
       "reduceOnlyHint": "ลดสถานะที่เปิดอยู่เท่านั้น และจะไม่เปิดฝั่งตรงข้าม",
       "notional": "มูลค่าตามสัญญา",

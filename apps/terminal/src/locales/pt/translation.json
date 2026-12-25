@@ -4600,6 +4600,8 @@
       "thisOutcome": "Este resultado",
       "priceCentsRange": "Insira um preço entre 0¢ e 100¢",
       "leverage": "Alavancagem",
+      "leverageAsSet": "A definida na {{venue}}",
+      "leverageOnOrder": "1x (margem cruzada: a definida)",
       "reduceOnly": "Apenas reduzir",
       "reduceOnlyHint": "Reduz uma posição aberta e nunca abre o lado oposto.",
       "notional": "Nocional",
