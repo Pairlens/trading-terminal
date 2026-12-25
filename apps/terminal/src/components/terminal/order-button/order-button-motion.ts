@@ -54,6 +54,8 @@ const STRAY_PX = 14
 /** The slide's handle and the room it leaves, matching order-button.css. */
 const HANDLE_PX = 72
 const HANDLE_ROOM_PX = 78
+/** Filled this far, the gesture is complete. */
+const FULL = 0.985
 
 export function createOrderButtonMotion(
   options: () => OrderButtonMotionOptions,
@@ -70,6 +72,8 @@ export function createOrderButtonMotion(
   let dragFrom = 0
   let dragGoal = 0
   let dragFar = 0
+  /** The finger on the button. Any other one on the screen is not asked. */
+  let finger = 0
   let frame = 0
   let centres: Array<number> = []
   const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -222,7 +226,7 @@ export function createOrderButtonMotion(
       if (elapsed > TIP_MS) endTip()
     }
 
-    if ((mode === 'hold' || mode === 'drag') && fill >= 0.985) {
+    if ((mode === 'hold' || mode === 'drag') && fill >= FULL) {
       send()
       return
     }
@@ -383,8 +387,19 @@ export function createOrderButtonMotion(
   const release = () => {
     window.removeEventListener('pointermove', onDrag)
     window.removeEventListener('pointermove', onStray)
-    window.removeEventListener('pointerup', letGo)
-    window.removeEventListener('pointercancel', letGo)
+    window.removeEventListener('pointerup', onUp)
+    window.removeEventListener('pointercancel', onUp)
+  }
+
+  const onUp = (event: PointerEvent) => {
+    if (event.pointerId !== finger) return
+    // A quick slide arrives and lets go between two frames, before `step` has
+    // seen it. It went all the way, so it counts.
+    if (mode === 'drag' && event.type === 'pointerup' && dragGoal >= FULL) {
+      send()
+      return
+    }
+    letGo(event)
   }
 
   const letGo = (event?: Event) => {
@@ -412,7 +427,7 @@ export function createOrderButtonMotion(
     node.getBoundingClientRect().width / node.offsetWidth || 1
 
   const onDrag = (event: PointerEvent) => {
-    if (!el) return
+    if (!el || event.pointerId !== finger) return
     const moved = (event.clientX - dragFrom) / scaleOf(el)
     dragFar = Math.max(dragFar, Math.abs(moved))
     dragGoal = Math.max(
@@ -423,7 +438,7 @@ export function createOrderButtonMotion(
 
   /** Sliding off the button takes the order back. */
   const onStray = (event: PointerEvent) => {
-    if (!el || mode !== 'hold') return
+    if (!el || mode !== 'hold' || event.pointerId !== finger) return
     const box = el.getBoundingClientRect()
     if (
       event.clientX < box.left - STRAY_PX ||
@@ -452,6 +467,7 @@ export function createOrderButtonMotion(
     // Keeps the press from selecting text, and on a phone from scrolling.
     event.preventDefault()
     el.focus({ preventScroll: true })
+    finger = event.pointerId
     if (gesture === 'slide') {
       measure()
       mode = 'drag'
@@ -467,8 +483,8 @@ export function createOrderButtonMotion(
       press()
       window.addEventListener('pointermove', onStray)
     }
-    window.addEventListener('pointerup', letGo)
-    window.addEventListener('pointercancel', letGo)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
