@@ -16,9 +16,10 @@
  * and then answer with pools resolved by symbol. The DEX pane polls this
  * instead.
  */
-import { resolvePool } from './pool-resolver'
 import { geckoFetch as fetch } from './rate-limiter'
-import { numberOrNull } from './pool-stats-client'
+import { pairCoin, resolvePool } from './pool-resolver'
+import { numberOrNull } from './raw-pool'
+import type { PoolLeg } from '@pairlens/market-engine/pool-leg'
 import type { RequestPriority } from './rate-limiter'
 import type { PoolTrade } from '@pairlens/shared/instrument-types'
 
@@ -45,7 +46,29 @@ export type RawGeckoTrade = {
   }
 }
 
-export function parsePoolTrade(raw: RawGeckoTrade): PoolTrade | null {
+/**
+ * Whose buys and sells to report. The feed tells every swap from the pool's
+ * first coin, so for the second one a buy reads as a sell.
+ */
+export type TradeCoin = { address?: string | null; leg?: PoolLeg }
+
+/** Did this swap sell the coin? Its address answers, else the pool's order. */
+function sellsCoin(
+  a: NonNullable<RawGeckoTrade['attributes']>,
+  coin: TradeCoin,
+): boolean {
+  const address = coin.address?.toLowerCase()
+  if (address) {
+    if (a.from_token_address?.toLowerCase() === address) return true
+    if (a.to_token_address?.toLowerCase() === address) return false
+  }
+  return (a.kind === 'sell') === (coin.leg !== 'quote')
+}
+
+export function parsePoolTrade(
+  raw: RawGeckoTrade,
+  coin: TradeCoin = {},
+): PoolTrade | null {
   const a = raw.attributes
   if (!a || !raw.id) return null
 
@@ -53,8 +76,8 @@ export function parsePoolTrade(raw: RawGeckoTrade): PoolTrade | null {
   const amountUsd = numberOrNull(a.volume_in_usd)
   if (!Number.isFinite(ts) || amountUsd === null) return null
 
-  // On a sell the base token is the FROM leg; on a buy it is the TO leg.
-  const isSell = a.kind === 'sell'
+  // On a sell the coin is the FROM leg; on a buy it is the TO leg.
+  const isSell = sellsCoin(a, coin)
   const fromAmount = numberOrNull(a.from_token_amount)
   const toAmount = numberOrNull(a.to_token_amount)
 
@@ -75,10 +98,11 @@ export function parsePoolTrade(raw: RawGeckoTrade): PoolTrade | null {
 /** Newest first, malformed rows dropped rather than rendered as blanks. */
 export function parsePoolTrades(
   data: Array<RawGeckoTrade> | undefined,
+  coin: TradeCoin = {},
 ): Array<PoolTrade> {
   const out: Array<PoolTrade> = []
   for (const raw of data ?? []) {
-    const trade = parsePoolTrade(raw)
+    const trade = parsePoolTrade(raw, coin)
     if (trade) out.push(trade)
   }
   out.sort((a, b) => b.ts - a.ts)
@@ -101,7 +125,8 @@ export async function fetchPoolTrades(
   poolAddress?: string,
   priority: RequestPriority = 'normal',
 ): Promise<Array<PoolTrade> | null> {
-  const address = poolAddress || (await resolvePool(pair, network))?.address
+  const resolved = poolAddress ? null : await resolvePool(pair, network)
+  const address = poolAddress || resolved?.address
   if (!address) return null
 
   const query =
@@ -115,5 +140,8 @@ export async function fetchPoolTrades(
     throw new Error(`GeckoTerminal trades ${address}: HTTP ${res.status}`)
   }
   const json = (await res.json()) as { data?: Array<RawGeckoTrade> }
-  return parsePoolTrades(json.data)
+  return parsePoolTrades(json.data, {
+    address: pairCoin(pair, network).address,
+    leg: resolved?.leg,
+  })
 }

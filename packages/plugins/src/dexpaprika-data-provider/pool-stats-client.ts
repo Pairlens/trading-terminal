@@ -17,8 +17,9 @@
  */
 import { restFetch as fetch } from '@pairlens/market-engine/http'
 import { assertNotThrottled } from '@pairlens/market-engine/provider-throttle'
+import { legOf, turnPoolStats } from '@pairlens/market-engine/pool-leg'
 import { DEXPAPRIKA_PROVIDER } from './throttle'
-import { resolvePool } from './pool-resolver'
+import { pairCoin, poolLegs, resolvePool } from './pool-resolver'
 import type {
   ChainPoolStats,
   PoolStats,
@@ -169,7 +170,9 @@ export async function fetchPoolStats(
     throw new Error(`DexPaprika pool ${id}: HTTP ${res.status}`)
   }
   const json = (await res.json()) as RawDexPaprikaPool
-  return parsePoolStats(json, network)
+  const stats = parsePoolStats(json, network)
+  const leg = legOf(pairCoin(pair, network), poolLegs(json))
+  return stats && leg === 'quote' ? turnPoolStats(stats) : stats
 }
 
 export type RawDexPaprikaNetwork = {

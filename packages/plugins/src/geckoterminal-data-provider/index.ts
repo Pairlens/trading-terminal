@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
+import { dayChangePct } from '@pairlens/market-engine/pool-leg'
 import { fetchOhlcv } from './ohlcv-client'
 import {
   clearPoolCache,
@@ -18,6 +19,7 @@ import {
   mergePoolPages,
 } from './pool-listing-client'
 import { geckoFetch as fetch } from './rate-limiter'
+import type { Candle } from '@pairlens/shared/types'
 import type { RequestPriority } from './rate-limiter'
 import type {
   PoolListingEntry,
@@ -80,6 +82,9 @@ export const geckoterminalDataProviderManifest: PluginManifest = {
 }
 
 const API_BASE = 'https://api.geckoterminal.com/api/v2'
+
+/** How long the hourly bars behind a day's change stay good. */
+const DAY_BARS_MS = 5 * 60_000
 
 /**
  * A caller-supplied priority, or the background default.
@@ -335,6 +340,21 @@ export function createGeckoterminalDataProviderPlugin(
       let active = true
       let inFlight = false
 
+      // The pool publishes the day's change of its first coin only. For the
+      // second one it comes off that coin's own hourly bars, asked for every
+      // few minutes rather than with every price.
+      let dayBars: Array<Candle> = []
+      let dayBarsAt = 0
+      const dayChange = async (last: number): Promise<number> => {
+        if (Date.now() - dayBarsAt > DAY_BARS_MS) {
+          dayBarsAt = Date.now()
+          dayBars = await fetchOhlcv(pair, '1h', 26, network).catch(
+            () => dayBars,
+          )
+        }
+        return dayChangePct(dayBars, last) ?? 0
+      }
+
       const poll = async () => {
         if (!active || inFlight) return
         inFlight = true
@@ -360,7 +380,15 @@ export function createGeckoterminalDataProviderPlugin(
           const attrs = json.data?.attributes
           if (!attrs || !active) return
 
-          const last = parseFloat(attrs.base_token_price_usd) || 0
+          const isBase = pool.leg === 'base'
+          const last =
+            parseFloat(
+              isBase ? attrs.base_token_price_usd : attrs.quote_token_price_usd,
+            ) || 0
+          const change24h = isBase
+            ? parseFloat(attrs.price_change_percentage.h24) || 0
+            : await dayChange(last)
+          if (!active) return
           callback({
             type: 'ticker',
             ticker: {
@@ -370,7 +398,7 @@ export function createGeckoterminalDataProviderPlugin(
               high24h: 0,
               low24h: 0,
               volume24h: parseFloat(attrs.volume_usd.h24) || 0,
-              change24h: parseFloat(attrs.price_change_percentage.h24) || 0,
+              change24h,
               ts: Date.now(),
             },
           } satisfies TickerUpdate)

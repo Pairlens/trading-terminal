@@ -42,11 +42,21 @@ afterEach(() => {
   globalThis.fetch = realFetch
 })
 
-/** One pool, and hourly bars from whatever `start` the client asked for. */
-function stubVenue(): Array<URL> {
+/**
+ * One pool, and hourly bars from whatever `start` the client asked for. The
+ * pool's page is served and not counted: `calls` is the list and the bars.
+ */
+function stubVenue(coins = ['So1', 'Usd1']): Array<URL> {
   const calls: Array<URL> = []
   globalThis.fetch = mock(async (input: unknown) => {
     const url = new URL(String(input))
+    if (url.pathname.endsWith('/pools/pool')) {
+      return Response.json({
+        base_token_id: coins[0],
+        quote_token_id: coins[1],
+        tokens: coins.map((id) => ({ id })),
+      })
+    }
     calls.push(url)
     if (url.pathname.endsWith('/pools/search')) {
       return Response.json({ results: [{ id: 'pool', tokens: [] }] })
@@ -104,6 +114,24 @@ describe('fetchOhlcv', () => {
     for (const candle of candles) {
       expect(candle.ts % (4 * HOUR * 1000)).toBe(0)
     }
+  })
+
+  it("asks for the other way round when the pair's coin is the second one", async () => {
+    const straight = stubVenue()
+    await fetchOhlcv('SOL-USDC', '1h', 300)
+    expect(straight[1].searchParams.get('inversed')).toBeNull()
+
+    clearPoolCache()
+    const reversed = stubVenue(['Usd1', 'So1'])
+    await fetchOhlcv('SOL-USDC', '1h', 300)
+    expect(reversed[1].searchParams.get('inversed')).toBe('true')
+  })
+
+  it('refuses a pool that turns out not to hold the coin', async () => {
+    stubVenue(['Btc1', 'Usd1'])
+    await expect(fetchOhlcv('SOL-USDC', '1h', 300)).rejects.toThrow(
+      /does not hold/,
+    )
   })
 
   it('refuses a bar it cannot serve instead of answering empty', async () => {

@@ -8,10 +8,17 @@ import {
   isProviderThrottledError,
   isTransportError,
 } from '@pairlens/market-engine/errors'
+import {
+  bestPool,
+  coinOfPair,
+  legOf,
+  sameSymbol,
+} from '@pairlens/market-engine/pool-leg'
 import { restFetch as fetch } from '@pairlens/market-engine/http'
 import { assertNotThrottled } from '@pairlens/market-engine/provider-throttle'
 
 import { DEXPAPRIKA_PROVIDER } from './throttle'
+import type { PoolLeg, PoolToken } from '@pairlens/market-engine/pool-leg'
 
 const API_BASE = 'https://api.dexpaprika.com'
 
@@ -20,6 +27,8 @@ type PoolInfo = {
   network: string
   dexName: string
   volume24h: number
+  /** Which of the pool's two coins the pair's price is. */
+  leg: PoolLeg
 }
 
 /** Map a Pairlens market id to a DexPaprika network slug. */
@@ -66,7 +75,34 @@ type RawPool = {
   chain?: string
   dex_name?: string
   volume_usd_24h?: number
+  liquidity_usd?: number
   tokens?: Array<{ id?: string; symbol?: string }>
+}
+
+/** What a pool's own page adds to its row in a list: which coin is first. */
+export type RawPoolLegs = {
+  base_token_id?: string
+  quote_token_id?: string
+  tokens?: Array<{ id?: string; symbol?: string }>
+}
+
+/** The pool's two coins, first one first. */
+export function poolLegs(raw: RawPoolLegs): {
+  base: PoolToken
+  quote: PoolToken
+} {
+  const tokens = raw.tokens ?? []
+  const leg = (id: string | undefined, fallback: number): PoolToken => {
+    const token = tokens.find((t) => id && t.id === id) ?? tokens.at(fallback)
+    return { address: token?.id ?? null, symbol: token?.symbol ?? null }
+  }
+  return { base: leg(raw.base_token_id, 0), quote: leg(raw.quote_token_id, 1) }
+}
+
+/** The coin a pair is about: the token it was pinned to, or else its symbol. */
+export function pairCoin(pair: string, network: string): PoolToken {
+  const [base = ''] = pair.split('-')
+  return coinOfPair(pair, lookupToken(network, base)?.address)
 }
 
 /**
@@ -112,12 +148,29 @@ function neverAsked(err: unknown): boolean {
   return isProviderThrottledError(err) || isTransportError(err)
 }
 
-function toPoolInfo(raw: RawPool, network: string): PoolInfo {
+/**
+ * Which coin of the pool is the pair's.
+ *
+ * A list names a pool's coins in no particular order, and every price this
+ * provider serves is about the first one, so its own page is asked. One request
+ * per pair and hour: the answer is cached with the pool.
+ */
+async function toPoolInfo(
+  raw: RawPool,
+  coin: PoolToken,
+  network: string,
+): Promise<PoolInfo> {
+  const res = await fetch(`${API_BASE}/networks/${network}/pools/${raw.id}`)
+  assertNotThrottled(res, DEXPAPRIKA_PROVIDER)
+  if (!res.ok) throw new Error(`DexPaprika pool ${raw.id}: HTTP ${res.status}`)
+  const leg = legOf(coin, poolLegs((await res.json()) as RawPoolLegs))
+  if (!leg) throw new Error(`DexPaprika pool ${raw.id} does not hold the coin`)
   return {
     id: raw.id,
     network: raw.chain ?? network,
     dexName: raw.dex_name ?? '',
     volume24h: raw.volume_usd_24h ?? 0,
+    leg,
   }
 }
 
@@ -158,30 +211,37 @@ async function resolveBaseAddress(
   }
 }
 
+/** The pool with the most real trade, the quoted ones first. See `bestPool`. */
+function mostTraded(
+  pools: Array<RawPool>,
+  quoted: (pool: RawPool) => boolean,
+): RawPool | null {
+  return bestPool(pools, (p) => ({
+    volumeUsd: p.volume_usd_24h ?? null,
+    reserveUsd: p.liquidity_usd ?? null,
+    quoted: quoted(p),
+  }))
+}
+
 /**
- * Pick the best pool for a base token: prefer the deepest pool quoted in the
- * requested quote currency; fall back to the deepest pool overall (DEX quotes
- * are fungible enough — USDC/USDT/wrapped-native all track the same price).
+ * Pick the best pool for a base token: the one with the most real trade in the
+ * requested quote currency, else the one with the most of all.
  */
 async function resolvePoolByTokenAddress(
   address: string,
   quote: string,
   network: string,
-): Promise<PoolInfo | null> {
+): Promise<RawPool | null> {
   try {
     const pools = await searchPools(network, {
       token_address: address,
       limit: '10',
     })
-    if (pools.length === 0) return null
-
-    const wantQuote = quote.toUpperCase()
-    const quoteMatch = pools.find((p) =>
+    return mostTraded(pools, (p) =>
       (p.tokens ?? []).some(
-        (t) => (t.symbol ?? '').toUpperCase() === wantQuote,
+        (t) => t.id !== address && sameSymbol(t.symbol, quote),
       ),
     )
-    return toPoolInfo(quoteMatch ?? pools[0], network)
   } catch (err) {
     if (neverAsked(err)) throw err
     return null
@@ -205,14 +265,25 @@ export async function resolvePool(
 
   const [base, quote] = pair.split('-')
   if (!base || !quote) return null
+  const found = await findPool(base, quote, network)
+  if (!found) return null
+  const pool = await toPoolInfo(found.raw, found.coin, network)
+  poolCache.set(cacheKey, { pool, ts: Date.now() })
+  return pool
+}
+
+async function findPool(
+  base: string,
+  quote: string,
+  network: string,
+): Promise<{ raw: RawPool; coin: PoolToken } | null> {
   const wantBase = base.toUpperCase()
   const wantQuote = quote.toUpperCase()
 
   try {
     // Fast path for majors: scan the network's highest-volume pools and match
-    // token symbols. Pools come pre-sorted by volume, so the first match is
-    // the deepest pool for the pair. Skipped when the base is an address or a
-    // connector pinned the token — those must resolve by address.
+    // token symbols. Skipped when the base is an address or a connector pinned
+    // the token — those must resolve by address.
     if (!isTokenAddress(base) && !lookupToken(network, base)) {
       const pools = await searchPools(network, {
         limit: '100',
@@ -221,17 +292,14 @@ export async function resolvePool(
         // liquidity. They push real pairs off the page.
         liquidity_usd_min: '10000',
       })
-      const match = pools.find((p) => {
+      const matches = pools.filter((p) => {
         const symbols = (p.tokens ?? []).map((t) =>
           (t.symbol ?? '').toUpperCase(),
         )
         return symbols.includes(wantBase) && symbols.includes(wantQuote)
       })
-      if (match) {
-        const pool = toPoolInfo(match, network)
-        poolCache.set(cacheKey, { pool, ts: Date.now() })
-        return pool
-      }
+      const raw = mostTraded(matches, () => true)
+      if (raw) return { raw, coin: { symbol: base } }
     }
 
     // Long-tail path (memecoins): resolve the base token's address, then pick
@@ -239,11 +307,8 @@ export async function resolvePool(
     const address = await resolveBaseAddress(base, network)
     if (!address) return null
 
-    const pool = await resolvePoolByTokenAddress(address, wantQuote, network)
-    if (!pool) return null
-
-    poolCache.set(cacheKey, { pool, ts: Date.now() })
-    return pool
+    const raw = await resolvePoolByTokenAddress(address, wantQuote, network)
+    return raw && { raw, coin: { address } }
   } catch (err) {
     if (neverAsked(err)) throw err
     return null

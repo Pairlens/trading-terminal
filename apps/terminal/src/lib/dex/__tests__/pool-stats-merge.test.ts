@@ -194,3 +194,16 @@ describe('providerLabel', () => {
     expect(providerLabel('dexscreener')).toBe('DexScreener')
   })
 })
+
+describe('two providers that name the pool the other way round', () => {
+  it('puts each reserve under the coin it is of', () => {
+    const primary = primaryRow({
+      name: 'USDC / WETH 0.05%',
+      baseSymbol: 'USDC',
+      quoteSymbol: 'WETH',
+    })
+    const { stats } = mergePoolStats(primary, supplementRow())
+    expect(stats?.quoteReserve).toBe(1580.575)
+    expect(stats?.baseReserve).toBe(2282886)
+  })
+})
