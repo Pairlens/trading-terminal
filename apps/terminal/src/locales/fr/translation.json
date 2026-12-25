@@ -7919,6 +7919,7 @@
       "rateLimit": "{{provider}} limite le débit de votre compte. Patientez un instant et réessayez, ou passez à une autre IA.",
       "model": "{{provider}} ne propose pas le modèle configuré. Choisissez-en un autre dans ses réglages.",
       "network": "Impossible de joindre {{provider}}. Vérifiez votre connexion, ou que le serveur tourne.",
+      "refused": "{{provider}} n’a pas pu répondre à cette demande.",
       "planLimit": "Limite d’utilisation atteinte pour {{provider}}. Gérez votre utilisation sur place ou changez d’IA.",
       "planIneligible": "Ce compte {{provider}} ne peut pas utiliser son forfait dans Pairlens. Changez d’IA ou collez une clé API.",
       "signedOut": "Votre connexion {{provider}} a pris fin. Reconnectez-vous pour continuer.",

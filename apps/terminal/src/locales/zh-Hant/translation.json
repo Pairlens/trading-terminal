@@ -7919,6 +7919,7 @@
       "rateLimit": "{{provider}} 正在限制你帳號的請求頻率。稍等片刻再重試，或切換到其他 AI。",
       "model": "{{provider}} 不提供目前設定的模型。請在它的設定裡選擇其他模型。",
       "network": "無法連線到 {{provider}}。請檢查你的網路，或伺服器是否在執行。",
+      "refused": "{{provider}} 無法回答此請求。",
       "planLimit": "{{provider}} 已達到用量上限。請在那裡管理用量，或切換到其他 AI。",
       "planIneligible": "此 {{provider}} 帳戶無法在 Pairlens 中使用方案。請切換到其他 AI，或貼上 API 金鑰。",
       "signedOut": "你的 {{provider}} 登入已結束。請重新登入以繼續。",

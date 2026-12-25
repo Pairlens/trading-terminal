@@ -7924,6 +7924,7 @@
       "rateLimit": "{{provider}} is rate limiting your account. Wait a moment and retry, or switch to another AI.",
       "model": "{{provider}} does not offer the model set for it. Pick another model in its settings.",
       "network": "Could not reach {{provider}}. Check your connection, or that the server is running.",
+      "refused": "{{provider}} could not answer this request.",
       "planLimit": "Usage limit reached for {{provider}}. Manage your usage there, or switch to another AI.",
       "planIneligible": "This {{provider}} account cannot use its plan in Pairlens. Switch to another AI, or paste an API key.",
       "signedOut": "Your {{provider}} sign-in has ended. Sign in again to carry on.",

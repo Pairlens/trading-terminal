@@ -386,12 +386,45 @@ describe('kraken-futures WS ticker defects', () => {
       parseWsTicker(_ticker: unknown, _market?: unknown) {
         return ccxtParsed()
       }
+      parseFundingRate(row: Record<string, unknown>) {
+        return row
+      }
     }
     const Patched = patchKrakenFutures(FakeKrakenFutures)
     const exchange = new Patched({})
     expect(exchange.parseWsTicker(FRAME)['percentage']).toBe(
       -0.7710945651981715,
     )
+  })
+})
+
+describe('kraken-futures funding sweep', () => {
+  // The sweep carries dated futures. The market list kept between launches
+  // holds perpetuals only, and ccxt throws on the first row it cannot look up.
+  class FakeKrakenFutures {
+    markets_by_id: Record<string, unknown> = { PF_ETHUSD: [{}] }
+    constructor(_config: Record<string, unknown>) {}
+    parseWsTicker(): Record<string, unknown> {
+      return {}
+    }
+    parseFundingRate(row: Record<string, unknown>): Record<string, unknown> {
+      if (!(String(row['symbol']) in this.markets_by_id)) {
+        throw new Error(
+          `krakenfutures does not have market symbol ${String(row['symbol'])}`,
+        )
+      }
+      return { symbol: 'ETH/USD:USD', fundingRate: 0.0001 }
+    }
+  }
+
+  it('skips a contract outside the market list instead of failing', () => {
+    const exchange = new (patchKrakenFutures(FakeKrakenFutures))({})
+    expect(exchange.parseFundingRate({ symbol: 'PF_ETHUSD' })).toEqual({
+      symbol: 'ETH/USD:USD',
+      fundingRate: 0.0001,
+    })
+    const dated = exchange.parseFundingRate({ symbol: 'FF_ETHUSD_270101' })
+    expect(dated['fundingRate']).toBeUndefined()
   })
 })
 

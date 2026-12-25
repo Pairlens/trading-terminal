@@ -17,6 +17,7 @@ const {
   codeChallenge,
   exchangeOpenRouterCode,
   extractCode,
+  openRouterStartingModel,
   randomToken,
   readPending,
   recordCallbackCode,
@@ -238,5 +239,47 @@ describe('exchangeOpenRouterCode', () => {
     expect((err as InstanceType<typeof OpenRouterSignInError>).reason).toBe(
       'network',
     )
+  })
+})
+
+describe('openRouterStartingModel', () => {
+  const answering = (status: number, body: unknown) =>
+    (() =>
+      Promise.resolve(
+        new Response(JSON.stringify(body), { status }),
+      )) as unknown as typeof fetch
+
+  test('an account that never bought credit starts on the free models', async () => {
+    let asked: { url: string; auth: string | null } | null = null
+    const model = await openRouterStartingModel('sk-or-v1-new', ((
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      asked = {
+        url: String(input),
+        auth: new Headers(init?.headers).get('Authorization'),
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ data: { is_free_tier: true } })),
+      )
+    }) as typeof fetch)
+    expect(model).toBe('openrouter/free')
+    expect(asked as unknown).toEqual({
+      url: 'https://openrouter.ai/api/v1/key',
+      auth: 'Bearer sk-or-v1-new',
+    })
+  })
+
+  test('a paying account and any doubt keep the default', async () => {
+    const paying = answering(200, { data: { is_free_tier: false } })
+    expect(await openRouterStartingModel('k', paying)).toBeNull()
+    expect(await openRouterStartingModel('k', answering(200, {}))).toBeNull()
+    expect(await openRouterStartingModel('k', answering(200, null))).toBeNull()
+    expect(await openRouterStartingModel('k', answering(500, {}))).toBeNull()
+    const offline = (() =>
+      Promise.reject(
+        new TypeError('Failed to fetch'),
+      )) as unknown as typeof fetch
+    expect(await openRouterStartingModel('k', offline)).toBeNull()
   })
 })

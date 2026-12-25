@@ -31,6 +31,10 @@
 
 const AUTH_URL = 'https://openrouter.ai/auth'
 const EXCHANGE_URL = 'https://openrouter.ai/api/v1/auth/keys'
+const KEY_INFO_URL = 'https://openrouter.ai/api/v1/key'
+/** OpenRouter's own router over its free models that fit the request. */
+export const OPENROUTER_FREE_MODEL = 'openrouter/free'
+const KEY_INFO_TIMEOUT_MS = 8000
 export const OPENROUTER_PENDING_KEY = 'pairlens:openrouter-oauth'
 export const OPENROUTER_CHANNEL = 'pairlens:openrouter-oauth'
 export const OPENROUTER_CALLBACK_PATH = '/connect/openrouter'
@@ -226,4 +230,31 @@ export async function exchangeOpenRouterCode(
     throw new OpenRouterSignInError('rejected', 'OpenRouter returned no key')
   }
   return key
+}
+
+/**
+ * The model a fresh sign-in starts on, or null for the plugin's own default.
+ *
+ * The default (`openrouter/auto`) bills credit, so on an account that never
+ * bought any the first question failed with a 402. Any doubt (offline, a slow
+ * or odd answer) keeps the default: a paying account must not be moved to
+ * weaker models by a guess.
+ */
+export async function openRouterStartingModel(
+  key: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string | null> {
+  try {
+    const response = await fetchImpl(KEY_INFO_URL, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(KEY_INFO_TIMEOUT_MS),
+    })
+    if (!response.ok) return null
+    const body = (await response.json()) as {
+      data?: { is_free_tier?: unknown }
+    } | null
+    return body?.data?.is_free_tier === true ? OPENROUTER_FREE_MODEL : null
+  } catch {
+    return null
+  }
 }

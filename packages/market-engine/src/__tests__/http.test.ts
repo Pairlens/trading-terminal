@@ -3,13 +3,15 @@
 import { afterEach, beforeAll, describe, expect, it, mock } from 'bun:test'
 
 const viaRust: Array<string> = []
+let sent: Headers | null = null
 
 // Installed before ../http resolves its dynamic import, so restFetch picks this
 // up as the Rust-side transport.
 beforeAll(() => {
   void mock.module('@tauri-apps/plugin-http', () => ({
-    fetch: (input: string | URL | Request) => {
+    fetch: (input: string | URL | Request, init?: RequestInit) => {
       viaRust.push(String(input))
+      sent = new Headers(init?.headers)
       return Promise.resolve(new Response('{}'))
     },
   }))
@@ -86,5 +88,32 @@ describe('restFetch', () => {
     stubPlatformFetch()
     await restFetch(new URL('https://api.kucoin.com/api/v1/market/candles'))
     expect(viaRust).toEqual(['https://api.kucoin.com/api/v1/market/candles'])
+  })
+
+  // Kalshi answers 403 to `Origin: tauri://localhost`, which the plugin adds
+  // unless it is handed an empty one.
+  it('asks the Rust plugin to send no Origin, and keeps the other headers', async () => {
+    g.window = { __TAURI_INTERNALS__: {} }
+    stubPlatformFetch()
+    await restFetch('https://external-api.kalshi.com/trade-api/v2/events', {
+      headers: { 'KALSHI-ACCESS-KEY': 'k' },
+    })
+    expect(sent?.get('Origin')).toBe('')
+    expect(sent?.get('KALSHI-ACCESS-KEY')).toBe('k')
+
+    await restFetch(
+      new Request('https://external-api.kalshi.com/', {
+        headers: { Accept: 'application/json' },
+      }),
+    )
+    expect(sent?.get('Origin')).toBe('')
+    expect(sent?.get('Accept')).toBe('application/json')
+  })
+
+  it('has the plugin feature that honours the empty Origin', async () => {
+    const manifest = await Bun.file(
+      new URL('../../../../apps/desktop/src-tauri/Cargo.toml', import.meta.url),
+    ).text()
+    expect(manifest).toMatch(/^tauri-plugin-http = .*"unsafe-headers"/m)
   })
 })

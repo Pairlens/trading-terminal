@@ -26,7 +26,9 @@ tauri-plugin-shell = "2.0"
 # KuCoin, Bitfinex, MEXC, Gate, HTX) send no Access-Control-Allow-Origin at all,
 # so market history is unreachable from a packaged build over webview fetch.
 # Reachable hosts are pinned by scope in capabilities/default.json.
-tauri-plugin-http = "2"
+# `unsafe-headers` is what lets `restFetch` send no `Origin`. Without it the
+# plugin puts `tauri://localhost` on every request, and Kalshi refuses that.
+tauri-plugin-http = { version = "2", features = ["unsafe-headers"] }
 # Auto-update: checks the release manifest, downloads + installs signed
 # update packages (Spotify/Figma-style in-place updates).
 tauri-plugin-updater = "2"

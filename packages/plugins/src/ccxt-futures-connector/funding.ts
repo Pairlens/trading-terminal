@@ -63,8 +63,6 @@ const OI_TTL_MS = 120_000
 /** A settled series only gains a point once per interval. */
 const HISTORY_TTL_MS = 300_000
 
-/** Contracts returned by one rates call when the caller names no cap. */
-const DEFAULT_RATES_LIMIT = 500
 /** Stamps returned by one history call when the caller names no limit. */
 const DEFAULT_HISTORY_LIMIT = 100
 /** Stamps ONE call may ask for. Every venue in the fleet honours this much. */
@@ -229,7 +227,10 @@ export class CcxtFundingProvider {
     exchange: CcxtFuturesExchangeLike,
     request: FundingRatesRequest,
   ): Promise<FundingSnapshotResponse> {
-    const limit = clamp(request.limit, DEFAULT_RATES_LIMIT, 1000)
+    // No cap unless the caller names one. Binance lists close to a thousand
+    // contracts and orders them differently on every answer, so a cap dropped a
+    // random part of the market, and ETH showed up as its BTC-quoted contract.
+    const limit = request.limit ?? Number.POSITIVE_INFINITY
     const symbols = request.pairs?.map(toFuturesSymbol)
     const key = symbols
       ? symbols.slice().sort().join(',')

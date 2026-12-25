@@ -49,6 +49,7 @@ import {
 } from '@/lib/ai/messages'
 import { answererOf } from '@/lib/ai/answered-by'
 import { resolveAiChoice, settleAiChoice } from '@/lib/ai/ai-choice'
+import { providerErrorMessage } from '@/lib/ai/provider-error'
 
 /**
  * Higher than the copilot's old 16. One turn now legitimately spans
@@ -146,8 +147,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
           : part.type === 'finish' && part.finishReason === 'content-filter'
             ? { declined: true }
             : undefined,
-      onError: (error) =>
-        error instanceof Error ? error.message : String(error),
+      onError: providerErrorMessage,
     }).pipeThrough(withoutProviderParts())
   }
 
