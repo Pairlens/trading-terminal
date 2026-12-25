@@ -8,6 +8,7 @@
 
 import type {
   OrderExecutor,
+  OrderSide,
   StepExecutionResult,
   WorkflowExecutionContext,
   WorkflowStepDSL,
@@ -74,6 +75,8 @@ export type StepExecuteContext = {
   tgtCcy: 'base_ccy' | 'quote_ccy'
   /** Entry price used for TP/SL % calculations */
   entryPrice: number
+  /** Side of the order that opened the trade, once one before this step has. */
+  openedSide?: OrderSide
   /** Aborted when workflow execution is cancelled — long-running steps
    * (e.g. wait) must observe it and stop promptly. */
   signal?: AbortSignal
@@ -95,6 +98,11 @@ export type WorkflowStepTypeDefinition = {
   execute?: (execCtx: StepExecuteContext) => Promise<StepExecutionResult>
   /** True for steps that use pass/fail branching (e.g. condition steps) */
   branching?: boolean
+  /**
+   * True for an order that waits for its price. The next step runs as soon as
+   * it rests, before anything has been bought, so an exit cannot lean on it.
+   */
+  rests?: boolean
   /**
    * Set to false for steps whose execute handler never reads currentPrice
    * (e.g. wait) — the executor skips the per-step price fetch.

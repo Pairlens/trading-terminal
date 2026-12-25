@@ -318,7 +318,7 @@ export function buildWorkflowTools() {
 
     create_workflow: tool({
       description:
-        'Create a workflow and lay out its steps. It opens as an UNCOMMITTED draft: the user reviews the diff and presses Commit, which is the only way it becomes real. Every workflow starts from the seeded step with id "trigger" (the order the user places from the trade panel) — include it in your steps and hang everything else off it.',
+        'Create a workflow and lay out its steps. It opens as an UNCOMMITTED draft: the user reviews the diff and presses Commit, which is the only way it becomes real. Every workflow starts from the seeded step with id "trigger" (what the user set on the trade panel; it places no order). Include it in your steps, connect the opening market-order to it, and hang the exits off that order.',
       inputSchema: z.object({
         name: z.string().min(1).max(80),
         steps: z.array(stepSchema).min(1).max(30),

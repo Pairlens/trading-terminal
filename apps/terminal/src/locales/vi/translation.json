@@ -230,7 +230,7 @@
       "eyebrow": "Quy trình",
       "intro": {
         "title": "Tự động hóa việc thường ngày",
-        "description": "Quy trình gắn với một lệnh. Ngay khi lệnh khớp, các lệnh chốt lời, cắt lỗ và kiểm tra hẹn giờ tự động được gửi đi."
+        "description": "Gộp điểm vào, các điểm thoát và kiểm tra theo thời gian vào một kế hoạch, rồi chạy nó từ bảng giao dịch với bất kỳ khối lượng nào."
       },
       "runs": {
         "title": "Mỗi lần chạy đều được ghi lại",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Mô tả, và nó được dựng xong",
     "starterBodyIndicators": "Nói bạn muốn thấy gì trên biểu đồ. Trợ lý sẽ viết Python, kiểm tra tính hợp lệ và chạy bản xem trước để bạn tự đánh giá.",
     "starterBodyBots": "Hãy nói bot cần làm gì. Trợ lý viết chiến lược, backtest rồi chạy ở chế độ giả lập. Dùng tiền thật hay không là do bạn quyết định.",
-    "starterBodyWorkflows": "Hãy nói điều gì sẽ xảy ra sau khi lệnh khớp. Trợ lý vẽ các bước lên khung, còn bạn lưu lại.",
+    "starterBodyWorkflows": "Hãy nói bạn muốn vào và thoát giao dịch như thế nào. Trợ lý vẽ các bước lên khung, còn bạn lưu lại.",
     "starterBodyNotifications": "Nói bạn muốn được báo về điều gì. Trợ lý tạo cảnh báo, chọn thời gian chờ hợp lý và bật nó lên.",
     "starterIdeaIndicator1": "Dải xu hướng theo trọng số khối lượng",
     "starterIdeaIndicator2": "Bộ dò phân kỳ",
@@ -3946,7 +3946,8 @@
       "margin": "Ký quỹ",
       "liquidationAway": "{{price}}, cách {{percent}}%",
       "amountBack": "Nhận lại {{amount}}",
-      "thatIsMaxLoss": "Đó là mức lỗ tối đa"
+      "thatIsMaxLoss": "Đó là mức lỗ tối đa",
+      "workflowNoEntry": "Kế hoạch này đóng giao dịch nhưng không hề mở. Hãy thêm Lệnh thị trường trước các lệnh thoát."
     },
     "status": {
       "connecting": "Đang kết nối…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Mọi lệnh đều có thể mang theo kế hoạch riêng",
-      "description": "Một quy trình gắn liền với lệnh bạn đặt từ bảng giao dịch. Ngay khi lệnh khớp, các bước bên dưới nó tự chạy (bracket, thang lệnh, thoát lệnh theo từng giai đoạn, kiểm tra theo thời gian), nên kế hoạch đã sẵn sàng từ trước, thay vì là điều bạn phải tự nhớ để làm sau.",
+      "description": "Quy trình chạy từ bảng giao dịch. Lệnh đầu tiên mở giao dịch cho bạn, rồi các bước sau tự chạy (bracket, thang lệnh, thoát lệnh theo từng giai đoạn, kiểm tra theo thời gian), nên kế hoạch đã sẵn sàng từ trước, thay vì là điều bạn phải tự nhớ để làm sau.",
       "blankLabel": "Bắt đầu từ canvas trống",
-      "footnote": "Mẫu mở ra ở dạng bản nháp: chỉnh sửa bất kỳ bước nào, sau đó nhấn Áp dụng để lưu. Gắn một quy trình đã lưu vào lệnh từ bảng giao dịch để chạy nó.",
+      "footnote": "Mẫu mở ra ở dạng bản nháp: chỉnh sửa bất kỳ bước nào, sau đó nhấn Áp dụng để lưu. Chọn một quy trình đã lưu trong bảng giao dịch để chạy nó.",
       "untitledWorkflow": "Quy trình chưa đặt tên",
       "shelf": "Bắt đầu từ một kế hoạch"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Kẹp khi khớp lệnh",
-        "description": "Cái mà mọi vị thế đều muốn: một điểm thoát phía trên và một điểm thoát phía dưới, cả hai đều chờ khớp ngay khi lệnh khớp."
+        "description": "Cái mà mọi vị thế đều muốn: một Lệnh thị trường để vào, rồi một điểm thoát phía trên và một điểm thoát phía dưới."
       },
       "scale-out": {
         "title": "Thoát dần thành ba phần",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Vào lệnh theo bậc thang",
-        "description": "Cho chờ khớp nửa khối lượng ở mức 1% dưới giá khớp và nửa còn lại ở mức 2,5% dưới đó, để một đợt giảm giá bồi thêm vị thế thay vì gây thiệt hại."
+        "description": "Cho chờ khớp nửa khối lượng ở mức 1% dưới giá hiện tại và nửa còn lại ở mức 2,5% dưới đó, để một đợt giảm giá bồi thêm vị thế thay vì gây thiệt hại."
       },
       "cut-if-stalls": {
         "title": "Cắt nếu lệnh chững lại",
@@ -5625,7 +5626,7 @@
       "workflows": "Quy trình",
       "runs": "Lần chạy",
       "deleteTitle": "Xóa {{name}}?",
-      "noRuns": "Chưa có gì chạy. Gắn một quy trình vào lệnh trong panel giao dịch, những gì nó làm sẽ hiện ở đây."
+      "noRuns": "Chưa có gì chạy. Chạy một quy trình từ bảng giao dịch, những gì nó làm sẽ hiện ở đây."
     },
     "runs": {
       "completed": "Hoàn tất",

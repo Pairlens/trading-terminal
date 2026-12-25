@@ -230,7 +230,7 @@
       "eyebrow": "İş akışları",
       "intro": {
         "title": "Rutini otomatikleştir",
-        "description": "İş akışı bir emre bağlıdır. Emir gerçekleştiği anda kâr al, zarar durdur ve zamanlı kontroller kendiliğinden gönderilir."
+        "description": "Bir girişi, çıkışlarını ve zamanlı kontrolleri tek planda topla, sonra işlem panelinden istediğin büyüklükte çalıştır."
       },
       "runs": {
         "title": "Her çalıştırma kayıt altında",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Anlat, gerisini o yazsın",
     "starterBodyIndicators": "Grafikte ne görmek istediğini söyle. Asistan Python’ı yazar, doğrular ve önizlemeyi çalıştırır; sen de sonucu değerlendirirsin.",
     "starterBodyBots": "Botun ne yapacağını söyle. Asistan stratejiyi yazar, geçmiş verilerle test eder ve kağıt üzerinde başlatır. Gerçek paraya sen karar verirsin.",
-    "starterBodyWorkflows": "Emrin gerçekleşince ne olacağını söyle. Asistan adımları tuvale çizer, sen de kaydedersin.",
+    "starterBodyWorkflows": "Bir işleme nasıl girip çıkmak istediğini söyle. Asistan adımları tuvale çizer, sen de kaydedersin.",
     "starterBodyNotifications": "Neyden haberdar olmak istediğini söyle. Asistan uyarıyı kurar, makul bir bekleme süresi seçer ve devreye alır.",
     "starterIdeaIndicator1": "Hacim ağırlıklı trend şeridi",
     "starterIdeaIndicator2": "Uyumsuzluk avcısı",
@@ -3946,7 +3946,8 @@
       "margin": "Teminat",
       "liquidationAway": "{{price}}, %{{percent}} uzakta",
       "amountBack": "{{amount}} geri alırsın",
-      "thatIsMaxLoss": "En fazla kayıp bu"
+      "thatIsMaxLoss": "En fazla kayıp bu",
+      "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin."
     },
     "status": {
       "connecting": "Bağlanıyor…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Her emir kendi planını taşıyabilir",
-      "description": "Bir iş akışı, işlem panelinden verdiğin bir emre bağlanır. Emir gerçekleştiği anda altındaki adımlar kendiliğinden çalışır (bracket’lar, kademeli emirler, aşamalı çıkışlar, zamanlı kontroller), böylece plan, sonradan hatırlaman gereken bir şey olmak yerine baştan hazır olur.",
+      "description": "Bir iş akışı işlem panelinden çalışır. İlk emri işlemi açar, sonraki adımlar kendiliğinden çalışır (bracket’lar, kademeli emirler, aşamalı çıkışlar, zamanlı kontroller), böylece plan, sonradan hatırlaman gereken bir şey olmak yerine baştan hazır olur.",
       "blankLabel": "Boş kanvastan başla",
-      "footnote": "Şablonlar taslak olarak açılır: herhangi bir adımı düzenleyin, ardından kaydetmek için Uygula’ya tıklayın. Kaydedilen bir iş akışını çalıştırmak için işlem panelinden bir emre bağlayın.",
+      "footnote": "Şablonlar taslak olarak açılır: herhangi bir adımı düzenleyin, ardından kaydetmek için Uygula’ya tıklayın. Kaydedilen bir iş akışını çalıştırmak için onu işlem panelinde seçin.",
       "untitledWorkflow": "Adsız iş akışı",
       "shelf": "Bir planla başla"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Doluşu bracket’la",
-        "description": "Her pozisyonun istediği o şablon: emir gerçekleştiği an bekleyen bir üst çıkış ve bir alt çıkış."
+        "description": "Her pozisyonun istediği o şablon: girmek için bir Piyasa Emri, ardından üstte bir çıkış ve altta bir çıkış."
       },
       "scale-out": {
         "title": "Üçe bölerek çık",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Girişi merdivenle",
-        "description": "Büyüklüğün yarısını doluşun %1 altında, diğer yarısını %2,5 altında bekletir; böylece bir düşüş zarar vermek yerine ekler."
+        "description": "Büyüklüğün yarısını güncel fiyatın %1 altında, diğer yarısını %2,5 altında bekletir; böylece bir düşüş zarar vermek yerine ekler."
       },
       "cut-if-stalls": {
         "title": "Duraklarsa kes",
@@ -5625,7 +5626,7 @@
       "workflows": "İş akışları",
       "runs": "Çalışmalar",
       "deleteTitle": "{{name}} silinsin mi?",
-      "noRuns": "Henüz bir şey çalışmadı. İşlem panelinde bir emre iş akışı bağla, ne yaptığı burada görünür."
+      "noRuns": "Henüz bir şey çalışmadı. İşlem panelinden bir iş akışı çalıştır, ne yaptığı burada görünür."
     },
     "runs": {
       "completed": "Tamamlandı",

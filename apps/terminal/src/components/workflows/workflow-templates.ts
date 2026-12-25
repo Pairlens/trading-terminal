@@ -8,10 +8,10 @@
  * condition, wait) and every one validates as-is — picking a template opens a
  * runnable draft, not a homework assignment with blanks in it.
  *
- * A workflow hangs off an order: the trigger step is the order the user places
- * from the trade panel, and everything downstream reacts to that fill. So the
- * templates are order plans — bracket, ladder, scale-out — not price watchers.
- * Price watchers are Notifications, one section up.
+ * A workflow runs from the order ticket. The trigger step carries what the
+ * ticket says and places nothing, so a plan with exits starts with a market
+ * order. The templates are order plans (bracket, ladder, scale-out), not price
+ * watchers. Price watchers are Notifications, one section up.
  */
 import type { StarterTemplate } from '../starter-empty-state'
 import type {
@@ -60,7 +60,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     id: 'bracket',
     title: 'Bracket the fill',
     description:
-      'The one every position wants: an exit above and an exit below, both resting the moment the order fills.',
+      'The one every position wants: a market order to get in, then an exit above it and an exit below it.',
     chips: ['Take profit +5%', 'Stop loss -3%'],
     steps: [
       ENTRY,
@@ -148,7 +148,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
     id: 'ladder-entry',
     title: 'Ladder the entry',
     description:
-      'Rest half the size 1% under the fill and half 2.5% under it, so a dip adds instead of hurting.',
+      'Rest half the size 1% under the current price and half 2.5% under it, so a dip adds instead of hurting.',
     chips: ['50% at -1%', '50% at -2.5%'],
     steps: [
       {

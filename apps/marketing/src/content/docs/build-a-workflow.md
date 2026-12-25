@@ -5,7 +5,7 @@ group: traders
 parent: automation
 order: 1
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 6 min read
 ---
 
@@ -17,7 +17,8 @@ sticking to the plan. That is where most discipline is lost.
 
 A **bracket order** fixes it by deciding both exits at the same moment you
 decide the entry. One action places the buy and arms a take-profit above and a
-stop-loss below. Whichever hits first closes the position and cancels the other.
+stop-loss below. The exchange watches both prices for you. When one of them
+closes the trade, cancel the other: Pairlens does not do that yet.
 
 In Pairlens you build that once as a **workflow**, then fire it from the order
 ticket on any pair. Open **Workflows** in the left nav and start from one of the
@@ -35,11 +36,11 @@ alone is worth the ten minutes.
 
 The assistant that writes Python indicators and deploys bots wires steps here
 too. Open it from **Build with AI** above the workflow list, or from its bubble
-on any page. "After my entry fills, take profit at +5% and stop out at -3%" gets
-you the graph, laid out and connected, in one message. It reads the installed
-step palette first, so it uses the steps this terminal actually has rather than
-inventing one, and it reads the validator back: a missing trigger or a dangling
-edge is its problem to fix before it answers.
+on any page. "Buy at market, take profit at +5% and stop out at -3%" gets you the
+graph, laid out and connected, in one message. It reads the installed step palette
+first, so it uses the steps this terminal actually has rather than inventing one,
+and it reads the validator back: a missing trigger or a dangling edge is its
+problem to fix before it answers.
 
 What it cannot do is commit. Everything it writes lands as pending changes on
 the canvas, exactly as if you had dragged the steps in yourself, and the commit
@@ -48,22 +49,23 @@ rewrites the graph; the diff shows you what moved.
 
 The empty page leads with the same offer, one sentence and three starting
 points. When a request is really an alert (something that fires on its own
-rather than off your order), it says so and builds it on
+rather than when you run it), it says so and builds it on
 [Notifications](/docs/alerts-notifications) instead, without restarting the
 conversation.
 
 ## The plan, on the price
 
-Under the canvas the same workflow is drawn a second time, on a chart. Left of the
-middle is what the market did in the last hours, right of it is what your plan
-does from the fill on: where it takes profit, where it stops out, what it buys on
-the way down. Drag a level there and the number on the canvas follows, and the
-other way round.
+Next to the canvas the same workflow is drawn a second time, on a chart. Left of
+the middle is what the market did in the last hours, right of it is what your plan
+does once you run it: where it buys, where it takes profit, where it stops out,
+what it adds on the way down. Drag a level there and the number on the canvas
+follows, and the other way round.
 
 It also reads the plan back to you in money: what you make if every take profit
 fills, what you lose if the stop is hit, and how much you risk for each dollar you
-could make, before fees. If nothing would close the trade when the price goes
-against you, it says exactly that, with a button that adds the missing stop loss.
+could make, before fees. If nothing opens the trade before its exits, it says so,
+with a button that adds the market order. And if nothing would close the trade when
+the price goes against you, it offers the missing stop loss the same way.
 
 A plan without a price in it has nothing to put on a chart, so it is drawn in time
 instead: what happens after fifteen minutes, and what happens then.
@@ -72,26 +74,33 @@ instead: what happens after fifteen minutes, and what happens then.
 
 ### Trigger
 
-**Order Input.** Every workflow starts here. It represents the order that
-kicks the chain off, the one you submit from the ticket. Steps downstream
-inherit its side, size, and fill price.
+**Order Input.** Every workflow starts here. It carries what you set in the
+ticket (side, size and pair) to the steps after it. It does not place an order
+itself, so the first step after it is usually the market order that opens the
+trade.
 
 ### Orders
 
 **Market Order.** Fires immediately. Side can inherit from the trigger, invert
 it (which is how an exit is expressed), or be pinned to buy or sell. Size is
-either a percentage of the input order or a fixed amount.
+either a percentage of the ticket's amount or a fixed amount of the coin.
 
 **Limit Order.** Same side and size options, plus a price mode: a fixed price,
 a percentage offset from current price, or an absolute offset from current
-price. Offsets are what make a workflow reusable across price levels.
+price. Offsets are what make a workflow reusable across price levels. If you
+typed the amount in dollars, it becomes coins at the limit price.
 
-**Take Profit.** Arms against the entry fill. Trigger on a percentage gain or
-an absolute price level, close all or part of the position with the **Close %**
-slider, and execute as market or limit.
+**Take Profit.** Goes to the exchange right after the market order before it.
+Trigger on a percentage gain or an absolute price level, close all or part of
+what that order sent with the **Close %** slider, and execute as market or limit.
+On a short, the gain is below the entry.
 
 **Stop Loss.** The mirror image: trigger on a percentage loss or a price level,
 close all or part, market or limit.
+
+Both need a market order before them. A limit order is not enough, because it
+may not have filled when the exits go out. A plan without one can't be saved,
+and the ticket won't run it.
 
 Take Profit and Stop Loss use exchange-native trigger orders where the venue
 provides them, so the order rests at the exchange and survives Pairlens being
@@ -124,22 +133,36 @@ built-ins.
 
 ## A worked example: entry with a bracket
 
-1. **Order Input**, the entry you submit from the ticket.
-2. **Take Profit**, trigger at +4%, close 100%, market.
+1. **Order Input**, the side and size from the ticket.
+2. **Market Order**, same side, 100%. This is the entry.
 3. **Stop Loss**, trigger at -2%, close 100%, market.
+4. **Take Profit**, trigger at +4%, close 100%, market.
 
-Wire both exits off the trigger. Save. Now select this workflow in the ticket's
-**Workflow** tab, set your size, and hold to run. You get the entry and both
-exits from one action, at a 2:1 reward-to-risk ratio you can read off the
-canvas.
+Wire the market order off the trigger, and both exits off the market order. Save.
+Now select this workflow in the ticket's **Workflow** tab, set your size, and hold
+to run. You get the entry and both exits from one action, at a 2:1 reward-to-risk
+ratio you can read off the canvas.
+
+One thing to know on a spot account. Some exchanges set your coins aside for the
+first exit and refuse the second, so wire the stop loss first. The run tells you
+when a step was refused. If the exchange takes its fee out of the coins you
+bought, the exits sell what is left, so 100% works.
 
 ## A worked example: scaling out
 
 1. **Order Input**
-2. **Parallel Split** into three branches
-3. Branch one: **Take Profit** at +2%, close 50%
-4. Branch two: **Take Profit** at +5%, close 30%
-5. Branch three: **Stop Loss** at -3%, close 100%
+2. **Market Order**, same side, 100%
+3. **Parallel Split** into three branches
+4. Branch one: **Stop Loss** at -3%, close 100%
+5. Branch two: **Take Profit** at +2%, close 50%
+6. Branch three: **Take Profit** at +5%, close 50%
+
+## On futures
+
+Every exit goes out as reduce-only, so the one left over after the other closed
+your position can't open a new one. The entry uses the leverage in the ticket,
+and with the ticket's **reduce-only** switch on, no order in the plan can add to
+your position.
 
 ## Validating and running
 

@@ -230,7 +230,7 @@
       "eyebrow": "Workflowy",
       "intro": {
         "title": "Zautomatyzuj rutynę",
-        "description": "Workflow jest przypięty do zlecenia. Gdy tylko zlecenie się zrealizuje, take profity, stopy i kontrole czasowe ruszają same."
+        "description": "Połącz wejście, wyjścia i sprawdzenia czasowe w jeden plan, a potem uruchom go z panelu transakcyjnego w dowolnej wielkości."
       },
       "runs": {
         "title": "Każde uruchomienie, na zapisie",
@@ -1295,7 +1295,7 @@
     "starterTitle": "Opisz to, a powstanie",
     "starterBodyIndicators": "Powiedz, co chcesz zobaczyć na wykresie. Asystent napisze Pythona, zweryfikuje go i uruchomi podgląd, żebyś mógł to ocenić.",
     "starterBodyBots": "Powiedz, co ma robić bot. Asystent napisze strategię, zrobi backtest i uruchomi ją na demo. O prawdziwych pieniądzach decydujesz ty.",
-    "starterBodyWorkflows": "Powiedz, co ma się stać po realizacji zlecenia. Asystent rozrysuje kroki, a ty je zapisujesz.",
+    "starterBodyWorkflows": "Powiedz, jak chcesz wejść w transakcję i z niej wyjść. Asystent rozrysuje kroki, a ty je zapisujesz.",
     "starterBodyNotifications": "Powiedz, o czym chcesz wiedzieć. Asystent zbuduje alert, dobierze rozsądny odstęp i go uzbroi.",
     "starterIdeaIndicator1": "Wstęga trendu ważona wolumenem",
     "starterIdeaIndicator2": "Wykrywacz dywergencji",
@@ -4016,7 +4016,8 @@
       "margin": "Depozyt",
       "liquidationAway": "{{price}}, {{percent}}% stąd",
       "amountBack": "{{amount}} z powrotem",
-      "thatIsMaxLoss": "To maksymalna strata"
+      "thatIsMaxLoss": "To maksymalna strata",
+      "workflowNoEntry": "Ten plan zamyka transakcję, ale nigdy jej nie otwiera. Dodaj zlecenie rynkowe przed wyjściami."
     },
     "status": {
       "connecting": "Łączenie…",
@@ -5618,9 +5619,9 @@
     },
     "emptyState": {
       "title": "Każde zlecenie może mieć własny plan",
-      "description": "Workflow jest podpięty pod zlecenie złożone z panelu transakcyjnego. Gdy tylko się zrealizuje, kroki pod nim uruchamiają się same (bracket, drabinki, etapowe wyjścia, sprawdzenia czasowe), więc plan jest już gotowy, zamiast być czymś, o czym trzeba pamiętać później.",
+      "description": "Workflow uruchamiasz z panelu transakcyjnego. Pierwsze zlecenie otwiera pozycję, a kolejne kroki uruchamiają się same (bracket, drabinki, etapowe wyjścia, sprawdzenia czasowe), więc plan jest już gotowy, zamiast być czymś, o czym trzeba pamiętać później.",
       "blankLabel": "Zacznij od pustego płótna",
-      "footnote": "Szablony otwierają się jako szkic: edytuj dowolny krok, a potem kliknij Zatwierdź, aby zapisać. Podepnij zapisany workflow pod zlecenie z panelu transakcyjnego, aby go uruchomić.",
+      "footnote": "Szablony otwierają się jako szkic: edytuj dowolny krok, a potem kliknij Zatwierdź, aby zapisać. Wybierz zapisany workflow w panelu transakcyjnym, aby go uruchomić.",
       "untitledWorkflow": "Workflow bez nazwy",
       "shelf": "Zacznij od planu"
     },
@@ -5691,7 +5692,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket przy realizacji",
-        "description": "Ten, którego chce każda pozycja: wyjście powyżej i wyjście poniżej, oba czekające już w momencie realizacji zlecenia."
+        "description": "Ten, którego chce każda pozycja: zlecenie rynkowe na wejście, a potem jedno wyjście powyżej i jedno poniżej."
       },
       "scale-out": {
         "title": "Wychodź w trzech transzach",
@@ -5699,7 +5700,7 @@
       },
       "ladder-entry": {
         "title": "Rozłóż wejście na etapy",
-        "description": "Zostaw połowę wielkości zlecenia 1% poniżej ceny wejścia, a drugą połowę 2,5% poniżej, żeby spadek dokładał pozycję, zamiast szkodzić."
+        "description": "Zostaw połowę wielkości zlecenia 1% poniżej bieżącej ceny, a drugą połowę 2,5% poniżej, żeby spadek dokładał pozycję, zamiast szkodzić."
       },
       "cut-if-stalls": {
         "title": "Zamknij, jeśli utknie",
@@ -5737,7 +5738,7 @@
       "workflows": "Workflowy",
       "runs": "Uruchomienia",
       "deleteTitle": "Usunąć {{name}}?",
-      "noRuns": "Nic się jeszcze nie uruchomiło. Dołącz workflow do zlecenia w panelu handlu, a tutaj zobaczysz, co zrobił."
+      "noRuns": "Nic się jeszcze nie uruchomiło. Uruchom workflow w panelu handlu, a tutaj zobaczysz, co zrobił."
     },
     "runs": {
       "completed": "Zakończony",

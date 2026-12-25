@@ -230,7 +230,7 @@
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automate the routine",
-        "description": "A workflow hangs off an order. The moment the order fills, your take profits, stops and timed checks go out by themselves."
+        "description": "Put an entry, its exits and timed checks into one plan, then run it from the trade panel at any size."
       },
       "runs": {
         "title": "Every run, on the record",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Describe it, and it gets built",
     "starterBodyIndicators": "Say what you want to see on the chart. The assistant writes the Python, validates it, and runs the preview so you can judge it.",
     "starterBodyBots": "Say what the bot should do. The assistant writes the strategy, backtests it, and starts it on paper. Real money stays your call.",
-    "starterBodyWorkflows": "Say what should happen after your order fills. The assistant draws the steps on the canvas, and you commit them.",
+    "starterBodyWorkflows": "Say how you want to get in and out of a trade. The assistant draws the steps on the canvas, and you commit them.",
     "starterBodyNotifications": "Say what you want to be told about. The assistant builds the alert, picks a sensible cooldown, and arms it.",
     "starterIdeaIndicator1": "Volume-weighted trend ribbon",
     "starterIdeaIndicator2": "Divergence spotter",
@@ -3946,7 +3946,8 @@
       "margin": "Margin",
       "liquidationAway": "{{price}}, {{percent}}% away",
       "amountBack": "{{amount}} back",
-      "thatIsMaxLoss": "That is the max loss"
+      "thatIsMaxLoss": "That is the max loss",
+      "workflowNoEntry": "This plan closes a trade but never opens one. Add a market order before its exits."
     },
     "status": {
       "connecting": "Connecting…",
@@ -5511,9 +5512,9 @@
     },
     "emptyState": {
       "title": "Every order can bring its own plan",
-      "description": "A workflow hangs off an order you place from the trade panel. The moment it fills, the steps below it run (brackets, ladders, staged exits, timed checks), so the plan is already in place instead of something you remember to do later.",
+      "description": "A workflow runs from the trade panel. Its first order gets you in, and the steps after it run on their own (brackets, ladders, staged exits, timed checks), so the plan is already in place instead of something you remember to do later.",
       "blankLabel": "Start from a blank canvas",
-      "footnote": "Templates open as a draft: edit any step, then Commit to save it. Attach a saved workflow to an order from the trade panel to run it.",
+      "footnote": "Templates open as a draft: edit any step, then Commit to save it. Pick a saved workflow in the trade panel to run it.",
       "untitledWorkflow": "Untitled workflow",
       "shelf": "Start from a plan"
     },
@@ -5584,7 +5585,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket the fill",
-        "description": "The one every position wants: an exit above and an exit below, both resting the moment the order fills."
+        "description": "The one every position wants: a market order to get in, then an exit above it and an exit below it."
       },
       "scale-out": {
         "title": "Scale out in three",
@@ -5592,7 +5593,7 @@
       },
       "ladder-entry": {
         "title": "Ladder the entry",
-        "description": "Rest half the size 1% under the fill and half 2.5% under it, so a dip adds instead of hurting."
+        "description": "Rest half the size 1% under the current price and half 2.5% under it, so a dip adds instead of hurting."
       },
       "cut-if-stalls": {
         "title": "Cut it if it stalls",
@@ -5630,7 +5631,7 @@
       "workflows": "Workflows",
       "runs": "Runs",
       "deleteTitle": "Delete {{name}}?",
-      "noRuns": "Nothing has run yet. Attach a workflow to an order in the trade panel, and what it did shows here."
+      "noRuns": "Nothing has run yet. Run a workflow from the trade panel, and what it did shows here."
     },
     "runs": {
       "completed": "Completed",

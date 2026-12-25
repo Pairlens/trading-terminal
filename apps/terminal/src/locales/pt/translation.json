@@ -230,7 +230,7 @@
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automatize a rotina",
-        "description": "Um workflow fica preso a uma ordem. Assim que ela é executada, seus take profits, stops e checagens com hora marcada saem sozinhos."
+        "description": "Reúna uma entrada, as saídas e verificações programadas em um só plano e execute-o pelo painel de negociação com qualquer tamanho."
       },
       "runs": {
         "title": "Cada execução, registrada",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Descreva, e ele é construído",
     "starterBodyIndicators": "Diga o que você quer ver no gráfico. O assistente escreve o Python, valida e roda a prévia para você julgar.",
     "starterBodyBots": "Diga o que o bot deve fazer. O assistente escreve a estratégia, faz o backtest e começa no simulado. Sobre dinheiro de verdade, quem decide é você.",
-    "starterBodyWorkflows": "Diga o que deve acontecer depois que sua ordem for executada. O assistente desenha os passos na tela e você salva.",
+    "starterBodyWorkflows": "Diga como você quer entrar e sair de uma operação. O assistente desenha os passos na tela e você salva.",
     "starterBodyNotifications": "Diga sobre o que quer ser avisado. O assistente cria o alerta, escolhe um intervalo sensato e o arma.",
     "starterIdeaIndicator1": "Fita de tendência ponderada por volume",
     "starterIdeaIndicator2": "Detector de divergências",
@@ -3946,7 +3946,8 @@
       "margin": "Margem",
       "liquidationAway": "{{price}}, a {{percent}}% de distância",
       "amountBack": "{{amount}} de volta",
-      "thatIsMaxLoss": "É a perda máxima"
+      "thatIsMaxLoss": "É a perda máxima",
+      "workflowNoEntry": "Este plano fecha uma operação, mas nunca abre uma. Adicione uma ordem a mercado antes das saídas."
     },
     "status": {
       "connecting": "Conectando…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Cada ordem pode ter seu próprio plano",
-      "description": "Um workflow fica atrelado a uma ordem que você coloca pelo painel de negociação. Assim que ela é executada, as etapas abaixo dela rodam sozinhas (brackets, escadas, saídas em estágios, verificações programadas), então o plano já está pronto, em vez de ser algo que você precisa lembrar de fazer depois.",
+      "description": "Um workflow é executado pelo painel de negociação. A primeira ordem dele abre a operação, e as etapas seguintes rodam sozinhas (brackets, escadas, saídas em estágios, verificações programadas), então o plano já está pronto, em vez de ser algo que você precisa lembrar de fazer depois.",
       "blankLabel": "Começar com uma tela em branco",
-      "footnote": "Os modelos abrem como rascunho: edite qualquer etapa e depois clique em Confirmar para salvar. Vincule um workflow salvo a uma ordem pelo painel de negociação para executá-lo.",
+      "footnote": "Os modelos abrem como rascunho: edite qualquer etapa e depois clique em Confirmar para salvar. Escolha um workflow salvo no painel de negociação para executá-lo.",
       "untitledWorkflow": "Workflow sem título",
       "shelf": "Começar com um plano"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket na execução",
-        "description": "Aquele que toda posição quer: uma saída acima e uma abaixo, ambas já pendentes no momento em que a ordem é executada."
+        "description": "Aquele que toda posição quer: uma ordem a mercado para entrar, depois uma saída acima e outra abaixo."
       },
       "scale-out": {
         "title": "Saia em três etapas",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Escalone a entrada",
-        "description": "Deixe metade da quantidade pendente 1% abaixo do preço de entrada e a outra metade 2,5% abaixo, para que uma queda adicione posição em vez de prejudicar."
+        "description": "Deixe metade da quantidade pendente 1% abaixo do preço atual e a outra metade 2,5% abaixo, para que uma queda adicione posição em vez de prejudicar."
       },
       "cut-if-stalls": {
         "title": "Feche se estagnar",
@@ -5625,7 +5626,7 @@
       "workflows": "Workflows",
       "runs": "Execuções",
       "deleteTitle": "Excluir {{name}}?",
-      "noRuns": "Nada rodou ainda. Vincule um workflow a uma ordem no painel de trading, e o que ele fez aparece aqui."
+      "noRuns": "Nada rodou ainda. Execute um workflow pelo painel de trading, e o que ele fez aparece aqui."
     },
     "runs": {
       "completed": "Concluída",

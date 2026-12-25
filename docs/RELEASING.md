@@ -280,6 +280,12 @@ names.
   missing or has expired".** Apple published a new developer agreement. The
   account holder accepts it at developer.apple.com/account, then re-run the
   failed jobs. Nothing else needs to change.
+- **The macOS builds end as cancelled after 15 minutes in the queue** ("The job
+  was not acquired by Runner of type hosted"). GitHub has no Apple Silicon
+  machine free. Re-run the failed jobs once. If that waits too, cancel the run,
+  then Actions, Release, Run workflow on main, with the tag and
+  `macos-26-intel`. It builds all the installers again into the same draft, on
+  machines from another pool, and keeps the notes you edited.
 - **Auto Release cut a tag but no installers built.** The build runs as a
   called workflow inside the same Auto Release run, not as a separate Release
   run. Look for the `release / build` jobs there.

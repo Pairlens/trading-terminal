@@ -11,7 +11,7 @@ import type { WorkflowDSL, WorkflowEdgeDSL, WorkflowStepDSL } from './types'
 export type ValidationError = {
   stepId?: string
   /** What kind of problem it is, for a UI that says it in its own words. */
-  code?: 'cycle' | 'unreachable' | 'settings' | 'unknown-step'
+  code?: 'cycle' | 'unreachable' | 'settings' | 'unknown-step' | 'no-entry'
   message: string
 }
 
@@ -118,7 +118,51 @@ export function validateWorkflow(workflow: WorkflowDSL): ValidationResult {
   const handleErrors = validateHandleConnections(workflow.steps, workflow.edges)
   errors.push(...handleErrors)
 
+  // 10. Exits need something to close
+  for (const step of findExitsWithoutEntry(workflow)) {
+    errors.push({
+      stepId: step.id,
+      code: 'no-entry',
+      message: `"${getStepType(step.type)?.label ?? step.type}" has nothing to close. Add a market order before it`,
+    })
+  }
+
   return { valid: errors.length === 0, errors }
+}
+
+// ── Entry before exit ────────────────────────────────────────────────
+
+function isExit(step: WorkflowStepDSL): boolean {
+  const category = getStepType(step.type)?.category
+  return (
+    category === 'exit' ||
+    (category === 'order' && step.data.side === 'opposite')
+  )
+}
+
+/** A contributed step counts: what it does is its own, and it may open. */
+function isEntry(step: WorkflowStepDSL): boolean {
+  const def = getStepType(step.type)
+  if (def?.category === 'custom') return true
+  return def?.category === 'order' && !def.rests && !isExit(step)
+}
+
+/**
+ * Exits with nothing bought in front of them. The trigger places no order: it
+ * only carries what the ticket says. So these would sell what the user already
+ * had, or open a position the other way.
+ */
+export function findExitsWithoutEntry(
+  workflow: Pick<WorkflowDSL, 'steps' | 'edges'>,
+): Array<WorkflowStepDSL> {
+  const covered = new Set<string>()
+  for (const step of workflow.steps) {
+    if (!isEntry(step)) continue
+    for (const id of findReachable(step.id, workflow.edges)) {
+      if (id !== step.id) covered.add(id)
+    }
+  }
+  return workflow.steps.filter((step) => isExit(step) && !covered.has(step.id))
 }
 
 // ── Cycle Detection (Kahn's algorithm) ───────────────────────────────

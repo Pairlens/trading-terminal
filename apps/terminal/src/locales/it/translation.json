@@ -230,7 +230,7 @@
       "eyebrow": "Workflow",
       "intro": {
         "title": "Automatizza la routine",
-        "description": "Un workflow è legato a un ordine. Appena l’ordine viene eseguito, take profit, stop e controlli a tempo partono da soli."
+        "description": "Riunisci un ingresso, le sue uscite e i controlli a tempo in un unico piano, poi avvialo dal pannello di trading con qualsiasi importo."
       },
       "runs": {
         "title": "Ogni esecuzione, tracciata",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Descrivilo, e viene costruito",
     "starterBodyIndicators": "Dimmi cosa vuoi vedere sul grafico. L’assistente scrive il Python, lo valida ed esegue l’anteprima così puoi giudicarlo.",
     "starterBodyBots": "Di’ cosa deve fare il bot. L’assistente scrive la strategia, fa il backtest e la avvia in paper. Sui soldi veri decidi tu.",
-    "starterBodyWorkflows": "Di’ cosa deve succedere quando il tuo ordine viene eseguito. L’assistente disegna i passaggi e tu li salvi.",
+    "starterBodyWorkflows": "Di’ come vuoi entrare in un’operazione e come uscirne. L’assistente disegna i passaggi e tu li salvi.",
     "starterBodyNotifications": "Di' di cosa vuoi essere avvisato. L’assistente crea l’avviso, sceglie una pausa sensata e lo attiva.",
     "starterIdeaIndicator1": "Nastro di trend pesato per volume",
     "starterIdeaIndicator2": "Rilevatore di divergenze",
@@ -3946,7 +3946,8 @@
       "margin": "Margine",
       "liquidationAway": "{{price}}, a {{percent}}% di distanza",
       "amountBack": "Recuperi {{amount}}",
-      "thatIsMaxLoss": "È la perdita massima"
+      "thatIsMaxLoss": "È la perdita massima",
+      "workflowNoEntry": "Questo piano chiude un’operazione ma non la apre mai. Aggiungi un ordine di mercato prima delle sue uscite."
     },
     "status": {
       "connecting": "Connessione…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Ogni ordine può avere il suo piano",
-      "description": "Un workflow si aggancia a un ordine che piazzi dal pannello di trading. Non appena viene eseguito, i passaggi sottostanti partono da soli (bracket, scalette, uscite scaglionate, controlli a tempo), così il piano è già pronto invece di essere qualcosa che devi ricordarti di fare dopo.",
+      "description": "Un workflow si avvia dal pannello di trading. Il suo primo ordine apre l’operazione e i passaggi successivi partono da soli (bracket, scalette, uscite scaglionate, controlli a tempo), così il piano è già pronto invece di essere qualcosa che devi ricordarti di fare dopo.",
       "blankLabel": "Parti da una canvas vuota",
-      "footnote": "I modelli si aprono come bozza: modifica un passaggio, poi premi Applica per salvarlo. Collega un workflow salvato a un ordine dal pannello di trading per eseguirlo.",
+      "footnote": "I modelli si aprono come bozza: modifica un passaggio, poi premi Applica per salvarlo. Scegli un workflow salvato nel pannello di trading per eseguirlo.",
       "untitledWorkflow": "Workflow senza titolo",
       "shelf": "Parti da un piano"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket sull’esecuzione",
-        "description": "Quello che ogni posizione desidera: un’uscita sopra e una sotto, entrambe già in attesa nel momento in cui l’ordine viene eseguito."
+        "description": "Quello che ogni posizione desidera: un ordine di mercato per entrare, poi un’uscita sopra e una sotto."
       },
       "scale-out": {
         "title": "Esci in tre tranche",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Scagliona l’ingresso",
-        "description": "Lascia in attesa metà della quantità all’1% sotto il prezzo di ingresso e l’altra metà al 2,5% sotto, così un ribasso aggiunge posizione invece di danneggiarla."
+        "description": "Lascia in attesa metà della quantità all’1% sotto il prezzo attuale e l’altra metà al 2,5% sotto, così un ribasso aggiunge posizione invece di danneggiarla."
       },
       "cut-if-stalls": {
         "title": "Chiudila se si blocca",
@@ -5625,7 +5626,7 @@
       "workflows": "Workflow",
       "runs": "Esecuzioni",
       "deleteTitle": "Eliminare {{name}}?",
-      "noRuns": "Non è ancora partito nulla. Collega un workflow a un ordine nel pannello di trading, e qui vedi cosa ha fatto."
+      "noRuns": "Non è ancora partito nulla. Avvia un workflow dal pannello di trading, e qui vedi cosa ha fatto."
     },
     "runs": {
       "completed": "Completato",

@@ -230,7 +230,7 @@
       "eyebrow": "Workflows",
       "intro": {
         "title": "Automatisez la routine",
-        "description": "Un workflow est attaché à un ordre. Dès que l’ordre est exécuté, vos take profits, stops et vérifications à heure fixe partent tout seuls."
+        "description": "Réunissez une entrée, ses sorties et des vérifications programmées dans un seul plan, puis lancez-le depuis le panneau de trading, quelle que soit la taille."
       },
       "runs": {
         "title": "Chaque exécution, tracée",
@@ -1281,7 +1281,7 @@
     "starterTitle": "Décrivez-le, et il est construit",
     "starterBodyIndicators": "Dites ce que vous voulez voir sur le graphique. L’assistant écrit le Python, le valide et lance l’aperçu pour que vous puissiez juger.",
     "starterBodyBots": "Dites ce que le bot doit faire. L’assistant écrit la stratégie, la teste sur le passé et la lance en simulation. L’argent réel, c’est vous qui décidez.",
-    "starterBodyWorkflows": "Dites ce qui doit se passer une fois votre ordre exécuté. L’assistant dessine les étapes sur le canevas, et vous les enregistrez.",
+    "starterBodyWorkflows": "Dites comment vous voulez entrer dans un trade et en sortir. L’assistant dessine les étapes sur le canevas, et vous les enregistrez.",
     "starterBodyNotifications": "Dis ce dont tu veux être averti. L’assistant crée l’alerte, choisit un délai de répétition sensé et l’arme.",
     "starterIdeaIndicator1": "Ruban de tendance pondéré par le volume",
     "starterIdeaIndicator2": "Détecteur de divergences",
@@ -3946,7 +3946,8 @@
       "margin": "Marge",
       "liquidationAway": "{{price}}, à {{percent}} %",
       "amountBack": "{{amount}} récupérés",
-      "thatIsMaxLoss": "C’est la perte maximale"
+      "thatIsMaxLoss": "C’est la perte maximale",
+      "workflowNoEntry": "Ce plan ferme une position sans jamais l’ouvrir. Ajoutez un ordre au marché avant ses sorties."
     },
     "status": {
       "connecting": "Connexion…",
@@ -5506,9 +5507,9 @@
     },
     "emptyState": {
       "title": "Chaque ordre peut avoir son propre plan",
-      "description": "Un workflow se rattache à un ordre que vous placez depuis le panneau de trading. Dès son exécution, les étapes qui en dépendent se déclenchent d’elles-mêmes (brackets, échelles, sorties échelonnées, vérifications programmées), le plan est donc déjà en place, plutôt qu’une chose à faire vous-même plus tard.",
+      "description": "Un workflow se lance depuis le panneau de trading. Son premier ordre ouvre la position, puis les étapes suivantes se déclenchent d’elles-mêmes (brackets, échelles, sorties échelonnées, vérifications programmées), le plan est donc déjà en place, plutôt qu’une chose à faire vous-même plus tard.",
       "blankLabel": "Partir d’un canevas vierge",
-      "footnote": "Les modèles s’ouvrent en brouillon : modifiez une étape, puis cliquez sur Valider pour enregistrer. Associez un workflow enregistré à un ordre depuis le panneau de trading pour l’exécuter.",
+      "footnote": "Les modèles s’ouvrent en brouillon : modifiez une étape, puis cliquez sur Valider pour enregistrer. Choisissez un workflow enregistré dans le panneau de trading pour l’exécuter.",
       "untitledWorkflow": "Workflow sans titre",
       "shelf": "Partir d’un plan"
     },
@@ -5579,7 +5580,7 @@
     "templates": {
       "bracket": {
         "title": "Bracket autour de l’exécution",
-        "description": "Ce que veut toute position : une sortie au-dessus et une en dessous, toutes deux en attente dès que l’ordre est exécuté."
+        "description": "Ce que veut toute position : un ordre au marché pour entrer, puis une sortie au-dessus et une en dessous."
       },
       "scale-out": {
         "title": "Sortir en trois paliers",
@@ -5587,7 +5588,7 @@
       },
       "ladder-entry": {
         "title": "Échelonner l’entrée",
-        "description": "Placez la moitié de la taille 1 % sous l’exécution et l’autre moitié 2,5 % plus bas, pour qu’un repli renforce la position au lieu de faire mal."
+        "description": "Placez la moitié de la taille 1 % sous le prix actuel et l’autre moitié 2,5 % plus bas, pour qu’un repli renforce la position au lieu de faire mal."
       },
       "cut-if-stalls": {
         "title": "Coupez si ça stagne",
@@ -5625,7 +5626,7 @@
       "workflows": "Workflows",
       "runs": "Exécutions",
       "deleteTitle": "Supprimer {{name}} ?",
-      "noRuns": "Rien n’a encore tourné. Attachez un workflow à un ordre dans le panneau de trading, et ce qu’il a fait s’affiche ici."
+      "noRuns": "Rien n’a encore tourné. Lancez un workflow depuis le panneau de trading, et ce qu’il a fait s’affiche ici."
     },
     "runs": {
       "completed": "Terminé",
