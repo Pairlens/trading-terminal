@@ -9,10 +9,11 @@
  *   a cross-origin GET with `access-control-allow-origin: *` (measured
  *   2026-08-15), so the hosted terminal and the phone reach it directly. No
  *   `requiresDesktop`, no dev proxy.
- * - **Paper is a real second environment.** `urls.test` points the whole fapi
- *   tree at `testnet.binancefuture.com` and the socket at
- *   `fstream.binancefuture.com`, so a paper credential signs against a genuine
- *   matching engine rather than being simulated.
+ * - **Paper is a real second environment.** Binance moved its futures testnet
+ *   to `demo-fapi.binance.com`, so a paper credential signs against a genuine
+ *   matching engine rather than being simulated. ccxt reaches it as demo
+ *   trading and refuses every signed call in its sandbox mode, which still
+ *   names the old host: `withBinanceDemo` makes the one mean the other.
  * - **Not available to US persons.** `binance.us` lists no derivatives at all,
  *   so unlike the spot connector there is no regional host to route to — the
  *   honest answer is a typed refusal, which is also what raises the terminal's
@@ -105,6 +106,18 @@ export const binanceFuturesMarketConnectorManifest: PluginManifest =
       'https://public.bnbstatic.com/image/cms/blog/20240531/6422bedf-f72e-44e8-be9e-bf77d329bdbd.png',
   })
 
+type BinanceDemo = new (config: Record<string, unknown>) => {
+  enableDemoTrading: (enable: boolean) => void
+}
+
+function withBinanceDemo(Base: BinanceDemo): BinanceDemo {
+  return class BinanceFuturesDemo extends Base {
+    setSandboxMode(enable: boolean): void {
+      this.enableDemoTrading(enable)
+    }
+  }
+}
+
 export const binanceFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   exchangeId: 'binanceusdm',
   marketId: 'binance-futures',
@@ -119,7 +132,8 @@ export const binanceFuturesCcxtVenue: CcxtFuturesVenueConfig = {
     // Deep subpath, dynamically: the barrel would pull ~130 exchange classes
     // into the graph and a static import would put this one in the entry chunk.
     const module = await import('ccxt/js/src/pro/binanceusdm.js')
-    return (module.default ?? module) as unknown as CcxtExchangeCtor
+    const Base = (module.default ?? module) as unknown as BinanceDemo
+    return withBinanceDemo(Base) as unknown as CcxtExchangeCtor
   },
   options: {
     // 60000/25 = 2400, the USD-M rolling-minute weight budget. See the header.

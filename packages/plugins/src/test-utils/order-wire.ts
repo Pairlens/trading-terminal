@@ -42,6 +42,9 @@ export type VenueTap<TVenue> = {
   sent: Array<WireMessage>
 }
 
+/** What an order comes back with when it got as far as the network. */
+export const READ_NOT_SENT = 'order-wire: read, not sent'
+
 type AnyVenue = CcxtVenueConfig | CcxtFuturesVenueConfig
 
 /** Bitget and ByBit read an order by the kind of account it lands on. */
@@ -49,6 +52,9 @@ export type WireAccount = 'unified' | 'classic'
 
 /** The price every tapped venue quotes, for the orders that need one. */
 export const WIRE_PRICE = 60_000
+
+/** Coins in one futures contract. Not 1, so that a mix-up shows. */
+export const WIRE_CONTRACT = 0.001
 
 export const WIRE_CREDENTIALS = {
   apiKey: 'Qk81PzL0aaaaaaaaaaaaa77Xw',
@@ -96,10 +102,12 @@ export function tapVenue<TVenue extends AnyVenue>(
   {
     futures = false,
     account = 'unified',
+    margin = 'isolated',
     answer,
   }: {
     futures?: boolean
     account?: WireAccount
+    margin?: 'isolated' | 'cross'
     answer?: (message: WireMessage) => unknown
   } = {},
 ): VenueTap<TVenue> {
@@ -107,7 +115,7 @@ export function tapVenue<TVenue extends AnyVenue>(
   const reply = (message: WireMessage): unknown => {
     sent.push(message)
     if (answer) return answer(message)
-    throw new Error('order-wire: read, not sent')
+    throw new Error(READ_NOT_SENT)
   }
 
   const load = venue.loadExchangeClass as () => Promise<
@@ -121,6 +129,8 @@ export function tapVenue<TVenue extends AnyVenue>(
         // On the instance and not the prototype: some venue classes come
         // wrapped (Kraken's candle guard) and build a plain ccxt object.
         Object.assign(this, wireOverrides(this))
+        // Nobody to be polite to, and the waits add up to half a minute.
+        ;(this as { enableRateLimit?: boolean }).enableRateLimit = false
       }
     }
   }
@@ -153,6 +163,8 @@ export function tapVenue<TVenue extends AnyVenue>(
         // Bitget has no flag: this address only answers a unified account.
         if (pathname === '/api/v3/account/settings' && account === 'classic')
           throw new Error('order-wire: a classic account')
+        if (pathname === '/api/v2/position/getMarginMode')
+          return { data: { marginMode: margin.toUpperCase() } }
         return {}
       }
       return reply({
@@ -181,7 +193,11 @@ export function tapVenue<TVenue extends AnyVenue>(
   }
 }
 
-type WireOptions = { futures?: boolean; account?: WireAccount }
+type WireOptions = {
+  futures?: boolean
+  account?: WireAccount
+  margin?: 'isolated' | 'cross'
+}
 type Tapped = { sent: Array<WireMessage>; result: OrderResult }
 type Runtime = CcxtTradingRuntime | CcxtFuturesTradingRuntime
 
@@ -255,7 +271,8 @@ async function onWire(
   }
 }
 
-function wireMarket(venue: AnyVenue, futures: boolean) {
+/** The one market a tapped venue lists, as ccxt describes it. */
+export function wireMarket(venue: AnyVenue, futures: boolean) {
   const quote = QUOTES[venue.marketId] ?? 'USDT'
   const id = MARKET_IDS[venue.marketId] ?? `BTC${quote}`
   // Bitfinex counts significant digits and everyone else takes a step.
@@ -282,7 +299,7 @@ function wireMarket(venue: AnyVenue, futures: boolean) {
           settleId: quote,
           linear: true,
           inverse: false,
-          contractSize: 0.001,
+          contractSize: WIRE_CONTRACT,
         }
       : {}),
     precision,
