@@ -43,6 +43,17 @@ describe('dexpaprika toTicker — real API field mapping', () => {
     assertTickerConformant(t)
   })
 
+  it("prices the pool's second coin, and leaves out what is the first one's", () => {
+    // The WBTC / WETH pool on Arbitrum, read for ETH.
+    const t = toTicker(
+      { ...POOL_DETAIL, last_price: 31.3465, last_price_usd: 49_402 },
+      'quote',
+    )
+    expect(t.last).toBeCloseTo(1576, 0)
+    expect(t.volume24h).toBeCloseTo(104980146.17, 2)
+    expect([t.change24h, t.high24h, t.low24h]).toEqual([0, 0, 0])
+  })
+
   it('falls back gracefully when 24h/price_stats are missing', () => {
     const t = toTicker({ last_price_usd: 10 })
     expect(t.change24h).toBe(0)

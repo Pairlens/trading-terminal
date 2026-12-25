@@ -5,6 +5,7 @@ import { describe, expect, it } from 'bun:test'
 import {
   createdAtIso,
   dexLabel,
+  fetchPoolByAddress,
   numberOrNull,
   parsePoolStats,
 } from '../pool-stats-client'
@@ -162,5 +163,31 @@ describe('parsePoolStats — absences', () => {
     // Without an address there is no pool to be about.
     expect(parsePoolStats({ chainId: 'solana' }, 'solana')).toBeNull()
     expect(parsePoolStats({}, 'solana')).toBeNull()
+  })
+})
+
+describe('fetchPoolByAddress', () => {
+  it("tells the pool from the pair's own coin, whichever side it is on", async () => {
+    const realFetch = globalThis.fetch
+    globalThis.fetch = (() =>
+      Promise.resolve(
+        Response.json({ pair: UNISWAP_V3_WETH_USDC }),
+      )) as unknown as typeof fetch
+    try {
+      const { pairAddress, baseToken, quoteToken } = UNISWAP_V3_WETH_USDC
+      const read = (coin: string | undefined) =>
+        fetchPoolByAddress('ethereum', pairAddress!, `${coin}-USDC`)
+
+      const weth = await read(baseToken!.address)
+      expect([weth?.baseSymbol, weth?.baseReserve]).toEqual(['WETH', 1580.575])
+
+      const usdc = await read(quoteToken!.address)
+      expect([usdc?.quoteSymbol, usdc?.quoteReserve]).toEqual([
+        'WETH',
+        1580.575,
+      ])
+    } finally {
+      globalThis.fetch = realFetch
+    }
   })
 })

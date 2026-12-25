@@ -79,12 +79,14 @@ export async function fetchOhlcv(
   if (!pool) return []
 
   const start = historyStart(Math.floor(Date.now() / 1000), barS, limit)
+  // The bars are the first coin's unless they are asked for the other way.
+  const inversed = pool.leg === 'quote' ? '&inversed=true' : ''
   // A day never holds more, and the venue refuses a limit over 1000 outright.
   const count = Math.min(limit * group, 24)
 
   try {
     const res = await fetch(
-      `${API_BASE}/networks/${network}/pools/${pool.id}/ohlcv?start=${start}&interval=${interval}&limit=${count}`,
+      `${API_BASE}/networks/${network}/pools/${pool.id}/ohlcv?start=${start}&interval=${interval}&limit=${count}${inversed}`,
     )
     // A throttle is not an empty chart: it has to propagate so the terminal
     // retries instead of recording the pair as one this venue does not carry.

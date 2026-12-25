@@ -11,8 +11,11 @@
  * would be right for a constant-product pool and wrong for every
  * concentrated-liquidity one, which is most of the volume.
  */
-import { notePool, resolvePool } from './pool-resolver'
+import { legOf, turnPoolStats } from '@pairlens/market-engine/pool-leg'
+import { notePool, pairCoin, resolvePool } from './pool-resolver'
+import { numberOrNull, poolLegs, splitPoolName } from './raw-pool'
 import { geckoFetch as fetch } from './rate-limiter'
+import type { RawPoolRelationships } from './raw-pool'
 import type { RequestPriority } from './rate-limiter'
 import type { PoolStats } from '@pairlens/shared/instrument-types'
 
@@ -37,34 +40,9 @@ export type RawGeckoPool = {
       { buys?: number; sells?: number; buyers?: number; sellers?: number }
     >
   }
-  relationships?: {
+  relationships?: RawPoolRelationships & {
     dex?: { data?: { id?: string } }
   }
-}
-
-/** Parse a numeric string the API may send as null, '', or 'NaN'. */
-export function numberOrNull(value: unknown): number | null {
-  if (typeof value === 'number') return Number.isFinite(value) ? value : null
-  if (typeof value !== 'string' || value.trim() === '') return null
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : null
-}
-
-/**
- * Split a pool label into its two legs.
- *
- * GeckoTerminal names pools `BASE / QUOTE` and EVM venues append the fee tier
- * (`BRETT / WETH 1%`), so the quote leg is the first word after the slash.
- */
-export function splitPoolName(name: string): {
-  base: string | null
-  quote: string | null
-} {
-  const parts = name.split(' / ')
-  if (parts.length < 2) return { base: null, quote: null }
-  const base = parts[0]?.trim() || null
-  const quote = parts[1]?.trim().split(/\s+/)[0] || null
-  return { base, quote }
 }
 
 /**
@@ -166,9 +144,17 @@ export async function fetchPoolStats(
   const json = (await res.json()) as { data?: RawGeckoPool }
   if (!json.data) return null
   const stats = parsePoolStats(json.data, network)
+  if (!stats) return null
+  // Told from the pair's own coin. A pool that holds neither side of it was
+  // pinned by somebody who knows better, and stays the way it came.
+  const leg =
+    legOf(
+      pairCoin(pair, network),
+      poolLegs(stats.name, network, json.data.relationships),
+    ) ?? 'base'
   // A pinned read proves the pool exists, which is the one thing the resolver
   // would have spent a request learning. Handing it back means the pair's
   // candles follow the pool the board selected instead of resolving their own.
-  if (stats && poolAddress) notePool(pair, network, stats)
-  return stats
+  if (poolAddress) notePool(pair, network, { ...stats, leg })
+  return leg === 'quote' ? turnPoolStats(stats) : stats
 }

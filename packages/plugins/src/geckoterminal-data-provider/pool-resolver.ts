@@ -1,11 +1,17 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-import {
-  isTokenAddress,
-  lookupToken,
-} from '@pairlens/market-engine/token-directory'
+import { lookupToken } from '@pairlens/market-engine/token-directory'
 import { isProviderThrottledError } from '@pairlens/market-engine/errors'
+import {
+  bestPool,
+  coinOfPair,
+  legOf,
+  sameSymbol,
+} from '@pairlens/market-engine/pool-leg'
 import { geckoFetch as fetch } from './rate-limiter'
+import { numberOrNull, poolLegs } from './raw-pool'
+import type { PoolLeg, PoolToken } from '@pairlens/market-engine/pool-leg'
+import type { RawPoolRelationships } from './raw-pool'
 
 const API_BASE = 'https://api.geckoterminal.com/api/v2'
 
@@ -15,6 +21,8 @@ type PoolInfo = {
   network: string
   dexName: string
   volume24h: number
+  /** Which of the pool's two coins the pair's price is. */
+  leg: PoolLeg
 }
 
 /**
@@ -79,53 +87,73 @@ type RawPool = {
     address: string
     name: string
     volume_usd: { h24: string }
+    reserve_in_usd?: string | null
   }
-  relationships?: {
+  relationships?: RawPoolRelationships & {
     dex?: { data?: { id?: string } }
   }
 }
 
-function toPoolInfo(raw: RawPool, network: string): PoolInfo {
-  return {
-    id: raw.id,
-    address: raw.attributes.address,
-    network,
-    dexName: raw.relationships?.dex?.data?.id ?? '',
-    volume24h: parseFloat(raw.attributes.volume_usd.h24) || 0,
-  }
-}
-
-/** Extract the quote symbol from a pool name like "BRETT / WETH 1%". */
-function poolQuoteSymbol(name: string): string {
-  const parts = name.split(' / ')
-  if (parts.length < 2) return ''
-  return (parts[1] ?? '').trim().split(/\s+/)[0]?.toUpperCase() ?? ''
+/** The coin a pair is about: the token it was pinned to, or else its symbol. */
+export function pairCoin(pair: string, network: string): PoolToken {
+  const [base = ''] = pair.split('-')
+  return coinOfPair(pair, lookupToken(directoryNetwork(network), base)?.address)
 }
 
 /**
- * Pick the best pool for a base token address: the deepest pool quoted in
- * the requested currency, else the deepest pool overall (USDC/USDT/wrapped-
- * native quotes all track the same price).
+ * The pool to read a pair from, out of the ones a list came back with.
+ *
+ * Only pools that hold the coin count, whichever way round they name it. Of
+ * those, the one with the most real trade in the currency asked for, else the
+ * one with the most of all: see `bestPool`.
+ *
+ * `listedFor` is the coin whose own list this is. A row there that does not say
+ * what its coins are still holds it, first as far as anybody knows.
  */
+function pickPool(
+  pools: Array<RawPool>,
+  coin: PoolToken,
+  quote: string,
+  network: string,
+  listedFor = false,
+): PoolInfo | null {
+  const holding = pools.flatMap((raw) => {
+    const legs = poolLegs(raw.attributes.name, network, raw.relationships)
+    const unsaid = listedFor && !legs.base.address && !legs.quote.address
+    const leg = legOf(coin, legs) ?? (unsaid ? 'base' : null)
+    if (!leg) return []
+    const other = leg === 'base' ? legs.quote : legs.base
+    const volume = parseFloat(raw.attributes.volume_usd.h24) || 0
+    return [{ raw, leg, volume, quoted: sameSymbol(other.symbol, quote) }]
+  })
+  const best = bestPool(holding, ({ raw, volume, quoted }) => ({
+    volumeUsd: volume,
+    reserveUsd: numberOrNull(raw.attributes.reserve_in_usd),
+    quoted,
+  }))
+  if (!best) return null
+  return {
+    id: best.raw.id,
+    address: best.raw.attributes.address,
+    network,
+    dexName: best.raw.relationships?.dex?.data?.id ?? '',
+    volume24h: best.volume,
+    leg: best.leg,
+  }
+}
+
 async function resolvePoolByTokenAddress(
-  address: string,
+  coin: PoolToken & { address: string },
   quote: string,
   network: string,
 ): Promise<PoolInfo | null> {
   try {
     const res = await fetch(
-      `${API_BASE}/networks/${network}/tokens/${address}/pools?sort=h24_volume_usd_desc&page=1`,
+      `${API_BASE}/networks/${network}/tokens/${coin.address}/pools?sort=h24_volume_usd_desc&page=1`,
     )
     if (!res.ok) return null
     const json = (await res.json()) as { data?: Array<RawPool> }
-    const pools = json.data ?? []
-    if (pools.length === 0) return null
-
-    const wantQuote = quote.toUpperCase()
-    const quoteMatch = pools.find(
-      (p) => poolQuoteSymbol(p.attributes.name) === wantQuote,
-    )
-    return toPoolInfo(quoteMatch ?? pools[0], network)
+    return pickPool(json.data ?? [], coin, quote, network, true)
   } catch (err) {
     if (isProviderThrottledError(err)) throw err
     return null
@@ -136,6 +164,10 @@ async function resolvePoolByTokenAddress(
  * Resolve a trading pair (e.g. "SOL-USDC", or "<address>-USDC" for memecoins)
  * to the most liquid GeckoTerminal pool on the given network (GeckoTerminal
  * slug, see networkForMarket). Caches results for 1 hour.
+ *
+ * Every price this provider serves for the pool is about its FIRST coin, which
+ * is often not the pair's. `leg` says which one is, and a price read without it
+ * is the price of something else.
  *
  * null means the provider answered and there is no pool. A throttle THROWS:
  * this resolver sits in front of every other read, so swallowing a 429 here
@@ -157,10 +189,13 @@ export async function resolvePool(
     // Address-pinned path (memecoins): the base is an address, or a DEX
     // connector pinned the exact token the user selected — resolve pools for
     // that address so the chart follows the token being traded.
-    const pinned = lookupToken(directoryNetwork(network), base)
-    const baseAddress = isTokenAddress(base) ? base : pinned?.address
-    if (baseAddress) {
-      const pool = await resolvePoolByTokenAddress(baseAddress, quote, network)
+    const coin = pairCoin(pair, network)
+    if (coin.address) {
+      const pool = await resolvePoolByTokenAddress(
+        { ...coin, address: coin.address },
+        quote,
+        network,
+      )
       if (pool) {
         poolCache.set(cacheKey, { pool, ts: Date.now() })
         return pool
@@ -168,25 +203,18 @@ export async function resolvePool(
       return null
     }
 
-    // Symbol path: search pools by pair text, deepest volume wins.
+    // Symbol path: search pools by pair text.
     const res = await fetch(
       `${API_BASE}/search/pools?query=${encodeURIComponent(`${base} ${quote}`)}&network=${network}&page=1`,
     )
     if (!res.ok) return null
 
     const json = (await res.json()) as { data?: Array<RawPool> }
-    const candidates = (json.data ?? [])
-      .filter((p) => p.id.startsWith(`${network}_`))
-      .sort(
-        (a, b) =>
-          (parseFloat(b.attributes.volume_usd.h24) || 0) -
-          (parseFloat(a.attributes.volume_usd.h24) || 0),
-      )
-
-    if (candidates.length === 0) return null
-
-    const pool = toPoolInfo(candidates[0], network)
-    poolCache.set(cacheKey, { pool, ts: Date.now() })
+    const candidates = (json.data ?? []).filter((p) =>
+      p.id.startsWith(`${network}_`),
+    )
+    const pool = pickPool(candidates, coin, quote, network)
+    if (pool) poolCache.set(cacheKey, { pool, ts: Date.now() })
     return pool
   } catch (err) {
     if (isProviderThrottledError(err)) throw err
@@ -206,7 +234,12 @@ export async function resolvePool(
 export function notePool(
   pair: string,
   network: string,
-  pool: { address: string; dexName?: string; volume24hUsd?: number | null },
+  pool: {
+    address: string
+    dexName?: string
+    volume24hUsd?: number | null
+    leg: PoolLeg
+  },
 ): void {
   if (!pair || !pool.address) return
   poolCache.set(`${network}:${pair}`, {
@@ -216,6 +249,7 @@ export function notePool(
       network,
       dexName: pool.dexName ?? '',
       volume24h: pool.volume24hUsd ?? 0,
+      leg: pool.leg,
     },
     ts: Date.now(),
   })

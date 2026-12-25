@@ -57,7 +57,7 @@ export async function fetchOhlcv(
 
   try {
     const res = await fetch(
-      `${API_BASE}/networks/${network}/pools/${pool.address}/ohlcv/${config.path}?aggregate=${config.aggregate}&limit=${fetchLimit}&currency=usd`,
+      `${API_BASE}/networks/${network}/pools/${pool.address}/ohlcv/${config.path}?aggregate=${config.aggregate}&limit=${fetchLimit}&currency=usd&token=${pool.leg}`,
     )
     if (!res.ok) return []
 

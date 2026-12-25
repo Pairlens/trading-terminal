@@ -23,16 +23,19 @@
  * supplement pins the pool by the address the primary provider already resolved,
  * so it never resolves anything and never depends on any of the above.
  */
+import { lookupToken } from '@pairlens/market-engine/token-directory'
 import {
-  isTokenAddress,
-  lookupToken,
-} from '@pairlens/market-engine/token-directory'
+  bestPool,
+  coinOfPair,
+  sameSymbol,
+} from '@pairlens/market-engine/pool-leg'
 import {
   isProviderThrottledError,
   isTransportError,
 } from '@pairlens/market-engine/errors'
 import { dexscreenerFetch as fetch } from './rate-limiter'
 import { API_BASE, numberOrNull } from './pool-stats-client'
+import type { PoolToken } from '@pairlens/market-engine/pool-leg'
 import type { RawDexScreenerPair } from './pool-stats-client'
 
 export type DexScreenerPool = {
@@ -56,28 +59,8 @@ function toPool(raw: RawDexScreenerPair, chainId: string): DexScreenerPool {
   }
 }
 
-const sameSymbol = (a: string | undefined, b: string): boolean =>
-  (a ?? '').trim().toUpperCase() === b.trim().toUpperCase()
-
 const sameAddress = (a: string | undefined, b: string): boolean =>
   (a ?? '').trim().toLowerCase() === b.trim().toLowerCase()
-
-/**
- * Deepest by TRADED volume, then by reported liquidity as a tie-break.
- *
- * Volume first because liquidity is a number a worthless quote token inflates
- * for free, while volume has to be paid for in fees. Within one token's own
- * pools that ordering picks the pool the token actually trades in.
- */
-function byActivity(a: RawDexScreenerPair, b: RawDexScreenerPair): number {
-  const volA = numberOrNull(a.volume?.['h24']) ?? 0
-  const volB = numberOrNull(b.volume?.['h24']) ?? 0
-  if (volA !== volB) return volB - volA
-  return (
-    (numberOrNull(b.liquidity?.usd) ?? 0) -
-    (numberOrNull(a.liquidity?.usd) ?? 0)
-  )
-}
 
 /**
  * Pick the best row for a pair from a set of candidates.
@@ -95,18 +78,23 @@ export function selectPool(
       Boolean(row.pairAddress) &&
       (row.chainId === undefined || row.chainId === options.chainId),
   )
-  if (candidates.length === 0) return null
+  // The requested currency may be either leg: a pool names its coins in its own
+  // order, and `USDC / WETH` is as good a pool for ETH in USDC as the reverse.
+  // A pair quoted in any liquid stable or wrapped native tracks the same price,
+  // so the deepest pool overall is the fallback rather than nothing.
+  return bestPool(candidates, (row) => ({
+    volumeUsd: numberOrNull(row.volume?.['h24']),
+    reserveUsd: numberOrNull(row.liquidity?.usd),
+    quoted:
+      sameSymbol(row.quoteToken?.symbol, options.quote) ||
+      sameSymbol(row.baseToken?.symbol, options.quote),
+  }))
+}
 
-  if (options.quote) {
-    const quoted = candidates.filter((row) =>
-      sameSymbol(row.quoteToken?.symbol, options.quote!),
-    )
-    // Prefer the requested quote leg. A pair quoted in any liquid stable or
-    // wrapped native tracks the same price, so the deepest pool overall is the
-    // fallback rather than nothing.
-    if (quoted.length > 0) return quoted.slice().sort(byActivity)[0] ?? null
-  }
-  return candidates.slice().sort(byActivity)[0] ?? null
+/** The coin a pair is about: the token it was pinned to, or else its symbol. */
+export function pairCoin(pair: string, chainId: string): PoolToken {
+  const [base = ''] = pair.split('-')
+  return coinOfPair(pair, lookupToken(chainId, base)?.address)
 }
 
 /**
@@ -162,8 +150,7 @@ export async function resolvePool(
   // The directory is keyed by Pairlens network slug, and DexScreener's chain ids
   // are the same strings for every chain we ship (see ./chains), so the chain id
   // is the directory key.
-  const pinned = lookupToken(chainId, base)
-  const baseAddress = isTokenAddress(base) ? base : pinned?.address
+  const baseAddress = pairCoin(pair, chainId).address
   if (!baseAddress) return null
 
   try {

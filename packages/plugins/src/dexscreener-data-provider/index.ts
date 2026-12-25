@@ -84,7 +84,11 @@ export function createDexscreenerDataProviderPlugin(
     // different pool than the figures they are merged into.
     const poolAddress = p['poolAddress']
     if (typeof poolAddress === 'string' && poolAddress.length > 0) {
-      return fetchPoolByAddress(chainId, poolAddress)
+      return fetchPoolByAddress(
+        chainId,
+        poolAddress,
+        String(p['pair'] ?? context.pair ?? ''),
+      )
     }
 
     return fetchPoolStats(String(p['pair'] ?? context.pair), market)
