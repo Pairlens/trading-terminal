@@ -24,7 +24,7 @@ This is the smallest useful community plugin, and the one to copy for a theme of
 
 ## What the palette covers
 
-`light` and `dark` set the same 38 variables:
+`light` and `dark` set the same 25 variables:
 
 | Variables                                                                                                | What they paint                                               |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -32,8 +32,6 @@ This is the smallest useful community plugin, and the one to copy for a theme of
 | `--primary`, `--ring`, `--destructive`                                                                   | Main buttons, focus rings, and anything that deletes or sells |
 | `--border`, `--input`                                                                                    | Hairlines and field outlines                                  |
 | `--chart-1` to `--chart-5`                                                                               | Series colours outside the main chart                         |
-| `--sidebar` and its seven variants                                                                       | Sidebars                                                      |
-| `--orb-bg`, `--orb-c1` to `--orb-c3`                                                                     | The assistant's orb                                           |
 | `--radius`                                                                                               | How round the corners are                                     |
 
 `chart` sets the candles, volume bars, grid, crosshair, axis text and the readout over the chart.

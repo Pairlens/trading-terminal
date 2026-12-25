@@ -184,7 +184,7 @@ export function NewsFeedEnd({
         <button
           type="button"
           onClick={onLoadMore}
-          className="rounded-full border border-border px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
+          className="rounded-full bg-well px-3 py-1 text-xs font-medium transition-colors hover:bg-raised"
         >
           {t('news.reader.loadOlder', 'Load older news')}
         </button>
@@ -365,90 +365,9 @@ export function formatSentimentScore(score: number): string {
 }
 
 /**
- * The bearish→bullish scale, shrunk to a glyph that fits inside a line of type.
- * Same reading as a full meter — which side of neutral, and how far — from a
- * hairline track with the neutral center marked and a bar running from that
- * center out to the article's score. Colors come from `currentColor`, so it
- * inherits the direction tone of the tag it sits in.
- */
-function SentimentScale({ score }: { score: number }) {
-  const pct = ((Math.max(-1, Math.min(1, score)) + 1) / 2) * 100
-  return (
-    <span
-      className="relative inline-block h-[3px] w-12 shrink-0 rounded-full"
-      aria-hidden
-    >
-      <span className="absolute inset-0 rounded-full bg-current opacity-25" />
-      <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-current opacity-50" />
-      <span
-        className="absolute inset-y-0 rounded-full bg-current"
-        style={{
-          left: `${Math.min(50, pct)}%`,
-          // A floor keeps a near-neutral score visible as a tick, not nothing.
-          width: `${Math.max(Math.abs(pct - 50), 4)}%`,
-        }}
-      />
-    </span>
-  )
-}
-
-/**
- * Sentiment as one item in an article's meta line: direction arrow, word, the
- * scale, and the raw score. Two variants, same reading:
- *
- * - `inline` — no chrome at all, so it joins source/timestamp as a peer and
- *   the headline keeps the eye.
- * - `overlay` — the minimum backing needed to stay legible over a banner.
- *
- * The feed's own gradation ("Somewhat-Bullish") rides along as a tooltip; the
- * scale and score carry that nuance in a form a trader reads faster.
- */
-export function SentimentTag({
-  label,
-  score,
-  scale = false,
-  variant = 'inline',
-  className,
-}: {
-  label: string
-  score?: number
-  /** Show the bearish→bullish scale between the word and the score. */
-  scale?: boolean
-  variant?: 'inline' | 'overlay'
-  className?: string
-}) {
-  const direction = sentimentDirection(label)
-  const Icon = SENTIMENT_ICONS[direction]
-
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 whitespace-nowrap font-medium',
-        SENTIMENT_TEXT_CLASSES[direction],
-        variant === 'overlay' &&
-          'rounded-full bg-background/75 px-1.5 py-0.5 text-[11px] backdrop-blur-sm',
-        className,
-      )}
-      title={label.replace(/[-_]/g, ' ')}
-    >
-      <Icon className="size-3 shrink-0" />
-      {sentimentWord(direction)}
-      {score !== undefined && (
-        <>
-          {scale && <SentimentScale score={score} />}
-          <span className="tabular-nums opacity-70">
-            {formatSentimentScore(score)}
-          </span>
-        </>
-      )}
-    </span>
-  )
-}
-
-/**
  * News banner image with a graceful fallback. Many feed images are hotlinked
  * from publishers and 404 over time — rather than surfacing the browser's
- * broken-image glyph, we swap in an on-brand gradient placeholder.
+ * broken-image glyph, we swap in a quiet placeholder.
  */
 export function ArticleBanner({
   src,

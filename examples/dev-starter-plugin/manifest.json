@@ -1,9 +1,9 @@
 {
   "id": "dev-starter",
   "name": "Dev Starter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Pairlens",
-  "description": "A starter plugin demonstrating the Plugin SDK — use as a template for building your own plugins",
+  "description": "A starter plugin demonstrating the Plugin SDK. Use it as a template for building your own plugins",
   "homepage": "https://pairlens.finance",
   "capabilities": [],
   "config": {},

@@ -1029,11 +1029,11 @@ export const PanePreview = memo(function PanePreview({
     <div
       aria-hidden
       className={cn(
-        'pointer-events-none overflow-hidden rounded-[12px] border bg-background p-2 select-none',
+        'pointer-events-none overflow-hidden rounded-[12px] bg-background p-2 select-none',
         className,
       )}
     >
-      <div className="flex h-full flex-col overflow-hidden rounded-chip bg-card p-2.5 ring-1 ring-inset ring-border/60">
+      <div className="flex h-full flex-col overflow-hidden rounded-chip bg-card p-2.5">
         <div className="flex h-4 shrink-0 items-center justify-between gap-2">
           <span className="truncate text-[11px] leading-none font-medium tracking-[-0.005em]">
             {title}

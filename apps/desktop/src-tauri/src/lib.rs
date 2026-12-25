@@ -15,8 +15,7 @@ mod tray;
 mod window_behavior;
 
 /// Window background while the webview has unpainted regions — matches the
-/// app's dark `--background` token (oklch(13.5% 0.006 74) ≈ rgb(10, 8, 6)) so
-/// early frames never flash white.
+/// app's dark `--background` token (#0a0806) so early frames never flash white.
 const WINDOW_BG: tauri::window::Color = tauri::window::Color(10, 8, 6, 255);
 
 /// Extra WebView2 command-line switches (Windows only).

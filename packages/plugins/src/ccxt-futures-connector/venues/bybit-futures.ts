@@ -104,7 +104,6 @@ export const bybitFuturesMarketConnectorManifest: PluginManifest =
     displayName: 'ByBit Futures',
     marketId: 'bybit-futures',
     icon: ICON_URL,
-    gradient: 'from-orange-500 to-orange-700',
     abbr: 'BBF',
     timeframes: [...BYBIT_FUTURES_TIMEFRAMES],
     maxLeverage: BYBIT_FUTURES_MAX_LEVERAGE,

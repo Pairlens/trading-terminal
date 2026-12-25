@@ -102,7 +102,6 @@ export const bitgetMarketConnectorManifest: PluginManifest =
     displayName: 'Bitget',
     marketId: 'bitget',
     icon: ICON_URL,
-    gradient: 'from-cyan-400 to-teal-500',
     abbr: 'BG',
     tickerSnapshot: true,
     triggerOrders: true,

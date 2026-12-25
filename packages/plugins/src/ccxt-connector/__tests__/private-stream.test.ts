@@ -491,7 +491,6 @@ const FAKE_MANIFEST = createCexConnectorManifest({
   displayName: 'Fakex',
   marketId: 'fake',
   icon: 'https://example.invalid/icon.png',
-  gradient: 'from-zinc-800 to-zinc-900',
   abbr: 'FK',
 })
 

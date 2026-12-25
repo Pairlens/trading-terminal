@@ -24,7 +24,6 @@ describe('bitvavo manifest parity', () => {
     expect(manifest.id).toBe('bitvavo-market-connector')
     expect(manifest.name).toBe('Bitvavo Market Connector')
     expect(manifest.metadata?.['abbr']).toBe('BV')
-    expect(manifest.metadata?.['gradient']).toBe('from-blue-500 to-indigo-600')
     expect(manifest.metadata?.['triggerOrders']).toBe(true)
     expect(manifest.metadata?.['requiresDesktop']).toBeUndefined()
   })

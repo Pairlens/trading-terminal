@@ -23,7 +23,7 @@
 //   * apps/terminal/public/icon-maskable-{192,512}.png full bleed, safe zone
 //   * apps/terminal/public/apple-touch-icon.png        full bleed, opaque
 //   * apps/terminal/public/favicon.ico                 16..256
-//   * apps/terminal/public/logo-on-dark.svg            for the desktop splash screen
+//   * apps/terminal/public/logo-on-{dark,light}.svg    for the pages with no build step
 //   * apps/marketing/public/favicon.ico                the root-probe fallback
 //   * apps/marketing/src/assets/{icon,tab-icon}.png     imported, so their URLs are hashed
 //   * apps/marketing/public/og.png                     the picture for shared links
@@ -221,14 +221,16 @@ async function main() {
     )
   }
 
-  // The splash screen of the desktop app is a plain file with no build step, so
-  // it needs its own copy.
-  write(
-    terminalPublic,
-    'logo-on-dark.svg',
-    readFileSync(join(logoDir, 'logo-on-dark.svg')),
-    'copy for splashscreen.html',
-  )
+  // The desktop app's splash screen and its security check window are plain
+  // files with no build step, so they need copies of their own.
+  for (const file of ['logo-on-dark.svg', 'logo-on-light.svg']) {
+    write(
+      terminalPublic,
+      file,
+      readFileSync(join(logoDir, file)),
+      'copy for splashscreen.html and turnstile.html',
+    )
+  }
 
   // 4. Apple touch icon. Full bleed square on purpose: iOS applies its own
   //    corner mask, and a PNG with transparent corners is composited onto

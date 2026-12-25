@@ -52,7 +52,7 @@ export function PaneTransition({
 
       {switching && (
         <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2">
-          <span className="rounded-full border border-border/60 bg-background/90 px-2.5 py-1 text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur">
+          <span className="rounded-full bg-float px-3 py-1 text-xs font-medium text-foreground">
             {marketLabel
               ? t('layout.paneTransition.switchingTo', { venue: marketLabel })
               : t('layout.paneTransition.switching')}

@@ -40,7 +40,6 @@ describe('bybit manifest', () => {
     expect(bybitMarketConnectorManifest.metadata).toMatchObject({
       assetClass: 'crypto-spot',
       abbr: 'BB',
-      gradient: 'from-orange-500 to-orange-600',
       triggerOrders: true,
       // Stamped by the manifest factory, and load-bearing: a deployment that
       // excludes `cex-spot` must drop this connector with the family.

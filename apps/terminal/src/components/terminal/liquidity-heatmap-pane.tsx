@@ -72,6 +72,7 @@ const LIQ_FILL_LUT: Array<string> = Array.from(
 )
 
 /** The same ramp for the legend, so what it explains is what was painted. */
+// look-ok: the scale of the map
 const LEGEND_RAMP = `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1]
   .map((t) => `rgba(${LIQUIDITY_RGB}, ${cellAlpha(t).toFixed(3)}) ${t * 100}%`)
   .join(', ')})`

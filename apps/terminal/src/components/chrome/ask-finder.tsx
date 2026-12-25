@@ -388,7 +388,7 @@ function Found({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, from)}
-      <mark className="rounded-[4px] bg-(--ask-mark,var(--field-violet,var(--field-iris))) text-ink shadow-[0_0_0_2px_var(--ask-mark,var(--field-iris))]">
+      <mark className="rounded-[4px] bg-(--ask-mark,var(--field-iris,var(--field-iris))) text-ink shadow-[0_0_0_2px_var(--ask-mark,var(--field-iris))]">
         {text.slice(from, from + part.length)}
       </mark>
       {text.slice(from + part.length)}

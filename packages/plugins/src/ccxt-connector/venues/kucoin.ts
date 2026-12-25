@@ -91,7 +91,6 @@ export const kucoinMarketConnectorManifest: PluginManifest =
     displayName: 'KuCoin',
     marketId: 'kucoin',
     icon: ICON_URL,
-    gradient: 'from-emerald-500 to-teal-600',
     abbr: 'KC',
     requiresDesktop: true,
     tickerSnapshot: true,

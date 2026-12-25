@@ -84,7 +84,6 @@ export const openSeaNftManifest: PluginManifest = {
     // Reads span six chains and signing two. The ticket reads this, so it never
     // asks for a wallet on a chain where no order can be placed.
     orderChains: [...TRADABLE_CHAINS],
-    gradient: 'from-sky-400 to-blue-600',
     abbr: 'OS',
     walletChain: 'ethereum',
   },

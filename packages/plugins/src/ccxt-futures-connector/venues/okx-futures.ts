@@ -113,7 +113,6 @@ export const okxFuturesMarketConnectorManifest: PluginManifest =
     displayName: 'OKX Futures',
     marketId: 'okx-futures',
     icon: ICON_URL,
-    gradient: 'from-zinc-700 to-zinc-900 dark:from-zinc-300 dark:to-zinc-400',
     abbr: 'OKF',
     timeframes: [...OKX_FUTURES_TIMEFRAMES],
     maxLeverage: OKX_FUTURES_MAX_LEVERAGE,

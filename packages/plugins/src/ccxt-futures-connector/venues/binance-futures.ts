@@ -94,7 +94,6 @@ export const binanceFuturesMarketConnectorManifest: PluginManifest =
     displayName: 'Binance Futures',
     marketId: 'binance-futures',
     icon: ICON_URL,
-    gradient: 'from-amber-400 to-orange-600',
     abbr: 'BNF',
     timeframes: [...BINANCE_FUTURES_TIMEFRAMES],
     maxLeverage: BINANCE_FUTURES_MAX_LEVERAGE,

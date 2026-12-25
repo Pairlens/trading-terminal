@@ -93,7 +93,6 @@ export const krakenMarketConnectorManifest: PluginManifest =
     displayName: 'Kraken',
     marketId: 'kraken',
     icon: ICON_URL,
-    gradient: 'from-purple-500 to-violet-600',
     abbr: 'KR',
     tickerSnapshot: true,
     triggerOrders: true,

@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `bun run typecheck`, `bun run lint`, `bun run format`, `bun run test` all pass
+- [ ] `bun run typecheck`, `bun run lint`, `bun run check-look`, `bun run format`, `bun run test` all pass
 - [ ] Tests added or updated for behavior changes
 - [ ] Connector changes pass `bun run test:conformance`
 - [ ] No real exchange API keys, wallet secrets, or seed phrases anywhere in the diff

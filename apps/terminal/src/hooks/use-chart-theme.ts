@@ -78,9 +78,9 @@ export function usePairlensChartTheme(
     // light-UI combination is exactly the bug this split exists to prevent.
     const o = isDark ? activeChartOverrides?.dark : activeChartOverrides?.light
 
-    // Warm Precision — graphite (dark) / warm-paper (light). Hex values are
-    // OKLCH conversions of the design tokens so the WebGL chart stays cohesive
-    // with the CSS theme (the engine reads concrete colors, not CSS variables).
+    // The house theme, dark and light, as hex conversions of the design tokens:
+    // the engine reads concrete colors, not CSS variables.
+    //
     // The plot's colour comes from the surface under it, not from the palette.
     // A chart pane sits directly on its column's `--card` with nothing between
     // them, so a plot painted in the theme's own `background` reads as a

@@ -80,7 +80,7 @@ function Desk({
     onSelectOutcome(resolved)
   }, [resolved, selectedKey, onSelectOutcome])
 
-  // The phone renders no orb, but its Assistant tab is the same conversation
+  // The phone renders no bubble, but its Assistant tab is the same conversation
   // against the same registry — so the event has to be published here too.
   return (
     <PredictionDeskProvider desk={desk}>

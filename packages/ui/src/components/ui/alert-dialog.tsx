@@ -3,7 +3,6 @@
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
 
 import { cn } from '../../lib/utils'
-import { ReleaseSheetFocusTraps } from '../../lib/use-release-sheet-focus-traps'
 import { Button } from './button'
 import type * as React from 'react'
 
@@ -64,7 +63,6 @@ function AlertDialogContent({
       >
         {/* Renders nothing; it exists so the sheet-inerting effect lives for
             exactly as long as the popup is on screen. */}
-        <ReleaseSheetFocusTraps />
         {children}
       </AlertDialogPrimitive.Popup>
     </AlertDialogPortal>

@@ -43,7 +43,6 @@ export const heliusRpcProviderManifest: PluginManifest = {
   icon: '/posters/helius-rpc-provider.png',
   metadata: {
     family: 'dex',
-    gradient: 'from-orange-400 to-amber-500',
     abbr: 'RPC',
   },
   capabilities: [

@@ -164,7 +164,7 @@ export function TokenImageLightbox({
             </div>
 
             {/* The same mark as the row, at 280px, sharing the row's id. It
-                paints the token's gradient under the image and falls back to
+                paints the token's colour under the image and falls back to
                 it if the host refuses a second fetch, so the box never opens
                 on a broken-image glyph. */}
             <motion.div

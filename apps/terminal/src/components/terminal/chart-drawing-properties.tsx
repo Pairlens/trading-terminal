@@ -22,19 +22,7 @@ import type {
   FastFinancialChartRef,
   LineStyleType,
 } from '@pairlens/fast-financial-charts/types'
-
-const COLORS = [
-  '#ffb020',
-  '#ef4444',
-  '#22c55e',
-  '#3b82f6',
-  '#a855f7',
-  '#ec4899',
-  '#f97316',
-  '#14b8a6',
-  '#8b8b8b',
-  '#ffffff',
-]
+import { DRAWING_HUES } from '@/lib/drawing-look'
 
 const LINE_WIDTHS = [0.5, 1, 1.5, 2, 3, 4]
 
@@ -125,7 +113,7 @@ export function ChartDrawingProperties({
 
   return (
     <div
-      className="absolute bottom-10 left-1/2 z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-md border bg-background/95 p-0.5 shadow-sm backdrop-blur-sm"
+      className="absolute bottom-10 left-1/2 z-40 flex -translate-x-1/2 items-center gap-[3px] rounded-[11px] bg-float p-[3px]"
       onPointerDown={(e) => e.stopPropagation()}
     >
       {/* Color picker */}
@@ -146,7 +134,7 @@ export function ChartDrawingProperties({
             }
           >
             <div
-              className="size-3.5 rounded-sm border border-white/20"
+              className="size-3.5 rounded-full"
               style={{ backgroundColor: currentColor }}
             />
           </TooltipTrigger>
@@ -155,14 +143,16 @@ export function ChartDrawingProperties({
           </TooltipContent>
         </Tooltip>
         <PopoverContent className="w-auto p-2" side="bottom" align="start">
-          <div className="grid grid-cols-5 gap-1">
-            {COLORS.map((color) => (
+          <div className="grid grid-cols-6 gap-1.5">
+            {DRAWING_HUES.map((color) => (
               <button
                 key={color}
-                className="size-6 rounded-sm border border-white/10 transition-transform hover:scale-110"
+                type="button"
+                className="size-6 rounded-pick outline-offset-2 outline-foreground focus-visible:outline-2 aria-pressed:outline-2"
                 style={{ backgroundColor: color }}
                 onClick={() => patchDrawing({ color })}
                 aria-label={color}
+                aria-pressed={color === currentColor.toLowerCase()}
               />
             ))}
           </div>
@@ -209,7 +199,7 @@ export function ChartDrawingProperties({
               <Button
                 key={w}
                 size="sm"
-                variant={w === currentWidth ? 'default' : 'ghost'}
+                variant={w === currentWidth ? 'secondary' : 'ghost'}
                 className="justify-start gap-2 px-2 text-xs"
                 onClick={() => patchDrawing({ lineWidth: w })}
               >
@@ -217,8 +207,7 @@ export function ChartDrawingProperties({
                   className="w-6 rounded-full"
                   style={{
                     height: Math.max(1, w),
-                    backgroundColor:
-                      w === currentWidth ? 'currentColor' : currentColor,
+                    backgroundColor: currentColor,
                   }}
                 />
                 {w}px
@@ -229,14 +218,14 @@ export function ChartDrawingProperties({
       </Popover>
 
       {/* Line style */}
-      <div className="flex items-center gap-0">
+      <div className="flex items-center">
         {LINE_STYLES.map((style) => (
           <Tooltip key={style.value}>
             <TooltipTrigger
               render={
                 <Button
                   size="icon-sm"
-                  variant={style.value === currentStyle ? 'default' : 'ghost'}
+                  variant={style.value === currentStyle ? 'secondary' : 'ghost'}
                   className="size-7"
                   onClick={() => patchDrawing({ lineStyle: style.value })}
                   aria-label={style.label}
@@ -265,15 +254,13 @@ export function ChartDrawingProperties({
         ))}
       </div>
 
-      <div className="mx-0.5 h-4 w-px bg-border" />
-
       {/* Lock toggle */}
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
               size="icon-sm"
-              variant={isLocked ? 'default' : 'ghost'}
+              variant={isLocked ? 'secondary' : 'ghost'}
               className="size-7"
               onClick={() => patchDrawing({ locked: !isLocked })}
               aria-label={

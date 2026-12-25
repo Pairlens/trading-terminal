@@ -30,6 +30,7 @@ bun run build:terminal         # Build terminal only
 bun run build:marketing        # Build marketing only
 bun run typecheck              # TypeScript strict check across all workspaces
 bun run lint                   # ESLint across all workspaces
+bun run check-look             # Nothing of the look before December 2026 has come back
 bun run test                   # Run all TS tests
 bun run format                 # Prettier format
 bun run release patch          # Bump desktop version + tag (triggers Release workflow)
@@ -87,7 +88,7 @@ ALSO AVAILABLE
 
 ### Mobile Terminal
 
-Below 768px the terminal renders a different shell. `apps/terminal/src/routes/_terminal.tsx` branches on `useViewportMode()` and returns `<MobileTerminalRoot />` in place of the whole desktop `SidebarProvider` subtree, `<Outlet />` included — so on a phone no desktop chrome and no child route component ever mounts. The gate is a pre-hydration inline script in `__root.tsx` that stamps `html[data-viewport]`, read back through `useSyncExternalStore`: correct on the first render, so a phone never paints a desktop frame. Every global provider sits above the branch, which is what lets a live resize swap shells without dropping plugins, sockets or the watchlist store.
+Below 768px the terminal renders a different shell. `apps/terminal/src/routes/_terminal.tsx` branches on `useViewportMode()` and returns `<MobileTerminalRoot />` in place of the whole desktop subtree (rail, top bar, `<Outlet />`) — so on a phone no desktop chrome and no child route component ever mounts. The gate is a pre-hydration inline script in `__root.tsx` that stamps `html[data-viewport]`, read back through `useSyncExternalStore`: correct on the first render, so a phone never paints a desktop frame. Every global provider sits above the branch, which is what lets a live resize swap shells without dropping plugins, sockets or the watchlist store.
 
 Everything mobile lives under `apps/terminal/src/mobile/` — `stage/`, `primitives/`, `chart/`, `panels/`, `screens/`, `lib/`, plus the shell files at the root of that directory. The rules that hold it together:
 
@@ -238,8 +239,8 @@ apps/
   registry/           Plugin registry server (third-party plugin distribution)
   cli/                Bun CLI for headless market interaction
 packages/
-  ui/                 ShadCN + Tailwind v4 shared component library
-  design-system/      The new look: tokens, components and written rules, sized for the site or the terminal
+  ui/                 shadcn primitives in our look (menus, dialogs, tables, inputs)
+  design-system/      The look: tokens, components and written rules, sized for the site or the terminal
   shared/             Shared types — the client/server API contract (mirrored into the App Server repo)
   strategy-engine/    Deterministic signal engine (EMA, ATR, breakout, pullback, mean reversion, regime)
   market-engine/      MarketAdapter interface, CandleBuffer, StreamThrottle, HMAC signer, WS adapter
@@ -262,7 +263,7 @@ scripts/
   fetch-plugin-posters.ts  Fetches store poster assets
 ```
 
-**Two packages for the look, one look.** `packages/design-system` (`@pairlens/design-system`, classes prefixed `pds-`) holds the tokens, the site's and the loud screens' components, the logo and the written rules. `packages/ui` still holds the shadcn primitives (menus, dialogs, tables, inputs), restyled in place: its old names point at the new colours, so `bg-muted` IS the well and `text-muted-foreground` IS the quiet text. The site imports `@pairlens/design-system/site.css` and no longer depends on `@pairlens/ui`; the terminal imports both, plus `terminal.css` and `tailwind.css` from the design system (`apps/terminal/src/styles.css`). Every app icon, favicon and installer picture is generated from the drawings in `packages/design-system/logo/`: run `bun scripts/generate-brand-icons.ts` and `bun scripts/generate-desktop-icons.ts` after changing one. `bun run gallery` in the package shows every component in both scenarios and all 18 themes. Two traps: `@layer components` loses to a Tailwind utility, and a portal (popover, menu, dialog) hangs outside the page, so it has to be given `--section` again.
+**Two packages for the look, one look.** `packages/design-system` (`@pairlens/design-system`, classes prefixed `pds-`) holds the tokens, the site's and the loud screens' components, the logo and the written rules. `packages/ui` holds the shadcn primitives (menus, dialogs, tables, inputs), restyled in place: the shadcn names point at our colours, so `bg-muted` IS the well and `text-muted-foreground` IS the quiet text, and a pasted component is in the look already. New code writes `bg-well`, `bg-raised` and `text-quiet`. The site imports `@pairlens/design-system/site.css` and no longer depends on `@pairlens/ui`; the terminal imports both, plus `terminal.css` and `tailwind.css` from the design system (`apps/terminal/src/styles.css`). Every app icon, favicon and installer picture is generated from the drawings in `packages/design-system/logo/`: run `bun scripts/generate-brand-icons.ts` and `bun scripts/generate-desktop-icons.ts` after changing one. `bun run gallery` in the package shows every component in both scenarios and all 18 themes. Two traps: `@layer components` loses to a Tailwind utility, and a portal (popover, menu, dialog) hangs outside the page, so it has to be given `--section` again.
 
 **Charting library is external.** `@pairlens/fast-financial-charts` (Fast Financial Charts — WebGL2 engine + React bindings under the `/react` subpath) lives in its own repo, https://github.com/Pairlens/fast-financial-charts (local checkout: `/Users/juan/GitRepositories/pairlens-charts`), and is consumed by the terminal as an NPM dependency (`@pairlens/fast-financial-charts`, semver-ranged). Its tests and typecheck run in that repo. To pick up charts changes here: release a new version from that repo (`npm version minor && git push origin main --follow-tags` — CI publishes to NPM), then `bun update @pairlens/fast-financial-charts`. It is also a plugin runtime module (`@pairlens/fast-financial-charts`, `@pairlens/fast-financial-charts/react` import-map entries backed by `public/_sdk/fast-financial-charts*.js` shims).
 
@@ -378,6 +379,7 @@ Always run this checklist before considering work complete:
 ```bash
 bun run typecheck              # Zero TypeScript errors across all workspaces
 bun run lint                   # Zero ESLint warnings
+bun run check-look             # One look: names each file, line and what to use instead
 bun run format                 # Prettier formatting (auto-fixes)
 bun run test                   # All TS tests pass
 ```
@@ -509,6 +511,8 @@ A script exports `meta = indicator(title=..., pane='overlay'|'sub', inputs=[...]
 The rules for the look are in `packages/design-system/docs/` (`look.md`, `words.md`, `motion.md`, `terminal.md`). Read `terminal.md` before restyling anything: it says which of three volumes a screen speaks at, which tokens survive all 18 themes, and that green and red mean money and nothing else. What follows is how the terminal is put together.
 
 **The board is flat** (`components/layout/board/`). Every column, title row, seam and panel stands side by side in one element, placed in pixels by `geometry.ts` (no React, no DOM, tested as arithmetic). A panel (`pane-box.tsx`) is the same element from the moment it is added until it is closed, so rearranging never remounts it: a chart keeps its zoom, a list its scroll, a Web panel its session. Never nest panels in their cells again, that is what used to take them down. While a panel is in your hand (`hand.ts`: plain DOM, one frame loop, two springs) the board is drawn as it would be after letting go, with a gap of the move's own colour (`gap.tsx`) where it lands; React hears about it only when the PLACE changes. `find-place.ts` always reads the board as it was at pick-up.
+
+**The old look stays gone.** `scripts/check-look.ts` runs in CI and before every push and refuses it by name: Tailwind's own colours (`text-amber-500`), a colour written by hand outside the token files, gradients, glass, glows, `bg-muted/40`, small spaced capitals, tokens that no longer exist (`--sidebar-*`, `--orb-*`, `font-serif`), a component in `packages/ui` nothing uses, and a plugin bundle (`public/_sdk/pairlens-ui.js`) older than its components. A line with a good reason says so right above it: `look-ok: the fade at the edge of the list`. Fix the line rather than loosen a rule.
 
 **Surfaces.** The ground is `--background`, a column is one `--card` surface with no border (`rounded-board`, 12px padding), and the third step is a well (`bg-well`, no border), for inputs, tickets and quoted blocks. Panes draw NO card of their own. The only line is the hairline between two stacked panels: `--pane-rule`, drawn by the seam that resizes them (`seams.tsx`) or by `PaneRule`. Columns are separated by ground, never by a rule. The ghost of the board (`layout/board-ghost.tsx`) stands on the same geometry while connectors start.
 

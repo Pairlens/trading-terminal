@@ -100,7 +100,6 @@ describe('cryptocom manifest', () => {
     expect(cryptocomMarketConnectorManifest.metadata).toMatchObject({
       assetClass: 'crypto-spot',
       abbr: 'CDC',
-      gradient: 'from-blue-700 to-indigo-900',
       triggerOrders: true,
     })
     expect(cryptocomMarketConnectorManifest.metadata?.['requiresDesktop']).toBe(
