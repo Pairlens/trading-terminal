@@ -10,12 +10,17 @@ import type { ReactNode } from 'react'
 import { PICK, PICK_ON } from '@/components/chrome/picks'
 import { OrderButton } from '@/components/terminal/order-button/order-button'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import {
+  useIsPredictionPair,
+  usePairDisplayLabel,
+} from '@/hooks/use-prediction-pair'
 import { track } from '@/lib/analytics-events'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
+import { formatOrderTotal, formatPredictionPrice } from '@/lib/format-price'
 import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
 import { useContractSize } from '@/lib/futures/contract-size'
 import { refusalReason } from '@/lib/messages/refusal-reason'
-import { isPerpPairKey } from '@/lib/pairs'
+import { isPerpPairKey, splitPairAssets } from '@/lib/pairs'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 import {
   PROPOSAL_FRESHNESS_MS,
@@ -88,8 +93,12 @@ export function useCopilotOrderActions(): CopilotOrderActions | null {
 
 // ---------------------------------------------------------------------------
 
-function fmt(n: number): string {
-  return n.toLocaleString(undefined, { maximumFractionDigits: 8 })
+/** Exactly what will be sent, so never rounded further than a venue takes. */
+function exact(n: number, locale: string): string {
+  return n.toLocaleString(
+    locale,
+    n < 1 ? { maximumSignificantDigits: 8 } : { maximumFractionDigits: 8 },
+  )
 }
 
 export function CopilotPlaceOrderCard({
@@ -102,7 +111,7 @@ export function CopilotPlaceOrderCard({
   proposalId?: string
   proposedAt?: number
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const actions = useCopilotOrderActions()
   const [mode, setMode] = useState<'paper' | 'live'>(
     actions?.tradingMode === 'live' ? 'live' : 'paper',
@@ -123,8 +132,16 @@ export function CopilotPlaceOrderCard({
   const { markets } = useAvailableMarkets()
   const venue =
     markets.find((entry) => entry.value === order.market)?.label ?? order.market
-  const { name, symbol } = useInstrumentName(order.pair, order.market)
-  const asset = symbol ?? name
+  const isPrediction = useIsPredictionPair(order.pair, order.market)
+  const named = useInstrumentName(order.pair, order.market)
+  const pairLabel = usePairDisplayLabel(order.pair)
+  // What is traded on a prediction is one answer, never the question.
+  const symbol = isPrediction ? null : named.symbol
+  const asset = isPrediction ? pairLabel : (symbol ?? named.name)
+  const { quote } = splitPairAssets(order.pair)
+  const fmt = (n: number) => exact(n, i18n.language)
+  const limit = order.type === 'limit' ? (order.price ?? null) : null
+  const total = limit !== null ? limit * order.size : null
   const [gesture] = useTradeConfirmMode()
   // A perp order goes out in contracts, so the card says how many that is.
   const { contractSize, known } = useContractSize(order.market, order.pair)
@@ -219,26 +236,47 @@ export function CopilotPlaceOrderCard({
       </div>
 
       <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-[9px]">
+        {isPrediction && named.name !== order.pair ? (
+          <Fact
+            wide
+            label={t('predictionPositions.colMarket')}
+            value={named.name}
+          />
+        ) : null}
         <Fact
           label={isBuy ? t('copilot.buyAt') : t('copilot.sellAt')}
           value={
-            order.type === 'limit' && order.price != null
-              ? fmt(order.price)
-              : t('copilot.marketPrice')
+            limit === null
+              ? t('copilot.marketPrice')
+              : isPrediction
+                ? formatPredictionPrice(limit)
+                : `${fmt(limit)} ${quote}`
           }
         />
         <Fact
-          label={t('terminal.trade.amount')}
+          label={
+            isPrediction
+              ? t('terminal.trade.contracts')
+              : t('terminal.trade.amount')
+          }
           value={symbol ? `${fmt(order.size)} ${symbol}` : fmt(order.size)}
         />
         {contracts !== null ? (
           <Fact label={t('terminal.trade.contracts')} value={fmt(contracts)} />
         ) : null}
-        {order.type === 'limit' && order.price != null ? (
+        {total !== null ? (
           <Fact
             label={t('positions.total')}
-            value={fmt(order.price * order.size)}
+            value={
+              isPrediction
+                ? `$${formatOrderTotal(total, 'USD', i18n.language)}`
+                : `${formatOrderTotal(total, quote, i18n.language)} ${quote}`
+            }
           />
+        ) : null}
+        {/* With no price to carry the currency, the pair says it. */}
+        {limit === null && !isPrediction ? (
+          <Fact label={t('positions.pair')} value={pairLabel} />
         ) : null}
         <Fact label={t('accounts.exchange')} value={venue} />
       </dl>
@@ -369,11 +407,24 @@ export function CopilotPlaceOrderCard({
   )
 }
 
-function Fact({ label, value }: { label: string; value: ReactNode }) {
+function Fact({
+  label,
+  value,
+  wide = false,
+}: {
+  label: string
+  value: ReactNode
+  wide?: boolean
+}) {
   return (
-    <div className="min-w-0">
+    <div className={cn('min-w-0', wide && 'col-span-2')}>
       <dt className="text-[12px] text-muted-foreground">{label}</dt>
-      <dd className="truncate font-mono text-[14px] leading-[1.35] font-medium tabular-nums">
+      <dd
+        className={cn(
+          'font-mono text-[14px] leading-[1.35] font-medium tabular-nums',
+          wide ? 'break-words' : 'truncate',
+        )}
+      >
         {value}
       </dd>
     </div>
