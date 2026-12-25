@@ -29,12 +29,15 @@ export function ConnectDialogs({
   flow,
   onSeeAccount,
   onTrade,
+  here,
 }: {
   flow: ConnectFlow
   /** Show the account that was just connected, where there is a page for it. */
   onSeeAccount?: (id: string) => void
   /** Go to a market of its venue. By address, unless the caller knows better. */
   onTrade?: (ref: MarketRef | null) => void
+  /** The market on screen behind the windows, where there is one. */
+  here?: MarketRef
 }) {
   const navigate = useNavigate()
   const [recents] = useRecentPairs()
@@ -84,7 +87,10 @@ export function ConnectDialogs({
         onAnother={again}
         onSee={onSeeAccount && (() => leave(() => onSeeAccount(connected.id)))}
         onStart={() => {
-          const ref = tradeRefFor(connected, recents)
+          const ref = tradeRefFor(
+            connected,
+            here ? [here, ...recents] : recents,
+          )
           leave(() => {
             if (onTrade) onTrade(ref)
             else void navigate(ref ? chartLinkProps(ref) : { to: '/' })

@@ -25,11 +25,15 @@ import {
   openWindows,
   sideOf,
 } from '../crypto-updown'
+import { fetchCryptoUpDownEvents } from '../events'
+import { OutcomeKeyMap } from '../outcome-keys'
+import { OutcomeResolver } from '../outcomes'
 import { kalshiPredictionVenue } from '../venues/kalshi'
 import {
   fetchPolymarketUpDownSeries,
   polymarketPredictionVenue,
 } from '../venues/polymarket'
+import { fakeExchange, memoryStorage } from './fake-exchange'
 import type { PredictionExchangeLike } from '../types'
 import type { UpDownSeriesSpec } from '../crypto-updown'
 import type { PredictionEventSummary } from '@pairlens/shared/instrument-types'
@@ -373,6 +377,40 @@ describe('fetchPolymarketUpDownSeries', () => {
       ascending: true,
       end_date_min: '2026-12-23T14:00:01.000Z',
     })
+  })
+})
+
+describe('fetchCryptoUpDownEvents', () => {
+  const ask = (
+    fetchSeries: (spec: UpDownSeriesSpec) => Promise<Array<typeof KALSHI_RAW>>,
+  ) =>
+    fetchCryptoUpDownEvents(fakeExchange({}), {
+      venue: {
+        ...kalshiPredictionVenue,
+        cryptoUpDown: {
+          ...kalshiPredictionVenue.cryptoUpDown!,
+          fetchSeries: (_exchange, spec) => fetchSeries(spec),
+        },
+      },
+      resolver: new OutcomeResolver(
+        kalshiPredictionVenue,
+        new OutcomeKeyMap('kalshi', memoryStorage()),
+      ),
+    })
+
+  it('says the venue refused when it refused everything', async () => {
+    await expect(
+      ask(() => Promise.reject(new Error('429 too many requests'))),
+    ).rejects.toThrow('429')
+  })
+
+  it('keeps the slate when one asset is down', async () => {
+    const page = await ask((spec) =>
+      spec.asset === 'BTC'
+        ? Promise.reject(new Error('429 too many requests'))
+        : Promise.resolve([]),
+    )
+    expect(page.events).toEqual([])
   })
 })
 

@@ -177,6 +177,7 @@ function spotPairOf(symbol: string): string {
  */
 export function normalizeCcxtBalances(
   raw: Record<string, unknown>,
+  sameAsSpot = false,
 ): Array<NormalizedBalance> {
   const totals = asRecord(raw['total'])
   const free = asRecord(raw['free'])
@@ -190,6 +191,7 @@ export function normalizeCcxtBalances(
       available: stringOf(free[currency] ?? 0),
       frozen: stringOf(used[currency] ?? 0),
       total: stringOf(value),
+      ...(sameAsSpot ? { sameAsSpot } : {}),
     })
   }
   return out

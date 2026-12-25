@@ -19,6 +19,7 @@
  */
 import type { BalanceRecord } from '@/stores/balances-store'
 import { USD_PEGGED } from '@/lib/risk/position-size'
+import { ownedBalances } from '@/stores/balances-store'
 
 export type AccountKind = 'exchange' | 'wallet' | 'broker'
 
@@ -47,12 +48,6 @@ export type Account = AccountSource & {
   /** The venue has told us what is in it. */
   heard: boolean
 }
-
-/**
- * Futures sides that report the very wallet their spot side reports: OKX and
- * ByBit keep one unified account behind both.
- */
-const ONE_WALLET = new Set(['okx-futures', 'bybit-futures'])
 
 /** Money that is not a dollar, priced as how much of it one dollar buys. */
 const FIAT = new Set([
@@ -162,10 +157,9 @@ export function balancesOf(
   balances: ReadonlyArray<BalanceRecord>,
 ): Array<BalanceRecord> {
   const elsewhere = `${account.id}@`
-  return balances.filter(
+  return ownedBalances(balances).filter(
     (b) =>
-      b.credentialId === account.id ||
-      (b.credentialId.startsWith(elsewhere) && !ONE_WALLET.has(b.market)),
+      b.credentialId === account.id || b.credentialId.startsWith(elsewhere),
   )
 }
 

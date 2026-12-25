@@ -1002,6 +1002,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                     market: venueMarket,
                     credentialId: balanceScope,
                     updatedAt: Date.now(),
+                    sameAsSpot: b.sameAsSpot,
                   })
                 }
               },

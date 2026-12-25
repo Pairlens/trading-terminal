@@ -27,8 +27,10 @@ import {
 import {
   marketChange24h,
   marketCreatedMs,
+  marketQuote,
   marketRules,
   outcomeChange24h,
+  outcomeChangeSign,
 } from './derived'
 import {
   UPDOWN_SERIES_LIMIT,
@@ -132,7 +134,9 @@ export async function fetchPredictionEvents(
  * scopes and a board that waited for BTC before asking about ETH would take as
  * long as the sum of them. A series that fails is dropped rather than failing
  * the slate — one asset's listing being down is not a reason to blank the
- * board, and the row simply is not there.
+ * board, and the row simply is not there. When NOTHING answered it
+ * throws: an empty slate means no window is open, and a venue that refused
+ * every request has not said that.
  *
  * Events that fail to classify are dropped too, silently and on purpose. A
  * series can return a settled window, a placeholder with no book, or (if a
@@ -154,6 +158,11 @@ export async function fetchCryptoUpDownEvents(
       config.fetchSeries(exchange, spec, UPDOWN_SERIES_LIMIT),
     ),
   )
+
+  const refused = settled.find((result) => result.status === 'rejected')
+  if (refused && settled.every((result) => result.status === 'rejected')) {
+    throw refused.reason
+  }
 
   const events: Array<PredictionEventSummary> = []
   for (const [index, result] of settled.entries()) {
@@ -366,12 +375,17 @@ function toMarketSummary(
         outcomeId: str(row['outcomeId']) || null,
       })
       const label = str(row['label']) || symbol
+      const quote = marketQuote(info, outcomeChangeSign(label, index, count))
       outcomes.push({
         pairKey,
         label,
-        ...optNum('price', row['price']),
-        ...optNum('bid', row['bid']),
-        ...optNum('ask', row['ask']),
+        // A settled leg is worth what it paid, whatever it last traded at.
+        ...optNum(
+          'price',
+          row['price'] ?? row['settleFraction'] ?? quote.price,
+        ),
+        ...optNum('bid', row['bid'] ?? quote.bid),
+        ...optNum('ask', row['ask'] ?? quote.ask),
         ...optNum('change24h', outcomeChange24h(change, label, index, count)),
       })
     }

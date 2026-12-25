@@ -28,6 +28,7 @@ const holds = (
   currency: string,
   total: number,
   market = 'binance',
+  sameAsSpot?: boolean,
 ): BalanceRecord => ({
   credentialId,
   currency,
@@ -36,6 +37,7 @@ const holds = (
   frozen: '0',
   market,
   updatedAt: 0,
+  sameAsSpot,
 })
 
 const value = (
@@ -72,8 +74,16 @@ describe('what an account is worth', () => {
       [account({ venue: 'okx' })],
       [
         holds('a', 'USDT', 50, 'okx'),
-        holds('a@okx-futures', 'USDT', 50, 'okx-futures'),
+        holds('a@okx-futures', 'USDT', 50, 'okx-futures', true),
       ],
+    )
+    expect(okx.usd).toBe(50)
+  })
+
+  it('reads that wallet from the futures side when the spot side is off', () => {
+    const [okx] = value(
+      [account({ venue: 'okx' })],
+      [holds('a@okx-futures', 'USDT', 50, 'okx-futures', true)],
     )
     expect(okx.usd).toBe(50)
   })

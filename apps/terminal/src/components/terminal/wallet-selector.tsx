@@ -169,7 +169,15 @@ export function WalletSelector({
       <Tooltip>
         <TooltipTrigger
           render={
-            <Link to="/accounts" className={cn(HEADER_CHIP_MUTED, className)} />
+            <Link
+              to="/accounts"
+              search={
+                walletChain
+                  ? { connectChain: walletChain }
+                  : { connect: market }
+              }
+              className={cn(HEADER_CHIP_MUTED, className)}
+            />
           }
         >
           <Wallet className="size-[15px]" />

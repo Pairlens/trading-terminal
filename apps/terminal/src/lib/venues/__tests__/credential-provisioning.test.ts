@@ -200,6 +200,11 @@ describe('the provisioning effect', () => {
     expect(provider).toContain('balanceScopeFor(credentialId, market)')
   })
 
+  test('a streamed balance keeps the mark of a shared account', () => {
+    // Without it the next update counts the same money twice.
+    expect(provider).toContain('sameAsSpot: b.sameAsSpot')
+  })
+
   test('the guard resolves a contract size the caller did not send', () => {
     // Copilot and bot orders arrive hintless.
     expect(provider).toContain('contractSizeFor(market, pair)')
