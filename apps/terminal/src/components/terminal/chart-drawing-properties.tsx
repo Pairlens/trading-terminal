@@ -148,7 +148,7 @@ export function ChartDrawingProperties({
               <button
                 key={color}
                 type="button"
-                className="size-6 rounded-pick outline-offset-2 outline-foreground focus-visible:outline-2 aria-pressed:outline-2"
+                className="size-6 rounded-pick inset-ring inset-ring-foreground/15 outline-offset-2 outline-foreground focus-visible:outline-2 aria-pressed:outline-2"
                 style={{ backgroundColor: color }}
                 onClick={() => patchDrawing({ color })}
                 aria-label={color}
