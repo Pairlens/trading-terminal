@@ -275,6 +275,9 @@ declare class PolymarketPatchable {
   constructor(config: Record<string, unknown>)
   options: Record<string, unknown>
   clobPublicGetPricesHistory(params?: Record<string, unknown>): Promise<unknown>
+  parseEventToMarkets(
+    event: Record<string, unknown>,
+  ): Array<Record<string, unknown>>
   request(
     path: string,
     api: Array<string>,
@@ -398,8 +401,17 @@ export function holdLastPrice(
 const GAMMA_MAX_AGE_MS = 30_000
 
 /**
- * Two transport repairs: a price-history route that still answers, and listings
- * that are not five minutes old.
+ * Two transport repairs, a price-history route that still answers and listings
+ * that are not five minutes old, and one name per outcome.
+ *
+ * **Names.** ccxt builds an outcome's name out of its event's slug and its
+ * market's. Asked for one by token id it parses the market without its event,
+ * so the same outcome is called `JON_OSSOFF...:YES` until the event is loaded
+ * and `DEMOCRATIC_PRESIDENTIAL_NOMINEE_2028_JON_OSSOFF...:YES` from then on.
+ * Streams wait under the name of the moment they started, so a page opened a
+ * second time (its token id is remembered, the event is still on its way)
+ * waited for a book that was delivered under the other one, for good. Gamma
+ * puts the event on the market, and it is read from there.
  *
  * **Listings.** Gamma marks its answers cacheable for five minutes, and both the
  * browser and the CDN in front of gamma hold it to that. Repeating an address
@@ -436,6 +448,17 @@ export function patchPolymarket(
     constructor(config: Record<string, unknown>) {
       super(config)
       this.options['maxPricesHistoryWindow'] = Number.MAX_SAFE_INTEGER
+    }
+
+    override parseEventToMarkets(
+      event: Record<string, unknown>,
+    ): Array<Record<string, unknown>> {
+      if (event['slug'] ?? event['id']) return super.parseEventToMarkets(event)
+      const markets = (event['markets'] ?? []) as Array<Record<string, unknown>>
+      return markets.flatMap((market) => {
+        const [own] = (market['events'] ?? []) as Array<Record<string, unknown>>
+        return super.parseEventToMarkets({ ...own, markets: [market] })
+      })
     }
 
     override request(

@@ -14,8 +14,8 @@
  * waiting on fake timers, so they pack well across cores.
  *
  * This is an on-demand tool, not a gate: CI runs the same suites on every
- * push, and `.github/workflows/live-connectors.yml` runs the live-exchange
- * conformance daily.
+ * push, and `.github/workflows/nightly.yml` runs the live-exchange
+ * conformance every night.
  *
  * Usage:
  *   bun run conformance                     # exits non-zero on failure
