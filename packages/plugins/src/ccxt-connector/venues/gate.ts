@@ -104,6 +104,9 @@ export const gateCcxtVenue: CcxtVenueConfig = {
   // BuyOrderRequiresPrice`) so it can compute the cost to spend; the trading
   // runtime fetches a reference price and passes it through.
   marketBuyRequiresPrice: true,
+  // Gate takes 28 characters after its own `t-` and ccxt refuses the whole
+  // order over a longer one. 112 random bits are still nobody else's id.
+  clientOrderId: (id) => id.slice(0, 28),
   requiresDesktop: true,
   // `/__gate-global` and `/__gate-testnet` exist in
   // apps/terminal/vite.config.ts, so browser dev reaches this venue and must

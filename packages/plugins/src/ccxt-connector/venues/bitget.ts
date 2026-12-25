@@ -154,6 +154,135 @@ export function resolveBitgetCcxtRestBase(): string {
   return isDevProxyAvailable() ? '/__bitget' : 'https://api.bitget.com'
 }
 
+/**
+ * Ambient class so the subclass below can `override` a method (see the same
+ * note on `CryptocomPatchable` in `./cryptocom`). Type position only.
+ */
+declare class BitgetPatchable {
+  createOrder(
+    symbol: string,
+    type: string,
+    side: string,
+    amount: number,
+    price?: number,
+    params?: Record<string, unknown>,
+  ): Promise<Record<string, unknown>>
+  handleUTAAndParams(
+    params: Record<string, unknown>,
+    methodName: string,
+    defaultValue?: boolean,
+  ): Promise<[boolean, Record<string, unknown>]>
+  createUtaOrderRequest(
+    symbol: string,
+    type: string,
+    side: string,
+    amount: number,
+    price?: number,
+    params?: Record<string, unknown>,
+  ): Record<string, unknown>
+  costToPrecision(symbol: string, cost: number): string
+}
+
+type BitgetPatchableCtor = new (
+  config: Record<string, unknown>,
+) => BitgetPatchable
+
+/**
+ * Writes spot orders the way each kind of Bitget account reads them. ccxt
+ * 4.5.97 covers half of it.
+ *
+ * A classic account takes a stop loss or take profit as a plan order behind a
+ * `triggerPrice`, and ccxt throws on `stopLossPrice` there. A unified account
+ * takes `stopLossPrice`, and ccxt drops `triggerPrice` there, which leaves a
+ * plain order that fills at once. For a unified account it also needs:
+ *
+ * - `qty` of a spot market buy is money ("For market buy orders, the unit is
+ *   quote coin"). ccxt puts the coins there: 1000 DOGE would buy for 1000
+ *   USDT. So this converts at the reference price, as the classic path does.
+ * - A stop loss or take profit defaults to `tpslMode: full`, which is the
+ *   whole position, and ccxt triggers it on the mark price, which spot has
+ *   none of. So this asks for the size of the order and the market price. Its
+ *   `qty` is always in the base coin, and a limit price on a market order
+ *   (our reference price) would turn it into a limit.
+ */
+export function patchBitget(Base: BitgetPatchableCtor): BitgetPatchableCtor {
+  return class PatchedBitget extends Base {
+    override async createOrder(
+      symbol: string,
+      type: string,
+      side: string,
+      amount: number,
+      price?: number,
+      params: Record<string, unknown> = {},
+    ): Promise<Record<string, unknown>> {
+      const { stopLossPrice, takeProfitPrice, ...rest } = params
+      const triggerPrice = stopLossPrice ?? takeProfitPrice
+      const planOrder =
+        triggerPrice !== undefined &&
+        !(await this.handleUTAAndParams({}, 'createOrder'))[0]
+      return super.createOrder(
+        symbol,
+        type,
+        side,
+        amount,
+        price,
+        planOrder ? { ...rest, triggerPrice } : params,
+      )
+    }
+
+    override createUtaOrderRequest(
+      symbol: string,
+      type: string,
+      side: string,
+      amount: number,
+      price?: number,
+      params: Record<string, unknown> = {},
+    ): Record<string, unknown> {
+      const { createMarketBuyOrderRequiresPrice, ...rest } = params
+      const isMarket = type === 'market'
+      const limitPrice = isMarket ? undefined : price
+
+      const trigger =
+        rest['stopLossPrice'] !== undefined
+          ? 'sl'
+          : rest['takeProfitPrice'] !== undefined
+            ? 'tp'
+            : null
+      if (trigger) {
+        return super.createUtaOrderRequest(
+          symbol,
+          type,
+          side,
+          amount,
+          limitPrice,
+          { tpslMode: 'partial', [`${trigger}TriggerBy`]: 'market', ...rest },
+        )
+      }
+
+      const request = super.createUtaOrderRequest(
+        symbol,
+        type,
+        side,
+        amount,
+        limitPrice,
+        rest,
+      )
+      if (!isMarket || side !== 'buy') return request
+      // `createMarketBuyOrderWithCost` turns the option off: that amount is
+      // money already.
+      if (createMarketBuyOrderRequiresPrice === false) {
+        return { ...request, qty: this.costToPrecision(symbol, amount) }
+      }
+      if (price === undefined) {
+        throw new Error(
+          'Bitget sizes market buys in money and no price is known',
+        )
+      }
+      return { ...request, qty: this.costToPrecision(symbol, amount * price) }
+    }
+  }
+}
+
 export const bitgetCcxtVenue: CcxtVenueConfig = {
   exchangeId: 'bitget',
   marketId: 'bitget',
@@ -176,7 +305,8 @@ export const bitgetCcxtVenue: CcxtVenueConfig = {
   marketBuyRequiresPrice: true,
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/pro/bitget.js')
-    return (module.default ?? module) as unknown as CcxtExchangeCtor
+    const Base = (module.default ?? module) as unknown as BitgetPatchableCtor
+    return patchBitget(Base) as unknown as CcxtExchangeCtor
   },
   options: {
     options: {
