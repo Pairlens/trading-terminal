@@ -49,22 +49,25 @@ serde_json = "1"
 # per-response by nonce + 'strict-dynamic' instead of 'unsafe-inline'.
 base64 = "0.22"
 getrandom = "0.2"
-# OS credential storage: macOS Keychain / Windows Credential Manager / Linux Secret Service
 # Idle-sleep inhibition while trading bots are armed (awake.rs). Bots run
 # locally, so a machine that suspends mid-position stops managing it.
 keepawake = { version = "0.6", default-features = false }
+# OS credential storage: Windows Credential Manager, Linux Secret Service, and
+# the macOS login keychain, which is only read to move items out of it
+# (src/credentials.rs).
 keyring = { version = "3", features = [
     "apple-native",
     "windows-native",
     "sync-secret-service",
 ] }
 
-# Touch ID protector for the credential vault (src/biometric.rs).
+# The data protection keychain (src/credentials.rs) and the Touch ID protector
+# for the credential vault (src/biometric.rs).
 #
-# `security-framework` is already in the lock file via `keyring`, so naming it
-# here adds no new crates; `objc2-local-authentication` adds exactly one, since
-# its objc2 / objc2-foundation / block2 dependencies are already pulled in by
-# Tauri. The official `tauri-plugin-biometric` is deliberately NOT used: its
+# `security-framework`, its `-sys` crate and `core-foundation` are already in
+# the lock file via `keyring`, so naming them here adds no new crates;
+# `objc2-local-authentication` adds exactly one, since its objc2 /
+# objc2-foundation / block2 dependencies are already pulled in by Tauri. The official `tauri-plugin-biometric` is deliberately NOT used: its
 # dependency list carries no platform crates at all — it is a bridge to the
 # Swift and Kotlin sides shipped for iOS/Android, with no desktop
 # implementation to call.
@@ -74,6 +77,8 @@ keyring = { version = "3", features = [
 # Touch ID item deterministically lives in the data protection keychain
 # rather than wherever the ACL happens to route it.
 security-framework = { version = "3", features = ["OSX_10_15"] }
+security-framework-sys = { version = "2.17", features = ["OSX_10_15"] }
+core-foundation = "0.10"
 objc2-local-authentication = { version = "0.3", default-features = false, features = [
     "std",
     "LABase",

@@ -244,6 +244,58 @@ describe('credentials store: sealed is not empty', () => {
   })
 })
 
+describe('adding on top of a list that could not be read', () => {
+  // Pressing Deny on a macOS keychain prompt ends here. The index is written
+  // from the list in memory, so writing it now would drop every account the
+  // keychain still holds.
+  const account = {
+    market: 'okx',
+    label: 'OKX Live',
+    mode: 'live' as const,
+    apiKey: 'k',
+    apiSecret: 's',
+  }
+  const wallet = { chain: 'solana' as const, address: 'a', label: 'Main' }
+
+  test('an unreadable keychain refuses, and writes nothing', async () => {
+    getCredentialImpl = async () => {
+      throw new Error('User canceled the operation.')
+    }
+    await expect(
+      useCredentialsStore.getState().addCredential(account),
+    ).rejects.toThrow()
+    await expect(
+      useWalletsStore.getState().addWallet(wallet, 'secret'),
+    ).rejects.toThrow()
+    expect(saved).toEqual([])
+    expect(useCredentialsStore.getState().credentials).toEqual([])
+    expect(useWalletsStore.getState().wallets).toEqual([])
+  })
+
+  test('a sealed vault says so, which is what opens the unlock dialog', async () => {
+    getCredentialImpl = async () => {
+      throw new VaultSealedError()
+    }
+    await expect(
+      useCredentialsStore.getState().addCredential(account),
+    ).rejects.toBeInstanceOf(VaultSealedError)
+    expect(saved).toEqual([])
+  })
+
+  test('an account added before the first read keeps the stored ones', async () => {
+    const stored = { ...account, id: 'abc', createdAt: 1 }
+    getCredentialImpl = async (key) => {
+      if (key === CREDENTIALS_INDEX_KEY) return JSON.stringify(['abc'])
+      return key === 'cred:abc' ? JSON.stringify(stored) : null
+    }
+    await useCredentialsStore.getState().addCredential(account)
+    const index = saved.find((entry) => entry.key === CREDENTIALS_INDEX_KEY)
+    const ids = JSON.parse(index!.value) as Array<string>
+    expect(ids).toHaveLength(2)
+    expect(ids[0]).toBe('abc')
+  })
+})
+
 describe('renaming a credential', () => {
   const stored = {
     id: 'abc',

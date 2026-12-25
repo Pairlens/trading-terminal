@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 
 import type { WalletChain } from '@pairlens/market-engine/adapter'
+import { assertListRead } from './assert-list-read'
 import { deleteCredential, getCredential, saveCredential } from '@/lib/keychain'
 import i18n from '@/lib/i18n'
 import { isVaultSealed } from '@/lib/security/vault/vault-errors'
@@ -224,6 +225,7 @@ export const useWalletsStore = create<WalletsState>((set, get) => ({
     // Same order as `addCredential`: readiness, then the vault.
     assertTradingReady()
     await assertCanAddCredential()
+    await assertListRead(get)
     const id = generateId()
     const entry: CryptoWallet = {
       ...wallet,
