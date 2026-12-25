@@ -15,7 +15,8 @@ mkdir -p "$out"
 open -n "$app"
 sleep 35
 
-windows="$(swift "$here/windows.swift" Pairlens)"
+# 2 is this script's own failure. It says nothing about the app.
+windows="$(swift "$here/windows.swift" Pairlens)" || exit 2
 # A runner may refuse the picture. The windows are the check.
 screencapture -x "$out/mac-launch.png" || true
 running=no

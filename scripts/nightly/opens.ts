@@ -19,7 +19,11 @@ mkdirSync(folder, { recursive: true })
 let opened = false
 for (let attempt = 0; attempt < 2 && !opened; attempt++) {
   const run = Bun.spawn(launch, { stdout: 'inherit', stderr: 'inherit' })
-  opened = (await run.exited) === 0
+  const code = await run.exited
+  // 1 is the app that did not open. Anything else is the check that broke, and
+  // without a report the run says "did not finish".
+  if (code > 1) throw new Error(`the launch script ended with ${code}`)
+  opened = code === 0
 }
 
 const report: Report = {

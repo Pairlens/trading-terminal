@@ -2,6 +2,7 @@
 //
 //   swift windows.swift Pairlens
 import CoreGraphics
+import Foundation
 
 let owner = CommandLine.arguments[1]
 let onScreen =
