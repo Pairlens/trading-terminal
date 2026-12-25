@@ -1,0 +1,2381 @@
+{
+  "pairlens-core": {
+    "name": "Pairlens Core",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-core",
+    "can": [
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "workflow:step-types"
+    ],
+    "panels": [
+      {
+        "name": "Chart",
+        "text": "Candlestick chart with indicators and drawing tools"
+      },
+      {
+        "name": "Data log",
+        "text": "The chart’s last 20 bars as numbers: open, high, low, close and volume"
+      },
+      {
+        "name": "Market depth",
+        "text": "Cumulative market depth chart for the active pair"
+      },
+      {
+        "name": "Order book",
+        "text": "Live order book with bid/ask depth visualization"
+      },
+      {
+        "name": "Trades",
+        "text": "Live trade tape with every public execution as it prints"
+      },
+      {
+        "name": "Multi-Price",
+        "text": "The same pair priced on every exchange at once, ranked to spot the best fill"
+      },
+      {
+        "name": "Pair info",
+        "text": "What the coin or company is: a description, its size, its age and its links"
+      },
+      {
+        "name": "Venue ladder",
+        "text": "Every connected venue's best bid and ask for this pair, ranked so the cheapest fill is the top row"
+      },
+      {
+        "name": "Pair dossier",
+        "text": "The stats that decide a size: the day's range, volume, volatility, and what each venue's spread costs you"
+      },
+      {
+        "name": "Trade",
+        "text": "Place market, limit, and stop orders with risk controls"
+      },
+      {
+        "name": "Positions",
+        "text": "Monitor open positions, P&L, and trade history"
+      },
+      {
+        "name": "Portfolio",
+        "text": "Account holdings with allocation breakdown"
+      },
+      {
+        "name": "Risk",
+        "text": "Portfolio risk metrics and guardrail configuration"
+      },
+      {
+        "name": "Markets",
+        "text": "Browse all available trading pairs across exchanges"
+      },
+      {
+        "name": "Watchlist",
+        "text": "Track your favorite pairs in a customizable list"
+      },
+      {
+        "name": "Liquidity heatmap",
+        "text": "Orderbook liquidity heatmap showing depth across price levels over time"
+      },
+      {
+        "name": "Recent tickers",
+        "text": "Recently viewed pairs with live prices for quick switching"
+      },
+      {
+        "name": "Web panel",
+        "text": "Embed any website as a panel in your workspace"
+      }
+    ]
+  },
+  "pairlens-intelligence": {
+    "name": "Pairlens Cloud",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-intelligence",
+    "can": [
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "market-data:symbol-logo",
+      "market-data:liquidations"
+    ],
+    "panels": [
+      {
+        "name": "News",
+        "text": "Real-time crypto news aggregated from top sources"
+      },
+      {
+        "name": "Symbol news",
+        "text": "News and sentiment analysis for the active trading pair"
+      },
+      {
+        "name": "Social",
+        "text": "Social sentiment and community activity for a pair"
+      },
+      {
+        "name": "Top coins",
+        "text": "Rank coins by volume, market cap, and price change"
+      },
+      {
+        "name": "Heatmap",
+        "text": "Visualize market performance across sectors at a glance"
+      },
+      {
+        "name": "Fear & Greed",
+        "text": "Market sentiment gauge based on the Fear & Greed Index"
+      },
+      {
+        "name": "Market pulse",
+        "text": "The whole market on one card: total cap, volume, BTC dominance and how many pairs are up or down"
+      },
+      {
+        "name": "Movers",
+        "text": "The day's biggest gainers and losers with the volume behind them, so a real move stands out from a wick"
+      },
+      {
+        "name": "Sector tape",
+        "text": "Every sector as a chip with its move and a breadth bar, so rotation reads in one glance"
+      },
+      {
+        "name": "Sector peers",
+        "text": "How the rest of this pair's sector traded today, with the pair itself pinned on top"
+      }
+    ]
+  },
+  "pairlens-community": {
+    "name": "Pairlens Community",
+    "version": "1.0.0",
+    "code": "apps/terminal/src/lib/workspace-store/community-store-plugin.ts",
+    "can": ["workspace-store:catalog"]
+  },
+  "user-indicators": {
+    "name": "My Indicators",
+    "version": "1.0.0",
+    "code": "apps/terminal/src/lib/indicators/user-indicators-plugin.ts",
+    "can": ["chart:indicator"]
+  },
+  "pairlens-predictions": {
+    "name": "Pairlens Predictions",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-predictions",
+    "can": [],
+    "panels": [
+      {
+        "name": "Events",
+        "text": "Browse prediction-market events and open an outcome's chart"
+      },
+      {
+        "name": "Prediction positions",
+        "text": "Contracts you hold, their cost and when they resolve"
+      },
+      {
+        "name": "Categories",
+        "text": "Every event category with a live contract count, so the board narrows in one click"
+      },
+      {
+        "name": "Event board",
+        "text": "Live event markets as cards: the question, Yes and No in cents, volume, and when it resolves"
+      },
+      {
+        "name": "Crypto up/down",
+        "text": "The recurring BTC, ETH and SOL up-or-down windows on Kalshi and Polymarket, priced against live spot"
+      },
+      {
+        "name": "Odds movers",
+        "text": "The contracts whose probability moved most today, with the move stated in points"
+      },
+      {
+        "name": "Resolving soon",
+        "text": "Contracts closest to settlement, sorted by the clock rather than by volume"
+      },
+      {
+        "name": "Event header",
+        "text": "The question, when and how it resolves, and the probability the market is paying right now"
+      },
+      {
+        "name": "Probability chart",
+        "text": "Every outcome in the event on one time axis, with a crosshair that reads them all at once"
+      },
+      {
+        "name": "Event brief",
+        "text": "What this contract pays on, in the venue’s own words, with the settlement date and what has traded through it"
+      },
+      {
+        "name": "What moved it",
+        "text": "Headlines on a timeline, each stamped with the probability move it caused"
+      },
+      {
+        "name": "Outcome ladder",
+        "text": "Every runner in the event priced in cents, sortable and searchable, with a stake button on each row"
+      },
+      {
+        "name": "Basket ticket",
+        "text": "Stake several outcomes at once, with the total cost, the stated overround and your worst case before you submit"
+      }
+    ],
+    "boards": [
+      {
+        "name": "Prediction Terminal",
+        "columns": [
+          {
+            "width": 58,
+            "cells": [
+              {
+                "height": 21,
+                "panes": ["Event header"]
+              },
+              {
+                "height": 40,
+                "panes": ["Probability chart"]
+              },
+              {
+                "height": 39,
+                "panes": [
+                  "Outcome ladder",
+                  "What moved it",
+                  "Trades",
+                  "Prediction positions"
+                ]
+              }
+            ]
+          },
+          {
+            "width": 19,
+            "cells": [
+              {
+                "height": 36,
+                "panes": ["Order book"]
+              },
+              {
+                "height": 64,
+                "panes": ["Trade"]
+              }
+            ]
+          },
+          {
+            "width": 23,
+            "cells": [
+              {
+                "height": 46,
+                "panes": ["Event brief"]
+              },
+              {
+                "height": 54,
+                "panes": ["Events"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Prediction Discovery",
+        "columns": [
+          {
+            "width": 16,
+            "cells": [
+              {
+                "height": 71,
+                "panes": ["Categories"]
+              },
+              {
+                "height": 29,
+                "panes": ["Resolving soon"]
+              }
+            ]
+          },
+          {
+            "width": 58,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Event board"]
+              }
+            ]
+          },
+          {
+            "width": 26,
+            "cells": [
+              {
+                "height": 72,
+                "panes": ["Crypto up/down"]
+              },
+              {
+                "height": 28,
+                "panes": ["Odds movers"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Crypto Up/Down",
+        "columns": [
+          {
+            "width": 68,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Crypto up/down"]
+              }
+            ]
+          },
+          {
+            "width": 32,
+            "cells": [
+              {
+                "height": 50,
+                "panes": ["Watchlist"]
+              },
+              {
+                "height": 50,
+                "panes": ["Odds movers"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Prediction Race",
+        "columns": [
+          {
+            "width": 63,
+            "cells": [
+              {
+                "height": 19,
+                "panes": ["Event header"]
+              },
+              {
+                "height": 43,
+                "panes": ["Probability chart"]
+              },
+              {
+                "height": 38,
+                "panes": ["Outcome ladder"]
+              }
+            ]
+          },
+          {
+            "width": 17,
+            "cells": [
+              {
+                "height": 30,
+                "panes": ["Order book"]
+              },
+              {
+                "height": 70,
+                "panes": ["Basket ticket"]
+              }
+            ]
+          },
+          {
+            "width": 20,
+            "cells": [
+              {
+                "height": 40,
+                "panes": ["Event brief"]
+              },
+              {
+                "height": 36,
+                "panes": ["Trades"]
+              },
+              {
+                "height": 24,
+                "panes": ["Prediction positions"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pairlens-cex-futures": {
+    "name": "Pairlens Futures",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-cex-futures",
+    "can": [],
+    "panels": [
+      {
+        "name": "Futures positions",
+        "text": "Open perpetual positions, their mark price and liquidation level"
+      },
+      {
+        "name": "Funding matrix",
+        "text": "Funding for every perp on every venue you connected, in one grid you can sort by any column"
+      },
+      {
+        "name": "Basis monitor",
+        "text": "Perp against spot in basis points and annualised, so carry reads as a yield instead of a gap"
+      },
+      {
+        "name": "Open interest",
+        "text": "Open interest per contract with its 24h change, so crowding shows up before price does"
+      },
+      {
+        "name": "Funding extremes",
+        "text": "The dearest and cheapest carry, each rate ranked against that contract's own 30-day funding range"
+      },
+      {
+        "name": "Funding belt",
+        "text": "The countdown to the next funding stamp, the current and predicted rate, and what your size pays or earns"
+      },
+      {
+        "name": "Liquidation map",
+        "text": "A time-by-price heatmap of what the venue actually liquidated, painted behind the contract's candles with your own liquidation prices over it"
+      },
+      {
+        "name": "Margin health",
+        "text": "Margin ratio, maintenance against equity, liquidation distance, and what an adverse move would do to all three"
+      },
+      {
+        "name": "Risk controls",
+        "text": "Your daily loss cap, trade count, position size and kill switch, editable where the trade happens"
+      }
+    ],
+    "boards": [
+      {
+        "name": "Perps Terminal",
+        "columns": [
+          {
+            "width": 79,
+            "cells": [
+              {
+                "height": 71,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 24,
+                "panes": [
+                  "Trades",
+                  "Futures positions",
+                  "Data log",
+                  "Market depth",
+                  "Pair info"
+                ]
+              },
+              {
+                "height": 5,
+                "panes": ["Risk"]
+              }
+            ]
+          },
+          {
+            "width": 21,
+            "cells": [
+              {
+                "height": 52,
+                "panes": ["Order book"]
+              },
+              {
+                "height": 48,
+                "panes": ["Trade"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Perps Discovery",
+        "columns": [
+          {
+            "width": 75,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Funding matrix"]
+              }
+            ]
+          },
+          {
+            "width": 25,
+            "cells": [
+              {
+                "height": 43,
+                "panes": ["Funding extremes"]
+              },
+              {
+                "height": 26,
+                "panes": ["Open interest"]
+              },
+              {
+                "height": 31,
+                "panes": ["Basis monitor"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Perps Carry",
+        "columns": [
+          {
+            "width": 80,
+            "cells": [
+              {
+                "height": 12,
+                "panes": ["Funding belt"]
+              },
+              {
+                "height": 63,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 25,
+                "panes": ["Futures positions", "Trades", "Data log"]
+              }
+            ]
+          },
+          {
+            "width": 20,
+            "cells": [
+              {
+                "height": 31,
+                "panes": ["Order book"]
+              },
+              {
+                "height": 69,
+                "panes": ["Trade"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Perps Risk",
+        "columns": [
+          {
+            "width": 59,
+            "cells": [
+              {
+                "height": 71,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 29,
+                "panes": ["Liquidation map"]
+              }
+            ]
+          },
+          {
+            "width": 23,
+            "cells": [
+              {
+                "height": 41,
+                "panes": ["Margin health"]
+              },
+              {
+                "height": 59,
+                "panes": ["Risk controls"]
+              }
+            ]
+          },
+          {
+            "width": 18,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Trade"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pairlens-dex": {
+    "name": "Pairlens DEX",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-dex",
+    "can": [],
+    "panels": [
+      {
+        "name": "Chains",
+        "text": "Every chain you have a connector for, with gas, liquidity and 24h volume beside it"
+      },
+      {
+        "name": "Pool map",
+        "text": "Pools ranked by volume against liquidity, so the ones actually trading come first"
+      },
+      {
+        "name": "Liquidity flow",
+        "text": "Net liquidity in and out per interval, so a pool draining shows up before the price does"
+      },
+      {
+        "name": "Pool detail",
+        "text": "The selected pool at a glance, one click from its chart and a swap"
+      },
+      {
+        "name": "Pool stats",
+        "text": "Reserves on both sides, value locked, 24h volume, the fee tier, and price impact at three sizes"
+      },
+      {
+        "name": "On-chain trades",
+        "text": "Every swap through the pool as it confirms, with the wallet and a link to the transaction"
+      },
+      {
+        "name": "Route",
+        "text": "How the aggregator splits your swap across pools, so the slippage has a stated cause"
+      },
+      {
+        "name": "Fee accrual",
+        "text": "What a collect would pay your wallet right now, both legs, per position and in total"
+      },
+      {
+        "name": "LP position",
+        "text": "Your range against the live pool price, what the liquidity is made of, and fees not yet collected"
+      },
+      {
+        "name": "Manage liquidity",
+        "text": "Move the range, add or pull liquidity, and claim fees without leaving the chart"
+      },
+      {
+        "name": "Chain ladder",
+        "text": "The same token priced on every chain, with gas folded in, so the best total wins rather than the best quote"
+      },
+      {
+        "name": "Bridge route",
+        "text": "Source chain, target chain, the bridge, its fee and how long it takes, ready to execute"
+      },
+      {
+        "name": "In flight",
+        "text": "Transfers still confirming, each with the stage it has reached"
+      }
+    ],
+    "boards": [
+      {
+        "name": "DEX Terminal",
+        "columns": [
+          {
+            "width": 58,
+            "cells": [
+              {
+                "height": 65,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 35,
+                "panes": ["Pool stats"]
+              }
+            ]
+          },
+          {
+            "width": 24,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["On-chain trades"]
+              }
+            ]
+          },
+          {
+            "width": 18,
+            "cells": [
+              {
+                "height": 77,
+                "panes": ["Trade"]
+              },
+              {
+                "height": 23,
+                "panes": ["Route"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DEX Degen",
+        "columns": [
+          {
+            "width": 60,
+            "cells": [
+              {
+                "height": 68,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 32,
+                "panes": ["Trade"]
+              }
+            ]
+          },
+          {
+            "width": 40,
+            "cells": [
+              {
+                "height": 50,
+                "panes": ["Recent tickers"]
+              },
+              {
+                "height": 50,
+                "panes": ["On-chain trades"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DEX Discovery",
+        "columns": [
+          {
+            "width": 17,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Chains"]
+              }
+            ]
+          },
+          {
+            "width": 58.5,
+            "cells": [
+              {
+                "height": 74,
+                "panes": ["Pool map"]
+              },
+              {
+                "height": 26,
+                "panes": ["Liquidity flow"]
+              }
+            ]
+          },
+          {
+            "width": 24.5,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Pool detail"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DEX Liquidity",
+        "columns": [
+          {
+            "width": 56,
+            "cells": [
+              {
+                "height": 69,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 31,
+                "panes": ["Fee accrual"]
+              }
+            ]
+          },
+          {
+            "width": 24,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["LP position"]
+              }
+            ]
+          },
+          {
+            "width": 20,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Manage liquidity"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DEX Cross-Chain",
+        "columns": [
+          {
+            "width": 59,
+            "cells": [
+              {
+                "height": 34,
+                "panes": ["Chain ladder"]
+              },
+              {
+                "height": 66,
+                "panes": ["Chart"]
+              }
+            ]
+          },
+          {
+            "width": 23,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Bridge route"]
+              }
+            ]
+          },
+          {
+            "width": 18,
+            "cells": [
+              {
+                "height": 78,
+                "panes": ["In flight"]
+              },
+              {
+                "height": 22,
+                "panes": ["Recent tickers"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pairlens-memecoins": {
+    "name": "Pairlens Memecoins",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-memecoins",
+    "can": [],
+    "panels": [
+      {
+        "name": "New mints",
+        "text": "Tokens minted in the last few hours, newest first, with holders and early flow."
+      },
+      {
+        "name": "Graduating",
+        "text": "Tokens climbing a bonding curve, ranked by how close they are to migrating to a real pool."
+      },
+      {
+        "name": "Graduated",
+        "text": "Tokens that completed their curve and now trade on an AMM pool, most recent first."
+      },
+      {
+        "name": "Legendary",
+        "text": "Large-cap memecoins across every chain, ranked by market cap."
+      },
+      {
+        "name": "Token stats",
+        "text": "Market cap, FDV, liquidity, holders and bonding-curve progress for the active token."
+      },
+      {
+        "name": "Buy / sell flow",
+        "text": "Buys against sells at four horizons, with the move and the traded volume behind each."
+      },
+      {
+        "name": "Token safety",
+        "text": "Mint and freeze authority, holder concentration, and the deployer's history."
+      }
+    ],
+    "boards": [
+      {
+        "name": "Memecoin Discovery",
+        "columns": [
+          {
+            "width": 25,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["New mints"]
+              }
+            ]
+          },
+          {
+            "width": 25,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Graduating"]
+              }
+            ]
+          },
+          {
+            "width": 25,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Graduated"]
+              }
+            ]
+          },
+          {
+            "width": 25,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Legendary"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Memecoin Terminal",
+        "columns": [
+          {
+            "width": 58,
+            "cells": [
+              {
+                "height": 64,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 36,
+                "panes": ["On-chain trades", "Buy / sell flow"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 40,
+                "panes": ["Token stats"]
+              },
+              {
+                "height": 25,
+                "panes": ["Token safety"]
+              },
+              {
+                "height": 35,
+                "panes": ["Pool stats"]
+              }
+            ]
+          },
+          {
+            "width": 20,
+            "cells": [
+              {
+                "height": 60,
+                "panes": ["Trade"]
+              },
+              {
+                "height": 40,
+                "panes": ["Positions"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Memecoin Sniper",
+        "columns": [
+          {
+            "width": 34,
+            "cells": [
+              {
+                "height": 50,
+                "panes": ["New mints"]
+              },
+              {
+                "height": 50,
+                "panes": ["Graduating"]
+              }
+            ]
+          },
+          {
+            "width": 44,
+            "cells": [
+              {
+                "height": 62,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 38,
+                "panes": ["Buy / sell flow"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 58,
+                "panes": ["Trade"]
+              },
+              {
+                "height": 42,
+                "panes": ["Token safety"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pairlens-nfts": {
+    "name": "Pairlens NFTs",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-nfts",
+    "can": [],
+    "panels": [
+      {
+        "name": "Chains",
+        "text": "Pick the chain every NFT panel shows."
+      },
+      {
+        "name": "Collections",
+        "text": "Collections as cards or a table, with 90 days of their floor."
+      },
+      {
+        "name": "Volume today",
+        "text": "The collections that traded the most today, as bars."
+      },
+      {
+        "name": "Floor movers",
+        "text": "The floors that rose and fell the most in 24 hours."
+      },
+      {
+        "name": "New",
+        "text": "Recently deployed collections that are seeing their first volume."
+      },
+      {
+        "name": "Big sales",
+        "text": "High-value sales as they print, across every indexed collection."
+      },
+      {
+        "name": "Collection",
+        "text": "Floor, volume, supply, holders and the share of supply listed."
+      },
+      {
+        "name": "Ladder",
+        "text": "Listings and collection offers as a two-sided ladder with real depth."
+      },
+      {
+        "name": "Listings",
+        "text": "The ask side: every listed item, cheapest first."
+      },
+      {
+        "name": "Offers",
+        "text": "The bid side: collection, trait and token offers with executable size."
+      },
+      {
+        "name": "Sales",
+        "text": "This collection's tape, newest print first."
+      },
+      {
+        "name": "Items",
+        "text": "Browse the collection's tokens with their asks and rarity."
+      },
+      {
+        "name": "Traits",
+        "text": "Every trait value with how many tokens carry it and how rare that makes them. Floors per trait arrive when a provider publishes them."
+      },
+      {
+        "name": "NFT ticket",
+        "text": "Buy the floor, sweep, make an offer, list an item or accept a bid."
+      },
+      {
+        "name": "My items",
+        "text": "What this wallet holds in the collection, with cost basis and mark."
+      }
+    ],
+    "boards": [
+      {
+        "name": "NFT Desk",
+        "columns": [
+          {
+            "width": 55,
+            "cells": [
+              {
+                "height": 58,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 42,
+                "panes": ["Items", "Sales", "Traits"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 52,
+                "panes": ["Ladder"]
+              },
+              {
+                "height": 48,
+                "panes": ["Listings", "Offers"]
+              }
+            ]
+          },
+          {
+            "width": 23,
+            "cells": [
+              {
+                "height": 60,
+                "panes": ["NFT ticket"]
+              },
+              {
+                "height": 40,
+                "panes": ["Collection", "My items"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Collector",
+        "columns": [
+          {
+            "width": 60,
+            "cells": [
+              {
+                "height": 20,
+                "panes": ["Collection"]
+              },
+              {
+                "height": 80,
+                "panes": ["Items"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 60,
+                "panes": ["Traits"]
+              },
+              {
+                "height": 40,
+                "panes": ["My items"]
+              }
+            ]
+          },
+          {
+            "width": 18,
+            "cells": [
+              {
+                "height": 55,
+                "panes": ["NFT ticket"]
+              },
+              {
+                "height": 45,
+                "panes": ["Sales"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "NFT Discovery",
+        "columns": [
+          {
+            "width": 77,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Collections"]
+              }
+            ]
+          },
+          {
+            "width": 23,
+            "cells": [
+              {
+                "height": 30,
+                "panes": ["Chains"]
+              },
+              {
+                "height": 40,
+                "panes": ["Floor movers", "New", "Big sales"]
+              },
+              {
+                "height": 30,
+                "panes": ["Volume today"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "NFT Flow",
+        "columns": [
+          {
+            "width": 58,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Big sales"]
+              }
+            ]
+          },
+          {
+            "width": 42,
+            "cells": [
+              {
+                "height": 45,
+                "panes": ["Floor movers"]
+              },
+              {
+                "height": 55,
+                "panes": ["Collections"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pairlens-equities": {
+    "name": "Pairlens Equities",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/pairlens-equities",
+    "can": [],
+    "panels": [
+      {
+        "name": "Session",
+        "text": "Where the trading day is right now, from the broker's own calendar, holidays and half days included"
+      },
+      {
+        "name": "Earnings calendar",
+        "text": "Who reports and when, before or after the bell, with the estimate they have to beat, plus what is about to list"
+      },
+      {
+        "name": "Economic calendar",
+        "text": "Macro releases by the clock, with impact, the prior print and the market-implied figure"
+      },
+      {
+        "name": "Session clock",
+        "text": "A one-line clock for the trading day, so an out-of-hours ticket is never a surprise"
+      },
+      {
+        "name": "Level 1",
+        "text": "Bid, ask and sizes, the spread, the day's range, and a halt row when the tape calls one"
+      },
+      {
+        "name": "Company",
+        "text": "Valuation, growth, margins, the next catalyst and where the analysts sit, in one panel"
+      },
+      {
+        "name": "Insider activity",
+        "text": "Recent Form 4 filings: who inside the company bought or sold, how much, and at what price"
+      },
+      {
+        "name": "Your position",
+        "text": "What you hold in this symbol: quantity, cost, mark, and both the day and the open profit"
+      }
+    ],
+    "boards": [
+      {
+        "name": "Equities Terminal",
+        "columns": [
+          {
+            "width": 78,
+            "cells": [
+              {
+                "height": 8,
+                "panes": ["Session clock"]
+              },
+              {
+                "height": 62,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 30,
+                "panes": ["Trades", "Positions", "Data log"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 26,
+                "panes": ["Level 1"]
+              },
+              {
+                "height": 74,
+                "panes": ["Trade", "Symbol news"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Equities Desk",
+        "columns": [
+          {
+            "width": 28,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Markets"]
+              }
+            ]
+          },
+          {
+            "width": 46,
+            "cells": [
+              {
+                "height": 68,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 32,
+                "panes": ["Positions"]
+              }
+            ]
+          },
+          {
+            "width": 26,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["News"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Equities Discovery",
+        "columns": [
+          {
+            "width": 25,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Movers"]
+              }
+            ]
+          },
+          {
+            "width": 50.5,
+            "cells": [
+              {
+                "height": 55,
+                "panes": ["Session"]
+              },
+              {
+                "height": 45,
+                "panes": ["Earnings calendar"]
+              }
+            ]
+          },
+          {
+            "width": 24.5,
+            "cells": [
+              {
+                "height": 60,
+                "panes": ["Economic calendar"]
+              },
+              {
+                "height": 40,
+                "panes": ["News"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Equities Company",
+        "columns": [
+          {
+            "width": 54,
+            "cells": [
+              {
+                "height": 45,
+                "panes": ["Chart"]
+              },
+              {
+                "height": 31,
+                "panes": ["Company"]
+              },
+              {
+                "height": 24,
+                "panes": ["Insider activity"]
+              }
+            ]
+          },
+          {
+            "width": 24,
+            "cells": [
+              {
+                "height": 100,
+                "panes": ["Symbol news"]
+              }
+            ]
+          },
+          {
+            "width": 22,
+            "cells": [
+              {
+                "height": 77,
+                "panes": ["Your position"]
+              },
+              {
+                "height": 23,
+                "panes": ["Trade"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "groq-inference": {
+    "name": "Groq Inference",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/groq-inference",
+    "can": ["ai:inference"],
+    "model": "llama-3.3-70b-versatile"
+  },
+  "openai-inference": {
+    "name": "OpenAI Inference",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/openai-inference",
+    "can": ["ai:inference"],
+    "model": "gpt-6.2-sol"
+  },
+  "deepseek-inference": {
+    "name": "DeepSeek Inference",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/deepseek-inference",
+    "can": ["ai:inference"],
+    "model": "deepseek-flash"
+  },
+  "anthropic-inference": {
+    "name": "Anthropic Inference",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/anthropic-inference",
+    "can": ["ai:inference"],
+    "model": "claude-opus-5-6"
+  },
+  "openrouter-inference": {
+    "name": "OpenRouter",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/openrouter-inference",
+    "can": ["ai:inference"],
+    "model": "openrouter/auto"
+  },
+  "xai-inference": {
+    "name": "xAI (Grok)",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/xai-inference",
+    "can": ["ai:inference"],
+    "model": "grok-4.7"
+  },
+  "gemini-inference": {
+    "name": "Google Gemini",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/gemini-inference",
+    "can": ["ai:inference"],
+    "model": "gemini-3.8-flash"
+  },
+  "local-inference": {
+    "name": "Local or custom model",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/local-inference",
+    "can": ["ai:inference"]
+  },
+  "tavily-search": {
+    "name": "Tavily Search",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/tavily-search",
+    "can": ["ai:web-search"]
+  },
+  "exa-search": {
+    "name": "Exa Search",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/exa-search",
+    "can": ["ai:web-search"]
+  },
+  "pairlens": {
+    "name": "Pairlens",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/pairlens",
+    "can": ["theme:override"]
+  },
+  "zen-trading": {
+    "name": "Zen Trading",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/zen-trading",
+    "can": ["theme:override"]
+  },
+  "cyberpunk-neon": {
+    "name": "Cyberpunk Neon",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/cyberpunk-neon",
+    "can": ["theme:override"]
+  },
+  "earth-tones": {
+    "name": "Earth Tones",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/earth-tones",
+    "can": ["theme:override"]
+  },
+  "terminal-classic": {
+    "name": "Terminal Classic",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/terminal-classic",
+    "can": ["theme:override"]
+  },
+  "crypto-gold": {
+    "name": "Crypto Gold",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/crypto-gold",
+    "can": ["theme:override"]
+  },
+  "arctic-blue": {
+    "name": "Arctic Blue",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/arctic-blue",
+    "can": ["theme:override"]
+  },
+  "infrared": {
+    "name": "Infrared",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/infrared",
+    "can": ["theme:override"]
+  },
+  "emerald-matrix": {
+    "name": "Emerald Matrix",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/emerald-matrix",
+    "can": ["theme:override"]
+  },
+  "royal-violet": {
+    "name": "Royal Violet",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/royal-violet",
+    "can": ["theme:override"]
+  },
+  "midnight-ember": {
+    "name": "Midnight Ember",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/midnight-ember",
+    "can": ["theme:override"]
+  },
+  "sakura-bloom": {
+    "name": "Sakura Bloom",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/sakura-bloom",
+    "can": ["theme:override"]
+  },
+  "electric-lime": {
+    "name": "Electric Lime",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/electric-lime",
+    "can": ["theme:override"]
+  },
+  "burnt-orange": {
+    "name": "Burnt Orange",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/burnt-orange",
+    "can": ["theme:override"]
+  },
+  "night-city": {
+    "name": "Night City",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/night-city",
+    "can": ["theme:override"]
+  },
+  "eye-comfort": {
+    "name": "Eye Comfort",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/eye-comfort",
+    "can": ["theme:override"]
+  },
+  "high-contrast": {
+    "name": "High Contrast",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/high-contrast",
+    "can": ["theme:override"]
+  },
+  "boomerg": {
+    "name": "Boomerg",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/themes/boomerg",
+    "can": ["theme:override"]
+  },
+  "okx-market-connector": {
+    "name": "OKX Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/okx.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret", "Passphrase"],
+      "paper": true
+    }
+  },
+  "binance-market-connector": {
+    "name": "Binance Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/binance.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true
+    }
+  },
+  "bybit-market-connector": {
+    "name": "ByBit Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/bybit.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true
+    },
+    "refused": ["US"]
+  },
+  "bitvavo-market-connector": {
+    "name": "Bitvavo Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/bitvavo.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "6h",
+      "1d",
+      "1w"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": false
+    },
+    "refused": ["US"]
+  },
+  "mexc-market-connector": {
+    "name": "MEXC Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/mexc.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": false,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": false
+    },
+    "refused": ["CA", "CN", "GB", "HK", "SG", "US"]
+  },
+  "kucoin-market-connector": {
+    "name": "KuCoin Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/kucoin.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret", "Passphrase"],
+      "paper": true
+    },
+    "refused": ["US"]
+  },
+  "gate-market-connector": {
+    "name": "Gate.io Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/gate.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w", "1M"],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true
+    }
+  },
+  "coinbase-market-connector": {
+    "name": "Coinbase Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/coinbase.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "6h",
+      "1d",
+      "1w"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret (PEM)"],
+      "paper": true
+    }
+  },
+  "bitget-market-connector": {
+    "name": "Bitget Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/bitget.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "6h",
+      "1d",
+      "3d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret", "Passphrase"],
+      "paper": true
+    }
+  },
+  "kraken-market-connector": {
+    "name": "Kraken Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/kraken.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true
+    }
+  },
+  "htx-market-connector": {
+    "name": "HTX Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/htx.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": false
+    }
+  },
+  "cryptocom-market-connector": {
+    "name": "Crypto.com Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/cryptocom.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1M"],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true
+    }
+  },
+  "bitfinex-market-connector": {
+    "name": "Bitfinex Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/bitfinex.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": false
+    }
+  },
+  "upbit-market-connector": {
+    "name": "Upbit Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-connector/venues/upbit.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "trading:orders",
+      "trading:balances",
+      "market-data:ticker-snapshot",
+      "market-data:trades"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": false,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": false
+    }
+  },
+  "alpaca-market-connector": {
+    "name": "Alpaca Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/alpaca-market-connector",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:history",
+      "market-data:ticker-snapshot",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions",
+      "market-data:session"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "key": {
+      "fields": ["API Key ID", "Secret Key"],
+      "paper": true
+    }
+  },
+  "kalshi-market-connector": {
+    "name": "Kalshi Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/prediction-connector/venues/kalshi.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:discovery:search",
+      "market-data:events",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": ["1m", "1h", "1d"],
+    "stops": false,
+    "key": {
+      "fields": ["API Key ID", "RSA Private Key (PEM)"],
+      "paper": true
+    }
+  },
+  "polymarket-market-connector": {
+    "name": "Polymarket Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/prediction-connector/venues/polymarket.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:discovery:search",
+      "market-data:events",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": ["1m", "5m", "1h", "1d"],
+    "stops": false,
+    "look": ["US"]
+  },
+  "binance-futures-market-connector": {
+    "name": "Binance Futures Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-futures-connector/venues/binance-futures.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:funding",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "leverage": 125,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true,
+      "of": "binance"
+    },
+    "refused": ["US"]
+  },
+  "bybit-futures-market-connector": {
+    "name": "ByBit Futures Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-futures-connector/venues/bybit-futures.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:funding",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "leverage": 100,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true,
+      "of": "bybit"
+    },
+    "refused": ["US"]
+  },
+  "okx-futures-market-connector": {
+    "name": "OKX Futures Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-futures-connector/venues/okx-futures.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:funding",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "4h",
+      "1d",
+      "3d",
+      "1w",
+      "1M"
+    ],
+    "stops": true,
+    "leverage": 100,
+    "key": {
+      "fields": ["API Key", "API Secret", "Passphrase"],
+      "paper": true,
+      "of": "okx"
+    }
+  },
+  "kucoin-futures-market-connector": {
+    "name": "KuCoin Futures Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-futures-connector/venues/kucoin-futures.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:funding",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"],
+    "stops": true,
+    "leverage": 125,
+    "key": {
+      "fields": ["API Key", "API Secret", "Passphrase"],
+      "paper": false,
+      "of": "kucoin"
+    },
+    "refused": ["US"]
+  },
+  "kraken-futures-market-connector": {
+    "name": "Kraken Futures Market Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/ccxt-futures-connector/venues/kraken-futures.ts",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:orderbook",
+      "market-data:trades",
+      "market-data:history",
+      "market-data:funding",
+      "trading:orders",
+      "trading:balances",
+      "trading:positions"
+    ],
+    "timeframes": ["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w"],
+    "stops": true,
+    "leverage": 50,
+    "key": {
+      "fields": ["API Key", "API Secret"],
+      "paper": true
+    }
+  },
+  "coinglass-liquidations": {
+    "name": "Coinglass Liquidations",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/coinglass-liquidations",
+    "can": ["market-data:liquidations"]
+  },
+  "dexpaprika-data-provider": {
+    "name": "DexPaprika",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/dexpaprika-data-provider",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:history",
+      "market-data:pool-stats"
+    ]
+  },
+  "geckoterminal-data-provider": {
+    "name": "GeckoTerminal",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/geckoterminal-data-provider",
+    "can": [
+      "market-data:candles",
+      "market-data:ticker",
+      "market-data:history",
+      "market-data:pool-stats"
+    ]
+  },
+  "dexscreener-data-provider": {
+    "name": "DexScreener",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/dexscreener-data-provider",
+    "can": ["market-data:pool-stats"]
+  },
+  "memecoin-data-provider": {
+    "name": "Memecoin Feed",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/memecoin-data-provider",
+    "can": ["market-data:launchpad"]
+  },
+  "helius-rpc-provider": {
+    "name": "Helius Solana RPC",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/helius-rpc-provider",
+    "can": ["rpc:solana"]
+  },
+  "jupiter-dex-connector": {
+    "name": "Jupiter DEX Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/jupiter-dex-connector",
+    "can": [
+      "market-data:candles",
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "trading:orders",
+      "trading:balances"
+    ]
+  },
+  "ethereum-dex-connector": {
+    "name": "Ethereum DEX Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/evm-dex-connector",
+    "can": [
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "trading:orders",
+      "trading:balances"
+    ]
+  },
+  "base-dex-connector": {
+    "name": "Base DEX Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/evm-dex-connector",
+    "can": [
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "trading:orders",
+      "trading:balances"
+    ]
+  },
+  "arbitrum-dex-connector": {
+    "name": "Arbitrum DEX Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/evm-dex-connector",
+    "can": [
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "trading:orders",
+      "trading:balances"
+    ]
+  },
+  "bsc-dex-connector": {
+    "name": "BNB Chain DEX Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/evm-dex-connector",
+    "can": [
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "trading:orders",
+      "trading:balances"
+    ]
+  },
+  "polygon-dex-connector": {
+    "name": "Polygon DEX Connector",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/evm-dex-connector",
+    "can": [
+      "market-data:discovery",
+      "market-data:discovery:search",
+      "trading:orders",
+      "trading:balances"
+    ]
+  },
+  "lifi-bridge-connector": {
+    "name": "LI.FI Bridge",
+    "version": "0.2.0",
+    "code": "packages/plugins/src/lifi-bridge-connector",
+    "can": ["market-data:bridge", "trading:bridge"]
+  },
+  "opensea-nft-connector": {
+    "name": "OpenSea",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/opensea-nft-connector",
+    "can": [
+      "market-data:nft",
+      "market-data:candles",
+      "market-data:history",
+      "market-data:ticker",
+      "market-data:discovery:search",
+      "trading:orders"
+    ]
+  },
+  "coingecko-nft-provider": {
+    "name": "CoinGecko NFT",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/coingecko-nft-provider",
+    "can": ["market-data:nft"]
+  },
+  "chatgpt-inference": {
+    "name": "ChatGPT",
+    "version": "0.1.0",
+    "code": "packages/plugins/src/chatgpt-inference",
+    "can": ["ai:inference"],
+    "model": ""
+  }
+}

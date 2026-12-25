@@ -1,0 +1,365 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+// The page of one plugin, from its name to the two doors. A section that a
+// plugin has nothing to say in is left out.
+import { existsSync } from 'node:fs'
+import '@/styles/desk.css'
+import '@/styles/pages/ai.css'
+import '@/styles/pages/plugin.css'
+import {
+  Answer,
+  ArrowUpIcon,
+  ArrowOutIcon,
+  Bubble,
+  Button,
+  Faq,
+  Ground,
+  LogoTile,
+  Step,
+  Tile,
+  Title,
+  Wall,
+} from '@pairlens/design-system'
+import { cx, fieldAt, ground, hue } from '@pairlens/design-system/classes'
+import SiteLayout from '@/layouts/SiteLayout.astro'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import LaunchBlock from '@/components/LaunchBlock.astro'
+import { LaunchButton } from '@/components/LaunchButton'
+import PlayingClip from '@/components/PlayingClip'
+import GoOnAsk from '@/components/ai/GoOnAsk'
+import { PLUGINS, TOTAL, colorOf, familyOf, linkTo, noteOf, slugOf } from '../plugins/catalog'
+import ThemeLook from './ThemeLook'
+import { lineWidth, linesOf } from './letters'
+import { HEX, isFilm } from './page'
+import { jsonLdOf } from './json-ld'
+import type { Field } from '@pairlens/design-system/classes'
+import type { PluginPage } from './page'
+
+interface Props {
+  page: PluginPage
+}
+
+const { page } = Astro.props
+const { name, logo, on, ask, lead, shown, looks, gives, panels, boards } = page
+const { steps, promises, maker } = page
+
+/** One of the six colours is a class. A theme brings its own. */
+const wears = (color: string, ...classes: Array<string>) =>
+  color[0] === '#'
+    ? { class: cx('pds-field', ...classes), style: { background: color } }
+    : { class: cx(ground(color as Field), ...classes) }
+const lines = linesOf(`${name}.`)
+const wide = Math.max(...lines.map(lineWidth))
+/** The picture of a shared link (scripts/plugin-cards.ts). A plugin that has
+ * none yet takes the one of the site. */
+const own = `/og/plugins/${page.slug}.png`
+const card = existsSync(`public${own}`) ? own : '/og.png'
+/** "How do I put it on?" -> "How to put it on" */
+const how = steps?.question
+  .replace(/^How do I (.+)\?$/, 'How to $1')
+  .replace('my account', 'it')
+const near = page.near.map((id) => {
+  const plugin = PLUGINS.find((it) => it.id === id)
+  if (!plugin) throw new Error(`${page.id} goes well with ${id}, which is gone`)
+  const word = Math.max(...plugin.name.split(' ').map(lineWidth))
+  return { plugin, family: familyOf(id), word: word.toFixed(2) }
+})
+---
+
+<SiteLayout
+  title={page.title}
+  description={page.description}
+  image={card}
+  jsonLd={jsonLdOf(page, Astro.site, card)}
+  themeColor={HEX[on as Field] ?? on}
+>
+  <main data-page={name} data-page-on={on}>
+    <div {...wears(on, 'plugin-top')}>
+      <SiteHeader />
+      <div class="plugin-hero">
+        <a class="plugin-back" href="/plugins" data-back>
+          <ArrowUpIcon size={22} />
+          All {TOTAL} plugins
+        </a>
+        <h1>
+          <Bubble>{ask}</Bubble>{' '}
+          <span
+            class="plugin-name"
+            data-lines={lines.length}
+            style={{ '--wide': wide.toFixed(2) }}
+          >
+            <img
+              src={logo}
+              alt=""
+              width="192"
+              height="192"
+              data-travels={page.slug}
+            />
+            <span>
+              {lines.map((line) => <span>{line} </span>)}
+            </span>
+          </span>
+        </h1>
+        <div class="plugin-foot">
+          <p>{lead}</p>
+          <div class="pds-row">
+            {
+              page.desktopOnly ? (
+                <Button href="/install">Get the desktop app</Button>
+              ) : (
+                <LaunchButton surface="plugin-hero" at={page.launch}>
+                  Open it in Pairlens
+                </LaunchButton>
+              )
+            }
+            {
+              steps && (
+                <Button variant="second" href="#connect">
+                  {how}
+                </Button>
+              )
+            }
+          </div>
+        </div>
+      </div>
+      {
+        shown && !isFilm(shown) && (
+          <figure class="plugin-window">
+            <img
+              src={shown.src}
+              alt={shown.alt}
+              width={shown.width}
+              height={shown.height}
+            />
+            {shown.caption && (
+              <figcaption class="plugin-caption">{shown.caption}</figcaption>
+            )}
+          </figure>
+        )
+      }
+      {looks && <ThemeLook client:visible {...looks} />}
+      {
+        shown && isFilm(shown) && (
+          <div class="plugin-window">
+            <PlayingClip client:visible name={shown.clip} label={shown.label} />
+            <p class="plugin-caption">{shown.caption}</p>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      page.asks && (
+        <Ground on="page" band id="asks" aria-labelledby="ask">
+          <GoOnAsk client:visible />
+        </Ground>
+      )
+    }
+
+    {
+      gives && (
+        <Ground on="page" band aria-labelledby="gives">
+          <Answer id="gives" question={gives.question}>
+            {gives.answer}
+          </Answer>
+          {gives.lead && <p class="plugin-lead">{gives.lead}</p>}
+          {page.palette?.map(({ name: mode, colors }) => (
+            <div class="plugin-palette" role="img" aria-label={`Its ${mode.toLowerCase()} colors`}>
+              {colors.map((color) => (
+                <span style={{ background: color }} />
+              ))}
+            </div>
+          ))}
+          {gives.cards.length > 0 && (
+          <Wall className="plugin-wall">
+            {gives.cards.map(({ photo, ...tile }) =>
+              photo ? (
+                <Tile {...tile}>
+                  <img
+                    slot="picture"
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </Tile>
+              ) : (
+                <Tile {...tile} />
+              ),
+            )}
+          </Wall>
+          )}
+        </Ground>
+      )
+    }
+
+    {
+      panels && (
+        <Ground on="page" band aria-labelledby="panels">
+          <Answer id="panels" question={panels.question}>
+            {panels.answer}
+          </Answer>
+          <dl class="plugin-panels">
+            {panels.list.map((panel) => (
+              <div>
+                <dt>{panel.name}</dt>
+                <dd>{panel.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Ground>
+      )
+    }
+
+    {
+      boards && (
+        <Ground on="cream" band aria-labelledby="boards">
+          <Answer id="boards" question={boards.question}>
+            {boards.answer}
+          </Answer>
+          <ul class="plugin-boards">
+            {boards.list.map((board, turn) => {
+              let at = turn
+              return (
+                <li>
+                  <div class="plugin-board" aria-hidden="true">
+                    {board.columns.map(({ width, cells }) => (
+                      <div style={{ flexGrow: width }}>
+                        {cells.map(({ height, panes }) => (
+                          <span class={hue(fieldAt(at++))} style={{ flexGrow: height }}>
+                            {panes[0]}
+                          </span>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <h3>{board.name}</h3>
+                  <p>{board.text}</p>
+                </li>
+              )
+            })}
+          </ul>
+        </Ground>
+      )
+    }
+
+    {
+      steps && (
+        <Ground on="cream" band id="connect" aria-labelledby="steps">
+          <Answer id="steps" question={steps.question}>
+            {steps.answer}
+          </Answer>
+          <div class="plugin-two">
+            <ol class="plugin-steps">
+              {steps.steps.map(({ title, text }, at) => (
+                <li>
+                  <Step number={at + 1} as="h3">
+                    {title}
+                  </Step>
+                  <p>{text}</p>
+                </li>
+              ))}
+              {steps.guide && (
+                <li>
+                  <Button variant="second" href={steps.guide.href}>
+                    {steps.guide.label}
+                  </Button>
+                </li>
+              )}
+            </ol>
+            {steps.photo && (
+              <img
+                class="plugin-close"
+                src={steps.photo.src}
+                alt={steps.photo.alt}
+                width={steps.photo.width}
+                height={steps.photo.height}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
+        </Ground>
+      )
+    }
+
+    {
+      promises && (
+        <Ground on={promises.on} band aria-labelledby="promises">
+          <Answer id="promises" question={promises.question}>
+            {promises.answer}
+          </Answer>
+          <dl class="plugin-ruled">
+            {promises.facts.map((fact) => (
+              <div>
+                <dt>{fact.name}</dt>
+                <dd>{fact.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Ground>
+      )
+    }
+
+    <Ground on="page" band aria-labelledby="maker">
+      <Answer id="maker" question="Who made it?">{maker.answer}</Answer>
+      <div class="plugin-two plugin-maker">
+        <div>
+          <p>{maker.text}</p>
+          <div class="pds-row">
+            <Button href={maker.code} variant="second">
+              Read its code
+              <ArrowOutIcon size={20} />
+            </Button>
+            <Button href={maker.own ?? '/docs/plugin-sdk'} variant="second">
+              Build your own
+            </Button>
+          </div>
+        </div>
+        <dl>
+          {
+            maker.rows.map((row) => (
+              <div>
+                <dt>{row.name}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <h2 class="plugin-near-title">Goes well with</h2>
+      <ul class="plugin-near">
+        {
+          near.map(({ plugin, family, word }) => (
+            <li>
+              <a {...wears(colorOf(plugin, family))} {...linkTo(plugin)}>
+                <LogoTile
+                  src={plugin.logo}
+                  alt=""
+                  size={72}
+                  data-travels={slugOf(plugin.id)}
+                />
+                <span style={{ '--word': word }}>
+                  <b>{plugin.name}</b>
+                  {[family.kind, noteOf(plugin)].filter(Boolean).join('. ').replace(/\.$/, '')}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Ground>
+
+    <Ground on="page" band className="site-faq" aria-labelledby="answers">
+      <Title id="answers" className="site-answers">Straight answers.</Title>
+      <Faq items={page.faq} />
+    </Ground>
+
+    <LaunchBlock />
+  </main>
+  <SiteFooter />
+</SiteLayout>

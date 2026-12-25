@@ -15,6 +15,7 @@ The public docs carry the full guide, and this file is the short version of it:
 2. On every PR, CI validates the submission: manifest schema, store metadata, capability policy, namespace ownership, and that the source builds under the size cap.
 3. When merged, the official registry **builds your source itself** at startup and signs the resulting bundle with the Pairlens **community key**. The registry never serves bytes it didn't build from this directory.
 4. Terminals install community plugins after the user approves an install sheet that lists what the plugin can see and reach, badged **Community**, and run them **permanently sandboxed**: a Web Worker with a network allowlist from your manifest, and no `eval`, `Function` or remote `import()`. Community plugins can never read credentials, touch other plugins' data, or place trades, and the full-trust grant is never offered.
+5. Your plugin gets a public page at `pairlens.finance/plugins/community/<plugin-id>`, built from `manifest.json` and `store.json`. That is the link to share.
 
 ## Submission layout
 
@@ -44,7 +45,7 @@ Reference submissions to copy. Each has a README that explains what it does and 
 | `githubUser`      | yes      | Your GitHub username (lowercase). Owns the plugin's namespace. |
 | `category`        | yes      | One of the registry category ids (`themes`, `exchange`, …)     |
 | `tagline`         | yes      | ≤ 140 chars, shown on the store card                           |
-| `longDescription` | no       | Shown on the product page                                      |
+| `longDescription` | no       | Shown on the product page, in the store and on the site        |
 | `homepage`        | no       | Your project URL                                               |
 | `posterImage`     | no       | Absolute URL to a ≥128px square-ish brand mark                 |
 

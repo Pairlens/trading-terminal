@@ -13,9 +13,12 @@
 import { reducedMotion } from '@pairlens/design-system/behaviors'
 import { ground } from '@pairlens/design-system/classes'
 import { landLaunch, liftLaunch } from './launch-button'
+import { liftLogo, travellerTo } from './logo-flight'
+import type { Field } from '@pairlens/design-system/classes'
+import type { Flight } from './logo-flight'
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
 import type { Page } from '@/lib/pages'
-import { isDocs, pageAt } from '@/lib/pages'
+import { isDocs, isPlugin, pageAt } from '@/lib/pages'
 
 /** How long a page takes to open out of its link, and to close into it. */
 const OPEN = 420
@@ -116,9 +119,18 @@ const middle = (top: number): Spot => ({
   bottom: top + 44,
 })
 
-/** The dark ground belongs to the dark mode, and the docs are in the light one. */
-const groundOf = ({ on }: Page) =>
-  `${on === 'page' ? 'dark ' : ''}${ground(on)}`
+/** Puts something in the colours of a page. The dark ground belongs to the dark
+ * mode, and the docs are in the light one. A theme's page has a colour of its
+ * own. */
+function wear(sheet: HTMLElement, { on }: Page) {
+  if (on[0] === '#') {
+    sheet.classList.add('pds-field')
+    sheet.style.background = on
+  } else {
+    if (on === 'page') sheet.classList.add('dark')
+    sheet.classList.add(...ground(on as Field | 'page').split(' '))
+  }
+}
 
 /** The top bar once more, on the colour. It is over the real one, and in the
  * colours of its own page, so to the eye the bar stays and the page changes. */
@@ -141,7 +153,8 @@ function barTop(): number {
 /** The colour of a page over everything. */
 function cover(page: Page, bar?: HTMLElement): HTMLElement {
   const sheet = document.createElement('div')
-  sheet.className = `page-turn ${groundOf(page)}`
+  sheet.className = 'page-turn'
+  wear(sheet, page)
   sheet.inert = true
   if (bar) sheet.append(bar)
   document.body.append(sheet)
@@ -188,11 +201,21 @@ function land() {
     })
 }
 
+/** What a page of a plugin is called and which colour it opens on. There are
+ * too many to list, so its `<main>` says it, and every link to it. */
+function told(element: Element | null | undefined): Page | undefined {
+  const { page, pageOn } = (element as HTMLElement | null)?.dataset ?? {}
+  return page && pageOn ? { name: page, on: pageOn as Page['on'] } : undefined
+}
+/** The ones the reader has been on, for the way back to them. */
+const met = new Map<string, Page>()
+
 /** What every page came out of, by its place in the history. */
 const openers = new Map<number, Opener>()
+/** And its address. */
+const paths = new Map<number, string>()
 const placeNow = () => (history.state as { index?: number } | null)?.index ?? 0
-/** The place of the page that is on the screen. When the reader goes back, the
- * history is there before the page is. */
+/** The place of the page that is on the screen. */
 let place = 0
 
 /** Following a link to a part of the same page is a step as well. */
@@ -208,6 +231,8 @@ interface Turn {
   opener: Opener
   /** The button that is on both pages, where it was on the old one. */
   launch: DOMRect | undefined
+  /** The logo of a plugin, on its way to its page or home. */
+  logo: Flight | undefined
 }
 let turn: Turn | undefined
 /** The browser has already shown the way back itself: the swipe on a phone. */
@@ -247,7 +272,10 @@ function say(sheet: HTMLElement, { name }: Page) {
 function begin(event: TransitionBeforePreparationEvent) {
   turn = undefined
   const { from, to, sourceElement } = event
-  const [old, next] = [pageAt(from.pathname), pageAt(to.pathname)]
+  const old = told(document.querySelector('main')) ?? pageAt(from.pathname)
+  const next =
+    told(sourceElement) ?? met.get(to.pathname) ?? pageAt(to.pathname)
+  if (old) met.set(from.pathname, old)
   if (isCalm(event) || !old || !next) return
   if (isDocs(from.pathname) && isDocs(to.pathname)) return
 
@@ -255,18 +283,24 @@ function begin(event: TransitionBeforePreparationEvent) {
   const spot = sourceElement && spotOf(sourceElement)
   const known =
     event.navigationType === 'traverse'
-      ? openerAt(back ? place : placeNow())
+      ? openerAt(back ? placeNow() + 1 : placeNow())
       : undefined
   const opener = sourceElement && inMenu(sourceElement) ? 'menu' : spot
   const launch = launchSpot()
   const bar = secondBar()
   const top = barTop()
   const sheet = cover(back ? old : next, bar)
+  const plugin = travellerTo(back ? from.pathname : to.pathname)
+  const pressed = spot ?? (known === 'menu' ? undefined : known)
+  const logo = plugin
+    ? liftLogo(plugin, back ? 'close' : 'open', back ? undefined : pressed)
+    : undefined
   turn = {
     sheet,
     way: back ? 'close' : 'open',
     opener: opener ?? known,
     launch,
+    logo,
   }
 
   let covered: Animation
@@ -297,6 +331,7 @@ function begin(event: TransitionBeforePreparationEvent) {
   event.signal.addEventListener('abort', () => {
     clearTimeout(slow)
     sheet.remove()
+    logo?.drop()
   })
   const load = event.loader
   event.loader = async () => {
@@ -308,8 +343,9 @@ function begin(event: TransitionBeforePreparationEvent) {
 /** On the new page, before anybody has seen it. */
 function finish() {
   place = placeNow()
+  paths.set(place, location.pathname)
   if (!turn) return
-  const { sheet, way, opener, launch } = turn
+  const { sheet, way, opener, launch, logo } = turn
   turn = undefined
   document.body.append(sheet)
   sheet.classList.add('page-turn-over')
@@ -318,6 +354,7 @@ function finish() {
   let gone: Animation
   if (way === 'open') {
     openers.set(place, opener)
+    logo?.land()
     gone = sheet.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: CLEAR,
       fill: 'both',
@@ -328,8 +365,10 @@ function finish() {
     sheet
       .querySelector('.pds-header-links [aria-current]')
       ?.removeAttribute('aria-current')
+    // The card of a plugin may have moved since it was pressed.
+    const card = logo?.land(opener === 'menu' ? undefined : opener, CLOSE)
     sheet.animate(
-      { clipPath: shapes(placeOf(opener, -44), screen()).reverse() },
+      { clipPath: shapes(placeOf(card ?? opener, -44), screen()).reverse() },
       { duration: CLOSE, easing: POUR, fill: 'both' },
     )
     gone = sheet.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -353,6 +392,24 @@ function glide({ target }: MouseEvent) {
   setTimeout(() => style.removeProperty('scroll-behavior'), 100)
 }
 
+/** The link from a plugin to all of them goes back to where the reader was, when
+ * that is where they came from. */
+function goBack(event: MouseEvent) {
+  const link = (event.target as Element).closest<HTMLAnchorElement>(
+    'a[data-back]',
+  )
+  if (!link || event.button !== 0) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const here = placeNow()
+  let step = here
+  let path = paths.get(step)
+  // A step without an address went to a part of the same page.
+  while (step > 0 && (!path || isPlugin(path))) path = paths.get(--step)
+  if (step === here || !path || pageAt(path) !== pageAt(link.pathname)) return
+  event.preventDefault()
+  history.go(step - here)
+}
+
 declare global {
   interface Window {
     __plPageTurnArmed?: boolean
@@ -368,7 +425,9 @@ if (typeof window !== 'undefined' && !window.__plPageTurnArmed) {
     { capture: true },
   )
   place = placeNow()
+  paths.set(place, location.pathname)
   document.addEventListener('click', glide, { capture: true })
+  document.addEventListener('click', goBack, { capture: true })
   document.addEventListener('astro:before-preparation', begin)
   document.addEventListener('astro:after-swap', finish)
   // A page that had to be loaded the long way, and was then gone back from.

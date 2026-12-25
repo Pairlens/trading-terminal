@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The box tipped out: every logo falls into the first screen and piles up. They
 // can be thrown, a fast mouse pushes them aside, and scrolling rattles them.
-// The logos are ordinary images that this file moves; it draws nothing itself,
-// and the loop stops as soon as the last one lies still.
+// One that is only pressed opens the page of its plugin. The logos are ordinary
+// images that this file moves; it draws nothing itself, and the loop stops as
+// soon as the last one lies still.
 import type Matter from 'matter-js'
 
 const STEP_MS = 1000 / 60
@@ -12,6 +13,8 @@ const INTRODUCTIONS = 3
 /** As wide as the content of a page gets. On a wider screen they fall in the
  * middle and roll outwards, or 76 logos would be one thin row. */
 const WIDEST_DROP = 1440
+/** A press that moves less than this, and is over by then, is not a throw. */
+const STILL = { px: 6, ms: 400 }
 /** How far sideways a finger goes before it holds the logo under it. */
 const SIDEWAYS = 8
 /** As fast as a logo leaves the hand, or it would be thrown through a wall. */
@@ -51,6 +54,8 @@ export function tipOut(
   /** The bubble that says whose logo it is. */
   tag: HTMLElement,
   logos: ReadonlyArray<HTMLImageElement>,
+  /** One was pressed, and not thrown. */
+  pressed: (n: number) => void,
 ): Pile {
   const width = box.clientWidth
   const height = box.clientHeight
@@ -225,6 +230,12 @@ export function tipOut(
     { signal },
   )
 
+  const isPress = (start: PointerEvent, end: PointerEvent) =>
+    end.type === 'pointerup' &&
+    end.timeStamp - start.timeStamp < STILL.ms &&
+    Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) <
+      STILL.px
+
   /** Follows one mouse or finger until it lets go, wherever it goes. */
   const track = (
     { pointerId }: PointerEvent,
@@ -264,7 +275,9 @@ export function tipOut(
         say(n)
         grab(n, event)
       },
-      () => {},
+      (event) => {
+        if (isPress(start, event)) pressed(n)
+      },
     )
   }
 
@@ -305,6 +318,7 @@ export function tipOut(
         const most = Math.min(1, FASTEST / (speed || 1))
         Body.setVelocity(body, { x: x * most, y: y * most })
         if (byFinger) hush(n)
+        else if (isPress(start, event)) pressed(n)
       },
     )
   }

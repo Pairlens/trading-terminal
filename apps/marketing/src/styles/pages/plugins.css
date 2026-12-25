@@ -161,7 +161,7 @@
     padding: 0;
     list-style: none;
   }
-  .plug-found > li {
+  .plug-found a {
     display: flex;
     align-items: center;
     gap: 18px;
@@ -169,6 +169,7 @@
     padding: 20px 22px;
     border-radius: var(--radius-tile);
     font: 500 16px / 1.25 var(--font-text);
+    text-decoration: none;
   }
   .plug-found b {
     display: block;
@@ -193,6 +194,10 @@
   }
 
   /* ── The shelf ── */
+  .plug-hint {
+    margin: 22px 0 0;
+    font: var(--type-lead);
+  }
   .plug-shelf {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -276,23 +281,33 @@
     letter-spacing: -0.02em;
   }
   .plug-grid > li {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
     min-width: 0;
-  }
-  .plug-rows > li {
-    display: flex;
-    align-items: center;
-    gap: 16px;
   }
   .plug-grid a {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
+  }
+  .plug-rows a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .plug-card > :is(.plug-grid, .plug-rows, .plug-core) a {
     color: inherit;
     text-decoration: none;
+  }
+  /* The logo is about to be picked up (scripts/logo-flight.ts). */
+  :is(.plug-shelf, .plug-found) a > .pds-logo {
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  :is(.plug-shelf, .plug-found) a:hover > .pds-logo {
+    transform: rotate(-5deg) scale(1.08);
+  }
+  :is(.plug-shelf, .plug-found) a[data-page]:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .plug-grid a > b {
     text-decoration: underline;
@@ -376,7 +391,7 @@
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
     overflow: hidden;
   }
-  .plug-photo > img {
+  .plug-photo img {
     position: absolute;
     top: 0;
     left: 0;
@@ -384,27 +399,49 @@
     max-width: none;
     height: auto;
   }
+  /* It opens the page of the theme that is on. */
+  .plug-photo > a {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px 2px;
+    border-radius: var(--radius-control);
+    background: var(--cream);
+    color: var(--ink);
+    font: 600 17px / 1.2 var(--font-text);
+    text-decoration: none;
+  }
+  .plug-photo > a > svg {
+    transition: transform var(--time-move) var(--ease-settle);
+  }
+  .plug-photo > a:hover > svg {
+    transform: translate(3px, -3px);
+  }
   .plug-photo-next {
     animation: plug-wipe var(--time-pour) cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 
   /* ── Official and community ── */
-  .plug-card > .plug-fan {
+  .plug-card > .plug-core {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: auto 0 26px;
+    padding: 24px 0 0;
+    list-style: none;
+  }
+  .plug-core a {
     display: flex;
-    margin: auto 0 22px;
-    padding-top: 22px;
+    align-items: center;
+    gap: 14px;
+    font: 700 18px / 1.15 var(--font-text);
+    letter-spacing: -0.01em;
   }
-  .plug-fan > img {
-    margin-right: -7px;
-    transform: rotate(-6deg);
-  }
-  .plug-fan > img:nth-child(even) {
-    transform: rotate(7deg) translateY(-5px);
-  }
-  .plug-fan > img:nth-child(3n) {
-    transform: rotate(3deg) translateY(3px);
-  }
-  .plug-fan + a {
+  .plug-core + a {
     align-self: flex-start;
   }
   .plug-copies {
@@ -545,9 +582,6 @@
     .plug-of-three {
       grid-column: span 6;
     }
-    .plug-fan > img:nth-child(n + 6) {
-      display: none;
-    }
   }
 
   @media (max-width: 860px) {
@@ -557,7 +591,7 @@
     .plug-card {
       padding: 24px 20px 26px;
     }
-    .plug-card .pds-logo:not(.plug-fan > *),
+    .plug-card .pds-logo,
     .plug-found .pds-logo,
     .plug-more {
       width: 60px;
@@ -607,7 +641,7 @@
       margin: 22px 0 0;
       border-radius: var(--radius-tile);
     }
-    .plug-photo > img {
+    .plug-photo img {
       left: -38px;
       width: auto;
       height: 470px;
@@ -642,6 +676,10 @@
     }
     .plug-card:not(.plug-of-seven) > .plug-grid b {
       font-size: 16px;
+    }
+    .plug-core a {
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 }

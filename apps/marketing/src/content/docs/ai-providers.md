@@ -5,7 +5,7 @@ group: traders
 parent: ai-copilot
 order: 2
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 8 min read
 ---
 
@@ -86,15 +86,15 @@ An API key is a string from a provider's dashboard that lets a program use your
 account, billed to you by that provider. Choose **Paste an API key**, pick the
 provider, paste.
 
-| Provider      | Get a key                           | Default model             | Free tier   |
-| ------------- | ----------------------------------- | ------------------------- | ----------- |
-| OpenAI        | platform.openai.com/api-keys        | `gpt-6.2-sol`             | No          |
-| Anthropic     | console.anthropic.com/settings/keys | `claude-opus-5-6`         | No          |
-| Google Gemini | aistudio.google.com/apikey          | `gemini-3.8-flash`        | Yes         |
-| xAI (Grok)    | console.x.ai                        | `grok-4.7`                | No          |
-| Groq          | console.groq.com/keys               | `llama-3.3-70b-versatile` | Yes         |
-| DeepSeek      | platform.deepseek.com/api_keys      | `deepseek-flash`          | No          |
-| OpenRouter    | openrouter.ai/keys                  | `openrouter/auto`         | Some models |
+| Provider                          | Get a key                           | Default model             | Free tier   |
+| --------------------------------- | ----------------------------------- | ------------------------- | ----------- |
+| [OpenAI](/plugins/openai)         | platform.openai.com/api-keys        | `gpt-6.2-sol`             | No          |
+| [Anthropic](/plugins/anthropic)   | console.anthropic.com/settings/keys | `claude-opus-5-6`         | No          |
+| [Google Gemini](/plugins/gemini)  | aistudio.google.com/apikey          | `gemini-3.8-flash`        | Yes         |
+| [xAI (Grok)](/plugins/xai)        | console.x.ai                        | `grok-4.7`                | No          |
+| [Groq](/plugins/groq)             | console.groq.com/keys               | `llama-3.3-70b-versatile` | Yes         |
+| [DeepSeek](/plugins/deepseek)     | platform.deepseek.com/api_keys      | `deepseek-flash`          | No          |
+| [OpenRouter](/plugins/openrouter) | openrouter.ai/keys                  | `openrouter/auto`         | Some models |
 
 **The key is checked before it is saved.** A mistyped or revoked key is refused
 on the spot with the provider's own message, instead of connecting and failing
@@ -145,8 +145,8 @@ chart and reads markets through tool calls, so pick a model that supports them.
 Web search is optional and separate. Without it the assistant and research
 reports work from market data. With it they can cite live sources.
 
-Add one from **Settings → Assistant → Add web search**: Tavily or Exa, each with
-its own key.
+Add one from **Settings → Assistant → Add web search**: [Tavily](/plugins/tavily)
+or [Exa](/plugins/exa), each with its own key.
 
 ## Choose the AI, its model and its effort
 

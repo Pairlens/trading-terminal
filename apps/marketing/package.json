@@ -15,7 +15,8 @@
     "build:app": "astro build",
     "preview": "bun ../../scripts/env/with-worktree-env.ts -- astro preview",
     "typecheck": "bun ../../scripts/env/with-worktree-env.ts -- astro check",
-    "test": "bun test src"
+    "test": "bun test src",
+    "facts": "bun ../../scripts/plugin-facts.ts"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@pairlens/registry": "workspace:*",
     "@types/hast": "^3.0.5",
     "@types/matter-js": "^0.20.2",
     "@types/react": "^19.3.4",

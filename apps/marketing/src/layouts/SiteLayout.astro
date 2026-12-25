@@ -48,6 +48,9 @@ const {
 
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const ogImage = new URL(image, Astro.site)
+/** A word with a tag in it, from a plugin's author, must not end the script. */
+const inScript = (data: Record<string, unknown>) =>
+  JSON.stringify(data).replaceAll('<', '\\u003c')
 const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
 ---
 
@@ -165,7 +168,7 @@ const jsonLdArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
         <script
           type="application/ld+json"
           is:inline
-          set:html={JSON.stringify(data)}
+          set:html={inScript(data)}
         />
       ))
     }

@@ -26,15 +26,25 @@ export function LaunchBars({ count = 14 }: { count?: number }) {
   )
 }
 
-/** `surface` is where it is, for the analytics. */
+/** `surface` is where it is, for the analytics. With `at` it opens on one page
+ * of the terminal, and then its words say which. */
 export function LaunchButton({
   surface,
+  at = '',
+  children = LABEL,
   ...look
-}: { surface: string } & Pick<ButtonProps, 'size' | 'className'>) {
+}: { surface: string; at?: string } & Pick<
+  ButtonProps,
+  'size' | 'className' | 'children'
+>) {
   return (
-    <Button href={SITE.launchUrl} data-launch-terminal={surface} {...look}>
+    <Button
+      href={`${SITE.launchUrl}${at}`}
+      data-launch-terminal={surface}
+      {...look}
+    >
       <LaunchBars />
-      {LABEL}
+      {children}
     </Button>
   )
 }

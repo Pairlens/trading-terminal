@@ -33,6 +33,19 @@
     position: absolute;
     inset: 0 0 auto;
   }
+  /* The logo of a plugin on its way (scripts/logo-flight.ts). */
+  .page-turn-logo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 41;
+    width: 192px;
+    max-width: none;
+    height: 192px;
+    border-radius: 23.5%;
+    background: var(--white);
+    pointer-events: none;
+  }
   /* The name of the page, when it takes long. */
   .page-turn > p {
     margin: 0;
