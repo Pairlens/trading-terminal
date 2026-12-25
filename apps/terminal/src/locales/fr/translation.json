@@ -341,7 +341,9 @@
     "showSecret": "Afficher",
     "hideSecret": "Masquer",
     "copied": "Copié",
-    "venueSilent": "Pas de réponse pour l’instant."
+    "venueSilent": "Pas de réponse pour l’instant.",
+    "accountUnread": "Impossible de lire votre compte {{venue}}",
+    "accountUnreadBody": "Des ordres et des soldes peuvent manquer ou être périmés. Vérifiez sur la plateforme elle-même avant de trader."
   },
   "legal": {
     "terms": "Conditions générales",

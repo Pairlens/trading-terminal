@@ -182,6 +182,19 @@ export function createPredictionConnectorPlugin(
     return first.done ? null : first.value
   }
 
+  /**
+   * The slot a read of the account goes through. Throws without one: an empty
+   * list is what "you hold nothing" looks like, and an account that is still
+   * signing in, or could not, has not said that.
+   */
+  function readSlot(params: PluginExecuteParams): PredictionSlot {
+    const slot = getSlot(params)
+    if (slot) return slot
+    throw new Error(
+      `This account is not connected to ${manifest.name || venue.marketId} yet`,
+    )
+  }
+
   /** Refuse a venue this build cannot reach. Mirrors geoCheck's placement. */
   function platformCheck(): void {
     // `venue.devProxy` and not `isCorsConstrained()`: `external-api.kalshi.com`
@@ -356,15 +369,11 @@ export function createPredictionConnectorPlugin(
     }
 
     if (capability === 'trading:balances') {
-      const slot = getSlot(params)
-      if (!slot) return []
-      return trading.fetchBalances(slot)
+      return trading.fetchBalances(readSlot(params))
     }
 
     if (capability === 'trading:positions') {
-      const slot = getSlot(params)
-      if (!slot) return { positions: [] }
-      return trading.fetchPositions(slot)
+      return trading.fetchPositions(readSlot(params))
     }
 
     throw new Error(

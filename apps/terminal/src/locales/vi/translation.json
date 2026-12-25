@@ -341,7 +341,9 @@
     "showSecret": "Hiện",
     "hideSecret": "Ẩn",
     "copied": "Đã sao chép",
-    "venueSilent": "Hiện không phản hồi."
+    "venueSilent": "Hiện không phản hồi.",
+    "accountUnread": "Không đọc được tài khoản {{venue}} của bạn",
+    "accountUnreadBody": "Lệnh và số dư ở đó có thể bị thiếu hoặc đã cũ. Hãy kiểm tra trực tiếp trên sàn trước khi giao dịch."
   },
   "legal": {
     "terms": "Điều khoản và Điều kiện",

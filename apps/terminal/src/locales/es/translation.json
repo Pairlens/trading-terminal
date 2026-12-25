@@ -341,7 +341,9 @@
     "showSecret": "Mostrar",
     "hideSecret": "Ocultar",
     "copied": "Copiado",
-    "venueSilent": "No responde ahora mismo."
+    "venueSilent": "No responde ahora mismo.",
+    "accountUnread": "No se pudo leer tu cuenta de {{venue}}",
+    "accountUnreadBody": "Puede que falten órdenes y saldos o que no estén al día. Compruébalo en el propio exchange antes de operar."
   },
   "legal": {
     "terms": "Términos y Condiciones",

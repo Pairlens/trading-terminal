@@ -124,7 +124,9 @@ describe('wallet slot routing', () => {
     const probe: Probe = { balanceCalls: [], decrypts: [] }
     const plugin = await twoWallets(probe)
     try {
-      expect(await plugin.execute(balancesFor('wallet-gone'))).toEqual([])
+      await expect(plugin.execute(balancesFor('wallet-gone'))).rejects.toThrow(
+        'not connected',
+      )
       expect(probe.balanceCalls).toEqual([])
     } finally {
       await plugin.destroy?.()

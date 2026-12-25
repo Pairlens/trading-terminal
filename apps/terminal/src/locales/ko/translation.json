@@ -341,7 +341,9 @@
     "showSecret": "보기",
     "hideSecret": "숨기기",
     "copied": "복사됨",
-    "venueSilent": "지금은 응답이 없습니다."
+    "venueSilent": "지금은 응답이 없습니다.",
+    "accountUnread": "{{venue}} 계정을 불러오지 못했습니다",
+    "accountUnreadBody": "주문과 잔고가 빠져 있거나 최신이 아닐 수 있습니다. 거래하기 전에 거래소에서 직접 확인하세요."
   },
   "legal": {
     "terms": "이용약관",

@@ -342,6 +342,7 @@ export class PredictionTradingRuntime {
     }
   }
 
+  /** Throws when the venue does not answer: an empty list means none. */
   async fetchOpenOrders(
     slot: PredictionSlot,
   ): Promise<Array<NormalizedOrderUpdate>> {
@@ -351,8 +352,7 @@ export class PredictionTradingRuntime {
       const rows = await exchange.fetchOpenOrders()
       return this.mapOrders(rows, slot)
     } catch (error) {
-      this.warn('open-orders', error, slot)
-      return []
+      throw this.warn('open-orders', error, slot)
     }
   }
 
@@ -381,6 +381,7 @@ export class PredictionTradingRuntime {
     }
   }
 
+  /** Throws when the venue does not answer: no money is a different answer. */
   async fetchBalances(slot: PredictionSlot): Promise<Array<NormalizedBalance>> {
     try {
       const { exchange } = await this.acquire(slot)
@@ -388,8 +389,7 @@ export class PredictionTradingRuntime {
       const raw = await exchange.fetchBalance()
       return normalizeCcxtBalances(raw)
     } catch (error) {
-      this.warn('balances', error, slot)
-      return []
+      throw this.warn('balances', error, slot)
     }
   }
 
@@ -554,8 +554,10 @@ export class PredictionTradingRuntime {
     return { success: false, error: message }
   }
 
-  private warn(scope: string, error: unknown, slot: PredictionSlot): void {
-    this.opts.onError?.(scope, new Error(this.describe(error, slot)))
+  private warn(scope: string, error: unknown, slot: PredictionSlot): Error {
+    const reported = new Error(this.describe(error, slot))
+    this.opts.onError?.(scope, reported)
+    return reported
   }
 
   /**

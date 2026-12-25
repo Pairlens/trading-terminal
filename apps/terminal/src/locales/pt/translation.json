@@ -341,7 +341,9 @@
     "showSecret": "Mostrar",
     "hideSecret": "Ocultar",
     "copied": "Copiado",
-    "venueSilent": "Sem resposta no momento."
+    "venueSilent": "Sem resposta no momento.",
+    "accountUnread": "Não foi possível ler sua conta {{venue}}",
+    "accountUnreadBody": "Ordens e saldos podem estar faltando ou desatualizados. Confira na própria corretora antes de operar."
   },
   "legal": {
     "terms": "Termos e Condições",

@@ -595,9 +595,21 @@ describe('fetchAlpacaBalances — account + positions → balances', () => {
     expect(aapl.total).toBe('10')
     for (const b of balances) assertBalanceConformant(b)
   })
+
+  it('throws when either half is refused, so shares never read as sold', async () => {
+    stubFetch({ message: 'forbidden.' }, 403)
+    await expect(fetchAlpacaBalances(CREDS, 'live')).rejects.toThrow(
+      'forbidden.',
+    )
+  })
 })
 
 describe('fetchAlpacaOpenOrders', () => {
+  it('throws on a refused read, so no open orders is never inferred', async () => {
+    stubFetch({}, 500)
+    await expect(fetchAlpacaOpenOrders(CREDS, 'live')).rejects.toThrow('500')
+  })
+
   it('lists open orders and normalizes each record', async () => {
     const { calls } = stubFetch([
       { ...REAL_ORDER, status: 'new', filled_qty: '0' },

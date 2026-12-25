@@ -341,7 +341,9 @@
     "showSecret": "Göster",
     "hideSecret": "Gizle",
     "copied": "Kopyalandı",
-    "venueSilent": "Şu anda yanıt yok."
+    "venueSilent": "Şu anda yanıt yok.",
+    "accountUnread": "{{venue}} hesabın okunamadı",
+    "accountUnreadBody": "Oradaki emirler ve bakiyeler eksik ya da eski olabilir. İşlem yapmadan önce doğrudan borsadan kontrol et."
   },
   "legal": {
     "terms": "Şartlar ve Koşullar",

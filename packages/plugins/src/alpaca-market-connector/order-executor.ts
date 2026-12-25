@@ -289,6 +289,21 @@ export async function cancelAlpacaOrder(
 // ── Fetch balances ───────────────────────────────────────────────────
 
 /**
+ * What a refused read of the account throws. Never an empty list instead: that
+ * is how "you hold nothing" and "nothing resting" look.
+ */
+async function readFailure(what: string, resp: Response): Promise<Error> {
+  const fallback = `Alpaca ${what} error ${resp.status}`
+  try {
+    const json = (await resp.json()) as Record<string, unknown>
+    return new Error(String(json['message'] ?? '') || fallback)
+  } catch {
+    // No body, so the status is the message.
+    return new Error(fallback)
+  }
+}
+
+/**
  * Balances for a stock account = cash (USD) + one entry per position, so the
  * trade panel can size orders exactly like it does for CEX base/quote
  * balances ('AAPL' shares to sell, 'USD' to buy with).
@@ -300,50 +315,46 @@ export async function fetchAlpacaBalances(
   const urls = resolveAlpacaTradingUrls(mode === 'paper')
   const headers = authHeaders(credentials)
 
-  try {
-    const [accountResp, positionsResp] = await Promise.all([
-      fetch(`${urls.restBase}/v2/account`, { headers }),
-      fetch(`${urls.restBase}/v2/positions`, { headers }),
-    ])
+  const [accountResp, positionsResp] = await Promise.all([
+    fetch(`${urls.restBase}/v2/account`, { headers }),
+    fetch(`${urls.restBase}/v2/positions`, { headers }),
+  ])
+  if (!accountResp.ok) throw await readFailure('account', accountResp)
+  if (!positionsResp.ok) throw await readFailure('positions', positionsResp)
 
-    if (!accountResp.ok) return []
+  const account = (await accountResp.json()) as Record<string, unknown>
+  const positions = (await positionsResp.json()) as Array<
+    Record<string, unknown>
+  >
 
-    const account = (await accountResp.json()) as Record<string, unknown>
-    const positions = positionsResp.ok
-      ? ((await positionsResp.json()) as Array<Record<string, unknown>>)
-      : []
+  const balances: Array<NormalizedBalance> = []
 
-    const balances: Array<NormalizedBalance> = []
-
-    // Cash: `cash` is the settled dollar balance. Buying power can exceed it
-    // on margin accounts — the conservative cash figure keeps order sizing
-    // honest.
-    const cash = Number(account['cash'] ?? 0)
-    if (Number.isFinite(cash)) {
-      balances.push({
-        currency: 'USD',
-        available: String(cash),
-        frozen: '0',
-        total: String(cash),
-      })
-    }
-
-    for (const pos of positions) {
-      const qty = Number(pos['qty'] ?? 0)
-      const qtyAvailable = Number(pos['qty_available'] ?? qty)
-      if (!Number.isFinite(qty) || qty === 0) continue
-      balances.push({
-        currency: String(pos['symbol'] ?? ''),
-        available: String(qtyAvailable),
-        frozen: String(Math.max(0, qty - qtyAvailable)),
-        total: String(qty),
-      })
-    }
-
-    return balances
-  } catch {
-    return []
+  // Cash: `cash` is the settled dollar balance. Buying power can exceed it
+  // on margin accounts — the conservative cash figure keeps order sizing
+  // honest.
+  const cash = Number(account['cash'] ?? 0)
+  if (Number.isFinite(cash)) {
+    balances.push({
+      currency: 'USD',
+      available: String(cash),
+      frozen: '0',
+      total: String(cash),
+    })
   }
+
+  for (const pos of positions) {
+    const qty = Number(pos['qty'] ?? 0)
+    const qtyAvailable = Number(pos['qty_available'] ?? qty)
+    if (!Number.isFinite(qty) || qty === 0) continue
+    balances.push({
+      currency: String(pos['symbol'] ?? ''),
+      available: String(qtyAvailable),
+      frozen: String(Math.max(0, qty - qtyAvailable)),
+      total: String(qty),
+    })
+  }
+
+  return balances
 }
 
 // ── Fetch positions ──────────────────────────────────────────────────
@@ -370,16 +381,7 @@ export async function fetchAlpacaPositions(
   const resp = await fetch(`${urls.restBase}/v2/positions`, {
     headers: authHeaders(credentials),
   })
-  if (!resp.ok) {
-    let message = `Alpaca positions error ${resp.status}`
-    try {
-      const json = (await resp.json()) as Record<string, unknown>
-      message = String(json['message'] ?? '') || message
-    } catch {
-      // No body — the status is the message.
-    }
-    throw new Error(message)
-  }
+  if (!resp.ok) throw await readFailure('positions', resp)
 
   const json = (await resp.json()) as Array<Record<string, unknown>>
   const out: Array<NormalizedPosition> = []
@@ -439,17 +441,12 @@ async function fetchAlpacaOrders(
 ): Promise<Array<NormalizedOrderUpdate>> {
   const urls = resolveAlpacaTradingUrls(mode === 'paper')
 
-  try {
-    const resp = await fetch(
-      `${urls.restBase}/v2/orders?status=${status}&limit=100&direction=desc`,
-      { headers: authHeaders(credentials) },
-    )
+  const resp = await fetch(
+    `${urls.restBase}/v2/orders?status=${status}&limit=100&direction=desc`,
+    { headers: authHeaders(credentials) },
+  )
+  if (!resp.ok) throw await readFailure('orders', resp)
 
-    if (!resp.ok) return []
-
-    const json = (await resp.json()) as Array<AlpacaOrderRecord>
-    return json.map(normalizeAlpacaOrder)
-  } catch {
-    return []
-  }
+  const json = (await resp.json()) as Array<AlpacaOrderRecord>
+  return json.map(normalizeAlpacaOrder)
 }

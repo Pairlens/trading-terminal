@@ -41,6 +41,7 @@ import type { FuturesAccountPositions } from '@/hooks/use-futures-positions'
 import { toast } from '@/lib/messages'
 import { clearOrderTrouble, orderTrouble } from '@/lib/messages/order-messages'
 import {
+  futuresAccountName,
   useFuturesAccounts,
   useFuturesPositions,
 } from '@/hooks/use-futures-positions'
@@ -122,7 +123,7 @@ export function FuturesPositionsPane() {
           <PaneErrorBanner
             key={`err:${result.account.market}:${result.account.credentialId}`}
             message={result.error ?? ''}
-            venue={result.account.venueLabel}
+            venue={futuresAccountName(result.account)}
           />
         ))}
 
@@ -218,6 +219,12 @@ function Row({
         <span className="ml-1.5 text-xs text-muted-foreground">
           {result.account.venueLabel}
         </span>
+        {/* A paper position must not pass for a live one on the same venue. */}
+        {result.account.shared && (
+          <span className="block truncate text-xs text-muted-foreground">
+            {result.account.accountLabel}
+          </span>
+        )}
       </td>
       <td className="pr-3">
         {/* Which way it points is a word, not a gain: the money column is the
@@ -329,7 +336,7 @@ function CloseDialog({
               ? t('futuresPositions.closeBody', {
                   contracts: target.position.contracts,
                   pair: target.position.pair,
-                  venue: target.result.account.venueLabel,
+                  venue: futuresAccountName(target.result.account),
                 })
               : ''}
           </AlertDialogDescription>
