@@ -414,11 +414,14 @@ function Country({
   const search = t('onboarding.country.searchPlaceholder')
 
   return (
+    // On a phone the page is one scroll with the buttons held at the bottom:
+    // the countries always stand there whole, and on a small screen it is the
+    // connectors that wait below the edge.
     <div
       data-back={back || undefined}
-      className="gate-step flex h-full max-md:flex-col"
+      className="gate-step flex h-full [scrollbar-width:none] max-md:flex-col max-md:overflow-y-auto max-md:overscroll-contain"
     >
-      <div className="flex min-h-0 flex-col p-[calc(var(--u)*32)] max-md:flex-1 max-md:px-[calc(var(--u)*18)] max-md:pt-[max(calc(var(--u)*18),env(safe-area-inset-top))] max-md:pb-0 md:w-[calc(var(--u)*560)]">
+      <div className="flex min-h-0 flex-col p-[calc(var(--u)*32)] max-md:flex-[1_0_auto] max-md:px-[calc(var(--u)*18)] max-md:pt-[max(calc(var(--u)*18),env(safe-area-inset-top))] max-md:pb-0 md:w-[calc(var(--u)*560)]">
         {over}
         <DialogTitle
           className={cn(
@@ -436,9 +439,13 @@ function Country({
           className={cn(
             LEAD,
             'flex-none max-md:mt-2 max-md:text-[max(13px,calc(var(--u)*14))] max-md:leading-[1.35]',
+            // The connectors below the list show it better than it says it.
+            !why && 'max-md:sr-only',
           )}
         >
-          {t('onboarding.country.sub')}
+          <span className={cn(why && 'max-md:sr-only')}>
+            {t('onboarding.country.sub')}
+          </span>
           {why && ` ${t('tradingGate.why')}`}
         </DialogDescription>
 
@@ -468,7 +475,7 @@ function Country({
         <div
           role="radiogroup"
           aria-label={title}
-          className="-mx-[calc(var(--u)*7)] mt-[calc(var(--u)*10)] flex min-h-0 flex-wrap content-start gap-[calc(var(--u)*3)] overflow-y-auto [scrollbar-width:none] max-md:mt-1.5 max-md:flex-1 max-md:gap-0"
+          className="-mx-[calc(var(--u)*7)] mt-[calc(var(--u)*10)] flex min-h-0 flex-wrap content-start gap-[calc(var(--u)*3)] overflow-y-auto [scrollbar-width:none] max-md:mt-2 max-md:flex-[1_0_auto] max-md:gap-0 max-md:overflow-visible"
         >
           {shown.map((c) => {
             const on = c.code === country
@@ -483,7 +490,7 @@ function Country({
                   setQuery('')
                 }}
                 className={cn(
-                  'h-[calc(var(--u)*50)] cursor-pointer rounded-[calc(var(--u)*14)] px-[calc(var(--u)*14)] pb-[calc(var(--u)*2)] font-display text-[calc(var(--u)*23)] leading-none font-semibold tracking-[-0.04em] outline-hidden transition-[translate] duration-150 focus-visible:ring-2 focus-visible:ring-ink active:translate-y-0.5 max-md:h-[calc(var(--u)*44)] max-md:px-[calc(var(--u)*11)] max-md:text-[calc(var(--u)*19)]',
+                  'h-[calc(var(--u)*50)] cursor-pointer rounded-[calc(var(--u)*14)] px-[calc(var(--u)*14)] pb-[calc(var(--u)*2)] font-display text-[calc(var(--u)*23)] leading-none font-semibold tracking-[-0.04em] outline-hidden transition-[translate] duration-150 focus-visible:ring-2 focus-visible:ring-ink active:translate-y-0.5 max-md:h-[max(44px,calc(var(--u)*46))] max-md:px-[calc(var(--u)*11)] max-md:text-[max(17px,calc(var(--u)*20))]',
                   on ? 'gate-pop bg-ink text-cream' : 'hover:bg-ink/8',
                 )}
               >
@@ -516,7 +523,7 @@ function Country({
         </div>
       </div>
       <Wall country={picked} />
-      <div className="hidden bg-float px-[calc(var(--u)*18)] pb-[max(calc(var(--u)*22),env(safe-area-inset-bottom))] text-foreground max-md:block dark:max-md:bg-background">
+      <div className="sticky bottom-0 hidden flex-none bg-float px-[calc(var(--u)*18)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-float dark:before:from-background pb-[max(calc(var(--u)*22),env(safe-area-inset-bottom))] text-foreground max-md:block dark:max-md:bg-background">
         <div className="flex flex-row-reverse gap-2">
           <CountryButtons
             dark
@@ -613,7 +620,7 @@ function Wall({
   return (
     <section
       aria-live="polite"
-      className="flex min-h-0 min-w-0 flex-1 flex-col bg-float px-[calc(var(--u)*28)] pt-[calc(var(--u)*30)] dark:max-md:bg-background pb-[calc(var(--u)*28)] text-foreground max-md:mt-2.5 max-md:flex-none max-md:rounded-t-[calc(var(--u)*28)] max-md:px-[calc(var(--u)*18)] max-md:pt-[calc(var(--u)*19)] max-md:pb-3"
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-float px-[calc(var(--u)*28)] pt-[calc(var(--u)*30)] dark:max-md:bg-background pb-[calc(var(--u)*28)] text-foreground max-md:mt-2.5 max-md:flex-none max-md:rounded-t-[calc(var(--u)*28)] max-md:px-[calc(var(--u)*18)] max-md:pt-[calc(var(--u)*19)] max-md:pb-4"
     >
       <h3
         className={cn(
@@ -622,15 +629,15 @@ function Wall({
         )}
         style={sizes(
           fitTitle(title, { size: 48, width: 540, height: 88 }),
-          fitTitle(title, { size: 31, width: 366, height: 58 }),
+          fitTitle(title, { size: 27, width: 366, height: 50 }),
         )}
       >
         {title}
       </h3>
-      <p className="mt-[calc(var(--u)*10)] max-w-[calc(var(--u)*480)] flex-none text-[max(13px,calc(var(--u)*15))] leading-[1.4] font-medium text-quiet max-md:mt-2 max-md:text-[max(12.5px,calc(var(--u)*13.5))] md:min-h-[2.8em]">
+      <p className="mt-[calc(var(--u)*10)] max-w-[calc(var(--u)*480)] flex-none text-[max(13px,calc(var(--u)*15))] leading-[1.4] font-medium text-quiet max-md:mt-2 max-md:text-[max(12.5px,calc(var(--u)*13.5))] min-h-[2.8em]">
         {text}
       </p>
-      <ul className="mt-[calc(var(--u)*16)] grid min-h-0 flex-1 auto-rows-fr grid-cols-4 gap-[calc(var(--u)*7)] max-md:mt-2.5 max-md:flex-none max-md:auto-rows-auto max-md:grid-cols-7 max-md:gap-[calc(var(--u)*5)]">
+      <ul className="mt-[calc(var(--u)*16)] grid min-h-0 flex-1 auto-rows-fr grid-cols-4 gap-[calc(var(--u)*7)] max-md:mt-2.5 max-md:flex-none max-md:auto-rows-auto max-md:grid-cols-10 max-md:gap-[calc(var(--u)*4)]">
         {tiles.map((tile) => (
           <Tile key={tile.id} tile={tile} />
         ))}
@@ -661,7 +668,7 @@ function Tile({ tile }: { tile: WallTile }) {
       key={access.kind}
       aria-label={says ? `${label}: ${says}` : label}
       className={cn(
-        'relative flex min-w-0 flex-col justify-between rounded-[calc(var(--u)*14)] p-[calc(var(--u)*11)] transition-colors duration-200 max-md:aspect-square max-md:items-center max-md:justify-center max-md:p-0',
+        'relative flex min-w-0 flex-col justify-between rounded-[calc(var(--u)*14)] p-[calc(var(--u)*11)] transition-colors duration-200 max-md:aspect-square max-md:items-center max-md:justify-center max-md:rounded-[calc(var(--u)*10)] max-md:p-0',
         own
           ? 'gate-pop bg-field-iris text-ink'
           : off
@@ -672,14 +679,14 @@ function Tile({ tile }: { tile: WallTile }) {
       <PluginMark
         id={tile.mark}
         className={cn(
-          'size-[calc(var(--u)*30)] max-md:size-[calc(var(--u)*32)]',
+          'size-[calc(var(--u)*30)] max-md:size-[72%]',
           off && 'opacity-45 grayscale max-md:opacity-35',
         )}
       />
       {off && (
         <span
           aria-hidden
-          className="absolute inset-x-1.5 top-1/2 hidden h-1 -translate-y-1/2 -rotate-45 rounded-full bg-foreground max-md:block"
+          className="absolute inset-x-0.5 top-1/2 hidden h-[3px] -translate-y-1/2 -rotate-45 rounded-full bg-foreground max-md:block"
         />
       )}
       <span aria-hidden className="max-md:hidden">

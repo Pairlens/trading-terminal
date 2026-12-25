@@ -70,7 +70,9 @@ export function AddCredentialPicker({ flow }: { flow: ConnectFlow }) {
         </p>
       }
     >
-      <div className="grid gap-2.5 max-md:h-full md:grid-cols-3">
+      {/* On a low phone (a browser with its bars) the picture stands beside the
+          words, so all three kinds are in sight. */}
+      <div className="grid gap-2.5 max-md:min-h-full md:grid-cols-3">
         {options.map(({ kind, icon: Icon, fill, ...option }) => (
           <button
             key={kind}
@@ -81,10 +83,11 @@ export function AddCredentialPicker({ flow }: { flow: ConnectFlow }) {
               CHOICE,
               option.available ? fill : 'bg-well text-quiet',
               'md:min-h-[300px]',
+              'max-md:[@media(height<44rem)]:min-h-0 max-md:[@media(height<44rem)]:flex-row max-md:[@media(height<44rem)]:items-center max-md:[@media(height<44rem)]:justify-start max-md:[@media(height<44rem)]:py-3',
             )}
           >
-            <span className="flex w-full items-center justify-between">
-              <Icon className="size-9" aria-hidden />
+            <span className="flex w-full items-center justify-between max-md:[@media(height<44rem)]:w-auto max-md:[@media(height<44rem)]:flex-col">
+              <Icon className="size-9 shrink-0" aria-hidden />
               {!option.available && (
                 <span className="text-[13px] font-medium">
                   {t('accounts.comingSoon')}

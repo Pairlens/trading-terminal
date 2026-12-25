@@ -17,6 +17,17 @@
   }
 }
 
+/* A small phone with the browser's own bars: the picture stands beside its
+   words, where above them it pushed the last line out of its band. */
+@media (width < 48rem) and (height < 40rem) {
+  .gate-band {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: calc(var(--u) * 16);
+  }
+}
+
 @media (width >= 48rem) {
   .gate[data-step='country'] {
     background-image: linear-gradient(
