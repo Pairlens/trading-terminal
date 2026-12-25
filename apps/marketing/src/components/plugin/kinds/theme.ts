@@ -10,7 +10,7 @@ import type { Kin } from './common'
 
 export function theme({ plugin, family, slug }: Kin): Drawn {
   const { id, name } = plugin
-  const { ask, lead, like } = LOOKS[id]
+  const { ask, lead, colors, like } = LOOKS[id]
   const look = (light: boolean): Photo => ({
     src: themePhoto(id, light),
     alt: `The Pairlens terminal in ${name}, ${light ? 'light' : 'dark'}: BTC-USDT on OKX with its order book`,
@@ -30,7 +30,7 @@ export function theme({ plugin, family, slug }: Kin): Drawn {
     ask,
     lead,
     title: `${name}${name === 'Pairlens' ? ', the default' : ''}: a trading terminal theme | Pairlens`,
-    description: `${name} for the free Pairlens terminal, in dark and light. It colors the charts, the order book and every panel, on the computer and on the phone.`,
+    description: `A free theme for the Pairlens trading terminal: ${colors}. ${name} comes in dark and light.`,
     looks: { dark: look(false), light: look(true) },
     gives: {
       question: 'What does it change?',
