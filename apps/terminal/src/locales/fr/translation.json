@@ -2561,6 +2561,8 @@
     "keep": "Conserver",
     "tradingUnavailable": "Le trading n’est pas disponible.",
     "noCredentialsForMarket": "Aucun identifiant connecté pour {{market}}. Ajoutez des clés API dans Comptes pour trader en réel.",
+    "noPaperAccount": "Vous n'avez pas de compte paper pour {{market}}, rien n'a donc été envoyé. Connectez-en un dans Comptes pour vous entraîner.",
+    "walletUseTicket": "L'assistant ne peut pas passer d'ordres depuis un wallet. Rien n'a été envoyé. Utilisez le ticket pour {{market}}.",
     "contractSizeUnknown": "Pairlens ne peut pas encore lire la taille du contrat {{pair}}, cet ordre n'a donc pas été envoyé. Ouvrez {{pair}} sur le graphique et réessayez.",
     "scheduledCheckPrefix": "[Vérification planifiée : programmée il y a {{minutes}} min]",
     "toolFailed": "Échec de l’outil"

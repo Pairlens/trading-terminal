@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 4
 eyebrow: For traders
-updated: 15 DEC 2026
+updated: 25 DEC 2026
 readTime: 4 min read
 ---
 
@@ -70,10 +70,15 @@ Going live is a separate, deliberate gate. You type **ARM LIVE** to confirm.
 
 ## 3. Assistant paper trades
 
-The AI's order proposals default to paper on the confirmation card, and
+The AI's order proposals go through a [paper credential](#1-a-paper-credential)
+when the confirmation card says paper, so you need one on that exchange. Without
+it, a paper order is refused and nothing is sent. The card starts on paper,
+unless every account you have there is live.
+
 **Settings → Risk Management** lets you auto-approve practice trades so the
-assistant can act without interrupting you. Live auto-approval is a separate
-grant, per exchange, and you can only give it from a live order card.
+assistant can act without interrupting you. That only ever covers a paper
+account. Live auto-approval is a separate grant, per exchange, and you can only
+give it from a live order card.
 
 ## Which to use
 

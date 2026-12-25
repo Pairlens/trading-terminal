@@ -2561,6 +2561,8 @@
     "keep": "유지",
     "tradingUnavailable": "거래를 이용할 수 없습니다.",
     "noCredentialsForMarket": "{{market}}에 연결된 인증 정보가 없습니다. 실거래를 하려면 계정에서 API 키를 추가하세요.",
+    "noPaperAccount": "{{market}} 모의 계정이 없어 아무것도 전송되지 않았습니다. 연습하려면 계정에서 연결하세요.",
+    "walletUseTicket": "어시스턴트는 지갑에서 주문을 낼 수 없습니다. 아무것도 전송되지 않았습니다. {{market}}에서는 트레이드 티켓을 사용하세요.",
     "contractSizeUnknown": "{{pair}}의 계약 크기를 아직 읽을 수 없어 이 주문을 보내지 않았습니다. 차트에서 {{pair}}을(를) 연 다음 다시 시도하세요.",
     "scheduledCheckPrefix": "[예약된 확인: {{minutes}}분 전에 설정함]",
     "toolFailed": "도구 실행 실패"

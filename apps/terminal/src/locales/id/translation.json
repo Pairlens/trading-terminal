@@ -2561,6 +2561,8 @@
     "keep": "Simpan",
     "tradingUnavailable": "Trading tidak tersedia.",
     "noCredentialsForMarket": "Tidak ada kredensial yang terhubung untuk {{market}}. Tambahkan API key di Accounts untuk trading live.",
+    "noPaperAccount": "Anda tidak punya akun paper untuk {{market}}, jadi tidak ada yang dikirim. Hubungkan satu di Accounts untuk berlatih.",
+    "walletUseTicket": "Asisten tidak bisa memasang order dari wallet. Tidak ada yang dikirim. Gunakan tiket trading untuk {{market}}.",
     "contractSizeUnknown": "Pairlens belum bisa membaca ukuran kontrak {{pair}}, jadi order ini tidak dikirim. Buka {{pair}} di chart lalu coba lagi.",
     "scheduledCheckPrefix": "[Pemeriksaan terjadwal: Anda mengatur ini {{minutes}} menit lalu]",
     "toolFailed": "Tool gagal"

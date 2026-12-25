@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 18 DEC 2026
+updated: 25 DEC 2026
 readTime: 13 min read
 ---
 
@@ -347,8 +347,12 @@ Two tools, and neither of them executes.
 A proposal renders as a confirm card in the chat. Approving it sends the order
 through the same guarded path as the order ticket, with the same risk checks,
 the same press-and-hold or click gesture, and the same lock-before-order prompt
-if you have one configured. Spot, perpetual and prediction-market orders all
-take this route.
+if you have one configured. Spot, perpetual, stock and Kalshi orders all take
+this route. Venues you trade from a wallet do not: for an on-chain swap,
+Polymarket or an NFT, `place_order` declines and points to the trade ticket.
+
+Paper or live on the card decides which of your accounts gets the order. With no
+account of that kind on the exchange, the order is refused and nothing is sent.
 
 The model is told to call `get_risk_limits` and `get_portfolio` before sizing
 anything, and the limits are enforced regardless of whether it did.

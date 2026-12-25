@@ -2637,6 +2637,8 @@
     "keep": "Zachowaj",
     "tradingUnavailable": "Handel jest niedostępny.",
     "noCredentialsForMarket": "Brak połączonych danych uwierzytelniających dla {{market}}. Dodaj klucze API w Kontach, aby handlować na żywo.",
+    "noPaperAccount": "Nie masz konta paper dla {{market}}, więc nic nie zostało wysłane. Połącz je w Kontach, aby ćwiczyć.",
+    "walletUseTicket": "Asystent nie może składać zleceń z portfela. Nic nie zostało wysłane. Dla {{market}} użyj ticketu.",
     "contractSizeUnknown": "Pairlens nie może jeszcze odczytać wielkości kontraktu {{pair}}, więc to zlecenie nie zostało wysłane. Otwórz {{pair}} na wykresie i spróbuj ponownie.",
     "scheduledCheckPrefix": "[Zaplanowane sprawdzenie: ustawione {{minutes}} min temu]",
     "toolFailed": "Narzędzie zawiodło"

@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 2
 eyebrow: For traders
-updated: 19 DEC 2026
+updated: 25 DEC 2026
 readTime: 9 min read
 ---
 
@@ -185,7 +185,13 @@ cancel button, and **Fills** for your trade history including fees. See
 The [assistant](/docs/ai-copilot) can draft a trade. It arrives as a card in the
 chat showing the pair, side, size and price along with its reasoning, and
 nothing happens until you confirm. The card lets you pick paper or live at the
-moment of approval, with paper preselected.
+moment of approval, and that choice picks the account: paper goes to a paper
+account, live to a live one. Paper is preselected, unless every account you have
+on that exchange is live. If you have no account of the kind you picked, the
+order is refused and nothing is sent.
+
+The assistant does not place orders from a wallet, so on-chain swaps, Polymarket
+and NFTs stay on the ticket.
 
 Ticking **Don't ask again** creates a standing grant: practice trades
 everywhere, or live trades on that one exchange. Every grant is listed and

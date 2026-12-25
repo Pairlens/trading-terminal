@@ -37,6 +37,7 @@ import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
 import { sortCandlesAscending } from '@pairlens/market-engine/candle-buffer'
 import { olderThan } from '@pairlens/market-engine/candle-paging'
 import { timeframeToMs } from '@pairlens/shared'
+import { refusePaperOnLive } from '../lib/order-mode'
 import { PredictionExchangeHost } from './exchange-host'
 import { OutcomeKeyMap, sanitizeOutcomeKey } from './outcome-keys'
 import { OutcomeResolver } from './outcomes'
@@ -333,6 +334,9 @@ export function createPredictionConnectorPlugin(
         const pair = String(p['pair'] ?? slot.currentPair)
         return trading.cancelOrder(orderId, pair, slot)
       }
+
+      const refused = refusePaperOnLive(p['mode'], slot.mode)
+      if (refused) return refused
 
       const order: OrderParams = {
         market: venue.marketId,

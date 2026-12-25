@@ -2561,6 +2561,8 @@
     "keep": "Giữ lại",
     "tradingUnavailable": "Giao dịch hiện không khả dụng.",
     "noCredentialsForMarket": "Chưa có thông tin xác thực nào được kết nối cho {{market}}. Thêm API key trong Accounts để giao dịch thật.",
+    "noPaperAccount": "Bạn chưa có tài khoản giả lập cho {{market}} nên không có gì được gửi đi. Kết nối một tài khoản trong Accounts để luyện tập.",
+    "walletUseTicket": "Trợ lý không thể đặt lệnh từ ví. Không có gì được gửi đi. Hãy dùng phiếu lệnh cho {{market}}.",
     "contractSizeUnknown": "Pairlens chưa đọc được quy mô hợp đồng của {{pair}} nên lệnh này chưa được gửi. Hãy mở {{pair}} trên biểu đồ rồi thử lại.",
     "scheduledCheckPrefix": "[Kiểm tra theo lịch: được đặt cách đây {{minutes}} phút]",
     "toolFailed": "Công cụ thất bại"

@@ -2561,6 +2561,8 @@
     "keep": "Behalten",
     "tradingUnavailable": "Trading ist nicht verfügbar.",
     "noCredentialsForMarket": "Keine Zugangsdaten für {{market}} verbunden. Füge in Accounts API-Keys hinzu, um live zu handeln.",
+    "noPaperAccount": "Du hast kein Paper-Konto für {{market}}, daher wurde nichts gesendet. Verbinde in Accounts eines, um zu üben.",
+    "walletUseTicket": "Der Assistent kann keine Orders aus einer Wallet platzieren. Es wurde nichts gesendet. Nutze für {{market}} das Ticket.",
     "contractSizeUnknown": "Pairlens kann die Kontraktgröße von {{pair}} noch nicht lesen, deshalb wurde diese Order nicht gesendet. Öffne {{pair}} im Chart und versuche es noch einmal.",
     "scheduledCheckPrefix": "[Geplante Prüfung: vor {{minutes}} Min. eingerichtet]",
     "toolFailed": "Tool fehlgeschlagen"
