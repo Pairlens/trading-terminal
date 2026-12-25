@@ -45,7 +45,9 @@ a position with a liquidation price and a contract that settles on a real-world
 event need genuinely different columns.
 
 **Cancelling an order** is done from its row. A confirmation names the side and
-the pair first, because a misclick here is not recoverable.
+the pair first, because a misclick here is not recoverable. With two accounts on
+one exchange, it goes to the account that holds the order. If the exchange
+refuses, a message says why.
 
 **Fills are the venue's record.** Fees come back in whatever currency the
 exchange charged them in, and are shown that way rather than converted, because

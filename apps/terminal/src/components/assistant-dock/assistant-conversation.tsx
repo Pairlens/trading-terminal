@@ -77,7 +77,6 @@ import { useStickToBottom } from '@/hooks/use-stick-to-bottom'
 import { useMarketData } from '@/lib/market-data-provider'
 import { venueOrderSize } from '@/lib/futures/contract-size'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
-import { credentialMarketFor } from '@/lib/venues/credential-alias'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import {
   isVaultEnrolled,
@@ -707,16 +706,8 @@ function AssistantConversationInner({
         const md = marketDataRef.current
         if (!md)
           return { success: false, error: i18n.t('copilot.tradingUnavailable') }
-        const cred = useCredentialsStore
-          .getState()
-          .getCredentialForMarket(credentialMarketFor(req.market))
         try {
-          const result = await md.cancelOrder(
-            req.market,
-            req.orderId,
-            req.pair,
-            cred?.id,
-          )
+          const result = await md.cancelOrder(req.market, req.orderId, req.pair)
           return { success: result.success, error: result.error }
         } catch (err) {
           return {

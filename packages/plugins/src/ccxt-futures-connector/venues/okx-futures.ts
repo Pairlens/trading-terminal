@@ -58,7 +58,11 @@ import {
   resolveOkxTradingCountry,
 } from '../../ccxt-connector/venues/okx-regions'
 import type { CcxtExchangeCtor } from '../../ccxt-connector/types'
-import type { CcxtFuturesVenueConfig } from '../futures-types'
+import type {
+  CcxtFuturesExchangeLike,
+  CcxtFuturesVenueConfig,
+  RatePrices,
+} from '../futures-types'
 import type { Timeframe } from '@pairlens/shared/types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {
@@ -202,6 +206,7 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   // OKX settles most contracts every eight hours; the funding payload carries
   // per-contract times where they differ.
   fundingIntervalHours: 8,
+  ratePrices: okxRatePrices,
   applyUrls: (exchange, country, ctx) => {
     // The account's home entity outranks the user's country for authed calls;
     // the public instance never carries an entity. Same resolution as spot.
@@ -224,6 +229,47 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
     api['ws'] = okxPaperWs(routed)
     exchange.hostname = urls.hostname
   },
+}
+
+/** The two OKX reads below, which the shared exchange shape does not name. */
+type OkxPriceReads = {
+  fetchMarkPrices: () => Promise<Record<string, Record<string, unknown>>>
+  publicGetMarketIndexTickers: (params: {
+    quoteCcy: string
+  }) => Promise<{ data?: Array<Record<string, unknown>> }>
+}
+
+/**
+ * Mark and index for every contract. OKX's funding rows carry neither, which
+ * left its basis board without a number on it wherever Binance is refused.
+ *
+ * An index is named by its pair (`BTC-USDT`), the same way the contract's own
+ * symbol starts.
+ */
+async function okxRatePrices(
+  exchange: CcxtFuturesExchangeLike,
+): Promise<Map<string, RatePrices>> {
+  const okx = exchange as unknown as OkxPriceReads
+  const [marks, indexes] = await Promise.all([
+    okx.fetchMarkPrices(),
+    okx.publicGetMarketIndexTickers({ quoteCcy: 'USDT' }),
+  ])
+  const byPair = new Map(
+    (indexes.data ?? []).map((row) => [
+      String(row['instId']),
+      Number(row['idxPx']),
+    ]),
+  )
+  const out = new Map<string, RatePrices>()
+  for (const [symbol, row] of Object.entries(marks)) {
+    const mark = Number(row['markPrice'])
+    const index = byPair.get(symbol.split(':')[0].replace('/', '-'))
+    out.set(symbol, {
+      ...(mark > 0 ? { markPrice: mark } : {}),
+      ...(index !== undefined && index > 0 ? { indexPrice: index } : {}),
+    })
+  }
+  return out
 }
 
 export function createOkxFuturesMarketConnectorPlugin(

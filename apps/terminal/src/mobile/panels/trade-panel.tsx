@@ -899,6 +899,7 @@ export default memo(function MobileTradePanel() {
           fee: '0',
           feeCcy: '',
           ts: Date.now(),
+          account: { walletId: selectedWallet.id },
         })
         refreshWalletBalances(focusedVenue, selectedWallet.id, focusedPair)
       }

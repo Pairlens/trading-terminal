@@ -4,7 +4,14 @@ import {
   isTokenAddress,
   lookupToken,
 } from '@pairlens/market-engine/token-directory'
+import {
+  isProviderThrottledError,
+  isTransportError,
+} from '@pairlens/market-engine/errors'
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { assertNotThrottled } from '@pairlens/market-engine/provider-throttle'
+
+import { DEXPAPRIKA_PROVIDER } from './throttle'
 
 const API_BASE = 'https://api.dexpaprika.com'
 
@@ -71,8 +78,8 @@ type RawPool = {
  * the symbol is what a pair is matched on. And a parameter it does not know is
  * a 400 rather than ignored, so the spelling here is load-bearing.
  *
- * An empty answer, an error and a refusal all read as no pools: this is the
- * fallback provider, and the caller has nothing better to do with any of them.
+ * An empty answer and an error read as no pools. A refusal does not, and
+ * neither does a request that never got through: see `neverAsked`.
  */
 async function searchPools(
   network: string,
@@ -87,9 +94,22 @@ async function searchPools(
   const res = await fetch(
     `${API_BASE}/networks/${network}/pools/search?${query}`,
   )
+  assertNotThrottled(res, DEXPAPRIKA_PROVIDER)
   if (!res.ok) return []
   const data = (await res.json()) as { results?: Array<RawPool> }
   return data.results ?? []
+}
+
+/**
+ * Whether a failure says nothing at all about the pair.
+ *
+ * In a browser every request to this provider fails that way, because it sends
+ * no CORS header. Reading that as "no pool" made it an ANSWER: the manager
+ * stopped walking, DexScreener behind it was never asked, and Pool stats said
+ * "SOL-USDC isn't available on Jupiter" each time GeckoTerminal was busy.
+ */
+function neverAsked(err: unknown): boolean {
+  return isProviderThrottledError(err) || isTransportError(err)
 }
 
 function toPoolInfo(raw: RawPool, network: string): PoolInfo {
@@ -132,7 +152,8 @@ async function resolveBaseAddress(
         t.id,
     )
     return match?.id ?? null
-  } catch {
+  } catch (err) {
+    if (neverAsked(err)) throw err
     return null
   }
 }
@@ -161,7 +182,8 @@ async function resolvePoolByTokenAddress(
       ),
     )
     return toPoolInfo(quoteMatch ?? pools[0], network)
-  } catch {
+  } catch (err) {
+    if (neverAsked(err)) throw err
     return null
   }
 }
@@ -169,6 +191,9 @@ async function resolvePoolByTokenAddress(
 /**
  * Resolve a trading pair (e.g. "SOL-USDC", or "<address>-USDC" for memecoins)
  * to the most liquid DexPaprika pool on the given network. Caches for 1 hour.
+ *
+ * null means the provider answered and there is no pool. A request that never
+ * got through throws, so whoever asked can try the next provider.
  */
 export async function resolvePool(
   pair: string,
@@ -219,7 +244,8 @@ export async function resolvePool(
 
     poolCache.set(cacheKey, { pool, ts: Date.now() })
     return pool
-  } catch {
+  } catch (err) {
+    if (neverAsked(err)) throw err
     return null
   }
 }

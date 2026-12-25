@@ -310,7 +310,6 @@ type CredentialsState = {
    * new value, so the next order routes to the new entity without a reload.
    */
   updateCredentialEntity: (id: string, entity: string) => Promise<void>
-  getCredentialForMarket: (market: string) => ExchangeCredential | undefined
   /** Update lastActivityAt for a credential (call when credentials are handed to a connector plugin). */
   touchCredential: (id: string) => Promise<void>
 }
@@ -473,10 +472,6 @@ export const useCredentialsStore = create<CredentialsState>((set, get) => ({
     set({
       credentials: get().credentials.map((c) => (c.id === id ? updated : c)),
     })
-  },
-
-  getCredentialForMarket: (market) => {
-    return get().credentials.find((c) => c.market === market)
   },
 
   touchCredential: async (id) => {

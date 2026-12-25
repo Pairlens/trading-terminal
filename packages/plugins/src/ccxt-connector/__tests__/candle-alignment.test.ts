@@ -17,6 +17,10 @@
 
 import { afterEach, describe, expect, it } from 'bun:test'
 import { createCcxtConnectorPlugin } from '../index'
+import {
+  bitfinexCcxtVenue,
+  bitfinexMarketConnectorManifest,
+} from '../venues/bitfinex'
 import { okxCcxtVenue, okxMarketConnectorManifest } from '../venues/okx'
 import {
   bitgetCcxtVenue,
@@ -177,5 +181,23 @@ describe('bitget candle bar alignment', () => {
     expect(spot['spot']?.['3d']).toBe('3day')
     expect(spot['spot']?.['1m']).toBeUndefined()
     expect(options['timeframes']).toEqual({ '3d': '3D', '1M': '1M' })
+  })
+})
+
+describe('bitfinex weekly bars', () => {
+  it('asks for 1W, because the 7D series it also serves is missing days', async () => {
+    const stub = stubFetch([])
+    try {
+      await fetchHistory(
+        bitfinexCcxtVenue,
+        bitfinexMarketConnectorManifest,
+        market('tBTCUST'),
+        '1w',
+      )
+      const candles = stub.urls.find((url) => url.includes('candles/'))
+      expect(candles).toContain('trade:1W:tBTCUST')
+    } finally {
+      stub.restore()
+    }
   })
 })

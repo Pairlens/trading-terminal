@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 // what the registry hands the Positions pane, Receipt is what it hands Trades.
 import { Layers, ListOrdered, Loader2, Receipt, Wallet, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import {
   AlertDialog,
@@ -179,20 +180,13 @@ function CancelButton({
   orderId,
   pair,
   side,
-  trigger,
   onCancel,
 }: {
   market: string
   orderId: string
   pair: string
   side: string
-  trigger?: boolean
-  onCancel: (
-    market: string,
-    orderId: string,
-    pair: string,
-    trigger?: boolean,
-  ) => Promise<void>
+  onCancel: (market: string, orderId: string, pair: string) => Promise<void>
 }) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
@@ -202,7 +196,7 @@ function CancelButton({
     setConfirmOpen(false)
     setLoading(true)
     try {
-      await onCancel(market, orderId, pair, trigger)
+      await onCancel(market, orderId, pair)
     } finally {
       setLoading(false)
     }
@@ -319,21 +313,18 @@ export function PositionsPane() {
   }, [orderEvents])
 
   const handleCancel = useCallback(
-    async (
-      market: string,
-      orderId: string,
-      pair: string,
-      trigger?: boolean,
-    ) => {
-      await cancelMarketOrder(
-        market,
-        orderId,
-        pair,
-        undefined,
-        trigger ? { trigger: true } : undefined,
+    async (market: string, orderId: string, pair: string) => {
+      const result = await cancelMarketOrder(market, orderId, pair).catch(
+        (err: unknown) => ({
+          success: false,
+          error: err instanceof Error ? err.message : String(err),
+        }),
       )
+      if (!result.success) {
+        toast.error(t('copilot.cancelFailed'), { description: result.error })
+      }
     },
-    [cancelMarketOrder],
+    [cancelMarketOrder, t],
   )
 
   return (
@@ -454,7 +445,6 @@ export function PositionsPane() {
                             orderId={order.ordId}
                             pair={order.instId}
                             side={order.side}
-                            trigger={order.triggerOrder}
                             onCancel={handleCancel}
                           />
                         </td>
