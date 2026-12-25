@@ -22,6 +22,9 @@ export interface Film {
   clip: string
   label: string
   caption: string
+  /** A phone sees a corner of the film. The left one, unless the best of it
+   * happens on the right. */
+  onPhones?: 'right'
 }
 
 export interface Card {

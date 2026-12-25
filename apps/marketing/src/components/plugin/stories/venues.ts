@@ -109,9 +109,10 @@ export const VENUES: Record<string, Written> = {
     launch: '/?section=prediction',
     shown: {
       clip: 'plugins-wide',
+      onPhones: 'right',
       label:
-        'The prediction board in Pairlens: live questions with their odds, and one of them opening into its chart',
-      caption: 'The real terminal: the prediction board.',
+        'Polymarket is installed from its page in the Pairlens store, and the prediction board fills with live questions and their odds',
+      caption: 'The real terminal: one press, and the board fills.',
     },
     gives: {
       question: 'What can I bet on?',

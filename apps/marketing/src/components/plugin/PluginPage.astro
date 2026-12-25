@@ -142,7 +142,12 @@ const near = page.near.map((id) => {
       {looks && <ThemeLook client:visible {...looks} />}
       {
         shown && isFilm(shown) && (
-          <div class="plugin-window">
+          <div
+            class:list={[
+              'plugin-window',
+              shown.onPhones === 'right' && 'plugin-window-right',
+            ]}
+          >
             <PlayingClip client:visible name={shown.clip} label={shown.label} />
             <p class="plugin-caption">{shown.caption}</p>
           </div>

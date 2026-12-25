@@ -342,8 +342,9 @@ export const PACKS: Record<string, FamilyStory> = {
     launch: '/indicators',
     shown: {
       clip: 'indicators-wide',
+      onPhones: 'right',
       label:
-        'The indicator workshop in Pairlens: Python on one side, and the chart that it draws on the other',
+        'The indicator workshop in Pairlens: one number in a Python script changes, and a rainbow of averages on the Bitcoin chart opens and closes with it',
       caption: 'The real terminal: the indicator workshop.',
     },
     gives: {
@@ -408,8 +409,8 @@ export const PACKS: Record<string, FamilyStory> = {
     shown: {
       clip: 'workspaces-wide',
       label:
-        'The workspace store in Pairlens: a ready-made board is picked, and its panels fall into place',
-      caption: 'The real terminal: the workspace store.',
+        'Boards in Pairlens: a panel is dragged into a new column, and then five saved boards open one after the other',
+      caption: 'The real terminal: one board after another, each a press away.',
     },
     gives: {
       question: 'What do I get?',

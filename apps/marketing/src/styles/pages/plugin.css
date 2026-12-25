@@ -108,10 +108,19 @@
     width: 100%;
     height: auto;
   }
-  /* The pause button keeps to the corner that can be seen. */
-  .plugin-window > astro-island,
+  /* A film has the size of the window, not its own, which can be taller than
+   * the screen: it plays once most of its box can be seen. The box also keeps
+   * the pause button in the corner that can be seen. */
   .plugin-window .site-clip {
-    display: contents;
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  .plugin-window video {
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
   }
   .plugin-caption {
     position: absolute;
@@ -124,6 +133,7 @@
     background: var(--cream);
     color: var(--ink);
     font: 600 16px / 1.25 var(--font-text);
+    text-wrap: balance;
   }
 
   /* A theme by night and by day. The day comes in from the left. */
@@ -411,6 +421,10 @@
       width: 900px;
       max-width: none;
       margin-left: -36px;
+    }
+    .plugin-window-right video {
+      width: max(100%, 740px);
+      margin-left: min(0px, 100% - 740px);
     }
     .plugin-window .site-clip > button {
       top: 12px;
