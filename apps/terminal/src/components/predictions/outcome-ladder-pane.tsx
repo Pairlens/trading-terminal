@@ -35,7 +35,7 @@
  * renders a page at a time and the footer says exactly what is not on screen
  * and what it is worth.
  */
-import { memo, useDeferredValue, useMemo, useState } from 'react'
+import { Fragment, memo, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListOrdered, Plus, Search } from 'lucide-react'
 
@@ -183,6 +183,9 @@ function Ladder({
 
   const sorted = useMemo(() => sortRunners(filtered, sort), [filtered, sort])
 
+  /** Where the ones nobody trades any more start, or -1. */
+  const firstDecided = sorted.findIndex((runner) => runner.settled)
+
   const visible = sorted.slice(0, shown)
   const hidden = sorted.slice(shown)
   const hiddenVolume = hidden.reduce(
@@ -296,21 +299,32 @@ function Ladder({
           </thead>
           <tbody>
             {visible.map((runner, index) => (
-              <LadderRow
-                active={
-                  normalizePairKey(runner.yes.pairKey) === active ||
-                  (runner.no !== null &&
-                    normalizePairKey(runner.no.pairKey) === active)
-                }
-                colorIndex={runnerColorIndex(runners, runner.yes.pairKey)}
-                context={context}
-                eventKey={eventKey}
-                key={runner.yes.pairKey}
-                onOpen={select.select}
-                onStage={select.pin}
-                rank={index + 1}
-                runner={runner}
-              />
+              <Fragment key={runner.yes.pairKey}>
+                {sort === 'probability' && index === firstDecided && (
+                  <tr>
+                    <td
+                      className="pt-3 pb-1 pl-1.5 text-[13px] font-semibold"
+                      colSpan={7}
+                    >
+                      {t('outcomeLadder.decided')}
+                    </td>
+                  </tr>
+                )}
+                <LadderRow
+                  active={
+                    normalizePairKey(runner.yes.pairKey) === active ||
+                    (runner.no !== null &&
+                      normalizePairKey(runner.no.pairKey) === active)
+                  }
+                  colorIndex={runnerColorIndex(runners, runner.yes.pairKey)}
+                  context={context}
+                  eventKey={eventKey}
+                  onOpen={select.select}
+                  onStage={select.pin}
+                  rank={index + 1}
+                  runner={runner}
+                />
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -387,6 +401,8 @@ function sortRunners(
   // published volume is not the least-traded runner.
   return scored
     .sort((a, b) => {
+      if (sort === 'probability' && a.runner.settled !== b.runner.settled)
+        return a.runner.settled ? 1 : -1
       const left = rank(a)
       const right = rank(b)
       if (left === null && right === null) return a.index - b.index
@@ -418,6 +434,9 @@ function SidePrice({
     </>
   )
 }
+
+const SIDE_CHIP =
+  'h-7 flex-1 cursor-pointer rounded-pick px-2 font-mono text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40'
 
 const LadderRow = memo(function LadderRow({
   runner,
@@ -535,7 +554,12 @@ const LadderRow = memo(function LadderRow({
       <td className="pr-1">
         <div className="flex items-center justify-end gap-1.5">
           <button
-            className="h-7 flex-1 cursor-pointer rounded-pick bg-up-wash px-2 font-mono text-xs font-semibold whitespace-nowrap text-up-text transition-colors hover:bg-up/30 disabled:opacity-40"
+            className={cn(
+              SIDE_CHIP,
+              runner.settled
+                ? 'bg-well text-muted-foreground hover:text-foreground'
+                : 'bg-up-wash text-up-text hover:bg-up/30',
+            )}
             disabled={!canSelect || price === null}
             onClick={(e) => {
               e.stopPropagation()
@@ -546,7 +570,12 @@ const LadderRow = memo(function LadderRow({
             <SidePrice price={price} sentence="outcomeLadder.yesChip" />
           </button>
           <button
-            className="h-7 flex-1 cursor-pointer rounded-pick bg-down-wash px-2 font-mono text-xs font-semibold whitespace-nowrap text-down-text transition-colors hover:bg-down/30 disabled:opacity-40"
+            className={cn(
+              SIDE_CHIP,
+              runner.settled
+                ? 'bg-well text-muted-foreground hover:text-foreground'
+                : 'bg-down-wash text-down-text hover:bg-down/30',
+            )}
             disabled={!canSelect || !runner.no || noPrice === null}
             onClick={(e) => {
               e.stopPropagation()
@@ -562,7 +591,9 @@ const LadderRow = memo(function LadderRow({
           <button
             aria-label={t('outcomeLadder.addToBasket', { name: runner.label })}
             className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-pick text-muted-foreground transition-colors hover:bg-raised hover:text-foreground disabled:opacity-40"
-            disabled={!canSelect || !eventKey || price === null}
+            disabled={
+              !canSelect || !eventKey || price === null || runner.settled
+            }
             onClick={(e) => {
               e.stopPropagation()
               if (!canSelect || !eventKey) return

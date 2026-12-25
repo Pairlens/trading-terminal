@@ -266,6 +266,15 @@ export type PredictionEventSummary = {
   liquidity?: number
   endMs?: number
   /**
+   * The venue says at most one of these markets can come true.
+   *
+   * It decides what the prices mean together. In a race with one winner the Yes
+   * prices belong to one dollar; for "what price will Bitcoin hit" every level
+   * that is reached pays, and their sum is a number about nothing. Only the
+   * venue knows which it is, so absent reads as "more than one can".
+   */
+  exclusive?: boolean
+  /**
    * Set when the event is one of the venue's recurring crypto up/down windows.
    * Absent on everything else, which is how a caller tells a scanner row from
    * an ordinary question without reading the title.

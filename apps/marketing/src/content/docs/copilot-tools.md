@@ -5,7 +5,7 @@ group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 13 min read
 ---
 
@@ -90,11 +90,14 @@ sees an event at all.
 | `get_prediction_event`     | One event in full: question, category, resolution date and criteria, volume, liquidity, and every outcome with its probability, bid, ask and 24h move |
 | `search_prediction_events` | Search events across every active venue by text or category, with each one's leading outcomes                                                         |
 
-On a race, `get_prediction_event` also returns **what the whole field costs**:
-the sum of every Yes price, and how far that sits from a fair 100%. Buying every
-answer of a field priced at 103.4% is a guaranteed 3.4% loss. A binary market
-gets no such number, because its two legs sum to a dollar by construction and
-reporting that as a reading would invent an edge.
+On a race with one winner, `get_prediction_event` also returns **what the whole
+field costs**: the sum of every Yes price, and how far that sits from a fair
+100%. Buying every answer of a field priced at 103.4% is a guaranteed 3.4% loss.
+A binary market gets no such number, because its two legs sum to a dollar by
+construction and reporting that as a reading would invent an edge. Neither does
+an event where several answers can come true, like price levels or dates: each one
+pays on its own, so the assistant is told that instead, and how many are already
+decided.
 
 Prices come back as probabilities in collateral units, 0 to 1, with the
 percentage alongside. Every outcome carries the `pairKey` an order takes, which

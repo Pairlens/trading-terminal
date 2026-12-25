@@ -4046,7 +4046,8 @@
       "steps": "Kroki po {{size}}",
       "stepsAuto": "Kroki automatyczne",
       "spread": "Spread {{spread}}",
-      "depthLabel": "Kupujący po lewej, sprzedający po prawej"
+      "depthLabel": "Kupujący po lewej, sprzedający po prawej",
+      "tradingOverBody": "Nie ma już zleceń do pokazania. Aby handlować, wybierz inny wynik."
     },
     "sort": {
       "by": "Sortuj według: {{column}}",
@@ -6949,8 +6950,8 @@
     "sideYes": "{{percent}} % Tak",
     "sideNo": "{{percent}} % Nie · {{price}}",
     "overroundLabel": "Suma wszystkich cen Tak",
-    "overroundOver": "Overround {{percent}} %. Kupno wszystkich wyników traci dokładnie tyle; sprzedaż całej stawki to dopiero arbitraż, jeśli starczy głębokości.",
-    "overroundUnder": "{{percent}} % poniżej uczciwej stawki. Kupno wszystkich wyników zarabia tyle, jeśli starczy głębokości.",
+    "overroundOver": "{{percent}} % powyżej 100 %.",
+    "overroundUnder": "{{percent}} % poniżej 100 %.",
     "basisAsk_one": "Zsumowane z 1 ceny sprzedaży",
     "basisAsk_few": "Zsumowane z {{count}} cen sprzedaży",
     "basisAsk_many": "Zsumowane z {{count}} cen sprzedaży",
@@ -6962,7 +6963,13 @@
     "basisMissing_one": "1 uczestnik bez kwotowania",
     "basisMissing_few": "{{count}} uczestników bez kwotowania",
     "basisMissing_many": "{{count}} uczestników bez kwotowania",
-    "basisMissing_other": "{{count}} uczestnika bez kwotowania"
+    "basisMissing_other": "{{count}} uczestnika bez kwotowania",
+    "buyAllLoses": "Wygrać może tylko jeden wynik, więc kupno wszystkich kosztuje więcej, niż wypłaca.",
+    "buyAllMayPay": "Kupno wszystkich dałoby zysk przed opłatami, ale tylko jeśli zwycięzca jest na tej liście.",
+    "severalCanWin": "Może się spełnić więcej niż jeden wynik, a każdy wypłaca osobno.",
+    "openAndClosed": "Wciąż otwarte: {{open}}. Już rozstrzygnięte: {{closed}}.",
+    "outcomeResolved": "Ten wynik jest rozstrzygnięty",
+    "outcomeClosed": "Tym wynikiem już się nie handluje"
   },
   "predictionChart": {
     "noPairTitle": "Nie wybrano kontraktu",
@@ -7007,7 +7014,8 @@
     "resolves": "Rozliczenie",
     "liquidity": "Płynność",
     "openInterest": "Otwarte pozycje",
-    "status": "Status"
+    "status": "Status",
+    "outcomeStatus": "Ten wynik"
   },
   "whatMovedIt": {
     "noPairTitle": "Nie wybrano kontraktu",
@@ -7074,7 +7082,8 @@
     "showMore_one": "Pokaż jeszcze 1",
     "showMore_few": "Pokaż jeszcze {{count}}",
     "showMore_many": "Pokaż jeszcze {{count}}",
-    "showMore_other": "Pokaż jeszcze {{count}}"
+    "showMore_other": "Pokaż jeszcze {{count}}",
+    "decided": "Już rozstrzygnięte"
   },
   "basketTicket": {
     "noPairTitle": "Nie wybrano wydarzenia",
@@ -7106,7 +7115,8 @@
     "partialTitle": "Koszyk zatrzymał się wcześniej",
     "partialBody": "Złożono {{placed}} z {{total}} zleceń. {{outcome}} odrzucono: {{reason}}",
     "failedTitle": "Nie udało się złożyć koszyka",
-    "hint": "Każda noga to prawdziwe zlecenie z limitem."
+    "hint": "Każda noga to prawdziwe zlecenie z limitem.",
+    "payoutIfAll": "Wypłata, jeśli spełnią się wszystkie"
   },
   "futuresPositions": {
     "noAccountsTitle": "Nie połączono konta futures",

@@ -3976,7 +3976,8 @@
       "steps": "Steps of {{size}}",
       "stepsAuto": "Automatic steps",
       "spread": "Spread {{spread}}",
-      "depthLabel": "Buyers on the left, sellers on the right"
+      "depthLabel": "Buyers on the left, sellers on the right",
+      "tradingOverBody": "There are no orders left to show. Pick another outcome to trade."
     },
     "sort": {
       "by": "Sort by {{column}}",
@@ -6790,14 +6791,20 @@
     "sideYes": "{{percent}}% Yes",
     "sideNo": "{{percent}}% No · {{price}}",
     "overroundLabel": "Sum of all Yes prices",
-    "overroundOver": "{{percent}}% of overround. Buying every outcome loses that much; selling the whole field is the arb, if depth allows.",
-    "overroundUnder": "{{percent}}% under a fair field. Buying every outcome pays that much, if depth allows.",
+    "overroundOver": "{{percent}}% above 100%.",
+    "overroundUnder": "{{percent}}% below 100%.",
     "basisAsk_one": "Summed from 1 ask",
     "basisAsk_other": "Summed from {{count}} asks",
     "basisLast_one": "Summed from 1 last price",
     "basisLast_other": "Summed from {{count}} last prices",
     "basisMissing_one": "1 runner unquoted",
-    "basisMissing_other": "{{count}} runners unquoted"
+    "basisMissing_other": "{{count}} runners unquoted",
+    "buyAllLoses": "Only one outcome can win, so buying them all costs more than it pays.",
+    "buyAllMayPay": "Buying them all would pay, before fees, but only if the winner is on this list.",
+    "severalCanWin": "More than one outcome can come true, and each one pays on its own.",
+    "openAndClosed": "{{open}} still open, {{closed}} already decided.",
+    "outcomeResolved": "This outcome is resolved",
+    "outcomeClosed": "This outcome is closed for trading"
   },
   "predictionChart": {
     "noPairTitle": "No contract selected",
@@ -6836,7 +6843,8 @@
     "resolves": "Resolves",
     "liquidity": "Liquidity",
     "openInterest": "Open interest",
-    "status": "Status"
+    "status": "Status",
+    "outcomeStatus": "This outcome"
   },
   "whatMovedIt": {
     "noPairTitle": "No contract selected",
@@ -6893,7 +6901,8 @@
     "tailMore_one": "1 more outcome · {{volume}} combined volume",
     "tailMore_other": "{{count}} more outcomes · {{volume}} combined volume",
     "showMore_one": "Show 1 more",
-    "showMore_other": "Show {{count}} more"
+    "showMore_other": "Show {{count}} more",
+    "decided": "Already decided"
   },
   "basketTicket": {
     "noPairTitle": "No event selected",
@@ -6919,7 +6928,8 @@
     "partialTitle": "Basket stopped early",
     "partialBody": "{{placed}} of {{total}} orders placed. {{outcome}} was rejected: {{reason}}",
     "failedTitle": "Basket could not be placed",
-    "hint": "Every leg is a live limit order."
+    "hint": "Every leg is a live limit order.",
+    "payoutIfAll": "Payout if all come true"
   },
   "futuresPositions": {
     "noAccountsTitle": "No futures account connected",

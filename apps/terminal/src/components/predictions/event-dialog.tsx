@@ -30,6 +30,7 @@ import type {
 } from '@pairlens/shared/instrument-types'
 
 import { predictionCategoryLabel } from '@/lib/predictions/category-display'
+import { openMarketsFirst } from '@/lib/predictions/race'
 import { formatCompactUsd } from '@/lib/format-price'
 import { formatTimeUntil } from '@/lib/format-time'
 
@@ -119,7 +120,7 @@ export function EventDialog({
             </p>
           ) : (
             <div className="flex flex-col gap-2">
-              {event.markets.map((market) => (
+              {openMarketsFirst(event).map((market) => (
                 <div
                   className="flex flex-col gap-2 rounded-board bg-well p-3.5"
                   key={market.id}

@@ -26,7 +26,7 @@ import type { PredictionEventRow } from '../lib/prediction-preview'
 import type { OpenPredictionOutcome } from '../lib/use-open-prediction-outcome'
 import { EventThumbnail } from '@/components/predictions/event-pieces'
 import { formatCompactUsd } from '@/lib/format-price'
-import { leadingRunners, runnerPrice, runnersOf } from '@/lib/predictions/race'
+import { byProbability, runnerPrice, runnersOf } from '@/lib/predictions/race'
 
 const SHOWN = 3
 
@@ -45,7 +45,10 @@ export const PredictionEventCard = memo(function PredictionEventCard({
   const { t } = useTranslation()
   const { event } = row
   const runners = useMemo(() => runnersOf(event), [event])
-  const leading = useMemo(() => leadingRunners(runners, SHOWN), [runners])
+  const leading = useMemo(
+    () => byProbability(runners).slice(0, SHOWN),
+    [runners],
+  )
 
   const facts = [
     eventWhen(t, eventEndMs(event)),

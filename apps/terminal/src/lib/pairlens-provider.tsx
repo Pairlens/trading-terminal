@@ -22,8 +22,6 @@ import {
 import { CORE_NOTIFICATION_STEPS } from '@pairlens/notification-engine/core-steps'
 import { useNavigate } from '@tanstack/react-router'
 import { LogIn } from 'lucide-react'
-import type * as NotificationSteps from '@/components/notifications/notification-steps'
-import type * as WorkflowSteps from '@/components/workflows/workflow-steps'
 import type { ComponentType, LazyExoticComponent } from 'react'
 
 import type { PluginLifecycleListener } from '@pairlens/plugin-system'
@@ -42,7 +40,7 @@ import { startInstrumentIndexFill } from '@/lib/instruments/ttl-fill'
 import { ensureLocalInstrumentIndex } from '@/lib/instruments/local-index'
 import { syncInstrumentsSnapshot } from '@/lib/instruments/snapshot-sync'
 import i18n from '@/lib/i18n'
-import { lazyChunk } from '@/lib/lazy-chunk'
+import { lazyChunk, lazyChunkParts } from '@/lib/lazy-chunk'
 import { api, appServerUrl, getSessionToken } from '@/lib/api'
 import { hasAppServer } from '@/lib/auth-client'
 import { useOptimisticSession } from '@/lib/session'
@@ -629,14 +627,9 @@ const FIRST_PARTY_COMPONENTS: Record<
 
 type AnyLazy = LazyExoticComponent<ComponentType<any>>
 
-const workflowStep = (
-  pick: (steps: typeof WorkflowSteps) => ComponentType<any>,
-): AnyLazy =>
-  lazyChunk(() =>
-    import('@/components/workflows/workflow-steps').then((m) => ({
-      default: pick(m),
-    })),
-  )
+const workflowStep = lazyChunkParts(
+  () => import('@/components/workflows/workflow-steps'),
+)
 
 const FIRST_PARTY_WORKFLOW_COMPONENTS: Record<
   string,
@@ -656,14 +649,9 @@ const FIRST_PARTY_WORKFLOW_COMPONENTS: Record<
 
 // ── First-party notification step component maps ─────────────────────
 
-const notificationStep = (
-  pick: (steps: typeof NotificationSteps) => ComponentType<any>,
-): AnyLazy =>
-  lazyChunk(() =>
-    import('@/components/notifications/notification-steps').then((m) => ({
-      default: pick(m),
-    })),
-  )
+const notificationStep = lazyChunkParts(
+  () => import('@/components/notifications/notification-steps'),
+)
 
 // A core step without an entry here is skipped by the registry in silence
 // (registerPluginSteps drops definitions with no component): it never reaches

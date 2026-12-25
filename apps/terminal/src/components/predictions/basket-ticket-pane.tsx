@@ -55,7 +55,7 @@ import {
   useBasketStore,
 } from '@/lib/predictions/basket-store'
 import { runnerColorIndex, runnerToken } from '@/lib/predictions/palette'
-import { eventOverround } from '@/lib/predictions/race'
+import { eventOverround, hasOneWinner } from '@/lib/predictions/race'
 import { formatPredictionPrice } from '@/lib/format-price'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 
@@ -130,13 +130,14 @@ function Basket({ context }: { context: PredictionEventContext }) {
     return value > 0 && value < 1 ? value : null
   }
 
+  const oneWinner = context.event !== null && hasOneWinner(context.event)
   const math = useMemo(
-    () => basketMath(ownLegs, priceOf),
+    () => basketMath(ownLegs, priceOf, oneWinner),
     // priceOf closes over the runner map, which is what actually changes.
 
-    [ownLegs, byPairKey],
+    [ownLegs, byPairKey, oneWinner],
   )
-  const overround = eventOverround(context.runners)
+  const overround = oneWinner ? eventOverround(context.runners) : null
 
   const info = availableMarkets.find((m) => m.marketId === context.venue)
   const usesWallet = info?.walletChain != null
@@ -323,10 +324,12 @@ function Basket({ context }: { context: PredictionEventContext }) {
           label={t('basketTicket.totalCost')}
           value={`$${totalStake.toFixed(2)}`}
         />
-        <SummaryRow
-          label={t('basketTicket.covers')}
-          value={`${(math.coverage * 100).toFixed(1)}%`}
-        />
+        {oneWinner && (
+          <SummaryRow
+            label={t('basketTicket.covers')}
+            value={`${(math.coverage * 100).toFixed(1)}%`}
+          />
+        )}
         {overround && (
           <SummaryRow
             label={
@@ -339,7 +342,9 @@ function Basket({ context }: { context: PredictionEventContext }) {
           />
         )}
         <SummaryRow
-          label={t('basketTicket.maxPayout')}
+          label={t(
+            oneWinner ? 'basketTicket.maxPayout' : 'basketTicket.payoutIfAll',
+          )}
           value={math.bestPayout > 0 ? `$${math.bestPayout.toFixed(2)}` : '--'}
           valueClassName="text-up"
         />

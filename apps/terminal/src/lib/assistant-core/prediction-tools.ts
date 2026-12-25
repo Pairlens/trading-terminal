@@ -166,7 +166,7 @@ export function buildPredictionTools(deps: AssistantDeps): ToolSet {
   return {
     get_prediction_event: tool({
       description:
-        'Read one prediction-market event in full: its question, category, resolution date and criteria, volume and liquidity, and EVERY tradeable outcome with its probability, bid, ask and 24h move. On a race it also returns the sum of all Yes prices, which is what says whether buying the whole field wins or loses. This is the ONLY way to see prediction prices: candles and order books address one outcome, not the event. Defaults to the event on screen.',
+        'Read one prediction-market event in full: its question, category, resolution date and criteria, volume and liquidity, and EVERY tradeable outcome with its probability, bid, ask and 24h move. When only one outcome can win it also returns the sum of all Yes prices: above 1, buying the whole field loses. When onlyOneOutcomeCanWin is false every outcome pays on its own, so never add the prices up or suggest buying or selling the whole field. This is the ONLY way to see prediction prices: candles and order books address one outcome, not the event. Defaults to the event on screen.',
       inputSchema: z.object({
         eventId: z
           .string()

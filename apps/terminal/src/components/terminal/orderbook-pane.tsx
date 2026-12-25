@@ -39,7 +39,10 @@ import {
   PANE_FOOTNOTE,
   PaneEmpty,
 } from '@/components/panes/pane-primitives'
-import { usePredictionDesk } from '@/lib/predictions/desk-context'
+import {
+  usePredictionDesk,
+  useSelectedTradingOver,
+} from '@/lib/predictions/desk-context'
 import { useMarketCredentialGate } from '@/hooks/use-market-credential-gate'
 import { usePaneVenue } from '@/hooks/use-pane-venue'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
@@ -494,6 +497,7 @@ function OrderbookPaneInner({
   // Context read, no fetch: null everywhere except a prediction board. See the
   // empty-pairKey branch below for what it is for.
   const desk = usePredictionDesk()
+  const tradingOver = useSelectedTradingOver()
   const venue = usePaneVenue(market)
   const unavailable = usePairUnavailable(market, pairKey)
   const credentialGate = useMarketCredentialGate(market)
@@ -727,6 +731,16 @@ function OrderbookPaneInner({
         compact
         market={desk.venue}
         pairKey={desk.eventKey}
+      />
+    )
+  }
+
+  if (!orderbook && tradingOver) {
+    return (
+      <PaneEmpty
+        body={t('terminal.orderbook.tradingOverBody')}
+        icon={BookOpen}
+        title={t('eventHeader.outcomeClosed')}
       />
     )
   }

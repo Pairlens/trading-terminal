@@ -13,10 +13,12 @@ import { describe, expect, test } from 'bun:test'
 import {
   byProbability,
   eventOverround,
+  favouriteOf,
+  hasOneWinner,
   headlineRunner,
   isRaceEvent,
-  leadingRunners,
   massBarSegments,
+  openMarketsFirst,
   raceFieldKind,
   runnersOf,
   topRunnerShare,
@@ -49,10 +51,18 @@ function market(
   }
 }
 
+/** A race with one winner, unless told otherwise. */
 function event(
   markets: Array<PredictionMarketSummary>,
+  exclusive = true,
 ): PredictionEventSummary {
-  return { id: 'evt', market: 'polymarket', title: 'The question', markets }
+  return {
+    id: 'evt',
+    market: 'polymarket',
+    title: 'The question',
+    markets,
+    exclusive,
+  }
 }
 
 const BINARY = event([
@@ -241,24 +251,79 @@ describe('topRunnerShare', () => {
   })
 })
 
-describe('leadingRunners', () => {
-  const priced = (...prices: Array<number>) =>
-    runnersOf(
-      event(
-        prices.map((price, i) => market(`m${i}`, [{ label: 'Yes', price }])),
-      ),
-    )
-  const shown = (...prices: Array<number>) =>
-    leadingRunners(priced(...prices), 2).map((r) => r.yes.price)
-
-  test('one winner: the favourites, a decided one included', () => {
-    expect(shown(0.2, 0.5, 0.3)).toEqual([0.5, 0.3])
-    expect(shown(0.001, 0.9995, 0.001)).toEqual([0.9995, 0.001])
+describe('hasOneWinner', () => {
+  test('several markets are separate questions until the venue says otherwise', () => {
+    expect(hasOneWinner(FIELD)).toBe(true)
+    expect(hasOneWinner({ markets: FIELD.markets })).toBe(false)
+    expect(hasOneWinner(event(FIELD.markets, false))).toBe(false)
   })
 
-  test('several can win: what is still open comes before what is decided', () => {
-    expect(shown(1, 1, 0.4, 0.08)).toEqual([0.4, 0.08])
-    expect(shown(1, 1, 0.4)).toEqual([0.4, 1])
+  test('one market settles one way, however many outcomes it lists', () => {
+    expect(hasOneWinner({ markets: BINARY.markets })).toBe(true)
+  })
+
+  test('the prices are not asked: a fair looking sum can be a coincidence', () => {
+    const dates = [0.2, 0.35, 0.45].map((price, i) =>
+      market(`by-${i}`, [{ label: 'Yes', price }]),
+    )
+    expect(hasOneWinner(event(dates, false))).toBe(false)
+  })
+})
+
+describe('settled answers', () => {
+  const closed = (
+    id: string,
+    price: number,
+    status: PredictionMarketSummary['status'] = 'resolved',
+  ) => ({ ...market(id, [{ label: 'Yes', price }]), status })
+  const open = (id: string, price: number) => closed(id, price, 'open')
+  const ids = (e: PredictionEventSummary) =>
+    byProbability(runnersOf(e)).map((r) => r.market.id)
+
+  test('several can come true: what still trades comes first', () => {
+    const levels = event(
+      [
+        closed('100k', 1),
+        closed('95k', 1),
+        open('120k', 0.08),
+        open('110k', 0.4),
+      ],
+      false,
+    )
+    expect(ids(levels)).toEqual(['110k', '120k', '100k', '95k'])
+    expect(favouriteOf(levels)).toEqual({
+      label: 'Will 110k happen?',
+      price: 0.4,
+    })
+  })
+
+  test('a level at 100 cents is decided before the venue closes it', () => {
+    const levels = event([open('100k', 0.9995), open('110k', 0.4)], false)
+    expect(ids(levels)).toEqual(['110k', '100k'])
+  })
+
+  test('a list in the venue order only moves the decided ones to the end', () => {
+    const levels = event(
+      [
+        open('140k', 0.03),
+        closed('120k', 1),
+        closed('100k', 1),
+        open('80k', 0.6),
+      ],
+      false,
+    )
+    expect(openMarketsFirst(levels).map((m) => m.id)).toEqual([
+      '140k',
+      '80k',
+      '120k',
+      '100k',
+    ])
+  })
+
+  test('one winner: a decided race keeps its winner in front', () => {
+    const over = event([open('a', 0.001), closed('b', 1), closed('c', 0.0005)])
+    expect(ids(over)).toEqual(['b', 'a', 'c'])
+    expect(runnersOf(over).some((r) => r.settled)).toBe(false)
   })
 })
 

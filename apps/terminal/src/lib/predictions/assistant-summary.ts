@@ -18,7 +18,9 @@
 import type { PredictionRunner } from '@/lib/predictions/race'
 import type { PredictionEventSummary } from '@pairlens/shared/instrument-types'
 import {
+  byProbability,
   eventOverround,
+  hasOneWinner,
   isRaceEvent,
   runnersOf,
   topRunnerShare,
@@ -82,11 +84,6 @@ function readRunner(runner: PredictionRunner): RunnerReading {
   }
 }
 
-/** Highest Yes price first. An unpriced runner sinks rather than leads. */
-function byFavourite(a: RunnerReading, b: RunnerReading): number {
-  return (b.yes ?? -1) - (a.yes ?? -1)
-}
-
 export type EventReading = ReturnType<typeof readPredictionEvent>
 
 /**
@@ -101,12 +98,15 @@ export function readPredictionEvent(
   limit = TOOL_RUNNERS,
 ) {
   const runners = runnersOf(event)
-  const readings = runners.map(readRunner).sort(byFavourite)
+  // Likeliest first, and what is already decided after what still trades.
+  const readings = byProbability(runners).map(readRunner)
   const isRace = isRaceEvent(event)
+  const oneWinner = hasOneWinner(event)
   // Gated on the shape, exactly as the header is. A binary market's two
   // legs sum to a dollar by construction, so `eventOverround` answers 1.0
-  // for one and reporting it would state a fair field as a finding.
-  const overround = isRace ? eventOverround(runners) : null
+  // for one and reporting it would state a fair field as a finding. Where
+  // several answers can come true the sum is a number about nothing.
+  const overround = isRace && oneWinner ? eventOverround(runners) : null
 
   return {
     eventId: event.id,
@@ -121,9 +121,15 @@ export function readPredictionEvent(
     outcomeCount: runners.length,
     isRace,
     /**
-     * What the whole field costs. Races only: on a binary market the two
-     * legs sum to a dollar by construction, and reporting that as a reading
-     * would invent an edge where there is none.
+     * False when several of the outcomes can come true (price levels, dates).
+     * Each pays on its own then, so buying or selling all of them is no trade.
+     */
+    onlyOneOutcomeCanWin: oneWinner,
+    alreadyDecided: runners.filter((runner) => runner.settled).length,
+    /**
+     * What the whole field costs. Only for a race with one winner: on a binary
+     * market the two legs sum to a dollar by construction, and reporting that
+     * as a reading would invent an edge where there is none.
      */
     fieldTotal: overround
       ? {
@@ -135,7 +141,7 @@ export function readPredictionEvent(
           unpricedRunners: overround.missing,
         }
       : null,
-    topFourShare: isRace ? topRunnerShare(runners, 4) : null,
+    topFourShare: isRace && oneWinner ? topRunnerShare(runners, 4) : null,
     runners: readings.slice(0, limit),
     runnersShown: Math.min(limit, readings.length),
     truncated: readings.length > limit,
@@ -156,7 +162,7 @@ export function describePredictionEvent(
   ]
   parts.push(
     reading.isRace
-      ? `, a ${reading.outcomeCount}-outcome field`
+      ? `, a ${reading.outcomeCount}-outcome field${reading.onlyOneOutcomeCanWin ? '' : ' where more than one can come true'}`
       : ', a binary market',
   )
   if (reading.resolvesAt) parts.push(`, resolving ${reading.resolvesAt}`)

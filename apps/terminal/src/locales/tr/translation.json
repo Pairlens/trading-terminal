@@ -3976,7 +3976,8 @@
       "steps": "{{size}} adımlarla",
       "stepsAuto": "Otomatik adımlar",
       "spread": "Makas {{spread}}",
-      "depthLabel": "Alıcılar solda, satıcılar sağda"
+      "depthLabel": "Alıcılar solda, satıcılar sağda",
+      "tradingOverBody": "Gösterilecek emir kalmadı. İşlem yapmak için başka bir sonuç seçin."
     },
     "sort": {
       "by": "{{column}} ölçütüne göre sırala",
@@ -6785,14 +6786,20 @@
     "sideYes": "%{{percent}} Evet",
     "sideNo": "%{{percent}} Hayır · {{price}}",
     "overroundLabel": "Tüm Evet fiyatlarının toplamı",
-    "overroundOver": "%{{percent}} overround. Her sonucu satın almak tam bu kadar kaybettirir; tüm listeyi satmak arbitrajdır, derinlik yeterse.",
-    "overroundUnder": "Adil bir listenin %{{percent}} altında. Her sonucu satın almak bu kadar kazandırır, derinlik yeterse.",
+    "overroundOver": "%100'ün %{{percent}} üzerinde.",
+    "overroundUnder": "%100'ün %{{percent}} altında.",
     "basisAsk_one": "1 satış fiyatı üzerinden toplandı",
     "basisAsk_other": "{{count}} satış fiyatı üzerinden toplandı",
     "basisLast_one": "1 son fiyat üzerinden toplandı",
     "basisLast_other": "{{count}} son fiyat üzerinden toplandı",
     "basisMissing_one": "1 aday fiyatsız",
-    "basisMissing_other": "{{count}} aday fiyatsız"
+    "basisMissing_other": "{{count}} aday fiyatsız",
+    "buyAllLoses": "Yalnızca bir sonuç kazanabilir, bu yüzden hepsini almak ödeyeceğinden pahalıya gelir.",
+    "buyAllMayPay": "Hepsini almak komisyonlardan önce kazandırır, ama yalnızca kazanan bu listedeyse.",
+    "severalCanWin": "Birden fazla sonuç gerçekleşebilir ve her biri ayrı ödeme yapar.",
+    "openAndClosed": "Hâlâ açık: {{open}}. Belli olan: {{closed}}.",
+    "outcomeResolved": "Bu sonuç kesinleşti",
+    "outcomeClosed": "Bu sonuç işleme kapalı"
   },
   "predictionChart": {
     "noPairTitle": "Sözleşme seçilmedi",
@@ -6831,7 +6838,8 @@
     "resolves": "Uzlaşma",
     "liquidity": "Likidite",
     "openInterest": "Açık pozisyon",
-    "status": "Durum"
+    "status": "Durum",
+    "outcomeStatus": "Bu sonuç"
   },
   "whatMovedIt": {
     "noPairTitle": "Seçili sözleşme yok",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "1 sonuç daha · toplam {{volume}} hacim",
     "tailMore_other": "{{count}} sonuç daha · toplam {{volume}} hacim",
     "showMore_one": "1 tane daha göster",
-    "showMore_other": "{{count}} tane daha göster"
+    "showMore_other": "{{count}} tane daha göster",
+    "decided": "Belli olanlar"
   },
   "basketTicket": {
     "noPairTitle": "Seçili olay yok",
@@ -6914,7 +6923,8 @@
     "partialTitle": "Sepet erken durdu",
     "partialBody": "{{total}} emirden {{placed}} tanesi gönderildi. {{outcome}} reddedildi: {{reason}}",
     "failedTitle": "Sepet gönderilemedi",
-    "hint": "Her bacak gerçek bir limit emridir."
+    "hint": "Her bacak gerçek bir limit emridir.",
+    "payoutIfAll": "Hepsi gerçekleşirse ödeme"
   },
   "futuresPositions": {
     "noAccountsTitle": "Bağlı vadeli işlem hesabı yok",

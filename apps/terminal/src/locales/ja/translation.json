@@ -3976,7 +3976,8 @@
       "steps": "{{size}} 刻み",
       "stepsAuto": "自動の刻み",
       "spread": "スプレッド {{spread}}",
-      "depthLabel": "左が買い、右が売り"
+      "depthLabel": "左が買い、右が売り",
+      "tradingOverBody": "表示できる注文はもうありません。取引するには別のアウトカムを選んでください。"
     },
     "sort": {
       "by": "{{column}}で並べ替え",
@@ -6785,14 +6786,20 @@
     "sideYes": "Yes {{percent}} %",
     "sideNo": "No {{percent}} % · {{price}}",
     "overroundLabel": "Yes 価格の合計",
-    "overroundOver": "オーバーラウンド {{percent}} %。全アウトカムを買うとちょうどこの分だけ損をします。板の厚みが許せば、全候補を売るのが裁定です。",
-    "overroundUnder": "公正値より {{percent}} % 低い水準です。板の厚みが許せば、全アウトカムを買うとこの分だけ得られます。",
+    "overroundOver": "100 % を {{percent}} % 上回っています。",
+    "overroundUnder": "100 % を {{percent}} % 下回っています。",
     "basisAsk_one": "1 件の売り気配を合計",
     "basisAsk_other": "{{count}} 件の売り気配を合計",
     "basisLast_one": "1 件の最終値を合計",
     "basisLast_other": "{{count}} 件の最終値を合計",
     "basisMissing_one": "値付けなしの候補 1 件",
-    "basisMissing_other": "値付けなしの候補 {{count}} 件"
+    "basisMissing_other": "値付けなしの候補 {{count}} 件",
+    "buyAllLoses": "的中するアウトカムは 1 つだけなので、すべて買うと受取額より高くつきます。",
+    "buyAllMayPay": "すべて買えば手数料を引く前は利益になりますが、勝者がこの一覧にある場合だけです。",
+    "severalCanWin": "複数のアウトカムが現実になることがあり、それぞれ別々に支払われます。",
+    "openAndClosed": "取引中 {{open}} 件、決着済み {{closed}} 件。",
+    "outcomeResolved": "このアウトカムは決着済み",
+    "outcomeClosed": "このアウトカムは取引終了"
   },
   "predictionChart": {
     "noPairTitle": "契約が選ばれていません",
@@ -6831,7 +6838,8 @@
     "resolves": "決済",
     "liquidity": "流動性",
     "openInterest": "建玉",
-    "status": "ステータス"
+    "status": "ステータス",
+    "outcomeStatus": "このアウトカム"
   },
   "whatMovedIt": {
     "noPairTitle": "契約が未選択です",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "あと 1 件 · 合計出来高 {{volume}}",
     "tailMore_other": "あと {{count}} 件 · 合計出来高 {{volume}}",
     "showMore_one": "1 件を表示",
-    "showMore_other": "{{count}} 件を表示"
+    "showMore_other": "{{count}} 件を表示",
+    "decided": "決着済み"
   },
   "basketTicket": {
     "noPairTitle": "イベントが未選択です",
@@ -6914,7 +6923,8 @@
     "partialTitle": "バスケットが途中で停止しました",
     "partialBody": "{{total}} 件中 {{placed}} 件を発注。{{outcome}} は拒否されました: {{reason}}",
     "failedTitle": "バスケットを発注できませんでした",
-    "hint": "各明細は実際の指値注文です。"
+    "hint": "各明細は実際の指値注文です。",
+    "payoutIfAll": "すべて現実になった場合の受取額"
   },
   "futuresPositions": {
     "noAccountsTitle": "先物アカウントが接続されていません",

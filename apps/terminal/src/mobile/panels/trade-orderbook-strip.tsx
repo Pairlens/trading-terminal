@@ -30,6 +30,7 @@ import { PRESS } from '../primitives/press'
 import { useMobileFocus } from '../mobile-focus-context'
 import { formatBookPrice, formatPredictionBookPrice } from '@/lib/format-price'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
+import { useSelectedTradingOver } from '@/lib/predictions/desk-context'
 
 /** Deep enough for an honest pressure split, cheap enough to group per tick. */
 const PRESSURE_ROWS = 20
@@ -77,6 +78,7 @@ export const TradeOrderbookStrip = memo(function TradeOrderbookStrip({
   onOpen: () => void
 }) {
   const { t } = useTranslation()
+  const tradingOver = useSelectedTradingOver()
   const { bestBid, bestAsk, spread, buyPct, ready } =
     useMobileOrderbook(PRESSURE_ROWS)
   const { focusedPair, focusedVenue } = useMobileFocus()
@@ -115,7 +117,9 @@ export const TradeOrderbookStrip = memo(function TradeOrderbookStrip({
             ? t('mobile.trade.spread', {
                 value: formatSpread(spread.value, prediction),
               })
-            : t('mobile.trade.bookLoading')}
+            : tradingOver
+              ? t('eventHeader.outcomeClosed')
+              : t('mobile.trade.bookLoading')}
         </span>
       </span>
       <span className="relative shrink-0 font-mono text-[13.5px] font-medium tabular-nums">

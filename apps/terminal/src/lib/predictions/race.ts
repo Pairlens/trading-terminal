@@ -6,10 +6,11 @@
  * A prediction event is one of two things and the terminal has to tell them
  * apart before it draws anything. A binary event has one market and two legs
  * that sum to a dollar, so the only interesting reading is the probability. A
- * race has many mutually exclusive answers, and there the interesting reading
- * is the SUM: if every Yes price adds to 103.4%, buying the whole field is a
- * guaranteed 3.4% loss, and selling it is the arb. That number does not exist
- * on a binary market and must never be shown as if it did.
+ * race has many answers, and when only one of them can win the interesting
+ * reading is the SUM: if every Yes price adds to 103.4%, buying the whole field
+ * is a guaranteed 3.4% loss. That number does not exist on a binary market, nor
+ * on a race where several answers can come true (`hasOneWinner`), and must never
+ * be shown as if it did.
  *
  * The venues disagree about how a race is shaped — Polymarket gives one market
  * per candidate, Kalshi one market per strike, and either may put several
@@ -34,6 +35,15 @@ export type PredictionRunner = {
   no: PredictionOutcomeSummary | null
   /** What to call it: the venue's short label, else the question. */
   label: string
+  /**
+   * Decided while the rest of the event is still being traded.
+   *
+   * Only where several answers can come true: the levels Bitcoin touched in
+   * March pay whatever happens next, so they say nothing about what is open and
+   * always come after it. In a race with one winner a decided answer is news
+   * about the whole race and keeps its place.
+   */
+  settled: boolean
 }
 
 /**
@@ -60,6 +70,31 @@ function noOutcomeOf(
   return other ?? null
 }
 
+/** At this price a Yes has nothing left to win: 100 cents, rounding aside. */
+const DECIDED_PRICE = 0.9995
+
+function isDecided(
+  market: PredictionMarketSummary,
+  yes: PredictionOutcomeSummary,
+): boolean {
+  if (market.status === 'closed' || market.status === 'resolved') return true
+  return (priceOf(yes.price) ?? 0) >= DECIDED_PRICE
+}
+
+/**
+ * Whether at most one of the event's answers can come true.
+ *
+ * One market settles one way, however many outcomes it lists. Several markets
+ * are separate questions unless the venue says otherwise, and the prices cannot
+ * stand in for that: "Exact score" has one winner and adds up to 300% on a thin
+ * book, and two unrelated dates can add up to a fair looking 100%.
+ */
+export function hasOneWinner(
+  event: Pick<PredictionEventSummary, 'markets' | 'exclusive'>,
+): boolean {
+  return (event.markets ?? []).length <= 1 || event.exclusive === true
+}
+
 /**
  * The event's tradeable answers, one row per answer.
  *
@@ -72,11 +107,12 @@ function noOutcomeOf(
  * callers never branch on shape, they count.
  */
 export function runnersOf(
-  event: Pick<PredictionEventSummary, 'markets'>,
+  event: Pick<PredictionEventSummary, 'markets' | 'exclusive'>,
 ): Array<PredictionRunner> {
   const markets = event.markets ?? []
 
   if (markets.length > 1) {
+    const several = !hasOneWinner(event)
     const runners: Array<PredictionRunner> = []
     for (const market of markets) {
       const yes = yesOutcomeOf(market)
@@ -86,6 +122,7 @@ export function runnersOf(
         yes,
         no: noOutcomeOf(market, yes),
         label: market.shortTitle?.trim() || market.title,
+        settled: several && isDecided(market, yes),
       })
     }
     return runners
@@ -99,6 +136,7 @@ export function runnersOf(
       yes: outcome,
       no: null,
       label: outcome.label,
+      settled: false,
     }))
   }
   return only.outcomes.map((outcome) => ({
@@ -106,7 +144,26 @@ export function runnersOf(
     yes: outcome,
     no: only.outcomes.find((o) => o.pairKey !== outcome.pairKey) ?? null,
     label: outcome.label,
+    settled: false,
   }))
+}
+
+/**
+ * The event's markets for a list that keeps the venue's own order, except that
+ * the ones already settled go last: a card with room for four must not spend it
+ * on levels that were reached in March.
+ */
+export function openMarketsFirst(
+  event: Pick<PredictionEventSummary, 'markets' | 'exclusive'>,
+): Array<PredictionMarketSummary> {
+  const settled = new Set(
+    runnersOf(event)
+      .filter((runner) => runner.settled)
+      .map((runner) => runner.market),
+  )
+  return event.markets
+    .slice()
+    .sort((a, b) => Number(settled.has(a)) - Number(settled.has(b)))
 }
 
 /**
@@ -141,6 +198,8 @@ export type EventOverround = {
 
 /**
  * The sum of every Yes price in the field.
+ *
+ * Only worth reading in a race with one winner: ask `hasOneWinner` first.
  *
  * The basis matters enough to be part of the answer. Summing asks measures
  * what buying the whole field would actually cost, which is the reading the
@@ -215,50 +274,22 @@ export function topRunnerShare(
   return top / total
 }
 
-/** A field priced past this is not one race with one winner. */
-const ONE_WINNER_TOTAL = 1.25
-
 /**
- * Whether more than one answer can come true.
+ * Runners by probability, richest first, with the settled ones last.
  *
- * Both venues list "what price will Bitcoin hit" as one event, and every level
- * it touches pays. Neither says so in a field we read, and the prices do: one
- * winner means the answers add up to about 100%, a venue's margin included.
+ * The order everything reads: what the board opens on, what a card has room
+ * for, which lines the chart draws. Unquoted runners sink, ties keep the
+ * venue's order (stable sort).
  */
-export function severalCanWin(runners: Array<PredictionRunner>): boolean {
-  const total = runners.reduce((sum, r) => sum + (runnerPrice(r) ?? 0), 0)
-  return total > ONE_WINNER_TOTAL
-}
-
-/**
- * The answers a card has room for.
- *
- * Where several can win, the ones already decided go last: three levels that
- * were hit in March are not what anybody is still trading.
- */
-export function leadingRunners(
-  runners: Array<PredictionRunner>,
-  n: number,
-): Array<PredictionRunner> {
-  const ranked = byProbability(runners)
-  if (!severalCanWin(runners)) return ranked.slice(0, n)
-  const decided = (r: PredictionRunner) => (runnerPrice(r) ?? 0) >= 0.9995
-  return [
-    ...ranked.filter((r) => !decided(r)),
-    ...ranked.filter(decided),
-  ].slice(0, n)
-}
-
-/** Runners by probability, richest first. Ties keep venue order (stable sort). */
 export function byProbability(
-  runners: Array<PredictionRunner>,
+  runners: ReadonlyArray<PredictionRunner>,
 ): Array<PredictionRunner> {
   return runners
     .slice()
     .sort(
       (a, b) =>
-        (priceOf(b.yes.price) ?? priceOf(b.yes.ask) ?? 0) -
-        (priceOf(a.yes.price) ?? priceOf(a.yes.ask) ?? 0),
+        Number(a.settled) - Number(b.settled) ||
+        (runnerPrice(b) ?? 0) - (runnerPrice(a) ?? 0),
     )
 }
 
@@ -286,11 +317,11 @@ export function headlineRunner(
 
 /** The answer a one-line row names, and how likely it is. */
 export function favouriteOf(
-  event: Pick<PredictionEventSummary, 'markets'>,
+  event: Pick<PredictionEventSummary, 'markets' | 'exclusive'>,
 ): { label: string; price: number | null } | null {
   const runners = runnersOf(event)
   const pick =
-    runners.length > 2 ? leadingRunners(runners, 1)[0] : headlineRunner(runners)
+    runners.length > 2 ? byProbability(runners)[0] : headlineRunner(runners)
   return pick ? { label: pick.label, price: runnerPrice(pick) } : null
 }
 

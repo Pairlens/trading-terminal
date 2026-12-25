@@ -38,17 +38,10 @@ import { formatCompactUsd, formatPredictionPrice } from '@/lib/format-price'
 import { predictionCategoryLabel } from '@/lib/predictions/category-display'
 import { binarySideOf, shortLabelOf } from '@/lib/predictions/event-labels'
 import { formatProbability } from '@/lib/predictions/odds-lines'
-import { isRaceEvent, runnersOf } from '@/lib/predictions/race'
+import { byProbability, isRaceEvent, runnersOf } from '@/lib/predictions/race'
 
 const priceOf = (outcome: PredictionOutcomeSummary | undefined) =>
   outcome?.price ?? outcome?.ask ?? null
-
-/** What a market is ranked by: the chance of its Yes, or of its favourite. */
-function chanceOf(market: PredictionMarketSummary): number {
-  const yes = market.outcomes.find((o) => binarySideOf(o.label) === 'yes')
-  if (yes) return priceOf(yes) ?? -1
-  return Math.max(-1, ...market.outcomes.map((o) => priceOf(o) ?? -1))
-}
 
 export default memo(function PredictionEventScreen({
   overlay,
@@ -74,9 +67,13 @@ export default memo(function PredictionEventScreen({
     pushOverlay({ kind: 'predictionLadder', event, venue, venueLabel })
   }, [event, pushOverlay, venue, venueLabel])
 
+  // Likeliest first, and what is already decided after what still trades.
   const markets = useMemo(
-    () => [...event.markets].sort((a, b) => chanceOf(b) - chanceOf(a)),
-    [event],
+    () =>
+      event.markets.length > 1
+        ? byProbability(runners).map((runner) => runner.market)
+        : event.markets,
+    [event, runners],
   )
   const facts = [
     eventWhen(t, eventEndMs(event)),

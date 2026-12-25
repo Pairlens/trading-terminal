@@ -61,6 +61,14 @@ export type FlowRules = {
   startData?: (type: string) => Record<string, unknown> | undefined
 }
 
+/** What only the canvas knows, and only it can do. */
+export type FlowStage = {
+  /** Where each step is, as large as it was drawn. */
+  boxes: () => Array<Box>
+  /** Brings every step into view, if one is not. */
+  show: () => void
+}
+
 type FlowActions = {
   rules: FlowRules
   /** Call right before a change that `undo` should take back. */
@@ -70,10 +78,16 @@ type FlowActions = {
   /** One change to a step's settings. */
   change: (stepId: string, data: Record<string, unknown>) => void
   move: (spots: Map<string, Spot>) => void
+  /**
+   * Puts a step under another one and into view, whoever asks: the palette, or
+   * the plan beside the canvas.
+   */
   add: (
     type: string,
-    options?: { at?: Spot; from?: string | null; boxes?: Array<Box> },
+    options?: { at?: Spot; from?: string | null },
   ) => string | null
+  /** The canvas on screen. Answers how to let go of it. */
+  attach: (stage: FlowStage) => () => void
   remove: (stepIds: Array<string>, edgeIds: Array<string>) => void
   connect: (edge: {
     source: string
@@ -145,6 +159,7 @@ export function FlowEditorProvider({
   const future = useRef<Array<FlowGraph>>([])
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [, redraw] = useState(0)
+  const stage = useRef<FlowStage | null>(null)
 
   const live = useRef({ store, read, rules, saved })
   live.current = { store, read, rules, saved }
@@ -203,7 +218,13 @@ export function FlowEditorProvider({
         for (const [stepId, spot] of spots)
           live.current.store.updateStepPosition(stepId, spot)
       },
-      add(type, { at, from = null, boxes = [] } = {}) {
+      attach(canvas) {
+        stage.current = canvas
+        return () => {
+          if (stage.current === canvas) stage.current = null
+        }
+      },
+      add(type, { at, from = null } = {}) {
         const now = live.current.read()
         const { rules: rule, store: draft } = live.current
         const definition = rule.define(type)
@@ -220,6 +241,7 @@ export function FlowEditorProvider({
             leads(now.steps.find((step) => rule.isRoot(step))))
           : undefined
 
+        const boxes = stage.current?.boxes() ?? []
         const box = (step: GraphStep): Box =>
           boxes.find((one) => one.id === step.id) ?? {
             id: step.id,
@@ -282,6 +304,7 @@ export function FlowEditorProvider({
           })
         }
         setSelected(new Set([stepId]))
+        stage.current?.show()
         return stepId
       },
       remove(stepIds, edgeIds) {

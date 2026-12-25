@@ -25,18 +25,22 @@ function runner(label: string, price: number): PredictionRunner {
     yes: outcome,
     no: null,
     label,
+    settled: false,
   }
 }
 
 describe('isPartitionField', () => {
   test('accepts a race whose Yes prices sum to about a dollar', () => {
     expect(
-      isPartitionField([
-        runner('Vance', 0.22),
-        runner('AOC', 0.13),
-        runner('Rubio', 0.12),
-        runner('Field', 0.55),
-      ]),
+      isPartitionField(
+        [
+          runner('Vance', 0.22),
+          runner('AOC', 0.13),
+          runner('Rubio', 0.12),
+          runner('Field', 0.55),
+        ],
+        true,
+      ),
     ).toBe(true)
   })
 
@@ -44,30 +48,46 @@ describe('isPartitionField', () => {
     // "Above 60k" is true whenever "above 70k" is: these are not answers to
     // one question and laying them end to end draws 2.4 dollars of certainty.
     expect(
-      isPartitionField([
-        runner('Above 60k', 0.9),
-        runner('Above 65k', 0.8),
-        runner('Above 70k', 0.4),
-        runner('Above 75k', 0.3),
-      ]),
+      isPartitionField(
+        [
+          runner('Above 60k', 0.9),
+          runner('Above 65k', 0.8),
+          runner('Above 70k', 0.4),
+          runner('Above 75k', 0.3),
+        ],
+        true,
+      ),
     ).toBe(false)
+  })
+
+  test('refuses separate questions that happen to add up to a dollar', () => {
+    const dates = [
+      runner('June', 0.2),
+      runner('July', 0.35),
+      runner('May', 0.45),
+    ]
+    expect(isPartitionField(dates, true)).toBe(true)
+    expect(isPartitionField(dates, false)).toBe(false)
   })
 
   test('refuses a field that is mostly unquoted', () => {
     expect(
-      isPartitionField([
-        runner('A', 0.4),
-        runner('B', 0.3),
-        { ...runner('C', 0.1), yes: { pairKey: 'C', label: 'C' } },
-        { ...runner('D', 0.1), yes: { pairKey: 'D', label: 'D' } },
-      ]),
+      isPartitionField(
+        [
+          runner('A', 0.4),
+          runner('B', 0.3),
+          { ...runner('C', 0.1), yes: { pairKey: 'C', label: 'C' } },
+          { ...runner('D', 0.1), yes: { pairKey: 'D', label: 'D' } },
+        ],
+        true,
+      ),
     ).toBe(false)
   })
 
   test('refuses a binary market: a stack of two is one boundary line', () => {
-    expect(isPartitionField([runner('Yes', 0.68), runner('No', 0.32)])).toBe(
-      false,
-    )
+    expect(
+      isPartitionField([runner('Yes', 0.68), runner('No', 0.32)], true),
+    ).toBe(false)
   })
 })
 

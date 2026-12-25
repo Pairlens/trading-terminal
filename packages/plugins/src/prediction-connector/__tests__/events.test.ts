@@ -332,6 +332,59 @@ describe('event projection', () => {
     expect(response.events[0]?.markets[0]?.openInterest).toBe(41_208)
   })
 
+  it('says when only one answer can win, in either venue own words', async () => {
+    // What tells "who wins the election" from "what price will Bitcoin hit".
+    // The sum of the prices is only worth reading on the first, and a trader
+    // told to sell the second for its 2331% would be selling twenty winners.
+    const read = async (info: Record<string, unknown>) => {
+      const response = await fetchPredictionEvents(
+        fakeExchange({ fetchEvents: async () => [eventWith({ info })] }),
+        { venue: polymarketPredictionVenue, resolver: resolver() },
+        { query: 'fed' },
+      )
+      return response.events[0]?.exclusive
+    }
+
+    expect(await read({ negRisk: true })).toBe(true)
+    expect(await read({ mutually_exclusive: true })).toBe(true)
+    expect(await read({ negRisk: false })).toBeUndefined()
+    expect(await read({ mutually_exclusive: false })).toBeUndefined()
+    expect(await read({})).toBeUndefined()
+  })
+
+  it('says how far a market moved today only while it trades', async () => {
+    // Read off "What price will Bitcoin hit in 2026?" on 2026-12-25: levels
+    // reached months ago still carried the move of their last day.
+    const read = async (state: Record<string, unknown>) => {
+      const response = await fetchPredictionEvents(
+        fakeExchange({
+          fetchEvents: async () => [
+            eventWith({
+              markets: [
+                {
+                  id: 'M',
+                  ...state,
+                  outcomes: [
+                    { outcome: 'M:YES', label: 'Yes', price: 1 },
+                    { outcome: 'M:NO', label: 'No', price: 0 },
+                  ],
+                  info: { oneDayPriceChange: -0.165 },
+                },
+              ],
+            }),
+          ],
+        }),
+        { venue: polymarketPredictionVenue, resolver: resolver() },
+        { query: 'fed' },
+      )
+      return response.events[0]?.markets[0]?.outcomes[0]?.change24h
+    }
+
+    expect(await read({ active: true })).toBe(-0.165)
+    expect(await read({ closed: true })).toBeUndefined()
+    expect(await read({ resolved: true })).toBeUndefined()
+  })
+
   it('leaves out the spare answers Polymarket keeps for later', async () => {
     // Read off "UEFA Champions League: 2027 Champion" on 2026-12-24: the
     // spares are quoted 0 to 1, so they read as 50% and led the race.

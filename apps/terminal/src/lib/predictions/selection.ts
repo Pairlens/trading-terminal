@@ -34,7 +34,9 @@ export function legsOf(
  * trusted, because an `?o=` carried over from another event would otherwise
  * aim the order ticket at an instrument that is not on screen.
  *
- * The default is the favourite, with one correction: on a plain binary market
+ * The default is the favourite among the answers still being traded: an event
+ * where several can come true keeps the ones already paid out on its list, at
+ * 100 cents, and nobody opens it for those. With one correction: on a plain binary market
  * the ticket reads from the Yes side whichever way the market is leaning, so
  * that "No" is something the user chooses rather than something the market's
  * current lean chose for them.

@@ -301,7 +301,21 @@ function toEventSummary(
     ...optNum('volume', raw['volume'] ?? info['volume']),
     ...optNum('liquidity', raw['liquidity'] ?? info['liquidity']),
     ...optNum('endMs', raw['end']),
+    ...(hasOneWinner(info) ? { exclusive: true } : {}),
   }
+}
+
+/**
+ * Whether the venue lists the event's markets as answers of which one wins.
+ *
+ * Both state it on the event itself: Kalshi as `mutually_exclusive`, Polymarket
+ * as `negRisk`, the flag of the contract that lets a No on one answer be traded
+ * for a Yes on all the others, which only holds when a single one can win.
+ * Checked on 200 live events on 2026-12-25: every race with one winner had it,
+ * and no list of price levels or of dates did.
+ */
+function hasOneWinner(info: Record<string, unknown>): boolean {
+  return info['negRisk'] === true || info['mutually_exclusive'] === true
 }
 
 /**
@@ -330,9 +344,15 @@ function toMarketSummary(
   const id = str(raw['id']) || str(raw['market'])
   if (!id) return null
   const info = asRecord(raw['info'])
+  const status = marketStatus(raw)
   // One reading of the move per MARKET, signed per outcome below. Both venues
-  // state it once, from the Yes side — see `marketChange24h`.
-  const change = marketChange24h(info)
+  // state it once, from the Yes side — see `marketChange24h`. None for a market
+  // that is over: the figure is left from its last day of trading, and "-16.5
+  // points today" beside a price of 100 cents is about a day in March.
+  const change =
+    status === 'closed' || status === 'resolved'
+      ? undefined
+      : marketChange24h(info)
   const outcomes: Array<PredictionOutcomeSummary> = []
   const rawOutcomes = raw['outcomes']
   if (Array.isArray(rawOutcomes)) {
@@ -356,7 +376,6 @@ function toMarketSummary(
       })
     }
   }
-  const status = marketStatus(raw)
   return {
     id,
     title: marketTitle(raw, info, id),

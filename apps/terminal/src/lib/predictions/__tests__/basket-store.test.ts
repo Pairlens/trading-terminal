@@ -49,6 +49,11 @@ describe('basketMath', () => {
     expect(math.bestProfit).toBeCloseTo(178 - math.totalStake, 6)
   })
 
+  test('where several can come true, the most it pays is all of them', () => {
+    const legs = [leg('NEWSOM', '60'), leg('SHAPIRO', '25'), leg('AOC', '15')]
+    expect(basketMath(legs, priceOf, false).bestPayout).toBe(176 + 178 + 136)
+  })
+
   test('coverage is the share of the field the legs hold', () => {
     const math = basketMath(
       [leg('NEWSOM', '60'), leg('SHAPIRO', '25'), leg('AOC', '15')],

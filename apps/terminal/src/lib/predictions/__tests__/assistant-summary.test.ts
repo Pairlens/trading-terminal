@@ -21,6 +21,7 @@ function race(count: number, price = 0.1): PredictionEventSummary {
     id: 'race',
     market: 'polymarket',
     title: 'Who wins',
+    exclusive: true,
     markets: Array.from({ length: count }, (_, index) => ({
       id: `m${index}`,
       title: `Will runner ${index} win?`,
@@ -71,6 +72,25 @@ describe('readPredictionEvent', () => {
     expect(field?.edge).toBe(0.2)
     expect(field?.basis).toBe('last')
     expect(field?.pricedRunners).toBe(4)
+  })
+
+  test('no sum where several outcomes can come true, and it says so', () => {
+    // A model handed "sum of all Yes prices: 23.3" advises selling the field.
+    const levels = race(4, 0.6)
+    const [hit, ...rest] = levels.markets
+    const reading = readPredictionEvent({
+      ...levels,
+      exclusive: false,
+      markets: [{ ...hit, status: 'resolved' }, ...rest],
+    })
+    expect(reading.fieldTotal).toBeNull()
+    expect(reading.topFourShare).toBeNull()
+    expect(reading.onlyOneOutcomeCanWin).toBe(false)
+    expect(reading.alreadyDecided).toBe(1)
+    expect(reading.runners.at(-1)?.label).toBe('Runner 0')
+    expect(describePredictionEvent(reading, null)).toContain(
+      'more than one can come true',
+    )
   })
 
   test('a price the venue did not publish stays null, never zero', () => {
