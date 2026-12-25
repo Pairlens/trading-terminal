@@ -26,7 +26,9 @@ export interface Day {
   opens: number
   closes: number
   city: string
-  /** Milliseconds on our own Apple M4 Pro, from this very section. */
+  /** Milliseconds this very section needed on a cloud server: four cores of a
+   * 2.8 GHz Xeon, no graphics card, the median of several runs. It is what a page
+   * that runs nothing shows. */
   ours: number
 }
 
@@ -40,7 +42,7 @@ export const DAYS: ReadonlyArray<Day> = [
     opens: 8 * 60,
     closes: 16 * 60 + 30,
     city: 'London',
-    ours: 50,
+    ours: 190,
   },
   {
     id: 'nyse',
@@ -51,7 +53,7 @@ export const DAYS: ReadonlyArray<Day> = [
     opens: 9 * 60 + 30,
     closes: 16 * 60,
     city: 'New York',
-    ours: 350,
+    ours: 1980,
   },
   {
     id: 'nasdaq',
@@ -62,7 +64,7 @@ export const DAYS: ReadonlyArray<Day> = [
     opens: 9 * 60 + 30,
     closes: 16 * 60,
     city: 'New York',
-    ours: 1000,
+    ours: 4360,
   },
   {
     id: 'us',
@@ -73,7 +75,7 @@ export const DAYS: ReadonlyArray<Day> = [
     opens: 9 * 60 + 30,
     closes: 16 * 60,
     city: 'New York',
-    ours: 5500,
+    ours: 23_300,
   },
 ]
 

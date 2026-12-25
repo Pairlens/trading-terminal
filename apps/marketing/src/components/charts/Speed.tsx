@@ -33,15 +33,15 @@ function hidden(element: HTMLElement) {
   return element.getBoundingClientRect().top < (parseFloat(bar) || 0)
 }
 
-/** `ours` shows what we measured: before the page runs anything, for readers with
+/** `ours` shows what a server of ours needed: before the page runs anything, for readers with
  * less motion, and where there is no WebGL2 (`flat`). */
 type Phase = 'ours' | 'flat' | 'ready' | 'running' | 'done'
 
 const NOTES: Record<Phase, (rate: number) => string> = {
   ours: () =>
-    'Our own Apple M4 Pro needs this long. Press a day to time yours.',
+    'A cloud server with no graphics card needs this long. Press a day to time your own device.',
   flat: () =>
-    'Our own Apple M4 Pro needs this long. Yours cannot be timed, because WebGL2 is off in this browser.',
+    'A cloud server with no graphics card needs this long. Your own device cannot be timed, because WebGL2 is off in this browser.',
   ready: () => 'Your device is about to do it.',
   running: () => 'Your device is doing it right now.',
   done: (rate) =>
@@ -259,15 +259,15 @@ export default function Speed() {
         </p>
         <p>
           The numbers of trades are real: the average day from {MONTHS},
-          published by the{' '}
-          <a href={SOURCES.london} target="_blank" rel="noreferrer">
-            London Stock Exchange
-          </a>{' '}
-          and{' '}
+          published by{' '}
           <a href={SOURCES.us} target="_blank" rel="noreferrer">
             Cboe Exchange, Inc.
           </a>{' '}
-          NYSE and Nasdaq are the trades made on those two exchanges. All US
+          for the US and by the{' '}
+          <a href={SOURCES.london} target="_blank" rel="noreferrer">
+            London Stock Exchange
+          </a>
+          . NYSE and Nasdaq are the trades made on those two exchanges. All US
           stocks adds every other exchange and what is traded off them. The
           prices are made up. The chart takes the trades in with{' '}
           <code>applyTicks</code>, its method for busy feeds.
