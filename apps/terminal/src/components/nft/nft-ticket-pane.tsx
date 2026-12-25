@@ -102,6 +102,7 @@ import {
   formatTokenId,
   openSeaCollectionUrl,
 } from '@/lib/nft/format'
+import { pricedInOtherMoney } from '@/lib/nft/ticket-money'
 import { openExternalUrl } from '@/lib/platform'
 import { track } from '@/lib/analytics-events'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
@@ -255,11 +256,8 @@ export function NftTicket({
     return bids[0] ?? null
   }, [book])
 
-  // Orders are paid in the chain's own coin, ETH on both chains that take one.
-  // A collection priced in dollars looks the same on the ladder, and an offer
-  // of "5" on it would be five ether.
   const pricedIn = book?.priceCurrency ?? collection?.priceCurrency
-  const otherMoney = pricedIn !== undefined && !/^w?eth$/i.test(pricedIn)
+  const otherMoney = pricedInOtherMoney(pricedIn)
 
   if (readOnly || otherMoney) {
     const openSeaUrl = collection?.slug
