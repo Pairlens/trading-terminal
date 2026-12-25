@@ -255,7 +255,11 @@ function Facts({
       )}
       {status && status !== 'open' && (
         <Fact
-          label={t('eventBrief.status')}
+          label={
+            context.event && context.event.markets.length > 1
+              ? t('eventBrief.outcomeStatus')
+              : t('eventBrief.status')
+          }
           value={
             status === 'resolved'
               ? t('eventHeader.statusResolved')

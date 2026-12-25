@@ -31,6 +31,8 @@ import { useTickerStream } from '@/hooks/use-ticker-stream'
 import { formatMove, moveClass } from '@/lib/format-move'
 import { formatBookPrice, formatPredictionPrice } from '@/lib/format-price'
 import { liveQuotePrice } from '@/lib/live-price'
+import { usePredictionDesk } from '@/lib/predictions/desk-context'
+import { formatPoints } from '@/lib/predictions/odds-lines'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -91,11 +93,16 @@ export const PriceReadout = memo(function PriceReadout({
     candles.at(-1)?.close ??
     seed?.price ??
     null
-  const change =
-    quote?.change24h ??
-    (price != null && day && day.open > 0
-      ? (price / day.open - 1) * 100
-      : (changeOf(candles, price) ?? seed?.change ?? null))
+  // A chance moves in points, and the event is what knows by how many. The
+  // ticker of an outcome carries no move of its own, which read as 0.00%.
+  const moved = usePredictionDesk()?.selected?.outcome.change24h
+  const points = isPrediction ? formatPoints(moved) : null
+  const change = isPrediction
+    ? null
+    : (quote?.change24h ??
+      (price != null && day && day.open > 0
+        ? (price / day.open - 1) * 100
+        : (changeOf(candles, price) ?? seed?.change ?? null)))
   // The watchlist row of this market opens on the same number.
   useEffect(() => {
     leavePrice(focusedVenue, focusedPair, price, change)
@@ -129,6 +136,14 @@ export const PriceReadout = memo(function PriceReadout({
             data-move="change"
           >
             {formatMove(change)}
+          </span>
+        ) : null}
+        {points !== null ? (
+          <span
+            className={cn('pl-change', moveClass((moved ?? 0) * 100, 1))}
+            data-move="change"
+          >
+            {t('eventHeader.changeToday', { value: points })}
           </span>
         ) : null}
         {day && price != null ? (

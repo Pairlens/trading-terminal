@@ -3976,7 +3976,8 @@
       "steps": "Schritte von {{size}}",
       "stepsAuto": "Automatische Schritte",
       "spread": "Spread {{spread}}",
-      "depthLabel": "Käufer links, Verkäufer rechts"
+      "depthLabel": "Käufer links, Verkäufer rechts",
+      "tradingOverBody": "Es gibt keine Orders mehr zu zeigen. Wähle zum Handeln ein anderes Ergebnis."
     },
     "sort": {
       "by": "Nach {{column}} sortieren",
@@ -6785,14 +6786,20 @@
     "sideYes": "{{percent}} % Ja",
     "sideNo": "{{percent}} % Nein · {{price}}",
     "overroundLabel": "Summe aller Ja-Preise",
-    "overroundOver": "{{percent}} % Overround. Wer jedes Ergebnis kauft, verliert genau so viel; das ganze Feld zu verkaufen ist die Arbitrage, wenn die Tiefe reicht.",
-    "overroundUnder": "{{percent}} % unter einem fairen Feld. Wer jedes Ergebnis kauft, verdient so viel, wenn die Tiefe reicht.",
+    "overroundOver": "{{percent}} % über 100 %.",
+    "overroundUnder": "{{percent}} % unter 100 %.",
     "basisAsk_one": "Summiert aus 1 Briefkurs",
     "basisAsk_other": "Summiert aus {{count}} Briefkursen",
     "basisLast_one": "Summiert aus 1 letzten Kurs",
     "basisLast_other": "Summiert aus {{count}} letzten Kursen",
     "basisMissing_one": "1 Teilnehmer ohne Kurs",
-    "basisMissing_other": "{{count}} Teilnehmer ohne Kurs"
+    "basisMissing_other": "{{count}} Teilnehmer ohne Kurs",
+    "buyAllLoses": "Nur ein Ergebnis kann gewinnen, deshalb kostet es mehr, alle zu kaufen, als es auszahlt.",
+    "buyAllMayPay": "Alle zu kaufen würde sich vor Gebühren lohnen, aber nur, wenn der Gewinner auf dieser Liste steht.",
+    "severalCanWin": "Mehr als ein Ergebnis kann eintreten, und jedes zahlt für sich aus.",
+    "openAndClosed": "Noch offen: {{open}}. Schon entschieden: {{closed}}.",
+    "outcomeResolved": "Dieses Ergebnis ist aufgelöst",
+    "outcomeClosed": "Dieses Ergebnis wird nicht mehr gehandelt"
   },
   "predictionChart": {
     "noPairTitle": "Kein Kontrakt gewählt",
@@ -6831,7 +6838,8 @@
     "resolves": "Abrechnung",
     "liquidity": "Liquidität",
     "openInterest": "Offene Positionen",
-    "status": "Status"
+    "status": "Status",
+    "outcomeStatus": "Dieses Ergebnis"
   },
   "whatMovedIt": {
     "noPairTitle": "Kein Kontrakt ausgewählt",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "1 weiteres Ergebnis · {{volume}} Gesamtvolumen",
     "tailMore_other": "{{count}} weitere Ergebnisse · {{volume}} Gesamtvolumen",
     "showMore_one": "1 weiteres anzeigen",
-    "showMore_other": "{{count}} weitere anzeigen"
+    "showMore_other": "{{count}} weitere anzeigen",
+    "decided": "Schon entschieden"
   },
   "basketTicket": {
     "noPairTitle": "Kein Ereignis ausgewählt",
@@ -6914,7 +6923,8 @@
     "partialTitle": "Korb vorzeitig gestoppt",
     "partialBody": "{{placed}} von {{total}} Orders platziert. {{outcome}} wurde abgelehnt: {{reason}}",
     "failedTitle": "Korb konnte nicht platziert werden",
-    "hint": "Jede Position ist eine echte Limit-Order."
+    "hint": "Jede Position ist eine echte Limit-Order.",
+    "payoutIfAll": "Auszahlung, wenn alle eintreten"
   },
   "futuresPositions": {
     "noAccountsTitle": "Kein Futures-Konto verbunden",

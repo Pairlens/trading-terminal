@@ -3976,7 +3976,8 @@
       "steps": "ขั้นละ {{size}}",
       "stepsAuto": "ขั้นอัตโนมัติ",
       "spread": "สเปรด {{spread}}",
-      "depthLabel": "ฝั่งซื้ออยู่ซ้าย ฝั่งขายอยู่ขวา"
+      "depthLabel": "ฝั่งซื้ออยู่ซ้าย ฝั่งขายอยู่ขวา",
+      "tradingOverBody": "ไม่มีคำสั่งซื้อขายให้แสดงแล้ว เลือกผลลัพธ์อื่นเพื่อเทรด"
     },
     "sort": {
       "by": "เรียงตาม {{column}}",
@@ -6785,14 +6786,20 @@
     "sideYes": "Yes {{percent}} %",
     "sideNo": "No {{percent}} % · {{price}}",
     "overroundLabel": "ผลรวมราคา Yes ทั้งหมด",
-    "overroundOver": "โอเวอร์ราวด์ {{percent}} % การซื้อทุกผลลัพธ์ขาดทุนเท่านี้พอดี ถ้าสภาพคล่องพอ การขายทั้งสนามต่างหากคืออาร์บิทราจ",
-    "overroundUnder": "ต่ำกว่าสนามที่ยุติธรรม {{percent}} % ถ้าสภาพคล่องพอ การซื้อทุกผลลัพธ์ได้กำไรเท่านี้",
+    "overroundOver": "สูงกว่า 100 % อยู่ {{percent}} %",
+    "overroundUnder": "ต่ำกว่า 100 % อยู่ {{percent}} %",
     "basisAsk_one": "รวมจากราคาเสนอขาย 1 รายการ",
     "basisAsk_other": "รวมจากราคาเสนอขาย {{count}} รายการ",
     "basisLast_one": "รวมจากราคาล่าสุด 1 รายการ",
     "basisLast_other": "รวมจากราคาล่าสุด {{count}} รายการ",
     "basisMissing_one": "ผู้เข้าชิง 1 รายไม่มีราคา",
-    "basisMissing_other": "ผู้เข้าชิง {{count}} รายไม่มีราคา"
+    "basisMissing_other": "ผู้เข้าชิง {{count}} รายไม่มีราคา",
+    "buyAllLoses": "ชนะได้เพียงผลลัพธ์เดียว การซื้อทั้งหมดจึงแพงกว่าเงินที่จะได้รับ",
+    "buyAllMayPay": "การซื้อทั้งหมดจะได้กำไรก่อนหักค่าธรรมเนียม แต่เฉพาะเมื่อผู้ชนะอยู่ในรายการนี้",
+    "severalCanWin": "ผลลัพธ์เกิดขึ้นจริงได้มากกว่าหนึ่งอย่าง และแต่ละอย่างจ่ายแยกกัน",
+    "openAndClosed": "ยังเปิดอยู่ {{open}} รายการ ตัดสินแล้ว {{closed}} รายการ",
+    "outcomeResolved": "ผลลัพธ์นี้ตัดสินแล้ว",
+    "outcomeClosed": "ผลลัพธ์นี้ปิดการซื้อขายแล้ว"
   },
   "predictionChart": {
     "noPairTitle": "ยังไม่ได้เลือกสัญญา",
@@ -6831,7 +6838,8 @@
     "resolves": "ชำระราคา",
     "liquidity": "สภาพคล่อง",
     "openInterest": "สถานะคงค้าง",
-    "status": "สถานะ"
+    "status": "สถานะ",
+    "outcomeStatus": "ผลลัพธ์นี้"
   },
   "whatMovedIt": {
     "noPairTitle": "ยังไม่ได้เลือกสัญญา",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "อีก 1 ผลลัพธ์ · ปริมาณรวม {{volume}}",
     "tailMore_other": "อีก {{count}} ผลลัพธ์ · ปริมาณรวม {{volume}}",
     "showMore_one": "แสดงอีก 1",
-    "showMore_other": "แสดงอีก {{count}}"
+    "showMore_other": "แสดงอีก {{count}}",
+    "decided": "ตัดสินแล้ว"
   },
   "basketTicket": {
     "noPairTitle": "ยังไม่ได้เลือกอีเวนต์",
@@ -6914,7 +6923,8 @@
     "partialTitle": "ตะกร้าหยุดกลางคัน",
     "partialBody": "ส่งแล้ว {{placed}} จาก {{total}} คำสั่ง {{outcome}} ถูกปฏิเสธ: {{reason}}",
     "failedTitle": "ส่งตะกร้าไม่สำเร็จ",
-    "hint": "ทุกขาเป็นคำสั่งลิมิตจริง"
+    "hint": "ทุกขาเป็นคำสั่งลิมิตจริง",
+    "payoutIfAll": "จ่ายหากเกิดขึ้นครบทุกอย่าง"
   },
   "futuresPositions": {
     "noAccountsTitle": "ยังไม่ได้เชื่อมต่อบัญชีฟิวเจอร์ส",

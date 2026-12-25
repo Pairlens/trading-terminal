@@ -412,7 +412,7 @@ export const PREDICTIONS_WORKSPACES: Array<ContributedWorkspace> = [
     icon: 'ListOrdered',
     tagline: 'Every runner on one chart, and the overround stated.',
     description:
-      'For an event with a field rather than two sides: the header with the runner count and the overround, a probability chart that draws every runner on one axis so you can see who is closing on whom, and a ladder that prices the whole field and stakes from the row. The basket sums to the overround, so sweeping the field is visibly not free money.',
+      'For an event with a field rather than two sides: the header with the runner count and the overround, a probability chart that draws every runner on one axis so you can see who is closing on whom, and a ladder that prices the whole field and stakes from the row. Where only one of them can win, the basket sums to the overround, so sweeping the field is visibly not free money.',
     facets: {
       traderTypes: ['news-trader', 'swing-trader'],
       assetClasses: ['predictions'],

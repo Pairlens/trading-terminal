@@ -40,6 +40,7 @@ import type { MobileBookRow } from '../lib/use-mobile-orderbook'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { BookMetric } from '@/hooks/use-orderbook-metric'
 import { useIsPredictionPair } from '@/hooks/use-prediction-pair'
+import { useSelectedTradingOver } from '@/lib/predictions/desk-context'
 import { formatPredictionBookPrice } from '@/lib/format-price'
 import { useOrderbookMetric } from '@/hooks/use-orderbook-metric'
 import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
@@ -74,6 +75,7 @@ function formatTick(tick: number): string {
 
 export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
   const { t, i18n } = useTranslation()
+  const tradingOver = useSelectedTradingOver()
   const [fit, setFit] = useState({
     rows: DEFAULT_ROWS_PER_SIDE,
     height: ROW_HEIGHT,
@@ -240,7 +242,14 @@ export default function OrderbookScreen({ onClose }: OrderbookScreenProps) {
 
           {!ready ? (
             <div className="flex-1 px-4">
-              <ScreenNote title={t('mobile.trade.bookLoading')} />
+              {tradingOver ? (
+                <ScreenNote
+                  body={t('terminal.orderbook.tradingOverBody')}
+                  title={t('eventHeader.outcomeClosed')}
+                />
+              ) : (
+                <ScreenNote title={t('mobile.trade.bookLoading')} />
+              )}
             </div>
           ) : (
             <>

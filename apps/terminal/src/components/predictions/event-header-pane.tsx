@@ -51,7 +51,7 @@ import { liveQuotePrice } from '@/lib/live-price'
 import { usePredictionEventContext } from '@/hooks/use-prediction-event'
 import { useOptionalTickerData } from '@/lib/chart-terminal-context'
 import { formatPoints } from '@/lib/predictions/odds-lines'
-import { eventOverround } from '@/lib/predictions/race'
+import { eventOverround, hasOneWinner } from '@/lib/predictions/race'
 import { eventVolume } from '@/lib/predictions/board'
 import { formatCompactUsd, formatPredictionPrice } from '@/lib/format-price'
 import { normalizePairKey } from '@/lib/pairs'
@@ -207,6 +207,10 @@ function Facts({ context }: { context: PredictionEventContext }) {
   const endMs =
     context.market?.endMs ?? context.event?.endMs ?? context.entry?.endMs
   const status = context.market?.status
+  // One answer being decided is not the event being over: nineteen levels
+  // Bitcoin already touched settle in March, and the rest trade until January.
+  const partOnly =
+    context.event?.markets.some((m) => (m.status ?? 'open') === 'open') ?? false
 
   return (
     <div className="flex h-6 flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden text-[12.5px] whitespace-nowrap text-muted-foreground">
@@ -218,8 +222,16 @@ function Facts({ context }: { context: PredictionEventContext }) {
       {status && status !== 'open' && (
         <span className="font-semibold text-caution">
           {status === 'resolved'
-            ? t('eventHeader.statusResolved')
-            : t('eventHeader.statusClosed')}
+            ? t(
+                partOnly
+                  ? 'eventHeader.outcomeResolved'
+                  : 'eventHeader.statusResolved',
+              )
+            : t(
+                partOnly
+                  ? 'eventHeader.outcomeClosed'
+                  : 'eventHeader.statusClosed',
+              )}
         </span>
       )}
       {endMs !== undefined && (
@@ -352,6 +364,27 @@ function BinaryReading({ context }: { context: PredictionEventContext }) {
 
 function RaceReading({ context }: { context: PredictionEventContext }) {
   const { t } = useTranslation()
+
+  if (context.event && !hasOneWinner(context.event)) {
+    // No sum and no advice: every answer that comes true pays, so the prices
+    // do not belong to one dollar and buying or selling them all is no trade.
+    const closed = context.runners.filter((r) => r.settled).length
+    return (
+      <Reading>
+        {t('eventHeader.severalCanWin')}
+        {closed > 0 && (
+          <>
+            {' '}
+            {t('eventHeader.openAndClosed', {
+              open: context.runners.length - closed,
+              closed,
+            })}
+          </>
+        )}
+      </Reading>
+    )
+  }
+
   const overround = eventOverround(context.runners)
 
   if (!overround) {
@@ -376,6 +409,20 @@ function RaceReading({ context }: { context: PredictionEventContext }) {
       ? t('eventHeader.basisMissing', { count: overround.missing })
       : null,
   ].filter(Boolean)
+  const reading = [
+    over
+      ? t('eventHeader.overroundOver', { percent: edgePercent })
+      : t('eventHeader.overroundUnder', { percent: edgePercent }),
+    // What buying costs is only known from asks. Buying is also all that is
+    // said: selling the field happens at the bids, which this does not sum,
+    // and a race can end with a name that is not on the list yet.
+    overround.basis === 'ask'
+      ? t(over ? 'eventHeader.buyAllLoses' : 'eventHeader.buyAllMayPay')
+      : null,
+    basis.join(', '),
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div>
@@ -395,17 +442,10 @@ function RaceReading({ context }: { context: PredictionEventContext }) {
         </span>
       </div>
       <p
-        className="mt-1.5 truncate text-[12.5px] text-muted-foreground"
-        title={`${
-          over
-            ? t('eventHeader.overroundOver', { percent: edgePercent })
-            : t('eventHeader.overroundUnder', { percent: edgePercent })
-        } ${basis.join(', ')}`}
+        className="mt-1.5 line-clamp-2 text-[12.5px] text-muted-foreground"
+        title={reading}
       >
-        {over
-          ? t('eventHeader.overroundOver', { percent: edgePercent })
-          : t('eventHeader.overroundUnder', { percent: edgePercent })}{' '}
-        {basis.join(', ')}
+        {reading}
       </p>
     </div>
   )

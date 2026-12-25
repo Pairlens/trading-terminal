@@ -20,7 +20,7 @@ import type { PredictionRunner } from '@/lib/predictions/race'
 import { runnerPrice } from '@/lib/predictions/race'
 
 /**
- * Best-priced first.
+ * Best-priced first, and what is already settled after everything still open.
  *
  * A runner the venue is not quoting is not the cheapest runner, so it sinks
  * to the end instead of ranking at zero — the same rule the desktop pane
@@ -32,6 +32,8 @@ export function rankRunners(
   return runners
     .map((runner, index) => ({ runner, index, price: runnerPrice(runner) }))
     .sort((a, b) => {
+      if (a.runner.settled !== b.runner.settled)
+        return a.runner.settled ? 1 : -1
       if (a.price === null && b.price === null) return a.index - b.index
       if (a.price === null) return 1
       if (b.price === null) return -1

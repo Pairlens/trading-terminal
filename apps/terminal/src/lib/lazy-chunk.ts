@@ -148,6 +148,49 @@ export function lazyChunk<T extends React.ComponentType<any>>(
   return React.lazy(() => importChunk(factory))
 }
 
+/**
+ * Several components out of one chunk, each lazy on its own.
+ *
+ * The first one drawn waits for the chunk, like any `lazyChunk`. Once it is
+ * here the others are ready the moment they are asked for, which `React.lazy`
+ * does not give for free: it goes through a promise the first time, even for a
+ * module that loaded long ago, and that is enough to send the page back to its
+ * skeleton. The canvas did that every time a kind of step was added for the
+ * first time.
+ *
+ * `warm` fetches the chunk ahead of the first one, for a page that opens
+ * without any of them.
+ */
+export function lazyChunkParts<TChunk extends object>(
+  factory: () => Promise<TChunk>,
+) {
+  let here: TChunk | null = null
+  const load = async () => (here = await importChunk(factory))
+
+  const part = <T extends React.ComponentType<any>>(
+    pick: (chunk: TChunk) => T,
+  ): React.LazyExoticComponent<T> =>
+    React.lazy(() =>
+      here
+        ? ready({ default: pick(here) })
+        : load().then((chunk) => ({ default: pick(chunk) })),
+    )
+
+  return Object.assign(part, {
+    warm: () => {
+      // One that fails here is asked for again, and reported, when it is drawn.
+      if (!here) load().catch(() => {})
+    },
+  })
+}
+
+/** A promise that has its answer already, and gives it without waiting. */
+function ready<T>(value: T): Promise<T> {
+  return {
+    then: (done: (value: T) => void) => done(value),
+  } as unknown as Promise<T>
+}
+
 let initialized = false
 
 /**

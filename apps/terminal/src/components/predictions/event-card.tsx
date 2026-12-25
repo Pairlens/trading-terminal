@@ -35,12 +35,12 @@ import { predictionCategoryLabel } from '@/lib/predictions/category-display'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
 import { binarySideOf } from '@/lib/predictions/event-labels'
 import {
+  byProbability,
+  hasOneWinner,
   isRaceEvent,
-  leadingRunners,
   raceFieldKind,
   runnerPrice,
   runnersOf,
-  severalCanWin,
   topRunnerShare,
 } from '@/lib/predictions/race'
 import {
@@ -84,7 +84,7 @@ export const EventCard = memo(function EventCard({
   const answers = useMemo(
     () =>
       race
-        ? leadingRunners(runners, LEADERS)
+        ? byProbability(runners).slice(0, LEADERS)
         : // Yes first, by name: a venue may list the two sides either way.
           runners.slice(0, 2).sort((a, b) => sideRank(a) - sideRank(b)),
     [race, runners],
@@ -278,7 +278,7 @@ function CardFoot({
   const { t } = useTranslation()
   // A share of the field only means something when one answer takes it all.
   const share =
-    race && !severalCanWin(runners) ? topRunnerShare(runners, shown) : null
+    race && hasOneWinner(row.event) ? topRunnerShare(runners, shown) : null
   // Liquidity is left off a race: it is stated per market on both venues, and
   // a sum across 128 books is a number nobody can act on.
   const liquidity = race ? null : eventLiquidity(row.event)

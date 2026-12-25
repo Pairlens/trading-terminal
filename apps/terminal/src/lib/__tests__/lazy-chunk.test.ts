@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
-import { isChunkLoadError } from '@/lib/lazy-chunk'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
+import { isChunkLoadError, lazyChunkParts } from '@/lib/lazy-chunk'
 
 describe('isChunkLoadError', () => {
   test('recognises every engine wording for a chunk that went missing', () => {
@@ -54,5 +56,39 @@ describe('isChunkLoadError', () => {
     expect(isChunkLoadError(undefined)).toBe(false)
     expect(isChunkLoadError({})).toBe(false)
     expect(isChunkLoadError(new Error(''))).toBe(false)
+  })
+})
+
+describe('lazyChunkParts', () => {
+  test('the second part of a chunk that is here draws without waiting', async () => {
+    let loads = 0
+    const part = lazyChunkParts(async () => {
+      loads += 1
+      return {
+        First: () => createElement('i', null, 'first'),
+        Second: () => createElement('b', null, 'second'),
+      }
+    })
+    const First = part((chunk) => chunk.First)
+    const Second = part((chunk) => chunk.Second)
+
+    // renderToString has no way to wait: a part that suspends is an error.
+    expect(() => renderToString(createElement(First))).toThrow()
+    await Promise.resolve()
+    await new Promise((done) => setTimeout(done, 0))
+
+    expect(renderToString(createElement(First))).toBe('<i>first</i>')
+    expect(renderToString(createElement(Second))).toBe('<b>second</b>')
+    expect(loads).toBe(1)
+  })
+
+  test('a page can ask for the chunk before it draws a part', async () => {
+    const part = lazyChunkParts(async () => ({
+      Only: () => createElement('i', null, 'only'),
+    }))
+    const Only = part((chunk) => chunk.Only)
+    part.warm()
+    await new Promise((done) => setTimeout(done, 0))
+    expect(renderToString(createElement(Only))).toBe('<i>only</i>')
   })
 })

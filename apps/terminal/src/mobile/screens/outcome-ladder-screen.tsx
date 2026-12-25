@@ -19,7 +19,14 @@
  * the rows hold still while they are read and the ranking cannot reshuffle
  * under a finger. The live number is on the chart the tap lands on.
  */
-import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useDeferredValue,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
@@ -34,7 +41,12 @@ import { filterRunners, isCheapTail, rankRunners } from '../lib/outcome-ladder'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { PredictionOutcomeSummary } from '@pairlens/shared/instrument-types'
 import type { PredictionRunner } from '@/lib/predictions/race'
-import { eventOverround, runnerPrice, runnersOf } from '@/lib/predictions/race'
+import {
+  eventOverround,
+  hasOneWinner,
+  runnerPrice,
+  runnersOf,
+} from '@/lib/predictions/race'
 import { nameFitsBar } from '@/lib/predictions/odds-lines'
 import { formatPredictionPrice } from '@/lib/format-price'
 import { normalizePairKey } from '@/lib/pairs'
@@ -65,7 +77,11 @@ export default memo(function OutcomeLadderScreen({
   const [pages, setPages] = useState(0)
 
   const runners = useMemo(() => runnersOf(event), [event])
-  const overround = useMemo(() => eventOverround(runners), [runners])
+  const oneWinner = hasOneWinner(event)
+  const overround = useMemo(
+    () => (oneWinner ? eventOverround(runners) : null),
+    [oneWinner, runners],
+  )
   const sorted = useMemo(
     () => rankRunners(filterRunners(runners, wanted)),
     [runners, wanted],
@@ -73,11 +89,12 @@ export default memo(function OutcomeLadderScreen({
   // The ones with a chance first. The tail is a press away, and a search
   // shows whatever it found.
   const contenders = sorted.filter(
-    (runner) => (runnerPrice(runner) ?? 0) >= TAIL_PRICE,
+    (runner) => !runner.settled && (runnerPrice(runner) ?? 0) >= TAIL_PRICE,
   ).length
   const shown = wanted
     ? sorted.length
     : Math.min(Math.max(contenders, LEAST), PAGE_SIZE) + pages * PAGE_SIZE
+  const firstDecided = sorted.findIndex((runner) => runner.settled)
   const visible = sorted.slice(0, shown)
   const hidden = sorted.slice(shown)
   // The favourite's bar fills the row, and the rest are measured against it.
@@ -106,6 +123,9 @@ export default memo(function OutcomeLadderScreen({
               </span>
             </span>
           ) : null}
+          {oneWinner ? null : (
+            <span className="mt-1 block">{t('eventHeader.severalCanWin')}</span>
+          )}
         </p>
 
         {runners.length > FILTER_ABOVE ? (
@@ -131,15 +151,21 @@ export default memo(function OutcomeLadderScreen({
         ) : (
           <ol className="grid gap-1.5">
             {visible.map((runner, index) => (
-              <LadderRow
-                activeKey={active}
-                first={index === 0 && !wanted}
-                key={runner.yes.pairKey}
-                longest={longest}
-                onSelect={select}
-                rank={index + 1}
-                runner={runner}
-              />
+              <Fragment key={runner.yes.pairKey}>
+                {index === firstDecided && (
+                  <li className="pt-3 pb-1 text-[15px] font-semibold">
+                    {t('outcomeLadder.decided')}
+                  </li>
+                )}
+                <LadderRow
+                  activeKey={active}
+                  first={index === 0 && !wanted}
+                  longest={longest}
+                  onSelect={select}
+                  rank={index + 1}
+                  runner={runner}
+                />
+              </Fragment>
             ))}
           </ol>
         )}
@@ -194,7 +220,7 @@ const LadderRow = memo(function LadderRow({
   const yesOn = normalizePairKey(runner.yes.pairKey) === activeKey
   const noOn = no !== null && normalizePairKey(no.pairKey) === activeKey
 
-  const width = Math.max(2, Math.min(100, ((price ?? 0) / longest) * 76))
+  const width = Math.max(2, Math.min(76, ((price ?? 0) / longest) * 76))
   const inside = first && nameFitsBar(runner.label, (width / 100) * BOX - 34)
 
   return (
@@ -229,7 +255,7 @@ const LadderRow = memo(function LadderRow({
           className={cn('relative min-w-0 flex-1', inside && 'text-ink')}
           style={
             first && !inside
-              ? { marginLeft: `max(0px, calc(${width.toFixed(1)}% - 48px))` }
+              ? { marginLeft: `max(0px, calc(${width.toFixed(1)}% - 34px))` }
               : undefined
           }
         >

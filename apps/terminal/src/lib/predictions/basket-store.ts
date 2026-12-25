@@ -3,12 +3,13 @@
 /**
  * The outcomes staged for a multi-leg stake, and nothing else.
  *
- * A basket belongs to ONE event: the whole point of it is that the legs are
- * mutually exclusive, which is what makes "covers 59% of the field" and "at
- * most one of these pays" true sentences. Staging a leg from a different event
- * replaces the basket rather than appending to it, because a basket spanning
- * two questions has no overround, no coverage and no bounded best case — every
- * number the ticket prints would be wrong.
+ * A basket belongs to ONE event. In a race with one winner that is what makes
+ * "covers 59% of the field" and "at most one of these pays" true sentences;
+ * where several answers can come true the ticket says neither (`oneWinner`).
+ * Staging a leg from a different event replaces the basket rather than
+ * appending to it, because a basket spanning two questions has no overround, no
+ * coverage and no bounded best case — every number the ticket prints would be
+ * wrong.
  *
  * Three things this store deliberately does NOT hold:
  *
@@ -95,7 +96,7 @@ export type BasketMath = {
   totalStake: number
   /** Contracts each leg buys at its live price, keyed by pair key. */
   contracts: Record<string, number>
-  /** The largest single payout, since at most one leg can win. */
+  /** The most the basket can pay: one leg in a race, all of them otherwise. */
   bestPayout: number
   /** Best case minus what the whole basket cost. */
   bestProfit: number
@@ -112,9 +113,11 @@ export type BasketMath = {
  *
  *  - Max loss is the total stake. Every leg is a buy, so the worst case is
  *    that none of them resolves true and all the premium is gone.
- *  - Max payout is the LARGEST leg's payout, not their sum. The legs are
- *    mutually exclusive; summing them would advertise a return that cannot
- *    happen and is the single most dangerous number this pane could print.
+ *  - Max payout, when only one answer can win, is the LARGEST leg's payout and
+ *    not their sum. Summing them would advertise a return that cannot happen
+ *    and is the single most dangerous number this pane could print. Where
+ *    several can come true it IS their sum, and the ticket labels it as what
+ *    all of them together would pay.
  *
  * Contracts are floored, never rounded: a venue counts whole contracts, and
  * rounding up spends more than the user typed.
@@ -122,6 +125,7 @@ export type BasketMath = {
 export function basketMath(
   legs: Array<BasketLeg>,
   priceOf: (pairKey: string) => number | null,
+  oneWinner = true,
 ): BasketMath {
   let totalStake = 0
   let bestPayout = 0
@@ -152,7 +156,7 @@ export function basketMath(
     // leaves change, and a total that ignores it overstates the cost.
     totalStake += count * price
     coverage += price
-    bestPayout = Math.max(bestPayout, count)
+    bestPayout = oneWinner ? Math.max(bestPayout, count) : bestPayout + count
   }
 
   return {

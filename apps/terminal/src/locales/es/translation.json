@@ -3976,7 +3976,8 @@
       "steps": "Pasos de {{size}}",
       "stepsAuto": "Pasos automáticos",
       "spread": "Spread {{spread}}",
-      "depthLabel": "Compradores a la izquierda, vendedores a la derecha"
+      "depthLabel": "Compradores a la izquierda, vendedores a la derecha",
+      "tradingOverBody": "Ya no quedan órdenes que mostrar. Elige otro resultado para operar."
     },
     "sort": {
       "by": "Ordenar por {{column}}",
@@ -6785,14 +6786,20 @@
     "sideYes": "{{percent}} % Sí",
     "sideNo": "{{percent}} % No · {{price}}",
     "overroundLabel": "Suma de todos los precios Sí",
-    "overroundOver": "{{percent}} % de sobrerredondeo. Comprar todos los resultados pierde justo eso; vender el campo entero es el arbitraje, si hay profundidad.",
-    "overroundUnder": "{{percent}} % por debajo de un campo justo. Comprar todos los resultados gana eso, si hay profundidad.",
+    "overroundOver": "{{percent}} % por encima del 100 %.",
+    "overroundUnder": "{{percent}} % por debajo del 100 %.",
     "basisAsk_one": "Sumado sobre 1 precio de venta",
     "basisAsk_other": "Sumado sobre {{count}} precios de venta",
     "basisLast_one": "Sumado sobre 1 último precio",
     "basisLast_other": "Sumado sobre {{count}} últimos precios",
     "basisMissing_one": "1 participante sin cotizar",
-    "basisMissing_other": "{{count}} participantes sin cotizar"
+    "basisMissing_other": "{{count}} participantes sin cotizar",
+    "buyAllLoses": "Solo puede ganar un resultado, así que comprarlos todos cuesta más de lo que paga.",
+    "buyAllMayPay": "Comprarlos todos daría ganancia antes de comisiones, pero solo si el ganador está en esta lista.",
+    "severalCanWin": "Puede cumplirse más de un resultado, y cada uno paga por separado.",
+    "openAndClosed": "Siguen abiertos: {{open}}. Ya decididos: {{closed}}.",
+    "outcomeResolved": "Este resultado ya está resuelto",
+    "outcomeClosed": "Este resultado está cerrado para operar"
   },
   "predictionChart": {
     "noPairTitle": "Ningún contrato seleccionado",
@@ -6831,7 +6838,8 @@
     "resolves": "Liquida",
     "liquidity": "Liquidez",
     "openInterest": "Interés abierto",
-    "status": "Estado"
+    "status": "Estado",
+    "outcomeStatus": "Este resultado"
   },
   "whatMovedIt": {
     "noPairTitle": "Ningún contrato seleccionado",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "1 resultado más · {{volume}} de volumen combinado",
     "tailMore_other": "{{count}} resultados más · {{volume}} de volumen combinado",
     "showMore_one": "Mostrar 1 más",
-    "showMore_other": "Mostrar {{count}} más"
+    "showMore_other": "Mostrar {{count}} más",
+    "decided": "Ya decididos"
   },
   "basketTicket": {
     "noPairTitle": "Ningún evento seleccionado",
@@ -6914,7 +6923,8 @@
     "partialTitle": "La cesta se detuvo antes de tiempo",
     "partialBody": "{{placed}} de {{total}} órdenes enviadas. {{outcome}} fue rechazada: {{reason}}",
     "failedTitle": "No se pudo enviar la cesta",
-    "hint": "Cada pata es una orden límite real."
+    "hint": "Cada pata es una orden límite real.",
+    "payoutIfAll": "Pago si se cumplen todos"
   },
   "futuresPositions": {
     "noAccountsTitle": "Ninguna cuenta de futuros conectada",

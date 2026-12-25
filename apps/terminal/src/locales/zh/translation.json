@@ -3976,7 +3976,8 @@
       "steps": "每档 {{size}}",
       "stepsAuto": "自动档位",
       "spread": "价差 {{spread}}",
-      "depthLabel": "左侧为买方，右侧为卖方"
+      "depthLabel": "左侧为买方，右侧为卖方",
+      "tradingOverBody": "已没有可显示的订单。要交易，请选择其他结果。"
     },
     "sort": {
       "by": "按{{column}}排序",
@@ -6785,14 +6786,20 @@
     "sideYes": "Yes {{percent}} %",
     "sideNo": "No {{percent}} % · {{price}}",
     "overroundLabel": "全部 Yes 价格之和",
-    "overroundOver": "超额 {{percent}} %。买下所有结果正好亏这么多；如果深度允许，卖出整个盘口才是套利。",
-    "overroundUnder": "比公允盘口低 {{percent}} %。如果深度允许，买下所有结果可以赚到这么多。",
+    "overroundOver": "比 100 % 高 {{percent}} %。",
+    "overroundUnder": "比 100 % 低 {{percent}} %。",
     "basisAsk_one": "由 1 个卖价求和",
     "basisAsk_other": "由 {{count}} 个卖价求和",
     "basisLast_one": "由 1 个最新价求和",
     "basisLast_other": "由 {{count}} 个最新价求和",
     "basisMissing_one": "1 位候选无报价",
-    "basisMissing_other": "{{count}} 位候选无报价"
+    "basisMissing_other": "{{count}} 位候选无报价",
+    "buyAllLoses": "只有一个结果会成真，所以全部买下的成本高于能拿到的钱。",
+    "buyAllMayPay": "全部买下在扣除手续费前是赚的，但前提是赢家就在这份列表里。",
+    "severalCanWin": "可能有不止一个结果成真，每个结果各自兑付。",
+    "openAndClosed": "仍在交易 {{open}} 个，已有结果 {{closed}} 个。",
+    "outcomeResolved": "此结果已结算",
+    "outcomeClosed": "此结果已停止交易"
   },
   "predictionChart": {
     "noPairTitle": "尚未选择合约",
@@ -6831,7 +6838,8 @@
     "resolves": "结算",
     "liquidity": "流动性",
     "openInterest": "未平仓量",
-    "status": "状态"
+    "status": "状态",
+    "outcomeStatus": "此结果"
   },
   "whatMovedIt": {
     "noPairTitle": "尚未选择合约",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "还有 1 个结果 · 合计成交额 {{volume}}",
     "tailMore_other": "还有 {{count}} 个结果 · 合计成交额 {{volume}}",
     "showMore_one": "再显示 1 个",
-    "showMore_other": "再显示 {{count}} 个"
+    "showMore_other": "再显示 {{count}} 个",
+    "decided": "已有结果"
   },
   "basketTicket": {
     "noPairTitle": "尚未选择事件",
@@ -6914,7 +6923,8 @@
     "partialTitle": "篮子提前停止",
     "partialBody": "{{total}} 笔中已下 {{placed}} 笔。{{outcome}} 被拒绝：{{reason}}",
     "failedTitle": "篮子下单失败",
-    "hint": "每条腿都是真实的限价单。"
+    "hint": "每条腿都是真实的限价单。",
+    "payoutIfAll": "全部成真时的收益"
   },
   "futuresPositions": {
     "noAccountsTitle": "尚未连接期货账户",

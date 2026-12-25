@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 6
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 18 min read
 ---
 
@@ -60,14 +60,27 @@ Check both.
 
 ### The overround
 
-Add up every possible answer's price and you should get exactly 100%. In
-practice you get a bit more, because that gap is the market's margin, the same
-way a bookmaker's odds add to more than 100%.
+When only one answer can win, add up every answer's price and you should get
+about 100%. In practice you get a bit more, because that gap is the market's
+margin, the same way a bookmaker's odds add to more than 100%.
 
 On a race with many runners this matters. If every answer's Yes price sums to
 108%, you are paying 8% over fair value spread across the field. Pairlens shows
-you that sum on any multi-outcome event, which is a number most prediction sites
-never put on screen.
+you that sum on every race with one winner, which is a number most prediction
+sites never put on screen.
+
+### When several answers can come true
+
+"Who wins the election?" has one winner. "What price will Bitcoin hit in 2026?"
+does not: every level Bitcoin reaches pays, and the ones it reached in March have
+paid already. The same goes for "by June, by September, by December". Each of
+those answers is its own question, so their prices can add up to 300% or to
+2,000%, and the total says nothing about whether any of them is cheap.
+
+Kalshi and Polymarket both state which kind an event is, and Pairlens reads it
+from them. Where several answers can come true there is no sum on screen. The
+event header says so instead, with how many answers are still open and how many
+are already decided.
 
 ### The risk nobody thinks about
 
@@ -92,9 +105,10 @@ nomination?" is one market with thirty answers, and no single answer is the
 instrument any more than the bid is the instrument on a spot pair.
 
 So in Pairlens **a prediction pair is the event**. Open one and the whole field
-is on screen, priced, with the favourite already loaded in the ticket. Picking
-Yes, picking No, or moving between runners is a selection, not a navigation: the
-book, the tape and the ticket follow without anything reloading.
+is on screen, priced, with the likeliest answer that is still being traded
+already loaded in the ticket. Picking Yes, picking No, or moving between runners
+is a selection, not a navigation: the book, the tape and the ticket follow
+without anything reloading.
 
 What that changes:
 
@@ -160,7 +174,8 @@ through every live market on both venues, not only the cards on screen.
 A binary question has one number worth reading, so its probability gets the
 biggest type on the card. A race has a hundred and none is the headline, so its
 card widens, ranks the field, and says how much of the probability the leaders
-hold between them.
+hold between them. That last part is left out where several answers can come
+true, and answers already decided go to the end.
 
 Prices refresh every minute while the board is open. If a venue does not answer,
 its last prices stay for up to five minutes, and then the board shows the error
@@ -321,10 +336,13 @@ what the price means: when it resolves, and what the venue says decides it
 priced. The one you are trading is the filled one; clicking any other points the
 chart, book, tape and ticket at it without leaving the page.
 
-On a race a bar adds up **every Yes price**, which is the overround: over 100% is
-the market's margin, under 100% is a field the book has not finished quoting. The
-line below it says which of the two you are looking at, and how many runners are
-missing from the sum.
+On a race with one winner a bar adds up **every Yes price**, which is the
+overround: over 100% is the market's margin, under 100% is usually a field the
+book has not finished quoting, or a winner that is not on the list yet. The line
+below it says which of the two you are looking at, and how many runners are
+missing from the sum. Where several answers can come true there is no sum, only
+how many are still open. If the answer you are on is already decided, the header
+says that this outcome is resolved, not that the event is.
 
 **Event brief.** The venue's own resolution criteria, verbatim, open on the page
 rather than behind a hover, with the settlement date, countdown, volume and

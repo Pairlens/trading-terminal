@@ -3976,7 +3976,8 @@
       "steps": "Bước {{size}}",
       "stepsAuto": "Bước tự động",
       "spread": "Chênh lệch {{spread}}",
-      "depthLabel": "Bên mua ở bên trái, bên bán ở bên phải"
+      "depthLabel": "Bên mua ở bên trái, bên bán ở bên phải",
+      "tradingOverBody": "Không còn lệnh nào để hiển thị. Hãy chọn kết quả khác để giao dịch."
     },
     "sort": {
       "by": "Sắp xếp theo {{column}}",
@@ -6785,14 +6786,20 @@
     "sideYes": "{{percent}} % Có",
     "sideNo": "{{percent}} % Không · {{price}}",
     "overroundLabel": "Tổng mọi giá Có",
-    "overroundOver": "Overround {{percent}} %. Mua hết mọi kết quả sẽ lỗ đúng bằng đó; bán cả danh sách mới là cơ hội chênh lệch, nếu độ sâu cho phép.",
-    "overroundUnder": "Thấp hơn mức hợp lý {{percent}} %. Mua hết mọi kết quả sẽ lãi bằng đó, nếu độ sâu cho phép.",
+    "overroundOver": "Cao hơn 100 % là {{percent}} %.",
+    "overroundUnder": "Thấp hơn 100 % là {{percent}} %.",
     "basisAsk_one": "Cộng từ 1 giá bán",
     "basisAsk_other": "Cộng từ {{count}} giá bán",
     "basisLast_one": "Cộng từ 1 giá khớp gần nhất",
     "basisLast_other": "Cộng từ {{count}} giá khớp gần nhất",
     "basisMissing_one": "1 ứng viên chưa có giá",
-    "basisMissing_other": "{{count}} ứng viên chưa có giá"
+    "basisMissing_other": "{{count}} ứng viên chưa có giá",
+    "buyAllLoses": "Chỉ một kết quả có thể thắng, nên mua hết sẽ tốn nhiều hơn số được trả.",
+    "buyAllMayPay": "Mua hết sẽ có lãi trước phí, nhưng chỉ khi kết quả thắng nằm trong danh sách này.",
+    "severalCanWin": "Có thể có nhiều kết quả cùng xảy ra, và mỗi kết quả được trả riêng.",
+    "openAndClosed": "Còn mở: {{open}}. Đã ngã ngũ: {{closed}}.",
+    "outcomeResolved": "Kết quả này đã chốt",
+    "outcomeClosed": "Kết quả này đã đóng giao dịch"
   },
   "predictionChart": {
     "noPairTitle": "Chưa chọn hợp đồng",
@@ -6831,7 +6838,8 @@
     "resolves": "Tất toán",
     "liquidity": "Thanh khoản",
     "openInterest": "Hợp đồng mở",
-    "status": "Trạng thái"
+    "status": "Trạng thái",
+    "outcomeStatus": "Kết quả này"
   },
   "whatMovedIt": {
     "noPairTitle": "Chưa chọn hợp đồng",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "Thêm 1 kết quả · tổng khối lượng {{volume}}",
     "tailMore_other": "Thêm {{count}} kết quả · tổng khối lượng {{volume}}",
     "showMore_one": "Hiện thêm 1",
-    "showMore_other": "Hiện thêm {{count}}"
+    "showMore_other": "Hiện thêm {{count}}",
+    "decided": "Đã ngã ngũ"
   },
   "basketTicket": {
     "noPairTitle": "Chưa chọn sự kiện",
@@ -6914,7 +6923,8 @@
     "partialTitle": "Giỏ dừng giữa chừng",
     "partialBody": "Đã đặt {{placed}} trên {{total}} lệnh. {{outcome}} bị từ chối: {{reason}}",
     "failedTitle": "Không đặt được giỏ lệnh",
-    "hint": "Mỗi chân là một lệnh giới hạn thật."
+    "hint": "Mỗi chân là một lệnh giới hạn thật.",
+    "payoutIfAll": "Chi trả nếu tất cả xảy ra"
   },
   "futuresPositions": {
     "noAccountsTitle": "Chưa kết nối tài khoản futures",

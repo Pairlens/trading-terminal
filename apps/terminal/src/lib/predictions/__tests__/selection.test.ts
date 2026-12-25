@@ -82,6 +82,29 @@ describe('resolveSelection — defaults', () => {
     expect(selected?.label).toBe('Yes')
   })
 
+  test('never opens on an answer that is already decided', () => {
+    // "What price will Bitcoin hit": the levels it reached stay on the list at
+    // 100 cents, and the board used to open on one of them, saying "Resolved"
+    // over an event with a year to go.
+    const levels: PredictionEventSummary = {
+      ...RACE,
+      markets: [
+        {
+          ...RACE.markets[2],
+          status: 'resolved',
+          outcomes: [{ pairKey: 'POLY-90K-YES', label: 'Yes', price: 1 }],
+        },
+        ...RACE.markets.slice(0, 2),
+      ],
+    }
+    const selected = resolveSelection(runnersOf(levels), levels, '')
+    expect(selected?.pairKey).toBe('POLY-NEWSOM-YES')
+    // A link may still point at it.
+    expect(
+      resolveSelection(runnersOf(levels), levels, 'POLY-90K-YES')?.pairKey,
+    ).toBe('POLY-90K-YES')
+  })
+
   test('an event with no runners selects nothing rather than guessing', () => {
     expect(resolveSelection([], BINARY, '')).toBeNull()
   })

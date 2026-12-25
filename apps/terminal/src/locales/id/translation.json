@@ -3976,7 +3976,8 @@
       "steps": "Langkah {{size}}",
       "stepsAuto": "Langkah otomatis",
       "spread": "Spread {{spread}}",
-      "depthLabel": "Pembeli di kiri, penjual di kanan"
+      "depthLabel": "Pembeli di kiri, penjual di kanan",
+      "tradingOverBody": "Tidak ada lagi order untuk ditampilkan. Pilih hasil lain untuk bertransaksi."
     },
     "sort": {
       "by": "Urutkan menurut {{column}}",
@@ -6785,14 +6786,20 @@
     "sideYes": "{{percent}} % Ya",
     "sideNo": "{{percent}} % Tidak · {{price}}",
     "overroundLabel": "Jumlah semua harga Ya",
-    "overroundOver": "Overround {{percent}} %. Membeli semua hasil rugi sebesar itu; menjual seluruh peserta adalah arbitrasenya, jika kedalamannya cukup.",
-    "overroundUnder": "{{percent}} % di bawah nilai wajar. Membeli semua hasil untung sebesar itu, jika kedalamannya cukup.",
+    "overroundOver": "{{percent}} % di atas 100 %.",
+    "overroundUnder": "{{percent}} % di bawah 100 %.",
     "basisAsk_one": "Dijumlahkan dari 1 harga jual",
     "basisAsk_other": "Dijumlahkan dari {{count}} harga jual",
     "basisLast_one": "Dijumlahkan dari 1 harga terakhir",
     "basisLast_other": "Dijumlahkan dari {{count}} harga terakhir",
     "basisMissing_one": "1 peserta tanpa kutipan",
-    "basisMissing_other": "{{count}} peserta tanpa kutipan"
+    "basisMissing_other": "{{count}} peserta tanpa kutipan",
+    "buyAllLoses": "Hanya satu hasil yang bisa menang, jadi membeli semuanya lebih mahal daripada bayarannya.",
+    "buyAllMayPay": "Membeli semuanya akan untung sebelum biaya, tetapi hanya jika pemenangnya ada di daftar ini.",
+    "severalCanWin": "Lebih dari satu hasil bisa terjadi, dan masing-masing dibayar sendiri.",
+    "openAndClosed": "Masih terbuka: {{open}}. Sudah pasti: {{closed}}.",
+    "outcomeResolved": "Hasil ini sudah diselesaikan",
+    "outcomeClosed": "Perdagangan hasil ini sudah ditutup"
   },
   "predictionChart": {
     "noPairTitle": "Belum ada kontrak dipilih",
@@ -6831,7 +6838,8 @@
     "resolves": "Selesai",
     "liquidity": "Likuiditas",
     "openInterest": "Minat terbuka",
-    "status": "Status"
+    "status": "Status",
+    "outcomeStatus": "Hasil ini"
   },
   "whatMovedIt": {
     "noPairTitle": "Belum ada kontrak dipilih",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "1 hasil lagi · volume gabungan {{volume}}",
     "tailMore_other": "{{count}} hasil lagi · volume gabungan {{volume}}",
     "showMore_one": "Tampilkan 1 lagi",
-    "showMore_other": "Tampilkan {{count}} lagi"
+    "showMore_other": "Tampilkan {{count}} lagi",
+    "decided": "Sudah pasti"
   },
   "basketTicket": {
     "noPairTitle": "Belum ada acara dipilih",
@@ -6914,7 +6923,8 @@
     "partialTitle": "Keranjang berhenti lebih awal",
     "partialBody": "{{placed}} dari {{total}} order terkirim. {{outcome}} ditolak: {{reason}}",
     "failedTitle": "Keranjang gagal dikirim",
-    "hint": "Tiap kaki adalah order limit sungguhan."
+    "hint": "Tiap kaki adalah order limit sungguhan.",
+    "payoutIfAll": "Pembayaran jika semua terjadi"
   },
   "futuresPositions": {
     "noAccountsTitle": "Belum ada akun futures terhubung",

@@ -3976,7 +3976,8 @@
       "steps": "每檔 {{size}}",
       "stepsAuto": "自動檔位",
       "spread": "價差 {{spread}}",
-      "depthLabel": "左側為買方，右側為賣方"
+      "depthLabel": "左側為買方，右側為賣方",
+      "tradingOverBody": "已沒有可顯示的訂單。要交易，請選擇其他結果。"
     },
     "sort": {
       "by": "依{{column}}排序",
@@ -6785,14 +6786,20 @@
     "sideYes": "Yes {{percent}} %",
     "sideNo": "No {{percent}} % · {{price}}",
     "overroundLabel": "全部 Yes 價格之和",
-    "overroundOver": "超額 {{percent}} %。買下所有結果正好虧這麼多；若深度允許，賣出整個盤口才是套利。",
-    "overroundUnder": "比公允盤口低 {{percent}} %。若深度允許，買下所有結果可以賺到這麼多。",
+    "overroundOver": "比 100 % 高 {{percent}} %。",
+    "overroundUnder": "比 100 % 低 {{percent}} %。",
     "basisAsk_one": "由 1 個賣價求和",
     "basisAsk_other": "由 {{count}} 個賣價求和",
     "basisLast_one": "由 1 個最新價求和",
     "basisLast_other": "由 {{count}} 個最新價求和",
     "basisMissing_one": "1 位候選無報價",
-    "basisMissing_other": "{{count}} 位候選無報價"
+    "basisMissing_other": "{{count}} 位候選無報價",
+    "buyAllLoses": "只有一個結果會成真，所以全部買下的成本高於能拿到的錢。",
+    "buyAllMayPay": "全部買下在扣除手續費前是賺的，但前提是贏家就在這份清單裡。",
+    "severalCanWin": "可能有不只一個結果成真，每個結果各自兌付。",
+    "openAndClosed": "仍在交易 {{open}} 個，已有結果 {{closed}} 個。",
+    "outcomeResolved": "此結果已結算",
+    "outcomeClosed": "此結果已停止交易"
   },
   "predictionChart": {
     "noPairTitle": "尚未選擇合約",
@@ -6831,7 +6838,8 @@
     "resolves": "結算",
     "liquidity": "流動性",
     "openInterest": "未平倉量",
-    "status": "狀態"
+    "status": "狀態",
+    "outcomeStatus": "此結果"
   },
   "whatMovedIt": {
     "noPairTitle": "尚未選擇合約",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "還有 1 個結果 · 合計成交額 {{volume}}",
     "tailMore_other": "還有 {{count}} 個結果 · 合計成交額 {{volume}}",
     "showMore_one": "再顯示 1 個",
-    "showMore_other": "再顯示 {{count}} 個"
+    "showMore_other": "再顯示 {{count}} 個",
+    "decided": "已有結果"
   },
   "basketTicket": {
     "noPairTitle": "尚未選擇事件",
@@ -6914,7 +6923,8 @@
     "partialTitle": "籃子提前停止",
     "partialBody": "{{total}} 筆中已下 {{placed}} 筆。{{outcome}} 遭拒絕：{{reason}}",
     "failedTitle": "籃子下單失敗",
-    "hint": "每條腿都是真實的限價單。"
+    "hint": "每條腿都是真實的限價單。",
+    "payoutIfAll": "全部成真時的收益"
   },
   "futuresPositions": {
     "noAccountsTitle": "尚未連接期貨帳戶",

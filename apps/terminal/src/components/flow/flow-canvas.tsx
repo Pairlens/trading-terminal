@@ -236,13 +236,14 @@ export function FlowCanvas({
     }, 80)
   }, [flow])
 
+  useEffect(() => editor.attach({ boxes, show }), [boxes, editor, show])
+
   const add = useCallback(
     (type: string, at?: Spot) => {
       const from = steps.find((step) => selected.has(step.id))?.id ?? null
-      editor.add(type, { at, from, boxes: boxes() })
-      show()
+      editor.add(type, { at, from })
     },
-    [boxes, editor, selected, show, steps],
+    [editor, selected, steps],
   )
 
   useEffect(() => {

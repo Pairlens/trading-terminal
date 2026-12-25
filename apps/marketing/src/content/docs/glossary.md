@@ -4,7 +4,7 @@ description: 'Two lists: the words Pairlens uses in a particular way, and the or
 group: reference
 order: 1
 eyebrow: Reference
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 9 min read
 ---
 
@@ -279,10 +279,11 @@ exchange on a fresh install and three on a full one. See
 one of several on a categorical one. Each outcome is its own instrument with its
 own book, and you can buy or sell either side.
 
-**Overround.** The sum of every Yes price across an event's outcomes. Over 100%
-is the book's margin, which is why sweeping the whole field is not free money;
-under 100% is a field the book has not finished quoting. The event header and
-the [basket ticket](/docs/prediction-markets) both state it.
+**Overround.** The sum of every Yes price in an event where only one outcome can
+win. Over 100% is the book's margin, which is why sweeping the whole field is not
+free money; under 100% is usually a field the book has not finished quoting. The
+event header and the [basket ticket](/docs/prediction-markets) both state it. It
+means nothing where several outcomes can come true, so there it is not shown.
 
 **Spot.** Buying the asset itself, settled immediately. Pairlens trades spot.
 There are no margin positions, which is why the Positions tab is empty by

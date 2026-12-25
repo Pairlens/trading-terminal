@@ -3976,7 +3976,8 @@
       "steps": "{{size}} 단위",
       "stepsAuto": "자동 단위",
       "spread": "스프레드 {{spread}}",
-      "depthLabel": "왼쪽은 매수, 오른쪽은 매도"
+      "depthLabel": "왼쪽은 매수, 오른쪽은 매도",
+      "tradingOverBody": "더 이상 표시할 주문이 없습니다. 거래하려면 다른 결과를 선택하세요."
     },
     "sort": {
       "by": "{{column}} 기준 정렬",
@@ -6785,14 +6786,20 @@
     "sideYes": "Yes {{percent}} %",
     "sideNo": "No {{percent}} % · {{price}}",
     "overroundLabel": "모든 Yes 가격의 합",
-    "overroundOver": "오버라운드 {{percent}} %. 모든 결과를 사면 딱 그만큼 잃습니다. 호가 깊이가 받쳐 준다면 전체를 파는 쪽이 차익입니다.",
-    "overroundUnder": "공정 수준보다 {{percent}} % 낮습니다. 호가 깊이가 받쳐 준다면 모든 결과를 사서 그만큼 얻습니다.",
+    "overroundOver": "100 %보다 {{percent}} % 높습니다.",
+    "overroundUnder": "100 %보다 {{percent}} % 낮습니다.",
     "basisAsk_one": "매도 호가 1개를 합산",
     "basisAsk_other": "매도 호가 {{count}}개를 합산",
     "basisLast_one": "최종가 1개를 합산",
     "basisLast_other": "최종가 {{count}}개를 합산",
     "basisMissing_one": "호가 없는 후보 1개",
-    "basisMissing_other": "호가 없는 후보 {{count}}개"
+    "basisMissing_other": "호가 없는 후보 {{count}}개",
+    "buyAllLoses": "맞는 결과는 하나뿐이라 모두 사면 받는 돈보다 비용이 더 큽니다.",
+    "buyAllMayPay": "모두 사면 수수료를 빼기 전에는 이익이지만, 승자가 이 목록에 있을 때만 그렇습니다.",
+    "severalCanWin": "둘 이상의 결과가 실현될 수 있으며, 각각 따로 지급됩니다.",
+    "openAndClosed": "진행 중 {{open}}개, 이미 결정됨 {{closed}}개.",
+    "outcomeResolved": "이 결과는 정산 완료",
+    "outcomeClosed": "이 결과는 거래 종료"
   },
   "predictionChart": {
     "noPairTitle": "선택된 계약 없음",
@@ -6831,7 +6838,8 @@
     "resolves": "정산",
     "liquidity": "유동성",
     "openInterest": "미결제약정",
-    "status": "상태"
+    "status": "상태",
+    "outcomeStatus": "이 결과"
   },
   "whatMovedIt": {
     "noPairTitle": "선택된 계약이 없습니다",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "1개 더 · 합산 거래량 {{volume}}",
     "tailMore_other": "{{count}}개 더 · 합산 거래량 {{volume}}",
     "showMore_one": "1개 더 보기",
-    "showMore_other": "{{count}}개 더 보기"
+    "showMore_other": "{{count}}개 더 보기",
+    "decided": "이미 결정됨"
   },
   "basketTicket": {
     "noPairTitle": "선택된 이벤트가 없습니다",
@@ -6914,7 +6923,8 @@
     "partialTitle": "바스켓이 도중에 멈췄습니다",
     "partialBody": "{{total}}건 중 {{placed}}건 접수. {{outcome}}이(가) 거부되었습니다: {{reason}}",
     "failedTitle": "바스켓을 넣지 못했습니다",
-    "hint": "각 항목은 실제 지정가 주문입니다."
+    "hint": "각 항목은 실제 지정가 주문입니다.",
+    "payoutIfAll": "모두 실현될 때 수령액"
   },
   "futuresPositions": {
     "noAccountsTitle": "연결된 선물 계정이 없습니다",

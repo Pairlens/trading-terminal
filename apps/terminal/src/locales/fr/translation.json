@@ -3976,7 +3976,8 @@
       "steps": "Pas de {{size}}",
       "stepsAuto": "Pas automatique",
       "spread": "Spread {{spread}}",
-      "depthLabel": "Acheteurs à gauche, vendeurs à droite"
+      "depthLabel": "Acheteurs à gauche, vendeurs à droite",
+      "tradingOverBody": "Il n’y a plus d’ordres à afficher. Choisissez un autre résultat pour trader."
     },
     "sort": {
       "by": "Trier par {{column}}",
@@ -6785,14 +6786,20 @@
     "sideYes": "{{percent}} % Oui",
     "sideNo": "{{percent}} % Non · {{price}}",
     "overroundLabel": "Somme de tous les prix Oui",
-    "overroundOver": "{{percent}} % de surcote. Acheter toutes les issues perd exactement cela ; vendre tout le peloton est l’arbitrage, si la profondeur suit.",
-    "overroundUnder": "{{percent}} % sous un peloton équitable. Acheter toutes les issues rapporte cela, si la profondeur suit.",
+    "overroundOver": "{{percent}} % au-dessus de 100 %.",
+    "overroundUnder": "{{percent}} % en dessous de 100 %.",
     "basisAsk_one": "Somme sur 1 prix vendeur",
     "basisAsk_other": "Somme sur {{count}} prix vendeurs",
     "basisLast_one": "Somme sur 1 dernier prix",
     "basisLast_other": "Somme sur {{count}} derniers prix",
     "basisMissing_one": "1 concurrent non coté",
-    "basisMissing_other": "{{count}} concurrents non cotés"
+    "basisMissing_other": "{{count}} concurrents non cotés",
+    "buyAllLoses": "Une seule issue peut gagner : les acheter toutes coûte plus que cela ne rapporte.",
+    "buyAllMayPay": "Les acheter toutes rapporterait, avant frais, mais seulement si le gagnant est dans cette liste.",
+    "severalCanWin": "Plusieurs issues peuvent se réaliser, et chacune paie séparément.",
+    "openAndClosed": "Encore ouvertes : {{open}}. Déjà décidées : {{closed}}.",
+    "outcomeResolved": "Cette issue est dénouée",
+    "outcomeClosed": "Cette issue ne se négocie plus"
   },
   "predictionChart": {
     "noPairTitle": "Aucun contrat sélectionné",
@@ -6831,7 +6838,8 @@
     "resolves": "Règlement",
     "liquidity": "Liquidité",
     "openInterest": "Positions ouvertes",
-    "status": "Statut"
+    "status": "Statut",
+    "outcomeStatus": "Cette issue"
   },
   "whatMovedIt": {
     "noPairTitle": "Aucun contrat sélectionné",
@@ -6888,7 +6896,8 @@
     "tailMore_one": "1 issue de plus · {{volume}} de volume cumulé",
     "tailMore_other": "{{count}} issues de plus · {{volume}} de volume cumulé",
     "showMore_one": "Afficher 1 de plus",
-    "showMore_other": "Afficher {{count}} de plus"
+    "showMore_other": "Afficher {{count}} de plus",
+    "decided": "Déjà décidées"
   },
   "basketTicket": {
     "noPairTitle": "Aucun événement sélectionné",
@@ -6914,7 +6923,8 @@
     "partialTitle": "Panier arrêté en cours de route",
     "partialBody": "{{placed}} ordres sur {{total}} placés. {{outcome}} a été rejeté : {{reason}}",
     "failedTitle": "Le panier n’a pas pu être placé",
-    "hint": "Chaque jambe est un ordre à cours limité réel."
+    "hint": "Chaque jambe est un ordre à cours limité réel.",
+    "payoutIfAll": "Gain si toutes se réalisent"
   },
   "futuresPositions": {
     "noAccountsTitle": "Aucun compte futures connecté",

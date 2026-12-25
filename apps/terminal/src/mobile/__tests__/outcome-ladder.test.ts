@@ -29,6 +29,7 @@ function runner(
     yes: { pairKey: `${label}-YES`, label: 'Yes', ...(price ? { price } : {}) },
     no: null,
     label,
+    settled: false,
   }
 }
 
@@ -49,6 +50,19 @@ describe('rankRunners', () => {
       runner('Leader', 0.6),
     ])
     expect(ranked.map((r) => r.label)).toEqual(['Leader', 'Cheap', 'Unquoted'])
+  })
+
+  it('puts what is already decided after everything still open', () => {
+    const ranked = rankRunners([
+      { ...runner('Hit in March', 1), settled: true },
+      runner('Unquoted', undefined),
+      runner('Leader', 0.6),
+    ])
+    expect(ranked.map((r) => r.label)).toEqual([
+      'Leader',
+      'Unquoted',
+      'Hit in March',
+    ])
   })
 
   it('holds venue order on a tie, so the colour index cannot move', () => {

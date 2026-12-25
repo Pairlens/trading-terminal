@@ -51,6 +51,7 @@ import {
 import { EVENT_LIST_SORTS, sortEventSummaries } from '@/lib/predictions/board'
 import { predictionCategoryLabel } from '@/lib/predictions/category-display'
 import { usePredictionSelect } from '@/lib/predictions/navigate'
+import { openMarketsFirst } from '@/lib/predictions/race'
 import { formatCompactUsd } from '@/lib/format-price'
 import { formatTimeUntil } from '@/lib/format-time'
 
@@ -178,7 +179,7 @@ export function EventsPane() {
       {/* Controls only: the shell header already names the pane. */}
       <div className="flex shrink-0 flex-col gap-2 pb-1.5">
         <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-28 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               className="pl-8"
@@ -192,8 +193,8 @@ export function EventsPane() {
             onValueChange={(value) => setSort(value as EventListSort)}
             value={sort}
           >
-            <SelectTrigger className="shrink-0">
-              <SelectValue />
+            <SelectTrigger className="min-w-0">
+              <SelectValue className="!block truncate" />
             </SelectTrigger>
             <SelectContent>
               {sorts.map(({ value, label }) => (
@@ -414,7 +415,7 @@ const EventCard = memo(function EventCard({
 }) {
   const { t } = useTranslation()
   const endMs = event.endMs ?? event.markets[0]?.endMs
-  const shownMarkets = event.markets.slice(0, MAX_MARKETS_PER_CARD)
+  const shownMarkets = openMarketsFirst(event).slice(0, MAX_MARKETS_PER_CARD)
   const hiddenMarkets = event.markets.length - shownMarkets.length
   const openEvent = () => onOpenEvent(venue, event)
   const facts = [

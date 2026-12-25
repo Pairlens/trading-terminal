@@ -82,6 +82,7 @@ import {
   spanOf,
 } from '@/lib/predictions/chart-axis'
 import { dayTicks, lastValues, withLivePoint } from '@/lib/predictions/series'
+import { hasOneWinner } from '@/lib/predictions/race'
 import {
   REST_KEY,
   isPartitionField,
@@ -170,8 +171,10 @@ export default memo(function MobileProbabilityChart({
   )
 
   const stackable = useMemo(
-    () => isPartitionField(context.runners),
-    [context.runners],
+    () =>
+      context.event !== null &&
+      isPartitionField(context.runners, hasOneWinner(context.event)),
+    [context.event, context.runners],
   )
   const visibleKeys = useMemo(() => visible.map((r) => r.pairKey), [visible])
   // Visible runners only: a chip toggled off hands its mass to the remainder

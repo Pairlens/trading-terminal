@@ -92,6 +92,7 @@ import {
   isDateSpan,
   spanOf,
 } from '@/lib/predictions/chart-axis'
+import { hasOneWinner } from '@/lib/predictions/race'
 import {
   REST_KEY,
   isPartitionField,
@@ -218,8 +219,10 @@ function PredictionChartBody({
    * against the field rather than always: see `isPartitionField`.
    */
   const stackable = useMemo(
-    () => isPartitionField(context.runners),
-    [context.runners],
+    () =>
+      context.event !== null &&
+      isPartitionField(context.runners, hasOneWinner(context.event)),
+    [context.event, context.runners],
   )
   const stacked = view === 'stacked' && stackable
 
