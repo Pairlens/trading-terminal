@@ -8,25 +8,27 @@
  * reduce-only switch or a leverage that stops here is an order the user did
  * not ask for.
  */
+import type { OrderUnit, SwapExecution } from '@pairlens/market-engine/types'
 import type {
   OrderExecutor,
   OrderResult,
 } from '@pairlens/workflow-engine/types'
 
+import type { OrderAccount, TerminalOrder } from '@/lib/orders/terminal-order'
 import { upsertOrderEvent } from '@/stores/order-events-store'
 
 export type TicketExecutorOptions = {
-  placeOrder: (params: Record<string, unknown>) => Promise<OrderResult>
+  placeOrder: (order: TerminalOrder) => Promise<OrderResult>
   latestPrice: () => number | undefined
   /** The venue rests native take-profit and stop-loss orders. */
   triggerOrders: boolean
   /** The credential on an exchange, the wallet and its swap preset on-chain. */
   account:
-    | { credentialId: string }
+    | OrderAccount
     | {
         walletId: string
         slippageBps: number
-        swap?: Record<string, unknown>
+        swap?: SwapExecution
       }
   /** Set on a perpetual: what the ticket's futures controls say. */
   perp?: { reduceOnly: boolean; leverage?: number }
@@ -57,13 +59,25 @@ export function createTicketExecutor({
   settleMs = 500,
 }: TicketExecutorOptions): OrderExecutor {
   const wallet = 'walletId' in account
-  // What every order in the run carries. A swap leg also carries the execution
-  // preset, because it is a swap like any other the ticket sends.
-  const identity: Record<string, unknown> = {
-    ...account,
-    ...(wallet ? { mode: 'live' } : {}),
-    analyticsSource: 'workflow',
+  // What every order in the run carries. A wallet is always live.
+  const identity = {
+    ...('walletId' in account
+      ? { walletId: account.walletId, mode: 'live' as const }
+      : { credentialId: account.id, mode: account.mode }),
+    analyticsSource: 'workflow' as const,
   }
+  // How a swap is executed is a setting of a swap, and not of an order that
+  // rests on-chain.
+  const swapTerms =
+    'walletId' in account
+      ? {
+          slippageBps: account.slippageBps,
+          ...(account.swap ? { swap: account.swap } : {}),
+        }
+      : {}
+  // A perp counts contracts, whatever the engine calls the ticket's amount.
+  const sizedIn = (unit: OrderUnit) =>
+    perp ? { tgtCcy: 'contracts' as const } : { tgtCcy: unit }
 
   /**
    * An exit is always reduce-only: a take profit and a stop loss both rest at
@@ -138,9 +152,15 @@ export function createTicketExecutor({
         side: params.side,
         type: 'market',
         size,
-        // A perp size is a contract count, with no second leg to name.
-        ...(wallet || perp ? {} : { tgtCcy: params.tgtCcy ?? 'base_ccy' }),
+        ...sizedIn(
+          wallet
+            ? params.side === 'buy'
+              ? 'quote_ccy'
+              : 'base_ccy'
+            : (params.tgtCcy ?? 'base_ccy'),
+        ),
         ...perpTerms(params),
+        ...swapTerms,
         ...identity,
       })
       if (wallet && r.success) {
@@ -179,6 +199,7 @@ export function createTicketExecutor({
         side: params.side,
         type: 'limit',
         size: params.size,
+        ...sizedIn('base_ccy'),
         price: params.price,
         ...perpTerms(params),
         ...identity,
@@ -194,6 +215,7 @@ export function createTicketExecutor({
           side: params.side,
           type: params.orderType,
           size: params.size,
+          ...sizedIn('base_ccy'),
           price: params.orderType === 'limit' ? params.limitPrice : undefined,
           trigger: {
             triggerPrice: params.triggerPrice,
@@ -223,6 +245,7 @@ export function createTicketExecutor({
         side: params.side,
         type: 'limit',
         size: params.size,
+        ...sizedIn('base_ccy'),
         price: params.limitPrice ?? params.triggerPrice,
         ...perpTerms(params),
         ...identity,

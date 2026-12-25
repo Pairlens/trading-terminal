@@ -25,6 +25,7 @@
  */
 
 import { createCexConnectorPlugin } from '../cex-connector'
+import { spotUnits } from '../lib/order-units'
 import { CcxtExchangeHost, classifyCcxtGeoError } from './exchange-host'
 import { CcxtMarketsProvider } from './markets'
 import { CcxtTradingRuntime } from './orders'
@@ -313,6 +314,11 @@ export function createCcxtConnectorPlugin(
     fetchBalances: (slot) => runtime.trading.fetchBalances(slot),
     cancelOrder: (orderId, pair, slot, opts) =>
       runtime.trading.cancelOrder(orderId, pair, slot, opts),
+    orders: {
+      venue: venue.displayName,
+      units: spotUnits,
+      options: ['trigger'],
+    },
     placeOrder: (order, slot) => runtime.trading.placeOrder(order, slot),
   }
 

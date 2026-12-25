@@ -15,12 +15,7 @@ import { feedEventTs, latencyMonitor } from '@pairlens/market-engine/latency'
 import { TIMEFRAMES, isTimeframe } from '@pairlens/shared/timeframe'
 import { usePairlens } from './pairlens-provider'
 import { getCountrySetting, useCountrySetting } from './region-settings'
-import {
-  assertTradingReady,
-  ensureTradingReady,
-  isTradingReady,
-  isTradingSetupRequired,
-} from './trading-readiness'
+import { ensureTradingReady, isTradingReady } from './trading-readiness'
 import { streamHealth } from './stream-health'
 import { setIndicatorHistorySource } from './indicators/request-data'
 import { setBotOrderSource } from './bots/bot-order-source'
@@ -42,7 +37,7 @@ import type {
   PluginInstance,
   PluginLifecycleListener,
 } from '@pairlens/plugin-system/types'
-import type { TradeEventProps, TradeFailReason } from '@/lib/analytics-events'
+import type { TerminalOrder } from '@/lib/orders/terminal-order'
 import type { OrderAccount } from '@/stores/order-events-store'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
 import { loadBalances, tellAccountUnread } from '@/lib/account-balances'
@@ -55,37 +50,23 @@ import {
   clearBalancesForCredential,
   clearBalancesForScope,
   dexBalanceCredentialKey,
-  getBalances,
   upsertBalance,
   venueBalanceCredentialKey,
 } from '@/stores/balances-store'
-import {
-  USD_PEGGED,
-  evaluatePositionSize,
-  orderNotionalUsd,
-  priceUsdFor,
-} from '@/lib/risk/position-size'
-import { isDexPairKey, isNftPairKey, normalizePairKey } from '@/lib/pairs'
+import { assetClassFor } from '@/lib/pairs'
+import { cachedLastPrice } from '@/lib/cached-prices'
+import { createGuardedOrder } from '@/lib/orders/guarded-order'
 import { resolveSolanaRpcEndpoint } from '@/lib/dex/solana-rpc'
-import { contractSizeFor } from '@/lib/futures/contract-size'
 import {
-  balanceScopeFor,
   credentialAliasEntries,
   setCredentialAliasSource,
   setCredentialAliases,
 } from '@/lib/venues/credential-alias'
 import { track } from '@/lib/analytics-events'
-import {
-  CREDENTIAL_SCHEMAS,
-  useCredentialsStore,
-} from '@/stores/credentials-store'
+import { useCredentialsStore } from '@/stores/credentials-store'
 import { useWalletsStore } from '@/stores/wallets-store'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
 import { requireUnlockForTrade } from '@/lib/security/lock-store'
-import {
-  VaultSealedError,
-  isVaultSealed,
-} from '@/lib/security/vault/vault-errors'
 import {
   isVaultEnrolled,
   isVaultUnlocked,
@@ -98,86 +79,9 @@ export type MarketDataStatus = 'disconnected' | 'connecting' | 'connected'
 // waiting for the user to complete the switch. Long enough to cover
 // hover-then-decide, short enough that hovering the whole dropdown doesn't
 // pin a dozen venue connections.
-/**
- * Which asset class a pair key is about, when the market id alone cannot say.
- *
- * A market id used to be enough. It stopped being enough when NFTs arrived:
- * 'ethereum' is a DEX venue AND an NFT venue, both declare `trading:orders`
- * and `market-data:candles` on it, and the capability resolver keys on the
- * market alone. The DEX connector is the higher priority, and `trading:orders`
- * is side-effecting so there is no walk to a runner-up, which meant every NFT
- * order was handed to a swap router that split the contract address on a dash,
- * found no quote leg, and refused. The chart lost the same way, to a pool
- * resolver that answered an empty array rather than throwing.
- *
- * Undefined for everything else, which the resolver reads as "do not filter":
- * every venue that does not share its market id with another class resolves
- * exactly as it always did.
- */
-function assetClassFor(pair: string): string | undefined {
-  if (isNftPairKey(pair)) return 'nft'
-  if (isDexPairKey(pair)) return 'dex'
-  return undefined
-}
-
 const WARMUP_TTL_MS = 15_000
 /** Speculative streams open at once — hover sweeps must not fan out. */
 const MAX_CONCURRENT_WARMUPS = 3
-
-// ── Trade analytics (opt-in, privacy-bounded) ──
-// Orders are described by venue/side/type/mode only — never by pair, size,
-// or price. See the taxonomy in lib/analytics-events.ts.
-
-function orderAnalyticsProps(params: Record<string, unknown>): TradeEventProps {
-  const venue = String(params['market'] ?? '')
-  const isDex = typeof params['walletId'] === 'string'
-  const credentialId =
-    typeof params['credentialId'] === 'string'
-      ? params['credentialId']
-      : undefined
-  const cred = credentialId
-    ? useCredentialsStore
-        .getState()
-        .credentials.find((c) => c.id === credentialId)
-    : undefined
-  const mode =
-    params['mode'] === 'live' || params['mode'] === 'paper'
-      ? params['mode']
-      : isDex
-        ? 'live'
-        : (cred?.mode ?? 'paper')
-  const type = String(params['type'] ?? 'market')
-  const source = params['analyticsSource']
-  const swap = params['swap']
-  const mevRaw =
-    swap && typeof swap === 'object'
-      ? (swap as Record<string, unknown>)['mev']
-      : undefined
-  const mev =
-    mevRaw === 'off' || mevRaw === 'reduced' || mevRaw === 'secure'
-      ? mevRaw
-      : undefined
-  return {
-    venue,
-    venue_kind: isDex
-      ? 'dex'
-      : CREDENTIAL_SCHEMAS[venue]?.kind === 'broker'
-        ? 'broker'
-        : 'cex',
-    side:
-      String(params['side'] ?? '').toLowerCase() === 'sell' ? 'sell' : 'buy',
-    order_type: params['trigger'] ? `trigger_${type}` : type,
-    mode,
-    source:
-      source === 'copilot' ||
-      source === 'workflow' ||
-      source === 'basket' ||
-      source === 'memecoin_board'
-        ? source
-        : 'trade_panel',
-    ...(mev ? { mev } : {}),
-  }
-}
 
 /**
  * The candle stream's one full-state frame: the connector's REST backfill,
@@ -186,29 +90,6 @@ function orderAnalyticsProps(params: Record<string, unknown>): TradeEventProps {
  */
 const isCandleSnapshot = (d: unknown): boolean =>
   (d as { type?: string })?.type === 'snapshot'
-
-export function orderFailReason(err: unknown): TradeFailReason {
-  // Typed before textual: a sealed vault is its own bucket, not an `auth`
-  // failure. Filing it under `auth` would read in the funnel as "the venue
-  // rejected their key", which is a completely different product problem.
-  if (isVaultSealed(err)) return 'vault-sealed'
-  if (isTradingSetupRequired(err)) return 'setup-required'
-  const message = err instanceof Error ? err.message : String(err)
-  const m = message.toLowerCase()
-  if (m.includes('risk limit') || m.includes('locked')) return 'guardrail'
-  if (
-    m.includes('credential') ||
-    m.includes('api key') ||
-    m.includes('auth') ||
-    m.includes('signature')
-  ) {
-    return 'auth'
-  }
-  if (m.includes('network') || m.includes('timeout') || m.includes('fetch')) {
-    return 'network'
-  }
-  return 'unknown'
-}
 
 type MarketDataContextValue = {
   status: MarketDataStatus
@@ -284,7 +165,7 @@ type MarketDataContextValue = {
     limit: number,
     options?: { allowWildcardProvider?: boolean },
   ) => Promise<Array<Candle>> | null
-  placeOrder: (params: Record<string, unknown>) => Promise<OrderResult>
+  placeOrder: (order: TerminalOrder) => Promise<OrderResult>
   /**
    * The same risk guards, without the before-trade identity check.
    *
@@ -298,9 +179,7 @@ type MarketDataContextValue = {
    * the lock defends against. Callers gate the run itself, once, while the user
    * is still there.
    */
-  placeUnattendedOrder: (
-    params: Record<string, unknown>,
-  ) => Promise<OrderResult>
+  placeUnattendedOrder: (order: TerminalOrder) => Promise<OrderResult>
   cancelOrder: (
     market: string,
     orderId: string,
@@ -522,67 +401,6 @@ function recordOrderEvent(
     ...(order.triggerOrder ? { triggerOrder: true } : {}),
     ...(order.triggerPrice ? { triggerPrice: order.triggerPrice } : {}),
   })
-}
-
-// ── maxPositionSize enforcement helpers ─────────────────────────────
-// The mux caches the latest ticker per (market, pair) for every stream that
-// is already running — placeOrder reads those snapshots so risk math never
-// adds subscriptions or per-tick work of its own.
-
-type CachedStreamEntry = { cached: unknown }
-
-function tickerLastFromCache(cached: unknown): number | null {
-  const last = (cached as { ticker?: { last?: number } } | undefined)?.ticker
-    ?.last
-  return typeof last === 'number' && Number.isFinite(last) && last > 0
-    ? last
-    : null
-}
-
-/** Build a currency→USD price map from every cached ticker snapshot. */
-function collectPricesUsd(
-  mux: Map<string, CachedStreamEntry>,
-): Map<string, number> {
-  const prices = new Map<string, number>()
-  for (const [key, entry] of mux) {
-    if (!key.startsWith('ticker:')) continue
-    const pair = key.split(':')[2]
-    if (!pair) continue
-    const last = tickerLastFromCache(entry.cached)
-    if (last == null) continue
-    const [base, quote] = pair.toUpperCase().split('-')
-    if (!base || !quote) continue
-    if (USD_PEGGED.has(quote)) {
-      if (!prices.has(base)) prices.set(base, last)
-    } else if (USD_PEGGED.has(base)) {
-      // Inverted pairs (e.g. USDT-EUR) price the quote currency in USD.
-      if (!prices.has(quote)) prices.set(quote, 1 / last)
-    }
-  }
-  return prices
-}
-
-/** Latest cached last price for one (market, pair) ticker stream, if any. */
-function cachedLastPrice(
-  mux: Map<string, CachedStreamEntry>,
-  market: string,
-  pair: string,
-): number | null {
-  const entry = mux.get(`ticker:${market}:${normalizePairKey(pair)}`)
-  return entry ? tickerLastFromCache(entry.cached) : null
-}
-
-/** USD portfolio value of the balances held under one credential scope. */
-function portfolioValueUsdFor(
-  scope: string | undefined,
-  prices: Map<string, number>,
-): number {
-  let total = 0
-  for (const b of getBalances()) {
-    if (scope && b.credentialId !== scope) continue
-    total += Number(b.total) * (priceUsdFor(b.currency, prices) ?? 0)
-  }
-  return total
 }
 
 type MarketDataProviderProps = {
@@ -1716,166 +1534,8 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
     [pluginManager, clampForMarket],
   )
 
-  const placeOrderGuarded = useCallback(
-    async (params: Record<string, unknown>): Promise<OrderResult> => {
-      const analytics = orderAnalyticsProps(params)
-      track('trade_submitted', analytics)
-      try {
-        // ── Readiness guard ──
-        // First of all: a profile that has not declared a country and
-        // accepted the acknowledgments sends nothing, attended or not (the bot
-        // runtime and deferred orders come through here too). A reduce-only
-        // order is a close, and closes are never gated: a Terms bump must not
-        // freeze anyone inside a position.
-        if (params['reduceOnly'] !== true) {
-          assertTradingReady(i18n.t('tradingGate.required'))
-        }
-
-        // ── Vault guard ──
-        // Before the risk guards, because this is not a policy decision — the
-        // credential that signs this order is ciphertext we cannot open. It
-        // has to fail loud and typed: a connector handed no credential would
-        // otherwise report an authentication error from the venue, and the
-        // user would go looking at their API key instead of their lock screen.
-        if (isVaultEnrolled() && !isVaultUnlocked()) {
-          throw new VaultSealedError(
-            i18n.t('security.vault.orderBlocked', {
-              defaultValue:
-                'Your credential vault is locked — unlock Pairlens to place live orders.',
-            }),
-          )
-        }
-
-        // ── Risk guard ──
-        const riskStore = useRiskConfigStore.getState()
-        riskStore.checkWindowReset()
-
-        if (riskStore.ordersLocked) {
-          throw new Error(i18n.t('common.ordersLockedRiskLimit'))
-        }
-        const side = String(params['side'] ?? '').toLowerCase()
-        if (riskStore.buyOrdersLocked && side === 'buy') {
-          throw new Error(i18n.t('common.buyOrdersLockedRiskLimit'))
-        }
-
-        const market = String(params['market'] ?? '')
-
-        // ── maxPositionSize guard (single order as a % of portfolio) ──
-        // Enforced here so EVERY order path — trade panel, workflow executor,
-        // DEX swap — is covered; the panel's pre-check is UX only. Prices come
-        // from the mux's cached ticker snapshots (no new subscriptions), and
-        // like the panel check it fails open when a notional can't be priced,
-        // so missing price data never blocks a legitimate order.
-        if (
-          riskStore.maxPositionSize > 0 &&
-          (riskStore.positionSizeAction === 'block_all' ||
-            (riskStore.positionSizeAction === 'block_buys' && side === 'buy'))
-        ) {
-          const pair = String(params['pair'] ?? '')
-          const type = String(params['type'] ?? '')
-          const orderSize = Number(params['size'])
-          const priceParam = Number(params['price'])
-          const walletId =
-            typeof params['walletId'] === 'string' ? params['walletId'] : null
-          // DEX market swaps denominate size in the INPUT token (a buy spends
-          // the quote leg); CEX orders carry an explicit tgtCcy. Limit orders
-          // are always base-denominated with an explicit price.
-          const quoteDenominated =
-            walletId != null
-              ? type === 'market' && side === 'buy'
-              : params['tgtCcy'] === 'quote_ccy'
-          const priceUsd = collectPricesUsd(muxRef.current)
-          const refPrice =
-            type === 'limit' && priceParam > 0
-              ? priceParam
-              : cachedLastPrice(muxRef.current, market, pair)
-          // Base units per contract, for a perp venue whose contract is not
-          // one unit of the base (KuCoin's XBTUSDTM is 0.001 BTC). The ticket
-          // sends it as a hint, but the copilot and the bot runtime do not —
-          // and an order priced as if a 0.001 BTC contract were a whole one
-          // overstates its notional a thousandfold, which turns the position
-          // cap into a refusal of every legitimate KuCoin order. So the hint
-          // is preferred and the terminal's own lookup fills the gap.
-          const hinted = Number(params['contractSize'])
-          const contractSize =
-            Number.isFinite(hinted) && hinted > 0
-              ? hinted
-              : contractSizeFor(market, pair)
-          const notionalUsd = orderNotionalUsd(
-            {
-              pair,
-              size: orderSize,
-              quoteDenominated,
-              price: refPrice,
-              ...(contractSize > 0 ? { contractSize } : {}),
-            },
-            priceUsd,
-          )
-          const credentialId =
-            typeof params['credentialId'] === 'string'
-              ? params['credentialId']
-              : undefined
-          // Venue-scoped, because a futures connector records its margin
-          // balances under `${credentialId}@${venue}`. Measured against the
-          // bare id, a futures-only account's portfolio reads as zero, and a
-          // zero denominator disables the cap entirely — the guard fails open
-          // exactly where leverage makes it matter most.
-          const balanceScope =
-            credentialId != null
-              ? balanceScopeFor(credentialId, market)
-              : walletId != null
-                ? dexBalanceCredentialKey(walletId, market)
-                : undefined
-          const { exceeds, ratioPct } = evaluatePositionSize(
-            notionalUsd,
-            portfolioValueUsdFor(balanceScope, priceUsd),
-            riskStore.maxPositionSize,
-          )
-          if (exceeds) {
-            throw new Error(
-              i18n.t('common.positionSizeExceeded', {
-                ratioPct: ratioPct.toFixed(1),
-                maxPositionSize: riskStore.maxPositionSize,
-              }),
-            )
-          }
-        }
-
-        pluginManager.setContext({
-          market,
-          country: getCountrySetting(),
-          assetClass: assetClassFor(String(params['pair'] ?? '')),
-        })
-        // Idempotency key — generated once per logical order so a retried or
-        // double-clicked submit can't execute twice at the exchange. 32
-        // alphanumeric chars fits every connector's client-order-id field.
-        const clientOrderId =
-          (params['clientOrderId'] as string | undefined) ??
-          crypto.randomUUID().replace(/-/g, '')
-        // `analyticsSource` is client-side telemetry routing and
-        // `contractSize` is the risk guard's own hint — neither is an order
-        // parameter, so neither is forwarded to connector plugins.
-        const orderParams = { ...params }
-        delete orderParams['analyticsSource']
-        delete orderParams['contractSize']
-        const result = (await pluginManager.execute('trading:orders', {
-          ...orderParams,
-          clientOrderId,
-          action: 'place',
-        })) as OrderResult
-
-        // ── Post-order: increment trade count and evaluate breaches ──
-        useRiskConfigStore.getState().incrementTradeCount()
-        useRiskConfigStore.getState().checkAndLock()
-
-        if (result?.success) track('trade_executed', analytics)
-        else track('trade_failed', { ...analytics, reason: 'rejected' })
-        return result
-      } catch (err) {
-        track('trade_failed', { ...analytics, reason: orderFailReason(err) })
-        throw err
-      }
-    },
+  const placeOrderGuarded = useMemo(
+    () => createGuardedOrder(pluginManager, () => muxRef.current),
     [pluginManager],
   )
 
@@ -1891,11 +1551,11 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
    * see `placeUnattendedOrder`.
    */
   const placeOrder = useCallback(
-    async (params: Record<string, unknown>): Promise<OrderResult> => {
+    async (order: TerminalOrder): Promise<OrderResult> => {
       // Attended, so the gate can be ASKED rather than just enforced: the
       // order continues once the person finishes it. Walking away throws the
       // same typed error the guard below would.
-      if (params['reduceOnly'] !== true && !isTradingReady()) {
+      if (order.reduceOnly !== true && !isTradingReady()) {
         await ensureTradingReady('order', i18n.t('tradingGate.required'))
       }
       // A sealed vault also resolves `requireUnlockForTrade` to false, but
@@ -1907,7 +1567,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           throw new Error(i18n.t('security.lock.orderCancelled'))
         }
       }
-      return placeOrderGuarded(params)
+      return placeOrderGuarded(order)
     },
     [placeOrderGuarded],
   )

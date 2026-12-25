@@ -22,6 +22,7 @@ import { useSwapPresets } from './use-swap-presets'
 import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
 import { useMarketData } from '@/lib/market-data-provider'
 import { useActiveWallet } from '@/lib/active-wallet-context'
+import { swapOrder } from '@/lib/orders/terminal-order'
 import { useWalletsStore } from '@/stores/wallets-store'
 import { swapExecutionOf } from '@/lib/trading/swap-presets'
 
@@ -97,18 +98,20 @@ export function useQuickBuy(): {
       const pair = `${token.address}-${QUICK_BUY_QUOTE}`
       setInflight((prev) => new Set(prev).add(token.address))
       try {
-        const result = await placeOrder({
-          market: QUICK_BUY_MARKET,
-          pair,
-          side: 'buy',
-          type: 'market',
-          size: String(sol),
-          walletId: wallet.id,
-          slippageBps: preset.slippageBps,
-          swap: swapExecutionOf(preset),
-          mode: 'live',
-          analyticsSource: 'memecoin_board',
-        })
+        const result = await placeOrder(
+          swapOrder({
+            market: QUICK_BUY_MARKET,
+            pair,
+            side: 'buy',
+            type: 'market',
+            amount: String(sol),
+            amountIn: 'quote',
+            walletId: wallet.id,
+            slippageBps: preset.slippageBps,
+            swap: swapExecutionOf(preset),
+            source: 'memecoin_board',
+          }),
+        )
         if (result.success) {
           // No fill is journaled here: the swap returns a signature and not an
           // amount, and the board has no SOL price to size the leg with. A

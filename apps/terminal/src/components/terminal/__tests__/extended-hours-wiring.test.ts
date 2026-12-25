@@ -13,7 +13,8 @@ import { describe, expect, test } from 'bun:test'
  *
  * The venue-side contract is exercised for real in the Alpaca connector's
  * order-executor tests (limit only, no stops, composes with the fractional
- * DAY rule). What this file pins is the two tickets' wiring:
+ * DAY rule), and `exchangeOrder` puts the flag on a limit order and nothing
+ * else. What this file pins is the two tickets' wiring:
  *
  *   1. eligibility is equities AND a limit order, on both surfaces,
  *   2. the flag reaches `placeOrder` only when eligible,
@@ -52,12 +53,10 @@ describe.each(TICKETS)('%s ticket — extended-hours wiring', (name, path) => {
 
   test('the flag reaches placeOrder only when eligible', () => {
     // Both the user's toggle AND the eligibility gate, never one alone.
-    expect(src).toMatch(/extendedHours && extendedHoursEligible/)
-    // No unguarded assignment anywhere else in the ticket.
-    const assignments = src.match(
-      /extendedHours: true|'extendedHours'\] = true/g,
-    )
-    expect(assignments).toHaveLength(1)
+    // The ticket hands the flag over once and nowhere else.
+    expect(src.match(/extendedHours: .*/g)).toEqual([
+      'extendedHours: extendedHours && extendedHoursEligible,',
+    ])
   })
 
   test('the toggle clears itself when eligibility is lost', () => {

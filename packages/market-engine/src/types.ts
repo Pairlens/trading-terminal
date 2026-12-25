@@ -87,6 +87,16 @@ export type TradesUpdate = {
 export type OrderSide = 'buy' | 'sell'
 export type OrderType = 'market' | 'limit'
 
+/**
+ * What the number in an order's `size` counts: the asset being traded, the
+ * currency it is priced in, or contracts.
+ *
+ * Contracts are a unit of their own. One futures contract is 0.001 BTC on
+ * KuCoin and 1000 DOGE on OKX, so a contract count read as coins, or the other
+ * way round, is an order of a different size and not a rounding error.
+ */
+export type OrderUnit = 'base_ccy' | 'quote_ccy' | 'contracts'
+
 export type OrderTriggerType = 'tp' | 'sl'
 
 /**
@@ -149,7 +159,11 @@ export type OrderParams = {
   price?: string
   trigger?: OrderTrigger
   mode: 'paper' | 'live'
-  tgtCcy?: string // 'base_ccy' or 'quote_ccy' — which currency the size is denominated in
+  /**
+   * What `size` counts. Every order that reaches a connector through
+   * `readOrder` has it; optional here because the type is older than the rule.
+   */
+  tgtCcy?: OrderUnit
   slippageBps?: number // slippage tolerance in basis points (DEX swaps)
   walletId?: string // which wallet to use (DEX trading)
   /** Priority fee, validator tip and MEV lane for a DEX market swap. */
@@ -191,6 +205,24 @@ export type OrderParams = {
   // newClientOrderId / ByBit orderLinkId).
   clientOrderId?: string
 }
+
+/**
+ * An order as a caller sends it to `trading:orders`, before any connector has
+ * read it.
+ *
+ * Nothing here is optional that a connector would otherwise have to guess:
+ * the account, whether it is paper or live, and what the size counts. A
+ * connector refuses an order that leaves one of them out (`readOrder` in
+ * `order-request.ts`), so the type says it first.
+ */
+export type OrderRequest = Omit<OrderParams, 'tgtCcy' | 'walletId'> & {
+  tgtCcy: OrderUnit
+  /** Which item, on a market whose units are not interchangeable (NFTs). */
+  tokenId?: string
+} & (
+    | { credentialId: string; walletId?: undefined }
+    | { walletId: string; credentialId?: undefined }
+  )
 
 export type OrderResult = {
   success: boolean

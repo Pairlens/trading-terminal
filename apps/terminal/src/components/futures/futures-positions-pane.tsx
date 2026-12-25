@@ -46,6 +46,7 @@ import {
 import { formatAmount, formatPrice } from '@/lib/format-price'
 import { contractsToBase } from '@/lib/futures/ticket-math'
 import { useMarketData } from '@/lib/market-data-provider'
+import { perpOrder } from '@/lib/orders/terminal-order'
 import {
   PANE_TABLE_BODY,
   PaneEmpty,
@@ -284,22 +285,25 @@ function CloseDialog({
     if (!target) return
     setSubmitting(true)
     try {
-      const result = await placeOrder({
-        market: target.result.account.market,
-        pair: target.position.pair,
-        side: target.position.side === 'long' ? 'sell' : 'buy',
-        type: 'market',
-        size: String(target.position.contracts),
-        credentialId: target.result.account.credentialId,
-        reduceOnly: true,
-        // The risk guard prices a contract count, and the venue told us what a
-        // contract is worth on this market. Omitting it would have the guard
-        // assume 1 and read a KuCoin close of 0.001 BTC contracts as a
-        // thousand times its real size.
-        ...(target.position.contractSize
-          ? { contractSize: target.position.contractSize }
-          : {}),
-      })
+      const { account } = target.result
+      const result = await placeOrder(
+        perpOrder({
+          market: account.market,
+          pair: target.position.pair,
+          side: target.position.side === 'long' ? 'sell' : 'buy',
+          type: 'market',
+          contracts: String(target.position.contracts),
+          account: { id: account.credentialId, mode: account.mode },
+          reduceOnly: true,
+          // The risk guard prices a contract count, and the venue told us what
+          // a contract is worth on this market. Omitting it would have the
+          // guard assume 1 and read a KuCoin close of 0.001 BTC contracts as a
+          // thousand times its real size.
+          ...(target.position.contractSize
+            ? { contractSize: target.position.contractSize }
+            : {}),
+        }),
+      )
       if (result.success) {
         toast.success(t('futuresPositions.closeSubmitted'))
         onDone()

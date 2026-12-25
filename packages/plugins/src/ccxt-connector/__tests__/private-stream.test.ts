@@ -18,6 +18,7 @@ import {
   assertBalanceConformant,
   assertOrderConformant,
 } from '../../test-utils/conformance'
+import { statedOrder } from '../../test-utils/order'
 import { createCcxtConnectorPlugin } from '../index'
 import { CcxtPrivateStream } from '../private-stream'
 import { createCexConnectorManifest } from '../../cex-connector'
@@ -578,13 +579,7 @@ describe('paper mode on a venue with no sandbox', () => {
     })
     const result = (await plugin.execute({
       capability: 'trading:orders',
-      params: {
-        action: 'place',
-        pair: 'BTC-USDT',
-        side: 'buy',
-        type: 'market',
-        size: '0.001',
-      },
+      params: statedOrder(plugin, {}),
       context,
     })) as { success: boolean; orderId?: string; error?: string }
     await plugin.destroy?.()

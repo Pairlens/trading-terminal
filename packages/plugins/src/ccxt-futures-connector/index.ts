@@ -42,6 +42,7 @@
 import { PlatformRestrictedError } from '@pairlens/market-engine/errors'
 import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
 import { createCexConnectorPlugin } from '../cex-connector'
+import { contractUnits } from '../lib/order-units'
 import {
   CcxtExchangeHost,
   classifyCcxtGeoError,
@@ -382,6 +383,11 @@ export function createCcxtFuturesConnectorPlugin(
     fetchPositions: (slot) => runtime.trading.fetchPositions(slot),
     cancelOrder: (orderId, pair, slot, opts) =>
       runtime.trading.cancelOrder(orderId, pair, slot, opts),
+    orders: {
+      venue: venue.displayName,
+      units: contractUnits,
+      options: ['trigger', 'reduceOnly', 'leverage'],
+    },
     placeOrder: (order, slot) => runtime.trading.placeOrder(order, slot),
   }
 

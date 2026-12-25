@@ -38,19 +38,25 @@ describe('the trading gate covers every write path', () => {
   })
 
   test('the guarded order path asserts, and the attended one opens the gate', () => {
-    const source = read('lib/market-data-provider.tsx')
-    const guarded = bodyOf(source, 'placeOrderGuarded')
+    const guarded = bodyOf(
+      read('lib/orders/guarded-order.ts'),
+      'createGuardedOrder',
+    )
     expect(guarded).toContain('assertTradingReady(')
     expect(guarded.indexOf('assertTradingReady(')).toBeLessThan(
       guarded.indexOf("execute('trading:orders'"),
     )
-    const attended = bodyOf(source, 'placeOrder')
+    const attended = bodyOf(read('lib/market-data-provider.tsx'), 'placeOrder')
     expect(attended).toContain("ensureTradingReady('order'")
   })
 
   test('reduce-only orders stay open, so nobody is locked inside a position', () => {
-    const source = read('lib/market-data-provider.tsx')
-    expect(source).toContain("params['reduceOnly'] !== true")
+    for (const path of [
+      'lib/orders/guarded-order.ts',
+      'lib/market-data-provider.tsx',
+    ]) {
+      expect(read(path), path).toContain('order.reduceOnly !== true')
+    }
   })
 
   test('LP increases, bridges and plugin calls are gated too', () => {

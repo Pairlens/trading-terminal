@@ -73,6 +73,7 @@ import {
   useNftHoldings,
 } from '@/hooks/use-nft-market'
 import { useMarketData } from '@/lib/market-data-provider'
+import { collectionOrder } from '@/lib/orders/terminal-order'
 import { formatNftPrice, formatNftUsd, formatTokenId } from '@/lib/nft/format'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
 
@@ -257,19 +258,20 @@ function NftTicketInner({
     if (!canSubmit || !wallet || orderPrice === null) return
     setSubmitting(true)
     try {
-      const result = await placeOrder({
-        market: chain,
-        pair: contract,
-        side,
-        type,
-        // Item counts, whole. The venue counts tokens, never fractions.
-        size: String(count),
-        price: String(orderPrice),
-        // Which token a sell names. A collection-wide buy carries none.
-        ...(wantsToken && tokenId ? { tokenId } : {}),
-        walletId: wallet.id,
-        mode: 'live',
-      })
+      const result = await placeOrder(
+        collectionOrder({
+          market: chain,
+          pair: contract,
+          side,
+          type,
+          // Item counts, whole. The venue counts tokens, never fractions.
+          items: count,
+          price: orderPrice,
+          // Which token a sell names. A collection-wide buy carries none.
+          ...(wantsToken && tokenId ? { tokenId } : {}),
+          walletId: wallet.id,
+        }),
+      )
 
       if (result.success) {
         // What the venue actually filled, never what this ticket asked for. A

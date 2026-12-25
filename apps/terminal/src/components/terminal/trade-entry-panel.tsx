@@ -99,6 +99,12 @@ import {
 import { PairLogo, PairSymbol } from '@/components/pair-picker/pair-avatar'
 
 import { useMarketData } from '@/lib/market-data-provider'
+import {
+  exchangeOrder,
+  outcomeOrder,
+  perpOrder,
+  swapOrder,
+} from '@/lib/orders/terminal-order'
 import { usePairlens } from '@/lib/pairlens-provider'
 import {
   useOptionalCandleData,
@@ -920,7 +926,8 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
 
   // Live funds (DEX swaps are always on-chain; CEX honors the credential mode)
   // get a longer hold + an explicit "funds commit" note.
-  const isLiveOrder = usesWallet || selectedCred?.mode === 'live'
+  const accountMode = usesWallet ? 'live' : (selectedCred?.mode ?? 'paper')
+  const isLiveOrder = accountMode === 'live'
 
   // Press & hold by default, single click if the user asked for one. The
   // button applies the gesture; the note under it has to say which one is on,
@@ -992,22 +999,20 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       if (orderType === 'limit' && priceDollars === null) return
       setSubmitting(true)
       try {
-        const result = await placeOrder({
-          market,
-          pair: pairKey,
-          side,
-          type: orderType === 'limit' ? 'limit' : 'market',
-          // Contracts, whole. The venue counts them, and the field's dollars
-          // were converted once, above, where the summary read the same figure.
-          size: normalizeContracts(contracts),
-          ...(orderType === 'limit' && priceDollars !== null
-            ? { price: String(priceDollars) }
-            : {}),
-          // The connector keys its slots by whatever provisioned them — a
-          // credential id for Kalshi, a wallet id for Polymarket — and reads
-          // both out of this one param.
-          credentialId: account.id,
-        })
+        const result = await placeOrder(
+          outcomeOrder({
+            market,
+            pair: pairKey,
+            side,
+            // Contracts, whole. The venue counts them, and the field's dollars
+            // were converted once, above, where the summary read the same
+            // figure.
+            contracts: normalizeContracts(contracts),
+            type: orderType === 'limit' ? 'limit' : 'market',
+            price: priceDollars,
+            account: { id: account.id, mode: accountMode },
+          }),
+        )
         if (result.success) {
           showTradeToast({
             side,
@@ -1048,9 +1053,6 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       if (!account) return
       const workflow = wfWorkflows.find((w) => w.id === selectedWorkflowId)
       if (!workflow) return
-      const runMode: 'paper' | 'live' = usesWallet
-        ? 'live'
-        : (selectedCred?.mode ?? 'paper')
       setSubmitting(true)
       try {
         // Safety net behind the disabled submit button: never start a run
@@ -1107,7 +1109,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                 slippageBps,
                 ...(swapExecution ? { swap: swapExecution } : {}),
               }
-            : { credentialId: account.id },
+            : { id: account.id, mode: accountMode },
           ...(isPerp
             ? {
                 perp: {
@@ -1157,7 +1159,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
             amount: size,
             // A perp is sized in contracts whichever currency spot was left on.
             tgtCcy: isPerp || sizeCcy === 'base' ? 'base_ccy' : 'quote_ccy',
-            mode: runMode,
+            mode: accountMode,
           },
           orderExecutor,
           { onStepComplete },
@@ -1172,7 +1174,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           timestamp: Date.now(),
           pair: pairKey,
           market,
-          mode: runMode,
+          mode: accountMode,
           result,
         })
         setSize('')
@@ -1194,23 +1196,18 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       setSubmitting(true)
       try {
         if (orderType === 'limit') {
-          // Limit orders are denominated in the BASE token at the limit
-          // price (the connector escrows the matching input leg).
-          const baseSize =
-            sizeCcy === 'quote'
-              ? (Number(size) / Number(limitPrice)).toFixed(8)
-              : String(size)
-
-          const result = await placeOrder({
+          const order = swapOrder({
             market,
             pair: pairKey,
             side,
             type: 'limit',
-            size: baseSize,
-            price: String(limitPrice),
+            amount: size,
+            amountIn: sizeCcy,
+            limitPrice,
             walletId: selectedWallet.id,
-            mode: 'live',
+            slippageBps,
           })
+          const result = await placeOrder(order)
 
           if (result.success) {
             upsertOrderEvent({
@@ -1219,7 +1216,7 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
               pair: pairKey,
               side,
               type: 'limit',
-              size: baseSize,
+              size: order.size,
               price: String(limitPrice),
               fillSize: '0',
               avgPrice: '0',
@@ -1250,30 +1247,20 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           return
         }
 
-        // DEX connectors interpret market-swap size as the INPUT-token
-        // amount: a buy spends the quote token, a sell spends the base
-        // token. Convert if the form is denominated in the other leg.
         const price = pricesRef.current.latestPrice
-        let orderSize = String(size)
-        if (side === 'buy' && sizeCcy === 'base') {
-          if (!price) throw new Error('No live price to convert base amount')
-          orderSize = (Number(size) * price).toFixed(8)
-        } else if (side === 'sell' && sizeCcy === 'quote') {
-          if (!price) throw new Error('No live price to convert quote amount')
-          orderSize = (Number(size) / price).toFixed(8)
-        }
-
-        const result = await placeOrder({
+        const order = swapOrder({
           market,
           pair: pairKey,
           side,
           type: 'market',
-          size: orderSize,
+          amount: size,
+          amountIn: sizeCcy,
+          lastPrice: price,
           walletId: selectedWallet.id,
           slippageBps,
           ...(swapExecution ? { swap: swapExecution } : {}),
-          mode: 'live',
         })
+        const result = await placeOrder(order)
 
         if (result.success) {
           // Swaps fill atomically — journal the trade locally (there is no
@@ -1282,9 +1269,9 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           const baseFill =
             side === 'buy'
               ? fillPrice > 0
-                ? Number(orderSize) / fillPrice
+                ? Number(order.size) / fillPrice
                 : 0
-              : Number(orderSize)
+              : Number(order.size)
           upsertOrderEvent({
             orderId: result.orderId ?? crypto.randomUUID(),
             market,
@@ -1372,46 +1359,33 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       }
 
       // Standard Market/Limit order
-      let orderSize = String(size)
-      let tgtCcy: string | undefined =
-        sizeCcy === 'base' ? 'base_ccy' : 'quote_ccy'
-
-      if (orderType === 'limit') {
-        tgtCcy = undefined
-        if (sizeCcy === 'quote' && Number(limitPrice) > 0) {
-          orderSize = (Number(size) / Number(limitPrice)).toFixed(8)
-        }
-      }
-      // A perp size is a CONTRACT COUNT, which is what ccxt's unified
-      // interface takes for contract markets. There is no second leg to
-      // denominate it in, so `tgtCcy` — which is the spot venues' base/quote
-      // switch — must never ride along.
-      if (isPerp) {
-        orderSize = String(size)
-        tgtCcy = undefined
-      }
-
-      const result = await placeOrder({
+      const typed = {
         market,
         pair: pairKey,
         side,
         type: orderType,
-        size: orderSize,
-        credentialId: selectedCred.id,
-        ...(tgtCcy ? { tgtCcy } : {}),
-        ...(orderType === 'limit' ? { price: String(limitPrice) } : {}),
-        ...(extendedHours && extendedHoursEligible
-          ? { extendedHours: true }
-          : {}),
-        // Leverage is applied per order (the connector sets it on the symbol
-        // first, idempotently), which is why it rides ONLY when the user
-        // moved the selector and never on a reduce-only order: it is account
-        // state at the venue, and a close should not rewrite it. Matches the
-        // positions pane, which closes without leverage for the same reason.
-        ...(isPerp && leverage !== null && !reduceOnly ? { leverage } : {}),
-        ...(isPerp && contractSizeKnown ? { contractSize } : {}),
-        ...(isPerp && reduceOnly ? { reduceOnly: true } : {}),
-      })
+        limitPrice,
+        account: selectedCred,
+      }
+      const result = await placeOrder(
+        isPerp
+          ? perpOrder({
+              ...typed,
+              contracts: size,
+              reduceOnly,
+              // Leverage is applied per order (the connector sets it on the
+              // symbol first, idempotently), which is why it rides ONLY when
+              // the user moved the selector: it is account state at the venue.
+              ...(leverage !== null ? { leverage } : {}),
+              ...(contractSizeKnown ? { contractSize } : {}),
+            })
+          : exchangeOrder({
+              ...typed,
+              amount: size,
+              amountIn: sizeCcy,
+              extendedHours: extendedHours && extendedHoursEligible,
+            }),
+      )
 
       if (result.success) {
         showTradeToast({

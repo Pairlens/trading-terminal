@@ -18,14 +18,24 @@ export type {
   OrderbookUpdate,
   OrderbookCallback,
   OrderParams,
+  OrderRequest,
   OrderResult,
   OrderSide,
   OrderType,
+  OrderUnit,
   Instrument,
   InstrumentFilter,
   NormalizedOrderUpdate,
   NormalizedBalance,
 } from './types'
+export {
+  readOrder,
+  refusePaperOnLive,
+  type OrderOption,
+  type OrderRules,
+  type OrderShape,
+  type StatedOrder,
+} from './order-request'
 export { CandleBuffer } from './candle-buffer'
 export { aggregateCandles } from './candle-aggregator'
 export {

@@ -75,7 +75,7 @@ import { useActiveAiProvider } from '@/components/ai/use-ai-connect'
 import { openChatGptUsage } from '@/components/ai/use-chatgpt'
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom'
 import { useMarketData } from '@/lib/market-data-provider'
-import { venueOrderSize } from '@/lib/futures/contract-size'
+import { assistantOrder } from '@/lib/copilot/assistant-order'
 import { useMarketRefWithPreferred } from '@/lib/market-ref/use-market-ref'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import {
@@ -667,29 +667,15 @@ function AssistantConversationInner({
             ),
           }
         }
-        // The proposal is in the base asset; a perp venue counts contracts.
-        const sized = await venueOrderSize(req.market, req.pair, req.size)
-        if (!sized) {
+        const order = await assistantOrder(req, cred, md.availableMarkets)
+        if (!order) {
           return {
             success: false,
             error: i18n.t('copilot.contractSizeUnknown', { pair: req.pair }),
           }
         }
-        const params: Record<string, unknown> = {
-          market: req.market,
-          pair: req.pair,
-          side: req.side,
-          type: req.type,
-          ...sized,
-          mode,
-          credentialId: cred.id,
-          analyticsSource: 'copilot',
-        }
-        if (req.type === 'limit' && req.price != null) {
-          params.price = String(req.price)
-        }
         try {
-          const result = await md.placeOrder(params)
+          const result = await md.placeOrder(order)
           return {
             success: result.success,
             orderId: result.orderId,

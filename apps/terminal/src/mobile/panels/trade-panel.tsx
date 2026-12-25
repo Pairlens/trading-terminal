@@ -53,6 +53,7 @@ import { PredictionRules } from './prediction-rules'
 import type { PredictionIdentity } from '../lib/prediction-identity'
 import type { MobileOrderType } from '../lib/order-draft-store'
 import type { ReactNode, RefObject } from 'react'
+import type { TerminalOrder } from '@/lib/orders/terminal-order'
 import { track } from '@/lib/analytics-events'
 import { haptic } from '@/lib/haptics'
 import { splitPairAssets } from '@/lib/pairs'
@@ -80,6 +81,13 @@ import {
   useOptionalTickerData,
 } from '@/lib/chart-terminal-context'
 import { useMarketData } from '@/lib/market-data-provider'
+import {
+  baseSizeAt,
+  exchangeOrder,
+  outcomeOrder,
+  perpOrder,
+  swapOrder,
+} from '@/lib/orders/terminal-order'
 import { useActiveWallet } from '@/lib/active-wallet-context'
 import {
   CREDENTIAL_SCHEMAS,
@@ -195,11 +203,6 @@ function scaleAmount(available: string, pct: number): string {
   const n = parseFloat(available) * (pct / 100)
   if (!Number.isFinite(n) || n <= 0) return ''
   return n.toFixed(8).replace(/\.?0+$/, '')
-}
-
-/** Base size for a quote-denominated amount at a price. */
-function baseSizeAt(amount: number, price: number): string {
-  return (amount / price).toFixed(8).replace(/\.?0+$/, '')
 }
 
 function formatAvailable(value: string): string {
@@ -734,134 +737,80 @@ export default memo(function MobileTradePanel() {
     setSubmitting(true)
     try {
       const live = pricesRef.current
-      const params: Record<string, unknown> = {
-        market: focusedVenue,
-        pair: focusedPair,
-        side,
-      }
+      const where = { market: focusedVenue, pair: focusedPair, side }
+      const account = usesWallet ? selectedWallet : selectedCred
+      if (!account) return
 
+      let order: TerminalOrder
       if (isPrediction) {
         // Contracts at a probability price. Ordered before the wallet branch:
         // Polymarket satisfies both tests and its orders are not swaps.
-        const account = usesWallet ? selectedWallet : selectedCred
-        if (!account) return
-        params['credentialId'] = account.id
-        // Contracts, whole — the venue counts them, and the field's dollars
-        // were converted once, above, where the payout card read the same
-        // figure. Sent as displayed rather than reconverted against the live
-        // ref: the user just committed to a stated stake and payout, and a
-        // sample-fresh divisor would quietly send a different count than the
-        // card they were reading.
-        params['size'] = normalizeContracts(predictionContracts)
-        if (orderType === 'limit') {
-          // Belt and braces behind the disabled slider: an out-of-range field
-          // must never reach the venue as a clamped worst-case price.
-          if (predictionLimitPrice === null) return
-          params['type'] = 'limit'
-          params['price'] = String(predictionLimitPrice)
-        } else {
-          params['type'] = 'market'
-        }
+        //
+        // Belt and braces behind the disabled slider: an out-of-range field
+        // must never reach the venue as a clamped worst-case price.
+        if (orderType === 'limit' && predictionLimitPrice === null) return
+        order = outcomeOrder({
+          ...where,
+          account: { id: account.id, mode: isLiveOrder ? 'live' : 'paper' },
+          // Contracts, whole — the venue counts them, and the field's dollars
+          // were converted once, above, where the payout card read the same
+          // figure. Sent as displayed rather than reconverted against the live
+          // ref: the user just committed to a stated stake and payout, and a
+          // sample-fresh divisor would quietly send a different count than the
+          // card they were reading.
+          contracts: normalizeContracts(predictionContracts),
+          type: orderType === 'limit' ? 'limit' : 'market',
+          price: predictionLimitPrice,
+        })
       } else if (isDex) {
-        if (!selectedWallet) return
-        params['walletId'] = selectedWallet.id
-        params['mode'] = 'live'
-
-        if (orderType === 'limit') {
-          // Resting DEX orders are denominated in the base token at the limit
-          // price — the connector escrows the matching input leg.
-          params['type'] = 'limit'
-          params['price'] = limitPrice
-          params['size'] =
-            sizeCcy === 'quote'
-              ? baseSizeAt(sizeNumber, toNumber(limitPrice))
-              : amount
-        } else {
-          // A swap's size is the INPUT token: a buy spends the quote leg, a
-          // sell spends the base leg.
-          const price = live.last
-          if (
-            (side === 'buy' && sizeCcy === 'base') ||
-            (side === 'sell' && sizeCcy === 'quote')
-          ) {
-            if (!price) throw new Error(t('mobile.trade.noPrice'))
-          }
-          params['type'] = 'market'
-          params['slippageBps'] = slippageBps
-          if (marketInfo?.walletChain === 'solana') {
-            params['swap'] = swapExecutionOf(swapPresets.active)
-          }
-          params['size'] =
-            side === 'buy'
-              ? sizeCcy === 'base'
-                ? (sizeNumber * (price ?? 0)).toFixed(8)
-                : amount
-              : sizeCcy === 'quote'
-                ? baseSizeAt(sizeNumber, price ?? 1)
-                : amount
-        }
-      } else if (isPerp) {
-        // Contracts, not base units, and no tgtCcy: ccxt's unified interface
-        // takes a contract count for contract markets, and there is no second
-        // leg to denominate the size in. Leverage rides per order (the
-        // connector sets it on the symbol first, idempotently); reduce-only
-        // only when asked for, so an opening order never carries it.
-        if (!selectedCred) return
-        params['credentialId'] = selectedCred.id
-        params['size'] = amount
-        // Leverage only on a deliberate choice, and never on a close: it is
-        // account state at the venue, not an order field. The contract size is
-        // the risk guard's hint and is sent only when the venue published one
-        // — passed as 1 on an unknown it would overstate a 0.001 BTC contract
-        // a thousandfold.
-        if (leverage !== null && !reduceOnly) params['leverage'] = leverage
-        if (contractSizeKnown) params['contractSize'] = contractSize
-        if (reduceOnly) params['reduceOnly'] = true
-        if (orderType === 'limit') {
-          params['type'] = 'limit'
-          params['price'] = limitPrice
-        } else if (orderType === 'stop') {
-          params['type'] = 'market'
-          params['trigger'] = { triggerPrice: stopPrice, triggerType: 'sl' }
-        } else {
-          params['type'] = 'market'
-        }
+        order = swapOrder({
+          ...where,
+          walletId: account.id,
+          type: orderType === 'limit' ? 'limit' : 'market',
+          amount,
+          amountIn: sizeCcy,
+          limitPrice,
+          lastPrice: live.last,
+          slippageBps,
+          ...(marketInfo?.walletChain === 'solana'
+            ? { swap: swapExecutionOf(swapPresets.active) }
+            : {}),
+        })
       } else {
         if (!selectedCred) return
-        params['credentialId'] = selectedCred.id
-
-        if (orderType === 'limit') {
-          params['type'] = 'limit'
-          params['price'] = limitPrice
-          params['size'] =
-            sizeCcy === 'quote'
-              ? baseSizeAt(sizeNumber, toNumber(limitPrice))
-              : amount
-          if (extendedHours && extendedHoursEligible) {
-            params['extendedHours'] = true
-          }
-        } else if (orderType === 'stop') {
-          // A stop is a market order behind an exchange-native trigger. Venues
-          // take the size in base units for trigger orders, so a quote-
-          // denominated amount converts at the trigger price.
-          params['type'] = 'market'
-          params['trigger'] = { triggerPrice: stopPrice, triggerType: 'sl' }
-          params['size'] =
-            sizeCcy === 'quote'
-              ? baseSizeAt(sizeNumber, toNumber(stopPrice))
-              : amount
-        } else {
-          params['type'] = 'market'
-          params['size'] = amount
-          params['tgtCcy'] = sizeCcy === 'base' ? 'base_ccy' : 'quote_ccy'
+        const typed = {
+          ...where,
+          account: selectedCred,
+          type: orderType,
+          limitPrice,
+          stopPrice,
         }
+        order = isPerp
+          ? perpOrder({
+              ...typed,
+              contracts: amount,
+              reduceOnly,
+              // Leverage only on a deliberate choice: it is account state at
+              // the venue, not an order field. The contract size is the risk
+              // guard's hint and is sent only when the venue published one —
+              // passed as 1 on an unknown it would overstate a 0.001 BTC
+              // contract a thousandfold.
+              ...(leverage !== null ? { leverage } : {}),
+              ...(contractSizeKnown ? { contractSize } : {}),
+            })
+          : exchangeOrder({
+              ...typed,
+              amount,
+              amountIn: sizeCcy,
+              extendedHours: extendedHours && extendedHoursEligible,
+            })
       }
 
       // The ONE exit. `placeOrder` is the attended, guarded path: vault seal,
       // order locks, maxPositionSize, idempotency key, trade counting and the
       // trade_* analytics all live behind it. `placeUnattendedOrder` is for
       // orders nobody is watching and must never be reachable from a ticket.
-      const result = await placeOrder(params)
+      const result = await placeOrder(order)
 
       if (!result.success) {
         // The one place the phone is allowed a long haptic. A rejection lands
@@ -879,7 +828,7 @@ export default memo(function MobileTradePanel() {
         // echo it back, so the journal entry is written here.
         const fillPrice =
           orderType === 'limit' ? toNumber(limitPrice) : (live.last ?? 0)
-        const orderSize = String(params['size'] ?? '0')
+        const orderSize = order.size
         const baseFill =
           orderType === 'limit'
             ? Number(orderSize)
@@ -939,6 +888,7 @@ export default memo(function MobileTradePanel() {
     isDex,
     isPrediction,
     isPerp,
+    isLiveOrder,
     leverage,
     reduceOnly,
     contractSize,
