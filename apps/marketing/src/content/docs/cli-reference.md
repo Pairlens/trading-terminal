@@ -4,7 +4,7 @@ description: Candles, tickers, order books, signals, and orders from the command
 group: builders
 order: 3
 eyebrow: For builders
-updated: 15 DEC 2026
+updated: 25 DEC 2026
 readTime: 5 min read
 ---
 
@@ -119,7 +119,15 @@ bun apps/cli/src/index.ts order --market okx --pair BTC-USDT --side buy --size 0
 | `--price` | Limit price, when `--type limit` | none     |
 | `--mode`  | `paper` or `live`                | `paper`  |
 
-Live orders need credentials. Pass them with `--api-key`, `--api-secret`, and
+`--side`, `--type`, and `--mode` take exactly the words above. Anything else,
+`Paper` included, ends the command before it contacts the venue.
+
+A paper order goes to the venue's demo account, or to its order check where it
+has one. A venue with neither refuses it and sends nothing, so a paper order
+never becomes a real one. See [paper trading](/docs/paper-trading) for which
+venues have a demo account.
+
+Orders need credentials, in both modes. Pass them with `--api-key`, `--api-secret`, and
 `--passphrase`, or set `OKX_API_KEY`, `OKX_API_SECRET`, and `OKX_PASSPHRASE` in
 the environment. The order goes straight to the venue, exactly as it does from
 the terminal.

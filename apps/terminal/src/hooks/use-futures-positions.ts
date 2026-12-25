@@ -19,6 +19,7 @@
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
 
+import type { Query, QueryFunctionContext } from '@tanstack/react-query'
 import type { PluginInstance } from '@pairlens/plugin-system/types'
 import type { NormalizedPosition } from '@pairlens/market-engine/types'
 
@@ -36,8 +37,17 @@ export type FuturesAccount = {
   /** Credential id — the connector's slot key. */
   credentialId: string
   accountLabel: string
+  /** The venue has more than one account here, so its name does not say which. */
+  shared: boolean
   mode: 'paper' | 'live'
   plugin: PluginInstance
+}
+
+/** What to call an account: the venue, and which one when it has several. */
+export function futuresAccountName(account: FuturesAccount): string {
+  return account.shared
+    ? `${account.venueLabel}, ${account.accountLabel}`
+    : account.venueLabel
 }
 
 export type FuturesAccountPositions = {
@@ -45,6 +55,18 @@ export type FuturesAccountPositions = {
   positions: Array<NormalizedPosition>
   /** What the venue said went wrong, verbatim. */
   error: string | null
+  /** Reads in a row that got no answer. */
+  failedReads: number
+}
+
+/**
+ * When to ask an account again. One that did not answer is asked sooner: right
+ * after a start it is usually still signing in. Only a few times, though. A key
+ * without futures permission never answers, and an exchange can block an
+ * address that keeps sending requests it refuses.
+ */
+export function nextReadMs(failedReads: number): number {
+  return failedReads > 0 && failedReads < 5 ? 5_000 : 60_000
 }
 
 export function useFuturesAccounts(): Array<FuturesAccount> {
@@ -70,12 +92,14 @@ export function useFuturesAccounts(): Array<FuturesAccount> {
       // one it aliases), and a local version that accepted both listed a
       // Binance Futures account twice the moment a `binance-futures` key
       // existed alongside the spot one.
-      for (const cred of credentialsForMarket(credentials, market)) {
+      const own = credentialsForMarket(credentials, market)
+      for (const cred of own) {
         accounts.push({
           market,
           venueLabel,
           credentialId: cred.id,
           accountLabel: cred.label,
+          shared: own.length > 1,
           mode: cred.mode,
           plugin,
         })
@@ -104,7 +128,10 @@ export function useFuturesPositions(accounts: Array<FuturesAccount>) {
         account.credentialId,
         account.mode,
       ],
-      queryFn: async (): Promise<FuturesAccountPositions> => {
+      queryFn: async ({
+        client,
+        queryKey,
+      }: QueryFunctionContext): Promise<FuturesAccountPositions> => {
         try {
           const result = await account.plugin.execute({
             capability: 'trading:positions',
@@ -126,19 +153,25 @@ export function useFuturesPositions(accounts: Array<FuturesAccount>) {
               ? (result as Array<NormalizedPosition>)
               : [],
             error: null,
+            failedReads: 0,
           }
         } catch (err) {
           return {
             account,
             positions: [],
             error: err instanceof Error ? err.message : String(err),
+            failedReads:
+              1 +
+              (client.getQueryData<FuturesAccountPositions>(queryKey)
+                ?.failedReads ?? 0),
           }
         }
       },
       // Positions move when an order fills, not per tick. Refetched on focus
       // so a fill placed from the ticket shows up without a manual reload.
       staleTime: 30_000,
-      refetchInterval: 60_000,
+      refetchInterval: (query: Query<FuturesAccountPositions>) =>
+        nextReadMs(query.state.data?.failedReads ?? 0),
     })),
     combine: (results) => ({
       // Rows as they land: a venue still in flight contributes nothing rather

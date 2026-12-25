@@ -341,7 +341,9 @@
     "showSecret": "Show it",
     "hideSecret": "Hide it",
     "copied": "Copied",
-    "venueSilent": "No answer right now."
+    "venueSilent": "No answer right now.",
+    "accountUnread": "Couldn't read your {{venue}} account",
+    "accountUnreadBody": "Orders and balances there may be missing or out of date. Check the exchange itself before you trade."
   },
   "legal": {
     "terms": "Terms & Conditions",

@@ -82,6 +82,14 @@ export function clearBalances(): void {
   for (const l of listeners) l()
 }
 
+/** Whether anything is on record here, a balance of zero included. */
+export function hasBalancesFor(scope: string): boolean {
+  for (const record of balancesMap.values()) {
+    if (record.credentialId === scope) return true
+  }
+  return false
+}
+
 /** Drop one namespace exactly: this credential on this venue, nothing else. */
 export function clearBalancesForScope(scope: string): void {
   for (const [key, record] of balancesMap) {

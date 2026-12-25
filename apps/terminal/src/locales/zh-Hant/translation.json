@@ -341,7 +341,9 @@
     "showSecret": "顯示",
     "hideSecret": "隱藏",
     "copied": "已複製",
-    "venueSilent": "目前沒有回應。"
+    "venueSilent": "目前沒有回應。",
+    "accountUnread": "無法讀取你的 {{venue}} 帳戶",
+    "accountUnreadBody": "那裡的委託和餘額可能缺漏或已過時。交易前請直接到交易所核對。"
   },
   "legal": {
     "terms": "服務條款",

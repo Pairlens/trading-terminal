@@ -42,6 +42,7 @@ import {
 } from '@/stores/balances-store'
 import { useCredentialsStore } from '@/stores/credentials-store'
 import {
+  futuresAccountName,
   useFuturesAccounts,
   useFuturesPositions,
 } from '@/hooks/use-futures-positions'
@@ -151,7 +152,7 @@ function AccountSection({
     return (
       <PaneErrorBanner
         message={result.error}
-        venue={result.account.venueLabel}
+        venue={futuresAccountName(result.account)}
       />
     )
   }

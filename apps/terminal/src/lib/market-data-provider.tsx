@@ -44,6 +44,7 @@ import type {
 } from '@pairlens/plugin-system/types'
 import type { TradeEventProps, TradeFailReason } from '@/lib/analytics-events'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
+import { loadBalances, tellAccountUnread } from '@/lib/account-balances'
 import { getOrderEvents, upsertOrderEvent } from '@/stores/order-events-store'
 import {
   clearBalancesForCredential,
@@ -353,6 +354,15 @@ function readManifestTimeframes(value: unknown): Array<Timeframe> {
   if (!Array.isArray(value)) return DEFAULT_TIMEFRAMES
   const valid = value.filter(isTimeframe)
   return valid.length > 0 ? valid : DEFAULT_TIMEFRAMES
+}
+
+/** The venue as the user knows it, or its id for one no plugin serves. */
+function venueNameOf(plugins: Array<PluginInstance>, market: string): string {
+  for (const plugin of plugins) {
+    const info = getConnectorAdapterInfo(plugin)
+    if (info?.marketId === market) return info.displayName
+  }
+  return market
 }
 
 /** Exported for the manifest-walking test; not part of the provider's API. */
@@ -693,6 +703,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
     clearBalancesForScope(entry.balanceScope)
   }, [])
 
+  /** The Solana endpoint each connector was given, by plugin id. */
+  const solanaRpcRef = useRef(new Map<string, string>())
+
   // Listen for plugin lifecycle events
   useEffect(() => {
     refreshMarkets() // initial scan
@@ -717,6 +730,7 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
             walletProvisionedRef.current.delete(key)
           }
         }
+        solanaRpcRef.current.delete(pluginId)
       },
       onUninstalled: () => refreshMarkets(),
     }
@@ -933,12 +947,21 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 recordOrderEvent(order, venueMarket, cred.mode)
               }
             })
-            .catch((err) =>
+            .catch((err) => {
               console.warn(
                 `[market-data] Order history backfill failed for ${venueMarket}:`,
                 err,
-              ),
-            )
+              )
+              // Resting orders the user cannot see are worse than a notice.
+              // Not for the futures side of a spot key, which most people
+              // never opened: there the positions panel names the account.
+              if (venueMarket === cred.market) {
+                tellAccountUnread(
+                  venueMarket,
+                  venueNameOf(pluginManager.getActivePlugins(), venueMarket),
+                )
+              }
+            })
 
           // REST backfill — fetch account balances
           fetchBalancesForCredential(venueMarket, cred.id, balanceScope)
@@ -1016,34 +1039,15 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   const refreshWalletBalances = useCallback(
     (market: string, walletId: string, pair?: string) => {
       pluginManager.setContext({ market, country: getCountrySetting() })
-      pluginManager
-        .execute('trading:balances', {
-          walletId,
-          ...(pair ? { pair } : {}),
-        })
-        .then((result) => {
-          const records = result as Array<NormalizedBalance>
-          if (!Array.isArray(records)) return
-          const credentialKey = dexBalanceCredentialKey(walletId, market)
-          clearBalancesForCredential(credentialKey)
-          for (const b of records) {
-            upsertBalance({
-              currency: b.currency,
-              available: b.available,
-              frozen: b.frozen,
-              total: b.total,
-              market,
-              credentialId: credentialKey,
-              updatedAt: Date.now(),
-            })
-          }
-        })
-        .catch((err) =>
-          console.warn(
-            `[market-data] DEX balance fetch failed for ${market}:`,
-            err,
-          ),
-        )
+      void loadBalances({
+        read: () =>
+          pluginManager.execute('trading:balances', {
+            walletId,
+            ...(pair ? { pair } : {}),
+          }),
+        scope: dexBalanceCredentialKey(walletId, market),
+        market,
+      })
     },
     [pluginManager],
   )
@@ -1062,19 +1066,21 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
   // know its endpoint whether or not a wallet is connected, and re-resolving on
   // `pluginStateVersion` is what applies a key the user just enrolled without
   // a reload. The ref makes it idempotent — an unchanged URL re-initializes
-  // nothing.
-  const solanaRpcRef = useRef<string | null>(null)
+  // nothing. It is kept per plugin, because a connector that was switched off
+  // and on is a new instance that never heard the endpoint.
   useEffect(() => {
     if (!pluginsReady) return
     let cancelled = false
     void resolveSolanaRpcEndpoint(pluginManager).then((endpoint) => {
       if (cancelled || !endpoint) return
-      if (endpoint.url === solanaRpcRef.current) return
-      solanaRpcRef.current = endpoint.url
       for (const plugin of pluginManager.getActivePlugins()) {
         const chains = manifestWalletChains(plugin.manifest.metadata)
         if (!chains.includes('solana')) continue
         if (!plugin.initialize) continue
+        if (solanaRpcRef.current.get(plugin.manifest.id) === endpoint.url) {
+          continue
+        }
+        solanaRpcRef.current.set(plugin.manifest.id, endpoint.url)
         // Endpoint only. No wallet id, no key accessor — a connector's existing
         // slots keep the accessor they were provisioned with.
         plugin.initialize({ rpcUrl: endpoint.url }).catch((err) => {
@@ -1188,11 +1194,15 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
           )
       }
     }
+    // `pluginStateVersion` re-runs this when a connector is switched on again,
+    // the same as for the credentials above. Without it a wallet exchange came
+    // back with no wallet, until a reload.
   }, [
     wallets,
     walletsLoaded,
     pluginsReady,
     pluginManager,
+    pluginStateVersion,
     getPrivateKey,
     refreshWalletBalances,
   ])
@@ -1948,32 +1958,20 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
      * spot balances held under the same key.
      */
     (market: string, credentialId: string, scope?: string) => {
-      const balanceScope = scope ?? credentialId
       pluginManager.setContext({ market, country: getCountrySetting() })
-      pluginManager
-        .execute('trading:balances', { action: 'fetch', credentialId })
-        .then((result) => {
-          const records = result as Array<NormalizedBalance>
-          if (!Array.isArray(records)) return
-          clearBalancesForCredential(balanceScope)
-          for (const b of records) {
-            upsertBalance({
-              currency: b.currency,
-              available: b.available,
-              frozen: b.frozen,
-              total: b.total,
-              market,
-              credentialId: balanceScope,
-              updatedAt: Date.now(),
-            })
-          }
-        })
-        .catch((err) =>
-          console.warn(
-            `[market-data] Balance fetch failed for ${market}:`,
-            err,
-          ),
-        )
+      void loadBalances({
+        read: () =>
+          pluginManager.execute('trading:balances', {
+            action: 'fetch',
+            credentialId,
+          }),
+        scope: scope ?? credentialId,
+        market,
+        // A scope of its own means the futures side of a spot key.
+        ...((scope ?? credentialId) === credentialId && {
+          venue: venueNameOf(pluginManager.getActivePlugins(), market),
+        }),
+      })
     },
     [pluginManager],
   )

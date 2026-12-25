@@ -341,7 +341,9 @@
     "showSecret": "Tampilkan",
     "hideSecret": "Sembunyikan",
     "copied": "Tersalin",
-    "venueSilent": "Belum ada jawaban saat ini."
+    "venueSilent": "Belum ada jawaban saat ini.",
+    "accountUnread": "Akun {{venue}} Anda tidak bisa dibaca",
+    "accountUnreadBody": "Order dan saldo di sana mungkin tidak lengkap atau sudah usang. Periksa langsung di bursanya sebelum trading."
   },
   "legal": {
     "terms": "Syarat & Ketentuan",

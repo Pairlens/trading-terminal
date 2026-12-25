@@ -341,7 +341,9 @@
     "showSecret": "Pokaż",
     "hideSecret": "Ukryj",
     "copied": "Skopiowano",
-    "venueSilent": "Brak odpowiedzi w tej chwili."
+    "venueSilent": "Brak odpowiedzi w tej chwili.",
+    "accountUnread": "Nie udało się odczytać konta {{venue}}",
+    "accountUnreadBody": "Zlecenia i salda mogą być niepełne lub nieaktualne. Przed transakcją sprawdź je bezpośrednio na giełdzie."
   },
   "legal": {
     "terms": "Regulamin",

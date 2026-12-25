@@ -341,7 +341,9 @@
     "showSecret": "Mostra",
     "hideSecret": "Nascondi",
     "copied": "Copiato",
-    "venueSilent": "Al momento non risponde."
+    "venueSilent": "Al momento non risponde.",
+    "accountUnread": "Impossibile leggere il tuo conto {{venue}}",
+    "accountUnreadBody": "Ordini e saldi potrebbero mancare o non essere aggiornati. Controlla direttamente sull’exchange prima di operare."
   },
   "legal": {
     "terms": "Termini e Condizioni",

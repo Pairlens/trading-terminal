@@ -332,6 +332,19 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
   }
 
   /**
+   * The slot a read of the account goes through. Throws without one: an empty
+   * list is what "you hold nothing" looks like, and an account that is still
+   * signing in, or could not, has not said that.
+   */
+  function readSlot(params: PluginExecuteParams): CexSlot<TCredentials> {
+    const slot = getSlot(params)
+    if (slot) return slot
+    throw new Error(
+      `This account is not connected to ${manifest.name || spec.marketId} yet`,
+    )
+  }
+
+  /**
    * Refuse a venue the current build cannot reach. Mirrors geoCheck's placement
    * so both restrictions are decided in exactly one place per entry point.
    */
@@ -441,18 +454,14 @@ export function createCexConnectorPlugin<TCredentials extends CexCredentials>(
     }
 
     if (capability === 'trading:balances') {
-      const slot = getSlot(params)
-      if (!slot) return []
-      return spec.fetchBalances(slot)
+      return spec.fetchBalances(readSlot(params))
     }
 
     if (capability === 'trading:positions') {
       if (!spec.fetchPositions) {
         throw new Error(`${spec.id}: positions not implemented`)
       }
-      const slot = getSlot(params)
-      if (!slot) return []
-      return spec.fetchPositions(slot)
+      return spec.fetchPositions(readSlot(params))
     }
 
     throw new Error(

@@ -68,6 +68,8 @@ export class PluginManager {
   private context: PluginContext
   private accessProvider: AccessProvider | null = null
   private lifecycleListeners = new Set<PluginLifecycleListener>()
+  /** How to build each installed plugin again, by plugin id. */
+  private factories = new Map<string, PluginFactory>()
 
   constructor(initialContext?: Partial<PluginContext>) {
     this.resolver = new PluginResolver()
@@ -111,15 +113,24 @@ export class PluginManager {
     // Force status to 'installed' regardless of what the factory sets
     const installed: PluginInstance = { ...instance, status: 'installed' }
     this.resolver.registerPlugin(installed)
+    this.factories.set(manifest.id, factory)
   }
 
   async activatePlugin(
     pluginId: string,
     config: Record<string, unknown>,
   ): Promise<void> {
-    const plugin = this.resolver.getPlugin(pluginId)
+    let plugin = this.resolver.getPlugin(pluginId)
     if (plugin === undefined) {
       throw new Error(`Plugin '${pluginId}' is not installed.`)
+    }
+
+    // `destroy()` is final: a connector that ran it refuses every order from
+    // then on. So a plugin that was switched off, which is also how saving its
+    // settings works, comes back as a new instance and not as the spent one.
+    if (plugin.status === 'disabled') {
+      const factory = this.factories.get(pluginId)
+      if (factory !== undefined) plugin = factory(plugin.manifest)
     }
 
     // Run optional initializer
@@ -168,6 +179,7 @@ export class PluginManager {
     }
 
     this.resolver.unregisterPlugin(pluginId)
+    this.factories.delete(pluginId)
 
     // Notify lifecycle listeners
     for (const listener of this.lifecycleListeners) {

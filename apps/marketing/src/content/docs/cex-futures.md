@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 8
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 13 min read
 ---
 
@@ -243,6 +243,13 @@ mark, liquidation level, leverage, and unrealised profit or loss.
 
 Every number comes from the exchange's own record. The panel refreshes on a timer
 and when the window regains focus, which is the pace positions actually move at.
+
+With more than one account on an exchange, a paper and a live one for example,
+each row also says which account the position is in.
+
+If an exchange does not answer, the panel names it and shows the reason, and
+asks again a few seconds later. It only says you have no open positions when
+every exchange has said so.
 
 Each row has a **Close** button. It places a reduce-only market order for the
 full size, behind a confirmation, down the same guarded path as any other order.

@@ -341,7 +341,9 @@
     "showSecret": "Anzeigen",
     "hideSecret": "Verbergen",
     "copied": "Kopiert",
-    "venueSilent": "Antwortet gerade nicht."
+    "venueSilent": "Antwortet gerade nicht.",
+    "accountUnread": "Dein {{venue}}-Konto konnte nicht gelesen werden",
+    "accountUnreadBody": "Orders und Guthaben dort können fehlen oder veraltet sein. Prüfe sie direkt bei der Börse, bevor du handelst."
   },
   "legal": {
     "terms": "Nutzungsbedingungen",

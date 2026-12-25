@@ -341,7 +341,9 @@
     "showSecret": "显示",
     "hideSecret": "隐藏",
     "copied": "已复制",
-    "venueSilent": "目前没有响应。"
+    "venueSilent": "目前没有响应。",
+    "accountUnread": "无法读取你的 {{venue}} 账户",
+    "accountUnreadBody": "那里的订单和余额可能缺失或已过时。交易前请直接到交易所核对。"
   },
   "legal": {
     "terms": "服务条款",

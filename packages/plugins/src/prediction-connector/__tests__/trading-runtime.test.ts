@@ -274,23 +274,27 @@ describe('wallet slots', () => {
   })
 })
 
-describe('reads degrade to empty rather than throwing', () => {
-  it('returns no open orders when the venue errors', async () => {
+describe('reads of the account', () => {
+  it('say so when the open orders cannot be read', async () => {
     const exchange = fakeExchange({
       fetchOpenOrders: async () => {
         throw new Error('rate limited')
       },
     })
-    expect(await runtime(exchange).fetchOpenOrders(slot())).toEqual([])
+    expect(runtime(exchange).fetchOpenOrders(slot())).rejects.toThrow(
+      'rate limited',
+    )
   })
 
-  it('returns no balances when the venue errors', async () => {
+  it('say so when the balances cannot be read', async () => {
     const exchange = fakeExchange({
       fetchBalance: async () => {
         throw new Error('rate limited')
       },
     })
-    expect(await runtime(exchange).fetchBalances(slot())).toEqual([])
+    expect(runtime(exchange).fetchBalances(slot())).rejects.toThrow(
+      'rate limited',
+    )
   })
 
   it('normalizes balances and drops empty currencies', async () => {
