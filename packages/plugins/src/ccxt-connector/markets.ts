@@ -77,7 +77,14 @@ export type MarketsStorage = {
  *   pruned to the keys the order path actually reads, because the untrimmed
  *   payload is most of the multi-MB download.
  */
-const INFO_KEYS_KEPT = ['orderTypes', 'filters', 'status', 'permissions']
+const INFO_KEYS_KEPT = [
+  'orderTypes',
+  'filters',
+  'status',
+  'permissions',
+  // KuCoin rounds a market buy sized in money by this and throws without it.
+  'quoteIncrement',
+]
 
 export function trimMarket(
   market: Record<string, unknown>,
