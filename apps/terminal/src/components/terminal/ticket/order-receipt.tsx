@@ -136,9 +136,26 @@ export function OrderReceipt({
     else if (!tearing.current) next()
   }
 
+  // While it is still being printed, the paper stands still under a press.
+  // Otherwise a button has moved on by the time you let go of it, and the
+  // browser makes no click of a press that ends somewhere else.
+  const holdPrint = () => {
+    const printing = paper.current?.getAnimations() ?? []
+    if (printing.length === 0) return
+    printing.forEach((animation) => animation.pause())
+    const resume = () => {
+      window.removeEventListener('pointerup', resume)
+      window.removeEventListener('pointercancel', resume)
+      printing.forEach((animation) => animation.play())
+    }
+    window.addEventListener('pointerup', resume)
+    window.addEventListener('pointercancel', resume)
+  }
+
   // The paper also comes off by hand: pull it down and it tears as far as you
   // pull. Let go early and it swings back.
   const pullOff = (event: ReactPointerEvent<HTMLDivElement>) => {
+    holdPrint()
     if (event.button !== 0 || prefersReducedMotion() || tearing.current) return
     if ((event.target as HTMLElement).closest('button')) return
     const startX = event.clientX
