@@ -4,7 +4,7 @@ description: Rules that trade without you. Sizing, guards, paper mode, the live-
 group: traders
 order: 6
 eyebrow: For traders
-updated: 22 AUG 2026
+updated: 25 DEC 2026
 readTime: 7 min read
 ---
 
@@ -83,7 +83,8 @@ workbench and keeps going there, in the same conversation.
 Anything it creates arrives in paper mode and switched off, exactly as if you
 had walked the steps yourself, and it can never arm a bot. It can also rename
 bots, tune strategy params, and set guards on your behalf when you ask, and it
-asks you back when a choice is yours to make. See
+asks you back when a choice is yours to make. That stops the moment a bot is
+live, as [Going live](#going-live) explains. See
 [Build with AI](/docs/python-scripts#build-with-ai) for how the assistant
 works and which AI providers it uses.
 
@@ -144,7 +145,14 @@ Then you type **ARM LIVE** to confirm.
 If no API credential is stored for that venue, the dialog says so and sends you
 to Accounts rather than letting you arm something that cannot trade.
 
-Turning live trading back off stops the bot.
+From then on only you change that bot. The assistant can read it and tell you
+what it would do differently, but its size, its inputs, its guards and the code
+of its strategy are closed to it. The bot reads all four fresh on every candle,
+so an edit would be trading real money before you had looked at it. Ask for a
+separate copy of the strategy instead, and try the change on a paper bot first.
+
+Turning live trading back off stops the bot, and opens it to the assistant
+again.
 
 ## Watching a bot
 

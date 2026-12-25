@@ -4,7 +4,7 @@ description: 'Every way an AI agent can drive Pairlens: the in-app assistant, th
 group: builders
 order: 2
 eyebrow: For builders
-updated: 22 AUG 2026
+updated: 25 DEC 2026
 readTime: 6 min read
 ---
 
@@ -51,7 +51,8 @@ ticket.
 
 The rest of its write surface is fenced the same way, structurally rather than
 by prompt. A bot it creates is always paper mode and switched off, and no tool
-it has can enable, arm or retarget one; the ARM LIVE gate stays yours. Workflow
+it has can enable, arm or retarget one; the ARM LIVE gate stays yours. Once a bot
+is live, its size, inputs, guards and strategy code are refused to it. Workflow
 graphs and alert flows land in the open builder as pending changes, and it has
 no tool that commits. Simple price and percent-move alerts are the exception and
 arm on creation, because an alert nobody armed is not an alert.
