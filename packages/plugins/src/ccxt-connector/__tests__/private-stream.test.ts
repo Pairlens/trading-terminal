@@ -328,6 +328,25 @@ describe('CcxtPrivateStream', () => {
     stream.destroy()
   })
 
+  it('marks a balance that is the spot one read again', async () => {
+    reset()
+    FakeExchange.overrides = { watchBalance: false }
+    const seen: Array<Array<NormalizedBalance>> = []
+    const stream = makeStream({ pollIntervalMs: 5, oneAccount: () => true })
+    stream.connect(
+      CREDENTIALS,
+      '',
+      false,
+      () => {},
+      (balances) => seen.push(balances as Array<NormalizedBalance>),
+    )
+
+    await waitFor(() => seen.length > 0)
+    expect(seen[0]?.length).toBeGreaterThan(0)
+    expect(seen[0]?.every((row) => row.sameAsSpot)).toBe(true)
+    stream.destroy()
+  })
+
   it('REST-polls balances where ccxt has no watchBalance (Coinbase)', async () => {
     reset()
     FakeExchange.overrides = { watchBalance: false }

@@ -128,6 +128,7 @@ export const okxFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   exchangeId: 'okx',
   marketId: 'okx-futures',
   displayName: 'OKX Futures',
+  oneAccount: () => true,
   credentialKeys: [
     { key: 'apiKey', required: true },
     { key: 'apiSecret', required: true },

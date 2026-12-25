@@ -322,6 +322,11 @@ export type NormalizedBalance = {
   available: string
   frozen: string
   total: string
+  /**
+   * Set by a futures venue when this is the exchange's spot balance read
+   * again: one account serves both, so it is the same money and not more of it.
+   */
+  sameAsSpot?: boolean
 }
 
 /**

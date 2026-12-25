@@ -9,7 +9,7 @@
  * claim to know it. The counts come from the balances store rather than from
  * `usePortfolioValue`, which opens a ticker per held asset for two integers.
  */
-import { memo, useSyncExternalStore } from 'react'
+import { memo, useMemo, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@pairlens/ui'
@@ -20,7 +20,11 @@ import { PRESS } from '../primitives/press'
 import type { ReactNode } from 'react'
 import type { MobileOverlay } from '../mobile-focus-context'
 import { useRiskConfigStore } from '@/stores/risk-config-store'
-import { getBalances, subscribeBalances } from '@/stores/balances-store'
+import {
+  getBalances,
+  ownedBalances,
+  subscribeBalances,
+} from '@/stores/balances-store'
 
 const STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
@@ -69,11 +73,12 @@ function FigureCard({
 export const PnlCard = memo(function PnlCard() {
   const { t, i18n } = useTranslation()
   const pnl = useRiskConfigStore((s) => s.dailyPnl)
-  const balances = useSyncExternalStore(
+  const allBalances = useSyncExternalStore(
     subscribeBalances,
     getBalances,
     getBalances,
   )
+  const balances = useMemo(() => ownedBalances(allBalances), [allBalances])
   const venues = new Set(balances.map((b) => b.market)).size
   const figure = `${pnl > 0 ? '+' : ''}${pnl.toLocaleString(i18n.language, {
     minimumFractionDigits: 2,

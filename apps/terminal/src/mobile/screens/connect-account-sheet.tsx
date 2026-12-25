@@ -12,9 +12,9 @@
  * for a DEX: the two credentials are different objects, and a chain that took
  * the venue path would open an API-key wizard with no wallet form behind it.
  */
-import { memo, useCallback, useEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 
-import { useMobileActions } from '../mobile-focus-context'
+import { useMobileActions, useMobileFocus } from '../mobile-focus-context'
 import type { MobileOverlay } from '../mobile-focus-context'
 import type { MarketRef } from '@pairlens/shared/market-ref'
 import { ConnectDialogs } from '@/components/accounts/connect-dialogs'
@@ -31,6 +31,7 @@ export default memo(function ConnectAccountSheet({
 }: ConnectAccountSheetProps) {
   const flow = useConnectWizardState({ initialMarket: overlay.market })
   const { setFocusedVenue, setFocusedPair, selectTab } = useMobileActions()
+  const { focusedClass, focusedVenue, focusedPair } = useMobileFocus()
   const { openForMarket, openForChain, openTypePicker } = flow
 
   // Once, on mount: reopening after a close is what `onClose` is for.
@@ -78,16 +79,22 @@ export default memo(function ConnectAccountSheet({
     if (wasOpenRef.current) onClose()
   }, [anyOpen, onClose])
 
+  // "Start trading" goes back to the ticket that asked for the account. The
+  // market behind this sheet stays as it is when the account trades there.
+  const here = useMemo(
+    () => ({ cls: focusedClass, market: focusedVenue, id: focusedPair }),
+    [focusedClass, focusedVenue, focusedPair],
+  )
   const trade = useCallback(
     (ref: MarketRef | null) => {
-      if (ref) {
+      if (ref && ref.market !== here.market) {
         setFocusedVenue(ref.market)
         setFocusedPair(ref.id, ref.cls)
       }
       selectTab(ref ? 'trade' : 'discover')
     },
-    [selectTab, setFocusedPair, setFocusedVenue],
+    [here, selectTab, setFocusedPair, setFocusedVenue],
   )
 
-  return <ConnectDialogs flow={flow} onTrade={trade} />
+  return <ConnectDialogs flow={flow} onTrade={trade} here={here} />
 })

@@ -16,6 +16,8 @@ export type BalanceRecord = {
   market: string
   credentialId: string
   updatedAt: number
+  /** The spot balance read again, see `NormalizedBalance`. */
+  sameAsSpot?: boolean
 }
 
 type Listener = () => void
@@ -121,6 +123,28 @@ export function clearBalancesForCredential(credentialId: string): void {
 
 export function getBalances(): Array<BalanceRecord> {
   return snapshot
+}
+
+/**
+ * Every balance once, for adding up what someone owns.
+ *
+ * OKX and ByBit keep one account for spot and futures, and the terminal reads
+ * it from both sides because the futures ticket needs its own figure. Added
+ * together, an account holding 90,000 USDT read as 180,000. The futures side
+ * counts only when the spot side has nothing on record, which is what happens
+ * when its connector is switched off.
+ */
+export function ownedBalances(
+  records: ReadonlyArray<BalanceRecord>,
+): Array<BalanceRecord> {
+  return records.filter(
+    ({ sameAsSpot, credentialId, market }) =>
+      !sameAsSpot ||
+      !records.some(
+        (spot) =>
+          venueBalanceCredentialKey(spot.credentialId, market) === credentialId,
+      ),
+  )
 }
 
 export function getBalancesForCredential(

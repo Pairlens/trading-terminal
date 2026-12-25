@@ -218,6 +218,12 @@ order as a real one. Two rules came out of it: never pick a param name from
 and orders that carry a paper flag or a trigger go by REST, never over the
 trading socket.
 
+**And from the button.** `apps/terminal/scripts/e2e/orders.smoke.ts` runs in
+CI on the built app, in Chromium and WebKit: it connects a first OKX account,
+fills in the ticket, holds the button (slides it on a phone), on a wide screen
+and on a phone, and reads what arrives at a pretend OKX (`fake-okx.ts`). A
+change to the ticket or to the connect flow that breaks either fails there.
+
 ### CCXT bridge
 
 The 14 spot CEX connectors ride on **ccxt@4.5.97, pinned in `packages/plugins` only** (the 3 futures venues ride the same pinned ccxt through the sibling `ccxt-futures-connector/` factory; the 2 prediction venues ride a **separate runtime**, `prediction-connector/` — the spot bridge assumes symbols, base/quote and spot markets throughout, so do not try to host a `PredictionExchange` on it) and patched via bun's patch mechanism (`patches/ccxt@4.5.97.patch`). The patch has exactly three items: `./js/src/*.js` subpath exports (the key must carry `.js` — bun is lenient, Vite is strict), `fflate` added to ccxt's deps (isolated-linker resolution for browser WS gunzip), and an `onMessage` fix normalizing browser `ArrayBuffer` frames to `Uint8Array` (ccxt assumes Node Buffers; without it HTX is completely dead in a browser and Upbit/MEXC binary frames parse wrong). 4.5.97 normalizes only the plain-binary branch upstream, so the gzip (HTX) and decompressBinary (Upbit) branches still need the patch. Rules that keep it working:

@@ -144,7 +144,7 @@ export function VaultUnlockDialog({
 
   return (
     <Dialog open={open} onOpenChange={busy ? () => undefined : onOpenChange}>
-      <DialogContent className="block rounded-[24px] p-6 sm:max-w-[440px]">
+      <DialogContent className="block max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[24px] p-6 sm:max-w-[440px]">
         <div ref={popup}>
           <DialogTitle className="pr-8 text-[32px] leading-[0.95] font-bold tracking-[-0.055em]">
             {t('security.vault.unlockTitle')}

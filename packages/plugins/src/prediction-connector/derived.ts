@@ -87,6 +87,47 @@ export function outcomeChange24h(
 }
 
 /**
+ * What one side of a Kalshi market trades at, read off the market itself.
+ *
+ * ccxt prices a Polymarket outcome while parsing the event and leaves a Kalshi
+ * one bare: the figures stay on the venue's payload, stated once per market
+ * from the YES side, and only a ticker request per outcome would turn them into
+ * prices. Every Kalshi card showed a dash where the odds go, on events trading
+ * tens of millions of contracts, with the number one level up in `info`.
+ *
+ * Zero is Kalshi for "none" on all three fields (never traded, nobody bidding)
+ * and an ask of one dollar is an empty side of the book. The NO leg is the
+ * mirror of the YES one: buying it is taking the other side of a YES bid.
+ */
+export function marketQuote(
+  info: Record<string, unknown>,
+  sign: 1 | -1 | 0,
+): { price?: number; bid?: number; ask?: number } {
+  if (sign === 0) return {}
+  const yes = {
+    price: inside(num(info['last_price_dollars'])),
+    bid: inside(num(info['yes_bid_dollars'])),
+    ask: inside(num(info['yes_ask_dollars'])),
+  }
+  if (sign === 1) return yes
+  return {
+    price: mirrored(yes.price),
+    bid: mirrored(yes.ask),
+    ask: mirrored(yes.bid),
+  }
+}
+
+/** A probability somebody quoted: zero and one are how a venue says nobody. */
+function inside(value: number | undefined): number | undefined {
+  return value !== undefined && value > 0 && value < 1 ? value : undefined
+}
+
+/** 1 - 0.58 is 0.42000000000000004, and the finest tick is a tenth of a cent. */
+function mirrored(value: number | undefined): number | undefined {
+  return value === undefined ? undefined : Number((1 - value).toFixed(6))
+}
+
+/**
  * When the venue listed the market, in ms, or undefined when it says nothing.
  *
  * Three shapes, checked in order:

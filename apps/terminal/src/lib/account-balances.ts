@@ -49,6 +49,7 @@ export async function loadBalances({
         market,
         credentialId: scope,
         updatedAt: Date.now(),
+        sameAsSpot: b.sameAsSpot,
       })
     }
   } catch (err) {
