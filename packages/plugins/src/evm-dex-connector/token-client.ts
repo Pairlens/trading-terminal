@@ -62,6 +62,14 @@ function mainTokens(chain: EvmChainConfig): Array<EvmToken> {
   ]
 }
 
+/** ETH, BNB or POL itself. It is no token, so it has no contract to swap. */
+function isOwnCoin(chain: EvmChainConfig, symbol: string): boolean {
+  return symbol.toUpperCase() === chain.nativeSymbol
+}
+
+/** Where pools that hold the coin itself say it lives. Polygon's ends in 1010. */
+const OWN_COIN = /^0x0{36}(0000|1010)$/
+
 /**
  * A token that goes by the name of one of the main ones and is not it. Opening
  * one was enough to make "USDT" mean it for the rest of the session, and a coin
@@ -69,11 +77,11 @@ function mainTokens(chain: EvmChainConfig): Array<EvmToken> {
  */
 function isImpostor(network: string, token: EvmToken): boolean {
   const chain = EVM_CHAINS[network]
-  const real =
-    chain &&
-    mainTokens(chain).find(
-      ({ symbol }) => symbol.toUpperCase() === token.symbol.toUpperCase(),
-    )
+  if (!chain) return false
+  if (isOwnCoin(chain, token.symbol)) return !OWN_COIN.test(token.address)
+  const real = mainTokens(chain).find(
+    ({ symbol }) => symbol.toUpperCase() === token.symbol.toUpperCase(),
+  )
   return (
     real !== undefined &&
     real.address.toLowerCase() !== token.address.toLowerCase()
@@ -262,6 +270,9 @@ export async function resolveToken(
     pinToken(chain.market, main)
     return main
   }
+
+  // Swaps are made in the wrapped coin. Whatever else is called ETH is a fake.
+  if (isOwnCoin(chain, key)) return null
 
   const pinnedHit = pinned.get(chain.market)?.get(key)
   if (pinnedHit) return pinnedHit

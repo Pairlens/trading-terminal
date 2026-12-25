@@ -268,4 +268,27 @@ describe('resolveToken — shortcuts and fallbacks', () => {
       expect((await resolveToken(config, real))?.symbol).toBe(symbol)
     },
   )
+
+  // Pools can be paid in the coin itself, and then they name it like this.
+  it.each(
+    Object.values(EVM_CHAINS).map(
+      (config) => [config.nativeSymbol, config.market] as const,
+    ),
+  )(
+    'does not let a token called %s on %s become it',
+    async (symbol, market) => {
+      const config = EVM_CHAINS[market]
+      const fake = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
+      stubFetch({
+        data: {
+          id: `${config.geckoNetwork}_${fake.toLowerCase()}`,
+          attributes: { address: fake, symbol, name: symbol, decimals: 18 },
+        },
+      })
+
+      expect((await resolveToken(config, fake))?.address).toBe(fake)
+      expect(lookupToken(market, symbol)).toBeNull()
+      expect(await resolveToken(config, symbol)).toBeNull()
+    },
+  )
 })
