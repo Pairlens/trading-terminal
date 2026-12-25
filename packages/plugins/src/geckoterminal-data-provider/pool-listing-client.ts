@@ -11,7 +11,7 @@
  * populated in a browser without claiming to be the whole chain.
  */
 import { geckoFetch as fetch } from './rate-limiter'
-import { numberOrNull, splitPoolName } from './pool-stats-client'
+import { numberOrNull, splitPoolName } from './raw-pool'
 import type { RequestPriority } from './rate-limiter'
 import type {
   ChainPoolStats,

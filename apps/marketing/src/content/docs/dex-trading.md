@@ -5,7 +5,7 @@ group: traders
 parent: trading
 order: 5
 eyebrow: For traders
-updated: 24 DEC 2026
+updated: 25 DEC 2026
 readTime: 15 min read
 ---
 
@@ -176,6 +176,17 @@ for yourself.
 **Route** shows how the aggregator would split a swap across pools, so the
 slippage number on your ticket has a stated cause. It quotes a probe size you
 pick rather than reading your ticket, and nothing on that path signs anything.
+
+### Which pool the chart reads
+
+A token trades in many pools at once. The chart, the price and the pool panels
+read the one with the most real trade: the pool where both the day's volume and
+the money inside are high. Volume alone is easy to fake, so a day-old pool with
+painted volume and nothing in it is passed over.
+
+A pool also names its two tokens in an order of its own. ETH on Arbitrum trades
+mostly in a pool called USDC / WETH. Pairlens turns it around, so the price, the
+reserves and the buys and sells are always those of the token you opened.
 
 ## The same token on every chain
 

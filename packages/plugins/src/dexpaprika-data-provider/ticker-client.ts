@@ -1,7 +1,11 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { dayChangePct } from '@pairlens/market-engine/pool-leg'
+import { fetchOhlcv } from './ohlcv-client'
 import { resolvePool } from './pool-resolver'
+import type { PoolLeg } from '@pairlens/market-engine/pool-leg'
+import type { Candle } from '@pairlens/shared/types'
 import type { TickerSnapshot } from '@pairlens/market-engine/types'
 
 // DexPaprika ticker client.
@@ -28,8 +32,26 @@ type PoolDetail = {
   '24h'?: { last_price_usd_change?: number; volume_usd?: number }
 }
 
+/**
+ * The second coin of the pool. Its price follows from the two that are there;
+ * the day's change and range are the first coin's and are left out.
+ */
+function secondCoin(d: PoolDetail): PoolDetail {
+  const usd = Number(d.last_price_usd ?? 0)
+  const inQuote = Number(d.last_price ?? 0)
+  return {
+    last_price_usd: inQuote > 0 ? usd / inQuote : 0,
+    price_time: d.price_time,
+    '24h': { volume_usd: d['24h']?.volume_usd },
+  }
+}
+
 /** Map a DexPaprika pool-details response to a normalized ticker. */
-export function toTicker(d: PoolDetail): TickerSnapshot {
+export function toTicker(
+  pool: PoolDetail,
+  leg: PoolLeg = 'base',
+): TickerSnapshot {
+  const d = leg === 'quote' ? secondCoin(pool) : pool
   const last = Number(d.last_price_usd ?? d.last_price ?? 0)
   const stats = d.price_stats ?? {}
   const window = d['24h'] ?? {}
@@ -52,18 +74,50 @@ type Conn = {
   timer: ReturnType<typeof setInterval>
   callbacks: Set<(t: TickerSnapshot) => void>
   last: TickerSnapshot | null
+  dayBars: Array<Candle>
+  dayBarsAt: number
 }
 
 const connections = new Map<string, Conn>()
 
-async function poll(key: string, network: string, id: string): Promise<void> {
+type Polled = {
+  key: string
+  network: string
+  id: string
+  leg: PoolLeg
+  pair: string
+}
+
+/** How long the hourly bars behind a day's change stay good. */
+const DAY_BARS_MS = 5 * 60_000
+
+/** The day's change of a pool's second coin, off that coin's own bars. */
+async function dayChange(
+  conn: Conn,
+  { pair, network }: Polled,
+  last: number,
+): Promise<number> {
+  if (Date.now() - conn.dayBarsAt > DAY_BARS_MS) {
+    conn.dayBarsAt = Date.now()
+    conn.dayBars = await fetchOhlcv(pair, '1h', 24, network).catch(
+      () => conn.dayBars,
+    )
+  }
+  return dayChangePct(conn.dayBars, last) ?? 0
+}
+
+async function poll(polled: Polled): Promise<void> {
+  const { key, network, id, leg } = polled
   const conn = connections.get(key)
   if (!conn) return
   try {
     const res = await fetch(`${API_BASE}/networks/${network}/pools/${id}`)
     if (!res.ok) return
-    const ticker = toTicker((await res.json()) as PoolDetail)
+    const ticker = toTicker((await res.json()) as PoolDetail, leg)
     if (!(ticker.last > 0)) return
+    if (leg === 'quote') {
+      ticker.change24h = await dayChange(conn, polled, ticker.last)
+    }
     conn.last = ticker
     for (const cb of conn.callbacks) cb(ticker)
   } catch {
@@ -83,19 +137,25 @@ export async function subscribeTicker(
   const pool = await resolvePool(pair, network)
   if (!pool) return () => {}
 
-  const key = `${pool.network}:${pool.id}`
+  const key = `${pool.network}:${pool.id}:${pool.leg}`
+  const polled = {
+    key,
+    network: pool.network,
+    id: pool.id,
+    leg: pool.leg,
+    pair,
+  }
   let conn = connections.get(key)
   if (!conn) {
     conn = {
-      timer: setInterval(
-        () => poll(key, pool.network, pool.id),
-        POLL_INTERVAL_MS,
-      ),
+      timer: setInterval(() => poll(polled), POLL_INTERVAL_MS),
       callbacks: new Set(),
       last: null,
+      dayBars: [],
+      dayBarsAt: 0,
     }
     connections.set(key, conn)
-    void poll(key, pool.network, pool.id) // prime immediately
+    void poll(polled) // prime immediately
   }
 
   conn.callbacks.add(callback)

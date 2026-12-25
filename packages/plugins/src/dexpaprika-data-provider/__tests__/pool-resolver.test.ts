@@ -24,6 +24,19 @@ function stubFetchRoutes(routes: Array<{ match: string; json: unknown }>): {
   return { calls }
 }
 
+/** A pool's own page: which of its coins comes first. */
+function page(id: string, base: string, quote: string) {
+  return {
+    match: `/pools/${id}`,
+    json: {
+      id,
+      base_token_id: base,
+      quote_token_id: quote,
+      tokens: [base, quote].map((token) => ({ id: token, symbol: token })),
+    },
+  }
+}
+
 const realFetch = globalThis.fetch
 beforeEach(() => {
   clearPoolCache()
@@ -49,6 +62,7 @@ describe('networkForMarket', () => {
 describe('resolvePool — majors fast path (symbol scan)', () => {
   it('matches the deepest pool by token symbols', async () => {
     const { calls } = stubFetchRoutes([
+      page('pool-sol-usdc', 'SOL', 'USDC'),
       {
         match: '/networks/solana/pools/search?',
         json: {
@@ -67,7 +81,8 @@ describe('resolvePool — majors fast path (symbol scan)', () => {
 
     const pool = await resolvePool('SOL-USDC', 'solana')
     expect(pool?.id).toBe('pool-sol-usdc')
-    expect(calls).toHaveLength(1)
+    expect(pool?.leg).toBe('base')
+    expect(calls).toHaveLength(2)
     // An unknown parameter is a 400 on this API and a missing symbol matches
     // nothing, so the exact spelling is the contract.
     expect(Object.fromEntries(new URL(calls[0].url).searchParams)).toEqual({
@@ -84,6 +99,7 @@ describe('resolvePool — address-based long-tail path', () => {
   it('resolves directly by token address when the base IS an address', async () => {
     const address = '0x532f27101965dd16442E59d40670FaF5eBB142E4'
     const { calls } = stubFetchRoutes([
+      page('pool-brett-usdc', address, '0xusdc'),
       {
         match: `token_address=${address}`,
         json: {
@@ -111,9 +127,7 @@ describe('resolvePool — address-based long-tail path', () => {
     // Prefers the pool quoted in the requested currency over the deepest one
     expect(pool?.id).toBe('pool-brett-usdc')
     // Address bases skip the top-pools symbol scan entirely
-    expect(calls.every((c) => c.url.includes(`token_address=${address}`))).toBe(
-      true,
-    )
+    expect(calls.some((c) => c.url.includes('liquidity_usd_min'))).toBe(false)
   })
 
   it('uses the shared token directory pin instead of the symbol scan', async () => {
@@ -125,6 +139,7 @@ describe('resolvePool — address-based long-tail path', () => {
     })
 
     const { calls } = stubFetchRoutes([
+      page('pool-pinned', '0xusdc', '0xccc1'),
       {
         match: 'token_address=0xccc1',
         json: {
@@ -142,13 +157,16 @@ describe('resolvePool — address-based long-tail path', () => {
 
     const pool = await resolvePool('BRETT-USDC', 'base')
     expect(pool?.id).toBe('pool-pinned')
-    expect(calls).toHaveLength(1)
+    // Listed first or not, its own page says it is the second coin.
+    expect(pool?.leg).toBe('quote')
+    expect(calls).toHaveLength(2)
     expect(calls[0].url).toContain('/networks/base/pools/search?')
     expect(calls[0].url).toContain('token_address=0xccc1')
   })
 
   it('falls back to network-filtered search for unpinned symbols', async () => {
     const { calls } = stubFetchRoutes([
+      page('pool-toshi', '0xtoshi', '0xweth'),
       {
         match: 'liquidity_usd_min',
         json: { results: [] }, // symbol scan misses
@@ -179,7 +197,7 @@ describe('resolvePool — address-based long-tail path', () => {
 
     const pool = await resolvePool('TOSHI-USDC', 'base')
     expect(pool?.id).toBe('pool-toshi')
-    expect(calls).toHaveLength(3)
+    expect(calls).toHaveLength(4)
   })
 })
 
