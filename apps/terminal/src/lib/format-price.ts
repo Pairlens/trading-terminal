@@ -226,6 +226,29 @@ export function formatOrderAmount(v: number, locale?: string): string {
   )
 }
 
+/** Coins that other coins are priced in, where a cent is worth real money. */
+const COIN_QUOTES = new Set(
+  'BTC XBT WBTC CBBTC ETH WETH STETH SOL WSOL BNB WBNB'.split(' '),
+)
+
+/**
+ * What one order comes to, rounded the way its currency is written: 499.94
+ * USDT, never 499.938826. A total in a coin keeps six decimals, because "1.23
+ * BTC" for 1.2345 is a rounding error of hundreds of dollars, and so does one
+ * below a single unit. The caller writes the currency.
+ */
+export function formatOrderTotal(
+  value: number,
+  quote: string,
+  locale?: string,
+): string {
+  const fine = Math.abs(value) < 1 || COIN_QUOTES.has(quote.toUpperCase())
+  return value.toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: fine ? 6 : 2,
+  })
+}
+
 /**
  * Format an asset amount with compact K/M notation (no currency symbol).
  */
