@@ -4561,6 +4561,7 @@
       "switchOutcome": "切換結果",
       "workflowUnsupported": "該市場不支援工作流",
       "workflowNoEntry": "這個計畫只平倉，從未開倉。請在出場步驟前加入市價單。",
+      "workflowNeedsLimit": "{{venue}} 的停損和停利必須帶限價，而這個計畫的出場是市價單。它們會被拒絕，所以無法在這裡執行。",
       "orderBlocked": "訂單被風險限額攔截",
       "orderRejected": "訂單被拒絕",
       "orderFailed": "下單失敗",

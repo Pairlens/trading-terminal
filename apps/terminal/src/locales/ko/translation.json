@@ -4561,6 +4561,7 @@
       "switchOutcome": "결과 전환",
       "workflowUnsupported": "이 마켓에서는 워크플로를 지원하지 않습니다",
       "workflowNoEntry": "이 플랜은 거래를 청산하기만 하고 진입하지 않습니다. 청산 단계 앞에 시장가 주문을 추가하세요.",
+      "workflowNeedsLimit": "{{venue}}에서는 손절과 익절에 지정가가 필요한데, 이 플랜의 청산은 시장가입니다. 주문이 거부되므로 여기서는 실행할 수 없습니다.",
       "orderBlocked": "리스크 한도로 주문이 차단되었습니다",
       "orderRejected": "주문이 거부되었습니다",
       "orderFailed": "주문 실패",

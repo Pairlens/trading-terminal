@@ -4561,6 +4561,7 @@
       "switchOutcome": "Sonucu değiştir",
       "workflowUnsupported": "Bu piyasada iş akışı desteklenmiyor",
       "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin.",
+      "workflowNeedsLimit": "{{venue}}, zarar durdur ve kâr al için limit fiyat ister; bu planın çıkışları ise piyasa fiyatından. Reddedilecekleri için plan burada çalışamaz.",
       "orderBlocked": "Emir risk limiti tarafından engellendi",
       "orderRejected": "Emir reddedildi",
       "orderFailed": "Emir başarısız",

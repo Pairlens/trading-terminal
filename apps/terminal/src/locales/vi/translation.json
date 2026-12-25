@@ -4561,6 +4561,7 @@
       "switchOutcome": "Đổi kết quả",
       "workflowUnsupported": "Sàn này không hỗ trợ workflow",
       "workflowNoEntry": "Kế hoạch này đóng giao dịch nhưng không hề mở. Hãy thêm Lệnh thị trường trước các lệnh thoát.",
+      "workflowNeedsLimit": "{{venue}} yêu cầu giá giới hạn cho lệnh cắt lỗ và chốt lời, còn các lệnh thoát của kế hoạch này theo giá thị trường. Chúng sẽ bị từ chối nên không thể chạy kế hoạch này ở đây.",
       "orderBlocked": "Lệnh bị chặn bởi giới hạn rủi ro",
       "orderRejected": "Lệnh bị từ chối",
       "orderFailed": "Lệnh thất bại",

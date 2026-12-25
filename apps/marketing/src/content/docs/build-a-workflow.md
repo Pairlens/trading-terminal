@@ -73,11 +73,11 @@ typed the amount in dollars, it becomes coins at the limit price.
 
 **Take Profit.** Goes to the exchange right after the market order before it.
 Trigger on a percentage gain or an absolute price level, close all or part of
-what that order sent with the **Close %** slider, and execute as market or limit.
-On a short, the gain is below the entry.
+what that order sent with the **Close %** slider, and sell at market when it
+fires. On a short, the gain is below the entry.
 
 **Stop Loss.** The mirror image: trigger on a percentage loss or a price level,
-close all or part, market or limit.
+close all or part, at market.
 
 Both need a market order before them. A limit order is not enough, because it
 may not have filled when the exits go out. A plan without one can't be saved,
@@ -89,6 +89,10 @@ closed. On a venue with no trigger-order support, a take-profit rests as a plain
 limit order at the target, which is what an on-chain venue like Jupiter or
 KyberSwap offers, and a stop-loss is refused rather than faked. A resting limit
 below the market would fill instantly, which is the opposite of a stop.
+
+Binance, Gate, Coinbase and HTX take a stop loss or a take profit only with a
+limit price, which these two steps don't set. They would refuse the exits after
+the entry had filled, so the ticket won't start a workflow that has them there.
 
 Workflows run from a wallet as well as from an exchange account. On a DEX venue
 that rests orders, the ticket's Workflow tab is there, the market leg is a swap

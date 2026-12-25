@@ -4561,6 +4561,7 @@
       "switchOutcome": "Trocar de resultado",
       "workflowUnsupported": "Workflow não suportado neste mercado",
       "workflowNoEntry": "Este plano fecha uma operação, mas nunca abre uma. Adicione uma ordem a mercado antes das saídas.",
+      "workflowNeedsLimit": "{{venue}} exige um preço limite no stop loss e no take profit, e as saídas deste plano são a mercado. Elas seriam recusadas, então o plano não pode rodar aqui.",
       "orderBlocked": "Ordem bloqueada pelo limite de risco",
       "orderRejected": "Ordem rejeitada",
       "orderFailed": "A ordem falhou",

@@ -384,6 +384,7 @@ export function getConnectorAdapterInfo(
   const walletChain = manifestWalletChains(meta)[0] as WalletChain | undefined
   const dexLimitOrders = meta?.['dexLimitOrders'] === true
   const triggerOrders = meta?.['triggerOrders'] === true
+  const triggerNeedsLimitPrice = meta?.['triggerNeedsLimitPrice'] === true
   // Prediction venues: Kalshi refuses a priceless order outright, so the
   // ticket has to know before the submit rather than after the rejection.
   const rawMarketOrders = meta?.['marketOrders']
@@ -434,6 +435,7 @@ export function getConnectorAdapterInfo(
     walletChain,
     dexLimitOrders,
     triggerOrders,
+    triggerNeedsLimitPrice,
     limitOnly,
     ...(marketOrders ? { marketOrders } : {}),
     ...(maxLeverage !== undefined ? { maxLeverage } : {}),

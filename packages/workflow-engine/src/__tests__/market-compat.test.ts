@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { beforeEach, describe, expect, it } from 'bun:test'
 
-import { checkWorkflowMarketCompat } from '../market-compat'
+import {
+  checkWorkflowMarketCompat,
+  findExitsWithoutLimitPrice,
+} from '../market-compat'
 import { clearRegistry, registerStepTypes } from '../step-registry'
 import { getCoreStepTypes } from '../core-steps'
 import type { WorkflowDSL, WorkflowStepDSL } from '../types'
@@ -111,5 +114,33 @@ describe('checkWorkflowMarketCompat', () => {
     expect(checkWorkflowMarketCompat(wf, { marketId: 'binance' })).toHaveLength(
       1,
     )
+  })
+})
+
+describe('findExitsWithoutLimitPrice', () => {
+  const exits = makeWorkflow([
+    step('n1', 'trigger'),
+    { ...step('n2', 'market-order'), data: { side: 'inherit' } },
+    { ...step('n3', 'stop-loss'), data: { orderType: 'market' } },
+    { ...step('n4', 'take-profit'), data: { orderType: 'limit' } },
+    { ...step('n5', 'take-profit'), data: { orderType: 'market' } },
+  ])
+
+  it('names the exits at market where the venue wants a price on them', () => {
+    const found = findExitsWithoutLimitPrice(exits, {
+      marketId: 'binance',
+      triggerOrders: true,
+      triggerNeedsLimitPrice: true,
+    })
+    expect(found.map((s) => s.id)).toEqual(['n3', 'n5'])
+  })
+
+  it('has nothing to say anywhere else', () => {
+    expect(
+      findExitsWithoutLimitPrice(exits, {
+        marketId: 'okx',
+        triggerOrders: true,
+      }),
+    ).toEqual([])
   })
 })
