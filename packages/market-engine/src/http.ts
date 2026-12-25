@@ -20,6 +20,11 @@
  * sandbox worker has no Tauri IPC at all, so sandboxed third-party plugins
  * cannot reach this path and remain bound by the document CSP.
  *
+ * Requests through Rust carry no `Origin`. The plugin would add the app's own
+ * (`tauri://localhost`), and Kalshi answers that with a 403 on every host. An
+ * empty value is how the plugin is told to send none, and it only listens with
+ * its `unsafe-headers` feature on (the desktop app's Cargo.toml).
+ *
  * Connector REST modules consume it as a drop-in, keeping call sites unchanged:
  *   import { restFetch as fetch } from '@pairlens/market-engine/http'
  */
@@ -63,5 +68,9 @@ export const restFetch: FetchLike = async (input, init) => {
   tauriFetch ??= loadTauriFetch()
   const viaRust = await tauriFetch
   if (!viaRust) return globalThis.fetch(input, init)
-  return viaRust(input, init)
+  const headers = new Headers(
+    init?.headers ?? (input instanceof Request ? input.headers : undefined),
+  )
+  if (!headers.has('Origin')) headers.set('Origin', '')
+  return viaRust(input, { ...init, headers })
 }
