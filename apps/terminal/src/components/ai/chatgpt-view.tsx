@@ -4,9 +4,10 @@
  * The ChatGPT screen of the connect dialog: signing in, and what there is to
  * see and change once signed in.
  *
- * Three things on it are OpenAI's terms for using someone's plan, not
- * decoration: the one-time notice that the plan is what answers, the line that
- * says so afterwards, and "Manage usage" beside it.
+ * Two things on it are OpenAI's terms for using someone's plan, not
+ * decoration: the line that says the plan is what answers, and "Manage usage"
+ * beside it. The third, the notice after signing in, is on the screen every
+ * connected AI ends with (`ai-connected.tsx`).
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,9 +26,7 @@ import { Aside, Go, Problem } from './connect-parts'
 import { CourierWaiting } from './courier-track'
 import { useConfiguredModel } from './use-ai-connect'
 import {
-  markPlanNoticeSeen,
   openChatGptUsage,
-  planNoticeSeen,
   useChatGptAccount,
   useChatGptModels,
   useEndChatGptSession,
@@ -41,10 +40,7 @@ import type { WaitingHandle } from './courier-track'
 import type { ChatGptSignInReason } from '@/lib/ai/chatgpt-oauth'
 import { pluginIconSrc } from '@/components/plugins/plugin-brand'
 import { PluginMark } from '@/components/plugins/plugin-mark'
-import {
-  cancelChatGptSignIn,
-  useChatGptSignInState,
-} from '@/lib/ai/chatgpt-sign-in'
+import { useChatGptSignInState } from '@/lib/ai/chatgpt-sign-in'
 import { readRegistration } from '@/lib/ai/chatgpt-session'
 import { openExternalUrl } from '@/lib/platform'
 
@@ -77,14 +73,12 @@ export function ChatGptView({
   manifest,
   connected,
   onUseKey,
-  onDone,
   onDisconnect,
   waitingRef,
 }: {
   manifest: PluginManifest
   connected: boolean
   onUseKey: () => void
-  onDone: () => void
   onDisconnect: (manifest: PluginManifest) => Promise<void>
   /** The strip it waits on, for whoever hears that the sign-in finished. */
   waitingRef?: Ref<WaitingHandle>
@@ -94,10 +88,14 @@ export function ChatGptView({
   const start = useStartChatGptSignIn()
   const account = useChatGptAccount()
   const endSession = useEndChatGptSession()
-  const [notice, setNotice] = useState(() => !planNoticeSeen())
   const [signingOut, setSigningOut] = useState(false)
 
-  if (signIn.phase === 'waiting' || signIn.phase === 'finishing') {
+  // Signed in, it stays: the strip plays the end of it.
+  if (
+    signIn.phase === 'waiting' ||
+    signIn.phase === 'finishing' ||
+    signIn.phase === 'connected'
+  ) {
     const url = signIn.phase === 'waiting' ? signIn.url : null
     return (
       <div
@@ -187,39 +185,6 @@ export function ChatGptView({
         <p className="text-[12.5px] leading-[1.35] font-medium">
           {t('aiConnect.chatgpt.storage')}
         </p>
-      </div>
-    )
-  }
-
-  if (notice) {
-    return (
-      <div
-        className="flex flex-col gap-4"
-        data-testid="ai-connect-chatgpt-notice"
-      >
-        <div>
-          <p className="text-[15px] font-semibold">
-            {t('aiConnect.chatgpt.noticeTitle')}
-          </p>
-          <p className="mt-1 text-sm leading-[1.4] font-medium">
-            {t('aiConnect.chatgpt.noticeBody')}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <Go
-            onClick={() => {
-              markPlanNoticeSeen()
-              setNotice(false)
-              cancelChatGptSignIn()
-              onDone()
-            }}
-          >
-            {t('aiConnect.chatgpt.noticeDone')}
-          </Go>
-          <Aside onClick={openChatGptUsage}>
-            {t('aiConnect.chatgpt.manageUsage')}
-          </Aside>
-        </div>
       </div>
     )
   }

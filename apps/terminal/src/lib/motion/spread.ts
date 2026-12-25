@@ -23,6 +23,9 @@ export function middleWithin(element: Element, box: Element): Point {
 /** Uncover `element` in a circle from a point in it, a lighter tint first. */
 export function spreadFrom(element: HTMLElement, { x, y }: Point): void {
   if (prefersReducedMotion()) return
+  // Asked twice (as React does in development), it starts over: the colour it
+  // ends on is read below, and halfway through it is still the tint.
+  for (const before of element.getAnimations()) before.cancel()
   const reach =
     Math.hypot(
       Math.max(x, element.offsetWidth - x),

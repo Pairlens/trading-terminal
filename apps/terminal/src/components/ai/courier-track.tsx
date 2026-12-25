@@ -16,6 +16,7 @@ import { cn } from '@pairlens/ui/lib/utils'
 import type { Ref } from 'react'
 import type { Courier } from '@/lib/motion/courier'
 import { courier } from '@/lib/motion/courier'
+import { whenSeen } from '@/lib/motion/when-seen'
 import './ai-connect.css'
 
 export function CourierTrack({
@@ -41,9 +42,18 @@ export function CourierTrack({
 }
 
 export type WaitingHandle = {
-  /** Plays the provider jumping into the assistant. */
+  /**
+   * Plays the provider jumping into the assistant, once somebody is there to
+   * see it. Resolves when it has, and at once when the strip goes away.
+   */
   accept: () => Promise<void>
+  /** The assistant on the strip, which is where the provider ends up. */
+  home: () => Element | null
 }
+
+/** The assistant on a track. */
+export const assistantOn = (track: Element | null): Element | null =>
+  track?.querySelector('[data-part="assistant"]') ?? null
 
 export function CourierWaiting({
   ref,
@@ -56,12 +66,23 @@ export function CourierWaiting({
 }) {
   const track = useRef<HTMLSpanElement>(null)
   const run = useRef<Courier | null>(null)
+  const gone = useRef<(() => void) | null>(null)
   useEffect(() => {
     if (track.current) run.current = courier(track.current)
-    return () => run.current?.stop()
+    return () => {
+      run.current?.stop()
+      gone.current?.()
+    }
   }, [])
   useImperativeHandle(ref, () => ({
-    accept: () => run.current?.accept() ?? Promise.resolve(),
+    accept: () =>
+      new Promise((resolve) => {
+        gone.current = resolve
+        void whenSeen()
+          .then(() => run.current?.accept())
+          .then(resolve)
+      }),
+    home: () => assistantOn(track.current),
   }))
   return (
     <div className={cn('courier-strip', className)}>

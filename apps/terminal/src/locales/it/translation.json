@@ -7955,7 +7955,12 @@
       "title": "Il tuo piano {{plan}} è ancora attivo",
       "body": "L’assistente ora funziona con l’IA che colleghi qui sopra, e Pairlens non ne gestisce più una per te. Puoi annullare questo piano nel portale di fatturazione."
     },
-    "free": "Gratuito"
+    "free": "Gratuito",
+    "done": {
+      "title": "{{provider}} è collegato.",
+      "body": "Da ora risponde nell’assistente, nella ricerca e in tutte le altre funzioni di IA.",
+      "search": "Da ora l’assistente e la ricerca possono cercare sul web."
+    }
   },
   "messages": {
     "region": "Messaggi",

@@ -19,7 +19,7 @@ import type { PluginManifest } from '@pairlens/plugin-system'
 
 import type { ChatGptSignInOptions } from '@/lib/ai/chatgpt-sign-in'
 import type { ChatGptSession } from '@/lib/ai/chatgpt-session'
-import { ABOUT, toast } from '@/lib/messages'
+import { toast } from '@/lib/messages'
 import { ChatGptSignInError, revokeSession } from '@/lib/ai/chatgpt-oauth'
 import {
   SESSION_FIELD,
@@ -42,17 +42,6 @@ import {
   getPluginSecrets,
   usePluginSecretsVersion,
 } from '@/lib/plugins/plugin-secrets'
-
-/** Set once the user has been told that their plan is what answers. */
-const PLAN_NOTICE_KEY = 'pairlens:chatgpt.plan-notice'
-
-export function planNoticeSeen(): boolean {
-  return localStorage.getItem(PLAN_NOTICE_KEY) === '1'
-}
-
-export function markPlanNoticeSeen(): void {
-  localStorage.setItem(PLAN_NOTICE_KEY, '1')
-}
 
 export function openChatGptUsage(): void {
   void openExternalUrl(CHATGPT_USAGE_URL)
@@ -96,9 +85,11 @@ export function useChatGptModels(subject: string | null) {
   })
 }
 
-/** Start a sign-in. Safe to call from a component that is about to go away. */
+/**
+ * Start a sign-in. Safe to call from a component that is about to go away.
+ * The connect dialog shows how it went, and opens for that if it was closed.
+ */
 export function useStartChatGptSignIn() {
-  const { t } = useTranslation()
   const { pluginManager, notifyPluginStateChange } = usePairlens()
   const queryClient = useQueryClient()
   const manifest = useChatGptManifest()
@@ -146,10 +137,6 @@ export function useStartChatGptSignIn() {
           void queryClient.invalidateQueries({
             queryKey: queryKeys.pluginStates(),
           })
-          toast.success(
-            t('aiProviders.connectedToast', { provider: manifest.name }),
-            ABOUT.assistant,
-          )
         },
       )
       if (failure) {
@@ -159,7 +146,7 @@ export function useStartChatGptSignIn() {
         })
       }
     },
-    [manifest, pluginManager, notifyPluginStateChange, queryClient, t],
+    [manifest, pluginManager, notifyPluginStateChange, queryClient],
   )
 }
 
