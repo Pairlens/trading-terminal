@@ -45,6 +45,16 @@ export type WorkflowTemplate = StarterTemplate & {
   edges: Array<TemplateEdge>
 }
 
+/**
+ * The order that opens the trade. The ticket only brings a side and an amount
+ * and places nothing by itself, so a plan with exits starts with this.
+ */
+const ENTRY: TemplateStep = {
+  id: 'entry',
+  type: 'market-order',
+  data: { side: 'inherit', sizeMode: 'percent', size: 100 },
+}
+
 export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
   {
     id: 'bracket',
@@ -53,6 +63,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       'The one every position wants: an exit above and an exit below, both resting the moment the order fills.',
     chips: ['Take profit +5%', 'Stop loss -3%'],
     steps: [
+      ENTRY,
       {
         id: 'tp',
         type: 'take-profit',
@@ -77,8 +88,11 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'tp' },
-      { source: TRIGGER_ID, target: 'sl' },
+      { source: TRIGGER_ID, target: 'entry' },
+      // The stop goes out first: where a venue holds the coins for one exit
+      // and refuses the other, it is not the stop that is missing.
+      { source: 'entry', target: 'sl' },
+      { source: 'entry', target: 'tp' },
     ],
   },
   {
@@ -88,6 +102,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       'Take a third off at each of three levels instead of guessing one exit and living with it.',
     chips: ['+2% / 33%', '+5% / 33%', '+10% / 34%'],
     steps: [
+      ENTRY,
       {
         id: 'tp1',
         type: 'take-profit',
@@ -123,9 +138,10 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'tp1' },
-      { source: TRIGGER_ID, target: 'tp2' },
-      { source: TRIGGER_ID, target: 'tp3' },
+      { source: TRIGGER_ID, target: 'entry' },
+      { source: 'entry', target: 'tp1' },
+      { source: 'entry', target: 'tp2' },
+      { source: 'entry', target: 'tp3' },
     ],
   },
   {
@@ -170,6 +186,7 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       'Wait fifteen minutes, and if the trade is underwater by then, close it at market and move on.',
     chips: ['Wait 15m', 'Down 1%', 'Market out'],
     steps: [
+      ENTRY,
       {
         id: 'pause',
         type: 'wait',
@@ -187,7 +204,8 @@ export const WORKFLOW_TEMPLATES: Array<WorkflowTemplate> = [
       },
     ],
     edges: [
-      { source: TRIGGER_ID, target: 'pause' },
+      { source: TRIGGER_ID, target: 'entry' },
+      { source: 'entry', target: 'pause' },
       { source: 'pause', target: 'check' },
       { source: 'check', sourceHandle: 'pass', target: 'exit' },
     ],

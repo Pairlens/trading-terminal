@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "你的订单成交的那一刻",
+      "start": "你选择的方向和金额",
       "oppositeHint": "买入后卖出，卖出后买入",
-      "inheritHint": "买入后买入，卖出后卖出",
-      "ofTheOrder": "占订单",
+      "inheritHint": "你在交易面板里选的方向",
+      "ofTheOrder": "占金额",
       "fixedAmount": "固定金额",
       "percentFromPrice": "相对价格的百分比",
       "distanceFromPrice": "与价格的距离",
@@ -5643,7 +5643,7 @@
       "title": "计划",
       "onChart": "图表上的计划",
       "inTime": "按时间看计划",
-      "empty": "你的订单之后还没有任何动作。在画布上添加一个步骤，它就会显示在这里。",
+      "empty": "这个计划还不会做任何事。在画布上添加一个市价单，它就会显示在这里。",
       "noPrice": "这里没有带价格的步骤，所以图表上没有可画的内容。",
       "offChart": "不在图表上，这些没有价格",
       "average": "所有订单成交后的平均入场价",
@@ -5651,8 +5651,8 @@
       "stallUp": "成交后 {{after}}，如果价格上涨 {{move}} 或更多，就以市价平掉 {{share}}。否则什么都不会发生。",
       "addStop": "添加止损",
       "venue": "交易所",
-      "sentence": "过去 {{hours}} 小时，以及你在 {{price}} <side/> <amount/> 之后会发生什么。拖动价位试试。",
-      "sentenceBare": "你<side/> <amount/> 之后会发生什么。拖动价位试试。",
+      "sentence": "过去 {{hours}} 小时，以及你按这个计划<side/> <amount/> 会发生什么。拖动价位试试。",
+      "sentenceBare": "你按这个计划<side/> <amount/> 会发生什么。拖动价位试试。",
       "buy": "买入",
       "sell": "卖出",
       "amount": "订单金额",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "它会平掉 {{covered}}，如果价格下跌，其余部分仍然开着。",
           "rises": "它会平掉 {{covered}}，如果价格上涨，其余部分仍然开着。"
-        }
+        },
+        "entry": "交易面板本身不会下单，所以这里的离场步骤没有可平的仓位。"
       },
       "gain": "如果所有止盈都成交",
       "loss": "如果触发止损",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} 买入 {{share}}",
       "sells": "{{move}} 卖出 {{share}}",
       "after": "{{time}} 后",
-      "fills": "你的订单成交",
       "buysThen": "买入 {{share}}",
       "sellsThen": "卖出 {{share}}",
       "whateverPrice": "按当时的价格",
       "nothing": "什么都不会发生",
       "closes": "平掉 {{size}}",
-      "show": "查看计划"
+      "show": "查看计划",
+      "priceNow": "当前价格",
+      "starts": "你运行计划",
+      "noEntry": "没有任何步骤会开仓。",
+      "addEntry": "添加市价单"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "这个步骤来自一个未安装的插件。",
       "settings": "检查它的设置。{{detail}}",
       "noEvent": "还没有东西会触发它。添加一个事件。",
-      "noChannel": "它还没有办法通知你。添加一个渠道。"
+      "noChannel": "它还没有办法通知你。添加一个渠道。",
+      "noEntry": "这一步之前没有任何步骤开仓，所以它没有可平的仓位。请在它前面添加一个市价单。"
     },
     "actionsFor": "{{name}}的更多操作",
     "unsavedTitle": "保留你对{{name}}的更改吗？",

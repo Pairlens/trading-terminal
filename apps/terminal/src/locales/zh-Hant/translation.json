@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "你的訂單成交的那一刻",
+      "start": "你選擇的方向和金額",
       "oppositeHint": "買入後賣出，賣出後買入",
-      "inheritHint": "買入後買入，賣出後賣出",
-      "ofTheOrder": "佔訂單",
+      "inheritHint": "你在交易面板裡選的方向",
+      "ofTheOrder": "佔金額",
       "fixedAmount": "固定金額",
       "percentFromPrice": "相對價格的百分比",
       "distanceFromPrice": "與價格的距離",
@@ -5643,7 +5643,7 @@
       "title": "計畫",
       "onChart": "圖表上的計畫",
       "inTime": "按時間看計畫",
-      "empty": "你的訂單之後還沒有任何動作。在畫布上新增一個步驟，它就會顯示在這裡。",
+      "empty": "這個計畫還不會做任何事。在畫布上新增一個市價單，它就會顯示在這裡。",
       "noPrice": "這裡沒有帶價格的步驟，所以圖表上沒有可畫的內容。",
       "offChart": "不在圖表上，這些沒有價格",
       "average": "所有訂單成交後的平均進場價",
@@ -5651,8 +5651,8 @@
       "stallUp": "成交後 {{after}}，如果價格上漲 {{move}} 或更多，就以市價平掉 {{share}}。否則什麼都不會發生。",
       "addStop": "新增停損",
       "venue": "交易所",
-      "sentence": "過去 {{hours}} 小時，以及你在 {{price}} <side/> <amount/> 之後會發生什麼。拖曳價位試試。",
-      "sentenceBare": "你<side/> <amount/> 之後會發生什麼。拖曳價位試試。",
+      "sentence": "過去 {{hours}} 小時，以及你按這個計畫<side/> <amount/> 會發生什麼。拖曳價位試試。",
+      "sentenceBare": "你按這個計畫<side/> <amount/> 會發生什麼。拖曳價位試試。",
       "buy": "買入",
       "sell": "賣出",
       "amount": "訂單金額",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "它會平掉 {{covered}}，如果價格下跌，其餘部分仍然開著。",
           "rises": "它會平掉 {{covered}}，如果價格上漲，其餘部分仍然開著。"
-        }
+        },
+        "entry": "交易面板本身不會下單，所以這裡的出場步驟沒有可平的部位。"
       },
       "gain": "如果所有停利都成交",
       "loss": "如果觸發停損",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} 買入 {{share}}",
       "sells": "{{move}} 賣出 {{share}}",
       "after": "{{time}} 後",
-      "fills": "你的訂單成交",
       "buysThen": "買入 {{share}}",
       "sellsThen": "賣出 {{share}}",
       "whateverPrice": "按當時的價格",
       "nothing": "什麼都不會發生",
       "closes": "平掉 {{size}}",
-      "show": "查看計畫"
+      "show": "查看計畫",
+      "priceNow": "目前價格",
+      "starts": "你執行計畫",
+      "noEntry": "沒有任何步驟會開倉。",
+      "addEntry": "新增市價單"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "這個步驟來自一個未安裝的外掛。",
       "settings": "檢查它的設定。{{detail}}",
       "noEvent": "還沒有東西會觸發它。新增一個事件。",
-      "noChannel": "它還沒有辦法通知你。新增一個管道。"
+      "noChannel": "它還沒有辦法通知你。新增一個管道。",
+      "noEntry": "這一步之前沒有任何步驟開倉，所以它沒有可平的部位。請在它前面新增一個市價單。"
     },
     "actionsFor": "{{name}}的更多操作",
     "unsavedTitle": "保留你對{{name}}的變更嗎？",

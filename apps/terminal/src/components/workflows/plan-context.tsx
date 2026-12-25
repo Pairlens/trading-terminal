@@ -3,9 +3,9 @@
 /**
  * The order the plan is drawn for.
  *
- * A workflow has no market of its own: it hangs off whatever order you attach
- * it to. To show what it would do there has to be one, so this keeps an
- * example ("buy $5,000 of BTC") that you can change. It never leaves the
+ * A workflow has no market of its own: it takes the pair, the side and the
+ * amount from the ticket you run it from. To show what it would do there has
+ * to be one, so this keeps an example ("buy $5,000 of BTC") that you can change. It never leaves the
  * device and nothing is saved into the workflow.
  */
 import { useQuery } from '@tanstack/react-query'
@@ -31,7 +31,7 @@ type Example = {
 }
 
 type Plan = Example & {
-  /** The last price, which the example fills at. 0 while there is none. */
+  /** The last price, where the example starts. 0 while there is none. */
   entry: number
   candles: Array<ChartBar>
   state: 'loading' | 'ready' | 'failed'

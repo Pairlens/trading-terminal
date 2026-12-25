@@ -5710,10 +5710,10 @@
       }
     },
     "node": {
-      "start": "Twoje zlecenie, w chwili realizacji",
+      "start": "Strona i kwota, które wybierasz",
       "oppositeHint": "Sprzedaje po kupnie, kupuje po sprzedaży",
-      "inheritHint": "Kupuje po kupnie, sprzedaje po sprzedaży",
-      "ofTheOrder": "zlecenia",
+      "inheritHint": "Strona wybrana w panelu transakcyjnym",
+      "ofTheOrder": "kwoty",
       "fixedAmount": "stała kwota",
       "percentFromPrice": "Procent od ceny",
       "distanceFromPrice": "Odległość od ceny",
@@ -5755,7 +5755,7 @@
       "title": "Plan",
       "onChart": "Plan na wykresie",
       "inTime": "Plan w czasie",
-      "empty": "Po twoim zleceniu nic się jeszcze nie dzieje. Dodaj krok na płótno, a pojawi się tutaj.",
+      "empty": "Ten plan jeszcze nic nie robi. Dodaj na płótno zlecenie rynkowe, a pojawi się tutaj.",
       "noPrice": "Żaden krok nie ma tu ceny, więc nie ma czego rysować na wykresie.",
       "offChart": "Poza wykresem, te nie mają ceny",
       "average": "Średnie wejście, jeśli zrealizują się wszystkie zlecenia",
@@ -5763,10 +5763,10 @@
       "stallUp": "{{after}} po realizacji, jeśli cena wzrosła o {{move}} lub więcej, {{share}} zostaje zamknięte po cenie rynkowej. W przeciwnym razie nic się nie dzieje.",
       "addStop": "Dodaj stop loss",
       "venue": "Giełda",
-      "sentence": "Ostatnie {{hours}} godzin i to, co się stanie po <side/> <amount/> po {{price}}. Przeciągnij poziom.",
-      "sentenceBare": "Co się stanie po <side/> <amount/>. Przeciągnij poziom.",
-      "buy": "kupnie",
-      "sell": "sprzedaży",
+      "sentence": "Ostatnie {{hours}} godzin i to, co się stanie, gdy z tym planem <side/> <amount/>. Przeciągnij poziom.",
+      "sentenceBare": "Co się stanie, gdy z tym planem <side/> <amount/>. Przeciągnij poziom.",
+      "buy": "kupisz",
+      "sell": "sprzedasz",
       "amount": "Kwota zlecenia",
       "noCandles": "{{venue}} nie ma świec dla {{pair}}, więc rysowane są tylko procenty.",
       "noStop": "Brak stop lossa.",
@@ -5787,7 +5787,8 @@
         "partial": {
           "falls": "Zamyka {{covered}}, a reszta zostaje otwarta, jeśli cena spadnie.",
           "rises": "Zamyka {{covered}}, a reszta zostaje otwarta, jeśli cena wzrośnie."
-        }
+        },
+        "entry": "Panel transakcyjny sam nie składa zlecenia, więc wyjścia nie mają czego zamknąć."
       },
       "gain": "Jeśli zrealizują się wszystkie take profity",
       "loss": "Jeśli zadziała stop loss",
@@ -5801,13 +5802,16 @@
       "buys": "{{move}} kup {{share}}",
       "sells": "{{move}} sprzedaj {{share}}",
       "after": "po {{time}}",
-      "fills": "Twoje zlecenie się realizuje",
       "buysThen": "Kupuje {{share}}",
       "sellsThen": "Sprzedaje {{share}}",
       "whateverPrice": "po cenie z tamtej chwili",
       "nothing": "nic się nie dzieje",
       "closes": "Zamknij {{size}}",
-      "show": "Zobacz plan"
+      "show": "Zobacz plan",
+      "priceNow": "Cena teraz",
+      "starts": "Uruchamiasz go",
+      "noEntry": "Nic nie otwiera transakcji.",
+      "addEntry": "Dodaj zlecenie rynkowe"
     }
   },
   "dexChains": {
@@ -8357,7 +8361,8 @@
       "unknown": "Ten krok pochodzi z wtyczki, która nie jest zainstalowana.",
       "settings": "Sprawdź jego ustawienia. {{detail}}",
       "noEvent": "Nic go jeszcze nie uruchamia. Dodaj zdarzenie.",
-      "noChannel": "Nie ma jeszcze jak cię powiadomić. Dodaj kanał."
+      "noChannel": "Nie ma jeszcze jak cię powiadomić. Dodaj kanał.",
+      "noEntry": "Przed tym krokiem nic nie otwiera transakcji, więc nie ma czego zamknąć. Dodaj przed nim zlecenie rynkowe."
     },
     "actionsFor": "Więcej dla {{name}}",
     "unsavedTitle": "Zachować zmiany w {{name}}?",

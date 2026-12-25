@@ -5,12 +5,15 @@
  * comes to for an order of a given size.
  *
  * It answers with what the engine does (`packages/workflow-engine`), not with
- * what the picture suggests. So an exit set by percent is measured from the
- * fill, a limit order set by percent from the price at the moment the step
- * runs, and a step behind a check only counts when nothing else has to be
- * true for it to happen.
+ * what the picture suggests. The ticket only brings a side and an amount: it
+ * buys nothing until a step does. An exit closes its part of what the market
+ * order before it bought, measured from what that paid, and follows its side.
+ * A limit order rests, so nothing after it can count on it. A limit order set
+ * by percent is measured from the price at the moment the step runs, and a
+ * step behind a check only counts when nothing else has to be true for it to
+ * happen.
  *
- * Money is for the order itself, before fees.
+ * Money is for what the plan itself trades, before fees.
  */
 import type { StepLike } from './step-text'
 
@@ -25,28 +28,44 @@ export type PlanEdge = {
 export type PlanInput = {
   steps: ReadonlyArray<StepLike>
   edges: ReadonlyArray<PlanEdge>
+  /** The side and the amount (in the quote) typed in the ticket. */
   side: PlanSide
-  /** What the order filled at. */
-  entry: number
-  /** What the order came to, in the quote. */
   value: number
+  /** The price when the plan starts. */
+  entry: number
 }
 
 type Check = { stepId: string; passed: boolean }
+
+/** An order that opens the trade, or makes it larger. */
+export type PlanEntry = {
+  stepId: string
+  side: PlanSide
+  /** How much of the ticket, 1 being all of it. */
+  share: number
+  /** What it pays. Null when it is not known yet: it runs after a wait. */
+  price: number | null
+  /** A limit order: it waits for its price and may never fill. */
+  rests: boolean
+  after: number
+  checks: ReadonlyArray<Check>
+}
 
 export type PlanLevel = {
   stepId: string
   /** What price means here: a win, a loss, buying more, or a check. */
   kind: 'profit' | 'loss' | 'add' | 'check'
   price: number
-  /** Percent from the fill. Up is positive, whatever the side. */
+  /** Percent from the price at the start. Up is positive, whatever the side. */
   move: number
-  /** How much of the order, 1 being all of it. 0 for a check. */
+  /** How much of the ticket, 1 being all of it. 0 for a check. */
   share: number
   act: PlanSide
-  /** Time after the fill before the step runs. */
+  /** Time after the start before the step runs. */
   after: number
   checks: ReadonlyArray<Check>
+  /** The order it closes. Null for an order of its own, and for a check. */
+  closes: PlanEntry | null
   /** What dragging it changes. */
   edit: { key: string; unit: 'percent' | 'price' | 'distance'; sign: 1 | -1 }
 }
@@ -56,13 +75,15 @@ export type PlanMoment = {
   stepId: string
   act: PlanSide
   share: number
-  /** It buys more of what the order bought, instead of closing it. */
+  /** It opens the trade or adds to it, instead of closing it. */
   adds: boolean
   after: number
   checks: ReadonlyArray<Check>
 }
 
 export type PlanWarning =
+  /** It closes a trade that nothing opens. */
+  | { kind: 'entry' }
   /** Nothing closes the trade when it goes wrong. */
   | { kind: 'none' }
   /** The same, and it keeps adding on the way down. */
@@ -84,6 +105,12 @@ export type PlanRow =
 type PlanActRow = { kind: 'act'; moment: PlanMoment }
 
 export type Plan = {
+  /** Every order that opens the trade or adds to it, in the order they run. */
+  entries: Array<PlanEntry>
+  /** What it buys (or sells) the moment it starts. */
+  opening: { stepId: string; side: PlanSide; share: number } | null
+  /** Steps that close something when nothing was bought before them. */
+  missing: Array<string>
   levels: Array<PlanLevel>
   moments: Array<PlanMoment>
   /** Steps that run and have no place on a price chart. */
@@ -102,7 +129,7 @@ export type Plan = {
   timeline: Array<PlanRow>
 }
 
-/** Further from the fill than this and it belongs to another market. */
+/** Further from the price than this and it belongs to another market. */
 const FAR = 75
 
 const UNIT_MS: Partial<Record<string, number>> = {
@@ -149,7 +176,17 @@ function inOrder(
   return order.flatMap((id) => byId.get(id) ?? [])
 }
 
-type Arrival = { after: number; share: number; checks: Array<Check> }
+type Arrival = {
+  after: number
+  checks: Array<Check>
+  /** What an order set in percent takes its part of. */
+  share: number
+  /** The market order whose trade an exit here would close. */
+  open: PlanEntry | null
+}
+
+const opposite = (side: PlanSide): PlanSide => (side === 'buy' ? 'sell' : 'buy')
+const signOf = (side: PlanSide) => (side === 'buy' ? 1 : -1)
 
 export function readPlan({
   steps,
@@ -158,9 +195,9 @@ export function readPlan({
   entry,
   value,
 }: PlanInput): Plan {
-  const dir = side === 'buy' ? 1 : -1
-  const other: PlanSide = side === 'buy' ? 'sell' : 'buy'
   const units = entry > 0 ? value / entry : 0
+  const entries: Array<PlanEntry> = []
+  const missing: Array<string> = []
   const levels: Array<PlanLevel> = []
   const moments: Array<PlanMoment> = []
   const loose: Array<string> = []
@@ -169,17 +206,18 @@ export function readPlan({
 
   const arrive = (stepId: string, from: Arrival) => {
     const seen = arrivals.get(stepId)
-    arrivals.set(
-      stepId,
-      seen
-        ? {
-            // It runs once, after the last of the steps that lead to it.
-            after: Math.max(seen.after, from.after),
-            share: Math.max(seen.share, from.share),
-            checks: [...seen.checks, ...from.checks],
-          }
-        : from,
-    )
+    if (!seen) {
+      arrivals.set(stepId, from)
+      return
+    }
+    // It runs once, after the last of the steps that lead to it.
+    const most = seen.share >= from.share ? seen : from
+    arrivals.set(stepId, {
+      after: Math.max(seen.after, from.after),
+      checks: [...seen.checks, ...from.checks],
+      share: most.share,
+      open: most.open ?? seen.open ?? from.open,
+    })
   }
   const leave = (
     step: StepLike,
@@ -191,20 +229,24 @@ export function readPlan({
         arrive(edge.target, handles ? handles(edge.sourceHandle) : out)
   }
   const place = (level: PlanLevel) => {
-    if (level.price > 0 && Math.abs(level.move) <= FAR) levels.push(level)
+    const near = level.price > 0 && Math.abs(level.move) <= FAR
+    if (near) levels.push(level)
     else loose.push(level.stepId)
+    return near
   }
   const moveOf = (price: number) => (entry > 0 ? (price / entry - 1) * 100 : 0)
-  const turn = (word: unknown): PlanSide =>
-    word === 'buy' || word === 'sell'
-      ? word
-      : word === 'opposite'
-        ? other
-        : side
+  /** What a percent is measured from: what was paid, or the price at the start. */
+  const base = (open: PlanEntry | null) => (open ? open.price : entry)
 
   for (const step of inOrder(steps, edges)) {
-    const here = arrivals.get(step.id) ?? { after: 0, share: 1, checks: [] }
+    const here: Arrival = arrivals.get(step.id) ?? {
+      after: 0,
+      checks: [],
+      share: 1,
+      open: null,
+    }
     const { data } = step
+    const { open } = here
     const at = { stepId: step.id, after: here.after, checks: here.checks }
 
     switch (step.type) {
@@ -229,20 +271,25 @@ export function readPlan({
         const type = data.conditionType
         const set = number(data.value, 0)
         const percent = type === 'percent-change'
-        const price = percent ? entry * (1 + set / 100) : set
-        place({
-          ...at,
-          kind: 'check',
-          price,
-          move: percent ? set : moveOf(price),
-          share: 0,
-          act: other,
-          edit: {
-            key: 'value',
-            unit: percent ? 'percent' : 'price',
-            sign: 1,
-          },
-        })
+        const from = base(open)
+        if (percent && from === null) loose.push(step.id)
+        else {
+          const price = percent ? (from ?? 0) * (1 + set / 100) : set
+          place({
+            ...at,
+            kind: 'check',
+            price,
+            move: percent && from === entry ? set : moveOf(price),
+            share: 0,
+            act: opposite(open?.side ?? side),
+            closes: null,
+            edit: {
+              key: 'value',
+              unit: percent ? 'percent' : 'price',
+              sign: 1,
+            },
+          })
+        }
         leave(step, here, (handle) => ({
           ...here,
           checks: [
@@ -255,32 +302,46 @@ export function readPlan({
 
       case 'take-profit':
       case 'stop-loss': {
+        if (!open) missing.push(step.id)
         const wins = step.type === 'take-profit'
-        const sign = (wins ? dir : -dir) as 1 | -1
+        const holds = open?.side ?? side
+        const sign = (wins ? signOf(holds) : -signOf(holds)) as 1 | -1
         const set = number(data.triggerValue, wins ? 5 : 3)
         const percent = data.triggerMode !== 'absolute'
-        const price = percent ? entry * (1 + (sign * set) / 100) : set
-        place({
-          ...at,
-          kind: wins ? 'profit' : 'loss',
-          price,
-          move: percent ? sign * set : moveOf(price),
-          share: (here.share * number(data.sizePercent, 100)) / 100,
-          act: other,
-          edit: {
-            key: 'triggerValue',
-            unit: percent ? 'percent' : 'price',
-            sign: percent ? sign : 1,
-          },
-        })
+        const from = base(open)
+        if (percent && from === null) loose.push(step.id)
+        else {
+          const price = percent ? (from ?? 0) * (1 + (sign * set) / 100) : set
+          place({
+            ...at,
+            kind: wins ? 'profit' : 'loss',
+            price,
+            move: percent && from === entry ? sign * set : moveOf(price),
+            share: (here.share * number(data.sizePercent, 100)) / 100,
+            act: opposite(holds),
+            closes: open,
+            edit: {
+              key: 'triggerValue',
+              unit: percent ? 'percent' : 'price',
+              sign: percent ? sign : 1,
+            },
+          })
+        }
         leave(step, here)
         break
       }
 
       case 'market-order':
       case 'limit-order': {
-        const act = turn(data.side)
-        const adds = act === side
+        const act =
+          data.side === 'buy' || data.side === 'sell'
+            ? data.side
+            : data.side === 'opposite'
+              ? opposite(side)
+              : side
+        // Against what is open it closes, however it was told to.
+        const adds = open ? act === open.side : data.side !== 'opposite'
+        if (!adds && !open) missing.push(step.id)
         const size = number(data.size, 100)
         const share =
           data.sizeMode === 'absolute'
@@ -289,17 +350,40 @@ export function readPlan({
               : 0
             : (here.share * size) / 100
         const moment: PlanMoment = { ...at, act, share, adds }
+
         if (step.type === 'market-order') {
-          moments.push(moment)
-          loose.push(step.id)
-          leave(step, { ...here, share })
+          const now = here.after === 0
+          const bought: PlanEntry = {
+            ...at,
+            side: act,
+            share,
+            price: now ? entry : null,
+            rests: false,
+          }
+          if (adds) entries.push(bought)
+          // What it does the moment it starts is where the drawing starts.
+          if (!adds || !now || here.checks.length > 0) {
+            moments.push(moment)
+            loose.push(step.id)
+          }
+          // One that closes hands on what it was given, like any other exit.
+          leave(step, adds ? { ...here, share, open: bought } : here)
           break
         }
+
         const mode = data.priceMode ?? 'offset-percent'
         const set = number(data.priceValue, 0)
+        const rests: PlanEntry = {
+          ...at,
+          side: act,
+          share,
+          price: null,
+          rests: true,
+        }
         // Measured from the price when its turn comes, which after a wait is
-        // not the price of the fill.
+        // not the price at the start.
         if (mode !== 'absolute' && here.after > 0) {
+          if (adds) entries.push(rests)
           moments.push(moment)
           loose.push(step.id)
           leave(step, here)
@@ -311,13 +395,19 @@ export function readPlan({
             : mode === 'offset-percent'
               ? entry * (1 + set / 100)
               : entry + set
-        place({
+        const paid = open?.price ?? entry
+        const drawn = place({
           ...at,
-          kind: adds ? 'add' : dir * (price - entry) >= 0 ? 'profit' : 'loss',
+          kind: adds
+            ? 'add'
+            : -signOf(act) * (price - paid) >= 0
+              ? 'profit'
+              : 'loss',
           price,
           move: mode === 'offset-percent' ? set : moveOf(price),
           share,
           act,
+          closes: adds ? null : open,
           edit: {
             key: 'priceValue',
             unit:
@@ -329,7 +419,8 @@ export function readPlan({
             sign: 1,
           },
         })
-        // It rests, so what follows still counts on the size before it.
+        if (adds) entries.push({ ...rests, price: drawn ? price : null })
+        // It rests, so what follows still counts on what came before it.
         leave(step, here)
         break
       }
@@ -342,29 +433,52 @@ export function readPlan({
 
   const typeOf = new Map(steps.map((step) => [step.id, step.type]))
   const sure = levels.filter((level) => level.checks.length === 0)
-  const nearest = (a: PlanLevel, b: PlanLevel) =>
-    Math.abs(a.move) - Math.abs(b.move)
-  /** The exits one side of the fill, nearest first, until nothing is left. */
+  /** The exits one side of the price, nearest first, until nothing is left. */
   const total = (kind: 'profit' | 'loss'): number | null => {
-    let left = 1
+    const left = new Map(entries.map((one) => [one.stepId, one.share]))
     let money = 0
-    const exits = sure.filter((level) => level.kind === kind).sort(nearest)
-    for (const level of exits) {
-      const closes = Math.min(left, level.share)
-      money += (closes * value * dir * level.move) / 100
-      left -= closes
+    let any = false
+    const exits = sure
+      .filter((level) => level.kind === kind)
+      .sort((a, b) => Math.abs(a.move) - Math.abs(b.move))
+    for (const { closes, share, price } of exits) {
+      if (!closes?.price) continue
+      any = true
+      const part = Math.min(left.get(closes.stepId) ?? 0, share)
+      money += part * value * signOf(closes.side) * (price / closes.price - 1)
+      left.set(closes.stepId, (left.get(closes.stepId) ?? 0) - part)
     }
-    return exits.length > 0 ? money : null
+    return any ? money : null
   }
   const gain = total('profit')
   const loss = total('loss')
 
-  const adding = sure.filter((level) => level.kind === 'add')
-  const added = adding.reduce((sum, level) => sum + level.share, 0)
-  const paid = adding.reduce((sum, level) => sum + level.share * level.price, 0)
-
-  const stall = findStall(levels, moments, dir)
+  const first = entries.find(
+    (one) => !one.rests && one.after === 0 && one.checks.length === 0,
+  )
+  const opening = first
+    ? {
+        stepId: first.stepId,
+        side: first.side,
+        share: sum(
+          entries.filter(
+            (one) =>
+              !one.rests &&
+              one.after === 0 &&
+              one.checks.length === 0 &&
+              one.side === first.side,
+          ),
+        ),
+      }
+    : null
+  const stall = findStall(
+    levels,
+    moments.filter((moment) => !missing.includes(moment.stepId)),
+  )
   return {
+    entries,
+    opening,
+    missing,
     levels,
     moments,
     loose: stall
@@ -380,67 +494,86 @@ export function readPlan({
       gain !== null && loss !== null && gain > 0 && loss < 0
         ? gain / -loss
         : null,
-    average: added > 0 ? (entry + paid) / (1 + added) : null,
-    warning: warn({ sure, moments, typeOf, added, stall }),
+    average: averageOf(entries),
+    warning:
+      missing.length > 0
+        ? { kind: 'entry' }
+        : warn({ entries, levels, moments, typeOf, stall }),
     stall,
     timeline: timeline(moments, waits),
   }
+}
+
+const sum = (list: ReadonlyArray<{ share: number }>) =>
+  list.reduce((all, one) => all + one.share, 0)
+
+/** Paid on average when every order that waits has filled too. */
+function averageOf(entries: Array<PlanEntry>): number | null {
+  const sure = entries.filter((one) => one.checks.length === 0 && one.price)
+  const list = sure.filter((one) => one.side === sure[0].side)
+  if (list.length < 2 || !list.some((one) => one.rests)) return null
+  // Each spends its part of the amount, so the cheaper one gets more for it.
+  const got = list.reduce((all, one) => all + one.share / (one.price ?? 1), 0)
+  return got > 0 ? sum(list) / got : null
 }
 
 /** The one shape a check has a drawing for: wait, look once, close. */
 function findStall(
   levels: Array<PlanLevel>,
   moments: Array<PlanMoment>,
-  dir: 1 | -1,
 ): PlanStall | null {
   for (const moment of moments) {
     if (moment.adds || moment.checks.length !== 1) continue
     const [check] = moment.checks
     const level = levels.find((one) => one.stepId === check.stepId)
-    if (level && check.passed && level.after > 0 && dir * level.move < 0)
+    const loses = -signOf(moment.act) * (level?.move ?? 0) < 0
+    if (level && check.passed && level.after > 0 && loses)
       return { after: level.after, level, moment }
   }
   return null
 }
 
 function warn({
-  sure,
+  entries,
+  levels,
   moments,
   typeOf,
-  added,
   stall,
 }: {
-  sure: Array<PlanLevel>
+  entries: Array<PlanEntry>
+  levels: Array<PlanLevel>
   moments: Array<PlanMoment>
   typeOf: Map<string, string>
-  added: number
   stall: PlanStall | null
 }): PlanWarning | null {
-  const later = moments.filter((moment) => moment.checks.length === 0)
-  const held =
-    1 +
-    added +
-    later.reduce((sum, moment) => sum + (moment.adds ? moment.share : 0), 0)
-  const stops = sure.filter((level) => typeOf.get(level.stepId) === 'stop-loss')
-  const closes = later.filter((moment) => !moment.adds)
-  const shareOf = (list: Array<{ share: number }>) =>
-    list.reduce((sum, one) => sum + one.share, 0)
+  if (entries.length === 0) return null
+  // When it only buys behind a check, it is read as if the check held.
+  const all = entries.every((one) => one.checks.length > 0)
+  const counts = (one: { checks: ReadonlyArray<Check> }) =>
+    all || one.checks.length === 0
+  const opens = entries.filter(counts)
+  const held = sum(opens)
+  const start = Math.min(...opens.map((one) => one.after))
+  const stops = levels.filter(
+    (level) => counts(level) && typeOf.get(level.stepId) === 'stop-loss',
+  )
+  const closes = moments.filter((moment) => counts(moment) && !moment.adds)
 
   // Closed again the moment it opened: nothing is left to protect.
-  if (shareOf(closes.filter((one) => one.after === 0)) >= held) return null
+  if (sum(closes.filter((one) => one.after <= start)) >= held) return null
   if (stops.length > 0) {
-    const covered = shareOf(stops) / held
+    const covered = sum(stops) / held
     if (covered < 0.995) return { kind: 'partial', covered }
-    const first = Math.min(...stops.map((stop) => stop.after))
-    return first > 0 ? { kind: 'timed', after: first } : null
+    const late = Math.min(...stops.map((stop) => stop.after)) - start
+    return late > 0 ? { kind: 'timed', after: late } : null
   }
   if (closes.length > 0)
     return {
       kind: 'timed',
-      after: Math.max(...closes.map((one) => one.after)),
+      after: Math.max(...closes.map((one) => one.after)) - start,
     }
   if (stall) return null
-  return added > 0 ? { kind: 'adds' } : { kind: 'none' }
+  return opens.some((one) => one.rests) ? { kind: 'adds' } : { kind: 'none' }
 }
 
 function timeline(

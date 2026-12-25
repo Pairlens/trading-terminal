@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "Il tuo ordine, appena viene eseguito",
+      "start": "Il lato e l’importo che scegli",
       "oppositeHint": "Vende dopo un acquisto, compra dopo una vendita",
-      "inheritHint": "Compra dopo un acquisto, vende dopo una vendita",
-      "ofTheOrder": "dell’ordine",
+      "inheritHint": "Il lato che scegli nel pannello di trading",
+      "ofTheOrder": "dell’importo",
       "fixedAmount": "un importo fisso",
       "percentFromPrice": "Percentuale dal prezzo",
       "distanceFromPrice": "Distanza dal prezzo",
@@ -5643,7 +5643,7 @@
       "title": "Il piano",
       "onChart": "Il piano sul grafico",
       "inTime": "Il piano nel tempo",
-      "empty": "Dopo il tuo ordine non succede ancora nulla. Aggiungi un passo alla lavagna e appare qui.",
+      "empty": "Questo piano non fa ancora nulla. Aggiungi un ordine di mercato alla lavagna e appare qui.",
       "noPrice": "Qui nessun passo ha un prezzo, quindi non c’è nulla da disegnare su un grafico.",
       "offChart": "Fuori dal grafico, questi non hanno un prezzo",
       "average": "Ingresso medio se tutti gli ordini vengono eseguiti",
@@ -5651,10 +5651,10 @@
       "stallUp": "{{after}} dopo l’esecuzione, se il prezzo è salito di {{move}} o più, {{share}} viene chiuso a mercato. Altrimenti non succede nulla.",
       "addStop": "Aggiungi stop loss",
       "venue": "Exchange",
-      "sentence": "Le ultime {{hours}} ore, e cosa succede dopo aver <side/> <amount/> a {{price}}. Trascina un livello.",
-      "sentenceBare": "Cosa succede dopo aver <side/> <amount/>. Trascina un livello.",
-      "buy": "comprato",
-      "sell": "venduto",
+      "sentence": "Le ultime {{hours}} ore, e cosa succede se <side/> <amount/> con questo piano. Trascina un livello.",
+      "sentenceBare": "Cosa succede se <side/> <amount/> con questo piano. Trascina un livello.",
+      "buy": "compri",
+      "sell": "vendi",
       "amount": "Importo dell’ordine",
       "noCandles": "{{venue}} non ha candele per {{pair}}, quindi si disegnano solo le percentuali.",
       "noStop": "Nessuno stop loss.",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "Chiude {{covered}}, e il resto rimane aperto se il prezzo scende.",
           "rises": "Chiude {{covered}}, e il resto rimane aperto se il prezzo sale."
-        }
+        },
+        "entry": "Il pannello di trading non invia ordini da solo, quindi le uscite non hanno nulla da chiudere."
       },
       "gain": "Se tutti i take profit vengono eseguiti",
       "loss": "Se scatta lo stop loss",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} compra {{share}}",
       "sells": "{{move}} vendi {{share}}",
       "after": "dopo {{time}}",
-      "fills": "Il tuo ordine viene eseguito",
       "buysThen": "Compra {{share}}",
       "sellsThen": "Vende {{share}}",
       "whateverPrice": "al prezzo di quel momento",
       "nothing": "non succede nulla",
       "closes": "Chiudi {{size}}",
-      "show": "Vedi il piano"
+      "show": "Vedi il piano",
+      "priceNow": "Prezzo ora",
+      "starts": "Lo avvii",
+      "noEntry": "Nulla apre l’operazione.",
+      "addEntry": "Aggiungi ordine di mercato"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "Questo passaggio viene da un plugin che non è installato.",
       "settings": "Controlla le sue impostazioni. {{detail}}",
       "noEvent": "Ancora niente lo fa partire. Aggiungi un evento.",
-      "noChannel": "Non ha ancora un modo per raggiungerti. Aggiungi un canale."
+      "noChannel": "Non ha ancora un modo per raggiungerti. Aggiungi un canale.",
+      "noEntry": "Prima di questo passo nulla apre l’operazione, quindi non ha nulla da chiudere. Aggiungi prima un ordine di mercato."
     },
     "actionsFor": "Altro per {{name}}",
     "unsavedTitle": "Tenere le modifiche a {{name}}?",

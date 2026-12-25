@@ -25,7 +25,13 @@ import type { GraphEdge, GraphStep } from '@/lib/assistant/graph-apply'
 import type { Box, Spot } from '@/lib/steps/graph-place'
 import type { StepScope } from '@/lib/registry-labels'
 import { layoutGraph, onExternalGraphWrite } from '@/lib/assistant/graph-apply'
-import { STEP_HEIGHT, STEP_WIDTH, placeBelow } from '@/lib/steps/graph-place'
+import {
+  ROW_GAP,
+  STEP_HEIGHT,
+  STEP_WIDTH,
+  placeBelow,
+  stepHeight,
+} from '@/lib/steps/graph-place'
 
 export type FlowGraph = { steps: Array<GraphStep>; edges: Array<GraphEdge> }
 
@@ -85,6 +91,19 @@ type FlowActions = {
   add: (
     type: string,
     options?: { at?: Spot; from?: string | null },
+  ) => string | null
+  /**
+   * Puts a step between another one and what it leads to. Everything further
+   * down moves by one row, so an arrangement made by hand stays as it was.
+   */
+  insert: (
+    type: string,
+    options: {
+      after: string
+      /** Which of the steps it leads to now hang off the new one. */
+      before: (stepId: string) => boolean
+      data?: Record<string, unknown>
+    },
   ) => string | null
   /** The canvas on screen. Answers how to let go of it. */
   attach: (stage: FlowStage) => () => void
@@ -303,6 +322,58 @@ export function FlowEditorProvider({
             ...(outputs.length > 1 ? { sourceHandle: free.id } : {}),
           })
         }
+        setSelected(new Set([stepId]))
+        stage.current?.show()
+        return stepId
+      },
+      insert(type, { after, before, data }) {
+        const now = live.current.read()
+        const definition = live.current.rules.define(type)
+        const above = now?.steps.find((step) => step.id === after)
+        if (!now || !definition || !above) return null
+        const down = new Set([after])
+        for (const id of down)
+          for (const edge of now.edges)
+            if (edge.source === id) down.add(edge.target)
+        const box = stage.current?.boxes().find((one) => one.id === after)
+        const width = box?.width ?? STEP_WIDTH
+        const spot = {
+          x: Math.round(above.position.x + (width - STEP_WIDTH) / 2),
+          y:
+            above.position.y +
+            (box?.height ?? stepHeight(above.type)) +
+            ROW_GAP,
+        }
+        const row = stepHeight(type) + ROW_GAP
+
+        remember()
+        const stepId = freshId(type)
+        put({
+          steps: [
+            ...now.steps.map((step) =>
+              step.id !== after && down.has(step.id)
+                ? {
+                    ...step,
+                    position: { ...step.position, y: step.position.y + row },
+                  }
+                : step,
+            ),
+            {
+              id: stepId,
+              type,
+              position: spot,
+              data: data ?? definition.defaultData(),
+            },
+          ],
+          edges: [
+            ...now.edges.map((edge) => {
+              if (edge.source !== after || !before(edge.target)) return edge
+              const { sourceHandle: _, ...rest } = edge
+              return { ...rest, source: stepId }
+            }),
+            { id: freshId('edge'), source: after, target: stepId },
+          ],
+        })
         setSelected(new Set([stepId]))
         stage.current?.show()
         return stepId

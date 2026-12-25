@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "Tu orden, en cuanto se ejecuta",
+      "start": "El lado y el monto que eliges",
       "oppositeHint": "Vende después de una compra, compra después de una venta",
-      "inheritHint": "Compra después de una compra, vende después de una venta",
-      "ofTheOrder": "de la orden",
+      "inheritHint": "El lado que eliges en el panel de operaciones",
+      "ofTheOrder": "del monto",
       "fixedAmount": "un monto fijo",
       "percentFromPrice": "Porcentaje desde el precio",
       "distanceFromPrice": "Distancia desde el precio",
@@ -5643,7 +5643,7 @@
       "title": "El plan",
       "onChart": "El plan en el gráfico",
       "inTime": "El plan en el tiempo",
-      "empty": "Todavía no pasa nada después de tu orden. Agrega un paso al lienzo y aparece aquí.",
+      "empty": "Este plan todavía no hace nada. Agrega una orden de mercado al lienzo y aparece aquí.",
       "noPrice": "Ningún paso tiene precio, así que no hay nada que dibujar en un gráfico.",
       "offChart": "Fuera del gráfico, estos no tienen precio",
       "average": "Entrada media si se ejecutan todas las órdenes",
@@ -5651,8 +5651,8 @@
       "stallUp": "{{after}} después de la ejecución, si el precio ha subido {{move}} o más, se cierra {{share}} a mercado. Si no, no pasa nada.",
       "addStop": "Agregar stop loss",
       "venue": "Exchange",
-      "sentence": "Las últimas {{hours}} horas, y qué pasa después de <side/> <amount/> a {{price}}. Arrastra un nivel.",
-      "sentenceBare": "Qué pasa después de <side/> <amount/>. Arrastra un nivel.",
+      "sentence": "Las últimas {{hours}} horas, y qué pasa al <side/> <amount/> con este plan. Arrastra un nivel.",
+      "sentenceBare": "Qué pasa al <side/> <amount/> con este plan. Arrastra un nivel.",
       "buy": "comprar",
       "sell": "vender",
       "amount": "Monto de la orden",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "Cierra {{covered}}, y el resto queda abierto si el precio cae.",
           "rises": "Cierra {{covered}}, y el resto queda abierto si el precio sube."
-        }
+        },
+        "entry": "El panel de operaciones no coloca ninguna orden por sí solo, así que las salidas no tienen nada que cerrar."
       },
       "gain": "Si se ejecutan todos los take profit",
       "loss": "Si salta el stop loss",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} comprar {{share}}",
       "sells": "{{move}} vender {{share}}",
       "after": "después de {{time}}",
-      "fills": "Se ejecuta tu orden",
       "buysThen": "Compra {{share}}",
       "sellsThen": "Vende {{share}}",
       "whateverPrice": "al precio que haya en ese momento",
       "nothing": "no pasa nada",
       "closes": "Cerrar {{size}}",
-      "show": "Ver el plan"
+      "show": "Ver el plan",
+      "priceNow": "Precio ahora",
+      "starts": "Lo ejecutas",
+      "noEntry": "Nada abre la operación.",
+      "addEntry": "Agregar orden de mercado"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "Este paso viene de un plugin que no está instalado.",
       "settings": "Revisa sus ajustes. {{detail}}",
       "noEvent": "Todavía nada lo activa. Agrega un evento.",
-      "noChannel": "Todavía no tiene cómo avisarte. Agrega un canal."
+      "noChannel": "Todavía no tiene cómo avisarte. Agrega un canal.",
+      "noEntry": "Nada abre la operación antes de este paso, así que no tiene nada que cerrar. Agrega antes una orden de mercado."
     },
     "actionsFor": "Más para {{name}}",
     "unsavedTitle": "¿Guardar tus cambios en {{name}}?",

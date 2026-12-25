@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "Order Anda, begitu tereksekusi",
+      "start": "Sisi dan jumlah pilihan Anda",
       "oppositeHint": "Menjual setelah beli, membeli setelah jual",
-      "inheritHint": "Membeli setelah beli, menjual setelah jual",
-      "ofTheOrder": "dari order",
+      "inheritHint": "Sisi yang Anda pilih di panel trading",
+      "ofTheOrder": "dari jumlah",
       "fixedAmount": "jumlah tetap",
       "percentFromPrice": "Persen dari harga",
       "distanceFromPrice": "Jarak dari harga",
@@ -5643,7 +5643,7 @@
       "title": "Rencana",
       "onChart": "Rencana di grafik",
       "inTime": "Rencana menurut waktu",
-      "empty": "Belum ada yang terjadi setelah order Anda. Tambahkan langkah ke kanvas, dan akan muncul di sini.",
+      "empty": "Rencana ini belum melakukan apa pun. Tambahkan market order ke kanvas, dan akan muncul di sini.",
       "noPrice": "Tidak ada langkah di sini yang punya harga, jadi tidak ada yang digambar di grafik.",
       "offChart": "Tidak di grafik, yang ini tidak punya harga",
       "average": "Harga masuk rata-rata jika semua order tereksekusi",
@@ -5651,8 +5651,8 @@
       "stallUp": "{{after}} setelah eksekusi, jika harga naik {{move}} atau lebih, {{share}} ditutup di harga pasar. Jika tidak, tidak terjadi apa-apa.",
       "addStop": "Tambahkan stop loss",
       "venue": "Exchange",
-      "sentence": "{{hours}} jam terakhir, dan apa yang terjadi setelah Anda <side/> <amount/> di {{price}}. Geser sebuah level.",
-      "sentenceBare": "Apa yang terjadi setelah Anda <side/> <amount/>. Geser sebuah level.",
+      "sentence": "{{hours}} jam terakhir, dan apa yang terjadi jika Anda <side/> <amount/> dengan rencana ini. Geser sebuah level.",
+      "sentenceBare": "Apa yang terjadi jika Anda <side/> <amount/> dengan rencana ini. Geser sebuah level.",
       "buy": "membeli",
       "sell": "menjual",
       "amount": "Jumlah order",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "Menutup {{covered}}, dan sisanya tetap terbuka jika harga turun.",
           "rises": "Menutup {{covered}}, dan sisanya tetap terbuka jika harga naik."
-        }
+        },
+        "entry": "Panel trading tidak memasang order dengan sendirinya, jadi langkah keluar di sini tidak punya apa pun untuk ditutup."
       },
       "gain": "Jika semua take profit tereksekusi",
       "loss": "Jika stop loss tersentuh",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} beli {{share}}",
       "sells": "{{move}} jual {{share}}",
       "after": "setelah {{time}}",
-      "fills": "Order Anda tereksekusi",
       "buysThen": "Membeli {{share}}",
       "sellsThen": "Menjual {{share}}",
       "whateverPrice": "di harga saat itu",
       "nothing": "tidak terjadi apa-apa",
       "closes": "Tutup {{size}}",
-      "show": "Lihat rencana"
+      "show": "Lihat rencana",
+      "priceNow": "Harga sekarang",
+      "starts": "Anda menjalankannya",
+      "noEntry": "Tidak ada yang membuka trade.",
+      "addEntry": "Tambahkan market order"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "Langkah ini berasal dari plugin yang tidak terpasang.",
       "settings": "Periksa pengaturannya. {{detail}}",
       "noEvent": "Belum ada yang memicunya. Tambahkan peristiwa.",
-      "noChannel": "Belum ada cara untuk memberi tahu Anda. Tambahkan saluran."
+      "noChannel": "Belum ada cara untuk memberi tahu Anda. Tambahkan saluran.",
+      "noEntry": "Tidak ada yang membuka trade sebelum langkah ini, jadi tidak ada yang bisa ditutup. Tambahkan market order sebelumnya."
     },
     "actionsFor": "Lainnya untuk {{name}}",
     "unsavedTitle": "Simpan perubahan Anda di {{name}}?",

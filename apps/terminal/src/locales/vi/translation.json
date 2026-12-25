@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "Lệnh của bạn, ngay khi khớp",
+      "start": "Chiều và số tiền bạn chọn",
       "oppositeHint": "Bán sau khi mua, mua sau khi bán",
-      "inheritHint": "Mua sau khi mua, bán sau khi bán",
-      "ofTheOrder": "của lệnh",
+      "inheritHint": "Chiều bạn chọn trong bảng giao dịch",
+      "ofTheOrder": "của số tiền",
       "fixedAmount": "một số tiền cố định",
       "percentFromPrice": "Phần trăm so với giá",
       "distanceFromPrice": "Khoảng cách so với giá",
@@ -5643,7 +5643,7 @@
       "title": "Kế hoạch",
       "onChart": "Kế hoạch trên biểu đồ",
       "inTime": "Kế hoạch theo thời gian",
-      "empty": "Sau lệnh của bạn chưa có gì xảy ra. Thêm một bước vào khung vẽ, nó sẽ hiện ở đây.",
+      "empty": "Kế hoạch này chưa làm gì cả. Thêm một lệnh thị trường vào khung vẽ, nó sẽ hiện ở đây.",
       "noPrice": "Không bước nào ở đây có giá nên không có gì để vẽ trên biểu đồ.",
       "offChart": "Không nằm trên biểu đồ vì không có giá",
       "average": "Giá vào trung bình nếu mọi lệnh đều khớp",
@@ -5651,8 +5651,8 @@
       "stallUp": "{{after}} sau khi khớp, nếu giá tăng {{move}} trở lên thì {{share}} được đóng theo giá thị trường. Nếu không thì không có gì xảy ra.",
       "addStop": "Thêm cắt lỗ",
       "venue": "Sàn giao dịch",
-      "sentence": "{{hours}} giờ qua, và điều gì xảy ra sau khi bạn <side/> <amount/> tại {{price}}. Kéo một mức.",
-      "sentenceBare": "Điều gì xảy ra sau khi bạn <side/> <amount/>. Kéo một mức.",
+      "sentence": "{{hours}} giờ qua, và điều gì xảy ra nếu bạn <side/> <amount/> theo kế hoạch này. Kéo một mức.",
+      "sentenceBare": "Điều gì xảy ra nếu bạn <side/> <amount/> theo kế hoạch này. Kéo một mức.",
       "buy": "mua",
       "sell": "bán",
       "amount": "Giá trị lệnh",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "Nó đóng {{covered}}, phần còn lại vẫn mở nếu giá giảm.",
           "rises": "Nó đóng {{covered}}, phần còn lại vẫn mở nếu giá tăng."
-        }
+        },
+        "entry": "Bảng giao dịch không tự đặt lệnh nào, nên các lệnh thoát ở đây không có gì để đóng."
       },
       "gain": "Nếu mọi mức chốt lời đều khớp",
       "loss": "Nếu chạm cắt lỗ",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} mua {{share}}",
       "sells": "{{move}} bán {{share}}",
       "after": "sau {{time}}",
-      "fills": "Lệnh của bạn khớp",
       "buysThen": "Mua {{share}}",
       "sellsThen": "Bán {{share}}",
       "whateverPrice": "theo giá tại lúc đó",
       "nothing": "không có gì xảy ra",
       "closes": "Đóng {{size}}",
-      "show": "Xem kế hoạch"
+      "show": "Xem kế hoạch",
+      "priceNow": "Giá hiện tại",
+      "starts": "Bạn chạy kế hoạch",
+      "noEntry": "Không có gì mở giao dịch.",
+      "addEntry": "Thêm lệnh thị trường"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "Bước này đến từ một plugin chưa được cài đặt.",
       "settings": "Hãy kiểm tra cài đặt của nó. {{detail}}",
       "noEvent": "Chưa có gì kích hoạt nó. Hãy thêm một sự kiện.",
-      "noChannel": "Nó chưa có cách nào báo cho bạn. Hãy thêm một kênh."
+      "noChannel": "Nó chưa có cách nào báo cho bạn. Hãy thêm một kênh.",
+      "noEntry": "Trước bước này không có gì mở giao dịch, nên nó không có gì để đóng. Hãy thêm một lệnh thị trường trước nó."
     },
     "actionsFor": "Thêm tùy chọn cho {{name}}",
     "unsavedTitle": "Giữ các thay đổi của bạn trong {{name}}?",

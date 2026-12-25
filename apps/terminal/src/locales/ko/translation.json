@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "주문이 체결되는 순간",
+      "start": "직접 고른 방향과 금액",
       "oppositeHint": "매수 뒤에는 매도, 매도 뒤에는 매수",
-      "inheritHint": "매수 뒤에는 매수, 매도 뒤에는 매도",
-      "ofTheOrder": "(주문 기준)",
+      "inheritHint": "트레이드 패널에서 고른 방향",
+      "ofTheOrder": "(금액 기준)",
       "fixedAmount": "고정 금액",
       "percentFromPrice": "가격 대비 퍼센트",
       "distanceFromPrice": "가격과의 거리",
@@ -5643,7 +5643,7 @@
       "title": "플랜",
       "onChart": "차트에서 본 플랜",
       "inTime": "시간순 플랜",
-      "empty": "주문 뒤에 아직 아무 일도 일어나지 않습니다. 캔버스에 단계를 추가하면 여기에 표시됩니다.",
+      "empty": "이 플랜은 아직 아무 일도 하지 않습니다. 캔버스에 시장가 주문을 추가하면 여기에 표시됩니다.",
       "noPrice": "가격이 있는 단계가 없어서 차트에 그릴 것이 없습니다.",
       "offChart": "차트에 없음 (가격이 없는 단계)",
       "average": "모든 주문이 체결될 때의 평균 진입가",
@@ -5651,10 +5651,10 @@
       "stallUp": "체결 {{after}} 뒤 가격이 {{move}} 이상 올랐으면 {{share}}를 시장가로 청산합니다. 아니면 아무 일도 일어나지 않습니다.",
       "addStop": "손절 추가",
       "venue": "거래소",
-      "sentence": "최근 {{hours}}시간, 그리고 {{price}}에 <amount/> <side/> 뒤에 일어나는 일입니다. 가격선을 끌어 보세요.",
-      "sentenceBare": "<amount/> <side/> 뒤에 일어나는 일입니다. 가격선을 끌어 보세요.",
-      "buy": "매수한",
-      "sell": "매도한",
+      "sentence": "최근 {{hours}}시간, 그리고 이 플랜으로 <amount/> <side/> 일어나는 일입니다. 가격선을 끌어 보세요.",
+      "sentenceBare": "이 플랜으로 <amount/> <side/> 일어나는 일입니다. 가격선을 끌어 보세요.",
+      "buy": "매수하면",
+      "sell": "매도하면",
       "amount": "주문 금액",
       "noCandles": "{{venue}}에 {{pair}} 캔들이 없어서 퍼센트만 그립니다.",
       "noStop": "손절이 없습니다.",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "{{covered}}를 청산하고, 가격이 내리면 나머지는 열린 채로 남습니다.",
           "rises": "{{covered}}를 청산하고, 가격이 오르면 나머지는 열린 채로 남습니다."
-        }
+        },
+        "entry": "트레이드 패널만으로는 주문이 나가지 않으므로, 여기 있는 청산 단계는 청산할 것이 없습니다."
       },
       "gain": "모든 익절이 체결되면",
       "loss": "손절에 걸리면",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} {{share}} 매수",
       "sells": "{{move}} {{share}} 매도",
       "after": "{{time}} 뒤",
-      "fills": "주문 체결",
       "buysThen": "{{share}} 매수",
       "sellsThen": "{{share}} 매도",
       "whateverPrice": "그 시점의 가격으로",
       "nothing": "아무 일도 없음",
       "closes": "{{size}} 청산",
-      "show": "플랜 보기"
+      "show": "플랜 보기",
+      "priceNow": "현재 가격",
+      "starts": "플랜 실행",
+      "noEntry": "거래를 여는 것이 없습니다.",
+      "addEntry": "시장가 주문 추가"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "이 단계는 설치되지 않은 플러그인의 단계입니다.",
       "settings": "설정을 확인하세요. {{detail}}",
       "noEvent": "아직 시작하게 하는 것이 없습니다. 이벤트를 추가하세요.",
-      "noChannel": "아직 알려 줄 방법이 없습니다. 채널을 추가하세요."
+      "noChannel": "아직 알려 줄 방법이 없습니다. 채널을 추가하세요.",
+      "noEntry": "이 단계 앞에 거래를 여는 것이 없어 청산할 것이 없습니다. 앞에 시장가 주문을 추가하세요."
     },
     "actionsFor": "{{name}} 더 보기",
     "unsavedTitle": "{{name}}의 변경 사항을 유지할까요?",

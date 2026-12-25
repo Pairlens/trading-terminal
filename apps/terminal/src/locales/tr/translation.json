@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "Emrin, gerçekleştiği an",
+      "start": "Seçtiğin yön ve tutar",
       "oppositeHint": "Alımdan sonra satar, satımdan sonra alır",
-      "inheritHint": "Alımdan sonra alır, satımdan sonra satar",
-      "ofTheOrder": "emrin",
+      "inheritHint": "İşlem panelinde seçtiğin yön",
+      "ofTheOrder": "tutarın",
       "fixedAmount": "sabit bir tutar",
       "percentFromPrice": "Fiyata göre yüzde",
       "distanceFromPrice": "Fiyata uzaklık",
@@ -5643,7 +5643,7 @@
       "title": "Plan",
       "onChart": "Grafikte plan",
       "inTime": "Zaman içinde plan",
-      "empty": "Emrinden sonra henüz bir şey olmuyor. Tuvale bir adım ekle, burada görünür.",
+      "empty": "Bu plan henüz bir şey yapmıyor. Tuvale bir piyasa emri ekle, burada görünür.",
       "noPrice": "Buradaki adımların hiçbirinin fiyatı yok, bu yüzden grafikte çizilecek bir şey yok.",
       "offChart": "Grafikte değil, bunların fiyatı yok",
       "average": "Tüm emirler gerçekleşirse ortalama giriş",
@@ -5651,10 +5651,10 @@
       "stallUp": "Gerçekleşmeden {{after}} sonra fiyat {{move}} veya daha fazla yükselmişse {{share}} piyasa fiyatından kapatılır. Yoksa hiçbir şey olmaz.",
       "addStop": "Zarar durdur ekle",
       "venue": "Borsa",
-      "sentence": "Son {{hours}} saat ve {{price}} fiyatından <amount/> <side/> sonra olacaklar. Bir seviyeyi sürükle.",
-      "sentenceBare": "<amount/> <side/> sonra olacaklar. Bir seviyeyi sürükle.",
-      "buy": "aldıktan",
-      "sell": "sattıktan",
+      "sentence": "Son {{hours}} saat ve bu planla <amount/> <side/> olacaklar. Bir seviyeyi sürükle.",
+      "sentenceBare": "Bu planla <amount/> <side/> olacaklar. Bir seviyeyi sürükle.",
+      "buy": "alırsan",
+      "sell": "satarsan",
       "amount": "Emir tutarı",
       "noCandles": "{{venue}} {{pair}} için mum vermiyor, bu yüzden yalnızca yüzdeler çizilir.",
       "noStop": "Zarar durdur yok.",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "{{covered}} kapatır, fiyat düşerse kalanı açık kalır.",
           "rises": "{{covered}} kapatır, fiyat yükselirse kalanı açık kalır."
-        }
+        },
+        "entry": "İşlem paneli kendi başına emir göndermez, bu yüzden buradaki çıkışların kapatacağı bir şey yok."
       },
       "gain": "Tüm kâr al emirleri gerçekleşirse",
       "loss": "Zarar durdur çalışırsa",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} {{share}} al",
       "sells": "{{move}} {{share}} sat",
       "after": "{{time}} sonra",
-      "fills": "Emrin gerçekleşir",
       "buysThen": "{{share}} alır",
       "sellsThen": "{{share}} satar",
       "whateverPrice": "o anki fiyat neyse ondan",
       "nothing": "hiçbir şey olmaz",
       "closes": "{{size}} kapat",
-      "show": "Planı gör"
+      "show": "Planı gör",
+      "priceNow": "Şu anki fiyat",
+      "starts": "Çalıştırırsın",
+      "noEntry": "İşlemi açan bir şey yok.",
+      "addEntry": "Piyasa emri ekle"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "Bu adım, yüklü olmayan bir eklentiden geliyor.",
       "settings": "Ayarlarını kontrol et. {{detail}}",
       "noEvent": "Onu henüz hiçbir şey başlatmıyor. Bir olay ekle.",
-      "noChannel": "Sana ulaşmasının henüz bir yolu yok. Bir kanal ekle."
+      "noChannel": "Sana ulaşmasının henüz bir yolu yok. Bir kanal ekle.",
+      "noEntry": "Bu adımdan önce işlemi açan bir şey yok, bu yüzden kapatacağı bir şey de yok. Önüne bir piyasa emri ekle."
     },
     "actionsFor": "{{name}} için diğer seçenekler",
     "unsavedTitle": "{{name}} üzerindeki değişikliklerin kalsın mı?",

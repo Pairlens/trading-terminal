@@ -29,6 +29,8 @@ function issueText(
       return t('flow.problem.unreachable')
     case 'unknown-step':
       return t('flow.problem.unknown')
+    case 'no-entry':
+      return t('flow.problem.noEntry')
     case 'no-event':
       return t('flow.problem.noEvent')
     case 'no-channel':

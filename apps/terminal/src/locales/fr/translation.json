@@ -5598,10 +5598,10 @@
       }
     },
     "node": {
-      "start": "Votre ordre, dès qu’il est exécuté",
+      "start": "Le sens et le montant choisis",
       "oppositeHint": "Vend après un achat, achète après une vente",
-      "inheritHint": "Achète après un achat, vend après une vente",
-      "ofTheOrder": "de l’ordre",
+      "inheritHint": "Le sens choisi dans le panneau de trading",
+      "ofTheOrder": "du montant",
       "fixedAmount": "un montant fixe",
       "percentFromPrice": "Pourcentage par rapport au prix",
       "distanceFromPrice": "Distance par rapport au prix",
@@ -5643,7 +5643,7 @@
       "title": "Le plan",
       "onChart": "Le plan sur le graphique",
       "inTime": "Le plan dans le temps",
-      "empty": "Rien ne se passe encore après votre ordre. Ajoutez une étape au canevas, et elle s’affiche ici.",
+      "empty": "Ce plan ne fait encore rien. Ajoutez un ordre au marché au canevas, et il s’affiche ici.",
       "noPrice": "Aucune étape n’a de prix ici, il n’y a donc rien à dessiner sur un graphique.",
       "offChart": "Hors du graphique, celles-ci n’ont pas de prix",
       "average": "Entrée moyenne si tous les ordres sont exécutés",
@@ -5651,10 +5651,10 @@
       "stallUp": "{{after}} après l’exécution, si le prix a monté de {{move}} ou plus, {{share}} est fermé au marché. Sinon, rien ne se passe.",
       "addStop": "Ajouter un stop loss",
       "venue": "Exchange",
-      "sentence": "Les {{hours}} dernières heures, et ce qui se passe après avoir <side/> <amount/> à {{price}}. Faites glisser un niveau.",
-      "sentenceBare": "Ce qui se passe après avoir <side/> <amount/>. Faites glisser un niveau.",
-      "buy": "acheté",
-      "sell": "vendu",
+      "sentence": "Les {{hours}} dernières heures, et ce qui se passe si vous <side/> <amount/> avec ce plan. Faites glisser un niveau.",
+      "sentenceBare": "Ce qui se passe si vous <side/> <amount/> avec ce plan. Faites glisser un niveau.",
+      "buy": "achetez",
+      "sell": "vendez",
       "amount": "Montant de l’ordre",
       "noCandles": "{{venue}} n’a pas de bougies pour {{pair}}, seuls les pourcentages sont donc dessinés.",
       "noStop": "Pas de stop loss.",
@@ -5675,7 +5675,8 @@
         "partial": {
           "falls": "Il ferme {{covered}}, et le reste demeure ouvert si le prix baisse.",
           "rises": "Il ferme {{covered}}, et le reste demeure ouvert si le prix monte."
-        }
+        },
+        "entry": "Le panneau de trading ne passe aucun ordre de lui-même : les sorties n’ont donc rien à fermer."
       },
       "gain": "Si tous les take profits sont exécutés",
       "loss": "Si le stop loss est touché",
@@ -5689,13 +5690,16 @@
       "buys": "{{move}} acheter {{share}}",
       "sells": "{{move}} vendre {{share}}",
       "after": "après {{time}}",
-      "fills": "Votre ordre est exécuté",
       "buysThen": "Achète {{share}}",
       "sellsThen": "Vend {{share}}",
       "whateverPrice": "au prix du moment",
       "nothing": "rien ne se passe",
       "closes": "Fermer {{size}}",
-      "show": "Voir le plan"
+      "show": "Voir le plan",
+      "priceNow": "Prix actuel",
+      "starts": "Vous le lancez",
+      "noEntry": "Rien n’ouvre le trade.",
+      "addEntry": "Ajouter un ordre au marché"
     }
   },
   "dexChains": {
@@ -8113,7 +8117,8 @@
       "unknown": "Cette étape vient d’un plugin qui n’est pas installé.",
       "settings": "Vérifiez ses réglages. {{detail}}",
       "noEvent": "Rien ne le déclenche pour l’instant. Ajoutez un événement.",
-      "noChannel": "Il n’a encore aucun moyen de vous joindre. Ajoutez un canal."
+      "noChannel": "Il n’a encore aucun moyen de vous joindre. Ajoutez un canal.",
+      "noEntry": "Rien n’ouvre le trade avant cette étape, elle n’a donc rien à fermer. Ajoutez un ordre au marché avant elle."
     },
     "actionsFor": "Plus pour {{name}}",
     "unsavedTitle": "Garder vos modifications de {{name}} ?",

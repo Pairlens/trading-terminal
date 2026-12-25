@@ -5603,10 +5603,10 @@
       }
     },
     "node": {
-      "start": "Your order, the moment it fills",
+      "start": "Side and amount from your ticket",
       "oppositeHint": "Sells after a buy, buys after a sell",
-      "inheritHint": "Buys after a buy, sells after a sell",
-      "ofTheOrder": "of the order",
+      "inheritHint": "The side you pick in the ticket",
+      "ofTheOrder": "of the amount",
       "fixedAmount": "a fixed amount",
       "percentFromPrice": "Percent from the price",
       "distanceFromPrice": "Distance from the price",
@@ -5648,7 +5648,7 @@
       "title": "The plan",
       "onChart": "The plan on the chart",
       "inTime": "The plan in time",
-      "empty": "Nothing happens after your order yet. Add a step to the canvas, and it shows here.",
+      "empty": "This plan does nothing yet. Add a market order to the canvas, and it shows here.",
       "noPrice": "No step here has a price, so there is nothing to draw on a chart.",
       "offChart": "Not on the chart, these have no price",
       "average": "Average entry if every order fills",
@@ -5656,8 +5656,8 @@
       "stallUp": "{{after}} after the fill, if price is up {{move}} or more, {{share}} is closed at market. Otherwise nothing happens.",
       "addStop": "Add Stop Loss",
       "venue": "Exchange",
-      "sentence": "The last {{hours}} hours, and what happens after you <side/> <amount/> at {{price}}. Drag a level.",
-      "sentenceBare": "What happens after you <side/> <amount/>. Drag a level.",
+      "sentence": "The last {{hours}} hours, and what happens if you <side/> <amount/> with this plan. Drag a level.",
+      "sentenceBare": "What happens if you <side/> <amount/> with this plan. Drag a level.",
       "buy": "buy",
       "sell": "sell",
       "amount": "Order amount",
@@ -5680,7 +5680,8 @@
         "partial": {
           "falls": "It closes {{covered}}, and the rest stays open if price falls.",
           "rises": "It closes {{covered}}, and the rest stays open if price rises."
-        }
+        },
+        "entry": "The ticket places no order by itself, so the exits here have nothing to close."
       },
       "gain": "If every take profit fills",
       "loss": "If the stop loss hits",
@@ -5694,13 +5695,16 @@
       "buys": "{{move}} buy {{share}}",
       "sells": "{{move}} sell {{share}}",
       "after": "after {{time}}",
-      "fills": "Your order fills",
       "buysThen": "Buys {{share}}",
       "sellsThen": "Sells {{share}}",
       "whateverPrice": "at whatever the price is then",
       "nothing": "nothing happens",
       "closes": "Close {{size}}",
-      "show": "See the plan"
+      "show": "See the plan",
+      "priceNow": "Price now",
+      "starts": "You run it",
+      "noEntry": "Nothing opens the trade.",
+      "addEntry": "Add Market Order"
     }
   },
   "dexChains": {
@@ -8118,7 +8122,8 @@
       "unknown": "This step comes from a plugin that is not installed.",
       "settings": "Check its settings. {{detail}}",
       "noEvent": "Nothing sets it off yet. Add an event.",
-      "noChannel": "It has no way to reach you yet. Add a channel."
+      "noChannel": "It has no way to reach you yet. Add a channel.",
+      "noEntry": "Nothing opens the trade before this step, so it has nothing to close. Add a market order before it."
     },
     "actionsFor": "More for {{name}}",
     "unsavedTitle": "Keep your changes to {{name}}?",
