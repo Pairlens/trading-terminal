@@ -163,6 +163,57 @@ describe('PluginManager', () => {
     })
   })
 
+  describe('switching a plugin off and on', () => {
+    /** A plugin like our connectors: once destroyed, it answers nothing. */
+    const makeOneLife = () => {
+      const built: Array<{ config: unknown }> = []
+      const factory = (m: PluginManifest) => {
+        const self = { config: undefined as unknown, destroyed: false }
+        built.push(self)
+        return makeInstance(m, {
+          initialize: (config) => {
+            self.config = config
+            return Promise.resolve()
+          },
+          destroy: () => {
+            self.destroyed = true
+            return Promise.resolve()
+          },
+          execute: () =>
+            self.destroyed
+              ? Promise.reject(new Error('destroyed'))
+              : Promise.resolve('answered'),
+        })
+      }
+      return { built, factory }
+    }
+
+    it('answers again after off and on, with the new config', async () => {
+      const { built, factory } = makeOneLife()
+      await manager.installPlugin(makeManifest('plugin-a'), factory)
+      await manager.activatePlugin('plugin-a', { key: 'old' })
+      await manager.deactivatePlugin('plugin-a')
+      await manager.activatePlugin('plugin-a', { key: 'new' })
+
+      expect(await manager.execute('market-data:discovery', {})).toBe(
+        'answered',
+      )
+      expect(built.map((plugin) => plugin.config)).toEqual([
+        { key: 'old' },
+        { key: 'new' },
+      ])
+    })
+
+    it('keeps one instance while the plugin stays on', async () => {
+      const { built, factory } = makeOneLife()
+      await manager.installPlugin(makeManifest('plugin-a'), factory)
+      await manager.activatePlugin('plugin-a', { key: 'one' })
+      await manager.activatePlugin('plugin-a', { key: 'two' })
+
+      expect(built).toHaveLength(1)
+    })
+  })
+
   describe('deactivatePlugin', () => {
     it('sets status to "disabled"', async () => {
       const manifest = makeManifest('plugin-a')
