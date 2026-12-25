@@ -17,18 +17,22 @@ if [ ! -d "$app" ]; then
   app="$work/Pairlens.app"
 fi
 
-codesign --verify --strict "$app"
+print_key() { /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2>/dev/null || true; }
+expected="$(dirname "$0")/../../src-tauri/Entitlements.plist"
+team="$(print_key com.apple.developer.team-identifier "$expected")"
+# The group is the one saved keys belong to. A different one is as good as
+# none: the app would start with every key missing.
+group="$(print_key keychain-access-groups:0 "$expected")"
+
+codesign --verify --strict \
+  -R "=anchor apple generic and certificate leaf[subject.OU] = \"$team\"" "$app" ||
+  { echo "Not signed by team $team"; exit 1; }
 test -f "$app/Contents/embedded.provisionprofile" ||
   { echo 'No provisioning profile inside the app'; exit 1; }
 codesign -d --entitlements "$work/entitlements.plist" --xml "$app"
-
-# The group in Entitlements.plist is the one saved keys belong to. A different
-# one is as good as none: the app would start with every key missing.
-wanted="$(/usr/libexec/PlistBuddy -c 'Print :keychain-access-groups:0' \
-  "$(dirname "$0")/../../src-tauri/Entitlements.plist")"
-signed="$(/usr/libexec/PlistBuddy -c 'Print :keychain-access-groups:0' "$work/entitlements.plist")"
-if [ "$signed" != "$wanted" ]; then
-  echo "Signed for '$signed' and not for '$wanted'"
+signed="$(print_key keychain-access-groups:0 "$work/entitlements.plist")"
+if [ -z "$group" ] || [ "$signed" != "$group" ]; then
+  echo "Signed for the keychain group '$signed' and not for '$group'"
   exit 1
 fi
 echo "ENTITLEMENTS OK: $signed"
