@@ -69,8 +69,10 @@ read and send in the terminal goes through. Bring your own key, or run keyless
 against the public node.
 
 **DEX data.** [GeckoTerminal](/plugins/geckoterminal) as primary and
-[DexPaprika](/plugins/dexpaprika) as fallback, both read-only.
-[DexScreener](/plugins/dexscreener) adds what lies on both sides of a pool.
+[DexPaprika](/plugins/dexpaprika) as fallback, both read-only. Their prices are
+for chains only. When an exchange doesn't answer you get its error, never the
+price of a pool with the same name. [DexScreener](/plugins/dexscreener) adds
+what lies on both sides of a pool.
 
 **NFT data.** [CoinGecko NFT](/plugins/coingecko-nft), keyless and read-only. It answers a collection's
 floor, volume, supply and holders on every chain, and refuses the book, the
