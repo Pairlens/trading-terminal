@@ -44,6 +44,7 @@ import { useMarketData } from '@/lib/market-data-provider'
 import { ABOUT, toast } from '@/lib/messages'
 import { stepCompatRequires, stepTypeLabel } from '@/lib/registry-labels'
 import { stepLook } from '@/lib/steps/step-look'
+import { openingOrder, stepHome } from '@/lib/workflows/step-home'
 import { stepSummary } from '@/lib/workflows/step-text'
 import { useWorkflowStepRegistry } from '@/lib/workflows/workflow-step-registry'
 import { useWorkflowRunStore } from '@/stores/workflow-run-store'
@@ -246,13 +247,16 @@ function OpenWorkflow() {
       isRoot: (step) => step.type === 'trigger',
       isFixed: (step) => step.type === 'trigger',
       startData: (type) => {
-        const opened = readDraft()?.steps.some(
-          (step) =>
-            step.type === 'market-order' && step.data.side !== 'opposite',
-        )
-        if (type === 'market-order' && !opened) return { ...ENTRY }
+        if (type === 'market-order' && !openingOrder(readDraft()?.steps ?? []))
+          return { ...ENTRY }
         return START[type] ? { ...START[type] } : undefined
       },
+      home: (type, from) =>
+        stepHome(
+          { type, category: registry.getDefinition(type)?.category ?? '' },
+          readDraft()?.steps ?? [],
+          from,
+        ),
     }),
     [registry],
   )

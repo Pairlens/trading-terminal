@@ -23,8 +23,10 @@ closes the trade, cancel the other: Pairlens does not do that yet.
 In Pairlens you build that once as a **workflow**, then fire it from the order
 ticket on any pair. Open **Workflows** in the left nav and start from one of the
 four plans (bracket the fill, scale out in three, ladder the entry, cut it if it
-stalls), or from a blank canvas: drag steps from the palette and connect them.
-Every step carries its own controls, so a size, a price or a wait is set right
+stalls), or from a blank canvas: press a step in the palette, or drag it where you
+want it. It arrives already connected, under the step you have selected. With
+nothing selected, an exit goes under the order that opens the trade. Every step
+carries its own controls, so a size, a price or a wait is set right
 there on the graph.
 
 Workflows go further than a plain bracket when you need it: scale out in

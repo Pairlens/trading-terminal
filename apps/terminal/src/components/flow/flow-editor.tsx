@@ -65,6 +65,11 @@ export type FlowRules = {
   isFixed: (step: GraphStep) => boolean
   /** What a new step is set to, when it should be more than its defaults. */
   startData?: (type: string) => Record<string, unknown> | undefined
+  /**
+   * The step to put a new one under, given the selected one. Nothing means
+   * under what starts the flow.
+   */
+  home?: (type: string, from: string | null) => string | null
 }
 
 /** What only the canvas knows, and only it can do. */
@@ -224,6 +229,8 @@ export function FlowEditorProvider({
         isRoot: (step) => live.current.rules.isRoot(step),
         isFixed: (step) => live.current.rules.isFixed(step),
         startData: (type) => live.current.rules.startData?.(type),
+        home: (type, from) =>
+          live.current.rules.home ? live.current.rules.home(type, from) : from,
       },
       remember,
       write: (stepId, data) => live.current.store.updateStepData(stepId, data),
@@ -255,8 +262,9 @@ export function FlowEditorProvider({
             ? step
             : undefined
         // Under the selected step, else under what starts the flow.
+        const home = rule.home ? rule.home(type, from) : from
         const source = takesInput
-          ? (leads(now.steps.find((step) => step.id === from)) ??
+          ? (leads(now.steps.find((step) => step.id === home)) ??
             leads(now.steps.find((step) => rule.isRoot(step))))
           : undefined
 
