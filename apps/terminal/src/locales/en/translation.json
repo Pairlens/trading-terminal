@@ -3949,7 +3949,8 @@
       "liquidationAway": "{{price}}, {{percent}}% away",
       "amountBack": "{{amount}} back",
       "thatIsMaxLoss": "That is the max loss",
-      "workflowNoEntry": "This plan closes a trade but never opens one. Add a market order before its exits."
+      "workflowNoEntry": "This plan closes a trade but never opens one. Add a market order before its exits.",
+      "workflowNeedsLimit": "{{venue}} needs a limit price on a stop loss or take profit, and this plan's exits are at market. They would be refused, so it can't run here."
     },
     "status": {
       "connecting": "Connecting…",

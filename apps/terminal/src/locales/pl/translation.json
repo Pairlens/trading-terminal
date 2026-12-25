@@ -4019,7 +4019,8 @@
       "liquidationAway": "{{price}}, {{percent}}% stąd",
       "amountBack": "{{amount}} z powrotem",
       "thatIsMaxLoss": "To maksymalna strata",
-      "workflowNoEntry": "Ten plan zamyka transakcję, ale nigdy jej nie otwiera. Dodaj zlecenie rynkowe przed wyjściami."
+      "workflowNoEntry": "Ten plan zamyka transakcję, ale nigdy jej nie otwiera. Dodaj zlecenie rynkowe przed wyjściami.",
+      "workflowNeedsLimit": "{{venue}} wymaga ceny limit przy stop lossie i take proficie, a wyjścia w tym planie są po cenie rynkowej. Zostałyby odrzucone, więc plan nie może tu ruszyć."
     },
     "status": {
       "connecting": "Łączenie…",

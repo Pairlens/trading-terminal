@@ -3949,7 +3949,8 @@
       "liquidationAway": "{{price}}, {{percent}} % entfernt",
       "amountBack": "{{amount}} zurück",
       "thatIsMaxLoss": "Das ist der maximale Verlust",
-      "workflowNoEntry": "Dieser Plan schließt einen Trade, eröffnet aber keinen. Füge vor den Ausstiegen eine Market-Order hinzu."
+      "workflowNoEntry": "Dieser Plan schließt einen Trade, eröffnet aber keinen. Füge vor den Ausstiegen eine Market-Order hinzu.",
+      "workflowNeedsLimit": "{{venue}} verlangt für Stop-Loss und Take-Profit einen Limitpreis, die Ausstiege dieses Plans laufen aber zum Marktpreis. Sie würden abgelehnt, deshalb kann der Plan hier nicht starten."
     },
     "status": {
       "connecting": "Verbinde…",

@@ -568,6 +568,12 @@ export type CcxtVenueConfig = {
    */
   orderParams?: Record<string, unknown>
   /**
+   * Our own order id the way this venue takes it. The terminal makes 32 hex
+   * characters, which most venues accept. An id a venue refuses takes the whole
+   * order down with it.
+   */
+  clientOrderId?: (id: string) => string
+  /**
    * The venue's ccxt class gates BASE-denominated market buys on a price
    * (`createMarketBuyOrderRequiresPrice`) so it can compute the cost to spend
    * — without one, `createOrder` throws client-side before any request. Six of

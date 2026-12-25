@@ -3949,7 +3949,8 @@
       "liquidationAway": "{{price}}, %{{percent}} uzakta",
       "amountBack": "{{amount}} geri alırsın",
       "thatIsMaxLoss": "En fazla kayıp bu",
-      "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin."
+      "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin.",
+      "workflowNeedsLimit": "{{venue}}, zarar durdur ve kâr al için limit fiyat ister; bu planın çıkışları ise piyasa fiyatından. Reddedilecekleri için plan burada çalışamaz."
     },
     "status": {
       "connecting": "Bağlanıyor…",

@@ -3949,7 +3949,8 @@
       "liquidationAway": "{{price}}, {{percent}}% 거리",
       "amountBack": "{{amount}} 돌려받음",
       "thatIsMaxLoss": "이것이 최대 손실입니다",
-      "workflowNoEntry": "이 플랜은 거래를 청산하기만 하고 진입하지 않습니다. 청산 단계 앞에 시장가 주문을 추가하세요."
+      "workflowNoEntry": "이 플랜은 거래를 청산하기만 하고 진입하지 않습니다. 청산 단계 앞에 시장가 주문을 추가하세요.",
+      "workflowNeedsLimit": "{{venue}}에서는 손절과 익절에 지정가가 필요한데, 이 플랜의 청산은 시장가입니다. 주문이 거부되므로 여기서는 실행할 수 없습니다."
     },
     "status": {
       "connecting": "연결 중…",

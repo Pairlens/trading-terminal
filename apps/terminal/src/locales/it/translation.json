@@ -3949,7 +3949,8 @@
       "liquidationAway": "{{price}}, a {{percent}}% di distanza",
       "amountBack": "Recuperi {{amount}}",
       "thatIsMaxLoss": "È la perdita massima",
-      "workflowNoEntry": "Questo piano chiude un’operazione ma non la apre mai. Aggiungi un ordine di mercato prima delle sue uscite."
+      "workflowNoEntry": "Questo piano chiude un’operazione ma non la apre mai. Aggiungi un ordine di mercato prima delle sue uscite.",
+      "workflowNeedsLimit": "{{venue}} richiede un prezzo limite per stop loss e take profit, ma le uscite di questo piano sono a mercato. Verrebbero rifiutate, quindi qui il piano non può partire."
     },
     "status": {
       "connecting": "Connessione…",

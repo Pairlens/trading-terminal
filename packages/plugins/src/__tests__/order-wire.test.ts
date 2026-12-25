@@ -9,14 +9,17 @@
  * loss or a take profit went out as a plain market order, or as its own
  * opposite, and filled the moment it landed.
  *
+ * A third one is the size. Several venues read the size of a market buy as
+ * money, and coins sent there buy the wrong amount: 1000 DOGE for 1000 USDT.
+ *
  * So these read the message itself, for every venue, and the first test fails
  * when a venue is added without an entry here.
  */
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'bun:test'
-import { placeOnWire } from '../test-utils/order-wire'
-import type { WireMessage } from '../test-utils/order-wire'
+import { cancelOnWire, placeOnWire } from '../test-utils/order-wire'
+import type { WireAccount, WireMessage } from '../test-utils/order-wire'
 import type { CcxtVenueConfig } from '../ccxt-connector/types'
 import type { CcxtFuturesVenueConfig } from '../ccxt-futures-connector/futures-types'
 import type { OrderParams } from '@pairlens/market-engine/types'
@@ -151,7 +154,13 @@ const CASES: Record<string, VenueCase> = {
   bitget: {
     paper: header('paptrading'),
     sell: {
-      slMarket: { stopLoss: '57000', slOrderType: 'market' },
+      // Only the size of the order, not the whole position.
+      slMarket: {
+        stopLoss: '57000',
+        slOrderType: 'market',
+        slTriggerBy: 'market',
+        tpslMode: 'partial',
+      },
       slLimit: { stopLoss: '57000', slLimitPrice: '56900' },
       tpMarket: { takeProfit: '63000', tpOrderType: 'market' },
       tpLimit: { takeProfit: '63000', tpLimitPrice: '62900' },
@@ -290,12 +299,172 @@ async function venueConfig(
   const venue = Object.entries(module).find(([key]) =>
     key.endsWith('CcxtVenue'),
   )?.[1] as CcxtVenueConfig
-  // Bitvavo wants an operator id on every order and the connector does not
-  // send one yet, so ccxt refuses before there is anything to read.
-  return name === 'bitvavo'
-    ? { ...venue, options: { ...venue.options, options: { operatorId: 1 } } }
-    : venue
+  return venue
 }
+
+/** The id the terminal gives every order, which some venues are picky about. */
+const ORDER_ID = '0123456789abcdef0123456789abcdef'
+
+const NO_MONEY = 'size the order in BTC'
+
+/**
+ * A market buy of 0.01 BTC and one of 600 in money, at 60000. Which field a
+ * venue takes each in, and whether that field holds coins or money.
+ */
+const BUYS: Record<
+  string,
+  { coins: Record<string, unknown>; money: Record<string, unknown> | string }
+> = {
+  binance: { coins: { quantity: '0.01' }, money: { quoteOrderQty: '600' } },
+  okx: {
+    coins: { sz: '0.01', tgtCcy: 'base_ccy' },
+    money: { sz: '600', tgtCcy: 'quote_ccy' },
+  },
+  // Without a `marketUnit` ByBit reads the size of a market buy as money.
+  bybit: {
+    coins: { qty: '0.01', marketUnit: 'baseCoin' },
+    money: { qty: '600' },
+  },
+  kucoin: { coins: { size: '0.01' }, money: { funds: '600' } },
+  // Money both times on these five: coins are converted at the last price.
+  gate: { coins: { amount: '600' }, money: { amount: '600' } },
+  bitget: { coins: { qty: '600' }, money: { qty: '600' } },
+  htx: { coins: { amount: '600' }, money: { amount: '600' } },
+  upbit: {
+    coins: { ord_type: 'price', price: '600' },
+    money: { ord_type: 'price', price: '600' },
+  },
+  coinbase: {
+    coins: {
+      order_configuration: { market_market_ioc: { quote_size: '600' } },
+    },
+    money: {
+      order_configuration: { market_market_ioc: { quote_size: '600' } },
+    },
+  },
+  bitfinex: { coins: { amount: '0.01' }, money: NO_MONEY },
+  cryptocom: { coins: { quantity: '0.01' }, money: NO_MONEY },
+  mexc: { coins: { quantity: '0.01' }, money: { quoteOrderQty: '600' } },
+  bitvavo: { coins: { amount: '0.01' }, money: { amountQuote: '600' } },
+  kraken: {
+    coins: { order_qty: 0.01 },
+    money: { volume: '600', oflags: 'viqc' },
+  },
+}
+
+/** Where the order sits inside a frame on the venues that place by socket. */
+function orderOf({ body }: WireMessage): Record<string, any> {
+  const payload = body['payload'] as { req_param?: object } | undefined
+  return (payload?.req_param ?? body['params'] ?? body) as Record<string, any>
+}
+
+describe('the size of a market buy', () => {
+  it('covers every spot venue', () => {
+    const spot = Object.keys(CASES).filter((name) => !CASES[name]?.futures)
+    expect(Object.keys(BUYS).sort()).toEqual(spot.sort())
+  })
+
+  const buy = async (
+    name: string,
+    order: Partial<OrderParams>,
+    account?: WireAccount,
+  ) =>
+    placeOnWire(
+      await venueConfig(name),
+      {
+        mode: 'live',
+        side: 'buy',
+        type: 'market',
+        clientOrderId: ORDER_ID,
+        ...order,
+      },
+      { account },
+    )
+  const COINS = { size: '0.01', tgtCcy: 'base_ccy' } as const
+  const MONEY = { size: '600', tgtCcy: 'quote_ccy' } as const
+
+  for (const [name, { coins, money }] of Object.entries(BUYS)) {
+    it(`is what was asked for on ${name}`, async () => {
+      const inCoins = await buy(name, COINS)
+      expect(inCoins.sent).toHaveLength(1)
+      expect(orderOf(inCoins.sent[0])).toMatchObject(coins)
+
+      const inMoney = await buy(name, MONEY)
+      if (typeof money === 'string') {
+        expect(inMoney.sent).toEqual([])
+        expect(inMoney.result.error).toContain(money)
+        return
+      }
+      expect(inMoney.sent).toHaveLength(1)
+      expect(orderOf(inMoney.sent[0])).toMatchObject(money)
+    })
+  }
+
+  it('is money on a classic Bitget account too', async () => {
+    for (const order of [COINS, MONEY]) {
+      const { sent } = await buy('bitget', order, 'classic')
+      expect(sent.map((message) => message.path)).toEqual([
+        '/api/v2/spot/trade/place-order',
+      ])
+      expect(sent[0]?.body).toMatchObject({ size: '600' })
+    }
+  })
+
+  it('is refused in coins on a classic ByBit account', async () => {
+    // It has no field for the unit, so coins would be spent as money.
+    const { sent, result } = await buy('bybit', COINS, 'classic')
+    expect(sent).toEqual([])
+    expect(result.error).toContain('sizes market buys in the quote asset')
+
+    const inMoney = await buy('bybit', MONEY, 'classic')
+    expect(inMoney.sent[0]?.body).toMatchObject({ qty: '600' })
+  })
+
+  it('has an order id each venue takes', async () => {
+    const id = async (name: string, field: string) =>
+      orderOf((await buy(name, COINS)).sent[0])[field]
+    // 28 characters after the prefix at most, and a UUID.
+    expect(await id('gate', 'text')).toBe(`t-${ORDER_ID.slice(0, 28)}`)
+    expect(await id('bitvavo', 'clientOrderId')).toBe(
+      '01234567-89ab-cdef-0123-456789abcdef',
+    )
+  })
+})
+
+describe('Bitvavo', () => {
+  it('is told who places and who cancels', async () => {
+    // It wants an operator id on both, and ccxt sends neither without one.
+    const venue = await venueConfig('bitvavo')
+    const place = await placeOnWire(venue, { mode: 'live' })
+    const cancel = await cancelOnWire(venue, 'an-order')
+    expect(place.sent[0]?.body).toMatchObject({ operatorId: 1 })
+    expect(cancel.sent[0]?.body).toMatchObject({
+      action: 'privateCancelOrder',
+      orderId: 'an-order',
+      operatorId: 1,
+    })
+  })
+})
+
+describe('exits on a classic Bitget account', () => {
+  it('wait as a plan order', async () => {
+    // ccxt throws on `stopLossPrice` there, and drops `triggerPrice` on a
+    // unified account, so neither name works for both.
+    const { sent } = await placeOnWire(
+      await venueConfig('bitget'),
+      { mode: 'live', ...EXITS.slMarket },
+      { account: 'classic' },
+    )
+    expect(sent.map((message) => message.path)).toEqual([
+      '/api/v2/spot/trade/place-plan-order',
+    ])
+    expect(sent[0]?.body).toMatchObject({
+      triggerPrice: 57000,
+      planType: 'amount',
+      size: '10',
+    })
+  })
+})
 
 describe('orders on the wire', () => {
   it('covers every ccxt venue', () => {
@@ -342,6 +511,27 @@ describe('orders on the wire', () => {
       }
     })
   }
+
+  it('says up front where an exit needs a limit price', async () => {
+    // The ticket reads this from the manifest and does not start a workflow
+    // whose exits would be refused after its entry has filled.
+    const said: Array<string> = []
+    const refused: Array<string> = []
+    for (const [name, { futures, sell }] of Object.entries(CASES)) {
+      if (sell.slMarket === NEEDS_LIMIT) refused.push(name)
+      const dir = futures ? FUTURES_VENUES : SPOT_VENUES
+      const module = (await import(join(dir, `${name}.ts`))) as Record<
+        string,
+        { metadata?: Record<string, unknown> } | undefined
+      >
+      const manifest = Object.entries(module).find(([key]) =>
+        key.endsWith('Manifest'),
+      )?.[1]
+      expect(manifest).toBeDefined()
+      if (manifest?.metadata?.triggerNeedsLimitPrice === true) said.push(name)
+    }
+    expect(said).toEqual(refused)
+  })
 
   it('waits on the other side for a short', async () => {
     const buy = async (name: string, trigger: typeof sl | typeof tp) => {
