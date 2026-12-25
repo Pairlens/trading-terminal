@@ -80,11 +80,48 @@ async function ensureTopLoaded(): Promise<void> {
 const symbolIndex = new Map<string, JupiterToken>()
 
 /**
+ * The coins everything else is paid in, by the one mint each of them has.
+ *
+ * Anybody can deploy a token called USDC, and seven had on the day this was
+ * written. Looked up like any other name, opening one of those was enough to
+ * make the next "SOL to USDC" buy it.
+ */
+const MAIN_TOKENS = new Map<string, JupiterToken>(
+  [
+    {
+      address: 'So11111111111111111111111111111111111111112',
+      symbol: 'SOL',
+      name: 'Wrapped SOL',
+      decimals: 9,
+    },
+    {
+      address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+      symbol: 'USDC',
+      name: 'USD Coin',
+      decimals: 6,
+    },
+    {
+      address: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+      symbol: 'USDT',
+      name: 'USDT',
+      decimals: 6,
+    },
+  ].map((token) => [token.symbol, token]),
+)
+
+/** A token that goes by the name of one of the main ones and is not it. */
+function isImpostor(token: JupiterToken): boolean {
+  const main = MAIN_TOKENS.get(token.symbol.toUpperCase())
+  return main !== undefined && main.address !== token.address
+}
+
+/**
  * Pin a symbol → mint binding for this session. Also published to the shared
  * token directory so the chart data providers resolve pools for the SAME
  * mint the user is trading — memecoin symbols collide constantly.
  */
 function pinToken(token: JupiterToken): void {
+  if (isImpostor(token)) return
   symbolIndex.set(token.symbol.toUpperCase(), token)
   registerToken({
     network: 'solana',
@@ -102,12 +139,21 @@ const resolving = new Map<string, Promise<JupiterToken | null>>()
  * Resolve a symbol (e.g. "SOL") or a raw mint address to a Jupiter token via
  * the search endpoint.
  *
+ * Exactly that token or none. The search answers with whatever is closest, and
+ * the closest thing to a coin Solana does not have is a different coin.
+ *
  * Everyone who asks while the answer is on its way shares it. An on-chain board
  * opens with a chart, a ticket and three route quotes that all need the same
  * two tokens, and six searches in one burst is what this host refuses.
  */
 export function resolveToken(symbol: string): Promise<JupiterToken | null> {
-  const cached = symbolIndex.get(symbol.toUpperCase())
+  const key = symbol.toUpperCase()
+  const main = MAIN_TOKENS.get(key)
+  if (main) {
+    pinToken(main)
+    return Promise.resolve(main)
+  }
+  const cached = symbolIndex.get(key)
   if (cached) return Promise.resolve(cached)
   const pending = resolving.get(symbol)
   if (pending) return pending
@@ -122,14 +168,12 @@ export function resolveToken(symbol: string): Promise<JupiterToken | null> {
 async function searchToken(symbol: string): Promise<JupiterToken | null> {
   const key = symbol.toUpperCase()
   const results = await fetchTokens(searchUrl(symbol))
-  // Mint address queries match by address; symbol queries prefer an exact
-  // symbol match. The API ranks by relevance/liquidity, so the first result
-  // is the best fallback.
-  const match = isSolanaAddress(symbol)
-    ? (results.find((t) => t.address === symbol) ?? results[0] ?? null)
-    : (results.find((t) => t.symbol.toUpperCase() === key) ??
-      results[0] ??
-      null)
+  const match =
+    results.find((t) =>
+      isSolanaAddress(symbol)
+        ? t.address === symbol
+        : t.symbol.toUpperCase() === key,
+    ) ?? null
   if (match) {
     symbolIndex.set(key, match)
     pinToken(match)
@@ -227,7 +271,7 @@ export async function getTopTokens(limit = 100): Promise<Array<JupiterToken>> {
   const seen = new Set<string>()
   for (const t of tokens) {
     const key = t.symbol.toUpperCase()
-    if (seen.has(key) || symbolIndex.has(key)) continue
+    if (seen.has(key) || symbolIndex.has(key) || isImpostor(t)) continue
     seen.add(key)
     registerToken({
       network: 'solana',
