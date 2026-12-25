@@ -74,16 +74,17 @@ export function perpNotional(input: {
  * arithmetically defensible and equally meaningless, since nothing is
  * borrowed. Both are a dash instead.
  *
- * Also null without a usable entry price.
+ * Also null without a usable entry price, and while the leverage is the
+ * account's own (null), which the ticket does not know.
  */
 export function estimateLiquidationPrice(input: {
   entryPrice: number | null
-  leverage: number
+  leverage: number | null
   side: 'buy' | 'sell'
 }): number | null {
   const { entryPrice, leverage, side } = input
   if (entryPrice == null || !(entryPrice > 0)) return null
-  if (!(leverage > 1)) return null
+  if (leverage === null || !(leverage > 1)) return null
   const factor =
     side === 'buy'
       ? 1 - 1 / leverage + MAINTENANCE_MARGIN_RATE

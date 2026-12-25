@@ -54,6 +54,12 @@ export type CexManifestOptions = {
    */
   triggerOrders?: boolean
   /**
+   * Those trigger orders need a limit price. Rides the manifest so a workflow
+   * can say so before its entry is bought. `order-wire.test.ts` keeps it in
+   * step with what the connector refuses.
+   */
+  triggerNeedsLimitPrice?: boolean
+  /**
    * The venue is unreachable from a browser build (no CORS headers on its
    * public REST, no candle history on its WS) and works only on desktop.
    *
@@ -137,6 +143,7 @@ export function createCexConnectorManifest(
       logoUrl: opts.icon,
       ...(opts.headerImage ? { headerImage: opts.headerImage } : {}),
       ...(opts.triggerOrders ? { triggerOrders: true } : {}),
+      ...(opts.triggerNeedsLimitPrice ? { triggerNeedsLimitPrice: true } : {}),
       ...(opts.requiresDesktop ? { requiresDesktop: true } : {}),
     },
     config: {},

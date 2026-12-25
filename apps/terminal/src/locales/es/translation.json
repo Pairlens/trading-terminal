@@ -3883,6 +3883,8 @@
       "thisOutcome": "Este resultado",
       "priceCentsRange": "Introduce un precio entre 0¢ y 100¢",
       "leverage": "Apalancamiento",
+      "leverageAsSet": "La que tengas en {{venue}}",
+      "leverageOnOrder": "1x (margen cruzado: la que tengas)",
       "reduceOnly": "Solo reducir",
       "reduceOnlyHint": "Reduce una posición abierta y nunca abre el lado contrario.",
       "notional": "Nocional",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}, a {{percent}}% de distancia",
       "amountBack": "Recuperas {{amount}}",
       "thatIsMaxLoss": "Es la pérdida máxima",
-      "workflowNoEntry": "Este plan cierra una operación, pero nunca la abre. Añade una orden de mercado antes de sus salidas."
+      "workflowNoEntry": "Este plan cierra una operación, pero nunca la abre. Añade una orden de mercado antes de sus salidas.",
+      "workflowNeedsLimit": "{{venue}} exige un precio límite en el stop loss y el take profit, y las salidas de este plan son a mercado. Las rechazaría, así que el plan no se puede ejecutar aquí."
     },
     "status": {
       "connecting": "Conectando…",

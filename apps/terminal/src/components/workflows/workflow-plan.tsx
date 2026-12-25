@@ -33,14 +33,16 @@ import { PairWord } from '@/components/pair-picker/pair-word'
 import { MarketPicker } from '@/components/terminal/market-picker'
 import { PairAvatar } from '@/components/pair-picker/pair-avatar'
 import { useAvailableMarkets } from '@/hooks/use-available-markets'
+import { useMarketData } from '@/lib/market-data-provider'
 import { quoteMoney, quoteOf } from '@/lib/bots/quote-money'
 import { formatTokenPrice } from '@/lib/format-price'
-import { stepTypeLabelById } from '@/lib/registry-labels'
+import { stepCompatReason, stepTypeLabelById } from '@/lib/registry-labels'
 import { readPlan, waitMs } from '@/lib/workflows/plan'
 import { spreadTags } from '@/lib/workflows/spread-tags'
 import { readNumber } from '@/lib/read-number'
 import { priceStep } from '@/lib/workflows/step-modes'
 import { percentText, spanMark, stepSummary } from '@/lib/workflows/step-text'
+import { venueRefusal } from '@/lib/workflows/venue-refusal'
 
 /** Where the candles end and the plan begins, in percent of the width. */
 const FILL = 52
@@ -260,6 +262,7 @@ function Example() {
           }}
         />
       </div>
+      <Refusal />
       {state === 'failed' ? (
         <p className="mt-2 px-[18px] text-[13px] leading-[1.4] text-pretty text-caution">
           {t('workflows.plan.noCandles', { pair, venue })}{' '}
@@ -273,6 +276,46 @@ function Example() {
         </p>
       ) : null}
     </>
+  )
+}
+
+/** Under the exchange: that it would not run this plan, and why. */
+function Refusal() {
+  const { t } = useTranslation()
+  const order = usePlanOrder()
+  const { steps } = useFlowState()
+  const { availableMarkets } = useMarketData()
+  const venue = availableMarkets.find((one) => one.marketId === order?.market)
+  const refusal = useMemo(
+    () => (venue ? venueRefusal({ steps }, venue) : null),
+    [steps, venue],
+  )
+  if (!venue || !refusal) return null
+  const name = venue.displayName
+  return (
+    <div
+      role="status"
+      className="mt-2 px-[18px] text-[13px] leading-[1.4] text-pretty text-caution"
+    >
+      {refusal.kind === 'limit-price' ? (
+        t('terminal.trade.workflowNeedsLimit', { venue: name })
+      ) : (
+        <>
+          <b className="font-semibold">
+            {t('terminal.trade.notSupportedOn', { venue: name })}
+          </b>
+          <ul className="mt-0.5 grid gap-0.5">
+            {refusal.steps.map(({ type, label, reason }) => (
+              <li key={type}>
+                {stepTypeLabelById(t, 'workflows', type, label)}
+                {': '}
+                {stepCompatReason(t, 'workflows', type, reason)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   )
 }
 

@@ -54,6 +54,7 @@
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../derived-candle-plugin'
+import { withKrakenAltnames } from '../kraken-altnames'
 import { withKrakenOhlcvGuard } from '../kraken-ohlcv'
 import type { LiveCandleSource } from '../derived-candle-plugin'
 import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
@@ -124,7 +125,7 @@ export const krakenCcxtVenue: CcxtVenueConfig = {
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/pro/kraken.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
-    return withKrakenOhlcvGuard(Base)
+    return withKrakenOhlcvGuard(withKrakenAltnames(Base))
   },
   // Kraken's `parseMarkets` reads `options.cachedCurrencies` (populated by
   // `fetchCurrencies`) to WIDEN amount precision where the currency is

@@ -3883,6 +3883,8 @@
       "thisOutcome": "この結果",
       "priceCentsRange": "0¢ から 100¢ の価格を入力してください",
       "leverage": "レバレッジ",
+      "leverageAsSet": "{{venue}}での設定どおり",
+      "leverageOnOrder": "1x（クロスマージンは設定どおり）",
       "reduceOnly": "リデュースオンリー",
       "reduceOnlyHint": "既存ポジションを減らすだけで、反対側を建てることはありません。",
       "notional": "想定元本",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}、あと {{percent}}%",
       "amountBack": "{{amount}} が戻ります",
       "thatIsMaxLoss": "これが最大損失です",
-      "workflowNoEntry": "このプランは取引を決済しますが、建てる注文がありません。決済の前に成行注文を追加してください。"
+      "workflowNoEntry": "このプランは取引を決済しますが、建てる注文がありません。決済の前に成行注文を追加してください。",
+      "workflowNeedsLimit": "{{venue}}のストップロスとテイクプロフィットには指値が必要ですが、このプランの決済は成行です。注文が拒否されるため、ここでは実行できません。"
     },
     "status": {
       "connecting": "接続中…",

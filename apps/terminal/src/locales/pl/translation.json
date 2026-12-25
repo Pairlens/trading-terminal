@@ -3951,6 +3951,8 @@
       "thisOutcome": "Ten wynik",
       "priceCentsRange": "Podaj cenę między 0¢ a 100¢",
       "leverage": "Dźwignia",
+      "leverageAsSet": "Ustawiona na {{venue}}",
+      "leverageOnOrder": "1x (cross margin: jak ustawiono)",
       "reduceOnly": "Tylko redukcja",
       "reduceOnlyHint": "Zmniejsza otwartą pozycję i nigdy nie otwiera przeciwnej strony.",
       "notional": "Nominał",
@@ -4019,7 +4021,8 @@
       "liquidationAway": "{{price}}, {{percent}}% stąd",
       "amountBack": "{{amount}} z powrotem",
       "thatIsMaxLoss": "To maksymalna strata",
-      "workflowNoEntry": "Ten plan zamyka transakcję, ale nigdy jej nie otwiera. Dodaj zlecenie rynkowe przed wyjściami."
+      "workflowNoEntry": "Ten plan zamyka transakcję, ale nigdy jej nie otwiera. Dodaj zlecenie rynkowe przed wyjściami.",
+      "workflowNeedsLimit": "{{venue}} wymaga ceny limit przy stop lossie i take proficie, a wyjścia w tym planie są po cenie rynkowej. Zostałyby odrzucone, więc plan nie może tu ruszyć."
     },
     "status": {
       "connecting": "Łączenie…",

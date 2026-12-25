@@ -237,6 +237,12 @@ describe('getConnectorAdapterInfo — futures venues', () => {
     expect(infoFor('binance-market-connector').maxLeverage).toBeUndefined()
   })
 
+  test('only KuCoin reads the leverage off the order', () => {
+    const onOrder = (id: string) => infoFor(id).leverageOnOrder
+    expect(onOrder('kucoin-futures-market-connector')).toBe(true)
+    expect(onOrder('binance-futures-market-connector')).toBeUndefined()
+  })
+
   test('maxLeverage is dropped when it is nonsense', () => {
     // A stale connector value or a typo must not reach a control that builds
     // a preset row out of it: `leveragePresets(NaN)` would render nothing and

@@ -3883,6 +3883,8 @@
       "thisOutcome": "Hasil ini",
       "priceCentsRange": "Masukkan harga antara 0¢ dan 100¢",
       "leverage": "Leverage",
+      "leverageAsSet": "Sesuai pengaturan di {{venue}}",
+      "leverageOnOrder": "1x (cross margin: sesuai pengaturan)",
       "reduceOnly": "Reduce only",
       "reduceOnlyHint": "Mengecilkan posisi terbuka dan tidak pernah membuka sisi berlawanan.",
       "notional": "Nosional",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}, berjarak {{percent}}%",
       "amountBack": "{{amount}} kembali",
       "thatIsMaxLoss": "Itu kerugian maksimalnya",
-      "workflowNoEntry": "Rencana ini menutup trade tetapi tidak pernah membukanya. Tambahkan Market Order sebelum exit-nya."
+      "workflowNoEntry": "Rencana ini menutup trade tetapi tidak pernah membukanya. Tambahkan Market Order sebelum exit-nya.",
+      "workflowNeedsLimit": "{{venue}} mewajibkan harga limit untuk stop loss dan take profit, sedangkan exit di rencana ini memakai harga pasar. Exit itu akan ditolak, jadi rencana ini tidak bisa dijalankan di sini."
     },
     "status": {
       "connecting": "Menghubungkan…",

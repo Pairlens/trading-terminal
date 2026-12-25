@@ -3883,6 +3883,8 @@
       "thisOutcome": "目前結果",
       "priceCentsRange": "請輸入 0¢ 到 100¢ 之間的價格",
       "leverage": "槓桿",
+      "leverageAsSet": "以 {{venue}} 上的設定為準",
+      "leverageOnOrder": "1x（全倉以設定為準）",
       "reduceOnly": "只減倉",
       "reduceOnlyHint": "僅減少既有部位，絕不會反向開倉。",
       "notional": "名目價值",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}，距離 {{percent}}%",
       "amountBack": "收回 {{amount}}",
       "thatIsMaxLoss": "這就是最大虧損",
-      "workflowNoEntry": "這個計畫只平倉，從未開倉。請在出場步驟前加入市價單。"
+      "workflowNoEntry": "這個計畫只平倉，從未開倉。請在出場步驟前加入市價單。",
+      "workflowNeedsLimit": "{{venue}} 的停損和停利必須帶限價，而這個計畫的出場是市價單。它們會被拒絕，所以無法在這裡執行。"
     },
     "status": {
       "connecting": "連線中…",

@@ -10,7 +10,7 @@
 
 import { getStepType } from './step-registry'
 import type { WorkflowMarketInfo } from './step-registry'
-import type { WorkflowDSL } from './types'
+import type { WorkflowDSL, WorkflowStepDSL } from './types'
 
 export type MarketCompatIssue = {
   stepId: string
@@ -45,4 +45,22 @@ export function checkWorkflowMarketCompat(
     }
   }
   return issues
+}
+
+/**
+ * Exits at market, on a venue that only takes them with a limit price
+ * (Binance, Gate, Coinbase, HTX). They are refused one by one after the entry
+ * has filled, which leaves the trade open with nothing to close it. So this is
+ * for asking before the run starts.
+ */
+export function findExitsWithoutLimitPrice(
+  workflow: Pick<WorkflowDSL, 'steps'>,
+  market: WorkflowMarketInfo,
+): Array<WorkflowStepDSL> {
+  if (market.triggerNeedsLimitPrice !== true) return []
+  return workflow.steps.filter(
+    (step) =>
+      (step.type === 'stop-loss' || step.type === 'take-profit') &&
+      step.data.orderType !== 'limit',
+  )
 }

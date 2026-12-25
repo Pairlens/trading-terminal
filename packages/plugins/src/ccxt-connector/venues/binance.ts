@@ -78,6 +78,7 @@ export const BINANCE_ADAPTER_INFO: MarketAdapterInfo = {
   ],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  triggerNeedsLimitPrice: true,
 }
 
 export const binanceMarketConnectorManifest: PluginManifest =
@@ -91,6 +92,7 @@ export const binanceMarketConnectorManifest: PluginManifest =
     abbr: 'BN',
     tickerSnapshot: true,
     triggerOrders: true,
+    triggerNeedsLimitPrice: true,
     trades: true,
     headerImage:
       'https://public.bnbstatic.com/image/cms/blog/20240531/6422bedf-f72e-44e8-be9e-bf77d329bdbd.png',

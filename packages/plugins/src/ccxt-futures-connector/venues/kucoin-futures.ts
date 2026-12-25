@@ -43,6 +43,11 @@
  * - **`3m` and `6h` are not KuCoin futures intervals** (its swap granularity map
  *   declares them undefined), and `8h`/`12h` are venue-side but absent from the
  *   app's Timeframe union. What is left is the seven below.
+ * - **The margin mode goes on the order.** An order without one is isolated to
+ *   KuCoin, and one that does not match the contract's setting is refused. In
+ *   isolated margin the leverage is the order's own too, and ccxt fills in 1x
+ *   for an order that names none. `kucoinMarginTerms` reads the setting and
+ *   says both.
  * - **The bullet token, the paging cursor and the negotiate memo** are all
  *   fixed by the SPOT venue's `withKucoinQuirks` subclass, reused verbatim: the
  *   futures class inherits every one of those methods from `pro/kucoin`, so the
@@ -63,7 +68,10 @@ import type {
   CcxtExchangeLike,
   CcxtTickerLike,
 } from '../../ccxt-connector/types'
-import type { CcxtFuturesVenueConfig } from '../futures-types'
+import type {
+  CcxtFuturesExchangeLike,
+  CcxtFuturesVenueConfig,
+} from '../futures-types'
 import type { Timeframe } from '@pairlens/shared/types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {
@@ -93,7 +101,7 @@ export const KUCOIN_FUTURES_MAX_LEVERAGE = 125
  * the two ways out, because "paper is unavailable" alone reads as a bug.
  */
 export const KUCOIN_FUTURES_NO_PAPER =
-  'KuCoin Futures has no sandbox environment: switch this credential to live, or paper-trade perpetuals on Binance Futures or Kraken Futures'
+  'KuCoin Futures has no sandbox environment: switch this credential to live, or paper-trade perpetuals on Binance, ByBit, OKX or Kraken Futures'
 
 /**
  * Raw contract-payload keys that mean "this row carries the daily statistics".
@@ -233,6 +241,26 @@ export async function fetchKucoinFuturesSeedTicker(
   return host.parseTicker(row, market)
 }
 
+/**
+ * The margin mode the account has on this contract, and in isolated margin the
+ * leverage that was asked for. A unified account has cross margin only and
+ * takes neither.
+ */
+export async function kucoinMarginTerms(
+  exchange: CcxtFuturesExchangeLike,
+  symbol: string,
+  leverage?: number,
+): Promise<Record<string, unknown>> {
+  const host = exchange as unknown as {
+    isUTAEnabled: () => Promise<boolean>
+    fetchMarginMode: (symbol: string) => Promise<{ marginMode: string }>
+  }
+  if (await host.isUTAEnabled()) return {}
+  const { marginMode } = await host.fetchMarginMode(symbol)
+  if (marginMode !== 'isolated') return { marginMode: 'cross' }
+  return { marginMode, ...(leverage === undefined ? {} : { leverage }) }
+}
+
 export const KUCOIN_FUTURES_ADAPTER_INFO: MarketAdapterInfo = {
   marketId: 'kucoin-futures',
   displayName: 'KuCoin Futures',
@@ -248,6 +276,7 @@ export const KUCOIN_FUTURES_ADAPTER_INFO: MarketAdapterInfo = {
   iconUrl: ICON_URL,
   triggerOrders: true,
   maxLeverage: KUCOIN_FUTURES_MAX_LEVERAGE,
+  leverageOnOrder: true,
 }
 
 export const kucoinFuturesMarketConnectorManifest: PluginManifest =
@@ -261,6 +290,7 @@ export const kucoinFuturesMarketConnectorManifest: PluginManifest =
     abbr: 'KCF',
     timeframes: [...KUCOIN_FUTURES_TIMEFRAMES],
     maxLeverage: KUCOIN_FUTURES_MAX_LEVERAGE,
+    leverageOnOrder: true,
     // No sandbox at all (see the header). Machine-readable so the terminal
     // never fans a paper-mode credential here and initializes the connector
     // against the PRODUCTION host.
@@ -289,6 +319,7 @@ export const kucoinFuturesCcxtVenue: CcxtFuturesVenueConfig = {
   noPaperReason: KUCOIN_FUTURES_NO_PAPER,
   requiresDesktop: true,
   maxLeverage: KUCOIN_FUTURES_MAX_LEVERAGE,
+  marginTerms: kucoinMarginTerms,
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/pro/kucoinfutures.js')
     const Base = (module.default ?? module) as unknown as CcxtExchangeCtor

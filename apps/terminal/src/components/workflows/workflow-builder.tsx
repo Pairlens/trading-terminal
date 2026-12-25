@@ -46,6 +46,7 @@ import { stepCompatRequires, stepTypeLabel } from '@/lib/registry-labels'
 import { stepLook } from '@/lib/steps/step-look'
 import { openingOrder, stepHome } from '@/lib/workflows/step-home'
 import { stepSummary } from '@/lib/workflows/step-text'
+import { runsOn } from '@/lib/workflows/venue-refusal'
 import { useWorkflowStepRegistry } from '@/lib/workflows/workflow-step-registry'
 import { useWorkflowRunStore } from '@/stores/workflow-run-store'
 import { useWorkflowStore } from '@/stores/workflow-store'
@@ -269,7 +270,7 @@ function OpenWorkflow() {
       const { type, compat } = definition
       const look = stepLook(type, definition)
       const without = compat
-        ? availableMarkets.filter((market) => compat.check(market) !== null)
+        ? availableMarkets.filter((market) => !runsOn(type, market))
         : []
       return {
         type,

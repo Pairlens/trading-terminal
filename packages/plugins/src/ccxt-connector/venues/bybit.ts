@@ -123,8 +123,17 @@ export const bybitCcxtVenue: CcxtVenueConfig = {
     options: {
       // Restating the host's default, not overriding it — see the header.
       defaultType: 'spot',
+      // A classic account reads the size of a market buy as money and has no
+      // field to say otherwise, so "1000 DOGE" would buy for 1000 USDT. With
+      // this ccxt refuses it. A unified account is sent `marketUnit` and is
+      // not affected. ByBit is closing the classic accounts.
+      createOrder: { createMarketBuyOrderRequiresPrice: true },
     },
   },
+  describeTradingError: (message) =>
+    message.includes('requires the price argument for market buy')
+      ? 'This ByBit account sizes market buys in the quote asset: enter an amount of money, use a limit order, or upgrade to a unified trading account'
+      : message,
   orderbookDepth: BOOK_DEPTH,
   // Empty-opening trade stream; candles come from watchOHLCV — safe to
   // fill. 60, not the default 100: the spot recent-trades endpoint caps at

@@ -3883,6 +3883,8 @@
       "thisOutcome": "Bu sonuç",
       "priceCentsRange": "0¢ ile 100¢ arasında bir fiyat girin",
       "leverage": "Kaldıraç",
+      "leverageAsSet": "{{venue}} ayarındaki gibi",
+      "leverageOnOrder": "1x (çapraz marjin: ayardaki gibi)",
       "reduceOnly": "Yalnızca azalt",
       "reduceOnlyHint": "Açık pozisyonu küçültür, ters yönde pozisyon açmaz.",
       "notional": "Nominal",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}, %{{percent}} uzakta",
       "amountBack": "{{amount}} geri alırsın",
       "thatIsMaxLoss": "En fazla kayıp bu",
-      "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin."
+      "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin.",
+      "workflowNeedsLimit": "{{venue}}, zarar durdur ve kâr al için limit fiyat ister; bu planın çıkışları ise piyasa fiyatından. Reddedilecekleri için plan burada çalışamaz."
     },
     "status": {
       "connecting": "Bağlanıyor…",

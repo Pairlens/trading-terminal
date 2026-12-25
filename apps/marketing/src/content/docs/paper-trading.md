@@ -42,7 +42,8 @@ precision are right before real money is involved.
 
 Alpaca is the easiest place to start: free practice keys in minutes. Kalshi has
 a practice environment too, and so do Binance, ByBit, OKX and Kraken for
-[perpetual futures](/docs/cex-futures).
+[perpetual futures](/docs/cex-futures). For Binance, create the practice keys in
+its demo trading, at [demo.binance.com](https://demo.binance.com).
 
 Not every venue offers one. On-chain wallets and Polymarket are live only,
 because the contracts being signed against are the real ones. Bitfinex, Bitvavo,

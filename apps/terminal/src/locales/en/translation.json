@@ -3883,6 +3883,8 @@
       "thisOutcome": "This outcome",
       "priceCentsRange": "Enter a price between 0¢ and 100¢",
       "leverage": "Leverage",
+      "leverageAsSet": "As set on {{venue}}",
+      "leverageOnOrder": "1x (cross margin: as set)",
       "reduceOnly": "Reduce only",
       "reduceOnlyHint": "Shrinks an open position and never opens the opposite side.",
       "notional": "Notional",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}, {{percent}}% away",
       "amountBack": "{{amount}} back",
       "thatIsMaxLoss": "That is the max loss",
-      "workflowNoEntry": "This plan closes a trade but never opens one. Add a market order before its exits."
+      "workflowNoEntry": "This plan closes a trade but never opens one. Add a market order before its exits.",
+      "workflowNeedsLimit": "{{venue}} needs a limit price on a stop loss or take profit, and this plan's exits are at market. They would be refused, so it can't run here."
     },
     "status": {
       "connecting": "Connecting…",

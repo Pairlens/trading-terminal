@@ -70,6 +70,7 @@ export const GATE_ADAPTER_INFO: MarketAdapterInfo = {
   supportedTimeframes: ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w', '1M'],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  triggerNeedsLimitPrice: true,
 }
 
 export const gateMarketConnectorManifest: PluginManifest =
@@ -84,6 +85,7 @@ export const gateMarketConnectorManifest: PluginManifest =
     requiresDesktop: true,
     tickerSnapshot: true,
     triggerOrders: true,
+    triggerNeedsLimitPrice: true,
     headerImage:
       'https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=600&q=80',
     trades: true,
@@ -102,6 +104,9 @@ export const gateCcxtVenue: CcxtVenueConfig = {
   // BuyOrderRequiresPrice`) so it can compute the cost to spend; the trading
   // runtime fetches a reference price and passes it through.
   marketBuyRequiresPrice: true,
+  // Gate takes 28 characters after its own `t-` and ccxt refuses the whole
+  // order over a longer one. 112 random bits are still nobody else's id.
+  clientOrderId: (id) => id.slice(0, 28),
   requiresDesktop: true,
   // `/__gate-global` and `/__gate-testnet` exist in
   // apps/terminal/vite.config.ts, so browser dev reaches this venue and must

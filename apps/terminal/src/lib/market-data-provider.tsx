@@ -43,9 +43,14 @@ import type {
   PluginLifecycleListener,
 } from '@pairlens/plugin-system/types'
 import type { TradeEventProps, TradeFailReason } from '@/lib/analytics-events'
+import type { OrderAccount } from '@/stores/order-events-store'
 import { clampTimeframeToVenue } from '@/lib/chart-timeframes'
 import { loadBalances, tellAccountUnread } from '@/lib/account-balances'
-import { getOrderEvents, upsertOrderEvent } from '@/stores/order-events-store'
+import {
+  cancelParams,
+  getOrderEvents,
+  upsertOrderEvent,
+} from '@/stores/order-events-store'
 import {
   clearBalancesForCredential,
   clearBalancesForScope,
@@ -311,10 +316,6 @@ type MarketDataContextValue = {
     market: string,
     orderId: string,
     pair: string,
-    credentialId?: string,
-    /** Set for trigger (TP/SL) orders — routes to the venue's
-     * trigger-order cancel endpoint where that differs. */
-    opts?: { trigger?: boolean },
   ) => Promise<OrderResult>
   refreshWalletBalances: (
     market: string,
@@ -395,6 +396,7 @@ export function getConnectorAdapterInfo(
   const walletChain = manifestWalletChains(meta)[0] as WalletChain | undefined
   const dexLimitOrders = meta?.['dexLimitOrders'] === true
   const triggerOrders = meta?.['triggerOrders'] === true
+  const triggerNeedsLimitPrice = meta?.['triggerNeedsLimitPrice'] === true
   // Prediction venues: Kalshi refuses a priceless order outright, so the
   // ticket has to know before the submit rather than after the rejection.
   const rawMarketOrders = meta?.['marketOrders']
@@ -445,9 +447,11 @@ export function getConnectorAdapterInfo(
     walletChain,
     dexLimitOrders,
     triggerOrders,
+    triggerNeedsLimitPrice,
     limitOnly,
     ...(marketOrders ? { marketOrders } : {}),
     ...(maxLeverage !== undefined ? { maxLeverage } : {}),
+    ...(meta?.['leverageOnOrder'] === true ? { leverageOnOrder: true } : {}),
     requiresDesktop,
     credentialedMarketData,
   }
@@ -474,7 +478,7 @@ export function manifestWalletChains(
 }
 
 /**
- * Every installed connector one credential provisions.
+ * Every running connector one credential provisions.
  *
  * Historically exactly one: `${market}-market-connector`. A futures venue may
  * also declare `metadata.credentialAlias` naming the SPOT venue whose key it
@@ -484,16 +488,22 @@ export function manifestWalletChains(
  * paste. Kraken Futures deliberately declares no alias: its API keys are
  * issued separately from spot Kraken's, so it carries its own credential
  * schema instead.
+ *
+ * `active` and not merely installed: a connector that is switched off must not
+ * be handed a key. It used to be, which also marked it as holding one, so the
+ * new instance that comes back when it is switched on again was skipped and
+ * refused every order until a reload.
  */
-function connectorsForCredential(
-  installed: Array<PluginInstance>,
+export function connectorsForCredential(
+  plugins: Array<PluginInstance>,
   market: string,
 ): Array<PluginInstance> {
   const primaryId = `${market}-market-connector`
-  return installed.filter(
+  return plugins.filter(
     (p) =>
-      p.manifest.id === primaryId ||
-      p.manifest.metadata?.['credentialAlias'] === market,
+      p.status === 'active' &&
+      (p.manifest.id === primaryId ||
+        p.manifest.metadata?.['credentialAlias'] === market),
   )
 }
 
@@ -502,6 +512,7 @@ function recordOrderEvent(
   order: NormalizedOrderUpdate,
   market: string,
   mode: 'paper' | 'live',
+  account: OrderAccount,
 ) {
   upsertOrderEvent({
     orderId: order.orderId,
@@ -518,6 +529,7 @@ function recordOrderEvent(
     fee: order.fee,
     feeCcy: order.feeCcy,
     ts: order.ts,
+    account,
     ...(order.triggerOrder ? { triggerOrder: true } : {}),
     ...(order.triggerPrice ? { triggerPrice: order.triggerPrice } : {}),
   })
@@ -904,7 +916,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               (data) => {
                 const order = data as NormalizedOrderUpdate
                 if (!order?.orderId) return
-                recordOrderEvent(order, venueMarket, cred.mode)
+                recordOrderEvent(order, venueMarket, cred.mode, {
+                  credentialId: cred.id,
+                })
 
                 // Feed realized PnL from this fill into the daily-loss guard.
                 // Only live-stream fills are counted — REST history backfill is
@@ -944,7 +958,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
               ]
               for (const order of orders) {
                 if (!order.orderId) continue
-                recordOrderEvent(order, venueMarket, cred.mode)
+                recordOrderEvent(order, venueMarket, cred.mode, {
+                  credentialId: cred.id,
+                })
               }
             })
             .catch((err) => {
@@ -1176,7 +1192,9 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
                 ]
                 for (const order of orders) {
                   if (!order.orderId) continue
-                  recordOrderEvent(order, marketId, 'live')
+                  recordOrderEvent(order, marketId, 'live', {
+                    walletId: wallet.id,
+                  })
                 }
               })
               .catch((err) =>
@@ -1924,17 +1942,12 @@ export function MarketDataProvider({ children }: MarketDataProviderProps) {
       market: string,
       orderId: string,
       pair: string,
-      credentialId?: string,
-      opts?: { trigger?: boolean },
     ): Promise<OrderResult> => {
       pluginManager.setContext({ market, country: getCountrySetting() })
-      const result = (await pluginManager.execute('trading:orders', {
-        action: 'cancel',
-        orderId,
-        pair,
-        ...(credentialId ? { credentialId } : {}),
-        ...(opts?.trigger ? { trigger: true } : {}),
-      })) as OrderResult
+      const result = (await pluginManager.execute(
+        'trading:orders',
+        cancelParams(orderId, pair),
+      )) as OrderResult
       // Optimistically reflect the cancel in the local journal. CEX private
       // streams echo it anyway; DEX venues have no stream, so without this
       // the order would show as live until the next backfill.

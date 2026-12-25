@@ -42,6 +42,12 @@ export type MarketAdapterInfo = {
   /** Exchange-native trigger (TP/SL) orders via OrderParams.trigger. */
   triggerOrders?: boolean
   /**
+   * Those trigger orders need a limit price. A workflow with a stop loss or a
+   * take profit at market must not start here: its entry would fill and its
+   * exits would be refused.
+   */
+  triggerNeedsLimitPrice?: boolean
+  /**
    * The venue's book cannot honour a `type: 'market'` order at all — every
    * order carries a price (Kalshi). The ticket hides the market/limit toggle
    * on the strength of it rather than letting the venue reject the submit.
@@ -86,6 +92,11 @@ export type MarketAdapterInfo = {
    * the selector, and the venue still owns the final refusal.
    */
   maxLeverage?: number
+  /**
+   * In isolated margin the venue reads the leverage off the order, so one that
+   * names none is 1x. Everywhere else it is the account's own setting.
+   */
+  leverageOnOrder?: boolean
 }
 
 export interface MarketAdapter {

@@ -3883,6 +3883,8 @@
       "thisOutcome": "Dieses Ergebnis",
       "priceCentsRange": "Preis zwischen 0¢ und 100¢ eingeben",
       "leverage": "Hebel",
+      "leverageAsSet": "Wie bei {{venue}} eingestellt",
+      "leverageOnOrder": "1x (Cross Margin: wie eingestellt)",
       "reduceOnly": "Nur reduzieren",
       "reduceOnlyHint": "Verkleinert eine offene Position und eröffnet nie die Gegenseite.",
       "notional": "Nominalwert",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}, {{percent}} % entfernt",
       "amountBack": "{{amount}} zurück",
       "thatIsMaxLoss": "Das ist der maximale Verlust",
-      "workflowNoEntry": "Dieser Plan schließt einen Trade, eröffnet aber keinen. Füge vor den Ausstiegen eine Market-Order hinzu."
+      "workflowNoEntry": "Dieser Plan schließt einen Trade, eröffnet aber keinen. Füge vor den Ausstiegen eine Market-Order hinzu.",
+      "workflowNeedsLimit": "{{venue}} verlangt für Stop-Loss und Take-Profit einen Limitpreis, die Ausstiege dieses Plans laufen aber zum Marktpreis. Sie würden abgelehnt, deshalb kann der Plan hier nicht starten."
     },
     "status": {
       "connecting": "Verbinde…",

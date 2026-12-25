@@ -3883,6 +3883,8 @@
       "thisOutcome": "当前结果",
       "priceCentsRange": "请输入 0¢ 到 100¢ 之间的价格",
       "leverage": "杠杆",
+      "leverageAsSet": "以 {{venue}} 上的设置为准",
+      "leverageOnOrder": "1x（全仓以设置为准）",
       "reduceOnly": "只减仓",
       "reduceOnlyHint": "仅减少已有仓位，绝不会反向开仓。",
       "notional": "名义价值",
@@ -3949,7 +3951,8 @@
       "liquidationAway": "{{price}}，距离 {{percent}}%",
       "amountBack": "收回 {{amount}}",
       "thatIsMaxLoss": "这就是最大亏损",
-      "workflowNoEntry": "这个计划只平仓，从未开仓。请在平仓步骤前添加市价单。"
+      "workflowNoEntry": "这个计划只平仓，从未开仓。请在平仓步骤前添加市价单。",
+      "workflowNeedsLimit": "{{venue}} 的止损和止盈必须带限价，而这个计划的平仓是市价单。它们会被拒绝，所以无法在这里运行。"
     },
     "status": {
       "connecting": "连接中…",

@@ -25,15 +25,17 @@
  *   `normalizeCcxtOrder` takes the mapping as a parameter and its spot default
  *   strips `:SETTLE`, so a fill reported as `BTC-USDT` would land in the spot
  *   pair's position-ledger slot.
- * - **Leverage is account state.** No venue accepts it in the order payload; it
- *   is a separate signed call, applied before the order and cached per symbol
- *   so a burst of orders does not re-send it.
+ * - **Leverage is account state.** It is a separate signed call, applied before
+ *   the order and cached per symbol so a burst of orders does not re-send it.
+ *   KuCoin is the exception: in isolated margin it reads the leverage off the
+ *   order itself (`marginTerms`).
  */
 
 import {
   CcxtExchangeHost,
   toCcxtCredentials,
 } from '../ccxt-connector/exchange-host'
+import { explicitTriggerParams } from '../ccxt-connector/trigger-params'
 import {
   callOrThrow,
   normalizeCcxtBalances,
@@ -206,26 +208,7 @@ export function buildCcxtFuturesOrderCall(
         error: `${label} only accepts trigger orders with a limit price: set one and resubmit`,
       }
     }
-    // The explicit TP/SL spelling comes FIRST: a Pairlens trigger always
-    // carries the tp/sl semantic and only `takeProfitPrice`/`stopLossPrice`
-    // preserve it. The generic `triggerPrice` collapses both into the venue's
-    // conditional-order default, which inverts a take-profit's trigger
-    // direction on Binance and is rejected with "would trigger immediately".
-    if (
-      order.trigger.triggerType === 'tp' &&
-      has['createTakeProfitOrder'] === true
-    ) {
-      params['takeProfitPrice'] = triggerPrice
-    } else if (
-      order.trigger.triggerType === 'sl' &&
-      has['createStopLossOrder'] === true
-    ) {
-      params['stopLossPrice'] = triggerPrice
-    } else if (has['createTriggerOrder'] === true) {
-      params['triggerPrice'] = triggerPrice
-    } else {
-      params['stopPrice'] = triggerPrice
-    }
+    Object.assign(params, explicitTriggerParams(order.trigger))
   }
 
   return {
@@ -316,15 +299,26 @@ export class CcxtFuturesTradingRuntime {
       )
       if (call.kind === 'reject') return { success: false, error: call.error }
 
+      const { leverage } = order
+      if (leverage !== undefined) {
+        const refused = this.checkLeverage(leverage)
+        if (refused) return refused
+      }
+      const terms = await this.opts.venue.marginTerms?.(
+        exchange,
+        call.symbol,
+        leverage,
+      )
+
       // Leverage first, and its failure IS the order's failure: placing at
       // whatever the account happened to carry would size the position
       // differently from what the ticket showed.
-      if (order.leverage !== undefined) {
+      if (leverage !== undefined && terms?.['leverage'] === undefined) {
         const applied = await this.applyLeverage(
           exchange,
           entry,
           call.symbol,
-          order.leverage,
+          leverage,
         )
         if (applied) return applied
       }
@@ -340,7 +334,7 @@ export class CcxtFuturesTradingRuntime {
         call.side,
         call.amount,
         call.price,
-        call.params,
+        { ...call.params, ...terms },
       )
 
       const orderId = stringOf(raw['id'])
@@ -499,6 +493,20 @@ export class CcxtFuturesTradingRuntime {
     return { ...(this.opts.venue.triggerQueryParams ?? DEFAULT_TRIGGER_QUERY) }
   }
 
+  private checkLeverage(leverage: number): OrderResult | null {
+    if (!Number.isFinite(leverage) || leverage <= 0) {
+      return { success: false, error: `Invalid leverage '${leverage}'` }
+    }
+    const { maxLeverage, displayName } = this.opts.venue
+    if (leverage > maxLeverage) {
+      return {
+        success: false,
+        error: `${displayName} allows at most ${maxLeverage}x leverage`,
+      }
+    }
+    return null
+  }
+
   /**
    * Apply leverage to `symbol`, or explain why the order cannot proceed.
    * Returns null on success — an `OrderResult` here is always a failure.
@@ -515,16 +523,6 @@ export class CcxtFuturesTradingRuntime {
     symbol: string,
     leverage: number,
   ): Promise<OrderResult | null> {
-    if (!Number.isFinite(leverage) || leverage <= 0) {
-      return { success: false, error: `Invalid leverage '${leverage}'` }
-    }
-    const capped = this.opts.venue.maxLeverage
-    if (leverage > capped) {
-      return {
-        success: false,
-        error: `${this.opts.venue.displayName} allows at most ${capped}x leverage`,
-      }
-    }
     if (entry.leverage.get(symbol) === leverage) return null
     if (
       exchange.has['setLeverage'] !== true ||

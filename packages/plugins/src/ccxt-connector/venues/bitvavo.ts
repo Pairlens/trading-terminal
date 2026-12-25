@@ -27,6 +27,8 @@
  * - **Live only.** Bitvavo has no testnet and ccxt has no sandbox for it; the
  *   native simulates paper inside `placeOrder`, which is the trading phase's
  *   problem, not this file's.
+ * - **Every order and cancel carries an `operatorId`.** Without one ccxt
+ *   refuses before anything is sent.
  * - No app-level ping and no heartbeat responder, so ccxt cannot see a stalled
  *   socket in a browser at all and the silence watchdog is the only detector.
  */
@@ -136,7 +138,14 @@ export const bitvavoCcxtVenue: CcxtVenueConfig = {
     const module = await import('ccxt/js/src/pro/bitvavo.js')
     return (module.default ?? module) as unknown as CcxtExchangeCtor
   },
+  // Bitvavo only takes a UUID. The terminal's id is one without its dashes.
+  clientOrderId: (id) =>
+    id.replace(/^(\w{8})(\w{4})(\w{4})(\w{4})(\w{12})$/, '$1-$2-$3-$4-$5'),
   options: {
+    // Bitvavo wants to know which trader or bot inside the account sent an
+    // order or a cancel, as a number of our choosing, and ccxt refuses both
+    // without one. Everything the terminal sends is the same trader.
+    options: { operatorId: 1 },
     // No app-level ping and no pong handler, so ccxt's keepalive degrades to
     // the runtime's protocol PING: under bun it kills a healthy socket every
     // keepAlive × maxPingPongMisses; in a browser it cannot fire at all. Off,

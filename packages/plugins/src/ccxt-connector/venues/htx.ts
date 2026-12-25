@@ -103,6 +103,7 @@ export const HTX_ADAPTER_INFO: MarketAdapterInfo = {
   ],
   iconUrl: ICON_URL,
   triggerOrders: true,
+  triggerNeedsLimitPrice: true,
 }
 
 export const htxMarketConnectorManifest: PluginManifest =
@@ -116,6 +117,7 @@ export const htxMarketConnectorManifest: PluginManifest =
     abbr: 'HTX',
     tickerSnapshot: true,
     triggerOrders: true,
+    triggerNeedsLimitPrice: true,
     headerImage:
       'https://images.unsplash.com/photo-1642790551116-18e150f248e5?w=600&q=80',
     trades: true,
@@ -156,6 +158,15 @@ export const htxCcxtVenue: CcxtVenueConfig = {
       watchTicker: { name: 'market.{marketId}.ticker' },
     },
   },
+  // Spot reads one trigger field plus the side of the price it waits on, and
+  // only on a stop-limit. `stopLossPrice`/`takeProfitPrice` are contract fields
+  // there: on spot they are passed along unread and the order fills at once.
+  triggerParams: (trigger, side) => ({
+    triggerPrice: Number(trigger.triggerPrice),
+    operator:
+      (trigger.triggerType === 'sl') === (side === 'sell') ? 'lte' : 'gte',
+  }),
+  triggerNeedsLimitPrice: true,
   // 5 | 20 | 150 | 400 — anything else throws ExchangeError.
   orderbookDepth: 150,
   // The depth channel pushes a full snapshot only on its ~1 s cadence, so a
