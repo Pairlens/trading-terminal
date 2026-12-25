@@ -44,6 +44,9 @@ export type VenueTap<TVenue> = {
 
 type AnyVenue = CcxtVenueConfig | CcxtFuturesVenueConfig
 
+/** Bitget and ByBit read an order by the kind of account it lands on. */
+export type WireAccount = 'unified' | 'classic'
+
 /** The price every tapped venue quotes, for the orders that need one. */
 export const WIRE_PRICE = 60_000
 
@@ -92,9 +95,11 @@ export function tapVenue<TVenue extends AnyVenue>(
   venue: TVenue,
   {
     futures = false,
+    account = 'unified',
     answer,
   }: {
     futures?: boolean
+    account?: WireAccount
     answer?: (message: WireMessage) => unknown
   } = {},
 ): VenueTap<TVenue> {
@@ -140,9 +145,16 @@ export function tapVenue<TVenue extends AnyVenue>(
       headers?: Record<string, string>,
       body?: string,
     ) => {
-      // Reads an order needs along the way (accounts, position mode).
-      if (method === 'GET') return {}
       const { host, pathname, searchParams } = new URL(url)
+      // Reads an order needs along the way (accounts, position mode).
+      if (method === 'GET') {
+        if (pathname === '/v5/user/query-api')
+          return { result: { uta: account === 'unified' ? 1 : 0 } }
+        // Bitget has no flag: this address only answers a unified account.
+        if (pathname === '/api/v3/account/settings' && account === 'classic')
+          throw new Error('order-wire: a classic account')
+        return {}
+      }
       return reply({
         via: 'rest',
         host,
@@ -169,27 +181,19 @@ export function tapVenue<TVenue extends AnyVenue>(
   }
 }
 
+type WireOptions = { futures?: boolean; account?: WireAccount }
+type Tapped = { sent: Array<WireMessage>; result: OrderResult }
+type Runtime = CcxtTradingRuntime | CcxtFuturesTradingRuntime
+
 /** Places one order and hands back what it put on the wire. */
 export async function placeOnWire(
   venue: AnyVenue,
   order: Partial<OrderParams> & { mode: 'paper' | 'live' },
-  { futures = false }: { futures?: boolean } = {},
-): Promise<{ sent: Array<WireMessage>; result: OrderResult }> {
-  const tap = tapVenue(venue, { futures })
-  const ensureMarkets = async (exchange: {
-    loadMarkets: () => Promise<unknown>
-  }) => void (await exchange.loadMarkets())
-  const runtime = futures
-    ? new CcxtFuturesTradingRuntime({
-        venue: tap.venue as CcxtFuturesVenueConfig,
-        ensureMarkets,
-      })
-    : new CcxtTradingRuntime({
-        venue: tap.venue,
-        ensureMarkets,
-      })
-  try {
-    const result = await runtime.placeOrder(
+  options: WireOptions = {},
+): Promise<Tapped> {
+  const { futures = false } = options
+  return onWire(venue, order.mode, options, (runtime, slot) =>
+    runtime.placeOrder(
       {
         market: venue.marketId,
         pair: wirePair(venue, futures),
@@ -199,17 +203,52 @@ export async function placeOnWire(
         ...(futures ? {} : { tgtCcy: 'base_ccy' as const }),
         ...order,
       },
-      {
-        id: 'wire',
-        credentials: { ...WIRE_CREDENTIALS },
-        mode: order.mode,
-        country: 'ES',
-        privateWsClient: null,
-        orderCallback: null,
-        balanceCallback: null,
-        currentPair: '',
-      },
-    )
+      slot,
+    ),
+  )
+}
+
+/** Cancels one live order and hands back what it put on the wire. */
+export async function cancelOnWire(
+  venue: AnyVenue,
+  orderId: string,
+  options: WireOptions = {},
+): Promise<Tapped> {
+  return onWire(venue, 'live', options, (runtime, slot) =>
+    runtime.cancelOrder(orderId, wirePair(venue, options.futures), slot),
+  )
+}
+
+async function onWire(
+  venue: AnyVenue,
+  mode: 'paper' | 'live',
+  options: WireOptions,
+  act: (
+    runtime: Runtime,
+    slot: Parameters<Runtime['placeOrder']>[1],
+  ) => Promise<OrderResult>,
+): Promise<Tapped> {
+  const tap = tapVenue(venue, options)
+  const ensureMarkets = async (exchange: {
+    loadMarkets: () => Promise<unknown>
+  }) => void (await exchange.loadMarkets())
+  const runtime = options.futures
+    ? new CcxtFuturesTradingRuntime({
+        venue: tap.venue as CcxtFuturesVenueConfig,
+        ensureMarkets,
+      })
+    : new CcxtTradingRuntime({ venue: tap.venue, ensureMarkets })
+  try {
+    const result = await act(runtime, {
+      id: 'wire',
+      credentials: { ...WIRE_CREDENTIALS },
+      mode,
+      country: 'ES',
+      privateWsClient: null,
+      orderCallback: null,
+      balanceCallback: null,
+      currentPair: '',
+    })
     return { sent: tap.sent, result }
   } finally {
     await runtime.destroy()

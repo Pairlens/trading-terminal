@@ -263,6 +263,7 @@ export function buildCcxtOrderCall(
     CcxtVenueConfig,
     | 'displayName'
     | 'orderParams'
+    | 'clientOrderId'
     | 'supportsTriggerOrders'
     | 'marketBuyRequiresPrice'
     | 'triggerParams'
@@ -283,7 +284,10 @@ export function buildCcxtOrderCall(
   }
 
   const params: Record<string, unknown> = { ...venue.orderParams }
-  if (order.clientOrderId) params['clientOrderId'] = order.clientOrderId
+  if (order.clientOrderId) {
+    params['clientOrderId'] =
+      venue.clientOrderId?.(order.clientOrderId) ?? order.clientOrderId
+  }
 
   // Six venues gate a BASE-denominated market buy on a price so they can
   // compute the cost to spend; without one ccxt throws client-side and the raw
@@ -762,14 +766,21 @@ export class CcxtTradingRuntime {
     // The per-venue overrides are the point of going through these helpers:
     // OKX's sets `tgtCcy: 'quote_ccy'`, Binance's sets `cost`, KuCoin's sets
     // `funds`. Reimplementing that here would be a fourteen-venue table.
-    const sided =
+    const sidedName =
       side === 'buy'
-        ? exchange.createMarketBuyOrderWithCost
-        : exchange.createMarketSellOrderWithCost
-    if (typeof sided === 'function') {
+        ? 'createMarketBuyOrderWithCost'
+        : 'createMarketSellOrderWithCost'
+    const sided = exchange[sidedName]
+    const both = exchange.createMarketOrderWithCost
+    // Every class has all three, and the ones a venue lacks throw. Bitvavo
+    // only declares the one for both sides.
+    const sidedOnly = exchange.has['createMarketOrderWithCost'] !== true
+    if (
+      typeof sided === 'function' &&
+      (sidedOnly || exchange.has[sidedName] === true)
+    ) {
       return sided.call(exchange, symbol, call.cost, call.params)
     }
-    const both = exchange.createMarketOrderWithCost
     if (typeof both === 'function') {
       return both.call(exchange, symbol, side, call.cost, call.params)
     }
