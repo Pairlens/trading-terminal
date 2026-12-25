@@ -5,6 +5,7 @@ import {
   registerToken,
 } from '@pairlens/market-engine/token-directory'
 import { restFetch as fetch } from '@pairlens/market-engine/http'
+import { EVM_CHAINS } from './chains'
 import type { EvmChainConfig } from './chains'
 import type { EvmToken } from './types'
 
@@ -45,7 +46,50 @@ const topCache = new Map<string, { tokens: Array<EvmToken>; ts: number }>()
  */
 const pinned = new Map<string, Map<string, EvmToken>>()
 
+/** The coins a chain's pools are paid in, which no search decides about. */
+function mainTokens(chain: EvmChainConfig): Array<EvmToken> {
+  return [
+    {
+      address: chain.wrappedNativeAddress,
+      symbol: `W${chain.nativeSymbol}`,
+      name: `Wrapped ${chain.nativeSymbol}`,
+      decimals: 18,
+    },
+    ...[chain.quote, ...chain.payTokens].map((token) => ({
+      ...token,
+      name: token.symbol,
+    })),
+  ]
+}
+
+/** ETH, BNB or POL itself. It is no token, so it has no contract to swap. */
+function isOwnCoin(chain: EvmChainConfig, symbol: string): boolean {
+  return symbol.toUpperCase() === chain.nativeSymbol
+}
+
+/** Where pools that hold the coin itself say it lives. Polygon's ends in 1010. */
+const OWN_COIN = /^0x0{36}(0000|1010)$/
+
+/**
+ * A token that goes by the name of one of the main ones and is not it. Opening
+ * one was enough to make "USDT" mean it for the rest of the session, and a coin
+ * sold from a USDT pool after that would have been paid in it.
+ */
+function isImpostor(network: string, token: EvmToken): boolean {
+  const chain = EVM_CHAINS[network]
+  if (!chain) return false
+  if (isOwnCoin(chain, token.symbol)) return !OWN_COIN.test(token.address)
+  const real = mainTokens(chain).find(
+    ({ symbol }) => symbol.toUpperCase() === token.symbol.toUpperCase(),
+  )
+  return (
+    real !== undefined &&
+    real.address.toLowerCase() !== token.address.toLowerCase()
+  )
+}
+
 function pinToken(network: string, token: EvmToken): void {
+  if (isImpostor(network, token)) return
   let byNetwork = pinned.get(network)
   if (!byNetwork) {
     byNetwork = new Map()
@@ -131,6 +175,7 @@ export async function getTopTokens(
       chain.geckoNetwork,
     )
     for (const token of tokens) {
+      if (isImpostor(chain.market, token)) continue
       registerToken({
         network: chain.market,
         symbol: token.symbol,
@@ -202,8 +247,12 @@ async function fetchTokenByAddress(
 
 /**
  * Resolve a pair leg (symbol or contract address) to a token. Priority:
- * chain quote/native shortcuts → pinned tokens → top-tokens cache →
+ * the chain's main tokens → pinned tokens → top-tokens cache →
  * address lookup → network-filtered search.
+ *
+ * Exactly that token or none. The search answers with whatever is closest, and
+ * the closest thing to a coin the chain does not have is a different coin:
+ * "BNB" on BNB Chain, where it is WBNB, was answered with BNBTiger.
  */
 export async function resolveToken(
   chain: EvmChainConfig,
@@ -211,29 +260,19 @@ export async function resolveToken(
 ): Promise<EvmToken | null> {
   const key = symbolOrAddress.toUpperCase()
 
-  // Chain constants resolve without a network call — by symbol or address
-  if (
-    key === chain.quote.symbol.toUpperCase() ||
-    key === chain.quote.address.toUpperCase()
-  ) {
-    return {
-      address: chain.quote.address,
-      symbol: chain.quote.symbol,
-      name: chain.quote.symbol,
-      decimals: chain.quote.decimals,
-    }
+  // Written down, so without a network call, by symbol or by address.
+  const main = mainTokens(chain).find(
+    ({ symbol, address }) =>
+      symbol.toUpperCase() === key || address.toUpperCase() === key,
+  )
+  if (main) {
+    // Whose balance is read follows from the pins.
+    pinToken(chain.market, main)
+    return main
   }
-  if (
-    key === `W${chain.nativeSymbol}`.toUpperCase() ||
-    key === chain.wrappedNativeAddress.toUpperCase()
-  ) {
-    return {
-      address: chain.wrappedNativeAddress,
-      symbol: `W${chain.nativeSymbol}`,
-      name: `Wrapped ${chain.nativeSymbol}`,
-      decimals: 18,
-    }
-  }
+
+  // Swaps are made in the wrapped coin. Whatever else is called ETH is a fake.
+  if (isOwnCoin(chain, key)) return null
 
   const pinnedHit = pinned.get(chain.market)?.get(key)
   if (pinnedHit) return pinnedHit
@@ -250,9 +289,7 @@ export async function resolveToken(
   }
 
   const results = await searchTokens(chain, symbolOrAddress, 10)
-  return (
-    results.find((t) => t.symbol.toUpperCase() === key) ?? results[0] ?? null
-  )
+  return results.find((t) => t.symbol.toUpperCase() === key) ?? null
 }
 
 export function clearTokenCaches(): void {

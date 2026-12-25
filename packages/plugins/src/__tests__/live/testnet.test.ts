@@ -75,6 +75,7 @@ const SEPOLIA_CHAIN: EvmChainConfig = {
     address: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
     decimals: 6,
   },
+  payTokens: [],
 }
 
 /** Build the unsigned base64 v0 transaction shape the Jupiter APIs return. */
