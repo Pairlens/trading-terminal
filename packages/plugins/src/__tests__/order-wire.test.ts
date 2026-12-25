@@ -213,8 +213,7 @@ const CASES: Record<string, VenueCase> = {
   },
   'binance-futures': {
     futures: true,
-    // ccxt refuses Binance's futures testnet, so nothing leaves at all.
-    paper: () => false,
+    paper: host('demo-fapi.binance.com'),
     sell: {
       slMarket: { type: 'STOP_MARKET', triggerPrice: '57000' },
       slLimit: { type: 'STOP', triggerPrice: '57000', price: '56900' },
@@ -557,6 +556,36 @@ describe('orders on the wire', () => {
       ...PLAIN['market buy in money'],
     })
     expect(sent[0]?.body).toMatchObject({ type: 'market', funds: '600' })
+  })
+
+  it('opens on KuCoin Futures at the margin the account and the ticket say', async () => {
+    const venue = await venueConfig('kucoin-futures')
+    const open = async (margin: 'isolated' | 'cross', leverage?: number) => {
+      const { sent } = await placeOnWire(
+        venue,
+        { mode: 'live', leverage },
+        { futures: true, margin },
+      )
+      return sent.map(({ path, body }) => [
+        path,
+        body['marginMode'],
+        body['leverage'],
+      ])
+    }
+    // Isolated: the order's own leverage counts. It used to go out at 1x with
+    // the choice sent to the cross margin setting instead.
+    expect(await open('isolated', 5)).toEqual([
+      ['/api/v1/orders', 'ISOLATED', 5],
+    ])
+    expect(await open('isolated')).toEqual([['/api/v1/orders', 'ISOLATED', 1]])
+    // Cross: the leverage is a setting, and an order that does not say cross
+    // is refused as a mismatch.
+    expect(await open('cross')).toEqual([['/api/v1/orders', 'CROSS', 1]])
+    expect((await open('cross', 5))[0]).toEqual([
+      '/api/v2/changeCrossUserLeverage',
+      undefined,
+      '5',
+    ])
   })
 
   it('keeps a plain live order on the socket where the venue has one', async () => {
