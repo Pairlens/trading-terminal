@@ -18,10 +18,15 @@ import { track } from '@/lib/analytics-events'
 import { useTradeConfirmMode } from '@/hooks/use-trade-confirm'
 import { formatOrderTotal, formatPredictionPrice } from '@/lib/format-price'
 import { useInstrumentName } from '@/lib/assistant-core/use-looking-at'
+import {
+  startingOrderMode,
+  unattendedOrderMode,
+} from '@/lib/copilot/order-account'
 import { useContractSize } from '@/lib/futures/contract-size'
 import { refusalReason } from '@/lib/messages/refusal-reason'
 import { isPerpPairKey, splitPairAssets } from '@/lib/pairs'
 import { tradeHoldMs } from '@/lib/settings/trade-confirm'
+import { useCredentialsStore } from '@/stores/credentials-store'
 import {
   PROPOSAL_FRESHNESS_MS,
   markProposalExecuted,
@@ -35,8 +40,9 @@ import {
 // The copilot's place_order / cancel_order tools NEVER execute — they return a
 // proposal. This card is the human-in-the-loop gate: it renders the proposed
 // order and only calls the risk-guarded MarketDataProvider.placeOrder /
-// cancelOrder when the user explicitly confirms. Paper is preselected; live is
-// an explicit second choice.
+// cancelOrder when the user explicitly confirms. Paper is preselected, unless
+// every account for the venue is live. The choice picks the ACCOUNT the order
+// goes to (lib/copilot/order-account), because an account is paper or live.
 //
 // "Don't ask again": the confirm step can be skipped by standing consent
 // (trade-consent-store) — paper globally, live per market. Auto-execution is
@@ -113,8 +119,13 @@ export function CopilotPlaceOrderCard({
 }) {
   const { t, i18n } = useTranslation()
   const actions = useCopilotOrderActions()
-  const [mode, setMode] = useState<'paper' | 'live'>(
-    actions?.tradingMode === 'live' ? 'live' : 'paper',
+  const accounts = useCredentialsStore((s) => s.credentials)
+  // Read once. Accounts that load later must not turn a card from paper to live
+  // under someone's finger; a mode with no account is refused with the reason.
+  const [mode, setMode] = useState<'paper' | 'live'>(() =>
+    actions?.tradingMode === 'live'
+      ? 'live'
+      : startingOrderMode(accounts, order.market),
   )
   const [state, setState] = useState<'idle' | 'placing' | 'done'>('idle')
   const [outcome, setOutcome] = useState<OrderOutcome | null>(null)
@@ -183,20 +194,26 @@ export function CopilotPlaceOrderCard({
   }
 
   // Auto-execute under standing consent — only for a fresh, never-executed
-  // proposal, and only in the user's default trading mode.
+  // proposal, only in the user's default trading mode, and only when an account
+  // of that mode is there to take it.
   const autoRan = useRef(false)
   useEffect(() => {
     if (autoRan.current || !actions || state !== 'idle') return
     if (!proposalId || !proposedAt) return
     if (Date.now() - proposedAt > PROPOSAL_FRESHNESS_MS) return
     if (wasProposalExecuted(proposalId)) return
-    const defaultMode = actions.tradingMode === 'live' ? 'live' : 'paper'
-    const covered = defaultMode === 'paper' ? paperConsent : liveConsent
-    if (!covered) return
+    const runMode = unattendedOrderMode({
+      defaultMode: actions.tradingMode,
+      paperConsent,
+      liveConsent,
+      accounts,
+      market: order.market,
+    })
+    if (!runMode) return
     autoRan.current = true
-    setMode(defaultMode)
+    setMode(runMode)
     setAutoApproved(true)
-    void confirm(defaultMode, { auto: true })
+    void confirm(runMode, { auto: true })
     // Consent + proposal identity are fixed for the card's lifetime; this is
     // a mount-time decision, not a reactive one.
   }, [])

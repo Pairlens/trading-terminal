@@ -1440,6 +1440,8 @@
     "keep": "Koru",
     "tradingUnavailable": "İşlem yapılamıyor.",
     "noCredentialsForMarket": "{{market}} için bağlı bir kimlik bilgisi yok. Gerçek işlem yapmak için Hesaplar bölümünden API anahtarı ekleyin.",
+    "noPaperAccount": "{{market}} için kağıt hesabınız yok, bu yüzden hiçbir şey gönderilmedi. Pratik yapmak için Hesaplar bölümünden bir tane bağlayın.",
+    "walletUseTicket": "Asistan cüzdandan emir veremez. Hiçbir şey gönderilmedi. {{market}} için işlem biletini kullanın.",
     "contractSizeUnknown": "Pairlens {{pair}} kontrat büyüklüğünü henüz okuyamıyor, bu yüzden bu emir gönderilmedi. {{pair}} paritesini grafikte açıp tekrar dene.",
     "scheduledCheckPrefix": "[Zamanlanmış kontrol: {{minutes}} dk önce ayarlandı]",
     "toolFailed": "Araç başarısız oldu",

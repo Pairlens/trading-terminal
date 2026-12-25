@@ -1440,6 +1440,8 @@
     "keep": "保留",
     "tradingUnavailable": "目前無法交易。",
     "noCredentialsForMarket": "尚未連接 {{market}} 的憑證。請在「帳戶」中新增 API 金鑰以進行實盤交易。",
+    "noPaperAccount": "您沒有 {{market}} 的模擬帳戶，因此未送出任何內容。請在「帳戶」中連接一個以進行練習。",
+    "walletUseTicket": "助理無法從錢包下單。未送出任何內容。請使用 {{market}} 的交易面板。",
     "contractSizeUnknown": "Pairlens 暫時無法讀取 {{pair}} 的合約面值，因此未送出此訂單。請在圖表中開啟 {{pair}} 後重試。",
     "scheduledCheckPrefix": "[排程檢查：於 {{minutes}} 分鐘前設定]",
     "toolFailed": "工具執行失敗",

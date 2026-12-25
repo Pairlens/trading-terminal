@@ -1440,6 +1440,8 @@
     "keep": "Mantieni",
     "tradingUnavailable": "Il trading non è disponibile.",
     "noCredentialsForMarket": "Nessuna credenziale collegata per {{market}}. Aggiungi le chiavi API in Account per fare trading live.",
+    "noPaperAccount": "Non hai un conto paper per {{market}}, quindi non è stato inviato nulla. Collegane uno in Account per fare pratica.",
+    "walletUseTicket": "L'assistente non può inviare ordini da un wallet. Non è stato inviato nulla. Usa il ticket per {{market}}.",
     "contractSizeUnknown": "Pairlens non riesce ancora a leggere la dimensione del contratto {{pair}}, quindi questo ordine non è stato inviato. Apri {{pair}} sul grafico e riprova.",
     "scheduledCheckPrefix": "[Controllo programmato: impostato {{minutes}} min fa]",
     "toolFailed": "Tool non riuscito",

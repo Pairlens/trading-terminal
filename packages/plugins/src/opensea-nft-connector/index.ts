@@ -30,6 +30,7 @@
  */
 import { isNftChain } from '@pairlens/shared/nft-types'
 
+import { refusePaperOnLive } from '../lib/order-mode'
 import {
   fetchHoldings,
   fetchItem,
@@ -384,6 +385,8 @@ export function createOpenSeaNftPlugin(
         // Never fall through to the signing path on an action we do not know.
         unsupported(`order action '${action}'`)
       }
+      const refused = refusePaperOnLive(params.params['mode'], 'live')
+      if (refused) return refused
       const chain = requireChain(params, 'order')
       if (!isTradableChain(chain)) {
         unsupported('order placement', chain)

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { refusePaperOnLive } from '../lib/order-mode'
 import { EVM_CHAINS } from './chains'
 import {
   clearTokenCaches,
@@ -332,6 +333,9 @@ export function createEvmDexConnectorPlugin(
           error: `Unknown trading action '${action}'`,
         }
       }
+
+      const refused = refusePaperOnLive(p['mode'], 'live')
+      if (refused) return refused
 
       const slot = getSlot(params)
       if (!slot) {
