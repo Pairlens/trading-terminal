@@ -235,6 +235,10 @@ export interface AnalyticsEvents {
   }
   /** One event per tool invocation in an assistant run. */
   assistant_tool_used: { tool: string }
+  /** The model reached for a set of tools the screen had not brought in.
+   * A set that is opened in most conversations belongs with the everyday
+   * tools. `asked` is false when it called one without opening the set. */
+  assistant_tool_set_opened: { set: string; asked: boolean }
   /** An assistant run finished. */
   assistant_run_completed: {
     outcome: 'success' | 'error'

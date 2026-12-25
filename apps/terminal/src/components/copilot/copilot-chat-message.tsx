@@ -60,6 +60,7 @@ import { AssistantWork } from '@/components/assistant-dock/assistant-work'
 import { ShowWord, shownBy } from '@/components/assistant-dock/show-word'
 import { UserTurn } from '@/components/assistant-dock/user-turn'
 import { track } from '@/lib/analytics-events'
+import { OPEN_TOOLS } from '@/lib/assistant-core/tool-sets'
 
 type CopilotChatMessageProps = {
   message: UIMessage
@@ -248,7 +249,8 @@ export function toMessageBlocks(
     }
 
     const tool = asToolPart(part)
-    if (!tool) return
+    // Fetching its own tools is how it works, not something it did for you.
+    if (!tool || tool.toolName === OPEN_TOOLS) return
 
     const custom = renderToolPart?.(tool)
     if (custom) {

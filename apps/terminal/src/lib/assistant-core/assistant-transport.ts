@@ -10,24 +10,35 @@
 // Everything the model is given is read at send time, and the tool
 // gating is re-read at every step: the user can navigate mid-run, and
 // the assistant should notice.
+//
+// What is sent is built to be sent again. A run is up to 28 requests and
+// each one repeats everything before it, so the order is: tools, a system
+// prompt that never changes, the conversation word for word as it went out
+// last time, and only then anything new. See conversation-prefix.ts.
 
 import {
   convertToModelMessages,
   isStepCount,
   streamText,
   toUIMessageStream,
+  wrapLanguageModel,
 } from 'ai'
 
-import { buildAssistantSystemPrompt } from './assistant-brain'
-import {
-  NOTIFICATION_GUIDE,
-  SCRIPT_GUIDE_POINTER,
-  WORKFLOW_GUIDE,
-} from './guides'
+import { buildAssistantSystemPrompt, buildTurnState } from './assistant-brain'
+import { ConversationPrefix } from './conversation-prefix'
+import { guideText, guidesFor } from './guides'
 import {
   buildScreenContextBlock,
   buildSurfaceActionBlock,
 } from './screen-context'
+import {
+  buildOpenToolsTool,
+  describedTools,
+  guidesHandedOver,
+  toolSetOf,
+  toolSetsOnScreen,
+  toolSetsUsed,
+} from './tool-sets'
 import {
   CHART_ACTION_TOOL_NAMES,
   activeToolsFor,
@@ -35,13 +46,14 @@ import {
 } from './tools'
 import type { AssistantPersona } from './assistant-brain'
 import type { AssistantDeps } from './tool-deps'
+import type { OpenToolsOutput, ToolSetId } from './tool-sets'
 import type {
   ChatTransport,
   LanguageModel,
+  ToolSet,
   UIMessage,
   UIMessageChunk,
 } from 'ai'
-import { SDK_GUIDE_CORE } from '@/lib/assistant/sdk-guide'
 import { track } from '@/lib/analytics-events'
 import {
   NO_AI_PROVIDER_MESSAGE,
@@ -62,6 +74,8 @@ const MAX_STEPS = 28
 const CHART_TOOLS = new Set<string>(CHART_ACTION_TOOL_NAMES)
 
 export class AssistantTransport implements ChatTransport<UIMessage> {
+  private readonly prefixes = new Map<string, ConversationPrefix>()
+
   constructor(
     private readonly opts: {
       /** Read at send time so the tools see the terminal as it is now. */
@@ -102,33 +116,77 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       ...(ai.effort ? { effort: ai.effort } : {}),
     })
 
-    const tools = buildAssistantToolSet({ ...deps, ai })
+    const prefix = this.prefixOf(options.chatId)
+    const { messages } = options
+    prefix.keepOnly(messages)
+    prefix.handedOver = guidesHandedOver(messages)
+    for (const set of [...toolSetsOnScreen(deps), ...toolSetsUsed(messages)])
+      prefix.sets.add(set)
+
+    // The question gets the screen it was asked over. Asked again, it gets
+    // the screen as it is now; picked up after an answered card, it is still
+    // the same question and keeps what it had.
+    const question = messages
+      .filter((message) => message.role === 'user')
+      .at(-1)
+    if (question) {
+      if (options.trigger === 'regenerate-message') prefix.forget(question.id)
+      if (!prefix.turn(question.id)) {
+        const guides = guidesFor(
+          prefix.sets,
+          deps.getWorkbench() !== null,
+        ).filter((key) => !prefix.knowsGuide(key))
+        prefix.setTurn(question.id, {
+          guides,
+          state: buildTurnState({
+            screen: buildScreenContextBlock(deps.registry),
+            surfaceActions: buildSurfaceActionBlock(deps.registry, (name) => {
+              const set = toolSetOf(name)
+              return set === null || prefix.sets.has(set)
+            }),
+            venues: deps
+              .getMarketData()
+              ?.availableMarkets.map((market) => market.marketId),
+            guides: guides.flatMap((key) => guideText(key) ?? []),
+          }),
+        })
+      }
+    }
+
+    const tools: ToolSet = {
+      ...buildOpenToolsTool({
+        guideText,
+        open: (sets) => this.openSets(prefix, sets),
+      }),
+      ...buildAssistantToolSet({ ...deps, ai }),
+    }
     const toolNames = Object.keys(tools)
 
     const result = streamText({
-      model: model as LanguageModel,
+      model: onlyDescribing(model as LanguageModel, prefix.sets),
       // One word for every provider; each plugin says it its own way.
       reasoning: ai.effort ?? undefined,
-      instructions: buildAssistantSystemPrompt({
-        persona,
-        screen: buildScreenContextBlock(deps.registry),
-        surfaceActions: buildSurfaceActionBlock(deps.registry),
-        venues: deps
-          .getMarketData()
-          ?.availableMarkets.map((market) => market.marketId),
-        guides: guidesFor(deps),
-      }),
-      messages: await convertToModelMessages(options.messages),
+      instructions: buildAssistantSystemPrompt(persona),
+      messages: await convertToModelMessages(prefix.apply(messages), { tools }),
       tools,
       // Re-read per step: a navigation in step 2 should put the chart
       // tools back on the table for step 3.
-      prepareStep: () => ({
-        activeTools: activeToolsFor(
-          this.opts.getDeps(),
-          toolNames,
-          CHART_TOOLS,
-        ),
-      }),
+      prepareStep: ({ steps }) => {
+        const now = this.opts.getDeps()
+        // A set with a guide waits for `open_tools`, which hands both over.
+        for (const set of toolSetsOnScreen(now))
+          if (guidesFor([set], false).length === 0) prefix.sets.add(set)
+        // A model may call a tool it was not told about: it has seen the
+        // name before, or it guessed right. The call works, and its set comes
+        // along for the next one.
+        for (const call of steps.at(-1)?.toolCalls ?? []) {
+          const set = toolSetOf(call.toolName)
+          if (!set || prefix.sets.has(set)) continue
+          prefix.sets.add(set)
+          track('assistant_tool_set_opened', { set, asked: false })
+        }
+        return { activeTools: activeToolsFor(now, toolNames, CHART_TOOLS) }
+      },
       stopWhen: isStepCount(MAX_STEPS),
       onStepEnd: (step) => {
         for (const call of step.toolCalls) {
@@ -153,6 +211,69 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
 
   reconnectToStream: ChatTransport<UIMessage>['reconnectToStream'] = async () =>
     null
+
+  private prefixOf(chatId: string): ConversationPrefix {
+    const known = this.prefixes.get(chatId)
+    if (known) return known
+    const fresh = new ConversationPrefix()
+    this.prefixes.set(chatId, fresh)
+    return fresh
+  }
+
+  private openSets(
+    prefix: ConversationPrefix,
+    asked: Array<ToolSetId>,
+  ): OpenToolsOutput {
+    for (const set of asked) {
+      if (!prefix.sets.has(set))
+        track('assistant_tool_set_opened', { set, asked: true })
+      // Last in line again, for when there are too many to describe.
+      prefix.sets.delete(set)
+      prefix.sets.add(set)
+    }
+    const deps = this.opts.getDeps()
+    const guides = guidesFor(asked, deps.getWorkbench() !== null).filter(
+      (key) => !prefix.knowsGuide(key),
+    )
+    for (const key of guides) prefix.handedOver.add(key)
+    return {
+      opened: asked,
+      guides,
+      ...(asked.includes('chart') && !deps.getChart()
+        ? {
+            note: 'The chart tools need a chart on screen. Open one with open_instrument and they are there on the next step.',
+          }
+        : {}),
+    }
+  }
+}
+
+/**
+ * The same model, told only about the tools on the table. The run keeps all
+ * of them, so a call to one that was not described still lands; hiding them
+ * from the run instead would turn that call into an error.
+ */
+function onlyDescribing(
+  model: LanguageModel,
+  open: ReadonlySet<ToolSetId>,
+): LanguageModel {
+  if (typeof model === 'string') return model
+  return wrapLanguageModel({
+    model: model,
+    middleware: {
+      specificationVersion: 'v4',
+      transformParams: async ({ params }) => {
+        const names = describedTools(
+          params.tools?.map((tool) => tool.name) ?? [],
+          open,
+        )
+        return {
+          ...params,
+          tools: params.tools?.filter((tool) => names.has(tool.name)),
+        }
+      },
+    },
+  })
 }
 
 /**
@@ -172,16 +293,4 @@ export function withoutProviderParts(): TransformStream<
       if (chunk.type !== 'custom') controller.enqueue(chunk)
     },
   })
-}
-
-/**
- * The automation guides are short and prevent an expensive failure, so
- * they always ride along. The Python SDK guide is twelve kilobytes: it
- * rides only when the workbench is open, and everywhere else the model
- * pulls what it needs through get_sdk_reference.
- */
-function guidesFor(deps: AssistantDeps): Array<string> {
-  const guides = [WORKFLOW_GUIDE, NOTIFICATION_GUIDE]
-  guides.push(deps.getWorkbench() ? SDK_GUIDE_CORE : SCRIPT_GUIDE_POINTER)
-  return guides
 }

@@ -6,7 +6,7 @@ parent: agent-interfaces
 order: 1
 eyebrow: For builders
 updated: 25 DEC 2026
-readTime: 13 min read
+readTime: 14 min read
 ---
 
 The assistant's agentic loop runs in the terminal, not on a server. These are
@@ -17,8 +17,27 @@ Tool calls are visible in the chat: one line says how many it used and opens int
 the list, so you can always see what was read and in what order. A turn runs up
 to 28 steps before it stops.
 
-Two rules govern which of the 113 are actually on the table for a given step, and
-both are re-read on every step rather than fixed when the turn started:
+## Which tools are on the table
+
+Describing all of them on every step would be slow and would cost you tokens for
+tools you do not need. So about 40 everyday tools are always offered, and the
+rest are filed in eight sets that come in when a job needs them:
+
+| Set           | What it is for                                                 | Comes in by itself on      |
+| ------------- | -------------------------------------------------------------- | -------------------------- |
+| `chart`       | Drawing, indicators, chart type and scale, comparison, replay  | Any open chart             |
+| `scripts`     | Python indicators and strategies, backtests, bots              | Indicators, Bots           |
+| `automation`  | Workflows, alert rules and alert flows                         | Workflows, Notifications   |
+| `boards`      | The panel catalogue, the board on screen, saved workspaces     | A saved workspace          |
+| `stocks`      | Trading session, earnings, fundamentals, IPOs, insider filings | US equities                |
+| `crypto`      | Funding, liquidations, new listings, pools, bridge quotes      | Perps, on-chain, memecoins |
+| `predictions` | Events, outcomes and odds                                      | Prediction markets         |
+| `nfts`        | Collections, floors, listings and bids                         | NFT collections            |
+
+Anywhere else the assistant fetches a set itself with one more tool, `open_tools`,
+and carries on in the same turn. A set stays for the rest of the conversation.
+
+Two more rules are read again on every step:
 
 - The 27 chart tools that change something are offered only while a chart is
   mounted. `update_script`, `delete_file` and `set_preview_target` only while

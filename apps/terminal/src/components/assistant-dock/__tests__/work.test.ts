@@ -10,6 +10,7 @@ import {
   endsInWork,
   toMessageBlocks,
 } from '@/components/copilot/copilot-chat-message'
+import { deriveRunStatus } from '@/lib/assistant-core/run-status'
 
 const call = (
   toolName: string,
@@ -118,6 +119,16 @@ describe('thinking and tool calls fold into one line', () => {
     expect(after.map((block) => block.key)).toEqual(
       before.map((block) => block.key),
     )
+  })
+
+  test('fetching its own tools is not news', () => {
+    const blocks = toMessageBlocks(
+      message([part('open_tools'), part('list_workflows')]),
+    )
+    expect(blocks[0].kind === 'work' && blocks[0].items.length).toBe(1)
+    expect(toMessageBlocks(message([part('open_tools')]))).toEqual([])
+    const running = message([part('open_tools', 'input-available')])
+    expect(deriveRunStatus([running], 'streaming').phase).toBe('thinking')
   })
 
   test('a card the user has to answer is not work', () => {

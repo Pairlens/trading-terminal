@@ -3,7 +3,7 @@
 // ── "What the user is looking at" ────────────────────────────────────
 //
 // Every mounted surface describes itself; this folds those descriptions
-// into the block the assistant reads at the top of each turn. Ordering
+// into the block the assistant reads in front of each question. Ordering
 // is the registry's ranking, so the surface the user is working in is
 // the first thing the model sees.
 
@@ -27,8 +27,8 @@ function renderDetail(detail: Record<string, unknown>): string | null {
 }
 
 /**
- * The screen block for the system prompt. Returns null when nothing is
- * mounted that has anything to say, so the prompt can omit the section
+ * The screen block of the turn. Returns null when nothing is
+ * mounted that has anything to say, so the turn can omit the section
  * entirely rather than assert an empty screen.
  */
 export function buildScreenContextBlock(
@@ -52,15 +52,16 @@ export function buildScreenContextBlock(
 }
 
 /**
- * The action catalogue for the system prompt. The model already gets
- * the tool schemas; this tells it which of them belong to the screen,
- * which is what stops it asking the user to navigate somewhere it can
- * simply act.
+ * The action catalogue of the turn. The model already gets the tool
+ * schemas; this tells it which of them belong to the screen, which is
+ * what stops it asking the user to navigate somewhere it can simply act.
+ * Only what it can see the schema of: `offered` leaves out closed sets.
  */
 export function buildSurfaceActionBlock(
   registry: AssistantSurfaceRegistry,
+  offered: (toolName: string) => boolean,
 ): string | null {
-  const actions = registry.getActions()
+  const actions = registry.getActions().filter(({ name }) => offered(name))
   if (actions.length === 0) return null
   return [
     'Actions the current screen is offering (call them directly, do not ask the user to do it by hand):',

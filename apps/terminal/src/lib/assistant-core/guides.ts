@@ -6,16 +6,20 @@
 // could not work out from the tool schemas alone. Carried over from the
 // builder chats that used to own them.
 //
-// The two automation guides ride in every prompt: they are short, and
-// the failure they prevent (an invalid graph the user has to unpick) is
-// expensive. The Python SDK guide is an order of magnitude longer and
-// only rides along when the workbench is open; everywhere else the
-// model reaches it through the get_sdk_reference tool.
+// A guide comes with the tools it explains (see tool-sets.ts): in the turn
+// whose screen brought them in, or in the answer of `open_tools`. Never in
+// the system prompt, which has to stay the same for a provider to cache it.
+// The Python SDK guide is an order of magnitude longer than the rest and
+// only comes when the workbench is open; everywhere else the model reaches
+// it through the get_sdk_reference tool.
 //
 // Note on style: these strings shape the model's own prose, so they are
 // written the way we want it to write. No dashes for punctuation.
 
-export const WORKFLOW_GUIDE = [
+import type { ToolSetId } from './tool-sets'
+import { SDK_GUIDE_CORE } from '@/lib/assistant/sdk-guide'
+
+const WORKFLOW_GUIDE = [
   '## What a workflow is',
   'A workflow is an order plan the USER runs from the trade panel. The step with id "trigger" carries the side, size, pair and market they set there and places NOTHING itself. So a plan that opens a trade starts with a market-order step whose side is "inherit", and its take profits, stop losses and "opposite" orders hang off that step, never off the trigger. A limit order does not count as the opening order for an exit: the exit would be sent before it fills. So workflows are brackets, ladders, scale-outs and timed follow-ups, never price watchers. A rule that should fire on its own is an alert, and belongs on the Notifications page.',
   '- Steps come from the installed plugins. Call get_step_reference first, then build each step by copying its `defaults` object and changing only the keys you mean to change. Type ids and config keys are exact, and they are NOT the display labels ("Close %" is the label, `sizePercent` is the key). Inventing either is how a graph ends up invalid.',
@@ -25,7 +29,7 @@ export const WORKFLOW_GUIDE = [
   '- A workflow you build lands as an uncommitted draft. The user reviews and commits it. Say so instead of implying it is live.',
 ].join('\n')
 
-export const NOTIFICATION_GUIDE = [
+const NOTIFICATION_GUIDE = [
   '## What an alert is',
   'An alert watches a pair and tells the user something happened. There are two shapes, and picking the right one matters more than anything else you do here:',
   '- create_simple_alert covers a price level and a percent move, arms itself on creation, and needs no canvas. Almost every request is one of these two. Use it.',
@@ -37,8 +41,35 @@ export const NOTIFICATION_GUIDE = [
 ].join('\n')
 
 /** The pointer that stands in for the full SDK guide off the workbench. */
-export const SCRIPT_GUIDE_POINTER = [
+const SCRIPT_GUIDE_POINTER = [
   '## Writing indicators and strategies',
   'Scripts are real Python, run locally in a Pyodide worker, exporting `meta = indicator(...)` or `strategy(...)` plus a `compute(ctx)`. Before writing or editing one, call get_sdk_reference for the topic you need (declarations, signals, context, library, examples, bots). Do not write a script from memory of another platform: the declarations are specific to Pairlens and a wrong one fails at import.',
   'create_script and update_script validate and re-run the preview for you, and hand back the traceback when it fails. Fix your own tracebacks rather than handing a broken draft to the user.',
 ].join('\n')
+
+// ── Which guide goes with which tools ────────────────────────────────
+
+const GUIDES = {
+  automation: `${WORKFLOW_GUIDE}\n\n${NOTIFICATION_GUIDE}`,
+  scripts: SCRIPT_GUIDE_POINTER,
+  workbench: SDK_GUIDE_CORE,
+} as const
+
+export type GuideKey = keyof typeof GUIDES
+
+export function guideText(key: string): string | null {
+  return Object.hasOwn(GUIDES, key) ? GUIDES[key as GuideKey] : null
+}
+
+/** What the model has to have read before it uses these sets. */
+export function guidesFor(
+  sets: Iterable<ToolSetId>,
+  workbenchOpen: boolean,
+): Array<GuideKey> {
+  const keys: Array<GuideKey> = []
+  for (const set of sets) {
+    if (set === 'automation') keys.push('automation')
+    if (set === 'scripts') keys.push(workbenchOpen ? 'workbench' : 'scripts')
+  }
+  return keys
+}

@@ -185,6 +185,22 @@ on doing it until you fix the key.
 
 These choices stay on the device you made them on.
 
+## What a question costs
+
+You pay your provider, so the terminal tries to send as little as it can. An answer
+can take up to 28 steps, and every step sends the conversation again. Two things
+keep that small:
+
+- **Only the tools the job needs.** About 40 everyday tools go along with every
+  step. The other 70 or so wait until the screen or your question calls for them.
+- **What was sent before is sent the same way.** Providers keep the beginning of a
+  request for a few minutes and charge a fraction to read it again. Anthropic asks
+  between a fortieth and a tenth of the normal input price, depending on the model.
+
+Changing the AI, the model or the effort in the middle of a conversation makes the
+provider read it once more from the start. So does a long pause. For a new subject,
+a new conversation is the cheapest place to ask.
+
 ## When your provider says no
 
 A failed answer names the reason instead of a generic error:
