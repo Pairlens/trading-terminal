@@ -19,6 +19,12 @@
 //   - Instructions and developer messages, never a `system` item.
 //   - Function tools only inside a namespace, and a replayed call has to name
 //     the same one. A thread begun with another provider has calls without it.
+//
+// Requests go through the Rust side (`restFetch`). OpenAI answers a plan's
+// token without `Access-Control-Allow-Origin` for the packaged app's origin
+// (seen 2026-12-25), so its webview drops the answer as "Load failed". The
+// model list that ends a sign-in is the first one to go.
+import { restFetch } from '@pairlens/market-engine/http'
 import { loadOpenAi } from '../lib/ai-sdk-lazy'
 import type {
   LanguageModelV4,
@@ -103,7 +109,7 @@ export type ChatGptModel = { slug: string; name: string }
  */
 export async function listChatGptModels(
   accessToken: string,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = restFetch as typeof fetch,
 ): Promise<Array<ChatGptModel>> {
   const response = await fetchImpl(`${CHATGPT_API_URL}/models`, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -216,7 +222,7 @@ function authorizedFetch(accessToken: ChatGptAccessToken): typeof fetch {
   ): Promise<Response> => {
     const headers = new Headers(init?.headers)
     headers.set('Authorization', `Bearer ${await accessToken({ force })}`)
-    return fetch(input, { ...init, headers })
+    return restFetch(input, { ...init, headers })
   }
   const authorized = async (
     input: RequestInfo | URL,
