@@ -318,8 +318,11 @@ traceback goes back to the model rather than to you, so what you see is the
 attempt and the repair, and the script works by the time it says it is done.
 
 **A bot is always created in paper mode and switched off.** No tool here can
-enable, arm, or retarget one. The ARM LIVE gate stays yours. See
-[bots](/docs/bots).
+enable, arm, or retarget one. The ARM LIVE gate stays yours.
+
+**A live bot is closed to them.** `update_bot` can rename it and nothing else,
+and `update_script` and `delete_file` refuse a script that a live bot runs. See
+[going live](/docs/bots#going-live).
 
 ## Workflows and alerts
 
