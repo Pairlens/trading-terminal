@@ -23,6 +23,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  */
 /** Distance-from-bottom (px) still counted as "parked at the bottom". */
 const THRESHOLD = 48
+const LAST_ARRIVAL_MS = 300
 
 /**
  * The scroll handler's whole decision, as a pure function so it can be
@@ -87,7 +88,18 @@ export function useStickToBottom<T extends HTMLElement = HTMLDivElement>({
   /** Previous scrollTop, so a scroll event knows which way it went. */
   const lastTopRef = useRef(0)
 
-  enabledRef.current = enabled
+  // The last thing to arrive, often a card, is measured when the run is over
+  // already. So it goes on following for a moment.
+  useEffect(() => {
+    if (enabled) {
+      enabledRef.current = true
+      return
+    }
+    const timer = setTimeout(() => {
+      enabledRef.current = false
+    }, LAST_ARRIVAL_MS)
+    return () => clearTimeout(timer)
+  }, [enabled])
 
   const contentRef = useCallback((node: T | null) => {
     setContentEl(node)

@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { anthropicModels, parseClaudeId } from '../lib/ai-models'
+import { ANTHROPIC_PRICES, costAtListPrice } from '../lib/ai-prices'
 import { loadAnthropic } from '../lib/ai-sdk-lazy'
 import { streamAnthropic } from '../lib/inference-sse'
 import { fetchModelRows } from '../lib/model-list'
 import { rewrittenModel } from '../lib/rewritten-model'
+import { searchWithAnthropic } from '../lib/vendor-web-search'
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider'
 import type { AiModel } from '@pairlens/shared/ai-models'
 import type { InferenceMessage } from '@pairlens/shared/plugin-types'
@@ -15,6 +17,8 @@ import type {
 } from '@pairlens/plugin-system/types'
 
 const DEFAULT_MODEL = 'claude-opus-5-6'
+/** Reads the pages of a web search, whichever Claude answers. */
+const SEARCH_MODEL = 'claude-haiku-5-5'
 /**
  * The API insists on a limit, and thinking counts towards it: a tight one is
  * spent before the first word of the answer.
@@ -81,9 +85,10 @@ function bindsThinking(id: string): boolean {
 }
 
 /**
- * The assistant rewrites its system prompt every turn (what is on screen, the
- * latest price) and shows the chart tools only while there is a chart. So ask
- * for the other behaviour: leave out the blocks that no longer fit and answer.
+ * A conversation keeps its beginning, but its tool list can still grow (a
+ * chart opens, a job needs a set of tools) and a reload forgets which screen a
+ * question was asked over. So ask for the other behaviour: leave out the
+ * blocks that no longer fit and answer.
  */
 function withLooseThinking(
   options: LanguageModelV4CallOptions,
@@ -100,6 +105,44 @@ function withLooseThinking(
           blockBinding: { prefixMismatchBehavior: 'drop_block' },
         },
       },
+    },
+  }
+}
+
+const CACHED = { cacheControl: { type: 'ephemeral' } }
+
+/**
+ * Claude only caches what it is asked to. Two marks: the end of the system
+ * prompt, which covers the tools in front of it and outlives any one
+ * conversation, and the end of the request, which moves along as the
+ * conversation grows. Reading it back costs a tenth of the price or less;
+ * without the marks a run of ten steps pays for its beginning ten times.
+ */
+function withCaching(
+  options: LanguageModelV4CallOptions,
+): LanguageModelV4CallOptions {
+  const lastSystem = options.prompt
+    .map(({ role }) => role)
+    .lastIndexOf('system')
+  return {
+    ...options,
+    prompt: options.prompt.map((message, index) =>
+      index === lastSystem
+        ? {
+            ...message,
+            providerOptions: {
+              ...message.providerOptions,
+              anthropic: {
+                ...message.providerOptions?.['anthropic'],
+                ...CACHED,
+              },
+            },
+          }
+        : message,
+    ),
+    providerOptions: {
+      ...options.providerOptions,
+      anthropic: { ...options.providerOptions?.['anthropic'], ...CACHED },
     },
   }
 }
@@ -232,8 +275,26 @@ export function createAnthropicInferencePlugin(
       apiKey: String(config['apiKey'] ?? ''),
       headers: { 'anthropic-dangerous-direct-browser-access': 'true' },
     })(id)
-    return bindsThinking(id) ? rewrittenModel(model, withLooseThinking) : model
+    return rewrittenModel(model, (options) =>
+      withCaching(bindsThinking(id) ? withLooseThinking(options) : options),
+    )
   }
+
+  const searchWeb: PluginInstance['searchWeb'] = (request, options) =>
+    searchWithAnthropic(
+      {
+        label: 'Anthropic',
+        url: 'https://api.anthropic.com/v1/messages',
+        headers: {
+          'x-api-key': String(config['apiKey'] ?? ''),
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        signal: options?.signal,
+      },
+      request,
+      [SEARCH_MODEL, options?.model?.trim() || configuredModel()],
+    )
 
   async function listModels(): Promise<Array<AiModel>> {
     return anthropicModels(
@@ -264,6 +325,8 @@ export function createAnthropicInferencePlugin(
     subscribe,
     getLanguageModel,
     listModels,
+    searchWeb,
+    costOf: (usage) => costAtListPrice(ANTHROPIC_PRICES, usage),
     initialize,
   }
 }

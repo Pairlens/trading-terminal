@@ -54,6 +54,27 @@ export type AiModel = {
   price?: { input: number; output: number }
 }
 
+/** What one request to a model took, in tokens. */
+export type AiRequestUsage = {
+  model: string
+  /** Everything it read, the cached part included. */
+  input: number
+  /** The part it had seen a moment ago, at a fraction of the price. */
+  cached: number
+  /** The part it put away for next time. */
+  cacheWrite: number
+  /** Everything it wrote, its reasoning included. */
+  output: number
+  /** The vendor's own usage object, as it came. */
+  raw?: Record<string, unknown>
+}
+
+export type AiRequestCost = {
+  usd: number
+  /** Worked out from published prices, not read off the vendor's bill. */
+  estimated: boolean
+}
+
 export function isAiEffort(value: unknown): value is AiEffort {
   return AI_EFFORTS.includes(value as AiEffort)
 }

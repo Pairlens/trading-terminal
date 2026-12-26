@@ -395,7 +395,7 @@ export const AI: Record<string, AiStory> = {
       {
         question: 'Do I need this for the assistant?',
         answer:
-          'No. The assistant reads your charts, your books and your news panel without it. Web search is for questions whose answer is somewhere else.',
+          'Not if you connected ChatGPT, OpenAI, Claude, OpenRouter or Grok: they search the web themselves. It is for the AIs that cannot, such as Groq, Gemini, DeepSeek and local models, and for anyone who wants their own search engine.',
       },
     ],
     near: [

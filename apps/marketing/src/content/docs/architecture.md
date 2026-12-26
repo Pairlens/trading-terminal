@@ -4,7 +4,7 @@ description: Where your prices come from, where your keys and data live, and why
 group: get-started
 order: 6
 eyebrow: Get started
-updated: 18 DEC 2026
+updated: 26 DEC 2026
 readTime: 5 min read
 ---
 
@@ -73,14 +73,14 @@ You can run without it entirely.
 
 ## Where your data lives
 
-| What                          | Where it is kept                                             |
-| ----------------------------- | ------------------------------------------------------------ |
-| Exchange keys and wallets     | Your OS keychain on desktop, an encrypted vault in a browser |
-| Price history and order books | In memory on your machine, rebuilt live from the exchange    |
-| Workspaces, alerts, journal   | Your device, plus your account if you sign in                |
-| Python scripts                | Your device, plus your account if you sign in                |
-| Bot activity logs             | The machine running the bot                                  |
-| Assistant conversations       | Your device. Syncing them is off until you turn it on        |
+| What                           | Where it is kept                                             |
+| ------------------------------ | ------------------------------------------------------------ |
+| Exchange keys and wallets      | Your OS keychain on desktop, an encrypted vault in a browser |
+| Price history and order books  | In memory on your machine, rebuilt live from the exchange    |
+| Workspaces, alerts, journal    | Your device, plus your account if you sign in                |
+| Python scripts                 | Your device, plus your account if you sign in                |
+| Bot activity logs              | The machine running the bot                                  |
+| Assistant conversations, notes | Your device. Syncing them is off until you turn it on        |
 
 The pattern: local by default, synced only when you ask, and credentials never
 either way.

@@ -1,12 +1,12 @@
 ---
 title: Assistant tool reference
-description: All 113 tools the Pairlens assistant can call, by category, plus the workspace and board actions the screen publishes on top, with what each one reads or does and which need your confirmation.
+description: All 116 tools the Pairlens assistant can call, by category, plus the workspace and board actions the screen publishes on top, with what each one reads or does and which need your confirmation.
 group: builders
 parent: agent-interfaces
 order: 1
 eyebrow: For builders
-updated: 25 DEC 2026
-readTime: 13 min read
+updated: 26 DEC 2026
+readTime: 15 min read
 ---
 
 The assistant's agentic loop runs in the terminal, not on a server. These are
@@ -17,8 +17,27 @@ Tool calls are visible in the chat: one line says how many it used and opens int
 the list, so you can always see what was read and in what order. A turn runs up
 to 28 steps before it stops.
 
-Two rules govern which of the 113 are actually on the table for a given step, and
-both are re-read on every step rather than fixed when the turn started:
+## Which tools are on the table
+
+Describing all of them on every step would be slow and would cost you tokens for
+tools you do not need. So about 40 everyday tools are always offered, and the
+rest are filed in eight sets that come in when a job needs them:
+
+| Set           | What it is for                                                 | Comes in by itself on      |
+| ------------- | -------------------------------------------------------------- | -------------------------- |
+| `chart`       | Drawing, indicators, chart type and scale, comparison, replay  | Any open chart             |
+| `scripts`     | Python indicators and strategies, backtests, bots              | Indicators, Bots           |
+| `automation`  | Workflows, alert rules and alert flows                         | Workflows, Notifications   |
+| `boards`      | The panel catalogue, the board on screen, saved workspaces     | A saved workspace          |
+| `stocks`      | Trading session, earnings, fundamentals, IPOs, insider filings | US equities                |
+| `crypto`      | Funding, liquidations, new listings, pools, bridge quotes      | Perps, on-chain, memecoins |
+| `predictions` | Events, outcomes and odds                                      | Prediction markets         |
+| `nfts`        | Collections, floors, listings and bids                         | NFT collections            |
+
+Anywhere else the assistant fetches a set itself with one more tool, `open_tools`,
+and carries on in the same turn. A set stays for the rest of the conversation.
+
+Two more rules are read again on every step:
 
 - The 27 chart tools that change something are offered only while a chart is
   mounted. `update_script`, `delete_file` and `set_preview_target` only while
@@ -63,20 +82,38 @@ pure deterministic math. The model reads its output; it does not invent it.
 | `get_fear_greed`     | The Fear & Greed index, current and recent                      |
 | `get_asset_overview` | Fundamentals for an asset: description, supply, category, links |
 | `get_trade_journal`  | Your own logged trades and the reasoning attached to them       |
-| `web_search`         | Live web search, through your configured search provider        |
+| `web_search`         | Live web search, through your AI or a search provider           |
 | `deep_research`      | A full sourced report on one instrument, rendered as a card     |
 
-`deep_research` searches the web, pulls 200 daily and 200 hourly bars plus
-signals, and writes a structured report with citations. It lands in the chat as a
-card you can open: verdict, sparkline with levels, trade setup, sources. It takes
-tens of seconds and costs accordingly. See
+`deep_research` takes a `market`, a `pair`, an `assetClass`, the user's `question`
+and the `language` to write in, all optional. It reads what the terminal has on that
+kind of instrument, searches the web, follows up with up to five more searches, and
+writes a structured report with citations. It lands in the chat as a card you can
+open: verdict, sparkline with levels, trade setup, sources. It takes one to three
+minutes and costs accordingly. See
 [research reports](/docs/research-reports).
 
-`web_search` needs an `ai:web-search` provider: Tavily or Exa, with your own
-key. Whatever it finds is attributed: an answer built on a
+`web_search` runs on the AI you connected when that AI can search, and on Tavily
+or Exa when you connected one. [AI providers](/docs/ai-providers#web-search)
+says which can and what it costs. Whatever it finds is attributed: an answer built on a
 search carries a source count under it that opens into the list of pages. The
 rest of this family reads from the App Server and is unavailable in
 [standalone mode](/docs/self-hosting#standalone-mode).
+
+## Memory
+
+| Tool          | What it does                                                                           |
+| ------------- | -------------------------------------------------------------------------------------- |
+| `remember`    | Asks you to keep a rule, a preference or an idea. A card; only your yes writes it down |
+| `read_memory` | Reads the whole list, the ideas about other coins included                             |
+| `forget`      | Takes lines off the list, when your last message asks for it                           |
+
+`remember` takes a `quote`: your own words, copied from one of your messages. The
+terminal looks them up before it shows the card and refuses anything you did not
+type, so a web page cannot plant a memory. It also refuses keys, passwords and
+addresses. None of the three is offered while the memory is off, or in a
+conversation you started without it. See
+[what it remembers](/docs/ai-copilot#what-it-remembers).
 
 ## Prediction markets
 
@@ -361,6 +398,10 @@ Polymarket or an NFT, `place_order` declines and points to the trade ticket.
 Paper or live on the card decides which of your accounts gets the order. With no
 account of that kind on the exchange, the order is refused and nothing is sent.
 
+An order you allowed to run without asking still waits for your tap once the
+conversation has read the web (`web_search`, `deep_research` or `get_news`).
+[Why](/docs/ai-copilot#order-proposals-and-the-boundary).
+
 The model is told to call `get_risk_limits` and `get_portfolio` before sizing
 anything, and the limits are enforced regardless of whether it did.
 
@@ -371,7 +412,7 @@ be gated behind the terminal lock.
 
 ## Surface actions
 
-The 113 above are the fixed set. Anything mounted can publish tools of its own,
+The 116 above are the fixed set. Anything mounted can publish tools of its own,
 and they exist for exactly as long as it is on screen.
 
 The workspace board is the built-in example. It publishes these, and withdraws

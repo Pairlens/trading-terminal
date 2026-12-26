@@ -26,7 +26,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from '@tanstack/react-router'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { Chat, useChat } from '@ai-sdk/react'
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai'
 import { ArrowDown, ArrowUpRight, Gauge, Plug, RefreshCw } from 'lucide-react'
@@ -34,6 +34,10 @@ import { ArrowDown, ArrowUpRight, Gauge, Plug, RefreshCw } from 'lucide-react'
 import { cn } from '@pairlens/ui'
 import { Button } from '@pairlens/ui/components/ui/button'
 import { parseBillingErrorCode } from '@pairlens/shared/billing-types'
+import {
+  formatMarketRef,
+  parseMarketRefPath,
+} from '@pairlens/shared/market-ref'
 
 import {
   AssistantResearchCard,
@@ -96,7 +100,10 @@ import {
   BillingErrorNotice,
   IntelligenceUpgradePrompt,
 } from '@/components/billing/intelligence-upsell'
-import { CopilotChatMessage } from '@/components/copilot/copilot-chat-message'
+import {
+  CopilotChatMessage,
+  endsInWork,
+} from '@/components/copilot/copilot-chat-message'
 import { CopilotInput } from '@/components/copilot/copilot-input'
 import { asToolPart } from '@/components/copilot/tool-part'
 import { CopilotOrderActionsProvider } from '@/components/copilot/copilot-order-card'
@@ -105,7 +112,16 @@ import {
   readQuestion,
 } from '@/components/assistant/assistant-question-card'
 
+import {
+  IdeaNews,
+  MemoryLine,
+  sawIdeaNews,
+  useOpensOnNews,
+} from '@/components/assistant-memory/blank-page'
+import { ForgottenLine } from '@/components/assistant-memory/forgotten-line'
+import { MemoryCard } from '@/components/assistant-memory/memory-card'
 import { AssistantTransport } from '@/lib/assistant-core/assistant-transport'
+import { storedTraderNotes } from '@/lib/ai/trader-notes'
 import { useAssistantDeps } from '@/lib/assistant-core/assistant-provider'
 import {
   useInstrumentInView,
@@ -115,11 +131,29 @@ import { executeClientTool } from '@/lib/assistant-core/client-tools'
 import { ASSISTANT_ALL_TOOL_LABELS } from '@/lib/assistant-core/tool-labels'
 import { accountForOrder, tradesFromWallet } from '@/lib/copilot/order-account'
 import { humanizeToolName } from '@/lib/copilot/tool-labels'
+import {
+  REMEMBER,
+  endsOnQuestion,
+  questionsIn,
+  readMemoryQuestion,
+} from '@/lib/assistant-core/memory-tools'
 import { runSurfaceAction } from '@/lib/assistant-core/surface-tools'
+import {
+  isInPlay,
+  isUsedIn,
+  newsIn,
+  readMemory,
+} from '@/lib/assistant-memory/memory'
+import { ideasFor } from '@/lib/assistant-memory/memory-block'
+import { TYPED, textOfMessage } from '@/lib/assistant-memory/own-words'
 import { deriveRunStatus } from '@/lib/assistant-core/run-status'
 import { hasParkedToolCall } from '@/lib/assistant-core/run-gate'
 import { AssistantChatSessions } from '@/lib/assistant-core/chat-sessions'
 import { getScreenshot } from '@/lib/assistant-core/screenshot-store'
+import {
+  storedMemory,
+  useAssistantMemoryStore,
+} from '@/stores/assistant-memory-store'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { generateConversationTitle } from '@/lib/assistant-core/conversation-title'
 import {
@@ -132,6 +166,17 @@ const MAX_SCHEDULED_CHECKS = 8
 
 /** Stable identity for an unread thread, so the chat is not rebuilt for it. */
 const EMPTY_THREAD: Array<UIMessage> = []
+
+type Outgoing = {
+  text: string
+  /** The user's own words, which is what may be remembered of them. */
+  typed: boolean
+}
+
+const asMessage = ({ text, typed }: Outgoing) => ({
+  text,
+  ...(typed ? { metadata: TYPED } : {}),
+})
 
 /**
  * How long after the last change a thread is written to storage. Long
@@ -163,6 +208,8 @@ export type AssistantConversationProps = {
   switcher?: AiSwitcher
   /** Which shell mounted this. */
   surface?: Extract<AiConnectSurface, 'dock' | 'mobile'>
+  /** Whether the user can see it: open, or the phone's tab on screen. */
+  visible: boolean
 }
 
 /**
@@ -226,6 +273,7 @@ function HostedAiGate(props: AssistantConversationProps) {
  * is what deleting the only thread means.
  */
 function AssistantConversationHost(props: AssistantConversationProps) {
+  useOpensOnNews(props.visible)
   const activeId = useAssistantConversationsStore((state) => state.activeId)
   useLayoutEffect(() => {
     if (!activeId) ensureActiveConversation()
@@ -241,6 +289,7 @@ function AssistantConversationInner({
   onModeChange,
   switcher,
   surface = 'dock',
+  visible,
   conversationId,
 }: AssistantConversationProps & { conversationId: string }) {
   const { t } = useTranslation()
@@ -276,7 +325,11 @@ function AssistantConversationInner({
   // old pane-bound copilot a scheduled follow-up actually survives the
   // user walking to another page.
   const handleSendRef = useRef<
-    (text: string, origin?: 'message' | 'starter' | 'seed') => void
+    (
+      text: string,
+      origin?: 'message' | 'starter' | 'seed',
+      typed?: boolean,
+    ) => void
   >(() => {})
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
   useEffect(() => {
@@ -292,6 +345,8 @@ function AssistantConversationInner({
       timersRef.current.delete(timer)
       handleSendRef.current(
         `${i18n.t('copilot.scheduledCheckPrefix', { minutes })} ${instruction}`,
+        'message',
+        false,
       )
     }, minutes * 60_000)
     timersRef.current.add(timer)
@@ -306,6 +361,8 @@ function AssistantConversationInner({
       new AssistantTransport({
         getDeps: () => depsRef.current,
         getPersona: () => personaRef.current,
+        getNotes: storedTraderNotes,
+        getMemory: storedMemory,
       }),
     [],
   )
@@ -319,7 +376,7 @@ function AssistantConversationInner({
   const runStatsRef = useRef(
     new Map<string, { start: number; tools: number }>(),
   )
-  const queuedByIdRef = useRef(new Map<string, string>())
+  const queuedByIdRef = useRef(new Map<string, Outgoing>())
   const [queuedEpoch, setQueuedEpoch] = useState(0)
 
   const onScreenRef = useRef(conversationId)
@@ -340,8 +397,8 @@ function AssistantConversationInner({
         useAssistantConversationsStore.getState().setMessages(id, messages)
       },
       onReady: (id, chat) => {
-        const text = queuedByIdRef.current.get(id)
-        if (!text) {
+        const waiting = queuedByIdRef.current.get(id)
+        if (!waiting) {
           // Somebody else's thread is on screen, so History carries the news.
           if (id !== onScreenRef.current && chat.status !== 'error')
             useAssistantStore
@@ -363,7 +420,7 @@ function AssistantConversationInner({
         queuedByIdRef.current.delete(id)
         setQueuedEpoch((n) => n + 1)
         runStatsRef.current.set(id, { start: Date.now(), tools: 0 })
-        void chat.sendMessage({ text })
+        void chat.sendMessage(asMessage(waiting))
       },
       create: (id) =>
         new Chat({
@@ -376,7 +433,11 @@ function AssistantConversationInner({
           // the run parks on them and resumes by itself once every call
           // in the last message carries a result. Must live on the Chat:
           // useChat does not refresh these callbacks when `chat` is passed.
-          sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+          // An answer that ends on a memory card is done, though: the card is
+          // for the user and says nothing the model still needs.
+          sendAutomaticallyWhen: (options) =>
+            lastAssistantMessageIsCompleteWithToolCalls(options) &&
+            !endsOnQuestion(options.messages.at(-1)),
           onToolCall: ({ toolCall }) => {
             const stats = runStatsRef.current.get(id) ?? {
               start: 0,
@@ -550,13 +611,13 @@ function AssistantConversationInner({
   const jumpToLatest = useCallback(() => setJumpSignal((n) => n + 1), [])
 
   const send = useCallback(
-    (text: string) => {
+    (outgoing: Outgoing) => {
       runStatsRef.current.set(conversationId, {
         start: Date.now(),
         tools: 0,
       })
       jumpToLatest()
-      sendMessage({ text })
+      sendMessage(asMessage(outgoing))
     },
     [sendMessage, jumpToLatest, conversationId],
   )
@@ -572,9 +633,9 @@ function AssistantConversationInner({
     queuedEpoch < 0 ? null : (queuedByIdRef.current.get(conversationId) ?? null)
 
   const setQueued = useCallback(
-    (text: string | null) => {
-      if (text === null) queuedByIdRef.current.delete(conversationId)
-      else queuedByIdRef.current.set(conversationId, text)
+    (outgoing: Outgoing | null) => {
+      if (outgoing === null) queuedByIdRef.current.delete(conversationId)
+      else queuedByIdRef.current.set(conversationId, outgoing)
       setQueuedEpoch((n) => n + 1)
     },
     [conversationId],
@@ -591,10 +652,17 @@ function AssistantConversationInner({
     onModeChange?.(mode)
   }, [mode, onModeChange])
 
+  const isBlank = mode === 'blank'
   const closeSwitch = switcher?.close
   const handleSend = useCallback(
-    (text: string, origin: 'message' | 'starter' | 'seed' = 'message') => {
+    (
+      text: string,
+      origin: 'message' | 'starter' | 'seed' = 'message',
+      typed = origin === 'message',
+    ) => {
       closeSwitch?.()
+      // Asking is having read what was on the empty page.
+      if (isBlank) sawIdeaNews()
       // No AI connected: keep the question in the thread and show the
       // connect card under it. It is sent by itself once a provider
       // connects. A second message replaces the first rather than queueing
@@ -603,7 +671,7 @@ function AssistantConversationInner({
         if (promptAtRef.current === null) promptAtRef.current = Date.now()
         track('ai_connect_prompt_shown', { surface, trigger: origin })
         jumpToLatest()
-        setQueued(text)
+        setQueued({ text, typed })
         return
       }
       // A typed message while a question is open answers it. Sending a
@@ -624,10 +692,10 @@ function AssistantConversationInner({
         // view above it would show nothing for the message they just
         // typed, which reads as the composer having swallowed it.
         jumpToLatest()
-        setQueued(text)
+        setQueued({ text, typed })
         return
       }
-      send(text)
+      send({ text, typed })
     },
     [
       send,
@@ -638,6 +706,7 @@ function AssistantConversationInner({
       setQueued,
       surface,
       closeSwitch,
+      isBlank,
     ],
   )
   handleSendRef.current = handleSend
@@ -669,7 +738,7 @@ function AssistantConversationInner({
     const taken = consumeSeed()
     if (!taken || !taken.prompt.trim()) return
     if (taken.send) {
-      handleSend(taken.prompt, 'seed')
+      handleSend(taken.prompt, 'seed', taken.typed)
       return
     }
     setComposerSeed((previous) => ({
@@ -806,6 +875,25 @@ function AssistantConversationInner({
         }
       }
 
+      if (tool.toolName === REMEMBER && tool.toolCallId && tool.output) {
+        const question = readMemoryQuestion(tool.output)
+        // Turned down before anybody saw it: there is nothing to tell.
+        if (!question) return <></>
+        return (
+          <MemoryCard
+            ask={tool.toolCallId}
+            conversationId={conversationId}
+            question={question}
+            surface={surface}
+          />
+        )
+      }
+
+      if (tool.toolName === 'forget' && tool.output) {
+        const { items } = readMemory({ items: tool.output.forgotten })
+        return items.length > 0 ? <ForgottenLine items={items} /> : <></>
+      }
+
       if (tool.toolName === 'deep_research') {
         const research = readResearchOutput(tool.output)
         if (research) return <AssistantResearchCard {...research} />
@@ -852,7 +940,7 @@ function AssistantConversationInner({
 
       return null
     },
-    [answerQuestion, addToolOutput, t],
+    [answerQuestion, addToolOutput, conversationId, surface, t],
   )
   // Stable identity for the list: a new callback every token would defeat
   // CopilotChatMessage's memo and re-parse every historical answer.
@@ -867,10 +955,13 @@ function AssistantConversationInner({
   // a prediction event gets asked about, not drawn on.
   const instrument = useInstrumentInView()
   const symbol = instrument?.symbol
+  const hasIdea = useIdeaInView(conversationId)
   const quickActions = useMemo(() => {
     if (symbol)
       return [
-        t('assistantDock.quickPlan', { symbol }),
+        hasIdea
+          ? t('assistantMemory.blank.askAboutIdea', { symbol })
+          : t('assistantDock.quickPlan', { symbol }),
         t('assistantDock.quickLevels', { symbol }),
         t('assistantDock.quickAlert', { symbol }),
         t('assistantDock.quickWhatsMoving'),
@@ -881,7 +972,7 @@ function AssistantConversationInner({
       t('assistantDock.quickPortfolio'),
       t('assistantDock.quickBuildAlert'),
     ]
-  }, [symbol, instrument !== null, t])
+  }, [symbol, hasIdea, instrument !== null, t])
 
   const billingErrorCode = parseBillingErrorCode(error?.message)
   // Whose refusal is it. With the user's own provider the useful errors are
@@ -951,11 +1042,13 @@ function AssistantConversationInner({
             quickActions={quickActions}
             onQuickAction={(text) => handleSend(text, 'starter')}
             starterContext={instrument ? 'chart' : 'global'}
-            queued={queued}
+            queued={queued?.text ?? null}
             jumpSignal={jumpSignal}
             onRegenerate={status === 'ready' ? handleRegenerate : undefined}
             aiConnected={aiConnected}
             surface={surface}
+            visible={visible}
+            conversationId={conversationId}
           />
           {error ? (
             <div className="assistant-gutter shrink-0 pb-2">
@@ -1052,7 +1145,7 @@ function AssistantConversationInner({
         {surface === 'dock' ? aiSwitch : null}
       </div>
       <CopilotInput
-        onSend={handleSend}
+        onSend={(text) => handleSend(text)}
         status={status}
         onStop={stop}
         // A question held for want of an AI can be replaced by a rephrasing,
@@ -1087,6 +1180,8 @@ function AssistantMessageList({
   onRegenerate,
   aiConnected,
   surface,
+  visible,
+  conversationId,
 }: {
   messages: Array<UIMessage>
   /** Questions that somebody else than before answers, by message id. */
@@ -1105,13 +1200,21 @@ function AssistantMessageList({
   /** False while no provider resolves: the list then carries the connect card. */
   aiConnected: boolean
   surface: Extract<AiConnectSurface, 'dock' | 'mobile'>
+  visible: boolean
+  conversationId: string
 }) {
   const { t } = useTranslation()
   const isStreaming = status === 'streaming' || status === 'submitted'
   const { contentRef, scrollToBottom, isPinned, hasUnseen } = useStickToBottom({
     enabled: isStreaming,
   })
-  const lastId = messages[messages.length - 1]?.id
+  const last = messages.at(-1)
+  const lastId = last?.id
+  // The line above the answer already carries the assistant's own mark.
+  const saysWhatItDoes =
+    isStreaming &&
+    last?.role === 'assistant' &&
+    endsInWork(last, renderToolPart)
 
   // Runs after the render that added the message, so the height it scrolls
   // to already includes it. Skips the initial value so opening a thread
@@ -1127,16 +1230,28 @@ function AssistantMessageList({
     scrollToBottom()
   }, [jumpSignal, scrollToBottom])
 
+  const news = useAssistantMemoryStore(({ memory }) => newsIn(memory))
+  const quotes = useMemo(() => quotedWords(messages), [messages])
+  const heading = (title: string) =>
+    surface === 'mobile' ? <OpenPage title={title} /> : <h2>{title}</h2>
+
   // A question held for want of an AI is a thread of one: it must be on
   // screen, with the card under it, not hidden behind the empty state.
   if (messages.length === 0 && queued === null) {
+    if (news)
+      return (
+        <div className="assistant-blank flex min-h-0 flex-auto flex-col justify-end overflow-y-auto">
+          <IdeaNews
+            heading={heading}
+            item={news}
+            onAsk={(text) => onQuickAction(text)}
+            visible={visible}
+          />
+        </div>
+      )
     return (
       <div className="assistant-blank flex min-h-0 flex-auto flex-col justify-end overflow-y-auto">
-        {surface === 'mobile' ? (
-          <OpenPage title={t('assistantDock.emptyTitle')} />
-        ) : (
-          <h2>{t('assistantDock.emptyTitle')}</h2>
-        )}
+        {heading(t('assistantDock.emptyTitle'))}
         {/* The starters name what THIS screen can do: an instrument on a
             chart, a workflow on the workflows page. With no AI connected they
             work just the same, the question is kept while one is connected. */}
@@ -1162,6 +1277,7 @@ function AssistantMessageList({
               <ArrowUpRight className="size-4 shrink-0" />
             </button>
           ))}
+          <MemoryLine conversationId={conversationId} />
         </div>
       </div>
     )
@@ -1194,6 +1310,7 @@ function AssistantMessageList({
                 ) : null}
                 <CopilotChatMessage
                   message={message}
+                  quote={quotes.get(message.id)}
                   toolLabels={ASSISTANT_ALL_TOOL_LABELS}
                   renderToolPart={renderToolPart}
                   // Only the newest answer can be regenerated. Rewriting an
@@ -1203,6 +1320,7 @@ function AssistantMessageList({
                       ? onRegenerate
                       : undefined
                   }
+                  live={isStreaming && message.id === lastId}
                 />
                 {wasDeclined(message) && answerer ? (
                   <AboutTheAi
@@ -1219,7 +1337,7 @@ function AssistantMessageList({
           {!aiConnected ? (
             <AiConnectCard surface={surface} hasQuestion={queued !== null} />
           ) : null}
-          {isStreaming ? <TypingIndicator /> : null}
+          {isStreaming && !saysWhatItDoes ? <TypingIndicator /> : null}
         </div>
       </div>
 
@@ -1329,7 +1447,8 @@ function AboutTheAi({ by, text }: { by: AnsweredBy; text: string }) {
 /** The assistant's own bubble with its dots going: still working. */
 function TypingIndicator() {
   return (
-    <div className="px-1.5 py-1" aria-hidden>
+    // Where the live line's own mark will be, so it stands still.
+    <div className="px-1.5" aria-hidden>
       <AssistantMark size={30} busy />
     </div>
   )
@@ -1395,6 +1514,32 @@ function textOf(message: UIMessage): string {
     }
   }
   return chunks.join('\n')
+}
+
+// ── What was kept ────────────────────────────────────────────────────
+
+/** The words that a card in this conversation asks about, by message id. */
+function quotedWords(messages: Array<UIMessage>): Map<string, string> {
+  const quotes = new Map<string, string>()
+  for (const { source } of messages.flatMap(questionsIn)) {
+    const said = messages.find(({ id }) => id === source.messageId)
+    if (said)
+      quotes.set(said.id, textOfMessage(said).slice(source.start, source.end))
+  }
+  return quotes
+}
+
+/** Whether the instrument on screen has an idea that this thread may know. */
+function useIdeaInView(conversationId: string): boolean {
+  const { pathname } = useLocation()
+  return useAssistantMemoryStore(({ memory }) => {
+    if (!isUsedIn(memory, conversationId)) return false
+    const ref = parseMarketRefPath(pathname)
+    const now = Date.now()
+    return ideasFor(memory, ref && formatMarketRef(ref), now).some((item) =>
+      isInPlay(item, now),
+    )
+  })
 }
 
 // ── Pending question ─────────────────────────────────────────────────

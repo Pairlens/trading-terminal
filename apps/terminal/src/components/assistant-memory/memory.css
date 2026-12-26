@@ -1,0 +1,934 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * What the assistant remembers: the card that asks, what is kept, the list.
+ *
+ * Something you said is a solid iris bubble with a tail, here as in the
+ * conversation, and so is what was kept of it. The rest sits on the tiles of
+ * whatever it is in: `--ai-tile` in the assistant's window, the well on the
+ * phone and in the settings.
+ */
+
+@layer components {
+  /* Everywhere else the assistant's window or page says what a tile is. */
+  .memory-settings {
+    --ai-tile: var(--well);
+    --ai-tile-hover: var(--raised);
+  }
+
+  /* The assistant's own mark, as small as a letter. */
+  .memory-dot {
+    display: inline-block;
+    flex: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50% 50% 50% 16%;
+    background: var(--field-iris);
+  }
+
+  /* The words of theirs that a card asks about, in what they wrote. */
+  .memory-quote {
+    text-decoration: underline;
+    text-decoration-skip-ink: none;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+
+  /* ── The card that asks ───────────────────────────────────────── */
+
+  .memory-card {
+    margin-top: 4px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--ai-tile);
+    text-align: left;
+  }
+  .memory-card > small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .memory-card h3 {
+    margin-top: 11px;
+    font: 600 22px/1.12 var(--font-display);
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .memory-card > h3:first-child {
+    margin-top: 2px;
+  }
+  .memory-card p {
+    margin-top: 8px;
+    color: var(--quiet);
+    font-size: 13.5px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .memory-card-words {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .memory-card-words h3 {
+    flex: 1;
+    min-width: 0;
+  }
+  .memory-card-words button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 7px -4px 0 0;
+    border-radius: 9px;
+    color: var(--quiet);
+    cursor: pointer;
+  }
+  .memory-card-words button:hover {
+    background: var(--ai-tile-hover);
+    color: var(--foreground);
+  }
+  .memory-card-old {
+    margin-top: 11px;
+    color: var(--quiet);
+    font: 600 16px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+  .memory-card-old + * h3 {
+    margin-top: 6px;
+  }
+
+  /* Its words, being changed. */
+  .memory-words {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    outline: 2px solid var(--field-iris);
+    background: var(--float);
+    color: var(--foreground);
+    font: 600 20px/1.18 var(--font-display);
+    letter-spacing: -0.03em;
+    field-sizing: content;
+    resize: none;
+  }
+  .memory-words::selection {
+    background: var(--field-iris);
+    color: var(--ink);
+  }
+
+  .memory-answers {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* ── Kept ─────────────────────────────────────────────────────── */
+
+  .memory-kept {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 4px;
+    padding: 8px 8px 8px 14px;
+    border-radius: 17px 17px 17px 5px;
+    background: var(--field-iris);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow: hidden;
+  }
+  .memory-kept > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .memory-kept > span:last-child {
+    padding-right: 6px;
+  }
+  .memory-kept small {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .memory-undo {
+    position: relative;
+    flex: none;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .memory-undo i {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    transform-origin: 0 50%;
+    animation: conversation-time-left linear both;
+  }
+  .memory-undo em {
+    position: relative;
+    font-style: normal;
+  }
+
+  /* A real limit stands behind it now. Cream: no money has moved. */
+  .memory-fact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .memory-fact svg {
+    flex: none;
+  }
+
+  /* ── An idea ──────────────────────────────────────────────────── */
+
+  .memory-card .idea-sentence {
+    line-height: 1.32;
+  }
+  /* A part of the sentence that can be changed, sat on a key. */
+  .idea-word {
+    display: inline-flex;
+    align-items: center;
+    height: 1.24em;
+    margin: 0 0.02em;
+    padding: 0 0.28em 0.08em;
+    border-radius: 0.3em;
+    background: var(--ai-tile-hover);
+    color: var(--foreground);
+    font: inherit;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: inherit;
+    vertical-align: baseline;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .idea-word:is(:hover, [aria-expanded='true']) {
+    background: var(--key);
+  }
+  .idea-word:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .idea-word[role='slider'] {
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  input.idea-word {
+    width: calc(var(--chars, 4) * 0.62em + 0.6em);
+    outline: 2px solid var(--field-iris);
+    cursor: text;
+  }
+
+  .idea-ruler {
+    margin-top: 16px;
+  }
+  .idea-ruler-line {
+    position: relative;
+    display: flex;
+    gap: 3px;
+    height: 10px;
+  }
+  .idea-ruler-line i {
+    display: block;
+    min-width: 0;
+    height: 100%;
+    background: var(--ai-tile-hover);
+  }
+  .idea-ruler-line i:first-child {
+    border-radius: 5px 0 0 5px;
+  }
+  .idea-ruler-line i:nth-last-of-type(1) {
+    border-radius: 0 5px 5px 0;
+  }
+  .idea-ruler-line i[data-part='wrong'] {
+    /* look-ok: hatching, so that wrong is not only a colour */
+    background: repeating-linear-gradient(
+      135deg,
+      var(--lip) 0 3px,
+      transparent 3px 7px
+    );
+  }
+  .idea-ruler-line i[data-part='on'] {
+    background: var(--field-iris);
+  }
+  .idea-ruler-line span {
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    background: var(--foreground);
+    box-shadow: 0 0 0 4px var(--ai-tile);
+    transition: left 0.18s ease-out;
+  }
+  .idea-ruler-prices {
+    position: relative;
+    height: 30px;
+    margin-top: 9px;
+    color: var(--quiet);
+    font-size: 12px;
+    line-height: 15px;
+  }
+  .idea-ruler-prices span {
+    position: absolute;
+    top: 0;
+    text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .idea-ruler-prices b {
+    display: block;
+    color: var(--foreground);
+    font: 500 12.5px/15px var(--font-mono);
+  }
+  .idea-tell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding-left: 2px;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .idea-tell > span:first-child {
+    flex: 1;
+  }
+
+  /* On the open iris window: ink instead of iris, and no tile behind it. */
+  .assistant-blank .idea-ruler-line i {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .assistant-blank .idea-ruler-line i[data-part='wrong'] {
+    /* look-ok: the same hatching, in ink */
+    background: repeating-linear-gradient(
+      135deg,
+      var(--ink) 0 3px,
+      transparent 3px 7px
+    );
+  }
+  .assistant-blank .idea-ruler-line i[data-part='on'] {
+    background: var(--ink);
+  }
+  .assistant-blank .idea-ruler-line span {
+    background: var(--cream);
+    box-shadow:
+      0 0 0 4px var(--field-iris),
+      inset 0 0 0 4px var(--ink);
+  }
+  .assistant-blank .idea-ruler-prices :is(span, b),
+  .assistant-blank .idea-ruler-prices {
+    color: var(--ink);
+  }
+
+  /* ── What an answer took from it ──────────────────────────────── */
+
+  .memory-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 20px;
+    margin: -3px 1px -4px 3px;
+    border-radius: 7px;
+    vertical-align: baseline;
+    cursor: pointer;
+  }
+  .memory-mark:is(:hover, [aria-expanded='true']) {
+    background: var(--ai-tile-hover);
+  }
+  .memory-mark .memory-dot {
+    width: 11px;
+    height: 11px;
+  }
+  /* Spans, because it opens inside the paragraph it belongs to. */
+  .memory-said {
+    display: block;
+    margin: 9px 0 6px;
+    padding: 12px 12px 12px 14px;
+    border-radius: 5px 15px 15px 15px;
+    background: var(--ai-tile);
+  }
+  .memory-said b {
+    display: block;
+    font: 600 16px/1.2 var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .memory-from {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 16px;
+    text-align: left;
+  }
+  button.memory-from {
+    cursor: pointer;
+  }
+  button.memory-from:hover {
+    color: var(--foreground);
+  }
+  .memory-said-do {
+    display: flex;
+    gap: 6px;
+    margin-top: 11px;
+  }
+  .memory-small {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9px;
+    background: var(--ai-tile-hover);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .memory-small:hover {
+    background: var(--key);
+  }
+
+  /* ── The list ─────────────────────────────────────────────────── */
+
+  .memory-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px 6px 10px;
+  }
+  .memory-head h2 {
+    flex: 1;
+    min-width: 0;
+    font: 600 22px/1.1 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .memory-back {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ai-tile);
+    cursor: pointer;
+  }
+  .memory-back:hover {
+    background: var(--ai-tile-hover);
+  }
+  .memory-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 0 10px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .memory h4 {
+    padding: 14px 8px 8px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .memory ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .memory[data-off] .memory-lines {
+    opacity: 0.45;
+  }
+
+  .memory-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 13px 10px 14px;
+    border-radius: 12px;
+    background: var(--ai-tile);
+    text-align: left;
+  }
+  .memory-row:has(.memory-row-open:hover),
+  .memory-row:focus-within {
+    background: var(--ai-tile-hover);
+  }
+  /* The whole row opens it, whatever else is on top of it. */
+  .memory-row-open {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+  .memory-row-words {
+    flex: 1;
+    min-width: 0;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    white-space: pre-line;
+  }
+  .memory-row-words small {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .memory-row-words small:first-child {
+    margin: 0 0 1px;
+  }
+  .memory-row-do {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 2px;
+    margin: -6px -4px -6px 0;
+  }
+  .memory-row-do button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    color: var(--quiet);
+    cursor: pointer;
+  }
+  .memory-row-do button:hover {
+    background: var(--float);
+    color: var(--foreground);
+  }
+  /* Pressing the row is enough for a finger, and it holds both. */
+  @media (hover: hover) {
+    .memory-row-do[data-hover] {
+      display: none;
+    }
+    .memory-row:is(:hover, :focus-within) .memory-row-do[data-hover] {
+      display: flex;
+    }
+  }
+  @media (hover: none) {
+    .memory-row-do[data-hover] {
+      display: none;
+    }
+  }
+
+  .memory-row[data-kind='idea'] {
+    display: block;
+    padding: 12px 14px 13px;
+  }
+  .memory-row-idea {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 26px;
+  }
+  .memory-row-idea b {
+    flex: 1;
+    min-width: 0;
+    font: 600 16px/1.15 var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .memory-row .idea-ruler {
+    margin-top: 12px;
+    pointer-events: none;
+  }
+  .memory-row .idea-ruler-line {
+    height: 6px;
+  }
+  .memory-row .idea-ruler-line span {
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    box-shadow: 0 0 0 3px var(--ai-tile);
+  }
+  .memory-row-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 9px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    line-height: 16px;
+  }
+  .memory-row-state b {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .memory-row-state .memory-small {
+    position: relative;
+    height: 30px;
+    margin: -3px -4px -3px 0;
+    color: var(--foreground);
+    font-size: 12.5px;
+  }
+
+  .memory-gone {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 6px 6px 6px 15px;
+    border-radius: 12px;
+    background: var(--solid);
+    color: var(--solid-foreground);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .memory-gone > span {
+    flex: 1;
+    min-width: 0;
+  }
+  .memory-gone small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    opacity: 0.75;
+    overflow-wrap: anywhere;
+  }
+  .memory-gone .memory-undo {
+    height: 34px;
+    padding: 0 15px;
+    font-size: 14px;
+  }
+
+  /* One of them, open. */
+  .memory-edit {
+    padding: 4px 14px 14px;
+    border-radius: 14px;
+    background: var(--ai-tile);
+  }
+  .memory-edit > small {
+    display: block;
+    padding-top: 10px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .memory-edit .memory-words {
+    font-size: 17px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .memory-edit .memory-words[data-long] {
+    min-height: 96px;
+    max-height: 260px;
+    font: 500 14.5px/1.42 var(--font-sans);
+    letter-spacing: 0;
+  }
+  .memory-edit h3 {
+    margin-top: 10px;
+    font: 600 19px/1.36 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .memory-edit p {
+    margin-top: 10px;
+    color: var(--quiet);
+    font-size: 13px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .memory-add {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 8px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--ai-tile);
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .memory-add:hover {
+    background: var(--ai-tile-hover);
+    color: var(--foreground);
+  }
+  .memory-kinds {
+    display: grid;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .memory-kinds button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: var(--ai-tile);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .memory-kinds button:hover {
+    background: var(--ai-tile-hover);
+  }
+
+  .memory-nothing {
+    padding: 22px 14px 6px;
+  }
+  .memory-nothing h3 {
+    font: 600 30px/1 var(--font-display);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .memory-nothing p {
+    margin-top: 12px;
+    color: var(--quiet);
+    font-size: 14.5px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .memory-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 20px 13px;
+    color: var(--quiet);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .memory-foot svg {
+    flex: none;
+  }
+  .memory-forget-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    margin: 12px 8px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ── The empty conversation ───────────────────────────────────── */
+
+  .memory-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    margin-top: 2px;
+    padding: 0 4px 0 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .memory-line > :first-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    text-align: left;
+  }
+  .memory-line b {
+    font: 500 12.5px/1 var(--font-mono);
+  }
+  .memory-line .memory-small {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .memory-line .memory-small:hover {
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+
+  /* The price got there: the window opens on it. */
+  .assistant-blank .memory-news {
+    padding: 26px 18px 0;
+  }
+  .assistant-blank .memory-news h2 {
+    padding: 0;
+    font-size: 46px;
+    line-height: 0.92;
+  }
+  .memory-news p {
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.42;
+    text-wrap: pretty;
+  }
+  .memory-news .idea-ruler {
+    margin: 20px 0 14px;
+  }
+
+  /* ── In the settings: the same rows, side by side ─────────────── */
+
+  .memory-settings {
+    container-type: inline-size;
+    margin-top: 30px;
+  }
+  .memory-settings h4 {
+    padding: 16px 2px 8px;
+    color: var(--foreground);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .memory-settings .memory-add {
+    margin-top: 0;
+  }
+  @container (min-width: 620px) {
+    .memory-settings .memory-ideas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 8px;
+    }
+    .memory-settings .memory-ideas > [data-open] {
+      grid-column: span 2;
+    }
+    .memory-settings .memory-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+  }
+
+  /* ── The phone: the same, the size of a thumb ─────────────────── */
+
+  .memory[data-size='md'] .memory-head {
+    padding: 14px 18px 8px 14px;
+  }
+  .memory[data-size='md'] .memory-head h2 {
+    font-size: 23px;
+  }
+  .memory[data-size='md'] .memory-back {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .memory[data-size='md'] .memory-scroll {
+    padding: 0 14px 10px;
+  }
+  .memory[data-size='md'] h4 {
+    padding: 16px 6px 9px;
+    font-size: 14px;
+  }
+  .memory[data-size='md'] ul {
+    gap: 6px;
+  }
+  .memory[data-size='md'] .memory-row {
+    min-height: 60px;
+    padding: 12px 16px;
+    border-radius: 16px;
+  }
+  .memory[data-size='md'] .memory-row[data-kind='idea'] {
+    padding: 14px 16px 15px;
+  }
+  .memory[data-size='md'] .memory-row-words {
+    font-size: 16.5px;
+  }
+  .memory[data-size='md'] .memory-row-words small {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .memory[data-size='md'] .memory-row-idea b {
+    font-size: 18px;
+  }
+  .memory[data-size='md'] .memory-row-state {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .memory[data-size='md'] .memory-row-state .memory-small {
+    height: 44px;
+    margin: 0 -6px -6px 0;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .memory[data-size='md'] :is(.memory-add, .memory-gone) {
+    min-height: 60px;
+    border-radius: 16px;
+    font-size: 16.5px;
+  }
+  .memory[data-size='md'] .memory-kinds button {
+    min-height: 54px;
+    border-radius: 16px;
+    font-size: 17px;
+  }
+  .memory[data-size='md'] .memory-gone .memory-undo {
+    height: 44px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+  .memory[data-size='md'] .memory-edit {
+    border-radius: 18px;
+  }
+  .memory[data-size='md'] .memory-edit .memory-words {
+    font-size: 19px;
+  }
+  .memory[data-size='md'] .memory-edit .memory-words[data-long] {
+    font-size: 16.5px;
+  }
+  .memory[data-size='md'] .memory-edit h3 {
+    font-size: 22px;
+  }
+  .memory[data-size='md'] :is(.memory-edit p, .idea-tell, .memory-foot) {
+    font-size: 14.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .idea-ruler-line span {
+      transition: none;
+    }
+  }
+}

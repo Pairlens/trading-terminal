@@ -17,6 +17,7 @@ import { loadOpenAiCompatible } from './ai-sdk-lazy'
 import { plainModels } from './ai-models'
 import { streamOpenAiCompatible } from './inference-sse'
 import { fetchModelRows } from './model-list'
+import { searchBudget, searchWithResponses } from './vendor-web-search'
 import type { ModelRow } from './ai-models'
 import type { AiModel } from '@pairlens/shared/ai-models'
 import type { InferenceMessage } from '@pairlens/shared/plugin-types'
@@ -59,6 +60,18 @@ export type OpenAiCompatibleProviderSpec = {
    * build the loop's model another way.
    */
   createModel?: (input: { apiKey: string; model: string }) => Promise<unknown>
+  /** What a request cost, where the vendor's answer or price list says. */
+  cost?: PluginInstance['costOf']
+  /**
+   * For a vendor that can search the web on the same key, over its Responses
+   * API: the small model that reads the pages, and what the request needs on
+   * top. `small` is false when that model was refused and the user's own is
+   * asked instead, which may not take the same settings.
+   */
+  search?: {
+    model: string
+    body: (input: { small: boolean; budget: number }) => Record<string, unknown>
+  }
 }
 
 type InferenceResult = {
@@ -215,9 +228,27 @@ export function createOpenAiCompatibleInferencePlugin(
       name: spec.name,
       baseURL: spec.baseUrl(config),
       apiKey: bearer(),
+      // Without it a stream ends with no word about what it took.
+      includeUsage: true,
       transformRequestBody: spec.transformBody,
     }).chatModel(model)
   }
+
+  const { search } = spec
+  const searchWeb: PluginInstance['searchWeb'] =
+    search &&
+    ((request, options) =>
+      searchWithResponses(
+        {
+          label: spec.label,
+          url: `${spec.baseUrl(config)}/responses`,
+          headers: { Authorization: `Bearer ${bearer()}` },
+          signal: options?.signal,
+        },
+        request,
+        [search.model, options?.model?.trim() || configuredModel()],
+        (small) => search.body({ small, budget: searchBudget(request) }),
+      ))
 
   async function listModels(): Promise<Array<AiModel>> {
     const rows = await fetchModelRows(`${spec.baseUrl(config)}/models`, {
@@ -253,6 +284,8 @@ export function createOpenAiCompatibleInferencePlugin(
     subscribe,
     getLanguageModel,
     listModels,
+    ...(searchWeb ? { searchWeb } : {}),
+    ...(spec.cost ? { costOf: spec.cost } : {}),
     initialize,
   }
 }

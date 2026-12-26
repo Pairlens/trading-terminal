@@ -430,7 +430,26 @@
       "personaDescription": "Cuánto explica el asistente al responder. El cambio se aplica a tu siguiente mensaje.",
       "sampleMentor": "El precio está muy por encima de su media de 50 velas, y un precio tan estirado suele volver a ella. Mejor espera una caída cerca de 46.700 en vez de comprar en lo más alto.",
       "sampleBalanced": "Estirado por encima de la media de 50 velas. Una caída a 46.700 es mejor entrada.",
-      "sampleTechnical": "Cierre 47.407. EMA 50 en 46.750. Entrada 46.700, stop 46.200."
+      "sampleTechnical": "Cierre 47.407. EMA 50 en 46.750. Entrada 46.700, stop 46.200.",
+      "notes": {
+        "title": "Lo que debe saber de ti",
+        "description": "El asistente lee las dos notas con cada pregunta que haces.",
+        "trade": "Cómo opero",
+        "tradeExample": "Perpetuos de BTC y ETH, casi siempre en 4h. Arriesgo un 1 % por operación y cierro todo antes del fin de semana.",
+        "answer": "Cómo responderme",
+        "answerExample": "Breve. Primero los niveles, luego el porqué. Ya sé qué es un RSI.",
+        "keptDevice": "Se guardan en este dispositivo.",
+        "keptSynced": "Se guardan en este dispositivo y en tu cuenta de Pairlens, porque sincronizas el asistente.",
+        "goes": "Van a la IA que conectaste, junto con tus preguntas. Una nota nunca cambia tus límites ni aprueba una orden.",
+        "phrases": {
+          "trade1": "Solo spot, sin apalancamiento.",
+          "trade2": "Mantengo días, no minutos.",
+          "trade3": "Nunca añado a una posición perdedora.",
+          "answer1": "Sé breve.",
+          "answer2": "Di siempre dónde va el stop.",
+          "answer3": "Explica los términos que uses."
+        }
+      }
     },
     "privacy": {
       "title": "Analítica de uso",
@@ -512,9 +531,9 @@
           "description": "Qué plugins tienes activados, sus ajustes y la fuente que pusiste primero para cada tarea. Las claves API nunca se incluyen, y las de tus proveedores de IA tampoco: se quedan en cada dispositivo, así que uno nuevo te las volverá a pedir. El resto del orden se queda en este dispositivo."
         },
         "assistant": {
-          "title": "Conversaciones del asistente",
-          "description": "Tus hilos de chat con el asistente y todo lo que contienen.",
-          "caveat": "Desactivado por defecto. Mientras lo esté, las conversaciones se quedan en este dispositivo y no se sube nada."
+          "title": "Asistente",
+          "description": "Tus conversaciones con el asistente, todo lo que contienen y tus notas sobre cómo operas.",
+          "caveat": "Desactivado por defecto. Mientras lo esté, las conversaciones y las notas se quedan en este dispositivo y no se sube nada."
         },
         "trades": {
           "title": "Diario de operaciones",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "El primer clic envía. Nada se interpone entre un clic accidental y una orden real.",
       "confirmGestureNote": "Los límites de riesgo se aplican igual. Esto cambia el gesto, no las protecciones.",
       "aiPermissions": "Permisos de trading de la IA",
-      "aiPermissionsDescription": "Lo que el asistente de IA puede hacer sin preguntar. Las órdenes fuera de estos permisos siempre requieren tu confirmación en una tarjeta del chat, y toda orden, auto-aprobada o no, se valida contra los límites de riesgo de arriba.",
+      "aiPermissionsDescription": "Lo que el asistente de IA puede hacer sin preguntar. Las órdenes fuera de estos permisos siempre requieren tu confirmación en una tarjeta del chat, y toda orden, auto-aprobada o no, se valida contra los límites de riesgo de arriba. Estos permisos quedan en pausa en una conversación en la que el asistente haya leído la web.",
       "aiPaperAuto": "Auto-aprobar órdenes paper",
       "aiPaperAutoDescription": "Solo fondos simulados. El asistente coloca órdenes paper sin tarjeta de confirmación.",
       "aiLiveAuto": "Auto-aprobar órdenes reales",
@@ -1363,7 +1382,7 @@
       "older": "Más antiguas",
       "synced": "Sincronizadas con tu cuenta",
       "syncTitle": "¿Sincronizar las conversaciones?",
-      "syncDescription": "Quédatelas en este dispositivo o llévalas a los demás a través de tu cuenta.",
+      "syncDescription": "Quédatelas en este dispositivo, junto con tus notas, o llévalo todo a los demás a través de tu cuenta.",
       "syncEnable": "Sincronizar",
       "syncDecline": "Ahora no",
       "syncChangeLater": "Puedes cambiarlo cuando quieras en Ajustes, en Sincronización en la nube.",
@@ -1387,7 +1406,16 @@
       "instrument": "{{name}} en {{venue}}",
       "terminal": "el terminal"
     },
-    "quickPlan": "Planear un largo en {{symbol}} con stop"
+    "quickPlan": "Planear un largo en {{symbol}} con stop",
+    "notes": {
+      "add": "Cuéntale cómo operas",
+      "edit": "Lo que sabe de ti"
+    },
+    "researchSteps": {
+      "reading": "Leyendo el mercado y la web…",
+      "following": "Buscando lo que falta…",
+      "writing": "Escribiendo el informe…"
+    }
   },
   "copilot": {
     "placeholder": "Pregunta a tu lens...",
@@ -1450,7 +1478,21 @@
     "buyAt": "Comprar a",
     "sellAt": "Vender a",
     "marketPrice": "Precio de mercado",
-    "clickToConfirm": "Haz clic para confirmar"
+    "clickToConfirm": "Haz clic para confirmar",
+    "usage": {
+      "open": "Lo que ha usado esta respuesta",
+      "tokens": "{{tokens}} tokens",
+      "about": "unos {{cost}}",
+      "read": "Tokens leídos",
+      "cached": "De ellos, de la caché",
+      "written": "Tokens escritos",
+      "requests": "Peticiones",
+      "listPrice": "Estimado con los precios que publica {{provider}}.",
+      "billed": "Es el importe que ha comunicado {{provider}}.",
+      "plan": "Cuenta para tu plan de ChatGPT. OpenAI no informa a otras apps de cuánto queda del plan.",
+      "searches": "Las búsquedas web se cobran aparte."
+    },
+    "askPaused": "«No volver a preguntar» está en pausa aquí. El asistente ha leído la web en esta conversación, y una página puede intentar manipularlo."
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "Salir de pantalla completa"
   },
   "research": {
-    "sparklineAriaLabel": "Minigráfico de precio diario"
+    "sparklineAriaLabel": "Minigráfico de precio diario",
+    "headings": {
+      "summary": "Resumen",
+      "price": "Precio y estructura",
+      "catalysts": "Qué lo mueve",
+      "context": "Contexto de mercado",
+      "setup": "Planteamiento de la operación",
+      "wrong": "Qué demostraría lo contrario",
+      "risks": "Riesgos",
+      "positioning": "Posicionamiento",
+      "token": "Token y liquidez",
+      "attention": "Atención",
+      "business": "Negocio y valoración",
+      "odds": "Las probabilidades",
+      "for": "A favor",
+      "against": "En contra",
+      "settles": "Cómo se resuelve",
+      "floor": "Suelo y ofertas"
+    },
+    "verdict": {
+      "bullish": "Alcista",
+      "bearish": "Bajista",
+      "neutral": "Neutral"
+    },
+    "setup": {
+      "entry": "Entrada",
+      "invalidation": "Falla si",
+      "targets": "Objetivos",
+      "riskReward": "Beneficio/riesgo"
+    }
   },
   "capabilityGate": {
     "authTitle": "A solo un inicio de sesión gratuito",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "No hay plugins de proveedores instalados para este paso. Agrega uno desde la página Plugins.",
     "stepSearch": "Búsqueda web",
     "searchHint": "Opcional. Fundamenta el research y las respuestas en fuentes web en vivo; la IA funciona sin esto.",
-    "manage": "Gestionar proveedores"
+    "manage": "Gestionar proveedores",
+    "searchHintOwn": "{{provider}} ya busca en la web por ti, y cada búsqueda cuenta en tu cuenta de allí. Conecta uno de estos para usarlo en su lugar."
   },
   "geoRestriction": {
     "title": "{{exchange}} no está disponible aquí",
@@ -6617,6 +6689,74 @@
       "onDesktop": "Pairlens {{version}}, app de escritorio",
       "choosePhoto": "Elegir una foto",
       "removePhoto": "Quitar tu foto"
+    },
+    "install": {
+      "offerTitle": "Instala Pairlens en tu móvil",
+      "offerBody": "Su propio icono y toda la pantalla para el gráfico.",
+      "offerFirst": "Mejor antes de conectar una cuenta: en un iPhone, la app guarda las suyas aparte.",
+      "title": "Conviértelo en app.",
+      "doneTitle": "Ya está en tu móvil.",
+      "doneBody": "A partir de ahora, abre Pairlens desde la pantalla de inicio.",
+      "tap": "Toca {{button}}",
+      "steps": {
+        "menuLeft": "Toca el menú, a la izquierda de la dirección",
+        "dotsRight": "Toca los tres puntos, a la derecha de la dirección",
+        "shareInSafari": "Toca Compartir en la barra de Safari",
+        "shareInAddress": "Toca Compartir, junto a la dirección",
+        "browserMenu": "Abre el menú del navegador"
+      },
+      "hints": {
+        "shareInBar": "¿Ves Compartir en la barra? Tócalo y sigue en el paso 3.",
+        "further": "Si no lo ves, baja un poco.",
+        "openAsApp": "Deja activado «{{button}}».",
+        "otherBrowsers": "En algunos navegadores dice «Añadir a pantalla de inicio»."
+      },
+      "buttons": {
+        "share": "Compartir",
+        "addToHome": "Añadir a pantalla de inicio",
+        "openAsApp": "Abrir como app web",
+        "add": "Añadir",
+        "installAndShortcut": "Instalar y crear acceso directo",
+        "install": "Instalar"
+      },
+      "pause": "Pausar la animación",
+      "play": "Reproducir la animación",
+      "androidLead": "Tu móvil te pregunta una vez y listo.",
+      "installPairlens": "Instalar Pairlens",
+      "inAppLead": "Has abierto esta página dentro de otra app, y desde ahí no se puede instalar. Copia el enlace y ábrelo en Safari o Chrome.",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado. Ábrelo en tu navegador.",
+      "gains": {
+        "title": "Qué ganas",
+        "screen": {
+          "title": "Toda la pantalla",
+          "body": "Sin barra de direcciones ni pestañas. Ese espacio es para el gráfico."
+        },
+        "icon": {
+          "title": "A un toque",
+          "body": "Su propio icono, junto a las apps que abres cada día."
+        },
+        "keeps": {
+          "title": "No olvida",
+          "body": "Safari puede borrar lo que guardó un sitio tras siete días sin visitarlo, incluidas las cuentas conectadas. La app las conserva."
+        }
+      },
+      "moves": {
+        "title": "Qué te llevas",
+        "empty": "Un iPhone mantiene la app separada del navegador, así que la app empieza de cero.",
+        "signIn": {
+          "title": "Inicia sesión una vez",
+          "body": "Tus listas, dibujos y ajustes llegan desde tu cuenta de Pairlens."
+        },
+        "connect": {
+          "title": "Conecta tus cuentas otra vez",
+          "body": "Las claves se quedan donde las escribiste. Vale para exchanges, wallets y tu IA. Lo que tienes en el navegador sigue ahí."
+        },
+        "shared": {
+          "title": "Ya está todo ahí",
+          "body": "En Android, la app y tu navegador comparten lo que guardan: tu sesión, tus cuentas, tus listas y tus dibujos."
+        }
+      }
     }
   },
   "events": {
@@ -8218,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "En espera en el libro de órdenes"
+  },
+  "assistantMemory": {
+    "full": "Ya recuerda {{total}} cosas. Olvida una para hacer sitio.",
+    "mark": "Lo que dijiste sobre esto",
+    "ask": {
+      "remember": "¿Recordar esto?",
+      "change": "¿Cambiar lo que recuerda?",
+      "words": "Qué recordar",
+      "edit": "Cambiar las palabras",
+      "no": "No",
+      "yes": "Recordar",
+      "keepOld": "Dejar lo de antes",
+      "changeIt": "Cambiarlo",
+      "keepNumber": "Dejar {{value}}",
+      "changeNumber": "Cambiar a {{value}}"
+    },
+    "kept": {
+      "remembered": "Recordado",
+      "changed": "Cambiado",
+      "until": "Guardada hasta el {{day}}"
+    },
+    "idea": {
+      "ask": "¿Guardar esta idea para {{symbol}}?",
+      "changeAsk": "¿Cambiar tu idea para {{symbol}}?",
+      "keep": "Guardar la idea",
+      "long": "Largo",
+      "short": "Corto",
+      "longAbove": "Largo sobre {{price}}",
+      "longBelow": "Largo bajo {{price}}",
+      "shortAbove": "Corto sobre {{price}}",
+      "shortBelow": "Corto bajo {{price}}",
+      "wrongBelow": "inválido bajo {{price}}",
+      "wrongAbove": "inválido sobre {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Largo sobre",
+        "longBelow": "Largo bajo",
+        "shortAbove": "Corto sobre",
+        "shortBelow": "Corto bajo",
+        "wrongBelow": "Inválido bajo",
+        "wrongAbove": "Inválido sobre"
+      },
+      "now": "Precio ahora: {{price}}",
+      "candle": "Tamaño de vela",
+      "until": "Hasta cuándo",
+      "checked": "Se comprueba al cerrar cada vela de {{timeframe}}, hasta el {{day}}.",
+      "tellEither": "Avísame cuando pase una de las dos cosas",
+      "tellWrong": "Avísame cuando pase",
+      "workedOut": "No dijiste {{prices}}. Lo ha calculado el asistente, así que revísalo."
+    },
+    "limit": {
+      "title": "¿Te lo recuerda o te frena?",
+      "why": "Un recuerdo solo le sirve de aviso al asistente. Un límite frena la orden.",
+      "remind": "Solo recordármelo",
+      "setLoss": "Limitar la pérdida al {{value}}",
+      "setTrades": "Poner un límite de {{value}} al día",
+      "lossSet": "Límite de pérdida puesto: {{value}} al día. Cuando llegues, no salen más órdenes hasta mañana.",
+      "tradesSet": "Límite de operaciones puesto: {{value}} al día. Cuando llegues, no salen más órdenes hasta mañana.",
+      "alsoLoss": "También es un límite: {{value}} al día",
+      "alsoTrades": "También es un límite: {{value}} operaciones al día"
+    },
+    "list": {
+      "switch": "Recordar cosas sobre mí",
+      "change": "Cambiar",
+      "forget": "Olvidar",
+      "forgetAll": "Olvidar todo ({{total}})",
+      "forgotten": "Olvidado",
+      "forgottenAll": "{{total}} olvidados",
+      "ideas": "Ideas en juego",
+      "rules": "Tus reglas",
+      "answers": "Cómo te gustan las respuestas",
+      "saidOn": "Lo dijiste el {{day}}",
+      "addedByHand": "Lo añadiste tú",
+      "add": "Añadir algo tú mismo",
+      "newRule": "Una regla con la que opero",
+      "newAnswer": "Cómo me gustan las respuestas",
+      "ideaFor": "Una idea para {{symbol}}",
+      "ruleExample": "Sin perpetuos abiertos el fin de semana",
+      "answerExample": "Dame los niveles en USDT, no en porcentajes",
+      "noNote": "Nada todavía",
+      "nothing": "Nada todavía. Cuéntale cómo operas.",
+      "nothingMore": "Una regla, cómo te gustan las respuestas o una idea que sigues. Pregunta antes de guardar nada.",
+      "off": "La memoria está apagada. Tu IA no recibe nada de esto y deja de preguntar si guarda cosas.",
+      "keptDevice": "Guardado en este dispositivo. Tu IA lo recibe con tus preguntas.",
+      "keptSynced": "Guardado en este dispositivo y en tu cuenta de Pairlens. Tu IA lo recibe con tus preguntas."
+    },
+    "state": {
+      "waiting": "Esperando a {{price}}.",
+      "on": "Activa desde el {{day}}.",
+      "until": "Hasta el {{day}}",
+      "ends": "Termina {{when}}",
+      "ended": "Terminó el {{day}}",
+      "wrong": "Invalidada el {{day}}.",
+      "closedAt": "Cerró en {{price}}",
+      "renew": "Guardarla 30 días más"
+    },
+    "settings": {
+      "title": "Lo que recuerda",
+      "description": "Reglas, preferencias e ideas de tus conversaciones. Pregunta antes de guardar cada una."
+    },
+    "blank": {
+      "without": "Esta empieza de cero",
+      "leaveOut": "Esta vez no",
+      "bringBack": "Usar lo que sabe",
+      "askAboutIdea": "¿Cómo va mi idea para {{symbol}}?"
+    },
+    "news": {
+      "above": "{{symbol}} cerró por encima de {{price}}.",
+      "below": "{{symbol}} cerró por debajo de {{price}}.",
+      "lineWrong": "{{title}} Dijiste que eso invalidaba tu idea",
+      "lineLong": "{{title}} Ahí querías entrar en largo",
+      "lineShort": "{{title}} Ahí querías entrar en corto",
+      "moreWrong": "Tu idea era «{{idea}}». La última vela de {{timeframe}} cerró en {{close}}.",
+      "moreLong": "Ahí querías entrar en largo. El precio que invalida tu idea sigue siendo {{price}}.",
+      "moreShort": "Ahí querías entrar en corto. El precio que invalida tu idea sigue siendo {{price}}.",
+      "planLong": "Planea el largo, con el stop en {{price}}",
+      "planShort": "Planea el corto, con el stop en {{price}}",
+      "whatChanged": "¿Qué ha cambiado desde que tuve la idea?",
+      "wrongOrEarly": "¿Me equivoqué o me adelanté?",
+      "close": "Cerrar la idea",
+      "move": "Mover la línea"
+    }
   }
 }

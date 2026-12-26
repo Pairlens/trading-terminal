@@ -6,7 +6,10 @@ import type {
   PluginInstance,
   PluginManifest,
 } from '@pairlens/plugin-system/types'
-import type { WebSearchResult } from '@pairlens/shared/plugin-types'
+import type {
+  WebSearchResponse,
+  WebSearchResult,
+} from '@pairlens/shared/plugin-types'
 
 // Tavily Search — BYOK ai:web-search provider. api.tavily.com sends CORS
 // headers, so it works from the browser and the Tauri webview alike.
@@ -43,10 +46,12 @@ type TavilyResult = {
   url?: string
   title?: string
   content?: string
+  /** A whole page, from /extract. */
+  raw_content?: string
   published_date?: string
 }
 
-/** Map a raw Tavily /search response to the WebSearchResult wire contract. */
+/** Map a raw Tavily /search or /extract response to the WebSearchResult wire contract. */
 export function mapTavilyResults(data: unknown): Array<WebSearchResult> {
   const results = (data as { results?: Array<TavilyResult> } | null)?.results
   if (!Array.isArray(results)) return []
@@ -55,7 +60,7 @@ export function mapTavilyResults(data: unknown): Array<WebSearchResult> {
     .map((r) => ({
       url: r.url!,
       title: r.title || r.url!,
-      excerpt: r.content ?? '',
+      excerpt: r.content ?? r.raw_content ?? '',
       publishDate: r.published_date ?? null,
     }))
 }
@@ -65,26 +70,39 @@ export function createTavilySearchPlugin(
 ): PluginInstance {
   let config: Record<string, unknown> = {}
 
-  async function searchOne(
-    query: string,
-    perQueryLimit: number,
+  async function post(
+    path: 'search' | 'extract',
+    body: Record<string, unknown>,
+    signal?: AbortSignal,
   ): Promise<Array<WebSearchResult>> {
-    const response = await fetch('https://api.tavily.com/search', {
+    const response = await fetch(`https://api.tavily.com/${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${String(config['apiKey'] ?? '')}`,
       },
-      body: JSON.stringify({
-        query,
-        max_results: perQueryLimit,
-        search_depth: 'basic',
-      }),
+      body: JSON.stringify(body),
+      signal,
     })
     if (!response.ok) {
       throw new Error(`Tavily API error ${response.status}`)
     }
     return mapTavilyResults(await response.json())
+  }
+
+  const searchOne = (query: string, perQueryLimit: number) =>
+    post('search', {
+      query,
+      max_results: perQueryLimit,
+      search_depth: 'basic',
+    })
+
+  /** One credit for five pages. A page it can not read is left out. */
+  async function readPages(
+    urls: Array<string>,
+    options: { signal?: AbortSignal } = {},
+  ): Promise<WebSearchResponse> {
+    return { results: await post('extract', { urls }, options.signal) }
   }
 
   async function execute(params: PluginExecuteParams): Promise<unknown> {
@@ -111,6 +129,7 @@ export function createTavilySearchPlugin(
     status: 'installed',
     config,
     execute,
+    readPages,
     initialize,
   }
 }

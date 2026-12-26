@@ -151,6 +151,65 @@ describe('the OpenAI-compatible vendors', () => {
   })
 })
 
+// Claude caches nothing unless the request says where. Without the marks no
+// error comes back, only a bill several times the size, so they are pinned.
+describe('what Claude is asked to keep', () => {
+  const MARK = { type: 'ephemeral' }
+
+  async function askWithSystem(plugin: PluginInstance, model: string) {
+    await plugin.initialize?.({ apiKey: 'user-key' })
+    const language = (await plugin.getLanguageModel?.('chat', {
+      model,
+    })) as LanguageModelV4
+    await Promise.resolve(
+      language.doGenerate({
+        prompt: [
+          { role: 'system', content: 'who you are' },
+          { role: 'user', content: [{ type: 'text', text: 'hi' }] },
+        ],
+        tools: [
+          {
+            type: 'function',
+            name: 'get_ticker',
+            inputSchema: { type: 'object', properties: {} },
+          },
+        ],
+      }),
+    ).catch(() => {})
+  }
+
+  test('straight to Anthropic, for a new model and an old one', async () => {
+    for (const model of ['claude-opus-5-6', 'claude-haiku-4-5']) {
+      const sent = record()
+      await askWithSystem(
+        createAnthropicInferencePlugin(anthropicInferenceManifest),
+        model,
+      )
+      expect(sent[0].body['system']).toEqual([
+        { type: 'text', text: 'who you are', cache_control: MARK },
+      ])
+      expect(sent[0].body['cache_control']).toEqual(MARK)
+      // Two marks, not more: the API refuses a fifth.
+      const marks = JSON.stringify(sent[0].body).match(/"cache_control"/g)
+      expect(marks).toHaveLength(2)
+    }
+  })
+
+  test('through OpenRouter, and only for Claude', async () => {
+    const sent = record()
+    const create = () =>
+      createOpenrouterInferencePlugin(openrouterInferenceManifest)
+    await askWithSystem(create(), 'anthropic/claude-sonnet-5.6')
+    await askWithSystem(create(), 'z-ai/glm-5.3')
+    expect(sent[0].body['cache_control']).toEqual(MARK)
+    expect((sent[0].body['messages'] as Array<unknown>)[0]).toEqual({
+      role: 'system',
+      content: [{ type: 'text', text: 'who you are', cache_control: MARK }],
+    })
+    expect(JSON.stringify(sent[1].body)).not.toContain('cache_control')
+  })
+})
+
 describe('listing models', () => {
   test('a refused key can be told from a bad moment', async () => {
     record(() => new Response('no such key', { status: 401 }))

@@ -26,12 +26,24 @@ export type AssistantSeed = {
    * button that opens a chat and then waits reads as broken.
    */
   send?: boolean
+  /** The user wrote it, in a field somewhere else. Not a button's own words. */
+  typed?: boolean
 }
 
 /** Top-left corner of the chat window, in viewport pixels. */
 export type AssistantWindowPosition = { x: number; y: number }
 
 const POSITION_KEY = 'pairlens:assistant.windowPosition'
+const WATCHES_WORK_KEY = 'pairlens:assistant.watchesWork'
+
+function readWatchesWork(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return localStorage.getItem(WATCHES_WORK_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 /**
  * A dragged window outlives the session: someone who moved it onto their
@@ -65,6 +77,13 @@ type AssistantStore = {
    */
   windowPosition: AssistantWindowPosition | null
   /**
+   * Whether the work behind an answer (thinking, tool calls) opens by itself
+   * while it happens. Off until somebody opens it mid-run, and remembered:
+   * the line is closed by default because it moves under the reader, not
+   * because nobody may watch.
+   */
+  watchesWork: boolean
+  /**
    * What the run is doing, published by the conversation so the bubble can
    * report it. It lives here rather than in a context because the bubble
    * may be rendered in the nav rail, far from the chat, and a context
@@ -80,6 +99,14 @@ type AssistantStore = {
    * it stopped on a question. Cleared by opening it.
    */
   news: Record<string, 'answered' | 'waiting'>
+  /**
+   * The list of what it knows about the user is over the conversation, with
+   * this line of it open. A line in an answer and a price that was reached
+   * lead there too, so it is not the window's own business.
+   */
+  knows: { open: string | null } | null
+  showMemory: (via: 'blank' | 'mark' | 'news', line?: string) => void
+  hideMemory: () => void
   setRuns: (runs: Record<string, AssistantRunStatus>) => void
   setNews: (id: string, news: 'answered' | 'waiting' | null) => void
   open: (seed?: AssistantSeed) => void
@@ -87,6 +114,7 @@ type AssistantStore = {
   toggle: () => void
   consumeSeed: () => AssistantSeed | null
   setWindowPosition: (position: AssistantWindowPosition | null) => void
+  setWatchesWork: (watches: boolean) => void
   setRunStatus: (phase: AssistantRunPhase, toolName: string | null) => void
 }
 
@@ -108,11 +136,18 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
         : { isOpen: true, focusSignal: state.focusSignal + 1 },
     ),
   windowPosition: readStoredPosition(),
+  watchesWork: readWatchesWork(),
   runPhase: 'idle',
   runToolName: null,
   setRunStatus: (runPhase, runToolName) => set({ runPhase, runToolName }),
   runs: {},
   news: {},
+  knows: null,
+  showMemory: (via, line) => {
+    track('assistant_memory_opened', { via })
+    set({ knows: { open: line ?? null } })
+  },
+  hideMemory: () => set({ knows: null }),
   setRuns: (runs) => set({ runs }),
   setNews: (id, news) =>
     set((state) => {
@@ -126,6 +161,15 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
     const { seed } = get()
     if (seed) set({ seed: null })
     return seed
+  },
+  setWatchesWork: (watchesWork) => {
+    set({ watchesWork })
+    try {
+      if (watchesWork) localStorage.setItem(WATCHES_WORK_KEY, '1')
+      else localStorage.removeItem(WATCHES_WORK_KEY)
+    } catch {
+      // Same as the position below: it holds for this session.
+    }
   },
   setWindowPosition: (position) => {
     set({ windowPosition: position })
@@ -147,8 +191,11 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
  * pane header. Replaces the per-surface `requestAssistant` intents:
  * there is only one assistant now, so there is only one door.
  */
-export function askAssistant(prompt: string, options?: { send?: boolean }) {
-  useAssistantStore.getState().open({ prompt, send: options?.send ?? true })
+export function askAssistant(
+  prompt: string,
+  options?: Omit<AssistantSeed, 'prompt'>,
+) {
+  useAssistantStore.getState().open({ prompt, send: true, ...options })
 }
 
 /**

@@ -17,9 +17,7 @@ export function RiskFactorsSection({
 }) {
   return (
     <div className="rounded-chip bg-well p-3.5">
-      <ResearchHeading id={section.slug} icon={AlertTriangle}>
-        {section.heading}
-      </ResearchHeading>
+      <ResearchHeading section={section} icon={AlertTriangle} />
       <ResearchMarkdown text={section.body} sources={sources} />
     </div>
   )

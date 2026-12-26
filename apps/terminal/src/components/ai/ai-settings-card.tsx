@@ -63,7 +63,11 @@ export function AiSettingsCard() {
   const model = choice?.model.name
   const account = useChatGptAccount()
   const onPlan = active?.id === CHATGPT_PLUGIN_ID
-  const search = useAiProviders('ai:web-search').find((p) => p.connected)
+  const connectedSearch = useAiProviders('ai:web-search').find(
+    (p) => p.connected,
+  )?.manifest
+  // With no search connected, an AI that can looks things up itself.
+  const search = connectedSearch ?? (choice?.provider.searchWeb ? active : null)
   const tier = usePluginSecretTier()
   // Re-read the count whenever a secret is written, moved or deleted.
   usePluginSecretsVersion()
@@ -138,7 +142,7 @@ export function AiSettingsCard() {
           >
             <Globe className="size-4" />
             {t('aiConnect.searchConnected', {
-              provider: aiName(search.manifest),
+              provider: aiName(search),
             })}
           </SettingsButton>
         ) : active ? (

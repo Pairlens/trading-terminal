@@ -116,6 +116,8 @@ export interface AnalyticsEvents {
     mode: TradeMode
     /** Standing consent executed the proposal without a click. */
     auto_approved: boolean
+    /** Consent covered it, but the conversation had read the web, so it waited. */
+    grant_paused: boolean
   }
 
   // ── Market exploration ────────────────────────────────────────────
@@ -217,9 +219,15 @@ export interface AnalyticsEvents {
     tool_calls: number
     duration_ms: number
   }
+  /**
+   * A research report ended: which kinds of instrument get researched, how
+   * often it works out, and how long people wait for it. `asked` is whether
+   * there was a question behind it, never the question. */
   research_run_completed: {
     outcome: 'success' | 'error'
-    cached: boolean
+    asset_class: string
+    sources: number
+    asked: boolean
     duration_ms: number
   }
   /** An assistant chat request reached the transport (content is never
@@ -235,6 +243,10 @@ export interface AnalyticsEvents {
   }
   /** One event per tool invocation in an assistant run. */
   assistant_tool_used: { tool: string }
+  /** The model reached for a set of tools the screen had not brought in.
+   * A set that is opened in most conversations belongs with the everyday
+   * tools. `asked` is false when it called one without opening the set. */
+  assistant_tool_set_opened: { set: string; asked: boolean }
   /** An assistant run finished. */
   assistant_run_completed: {
     outcome: 'success' | 'error'
@@ -253,6 +265,10 @@ export interface AnalyticsEvents {
    * their space, and which of the two sets does the work. The starter's
    * text is deliberately not sent: on a chart it names the pair. */
   assistant_starter_used: { position: number; context: 'chart' | 'global' }
+  /** Somebody opened the line that hides the thinking and the tool calls.
+   * It is closed by default since 0.11.0, so this says whether that was
+   * right: opened during most runs, it should have stayed open. */
+  assistant_work_opened: { while_running: boolean }
   /** An answer was copied out of the thread. The one signal that the chat
    * is producing something the user takes elsewhere. */
   assistant_answer_copied: Record<string, never>
@@ -271,6 +287,60 @@ export interface AnalyticsEvents {
   /** A message was typed during a run and queued rather than lost. Tells us
    * whether unlocking the composer mattered. */
   assistant_message_queued: Record<string, never>
+  /**
+   * Somebody changed what the assistant should know about them. Which of the
+   * two notes have anything in them, and never a word or a length: do people
+   * tell it how they trade, or only how to talk?
+   */
+  assistant_notes_changed: { trade: boolean; answer: boolean }
+  /**
+   * The assistant asked whether to remember something. Which of the three
+   * kinds, never the words: whether it asks about the right things shows in
+   * how many are answered with yes.
+   */
+  assistant_memory_asked: {
+    kind: 'rule' | 'answer' | 'idea'
+    replaces: boolean
+    limit: boolean
+  }
+  /**
+   * What they said to that card, and whether they changed the words or the
+   * prices first. The first number to look at: does it ask about things
+   * people want kept?
+   */
+  assistant_memory_answered: {
+    kind: 'rule' | 'answer' | 'idea'
+    answer: 'kept' | 'declined' | 'undone'
+    edited: boolean
+  }
+  /** "Remind you, or stop you?" Which limit it was, never the number. */
+  assistant_memory_limit: {
+    kind: 'daily_loss_percent' | 'trades_per_day'
+    answer: 'set' | 'reminds'
+  }
+  /** Somebody opened the list of what it knows, and from where. */
+  assistant_memory_opened: { via: 'blank' | 'mark' | 'news' }
+  /** Something typed into the list by hand, without the assistant asking. */
+  assistant_memory_added: { kind: 'rule' | 'answer' | 'idea' }
+  /** A conversation started without any of it. */
+  assistant_memory_left_out: Record<string, never>
+  /**
+   * The price of an idea was reached. Never which coin or price. `news_opened`
+   * says whether the window opened on it, which is the point of telling.
+   */
+  assistant_idea_turned: { to: 'on' | 'wrong' }
+  assistant_idea_news: {
+    to: 'on' | 'wrong'
+    answer: 'shown' | 'asked' | 'closed' | 'moved'
+  }
+  /** Something remembered was forgotten, in the chat or in the list. */
+  assistant_memory_forgotten: { count: number; via: 'chat' | 'list' }
+  /**
+   * Somebody opened the count behind the figure under an answer: do people
+   * watch what their AI costs? `priced` is whether it was money or only
+   * tokens. Never how much.
+   */
+  assistant_usage_opened: { provider: string; priced: boolean }
   /** The assistant took the user to a page. `with_target` is the question
    * this event exists for: pages now accept the id of the record to open,
    * and a run that keeps navigating without one is dropping people on a
@@ -897,7 +967,24 @@ export interface AnalyticsEvents {
    * desktop window dragged under 768px — the second is a developer or a
    * curious user, and mixing them would flatter the mobile numbers.
    */
-  mobile_terminal_opened: { entry: 'direct' | 'resize' }
+  mobile_terminal_opened: {
+    entry: 'direct' | 'resize'
+    /** Opened from the Home Screen, as an app. */
+    installed: boolean
+  }
+  /**
+   * The way from the browser onto the phone's Home Screen: the strip at
+   * the top, the guide, and Android's own question (an iPhone never tells).
+   * `way` is the kind of browser (`mobile/install/install-way.ts`), which says
+   * which set of steps people get stuck on. Whether they made it is
+   * `mobile_terminal_opened` with `installed`.
+   */
+  install_banner_closed: { way: string }
+  install_guide_opened: {
+    from: 'banner' | 'settings' | 'search'
+    way: string
+  }
+  install_prompt_answered: { accepted: boolean }
   /**
    * A mobile destination was opened. Which of the five surfaces earns its
    * place in the tab bar — the phone's equivalent of `panel_focused`.

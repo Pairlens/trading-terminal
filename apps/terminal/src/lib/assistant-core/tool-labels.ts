@@ -26,6 +26,9 @@ const TERMINAL_TOOL_LABELS = {
   get_screen: ['read', 'the screen'],
   highlight_ui: ['highlight', 'it on screen'],
   deep_research: ['run', 'deep research'],
+  remember: ['ask', 'whether to remember it'],
+  read_memory: ['read', 'what it remembers'],
+  forget: ['remove', 'it from memory'],
   get_alert_step_reference: ['read', 'the alert step reference'],
 } as const satisfies ToolLabelMap
 

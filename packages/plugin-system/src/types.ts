@@ -4,10 +4,16 @@
 // contributions) are owned by @pairlens/shared/plugin-types — the wire format
 // shared with the registry, app-server, and manifest validation. They are
 // re-exported here so plugin-system consumers keep a single import surface.
-import type { AiModel } from '@pairlens/shared/ai-models'
+import type {
+  AiModel,
+  AiRequestCost,
+  AiRequestUsage,
+} from '@pairlens/shared/ai-models'
 import type {
   CapabilityId,
   PluginManifest,
+  WebSearchRequest,
+  WebSearchResponse,
 } from '@pairlens/shared/plugin-types'
 
 export type {
@@ -113,6 +119,36 @@ export type PluginInstance = {
    * the picker shows the one configured model.
    */
   listModels?: () => Promise<Array<AiModel>>
+  /**
+   * ai:inference plugins whose vendor can search the web may answer a search
+   * on the same account, so a user with one key has live sources too. Same
+   * request and answer as the `ai:web-search` capability, and deliberately not
+   * a declaration of it: that would hand every search in the terminal to an
+   * AI the user did not ask. The host calls this only on the AI that is
+   * answering, and only when no `ai:web-search` plugin is connected.
+   *
+   * `model` is the one answering the conversation. A plugin is free to search
+   * with a smaller one.
+   */
+  searchWeb?: (
+    request: WebSearchRequest,
+    options?: { model?: string; signal?: AbortSignal },
+  ) => Promise<WebSearchResponse>
+  /**
+   * ai:web-search plugins may fetch the text of whole pages as well. The host
+   * only passes addresses that a search returned, and an answer has the shape
+   * of a search's, with the text of the page in place of the excerpt.
+   */
+  readPages?: (
+    urls: Array<string>,
+    options?: { signal?: AbortSignal },
+  ) => Promise<WebSearchResponse>
+  /**
+   * ai:inference plugins may say what a request cost the user, from the bill in
+   * the vendor's answer or, failing that, from the vendor's published prices.
+   * Null when neither is known; the host then shows tokens and no amount.
+   */
+  costOf?: (usage: AiRequestUsage) => AiRequestCost | null
   initialize?: (config: Record<string, unknown>) => Promise<void>
   destroy?: () => Promise<void>
   // UI panel components — values are framework-specific (e.g. React lazy components)

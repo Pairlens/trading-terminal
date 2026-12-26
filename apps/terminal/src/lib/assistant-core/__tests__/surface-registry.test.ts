@@ -236,7 +236,11 @@ describe('screen context block', () => {
     expect(block!.indexOf('A chart')).toBeLessThan(
       block!.indexOf('On the bots page.'),
     )
-    expect(buildSurfaceActionBlock(registry)).toContain('add_indicator')
+    expect(buildSurfaceActionBlock(registry, () => true)).toContain(
+      'add_indicator',
+    )
+    // A tool the model has not been told about is not named to it either.
+    expect(buildSurfaceActionBlock(registry, () => false)).toBeNull()
   })
 
   test('truncates a surface that dumps too much detail', () => {

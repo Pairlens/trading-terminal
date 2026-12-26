@@ -64,7 +64,7 @@ export function AssistantAsk({ surface }: { surface: AssistantSurface }) {
       inputRef.current?.focus()
       return
     }
-    askAssistant(text.trim())
+    askAssistant(text.trim(), { typed: true })
     setText('')
   }
 

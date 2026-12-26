@@ -430,7 +430,26 @@
       "personaDescription": "助理回答時解釋得多詳細。變更會從你的下一則訊息開始生效。",
       "sampleMentor": "價格遠高於 50 根 K 線均線，偏離這麼多的價格往往會回到均線。與其在高點買入，不如等它回落到 46,700 附近。",
       "sampleBalanced": "價格高出 50 根 K 線均線太多。回落到 46,700 是更好的進場點。",
-      "sampleTechnical": "收盤 47,407。EMA 50 為 46,750。進場 46,700，停損 46,200。"
+      "sampleTechnical": "收盤 47,407。EMA 50 為 46,750。進場 46,700，停損 46,200。",
+      "notes": {
+        "title": "它該了解你的哪些事",
+        "description": "你每次提問，助理都會讀這兩則筆記。",
+        "trade": "我怎麼交易",
+        "tradeExample": "主要在 4 小時圖上做 BTC 和 ETH 永續。每筆冒 1% 的風險，週末前全部平倉。",
+        "answer": "怎麼回答我",
+        "answerExample": "簡短。先說價位，再說理由。RSI 是什麼我知道。",
+        "keptDevice": "保存在這台裝置上。",
+        "keptSynced": "你開啟了助理同步，所以保存在這台裝置和你的 Pairlens 帳戶裡。",
+        "goes": "它們會隨你的問題一起傳給你連接的 AI。筆記絕不會改變你的風控限額，也絕不會核准訂單。",
+        "phrases": {
+          "trade1": "只做現貨，不開槓桿。",
+          "trade2": "持倉以天計，不是幾分鐘。",
+          "trade3": "虧損的倉位絕不加碼。",
+          "answer1": "回答簡短些。",
+          "answer2": "每次都給出停損價。",
+          "answer3": "用到的術語請解釋一下。"
+        }
+      }
     },
     "privacy": {
       "title": "使用分析",
@@ -512,9 +531,9 @@
           "description": "你啟用了哪些外掛、它們的設定，以及你為每項工作排在第一位的資料來源。其中絕不包含 API 金鑰，AI 供應商的金鑰也一樣：金鑰留在各自的裝置上，所以新裝置會再次向你索取。其餘的排序留在這台裝置上。"
         },
         "assistant": {
-          "title": "助手對話",
-          "description": "你與助手的對話串，以及其中的一切。",
-          "caveat": "預設關閉。關閉期間，對話保存在這台裝置上，不會上傳任何內容。"
+          "title": "助理",
+          "description": "你與助理的對話、其中的一切，以及你關於交易方式的筆記。",
+          "caveat": "預設關閉。關閉期間，對話和筆記保存在這台裝置上，不會上傳任何內容。"
         },
         "trades": {
           "title": "交易日誌",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "第一次點擊即送出。誤點與真實訂單之間不再有緩衝。",
       "confirmGestureNote": "兩種方式都受風險限額約束，改變的只是操作方式，不是防護。",
       "aiPermissions": "AI 交易權限",
-      "aiPermissionsDescription": "AI 助理在未經詢問下可執行的動作。超出這些授權範圍的訂單一律需要你在聊天中的卡片上確認，且無論是否自動核准，每筆訂單都會依上述風險限額執行檢核。",
+      "aiPermissionsDescription": "AI 助理在未經詢問下可執行的動作。超出這些授權範圍的訂單一律需要你在聊天中的卡片上確認，且無論是否自動核准，每筆訂單都會依上述風險限額執行檢核。在助理讀取過網頁的對話中，這些授權會暫停。",
       "aiPaperAuto": "自動核准模擬交易",
       "aiPaperAutoDescription": "僅限模擬資金。助理下達模擬訂單時不需要確認卡片。",
       "aiLiveAuto": "自動核准實盤交易",
@@ -1363,7 +1382,7 @@
       "older": "更早",
       "synced": "已同步到你的帳戶",
       "syncTitle": "要同步對話嗎？",
-      "syncDescription": "可以只留在這台裝置上，也可以透過帳戶帶到你的其他裝置。",
+      "syncDescription": "可以連同筆記只留在這台裝置上，也可以透過帳戶一起帶到你的其他裝置。",
       "syncEnable": "開啟同步",
       "syncDecline": "暫不",
       "syncChangeLater": "隨時可在設定的雲端同步中更改。",
@@ -1387,7 +1406,16 @@
       "instrument": "{{venue}} 上的 {{name}}",
       "terminal": "終端"
     },
-    "quickPlan": "規劃一筆帶停損的 {{symbol}} 多單"
+    "quickPlan": "規劃一筆帶停損的 {{symbol}} 多單",
+    "notes": {
+      "add": "告訴它你怎麼交易",
+      "edit": "它對你的了解"
+    },
+    "researchSteps": {
+      "reading": "正在查看市場和網頁…",
+      "following": "正在補查缺少的內容…",
+      "writing": "正在撰寫報告…"
+    }
   },
   "copilot": {
     "placeholder": "詢問你的 AI 透鏡…",
@@ -1450,7 +1478,21 @@
     "buyAt": "買入價",
     "sellAt": "賣出價",
     "marketPrice": "市價",
-    "clickToConfirm": "點擊確認"
+    "clickToConfirm": "點擊確認",
+    "usage": {
+      "open": "這則回答用了多少",
+      "tokens": "{{tokens}} token",
+      "about": "約 {{cost}}",
+      "read": "讀取的 token",
+      "cached": "其中來自快取",
+      "written": "寫出的 token",
+      "requests": "請求次數",
+      "listPrice": "依 {{provider}} 公布的價格估算。",
+      "billed": "金額由 {{provider}} 提供。",
+      "plan": "計入你的 ChatGPT 方案。方案還剩多少，OpenAI 不會告訴其他應用程式。",
+      "searches": "網頁搜尋另外計費。"
+    },
+    "askPaused": "「不再詢問」在這裡已暫停。助理在這次對話中讀取了網頁，而網頁內容可能會試圖左右它。"
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "離開全螢幕"
   },
   "research": {
-    "sparklineAriaLabel": "每日價格迷你圖"
+    "sparklineAriaLabel": "每日價格迷你圖",
+    "headings": {
+      "summary": "摘要",
+      "price": "價格與結構",
+      "catalysts": "影響價格的因素",
+      "context": "市場環境",
+      "setup": "交易計畫",
+      "wrong": "什麼情況代表判斷有誤",
+      "risks": "風險",
+      "positioning": "持倉情況",
+      "token": "代幣與流動性",
+      "attention": "關注度",
+      "business": "業務與估值",
+      "odds": "機率",
+      "for": "支持的理由",
+      "against": "反對的理由",
+      "settles": "如何結算",
+      "floor": "地板價與出價"
+    },
+    "verdict": {
+      "bullish": "看漲",
+      "bearish": "看跌",
+      "neutral": "中性"
+    },
+    "setup": {
+      "entry": "進場",
+      "invalidation": "失效條件",
+      "targets": "目標",
+      "riskReward": "盈虧比"
+    }
   },
   "capabilityGate": {
     "authTitle": "只需一次免費登入",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "此步驟尚未安裝服務商外掛。可在外掛頁面新增。",
     "stepSearch": "網頁搜尋",
     "searchHint": "選用。讓研究報告與回答以即時網路來源為依據。沒有它 AI 也能運作。",
-    "manage": "管理服務商"
+    "manage": "管理服務商",
+    "searchHintOwn": "{{provider}} 已經會自己為你搜尋網頁，每次搜尋都會計入你在那邊的帳戶。想改用其他服務，就從這裡連接一個。"
   },
   "geoRestriction": {
     "title": "{{exchange}} 在此不可用",
@@ -6617,6 +6689,74 @@
       "onDesktop": "Pairlens {{version}}，桌面應用程式",
       "choosePhoto": "選擇照片",
       "removePhoto": "移除你的照片"
+    },
+    "install": {
+      "offerTitle": "在手機上安裝 Pairlens",
+      "offerBody": "專屬圖示，整個螢幕都留給圖表。",
+      "offerFirst": "最好在連接帳戶之前完成：在 iPhone 上，App 會另外保存自己的帳戶。",
+      "title": "把它變成 App。",
+      "doneTitle": "已在你的手機上。",
+      "doneBody": "以後就從主畫面開啟 Pairlens。",
+      "tap": "點一下「{{button}}」",
+      "steps": {
+        "menuLeft": "點一下網址左側的選單",
+        "dotsRight": "點一下網址右側的三個點",
+        "shareInSafari": "點一下 Safari 列中的「分享」",
+        "shareInAddress": "點一下網址旁的「分享」",
+        "browserMenu": "開啟瀏覽器的選單"
+      },
+      "hints": {
+        "shareInBar": "列中已有「分享」按鈕？點一下，然後看第 3 步。",
+        "further": "如果沒看到，請向下捲動。",
+        "openAsApp": "讓「{{button}}」保持開啟。",
+        "otherBrowsers": "有些瀏覽器顯示為「加到主畫面」。"
+      },
+      "buttons": {
+        "share": "分享",
+        "addToHome": "加入主畫面",
+        "openAsApp": "打開為網頁 App",
+        "add": "加入",
+        "installAndShortcut": "安裝並建立捷徑",
+        "install": "安裝"
+      },
+      "pause": "暫停動畫",
+      "play": "播放動畫",
+      "androidLead": "手機只會問你一次，就裝好了。",
+      "installPairlens": "安裝 Pairlens",
+      "inAppLead": "你在另一個 App 裡開啟了這個頁面，在那裡無法安裝。請複製連結，然後在 Safari 或 Chrome 中開啟。",
+      "copyLink": "複製連結",
+      "linkCopied": "連結已複製。請在瀏覽器中開啟。",
+      "gains": {
+        "title": "你會得到",
+        "screen": {
+          "title": "整個螢幕",
+          "body": "沒有網址列，沒有分頁，空間都給圖表。"
+        },
+        "icon": {
+          "title": "一點就開",
+          "body": "專屬圖示，就在你每天開啟的 App 旁邊。"
+        },
+        "keeps": {
+          "title": "不會忘記",
+          "body": "一個網站七天沒有造訪，Safari 可能會刪除它儲存的內容，包括已連接的帳戶。App 會一直保留。"
+        }
+      },
+      "moves": {
+        "title": "哪些會帶過去",
+        "empty": "iPhone 把 App 和瀏覽器分開，所以 App 從零開始。",
+        "signIn": {
+          "title": "登入一次",
+          "body": "自選清單、畫線和設定會從你的 Pairlens 帳戶同步過來。"
+        },
+        "connect": {
+          "title": "重新連接你的帳戶",
+          "body": "金鑰留在你輸入它們的地方，交易所、錢包和你的 AI 都一樣。瀏覽器裡已有的會留在那裡。"
+        },
+        "shared": {
+          "title": "一切都已就緒",
+          "body": "在 Android 上，App 和瀏覽器共用儲存的內容：登入狀態、帳戶、自選清單和畫線。"
+        }
+      }
     }
   },
   "events": {
@@ -8218,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "訂單簿中的掛單"
+  },
+  "assistantMemory": {
+    "full": "它已經記住 {{total}} 件事。先忘掉一件，騰出位置。",
+    "mark": "你對此說過的話",
+    "ask": {
+      "remember": "要記住這一條嗎？",
+      "change": "要改它記住的內容嗎？",
+      "words": "要記住什麼",
+      "edit": "修改措辭",
+      "no": "不用",
+      "yes": "記住",
+      "keepOld": "保留原來的",
+      "changeIt": "改掉",
+      "keepNumber": "保留 {{value}}",
+      "changeNumber": "改為 {{value}}"
+    },
+    "kept": {
+      "remembered": "已記住",
+      "changed": "已變更",
+      "until": "保留到{{day}}"
+    },
+    "idea": {
+      "ask": "要保留這個 {{symbol}} 想法嗎？",
+      "changeAsk": "要改你的 {{symbol}} 想法嗎？",
+      "keep": "保留想法",
+      "long": "做多",
+      "short": "做空",
+      "longAbove": "高於 {{price}} 做多",
+      "longBelow": "低於 {{price}} 做多",
+      "shortAbove": "高於 {{price}} 做空",
+      "shortBelow": "低於 {{price}} 做空",
+      "wrongBelow": "低於 {{price}} 失效",
+      "wrongAbove": "高於 {{price}} 失效",
+      "both": "{{start}}，{{wrong}}",
+      "label": {
+        "longAbove": "高於此價做多",
+        "longBelow": "低於此價做多",
+        "shortAbove": "高於此價做空",
+        "shortBelow": "低於此價做空",
+        "wrongBelow": "低於此價失效",
+        "wrongAbove": "高於此價失效"
+      },
+      "now": "目前價格：{{price}}",
+      "candle": "K 線週期",
+      "until": "到什麼時候",
+      "checked": "每根 {{timeframe}} K 線收盤時檢查，到{{day}}為止。",
+      "tellEither": "任何一個發生時告訴我",
+      "tellWrong": "發生時告訴我",
+      "workedOut": "{{prices}} 不是你說的，是助理算出來的，請核對一下。"
+    },
+    "limit": {
+      "title": "只提醒你，還是攔住你？",
+      "why": "記憶只會提醒助理。限額會直接攔住訂單。",
+      "remind": "只提醒我",
+      "setLoss": "設定 {{value}} 虧損上限",
+      "setTrades": "設定每天 {{value}} 筆的上限",
+      "lossSet": "虧損上限已設定：每天 {{value}}。達到後，訂單會停到明天。",
+      "tradesSet": "交易筆數上限已設定：每天 {{value}} 筆。達到後，訂單會停到明天。",
+      "alsoLoss": "同時也是限額：每天 {{value}}",
+      "alsoTrades": "同時也是限額：每天 {{value}} 筆"
+    },
+    "list": {
+      "switch": "記住關於我的事",
+      "change": "變更",
+      "forget": "忘掉",
+      "forgetAll": "全部忘掉（{{total}}）",
+      "forgotten": "已忘掉",
+      "forgottenAll": "已忘掉 {{total}} 條",
+      "ideas": "進行中的想法",
+      "rules": "你的規則",
+      "answers": "你喜歡的回答方式",
+      "saidOn": "你在{{day}}說的",
+      "addedByHand": "你自己新增的",
+      "add": "自己新增一條",
+      "newRule": "我遵守的交易規則",
+      "newAnswer": "我喜歡的回答方式",
+      "ideaFor": "一個 {{symbol}} 想法",
+      "ruleExample": "週末不留永續持倉",
+      "answerExample": "價位用 USDT 表示，不要用百分比",
+      "noNote": "暫時沒有",
+      "nothing": "暫時沒有。告訴它你怎麼交易。",
+      "nothingMore": "一條規則、你喜歡的回答方式，或者你正在跟的想法。保留之前它都會先問你。",
+      "off": "記憶已關閉。你的 AI 不會收到這些內容，也不再詢問要不要記住。",
+      "keptDevice": "保存在這台裝置上，會隨你的問題一起傳給你的 AI。",
+      "keptSynced": "保存在這台裝置和你的 Pairlens 帳戶裡，會隨你的問題一起傳給你的 AI。"
+    },
+    "state": {
+      "waiting": "等待 {{price}}。",
+      "on": "{{day}}起生效。",
+      "until": "到{{day}}",
+      "ends": "{{when}}結束",
+      "ended": "已於{{day}}結束",
+      "wrong": "已於{{day}}失效。",
+      "closedAt": "收於 {{price}}",
+      "renew": "再保留 30 天"
+    },
+    "settings": {
+      "title": "它記住了什麼",
+      "description": "來自你對話的規則、偏好和想法。每條保留之前它都會先問你。"
+    },
+    "blank": {
+      "without": "這次對話從零開始",
+      "leaveOut": "這次不用",
+      "bringBack": "使用它知道的",
+      "askAboutIdea": "我的 {{symbol}} 想法怎麼樣了？"
+    },
+    "news": {
+      "above": "{{symbol}} 收盤高於 {{price}}。",
+      "below": "{{symbol}} 收盤低於 {{price}}。",
+      "lineWrong": "{{title}}你說過，到這裡想法就失效了",
+      "lineLong": "{{title}}這是你想做多的位置",
+      "lineShort": "{{title}}這是你想做空的位置",
+      "moreWrong": "你的想法是「{{idea}}」。最近一根 {{timeframe}} K 線收於 {{close}}。",
+      "moreLong": "這是你想做多的位置。想法失效的價格仍是 {{price}}。",
+      "moreShort": "這是你想做空的位置。想法失效的價格仍是 {{price}}。",
+      "planLong": "規劃這筆多單，停損放在 {{price}}",
+      "planShort": "規劃這筆空單，停損放在 {{price}}",
+      "whatChanged": "從我有這個想法到現在，什麼變了？",
+      "wrongOrEarly": "是我錯了，還是太早了？",
+      "close": "結束這個想法",
+      "move": "移動這條線"
+    }
   }
 }

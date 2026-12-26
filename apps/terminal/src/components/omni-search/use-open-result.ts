@@ -176,7 +176,7 @@ export function useOpenResult(): (result: SearchResult) => Landing {
         }
         case 'ask':
           openAssistantFrom('palette')
-          askAssistant(result.text)
+          askAssistant(result.text, { typed: true })
           return null
         case 'action':
           setRecentActionIds((prev) =>

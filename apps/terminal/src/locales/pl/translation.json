@@ -432,7 +432,26 @@
       "personaDescription": "Jak dużo asystent tłumaczy w odpowiedziach. Zmiana obowiązuje od następnej wiadomości.",
       "sampleMentor": "Cena jest daleko powyżej średniej z 50 świec, a tak naciągnięta cena często do niej wraca. Lepiej poczekać na spadek w okolice 46 700, niż kupować na szczycie.",
       "sampleBalanced": "Naciągnięta ponad średnią z 50 świec. Spadek do 46 700 to lepsze wejście.",
-      "sampleTechnical": "Zamknięcie 47 407. EMA 50 na 46 750. Wejście 46 700, stop 46 200."
+      "sampleTechnical": "Zamknięcie 47 407. EMA 50 na 46 750. Wejście 46 700, stop 46 200.",
+      "notes": {
+        "title": "Co powinien o tobie wiedzieć",
+        "description": "Asystent czyta obie notatki przy każdym twoim pytaniu.",
+        "trade": "Jak handluję",
+        "tradeExample": "Perpy na BTC i ETH, zwykle na wykresie 4h. Ryzykuję 1% na transakcję i zamykam wszystko przed weekendem.",
+        "answer": "Jak mi odpowiadać",
+        "answerExample": "Krótko. Najpierw poziomy, potem powód. Wiem, czym jest RSI.",
+        "keptDevice": "Zostają na tym urządzeniu.",
+        "keptSynced": "Są na tym urządzeniu i na twoim koncie Pairlens, bo synchronizujesz asystenta.",
+        "goes": "Trafiają do połączonej AI razem z twoimi pytaniami. Notatka nigdy nie zmienia limitów i nigdy nie zatwierdza zlecenia.",
+        "phrases": {
+          "trade1": "Tylko spot, bez dźwigni.",
+          "trade2": "Trzymam dniami, nie minutami.",
+          "trade3": "Nigdy nie dokładam do straty.",
+          "answer1": "Odpowiadaj krótko.",
+          "answer2": "Zawsze podawaj stop.",
+          "answer3": "Wyjaśniaj pojęcia, których używasz."
+        }
+      }
     },
     "privacy": {
       "title": "Analityka użytkowania",
@@ -514,9 +533,9 @@
           "description": "Które wtyczki masz włączone, ich ustawienia i źródło ustawione jako pierwsze dla każdego zadania. Kluczy API nigdy tu nie ma, kluczy dostawców AI też nie: zostają na każdym urządzeniu, więc nowe urządzenie poprosi o nie ponownie. Reszta kolejności zostaje na tym urządzeniu."
         },
         "assistant": {
-          "title": "Rozmowy z asystentem",
-          "description": "Twoje wątki rozmów z asystentem i wszystko, co w nich jest.",
-          "caveat": "Domyślnie wyłączone. Dopóki jest wyłączone, rozmowy zostają na tym urządzeniu i nic nie jest wysyłane."
+          "title": "Asystent",
+          "description": "Twoje rozmowy z asystentem, wszystko, co w nich jest, i notatki o tym, jak handlujesz.",
+          "caveat": "Domyślnie wyłączone. Dopóki jest wyłączone, rozmowy i notatki zostają na tym urządzeniu i nic nie jest wysyłane."
         },
         "trades": {
           "title": "Dziennik transakcji",
@@ -708,7 +727,7 @@
       "confirmClickDescription": "Pierwsze kliknięcie składa zlecenie. Między pomyłką a prawdziwym zleceniem nie ma już nic.",
       "confirmGestureNote": "Limity ryzyka działają tak samo. Zmienia się gest, nie zabezpieczenia.",
       "aiPermissions": "Uprawnienia handlowe AI",
-      "aiPermissionsDescription": "Co asystent AI może zrobić bez pytania. Zlecenia poza tymi uprawnieniami zawsze wymagają Twojego potwierdzenia na karcie w czacie, a każde zlecenie, automatycznie zatwierdzone lub nie, jest egzekwowane wobec powyższych limitów ryzyka.",
+      "aiPermissionsDescription": "Co asystent AI może zrobić bez pytania. Zlecenia poza tymi uprawnieniami zawsze wymagają Twojego potwierdzenia na karcie w czacie, a każde zlecenie, automatycznie zatwierdzone lub nie, jest egzekwowane wobec powyższych limitów ryzyka. Te uprawnienia są wstrzymane w rozmowie, w której asystent czytał strony z sieci.",
       "aiPaperAuto": "Automatycznie zatwierdzaj zlecenia demo",
       "aiPaperAutoDescription": "Tylko symulowane środki. Asystent składa zlecenia demo bez karty potwierdzenia.",
       "aiLiveAuto": "Automatycznie zatwierdzaj zlecenia live",
@@ -1377,7 +1396,7 @@
       "older": "Starsze",
       "synced": "Zsynchronizowane z kontem",
       "syncTitle": "Synchronizować rozmowy?",
-      "syncDescription": "Zostaw je na tym urządzeniu albo zabierz na pozostałe przez swoje konto.",
+      "syncDescription": "Zostaw je na tym urządzeniu razem z notatkami albo zabierz wszystko na pozostałe przez swoje konto.",
       "syncEnable": "Synchronizuj",
       "syncDecline": "Nie teraz",
       "syncChangeLater": "Możesz to zmienić w Ustawieniach, w sekcji Synchronizacja w chmurze.",
@@ -1401,7 +1420,16 @@
       "instrument": "{{name}} na {{venue}}",
       "terminal": "terminal"
     },
-    "quickPlan": "Zaplanuj longa na {{symbol}} ze stopem"
+    "quickPlan": "Zaplanuj longa na {{symbol}} ze stopem",
+    "notes": {
+      "add": "Powiedz mu, jak handlujesz",
+      "edit": "Co o tobie wie"
+    },
+    "researchSteps": {
+      "reading": "Czyta rynek i sieć…",
+      "following": "Szuka tego, czego brakuje…",
+      "writing": "Pisze raport…"
+    }
   },
   "copilot": {
     "placeholder": "Zapytaj swój lens...",
@@ -1464,7 +1492,21 @@
     "buyAt": "Kup po",
     "sellAt": "Sprzedaj po",
     "marketPrice": "Cena rynkowa",
-    "clickToConfirm": "Kliknij, aby potwierdzić"
+    "clickToConfirm": "Kliknij, aby potwierdzić",
+    "usage": {
+      "open": "Ile zużyła ta odpowiedź",
+      "tokens": "{{tokens}} tokenów",
+      "about": "ok. {{cost}}",
+      "read": "Tokeny przeczytane",
+      "cached": "W tym z pamięci podręcznej",
+      "written": "Tokeny napisane",
+      "requests": "Zapytania",
+      "listPrice": "Szacunek według cen publikowanych przez {{provider}}.",
+      "billed": "Kwotę podaje {{provider}}.",
+      "plan": "Wlicza się do twojego planu ChatGPT. OpenAI nie podaje innym aplikacjom, ile z niego zostało.",
+      "searches": "Wyszukiwanie w sieci jest płatne osobno."
+    },
+    "askPaused": "„Nie pytaj ponownie” jest tu wstrzymane. Asystent czytał w tej rozmowie strony z sieci, a strona może próbować nim pokierować."
   },
   "chart": {
     "quickMeasure": {
@@ -5507,7 +5549,36 @@
     "exit": "Wyjdź z pełnego ekranu"
   },
   "research": {
-    "sparklineAriaLabel": "Wykres iskrowy ceny dziennej"
+    "sparklineAriaLabel": "Wykres iskrowy ceny dziennej",
+    "headings": {
+      "summary": "Podsumowanie",
+      "price": "Cena i struktura",
+      "catalysts": "Co wpływa na cenę",
+      "context": "Kontekst rynkowy",
+      "setup": "Plan transakcji",
+      "wrong": "Co by to podważyło",
+      "risks": "Ryzyka",
+      "positioning": "Pozycjonowanie rynku",
+      "token": "Token i płynność",
+      "attention": "Zainteresowanie",
+      "business": "Biznes i wycena",
+      "odds": "Szanse",
+      "for": "Argumenty za",
+      "against": "Argumenty przeciw",
+      "settles": "Jak to się rozstrzyga",
+      "floor": "Floor i oferty"
+    },
+    "verdict": {
+      "bullish": "Byczo",
+      "bearish": "Niedźwiedzio",
+      "neutral": "Neutralnie"
+    },
+    "setup": {
+      "entry": "Wejście",
+      "invalidation": "Błędne, jeśli",
+      "targets": "Cele",
+      "riskReward": "Zysk do ryzyka"
+    }
   },
   "capabilityGate": {
     "authTitle": "Wystarczy jedno bezpłatne logowanie",
@@ -5529,7 +5600,8 @@
     "noneInstalled": "Do tego kroku nie zainstalowano żadnych wtyczek dostawców. Dodaj jedną na stronie Wtyczki.",
     "stepSearch": "Wyszukiwanie w sieci",
     "searchHint": "Opcjonalne. Osadza research i odpowiedzi w aktualnych źródłach z sieci. AI działa też bez tego.",
-    "manage": "Zarządzaj dostawcami"
+    "manage": "Zarządzaj dostawcami",
+    "searchHintOwn": "{{provider}} już sam szuka dla ciebie w sieci, a każde wyszukiwanie liczy się na twoim koncie u niego. Połącz jedną z tych usług, żeby używać jej zamiast tego."
   },
   "geoRestriction": {
     "title": "{{exchange}} nie jest tu dostępne",
@@ -6767,6 +6839,74 @@
       "onDesktop": "Pairlens {{version}}, aplikacja na komputer",
       "choosePhoto": "Wybierz zdjęcie",
       "removePhoto": "Usuń swoje zdjęcie"
+    },
+    "install": {
+      "offerTitle": "Zainstaluj Pairlens na telefonie",
+      "offerBody": "Własna ikona i cały ekran dla wykresu.",
+      "offerFirst": "Najlepiej zanim połączysz konto: na iPhonie aplikacja trzyma własne.",
+      "title": "Zrób z tego aplikację.",
+      "doneTitle": "Jest w Twoim telefonie.",
+      "doneBody": "Od teraz otwieraj Pairlens z ekranu początkowego.",
+      "tap": "Stuknij {{button}}",
+      "steps": {
+        "menuLeft": "Stuknij menu po lewej stronie adresu",
+        "dotsRight": "Stuknij trzy kropki po prawej stronie adresu",
+        "shareInSafari": "Stuknij Udostępnij na pasku Safari",
+        "shareInAddress": "Stuknij Udostępnij obok adresu",
+        "browserMenu": "Otwórz menu przeglądarki"
+      },
+      "hints": {
+        "shareInBar": "Udostępnij jest już na pasku? Stuknij i przejdź do kroku 3.",
+        "further": "Jeśli go nie widać, przewiń w dół.",
+        "openAsApp": "Zostaw włączone „{{button}}”.",
+        "otherBrowsers": "W niektórych przeglądarkach to „Dodaj do ekranu głównego”."
+      },
+      "buttons": {
+        "share": "Udostępnij",
+        "addToHome": "Do ekranu głównego",
+        "openAsApp": "Otwórz jako aplikację www",
+        "add": "Dodaj",
+        "installAndShortcut": "Zainstaluj i utwórz skrót",
+        "install": "Zainstaluj"
+      },
+      "pause": "Wstrzymaj animację",
+      "play": "Odtwórz animację",
+      "androidLead": "Telefon zapyta raz i gotowe.",
+      "installPairlens": "Zainstaluj Pairlens",
+      "inAppLead": "Ta strona jest otwarta w innej aplikacji, a stamtąd nie da się jej zainstalować. Skopiuj link i otwórz go w Safari lub Chrome.",
+      "copyLink": "Kopiuj link",
+      "linkCopied": "Link skopiowany. Otwórz go w przeglądarce.",
+      "gains": {
+        "title": "Co zyskujesz",
+        "screen": {
+          "title": "Cały ekran",
+          "body": "Bez paska adresu i kart. Miejsce dostaje wykres."
+        },
+        "icon": {
+          "title": "Jedno stuknięcie",
+          "body": "Własna ikona obok aplikacji, które otwierasz codziennie."
+        },
+        "keeps": {
+          "title": "Niczego nie zapomina",
+          "body": "Po siedmiu dniach bez wizyty Safari może usunąć to, co zapisała strona, razem z połączonymi kontami. Aplikacja je zachowuje."
+        }
+      },
+      "moves": {
+        "title": "Co przechodzi z Tobą",
+        "empty": "iPhone trzyma aplikację osobno od przeglądarki, więc aplikacja zaczyna od zera.",
+        "signIn": {
+          "title": "Zaloguj się raz",
+          "body": "Listy obserwowanych, rysunki i ustawienia przyjdą z Twojego konta Pairlens."
+        },
+        "connect": {
+          "title": "Połącz konta ponownie",
+          "body": "Klucze zostają tam, gdzie zostały wpisane. Dotyczy to giełd, portfeli i Twojej AI. To, co masz w przeglądarce, zostaje w niej."
+        },
+        "shared": {
+          "title": "Wszystko już tam jest",
+          "body": "Na Androidzie aplikacja i przeglądarka mają wspólną pamięć: logowanie, konta, listy obserwowanych i rysunki."
+        }
+      }
     }
   },
   "events": {
@@ -8476,5 +8616,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Czeka w arkuszu zleceń"
+  },
+  "assistantMemory": {
+    "full": "Pamięta już {{total}} rzeczy. Zapomnij jedną, żeby zrobić miejsce.",
+    "mark": "Twoje słowa na ten temat",
+    "ask": {
+      "remember": "Zapamiętać to?",
+      "change": "Zmienić to, co pamięta?",
+      "words": "Co zapamiętać",
+      "edit": "Zmień słowa",
+      "no": "Nie",
+      "yes": "Zapamiętaj",
+      "keepOld": "Zostaw stare",
+      "changeIt": "Zmień",
+      "keepNumber": "Zostaw {{value}}",
+      "changeNumber": "Zmień na {{value}}"
+    },
+    "kept": {
+      "remembered": "Zapamiętane",
+      "changed": "Zmienione",
+      "until": "Zachowany do {{day}}"
+    },
+    "idea": {
+      "ask": "Zachować ten pomysł na {{symbol}}?",
+      "changeAsk": "Zmienić twój pomysł na {{symbol}}?",
+      "keep": "Zachowaj pomysł",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long powyżej {{price}}",
+      "longBelow": "Long poniżej {{price}}",
+      "shortAbove": "Short powyżej {{price}}",
+      "shortBelow": "Short poniżej {{price}}",
+      "wrongBelow": "nieważny poniżej {{price}}",
+      "wrongAbove": "nieważny powyżej {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long powyżej",
+        "longBelow": "Long poniżej",
+        "shortAbove": "Short powyżej",
+        "shortBelow": "Short poniżej",
+        "wrongBelow": "Nieważny poniżej",
+        "wrongAbove": "Nieważny powyżej"
+      },
+      "now": "Cena teraz: {{price}}",
+      "candle": "Interwał świecy",
+      "until": "Do kiedy",
+      "checked": "Sprawdzany po zamknięciu każdej świecy {{timeframe}}, do {{day}}.",
+      "tellEither": "Daj znać, gdy stanie się jedno z dwóch",
+      "tellWrong": "Daj znać, gdy to się stanie",
+      "workedOut": "Ceny {{prices}} nie było w twoich słowach. Asystent ją wyliczył, więc ją sprawdź."
+    },
+    "limit": {
+      "title": "Przypomnieć czy zatrzymać?",
+      "why": "To, co zapamiętane, tylko przypomina asystentowi. Limit zatrzymuje samo zlecenie.",
+      "remind": "Tylko przypominaj",
+      "setLoss": "Ustaw limit straty {{value}}",
+      "setTrades": "Ustaw limit {{value}} dziennie",
+      "lossSet": "Limit straty ustawiony: {{value}} dziennie. Gdy go osiągniesz, zlecenia stają do jutra.",
+      "tradesSet": "Limit transakcji ustawiony: {{value}} dziennie. Gdy go osiągniesz, zlecenia stają do jutra.",
+      "alsoLoss": "Także limit: {{value}} dziennie",
+      "alsoTrades": "Także limit transakcji dziennie: {{value}}"
+    },
+    "list": {
+      "switch": "Zapamiętuj rzeczy o mnie",
+      "change": "Zmień",
+      "forget": "Zapomnij",
+      "forgetAll": "Zapomnij wszystko ({{total}})",
+      "forgotten": "Zapomniane",
+      "forgottenAll": "Zapomniane: {{total}}",
+      "ideas": "Pomysły w grze",
+      "rules": "Twoje zasady",
+      "answers": "Jakie odpowiedzi lubisz",
+      "saidOn": "Twoje słowa z {{day}}",
+      "addedByHand": "Dodane ręcznie",
+      "add": "Dodaj coś samodzielnie",
+      "newRule": "Zasada, której się trzymam",
+      "newAnswer": "Jakie odpowiedzi lubię",
+      "ideaFor": "Pomysł na {{symbol}}",
+      "ruleExample": "Żadnych otwartych perpów na weekend",
+      "answerExample": "Podawaj poziomy w USDT, nie w procentach",
+      "noNote": "Jeszcze nic",
+      "nothing": "Jeszcze nic. Opowiedz mu, jak handlujesz.",
+      "nothingMore": "Zasada, to, jakie odpowiedzi lubisz, albo pomysł, który śledzisz. Zanim coś zachowa, zapyta.",
+      "off": "Pamięć jest wyłączona. Twoja AI nic z tego nie dostaje i przestaje pytać, czy coś zapamiętać.",
+      "keptDevice": "Zostaje na tym urządzeniu. Twoja AI dostaje to z twoimi pytaniami.",
+      "keptSynced": "Zostaje na tym urządzeniu i na twoim koncie Pairlens. Twoja AI dostaje to z twoimi pytaniami."
+    },
+    "state": {
+      "waiting": "Czeka na {{price}}.",
+      "on": "Aktywny od {{day}}.",
+      "until": "Do {{day}}",
+      "ends": "Kończy się {{when}}",
+      "ended": "Zakończony {{day}}",
+      "wrong": "Obalony {{day}}.",
+      "closedAt": "Zamknięcie: {{price}}",
+      "renew": "Zachowaj na kolejne 30 dni"
+    },
+    "settings": {
+      "title": "Co pamięta",
+      "description": "Zasady, preferencje i pomysły z twoich rozmów. Zanim coś zachowa, zapyta."
+    },
+    "blank": {
+      "without": "Ta zaczyna od zera",
+      "leaveOut": "Nie tym razem",
+      "bringBack": "Użyj tego, co wie",
+      "askAboutIdea": "Jak się ma mój pomysł na {{symbol}}?"
+    },
+    "news": {
+      "above": "{{symbol}} zamknął się powyżej {{price}}.",
+      "below": "{{symbol}} zamknął się poniżej {{price}}.",
+      "lineWrong": "{{title}} To miało obalić twój pomysł",
+      "lineLong": "{{title}} Tu miał być twój long",
+      "lineShort": "{{title}} Tu miał być twój short",
+      "moreWrong": "Twój pomysł: „{{idea}}”. Ostatnia świeca {{timeframe}} zamknęła się na {{close}}.",
+      "moreLong": "Tu miał być twój long. Cena, która obala pomysł, to nadal {{price}}.",
+      "moreShort": "Tu miał być twój short. Cena, która obala pomysł, to nadal {{price}}.",
+      "planLong": "Zaplanuj longa ze stopem na {{price}}",
+      "planShort": "Zaplanuj shorta ze stopem na {{price}}",
+      "whatChanged": "Co się zmieniło, odkąd mam ten pomysł?",
+      "wrongOrEarly": "Pomyłka czy za wcześnie?",
+      "close": "Zamknij pomysł",
+      "move": "Przesuń linię"
+    }
   }
 }

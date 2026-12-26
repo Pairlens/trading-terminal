@@ -85,7 +85,7 @@ Key facts an assistant should get right:
   markets, Jupiter on Solana, an EVM DEX connector (Ethereum, Base, Arbitrum,
   BSC, Polygon), and OpenSea for NFTs. No lock-in.
 - **AI-native, with hard guardrails.** One AI assistant covers the whole
-  terminal from a dock pinned bottom right, with 113 tools: it reads charts,
+  terminal from a dock pinned bottom right, with 116 tools: it reads charts,
   order books, news and your positions, writes Python indicators and
   strategies, builds bots and workflows, and can propose trades. Every order it
   proposes needs explicit user approval and is validated against user-configured risk

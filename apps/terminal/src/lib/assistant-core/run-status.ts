@@ -6,6 +6,7 @@
 // gets once the chat window is minimized, so it reports what the run is
 // actually doing rather than a generic spinner word.
 
+import { OPEN_TOOLS } from './tool-sets'
 import type { UIMessage } from 'ai'
 import { asToolPart } from '@/components/copilot/tool-part'
 
@@ -41,6 +42,7 @@ export function deriveRunStatus(
   for (let i = last.parts.length - 1; i >= 0; i--) {
     const tool = asToolPart(last.parts[i])
     if (!tool || !tool.state || !IN_FLIGHT_STATES.has(tool.state)) continue
+    if (tool.toolName === OPEN_TOOLS) continue
     return {
       phase: SEARCH_TOOLS.has(tool.toolName) ? 'search' : 'tool',
       toolName: tool.toolName,

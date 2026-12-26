@@ -14,6 +14,9 @@ export type ResearchSection = {
   body: string
 }
 
+/** The verdict stands on a line of its own as well, and is not a heading. */
+const VERDICT_RE = /^(bullish|bearish|neutral)[.:]?$/i
+
 /**
  * Extract a section heading from a line. The prompt asks for H3 headings,
  * but models drift — accept H2/H3/H4 and standalone bold lines
@@ -23,7 +26,7 @@ function matchHeading(line: string): string | null {
   const hx = line.match(/^#{2,4}\s+(.+?)\s*$/)
   if (hx) return hx[1]
   const bold = line.match(/^\*\*([^*]+)\*\*:?\s*$/)
-  if (bold) return bold[1]
+  if (bold && !VERDICT_RE.test(bold[1])) return bold[1]
   return null
 }
 

@@ -430,7 +430,26 @@
       "personaDescription": "Seberapa banyak asisten menjelaskan saat menjawab. Perubahan berlaku mulai pesan Anda berikutnya.",
       "sampleMentor": "Harga jauh di atas rata-rata 50 candle, dan harga yang sejauh itu sering kembali ke rata-ratanya. Jadi tunggu penurunan di sekitar 46.700, jangan beli di puncak.",
       "sampleBalanced": "Terlalu jauh di atas rata-rata 50 candle. Penurunan ke 46.700 adalah titik masuk yang lebih baik.",
-      "sampleTechnical": "Penutupan 47.407. EMA 50 di 46.750. Masuk 46.700, stop 46.200."
+      "sampleTechnical": "Penutupan 47.407. EMA 50 di 46.750. Masuk 46.700, stop 46.200.",
+      "notes": {
+        "title": "Yang perlu diketahuinya tentang Anda",
+        "description": "Asisten membaca kedua catatan ini setiap kali Anda bertanya.",
+        "trade": "Cara saya trading",
+        "tradeExample": "Perp BTC dan ETH, kebanyakan di grafik 4j. Risiko saya 1% per transaksi dan semuanya saya tutup sebelum akhir pekan.",
+        "answer": "Cara menjawab saya",
+        "answerExample": "Singkat. Level dulu, baru alasannya. Saya sudah tahu apa itu RSI.",
+        "keptDevice": "Disimpan di perangkat ini.",
+        "keptSynced": "Disimpan di perangkat ini dan di akun Pairlens Anda, karena Anda menyinkronkan asisten.",
+        "goes": "Catatan ini dikirim ke AI yang Anda hubungkan, bersama pertanyaan Anda. Catatan tidak pernah mengubah batas Anda dan tidak pernah menyetujui order.",
+        "phrases": {
+          "trade1": "Hanya spot, tanpa leverage.",
+          "trade2": "Saya menahan posisi berhari-hari, bukan hitungan menit.",
+          "trade3": "Saya tidak pernah menambah posisi yang rugi.",
+          "answer1": "Jawab singkat saja.",
+          "answer2": "Selalu sebutkan stop-nya.",
+          "answer3": "Jelaskan istilah yang dipakai."
+        }
+      }
     },
     "privacy": {
       "title": "Analitik penggunaan",
@@ -512,9 +531,9 @@
           "description": "Plugin mana yang Anda aktifkan, pengaturannya, dan sumber yang Anda taruh di urutan pertama untuk tiap tugas. Kunci API tidak pernah disertakan, begitu juga kunci penyedia AI Anda: kunci tetap di setiap perangkat, jadi perangkat baru akan memintanya lagi. Urutan selebihnya tetap di perangkat ini."
         },
         "assistant": {
-          "title": "Percakapan asisten",
-          "description": "Utas obrolan Anda dengan asisten, beserta seluruh isinya.",
-          "caveat": "Mati secara bawaan. Selama mati, percakapan tersimpan di perangkat ini dan tidak ada yang diunggah."
+          "title": "Asisten",
+          "description": "Percakapan Anda dengan asisten, seluruh isinya, dan catatan tentang cara Anda trading.",
+          "caveat": "Mati secara bawaan. Selama mati, percakapan dan catatan tersimpan di perangkat ini dan tidak ada yang diunggah."
         },
         "trades": {
           "title": "Jurnal transaksi",
@@ -702,7 +721,7 @@
       "confirmClickDescription": "Klik pertama langsung mengirim. Tidak ada jeda antara salah klik dan order sungguhan.",
       "confirmGestureNote": "Batas risiko tetap berlaku. Yang berubah caranya, bukan pengamannya.",
       "aiPermissions": "Izin trading AI",
-      "aiPermissionsDescription": "Apa yang boleh dilakukan asisten AI tanpa bertanya. Order di luar izin ini selalu memerlukan konfirmasi Anda pada kartu di chat, dan setiap order, disetujui otomatis atau tidak, tetap diberlakukan sesuai batas risiko di atas.",
+      "aiPermissionsDescription": "Apa yang boleh dilakukan asisten AI tanpa bertanya. Order di luar izin ini selalu memerlukan konfirmasi Anda pada kartu di chat, dan setiap order, disetujui otomatis atau tidak, tetap diberlakukan sesuai batas risiko di atas. Dalam percakapan di mana asisten sudah membaca web, izin ini dijeda.",
       "aiPaperAuto": "Setujui otomatis trade paper",
       "aiPaperAutoDescription": "Hanya dana simulasi. Asisten menempatkan order paper tanpa kartu konfirmasi.",
       "aiLiveAuto": "Setujui otomatis trade live",
@@ -1363,7 +1382,7 @@
       "older": "Lebih lama",
       "synced": "Tersinkron ke akun Anda",
       "syncTitle": "Sinkronkan percakapan?",
-      "syncDescription": "Simpan di perangkat ini, atau bawa ke perangkat lain lewat akun Anda.",
+      "syncDescription": "Simpan di perangkat ini bersama catatan Anda, atau bawa keduanya ke perangkat lain lewat akun Anda.",
       "syncEnable": "Sinkronkan",
       "syncDecline": "Nanti saja",
       "syncChangeLater": "Bisa diubah kapan saja di Pengaturan, bagian Sinkronisasi Cloud.",
@@ -1387,7 +1406,16 @@
       "instrument": "{{name}} di {{venue}}",
       "terminal": "terminal"
     },
-    "quickPlan": "Rencanakan long {{symbol}} dengan stop"
+    "quickPlan": "Rencanakan long {{symbol}} dengan stop",
+    "notes": {
+      "add": "Ceritakan cara Anda trading",
+      "edit": "Yang diketahuinya tentang Anda"
+    },
+    "researchSteps": {
+      "reading": "Membaca pasar dan web…",
+      "following": "Mencari yang masih kurang…",
+      "writing": "Menulis laporan…"
+    }
   },
   "copilot": {
     "placeholder": "Tanyakan lens Anda...",
@@ -1450,7 +1478,21 @@
     "buyAt": "Beli di",
     "sellAt": "Jual di",
     "marketPrice": "Harga pasar",
-    "clickToConfirm": "Klik untuk konfirmasi"
+    "clickToConfirm": "Klik untuk konfirmasi",
+    "usage": {
+      "open": "Yang dipakai jawaban ini",
+      "tokens": "{{tokens}} token",
+      "about": "sekitar {{cost}}",
+      "read": "Token dibaca",
+      "cached": "Di antaranya dari cache",
+      "written": "Token ditulis",
+      "requests": "Permintaan",
+      "listPrice": "Perkiraan berdasarkan harga yang diumumkan {{provider}}.",
+      "billed": "Jumlah ini dilaporkan oleh {{provider}}.",
+      "plan": "Ini dihitung dari paket ChatGPT Anda. OpenAI tidak memberi tahu aplikasi lain berapa sisa paketnya.",
+      "searches": "Pencarian web ditagih terpisah."
+    },
+    "askPaused": "“Jangan tanya lagi” dijeda di sini. Asisten sudah membaca web dalam percakapan ini, dan sebuah halaman bisa mencoba mengarahkannya."
   },
   "chart": {
     "quickMeasure": {
@@ -5395,7 +5437,36 @@
     "exit": "Keluar dari layar penuh"
   },
   "research": {
-    "sparklineAriaLabel": "Sparkline harga harian"
+    "sparklineAriaLabel": "Sparkline harga harian",
+    "headings": {
+      "summary": "Ringkasan",
+      "price": "Harga dan struktur",
+      "catalysts": "Yang menggerakkannya",
+      "context": "Konteks pasar",
+      "setup": "Rencana trading",
+      "wrong": "Apa yang akan membantahnya",
+      "risks": "Risiko",
+      "positioning": "Posisi pasar",
+      "token": "Token dan likuiditas",
+      "attention": "Perhatian",
+      "business": "Bisnis dan valuasi",
+      "odds": "Peluangnya",
+      "for": "Alasan yang mendukung",
+      "against": "Alasan yang menentang",
+      "settles": "Cara penentuan hasilnya",
+      "floor": "Floor dan penawaran"
+    },
+    "verdict": {
+      "bullish": "Bullish",
+      "bearish": "Bearish",
+      "neutral": "Netral"
+    },
+    "setup": {
+      "entry": "Masuk",
+      "invalidation": "Gugur jika",
+      "targets": "Target",
+      "riskReward": "Imbal hasil/risiko"
+    }
   },
   "capabilityGate": {
     "authTitle": "Hanya perlu satu kali masuk gratis",
@@ -5417,7 +5488,8 @@
     "noneInstalled": "Belum ada plugin penyedia untuk langkah ini. Tambahkan satu dari halaman Plugin.",
     "stepSearch": "Pencarian web",
     "searchHint": "Opsional. Mendasarkan riset dan jawaban pada sumber web langsung. AI tetap bekerja tanpanya.",
-    "manage": "Kelola penyedia"
+    "manage": "Kelola penyedia",
+    "searchHintOwn": "{{provider}} sudah mencari di web untuk Anda, dan setiap pencarian dihitung di akun Anda di sana. Hubungkan salah satu layanan ini untuk memakainya sebagai gantinya."
   },
   "geoRestriction": {
     "title": "{{exchange}} tidak tersedia di sini",
@@ -6617,6 +6689,74 @@
       "onDesktop": "Pairlens {{version}}, aplikasi desktop",
       "choosePhoto": "Pilih foto",
       "removePhoto": "Hapus foto Anda"
+    },
+    "install": {
+      "offerTitle": "Instal Pairlens di ponsel Anda",
+      "offerBody": "Ikon sendiri, dan seluruh layar untuk grafik.",
+      "offerFirst": "Sebaiknya sebelum menghubungkan akun: di iPhone, aplikasi menyimpan akunnya sendiri.",
+      "title": "Jadikan aplikasi.",
+      "doneTitle": "Sudah ada di ponsel Anda.",
+      "doneBody": "Mulai sekarang, buka Pairlens dari Layar Utama.",
+      "tap": "Ketuk {{button}}",
+      "steps": {
+        "menuLeft": "Ketuk menu di sebelah kiri alamat",
+        "dotsRight": "Ketuk tiga titik di sebelah kanan alamat",
+        "shareInSafari": "Ketuk Bagikan di bilah Safari",
+        "shareInAddress": "Ketuk Bagikan di samping alamat",
+        "browserMenu": "Buka menu browser Anda"
+      },
+      "hints": {
+        "shareInBar": "Bagikan sudah ada di bilah? Ketuk itu, lalu lanjut ke langkah 3.",
+        "further": "Gulir ke bawah kalau tidak terlihat.",
+        "openAsApp": "Biarkan “{{button}}” aktif.",
+        "otherBrowsers": "Di sebagian browser tulisannya “Tambahkan ke layar utama”."
+      },
+      "buttons": {
+        "share": "Bagikan",
+        "addToHome": "Tambah ke Layar Utama",
+        "openAsApp": "Buka sebagai App Web",
+        "add": "Tambah",
+        "installAndShortcut": "Instal dan buat pintasan",
+        "install": "Instal"
+      },
+      "pause": "Jeda animasi",
+      "play": "Putar animasi",
+      "androidLead": "Ponsel Anda bertanya sekali, lalu selesai.",
+      "installPairlens": "Instal Pairlens",
+      "inAppLead": "Halaman ini terbuka di dalam aplikasi lain, dan dari sana tidak bisa dipasang. Salin tautannya lalu buka di Safari atau Chrome.",
+      "copyLink": "Salin tautan",
+      "linkCopied": "Tautan disalin. Buka di browser Anda.",
+      "gains": {
+        "title": "Yang Anda dapat",
+        "screen": {
+          "title": "Seluruh layar",
+          "body": "Tanpa bilah alamat, tanpa tab. Ruangnya untuk grafik."
+        },
+        "icon": {
+          "title": "Sekali ketuk",
+          "body": "Ikon sendiri, di samping aplikasi yang Anda buka tiap hari."
+        },
+        "keeps": {
+          "title": "Tidak lupa",
+          "body": "Setelah tujuh hari tanpa kunjungan, Safari bisa menghapus yang disimpan sebuah situs, termasuk akun yang terhubung. Aplikasi menyimpannya."
+        }
+      },
+      "moves": {
+        "title": "Yang ikut serta",
+        "empty": "iPhone memisahkan aplikasi dari browser, jadi aplikasi mulai dari kosong.",
+        "signIn": {
+          "title": "Masuk sekali",
+          "body": "Daftar pantauan, gambar, dan pengaturan datang dari akun Pairlens Anda."
+        },
+        "connect": {
+          "title": "Hubungkan lagi akun Anda",
+          "body": "Kunci tetap di tempat Anda mengetiknya. Ini berlaku untuk bursa, dompet, dan AI Anda. Yang ada di browser tetap di sana."
+        },
+        "shared": {
+          "title": "Semuanya sudah ada",
+          "body": "Di Android, aplikasi dan browser berbagi yang disimpan: login, akun, daftar pantauan, dan gambar."
+        }
+      }
     }
   },
   "events": {
@@ -8218,5 +8358,127 @@
   },
   "liquidityHeatmap": {
     "legend": "Menunggu di order book"
+  },
+  "assistantMemory": {
+    "full": "Asisten sudah mengingat {{total}} hal. Lupakan satu agar ada tempat.",
+    "mark": "Yang Anda katakan tentang ini",
+    "ask": {
+      "remember": "Ingat ini?",
+      "change": "Ubah yang diingatnya?",
+      "words": "Yang perlu diingat",
+      "edit": "Ubah kata-katanya",
+      "no": "Tidak",
+      "yes": "Ingat",
+      "keepOld": "Pakai yang lama",
+      "changeIt": "Ubah",
+      "keepNumber": "Tetap {{value}}",
+      "changeNumber": "Ubah ke {{value}}"
+    },
+    "kept": {
+      "remembered": "Diingat",
+      "changed": "Diubah",
+      "until": "Disimpan sampai {{day}}"
+    },
+    "idea": {
+      "ask": "Simpan ide ini untuk {{symbol}}?",
+      "changeAsk": "Ubah ide Anda untuk {{symbol}}?",
+      "keep": "Simpan idenya",
+      "long": "Long",
+      "short": "Short",
+      "longAbove": "Long di atas {{price}}",
+      "longBelow": "Long di bawah {{price}}",
+      "shortAbove": "Short di atas {{price}}",
+      "shortBelow": "Short di bawah {{price}}",
+      "wrongBelow": "batal di bawah {{price}}",
+      "wrongAbove": "batal di atas {{price}}",
+      "both": "{{start}}, {{wrong}}",
+      "label": {
+        "longAbove": "Long di atas",
+        "longBelow": "Long di bawah",
+        "shortAbove": "Short di atas",
+        "shortBelow": "Short di bawah",
+        "wrongBelow": "Batal di bawah",
+        "wrongAbove": "Batal di atas"
+      },
+      "now": "Harga sekarang: {{price}}",
+      "candle": "Ukuran candle",
+      "until": "Sampai kapan",
+      "checked": "Diperiksa setiap candle {{timeframe}} ditutup, sampai {{day}}.",
+      "tellEither": "Beri tahu saya kalau salah satunya terjadi",
+      "tellWrong": "Beri tahu saya kalau itu terjadi",
+      "workedOut": "Anda tidak menyebut {{prices}}. Itu hitungan asisten, jadi periksa dulu."
+    },
+    "limit": {
+      "title": "Mengingatkan atau menghentikan?",
+      "why": "Ingatan hanya mengingatkan asisten. Batas menghentikan order itu sendiri.",
+      "remind": "Ingatkan saja",
+      "setLoss": "Pasang batas rugi {{value}}",
+      "setTrades": "Pasang batas {{value}} per hari",
+      "lossSet": "Batas rugi terpasang: {{value}} per hari. Begitu tercapai, order berhenti sampai besok.",
+      "tradesSet": "Batas transaksi terpasang: {{value}} per hari. Begitu tercapai, order berhenti sampai besok.",
+      "alsoLoss": "Juga jadi batas: {{value}} per hari",
+      "alsoTrades": "Juga jadi batas: {{value}} transaksi per hari"
+    },
+    "list": {
+      "switch": "Ingat hal-hal tentang saya",
+      "change": "Ubah",
+      "forget": "Lupakan",
+      "forgetAll": "Lupakan semua ({{total}})",
+      "forgotten": "Dilupakan",
+      "forgottenAll": "{{total}} hal dilupakan",
+      "ideas": "Ide yang berjalan",
+      "rules": "Aturan Anda",
+      "answers": "Jawaban yang Anda suka",
+      "saidOn": "Anda mengatakannya pada {{day}}",
+      "addedByHand": "Anda tambahkan sendiri",
+      "add": "Tambahkan sendiri",
+      "newRule": "Aturan trading saya",
+      "newAnswer": "Jawaban yang saya suka",
+      "ideaFor": "Ide untuk {{symbol}}",
+      "ruleExample": "Tidak ada perp terbuka di akhir pekan",
+      "answerExample": "Beri saya level dalam USDT, bukan persentase",
+      "noNote": "Belum ada",
+      "nothing": "Belum ada. Ceritakan cara Anda trading.",
+      "nothingMore": "Sebuah aturan, jawaban yang Anda suka, atau ide yang sedang Anda ikuti. Asisten bertanya sebelum menyimpan apa pun.",
+      "off": "Ingatan dimatikan. AI Anda tidak menerima apa pun dari sini dan berhenti menawarkan untuk mengingat.",
+      "keptDevice": "Disimpan di perangkat ini. AI Anda menerimanya bersama pertanyaan Anda.",
+      "keptSynced": "Disimpan di perangkat ini dan di akun Pairlens Anda. AI Anda menerimanya bersama pertanyaan Anda."
+    },
+    "state": {
+      "waiting": "Menunggu {{price}}.",
+      "on": "Aktif sejak {{day}}.",
+      "until": "Sampai {{day}}",
+      "ends": "Berakhir {{when}}",
+      "ended": "Berakhir pada {{day}}",
+      "wrong": "Terbukti salah pada {{day}}.",
+      "closedAt": "Ditutup di {{price}}",
+      "renew": "Simpan 30 hari lagi"
+    },
+    "settings": {
+      "title": "Yang diingatnya",
+      "description": "Aturan, preferensi, dan ide dari percakapan Anda. Asisten bertanya sebelum menyimpannya."
+    },
+    "blank": {
+      "without": "Yang ini mulai dari nol",
+      "leaveOut": "Kali ini tidak",
+      "bringBack": "Pakai yang sudah diketahui",
+      "askAboutIdea": "Bagaimana ide saya untuk {{symbol}}?"
+    },
+    "news": {
+      "above": "{{symbol}} ditutup di atas {{price}}.",
+      "below": "{{symbol}} ditutup di bawah {{price}}.",
+      "lineWrong": "{{title}} Anda pernah bilang itu membatalkan ide Anda",
+      "lineLong": "{{title}} Di situ Anda ingin masuk long",
+      "lineShort": "{{title}} Di situ Anda ingin masuk short",
+      "moreWrong": "Ide Anda adalah “{{idea}}”. Candle {{timeframe}} terakhir ditutup di {{close}}.",
+      "moreLong": "Di situ Anda ingin masuk long. Harga yang membatalkan ide Anda tetap {{price}}.",
+      "moreShort": "Di situ Anda ingin masuk short. Harga yang membatalkan ide Anda tetap {{price}}.",
+      "planLong": "Rencanakan long, dengan stop di {{price}}",
+      "planShort": "Rencanakan short, dengan stop di {{price}}",
+      "whatChanged": "Apa yang berubah sejak saya punya ide ini?",
+      "wrongOrEarly": "Saya salah, atau terlalu cepat?",
+      "close": "Tutup idenya",
+      "move": "Pindahkan garisnya"
+    }
   }
 }

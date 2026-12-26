@@ -58,6 +58,7 @@ describe('"Don’t ask again for paper trades"', () => {
       defaultMode: 'paper',
       paperConsent: true,
       liveConsent: false,
+      readOutside: false,
       accounts,
       market: 'okx',
       ...consent,
@@ -75,6 +76,17 @@ describe('"Don’t ask again for paper trades"', () => {
   test('runs on paper when there is a paper account for the venue', () => {
     expect(run([paper])).toBe('paper')
     expect(run([live, paper])).toBe('paper')
+  })
+
+  test('waits once the conversation has read the web, live or paper', () => {
+    expect(run([paper], { readOutside: true })).toBeNull()
+    expect(
+      run([live], {
+        defaultMode: 'live',
+        liveConsent: true,
+        readOutside: true,
+      }),
+    ).toBeNull()
   })
 
   test('waits with no account, and without the grant', () => {

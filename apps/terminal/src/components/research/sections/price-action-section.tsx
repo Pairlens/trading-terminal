@@ -8,6 +8,7 @@ import { ResearchHeading } from '../research-heading'
 import { ResearchMarkdown } from '../research-markdown'
 import { parseLevels, stripKeyLines } from '../parse-research-details'
 import type { ResearchSection } from '../parse-research-sections'
+import { formatTokenPrice } from '@/lib/format-price'
 import { useMarketData } from '@/lib/market-data-provider'
 
 type SourceInfo = { url: string; title: string }
@@ -27,9 +28,18 @@ const H = 132
 const PAD_Y = 10
 
 function fmtPrice(n: number): string {
-  const digits = n >= 1000 ? 0 : n >= 1 ? 2 : 6
-  return n.toLocaleString(undefined, { maximumFractionDigits: digits })
+  // A coin at a thousandth of a cent is all zeros in a fixed number of them.
+  if (n < 1) return formatTokenPrice(n)
+  return n.toLocaleString(undefined, {
+    maximumFractionDigits: n >= 1000 ? 0 : 2,
+  })
 }
+
+/**
+ * A level this far from the price was read wrong, or written wrong: a
+ * thousands point taken for a decimal one, a market cap, a year.
+ */
+const FAR = 5
 
 function Sparkline({
   candles,
@@ -177,8 +187,14 @@ export function PriceActionSection({
   })
 
   const candles = candlesQuery.data ?? []
-  const levels = parseLevels(section.body)
   const showChart = candles.length >= 2
+  const last = candles.at(-1)?.close ?? 0
+  const near = (price: number) => price > last / FAR && price < last * FAR
+  const { support, resistance } = parseLevels(section.body)
+  const levels = {
+    support: support.filter(near),
+    resistance: resistance.filter(near),
+  }
   // Levels move into the chart + chips — drop the raw key lines from prose
   const prose =
     showChart && (levels.support.length > 0 || levels.resistance.length > 0)
@@ -187,9 +203,7 @@ export function PriceActionSection({
 
   return (
     <div>
-      <ResearchHeading id={section.slug} icon={BarChart3}>
-        {section.heading}
-      </ResearchHeading>
+      <ResearchHeading section={section} icon={BarChart3} />
 
       {showChart && (
         <Sparkline

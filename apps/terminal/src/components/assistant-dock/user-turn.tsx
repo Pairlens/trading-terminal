@@ -10,11 +10,15 @@
 export function UserTurn({
   text,
   waiting = false,
+  quote,
 }: {
   text: string
   /** Not sent yet: the colour is held back until it is. */
   waiting?: boolean
+  /** The words the assistant asks to remember, underlined where they are. */
+  quote?: string
 }) {
+  const at = quote ? text.indexOf(quote) : -1
   return (
     <p
       className="assistant-said"
@@ -23,7 +27,15 @@ export function UserTurn({
       }
       data-waiting={waiting ? '' : undefined}
     >
-      {text}
+      {quote && at >= 0 ? (
+        <>
+          {text.slice(0, at)}
+          <span className="memory-quote">{quote}</span>
+          {text.slice(at + quote.length)}
+        </>
+      ) : (
+        text
+      )}
     </p>
   )
 }
