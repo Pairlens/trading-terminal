@@ -32,6 +32,7 @@ import {
   withCompareHues,
 } from '@/lib/drawing-look'
 import { useIdeaPriceLines } from '@/hooks/use-idea-price-lines'
+import { loadDrawingsForKey, saveDrawingsForKey } from '@/lib/saved-drawings'
 import { emitWrite, onHydrate, onWrite } from '@/lib/sync/sync-channel'
 import {
   chartBucketMs,
@@ -116,41 +117,6 @@ function saveIndicatorsForPair(
 }
 
 export type MarketOption = { value: string; label: string }
-
-// ── Drawing persistence (per market:pair, like TradingView per-symbol) ──
-
-const DRAWINGS_STORAGE_KEY = 'pairlens:terminal.drawings'
-
-function loadDrawingsForKey(key: string): Array<DrawingObject> {
-  try {
-    const stored = localStorage.getItem(DRAWINGS_STORAGE_KEY)
-    if (stored) {
-      const map = JSON.parse(stored) as Record<string, Array<DrawingObject>>
-      return map[key] ?? []
-    }
-  } catch {
-    // Ignore parse errors
-  }
-  return []
-}
-
-function saveDrawingsForKey(key: string, drawings: Array<DrawingObject>) {
-  try {
-    const stored = localStorage.getItem(DRAWINGS_STORAGE_KEY)
-    const map: Record<string, Array<DrawingObject>> = stored
-      ? JSON.parse(stored)
-      : {}
-    if (drawings.length > 0) {
-      map[key] = drawings
-    } else {
-      delete map[key]
-    }
-    localStorage.setItem(DRAWINGS_STORAGE_KEY, JSON.stringify(map))
-    emitWrite('terminal.drawings', map)
-  } catch {
-    // Ignore storage errors
-  }
-}
 
 // ── Per-tool drawing style defaults (global, not per pair) ──
 

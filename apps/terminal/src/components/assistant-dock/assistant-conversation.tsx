@@ -120,6 +120,10 @@ import {
 } from '@/components/assistant-memory/blank-page'
 import { ForgottenLine } from '@/components/assistant-memory/forgotten-line'
 import { MemoryCard } from '@/components/assistant-memory/memory-card'
+import {
+  ReportCard,
+  readResearchCard,
+} from '@/components/research-page/report-card'
 import { AssistantTransport } from '@/lib/assistant-core/assistant-transport'
 import { storedTraderNotes } from '@/lib/ai/trader-notes'
 import { useAssistantDeps } from '@/lib/assistant-core/assistant-provider'
@@ -895,6 +899,9 @@ function AssistantConversationInner({
       }
 
       if (tool.toolName === 'deep_research') {
+        const report = readResearchCard(tool.output)
+        if (report) return <ReportCard {...report} />
+        // Written before reports had a page of their own.
         const research = readResearchOutput(tool.output)
         if (research) return <AssistantResearchCard {...research} />
       }

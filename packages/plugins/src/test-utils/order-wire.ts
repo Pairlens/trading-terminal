@@ -165,6 +165,8 @@ export function tapVenue<TVenue extends AnyVenue>(
           throw new Error('order-wire: a classic account')
         if (pathname === '/api/v2/position/getMarginMode')
           return { data: { marginMode: margin.toUpperCase() } }
+        if (pathname === '/v1/account/accounts')
+          return { data: [{ id: 7, type: 'spot', state: 'working' }] }
         return {}
       }
       return reply({
@@ -230,10 +232,12 @@ export async function placeOnWire(
 export async function cancelOnWire(
   venue: AnyVenue,
   orderId: string,
-  options: WireOptions = {},
+  options: WireOptions & { trigger?: boolean } = {},
 ): Promise<Tapped> {
   return onWire(venue, 'live', options, (runtime, slot) =>
-    runtime.cancelOrder(orderId, wirePair(venue, options.futures), slot),
+    runtime.cancelOrder(orderId, wirePair(venue, options.futures), slot, {
+      trigger: options.trigger,
+    }),
   )
 }
 
@@ -313,6 +317,7 @@ export function wireMarket(venue: AnyVenue, futures: boolean) {
       orderTypes: [
         'LIMIT',
         'MARKET',
+        'STOP_LOSS',
         'STOP_LOSS_LIMIT',
         'TAKE_PROFIT_LIMIT',
         'STOP',

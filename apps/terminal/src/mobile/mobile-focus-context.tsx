@@ -121,6 +121,12 @@ export type MobileOverlay =
   | { kind: 'pnl' }
   /** One connected credential: rename, permissions, disconnect. */
   | { kind: 'accountDetail'; credentialId: string }
+  /**
+   * Research. Bare it is where every report is, `asking` is the question
+   * being put together, and with a `report` it is that one. Each is an entry
+   * of its own, so that the phone's back takes one step and not all of them.
+   */
+  | { kind: 'research'; report?: string; asking?: true }
   /** How to put Pairlens on this phone's Home Screen. */
   | { kind: 'install'; from: InstallGuideFrom }
 

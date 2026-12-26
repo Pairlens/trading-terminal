@@ -7,6 +7,7 @@
 // collects all definitions at initialization.
 
 import type {
+  ConditionalOrderParams,
   OrderExecutor,
   OrderSide,
   StepExecutionResult,
@@ -96,6 +97,11 @@ export type WorkflowStepTypeDefinition = {
   defaultData: () => Record<string, unknown>
   /** Execution handler called during workflow execution. Passthrough if omitted. */
   execute?: (execCtx: StepExecuteContext) => Promise<StepExecutionResult>
+  /**
+   * The order an exit rests at the exchange. Declared apart from `execute` so
+   * that the exits of one trade can go out together (`placeExits`).
+   */
+  exit?: (execCtx: StepExecuteContext) => ConditionalOrderParams
   /** True for steps that use pass/fail branching (e.g. condition steps) */
   branching?: boolean
   /**

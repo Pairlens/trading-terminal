@@ -44,7 +44,7 @@ const YOURS: number = ASSISTANTS.length
 const LOCAL = YOURS + 1
 
 const FACTS: ReadonlyArray<{ count: number; of: string; hue: Field }> = [
-  { count: 116, of: 'AI tools', hue: 'gold' },
+  { count: 117, of: 'AI tools', hue: 'gold' },
   { count: 7, of: 'asset classes', hue: 'green' },
   { count: 28, of: 'max steps per answer', hue: 'cyan' },
 ]

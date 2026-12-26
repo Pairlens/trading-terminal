@@ -70,7 +70,7 @@ export const GATE_ADAPTER_INFO: MarketAdapterInfo = {
   supportedTimeframes: ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w', '1M'],
   iconUrl: ICON_URL,
   triggerOrders: true,
-  triggerNeedsLimitPrice: true,
+  triggerNeedsLimitPrice: 'buy',
 }
 
 export const gateMarketConnectorManifest: PluginManifest =
@@ -84,7 +84,7 @@ export const gateMarketConnectorManifest: PluginManifest =
     requiresDesktop: true,
     tickerSnapshot: true,
     triggerOrders: true,
-    triggerNeedsLimitPrice: true,
+    triggerNeedsLimitPrice: 'buy',
     headerImage:
       'https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=600&q=80',
     trades: true,

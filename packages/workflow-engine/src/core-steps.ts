@@ -7,12 +7,14 @@
 
 import { resolvePrice, resolveSide, resolveSize, toBaseSize } from './executor'
 import type {
+  StepExecuteContext,
   StepMarketCompat,
   WorkflowMarketInfo,
   WorkflowStepTypeDefinition,
 } from './step-registry'
 import type {
   ConditionStepData,
+  ConditionalOrderParams,
   LimitOrderStepData,
   MarketOrderStepData,
   OrderResult,
@@ -387,6 +389,66 @@ function exitPrice(entry: number, percent: number, side: OrderSide): number {
   return entry * (1 + ((side === 'buy' ? 1 : -1) * percent) / 100)
 }
 
+/** Both exits are the same order, on either side of the entry. */
+function exitOrder(
+  {
+    step,
+    ctx,
+    effectiveSize,
+    tgtCcy,
+    entryPrice,
+    currentPrice,
+    openedSide = ctx.side,
+  }: StepExecuteContext,
+  triggerType: 'tp' | 'sl',
+): ConditionalOrderParams {
+  const data = step.data as unknown as TakeProfitStepData | StopLossStepData
+  const referencePrice = entryPrice || currentPrice
+  const percent = triggerType === 'tp' ? data.triggerValue : -data.triggerValue
+  const triggerPrice =
+    data.triggerMode === 'percent'
+      ? exitPrice(referencePrice, percent, openedSide)
+      : data.triggerValue
+  return {
+    market: ctx.market,
+    pair: ctx.pair,
+    side: openedSide === 'buy' ? 'sell' : 'buy',
+    size: toBaseSize(
+      resolveSize('percent', data.sizePercent, effectiveSize),
+      tgtCcy,
+      referencePrice,
+    ),
+    triggerPrice: String(triggerPrice),
+    triggerType,
+    orderType: data.orderType,
+    reduceOnly: true,
+    limitPrice:
+      data.orderType === 'limit' && data.limitPrice
+        ? String(data.limitPrice)
+        : undefined,
+  }
+}
+
+const takeProfitOrder = (execCtx: StepExecuteContext) =>
+  exitOrder(execCtx, 'tp')
+const stopLossOrder = (execCtx: StepExecuteContext) => exitOrder(execCtx, 'sl')
+
+async function placeExit(
+  execCtx: StepExecuteContext,
+  stepLabel: string,
+  order: (execCtx: StepExecuteContext) => ConditionalOrderParams,
+): Promise<StepExecutionResult> {
+  const result = await execCtx.executor.placeConditionalOrder(order(execCtx))
+  return {
+    stepId: execCtx.step.id,
+    stepType: execCtx.step.type,
+    stepLabel,
+    status: result.success ? 'executed' : 'failed',
+    orderId: result.orderId,
+    error: result.error,
+  }
+}
+
 // ── Take Profit ──────────────────────────────────────────────────────
 
 const takeProfitStep: WorkflowStepTypeDefinition = {
@@ -464,54 +526,8 @@ const takeProfitStep: WorkflowStepTypeDefinition = {
     orderType: 'market',
     limitPrice: 0,
   }),
-  execute: async ({
-    step,
-    ctx,
-    executor,
-    effectiveSize,
-    tgtCcy,
-    entryPrice,
-    currentPrice,
-    openedSide = ctx.side,
-  }) => {
-    const data = step.data as unknown as TakeProfitStepData
-    const exitSide: OrderSide = openedSide === 'buy' ? 'sell' : 'buy'
-
-    const referencePrice = entryPrice || currentPrice
-    const size = toBaseSize(
-      resolveSize('percent', data.sizePercent, effectiveSize),
-      tgtCcy,
-      referencePrice,
-    )
-    const triggerPrice =
-      data.triggerMode === 'percent'
-        ? exitPrice(referencePrice, data.triggerValue, openedSide)
-        : data.triggerValue
-
-    const result = await executor.placeConditionalOrder({
-      market: ctx.market,
-      pair: ctx.pair,
-      side: exitSide,
-      size,
-      triggerPrice: String(triggerPrice),
-      triggerType: 'tp',
-      orderType: data.orderType,
-      reduceOnly: true,
-      limitPrice:
-        data.orderType === 'limit' && data.limitPrice
-          ? String(data.limitPrice)
-          : undefined,
-    })
-
-    return {
-      stepId: step.id,
-      stepType: step.type,
-      stepLabel: 'Take Profit',
-      status: result.success ? 'executed' : 'failed',
-      orderId: result.orderId,
-      error: result.error,
-    }
-  },
+  exit: takeProfitOrder,
+  execute: (execCtx) => placeExit(execCtx, 'Take Profit', takeProfitOrder),
 }
 
 // ── Stop Loss ────────────────────────────────────────────────────────
@@ -591,54 +607,8 @@ const stopLossStep: WorkflowStepTypeDefinition = {
     orderType: 'market',
     limitPrice: 0,
   }),
-  execute: async ({
-    step,
-    ctx,
-    executor,
-    effectiveSize,
-    tgtCcy,
-    entryPrice,
-    currentPrice,
-    openedSide = ctx.side,
-  }) => {
-    const data = step.data as unknown as StopLossStepData
-    const exitSide: OrderSide = openedSide === 'buy' ? 'sell' : 'buy'
-
-    const referencePrice = entryPrice || currentPrice
-    const size = toBaseSize(
-      resolveSize('percent', data.sizePercent, effectiveSize),
-      tgtCcy,
-      referencePrice,
-    )
-    const triggerPrice =
-      data.triggerMode === 'percent'
-        ? exitPrice(referencePrice, -data.triggerValue, openedSide)
-        : data.triggerValue
-
-    const result = await executor.placeConditionalOrder({
-      market: ctx.market,
-      pair: ctx.pair,
-      side: exitSide,
-      size,
-      triggerPrice: String(triggerPrice),
-      triggerType: 'sl',
-      orderType: data.orderType,
-      reduceOnly: true,
-      limitPrice:
-        data.orderType === 'limit' && data.limitPrice
-          ? String(data.limitPrice)
-          : undefined,
-    })
-
-    return {
-      stepId: step.id,
-      stepType: step.type,
-      stepLabel: 'Stop Loss',
-      status: result.success ? 'executed' : 'failed',
-      orderId: result.orderId,
-      error: result.error,
-    }
-  },
+  exit: stopLossOrder,
+  execute: (execCtx) => placeExit(execCtx, 'Stop Loss', stopLossOrder),
 }
 
 // ── Condition ────────────────────────────────────────────────────────

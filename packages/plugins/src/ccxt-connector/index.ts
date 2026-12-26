@@ -317,7 +317,7 @@ export function createCcxtConnectorPlugin(
     orders: {
       venue: venue.displayName,
       units: spotUnits,
-      options: ['trigger'],
+      options: venue.placeBracket ? ['trigger', 'bracket'] : ['trigger'],
     },
     placeOrder: (order, slot) => runtime.trading.placeOrder(order, slot),
   }

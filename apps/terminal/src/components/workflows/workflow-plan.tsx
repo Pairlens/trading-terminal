@@ -286,35 +286,28 @@ function Refusal() {
   const { steps } = useFlowState()
   const { availableMarkets } = useMarketData()
   const venue = availableMarkets.find((one) => one.marketId === order?.market)
-  const refusal = useMemo(
-    () => (venue ? venueRefusal({ steps }, venue) : null),
+  const refused = useMemo(
+    () => (venue ? venueRefusal({ steps }, venue) : []),
     [steps, venue],
   )
-  if (!venue || !refusal) return null
-  const name = venue.displayName
+  if (!venue || refused.length === 0) return null
   return (
     <div
       role="status"
       className="mt-2 px-[18px] text-[13px] leading-[1.4] text-pretty text-caution"
     >
-      {refusal.kind === 'limit-price' ? (
-        t('terminal.trade.workflowNeedsLimit', { venue: name })
-      ) : (
-        <>
-          <b className="font-semibold">
-            {t('terminal.trade.notSupportedOn', { venue: name })}
-          </b>
-          <ul className="mt-0.5 grid gap-0.5">
-            {refusal.steps.map(({ type, label, reason }) => (
-              <li key={type}>
-                {stepTypeLabelById(t, 'workflows', type, label)}
-                {': '}
-                {stepCompatReason(t, 'workflows', type, reason)}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <b className="font-semibold">
+        {t('terminal.trade.notSupportedOn', { venue: venue.displayName })}
+      </b>
+      <ul className="mt-0.5 grid gap-0.5">
+        {refused.map(({ type, label, reason }) => (
+          <li key={type}>
+            {stepTypeLabelById(t, 'workflows', type, label)}
+            {': '}
+            {stepCompatReason(t, 'workflows', type, reason)}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

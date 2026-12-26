@@ -360,10 +360,10 @@ const NO_MONEY_SELL = refuses(
   'does not accept quote-denominated market sells',
   SELLS_FOR,
 )
-const STOP_NEEDS_LIMIT = {
-  ...refuses('only accepts trigger orders with a limit price', STOP),
-  ...refuses('limit price', ...PLANS),
-}
+const STOP_NEEDS_LIMIT = refuses(
+  'only accepts trigger orders with a limit price',
+  STOP,
+)
 const NO_STOP = {
   ...refuses('does not support trigger (TP/SL) orders', STOP),
   ...refuses('no exchange-native trigger orders', ...PLANS),
@@ -376,20 +376,29 @@ const NO_BOTS = refuses('takes the size of this order in contracts', PERP_BOT)
  * that is not here has to arrive.
  */
 const REFUSED: Record<string, Record<string, string>> = {
-  binance: STOP_NEEDS_LIMIT,
   bitfinex: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
   bitget: NO_MONEY_SELL,
   coinbase: { ...NO_MONEY_SELL, ...STOP_NEEDS_LIMIT },
   cryptocom: { ...NO_MONEY_BUY, ...NO_MONEY_SELL },
-  gate: { ...NO_MONEY_SELL, ...STOP_NEEDS_LIMIT },
-  htx: { ...NO_MONEY_SELL, ...STOP_NEEDS_LIMIT },
+  gate: NO_MONEY_SELL,
+  htx: NO_MONEY_SELL,
   mexc: NO_STOP,
   upbit: { ...NO_MONEY_SELL, ...NO_STOP },
   ...Object.fromEntries(PERPS.map(({ market }) => [market, NO_BOTS])),
 }
 
+/** Where one exit cancels the other, both go out as one order. */
+const EXITS_AS_ONE = Object.fromEntries(
+  PLANS.map((what) => [
+    what,
+    [buy, { ...sell, waitsFor: 58200, target: 63000 }],
+  ]),
+)
+
 /** What arrives in another form, and does the same. */
 const INSTEAD: Record<string, Record<string, Array<Said>>> = {
+  binance: EXITS_AS_ONE,
+  coinbase: EXITS_AS_ONE,
   // Bitfinex has no order that waits for a gain. A limit at the target is one.
   bitfinex: {
     [PLANS[1]]: [

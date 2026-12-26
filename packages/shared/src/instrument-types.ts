@@ -1670,8 +1670,10 @@ export type LaunchpadStage =
  * token, and the two that the coin preview asks for. `chart` is the price of
  * one coin since its launch, `audits` who holds each of a list of coins. A
  * provider that has neither throws, and the preview says what it is missing.
+ * `search` takes a word and answers with every token that has it in its name.
  */
-export type LaunchpadAction = LaunchpadStage | 'token' | 'chart' | 'audits'
+export type LaunchpadAction =
+  LaunchpadStage | 'token' | 'chart' | 'audits' | 'search'
 
 /** Buys against sells over one window. */
 export type LaunchpadFlow = {

@@ -28,7 +28,8 @@ import type {
 } from '@/lib/assistant-memory/memory'
 import { UNDO_MS } from '@/lib/assistant-core/conversation-trash'
 import { numberChanged } from '@/lib/assistant-memory/idea-draft'
-import { dayText, ideaSentence } from '@/lib/assistant-memory/idea-words'
+import { dayText } from '@/lib/format-time'
+import { ideaSentence } from '@/lib/assistant-memory/idea-words'
 import {
   IDEA_LIFE_MS,
   MEMORY_COUNT_LIMIT,

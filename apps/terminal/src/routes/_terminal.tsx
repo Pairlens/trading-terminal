@@ -28,6 +28,7 @@ import { AssistantProvider } from '@/lib/assistant-core/assistant-provider'
 import { AssistantDock } from '@/components/assistant-dock/assistant-dock'
 import { AiSpotlight } from '@/components/assistant-dock/ai-spotlight'
 import { IdeaWatcher } from '@/components/assistant-memory/idea-watcher'
+import { ResearchHost } from '@/components/research-page/research-host'
 import { SHELL_SPOTLIGHT_ID } from '@/stores/ai-spotlight-store'
 import {
   ASSISTANT_BAR,
@@ -173,15 +174,17 @@ function TerminalLayout() {
           ? 'workflows'
           : location.pathname.startsWith('/indicators')
             ? 'indicators'
-            : location.pathname.startsWith('/bots')
-              ? 'bots'
-              : isChartPath(location.pathname)
-                ? 'charts'
-                : location.pathname.startsWith('/workspace-store')
-                  ? 'workspace-store'
-                  : location.pathname.startsWith('/workspace/')
-                    ? 'workspaces'
-                    : 'pairs'
+            : location.pathname.startsWith('/research')
+              ? 'research'
+              : location.pathname.startsWith('/bots')
+                ? 'bots'
+                : isChartPath(location.pathname)
+                  ? 'charts'
+                  : location.pathname.startsWith('/workspace-store')
+                    ? 'workspace-store'
+                    : location.pathname.startsWith('/workspace/')
+                      ? 'workspaces'
+                      : 'pairs'
 
   // Auto-open workspace tree when on a workspace route
   useEffect(() => {
@@ -243,6 +246,10 @@ function TerminalLayout() {
         action: () => void navigate({ to: '/bots' }),
       },
       {
+        commandId: 'navigation.research',
+        action: () => void navigate({ to: '/research' }),
+      },
+      {
         commandId: 'general.settings',
         action: () => useSettingsDialogStore.getState().open(),
       },
@@ -274,6 +281,7 @@ function TerminalLayout() {
     notifications: t('nav.notifications'),
     indicators: t('nav.indicators'),
     bots: t('nav.bots'),
+    research: t('nav.research'),
     accounts: t('nav.accounts'),
     plugins: t('nav.plugins'),
     workspaces: t('layout.workspaces'),
@@ -336,6 +344,7 @@ function TerminalLayout() {
                     reads that union from up here. It is also what lets one
                     conversation survive every navigation. */}
                 <AssistantProvider>
+                  <ResearchHost />
                   {/* The phone gets its own shell, branched here so that every
                     global provider above stays mounted across a resize in
                     both directions — plugins, sockets, watchlists and theme
@@ -370,7 +379,10 @@ function TerminalLayout() {
                       )}
                     >
                       <TauriDragRegion sectionLabel={sectionLabel} />
-                      <SectionTour key={activeItem} sectionId={activeItem} />
+                      {/* Research says how it works on the page itself. */}
+                      {activeItem !== 'research' && (
+                        <SectionTour key={activeItem} sectionId={activeItem} />
+                      )}
                       <TerminalRail
                         active={activeItem}
                         workspaceTreeOpen={workspaceTreeOpen}

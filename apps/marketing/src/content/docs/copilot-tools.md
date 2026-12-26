@@ -1,6 +1,6 @@
 ---
 title: Assistant tool reference
-description: All 116 tools the Pairlens assistant can call, by category, plus the workspace and board actions the screen publishes on top, with what each one reads or does and which need your confirmation.
+description: All 117 tools the Pairlens assistant can call, by category, plus the workspace and board actions the screen publishes on top, with what each one reads or does and which need your confirmation.
 group: builders
 parent: agent-interfaces
 order: 1
@@ -75,23 +75,24 @@ pure deterministic math. The model reads its output; it does not invent it.
 
 ## Context and research
 
-| Tool                 | What it does                                                    |
-| -------------------- | --------------------------------------------------------------- |
-| `get_top_coins`      | Top coins by market cap with 1h, 24h, and 7d change             |
-| `get_news`           | Recent news with sentiment, filterable by ticker                |
-| `get_fear_greed`     | The Fear & Greed index, current and recent                      |
-| `get_asset_overview` | Fundamentals for an asset: description, supply, category, links |
-| `get_trade_journal`  | Your own logged trades and the reasoning attached to them       |
-| `web_search`         | Live web search, through your AI or a search provider           |
-| `deep_research`      | A full sourced report on one instrument, rendered as a card     |
+| Tool                 | What it does                                                                |
+| -------------------- | --------------------------------------------------------------------------- |
+| `get_top_coins`      | Top coins by market cap with 1h, 24h, and 7d change                         |
+| `get_news`           | Recent news with sentiment, filterable by ticker                            |
+| `get_fear_greed`     | The Fear & Greed index, current and recent                                  |
+| `get_asset_overview` | Fundamentals for an asset: description, supply, category, links             |
+| `get_trade_journal`  | Your own logged trades and the reasoning attached to them                   |
+| `web_search`         | Live web search, through your AI or a search provider                       |
+| `deep_research`      | Hands a question to the Research page, or shows the report you already have |
+| `read_research`      | Lists your reports, or reads one of them                                    |
 
-`deep_research` takes a `market`, a `pair`, an `assetClass`, the user's `question`
-and the `language` to write in, all optional. It reads what the terminal has on that
-kind of instrument, searches the web, follows up with up to five more searches, and
-writes a structured report with citations. It lands in the chat as a card you can
-open: verdict, sparkline with levels, trade setup, sources. It takes one to three
-minutes and costs accordingly. See
-[research reports](/docs/research-reports).
+`deep_research` takes what it is about (one instrument, a group of up to 20, or a
+topic), which `question` to answer, and the user's own `words` when they said more. The
+model may call it only when you ask for research, a report or a deep look. It comes back
+at once: with the report you have when that one still holds, or with one that has just
+been started, on the AI and the effort of the conversation. The work goes on in the
+[Research page](/docs/research-reports) whatever happens to the chat, and a card shows
+how far it is.
 
 `web_search` runs on the AI you connected when that AI can search, and on Tavily
 or Exa when you connected one. [AI providers](/docs/ai-providers#web-search)
@@ -399,7 +400,8 @@ Paper or live on the card decides which of your accounts gets the order. With no
 account of that kind on the exchange, the order is refused and nothing is sent.
 
 An order you allowed to run without asking still waits for your tap once the
-conversation has read the web (`web_search`, `deep_research` or `get_news`).
+conversation has read the web (`web_search`, `get_news`, or a report through
+`deep_research` or `read_research`).
 [Why](/docs/ai-copilot#order-proposals-and-the-boundary).
 
 The model is told to call `get_risk_limits` and `get_portfolio` before sizing
@@ -412,7 +414,7 @@ be gated behind the terminal lock.
 
 ## Surface actions
 
-The 116 above are the fixed set. Anything mounted can publish tools of its own,
+The 117 above are the fixed set. Anything mounted can publish tools of its own,
 and they exist for exactly as long as it is on screen.
 
 The workspace board is the built-in example. It publishes these, and withdraws

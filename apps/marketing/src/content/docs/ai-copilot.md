@@ -165,7 +165,7 @@ model, and who runs it, is your choice. See [AI providers](/docs/ai-providers).
 
 ## What it can do
 
-116 tools, and one turn can chain up to 28 of them: enough to read your chart,
+117 tools, and one turn can chain up to 28 of them: enough to read your chart,
 pull two more timeframes, write a strategy, backtest it and deploy it without
 coming back to you in between.
 
@@ -192,8 +192,9 @@ bot.
 of it, from scratch, from a template, or from the board you are looking at. See
 [workspaces](/docs/workspaces).
 
-**Research.** Web search, news, top coins, market sentiment, and a full sourced
-[research report](/docs/research-reports).
+**Research.** Web search, news, top coins and market sentiment. Ask for research, a
+report or a deep look and it hands the question to the
+[Research page](/docs/research-reports), or answers from a report you already have.
 
 **Navigation.** Take you to any page, pair or workspace, and then act there.
 
@@ -213,8 +214,8 @@ place to start.
 perps on the 4h chart, 1% per trade, flat before the weekend" is enough for it to
 open the right chart, size a plan your way, and tell you when an idea breaks a
 rule of yours. It tells you in one sentence and then does what you asked: the
-rule is yours to break. Research reports read this note too, for the timeframe
-and the trade setup, never for the verdict.
+rule is yours to break. Research reads this note too, to pick what to look at, never
+for the answer.
 
 **How to answer me.** Length, order, tone, what to leave out. "Short. Levels
 first, then the reason."
@@ -398,7 +399,8 @@ There is no path from the assistant to them.
 
 The [mobile terminal](/docs/mobile-terminal) has no room for a floating window,
 so the assistant is one of the five tabs instead. Same conversation, same tools,
-same confirmation cards.
+same confirmation cards, and [Research](/docs/mobile-terminal#research) behind the
+telescope at the top.
 
 ## Choosing a model
 
@@ -422,7 +424,7 @@ Claude or Grok plan can and cannot do.
 
 ## Related
 
-- [Assistant tool reference](/docs/copilot-tools) for all 116 tools
-- [Research reports](/docs/research-reports) for the long-form sourced write-up
+- [Assistant tool reference](/docs/copilot-tools) for all 117 tools
+- [Research](/docs/research-reports) for reports with sources that say how long they hold
 - [AI providers](/docs/ai-providers) for keys, plans and local models
 - [Risk guardrails](/docs/risk-guardrails) for the limits the AI cannot move

@@ -353,12 +353,19 @@ describe('buildCcxtOrderCall', () => {
     })
   })
 
-  it('refuses a MARKET trigger where the venue declares no stop-market', () => {
-    const call = buildCcxtOrderCall(
-      { ...BASE_ORDER, trigger: { triggerPrice: '61000', triggerType: 'sl' } },
-      { createTriggerOrder: true, createStopMarketOrder: false },
-      VENUE,
-    )
+  it('refuses a MARKET trigger only where the venue config says so', () => {
+    // Not where ccxt does: `createStopMarketOrder` is false on Binance and
+    // Gate, and both take a stop loss at market.
+    const has = { createTriggerOrder: true, createStopMarketOrder: false }
+    const order: OrderParams = {
+      ...BASE_ORDER,
+      trigger: { triggerPrice: '61000', triggerType: 'sl' },
+    }
+    expect(buildCcxtOrderCall(order, has, VENUE).kind).toBe('order')
+    const call = buildCcxtOrderCall(order, has, {
+      ...VENUE,
+      triggerNeedsLimitPrice: true,
+    })
     expect(call.kind).toBe('reject')
     expect(call.kind === 'reject' && call.error).toContain('limit price')
   })
@@ -983,8 +990,14 @@ describe('binance through the spec hooks', () => {
     }
   })
 
-  it('refuses a market trigger without reaching the wire', async () => {
-    const stub = stubFetch({ routes: [['/order', BINANCE_ORDER_ACK]] })
+  it('goes by the stop of a pair, not by its target', async () => {
+    const orderReports = [
+      { orderId: 11, type: 'LIMIT_MAKER', side: 'SELL' },
+      { orderId: 12, type: 'STOP_LOSS', side: 'SELL' },
+    ]
+    const stub = stubFetch({
+      routes: [['/orderList/oco', { orderListId: 1, orderReports }]],
+    })
     try {
       const plugin = await track(
         await build(
@@ -998,11 +1011,9 @@ describe('binance through the spec hooks', () => {
         side: 'sell',
         type: 'market',
         size: '0.001',
-        trigger: { triggerPrice: '61000', triggerType: 'sl' },
+        bracket: { stopPrice: '57000', targetPrice: '63000' },
       })
-      expect(result.success).toBe(false)
-      expect(result.error).toContain('limit price')
-      expect(stub.captured.some((c) => c.url.includes('/order'))).toBe(false)
+      expect(result).toEqual({ success: true, orderId: '12' })
     } finally {
       stub.restore()
     }

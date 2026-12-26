@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // ── Tools that only a terminal-wide assistant can have ───────────────
 //
-// Navigation, a read of the current screen, and the research report
-// that used to be a pane of its own. None of these made sense for a
-// chat pinned inside one pane; all of them are obvious once the
-// assistant lives above the whole terminal.
+// Navigation and a read of the current screen. Neither made sense for a
+// chat pinned inside one pane; both are obvious once the assistant lives
+// above the whole terminal.
 
 import { tool } from 'ai'
 import { z } from 'zod'
@@ -24,9 +23,6 @@ import {
   TERMINAL_PAGE_IDS,
   pageLink,
 } from '@/lib/routing/pages'
-import { runResearch } from '@/lib/research/run-research'
-import { findSubject } from '@/lib/research/subject'
-import { storedTraderNotes } from '@/lib/ai/trader-notes'
 import { track } from '@/lib/analytics-events'
 import {
   SHELL_SPOTLIGHT_ID,
@@ -34,7 +30,6 @@ import {
   requestPendingSpotlight,
   useAiSpotlightStore,
 } from '@/stores/ai-spotlight-store'
-import { useResearchProgress } from '@/stores/research-progress-store'
 
 // ── Navigation ───────────────────────────────────────────────────────
 
@@ -228,97 +223,6 @@ export function buildNavigationTools(deps: AssistantDeps) {
             name: entry.label,
             what: entry.description,
           })),
-        }
-      },
-    }),
-  }
-}
-
-// ── Research ─────────────────────────────────────────────────────────
-
-export function buildResearchTools(deps: AssistantDeps) {
-  return {
-    deep_research: tool({
-      description:
-        'Write a full research report on one instrument of any kind: a crypto pair, a perpetual, a token or memecoin, a US stock, a prediction event or an NFT collection. It reads the market here (chart, book, funding, pool, company figures, event outcomes, whatever that kind has), searches the web, follows up on what is missing, and writes it up with its sources. It takes one to three minutes and many more tokens than an answer. Use it for "research X" or "give me a full write-up"; for a quick read use get_market_snapshot instead.',
-      inputSchema: z.object({
-        market: z
-          .string()
-          .optional()
-          .describe(
-            'Venue id, e.g. okx, alpaca, jupiter, polymarket. For an NFT collection, its chain. Defaults to the one on screen.',
-          ),
-        pair: z
-          .string()
-          .optional()
-          .describe(
-            'The instrument, spelled the way open_instrument takes it: BTC-USDT, BTC-USDT-USDT, AAPL, a token address with its quote, an event id. Defaults to the one on screen.',
-          ),
-        assetClass: z
-          .enum(INSTRUMENT_CLASSES as unknown as [string, ...Array<string>])
-          .optional()
-          .describe('What kind of instrument it is, when you know.'),
-        question: z
-          .string()
-          .max(400)
-          .optional()
-          .describe(
-            'What the user wants to know above all, in their own words. Leave it out when they asked for a report in general.',
-          ),
-        language: z
-          .string()
-          .max(40)
-          .optional()
-          .describe(
-            'The language the user writes in, by its English name, e.g. Spanish.',
-          ),
-      }),
-      execute: async (args, { abortSignal, toolCallId }) => {
-        const subject = findSubject(deps, args)
-        if (!subject)
-          return {
-            error:
-              'No instrument named and none on screen. Ask which one, or find it with search_instruments.',
-          }
-        const steps = useResearchProgress.getState()
-        const started = Date.now()
-        const finished = (outcome: 'success' | 'error', found: number) =>
-          track('research_run_completed', {
-            outcome,
-            asset_class: subject.cls,
-            sources: found,
-            asked: Boolean(args.question),
-            duration_ms: Date.now() - started,
-          })
-        try {
-          const { name, report, sources } = await runResearch({
-            deps,
-            subject,
-            question: args.question,
-            language: args.language,
-            howITrade: deps.fromNothing ? '' : storedTraderNotes().trade,
-            onStep: (step) => steps.reach(toolCallId, step),
-            onUsage: deps.onUsage,
-            abortSignal,
-          })
-          finished('success', sources.length)
-          return {
-            market: subject.market,
-            // What has a chart, for the one in the report.
-            pair: subject.leg ?? subject.id,
-            assetClass: subject.cls,
-            name,
-            report,
-            sources,
-            note: 'The user sees the report itself as a card above your answer, so do not repeat it. Give them the verdict, the reason, and what would prove it wrong, in a few sentences, and cite the sources you use.',
-          }
-        } catch (error) {
-          if (!abortSignal?.aborted) finished('error', 0)
-          return {
-            error: error instanceof Error ? error.message : String(error),
-          }
-        } finally {
-          steps.done(toolCallId)
         }
       },
     }),

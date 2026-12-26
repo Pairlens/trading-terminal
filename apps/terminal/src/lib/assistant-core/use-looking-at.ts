@@ -29,6 +29,7 @@ import { useDisplayTokenByAddress } from '@/stores/token-directory-store'
 const PAGE_NAMES: Record<Exclude<TerminalPageId, 'discovery'>, string> = {
   accounts: 'nav.accounts',
   bots: 'nav.bots',
+  research: 'nav.research',
   indicators: 'nav.indicators',
   workflows: 'nav.workflows',
   notifications: 'nav.notifications',

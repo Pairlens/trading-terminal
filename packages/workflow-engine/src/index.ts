@@ -44,10 +44,7 @@ export {
 export { getCoreStepTypes } from './core-steps'
 
 export type { MarketCompatIssue } from './market-compat'
-export {
-  checkWorkflowMarketCompat,
-  findExitsWithoutLimitPrice,
-} from './market-compat'
+export { checkWorkflowMarketCompat } from './market-compat'
 
 export type { ValidationError, ValidationResult } from './validator'
 export {

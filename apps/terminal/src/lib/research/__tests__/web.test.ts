@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { describe, expect, test } from 'bun:test'
-import { INSTRUMENT_CLASSES } from '@pairlens/shared/market-ref'
 
-import { Library, firstSearch, parseWebSearchResponse } from '../web'
+import { Library, parseWebSearchResponse } from '../web'
 
 const page = (url: string, excerpt = 'text') => ({
   url,
@@ -71,33 +70,11 @@ describe('the library', () => {
     library.open(page('https://z.com'))
     expect(library.has('https://z.com')).toBe(false)
   })
-})
 
-describe('firstSearch', () => {
-  const now = new Date('2026-12-26T00:00:00Z')
-
-  test('four searches for every kind, as many as a provider runs', () => {
-    for (const cls of INSTRUMENT_CLASSES) {
-      const subject = { cls, market: 'okx', id: 'BTC-USDT' }
-      expect(
-        firstSearch(subject, 'Bitcoin', '', now).search_queries,
-      ).toHaveLength(4)
-      expect(
-        firstSearch(subject, 'Bitcoin', 'Why did it drop?', now).search_queries,
-      ).toHaveLength(4)
-    }
-  })
-
-  test('the question goes first', () => {
-    const { objective, search_queries } = firstSearch(
-      { cls: 'stocks', market: 'alpaca', id: 'NVDA' },
-      'NVDA',
-      'Is the China ban priced in?',
-      now,
-    )
-    expect(search_queries![0]).toBe('Is the China ban priced in?')
-    expect(objective).toContain('Is the China ban priced in?')
-    expect(search_queries!.join(' ')).toContain('December 2026')
-    expect(search_queries!.join(' ')).not.toContain('crypto')
+  test('takes in nothing from where it may not read', () => {
+    const library = new Library((url) => url.startsWith('https://a.com'))
+    const pages = [page('https://a.com/1'), page('https://b.com/1')]
+    expect(library.add(pages)).toEqual([pages[0]])
+    expect(library.has('https://b.com/1')).toBe(false)
   })
 })

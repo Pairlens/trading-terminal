@@ -5,7 +5,7 @@ group: traders
 parent: ai-copilot
 order: 3
 eyebrow: For traders
-updated: 19 DEC 2026
+updated: 26 DEC 2026
 readTime: 5 min read
 ---
 
@@ -88,8 +88,8 @@ You do not need to pay for any of this to use the assistant.
 - **A local model.** Ollama or LM Studio on your own hardware. Nothing leaves
   the machine.
 
-Free tiers are rate limited. They are fine for questions and thin for long
-research runs.
+Free tiers are rate limited. They are fine for questions and thin for
+[research](/docs/research-reports), which can stop partway. It keeps what it read.
 
 ## Why Pairlens does not just include an AI
 

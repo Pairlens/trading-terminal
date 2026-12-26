@@ -39,7 +39,10 @@
 import { chainIdForMarket } from '../dexscreener-data-provider/chains'
 import { fetchHolders, fetchPreviewChart } from './coin-preview'
 import { fetchLegendary } from './coingecko-client'
-import { fetchDexscreenerToken } from './dexscreener-token'
+import {
+  fetchDexscreenerToken,
+  searchDexscreenerTokens,
+} from './dexscreener-token'
 import { fetchGems } from './gems-client'
 import {
   GRADUATED_MAX_AGE_MS,
@@ -474,6 +477,9 @@ export function createMemecoinDataProviderPlugin(
         const addresses = Array.isArray(p['addresses']) ? p['addresses'] : []
         return fetchHolders(addresses.map(String))
       }
+      // By name, on every chain. For research, which asks what exists.
+      case 'search':
+        return searchDexscreenerTokens(String(p['query'] ?? '').trim())
       case 'legendary': {
         const tokens = (await fetchLegendary())
           .filter((t) => (t.marketCapUsd ?? 0) >= LEGENDARY_MCAP_FLOOR_USD)

@@ -20,11 +20,8 @@ import type {
   TextMemory,
 } from '@/lib/assistant-memory/memory'
 import { bringBack, forgetForNow } from '@/lib/assistant-memory/forgotten'
-import {
-  dayText,
-  daysAway,
-  ideaSentence,
-} from '@/lib/assistant-memory/idea-words'
+import { daysAway, ideaSentence } from '@/lib/assistant-memory/idea-words'
+import { dayText } from '@/lib/format-time'
 import {
   MEMORY_TEXT_LIMIT,
   isInPlay,

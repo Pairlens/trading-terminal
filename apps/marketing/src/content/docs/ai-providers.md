@@ -164,7 +164,7 @@ your conversation, not your account, and it has no tools.
 Searches are billed by the vendor. In December 2026 OpenAI and Anthropic ask $10
 per 1,000 searches and xAI $5, plus the tokens of what is read. That is one or two
 cents each time the assistant looks something up, and up to ten for a research
-report. OpenRouter passes on the price of whoever runs the search. On a ChatGPT plan it counts towards the
+report at medium effort. OpenRouter passes on the price of whoever runs the search. On a ChatGPT plan it counts towards the
 plan's usage.
 
 Groq, Google Gemini, DeepSeek and local models have no search here. For those,
@@ -217,8 +217,8 @@ the provider:
 | A model on your computer | Tokens                                                   |
 
 A model too new for our price list shows tokens as well, until we add it. Web
-searches are billed on top, and so is the name each new conversation gets, which is
-a request of its own.
+searches are billed on top, and so are the name each new conversation gets and a
+[research](/docs/research-reports) report, which are work of their own.
 
 The terminal also sends as little as it can. An answer can take up to 28 steps, and
 every step sends the conversation again. Two things keep that small:

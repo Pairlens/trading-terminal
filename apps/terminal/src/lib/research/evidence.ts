@@ -16,6 +16,9 @@ import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { LaunchpadToken } from '@pairlens/shared/instrument-types'
 import type { WebSearchResult } from '@pairlens/shared/plugin-types'
 import type { Tool, ToolSet } from 'ai'
+import type { Timeframe } from '@pairlens/shared/types'
+import type { AskInstrument } from './ask'
+import type { FoundToken } from './report'
 import type { ResearchSubject } from './subject'
 import type { AssistantDeps } from '@/lib/assistant-core/tool-deps'
 import type { CopilotCandle } from '@/lib/copilot/tool-deps'
@@ -23,6 +26,7 @@ import { buildDataTools } from '@/lib/assistant-core/data-tools'
 import { buildNftTools } from '@/lib/assistant-core/nft-tools'
 import { buildPredictionTools } from '@/lib/assistant-core/prediction-tools'
 import { toCopilotDeps } from '@/lib/assistant-core/tool-deps'
+import { fetchHistoryDepth } from '@/lib/indicators/fetch-depth'
 import { buildContextTools } from '@/lib/copilot/context-tools'
 import { buildMarketTools } from '@/lib/copilot/market-tools'
 import { toOldestFirst } from '@/lib/copilot/tool-deps'
@@ -37,12 +41,32 @@ const SIGNAL_BARS = 39
 
 export type Fact = { title: string; text: string }
 
+/** A chart kept whole, because the report draws it. */
+export type Chart = {
+  pair: string
+  frame: Timeframe
+  candles: Array<CopilotCandle>
+}
+
 export type Evidence = {
   /** What people call it: BTC, NVDA, Pudgy Penguins, a question. */
   name: string
   facts: Array<Fact>
   /** Articles, which can be quoted like any page. */
   news: Array<WebSearchResult>
+  /** The longest frame first. */
+  charts?: Array<Chart>
+  /** The day a company reports next, as midnight UTC of that date. */
+  numbersAt?: number | null
+  /** The outcomes of an event, the likeliest first. */
+  outcomes?: Array<{ name: string; price: number }>
+  /** The others of a group, or what something is compared with. */
+  others?: Array<{ instrument: AskInstrument; candles: Array<CopilotCandle> }>
+  /** Whom a group follows, day by day. */
+  leader?: Array<CopilotCandle>
+  /** What a search for coins came back with, and the words it was made with. */
+  tokens?: Array<FoundToken>
+  searched?: Array<string>
 }
 
 /** The assistant's own reads that a report may use. Nothing that acts. */
@@ -84,12 +108,15 @@ function compact(value: unknown): unknown {
 }
 
 /** One read as a few lines of a prompt. Null when there is nothing in it. */
-export function factText(value: unknown): string | null {
+export function factText(
+  value: unknown,
+  characters = FACT_CHARACTERS,
+): string | null {
   const small = compact(value)
   if (small === undefined) return null
   const text = JSON.stringify(small)
-  return text.length > FACT_CHARACTERS
-    ? `${text.slice(0, FACT_CHARACTERS)}… (cut short)`
+  return text.length > characters
+    ? `${text.slice(0, characters)}… (cut short)`
     : text
 }
 
@@ -104,7 +131,7 @@ export function isRefusal(answer: unknown): boolean {
   )
 }
 
-async function within<T>(read: Promise<T>): Promise<T | null> {
+export async function within<T>(read: Promise<T>): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     return await Promise.race([
@@ -130,22 +157,25 @@ type Read = {
   keep?: (answer: any) => unknown
 }
 
+/** A year of days, and as many as the longest average needs. */
+export const YEAR = 365
+
 /** How the bars are read: what a holder of this kind of thing looks at. */
-const CHARTS: Record<InstrumentClass, ReadonlyArray<[string, number]>> = {
+const CHARTS: Record<InstrumentClass, ReadonlyArray<[Timeframe, number]>> = {
   spot: [
-    ['1d', 200],
+    ['1d', YEAR],
     ['1h', 200],
   ],
   perp: [
-    ['1d', 200],
+    ['1d', YEAR],
     ['1h', 200],
   ],
   dex: [
-    ['1d', 200],
+    ['1d', YEAR],
     ['1h', 200],
   ],
   stocks: [
-    ['1d', 200],
+    ['1d', YEAR],
     ['1h', 200],
   ],
   // Most of them have not lived for a day.
@@ -345,7 +375,12 @@ async function identify(
   deps: AssistantDeps,
   subject: ResearchSubject,
   ask: (read: Read) => Promise<unknown>,
-): Promise<{ name: string | null; facts: Array<Fact>; leg?: string }> {
+): Promise<{
+  name: string | null
+  facts: Array<Fact>
+  leg?: string
+  outcomes?: Evidence['outcomes']
+}> {
   const none = { name: null, facts: [] }
   const { cls, market, id } = subject
   const as = (title: string, value: unknown): Array<Fact> => {
@@ -360,7 +395,7 @@ async function identify(
       input: { venue: market, eventId: id, limit: 12 },
     })) as {
       title?: string
-      runners?: Array<{ pairKey?: string }>
+      runners?: Array<{ label?: string; yes?: number | null; pairKey?: string }>
       note?: string
     } | null
     if (!event?.title) return none
@@ -372,6 +407,9 @@ async function identify(
         rest,
       ),
       leg: subject.leg ?? event.runners?.[0]?.pairKey,
+      outcomes: (event.runners ?? []).flatMap(({ label, yes }) =>
+        label && typeof yes === 'number' ? [{ name: label, price: yes }] : [],
+      ),
     }
   }
 
@@ -420,11 +458,60 @@ async function identify(
   return none
 }
 
+/**
+ * Bars of one instrument, as many as asked for. A venue hands out a few
+ * hundred at a time, so a year of days takes two goes.
+ */
+export async function readBars(
+  deps: Pick<AssistantDeps, 'getMarketData'>,
+  market: string,
+  pair: string,
+  frame: Timeframe,
+  count: number,
+): Promise<Array<CopilotCandle>> {
+  const history = deps.getMarketData()?.fetchHistory
+  if (!history) return []
+  const bars = await within(
+    fetchHistoryDepth(
+      (limit, endTs) => history(market, pair, frame, limit, endTs),
+      count,
+    ),
+  )
+  return bars ?? []
+}
+
+/** The same, from the venue itself or not at all. */
+export async function readVenueBars(
+  deps: Pick<AssistantDeps, 'getMarketData'>,
+  market: string,
+  pair: string,
+  frame: Timeframe,
+  count: number,
+): Promise<Array<CopilotCandle>> {
+  const probe = deps.getMarketData()?.probeVenueHistory
+  if (!probe) return readBars(deps, market, pair, frame, count)
+  const bars = await within(
+    fetchHistoryDepth(
+      async (limit, endTs) => probe(market, pair, frame, limit, { endTs }),
+      count,
+    ),
+  )
+  return bars ?? []
+}
+
+export type GatherOptions = {
+  /** Only what a chart shows: no figures, no calendar and no article. */
+  pricesOnly?: boolean
+  /** A look at the bars of four hours too. */
+  fourHours?: boolean
+  signal?: AbortSignal
+}
+
 export async function gatherEvidence(
   deps: AssistantDeps,
   tools: ToolSet,
   given: ResearchSubject,
-  signal?: AbortSignal,
+  { pricesOnly = false, fourHours = false, signal }: GatherOptions = {},
 ): Promise<Evidence> {
   const ask = async ({ tool, input }: Read): Promise<unknown> => {
     const execute = (tools[tool] as Tool<any, any> | undefined)?.execute
@@ -446,30 +533,38 @@ export async function gatherEvidence(
   const subject = known.leg ? { ...given, leg: known.leg } : given
   const { cls, market, id } = subject
   const chartId = cls === 'prediction' ? subject.leg : id
-  const history = deps.getMarketData()?.fetchHistory
-  const bars = async (pair: string | undefined, frame: string, count: number) =>
-    (pair && history && (await within(history(market, pair, frame, count)))) ||
-    ([] as Array<CopilotCandle>)
+  const bars = async (
+    pair: string | undefined,
+    frame: Timeframe,
+    count: number,
+  ) => (pair ? readBars(deps, market, pair, frame, count) : [])
 
+  const frames: Array<[Timeframe, number]> = [
+    ...CHARTS[cls],
+    ...(fourHours ? [['4h', 200] satisfies [Timeframe, number]] : []),
+  ]
   const benchmark = benchmarkOf(subject)
   const symbol = knownName(subject)
+  let numbersAt: number | null = null
   const [charts, standard, answers, articles] = await Promise.all([
     Promise.all(
-      CHARTS[cls].map(async ([frame, count]) => ({
+      frames.map(async ([frame, count]) => ({
+        pair: chartId ?? id,
         frame,
         candles: await bars(chartId, frame, count),
       })),
     ),
     benchmark ? bars(benchmark, '1d', 200) : [],
     Promise.all(
-      READS[cls](subject).map(async (read) => {
+      (pricesOnly ? [] : READS[cls](subject)).map(async (read) => {
         const answer = await ask(read)
         if (answer === null) return []
+        numbersAt = reportDayOf(answer) ?? numbersAt
         const text = factText(read.keep ? read.keep(answer) : answer)
         return text ? [{ title: read.title, text }] : []
       }),
     ),
-    symbol
+    symbol && !pricesOnly
       ? ask({
           title: '',
           tool: 'get_news',
@@ -499,7 +594,19 @@ export async function gatherEvidence(
     name: known.name ?? symbol ?? id,
     facts,
     news: newsPages(articles),
+    charts: charts.filter(({ candles }) => candles.length > 1),
+    numbersAt,
+    outcomes: known.outcomes,
   }
+}
+
+/** The day a company reports next, when the answer was about a company. */
+function reportDayOf(answer: unknown): number | null {
+  const { nextEarnings } = answer as {
+    nextEarnings?: { reportDate?: string } | null
+  }
+  const at = Date.parse(`${nextEarnings?.reportDate ?? ''}T00:00:00Z`)
+  return Number.isFinite(at) ? at : null
 }
 
 type Article = {

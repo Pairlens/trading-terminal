@@ -260,3 +260,55 @@ export async function fetchDexscreenerToken(
     : ((body as { pairs?: Array<RawPair> } | null)?.pairs ?? [])
   return parseDexscreenerToken(rows, chainId, address, stage)
 }
+
+/** Letters and digits only, so `Pudgy-Penguin` and `pudgy penguin` meet. */
+const bareWord = (value: string) =>
+  value
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+
+/**
+ * Every token whose name or symbol has the word in it, on any chain, the one
+ * with the most money in its pools first.
+ *
+ * The search answers with POOLS and matches either side of them, so a coin
+ * that trades against the one asked for comes back too. Those are left out
+ * the same way a lookup leaves them out: by the base leg.
+ */
+export function parseDexscreenerSearch(
+  rows: ReadonlyArray<RawPair>,
+  word: string,
+): Array<LaunchpadToken> {
+  const wanted = bareWord(word)
+  if (!wanted) return []
+  const tokens = new Map<string, { chain: string; address: string }>()
+  for (const { chainId, baseToken } of rows) {
+    const address = stringOrNull(baseToken?.address)
+    if (!chainId || !address) continue
+    const named = [baseToken?.symbol, baseToken?.name].some((name) =>
+      bareWord(name ?? '').includes(wanted),
+    )
+    if (named)
+      tokens.set(`${chainId}:${address.toLowerCase()}`, {
+        chain: chainId,
+        address,
+      })
+  }
+  return [...tokens.values()]
+    .flatMap(({ chain, address }) => {
+      const token = parseDexscreenerToken(rows, chain, address)
+      return token ? [token] : []
+    })
+    .sort((a, b) => (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0))
+}
+
+export async function searchDexscreenerTokens(
+  word: string,
+): Promise<Array<LaunchpadToken>> {
+  const url = `${BASE}/latest/dex/search?q=${encodeURIComponent(word)}`
+  const res = await dexscreenerFetch(url)
+  if (!res.ok) throw new Error(`DexScreener search API ${res.status}`)
+  const body = (await res.json()) as { pairs?: Array<RawPair> | null } | null
+  return parseDexscreenerSearch(body?.pairs ?? [], word)
+}

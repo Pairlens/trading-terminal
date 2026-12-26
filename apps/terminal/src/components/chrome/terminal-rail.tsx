@@ -40,6 +40,7 @@ import type {
 import type { RailSection } from './rail-chrome'
 
 import { AssistantSidebarBubbleItem } from '@/components/assistant-dock/assistant-sidebar-bubble'
+import { ResearchRailItem } from '@/components/research-page/research-rail-item'
 import {
   PairAvatar,
   PairSymbol,
@@ -112,6 +113,10 @@ export function TerminalRail({
       {/* The default placement, and the only one the shell hosts itself. The
           other two live in the dock. */}
       <AssistantSidebarBubbleItem />
+      <ResearchRailItem
+        active={active === 'research'}
+        shortcut={shortcut('navigation.research')}
+      />
 
       <hr className={RAIL_SEPARATOR} />
       <RailButton

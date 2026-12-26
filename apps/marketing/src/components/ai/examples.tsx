@@ -72,10 +72,10 @@ def compute(ctx):
         'spike': ctx.volume > avg * 3}`
 
 const CHAPTERS: ReadonlyArray<{ title: string; hue: Field }> = [
-  { title: 'Price action and structure', hue: 'magenta' },
-  { title: 'Catalysts', hue: 'gold' },
-  { title: 'Trade setup', hue: 'green' },
-  { title: 'Risk factors', hue: 'orange' },
+  { title: 'The answer, in one line', hue: 'magenta' },
+  { title: 'What speaks for it', hue: 'gold' },
+  { title: 'What speaks against it', hue: 'orange' },
+  { title: 'How long it holds', hue: 'iris' },
 ]
 const SOURCES = 14
 
@@ -139,9 +139,9 @@ export const EXAMPLES: ReadonlyArray<Example> = [
     id: 'research',
     hue: 'magenta',
     ask: 'Research Solana for me',
-    did: ['Search the web', 'Read candles', 'Run deep research'],
+    did: ['Open research'],
     reply:
-      'I compared the latest news with Solana’s price action. The report links to the sources so you can check them yourself.',
+      'I opened Research for Solana. The report weighs both sides, cites its sources and tells you when to check again.',
     screen: (
       <Pane title="SOL research">
         <div className="ai-report">

@@ -111,6 +111,36 @@
     width: 18px;
     height: 18px;
   }
+  /* The way into Research, on the page that is iris until something is asked. */
+  .pl-research-row {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 14px;
+    min-height: 68px;
+    margin: 0 16px;
+    padding: 11px 18px 12px;
+    border-radius: 20px;
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .pl-research-row b {
+    font: 600 19px/1.15 var(--font-display);
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .pl-research-row small {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  /* A short phone needs the room for the questions, and has the telescope. */
+  @media (max-height: 740px) {
+    .pl-research-row {
+      display: none;
+    }
+  }
+
   .pl-copilot-mobile .assistant-blank h2 {
     padding: 0 16px 24px 13px;
     line-height: max(0.87, var(--line-tight, 0));

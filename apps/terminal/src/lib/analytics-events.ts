@@ -37,7 +37,8 @@ export type VaultProtectorKind = 'password' | 'passkey' | 'biometric'
 export type AiConnectMethod = 'key' | 'oauth' | 'local'
 
 /** Where the connect prompt was met. Names our own surfaces only. */
-export type AiConnectSurface = 'dock' | 'mobile' | 'settings' | 'header'
+export type AiConnectSurface =
+  'dock' | 'mobile' | 'settings' | 'header' | 'research'
 
 /** Our own reading of why a provider refused a request. */
 export type AiProviderErrorKind =
@@ -220,16 +221,36 @@ export interface AnalyticsEvents {
     duration_ms: number
   }
   /**
+   * Somebody asked for a report: from the page, from the chat, or one that
+   * looks again by itself. `about` is a kind of instrument, a group or a
+   * topic, `question` one of the listed ones, and `asked` whether they typed
+   * something. Never what it is about, and never the words. */
+  research_started: {
+    origin: 'page' | 'chat' | 'again'
+    about: string
+    question: string
+    reads: 'everywhere' | 'official' | 'sites' | 'terminal'
+    asked: boolean
+    effort?: string
+  }
+  /**
    * A research report ended: which kinds of instrument get researched, how
-   * often it works out, and how long people wait for it. `asked` is whether
-   * there was a question behind it, never the question. */
+   * often it works out, and how long people wait for it. */
   research_run_completed: {
     outcome: 'success' | 'error'
     asset_class: string
+    question: string
     sources: number
     asked: boolean
     duration_ms: number
   }
+  /** There was a report already and it still holds. Did they read that one, or
+   * ask for a new one anyway? Tells whether the time a report holds is right. */
+  research_existing_shown: { choice: 'read' | 'new'; from: 'page' | 'chat' }
+  /** A report stopped being true, and what the user had it do about that. */
+  research_out_of_date: { by: 'day' | 'above' | 'below'; again: boolean }
+  /** "Look again by itself" was turned on or off. */
+  research_again_set: { on: boolean }
   /** An assistant chat request reached the transport (content is never
    * captured). `surface` only applies to the per-page builder chats the
    * unified assistant replaces; it carries a persona instead. */
@@ -392,7 +413,7 @@ export interface AnalyticsEvents {
     plugin_id: string
     model: string
     effort?: string
-    surface: 'dock' | 'mobile'
+    surface: 'dock' | 'mobile' | 'research'
   }
   /** An AI provider (model or web search) was activated. `method` says how
    * the credential arrived: a pasted key, a sign-in (OpenRouter, ChatGPT), or

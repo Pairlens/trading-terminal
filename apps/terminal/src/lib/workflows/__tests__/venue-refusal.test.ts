@@ -10,8 +10,9 @@ import type { WorkflowStepDSL } from '@pairlens/workflow-engine/types'
 beforeAll(() => registerStepTypes(getCoreStepTypes()))
 
 const OKX = { marketId: 'okx', triggerOrders: true }
-const BINANCE = {
-  marketId: 'binance',
+// Its stops need a limit price, which the ticket gives them.
+const COINBASE = {
+  marketId: 'coinbase',
   triggerOrders: true,
   triggerNeedsLimitPrice: true,
 }
@@ -33,46 +34,30 @@ describe('venueRefusal', () => {
     ],
   }
 
-  test('an exchange that takes exits at market runs the plan', () => {
-    expect(venueRefusal(plan, OKX)).toBeNull()
-  })
-
-  test('one that wants a limit price on them does not', () => {
-    expect(venueRefusal(plan, BINANCE)).toEqual({ kind: 'limit-price' })
-  })
-
-  test('with a limit price it does', () => {
-    const limited = {
-      steps: plan.steps.map((one) => ({
-        ...one,
-        data: { orderType: 'limit', limitPrice: 100 },
-      })),
-    }
-    expect(venueRefusal(limited, BINANCE)).toBeNull()
+  test('an exchange that rests a stop loss runs the plan', () => {
+    expect(venueRefusal(plan, OKX)).toEqual([])
+    expect(venueRefusal(plan, COINBASE)).toEqual([])
   })
 
   test('a kind of step an exchange lacks is named once', () => {
     const two = { steps: [...plan.steps, step('stop-loss', {}, 'second')] }
-    const refusal = venueRefusal(two, MEXC)
-    expect(refusal?.kind).toBe('steps')
-    expect(
-      refusal?.kind === 'steps' ? refusal.steps.map((one) => one.type) : [],
-    ).toEqual(['stop-loss'])
+    expect(venueRefusal(two, MEXC).map((one) => one.type)).toEqual([
+      'stop-loss',
+    ])
   })
 
   test('a plan without exits runs anywhere', () => {
     const plain = { steps: plan.steps.slice(0, 2) }
-    expect(venueRefusal(plain, BINANCE)).toBeNull()
-    expect(venueRefusal(plain, MEXC)).toBeNull()
+    expect(venueRefusal(plain, MEXC)).toEqual([])
   })
 })
 
 describe('runsOn', () => {
-  test('a new exit is at market, so the palette leaves out both kinds', () => {
+  test('the palette leaves out what the exchange cannot do', () => {
     expect(runsOn('stop-loss', OKX)).toBe(true)
-    expect(runsOn('stop-loss', BINANCE)).toBe(false)
-    expect(runsOn('take-profit', BINANCE)).toBe(false)
+    expect(runsOn('stop-loss', COINBASE)).toBe(true)
+    expect(runsOn('take-profit', COINBASE)).toBe(true)
     expect(runsOn('stop-loss', MEXC)).toBe(false)
-    expect(runsOn('market-order', BINANCE)).toBe(true)
+    expect(runsOn('take-profit', MEXC)).toBe(true)
   })
 })

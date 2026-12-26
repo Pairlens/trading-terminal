@@ -60,6 +60,7 @@ export type MessageHome =
   | 'notifications'
   | 'workflows'
   | 'indicators'
+  | 'research'
   | 'bots'
   | 'accounts'
   | 'plugins'
