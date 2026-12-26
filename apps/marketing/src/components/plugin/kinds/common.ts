@@ -131,10 +131,10 @@ export const maker = (
 ): Maker => {
   const { name, version, code, can } = factsOf(id)
   return {
-    answer: answer ?? 'We did.',
+    answer: answer ?? 'Built by Pairlens.',
     text:
       by ??
-      'The people who make the terminal. It ships with every copy, already installed, and it is free. Switch it off in the terminal and it is gone from every menu.',
+      'This plugin comes free with Pairlens. Switch it off to hide it from the terminal menus.',
     rows: [
       { name: 'It may', value: mayDo(can) },
       ...(can.includes('trading:orders')

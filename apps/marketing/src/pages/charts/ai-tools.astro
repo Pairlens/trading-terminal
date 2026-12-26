@@ -37,7 +37,7 @@ const reads = JSON.stringify(asked, null, 2)
   title="52 MCP tools for AI agents | Fast Financial Charts"
   description="Let your AI agent read prices, draw trend lines and add indicators. Try all 52 chart tools in the browser and inspect each request and response."
   ask="Can my agent use the chart?"
-  answer="52 tools built in."
+  answer="52 AI chart tools."
   shelves={AI_TOOLS.map(({ name, on, tools }) => ({
     name,
     on,
@@ -52,7 +52,9 @@ const reads = JSON.stringify(asked, null, 2)
   </p>
   <ToolList />
   <Ground slot="own" on="cream" band aria-labelledby="own">
-    <Answer id="own" question="How do I connect my agent?">Use the adapter.</Answer>
+    <Answer id="own" question="How do I connect my agent?">
+      Use the MCP adapter.
+    </Answer>
     <p class="catalog-own-text">
       The adapter lists the tools your model can call and runs them on your
       chart. Compare the setup code with a sample tool definition. <a

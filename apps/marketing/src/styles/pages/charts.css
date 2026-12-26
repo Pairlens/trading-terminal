@@ -9,7 +9,7 @@
   }
   .charts-hero .pds-answer {
     margin: 22px 0 26px;
-    font: 700 clamp(76px, 16.4vw, 236px) / 0.84 var(--font-display);
+    font: 700 clamp(58px, 12.6vw, 182px) / 0.92 var(--font-display);
   }
   .charts-hero-foot {
     display: flex;
@@ -985,7 +985,7 @@
     /* Room for the bar, which comes back on the way up. */
     scroll-margin-top: 76px;
     /* "12.4 seconds" on one line, on a small phone too. */
-    font-size: clamp(48px, 15.4vw, 190px);
+    font-size: clamp(46px, 14.3vw, 190px);
     line-height: 0.88;
     letter-spacing: -0.07em;
     font-variant-numeric: tabular-nums;

@@ -24,7 +24,7 @@ const guide = { label: 'All the ways to connect', href: '/docs/ai-providers' }
 
 const pasted = (who: string, where: string, extra = ''): Steps => ({
   question: 'How do I connect it?',
-  answer: 'One key.',
+  answer: 'Add an API key.',
   steps: [
     {
       title: `Get a key from ${who}`,
@@ -65,7 +65,7 @@ export const AI: Record<string, AiStory> = {
     },
     steps: {
       question: 'How do I connect it?',
-      answer: 'Sign in.',
+      answer: 'Sign in with ChatGPT.',
       steps: [
         {
           title: 'Get the desktop app',
@@ -289,7 +289,7 @@ export const AI: Record<string, AiStory> = {
     },
     steps: {
       question: 'How do I connect it?',
-      answer: 'One click.',
+      answer: 'Connect OpenRouter.',
       steps: [
         {
           title: 'Ask your question',
@@ -306,7 +306,7 @@ export const AI: Record<string, AiStory> = {
       ],
       guide,
     },
-    seen: 'To two services.',
+    seen: 'OpenRouter forwards prompts.',
     faq: [
       {
         question: 'Who gets my questions with OpenRouter?',
@@ -338,7 +338,7 @@ export const AI: Record<string, AiStory> = {
     },
     steps: {
       question: 'How do I connect it?',
-      answer: 'One address.',
+      answer: 'Add your model server.',
       steps: [
         {
           title: 'Start your model',
@@ -355,7 +355,7 @@ export const AI: Record<string, AiStory> = {
       ],
       guide,
     },
-    seen: 'To your server.',
+    seen: 'Prompts go to your server.',
     faq: [
       {
         question: 'Does it work in the browser?',

@@ -35,7 +35,7 @@ export function pack({ plugin, family, slug }: Kin): Drawn {
     },
     boards: boards && {
       question: 'Do I have to arrange them?',
-      answer: `${capital(spelled(boards.length))} boards.`,
+      answer: `${capital(spelled(boards.length))} ready-made boards.`,
       list: boards.map((board) => {
         const text = lines[board.name]
         if (!text) throw new Error(`No line about the board ${board.name}`)
@@ -46,7 +46,7 @@ export function pack({ plugin, family, slug }: Kin): Drawn {
       id,
       id === 'pairlens-core'
         ? {
-            by: 'The people who make the terminal. This plugin is most of it, so it is always there, and it is free. The code is public: read how your order travels, line by line.',
+            by: 'This core plugin is always on. You can trace an order through the code on GitHub.',
           }
         : {},
     ),

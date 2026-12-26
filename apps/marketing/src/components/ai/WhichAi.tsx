@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 // The answer runs through the models once, each with
-// its own colour over the whole first screen, and settles on "Yours."
+// its own colour over the whole first screen, and settles on "Bring your own AI."
 import { Bubble, Button, LogoTile } from '@pairlens/design-system'
 import { cx, hue } from '@pairlens/design-system/classes'
 import { useEffect, useRef, useState } from 'react'
@@ -37,8 +37,8 @@ const WORDS: ReadonlyArray<Word> = [
     hue: HUES[i],
     width: WIDTHS[i],
   })),
-  { text: 'Yours.', hue: 'iris', width: 5.6 },
-  { text: 'Local.', hue: 'green', width: 5.3 },
+  { text: 'Bring your own AI.', hue: 'iris', width: 13.2 },
+  { text: 'Local AI.', hue: 'green', width: 7 },
 ]
 const YOURS: number = ASSISTANTS.length
 const LOCAL = YOURS + 1
@@ -79,7 +79,7 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
     return () => clearTimeout(timer)
   }, [lap, playing, visible])
 
-  // A picked one stays a moment, and then the answer is "Yours." again.
+  // A picked one stays a moment, and then the answer is "Bring your own AI." again.
   useEffect(() => {
     if (lap !== null || now.at === YOURS) return
     const timer = setTimeout(() => show(YOURS), 2600)
@@ -105,7 +105,7 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
       <section className="ai-hero" aria-labelledby="which">
         <h1 id="which" className="pds-heading">
           <Bubble>Which AI can I use in Pairlens?</Bubble>
-          <span className="pds-hidden"> Yours.</span>
+          <span className="pds-hidden"> {WORDS[YOURS].text}</span>
           <span className="ai-word" aria-hidden="true">
             <span
               key={now.at}
@@ -144,9 +144,9 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
           </div>
           <div className="ai-hero-text">
             <p>
-              Connect your AI to the chart you're looking at. Ask it to mark
-              yesterday's high, explain a price move or draft an order. No
-              screenshots to upload or prices to copy.
+              Ask your AI to mark yesterday's high on the chart you're looking
+              at. It can read prices, explain a move and draft an order for you
+              to review.
             </p>
             <div className="pds-row">
               <LaunchButton surface="ai-hero" />

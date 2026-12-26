@@ -34,13 +34,13 @@ const description =
       <SiteHeader />
       <div class="aff-hero">
         <Answer as="h1" question="How do I share my exchange referral codes?" largest>
-          One link.
+          One referral link.
         </Answer>
         <div class="aff-hero-foot">
           <p>
-            Add your exchange referral codes to one Pairlens link. When your
-            followers open it, the signup links for those exchanges use your
-            codes. Each exchange pays you directly for eligible referrals.
+            Share one Pairlens link with your followers. When they open it,
+            each exchange's signup link includes your referral code. The
+            exchange pays you for eligible referrals.
           </p>
           <div class="pds-row">
             <Button href="#claim">Create your link</Button>
@@ -65,7 +65,7 @@ const description =
 
     <Ground on="page" band id="tiers" aria-labelledby="how-many">
       <Answer id="how-many" question="How many exchanges can I include?">
-        Two, five or ten.
+        Up to 10 exchanges.
       </Answer>
       <div class="aff-tiers">
         {
@@ -85,7 +85,7 @@ const description =
 
     <Ground on="cream" band id="claim" aria-labelledby="how">
       <Answer id="how" question="How do I get my link?">
-        Add your codes.
+        Add referral codes.
       </Answer>
       <Lead>
         Choose your exchanges, paste your referral codes and name your link.
@@ -95,7 +95,9 @@ const description =
     </Ground>
 
     <Ground on="orange" band aria-labelledby="who-pays">
-      <Answer id="who-pays" question="Who pays my commission?">The exchange.</Answer>
+      <Answer id="who-pays" question="Who pays my commission?">
+        Exchanges pay you directly.
+      </Answer>
       <div class="aff-path">
         <FactList facts={PATH} />
         <div>

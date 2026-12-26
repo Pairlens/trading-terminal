@@ -34,7 +34,7 @@ export function theme({ plugin, family, slug }: Kin): Drawn {
     looks: { dark: look(false), light: look(true) },
     gives: {
       question: 'What does it change?',
-      answer: 'Every color.',
+      answer: 'A new color palette.',
       cards: [
         {
           span: 7,
@@ -63,8 +63,8 @@ export function theme({ plugin, family, slug }: Kin): Drawn {
       ],
     },
     steps: {
-      question: 'How do I put it on?',
-      answer: 'One click.',
+      question: 'How do I switch themes?',
+      answer: 'Pick a theme in Plugins.',
       steps: [
         {
           title: 'Open Plugins',
@@ -82,7 +82,7 @@ export function theme({ plugin, family, slug }: Kin): Drawn {
       guide: { label: 'Make your own theme', href: '/docs/create-a-plugin' },
     },
     maker: maker(id, {
-      by: 'The people who make the terminal. All 18 themes ship with every copy, and they are free. A theme is the easiest plugin to build, so the next one could be yours.',
+      by: 'All 18 themes come free with Pairlens. Want to make your own? Start with the colors in this plugin.',
     }),
     faq: [
       {

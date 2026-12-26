@@ -26,9 +26,9 @@ export const OWN: Record<
   }
 > = {
   indicators: {
-    question: 'What if mine is not there?',
-    answer: 'Write it.',
-    text: 'An indicator is a function: candles go in, numbers come out. This one is the middle of the last twenty candles, and it runs on the chart next to it.',
+    question: 'Can I use my own formula?',
+    answer: 'Code your own indicator.',
+    text: 'This example plots the midpoint between the highest high and lowest low of the last 20 candles. Try it on the chart.',
     label:
       'A chart with an indicator that is not in the library: a gold line through the middle of the last twenty candles',
     code: `import { createCustomIndicatorPresenter }
@@ -60,9 +60,9 @@ const middle = {
 />`,
   },
   drawings: {
-    question: 'What if mine is not there?',
-    answer: 'Paint it.',
-    text: 'A drawing tool is a point and a few lines of canvas. This one is a flag. Click the chart to put up another one.',
+    question: 'Can I add a custom shape?',
+    answer: 'Build a drawing tool.',
+    text: 'Click the chart to plant a flag on a candle. The example shows how to draw the flag at the point you select.',
     label:
       'A chart with a drawing tool that is not in the library: a flag that stands on a candle',
     code: `const flag = {
@@ -93,9 +93,9 @@ const middle = {
 />`,
   },
   types: {
-    question: 'What if mine is not there?',
-    answer: 'Paint it.',
-    text: 'A kind of chart is a function that paints. This one draws a circle for every big trade, and the bigger the trade, the bigger the circle.',
+    question: 'Can I plot my own data?',
+    answer: 'Create a custom chart.',
+    text: 'This example draws a circle for each large trade. The bigger the trade, the bigger the circle.',
     label:
       'A chart with a series that is not in the library: orange circles over the candles, one for every big trade',
     code: `const bubbles = {

@@ -175,7 +175,7 @@ export default function Wardrobe() {
       >
         <Backdrop wears={wears} />
         <Answer id="look" question="Will it match my app?">
-          Make it yours.
+          Chart styles.
         </Answer>
         <p className="wardrobe-lead">
           Start with one of {COSTUMES.length} examples. Change the colors,

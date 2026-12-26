@@ -33,6 +33,13 @@
 }
 
 @layer components {
+  /* Leave room for longer answers like "Connect OpenRouter." on small phones. */
+  @media (max-width: 380px) {
+    .pds-answer:not(.pds-answer-largest) {
+      font-size: 15vw;
+    }
+  }
+
   /* The heading of a section with its pause button on the right. */
   .site-head {
     display: flex;

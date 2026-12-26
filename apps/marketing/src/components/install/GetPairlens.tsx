@@ -75,7 +75,7 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
         {children}
         <div className="get-hero">
           <Answer as="h1" question="Where can I use Pairlens?" largest>
-            On your {phone ? 'phone' : 'computer'}.
+            {phone ? 'Trade on your phone.' : 'Browser or desktop.'}
           </Answer>
           <p className="get-lead">
             {phone
@@ -200,7 +200,7 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
         <div ref={steps} id="steps">
           <Ground on="page" band aria-labelledby="file">
             <Answer id="file" question="How do I install Pairlens?">
-              Three steps.
+              Install the desktop app.
             </Answer>
             {/* All three are in the page, so a search engine reads them too. */}
             {SYSTEMS.map((each) => (

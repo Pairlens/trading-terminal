@@ -36,7 +36,7 @@ export default function GoOnAsk() {
     <>
       <div className="site-head">
         <Answer id="ask" question="What can I ask it?">
-          Six examples.
+          Six trading prompts.
         </Answer>
         <div className="ai-wide">
           <PauseToggle

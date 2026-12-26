@@ -14,12 +14,14 @@ import { SITE } from '@/lib/site'
 ---
 
 <Ground on="page" band className="home-privacy" aria-labelledby="privacy">
-  <Answer id="privacy" question="Who holds my keys?">You do.</Answer>
+  <Answer id="privacy" question="Where are my keys stored?">
+    Your keys stay local.
+  </Answer>
   <div class="home-privacy-copy">
-    <Title as="h3">Your keys stay local.</Title>
+    <Title as="h3">Pairlens runs on your device.</Title>
     <Lead>
-      Pairlens runs on your device. It stores your exchange keys in your
-      computer's keychain or your browser's encrypted vault.
+      The desktop app saves exchange keys in your computer's keychain.
+      The web app keeps them in an encrypted vault in your browser.
     </Lead>
     <Title as="h3">Your orders go direct.</Title>
     <Lead>
@@ -52,24 +54,3 @@ import { SITE } from '@/lib/site'
     />
   </svg>
 </Ground>
-
-<script>
-  import { onScreen, reducedMotion } from '@pairlens/design-system/behaviors'
-
-  document.addEventListener('astro:page-load', () => {
-    const section = document.querySelector<HTMLElement>('.home-privacy')
-    if (!section || reducedMotion()) return
-
-    const stop = onScreen(
-      section,
-      (visible) => {
-        if (!visible) return
-        stop()
-        section.dataset.unlock = 'open'
-      },
-      0.66,
-    )
-    section.dataset.unlock = 'closed'
-    document.addEventListener('astro:before-swap', stop, { once: true })
-  })
-</script>

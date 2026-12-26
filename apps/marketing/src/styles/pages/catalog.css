@@ -9,7 +9,7 @@
   }
   .catalog-hero .pds-answer {
     margin: 22px 0 26px;
-    font: 700 clamp(60px, 13vw, 200px) / 0.86 var(--font-display);
+    font: 700 clamp(min(18vw, 60px), 13vw, 200px) / 0.86 var(--font-display);
     letter-spacing: -0.065em;
   }
   .catalog-lead p {

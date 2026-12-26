@@ -48,8 +48,8 @@ function money(
   if (UPBIT && venueOf(id) === 'upbit') {
     return {
       ...base,
-      answer: 'It depends.',
-      lead: 'On where you live. Upbit lists different coins in each country.',
+      answer: 'Pairs vary by country.',
+      lead: 'Upbit lists different trading pairs in Singapore, Indonesia and Thailand.',
       text: 'You pay in Singapore dollars, rupiah or baht, or in USDT and Bitcoin.',
       tags: Object.entries(UPBIT).map(
         ([place, amount]) => `${place} ${count(amount)} pairs`,
@@ -58,7 +58,7 @@ function money(
   }
   return {
     ...base,
-    answer: `${count(pairs)} pairs.`,
+    answer: `${count(pairs)} trading pairs.`,
     lead: `Counted on ${day(PAIRS.day)}. New ones appear in the terminal by themselves.`,
     tags: Object.entries(quotes).map(
       ([quote, amount]) => `${quote} ${count(amount)}`,

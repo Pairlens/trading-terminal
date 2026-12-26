@@ -92,7 +92,7 @@ const PROMISES = [
       <div class="charts-hero">
         <h1 class={type.heading}>
           <Bubble>Can I use Pairlens charts in my app?</Bubble>
-          <span class={type.answer}>Yes, for free.</span>
+          <span class={type.answer}>Free chart library.</span>
         </h1>
         <div class="charts-hero-foot">
           <p>
@@ -115,7 +115,9 @@ const PROMISES = [
     <Wardrobe client:visible={{ rootMargin: '300px' }} />
 
     <Ground on="cream" band aria-labelledby="start">
-      <Answer id="start" question="How do I start?">Two steps.</Answer>
+      <Answer id="start" question="How do I get started?">
+        Add your first chart.
+      </Answer>
       <Step number={1} hue="green" as="h3">Install the package</Step>
       <Install client:visible={{ rootMargin: '300px' }} />
       <Step number={2} hue="orange" as="h3">Copy a working example</Step>
@@ -127,13 +129,15 @@ const PROMISES = [
     </Ground>
 
     <Ground on="page" band aria-labelledby="box">
-      <Answer id="box" question="Which tools are included?">Try them all.</Answer>
+      <Answer id="box" question="What comes with the library?">
+        Explore the chart tools.
+      </Answer>
       <Box things={BOX} />
     </Ground>
 
     <Ground on="orange" band aria-labelledby="sell">
       <Answer id="sell" question="Can I sell what I build with it?"
-        >Please do.</Answer
+        >Commercial use is free.</Answer
       >
       <FactList className="charts-facts" facts={PROMISES} />
       <PlayingClip

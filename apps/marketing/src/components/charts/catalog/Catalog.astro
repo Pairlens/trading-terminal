@@ -118,9 +118,9 @@ const others = PAGES_IN_THE_BOX.filter((one) => one.page !== page)
     <slot />
 
     <Ground on="page" band className="catalog-none" aria-labelledby="none">
-      <Answer id="none" question="Missing something?">Tell us.</Answer>
+      <Answer id="none" question="Missing something?">Request a feature.</Answer>
       <p>
-        Request a feature on GitHub or use the example below to get started.
+        Open an issue on GitHub or try the code example below.
       </p>
       <div class="pds-row">
         <Button href="#own">See the code</Button>
@@ -133,7 +133,7 @@ const others = PAGES_IN_THE_BOX.filter((one) => one.page !== page)
     <slot name="own" />
 
     <Ground on="page" band aria-labelledby="else">
-      <Answer id="else" question="What else can I try?">Explore the library.</Answer>
+      <Answer id="else" question="What else can I try?">More chart tools.</Answer>
       <Box things={others} />
     </Ground>
 

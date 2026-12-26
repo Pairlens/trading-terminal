@@ -44,7 +44,7 @@ export function futures({ plugin, family, slug }: Kin): Drawn {
         leverage && leverage >= 100 && !desktopOnly
           ? `Up to ${leverage}x. Use less.`
           : 'Leverage, with the brakes on',
-      text: 'At 10x, a move of 10% against you ends the position. Set a limit for every order, for every day and for losses, and Pairlens stops you before the exchange does.',
+      text: 'Set limits on position size, daily losses and trades per day. Choose when Pairlens should block new orders.',
       tags: [
         'Largest position',
         'Loss per day',
@@ -133,7 +133,7 @@ export function futures({ plugin, family, slug }: Kin): Drawn {
         ),
     gives: {
       question: `What can I trade on ${name}?`,
-      answer: `${count(pairs)} perps.`,
+      answer: `${count(pairs)} perpetuals.`,
       lead: `Perpetual contracts, settled in ${settled}, counted on ${day(PAIRS.day)}. They follow the price of a coin without you owning it, and you can lose everything you put in.`,
       cards,
     },

@@ -140,21 +140,29 @@ const WORDS: Record<Tool, readonly [string, string]> = {
 }
 
 const ASKED: Record<string, Pick<Shelf, 'question' | 'answer' | 'on'>> = {
-  Lines: { question: 'Where does it bounce?', answer: 'lines.', on: 'cyan' },
+  Lines: {
+    question: 'Where are support and resistance?',
+    answer: 'lines.',
+    on: 'cyan',
+  },
   'Fibonacci and Gann': {
-    question: 'How much will it give back?',
-    answer: 'by Fibonacci and Gann.',
+    question: 'How far did the price pull back?',
+    answer: 'Fibonacci and Gann tools.',
     on: 'magenta',
   },
   'Trades and measures': {
-    question: 'What would I have made?',
-    answer: 'ways to measure it.',
+    question: 'How do I plan a trade?',
+    answer: 'trade planning tools.',
     on: 'orange',
   },
-  Shapes: { question: 'See this bit here?', answer: 'shapes.', on: 'gold' },
+  Shapes: {
+    question: 'Can I mark a price zone?',
+    answer: 'shapes.',
+    on: 'gold',
+  },
   'By hand': {
-    question: 'Can I just scribble on it?',
-    answer: 'by hand.',
+    question: 'Can I sketch on the chart?',
+    answer: 'freehand tools.',
     on: 'iris',
   },
   'Channels and patterns': {

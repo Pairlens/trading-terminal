@@ -149,7 +149,7 @@ export function communityPage(plugin: CommunityPlugin): PluginPage {
     gives: store.longDescription
       ? {
           question: 'What does it do?',
-          answer: ours ? 'It shows how.' : 'In their words.',
+          answer: ours ? 'A plugin example.' : 'Plugin features.',
           lead: tidy(store.longDescription),
           cards: [],
         }
@@ -166,14 +166,14 @@ export function communityPage(plugin: CommunityPlugin): PluginPage {
         }
       : undefined,
     promises: {
-      question: 'What can it touch?',
-      answer: 'Not your money.',
+      question: 'What can this plugin access?',
+      answer: 'Plugins run in a sandbox.',
       on: 'cyan',
       facts,
     },
     steps: {
       question: 'How do I get it?',
-      answer: 'Three clicks.',
+      answer: 'Install from the store.',
       steps: [
         {
           title: 'Open the Plugin Store',
@@ -194,10 +194,10 @@ export function communityPage(plugin: CommunityPlugin): PluginPage {
       },
     },
     maker: {
-      answer: ours ? 'We did.' : 'Not us.',
+      answer: ours ? 'Built by Pairlens.' : 'Built by the community.',
       text: ours
-        ? 'The people who make the terminal, as an example for everybody else. It is a community plugin like any other, with the same checks and the same sandbox. Copy its folder, and start from something that works.'
-        : `${store.githubUser} on GitHub did, who is not one of the people who make Pairlens. Read the code before you install it, or ask somebody who can. That is why all of it is public.`,
+        ? 'We built this example so you can copy it and make your own. It runs in the same sandbox as other community plugins.'
+        : `GitHub user ${store.githubUser} created this plugin. Review the code and permissions before you install it.`,
       rows: [
         { name: 'On GitHub', value: store.githubUser },
         {

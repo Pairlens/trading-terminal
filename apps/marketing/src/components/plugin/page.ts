@@ -68,7 +68,7 @@ export interface Promises extends Question {
 
 /** Where its code is and who wrote it. */
 export interface Maker {
-  /** "We did." */
+  /** "Built by Pairlens." */
   answer: string
   text: string
   rows: ReadonlyArray<{ name: string; value: string }>

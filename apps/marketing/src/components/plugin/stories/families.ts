@@ -349,8 +349,8 @@ export const PACKS: Record<string, FamilyStory> = {
     },
     gives: {
       question: 'What can I build?',
-      answer: 'Anything that plots.',
-      lead: 'It is real Python, not a language you only use here. What you learn goes with you.',
+      answer: 'Python indicators.',
+      lead: 'Write indicators in Python with NumPy and pip packages. The chart updates as you type.',
     },
     cards: [
       {
@@ -414,7 +414,7 @@ export const PACKS: Record<string, FamilyStory> = {
     },
     gives: {
       question: 'What do I get?',
-      answer: 'Somebody’s board.',
+      answer: 'Shared trading layouts.',
     },
     cards: [
       {

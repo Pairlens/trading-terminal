@@ -75,7 +75,9 @@ const COLUMNS = [
     </Ground>
 
     <Ground on="gold" band aria-labelledby="in-charge">
-      <Answer id="in-charge" question="Who decides whether to trade?">You do.</Answer>
+      <Answer id="in-charge" question="Can my AI place a trade?">
+        You control AI orders.
+      </Answer>
       <div class="ai-charge">
         <dl class="ai-ruled">
           {
@@ -93,7 +95,7 @@ const COLUMNS = [
 
     <Ground on="cream" band id="connect" aria-labelledby="connect-it">
       <Answer id="connect-it" question="How do I connect my AI?">
-        Pick one to start.
+        {WAYS.length} ways to connect AI.
       </Answer>
       <div class="ai-ways">
         {
@@ -163,7 +165,9 @@ const COLUMNS = [
     </Ground>
 
     <Ground on="orange" band aria-labelledby="privacy">
-      <Answer id="privacy" question="Where do my prompts go?">To your model.</Answer>
+      <Answer id="privacy" question="Who sees what I ask?">
+        Prompts go to your AI.
+      </Answer>
       <dl class={cx('ai-ruled', 'ai-private')}>
         {
           PRIVACY.map(({ promise, proof }) => (

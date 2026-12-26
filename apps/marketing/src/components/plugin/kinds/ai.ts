@@ -62,7 +62,7 @@ export function ai({ plugin, family, slug }: Kin): Drawn {
     asks: !search,
     gives: {
       question: search ? 'What can I look up?' : `How do I use ${name}?`,
-      answer: search ? 'Market news.' : 'Pick a model.',
+      answer: search ? 'Market news.' : 'Pick an AI model.',
       cards: [
         model,
         { span: 6, hue: 'gold', title: cost.name, text: cost.text },
@@ -72,7 +72,7 @@ export function ai({ plugin, family, slug }: Kin): Drawn {
     steps,
     promises: {
       question: search ? 'Where do searches go?' : 'Where do prompts go?',
-      answer: seen ?? `To ${who}.`,
+      answer: seen ?? `${search ? 'Searches' : 'Prompts'} go to ${who}.`,
       on: colorOf(plugin, family) === 'green' ? 'iris' : 'green',
       facts: [
         {
