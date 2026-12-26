@@ -40,6 +40,9 @@ type VenueCase = {
 const NEEDS_LIMIT = 'only accepts trigger orders with a limit price'
 const NO_TRIGGERS = 'does not support trigger (TP/SL) orders'
 
+/** Gate takes no waiting order without an end. In seconds, thirty days. */
+const MONTH = 2_592_000
+
 const host = (name: string) => (m: WireMessage) => m.host === name
 const header = (name: string) => (m: WireMessage) => m.headers[name] === '1'
 
@@ -87,9 +90,9 @@ const CASES: Record<string, VenueCase> = {
       ['api-testnet.gateapi.io', 'ws-testnet.gate.com'].includes(m.host),
     sell: {
       slMarket: NEEDS_LIMIT,
-      slLimit: { trigger: { price: '57000', rule: '<=', expiration: 86400 } },
+      slLimit: { trigger: { price: '57000', rule: '<=', expiration: MONTH } },
       tpMarket: NEEDS_LIMIT,
-      tpLimit: { trigger: { price: '63000', rule: '>=', expiration: 86400 } },
+      tpLimit: { trigger: { price: '63000', rule: '>=', expiration: MONTH } },
     },
   },
   kraken: {
@@ -530,6 +533,61 @@ describe('orders on the wire', () => {
       if (manifest?.metadata?.triggerNeedsLimitPrice === true) said.push(name)
     }
     expect(said).toEqual(refused)
+  })
+
+  it('leaves no exit that ends by itself, except on Gate', async () => {
+    // ccxt gave every waiting order on Gate one day, and the table above had
+    // that day written down as right. So this asks for the field by its kind.
+    const ends = (value: unknown, path = ''): Array<string> =>
+      value !== null && typeof value === 'object'
+        ? Object.entries(value).flatMap(([key, inner]) =>
+            ends(inner, path ? `${path}.${key}` : key),
+          )
+        : /expir|valid|end_?(time|at)|cancel_?after|deadline|gt[dt]/i.test(
+              path,
+            ) || /^(day|gt[dt])$|good.?til.?(date|time)/i.test(String(value))
+          ? [path]
+          : []
+    const found: Record<string, Array<string>> = {}
+    for (const [name, { futures = false }] of Object.entries(CASES)) {
+      const venue = await venueConfig(name)
+      for (const order of Object.values(EXITS)) {
+        const { sent } = await placeOnWire(
+          venue,
+          { mode: 'live', ...order },
+          { futures },
+        )
+        const fields = sent.flatMap(({ body }) => ends(body))
+        if (fields.length > 0) found[name] = fields
+      }
+    }
+    expect(found).toEqual({ gate: ['trigger.expiration'] })
+  })
+
+  it('asks Gate for a shorter wait only when it refuses the long one', async () => {
+    const waits = async (refusal: string) => {
+      const asked: Array<unknown> = []
+      const answer = ({ body }: WireMessage) => {
+        const { expiration } = body['trigger'] as { expiration: number }
+        asked.push(expiration / 86_400)
+        if (expiration > 86_400) throw new Error(refusal)
+        return { id: 'waiting' }
+      }
+      const { result } = await placeOnWire(
+        await venueConfig('gate'),
+        { mode: 'live', ...EXITS.slLimit },
+        { answer },
+      )
+      return { asked, placed: result.success }
+    }
+    expect(
+      await waits('gate {"message":"trigger.expiration invalid range"}'),
+    ).toEqual({ asked: [30, 7, 1], placed: true })
+    // Anything else may have reached the book, so it is never sent again.
+    expect(await waits('gate request timed out')).toEqual({
+      asked: [30],
+      placed: false,
+    })
   })
 
   it('waits on the other side for a short', async () => {
