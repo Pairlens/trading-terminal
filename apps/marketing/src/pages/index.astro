@@ -6,6 +6,7 @@ import '@/styles/moving.css'
 import '@/styles/pages/home.css'
 import {
   Answer,
+  ArrowOutIcon,
   Button,
   Ground,
   Lead,
@@ -21,6 +22,7 @@ import SiteFooter from '@/components/SiteFooter.astro'
 import LaunchBlock from '@/components/LaunchBlock.astro'
 import AskDemo from '@/components/home/AskDemo'
 import MoveWall from '@/components/home/MoveWall'
+import OrderRoute from '@/components/home/OrderRoute.astro'
 import PhoneTour from '@/components/home/PhoneTour'
 import { AssetClasses } from '@/components/home/AssetClasses'
 import { ScanSticker } from '@/components/home/ScanSticker'
@@ -79,9 +81,9 @@ const RECEIPT = [
           <div class="home-hero-title">
             <Title as="h1">{SITE.tagline}</Title>
             <p class="pds-body mt-3">
-              Ask your AI to chart Bitcoin, compare stocks or draft orders.
-              Your keys stay local. The code is public. Pairlens adds no
-              commission.
+              Track seven asset classes, from crypto to US stocks. Ask your AI
+              to draft orders. Your keys stay local, the code is public and
+              Pairlens adds no commission.
             </p>
           </div>
           <div class="pds-row home-doors">
@@ -127,6 +129,34 @@ const RECEIPT = [
           </p>
         </div>
       </PhoneTour>
+    </Ground>
+
+    <Ground on="cyan" band aria-labelledby="privacy">
+      <div class="home-privacy">
+        <div>
+          <Answer id="privacy" question="Who holds my keys?">You do.</Answer>
+          <Lead>
+            Pairlens runs on your device. Your exchange keys stay in your
+            computer's keychain or your browser's encrypted vault.
+          </Lead>
+        </div>
+        <OrderRoute />
+        <div>
+          <Lead>
+            Your orders go straight to your exchange or broker. They never
+            pass through a Pairlens server.
+          </Lead>
+          <p class="pds-body">
+            You can use your own VPN where your exchange allows it.
+          </p>
+          <div class="pds-row">
+            <Button href={SITE.repo} variant="second">
+              Read the code on GitHub <ArrowOutIcon size={18} />
+            </Button>
+            <a class={type.link} href="/docs/architecture">How Pairlens works</a>
+          </div>
+        </div>
+      </div>
     </Ground>
 
     <Ground on="iris" band aria-labelledby="catch">

@@ -790,6 +790,93 @@
     transition: clip-path var(--time-open) var(--ease-settle);
   }
 
+  /* Your order travels, your key stays put. */
+  .home-privacy {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    gap: 16px 48px;
+  }
+  .home-privacy .pds-body {
+    margin-top: 16px;
+  }
+  .home-privacy .pds-row {
+    gap: 4px 20px;
+    margin-top: 28px;
+  }
+  .home-privacy .pds-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--type-control);
+  }
+  .home-route {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    margin: 0;
+  }
+  .home-route > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .home-route text {
+    fill: var(--ink);
+    stroke: none;
+    text-anchor: middle;
+    font: 600 30px var(--font-display);
+    letter-spacing: -0.035em;
+  }
+  .home-route .home-whisper {
+    font-size: 41px;
+    font-weight: 700;
+  }
+  .home-route .home-reply {
+    font-size: 34px;
+    font-weight: 700;
+  }
+  .home-key,
+  .home-arrival {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .home-plane {
+    offset-distance: 75%;
+  }
+  .home-route:not([data-arrived]) :is(.home-arrival, .home-reply),
+  .home-route[data-arrived] .home-whisper,
+  .home-route[data-arrived] .home-plane,
+  .home-trace[hidden] {
+    display: none;
+  }
+  .home-route[data-arrived] .home-arrival {
+    animation: home-stamp 0.35s var(--ease-drop);
+  }
+  @keyframes home-stamp {
+    from {
+      transform: scale(0) rotate(-30deg);
+    }
+  }
+  .home-route figcaption {
+    display: flex;
+    align-items: center;
+    gap: 14px 20px;
+    margin-top: 32px;
+    font: var(--type-body);
+  }
+  .home-trace {
+    flex: none;
+    min-width: 244px;
+  }
+  .home-route [role='status'] {
+    text-wrap: pretty;
+    max-width: 290px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-route[data-arrived] .home-arrival {
+      animation: none;
+    }
+  }
+
   /* ── No catch ── */
   .home-catch {
     display: grid;
@@ -835,6 +922,10 @@
     .home-book,
     .home-watchlist {
       display: none;
+    }
+    .home-route figcaption {
+      flex-direction: column;
+      align-items: start;
     }
     .home-catch {
       grid-template-columns: minmax(0, 1fr) 440px;
@@ -1063,6 +1154,17 @@
       width: 100%;
       max-width: 320px;
       margin: 0 auto;
+    }
+    .home-privacy {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
+    .home-route {
+      grid-area: auto;
+      max-width: 620px;
+    }
+    .home-route figcaption {
+      margin-top: 20px;
     }
     .home-catch {
       grid-template-columns: minmax(0, 1fr);

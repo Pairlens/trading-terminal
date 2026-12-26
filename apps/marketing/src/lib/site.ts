@@ -5,7 +5,7 @@
 
 export const SITE = {
   name: 'Pairlens',
-  tagline: 'One free trading terminal for seven asset classes',
+  tagline: 'One free trading terminal for all your assets',
   description:
     'Trade crypto, US stocks and more with your choice of AI. Your exchange keys stay on your device. The code is public. Pairlens adds no commission.',
   url: 'https://pairlens.finance',

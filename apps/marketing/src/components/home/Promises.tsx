@@ -6,36 +6,36 @@ import { type } from '@pairlens/design-system/classes'
 const PROMISES = [
   {
     promise: 'No subscription.',
-    proof: 'All features included. No extra commission from Pairlens.',
+    proof: 'All features are included. The desktop app is free too.',
   },
   {
-    promise: 'Your keys stay local.',
+    promise: 'No commission.',
     proof:
-      'Exchange keys stay in your desktop keychain or encrypted browser vault.',
+      'Pairlens takes no cut of your trades. Your exchange or broker may still charge fees.',
   },
   {
     promise: 'You keep your funds.',
-    proof: 'Your device sends orders directly to your exchange or broker.',
+    proof: 'Your money stays with your exchange or broker, or in your wallet.',
   },
   {
-    promise: 'The code is public.',
+    promise: 'Your choice of AI.',
+    proof:
+      'Use your own provider or a local model. AI orders need your approval by default. Risk limits always apply.',
+  },
+  {
+    promise: 'Run your own build.',
     proof: (
       <>
-        Read the code or run your own build.{' '}
+        Modify the terminal or host it yourself.{' '}
         <a className={type.link} href="/licensing">
           See the license
         </a>
       </>
     ),
   },
-  {
-    promise: 'You control approvals.',
-    proof:
-      'AI orders need your confirmation by default. Risk limits always apply.',
-  },
 ]
 
-/** Cost, custody and control on the homepage. */
+/** What the free terminal includes and where other fees can apply. */
 export function Promises() {
   return <FactList facts={PROMISES} />
 }
