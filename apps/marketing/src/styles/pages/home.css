@@ -867,7 +867,7 @@
       }
       /* On desktop, keep the section in view while the keyhole opens.
          The outer track measures the scroll even while the copy is sticky. */
-      @media (min-width: 861px) and (min-height: 640px) {
+      @media (min-width: 861px) and (min-height: 480px) {
         .home-privacy-track {
           --reveal-space: 36svh;
           /* A direct link should land on the open section. */
