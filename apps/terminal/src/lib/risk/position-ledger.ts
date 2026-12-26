@@ -13,6 +13,11 @@ export type OrderSide = 'buy' | 'sell'
 
 type Position = { qty: number; avgCost: number }
 
+/** What closing a position made or lost, and what the closed part had cost. */
+export type Closed = { realized: number; cost: number }
+
+const NOTHING: Closed = { realized: 0, cost: 0 }
+
 export class PositionLedger {
   private positions = new Map<string, Position>()
   // Cumulative filled qty already accounted per order, so repeated order
@@ -20,7 +25,8 @@ export class PositionLedger {
   private seenFill = new Map<string, number>()
 
   /**
-   * Account for an order update carrying a cumulative fill size.
+   * Account for an order update carrying a cumulative fill size. `pair` is
+   * the position it belongs to: the same pair in two accounts is two.
    * Returns the realized PnL from the newly-filled increment:
    *   - buys always return 0 (they build cost basis, not PnL)
    *   - sells return (fillPrice - avgCost) * soldQty for the known position
@@ -33,12 +39,12 @@ export class PositionLedger {
     side: OrderSide,
     cumulativeFillSize: number,
     avgPrice: number,
-  ): number {
-    if (!(cumulativeFillSize > 0) || !(avgPrice > 0)) return 0
+  ): Closed {
+    if (!(cumulativeFillSize > 0) || !(avgPrice > 0)) return NOTHING
 
     const prevFill = this.seenFill.get(orderId) ?? 0
     const increment = cumulativeFillSize - prevFill
-    if (increment <= 0) return 0 // no new fill, or an out-of-order update
+    if (increment <= 0) return NOTHING // no new fill, or an out-of-order update
     this.seenFill.set(orderId, cumulativeFillSize)
 
     const pos = this.positions.get(pair) ?? { qty: 0, avgCost: 0 }
@@ -49,12 +55,13 @@ export class PositionLedger {
         newQty > 0 ? (pos.qty * pos.avgCost + increment * avgPrice) / newQty : 0
       pos.qty = newQty
       this.positions.set(pair, pos)
-      return 0
+      return NOTHING
     }
 
     // sell — realize PnL only against quantity we have a cost basis for
-    if (pos.qty <= 0) return 0
+    if (pos.qty <= 0) return NOTHING
     const soldQty = Math.min(increment, pos.qty)
+    const cost = pos.avgCost * soldQty
     const realized = (avgPrice - pos.avgCost) * soldQty
     pos.qty -= soldQty
     if (pos.qty <= 1e-12) {
@@ -62,7 +69,7 @@ export class PositionLedger {
       pos.avgCost = 0
     }
     this.positions.set(pair, pos)
-    return realized
+    return { realized, cost }
   }
 
   /** Current tracked position for a pair (for inspection/tests). */
