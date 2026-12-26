@@ -50,6 +50,7 @@ import { stackWithOverlay } from './lib/overlay-stack'
 import type { InstrumentClass } from '@pairlens/shared/market-ref'
 import type { PredictionEventSummary } from '@pairlens/shared/instrument-types'
 import type { ShellEntries } from './lib/mobile-history'
+import type { InstallGuideFrom } from './screens/install-screen'
 import type { AnyRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { SettingsNavId } from '@/components/settings/settings-nav'
@@ -120,6 +121,8 @@ export type MobileOverlay =
   | { kind: 'pnl' }
   /** One connected credential: rename, permissions, disconnect. */
   | { kind: 'accountDetail'; credentialId: string }
+  /** How to put Pairlens on this phone's Home Screen. */
+  | { kind: 'install'; from: InstallGuideFrom }
 
 export type MobileOverlayKind = MobileOverlay['kind']
 

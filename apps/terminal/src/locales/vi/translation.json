@@ -6617,6 +6617,74 @@
       "onDesktop": "Pairlens {{version}}, ứng dụng máy tính",
       "choosePhoto": "Chọn ảnh",
       "removePhoto": "Xóa ảnh của bạn"
+    },
+    "install": {
+      "offerTitle": "Thêm Pairlens vào điện thoại",
+      "offerBody": "Biểu tượng riêng, và cả màn hình dành cho biểu đồ.",
+      "offerFirst": "Nên làm trước khi kết nối tài khoản: trên iPhone, ứng dụng giữ tài khoản riêng của nó.",
+      "title": "Biến thành ứng dụng.",
+      "doneTitle": "Đã có trên điện thoại.",
+      "doneBody": "Từ giờ, hãy mở Pairlens từ Màn hình chính.",
+      "tap": "Chạm vào {{button}}",
+      "steps": {
+        "menuLeft": "Chạm vào menu, bên trái địa chỉ",
+        "dotsRight": "Chạm vào dấu ba chấm, bên phải địa chỉ",
+        "shareInSafari": "Chạm vào Chia sẻ trên thanh Safari",
+        "shareInAddress": "Chạm vào Chia sẻ, cạnh địa chỉ",
+        "browserMenu": "Mở menu của trình duyệt"
+      },
+      "hints": {
+        "shareInBar": "Thấy Chia sẻ ngay trên thanh? Chạm vào đó rồi sang bước 3.",
+        "further": "Nếu không thấy, hãy cuộn xuống.",
+        "openAsApp": "Để “{{button}}” bật.",
+        "otherBrowsers": "Một số trình duyệt ghi là “Thêm vào màn hình chính”."
+      },
+      "buttons": {
+        "share": "Chia sẻ",
+        "addToHome": "Thêm vào Màn hình chính",
+        "openAsApp": "Mở dưới dạng ứng dụng web",
+        "add": "Thêm",
+        "installAndShortcut": "Cài đặt và tạo lối tắt",
+        "install": "Cài đặt"
+      },
+      "pause": "Tạm dừng hoạt ảnh",
+      "play": "Phát hoạt ảnh",
+      "androidLead": "Điện thoại hỏi bạn một lần là xong.",
+      "installPairlens": "Cài đặt Pairlens",
+      "inAppLead": "Bạn đang mở trang này bên trong một ứng dụng khác, và từ đó không cài đặt được. Hãy sao chép liên kết rồi mở bằng Safari hoặc Chrome.",
+      "copyLink": "Sao chép liên kết",
+      "linkCopied": "Đã sao chép liên kết. Hãy mở trong trình duyệt.",
+      "gains": {
+        "title": "Bạn được gì",
+        "screen": {
+          "title": "Trọn màn hình",
+          "body": "Không thanh địa chỉ, không thẻ. Chỗ đó dành cho biểu đồ."
+        },
+        "icon": {
+          "title": "Chỉ một chạm",
+          "body": "Biểu tượng riêng, cạnh những ứng dụng bạn mở mỗi ngày."
+        },
+        "keeps": {
+          "title": "Không quên gì cả",
+          "body": "Sau bảy ngày không ghé lại, Safari có thể xóa những gì một trang đã lưu, kể cả tài khoản đã kết nối. Ứng dụng thì giữ lại."
+        }
+      },
+      "moves": {
+        "title": "Những gì đi theo",
+        "empty": "iPhone tách ứng dụng khỏi trình duyệt, nên ứng dụng bắt đầu từ đầu.",
+        "signIn": {
+          "title": "Đăng nhập một lần",
+          "body": "Danh sách theo dõi, hình vẽ và cài đặt đến từ tài khoản Pairlens của bạn."
+        },
+        "connect": {
+          "title": "Kết nối lại tài khoản",
+          "body": "Khóa ở lại nơi bạn đã nhập, dù là sàn, ví hay AI của bạn. Những gì có trong trình duyệt vẫn ở đó."
+        },
+        "shared": {
+          "title": "Mọi thứ đã có sẵn",
+          "body": "Trên Android, ứng dụng và trình duyệt dùng chung những gì đã lưu: đăng nhập, tài khoản, danh sách theo dõi và hình vẽ."
+        }
+      }
     }
   },
   "events": {

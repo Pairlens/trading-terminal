@@ -17,11 +17,13 @@ import {
   Plug,
   Settings2,
   ShieldCheck,
+  Smartphone,
   SquareFunction,
   Star,
   TrendingUp,
   Wallet,
 } from 'lucide-react'
+import { useInstallWay } from '../../install/install-prompt'
 import type { LucideIcon } from 'lucide-react'
 import type { MobileOverlay, MobileTab } from '../../mobile-focus-context'
 import type { MarketOption } from '@/hooks/use-available-markets'
@@ -153,6 +155,15 @@ export const PLACES: Array<Place> = [
     to: { overlay: { kind: 'connect' } },
   },
   {
+    id: 'install',
+    icon: Smartphone,
+    fill: 'var(--field-cyan)',
+    labelKey: 'mobile.install.offerTitle',
+    hintKey: 'mobile.install.offerBody',
+    keywords: ['install', 'home screen', 'app', 'icon', 'pwa'],
+    to: { overlay: { kind: 'install', from: 'search' } },
+  },
+  {
     id: 'discover',
     icon: Compass,
     fill: 'var(--section-pairs)',
@@ -210,6 +221,7 @@ export function useSearchThings(
 ): { things: Array<SearchThing>; named: boolean } {
   const { t } = useTranslation()
   const { markets } = useAvailableMarkets()
+  const installable = useInstallWay() !== null
   const custom = useSyncExternalStore(
     subscribeToCustomIndicators,
     getCustomIndicatorsVersion,
@@ -234,7 +246,10 @@ export function useSearchThings(
     const venues = buildMarketResults(q, markets, here)
     const scored: Array<{ thing: SearchThing; score: number }> = []
 
-    for (const { item, score } of rankItems(q, PLACES, {
+    const places = installable
+      ? PLACES
+      : PLACES.filter((place) => place.id !== 'install')
+    for (const { item, score } of rankItems(q, places, {
       primary: (place) => t(place.labelKey),
       keywords: (place) => place.keywords,
     })) {
@@ -305,7 +320,7 @@ export function useSearchThings(
         (q.length >= 3 &&
           Boolean(first?.label.toLowerCase().startsWith(q.toLowerCase()))),
     }
-  }, [query, markets, here, drawn, t])
+  }, [query, markets, here, drawn, installable, t])
 }
 
 /** The picture of a place, a venue or an indicator, on its own colour. */

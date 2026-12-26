@@ -1,0 +1,332 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ *
+ * The drawn phone of the install guide, and the block that walks along its
+ * steps. Always the brand's own colours: it stands on a field, so it looks the
+ * same in every theme.
+ */
+@layer components {
+  .install-phone {
+    position: relative;
+    width: 290px;
+    /* Shorter in a short window, so the browser's bar at its foot, which is
+       where the first step happens, is on the screen with the steps. */
+    height: clamp(248px, 100svh - 436px, 304px);
+    /* In the middle, but the pause button always fits beside it. */
+    margin-inline-start: clamp(0px, 100% - 338px, 50% - 145px);
+    overflow: hidden;
+    border: 8px solid var(--ink);
+    border-radius: 44px;
+    background: var(--ink);
+    color: var(--ink);
+    font-size: 13px;
+    user-select: none;
+  }
+  .install-page {
+    position: absolute;
+    inset: 0;
+    padding: 26px 16px 0;
+  }
+  .install-bar {
+    display: block;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--cream-track);
+  }
+  .install-browser {
+    position: absolute;
+    inset-inline: 10px;
+  }
+  .install-browser[data-at='top'] {
+    top: 16px;
+  }
+  .install-browser[data-at='bottom'] {
+    bottom: 12px;
+  }
+
+  /* What opens over the page. Each leaves the way it came. */
+  .install-menu,
+  .install-sheet,
+  .install-ask,
+  .install-home {
+    position: absolute;
+    visibility: hidden;
+    transition:
+      transform 0.42s var(--ease-settle),
+      opacity 0.2s,
+      visibility 0s 0.42s;
+  }
+  .install-phone
+    [data-on='']:is(
+      .install-menu,
+      .install-sheet,
+      .install-ask,
+      .install-home
+    ) {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .install-menu {
+    width: 204px;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--cream);
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  .install-menu[data-at='bottom'] {
+    bottom: 64px;
+    transform-origin: 100% 100%;
+  }
+  .install-menu[data-at='top'] {
+    top: 66px;
+    transform-origin: 100% 0;
+  }
+  .install-menu[data-side='right'] {
+    right: 10px;
+  }
+  .install-menu[data-side='left'] {
+    left: 10px;
+    transform-origin: 0 100%;
+  }
+  .install-sheet {
+    inset: auto 0 0;
+    height: 206px;
+    padding: 14px 12px;
+    border-radius: 28px 28px 0 0;
+    background: var(--cream);
+    transform: translateY(101%);
+  }
+  .install-sheet-tall {
+    height: min(256px, 100% - 22px);
+  }
+  .install-ask {
+    inset: 74px 14px auto;
+    padding: 16px;
+    border-radius: 24px;
+    background: var(--cream);
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  .install-home {
+    inset: 0;
+    padding: 24px 20px 0;
+    background: var(--field-magenta);
+    opacity: 0;
+  }
+  .install-app,
+  .install-hole {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 23%;
+    background: var(--field-well);
+  }
+  .install-dock {
+    position: absolute;
+    inset: auto 9px 9px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 11px;
+    border-radius: 30px;
+    background: var(--field-well);
+  }
+  .install-landing {
+    position: absolute;
+    inset: 0;
+  }
+  .install-name {
+    position: absolute;
+    inset: calc(100% + 4px) -14px auto;
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  /* The button of the step. */
+  .install-target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    font-weight: 600;
+  }
+  .install-target[data-shape='row'] {
+    justify-content: flex-start;
+    gap: 9px;
+    width: auto;
+    height: auto;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 13px;
+  }
+  .install-target[data-shape='pill'] {
+    width: auto;
+    min-width: 56px;
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+  .install-target[data-on] {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .install-sheet .install-target[data-shape='round'] {
+    width: 48px;
+    height: 48px;
+    margin-inline: auto;
+    border-radius: 24px;
+  }
+  .install-label {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    width: 96px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.15;
+    font-weight: 600;
+    transform: translateX(-50%);
+  }
+
+  /* The finger. It rests a little under the middle, so the icon stays in
+     sight, and it is there from the start when nothing moves. */
+  .install-finger {
+    position: absolute;
+    top: 50%;
+    right: 50%;
+    width: 38px;
+    height: 38px;
+    margin: 2px -34px 0 0;
+    border-radius: 50%;
+    background: var(--field-gold);
+    opacity: 0.92;
+    pointer-events: none;
+  }
+  .install-target[data-shape='row'] + .install-finger {
+    right: 18px;
+    margin: 0;
+  }
+  .install-target[data-shape='pill'] + .install-finger {
+    right: 26px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-playing] .install-finger {
+      animation: install-finger 2.1s both;
+    }
+    [data-playing] .install-target[data-on] {
+      animation: install-press 2.1s both;
+    }
+    [data-playing] [data-on=''] .install-landing {
+      animation: install-land 0.62s 0.32s var(--ease-drop) both;
+    }
+    [data-playing] [data-on=''] .install-name {
+      animation: install-appear 0.2s 0.72s both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .install-menu,
+    .install-sheet,
+    .install-ask,
+    .install-home {
+      transition: none;
+    }
+  }
+  @keyframes install-finger {
+    0%,
+    24% {
+      opacity: 0;
+      transform: translate(26px, 70px);
+      animation-timing-function: var(--ease-settle);
+    }
+    56%,
+    66% {
+      opacity: 0.92;
+      transform: none;
+    }
+    74% {
+      transform: scale(0.74);
+    }
+    84%,
+    100% {
+      opacity: 0.92;
+      transform: none;
+    }
+  }
+  @keyframes install-press {
+    0%,
+    67% {
+      transform: none;
+    }
+    74% {
+      transform: scale(0.93);
+    }
+    84%,
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes install-land {
+    from {
+      transform: translateY(-190px) scale(1.5);
+    }
+  }
+  @keyframes install-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The steps, and the solid block that is on the current one. */
+  .install-steps {
+    position: relative;
+  }
+  .install-walker {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--walker-h, 0);
+    border-radius: 18px;
+    background: var(--ink);
+    transform: translateY(var(--walker-y, 0));
+    transition:
+      transform 0.45s var(--ease-settle),
+      height 0.45s var(--ease-settle);
+  }
+  .install-step {
+    position: relative;
+    transition: color 0.25s;
+  }
+  .install-step[aria-current] {
+    color: var(--cream);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .install-walker,
+    .install-step {
+      transition: none;
+    }
+  }
+
+  /* The card that offers it, over the tab bar. */
+  .install-hint {
+    bottom: calc(var(--pl-tabbar-total) + 8px);
+    animation: install-hint-in 0.5s var(--ease-drop);
+  }
+  @keyframes install-hint-in {
+    from {
+      opacity: 0;
+      transform: translateY(70px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .install-hint {
+      animation: none;
+    }
+  }
+}

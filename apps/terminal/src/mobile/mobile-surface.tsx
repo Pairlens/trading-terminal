@@ -33,6 +33,7 @@ import {
 } from './mobile-focus-context'
 import { useMobileRouteSync } from './use-mobile-route-sync'
 import { litTab } from './lib/overlay-tabs'
+import { InstallHint } from './install/install-hint'
 import { ContextBar } from './primitives/context-bar'
 import { MobileTabBar } from './primitives/mobile-tab-bar'
 import { MobileChartSurface } from './chart/mobile-chart-surface'
@@ -107,6 +108,7 @@ const importAccountDetailScreen = () =>
   import('./screens/account-detail-screen')
 const importFearGreedScreen = () => import('./screens/fear-greed-screen')
 const importPnlScreen = () => import('./screens/pnl-screen')
+const importInstallScreen = () => import('./screens/install-screen')
 
 const OrderbookScreen = lazyChunk(importOrderbookScreen)
 const PairPickerScreen = lazyChunk(importPairPickerScreen)
@@ -121,6 +123,7 @@ const OutcomeLadderScreen = lazyChunk(importOutcomeLadderScreen)
 const AccountDetailScreen = lazyChunk(importAccountDetailScreen)
 const FearGreedScreen = lazyChunk(importFearGreedScreen)
 const PnlScreen = lazyChunk(importPnlScreen)
+const InstallScreen = lazyChunk(importInstallScreen)
 
 /** What stands on the chart itself. */
 const importChartTools = () => import('./chart/drawing-toolbar')
@@ -164,6 +167,7 @@ const SCREENS_BY_USE: Array<() => Promise<unknown>> = [
   importEventsScreen,
   importPredictionEventScreen,
   importOutcomeLadderScreen,
+  importInstallScreen,
 ]
 
 /** `requestIdleCallback`, with the timeout every Safari release still needs. */
@@ -542,6 +546,7 @@ export function MobileSurface() {
         }
       </StagePanel>
 
+      <InstallHint />
       <MobileTabBar active={lit} onAgain={backToTop} onChange={selectTab} />
 
       {/* Always mounted, empty or not: only a boundary that predates the
@@ -609,6 +614,8 @@ const OverlayHost = memo(function OverlayHost({
       return <FearGreedScreen onClose={onClose} overlay={overlay} />
     case 'pnl':
       return <PnlScreen onClose={onClose} overlay={overlay} />
+    case 'install':
+      return <InstallScreen from={overlay.from} onClose={onClose} />
   }
 })
 
