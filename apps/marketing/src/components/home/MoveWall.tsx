@@ -203,8 +203,8 @@ export default function MoveWall() {
     <>
       <div className="home-wall-intro">
         <p>
-          Arrange your charts, watchlists and orders the way you like. Drag one
-          tile onto another or tap two handles to swap them.
+          Choose your tools, theme and layout. Drag one tile onto another or tap
+          two handles to swap them.
           <span className="home-wide">
             {' '}
             Open a clip to see Pairlens in action.

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// "What can I ask it?": six requests, one open at a time. They turn by
+// "How do I use my AI?": six requests, one open at a time. They turn by
 // themselves on a wide screen. On a phone every turn would push the page under
 // somebody's thumb, so there they wait to be pressed.
 import { Answer, CheckIcon } from '@pairlens/design-system'
@@ -35,8 +35,8 @@ export default function GoOnAsk() {
   return (
     <>
       <div className="site-head">
-        <Answer id="ask" question="What can I ask it?">
-          Six trading prompts.
+        <Answer id="ask" question="How do I use my AI?">
+          Chat with your chart.
         </Answer>
         <div className="ai-wide">
           <PauseToggle

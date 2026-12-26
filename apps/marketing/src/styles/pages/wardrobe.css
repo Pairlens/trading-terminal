@@ -34,10 +34,10 @@
   }
   .wardrobe .pds-answer {
     font-family: var(--letters);
-    font-size: calc(clamp(40px, 14.4vw, 162px) * var(--title));
+    font-size: calc(clamp(33px, 10.6vw, 162px) * var(--title));
     font-weight: var(--weight);
     /* As high with all of the letters, or the page would jump. */
-    line-height: clamp(38px, 13vw, 146px);
+    line-height: clamp(32px, 9.6vw, 146px);
     letter-spacing: var(--track);
     white-space: nowrap;
   }

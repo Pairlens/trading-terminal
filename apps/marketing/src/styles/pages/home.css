@@ -492,6 +492,13 @@
   }
 
   /* ── The wall that can be rearranged ── */
+  #features .pds-answer {
+    font-size: clamp(min(13.5vw, 58px), 11vw, 162px);
+  }
+  .home-wall-more {
+    margin: 28px 0 0;
+    text-wrap: balance;
+  }
   .home-wall-intro {
     display: flex;
     flex-wrap: wrap;
@@ -798,8 +805,8 @@
     gap: 32px 48px;
     align-items: center;
   }
-  .home-privacy :target {
-    scroll-margin-top: var(--space-band);
+  .home-privacy-track {
+    scroll-margin-top: 0;
   }
   .home-privacy .pds-answer {
     font-size: clamp(54px, 9.4vw, 136px);
@@ -832,7 +839,7 @@
   @supports (view-timeline: --privacy block) and
     (animation-range: entry 50% entry 100%) {
     @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-      .home-privacy {
+      .home-privacy-track {
         view-timeline: --privacy block;
       }
       .home-keyhole {
@@ -856,19 +863,40 @@
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --privacy;
-        /* Entry only, so the cover stays open on the way to pricing. */
         animation-range: entry 50% entry 100%;
+      }
+      /* On desktop, keep the section in view while the keyhole opens.
+         The outer track measures the scroll even while the copy is sticky. */
+      @media (min-width: 861px) and (min-height: 640px) {
+        .home-privacy-track {
+          --reveal-space: 36svh;
+          /* A direct link should land on the open section. */
+          scroll-margin-top: calc(-1 * var(--reveal-space));
+        }
+        .home-privacy-track::after {
+          content: '';
+          display: block;
+          height: var(--reveal-space);
+        }
+        .home-privacy {
+          position: sticky;
+          top: max(0px, 50svh - 300px);
+        }
+        .home-keyhole,
+        .home-keyhole path {
+          animation-range: cover 21% cover 56%;
+        }
       }
       .home-privacy:focus-within .home-keyhole {
         display: none;
       }
       @keyframes home-uncover {
         0%,
-        24% {
+        18% {
           visibility: visible;
           background: var(--cream);
         }
-        44%,
+        34%,
         100% {
           background: transparent;
         }
@@ -881,12 +909,12 @@
           transform: scale(1);
           animation-timing-function: ease-in;
         }
-        42% {
+        32% {
           transform: scale(2);
-          animation-timing-function: cubic-bezier(0.3, 0.09, 0.65, 1);
+          animation-timing-function: cubic-bezier(0.36, 0.14, 0.76, 0.76);
         }
         100% {
-          transform: scale(23);
+          transform: scale(22);
           stroke-width: 0.5;
         }
       }
