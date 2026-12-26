@@ -74,7 +74,7 @@ async function run(
       },
       latestPrice: () => PRICE,
       triggerOrders: ticket.triggerOrders ?? true,
-      account: ticket.account ?? { credentialId: 'cred' },
+      account: ticket.account ?? { id: 'cred', mode: 'live' },
       ...(ticket.perp ? { perp: ticket.perp } : {}),
       ...(ticket.held ? { heldCoins: async () => ticket.held!(orders) } : {}),
       settleMs: 1,
@@ -150,7 +150,10 @@ describe('ready-made plans on a perpetual', () => {
       ['10', true, undefined],
       ['10', true, undefined],
     ])
-    expect(orders.some((o) => 'tgtCcy' in o)).toBe(false)
+    // Contracts, whichever currency the engine sized the ticket in.
+    expect(new Set(orders.map((o) => o['tgtCcy']))).toEqual(
+      new Set(['contracts']),
+    )
   })
 
   it('puts the exits of a short on the right sides of the price', async () => {

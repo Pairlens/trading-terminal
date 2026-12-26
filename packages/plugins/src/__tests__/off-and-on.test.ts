@@ -11,7 +11,7 @@
  * The sweep walks every built-in plugin that places orders, so a new connector
  * is held to this without anyone remembering to add it here.
  */
-import { describe, expect, it } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
 import { PluginManager } from '@pairlens/plugin-system/manager'
 import * as plugins from '../index'
 import type { PluginFactory } from '@pairlens/plugin-system/manager'
@@ -29,6 +29,17 @@ const EXCHANGES = Object.entries(exported).flatMap(([name, value]) => {
   return reads && typeof factory === 'function'
     ? [{ manifest, factory: factory as PluginFactory }]
     : []
+})
+
+// Off in this file, however it is run. An exchange that answers puts the time
+// in its refusal, and then no two refusals are the same.
+const realFetch = globalThis.fetch
+beforeAll(() => {
+  globalThis.fetch = (() =>
+    Promise.reject(new Error('no network in this test'))) as never
+})
+afterAll(() => {
+  globalThis.fetch = realFetch
 })
 
 describe('an exchange switched off and on', () => {

@@ -27,11 +27,12 @@ export async function order(args: {
     process.exit(1)
   }
 
+  const pluginId = `${args.market}-market-connector`
   const manager = await createConnector(args.market, check.country, args.mode)
 
   // Sign in. The mode goes with the keys, because that is the one a connector
   // trades with: left out, eight venues without a demo account assume live.
-  await manager.activatePlugin(`${args.market}-market-connector`, {
+  await manager.activatePlugin(pluginId, {
     apiKey: args.apiKey,
     apiSecret: args.apiSecret,
     passphrase: args.passphrase,
@@ -44,13 +45,24 @@ export async function order(args: {
     mode: args.mode,
   })
 
+  const assetClass = manager
+    .getActivePlugins()
+    .find((plugin) => plugin.manifest.id === pluginId)?.manifest.metadata?.[
+    'assetClass'
+  ]
   const result = (await manager.execute('trading:orders', {
     action: 'place',
+    market: args.market,
     mode: args.mode,
     pair: args.pair,
     side: args.side,
     type: args.type,
     size: args.size,
+    // Coins or shares, and contracts where the exchange counts those.
+    tgtCcy:
+      assetClass === 'crypto-perp' || assetClass === 'prediction'
+        ? 'contracts'
+        : 'base_ccy',
     ...(args.price ? { price: args.price } : {}),
   })) as OrderResult
 

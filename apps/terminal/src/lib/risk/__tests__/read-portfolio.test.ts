@@ -112,7 +112,8 @@ describe('readPortfolio', () => {
     hold('real', 'USDT', '1000')
     const { unitUsd } = await read({
       market: 'kucoin-futures',
-      pair: 'BTC-USDT-USDT',
+      // No other test lists it, and what one lists the app remembers.
+      pair: 'NOBODY-USDT-USDT',
     })
     expect(unitUsd).toBeNull()
   })

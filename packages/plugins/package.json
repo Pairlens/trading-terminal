@@ -81,7 +81,8 @@
     "./prediction-connector": "./src/prediction-connector/index.ts",
     "./prediction-connector/categories": "./src/prediction-connector/categories.ts",
     "./prediction-connector/kalshi": "./src/prediction-connector/venues/kalshi.ts",
-    "./prediction-connector/polymarket": "./src/prediction-connector/venues/polymarket.ts"
+    "./prediction-connector/polymarket": "./src/prediction-connector/venues/polymarket.ts",
+    "./test-utils/*": "./src/test-utils/*.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.121",

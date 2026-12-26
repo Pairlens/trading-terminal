@@ -18,6 +18,7 @@
     ".": "./src/index.ts",
     "./adapter": "./src/adapter.ts",
     "./types": "./src/types.ts",
+    "./order-request": "./src/order-request.ts",
     "./candle-buffer": "./src/candle-buffer.ts",
     "./candle-aggregator": "./src/candle-aggregator.ts",
     "./candle-backfill": "./src/candle-backfill.ts",

@@ -91,6 +91,13 @@ Common flags:
   --pair      Trading pair (e.g. BTC-USDT)       [required]
   --country   ISO country code (e.g. US, DE)     [default: "", order: your declared country]
 
+Order flags:
+  --side      buy or sell                        [required]
+  --size      Coins or shares; contracts on futures and prediction venues, never money
+  --type      market or limit                    [default: market]
+  --price     Limit price, for limit orders only
+  --mode      paper or live                      [default: paper]
+
 Setup flags:
   --country   Skip the country question
   --status    Print what is on file, as JSON

@@ -30,7 +30,7 @@
  */
 import { isNftChain } from '@pairlens/shared/nft-types'
 
-import { refusePaperOnLive } from '../lib/order-mode'
+import { readOrder } from '@pairlens/market-engine/order-request'
 import {
   fetchHoldings,
   fetchItem,
@@ -385,12 +385,21 @@ export function createOpenSeaNftPlugin(
         // Never fall through to the signing path on an action we do not know.
         unsupported(`order action '${action}'`)
       }
-      const refused = refusePaperOnLive(params.params['mode'], 'live')
-      if (refused) return refused
       const chain = requireChain(params, 'order')
       if (!isTradableChain(chain)) {
         unsupported('order placement', chain)
       }
+      const read = readOrder(params.params, {
+        venue: 'OpenSea',
+        market: chain,
+        account: 'live',
+        accounts: walletSlots.size,
+        // Whole items, never an amount of money.
+        units: () => ['base_ccy'],
+        options: ['marketPrice', 'tokenId'],
+      })
+      if ('refused' in read) return read.refused
+      const { order } = read
       const contract = requireContract(params, 'order')
       const slot = getSlot(params)
       if (!slot) {
@@ -404,7 +413,6 @@ export function createOpenSeaNftPlugin(
 
       const key = await requireKey()
       const slug = await resolveSlug(key, chain, contract)
-      const p = params.params
       return executeNftOrder(
         {
           apiKey: key,
@@ -420,17 +428,13 @@ export function createOpenSeaNftPlugin(
         },
         {
           action: 'place',
-          side: readString(p['side']) === 'sell' ? 'sell' : 'buy',
-          type: readString(p['type']) === 'limit' ? 'limit' : 'market',
-          size: readNumber(p['size']) ?? 1,
-          ...(readNumber(p['price']) !== undefined
-            ? { price: readNumber(p['price']) }
-            : {}),
-          ...(readString(p['tokenId'])
-            ? { tokenId: readString(p['tokenId']) }
-            : {}),
-          ...(readString(p['clientOrderId'])
-            ? { clientOrderId: readString(p['clientOrderId']) }
+          side: order.side,
+          type: order.type,
+          size: Number(order.size),
+          ...(order.price !== undefined ? { price: Number(order.price) } : {}),
+          ...(order.tokenId ? { tokenId: order.tokenId } : {}),
+          ...(order.clientOrderId
+            ? { clientOrderId: order.clientOrderId }
             : {}),
         },
       )

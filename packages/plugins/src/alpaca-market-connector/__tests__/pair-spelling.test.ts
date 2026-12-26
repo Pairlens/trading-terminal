@@ -14,6 +14,7 @@ import {
   alpacaMarketConnectorManifest,
   createAlpacaMarketConnectorPlugin,
 } from '../index'
+import { statedOrder } from '../../test-utils/order'
 
 const realFetch = globalThis.fetch
 afterEach(() => {
@@ -37,14 +38,7 @@ async function order(pair: string) {
   })
   const result = await plugin.execute({
     capability: 'trading:orders',
-    params: {
-      action: 'place',
-      pair,
-      side: 'sell',
-      type: 'market',
-      size: '3',
-      mode: 'paper',
-    },
+    params: statedOrder(plugin, { pair, side: 'sell', size: '3' }),
     context: {
       market: 'alpaca',
       pair,

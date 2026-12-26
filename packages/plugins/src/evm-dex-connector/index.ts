@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import { readOrder } from '@pairlens/market-engine/order-request'
 import { notSent } from '../lib/fetch-answer'
-import { refusePaperOnLive } from '../lib/order-mode'
+import { swapUnits } from '../lib/order-units'
 import { EVM_CHAINS } from './chains'
 import {
   clearTokenCaches,
@@ -326,8 +327,18 @@ export function createEvmDexConnectorPlugin(
         }
       }
 
-      const refused = refusePaperOnLive(p['mode'], 'live')
-      if (refused) return refused
+      const read = readOrder(p, {
+        venue: chain.displayName,
+        market: chain.market,
+        account: 'live',
+        accounts: walletSlots.size,
+        units: swapUnits,
+        // `swap` is accepted and not used: a chain without tips or MEV lanes
+        // ignores those choices instead of failing the swap (SwapExecution).
+        options: ['slippageBps', 'swap'],
+      })
+      if ('refused' in read) return read.refused
+      const { pair, side, size, type, price } = read.order
 
       const slot = getSlot(params)
       if (!slot) {
@@ -343,24 +354,14 @@ export function createEvmDexConnectorPlugin(
         return { success: false, error: 'Wallet key retriever not configured' }
       }
 
-      const pair = String(p['pair'] ?? '')
-      const side = String(p['side'] ?? 'buy') as 'buy' | 'sell'
-      const size = String(p['size'] ?? '0')
-      const slippageBps =
-        typeof p['slippageBps'] === 'number'
-          ? p['slippageBps']
-          : slot.slippageBps
+      const slippageBps = read.order.slippageBps ?? slot.slippageBps
 
       const [base, quote] = pair.split('-')
       if (!base || !quote) {
         return { success: false, error: `Invalid pair: ${pair}` }
       }
 
-      if (String(p['type'] ?? 'market') === 'limit') {
-        const price = String(p['price'] ?? '')
-        if (!(Number(price) > 0)) {
-          return { success: false, error: 'Limit orders require a price' }
-        }
+      if (type === 'limit') {
         return createLimitOrder({
           chain,
           pair,

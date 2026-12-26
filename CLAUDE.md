@@ -39,7 +39,7 @@ bun run release patch          # Bump desktop version + tag (triggers Release wo
 ### Running individual tests
 
 ```bash
-bun test packages/plugins                    # Connector conformance + parser/order tests (largest suite)
+bun run --cwd packages/plugins test          # Connector conformance + parser/order tests (largest suite, network off)
 bun test packages/market-engine              # Market engine tests
 bun test apps/terminal                       # Terminal unit tests
 bun test packages/strategy-engine            # Strategy engine tests
@@ -217,6 +217,26 @@ order as a real one. Two rules came out of it: never pick a param name from
 `exchange.has` (a param the class does not read is a plain order, not an error),
 and orders that carry a paper flag or a trigger go by REST, never over the
 trading socket.
+
+**An order says everything, and nobody fills in the rest.** Market, account,
+`mode`, `tgtCcy` (coins, money or contracts) and size are stated by whoever
+places it: in the terminal through the builders in
+`apps/terminal/src/lib/orders/terminal-order.ts`, never an object literal, and
+from there through `createGuardedOrder`. Every connector reads it with
+`readOrder` (`packages/market-engine/src/order-request.ts`), which refuses a
+missing or unknown field instead of guessing. The guesses are what went wrong in
+December 2026: a paper order without a mode was live, 1000 DOGE without a unit
+was 1000 contracts.
+
+The path is tested whole, from each place an order starts (ticket, assistant,
+bot, plan, command line) to the request that leaves:
+`apps/terminal/src/lib/orders/__tests__/*-at-the-exit.test.ts` and
+`apps/cli/src/__tests__/orders-at-the-exit.test.ts`. A new ccxt venue file is
+picked up on its own and fails until `test-utils/order-reader.ts` can read its
+orders. A new place that sends orders adds its line to `SPOT_ASKS` and
+`PERP_ASKS`; a new chain or prediction venue answers in
+`test-utils/fake-internet.ts`. Everything runs in one app with a paper and a live
+account at each exchange, so an order that loses its account is caught too.
 
 **And from the button.** `apps/terminal/scripts/e2e/orders.smoke.ts` runs in
 CI on the built app, in Chromium and WebKit: it connects a first OKX account,

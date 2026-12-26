@@ -37,7 +37,8 @@ import { isVenueRestBlocked } from '@pairlens/market-engine/platform'
 import { sortCandlesAscending } from '@pairlens/market-engine/candle-buffer'
 import { olderThan } from '@pairlens/market-engine/candle-paging'
 import { timeframeToMs } from '@pairlens/shared'
-import { refusePaperOnLive } from '../lib/order-mode'
+import { readOrder } from '@pairlens/market-engine/order-request'
+import { contractUnits } from '../lib/order-units'
 import { PredictionExchangeHost } from './exchange-host'
 import { OutcomeKeyMap, sanitizeOutcomeKey } from './outcome-keys'
 import { OutcomeResolver } from './outcomes'
@@ -51,7 +52,6 @@ import type {
   PluginManifest,
 } from '@pairlens/plugin-system/types'
 import type { Candle, Timeframe } from '@pairlens/shared/types'
-import type { OrderParams } from '@pairlens/market-engine/types'
 import type { PredictionSlot, PredictionVenueConfig } from './types'
 
 export type { PredictionVenueConfig, PredictionExchangeLike } from './types'
@@ -348,24 +348,17 @@ export function createPredictionConnectorPlugin(
         return trading.cancelOrder(orderId, pair, slot)
       }
 
-      const refused = refusePaperOnLive(p['mode'], slot.mode)
-      if (refused) return refused
-
-      const order: OrderParams = {
+      const read = readOrder(p, {
+        venue: venue.displayName,
         market: venue.marketId,
-        pair: String(p['pair'] ?? context.pair),
-        side: String(p['side'] ?? 'buy') as 'buy' | 'sell',
-        type: String(p['type'] ?? 'limit') as 'market' | 'limit',
-        // Contracts, not a base-asset amount — one contract settles at 1 unit
-        // of collateral if the outcome wins.
-        size: String(p['size'] ?? '0'),
-        price: p['price'] ? String(p['price']) : undefined,
-        mode: slot.mode,
-        clientOrderId: p['clientOrderId']
-          ? String(p['clientOrderId'])
-          : undefined,
-      }
-      return trading.placeOrder(order, slot)
+        account: slot.mode,
+        accounts: slots.size,
+        // One contract settles at 1 unit of collateral if the outcome wins.
+        units: contractUnits,
+        options: ['marketPrice'],
+      })
+      if ('refused' in read) return read.refused
+      return trading.placeOrder(read.order, slot)
     }
 
     if (capability === 'trading:balances') {

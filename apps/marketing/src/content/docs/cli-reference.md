@@ -111,13 +111,16 @@ contacts any venue.
 bun apps/cli/src/index.ts order --market okx --pair BTC-USDT --side buy --size 0.001 --mode paper
 ```
 
-| Flag      | Meaning                          | Default  |
-| --------- | -------------------------------- | -------- |
-| `--side`  | `buy` or `sell`                  | required |
-| `--size`  | Order size                       | required |
-| `--type`  | `market` or `limit`              | `market` |
-| `--price` | Limit price, when `--type limit` | none     |
-| `--mode`  | `paper` or `live`                | `paper`  |
+| Flag      | Meaning                                                              | Default  |
+| --------- | -------------------------------------------------------------------- | -------- |
+| `--side`  | `buy` or `sell`                                                      | required |
+| `--size`  | How many coins or shares. Contracts on futures and prediction venues | required |
+| `--type`  | `market` or `limit`                                                  | `market` |
+| `--price` | Limit price. Needed with `--type limit`, refused with `market`       | none     |
+| `--mode`  | `paper` or `live`                                                    | `paper`  |
+
+`--size` is never an amount of money. `--size 600` on `BTC-USDT` is 600 BTC, not
+600 USDT.
 
 `--side`, `--type`, and `--mode` take exactly the words above. Anything else,
 `Paper` included, ends the command before it contacts the venue.

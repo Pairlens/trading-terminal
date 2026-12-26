@@ -194,19 +194,8 @@ describe('the provisioning effect', () => {
     )
   })
 
-  test('the position cap measures against the venue-scoped portfolio', () => {
-    // The bare id reads a futures-only account as a portfolio of zero, and a
-    // zero denominator disables the cap.
-    expect(provider).toContain('balanceScopeFor(credentialId, market)')
-  })
-
   test('a streamed balance keeps the mark of a shared account', () => {
     // Without it the next update counts the same money twice.
     expect(provider).toContain('sameAsSpot: b.sameAsSpot')
-  })
-
-  test('the guard resolves a contract size the caller did not send', () => {
-    // Copilot and bot orders arrive hintless.
-    expect(provider).toContain('contractSizeFor(market, pair)')
   })
 })
