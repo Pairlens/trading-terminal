@@ -1,0 +1,75 @@
+---
+// Copyright (c) 2026 Juan Ignacio Molina Estrada
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import {
+  Answer,
+  ArrowOutIcon,
+  Button,
+  Ground,
+  Lead,
+  Title,
+} from '@pairlens/design-system'
+import { type } from '@pairlens/design-system/classes'
+import { SITE } from '@/lib/site'
+---
+
+<Ground on="page" band className="home-privacy" aria-labelledby="privacy">
+  <Answer id="privacy" question="Who holds my keys?">You do.</Answer>
+  <div class="home-privacy-copy">
+    <Title as="h3">Your keys stay local.</Title>
+    <Lead>
+      Pairlens runs on your device. It stores your exchange keys in your
+      computer's keychain or your browser's encrypted vault.
+    </Lead>
+    <Title as="h3">Your orders go direct.</Title>
+    <Lead>
+      Your device signs each order and sends it straight to your exchange or
+      broker. No Pairlens server handles it.
+    </Lead>
+    <p class="pds-body">
+      You can use your own VPN where your exchange allows it.
+    </p>
+  </div>
+  <div class="pds-row">
+    <Button href={SITE.repo}>
+      Read the code on GitHub <ArrowOutIcon size={18} />
+    </Button>
+    <a class={type.link} href="/docs/architecture">How Pairlens works</a>
+  </div>
+
+  <!-- A cutout in the cover. The words beneath it never move. -->
+  <svg
+    class="home-keyhole"
+    aria-hidden="true"
+    width="100%"
+    height="100%"
+    viewBox="-500 -475 1000 1000"
+    preserveAspectRatio="xMidYMid slice"
+  >
+    <path
+      fill-rule="evenodd"
+      d="M-850 -850H850V850H-850Z M-15 37A40 40 0 1 1 15 37L28 84Q29 89 24 89H-24Q-29 89 -28 84Z"
+    />
+  </svg>
+</Ground>
+
+<script>
+  import { onScreen, reducedMotion } from '@pairlens/design-system/behaviors'
+
+  document.addEventListener('astro:page-load', () => {
+    const section = document.querySelector<HTMLElement>('.home-privacy')
+    if (!section || reducedMotion()) return
+
+    const stop = onScreen(
+      section,
+      (visible) => {
+        if (!visible) return
+        stop()
+        section.dataset.unlock = 'open'
+      },
+      0.66,
+    )
+    section.dataset.unlock = 'closed'
+    document.addEventListener('astro:before-swap', stop, { once: true })
+  })
+</script>

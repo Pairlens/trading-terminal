@@ -6,7 +6,6 @@ import '@/styles/moving.css'
 import '@/styles/pages/home.css'
 import {
   Answer,
-  ArrowOutIcon,
   Button,
   Ground,
   Lead,
@@ -22,8 +21,8 @@ import SiteFooter from '@/components/SiteFooter.astro'
 import LaunchBlock from '@/components/LaunchBlock.astro'
 import AskDemo from '@/components/home/AskDemo'
 import MoveWall from '@/components/home/MoveWall'
-import OrderRoute from '@/components/home/OrderRoute.astro'
 import PhoneTour from '@/components/home/PhoneTour'
+import Privacy from '@/components/home/Privacy.astro'
 import { AssetClasses } from '@/components/home/AssetClasses'
 import { ScanSticker } from '@/components/home/ScanSticker'
 import { Promises } from '@/components/home/Promises'
@@ -131,33 +130,7 @@ const RECEIPT = [
       </PhoneTour>
     </Ground>
 
-    <Ground on="cyan" band aria-labelledby="privacy">
-      <div class="home-privacy">
-        <div>
-          <Answer id="privacy" question="Who holds my keys?">You do.</Answer>
-          <Lead>
-            Pairlens runs on your device. Your exchange keys stay in your
-            computer's keychain or your browser's encrypted vault.
-          </Lead>
-        </div>
-        <OrderRoute />
-        <div>
-          <Lead>
-            Your orders go straight to your exchange or broker. They never
-            pass through a Pairlens server.
-          </Lead>
-          <p class="pds-body">
-            You can use your own VPN where your exchange allows it.
-          </p>
-          <div class="pds-row">
-            <Button href={SITE.repo} variant="second">
-              Read the code on GitHub <ArrowOutIcon size={18} />
-            </Button>
-            <a class={type.link} href="/docs/architecture">How Pairlens works</a>
-          </div>
-        </div>
-      </div>
-    </Ground>
+    <Privacy />
 
     <Ground on="iris" band aria-labelledby="catch">
       <Answer id="catch" question="What does Pairlens cost?" largest>
