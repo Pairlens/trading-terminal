@@ -45,7 +45,13 @@
 import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
-import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
+import type {
+  CcxtBracket,
+  CcxtExchangeCtor,
+  CcxtExchangeLike,
+  CcxtRounding,
+  CcxtVenueConfig,
+} from '../types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
 import type {
   PluginInstance,
@@ -78,7 +84,7 @@ export const BINANCE_ADAPTER_INFO: MarketAdapterInfo = {
   ],
   iconUrl: ICON_URL,
   triggerOrders: true,
-  triggerNeedsLimitPrice: true,
+  brackets: true,
 }
 
 export const binanceMarketConnectorManifest: PluginManifest =
@@ -91,7 +97,7 @@ export const binanceMarketConnectorManifest: PluginManifest =
     abbr: 'BN',
     tickerSnapshot: true,
     triggerOrders: true,
-    triggerNeedsLimitPrice: true,
+    brackets: true,
     trades: true,
     headerImage:
       'https://public.bnbstatic.com/image/cms/blog/20240531/6422bedf-f72e-44e8-be9e-bf77d329bdbd.png',
@@ -233,6 +239,7 @@ export const binanceCcxtVenue: CcxtVenueConfig = {
   // page that filters to nothing latches `exhausted` for the session.
   historyPageParams: (endTs) => ({ until: pageEndMs(endTs) }),
   livenessTimeoutMs: 120_000,
+  placeBracket: placeOco,
   applyUrls: (exchange, country) => {
     const us = country.toUpperCase() === 'US'
     const restHost = us ? 'https://api.binance.us' : 'https://api.binance.com'
@@ -268,6 +275,49 @@ export const binanceCcxtVenue: CcxtVenueConfig = {
       info: { orderTypes: SPOT_ORDER_TYPES },
     }
   },
+}
+
+/**
+ * A stop loss and a take profit as a one-cancels-the-other pair.
+ *
+ * Spot sets the coins aside for the first exit, so a second one on the same
+ * coins is refused for want of a balance. ccxt has the address and no method.
+ *
+ * The target is a LIMIT_MAKER and not a TAKE_PROFIT because an account may
+ * have five waiting orders per pair (MAX_NUM_ALGO_ORDERS), and only a
+ * LIMIT_MAKER does not count: three targets with their stops would be six.
+ */
+async function placeOco(
+  exchange: CcxtExchangeLike,
+  { symbol, amount, stopPrice, targetPrice, params }: CcxtBracket,
+): Promise<Record<string, unknown>> {
+  const { clientOrderId, ...rest } = params
+  const binance = exchange as CcxtExchangeLike &
+    CcxtRounding & {
+      privatePostOrderListOco: (
+        request: Record<string, unknown>,
+      ) => Promise<Record<string, unknown>>
+    }
+  const response = await binance.privatePostOrderListOco({
+    symbol: binance.market(symbol)['id'],
+    side: 'SELL',
+    quantity: binance.amountToPrecision(symbol, amount),
+    aboveType: 'LIMIT_MAKER',
+    abovePrice: binance.priceToPrecision(symbol, targetPrice),
+    belowType: 'STOP_LOSS',
+    belowStopPrice: binance.priceToPrecision(symbol, stopPrice),
+    ...(clientOrderId ? { listClientOrderId: clientOrderId } : {}),
+    // The shortest answer does not say which of the two orders is the stop.
+    newOrderRespType: 'RESULT',
+    ...rest,
+  })
+  // Two orders come back. The stop is the one to go by, and cancelling either
+  // takes both.
+  const reports = Array.isArray(response['orderReports'])
+    ? (response['orderReports'] as Array<Record<string, unknown>>)
+    : []
+  const stop = reports.find((order) => order['type'] === 'STOP_LOSS')
+  return { id: stop?.['orderId'] }
 }
 
 export function createBinanceMarketConnectorPlugin(

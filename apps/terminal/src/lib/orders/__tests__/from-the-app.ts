@@ -8,10 +8,7 @@
 import { afterAll } from 'bun:test'
 import { getCoreStepTypes } from '@pairlens/workflow-engine/core-steps'
 import { executeWorkflow } from '@pairlens/workflow-engine/executor'
-import {
-  checkWorkflowMarketCompat,
-  findExitsWithoutLimitPrice,
-} from '@pairlens/workflow-engine/market-compat'
+import { checkWorkflowMarketCompat } from '@pairlens/workflow-engine/market-compat'
 import {
   clearRegistry,
   registerStepTypes,
@@ -155,18 +152,14 @@ export async function planBuys(
     updatedAt: 0,
     ...workflowTemplateGraph(template),
   }
-  // The ticket asks these two before it starts one.
-  const info = {
+  // The ticket asks this before it starts one.
+  const { metadata } = manifest
+  const triggerOrders = metadata?.['triggerOrders'] === true
+  const [issue] = checkWorkflowMarketCompat(workflow, {
     marketId: market,
-    triggerOrders: manifest.metadata?.['triggerOrders'] === true,
-    triggerNeedsLimitPrice:
-      manifest.metadata?.['triggerNeedsLimitPrice'] === true,
-  }
-  const [issue] = checkWorkflowMarketCompat(workflow, info)
+    triggerOrders,
+  })
   if (issue) return issue.reason
-  if (findExitsWithoutLimitPrice(workflow, info).length > 0) {
-    return 'limit price'
-  }
   const mode = 'mode' in ticket.account ? ticket.account.mode : 'live'
   const { results } = await executeWorkflow(
     workflow,
@@ -174,7 +167,9 @@ export async function planBuys(
     createTicketExecutor({
       placeOrder: place,
       latestPrice: () => price,
-      triggerOrders: info.triggerOrders,
+      triggerOrders,
+      needsLimit: metadata?.['triggerNeedsLimitPrice'] as boolean | 'buy',
+      brackets: metadata?.['brackets'] === true,
       settleMs: 0,
       ...ticket,
     }),

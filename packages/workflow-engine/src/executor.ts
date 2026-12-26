@@ -17,8 +17,10 @@
 // generically — it has no knowledge of specific step types.
 
 import { getStepType } from './step-registry'
+import type { StepExecuteContext } from './step-registry'
 import type {
   OrderExecutor,
+  OrderResult,
   OrderSide,
   StepExecutionResult,
   WorkflowDSL,
@@ -47,6 +49,56 @@ type StepState = {
   hasLiveParent: boolean
   /** Whether this step was skipped (all parent paths skipped/failed) */
   skipped: boolean
+}
+
+type Edges = {
+  inEdges: Map<string, Array<WorkflowEdgeDSL>>
+  outEdges: Map<string, Array<WorkflowEdgeDSL>>
+}
+
+/**
+ * Every exit of the trade that `stepId` closes: the ones beside it and the
+ * ones after it, as long as only exits and splits lie in between. After a
+ * wait, a condition or another order, an exit is a decision for later. A step
+ * where paths meet starts a trade of its own, because it may never run.
+ */
+function exitsOfTheSameTrade(
+  stepId: string,
+  typeOf: (stepId: string) => string | undefined,
+  { inEdges, outEdges }: Edges,
+): Array<string> {
+  const isExit = (id: string) =>
+    getStepType(typeOf(id) ?? '')?.exit !== undefined
+  const passes = (id: string) => isExit(id) || typeOf(id) === 'split'
+  const onlyParent = (id: string) => {
+    const edges = inEdges.get(id) ?? []
+    return edges.length === 1 ? edges[0] : undefined
+  }
+
+  /** The exits and splits right after these edges, reached no other way. */
+  const next = (edges: Array<WorkflowEdgeDSL> = []) =>
+    edges
+      .map((edge) => edge.target)
+      .filter((id) => onlyParent(id) && passes(id))
+
+  let first = stepId
+  let from = onlyParent(first)
+  while (from && passes(from.source)) {
+    first = from.source
+    from = onlyParent(first)
+  }
+  const failed = from?.sourceHandle === 'fail'
+  const queue = from
+    ? next(
+        outEdges
+          .get(from.source)
+          ?.filter((edge) => (edge.sourceHandle === 'fail') === failed),
+      )
+    : [first]
+
+  // The list grows while it is read: what follows an exit is looked at too.
+  for (const id of queue) queue.push(...next(outEdges.get(id)))
+  return queue.filter(isExit)
 }
 
 // ── Exported Helpers ─────────────────────────────────────────────────
@@ -183,6 +235,9 @@ export async function executeWorkflow(
   // the same step — and lets independent branches progress at their own
   // pace.
 
+  /** Exits whose order has already gone out together with another's. */
+  const placedExits = new Map<string, Promise<OrderResult>>()
+
   let active = 0
   let settle!: () => void
   const allSettled = new Promise<void>((resolve) => {
@@ -213,8 +268,9 @@ export async function executeWorkflow(
     if (!childState || childState.result || childState.skipped) return
     childState.pendingParents--
     if (childState.pendingParents > 0) return
-    if (childState.hasLiveParent) {
-      // Another parent already completed on a live path — fire normally
+    if (childState.hasLiveParent || placedExits.has(childId)) {
+      // Another parent already completed on a live path — fire normally. So
+      // does an exit that is already at the exchange, to say so.
       fire(childId)
       return
     }
@@ -265,6 +321,43 @@ export async function executeWorkflow(
     }
   }
 
+  /**
+   * Sends the exits of one trade together and hands each step its own answer.
+   * They all close the same trade, so what this step knows about it holds for
+   * the others, which have not run yet.
+   */
+  const placeTogether = (execCtx: StepExecuteContext): void => {
+    const { id } = execCtx.step
+    if (!executor.placeExits || placedExits.has(id)) return
+    const exits = exitsOfTheSameTrade(
+      id,
+      (one) => stepStates.get(one)?.stepType,
+      { inEdges, outEdges },
+    )
+    if (exits.length < 2) return
+    const orders = exits.map((one) => {
+      const step = workflow.steps.find((s) => s.id === one)!
+      return getStepType(step.type)!.exit!({ ...execCtx, step })
+    })
+    const { effectiveSize, tgtCcy, entryPrice, openedSide } = execCtx
+    const answers = executor.placeExits(
+      orders,
+      toBaseSize(effectiveSize, tgtCcy, entryPrice || execCtx.currentPrice),
+    )
+    exits.forEach((one, index) => {
+      Object.assign(stepStates.get(one)!, {
+        effectiveSize,
+        tgtCcy,
+        entryPrice,
+        openedSide,
+      })
+      const answer = answers.then((all) => all[index])
+      // Each step reads it when its turn comes, which can be a while.
+      answer.catch(() => undefined)
+      placedExits.set(one, answer)
+    })
+  }
+
   const runStep = async (stepId: string): Promise<void> => {
     const state = stepStates.get(stepId)!
     if (state.result || state.skipped) return
@@ -274,7 +367,7 @@ export async function executeWorkflow(
     const label = stepDef?.label ?? step.type
 
     let result: StepExecutionResult
-    if (signal?.aborted) {
+    if (signal?.aborted && !placedExits.has(stepId)) {
       result = {
         stepId: step.id,
         stepType: step.type,
@@ -293,7 +386,7 @@ export async function executeWorkflow(
             stepDef.needsPrice === false
               ? 0
               : await executor.getCurrentPrice(ctx.market, ctx.pair)
-          result = await stepDef.execute({
+          const execCtx: StepExecuteContext = {
             step,
             ctx,
             executor,
@@ -303,7 +396,20 @@ export async function executeWorkflow(
             entryPrice: state.entryPrice,
             openedSide: state.openedSide,
             signal,
-          })
+          }
+          if (stepDef.exit) placeTogether(execCtx)
+          const placed = placedExits.get(stepId)
+          result = await stepDef.execute(
+            placed
+              ? {
+                  ...execCtx,
+                  executor: {
+                    ...executor,
+                    placeConditionalOrder: () => placed,
+                  },
+                }
+              : execCtx,
+          )
         } else {
           // Passthrough for steps without execute (e.g. split)
           result = {
@@ -314,7 +420,7 @@ export async function executeWorkflow(
           }
         }
       } catch (err) {
-        const cancelled = signal?.aborted === true
+        const cancelled = signal?.aborted === true && !placedExits.has(stepId)
         result = {
           stepId: step.id,
           stepType: step.type,

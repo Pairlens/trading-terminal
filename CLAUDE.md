@@ -229,6 +229,12 @@ missing or unknown field instead of guessing. The guesses are what went wrong in
 December 2026: a paper order without a mode was live, 1000 DOGE without a unit
 was 1000 contracts.
 
+A stop loss and a take profit on the same coins are one order where the venue
+sets the coins aside for the first exit: `bracket` on the order, `placeBracket`
+in the venue config, `brackets` in the manifest (Binance, Coinbase). Refused,
+the stop goes out alone. The ticket's executor pairs them
+(`lib/workflows/ticket-executor.ts`), and only the coins asked for twice.
+
 The path is tested whole, from each place an order starts (ticket, assistant,
 bot, plan, command line) to the request that leaves:
 `apps/terminal/src/lib/orders/__tests__/*-at-the-exit.test.ts` and

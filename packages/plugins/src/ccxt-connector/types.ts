@@ -60,6 +60,21 @@ export type CcxtMarketSeed = {
   info?: Record<string, unknown>
 }
 
+/** Numbers the way the venue takes them. Every ccxt class has both. */
+export type CcxtRounding = {
+  amountToPrecision: (symbol: string, amount: number) => string
+  priceToPrecision: (symbol: string, price: number) => string
+}
+
+/** A stop loss and a take profit on the same coins. Always sells. */
+export type CcxtBracket = {
+  symbol: string
+  amount: number
+  stopPrice: number
+  targetPrice: number
+  params: Record<string, unknown>
+}
+
 /**
  * The slice of a ccxt Pro exchange instance the bridge drives.
  *
@@ -640,8 +655,23 @@ export type CcxtVenueConfig = {
     trigger: OrderTrigger,
     side: 'buy' | 'sell',
   ) => Record<string, unknown>
-  /** Trigger orders need a limit price, where `exchange.has` does not say so. */
+  /**
+   * Trigger orders need a limit price here.
+   *
+   * Never taken from `exchange.has`: ccxt says `createStopMarketOrder: false`
+   * on Binance and Gate, and both take a stop loss at market.
+   */
   triggerNeedsLimitPrice?: boolean
+  /**
+   * Sends a stop loss and a take profit for the same coins as one order, of
+   * which the exchange cancels the half that is left when the other fills.
+   * For exchanges that set the coins aside for the first exit and refuse the
+   * second. Absent, an order with `bracket` is refused.
+   */
+  placeBracket?: (
+    exchange: CcxtExchangeLike,
+    bracket: CcxtBracket,
+  ) => Promise<Record<string, unknown>>
   /**
    * The venue has stops and no take profit type. A take profit rests as a
    * limit order instead: its price is on the far side of the market, so it

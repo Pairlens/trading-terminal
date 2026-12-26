@@ -68,7 +68,11 @@ function orderAnalyticsProps(order: TerminalOrder): TradeEventProps {
         ? 'broker'
         : 'cex',
     side: order.side,
-    order_type: order.trigger ? `trigger_${order.type}` : order.type,
+    order_type: order.bracket
+      ? 'bracket'
+      : order.trigger
+        ? `trigger_${order.type}`
+        : order.type,
     mode: order.mode,
     source: order.analyticsSource ?? 'trade_panel',
     ...(mev ? { mev } : {}),

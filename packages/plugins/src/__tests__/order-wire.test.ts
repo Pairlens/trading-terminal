@@ -35,6 +35,8 @@ type VenueCase = {
   /** What makes the message a paper one, or null where paper is refused. */
   paper: ((message: WireMessage) => boolean) | null
   sell: Expected
+  /** A stop loss and a take profit as one order, where the venue takes it. */
+  bracket?: Record<string, unknown>
 }
 
 const NEEDS_LIMIT = 'only accepts trigger orders with a limit price'
@@ -52,10 +54,19 @@ const CASES: Record<string, VenueCase> = {
   binance: {
     paper: host('testnet.binance.vision'),
     sell: {
-      slMarket: NEEDS_LIMIT,
+      slMarket: { type: 'STOP_LOSS', stopPrice: '57000', quantity: '10' },
       slLimit: { type: 'STOP_LOSS_LIMIT', stopPrice: '57000', price: '56900' },
-      tpMarket: NEEDS_LIMIT,
+      tpMarket: { type: 'TAKE_PROFIT', stopPrice: '63000', quantity: '10' },
       tpLimit: { type: 'TAKE_PROFIT_LIMIT', stopPrice: '63000' },
+    },
+    bracket: {
+      side: 'SELL',
+      quantity: '10',
+      aboveType: 'LIMIT_MAKER',
+      abovePrice: '63000',
+      belowType: 'STOP_LOSS',
+      belowStopPrice: '57000',
+      newOrderRespType: 'RESULT',
     },
   },
   okx: {
@@ -89,9 +100,16 @@ const CASES: Record<string, VenueCase> = {
     paper: (m) =>
       ['api-testnet.gateapi.io', 'ws-testnet.gate.com'].includes(m.host),
     sell: {
-      slMarket: NEEDS_LIMIT,
+      // Gate wants a price even where it sells at market.
+      slMarket: {
+        trigger: { price: '57000', rule: '<=', expiration: MONTH },
+        put: { type: 'market', side: 'sell', amount: '10', price: '54150' },
+      },
       slLimit: { trigger: { price: '57000', rule: '<=', expiration: MONTH } },
-      tpMarket: NEEDS_LIMIT,
+      tpMarket: {
+        trigger: { price: '63000', rule: '>=', expiration: MONTH },
+        put: { type: 'market', side: 'sell', amount: '10', price: '59850' },
+      },
       tpLimit: { trigger: { price: '63000', rule: '>=', expiration: MONTH } },
     },
   },
@@ -153,6 +171,16 @@ const CASES: Record<string, VenueCase> = {
         },
       },
     },
+    bracket: {
+      side: 'SELL',
+      order_configuration: {
+        trigger_bracket_gtc: {
+          base_size: '10',
+          limit_price: '63000',
+          stop_trigger_price: '57000',
+        },
+      },
+    },
   },
   bitget: {
     paper: header('paptrading'),
@@ -172,18 +200,22 @@ const CASES: Record<string, VenueCase> = {
   htx: {
     paper: null,
     sell: {
-      slMarket: NEEDS_LIMIT,
+      slMarket: {
+        accountId: 7,
+        orderType: 'market',
+        orderSide: 'sell',
+        orderSize: '10',
+        stopPrice: '57000',
+        timeInForce: 'ioc',
+      },
       slLimit: {
-        type: 'sell-stop-limit',
-        'stop-price': '57000',
-        operator: 'lte',
+        orderType: 'limit',
+        orderPrice: '56900',
+        stopPrice: '57000',
+        timeInForce: 'gtc',
       },
-      tpMarket: NEEDS_LIMIT,
-      tpLimit: {
-        type: 'sell-stop-limit',
-        'stop-price': '63000',
-        operator: 'gte',
-      },
+      tpMarket: { orderType: 'market', stopPrice: '63000' },
+      tpLimit: { orderType: 'limit', orderPrice: '62900', stopPrice: '63000' },
     },
   },
   bitfinex: {
@@ -273,6 +305,10 @@ const EXITS: Record<Shape, Partial<OrderParams>> = {
   slLimit: { type: 'limit', price: '56900', trigger: sl },
   tpMarket: { type: 'market', trigger: tp },
   tpLimit: { type: 'limit', price: '62900', trigger: tp },
+}
+const BRACKET: Partial<OrderParams> = {
+  type: 'market',
+  bracket: { stopPrice: '57000', targetPrice: '63000' },
 }
 const PLAIN: Record<string, Partial<OrderParams>> = {
   'market sell': { type: 'market' },
@@ -448,6 +484,53 @@ describe('Bitvavo', () => {
   })
 })
 
+describe('HTX', () => {
+  const EXIT_ID = 'a1b2c3'
+
+  it('does not wait for a price that is already passed', async () => {
+    // HTX reads the direction off the market: a stop loss at 61000 with the
+    // market at 60000 would sell when the price goes UP to 61000.
+    const venue = await venueConfig('htx')
+    for (const [triggerType, triggerPrice] of [
+      ['sl', '61000'],
+      ['tp', '59000'],
+    ] as const) {
+      const { sent, result } = await placeOnWire(venue, {
+        mode: 'live',
+        trigger: { triggerPrice, triggerType },
+      })
+      expect(sent).toEqual([])
+      expect(result.error).toContain('already past')
+    }
+  })
+
+  it('goes by our id, because a waiting order has no other', async () => {
+    const venue = await venueConfig('htx')
+    const place = await placeOnWire(venue, {
+      mode: 'live',
+      clientOrderId: EXIT_ID,
+      ...EXITS.slMarket,
+    })
+    expect(place.sent[0]?.body).toMatchObject({ clientOrderId: EXIT_ID })
+    const cancel = await cancelOnWire(venue, EXIT_ID, { trigger: true })
+    expect(cancel.sent[0]).toMatchObject({
+      path: '/v2/algo-orders/cancellation',
+      body: { clientOrderIds: [EXIT_ID] },
+    })
+    // A number is a stop limit from before, which cancels like any order.
+    const old = await cancelOnWire(venue, '1234567', { trigger: true })
+    expect(old.sent[0]?.path).toBe('/v1/order/orders/1234567/submitcancel')
+  })
+})
+
+describe('Coinbase', () => {
+  it('cancels an exit with nothing but its id', async () => {
+    const venue = await venueConfig('coinbase')
+    const { sent } = await cancelOnWire(venue, 'an-exit', { trigger: true })
+    expect(sent[0]?.body).toEqual({ order_ids: ['an-exit'] })
+  })
+})
+
 describe('exits on a classic Bitget account', () => {
   it('wait as a plan order', async () => {
     // ccxt throws on `stopLossPrice` there, and drops `triggerPrice` on a
@@ -477,13 +560,13 @@ describe('orders on the wire', () => {
     expect(Object.keys(CASES).sort()).toEqual(files.sort())
   })
 
-  for (const [name, { futures = false, paper, sell }] of Object.entries(
-    CASES,
-  )) {
+  for (const [name, one] of Object.entries(CASES)) {
+    const { futures = false, paper, sell, bracket } = one
     describe(name, () => {
       it('marks every paper order, or sends none', async () => {
         const venue = await venueConfig(name)
-        for (const [label, order] of Object.entries({ ...PLAIN, ...EXITS })) {
+        const orders = { ...PLAIN, ...EXITS, ...(bracket ? { BRACKET } : {}) }
+        for (const [label, order] of Object.entries(orders)) {
           if (futures && order.tgtCcy) continue
           const { sent } = await placeOnWire(
             venue,
@@ -511,16 +594,34 @@ describe('orders on the wire', () => {
           expect(sent[0]?.body).toMatchObject(expected)
         })
       }
+
+      if (futures) return
+      it('sends both exits as one order, or says it cannot', async () => {
+        const { sent, result } = await placeOnWire(await venueConfig(name), {
+          mode: 'live',
+          ...BRACKET,
+        })
+        if (!bracket) {
+          expect(sent).toEqual([])
+          expect(result.error).toContain('as one order')
+          return
+        }
+        expect(sent).toHaveLength(1)
+        expect(sent[0]?.via).toBe('rest')
+        expect(sent[0]?.body).toMatchObject(bracket)
+      })
     })
   }
 
-  it('says up front where an exit needs a limit price', async () => {
-    // The ticket reads this from the manifest and does not start a workflow
-    // whose exits would be refused after its entry has filled.
-    const said: Array<string> = []
-    const refused: Array<string> = []
-    for (const [name, { futures, sell }] of Object.entries(CASES)) {
-      if (sell.slMarket === NEEDS_LIMIT) refused.push(name)
+  it('says up front how a venue takes its exits', async () => {
+    // Workflows read both from the manifest and shape their exits by it, so
+    // that none is refused after the entry has filled.
+    const said: Record<string, unknown> = {}
+    const found: Record<string, unknown> = {}
+    for (const [name, { futures, sell, bracket }] of Object.entries(CASES)) {
+      const needsLimit = sell.slMarket === NEEDS_LIMIT
+      if (needsLimit || bracket)
+        found[name] = { needsLimit, brackets: bracket !== undefined }
       const dir = futures ? FUTURES_VENUES : SPOT_VENUES
       const module = (await import(join(dir, `${name}.ts`))) as Record<
         string,
@@ -530,9 +631,11 @@ describe('orders on the wire', () => {
         key.endsWith('Manifest'),
       )?.[1]
       expect(manifest).toBeDefined()
-      if (manifest?.metadata?.triggerNeedsLimitPrice === true) said.push(name)
+      const needs = manifest?.metadata?.['triggerNeedsLimitPrice'] === true
+      const brackets = manifest?.metadata?.['brackets'] === true
+      if (needs || brackets) said[name] = { needsLimit: needs, brackets }
     }
-    expect(said).toEqual(refused)
+    expect(said).toEqual(found)
   })
 
   it('leaves no exit that ends by itself, except on Gate', async () => {
@@ -551,7 +654,8 @@ describe('orders on the wire', () => {
     const found: Record<string, Array<string>> = {}
     for (const [name, { futures = false }] of Object.entries(CASES)) {
       const venue = await venueConfig(name)
-      for (const order of Object.values(EXITS)) {
+      for (const order of [...Object.values(EXITS), BRACKET]) {
+        if (futures && order === BRACKET) continue
         const { sent } = await placeOnWire(
           venue,
           { mode: 'live', ...order },
@@ -591,19 +695,31 @@ describe('orders on the wire', () => {
   })
 
   it('waits on the other side for a short', async () => {
-    const buy = async (name: string, trigger: typeof sl | typeof tp) => {
-      const { sent } = await placeOnWire(await venueConfig(name), {
+    const { sent } = await placeOnWire(await venueConfig('gate'), {
+      mode: 'live',
+      side: 'buy',
+      type: 'limit',
+      price: '60000',
+      trigger: sl,
+    })
+    expect(sent[0]?.body).toMatchObject({ trigger: { rule: '>=' } })
+  })
+
+  it('buys at market behind a trigger where the size is clear', async () => {
+    const buy = async (name: string) => {
+      const { sent, result } = await placeOnWire(await venueConfig(name), {
         mode: 'live',
         side: 'buy',
-        type: 'limit',
-        price: '60000',
-        trigger,
+        type: 'market',
+        size: '0.01',
+        trigger: { triggerPrice: '63000', triggerType: 'sl' },
       })
-      return sent[0]?.body
+      return { ...sent[0]?.body, error: result.error }
     }
-    expect(await buy('htx', sl)).toMatchObject({ operator: 'gte' })
-    expect(await buy('htx', tp)).toMatchObject({ operator: 'lte' })
-    expect(await buy('gate', sl)).toMatchObject({ trigger: { rule: '>=' } })
+    expect(await buy('binance')).toMatchObject({ quantity: '0.01' })
+    // An amount of money on HTX, at the price it triggers at.
+    expect(await buy('htx')).toMatchObject({ orderValue: '630' })
+    expect((await buy('gate')).error).toContain('in coins or in money')
   })
 
   it('buys for an amount of money on KuCoin', async () => {

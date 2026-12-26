@@ -107,8 +107,9 @@ while you are still calm.
 In Pairlens the third order type, **Workflow**, is how you place one. Build the
 chain once on the [Workflows](/docs/build-a-workflow) canvas, then select it in
 the ticket and run it. A market order step opens the trade, and the take-profit
-and stop-loss steps after it go to the exchange right away. When one of them
-closes the trade, cancel the other: Pairlens does not do that yet.
+and stop-loss steps after it go to the exchange right away. On Binance and
+Coinbase they go as one order, and the exchange cancels one when the other fills.
+Elsewhere, cancel the one that is left yourself: Pairlens does not do that yet.
 
 If a step is not supported at your exchange, the ticket tells you before you run
 anything, naming the step and the reason. Stop-losses in particular need the

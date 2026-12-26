@@ -22,6 +22,7 @@
  * another connector, and a throw would bury the sentence.
  */
 import type {
+  OrderBracket,
   OrderParams,
   OrderResult,
   OrderSide,
@@ -34,6 +35,8 @@ import type {
 export type OrderOption =
   /** Take profit or stop loss, resting at the exchange. */
   | 'trigger'
+  /** Both of them as one order, on the same coins. */
+  | 'bracket'
   | 'reduceOnly'
   | 'leverage'
   | 'extendedHours'
@@ -194,6 +197,18 @@ export function readOrder(
       'This order waits for a trigger price, and the trigger cannot be read.',
     )
   }
+  const bracket = bracketOf(raw['bracket'])
+  if (bracket === 'unreadable') {
+    return refuse(
+      'This order is a stop loss and a take profit in one, and their prices cannot be read.',
+    )
+  }
+  // The other way up or on a buy it is a different order from the one meant.
+  if (bracket && (side !== 'sell' || type !== 'market' || trigger)) {
+    return refuse(
+      'A stop loss and a take profit in one order only sell, at market, and wait for no other price.',
+    )
+  }
   for (const key of ['reduceOnly', 'extendedHours'] as const) {
     const value = raw[key]
     if (value !== undefined && typeof value !== 'boolean') {
@@ -223,7 +238,11 @@ export function readOrder(
     )
   }
   const unit = raw['tgtCcy']
-  const units = rules.units({ side, type, trigger: trigger !== undefined })
+  const units = rules.units({
+    side,
+    type,
+    trigger: trigger !== undefined || bracket !== undefined,
+  })
   if (!isUnit(unit)) {
     return refuse(
       `This order does not say what its size of ${String(size)} counts.`,
@@ -251,6 +270,7 @@ export function readOrder(
     tgtCcy: unit,
     mode: rules.account,
     ...(trigger ? { trigger } : {}),
+    ...(bracket ? { bracket } : {}),
     ...(raw['reduceOnly'] === true ? { reduceOnly: true } : {}),
     ...(raw['extendedHours'] === true ? { extendedHours: true } : {}),
     ...(typeof leverage === 'number' ? { leverage } : {}),
@@ -292,4 +312,14 @@ function triggerOf(value: unknown): OrderTrigger | 'unreadable' | undefined {
   if (amountOf(triggerPrice) === null) return 'unreadable'
   if (triggerType !== 'tp' && triggerType !== 'sl') return 'unreadable'
   return { triggerPrice: String(triggerPrice), triggerType }
+}
+
+function bracketOf(value: unknown): OrderBracket | 'unreadable' | undefined {
+  if (value === undefined) return undefined
+  if (typeof value !== 'object' || value === null) return 'unreadable'
+  const { stopPrice, targetPrice } = value as Record<string, unknown>
+  const stop = amountOf(stopPrice)
+  const target = amountOf(targetPrice)
+  if (stop === null || target === null || stop >= target) return 'unreadable'
+  return { stopPrice: String(stopPrice), targetPrice: String(targetPrice) }
 }

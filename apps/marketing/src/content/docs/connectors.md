@@ -4,7 +4,7 @@ description: Every exchange connector in the Pairlens crypto trading terminal, 1
 group: builders
 order: 4
 eyebrow: For builders
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 5 min read
 ---
 
@@ -88,8 +88,10 @@ from the hosted terminal.
 
 Every CEX connector is built from one shared factory,
 `createCexConnectorPlugin`, which is a base class rather than a plugin itself.
-Upbit is the exception on trigger orders: it has none, so stop-loss steps are
-refused there rather than faked.
+Upbit and MEXC are the exceptions on trigger orders: they have none, so
+stop-loss steps are refused there rather than faked. Binance and Coinbase also
+take a stop loss and a take profit as one order, which is what a
+[workflow](/docs/build-a-workflow) sends them.
 
 The five futures connectors ride a sibling factory,
 `createCcxtFuturesConnectorPlugin`, which reuses the same shell but forks

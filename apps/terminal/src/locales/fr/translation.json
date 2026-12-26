@@ -3994,7 +3994,7 @@
       "amountBack": "{{amount}} récupérés",
       "thatIsMaxLoss": "C’est la perte maximale",
       "workflowNoEntry": "Ce plan ferme une position sans jamais l’ouvrir. Ajoutez un ordre au marché avant ses sorties.",
-      "workflowNeedsLimit": "{{venue}} exige un prix limite sur un stop loss ou un take profit, et les sorties de ce plan sont au marché. Elles seraient refusées : ce plan ne peut donc pas être lancé ici."
+      "workflowStopRoom": "Sur {{venue}}, le stop loss de ce plan s'exécute jusqu'à 5 % au-delà de son prix. Si le marché va plus vite, l'ordre reste en attente à ce niveau."
     },
     "status": {
       "connecting": "Connexion…",

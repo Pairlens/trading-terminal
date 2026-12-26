@@ -133,6 +133,16 @@ export type OrderExecutor = {
   placeConditionalOrder: (
     params: ConditionalOrderParams,
   ) => Promise<OrderResult>
+  /**
+   * All the exits of one trade at once, for a venue that sets the coins aside
+   * for the first of them and would refuse the next. `bought` is how many
+   * coins they close between them. Answers one result per exit, in the order
+   * they came. Left out, each goes on its own to `placeConditionalOrder`.
+   */
+  placeExits?: (
+    exits: Array<ConditionalOrderParams>,
+    bought: string,
+  ) => Promise<Array<OrderResult>>
   getCurrentPrice: (market: string, pair: string) => Promise<number>
 }
 

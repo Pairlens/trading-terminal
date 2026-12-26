@@ -3994,7 +3994,7 @@
       "amountBack": "收回 {{amount}}",
       "thatIsMaxLoss": "这就是最大亏损",
       "workflowNoEntry": "这个计划只平仓，从未开仓。请在平仓步骤前添加市价单。",
-      "workflowNeedsLimit": "{{venue}} 的止损和止盈必须带限价，而这个计划的平仓是市价单。它们会被拒绝，所以无法在这里运行。"
+      "workflowStopRoom": "在 {{venue}}，这个计划的止损最多在其价格之外 5% 内成交。如果行情走得更快，订单会停在那里等待。"
     },
     "status": {
       "connecting": "连接中…",

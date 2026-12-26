@@ -3994,7 +3994,7 @@
       "amountBack": "收回 {{amount}}",
       "thatIsMaxLoss": "這就是最大虧損",
       "workflowNoEntry": "這個計畫只平倉，從未開倉。請在出場步驟前加入市價單。",
-      "workflowNeedsLimit": "{{venue}} 的停損和停利必須帶限價，而這個計畫的出場是市價單。它們會被拒絕，所以無法在這裡執行。"
+      "workflowStopRoom": "在 {{venue}}，這個計畫的停損最多在其價格之外 5% 內成交。如果行情走得更快，訂單會停在那裡等待。"
     },
     "status": {
       "connecting": "連線中…",

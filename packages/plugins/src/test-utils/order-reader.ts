@@ -25,6 +25,8 @@ export type ArrivedOrder = {
   price?: number
   /** It waits at the venue until the market gets here. */
   waitsFor?: number
+  /** A take profit in the same order, whose stop loss is `waitsFor`. */
+  target?: number
   reduceOnly?: true
   leverage?: number
 }
@@ -60,17 +62,20 @@ function typeOf<T>(value: unknown, known: Record<string, T>): T {
 function terms({
   price,
   waitsFor,
+  target,
   reduceOnly,
   leverage,
 }: {
   price?: unknown
   waitsFor?: unknown
+  target?: unknown
   reduceOnly?: unknown
   leverage?: unknown
-}): Pick<ArrivedOrder, 'price' | 'waitsFor' | 'reduceOnly' | 'leverage'> {
+}): Omit<ArrivedOrder, 'paper' | 'side' | 'type' | 'size' | 'counts'> {
   return {
     ...(price === undefined ? {} : { price: Number(price) }),
     ...(waitsFor === undefined ? {} : { waitsFor: Number(waitsFor) }),
+    ...(target === undefined ? {} : { target: Number(target) }),
     ...(String(reduceOnly) === 'true' ? { reduceOnly: true } : {}),
     ...(leverage === undefined ? {} : { leverage: Number(leverage) }),
   }
@@ -159,13 +164,31 @@ const binanceSpot = (paper: Reader['paper']): Reader => ({
     type: typeOf(o['type'], {
       MARKET: M,
       LIMIT: L,
+      STOP_LOSS: M,
       STOP_LOSS_LIMIT: L,
+      TAKE_PROFIT: M,
       TAKE_PROFIT_LIMIT: L,
     }),
     ...sizeOf(o, { quantity: 'coins', quoteOrderQty: 'money' }),
     ...terms({ price: o['price'], waitsFor: o['stopPrice'] }),
   }),
 })
+
+/** Binance's pair: what fills above the market, and what fills under it. */
+const binancePair = (o: Fields): ReturnType<Reader['read']> => {
+  if (sideOf(o['side']) !== 'sell') throw new Error('a pair that buys')
+  typeOf(o['aboveType'], { LIMIT_MAKER: L })
+  return {
+    side: 'sell',
+    type: typeOf(o['belowType'], { STOP_LOSS: M, STOP_LOSS_LIMIT: L }),
+    ...sizeOf(o, { quantity: 'coins' }),
+    ...terms({
+      price: o['belowPrice'],
+      waitsFor: o['belowStopPrice'],
+      target: o['abovePrice'],
+    }),
+  }
+}
 
 const kucoin = (futures: boolean): Reader => ({
   paper: futures ? null : (m) => m.path.endsWith('/orders/test'),
@@ -185,8 +208,13 @@ const kucoin = (futures: boolean): Reader => ({
   }),
 })
 
+const BINANCE = binanceSpot(host('testnet.binance.vision'))
+
 const READERS: Record<string, Reader> = {
-  binance: binanceSpot(host('testnet.binance.vision')),
+  binance: {
+    ...BINANCE,
+    read: (o) => ('aboveType' in o ? binancePair(o) : BINANCE.read(o)),
+  },
   mexc: binanceSpot(null),
   okx: okx('coins'),
   'okx-futures': okx('contracts'),
@@ -206,7 +234,11 @@ const READERS: Record<string, Reader> = {
         type,
         size: Number(put['amount']),
         counts: type === M && side === 'buy' ? 'money' : 'coins',
-        ...terms({ price: put['price'], waitsFor: o['trigger']?.price }),
+        ...terms({
+          // Required on a waiting order at market, and read on none.
+          price: type === L ? put['price'] : undefined,
+          waitsFor: o['trigger']?.price,
+        }),
       }
     },
   },
@@ -286,12 +318,19 @@ const READERS: Record<string, Reader> = {
           market_market_ioc: M,
           limit_limit_gtc: L,
           stop_limit_stop_limit_gtc: L,
+          // Its stop sells with a limit of Coinbase's own, 5% further down.
+          trigger_bracket_gtc: M,
         }),
         ...sizeOf(order, { base_size: 'coins', quote_size: 'money' }),
-        ...terms({
-          price: order['limit_price'],
-          waitsFor: order['stop_price'],
-        }),
+        ...(kind === 'trigger_bracket_gtc'
+          ? terms({
+              waitsFor: order['stop_trigger_price'],
+              target: order['limit_price'],
+            })
+          : terms({
+              price: order['limit_price'],
+              waitsFor: order['stop_price'],
+            })),
       }
     },
   },
@@ -327,6 +366,15 @@ const READERS: Record<string, Reader> = {
   htx: {
     paper: null,
     read: (o) => {
+      // An order that waits for a price has an address and words of its own.
+      if (o['orderType'] !== undefined) {
+        return {
+          side: sideOf(o['orderSide']),
+          type: typeOf(o['orderType'], { market: M, limit: L }),
+          ...sizeOf(o, { orderSize: 'coins', orderValue: 'money' }),
+          ...terms({ price: o['orderPrice'], waitsFor: o['stopPrice'] }),
+        }
+      }
       const [side, ...kind] = String(o['type']).split('-')
       const type = typeOf(kind.join('-'), {
         market: M,
