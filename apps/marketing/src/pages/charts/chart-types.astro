@@ -20,17 +20,18 @@ import { SITE } from '@/lib/site'
 
 <Catalog
   catalog="types"
-  title="16 chart types for JavaScript, from candles to Renko"
-  description="Candles, Heikin Ashi, Renko, Kagi, point and figure, lines and areas: every chart type and price scale in Fast Financial Charts, on a live chart. MIT."
-  ask="Just candles?"
-  answer="Pick one of 16."
+  title="16 JavaScript chart types | Fast Financial Charts"
+  description="Compare candlesticks, Renko, Heikin Ashi and more on the same simulated market. Try 16 chart types and four price scales in your browser."
+  ask="How can I display prices?"
+  answer="16 chart types."
   shelves={[...CHART_TYPES, SCALES]}
 >
   <p slot="lead">
-    Every way <a class={type.link} href={SITE.chartsRepo}
+    Switch between candlesticks, Renko and other views in <a
+      class={type.link} href={SITE.chartsRepo}
       >Fast Financial Charts</a
-    > can draw a price. Press one to see it move. It is the same made-up market
-    each time, so what you see is the difference.
+    >. Each example uses the same simulated prices so you can see which
+    patterns stand out.
   </p>
   <Cards
     kind="type"

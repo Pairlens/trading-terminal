@@ -35,9 +35,9 @@ import {
 import { PLUGINS, linkTo } from '@/components/plugins/catalog'
 import { faqJsonLd } from '@/lib/seo'
 
-const title = 'The Pairlens AI assistant, on the AI you already use'
+const title = 'Pairlens AI assistant for charts and trade planning'
 const description =
-  'Connect your ChatGPT plan (desktop app), OpenAI, Anthropic, Google Gemini, xAI, Groq, DeepSeek, OpenRouter or a local model, and the Pairlens assistant reads your charts, draws your levels, researches with sources, writes Python, backtests and drafts trades you approve. Free, with no Pairlens server in between.'
+  'Connect your AI provider or a local model to Pairlens. Ask about a live chart, research a market with sources or draft an order for review.'
 
 /** Every one of them is a plugin with a page. */
 const pluginOf = ({ logo = 'local' }: { logo?: string }) =>
@@ -75,7 +75,7 @@ const COLUMNS = [
     </Ground>
 
     <Ground on="gold" band aria-labelledby="in-charge">
-      <Answer id="in-charge" question="So who is in charge?">You are.</Answer>
+      <Answer id="in-charge" question="Who decides whether to trade?">You do.</Answer>
       <div class="ai-charge">
         <dl class="ai-ruled">
           {
@@ -92,8 +92,8 @@ const COLUMNS = [
     </Ground>
 
     <Ground on="cream" band id="connect" aria-labelledby="connect-it">
-      <Answer id="connect-it" question="How do I connect it?">
-        Four ways in.
+      <Answer id="connect-it" question="How do I connect my AI?">
+        Pick one to start.
       </Answer>
       <div class="ai-ways">
         {
@@ -154,8 +154,8 @@ const COLUMNS = [
         </tbody>
       </table>
       <p class="ai-providers-note">
-        Connect as many as you like and switch between them in the middle of a
-        conversation. Provider terms checked {CHECKED}. <a
+        Switch providers mid-conversation without losing the thread.
+        Provider terms checked {CHECKED}. <a
           class={type.link}
           href="/docs/ai-providers">Read the setup guide</a
         >
@@ -163,7 +163,7 @@ const COLUMNS = [
     </Ground>
 
     <Ground on="orange" band aria-labelledby="privacy">
-      <Answer id="privacy" question="Who can read my chats?">Not us.</Answer>
+      <Answer id="privacy" question="Where do my prompts go?">To your model.</Answer>
       <dl class={cx('ai-ruled', 'ai-private')}>
         {
           PRIVACY.map(({ promise, proof }) => (

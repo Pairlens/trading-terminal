@@ -4,7 +4,7 @@ description: Earn a share of the exchange fees when someone you referred signs u
 group: traders
 order: 11
 eyebrow: For traders
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 2 min read
 ---
 
@@ -40,7 +40,8 @@ works once. If it has to be used by a certain day, we tell you when we send it.
 2. Name your link. It becomes `terminal.pairlens.finance/?ref=your-name`, so
    pick a name your audience knows. Names of exchanges and of Pairlens itself
    are taken.
-3. Enter your email and type the six digits we send you. The link is live.
+3. Enter your email and the six-digit verification code we send you. If your
+   link is under review, wait for approval before sharing it.
 
 Each exchange has its own format. Most want a single code; a few, Kraken among
 them, need two fields. The page checks every code against that exchange's own
@@ -50,9 +51,8 @@ anyone clicks it.
 ## Changing it
 
 On the affiliate page, press **Change it** next to "Already have a link?" and
-enter the same email. Your venues and codes come back into the form, ready to
-edit. An open terminal
-picks up a change within the hour.
+enter the same email. Edit your exchanges or codes and save your changes.
+An open terminal picks up a change within the hour.
 
 A Silver or Gold code raises a Bronze link as well. The name stays the same.
 

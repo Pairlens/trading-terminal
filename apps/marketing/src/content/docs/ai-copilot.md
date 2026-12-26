@@ -1,6 +1,6 @@
 ---
 title: The AI assistant
-description: An assistant that can see your screen, read any market, draw on your charts, write Python, research an asset with sources, and draft trades you approve. What it does, and the one thing it can never do.
+description: Ask your AI to analyze a chart, write Python or draft an order. Learn what the assistant can see and how order approvals and risk limits work.
 group: traders
 order: 4
 eyebrow: For traders
@@ -8,14 +8,13 @@ updated: 26 DEC 2026
 readTime: 14 min read
 ---
 
-Most "AI in a trading app" is a chatbot in a sidebar that cannot see anything you
-are looking at. This one can. It reads your chart, your panels, your positions
-and your risk limits, and it can act: add an indicator, draw a level, set an
-alert, write a strategy, build you a workspace, or draft an order for you to
-approve.
+The assistant can read your current chart, panels, positions and risk limits.
+Ask it to mark a price level, add an indicator, set an alert, write a strategy
+or build a workspace.
 
-It can never place a trade on its own, and it can never move your risk limits.
-More on that boundary below, because it is the part worth trusting.
+By default, you review and confirm each order the assistant drafts. You can
+enable automatic approval for paper trading or a specific exchange. Your risk
+limits apply either way.
 
 ## Opening it
 
@@ -349,10 +348,10 @@ assistant moved you or you clicked something.
 
 ## Order proposals, and the boundary
 
-**The assistant cannot place an order.** What it can do is prepare one: a card in
-the chat with the pair, side, size and price, and its reasoning above it. Paper is
-preselected, unless every account you have on that exchange is live. Nothing is
-sent until you confirm, with the same press-and-hold gesture as the order ticket.
+**By default, each order needs your confirmation.** A card in the chat shows
+the pair, side, size and price, with the assistant's reasoning above it. Paper
+trading is preselected unless every account you have on that exchange is live.
+Press and hold to confirm, just as you would on the order ticket.
 
 It prepares orders for exchanges and brokers, not for anything you trade from a
 wallet. For an on-chain swap, Polymarket or an NFT it sends you to the ticket.

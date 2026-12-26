@@ -85,11 +85,9 @@ function OrderTicket({ asset }: { asset: Asset }) {
   const [confirmed, setConfirmed] = useState(false)
   const { close, stop, target } = study(asset)
   return (
-    <Pane title="Order">
+    <Pane title="Demo order">
       <div className="home-ticket">
-        <p className="home-ticket-title">
-          Buy {ASSETS[asset].name} with both exits set
-        </p>
+        <p className="home-ticket-title">Buy {ASSETS[asset].name}</p>
         <dl className="home-ticket-lines">
           <dt>Buy at</dt>
           <dd>{money(asset, close)}</dd>
@@ -105,12 +103,12 @@ function OrderTicket({ asset }: { asset: Asset }) {
           className="home-confirm"
           onClick={() => setConfirmed(true)}
         >
-          Confirm order
+          Confirm demo order
         </button>
         <p className="home-small" aria-live="polite">
           {confirmed
-            ? 'This is a demo, so nothing was sent.'
-            : 'Nothing is sent until you confirm.'}
+            ? 'Demo complete. No order was sent.'
+            : 'This demo never sends an order.'}
         </p>
       </div>
     </Pane>
@@ -215,13 +213,12 @@ function Outcome() {
     <Pane title="Outcome" note="Polymarket">
       <div className="home-statement">
         <p className="home-statement-title">
-          The Fed raises rates by 25 bps in January
+          The Fed raises rates by a quarter point in January
         </p>
         <div>
           <p className="home-cents">{FED_ODDS[0].cents}¢</p>
           <p className="desk-quiet">
-            The price is the odds. One contract pays $1.00 if it happens and
-            nothing if it does not.
+            Each contract pays $1 if this happens and $0 otherwise.
           </p>
         </div>
       </div>

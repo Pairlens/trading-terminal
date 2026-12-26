@@ -5,10 +5,9 @@
 
 export const SITE = {
   name: 'Pairlens',
-  tagline:
-    'The local-first AI trading terminal. Your keys. Your machine. Your AI. Your rules.',
+  tagline: 'A free trading terminal with your choice of AI',
   description:
-    'A free, source-available, AI-native trading terminal. Run it in your browser or install it on your desktop, and trade crypto and stocks on 15+ exchanges, brokers and DEXs. Your keys, any venue, any country. No middleman, no lock-in.',
+    'Track crypto and US stocks in one free trading terminal. Connect your AI to analyze charts and draft orders. Explore live prices without signing up.',
   url: 'https://pairlens.finance',
   repo: 'https://github.com/Pairlens/trading-terminal',
   chartsRepo: 'https://github.com/Pairlens/fast-financial-charts',

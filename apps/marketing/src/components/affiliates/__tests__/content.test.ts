@@ -44,7 +44,7 @@ describe('the name of a link', () => {
 
 describe('what a claim still needs', () => {
   test('a venue, and then its codes', () => {
-    expect(nextStep(NOTHING_YET)).toBe('Next, pick a venue.')
+    expect(nextStep(NOTHING_YET)).toBe('Next, pick an exchange.')
     const picked = { ...NOTHING_YET, venues: ['kraken'] }
     expect(nextStep(picked)).toBe('Next, paste your Kraken code.')
     // Kraken takes two, so one of them is not enough.

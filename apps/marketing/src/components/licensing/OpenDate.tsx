@@ -125,8 +125,8 @@ export default function OpenDate() {
         </p>
         <p aria-live={idle ? 'off' : 'polite'}>
           {open
-            ? `On ${say(opens)} the last rule goes. You can do anything with ${version}, a competing product included.`
-            : `On ${date} you can use, change and host ${version} for free. The only thing off the table is a competing product.`}
+            ? `As of ${say(opens)}, you can use ${version} under Apache 2.0, including in a competing product.`
+            : `On ${date}, you can use, modify and host ${version} for free. The FSL still restricts competing commercial use.`}
         </p>
       </div>
     </>

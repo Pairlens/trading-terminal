@@ -21,23 +21,23 @@ const picture = (item: IndicatorItem, color: string, cells: Cells) =>
 
 <Catalog
   catalog="indicators"
-  title="91 free chart indicators for JavaScript, MIT licensed"
-  description="Every indicator in Fast Financial Charts, from the RSI to Ichimoku: what it does, a picture, and a live chart to try it on. Free and open source."
-  ask="Do you have the RSI?"
-  answer="And 90 more."
+  title="91 JavaScript indicators | Fast Financial Charts"
+  description="Try 91 indicators, from RSI to Ichimoku, on a simulated market. Adjust the settings and copy the code for your own JavaScript chart."
+  ask="Which indicators can I use?"
+  answer="RSI and 90 more."
   shelves={INDICATORS}
 >
   <p slot="lead">
-    Everything <a class={type.link} href={SITE.chartsRepo}
+    Pick an indicator from <a class={type.link} href={SITE.chartsRepo}
       >Fast Financial Charts</a
-    > can work out about a price. Press one to see it on a running chart, turn its
-    numbers, and take the code. The market is made up, the math is not.
+    >. Adjust its settings on a simulated market, then copy the code for
+    your chart.
   </p>
   <Symbols scenes={INDICATOR_SCENES} />
   <Cards kind="indicator" shelves={INDICATORS} picture={picture} />
   <Stage client:load catalog="indicators" />
   <Own slot="own" kind="indicators">
-    In the Pairlens terminal you can write one <a
+    In the Pairlens terminal you can write your own indicators <a
       class={type.link}
       href="/docs/python-scripts">in Python</a
     >.

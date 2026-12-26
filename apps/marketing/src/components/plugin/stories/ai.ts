@@ -14,7 +14,7 @@ export interface AiStory {
   cost: Named
   quirk: Named
   steps: Steps
-  /** Where the answer to "Who sees my questions?" is not `Only ${who}.` */
+  /** Overrides the destination when there is a routing service or local model. */
   seen?: string
   faq: ReadonlyArray<Question>
   near: ReadonlyArray<string>
@@ -44,14 +44,14 @@ const pasted = (who: string, where: string, extra = ''): Steps => ({
 
 const PER_USE = (who: string): Named => ({
   name: 'You pay for what you use',
-  text: `${who} bills you for each question, and most cost a few cents or less. Pairlens adds nothing and sells no plan.`,
+  text: `${who} bills you directly. Cost depends on the model and how much you use it. Pairlens adds no markup.`,
 })
 
 export const AI: Record<string, AiStory> = {
   'chatgpt-inference': {
     who: 'OpenAI',
-    ask: 'Which AI do I already pay for?',
-    lead: 'If it is ChatGPT, you are done paying. Sign in, and your own plan reads the charts, draws the levels and answers the questions in your terminal.',
+    ask: 'Which subscription can I use?',
+    lead: 'Sign in with an eligible ChatGPT plan in the desktop app. Ask it to read your chart or mark price levels without setting up an API key.',
     title: 'Use your ChatGPT plan in a trading terminal | Pairlens',
     description:
       'Sign in with ChatGPT and let your own plan read charts, draw levels and research markets in the Pairlens desktop app. No API key and no second bill.',
@@ -106,8 +106,8 @@ export const AI: Record<string, AiStory> = {
   },
   'openai-inference': {
     who: 'OpenAI',
-    ask: 'Who makes GPT?',
-    lead: 'OpenAI does, and with a key of your own its models work inside your terminal. They see your chart, your order book and your panels, and they can move them around.',
+    ask: 'Who offers a GPT API key?',
+    lead: 'Connect an OpenAI API key to use GPT in Pairlens. Ask what changed in the order book or have it add an indicator to your chart.',
     title: 'OpenAI GPT models for trading, your own key | Pairlens',
     description:
       'Run the Pairlens trading assistant on GPT models with your own OpenAI API key. It reads charts, draws levels and researches. Your key stays on your device.',
@@ -133,8 +133,8 @@ export const AI: Record<string, AiStory> = {
   },
   'anthropic-inference': {
     who: 'Anthropic',
-    ask: 'Who makes Claude?',
-    lead: 'Anthropic does, and Claude is good company for a trader: it reads the whole screen, thinks before it speaks and shows you what it looked at.',
+    ask: 'Who provides the key for Claude?',
+    lead: 'Connect Claude with an Anthropic API key. Ask it to mark yesterday’s high and low, explain a price move or draft an order for review.',
     title: 'Claude for trading, with your own Anthropic key | Pairlens',
     description:
       'Run the Pairlens trading assistant on Claude with your own Anthropic API key. It reads charts, draws levels and drafts orders you approve. Key stays local.',
@@ -161,7 +161,7 @@ export const AI: Record<string, AiStory> = {
   'gemini-inference': {
     who: 'Google',
     ask: 'Which one is free to start?',
-    lead: 'Google gives you a Gemini key without asking for a card. That is enough to find out if you like having an AI next to your charts.',
+    lead: 'Connect a Gemini API key from Google AI Studio. Try asking about a chart or comparing two markets within the free tier’s limits.',
     title: 'Gemini for trading, free to start | Pairlens',
     description:
       'Run the Pairlens trading assistant on Google Gemini. The key from Google AI Studio has a free tier, it takes a minute, and it stays on your device.',
@@ -190,8 +190,8 @@ export const AI: Record<string, AiStory> = {
   },
   'xai-inference': {
     who: 'xAI',
-    ask: 'What is the one from X called?',
-    lead: 'Grok, by xAI. Bring your key and it reads charts instead of posts: the candles, the book, your indicators, and whatever else is on the screen.',
+    ask: 'Which AI comes from xAI?',
+    lead: 'Connect Grok with your xAI API key. Ask it to read the order book, compare candles or explain an indicator on your chart.',
     title: 'Grok for trading, with your own xAI key | Pairlens',
     description:
       'Run the Pairlens trading assistant on Grok with your own xAI API key. It reads charts, draws levels and researches markets. Your key stays on your device.',
@@ -217,22 +217,22 @@ export const AI: Record<string, AiStory> = {
   },
   'deepseek-inference': {
     who: 'DeepSeek',
-    ask: 'How cheap can an AI get?',
-    lead: 'DeepSeek made its name by costing very little. If your assistant works all day, scanning and explaining, this is where the bill stays small.',
+    ask: 'Which AI can I also run locally?',
+    lead: 'Connect your DeepSeek API key to compare markets, check a price move or draft an order. You pay DeepSeek for the requests you make.',
     title: 'DeepSeek for trading, with your own key | Pairlens',
     description:
-      'Run the Pairlens trading assistant on DeepSeek with your own API key. Low cost for long research. It reads charts and drafts orders that you approve.',
+      'Use DeepSeek in Pairlens to compare markets, read charts and draft orders for review. Connect an API key or run a supported model locally.',
     cost: PER_USE('DeepSeek'),
     quirk: {
-      name: 'It lives in China',
-      text: 'DeepSeek is a Chinese company, and its policy says that it keeps data there. If that matters to you, run one of its open models through another provider, or on your own computer.',
+      name: 'Where your data goes',
+      text: 'DeepSeek says it stores personal data in China. To keep model requests on your computer, use the Local model plugin with a compatible DeepSeek model.',
     },
     steps: pasted('DeepSeek', 'platform.deepseek.com'),
     faq: [
       {
         question: 'Can I run DeepSeek on my own computer?',
         answer:
-          'The smaller versions, yes. Load one in Ollama or LM Studio and use the Local model plugin. Then nothing leaves your machine.',
+          'Yes, if your computer can run the model. Load it in Ollama or LM Studio and connect it through the Local model plugin.',
       },
     ],
     near: [
@@ -244,11 +244,11 @@ export const AI: Record<string, AiStory> = {
   },
   'groq-inference': {
     who: 'Groq',
-    ask: 'Which one answers in a blink?',
-    lead: 'Groq builds its own chips for one job: running open models fast. Ask what just happened on the chart, and the answer is there while it still matters.',
-    title: 'Groq for trading: very fast AI answers | Pairlens',
+    ask: 'Who runs open models for me?',
+    lead: 'Use a Groq API key to try open models without running them on your computer. Ask what changed in the last few candles.',
+    title: 'Use open AI models through Groq | Pairlens',
     description:
-      'Run the Pairlens trading assistant on Groq for very fast answers from open models. Free tier, your own key, and nothing stored on a server of ours.',
+      'Connect a Groq API key and ask an open model to read your chart or explain a price move in Pairlens. Groq offers a free tier with usage limits.',
     cost: {
       name: 'Free, up to a point',
       text: 'Groq has a free tier with limits per minute and per day. After that you pay Groq for what you use.',
@@ -275,8 +275,8 @@ export const AI: Record<string, AiStory> = {
   'openrouter-inference': {
     who: 'OpenRouter',
     ask: 'What if I cannot choose one AI?',
-    lead: 'Then take them all. One OpenRouter account reaches GPT, Claude, Gemini, Grok and hundreds of open models, and you switch between them in the middle of a chat.',
-    title: 'OpenRouter in a trading terminal: hundreds of AIs | Pairlens',
+    lead: 'Connect one OpenRouter account to switch between GPT, Claude, Gemini and other models in the same conversation.',
+    title: 'Switch AI models with OpenRouter | Pairlens',
     description:
       'Sign in with OpenRouter and run the Pairlens trading assistant on GPT, Claude, Gemini, Grok or hundreds of open models, free ones included. One click.',
     cost: {
@@ -285,7 +285,7 @@ export const AI: Record<string, AiStory> = {
     },
     quirk: {
       name: 'No key to copy',
-      text: 'Press Sign in with OpenRouter and say yes. The key travels straight to your device, and nothing of ours sees it.',
+      text: 'Choose Sign in with OpenRouter and approve the connection. Pairlens saves the key on your device.',
     },
     steps: {
       question: 'How do I connect it?',
@@ -306,7 +306,7 @@ export const AI: Record<string, AiStory> = {
       ],
       guide,
     },
-    seen: 'Who you pick.',
+    seen: 'To two services.',
     faq: [
       {
         question: 'Who gets my questions with OpenRouter?',
@@ -323,11 +323,11 @@ export const AI: Record<string, AiStory> = {
   },
   'local-inference': {
     who: 'your own computer',
-    ask: 'What if nothing may leave my computer?',
-    lead: 'Run the model yourself. Start Ollama or LM Studio, give Pairlens the address, and the whole conversation happens between two programs on your desk.',
-    title: 'Trade with a local AI: Ollama, LM Studio | Pairlens',
+    ask: 'What can I run on my own computer?',
+    lead: 'Start a model in Ollama or LM Studio and connect it to Pairlens. The model can analyze your charts on your own computer.',
+    title: 'Trade with a local AI using Ollama or LM Studio | Pairlens',
     description:
-      'Run the Pairlens trading assistant on a model on your own computer with Ollama, LM Studio, llama.cpp or vLLM. No key, no bill, and nothing leaves home.',
+      'Use Ollama, LM Studio, llama.cpp or vLLM to run your trading assistant locally. Connect Pairlens to a model on your computer and ask about your charts.',
     cost: {
       name: 'Free, if your computer can take it',
       text: 'There is nobody to pay. A small model runs on a good laptop, and a clever one wants a strong graphics card.',
@@ -355,7 +355,7 @@ export const AI: Record<string, AiStory> = {
       ],
       guide,
     },
-    seen: 'Nobody.',
+    seen: 'To your server.',
     faq: [
       {
         question: 'Does it work in the browser?',
@@ -378,7 +378,7 @@ export const AI: Record<string, AiStory> = {
   'tavily-search': {
     who: 'Tavily',
     ask: 'Who looks it up for my AI?',
-    lead: 'A model knows what it learned last year. With Tavily it can search the web before it answers, and tell you where it read it.',
+    lead: 'Connect Tavily so your assistant can look up market news and link to its sources. Try asking what happened after an earnings report.',
     title: 'Tavily web search for your trading AI | Pairlens',
     description:
       'Give the Pairlens assistant web search with your own Tavily key. It looks up today’s news before it answers and shows its sources. Key stays on your device.',
@@ -408,7 +408,7 @@ export const AI: Record<string, AiStory> = {
   'exa-search': {
     who: 'Exa',
     ask: 'Who searches by meaning?',
-    lead: 'Exa finds pages that are about something, even when they use other words for it. Good for a question like “who else had this problem before?”.',
+    lead: 'Ask your assistant to find similar events, such as other companies that cut their forecasts. Exa searches by meaning, even when the wording differs.',
     title: 'Exa web search for your trading AI | Pairlens',
     description:
       'Give the Pairlens assistant web search by meaning with your own Exa key. It finds sources before it answers and lists them. Your key stays on your device.',

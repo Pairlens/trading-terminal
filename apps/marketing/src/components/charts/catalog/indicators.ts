@@ -285,7 +285,7 @@ const WORDS: Record<BuiltInIndicatorType, readonly [string, string]> = {
     'Adds the volume of every candle that closes higher, and takes away the others.',
   ],
   AD: [
-    'Accumulation/Distribution (A/D)',
+    'Accumulation / Distribution (A/D)',
     'Adds up the volume by where in its range each candle closed.',
   ],
   CMF: [

@@ -5,25 +5,23 @@ import { type } from '@pairlens/design-system/classes'
 
 const PROMISES = [
   {
-    promise: 'It is free.',
-    proof:
-      'There is no paid tier, and Pairlens adds no commission to your trades.',
+    promise: 'No subscription.',
+    proof: 'All features included. No extra commission from Pairlens.',
   },
   {
-    promise: 'Keys stay home.',
+    promise: 'Your keys stay local.',
     proof:
-      'They sit in the system keychain on desktop, or in an encrypted vault in your browser.',
+      'Exchange keys stay in your desktop keychain or encrypted browser vault.',
   },
   {
-    promise: 'Orders go direct.',
-    proof:
-      'From your machine to the exchange you chose, with no relay in between.',
+    promise: 'You keep your funds.',
+    proof: 'Your device sends orders directly to your exchange or broker.',
   },
   {
-    promise: 'Every line is public.',
+    promise: 'The code is public.',
     proof: (
       <>
-        Read the source, or run your own build.{' '}
+        Read the code or run your own build.{' '}
         <a className={type.link} href="/licensing">
           See the license
         </a>
@@ -31,12 +29,13 @@ const PROMISES = [
     ),
   },
   {
-    promise: 'The AI asks first.',
-    proof: 'It reads the market and prepares the order. You press the button.',
+    promise: 'You control approvals.',
+    proof:
+      'AI orders need your confirmation by default. Risk limits always apply.',
   },
 ]
 
-/** What stands behind "No catch." */
+/** Cost, custody and control on the homepage. */
 export function Promises() {
   return <FactList facts={PROMISES} />
 }

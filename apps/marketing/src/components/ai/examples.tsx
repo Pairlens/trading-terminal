@@ -101,9 +101,9 @@ export const EXAMPLES: ReadonlyArray<Example> = [
   {
     id: 'read',
     hue: 'cyan',
-    ask: 'Is Bitcoin oversold on the 4-hour?',
+    ask: 'Is Bitcoin oversold on the four-hour chart?',
     did: ['Read candles', 'Compute strategy signals', 'Check 1h, 4h and 1d'],
-    reply: `Not now. RSI is at ${RSI.now.toFixed(0)}, in the middle of its range. It was oversold on ${RSI.lowestDay} December, when it fell to ${RSI.lowest.toFixed(0)}.`,
+    reply: `Bitcoin’s relative strength index (RSI) is ${RSI.now.toFixed(0)}, near the middle of its range. It fell to ${RSI.lowest.toFixed(0)} on ${RSI.lowestDay} December, below the usual oversold threshold of 30.`,
     screen: (
       <Pane title="BTC-USD, 4 hours">
         <CandleChart asset="BTC" />
@@ -128,7 +128,7 @@ export const EXAMPLES: ReadonlyArray<Example> = [
     hue: 'iris',
     ask: 'Mark my entry, stop and target on this chart',
     did: ['Read the chart state', 'Draw entry, stop and target'],
-    reply: `Entry at ${money('BTC', BITCOIN.close)}, stop under the two-day low, target just below the ten-day high. You risk 1 to make ${reward('BTC')}.`,
+    reply: `I marked the entry at $${money('BTC', BITCOIN.close)}, the stop at $${money('BTC', BITCOIN.stop)} and the target at $${money('BTC', BITCOIN.target)}. The planned risk-to-reward ratio is 1 to ${reward('BTC')}.`,
     screen: (
       <Pane title="BTC-USD, 4 hours">
         <CandleChart asset="BTC" drawn="plan" />
@@ -141,7 +141,7 @@ export const EXAMPLES: ReadonlyArray<Example> = [
     ask: 'Research Solana for me',
     did: ['Search the web', 'Read candles', 'Run deep research'],
     reply:
-      'A full write-up in about a minute, built on your live data, with every claim linked to the page it came from.',
+      'I compared the latest news with Solana’s price action. The report links to the sources so you can check them yourself.',
     screen: (
       <Pane title="SOL research">
         <div className="ai-report">
@@ -177,7 +177,7 @@ export const EXAMPLES: ReadonlyArray<Example> = [
     hue: 'green',
     ask: 'Write an indicator that flags volume spikes',
     did: ['Create a new script', 'Validate the script', 'Add it to the chart'],
-    reply: `Real Python against live candles, checked before you see it. It found ${COUNT[SPIKES.length] ?? SPIKES.length} spikes over three times the average in December.`,
+    reply: `The Python indicator flagged ${COUNT[SPIKES.length] ?? SPIKES.length} spikes in December where volume exceeded three times the 20-candle average.`,
     screen: (
       <div className="ai-script">
         <Pane title="Volume spikes" className="ai-script-code">
@@ -195,7 +195,7 @@ export const EXAMPLES: ReadonlyArray<Example> = [
     ask: 'Backtest an EMA pullback on Ether',
     did: ['Create a new script', 'Run a backtest', 'Create a paper bot'],
     reply:
-      'It runs on the same engine as the live bots. The bot is saved on paper and switched off until you arm it.',
+      'I tested the strategy on historical prices and saved it as a practice bot. The bot is off until you start it.',
     screen: (
       <Pane title="EMA pullback on ETH, 1 hour">
         <div className="ai-backtest">
@@ -228,10 +228,10 @@ export const EXAMPLES: ReadonlyArray<Example> = [
   {
     id: 'board',
     hue: 'orange',
-    ask: 'Build me a board for trading perps',
+    ask: 'Build a workspace for perpetual futures',
     did: ['List the panes available', 'Create the workspace'],
     reply:
-      'Saved as Perps desk and opened. Drag anything around, because it is your board now.',
+      'I saved a workspace called Perps desk. You can now see funding, open interest and liquidations alongside the chart.',
     screen: (
       <Pane title="Perps desk">
         <div className="ai-board">

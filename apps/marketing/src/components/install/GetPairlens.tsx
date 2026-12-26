@@ -74,13 +74,13 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
       <Ground on="orange">
         {children}
         <div className="get-hero">
-          <Answer as="h1" question="Where does it run?" largest>
+          <Answer as="h1" question="Where can I use Pairlens?" largest>
             On your {phone ? 'phone' : 'computer'}.
           </Answer>
           <p className="get-lead">
             {phone
-              ? 'It opens right here, in your browser. The app is for Mac, Windows and Linux.'
-              : 'Not on ours. It is free, needs no account, and talks to your venues straight from your machine.'}
+              ? 'Open the free mobile terminal in your browser. No download or sign-up needed.'
+              : 'Open live charts in your browser without signing up. Download the free desktop app for more exchanges and bots that run in the background.'}
           </p>
 
           {phone ? (
@@ -134,7 +134,7 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
                   )}
                   <span className="pds-door-title">
                     {started
-                      ? 'It is on its way'
+                      ? 'Download started'
                       : `Download for ${system.name}`}
                   </span>
                   <ArrowUpIcon className="pds-door-arrow" />
@@ -147,7 +147,7 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
                   <LaunchBars count={18} />
                   <span className="pds-door-title">Launch in browser</span>
                   <span className="site-launch-note get-door-note">
-                    Nothing to install. The same terminal.
+                    No download or Pairlens account needed.
                   </span>
                 </a>
               </div>
@@ -199,7 +199,7 @@ export default function GetPairlens({ children }: { children?: ReactNode }) {
       {!phone && (
         <div ref={steps} id="steps">
           <Ground on="page" band aria-labelledby="file">
-            <Answer id="file" question="What do I do with the file?">
+            <Answer id="file" question="How do I install Pairlens?">
               Three steps.
             </Answer>
             {/* All three are in the page, so a search engine reads them too. */}

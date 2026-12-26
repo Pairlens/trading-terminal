@@ -51,12 +51,12 @@ export const SYSTEMS: ReadonlyArray<System> = [
         text: 'Double-click the file you just downloaded. A window opens with Pairlens next to your Applications folder.',
       },
       {
-        title: 'Drag it across',
-        text: 'Drop Pairlens on Applications. That is the whole install.',
+        title: 'Move it to Applications',
+        text: 'Drag the Pairlens icon into the Applications folder.',
       },
       {
-        title: 'Launch it',
-        text: 'Every build is signed with our Apple Developer ID and notarized by Apple, so macOS opens it without a fuss.',
+        title: 'Open Pairlens',
+        text: 'Open Pairlens from Applications. Apple has notarized the app.',
       },
     ],
   },
@@ -74,12 +74,12 @@ export const SYSTEMS: ReadonlyArray<System> = [
         text: 'Double-click the file you just downloaded and pick a folder.',
       },
       {
-        title: 'Get past SmartScreen',
-        text: 'Windows may warn about an unrecognized app while our builds earn their reputation. Choose "More info", then "Run anyway". Every build comes out of public CI you can read.',
+        title: 'Check the installer',
+        text: 'If Windows SmartScreen shows a warning, check that you downloaded Pairlens from this page or our official GitHub releases before continuing.',
       },
       {
         title: 'Open it from Start',
-        text: 'From then on it keeps itself up to date.',
+        text: 'Search for Pairlens in the Start menu. The app checks for updates automatically.',
       },
     ],
   },
@@ -88,7 +88,7 @@ export const SYSTEMS: ReadonlyArray<System> = [
     name: 'Linux',
     os: 'Linux',
     href: latest('Pairlens-Linux.AppImage'),
-    file: 'An AppImage that runs on any distribution.',
+    file: 'A standalone AppImage for Linux.',
     otherwise: 'On Debian, Ubuntu or Fedora?',
     others: [
       { label: 'Get the .deb', href: latest('Pairlens-Linux.deb') },
@@ -107,7 +107,7 @@ export const SYSTEMS: ReadonlyArray<System> = [
       },
       {
         title: 'Or install the .deb',
-        text: 'It fits better into Debian and Ubuntu, and apt brings what it depends on.',
+        text: 'On Debian or Ubuntu, apt installs the package and its dependencies.',
         command: 'sudo apt install ./Pairlens-Linux.deb',
       },
     ],
@@ -120,19 +120,19 @@ export const PLACES = [
     title: 'In your browser',
     hue: 'green',
     points: [
-      'Nothing to install. It opens on a phone too.',
-      'Reaches 14 of the 22 venues. The other eight refuse to talk to web pages.',
-      'Your keys are encrypted on your device, behind a password, a passkey or Touch ID.',
+      'Open a live chart on your computer or phone without installing anything.',
+      'Connect to 14 of the 22 supported trading venues.',
+      'Protect your encrypted keys with a password, passkey or Touch ID.',
     ],
   },
   {
-    title: 'As an app',
+    title: 'In the desktop app',
     hue: 'iris',
     points: [
-      'Reaches all 22 venues.',
-      'Your keys go into the vault of your system: Keychain, Credential Manager or Secret Service. The safest place for a funded account.',
-      'Bots keep running in the background, and every chart can have a window of its own.',
-      'Updates itself, and checks the signature of a build before it installs it.',
+      'Connect to all 22 venues, including Coinbase, KuCoin and Kalshi.',
+      'Store keys in your operating system’s keychain.',
+      'Run bots in the background and move charts to separate windows.',
+      'The app checks for updates and verifies each one before installing it.',
     ],
   },
 ] as const

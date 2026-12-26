@@ -34,7 +34,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'spot',
     name: 'Spot',
-    text: 'Fourteen crypto exchanges, each connected straight from your machine.',
+    text: 'Buy and sell crypto directly on 14 exchanges.',
     groups: [
       {
         kind: 'names',
@@ -61,7 +61,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'stocks',
     name: 'Stocks',
-    text: 'US stocks and ETFs, with the session clock on screen.',
+    text: 'Trade US stocks and ETFs. See when the market opens and closes.',
     groups: [
       {
         kind: 'pictures',
@@ -91,7 +91,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'perp',
     name: 'Perps',
-    text: 'Five futures venues, with funding, open interest and liquidations side by side.',
+    text: 'Compare funding rates for perpetual futures across five exchanges.',
     groups: [
       {
         kind: 'names',
@@ -127,7 +127,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'dex',
     name: 'On-chain',
-    text: 'Solana and five EVM chains, signed by your own wallet.',
+    text: 'Swap tokens on six networks with your own wallet.',
     groups: [
       {
         kind: 'names',
@@ -159,7 +159,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'prediction',
     name: 'Predictions',
-    text: 'Real questions. The price in cents is the odds.',
+    text: 'See how traders price the chances of an event and trade on the outcome.',
     groups: [
       {
         kind: 'names',
@@ -171,7 +171,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
       },
       {
         kind: 'questions',
-        heading: `Live questions on Polymarket, ${SNAPSHOT_DATE}`,
+        heading: `Polymarket examples from ${SNAPSHOT_DATE}`,
         questions: [
           'Fed Decision in January?',
           'NBA: 2027 Champion',
@@ -186,7 +186,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'memecoin',
     name: 'Memecoins',
-    text: 'New, graduating, graduated and legendary, each in its own column.',
+    text: 'Follow new tokens from launch to exchange listings.',
     groups: [
       {
         kind: 'pictures',
@@ -220,7 +220,7 @@ export const ASSET_CLASSES: ReadonlyArray<AssetClass> = [
   {
     asset: 'nft',
     name: 'NFTs',
-    text: 'Offers on one side, listings on the other.',
+    text: 'Compare offers and listings for a collection side by side.',
     groups: [
       {
         kind: 'pictures',

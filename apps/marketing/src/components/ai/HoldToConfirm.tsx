@@ -35,19 +35,18 @@ export default function HoldToConfirm() {
   const lift = () => setHold((was) => (was === 'holding' ? 'idle' : was))
 
   const note = () => {
-    if (hold === 'done') return 'This is a demo, so nothing was sent.'
+    if (hold === 'done') return 'Demo complete. No order was sent.'
     return account === 'live'
-      ? 'Live needs an exchange account you connected yourself.'
-      : 'Let go early and nothing happens.'
+      ? 'This demo simulates a live order. No money moves.'
+      : 'This is a practice order. Release early to cancel.'
   }
 
   return (
     <div className="ai-chat">
       <p className="ai-chat-asked">Buy half a SOL at {PRICE} with a stop</p>
       <p className="ai-chat-said">
-        Here is the order. The stop sits at {STOP}, under the lowest price of
-        the last two days. If it is hit you lose about{' '}
-        {dollars((close - stop) * SIZE)}.
+        I set the stop at {STOP}. If it fills at that price, the loss would be{' '}
+        {dollars((close - stop) * SIZE)} before fees.
       </p>
       <div className="ai-order">
         <div className="ai-order-head">

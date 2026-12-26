@@ -20,25 +20,25 @@ export const WAYS: ReadonlyArray<{
   {
     title: 'Continue with ChatGPT',
     effort: 'In the desktop app',
-    text: 'Sign in at OpenAI and your ChatGPT plan answers. No key and no separate API bill.',
+    text: 'Sign in at OpenAI to use an eligible ChatGPT plan. Usage counts toward your plan limits.',
     hue: 'cyan',
   },
   {
     title: 'Sign in with OpenRouter',
-    effort: 'One click',
-    text: 'One account reaches GPT, Claude, Gemini, Grok and hundreds of open models, free ones included.',
+    effort: 'One account',
+    text: 'Switch between GPT, Claude, Gemini and other models. OpenRouter also offers free models.',
     hue: 'iris',
   },
   {
     title: 'Paste an API key',
     effort: 'About a minute',
-    text: 'From OpenAI, Anthropic, Google, xAI, Groq or DeepSeek. Checked before it is saved, then kept on your device.',
+    text: 'Use a key from OpenAI, Anthropic, Google, xAI, Groq or DeepSeek. Pairlens checks the key and saves it on your device.',
     hue: 'magenta',
   },
   {
     title: 'Run a model yourself',
-    effort: 'Free',
-    text: 'Ollama, LM Studio, llama.cpp, vLLM or any OpenAI-compatible server. Nothing leaves the computer.',
+    effort: 'On your hardware',
+    text: 'Connect Ollama, LM Studio, llama.cpp, vLLM or another OpenAI-compatible server.',
     hue: 'green',
   },
 ]
@@ -148,37 +148,37 @@ export const PROVIDERS: ReadonlyArray<Provider> = [
 
 export const IN_CHARGE = [
   {
-    promise: 'You confirm every order.',
+    promise: 'You approve orders by default.',
     proof:
-      'A proposal is a card with paper preselected. It goes out when you hold to confirm, or under a standing approval you granted and can take back in Settings.',
+      'Review the price, size and account, then hold to confirm. You can grant or revoke automatic approval in Settings.',
   },
   {
-    promise: 'Your risk limits hold.',
+    promise: 'You set the limits.',
     proof:
-      'The code that sends orders enforces them, below the AI. No prompt, and no web page it reads, can move them.',
+      'Pairlens checks orders against your risk limits before sending them. The assistant cannot bypass those checks.',
   },
   {
-    promise: 'Your keys stay out of reach.',
+    promise: 'The AI never gets your keys.',
     proof:
-      'They live in your system keychain or encrypted vault, and only the connector signing the order reads them.',
+      'Your device uses your exchange keys to sign orders. The assistant gets the order details it needs.',
   },
 ]
 
 export const PRIVACY = [
   {
-    promise: 'No relay.',
+    promise: 'You choose the provider.',
     proof:
-      'No Pairlens server sees a prompt, an answer or a key. Your device talks to your provider, and that is the whole trip.',
+      'Your device sends each prompt and relevant chart or account data directly to the AI provider you choose.',
   },
   {
-    promise: 'Keys stay put.',
+    promise: 'Keys stay on your device.',
     proof:
-      'In the system keychain on desktop, in your encrypted vault in a browser. Never uploaded, never synced.',
+      'Your keys stay in the system keychain on desktop or an encrypted vault in your browser. Pairlens never syncs them.',
   },
   {
-    promise: 'Chats stay local.',
+    promise: 'You control chat sync.',
     proof:
-      'History lives on the machine you typed it on. Cloud sync for it is off until you switch it on.',
+      'Your conversation history stays on this device unless you turn on cloud sync for the assistant.',
   },
 ]
 
@@ -198,36 +198,36 @@ export const FAQ: ReadonlyArray<FaqItem & { answer: string }> = [
   {
     question: 'Which AI should I start with?',
     answer:
-      "If you pay for ChatGPT, start there: in the desktop app, choose Continue with ChatGPT and sign in. Otherwise the shortest setup is OpenRouter: one click reaches GPT, Claude, Gemini, Grok and hundreds of open models. To start free, take a Gemini or Groq key. To keep everything on your machine, run a model in Ollama or LM Studio. You can connect several and switch from the assistant's header at any time.",
+      'In the browser, sign in with OpenRouter to try several models. On desktop, you can also use an eligible ChatGPT plan. To run a model on your computer, connect Ollama or LM Studio.',
   },
   {
     question: 'Can I use my ChatGPT, Claude or Grok subscription?',
     answer:
-      'Your ChatGPT plan, yes, in the desktop app: choose Continue with ChatGPT and sign in at OpenAI. OpenAI sets the limits and decides which accounts qualify. Claude and Grok plans, not today: Anthropic does not let Claude plans sign in to other apps, and xAI has not published terms for Grok plans yet. The models themselves all work, in the browser too, with an API key from OpenAI, Anthropic or xAI, or through one OpenRouter sign-in.',
+      'Choose Continue with ChatGPT in the desktop app. OpenAI sets eligibility and usage limits. To use Claude or Grok, connect an API key from Anthropic or xAI, or use OpenRouter.',
   },
   {
     question: 'Is there a free way to use the assistant?',
     answer:
-      'Yes, several. Gemini and Groq both have free API tiers, OpenRouter lists free models, and a local model through Ollama or LM Studio costs nothing but your own hardware. Free tiers are rate limited, which is fine for questions and thin for long research runs.',
+      'Yes. Try a free model on OpenRouter, use a free Gemini or Groq API tier, or run a model locally. Providers set their own limits.',
   },
   {
     question: 'Does it trade without asking?',
     answer:
-      "Not unless you tell it to. Every order starts as a card you confirm with press and hold. Tick Don't ask again and that becomes a standing approval, for paper trades or for live trades on one exchange, listed and revocable in Settings. Either way your risk limits hold, because they are enforced by the code that sends orders, below the AI.",
+      "Only if you grant standing approval. Choose Don't ask again for practice orders or for live trades on one exchange. Revoke approval in Settings → Risk management. After the assistant reads the web, it asks before every order in that conversation.",
   },
   {
-    question: 'What can Pairlens see?',
+    question: 'Does Pairlens collect my prompts?',
     answer:
-      'Not your prompts, not the answers and not your key. Requests go from your device to your provider with no Pairlens server in between. If you opted in to anonymous usage data, we see that a provider was connected and which one, never what was asked.',
+      'Usage analytics can record which provider you connect if you opt in. They exclude prompts and replies. Chat history syncs to your Pairlens account only if you enable it.',
   },
   {
-    question: 'How does Pairlens make money, then?',
+    question: 'How does Pairlens make money?',
     answer:
-      'Not from AI and not from your trades. When someone opens a new exchange account through Pairlens, the exchange pays us a referral fee. There is no inference to buy and no commission on trades.',
+      'An exchange may pay us a referral fee when someone opens an account through Pairlens. We add no trading commission or AI fees.',
   },
   {
     question: 'What happened to Pairlens Intelligence?',
     answer:
-      'It was a paid plan that ran the assistant on models we hosted. We stopped selling it, and the assistant now runs on your own AI for free. If you still have a plan, you can cancel it under Settings, Assistant.',
+      'We retired our hosted AI plan. The assistant now uses the provider or local model you connect. If you still have a plan, you can cancel it in Settings → Assistant.',
   },
 ]

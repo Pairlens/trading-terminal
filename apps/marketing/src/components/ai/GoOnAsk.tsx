@@ -8,6 +8,7 @@ import { cx, hue } from '@pairlens/design-system/classes'
 import { useEffect, useRef, useState } from 'react'
 import { EXAMPLES } from './examples'
 import { PauseToggle } from '@/components/PauseToggle'
+import { SNAPSHOT_DATE } from '@/lib/market'
 import { useAutoplay, useOnScreen } from '@/lib/motion'
 import { track } from '@/scripts/analytics-events'
 
@@ -35,7 +36,7 @@ export default function GoOnAsk() {
     <>
       <div className="site-head">
         <Answer id="ask" question="What can I ask it?">
-          Go on, ask.
+          Six examples.
         </Answer>
         <div className="ai-wide">
           <PauseToggle
@@ -45,6 +46,7 @@ export default function GoOnAsk() {
           />
         </div>
       </div>
+      <p className="site-note mb-3">Example prices from {SNAPSHOT_DATE}.</p>
       <div ref={list} className="ai-asks">
         {EXAMPLES.map((example, at) => {
           const on = at === open

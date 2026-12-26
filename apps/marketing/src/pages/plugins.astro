@@ -38,8 +38,8 @@ import { communityPlugins } from '@/lib/community'
 import { faqJsonLd } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 
-const title = `${TOTAL} trading terminal plugins, installed and free | Pairlens`
-const description = `Every plugin that ships with Pairlens: 14 crypto exchanges, futures, on-chain trading, memecoins, US stocks, prediction markets, NFTs, your own AI and 18 themes. Switch off what you do not trade, or write one of your own.`
+const title = `${TOTAL} free trading terminal plugins | Pairlens`
+const description = `Explore ${TOTAL} plugins included with Pairlens. Find your exchange, connect an AI model, change your theme or build a plugin of your own.`
 
 const CORE = FAMILIES.core.plugins
 const community = await communityPlugins()
@@ -58,16 +58,17 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
     </TheBox>
 
     <Ground on="page" band aria-labelledby="mine">
-      <h2 id="mine"><Bubble>Is mine in there?</Bubble></h2>
+      <h2 id="mine"><Bubble>Does Pairlens support my exchange?</Bubble></h2>
       <PluginFinder client:visible>
         <p class="plug-hint">
-          Or look around. Each of them opens a page of its own.
+          Search by name or browse below. Open a plugin to see what it does and
+          how to set it up.
         </p>
         <div class="plug-shelf">
           <PluginCard
             family={FAMILIES.exchanges}
             title="crypto exchanges"
-            text="Live prices, order books and spot trading, straight from each one."
+            text="Compare live prices and order books, then trade directly on your exchange."
             columns={7}
             size="big"
           />
@@ -82,7 +83,7 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
           <PluginCard
             family={FAMILIES.onChain}
             title="for on-chain trading"
-            text="Swaps from your own wallet, a bridge between chains, and the pool data behind them."
+            text="Check pool liquidity, swap tokens and move funds between chains from your wallet."
             columns={6}
             size="medium"
             className="plug-of-seven"
@@ -118,14 +119,14 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
           <PluginCard
             family={FAMILIES.ai}
             title="for your AI"
-            text="Bring the account you already have. Nine run the assistant, two search the web for it."
+            text="Choose from nine ways to run the assistant and two plugins for web search."
             columns={6}
             size="big"
           >
             <li>
               <a href="/ai#connect">
                 <span class="plug-more"><ArrowOutIcon size={34} /></span>
-                <b>See how to connect it</b>
+                <b>Connect your AI</b>
               </a>
             </li>
           </PluginCard>
@@ -168,10 +169,9 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
           >
             <h3 id="community" class="plug-medium">Community plugins</h3>
             <p>
-              Anyone can make one. Each passes automated checks before it joins
-              the Plugin Store, its code is public, and it runs in a sandbox: it
-              can never place an order or read your keys. The first three are
-              from us, there to copy.
+              Anyone can contribute. Community plugins pass automated checks and
+              run in a sandbox without access to your keys or orders. Start with
+              one of our three examples below.
             </p>
             <ul class="plug-copies">
               {
@@ -195,8 +195,8 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
     </Ground>
 
     <Ground on="cream" band aria-labelledby="mix">
-      <Answer id="mix" question="What if I only trade Crypto?">
-        Mix and Match
+      <Answer id="mix" question="What if I only trade crypto?">
+        Hide the rest.
       </Answer>
       <MixAndMatch client:visible>
         <PlayingClip
@@ -215,9 +215,9 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
         Build it. We ship it.
       </Answer>
       <p class="plug-make-lead">
-        Write it in TypeScript, put it in one folder and open a pull request on
-        GitHub. Once we merge it, your plugin shows up in everyone's Plugin
-        Store. Listing it costs nothing.
+        Build a panel, indicator or theme and submit a pull request on GitHub.
+        Once we merge it, anyone can install it from the Plugin Store.
+        Listing is free.
       </p>
       <div class="plug-two plug-make">
         <div>

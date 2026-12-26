@@ -19,9 +19,9 @@ import GetPairlens from '@/components/install/GetPairlens'
 import { PLACES, SOURCE_COMMANDS } from '@/components/install/content'
 import { SITE } from '@/lib/site'
 
-const title = 'Get Pairlens: Run it in your browser or install the desktop app'
+const title = 'Download Pairlens for Mac, Windows or Linux'
 const description =
-  'Launch the Pairlens trading terminal in your browser, or download the desktop app for macOS, Windows, or Linux. Free, source-available, and auto-updating. Or clone the repo and build it from source.'
+  'Open Pairlens in your browser without signing up or download the free desktop app for more exchanges, background bots and multiple windows.'
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -53,7 +53,7 @@ const jsonLd = {
     </GetPairlens>
 
     <Ground on="cream" band aria-labelledby="which">
-      <Answer id="which" question="Browser or app?">Same terminal.</Answer>
+      <Answer id="which" question="What does the desktop app add?">More markets.</Answer>
       <div class="get-places">
         {
           PLACES.map((place) => (
@@ -72,17 +72,17 @@ const jsonLd = {
 
     <Ground on="cyan" band aria-labelledby="build">
       <Answer id="build" question="Can I build it myself?">
-        Three commands.
+        In three steps.
       </Answer>
       <div class="get-source">
         <div>
           <Lead>
-            Every line is public, so you can read it, change it and run your own
-            build. You need Git, Bun 1.3 or newer, and the Rust toolchain.
+            To run the desktop app from source, install Git, Bun 1.3 or newer
+            and the Rust toolchain.
           </Lead>
           <Lead>
-            No Rust? Finish with <code>bun run dev</code> instead and the
-            terminal opens in your browser, on your own machine.
+            For a local browser build, skip Rust and use <code>bun run dev</code>
+            as the last command.
           </Lead>
           <div class="pds-row">
             <Button href={SITE.repo}>Open the code on GitHub</Button>

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// The last step: an email, the six digits it gets, and the link is live. The
+// Verify the email address to create a link, which may need review. The
 // same email brings a link back later to change it. Two ways lead to X instead:
 // asking for a Silver or Gold code, and a day when the page cannot make links.
 import { Button, Step } from '@pairlens/design-system'
@@ -45,7 +45,7 @@ const NAME = {
 /** Good enough to catch a typo. The email itself is the real test. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DIGITS = 6
-const WHY_EMAIL = `We send you ${DIGITS} digits, to know it is you when you come back to change it. That makes a free Pairlens account.`
+const WHY_EMAIL = `We’ll email you a ${DIGITS}-digit code. If you’re new, verifying it creates a free Pairlens account so you can edit your link later.`
 
 interface GetLinkProps {
   claim: Claim
@@ -130,7 +130,7 @@ export function GetLink({ claim, profile, onProfile }: GetLinkProps) {
         setSaid(
           returning
             ? undefined
-            : `You already have a link, ?ref=${has.code}. Save these venues to it?`,
+            : `You already have a link, ?ref=${has.code}. Save these exchanges to it?`,
         )
       } else if (returning) {
         setSaid('That email has no link yet. Fill in the form to make one.')
@@ -143,7 +143,11 @@ export function GetLink({ claim, profile, onProfile }: GetLinkProps) {
     return (
       <Panel
         key="done"
-        title={profile.status === 'pending' ? 'Almost there' : 'It is live'}
+        title={
+          profile.status === 'pending'
+            ? 'Link under review'
+            : 'Your link is live'
+        }
       >
         <p className={BUBBLE}>
           {shareLink(profile.code).replace('https://', '')}
@@ -157,10 +161,9 @@ export function GetLink({ claim, profile, onProfile }: GetLinkProps) {
         </div>
         <p>
           {profile.status === 'pending'
-            ? 'We look at every new name first. Your link starts to work when we have seen it.'
+            ? 'Your link will work once we approve the name.'
             : whoGoesWhere(profile)}{' '}
-          To change it, edit the form and save. Another day, come back with the
-          same email.
+          To make changes later, sign in with the same email.
         </p>
       </Panel>
     )
@@ -199,10 +202,10 @@ export function GetLink({ claim, profile, onProfile }: GetLinkProps) {
         onSubmit={() => digits.length === DIGITS && enterDigits(digits)}
       >
         <p className="aff-before">
-          We sent {DIGITS} digits to {email}.
+          We sent a {DIGITS}-digit code to {email}.
         </p>
         <Field
-          label="The digits"
+          label="Verification code"
           value={digits}
           inputMode="numeric"
           autoComplete="one-time-code"
@@ -216,7 +219,7 @@ export function GetLink({ claim, profile, onProfile }: GetLinkProps) {
         />
         <div className="pds-row">
           <Button type="submit" disabled={busy || digits.length < DIGITS}>
-            {busy ? 'One moment' : returning ? 'Get my link' : 'Make it live'}
+            {busy ? 'One moment' : returning ? 'Get my link' : 'Create my link'}
           </Button>
           <Button
             variant="second"
@@ -238,7 +241,7 @@ export function GetLink({ claim, profile, onProfile }: GetLinkProps) {
     return (
       <Panel key="ask" title={`Ask for your ${claim.tier.name} code`}>
         <p className="aff-before">
-          Have one already? Paste it under your tier. If not, send us this:
+          Paste your code under your tier or request one on X.
         </p>
         <ToX claim={claim} message={askMessage(claim.tier)} ready />
       </Panel>
@@ -289,10 +292,10 @@ export function GetLink({ claim, profile, onProfile }: GetLinkProps) {
           {busy
             ? 'One moment'
             : !token
-              ? 'Email me the digits'
+              ? 'Email me a code'
               : profile
                 ? 'Save the changes'
-                : 'Make it live'}
+                : 'Create my link'}
         </Button>
       </div>
       <p aria-live="polite">
@@ -321,9 +324,9 @@ const BUBBLE = cx('pds-field pds-iris', 'aff-message')
 
 function whoGoesWhere({ links }: AffiliateProfile): string {
   const names = links.map(({ venue }) => AFFILIATE_VENUE_MAP[venue].label)
-  if (names.length === 0) return 'It has no venues yet, so add one.'
+  if (names.length === 0) return 'Add an exchange to start referring traders.'
   const list = new Intl.ListFormat('en').format(names)
-  return `People who open it sign up to ${list} with your code${names.length > 1 ? 's' : ''}.`
+  return `Sign-up links for ${list} now use your code${names.length > 1 ? 's' : ''}.`
 }
 
 function Panel({

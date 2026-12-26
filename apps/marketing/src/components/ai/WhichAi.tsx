@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// "Which AI does it use?": the answer runs through the models once, each with
+// The answer runs through the models once, each with
 // its own colour over the whole first screen, and settles on "Yours."
 import { Bubble, Button, LogoTile } from '@pairlens/design-system'
 import { cx, hue } from '@pairlens/design-system/classes'
@@ -44,9 +44,9 @@ const YOURS: number = ASSISTANTS.length
 const LOCAL = YOURS + 1
 
 const FACTS: ReadonlyArray<{ count: number; of: string; hue: Field }> = [
-  { count: 116, of: 'tools it can use', hue: 'gold' },
+  { count: 116, of: 'AI tools', hue: 'gold' },
   { count: 7, of: 'asset classes', hue: 'green' },
-  { count: 28, of: 'steps in one answer', hue: 'cyan' },
+  { count: 28, of: 'max steps per answer', hue: 'cyan' },
 ]
 
 /** `children` is the site's top bar, which sits in the same colour. */
@@ -104,7 +104,7 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
       {children}
       <section className="ai-hero" aria-labelledby="which">
         <h1 id="which" className="pds-heading">
-          <Bubble>Which AI does it use?</Bubble>
+          <Bubble>Which AI can I use in Pairlens?</Bubble>
           <span className="pds-hidden"> Yours.</span>
           <span className="ai-word" aria-hidden="true">
             <span
@@ -117,7 +117,11 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
           </span>
         </h1>
         <div className="ai-hero-foot">
-          <div className="ai-picks" role="group" aria-label="Try one">
+          <div
+            className="ai-picks"
+            role="group"
+            aria-label="Explore AI providers"
+          >
             {ASSISTANTS.map(({ name, logo }, at) => (
               <button
                 key={name}
@@ -140,14 +144,14 @@ export default function WhichAi({ children }: { children?: ReactNode }) {
           </div>
           <div className="ai-hero-text">
             <p>
-              Connect the model you already use and it gets the whole terminal.
-              It reads your charts, draws your levels, researches with sources,
-              writes your Python and drafts the order for you to approve.
+              Connect your AI to the chart you're looking at. Ask it to mark
+              yesterday's high, explain a price move or draft an order. No
+              screenshots to upload or prices to copy.
             </p>
             <div className="pds-row">
               <LaunchButton surface="ai-hero" />
               <Button href="#connect" variant="second">
-                See how to connect it
+                Compare AI providers
               </Button>
             </div>
           </div>

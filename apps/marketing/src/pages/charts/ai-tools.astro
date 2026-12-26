@@ -34,10 +34,10 @@ const reads = JSON.stringify(asked, null, 2)
 
 <Catalog
   catalog="tools"
-  title="52 chart tools for AI agents, over MCP"
-  description="Let an agent add indicators, draw, scroll, read candles and take a picture of a trading chart. Run all 52 tools of Fast Financial Charts in your browser."
+  title="52 MCP tools for AI agents | Fast Financial Charts"
+  description="Let your AI agent read prices, draw trend lines and add indicators. Try all 52 chart tools in the browser and inspect each request and response."
   ask="Can my agent use the chart?"
-  answer="It has 52 tools."
+  answer="52 tools built in."
   shelves={AI_TOOLS.map(({ name, on, tools }) => ({
     name,
     on,
@@ -45,22 +45,21 @@ const reads = JSON.stringify(asked, null, 2)
   }))}
 >
   <p slot="lead">
-    Whatever you can do on <a class={type.link} href={SITE.chartsRepo}
+    Try the MCP-compatible tools in <a class={type.link} href={SITE.chartsRepo}
       >Fast Financial Charts</a
-    > with a mouse, an agent can do with a call. Run any of them here and read
-    what it sends and gets back.
+    >. Add an indicator or read a price, then inspect the request and the
+    chart's response.
   </p>
   <ToolList />
   <Ground slot="own" on="cream" band aria-labelledby="own">
-    <Answer id="own" question="How do I hand them over?">A list and a call.</Answer>
+    <Answer id="own" question="How do I connect my agent?">Use the adapter.</Answer>
     <p class="catalog-own-text">
-      On the left is all the code. On the right is what your model reads about
-      one of the tools. It works with any model that can call a function. <a
+      The adapter lists the tools your model can call and runs them on your
+      chart. Compare the setup code with a sample tool definition. <a
         class={type.link}
-        href="/docs/chart-mcp">Read the docs</a
-      >, or see <a class={type.link} href="/ai">what the assistant in the
-        Pairlens terminal does</a
-      > with the same 52.
+        href="/docs/chart-mcp">Read the MCP guide</a
+      > or see <a class={type.link} href="/ai">the Pairlens assistant</a
+      > in action.
     </p>
     <div class="catalog-own">
       <CodeBlock copyText={HAND_OVER}><ScriptCode source={HAND_OVER} /></CodeBlock>

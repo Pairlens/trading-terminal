@@ -110,14 +110,13 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
   return (
     <>
       <Answer id="phone" question="Does it work on my phone?">
-        Just open it.
+        In your browser.
       </Answer>
       <div className="home-phone">
         <div>
           <p className="home-phone-text">
-            Your phone gets a terminal of its own, right in the browser: the
-            chart, the order book, order entry with your limits, and the
-            assistant. No app store, and nothing to install.
+            Check your watchlist, view charts and place orders with your usual
+            risk limits. No app to install.
           </p>
           <div className="home-phone-row">
             <div
@@ -146,8 +145,8 @@ export default function PhoneTour({ children }: { children?: ReactNode }) {
               size="small"
             />
             <p>
-              Tap a tab to open it. The order and the chat are examples. Sign in
-              on both and your drawings, indicators and settings follow you.
+              Tap a tab to preview it. The order and chat are examples. Sign in
+              to sync drawings, indicators and settings.
             </p>
           </div>
         </div>

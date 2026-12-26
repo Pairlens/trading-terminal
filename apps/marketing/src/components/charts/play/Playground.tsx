@@ -256,7 +256,7 @@ export default function Playground() {
     </>
   ) : open ? (
     <>
-      <strong>All yours.</strong> Press anything, draw on it, drag it, pinch it.
+      <strong>Try it.</strong> Drag, zoom or draw.
     </>
   ) : (
     <>

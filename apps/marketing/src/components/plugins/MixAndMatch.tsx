@@ -82,9 +82,8 @@ export default function MixAndMatch({ children }: { children?: ReactNode }) {
           <b>{left}</b> plugins switched on, out of {TOTAL}
         </p>
         <p>
-          Every family has one switch. Turn it off, and its markets, panels and
-          ready-made boards leave the terminal. Turn it on again and they are
-          back, with nothing to download.
+          Switch off a group to hide its markets, panels and layouts. Turn it
+          back on any time without reinstalling.
         </p>
         {children}
       </div>
