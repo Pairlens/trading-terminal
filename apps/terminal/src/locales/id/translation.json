@@ -3994,7 +3994,7 @@
       "amountBack": "{{amount}} kembali",
       "thatIsMaxLoss": "Itu kerugian maksimalnya",
       "workflowNoEntry": "Rencana ini menutup trade tetapi tidak pernah membukanya. Tambahkan Market Order sebelum exit-nya.",
-      "workflowNeedsLimit": "{{venue}} mewajibkan harga limit untuk stop loss dan take profit, sedangkan exit di rencana ini memakai harga pasar. Exit itu akan ditolak, jadi rencana ini tidak bisa dijalankan di sini."
+      "workflowStopRoom": "Di {{venue}}, stop loss di rencana ini terisi sampai 5% melewati harganya. Kalau pasar bergerak lebih cepat, order menunggu di sana."
     },
     "status": {
       "connecting": "Menghubungkan…",

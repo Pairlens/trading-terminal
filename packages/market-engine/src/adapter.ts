@@ -42,11 +42,17 @@ export type MarketAdapterInfo = {
   /** Exchange-native trigger (TP/SL) orders via OrderParams.trigger. */
   triggerOrders?: boolean
   /**
-   * Those trigger orders need a limit price. A workflow with a stop loss or a
-   * take profit at market must not start here: its entry would fill and its
-   * exits would be refused.
+   * Those trigger orders need a limit price, always or only on a buy. Whoever
+   * places an exit at market here has to give it one, or it is refused after
+   * the entry has filled.
    */
-  triggerNeedsLimitPrice?: boolean
+  triggerNeedsLimitPrice?: boolean | 'buy'
+  /**
+   * Takes a stop loss and a take profit as one order (`OrderParams.bracket`).
+   * Declared where the coins are set aside for the first exit, so a second one
+   * on the same coins would be refused.
+   */
+  brackets?: boolean
   /**
    * The venue's book cannot honour a `type: 'market'` order at all — every
    * order carries a price (Kalshi). The ticket hides the market/limit toggle

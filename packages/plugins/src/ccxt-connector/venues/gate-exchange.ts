@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Gate's two ccxt-side hazards, both quiet.
+ * What ccxt gets wrong on Gate, all of it quiet.
  *
- * **The bulk ticker.** `gate.fetchTickers()` hard-codes `timezone: 'utc0'` on the `/spot/tickers`
- * request, which changes what `change_percentage` MEANS: with that flag Gate
- * reports the change since UTC midnight, not the rolling 24 h. Measured on the
- * same pair in the same second:
+ * **The bulk ticker.** `gate.fetchTickers()` hard-codes `timezone: 'utc0'` on
+ * the `/spot/tickers` request, which changes what `change_percentage` MEANS:
+ * with that flag Gate reports the change since UTC midnight, not the rolling
+ * 24 h. Measured on the same pair in the same second:
  *
  *   (no timezone)      change_percentage = "-1.6"
  *   ?timezone=utc0     change_percentage = "0.03"
@@ -30,6 +30,12 @@
  * ("trigger.expiration invalid range"), hence the shorter ones to fall back on.
  * A refused order was never placed, so asking again cannot place it twice.
  *
+ * **An exit at market.** Gate lists `put.price` as required whatever the type,
+ * and ccxt leaves it out of a sale at market. It goes out with one that is 5%
+ * under the trigger, which means nothing on a market order and still sells if
+ * Gate ever reads it. A buy is refused: the size of one is money in one version
+ * of Gate's own description and coins in the next.
+ *
  * The overrides are class FIELDS holding arrow functions rather than methods:
  * `CcxtExchangeLike` models ccxt's surface as properties, and TypeScript refuses
  * to let a method override a base member typed as a property.
@@ -51,6 +57,9 @@ type PriceOrders = {
     request: WaitingOrder,
   ) => Promise<Record<string, unknown>>
 }
+
+/** How far under its trigger the price of a sale at market is written. */
+const ROOM = 0.95
 
 export function withGateQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
   class GateBridge extends Base {
@@ -78,6 +87,31 @@ export function withGateQuirks(Base: CcxtExchangeCtor): CcxtExchangeCtor {
         }
       }
       return ask(GATE_WAITS)
+    }
+
+    override createOrder: NonNullable<CcxtExchangeLike['createOrder']> = async (
+      symbol,
+      type,
+      side,
+      amount,
+      price,
+      params = {},
+    ) => {
+      const waitsAt = params['stopLossPrice'] ?? params['takeProfitPrice']
+      const exit = type === 'market' && waitsAt !== undefined
+      if (exit && side === 'buy') {
+        throw new Error(
+          'Gate.io does not say whether a market buy that waits for a price is sized in coins or in money: give it a limit price',
+        )
+      }
+      return await super.createOrder!(
+        symbol,
+        type,
+        side,
+        amount,
+        exit ? Number(waitsAt) * ROOM : price,
+        params,
+      )
     }
   }
 

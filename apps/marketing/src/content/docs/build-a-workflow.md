@@ -5,8 +5,8 @@ group: traders
 parent: automation
 order: 1
 eyebrow: For traders
-updated: 25 DEC 2026
-readTime: 6 min read
+updated: 26 DEC 2026
+readTime: 7 min read
 ---
 
 ## The problem this solves
@@ -17,8 +17,9 @@ sticking to the plan. That is where most discipline is lost.
 
 A **bracket order** fixes it by deciding both exits at the same moment you
 decide the entry. One action places the buy and arms a take-profit above and a
-stop-loss below. The exchange watches both prices for you. When one of them
-closes the trade, cancel the other: Pairlens does not do that yet.
+stop-loss below. The exchange watches both prices for you. On Binance and
+Coinbase the two are one order, so when one fills the exchange cancels the other.
+Elsewhere, cancel the one that is left yourself: Pairlens does not do that yet.
 
 In Pairlens you build that once as a **workflow**, then fire it from the order
 ticket on any pair. Open **Workflows** in the left nav and start from one of the
@@ -111,9 +112,10 @@ limit order at the target, which is what an on-chain venue like Jupiter or
 KyberSwap offers, and a stop-loss is refused rather than faked. A resting limit
 below the market would fill instantly, which is the opposite of a stop.
 
-Binance, Gate, Coinbase and HTX take a stop loss or a take profit only with a
-limit price, which these two steps don't set. They would refuse the exits after
-the entry had filled, so the ticket won't start a workflow that has them there.
+Coinbase has no stop at market: every stop there carries a limit price. Pairlens
+sets it 5% past your stop, so it fills in all but the fastest crash, and if the
+market jumps further than that the order waits at its limit. The ticket says so
+before you run the plan. A take profit there is a limit order at your target.
 
 Gate doesn't keep a waiting order forever. Pairlens asks it for 30 days, and for
 7 or 1 if Gate refuses that long. After that Gate cancels the order, and the
@@ -154,9 +156,15 @@ to run. You get the entry and both exits from one action, at a 2:1 reward-to-ris
 ratio you can read off the canvas.
 
 One thing to know on a spot account. Some exchanges set your coins aside for the
-first exit and refuse the second, so wire the stop loss first. The run tells you
-when a step was refused. If the exchange takes its fee out of the coins you
-bought, the exits sell what is left, so 100% works.
+first exit and refuse a second one on the same coins. On Binance and Coinbase
+Pairlens sends the stop loss and the take profit as one order, so you get both.
+If the exchange turns that order down, for example because the price has already
+run past your target, the stop loss goes out on its own and the run says that the
+take profit is missing. On other exchanges, wire the stop loss first: if the
+second exit is refused, the run tells you, and you still have the stop.
+
+If the exchange takes its fee out of the coins you bought, the exits sell what is
+left, so 100% works.
 
 ## A worked example: scaling out
 
@@ -166,6 +174,10 @@ bought, the exits sell what is left, so 100% works.
 4. Branch one: **Stop Loss** at -3%, close 100%
 5. Branch two: **Take Profit** at +2%, close 50%
 6. Branch three: **Take Profit** at +5%, close 50%
+
+On Binance and Coinbase this becomes two orders of half the size, each with one
+target and the same stop. When the first target fills, only its half of the stop
+goes with it, and the other half still protects what you hold.
 
 ## On futures
 

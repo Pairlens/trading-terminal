@@ -16,8 +16,16 @@ import {
   registerStepTypes,
 } from '@pairlens/workflow-engine/step-registry'
 
-import { createTicketExecutor } from '../ticket-executor'
+import {
+  createTicketExecutor,
+  limitsStopLoss,
+  shareCoins,
+} from '../ticket-executor'
 import type { TicketExecutorOptions } from '../ticket-executor'
+import type {
+  ConditionalOrderParams,
+  StepExecutionResult,
+} from '@pairlens/workflow-engine/types'
 import {
   WORKFLOW_TEMPLATES,
   workflowTemplateGraph,
@@ -42,13 +50,18 @@ async function run(
     perp?: TicketExecutorOptions['perp']
     account?: TicketExecutorOptions['account']
     triggerOrders?: boolean
+    needsLimit?: TicketExecutorOptions['needsLimit']
+    brackets?: boolean
+    /** What the venue says to an order. Left out, it takes them all. */
+    refuse?: (order: Order) => string | undefined
     /** Coins the account has to sell, read after each order. */
     held?: (orders: Array<Order>) => number | null
+    onResults?: (results: Array<StepExecutionResult>) => void
   },
 ): Promise<Array<Order>> {
   const template = WORKFLOW_TEMPLATES.find((t) => t.id === templateId)!
   const orders: Array<Order> = []
-  await executeWorkflow(
+  const { results } = await executeWorkflow(
     {
       version: 1,
       id: 'wf',
@@ -70,16 +83,21 @@ async function run(
       // A connector answers with an id and nothing about the fill.
       placeOrder: async (order) => {
         orders.push(order)
+        const error = ticket.refuse?.(order)
+        if (error) return { success: false, error }
         return { success: true, orderId: `o${orders.length}` }
       },
       latestPrice: () => PRICE,
       triggerOrders: ticket.triggerOrders ?? true,
+      needsLimit: ticket.needsLimit,
+      brackets: ticket.brackets,
       account: ticket.account ?? { id: 'cred', mode: 'live' },
       ...(ticket.perp ? { perp: ticket.perp } : {}),
       ...(ticket.held ? { heldCoins: async () => ticket.held!(orders) } : {}),
       settleMs: 1,
     }),
   )
+  ticket.onResults?.(results)
   return orders
 }
 
@@ -242,5 +260,164 @@ describe('an exit after the venue took its fee out of the coins', () => {
   it('still sends the stop loss first', async () => {
     const orders = await run('bracket', { ...ticket, held: () => 0.4995 })
     expect(orders.map((o) => trigger(o)?.[0])).toEqual([undefined, 'sl', 'tp'])
+  })
+})
+
+describe('a venue that takes a stop loss only with a limit price', () => {
+  const ticket = { side: 'buy', amount: '100', quote: true } as const
+
+  it('gives the stop room to sell and rests the target as a limit', async () => {
+    const [, stop, target] = await run('bracket', {
+      ...ticket,
+      needsLimit: true,
+    })
+    expect(stop['type']).toBe('limit')
+    expect(trigger(stop)).toEqual(['sl', 194])
+    expect(Number(stop['price'])).toBeCloseTo(184.3, 6)
+    expect(target).toMatchObject({ type: 'limit', price: '210' })
+    expect(trigger(target)).toBeNull()
+  })
+
+  it('does so only on the side that needs it', async () => {
+    const long = await run('bracket', { ...ticket, needsLimit: 'buy' })
+    expect(long.map((o) => o['type'])).toEqual(['market', 'market', 'market'])
+    const [, stop, target] = await run('bracket', {
+      ...ticket,
+      side: 'sell',
+      needsLimit: 'buy',
+    })
+    // It buys back, so the room is above its price.
+    expect(trigger(stop)).toEqual(['sl', 206])
+    expect(Number(stop['price'])).toBeCloseTo(216.3, 6)
+    expect(target).toMatchObject({ side: 'buy', type: 'limit', price: '190' })
+  })
+
+  it('is said before the plan runs, unless the plan names a limit', () => {
+    const coinbase = { marketId: 'coinbase', triggerNeedsLimitPrice: true }
+    const plan = (type: string, orderType: string) => ({
+      steps: [{ id: 'x', type, position: { x: 0, y: 0 }, data: { orderType } }],
+    })
+    expect(limitsStopLoss(plan('stop-loss', 'market'), coinbase)).toBe(true)
+    expect(limitsStopLoss(plan('stop-loss', 'limit'), coinbase)).toBe(false)
+    expect(limitsStopLoss(plan('take-profit', 'market'), coinbase)).toBe(false)
+    expect(
+      limitsStopLoss(plan('stop-loss', 'market'), {
+        marketId: 'gate',
+        triggerNeedsLimitPrice: 'buy',
+      }),
+    ).toBe(false)
+  })
+})
+
+describe('a venue that sets the coins aside for the first exit', () => {
+  const ticket = {
+    side: 'buy',
+    amount: '100',
+    quote: true,
+    brackets: true,
+  } as const
+
+  it('gets the stop loss and the take profit as one order', async () => {
+    const orders = await run('bracket', { ...ticket, held: () => 0.4995 })
+    expect(orders).toHaveLength(2)
+    expect(orders[1]).toEqual({
+      market: 'venue',
+      pair: 'SOL-USDT',
+      side: 'sell',
+      type: 'market',
+      size: '0.49950000',
+      tgtCcy: 'base_ccy',
+      bracket: { stopPrice: '194', targetPrice: '210' },
+      credentialId: 'cred',
+      mode: 'live',
+      analyticsSource: 'workflow',
+    })
+  })
+
+  it('still gets the stop loss when it refuses the two together', async () => {
+    let results: Array<StepExecutionResult> = []
+    const orders = await run('bracket', {
+      ...ticket,
+      refuse: (order) => (order['bracket'] ? 'price too close' : undefined),
+      onResults: (all) => (results = all),
+    })
+    expect(orders.slice(1).map((o) => trigger(o) ?? 'both')).toEqual([
+      'both',
+      ['sl', 194],
+    ])
+    const said = Object.fromEntries(
+      results.map((r) => [r.stepType, [r.status, r.error]]),
+    )
+    expect(said['stop-loss']).toEqual(['executed', undefined])
+    expect(said['take-profit']).toEqual(['failed', 'price too close'])
+  })
+
+  it('gets targets that share no coins one by one', async () => {
+    const [, ...exits] = await run('scale-out', ticket)
+    expect(exits.map((o) => trigger(o)?.[0])).toEqual(['tp', 'tp', 'tp'])
+  })
+
+  it('never gets a pair to buy back with, or one on a perpetual', async () => {
+    const short = await run('bracket', { ...ticket, side: 'sell' })
+    const perp = await run('bracket', {
+      ...ticket,
+      perp: { reduceOnly: false },
+    })
+    for (const orders of [short, perp]) {
+      expect(orders).toHaveLength(3)
+      expect(orders.some((o) => o['bracket'])).toBe(false)
+    }
+  })
+})
+
+describe('shareCoins', () => {
+  /** `sl 194 1` sells one coin at 194. */
+  const exits = (...lines: Array<string>) =>
+    lines.map((line): ConditionalOrderParams => {
+      const [triggerType, triggerPrice, size] = line.split(' ')
+      return {
+        market: 'venue',
+        pair: 'SOL-USDT',
+        side: 'sell',
+        size,
+        triggerPrice,
+        triggerType: triggerType as 'tp' | 'sl',
+        orderType: 'market',
+      }
+    })
+  const share = (...lines: Array<string>) => {
+    const { pairs, left } = shareCoins(exits(...lines), 1)
+    return { pairs: pairs.map((p) => [p.stop, p.target, p.size]), left }
+  }
+
+  it('ties a stop for everything to every target', () => {
+    expect(share('sl 194 1', 'tp 210 0.5', 'tp 220 0.5')).toEqual({
+      pairs: [
+        [0, 2, 0.5],
+        [0, 1, 0.5],
+      ],
+      left: [0, 0, 0],
+    })
+  })
+
+  it('leaves the rest of the stop on its own', () => {
+    expect(share('sl 194 1', 'tp 210 0.25')).toEqual({
+      pairs: [[0, 1, 0.25]],
+      left: [0.75, 0],
+    })
+  })
+
+  it('does not tie together what is not asked for twice', () => {
+    // The first target would take the stop of the last quarter with it.
+    expect(share('sl 194 0.25', 'tp 210 0.5', 'tp 220 0.25').pairs).toEqual([])
+    // A little over is a rounded size.
+    expect(share('sl 194 0.50000001', 'tp 210 0.5').pairs).toEqual([])
+  })
+
+  it('ties the stop of what is left to the last target', () => {
+    expect(share('sl 194 0.5', 'tp 210 0.5', 'tp 220 0.5')).toEqual({
+      pairs: [[0, 2, 0.5]],
+      left: [0, 0.5, 0],
+    })
   })
 })

@@ -40,7 +40,7 @@ import { normalizePair, toCcxtSymbol } from './parser'
 import { CcxtExchangeHost, toCcxtCredentials } from './exchange-host'
 import { explicitTriggerParams } from './trigger-params'
 import type { CcxtCredentialSet } from './exchange-host'
-import type { CcxtExchangeLike, CcxtVenueConfig } from './types'
+import type { CcxtBracket, CcxtExchangeLike, CcxtVenueConfig } from './types'
 import type { CexCredentials, CexSlot } from '../cex-connector'
 import type {
   NormalizedBalance,
@@ -247,6 +247,7 @@ export type CcxtOrderCall =
       cost: number
       params: Record<string, unknown>
     }
+  | ({ kind: 'bracket' } & CcxtBracket)
   | { kind: 'reject'; error: string }
 
 /**
@@ -271,6 +272,7 @@ export function buildCcxtOrderCall(
     | 'triggerParams'
     | 'triggerNeedsLimitPrice'
     | 'takeProfitRestsAsLimit'
+    | 'placeBracket'
   >,
 ): CcxtOrderCall {
   const label = venue.displayName
@@ -301,6 +303,23 @@ export function buildCcxtOrderCall(
     order.side === 'buy' &&
     order.tgtCcy !== 'quote_ccy'
 
+  if (order.bracket) {
+    if (!venue.placeBracket) {
+      return {
+        kind: 'reject',
+        error: `${label} does not take a stop loss and a take profit as one order`,
+      }
+    }
+    return {
+      kind: 'bracket',
+      symbol,
+      amount: size,
+      stopPrice: Number(order.bracket.stopPrice),
+      targetPrice: Number(order.bracket.targetPrice),
+      params,
+    }
+  }
+
   if (order.trigger) {
     const triggerPrice = Number(order.trigger.triggerPrice)
     if (!Number.isFinite(triggerPrice) || triggerPrice <= 0) {
@@ -315,11 +334,7 @@ export function buildCcxtOrderCall(
         error: `${label} does not support trigger (TP/SL) orders`,
       }
     }
-    if (
-      order.type === 'market' &&
-      (venue.triggerNeedsLimitPrice === true ||
-        has['createStopMarketOrder'] === false)
-    ) {
+    if (order.type === 'market' && venue.triggerNeedsLimitPrice === true) {
       return {
         kind: 'reject',
         error: `${label} only accepts trigger orders with a limit price: set one and resubmit`,
@@ -486,6 +501,16 @@ export class CcxtTradingRuntime {
       const params = dryRun
         ? { ...call.params, ...this.opts.venue.paperOrderParams }
         : call.params
+
+      if (call.kind === 'bracket') {
+        const raw = await callOrThrow(
+          this.opts.venue.placeBracket,
+          this.opts.venue,
+          `${this.opts.venue.displayName} cannot place orders`,
+        )(exchange, { ...call, params })
+        const orderId = stringOf(raw['id'])
+        return orderId ? { success: true, orderId } : { success: true }
+      }
 
       const raw =
         call.kind === 'cost'

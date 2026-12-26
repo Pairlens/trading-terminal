@@ -17,7 +17,9 @@ import {
   coinbaseLiveSource,
   coinbaseMarketConnectorManifest,
 } from '../venues/coinbase'
+import { normalizeCcxtOrder } from '../orders'
 import { parseCcxtTrade } from '../parser'
+import { wireMarket } from '../../test-utils/order-wire'
 
 describe('coinbase manifest parity', () => {
   const manifest = coinbaseMarketConnectorManifest
@@ -146,5 +148,41 @@ describe('coinbase trade side', () => {
       trade_time: '2026-12-16T10:00:00.000000Z',
     }
     expect(exchange.parseTrade(fill, MARKET)['side']).toBe('buy')
+  })
+})
+
+describe('a stop loss and a take profit as one order', () => {
+  it('comes back with its size and both prices', async () => {
+    // ccxt does not know the type: size and prices were empty in the list.
+    const Exchange = await coinbaseCcxtVenue.loadExchangeClass()
+    const exchange = new Exchange({}) as any
+    exchange.setMarkets([wireMarket(coinbaseCcxtVenue, false)])
+    const raw = {
+      order_id: 'an-exit',
+      product_id: 'BTC-USD',
+      side: 'SELL',
+      status: 'OPEN',
+      filled_size: '0',
+      created_time: '2026-12-16T10:00:00.000000Z',
+      order_type: 'BRACKET',
+      order_configuration: {
+        trigger_bracket_gtc: {
+          base_size: '0.01',
+          limit_price: '63000',
+          stop_trigger_price: '57000',
+        },
+      },
+    }
+    const order = exchange.parseOrder(raw)
+    expect(order.info).toBe(raw)
+    expect(normalizeCcxtOrder(order)).toMatchObject({
+      orderId: 'an-exit',
+      side: 'sell',
+      type: 'limit',
+      size: '0.01',
+      price: '63000',
+      triggerPrice: '57000',
+      status: 'live',
+    })
   })
 })

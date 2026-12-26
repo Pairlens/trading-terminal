@@ -31,10 +31,7 @@ import {
 } from '@pairlens/ui/components/ui/select'
 import { Switch } from '@pairlens/ui/components/ui/switch'
 import { executeWorkflow } from '@pairlens/workflow-engine/executor'
-import {
-  checkWorkflowMarketCompat,
-  findExitsWithoutLimitPrice,
-} from '@pairlens/workflow-engine/market-compat'
+import { checkWorkflowMarketCompat } from '@pairlens/workflow-engine/market-compat'
 import { findExitsWithoutEntry } from '@pairlens/workflow-engine/validator'
 import { isTokenAddress } from '@pairlens/shared/market-ref'
 import { OrderButton } from './order-button/order-button'
@@ -64,7 +61,10 @@ import { OutcomeSwitch } from '@/components/predictions/outcome-switch'
 import { track } from '@/lib/analytics-events'
 import { useSwapPresets } from '@/hooks/use-swap-presets'
 import { swapExecutionOf } from '@/lib/trading/swap-presets'
-import { createTicketExecutor } from '@/lib/workflows/ticket-executor'
+import {
+  createTicketExecutor,
+  limitsStopLoss,
+} from '@/lib/workflows/ticket-executor'
 import { coinsHeld, tokensHeld } from '@/lib/workflows/held-coins'
 
 import { splitPairAssets } from '@/lib/pairs'
@@ -463,14 +463,14 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
     return workflow !== undefined && findExitsWithoutEntry(workflow).length > 0
   }, [selectedWorkflowId, wfWorkflows])
 
-  // Its exits are at market, and this venue only takes them with a limit
-  // price. The entry would fill first and stay open with nothing to close it.
-  const workflowNeedsLimit = useMemo(() => {
+  // This venue has no stop at market, so the one in the plan goes out with a
+  // limit price. In a crash that is the difference between out and not out.
+  const workflowLimitsStop = useMemo(() => {
     const workflow = wfWorkflows.find((w) => w.id === selectedWorkflowId)
     return (
       workflow !== undefined &&
       marketInfo !== undefined &&
-      findExitsWithoutLimitPrice(workflow, marketInfo).length > 0
+      limitsStopLoss(workflow, marketInfo)
     )
   }, [selectedWorkflowId, wfWorkflows, marketInfo])
 
@@ -808,7 +808,6 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
       (orderType === 'workflow' &&
         selectedWorkflowId !== null &&
         !workflowOpensNothing &&
-        !workflowNeedsLimit &&
         workflowCompatIssues.length === 0))
 
   // Something that can sign is picked. Without it the ticket has no mode to
@@ -1094,17 +1093,6 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           toast.error(t('terminal.trade.workflowNoEntry'))
           return false
         }
-        if (
-          marketInfo &&
-          findExitsWithoutLimitPrice(workflow, marketInfo).length > 0
-        ) {
-          toast.error(
-            t('terminal.trade.workflowNeedsLimit', {
-              venue: marketInfo.displayName,
-            }),
-          )
-          return false
-        }
         if (marketInfo) {
           const compatIssues = checkWorkflowMarketCompat(workflow, marketInfo)
           if (compatIssues.length > 0) {
@@ -1137,6 +1125,8 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
           placeOrder: placeUnattendedOrder,
           latestPrice: () => pricesRef.current.latestPrice,
           triggerOrders: marketInfo?.triggerOrders === true,
+          needsLimit: marketInfo?.triggerNeedsLimitPrice,
+          brackets: marketInfo?.brackets,
           account: usesWallet
             ? {
                 walletId: account.id,
@@ -1742,12 +1732,9 @@ export const TradeEntryPanel = memo(function TradeEntryPanel({
                   {t('terminal.trade.workflowNoEntry')}
                 </TicketNote>
               )}
-              {workflowNeedsLimit && (
-                <TicketNote
-                  tone="caution"
-                  icon={<AlertTriangle className="size-3.5" />}
-                >
-                  {t('terminal.trade.workflowNeedsLimit', {
+              {workflowLimitsStop && workflowCompatIssues.length === 0 && (
+                <TicketNote>
+                  {t('terminal.trade.workflowStopRoom', {
                     venue: marketInfo?.displayName ?? market,
                   })}
                 </TicketNote>

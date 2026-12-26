@@ -105,3 +105,55 @@ describe('an order somebody would have to guess about', () => {
     expect(read({ walletId: 'mine' }, two)).toHaveProperty('order')
   })
 })
+
+describe('a stop loss and a take profit in one order', () => {
+  const both = {
+    side: 'sell',
+    bracket: { stopPrice: '57000', targetPrice: 63000 },
+  }
+  const brackets: Partial<OrderRules> = { options: ['trigger', 'bracket'] }
+
+  it('comes through whole', () => {
+    expect(read(both, brackets)).toMatchObject({
+      order: { bracket: { stopPrice: '57000', targetPrice: '63000' } },
+    })
+  })
+
+  it('counts coins like any order that waits', () => {
+    let shape: unknown
+    read(both, {
+      ...brackets,
+      units: (order) => {
+        shape = order
+        return ['base_ccy']
+      },
+    })
+    expect(shape).toEqual({ side: 'sell', type: 'market', trigger: true })
+  })
+
+  it('is refused rather than sent as a sale at market', () => {
+    const wrong: Array<[Record<string, unknown>, RegExp]> = [
+      [{ bracket: { targetPrice: '63000' } }, /cannot be read/],
+      [{ bracket: { stopPrice: '', targetPrice: '63000' } }, /cannot be read/],
+      [
+        { bracket: { stopPrice: '63000', targetPrice: '57000' } },
+        /cannot be read/,
+      ],
+      [{ bracket: null }, /cannot be read/],
+      [{ side: 'buy' }, /only sell/],
+      [{ type: 'limit', price: '60000' }, /only sell/],
+      [
+        { trigger: { triggerPrice: '57000', triggerType: 'sl' } },
+        /no other price/,
+      ],
+    ]
+    for (const [change, why] of wrong) {
+      const answer = read({ ...both, ...change }, brackets)
+      expect('refused' in answer && answer.refused.error).toMatch(why)
+    }
+    const elsewhere = read(both)
+    expect('refused' in elsewhere && elsewhere.refused.error).toMatch(
+      /cannot act on 'bracket'/,
+    )
+  })
+})

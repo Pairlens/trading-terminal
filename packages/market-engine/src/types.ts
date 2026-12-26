@@ -113,6 +113,21 @@ export type OrderTrigger = {
 }
 
 /**
+ * A stop loss and a take profit for the same coins, as one order: when one of
+ * them fills, the exchange cancels the other.
+ *
+ * It sells, `type: 'market'`, with the stop under the market and the target
+ * above it. The stop sells at market when its price is reached, and the target
+ * waits as a limit order. Only connectors with `brackets` in their
+ * MarketAdapterInfo accept it; others must reject the order. Never together
+ * with `trigger`.
+ */
+export type OrderBracket = {
+  stopPrice: string
+  targetPrice: string
+}
+
+/**
  * Which lane a Solana swap lands through.
  *
  * - `off`: the wallet's RPC, public mempool. Cheapest, and sandwichable.
@@ -158,6 +173,7 @@ export type OrderParams = {
   size: string
   price?: string
   trigger?: OrderTrigger
+  bracket?: OrderBracket
   mode: 'paper' | 'live'
   /**
    * What `size` counts. Every order that reaches a connector through

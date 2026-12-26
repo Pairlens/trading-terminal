@@ -5,7 +5,7 @@ group: builders
 parent: plugin-sdk
 order: 2
 eyebrow: For builders
-updated: 25 DEC 2026
+updated: 26 DEC 2026
 readTime: 7 min read
 ---
 
@@ -89,6 +89,13 @@ type MarketAdapterInfo = {
   /** Exchange-native trigger (TP/SL) orders via OrderParams.trigger. */
   triggerOrders?: boolean
   /**
+   * Those orders need a limit price, always or only on a buy. A workflow then
+   * gives its stop loss one with 5% of room.
+   */
+  triggerNeedsLimitPrice?: boolean | 'buy'
+  /** Takes a stop loss and a take profit as one order, OrderParams.bracket. */
+  brackets?: boolean
+  /**
    * How a market order reaches the book: 'native' (the venue accepts a
    * priceless order) or 'none' (every order carries a price). Absent means
    * the CEX default, native.
@@ -114,6 +121,12 @@ venue uses one) and mark secrets with `type: 'secret'`.
   behaviour that keeps a trader from believing they are protected when they are
   not.
 </Callout>
+
+Declare `brackets` where your venue sets the coins aside for the first exit and
+refuses a second on the same coins. A workflow then sends both as one order,
+with a `bracket` of `{ stopPrice, targetPrice }` in place of a `trigger`, and
+your venue has to cancel one when the other fills. Name `'bracket'` among the
+`options` you give `readOrder` (below), or the order is refused.
 
 ## Orders say everything
 

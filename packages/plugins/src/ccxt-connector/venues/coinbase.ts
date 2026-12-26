@@ -43,6 +43,7 @@ import { isDevProxyAvailable } from '@pairlens/market-engine/platform'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../derived-candle-plugin'
+import { placeCoinbaseBracket, withCoinbaseBrackets } from './coinbase-exchange'
 import type { LiveCandleSource } from '../derived-candle-plugin'
 import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
 import type { MarketAdapterInfo } from '@pairlens/market-engine/adapter'
@@ -85,6 +86,7 @@ export const COINBASE_ADAPTER_INFO: MarketAdapterInfo = {
   iconUrl: ICON_URL,
   triggerOrders: true,
   triggerNeedsLimitPrice: true,
+  brackets: true,
 }
 
 export const coinbaseMarketConnectorManifest: PluginManifest =
@@ -101,6 +103,7 @@ export const coinbaseMarketConnectorManifest: PluginManifest =
     tickerSnapshot: true,
     triggerOrders: true,
     triggerNeedsLimitPrice: true,
+    brackets: true,
     headerImage:
       'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=600&q=80',
     trades: true,
@@ -136,6 +139,13 @@ export const coinbaseCcxtVenue: CcxtVenueConfig = {
   // BuyOrderRequiresPrice`) so it can compute the cost to spend; the trading
   // runtime fetches a reference price and passes it through.
   marketBuyRequiresPrice: true,
+  // The only one of the fourteen without a stop at market.
+  triggerNeedsLimitPrice: true,
+  placeBracket: placeCoinbaseBracket,
+  // One list for every open order, and a cancel that passes on whatever it is
+  // given, so there is nothing to ask for and nothing to mark.
+  separateTriggerOrderBook: false,
+  triggerQueryParams: {},
   requiresDesktop: true,
   // `/__coinbase` and `/__coinbase-sandbox` exist in
   // apps/terminal/vite.config.ts, so browser dev reaches this venue and must
@@ -143,7 +153,8 @@ export const coinbaseCcxtVenue: CcxtVenueConfig = {
   devProxy: true,
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/pro/coinbase.js')
-    return (module.default ?? module) as unknown as CcxtExchangeCtor
+    const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
+    return withCoinbaseBrackets(Base)
   },
   options: {
     // No app-level ping and no pong handler, so ccxt's keepalive degrades to

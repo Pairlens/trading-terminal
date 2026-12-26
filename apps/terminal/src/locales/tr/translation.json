@@ -3994,7 +3994,7 @@
       "amountBack": "{{amount}} geri alırsın",
       "thatIsMaxLoss": "En fazla kayıp bu",
       "workflowNoEntry": "Bu plan bir işlemi kapatıyor ama hiç açmıyor. Çıkışlardan önce bir Piyasa Emri ekleyin.",
-      "workflowNeedsLimit": "{{venue}}, zarar durdur ve kâr al için limit fiyat ister; bu planın çıkışları ise piyasa fiyatından. Reddedilecekleri için plan burada çalışamaz."
+      "workflowStopRoom": "{{venue}} üzerinde bu planın zarar durdur emri, kendi fiyatının en fazla %5 ötesine kadar gerçekleşir. Piyasa daha hızlı hareket ederse emir orada bekler."
     },
     "status": {
       "connecting": "Bağlanıyor…",

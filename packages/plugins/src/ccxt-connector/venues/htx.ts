@@ -64,6 +64,7 @@ import { pageEndMs } from '@pairlens/market-engine/candle-paging'
 import { createCexConnectorManifest } from '../../cex-connector'
 import { createCcxtConnectorPlugin } from '../index'
 import { withDerivedCandles } from '../derived-candle-plugin'
+import { withHtxAlgoOrders } from './htx-exchange'
 import type { LiveCandleSource } from '../derived-candle-plugin'
 import type { CcxtExchangeCtor, CcxtVenueConfig } from '../types'
 import type { Timeframe } from '@pairlens/shared/types'
@@ -103,7 +104,6 @@ export const HTX_ADAPTER_INFO: MarketAdapterInfo = {
   ],
   iconUrl: ICON_URL,
   triggerOrders: true,
-  triggerNeedsLimitPrice: true,
 }
 
 export const htxMarketConnectorManifest: PluginManifest =
@@ -116,7 +116,6 @@ export const htxMarketConnectorManifest: PluginManifest =
     abbr: 'HTX',
     tickerSnapshot: true,
     triggerOrders: true,
-    triggerNeedsLimitPrice: true,
     headerImage:
       'https://images.unsplash.com/photo-1642790551116-18e150f248e5?w=600&q=80',
     trades: true,
@@ -138,7 +137,8 @@ export const htxCcxtVenue: CcxtVenueConfig = {
   marketBuyRequiresPrice: true,
   loadExchangeClass: async () => {
     const module = await import('ccxt/js/src/pro/htx.js')
-    return (module.default ?? module) as unknown as CcxtExchangeCtor
+    const Base = (module.default ?? module) as unknown as CcxtExchangeCtor
+    return withHtxAlgoOrders(Base)
   },
   options: {
     // No app-level ping and no pong handler (HTX's own ping/pong rides inside
@@ -157,15 +157,14 @@ export const htxCcxtVenue: CcxtVenueConfig = {
       watchTicker: { name: 'market.{marketId}.ticker' },
     },
   },
-  // Spot reads one trigger field plus the side of the price it waits on, and
-  // only on a stop-limit. `stopLossPrice`/`takeProfitPrice` are contract fields
-  // there: on spot they are passed along unread and the order fills at once.
+  // `withHtxAlgoOrders` reads these two. `stopLossPrice`/`takeProfitPrice` are
+  // contract fields on HTX: on spot ccxt passes them along unread and the order
+  // fills at once.
   triggerParams: (trigger, side) => ({
     triggerPrice: Number(trigger.triggerPrice),
     operator:
       (trigger.triggerType === 'sl') === (side === 'sell') ? 'lte' : 'gte',
   }),
-  triggerNeedsLimitPrice: true,
   // 5 | 20 | 150 | 400 — anything else throws ExchangeError.
   orderbookDepth: 150,
   // The depth channel pushes a full snapshot only on its ~1 s cadence, so a
