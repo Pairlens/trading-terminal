@@ -5,6 +5,7 @@
  * guarded order path over a real plugin manager, and the two things that place
  * orders on their own. The exit tests start every order from here.
  */
+import { afterAll } from 'bun:test'
 import { getCoreStepTypes } from '@pairlens/workflow-engine/core-steps'
 import { executeWorkflow } from '@pairlens/workflow-engine/executor'
 import {
@@ -27,10 +28,21 @@ import { installBrowserGlobals } from '@/lib/security/vault/__tests__/test-globa
 /**
  * The window of the desktop app, because some exchanges only trade there. Every
  * test file asks for its own: it is taken away again when the file is done.
+ *
+ * Only the connectors are to believe it. The app decides once, on its first
+ * import, whether it is the desktop app, for every test file in the run, and
+ * the others stand in for the browser. So it gets to decide before.
  */
+installBrowserGlobals()
+await import('@/lib/platform')
+
 export function openAWindow() {
   installBrowserGlobals()
+  const { window } = globalThis
   Object.assign(window, { __TAURI_INTERNALS__: {} })
+  afterAll(() => {
+    Reflect.deleteProperty(window, '__TAURI_INTERNALS__')
+  })
 }
 openAWindow()
 

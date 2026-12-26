@@ -60,6 +60,20 @@ const globals = globalThis as unknown as {
   navigator?: unknown
 }
 
+/**
+ * Put a global in place, whatever the last test file left there. Assigning
+ * throws when that one defined its own without `writable`, and every file that
+ * runs after it inherits the property.
+ */
+function put(name: keyof typeof globals, value: unknown) {
+  Object.defineProperty(globals, name, {
+    configurable: true,
+    enumerable: true,
+    writable: true,
+    value,
+  })
+}
+
 /** One restore per file: repeat installs in the same file reuse the hook. */
 let restorePending = false
 
@@ -87,9 +101,9 @@ export function installBrowserGlobals(): TestStorage {
     restorePending = true
     afterAll(() => {
       restorePending = false
-      if (hadWindow) globals.window = priorWindow
+      if (hadWindow) put('window', priorWindow)
       else delete globals.window
-      if (hadStorage) globals.localStorage = priorStorage
+      if (hadStorage) put('localStorage', priorStorage)
       else delete globals.localStorage
       if (!hadNavLanguage) {
         const nav = globals.navigator as Record<string, unknown> | undefined
@@ -101,7 +115,7 @@ export function installBrowserGlobals(): TestStorage {
       }
     })
   }
-  globals.localStorage = storage
+  put('localStorage', storage)
   const existing = (globals.window ?? {}) as Record<string, unknown>
   existing.isSecureContext ??= true
   existing.BroadcastChannel ??= BroadcastChannel
@@ -113,7 +127,7 @@ export function installBrowserGlobals(): TestStorage {
   // for it — otherwise a `reset` message thrown by one file surfaces as a
   // TypeError inside an unrelated one.
   existing.location ??= { replace: () => undefined, reload: () => undefined }
-  globals.window = existing
+  put('window', existing)
   // `lib/i18n.ts` reads `navigator.language` at import time and Bun's
   // `navigator` has no `language`, so anything that transitively pulls i18n in
   // throws from the import rather than from the code under test.
