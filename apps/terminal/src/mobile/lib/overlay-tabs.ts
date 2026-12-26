@@ -44,6 +44,8 @@ export const OVERLAY_OWNING_TAB: Record<
   fearGreed: 'discover',
   pnl: 'discover',
   accountDetail: null,
+  // Opened from the Assistant tab, and it is the assistant at work.
+  research: 'copilot',
   install: null,
 }
 

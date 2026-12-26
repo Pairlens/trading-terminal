@@ -235,6 +235,17 @@ export type CopilotMarketDataHandle = {
     limit: number,
     endTs?: number,
   ) => Promise<Array<CopilotCandle>>
+  /**
+   * The same from the venue itself, without the providers that answer for it.
+   * Null when it has none. Optional, because only the terminal's has it.
+   */
+  probeVenueHistory?: (
+    market: string,
+    pair: string,
+    timeframe: string,
+    limit: number,
+    options?: { endTs?: number; allowWildcardProvider?: boolean },
+  ) => Promise<Array<CopilotCandle>> | null
   subscribeOrderbook: (
     market: string,
     pair: string,

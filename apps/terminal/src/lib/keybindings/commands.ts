@@ -231,6 +231,12 @@ export const KEYBINDING_COMMANDS: Array<KeybindingCommand> = [
     scope: 'global',
     labelKey: 'nav.bots',
   },
+  {
+    id: 'navigation.research',
+    categoryId: 'navigation',
+    scope: 'global',
+    labelKey: 'nav.research',
+  },
 
   // ── Workspace ──────────────────────────────────────────────────────
   {
@@ -358,6 +364,7 @@ const PAIRLENS_BINDINGS: Record<string, Array<string>> = {
   'navigation.workspaceTree': ['Alt+8'],
   'navigation.workspaceStore': ['Alt+9'],
   'navigation.bots': ['Alt+B'],
+  'navigation.research': ['Alt+0'],
 
   'workspace.addPane': ['Mod+Shift+P'],
   'workspace.menu': ['Mod+Shift+L'],

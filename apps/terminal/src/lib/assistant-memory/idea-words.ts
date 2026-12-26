@@ -92,11 +92,6 @@ export function ideaNews(
       }
 }
 
-export const dayText = (at: number, language: string): string =>
-  new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(
-    at,
-  )
-
 /** "tomorrow", "in 7 days". */
 export function daysAway(until: number, now: number, language: string): string {
   return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(

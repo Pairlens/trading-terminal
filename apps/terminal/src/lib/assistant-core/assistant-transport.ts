@@ -53,7 +53,6 @@ import type { OpenToolsOutput, ToolSetId } from './tool-sets'
 import type {
   ChatTransport,
   LanguageModel,
-  LanguageModelUsage,
   ToolSet,
   UIMessage,
   UIMessageChunk,
@@ -183,9 +182,6 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
 
     // Picked up after a card was answered, it is still the same answer.
     let used = readAnswerUsage(messages.at(-1))
-    const count = (usage: LanguageModelUsage) => {
-      used = withRequest(used, usage, ai)
-    }
 
     let readOutside = readOutsideText(messages)
 
@@ -197,7 +193,6 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
       ...buildAssistantToolSet({
         ...deps,
         ai,
-        onUsage: count,
         readOutside: () => readOutside,
         fromNothing,
       }),
@@ -265,7 +260,7 @@ export class AssistantTransport implements ChatTransport<UIMessage> {
             ...(readOutside ? { readOutside } : {}),
           }
         if (part.type === 'finish-step') {
-          count(part.usage)
+          used = withRequest(used, part.usage, ai)
           return used ? { usage: used } : undefined
         }
         if (part.type === 'finish' && part.finishReason === 'content-filter')

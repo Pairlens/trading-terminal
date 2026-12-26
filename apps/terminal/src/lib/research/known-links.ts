@@ -34,6 +34,15 @@ function bare(url: string): string {
   }
 }
 
+/** An address as the list spells it. Null when nobody read that page. */
+export function knownAddress(
+  url: string,
+  sources: ReadonlyArray<ResearchSource>,
+): string | null {
+  const wanted = bare(url)
+  return sources.find((source) => bare(source.url) === wanted)?.url ?? null
+}
+
 export function keepKnownLinks(
   report: string,
   sources: ReadonlyArray<ResearchSource>,

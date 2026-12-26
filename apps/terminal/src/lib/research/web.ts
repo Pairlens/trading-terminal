@@ -1,15 +1,13 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-/** What a report read on the web, and what it asks for first. */
-import { baseOf } from './subject'
+/** What a report read on the web. */
+import type { WebSearchResult } from '@pairlens/shared/plugin-types'
 
-import type {
-  WebSearchRequest,
-  WebSearchResult,
-} from '@pairlens/shared/plugin-types'
-import type { ResearchSubject } from './subject'
-
-export type ResearchSource = { url: string; title: string }
+export type ResearchSource = {
+  url: string
+  title: string
+  publishDate?: string | null
+}
 
 const EXCERPT_CHARACTERS = 1_000
 /** A page that was opened on purpose gets more room than a search result. */
@@ -48,9 +46,16 @@ export function parseWebSearchResponse(raw: unknown): Array<WebSearchResult> {
 export class Library {
   private readonly pages = new Map<string, WebSearchResult>()
 
+  /** `allowed` is where the user said it may read. */
+  constructor(
+    private readonly allowed: (url: string) => boolean = () => true,
+  ) {}
+
   /** Adds what is new and answers with that. */
   add(results: ReadonlyArray<WebSearchResult>): Array<WebSearchResult> {
-    const fresh = results.filter(({ url }) => !this.pages.has(url))
+    const fresh = results.filter(
+      ({ url }) => !this.pages.has(url) && this.allowed(url),
+    )
     for (const page of fresh)
       this.pages.set(page.url, {
         ...page,
@@ -78,7 +83,26 @@ export class Library {
   }
 
   sources(): Array<ResearchSource> {
-    return [...this.pages.values()].map(({ url, title }) => ({ url, title }))
+    return [...this.pages.values()].map(({ url, title, publishDate }) => ({
+      url,
+      title,
+      ...(publishDate ? { publishDate } : {}),
+    }))
+  }
+
+  /** What was read of one of them. */
+  textOf(url: string): string {
+    return this.pages.get(url)?.excerpt ?? ''
+  }
+
+  /** Puts back what `all` gave, at its full length. */
+  restore(pages: ReadonlyArray<WebSearchResult>): void {
+    for (const page of pages) this.pages.set(page.url, page)
+  }
+
+  /** All of it, to go on with after the terminal was closed. */
+  all(): Array<WebSearchResult> {
+    return [...this.pages.values()]
   }
 
   /** As lines of a prompt. The date is there to be weighed. */
@@ -89,78 +113,5 @@ export class Library {
           `- [${title}](${url})${publishDate ? ` (published ${publishDate})` : ''}: ${excerpt.slice(0, characters)}`,
       )
       .join('\n')
-  }
-}
-
-/**
- * The first round of searches. Four, which is as many as a search provider
- * runs for one request. What they leave open is for the second round.
- */
-export function firstSearch(
-  subject: ResearchSubject,
-  name: string,
-  question = '',
-  now = new Date(),
-): WebSearchRequest {
-  const month = now.toLocaleString('en', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-  const address = `"${baseOf(subject)}"`
-  const queries: Record<ResearchSubject['cls'], Array<string>> = {
-    spot: [
-      `why is ${name} crypto moving this week`,
-      `${name} crypto news ${month}`,
-      `${name} upcoming events unlock upgrade ETF regulation ${month}`,
-      `crypto market outlook Fed ${month}`,
-    ],
-    perp: [
-      `why is ${name} crypto moving this week`,
-      `${name} crypto news ${month}`,
-      `${name} funding rate open interest liquidations ${month}`,
-      `crypto market outlook Fed ${month}`,
-    ],
-    dex: [
-      `${name} token ${subject.market} news`,
-      address,
-      `${name} token team audit exploit unlock`,
-      `${subject.market} DeFi news ${month}`,
-    ],
-    memecoin: [
-      `${name} memecoin`,
-      address,
-      `${name} memecoin creator rug pull holders`,
-      `memecoin market ${month}`,
-    ],
-    stocks: [
-      `why is ${name} stock moving this week`,
-      `${name} earnings guidance analyst price target ${month}`,
-      `${name} stock risks competition lawsuit`,
-      `stock market outlook Fed ${month}`,
-    ],
-    prediction: [
-      name,
-      `${name} latest news ${month}`,
-      `${name} forecast poll probability`,
-      `${name} official date rules result`,
-    ],
-    nft: [
-      `${name} NFT news ${month}`,
-      `${name} NFT team roadmap`,
-      `${name} NFT floor price holders`,
-      `NFT market ${month}`,
-    ],
-  }
-  const asked = question.trim()
-  return {
-    objective: [
-      `What a trader has to know about ${name}${name === subject.id ? '' : ` (${subject.id})`} on ${subject.market} today: what moved it, what is coming with its date, and what speaks against it.`,
-      ...(asked ? [`Above all: ${asked}`] : []),
-    ].join(' '),
-    search_queries: asked
-      ? [asked, ...queries[subject.cls].slice(0, 3)]
-      : queries[subject.cls],
-    max_results: 16,
   }
 }

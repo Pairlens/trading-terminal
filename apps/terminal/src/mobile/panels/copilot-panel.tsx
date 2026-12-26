@@ -56,12 +56,15 @@ import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 
 import { useMobileNav } from '../mobile-focus-context'
+import { useMobileResearchShell } from '../lib/use-research-shell'
 import { PRESS } from '../primitives/press'
+import { ResearchButton, ResearchRow } from './research-entry'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { AiSwitcher } from '@/components/ai/use-ai-switcher'
 import type { AssistantConversationMode } from '@/components/assistant-dock/assistant-conversation'
 import { AssistantConversation } from '@/components/assistant-dock/assistant-conversation'
 import { AiProviderChip } from '@/components/ai/ai-provider-chip'
+import { ResearchShellContext } from '@/components/research-page/shell'
 import { useAiSwitcher } from '@/components/ai/use-ai-switcher'
 import { AssistantConversationList } from '@/components/assistant-dock/assistant-conversation-list'
 import { HistoryChip } from '@/components/assistant-dock/history-chip'
@@ -97,6 +100,7 @@ export default memo(function MobileAssistantPanel() {
   const conversationCount = useAssistantConversationsStore(
     (state) => state.conversations.length,
   )
+  const research = useMobileResearchShell()
   const startNew = () => {
     setHistoryOpen(false)
     // An empty thread is a new conversation already.
@@ -122,14 +126,19 @@ export default memo(function MobileAssistantPanel() {
         switcher={switcher}
         onHistory={() => setHistoryOpen(true)}
         onNew={startNew}
+        blank={mode === 'blank'}
       />
 
-      <AssistantConversation
-        onModeChange={setMode}
-        surface="mobile"
-        switcher={switcher}
-        visible={visible}
-      />
+      {mode === 'blank' ? <ResearchRow /> : null}
+
+      <ResearchShellContext.Provider value={research}>
+        <AssistantConversation
+          onModeChange={setMode}
+          surface="mobile"
+          switcher={switcher}
+          visible={visible}
+        />
+      </ResearchShellContext.Provider>
 
       {/* Over the panel, not beside it, and not a sheet: they are other pages
           of the same place. */}
@@ -160,15 +169,18 @@ export default memo(function MobileAssistantPanel() {
   )
 })
 
-/** Three controls and no title: the tab bar already says Assistant. */
+/** A few controls and no title: the tab bar already says Assistant. */
 function ThreadControls({
   switcher,
   onHistory,
   onNew,
+  blank,
 }: {
   switcher: AiSwitcher
   onHistory: () => void
   onNew: () => void
+  /** Nothing has been asked yet. */
+  blank: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -176,9 +188,11 @@ function ThreadControls({
       {/* Which AI answers, and the phone's way into the connect dialog. */}
       <AiProviderChip switcher={switcher} surface="mobile" />
       <HistoryChip onOpen={onHistory} />
+      <span className="ml-auto" />
+      <ResearchButton beside={blank} />
       <button
         type="button"
-        className="pl-press-soft -mr-2.5 ml-auto flex size-11 shrink-0 items-center justify-center rounded-board"
+        className="pl-press-soft -mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-board"
         onClick={onNew}
         aria-label={t('assistantDock.conversations.new')}
         {...PRESS}

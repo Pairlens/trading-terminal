@@ -14,16 +14,30 @@
  */
 import type { UIMessage } from 'ai'
 
-export const OUTSIDE_TEXT_TOOLS = ['web_search', 'deep_research', 'get_news']
+export const OUTSIDE_TEXT_TOOLS = [
+  'web_search',
+  'deep_research',
+  'read_research',
+  'get_news',
+]
 
 /** For the model, wherever it asks about "don't ask again". */
 export const AUTO_APPROVAL_PAUSED =
   'Their don’t-ask-again permission is paused for the rest of this conversation, because it has read text from the web.'
 
-/** A read that failed brought nothing in. One we cannot see counts. */
+/**
+ * A read that failed brought nothing in, and neither did a report that has
+ * only been started. One we cannot see counts.
+ */
 export function bringsOutsideText(toolName: string, output: unknown): boolean {
   if (!OUTSIDE_TEXT_TOOLS.includes(toolName)) return false
-  return !(typeof output === 'object' && output !== null && 'error' in output)
+  if (typeof output !== 'object' || output === null) return true
+  return !(
+    'error' in output ||
+    (toolName === 'deep_research' &&
+      'state' in output &&
+      output.state === 'working')
+  )
 }
 
 /**

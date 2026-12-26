@@ -110,6 +110,7 @@ describe('what a subject is called', () => {
     expect(priceUnit(as('spot', 'BTC-EUR'))).toBe('€')
     expect(priceUnit(as('spot', 'ETH-BTC'))).toBe('BTC')
     expect(priceUnit(as('stocks', 'AAPL'))).toBe('$')
-    expect(priceUnit(as('nft', '0xabc'))).toBe('')
+    expect(priceUnit(as('nft', '0xabc'))).toBe('ETH')
+    expect(priceUnit({ ...as('nft', 'abc'), market: 'solana' })).toBe('SOL')
   })
 })

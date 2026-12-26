@@ -33,6 +33,7 @@ import {
 } from './mobile-focus-context'
 import { useMobileRouteSync } from './use-mobile-route-sync'
 import { IdeaMessage } from './lib/idea-message'
+import { ResearchMessage } from './lib/research-message'
 import { litTab } from './lib/overlay-tabs'
 import { InstallBanner, useInstallBanner } from './install/install-banner'
 import { ContextBar } from './primitives/context-bar'
@@ -109,6 +110,7 @@ const importAccountDetailScreen = () =>
   import('./screens/account-detail-screen')
 const importFearGreedScreen = () => import('./screens/fear-greed-screen')
 const importPnlScreen = () => import('./screens/pnl-screen')
+const importResearchScreen = () => import('./screens/research-screen')
 const importInstallScreen = () => import('./screens/install-screen')
 
 const OrderbookScreen = lazyChunk(importOrderbookScreen)
@@ -124,6 +126,7 @@ const OutcomeLadderScreen = lazyChunk(importOutcomeLadderScreen)
 const AccountDetailScreen = lazyChunk(importAccountDetailScreen)
 const FearGreedScreen = lazyChunk(importFearGreedScreen)
 const PnlScreen = lazyChunk(importPnlScreen)
+const ResearchScreen = lazyChunk(importResearchScreen)
 const InstallScreen = lazyChunk(importInstallScreen)
 
 /** What stands on the chart itself. */
@@ -447,6 +450,7 @@ export function MobileSurface() {
           the chart, so it survives the states where there is no chart. */}
       <MobileChartService />
       <IdeaMessage />
+      <ResearchMessage />
 
       <MobileChartSurface
         covered={covered}
@@ -619,6 +623,8 @@ const OverlayHost = memo(function OverlayHost({
       return <FearGreedScreen onClose={onClose} overlay={overlay} />
     case 'pnl':
       return <PnlScreen onClose={onClose} overlay={overlay} />
+    case 'research':
+      return <ResearchScreen onClose={onClose} overlay={overlay} />
     case 'install':
       return <InstallScreen from={overlay.from} onClose={onClose} />
   }

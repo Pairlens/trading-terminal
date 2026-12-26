@@ -8,8 +8,9 @@ import {
   noteBlock,
   readTraderNotes,
 } from '../trader-notes'
+import type { ResearchAsk } from '@/lib/research/ask'
 import { buildAssistantSystemPrompt } from '@/lib/assistant-core/assistant-brain'
-import { buildReportInstructions } from '@/lib/research/report-prompt'
+import { buildWriterInstructions } from '@/lib/research/write-prompt'
 
 const notes = {
   trade: 'BTC perps on the 4h. 1% per trade.',
@@ -69,9 +70,22 @@ describe('a note in the assistant’s instructions', () => {
 })
 
 test('a report is told how its reader trades, and not to lean towards it', () => {
-  const about = { cls: 'spot', market: 'okx', id: 'BTC-USDT' } as const
-  expect(buildReportInstructions(about)).not.toContain('## Who reads it')
-  const told = buildReportInstructions(about, { howITrade: notes.trade })
+  const ask: ResearchAsk = {
+    about: {
+      kind: 'one',
+      ref: { cls: 'spot', market: 'okx', id: 'BTC-USDT' },
+      name: 'BTC',
+    },
+    question: 'why',
+    where: 'everywhere',
+  }
+  const evidence = { name: 'BTC', facts: [], news: [] }
+  expect(buildWriterInstructions(ask, evidence)).not.toContain(
+    '## Who reads it',
+  )
+  const told = buildWriterInstructions(ask, evidence, {
+    howITrade: notes.trade,
+  })
   expect(told).toContain(notes.trade)
-  expect(told).toContain('The verdict comes from the evidence alone')
+  expect(told).toContain('The answer comes from the evidence alone')
 })

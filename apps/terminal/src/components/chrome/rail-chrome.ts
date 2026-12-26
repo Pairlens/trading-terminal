@@ -41,6 +41,7 @@ export const RAIL_SEPARATOR =
  */
 const SECTION_FILL = {
   pairs: 'bg-(--section-pairs) text-ink',
+  research: 'bg-(--section-research) text-ink',
   notifications: 'bg-(--section-notifications) text-ink',
   workflows: 'bg-(--section-workflows) text-ink',
   indicators: 'bg-(--section-indicators) text-ink',

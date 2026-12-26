@@ -101,6 +101,7 @@ describe('page chrome tracks board chrome', () => {
   test('where you are is a solid block in its own colour', () => {
     const sections = [
       'pairs',
+      'research',
       'notifications',
       'workflows',
       'indicators',

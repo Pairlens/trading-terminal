@@ -331,6 +331,16 @@ export function useOmniSearchResults(
       },
       {
         type: 'page',
+        id: 'research',
+        name: t('nav.research'),
+        description: t('search.pages.research'),
+        shortcut: shortcutOf('navigation.research'),
+        icon: 'Telescope',
+        path: '/research',
+        keywords: ['report', 'analysis', 'company', 'deep', 'fundamentals'],
+      },
+      {
+        type: 'page',
         id: 'bots',
         name: t('nav.bots'),
         description: t('search.pages.bots'),

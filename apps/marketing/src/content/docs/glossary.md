@@ -24,7 +24,7 @@ sees exchange credentials and is never in the order path.
 
 **Assistant.** The one AI chat in the terminal. It opens from a bubble in the left
 rail, or at the bottom right if you prefer, on every page. Its loop runs
-client-side over 116 tools, and its conversations are kept on your device unless
+client-side over 117 tools, and its conversations are kept on your device unless
 you turn their sync on. It can propose trades. It cannot execute them unattended.
 See [the AI assistant](/docs/ai-copilot).
 
@@ -89,6 +89,9 @@ The plugin renders it in its worker with `@pairlens/plugin-ui`, and the terminal
 draws it from its own components. This is how community plugins add panes. See
 [build a plugin pane](/docs/build-a-plugin-pane) and
 [how plugin panes are sandboxed](/docs/plugin-pane-security).
+
+**Research.** A question your AI reads up on for a few minutes and answers with a report.
+Every report has a day it is good until. See [research](/docs/research-reports).
 
 **Sandbox.** The isolated worker a third-party plugin runs in, with an explicit
 network allowlist. Community-signed plugins are always clamped to it. See
