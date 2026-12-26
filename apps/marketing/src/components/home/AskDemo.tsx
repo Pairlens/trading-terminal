@@ -163,6 +163,9 @@ export default function AskDemo() {
 
   return (
     <>
+      <p className="site-note mb-2 min-[861px]:hidden">
+        Try six demo requests. No real orders.
+      </p>
       <div className={cx('home-demo', hue(pour.under))}>
         <div className="home-asked" inert={!away}>
           <button
@@ -199,7 +202,7 @@ export default function AskDemo() {
               className="pds-ask-text"
               name="ask"
               rows={2}
-              aria-label="Ask for a chart, an indicator, an exit or a market"
+              aria-label="Try a demo request about a chart, trade or market"
               value={typed}
               onFocus={takeOver}
               onChange={(event) => setTyped(event.target.value)}
@@ -227,8 +230,7 @@ export default function AskDemo() {
               <PickIcon />
             </button>
             <span className="home-ask-note">
-              It runs on the AI you already have. Type your own request, or
-              press Enter to send this one.
+              Try the demo. Choose an example or type a similar request.
             </span>
             <PauseToggle
               playing={playing}
@@ -242,7 +244,7 @@ export default function AskDemo() {
             <RoundButton
               type="submit"
               size="large"
-              label="Send the request"
+              label="Show demo result"
               className="pds-ask-send"
             >
               <ArrowUpIcon />
@@ -283,7 +285,7 @@ export default function AskDemo() {
           <div className="home-answer" aria-live={playing ? 'off' : 'polite'}>
             <p>
               {lost
-                ? 'This page has six requests prepared, so try one below the box. In the terminal, your own AI takes it from here.'
+                ? 'This demo has six examples. Pick one above or open Pairlens to ask your own AI.'
                 : shown.reply(desk.asset)}
             </p>
             {!lost && (
@@ -301,10 +303,9 @@ export default function AskDemo() {
         </div>
       </div>
       <p className="home-source">
-        A demo with six prepared requests
-        <span className="home-wide">, and panes you can drag around</span>. The
-        prices are real, from Kraken, Polymarket and five futures exchanges on{' '}
-        {SNAPSHOT_DATE}.
+        Sample prices from Kraken, Polymarket and five futures exchanges,{' '}
+        {SNAPSHOT_DATE}. No real orders.
+        <span className="home-wide"> Drag the panels to rearrange them.</span>
       </p>
     </>
   )

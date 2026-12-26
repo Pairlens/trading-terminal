@@ -23,7 +23,7 @@ const of = <TType extends string>(
 export const CHART_TYPES: ReadonlyArray<Shelf<TypeItem>> = [
   {
     name: 'Candles and bars',
-    question: 'How do I see the whole fight?',
+    question: 'How did the price move during each period?',
     answer: 'Candles and bars.',
     on: 'gold',
     items: [
@@ -57,7 +57,7 @@ export const CHART_TYPES: ReadonlyArray<Shelf<TypeItem>> = [
   {
     name: 'Lines and areas',
     question: 'What if I only want the price?',
-    answer: 'Then a line will do.',
+    answer: 'Line and area charts.',
     on: 'magenta',
     items: [
       of(
@@ -95,8 +95,8 @@ export const CHART_TYPES: ReadonlyArray<Shelf<TypeItem>> = [
   },
   {
     name: 'Without time',
-    question: 'What if nothing happens?',
-    answer: 'These wait until it does.',
+    question: 'Can I filter out quiet periods?',
+    answer: 'Charts driven by price moves.',
     on: 'iris',
     items: [
       of(
@@ -126,8 +126,8 @@ export const CHART_TYPES: ReadonlyArray<Shelf<TypeItem>> = [
 /** Not a type, and the last shelf of the same page. */
 export const SCALES: Shelf<ScaleItem> = {
   name: 'Price scales',
-  question: 'What if it goes up 500 times?',
-  answer: '4 ways to count.',
+  question: 'How do I compare big price moves?',
+  answer: '4 price scales.',
   on: 'orange',
   items: [
     of(

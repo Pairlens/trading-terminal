@@ -118,14 +118,14 @@ const others = PAGES_IN_THE_BOX.filter((one) => one.page !== page)
     <slot />
 
     <Ground on="page" band className="catalog-none" aria-labelledby="none">
-      <Answer id="none" question="Is it not there?">Not yet.</Answer>
+      <Answer id="none" question="Missing something?">Request a feature.</Answer>
       <p>
-        You can make it yourself, or tell us what is missing.
+        Open an issue on GitHub or try the code example below.
       </p>
       <div class="pds-row">
-        <Button href="#own">Make it yourself</Button>
+        <Button href="#own">See the code</Button>
         <Button href={`${SITE.chartsRepo}/issues`} variant="second"
-          >Tell us on GitHub</Button
+          >Open GitHub issues</Button
         >
       </div>
     </Ground>
@@ -133,7 +133,7 @@ const others = PAGES_IN_THE_BOX.filter((one) => one.page !== page)
     <slot name="own" />
 
     <Ground on="page" band aria-labelledby="else">
-      <Answer id="else" question="What else is in the box?">There is more.</Answer>
+      <Answer id="else" question="What else can I try?">More chart tools.</Answer>
       <Box things={others} />
     </Ground>
 

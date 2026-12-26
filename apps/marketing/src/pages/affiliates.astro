@@ -23,9 +23,9 @@ import {
   TIERS,
 } from '@/components/affiliates/content'
 
-const title = 'Pairlens Affiliates: Earn with your referral codes'
+const title = 'Pairlens Affiliates | One link for your exchange referrals'
 const description =
-  'Join the Pairlens affiliate program. Pick your venues, paste the exchange referral codes you already hold, and get a link that signs people up with them.'
+  'Share your exchange referral codes through one Pairlens link. Choose your exchanges, add your codes and earn commissions under each exchange’s terms.'
 ---
 
 <SiteLayout title={title} description={description} themeColor="#40c786">
@@ -33,21 +33,21 @@ const description =
     <Ground on="green">
       <SiteHeader />
       <div class="aff-hero">
-        <Answer as="h1" question="Who earns when my followers sign up?" largest>
-          You do.
+        <Answer as="h1" question="How do I share my exchange referral codes?" largest>
+          One referral link.
         </Answer>
         <div class="aff-hero-foot">
           <p>
-            Pairlens sends new users to the venues, and those links are ours by
-            default. Claim a venue with the referral code you already have, and
-            everybody who comes through your link signs up with your code.
+            Share one Pairlens link with your followers. When they open it,
+            each exchange's signup link includes your referral code. The
+            exchange pays you for eligible referrals.
           </p>
           <div class="pds-row">
-            <Button href="#claim">Claim your venues</Button>
-            <Button href="#tiers" variant="second">Compare the tiers</Button>
+            <Button href="#claim">Create your link</Button>
+            <Button href="#tiers" variant="second">Compare tiers</Button>
           </div>
         </div>
-        <ul class="aff-logos" aria-label="Venues you can claim">
+        <ul class="aff-logos" aria-label="Supported exchanges">
           {
             CLAIMABLE.map(({ id, label }) => (
               <li>
@@ -58,15 +58,14 @@ const description =
           }
         </ul>
         <p class="aff-not">
-          {NOT_CLAIMABLE.join(' and ')} have no public program with codes, so
-          nobody can claim those.
+          Pairlens doesn't support referral codes for {NOT_CLAIMABLE.join(' or ')}.
         </p>
       </div>
     </Ground>
 
     <Ground on="page" band id="tiers" aria-labelledby="how-many">
-      <Answer id="how-many" question="How many can I claim?">
-        Two, five or ten.
+      <Answer id="how-many" question="How many exchanges can I include?">
+        Up to 10 exchanges.
       </Answer>
       <div class="aff-tiers">
         {
@@ -74,7 +73,7 @@ const description =
             <article class:list={['aff-tier', `aff-${id}`]}>
               <h3>{name}</h3>
               <p class="aff-count">
-                {venues} <span>venues</span>
+                {venues} <span>codes</span>
               </p>
               <p>{who}</p>
               <p>{needs}</p>
@@ -85,29 +84,30 @@ const description =
     </Ground>
 
     <Ground on="cream" band id="claim" aria-labelledby="how">
-      <Answer id="how" question="How do I claim them?">
-        Paste your codes.
+      <Answer id="how" question="How do I get my link?">
+        Add referral codes.
       </Answer>
       <Lead>
-        Fill this in, confirm your email, and your link works right away. Silver
-        and Gold do too, once you have the code from us.
+        Choose your exchanges, paste your referral codes and name your link.
+        Confirm your email to finish setup.
       </Lead>
       <ClaimForm client:visible={{ rootMargin: '300px' }} />
     </Ground>
 
     <Ground on="orange" band aria-labelledby="who-pays">
-      <Answer id="who-pays" question="And who pays me?">The venue does.</Answer>
+      <Answer id="who-pays" question="Who pays my commission?">
+        Exchanges pay you directly.
+      </Answer>
       <div class="aff-path">
         <FactList facts={PATH} />
         <div>
           <Lead>
-            We never touch the money, and that includes your commission. We hold
-            no balance for you and never ask for a wallet or an exchange key.
-            The link is the only thing that goes through us.
+            Pairlens never holds your commission or asks for your wallet or
+            exchange keys.
           </Lead>
           <Lead>
-            Your link counts in the browser and in the desktop app. Nobody who
-            opens it ever has to type a code.
+            Your link works on mobile, in the browser and in the desktop app.
+            The first referral link a visitor opens gets credit.
           </Lead>
           <Lead>
             <a class={type.link} href="/docs/affiliate-program">

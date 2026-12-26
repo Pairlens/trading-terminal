@@ -175,12 +175,11 @@ export default function Wardrobe() {
       >
         <Backdrop wears={wears} />
         <Answer id="look" question="Will it match my app?">
-          It has no look.
+          Style it your way.
         </Answer>
         <p className="wardrobe-lead">
-          The library draws the chart and leaves the rest to you: the colors,
-          the letters, what is behind it, even the candles. Drag along the rail,
-          then change anything you like.
+          Start with one of {COSTUMES.length} examples. Change the colors,
+          fonts, background and even the shape of the candles.
         </p>
         <Rack at={at} worn={!changed} onWear={pick} />
 

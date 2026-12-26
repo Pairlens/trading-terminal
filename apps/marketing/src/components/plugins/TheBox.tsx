@@ -81,9 +81,9 @@ export default function TheBox({ children }: { children?: ReactNode }) {
         </Answer>
         <div className="plug-hero-foot">
           <p>
-            A plugin teaches the terminal something new: an exchange, a market,
-            an AI, a look. Almost everything in Pairlens is one. All {TOTAL}{' '}
-            come installed and free.
+            Connect Kraken for crypto, Alpaca for US stocks or Claude for chart
+            analysis. All {TOTAL} plugins come free with Pairlens. Switch on the
+            ones you use and hide the rest.
           </p>
           <div className="pds-row">
             <LaunchButton surface="plugins-hero" />

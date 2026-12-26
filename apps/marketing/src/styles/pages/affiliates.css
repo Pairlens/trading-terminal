@@ -8,7 +8,7 @@
   }
   .aff-hero .pds-answer {
     margin: 26px 0 30px;
-    font: 700 clamp(88px, 20vw, 300px) / 0.8 var(--font-display);
+    font: 700 clamp(60px, 13vw, 188px) / 0.9 var(--font-display);
     letter-spacing: -0.075em;
   }
   .aff-hero-foot {

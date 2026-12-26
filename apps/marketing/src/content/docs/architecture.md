@@ -1,6 +1,6 @@
 ---
 title: How Pairlens works
-description: Where your prices come from, where your keys and data live, and why there is no Pairlens server sitting between you and your exchange.
+description: Follow an order from your device to your exchange. See where Pairlens stores your keys, how a VPN fits in and what you can sync.
 group: get-started
 order: 6
 eyebrow: Get started
@@ -8,19 +8,15 @@ updated: 26 DEC 2026
 readTime: 5 min read
 ---
 
-You do not need to read this page to trade. It exists because "your machine
-talks straight to the exchange" is a claim, and claims should be checkable.
+Pairlens runs on your device, whether you install the desktop app or open
+the terminal in a browser.
 
 ## The shape of it
 
-Most trading front-ends work like this: your browser talks to the company's
-servers, and the company's servers talk to the exchanges. Everything you see and
-everything you send passes through the middle. That middle can be slow, it can
-go down, it can see your positions, and in the worst designs it holds your keys.
-
-Pairlens has no middle. The app running on your machine opens its own
-connection to each exchange, receives prices from them directly, and sends your
-orders back the same way.
+The terminal connects directly to your exchange or broker for live prices.
+When you place an order, the connector signs the request on your device and
+sends it to the exchange. No Pairlens server handles the order or receives
+your exchange credentials.
 
 ```
    Your machine                          The exchange
@@ -31,17 +27,17 @@ orders back the same way.
    (never leave)
 ```
 
-Three consequences follow, and they are the whole reason for the design:
+**Your keys stay on your device.** The desktop app uses your operating
+system's keychain. The browser uses an encrypted vault. Keys stay out of
+account sync. See [how credentials are stored](/docs/security-model#credentials).
 
-**Nobody is between you and the market.** No added delay, no rewritten price, no
-outage in a service you did not choose.
+**You can use your own VPN.** Pairlens uses your device's network connection.
+Check your exchange's VPN policy and any IP restrictions on your API key.
+If you route exchange traffic through a VPN, the exchange sees the VPN's
+public IP address.
 
-**Nobody can lose your keys but you.** There is no Pairlens database of exchange
-credentials to breach, because none is ever sent.
-
-**It works without us.** Turn off every optional service and the terminal still
-charts, still streams, still trades. Nothing about the core loop depends on a
-Pairlens account.
+**A Pairlens account is optional.** You can chart prices and trade with the
+optional services turned off.
 
 ## What each piece does
 

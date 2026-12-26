@@ -42,7 +42,7 @@ function turns(asset: Asset): string {
   const count = trend.filter((t, i) => i && t.up !== trend[i - 1].up).length
   const words = ['zero times', 'once', 'twice'][count] ?? `${count} times`
   const now = trend[trend.length - 1].up ? 'up' : 'down'
-  return `It is running on this chart now. It has turned ${words} this month and currently reads ${now}.`
+  return `I added SuperTrend to the chart. The trend changed direction ${words} this month and now points ${now}.`
 }
 
 /** In the order the chips show them, which is also the order they play in. */
@@ -52,14 +52,14 @@ export const REQUESTS: ReadonlyArray<PreparedRequest> = [
     name: 'Plan a trade',
     hue: 'iris',
     asset: 'BTC',
-    ask: (name) => `Plan a long on ${name} with a stop`,
+    ask: (name) => `Plan a ${name} trade with a stop loss`,
     reply: (asset) =>
-      `The stop goes under the lowest price of the last two days, and the target just below the ten-day high. You risk 1 to make ${reward(asset)}.`,
+      `I marked the entry, stop loss and target on the chart. The potential gain is ${reward(asset)} times the planned risk.`,
     did: [
-      'Read candles',
-      'Drew a stop loss level',
-      'Drew a take profit level',
-      'Prepared an order',
+      'Checked prices',
+      'Marked stop loss',
+      'Marked target',
+      'Drafted order',
     ],
     words: /plan|long|buy|trade|chart|bitcoin|btc|eth|sol/i,
   },
@@ -68,7 +68,7 @@ export const REQUESTS: ReadonlyArray<PreparedRequest> = [
     name: 'Write Python',
     hue: 'gold',
     asset: 'ETH',
-    ask: () => 'Write me a SuperTrend in Python',
+    ask: () => 'Add SuperTrend in Python',
     reply: turns,
     did: [
       'Read the SDK reference',
@@ -85,7 +85,7 @@ export const REQUESTS: ReadonlyArray<PreparedRequest> = [
     asset: 'SOL',
     ask: (name) => `Take profit on ${name} in three steps`,
     reply: () =>
-      'Three take profits and a stop loss are on the canvas. Nothing changes until you commit them.',
+      'This draft sells about a third at each target. If the price drops 6% from entry, the stop sells the rest.',
     did: ['Read the ticker', 'Read the step reference', 'Created a workflow'],
     words: /profit|exit|step|sell|workflow/i,
   },
@@ -94,31 +94,31 @@ export const REQUESTS: ReadonlyArray<PreparedRequest> = [
     name: 'Compare funding',
     hue: 'orange',
     asset: 'BTC',
-    ask: (name) => `Who pays the most to short ${name}?`,
+    ask: (name) => `Compare ${name} funding rates`,
     reply: (asset) =>
-      `When funding is positive, longs pay shorts. ${carry(coinOf(asset)).best.venue} pays the most to short ${ASSETS[coinOf(asset)].name}.`,
+      `${carry(coinOf(asset)).best.venue} has the highest funding rate for ${ASSETS[coinOf(asset)].name} in this snapshot. When the rate is positive, traders who are long pay those who are short.`,
     did: ['Listed connected venues', 'Read funding and open interest'],
     words: /fund|perp|short|carry/i,
   },
   {
     id: 'odds',
-    name: 'Check the odds',
+    name: 'See odds',
     hue: 'cyan',
     asset: 'BTC',
-    ask: () => 'What are the odds of a Fed hike?',
+    ask: () => 'Will the Fed raise rates?',
     reply: () =>
-      'The market puts a hike at 84.5%. One hundred contracts cost $84.50 and pay $100.00 if it happens.',
+      'The market priced a quarter-point increase in January at 84.5¢ per contract. That implies an 84.5% chance.',
     did: ['Searched prediction markets', 'Read the event'],
     words: /fed|odds|rate|predict|poly|kalshi|chance/i,
   },
   {
     id: 'board',
-    name: 'Build a board',
+    name: 'Compare stocks',
     hue: 'magenta',
     asset: 'TSLA',
-    ask: () => 'Build me a board for Tesla',
+    ask: () => 'Show Tesla next to Apple',
     reply: () =>
-      `Tesla, Apple, a watchlist and the session clock are on the board. Tesla is at ${money('TSLA', study('TSLA').close)}.`,
+      `I put both charts next to your watchlist and the market clock. Tesla last traded at $${money('TSLA', study('TSLA').close)}.`,
     did: [
       'Listed the panes available',
       'Set the board layout',

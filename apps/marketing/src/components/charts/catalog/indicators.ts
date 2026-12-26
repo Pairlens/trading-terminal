@@ -285,7 +285,7 @@ const WORDS: Record<BuiltInIndicatorType, readonly [string, string]> = {
     'Adds the volume of every candle that closes higher, and takes away the others.',
   ],
   AD: [
-    'Accumulation/Distribution (A/D)',
+    'Accumulation / Distribution (A/D)',
     'Adds up the volume by where in its range each candle closed.',
   ],
   CMF: [
@@ -379,38 +379,38 @@ const WORDS: Record<BuiltInIndicatorType, readonly [string, string]> = {
 /** What somebody wants to know, and the shelf that answers it. */
 const ASKED: Record<string, Pick<Shelf, 'question' | 'answer' | 'on'>> = {
   'Moving averages': {
-    question: 'Which way is it going?',
+    question: 'Which way is the price trending?',
     answer: 'moving averages.',
     on: 'cyan',
   },
   'Bands and channels': {
-    question: 'Is this a lot for one move?',
+    question: 'Is the price outside its usual range?',
     answer: 'bands and channels.',
     on: 'magenta',
   },
   Trend: {
-    question: 'Did it just turn?',
-    answer: 'for the trend.',
+    question: 'Did the trend just turn?',
+    answer: 'trend indicators.',
     on: 'orange',
   },
   Momentum: {
-    question: 'Is it running out of breath?',
-    answer: 'for momentum.',
+    question: 'Is the rally losing steam?',
+    answer: 'momentum indicators.',
     on: 'iris',
   },
   Volume: {
-    question: 'Is anybody behind it?',
-    answer: 'for volume.',
+    question: 'How much trading is behind the move?',
+    answer: 'volume indicators.',
     on: 'green',
   },
   Volatility: {
-    question: 'How wild is it?',
-    answer: 'for volatility.',
+    question: 'How much does the price swing?',
+    answer: 'volatility indicators.',
     on: 'magenta',
   },
   Statistics: {
-    question: 'Can I get it as a plain number?',
-    answer: 'for the numbers.',
+    question: 'How steep is the trend?',
+    answer: 'statistical indicators.',
     on: 'cyan',
   },
 }

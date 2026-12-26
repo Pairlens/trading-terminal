@@ -29,14 +29,14 @@ export function ai({ plugin, family, slug }: Kin): Drawn {
     ? {
         span: 12,
         hue: 'cyan',
-        title: 'Answers that say where they come from',
-        text: 'The assistant searches when your question needs it, reads what it finds, and lists the pages under the answer, so you can check.',
+        title: 'Check the sources',
+        text: 'Ask about a price move or recent news. The assistant links to the pages it used so you can check the details.',
       }
     : {
         span: 12,
         hue: 'cyan',
-        title: 'Pick the model, and how hard it thinks',
-        text: `The list comes straight from ${id === 'local-inference' ? 'your server' : who}, so a new model shows up the day it is out. Change it in the middle of a chat, and the next answer uses it.`,
+        title: 'Switch models mid-chat',
+        text: `Pairlens lists the models available from ${id === 'local-inference' ? 'your server' : who}. Choose a different one for the next reply.`,
         tags: usual ? [`Starts with ${usual}`] : undefined,
       }
 
@@ -57,12 +57,12 @@ export function ai({ plugin, family, slug }: Kin): Drawn {
       clip: 'trading-wide',
       label:
         'The assistant in Pairlens is asked for useful indicators and adds five of them to an XRP chart, one by one',
-      caption: 'The real terminal, with the assistant at work.',
+      caption: 'The assistant adds five indicators to an XRP chart.',
     },
     asks: !search,
     gives: {
-      question: search ? 'What changes?' : `What is ${name} like in here?`,
-      answer: search ? 'It reads the news.' : 'You decide.',
+      question: search ? 'What can I look up?' : `How do I use ${name}?`,
+      answer: search ? 'Market news.' : 'Pick an AI model.',
       cards: [
         model,
         { span: 6, hue: 'gold', title: cost.name, text: cost.text },
@@ -71,24 +71,26 @@ export function ai({ plugin, family, slug }: Kin): Drawn {
     },
     steps,
     promises: {
-      question: search ? 'Who sees the searches?' : 'Who sees my questions?',
-      answer: seen ?? `Only ${who}.`,
+      question: search ? 'Where do searches go?' : 'Where do prompts go?',
+      answer: seen ?? `${search ? 'Searches' : 'Prompts'} go to ${who}.`,
       on: colorOf(plugin, family) === 'green' ? 'iris' : 'green',
       facts: [
         {
-          name: 'No stop at our place',
+          name: 'How requests travel',
           text:
             id === 'local-inference'
-              ? 'The question goes from the terminal to your model and back. It never touches the internet, unless the address you typed is somewhere else.'
-              : `Your device talks to ${who} directly. No Pairlens server sees a question, an answer or your ${id === 'chatgpt-inference' ? 'sign-in' : 'key'}.`,
+              ? 'Pairlens sends prompts to the server you configure. Run it on this device to keep model requests local.'
+              : id === 'openrouter-inference'
+                ? 'OpenRouter forwards each prompt to the provider running your chosen model.'
+                : `Your device sends ${search ? 'search queries' : 'prompts and relevant market or account data'} directly to ${who}.`,
         },
         {
-          name: 'Chats stay where you typed them',
-          text: 'The history is on your own device. If you want it on another one too, you can switch that on.',
+          name: 'Chat sync is optional',
+          text: 'Pairlens stores your chat history on this device unless you turn on sync for the assistant.',
         },
         {
-          name: 'It cannot trade alone',
-          text: 'An order from the assistant is a card that you hold to confirm. Your risk limits apply to it, like to your own.',
+          name: 'Review orders before trading',
+          text: 'By default, the assistant drafts an order for you to review and confirm. Your risk limits still apply.',
         },
       ],
     },
@@ -101,7 +103,7 @@ export function ai({ plugin, family, slug }: Kin): Drawn {
             {
               question: `Can ${name === 'Local model' ? 'my model' : name} trade by itself?`,
               answer:
-                'Not unless you allow it. Every order starts as a card with paper money preselected, and nothing goes out until you hold the button. You can give a standing yes for paper trades or for one exchange, and take it back in Settings.',
+                'Only if you enable automatic approval for paper trading or a specific exchange. By default, you hold the button to confirm each order. Change permissions in Settings under Risk management.',
             },
           ]),
       ...(desktopOnly || name === 'Local model' ? [] : [whereItRuns(name)]),

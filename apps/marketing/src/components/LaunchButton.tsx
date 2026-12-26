@@ -62,6 +62,10 @@ export function LaunchDoor({ surface }: { surface: string }) {
           {LABEL}
         </>
       }
-    />
+    >
+      <span className="site-launch-note">
+        Explore live charts for free. No sign-up needed.
+      </span>
+    </Door>
   )
 }

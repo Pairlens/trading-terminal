@@ -23,7 +23,7 @@
   }
   .plug-hero .pds-answer {
     margin: 26px 0 28px;
-    font: 700 clamp(66px, 14.2vw, 208px) / 0.86 var(--font-display);
+    font: 700 clamp(min(18vw, 66px), 14.2vw, 208px) / 0.86 var(--font-display);
     letter-spacing: -0.075em;
     white-space: nowrap;
   }

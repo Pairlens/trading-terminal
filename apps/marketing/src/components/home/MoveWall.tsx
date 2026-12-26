@@ -36,11 +36,37 @@ interface Feature {
 
 const FEATURES: ReadonlyArray<Feature> = [
   {
+    id: 'workspaces',
+    short: 'Workspaces',
+    hue: 'cyan',
+    title: 'Save your layout',
+    text: 'Switch between workspaces for stocks, crypto and other markets.',
+    clip: {
+      name: 'workspaces-wide',
+      label:
+        'A clip: a panel is dragged to the other side of a market heatmap, then five saved desks open one after the other',
+    },
+  },
+  {
+    id: 'alerts',
+    short: 'Alerts',
+    hue: 'orange',
+    title: 'Set a price alert',
+    text: 'Get notified on screen or on Telegram when a price crosses your level.',
+  },
+  {
+    id: 'ai',
+    short: 'Your AI',
+    hue: 'iris',
+    title: 'Bring your own AI',
+    text: 'Connect an AI provider or run a model on your computer.',
+  },
+  {
     id: 'python',
     short: 'Python',
     hue: 'gold',
-    title: 'Python that draws on the chart',
-    text: 'numpy, pandas and 82 indicator functions.',
+    title: 'Write your own indicators',
+    text: 'Run Python on live charts with NumPy, pandas and 82 indicator functions.',
     clip: {
       name: 'indicators-wide',
       label:
@@ -48,39 +74,11 @@ const FEATURES: ReadonlyArray<Feature> = [
     },
   },
   {
-    id: 'alerts',
-    short: 'Alerts',
-    hue: 'orange',
-    title: 'A tap on the shoulder',
-    text: 'Price alerts on screen or on Telegram.',
-  },
-  {
-    id: 'ai',
-    short: 'Your AI',
-    hue: 'iris',
-    title: 'Bring your own AI',
-    text: 'A key, a sign-in, or a model on your machine.',
-  },
-  {
-    id: 'exits',
-    short: 'Exits',
-    hue: 'green',
-    title: 'Exits wired to the order',
-    text: 'Take profits and a stop, as steps you can read.',
-    clip: {
-      name: 'workflows-wide',
-      label:
-        'A clip: a stop loss joins two take profits on a canvas, and its level is dragged on the chart',
-      // The chart is on the right of it, and a tile does not show all of it.
-      className: 'home-clip-right',
-    },
-  },
-  {
     id: 'plugins',
     short: 'Plugins',
     hue: 'magenta',
-    title: 'Add a market in one click',
-    text: 'Exchanges, AI models and themes install the same way.',
+    title: 'Add a market',
+    text: 'Install an exchange, AI provider or theme from the Plugin Store.',
     clip: {
       name: 'plugins-wide',
       label:
@@ -88,15 +86,17 @@ const FEATURES: ReadonlyArray<Feature> = [
     },
   },
   {
-    id: 'workspaces',
-    short: 'Workspaces',
-    hue: 'cyan',
-    title: 'Save the whole desk',
-    text: 'Keep one for every market, or share it in the store.',
+    id: 'exits',
+    short: 'Exits',
+    hue: 'green',
+    title: 'Plan your exits',
+    text: 'Set a stop loss and take profit at several prices.',
     clip: {
-      name: 'workspaces-wide',
+      name: 'workflows-wide',
       label:
-        'A clip: a panel is dragged to the other side of a market heatmap, then five saved desks open one after the other',
+        'A clip: a stop loss joins two take profits on a canvas, and its level is dragged on the chart',
+      // The chart is on the right of it, and a tile does not show all of it.
+      className: 'home-clip-right',
     },
   },
 ]
@@ -203,9 +203,12 @@ export default function MoveWall() {
     <>
       <div className="home-wall-intro">
         <p>
-          Drag one onto another, or tap two handles to swap them. Panes in
-          Pairlens move like this too. The clips are the real terminal
-          <span className="home-wide">, so open one and watch</span>.
+          Choose your tools, theme and layout. Drag one tile onto another or tap
+          two handles to swap them.
+          <span className="home-wide">
+            {' '}
+            Open a clip to see Pairlens in action.
+          </span>
         </p>
         <div className="pds-row">
           <Button variant="second" onClick={swapTwo}>

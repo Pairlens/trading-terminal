@@ -7,7 +7,7 @@ import type { Written } from '../kinds/written'
 
 const noKey = (name: string, who: string): Written['promises'] => ({
   question: 'Do I need a key?',
-  answer: 'No key.',
+  answer: 'No API key needed.',
   on: 'orange',
   facts: [
     {
@@ -16,7 +16,7 @@ const noKey = (name: string, who: string): Written['promises'] => ({
     },
     {
       name: 'Straight from your device',
-      text: `Your device asks ${name}, and ${name} answers. No server of ours stands in between.`,
+      text: `Pairlens gets data directly from ${name} on your device.`,
     },
     { name: 'It only reads', text: who },
   ],
@@ -45,7 +45,7 @@ export const SERVICES: Record<string, Written> = {
     ),
     gives: {
       question: 'Which chains can I move between?',
-      answer: 'Six chains.',
+      answer: 'Bridge across six chains.',
       lead: 'Ethereum, Base, Arbitrum, BNB Chain, Polygon and Solana, in any direction. You sign once with the wallet you already added.',
       cards: [
         {
@@ -116,8 +116,8 @@ export const SERVICES: Record<string, Written> = {
     shown: POOL_MAP,
     gives: {
       question: 'What does it show me?',
-      answer: 'Every pool.',
-      lead: 'A coin on a chain has no exchange behind it, only pools of money that people trade against. GeckoTerminal records what happens in each of them.',
+      answer: 'Live pool data.',
+      lead: 'GeckoTerminal tracks swaps in liquidity pools and turns them into price charts and trade histories.',
       cards: [
         {
           span: 7,
@@ -184,8 +184,8 @@ export const SERVICES: Record<string, Written> = {
     ),
     gives: {
       question: 'What does it add?',
-      answer: 'Both sides.',
-      lead: 'A pool holds two coins. When one side runs dry, the price falls off a cliff, and a chart alone will not warn you.',
+      answer: 'Pool reserves.',
+      lead: 'See how much of each token a pool holds and how those reserves change as people trade.',
       cards: [
         {
           span: 7,
@@ -239,9 +239,9 @@ export const SERVICES: Record<string, Written> = {
       'DexPaprika is the second source for on-chain charts, trades and pool stats in the Pairlens desktop app. No key, no account, and nothing to set up.',
     shown: POOL_MAP,
     gives: {
-      question: 'What does it do all day?',
-      answer: 'It waits.',
-      lead: 'Pairlens asks one source first and the next one when that fails. DexPaprika is the next one.',
+      question: 'What if a price feed fails?',
+      answer: 'Backup price data.',
+      lead: 'Pairlens checks DexPaprika when the primary source for a pool stops responding.',
       cards: [
         {
           span: 7,
@@ -283,15 +283,15 @@ export const SERVICES: Record<string, Written> = {
       'The real terminal: where the key goes.',
     ),
     gives: {
-      question: 'What gets better?',
-      answer: 'All of Solana.',
-      lead: 'Jupiter finds the price. The node reads your wallet and carries your transaction, and that is the part that fails when it is busy.',
+      question: 'How does Helius help?',
+      answer: 'A Solana connection.',
+      lead: 'Jupiter finds the price for a swap. Helius reads your wallet balance and sends the transaction to Solana.',
       cards: [
         {
           span: 7,
           hue: 'cyan',
-          title: 'A swap that arrives',
-          text: 'The public node drops requests when the chain is hot, which is just when you want to trade. A node of your own answers you first.',
+          title: 'Route swaps through Helius',
+          text: 'Use your Helius connection when the public Solana node is busy.',
         },
         {
           span: 5,
@@ -303,7 +303,7 @@ export const SERVICES: Record<string, Written> = {
     },
     steps: {
       question: 'How do I set it up?',
-      answer: 'One free key.',
+      answer: 'Add a Helius key.',
       steps: [
         {
           title: 'Make a key at Helius',
@@ -351,7 +351,7 @@ export const SERVICES: Record<string, Written> = {
       'Bring your own Coinglass key and see liquidations from more futures exchanges on the Pairlens liquidation map, behind the price and next to your own.',
     gives: {
       question: 'What does it add?',
-      answer: 'More exchanges.',
+      answer: 'More liquidation data.',
       lead: 'Pairlens already maps liquidations on Binance and Bybit for the last 72 hours, for free. Coinglass fills in the others.',
       cards: [
         {
@@ -370,7 +370,7 @@ export const SERVICES: Record<string, Written> = {
     },
     steps: {
       question: 'How do I set it up?',
-      answer: 'Your own key.',
+      answer: 'Add a Coinglass key.',
       steps: [
         {
           title: 'Have the right plan',
@@ -422,8 +422,8 @@ export const SERVICES: Record<string, Written> = {
     ),
     gives: {
       question: 'What does it bring in?',
-      answer: 'Four columns.',
-      lead: 'Every memecoin starts on a curve. Most die there, a few graduate to a real pool, and a handful become legends. You see all four stages side by side.',
+      answer: 'Track new memecoins.',
+      lead: 'Follow new coins from launch to their first liquidity pool. Four columns group them by stage.',
       cards: [
         {
           span: 3,
@@ -500,8 +500,8 @@ export const SERVICES: Record<string, Written> = {
     launch: '/?section=nft',
     gives: {
       question: 'What does it tell me?',
-      answer: 'The basics.',
-      lead: 'Four figures that say if a collection is alive. For the listings, the offers and the buying there is the OpenSea plugin.',
+      answer: 'NFT collection stats.',
+      lead: 'Check the floor price, volume, supply and holder count. Open the OpenSea plugin to see listings and offers.',
       cards: [
         {
           span: 3,

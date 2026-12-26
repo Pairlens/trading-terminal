@@ -22,6 +22,7 @@ import LaunchBlock from '@/components/LaunchBlock.astro'
 import AskDemo from '@/components/home/AskDemo'
 import MoveWall from '@/components/home/MoveWall'
 import PhoneTour from '@/components/home/PhoneTour'
+import Privacy from '@/components/home/Privacy.astro'
 import { AssetClasses } from '@/components/home/AssetClasses'
 import { ScanSticker } from '@/components/home/ScanSticker'
 import { Promises } from '@/components/home/Promises'
@@ -29,8 +30,7 @@ import { SNAPSHOT_DATE, barcode } from '@/lib/market'
 import { LaunchButton } from '@/components/LaunchButton'
 import { SITE } from '@/lib/site'
 
-const title =
-  'Pairlens: The local-first AI trading terminal. Your keys. Your machine. Your AI. Your rules.'
+const title = 'Pairlens | Free AI trading terminal for seven asset classes'
 
 const jsonLd = [
   {
@@ -64,10 +64,10 @@ const RECEIPT = [
   '7 asset classes',
   '14 crypto exchanges',
   '5 futures exchanges',
-  '82 indicator functions',
+  '82 Python indicator functions',
   '18 themes',
-  '1 phone version',
-  'Commission per trade',
+  'Mobile terminal',
+  'Pairlens commission per trade',
 ].map((label) => ({ label, amount: FREE }))
 ---
 
@@ -77,9 +77,14 @@ const RECEIPT = [
       <SiteHeader launch={false} />
       <div class="home-hero">
         <div class="home-hero-head">
-          <Title as="h1" className="home-hero-title">
-            Pairlens is a free trading terminal you can talk to
-          </Title>
+          <div class="home-hero-title">
+            <Title as="h1">{SITE.tagline}</Title>
+            <p class="pds-body mt-3">
+              Track seven asset classes, from crypto to US stocks. Ask your AI
+              to draft orders. Your keys stay local, the code is public and
+              Pairlens adds no commission.
+            </p>
+          </div>
           <div class="pds-row home-doors">
             <LaunchButton surface="hero" />
             <Button href="/install" variant="second">
@@ -93,9 +98,12 @@ const RECEIPT = [
 
     <Ground on="page" band id="features" aria-labelledby="wall">
       <Answer id="wall" question="Can I set it up my way?">
-        Move everything.
+        Fully customizable.
       </Answer>
       <MoveWall client:visible />
+      <Lead className="home-wall-more">
+        Add more tools and panels with <a class={type.link} href="/plugins">Plugins</a>.
+      </Lead>
     </Ground>
 
     <Ground on="cream" band aria-labelledby="trade">
@@ -106,8 +114,8 @@ const RECEIPT = [
         <PauseButton label="Pause the asset classes" />
       </div>
       <Lead className="home-lead">
-        Seven asset classes side by side, from crypto to US stocks to
-        prediction markets.
+        Explore seven asset classes. Connect your exchange, broker or wallet
+        when you're ready to trade. Some connections require the desktop app.
       </Lead>
       <AssetClasses />
     </Ground>
@@ -125,9 +133,13 @@ const RECEIPT = [
       </PhoneTour>
     </Ground>
 
+    <div id="privacy" class="home-privacy-track">
+      <Privacy />
+    </div>
+
     <Ground on="iris" band aria-labelledby="catch">
-      <Answer id="catch" question="What is the catch?" largest>
-        No catch.
+      <Answer id="catch" question="What does Pairlens cost?" largest>
+        It's free.
       </Answer>
       <div class="home-catch">
         <Promises />
@@ -154,9 +166,9 @@ const RECEIPT = [
             >
               <path d={barcode('BTC')}></path>
             </svg>
-            <p>That barcode is Bitcoin's December, one bar for each candle.</p>
+            <p>Each bar in the barcode is a Bitcoin candle from December.</p>
             <p>
-              Exchanges, networks and AI providers still charge their own fees.
+              Exchanges, networks and AI providers may charge their own fees.
             </p>
           </Receipt>
           <Button data-pds-print="">Print it again</Button>

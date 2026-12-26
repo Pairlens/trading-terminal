@@ -21,17 +21,17 @@ const picture = (item: DrawingItem, color: string, cells: Cells) =>
 
 <Catalog
   catalog="drawings"
-  title="42 drawing tools for JavaScript charts, MIT licensed"
-  description="Trend lines, Fibonacci, pitchforks, Elliott waves and a brush: every drawing tool in Fast Financial Charts, on a live chart. Free and open source."
-  ask="Can I draw on it?"
-  answer="In 42 ways."
+  title="42 JavaScript drawing tools | Fast Financial Charts"
+  description="Draw trend lines, Fibonacci retracements and Elliott waves on a simulated market. Try all 42 drawing tools and copy the code for your chart."
+  ask="How can I mark up a chart?"
+  answer="42 drawing tools."
   shelves={DRAWING_TOOLS}
 >
   <p slot="lead">
-    Every tool in <a class={type.link} href={SITE.chartsRepo}
+    Choose a tool from <a class={type.link} href={SITE.chartsRepo}
       >Fast Financial Charts</a
-    >, with something drawn with it. Press one to open it on a running chart and
-    draw one yourself. The market is made up.
+    > to see an example. Draw on the simulated chart yourself, then copy the
+    code.
   </p>
   <Symbols scenes={[NEAR, FAR]} />
   <Cards kind="drawing" shelves={DRAWING_TOOLS} picture={picture} />

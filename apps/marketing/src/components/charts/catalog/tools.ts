@@ -116,8 +116,8 @@ const SIGN = { id: 'sign', seriesId, zOrder: 'behindSeries' }
 export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   {
     name: 'Look',
-    question: 'Can it see my chart?',
-    answer: 'As you do.',
+    question: 'What can my agent see?',
+    answer: 'Read candles and capture charts.',
     on: 'cyan',
     tools: [
       simple(
@@ -151,8 +151,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'Indicators',
-    question: 'Can it add an RSI?',
-    answer: 'And turn its numbers.',
+    question: 'Can my agent fine-tune the RSI?',
+    answer: 'Add and adjust indicators.',
     on: 'gold',
     tools: [
       simple(
@@ -201,8 +201,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'Drawings',
-    question: 'Can it draw on it?',
-    answer: 'And clean up after.',
+    question: 'Can it mark support levels?',
+    answer: 'Draw and edit trend lines.',
     on: 'green',
     tools: [
       tool(
@@ -287,8 +287,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'View',
-    question: 'Can it show me something?',
-    answer: 'It goes right there.',
+    question: 'Can it zoom in on a price move?',
+    answer: 'Change the chart view.',
     on: 'iris',
     tools: [
       simple('setViewport', 'Shows these candles and no others.', {
@@ -338,8 +338,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'Prices',
-    question: 'Can it feed it prices?',
-    answer: 'Tick by tick.',
+    question: 'Can it update a live chart?',
+    answer: 'Send live price updates.',
     on: 'orange',
     tools: [
       tool(
@@ -408,8 +408,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'Panes',
-    question: 'Can it make room for more?',
-    answer: 'As many as fit.',
+    question: 'Can it move an indicator below the chart?',
+    answer: 'Arrange chart panes.',
     on: 'magenta',
     tools: [
       tool(
@@ -459,8 +459,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'Your own',
-    question: 'Can it use what I made?',
-    answer: 'Like its own.',
+    question: 'Can it plot my own data?',
+    answer: 'Plot custom series.',
     on: 'gold',
     tools: [
       tool(
@@ -526,8 +526,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'Places',
-    question: 'Does it know where things are?',
-    answer: 'To the pixel.',
+    question: 'How does it locate a price on screen?',
+    answer: 'Map prices to pixels.',
     on: 'cyan',
     tools: [
       tool(
@@ -570,8 +570,8 @@ export const AI_TOOLS: ReadonlyArray<ToolShelf> = [
   },
   {
     name: 'Events',
-    question: 'Does it hear about changes?',
-    answer: 'If it asks to.',
+    question: 'Can it react to a new drawing?',
+    answer: 'Subscribe to chart events.',
     on: 'iris',
     tools: [
       tool(

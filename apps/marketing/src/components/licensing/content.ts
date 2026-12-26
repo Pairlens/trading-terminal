@@ -26,49 +26,49 @@ export const PERMISSIONS: ReadonlyArray<Permission> = [
   {
     thing: 'trade with it',
     answer: 'Yes.',
-    why: 'For yourself or for a fund, for as long as you like. There is no fee anywhere in the license.',
+    why: 'Use Pairlens for your own trades or at a fund. Neither requires a license fee.',
     hue: 'green',
   },
   {
     thing: 'use it across a whole company',
     answer: 'Yes.',
-    why: 'Internal use is allowed by name. No license fee, no seat count and no call with us, at any company size.',
+    why: 'Your whole team can use Pairlens internally, with no limit on seats.',
     hue: 'cyan',
   },
   {
     thing: 'change the code',
     answer: 'Yes.',
-    why: 'Every line is public. Take it apart, change what you want and run your own build.',
+    why: 'Read the source on GitHub, make changes and run your own build.',
     hue: 'magenta',
   },
   {
     thing: 'host it myself',
     answer: 'Yes.',
-    why: 'Self-hosting is a permitted use, and it costs the same as everything else here.',
+    why: 'You can run Pairlens on your own servers for yourself or your team.',
     hue: 'gold',
   },
   {
     thing: 'teach or do research with it',
     answer: 'Yes.',
-    why: 'Classes, papers and courses are all fine.',
+    why: 'The license explicitly allows non-commercial education and research.',
     hue: 'iris',
   },
   {
     thing: 'sell services around it',
     answer: 'Yes.',
-    why: 'Setup, support and training. What you charge for your own work is yours.',
+    why: 'You can charge for setup, training and support for people using Pairlens under the license.',
     hue: 'green',
   },
   {
     thing: 'put the charts in my product',
     answer: 'Yes.',
-    why: 'The charting engine is a project of its own under MIT. Commercial use is included today, with no two-year wait.',
+    why: 'The chart library has its own MIT license. You can use it in a commercial app today.',
     hue: 'cyan',
   },
   {
     thing: 'sell a copy of it',
     answer: 'In two years.',
-    why: 'This is the one thing it rules out: a commercial product or service that stands in for Pairlens. Each release drops the rule on its second birthday.',
+    why: 'You can offer a competing commercial product under Apache 2.0 once the release you use is two years old.',
     hue: 'orange',
   },
 ]
@@ -81,27 +81,27 @@ export const CLAUSES: ReadonlyArray<{
   hue: Field
 }> = [
   {
-    title: 'Use it for anything but competing with it.',
-    body: 'Trade with it, deploy it across a fund, modify it, self-host it, teach with it, research with it, and sell services around it. The one excluded purpose is a commercial product or service that substitutes for Pairlens.',
-    cite: '“Permitted Purpose” covers any purpose other than providing a competing product or service.',
+    title: 'You can use Pairlens at work.',
+    body: 'Use it across your company, change the code or host it yourself. The FSL restricts offering a competing commercial product or service, including one with substantially similar features.',
+    cite: 'Permitted Purpose',
     hue: 'green',
   },
   {
-    title: 'It costs nothing, at any company size.',
-    body: 'No tiers, no seat counts, no paid features hidden in the code. The AI assistant runs on your own AI account, so there is no inference to buy from us either.',
-    cite: 'No fee provision exists in the license at all.',
+    title: 'Keep the license with copies you share.',
+    body: 'If you share Pairlens or a modified version, include the terms or a link to them. Keep the copyright notices intact.',
+    cite: 'Redistribution',
     hue: 'gold',
   },
   {
-    title: 'Every release becomes Apache 2.0 after two years.',
-    body: 'An irrevocable grant, already written into the text. If Pairlens is acquired, abandoned or changes direction, the code you depend on is permanently free and forkable.',
-    cite: '“Future License”: Apache 2.0, effective on the second anniversary of the release.',
+    title: 'Each release gets its own two-year clock.',
+    body: 'Two years after a release ships, you can use it under Apache 2.0. Newer releases have their own dates.',
+    cite: 'Grant of Future License',
     hue: 'cyan',
   },
   {
-    title: 'We cannot use patents against you.',
-    body: 'The FSL grants a patent license for your permitted use today, and the Apache 2.0 conversion carries the patent grant that large institutions already trust.',
-    cite: 'Patent license granted under both the FSL and the Apache 2.0 future license.',
+    title: 'The patent license has limits.',
+    body: 'The FSL covers our patents only where needed for permitted use. That grant ends if you claim that Pairlens infringes or contributes to the infringement of a patent.',
+    cite: 'Patents',
     hue: 'magenta',
   },
 ]
@@ -110,31 +110,31 @@ export const FAQ: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: 'Is Pairlens free?',
     answer:
-      'Yes. The terminal costs nothing, for individuals and companies alike. There are no license tiers, no seat counts, and no paid features hidden in the code. The AI assistant runs on an AI account you already have, so there is no inference to buy from us either.',
+      'Yes. Individuals and companies pay no license fees. Exchanges and AI providers may charge for their services.',
   },
   {
     question: 'Is Pairlens open source?',
     answer:
-      "The precise term is source-available, sometimes called Fair Source. All the code is public on GitHub and you can use, modify, and self-host it freely. The one restriction (no competing commercial resale) means it doesn't meet the strict open-source definition for its first two years. After that, each release converts to Apache 2.0, which is full open source by any definition.",
+      'New releases are source-available. You can read the code on GitHub, change it and host it yourself. Each release becomes open source under Apache 2.0 after two years.',
   },
   {
-    question: 'Why not just use MIT for everything?',
+    question: 'Why use the FSL for the terminal?',
     answer:
-      "Our whole point is to be the free, transparent alternative to the big trading platforms. Under MIT, any of them could take the code, wrap it in their branding, and sell it back to you as a closed product, using our own work to outspend us. The FSL blocks exactly that move and nothing else. We don't need protection from you, we need it from them.",
+      'It lets us publish the code from day one while giving us two years of protection against commercial competitors reselling our work.',
   },
   {
     question: 'Can my company or fund use Pairlens internally?',
     answer:
-      'Yes, expressly. The FSL names internal use and access as a permitted purpose, so deploying Pairlens across a trading desk, a fund, or an entire company needs no license fee and no negotiation. Combined with the patent grants, that tends to make compliance review short.',
+      'Yes. Internal use is explicitly allowed, with no seat limits or separate agreement.',
   },
   {
-    question: 'What does the two-year conversion actually guarantee me?',
+    question: 'Do I have to wait two years to make changes?',
     answer:
-      "The license includes an irrevocable grant: two years after a release ships, that release is licensed to you under Apache 2.0. It isn't a promise we might keep, it's already in the license text. If Pairlens the project ever disappears, gets acquired, or changes direction, every release older than two years is permanently free and forkable.",
+      'No. You can modify the code today. After two years, you can also use that release under Apache 2.0, including in a competing product.',
   },
   {
     question: 'What license is the charting engine under?',
     answer:
-      'Fast Financial Charts, our WebGL2 charting engine, lives in its own repository under plain MIT, commercial use included, no two-year wait. Use it in any app today.',
+      'Fast Financial Charts has a separate MIT license. You can use it in a commercial product right away.',
   },
 ]

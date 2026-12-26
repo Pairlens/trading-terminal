@@ -30,18 +30,18 @@ export function oneKey({
   photo?: Photo
   guide?: Steps['guide']
 }): Steps {
-  const amount = factsOf(id).key?.fields.length === 3 ? 'Three' : 'Two'
+  const amount = factsOf(id).key?.fields.length === 3 ? 'three' : 'two'
   return {
     question: 'How do I connect my account?',
-    answer: 'One key.',
+    answer: 'Add an API key.',
     steps: [
       {
-        title: `Make it on ${name}`,
-        text: `An API key is a password for programs. In ${place}, make one that may ${permission}. ${id === 'alpaca-market-connector' ? 'Start with the practice account: no money, no paperwork.' : 'Leave withdrawals off: Pairlens never needs them.'}`,
+        title: `Create a key on ${name}`,
+        text: `In ${place}, create a key that can ${permission}. ${id === 'alpaca-market-connector' ? 'Try the practice account first.' : 'Leave withdrawals off. Pairlens never needs them.'}`,
       },
       {
-        title: 'Paste it in Accounts',
-        text: `${amount} fields: ${fieldsOf(id)}. ${practice ? 'Say whether it is a real account or a practice one, give it a name, done.' : 'Give the account a name, done.'}`,
+        title: 'Paste the key in Accounts',
+        text: `Fill in the ${amount} fields for ${fieldsOf(id)}. ${practice ? 'Choose a live or practice account and give it a name.' : 'Give your account a name.'}`,
       },
       {
         title: 'Trade from the chart',
@@ -59,23 +59,23 @@ export function oneKey({
 export const onlyThem = (
   name: string,
   on: Promises['on'],
-  answer = `Only ${name}.`,
+  answer = `Orders go to ${name}.`,
 ): Promises => ({
-  question: 'Who sees my orders?',
+  question: 'Where do my orders go?',
   answer,
   on,
   facts: [
     {
-      name: 'Straight there',
-      text: `Prices and orders go from your device to ${name} and back. No server of ours stands in between.`,
+      name: 'Direct connection',
+      text: `Your device connects directly to ${name} for prices and orders.`,
     },
     {
-      name: 'The key stays home',
-      text: 'It lives in the keychain of your computer, or encrypted in your browser. It is never sent to us.',
+      name: 'Local key storage',
+      text: 'Pairlens stores your key in your computer’s keychain or an encrypted vault in your browser.',
     },
     {
-      name: 'Nothing on top',
-      text: `You pay ${name} its own fee. Pairlens adds nothing to a trade.`,
+      name: 'No Pairlens commission',
+      text: `Your usual trading fees on ${name} still apply.`,
     },
   ],
 })

@@ -28,9 +28,9 @@ import { faqJsonLd } from '@/lib/seo'
 import { tear } from '@/lib/paper'
 import { SITE } from '@/lib/site'
 
-const title = 'Pairlens licensing: free for you, off-limits to copycats'
+const title = 'Pairlens licensing | Free to use, modify and self-host'
 const description =
-  'Pairlens is source-available under the Functional Source License (FSL): free to use, read, modify, and self-host. Every release becomes Apache 2.0 open source two years after it ships. The charting engine is MIT.'
+  'Pairlens is free and source-available under the Functional Source License. Each release becomes open source under Apache 2.0 after two years.'
 
 const LICENSE = `${SITE.repo}/blob/main/LICENSE.md`
 const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
@@ -47,28 +47,28 @@ const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
       <SiteHeader />
       <div class="lic-hero">
         <h1 class={type.heading}>
-          <Bubble>What am I agreeing to?</Bubble>
+          <Bubble>What license does Pairlens use?</Bubble>
           <a class={cx(type.answer, 'lic-name')} href={LICENSE}
             >The Functional<br /> Source License.</a
           >
         </h1>
         <p class="lic-short">
-          Free for you. <span>Off-limits</span> to copycats.
+          Free to use, modify and <span>self-host.</span>
         </p>
         <div class="lic-hero-foot">
           <p>
-            Its short name is <a
+            The terminal's source code is public. The <a
               class={cx(type.link, 'lic-code')}
               href={LICENSE}>{LICENSE_NAME}</a
-            >. The code is public from the first day, and two years after each
-            release that release turns into <a
+            > license restricts competing commercial products and services.
+            Two years after each release, you can use that version under <a
               class={cx(type.link, 'lic-strong')}
               href={APACHE}>Apache 2.0</a
-            >. Nobody can take that back, us included.
+            >.
           </p>
           <div class="pds-row">
-            <Button href={LICENSE}>Read LICENSE.md</Button>
-            <Button href="#when" variant="second">See when it opens up</Button>
+            <Button href={LICENSE}>Read the license</Button>
+            <Button href="#when" variant="second">See the timeline</Button>
           </div>
         </div>
       </div>
@@ -77,8 +77,8 @@ const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
     <PermissionQuiz client:visible />
 
     <Ground on="page" band aria-labelledby="small-print">
-      <Answer id="small-print" question="Where is the small print?">
-        We made it clear.
+      <Answer id="small-print" question="What do the terms mean for me?">
+        Your rights under the license.
       </Answer>
       <div class="lic-paper">
         <div class="lic-sheet">
@@ -118,19 +118,18 @@ const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
     </Ground>
 
     <Ground on="cream" band id="when" aria-labelledby="keep-it">
-      <Answer id="keep-it" question="What if you disappear?">
-        You keep it.
+      <Answer id="keep-it" question="When does a release become open source?">
+        Apache 2.0 after two years.
       </Answer>
       <Lead>
-        Two years after a release ships, that release is yours under Apache
-        2.0. It is already in the text, and nobody can take it out again. Drag
-        the date to see it happen to {EXAMPLE_RELEASE.version}.
+        Each version has its own timeline. Move the slider to see when
+        Apache 2.0 applies to {EXAMPLE_RELEASE.version}.
       </Lead>
       <div class="lic-dates"><OpenDate client:visible /></div>
       <p class="lic-engine">
-        The charting engine does not wait. It is MIT today, in a repository of
-        its own. <a class={cx(type.link, 'lic-strong')} href="/charts"
-          >Try it</a
+        Our charting library is already open source under MIT.
+        <a class={cx(type.link, 'lic-strong')} href="/charts"
+          >Try Fast Financial Charts</a
         >
       </p>
     </Ground>

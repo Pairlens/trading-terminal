@@ -11,7 +11,7 @@ export const oneWallet = (
   guide = '/docs/dex-trading',
 ): Steps => ({
   question: 'What do I connect?',
-  answer: 'One wallet.',
+  answer: 'Connect a wallet.',
   steps: [
     {
       title: 'Make a small one',
@@ -39,12 +39,12 @@ export const yourWallet = (
   costs = 'You pay the network its gas and the pool its fee. Pairlens adds nothing to a swap.',
 ): Promises => ({
   question: 'Who holds my coins?',
-  answer: 'You do.',
+  answer: 'You hold the keys.',
   on,
   facts: [
     {
       name: 'You sign',
-      text: 'Every transaction is signed on your own device. Nobody can freeze your coins, and nobody can bring them back either.',
+      text: 'Your device signs transactions with your wallet key. Pairlens never receives that key.',
     },
     {
       name: 'Tried out first',
@@ -141,8 +141,8 @@ export function chain({ plugin, family, slug }: Kin): Drawn {
     ),
     gives: {
       question: `What can I swap on ${on}?`,
-      answer: 'Any token.',
-      lead: `If there is a pool for it on ${on}, you can trade it. That includes copies and traps, so check the address of a token before you buy it.`,
+      answer: 'Swap tokens in pools.',
+      lead: `Pairlens finds tokens in liquidity pools on ${on}. Check the token address before you trade.`,
       cards,
     },
     steps: oneWallet('Swap from the chart'),

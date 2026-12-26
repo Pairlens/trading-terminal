@@ -492,6 +492,13 @@
   }
 
   /* ── The wall that can be rearranged ── */
+  #features .pds-answer {
+    font-size: clamp(min(13.5vw, 58px), 11vw, 162px);
+  }
+  .home-wall-more {
+    margin: 28px 0 0;
+    text-wrap: balance;
+  }
   .home-wall-intro {
     display: flex;
     flex-wrap: wrap;
@@ -790,6 +797,142 @@
     transition: clip-path var(--time-open) var(--ease-settle);
   }
 
+  /* The cover moves. The privacy copy stays in place. */
+  .home-privacy {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px 48px;
+    align-items: center;
+  }
+  .home-privacy-track {
+    scroll-margin-top: 0;
+  }
+  .home-privacy .pds-answer {
+    font-size: clamp(54px, 9.4vw, 136px);
+  }
+  .home-privacy-copy {
+    grid-area: 1 / 2 / span 2;
+  }
+  .home-privacy-copy .pds-title + .pds-lead {
+    margin-top: 12px;
+  }
+  .home-privacy-copy .pds-lead + .pds-title {
+    margin-top: 36px;
+  }
+  .home-privacy-copy .pds-body {
+    margin-top: 16px;
+  }
+  .home-privacy .pds-row {
+    gap: 4px 20px;
+  }
+  .home-privacy .pds-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--type-control);
+  }
+
+  .home-keyhole {
+    display: none;
+  }
+  @supports (view-timeline: --privacy block) and
+    (animation-range: entry 50% entry 100%) {
+    @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      .home-privacy-track {
+        view-timeline: --privacy block;
+      }
+      .home-keyhole {
+        display: block;
+        position: absolute;
+        inset: 0;
+        fill: var(--ground-back);
+        stroke: var(--cream);
+        stroke-width: 2;
+        pointer-events: none;
+        animation-name: home-uncover;
+      }
+      .home-keyhole path {
+        /* Only the opaque part of the cover should block links. */
+        pointer-events: fill;
+        translate: 0 -7%;
+        animation-name: home-unlock;
+      }
+      .home-keyhole,
+      .home-keyhole path {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --privacy;
+        animation-range: entry 50% entry 100%;
+      }
+      /* On desktop, keep the section in view while the keyhole opens.
+         The outer track measures the scroll even while the copy is sticky. */
+      @media (min-width: 861px) and (min-height: 480px) {
+        .home-privacy-track {
+          --reveal-space: 36svh;
+          /* A direct link should land on the open section. */
+          scroll-margin-top: calc(-1 * var(--reveal-space));
+        }
+        .home-privacy-track::after {
+          content: '';
+          display: block;
+          height: var(--reveal-space);
+        }
+        .home-privacy {
+          position: sticky;
+          top: max(0px, 50svh - 300px);
+        }
+        .home-keyhole,
+        .home-keyhole path {
+          animation-range: cover 21% cover 56%;
+        }
+      }
+      .home-privacy:focus-within .home-keyhole {
+        display: none;
+      }
+      @keyframes home-uncover {
+        0%,
+        18% {
+          visibility: visible;
+          background: var(--cream);
+        }
+        34%,
+        100% {
+          background: transparent;
+        }
+        100% {
+          visibility: hidden;
+        }
+      }
+      @keyframes home-unlock {
+        0% {
+          transform: scale(1);
+          animation-timing-function: ease-in;
+        }
+        32% {
+          transform: scale(2);
+          animation-timing-function: cubic-bezier(0.36, 0.14, 0.76, 0.76);
+        }
+        100% {
+          transform: scale(22);
+          stroke-width: 0.5;
+        }
+      }
+      /* The SVG scales with the longer edge of the section. */
+      @media (min-width: 1800px) {
+        .home-keyhole path {
+          translate: 0 -2%;
+        }
+      }
+      @media (max-width: 860px) {
+        /* Keep the opening in view when the copy is taller than the phone. */
+        .home-keyhole path {
+          translate: 0 -20%;
+        }
+      }
+    }
+  }
+
   /* ── No catch ── */
   .home-catch {
     display: grid;
@@ -1063,6 +1206,12 @@
       width: 100%;
       max-width: 320px;
       margin: 0 auto;
+    }
+    .home-privacy {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .home-privacy-copy {
+      grid-area: auto;
     }
     .home-catch {
       grid-template-columns: minmax(0, 1fr);

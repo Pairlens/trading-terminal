@@ -48,39 +48,39 @@ export const TIERS: ReadonlyArray<Tier> = [
     id: 'bronze',
     name: 'Bronze',
     venues: AFFILIATE_TIER_LIMITS.bronze,
-    who: 'For anybody with a link worth sharing.',
-    needs: 'You need nothing: no code from us, no number of followers.',
+    who: 'Open to everyone.',
+    needs: 'No invite or minimum follower count required.',
   },
   {
     id: 'silver',
     name: 'Silver',
     venues: AFFILIATE_TIER_LIMITS.silver,
-    who: 'For creators and communities that already send traders our way.',
-    needs: 'You need a Silver code. Ask @pairlens on X for one.',
+    who: 'For creators and communities already referring traders.',
+    needs: 'Ask @pairlens on X for a Silver code.',
   },
   {
     id: 'gold',
     name: 'Gold',
     venues: AFFILIATE_TIER_LIMITS.gold,
-    who: 'For audiences of 100,000 followers and up.',
-    needs: 'You need a Gold code. Ask @pairlens on X for one.',
+    who: 'For creators with at least 100,000 followers.',
+    needs: 'Ask @pairlens on X for a Gold code.',
   },
 ]
 
 export const PATH = [
   {
-    promise: 'You claim it.',
-    proof: 'A venue, with the referral code it gave you.',
+    promise: 'Add your codes.',
+    proof: 'Use the referral code each exchange gave you.',
   },
   {
-    promise: 'We build the link.',
+    promise: 'Share your link.',
     proof:
-      'From a fixed address per venue, so your code can never send anybody anywhere else.',
+      'When a visitor opens your link, Pairlens adds your codes to the exchange sign-up links.',
   },
   {
-    promise: 'They pay you.',
+    promise: 'Get paid by each exchange.',
     proof:
-      'Under the referral program of the venue, on its terms and on its schedule.',
+      'Each exchange sets its own eligibility rules, rates and payout schedule.',
   },
 ] as const
 
@@ -136,7 +136,7 @@ export function isChanged(claim: Claim, profile: AffiliateProfile): boolean {
 
 /** The first thing that is still missing, said as the next thing to do. */
 export function nextStep({ venues, params }: Claim): string | undefined {
-  if (venues.length === 0) return 'Next, pick a venue.'
+  if (venues.length === 0) return 'Next, pick an exchange.'
   const open = venues.find(
     (id) => !validateReferralParams(id, params[id] ?? {}).ok,
   )
@@ -192,7 +192,7 @@ const REFUSALS: Record<string, string> = {
   HTTP_429: 'Too many tries. Wait a few minutes and try again.',
   NAME_TAKEN: 'Somebody already has that name. Pick another one.',
   NAME_RESERVED:
-    'That name sounds like us, or like a venue. Pick one that sounds like you.',
+    'That name is reserved. Try a name that identifies you or your community.',
   INVITE_INVALID:
     'We do not know that Pairlens code, or somebody already used it. Check it, or ask us on X.',
   INVITE_EXPIRED: 'That Pairlens code is too old. Ask us for a new one on X.',

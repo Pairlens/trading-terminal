@@ -30,8 +30,8 @@ export const VENUES: Record<string, Written> = {
     ),
     gives: {
       question: 'What can I trade with it?',
-      answer: 'US stocks.',
-      lead: 'Stocks and ETFs, on the same charts, with the same drawings, alerts and limits as everything else you trade here.',
+      answer: 'US stocks and ETFs.',
+      lead: 'Use the same charts, drawings, alerts and risk limits you already use for crypto.',
       cards: [
         {
           span: 7,
@@ -116,7 +116,7 @@ export const VENUES: Record<string, Written> = {
     },
     gives: {
       question: 'What can I bet on?',
-      answer: 'Almost anything.',
+      answer: 'Prediction markets.',
       lead: 'Politics, crypto, sports, culture, the weather. Pairlens puts every question on one board, next to the ones from Kalshi.',
       cards: [
         {
@@ -153,7 +153,7 @@ export const VENUES: Record<string, Written> = {
     },
     steps: {
       question: 'How do I start?',
-      answer: 'One wallet.',
+      answer: 'Connect a wallet.',
       steps: [
         {
           title: 'Look around first',
@@ -215,7 +215,7 @@ export const VENUES: Record<string, Written> = {
     ),
     gives: {
       question: 'What can I trade on Kalshi?',
-      answer: 'Yes or no.',
+      answer: 'Event contracts.',
       lead: 'Every contract is a question. It pays one dollar if you are right and nothing if you are wrong, so the price in cents is the chance the market gives it.',
       cards: [
         {
@@ -253,7 +253,7 @@ export const VENUES: Record<string, Written> = {
     },
     steps: {
       question: 'How do I connect my account?',
-      answer: 'One key.',
+      answer: 'Add a Kalshi key.',
       steps: [
         {
           title: 'Make it on Kalshi',
@@ -305,7 +305,7 @@ export const VENUES: Record<string, Written> = {
     launch: '/?section=nft',
     gives: {
       question: 'What can I do with it?',
-      answer: 'Buy, list, bid.',
+      answer: 'Buy, list or bid on NFTs.',
       lead: 'You can look at collections on six chains, and trade them on Ethereum and Base with the wallet you already added.',
       cards: [
         {

@@ -57,7 +57,7 @@ describe('what an author sends in', () => {
       store: { githubUser: 'jane', tagline: 'Colors' },
     })
     expect(page.author).toBe('jane')
-    expect(page.maker.answer).not.toBe('We did.')
+    expect(page.maker.answer).toBe('Built by the community.')
     expect(page.gives).toBeUndefined()
   })
 

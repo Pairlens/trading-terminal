@@ -64,7 +64,7 @@ export default function ClaimForm() {
             label="Your tier"
             options={TIERS.map(({ id, name, venues: count }) => ({
               value: id,
-              label: `${name}, ${count} venues`,
+              label: `${name}, ${count} exchanges`,
             }))}
             value={tier.id}
             onValueChange={pickTier}
@@ -89,12 +89,12 @@ export default function ClaimForm() {
 
         <section>
           <Step number={2} hue="iris" as="h3">
-            Pick your venues
+            Pick your exchanges
           </Step>
           <p>
             {venues.length} of {tier.venues} picked.
           </p>
-          <div className="aff-venues" role="group" aria-label="Venues">
+          <div className="aff-venues" role="group" aria-label="Exchanges">
             {CLAIMABLE.map(({ id, label }) => {
               const picked = venues.includes(id)
               return (
@@ -119,7 +119,7 @@ export default function ClaimForm() {
             Paste your codes
           </Step>
           {venues.length === 0 && (
-            <p>Pick a venue and its field appears here.</p>
+            <p>Choose an exchange above to enter your referral code.</p>
           )}
           {venues.map((id) => {
             const { label, referral } = AFFILIATE_VENUE_MAP[id]

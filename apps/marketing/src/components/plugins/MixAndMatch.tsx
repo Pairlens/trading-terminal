@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
-// One switch per family of plugins, and how many stay on. The question over it
-// is about crypto only, so the other families switch themselves off once, the
-// first time somebody sees them.
+// One switch per plugin family and a live count. The first time the demo
+// comes into view, it switches to a crypto-only setup.
 import { Switch } from '@pairlens/design-system'
 import { reducedMotion } from '@pairlens/design-system/behaviors'
 import { useEffect, useRef, useState } from 'react'
@@ -82,9 +81,8 @@ export default function MixAndMatch({ children }: { children?: ReactNode }) {
           <b>{left}</b> plugins switched on, out of {TOTAL}
         </p>
         <p>
-          Every family has one switch. Turn it off, and its markets, panels and
-          ready-made boards leave the terminal. Turn it on again and they are
-          back, with nothing to download.
+          Switch off a group to hide its markets, panels and layouts. Turn it
+          back on any time without reinstalling.
         </p>
         {children}
       </div>
