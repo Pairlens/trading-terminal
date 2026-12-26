@@ -1,16 +1,16 @@
 {
   "dev-starter": {
-    "version": "0.1.0",
-    "moduleHash": "55ce96b33b948e594b4cd77dd891850d1c40ace0eeb391f51c57d1afedb2766f",
+    "version": "0.1.1",
+    "moduleHash": "663593b5ee8680c6caa3e84e46a4d5885456cd1977845ea718e8f04beeffbd48",
     "styleHash": null,
     "publisherKeyId": "pairlens-official-2026",
-    "signature": "kvbdcerSFIIyfpCOSwrt8kvy68eplPRo/Dw9cx/8UBMx3PQ1BORKJIHs0MgJIq0ggyXuD4tiW5fOjC7MEMmHBw=="
+    "signature": "CyHiSo+VCrNbdWA0F/e92Ci+kfTjKUlRHQNEonza9rTr9cLKvsYZkTCUd0XZhEKkvoqrE0jnf4KZf50YVi1mBg=="
   },
   "dev-sync": {
-    "version": "0.1.0",
-    "moduleHash": "0913053e5cb26fdb365d6988eb0e89af68ef25d50594b607cb8ba116a702c3df",
+    "version": "0.1.1",
+    "moduleHash": "8192826185db9d980b32ba8c9f8504f2904b7648729a90015a99e87f9b0c2b52",
     "styleHash": null,
     "publisherKeyId": "pairlens-official-2026",
-    "signature": "8G6vLLFpbXQHTrdDhouBAXPK19KdpbR5ljOU95dJiVGzObOQG73KfvaGNOxIGGmNq4NtBSk356LT7M6/X+uIAw=="
+    "signature": "iTckLPAeH3t2SSJoStlpIuByHoq0Yl9w2sSQYv+FM+zavFFK9GWAEOXGqqbMGXbCElZCDp7qfa0yXK9ghB5zCQ=="
   }
 }
