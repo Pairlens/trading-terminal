@@ -186,19 +186,19 @@ re-enrolled. This is why Touch ID can never be your only way in.
 
 ## macOS keeps asking for my login password
 
-Desktop versions before 0.11 kept each key in the part of Keychain where every
+Desktop versions before 0.11 keep each key in the part of Keychain where every
 item has its own list of apps that may read it. When Pairlens is not on an
 item's list, macOS asks for your login password, once or twice for each key, and
 again at the next start. The usual reason is that another copy of Pairlens saved
 the key first, such as one built from source.
 
-**Update to 0.11 or later.** Your keys move to the part of Keychain that goes by
-the app's signature and never asks. macOS may ask one last time for a key as it
-moves. If you press **Deny**, nothing is lost: the key stays where it was, and
-the app asks again the next time it starts.
+**Before 0.11,** click **Always Allow** with the mouse. Pressing Return chooses
+**Allow**, which counts once.
 
-**On an older version,** click **Always Allow** with the mouse. Pressing Return
-chooses **Allow**, which counts once.
+**From 0.11 on,** your keys move to the part of Keychain that goes by the app's
+signature and never asks. macOS may ask one last time for a key as it moves. If
+you press **Deny**, nothing is lost: the key stays where it was, and the app asks
+again the next time it starts.
 
 The Keychain Access app does not list keys that have moved. You see them on the
 [Accounts page](/docs/connect-an-exchange) in Pairlens. If you go back to a
