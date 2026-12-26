@@ -11,7 +11,7 @@ import {
   futuresMarketsCacheKey,
 } from '@pairlens/plugins/ccxt-futures-connector/listings'
 
-import { contractsForBase } from '../contract-size'
+import { contractsForBase, warmContractSizes } from '../contract-size'
 
 const seed = (base: string, contractSize: number) => ({
   id: `${base}-USDT-SWAP`,
@@ -29,8 +29,12 @@ const store = (markets: Array<ReturnType<typeof seed>>) =>
     markets: markets as never,
   })
 
-beforeAll(() => store([seed('BTC', 0.01), seed('DOGE', 1000)]))
-// Every test file shares this cache, and discovery lists what is in it.
+// Every test file shares this cache, and discovery lists what is in it. The
+// sizes read from it are kept as well, so another file's have to be replaced.
+beforeAll(async () => {
+  await store([seed('BTC', 0.01), seed('DOGE', 1000)])
+  await warmContractSizes()
+})
 afterAll(() => store([]))
 
 describe('contractsForBase', () => {

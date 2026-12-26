@@ -57,6 +57,7 @@ import type { Mode } from './from-the-app'
 openAWindow()
 const { exchangeOrder, perpOrder } = await import('../terminal-order')
 const { assistantOrder } = await import('@/lib/copilot/assistant-order')
+const { warmContractSizes } = await import('@/lib/futures/contract-size')
 
 const connectors = await tapConnectors()
 const SPOT = connectors.filter((connector) => !connector.futures)
@@ -81,6 +82,8 @@ beforeAll(async () => {
     before.set(key, await readCcxtKv(key))
     await writeCcxtKv(key, { savedAt: Date.now(), markets: [listing] })
   }
+  // The app also keeps the sizes it has read, and does not read them twice.
+  await warmContractSizes()
   for (const { manifest, create } of connectors) {
     await app.installPlugin(manifest, create)
     for (const mode of ['paper', 'live'] as const) {
