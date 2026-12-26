@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import type { PluginManager } from '@pairlens/plugin-system'
 import type { AiChoice } from '@/lib/ai/ai-choice'
+import { normalizePairKey } from '@/lib/pairs'
 
 // ---------------------------------------------------------------------------
 // Shared copilot tool primitives.
@@ -191,12 +192,12 @@ export const timeframeSchema = z
   .pipe(z.enum(VALID_TIMEFRAMES))
   .describe('Candle timeframe (1m, 5m, 15m, 30m, 1h, 2h, 4h, 1d, 1w)')
 
-/** Normalize a pair to dash format (BTC-USDT), tolerant of BTC/USDT, btcusdt etc. */
+/**
+ * A pair the way the terminal keys it: BTC-USDT for btc/usdt. A token's address
+ * in it stays as it was written, because on Solana capitals make it another one.
+ */
 export function normalizePair(pair: string): string {
-  return pair
-    .trim()
-    .toUpperCase()
-    .replace(/[\\/_]/g, '-')
+  return normalizePairKey(pair.trim().replaceAll('\\', '/'))
 }
 
 /** Normalize a timeframe string (accepting aliases) to a canonical one, or null. */
