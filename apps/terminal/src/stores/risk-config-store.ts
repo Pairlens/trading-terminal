@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import { create } from 'zustand'
+import type { AccountMode } from '@/lib/risk/loss-meter'
 import { track } from '@/lib/analytics-events'
 
 import { emitWrite, onHydrate } from '@/lib/sync/sync-channel'
@@ -29,6 +30,13 @@ export type RiskConfig = {
   resetInterval: ResetInterval
 
   // Tracked state (resets on window expiry)
+  /**
+   * What closed trades did to the portfolio in this window, in percent. The
+   * paper accounts and the real ones are kept apart, because a good day on
+   * paper must not cover for a bad one with money.
+   */
+  pnlByMode: Record<AccountMode, number>
+  /** The one of the two the limit goes by: the worst loss, else the best gain. */
   dailyPnl: number
   dailyTradeCount: number
   windowStart: number
@@ -46,6 +54,7 @@ const DEFAULTS: RiskConfig = {
   dailyTradesAction: 'off',
   positionSizeAction: 'off',
   resetInterval: 'daily',
+  pnlByMode: { live: 0, paper: 0 },
   dailyPnl: 0,
   dailyTradeCount: 0,
   windowStart: Date.now(),
@@ -62,14 +71,33 @@ export const INTERVAL_MS: Record<ResetInterval, number> = {
   weekly: 7 * 24 * 60 * 60 * 1000,
 }
 
+// ── Tracked P&L ─────────────────────────────────────────────────────
+
+function judged({ live, paper }: Record<AccountMode, number>): number {
+  const worst = Math.min(live, paper)
+  return worst < 0 ? worst : Math.max(live, paper)
+}
+
+/**
+ * A config as it was saved, maybe by a version from before `pnlByMode`. That
+ * one counted money. A loss it had counted stays as it was until the window
+ * ends, so that updating never forgets one; a gain would hide the next loss.
+ */
+function readConfig(saved: Partial<RiskConfig>): RiskConfig {
+  const pnlByMode = saved.pnlByMode ?? {
+    live: Math.min(0, saved.dailyPnl ?? 0),
+    paper: 0,
+  }
+  return { ...DEFAULTS, ...saved, pnlByMode, dailyPnl: judged(pnlByMode) }
+}
+
 // ── Persistence helpers ─────────────────────────────────────────────
 
 function loadConfig(): RiskConfig {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<RiskConfig>
-      return { ...DEFAULTS, ...parsed }
+      return readConfig(JSON.parse(raw) as Partial<RiskConfig>)
     }
   } catch {
     // Ignore corrupted data
@@ -94,6 +122,7 @@ function applyWindowReset(config: RiskConfig): RiskConfig {
   if (elapsed >= windowMs) {
     return {
       ...config,
+      pnlByMode: DEFAULTS.pnlByMode,
       dailyPnl: 0,
       dailyTradeCount: 0,
       ordersLocked: false,
@@ -151,8 +180,8 @@ type RiskConfigStore = RiskConfig & {
   checkWindowReset: () => void
   /** Increment trade count by 1. Persists immediately. */
   incrementTradeCount: () => void
-  /** Add to daily P&L. Persists immediately. */
-  addPnl: (amount: number) => void
+  /** Count a closed trade, in percent of the portfolio. Persists immediately. */
+  addPnl: (percent: number, mode: AccountMode) => void
   /** Clear all locks. Persists immediately. */
   unlock: () => void
   /**
@@ -200,9 +229,13 @@ export const useRiskConfigStore = create<RiskConfigStore>((set, get) => {
       })
     },
 
-    addPnl: (amount) => {
+    addPnl: (percent, mode) => {
       set((state) => {
-        const next = { ...state, dailyPnl: state.dailyPnl + amount }
+        const pnlByMode = {
+          ...state.pnlByMode,
+          [mode]: state.pnlByMode[mode] + percent,
+        }
+        const next = { ...state, pnlByMode, dailyPnl: judged(pnlByMode) }
         saveConfig(next)
         return next
       })
@@ -248,8 +281,5 @@ export const useRiskConfigStore = create<RiskConfigStore>((set, get) => {
 // orders in every window immediately.
 onHydrate((key, value) => {
   if (key !== 'risk-config' || !value || typeof value !== 'object') return
-  useRiskConfigStore.setState({
-    ...DEFAULTS,
-    ...(value as Partial<RiskConfig>),
-  })
+  useRiskConfigStore.setState(readConfig(value))
 })

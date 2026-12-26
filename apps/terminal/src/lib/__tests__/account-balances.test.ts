@@ -89,6 +89,13 @@ describe('what someone owns', () => {
     expect(owned()).toEqual(['a', 'b'])
   })
 
+  it('keeps the futures side while the spot side is read again', async () => {
+    await read('binance', 'a')
+    await read('binance-futures', 'a@binance-futures')
+    await read('binance', 'a')
+    expect(owned()).toEqual(['a', 'a@binance-futures'])
+  })
+
   it('counts the futures side when the spot side is switched off', async () => {
     await read('okx', 'a')
     await read('okx-futures', 'b@okx-futures', true)
