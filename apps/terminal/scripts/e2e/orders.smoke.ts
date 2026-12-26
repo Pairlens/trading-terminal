@@ -66,6 +66,11 @@ async function connect(
       .getByRole('button', { name: 'Trade' })
       .click()
   }
+  // The top bar shows the same button until the chart is there, so a press
+  // before the ticket has come up lands where the button no longer is.
+  await expect(
+    page.getByText(/^Connect your OKX.* account to trade/),
+  ).toBeVisible()
   // The chart's header has the same one, before the ticket's. On a wide screen
   // it leads to the Accounts page, so there it is a link.
   await page
@@ -129,6 +134,48 @@ test('a paper order in dollars', async ({ page, context }) => {
       tgtCcy: 'quote_ccy',
     },
   })
+})
+
+// The account holds 210,000 dollars, so a limit of 3% is 6,300 of them. It used
+// to be read as money, and stopped everyone after losing 3.
+test('a daily loss limit is a share of the portfolio', async ({
+  page,
+  context,
+}) => {
+  const okx = await fakeOkx(context)
+  await page.addInitScript(() => {
+    if (localStorage.getItem('pairlens:risk-config')) return
+    localStorage.setItem(
+      'pairlens:risk-config',
+      JSON.stringify({
+        maxDailyLoss: 3,
+        dailyLossAction: 'block_all',
+        windowStart: Date.now(),
+      }),
+    )
+  })
+  await page.goto('/spot/okx/BTC-USDT')
+  await connect(page, 'Live')
+  await expect.poll(okx.listening).toBe(true)
+  const lost = () =>
+    page.evaluate(
+      () => JSON.parse(localStorage.getItem('pairlens:risk-config')!).dailyPnl,
+    )
+
+  okx.fill({ side: 'buy', size: '1', price: 60_000 })
+  okx.fill({ side: 'sell', size: '0.5', price: 59_000 })
+  await expect.poll(lost).toBeCloseTo((-500 / 210_000) * 100, 5)
+  await page.getByLabel('Amount', { exact: true }).fill('600')
+  await confirm(page, /^Buy BTC/)
+  await expect.poll(() => okx.orders).toHaveLength(1)
+
+  okx.fill({ side: 'sell', size: '0.5', price: 48_000 })
+  await expect.poll(lost).toBeCloseTo((-6500 / 210_000) * 100, 5)
+  await page.getByRole('button', { name: 'New order' }).click({ delay: 150 })
+  await page.getByLabel('Amount', { exact: true }).fill('600')
+  await confirm(page, /^Buy BTC/)
+  await expect(page.getByText(/risk limit/i).first()).toBeVisible()
+  expect(okx.orders).toHaveLength(1)
 })
 
 // One key opens spot and futures, and at OKX both are the same money.

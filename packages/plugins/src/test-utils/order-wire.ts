@@ -197,6 +197,8 @@ type WireOptions = {
   futures?: boolean
   account?: WireAccount
   margin?: 'isolated' | 'cross'
+  /** See `tapVenue`: without it every order is answered with an error. */
+  answer?: (message: WireMessage) => unknown
 }
 type Tapped = { sent: Array<WireMessage>; result: OrderResult }
 type Runtime = CcxtTradingRuntime | CcxtFuturesTradingRuntime
