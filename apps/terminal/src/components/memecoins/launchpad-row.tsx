@@ -3,7 +3,8 @@
 /**
  * One token of a launchpad column.
  *
- * Its picture, its name, what it is worth and who is buying. The whole row
+ * Its picture, its name, what it is worth and where that is going. A new mint
+ * has not been anywhere yet, so it shows who is buying instead. The whole row
  * opens the chart; the picture, the social links and the bolt sit on top of
  * that link as controls of their own, because a link inside a link is not
  * HTML.
@@ -16,12 +17,12 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import {
+  ArrowDown,
+  ArrowUp,
   AtSign,
   CandlestickChart,
   Globe,
   Send,
-  ShieldAlert,
-  ShieldCheck,
   Users,
 } from 'lucide-react'
 
@@ -33,6 +34,9 @@ import type {
 } from '@pairlens/shared/instrument-types'
 
 import type { useQuickBuy } from '@/hooks/use-quick-buy'
+import { CoinTrendLine } from '@/components/memecoins/coin-trend-line'
+import { VerdictIcon } from '@/components/memecoins/coin-preview/verdict-icon'
+import { verdictWords } from '@/components/memecoins/coin-preview/verdict-words'
 import {
   ChangeCell,
   FlowPair,
@@ -40,6 +44,7 @@ import {
   TokenMark,
   formatCount,
   formatMcap,
+  formatWorth,
 } from '@/components/memecoins/memecoin-pane-primitives'
 import { QuickBuyButton } from '@/components/memecoins/quick-buy'
 import {
@@ -47,33 +52,18 @@ import {
   TokenImageLightbox,
   tokenMarkLayoutId,
 } from '@/components/memecoins/token-image-lightbox'
+import { useCoinTrend } from '@/hooks/use-coin-trend'
 import { track } from '@/lib/analytics-events'
 import {
   UNUSUAL_TURNOVER,
   formatTurnoverMultiple,
 } from '@/lib/launchpad-turnover'
 import { chartLinkProps } from '@/lib/market-ref/link'
-import { authorityOf } from '@/lib/memecoins/authority'
 import { activeFlow } from '@/lib/memecoins/board-prefs'
-
-/**
- * The venue a token is charted and swapped on, by the chain it lives on.
- *
- * The three launchpad columns are Solana only, so for them this is effectively
- * a constant. Legendary is the reason it is a table: those rows are resolved
- * to whichever chain the coin actually trades deepest on, which is Ethereum
- * for PEPE and Solana for BONK. A chain that is absent here is a chain no
- * connector routes, and its rows render without a link rather than with a
- * dead one.
- */
-export const VENUE_BY_CHAIN: Readonly<Record<string, string>> = {
-  solana: 'jupiter',
-  ethereum: 'ethereum',
-  base: 'base',
-  arbitrum: 'arbitrum',
-  bsc: 'bsc',
-  polygon: 'polygon',
-}
+import { coinKey } from '@/lib/memecoins/coin-key'
+import { worthOf } from '@/lib/memecoins/coin-trend'
+import { VENUE_BY_CHAIN } from '@/lib/memecoins/venue-by-chain'
+import { judgeCoin } from '@/lib/memecoins/verdict'
 
 /** The quote leg a memecoin board trades against. */
 const QUOTE = 'USDC'
@@ -95,6 +85,8 @@ export type LaunchpadRowProps = {
   quickBuySol: number
   /** Too narrow for the figures to sit beside the name. */
   stacked: boolean
+  /** It was waiting for the reader to leave the list, and comes in now. */
+  arriving: boolean
 }
 
 export const LaunchpadRow = memo(function LaunchpadRow({
@@ -105,30 +97,41 @@ export const LaunchpadRow = memo(function LaunchpadRow({
   quickBuy,
   quickBuySol,
   stacked,
+  arriving,
 }: LaunchpadRowProps) {
   const progress = stage === 'graduating' ? token.curveProgress : null
   const nearly = progress !== null && progress >= NEARLY_THERE
 
-  const worth = token.marketCapUsd ?? token.fdvUsd
+  // Off its list before it has a line worth drawing.
+  const trend = useCoinTrend(token)
+  const line = stage === 'new' ? null : trend
+  const worth = worthOf(token)
 
   const action = (
     <RowAction quickBuy={quickBuy} quickBuySol={quickBuySol} token={token} />
   )
   const cap = (
-    <span className="block font-display text-[14px] leading-[1.15] font-semibold tracking-[-0.02em]">
-      {worth && worth >= 1 ? (
-        formatMcap(worth)
-      ) : (
-        <span className="text-muted-foreground">--</span>
+    <span
+      className={cn(
+        'flex items-center gap-0.5 font-display text-[14px] leading-[1.15] font-semibold tracking-[-0.02em]',
+        !worth && 'text-muted-foreground',
       )}
+    >
+      {stage === 'new' && <SinceLaunch token={token} />}
+      {formatWorth(worth)}
     </span>
   )
   const under =
     stage === 'legendary' ? (
-      <ChangeCell
-        className="font-mono text-[11.5px] leading-none font-medium"
-        percent={token.flow.h24?.priceChangePercent ?? null}
-      />
+      <span className="flex items-center gap-1.5">
+        {line && <CoinTrendLine height={20} trend={line} width={40} />}
+        <ChangeCell
+          className="font-mono text-[11.5px] leading-none font-medium"
+          percent={token.flow.h24?.priceChangePercent ?? null}
+        />
+      </span>
+    ) : line ? (
+      <CoinTrendLine height={22} trend={line} width={78} />
     ) : (
       <FlowPair flow={activeFlow(token, stage)} />
     )
@@ -136,12 +139,14 @@ export const LaunchpadRow = memo(function LaunchpadRow({
   return (
     <li
       className={cn(
-        'group/row relative isolate mb-[3px] grid items-center gap-x-2.5 rounded-[13px] transition-colors hover:bg-(--row-hover,var(--well))',
+        'coin-row group/row relative isolate mb-[3px] grid items-center gap-x-2.5 rounded-[13px] transition-colors hover:bg-(--row-hover,var(--well))',
+        arriving && 'coin-row-in',
         stage === 'graduating' && 'px-1.5',
         stacked
           ? 'grid-cols-[44px_minmax(0,1fr)_38px] py-1.5'
           : 'h-[57px] grid-cols-[44px_minmax(0,1fr)_auto_38px]',
       )}
+      data-coin={coinKey(token)}
     >
       {progress !== null && (
         <span
@@ -184,11 +189,20 @@ export const LaunchpadRow = memo(function LaunchpadRow({
             turnover={turnover}
           />
           <TokenFacts token={token} />
+          {/* Last, so it is what goes when the column has no room for it. */}
+          {line && stage !== 'legendary' && (
+            <FlowPair flow={activeFlow(token, stage)} />
+          )}
         </span>
       </span>
 
       {!stacked && (
-        <span className="relative flex flex-col items-end gap-[5px] whitespace-nowrap tabular-nums">
+        <span
+          className={cn(
+            'relative flex flex-col items-end whitespace-nowrap tabular-nums',
+            line ? 'gap-0.5' : 'gap-[5px]',
+          )}
+        >
           {cap}
           {under}
         </span>
@@ -205,6 +219,26 @@ export const LaunchpadRow = memo(function LaunchpadRow({
     </li>
   )
 })
+
+/** Up or down from its first price, which is all the past a new mint has. */
+function SinceLaunch({ token }: { token: LaunchpadToken }) {
+  const { t } = useTranslation()
+  const percent = Math.round(token.flow.h24?.priceChangePercent ?? 0)
+  if (percent === 0) return null
+  const Arrow = percent > 0 ? ArrowUp : ArrowDown
+  return (
+    <>
+      <Arrow
+        aria-hidden
+        className={cn('size-3', percent > 0 ? 'text-up' : 'text-down')}
+        strokeWidth={3}
+      />
+      <span className="sr-only">
+        {t('memecoins.preview.sinceLaunch')} <ChangeCell percent={percent} />
+      </span>
+    </>
+  )
+}
 
 /** The bolt where one press can buy, a chart where it can only be looked at. */
 export function RowAction({
@@ -314,28 +348,18 @@ export function Volume({
   )
 }
 
-/** Whether its deployer still holds a key, how many hold it, where it talks. */
+/** What is wrong with it, how many hold it, where it talks. */
 function TokenFacts({ token }: { token: LaunchpadToken }) {
   const { t } = useTranslation()
-  const authority = authorityOf(token)
   const { telegram, twitter, website } = token.socials
 
   return (
     <>
-      {authority === 'live' && (
-        <Fact label={t('memecoins.row.authoritiesLive')}>
-          <ShieldAlert className="size-[13px] text-caution" strokeWidth={2.4} />
-        </Fact>
-      )}
+      {token.stage !== 'legendary' && <TokenVerdict token={token} />}
       {token.holders !== null && (
         <Fact label={t('memecoins.stats.holders')}>
           <Users className="size-3" />
           <span className="ml-[3px]">{formatCount(token.holders)}</span>
-        </Fact>
-      )}
-      {authority === 'revoked' && (
-        <Fact label={t('memecoins.row.authoritiesRevoked')}>
-          <ShieldCheck className="size-[13px]" />
         </Fact>
       )}
       {twitter && (
@@ -363,6 +387,28 @@ function TokenFacts({ token }: { token: LaunchpadToken }) {
   )
 }
 
+/** The same answer as the card it opens, down to the words. */
+function TokenVerdict({ token }: { token: LaunchpadToken }) {
+  const { t } = useTranslation()
+  const verdict = judgeCoin(token)
+  const { title, detail } = verdictWords(t, verdict, token)
+  const wrong = verdict.warnings.length > 0
+  return (
+    <Fact label={`${title}\n${detail}`}>
+      <VerdictIcon
+        className={cn(
+          'size-[13px]',
+          // Filled in for more than one, as the band on the card is.
+          verdict.tone === 'one' && 'text-caution',
+          verdict.tone === 'bad' && 'size-3.5 fill-field-gold text-ink',
+        )}
+        strokeWidth={wrong ? 2.4 : 2}
+        tone={verdict.tone}
+      />
+    </Fact>
+  )
+}
+
 function Fact({
   children,
   label,
@@ -376,7 +422,7 @@ function Fact({
       title={label}
     >
       {children}
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label.replace('\n', ', ')}</span>
     </span>
   )
 }
@@ -415,10 +461,12 @@ export function TokenLink({
     className,
   )
   if (!link) return <span className={look}>{children}</span>
-  const open = t('memecoins.openChart', { symbol: token.symbol })
   return (
     <Link
       {...link}
+      // The card that opens over the next column says the rest. A tooltip of
+      // the browser's own would come up on top of it.
+      aria-label={t('memecoins.openChart', { symbol: token.symbol })}
       className={cn(
         look,
         'outline-none after:absolute after:inset-0 after:rounded-[13px] focus-visible:after:ring-2 focus-visible:after:ring-ring',
@@ -426,11 +474,7 @@ export function TokenLink({
       onClick={() =>
         track('memecoin_row_opened', { stage, chain: token.chain })
       }
-      title={
-        token.launchpad
-          ? `${open}. ${t('memecoins.row.launchedOn', { launchpad: token.launchpad })}`
-          : open
-      }
+      data-coin-link=""
     >
       {children}
     </Link>

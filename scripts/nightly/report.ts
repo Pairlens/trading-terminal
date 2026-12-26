@@ -4,6 +4,7 @@
  * What the nightly run says when it is over, and to whom.
  *
  *   bun scripts/nightly/report.ts <folder with the reports> <part>...
+ *   bun scripts/nightly/report.ts --test-push
  *
  * Every part leaves `<part>.json` behind (`live.ts` and `opens.ts` write them).
  * A part that was started and left none did not finish, and that is a failure
@@ -15,6 +16,8 @@
  * pull request that changes the run itself, it only prints, and exits 1 when a
  * part did not finish: that is the run's own fault, an exchange that is down is
  * not.
+ *
+ * `--test-push` sends one message that says it is a test, to see it arrive.
  *
  * Env: ALERT_PUSH_URL (an ntfy topic; its name is the secret, never print it),
  * RUN_URL, GITHUB_STEP_SUMMARY.
@@ -77,20 +80,19 @@ export function pushText({ lines }: Summary): string {
   return [...shown, ...(more > 0 ? [`and ${more} more`] : [])].join('\n')
 }
 
-async function push(summary: Summary): Promise<void> {
-  const url = process.env.ALERT_PUSH_URL
-  if (!url) {
-    console.log('::warning::No ALERT_PUSH_URL secret, so nobody was told.')
-    return
-  }
+/** Throws when it did not go out, and never says where it was going. */
+export async function push(
+  url: string,
+  message: { title: string; tag: string; body: string; click?: string },
+): Promise<void> {
   const response = await fetch(url, {
     method: 'POST',
     headers: {
-      Title: `Pairlens: ${summary.title}`,
-      Tags: 'rotating_light',
-      ...(process.env.RUN_URL ? { Click: process.env.RUN_URL } : {}),
+      Title: `Pairlens: ${message.title}`,
+      Tags: message.tag,
+      ...(message.click ? { Click: message.click } : {}),
     },
-    body: pushText(summary),
+    body: message.body,
     signal: AbortSignal.timeout(15_000),
     // fetch names the address in what it throws. The address is the secret.
   }).catch(() => null)
@@ -102,8 +104,20 @@ async function push(summary: Summary): Promise<void> {
   console.log('Push sent.')
 }
 
+async function testPush(): Promise<void> {
+  const url = process.env.ALERT_PUSH_URL
+  if (!url) throw new Error('No ALERT_PUSH_URL secret.')
+  await push(url, {
+    title: 'test of the nightly alert',
+    tag: 'white_check_mark',
+    body: 'Nothing is wrong. When the nightly run finds a problem, it arrives here.',
+    click: process.env.RUN_URL,
+  })
+}
+
 async function main(): Promise<void> {
   const [folder, ...parts] = process.argv.slice(2)
+  if (folder === '--test-push') return testPush()
   if (!folder || parts.length === 0) {
     throw new Error('usage: report.ts <folder> <part>...')
   }
@@ -136,7 +150,17 @@ async function main(): Promise<void> {
   }
   if (summary.ok) return
   process.exitCode = 1
-  await push(summary)
+  const url = process.env.ALERT_PUSH_URL
+  if (!url) {
+    console.log('::warning::No ALERT_PUSH_URL secret, so nobody was told.')
+    return
+  }
+  await push(url, {
+    title: summary.title,
+    tag: 'rotating_light',
+    body: pushText(summary),
+    click: process.env.RUN_URL,
+  })
 }
 
 if (import.meta.main) await main()

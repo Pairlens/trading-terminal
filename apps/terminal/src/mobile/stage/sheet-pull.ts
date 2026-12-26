@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Juan Ignacio Molina Estrada
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 /**
- * Pulling the sheet of Watchlist and Trade.
+ * Pulling the sheet of Watchlist and Trade, and the one of a coin.
  *
  * It follows the finger one to one on the way down and resists on the way up,
  * because there is nothing up there. The edge of it can be taken hold of
@@ -59,7 +59,9 @@ export function listenForPull(
     by = 0
     if (!(target instanceof Element) || target.closest(HANDS_OFF)) return
     const edge = y - sheet.getBoundingClientRect().top < EDGE
-    const list = target.closest<HTMLElement>('.pl-pane-scroll')
+    const list = target.closest<HTMLElement>(
+      '.pl-pane-scroll, [data-pull-list]',
+    )
     start = { x, y, at: performance.now(), edge, list }
   }
 

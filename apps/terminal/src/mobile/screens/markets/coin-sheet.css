@@ -1,0 +1,137 @@
+/*
+ * Copyright (c) 2026 Juan Ignacio Molina Estrada
+ * SPDX-License-Identifier: FSL-1.1-Apache-2.0
+ */
+/* Holding a coin, and the sheet that its row becomes the head of. The moves
+   between the two are in use-coin-wheel.ts. Outside a layer, because an open
+   sheet has to win from the utilities of the list it opens over. */
+
+.pl-coin-row {
+  --coin-hold: cubic-bezier(0.3, 0, 0.6, 1);
+  height: 60px;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: opacity 0.15s;
+}
+.pl-coin-row > button {
+  transition:
+    background-color 0.15s,
+    transform 0.32s var(--coin-hold);
+}
+.pl-coin-row[data-holding] > button {
+  background-color: var(--float);
+  transform: scale(0.96);
+}
+
+.pl-list-top {
+  transition: opacity 0.16s;
+}
+[data-coin-open] > .pl-list-top {
+  opacity: 0;
+}
+
+/* The wheel: from under the title down to the head of the sheet, over it. */
+[data-coin-open] > .pl-list-scroll {
+  position: absolute;
+  z-index: 5;
+  top: calc(max(var(--pl-safe-top), 8px) + 56px);
+  right: 0;
+  bottom: calc(var(--coin-sheet) - 60px - var(--pl-tabbar-total));
+  left: 0;
+  padding-bottom: 0;
+  overflow-anchor: none;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 26px);
+  mask-image: linear-gradient(transparent, #000 26px);
+}
+[data-coin-open] > .pl-list-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Room for the first coin to come down to the head as well. */
+[data-coin-open] > .pl-list-scroll::before {
+  content: '';
+  display: block;
+  height: calc(100% - 60px);
+}
+[data-coin-open] .pl-coin-row {
+  opacity: 0.42;
+  scroll-snap-align: end;
+}
+[data-coin-open] .pl-coin-row[data-docked] {
+  --card: var(--key);
+  --quiet: color-mix(in oklab, var(--foreground) 72%, var(--float));
+  opacity: 1;
+}
+[data-coin-open] .pl-coin-row > button {
+  background: none;
+}
+
+/* The sheet covers the tabs too: its own keys stand where they were. */
+.pl-coin-sheet {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: calc(-1 * var(--pl-tabbar-total));
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  /* On a short phone the sheet scrolls, and half of the coin above still
+     shows that there is one. */
+  max-height: calc(
+    100% + var(--pl-tabbar-total) - max(var(--pl-safe-top), 8px) - 56px - 32px
+  );
+  padding: 60px 16px max(22px, calc(var(--pl-safe-bottom) + 6px));
+  border-radius: 26px 26px 0 0;
+  outline: none;
+}
+/* Both of them: a scroller asks its own children, not what is around it. */
+.pl-coin-sheet,
+.pl-coin-sheet-scroll {
+  touch-action: pan-y;
+}
+.pl-coin-sheet-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.pl-coin-sheet-scroll::-webkit-scrollbar {
+  display: none;
+}
+.pl-coin-sheet .coin-read {
+  --coin-type: 14px;
+  --coin-chart: 80px;
+  --coin-picture: 72px;
+}
+.pl-coin-sheet .coin-head {
+  margin-top: 4px;
+}
+/* A phone in Safari has 660px. What is left of the chart still says up or
+   down, and the holders come into view without a scroll. */
+@media (max-height: 760px) {
+  .pl-coin-sheet {
+    padding-bottom: max(12px, calc(var(--pl-safe-bottom) + 2px));
+  }
+  .pl-coin-sheet .coin-read {
+    --coin-type: 13px;
+    --coin-chart: 40px;
+    --coin-picture: 52px;
+  }
+}
+/* What a shorter coin leaves over goes to its last block. */
+.pl-coin-sheet .coin-verdict {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-coin-row,
+  .pl-coin-row > button,
+  .pl-list-top {
+    transition: none;
+  }
+  .pl-coin-row[data-holding] > button {
+    transform: none;
+  }
+}
