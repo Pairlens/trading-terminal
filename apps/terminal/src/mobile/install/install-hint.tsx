@@ -25,6 +25,7 @@ import {
 } from '@/lib/first-run'
 
 const LOOK_EVERY_MS = 15 * 1000
+const LEAVE_MS = 200
 const SESSION_STARTED_AT = Date.now()
 
 const PLACES: ReadonlySet<MobileTab> = new Set([
@@ -41,7 +42,8 @@ export const InstallHint = memo(function InstallHint() {
   const settled = useFirstRunSettled()
   const checklistGone = useGetStartedDismissed()
   const tip = useTipOnScreen()
-  const [up, setUp] = useState(false)
+  /** `under`: the guide grew out of it, and goes back into it when closed. */
+  const [card, setCard] = useState<'away' | 'up' | 'under' | 'leaving'>('away')
 
   const free =
     way !== null &&
@@ -56,7 +58,7 @@ export const InstallHint = memo(function InstallHint() {
   wayRef.current = way
 
   useEffect(() => {
-    if (up) return
+    if (card !== 'away') return
     const timer = window.setInterval(() => {
       if (!freeRef.current || !wayRef.current) return
       if (document.visibilityState !== 'visible') return
@@ -65,24 +67,41 @@ export const InstallHint = memo(function InstallHint() {
       if (!isHintDue(SESSION_STARTED_AT)) return
       markHintShown()
       track('install_hint_shown', { way: wayRef.current })
-      setUp(true)
+      setCard('up')
     }, LOOK_EVERY_MS)
     return () => window.clearInterval(timer)
-  }, [up])
+  }, [card])
 
-  if (!up || !free) return null
+  const covered = overlays.length > 0
+  const coveredRef = useRef(covered)
+  useEffect(() => {
+    if (coveredRef.current && !covered) {
+      setCard((was) => (was === 'under' ? 'leaving' : was))
+    }
+    coveredRef.current = covered
+  }, [covered])
+
+  useEffect(() => {
+    if (card !== 'leaving') return
+    const timer = window.setTimeout(() => setCard('away'), LEAVE_MS)
+    return () => window.clearTimeout(timer)
+  }, [card])
+
+  if (card === 'away' || (card !== 'under' && !free)) return null
 
   return (
     <section
       aria-label={t('mobile.install.offerTitle')}
       className="install-hint fixed inset-x-2 z-[46]"
+      data-leaving={card === 'leaving' ? '' : undefined}
+      inert={card !== 'up'}
     >
       <button
         className="pl-press flex w-full items-center gap-3.5 rounded-[24px] bg-field-cyan py-3 pr-14 pl-3 text-left text-ink"
         onClick={(event) => {
           openFrom(event.currentTarget)
           pushOverlay({ kind: 'install', from: 'hint' })
-          setUp(false)
+          setCard('under')
         }}
         type="button"
         {...PRESS}
@@ -100,7 +119,7 @@ export const InstallHint = memo(function InstallHint() {
       <button
         aria-label={t('common.dismiss')}
         className="pl-press-soft absolute top-1 right-1 flex size-11 items-center justify-center rounded-xl text-ink"
-        onClick={() => setUp(false)}
+        onClick={() => setCard('leaving')}
         type="button"
         {...PRESS}
       >

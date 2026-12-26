@@ -295,6 +295,8 @@
     border-radius: 18px;
     background: var(--ink);
     transform: translateY(var(--walker-y, 0));
+  }
+  .install-steps[data-walks] .install-walker {
     transition:
       transform 0.45s var(--ease-settle),
       height 0.45s var(--ease-settle);
@@ -307,7 +309,7 @@
     color: var(--cream);
   }
   @media (prefers-reduced-motion: reduce) {
-    .install-walker,
+    .install-steps[data-walks] .install-walker,
     .install-step {
       transition: none;
     }
@@ -318,15 +320,27 @@
     bottom: calc(var(--pl-tabbar-total) + 8px);
     animation: install-hint-in 0.5s var(--ease-drop);
   }
+  .install-hint[data-leaving] {
+    animation: install-hint-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
   @keyframes install-hint-in {
     from {
       opacity: 0;
       transform: translateY(70px);
     }
   }
+  @keyframes install-hint-out {
+    to {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .install-hint {
       animation: none;
+    }
+    .install-hint[data-leaving] {
+      display: none;
     }
   }
 }

@@ -230,11 +230,14 @@ function Steps({
 }) {
   const { t } = useTranslation()
   const listRef = useRef<HTMLOListElement | null>(null)
+  const firstRef = useRef(at)
 
-  // One solid block that walks to the step the film is at.
+  // One solid block that walks to the step the film is at. It is simply there
+  // at the first one: growing into place would leave light text on cyan.
   useLayoutEffect(() => {
     const list = listRef.current
     if (!list) return
+    if (at !== firstRef.current) list.dataset.walks = ''
     const place = () => {
       const step = list.querySelectorAll('li').item(at)
       list.style.setProperty('--walker-y', `${step.offsetTop}px`)
